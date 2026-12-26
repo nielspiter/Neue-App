@@ -2234,5 +2234,80 @@
   "name": "rasen-schatten",
   "prompt": "Realistic smartphone photograph, eye level looking down at a garden lawn beside a wooden fence. The fence throws a clearly visible hard shadow edge across the grass. In the shaded strip along the fence the grass is thin with patches of soft green moss and some bare soil; on the sunny side the lawn is dense and green. Natural daylight, sharp, no people, no text.",
   "size": "1024x1536"
+ },
+ {
+  "name": "restlos-curry",
+  "prompt": "Realistic food photograph taken straight from above, the dish on the same plain matte white round plate, centred, plate completely visible with margin, light cool-grey stone surface, soft daylight from the left, crisp appetising home-cooked food, no cutlery, no text, no props. chickpea and pumpkin curry with spinach in yellow sauce, white rice on one side.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "restlos-eier",
+  "prompt": "Realistic food photograph taken straight from above, the dish on the same plain matte white round plate, centred, plate completely visible with margin, light cool-grey stone surface, soft daylight from the left, crisp appetising home-cooked food, no cutlery, no text, no props. two fried eggs with pan-fried mushrooms.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "restlos-nudeln",
+  "prompt": "Realistic food photograph taken straight from above, the dish on the same plain matte white round plate, centred, plate completely visible with margin, light cool-grey stone surface, soft daylight from the left, crisp appetising home-cooked food, no cutlery, no text, no props. spaghetti with minced-meat tomato sauce and a little grated cheese.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "restlos-omelett",
+  "prompt": "Realistic food photograph taken straight from above, the dish on the same plain matte white round plate, centred, plate completely visible with margin, light cool-grey stone surface, soft daylight from the left, crisp appetising home-cooked food, no cutlery, no text, no props. round omelette with chopped spinach and diced tomato.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "restlos-reisgemuese",
+  "prompt": "Realistic food photograph taken straight from above, the dish on the same plain matte white round plate, centred, plate completely visible with margin, light cool-grey stone surface, soft daylight from the left, crisp appetising home-cooked food, no cutlery, no text, no props. fried rice with diced zucchini, carrot, pepper and corn.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "restlos-reis",
+  "prompt": "Realistic food photograph taken straight from above, the dish on the same plain matte white round plate, centred, plate completely visible with margin, light cool-grey stone surface, soft daylight from the left, crisp appetising home-cooked food, no cutlery, no text, no props. fried rice with vegetables topped with one fried egg and halved cherry tomatoes.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "restlos-salat",
+  "prompt": "Realistic food photograph taken straight from above, the dish on the same plain matte white round plate, centred, plate completely visible with margin, light cool-grey stone surface, soft daylight from the left, crisp appetising home-cooked food, no cutlery, no text, no props. kale salad with cherry tomatoes and quartered boiled eggs.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "listinta-bruehe",
+  "prompt": "Realistic product photograph of an unbranded supermarket package, front view, centred, completely visible, standing on a plain white surface with white background, soft daylight, slight natural shadow, real packaging material with folds and highlights. Absolutely no lettering, no logo, no numbers on the package. The package: a green cardboard box of vegetable stock powder with a photo of carrots and leek printed on it.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "listinta-fruchtgummi",
+  "prompt": "Realistic product photograph of an unbranded supermarket package, front view, centred, completely visible, standing on a plain white surface with white background, soft daylight, slight natural shadow, real packaging material with folds and highlights. Absolutely no lettering, no logo, no numbers on the package. The package: a purple transparent-window bag of wild-berry fruit gummies.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "listinta-joghurt",
+  "prompt": "Realistic product photograph of an unbranded supermarket package, front view, centred, completely visible, standing on a plain white surface with white background, soft daylight, slight natural shadow, real packaging material with folds and highlights. Absolutely no lettering, no logo, no numbers on the package. The package: a white and pale-yellow plastic yoghurt cup with foil lid and vanilla blossom motif.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "listinta-kekse",
+  "prompt": "Realistic product photograph of an unbranded supermarket package, front view, centred, completely visible, standing on a plain white surface with white background, soft daylight, slight natural shadow, real packaging material with folds and highlights. Absolutely no lettering, no logo, no numbers on the package. The package: a light-blue pack of round oat cookies with a cookie photo printed on it.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "listinta-muesli",
+  "prompt": "Realistic product photograph of an unbranded supermarket package, front view, centred, completely visible, standing on a plain white surface with white background, soft daylight, slight natural shadow, real packaging material with folds and highlights. Absolutely no lettering, no logo, no numbers on the package. The package: a yellow foil-wrapped nut cereal bar with nuts printed on it.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "listinta-pizza",
+  "prompt": "Realistic product photograph of an unbranded supermarket package, front view, centred, completely visible, standing on a plain white surface with white background, soft daylight, slight natural shadow, real packaging material with folds and highlights. Absolutely no lettering, no logo, no numbers on the package. The package: a red frozen pizza carton with a salami pizza photo printed on it.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "listinta-riegel",
+  "prompt": "Realistic product photograph of an unbranded supermarket package, front view, centred, completely visible, standing on a plain white surface with white background, soft daylight, slight natural shadow, real packaging material with folds and highlights. Absolutely no lettering, no logo, no numbers on the package. The package: a dark-brown foil-wrapped chocolate bar.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "listinta-rueckseite",
+  "prompt": "Realistic close-up smartphone photograph of the back of a purple fruit gummy bag held in a hand in a kitchen, the bag fills the picture. In the middle there is a large, flat, completely blank white rectangular information field, frontal, evenly lit, sharp edges, no letters anywhere. Soft daylight, real foil texture with folds around the field.",
+  "size": "1024x1536"
  }
 ]
