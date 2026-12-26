@@ -221,7 +221,9 @@ struct BarSpan: Equatable {
         guard isOver else { return [Piece(top: 0, height: height, isOver: false)] }
         let gap = Self.gap(width)
         // Der untere Endpunkt ist so hoch wie breit, mit Pfeil etwas höher. Er endet genau am Wert und ragt nie in den Zielbereich darunter.
-        let wanted: CGFloat = width >= Self.arrowWidth ? width * 1.35 : width
+        // Höher wird er nur, solange er unter der oberen Grenze bleibt: Sonst läge Himbeere in der oberen Zone.
+        let room = upperLine.map { top + height - $0 } ?? .infinity
+        let wanted: CGFloat = width >= Self.arrowWidth ? max(width, min(width * 1.35, room)) : width
         let point: CGFloat = check.isLowerOver ? min(max(wanted, minimum), height / 3) : 0
         let taken: CGFloat = check.isLowerOver ? point + gap : 0
         let excess = max((upperLine ?? top) - top, minimum)
