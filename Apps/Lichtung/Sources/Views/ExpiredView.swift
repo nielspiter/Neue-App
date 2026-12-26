@@ -28,12 +28,12 @@ struct ExpiredView: View {
                 if !sure.isEmpty {
                     SectionHead(title: T("expired.sureHead"), value: Fmt.size(sure.map(\.item))).padding(.top, 14)
                     // So niedrig, dass auch unter der ersten Reihe „Zum Prüfen“ die Namen über dem Knopf stehen (iPhone 17e).
-                    grid(sure, height: 94).padding(.top, 10)
+                    grid(sure, height: 112).padding(.top, 10)
                 }
                 if !check.isEmpty {
                     SectionHead(title: T("expired.checkHead"), value: TCount("series.count", check.count)).padding(.top, sure.isEmpty ? 10 : 24)
                     Hint(T("expired.checkWhy")).padding(.top, 2)
-                    grid(check, height: 72).padding(.top, 10)
+                    grid(check, height: 84).padding(.top, 10)
                 }
                 Hint(T("gesture.hint")).padding(.top, 20)
                 AfterNote()
