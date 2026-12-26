@@ -33,7 +33,7 @@ struct ShieldPlanView: View {
                 .padding(.bottom, 20)
                 .berryPlane()
                 CrumbleEdge(recipe: .short(seed: 5))
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 12) {
                     step(T("plan.step1"), T("plan.step1.d"))
                     step(T("plan.step2"), T("plan.step2.d"))
                     step(T("plan.step3"), T("plan.step3.d"))
@@ -41,7 +41,6 @@ struct ShieldPlanView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, sideMargin)
-                .padding(.top, 8)
             } actions: {
                 Button(T("home.first"), action: onContinue).buttonStyle(.ink)
             }

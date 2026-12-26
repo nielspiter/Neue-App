@@ -55,7 +55,7 @@ struct HairLine: View {
 /// Seite mit Knöpfen am unteren Rand. Bei großer Schrift rollen die Knöpfe mit, damit der Inhalt Platz hat.
 struct Page<Content: View, Actions: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// Hinweis, der ohne Rollen sichtbar bleibt: über den Knöpfen, bei größter Schrift allein am unteren Rand.
+    /// Hinweis über den Knöpfen, ohne Rollen sichtbar. Bei größter Schrift rollt er mit, sonst verdeckt er die Warnung davor.
     private let note: String?
     private let content: Content
     private let actions: Actions
@@ -72,18 +72,16 @@ struct Page<Content: View, Actions: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 content
-                if hasActions && typeSize.isAccessibilitySize {
-                    VStack(spacing: 10) { actions }.padding(.horizontal, sideMargin).padding(.top, 24)
-                }
                 if let note, typeSize.isAccessibilitySize {
-                    // In voller Größe zum Nachlesen; VoiceOver liest den festen Hinweis unten.
                     Text(note)
                         .font(.footnote)
                         .foregroundStyle(Palette.soft)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, sideMargin)
                         .padding(.top, 24)
-                        .accessibilityHidden(true)
+                }
+                if hasActions && typeSize.isAccessibilitySize {
+                    VStack(spacing: 10) { actions }.padding(.horizontal, sideMargin).padding(.top, 24)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -110,7 +108,7 @@ struct Page<Content: View, Actions: View>: View {
         .foregroundStyle(Palette.ink)
     }
 
-    private var hasBar: Bool { note != nil || (hasActions && !typeSize.isAccessibilitySize) }
+    private var hasBar: Bool { (note != nil || hasActions) && !typeSize.isAccessibilitySize }
 
     private var bar: some View {
         VStack(spacing: 8) {
@@ -120,10 +118,9 @@ struct Page<Content: View, Actions: View>: View {
                     .foregroundStyle(Palette.soft)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .padding(.bottom, 2)
             }
-            if !typeSize.isAccessibilitySize { actions }
+            actions
         }
     }
 }
@@ -336,6 +333,8 @@ struct PersonMenu: View {
                     .foregroundStyle(onBerry ? Color.white : Palette.ink)
                     .lineLimit(1)
                     .fixedSize()
+                    // Ohne Menü setzt das System den Text auf 16; so steht er am Seitenrand über den Überschriften.
+                    .padding(.leading, sideMargin - 16)
             }
         }
         // Die Leiste oben hat eine feste Höhe: Dort wächst die Schrift nur bis zur größten normalen Stufe.
@@ -380,7 +379,7 @@ struct AllergenLetter: View {
 struct PlaneWords: View {
     let words: [String]
 
-    private var size: CGFloat { words.count <= 5 ? 46 : (words.count <= 9 ? 34 : 26) }
+    private var size: CGFloat { words.count <= 5 ? 34 : (words.count <= 9 ? 28 : 24) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {

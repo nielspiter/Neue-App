@@ -177,7 +177,17 @@ struct ReportScreen: View {
     /// Welches Produkt und wann geprüft.
     @ViewBuilder
     private func productLines(_ color: Color) -> some View {
-        if !productLine.isEmpty { Text(productLine).font(.subheadline).foregroundStyle(color) }
+        if analysis.kind != .label, !isLarge, !productLine.isEmpty, case .saved = mode, let check {
+            // Gericht: eine Zeile, damit darunter auch der letzte Hinweis ganz ins erste Bild passt.
+            Text(productLine + ". " + T("detail.date", check.date.dayMonth)).font(.subheadline).foregroundStyle(color)
+        } else {
+            if !productLine.isEmpty { Text(productLine).font(.subheadline).foregroundStyle(color) }
+            checkedLine(color)
+        }
+    }
+
+    @ViewBuilder
+    private func checkedLine(_ color: Color) -> some View {
         if case .saved(let isDue) = mode, let check {
             Text(isDue ? T("detail.old", check.date.dayMonth) : T("detail.date", check.date.dayMonth))
                 .font(.subheadline)
@@ -234,7 +244,7 @@ struct ReportScreen: View {
             Text(facts.verdict.tracesMatter
                  ? (facts.contained.isEmpty ? T("verdict.traces.severe") : T("result.severe")) : T("verdict.traces.sub"))
                 .font(.subheadline)
-                // Wie die Überschriften begrenzt: So steht der Satz in größter Schrift ganz über dem festen Hinweis.
+                // Wie die Überschriften begrenzt: So steht die ganze Warnung in größter Schrift im ersten Bild.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .fixedSize(horizontal: false, vertical: true)
                 .keepsCrumbsAway()
@@ -278,7 +288,7 @@ struct ReportScreen: View {
                 .padding(.top, 20)
         }
         listRow(facts).padding(.top, facts.onBerry ? 20 : 12)
-        if asksStaff(facts) && analysis.ingredients.isEmpty { HairLine().padding(.horizontal, sideMargin).padding(.top, 20) }
+        if asksStaff(facts) && analysis.ingredients.isEmpty { HairLine().padding(.horizontal, sideMargin).padding(.top, 14) }
         VStack(alignment: .leading, spacing: 14) {
             if profile.severity == .severe && facts.page != .nothingFound && facts.page != .noProfile {
                 Text(T("report.severe")).font(.footnote.weight(.semibold))
@@ -306,14 +316,14 @@ struct ReportScreen: View {
 
     /// In der Blase steht, wonach man das Personal fragt: erst die Vermutung mit Grund, dann alles Übrige.
     private func askBubble(_ facts: Facts) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 12) {
             possible(facts)
             searched(facts)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
-        .padding(.top, 20)
-        .padding(.bottom, 20 + 26)
+        .padding(.top, 16)
+        .padding(.bottom, 16 + 26)
         .background {
             SpeechBubble(corner: 24, tail: 26)
                 .stroke(Palette.ink, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
@@ -524,8 +534,17 @@ struct ReportScreen: View {
             Button(T("result.done"), action: onClose).buttonStyle(.quiet)
             Button(T("home.choose")) { choosing = true }.buttonStyle(.ink)
         } else if analysis.kind != .label {
-            Button(T("result.done"), action: onClose).buttonStyle(.quiet)
-            Button(action: onShowCard) { Label(T("home.card"), systemImage: "doc.text") }.buttonStyle(.ink)
+            let done = Button(T("result.done"), action: onClose).buttonStyle(.quiet)
+            let card = Button(action: onShowCard) { Label(T("home.card"), systemImage: "doc.text") }.buttonStyle(.ink)
+            if isLarge {
+                done
+                card
+            } else {
+                HStack(spacing: 10) {
+                    done.frame(width: 112)
+                    card
+                }
+            }
         } else if case .saved(let isDue) = mode {
             let title = isPartlyRead ? T("result.retakeBetter") : (isDue ? T("shelf.recheck.short") : T("result.retake"))
             Button(action: onScan) { Label(title, systemImage: "camera") }.buttonStyle(.ink)

@@ -21,7 +21,7 @@ graue „nur Hinweis“.
 - Alle Werte in `Sources/Palette.swift`, die Krümel in `Sources/Views/CrumblePlane.swift`.
 
 ## Schrift und Aufbau
-- Systemschrift. Allergene 38 bis 46 Punkt halbfett, Spuren 34 normal, Gesuchtes und eigenes Profil 22 bis 34 leicht. Titel 34, Text 17, Nebentext 15.
+- Systemschrift. Allergene 38 bis 46 Punkt halbfett (Schutzplan 34), Spuren 34 normal, Gesuchtes und eigenes Profil 22 bis 34 leicht. Titel 34, Text 17, Nebentext 15.
 - Keine Karten, nur feine Linien. Ein schwarzer Knopf je Seite, 56 hoch. Bei größter Schrift rollt er mit.
 - Größte Schrift im Ergebnis: Urteil und alle Treffer mit Spuren zuerst, Produktname und Datum danach.
 - Bewegung: Nur im Ergebnis bricht die Kante einmal auf (halbe Sekunde), bei „Bewegung reduzieren“ steht sie sofort.
