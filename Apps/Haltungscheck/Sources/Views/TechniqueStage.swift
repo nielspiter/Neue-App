@@ -21,14 +21,14 @@ enum TargetLimb {
         return (pivot, rotated(moving, around: pivot, reference: reference, to: goal, aspect: aspect), moving)
     }
 
-    /// Mitte der Beschriftung: vom Ende der Ziellinie quer weg vom jetzigen Glied, gut eine halbe Gliedlänge weit. So steht sie direkt
-    /// an der Linie und doch neben dem Körper.
-    static func labelSpot(pivot: CGPoint, end: CGPoint, now: CGPoint, share: CGFloat = 0.56) -> CGPoint {
-        let along = CGPoint(x: end.x - pivot.x, y: end.y - pivot.y)
-        let across = CGPoint(x: -along.y, y: along.x)
-        let turned = across.x * (end.x - now.x) + across.y * (end.y - now.y)
-        let side: CGFloat = turned < 0 ? -share : share
-        return CGPoint(x: end.x + side * across.x, y: end.y + side * across.y)
+    /// Die Ziellinie läuft etwas über das Gelenk hinaus und endet am Rand des Körpers, nicht daneben.
+    static let lineReach = 1.32
+    /// In ihrer Verlängerung, frei neben dem Körper, steht das Wort „Ziel“.
+    static let labelReach = 1.5
+
+    /// Ein Punkt auf der Ziellinie, `factor` Gliedlängen vom Gelenk entfernt, nie außerhalb des Bildes.
+    static func beyond(_ end: PosePoint, from pivot: PosePoint, by factor: Double) -> PosePoint {
+        PosePoint(x: min(max(pivot.x + (end.x - pivot.x) * factor, 0), 1), y: min(max(pivot.y + (end.y - pivot.y) * factor, 0), 1))
     }
 
     /// Ab hier ist die Ziellinie frei vom roten Glied daneben (`gap` zwischen den Mitten). Erst dort beginnt sie, sonst verschwänden
@@ -52,18 +52,6 @@ enum TargetLimb {
             CGPoint(x: start.x + (end.x - start.x) * way / length, y: start.y + (end.y - start.y) * way / length)
         }
         return (0..<count).map { index in (spot(CGFloat(index) * step), spot(CGFloat(index) * step + dash)) }
-    }
-
-    /// Bogen am Gelenk vom jetzigen Winkel zum Ziel, immer auf dem kurzen Weg. Punkte im Bild.
-    static func arc(center: CGPoint, from: CGPoint, to: CGPoint, radius: CGFloat, parts: Int = 12) -> [CGPoint] {
-        let start = atan2(from.y - center.y, from.x - center.x)
-        var turn = atan2(to.y - center.y, to.x - center.x) - start
-        while turn > .pi { turn -= 2 * .pi }
-        while turn <= -.pi { turn += 2 * .pi }
-        return (0...max(parts, 1)).map { step in
-            let angle = start + turn * CGFloat(step) / CGFloat(max(parts, 1))
-            return CGPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle))
-        }
     }
 
     /// `moving` so um `pivot` gedreht, dass der Winkel zu `reference` genau `degrees` ist. Länge und Seite bleiben.
@@ -117,8 +105,8 @@ enum StageFrame {
 }
 
 /// Das Bild im Technik-Check: Standbild auf dem Ruhegrund, darüber die Haltung in Strichen so kräftig wie die Hantel und als
-/// zweite, gestrichelte Linie in Tinte, wo das eine Glied hin soll, genau so lang wie das Glied. Rot ist nur das Glied, das daneben
-/// liegt, und der Winkel zwischen beiden: So viel fehlt. Direkt daran steht, wie viel („10° tiefer“).
+/// zweite, gestrichelte Linie in Tinte, wo das eine Glied hin soll. Rot ist nur das Glied, das daneben liegt.
+/// Im Bild steht nur „Ziel“; alle Zahlen stehen einmal darunter.
 struct TechniqueStage: View {
     let image: UIImage
     let pose: BodyPose
@@ -206,45 +194,30 @@ struct TechniqueStage: View {
             let pivot = spot(goal.pivot)
             let end = spot(goal.end)
             let now = spot(goal.now)
+            let far = spot(TargetLimb.beyond(goal.end, from: goal.pivot, by: TargetLimb.lineReach))
             func stroke(_ path: Path, _ color: Color, _ width: CGFloat) {
                 context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
             }
-            // So weit fehlt es noch: der Winkel als blasse rote Fläche vom Gelenk bis zu einem Bogen am Ende beider Glieder.
-            let length = hypot(end.x - pivot.x, end.y - pivot.y)
-            let edge = TargetLimb.arc(center: pivot, from: now, to: end, radius: length)
-            var wedge = Path()
-            wedge.move(to: pivot)
-            for point in edge { wedge.addLine(to: point) }
-            wedge.closeSubpath()
-            stroke(wedge, Brand.page.opacity(0.9), 7)
-            context.fill(wedge, with: .color(Brand.page.opacity(0.9)))
-            context.fill(wedge, with: .color(Brand.miss.opacity(0.45)))
-            var arc = Path()
-            arc.addLines(edge)
-            stroke(arc, Brand.miss.opacity(0.75), 2)
-            // Die Striche beginnen erst, wo das rote Glied sie nicht mehr verdeckt, und enden genau so weit draußen wie das Glied.
+            // Die Striche beginnen erst, wo das rote Glied sie nicht mehr verdeckt.
             var line = Path()
-            for dash in TargetLimb.dashes(from: TargetLimb.clear(pivot, end: end, now: now, gap: 4), to: end, dash: 8, gap: 7) {
+            for dash in TargetLimb.dashes(from: TargetLimb.clear(pivot, end: end, now: now, gap: 4), to: far) {
                 line.addLines([dash.from, dash.to])
             }
-            stroke(line, Brand.ink, 3)
+            // Jeder Strich hat seinen eigenen hellen Rand, damit die Linie auf Haut, Hose und Grund gleich aussieht.
+            stroke(line, Brand.page.opacity(0.9), 7)
+            stroke(line, Brand.ink, 3.5)
         }
     }
 
-    /// Wie viel fehlt („10° tiefer“), direkt an der Ziellinie auf der freien Seite des Körpers.
+    /// „Ziel“ in der Verlängerung der gestrichelten Linie neben dem Körper, auf der Seite, zu der sie zeigt.
     @ViewBuilder
     private func label(_ frame: CGRect, width: CGFloat) -> some View {
-        if let goal, let main, let text = AngleVerdict.goalLabel(exercise: exercise, result: main) {
-            let pivot = point(goal.pivot, frame)
-            let end = point(goal.end, frame)
-            let now = point(goal.now, frame)
-            let spot = TargetLimb.labelSpot(pivot: pivot, end: end, now: now)
-            Text(text)
+        if let goal {
+            let end = point(TargetLimb.beyond(goal.end, from: goal.pivot, by: TargetLimb.labelReach), frame)
+            Text(T("angle.goal"))
                 .foregroundStyle(Brand.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
                 .modifier(StageLabel(plain: drawn))
-                .modifier(Placed(spot: spot, room: CGSize(width: width, height: height)))
+                .modifier(Placed(x: end.x, y: end.y, onLeft: goal.end.x <= goal.now.x, width: width, lowest: height - 36))
         }
     }
 
@@ -266,18 +239,19 @@ private struct StageLabel: ViewModifier {
     }
 }
 
-/// Setzt eine Beschriftung mittig auf einen Punkt, ohne über den Rand zu laufen.
+/// Setzt eine Beschriftung neben einen Punkt, links oder rechts davon, ohne über den Rand zu laufen.
 private struct Placed: ViewModifier {
-    let spot: CGPoint
-    let room: CGSize
+    let x: CGFloat
+    let y: CGFloat
+    let onLeft: Bool
+    let width: CGFloat
+    let lowest: CGFloat
 
     func body(content: Content) -> some View {
-        let wide: CGFloat = min(180, room.width - 8)
-        let high: CGFloat = 36
-        let x = min(max(spot.x - wide / 2, 4), room.width - wide - 4)
-        let y = min(max(spot.y - high / 2, 4), room.height - high - 4)
+        let gap: CGFloat = 10
+        let room = max(onLeft ? x - gap - 12 : width - x - gap - 12, 70)
         content
-            .frame(width: wide, height: high)
-            .offset(x: x, y: y)
+            .frame(width: room, alignment: onLeft ? .trailing : .leading)
+            .offset(x: onLeft ? max(x - gap - room, 4) : min(x + gap, width - room - 4), y: min(max(y - 11, 8), lowest))
     }
 }

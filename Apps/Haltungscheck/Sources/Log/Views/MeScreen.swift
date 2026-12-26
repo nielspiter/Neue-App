@@ -3,8 +3,8 @@ import SwiftData
 import Charts
 import PhotoCore
 
-/// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, die drei besten Gewichte auf ihrer Stange und der Weg zu allen Übungen.
-/// Das sind die einzigen Bilder der Seite. Darunter der Fortschritt als ruhige Zeilen, jede mit ihrem Stand, dann Einstellungen und Premium.
+/// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, die drei besten Gewichte auf ihrer Stange und der Weg zu allen Übungen,
+/// darunter die Woche (Ziel und bewegtes Gewicht), drei Bilder für Kalender, Körpermaße und Technik und die Einstellungen. Premium steht als letzte Zeile.
 struct MeScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
@@ -156,24 +156,40 @@ struct MeScreen: View {
                 goalRow
             }
             Hairline()
-            NavigationLink { StatsScreen() } label: { RegisterRow(title: T("me.stats"), value: movedThisWeek) }
+            NavigationLink { StatsScreen() } label: {
+                if workouts.isEmpty {
+                    RegisterRow(title: T("me.stats"))
+                } else {
+                    StatsPreview(workouts: workouts, custom: custom, unit: WeightUnit(rawValue: unitRaw) ?? .current)
+                }
+            }
             Hairline()
-            NavigationLink { CalendarScreen() } label: { RegisterRow(title: T("me.calendar"), value: month) }
-            Hairline()
-            NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
-            Hairline()
-            Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hints) }
+            if typeSize.isAccessibilitySize {
+                NavigationLink { CalendarScreen() } label: { RegisterRow(title: T("me.calendar"), value: month) }
+                Hairline()
+                NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
+                Hairline()
+                Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hints) }
+            } else {
+                // Drei Bilder nebeneinander wie die Bestwerte oben, groß genug zum Erkennen: die Trainingstage des Monats, der Körper, die Haltung.
+                HStack(alignment: .top, spacing: 12) {
+                    NavigationLink { CalendarScreen() } label: {
+                        PictureTile(title: T("me.calendar"), value: month) { MonthDots(trained: Set(workouts.map(\.start))) }
+                    }
+                    NavigationLink { MeasuresScreen() } label: {
+                        PictureTile(title: T("me.measures.short"), value: weightText) {
+                            Image("figur-stand").resizable().interpolation(.high).scaledToFit()
+                        }
+                    }
+                    Menu { techniqueChoices } label: {
+                        PictureTile(title: T("me.technique"), value: hints) { BodyFigureView(figure: .standard(.squat), showsFloor: false) }
+                    }
+                }
+                .padding(.top, 14)
+                .padding(.bottom, 16)
+            }
         }
         .buttonStyle(.plain)
-    }
-
-    /// „7.780 kg diese Woche bewegt“; ohne Training nichts.
-    private var movedThisWeek: String {
-        guard !workouts.isEmpty else { return "" }
-        let metric = LogMath.WeeklyMetric.volume
-        let unit = WeightUnit(rawValue: unitRaw) ?? .current
-        let weeks = LogMath.weeklyMetric(workouts, metric: metric, custom: custom, weeks: 1, unit: unit)
-        return metric.text(weeks.last?.value ?? 0) + " " + metric.thisWeek
     }
 
     @ViewBuilder
@@ -193,18 +209,98 @@ struct MeScreen: View {
         .buttonStyle(.plain)
     }
 
-    /// „1 von 3“: Trainings dieser Woche und das Ziel.
+    /// Das Wochenziel als Kreise wie im Verlauf: so viele, wie geplant sind, ein Haken je Training dieser Woche.
     private var goalRow: some View {
         let done = WeeklyGoal.doneThisWeek(workouts)
-        return RegisterRow(title: T("me.goal"), value: T("me.goal.value", done, goal))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("me.goal.a11y", done, goal))
+        return HStack(spacing: 12) {
+            AdaptiveStack(spacing: 6) {
+                Text(T("me.goal"))
+                    .font(Brand.font(.body))
+                    .foregroundStyle(Brand.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                HStack(spacing: 5) {
+                    ForEach(0..<goal, id: \.self) { index in
+                        ZStack {
+                            Circle().fill(index < done ? Brand.ink : Brand.surface2)
+                            if index < done {
+                                Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Brand.onInk)
+                            }
+                        }
+                        .frame(width: 22, height: 22)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            RowArrow()
+        }
+        .padding(.vertical, 6)
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("me.goal.a11y", done, goal))
     }
 
     private var premium: some View {
         Button { core.isPaywallPresented = true } label: { RegisterRow(title: T("me.premium"), strong: true) }
             .buttonStyle(.plain)
             .accessibilityHint(T("me.plus"))
+    }
+}
+
+/// Statistik als Vorschau: was diese Woche bewegt wurde und die letzten vier Wochen als Balken, wie auf der eigenen Seite.
+struct StatsPreview: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let workouts: [Workout]
+    let custom: [CustomLift]
+    /// Von außen, damit ein Wechsel der Einheit die Vorschau neu zeichnet.
+    let unit: WeightUnit
+
+    private static let tallest: CGFloat = 60
+
+    var body: some View {
+        let metric = LogMath.WeeklyMetric.volume
+        let values = LogMath.weeklyMetric(workouts, metric: metric, custom: custom, weeks: 4, unit: unit).map(\.value)
+        let number = metric.number(values.last ?? 0)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("me.stats"))
+                    .font(Brand.font(.body))
+                    .foregroundStyle(Brand.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                NumberUnit(value: number.value, unit: number.unit, size: 36, cap: 60)
+                Text(metric.thisWeek)
+                    .font(Brand.font(.subheadline))
+                    .foregroundStyle(Brand.muted)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if !typeSize.isAccessibilitySize { bars(values) }
+            RowArrow()
+        }
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("me.stats"))
+        .accessibilityValue(metric.text(values.last ?? 0) + " " + metric.thisWeek)
+    }
+
+    /// Dieselben Stapel wie in der Statistik, frühere Wochen blass. Orange ist wieder nur, was diese Woche mehr ist als letzte.
+    private func bars(_ values: [Double]) -> some View {
+        let top = max(values.max() ?? 0, 1)
+        let step = WeekStack.step(top)
+        return HStack(alignment: .bottom, spacing: 8) {
+            ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+                let isNow = index == values.count - 1
+                WeekStack(value: value, before: isNow && index > 0 ? values[index - 1] : 0, step: step, top: top, tallest: Self.tallest - 6, width: 22)
+                    .opacity(isNow ? 1 : 0.4)
+            }
+        }
+        .frame(width: 124, height: Self.tallest)
+        .accessibilityHidden(true)
     }
 }
 
@@ -238,6 +334,65 @@ struct LiftTile: View {
         .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .top))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Bild, darunter Name und Wert; drei davon stehen auf „Ich“ nebeneinander.
+struct PictureTile<Picture: View>: View {
+    let title: String
+    let value: String
+    @ViewBuilder let picture: () -> Picture
+
+    var body: some View {
+        VStack(spacing: 0) {
+            picture()
+                .frame(height: 92)
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+            Text(title.softHyphens)
+                .font(Brand.font(.body))
+                .foregroundStyle(Brand.ink)
+                .padding(.top, 8)
+            if !value.isEmpty {
+                Text(value).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, alignment: .top)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Der laufende Monat als Punkte, eine Woche je Reihe; voll sind die Tage mit Training.
+struct MonthDots: View {
+    let trained: Set<Date>
+    var month: Date = .now
+
+    /// Ein Eintrag je Tag: Spalte, Reihe und ob an ihm trainiert wurde.
+    static func days(_ month: Date, trained: Set<Date>, calendar: Calendar = .current) -> [(column: Int, row: Int, trained: Bool)] {
+        guard let start = calendar.dateInterval(of: .month, for: month)?.start,
+              let count = calendar.range(of: .day, in: .month, for: month)?.count else { return [] }
+        let leading = (calendar.component(.weekday, from: start) - calendar.firstWeekday + 7) % 7
+        let active = Set(trained.filter { calendar.isDate($0, equalTo: month, toGranularity: .month) }.map { calendar.component(.day, from: $0) })
+        return (1...count).map { day in
+            let cell = leading + day - 1
+            return (column: cell % 7, row: cell / 7, trained: active.contains(day))
+        }
+    }
+
+    var body: some View {
+        let days = Self.days(month, trained: trained)
+        Canvas { context, size in
+            let step = min(size.width / 7, size.height / 6)
+            let left = (size.width - 7 * step) / 2
+            let rows = CGFloat((days.last?.row ?? 0) + 1)
+            let top = (size.height - rows * step) / 2
+            for day in days {
+                let dot = CGRect(x: left + (CGFloat(day.column) + 0.14) * step, y: top + (CGFloat(day.row) + 0.14) * step, width: 0.72 * step, height: 0.72 * step)
+                context.fill(Path(ellipseIn: dot), with: .color(day.trained ? Brand.ink : Brand.surface2))
+            }
+        }
     }
 }
 

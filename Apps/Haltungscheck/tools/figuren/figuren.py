@@ -33,7 +33,8 @@ RAHMEN={'barbell_row-0':(106.0,45.4,802.0,939.6,580,680),
 'push_up-0':(44.2,170.1,1450.6,687.8,680,322),
 'push_up-1':(46.4,317.8,1462.2,383.9,900,236),
 'squat-0':(175.0,18.3,659.5,1460.6,307,680),
-'squat-1':(47.1,130.6,931.0,1271.0,659,900)}
+'squat-1':(47.1,130.6,931.0,1271.0,659,900),
+'stand':(28.7,29.7,968.7,968.7,420,420)}
 
 # --- Freistellen und Masken
 def load(n):
@@ -106,7 +107,7 @@ HINTEN={'squat-0':(572,357,192),'squat-1':(611,434,194),'check-squat':(611,434,1
 def gearmask(n,rgb,al,dark):
     """Scheiben und Hanteln: dunkle graue Flaechen samt Kante"""
     out=np.zeros_like(dark)
-    if n.startswith(('push','plank','lat','check-pushup','check-plank')):return out
+    if n.startswith(('stand','push','plank','lat','check-pushup','check-plank')):return out
     mx,mn,d=rgb.max(-1),rgb.min(-1),rgb[...,2]-rgb[...,0]
     if n in HANTELN:
         m=poly(al.shape,[okt(*q) for q in HANTELN[n]],.3)>.5
@@ -234,7 +235,7 @@ MUSKEL={
 'shoulders':('vo',[(246,236),(200,243),(150,268),(114,312),(95,370),(93,430),(103,478),(132,540),(172,498),(218,428),(238,366),(252,300)],('z',128,600)),
 'biceps':('vo',[(205,474),(228,520),(228,590),(212,655),(190,705),(160,733),(132,714),(118,655),(120,590),(142,530),(174,490)],('z',150,860)),
 'abs':('vo',[(506,566),(450,570),(398,594),(380,680),(380,780),(390,880),(416,960),(458,1012),(506,1020)],('w',90)),
-'forearms':('vo',[(44,745),(92,752),(146,782),(184,762),(176,840),(160,930),(132,1030),(108,1110),(98,1180),(34,1180),(26,1090),(24,1000),(24,900),(30,800)],('z',66,1400)),
+'forearms':('vo',[(44,745),(92,752),(146,782),(184,762),(178,840),(162,920),(142,990),(118,1056),(92,1100),(66,1104),(42,1068),(28,1000),(24,900),(30,800)],('z',66,1400)),
 'back':('ho',[(186,548),(212,640),(238,715),(268,795),(282,870),(306,925),(364,985),(430,1040),(488,1085),(492,900),(490,735),(456,680),(390,642),(320,622),(255,606),(214,580)],('z',176,520)),
 'traps':('ho',[(502,150),(458,160),(432,206),(398,240),(322,280),(250,310),(292,334),(360,352),(402,424),(440,520),(474,640),(502,735)],('z',262,326)),
 'lowerBack':('ho',[(498,720),(472,750),(446,820),(428,900),(418,980),(420,1060),(436,1122),(470,1166),(498,1172)],('w',88)),
@@ -283,7 +284,7 @@ def einfaerben(rgb,al,k,dark_mode,kraft=1.):
     haut=N.binary_opening((rgb[...,0]-rgb[...,2])>.03,iterations=2)
     if not stoff:w=w*G(haut,1.1)             # die Hose liegt ueber dem Muskel
     y=np.arange(sh[0],dtype=np.float32)[:,None]
-    if k=='forearms':w=w*st((1165-y)/170)*st((y-745-.35*np.abs(np.arange(sh[1])-np.where(np.arange(sh[1])<achse,115,2*achse-115)))/120)
+    if k=='forearms':w=w*st((y-745-.35*np.abs(np.arange(sh[1])-np.where(np.arange(sh[1])<achse,115,2*achse-115)))/120)
     if k=='calves':w=w*st((1120-y)/130)*st((y-775)/80)
     L=lum(rgb);L=G(L,3) if stoff else L;t=L/((L*w).sum()/w.sum())
     t=np.clip(t,.35,1.7)**(.38 if stoff else 1.3)            # Licht und Schatten des Koerpers bleiben, vom Stoff nur die grossen Falten
@@ -317,7 +318,7 @@ def build(n,dark_mode):
     rgb,al=paint(n,dark_mode);x,y,b,h,*size=RAHMEN[n]
     pad=160;P=lambda a:np.pad(a,((pad,pad),(pad,pad))+((0,0),)*(a.ndim-2),mode='constant')
     pr=np.pad(rgb,((pad,pad),(pad,pad),(0,0)),mode='edge');pa=P(al)
-    B=y+pad+h;s=shadow(pa,dark_mode,(b if b>h*1.6 else h)/1.15,h)
+    B=y+pad+h;s=shadow(pa,dark_mode,h if 'stand' in n else (b if b>h*1.6 else h)/1.15,h)
     s=s*np.clip((B-1-np.arange(pa.shape[0])[:,None])/(.022*min(b,h)+3),0,1);a=pa+(1-pa)*s;pr=np.where(a[...,None]>1e-4,pr*(pa/np.maximum(a,1e-4))[...,None]+np.array([.05,.06,.09])*(1-pa/np.maximum(a,1e-4))[...,None],pr);pa=a
     pre=np.dstack([pr*pa[...,None],pa]);box=(x+pad,y+pad,x+pad+b,y+pad+h)
     ch=[np.array(Image.fromarray(pre[...,i].astype(np.float32),'F').resize(size,Image.LANCZOS,box=box)) for i in range(4)]

@@ -241,16 +241,6 @@ final class EntwurfTests: XCTestCase {
         }
     }
 
-    /// Der Fächer am Gelenk geht auf dem kurzen Weg vom jetzigen Glied zum Ziel, auch über die Achse hinweg.
-    func testArcTakesTheShortWay() throws {
-        let center = CGPoint(x: 50, y: 50)
-        let points = TargetLimb.arc(center: center, from: CGPoint(x: 0, y: 45), to: CGPoint(x: 0, y: 55), radius: 20)
-        XCTAssertEqual(points.count, 13)
-        XCTAssertTrue(points.allSatisfy { $0.x < center.x }, "nie außen herum")
-        XCTAssertEqual(try XCTUnwrap(points.first).y, 48, accuracy: 0.1)
-        XCTAssertEqual(try XCTUnwrap(points.last).y, 52, accuracy: 0.1)
-    }
-
     /// „kg“ steht auch bei größter Schrift neben der Zahl, nur lange Wörter darunter.
     func testShortUnitsStayBesideTheNumber() {
         XCTAssertFalse(BigNumber.unitBelow("kg", largeType: true))
@@ -316,6 +306,23 @@ final class EntwurfTests: XCTestCase {
             XCTAssertNotNil(UIImage(named: name), name)
         }
         XCTAssertNil(MuscleTile.picture(.cardio))
+        XCTAssertNotNil(UIImage(named: "figur-stand"))
+    }
+
+    /// Der Monat auf „Ich“: jeder Tag ein Punkt, voll nur die mit Training in diesem Monat.
+    func testMonthDotsMarkTrainedDays() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        calendar.firstWeekday = 2
+        func day(_ month: Int, _ day: Int) throws -> Date {
+            try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 18)))
+        }
+        // Der 1. Dezember 2026 ist ein Dienstag.
+        let days = MonthDots.days(try day(12, 25), trained: [try day(12, 1), try day(12, 25), try day(11, 3)], calendar: calendar)
+        XCTAssertEqual(days.count, 31)
+        XCTAssertEqual(days[0].column, 1)
+        XCTAssertEqual(days.enumerated().filter { $0.element.trained }.map { $0.offset + 1 }, [1, 25])
+        XCTAssertEqual(days[24].row, 3)
     }
 
     /// Vier Trainings mit genug Abstand tragen alle ihr Datum, dichter liegende nicht.
@@ -356,23 +363,13 @@ final class EntwurfTests: XCTestCase {
         XCTAssertEqual(CenteredAt.start(share: 0.98, length: 60, room: 300), 240, accuracy: 0.01)
     }
 
-    /// Die Ziellinie ist genau so lang wie das Glied, die Beschriftung steht direkt daran auf der freien Seite.
-    func testGoalLineIsAsLongAsTheLimb() throws {
-        let pose = DemoArt.pose(.example())
-        let limb = try XCTUnwrap(TargetLimb.points(for: angle(.knee, 110), pose: pose, aspect: DemoArt.aspect))
-        func spot(_ p: PosePoint) -> CGPoint { CGPoint(x: p.x * 600, y: p.y * 800) }
-        func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat { hypot(a.x - b.x, a.y - b.y) }
-        let pivot = spot(limb.pivot)
-        let end = spot(limb.end)
-        let now = spot(limb.now)
-        XCTAssertEqual(distance(pivot, end), distance(pivot, now), accuracy: 0.5)
-        let label = TargetLimb.labelSpot(pivot: pivot, end: end, now: now)
-        XCTAssertEqual(distance(label, end), 0.56 * distance(pivot, end), accuracy: 0.5)
-        XCTAssertGreaterThan(distance(label, now), distance(label, end), "auf der Seite des Ziels")
-        XCTAssertGreaterThan(label.y, end.y, "unter dem Oberschenkel")
-        let mirrored = TargetLimb.labelSpot(pivot: .zero, end: CGPoint(x: 100, y: 0), now: CGPoint(x: 98, y: 17), share: 0.5)
-        XCTAssertEqual(mirrored.x, 100, accuracy: 0.01)
-        XCTAssertEqual(mirrored.y, -50, accuracy: 0.01)
+    /// „Ziel“ steht in der Richtung der Linie und bleibt im Bild.
+    func testGoalLineReachesBeyondTheLimb() {
+        let far = TargetLimb.beyond(PosePoint(x: 0.4, y: 0.6), from: PosePoint(x: 0.6, y: 0.7), by: 1.5)
+        XCTAssertEqual(far.x, 0.3, accuracy: 0.001)
+        XCTAssertEqual(far.y, 0.55, accuracy: 0.001)
+        XCTAssertEqual(TargetLimb.beyond(PosePoint(x: 0.1, y: 0.5), from: PosePoint(x: 0.9, y: 0.5), by: 2).x, 0, accuracy: 0.001)
+        XCTAssertLessThan(TargetLimb.lineReach, TargetLimb.labelReach, "Das Wort steht frei hinter dem Ende der Linie")
     }
 
     /// Links sehr leicht, rechts sehr schwer, jedes Feld mit eigenem Wort.

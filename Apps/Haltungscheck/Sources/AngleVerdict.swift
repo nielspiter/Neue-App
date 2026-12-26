@@ -35,7 +35,7 @@ enum AngleVerdict {
         return parts.isEmpty ? nil : parts.joined(separator: ". ")
     }
 
-    /// Beschriftung am gepunkteten Ziel im Bild: „10° tiefer“, sonst „Ziel: bis 45°“.
+    /// Beschriftung am gepunkteten Ziel im Bild: „Ziel: 10° tiefer“, sonst „Ziel: bis 45°“.
     static func goalLabel(exercise: Exercise, result: AngleResult) -> String? {
         guard let target = result.check?.target, (result.status ?? .ok) != .ok else { return nil }
         if isDepth(result, exercise) { return T("verdict.goal.deeper", AngleText.missing(result)) }

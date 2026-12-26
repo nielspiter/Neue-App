@@ -164,8 +164,15 @@ struct PlannedRow: View {
     @ViewBuilder
     private var row: some View {
         if typeSize.isAccessibilitySize {
+            // Sehr große Schrift: Name und Sätze nebeneinander, wo es passt, das Gewicht darunter.
             VStack(alignment: .leading, spacing: 8) {
-                twoLines
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        name(item.name).lineLimit(1)
+                        sets.lineLimit(1)
+                    }
+                    twoLines
+                }
                 amount
             }
         } else {

@@ -1,6 +1,6 @@
 # Bildnachweise Setfolio
 
-Alle 39 Figuren (`Resources/Assets.xcassets/Figuren`, je hell und dunkel): Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026.
+Alle 40 Figuren (`Resources/Assets.xcassets/Figuren`, je hell und dunkel): Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026.
 
 Sie zeigen einen erfundenen Mann, keinen Kunden, und stehen nie für ein echtes Ergebnis oder eine Bewertung. Vorlagen auf dem Zweig
 `claude/freie-fotos`, Ordner `erzeugt`: `fig-*.png` (Haltungen), `setfolio-koerper-*.png` (Muskelgruppen, vier Ansichten ohne Farbe), `hantel-check-squat.png` (vordere Scheibe).
