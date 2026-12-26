@@ -309,26 +309,9 @@ struct YearShareSheet: View {
         NavigationStack {
             List {
                 if let calculator = store.calculator {
-                    let total = calculator.coveredShare(in: .year(year))
-                    Section {
-                        Stepper(value: $year, in: 2000...2100) {
-                            Text(verbatim: "\(year)").font(Style.number(.title2, weight: .semibold)).foregroundStyle(Style.ink)
-                        }
-                        if total.total > 0 {
-                            ShareHouses(share: total, names: store.houseNames, isFullWidth: false).padding(.vertical, 6)
-                            Text(T("share.percent", Fmt.percent(total.percentMe), Fmt.percent(total.percentOther), store.name(.other)))
-                                .font(Style.text(.body)).foregroundStyle(Style.ink)
-                        }
-                    } footer: {
-                        Text(T("share.note"))
-                    }
-                    if total.total > 0 {
-                        Section {
-                            ForEach(1...12, id: \.self) { month in row(calculator, month: month) }
-                        } header: {
-                            Text(T("share.header", T("bar.me"), store.name(.other)))
-                        }
-                    }
+                    let total: CareShare = calculator.coveredShare(in: .year(year))
+                    yearSection(total)
+                    if total.total > 0 { monthSection(calculator) }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -338,6 +321,35 @@ struct YearShareSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
             }
+        }
+    }
+
+    private func yearSection(_ total: CareShare) -> some View {
+        Section {
+            Stepper(value: $year, in: 2000...2100) {
+                Text(verbatim: "\(year)").font(Style.number(.title2, weight: .semibold)).foregroundStyle(Style.ink)
+            }
+            if total.total > 0 {
+                ShareHouses(share: total, names: store.houseNames, isFullWidth: false).padding(.vertical, 6)
+                Text(percentLine(total)).font(Style.text(.body)).foregroundStyle(Style.ink)
+            }
+        } footer: {
+            Text(T("share.note"))
+        }
+    }
+
+    private func percentLine(_ total: CareShare) -> String {
+        let mine: String = Fmt.percent(total.percentMe)
+        let theirs: String = Fmt.percent(total.percentOther)
+        return T("share.percent", mine, theirs, store.name(.other))
+    }
+
+    private func monthSection(_ calculator: PlanCalculator) -> some View {
+        let title: String = T("share.header", T("bar.me"), store.name(.other))
+        return Section {
+            ForEach(1...12, id: \.self) { month in row(calculator, month: month) }
+        } header: {
+            Text(title)
         }
     }
 
