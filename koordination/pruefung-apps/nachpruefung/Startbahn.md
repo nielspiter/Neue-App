@@ -736,3 +736,153 @@ Keine Note liegt unter 9. Die folgenden Punkte sind Feinschliff, kein Hindernis.
 **Startbahn-D5 · 18-gelandet-am-ziel (Markenzeichen weiterführen)**
 - Lösung: Beim Eintragen der Ankunft rollt das Flugzeug auf derselben Bahn weiter zur 3-h-Schwelle: Bahn von „pünktlich“ bis „3 h“ wie in 38-rechte, das Flugzeug folgt dem gewählten Zeitwert, Schwelle #2A7F12, rechts daneben erscheint erst ab 3 h der Betrag in 34 pt. Ersetzt den bloßen Zeitwähler, kein zusätzlicher Kasten.
 - Abnahme: Neues Bild „Ankunft eintragen“ zeigt Bahn, Schwelle, Flugzeug und Betrag zusammen über dem Zeitwähler.
+
+
+# Startbahn – Funktionsprüfung Runde 11, 26.12. (zweite)
+Avinota, `f890b1ec7` gegen `20c0c7685` · Pfade ab `Apps/Startbahn/`, S = `Sources/`, V = `Sources/Views/`. Quelltext, Tests, Protokoll, drei Fotos gelesen, nichts bedient. Swift läuft hier nicht: Die Regeln des Codes sind von mir nach Python übertragen (`arbeit/Startbahn/app.py`) und gegen meine eigene, vorher geschriebene Rechtsrechnung geprüft (`recht.py`, `zufall.py`, `gezielt.py`). Den Nachbau des Bauers habe ich nur am Ende nach „gemischt“ durchsucht.
+
+**Urteil: NICHT BESTANDEN, wegen vier mittlerer Punkte (S1–S4).** R1–R8 sind in den gemeldeten Abläufen behoben, die neue Stelle rechnet eine Reise in EINER Buchung richtig. Die vier Punkte sind keine Rückschritte dieser Runde; sie fielen erst durch die zufälligen Reisen auf.
+
+## Alte Punkte
+| ID | Stand | Beleg |
+|---|---|---|
+| R1 Hin/Rück | behoben; jeder Flug in genau einem Fall, auch in allen Zufallsreisen | S`Faelle.swift:22-43,134-162`, Foto 84 |
+| R2 „Gefordert“ | behoben, Rest S6 | S`Faelle.swift:457-505`, Foto 86 |
+| R3 früh annulliert | behoben | S`Faelle.swift:25,247` |
+| R4 Berichtigung | 07:00 auf 19:00 behoben, Rest S3, S4 | S`FlightDraft.swift:170-199` |
+| R5, R6, R8 | behoben, bei R5 Rest S7 | S`Faelle.swift:383-405`, S`Startseite.swift:50`, S`RightsCase.swift:278` |
+| R7 spätere Verspätung | behoben, Rest S6 | S`Reise.swift:82`, V`FlightDetailView.swift:438` |
+
+## Vergleich mit Zufallsreisen
+Drei Läufe, 100.000 gewürfelte Reisen (1–4 Flüge, Hin/Rück am selben Tag, Umstieg, verpasst, annulliert, Ersatz, EU und außerhalb, Eingabe in wechselnder Reihenfolge); Abbrüche ohne Ersatz sind nicht ausgewertet.
+- **Alles eine Buchung oder alles getrennt, neuer Flug über „Nächste Schritte“:** 51.727 von 51.982 gleich. 224 Abweichungen betreffen früh annullierte Zubringer; die drei nachgelesenen erklären sich aus meiner zu strengen Vorgabe. Die übrigen 31 sind echt (S2).
+- **Gemischte Buchung:** 392 von 5.971 falsch, in beide Richtungen (S1). **Neuer Flug nicht eingetragen:** 684 von 17.361 zu viel, in den nachgelesenen Fällen S2.
+
+## Mittel
+- **S1 (alt, neu gefunden): Gemischte Buchungen lassen sich nicht angeben.** Bei drei Flügen fragt die App „Alle Flüge in einer Buchung?“; das ehrliche „Nein“ trennt alle (S`Faelle.swift:464`, V`RightsView.swift:252-260`). Lissabon–Berlin extra, Berlin–New York–Bangkok zusammen, letzter Flug 3 h 59 min zu spät: „kein Anspruch“ statt 300 €. Umgekehrt Madrid–Berlin–Wien zusammen, Wien–Lissabon extra, erster Flug 4 h zu spät, Anschluss pünktlich erreicht: 400 € statt nichts. Rechnen kann der Code das schon (`:172-179`), nur die Antwort fehlt. **Lösung:** Dritte Antwort „Teils“, dann je Umstieg „Eine Buchung mit dem Flug davor?“. Test mit beiden Beispielen; in der Tabelle des Bauers fehlt der Fall.
+- **S2 (alt): Getrennt gebucht und Anschluss verpasst: Die App verspricht Geld für einen Flug, in dem man nicht saß.** OS 111 4 h zu spät, LH 400 weg, kein neuer Flug eingetragen, Antwort „getrennt gebucht“. LH 400 fragt dann „Wann kamen Sie an?“ (S`Models.swift:197-203` prüft nur `isMissed`). Wer die Ankunft mit dem anderen Flug nennt, bekommt „600 €“ und ein Schreiben dazu, Summe 850 statt 250 €. Dabei kennt die App den verlorenen Anschluss (`Plan.lost`). `testOldClaimSurvivesTheTrip` hält die 600 € sogar fest. Dasselbe, wenn ein sehr später Hinflug die Rückreise mit Umstieg platzen lässt: Sie zählt als zweiter Fall. **Lösung:** War der erste Flug eines Falls wegen eines Flugs davor weg, zuerst fragen: „Sind Sie mit LH 400 geflogen?“ Bei „Nein“ nichts, mit dem Satz `rights.missedAlone`. Test ändern.
+- **S3 (alt, in Rest von R4): Tag des Flugs berichtigt, die richtige Ankunft wandert mit.** Flug am 24., versehentlich für den 23. eingetragen, Ankunft richtig mit „24., 10:30“. Die App zeigt 24 h Verspätung und Geld. Berichtigt man den Tag auf den 24., rückt die Ankunft auf den 25. (S`FlightDraft.swift:177,192-198`): **Es bleiben 24 h und 250–600 €**, richtig wäre nichts. `testCorrectionsNeverInventADelay` verlangt „kein Geld“ nur bei unter 60 min Verspätung nach altem Plan. **Lösung:** Passt die Ankunft unverschoben zum neuen Plan (über 3 h davor bis unter 12 h danach), bleibt sie stehen; nur sonst mitrücken. Test dafür.
+- **S4 (alt): Ankunft und Tag im selben Blatt geändert.** Flug für den 25. statt 24. eingetragen. „Ankunft eintragen“, Uhrzeit ändern, dann „Strecke und Zeiten“ auf den 24., „Fertig“: Die noch nicht gesicherte Ankunft bleibt am 25. (V`FlightDetailView.swift:421-423,442-445`), also rund 24 h Verspätung und Geld. Das Datum steht im Feld, ein Hinweis fehlt. **Lösung:** Vor dem Übernehmen des neuen Plans `keepArrival()` aufrufen und danach `arrived` aus dem Flug lesen.
+
+## Klein
+| ID | Befund und Beleg | Lösung |
+|---|---|---|
+| S5 | Eingetragene Ankunft wird ohne Hinweis gelöscht (S`FlightDraft.swift:217`). Neu fragen ist richtig, das Schweigen nicht: Der Schalter geht aus, der Betrag verschwindet | Satz im Blatt: „Die Ankunft passte nicht mehr zum Plan. Bitte neu eintragen.“ |
+| S6 | Nicht umkehrbar: (a) LH 400 getrennt gefordert, dann „Eine Buchung: Ja“ und zurück auf „Nein“: OS 111 gilt auch als gefordert, 250 € fehlen in der Summe (S`Faelle.swift:458`). (b) Verspätung falsch getippt und berichtigt: Der Anschluss bleibt „verpasst“ und fehlt auf dem Start, bis man den neuen Flug löscht (S`Reise.swift:82-90`) | (a) Nur mitmarkieren, wenn als Reise gefordert wurde. (b) Selbst gesetzte Verknüpfung lösen, wenn der Umstieg wieder passt |
+| S7 | London–Madrid allein mit Nicht-EU-Airline zeigt UK 261; Manchester–London–Madrid in einer Buchung nur „Unklar, ob EU-Recht gilt“ (S`Faelle.swift:401`) | Beginn in Großbritannien: denselben Hinweis zeigen |
+| S8 | Grund je Flug: Zubringer 50 min zu spät (Technik), Anschluss erreicht und 5 h zu spät (Unwetter): „voraussichtlich 600 €“, weil ein knapper Umstieg als Ursache gilt (S`Faelle.swift:343`) | Nur ein wirklich verpasster Anschluss macht den Zubringer zur Ursache |
+| S9 | Kreuze der gesperrten Bahn starten bei 0, das Flugzeug der Verspätungslinie am Anfang; beides stimmt erst nach `onAppear` (V`Bahn.swift:183-190,603-620`). Alt, kein Fehler gesehen | Endwert als Startwert, wie bei der Bahn |
+
+## Bewusste Entscheidungen des Bauers
+- **Test zu R3 geändert:** richtig, keine Abschwächung. Der Zubringer war 20 Tage vorher annulliert, LH 400 bleibt ein eigener Flug mit fehlender Ankunft.
+- **Ankunft löschen und neu fragen:** richtig, der fehlende Hinweis ist ein kleiner Mangel (S5).
+- **Zweite Zahlung für den Ersatzflug nicht genannt:** kleiner Mangel, aber kein falsches Versprechen. Nach meiner Kenntnis von C-832/18 ist sie möglich. Der Satz „gibt es den Betrag nur einmal“ (`rights.claimedPart`) ist dann zu bestimmt. Lösung: bei einem Ersatzflug ab 3 h eigener Verspätung „Eine zweite Zahlung kann möglich sein, bitte beraten lassen.“
+- **Trennen ohne Frage ab 4 h am Ausgangsort, Frage ab 4 h Umstieg:** in Ordnung, in den Zufallsreisen kein falsches Ergebnis dadurch gesehen.
+
+## Funktionen, Tests, Lauf
+- Keine Kennung und kein Test entfallen; neu `perhapsMissed` und 15 Tests (122 → 137). Alte Daten: ein neues freiwilliges Feld (`stayed`). `testTripIsClaimedOnce`: nur anderer Aufruf.
+- Lauf 51895543400 selbst gelesen: grün, 137 Tests, 0 Fehler. App-Ordner (`3c5c9cd9f`) und `Packages` (`c7631cc2e`) gleich in Prüfstand, Programmstand und Kopf. Kern-Tests übersprungen, Kern unverändert. `check_strings.py`: OK.
+- **Nur am iPhone:** Bedienung, VoiceOver, Kauf, Kamera, Mitteilungen. **Braucht den Inhaber:** Rechte-Texte juristisch prüfen lassen (Urteile hier aus dem Gedächtnis), Ja zum Einreichen.
+
+## Design Runde 11 (Mittel 9/9/9/8/8)
+
+### Prüfer 1
+Gesehen: Blatt und 41 Einzelbilder (hell, dunkel, kleines iPhone, größte Schrift, Französisch).
+
+| Maßstab | Note | Begründung |
+|---|---|---|
+| leicht/modern | 9 | Kühler heller Grund, eine große Uhrzeit, fast keine Kästen, ein Hauptknopf. |
+| menschlich statt KI | 9 | Startbahn, Flugbogen und Abriss-Karte kommen aus dem Thema; knappe Sprache. |
+| eigenständig | 9 | Randlose Startbahn mit Schwelle hat keine andere App des Hauses. |
+| Klarheit | 8 | `25-aendern`, `34-strecke-und-zeiten`: änderbare Werte sehen wie reine Anzeige aus. `04`, `p26`: Zielort nur als Kürzel. |
+| Handwerk | 8 | `p47`: Knopf klebt an Menüleiste und roter Zeile. `04`, `62`: untere Bildhälfte weitgehend leer. `01`: große Löcher über und unter dem Beispiel. |
+
+#### Aufgaben nach Wirkung
+- **Startbahn-D1 · Markenzeichen: das Jahr als Flugbögen** (`61-logbuch`, `62-logbuch-leer`)
+- Stört: Das Logbuch zeigt nur Balken; der schöne Bogen aus `16-im-flug` fehlt, darunter bleibt Fläche leer. **Lösung:** Fortschrittslinie „Einmal um die Erde“ durch ein randloses Bild von 180 pt Höhe ersetzen. Unten eine Bahn (zwei Linien 1 pt #C5CBD8), links bei 20 pt die Schwelle in #2A7D12. Von dort je Flug ein Bogen, 2,5 pt, #14213A, Breite und Höhe nach Kilometern (längster Flug = volle Breite, 140 pt hoch). Neuester Flug mit Flugzeug am Ende, ältere mit 35 % Deckkraft. Ab 13 Flügen Linien 1,5 pt. Darunter eine Zeile 13 pt: „9 % einmal um die Erde“. Die Balken in den Flugzeilen entfallen. Leer: ein gestrichelter Bogen in #C5CBD8. Dunkel: Linien #FFFFFF, Schwelle #8FDF6B.
+- Abnahme: `61` zeigt zwei verschieden große Bögen aus derselben Schwelle und keine Balken in der Liste; `62` zeigt den gestrichelten Bogen.
+- **Startbahn-D2 · Änderbares erkennbar machen** (`25-aendern`, `34-strecke-und-zeiten`)
+- Stört: Sitz, Gate, Terminal und Uhrzeiten stehen schwarz wie Anzeigen, „Losfahren“ ist grün. Leere Felder zeigen nur „–“. **Lösung:** Jeder antippbare Wert in #2A7D12, 17 pt; nur Anzeige (Geplanter Abflug in `25`, Flugzeit) in #55607A. Statt „–“ das Wort „Eintragen“ in #2A7D12. Beschriftungen links in #14213A statt Grau. Dunkel #8FDF6B.
+- Abnahme: Kein „–“ mehr; alle änderbaren Werte grün, „Flugzeit 1 h 25 min“ grau.
+- **Startbahn-D3 · Zielort ausschreiben** (`04`, `05` bis `09`, `14`, `16`, `18`, `p26`)
+- Stört: „JFK → VIE“ und „PMI → DUS“ verlangen Kürzelwissen; der Zielort des Flugs steht in `04` nirgends als Wort. **Lösung:** Zeile wird „Wien → Frankfurt“, 22 pt, #14213A, mit Pfeil rechts. Kürzel in die Zeile darunter: „VIE–FRA · OS 111 · Sitz 14A · 1 h 25 min“, 15 pt, #55607A. „Verspätung eintragen“ rutscht als eigene Textzeile darunter, linksbündig, Tippfläche 44 pt. Lange Orte dürfen auf zwei Zeilen, nie kürzen. Anschluss ebenso: „LH 400 nach New York“.
+- Abnahme: In `04` und `p26` ist das Ziel als Ortsname lesbar, nichts abgeschnitten.
+- **Startbahn-D4 · Größte Schrift: Luft um den Hauptknopf** (`p47-groesste-schrift-geplatzt`)
+- Stört: Roter Hinweis, Knopf und Menüleiste stoßen fast aneinander; der Knopf wirkt eingeklemmt. **Lösung:** Bei Bedienungshilfen-Größen „Heute ab Wien“ und „4 h verspätet“ zu einer Zeile „Heute, 4 h verspätet“ zusammenziehen (spart etwa 38 pt). Abstand roter Text zu Knopf 16 pt. Knopftext „Nächste Schritte“ einzeilig, Höhe 64 pt.
+- Abnahme: Knopf einzeilig, mindestens 16 pt Luft darüber und 24 pt bis zur Menüleiste.
+- **Startbahn-D5 · Begrüßung ohne Löcher** (`01-begruessung`, `p13-klein-begruessung`)
+- Stört: Etwa 165 pt leer über und unter dem Beispiel; die große 06:10 hat keine Aussage, man muss sie sich über die kleinen Marken erklären. **Lösung:** Über der Zahl „Boarding in 5 min“, 22 pt halbfett, #14213A; „Beispiel“ in 13 pt daneben rechts. Zahl 112 pt statt etwa 96 pt, Bahn 80 pt statt 64 pt hoch. Block so setzen, dass der Abstand zum Untertitel 72 pt beträgt (klein 40 pt). Restraum nur unten.
+- Abnahme: Aussage, Zahl und Bahn lesen sich als ein Block; oben höchstens 72 pt leer.
+- **Startbahn-D6 · Einzelner Flug füllt den Start sinnvoll** (`04-fluege-in-6-tagen`)
+- Stört: Eine leere Linie mit nur einer Marke und danach etwa 280 pt nichts. **Lösung:** Bei nur einem kommenden Flug die Abriss-Karte aus `21-flug` unter der Bahn zeigen: links Abflug, rechts Ankunft, unten Gate, Sitz, Terminal; leere Felder „Eintragen“ in #2A7D12. Dafür entfallen die Streckenzeile, die Detailzeile und „Sitz, Boarding und Losfahren ergänzen“. Bei zwei oder mehr Flügen bleibt alles wie heute.
+- Abnahme: `04` zeigt genau eine weiße Karte (#FFFFFF, Rand 1 pt #DDE2EC, Radius 20 pt); freie Fläche darunter höchstens 180 pt.
+
+### Prüfer 2
+Angesehen: Blatt, 2 Vergleichsblätter, 57 Einzelbilder (klein, dunkel, größte Schrift, Französisch, alle Bereiche). Hexwerte nach Augenmaß; vorhandene App-Farben haben Vorrang.
+
+| Leicht/modern | Menschlich statt KI | Eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- Leicht 9: kühl-heller Grund, eine große Zahl, eine Bahn, ein Knopf. Hält auch dunkel und auf dem kleinen iPhone.
+- Menschlich 9: Landebahn, Flugbogen, Abriss-Bordkarte und die drei Kreuze bei „annulliert“ (19) erzählen das Thema statt zu schmücken.
+- Eigenständig 9: keine andere App des Hauses hat diese Bahn. Große dünne Zahl und Linienlisten kommen im Haus mehrfach vor.
+- Klarheit 8: Verspätung melden heißt im Formular „Neuer Abflug“ und ist ein ausgeschalteter Schalter über acht weiteren Zeilen (25). „Ihre Rechte · Welche Airline fliegt?“ (04) erklärt nicht, was zu tun ist.
+- Handwerk 8: leeres Fach zwischen zwei Linien (p76, p79), bei größter Schrift Preise kleiner als der Hinweistext (p55), Knopf klebt an der Menüleiste (p47), lose Angaben ohne Bezug (p48).
+
+#### Aufgaben nach Wirkung (Maße in pt)
+**Startbahn-D1 · 25-aendern, p50-groesste-schrift-aendern.** Stört: Wer eine Verspätung melden will, muss „Neuer Abflug“ deuten, einschalten und dann erst die Zeit setzen.
+Lösung: Schalterzeile entfällt. Unter „Geplanter Abflug 06:50“ steht der Titel „Verspätung“ (17, halbfett) und eine Reihe mit vier gleich breiten Feldern: „+15 min“, „+30 min“, „+1 h“, „Uhrzeit“. Höhe 48, Abstand 8, Ecken 12, Rand 1 #DDE3EC, gewählt Rand 1,5 #2A7D12 und Fläche #EDF5E9. Tippen setzt die Zeit sofort, erneutes Tippen nimmt sie zurück; „Uhrzeit“ öffnet die Auswahl von Tag und Zeit. Darunter bleibt der Ergebnissatz aus Bild 26. Größte Schrift: vier Zeilen untereinander.
+Abnahme: Kein Schalter „Neuer Abflug“; vier Felder ohne Rollen sichtbar; nach „+1 h“ steht „1 h später. Ankunft geschätzt 09:15“.
+
+**Startbahn-D2 (Markenzeichen) · p01, p03 dunkel.** Kein Mangel, sondern Chance: Dunkel ist die Bahn bisher nur umgefärbt.
+Lösung: Nachtbefeuerung. Nur dunkel und nur am Reisetag werden die zwei durchgehenden Randlinien zu Lichtpunkten: Durchmesser 3, Abstand 16, #FFFFFF vor dem Flugzeug, #3A4456 dahinter, die letzten 5 je Seite vor der Schwelle #FFC44D. Schwelle bleibt grün. Kein Leuchtschein, kein Verlauf. Beim Öffnen gehen die Punkte einmal von links nach rechts an (0,6 s), bei „Bewegung reduzieren“ sofort. Hell bleibt unverändert.
+Abnahme: p01 zeigt oben und unten je eine Punktreihe statt Linien, vor dem Flugzeug hell, dahinter dunkel, am Ende gelb.
+
+**Startbahn-D3 · p79-klein-aufenthalt, p76-groesste-schrift-aufenthalt.** Stört: Nach „Weiß nicht“ folgen zwei Linien mit leerem Streifen, wirkt wie eine fehlende Zeile; die Flugliste beginnt ohne Titel.
+Lösung: Obere Linie beendet die Antworten. Danach 28 Abstand, Titel „Flüge dieser Reise“ (17, halbfett, #14213A), 10 Abstand, eine Linie, dann die Flüge.
+Abnahme: Nirgends zwei Linien ohne Inhalt dazwischen; Titel steht über „OS 171 Wien → Hamburg“.
+**Startbahn-D4 · p55-groesste-schrift-bezahlseite.** Stört: Bei größter Schrift sind Preis und „7 Tage gratis testen“ kleiner als der graue Hinweis darunter. Das Wichtigste ist am schlechtesten lesbar.
+Lösung: Preis 34, „7 Tage gratis testen“ 26 in #2A7D12, Karten wachsen in der Höhe (innen 16). „Der Rechte-Prüfer bleibt immer gratis“ und der Mitteilungshinweis rücken unverkleinert unter die Vergleichsliste.
+Abnahme: In p55 ist in den Karten keine Schrift kleiner als im Hinweistext; „Kommende Flüge“ folgt direkt auf die Karten.
+**Startbahn-D5 · p47-groesste-schrift-geplatzt, p48-groesste-schrift-umstieg-gerollt.** Stört: Hauptknopf endet 3 über der Menüleiste und wirkt abgeklemmt; „geplant 06:50“ und „Terminal 3“ stehen lose zwischen Umstieg und Flug.
+Lösung: Nur bei größter Schrift Knopftext „Nächste Schritte“ (einzeilig, Höhe 64). „Terminal 3“ und „geplant 06:50“ als letzte graue Zeilen unter „1 h 25 min“.
+Abnahme: In p47 mindestens 16 Luft unter dem Knopf; in p48 folgt auf den Umstieg sofort „VIE → FRA“.
+**Startbahn-D6 · 04-fluege-in-6-tagen.** Stört: „Ihre Rechte · Welche Airline fliegt?“ liest sich wie eine Frage ohne Antwortfeld. Lösung: Titel „Durchführende Airline“, rechts „Wählen“ in #2A7D12 statt Pfeil, darunter grau „Nötig, um Ihre Rechte zu prüfen“ (15). Nach der Wahl wieder „Ihre Rechte“ mit Ergebnis. Abnahme: In Bild 04 steht rechts „Wählen“, keine Zeile endet mit Fragezeichen.
+
+### Prüfer 3
+Geprüft: 57 Einzelbilder (hell, dunkel, kleines iPhone, größte Schrift, Französisch, Polnisch): 45 in Nutzerreihenfolge, dann das Blatt und die beiden Vergleichsblätter, danach 12 weitere zur Kontrolle. Nur Standbilder, Bewegung nicht beurteilt.
+
+| Kriterium | Note | Begründung |
+|---|---|---|
+| leicht/modern | 9 | Kühl-heller Grund, eine große Uhrzeit, feine Linien, fast keine Karten (06, 38, 61). |
+| menschlich statt KI | 9 | Startbahn, Flugbogen, Bordkarte und drei Kreuze bei Annullierung (19) kommen alle aus dem Thema. |
+| eigenständig | 9 | Die Startbahn trägt Start, Flug, Rechte und Logbuch; keine andere App des Hauses sieht so aus. |
+| Klarheit | 9 | „Los in 30 min“, Uhrzeit und Gate sind sofort erfasst; auch der geplatzte Umstieg (12) ist eindeutig. Ausnahme ist ein seltener Fall (85, D2). |
+| Handwerk | 8 | Größte Schrift: „geplant 06:50 / Terminal 3“ steht verwaist unter dem Umstieg (p48); Text und Knöpfe kleben aneinander (p47, p78). |
+
+#### Aufgaben nach Wirkung
+**Startbahn-D1 · p48-groesste-schrift-umstieg-gerollt (auch p47)**
+Stört: Direkt nach „… direkt zu Gate Z 50.“ folgt „geplant 06:50 / Terminal 3“. Das liest sich wie das Terminal des Anschlusses, gehört aber zum ersten Flug.
+Lösung: „Terminal 3“ als Zeile links/rechts direkt unter „Gate F 27“ in die Tabelle unter der Startbahn. „geplant 06:50“ unter „1 h 25 min“ im Block VIE → FRA, Farbe wie dort. Die lose Gruppe entfällt.
+Abnahme: Zwischen Umstiegstext und „VIE → FRA“ steht nichts mehr; das Terminal steht beim Gate.
+
+**Startbahn-D2 · 85-zum-teil-gefordert-frage**
+Stört: Der Titel meldet „Für OS 111 am 25. Dez. gefordert“, die eigentliche Frage steckt im Fließtext darunter. Man sieht drei Antworten ohne erkennbare Frage.
+Lösung: Titel wie in Bild 59: „Alle Flüge in einer Buchung?“. Darunter die Zeile „Für OS 111 gefordert · Antwort bis 8. Jan.“ in 15 pt halbfett, #14213A. Erklärung auf „Dann zählt die ganze Reise bis New York JFK, sonst jeder Flug für sich.“ kürzen.
+Abnahme: Die Frage ist der Titel und steht einzeilig; Bild 85 und 59 haben denselben Aufbau.
+
+**Startbahn-D3 · p78-groesste-schrift-zum-teil-gefordert, p47-groesste-schrift-geplatzt**
+Stört: In p78 berühren sich „Antwort erbeten bis 8. Jan.“, „Schreiben ansehen“ und „Doch nicht gefordert“ fast. In p47 klebt der Hauptknopf an der roten Meldung und an der Menüleiste.
+Lösung: 20 pt über der ersten Aktion, jede Textaktion mindestens 48 pt hoch, 16 pt zwischen Meldung und Hauptknopf. In p47 „4 h verspätet“ mit „Heute“ zu „Heute, 4 h verspätet“ in eine Zeile ziehen und „ab Wien“ weglassen; das gewinnt rund 38 pt.
+Abnahme: Knopf in p47 mit mindestens 12 pt Luft oben und unten ganz sichtbar; in p78 drei klar getrennte Zeilen.
+
+**Startbahn-D4 · 59-fall-eine-buchung-frage, 85**
+Stört: Zwischen „Weiß nicht“ und dem ersten Flug liegen zwei Trennlinien mit leerem Streifen; das wirkt wie eine leere Zeile.
+Lösung: Untere Linie der Antworten weglassen, 28 pt Abstand, dann „Flüge dieser Reise“ in 17 pt halbfett, #14213A, darunter eine Linie.
+Abnahme: Keine zwei Linien ohne Inhalt dazwischen; Antworten und Flüge sind zwei benannte Gruppen.
+
+**Startbahn-D5 · 61-logbuch (Markenzeichen, macht außergewöhnlich)**
+Chance, kein Mangel: Die Flüge erscheinen als Balken, die wie Fortschritt aussehen. Der schöne Flugbogen aus Bild 16 und 18 fehlt gerade im Rückblick.
+Lösung: „Jahresbild“ statt der Balken: eine Bodenlinie (1 pt, #C3CAD8) über die volle Breite, 120 pt hoch, darauf je Flug ein Bogen ab demselben Startpunkt links. Spannweite = Kilometer, längster Flug = volle Breite, Linie 2,5 pt #14213A, Höhe 30 % der Spannweite. Der neueste Flug ist grün (#2A7D11) und trägt das Flugzeug am Ende. Dafür entfallen die Balken und Flugzeuge in den Zeilen; „Einmal um die Erde“ bleibt als Textzeile. Ab 12 Flügen ältere Bögen in #C3CAD8.
+Abnahme: Unter „3.763 km“ stehen zwei ineinanderliegende Bögen, der von Palma grün; die Zeilen darunter bestehen nur aus Text.
