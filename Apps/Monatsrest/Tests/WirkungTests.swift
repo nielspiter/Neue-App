@@ -883,20 +883,20 @@ final class WirkungTests: XCTestCase {
         s.setPot(.groceries, limit: 420)
         s.setPot(.household, limit: 60)
         s.add([Entry(amount: dec("243.75"), category: .groceries, date: d(2026, 12, 2)), Entry(amount: 89, category: .household, date: d(2026, 12, 2))])
-        func rest(_ category: Category, _ amount: String, on date: Date? = nil) -> String? {
-            s.padLevel(category, adding: dec(amount), on: date)?.rest("EUR")
+        func text(_ amount: String) -> String { dec(amount).money("EUR") }
+        let calm = "noch " + text("176.25")
+        for amount in ["0", "23.40", "176.25"] {
+            XCTAssertEqual(s.padLevel(.groceries, adding: dec(amount))?.rest("EUR"), calm, "Es reicht: \(amount)")
         }
-        let calm = "noch " + dec("176.25").money("EUR")
-        for amount in ["0", "23.40", "176.25"] { XCTAssertEqual(rest(.groceries, amount), calm, "Es reicht: \(amount)") }
-        XCTAssertEqual(rest(.groceries, "176.26"), dec("0.01").money("EUR") + " zu viel")
-        XCTAssertEqual(rest(.groceries, "240"), dec("63.75").money("EUR") + " zu viel")
+        XCTAssertEqual(s.padLevel(.groceries, adding: dec("176.26"))?.rest("EUR"), text("0.01") + " zu viel")
+        XCTAssertEqual(s.padLevel(.groceries, adding: dec("240"))?.rest("EUR"), text("63.75") + " zu viel")
         // Schon überzogen: Beides zusammen ist zu viel.
-        XCTAssertEqual(rest(.household, "0"), Decimal(29).money("EUR") + " zu viel")
-        XCTAssertEqual(rest(.household, "23.40"), dec("52.40").money("EUR") + " zu viel")
+        XCTAssertEqual(s.padLevel(.household)?.rest("EUR"), text("29") + " zu viel")
+        XCTAssertEqual(s.padLevel(.household, adding: dec("23.40"))?.rest("EUR"), text("52.40") + " zu viel")
         // Ein Tag aus dem Vormonat belastet den Topf von jetzt nicht.
-        XCTAssertEqual(rest(.groceries, "240", on: d(2026, 11, 30)), calm)
+        XCTAssertEqual(s.padLevel(.groceries, adding: dec("240"), on: d(2026, 11, 30))?.rest("EUR"), calm)
         s.add(Entry(amount: 240, category: .groceries, date: d(2026, 12, 24)))
-        XCTAssertEqual(rest(.groceries, "0"), dec("63.75").money("EUR") + " zu viel")
+        XCTAssertEqual(s.padLevel(.groceries)?.rest("EUR"), text("63.75") + " zu viel")
         XCTAssertTrue(try XCTUnwrap(s.padLevel(.groceries)).isOver)
     }
 
@@ -1204,8 +1204,11 @@ final class WirkungTests: XCTestCase {
         func light(_ color: Color, _ style: UIUserInterfaceStyle) -> Double {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
             UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&r, green: &g, blue: &b, alpha: nil)
-            let parts = [r, g, b].map { Double($0) }.map { $0 <= 0.03928 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
-            return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+            func linear(_ value: CGFloat) -> Double {
+                let v = Double(value)
+                return v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
         }
         for style in [UIUserInterfaceStyle.light, .dark] {
             let a = light(MR.warn, style), b = light(MR.bg, style)
