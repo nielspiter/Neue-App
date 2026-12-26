@@ -5770,5 +5770,301 @@
    "quality",
    "size"
   ]
+ },
+ "tensinote-haltung-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1694,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 158
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3066
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "tensinote-manschette": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1640,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 104
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3012
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "murento-reihe-4": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 95,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 95
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1467
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "murento-reihe-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1600,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 64
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2972
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "murento-reihe-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1604,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 68
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2976
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "murento-reihe-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1600,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 64
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2972
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "murento-reihe-sauber": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1579,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 43
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2951
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "murento-schlaf-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 49,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 49
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1421
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "murento-schlaf-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 49,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 49
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1421
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "murento-schlaf-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 50,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 50
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1422
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "laechel-tag-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1616,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 80
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2988
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "laechel-tag-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1618,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 82
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2990
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "laechel-tag-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1611,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 75
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2983
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
