@@ -801,3 +801,163 @@ Abnahme: Ein Hauptknopf, höchstens eine Nebenzeile.
 **Schaltpult-D6 · 14-ich** – "Alle Daten löschen" steht halb ausgeblendet am unteren Rand und wirkt gesperrt.
 Lösung: Blauen Kasten und Knopf zu einer Zeile "Zapuno Voll · ein Fernseher gratis" mit Pfeil (64 pt) zusammenlegen; so rückt die Liste rund 100 pt hoch.
 Abnahme: Löschzeile ist ohne Rollen voll lesbar in #C0281C.
+
+
+# Schaltpult (Zapuno) – Funktionsprüfung Runde 11, 26.12. (zweite)
+**Urteil: NICHT BESTANDEN. 1 mittlerer Punkt (V1), 2 kleine (V2, V3), nichts Schweres.** U1 und U2 sind behoben. V1 ist kein Fehler dieser Runde: Er steckt schon länger in der App, und die früheren Prüfberichte nennen ihn nicht. Gefunden wurde er, weil „Erlaubnis fürs lokale Netz fehlt“ diesmal ausdrücklich zu prüfen war.
+
+**Stand:** Programmstand dfc2f4356; der Kopf a02b2dc92 ändert nur Bilder. Kern, Proxy und `project.yml` unverändert gegenüber 3fa2ac553. Geprüft: ganzer Unterschied am Quelltext, Tests, Protokoll, 16 Fotos, kleiner Nachbau. Nichts lief auf einem Gerät. Pfade ab `Apps/Schaltpult/Sources/`.
+**Lauf 51865731493 selbst gelesen:** grün im ersten Anlauf, 178 Tests, 0 Fehler, 1 übersprungen (welcher, steht nicht im Protokoll; laut Baubericht `testLoeschenNimmtVerwaisteSchluessel`). Prüfstand 9b2b06214: App-Ordner und `Packages` haben dieselben Git-Kennungen wie dfc2f4356; anders nur `ci.yml`, `screenshots.yml`, `aktive_apps.txt`, `screenshots.sh`. Kern-Tests liefen nicht mit (Kern unverändert). `check_strings.py`: „Übersetzungen OK“.
+
+## Offen
+- **V1 (mittel) Ohne die Erlaubnis „Lokales Netzwerk“ ist Zapuno tot und gibt falschen Rat.** Beleg: `TV/Discovery.swift:97-112` (`isOpen` macht aus einer Sperre durch iOS dasselbe wie „antwortet nicht“); `Views/SearchView.swift:90`; Texte `devices.none`, `check.reach.fail`; im ganzen Quelltext und in allen Texten kommt die Erlaubnis nur in der iOS-Frage selbst vor.
+  Ablauf: Beim ersten Suchen fragt iOS nach dem lokalen Netzwerk, der Nutzer tippt „Nicht erlauben“. Zapuno sucht jetzt 30 s und meldet „Nichts gefunden. Ist der Fernseher an und im selben WLAN?“. Beides stimmt, trotzdem findet es nie etwas. Auch „Adresse eingeben“ scheitert („antwortet kein bekannter Fernseher“). Wird die Erlaubnis erst später entzogen, sagt „Verbindung prüfen“: „Er antwortet nicht. Bitte schalten Sie den Fernseher ein.“ iOS fragt nicht von selbst noch einmal. Mittel, weil die Hauptfunktion ausfällt und nichts den Weg zurück zeigt; bei der Kamera macht die App es richtig (Satz und „Einstellungen öffnen“).
+  Lösung: In `isOpen` bei `.waiting` und beim Ablauf der Zeit `conn.currentPath?.unsatisfiedReason == .localNetworkDenied` merken. Erst am Ende der Suche auswerten, denn solange die iOS-Frage offen ist, sieht es vermutlich genauso aus. Dann statt `devices.none`: „Zapuno darf nicht ins lokale Netzwerk. Bitte in den Einstellungen erlauben.“ mit „Einstellungen öffnen“; derselbe Satz in „Verbindung prüfen“ und bei der Adresse. Nur am Gerät zu prüfen, der Simulator fragt nicht.
+- **V2 (klein) Die 30 s laufen weiter, während die App im Hintergrund liegt.** Beleg: `Connector.swift:80-83` und `:42` (Uhrzeit); die Suche kennt keinen App-Wechsel. Ablauf: Die Suche läuft 5 s, der Nutzer wechselt in die iPhone-Einstellungen und verbindet das richtige WLAN, nach 40 s kommt er zurück: sofort „Nichts gefunden“, obwohl im neuen WLAN nie gesucht wurde. Ebenso endet sie gleich, wenn beim Netzwechsel am Ende eines Durchgangs kurz keine WLAN-Adresse da ist (`:75`). Klein, weil „Nochmal suchen“ dasteht. · Lösung: Kommt die App nach vorn und war die Suche beim Verlassen noch am Laufen, `search()` neu starten.
+- **V3 (klein) Doppeltipp hebt sich selbst auf.** Beleg: `Views/SearchView.swift:91` und `:159`; Fotos 05 und 26a: „Abbrechen“ und „Nochmal suchen“ liegen beide auf Höhe 521, genau übereinander, und tauschen ohne Übergang. Ablauf: Wer „Nochmal suchen“ zweimal schnell antippt, bricht die neue Suche sofort ab und liest „Suche beendet“; ein Doppeltipp auf „Abbrechen“ startet sie neu. · Lösung: beide Knöpfe nach einem Wechsel etwa 0,6 s lang nichts tun lassen.
+
+## U1 Weitersuchen: behoben
+- Ohne Treffer folgt Durchgang auf Durchgang, nach 30 s „Nichts gefunden“. Ein Treffer steht sofort da, der laufende Durchgang endet noch, dann ist Schluss.
+- **Abbrechen:** hält sofort an, ein später Treffer der alten Suche erscheint nicht (`take` prüft den Abbruch). **Zweimal gestartet:** `halt()` beendet Suche und Uhr der ersten, es läuft immer nur eine. **Ohne WLAN:** ein Durchgang, dann gleich die Frage nach dem WLAN; vorher wartete die App 8 s.
+- **Spät eingeschaltet, nachgerechnet** (11 Pakete zu 0,6 s): bis 23 s immer gefunden, bei 25 s in 8 von 11 Fällen, bei 28 s in 3 von 11. Bremst ein Gerät mit offenem Anschluss jeden Durchgang um 4 s, bei 20 s in 10 von 11. Kein Punkt: Der Balken zeigt das Ende, danach steht „Nochmal suchen“ da.
+- Kommt ein Treffer, während das Schild fotografiert oder die Adresse getippt wird, bleibt diese Seite offen.
+
+## U2 Mediathek: behoben
+- Beim Laden: Ladezeichen, „Foto wird geladen …“, Auslöser gesperrt, „Abbrechen“; auch wenn die Kamera verboten ist. Fehler: 4 s ein Satz, Auslöser frei, dasselbe Bild erneut wählbar.
+- Spätes Bild: nach „Abbrechen“, Schließen oder neuer Auswahl verworfen (`LabelPick`), zusätzlich nimmt `take` nur an, solange die Kamera offen ist. Auslösen und Mediathek fast zugleich: Nur das erste Bild zählt.
+- **Gratis-Prüfungen:** Laden, Abbruch, Fehler und verworfene Bilder erreichen den Kern nicht und zählen nicht. Gezählt wird weiter nur dort, mit derselben Regel wie vorher.
+- Kein Foto beim Auslösen: jetzt ein Satz statt des weißen Blitzes.
+
+## Lautstärke: ohne Befund
+- **Bekannt:** Zahl und Pegel zeigen den gemeldeten Wert, auf 0 bis 1 begrenzt. **0:** „0“, Pegel leer. **100:** passt, Pegel genau voll (Foto 35b). **Stumm:** Zahl durchgestrichen, Pegel leer. **Unbekannt oder aus:** keine Zahl, kein Pegel, Zeichen mittig (Foto 21b); der Fernseher zeigt „Lauter“ statt einer Zahl.
+- Nachgerechnet für vier Säulengrößen: mindestens 21 pt Luft zwischen Plus/Minus und Pegel; kleine Werte wirken durch das runde Ende etwas höher (1 von 100: 10 von 207 pt), die Zahl daneben stimmt.
+
+## Verlorene Funktionen, alte Daten, Anzeigen
+- Eigener Vergleich alt gegen neu: Alle Knöpfe und Wege sind verdrahtet. „Zapuno Voll ansehen“ auf „Ich“ ist jetzt die ganze Fläche statt eines Knopfs. Weggefallen ist nur das Lautsprecher-Zeichen im Fernseher, dort steht die Zahl.
+- Kein Speicherformat geändert, `testAlteGespeicherteListeBleibtLesbar` läuft weiter. Keine neue Anzeige hängt an einer laufenden Bewegung; der Balken rechnet aus der Uhrzeit.
+- `LGClient` nutzt in der App dieselbe Leitung wie bisher, mit denselben Grenzen (2,5 s Aufbau, 10 s Ruhe). Der kürzere Satz „Einmalig … Keine weiteren Abbuchungen.“ bleibt richtig.
+
+## Tests
+- 168 → 178: 10 neue, kein Name verschwunden. Zwei Erwartungen entfielen zu Recht, weil es die Kante und die Füllung der Säule nicht mehr gibt; `testPegelBeruehrtKeinZeichen` prüft mehr als vorher. `testNeuKoppelnUebergehtDenSchluessel` läuft ohne Netz und prüft zusätzlich den Wert des Schlüssels; der Weg mit Schlüssel über eine echte Leitung bleibt in `LGBereitschaftTests`.
+- Lücken: V1, V2, V3; dass `take` ein spätes Bild abweist, ist nur am Quelltext geprüft.
+
+**Nur am Gerät:** Erlaubnis-Frage und Ablehnen, Suche im echten WLAN, Foto aus iCloud, Kamera, VoiceOver, LG/Philips in Bereitschaft, echter Kauf. **Inhaber:** unverändert (echte Fernseher, Anschrift, Datenschutz rechtlich, sein Ja zum Einreichen).
+
+## Design Runde 11 (Mittel 9/9/9/9/8)
+
+### Prüfer 1
+Gesehen: Blatt, beide Vergleichsblätter, 40 Einzelbilder (hell, dunkel, klein, 320 breit, größte Schrift). Bewegung nur aus Standbildern beurteilt. Maße an den Bildern geschätzt (414 px Bildbreite).
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- Leicht 9: weißer Grund, drei Farben mit fester Bedeutung (Rosa = Sender, Gelb = Ton, Blau = Steuern), keine Kartenstapel.
+- Menschlich 9: der gezeichnete Fernseher antwortet auf jede Taste (01, 21, 35, 35a) und trägt Suche, Kamera, Code und Geräte.
+- Eigenständig 9: im Vergleich mit den anderen Apps sofort wiederzuerkennen; keine teilt Form oder Farbordnung.
+- Klarheit 9: Pult ohne Erklärung bedienbar; bei Störung bleibt genau ein blauer Knopf (06 „Prüfen“, 23 „Koppeln“).
+- Handwerk 8, Mangel: 87-320-bezahlseite-gross: zweiter Preis mitten in „pro Jahr“ verblasst, kein Vorteil vor „Kaufen“ sichtbar. 86c-320-tastatur-gross: „Abspielen“ kleiner als die vier Nachbarn.
+
+#### Aufgaben nach Wirkung
+**Schaltpult-D1 – Bezahlseite bei größter Schrift (87-320-bezahlseite-gross, 53-gross-bezahlseite)**
+Stört: Die Preisfelder verbrauchen den Platz; auf 320 ist das Jahresangebot angeschnitten, der Nutzen unsichtbar.
+Lösung: Nur bei Bedienungshilfen-Schriftgrößen Preis und Laufzeit in eine Zeile („19,99 € einmalig“), Preis höchstens 28 pt, Laufzeit 20 pt, Feldhöhe 72 pt, Radius 28 pt, Abstand 8 pt. Passt eine Zeile nicht (andere Sprachen), umbrechen statt kürzen. Doppelte Preiszeile über „Kaufen“ auf 17 pt. Vorteile bleiben darunter und rollen.
+Abnahme: Auf 87 beide Angebote vollständig lesbar und der Anfang des ersten Vorteils sichtbar; auf 53 beide Vorteile vollständig.
+
+**Schaltpult-D2 – Markenzeichen: Der Senderwechsel läuft durch den Fernseher (01-pult-ard, 02-tafel, 90-dunkel-pult)**
+Stört: Nichts ist falsch, aber der Fernseher ist auf 01 ein stehendes Schild. Hier kann die App unverwechselbar werden.
+Lösung: Bei Sender vor/zurück schiebt sich der alte Name senkrecht aus dem Bildschirm, der neue folgt in Tastenrichtung (0,28 s, weich auslaufend), dazwischen eine 2 pt starke Linie #14182E, auf die Bildschirmfläche beschnitten. Dazu ein leichter Tastimpuls beim Einrasten. Fläche bleibt #FFB1A5. Nur vom Fernseher gemeldete Sender zeigen; ohne Meldung läuft der Tastenpfeil durch. Bei „Bewegung reduzieren“ nur überblenden.
+Abnahme: Neues Halbzeit-Bild zeigt unten „ARD“ und oben „ZDF“ angeschnitten im selben Fernseher, durch die Linie getrennt; nichts ragt über den Rahmen.
+
+**Schaltpult-D3 – Leere Fernseher auf der Bezahlseite (07-bezahlseite, 97-dunkel-bezahlseite)**
+Stört: Drei leere Farbflächen erzählen nicht, was man kauft.
+Lösung: Raumnamen in die Bildschirme: „Wohnen“, „Schlafen“, „Küche“, 15 pt halbfett, mittig, mindestens 8 pt Seitenrand. Schrift #14182E auf Rosa und Gelb, Weiß auf Blau #2F55EE; dunkel überall #14182E. Größe und Lage der Fernseher bleiben.
+Abnahme: Auf 07 und 97 drei verschieden benannte Räume, jeder Name einzeilig und ungekürzt, auch in FR und PL.
+
+**Schaltpult-D4 – Beschriftung „Abspielen“ (86c-320-tastatur-gross)**
+Stört: Ein Wort ist kleiner als die Nachbarn und wirkt wie ein Fehler.
+Lösung: Alle fünf Beschriftungen in gemeinsamer Größe; die längste bestimmt sie, mindestens 13 pt. Reicht das nicht, Abspielen und Pause zu einer Taste „Play/Pause“ verbinden, sofern der Fernseher das unterstützt.
+Abnahme: Auf 86c gleiche Buchstabenhöhe und gemeinsame Grundlinie in der ganzen Reihe.
+
+**Schaltpult-D5 – Lautstärke-Spur (01-pult-ard, 13-tastatur, 21-pult-stumm)**
+Stört: Weiße Spur auf hellem Gelb ist kaum zu sehen; der Füllstand wirkt wie ein loser Strich.
+Lösung: Spur #E3C765 statt Weiß, Füllung #14182E statt #F5C000, Breite weiter 8 pt. Dunkel unverändert.
+Abnahme: Auf 01 Anfang, Ende und Füllstand der Spur auf Armlänge erkennbar; auf 21 leere Spur klar sichtbar.
+
+### Prüfer 2
+Gesehen: das Blatt, start-1 und start-2, dazu rund 55 Einzelbilder (320er iPhone, dunkel, größte Schrift, Einrichtung, Kamera, PL/FR). Bewegung nur als Standbild beurteilt.
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- **Leicht/modern 9:** Weißer Grund, drei Farben mit fester Bedeutung (Rosa Sender, Gelb Ton, Blau Steuern), viel Luft (01-pult-ard).
+- **Menschlich 9:** Der gezeichnete Fernseher trägt Suche, Kopplung, Prüfung und Kamera-Rahmen (05, 09, 12, 30a). Kein Baukasten.
+- **Eigenständig 9:** Kein anderer Startbildschirm des Hauses auf start-1/start-2 sieht so aus. Der Fernseher zeigt den echten Zustand (ARD, Lautstärke, stumm, aus).
+- **Klarheit 9:** Als Fernbedienung sofort erkannt; bei Störung bleibt genau eine blaue Taste: „Prüfen“ (06), „Ein“ (22g).
+- **Handwerk 8:** Ausgerechnet unter „Große Tasten“ sind die Wörter klein (02, 92: etwa 20 pt auf 136 pt hohen Tasten). Dazu ein angeschnittener Preis (87) und eine Begrüßung ohne Bild (60).
+
+#### Aufgaben nach Wirkung
+
+**Schaltpult-D1 · 02-tafel, 36, 37, 92-dunkel-tafel · Große Tasten wirklich groß beschriften**
+- Stört: Wer diese Ansicht wählt, sieht schlecht. „Leiser“, „Lauter“, „Sender vor“ sind kaum größer als die Schrift auf dem Pult.
+- Lösung (Normalschrift, 390 pt breit): Leiser/Lauter/Sender zurück/Sender vor 24 pt halbfett, Zeichen 38 pt, 10 pt Abstand dazwischen. ARD/ZDF/NDR 32 pt, Ziffer darunter 20 pt. „Aus“ 28 pt, Zeichen 36 pt. Flächen, Farben und Tastenhöhen bleiben. Passt „Sender zurück“ nicht (320 pt), zweizeilig wie in 83a statt kleiner.
+- Abnahme: Auf 02 und 92 ist jedes Tastenwort deutlich größer als „Wohnzimmer“; nichts abgeschnitten.
+
+**Schaltpult-D2 · 87-320-bezahlseite-gross · Zweiter Preis ganz sichtbar**
+- Stört: „pro Jahr“ verblasst mitten im Wort; das Jahresangebot wirkt abgeschnitten.
+- Lösung: Nur bei größter Schrift auf 320 pt beide Preiskarten 124 pt hoch (statt rund 155), Innenabstand oben/unten 12 pt, Abstand dazwischen 10 pt, Ecken 40 pt. Der Verlauf am unteren Rand beginnt erst unter der zweiten Karte.
+- Abnahme: Beide Karten stehen samt unterer Rundung vollständig über „19,99 € einmalig“.
+
+**Schaltpult-D3 · 60-gross-begruessung · Begrüßung behält ihr Bild**
+- Stört: Bei größter Schrift fehlt der Fernseher; übrig bleiben Text und rund 220 pt leere Fläche. Der erste Eindruck verliert alles Eigene.
+- Lösung: In die Lücke zwischen „Google TV“ und „Weiter“ den Fernseher mit „Hallo“ setzen: 160 × 112 pt plus Füße, mittig, Linie 3 pt #12162E, links Rosa #FFB3A7 und rechts Gelb #FFDB66 als 28 pt breite Felder. Reicht die Höhe nicht (unter 150 pt frei), entfällt er.
+- Abnahme: Auf 60 steht der Fernseher mit „Hallo“ frei zwischen Text und Knopf.
+
+**Schaltpult-D4 · 07-bezahlseite, 97 · Drei leere Fernseher sagen nichts**
+- Stört: Die leeren Farbflächen wirken wie Platzhalter, während der erste Vorteil „So viele Fernseher, wie Sie haben“ heißt.
+- Lösung: Raumnamen auf die Schirme: „Wohnen“, „Schlafen“, „Küche“, 17 pt halbfett, mittig. Schrift #12162E auf Rosa und Gelb, Weiß auf Blau; dunkel überall #12162E. Größe bleibt, kein weiteres Element. Übersetzungen einzeilig, mindestens 14 pt.
+- Abnahme: Auf 07 und 97 versteht man ohne den Text darunter: mehrere Räume, mehrere Fernseher.
+
+**Schaltpult-D5 · 86c-320-tastatur-gross · Untere Reihe gleich groß**
+- Stört: „Abspielen“ ist sichtbar kleiner als „Zurück“, „Start“, „Stumm“ und „Pause“ daneben.
+- Lösung: Spalten nach Wortbreite statt fünf gleiche Spalten, 8 pt Mindestabstand, alle Wörter 14 pt halbfett auf einer Grundlinie. Tippfläche je Taste mindestens 44 × 44 pt.
+- Abnahme: Fünf Wörter in gleicher Höhe und Stärke, keines berührt das nächste.
+
+**Schaltpult-D6 · 01-pult-ard, 90 · Markenzeichen: Der Fernseher schaltet mit**
+- Chance, kein Mangel: Der kleine Fernseher zeigt Zustände bereits; beim Umschalten soll man das Zappen auch sehen.
+- Lösung: Bei „Sender hoch“ schiebt sich das neue Senderbild von unten in den Schirm, das alte nach oben hinaus; bei „runter“ umgekehrt. 220 ms, weich auslaufend, beide Felder #FFB3A7 mit 2 pt Trennlinie #12162E, Name 38 pt. Erst starten, wenn der Fernseher den neuen Sender meldet; ohne Meldung keine Bewegung und kein erfundener Name. Bei „Bewegung reduzieren“ sofortiger Wechsel.
+- Abnahme: Neues Standbild bei 50 % (hell und dunkel): halb „ARD“, halb „ZDF“ im Schirm, sauber am Rahmen beschnitten; Tasten unverändert.
+
+### Prüfer 3
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- **Leicht 9:** Weißer Grund, drei Farben mit fester Bedeutung (Koralle Sender, Gelb Ton, Blau Steuern), ein Hauptknopf (01, 20, 05).
+- **Menschlich 9:** Der gezeichnete Fernseher zeigt echte Zustände statt Schmuck: ARD, stumm, aus, Akzeptieren, Kamerarahmen (01, 21, 22a, 09, 30a).
+- **Eigenständig 9:** Kein anderes Haus-Programm sieht so aus; Säule–Kreis–Säule trägt von der Suche bis zum Pult.
+- **Klarheit 8:** „Gesperrt“ steht über Tasten, die funktionieren (02). „Tastatur“ öffnet eine Wischfläche namens „Tippen und Wischen“ (13). „Groß“ sagt nicht, was groß wird (01).
+- **Handwerk 8:** Cremefarbener, blendender Fernseher im Dunkeln (90b), zweiter Preis abgeschnitten (87), Begrüßung in größter Schrift ohne Bild und mit toter Fläche (60).
+
+Geprüft: 55 Einzelbilder (hell, dunkel, klein, 320 breit, größte Schrift, Polnisch), das Blatt, beide Hausvergleiche. Bewegung nur an Standbildern beurteilt.
+
+#### Aufgaben nach Wirkung (Maße in pt)
+- **Schaltpult-D1 – „Gesperrt“ führt in die Irre** · 02-tafel, 52, 83, 92, 22f. Stört: Man liest „Gesperrt“ und glaubt, die Tasten gingen nicht. Gesperrt ist nur das Ändern der Sender.
+  - Lösung: Oben rechts statt Schloss + „Gesperrt“ nur „Sender ändern“, 17 halbfett, #2F55F0 (dunkel #7F9BFF), Tippfläche mindestens 44 hoch; der bisherige Schutz beim Öffnen bleibt. Im offenen Zustand (37) dort „Fertig“, neben dem Fernseher „Sender antippen zum Ändern“. Bei 320 Breite „Ändern“ statt des Schlosses.
+  - Abnahme: Auf 02, 52, 83, 92 und 22f kommen weder „Gesperrt“ noch ein Schloss vor; auf 37 steht „Fertig“.
+- **Schaltpult-D2 – Tastenname und Ziel passen nicht zusammen** · 01-pult-ard, 20, 13-tastatur, 57, 86c. Stört: Wer „Tastatur“ tippt, sieht vor allem eine riesige Wischfläche. „Groß“ ist ohne Hauptwort rätselhaft.
+  - Lösung: Untere Reihe „Apps“, „Große Tasten“, „Tippen“; Symbol 22 über Text 13 halbfett, drei gleich breite Spalten, Höhe 52, #11152E; bei großer Schrift darf der Text zweizeilig werden. Titel der Zielseite „Tippen“ (28, einzeilig). In der blauen Fläche „Wischen“ und „Tippen = OK“ ersetzen durch einen Kreis #2F55F0, Durchmesser 72, „OK“ weiß 20 halbfett; Pfeile und Wischen bleiben.
+  - Abnahme: Auf 01 steht „Große Tasten“ vollständig; 13 heißt „Tippen“ und zeigt den OK-Kreis wie das Pult; auf 57 und 86c ist der Titel einzeilig.
+- **Schaltpult-D3 – Markenzeichen: Die Taste springt in den Fernseher** · 01, 35, 35a, 02, 90. Stört: Der Fernseher antwortet schon, doch auf den Standbildern wechselt nur sein Inhalt; der Zusammenhang Taste → Fernseher ist noch nicht unverwechselbar.
+  - Lösung: Beim Druck löst sich die Form der Taste (Säule #FFB3A7, Säule #FFDB66, Kreis #2F55F0), 28 breit, aus der Tastenmitte, gleitet in 220 ms in den Fernseher und wächst dort zur Füllung; dann erscheint ARD, 18 oder Pfeil. Die Taste gibt auf 96 % nach. Der Befehl geht sofort hinaus, schnelles Drücken überspringt den Flug. Bei „Bewegung reduzieren“ nur Farbwechsel. Kein Leuchten, keine Schatten.
+  - Abnahme: Neue Standbilder bei 50 % für Sender, Ton und Pfeil zeigen genau eine Farbform zwischen Taste und Fernseher; bei 100 % entsprechen sie 01, 35a und 35.
+- **Schaltpult-D4 – Cremefarbener Fernseher im Dunkeln** · 90b-dunkel-lauter. Stört: Die fast weiße Cremefläche ist der hellste Fleck im dunklen Zimmer, eine verbotene Farbe und fremd neben den dunklen Säulen.
+  - Lösung: Leerer Teil des Bildschirms #252A3C, Pegel #FFD83F, Zahl #FFFFFF, weißer Rahmen bleibt. Wo der Pegel hinter der Zahl liegt, ist dieser Teil der Zahl #11152E.
+  - Abnahme: Auf 90b gibt es keine Cremefläche; nur der Pegel ist gelb, die Zahl klar lesbar, auch bei halbem Pegel.
+- **Schaltpult-D5 – Zweiter Preis abgeschnitten** · 87-320-bezahlseite-gross. Stört: „pro Jahr“ wird vom Fuß halb verdeckt; der Kunde sieht nicht beide Angebote vollständig.
+  - Lösung: Nur bei höchstens 600 Höhe und großer Schrift: Titel und Preis höchstens 32, Zeitraum höchstens 22, Innenabstand oben/unten 10, Kartenhöhe 88, Abstand 8, Eckradius 28. Vorteile folgen beim Rollen; Preiszeile und Knopf bleiben fest.
+  - Abnahme: Auf 87 sind beide Karten samt unterem Rand sichtbar, mindestens 8 über der Preiszeile, nichts ausgeblendet.
+- **Schaltpult-D6 – Begrüßung verliert in größter Schrift ihr Gesicht** · 60-gross-begruessung. Stört: Der erste Eindruck ist nur grauer Text, darunter etwa 200 leere Fläche; der Fernseher fehlt.
+  - Lösung: Fernseher „Hallo“ mittig zwischen Markenzeile und Knopf, 168 × 118 plus Füße, Linie 2,5 in #11152E, „Hallo“ 30 halbfett, je mindestens 24 Abstand. Sind unter 170 frei, erst auf 112 × 78 verkleinern, dann weglassen. Fließtext #11152E statt Grau.
+  - Abnahme: Auf 60 ist der Fernseher ganz zu sehen, nichts überlappt, keine Leerfläche über 60 zwischen Text und Bild.
