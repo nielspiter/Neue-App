@@ -3,7 +3,7 @@
 # 01 bis 08: dieselben Namen wie die Bilder des Meisterentwurfs.
 light
 01-einstieg -shotStage 0 -wandklar.welcomed NO
-01b-fragebogen-haushalt -shotStage 0 -wandklar.welcomed YES -shotQuestion 1
+01b-fragebogen-haushalt -shotStage 0 -wandklar.welcomed YES -shotQuestion 1 -shotAnswer kids
 0-start-leer -shotStage 2 -shotNotifications on
 0-stellen-leer -shotStage 2 -startTab spots
 0-kamera-verboten -shotStage 2 -shotCamera denied
@@ -21,12 +21,12 @@ light
 z1-stelle -shotStage 2 -seedDemo YES -seedToday YES -startTab spots -openSpot YES -openSpotRoom living -shotNotifications on
 z1b-stelle-schieber -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom living -shotMoment 0.5 -shotNotifications on
 z1c-stelle-unten -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -shotNotifications off -shotScroll bottom
-z1d-ursachen-fragen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet cause
+z1d-ursachen-fragen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet cause
 z1e-schritte-schutz -shotStage 2 -seedDemo YES -seedHousehold none -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet guide
-z1f-maengelanzeige -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet letter
-z1g-maengelanzeige-pdf -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet pdf
-z1h-stelle-umbenennen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet edit
-z1i-nachmessen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet measure
+z1f-maengelanzeige -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet letter
+z1g-maengelanzeige-pdf -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet pdf
+z1h-stelle-umbenennen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet edit
+z1i-nachmessen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet measure
 z2-profil -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on
 z2a-profil-unten -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on -shotScroll bottom
 z2b-profil-haushalt -shotStage 2 -seedDemo YES -startTab profile -openProfile household
@@ -44,7 +44,7 @@ g6-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIP
 g7-stelle-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom living -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g8-profil-groesste-schrift -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g9-lueften-groesste-schrift -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g10-ursachen-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet cause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g10-ursachen-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet cause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 f2-pruefen-franzoesisch -shotStage 2 -seedDemo YES -shotNotifications on -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 f4-befund-franzoesisch -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-ecke-3 -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 f3-lueften-franzoesisch -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR

@@ -22,7 +22,7 @@ struct PlanLine: Identifiable, Equatable {
     }
 }
 
-/// Bezahlseite: ein Beispiel-Fleck mit dem, was die App dazu sagt, beide Abos mit vollem Preis, was gratis bleibt, ein Knopf und die
+/// Bezahlseite: ein Beispielfoto in voller Breite mit dem, was die App dazu sagt, beide Abos mit vollem Preis, was gratis bleibt, ein Knopf und die
 /// erste Abbuchung mit Tag und Betrag. Ohne Antwort von Apple steht kein Preis da.
 struct MurentoPaywall: View {
     let onClose: () -> Void
@@ -111,7 +111,7 @@ struct MurentoPaywall: View {
     @ViewBuilder
     private var page: some View {
         PageTitle(text: T("paywall.headline"))
-        ExampleFinding().padding(.top, 6)
+        ExampleFinding().padding(.top, 4)
         plans.padding(.top, 10)
         free.padding(.top, 12)
     }
@@ -391,60 +391,22 @@ extension View {
     }
 }
 
-/// Der Beispiel-Fleck mit dem, was ein Befund sagt: was es sein könnte, wie groß, wie dringend. Deutlich als Beispiel beschriftet.
+/// Das Beispiel: die Wand in voller Breite, darunter, was ein Befund sagt: was es sein könnte, wie dringend, wie groß.
+/// Nichts liegt über dem Fleck; deutlich als Beispiel beschriftet.
 private struct ExampleFinding: View {
-    private static let width: CGFloat = 262
-    private static let inset: CGFloat = 76
-
-    /// Ort eines Punkts des Fotos (0 bis 1) im Ausschnitt.
-    private func place(_ x: CGFloat, _ y: CGFloat, _ outline: Outline, _ scale: CGFloat) -> CGPoint {
-        CGPoint(x: Self.inset + KringelCutout.pad + (x - outline.bounds.minX) * CGFloat(outline.aspect) * scale,
-                y: KringelCutout.pad + (y - outline.bounds.minY) * scale)
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(T("paywall.sample")).font(.subheadline).foregroundStyle(Style.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            if let outline = DemoOutline.corner.last {
-                let scale = KringelCutout.scale(for: [outline], maxWidth: Self.width, maxHeight: 108)
-                let size = KringelCutout.size(outline, scale: scale)
-                let head = place(0.462, 0.346, outline, scale), left = place(0.423, 0.663, outline, scale), right = place(0.631, 0.556, outline, scale)
-                VStack(alignment: .leading, spacing: 0) {
-                    label(T("result.head.mold"), bold: true)
-                    KringelCutout(image: DemoPhoto.image("demo-ecke-3"), outline: outline, scale: scale, lineWidth: 3.4)
-                        .padding(.leading, Self.inset)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .overlay(alignment: .topLeading) {
-                            Path { path in
-                                path.move(to: head); path.addLine(to: CGPoint(x: head.x, y: 0))
-                                path.move(to: left); path.addLine(to: CGPoint(x: left.x, y: size.height + 14))
-                                path.move(to: right); path.addLine(to: CGPoint(x: right.x, y: size.height + 14))
-                            }
-                            .stroke(Style.ink, lineWidth: 1.2)
-                            Path { path in
-                                for point in [head, left, right] {
-                                    path.addEllipse(in: CGRect(x: point.x - 2.6, y: point.y - 2.6, width: 5.2, height: 5.2))
-                                }
-                            }
-                            .fill(Style.ink)
-                        }
-                    HStack(alignment: .top, spacing: 10) {
-                        label(AreaText.sizeWord(ScreenshotSupport.cornerAreas[2]), bold: false).frame(width: 156, alignment: .leading)
-                        label(Urgency.actSoon.title, bold: false).frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .padding(.top, 16)
-                }
-                .frame(maxWidth: 320)
-            }
+        VStack(alignment: .leading, spacing: 2) {
+            WallPicture(image: DemoPhoto.image("demo-ecke-3"), outline: DemoOutline.cornerToday)
+                .frame(height: 164)
+                .padding(.horizontal, -Style.gutter)
+            Text(T("paywall.sample")).font(.footnote).foregroundStyle(Style.mute)
+            Text(T("result.head.mold")).font(.body.weight(.semibold)).foregroundStyle(Style.ink)
+            Text(Urgency.actSoon.title + " · " + AreaText.sizeWord(ScreenshotSupport.cornerAreas[2]))
+                .font(.subheadline).foregroundStyle(Style.ink)
         }
+        .fixedSize(horizontal: false, vertical: true)
         // Die Wörter am Bild sind nur Beispiele und bleiben klein; Preise und Bedingungen wachsen voll mit.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .combine)
-    }
-
-    private func label(_ text: String, bold: Bool) -> some View {
-        Text(text).font(.subheadline.weight(bold ? .semibold : .regular)).foregroundStyle(Style.ink)
-            .lineLimit(1).minimumScaleFactor(0.75)
     }
 }

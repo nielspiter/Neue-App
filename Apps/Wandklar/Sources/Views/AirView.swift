@@ -188,7 +188,10 @@ struct AirView: View {
                         Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                             .font(.system(size: 22)).foregroundStyle(isDone ? Style.ink : Style.mute)
                         AdaptiveRow(spacing: 4) {
-                            Text(String(format: "%d:00", hour)).font(Style.text(17, bold: true)).foregroundStyle(Style.ink).monospacedDigit()
+                            // Alle Uhrzeiten so breit wie „00:00“, damit der Text daneben untereinander steht.
+                            Text(verbatim: "00:00").hidden()
+                                .overlay(alignment: .leading) { Text(String(format: "%d:00", hour)).fixedSize().foregroundStyle(Style.ink) }
+                                .font(Style.text(17, bold: true)).monospacedDigit()
                                 .padding(.trailing, 8)
                             Text(T(hour == next ? "air.next" : "air.slot", "\(plan.minutes)")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
                                 .fixedSize(horizontal: false, vertical: true)

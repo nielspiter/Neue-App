@@ -13,7 +13,7 @@ und nicht wissen, ob sie lüften, putzen, den Vermieter informieren oder eine Fa
 | Proxy-ID | `mold` (`proxy/src/recipes/mold.ts`) |
 | Abos | `wandklar.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wandklar.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Befunde; Nachkontrollen gespeicherter Stellen sind frei (`Recipe.scanConfig`, `isFreeOfCharge`); alles andere ohne Abo |
-| Aufbau | Eigene Leiste mit fünf gleich ruhigen Einträgen (`WandTabBar`), eigene Begrüßung (`WelcomePage`), dann zwei Fragen, eigene Bezahlseite (`MurentoPaywall` über den Kern-Baustein `paywallPage`), Analyse ohne Scan-Strahl (`.calm`) |
+| Aufbau | Eigene Leiste mit fünf gleich ruhigen Einträgen (`WandTabBar`), eigene Begrüßung (`WelcomePage`), dann zwei Fragen ohne Kästen (`QuestionsPage`, Antwort eingekringelt), eigene Bezahlseite (`MurentoPaywall` über den Kern-Baustein `paywallPage`), Analyse ohne Scan-Strahl (`.calm`) |
 | Farben | Grund weiß / dunkel `#0B0B0F`, Tinte `#0F1217`, blassblaue Fläche `#EFF4F9` für Eingaben und Zweitknöpfe, Himmelblau `#0EA5E9` nur für den Kringel. Orange nur „wirkt größer / bald handeln“, rote Fläche nur Warnung und Fachleute. Keine Karten, keine Schatten, kein Verlauf |
 | Markenzeichen | Der **Kringel**: Der Nutzer umfährt den Fleck mit dem Finger. Er ist Funktion, nicht Zierde: Er entscheidet den Größenvergleich. Im Kringel ist das Foto farbig, ringsum läuft es blass in den Seitengrund aus; in Listen steht nur der ausgeschnittene Fleck. Sonst heißt er „das ist gemeint“: angetippter Raum, gewählte Antwort (Haushalt, Wohnen, Ursachen), nächste Lüftzeit, offene Stellen im Profil |
 | Anrede | „du“ (DE; Brief an den Vermieter höflich), „vous“ (FR), förmlich (PT); ES, IT, NL, PL wie im Land üblich |

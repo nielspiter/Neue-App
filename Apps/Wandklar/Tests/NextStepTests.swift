@@ -146,7 +146,7 @@ final class NextStepTests: XCTestCase {
 
     func testWallPictureKeepsTheOutlineInView() {
         let frame = CGSize(width: 393, height: 250)
-        let images = [CGSize(width: 1024, height: 683), CGSize(width: 1000, height: 667), CGSize(width: 900, height: 1200)]
+        let images = [CGSize(width: 1600, height: 1067), CGSize(width: 1024, height: 683), CGSize(width: 1000, height: 667), CGSize(width: 900, height: 1200)]
         for image in images {
             for outline in DemoOutline.corner + DemoOutline.wardrobe + [DemoOutline.scan, DemoOutline.joint] {
                 let rect = PhotoFit.wall(image: image, frame: frame, focus: outline.bounds)
@@ -177,6 +177,39 @@ final class NextStepTests: XCTestCase {
         XCTAssertTrue(sizes.allSatisfy { $0.width <= 176.5 && $0.height <= 116.5 })
         XCTAssertLessThan(sizes[0].width, sizes[1].width)
         XCTAssertLessThan(sizes[1].width, sizes[2].width)
+    }
+
+    /// Die Beispielreihe zeigt dieselbe Ecke: Jeder Kringel liegt ganz im nächsten, Flächen und Umrisse wachsen stetig.
+    func testCornerSeriesGrowsInPlace() {
+        let rings = DemoOutline.corner, areas = ScreenshotSupport.cornerAreas
+        XCTAssertEqual(rings.count, areas.count)
+        for (small, big) in zip(rings, rings.dropFirst()) {
+            let shape = big.path(in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            XCTAssertTrue(small.points.allSatisfy { shape.contains($0) })
+            XCTAssertEqual(small.center.x, big.center.x, accuracy: 0.02)
+        }
+        for (small, big) in zip(areas, areas.dropFirst()) { XCTAssertLessThan(small, big) }
+    }
+
+    // MARK: Fragen am Anfang
+
+    @MainActor
+    func testNoneExcludesOtherHouseholdAnswers() {
+        let kids = OnboardingOption("kids", title: ""), lungs = OnboardingOption("lungs", title: ""), none = OnboardingOption("none", title: "")
+        let all = [kids, lungs, none]
+        XCTAssertEqual(QuestionsPage.selection(["kids"], tapping: lungs, options: all), ["kids", "lungs"])
+        XCTAssertEqual(QuestionsPage.selection(["kids", "lungs"], tapping: none, options: all), ["none"])
+        XCTAssertEqual(QuestionsPage.selection(["none"], tapping: lungs, options: all), ["lungs"])
+        XCTAssertEqual(QuestionsPage.selection(["lungs"], tapping: lungs, options: all), [])
+        XCTAssertEqual(QuestionsPage.selection(["none"], tapping: none, options: all), [])
+    }
+
+    @MainActor
+    func testOnlyChangedSpotsShowTheirPhotoRow() {
+        XCTAssertTrue(SpotsView.showsChange(.growing))
+        XCTAssertTrue(SpotsView.showsChange(.shrinking))
+        XCTAssertFalse(SpotsView.showsChange(.stable))
+        XCTAssertFalse(SpotsView.showsChange(.unclear))
     }
 
     // MARK: Bezahlseite

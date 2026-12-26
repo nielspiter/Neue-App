@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf: je Stelle eine Zeile mit Raum, Name und Entwicklung, darunter alle Fotos als Ausschnitte im selben Maßstab nebeneinander.
-/// Erledigtes steht klein am Ende. Antippen öffnet die Stelle.
+/// Verlauf: Was sich verändert hat, steht groß mit allen Fotos als Ausschnitten im selben Maßstab. Unveränderte und erledigte Stellen
+/// sind darunter eine Zeile mit einem Ausschnitt; mehrere gleiche Bilder nebeneinander sagten nichts. Antippen öffnet die Stelle.
 struct SpotsView: View {
     @Environment(\.modelContext) private var context
     @Environment(ReminderCenter.self) private var reminders
@@ -22,6 +22,12 @@ struct SpotsView: View {
         }
     }
     private var resolved: [Spot] { spots.filter(\.isResolved) }
+    /// Mit Fotoreihe: veränderte Stellen. Gibt es nur eine offene Stelle, steht auch sie groß.
+    private var changed: [Spot] { open.filter { open.count == 1 || Self.showsChange($0.trend) } }
+    /// Ohne Fotoreihe: unveränderte, dann erledigte Stellen.
+    private var quiet: [Spot] { open.filter { open.count > 1 && !Self.showsChange($0.trend) } + resolved }
+
+    static func showsChange(_ trend: Growth.Trend) -> Bool { trend == .growing || trend == .shrinking || trend == .gone }
 
     var body: some View {
         NavigationStack {
@@ -31,11 +37,11 @@ struct SpotsView: View {
                     if spots.isEmpty {
                         empty
                     } else {
-                        ForEach(open) { spot in section(spot).padding(.top, 24) }
-                        if !resolved.isEmpty {
+                        ForEach(changed) { spot in section(spot).padding(.top, 24) }
+                        if !quiet.isEmpty {
                             VStack(spacing: 0) {
-                                ForEach(resolved) { spot in
-                                    Button { openSpot = spot } label: { SpotRow(spot: spot, last: spot.id == resolved.last?.id) }
+                                ForEach(quiet) { spot in
+                                    Button { openSpot = spot } label: { SpotRow(spot: spot, last: spot.id == quiet.last?.id) }
                                         .buttonStyle(.plain)
                                         .contextMenu { deleteButton(spot) }
                                 }
@@ -82,7 +88,7 @@ struct SpotsView: View {
             .buttonStyle(.plain)
             .contextMenu { deleteButton(spot) }
             if !spot.checks.isEmpty {
-                KringelStrip(checks: spot.timeline) { _ in openSpot = spot }
+                KringelStrip(checks: spot.timeline, maxHeight: 150) { _ in openSpot = spot }
                     // Für VoiceOver sagt die Zeile darüber schon alles; die einzelnen Fotos stehen auf der Seite der Stelle.
                     .accessibilityHidden(true)
             }
@@ -116,10 +122,11 @@ struct SpotsView: View {
 /// Leerer Verlauf: derselbe Fleck dreimal, deutlich als Beispiel beschriftet.
 struct ExampleStrip: View {
     var body: some View {
+        let scale = KringelCutout.scale(for: DemoOutline.corner, maxWidth: 150, maxHeight: 128)
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .bottom, spacing: 16) {
                 ForEach(Array(DemoOutline.corner.enumerated()), id: \.offset) { index, outline in
-                    KringelCutout(image: DemoPhoto.image("demo-ecke-\(index + 1)"), outline: outline, scale: 160)
+                    KringelCutout(image: DemoPhoto.image("demo-ecke-\(index + 1)"), outline: outline, scale: scale)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

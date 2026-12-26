@@ -11,7 +11,7 @@ struct WandklarApp: App {
     /// Sprache aus Profil → Sprache; leer = wie das iPhone. Ein Wechsel zeichnet die App sofort neu.
     @AppStorage(AppLanguage.key) private var language = ""
     @AppStorage(WelcomePage.key) private var welcomed = false
-    /// Stufe des Kerns: 0 = Fragebogen noch nicht beantwortet.
+    /// Stufe des Kerns: 0 = Fragen noch nicht beantwortet, 2 = Hauptbereich.
     @AppStorage("core.stage") private var stage = 0
 
     init() {
@@ -32,6 +32,13 @@ struct WandklarApp: App {
                 if stage == 0 && !welcomed {
                     WelcomePage { withAnimation(.easeInOut) { welcomed = true } }
                         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                } else if stage == 0 {
+                    QuestionsPage(questions: AppRecipe.questions, finishTitle: T("q.finish")) {
+                        // Wie im Kern beim Einstieg `.straightToScan`: nach den Fragen kommt sofort das erste Foto.
+                        core.wantsImmediateScan = true
+                        withAnimation(.easeInOut) { stage = 2 }
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 } else {
                     CoreRoot(
                         questions: AppRecipe.questions,

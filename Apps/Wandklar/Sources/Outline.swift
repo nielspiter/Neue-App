@@ -258,15 +258,16 @@ enum PhotoFit {
     }
 
     /// Das Foto füllt die Fläche, der Kringel (`focus`, 0 bis 1 im Foto) ist aber immer ganz zu sehen. Ein hoher Kringel macht das Foto
-    /// deshalb auch einmal schmaler als die Fläche; ein kleiner holt es höchstens auf das 1,6-Fache heran.
-    static func wall(image: CGSize, frame: CGSize, focus: CGRect?, top: CGFloat = 14, bottom: CGFloat = 34, side: CGFloat = 14) -> CGRect {
+    /// deshalb auch einmal schmaler als die Fläche; ein kleiner holt es höchstens auf das `zoom`-Fache heran.
+    static func wall(image: CGSize, frame: CGSize, focus: CGRect?, top: CGFloat = 14, bottom: CGFloat = 34, side: CGFloat = 14,
+                     zoom: CGFloat = 2.4) -> CGRect {
         guard image.width > 0, image.height > 0, frame.width > 0, frame.height > 0 else { return CGRect(origin: .zero, size: frame) }
         let fill = max(frame.width / image.width, frame.height / image.height)
         var scale = fill
         var middle = CGPoint(x: 0.5, y: 0.5)
         if let focus, focus.width > 0, focus.height > 0 {
             let room = CGSize(width: max(40, frame.width - 2 * side), height: max(40, frame.height - top - bottom))
-            scale = min(room.width / (focus.width * image.width), room.height / (focus.height * image.height), fill * 1.6)
+            scale = min(room.width / (focus.width * image.width), room.height / (focus.height * image.height), fill * zoom)
             middle = CGPoint(x: focus.midX, y: focus.midY)
         }
         let size = CGSize(width: image.width * scale, height: image.height * scale)
@@ -371,6 +372,8 @@ struct WallPicture: View {
     var kind: FindingKind = .other
     /// Beim Einstieg: heller Kreis dort, wo der Finger gerade ist.
     var showsFinger = false
+    /// So nah holt ein kleiner Fleck das Foto höchstens heran.
+    var zoom: CGFloat = 2.4
 
     /// Nur ein Kringel auf einem Foto mit gleichem Seitenverhältnis gehört an dieselbe Stelle der Wand.
     private var comparableOld: Outline? {
@@ -394,12 +397,12 @@ struct WallPicture: View {
     var body: some View {
         GeometryReader { geo in
             if let image {
-                let rect = PhotoFit.wall(image: image.size, frame: geo.size, focus: focus)
+                let rect = PhotoFit.wall(image: image.size, frame: geo.size, focus: focus, zoom: zoom)
                 let seen = rect.intersection(CGRect(origin: .zero, size: geo.size))
                 ZStack(alignment: .topLeading) {
                     photos(image, rect: rect, frame: geo.size)
                         .mask(alignment: .topLeading) { fade(seen, frame: geo.size) }
-                        .opacity(current == nil ? 1 : (scheme == .dark ? 0.26 : 0.34))
+                        .opacity(current == nil ? 1 : (scheme == .dark ? 0.3 : 0.5))
                     if let current {
                         let shape = FixedPath(path: current.path(in: rect))
                         ZStack(alignment: .topLeading) {
@@ -442,18 +445,21 @@ struct WallPicture: View {
         .clipped()
     }
 
-    /// Oben und unten auslaufend; seitlich nur, wenn das Foto schmaler ist als die Fläche.
+    /// Oben und unten auslaufend; seitlich, wenn das Foto schmaler ist als die Fläche, und im Dunkeln immer: Eine helle Wand stünde dort
+    /// sonst als grauer Kasten auf der Seite.
     private func fade(_ seen: CGRect, frame: CGSize) -> some View {
         let narrow = seen.width < frame.width - 1
-        let edge = narrow ? 0.12 : 0
+        let vignette = scheme == .dark && current != nil
+        let soft = narrow || vignette
+        let edge = vignette ? 0.3 : (narrow ? 0.12 : 0)
         return LinearGradient(stops: [
-            .init(color: .clear, location: 0), .init(color: .black, location: 0.14),
+            .init(color: .clear, location: 0), .init(color: .black, location: vignette ? 0.24 : 0.14),
             .init(color: .black, location: 0.62), .init(color: .clear, location: 1)
         ], startPoint: .top, endPoint: .bottom)
         .mask {
             LinearGradient(stops: [
-                .init(color: narrow ? .clear : .black, location: 0), .init(color: .black, location: edge),
-                .init(color: .black, location: 1 - edge), .init(color: narrow ? .clear : .black, location: 1)
+                .init(color: soft ? .clear : .black, location: 0), .init(color: .black, location: edge),
+                .init(color: .black, location: 1 - edge), .init(color: soft ? .clear : .black, location: 1)
             ], startPoint: .leading, endPoint: .trailing)
         }
         .frame(width: seen.width, height: seen.height)
