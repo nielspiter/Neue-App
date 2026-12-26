@@ -34,5 +34,6 @@ Ergebnis zweimal 176, Verlauf 96, Bezahlseite 104.
 - Keine Note für das Lächeln, keine geschönte Vorschau, kein „strahlend weiß“.
 - Keine Veränderung melden, die im Bereich der üblichen Schwankung liegt. „Gelb statt weiß“ nur, wenn das iPhone es am Blatt misst.
 - Beispielbilder nie ohne das Wort „Beispiel“.
+- Nie zweimal dieselbe Aufnahme als zwei Tage zeigen: Jedes Datum hat ein eigenes Foto. Einstieg, erster Tag und Reihe zeigen verschiedene Menschen.
 - Keine Karten mit Schatten, keine Verläufe, keine Großbuchstaben-Titel, kein Mund-Symbol, keine Tassenränder.
 - Akzent nicht als Fläche hinter Text oder Fotos, Lampengelb nicht als Schmuck.

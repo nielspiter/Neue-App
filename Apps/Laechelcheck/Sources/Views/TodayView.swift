@@ -49,7 +49,7 @@ private struct ComparisonToday: View {
                         .padding(.top, 14)
                     VStack(spacing: isLarge ? 10 : 0) {
                         ForEach(shown) { check in
-                            CheckStrip(check: check, height: isLarge ? 112 : 182, note: check.countsInTrend ? nil : T("history.notCounted"))
+                            CheckStrip(check: check, height: isLarge ? 104 : 182, note: check.countsInTrend ? nil : T("history.notCounted"))
                         }
                         if let waiting { waiting }
                     }
@@ -90,13 +90,18 @@ private struct ComparisonToday: View {
                 Haptics.tap()
                 onScan()
             } label: {
-                CameraLabel(isLarge ? T("history.take") : T("today.take"))
+                CameraLabel(buttonText)
             }
             .buttonStyle(PillStyle(isPhotoDue ? .main : .soft))
-            // Größte Schrift: Der Knopf steht direkt unter den Fotos, der Hinweis darunter.
-            if isLarge { due }
+            // Größte Schrift: „Heute“ steht schon im Knopf; nur ein späterer Termin braucht noch eine Zeile.
+            if isLarge, !isPhotoDue { due }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private var buttonText: String {
+        guard isLarge else { return T("today.take") }
+        return T(isPhotoDue ? "today.take.now" : "history.take")
     }
 
     private var due: some View {
@@ -180,7 +185,7 @@ struct FirstDayView: View {
     var body: some View {
         PhotoTopPage {
             SmileStrip(picture: picture, height: 250, label: T("sample.label"), anchorY: 0.58, labelY: 0.58)
-                .onAppear { if picture == nil { picture = Sample.window.picture } }
+                .onAppear { if picture == nil { picture = Sample.firstDay.picture } }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("first.photo.a11y"))
         } content: {

@@ -8,7 +8,7 @@ struct WelcomeView: View {
 
     var body: some View {
         PhotoTopPage {
-            SamplePair(top: .window, bottom: .lamp, topLabel: T("welcome.window"), bottomLabel: T("welcome.lamp"),
+            SamplePair(top: .welcomeWindow, bottom: .welcomeLamp, topLabel: T("welcome.window"), bottomLabel: T("welcome.lamp"),
                        topHeight: 266, bottomHeight: 218, topAnchor: 0.6)
         } content: {
             VStack(alignment: .leading, spacing: 12) {

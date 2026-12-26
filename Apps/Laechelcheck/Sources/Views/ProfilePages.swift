@@ -86,8 +86,8 @@ struct RhythmPage: View {
     }
 }
 
-/// Laufende Aufhellung: das Fotopaar seit dem Beginn, die gewählte Methode und das Startdatum. Erwartung, EU-Regel und
-/// der Hinweis zu Füllungen stehen ungekürzt unter „Mehr dazu“.
+/// Laufende Aufhellung: das Fotopaar seit dem Beginn, die gewählte Methode und das Startdatum. EU-Regel, Erwartung und
+/// der Hinweis zu Füllungen stehen ungekürzt und ohne Antippen darunter.
 struct WhiteningPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
@@ -114,12 +114,7 @@ struct WhiteningPage: View {
                     Rule()
                 }
             }
-            DisclosureGroup {
-                facts.padding(.top, 8)
-            } label: {
-                Text(T("whitening.more")).font(.body).foregroundStyle(Smile.ink).frame(minHeight: 44)
-            }
-            .tint(Smile.mute)
+            facts
         }
         .onChange(of: method) { _, value in change(to: value) }
     }
@@ -130,18 +125,18 @@ struct WhiteningPage: View {
         if let pair = WhiteningPlan.pair(checks: checks, since: start), let balance = WhiteningPlan.balance(checks: checks, since: start) {
             TitleBlock(title: balance.title, detail: T("story.since", Day.long(pair.first.date)))
             VStack(spacing: typeSize.isAccessibilitySize ? 10 : 0) {
-                CheckStrip(check: pair.first, height: 150)
-                CheckStrip(check: pair.last, height: 150)
+                CheckStrip(check: pair.first, height: 112)
+                CheckStrip(check: pair.last, height: 112)
             }
             .padding(.horizontal, -Smile.margin)
         } else {
             VStack(spacing: 0) {
                 if let first = firstSinceStart {
-                    CheckStrip(check: first, height: 150)
+                    CheckStrip(check: first, height: 112)
                 } else {
-                    SheetStrip(label: T("tab.today"), height: 120, title: T("sheet.first.title"), detail: T("sheet.first.detail"))
+                    SheetStrip(label: T("tab.today"), height: 104, title: T("sheet.first.title"), detail: T("sheet.first.detail"))
                 }
-                SheetStrip(label: nextLabel, height: 120, title: T("sheet.second.title"), detail: T("sheet.second.detail"))
+                SheetStrip(label: nextLabel, height: 104, title: T("sheet.second.title"), detail: T("sheet.second.detail"))
                 Rule()
             }
             .padding(.horizontal, -Smile.margin)
@@ -183,11 +178,13 @@ struct WhiteningPage: View {
 
     private var facts: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(method.expectation).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
             if method == .homeKit || method == .dentistHome {
-                Fact(title: T("whitening.eu.title"), detail: T("whitening.eu.body"))
-                Note(T("whitening.eu.source"))
+                VStack(alignment: .leading, spacing: 2) {
+                    Fact(title: T("whitening.eu.title"), detail: T("whitening.eu.body"))
+                    Note(T("whitening.eu.source"))
+                }
             }
+            Text(method.expectation).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
             Note(T("whitening.restorations"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)

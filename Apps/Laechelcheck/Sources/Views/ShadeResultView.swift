@@ -66,8 +66,9 @@ struct ShadeResultView: View {
         PhotoTopPage(isPhoto: false) {
             VStack(alignment: .leading, spacing: 16) {
                 headline
-                if isLarge { actions.padding(.horizontal, Smile.margin) }
                 photos
+                // Größte Schrift: erst die Fotos sehen, dann sichern.
+                if isLarge { actions.padding(.horizontal, Smile.margin) }
             }
         } content: {
             // So viel Abstand, dass im ersten Bild kein Rest der nächsten Überschrift über dem Knopf steht.
@@ -115,13 +116,13 @@ struct ShadeResultView: View {
     private var photos: some View {
         let before = isMisleading ? last : first
         return VStack(alignment: .leading, spacing: isLarge ? 18 : 0) {
-            if let before { CheckStrip(check: before, height: 176) }
+            if let before { CheckStrip(check: before, height: isLarge ? 112 : 176) }
             VStack(alignment: .leading, spacing: 6) {
                 if isLarge {
                     Text(T("result.today")).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
                         .padding(.horizontal, Smile.margin)
                 }
-                SmileStrip(picture: picture, height: before == nil ? 240 : 176, label: isLarge ? nil : T("result.today"))
+                SmileStrip(picture: picture, height: before == nil ? 240 : (isLarge ? 112 : 176), label: isLarge ? nil : T("result.today"))
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("result.photo.a11y"))

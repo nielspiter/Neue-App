@@ -277,6 +277,14 @@ extension View {
                             .offset(y: -16)
                             .allowsHitTesting(false)
                     }
+            } else {
+                // Größte Schrift: Text läuft auch über der Leiste weich aus.
+                Color.clear.frame(height: 0).overlay(alignment: .bottom) {
+                    LinearGradient(colors: [Smile.page.opacity(0), Smile.page], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 24)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
             }
         }
     }

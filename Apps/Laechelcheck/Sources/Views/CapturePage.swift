@@ -15,10 +15,11 @@ struct CapturePage: View {
             topBar
             if let last, !typeSize.isAccessibilitySize {
                 CheckStrip(check: last, height: 112)
-                Smile.accent.frame(height: 4).accessibilityHidden(true)
+                // Nur eine Fuge: Kirschrot gehört dem Auslöser.
+                Smile.page.frame(height: 4).accessibilityHidden(true)
             }
             camera
-            controls
+            if typeSize.isAccessibilitySize { largeControls } else { controls }
         }
         .foregroundStyle(Smile.ink)
         .background(Smile.page.ignoresSafeArea())
@@ -59,16 +60,15 @@ struct CapturePage: View {
 
     private var controls: some View {
         VStack(spacing: 0) {
-            Text(T("capture.task")).font(.title3.weight(.semibold))
-            Text(context.loadFailed ? T("capture.loadFailed") : T("capture.light"))
-                .font(.body).foregroundStyle(context.loadFailed ? Smile.lamp : Smile.mute).padding(.top, 2)
+            VStack(spacing: 2) { task }
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.7)
             shutterRow.padding(.top, 14)
             if let more = context.wantsMoreShots { closeUp(more).padding(.top, 2) }
-            privacy.padding(.top, 6)
+            // Kleingedrucktes steht für sich: feine Linie, linksbündig, volle Länge.
+            Rule().padding(.top, 6)
+            privacy.padding(.top, 10)
         }
-        .multilineTextAlignment(.center)
-        .minimumScaleFactor(0.7)
-        .lineLimit(typeSize.isAccessibilitySize ? 3 : nil)
         .padding(.horizontal, Smile.margin)
         .padding(.top, 14)
         .padding(.bottom, 8)
@@ -76,8 +76,36 @@ struct CapturePage: View {
         .background(Smile.page)
         // Die Anleitung bleibt vollständig; Platz gibt das Kamerabild ab.
         .fixedSize(horizontal: false, vertical: true)
-        // Auslöser und Hinweis müssen zusammen auf eine Seite passen, ohne zu rollen.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+    }
+
+    /// Größte Schrift: Kamerabild und Auslöser stehen fest, alle Texte rollen vollständig in einer Fläche darunter.
+    private var largeControls: some View {
+        VStack(spacing: 0) {
+            shutterRow.padding(.horizontal, Smile.margin).padding(.vertical, 10)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    task
+                    privacy.dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    if let more = context.wantsMoreShots { closeUp(more) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Smile.margin)
+                .padding(.bottom, 32)
+            }
+            .frame(height: 236)
+            // Rollt weich aus, statt mitten in der Zeile abzubrechen.
+            .mask { LinearGradient(stops: [.init(color: .black, location: 0.86), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom) }
+        }
+        .background(Smile.page)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    @ViewBuilder
+    private var task: some View {
+        Text(T("capture.task")).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+        Text(context.loadFailed ? T("capture.loadFailed") : T("capture.light"))
+            .font(.body).foregroundStyle(context.loadFailed ? Smile.lamp : Smile.mute)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Neben dem Auslöser ist Platz: Bei großer Schrift wächst „3 gratis“ mit.
@@ -143,18 +171,10 @@ struct CapturePage: View {
         .accessibilityAddTraits(isOn.wrappedValue ? .isSelected : [])
     }
 
-    /// Der ganze Satz bleibt erreichbar: bei großer Schrift in einer kleinen, rollenden Fläche.
-    @ViewBuilder
+    /// Der ganze Satz, nie gekürzt.
     private var privacy: some View {
-        let text = Text(context.privacyText).font(.footnote).foregroundStyle(Smile.mute).lineLimit(nil)
+        Text(context.privacyText).font(.footnote).foregroundStyle(Smile.mute)
             .fixedSize(horizontal: false, vertical: true)
-        if typeSize.isAccessibilitySize {
-            ScrollView { text.dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.bottom, 16) }
-                .frame(height: 108)
-                // Rollt weich aus, statt mitten in der Zeile abzubrechen.
-                .mask { LinearGradient(stops: [.init(color: .black, location: 0.8), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom) }
-        } else {
-            text
-        }
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

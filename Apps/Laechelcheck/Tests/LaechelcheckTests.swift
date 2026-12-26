@@ -286,7 +286,7 @@ final class LaechelcheckTests: XCTestCase {
     // MARK: Beispiele und Gestaltung
 
     func testSamplesAndDemoSeriesExist() throws {
-        for sample in [Sample.first, .second, .lamplit, .fourth, .today, .window, .lamp] {
+        for sample in [Sample.first, .second, .lamplit, .fourth, .today, .welcomeWindow, .welcomeLamp, .firstDay] {
             XCTAssertNotNil(sample.picture, sample.rawValue)
         }
         let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoSmileLamp", withExtension: "json"))

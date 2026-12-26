@@ -126,7 +126,7 @@
 "result.whitening" = "Deine Aufhellung";
 "result.correct" = "Ergänzen und neu einschätzen";
 "result.disclaimer" = "Lächelcheck schätzt nur die Farbe aus einem Handyfoto und ersetzt keine Zahnärztin und keinen Zahnarzt. Bei Schmerzen, Schwellung, Blutungen oder einem abgebrochenen Zahn bitte zum Zahnarzt.";
-"source.trend" = "Schwelle auf dem iPhone: 2 Stufen bei gut vergleichbaren Fotos, sonst 3";
+"source.trend" = "Von einer Veränderung sprechen wir erst ab 2 Stufen Unterschied. War das Licht nicht ganz gleich gut, erst ab 3.";
 "source.load" = "Grobe Gewichtung je Getränk, keine Messung";
 "cond.light.no" = "Licht nicht ideal";
 "cond.lighting.daylight" = "Weiches Licht von vorn, so werden Fotos vergleichbar.";
@@ -259,6 +259,7 @@
 "today.nonePoor.title" = "Noch kein Foto zählt";
 "today.nonePoor.body" = "Ans Fenster, Lampen aus, Blatt an die Wange.";
 "today.take" = "Foto mit Blatt machen";
+"today.take.now" = "Heute: Foto machen";
 "story.than" = "als am %@";
 "story.since" = "seit %@";
 "story.shade" = "%@, Stufe %d bis %d";
@@ -388,4 +389,3 @@
 /* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
 "trend.real.short" = "Mehr, als Licht allein erklärt.";
 "whitening.method" = "Methode";
-"whitening.more" = "Mehr dazu";

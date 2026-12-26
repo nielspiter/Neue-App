@@ -48,7 +48,7 @@ oder Verfärbungen durch Kaffee, Tee, Rotwein oder Rauchen im Blick behalten wol
 - Beispielbilder sind nachgestellt und beschriftet (`BILDNACHWEISE.md`).
 
 ## Fotos vor dem Store
-Die Beispielbilder sind seit Dezember 2026 mit KI erzeugt (erfundener Mensch, siehe `BILDNACHWEISE.md`): Eine Einwilligung ist nicht nötig, sie bleiben
+Die Beispielbilder sind seit Dezember 2026 mit KI erzeugt (erfundene Menschen, siehe `BILDNACHWEISE.md`): Eine Einwilligung ist nicht nötig, sie bleiben
 aber überall als nachgestelltes Beispiel beschriftet und dürfen nie als echter Aufhell-Erfolg gezeigt werden, auch nicht im Store.
 Besser wären echte Fotos einer erwachsenen Person mit schriftlicher Einwilligung (Fenster, Lampe, vier Wochen im Abstand, Blatt an der Wange). Dann die
 Stufen in `DemoSeed.swift` neu an den Bildern messen.

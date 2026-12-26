@@ -126,7 +126,7 @@
 "result.whitening" = "Your whitening";
 "result.correct" = "Add details and re-estimate";
 "result.disclaimer" = "Lächelcheck only estimates colour from a phone photo and does not replace a dentist. With pain, swelling, bleeding or a broken tooth, please see a dentist.";
-"source.trend" = "Threshold on the iPhone: 2 levels for well comparable photos, otherwise 3";
+"source.trend" = "We only call it a change from 2 levels of difference. If the light was not equally good, from 3.";
 "source.load" = "Rough weighting per drink, not a measurement";
 "cond.light.no" = "Light not ideal";
 "cond.lighting.daylight" = "Soft light from the front makes photos comparable.";
@@ -259,6 +259,7 @@
 "today.nonePoor.title" = "No photo counts yet";
 "today.nonePoor.body" = "Go to a window, lamps off, paper to your cheek.";
 "today.take" = "Take photo with paper";
+"today.take.now" = "Today: take photo";
 "story.than" = "than on %@";
 "story.since" = "since %@";
 "story.shade" = "%@, level %d to %d";
@@ -388,4 +389,3 @@
 /* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
 "trend.real.short" = "More than light alone explains.";
 "whitening.method" = "Method";
-"whitening.more" = "More about this";

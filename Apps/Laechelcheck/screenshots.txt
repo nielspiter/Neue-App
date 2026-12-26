@@ -1,5 +1,6 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 # 01 bis 12 heißen wie die Bilder des Meisterentwurfs.
+# -core.devUnlock YES: mit mehr als drei Fotos ist Premium aktiv, sonst widersprächen sich „5 Fotos“ und „noch 3 gratis“.
 light
 # Leere Seiten zuerst: Die späteren Zeilen ersetzen den Bestand durch die Beispiele.
 00-leerer-verlauf -shotStage 2 -seedEmpty YES -startTab history
@@ -14,7 +15,7 @@ light
 02-heute -shotStage 2 -seedDemo YES
 02b-heute-ein-foto -shotStage 2 -seedDemo YES -seedOne YES
 02c-heute-nach-foto -shotStage 2 -seedDemo YES -seedToday YES
-03-foto -shotStage 2 -seedDemo YES -shotCameraPreview YES
+03-foto -shotStage 2 -seedDemo YES -core.devUnlock YES -shotCameraPreview YES
 04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 04b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 04c-ergebnis-erstes -shotStage 2 -seedEmpty YES -shotScan YES
@@ -27,7 +28,7 @@ dark
 08-heute-dunkel -shotStage 2 -seedDemo YES
 light
 09-tagebuch -shotStage 2 -seedDemo YES -startTab diary
-10-ich -shotStage 2 -seedDemo YES -seedToday YES -startTab profile
+10-ich -shotStage 2 -seedDemo YES -core.devUnlock YES -seedToday YES -startTab profile
 10b-aufhellung -shotStage 2 -seedDemo YES -startTab profile -startPage whitening
 10c-zahnarzt -shotStage 2 -seedDemo YES -startTab profile -startPage dentist
 10d-abzeichen -shotStage 2 -seedDemo YES -startTab profile -startPage badges
@@ -40,9 +41,9 @@ dark
 13d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 light
 14-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-14b-foto-gross -shotStage 2 -seedDemo YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14b-foto-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 14c-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 14d-verlauf-gross -shotStage 2 -seedDemo YES -seedToday YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 14e-tagebuch-gross -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-14f-ich-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14f-ich-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 14g-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
