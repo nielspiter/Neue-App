@@ -24,7 +24,7 @@ struct AccessView: View {
             PictureRow(text: T("access.b2")) { DemoThumb(look: DemoLook(palette: DemoMotif.beach)) }
             ThinRule()
             PictureRow(text: T("access.b3")) {
-                DemoThumb(look: DemoLook(palette: DemoMotif.bread)).overlay { Sign(kind: .goes, size: 32) }
+                DemoThumb(look: DemoLook(palette: DemoMotif.bread)).verdict(.goes)
             }
             ThinRule()
             Text(T(store.access == .denied ? "access.denied" : "access.limited"))

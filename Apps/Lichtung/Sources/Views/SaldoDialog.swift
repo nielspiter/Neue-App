@@ -26,7 +26,7 @@ struct SaldoDialog: View {
                 Text(message).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
                 if !pictures.isEmpty {
                     HStack(spacing: 6) {
-                        ForEach(pictures.prefix(4)) { Tile(item: $0).frame(width: 72, height: 72) }
+                        ForEach(pictures.prefix(4)) { Tile(item: $0).frame(width: 72, height: 72).verdict(.stays, size: 22) }
                     }
                     .padding(.top, 14)
                 }

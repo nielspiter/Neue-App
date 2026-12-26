@@ -39,7 +39,7 @@ struct MeView: View {
         if let first = store.ledger.firstMonth, let date = Ledger.date(ofMonth: first) {
             BigNumber(bytes: store.ledger.totalFreed, isEstimate: store.ledger.totalIsEstimate, size: 64).padding(.top, 2)
             Text(T("me.since", Fmt.month(date))).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
-            MonthField(months: store.ledger.past(6)).padding(.top, 14)
+            MonthField(months: store.ledger.past(6)).padding(.top, 8)
         } else {
             Text(T("me.since.none")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
         }
@@ -54,7 +54,9 @@ struct MeView: View {
         } else {
             let left = store.freeLeft
             LineRow(title: T("me.left", Fmt.month(LichtClock.now)), value: T("count.of", left, FreeAllowance.limit), strongValue: true, minHeight: 36)
-            ShareBar(fraction: Double(left) / Double(FreeAllowance.limit)).padding(.top, 4).padding(.bottom, 14)
+            // Ein Strich je Gratis-Bild: rot ist gelöscht, kurz und grau ist noch frei.
+            StrokeBar(sections: [FreeStrokes.marks(gone: FreeAllowance.limit - left, open: left)], height: 20, rows: 1)
+                .padding(.top, 2).padding(.bottom, 10)
             ThinRule()
             row(T("me.plus"), value: Offer(core).year, strong: true, tint: LStyle.link) { core.isPaywallPresented = true }
         }
@@ -120,6 +122,15 @@ struct MeView: View {
         case .denied: return T("me.access.denied")
         case .notAsked: return T("me.access.notAsked")
         }
+    }
+}
+
+/// Strichband der Gratis-Bilder: zuerst, was geht oder gegangen ist, dann der Rest.
+enum FreeStrokes {
+    static func marks(gone: Int, open: Int) -> [PassMark] {
+        let first = [PassMark](repeating: .goes, count: max(0, gone))
+        let rest = [PassMark](repeating: .open, count: max(0, open))
+        return first + rest
     }
 }
 

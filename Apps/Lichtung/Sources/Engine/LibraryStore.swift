@@ -147,7 +147,7 @@ final class LibraryStore {
     private func deleteForPhoto(_ r: LibraryReport) {
         let gone = DemoLibrary.deleted(r)
         let bytes = ByteSum(gone).bytes
-        let kept = Self.survivors(of: gone, in: r, choices: choices)
+        let kept = DemoLibrary.varied(Self.survivors(of: gone, in: r, choices: choices))
         var after = r
         after.remove(Set(gone.map(\.id)))
         install(after)

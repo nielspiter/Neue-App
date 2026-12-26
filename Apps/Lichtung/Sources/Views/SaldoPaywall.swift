@@ -84,7 +84,7 @@ struct SaldoPaywall: View {
         let close = RoundButton(symbol: "xmark", label: T("action.close"), action: onClose).accessibilityIdentifier("paywall.close")
         // Bei Bedienhilfen-Schrift stehen die Preise zuerst; Kleintext und Verweise rollen, der Knopf bleibt fest und ganz zu sehen.
         LPage(title: T(large ? "paywall.headline" : "me.plus"), trailing: AnyView(close),
-              foot: large ? AnyView(buyButton(offer)) : AnyView(foot(offer)), footRolls: false) {
+              foot: large ? AnyView(buyButton(offer)) : AnyView(foot(offer)), footRolls: false, pinsHead: true) {
             if large {
                 Text(T("paywall.sub")).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.vertical, 10)
             } else {
@@ -125,24 +125,32 @@ struct SaldoPaywall: View {
         VStack(alignment: .leading, spacing: 0) {
             if proposed > 0, let report = store.report {
                 let free = min(proposed, store.freeLeft)
-                let pictures = Array(FieldArea.all(report).flatMap { $0.items.prefix(2) }.prefix(3))
+                let pictures = Self.leaving(report)
                 HStack(spacing: SpaceLayout.gap) {
-                    ForEach(pictures.indices, id: \.self) { Tile(item: pictures[$0]).frame(maxWidth: .infinity).frame(height: LStyle.fitted(64, least: 48)) }
+                    ForEach(pictures.indices, id: \.self) { Tile(item: pictures[$0]).frame(maxWidth: .infinity).frame(height: LStyle.fitted(56, least: 44)).verdict(.goes, size: 22) }
                 }
                 .padding(.bottom, 6)
                 LineRow(title: T("pay.now"), value: T("pay.now.count", free, proposed), strongValue: true, minHeight: 34)
-                // Ein Kontingent, darum ein Balken und kein Strichband.
-                ShareBar(fraction: Double(free) / Double(proposed)).padding(.top, 2).padding(.bottom, 10)
+                // Ein Strich je Bild, das weg kann: rot geht jetzt gratis, kurz und grau ist der Rest.
+                StrokeBar(sections: [FreeStrokes.marks(gone: free, open: proposed - free)], height: 16, rows: 1)
+                    .padding(.top, 2).padding(.bottom, 10)
             }
             Hint(T("kern.paywall.free"))
         }
+    }
+
+    /// Je Bereich ein Bild, das wirklich weg kann, nie das beste, das bleibt.
+    private static func leaving(_ report: LibraryReport) -> [LibItem] {
+        let areas = StartView.rows(report)
+        let found = areas.compactMap { area in NextPicture.parts(area, report).first { $0.sign == .goes }?.item }
+        return Array(found.prefix(3))
     }
 
     private func plan(_ offer: PaywallOffer, on: Bool) -> some View {
         let shape = RoundedRectangle(cornerRadius: LStyle.photoRadius, style: .continuous)
         return Button { chosenID = offer.id } label: {
             HStack(spacing: 14) {
-                if !large { dot(on) }
+                dot(on)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T(offer.isYearly ? "pay.yearly" : "pay.monthly")).lFont(.strong)
                     if large { Text(offer.price).lFont(.body) }
@@ -150,7 +158,7 @@ struct SaldoPaywall: View {
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
-                if large { dot(on) } else { Text(offer.price).lFont(.strong).lineLimit(1) }
+                if !large { Text(offer.price).lFont(.strong).lineLimit(1) }
             }
             .foregroundStyle(LStyle.fg)
             .padding(.horizontal, 16)

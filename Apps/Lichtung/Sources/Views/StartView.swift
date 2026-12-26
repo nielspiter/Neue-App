@@ -341,7 +341,7 @@ struct StartView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("start.empty.kept")).lFont(.strong).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
                 LazyVGrid(columns: columns, spacing: 4) {
-                    ForEach(photos) { Tile(item: $0).frame(maxWidth: .infinity).frame(height: LStyle.fitted(70, least: 54)) }
+                    ForEach(photos) { Tile(item: $0).frame(maxWidth: .infinity).frame(height: LStyle.fitted(70, least: 54)).verdict(.stays, size: 20) }
                 }
                 .accessibilityHidden(true)
             }

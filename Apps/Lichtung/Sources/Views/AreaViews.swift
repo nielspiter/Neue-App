@@ -71,7 +71,7 @@ struct VideosView: View {
         return Tile(item: video, radius: radius)
             .frame(width: size.width, height: size.height)
             .overlay { if on { RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(LStyle.away, lineWidth: 4) } }
-            .overlay(alignment: .topTrailing) { Sign(kind: on ? .goes : .open, size: 26).padding(7) }
+            .verdict(on ? .goes : .open)
             .overlay(alignment: .bottomLeading) { mark(video, isSmall: size.height < 110).padding(7) }
             .pick(on: on, tap: { toggle(video) }, hold: { viewing = video })
             .accessibilityLabel(VideoText.spoken(video))
@@ -96,11 +96,10 @@ struct VideosView: View {
     private func row(_ video: LibItem) -> some View {
         let on = selected.contains(video.id)
         return HStack(spacing: 14) {
-            Tile(item: video).frame(width: 104, height: 104).overlay { PlayMark(size: 26) }
+            Tile(item: video).frame(width: 104, height: 104).overlay { PlayMark(size: 26) }.verdict(on ? .goes : .open)
             VStack(alignment: .leading, spacing: 2) {
                 Text(VideoText.title(video)).lFont(.strong).foregroundStyle(LStyle.fg)
                 Text(Fmt.size(video)).lFont(.body).foregroundStyle(LStyle.mute)
-                Sign(kind: on ? .goes : .open).padding(.top, 4)
             }
             Spacer(minLength: 0)
         }
@@ -211,12 +210,12 @@ struct DuplicatesView: View {
         return LineRow(title: title, value: value, strongTitle: true, minHeight: 32)
     }
 
-    /// Was geht, ist zurückgenommen wie in der Serienliste; was bleibt, trägt den Haken.
+    /// Was geht, trägt den Papierkorb, was bleibt, den Haken.
     private func cell(_ item: LibItem, in g: DuplicateGroup) -> some View {
         let goes = isGoing(item, in: g)
         let isOriginal = item.id == g.items.first?.id
-        return Tile(item: item, faded: goes)
-            .overlay(alignment: .topTrailing) { if !goes { Sign(kind: .stays, size: isOriginal ? 28 : 22).padding(5) } }
+        return Tile(item: item)
+            .verdict(goes ? .goes : .stays, size: isOriginal ? 28 : 22)
             .overlay(alignment: .bottomTrailing) { if item.isFavorite { FavoriteMark() } }
             .pick(on: goes, tap: { if g.extras.contains(where: { $0.id == item.id }) { toggle(item) } }, hold: { viewing = item })
             .accessibilityLabel(T(goes ? "reason.duplicate" : "series.keepBadge"))
@@ -308,7 +307,7 @@ struct OldScreenshotsView: View {
         return Tile(item: shot)
             .frame(maxWidth: .infinity)
             .frame(height: 132)
-            .overlay(alignment: .topTrailing) { Sign(kind: on ? .goes : .open, size: 26).padding(6) }
+            .verdict(on ? .goes : .open)
             .overlay(alignment: .bottomLeading) {
                 if isUnread {
                     Text(T("old.badge")).font(.custom(LType.strong, fixedSize: 12)).lineLimit(1).minimumScaleFactor(0.7)

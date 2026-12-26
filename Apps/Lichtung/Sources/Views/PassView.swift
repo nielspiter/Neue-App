@@ -190,12 +190,9 @@ struct PassView: View {
     }
 
     private func legend(away: Int, stays: Int) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 18))
-        return layout {
-            HStack(spacing: 8) { Sign(kind: .goes, size: 22); Text(TCount("pass.go", away)) }
-            HStack(spacing: 8) { Sign(kind: .stays, size: 22); Text(TCount("pass.stay", stays)) }
-        }
-        .lFont(.body).foregroundStyle(LStyle.fg)
+        let goes = StrokeLegend.Part(kind: .goes, text: TCount("pass.go", away))
+        let keeps = StrokeLegend.Part(kind: .stays, text: TCount("pass.stay", stays))
+        return StrokeLegend(parts: [goes, keeps])
     }
 
     // MARK: Kopf

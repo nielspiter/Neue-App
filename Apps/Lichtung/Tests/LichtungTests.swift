@@ -296,6 +296,39 @@ final class DemoPaletteTests: XCTestCase {
         for i in DemoMotif.all.indices { XCTAssertEqual(DemoMotif.all[i].isShaky, i >= DemoMotif.sharpCount) }
     }
 
+    /// „Zu dunkel“ und „zu hell“ zeigen eine eigene, wirklich falsch belichtete Aufnahme.
+    func testBadExposureIsReal() {
+        let report = DemoLibrary.report()
+        let items: [LibItem] = report.series.flatMap(\.members).map(\.item) + report.items
+        for look in items.compactMap(\.demo) {
+            guard let flaw = look.flaw else { continue }
+            XCTAssertTrue(DemoMotif.at(look.palette).shows(flaw), "\(DemoMotif.at(look.palette).name) \(flaw)")
+        }
+        for motif in DemoMotif.all {
+            for flaw in [ShotReason.tooDark, .tooBright] where motif.shows(flaw) {
+                let file = motif.file(0, flaw: flaw)
+                XCTAssertNotNil(Bundle.main.path(forResource: file, ofType: "jpg"), file)
+            }
+        }
+    }
+
+    /// Auf dem Stapel liegt kein gutes Bild: Jedes ist ein Screenshot oder zeigt seinen Mangel.
+    func testMarkedDemoPicturesShowWhy() {
+        let order = DemoLibrary.report().passOrder
+        for place in DemoLibrary.markedAtTheEnd {
+            let item = order[place]
+            XCTAssertTrue(item.isScreenshot || item.demo?.flaw != nil, item.id)
+        }
+    }
+
+    /// Unter „beste Bilder“ kommt auf den acht gezeigten kein Motiv zweimal vor.
+    func testKeptDemoPicturesDiffer() {
+        let kept = DemoLibrary.report().series.map { $0.members[$0.keepIndex].item }
+        let varied = DemoLibrary.varied(kept)
+        XCTAssertEqual(varied.count, kept.count)
+        XCTAssertEqual(Set(varied.prefix(8).compactMap { $0.demo?.palette }).count, 8)
+    }
+
     /// Jede Aufnahme liegt in der App.
     func testEveryDemoPhotoExists() {
         for motif in DemoMotif.all {

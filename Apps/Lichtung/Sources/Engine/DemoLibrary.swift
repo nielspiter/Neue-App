@@ -10,8 +10,9 @@ struct DemoMotif {
     var blurred: Int? = nil
     /// Dieselbe Aufnahme so stark verwackelt, dass man es auch im Kleinbild sieht: für Seiten, die den Grund nennen.
     var shaken: Int? = nil
-    /// So viel dunkler ist „zu dunkel“. Motive bei Nacht weniger, sonst wären sie nur schwarz.
-    var dim: Double = 0.42
+    /// Es gibt dieselbe Szene falsch belichtet: „-dunkel“ verrauscht, „-hell“ mit ausgefressenen Lichtern.
+    var hasDark = false
+    var hasBright = false
     /// Das einzige Bild ist selbst verwackelt.
     var isShaky = false
     /// Mitte des Motivs, 0 bis 1.
@@ -19,28 +20,33 @@ struct DemoMotif {
 
     static let cake = 0, boat = 1, dog = 2, mountains = 3, balcony = 4, concert = 5, bike = 6, bread = 7, snow = 8
     static let pasta = 9, beetle = 10, breakfast = 11, salad = 12, dandelion = 13
-    static let beach = 14, market = 15, shakyBike = 16, shakyCandles = 17
+    static let beach = 14, market = 15, lake = 16, dinner = 17, hike = 18, shakyBike = 19, shakyCandles = 20
 
-    /// So viele Motive (die ersten) werden frei verteilt. Die verwackelten dahinter stehen nur dort, wo auch „unscharf“ steht.
-    static let sharpCount = 16
+    /// So viele Motive (die ersten) werden frei verteilt. Die drei dahinter sind Standbilder der Beispielvideos.
+    static let spreadCount = 16
+    /// Die verwackelten am Ende stehen nur dort, wo auch „unscharf“ steht.
+    static let sharpCount = 19
 
     static let all = [
-        DemoMotif(name: "demo-torte", frames: [1, 2, 3, 4], blurred: 5, dim: 0.22, focus: CGPoint(x: 0.5, y: 0.6)),
-        DemoMotif(name: "demo-segelboot", frames: [1, 3, 4, 2], focus: CGPoint(x: 0.67, y: 0.38)),
-        DemoMotif(name: "demo-hund", frames: [1, 2, 3], blurred: 4, shaken: 5, focus: CGPoint(x: 0.5, y: 0.42)),
-        DemoMotif(name: "demo-berge", focus: CGPoint(x: 0.45, y: 0.5)),
-        DemoMotif(name: "demo-balkon", focus: CGPoint(x: 0.42, y: 0.55)),
+        DemoMotif(name: "demo-torte", frames: [1, 2, 3, 4], blurred: 5, hasDark: true, hasBright: true, focus: CGPoint(x: 0.5, y: 0.6)),
+        DemoMotif(name: "demo-segelboot", frames: [1, 3, 4, 2], hasDark: true, focus: CGPoint(x: 0.67, y: 0.38)),
+        DemoMotif(name: "demo-hund", frames: [1, 2, 3], blurred: 4, shaken: 5, hasDark: true, hasBright: true, focus: CGPoint(x: 0.5, y: 0.42)),
+        DemoMotif(name: "demo-berge", hasDark: true, focus: CGPoint(x: 0.45, y: 0.5)),
+        DemoMotif(name: "demo-balkon", hasBright: true, focus: CGPoint(x: 0.42, y: 0.55)),
         DemoMotif(name: "demo-konzert", focus: CGPoint(x: 0.6, y: 0.55)),
-        DemoMotif(name: "demo-rad", focus: CGPoint(x: 0.5, y: 0.62)),
-        DemoMotif(name: "demo-brot", focus: CGPoint(x: 0.5, y: 0.58)),
+        DemoMotif(name: "demo-rad", hasBright: true, focus: CGPoint(x: 0.5, y: 0.62)),
+        DemoMotif(name: "demo-brot", hasBright: true, focus: CGPoint(x: 0.5, y: 0.58)),
         DemoMotif(name: "demo-schnee", focus: CGPoint(x: 0.45, y: 0.5)),
-        DemoMotif(name: "demo-pasta", focus: CGPoint(x: 0.4, y: 0.4)),
+        DemoMotif(name: "demo-pasta", hasDark: true, focus: CGPoint(x: 0.4, y: 0.4)),
         DemoMotif(name: "demo-kaefer", focus: CGPoint(x: 0.47, y: 0.55)),
         DemoMotif(name: "demo-fruehstueck", focus: CGPoint(x: 0.52, y: 0.5)),
         DemoMotif(name: "demo-salat", focus: CGPoint(x: 0.5, y: 0.5)),
         DemoMotif(name: "demo-pusteblume", focus: CGPoint(x: 0.45, y: 0.55)),
         DemoMotif(name: "demo-strand", focus: CGPoint(x: 0.58, y: 0.39)),
-        DemoMotif(name: "demo-markt", focus: CGPoint(x: 0.5, y: 0.5)),
+        DemoMotif(name: "demo-markt", hasBright: true, focus: CGPoint(x: 0.5, y: 0.5)),
+        DemoMotif(name: "demo-steg", focus: CGPoint(x: 0.52, y: 0.45)),
+        DemoMotif(name: "demo-abendessen", focus: CGPoint(x: 0.5, y: 0.72)),
+        DemoMotif(name: "demo-wanderung", focus: CGPoint(x: 0.45, y: 0.62)),
         DemoMotif(name: "demo-rad-verwackelt", isShaky: true, focus: CGPoint(x: 0.55, y: 0.46)),
         DemoMotif(name: "demo-kerzen-verwackelt", isShaky: true, focus: CGPoint(x: 0.52, y: 0.57)),
     ]
@@ -50,7 +56,24 @@ struct DemoMotif {
 
     static func at(_ palette: Int) -> DemoMotif { all[((palette % all.count) + all.count) % all.count] }
 
-    /// Datei zum Bild Nummer `variant` einer Serie. „Unscharf“ zeigt die Aufnahme, die wirklich verwackelt ist.
+    /// Gibt es eine Aufnahme, die diesen Mangel wirklich zeigt?
+    func shows(_ flaw: ShotReason) -> Bool {
+        switch flaw {
+        case .blurry: return showsBlur
+        case .tooDark: return hasDark
+        case .tooBright: return hasBright
+        default: return false
+        }
+    }
+
+    /// Datei zum Bild Nummer `variant` einer Serie. Mit Mangel ist es die Aufnahme, die ihn wirklich hat.
+    func file(_ variant: Int, flaw: ShotReason?, clearly: Bool = false) -> String {
+        if flaw == .tooDark, hasDark { return "\(name)-dunkel" }
+        if flaw == .tooBright, hasBright { return "\(name)-hell" }
+        return file(variant, blurry: flaw == .blurry, clearly: clearly)
+    }
+
+    /// „Unscharf“ zeigt die Aufnahme, die wirklich verwackelt ist.
     func file(_ variant: Int, blurry: Bool = false, clearly: Bool = false) -> String {
         guard !frames.isEmpty else { return name }
         if blurry, clearly, let shaken { return "\(name)-\(shaken)" }
@@ -93,11 +116,11 @@ enum DemoLibrary {
         if id.hasPrefix("demo-ser-"), parts.count > 2, let k = Int(parts[2]) {
             if k == 0 { return DemoMotif.dog }
             if k % 4 > 1 { return [DemoMotif.cake, DemoMotif.boat][(k / 4) % 2] }
-            return DemoMotif.mountains + (k * 5) % (DemoMotif.sharpCount - DemoMotif.mountains)
+            return DemoMotif.mountains + (k * 5) % (DemoMotif.spreadCount - DemoMotif.mountains)
         }
         let key = id.hasPrefix("demo-month") || parts.count < 2 ? id : parts.dropLast().joined(separator: "-")
         let sum = key.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }
-        let pick = sum % DemoMotif.sharpCount
+        let pick = sum % DemoMotif.spreadCount
         // Der Hund gehört zur größten Serie und kommt sonst nicht vor.
         return pick == DemoMotif.dog ? DemoMotif.beach : pick
     }
@@ -200,21 +223,21 @@ enum DemoLibrary {
         }
 
         // Große Videos (9, zusammen 7,11 GB) – die wählt man selbst.
-        let vids: [(String, Int64, Double, Int, Date, Bool, String)] = [
-            ("vid-oma", 1_840, 252, 2160, date(year, 6, 22), false, T("demo.v.birthday")),
-            ("vid-hochzeit", 1_210, 400, 2160, date(year, 9, 7), false, T("demo.v.wedding")),
-            ("vid-kita", 890, 545, 1080, date(year, 7, 12), false, T("demo.v.kita")),
-            ("vid-screen", 760, 680, 1080, date(year, 10, 3), true, ""),
-            ("vid-konzert", 720, 178, 2160, date(year, 5, 12), false, T("demo.v.concert")),
-            ("vid-grado", 640, 72, 1080, date(year, 8, 14), false, T("demo.v.beach")),
-            ("vid-schulweg", 410, 210, 1080, date(year, 9, 2), false, T("demo.v.timelapse")),
-            ("vid-garten", 330, 160, 1080, date(year, 4, 19), false, T("demo.v.garden")),
-            ("vid-rad", 310, 140, 1080, date(year, 6, 1), false, T("demo.v.bike")),
+        let vids: [(String, Int64, Double, Int, Date, String)] = [
+            ("vid-steg", 1_840, 252, 2160, date(year, 6, 22), T("demo.v.lake")),
+            ("vid-essen", 1_210, 400, 2160, date(year, 9, 7), T("demo.v.wedding")),
+            ("vid-markt", 890, 545, 1080, date(year, 7, 12), T("demo.v.market")),
+            ("vid-berg", 760, 680, 1080, date(year, 10, 3), T("demo.v.hike")),
+            ("vid-konzert", 720, 178, 2160, date(year, 5, 12), T("demo.v.concert")),
+            ("vid-grado", 640, 72, 1080, date(year, 8, 14), T("demo.v.beach")),
+            ("vid-schulweg", 410, 210, 1080, date(year, 9, 2), T("demo.v.timelapse")),
+            ("vid-garten", 330, 160, 1080, date(year, 4, 19), T("demo.v.garden")),
+            ("vid-rad", 310, 140, 1080, date(year, 6, 1), T("demo.v.bike")),
         ]
         r.videos = vids.map { v in
             LibItem(id: "demo-\(v.0)", bytes: v.1 * mb, date: v.4, isVideo: true, duration: v.2, pixelWidth: v.3 * 16 / 9,
-                    pixelHeight: v.3, isScreenRecording: v.5,
-                    demo: DemoLook(head: v.5 ? "SPIEL" : "", tone: 0.3, label: v.6, palette: Self.motif[v.0] ?? 0))
+                    pixelHeight: v.3,
+                    demo: DemoLook(head: "", tone: 0.3, label: v.5, palette: Self.motif[v.0] ?? 0))
         }
 
         // Durchgang: 112 Bilder im Monat, Bordkarte und Code zuerst.
@@ -253,7 +276,7 @@ enum DemoLibrary {
     }
 
     /// Welches Beispielfoto zu welchem Beispielvideo passt (Nummer in `DemoMotif.all`).
-    private static let motif = ["vid-oma": DemoMotif.cake, "vid-hochzeit": DemoMotif.pasta, "vid-kita": DemoMotif.salad,
+    private static let motif = ["vid-steg": DemoMotif.lake, "vid-essen": DemoMotif.dinner, "vid-markt": DemoMotif.market, "vid-berg": DemoMotif.hike,
                                 "vid-konzert": DemoMotif.concert, "vid-grado": DemoMotif.boat, "vid-schulweg": DemoMotif.beetle,
                                 "vid-garten": DemoMotif.balcony, "vid-rad": DemoMotif.bike]
 
@@ -272,11 +295,13 @@ enum DemoLibrary {
     }
 
     /// Bilder im Durchgang, die auf den Fotos zu sehen sind: Größe, Motiv, Mangel. Zusammen mit Bordkarte und Code sind neun
-    /// Vorgemerkte 29 MB groß und alle zwölf 36 MB.
+    /// Vorgemerkte 29 MB groß und alle zwölf 36 MB. Jedes vorgemerkte Foto zeigt, warum es geht; kein gutes Bild steht auf dem Stapel.
     private static let monthSpecials: [Int: (bytes: Int64, motif: Int, flaw: ShotReason?)] = [
-        4: (3_900_000, 6, nil), 5: (4_100_000, 12, nil), 6: (3_600_000, 0, nil), 11: (3_800_000, 9, nil), 15: (3_700_000, 16, .blurry),
-        18: (3_500_000, 11, nil), 22: (3_900_000, 17, .blurry), 23: (3_400_000, 8, nil),
-        39: (2_200_000, 7, .tooBright), 64: (2_500_000, 3, .tooDark), 95: (2_300_000, 4, nil),
+        4: (3_900_000, DemoMotif.shakyBike, .blurry), 5: (4_100_000, DemoMotif.bread, .tooBright),
+        6: (3_600_000, DemoMotif.boat, .tooDark), 11: (3_800_000, DemoMotif.market, .tooBright),
+        15: (3_700_000, DemoMotif.cake, .blurry), 18: (3_500_000, DemoMotif.mountains, .tooDark),
+        22: (3_900_000, DemoMotif.shakyCandles, .blurry), 23: (3_400_000, DemoMotif.snow, nil),
+        39: (2_200_000, DemoMotif.bike, .tooBright), 64: (2_500_000, DemoMotif.pasta, .tooDark), 95: (2_300_000, DemoMotif.balcony, .tooBright),
     ]
 
     /// Plätze im Durchgang, die vorgemerkt sind: nach 25 Entscheidungen neun, am Ende zwölf.
@@ -286,4 +311,15 @@ enum DemoLibrary {
 
     /// Was auf dem Bildschirmfoto „Gelöscht“ (`-shotBalance YES`) gelöscht wurde: alle Vorschläge aus den Serien.
     static func deleted(_ r: LibraryReport) -> [LibItem] { r.proposal(.series) }
+
+    /// Für dasselbe Foto: zuerst je Motiv ein Bild, dann der Rest. Sonst stünden zwei fast gleiche Torten unter „beste Bilder“.
+    static func varied(_ items: [LibItem]) -> [LibItem] {
+        var seen = Set<Int>()
+        var first: [LibItem] = [], rest: [LibItem] = []
+        for item in items {
+            let motif = item.demo?.palette ?? 0
+            if seen.insert(motif).inserted { first.append(item) } else { rest.append(item) }
+        }
+        return first + rest
+    }
 }

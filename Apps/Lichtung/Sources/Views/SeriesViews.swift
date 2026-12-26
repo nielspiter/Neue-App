@@ -85,7 +85,7 @@ struct SeriesListView: View {
     }
 }
 
-/// Eine Serie in der Liste: Tag, ein Strich je Bild und Größe, darunter das bleibende Bild mit Haken und bis zu vier von denen, die gehen.
+/// Eine Serie in der Liste: Tag, ein Strich je Bild und Größe, darunter das bleibende Bild mit Haken und bis zu vier von denen, die gehen, mit Papierkorb.
 private struct SeriesRow: View {
     let series: PhotoSeries
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -109,7 +109,7 @@ private struct SeriesRow: View {
             GeometryReader { geo in
                 HStack(spacing: SpaceLayout.gap) {
                     Tile(item: series.members[series.keepIndex].item)
-                        .overlay(alignment: .topTrailing) { Sign(kind: .stays, size: 26).padding(5) }
+                        .verdict(.stays)
                         .frame(width: geo.size.width * 0.39)
                     others(away)
                 }
@@ -129,10 +129,11 @@ private struct SeriesRow: View {
             ForEach(rows.indices, id: \.self) { r in
                 HStack(spacing: SpaceLayout.gap) {
                     ForEach(rows[r]) { item in
-                        Tile(item: item, faded: !item.isProtected)
+                        Tile(item: item)
                             .overlay {
                                 if away.count > 4, item.id == shown.last?.id { MoreCount(count: away.count - 4) }
                             }
+                            .verdict(item.isProtected ? .stays : .goes, size: 22)
                     }
                 }
             }
@@ -303,7 +304,7 @@ struct SeriesDetailView: View {
             Tile(item: item, radius: LStyle.photoRadius)
                 .frame(maxWidth: .infinity)
                 .frame(height: large ? 200 : LStyle.fitted(276, least: 190))
-                .overlay(alignment: .topTrailing) { Sign(kind: .stays, size: 34).padding(10) }
+                .verdict(.stays, size: 34)
                 .overlay(alignment: .bottomTrailing) { if item.isFavorite { FavoriteMark().padding(6) } }
                 .contentShape(Rectangle())
                 // Halten vergrößert wie überall; Antippen auch, denn gewählt ist dieses Bild schon.
@@ -348,7 +349,7 @@ struct SeriesDetailView: View {
             Tile(item: member.item)
                 .frame(maxWidth: .infinity)
                 .frame(height: 82)
-                .overlay(alignment: .topTrailing) { Sign(kind: member.item.isProtected ? .stays : .goes, size: 26).padding(5) }
+                .verdict(member.item.isProtected ? .stays : .goes)
                 .overlay(alignment: .bottomTrailing) { if member.item.isFavorite { FavoriteMark() } }
             // Alle Gründe gleich groß: Was nicht in eine Zeile passt, bekommt eine zweite, statt kleiner zu werden.
             Text(reason).lFont(.small).foregroundStyle(LStyle.mute).lineLimit(2).fixedSize(horizontal: false, vertical: true)
@@ -416,7 +417,13 @@ struct MarkedGrid: View {
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 4) {
             ForEach(items) { item in
-                Button { viewing = item } label: { Tile(item: item).frame(maxWidth: .infinity).frame(height: 108).contentShape(Rectangle()) }
+                Button { viewing = item } label: {
+                    // Tickets ganz, mit Rand unter dem Strichcode.
+                    Tile(item: item, whole: item.isScreenshot)
+                        .frame(maxWidth: .infinity).frame(height: 108)
+                        .verdict(.goes, size: 22)
+                        .contentShape(Rectangle())
+                }
                     .buttonStyle(.plain)
                     .accessibilityLabel([item.date.map { Fmt.day($0) }, Fmt.size(item)].compactMap { $0 }.joined(separator: ", "))
                     .accessibilityHint(T("viewer.open"))

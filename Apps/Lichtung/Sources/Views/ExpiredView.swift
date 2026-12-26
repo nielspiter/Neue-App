@@ -25,8 +25,9 @@ struct ExpiredView: View {
                 Text(T("expired.empty")).lFont(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
             } else {
                 StrokeBar(marks: (sure + check).map { selected.contains($0.id) ? .goes : .open }).padding(.top, 10)
+                StrokeLegend(parts: legend(chosen.count, of: shots.count), role: .small, size: 20).padding(.top, 6)
                 if !sure.isEmpty {
-                    SectionHead(title: T("expired.sureHead"), value: Fmt.size(sure.map(\.item))).padding(.top, 14)
+                    SectionHead(title: T("expired.sureHead"), value: Fmt.size(sure.map(\.item))).padding(.top, 10)
                     grid(sure).padding(.top, 10)
                 }
                 if !check.isEmpty {
@@ -77,7 +78,7 @@ struct ExpiredView: View {
             Tile(item: shot.item, radius: 10, whole: true)
                 .aspectRatio(PhotoCrop.ticket, contentMode: .fit)
                 .frame(maxWidth: .infinity)
-                .overlay(alignment: .topTrailing) { sign(shot).padding(6) }
+                .verdict(sign(shot))
             Text(shot.kind.title).lFont(.smallStrong).foregroundStyle(LStyle.fg).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 5)
             Text(shot.shortReason).lFont(.small).foregroundStyle(LStyle.mute).lineLimit(2).minimumScaleFactor(0.8)
         }
@@ -87,10 +88,10 @@ struct ExpiredView: View {
     private func row(_ shot: ExpiredShot) -> some View {
         HStack(alignment: .top, spacing: 16) {
             Tile(item: shot.item, radius: 10, whole: true).frame(width: 104, height: 104 / PhotoCrop.ticket)
+                .verdict(sign(shot))
             VStack(alignment: .leading, spacing: 2) {
                 Text(shot.kind.title).lFont(.strong).foregroundStyle(LStyle.fg)
                 Text(shot.shortReason).lFont(.body).foregroundStyle(LStyle.mute)
-                sign(shot).padding(.top, 4)
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -98,7 +99,14 @@ struct ExpiredView: View {
         .modifier(choice(shot))
     }
 
-    private func sign(_ shot: ExpiredShot) -> some View { Sign(kind: selected.contains(shot.id) ? .goes : .open, size: 26) }
+    private func sign(_ shot: ExpiredShot) -> Sign.Kind { selected.contains(shot.id) ? .goes : .open }
+
+    /// Beschriftet das Strichband: wie viele gewählt sind und wie viele offen.
+    private func legend(_ chosen: Int, of all: Int) -> [StrokeLegend.Part] {
+        let goes = StrokeLegend.Part(kind: .goes, text: TCount("pass.go", chosen))
+        let open = StrokeLegend.Part(kind: .open, text: T("strokes.open", all - chosen))
+        return [goes, open]
+    }
 
     private func choice(_ shot: ExpiredShot) -> some ViewModifier {
         let on = selected.contains(shot.id)

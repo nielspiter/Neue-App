@@ -108,8 +108,8 @@ private struct LFontModifier: ViewModifier {
 extension View {
     func lFont(_ role: LFont) -> some View { modifier(LFontModifier(role: role)) }
 
-    /// Geht weg: etwas zurückgenommen, aber noch gut zu beurteilen (nur in Übersichten, wo ein Zeichen zu groß wäre).
-    func goesAway(_ on: Bool = true) -> some View { saturation(on ? 0.7 : 1).opacity(on ? 0.72 : 1) }
+    /// Der eine Baustein für jedes Bild: das Zeichen oben rechts, das Bild selbst in voller Farbe. nil = kein Zeichen.
+    func verdict(_ kind: Sign.Kind?, size: CGFloat = 26) -> some View { modifier(Verdict(kind: kind, size: size)) }
 
     /// Rundung und feine Kante eines Bildes. Die Kante folgt genau der Rundung; so wird sie an keiner Ecke abgeschnitten.
     func pictureEdge(_ radii: RectangleCornerRadii, strong: Bool = false) -> some View {
@@ -239,16 +239,18 @@ struct RoundButton: View {
 // MARK: Drei Zeichen
 
 /// Auf jedem Bild dasselbe: Haken auf Schwarz = bleibt, Papierkorb auf Rot = geht (vorgemerkt oder gewählt), leerer Kreis = nicht
-/// gewählt. Wo viele Bilder klein beisammenstehen (Serienliste, Duplikate), trägt nur das bleibende ein Zeichen. Ein Minus war mehrdeutig (Prüfung 25.12.2026). Der helle Ring
+/// gewählt. Auf Bilder kommt es immer über `verdict`. Ein Minus war mehrdeutig (Prüfung 25.12.2026). Der helle Ring
 /// trennt das Zeichen von jedem Bild.
 struct Sign: View {
     enum Kind { case stays, goes, open }
     let kind: Kind
     var size: CGFloat = 28
+    /// Wächst bei Bedienhilfen-Schrift mit.
+    var grows = true
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let side = typeSize.isAccessibilitySize ? max(size, 38) : size
+        let side = grows && typeSize.isAccessibilitySize ? max(size, 38) : size
         ZStack {
             switch kind {
             case .stays:
@@ -266,6 +268,59 @@ struct Sign: View {
         }
         .frame(width: side, height: side)
         .accessibilityHidden(true)
+    }
+}
+
+/// Zeichen oben rechts auf einem Bild, siehe `verdict`. Auf sehr kleinen Bildern gibt es nach, damit das Motiv zu erkennen bleibt.
+private struct Verdict: ViewModifier {
+    let kind: Sign.Kind?
+    let size: CGFloat
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if let kind {
+                GeometryReader { geo in
+                    let wanted: CGFloat = typeSize.isAccessibilitySize ? max(size, 38) : size
+                    let room: CGFloat = min(geo.size.width, geo.size.height) * 0.6
+                    let side: CGFloat = min(wanted, room)
+                    Sign(kind: kind, size: side, grows: false)
+                        .padding(max(3, side * 0.2))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                }
+                .allowsHitTesting(false)
+            }
+        }
+    }
+}
+
+/// Zeichen mit Anzahl: beschriftet ein Strichband.
+struct StrokeLegend: View {
+    struct Part {
+        let kind: Sign.Kind
+        let text: String
+    }
+
+    let parts: [Part]
+    var role: LFont = .body
+    var size: CGFloat = 22
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 18) { rows }.lineLimit(1).fixedSize()
+            VStack(alignment: .leading, spacing: 6) { rows }
+        }
+        .lFont(role)
+        .foregroundStyle(LStyle.fg)
+    }
+
+    private var rows: some View {
+        ForEach(parts.indices, id: \.self) { i in
+            HStack(spacing: 8) {
+                Sign(kind: parts[i].kind, size: size)
+                Text(parts[i].text)
+            }
+        }
     }
 }
 
@@ -293,7 +348,7 @@ struct ShareBar: View {
     }
 }
 
-/// Markenzeichen: das Strichband. Ein Strich ist ein Bild (`PassMark`), nie ein Kontingent; dafür gibt es `ShareBar`. Wie sich Speicherplatz
+/// Markenzeichen: das Strichband. Ein Strich ist ein Bild (`PassMark`), auch dort, wo es um die Gratis-Bilder geht; Fortschritt zeigt `ShareBar`. Wie sich Speicherplatz
 /// verteilt, zeigt `SpaceBand`.
 /// Mehrere Abschnitte = mehrere Bereiche.
 struct StrokeBar: View {

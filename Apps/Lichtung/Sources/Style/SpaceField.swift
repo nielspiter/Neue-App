@@ -6,14 +6,11 @@ struct Tile: View {
     let item: LibItem
     var radius: CGFloat = LStyle.thumbRadius
     var corners: RectangleCornerRadii? = nil
-    /// Geht weg: etwas zurückgenommen (nur in Übersichten).
-    var faded = false
     /// Das ganze Bild zeigen statt eines Ausschnitts.
     var whole = false
 
     var body: some View {
         AssetThumb(item: item, whole: whole)
-            .goesAway(faded)
             .pictureEdge(corners ?? RectangleCornerRadii(topLeading: radius, bottomLeading: radius, bottomTrailing: radius, topTrailing: radius),
                          strong: item.isScreenshot)
     }
@@ -183,7 +180,7 @@ struct NextPicture: View {
     private func tile(_ part: Part, radius: CGFloat, sign: CGFloat, whole: Bool = false) -> some View {
         Tile(item: part.item, radius: radius, whole: whole)
             .overlay { if part.item.isVideo { PlayMark(size: 22) } }
-            .overlay(alignment: .topTrailing) { if let kind = part.sign { Sign(kind: kind, size: sign).padding(8) } }
+            .verdict(part.sign, size: sign)
     }
 }
 
@@ -200,7 +197,7 @@ struct MarkedRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                if let last = items.last { Tile(item: last, radius: 8).frame(width: 46, height: 40) }
+                if let last = items.last { Tile(item: last, radius: 8).frame(width: 46, height: 40).verdict(.goes, size: 20) }
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("pass.marked", items.count)).lFont(.body).foregroundStyle(LStyle.fg)
                     Text(Fmt.size(items)).lFont(.small).foregroundStyle(LStyle.mute)

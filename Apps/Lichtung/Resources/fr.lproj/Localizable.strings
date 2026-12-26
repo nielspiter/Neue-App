@@ -39,10 +39,12 @@
 "demo.train" = "Train Vienne → Graz";
 "demo.v.beach" = "Voilier dans la baie";
 "demo.v.bike" = "Le vélo bleu";
-"demo.v.birthday" = "Gâteau d’anniversaire";
+"demo.v.lake" = "Sur le ponton du lac";
 "demo.v.concert" = "Concert au parc";
 "demo.v.garden" = "Tomates sur le balcon";
-"demo.v.kita" = "Salade chez Lena";
+"demo.v.market" = "Fruits au marché";
+"demo.v.hike" = "Randonnée au-dessus du lac";
+"strokes.open" = "%d à décider";
 "demo.v.timelapse" = "Coccinelle";
 "demo.v.wedding" = "Dîner à deux";
 "demo.voucher" = "Bon librairie";

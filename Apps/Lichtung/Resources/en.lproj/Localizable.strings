@@ -39,10 +39,12 @@
 "demo.train" = "Train Vienna → Graz";
 "demo.v.beach" = "Sailing boat in the bay";
 "demo.v.bike" = "The blue bike";
-"demo.v.birthday" = "Birthday cake";
+"demo.v.lake" = "On the jetty by the lake";
 "demo.v.concert" = "Concert in the park";
 "demo.v.garden" = "Tomatoes on the balcony";
-"demo.v.kita" = "Salad at Lena’s";
+"demo.v.market" = "Fruit at the market";
+"demo.v.hike" = "Hike above the lake";
+"strokes.open" = "%d undecided";
 "demo.v.timelapse" = "Ladybird";
 "demo.v.wedding" = "Dinner for two";
 "demo.voucher" = "Bookshop voucher";
@@ -215,7 +217,7 @@
 "kern.price.unknown" = "Browsing is free, deleting up to 150 photos a month. You see the price for more before anything is charged.";
 "kern.paywall.charge" = "%d days free, the first charge comes only after that.";
 "kern.paywall.fine" = "%1$d days free, then the price on the button. Renews automatically. Cancel anytime, at the latest 24 hours before the end.";
-"kern.du.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
+"kern.du.unavailable" = "Subscriptions couldn’t be loaded right now. Check your internet connection.";
 "kern.du.unreachable" = "The App Store isn’t responding right now, so we can’t tell yet whether there is a purchase. Please try again later.";
 "me.restore.offline.title" = "App Store unavailable";
 "kern.du.trialEnds" = "Your free trial ends soon. If you don’t want to continue, cancel at least 24 hours before it ends: iPhone Settings, your name, Subscriptions.";

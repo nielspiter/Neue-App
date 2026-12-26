@@ -2,7 +2,7 @@
 "access.b1" = "Tekstherkenning vindt datum en soort in screenshots.";
 "access.b2" = "FotoSaldo herkent de beste foto van een serie aan scherpte en gezichten.";
 "access.b3" = "Er wordt pas verwijderd na jouw en iOS’ bevestiging.";
-"access.body" = "Herkenning gebeurt met de beeldherkenning van Apple, direct op de iPhone. FotoSaldo uploadt je foto's nergens heen en heeft geen account nodig.";
+"access.body" = "Herkenning gebeurt met de beeldherkenning van Apple, direct op de iPhone. FotoSaldo uploadt je foto’s nergens heen en heeft geen account nodig.";
 "access.continue" = "Verder";
 "access.denied" = "Toegang staat uit. Zonder foto’s kan FotoSaldo niets voorstellen.";
 "access.limited" = "“Beperkte toegang” werkt ook: FotoSaldo ziet dan alleen de foto’s die je deelt.";
@@ -15,7 +15,7 @@
 "area.oldScreenshots" = "Oude screenshots";
 "area.series" = "Series";
 "area.videos" = "Grote video’s";
-"balance.deleted" = "%d foto's en video's";
+"balance.deleted" = "%d foto’s en video’s";
 "balance.done" = "Klaar";
 "balance.explain" = "Verwijderde foto’s blijven tot 30 dagen in ‘Recent verwijderd’ en nemen tot dan ruimte in. FotoSaldo kan daar niet bij. Meteen ruimte maken: open de map en selecteer alleen de foto’s die weg mogen – er kunnen ook foto’s in staan die je elders hebt verwijderd. Definitief verwijderd is echt weg.";
 "balance.step1" = "Foto’s-app";
@@ -39,10 +39,12 @@
 "demo.train" = "Trein Wenen → Graz";
 "demo.v.beach" = "Zeilboot in de baai";
 "demo.v.bike" = "De blauwe fiets";
-"demo.v.birthday" = "Verjaardagstaart";
+"demo.v.lake" = "Op de steiger aan het meer";
 "demo.v.concert" = "Concert in het park";
 "demo.v.garden" = "Tomaten op het balkon";
-"demo.v.kita" = "Salade bij Lena";
+"demo.v.market" = "Fruit op de markt";
+"demo.v.hike" = "Wandeling boven het meer";
+"strokes.open" = "%d open";
 "demo.v.timelapse" = "Lieveheersbeestje";
 "demo.v.wedding" = "Etentje samen";
 "demo.voucher" = "Waardebon boekhandel";
@@ -109,7 +111,7 @@
 "reminder.body" = "De vorige maand staat klaar: eerst verlopen, dan series.";
 "reminder.title" = "Maandronde";
 "scan.running" = "FotoSaldo bekijkt je bibliotheek …";
-"scan.running.detail" = "Op de iPhone, zonder uploaden. Bij veel foto's duurt dit een paar minuten.";
+"scan.running.detail" = "Op de iPhone, zonder uploaden. Bij veel foto’s duurt dit een paar minuten.";
 "series.empty" = "Geen series gevonden.";
 "series.exp.bright" = "licht";
 "series.exp.dark" = "donker";
@@ -151,7 +153,7 @@
 "series.keepBadge" = "Blijft";
 "balance.remaining" = "Kan nog weg";
 "balance.undoTitle" = "Nog 30 dagen terug te halen";
-"balance.notMeasured" = "Bestandsgrootte van de verwijderde foto's. Hoeveel opslag echt vrijkomt, meet iOS zelf – FotoSaldo kan dat niet zien.";
+"balance.notMeasured" = "Bestandsgrootte van de verwijderde foto’s. Hoeveel opslag echt vrijkomt, meet iOS zelf – FotoSaldo kan dat niet zien.";
 "expired.selectAll" = "Alles kiezen";
 "expired.selectNone" = "Niets kiezen";
 "expired.hint" = "iOS vraagt vóór het verwijderen nog één keer. Daarna staat alles 30 dagen in ‘Recent verwijderd’. Staat een foto alleen in iCloud, dan levert verwijderen op de iPhone weinig ruimte op.";

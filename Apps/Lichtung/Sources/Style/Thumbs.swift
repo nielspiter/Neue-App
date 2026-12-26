@@ -75,8 +75,8 @@ struct DemoThumb: View {
 
     private static var cache: [String: UIImage] = [:]
 
-    @MainActor static func photo(_ palette: Int, variant: Int = 0, blurry: Bool = false, clearly: Bool = false) -> UIImage? {
-        let name = DemoMotif.at(palette).file(variant, blurry: blurry, clearly: clearly)
+    @MainActor static func photo(_ palette: Int, variant: Int = 0, flaw: ShotReason? = nil, clearly: Bool = false) -> UIImage? {
+        let name = DemoMotif.at(palette).file(variant, flaw: flaw, clearly: clearly)
         if let hit = cache[name] { return hit }
         guard let path = Bundle.main.path(forResource: name, ofType: "jpg"), let image = UIImage(contentsOfFile: path) else { return nil }
         cache[name] = image
@@ -92,26 +92,16 @@ struct DemoThumb: View {
     private var motif: DemoMotif { DemoMotif.at(look.palette) }
     private var step: Int { motif.round(variant) }
 
-    private var brightness: Double {
-        switch look.flaw {
-        case .tooDark: return -motif.dim
-        case .tooBright: return 0.36
-        default: return 0
-        }
-    }
-
     var body: some View {
         if look.head.isEmpty {
             GeometryReader { geo in
-                if let photo = Self.photo(look.palette, variant: variant, blurry: look.flaw == .blurry, clearly: namesFlaws) {
+                if let photo = Self.photo(look.palette, variant: variant, flaw: look.flaw, clearly: namesFlaws) {
                     CroppedPhoto(image: photo, focus: motif.focus, frame: geo.size)
                         // Gibt es nur eine Aufnahme, ist sie aus der Hand geschossen: Ausschnitt und Neigung wandern ein wenig. Der Ausschnitt ist immer größer als der Rahmen,
                         // sonst käme beim Neigen an der Kante der Grund durch.
-                        // „Unscharf“ wird nicht nachgeholfen: Diese Aufnahmen sind selbst verwackelt.
+                        // Einem Mangel wird nicht nachgeholfen: Diese Aufnahmen sind selbst verwackelt oder falsch belichtet.
                         .scaleEffect(1 + (step > 0 ? 0.1 : 0) + CGFloat(step) * 0.05)
                         .rotationEffect(.degrees(Double(step) * (step % 2 == 0 ? 1.4 : -1.1)))
-                        .clipped()
-                        .brightness(brightness)
                         .clipped()
                 } else {
                     LStyle.card

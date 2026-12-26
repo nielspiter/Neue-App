@@ -66,7 +66,11 @@ enum AppRecipe {
     /// Kern-Texte in der App-Sprache, darüber die eigenen Wortlaute. Der Kern sagt „Premium“, die App „FotoSaldo Voll“: hier einheitlich.
     static var texts: [String: String] {
         let full = T("paywall.headline")
-        var result = CoreStrings.table(LichtLanguage.current).mapValues { $0.replacingOccurrences(of: "Premium", with: full) }
+        var result = CoreStrings.table(LichtLanguage.current).mapValues { text in
+            // Der Kern schreibt teils gerade Apostrophe, die App überall typografische.
+            let named = text.replacingOccurrences(of: "Premium", with: full)
+            return named.replacingOccurrences(of: "'", with: "’")
+        }
         let own = [
             "settings.privacy.title": T("kern.privacy.title"),
             "settings.privacy.body": T("kern.privacy.body"),

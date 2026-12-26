@@ -142,6 +142,12 @@ private struct DemoPen {
         word(value, x, y + 9.5, 11, ink)
     }
 
+    /// Rechtsbündig: Beschriftung und Wert enden an der Satzkante.
+    private func pairAtEnd(_ label: String, _ value: String, _ x: CGFloat, _ y: CGFloat) {
+        word(label, x, y, 5.2, 0x7A8291, anchor: .trailing)
+        word(value, x, y + 9.5, 11, anchor: .trailing)
+    }
+
     /// Fotografie über die ganze Breite, der Ausschnitt sitzt auf `focus`.
     private func picture(_ height: CGFloat, focus: CGFloat) {
         guard let photo else { return }
@@ -165,9 +171,9 @@ private struct DemoPen {
         word(isOut ? "08:10" : "19:35", 92, 62, 7, 0x5E6673, anchor: .trailing)
         pair("GATE", isOut ? "C36" : "B7", 8, 74)
         pair("SEAT", isOut ? "14A" : "9C", 44, 74)
-        pair("GROUP", isOut ? "2" : "4", 76, 74)
-        tear(94, 0xB4B9C2)
-        bars(8, 101, 84, 20)
+        pairAtEnd("GROUP", isOut ? "2" : "4", 92, 74)
+        tear(92, 0xB4B9C2)
+        bars(8, 98, 84, 18)
     }
 
     private func train() {
@@ -182,10 +188,10 @@ private struct DemoPen {
         word("Graz", 19, 63, 13)
         word("08:58", 92, 47, 10, 0x5E6673, anchor: .trailing)
         word("11:33", 92, 63, 10, 0x5E6673, anchor: .trailing)
-        pair("WAGON", "23", 8, 78)
-        pair("SEAT", "61", 54, 78)
-        tear(98, 0xB4B9C2)
-        bars(8, 104, 84, 18)
+        pair("WAGON", "23", 8, 76)
+        pair("SEAT", "61", 54, 76)
+        tear(94, 0xB4B9C2)
+        bars(8, 100, 84, 16)
     }
 
     private func cinema() {
@@ -200,12 +206,12 @@ private struct DemoPen {
 
     private func concert() {
         ground(0x17122B)
-        picture(66, focus: 0.55)
-        word("OPEN AIR", 8, 78, 13, 0xFFFFFF)
-        word("12.5.", 8, 91, 9, 0xF7A072)
-        word("19:00", 34, 91, 9, 0xF7A072)
-        tear(101, 0x6E668C)
-        bars(8, 107, 84, 16, 0xFFFFFF)
+        picture(62, focus: 0.55)
+        word("OPEN AIR", 8, 74, 13, 0xFFFFFF)
+        word("12.5.", 8, 87, 9, 0xF7A072)
+        word("19:00", 34, 87, 9, 0xF7A072)
+        tear(96, 0x6E668C)
+        bars(8, 102, 84, 15, 0xFFFFFF)
     }
 
     private func oneTimeCode() {

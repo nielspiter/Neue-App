@@ -22,4 +22,9 @@ Nur für die Beispielansicht (`-seedDemo YES`). Gemeinfreie Fotos (CC0), aus dem
 | demo-strand.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo2-strand-a“ |
 | demo-markt.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo2-markt“ |
 | demo-rad-verwackelt.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo2-rad-1“ |
+| demo-steg.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „lichtprobe-see“ |
+| demo-abendessen.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „lichtprobe-kueche“ |
+| demo-wanderung.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „lichtprobe-wanderung“ |
+| demo-pasta-dunkel.jpg | CC0 (bearbeitet) | wie demo-pasta.jpg | aus demo-pasta.jpg, Unterbelichtung mit Rauschen nachträglich gerechnet |
+| übrige demo-…-dunkel.jpg und demo-…-hell.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | aus dem gleichnamigen Beispielfoto, Fehlbelichtung nachträglich gerechnet |
 | demo-kerzen-verwackelt.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo2-kerzen“ |

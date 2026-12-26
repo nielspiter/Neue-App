@@ -39,10 +39,12 @@
 "demo.train" = "Zug Wien → Graz";
 "demo.v.beach" = "Segelboot in der Bucht";
 "demo.v.bike" = "Das blaue Rad";
-"demo.v.birthday" = "Geburtstag mit Torte";
+"demo.v.lake" = "Auf dem Steg am See";
 "demo.v.concert" = "Konzert im Park";
 "demo.v.garden" = "Tomaten auf dem Balkon";
-"demo.v.kita" = "Salat bei Lena";
+"demo.v.market" = "Obst auf dem Markt";
+"demo.v.hike" = "Wanderung über dem See";
+"strokes.open" = "%d offen";
 "demo.v.timelapse" = "Marienkäfer";
 "demo.v.wedding" = "Abendessen zu zweit";
 "demo.voucher" = "Gutschein Buchhandlung";

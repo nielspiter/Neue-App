@@ -39,10 +39,12 @@
 "demo.train" = "Pociąg Wiedeń → Graz";
 "demo.v.beach" = "Żaglówka w zatoce";
 "demo.v.bike" = "Niebieski rower";
-"demo.v.birthday" = "Tort urodzinowy";
+"demo.v.lake" = "Na pomoście nad jeziorem";
 "demo.v.concert" = "Koncert w parku";
 "demo.v.garden" = "Pomidory na balkonie";
-"demo.v.kita" = "Sałatka u Leny";
+"demo.v.market" = "Owoce na targu";
+"demo.v.hike" = "Wędrówka nad jeziorem";
+"strokes.open" = "Do decyzji: %d";
 "demo.v.timelapse" = "Biedronka";
 "demo.v.wedding" = "Kolacja we dwoje";
 "demo.voucher" = "Kupon księgarnia";
@@ -223,8 +225,8 @@
 "kern.du.remind" = "W dniu\U00A0%d wyślemy Ci powiadomienie, zanim skończy się bezpłatny okres próbny.";
 "kern.du.cancel" = "Zrezygnować możesz w każdej chwili bezpośrednio w Apple, także w bezpłatnych dniach.";
 "kern.du.fine" = "Za darmo: %1$d dni. Pierwsza opłata %2$@: %3$@ za %4$@. Odnawia się automatycznie. Możesz zrezygnować w każdej chwili, najpóźniej 24 godziny przed końcem.";
-"kern.du.cancelHelp" = "Zrezygnować możesz w każdej chwili bezpośrednio w Apple. Przycisk otwiera właściwą stronę. Inna droga: Ustawienia iPhone'a, Twoje imię i nazwisko, Subskrypcje. Po rezygnacji FotoSaldo Pełny działa do końca opłaconego okresu.";
-"kern.du.cancelHelpFree" = "Nie masz teraz subskrypcji, więc nic nie zostanie pobrane. Subskrypcje zawierasz i anulujesz zawsze bezpośrednio w Apple: Ustawienia iPhone'a, Twoje imię i nazwisko, Subskrypcje.";
+"kern.du.cancelHelp" = "Zrezygnować możesz w każdej chwili bezpośrednio w Apple. Przycisk otwiera właściwą stronę. Inna droga: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje. Po rezygnacji FotoSaldo Pełny działa do końca opłaconego okresu.";
+"kern.du.cancelHelpFree" = "Nie masz teraz subskrypcji, więc nic nie zostanie pobrane. Subskrypcje zawierasz i anulujesz zawsze bezpośrednio w Apple: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje.";
 "start.canGo" = "może zniknąć";
 "expired.sureHead" = "Na pewno po terminie";
 "expired.checkHead" = "Do sprawdzenia";

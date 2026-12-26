@@ -25,6 +25,8 @@ struct LPage<Content: View>: View {
     var footRolls = true
     /// Unter dem Fuß liegt die Menüleiste.
     var hasMenu = false
+    /// Die Kopfzeile rollt nicht mit: Das Schließen-Kreuz bleibt immer erreichbar.
+    var pinsHead = false
     @ViewBuilder let content: () -> Content
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var contentHeight: CGFloat = 0
@@ -33,23 +35,32 @@ struct LPage<Content: View>: View {
 
     private static var space: String { "page" }
 
+    /// Unter einem festen Kopf höher als eine Zeile der größten Schrift: So steht dort nie eine halbe Zeile.
+    private var fadeHeight: CGFloat {
+        guard typeSize.isAccessibilitySize else { return 28 }
+        return pinsHead ? 72 : 52
+    }
+
     /// Unter der Statusleiste läuft Gerolltes weich aus, statt mitten in einer Zeile abgeschnitten zu sein.
     private var topFade: some View {
         let stops = [Gradient.Stop(color: LStyle.bg, location: 0), Gradient.Stop(color: LStyle.bg, location: 0.45),
                      Gradient.Stop(color: LStyle.bg.opacity(0), location: 1)]
         return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
-            .frame(height: typeSize.isAccessibilitySize ? 52 : 28)
+            .frame(height: fadeHeight)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
+
+    private var headLine: some View { PageHead(title: title, head: head, trailing: trailing, onBack: onBack) }
 
     private var rollsFoot: Bool { footRolls && typeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(spacing: 0) {
+            if pinsHead { headLine.padding(.horizontal, LStyle.gutter).background(LStyle.bg) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PageHead(title: title, head: head, trailing: trailing, onBack: onBack)
+                    if !pinsHead { headLine }
                     content()
                     if rollsFoot, let foot { foot.padding(.top, 24) }
                 }

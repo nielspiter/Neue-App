@@ -57,6 +57,7 @@ struct BalanceView: View {
                             // Die Überschrift nennt alle; was hier nicht zu sehen ist, zählt das letzte Bild.
                             if more > 0, item.id == shown.last?.id { MoreCount(count: more) }
                         }
+                        .verdict(.stays, size: 22)
                 }
             }
             .accessibilityHidden(true)

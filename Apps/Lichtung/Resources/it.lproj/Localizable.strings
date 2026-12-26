@@ -39,10 +39,12 @@
 "demo.train" = "Treno Vienna → Graz";
 "demo.v.beach" = "Barca a vela nella baia";
 "demo.v.bike" = "La bici blu";
-"demo.v.birthday" = "Torta di compleanno";
+"demo.v.lake" = "Sul pontile del lago";
 "demo.v.concert" = "Concerto al parco";
 "demo.v.garden" = "Pomodori sul balcone";
-"demo.v.kita" = "Insalata da Lena";
+"demo.v.market" = "Frutta al mercato";
+"demo.v.hike" = "Escursione sopra il lago";
+"strokes.open" = "%d da decidere";
 "demo.v.timelapse" = "Coccinella";
 "demo.v.wedding" = "Cena a due";
 "demo.voucher" = "Buono libreria";
@@ -223,8 +225,8 @@
 "kern.du.remind" = "Ti avviseremo al giorno\U00A0%d con una notifica, prima che la prova gratuita termini.";
 "kern.du.cancel" = "Puoi annullare in qualsiasi momento direttamente presso Apple, anche durante i giorni gratuiti.";
 "kern.du.fine" = "%1$d giorni gratis. Primo addebito il %2$@: %3$@ al %4$@. Si rinnova automaticamente. Annullabile in qualsiasi momento, almeno 24 ore prima della scadenza.";
-"kern.du.cancelHelp" = "Puoi annullare in qualsiasi momento direttamente presso Apple. Il pulsante apre la pagina giusta. In alternativa: Impostazioni dell'iPhone, il tuo nome, Abbonamenti. Dopo l'annullamento FotoSaldo Completo resta attivo fino alla fine del periodo pagato.";
-"kern.du.cancelHelpFree" = "Al momento non hai nessun abbonamento e non ti verrà addebitato nulla. Gli abbonamenti si sottoscrivono e si annullano sempre direttamente presso Apple: Impostazioni dell'iPhone, il tuo nome, Abbonamenti.";
+"kern.du.cancelHelp" = "Puoi annullare in qualsiasi momento direttamente presso Apple. Il pulsante apre la pagina giusta. In alternativa: Impostazioni dell’iPhone, il tuo nome, Abbonamenti. Dopo l’annullamento FotoSaldo Completo resta attivo fino alla fine del periodo pagato.";
+"kern.du.cancelHelpFree" = "Al momento non hai nessun abbonamento e non ti verrà addebitato nulla. Gli abbonamenti si sottoscrivono e si annullano sempre direttamente presso Apple: Impostazioni dell’iPhone, il tuo nome, Abbonamenti.";
 "start.canGo" = "possono andare";
 "expired.sureHead" = "Scaduto di sicuro";
 "expired.checkHead" = "Da controllare";

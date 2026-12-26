@@ -52,9 +52,9 @@ struct IntroView: View {
                     HStack(spacing: 3) {
                         signed(DemoLook(palette: DemoMotif.cake), .stays).frame(width: 112)
                         VStack(spacing: 3) {
-                            faded(DemoLook(palette: DemoMotif.cake, flaw: .blurry))
-                            faded(DemoLook(palette: DemoMotif.cake, flaw: .tooDark), variant: 3)
-                            faded(DemoLook(palette: DemoMotif.cake, flaw: .tooBright), variant: 2)
+                            small(DemoLook(palette: DemoMotif.cake, flaw: .blurry))
+                            small(DemoLook(palette: DemoMotif.cake, flaw: .tooDark))
+                            small(DemoLook(palette: DemoMotif.cake, flaw: .tooBright))
                         }
                     }
                 }
@@ -72,11 +72,11 @@ struct IntroView: View {
 
     private func signed(_ look: DemoLook, _ kind: Sign.Kind, variant: Int = 0) -> some View {
         DemoThumb(look: look, variant: variant).pictureEdge(LStyle.thumbRadius, strong: !look.head.isEmpty)
-            .overlay(alignment: .topTrailing) { Sign(kind: kind).padding(6) }
+            .verdict(kind)
     }
 
-    private func faded(_ look: DemoLook, variant: Int = 0) -> some View {
-        DemoThumb(look: look, variant: variant).goesAway().pictureEdge(5)
+    private func small(_ look: DemoLook) -> some View {
+        DemoThumb(look: look).pictureEdge(5).verdict(.goes, size: 20)
     }
 
     /// Unter jedem Beispiel sein Strichband: So lernt man es hier, ohne Erklärung.
@@ -153,10 +153,8 @@ private struct GoalPicture: View {
             }
         case "series":
             HStack(spacing: 2) {
-                DemoThumb(look: DemoLook(palette: DemoMotif.boat)).frame(width: 46)
-                VStack(spacing: 2) {
-                    ForEach(1..<4, id: \.self) { DemoThumb(look: DemoLook(palette: DemoMotif.boat), variant: $0).goesAway() }
-                }
+                DemoThumb(look: DemoLook(palette: DemoMotif.boat)).verdict(.stays, size: 18)
+                DemoThumb(look: DemoLook(palette: DemoMotif.boat), variant: 1).verdict(.goes, size: 18)
             }
         default:
             DemoThumb(look: DemoLook(palette: DemoMotif.concert))
