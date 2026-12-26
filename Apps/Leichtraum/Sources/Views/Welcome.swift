@@ -1,22 +1,24 @@
 import SwiftUI
 import PhotoCore
 
-/// Erste Seite: Was am Boden lag, verschwindet gerade aus dem Foto, der Boden ist frei. Danach folgen die zwei Fragen.
+/// Erste Seite: Von rechts her verschwindet, was herumlag, bis links vorher und rechts nachher zu sehen ist. Danach folgen die zwei Fragen.
 struct WelcomePage: View {
     static let key = "leichtraum.welcomed"
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let onNext: () -> Void
-    /// 0 = volles Foto, 1 = Boden aufgeräumt.
-    @State private var tidied: Double = 0
+    /// So viel der Breite zeigt noch das volle Foto.
+    @State private var split: CGFloat = 1
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let image = Demo.image(.cornerBefore) {
                     PhotoSlice(image: image)
-                        .overlay { if let tidy = Demo.floorDone { TidySlice(before: image, tidy: tidy).opacity(tidied) } }
-                        .overlay(alignment: .topTrailing) { PhotoTag(text: T("example")).padding(12) }
+                        .overlay { tidySide }
+                        .overlay(alignment: .bottomLeading) { PhotoTag(text: T("compare.before")).padding(12) }
+                        .overlay(alignment: .bottomTrailing) { PhotoTag(text: T("compare.after")).padding(12).opacity(split < 1 ? 1 : 0) }
+                        .exampleTag()
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(T("welcome.photo.a11y"))
                 }
@@ -34,7 +36,24 @@ struct WelcomePage: View {
             Button(CoreText.current("common.continue"), action: onNext).buttonStyle(.yellow)
         }
         .onAppear {
-            if reduceMotion { tidied = 1 } else { withAnimation(.easeInOut(duration: 0.9).delay(0.7)) { tidied = 1 } }
+            if reduceMotion {
+                split = Demo.split
+            } else {
+                withAnimation(.easeInOut(duration: 0.9).delay(0.7)) { split = Demo.split }
+            }
+        }
+    }
+
+    /// Rechts der Linie dieselbe Ecke aufgeräumt.
+    @ViewBuilder private var tidySide: some View {
+        if let after = Demo.image(.cornerAfter) {
+            GeometryReader { geo in
+                let edge = geo.size.width * split
+                PhotoSlice(image: after)
+                    .mask(alignment: .leading) { Rectangle().padding(.leading, edge) }
+                Rectangle().fill(.white).frame(width: 3).offset(x: edge - 1.5)
+            }
+            .clipped()
         }
     }
 }
@@ -55,8 +74,8 @@ struct PlanIntroView: View {
                 PageTitle(text: T("intro.title")).padding(.top, 20)
                 Text(T("intro.example")).font(.body).foregroundStyle(Style.mute).padding(.top, 8).padding(.bottom, 12)
                 step(T("intro.s1"), T("intro.s1.d")) { slice }
-                step(T("intro.s2"), T("intro.s2.d")) { ItemThumb(image: photo, box: Self.carton, side: 72, cutout: UIImage(named: "ding-karton")) }
-                step(T("intro.s3", TimeText.spoken(minutes)), T("intro.s3.d")) { ItemThumb(image: photo, box: Self.floor, side: 72, corner: 0) }
+                step(T("intro.s2"), T("intro.s2.d")) { fourThings }
+                step(T("intro.s3", TimeText.spoken(minutes)), T("intro.s3.d")) { ItemThumb(image: photo, box: Self.block, side: 72, corner: 0) }
                 step(T("intro.s4"), T("intro.s4.d")) { doneCorner }
                 Text(T("intro.note")).font(.footnote).foregroundStyle(Style.mute).padding(.top, 16)
                 // Der volle Wortlaut steht einen Tipp tiefer und noch einmal vor dem ersten Foto.
@@ -79,8 +98,15 @@ struct PlanIntroView: View {
 
     // MARK: Die Beispiel-Ecke zeigt jeden Schritt
 
-    private static let carton = PhotoBox(left: 0.539, top: 0.629, width: 0.403, height: 0.357)
-    private static let floor = PhotoBox(left: 0.12, top: 0.63, width: 0.4, height: 0.3)
+    /// Korb, Strickpullover, Bücher, grauer Pullover: ein Ding je Stapel.
+    private static let things: [PhotoBox] = [
+        PhotoBox(left: 0.841, top: 0.091, width: 0.093, height: 0.067),
+        PhotoBox(left: 0.285, top: 0.409, width: 0.179, height: 0.118),
+        PhotoBox(left: 0.173, top: 0.686, width: 0.159, height: 0.088),
+        PhotoBox(left: 0.265, top: 0.755, width: 0.196, height: 0.082)
+    ]
+    /// Bücher und Pullover am Boden: so viel, wie in einen Block passt.
+    private static let block = PhotoBox(left: 0.17, top: 0.68, width: 0.3, height: 0.16)
 
     private var photo: UIImage? { Demo.image(.cornerBefore) }
 
@@ -88,15 +114,23 @@ struct PlanIntroView: View {
         if let photo { PhotoSlice(image: photo).frame(width: 72) }
     }
 
+    private var fourThings: some View {
+        VStack(spacing: 2) {
+            HStack(spacing: 2) { thing(0); thing(1) }
+            HStack(spacing: 2) { thing(2); thing(3) }
+        }
+    }
+
+    private func thing(_ index: Int) -> some View {
+        ItemThumb(image: photo, box: Self.things[index], side: 35, corner: 0)
+    }
+
     /// Dieselbe Ecke, der Boden ist schon aufgeräumt.
     private var doneCorner: some View {
         slice
             .overlay { if let photo, let tidy = Demo.floorDone { TidySlice(before: photo, tidy: tidy) } }
             .overlay(alignment: .bottom) {
-                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Style.onYellow)
-                    .frame(width: 22, height: 22)
-                    .background(.white, in: Circle())
-                    .padding(.bottom, 6)
+                DoneMark().padding(.bottom, 6)
             }
     }
 

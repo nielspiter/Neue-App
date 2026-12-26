@@ -116,6 +116,7 @@ struct Veil: View {
 /// Ein Ding für Listen: entlang seiner Kontur freigestellt, sonst ein Ausschnitt des Fotos. Ohne Foto das Zeichen des Raums.
 struct ItemThumb: View {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.displayScale) private var displayScale
     let image: UIImage?
     let box: PhotoBox?
     let kind: String
@@ -129,7 +130,8 @@ struct ItemThumb: View {
             if let cutout {
                 Image(uiImage: cutout).resizable().scaledToFit().frame(width: side, height: side)
             } else if let image {
-                let crop = ThumbCrop(photo: image.size, box: box, side: side)
+                let closest = ThumbCrop.closest(pixels: image.size.width * image.scale, side: side, display: displayScale)
+                let crop = ThumbCrop(photo: image.size, box: box, side: side, closest: closest)
                 Image(uiImage: image)
                     .resizable()
                     .frame(width: crop.size.width, height: crop.size.height)
@@ -158,17 +160,25 @@ struct ItemThumb: View {
     }
 }
 
-/// Bild eines Dings aus einem Raum: freigestellt, sonst seine Lage im Vorher-Foto, sonst die seiner Zone.
+/// Bild eines Dings aus einem Raum: seine Lage im Vorher-Foto, sonst die seiner Zone. Freigestellt nur, wenn das für die ganze Liste geht.
 struct ItemPicture: View {
     let item: PlanItem
     let space: Space
     let side: CGFloat
+    /// Für alle Dinge einer Liste gleich, siehe `Cutouts.allClean`.
+    let isFree: Bool
 
     var body: some View {
-        WithCutout(item: item, space: space) { cutout in
-            ItemThumb(image: PhotoStore.image(space.beforePhoto), box: item.box ?? space.zones.first { $0.name == item.zone }?.box,
-                      kind: space.kind, side: side, cutout: cutout?.image)
+        if isFree {
+            WithCutout(item: item, space: space) { cutout in thumb(cutout?.image) }
+        } else {
+            thumb(nil)
         }
+    }
+
+    private func thumb(_ cutout: UIImage?) -> some View {
+        let place = item.box ?? space.zones.first { $0.name == item.zone }?.box
+        return ItemThumb(image: PhotoStore.image(space.beforePhoto), box: place, kind: space.kind, side: side, cutout: cutout)
     }
 }
 
@@ -313,7 +323,7 @@ struct ZonePhoto: View {
         if !hidesDone {
             ViewThatFits(in: .horizontal) {
                 DoneLabel(text: zone.name).fixedSize()
-                Image(systemName: "checkmark").font(.footnote.weight(.semibold)).foregroundStyle(Style.mute)
+                DoneMark()
             }
             .frame(width: rect.width, height: rect.height)
             .offset(x: rect.minX, y: rect.minY)
@@ -478,7 +488,7 @@ struct ExampleFade<After: View>: View {
     var body: some View {
         PhotoSlice(image: before, top: top, height: height)
             .overlay { after().opacity(tidied) }
-            .overlay(alignment: .topTrailing) { PhotoTag(text: T("example")).padding(12) }
+            .exampleTag()
             .accessibilityHidden(true)
             .onAppear {
                 if reduceMotion { tidied = 1 } else { withAnimation(.easeInOut(duration: 0.9).delay(0.7)) { tidied = 1 } }
@@ -557,7 +567,18 @@ struct PhotoTag: View {
             .padding(.horizontal, 12)
             .frame(minHeight: 28)
             .background(.white, in: Capsule())
+            // Feiner Rand, damit das Schild auch auf weißen Stellen des Fotos zu sehen ist.
+            .overlay { Capsule().strokeBorder(Style.onYellow.opacity(0.1), lineWidth: 1) }
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+}
+
+extension View {
+    /// „Beispiel“ steht überall als dasselbe kleine Schild oben links im Bild.
+    func exampleTag(_ isShown: Bool = true) -> some View {
+        overlay(alignment: .topLeading) {
+            if isShown { PhotoTag(text: T("example")).padding(12).allowsHitTesting(false) }
+        }
     }
 }
 
@@ -642,7 +663,8 @@ struct BeforeAfterSlider: View {
     let kind: String
     /// Höhe bei 393 Punkt Breite. Auf der Seite des Raums flacher, damit die erste Aufgabe samt Zeit über der Leiste steht.
     var proportion: CGFloat = 446
-    @State private var split: CGFloat = 0.33
+    /// Beginnt in der Mitte: links ganz vorher, rechts ganz nachher, die Linie läuft im Beispiel durch kein Ding.
+    @State private var split: CGFloat = Demo.split
 
     var body: some View {
         Color.clear

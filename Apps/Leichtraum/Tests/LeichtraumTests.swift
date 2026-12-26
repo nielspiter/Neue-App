@@ -126,7 +126,18 @@ final class LeichtraumTests: XCTestCase {
         }
     }
 
-    /// Erste Seite und Ablauf: Der Boden ist aufgeräumt, Regal und Stuhl sind noch voll.
+    /// Eine Liste zeigt nur dann freie Dinge, wenn sich alle sauber freistellen lassen.
+    func testListsShowOneKindOfPicture() async throws {
+        let all = try load("DemoPlan").items
+        let clean = all.filter { Cutouts.bundled($0) != nil }
+        XCTAssertFalse(clean.isEmpty)
+        let some = await Cutouts.allClean(clean.map { (item: $0, photo: nil) })
+        XCTAssertTrue(some)
+        let mixed = await Cutouts.allClean(all.map { (item: $0, photo: nil) })
+        XCTAssertFalse(mixed)
+    }
+
+    /// Ablauf und leere Seiten: Der Boden ist aufgeräumt, Regal und Stuhl sind noch voll.
     @MainActor func testWelcomeShowsTheTidyFloor() throws {
         let tidy = try XCTUnwrap(Demo.floorDone)
         XCTAssertEqual(tidy.open.count, 2)
@@ -367,9 +378,11 @@ final class LeichtraumTests: XCTestCase {
 
     /// Kleine Fotos werden nicht weiter vergrößert, als sie scharf bleiben.
     func testFocusStaysSharp() {
-        XCTAssertEqual(FocusCrop.nearest(pixels: 800, width: 400, display: 3), 2, accuracy: 0.001)
+        XCTAssertEqual(FocusCrop.nearest(pixels: 1600, width: 400, display: 3), 2, accuracy: 0.001)
         XCTAssertEqual(FocusCrop.nearest(pixels: 4000, width: 400, display: 3), 2.5, accuracy: 0.001)
         XCTAssertEqual(FocusCrop.nearest(pixels: 300, width: 400, display: 3), 1, accuracy: 0.001)
+        XCTAssertEqual(ThumbCrop.closest(pixels: 1024, side: 96, display: 3), 0.1875, accuracy: 0.0001)
+        XCTAssertEqual(ThumbCrop.closest(pixels: 4000, side: 48, display: 3), 0.11, accuracy: 0.0001)
         let box = PhotoBox(left: 0.4, top: 0.4, width: 0.1, height: 0.1)
         let crop = FocusCrop(photo: CGSize(width: 1024, height: 1250), box: box, frame: CGSize(width: 400, height: 208), nearest: 1.7)
         XCTAssertEqual(crop.size.width, 680, accuracy: 0.01)

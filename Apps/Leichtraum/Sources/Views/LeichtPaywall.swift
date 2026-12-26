@@ -147,12 +147,14 @@ struct LeichtPaywall: View {
         let room = ownRoom
         let before = room.flatMap { PhotoStore.image($0.beforePhoto) } ?? Demo.image(.drawerBefore)
         let after = room.flatMap { PhotoStore.image($0.afterPhoto) } ?? Demo.image(.drawerAfter)
+        let isExample = room == nil || Demo.isDrawer(room?.beforePhoto)
         return HStack(spacing: 2) {
             half(before).overlay(alignment: .bottomLeading) { PhotoTag(text: T("compare.before")).padding(12) }
             half(after).overlay(alignment: .bottomTrailing) { PhotoTag(text: T("compare.after")).padding(12) }
         }
+        .exampleTag(isExample)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(caption)
+        .accessibilityLabel(isExample ? T("example") + ": " + caption : caption)
     }
 
     private func half(_ image: UIImage?) -> some View {

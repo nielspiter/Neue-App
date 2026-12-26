@@ -3,13 +3,16 @@
 **Leitidee:** Was geschafft ist, verschwindet. Das Foto des Raums ist der Fortschritt: Erledigte Fächer fehlen darin, übrig bleibt nur, was
 noch zu tun ist. Darum braucht die App keinen Ring, keinen Balken und keine Prozentzahl.
 
-**Bild:** Das eigene Foto läuft über die volle Breite, ohne Rahmen und ohne runde Ecken. Auf der ersten Seite und im Plan folgen Zonen den Gegenständen: das Regal als Spalte,
+**Bild:** Das eigene Foto läuft über die volle Breite, ohne Rahmen und ohne runde Ecken. Im Plan folgen Zonen den Gegenständen: das Regal als Spalte,
 der Stuhl, der Boden. Auf „Heute“ und in „Räume“ sind es gerade Streifen (`band`) mit „Regal, wieder Platz“. Eine geschaffte Zone verblasst, an ihrer Stelle bleibt eine leere Fläche mit Haken und Name. Kennt die KI nur
 Streifen oder Rechtecke, sind es Streifen oder Rechtecke. Leer heißt Erfolg, nie Lücke. Kennt die App die Lage nicht, bleibt das ganze Foto stehen.
 
+Die erste Seite teilt dieselbe Ecke an einer Linie: links vorher, rechts nachher.
+
 **Dinge** sind entlang ihrer Kontur aus demselben Foto gelöst und liegen frei auf der Seite: auf „Losgelassen“ (drei je Reihe), bei „Noch offen“ und im
 Ablauf. Beim Entscheiden bleibt das Ding im Foto, alles daneben ist aufgehellt. Findet das iPhone keine saubere Kontur, bleibt es ein scharfer Ausschnitt.
-Halb verdeckte Dinge sind immer ein rechteckiger Ausschnitt, kein ausgeschnittener Zipfel. Nahe Ausschnitte zeigen das Foto höchstens dreifach vergrößert.
+Je Liste gibt es nur eine Art: Lässt sich ein Ding nicht sauber lösen, sind alle Dinge der Liste Kacheln mit runden Ecken.
+Halb verdeckte Dinge sind immer ein rechteckiger Ausschnitt, kein ausgeschnittener Zipfel. Nahe Ausschnitte zeigen das Foto höchstens anderthalbfach vergrößert.
 
 **Letzte Zone:** Ist nur noch eine offen, zeigt „Heute“ sie nah und groß, die geschafften stehen als leere Fächer darüber.
 

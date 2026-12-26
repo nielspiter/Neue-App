@@ -18,6 +18,8 @@ struct SpacesView: View {
     @State private var path: [SpacesRoute] = []
     @State private var showsAll = false
     @State private var shotIsOpen = false
+    /// Alle Dinge der Liste stehen frei oder alle sind Kacheln.
+    @State private var isFree = false
 
     private struct Waiting: Identifiable {
         let space: Space
@@ -135,7 +137,7 @@ struct SpacesView: View {
                     if entry.id != shown.first?.id { Hairline() }
                     NavigationLink(value: SpacesRoute.item(entry.space, entry.item.id)) {
                         HStack(spacing: 12) {
-                            if !typeSize.isAccessibilitySize { ItemPicture(item: entry.item, space: entry.space, side: 48) }
+                            if !typeSize.isAccessibilitySize { ItemPicture(item: entry.item, space: entry.space, side: 48, isFree: isFree) }
                             ItemLine(item: entry.item, spaceName: entry.space.name)
                         }
                         .contentShape(Rectangle())
@@ -150,6 +152,10 @@ struct SpacesView: View {
             }
             .padding(.horizontal, Style.gutter)
             .padding(.top, 32)
+            .task(id: all.map(\.id)) {
+                let clean = await Cutouts.allClean(all.map { (item: $0.item, photo: $0.space.beforePhoto) })
+                if !Task.isCancelled { isFree = clean }
+            }
         }
     }
 

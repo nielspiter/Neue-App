@@ -211,6 +211,22 @@ struct PageHeader<Trailing: View>: View {
     }
 }
 
+/// Der Haken für Geschafftes, überall gleich: weiß im dunklen Kreis, wie an den abgehakten Schritten.
+struct DoneMark: View {
+    var size: CGFloat = 20
+    @ScaledMetric(relativeTo: .subheadline) private var unit: CGFloat = 1
+
+    var body: some View {
+        let side = size * min(unit, 1.8)
+        Image(systemName: "checkmark")
+            .font(.system(size: side * 0.46, weight: .bold))
+            .foregroundStyle(Style.page)
+            .frame(width: side, height: side)
+            .background(Style.ink, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
 /// Ein leeres Fach: Haken und Name, rechts „wieder Platz“. Zeigt den Erfolg statt einer Lücke.
 struct FreeShelf: View {
     let name: String
@@ -221,7 +237,7 @@ struct FreeShelf: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "checkmark").font(.footnote.weight(.semibold))
+            DoneMark()
             Text(name).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 0)
             if !isNarrow, !typeSize.isAccessibilitySize {
@@ -251,7 +267,7 @@ struct PaleShelf: View {
         let shape = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
         shape {
             HStack(spacing: 8) {
-                if isDone { Image(systemName: "checkmark").font(.footnote.weight(.semibold)).accessibilityHidden(true) }
+                if isDone { DoneMark() }
                 Text(name).lineLimit(1).minimumScaleFactor(0.5)
             }
             .foregroundStyle(isDone ? Style.ink : Style.mute)
@@ -273,7 +289,7 @@ struct DoneLabel: View {
 
     var body: some View {
         HStack(spacing: 7) {
-            Image(systemName: "checkmark").font(.footnote.weight(.semibold))
+            DoneMark()
             Text(text).font(.subheadline).lineLimit(1).minimumScaleFactor(0.7)
         }
         .foregroundStyle(Style.mute)
@@ -346,7 +362,8 @@ extension View {
             .toolbar(.hidden, for: .navigationBar)
     }
 
-    /// Fester Bereich über dem unteren Rand, Inhalt läuft weich dahinter aus. `isShown`: `false` = die Seite hat keinen.
+    /// Fester Bereich über dem unteren Rand, Inhalt läuft weich dahinter aus. `isShown`: `false` = die Seite hat keinen,
+    /// ihr Text läuft dann weich an der Leiste aus.
     func bottomArea<Content: View>(isShown: Bool = true, @ViewBuilder _ content: @escaping () -> Content) -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
             if isShown {
@@ -362,6 +379,15 @@ extension View {
                             .offset(y: -24)
                             .allowsHitTesting(false)
                     }
+            } else {
+                Color.clear
+                    .frame(height: 0)
+                    .overlay(alignment: .bottom) {
+                        LinearGradient(colors: [Style.page.opacity(0), Style.page], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 32)
+                    }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
         }
     }

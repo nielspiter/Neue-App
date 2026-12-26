@@ -95,7 +95,7 @@ struct PlanResultView: View {
                 if large, let first { firstTask(first).padding(.horizontal, Style.gutter).padding(.top, 14) }
                 ZonePhoto(name: plan.space.name, kind: plan.space.kind, image: image, zones: plan.zones,
                           gone: space?.goneZones ?? [], gap: 5, numbers: order)
-                    .overlay(alignment: .bottomLeading) { if isDemo { PhotoTag(text: T("example")).padding(12) } }
+                    .exampleTag(isDemo)
                     .padding(.top, 14)
                 VStack(alignment: .leading, spacing: 0) {
                     if !large, let first { firstTask(first) }
@@ -204,7 +204,6 @@ struct PlanResultView: View {
         VStack(alignment: .leading, spacing: 8) {
             if !plan.storageTip.isEmpty { Text(plan.storageTip).font(.body).foregroundStyle(Style.ink) }
             if !plan.encouragement.isEmpty { Text(plan.encouragement).font(.body).foregroundStyle(Style.mute) }
-            if isDemo { Text(CoreText.current("demo.pill")).font(.subheadline).foregroundStyle(Style.mute) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 28)
@@ -219,6 +218,7 @@ struct PlanResultView: View {
                     .padding(.horizontal, Style.gutter)
                     .padding(.top, 8)
                 BeforeAfterSlider(before: PhotoStore.image(target.beforePhoto), after: PhotoStore.image(target.afterPhoto) ?? image, kind: target.kind)
+                    .exampleTag(isDemo)
                     .padding(.top, 14)
                 VStack(alignment: .leading, spacing: 10) {
                     if !plan.changes.isEmpty {
@@ -238,7 +238,6 @@ struct PlanResultView: View {
                     }
                     // Der Aufbewahrungstipp steht auch auf der Seite des Raums.
                     if !plan.storageTip.isEmpty, !target.isFinished { Text(plan.storageTip).font(.subheadline).foregroundStyle(Style.mute) }
-                    if isDemo { Text(CoreText.current("demo.pill")).font(.subheadline).foregroundStyle(Style.mute) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Style.gutter)

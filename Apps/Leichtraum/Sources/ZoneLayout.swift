@@ -161,10 +161,10 @@ struct FocusCrop: Equatable {
     let size: CGSize
     let offset: CGPoint
 
-    /// So weit darf vergrößert werden, damit das Foto scharf bleibt: höchstens drei Punkte des Bildschirms je Bildpunkt, nie über 2,5-fach.
+    /// So weit darf vergrößert werden, damit das Foto scharf bleibt: höchstens anderthalb Punkte des Bildschirms je Bildpunkt, nie über 2,5-fach.
     static func nearest(pixels: CGFloat, width: CGFloat, display: CGFloat) -> CGFloat {
         let screen = max(width * display, 1)
-        return min(2.5, max(1, 3 * pixels / screen))
+        return min(2.5, max(1, 1.5 * pixels / screen))
     }
 
     init(photo: CGSize, box: PhotoBox, frame: CGSize, nearest: CGFloat = 2.5) {
@@ -198,14 +198,20 @@ struct ThumbCrop: Equatable {
     let size: CGSize
     let offset: CGPoint
 
-    init(photo: CGSize, box: PhotoBox?, side: CGFloat) {
+    /// Kleinster Ausschnitt in Fotobreiten, der in dieser Größe noch scharf ist: höchstens anderthalb Punkte des Bildschirms je Bildpunkt.
+    static func closest(pixels: CGFloat, side: CGFloat, display: CGFloat) -> CGFloat {
+        let share = side * display / max(1.5 * pixels, 1)
+        return min(0.3, max(0.11, share))
+    }
+
+    init(photo: CGSize, box: PhotoBox?, side: CGFloat, closest: CGFloat = 0.11) {
         let ratio = photo.width > 0 && photo.height > 0 ? photo.height / photo.width : 1
         let area = box ?? PhotoBox(left: 0, top: 0, width: 1, height: 1)
         let width = CGFloat(area.width), height = CGFloat(area.height) * ratio
         // Alles in Fotobreiten. Das Ding füllt das Quadrat; bei sehr langen Dingen mindestens zur Hälfte, sonst wären sie nur ein Strich.
         // Sehr kleine Dinge bekommen Umgebung, sonst wird das Bild unscharf.
         let near = min(1.12 * max(width, height), 2 * min(width, height))
-        let edge = min(max(near, 0.11), min(1, ratio))
+        let edge = min(max(near, closest), min(1, ratio))
         let left = min(max(0, CGFloat(area.left) + width / 2 - edge / 2), 1 - edge)
         let top = min(max(0, CGFloat(area.top) * ratio + height / 2 - edge / 2), ratio - edge)
         let scale = side / edge

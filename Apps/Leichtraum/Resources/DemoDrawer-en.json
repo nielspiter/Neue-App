@@ -80,7 +80,7 @@
    "top": 65.82,
    "width": 11.33,
    "height": 13.18,
-   "cutout": "ding-batterien"
+   "cutout": ""
   },
   {
    "name": "Screwdriver",
@@ -94,7 +94,7 @@
    "top": 60.0,
    "width": 15.9,
    "height": 18.9,
-   "cutout": "ding-schraubenzieher"
+   "cutout": ""
   },
   {
    "name": "Tape",
@@ -122,7 +122,7 @@
    "top": 66.8,
    "width": 21.78,
    "height": 25.59,
-   "cutout": "ding-stifte"
+   "cutout": ""
   },
   {
    "name": "Keys",

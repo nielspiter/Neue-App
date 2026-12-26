@@ -52,6 +52,20 @@ enum Cutouts {
         return result
     }
 
+    /// Lassen sich alle Dinge einer Liste sauber freistellen? Nur dann stehen sie dort frei, sonst sind alle rechteckige Kacheln.
+    static func allClean(_ things: [(item: PlanItem, photo: Data?)]) async -> Bool {
+        for thing in things {
+            if Task.isCancelled { return false }
+            if bundled(thing.item) != nil { continue }
+            guard thing.item.cutout == nil, let box = thing.item.box, let mark = Self.name(thing.item, photo: thing.photo) else { return false }
+            if known(mark) != nil { continue }
+            guard let photo = PhotoStore.sharp(thing.photo) else { return false }
+            let result = await find(mark, box: box, photo: photo)
+            if result == nil { return false }
+        }
+        return !things.isEmpty
+    }
+
     private static func cut(_ photo: CGImage, _ box: PhotoBox) -> Cutout? {
         // Etwas Luft um das Ding, sonst ist seine Kontur schon abgeschnitten.
         let x = box.width * 0.12, y = box.height * 0.12

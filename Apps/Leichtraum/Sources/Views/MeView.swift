@@ -139,6 +139,8 @@ struct MeView: View {
             }
             Spacer(minLength: 0)
             Toggle(T("profile.reminder"), isOn: isOn).labelsHidden().tint(Style.switchOn)
+                // Der Schalter wird 2 Punkt breiter gezeichnet, als er Platz meldet.
+                .padding(.trailing, 2)
         }
         .padding(.vertical, 4)
         .frame(minHeight: 52)

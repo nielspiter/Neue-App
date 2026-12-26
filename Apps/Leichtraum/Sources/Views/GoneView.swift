@@ -11,6 +11,8 @@ struct GoneView: View {
     let onScan: () -> Void
     let onStartNext: () -> Void
     let onAfter: (Space) -> Void
+    /// Alle Dinge der Seite stehen frei oder alle sind Kacheln.
+    @State private var isFree = false
 
     private struct Gone: Identifiable {
         let id: String
@@ -80,6 +82,10 @@ struct GoneView: View {
             }
             .leichtPage()
             .toolbar(.hidden, for: .navigationBar)
+            .task(id: things.map(\.id)) {
+                let clean = await Cutouts.allClean(things.map { (item: $0.item, photo: $0.space.beforePhoto) })
+                if !Task.isCancelled { isFree = clean }
+            }
         }
     }
 
@@ -94,7 +100,7 @@ struct GoneView: View {
                 } else {
                     let columns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 3)
                     LazyVGrid(columns: columns, spacing: 16) {
-                        ForEach(things) { thing in GoneTile(item: thing.item, space: thing.space) }
+                        ForEach(things) { thing in GoneTile(item: thing.item, space: thing.space, isFree: isFree) }
                     }
                 }
             }
@@ -116,14 +122,15 @@ struct GoneView: View {
     }
 }
 
-/// Das Ding frei auf der Seite, darunter sein Name.
+/// Das Ding, darunter sein Name.
 private struct GoneTile: View {
     let item: PlanItem
     let space: Space
+    let isFree: Bool
 
     var body: some View {
         VStack(spacing: 8) {
-            ItemPicture(item: item, space: space, side: 96)
+            ItemPicture(item: item, space: space, side: 96, isFree: isFree)
             Text(item.name).font(.subheadline).foregroundStyle(Style.ink)
                 .multilineTextAlignment(.center)
                 // Ein einzelnes langes Wort wird etwas kleiner statt getrennt („Schraubenzie-her“).
@@ -257,7 +264,7 @@ private struct MarkRow: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            if isOn { Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Style.ink).accessibilityHidden(true) }
+            if isOn { DoneMark(size: 24) }
         }
         .padding(.vertical, 10)
         .frame(minHeight: 60)

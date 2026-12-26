@@ -230,7 +230,7 @@ struct HomeView: View {
                 PageTitle(text: T("home.first.title")).padding(.horizontal, Style.gutter).padding(.top, 8)
                 if let image = Demo.image(.drawerBefore) {
                     PhotoSlice(image: image, top: 0.1, height: 0.9)
-                        .overlay(alignment: .topTrailing) { PhotoTag(text: T("example")).padding(12) }
+                        .exampleTag()
                         .accessibilityHidden(true)
                         .padding(.top, 14)
                 }

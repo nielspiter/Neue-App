@@ -28,7 +28,7 @@
 "tab.profile" = "Me";
 
 /* Einstieg und Fragen */
-"welcome.photo.a11y" = "Example: a full bedroom corner. What was on the floor disappears, the floor is clear.";
+"welcome.photo.a11y" = "Example: the full bedroom corner before on the left, the same corner after on the right, tidy.";
 "q.welcome.title" = "What’s done disappears.";
 "q.welcome.sub" = "One photo of a full wardrobe or room. Leichtraum turns it into small tasks, shelf by shelf.";
 "q.goal.title" = "Why do you want to declutter?";
@@ -286,7 +286,7 @@
 "paywall.free.none" = "You have used your free photos.";
 "paywall.free.one" = "You have one free photo left.";
 "paywall.free.many" = "You have %d free photos left.";
-"paywall.example" = "Example: kitchen drawer, 35 minutes";
+"paywall.example" = "Kitchen drawer, 35 minutes";
 "paywall.year" = "Yearly";
 "paywall.month" = "Monthly";
 "paywall.perYear" = "%@ per year";
