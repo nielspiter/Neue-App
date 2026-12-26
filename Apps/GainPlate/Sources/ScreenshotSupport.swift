@@ -138,7 +138,7 @@ enum ScreenshotSupport {
         let calendar = Calendar.current
         // Zähler-Bild: Wiegungen früherer Bildschirmfotos auf demselben Simulator ersetzen, sonst ist schon ein Abgleich möglich.
         if freshWeights, existing > 0 {
-            try? context.delete(model: WeightEntry.self)
+            try? context.deleteEach(WeightEntry.self)
             for (offset, kg) in [(-4, 66.0), (-1, 66.3)] {
                 context.insert(WeightEntry(date: calendar.date(byAdding: .day, value: offset, to: .now) ?? .now, kg: kg))
             }
@@ -253,7 +253,7 @@ enum ScreenshotSupport {
         }
         // Abnahme in 30 Tagen: ruhig 0,4 kg je Woche, „fast“ 5 kg, „goal“ 3,4 kg (Trend unter dem Ziel 88 kg), Halten flach.
         let totalLoss: Double = maintain ? 0 : situation == "fast" ? 5 : situation == "goal" ? 3.4 : 0.4 * 30 / 7
-        try? context.delete(model: WeightEntry.self)
+        try? context.deleteEach(WeightEntry.self)
         for offset in stride(from: 30, through: 0, by: -2) {
             let kg: Double = ((90 - totalLoss * Double(30 - offset) / 30) * 10).rounded() / 10
             context.insert(WeightEntry(date: calendar.date(byAdding: .day, value: -offset, to: .now) ?? .now, kg: kg))

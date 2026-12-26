@@ -26,7 +26,7 @@ enum GainPlateStore {
     }
 
     private static func delete<M: PersistentModel>(_ type: M.Type, in context: ModelContext) {
-        try? context.delete(model: type)
+        try? context.deleteEach(type)
     }
 }
 
@@ -773,19 +773,19 @@ enum BackupArchive {
     static func restore(_ p: BackupPayload, into context: ModelContext, photos: ProgressPhotoFiles = .standard,
                         defaults: UserDefaults = .standard) throws {
         do {
-            try context.delete(model: Meal.self)
-            try context.delete(model: WeightEntry.self)
-            try context.delete(model: BodyMeasure.self)
-            try context.delete(model: ProgressPhoto.self)
-            try context.delete(model: OwnDish.self)
-            try context.delete(model: FavoriteMeal.self)
-            try context.delete(model: BodyFatEntry.self)
-            try context.delete(model: CycleDay.self)
-            try context.delete(model: OwnFood.self)
-            try context.delete(model: PlannedMeal.self)
-            try context.delete(model: ReplacedMeal.self)
-            try context.delete(model: ProductCorrection.self)
-            try context.delete(model: ExerciseEntry.self)
+            try context.deleteEach(Meal.self)
+            try context.deleteEach(WeightEntry.self)
+            try context.deleteEach(BodyMeasure.self)
+            try context.deleteEach(ProgressPhoto.self)
+            try context.deleteEach(OwnDish.self)
+            try context.deleteEach(FavoriteMeal.self)
+            try context.deleteEach(BodyFatEntry.self)
+            try context.deleteEach(CycleDay.self)
+            try context.deleteEach(OwnFood.self)
+            try context.deleteEach(PlannedMeal.self)
+            try context.deleteEach(ReplacedMeal.self)
+            try context.deleteEach(ProductCorrection.self)
+            try context.deleteEach(ExerciseEntry.self)
             p.meals.forEach { context.insert($0.model()) }
             p.weights.forEach { context.insert($0.model()) }
             p.measures.forEach { context.insert($0.model()) }
