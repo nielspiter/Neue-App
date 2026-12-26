@@ -5905,13 +5905,12 @@
 "gp374.eaten.other" = "Andere";
 "gp374.welcome.a11y" = "Beispiel: Ein Tagesteller füllt sich mit vier Mahlzeiten, dann wird der Rand grün.";
 "gp374.welcome.price" = "Kalorien per Foto: 14 Tage gratis, danach Abo, bis du kündigst. Suche und Strichcode bleiben immer gratis.";
-"gp374.shot.oats" = "Haferbrei mit Milch";
-"gp374.shot.toast" = "Toast mit Spiegelei";
+"gp374.shot.oats" = "Haferbrei mit Obst";
+"gp374.shot.toast" = "Brot mit zwei Spiegeleiern";
 "gp374.shot.tofu" = "Tofu-Pfanne mit Gemüse";
-"gp374.shot.pasta" = "Nudeln Bolognese";
-"gp374.shot.salad" = "Großer Salat";
-"gp374.shot.bowl" = "Falafel-Bowl mit Avocado";
-"gp374.shot.curry" = "Großes Kichererbsen-Curry";
+"gp385.shot.salmon" = "Lachs mit Reis und Gurkensalat";
+"gp385.shot.avocado" = "Avocado-Brot";
+"gp374.shot.curry" = "Großes Kichererbsen-Curry mit Reis";
 "gp374.demo.tofu" = "Tofu, gebraten";
 "gp374.demo.broccoli" = "Brokkoli";
 "gp374.demo.cauliflower" = "Blumenkohl";
@@ -5935,7 +5934,7 @@
 "gp375.weight.same" = "Gewicht gleich geblieben";
 "gp375.weight.left" = "noch %1$@ bis %2$@";
 "gp375.fat.unknown" = "Weiß nicht";
-"gp375.shot.chicken" = "Gegrilltes Hähnchen";
+"gp375.shot.chicken" = "Hähnchen mit Kartoffeln und Bohnen";
 "gp375.camera.barcode" = "Strichcode";
 "gp375.camera.short" = "Dein Foto und dein Restbedarf für heute gehen über unseren Vermittler an %@.";
 "gp375.camera.short.fine" = "Das Foto geht zur Auswertung über unseren Vermittler an %@.";
@@ -6000,7 +5999,7 @@
 "gp376.pay.free" = "Schätzungen am Tag: %1$d im Test, %2$d im Abo.";
 "gp376.scan.tip" = "Ganzer Teller in den Kreis";
 "gp376.camera.search" = "Lebensmittel suchen";
-"gp376.shot.chickpeas" = "Kichererbsen-Curry";
+"gp376.shot.chickpeas" = "Kichererbsen-Curry mit Reis";
 "gp376.demo.mushrooms" = "Pilze";
 "gp376.demo.pepper" = "Paprika";
 "gp376.demo.onions" = "Zwiebeln";
@@ -6014,9 +6013,6 @@
 "gp377.items.check" = "%d Zutaten prüfen";
 "gp377.items.check.one" = "1 Zutat prüfen";
 "gp379.profile.display.d" = "Hell oder dunkel, dazu Gewicht, Größe und Energie in deiner Einheit.";
-
-/* GP-0381 */
-"gp381.calendar.plain" = "Blaue Fläche: ohne Foto eingetragen";
 
 /* GP-0382 */
 "gp382.accuracy.short" = "Aus dem Foto geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen.";

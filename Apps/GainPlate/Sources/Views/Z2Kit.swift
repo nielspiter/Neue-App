@@ -329,7 +329,7 @@ struct Z2LevelDot: View {
     }
 }
 
-/// Ein Tag im Kalender: ob etwas eingetragen ist, wie er gezählt wird und sein kleiner Teller.
+/// Ein Tag in Kalender und Fortschritt: ob etwas eingetragen ist, wie er gezählt wird, sein Füllstand und kleiner Teller.
 struct Z2DayMark {
     var has: Bool
     var level: Z2PlateDay.Level?
@@ -352,11 +352,13 @@ extension Z2DayMark {
         return plate
     }
 
-    static func make(meals: [Meal], level: Z2PlateDay.Level?, range: Z2TargetRange.Range?, target: Double) -> Z2DayMark {
+    static func make(meals: [Meal], level: Z2PlateDay.Level?, range: Z2TargetRange.Range?, target: Double,
+                     withPhotos: Bool = true) -> Z2DayMark {
         let list: [Meal] = meals.sorted { $0.date < $1.date }
         var mark = Z2DayMark(has: !list.isEmpty, level: level, plate: nil)
         guard !list.isEmpty else { return mark }
         mark.plate = plate(of: list, level: level, range: range, target: target)
+        guard withPhotos else { return mark }
         for meal in list {
             if let image = Z2PlateImages.mini(id: meal.id, load: { meal.photo }) { mark.photos[meal.id] = image }
         }
@@ -478,6 +480,18 @@ extension View {
         }
     }
 
+    /// Meldet die Oberkante dieser Ansicht im benannten Raum, anfangs und bei jeder Änderung.
+    func z2OnTop(in space: String, _ report: @escaping (CGFloat) -> Void) -> some View {
+        background {
+            GeometryReader { geo in
+                let top: CGFloat = geo.frame(in: .named(space)).minY
+                Color.clear
+                    .onAppear { report(top) }
+                    .onChange(of: top) { _, new in report(new) }
+            }
+        }
+    }
+
     /// Fester Fuß einer Seite: deckender Grund mit klarer Oberkante, nie ein Verlauf über Text.
     /// `showsLine`: nur, solange Inhalt darunter durchrollt.
     func surfaceFooter(showsLine: Bool = true) -> some View {
@@ -498,15 +512,6 @@ extension View {
 /// die Liste so weit nach unten, dass „Gegessen“ frei steht und der Name ganz im deckenden Fuß verschwindet. GP-0383: Läge
 /// die Überschrift selbst im Auslauf, beginnt sie erst unter der Leiste.
 enum Z2FirstMealRow {
-    /// Ruhelage der Teile über der Liste, je Höhe ohne die Abstände der Listenzeilen.
-    struct Heights: Equatable {
-        var head: CGFloat = 0
-        var week: CGFloat = 0
-        var intake: CGFloat = 0
-        var title: CGFloat = 0
-        var isComplete: Bool { head > 0 && week > 0 && intake > 0 && title > 0 }
-    }
-
     /// Zeile wie `surfaceListSegment(height:)` auf „Heute“; der Name steht in ihrer Mitte.
     static let height: CGFloat = 50
     static let nameInset: CGFloat = 14
@@ -530,6 +535,24 @@ enum Z2FirstMealRow {
         // Der Name läge im Auslauf: So weit hinab, wie die Überschrift noch frei bleibt.
         let nameBottom: CGFloat = rowTop + height - nameInset
         return nameBottom > clear ? clear - titleBottom : 0
+    }
+
+    /// GP-0385: Ist die Liste verschoben, beginnt der Name erst unter der Oberkante der Leiste. Vorher lag er auf den Punkt genau
+    /// hinter dem Knopf, und eine Zeile mehr darüber genügte, damit er daneben hervorsah.
+    static func drop(push: CGFloat) -> CGFloat { push > 0 ? 16 : 0 }
+}
+
+/// Lage zweier Zeilen von „Heute“. Bewusst ohne Beobachtung, damit das Rollen nichts neu zeichnet.
+final class Z2ListMarks {
+    /// Kopfzeile; `nil`, wenn sie weggerollt ist.
+    var head: CGFloat?
+    /// Überschrift „Gegessen“ ohne ihren Zusatzabstand.
+    var eaten: CGFloat?
+
+    /// Nur solange die Kopfzeile ganz zu sehen ist: Danach meldet eine Liste ihre Lage nicht mehr verlässlich.
+    var distance: CGFloat? {
+        guard let head, let eaten, head >= 0 else { return nil }
+        return eaten - head
     }
 }
 
@@ -574,6 +597,70 @@ struct Z2DayPlate: View {
                 Z2PlateRing(plate: Z2PlateDay(segments: []), side: side, isFuture: !isRunning, isRunning: isRunning)
                 if mark?.has == true, !isFuture, !isRunning {
                     Circle().fill(SurfaceStyle.current.accentTint.color).frame(width: side * 0.2, height: side * 0.2)
+                }
+            }
+        }
+    }
+}
+
+/// GP-0385: Ein Tag im Monat: die Zahl in einem Ring, unten rechts das Zeichen der Lage. Regel wie am großen Teller: Solange das
+/// Ziel offen ist, reicht der Ring so weit wie das Gegessene; voll grün = im Zielbereich, voll orange = darüber.
+struct Z2DayRing: View {
+    let day: String
+    let mark: Z2DayMark?
+    var side: CGFloat = 38
+    /// Der laufende Tag ist noch nicht gewertet: blau, ohne Zeichen.
+    var isRunning: Bool = false
+    var isSelected: Bool = false
+    var isFuture: Bool = false
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    /// Länge des farbigen Bogens (0 bis 1). Ohne Wertung und ohne Zahlen (Schutz, zahlenarm) keiner.
+    static func filled(_ mark: Z2DayMark?, isRunning: Bool) -> Double {
+        guard let mark, let plate = mark.plate else { return 0 }
+        if isRunning { return min(max(plate.eatenEnd, 0), 1) }
+        switch mark.level {
+        case .inside, .over: return 1
+        case .below: return min(max(plate.eatenEnd, 0), 1)
+        case nil: return 0
+        }
+    }
+
+    private var tone: Color { isRunning ? style.accentTint.color : Z2PlateRing.smallRim(mark?.level).color }
+
+    var body: some View {
+        let line: CGFloat = 3.5
+        let share: CGFloat = CGFloat(Self.filled(mark, isRunning: isRunning))
+        ZStack {
+            if isSelected { Circle().fill(Z2PlateTone.accentSoft.color) }
+            if mark?.has == true, !isFuture {
+                Circle().inset(by: line / 2).stroke(Z2PlateTone.bar.color, lineWidth: line)
+                Circle().inset(by: line / 2)
+                    .trim(from: 0, to: share)
+                    .stroke(tone, style: StrokeStyle(lineWidth: line, lineCap: share < 1 ? .round : .butt))
+                    // Ein Kreis beginnt rechts, der Teller oben.
+                    .rotationEffect(.degrees(-90))
+            }
+            Text(verbatim: day)
+                .font(.callout.weight(isSelected || isRunning ? .semibold : .regular))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundColor(isSelected || isRunning ? style.accentTint.color
+                                 : (isFuture ? style.secondaryText.color : style.primaryText.color))
+                .padding(.horizontal, line + 2)
+        }
+        .frame(width: side, height: side)
+        .overlay(alignment: .bottomTrailing) {
+            if !isRunning, !isFuture {
+                if let level = mark?.level {
+                    Z2LevelMark(level: level, side: 13)
+                        .padding(1.5)
+                        .background(style.background.color, in: Circle())
+                        .offset(x: 3, y: 3)
+                } else if mark?.has == true {
+                    // Nicht gewertet: nur „eingetragen“.
+                    Circle().fill(style.accentTint.color).frame(width: 7, height: 7).offset(x: -1, y: -1)
                 }
             }
         }

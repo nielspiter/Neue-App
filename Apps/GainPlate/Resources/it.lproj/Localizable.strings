@@ -5906,13 +5906,12 @@
 "gp374.eaten.other" = "Altro";
 "gp374.welcome.a11y" = "Esempio: il piatto del giorno si riempie con quattro pasti, poi il bordo diventa verde.";
 "gp374.welcome.price" = "Calorie da foto: 14 giorni gratis, poi un abbonamento finché non lo disdici. Ricerca e codice a barre restano sempre gratis.";
-"gp374.shot.oats" = "Porridge con latte";
-"gp374.shot.toast" = "Toast con uovo fritto";
+"gp374.shot.oats" = "Porridge con frutta";
+"gp374.shot.toast" = "Toast con due uova fritte";
 "gp374.shot.tofu" = "Tofu saltato con verdure";
-"gp374.shot.pasta" = "Pasta al ragù";
-"gp374.shot.salad" = "Insalatona";
-"gp374.shot.bowl" = "Bowl di falafel con avocado";
-"gp374.shot.curry" = "Curry di ceci grande";
+"gp385.shot.salmon" = "Salmone con riso e insalata di cetrioli";
+"gp385.shot.avocado" = "Toast con avocado";
+"gp374.shot.curry" = "Curry di ceci grande con riso";
 "gp374.demo.tofu" = "Tofu saltato";
 "gp374.demo.broccoli" = "Broccoli";
 "gp374.demo.cauliflower" = "Cavolfiore";
@@ -5935,7 +5934,7 @@
 "gp375.weight.same" = "Peso invariato";
 "gp375.weight.left" = "ancora %1$@ per %2$@";
 "gp375.fat.unknown" = "Non lo so";
-"gp375.shot.chicken" = "Pollo alla griglia";
+"gp375.shot.chicken" = "Pollo con patate e fagiolini";
 "gp375.camera.barcode" = "Codice a barre";
 "gp375.camera.short" = "La tua foto e quello che ti manca oggi passano dal nostro server intermediario a %@.";
 "gp375.camera.short.fine" = "Per l’analisi, la foto passa dal nostro server intermediario a %@.";
@@ -6000,7 +5999,7 @@
 "gp376.pay.free" = "Stime al giorno: %1$d nella prova, %2$d con l’abbonamento.";
 "gp376.scan.tip" = "Tutto il piatto nel cerchio";
 "gp376.camera.search" = "Cerca un alimento";
-"gp376.shot.chickpeas" = "Curry di ceci";
+"gp376.shot.chickpeas" = "Curry di ceci con riso";
 "gp376.demo.mushrooms" = "Funghi";
 "gp376.demo.pepper" = "Peperone";
 "gp376.demo.onions" = "Cipolle";
@@ -6014,9 +6013,6 @@
 "gp377.items.check" = "Controlla %d ingredienti";
 "gp377.items.check.one" = "Controlla 1 ingrediente";
 "gp379.profile.display.d" = "Chiaro o scuro, più peso, altezza ed energia nelle unità che scegli.";
-
-/* GP-0381 */
-"gp381.calendar.plain" = "Area blu: aggiunto senza foto";
 
 /* GP-0382 */
 "gp382.accuracy.short" = "Stimato dalla foto, non pesato. Può discostarsi di circa un quarto o un terzo.";

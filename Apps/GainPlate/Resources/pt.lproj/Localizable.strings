@@ -5906,13 +5906,12 @@
 "gp374.eaten.other" = "Outra";
 "gp374.welcome.a11y" = "Exemplo: o prato do dia enche-se com quatro refeições e a borda fica verde.";
 "gp374.welcome.price" = "Calorias por foto: 14 dias grátis, depois uma subscrição até cancelares. A pesquisa e o código de barras são sempre grátis.";
-"gp374.shot.oats" = "Papas de aveia com leite";
-"gp374.shot.toast" = "Torrada com ovo estrelado";
+"gp374.shot.oats" = "Papas de aveia com fruta";
+"gp374.shot.toast" = "Torrada com dois ovos estrelados";
 "gp374.shot.tofu" = "Salteado de tofu com legumes";
-"gp374.shot.pasta" = "Massa à bolonhesa";
-"gp374.shot.salad" = "Salada grande";
-"gp374.shot.bowl" = "Taça de falafel com abacate";
-"gp374.shot.curry" = "Caril de grão grande";
+"gp385.shot.salmon" = "Salmão com arroz e salada de pepino";
+"gp385.shot.avocado" = "Torrada de abacate";
+"gp374.shot.curry" = "Caril de grão grande com arroz";
 "gp374.demo.tofu" = "Tofu salteado";
 "gp374.demo.broccoli" = "Brócolos";
 "gp374.demo.cauliflower" = "Couve-flor";
@@ -5935,7 +5934,7 @@
 "gp375.weight.same" = "Peso sem alterações";
 "gp375.weight.left" = "faltam %1$@ para %2$@";
 "gp375.fat.unknown" = "Não sei";
-"gp375.shot.chicken" = "Frango grelhado";
+"gp375.shot.chicken" = "Frango com batatas e feijão-verde";
 "gp375.camera.barcode" = "Código";
 "gp375.camera.short" = "A tua foto e o que te falta hoje passam pelo nosso servidor intermediário até à %@.";
 "gp375.camera.short.fine" = "Para a análise, a foto passa pelo nosso servidor intermediário até à %@.";
@@ -6000,7 +5999,7 @@
 "gp376.pay.free" = "Estimativas por dia: %1$d no teste, %2$d com a subscrição.";
 "gp376.scan.tip" = "O prato todo dentro do círculo";
 "gp376.camera.search" = "Procurar alimentos";
-"gp376.shot.chickpeas" = "Caril de grão";
+"gp376.shot.chickpeas" = "Caril de grão com arroz";
 "gp376.demo.mushrooms" = "Cogumelos";
 "gp376.demo.pepper" = "Pimento";
 "gp376.demo.onions" = "Cebola";
@@ -6014,9 +6013,6 @@
 "gp377.items.check" = "Verificar %d ingredientes";
 "gp377.items.check.one" = "Verificar 1 ingrediente";
 "gp379.profile.display.d" = "Claro ou escuro, e peso, altura e energia nas unidades que escolheres.";
-
-/* GP-0381 */
-"gp381.calendar.plain" = "Área azul: registado sem foto";
 
 /* GP-0382 */
 "gp382.accuracy.short" = "Estimado a partir da foto, sem pesagem. Pode haver um desvio de cerca de um quarto a um terço.";

@@ -5906,13 +5906,12 @@
 "gp374.eaten.other" = "Anders";
 "gp374.welcome.a11y" = "Voorbeeld: het dagbord vult zich met vier maaltijden, dan wordt de rand groen.";
 "gp374.welcome.price" = "Calorieën via foto: 14 dagen gratis, daarna een abonnement tot je opzegt. Zoeken en barcode blijven altijd gratis.";
-"gp374.shot.oats" = "Havermout met melk";
-"gp374.shot.toast" = "Toast met gebakken ei";
+"gp374.shot.oats" = "Havermout met fruit";
+"gp374.shot.toast" = "Brood met twee gebakken eieren";
 "gp374.shot.tofu" = "Roergebakken tofu met groente";
-"gp374.shot.pasta" = "Pasta bolognese";
-"gp374.shot.salad" = "Grote salade";
-"gp374.shot.bowl" = "Falafelbowl met avocado";
-"gp374.shot.curry" = "Grote kikkererwtencurry";
+"gp385.shot.salmon" = "Zalm met rijst en komkommersalade";
+"gp385.shot.avocado" = "Brood met avocado";
+"gp374.shot.curry" = "Grote kikkererwtencurry met rijst";
 "gp374.demo.tofu" = "Tofu, gebakken";
 "gp374.demo.broccoli" = "Broccoli";
 "gp374.demo.cauliflower" = "Bloemkool";
@@ -5935,7 +5934,7 @@
 "gp375.weight.same" = "Gewicht gelijk gebleven";
 "gp375.weight.left" = "nog %1$@ tot %2$@";
 "gp375.fat.unknown" = "Weet ik niet";
-"gp375.shot.chicken" = "Gegrilde kip";
+"gp375.shot.chicken" = "Kip met aardappelen en sperziebonen";
 "gp375.camera.barcode" = "Barcode";
 "gp375.camera.short" = "Je foto en wat je vandaag nog nodig hebt, gaan via onze tussenserver naar %@.";
 "gp375.camera.short.fine" = "Voor de analyse gaat de foto via onze tussenserver naar %@.";
@@ -6000,7 +5999,7 @@
 "gp376.pay.free" = "Schattingen per dag: %1$d in de proef, %2$d met abonnement.";
 "gp376.scan.tip" = "Hele bord in de cirkel";
 "gp376.camera.search" = "Voedingsmiddel zoeken";
-"gp376.shot.chickpeas" = "Kikkererwtencurry";
+"gp376.shot.chickpeas" = "Kikkererwtencurry met rijst";
 "gp376.demo.mushrooms" = "Champignons";
 "gp376.demo.pepper" = "Paprika";
 "gp376.demo.onions" = "Ui";
@@ -6014,9 +6013,6 @@
 "gp377.items.check" = "%d ingrediënten controleren";
 "gp377.items.check.one" = "1 ingrediënt controleren";
 "gp379.profile.display.d" = "Licht of donker, plus gewicht, lengte en energie in de eenheden die jij kiest.";
-
-/* GP-0381 */
-"gp381.calendar.plain" = "Blauw vlak: ingevoerd zonder foto";
 
 /* GP-0382 */
 "gp382.accuracy.short" = "Geschat op basis van de foto, niet gewogen. Kan ongeveer een kwart tot een derde afwijken.";

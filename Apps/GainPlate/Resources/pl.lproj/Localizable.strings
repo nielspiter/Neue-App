@@ -5906,13 +5906,12 @@
 "gp374.eaten.other" = "Inna";
 "gp374.welcome.a11y" = "Przykład: talerz dnia wypełniają cztery posiłki, potem brzeg robi się zielony.";
 "gp374.welcome.price" = "Kalorie ze zdjęcia: 14 dni za darmo, potem subskrypcja, dopóki nie zrezygnujesz. Wyszukiwanie i kod kreskowy są zawsze darmowe.";
-"gp374.shot.oats" = "Owsianka na mleku";
-"gp374.shot.toast" = "Tost z jajkiem sadzonym";
+"gp374.shot.oats" = "Owsianka z owocami";
+"gp374.shot.toast" = "Chleb z dwoma jajkami sadzonymi";
 "gp374.shot.tofu" = "Smażone tofu z warzywami";
-"gp374.shot.pasta" = "Makaron po bolońsku";
-"gp374.shot.salad" = "Duża sałatka";
-"gp374.shot.bowl" = "Miska z falafelem i awokado";
-"gp374.shot.curry" = "Duże curry z ciecierzycą";
+"gp385.shot.salmon" = "Łosoś z ryżem i sałatką z ogórka";
+"gp385.shot.avocado" = "Chleb z awokado";
+"gp374.shot.curry" = "Duże curry z ciecierzycą i ryżem";
 "gp374.demo.tofu" = "Tofu smażone";
 "gp374.demo.broccoli" = "Brokuły";
 "gp374.demo.cauliflower" = "Kalafior";
@@ -5935,7 +5934,7 @@
 "gp375.weight.same" = "Waga bez zmian";
 "gp375.weight.left" = "jeszcze %1$@ do %2$@";
 "gp375.fat.unknown" = "Nie wiem";
-"gp375.shot.chicken" = "Grillowany kurczak";
+"gp375.shot.chicken" = "Kurczak z ziemniakami i fasolką";
 "gp375.camera.barcode" = "Kod kreskowy";
 "gp375.camera.short" = "Twoje zdjęcie i to, czego ci dziś jeszcze brakuje, wysyłamy przez nasz serwer pośredniczący do %@.";
 "gp375.camera.short.fine" = "Do analizy wysyłamy zdjęcie przez nasz serwer pośredniczący do %@.";
@@ -6000,7 +5999,7 @@
 "gp376.pay.free" = "Oszacowania dziennie: %1$d w okresie próbnym, %2$d z subskrypcją.";
 "gp376.scan.tip" = "Cały talerz w okręgu";
 "gp376.camera.search" = "Szukaj produktu";
-"gp376.shot.chickpeas" = "Curry z ciecierzycą";
+"gp376.shot.chickpeas" = "Curry z ciecierzycą i ryżem";
 "gp376.demo.mushrooms" = "Pieczarki";
 "gp376.demo.pepper" = "Papryka";
 "gp376.demo.onions" = "Cebula";
@@ -6014,9 +6013,6 @@
 "gp377.items.check" = "Sprawdź składniki: %d";
 "gp377.items.check.one" = "Sprawdź 1 składnik";
 "gp379.profile.display.d" = "Jasny lub ciemny wygląd oraz waga, wzrost i energia w wybranych przez ciebie jednostkach.";
-
-/* GP-0381 */
-"gp381.calendar.plain" = "Niebieskie pole: wpis bez zdjęcia";
 
 /* GP-0382 */
 "gp382.accuracy.short" = "To szacunek ze zdjęcia, nie wynik ważenia. Różnica może wynosić od około jednej czwartej do jednej trzeciej.";

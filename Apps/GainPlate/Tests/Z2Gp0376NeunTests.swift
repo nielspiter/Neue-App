@@ -103,6 +103,8 @@ final class Z2Gp0376NeunTests: XCTestCase {
         XCTAssertEqual(Z2PlateDayView.side(isAccessibilitySize: false, screen: CGSize(width: 375, height: 812)), 240)
         XCTAssertEqual(Z2PlateDayView.side(isAccessibilitySize: false, screen: CGSize(width: 375, height: 667)), 200)
         XCTAssertEqual(Z2PlateDayView.side(isAccessibilitySize: true, screen: CGSize(width: 393, height: 852)), 286)
+        // GP-0385: in den größten Stufen kleiner, damit „Zielbereich“ noch im ersten Bild steht.
+        XCTAssertEqual(Z2PlateDayView.side(isAccessibilitySize: true, isLargest: true, screen: CGSize(width: 393, height: 852)), 184)
     }
 
     /// GP-0379 (Wahl des Inhabers 13.12., Punkt 6): seine Gruppennamen und die Zeile „Darstellung und Einheiten“.
@@ -119,7 +121,7 @@ final class Z2Gp0376NeunTests: XCTestCase {
 
     /// GP-0380: Vier Mahlzeiten sind auch auf dem kleinen Teller vier Stücke (im Kalender fehlte das Curry).
     func testMiniPlateShowsEveryMealOfTheExampleDay() throws {
-        let kcal: [Double] = try ["oats", "toast", "tofu", "chickpeas"].map { try XCTUnwrap(ScreenshotSupport.plateDishes[$0]).kcal }
+        let kcal: [Double] = try ["oats", "eggs", "tofu", "chickpeas"].map { try XCTUnwrap(ScreenshotSupport.plateDishes[$0]).kcal }
         let portions = kcal.map { Z2PlateDay.Portion(id: UUID(), name: "", kcal: $0, protein: 0) }
         let day = try XCTUnwrap(Z2PlateDay.make(portions: portions, shownEaten: 1_850, goal: 2_840, low: 2_740, high: 3_000))
         XCTAssertEqual(day.miniSegments, day.segments)

@@ -5906,13 +5906,12 @@
 "gp374.eaten.other" = "Otra";
 "gp374.welcome.a11y" = "Ejemplo: el plato del día se llena con cuatro comidas y el borde se vuelve verde.";
 "gp374.welcome.price" = "Calorías por foto: 14 días gratis y después una suscripción hasta que la canceles. La búsqueda y el código de barras son siempre gratis.";
-"gp374.shot.oats" = "Gachas de avena con leche";
-"gp374.shot.toast" = "Tostada con huevo frito";
+"gp374.shot.oats" = "Gachas de avena con fruta";
+"gp374.shot.toast" = "Tostada con dos huevos fritos";
 "gp374.shot.tofu" = "Salteado de tofu con verduras";
-"gp374.shot.pasta" = "Pasta a la boloñesa";
-"gp374.shot.salad" = "Ensalada grande";
-"gp374.shot.bowl" = "Bol de falafel con aguacate";
-"gp374.shot.curry" = "Curry de garbanzos grande";
+"gp385.shot.salmon" = "Salmón con arroz y ensalada de pepino";
+"gp385.shot.avocado" = "Tostada de aguacate";
+"gp374.shot.curry" = "Curry de garbanzos grande con arroz";
 "gp374.demo.tofu" = "Tofu salteado";
 "gp374.demo.broccoli" = "Brócoli";
 "gp374.demo.cauliflower" = "Coliflor";
@@ -5935,7 +5934,7 @@
 "gp375.weight.same" = "Peso sin cambios";
 "gp375.weight.left" = "faltan %1$@ para %2$@";
 "gp375.fat.unknown" = "No lo sé";
-"gp375.shot.chicken" = "Pollo a la parrilla";
+"gp375.shot.chicken" = "Pollo con patatas y judías verdes";
 "gp375.camera.barcode" = "Código";
 "gp375.camera.short" = "Tu foto y lo que te falta hoy pasan por nuestro servidor intermediario a %@.";
 "gp375.camera.short.fine" = "Para el análisis, la foto pasa por nuestro servidor intermediario a %@.";
@@ -6000,7 +5999,7 @@
 "gp376.pay.free" = "Estimaciones al día: %1$d en la prueba, %2$d con la suscripción.";
 "gp376.scan.tip" = "Todo el plato dentro del círculo";
 "gp376.camera.search" = "Buscar alimentos";
-"gp376.shot.chickpeas" = "Curry de garbanzos";
+"gp376.shot.chickpeas" = "Curry de garbanzos con arroz";
 "gp376.demo.mushrooms" = "Champiñones";
 "gp376.demo.pepper" = "Pimiento";
 "gp376.demo.onions" = "Cebolla";
@@ -6014,9 +6013,6 @@
 "gp377.items.check" = "Revisar %d ingredientes";
 "gp377.items.check.one" = "Revisar 1 ingrediente";
 "gp379.profile.display.d" = "Claro u oscuro, y peso, altura y energía en las unidades que elijas.";
-
-/* GP-0381 */
-"gp381.calendar.plain" = "Zona azul: registrado sin foto";
 
 /* GP-0382 */
 "gp382.accuracy.short" = "Estimado a partir de la foto, sin pesar. El error puede ser de entre un cuarto y un tercio.";

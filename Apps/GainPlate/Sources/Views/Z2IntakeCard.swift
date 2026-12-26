@@ -26,7 +26,7 @@ struct Z2IntakeCard: View {
 
     var body: some View {
         // Enger als zwischen Abschnitten: Zahl, Satz und Teller sind eine Aussage, und darunter bleibt die Liste zu sehen.
-        VStack(alignment: .leading, spacing: typeSize.isAccessibilitySize ? style.sectionSpacing : style.spacing.m) {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
             VStack(alignment: .leading, spacing: 0) {
                 Z2BigNumber(number: Z2Intake.secondNumber(shown).map { Z2Units.energyNumber($0) } ?? "–",
                             words: Z2Units.sentence(Z2Intake.plateLabelKey(shown)))
@@ -42,13 +42,10 @@ struct Z2IntakeCard: View {
                 .overlay(alignment: .topLeading) { if !typeSize.isAccessibilitySize { rangeLabel(plate) } }
                 .padding(.top, style.spacing.xs)
             }
-            // Größte Schrift: Zahl und Teller stehen im ersten Bild, Zielbereich und Satz darunter.
+            // Größte Schrift: Zahl, Teller und Zielbereich stehen im ersten Bild, der Satz darunter.
             if typeSize.isAccessibilitySize {
-                if plate != nil {
-                    // GP-0381: In den größten Stufen beginnt das Wort sonst genau am Auslauf der Leiste und steht dort halb.
-                    // Etwas tiefer liegt es ganz unter dem ersten Bild.
-                    largeRange.padding(.top, typeSize >= .accessibility4 ? style.spacing.xl * 2 : 0)
-                }
+                // GP-0385: Der Teller ist dort kleiner, damit „Zielbereich“ mit seinen Grenzen noch im ersten Bild steht.
+                if plate != nil { largeRange }
                 sentence
             }
         }
@@ -143,6 +140,8 @@ struct Z2IntakeCard: View {
                 Text(Self.limitsText(low, high)).foregroundColor(style.primaryText.color)
             }
             .font(.body)
+            // Größer passten Wort und Grenzen nicht mehr unter den Teller.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .fixedSize(horizontal: false, vertical: true)
         }
     }

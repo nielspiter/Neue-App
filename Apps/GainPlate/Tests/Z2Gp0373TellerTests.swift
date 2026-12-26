@@ -31,7 +31,7 @@ final class Z2Gp0373TellerTests: XCTestCase {
     }
 
     /// GP-0384: Auf dem Teller liegen nur Bilder derselben Art (von oben, quadratisch, als KI-Beispielbild ausgewiesen), und die
-    /// Nährwerte passen zur Kalorienzahl. Das Foto der Kamera bleibt eine echte Aufnahme.
+    /// Nährwerte passen zur Kalorienzahl.
     func testPlateDishesShareOneKindOfPictureAndAddUp() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Resources/DemoPhotos/LIZENZEN.md")
@@ -51,6 +51,14 @@ final class Z2Gp0373TellerTests: XCTestCase {
         }
         XCTAssertNotNil(Bundle.main.path(forResource: "demo-scan", ofType: "jpg"))
         XCTAssertNotNil(Bundle.main.path(forResource: "demo-oats", ofType: "jpg"))
+    }
+
+    /// GP-0385: Vom Kamerafoto kommt nur die Mitte auf den Teller, ein zugeschnittenes Bild bleibt ganz.
+    func testCameraPhotoLosesItsPlateRimOnThePlate() {
+        XCTAssertEqual(Z2PlateImages.zoom(CGSize(width: 840, height: 840)), 1)
+        XCTAssertGreaterThan(Z2PlateImages.zoom(CGSize(width: 1_080, height: 1_300)), 1.2)
+        XCTAssertGreaterThan(Z2PlateImages.zoom(CGSize(width: 1_600, height: 1_200)), 1.2)
+        XCTAssertEqual(Z2PlateImages.zoom(.zero), 1)
     }
 
     /// Ohne Foto zeigt die Zeile den Anfangsbuchstaben des Gerichts; ohne Namen bleibt der Teller leer.

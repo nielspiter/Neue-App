@@ -5905,13 +5905,12 @@
 "gp374.eaten.other" = "Other";
 "gp374.welcome.a11y" = "Example: a day’s plate fills with four meals, then the rim turns green.";
 "gp374.welcome.price" = "Calories from photos: 14 days free, then a subscription until you cancel. Search and barcode always stay free.";
-"gp374.shot.oats" = "Porridge with milk";
-"gp374.shot.toast" = "Toast with fried egg";
+"gp374.shot.oats" = "Porridge with fruit";
+"gp374.shot.toast" = "Two fried eggs on toast";
 "gp374.shot.tofu" = "Tofu stir-fry with vegetables";
-"gp374.shot.pasta" = "Pasta bolognese";
-"gp374.shot.salad" = "Large salad";
-"gp374.shot.bowl" = "Falafel bowl with avocado";
-"gp374.shot.curry" = "Large chickpea curry";
+"gp385.shot.salmon" = "Salmon with rice and cucumber salad";
+"gp385.shot.avocado" = "Avocado toast";
+"gp374.shot.curry" = "Large chickpea curry with rice";
 "gp374.demo.tofu" = "Tofu, fried";
 "gp374.demo.broccoli" = "Broccoli";
 "gp374.demo.cauliflower" = "Cauliflower";
@@ -5934,7 +5933,7 @@
 "gp375.weight.same" = "Weight unchanged";
 "gp375.weight.left" = "%1$@ to go to %2$@";
 "gp375.fat.unknown" = "Not sure";
-"gp375.shot.chicken" = "Grilled chicken";
+"gp375.shot.chicken" = "Chicken with potatoes and beans";
 "gp375.camera.barcode" = "Barcode";
 "gp375.camera.short" = "Your photo and what you still need today go through our relay server to %@.";
 "gp375.camera.short.fine" = "For analysis, the photo goes through our relay server to %@.";
@@ -5999,7 +5998,7 @@
 "gp376.pay.free" = "Estimates a day: %1$d in the trial, %2$d with the subscription.";
 "gp376.scan.tip" = "Fit the whole plate in the circle";
 "gp376.camera.search" = "Search for food";
-"gp376.shot.chickpeas" = "Chickpea curry";
+"gp376.shot.chickpeas" = "Chickpea curry with rice";
 "gp376.demo.mushrooms" = "Mushrooms";
 "gp376.demo.pepper" = "Bell pepper";
 "gp376.demo.onions" = "Onions";
@@ -6013,9 +6012,6 @@
 "gp377.items.check" = "Check %d ingredients";
 "gp377.items.check.one" = "Check 1 ingredient";
 "gp379.profile.display.d" = "Light or dark, plus weight, height and energy in your unit.";
-
-/* GP-0381 */
-"gp381.calendar.plain" = "Blue area: logged without a photo";
 
 /* GP-0382 */
 "gp382.accuracy.short" = "Estimated from the photo, not weighed. Can be off by about a quarter to a third.";

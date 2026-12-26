@@ -166,7 +166,7 @@ Ansichten lesen nur daraus. So lassen sie sich ohne Umbau herauslösen. Ernähru
 
 ## Beispiel-Einträge mit echten Fotos (Muster aus der Wiederwert-Prüfung)
 
-`ScreenshotSupport` hängt an die Beispiel-Mahlzeiten Aufnahmen aus dem Paket (`demo-oats.jpg`, `demo-tofu.jpg`); Skyr bleibt ohne Foto.
+`ScreenshotSupport` hängt an die Beispiel-Mahlzeiten Aufnahmen aus dem Paket (`essen-oats.jpg`, `essen-tofu.jpg`); Skyr bleibt ohne Foto.
 Quellen in `Resources/DemoPhotos/LIZENZEN.md`. Die Beispieltage mit `-shotPlateDay` nutzen die Tellerbilder `essen-…` (GP-0384).
 
 ## Strichcode und Lebensmittel-Suche (29.11.)
@@ -583,7 +583,7 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Fotoknopf:** Der Auslauf über der Leiste ist unten deckend (`z2BottomFade`), der Knopf liegt nie auf einer Zeile.
 - **Bezahlseite:** Das Freie steht in normaler Größe unter der Überschrift, klein bleiben nur Tagesgrenzen und Pflichtangaben.
 
-## GP-0384 (25.12.2026): Beispielgerichte von oben auf dem runden Teller (gültiger Stand)
+## GP-0384 (25.12.2026): Beispielgerichte von oben auf dem runden Teller (abgelöst durch GP-0385)
 
 - **Zwei Arten Beispielbilder:** `essen-*.jpg` (mit KI erzeugt, von oben, runder Teller) für alles, was auf dem Tagesteller liegt oder als
   Teller in einer Zeile steht: Willkommen, Zustimmung, Bezahlseite, Heute, Kalender, Mahlzeiten, Fortschritt. `demo-*.jpg` (echte
@@ -596,3 +596,18 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
   heute zusammen weiter 1.850 kcal und 91 g Eiweiß. Rezepte im Wochenplan behalten den gezeichneten Teller.
 - **Offen vor den Store-Bildern:** `docs/store-bilder-plan.md` erlaubt dort nur gemeinfreie Essensfotos (E16). Die Regel ist unverändert;
   Bilder mit `essen-…` gehen erst nach einem Ja des Inhabers in den Store.
+
+## GP-0385 (26.12.2026): Teller frei, Kalender als Ringe, randlose Beispielbilder (gültiger Stand)
+
+- **Ergebnis:** Das Foto steht frei. Der Teller steht auf dem Blatt neben Name und Zahl und berührt weder Uhrzeit noch „…“. Die Ölfrage
+  ist eine Zeile, bis die Menge gewählt oder die Zeile angetippt ist. Größte Schrift: kein Fotostreifen, dafür der Teller.
+- **Kalender, Monat:** je Tag ein Ring mit Füllstand und Zeichen (`Z2DayRing`). Fotos zeigt nur der angetippte Tag darunter: sein Teller
+  neben den Mahlzeiten. Die Erklärung der blauen Fläche entfällt.
+- **Heute:** Der Abstand über „Gegessen“ wird gemessen statt gerechnet (`Z2ListMarks`), damit der Fotoknopf keinen Namen verdeckt. Größte
+  Schrift: Teller 184, damit „Zielbereich“ im ersten Bild steht.
+- **Beispielbilder:** `essen-*.jpg` sind ganz mit Essen gefüllt (kein Tellerrand, kein Tisch); `demo-scan.jpg` zeigt dasselbe Tofu-Gericht
+  ganz, mit Teller. Von Kamerafotos kommt nur die Mitte als Stück auf den Teller (`Z2PlateImages.zoom`).
+- **Beispielwerte:** Haferbrei mit Obst 520, Brot mit zwei Spiegeleiern 370, Tofu-Pfanne 600, Kichererbsen-Curry mit Reis 360; heute weiter
+  1.850 kcal und 91 g Eiweiß, geplant Lachs 940.
+- **Offen im Kern:** Preiskarten, Schließen-Knopf und Titel der Bezahlseite sind dort fest neutralgrau und schwarz; die Zustimmungsseite
+  schneidet beim Rollen oben hart ab. Weiter offen: `essen-…` im Store erst nach einem Ja des Inhabers (E16).

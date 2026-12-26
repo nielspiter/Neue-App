@@ -11,21 +11,23 @@ struct Z2PlateDayView: View {
 
     static let standardSide: CGFloat = 280
     static let largeSide: CGFloat = 286
+    /// In den drei größten Stufen: Darunter stehen im ersten Bild noch „Zielbereich“ und seine Grenzen.
+    static let largestSide: CGFloat = 184
 
     /// Was auf „Heute“ in üblicher Schrift außer dem Teller ins erste Bild gehört: Kopf, Woche, Zahl, Satz, Nährwerte und Leiste.
     static let besidesPlate: CGFloat = 572
 
-    /// 280 pt, in der Ecke links oben steht der Zielbereich; bei Bedienungshilfen-Schriftgrößen 286. GP-0379: Auf niedrigen
+    /// 280 pt, in der Ecke links oben steht der Zielbereich; bei Bedienungshilfen-Schriftgrößen 286, in den größten 184. GP-0379: Auf niedrigen
     /// Bildschirmen kleiner (nie unter 200), damit Eiweiß, Kohlenhydrate und Fett noch im ersten Bild stehen.
-    static func side(isAccessibilitySize: Bool, screen: CGSize = UIScreen.main.bounds.size) -> CGFloat {
+    static func side(isAccessibilitySize: Bool, isLargest: Bool = false, screen: CGSize = UIScreen.main.bounds.size) -> CGFloat {
         let room: CGFloat = max(screen.width - 40, 200)
-        guard !isAccessibilitySize else { return min(largeSide, room) }
+        guard !isAccessibilitySize else { return min(isLargest ? largestSide : largeSide, room) }
         return min(standardSide, room, max(screen.height - besidesPlate, 200))
     }
 
     var body: some View {
         // Größte Schrift: Worte in 15 pt auf dem Teller wären dort unlesbar; sie stehen darunter.
-        let side: CGFloat = Self.side(isAccessibilitySize: typeSize.isAccessibilitySize)
+        let side: CGFloat = Self.side(isAccessibilitySize: typeSize.isAccessibilitySize, isLargest: typeSize >= .accessibility3)
         Z2PlateRing(plate: plate, side: side, photos: photos, showsWords: !typeSize.isAccessibilitySize)
             .contentShape(Circle())
             .gesture(SpatialTapGesture().onEnded { tap in

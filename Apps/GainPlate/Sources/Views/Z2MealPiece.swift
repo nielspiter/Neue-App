@@ -43,9 +43,11 @@ struct Z2MealPiece: View {
         if let data, let image = UIImage(data: data) {
             let fit = Z2PlateDay.fit(degrees: turn * 360)
             let edge: CGFloat = radius * CGFloat(fit.half) * 2 * 1.03
+            let zoomed: CGFloat = edge * Z2PlateImages.zoom(image.size)
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
+                .frame(width: zoomed, height: zoomed)
                 .frame(width: edge, height: edge)
                 .clipped()
                 .position(x: radius, y: radius - radius * CGFloat(fit.distance))

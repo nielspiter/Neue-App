@@ -48,4 +48,20 @@ final class Z2Gp0382GenauigkeitTests: XCTestCase {
         XCTAssertEqual(push(820), 0)
         XCTAssertEqual(push(735, bar: 0), 0)
     }
+
+    /// GP-0385: Der Abstand über der Liste bleibt beim Rollen gleich und zählt nur, solange die Kopfzeile zu sehen ist.
+    func testDistanceAboveTheListIgnoresScrolling() {
+        XCTAssertEqual(Z2FirstMealRow.drop(push: 0), 0)
+        XCTAssertGreaterThan(Z2FirstMealRow.drop(push: 23), 0)
+        let marks = Z2ListMarks()
+        XCTAssertNil(marks.distance)
+        marks.head = 8
+        marks.eaten = 640
+        XCTAssertEqual(marks.distance, 632)
+        marks.head = 2
+        marks.eaten = 634
+        XCTAssertEqual(marks.distance, 632)
+        marks.head = -10
+        XCTAssertNil(marks.distance)
+    }
 }

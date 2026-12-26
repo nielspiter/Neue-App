@@ -236,7 +236,7 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
         XCTAssertEqual(sums.filter { $0 > 3_000 }.count, 2)
         XCTAssertEqual(sums.suffix(7).reduce(0, +) / 7, 2_830, accuracy: 0.5)
         for part in ScreenshotSupport.platePast.joined() { XCTAssertNotNil(ScreenshotSupport.plateDishes[part.0], part.0) }
-        let today = try ["oats", "toast", "tofu", "chickpeas"].map { try XCTUnwrap(ScreenshotSupport.plateDishes[$0]).kcal }.reduce(0, +)
+        let today = try ["oats", "eggs", "tofu", "chickpeas"].map { try XCTUnwrap(ScreenshotSupport.plateDishes[$0]).kcal }.reduce(0, +)
         XCTAssertEqual(today, 1_850)
         // GP-0376: Die Tage sind auf ihre Summe gestreckt; heute und das Ergebnis des Beispielfotos haben dieselben kcal.
         XCTAssertEqual(sums, ScreenshotSupport.platePastSums)

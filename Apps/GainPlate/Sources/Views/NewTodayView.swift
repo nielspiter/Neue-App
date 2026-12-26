@@ -67,8 +67,11 @@ struct NewTodayView: View {
     @State private var calendarAnchor: Date = .now
     /// GP-0378: sichtbare Höhe der Seite; der offene Kalender füllt sie, der Tag beginnt erst darunter.
     @State private var pageHeight: CGFloat = 0
-    /// GP-0382: Höhen über der Liste „Gegessen“ (`firstMealPush`).
-    @State private var restHeights = Z2FirstMealRow.Heights()
+    /// GP-0382, GP-0385: Abstand der Überschrift „Gegessen“ zur Kopfzeile ohne den Zusatzabstand, am Bildschirm gemessen, und
+    /// ihre Höhe (`firstMealPush`).
+    @State private var eatenDistance: CGFloat = 0
+    @State private var eatenHeight: CGFloat = 0
+    @State private var listMarks = Z2ListMarks()
     /// GP-0355 (Video 10.12.): archivierte Teile (ab Werk aus, Bereich „Archiv“ im Profil, `Z2Archive`); die Werte lösen
     /// das Neuzeichnen aus.
     @AppStorage(Z2Archive.Item.streak.key) private var archiveStreak = false
@@ -303,6 +306,7 @@ struct NewTodayView: View {
                 Z2BottomRoom()
             }
             .listStyle(.plain)
+            .coordinateSpace(name: Self.listSpace)
             // GP-0372: einzeilige Überschriften ohne die übliche Mindesthöhe von 44 pt; Knöpfe bringen ihre Höhe selbst mit.
             .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
@@ -413,7 +417,6 @@ struct NewTodayView: View {
                     .buttonStyle(.plain)
             }
         }
-        .z2OnHeight { restHeights.intake = $0 }
         // Mit Sollbereich (Vorschau) rückt das Tagesziel wie bisher einmal in den Bereich; „Verbleibend“ rechnet danach.
         .onAppear {
             if let range = targetRange { syncTarget(range) }
@@ -746,7 +749,8 @@ struct NewTodayView: View {
                 // GP-0381: unter dem Monat der angetippte Tag; der Kalender bleibt bis „OK“ offen.
                 if Z2TodayHead.isOn(), isStage2, calendarZoom == .month {
                     Z2CalendarDay(title: isToday ? T("gp355.today") : day.formatted(.dateTime.weekday(.wide).day().month(.wide)),
-                                  energy: calendarDayEnergy, meals: eatenMeals, showsNumbers: rowsShowNumbers) { editMeal = $0 }
+                                  energy: calendarDayEnergy, meals: eatenMeals, showsNumbers: rowsShowNumbers,
+                                  plate: showsNumbers ? dayPlate : nil, photos: platePhotos) { editMeal = $0 }
                 }
                 if Z2TodayHead.isOn() { calendarActions }
             }
@@ -757,7 +761,6 @@ struct NewTodayView: View {
                 if !(usesDayPlates && typeSize.isAccessibilitySize) { weekStrip }
                 calendarActions
             }
-            .z2OnHeight { restHeights.week = $0 }
         } else {
             weekStrip
         }
@@ -831,7 +834,11 @@ struct NewTodayView: View {
             if calendarOn { calendarToggle }
             if isCalendarOpen { calendarDone }
         }
-        .z2OnHeight { restHeights.head = $0 }
+        .z2OnTop(in: Self.listSpace) { top in
+            listMarks.head = top
+            settleEatenDistance()
+        }
+        .onDisappear { listMarks.head = nil }
         .onAppear {
             if calendarOn, let shot = Z2StoreShots.calendarZoom() {
                 calendarAnchor = day
@@ -1020,7 +1027,7 @@ struct NewTodayView: View {
         }
     }
 
-    /// Tage für Woche, Monat und Jahr: eingetragen, Lage nach der einen Zählung und, wo gebraucht, der kleine Teller.
+    /// Tage für Woche, Monat und Jahr: eingetragen, Lage nach der einen Zählung und, wo gebraucht, der Füllstand (ohne Fotos).
     /// Ohne Zahlen (Schutzfall, zahlenarm) nur „eingetragen“, keine Wertung und kein Anteil.
     private func dayMarks(_ days: [Date], withPlates: Bool, rings: [Z2OneCount.RingMark]? = nil) -> [Date: Z2DayMark] {
         let cal: Calendar = .current
@@ -1040,7 +1047,7 @@ struct NewTodayView: View {
             let mark: Z2OneCount.RingMark = marks[index]
             if let list = byDay[key], !list.isEmpty {
                 out[key] = Z2DayMark.make(meals: list, level: showsNumbers ? mark.level : nil, range: Z2RangeHistory.pastRange(on: d, in: history) ?? current,
-                                          target: planStore.plan?.kcalTarget ?? 0)
+                                          target: planStore.plan?.kcalTarget ?? 0, withPhotos: false)
             } else {
                 out[key] = Z2DayMark(has: mark.has, level: showsNumbers ? mark.level : nil, plate: nil)
             }
@@ -1653,19 +1660,32 @@ struct NewTodayView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
-        .z2OnHeight { restHeights.title = $0 }
+        .z2OnHeight { eatenHeight = $0 }
+        .z2OnTop(in: Self.listSpace) { [push = firstMealPush] top in
+            listMarks.eaten = top - push
+            settleEatenDistance()
+        }
         .padding(.top, style.spacing.m + firstMealPush)
+        .padding(.bottom, Z2FirstMealRow.drop(push: firstMealPush))
+    }
+
+    private static let listSpace = "gp385.today"
+
+    /// Erst wenn beide Zeilen ihre neue Lage gemeldet haben. Beim Rollen bleibt der Abstand gleich; dann zeichnet nichts neu.
+    private func settleEatenDistance() {
+        DispatchQueue.main.async {
+            guard let distance = listMarks.distance, abs(distance - eatenDistance) > 1 else { return }
+            eatenDistance = distance
+        }
     }
 
     /// GP-0382: Abstand, damit der Fotoknopf in der Ruhelage nicht auf dem Namen der ersten Mahlzeit liegt. Nur in der üblichen
     /// Anordnung; mit Foto-Karten oder aufgeklapptem Kalender liegt die Liste ohnehin tiefer.
     private var firstMealPush: CGFloat {
         guard isStage2, Z2TodayHead.isOn(), showsNumbers, !typeSize.isAccessibilitySize, !isCalendarOpen,
-              pendingMeals?.scans.isEmpty ?? true, restHeights.isComplete else { return 0 }
-        let above: CGFloat = restHeights.head + restHeights.week + restHeights.intake + restHeights.title
-        // Vier Listenzeilen mit ihrem Abstand oben und unten, dazu der feste Abstand über der Überschrift.
-        let gaps: CGFloat = (rowInsets.top + rowInsets.bottom) * 4 + style.spacing.m
-        return Z2FirstMealRow.push(rowTop: above + gaps, titleHeight: restHeights.title, gap: rowInsets.bottom, barTop: pageHeight)
+              pendingMeals?.scans.isEmpty ?? true, eatenDistance > 0, eatenHeight > 0 else { return 0 }
+        let rowTop: CGFloat = rowInsets.top + eatenDistance + eatenHeight + rowInsets.bottom
+        return Z2FirstMealRow.push(rowTop: rowTop, titleHeight: eatenHeight, gap: rowInsets.bottom, barTop: pageHeight)
     }
 
     /// GP-0376: die Zahl dunkel, die Einheit grau; die Zeile gilt so auch ohne die Überschrift darüber.

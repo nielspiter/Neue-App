@@ -5,13 +5,13 @@ import PhotoCore
 /// GP-0374: Beispielbestand der Bildschirmfotos „Dein Tag auf einem Teller“. Nur mit `-seedDemo YES -shotPlateDay …`, im
 /// normalen Betrieb ohne Wirkung. Jeder Start ersetzt den vorigen Bestand ganz, damit die Reihenfolge der Bilder egal ist.
 ///
-/// Werte: Haferbrei 640, Toast 250, Tofu-Pfanne ca. 600, Kichererbsen-Curry 360, zusammen 1.850 kcal und 91 g Eiweiß; geplant
-/// Bolognese ca. 940 (dann 2.790 kcal, 137 g Eiweiß); Gewicht 64,6 auf 67,8 kg, Ziel 74 kg bei 0,2 kg je Woche; daraus Bedarf
+/// Werte: Haferbrei 520, Brot mit zwei Spiegeleiern 370, Tofu-Pfanne ca. 600, Kichererbsen-Curry 360, zusammen 1.850 kcal und 91 g Eiweiß; geplant
+/// Lachs mit Reis ca. 940 (dann 2.790 kcal, 137 g Eiweiß); Gewicht 64,6 auf 67,8 kg, Ziel 74 kg bei 0,2 kg je Woche; daraus Bedarf
 /// 2.610 und Zielbereich 2.740 bis 3.000 kcal. An einem Freitag stehen in den drei Kalenderwochen 18 ganze Tage: 13 im Bereich,
 /// 2 darüber, 3 darunter.
 extension ScreenshotSupport {
     enum PlateDay: String {
-        /// Vor dem Mittag (Haferbrei und Toast), nach dem Mittag, mit geplantem Abendessen, im Zielbereich, darüber.
+        /// Vor dem Mittag (Haferbrei und Eier), nach dem Mittag, mit geplantem Abendessen, im Zielbereich, darüber.
         case beforeLunch, day, planned, inside, over
         /// Plan steht, noch nichts eingetragen.
         case first
@@ -46,18 +46,17 @@ extension ScreenshotSupport {
         }
     }
 
-    /// GP-0384: Zu jedem Gericht gehört ein Beispielbild von oben auf rundem Teller; Name und Nährwerte nennen nur, was darauf
-    /// zu sehen ist (eine Scheibe Toast mit einem Ei, Curry ohne Reis, Hähnchen ohne Beilage, Falafel statt Reis).
+    /// GP-0385: Zu jedem Gericht gehört ein Beispielbild genau von oben, ganz mit Essen gefüllt (kein Tellerrand, kein Tisch);
+    /// Name und Nährwerte nennen nur, was darauf zu sehen ist (eine Scheibe Brot mit zwei Eiern, Curry mit Reis).
     nonisolated static let plateDishes: [String: PlateDish] = [
-        "oats": PlateDish(nameKey: "gp374.shot.oats", photo: "essen-oats", kcal: 640, protein: 25, carbs: 111, fat: 11),
-        "toast": PlateDish(nameKey: "gp374.shot.toast", photo: "essen-toast", kcal: 250, protein: 12, carbs: 19, fat: 14),
+        "oats": PlateDish(nameKey: "gp374.shot.oats", photo: "essen-oats", kcal: 520, protein: 19, carbs: 84, fat: 12),
+        "eggs": PlateDish(nameKey: "gp374.shot.toast", photo: "essen-eggs", kcal: 370, protein: 20, carbs: 29, fat: 19),
         "tofu": PlateDish(nameKey: "gp374.shot.tofu", photo: "essen-tofu", kcal: 600, protein: 38, carbs: 30, fat: 35, estimated: true),
-        "chickpeas": PlateDish(nameKey: "gp376.shot.chickpeas", photo: "essen-curry", kcal: 360, protein: 16, carbs: 47, fat: 12),
-        "pasta": PlateDish(nameKey: "gp374.shot.pasta", photo: "essen-pasta", kcal: 940, protein: 46, carbs: 144, fat: 20, estimated: true),
-        "salad": PlateDish(nameKey: "gp374.shot.salad", photo: "essen-salad", kcal: 560, protein: 26, carbs: 26, fat: 39, estimated: true),
-        "bowl": PlateDish(nameKey: "gp374.shot.bowl", photo: "essen-bowl", kcal: 905, protein: 35, carbs: 75, fat: 52, estimated: true),
-        "curry": PlateDish(nameKey: "gp374.shot.curry", photo: "essen-curry", kcal: 720, protein: 32, carbs: 94, fat: 24, estimated: true),
-        "chicken": PlateDish(nameKey: "gp375.shot.chicken", photo: "essen-chicken", kcal: 600, protein: 62, carbs: 8, fat: 35)
+        "chickpeas": PlateDish(nameKey: "gp376.shot.chickpeas", photo: "essen-curry", kcal: 360, protein: 14, carbs: 54, fat: 10),
+        "salmon": PlateDish(nameKey: "gp385.shot.salmon", photo: "essen-salmon", kcal: 940, protein: 46, carbs: 100, fat: 39, estimated: true),
+        "avocado": PlateDish(nameKey: "gp385.shot.avocado", photo: "essen-avocado", kcal: 340, protein: 7, carbs: 28, fat: 22),
+        "curry": PlateDish(nameKey: "gp374.shot.curry", photo: "essen-curry", kcal: 720, protein: 28, carbs: 108, fat: 20, estimated: true),
+        "chicken": PlateDish(nameKey: "gp375.shot.chicken", photo: "essen-chicken", kcal: 600, protein: 52, carbs: 45, fat: 23)
     ]
 
     /// Summe je Tag, der älteste zuerst; die letzten vier sind Montag bis Donnerstag der laufenden Woche.
@@ -80,27 +79,27 @@ extension ScreenshotSupport {
     }
 
     private nonisolated static let platePastNames: [[String]] = [
-        ["oats", "toast", "salad", "pasta"],
-        ["oats", "chicken", "pasta", "chickpeas"],
-        ["oats", "chicken", "tofu", "curry"],
-        ["oats", "toast", "salad", "bowl"],
-        ["toast", "chicken", "pasta", "curry"],
-        ["oats", "chicken", "salad", "pasta"],
-        ["oats", "toast", "pasta", "curry"],
-        ["oats", "toast", "tofu", "curry"],
-        ["toast", "pasta", "tofu", "curry"],
-        ["oats", "bowl", "pasta", "chickpeas"],
-        ["oats", "chicken", "bowl", "tofu"],
-        ["oats", "tofu", "curry", "pasta"],
-        ["oats", "chicken", "salad", "pasta"],
-        ["oats", "toast", "curry", "pasta"],
-        ["oats", "bowl", "pasta", "chickpeas"],
-        ["oats", "chicken", "bowl", "tofu"],
-        ["oats", "chicken", "salad", "tofu"],
-        ["toast", "pasta", "tofu", "curry"],
-        ["oats", "bowl", "tofu", "pasta"],
-        ["toast", "chicken", "pasta", "curry"],
-        ["toast", "chicken", "bowl", "curry"]
+        ["oats", "curry", "salmon", "avocado"],
+        ["oats", "chicken", "curry", "tofu"],
+        ["oats", "tofu", "salmon", "chicken"],
+        ["eggs", "chicken", "salmon", "curry"],
+        ["oats", "curry", "salmon", "eggs"],
+        ["oats", "tofu", "salmon", "curry"],
+        ["avocado", "chicken", "salmon", "curry"],
+        ["oats", "chicken", "curry", "tofu"],
+        ["oats", "chicken", "salmon", "curry"],
+        ["eggs", "tofu", "salmon", "curry"],
+        ["oats", "chicken", "curry", "tofu"],
+        ["oats", "tofu", "salmon", "curry"],
+        ["oats", "curry", "salmon", "chicken"],
+        ["oats", "curry", "salmon", "eggs"],
+        ["avocado", "tofu", "salmon", "curry"],
+        ["oats", "chicken", "salmon", "tofu"],
+        ["oats", "tofu", "curry", "chicken"],
+        ["eggs", "tofu", "salmon", "curry"],
+        ["oats", "curry", "salmon", "tofu"],
+        ["eggs", "chicken", "salmon", "curry"],
+        ["oats", "chicken", "salmon", "curry"]
     ]
 
     /// Beginn des Beispiels: 112 Tage (16 Wochen) vor heute, erste Wiegung 64,6 kg.
@@ -192,8 +191,8 @@ extension ScreenshotSupport {
         for daysAgo in (platePast.count + 1)...(plateWeeks * 7) {
             guard let total = plateOlderKcal(daysAgo: daysAgo),
                   let day = calendar.date(byAdding: .day, value: -daysAgo, to: now),
-                  let oats = plateDishes["oats"], let chicken = plateDishes["chicken"], let pasta = plateDishes["pasta"] else { continue }
-            let parts: [PlateDish] = [oats.scaled(to: 700), chicken.scaled(to: 800), pasta.scaled(to: total - 1_500)]
+                  let oats = plateDishes["oats"], let chicken = plateDishes["chicken"], let salmon = plateDishes["salmon"] else { continue }
+            let parts: [PlateDish] = [oats.scaled(to: 700), chicken.scaled(to: 800), salmon.scaled(to: total - 1_500)]
             for (slot, dish) in parts.enumerated() {
                 context.insert(plateMeal(dish, at: hours[slot], day: day, photo: nil, calendar: calendar))
             }
@@ -201,9 +200,9 @@ extension ScreenshotSupport {
     }
 
     private static func seedPlateToday(_ kind: PlateDay, context: ModelContext, now: Date, calendar: Calendar) {
-        var today: [(String, (Int, Int))] = [("oats", (8, 10)), ("toast", (10, 45))]
+        var today: [(String, (Int, Int))] = [("oats", (8, 10)), ("eggs", (10, 45))]
         if kind != .beforeLunch { today += [("tofu", (13, 15)), ("chickpeas", (14, 5))] }
-        if kind == .inside || kind == .over { today.append(("pasta", (19, 20))) }
+        if kind == .inside || kind == .over { today.append(("salmon", (19, 20))) }
         for (name, time) in today {
             guard let dish = plateDishes[name] else { continue }
             context.insert(plateMeal(dish, at: time, day: now, photo: platePhoto(dish.photo), calendar: calendar))
@@ -212,8 +211,8 @@ extension ScreenshotSupport {
         if kind == .over, let chicken = plateDishes["chicken"] {
             context.insert(plateMeal(chicken, at: (21, 0), day: now, photo: platePhoto(chicken.photo), calendar: calendar))
         }
-        if kind == .planned, let pasta = plateDishes["pasta"] {
-            let meal: Meal = plateMeal(pasta, at: (19, 20), day: now, photo: platePhoto(pasta.photo), calendar: calendar)
+        if kind == .planned, let salmon = plateDishes["salmon"] {
+            let meal: Meal = plateMeal(salmon, at: (19, 20), day: now, photo: platePhoto(salmon.photo), calendar: calendar)
             context.insert(PlannedMeal(values: MealValues(meal), date: meal.date))
         }
     }

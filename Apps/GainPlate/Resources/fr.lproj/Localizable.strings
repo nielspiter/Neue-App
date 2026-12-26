@@ -5906,13 +5906,12 @@
 "gp374.eaten.other" = "Autre";
 "gp374.welcome.a11y" = "Exemple : l’assiette du jour se remplit de quatre repas, puis le bord devient vert.";
 "gp374.welcome.price" = "Calories par photo : 14 jours gratuits, puis un abonnement jusqu’à ce que tu le résilies. Recherche et code-barres restent toujours gratuits.";
-"gp374.shot.oats" = "Porridge au lait";
-"gp374.shot.toast" = "Toast et œuf au plat";
+"gp374.shot.oats" = "Porridge aux fruits";
+"gp374.shot.toast" = "Tartine et deux œufs au plat";
 "gp374.shot.tofu" = "Poêlée de tofu aux légumes";
-"gp374.shot.pasta" = "Pâtes à la bolognaise";
-"gp374.shot.salad" = "Grande salade";
-"gp374.shot.bowl" = "Bowl falafels et avocat";
-"gp374.shot.curry" = "Grand curry de pois chiches";
+"gp385.shot.salmon" = "Saumon, riz et salade de concombre";
+"gp385.shot.avocado" = "Tartine à l’avocat";
+"gp374.shot.curry" = "Grand curry de pois chiches au riz";
 "gp374.demo.tofu" = "Tofu poêlé";
 "gp374.demo.broccoli" = "Brocoli";
 "gp374.demo.cauliflower" = "Chou-fleur";
@@ -5935,7 +5934,7 @@
 "gp375.weight.same" = "Poids inchangé";
 "gp375.weight.left" = "encore %1$@ avant %2$@";
 "gp375.fat.unknown" = "Je ne sais pas";
-"gp375.shot.chicken" = "Poulet grillé";
+"gp375.shot.chicken" = "Poulet, pommes de terre et haricots verts";
 "gp375.camera.barcode" = "Code-barres";
 "gp375.camera.short" = "Ta photo et ce qu’il te reste à manger aujourd’hui passent par notre serveur relais jusqu’à %@.";
 "gp375.camera.short.fine" = "Pour l’analyse, la photo passe par notre serveur relais jusqu’à %@.";
@@ -6000,7 +5999,7 @@
 "gp376.pay.free" = "Estimations par jour : %1$d pendant l’essai, %2$d avec l’abonnement.";
 "gp376.scan.tip" = "Toute l’assiette dans le cercle";
 "gp376.camera.search" = "Chercher un aliment";
-"gp376.shot.chickpeas" = "Curry de pois chiches";
+"gp376.shot.chickpeas" = "Curry de pois chiches au riz";
 "gp376.demo.mushrooms" = "Champignons";
 "gp376.demo.pepper" = "Poivron";
 "gp376.demo.onions" = "Oignons";
@@ -6014,9 +6013,6 @@
 "gp377.items.check" = "Vérifier %d ingrédients";
 "gp377.items.check.one" = "Vérifier 1 ingrédient";
 "gp379.profile.display.d" = "Clair ou sombre, et tes unités pour le poids, la taille et l’énergie.";
-
-/* GP-0381 */
-"gp381.calendar.plain" = "Zone bleue : ajouté sans photo";
 
 /* GP-0382 */
 "gp382.accuracy.short" = "Estimé d’après la photo, pas pesé. L’écart peut atteindre environ un quart à un tiers.";

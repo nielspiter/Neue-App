@@ -72,19 +72,21 @@ struct MealResultView: View {
     @State private var showsItems = false
     /// Auf jener Seite „Zutat ergänzen“ gewählt: das Blatt öffnet sich, sobald sie zu ist.
     @State private var addsAfterItems = false
-    /// So hoch, dass die Zeile zum Restbedarf darunter noch über dem Auslauf steht.
-    static let photoHeight: CGFloat = 192
-    /// In größter Schrift ein schmaler Streifen: Name, Zahl und der Satz zum Restbedarf gehören ganz ins erste Bild.
-    static let largeTypePhotoHeight: CGFloat = 72
-    private var shownPhotoHeight: CGFloat { typeSize.isAccessibilitySize ? Self.largeTypePhotoHeight : Self.photoHeight }
+    /// GP-0385: Das Foto steht frei; der Teller liegt darunter auf dem Blatt. Mit zugeklappter Ölfrage bleibt alles bis zum
+    /// Circa-Hinweis über dem Auslauf.
+    static let photoHeight: CGFloat = 232
+    /// In größter Schrift kein Fotostreifen: Das Foto liegt dort als Stück auf dem Teller (vorher ein Balken mit harter Kante).
+    private var shownPhotoHeight: CGFloat { typeSize.isAccessibilitySize ? 0 : Self.photoHeight }
     /// Abstand über dem Namen auf dem Blatt.
     static let sheetTop: CGFloat = 24
     /// Weicher Auslauf über dem festen Knopf.
     static let footFade: CGFloat = 24
     private var fadeHeight: CGFloat { typeSize.isAccessibilitySize ? 48 : Self.footFade }
-    /// Der Tagesteller ragt rechts so weit über die Oberkante des Blatts.
-    static let plateSide: CGFloat = 188
-    static let plateLift: CGFloat = 78
+    /// Der Tagesteller steht auf dem Blatt rechts neben Name und Zahl, frei von Foto und Knöpfen; in größter Schrift darüber.
+    static let plateSide: CGFloat = 152
+    static let largeTypePlateSide: CGFloat = 112
+    /// GP-0385: Erst die Menge, dann das Öl. Bis dahin steht die Ölfrage als eine Zeile da; antippen klappt sie auch gleich auf.
+    @State private var showsFatChoices = false
     /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten (Kennung des Motivs).
     @State private var testLogged = false
     @State private var testMotifID: UUID?
@@ -209,6 +211,7 @@ struct MealResultView: View {
             excluded = []
             gramEdits = [:]
             questionState = .open
+            showsFatChoices = false
             fat = nil
             if portionAnswer != nil || plateAnswer != nil { portion = 1 }
             portionAnswer = nil
@@ -335,26 +338,7 @@ struct MealResultView: View {
 
     private var sheetPage: some View {
         VStack(spacing: 0) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(maxWidth: .infinity)
-                .frame(height: shownPhotoHeight + 44)
-                .clipped()
-                // Uhrzeit und Akku bleiben auf jedem Foto lesbar.
-                .overlay(alignment: .top) {
-                    // In größter Schrift liegt das Foto unter einer festen Leiste; dort braucht es keinen Schleier.
-                    if !typeSize.isAccessibilitySize {
-                        LinearGradient(stops: [.init(color: SurfaceStyle.current.background.color.opacity(0.92), location: 0),
-                                               .init(color: SurfaceStyle.current.background.color.opacity(0.8), location: 0.6),
-                                               .init(color: SurfaceStyle.current.background.color.opacity(0), location: 1)],
-                                       startPoint: .top, endPoint: .bottom)
-                            .frame(height: 76)
-                    }
-                }
-                // Ein hohes Foto ragt unsichtbar über den Rahmen und finge sonst Tipps auf „Schließen“ ab.
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+            if !typeSize.isAccessibilitySize { sheetPhoto }
             sheetBody
                 .padding(.horizontal, 20)
                 .padding(.top, Self.sheetTop)
@@ -367,8 +351,7 @@ struct MealResultView: View {
                 .background(GeometryReader { geo in
                     Color.clear.preference(key: Z2SheetTop.self, value: geo.frame(in: .named(Z2SheetTop.space)).minY)
                 })
-                .overlay(alignment: .topTrailing) { sheetPlate }
-                .padding(.top, -44)
+                .padding(.top, typeSize.isAccessibilitySize ? 0 : -44)
         }
         .onPreferenceChange(Z2SheetTop.self) { top in
             let gone: Bool = top < 130
@@ -376,6 +359,26 @@ struct MealResultView: View {
             let moved: Bool = top < shownPhotoHeight - 24
             if moved != isScrolled { isScrolled = moved }
         }
+    }
+
+    private var sheetPhoto: some View {
+        Image(uiImage: image)
+            .resizable()
+            .scaledToFill()
+            .frame(maxWidth: .infinity)
+            .frame(height: shownPhotoHeight + 44)
+            .clipped()
+            // Uhrzeit und Akku bleiben auf jedem Foto lesbar.
+            .overlay(alignment: .top) {
+                LinearGradient(stops: [.init(color: SurfaceStyle.current.background.color.opacity(0.92), location: 0),
+                                       .init(color: SurfaceStyle.current.background.color.opacity(0.8), location: 0.6),
+                                       .init(color: SurfaceStyle.current.background.color.opacity(0), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: 76)
+            }
+            // Ein hohes Foto ragt unsichtbar über den Rahmen und finge sonst Tipps auf „Schließen“ ab.
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     /// Schließen und „…“ bleiben oben stehen.
@@ -428,8 +431,8 @@ struct MealResultView: View {
                 }
                 .id(Self.amountID)
             }
-            // Die eine Frage (Portion, Tellergröße oder Öl) steht offen da und bleibt nach der Antwort an ihrer Stelle.
-            if question != .none { questionCard }
+            // Die eine Frage bleibt nach der Antwort an ihrer Stelle. Portion und Tellergröße stehen offen da, das Öl folgt der Menge.
+            if question == .fat, !fatIsOpen { fatRow } else if question != .none { questionCard }
             detailsBlock
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -438,25 +441,37 @@ struct MealResultView: View {
     private static let amountID = "gp383.amount"
 
     private var sheetTitle: some View {
-        let hasPlate: Bool = sheetPlateDay != nil
         let isLarge: Bool = typeSize.isAccessibilitySize
         return VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 8) {
-                TextField(T("result.name"), text: $name, axis: .vertical)
-                    .font(.title2.weight(.semibold))
-                    .foregroundColor(SurfaceStyle.current.primaryText.color)
-                    .lineLimit(1...3)
-                    // Der Name lässt der Zahl und dem Satz darunter den Platz im ersten Bild.
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                    // Rechts daneben liegt der Teller; die Zahl beginnt erst unter ihm.
-                    .padding(.trailing, hasPlate ? Self.plateSide + 8 : 0)
-                    .frame(minHeight: hasPlate ? Self.plateSide - Self.plateLift - 24 : 0, alignment: .topLeading)
-                sheetFigure
+                if isLarge {
+                    sheetPlate
+                    nameField
+                    sheetFigure
+                } else {
+                    HStack(alignment: .center, spacing: 16) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            nameField
+                            sheetFigure
+                        }
+                        sheetPlate
+                    }
+                }
+                sheetAfter
             }
             .z2OnHeight { figureHeight = $0 }
             .padding(.bottom, isLarge && showsNumbers ? Self.foldGap(room: sheetRoom, used: figureHeight) : 0)
             BookingDayOffer()
         }
+    }
+
+    private var nameField: some View {
+        TextField(T("result.name"), text: $name, axis: .vertical)
+            .font(.title2.weight(.semibold))
+            .foregroundColor(SurfaceStyle.current.primaryText.color)
+            .lineLimit(1...3)
+            // Der Name lässt der Zahl und dem Satz darunter den Platz im ersten Bild.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
     // MARK: GP-0383 Nährwerte, Zutaten, Genauigkeit
@@ -562,26 +577,36 @@ struct MealResultView: View {
         .buttonStyle(.plain)
     }
 
-    /// Ohne Zahlen (Schutzfall, zahlenarm) und bei Bedienungshilfen-Größen kein Teller.
+    /// Ohne Zahlen (Schutzfall, zahlenarm) kein Teller.
     private var sheetPlateDay: Z2PlateDay? { showsNumbers ? resultPlate : nil }
 
-    /// Der Tag mit dieser Mahlzeit als kräftigem, herausgezogenem Stück; liegt halb auf dem Foto, halb auf dem Blatt.
+    /// Der Tag mit dieser Mahlzeit als kräftigem, herausgezogenem Stück.
     @ViewBuilder private var sheetPlate: some View {
         if let plate = sheetPlateDay {
-            Z2PlateRing(plate: plate, side: Self.plateSide, photos: platePhotos, highlighted: Self.newMealID, showsGoal: true,
-                        pulled: Self.newMealID)
-                .offset(x: -20, y: -Self.plateLift)
+            Z2PlateRing(plate: plate, side: typeSize.isAccessibilitySize ? Self.largeTypePlateSide : Self.plateSide,
+                        photos: platePhotos, highlighted: Self.newMealID, showsGoal: true, pulled: Self.newMealID)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
     }
 
-    /// Die Kalorien als einzige große Zahl, darunter der Restbedarf; die Spanne steht in der aufklappbaren Zeile. Ohne Zahlen (Schutzfall, zahlenarm) nichts.
+    /// Die Kalorien als einzige große Zahl; die Spanne steht in der aufklappbaren Zeile. Ohne Zahlen (Schutzfall, zahlenarm) nichts.
     @ViewBuilder private var sheetFigure: some View {
         if showsNumbers {
+            figureText.lineLimit(1).minimumScaleFactor(0.45)
+                .contentTransition(.numericText())
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
+                .accessibilityValue([afterLine, showsVeryRough ? T("one.rough") : nil].compactMap { $0 }.joined(separator: " "))
+                .accessibilityHint(resultHint)
+        }
+    }
+
+    /// Unter Name, Zahl und Teller über die ganze Breite: was die Zahl für den Tag heißt.
+    @ViewBuilder private var sheetAfter: some View {
+        if showsNumbers {
             VStack(alignment: .leading, spacing: 4) {
-                figureText.lineLimit(1).minimumScaleFactor(0.45)
-                    .contentTransition(.numericText())
                 // GP-0381: Was die Zahl für den Tag heißt, steht direkt unter ihr und vor allem Kleinen.
                 if let after = afterLine {
                     Text(after)
@@ -598,10 +623,8 @@ struct MealResultView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
-            .accessibilityValue([afterLine, showsVeryRough ? T("one.rough") : nil].compactMap { $0 }.joined(separator: " "))
-            .accessibilityHint(resultHint)
+            // Steht schon im Vorlesetext der Zahl.
+            .accessibilityHidden(true)
             if smallShown && eaten != .custom { amountYourselfButton }
         }
     }
@@ -1136,7 +1159,7 @@ struct MealResultView: View {
     /// GP-0371 (D8): der Teller des gewählten Tags mit dieser Mahlzeit als kräftigem Stück. Nur
     /// für Essen und mit Tagesziel; bei Bedienungshilfen-Größen gehört die Breite der Zahl.
     private var resultPlate: Z2PlateDay? {
-        guard analysis.isFood, !typeSize.isAccessibilitySize, let plan = planStore.plan else { return nil }
+        guard analysis.isFood, usesSheet || !typeSize.isAccessibilitySize, let plan = planStore.plan else { return nil }
         // Nach dem Eintragen steht die Mahlzeit schon im Tag: nicht doppelt zählen.
         let before: [Meal] = meals.on(draft.day).filter { !savedIDs.contains($0.id) }.sorted { $0.date < $1.date }
         var portions: [Z2PlateDay.Portion] = before.map { meal in
@@ -1212,6 +1235,34 @@ struct MealResultView: View {
             fat = option
             questionState = .answered
         }
+    }
+
+    /// Die Antworten zum Öl stehen offen da, sobald die Menge gewählt oder die Zeile angetippt ist, und immer mit einer Antwort.
+    private var fatIsOpen: Bool { showsFatChoices || questionState != .open }
+
+    /// Dieselbe Frage als eine ruhige Zeile, solange die Menge dran ist.
+    private var fatRow: some View {
+        let style: SurfaceStyle = SurfaceStyle.current
+        return Button {
+            Haptics.tick()
+            withAnimation(.snappy) { showsFatChoices = true }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T("fat.question"))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(style.secondaryText.color)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// „War mehr Öl drin, als man sieht?“: das größte Loch jeder Foto-Schätzung (Messlatte B1.1). Nichts ist vorausgewählt.
@@ -1689,7 +1740,10 @@ struct MealResultView: View {
     }
 
     private func chooseEaten(_ share: EatenShare) {
-        withAnimation(.snappy) { eaten = share }
+        withAnimation(.snappy) {
+            eaten = share
+            showsFatChoices = true
+        }
         if share == .custom { portionFocus += 1 }
     }
 

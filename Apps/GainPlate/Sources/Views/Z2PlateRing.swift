@@ -145,9 +145,11 @@ struct Z2PlateRing: View {
         let fit = Z2PlateDay.fit(degrees: segment.length * 360)
         let edge: CGFloat = food * CGFloat(fit.half) * 2 * 1.03
         let center: CGPoint = Self.point(turn: segment.middle, distance: food * CGFloat(fit.distance), middle: food)
+        let zoomed: CGFloat = edge * Z2PlateImages.zoom(image.size)
         return Image(uiImage: image)
             .resizable()
             .scaledToFill()
+            .frame(width: zoomed, height: zoomed)
             .frame(width: edge, height: edge)
             .clipped()
             .position(center)
@@ -347,6 +349,13 @@ struct Z2GoalCapsule: Shape {
 /// Bilder der Stücke, einmal je Foto auf Tellergröße gerechnet (derselbe Teller wird oft neu gezeichnet).
 enum Z2PlateImages {
     private static let cache = NSCache<NSString, UIImage>()
+
+    /// GP-0385: Ein Kamerafoto zeigt den ganzen Teller im Kreis der Kamera. Als Stück zählt nur das Essen in seiner Mitte, ohne
+    /// Tellerrand und Tisch. Quadratische Bilder sind schon zugeschnitten.
+    static func zoom(_ size: CGSize) -> CGFloat {
+        guard size.width > 0, size.height > 0 else { return 1 }
+        return abs(size.width / size.height - 1) < 0.02 ? 1 : 1.42
+    }
 
     /// Für den großen Teller. Der Schlüssel enthält die Größe der Datei, damit ein ausgetauschtes Foto neu gerechnet wird.
     static func image(id: UUID, data: Data?) -> UIImage? {

@@ -55,7 +55,7 @@ struct Z2CalendarPanel: View {
     @Binding var anchor: Date
     /// GP-0298: auf „Heute“ ohne Umschalter; Monat wechseln mit Dreiecken, Überschrift antippen öffnet das Jahr.
     var inline: Bool = false
-    /// GP-0374: Wertung und kleine Teller je Tag (`NewTodayView`); `nil` = nur Punkte für „eingetragen“ wie bisher.
+    /// GP-0374: Wertung und Füllstand je Tag (`NewTodayView`); `nil` = nur Punkte für „eingetragen“ wie bisher.
     var marks: (([Date], Bool) -> [Date: Z2DayMark])? = nil
     /// GP-0378: auf „Heute“ steht der Zeitraum schon als Titel der Seite (`periodTitle`), rechts daneben „OK“. Hier bleibt eine
     /// Zeile: die Dreiecke neben „Monat | Jahr“.
@@ -83,7 +83,7 @@ struct Z2CalendarPanel: View {
             switch zoom {
             case .week: weekView
             case .month:
-                if let marks { platesMonth(marks) } else { monthGrid(anchor, compact: false) }
+                if let marks { ringsMonth(marks) } else { monthGrid(anchor, compact: false) }
             case .year:
                 if let marks { dotsYear(marks) } else if inline { numberedYearView } else { yearView }
             }
@@ -204,7 +204,7 @@ struct Z2CalendarPanel: View {
         onPick(day)
     }
 
-    // MARK: GP-0374 Tage als Teller und Punkte
+    // MARK: GP-0374 Tage als Ringe und Punkte
 
     private func days(of month: Date) -> [Date] { Z2MonthDots.grid(month: month, calendar: cal).compactMap { $0 } }
 
@@ -212,13 +212,13 @@ struct Z2CalendarPanel: View {
         Z2LevelLegend.Counts.make(days.map { (date: $0, level: info[cal.startOfDay(for: $0)]?.level) }, calendar: cal)
     }
 
-    /// Monat: je Tag die Zahl und darunter sein kleiner Teller; kommende Tage nur die Zahl.
-    private func platesMonth(_ marks: ([Date], Bool) -> [Date: Z2DayMark]) -> some View {
+    /// Monat (GP-0385): je Tag ein Ring um die Zahl, dazu das Zeichen; kommende Tage nur die Zahl. Fotos zeigt erst der
+    /// angetippte Tag darunter (`Z2CalendarDay`); 31 kleine Fototeller waren nicht zu lesen.
+    private func ringsMonth(_ marks: ([Date], Bool) -> [Date: Z2DayMark]) -> some View {
         let grid: [Date?] = Z2MonthDots.grid(month: anchor, calendar: cal)
         let all: [Date] = grid.compactMap { $0 }
         let info: [Date: Z2DayMark] = marks(all, true)
-        // Oben bündig: Tage ohne Teller stehen auf derselben Höhe wie ihre Nachbarn.
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 0, alignment: .top), count: 7)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
         let sum = counts(all, info)
         return VStack(alignment: .leading, spacing: style.spacing.m) {
             LazyVGrid(columns: columns, spacing: style.spacing.s) {
@@ -230,38 +230,18 @@ struct Z2CalendarPanel: View {
                 }
                 ForEach(Array(grid.enumerated()), id: \.offset) { _, date in
                     if let date {
-                        plateCell(date, info[cal.startOfDay(for: date)])
+                        ringCell(date, info[cal.startOfDay(for: date)])
                     } else {
                         Color.clear.frame(height: 1)
                     }
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            VStack(alignment: .leading, spacing: style.spacing.s) {
-                if sum != Z2LevelLegend.Counts() { Z2LevelLegend(counts: sum) }
-                if Self.hasPlainPiece(info.values) { plainPieceLegend }
-            }
+            if sum != Z2LevelLegend.Counts() { Z2LevelLegend(counts: sum) }
         }
     }
 
-    /// GP-0381: Liegt auf einem der Teller ein Stück ohne Foto? Nur dann wird die blaue Fläche erklärt.
-    static func hasPlainPiece<Marks: Sequence>(_ marks: Marks) -> Bool where Marks.Element == Z2DayMark {
-        marks.contains { mark in
-            mark.plate?.segments.contains { mark.photos[$0.id] == nil } ?? false
-        }
-    }
-
-    private var plainPieceLegend: some View {
-        HStack(spacing: style.spacing.s) {
-            Circle().fill(Z2PlateTone.pieceSmall.color).frame(width: 14, height: 14).accessibilityHidden(true)
-            Text(T("gp381.calendar.plain"))
-                .font(.subheadline)
-                .foregroundColor(style.primaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func plateCell(_ d: Date, _ mark: Z2DayMark?) -> some View {
+    private func ringCell(_ d: Date, _ mark: Z2DayMark?) -> some View {
         let isSelected: Bool = cal.isDate(d, inSameDayAs: selected)
         let selectable: Bool = Z2CalendarZoom.isSelectable(d, today: .now, calendar: cal)
         var label: String = Z2MonthDots.label(date: d, hasEntry: mark?.has == true, calendar: cal)
@@ -271,21 +251,10 @@ struct Z2CalendarPanel: View {
             label += ", " + T(Self.levelKey(level))
         }
         return Button { pick(d) } label: {
-            VStack(spacing: 2) {
-                Text(d.formatted(.dateTime.day()))
-                    .font(.footnote.weight(isSelected ? .semibold : .regular))
-                    .monospacedDigit()
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .foregroundColor(isSelected ? style.accentTint.color
-                                     : (selectable ? style.primaryText.color : style.secondaryText.color))
-                if selectable {
-                    Z2DayPlate(mark: mark, side: 42, isRunning: cal.isDateInToday(d) && mark?.has == true)
-                } else {
-                    Color.clear.frame(width: 42, height: 14)
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .top)
-            .contentShape(Rectangle())
+            Z2DayRing(day: d.formatted(.dateTime.day()), mark: mark, isRunning: cal.isDateInToday(d) && mark?.has == true,
+                      isSelected: isSelected, isFuture: !selectable)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(!selectable)
