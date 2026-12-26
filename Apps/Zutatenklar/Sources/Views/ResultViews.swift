@@ -170,7 +170,8 @@ struct CheckResultContent: View {
                     }
                 }
                 if let previous { previousLine(previous).padding(.top, 14) }
-                MarkedText(words: MarkedWord.split(results), fades: reading.readable != .full, selected: selected, onTap: toggle) { index in
+                MarkedText(words: MarkedWord.split(results), fades: reading.readable != .full, quietDisputed: true,
+                           selected: selected, onTap: toggle) { index in
                     if let item = results.first(where: { $0.index == index }) {
                         IngredientDetail(result: item, diets: profile.diets, onKnowMore: { editing = item },
                                          onLexicon: lexiconAction(for: item), onAsk: isDemo ? nil : { questioning = item })

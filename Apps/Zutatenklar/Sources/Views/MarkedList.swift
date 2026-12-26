@@ -14,6 +14,8 @@ struct MarkedText<Detail: View>: View {
     var fades = false
     /// Nicht gezeigte Zutaten der Kurzform.
     var rest = 0
+    /// Ergebnisseite: „strittig“ ohne eigenen Strich, als graues Feld oder als weißes Feld im Strich der Zutat.
+    var quietDisputed = false
     var selected: Int?
     /// `nil` = nur zum Lesen.
     var onTap: ((Int) -> Void)?
@@ -102,7 +104,7 @@ struct MarkedText<Detail: View>: View {
     /// In kleiner Schrift endet der Strich vor dem Zusatz: Rund um ein weißes Feld bliebe dort nur ein haarfeiner Farbrand.
     private var hasGap: Bool { size > 20 }
 
-    /// „strittig“ steht überall gelb angestrichen da, auch hinter einer Zutat ohne Strich (Aroma). Ist die Zutat rot, beginnt
+    /// „strittig“ steht außer auf der Ergebnisseite (`quietDisputed`) gelb angestrichen da, auch hinter einer Zutat ohne Strich (Aroma). Ist die Zutat rot, beginnt
     /// für das Wort ein eigener Strich. Ein weißes Feld hat nur, was noch fehlt („woher?“).
     private func disputedPiece(_ word: MarkedWord, _ field: String) -> some View {
         let joins = word.marked && word.verdict == .unclear
@@ -123,7 +125,7 @@ struct MarkedText<Detail: View>: View {
 
     @ViewBuilder
     private func fieldPiece(_ word: MarkedWord, _ field: String) -> some View {
-        if field == T("mark.disputed") {
+        if !quietDisputed, field == T("mark.disputed") {
             disputedPiece(word, field)
         } else {
             gapPiece(word, field)
@@ -464,7 +466,7 @@ struct MarkerHero: View {
                     .modifier(HeroStroke(verdict: verdict, font: font, progress: progress, animation: animation(number)))
             }
             if let field, field == T("mark.disputed") {
-                // „strittig“ überall gelb, wie in der Liste.
+                // „strittig“ gelb, wie in Verlauf und Einkaufsliste.
                 Text(field)
                     .foregroundStyle(ZKStyle.onMark)
                     .modifier(HeroStroke(verdict: .unclear, font: font, progress: progress, animation: animation(lines.count)))
