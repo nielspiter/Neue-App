@@ -172,8 +172,8 @@ struct MeView: View {
     }
 
     private func deleteAll() {
-        try? context.delete(model: Space.self)
-        try? context.delete(model: FocusSession.self)
+        try? context.deleteEach(Space.self)
+        try? context.deleteEach(FocusSession.self)
         try? context.save()
         badges.reset()
         reminder = false

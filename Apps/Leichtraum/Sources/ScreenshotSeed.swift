@@ -30,8 +30,8 @@ enum ScreenshotSeed {
     #if DEBUG
     /// Jeder Foto-Start beginnt mit genau denselben Beispieldaten.
     private static func seed(context: ModelContext, badges: BadgeStore) {
-        try? context.delete(model: Space.self)
-        try? context.delete(model: FocusSession.self)
+        try? context.deleteEach(Space.self)
+        try? context.deleteEach(FocusSession.self)
         badges.reset()
         guard let plan = Demo.plan("DemoPlan"), let drawerPlan = Demo.plan("DemoDrawer") else { return }
 
