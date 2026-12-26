@@ -28,7 +28,7 @@
 "tab.profile" = "Ich";
 
 /* Einstieg und Fragen */
-"welcome.photo.a11y" = "Beispiel: eine volle Zimmerecke. Der geschaffte Boden verblasst aus dem Foto.";
+"welcome.photo.a11y" = "Beispiel: eine volle Zimmerecke. Was am Boden lag, verschwindet, der Boden ist frei.";
 "q.welcome.title" = "Was geschafft ist, verschwindet.";
 "q.welcome.sub" = "Ein Foto vom vollen Schrank oder Zimmer. Leichtraum macht kleine Aufgaben daraus, Fach für Fach.";
 "q.goal.title" = "Warum möchtest du ausmisten?";
@@ -52,7 +52,7 @@
 "intro.s1.d" = "Zimmer, Schrank, Schreibtisch oder Keller. Klein anfangen ist erlaubt.";
 "intro.s2" = "Vier Stapel";
 "intro.s2.d" = "Für jedes Ding eine Hilfsfrage und ein Vorschlag. Entscheiden tust du.";
-"intro.s3" = "%d-Minuten-Blöcke";
+"intro.s3" = "Höchstens %d Minuten am Stück";
 "intro.s3.d" = "Uhr starten, Schritte abhaken. Ist die Zeit um, darfst du aufhören.";
 "intro.s4" = "Was geschafft ist, verschwindet";
 "intro.s4.d" = "Fertige Fächer verschwinden aus dem Foto. Am Ende zeigt ein zweites Foto den Unterschied.";

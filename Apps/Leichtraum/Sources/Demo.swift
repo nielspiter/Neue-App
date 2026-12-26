@@ -24,8 +24,11 @@ enum Demo {
         return url.flatMap { try? Data(contentsOf: $0) }
     }
 
-    /// Der Boden der Zimmerecke: Er verblasst auf der ersten Seite.
-    static let floor: Zone? = plan("DemoPlan")?.zones.first
+    /// Die Zimmerecke mit geschafftem Boden, für die erste Seite und den Ablauf: überall das aufgeräumte Foto, nur Regal und Stuhl sind noch voll.
+    static let floorDone: TidyPhoto? = {
+        guard let zones = plan("DemoPlan")?.zones, zones.count > 1, let image = Demo.image(.cornerAfter) else { return nil }
+        return TidyPhoto(image: image, open: zones.dropFirst().map(\.kept))
+    }()
 
     static func plan(_ name: String) -> DeclutterPlan? {
         json(name).flatMap { try? JSONDecoder().decode(DeclutterPlan.self, from: $0) }

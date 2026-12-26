@@ -71,7 +71,7 @@ struct DecisionView: View {
             if let image = PhotoStore.image(space.beforePhoto) {
                 WithCutout(item: item, space: space) { cutout in
                     FocusPhoto(image: image, box: item.box ?? space.zones.first { $0.name == item.zone }?.box, highlights: item.box != nil,
-                               cutout: cutout, height: 240)
+                               cutout: cutout, height: 208)
                 }
                 .id(item.id)
             }
@@ -120,7 +120,7 @@ struct DecisionView: View {
             }
             .foregroundStyle(isYellow ? Style.onYellow : Style.ink)
             .padding(.horizontal, 18)
-            .frame(maxWidth: .infinity, minHeight: 84)
+            .frame(maxWidth: .infinity, minHeight: 78)
             .background(isYellow ? Style.yellow : Style.soft, in: shape)
             .overlay { if isChosen { shape.strokeBorder(Style.ink, lineWidth: 2) } }
             .contentShape(shape)

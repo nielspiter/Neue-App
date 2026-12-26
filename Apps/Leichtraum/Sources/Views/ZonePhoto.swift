@@ -419,18 +419,23 @@ private struct KeptMask: View {
     }
 }
 
-/// Deckt eine Zone über einem `PhotoSlice` des ganzen Fotos ab.
-struct ZoneVeil: View {
-    let image: UIImage
-    let zone: Zone
-    let color: Color
+/// Dasselbe Stück wie `PhotoSlice` des ganzen Fotos: aufgeräumt, davor nur die offenen Zonen wie vorher.
+struct TidySlice: View {
+    let before: UIImage
+    let tidy: TidyPhoto
 
     var body: some View {
-        GeometryReader { geo in
-            ZoneFill(shape: ZoneShape(zone: zone, whole: PhotoCrop(size: image.size).whole(width: geo.size.width)), color: color)
-        }
-        .clipped()
-        .allowsHitTesting(false)
+        PhotoSlice(image: tidy.image)
+            .overlay {
+                PhotoSlice(image: before).mask {
+                    GeometryReader { geo in
+                        let whole = PhotoCrop(size: before.size).whole(width: geo.size.width)
+                        KeptMask(zones: tidy.open, size: whole.size).offset(y: whole.minY)
+                    }
+                }
+            }
+            .clipped()
+            .allowsHitTesting(false)
     }
 }
 

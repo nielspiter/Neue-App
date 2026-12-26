@@ -1,23 +1,24 @@
 import SwiftUI
 import PhotoCore
 
-/// Erste Seite: Der geschaffte Zimmerboden verblasst gerade aus dem Foto. Danach folgen die zwei Fragen.
+/// Erste Seite: Was am Boden lag, verschwindet gerade aus dem Foto, der Boden ist frei. Danach folgen die zwei Fragen.
 struct WelcomePage: View {
     static let key = "leichtraum.welcomed"
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let onNext: () -> Void
-    @State private var floor: Double = 1
+    /// 0 = volles Foto, 1 = Boden aufgeräumt.
+    @State private var tidied: Double = 0
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let image = Demo.image(.cornerBefore) {
                     PhotoSlice(image: image)
-                        .overlay { if let zone = Demo.floor { ZoneVeil(image: image, zone: zone, color: Style.page).opacity(1 - floor) } }
-                    .overlay(alignment: .topTrailing) { PhotoTag(text: T("example")).padding(12) }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(T("welcome.photo.a11y"))
+                        .overlay { if let tidy = Demo.floorDone { TidySlice(before: image, tidy: tidy).opacity(tidied) } }
+                        .overlay(alignment: .topTrailing) { PhotoTag(text: T("example")).padding(12) }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(T("welcome.photo.a11y"))
                 }
                 PageTitle(text: T("q.welcome.title")).padding(.horizontal, Style.gutter).padding(.top, 14)
                 Text(T("q.welcome.sub")).font(.body).foregroundStyle(Style.ink)
@@ -33,7 +34,7 @@ struct WelcomePage: View {
             Button(CoreText.current("common.continue"), action: onNext).buttonStyle(.yellow)
         }
         .onAppear {
-            if reduceMotion { floor = 0.08 } else { withAnimation(.easeInOut(duration: 0.9).delay(0.7)) { floor = 0.08 } }
+            if reduceMotion { tidied = 1 } else { withAnimation(.easeInOut(duration: 0.9).delay(0.7)) { tidied = 1 } }
         }
     }
 }
@@ -87,12 +88,15 @@ struct PlanIntroView: View {
         if let photo { PhotoSlice(image: photo).frame(width: 72) }
     }
 
-    /// Dieselbe Ecke, der Boden ist schon leer.
+    /// Dieselbe Ecke, der Boden ist schon aufgeräumt.
     private var doneCorner: some View {
         slice
-            .overlay { if let photo, let zone = Demo.floor { ZoneVeil(image: photo, zone: zone, color: Style.soft) } }
+            .overlay { if let photo, let tidy = Demo.floorDone { TidySlice(before: photo, tidy: tidy) } }
             .overlay(alignment: .bottom) {
-                Image(systemName: "checkmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Style.ink).padding(.bottom, 9)
+                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Style.onYellow)
+                    .frame(width: 22, height: 22)
+                    .background(.white, in: Circle())
+                    .padding(.bottom, 6)
             }
     }
 

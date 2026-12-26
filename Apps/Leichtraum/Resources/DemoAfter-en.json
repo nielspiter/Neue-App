@@ -4,7 +4,7 @@
  "space": {
   "name": "Bedroom corner",
   "kind": "bedroom",
-  "summary": "The chair is clear, nothing is left on the floor.",
+  "summary": "The chair is tidy, nothing is left on the floor.",
   "hidden_note": ""
  },
  "zones": [],
@@ -12,7 +12,7 @@
  "items": [],
  "changes": [
   "The floor is clear.",
-  "Only a cushion and a blanket are left on the chair.",
+  "Only a shirt and a sweater are left on the chair, folded.",
   "The books on the shelf stand upright again."
  ],
  "storage_tip": "Five minutes once a month: one thing in, one thing out.",

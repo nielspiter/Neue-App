@@ -28,7 +28,7 @@
 "tab.profile" = "Me";
 
 /* Einstieg und Fragen */
-"welcome.photo.a11y" = "Example: a full bedroom corner. The finished floor fades out of the photo.";
+"welcome.photo.a11y" = "Example: a full bedroom corner. What was on the floor disappears, the floor is clear.";
 "q.welcome.title" = "What’s done disappears.";
 "q.welcome.sub" = "One photo of a full wardrobe or room. Leichtraum turns it into small tasks, shelf by shelf.";
 "q.goal.title" = "Why do you want to declutter?";
@@ -52,7 +52,7 @@
 "intro.s1.d" = "Room, wardrobe, desk or basement. Starting small is fine.";
 "intro.s2" = "Four piles";
 "intro.s2.d" = "A helper question and a suggestion for every item. You make the call.";
-"intro.s3" = "%d-minute sessions";
+"intro.s3" = "Up to %d minutes at a time";
 "intro.s3.d" = "Start the timer, tick off the steps. When time is up, you may stop.";
 "intro.s4" = "What’s done disappears";
 "intro.s4.d" = "Finished shelves vanish from the photo. At the end, a second photo shows the difference.";

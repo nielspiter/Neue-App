@@ -126,6 +126,19 @@ final class LeichtraumTests: XCTestCase {
         }
     }
 
+    /// Erste Seite und Ablauf: Der Boden ist aufgeräumt, Regal und Stuhl sind noch voll.
+    @MainActor func testWelcomeShowsTheTidyFloor() throws {
+        let tidy = try XCTUnwrap(Demo.floorDone)
+        XCTAssertEqual(tidy.open.count, 2)
+        // Mitte des Kartons und des grauen Pullovers: nichts davon bleibt stehen.
+        let whole = CGRect(x: 0, y: 0, width: 100, height: 100)
+        for point in [CGPoint(x: 74, y: 82), CGPoint(x: 36, y: 79.6)] {
+            for zone in tidy.open {
+                XCTAssertFalse(ZoneShape(zone: zone, whole: whole).path(in: whole).contains(point), zone.name)
+            }
+        }
+    }
+
     /// Ist das Regal geschafft, endet der Streifen des Stuhls davor.
     func testStripLeavesOutDoneNeighbours() throws {
         let zones = try load("DemoPlan").zones

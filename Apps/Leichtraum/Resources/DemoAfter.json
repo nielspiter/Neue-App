@@ -4,7 +4,7 @@
  "space": {
   "name": "Zimmerecke",
   "kind": "bedroom",
-  "summary": "Der Stuhl ist frei, am Boden liegt nichts mehr.",
+  "summary": "Der Stuhl ist aufgeräumt, am Boden liegt nichts mehr.",
   "hidden_note": ""
  },
  "zones": [],
@@ -12,7 +12,7 @@
  "items": [],
  "changes": [
   "Der Boden ist frei.",
-  "Auf dem Stuhl liegen nur noch Kissen und Decke.",
+  "Auf dem Stuhl liegen nur noch Hemd und Pullover, gefaltet.",
   "Im Regal stehen die Bücher wieder gerade."
  ],
  "storage_tip": "Einmal im Monat fünf Minuten: ein Teil rein, ein Teil raus.",
