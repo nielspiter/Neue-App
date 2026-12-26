@@ -252,7 +252,22 @@ final class Watch {
         return true
     }
 
+    /// Fügt einen eingegebenen Link hinzu. Zurück kommt, was dagegen spricht: kein Link, oder er steht schon in der Liste.
+    func nimmLink(_ text: String) -> String? {
+        if addLink(text) { return nil }
+        return T(PriceRules.normalizedURL(text) == nil ? "add.link.missing" : "shops.known")
+    }
+
+    /// Ein leerer Name geht nur, wenn dafür der Shop dasteht.
+    func kannHeissen(_ text: String) -> Bool { !text.trimmingCharacters(in: .whitespaces).isEmpty || !displayShop.isEmpty }
+
+    func benenne(_ text: String) {
+        if kannHeissen(text) { title = text.trimmingCharacters(in: .whitespaces) }
+    }
+
     func removeLink(_ id: UUID) {
+        // Ohne Produktnamen heißt die Wache wie ihr Shop, auch wenn sein Link gleich weg ist.
+        if title.isEmpty, shop.isEmpty { shop = displayShop }
         links.removeAll { $0.id == id }
         if !links.contains(where: { $0.urlString == urlString }) {
             let next = rankedLinks.first

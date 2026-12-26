@@ -13,6 +13,8 @@ struct ProfileView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.rand) private var rand
     @State private var zeigtDatenblatt = false
+    /// Der Titel ist weggerollt.
+    @State private var weg = false
     var mass = Mass()
 
     /// Ersparnis je Währung; verschiedene Währungen werden nie zusammengezählt.
@@ -32,11 +34,13 @@ struct ProfileView: View {
     }
 
     var body: some View {
+        let kante = rand.top
         NavigationStack {
             ScrollViewReader { scroll in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         Titel(T("tab.me"))
+                            .onGeometryChange(for: Bool.self, of: { $0.frame(in: .global).maxY < kante }) { weg = $0 }
                         gespart
                         IchAbo().padding(.top, 12)
                         einstellungen.padding(.top, 24)
@@ -53,6 +57,7 @@ struct ProfileView: View {
             }
             .tint(Palette.accent)
             .ueberLeiste()
+            .overlay(alignment: .top) { Kopfleiste(titel: T("tab.me"), weg: weg) }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $zeigtDatenblatt) { DataSheetView() }
             .task {

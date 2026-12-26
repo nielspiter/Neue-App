@@ -59,9 +59,8 @@ struct AddWatchView: View {
     /// Was nach der Zustimmung geöffnet wird.
     @State private var afterConsent: (() -> Void)?
     @State private var showLibrary = false
-    /// Wunschpreis im Eingabefenster.
+    /// Das Blatt zum Eintippen des Wunschpreises ist offen.
     @State private var typing = false
-    @State private var entwurf = ""
     /// Liegt etwas in der Zwischenablage? Nur nachsehen, nicht lesen: Sonst fragt iOS nach.
     @State private var canPaste = false
     /// Reiter Link: Das Feld steht statt des Schilds da. Beim Wechsel des Fokus nach einer Meldung bleibt es stehen.
@@ -80,6 +79,11 @@ struct AddWatchView: View {
     private var hasForm: Bool { way == .hand || f.hasDraft }
     /// Nur „Welche Ausführung?“ ist offen: Preis, Versand und Wunschpreis warten.
     private var fragt: Bool { f.fragtAusfuehrung(way) }
+    /// Eine getane Bitte verschwindet, aber erst nach dem Tippen: Sonst rutscht das Preisfeld unter dem Finger weg. Steht statt der
+    /// geholten Seite schon eine andere im Feld, gilt auch die Frage nach der Ausführung nicht mehr.
+    private var zeigtNotiz: Bool {
+        f.zeigtMeldung && !zeigtFeld && !(f.hinweisErledigt && !priceFocused) && !(fragt && f.schritt(way) != .ausfuehrung)
+    }
     /// Reiter Link mit Eingabefeld, bevor eine Seite geholt ist.
     private var zeigtFeld: Bool { way == .link && !f.hasDraft && !working && (linkOffen || !f.link.isEmpty) }
 
@@ -102,7 +106,8 @@ struct AddWatchView: View {
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }
                 Task {
-                    if let data = try? await item.loadTransferable(type: Data.self) { await read(data) }
+                    let geladen = try? await item.loadTransferable(type: Data.self)
+                    if let data = f.bild(geladen) { await read(data) } else { sprichMeldung() }
                     pickerItem = nil
                 }
             }
@@ -136,7 +141,7 @@ struct AddWatchView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     BlattKopf(T("add.title"))
                     Reiter(way: $way) { f.message = "" }.padding(.top, 8)
-                    if f.zeigtMeldung, !zeigtFeld { notice.padding(.top, 16) }
+                    if zeigtNotiz { notice.padding(.top, 16) }
                 }
                 .hoehe($kopfHoch)
                 if hasForm {
@@ -157,7 +162,7 @@ struct AddWatchView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(f.message.isEmpty ? T("status.error.variants") : f.message).schrift(fragt ? .text : .neben, .medium)
                 .foregroundStyle(f.messageIsNote || f.message.isEmpty ? Palette.ink : Palette.up).fixedSize(horizontal: false, vertical: true)
-            // Ist das die einzige Frage, steht sie unten als voller Knopf.
+            // Ist das die einzige Frage, stehen die Ausführungen gleich darunter.
             if !f.varianten.isEmpty, !fragt {
                 Handlung(title: T("variant.choose"), action: waehleAusfuehrung).accessibilityIdentifier("chooseVariant")
             }
@@ -165,7 +170,7 @@ struct AddWatchView: View {
         }
     }
 
-    private func waehleAusfuehrung() { variantChoice = VariantChoice(variants: f.varianten) }
+    private func waehleAusfuehrung() { variantChoice = VariantChoice(variants: f.angebot) }
 
     /// Setzt die Schreibmarke ins Preisfeld.
     private func preisVerlangen() { Task { await Fokus.halte($priceFocused) } }
@@ -320,10 +325,10 @@ struct AddWatchView: View {
                 if big, let satz = f.ungeprueft { ungeprueft(satz).padding(.top, 8).padding(.bottom, 16) }
                 // Preis bekannt: den Wunschpreis gleich an der Goldlinie ziehen. Sonst eine einfache Zeile.
                 if let base = f.totalToday { wunsch(base) }
+            } else if f.schritt(way) == .ausfuehrung {
+                VariantenListe(variants: f.varianten, pick: takeVariant).padding(.bottom, 16)
             }
             zeilen.padding(.top, fragt || f.totalToday == nil ? 12 : 0)
-            // Bei sehr großer Schrift nähmen zwei Knöpfe im Fuß dem Formular den Platz.
-            if big, f.abschluss == .linkFehlt, !working { nurMerken.padding(.top, 16) }
         }
     }
 
@@ -343,15 +348,11 @@ struct AddWatchView: View {
         GapLine(current: base, target: ziel, currency: f.currency)
         GoldLine(steps: [.init(date: now, price: base)],
                  target: Binding(get: { ziel }, set: { new in f.setzeWunsch(new.map(\.editable) ?? "") }),
-                 currency: f.currency, now: now, ort: .formular, onType: {
-                     entwurf = f.target
-                     typing = true
-                 }) { EmptyView() }
+                 currency: f.currency, now: now, ort: .formular, onType: { typing = true }) { EmptyView() }
             .padding(.top, 8)
-            .alert(T("detail.target"), isPresented: $typing) {
-                TextField(T("detail.target"), text: $entwurf).keyboardType(.decimalPad)
-                Button(T("action.cancel"), role: .cancel) {}
-                Button(T("action.save")) { f.setzeWunsch(entwurf) }
+            .sheet(isPresented: $typing) {
+                WunschSheet(name: f.title.trimmingCharacters(in: .whitespaces), heute: base, currency: f.currency, bisher: ziel,
+                            vorschlag: PriceRules.suggestedTarget(base)) { neu in f.setzeWunsch(neu.map(\.editable) ?? "") }
             }
     }
 
@@ -364,6 +365,12 @@ struct AddWatchView: View {
                 }
             }
             Formzeile(T("add.product")) { Formfeld(titel: T("add.product"), text: $f.title, platz: T("empty.title")).accessibilityIdentifier("productField") }
+            if let v = f.gewaehlt {
+                Formzeile(T("variant.row")) {
+                    Handlung(title: v.anzeige, stil: .text, weight: .regular, action: waehleAusfuehrung)
+                        .accessibilityLabel(T("variant.row")).accessibilityValue(v.anzeige).accessibilityIdentifier("chosenVariant")
+                }
+            }
             Formzeile(T("add.shop")) { Formfeld(titel: T("add.shop"), text: $f.shop, platz: T("add.optional")) }
             if !fragt {
                 Formzeile(T("add.shipping")) {
@@ -392,14 +399,12 @@ struct AddWatchView: View {
             case .anlegen:
                 BlockButton(title: T("add.save"), action: save).disabled(!f.canSave).accessibilityIdentifier("saveWatch")
             case .ausfuehrung:
-                VStack(spacing: 0) {
-                    BlockButton(title: T("variant.choose"), action: waehleAusfuehrung).accessibilityIdentifier("chooseVariant")
-                    TextKnopf(title: T("add.priceSelf")) {
-                        f.selbst = true
-                        preisVerlangen()
-                    }
-                    .accessibilityIdentifier("ownPrice")
+                // Die Ausführungen stehen im Formular und sind selbst die Knöpfe.
+                TextKnopf(title: T("add.priceSelf")) {
+                    f.selbst = true
+                    preisVerlangen()
                 }
+                .accessibilityIdentifier("ownPrice")
             case .preisFehlt:
                 BlockButton(title: T("detail.manual"), action: preisVerlangen).accessibilityIdentifier("askPrice")
             case .merken:
@@ -414,10 +419,11 @@ struct AddWatchView: View {
                     if zeileFocused, canPaste {
                         PasteBar(onText: linkEinsetzen).accessibilityIdentifier("pasteLink")
                     } else {
-                        BlockButton(title: T("add.linkWatch"), action: linkVerlangen).accessibilityIdentifier("addLinkRow")
+                        BlockButton(title: T(big ? "add.pasteLink" : "add.linkWatch"), flach: big, action: linkVerlangen)
+                            .accessibilityLabel(T("add.linkWatch")).accessibilityIdentifier("addLinkRow")
                     }
                     // Beim Eintippen braucht das Formular den Platz.
-                    if !zeileFocused, !big { nurMerken }
+                    if !zeileFocused { nurMerken }
                 }
             }
         }
@@ -427,7 +433,11 @@ struct AddWatchView: View {
         Text(satz).schrift(.klein).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
     }
 
-    private var nurMerken: some View { TextKnopf(title: T("add.keepOnly"), action: save).disabled(!f.canSave).accessibilityIdentifier("keepOnly") }
+    /// Bei sehr großer Schrift sind beide Knöpfe kurz benannt, damit sie zusammen in den Fuß passen. Vorgelesen wird der ganze Satz.
+    private var nurMerken: some View {
+        TextKnopf(title: T(big ? "add.keepShort" : "add.keepOnly"), action: save).disabled(!f.canSave)
+            .accessibilityLabel(T("add.keepOnly")).accessibilityIdentifier("keepOnly")
+    }
 
     /// Schreibmarke in die Linkzeile. Steht dort etwas, das kein Link ist, sagt die Meldung es.
     private func linkVerlangen() {
@@ -490,7 +500,8 @@ struct AddWatchView: View {
         do {
             let found = try await PriceFetcher().fetch(url)
             f.geholt(found)
-            if found.needsChoice { variantChoice = VariantChoice(variants: found.variants) }
+            // Im Reiter Link stehen die Ausführungen schon auf der Seite, sonst kommen sie als Blatt.
+            if found.needsChoice, !f.fragtAusfuehrung(way) { waehleAusfuehrung() }
             // Einen selbst getippten Preis ersetzt der Preis der neuen Seite: Das muss man lesen können.
             if f.befund.isEmpty, vorher.neueSeite { melde(T("add.newPage"), sichtbar: vorher.eigenerPreis) }
         } catch {
@@ -510,7 +521,11 @@ struct AddWatchView: View {
         return PriceRules.normalizedURL(kurz)?.absoluteString == text ? kurz : text
     }
 
-    private func takeVariant(_ v: PriceParser.Variant) { f.waehle(v) }
+    private func takeVariant(_ v: PriceParser.Variant) {
+        f.waehle(v)
+        Haptics.tick()
+        UIAccessibility.post(notification: .announcement, argument: v.anzeige + ", " + v.price.money(f.currency))
+    }
 
     private func save() {
         guard !working else { return }
@@ -547,6 +562,15 @@ struct AddWatchView: View {
             f.fetchedAt = preis ? now : nil
             f.filled = PageFill(url: "https://shop-a.example/p/1", title: f.title, shop: f.shop, price: f.price)
         }
+        func gefunden(_ varianten: [PriceParser.Variant]) {
+            geholt(preis: false)
+            f.fetchedAt = now
+            f.varianten = varianten
+            f.angebot = varianten
+            f.befund = "variants"
+            // Den Namen hat der Nutzer selbst geschrieben: Die Wahl ersetzt ihn nicht.
+            f.filled.title = ""
+        }
         switch form {
         case "foto": way = .photo
         case "foto-laedt":
@@ -568,7 +592,7 @@ struct AddWatchView: View {
                 showConsent = true
                 Task {
                     // Zwei Blätter übereinander: dieses und die Zustimmung. Schon wenn sie hochfährt, erscheint die Seite dahinter.
-                    await ShotDemo.warteAufFenster(ganzOffen: false) { $0.count >= 2 }
+                    await ShotDemo.warteAufFenster { $0.count >= 2 }
                     wartetAufsFoto = false
                 }
             }
@@ -582,13 +606,15 @@ struct AddWatchView: View {
             zeigeSpaetestens()
             way = .link
             spaeter(noLink)
-        case "link-laedt", "ausfuehrung":
+        case "link-laedt":
             way = .link
             f.link = "https://shop-a.example/p/1"
             working = true
-            if form == "ausfuehrung" {
-                spaeter { variantChoice = VariantChoice(variants: Self.beispielVarianten) }
-            }
+        case "ausfuehrung":
+            // Schon gewählt, noch einmal geöffnet.
+            gefunden(Self.beispielVarianten)
+            f.waehle(Self.beispielVarianten[0])
+            spaeter(waehleAusfuehrung)
         case "link-geholt": geholt(preis: true)
         case "link-anders":
             geholt(preis: true)
@@ -610,14 +636,27 @@ struct AddWatchView: View {
             f.befund = "noPrice"
             way = .photo
         case "ausfuehrung-offen", "ausfuehrung-selbst":
-            geholt(preis: false)
-            f.fetchedAt = now
-            f.varianten = Self.beispielVarianten
-            f.befund = "variants"
+            gefunden(Self.beispielVarianten)
             f.selbst = form == "ausfuehrung-selbst"
+        case "ausfuehrung-viele":
+            let viele: [(String, Double)] = [("128 GB", 289), ("256 GB", 349), ("512 GB", 429)]
+            for (groesse, preis) in viele {
+                for farbe in ["Schwarz", "Weiß", "Blau"] {
+                    let name = farbe + ", " + groesse
+                    f.angebot.append(PriceParser.Variant(key: name, name: name, price: preis, currency: "EUR"))
+                }
+            }
+            gefunden(f.angebot)
+        case "ausfuehrung-gewaehlt":
+            gefunden(Self.beispielVarianten)
+            f.waehle(Self.beispielVarianten[0])
         case "hand":
             way = .hand
             ausgefuellt()
+        case "hand-wunsch":
+            way = .hand
+            ausgefuellt()
+            spaeter { typing = true }
         default: break
         }
     }

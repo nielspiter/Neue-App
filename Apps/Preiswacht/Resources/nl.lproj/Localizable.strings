@@ -105,7 +105,6 @@
 "status.soldOut" = "Momenteel niet leverbaar";
 "target.edit.hint" = "Omhoog of omlaag slepen, tikken om te typen";
 "variant.choose" = "Uitvoering kiezen";
-"variant.title" = "Welke uitvoering?";
 "day.today" = "Vandaag";
 "target.none" = "Nog geen gewenste prijs";
 "price.withShipping" = "incl. %@ verzending";
@@ -279,3 +278,16 @@
 "add.unchecked.variants" = "Zonder gekozen uitvoering controleert LimitBell de prijs niet.";
 "add.unchecked.currency" = "De winkel rekent in %@. Zo kan LimitBell niets vergelijken.";
 "bought.headerBack" = "%@ terug";
+
+/* Runde 13 */
+"target.same" = "Dat is de huidige prijs.";
+"target.below" = "Nu al %@ goedkoper.";
+"target.clear" = "Zonder prijs krijgt u geen melding.";
+"target.remove" = "Prijs verwijderen";
+"target.suggest" = "Leeg geldt het voorstel: %@.";
+"target.suggest.take" = "Voorstel gebruiken";
+"target.zero" = "De prijs moet hoger zijn dan 0.";
+"target.unreadable" = "Dit bedrag is niet leesbaar.";
+"shops.known" = "Deze link staat al in de lijst.";
+"variant.row" = "Uitvoering";
+"add.keepShort" = "Alleen bewaren";

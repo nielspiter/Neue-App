@@ -30,6 +30,7 @@ enum PriceParser {
         var shipping: Double?
         var inStock: Bool?
         var id: String { key }
+        var anzeige: String { name.isEmpty ? key : name }
     }
 
     /// - Parameters:
@@ -277,23 +278,22 @@ enum PriceParser {
     /// Preis aus maschinenlesbaren Shop-Daten: Steht nur ein Punkt darin, ist er immer das Dezimalzeichen („1299.000“ = 1.299).
     static func machineNumber(_ raw: String) -> Double? {
         let s = raw.filter { "0123456789.,".contains($0) }
-        guard !s.contains(","), s.filter({ $0 == "." }).count == 1 else { return number(raw, decimal: nil) }
+        guard !s.contains(","), s.filter({ $0 == "." }).count == 1 else { return number(raw) }
         guard let v = Double(s), v > 0, v < 10_000_000 else { return nil }
         return v
     }
 
     /// Eingabe eines Menschen: „1.299,00 €“, „1,299.00“, „1299“, „19.9“, „0,587“ → Zahl.
-    /// `decimal` ist das Dezimalzeichen der Region, das auch auf der Zifferntastatur steht; `nil` bei Shop-Daten, die keine Region nennen.
-    static func number(_ raw: String, decimal: String? = Locale.current.decimalSeparator) -> Double? {
+    static func number(_ raw: String) -> Double? {
         let s = raw.filter { "0123456789.,".contains($0) }
         guard !s.isEmpty else { return nil }
-        /// Nur ein Zeichen kommt vor. Ohne genau drei Ziffern dahinter trennt es die Nachkommastellen („19,99“). Mit dreien entscheidet
-        /// die Region („1,799“ in Deutschland 1,80, in den USA 1799), außer davor kann gar kein Tausender stehen („0,587“, „1299,000“).
+        /// Nur ein Zeichen kommt vor. Ohne genau drei Ziffern dahinter trennt es die Nachkommastellen („19,99“). Mit dreien trennt es
+        /// Tausender, in jeder Region: Kein Shop nennt drei Nachkommastellen. Außer davor kann kein Tausender stehen („0,587“, „1299,000“).
         func groups(_ mark: Character) -> Bool {
             let parts = s.split(separator: mark, omittingEmptySubsequences: false)
             guard let head = parts.first, parts.last?.count == 3 else { return false }
             if parts.count > 2 { return true }
-            return !head.isEmpty && head.first != "0" && head.count <= 3 && decimal != String(mark)
+            return !head.isEmpty && head.first != "0" && head.count <= 3
         }
         let lastDot = s.lastIndex(of: "."), lastComma = s.lastIndex(of: ",")
         let normalized: String

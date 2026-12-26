@@ -105,7 +105,6 @@
 "status.soldOut" = "Currently unavailable";
 "target.edit.hint" = "Drag up or down, tap to type";
 "variant.choose" = "Choose version";
-"variant.title" = "Which version?";
 "day.today" = "Today";
 "target.none" = "No target price yet";
 "price.withShipping" = "incl. %@ shipping";
@@ -279,3 +278,16 @@
 "add.unchecked.variants" = "LimitBell doesn’t check the price until you choose a version.";
 "add.unchecked.currency" = "The shop uses %@, so LimitBell can’t compare prices.";
 "bought.headerBack" = "%@ back";
+
+/* Runde 13 */
+"target.same" = "That is the current price.";
+"target.below" = "Already %@ below that.";
+"target.clear" = "Without a price there is no notification.";
+"target.remove" = "Remove price";
+"target.suggest" = "If empty, the suggestion applies: %@.";
+"target.suggest.take" = "Use suggestion";
+"target.zero" = "Your price must be above 0.";
+"target.unreadable" = "This amount can’t be read.";
+"shops.known" = "This link is already in the list.";
+"variant.row" = "Version";
+"add.keepShort" = "Just save";

@@ -13,7 +13,11 @@ struct WatchDetailView: View {
     @State private var showManual = false
     @State private var showBought = false
     @State private var input = ""
-    @State private var editing: Edit?
+    @State private var fragtVersand = false
+    @State private var zeigtWunsch = false
+    @State private var zeigtName = false
+    /// Hier wird gerade ein Shop-Link eingetragen.
+    @State private var linkFuer: Watch?
     @State private var range: ChartRange = .all
     @State private var variantChoice: VariantChoice?
     @State private var allShops = false
@@ -32,9 +36,6 @@ struct WatchDetailView: View {
     private var big: Bool { typeSize.isAccessibilitySize }
     private var checking: Bool { Laufend.shared.laeuft([watch]) }
 
-    /// Welcher Betrag gerade im Eingabefenster steht.
-    private enum Edit { case target, shipping, shop }
-
     var body: some View {
         Unterseite(titel: watch.name, wert: kopfWert, rolle: rolleFuersFoto) {
             if watch.isPurchased { kaufTeil } else { wacheTeil }
@@ -49,17 +50,20 @@ struct WatchDetailView: View {
         .task { await oeffneFuersFoto() }
         .opacity(wartetAufsFoto ? 0 : 1)
         .onChange(of: watch.isPurchased) { _, _ in deleted = nil }
-        .alert(editTitle, isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } }), presenting: editing) { what in
-            TextField(editTitle, text: $input).keyboardType(what == .shop ? .URL : .decimalPad)
+        .alert(T("add.shipping"), isPresented: $fragtVersand) {
+            TextField(T("add.shipping"), text: $input).keyboardType(.decimalPad)
             Button(T("action.cancel"), role: .cancel) {}
-            Button(T("action.save")) { saveInput(what) }
+            Button(T("action.save"), action: sichereVersand)
         }
+        .modifier(Behebung(linkFuer: $linkFuer, preisFuer: .constant(nil)))
         .confirmationDialog(T(watch.isPurchased ? "bought.delete" : "watch.delete"), isPresented: $fragtLoeschen, titleVisibility: .visible) {
             Button(T("action.delete"), role: .destructive) { verlasse { context.delete($0) } }
             Button(T("action.cancel"), role: .cancel) {}
         }
         .sheet(isPresented: $showManual) { ManualPriceSheet(watch: watch).onAppear { wartetAufsFoto = false } }
         .sheet(isPresented: $showBought) { BoughtSheet(watch: watch).onAppear { wartetAufsFoto = false } }
+        .sheet(isPresented: $zeigtWunsch) { wunschBlatt.onAppear { wartetAufsFoto = false } }
+        .sheet(isPresented: $zeigtName) { NameSheet(watch: watch).onAppear { wartetAufsFoto = false } }
         .sheet(item: $variantChoice) { choice in
             VariantSheet(variants: choice.variants) { picked in choose(picked, for: choice.link) }
         }
@@ -123,15 +127,16 @@ struct WatchDetailView: View {
     private var bild: some View {
         GoldLine(steps: gezeigt.map { StairGeometry.Step(date: $0.date, price: $0.price + max(0, watch.shipping ?? 0)) },
                  target: Binding(get: { shotTarget ?? watch.targetPrice }, set: { setTarget($0) }), currency: watch.currency, now: now,
-                 ort: .wache, mehr: hatVersandzeile ? 0 : 22, trifft: trifft, before: ShotDemo.dragged ? watch.targetPrice : nil, onType: tippeWunsch) { zeitraum }
+                 ort: .wache, mehr: hatVersandzeile ? 0 : 22, trifft: trifft, before: ShotDemo.dragged ? watch.targetPrice : nil, onType: { zeigtWunsch = true }) { zeitraum }
     }
 
     /// Unter dem Abstand steht etwas zu Versand oder Lieferbarkeit.
     private var hatVersandzeile: Bool { watch.isSoldOut || watch.shipping == 0 || watch.shippingText != nil }
 
-    private func tippeWunsch() {
-        input = watch.targetPrice.map(\.editable) ?? ""
-        editing = .target
+    private var wunschBlatt: some View {
+        WunschSheet(name: watch.name, heute: watch.currentTotal, currency: watch.currency, bisher: watch.targetPrice) { neu in
+            if neu != watch.targetPrice { setTarget(neu) }
+        }
     }
 
     /// „Seit 18. Nov.“: der erste gezeigte Tag, antippen wählt den Zeitraum. Unter drei Messungen gibt es nichts zu wählen.
@@ -277,10 +282,7 @@ struct WatchDetailView: View {
         TextKnopf(title: T("detail.boughtAction")) { showBought = true }.accessibilityIdentifier("markBought")
     }
 
-    private func tippeShop() {
-        input = ""
-        editing = .shop
-    }
+    private func tippeShop() { linkFuer = watch }
 
     /// Der Shop rechnet anders: fragen statt still nichts zu melden.
     private func currencyQuestion(_ code: String) -> some View {
@@ -389,12 +391,20 @@ struct WatchDetailView: View {
 
     // MARK: Angaben
 
-    /// Versand, Währung, weiterer Shop, Löschen.
+    /// Produkt, Versand, Währung, weiterer Shop, Löschen.
     private var details: some View {
         VStack(alignment: .leading, spacing: 0) {
+            Button { zeigtName = true } label: {
+                Zeile(titel: T("add.product")) {
+                    Text(watch.name).schrift(.text).foregroundStyle(Palette.accent).lineLimit(big ? 2 : 1).truncationMode(.tail)
+                        .multilineTextAlignment(.leading)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("productName")
             Button {
                 input = watch.shipping.map(\.editable) ?? ""
-                editing = .shipping
+                fragtVersand = true
             } label: {
                 Zeile(titel: T("add.shipping")) {
                     Text(watch.shipping.map { $0.money(watch.currency) } ?? T("shops.shipping.unknown")).schrift(.text).foregroundStyle(Palette.accent)
@@ -452,24 +462,13 @@ struct WatchDetailView: View {
         switch blatt {
         case "preis": showManual = true
         case "kauf": showBought = true
-        case "wunsch":
-            // Die Seite erscheint erst, wenn das Eingabefenster ganz offen ist: Vorher entsteht kein Foto.
-            tippeWunsch()
-            await ShotDemo.warteAufFenster { $0.last is UIAlertController }
-            wartetAufsFoto = false
+        case "wunsch": zeigtWunsch = true
+        case "name": zeigtName = true
         default: break
         }
     }
 
     // MARK: Ändern
-
-    private var editTitle: String {
-        switch editing {
-        case .shipping: return T("add.shipping")
-        case .shop: return T(Pruefstand.hatLink(watch) ? "shops.add" : "shops.addLink")
-        default: return T("detail.target")
-        }
-    }
 
     private func change(currency code: String) {
         let fresh = watch.shopsLeftCurrency
@@ -478,7 +477,7 @@ struct WatchDetailView: View {
             await WatchService.setCurrency(code, for: watch)
             try? context.save()
             // Neue Währung, neuer Wunschpreis: Der Vorschlag steht schon im Feld.
-            if fresh, watch.targetPrice != nil { tippeWunsch() }
+            if fresh, watch.targetPrice != nil { zeigtWunsch = true }
         }
     }
 
@@ -488,25 +487,13 @@ struct WatchDetailView: View {
         try? context.save()
     }
 
-    private func saveInput(_ what: Edit?) {
-        let blank = input.trimmingCharacters(in: .whitespaces).isEmpty
-        switch what {
-        case .target:
-            if let v = PriceParser.number(input) { setTarget(v) } else if blank { setTarget(nil) }
-        case .shipping:
-            let v = PriceRules.shippingValue(input)
-            guard v != nil || blank else { return }
-            watch.shipping = v
-            watch.shippingFromShop = false
-            watch.notifiedPrice = nil
-            try? context.save()
-        case .shop:
-            if watch.addLink(input) {
-                try? context.save()
-                Task { await checkNow() }
-            }
-        case nil: break
-        }
+    private func sichereVersand() {
+        let v = PriceRules.shippingValue(input)
+        guard v != nil || input.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        watch.shipping = v
+        watch.shippingFromShop = false
+        watch.notifiedPrice = nil
+        try? context.save()
     }
 
     private func checkNow() async {
@@ -609,33 +596,42 @@ struct VariantChoice: Identifiable {
     let variants: [PriceParser.Variant]
 }
 
-/// „Welche Ausführung?“ – die Seite nennt mehrere Preise, der Link sagt nicht, welche gemeint ist. Tippen wählt.
+/// Die Seite nennt mehrere Preise, der Link sagt nicht, welche Ausführung gemeint ist. Tippen wählt.
 struct VariantSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var typeSize
     let variants: [PriceParser.Variant]
     let pick: (PriceParser.Variant) -> Void
 
     var body: some View {
-        KleinesBlatt(titel: T("variant.title")) {
-            VStack(spacing: 0) {
-                ForEach(variants) { v in
-                    Button {
-                        pick(v)
-                        dismiss()
-                    } label: { zeile(v) }
-                        .buttonStyle(.plain)
-                }
-                GaugeRule()
+        KleinesBlatt(titel: T("variant.choose"), kreuz: true) {
+            VariantenListe(variants: variants) { v in
+                pick(v)
+                dismiss()
             }
             .padding(.top, 16)
+        }
+    }
+}
+
+/// Je Ausführung eine Zeile mit Preis, im Blatt und direkt beim Anlegen.
+struct VariantenListe: View {
+    let variants: [PriceParser.Variant]
+    let pick: (PriceParser.Variant) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(variants) { v in
+                Button { pick(v) } label: { zeile(v) }.buttonStyle(.plain).accessibilityIdentifier("variantRow")
+            }
+            GaugeRule()
         }
     }
 
     private func zeile(_ v: PriceParser.Variant) -> some View {
         FlexRow {
             VStack(alignment: .leading, spacing: 0) {
-                Text(v.name.isEmpty ? v.key : v.name).schrift(.text).foregroundStyle(Palette.ink)
+                Text(v.anzeige).schrift(.text).foregroundStyle(Palette.ink)
                 if v.inStock == false { Text(T("status.soldOut")).schrift(.neben).foregroundStyle(Palette.up) }
             }
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
@@ -712,6 +708,119 @@ struct ManualPriceSheet: View {
         }
         Task { await WatchService.notifyIfNeeded(watch, price: v) }
         try? context.save()
+        dismiss()
+    }
+}
+
+/// Wunschpreis eintippen: dasselbe Blatt und dasselbe Preisfeld wie „Preis eintragen“. Der Satz darunter rechnet beim Tippen mit;
+/// geändert wird erst mit dem Knopf.
+struct WunschSheet: View {
+    let name: String
+    /// Preis mit Versand, wie er auf der Seite dahinter steht.
+    let heute: Double?
+    let currency: String
+    let bisher: Double?
+    /// Beim Anlegen: Er gilt, wenn das Feld leer bleibt. Das Blatt liegt dann über einem anderen.
+    var vorschlag: Double?
+    let sichere: (Double?) -> Void
+    @State private var text: String
+    @State private var tippt = false
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(name: String, heute: Double?, currency: String, bisher: Double?, vorschlag: Double? = nil, sichere: @escaping (Double?) -> Void) {
+        self.name = name
+        self.heute = heute
+        self.currency = currency
+        self.bisher = bisher
+        self.vorschlag = vorschlag
+        self.sichere = sichere
+        _text = State(initialValue: ShotDemo.wunsch ?? bisher?.editable ?? "")
+    }
+
+    private var big: Bool { typeSize.isAccessibilitySize }
+
+    /// Name und Preis stehen sonst über dem Blatt. Verdeckt es sie (Anlegen, große Schrift, langer Name), stehen sie noch einmal hier.
+    private var nenntWare: Bool {
+        vorschlag != nil || typeSize >= .xxLarge
+            || Typo.width(name, Stil.titel.normal.size, .semibold) > (Screen.width - 40) * (Screen.isSmall ? 1 : 1.8)
+    }
+
+    var body: some View {
+        let wunsch = Wunsch(text, heute: heute, bisher: bisher, vorschlag: vorschlag)
+        return KleinesBlatt(titel: T("detail.target"), kreuz: vorschlag != nil) {
+            if nenntWare { ware.padding(.top, 2) }
+            PreisFeld(titel: T("detail.target"), text: $text, currency: .constant(currency), fest: true, tippt: $tippt).padding(.top, nenntWare ? 4 : 12)
+            satz(wunsch).padding(.top, 4)
+            BlockButton(title: wunsch.knopf, flach: true) {
+                sichere(wunsch.ziel)
+                dismiss()
+            }
+            .disabled(!wunsch.gueltig)
+            .padding(.top, 16)
+            .accessibilityIdentifier("saveTarget")
+        }
+        .task { await Fokus.halte($tippt) }
+    }
+
+    @ViewBuilder private func satz(_ wunsch: Wunsch) -> some View {
+        if case .fehlt = wunsch.stand {
+            GapLine(current: heute, target: wunsch.ziel, currency: currency)
+        } else if let satz = wunsch.satz(currency) {
+            Text(satz).schrift(.text, wunsch.ziel == nil ? .regular : .semibold).foregroundStyle(wunsch.ziel == nil ? Palette.muted : Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// „Stehleuchte · 76,90 € heute“: Der Name kürzt sich, der Preis nie. Bei sehr großer Schrift untereinander.
+    private var ware: some View {
+        let preis = heute.map { T("bought.nowShort", $0.money(currency)) }
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        return layout {
+            if !name.isEmpty { Text(name).lineLimit(1).truncationMode(.tail) }
+            if let preis { Text(big || name.isEmpty ? preis : " · " + preis).lineLimit(1).layoutPriority(1) }
+        }
+        .schrift(big ? .klein : .neben).foregroundStyle(Palette.muted)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Wie das Produkt heißt. Leer steht dafür der Shop, bis dessen Seite einen Namen nennt.
+struct NameSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    let watch: Watch
+    @State private var name: String
+    @FocusState private var tippt: Bool
+
+    init(watch: Watch) {
+        self.watch = watch
+        _name = State(initialValue: watch.title)
+    }
+
+    var body: some View {
+        KleinesBlatt(titel: T("add.product")) {
+            TextField(T("add.product"), text: $name, prompt: Text(watch.displayShop).foregroundStyle(Palette.placeholder))
+                .submitLabel(.done).onSubmit(save)
+                .focused($tippt)
+                .schrift(.text).foregroundStyle(Palette.ink)
+                .accessibilityIdentifier("productField")
+                .padding(.horizontal, 16)
+                .frame(minHeight: 56)
+                .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).strokeBorder(Palette.line, lineWidth: 1))
+                .padding(.top, 16)
+            BlockButton(title: T("action.save"), flach: true, action: save).disabled(!watch.kannHeissen(name))
+                .padding(.top, 16).accessibilityIdentifier("saveName")
+        }
+        .task { await Fokus.halte($tippt) }
+    }
+
+    private func save() {
+        guard watch.kannHeissen(name) else { return }
+        watch.benenne(name)
+        try? context.save()
+        // Die Erinnerung an die Frist nennt den Namen.
+        if watch.isPurchased { Task { await WatchService.replanDeadlines(context) } }
         dismiss()
     }
 }

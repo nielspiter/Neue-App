@@ -393,7 +393,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(PriceParser.extract(html: page("49.990"))?.price ?? 0, 49.99, accuracy: 0.0001)
         XCTAssertEqual(PriceParser.extract(html: page("1.299,00"))?.price, 1299)
         // Beim Eintippen bleibt der Punkt vor drei Ziffern ein Tausenderpunkt.
-        XCTAssertEqual(PriceParser.number("1.299", decimal: ","), 1299)
+        XCTAssertEqual(PriceParser.number("1.299"), 1299)
     }
 
     // N6: Der letzte Fristtag zählt bis Mitternacht.
@@ -1225,23 +1225,13 @@ final class WirkungTests: XCTestCase {
         XCTAssertFalse(PageFill(url: "https://b.example/p").isPagePrice("", link: "https://b.example/p"), "Seite ohne lesbaren Preis")
     }
 
-    /// O14: Drei Ziffern nach dem einzigen Trennzeichen sind je nach Region Nachkommastellen oder Tausender.
-    func testThreeDigitsFollowTheRegion() {
-        for region in [",", "."] {
-            XCTAssertEqual(PriceParser.number("0,587", decimal: region), 0.587)
-            XCTAssertEqual(PriceParser.number("0.587", decimal: region), 0.587)
-            XCTAssertEqual(PriceParser.number(".587", decimal: region), 0.587)
-            XCTAssertEqual(PriceParser.number("1299,000", decimal: region), 1299)
-            XCTAssertEqual(PriceParser.number("1.299.000", decimal: region), 1_299_000)
-            XCTAssertEqual(PriceParser.number("1.299,00 €", decimal: region), 1299)
-            XCTAssertEqual(PriceParser.number("19,99", decimal: region), 19.99)
-            XCTAssertEqual(PriceParser.number("19.9", decimal: region), 19.9)
+    /// O14, V4: Drei Ziffern nach dem einzigen Trennzeichen sind in jeder Region Tausender, außer davor kann keiner stehen.
+    func testThreeDigitsAreThousands() {
+        for (text, soll) in [("0,587", 0.587), ("0.587", 0.587), (".587", 0.587), ("1299,000", 1299), ("1.299.000", 1_299_000), ("1.299,00 €", 1299),
+                             ("1,299.00", 1299), ("19,99", 19.99), ("19.9", 19.9), ("1,799", 1799), ("1.799", 1799), ("1.299 €", 1299), ("CHF 1’299", 1299),
+                             ("12,999", 12_999), ("1,29", 1.29), ("1.2", 1.2)] {
+            XCTAssertEqual(PriceParser.number(text), soll, text)
         }
-        XCTAssertEqual(PriceParser.number("1,799", decimal: ","), 1.799)
-        XCTAssertEqual(PriceParser.number("1,799", decimal: "."), 1799)
-        XCTAssertEqual(PriceParser.number("1.799", decimal: "."), 1.799)
-        XCTAssertEqual(PriceParser.number("1.799", decimal: ","), 1799)
-        // Shop-Daten kennen keine Region: Drei Ziffern nach einem Komma bleiben Tausender.
         XCTAssertEqual(PriceParser.machineNumber("1,299"), 1299)
         XCTAssertEqual(PriceParser.machineNumber("0,587"), 0.587)
     }

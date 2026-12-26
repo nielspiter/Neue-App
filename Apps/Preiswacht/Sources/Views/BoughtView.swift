@@ -16,7 +16,9 @@ struct BoughtView: View {
     @State private var path: [UUID] = []
     /// Kauf, für den gerade ein Link eingetragen wird.
     @State private var linkFuer: Watch?
+    @State private var preisFuer: Watch?
 
+    private var big: Bool { typeSize.isAccessibilitySize }
     private var bought: [Watch] { Claim.sortiert(all.filter { $0.isPurchased && !$0.archived }, now: now) }
 
     var body: some View {
@@ -31,7 +33,7 @@ struct BoughtView: View {
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showAdd) { BoughtSheet(watch: nil) }
             .modifier(Mitteilungsstand(aus: $notificationsOff))
-            .modifier(Behebung(linkFuer: $linkFuer, preisFuer: .constant(nil)))
+            .modifier(Behebung(linkFuer: $linkFuer, preisFuer: $preisFuer))
             .task { await oeffneFuersFoto() }
         }
     }
@@ -44,7 +46,8 @@ struct BoughtView: View {
                 if Claim.erinnerungFaelltAus(bought, mitteilungenAus: notificationsOff, now: now) {
                     MitteilungenAus(text: T("bought.notif.off")).padding(.top, 12)
                 }
-                KaufKarte(watch: erster, now: now, mehrere: bought.count > 1, erledigt: { erledigt(erster) }, zumLink: { linkFuer = erster })
+                KaufKarte(watch: erster, now: now, mehrere: bought.count > 1, erledigt: { erledigt(erster) }, zumLink: { linkFuer = erster },
+                          behebe: { behebe(erster, $0) })
                     .contextMenu { menu(erster) }
                 if bought.count > 1 { andere.padding(.top, 16) }
                 TextKnopf(title: T("bought.add")) { showAdd = true }
@@ -61,9 +64,17 @@ struct BoughtView: View {
                 NavigationLink(value: w.uuid) { KaufZeile(watch: w, now: now) }
                     .buttonStyle(.plain)
                     .contextMenu { menu(w) }
+                if let stoerung = Claim.stoerung(w, now: now) {
+                    StoerungsZeile(stoerung: stoerung, name: w.name) { behebe(w, stoerung) }.padding(.top, big ? 0 : -6).padding(.bottom, big ? 12 : 8)
+                }
             }
             GaugeRule()
         }
+    }
+
+    private func behebe(_ w: Watch, _ stoerung: Stoerung) {
+        // Die Seite des Kaufs lädt den Shop noch einmal und stellt die Ausführungen zur Wahl.
+        if stoerung == .ausfuehrung { path = [w.uuid] } else { preisFuer = w }
     }
 
     @ViewBuilder private func menu(_ w: Watch) -> some View {
@@ -172,6 +183,12 @@ enum Claim {
 
     /// Ohne Link prüft die App den Kauf nicht. Solange die Frist läuft, ist der Link der nächste Schritt, außer es gibt schon Geld zurückzuholen.
     static func brauchtLink(_ w: Watch, now: Date) -> Bool { w.url == nil && !expired(w, now: now) && !lohnt(w, now: now) }
+
+    /// Warum die App den heutigen Preis nicht selbst findet, solange die Frist läuft. Nach dem fehlenden Link fragt schon der Knopf.
+    static func stoerung(_ w: Watch, now: Date) -> Stoerung? {
+        guard !expired(w, now: now), let stoerung = Pruefstand.stoerung(w), stoerung != .link else { return nil }
+        return stoerung
+    }
 
     /// Unter dem Bild die letzten Messungen, solange nichts zurückzuholen ist. Ohne Link sagt der bezahlte Preis allein nichts Neues.
     static func zeigtVerlauf(_ w: Watch, now: Date) -> Bool {
@@ -301,6 +318,7 @@ struct KaufKarte: View {
     let mehrere: Bool
     let erledigt: () -> Void
     let zumLink: () -> Void
+    let behebe: (Stoerung) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -326,6 +344,9 @@ struct KaufKarte: View {
             }
             .buttonStyle(.plain)
             .padding(.top, big ? 24 : 16)
+            if let stoerung = Claim.stoerung(watch, now: now) {
+                StoerungsZeile(stoerung: stoerung, name: watch.name) { behebe(stoerung) }.padding(.top, big ? 16 : 12)
+            }
             if Claim.expired(watch, now: now) {
                 BlockButton(title: T("bought.done"), action: erledigt).padding(.top, 16).accessibilityIdentifier("archivePurchase")
             } else if Claim.lohnt(watch, now: now) {
