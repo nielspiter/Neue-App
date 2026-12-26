@@ -41,6 +41,8 @@ struct PaperBand: View {
         }
         .frame(width: width, height: height)
         .clipped()
+        // Erst zusammensetzen: Sonst blendet eine Deckkraft von außen Papier, Foto und Ränder einzeln ab, und die Kante des Fotos wird sichtbar.
+        .compositingGroup()
         .accessibilityHidden(true)
     }
 

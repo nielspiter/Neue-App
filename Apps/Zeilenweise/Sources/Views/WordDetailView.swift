@@ -141,7 +141,7 @@ struct WordDetailView: View {
                 .frame(minHeight: StyleMetrics.pill)
                 .background(Ink.hair, in: Capsule())
         } else {
-            Button(T("word.own")) { isOwn = true; isTyping = true }
+            Button { isOwn = true; isTyping = true } label: { Text(T("word.own")).multilineTextAlignment(.leading) }
                 .font(Typo.bold(17, .headline)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
         }
     }
