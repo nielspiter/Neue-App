@@ -35,7 +35,7 @@
 "demo.parcel2" = "Packstation 105";
 "demo.parking" = "Parkschein Altstadt";
 "demo.table" = "Tisch 19:30, Trattoria";
-"demo.tracking" = "Sendung 00340 …7781";
+"demo.tracking" = "Paket abholbereit, Abholcode 7731";
 "demo.train" = "Zug Wien → Graz";
 "demo.v.beach" = "Segelboot in der Bucht";
 "demo.v.bike" = "Das blaue Rad";
@@ -57,7 +57,7 @@
 "kern.delete.message" = "Gelöscht werden Bilanz, gelesene Screenshots, letzte Durchsicht, Behaltenes und Vorgemerktes, Sprache und Erinnerung. Es bleiben: der Gratis-Zähler dieses Monats, deine Fotos und dein Abo.";
 "kern.demoMode" = "Alle Auswertungen laufen auf dem iPhone.";
 "kern.noFree" = "Löschen: 150 Bilder im Monat gratis";
-"kern.paywall.free" = "Ohne Abo: Durchsicht immer gratis, Löschen bis 150 Bilder im Monat.";
+"kern.paywall.free" = "Gratis bleibt: ansehen und 150 Bilder im Monat löschen.";
 "kern.privacy.body" = "Kein Konto, keine Cloud, kein Server von uns. Texterkennung, Schärfe, Gesichter und Ähnlichkeit berechnet die Bilderkennung von %@ direkt auf diesem iPhone. Nur hier gespeichert werden Bilanz, Einstellungen, was du behältst oder vormerkst, und aus Screenshots Datum und Titelzeile.";
 "kern.privacy.title" = "Erkennung auf dem iPhone, kein Hochladen";
 "kind.boardingPass" = "Bordkarte";
@@ -249,7 +249,7 @@
 "pay.yearly" = "Im Jahr";
 "pay.monthly" = "Im Monat";
 "pay.perMonth" = "%@ im Monat";
-"pay.fine" = "Verlängert sich automatisch. Kündigen geht jederzeit bei Apple, spätestens 24\U00A0Stunden vor Ablauf.";
+"pay.fine" = "Verlängert sich automatisch. Kündbar bei Apple bis 24\U00A0Stunden vor Ablauf.";
 "pay.retry" = "Noch einmal versuchen";
 "me.plan.none" = "keins";
 "me.plan.on" = "aktiv";
@@ -317,4 +317,4 @@
 "gone.photos.one" = "1 Bild gelöscht";
 "gone.mixed" = "%d Bilder und Videos gelöscht";
 "gone.mixed.one" = "1 Bild oder Video gelöscht";
-"band.note" = "Der Balken teilt die Summe nach Speicherplatz auf: Jeder Ton steht auch vor der Zeile seines Bereichs. In den Listen ist jeder Strich ein Bild: Rot kann weg, Schwarz bleibt, kurz und grau ist noch offen. Bei sehr vielen Bildern steht ein Strich für mehrere.";
+"band.note" = "Der Balken teilt die Summe nach Speicherplatz auf: Jeder Ton steht auch vor der Zeile seines Bereichs. Tippe einen Abschnitt an, um seine Bilder zu sehen. In den Listen ist jeder Strich ein Bild: Rot kann weg, Schwarz bleibt, kurz und grau ist noch offen. Bei sehr vielen Bildern steht ein Strich für mehrere.";

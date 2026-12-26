@@ -35,7 +35,7 @@
 "demo.parcel2" = "Taquilla de paquetes 105";
 "demo.parking" = "Ticket de aparcamiento";
 "demo.table" = "Mesa 19:30, trattoria";
-"demo.tracking" = "Envío 00340 …7781";
+"demo.tracking" = "Paquete listo, código de recogida 7731";
 "demo.train" = "Tren Viena → Graz";
 "demo.v.beach" = "Velero en la bahía";
 "demo.v.bike" = "La bici azul";
@@ -57,7 +57,7 @@
 "kern.delete.message" = "Se borran el balance, las capturas leídas, la última revisión, lo conservado y marcado, el idioma y el recordatorio. Se quedan: el contador gratis de este mes, tus fotos y tu suscripción.";
 "kern.demoMode" = "Todo el análisis funciona en el iPhone.";
 "kern.noFree" = "Borrar: 150 fotos al mes gratis";
-"kern.paywall.free" = "Sin suscripción: revisar siempre gratis, hasta 150 fotos borradas al mes.";
+"kern.paywall.free" = "Siempre gratis: revisar y borrar 150 fotos al mes.";
 "kern.privacy.body" = "Sin cuenta, sin nube, sin servidor nuestro. Texto, nitidez, caras y parecido los calcula el análisis de imágenes de %@ en este iPhone. Solo aquí se guardan el balance, los ajustes, lo que conservas o marcas, y la fecha y el título leídos en las capturas.";
 "kern.privacy.title" = "Reconocimiento en el iPhone, sin subir nada";
 "kind.boardingPass" = "Tarjeta de embarque";
@@ -249,7 +249,7 @@
 "pay.yearly" = "Al año";
 "pay.monthly" = "Al mes";
 "pay.perMonth" = "%@ al mes";
-"pay.fine" = "Se renueva automáticamente. Cancela cuando quieras en Apple, como mínimo 24\U00A0horas antes del final.";
+"pay.fine" = "Se renueva automáticamente. Cancela en Apple hasta 24\U00A0horas antes del final.";
 "pay.retry" = "Intentar de nuevo";
 "me.plan.none" = "ninguna";
 "me.plan.on" = "activa";
@@ -317,4 +317,4 @@
 "gone.photos.one" = "1 foto eliminada";
 "gone.mixed" = "%d fotos y vídeos eliminados";
 "gone.mixed.one" = "1 foto o vídeo eliminado";
-"band.note" = "La barra reparte el total según el espacio: cada tono aparece también delante de su fila. En las listas, cada raya es una foto: rojo puede irse, negro se queda, corta y gris aún está por decidir. Si hay muchísimas, una raya representa varias.";
+"band.note" = "La barra reparte el total según el espacio: cada tono aparece también delante de su fila. Toca un tramo para ver sus fotos. En las listas, cada raya es una foto: rojo puede irse, negro se queda, corta y gris aún está por decidir. Si hay muchísimas, una raya representa varias.";

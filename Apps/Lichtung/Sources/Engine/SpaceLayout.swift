@@ -166,6 +166,25 @@ enum SpaceLayout {
         }
     }
 
+    /// Tippflächen über den Abschnitten, der größte zuerst. Ein schmaler Abschnitt bekommt bis zu `least` Breite von seinem linken Nachbarn, höchstens
+    /// 40 % davon: So trifft ein Tipp auf die Mitte eines Abschnitts immer ihn selbst. Zusammen bleibt die Breite gleich.
+    static func touchWidths(_ widths: [CGFloat], least: CGFloat = 44) -> [CGFloat] {
+        var result = widths
+        for i in widths.indices.dropFirst() {
+            let missing = max(0, least - widths[i])
+            let given = min(missing, widths[i - 1] * 0.4)
+            result[i - 1] -= given
+            result[i] += given
+        }
+        return result
+    }
+
+    /// Wie viele Striche in eine Länge passen; mehr als nichts zeigt mindestens einen.
+    static func strokeCount(_ length: CGFloat, pitch: CGFloat, stroke: CGFloat) -> Int {
+        guard length > 0, pitch > 0 else { return 0 }
+        return max(1, Int((length - stroke) / pitch) + 1)
+    }
+
     /// Wie viele Striche jedes Bereichs für Gelöschtes stehen, nach Speicherplatz. Was gelöscht ist und was bleibt, zeigt je mindestens einen.
     static func gone(_ parts: [Int], bytes: [Int64], freed: [Int64]) -> [Int] {
         parts.indices.map { i in
@@ -234,6 +253,8 @@ enum PhotoCrop {
     static let center = CGPoint(x: 0.5, y: 0.5)
     /// Screenshots: Das Wichtige steht oben, aber unter der Statusleiste.
     static let screenshot = CGPoint(x: 0.5, y: 0.25)
+    /// Breite zu Höhe einer Vorschau, die ein Ticket ganz zeigt.
+    static let ticket: CGFloat = 100.0 / 130.0
 
     /// Lage des ganzen Bildes im Rahmen. `focus` = Mitte des Motivs, von oben links, 0 bis 1.
     static func place(_ image: CGSize, in frame: CGSize, focus: CGPoint) -> CGRect {

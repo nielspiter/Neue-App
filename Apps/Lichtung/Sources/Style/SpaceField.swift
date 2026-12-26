@@ -8,9 +8,11 @@ struct Tile: View {
     var corners: RectangleCornerRadii? = nil
     /// Geht weg: etwas zurückgenommen (nur in Übersichten).
     var faded = false
+    /// Das ganze Bild zeigen statt eines Ausschnitts.
+    var whole = false
 
     var body: some View {
-        AssetThumb(item: item)
+        AssetThumb(item: item, whole: whole)
             .goesAway(faded)
             .pictureEdge(corners ?? RectangleCornerRadii(topLeading: radius, bottomLeading: radius, bottomTrailing: radius, topTrailing: radius),
                          strong: item.isScreenshot)
@@ -121,7 +123,8 @@ struct SpaceField: View {
     }
 }
 
-/// Die eine große Bildfläche auf dem Start: worum es beim nächsten Schritt geht, mit denselben Zeichen wie dort.
+/// Die eine große Bildfläche auf dem Start: worum es beim nächsten Schritt geht, mit denselben Zeichen wie dort. Screenshots stehen gleich groß
+/// und ganz nebeneinander, Fotos und Videos als ein großes mit zwei kleinen.
 struct NextPicture: View {
     struct Part: Identifiable {
         let item: LibItem
@@ -147,7 +150,20 @@ struct NextPicture: View {
         }
     }
 
+    private var isScreenshots: Bool { !parts.isEmpty && parts.allSatisfy { $0.item.isScreenshot } }
+
     var body: some View {
+        if isScreenshots { screenshots } else { photos }
+    }
+
+    private var screenshots: some View {
+        HStack(spacing: 8) {
+            ForEach(parts) { tile($0, radius: 12, sign: 26, whole: true) }
+        }
+        .frame(height: height)
+    }
+
+    private var photos: some View {
         GeometryReader { geo in
             HStack(spacing: SpaceLayout.gap) {
                 if let first = parts.first {
@@ -164,8 +180,8 @@ struct NextPicture: View {
         .frame(height: height)
     }
 
-    private func tile(_ part: Part, radius: CGFloat, sign: CGFloat) -> some View {
-        Tile(item: part.item, radius: radius)
+    private func tile(_ part: Part, radius: CGFloat, sign: CGFloat, whole: Bool = false) -> some View {
+        Tile(item: part.item, radius: radius, whole: whole)
             .overlay { if part.item.isVideo { PlayMark(size: 22) } }
             .overlay(alignment: .topTrailing) { if let kind = part.sign { Sign(kind: kind, size: sign).padding(8) } }
     }

@@ -125,9 +125,9 @@ struct SaldoPaywall: View {
         VStack(alignment: .leading, spacing: 0) {
             if proposed > 0, let report = store.report {
                 let free = min(proposed, store.freeLeft)
-                let pictures = Array(FieldArea.all(report).flatMap { $0.items.prefix(2) }.prefix(5))
+                let pictures = Array(FieldArea.all(report).flatMap { $0.items.prefix(2) }.prefix(3))
                 HStack(spacing: SpaceLayout.gap) {
-                    ForEach(pictures.indices, id: \.self) { Tile(item: pictures[$0]).frame(maxWidth: .infinity).frame(height: LStyle.fitted(72, least: 48)) }
+                    ForEach(pictures.indices, id: \.self) { Tile(item: pictures[$0]).frame(maxWidth: .infinity).frame(height: LStyle.fitted(64, least: 48)) }
                 }
                 .padding(.bottom, 6)
                 LineRow(title: T("pay.now"), value: T("pay.now.count", free, proposed), strongValue: true, minHeight: 34)

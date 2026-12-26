@@ -27,13 +27,12 @@ struct ExpiredView: View {
                 StrokeBar(marks: (sure + check).map { selected.contains($0.id) ? .goes : .open }).padding(.top, 10)
                 if !sure.isEmpty {
                     SectionHead(title: T("expired.sureHead"), value: Fmt.size(sure.map(\.item))).padding(.top, 14)
-                    // Hoch genug, dass Flug, Name und Nummer im Vorschaubild ganz zu lesen sind.
-                    grid(sure, height: 112).padding(.top, 10)
+                    grid(sure).padding(.top, 10)
                 }
                 if !check.isEmpty {
                     SectionHead(title: T("expired.checkHead"), value: TCount("series.count", check.count)).padding(.top, sure.isEmpty ? 10 : 24)
                     Hint(T("expired.checkWhy")).padding(.top, 2)
-                    grid(check, height: 84).padding(.top, 10)
+                    grid(check).padding(.top, 10)
                 }
                 Hint(T("gesture.hint")).padding(.top, 20)
                 AfterNote()
@@ -62,21 +61,22 @@ struct ExpiredView: View {
         selected = Set(shots.filter(\.isSure).map(\.id))
     }
 
-    @ViewBuilder private func grid(_ shots: [ExpiredShot], height: CGFloat) -> some View {
+    @ViewBuilder private func grid(_ shots: [ExpiredShot]) -> some View {
         if typeSize.isAccessibilitySize {
             LazyVStack(alignment: .leading, spacing: 18) { ForEach(shots) { row($0) } }
         } else {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3), spacing: 14) {
-                ForEach(shots) { cell($0, height: height) }
+                ForEach(shots) { cell($0) }
             }
         }
     }
 
-    private func cell(_ shot: ExpiredShot, height: CGFloat) -> some View {
+    /// Das ganze Ticket samt Strichcode, nichts abgeschnitten.
+    private func cell(_ shot: ExpiredShot) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Tile(item: shot.item, radius: 10)
+            Tile(item: shot.item, radius: 10, whole: true)
+                .aspectRatio(PhotoCrop.ticket, contentMode: .fit)
                 .frame(maxWidth: .infinity)
-                .frame(height: height)
                 .overlay(alignment: .topTrailing) { sign(shot).padding(6) }
             Text(shot.kind.title).lFont(.smallStrong).foregroundStyle(LStyle.fg).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 5)
             Text(shot.shortReason).lFont(.small).foregroundStyle(LStyle.mute).lineLimit(2).minimumScaleFactor(0.8)
@@ -86,7 +86,7 @@ struct ExpiredView: View {
 
     private func row(_ shot: ExpiredShot) -> some View {
         HStack(alignment: .top, spacing: 16) {
-            Tile(item: shot.item, radius: 10).frame(width: 104, height: 132)
+            Tile(item: shot.item, radius: 10, whole: true).frame(width: 104, height: 104 / PhotoCrop.ticket)
             VStack(alignment: .leading, spacing: 2) {
                 Text(shot.kind.title).lFont(.strong).foregroundStyle(LStyle.fg)
                 Text(shot.shortReason).lFont(.body).foregroundStyle(LStyle.mute)

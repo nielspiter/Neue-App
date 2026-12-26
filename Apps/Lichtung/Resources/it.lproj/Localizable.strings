@@ -35,7 +35,7 @@
 "demo.parcel2" = "Locker pacchi 105";
 "demo.parking" = "Biglietto parcheggio centro";
 "demo.table" = "Tavolo 19:30, trattoria";
-"demo.tracking" = "Spedizione 00340 …7781";
+"demo.tracking" = "Pacco pronto, codice di ritiro 7731";
 "demo.train" = "Treno Vienna → Graz";
 "demo.v.beach" = "Barca a vela nella baia";
 "demo.v.bike" = "La bici blu";
@@ -57,7 +57,7 @@
 "kern.delete.message" = "Vengono eliminati bilancio, screenshot letti, ultima revisione, foto tenute e segnate, lingua e promemoria. Restano: il contatore gratis del mese, le tue foto e l’abbonamento.";
 "kern.demoMode" = "Tutte le analisi girano sull’iPhone.";
 "kern.noFree" = "Eliminare: 150 foto al mese gratis";
-"kern.paywall.free" = "Senza abbonamento: revisione sempre gratis, fino a 150 foto eliminate al mese.";
+"kern.paywall.free" = "Sempre gratis: rivedere ed eliminare 150 foto al mese.";
 "kern.privacy.body" = "Nessun account, nessun cloud, nessun nostro server. Testo, nitidezza, volti e somiglianza li calcola l’analisi immagini di %@ su questo iPhone. Salvati solo qui: bilancio, impostazioni, ciò che tieni o segni, e data e titolo letti negli screenshot.";
 "kern.privacy.title" = "Riconoscimento sull’iPhone, nessun caricamento";
 "kind.boardingPass" = "Carta d’imbarco";
@@ -249,7 +249,7 @@
 "pay.yearly" = "All’anno";
 "pay.monthly" = "Al mese";
 "pay.perMonth" = "%@ al mese";
-"pay.fine" = "Si rinnova automaticamente. Disdici quando vuoi da Apple, almeno 24\U00A0ore prima della scadenza.";
+"pay.fine" = "Si rinnova automaticamente. Disdici da Apple fino a 24\U00A0ore prima della scadenza.";
 "pay.retry" = "Riprova";
 "me.plan.none" = "nessuno";
 "me.plan.on" = "attivo";
@@ -317,4 +317,4 @@
 "gone.photos.one" = "1 foto eliminata";
 "gone.mixed" = "%d foto e video eliminati";
 "gone.mixed.one" = "1 foto o video eliminato";
-"band.note" = "La barra divide il totale in base allo spazio: ogni tono compare anche davanti alla sua riga. Negli elenchi ogni trattino è una foto: rosso può andare, nero resta, corto e grigio è ancora da decidere. Se sono tantissime, un trattino ne rappresenta diverse.";
+"band.note" = "La barra divide il totale in base allo spazio: ogni tono compare anche davanti alla sua riga. Tocca una parte per vedere le sue foto. Negli elenchi ogni trattino è una foto: rosso può andare, nero resta, corto e grigio è ancora da decidere. Se sono tantissime, un trattino ne rappresenta diverse.";

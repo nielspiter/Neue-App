@@ -35,7 +35,7 @@
 "demo.parcel2" = "Paczkomat 105";
 "demo.parking" = "Bilet parkingowy Stare Miasto";
 "demo.table" = "Stolik 19:30, trattoria";
-"demo.tracking" = "Przesyłka 00340 …7781";
+"demo.tracking" = "Paczka do odbioru, kod 7731";
 "demo.train" = "Pociąg Wiedeń → Graz";
 "demo.v.beach" = "Żaglówka w zatoce";
 "demo.v.bike" = "Niebieski rower";
@@ -57,7 +57,7 @@
 "kern.delete.message" = "Usunięte zostaną: bilans, odczytane zrzuty, ostatni przegląd, zdjęcia zostawione i zaznaczone, język i przypomnienie. Zostają: licznik darmowych usunięć w tym miesiącu, zdjęcia i subskrypcja.";
 "kern.demoMode" = "Cała analiza działa na iPhonie.";
 "kern.noFree" = "Usuwanie: 150 zdjęć miesięcznie za darmo";
-"kern.paywall.free" = "Bez subskrypcji: przegląd zawsze za darmo, do 150 usuniętych zdjęć miesięcznie.";
+"kern.paywall.free" = "Zawsze za darmo: przegląd i usuwanie 150 zdjęć miesięcznie.";
 "kern.privacy.body" = "Bez konta, bez chmury, bez naszego serwera. Tekst, ostrość, twarze i podobieństwo liczy analiza obrazu %@ na tym iPhonie. Tylko tutaj zapisywane są: bilans, ustawienia, to, co zostawiasz lub zaznaczasz, oraz data i tytuł ze zrzutów.";
 "kern.privacy.title" = "Rozpoznawanie na iPhonie, bez wysyłania";
 "kind.boardingPass" = "Karta pokładowa";
@@ -249,7 +249,7 @@
 "pay.yearly" = "Rocznie";
 "pay.monthly" = "Miesięcznie";
 "pay.perMonth" = "%@ miesięcznie";
-"pay.fine" = "Odnawia się automatycznie. Zrezygnujesz w każdej chwili w Apple, najpóźniej 24\U00A0godziny przed końcem.";
+"pay.fine" = "Odnawia się automatycznie. Zrezygnujesz w Apple do 24\U00A0godzin przed końcem.";
 "pay.retry" = "Spróbuj ponownie";
 "me.plan.none" = "brak";
 "me.plan.on" = "aktywna";
@@ -317,4 +317,4 @@
 "gone.photos.one" = "Usunięte zdjęcia: 1";
 "gone.mixed" = "Usunięte zdjęcia i filmy: %d";
 "gone.mixed.one" = "Usunięte zdjęcia i filmy: 1";
-"band.note" = "Pasek dzieli sumę według zajętego miejsca: każdy odcień widać też przed jego wierszem. Na listach każda kreska to jedno zdjęcie: czerwona może zniknąć, czarna zostaje, krótka i szara czeka na decyzję. Przy bardzo wielu zdjęciach jedna kreska oznacza kilka.";
+"band.note" = "Pasek dzieli sumę według zajętego miejsca: każdy odcień widać też przed jego wierszem. Stuknij część paska, aby zobaczyć jej zdjęcia. Na listach każda kreska to jedno zdjęcie: czerwona może zniknąć, czarna zostaje, krótka i szara czeka na decyzję. Przy bardzo wielu zdjęciach jedna kreska oznacza kilka.";

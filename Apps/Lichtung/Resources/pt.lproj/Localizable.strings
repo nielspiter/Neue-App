@@ -35,7 +35,7 @@
 "demo.parcel2" = "Cacifo de encomendas 105";
 "demo.parking" = "Talão de estacionamento";
 "demo.table" = "Mesa 19:30, trattoria";
-"demo.tracking" = "Envio 00340 …7781";
+"demo.tracking" = "Encomenda pronta, código 7731";
 "demo.train" = "Comboio Viena → Graz";
 "demo.v.beach" = "Veleiro na baía";
 "demo.v.bike" = "A bicicleta azul";
@@ -57,7 +57,7 @@
 "kern.delete.message" = "São apagados o balanço, as capturas lidas, a última revisão, o que mantiveste e marcaste, o idioma e o lembrete. Ficam: o contador grátis deste mês, as tuas fotos e a assinatura.";
 "kern.demoMode" = "Toda a análise corre no iPhone.";
 "kern.noFree" = "Apagar: 150 fotos por mês grátis";
-"kern.paywall.free" = "Sem assinatura: ver sempre grátis, até 150 fotos apagadas por mês.";
+"kern.paywall.free" = "Sempre grátis: ver e apagar 150 fotos por mês.";
 "kern.privacy.body" = "Sem conta, sem nuvem, sem servidor nosso. Texto, nitidez, rostos e semelhança são calculados pela análise de imagens da %@ neste iPhone. Guardados só aqui: balanço, definições, o que manténs ou marcas, e a data e o título lidos nas capturas.";
 "kern.privacy.title" = "Reconhecimento no iPhone, sem envios";
 "kind.boardingPass" = "Cartão de embarque";
@@ -249,7 +249,7 @@
 "pay.yearly" = "Por ano";
 "pay.monthly" = "Por mês";
 "pay.perMonth" = "%@ por mês";
-"pay.fine" = "Renova-se automaticamente. Cancela quando quiseres na Apple, o mais tardar 24\U00A0horas antes do fim.";
+"pay.fine" = "Renova-se automaticamente. Cancela na Apple até 24\U00A0horas antes do fim.";
 "pay.retry" = "Tentar de novo";
 "me.plan.none" = "nenhuma";
 "me.plan.on" = "ativa";
@@ -317,4 +317,4 @@
 "gone.photos.one" = "1 foto apagada";
 "gone.mixed" = "%d fotos e vídeos apagados";
 "gone.mixed.one" = "1 foto ou vídeo apagado";
-"band.note" = "A barra divide a soma pelo espaço ocupado: cada tom aparece também antes da sua linha. Nas listas, cada traço é uma foto: vermelho pode sair, preto fica, curto e cinzento está por decidir. Se forem muitas, um traço representa várias.";
+"band.note" = "A barra divide a soma pelo espaço ocupado: cada tom aparece também antes da sua linha. Toca numa parte para ver as suas fotos. Nas listas, cada traço é uma foto: vermelho pode sair, preto fica, curto e cinzento está por decidir. Se forem muitas, um traço representa várias.";

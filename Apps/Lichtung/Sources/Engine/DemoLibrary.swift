@@ -102,7 +102,7 @@ enum DemoLibrary {
             ("STADTHALLE 12.5.", T("demo.concert"), "Stadthalle Wien\nKonzert Ticket\nEinlass # 19:00\nReihe 7 Platz 12", date(year, 5, 12), 3_000),
             ("CODE 482913", T("demo.code"), "Ihr Bestätigungscode lautet 482913", inPass(4), 400),
             ("PAKETSHOP 418-22", T("demo.parcel"), "Paketshop\nAbholcode 418-22\nabholbereit bis #", date(year, 11, 23), 900),
-            ("SENDUNG 00340", T("demo.tracking"), "Sendungsnummer 00340\nAbholung bis #", date(year, 11, 14), 1_100),
+            ("SENDUNG 7731", T("demo.tracking"), "Paketshop\nAbholcode 7731\nabholbereit bis #", date(year, 11, 14), 1_100),
             ("TISCH 19:30", T("demo.table"), "Trattoria\nReservierung für 2\nTisch am # 19:30", date(year, 11, 14), 1_000),
             ("HOTEL BERGEN", T("demo.hotel"), "Hotel Bergen\nReservierung\nAbreise #", date(year, 11, 6), 1_400),
             ("GUTSCHEIN -20 %", T("demo.voucher"), "Gutschein Buchhandlung\n20 % Rabatt\neinlösbar bis #", date(year, 10, 31), 1_300),

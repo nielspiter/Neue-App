@@ -23,14 +23,16 @@ extension View {
     }
 }
 
-/// Start: die große Zahl, darunter das Band, das sie nach Speicherplatz teilt, eine große Bildfläche für den nächsten Schritt und je Bereich eine
-/// ruhige Zeile, der größte Posten oben. Große Videos zählen nicht zur großen Zahl und haben darum keinen Ton aus dem Band.
+/// Start: die große Zahl, darunter das hohe Band, das sie nach Speicherplatz teilt. Antippen wählt einen Bereich: Bildfläche und Hauptknopf
+/// wechseln mit. Darunter je Bereich eine ruhige Zeile, der größte Posten oben. Große Videos zählen nicht zur großen Zahl und haben darum keinen Ton aus dem Band.
 struct StartView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var path: [StartRoute]
     @State private var showsInfo = false
+    /// Im Band gewählter Bereich; ohne Wahl gilt der Vorschlag aus `primary`.
+    @State private var picked: AreaKind?
     let onPass: () -> Void
 
     var body: some View {
@@ -75,8 +77,10 @@ struct StartView: View {
         return result
     }
 
-    /// Beschriftung und Ziel des einen Hauptknopfs: was im Fragebogen gewählt wurde, sonst der größte Bereich.
-    static func primary(_ report: LibraryReport, goal: String? = nil) -> (title: String, area: AreaKind)? {
+    /// Beschriftung und Ziel des einen Hauptknopfs: was im Band gewählt ist, sonst was im Fragebogen gewählt wurde, sonst der größte Bereich.
+    static func primary(_ report: LibraryReport, goal: String? = nil, picked: AreaKind? = nil) -> (title: String, area: AreaKind)? {
+        // Ist der gewählte Bereich inzwischen leer, gilt wieder der Vorschlag.
+        if let picked, report.bytes(picked) > 0 { return (T("start.review.\(picked.rawValue)"), picked) }
         let wanted: AreaKind? = {
             switch goal {
             case "screenshots": return report.bytes(.expired) > 0 ? .expired : .oldScreenshots
@@ -101,7 +105,7 @@ struct StartView: View {
     // MARK: Seite
 
     private func page(_ report: LibraryReport) -> some View {
-        let primary = Self.primary(report, goal: OnboardingStore.load()["goal"])
+        let primary = Self.primary(report, goal: OnboardingStore.load()["goal"], picked: picked)
         let foot = Button {
             if let primary { open(primary.area) } else { onPass() }
         } label: {
@@ -150,21 +154,24 @@ struct StartView: View {
         let main = onlyVideos ? report.sum(.videos) : report.proposed
         // Hat der nächste Schritt noch keinen Betrag („8 zum Prüfen“), zeigt die Bildfläche die Videos.
         let shown: AreaKind? = report.bytes(next) > 0 ? next : (onlyVideos ? .videos : nil)
-        let counted = Self.rows(report).filter { report.bytes($0) > 0 }
+        let parts = Self.bandParts(report)
+        let photos: Int = parts.reduce(0) { $0 + $1.count }
+        let canGo: String = T("start.canGo") + ", " + count(photos)
+        let selected: Int? = parts.firstIndex { $0.area == shown }
         BigNumber(bytes: main.bytes, isEstimate: main.isEstimate)
             .padding(.top, 6)
             .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
-        infoButton(onlyVideos ? T("start.onlyVideos") : T("start.canGo") + ", " + count(report))
-        if !counted.isEmpty {
-            SpaceBand(bytes: counted.map { report.bytes($0) }, height: typeSize.isAccessibilitySize ? 34 : 26) {
-                if counted.indices.contains($0) { open(counted[$0]) }
-            }
-            .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
+        infoButton(onlyVideos ? T("start.onlyVideos") : canGo)
+        if !parts.isEmpty {
+            GroupBand(parts: parts, selected: selected, height: LStyle.fitted(76, least: 64)) { picked = $0 }
+                .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
         }
         if let shown {
             Button { open(shown) } label: {
                 VStack(spacing: 0) {
-                    NextPicture(parts: NextPicture.parts(shown, report), height: typeSize.isAccessibilitySize ? 150 : LStyle.fitted(156, least: 124))
+                    NextPicture(parts: NextPicture.parts(shown, report), height: LStyle.fitted(124, least: 108))
+                        // Neuer Bereich, neue Bilder: nie kurz das alte Bild unter dem neuen Namen.
+                        .id(shown)
                     row(shown, report, isNext: true)
                 }
                 .contentShape(Rectangle())
@@ -173,7 +180,7 @@ struct StartView: View {
             .accessibilityElement(children: .combine)
             .accessibilityHint(AreaText.detail(shown, report))
             .accessibilityIdentifier("start.area.\(shown.rawValue)")
-            .padding(.top, 18)
+            .padding(.top, 12)
         }
         ForEach(Self.others(report, next: shown), id: \.self) { area in
             ThinRule()
@@ -241,13 +248,20 @@ struct StartView: View {
     private var videoNote: some View { Text(T("videos.pick")).lFont(.small).foregroundStyle(LStyle.mute) }
 
     /// „386 Bilder“; beginnt die Sprache mit dem Wort („zdjęcia: 386“), steht es mitten im Satz klein.
-    private func count(_ report: LibraryReport) -> String {
-        let text = TCount("series.count", photoCount(report))
+    private func count(_ photos: Int) -> String {
+        let text = TCount("series.count", photos)
         return text.prefix(1).lowercased() + text.dropFirst()
     }
 
-    private func photoCount(_ report: LibraryReport) -> Int {
-        FieldArea.all(report).compactMap { AreaKind(rawValue: $0.id) }.reduce(0) { $0 + report.photos($1).count }
+    /// Die Bereiche des Bands: alle mit Betrag, der größte zuerst.
+    static func bandParts(_ report: LibraryReport) -> [GroupBand.Part] {
+        let sums = amounts(report)
+        return rows(report).compactMap { area in
+            let photos = report.photos(area)
+            let bytes = ByteSum(photos).bytes
+            guard bytes > 0, let sum = sums[area] else { return nil }
+            return GroupBand.Part(area: area, count: photos.count, bytes: bytes, sum: Fmt.size(sum))
+        }
     }
 
     private func infoButton(_ title: String) -> some View {

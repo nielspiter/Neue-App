@@ -35,7 +35,7 @@
 "demo.parcel2" = "Pakketautomaat 105";
 "demo.parking" = "Parkeerkaart binnenstad";
 "demo.table" = "Tafel 19:30, trattoria";
-"demo.tracking" = "Zending 00340 …7781";
+"demo.tracking" = "Pakket klaar, afhaalcode 7731";
 "demo.train" = "Trein Wenen → Graz";
 "demo.v.beach" = "Zeilboot in de baai";
 "demo.v.bike" = "De blauwe fiets";
@@ -57,7 +57,7 @@
 "kern.delete.message" = "Gewist worden balans, gelezen screenshots, laatste controle, gehouden en gemarkeerde foto’s, taal en herinnering. Wat blijft: de gratis teller van deze maand, je foto’s en je abonnement.";
 "kern.demoMode" = "Alle analyse draait op de iPhone.";
 "kern.noFree" = "Verwijderen: 150 foto’s per maand gratis";
-"kern.paywall.free" = "Zonder abonnement: bekijken altijd gratis, tot 150 foto’s per maand verwijderen.";
+"kern.paywall.free" = "Altijd gratis: bekijken en 150 foto’s per maand verwijderen.";
 "kern.privacy.body" = "Geen account, geen cloud, geen server van ons. Tekst, scherpte, gezichten en gelijkenis berekent de beeldanalyse van %@ op deze iPhone. Alleen hier bewaard: balans, instellingen, wat je houdt of markeert, en datum en titelregel uit screenshots.";
 "kern.privacy.title" = "Herkenning op de iPhone, geen uploads";
 "kind.boardingPass" = "Instapkaart";
@@ -249,7 +249,7 @@
 "pay.yearly" = "Per jaar";
 "pay.monthly" = "Per maand";
 "pay.perMonth" = "%@ per maand";
-"pay.fine" = "Wordt automatisch verlengd. Opzeggen kan altijd bij Apple, uiterlijk 24\U00A0uur voor het einde.";
+"pay.fine" = "Wordt automatisch verlengd. Opzeggen bij Apple tot 24\U00A0uur voor het einde.";
 "pay.retry" = "Opnieuw proberen";
 "me.plan.none" = "geen";
 "me.plan.on" = "actief";
@@ -317,4 +317,4 @@
 "gone.photos.one" = "1 foto verwijderd";
 "gone.mixed" = "%d foto’s en video’s verwijderd";
 "gone.mixed.one" = "1 foto of video verwijderd";
-"band.note" = "De balk verdeelt het totaal naar opslagruimte: elke tint staat ook voor zijn regel. In de lijsten is elk streepje een foto: rood kan weg, zwart blijft, kort en grijs is nog open. Bij heel veel foto’s staat één streepje voor meerdere.";
+"band.note" = "De balk verdeelt het totaal naar opslagruimte: elke tint staat ook voor zijn regel. Tik op een deel om de foto’s te zien. In de lijsten is elk streepje een foto: rood kan weg, zwart blijft, kort en grijs is nog open. Bij heel veel foto’s staat één streepje voor meerdere.";

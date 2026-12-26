@@ -3,20 +3,22 @@ import UIKit
 
 /// Gezeichneter Beispiel-Screenshot mit erfundenen Angaben, ohne echte Marken und ohne Text in einer bestimmten Sprache. Die Köpfe der Tickets
 /// sind so hoch, dass das runde Zeichen oben rechts ganz darin liegt. Gemalt auf einer Fläche von 100 × 130; ist der
-/// Rahmen schmaler oder flacher, zeigt er den oberen, mittleren Teil. Der erste Teil von `head` sagt, was zu sehen ist.
+/// Rahmen schmaler oder flacher, zeigt er den oberen, mittleren Teil, mit `whole` immer alles. Der erste Teil von `head` sagt, was zu sehen ist.
 struct DemoScreen: View {
     let head: String
+    var whole = false
     private var kind: String { head.split(separator: " ").first.map(String.init) ?? "" }
 
     var body: some View {
         let motif = ["REZEPT": DemoMotif.bread, "STADTHALLE": DemoMotif.concert, "HOTEL": DemoMotif.mountains][kind]
         let photo = motif.flatMap { DemoThumb.photo($0) }
         Canvas { context, size in
-            let scale = max(size.width / 100, size.height / 130)
+            let across = size.width / 100, down = size.height / 130
+            let scale = whole ? min(across, down) : max(across, down)
             var inner = context
             // Auf flachen Streifen rückt bei der Bordkarte die Strecke in die Mitte, statt unten angeschnitten zu sein.
             let visible = size.height / scale
-            let up = head.hasPrefix("OS") && visible < 70 ? max(0, 49 - visible / 2) : 0
+            let up = !whole && head.hasPrefix("OS") && visible < 70 ? max(0, 49 - visible / 2) : 0
             inner.translateBy(x: (size.width - 100 * scale) / 2, y: -up * scale)
             inner.scaleBy(x: scale, y: scale)
             DemoPen(context: inner, photo: photo).draw(head)
@@ -90,8 +92,9 @@ private struct DemoPen {
         case "KINO": cinema()
         case "STADTHALLE": concert()
         case "CODE": oneTimeCode()
-        case "PAKETSHOP", "PACKSTATION": parcel()
-        case "SENDUNG": tracking()
+        case "PAKETSHOP": parcel("418-22")
+        case "PACKSTATION": parcel("4471")
+        case "SENDUNG": arrived()
         case "TISCH": table()
         case "HOTEL": hotel()
         case "GUTSCHEIN": voucher()
@@ -214,23 +217,23 @@ private struct DemoPen {
         bar(10, 90, 42)
     }
 
-    private func parcel() {
+    private func parcel(_ number: String) {
         ground(0xFFFFFF)
         box(-60, 0, 220, 34, 0xF0A92E)
         symbol("shippingbox.fill", 18, 17, 17, 0x12151B)
-        word("418-22", 50, 48, 19, anchor: .center)
+        word(number, 50, 48, 19, anchor: .center)
         bar(26, 62, 48)
         code(31, 80, 3.5)
     }
 
-    private func tracking() {
+    /// Sendung ist angekommen: Verlauf bis zum letzten Punkt, darunter der Abholcode.
+    private func arrived() {
         ground(0xFFFFFF)
-        line([CGPoint(x: 20, y: 26), CGPoint(x: 20, y: 104)], 0x35A06B, 3)
-        for (i, y) in [CGFloat(26), 52, 78, 104].enumerated() {
-            dot(20, y, 5.5, 0x35A06B)
-            bar(34, y - 6, i == 0 ? 32 : 50 - CGFloat(i) * 4, 0x5E6673)
-            bar(34, y + 3, 34)
-        }
+        line([CGPoint(x: 14, y: 36), CGPoint(x: 86, y: 36)], 0x35A06B, 3)
+        for x in [CGFloat(14), 38, 62, 86] { dot(x, 36, 5, 0x35A06B) }
+        word("7731", 50, 58, 19, anchor: .center)
+        bar(26, 71, 48)
+        code(31, 83, 3.5)
     }
 
     private func table() {

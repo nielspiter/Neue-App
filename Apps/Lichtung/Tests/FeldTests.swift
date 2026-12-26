@@ -228,6 +228,49 @@ final class FeldTests: XCTestCase {
         XCTAssertTrue(NextPicture.parts(.series, LibraryReport()).isEmpty)
     }
 
+    /// Im Band gewählt: Bildfläche und Hauptknopf folgen; ein leerer Bereich fällt auf den Vorschlag zurück.
+    @MainActor
+    func testPickedGroupLeads() {
+        let r = DemoLibrary.report()
+        XCTAssertEqual(StartView.primary(r, goal: "series", picked: .duplicates)?.area, .duplicates)
+        XCTAssertEqual(StartView.primary(LibraryReport(), picked: .duplicates)?.area, nil)
+        let parts = StartView.bandParts(r)
+        XCTAssertEqual(parts.map(\.area), [.series, .duplicates, .oldScreenshots, .expired])
+        XCTAssertEqual(parts.map(\.count), [106, 63, 212, 5])
+        XCTAssertEqual(parts.map(\.bytes), parts.map { r.bytes($0.area) })
+    }
+
+    /// Tippflächen: gleiche Breite insgesamt, der schmale Abschnitt wird größer, die Mitte jedes Abschnitts trifft ihn selbst.
+    func testTouchWidths() {
+        let drawn: [CGFloat] = [147, 143, 50, 13]
+        let touch = SpaceLayout.touchWidths(drawn)
+        XCTAssertEqual(touch.reduce(0, +), 353, accuracy: 0.01)
+        XCTAssertGreaterThanOrEqual(touch[3], 32)
+        var a: CGFloat = 0, b: CGFloat = 0
+        for (d, t) in zip(drawn, touch) {
+            let middle = a + d / 2
+            XCTAssertGreaterThan(middle, b)
+            XCTAssertLessThan(middle, b + t)
+            a += d
+            b += t
+        }
+        XCTAssertEqual(SpaceLayout.touchWidths([]), [])
+        XCTAssertEqual(SpaceLayout.touchWidths([353]), [353])
+    }
+
+    func testStrokeCount() {
+        XCTAssertEqual(SpaceLayout.strokeCount(0, pitch: 4.2, stroke: 2.7), 0)
+        XCTAssertEqual(SpaceLayout.strokeCount(3, pitch: 4.2, stroke: 2.7), 1)
+        XCTAssertEqual(SpaceLayout.strokeCount(220, pitch: 4.2, stroke: 2.7), 52)
+    }
+
+    /// Was in den Beispielen „Abholcode“ heißt, hat auch einen.
+    func testDemoPickupCodesAreReal() {
+        let pickups = DemoLibrary.report().expired.filter { $0.kind == .parcelCode }
+        XCTAssertEqual(pickups.count, 3)
+        XCTAssertTrue(pickups.contains { $0.item.demo?.head == "SENDUNG 7731" })
+    }
+
     /// Strichleiste: Zusammengefasst heißt offen, solange eines offen ist, und rot, sobald eines geht.
     func testStrokes() {
         XCTAssertEqual(PassMark.strokes([.stays, .goes, .open], limit: 10), [.stays, .goes, .open])

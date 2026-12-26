@@ -5,6 +5,8 @@ import UIKit
 /// Motiv, damit niemandem der Kopf fehlt.
 struct AssetThumb: View {
     let item: LibItem
+    /// Das ganze Bild zeigen, auch wenn an den Seiten Grund frei bleibt (Tickets).
+    var whole = false
     @State private var thumb: ThumbLoader.Thumb?
     @Environment(\.displayScale) private var displayScale
 
@@ -12,7 +14,11 @@ struct AssetThumb: View {
         GeometryReader { geo in
             ZStack {
                 if let demo = item.demo {
-                    DemoThumb(look: demo, variant: DemoThumb.variant(item.id))
+                    if whole { LStyle.card }
+                    DemoThumb(look: demo, variant: DemoThumb.variant(item.id), whole: whole)
+                } else if let thumb, whole {
+                    LStyle.card
+                    Image(uiImage: thumb.image).resizable().scaledToFit()
                 } else if let thumb {
                     CroppedPhoto(image: thumb.image, focus: thumb.focus, frame: geo.size).clipped()
                 } else {
@@ -51,6 +57,8 @@ struct DemoThumb: View {
     let look: DemoLook
     /// Nummer des Bildes in seiner Serie: eine andere Aufnahme oder, wenn es keine gibt, ein leicht anderer Ausschnitt.
     var variant = 0
+    /// Gilt für gezeichnete Screenshots.
+    var whole = false
 
     private static var cache: [String: UIImage] = [:]
 
@@ -89,7 +97,7 @@ struct DemoThumb: View {
                 }
             }
         } else {
-            DemoScreen(head: look.head)
+            DemoScreen(head: look.head, whole: whole)
         }
     }
 }
