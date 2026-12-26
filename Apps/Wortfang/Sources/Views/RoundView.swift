@@ -589,7 +589,25 @@ struct WahlAufgabe: View {
         case beantwortet(UUID?)
     }
 
-    @State private var stand = Stand.offen
+    @State private var stand: Stand
+
+    init(aufgabe: Uebung, bild: UIImage?, modus: RundenModus, onDone: @escaping (Antwort) -> Void) {
+        self.aufgabe = aufgabe
+        self.bild = bild
+        self.modus = modus
+        self.onDone = onDone
+        var anfang = Stand.offen
+        #if DEBUG
+        // Nur Bildschirmfotos: `-shotAntwort richtig|falsch` zeigt gleich die Rückmeldung. Schon hier und nicht erst beim Erscheinen,
+        // damit der Inhalt nicht wechselt, während sich die Runde noch öffnet (im Bild 03c saß der Kopf 40 Punkte zu tief).
+        switch UserDefaults.standard.string(forKey: "shotAntwort") {
+        case "richtig": anfang = .beantwortet(aufgabe.ziel.id)
+        case "falsch": anfang = .beantwortet(aufgabe.optionen.filter { $0.id != aufgabe.ziel.id }.max { $0.display < $1.display }?.id)
+        default: break
+        }
+        #endif
+        _stand = State(initialValue: anfang)
+    }
 
     private var hoeren: Bool { aufgabe.art == .hoeren }
     private var ziel: WordCard { aufgabe.ziel }
@@ -652,14 +670,6 @@ struct WahlAufgabe: View {
     }
 
     private func beginne() {
-        #if DEBUG
-        // Nur Bildschirmfotos: `-shotAntwort richtig|falsch` zeigt gleich die Rückmeldung.
-        switch UserDefaults.standard.string(forKey: "shotAntwort") {
-        case "richtig": stand = .beantwortet(ziel.id)
-        case "falsch": stand = .beantwortet(aufgabe.optionen.filter { $0.id != ziel.id }.max { $0.display < $1.display }?.id)
-        default: break
-        }
-        #endif
         if hoeren && stand == .offen { sprich() }
     }
 

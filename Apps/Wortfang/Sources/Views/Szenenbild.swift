@@ -323,7 +323,7 @@ struct SzenenFoto: View {
                 ebene(gelegt(feld, rahmen: geo.size, sperre: sperre + (ecke.map { [$0] } ?? [])))
                 if let rest, let ecke {
                     Text(rest)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: restSchrift, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .frame(width: ecke.width, height: ecke.height)
@@ -344,6 +344,9 @@ struct SzenenFoto: View {
 
     // MARK: Außerhalb
 
+    /// Wächst mit den Schildern: 13, bei größter Schrift 21.
+    private var restSchrift: CGFloat { schrift > 20 ? 21 : 13 }
+
     private func restText(_ feld: CGRect, rahmen: CGSize) -> String? {
         guard aussen != .keine, rahmen.width > 0, rahmen.height > 0 else { return nil }
         let gezaehlt = schilder.filter { aussen == .alle || $0.zustand == .leer }
@@ -353,8 +356,8 @@ struct SzenenFoto: View {
 
     /// Die Ecke, in der die Zahl am wenigsten verdeckt; unten rechts zuerst.
     private func restEcke(_ text: String, _ feld: CGRect, rahmen: CGSize) -> CGRect {
-        let font = UIFont.systemFont(ofSize: 13, weight: .semibold)
-        let g = CGSize(width: ceil((text as NSString).size(withAttributes: [.font: font]).width) + 20, height: 28)
+        let font = UIFont.systemFont(ofSize: restSchrift, weight: .semibold)
+        let g = CGSize(width: ceil((text as NSString).size(withAttributes: [.font: font]).width) + 20, height: schrift > 20 ? 38 : 28)
         let rechts = rahmen.width - 8 - g.width, unten = rahmen.height - 8 - g.height
         let ecken = [CGPoint(x: rechts, y: unten), CGPoint(x: 8, y: unten), CGPoint(x: rechts, y: 8), CGPoint(x: 8, y: 8)]
             .map { CGRect(origin: $0, size: g) }

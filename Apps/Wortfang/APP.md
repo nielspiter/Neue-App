@@ -29,7 +29,7 @@ Eine Runde hat höchstens 12 Wörter und wird auf 8 aufgefüllt, soweit Wörter 
 
 ## Fotos vor dem Store
 - Startpaket: zwölf mit KI erzeugte Fotos (Dezember 2026), quer 4:3 (Küche 1,41:1), Lagen am Bild gemessen in `Startlagen.json` ([x, y, Breite, Höhe]).
-  Querformate stehen auf „Heute“ ganz da (`Bildfeld.hoechsteHoehe`).
+  Querformate stehen auf „Heute“ ganz da (`Bildfeld.hoechsteHoehe`); sind es genau zwei, stehen beide groß darunter (`fotoKarten`).
 - Beispielfotos: echt und frei, siehe `BILDNACHWEISE.md`.
 
 ## Wünsche an den Kern

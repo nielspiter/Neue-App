@@ -25,15 +25,20 @@ struct TodayView: View {
         let runde = szenen.filter { stand.fehlen(in: $0) > 0 }
         let vorn = szenen.first { $0.id == gewaehlt } ?? runde.first ?? szenen.first
         let bild = vorn.flatMap { store.bild(for: $0) }
+        // Zwei Querformate (erster Tag): Unter dem ganzen Foto bliebe viel leer, darum stehen beide Fotos der Runde groß darunter.
+        let karten = !gross && !stand.fertig && stand.genug && runde.count == 2
+            && runde.allSatisfy { Bildfeld.hoechsteHoehe(store.bild(for: $0), breite: 390).isFinite }
         return GeometryReader { geo in
             // Querformate stehen ganz da, statt links und rechts angeschnitten zu werden.
             let hoechstens = Bildfeld.hoechsteHoehe(bild, breite: geo.size.width)
+            let hoch: CGFloat = min(max(geo.size.height * 0.47, 260), 340)
+            let mindestens: CGFloat = karten ? hoechstens : (gross ? hoch : 260)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf(stand)
                     if let vorn {
                         foto(vorn, stand: stand)
-                            .frame(minHeight: min(gross ? min(max(geo.size.height * 0.47, 260), 340) : 260, hoechstens),
+                            .frame(minHeight: min(mindestens, hoechstens),
                                    maxHeight: min(gross ? 340 : .infinity, hoechstens))
                     }
                     if gross {
@@ -43,10 +48,12 @@ struct TodayView: View {
                     } else {
                         if stand.fertig || !stand.genug {
                             ruhe(stand).padding(.horizontal, Stil.rand).padding(.top, 16)
+                        } else if karten {
+                            fotoKarten(runde, vorn: vorn, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 14)
                         } else {
                             streifen(runde, vorn: vorn, stand: stand).padding(.top, 12)
                         }
-                        if vorn == nil || hoechstens.isFinite { Spacer(minLength: 0) }
+                        if !karten, vorn == nil || hoechstens.isFinite { Spacer(minLength: 0) }
                         // Das Foto nimmt, was Titel, Streifen und Knopf übrig lassen.
                         knopf(stand).padding(.horizontal, Stil.rand).padding(.top, 24).padding(.bottom, 20)
                     }
@@ -140,6 +147,39 @@ struct TodayView: View {
                 .padding(.horizontal, Stil.rand)
             }
         }
+    }
+
+    /// Zwei Fotos nebeneinander, so hoch wie der Platz bis zum Knopf.
+    private func fotoKarten(_ runde: [SceneEntry], vorn: SceneEntry?, stand: Tagesstand) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            ForEach(runde) { szene in fotoKarte(szene, aktiv: szene.id == vorn?.id, stand: stand) }
+        }
+    }
+
+    private func fotoKarte(_ szene: SceneEntry, aktiv: Bool, stand: Tagesstand) -> some View {
+        let form = RoundedRectangle(cornerRadius: Stil.radiusFoto, style: .continuous)
+        return Button { waehle(szene) } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                SzenenFoto(bild: store.bild(for: szene), ausschnitt: .mitte(CGPoint(x: 0.5, y: 0.42), zoom: 1))
+                    .frame(minHeight: 96, maxHeight: .infinity)
+                    .clipShape(form)
+                    .padding(4)
+                    .overlay(RoundedRectangle(cornerRadius: Stil.radiusFoto + 4, style: .continuous)
+                        .strokeBorder(aktiv ? Stil.tinte : Color.clear, lineWidth: 2))
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(szene.displayTitle).schrift(aktiv ? .notizStark : .notiz).foregroundStyle(Stil.tinte)
+                    Text(TN("scene.missing", stand.fehlen(in: szene))).schrift(.klein).foregroundStyle(Stil.fehltText)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 4)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(aktiv ? .isSelected : [])
     }
 
     private func reiter(_ szene: SceneEntry, aktiv: Bool, stand: Tagesstand) -> some View {
