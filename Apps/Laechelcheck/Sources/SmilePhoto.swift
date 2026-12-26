@@ -260,6 +260,7 @@ struct StripDate: View {
 /// Unter zwei Fotos: die geschätzte Zahnfarbe beider Tage als zwei große Felder, die aneinanderstoßen. So sieht man den
 /// Unterschied ohne Lippen, Haut und Schatten dazwischen. Die Farben sind die der Farbleiste.
 struct ShadeFields: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     struct Side {
         let label: String
         let stage: Int
@@ -281,7 +282,12 @@ struct ShadeFields: View {
 
     private func field(_ side: Side) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(side.label).font(.footnote)
+            // Große Schrift: beide Beschriftungen zweizeilig statt verkleinert, damit sie gleich groß sind.
+            if typeSize >= .xxLarge {
+                Text(side.label).font(.footnote).lineLimit(2, reservesSpace: true).minimumScaleFactor(1)
+            } else {
+                Text(side.label).font(.footnote)
+            }
             Text(T("history.step", side.stage)).font(.title3.weight(.semibold))
             Text(T("shade.field.range", side.range.lowerBound, side.range.upperBound)).font(.footnote)
         }

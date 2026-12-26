@@ -18,8 +18,8 @@ struct CapturePage: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            topBar
-            if let last, !typeSize.isAccessibilitySize { matching(last) } else { camera }
+            topBar.layoutPriority(typeSize.isAccessibilitySize ? 2 : 0)
+            if let last, !typeSize.isAccessibilitySize { matching(last) } else { camera.layoutPriority(typeSize.isAccessibilitySize ? 1 : 0) }
             if typeSize.isAccessibilitySize { largeControls } else { controls }
         }
         .foregroundStyle(Smile.ink)
@@ -89,10 +89,22 @@ struct CapturePage: View {
     /// Erstes Foto oder größte Schrift: nur das laufende Bild.
     private var camera: some View {
         Color.black
-            .overlay { context.preview }
+            .overlay { if typeSize.isAccessibilitySize { largePreview } else { context.preview } }
             .clipped()
-            .frame(minHeight: 160, maxHeight: .infinity)
+            // Größte Schrift: nicht höher, sonst ist das Bild so schmal beschnitten, dass der Mund nicht ganz hineinpasst.
+            .frame(minHeight: 160, maxHeight: typeSize.isAccessibilitySize ? 300 : .infinity)
             .accessibilityElement(children: .contain)
+    }
+
+    /// Im Beispielfoto der Bildschirmfotos liegt der Mund rechts neben dem Blatt (Mitte bei 0,61 der Breite, Format 1400 × 820):
+    /// Es rückt nach links, bis der Mund mittig steht. Das echte Kamerabild bleibt unverändert.
+    private var largePreview: some View {
+        GeometryReader { geo in
+            let shift = UserDefaults.standard.bool(forKey: "shotCameraPreview") ? geo.size.height * 1400 / 820 * 0.11 : 0
+            context.preview
+                .frame(width: geo.size.width + 2 * shift, height: geo.size.height)
+                .offset(x: -2 * shift)
+        }
     }
 
     private var controls: some View {
@@ -129,7 +141,7 @@ struct CapturePage: View {
                 .padding(.horizontal, Smile.margin)
                 .padding(.bottom, 32)
             }
-            .frame(height: 236)
+            .frame(minHeight: 236, maxHeight: .infinity)
             // Rollt weich aus, statt mitten in der Zeile abzubrechen.
             .mask { LinearGradient(stops: [.init(color: .black, location: 0.86), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom) }
         }

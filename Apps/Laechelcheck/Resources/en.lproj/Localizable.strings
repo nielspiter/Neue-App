@@ -59,6 +59,7 @@
 "plan.go" = "Let’s go";
 "today.first.action" = "Take first photo";
 "today.photo.due" = "A comparison photo is due today";
+"today.photo.next" = "Next photo: %@";
 "today.brush" = "Brushed today";
 "today.streak.none" = "Tap morning or evening after brushing.";
 "today.dentist.overdue" = "Your check-up is due";
@@ -258,6 +259,7 @@
 "today.nonePoor.title" = "No photo counts yet";
 "today.nonePoor.body" = "Go to a window, lamps off, paper to your cheek.";
 "today.take" = "Take photo with paper";
+"today.take.now" = "Today: take photo";
 "story.than" = "than on %@";
 "story.since" = "since %@";
 "story.shade" = "%@, level %d to %d";
@@ -388,10 +390,6 @@
 "trend.real.short" = "More than light alone explains.";
 "whitening.method" = "Method";
 "whitening.more" = "More about this";
-
-/* Heute: Titel mit der nächsten Aufgabe */
-"today.photo.dueTitle" = "Time for a new photo";
-"today.photo.nextTitle" = "Next photo on %@";
 
 /* Farbfelder unter zwei Fotos */
 "shade.field.on" = "Tooth colour, %@";

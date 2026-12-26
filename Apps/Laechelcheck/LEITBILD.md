@@ -4,8 +4,8 @@
 Unterschied der Zähne. Ist es gelb, hat das Licht getäuscht. Das sieht man, ohne etwas zu lernen. Das Papier trägt auch die
 Schrift: Das Datum steht auf dem Blatt im Foto.
 
-**Eine Seite, ein Satz.** Die großen Fotostreifen sind das Lauteste, der Titel sagt in Worten, was man daran sieht. Nur auf
-Heute nennt er die nächste Aufgabe, der Unterschied steht leise darunter. In Ergebnis und Vergleich stoßen unter den Fotos zwei
+**Eine Seite, ein Satz.** Die großen Fotostreifen sind das Lauteste, der Titel sagt in Worten, was man daran sieht. Auf
+Heute steht der nächste Termin direkt beim Knopf. In Ergebnis und Vergleich stoßen unter den Fotos zwei
 große Felder in der geschätzten Zahnfarbe aneinander; Farbleiste, Licht und Tipps kommen danach.
 
 **Eine Reihenfolge.** Überall steht das frühere Foto oben (oder links), das neue darunter (oder rechts), jedes mit Datum.
