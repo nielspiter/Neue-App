@@ -60,7 +60,6 @@ struct HistoryView: View {
                         .padding(.horizontal, Smile.margin)
                         .padding(.top, 14)
                         .padding(.bottom, 14)
-                        .firstScreen(isLarge && comparable.count >= 2)
                         LazyVStack(alignment: .leading, spacing: isLarge ? 24 : 0) {
                             if hiddenCount > 0 {
                                 ForEach(oldestFirst.prefix(1)) { check in row(check) }

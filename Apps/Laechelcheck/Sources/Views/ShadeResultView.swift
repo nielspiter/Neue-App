@@ -72,7 +72,8 @@ struct ShadeResultView: View {
             }
             .padding(.bottom, 16)
             // Mit früherem Foto füllt das Wichtigste das erste Bild; die nächste Überschrift beginnt erst beim Rollen.
-            .firstScreen(before != nil)
+            // Größte Schrift: Die Leisten folgen direkt, sonst bliebe unter dem Knopf eine leere Fläche.
+            .firstScreen(before != nil && !isLarge)
         } content: {
             // Größte Schrift: Der Knopf steht direkt unter den Fotos, die Leisten folgen. Die Stufen stehen schon beim Datum.
             if isLarge {

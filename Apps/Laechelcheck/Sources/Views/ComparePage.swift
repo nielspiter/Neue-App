@@ -210,7 +210,18 @@ private struct SliderCompare: View {
                 Color.white.frame(width: 2).offset(x: edge - 1)
             }
             .frame(width: size.width, height: size.height)
+            .overlay(alignment: .bottomLeading) { if split > 0.3 { tag(before.date) } }
+            .overlay(alignment: .bottomTrailing) { if split < 0.7 { tag(after.date) } }
         }
+    }
+
+    /// Datum auf der Seite des Reglers, zu der es gehört; schiebt der Regler sie fast zu, entfällt es.
+    private func tag(_ date: Date) -> some View {
+        Text(Day.short(date)).font(.footnote.weight(.semibold)).foregroundStyle(.black)
+            .padding(.horizontal, 8).padding(.vertical, 5)
+            .background(.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .padding(12)
     }
 
     /// Das Foto füllt genau den Streifen; was übersteht, ist abgeschnitten.

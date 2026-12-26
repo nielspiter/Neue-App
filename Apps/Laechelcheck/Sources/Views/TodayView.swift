@@ -3,7 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Heute: das letzte Foto groß, direkt darunter das leere Blatt für das nächste. Der Titel nennt die Aufgabe, der Unterschied
-/// zum ersten Foto ist nur eine kleine Zeile; Vorher und Nachher stehen in Verlauf und Ergebnis.
+/// zum ersten Foto ist nur eine kleine Zeile. Ist heute kein Foto dran, zeigt die Seite stattdessen das Ergebnis: erstes und
+/// neuestes Foto untereinander, der nächste Termin steht am Knopf.
 struct TodayView: View {
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
     let onScan: () -> Void
@@ -31,10 +32,13 @@ private struct ComparisonToday: View {
     private var isPhotoDue: Bool { nextPhoto.map { $0 <= .now } ?? true }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
+    /// Heute ist nichts zu tun und es gibt einen Unterschied zu sehen.
+    private var showsPair: Bool { comparable.count > 1 && !isPhotoDue }
     /// Mit einem Foto, das zählt, nennt der Titel die nächste Aufgabe; die Zeile am Knopf entfällt.
-    private var isTaskInTitle: Bool { !comparable.isEmpty }
+    private var isTaskInTitle: Bool { !comparable.isEmpty && !showsPair }
 
     private var title: String {
+        if showsPair, let story = SmileStory.overall(comparable) { return story.title }
         guard isTaskInTitle else { return T("today.nonePoor.title") }
         guard !isPhotoDue, let nextPhoto else { return T("today.photo.dueTitle") }
         return T("today.photo.nextTitle", isLarge ? Day.short(nextPhoto) : Day.full(nextPhoto))
@@ -43,7 +47,7 @@ private struct ComparisonToday: View {
     /// „3 Stufen heller als am 28. November, geschätzt“ in einem Satz, damit Zahl und Tag zusammenbleiben.
     private var detail: String {
         guard let story = SmileStory.overall(comparable) else { return T("today.nonePoor.body") }
-        return comparable.count > 1 ? [story.title, story.detail].joined(separator: " ") : story.detail
+        return comparable.count > 1 && !showsPair ? [story.title, story.detail].joined(separator: " ") : story.detail
     }
 
     /// Neuestes vergleichbares Foto; zählt noch keines, das neueste überhaupt.
@@ -68,20 +72,24 @@ private struct ComparisonToday: View {
                 .padding(.horizontal, Smile.margin)
                 .padding(.top, 14)
             VStack(spacing: 0) {
-                photo(height: 224)
-                waiting
+                if showsPair {
+                    pair(height: 182)
+                } else {
+                    photo(height: 224)
+                    waiting
+                }
             }
             .padding(.top, 16)
             rows.padding(.top, 16)
         }
     }
 
-    /// Größte Schrift: Titel, Foto, Unterschied und Knopf füllen das erste Bild, alles Weitere beginnt beim Rollen.
+    /// Größte Schrift: Titel, Foto, Unterschied und Knopf stehen im ersten Bild, alles Weitere folgt direkt darunter.
     private var largePage: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
                 TitleText(title).padding(.horizontal, Smile.margin)
-                photo(height: 104)
+                if showsPair { pair(height: 72) } else { photo(height: 104) }
                 Text(detail).font(.body).foregroundStyle(Smile.mute)
                     .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -91,9 +99,8 @@ private struct ComparisonToday: View {
                     .padding(.horizontal, Smile.margin)
             }
             .padding(.vertical, 14)
-            .firstScreen()
             rows.padding(.top, 8)
-            waiting
+            if !showsPair { waiting }
         }
     }
 
@@ -101,6 +108,14 @@ private struct ComparisonToday: View {
     private func photo(height: CGFloat) -> some View {
         if let shown {
             CheckStrip(check: shown, height: height, note: shown.countsInTrend ? nil : T("history.notCounted"))
+        }
+    }
+
+    /// Erstes und neuestes vergleichbares Foto.
+    private func pair(height: CGFloat) -> some View {
+        VStack(spacing: isLarge ? 10 : 0) {
+            if let first = comparable.last { CheckStrip(check: first, height: height) }
+            if let newest = comparable.first { CheckStrip(check: newest, height: height) }
         }
     }
 
