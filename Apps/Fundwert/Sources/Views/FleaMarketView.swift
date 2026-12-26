@@ -29,7 +29,14 @@ struct FleaMarketView: View {
                         Text(T("flea.lead")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            preisfeld
+                            TextField("0", text: $priceText)
+                                .keyboardType(.decimalPad)
+                                .focused($priceFocused)
+                                .font(InvFont.wert(64))
+                                .foregroundStyle(Inv.ink)
+                                .tint(Inv.stamp)
+                                .fixedSize(horizontal: true, vertical: false)
+                                .accessibilityLabel(T("flea.price.label"))
                             Text(Self.currencySymbol).font(InvFont.wert(40)).foregroundStyle(Inv.blue)
                             Spacer(minLength: 0)
                         }
@@ -81,27 +88,6 @@ struct FleaMarketView: View {
         }
     }
 
-    /// Die blasse 0 steht neben der Eingabemarke, nicht darunter; nach der letzten Ziffer bleibt ebenso Luft.
-    private var preisfeld: some View {
-        ZStack(alignment: .leadingFirstTextBaseline) {
-            if priceText.isEmpty {
-                Text(verbatim: "0").font(InvFont.wert(64)).foregroundStyle(Color(uiColor: .placeholderText))
-                    .padding(.leading, 10)
-                    .accessibilityHidden(true)
-            }
-            TextField("", text: $priceText)
-                .keyboardType(.decimalPad)
-                .focused($priceFocused)
-                .font(InvFont.wert(64))
-                .foregroundStyle(Inv.ink)
-                .tint(Inv.stamp)
-                .frame(minWidth: 10)
-                .fixedSize(horizontal: true, vertical: false)
-                .padding(.trailing, 6)
-                .accessibilityLabel(T("flea.price.label"))
-        }
-    }
-
     /// Zeichen der Währung, in der auch geschätzt wird (Land des iPhones).
     static var currencySymbol: String { Markt.symbol() }
 }
@@ -111,7 +97,7 @@ extension Find {
     var standpreis: Double { paidPrice > 0 ? paidPrice : askingPrice }
 }
 
-/// Flohmarkt-Fund auf seinem Brett: blau der geschätzte Wert, schwarz der Preis am Stand (nur als Schild, nicht noch einmal in Worten). Das Urteil steht bei den Preisen,
+/// Flohmarkt-Fund auf seinem Brett: blau der geschätzte Wert, schwarz der Preis am Stand. Das Urteil steht bei den Preisen,
 /// damit zwischen Brett und Skala nichts liegt.
 struct FleaRow: View {
     let find: Find
@@ -120,24 +106,19 @@ struct FleaRow: View {
     private var stueck: Schaustueck { Schaustueck(find) }
     private var currency: String { find.analysis?.value.normalized.currency ?? "EUR" }
 
-    private var preis: Double? { skala?.currency == currency ? find.standpreis : nil }
-    private var preiswort: String { T(find.paidPrice > 0 ? "flea.paid" : "flea.asking", Geld.format(find.standpreis, currency: currency)) }
-
     var body: some View {
-        Brettzeile(stueck: stueck, skala: skala, hoehe: 90, breite: 102, tiefe: 18, kante: 7, massstab: false, preis: preis) {
+        Brettzeile(stueck: stueck, skala: skala, hoehe: 112, breite: 102, tiefe: 18, kante: 7, massstab: false,
+                   preis: skala?.currency == currency ? find.standpreis : nil) {
             Text(stueck.wert.text)
                 .font(stueck.wert.betrag ? InvFont.wert(20, relativeTo: .title3) : InvFont.text(15, relativeTo: .subheadline))
                 .foregroundStyle(stueck.wert.betrag && !stueck.wert.unklar ? Inv.ink : Inv.blue).lineLimit(1)
-            // Ohne Schild (andere Währung) steht der Preis in Worten da.
-            if preis == nil {
-                Text(preiswort).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).monospacedDigit().lineLimit(1)
-            }
+            Text(T(find.paidPrice > 0 ? "flea.paid" : "flea.asking", Geld.format(find.standpreis, currency: currency)))
+                .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).monospacedDigit().lineLimit(1)
             if let call = Valuation.priceCall(for: find) {
                 StatusPunkt(text: T("flea.status.\(call.rawValue)"), color: call.color)
             }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityValue(preis == nil ? "" : preiswort)
     }
 }

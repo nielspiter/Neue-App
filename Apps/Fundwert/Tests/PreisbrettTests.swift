@@ -117,18 +117,6 @@ final class PreisbrettTests: XCTestCase {
         XCTAssertEqual(StueckAufBrett.faktor(Preisteil(von: 0.3, bis: 0.3, art: .sockel), stueck: 130, platz: 350), 1)
     }
 
-    /// Beim Umschalten bleibt das Stück gleich groß: auf breiten Preisteilen steht es darauf, neben zu schmalen direkt daneben.
-    func testPieceStandsBesideATooNarrowRange() {
-        let breit = Preisteil(von: 0.25, bis: 0.65), schmal = Preisteil(von: 40.0 / 600, bis: 100.0 / 600)
-        let darauf = StueckAufBrett.stand(breit, stueck: 122, fussLinks: 0.2, fussRechts: 0.8, platz: 353)
-        XCTAssertEqual(darauf, 0.45 * 353, accuracy: 0.01)
-        let neben = StueckAufBrett.stand(schmal, stueck: 122, fussLinks: 0.2, fussRechts: 0.8, platz: 353)
-        XCTAssertEqual(neben - 0.3 * 122, 100.0 / 600 * 353 + StueckAufBrett.daneben, accuracy: 0.01)
-        let rechts = Preisteil(von: 0.9, bis: 0.95)
-        let links = StueckAufBrett.stand(rechts, stueck: 122, fussLinks: 0.2, fussRechts: 0.8, platz: 353)
-        XCTAssertEqual(links + 0.3 * 122, 0.9 * 353 - StueckAufBrett.daneben, accuracy: 0.01)
-    }
-
     /// Eine Zeile am unteren Rand ist ganz da oder gar nicht; aufgeklappter Inhalt verschwindet nicht.
     func testRowsAtTheEdgeAreNeverCut() {
         XCTAssertEqual(FindDetailView.zeileDa(CGRect(x: 0, y: 700, width: 353, height: 49), bis: 760), 1)

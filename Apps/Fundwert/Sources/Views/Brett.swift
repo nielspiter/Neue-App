@@ -4,8 +4,8 @@ import PhotoCore
 // Das Preisbrett (26.12.2026): Das weiße Brett ist das Regal und zugleich die Preisskala ab 0. Der blaue Teil, oben Glas und vorn die satte
 // Kante, reicht vom kleinsten bis zum größten Schätzpreis; beide Preise stehen an seinen Enden, 0 und das Ende der Skala immer dabei.
 // Blau steht nur für eine Preisspanne, nie als Schmuck. Bretter, die zusammen gezeigt werden, haben dieselbe Skala.
-// Das Stück steht auf seinem blauen Teil und ist schmaler als er, damit links und rechts Blau zu sehen bleibt. Wechselt der Zustand, bleibt es
-// gleich groß; ist der blaue Teil dann zu schmal, steht es daneben.
+// Das Stück steht auf seinem blauen Teil und ist schmaler als er, damit links und rechts Blau zu sehen bleibt; wechselt der Zustand, wandern
+// beide zusammen.
 
 /// Farbiger Teil eines Bretts, Anteile der Brettlänge von 0 bis 1.
 struct Preisteil: Equatable {
@@ -673,7 +673,7 @@ struct Brettstufe: Identifiable, Equatable {
     let wert: PriceEstimate
 }
 
-/// Vergleich auf einem einzigen Brett: Beim Umschalten wandert der blaue Preisteil, das Stück bleibt gleich groß und steht darauf oder, wenn er zu schmal ist, daneben.
+/// Vergleich auf einem einzigen Brett: Beim Umschalten wandert der blaue Preisteil und das Stück mit ihm; auf einer schmalen Spanne steht es kleiner.
 /// Darunter die Auswahl von schlecht nach gut mit Name und Spanne.
 struct Brettvergleich: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -696,15 +696,9 @@ struct Brettvergleich: View {
         stufen.first { $0.id == id }.flatMap { skala.teil($0.wert, art: unklar ? .blass : .glas) }
     }
 
-    /// Der breiteste Preisteil aller Stufen gibt die Größe des Stücks vor.
-    private var breitester: Preisteil? {
-        let teile: [Preisteil] = stufen.compactMap { teil($0.id) }
-        return teile.max { ($0.bis - $0.von) < ($1.bis - $1.von) }
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: gross ? 160 : 202, tiefe: 28, kante: 11, waechst: waechst, massteil: breitester)
+            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: gross ? 160 : 202, tiefe: 28, kante: 11, waechst: waechst)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: auswahl)
             achse.padding(.top, 8)
             if erklaert {

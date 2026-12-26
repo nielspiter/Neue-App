@@ -282,9 +282,6 @@ struct StueckAufBrett: View {
     var mass: CGFloat = 1
     /// Das Stück setzt sich aufs Brett, dann wächst der Preisteil von seiner Mitte aus (nur beim frischen Ergebnis).
     var waechst = false
-    /// Breitester Preisteil eines Vergleichs: Nach ihm richtet sich die Größe, damit das Stück beim Umschalten gleich groß bleibt.
-    /// Ist der gezeigte Teil für seinen Fuß zu schmal, steht es daneben.
-    var massteil: Preisteil?
     /// `true` = nur der Fuß muss auf den blauen Teil passen, das Stück darf darüber breiter sein.
     var nachFuss = false
     /// Stellen im ganzen Foto; daneben stehen die Ziffern 1, 2, 3.
@@ -304,7 +301,7 @@ struct StueckAufBrett: View {
         let ruhig = !waechst || reduceMotion
         GeometryReader { geo in
             let size = groesse(geo.size.width)
-            let mitte = standort(size, geo.size.width)
+            let mitte = (stelle ?? teil?.mitte ?? 0.5) * geo.size.width
             let halb = min(size.width / 2 + (brett ? 6 : 0), geo.size.width / 2)
             ZStack(alignment: .bottomLeading) {
                 if brett {
@@ -341,30 +338,6 @@ struct StueckAufBrett: View {
         return Preisteil(von: teil.mitte, bis: teil.mitte, art: teil.art)
     }
 
-    // MARK: Ort
-
-    /// Mitte des Stücks in Punkten.
-    private func standort(_ size: CGSize, _ platz: CGFloat) -> CGFloat {
-        if let stelle { return stelle * platz }
-        guard let teil else { return platz / 2 }
-        guard massteil != nil, let bild else { return teil.mitte * platz }
-        let links = bild.fuesse.map { $0.x - $0.breite / 2 }.min() ?? 0
-        let rechts = bild.fuesse.map { $0.x + $0.breite / 2 }.max() ?? 1
-        return Self.stand(teil, stueck: size.width, fussLinks: links, fussRechts: rechts, platz: platz)
-    }
-
-    /// Abstand des Fußes vom blauen Teil, wenn das Stück daneben steht.
-    static let daneben: CGFloat = 14
-
-    /// Auf dem Preisteil, solange neben dem Fuß (Anteile der Breite `stueck`) noch Blau zu sehen ist; sonst direkt daneben auf der freieren Seite.
-    static func stand(_ teil: Preisteil, stueck: CGFloat, fussLinks: CGFloat, fussRechts: CGFloat, platz: CGFloat) -> CGFloat {
-        let kanten = Preisteil.kanten(von: teil.von, bis: teil.bis, breite: platz)
-        let fuss = (fussRechts - fussLinks) * stueck
-        if fuss <= (kanten.rechts - kanten.links) * anteil { return (kanten.links + kanten.rechts) / 2 }
-        if platz - kanten.rechts >= kanten.links { return kanten.rechts + daneben + (0.5 - fussLinks) * stueck }
-        return kanten.links - daneben - (fussRechts - 0.5) * stueck
-    }
-
     // MARK: Maße
 
     /// So breit darf das Stück im Verhältnis zu seinem blauen Teil sein.
@@ -391,7 +364,7 @@ struct StueckAufBrett: View {
         if brett, bild.spreizung > 0.01 { scale = min(scale, Self.tiefste(tiefe) * 0.86 / bild.spreizung / size.height) }
         if brett {
             let gemessen: CGFloat = nachFuss ? bild.standbreite : 1
-            scale *= Self.faktor(massteil ?? teil, stueck: size.width * scale * gemessen, platz: platz)
+            scale *= Self.faktor(teil, stueck: size.width * scale * gemessen, platz: platz)
         }
         return CGSize(width: size.width * scale, height: size.height * scale)
     }
