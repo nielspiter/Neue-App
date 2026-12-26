@@ -4,7 +4,7 @@ import Charts
 import PhotoCore
 
 /// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, die drei besten Gewichte auf ihrer Stange und der Weg zu allen Übungen,
-/// darunter die Woche (Ziel und bewegtes Gewicht) und ruhige Zeilen für Kalender, Körpermaße, Technik und Einstellungen. Premium steht als letzte Zeile.
+/// darunter die Woche (Ziel und bewegtes Gewicht), drei Bilder für Kalender, Körpermaße und Technik und die Einstellungen. Premium steht als letzte Zeile.
 struct MeScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
@@ -164,17 +164,29 @@ struct MeScreen: View {
                 }
             }
             Hairline()
-            // Drei ruhige Zeilen, jede mit ihrem kleinen Bild: die Trainingstage des Monats, der Körper, die Haltung.
-            NavigationLink { CalendarScreen() } label: {
-                PictureRow(title: T("me.calendar"), value: month) { MonthDots(trained: Set(workouts.map(\.start))) }
-            }
-            Hairline()
-            NavigationLink { MeasuresScreen() } label: {
-                PictureRow(title: T("me.measures.short"), value: weightText) { Image("figur-stand").resizable().interpolation(.high).scaledToFit() }
-            }
-            Hairline()
-            Menu { techniqueChoices } label: {
-                PictureRow(title: T("me.technique"), value: hints) { BodyFigureView(figure: .standard(.squat), showsFloor: false) }
+            if typeSize.isAccessibilitySize {
+                NavigationLink { CalendarScreen() } label: { RegisterRow(title: T("me.calendar"), value: month) }
+                Hairline()
+                NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
+                Hairline()
+                Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hints) }
+            } else {
+                // Drei Bilder nebeneinander wie die Bestwerte oben, groß genug zum Erkennen: die Trainingstage des Monats, der Körper, die Haltung.
+                HStack(alignment: .top, spacing: 12) {
+                    NavigationLink { CalendarScreen() } label: {
+                        PictureTile(title: T("me.calendar"), value: month) { MonthDots(trained: Set(workouts.map(\.start))) }
+                    }
+                    NavigationLink { MeasuresScreen() } label: {
+                        PictureTile(title: T("me.measures.short"), value: weightText) {
+                            Image("figur-stand").resizable().interpolation(.high).scaledToFit()
+                        }
+                    }
+                    Menu { techniqueChoices } label: {
+                        PictureTile(title: T("me.technique"), value: hints) { BodyFigureView(figure: .standard(.squat), showsFloor: false) }
+                    }
+                }
+                .padding(.top, 14)
+                .padding(.bottom, 16)
             }
         }
         .buttonStyle(.plain)
@@ -321,23 +333,28 @@ struct LiftTile: View {
     }
 }
 
-/// Zeile mit kleinem Bild davor; bei sehr großer Schrift nur die Zeile.
-struct PictureRow<Picture: View>: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
+/// Bild, darunter Name und Wert; drei davon stehen auf „Ich“ nebeneinander.
+struct PictureTile<Picture: View>: View {
     let title: String
     let value: String
     @ViewBuilder let picture: () -> Picture
 
     var body: some View {
-        HStack(spacing: 14) {
-            if !typeSize.isAccessibilitySize {
-                picture()
-                    .frame(width: 44, height: 44)
-                    .accessibilityHidden(true)
+        VStack(spacing: 0) {
+            picture()
+                .frame(height: 92)
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+            Text(title.softHyphens)
+                .font(Brand.font(.body))
+                .foregroundStyle(Brand.ink)
+                .padding(.top, 8)
+            if !value.isEmpty {
+                Text(value).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
             }
-            RegisterRow(title: title, value: value)
         }
-        .padding(.vertical, typeSize.isAccessibilitySize ? 0 : 4)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, alignment: .top)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

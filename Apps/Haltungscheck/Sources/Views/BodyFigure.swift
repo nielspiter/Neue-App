@@ -420,7 +420,7 @@ extension BodyFigure {
     /// Alle Flächen von hinten nach vorn: ein Mensch im Profil mit Hemd, kurzer Hose und Schuhen.
     func parts(_ frame: Frame) -> [Part] {
         var pen = FigurePen(frame: frame)
-        // Gezeichnet ist die hintere Scheibe. Die vordere läge genau davor und verdeckte Schulter und Arm; von ihr bleibt nur das Ende der Stange.
+        // Nur für gezeichnete Haltungen (die fertigen Bilder bringen ihre Scheiben mit): Gezeichnet ist die hintere Scheibe. Die vordere läge genau davor und verdeckte Schulter und Arm; von ihr bleibt nur das Ende der Stange.
         if load == .barbell { pen.plate(grip) }
         pen.head(self)
         if let back = backLeg { pen.leg(hip: hip, knee: back.knee, ankle: back.ankle, toe: back.toe, tone: .back) }

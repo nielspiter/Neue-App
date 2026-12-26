@@ -77,15 +77,20 @@ enum TargetLimb {
 /// Ausschnitt des Standbilds. Reine Rechnung, testbar.
 enum StageFrame {
     /// Ohne Haltung ganz eingepasst und mittig. Mit Haltung so weit vergrößert (höchstens 1,6-fach), dass der Körper den
-    /// Platz füllt (`fill`: Anteil der Höhe von den Augen bis zum Knöchel), und so verschoben, dass er in der Mitte steht. Kopf und Füße bleiben immer im Bild.
-    static func rect(in size: CGSize, aspect: CGFloat, pose: BodyPose?, fill: CGFloat = 0.74) -> CGRect {
+    /// Platz füllt (`fill`: Anteil der Höhe vom Scheitel bis zum Knöchel), und so verschoben, dass er in der Mitte steht. Kopf und Füße bleiben immer im Bild.
+    static func rect(in size: CGSize, aspect: CGFloat, pose: BodyPose?, fill: CGFloat = 0.8) -> CGRect {
         let fitted = min(size.width, size.height * aspect)
         var scale: CGFloat = 1
         var middle = CGPoint(x: 0.5, y: 0.5)
         if let pose {
             let points = [pose.head, pose.shoulder, pose.elbow, pose.wrist, pose.hip, pose.knee, pose.ankle].compactMap { $0 }
             let xs = points.map(\.x)
-            let ys = points.map(\.y)
+            var ys = points.map(\.y)
+            // Der Kopfpunkt sitzt an den Augen; der Scheitel liegt etwa eine halbe Rumpflänge höher.
+            if let head = pose.head, let shoulder = pose.shoulder, let hip = pose.hip {
+                let trunk = hypot((shoulder.x - hip.x) * Double(aspect), shoulder.y - hip.y)
+                ys.append(max(head.y - 0.5 * trunk, 0))
+            }
             if let left = xs.min(), let right = xs.max(), let top = ys.min(), let bottom = ys.max() {
                 let room = CGFloat(max(bottom - top, right - left, 0.1))
                 scale = min(max(fill / room, 1), 1.6)
@@ -106,8 +111,8 @@ enum StageFrame {
 }
 
 /// Das Bild im Technik-Check: Standbild auf dem Ruhegrund, darüber die Haltung in Strichen so kräftig wie die Hantel und als
-/// zweite, gestrichelte Linie in Tinte, wo das eine Glied hin soll. Rot ist nur das Glied, das daneben liegt, samt dem Bogen über die
-/// Grade, die fehlen. Im Bild steht nur „Ziel“; alle Zahlen stehen einmal darunter.
+/// zweite, gestrichelte Linie in Tinte, wo das eine Glied hin soll. Rot ist nur das Glied, das daneben liegt, und blassrot die Fläche
+/// zwischen beiden: So viel fehlt. Im Bild steht nur „Ziel“; alle Zahlen stehen einmal darunter.
 struct TechniqueStage: View {
     let image: UIImage
     let pose: BodyPose
@@ -154,7 +159,7 @@ struct TechniqueStage: View {
 
     /// Der Körper rückt heran. Die gezeichnete Figur hat keinen Bildrand und darf mehr Platz füllen.
     private func imageFrame(in size: CGSize) -> CGRect {
-        StageFrame.rect(in: size, aspect: CGFloat(aspect), pose: pose, fill: drawn ? 0.8 : 0.74)
+        StageFrame.rect(in: size, aspect: CGFloat(aspect), pose: pose, fill: drawn ? 0.84 : 0.8)
     }
 
     private var main: AngleResult? { AngleVerdict.mostImportant(results) }
@@ -196,7 +201,7 @@ struct TechniqueStage: View {
             let end = spot(goal.end)
             let far = spot(TargetLimb.beyond(goal.end, from: goal.pivot))
             let now = spot(goal.now)
-            // Das Stück Winkel zwischen Ist und Ziel: blassrote Fläche vom Gelenk aus, außen der Bogen. So weit fehlt es noch.
+            // Das Stück Winkel zwischen Ist und Ziel: blassrote Fläche vom Gelenk aus, ohne Rand. So weit fehlt es noch.
             let bow = TargetLimb.arc(center: pivot, from: now, to: end, radius: hypot(end.x - pivot.x, end.y - pivot.y))
             var wedge = Path()
             wedge.addLines([pivot] + bow)
@@ -207,9 +212,6 @@ struct TechniqueStage: View {
             for dash in TargetLimb.dashes(from: TargetLimb.clear(pivot, end: end, now: now, gap: 4), to: far) { line.addLines([dash.from, dash.to]) }
             context.stroke(line, with: .color(Brand.page.opacity(0.9)), style: StrokeStyle(lineWidth: 7, lineCap: .round))
             context.stroke(line, with: .color(Brand.ink), style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
-            var arc = Path()
-            arc.addLines(bow)
-            context.stroke(arc, with: .color(Brand.miss), style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
         }
     }
 

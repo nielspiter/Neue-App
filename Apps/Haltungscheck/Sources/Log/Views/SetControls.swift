@@ -196,7 +196,8 @@ struct AmountNumber: View {
 extension View {
     /// Auswahl überall gleich: graue Kapsel, gewählt weiß mit dunklem Rand.
     func choiceSurface(_ isOn: Bool, radius: CGFloat = 36) -> some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        // Kreisbogen statt „continuous“: Bei fast halber Höhe als Radius bekäme der Rand sonst kleine Stufen.
+        let shape = RoundedRectangle(cornerRadius: radius, style: .circular)
         return self
             .background(isOn ? Brand.page : Brand.surface2, in: shape)
             .overlay { if isOn { shape.strokeBorder(Brand.ink, lineWidth: 2.5) } }

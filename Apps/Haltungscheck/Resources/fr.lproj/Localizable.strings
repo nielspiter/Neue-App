@@ -904,7 +904,6 @@
 "paywall.per.month" = "par mois";
 "paywall.bar.free" = "%d routines gratuites";
 "paywall.bar.more" = "Autant que tu veux avec l’abonnement";
-"paywall.bar.more.own" = "Autant que tu veux avec l’abonnement, exercices personnels compris";
 "stats.week.more" = "Cette semaine, %@ de plus que la dernière";
 "stats.week" = "Cette semaine : %@";
 "stats.slab" = "Un disque = %@";

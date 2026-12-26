@@ -1,5 +1,5 @@
 """Macht aus den erzeugten Vorlagen die Figuren-Bilder der App (Katalog Resources/Assets.xcassets/Figuren), hell und dunkel, mit Transparenz.
-Vorlagen: Ordner `erzeugt` auf dem Zweig claude/freie-fotos (fig-<name>.png). Braucht numpy, scipy, Pillow.
+Vorlagen: Ordner `erzeugt` auf dem Zweig claude/freie-fotos (fig-<name>.png, muskel-<name>.png, hantel-check-squat.png). Braucht numpy, scipy, Pillow.
   python3 tools/figuren/figuren.py <Ordner erzeugt> Resources/Assets.xcassets/Figuren [Name ...]
   python3 tools/figuren/figuren.py gelenke <Katalog-Ordner> <Ausgabe.png>     zeichnet die Gelenke aus BodyFigure.swift auf die Bilder
 Wer eine Vorlage tauscht: Rahmen (RAHMEN), Masken und die Gelenke in Sources/Views/BodyFigure.swift neu pruefen."""
@@ -27,20 +27,6 @@ RAHMEN={'barbell_row-0':(106.0,45.4,802.0,939.6,580,680),
 'lat_pulldown-1':(102.0,60.0,815.6,1421.0,517,900),
 'lunge-0':(229.2,4.9,547.0,1480.6,251,679),
 'lunge-1':(16.3,14.1,979.7,976.6,900,897),
-'muscle-abs':(0.0,0.0,1024.0,1024.0,420,420),
-'muscle-back':(0.0,0.0,1024.0,1024.0,420,420),
-'muscle-biceps':(0.0,0.0,1024.0,1024.0,420,420),
-'muscle-calves':(0.0,0.0,1024.0,1024.0,420,420),
-'muscle-chest':(0.0,0.0,1024.0,1024.0,420,420),
-'muscle-forearms':(0.0,0.0,1024.0,1024.0,420,420),
-'muscle-fullBody':(26.6,26.7,975.9,975.9,420,420),
-'muscle-glutes':(0.0,0.0,1024.0,1024.0,420,420),
-'muscle-hamstrings':(0.0,0.0,1024.0,1024.0,420,420),
-'muscle-lowerBack':(0.0,0.0,1024.0,1024.0,420,420),
-'muscle-quadriceps':(0.0,0.0,1024.0,1024.0,420,420),
-'muscle-shoulders':(0.0,0.0,1024.0,1024.0,420,420),
-'muscle-traps':(0.0,0.0,1024.0,1024.0,420,420),
-'muscle-triceps':(0.0,0.0,1024.0,1024.0,420,420),
 'overhead_press-0':(205.5,78.1,619.4,1402.7,300,680),
 'overhead_press-1':(275.4,60.0,478.1,1425.3,302,899),
 'plank-0':(47.0,297.0,1453.0,427.8,900,265),
@@ -111,24 +97,17 @@ def blue(v,sat):
     return v[...,None]*(1-np.asarray(sat,np.float32)[...,None]*h)
 SHORTS={'squat-1':[[(355,800),(430,803),(462,818),(505,838),(400,972),(335,945),(300,880)]],
 'lunge-0':[[(450,790),(600,780),(600,955),(400,965),(400,900)]],
-'lunge-1':[[(535,600),(600,555),(657,568),(614,715),(560,690),(525,650)],[(455,725),(572,725),(572,782),(445,782)]],
-'muscle-quadriceps':[[(262,400),(300,300),(400,240),(520,280),(578,350),(520,572),(238,572)],[(612,300),(690,245),(765,310),(800,560),(535,560),(592,380)]],
-'muscle-hamstrings':[[(235,400),(330,378),(440,375),(464,420),(474,510),(235,510)],[(480,420),(500,380),(620,372),(745,372),(800,420),(800,510),(480,510)]],
-'muscle-glutes':[['o',246,122,455,388],['o',436,118,724,388]],
-'muscle-fullBody':[[(300,400),(640,400),(640,650),(300,650)]]}
-def tint(rgb,al,m,sat,v,amt):
-    L=lum(rgb);ref=(L*m).sum()/m.sum();t=np.clip(v*(.45+.55*L/ref),0,.98)
-    a=(m*amt)[...,None];return rgb*(1-a)+blue(t,sat)*a
-def shorts_mask(navy,dark,al,gear):
-    return G(N.binary_fill_holes(N.binary_closing((navy|dark)&~gear,iterations=6))&(al>.1)&~gear,1.2)
+'lunge-1':[[(535,600),(600,555),(657,568),(614,715),(560,690),(525,650)],[(455,725),(572,725),(572,782),(445,782)]]}
 def okt(x0,y0,x1,y1):
     w,h=x1-x0,y1-y0;return[(x0+.14*w,y0),(x1-.12*w,y0),(x1,y0+.22*h),(x1,y1-.17*h),(x1-.1*w,y1),(x0+.18*w,y1),(x0,y1-.2*h),(x0,y0+.22*h)]
 HANTELN={'lunge-0':[(342,802,416,914),(499,805,574,917),(614,773,691,891)],'lunge-1':[(412,659,474,756),(546,658,605,757),(619,688,677,733)],
 'check-lunge':[(409,663,470,756),(530,663,594,756),(613,690,672,739)]}
+# Mitte und halbe Hoehe der hinteren Scheibe, wo Kopf und Rumpf sie in Stuecke teilen
+HINTEN={'squat-0':(572,357,192),'squat-1':(611,434,194),'check-squat':(611,434,194),'example-squat-start':(582,355,192),'example-squat':(679,458,200)}
 def gearmask(n,rgb,al,dark):
     """Scheiben und Hanteln: dunkle graue Flaechen samt Kante"""
     out=np.zeros_like(dark)
-    if n.startswith(('muscle','stand','push','plank','lat','check-pushup','check-plank')):return out
+    if n.startswith(('stand','push','plank','lat','check-pushup','check-plank')):return out
     mx,mn,d=rgb.max(-1),rgb.min(-1),rgb[...,2]-rgb[...,0]
     if n in HANTELN:
         m=poly(al.shape,[okt(*q) for q in HANTELN[n]],.3)>.5
@@ -144,14 +123,18 @@ def gearmask(n,rgb,al,dark):
     im=Image.new('L',(m.shape[1],m.shape[0]),0);ImageDraw.Draw(im).polygon([tuple(map(int,q)) for q in h],fill=1)
     hull=N.binary_dilation(np.array(im)>0,iterations=7)
     cand=hull&(mx<.5)&(d>-.018)&(d<.07)&(mx-mn<.09)
-    return N.binary_opening(m|cand,iterations=1)&(al>.02)
+    out=N.binary_opening(m|cand,iterations=1)
+    if n in HINTEN:
+        x,y,r=HINTEN[n];Y,X=np.mgrid[0:al.shape[0],0:al.shape[1]]
+        teil=N.binary_opening((np.hypot(X-x,Y-y)<r)&(mx<.36)&(np.abs(d)<.05)&(X>x+20),iterations=2);l,k=N.label(teil);z=N.sum(teil,l,range(1,k+1))
+        out|=N.binary_dilation(np.isin(l,[i+1 for i,v in enumerate(z) if v>1500 and N.center_of_mass(l==i+1)[0]>y+20]),iterations=2)&(mx<.45)
+    return out&(al>.02)
 def cloth(n,rgb,al,navy,dark,gear):
     """Hose, ohne Schuhe; dazu Polster von Bank und Sitz"""
     ys,xs=np.nonzero(al>.5);top,bot,le,ri=ys.min(),ys.max(),xs.min(),xs.max()
     l,k=N.label(navy&~gear);keep=np.zeros_like(navy)
     for i,q in enumerate(N.center_of_mass(navy&~gear,l,range(1,k+1))):
         shoe=q[1]<le+.2*(ri-le) if ('push' in n or 'plank' in n) else q[0]>bot-.13*(bot-top)
-        if n.startswith('muscle') and n not in('muscle-fullBody','muscle-calves'):shoe=False
         if not shoe:keep|=l==i+1
     near=N.binary_dilation(keep,iterations=40);mx=rgb.max(-1);d=rgb[...,2]-rgb[...,0]
     m=(near&(mx<.40)&(d>-.012)&~gear&(al>.02))|keep|(near&(mx<.62)&(d>.06)&(d<.3)&(rgb[...,1]>rgb[...,0])&~gear&(al>.02))
@@ -159,23 +142,53 @@ def cloth(n,rgb,al,navy,dark,gear):
     return N.binary_closing(m,iterations=5)&~gear&(al>.02)
 def lift(L):return .10+.72*L/(L+.16)   # hebt dunklen Stoff, ohne helle Stellen auszubrennen
 def cool(rgb,L,w,tone,lift):return rgb*(1-w[...,None])+np.clip(L[...,None]*np.array(tone)+lift,0,1)*w[...,None]
+# --- Vordere Scheibe: Die Vorlagen zeigen nur die hintere, vorn waere die Stange leer. Gesetzt wird die Scheibe aus „hantel-check-squat“,
+# so beladen wie ueberall in der App: innen die grosse dunkle, davor die kleine orange fuer den Zuwachs. Mitte (x, y) und halbe Hoehe im Bild
+# der Vorlage. Beim Bankdruecken und Schulterdruecken laege sie genau vor Gesicht und Muskel, dort bleibt das Ende frei.
+SCHEIBE={'squat-0':(346,512,172),'squat-1':(312,522,184),'check-squat':(312,522,184),'example-squat':(328,452,184),'example-squat-start':(352,503,176),
+'deadlift-0':(362,816,141),'check-deadlift':(362,816,141),'deadlift-1':(372,899,163),'barbell_row-0':(486,782,146),'barbell_row-1':(306,526,150)}
+def teller():
+    """grosse Scheibe als (Helligkeit 0..1, Maske Gummi, Farbe Stahl, Deckung), Mitte in der Mitte"""
+    a=np.array(Image.open(f'{QUELLE}/hantel-check-squat.png').convert('RGBA')).astype(np.float32)[317:661,136:480]/255
+    r,g,b=a[...,0],a[...,1],a[...,2]
+    y,x=np.mgrid[0:344,0:344];gummi=(r-b>.30)&(r>.35)&(a[...,3]>.9)&(((x-172)/151)**2+((y-172)/161)**2<1)
+    l,k=N.label(gummi);z=N.sum(gummi,l,range(1,k+1));m=N.binary_fill_holes(l==int(np.argmax(z))+1)
+    # Rand in Polarform glaetten, sonst traegt er die Kerben der Vorlage
+    w=np.degrees(np.arctan2(y-172,x-172))%360;d=np.hypot(x-172,y-172);R=np.array([d[m&(np.abs((w-g+180)%360-180)<1)].max() for g in range(360)])
+    R=N.gaussian_filter1d(N.median_filter(R,15,mode='wrap'),7,mode='wrap')-1.5;al=np.clip(np.interp(w,np.arange(361),np.append(R,R[0]))-d+.5,0,1)
+    return a[...,:3],np.clip(G(gummi&m|(d>120),.8),0,1),al
+def scheibe(h,neu,dark_mode):
+    """fertige Scheibe mit halber Hoehe h: RGB und Deckung"""
+    rgb,gum,al=teller();L=lum(rgb);ref=(L*gum).sum()/gum.sum();t=L/ref
+    if neu:
+        c=np.array([.985,.565,.375] if dark_mode else [.800,.315,.085],np.float32);col=c*(t**1.15)[...,None]+np.clip(t-1.12,0,1)[...,None]*.5
+    else:
+        v=(.66+.55*(t-1)) if dark_mode else (.155+.26*(t-1))
+        col=np.clip(v,.03,.97)[...,None]*np.array([.955,.99,1.04] if dark_mode else [.80,1.,1.32],np.float32)
+    out=rgb*(1-gum[...,None])+np.clip(col,0,1)*gum[...,None]
+    n=int(round(344*h/158));f=lambda x:np.array(Image.fromarray(x.astype(np.float32),'F').resize((n,n),Image.LANCZOS))
+    A=np.clip(f(al),0,1);pre=[f(out[...,i]*al) for i in range(3)]
+    return np.clip(np.dstack(pre)/np.maximum(A,1e-3)[...,None],0,1),A
+def auflegen(rgb,al,part,cx,cy,schatten,versatz):
+    p,a=part;n=a.shape[0];x,y=int(round(cx-n/2)),int(round(cy-n/2));P=np.zeros_like(rgb);A=np.zeros_like(al)
+    y0,x0=max(y,0),max(x,0);y1,x1=min(y+n,al.shape[0]),min(x+n,al.shape[1])
+    P[y0:y1,x0:x1]=p[y0-y:y1-y,x0-x:x1-x];A[y0:y1,x0:x1]=a[y0-y:y1-y,x0-x:x1-x]
+    s=N.shift(G(A,versatz*.8),(versatz,versatz*.55),order=1)*schatten
+    rgb=rgb*(1-s[...,None])+np.array([.05,.06,.09],np.float32)*s[...,None]
+    aus=A+al*(1-A);rgb=(P*A[...,None]+rgb*(al*(1-A))[...,None])/np.maximum(aus,1e-4)[...,None]
+    return np.where(aus[...,None]>1e-4,rgb,P),aus
+def beladen(n,rgb,al,dark_mode):
+    cx,cy,h=SCHEIBE[n]
+    rgb,al=auflegen(rgb,al,scheibe(h,0,dark_mode),cx,cy,.42,.07*h)
+    return auflegen(rgb,al,scheibe(h*190/450*1.12,1,dark_mode),cx-.050*h,cy+.030*h,.30 if dark_mode else .55,.045*h)
 def paint(n,dark_mode):
     rgb,al=load(n)
     if n=='example-squat':rgb,al=beuge(rgb,al)
     rows=np.arange(al.shape[0])[:,None]
-    if n=='muscle-glutes':   # gleiche Aufnahme ohne Blau auf der Hose
-        q,qa=load('muscle-hamstrings');t=np.clip((492-rows)/8,0,1);rgb=rgb*(1-t[...,None])+q*t[...,None];al=al*(1-t)+qa*t
-    if n=='muscle-hamstrings':al=np.where(rows>500,np.minimum(al,load('muscle-glutes')[1]),al)   # Keil zwischen den Beinen
     bl,navy,dk=masks(rgb,al)
     gear=gearmask(n,rgb,al,dk);cl=cloth(n,rgb,al,navy,dk,gear)
-    if n=='muscle-traps':
-        d=G(rgb[...,2]-rgb[...,0],3);w=np.clip((d-.045)/.05,0,1);w=np.clip(G(N.grey_dilation(w,size=(9,9)),4),0,1)*(rows>=365)
-        L=G(rgb[...,2],1.5);ok=(al>.97)&(w<.02)&(rgb.max(-1)>.35)&(rgb.max(-1)-rgb.min(-1)<.12)
-        ok=ok.astype(float);q=np.clip(N.gaussian_filter(ok,24)/.08,0,1);base=N.gaussian_filter(np.where(ok>0,rgb[...,1],0).astype(float),24)/np.maximum(N.gaussian_filter(ok,24),1e-9)*q+.74*(1-q)
-        tex=L/np.maximum(G(np.where(al>.9,L,0),18)/np.maximum(G(al>.9,18),1e-3),.05)
-        rgb=rgb*(1-w[...,None])+(base*np.clip(1+(tex-1)*1.3,.8,1.12))[...,None]*np.array([.985,.985,1.02])*w[...,None]
-    if n=='muscle-shoulders':
-        a,c=augen();rgb=rgb*(1-a[...,None])+c*a[...,None]
+    if n=='bench_press-0':   # unter dem Polster und am Kopf liegt nur Schatten, kein Stoff
+        spalten=np.arange(al.shape[1])[None];weg=((rows>718)&(spalten<600))|((spalten<242)&(rows<668));cl&=~weg;dk&=~weg
     # Uebergang Haut zu Blau ohne violetten Saum
     d=rgb[...,2]-rgb[...,0];sk=(d<-.12)&(al>.9)&(rgb.max(-1)>.3)
     if bl.max()>0 and sk.any():
@@ -201,20 +214,67 @@ def paint(n,dark_mode):
     else:
         f=G((dk&~gear&~navy)&((rows>700)|(not n.startswith('lat'))),1.2) if n.startswith(('bench','lat')) else f*0
         rgb=cool(rgb,L,f,(.92,1.,1.14),0);rgb=cool(rgb,L*1.12,g,(.86,1.,1.27),.006)
-    if n=='muscle-traps':
-        k=poly(al.shape,[[(452,372),(598,372),(650,432),(765,482),(690,570),(570,690),(466,900),(376,705),(265,580),(228,512),(392,432)]],12)*(rows>=367)*(al>.05)*.95
-        t=np.clip(rgb[...,1]*1.27,0,.97)*(1.03 if dark_mode else 1);rgb=rgb*(1-k[...,None])+blue(np.clip(t,0,1),.60)*k[...,None]
     if n in SHORTS:
-        m=poly(al.shape,SHORTS[n],12 if n!='muscle-fullBody' else 1)*np.clip(G(cl,1.1),0,1)*(1-g)
+        m=poly(al.shape,SHORTS[n],12)*np.clip(G(cl,1.1),0,1)*(1-g)
         ref=lum(rgb);t=ref/((ref*m).sum()/m.sum());v=np.clip((.80 if dark_mode else .72)*(.5+.5*t),0,.98)
         k=(m*.94)[...,None];rgb=rgb*(1-k)+blue(v,.70)*k
-    if n=='muscle-fullBody':
-        d=rgb[...,0]-rgb[...,2];m=np.clip(G((d>.08)&(rows>610)&(rows<930)&(al>.05),1.2)*1.2,0,1)*np.clip((925-rows)/20,0,1)
-        rgb=tint(rgb,al,m,.60,.76,.92)
     if not dark_mode:   # weisses Hemd: feine Kante auf Weiss
         d=N.distance_transform_edt(np.pad(al>.5,1,constant_values=True))[1:-1,1:-1]
         shirt=G((rgb.min(-1)>.45)&(rgb.max(-1)-rgb.min(-1)<.12),2);rgb=rgb*(1-(.20*np.exp(-d/5)*shirt)[...,None])
+    if n in SCHEIBE:rgb,al=beladen(n,np.clip(rgb,0,1),al,dark_mode)
     return np.clip(rgb,0,1),al
+# --- Muskeltafel: Koerper mit freiem Oberkoerper aus muskel-<name>.png. Jeder Ausschnitt ist gleich gross (716 Pixel der Vorlage), so sind alle
+# Kacheln gleich nah, ohne Gesicht und an beiden Seiten gleich beschnitten. Hier Mitte in x und obere Kante.
+SEITE=716
+TAFEL={'abs':(500,134),'back':(461,224),'biceps':(538,142),'calves':(491,106),'chest':(508,238),'forearms':(563,87),'hamstrings':(512,252),
+'lowerBack':(499,112),'quadriceps':(512,296),'shoulders':(522,308),'traps':(473,308),'triceps':(480,142),'glutes':(512,0),'fullBody':(500,284)}
+def vorlage(n):
+    a=np.array(Image.open(f'{QUELLE}/{n}.png').convert('RGBA')).astype(np.float32)/255
+    al=np.clip((a[...,3]-.12)/.84,0,1);l,k=N.label(al>.1);z=N.sum(al>.1,l,range(1,k+1));al=al*np.isin(l,[i+1 for i,v in enumerate(z) if v>3000])
+    kern=N.binary_erosion(al>.97,iterations=2,border_value=1);i=N.distance_transform_edt(~kern,return_distances=False,return_indices=True)
+    return np.where((al<.97)[...,None],a[...,:3][i[0],i[1]],a[...,:3]),al
+blau=lambda c:np.clip((c[...,2]-np.maximum(c[...,0],c[...,1])-.04)/.16,0,1)
+# Ganzkoerper: dieselben Muskeln auf dem Bild „Brust“. Drehstreckung (a, b, x, y) an der Haut gemessen, dann je Seite von Hand geschoben.
+GANZ=[('shoulders',.912,.06,80.4,-112.3,[(0,520,-24,6),(520,1024,-14,4)]),('abs',.894,-.088,7.6,397.8,[(0,1024,0,0)]),
+('biceps',.885,-.010,14.2,170.1,[(0,520,-6,0),(520,1024,22,0)])]
+def ganzkoerper():
+    rgb,al=vorlage('muskel-chest');y,x=np.mgrid[0:1024,0:1024].astype(np.float32)
+    for n,a,b,tx,ty,teile in GANZ:
+        q,qa=vorlage('muskel-'+n);w0=blau(q)*(q[...,2]>.35)*qa;l,k=N.label(w0>.3);z=N.sum(w0>.3,l,range(1,k+1))
+        w0=w0*N.binary_dilation(np.isin(l,[i+1 for i,v in enumerate(z) if v>3000]),iterations=4)
+        for x0,x1,dx,dy in teile:
+            u,v=x-tx-dx,y-ty-dy;d=a*a+b*b;sx,sy=(a*u+b*v)/d,(-b*u+a*v)/d;f=lambda c:N.map_coordinates(c,[sy,sx],order=1,cval=0)
+            w=f(w0*((np.arange(1024)>=x0)&(np.arange(1024)<x1)))*(al>.9);w=np.clip(w,0,1)[...,None];rgb=rgb*(1-w)+np.dstack([f(q[...,i]) for i in range(3)])*w
+    return rgb,al
+# Gesaess: Faecher der Muskelfasern wie beim Brustmuskel (innen breit, aussen zusammenlaufend), je Seite ueber drei Punkte auf die Hose gelegt.
+GLUTAEUS=[([(575,415),(572,618),(328,515)],[(446,92),(463,346),(252,298)],(300,581)),([(588,415),(590,612),(757,500)],[(460,92),(476,352),(744,302)],(581,790))]
+WARZEN=[(429,576,(18,-62)),(704,577,(-48,-50))]
+def gesaess():
+    """Hose ohne Blau aus zwei Aufnahmen, darauf der grosse Gesaessmuskel durch den Stoff hindurch"""
+    a,aa=vorlage('fig-muscle-hamstrings');b,ba=vorlage('fig-muscle-glutes');y,x=np.mgrid[0:1024,0:1024].astype(np.float32);t=np.clip((492-y)/8,0,1)
+    rgb=a*t[...,None]+b*(1-t)[...,None];al=aa*t+ba*(1-t);haut=(rgb[...,0]-rgb[...,2]>.10)[...,None]
+    rgb=np.where(haut,rgb*.9+lum(rgb)[...,None]*.1,rgb);S=lum(rgb);falte=np.clip(G(S,1.2)/np.maximum(G(S,22),.02),.6,1.5)
+    q,_=vorlage('muskel-chest')
+    for wx,wy,(dx,dy) in WARZEN:
+        k=(np.clip(1.5-np.hypot(x-wx,y-wy)/22,0,1)*G(q[...,2]>q[...,0]+.1,3))[...,None];q=q*(1-k)+np.roll(q,(-dy,-dx),(0,1))*k
+    for von,nach,(x0,x1) in GLUTAEUS:
+        M=np.linalg.solve(np.array([[*p,1] for p in nach],float),np.array(von,float));sx,sy=(M[0,i]*x+M[1,i]*y+M[2,i] for i in(0,1))
+        f=lambda c:N.map_coordinates(c.astype(np.float32),[sy,sx],order=1,cval=0);w=f(blau(q)*(q[...,2]>.35)*((x>=x0)&(x<x1))*(y>395)*(y<640))
+        k=(np.clip(w,0,1)*.97)[...,None];rgb=rgb*(1-k)+np.clip(np.dstack([f(q[...,i]) for i in range(3)])*(.62+.38*falte)[...,None],0,1)*k
+    return rgb,al
+def muskel(n,dark_mode):
+    k=n[7:];rgb,al=ganzkoerper() if k=='fullBody' else gesaess() if k=='glutes' else vorlage('muskel-'+k)
+    # ein Blau fuer alle Bilder (Ton 220 wie Brand.muscle), die Fasern bleiben
+    v=rgb.max(-1);w=blau(rgb)*np.clip((v-.40)/.12,0,1);s=np.clip(1-rgb.min(-1)/np.maximum(v,.01),0,.80)
+    rgb=rgb*(1-w[...,None])+blue(np.clip(v**.92*(1.04 if dark_mode else 1.),0,1),s)*w[...,None]
+    if dark_mode:   # dunkle Hose und Schuhe heben sich vom dunklen Grund ab wie bei den Figuren
+        L=lum(rgb);h=(G(rgb[...,2]-rgb[...,0],2)>.02)&(G(v,2)<.46)&(w<.3);h=N.binary_opening(h&(np.arange(1024)[:,None]<{'quadriceps':552,'hamstrings':503}.get(k,2000)),iterations=2);l,m=N.label(h);z=N.sum(h,l,range(1,m+1))
+        h=N.binary_closing(np.isin(l,[i+1 for i,q in enumerate(z) if q>2500]),iterations=5)&(w<.3)
+        rgb=cool(rgb,lift(L),np.clip(G(h,1.2),0,1)*(1-w),(.86,1.,1.22),0)
+    x,y=TAFEL[k];x-=SEITE/2;pre=np.dstack([rgb*al[...,None],al]);box=(max(x,0),y,max(x,0)+SEITE,y+SEITE)
+    ch=[np.array(Image.fromarray(pre[...,i].astype(np.float32),'F').resize((420,420),Image.LANCZOS,box=box)) for i in range(4)]
+    a=np.clip(ch[3],0,1);c=np.clip(np.dstack(ch[:3])/np.maximum(a,1e-3)[...,None],0,1);a[a<.012]=0;c[a==0]=0
+    return Image.fromarray((np.dstack([c,a])*255+.5).astype('uint8'),'RGBA')
 def shadow(al,dark_mode,u,upto):
     """weicher Schatten, wo etwas den Boden beruehrt; u = Koerpergroesse in Pixeln"""
     ys=np.nonzero((al>.8).sum(1)>3)[0];f=ys[-1]
@@ -225,39 +285,17 @@ def shadow(al,dark_mode,u,upto):
     near=np.exp(-((y-c)/(.011*u))**2);far=np.exp(-((y-c)/(.024*u))**2)
     s=.30*near*col[None]+.13*far*G(col,.045*u)[None]
     return np.clip(s*(1.12 if dark_mode else 1.),0,.7)
-def build(n,dark_mode,out=None):
+def build(n,dark_mode):
+    if n.startswith('muscle-'):return muskel(n,dark_mode)
     rgb,al=paint(n,dark_mode);x,y,b,h,*size=RAHMEN[n]
     pad=160;P=lambda a:np.pad(a,((pad,pad),(pad,pad))+((0,0),)*(a.ndim-2),mode='constant')
-    whole=not n.startswith('muscle') or n in('muscle-fullBody','muscle-calves')
     pr=np.pad(rgb,((pad,pad),(pad,pad),(0,0)),mode='edge');pa=P(al)
-    if whole:
-        B=y+pad+h;s=shadow(pa,dark_mode,h if ('stand' in n or 'full' in n) else (b if b>h*1.6 else h)/1.15 if n!='muscle-calves' else 2300,h)
-        s=s*np.clip((B-1-np.arange(pa.shape[0])[:,None])/(.022*min(b,h)+3),0,1);a=pa+(1-pa)*s;pr=np.where(a[...,None]>1e-4,pr*(pa/np.maximum(a,1e-4))[...,None]+np.array([.05,.06,.09])*(1-pa/np.maximum(a,1e-4))[...,None],pr);pa=a
+    B=y+pad+h;s=shadow(pa,dark_mode,h if 'stand' in n else (b if b>h*1.6 else h)/1.15,h)
+    s=s*np.clip((B-1-np.arange(pa.shape[0])[:,None])/(.022*min(b,h)+3),0,1);a=pa+(1-pa)*s;pr=np.where(a[...,None]>1e-4,pr*(pa/np.maximum(a,1e-4))[...,None]+np.array([.05,.06,.09])*(1-pa/np.maximum(a,1e-4))[...,None],pr);pa=a
     pre=np.dstack([pr*pa[...,None],pa]);box=(x+pad,y+pad,x+pad+b,y+pad+h)
     ch=[np.array(Image.fromarray(pre[...,i].astype(np.float32),'F').resize(size,Image.LANCZOS,box=box)) for i in range(4)]
     a=np.clip(ch[3],0,1);c=np.clip(np.dstack(ch[:3])/np.maximum(a,1e-3)[...,None],0,1);a[a<.012]=0;c[a==0]=0
     im=Image.fromarray((np.dstack([c,a])*255+.5).astype('uint8'),'RGBA');return im
-def augen():
-    """Offene Augen fuer „Schultern“: aus „Brust“, an Nase und Mund ausgerichtet"""
-    s,_=load('muscle-shoulders');c,_=load('muscle-chest')
-    ls,lc=s.mean(-1),c.mean(-1);best=[]
-    T0=(100,190,560,690) # Nase/Mund im Brustbild
-    hp=lambda a:a-N.gaussian_filter(a,6)
-    t=hp(lc)[T0[0]:T0[1],T0[2]:T0[3]];H=hp(ls)
-    for k in(.94,.97,1,1.03,1.06):
-        tt=np.array(Image.fromarray(t).resize((round(t.shape[1]*k),round(t.shape[0]*k)),3));tt-=tt.mean()
-        for dy in range(70,130):
-            for dx in range(-60,40):
-                y,x=T0[0]+dy,T0[2]+dx;w=H[y:y+tt.shape[0],x:x+tt.shape[1]]
-                best.append(((w*tt).sum()/np.sqrt((w*w).sum()*(tt*tt).sum()),k,dy,dx))
-    _,k,dy,dx=max(best)
-    # c abbilden auf s: y_s = (y_c-100)*k+100+dy
-    yy,xx=np.mgrid[0:1024,0:1024].astype(float);yc=(yy-T0[0]-dy)/k+T0[0];xc=(xx-T0[2]-dx)/k+T0[2]
-    C=np.stack([N.map_coordinates(c[...,i],[yc,xc],order=1,mode='nearest') for i in range(3)],-1)
-    a=poly((1024,1024),[[(555,112),(692,108),(692,172),(560,172)]],6)*(np.clip((yc-4)/8,0,1))
-    g=lambda I:np.stack([N.gaussian_filter(I[...,i]*(a>.05),14)/np.maximum(N.gaussian_filter((a>.05)*1.,14),1e-3) for i in range(3)],-1)
-    C=np.nan_to_num(np.clip(C*np.clip(np.nan_to_num(g(s)/np.maximum(g(C),1e-3),nan=1.),.8,1.25),0,1))
-    return a.astype('f4'),C.astype('f4')
 def gelenke(katalog,ziel):
     q=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../Sources/Views/BodyFigure.swift')).read()
     S=Image.new('RGB',(2200,1500),'white');x=y=0
@@ -278,4 +316,4 @@ if __name__=='__main__':
     if sys.argv[1]=='gelenke':gelenke(*sys.argv[2:4]);sys.exit()
     from concurrent.futures import ProcessPoolExecutor
     QUELLE=sys.argv[1]
-    with ProcessPoolExecutor(8) as p:list(p.map(go,sys.argv[3:] or RAHMEN))
+    with ProcessPoolExecutor(8) as p:list(p.map(go,sys.argv[3:] or [*RAHMEN,*('muscle-'+k for k in TAFEL)]))

@@ -224,6 +224,19 @@ final class EntwurfTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(near.minY + 0.45 * near.height, 0)
         XCTAssertLessThanOrEqual(near.minY + 0.95 * near.height, size.height)
         XCTAssertGreaterThanOrEqual(near.maxY, size.height - 0.01, "keine Lücke unter dem Bild")
+        // Das Beispiel samt Scheitel und Scheibe: Das fertige Bild beginnt über dem Kopf und muss mit Luft in den Platz passen.
+        let example = BodyFigure.example()
+        // Fläche und Rand wie im Beispielbild (600 × 800).
+        let canvas = CGSize(width: 600, height: 800)
+        let area = CGRect(x: 46, y: 80, width: 508, height: 690)
+        let art = example.artRect(example.frame(in: area))
+        let seen = example.pose(in: area, of: canvas)
+        for height in [CGFloat(228), 300, 330] {
+            let frame = StageFrame.rect(in: CGSize(width: 393, height: height), aspect: 0.75, pose: seen, fill: 0.84)
+            // Der Scheitel liegt 6 % unter der Oberkante des Bildes.
+            let crown = frame.minY + (art.minY + 0.06 * art.height) / canvas.height * frame.height
+            XCTAssertGreaterThan(crown, 10, "Kopf stößt nicht an die Oberkante")
+        }
     }
 
     /// Der Fächer am Gelenk geht auf dem kurzen Weg vom jetzigen Glied zum Ziel, auch über die Achse hinweg.
