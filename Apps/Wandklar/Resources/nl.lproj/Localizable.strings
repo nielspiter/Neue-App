@@ -542,3 +542,6 @@
 "air.next" = "Hierna, %@ min";
 "profile.spot.due" = "Controlefoto nodig";
 "profile.spot.next" = "Controlefoto op %@";
+"result.today.letter" = "Bewaren en gebrek melden";
+"result.why.urgency" = "Urgentie";
+"result.why.photo" = "Op de foto";

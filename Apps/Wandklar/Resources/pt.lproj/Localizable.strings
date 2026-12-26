@@ -542,3 +542,6 @@
 "air.next" = "A seguir, %@ min";
 "profile.spot.due" = "Foto de controlo em falta";
 "profile.spot.next" = "Foto de controlo: %@";
+"result.today.letter" = "Guardar e abrir a comunicação";
+"result.why.urgency" = "Urgência";
+"result.why.photo" = "Na foto";

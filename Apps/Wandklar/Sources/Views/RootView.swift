@@ -15,6 +15,9 @@ struct RootView: View {
     /// Stelle, die gerade erneut fotografiert wird.
     @State private var scanTarget: Spot?
     @State private var openSpot: Spot?
+    /// Mängelanzeige nach dem Speichern: erst merken, dann öffnen, wenn die Prüfung ganz geschlossen ist (sonst zwei Seiten gleichzeitig).
+    @State private var letterWaiting: UUID?
+    @State private var letterFor: UUID?
     /// Foto aus der Mediathek (Startseite „Aus Fotos wählen“), mit dem die Prüfung sofort beginnt.
     @State private var presetPhoto: UIImage?
     /// Raum, der beim ersten Start vor dem Foto gewählt wurde (geht als Angabe mit und ist beim Speichern vorgewählt).
@@ -28,7 +31,7 @@ struct RootView: View {
                 HomeView(onScanRoom: { startScan(nil, room: $0) }, onRecheck: { startScan($0) }, onOpen: { open($0) }, onPhoto: { startScan(nil, photo: $0) })
                     .tag("home")
                     .toolbar(.hidden, for: .tabBar)
-                SpotsView(openSpot: $openSpot, onScan: { startScan(nil) }, onRecheck: { startScan($0) })
+                SpotsView(openSpot: $openSpot, letterFor: $letterFor, onScan: { startScan(nil) }, onRecheck: { startScan($0) })
                     .tag("spots")
                     .toolbar(.hidden, for: .tabBar)
                 AirView()
@@ -66,7 +69,7 @@ struct RootView: View {
             }
             ScreenshotSupport.scrollToBottomIfRequested()
         }
-        .fullScreenCover(isPresented: $showScan, onDismiss: { scanTarget = nil; presetPhoto = nil; presetRoom = nil }) {
+        .fullScreenCover(isPresented: $showScan, onDismiss: scanClosed) {
             ScanFlowView<MoldAnalysis, AnyView>(
                 config: AppRecipe.scanConfig(spot: scanTarget, room: presetRoom),
                 presetImages: presetPhoto.map { [$0] } ?? [],
@@ -78,6 +81,7 @@ struct RootView: View {
                     images: scan.images, analysis: ScreenshotSupport.adapted(scan.output, isDemo: scan.isDemo, target: scanTarget), isDemo: scan.isDemo, target: scanTarget, presetRoom: presetRoom,
                     draft: draft, captureID: scan.captureID, onRetake: scan.retake,
                     question: scan.question, asksLeft: scan.reanalysesLeft, onAsk: scan.ask,
+                    onLetter: { letterWaiting = $0.id },
                     onDone: { spot in
                         scan.close()
                         if let spot { open(spot) }
@@ -102,6 +106,14 @@ struct RootView: View {
             #endif
             startScan(nil)
         }
+    }
+
+    private func scanClosed() {
+        scanTarget = nil
+        presetPhoto = nil
+        presetRoom = nil
+        letterFor = letterWaiting
+        letterWaiting = nil
     }
 
     private func startScan(_ spot: Spot?, photo: UIImage? = nil, room: Room? = nil) {

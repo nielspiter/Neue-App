@@ -82,8 +82,10 @@ struct MurentoPaywall: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Style.gutter)
-            .padding(.bottom, 16)
+            .padding(.bottom, isLarge ? 40 : 16)
         }
+        // Größte Schrift: Preise und Bedingungen laufen über dem Kaufknopf aus, statt mitten in der Zeile zu enden.
+        .softBottomEdge(isLarge ? 40 : 16)
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack {
@@ -111,9 +113,9 @@ struct MurentoPaywall: View {
     @ViewBuilder
     private var page: some View {
         PageTitle(text: T("paywall.headline"))
-        ExampleFinding().padding(.top, 4)
-        plans.padding(.top, 10)
-        free.padding(.top, 12)
+        ExampleFinding().padding(.top, 13)
+        plans.padding(.top, 5)
+        free.padding(.top, 8)
     }
 
     /// Größte Schrift: Preise zuerst, das Bild darunter.

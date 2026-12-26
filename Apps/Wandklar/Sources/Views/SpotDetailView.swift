@@ -38,6 +38,8 @@ struct SpotDetailView: View {
     @AppStorage(AiringLog.activeKey) private var airingActive = false
 
     @Bindable var spot: Spot
+    /// Stelle, deren Mängelanzeige sich gleich öffnen soll (nach „Speichern und Mängelanzeige“).
+    @Binding var letterFor: UUID?
     let onRecheck: () -> Void
 
     @State private var showCause = false
@@ -72,6 +74,11 @@ struct SpotDetailView: View {
         } message: { Text(T("resolve.message")) }
         .onNewDay { day = .now }
         .onAppear(perform: prepare)
+        .onChange(of: letterFor, initial: true) { _, wanted in
+            guard wanted == spot.id else { return }
+            letterFor = nil
+            showLetter = true
+        }
     }
 
     /// Getrennt von den Rückfragen, damit der Compiler die lange Kette in Teilen prüft.
@@ -85,7 +92,7 @@ struct SpotDetailView: View {
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
-                Button(T("spot.letter")) { showLetter = true }
+                if !letterIsNext { Button(T("spot.letter")) { showLetter = true } }
                 menu
             }
         }
@@ -159,12 +166,10 @@ struct SpotDetailView: View {
             VStack(alignment: .leading, spacing: 18) {
                 // In den größten Schriften schiebt der Vergleich die Dringlichkeit weit nach unten: dann steht sie davor.
                 if typeSize.isAccessibilitySize { header }
-                if spot.checks.count >= 2, let first = spot.first, let last = spot.latest {
-                    // Tippen auf ein älteres Foto vergleicht dieses mit dem neuesten, sonst das vorige mit dem neuesten.
-                    let base = compareBase(last: last) ?? first
+                if let pair = comparePair {
                     VStack(alignment: .leading, spacing: 10) {
-                        CompareCard(before: ComparePhoto(check: base), after: ComparePhoto(check: last))
-                        OutlineRequest(checks: [base, last]) { drawOn = $0 }
+                        CompareCard(before: ComparePhoto(check: pair.base), after: ComparePhoto(check: pair.last), showsVerdict: false)
+                        OutlineRequest(checks: [pair.base, pair.last]) { drawOn = $0 }
                     }
                 } else if let only = spot.latest {
                     VStack(alignment: .leading, spacing: 10) {
@@ -193,6 +198,28 @@ struct SpotDetailView: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
+            .softTopEdge()
+        }
+        .softScroll()
+        .softBottomEdge()
+    }
+
+    /// Zur Miete, Fachleute nötig und noch nicht gemeldet: Dann steht die Mängelanzeige als Knopf unter der Warnung statt oben in der Leiste.
+    private var letterIsNext: Bool {
+        let facts = self.facts
+        return facts.isTenant && facts.needsPro && !facts.landlordNotified && !facts.isResolved
+    }
+
+    /// Fotos des Vergleichs: Tippen auf ein älteres Foto vergleicht dieses mit dem neuesten, sonst das vorige mit dem neuesten.
+    private var comparePair: (base: SpotCheck, last: SpotCheck)? {
+        guard spot.checks.count >= 2, let first = spot.first, let last = spot.latest else { return nil }
+        return (compareBase(last: last) ?? first, last)
+    }
+
+    @ViewBuilder private var verdict: some View {
+        if let pair = comparePair {
+            VerdictText(comparison: Growth.compare(pair.base.sample, pair.last.sample), since: pair.base.date,
+                        change: Growth.percentChange(pair.base.sample, pair.last.sample))
         }
     }
 
@@ -206,7 +233,7 @@ struct SpotDetailView: View {
         return spot.timeline.dropLast().last
     }
 
-    /// Welche Stelle, wie dringend und was als Nächstes zu tun ist.
+    /// Welche Stelle, ein Urteil (die Dringlichkeit, als Einziges farbig), was der Vergleich zeigt, dann die Warnung mit ihrem Knopf.
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
@@ -223,7 +250,11 @@ struct SpotDetailView: View {
                 let level = Rules.urgency(analysis, sensitive: AppRecipe.isSensitive)
                 UrgencyLine(level: level, statement: level.statement(spot.kind),
                             reason: Rules.urgencyReason(analysis, sensitive: AppRecipe.isSensitive), trendNote: trendNote)
+                verdict
                 NextStepBox(analysis: analysis, earlier: spot.earlierAnalyses)
+                if letterIsNext { Button(T("spot.letter")) { showLetter = true }.buttonStyle(.chalkOutline) }
+            } else {
+                verdict
             }
         }
     }

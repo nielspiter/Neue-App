@@ -542,3 +542,6 @@
 "air.next" = "Up next, %@ min";
 "profile.spot.due" = "Check photo due";
 "profile.spot.next" = "Check photo on %@";
+"result.today.letter" = "Save and open defect notice";
+"result.why.urgency" = "How urgent";
+"result.why.photo" = "In the photo";

@@ -542,3 +542,6 @@
 "air.next" = "Prossima volta, %@ min";
 "profile.spot.due" = "Foto di controllo da fare";
 "profile.spot.next" = "Foto di controllo: %@";
+"result.today.letter" = "Salva e apri la segnalazione";
+"result.why.urgency" = "Urgenza";
+"result.why.photo" = "Nella foto";

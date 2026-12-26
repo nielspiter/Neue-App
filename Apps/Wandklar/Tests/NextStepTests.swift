@@ -181,6 +181,20 @@ final class NextStepTests: XCTestCase {
         XCTAssertTrue(KringelInk.path([], width: 3).isEmpty)
     }
 
+    /// Beim Überblenden liegt der größere Fleck nie sichtbar außerhalb des Kringels.
+    func testLineSurroundsBothPhotosWhileBlending() {
+        let growing = Outline.stage(0.5, growing: true)
+        XCTAssertEqual(growing.line, 1)
+        XCTAssertGreaterThan(growing.photo, 0.2)
+        let shrinking = Outline.stage(0.5, growing: false)
+        XCTAssertEqual(shrinking.line, 0)
+        for grows in [true, false] {
+            let start = Outline.stage(0, growing: grows), end = Outline.stage(1, growing: grows)
+            XCTAssertEqual(start.line + start.photo, 0)
+            XCTAssertEqual(end.line + end.photo, 2)
+        }
+    }
+
     func testCutoutsShareOneScale() {
         let scale = KringelCutout.scale(for: DemoOutline.corner, maxWidth: 176, maxHeight: 116)
         let sizes = DemoOutline.corner.map { KringelCutout.size($0, scale: scale) }

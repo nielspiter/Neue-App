@@ -542,3 +542,6 @@
 "air.next" = "Następne, %@ min";
 "profile.spot.due" = "Czas na zdjęcie kontrolne";
 "profile.spot.next" = "Zdjęcie kontrolne: %@";
+"result.today.letter" = "Zapisz i zgłoś usterkę";
+"result.why.urgency" = "Pilność";
+"result.why.photo" = "Na zdjęciu";

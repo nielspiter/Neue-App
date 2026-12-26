@@ -54,6 +54,8 @@ struct FindingResultView: View {
     let onAsk: (String) -> Void
     /// Schließen; mit der gespeicherten Stelle, wenn eine angelegt oder ergänzt wurde.
     let onDone: (Spot?) -> Void
+    /// Nach dem Speichern die Mängelanzeige dieser Stelle öffnen (vor `onDone`).
+    let onLetter: (Spot) -> Void
 
     @State private var showSave = false
     @State private var showMeasure = false
@@ -69,12 +71,17 @@ struct FindingResultView: View {
         var room: Room
         var label: String
         var remind: Bool
+        var letter = false
     }
+
+    /// „Speichern und Mängelanzeige“ bei einer neuen Stelle: Nach dem Blatt „Stelle speichern“ öffnet sich die Mängelanzeige.
+    @State private var wantsLetter = false
 
     init(images: [UIImage], analysis: MoldAnalysis, isDemo: Bool, target: Spot?, presetRoom: Room? = nil,
          draft: FindingDraft, captureID: UUID, onRetake: @escaping () -> Void,
          question: String? = nil, asksLeft: Int = 0, onAsk: @escaping (String) -> Void = { _ in },
-         onDone: @escaping (Spot?) -> Void) {
+         onLetter: @escaping (Spot) -> Void = { _ in }, onDone: @escaping (Spot?) -> Void) {
+        self.onLetter = onLetter
         self.question = question
         self.asksLeft = asksLeft
         self.onAsk = onAsk
@@ -125,7 +132,7 @@ struct FindingResultView: View {
         }
         .sheet(isPresented: $showSave, onDismiss: savePending) {
             SaveSpotSheet(image: images.first, outline: $outline, presetRoom: presetRoom, due: nextCheck) { room, label, existing, remind in
-                pending = PendingSave(spot: existing, room: room, label: label, remind: remind)
+                pending = PendingSave(spot: existing, room: room, label: label, remind: remind, letter: wantsLetter)
                 showSave = false
             }
             .presentationDetents([.large])
@@ -173,7 +180,7 @@ struct FindingResultView: View {
     private func savePending() {
         guard let pending else { return }
         self.pending = nil
-        save(into: pending.spot, room: pending.room, label: pending.label, remind: pending.remind)
+        save(into: pending.spot, room: pending.room, label: pending.label, remind: pending.remind, letter: pending.letter)
     }
 
     private var notRecognised: some View {
@@ -222,7 +229,8 @@ struct FindingResultView: View {
                     if !today.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(T("result.today")).font(Style.heading(17)).foregroundStyle(Style.ink).accessibilityAddTraits(.isHeader)
-                            NumberedList(items: today)
+                            // Der Knopf steht an dem Schritt, den er erledigt; der schwarze Knopf unten bleibt der einzige Hauptknopf.
+                            NumberedList(items: today, actionItem: letterStep, actionTitle: T("result.today.letter")) { store(letter: true) }
                         }
                     }
                     Text(T("result.limits"))
@@ -249,12 +257,18 @@ struct FindingResultView: View {
                 .padding(.top, isDemo ? 10 : 18)
                 .padding(.bottom, 24)
             }
+            .softTopEdge()
         }
+        .softScroll()
+        .softBottomEdge()
         .safeAreaInset(edge: .top, spacing: 0) { topBar }
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
     }
 
     private var today: [String] { Rules.todaySteps(analysis, needsProfessional: needsPro, isTenant: AppRecipe.isTenant) }
+
+    /// Zur Miete, wenn Fachleute nötig sind: „Vermietung schriftlich informieren …“.
+    private var letterStep: String? { needsPro && AppRecipe.isTenant ? T("result.today.tenant") : nil }
 
     /// Neues Foto gegen das letzte derselben Stelle.
     private var comparison: Growth.Comparison? {
@@ -278,8 +292,8 @@ struct FindingResultView: View {
     }
 
     @ViewBuilder private var why: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            paragraph(Rules.urgencyReason(analysis, sensitive: sensitive))
+        ReportCard(title: T("result.why.urgency")) { paragraph(Rules.urgencyReason(analysis, sensitive: sensitive)) }
+        ReportCard(title: T("result.why.photo")) {
             if !analysis.finding.summary.isEmpty { paragraph(analysis.finding.summary) }
             if !analysis.finding.look.isEmpty { paragraph(analysis.finding.look) }
             paragraph(T("quality.\(confidenceLevel)"))
@@ -300,20 +314,20 @@ struct FindingResultView: View {
         if diyAllowed {
             RemovalSteps(removal: analysis.removal)
         } else {
-            paragraph(AppRecipe.householdKnown ? T("guide.none") : T("guide.unknownHousehold"))
+            ReportCard(title: T("step.remove")) {
+                paragraph(AppRecipe.householdKnown ? T("guide.none") : T("guide.unknownHousehold"))
+            }
             if !analysis.removal.avoid.isEmpty {
                 ReportCard(title: T("result.avoid")) { BulletList(items: analysis.removal.avoid, symbol: "xmark", tint: Style.bad) }
             }
         }
-        VStack(alignment: .leading, spacing: 8) {
-            SmallHeading(text: T("result.health"))
+        ReportCard(title: T("result.health")) {
             if !analysis.healthNote.isEmpty { paragraph(analysis.healthNote) }
             Text(T("result.health.legal")).font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
         if AppRecipe.isTenant && !analysis.tenantNote.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                SmallHeading(text: T("result.tenant"))
+            ReportCard(title: T("result.tenant")) {
                 paragraph(analysis.tenantNote)
                 Text(T("result.tenant.legal")).font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
                     .fixedSize(horizontal: false, vertical: true)
@@ -394,22 +408,30 @@ struct FindingResultView: View {
         BottomBar {
             if let target {
                 // In den größten Schriften nur „Sichern“, damit der Knopf einzeilig bleibt.
-                Button(typeSize.isAccessibilitySize ? T("common.save") : T("result.cta.addTo")) {
-                    pending = PendingSave(spot: target, room: target.room, label: target.label, remind: target.remindsMe)
-                    // Hat das letzte Foto einen Umriss, gehört zum Vergleich auch einer auf dem neuen.
-                    if outline == nil, target.latest?.outline != nil, images.first != nil { showOutline = true } else { savePending() }
-                }
+                Button(typeSize.isAccessibilitySize ? T("common.save") : T("result.cta.addTo")) { store(letter: false) }
                 .buttonStyle(.chalkPrimary)
                 .accessibilityLabel(T("result.cta.addTo"))
                 .accessibilityHint(target.title)
             } else {
-                Button(T("result.cta.save")) { showSave = true }.buttonStyle(.chalkPrimary)
+                Button(T("result.cta.save")) { store(letter: false) }.buttonStyle(.chalkPrimary)
             }
         }
     }
 
+    /// Startet das Speichern: im Verlauf der Stelle, bei einer neuen Stelle über das Blatt „Stelle speichern“.
+    private func store(letter: Bool) {
+        guard let target else {
+            wantsLetter = letter
+            showSave = true
+            return
+        }
+        pending = PendingSave(spot: target, room: target.room, label: target.label, remind: target.remindsMe, letter: letter)
+        // Hat das letzte Foto einen Umriss, gehört zum Vergleich auch einer auf dem neuen.
+        if outline == nil, target.latest?.outline != nil, images.first != nil { showOutline = true } else { savePending() }
+    }
+
     /// Speichert das Foto als neue Stelle oder im Verlauf einer bestehenden und plant das nächste Kontrollfoto.
-    private func save(into existing: Spot?, room: Room, label: String, remind: Bool) {
+    private func save(into existing: Spot?, room: Room, label: String, remind: Bool, letter: Bool) {
         Haptics.success()
         let spot: Spot
         if let existing {
@@ -432,6 +454,7 @@ struct FindingResultView: View {
         core.notePositiveMoment()
         let center = reminders
         Task { if remind { _ = await center.enable(spots: all) } else { await center.sync(spots: all) } }
+        if letter { onLetter(spot) }
         onDone(spot)
     }
 }
@@ -584,18 +607,22 @@ struct CompareCard: View {
     let before: ComparePhoto
     let after: ComparePhoto
     var height: CGFloat = 240
+    /// Auf der Seite der Stelle steht das Urteil unter Ort und Dringlichkeit statt am Foto.
+    var showsVerdict = true
 
     private var comparison: Growth.Comparison { Growth.compare(before.sample, after.sample) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             KringelCompare(before: before, after: after, height: height)
-            VerdictText(comparison: comparison, since: before.date, change: Growth.percentChange(before.sample, after.sample))
+            if showsVerdict {
+                VerdictText(comparison: comparison, since: before.date, change: Growth.percentChange(before.sample, after.sample))
+            }
         }
     }
 }
 
-/// „Wirkt größer als am 8. Dezember“ und darunter die Grundlage des Urteils.
+/// „Wirkt größer als am 8. Dezember“ und darunter die Grundlage des Urteils. In Tinte: Orange gehört auf diesen Seiten der Dringlichkeit.
 struct VerdictText: View {
     let comparison: Growth.Comparison
     let since: Date
@@ -604,8 +631,7 @@ struct VerdictText: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(comparison.sentence(since.dayAndMonth) + (change.map { $0 > 0 ? " (+\($0) %)" : " (\($0) %)" } ?? ""))
-                .font(Style.heading(22, relativeTo: .title2))
-                .foregroundStyle(comparison.trend == .growing ? Style.warn : Style.ink)
+                .font(Style.heading(17)).foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if comparison.trend == .gone {
                 Text(T("spots.gone.note")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)

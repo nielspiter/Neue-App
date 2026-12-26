@@ -15,6 +15,8 @@ struct AirView: View {
     @AppStorage(AiringLog.peopleKey) private var people = 2
     @AppStorage(AiringLog.laundryKey) private var laundry = false
     @State private var refresh = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var nextSize: CGFloat = 44
     @State private var showReading = false
     @State private var showAll = false
     /// Aus dem Fahrplan einer Stelle als Blatt geöffnet: dann mit „Fertig“.
@@ -38,6 +40,7 @@ struct AirView: View {
                 .padding(.top, 6)
                 .padding(.bottom, 24)
             }
+            .softBottomEdge()
             .statusBarShield()
             .wandBackground()
             .onNewDay { refresh += 1 }
@@ -60,8 +63,8 @@ struct AirView: View {
 
     // MARK: Lüft-Band des Tages
 
-    /// Titel „Heute 2 von 3 Mal gelüftet“, Tagesband 6 bis 24 Uhr mit den Lüftzeiten des Plans (gefüllt = erledigt,
-    /// Strich = jetzt) und ein breiter Knopf „Jetzt gelüftet“.
+    /// Titel „Heute 2 von 3 Mal gelüftet“, groß die nächste Lüftzeit, das Tagesband zum Abhaken und ein breiter Knopf „Jetzt gelüftet“.
+    /// Die Zeiten stehen nur einmal da: als Band, in den größten Schriften als Liste.
     private var dayBand: some View {
         let _ = refresh
         let done = AiringLog.doneHours().intersection(plan.hours)
@@ -69,14 +72,17 @@ struct AirView: View {
         return VStack(alignment: .leading, spacing: 0) {
             PageTitle(text: T("air.band.title", "\(done.count)", "\(plan.perDay)"))
                 .padding(.top, 8)
+            if let next { nextTime(next).padding(.top, 12) }
             VStack(alignment: .leading, spacing: 0) {
-                // Der Strich „jetzt“ wandert mit der Uhr.
-                TimelineView(.everyMinute) { moment in band(done: done, next: next, now: ScreenshotSupport.clock(moment.date)) }
-                    .padding(.top, 14)
-                    .padding(.bottom, 4)
-                slots(done: done, next: next)
+                if typeSize.isAccessibilitySize {
+                    slots(done: done, next: next)
+                } else {
+                    // Die Marke „jetzt“ wandert mit der Uhr.
+                    TimelineView(.everyMinute) { moment in band(done: done, next: next, now: ScreenshotSupport.clock(moment.date)) }
+                }
+                streakLine
             }
-            .padding(.top, 8)
+            .padding(.top, 14)
             .padding(.bottom, 16)
             Button {
                 guard let next else { return }
@@ -97,52 +103,98 @@ struct AirView: View {
         return open.last(where: { $0 <= hour }) ?? open.first
     }
 
-    /// Der Kringel liegt um die Lüftzeit, die der Knopf „Jetzt gelüftet“ abhakt.
+    /// Der nächste Termin groß: „10:00“ und daneben „Als Nächstes, 5 Min.“
+    private func nextTime(_ hour: Int) -> some View {
+        AdaptiveRow(spacing: 10) {
+            Text(Self.clockText(hour)).font(.system(size: nextSize, weight: .regular)).monospacedDigit().foregroundStyle(Style.ink)
+                .fixedSize()
+            Text(T("air.next", "\(plan.minutes)")).font(Style.text(17)).foregroundStyle(Style.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private static func clockText(_ hour: Int, _ minute: Int = 0) -> String { String(format: "%d:%02d", hour, minute) }
+
+    /// Tagesband 6 bis 24 Uhr: gefüllt mit Haken = gelüftet, der Kringel liegt um die Zeit, die „Jetzt gelüftet“ abhakt.
+    /// Die Uhrzeit von jetzt steht über dem Band, damit sie nie an einem Balken klebt. Antippen hakt eine Zeit ab oder wieder auf.
     private func band(done: Set<Int>, next: Int?, now date: Date) -> some View {
-        let now = Calendar.current.dateComponents([.hour, .minute], from: date)
-        let nowHour = Double(now.hour ?? 0) + Double(now.minute ?? 0) / 60
+        let clock = Calendar.current.dateComponents([.hour, .minute], from: date)
+        let hourNow = clock.hour ?? 0, minuteNow = clock.minute ?? 0
         return GeometryReader { geo in
-            let width = geo.size.width
-            let x: (Double) -> CGFloat = { hour in CGFloat((hour - 6) / 18) * max(0, width - 14) }
+            let step = max(0, geo.size.width - 14) / 18
             ZStack(alignment: .topLeading) {
-                Rectangle().fill(Style.line).frame(height: 1).offset(y: 60)
-                ForEach(plan.hours, id: \.self) { hour in
-                    Group {
-                        if done.contains(hour) {
-                            RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Style.ink)
-                        } else {
-                            RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Style.soft)
-                                .overlay { RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Style.mute.opacity(0.35), lineWidth: 1) }
-                        }
-                    }
-                    .frame(width: 14, height: 52)
-                    .offset(x: x(Double(hour)), y: 8)
-                    Text(String(format: "%d:00", hour))
-                        .font(Style.label(11, relativeTo: .caption))
-                        // Größer stoßen die Uhrzeiten zusammen; groß lesbar stehen sie in der Liste darunter.
-                        .dynamicTypeSize(...DynamicTypeSize.large)
-                        .foregroundStyle(Style.mute)
-                        .fixedSize()
-                        // Mittig unter dem 14 pt breiten Balken.
-                        .frame(width: 60)
-                        .offset(x: x(Double(hour)) + 7 - 30, y: 66)
-                }
+                Rectangle().fill(Style.line).frame(height: 1).offset(y: 84)
                 if let next {
+                    // Nur um den Balken: Die Uhrzeit darunter bleibt frei.
                     HandRing(width: 3, fullness: 2.4).fill(Style.kringel)
-                        .frame(width: 58, height: 94)
-                        .offset(x: x(Double(next)) + 7 - 29, y: -4)
+                        .frame(width: 40, height: 72)
+                        .offset(x: CGFloat(next - 6) * step + 7 - 20, y: 22)
+                        .accessibilityHidden(true)
                 }
-                if nowHour >= 6 && nowHour <= 24 {
-                    // Endet auf der Grundlinie, sonst liefe er kurz vor einer Lüftzeit durch deren Uhrzeit.
-                    Capsule().fill(Style.ink)
-                        .frame(width: 2, height: 60)
-                        .offset(x: x(nowHour) + 6, y: 0)
+                ForEach(plan.hours, id: \.self) { hour in
+                    slotBar(hour, isDone: done.contains(hour), isNext: hour == next)
+                        .offset(x: CGFloat(hour - 6) * step + 7 - 24, y: 22)
+                }
+                if hourNow >= 6 {
+                    let middle = (CGFloat(hourNow - 6) + CGFloat(minuteNow) / 60) * step + 7
+                    nowMark(Self.clockText(hourNow, minuteNow), at: middle, width: geo.size.width)
                 }
             }
         }
-        .frame(height: 90)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("air.band.slots", plan.hours.map { String(format: "%d:00", $0) }.joined(separator: ", ")))
+        .frame(height: 118)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(T("air.band.slots", plan.hours.map { Self.clockText($0) }.joined(separator: ", ")))
+    }
+
+    /// Ein Balken mit seiner Uhrzeit, 48 pt breit zum Antippen.
+    private func slotBar(_ hour: Int, isDone: Bool, isNext: Bool) -> some View {
+        Button { toggle(hour); Haptics.tick() } label: {
+            VStack(spacing: 14) {
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(isDone ? Style.ink : Style.soft)
+                    .overlay {
+                        if isDone {
+                            Image(systemName: "checkmark").font(.system(size: 8, weight: .bold)).foregroundStyle(Style.paper)
+                        } else {
+                            RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Style.mute.opacity(0.35), lineWidth: 1)
+                        }
+                    }
+                    .frame(width: 14, height: 52)
+                Text(Self.clockText(hour))
+                    .font(Style.label(13, relativeTo: .footnote))
+                    // Größer stießen die Uhrzeiten zusammen; die nächste steht groß darüber.
+                    .dynamicTypeSize(...DynamicTypeSize.large)
+                    .foregroundStyle(isNext ? Style.ink : Style.mute)
+                    .fixedSize()
+            }
+            .padding(.top, 10)
+            .frame(width: 48, height: 96, alignment: .top)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Self.clockText(hour) + ", " + T(isNext ? "air.next" : "air.slot", "\(plan.minutes)"))
+        .accessibilityAddTraits(isDone ? .isSelected : [])
+    }
+
+    /// Uhrzeit von jetzt mit kleiner Spitze, die auf das Band zeigt. Am Rand rückt nur die Zahl nach innen.
+    private func nowMark(_ text: String, at middle: CGFloat, width: CGFloat) -> some View {
+        let textMiddle = min(max(middle, 18), max(18, width - 18))
+        return ZStack(alignment: .topLeading) {
+            Text(text)
+                .font(Style.label(11, relativeTo: .caption)).monospacedDigit()
+                .dynamicTypeSize(...DynamicTypeSize.large)
+                .foregroundStyle(Style.mute)
+                .fixedSize()
+                .frame(width: 60)
+                .offset(x: textMiddle - 30, y: -2)
+            Image(systemName: "arrowtriangle.down.fill")
+                .font(.system(size: 6)).foregroundStyle(Style.ink)
+                .frame(width: 10, height: 6)
+                .offset(x: middle - 5, y: 14)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// „So wirkt es“: drei nummerierte Sätze.
@@ -178,10 +230,9 @@ struct AirView: View {
         Achievements.evaluate(spots: spots, readings: readings.count, badges: badges)
     }
 
-    /// Die Lüftzeiten zum Abhaken, unter dem Tagesband.
+    /// Die Lüftzeiten zum Abhaken als Liste, nur in den größten Schriften.
     private func slots(done: Set<Int>, next: Int?) -> some View {
-        let streak = Streaks.compute(dates: AiringLog.fullDays()).current
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(plan.hours, id: \.self) { hour in
                 let isDone = done.contains(hour)
                 Button { toggle(hour); Haptics.tick() } label: {
@@ -200,16 +251,21 @@ struct AirView: View {
                         }
                     }
                     .frame(minHeight: 48)
-                    .overlay(alignment: .bottom) { if hour != plan.hours.last || streak >= 2 { Hairline() } }
+                    .overlay(alignment: .bottom) { if hour != plan.hours.last { Hairline() } }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isDone ? .isSelected : [])
             }
-            if streak >= 2 {
-                Text(T("air.streak.line", "\(streak)")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
-                    .frame(minHeight: 48, alignment: .leading)
-            }
+        }
+    }
+
+    @ViewBuilder private var streakLine: some View {
+        let streak = Streaks.compute(dates: AiringLog.fullDays()).current
+        if streak >= 2 {
+            Text(T("air.streak.line", "\(streak)")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
         }
     }
 

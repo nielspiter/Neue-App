@@ -542,3 +542,6 @@
 "air.next" = "Als Nächstes, %@ Min.";
 "profile.spot.due" = "Kontrollfoto fällig";
 "profile.spot.next" = "Kontrollfoto am %@";
+"result.today.letter" = "Speichern und Mängelanzeige";
+"result.why.urgency" = "Dringlichkeit";
+"result.why.photo" = "Auf dem Foto";

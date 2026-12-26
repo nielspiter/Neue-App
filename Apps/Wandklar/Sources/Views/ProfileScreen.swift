@@ -53,6 +53,7 @@ struct ProfileScreen: View {
                 .padding(.horizontal, Style.gutter)
                 .padding(.bottom, 24)
             }
+            .softBottomEdge()
             .statusBarShield()
             .wandBackground()
             .toolbar(.hidden, for: .navigationBar)

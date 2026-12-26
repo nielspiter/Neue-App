@@ -9,6 +9,8 @@ struct SpotsView: View {
     @Environment(ReminderCenter.self) private var reminders
     @Query(sort: \Spot.createdAt, order: .reverse) private var spots: [Spot]
     @Binding var openSpot: Spot?
+    /// Stelle, deren Mängelanzeige sich gleich öffnen soll.
+    @Binding var letterFor: UUID?
     let onScan: () -> Void
     let onRecheck: (Spot) -> Void
     @State private var toDelete: Spot?
@@ -53,6 +55,7 @@ struct SpotsView: View {
                 .padding(.horizontal, Style.gutter)
                 .padding(.bottom, 24)
             }
+            .softBottomEdge()
             .statusBarShield()
             .wandBackground()
             .toolbar(.hidden, for: .navigationBar)
@@ -61,7 +64,7 @@ struct SpotsView: View {
                 Button(T("spots.delete"), role: .destructive) { delete(spot) }
             } message: { _ in Text(T("spots.delete.message")) }
             .navigationDestination(item: $openSpot) { spot in
-                SpotDetailView(spot: spot, onRecheck: { onRecheck(spot) })
+                SpotDetailView(spot: spot, letterFor: $letterFor, onRecheck: { onRecheck(spot) })
             }
         }
     }

@@ -192,6 +192,10 @@ struct ReportCard<Content: View>: View {
 /// Nummerierte Schritte: graue Ziffer, Text daneben.
 struct NumberedList: View {
     let items: [String]
+    /// Schritt, unter dem ein Knopf steht (z. B. die Mängelanzeige), mit dessen Wort und Wirkung.
+    var actionItem: String? = nil
+    var actionTitle = ""
+    var action: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
@@ -207,6 +211,9 @@ struct NumberedList: View {
                         .layoutPriority(1)
                 }
                 .accessibilityElement(children: .combine)
+                if item == actionItem {
+                    Button(actionTitle, action: action).buttonStyle(.chalkOutline).padding(.bottom, 3)
+                }
             }
         }
     }

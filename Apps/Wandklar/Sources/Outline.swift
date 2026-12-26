@@ -116,6 +116,14 @@ struct Outline: Equatable {
         return filled
     }
 
+    /// Beim Überblenden sind beide Fotos zugleich zu sehen. Der Kringel muss deshalb schon um den größeren Fleck liegen, solange dieser
+    /// sichtbar ist: Wächst der Fleck, geht die Linie dem Foto voraus, sonst folgt sie ihm.
+    static func stage(_ amount: Double, growing: Bool) -> (line: Double, photo: Double) {
+        let time = growing ? amount : 1 - amount
+        let line = min(1, max(0, time / 0.35)), photo = min(1, max(0, (time - 0.25) / 0.65))
+        return growing ? (line, photo) : (1 - line, 1 - photo)
+    }
+
     /// Umriss zwischen `self` (0) und `other` (1).
     func blended(to other: Outline, amount: Double) -> Outline {
         if amount <= 0.01 { return self }
@@ -124,7 +132,10 @@ struct Outline: Equatable {
         let from = radii(count), to = other.radii(count)
         let a = center, b = other.center
         let middle = CGPoint(x: a.x + (b.x - a.x) * amount, y: a.y + (b.y - a.y) * amount)
-        let mixed = (0..<count).map { index -> CGPoint in
+        // Beginnt wie die gezogenen Kringel links oben, damit das Strichende beim Schieben nicht nach rechts springt.
+        let start = count * 5 / 8
+        let mixed = (0..<count).map { step -> CGPoint in
+            let index = (start + step) % count
             let radius = from[index] * (1 - amount) + to[index] * amount
             let angle = (Double(index) + 0.5) / Double(count) * 2 * .pi
             return CGPoint(x: Double(middle.x) + cos(angle) * radius, y: Double(middle.y) + sin(angle) * radius)
@@ -187,7 +198,7 @@ enum KringelInk {
             var shift: CGFloat = 0
             if tail > 0 {
                 let late = (CGFloat(index) - (CGFloat(total) - tail)) / tail
-                if late > 0 { shift = late * late * width * 2.1 }
+                if late > 0 { shift = late * late * width * 0.9 }
             }
             let dx = point.x - middle.x, dy = point.y - middle.y
             let length = max(1, (dx * dx + dy * dy).squareRoot())
@@ -211,7 +222,7 @@ enum KringelInk {
     /// Halbe Strichbreite an der Stelle `t` (0 bis 1): dünn am Anfang und am Ende, dazwischen leicht wechselnd.
     static func halfWidth(at t: Double, width: CGFloat) -> CGFloat {
         let pressure = 0.86 + 0.16 * sin(t * 19 + 1) + 0.10 * sin(t * 43)
-        let begin = min(1, 0.55 + t * 18), end = min(1, 0.4 + (1 - t) * 22)
+        let begin = min(1, 0.55 + t * 18), end = min(1, 0.12 + (1 - t) * 16)
         return width / 2 * CGFloat(pressure * begin * end)
     }
 }
@@ -336,7 +347,7 @@ struct KringelLine: View {
     var body: some View {
         let stroke = KringelStroke(outline: outline, photo: photo, width: width, part: part)
         ZStack {
-            if onPhoto { stroke.stroke(Color.white.opacity(0.75), lineWidth: 1.6) }
+            if onPhoto { stroke.stroke(Color.white.opacity(0.75), style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round)) }
             stroke.fill(Style.kringel)
         }
         .accessibilityHidden(true)
@@ -411,7 +422,13 @@ struct WallPicture: View {
     private var current: Outline? {
         guard let outline, earlier != nil else { return outline }
         guard let comparableOld else { return nil }
-        return comparableOld.blended(to: outline, amount: amount)
+        return comparableOld.blended(to: outline, amount: stage.line)
+    }
+
+    /// Stand von Linie und Foto zum Schieber; ohne vergleichbaren Kringel blendet nur das Foto über.
+    private var stage: (line: Double, photo: Double) {
+        guard let comparableOld, let outline else { return (amount, amount) }
+        return Outline.stage(amount, growing: outline.share >= comparableOld.share)
     }
 
     var body: some View {
@@ -452,7 +469,7 @@ struct WallPicture: View {
                 Image(uiImage: earlier).resizable().frame(width: own.width, height: own.height).offset(x: own.minX, y: own.minY)
             }
             Image(uiImage: image).resizable().frame(width: rect.width, height: rect.height).offset(x: rect.minX, y: rect.minY)
-                .opacity(earlier == nil ? 1 : amount)
+                .opacity(earlier == nil ? 1 : stage.photo)
         }
         .frame(width: frame.width, height: frame.height, alignment: .topLeading)
         .clipped()

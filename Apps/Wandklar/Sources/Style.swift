@@ -218,6 +218,18 @@ struct BottomBar<Content: View>: View {
     }
 }
 
+/// Verlauf vom Grund der Seite ins Durchsichtige.
+struct EdgeFade: View {
+    let solidEdge: VerticalEdge
+
+    var body: some View {
+        let solid = Style.paper, clear = Style.paper.opacity(0)
+        LinearGradient(colors: solidEdge == .top ? [solid, clear] : [clear, solid], startPoint: .top, endPoint: .bottom)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Hauptknopf: Pille in Schwarz (im Dunkelmodus hell), ein klarer Knopf je Bildschirm.
 struct ChalkPrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
@@ -249,9 +261,10 @@ struct ChalkOutlineButtonStyle: ButtonStyle {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .foregroundStyle(isEnabled ? Style.ink : Style.mute)
             .multilineTextAlignment(.center)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 50)
             .padding(.horizontal, 14)
-            .background(Style.soft, in: Capsule())
+            .background(Style.soft, in: RoundedRectangle(cornerRadius: 25))
             .opacity(configuration.isPressed ? 0.6 : 1)
             .contentShape(Capsule())
     }
@@ -303,6 +316,28 @@ extension View {
             Color.clear.frame(height: 1).background(Style.paper, ignoresSafeAreaEdges: .top).accessibilityHidden(true)
         }
     }
+
+    /// Weiche Kante unten: Die nächste Zeile läuft über der Leiste aus, statt hart angeschnitten zu sein.
+    /// Gehört an die ScrollView selbst; deren Inhalt endet mit mindestens so viel Abstand.
+    func softBottomEdge(_ height: CGFloat = 24) -> some View {
+        overlay(alignment: .bottom) { EdgeFade(solidEdge: .bottom).frame(height: height) }
+    }
+
+    /// Weiche Kante unter der Kopfleiste, an den Inhalt der ScrollView `softScroll()`. Sie erscheint erst beim Rollen.
+    func softTopEdge(_ height: CGFloat = 24) -> some View {
+        overlay(alignment: .top) {
+            EdgeFade(solidEdge: .top)
+                .frame(height: height)
+                .visualEffect { content, geometry in
+                    let hidden = max(0, -geometry.frame(in: .named("softScroll")).minY)
+                    return content
+                        .offset(y: hidden)
+                        .opacity(Double(min(1, hidden / 24)))
+                }
+        }
+    }
+
+    func softScroll() -> some View { coordinateSpace(name: "softScroll") }
 
     /// Weißer Grund (im Dunkelmodus echtes Dunkel).
     func wandBackground() -> some View {

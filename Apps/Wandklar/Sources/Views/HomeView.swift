@@ -38,6 +38,7 @@ struct HomeView: View {
                 .padding(.horizontal, Style.gutter)
                 .padding(.bottom, 24)
             }
+            .softBottomEdge()
             .statusBarShield()
             .safeAreaInset(edge: .bottom, spacing: 0) { if let hero { recheckBar(hero) } }
             .wandBackground()
