@@ -484,7 +484,15 @@ struct ResultBar: View {
 
     private func photo(_ title: String, _ action: @escaping () -> Void, wide: Bool = true) -> some View {
         Button(action: action) {
-            Label(title, systemImage: "camera").labelStyle(.titleAndIcon).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+            if typeSize.isAccessibilitySize {
+                // Zweizeiliger Text: `Label` setzt das Zeichen an die erste Zeile, hier steht es mittig zum ganzen Text.
+                HStack(alignment: .center, spacing: 12) {
+                    Image(systemName: "camera").accessibilityHidden(true)
+                    Text(title)
+                }
+            } else {
+                Label(title, systemImage: "camera").labelStyle(.titleAndIcon).lineLimit(1)
+            }
         }
         .buttonStyle(ZKBlockButtonStyle(kind: .camera, wide: wide))
     }
