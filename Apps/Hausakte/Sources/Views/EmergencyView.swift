@@ -173,7 +173,9 @@ struct EmergencyView: View {
         let contacts = store.index.contacts
         ForEach(docs) { doc in
             Button { nav.openDoc = doc } label: {
-                pageStack(doc.pageCount, width: width) { PageMini(url: store.pdfURL(for: doc), width: width, radius: 4) }
+                pageStack(doc.pageCount, width: width) {
+                    PageMini(url: store.pdfURL(for: doc), width: width, radius: 4, isStack: doc.pageCount > 1)
+                }
             }
             .buttonStyle(.plain)
             .accessibilityLabel(doc.pageCount > 1 ? doc.title + ", " + T("doc.pages", count: doc.pageCount) : doc.title)

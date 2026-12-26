@@ -122,12 +122,15 @@ enum QuoteLocator {
         let line: UIImage
         let rows: Int
         let sheet: SheetGeometry
+        /// Dunkle Schrift auf hellem Grund (fast immer). Im Dunkeln wird sie umgekehrt.
+        let isLight: Bool
 
         init(page: UIImage, line: UIImage, rows: Int, sheet: SheetGeometry) {
             self.page = page
             self.line = line
             self.rows = rows
             self.sheet = sheet
+            isLight = (QuoteLocator.ground(of: line)?.min() ?? 1) > 0.6
         }
     }
 
@@ -347,12 +350,14 @@ enum PageThumbs {
 
     static func clear() { cache.removeAllObjects() }
 
-    static func page(for source: PaperSource, pixels: CGFloat) async -> UIImage? {
-        let key = "\(source.key)|\(Int(pixels))" as NSString
+    /// `isCard`: Liegt auf dem Bogen nur eine Karte, dann die Karte ohne das Weiß darum.
+    static func page(for source: PaperSource, pixels: CGFloat, isCard: Bool = false) async -> UIImage? {
+        let key = "\(source.key)|\(Int(pixels))\(isCard ? "|karte" : "")" as NSString
         if let hit = cache.object(forKey: key) { return hit }
         let made = await Task.detached(priority: .utility) { () -> UIImage? in
             guard let page = source.document?.page(at: 0) else { return nil }
-            return PDFMaker.image(of: page, width: pixels)
+            let whole = PDFMaker.image(of: page, width: pixels)
+            return isCard ? PaperHead.card(on: whole) ?? whole : whole
         }.value
         // Noch nicht Abgelegtes bleibt nicht im Zwischenspeicher.
         if let made, case .file = source { cache.setObject(made, forKey: key) }
@@ -377,14 +382,14 @@ enum PageThumbs {
 
     /// Ausschnitt um die Fundstelle (`PaperSpot`); ist sie im Bild nicht zu finden, der Kopf der Seite.
     @MainActor
-    static func spot(for url: URL, quote: String, page: Int) async -> UIImage? {
-        let key = "\(url.lastPathComponent)|\(page)|\(quote)|stelle" as NSString
+    static func spot(for url: URL, quote: String, page: Int, isDark: Bool) async -> UIImage? {
+        let key = "\(url.lastPathComponent)|\(page)|\(quote)|stelle\(isDark ? "|dunkel" : "")" as NSString
         if let hit = cache.object(forKey: key) { return hit }
         let before = spotInWork
         let work = Task { () -> UIImage? in
             _ = await before?.value
             guard let found = await QuoteLocator.find(.file(url), quote: quote, page: page) else { return await head(for: url) }
-            return await Task.detached(priority: .utility) { PaperSpot.cut(found) }.value
+            return await Task.detached(priority: .utility) { PaperSpot.cut(found, isDark: isDark) }.value
         }
         spotInWork = work
         let made = await work.value
@@ -393,71 +398,167 @@ enum PageThumbs {
     }
 }
 
-/// Ausschnitt einer Seite um die Fundstelle, so groß, dass das Datum auch in der kleinen Vorschau zu lesen ist.
-enum PaperSpot {
-    /// Platz neben der Zeile für eine Seite der Klammer, als Anteil der Breite: Ihre Arme enden vor dem ersten und nach dem letzten Zeichen.
-    private static let airShare: CGFloat = 0.08
+/// Aufbau der kleinen Vorschau einer Fundstelle („Fristen“): ein Streifen der ganzen Seitenbreite, der sich an der Fundstelle öffnet; sie
+/// selbst steht vergrößert in der Klammer. Neben ihr wird so nie etwas abgeschnitten. `from`, `to` in Papierpunkten, alles andere in
+/// Bildpunkten der Vorschau. Nur Zahlen, damit es sich prüfen lässt.
+struct SpotLayout: Equatable {
+    static let size = CGSize(width: 480, height: 264)
+    static let unit = size.width / SheetGeometry.width
+    /// Rand der Klammer zur Kante der Vorschau und der Zeile zur Klammer.
+    static let side: CGFloat = 8, pad: CGFloat = 24
+    /// Längere Zeilen (Papierpunkte) wären ganz nicht mehr zu lesen; dann zählt ihr Ende, denn dort steht das Datum.
+    static let longest: CGFloat = 370
 
-    /// In Papierpunkten, im Verhältnis `PaperHead.ratio` und ganz auf der Seite. Passt die Stelle nicht hinein, zählt ihr Ende, denn dort
-    /// steht das Datum. Oben und unten liegt der Rand möglichst zwischen zwei Zeilen.
-    static func area(_ sheet: SheetGeometry, rows: Int) -> CGRect {
-        let line = sheet.line, ratio = PaperHead.ratio
-        let most = min(SheetGeometry.width, sheet.height / ratio)
-        let row = line.height / CGFloat(max(rows, 1))
-        let close = min(max(190, row * 12, line.height * 1.5 / ratio), min(420, most))
-        // Die ganze Zeile samt Klammer, solange sie dabei lesbar bleibt.
-        let whole = max(line.width + 36, line.width / (1 - 2 * airShare))
-        let base = whole <= min(440, most) ? max(close, whole) : close
-        func cut(_ wide: CGFloat) -> CGRect {
-            let high = wide * ratio
-            let x = line.width <= wide * (1 - 2 * airShare) + 0.5 ? line.midX - wide / 2 : line.maxX + wide * airShare - wide
-            return CGRect(x: min(max(0, x), SheetGeometry.width - wide), y: min(max(0, line.midY - high / 2), sheet.height - high),
-                          width: wide, height: high)
-        }
-        func isClean(_ area: CGRect) -> Bool {
-            [Int(area.minY), Int(area.maxY)].allSatisfy { !sheet.blank.indices.contains($0) || sheet.blank[$0] }
-        }
-        for step in 0...12 {
-            let area = cut(min(base * (1 + 0.04 * CGFloat(step)), most))
-            if isClean(area) { return area }
-        }
-        return cut(base)
+    let from: CGFloat
+    let to: CGFloat
+    let upper: CGFloat
+    let lower: CGFloat
+    let lens: CGRect
+    let line: CGRect
+    /// So viel der Zeile ist zu sehen, vom Ende her (1 = ganz).
+    let share: CGFloat
+
+    /// `near`: leere Zeilen nur in den Spalten der Fundstelle. Neben einem Passfoto ist sonst keine Zeile der Seite leer.
+    static func make(_ sheet: SheetGeometry, near: [Bool], pixels: CGSize, rows: Int) -> SpotLayout {
+        let count = CGFloat(max(rows, 1))
+        let row = sheet.line.height / count
+        let ending = min(longest, max(190, row * 12))
+        let shown = sheet.line.width <= longest ? sheet.line.width : ending
+        let share = min(1, shown / max(sheet.line.width, 1))
+        let aspect = pixels.height / max(pixels.width * share, 1)
+        let room = size.width - 2 * (side + pad)
+        let tallest = min(count * 56, 130)
+        let width = min(room, tallest / max(aspect, 0.001))
+        let height = width * aspect
+        let lensHeight = height + 28, air: CGFloat = 6
+        let free = max(0, size.height - lensHeight - 2 * air)
+
+        // Oben und unten gleich viel Papier; steht die Stelle am Ende der Seite, oben mehr.
+        let rest = (sheet.height - sheet.cutBottom) * unit
+        let above = max(free / 2, free - rest)
+        let start = max(0, sheet.cutTop - above / unit)
+        let from = start > 0 ? edge(start, sheet.cutTop, [sheet.blank, near]) : 0
+        let upper = (sheet.cutTop - from) * unit
+        let end = min(sheet.height, sheet.cutBottom + max(0, free - upper) / unit)
+        let to = end < sheet.height ? edge(end, sheet.cutBottom, [sheet.blank, near]) : end
+        let lens = CGRect(x: side, y: upper + air, width: size.width - 2 * side, height: lensHeight)
+        let line = CGRect(x: lens.midX - width / 2, y: lens.midY - height / 2, width: width, height: height)
+        return SpotLayout(from: from, to: to, upper: upper, lower: (to - sheet.cutBottom) * unit, lens: lens, line: line, share: share)
     }
 
-    static func cut(_ found: QuoteLocator.Found) -> UIImage? {
-        guard let cg = found.page.cgImage else { return nil }
-        let area = Self.area(found.sheet, rows: found.rows)
-        let unit = CGFloat(cg.width) / SheetGeometry.width
-        let pixels = CGRect(x: area.minX * unit, y: area.minY * unit, width: area.width * unit, height: area.height * unit).integral
-        guard area.width > 0, let part = cg.cropping(to: pixels) else { return nil }
-        let size = CGSize(width: 480, height: (480 * PaperHead.ratio).rounded()), scale = size.width / area.width
-        let mark = found.sheet.line.insetBy(dx: -32 / scale, dy: -4).offsetBy(dx: -area.minX, dy: -area.minY)
+    /// Nächste leere Zeile von `limit` in Richtung der Fundstelle, höchstens 40 Punkte weit: So geht kein Rand durch Schrift.
+    private static func edge(_ limit: CGFloat, _ stop: CGFloat, _ maps: [[Bool]]) -> CGFloat {
+        let step = stop >= limit ? 1 : -1
+        let start = Int(step > 0 ? limit.rounded(.up) : limit.rounded(.down))
+        for blank in maps {
+            for i in 0...40 {
+                let row = start + i * step
+                guard (CGFloat(row) - stop) * CGFloat(step) <= 0 else { break }
+                if blank.indices.contains(row), blank[row] { return CGFloat(row) }
+            }
+        }
+        return limit
+    }
+}
+
+/// Zeichnet die kleine Vorschau einer Fundstelle (`SpotLayout`). Im Dunkeln ist der Streifen dunkelviolett mit heller Schrift, wie überall.
+enum PaperSpot {
+    static func cut(_ found: QuoteLocator.Found, isDark: Bool = false) -> UIImage? {
+        guard let page = found.page.cgImage, let text = found.line.cgImage else { return nil }
+        let sheet = found.sheet
+        let layout = SpotLayout.make(sheet, near: near(page, sheet), pixels: CGSize(width: text.width, height: text.height), rows: found.rows)
+        let size = SpotLayout.size
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
         return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
-            UIImage(cgImage: part).draw(in: CGRect(origin: .zero, size: size))
-            ctx.cgContext.setBlendMode(.multiply)
-            ctx.cgContext.setFillColor(UIColor(red: 154 / 255, green: 59 / 255, blue: 217 / 255, alpha: 0.1).cgColor)
-            let box = CGRect(x: mark.minX * scale, y: mark.minY * scale, width: mark.width * scale, height: mark.height * scale)
-            ctx.cgContext.addPath(UIBezierPath(roundedRect: box, cornerRadius: 10).cgPath)
-            ctx.cgContext.fillPath()
-            ctx.cgContext.setBlendMode(.normal)
-            bracket(box, leading: false, in: ctx.cgContext)
-            if mark.minX >= 0 { bracket(box, leading: true, in: ctx.cgContext) }
-            // Passt nur das Ende hinein, läuft die Zeile links weich aus, statt mitten im Buchstaben abzubrechen.
-            guard mark.minX < 0 else { return }
-            let fade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                                  colors: [UIColor.white.cgColor, UIColor.white.cgColor, UIColor.white.withAlphaComponent(0).cgColor] as CFArray,
-                                  locations: [0, 0.25, 1])
-            if let fade {
-                ctx.cgContext.drawLinearGradient(fade, start: .zero, end: CGPoint(x: size.width * 0.3, y: 0), options: [])
+            UIColor.white.setFill()
+            ctx.fill(CGRect(origin: .zero, size: size))
+            func paper(_ from: CGFloat, _ to: CGFloat, _ top: CGFloat, _ height: CGFloat) {
+                PaperHead.draw(page, x: 0, width: SheetGeometry.width, from: from, to: to,
+                               in: CGRect(x: 0, y: top, width: size.width, height: height))
             }
+            let under = size.height - layout.lower
+            let foot = layout.lens.maxY + 6
+            paper(layout.from, sheet.cutTop, 0, layout.upper)
+            // In der Lücke und unter dem letzten Schnitt läuft das Papier in seiner Farbe weiter.
+            paper(sheet.cutTop, sheet.cutTop + 1, layout.upper, foot - layout.upper)
+            paper(sheet.cutBottom, layout.to, foot, layout.lower)
+            if under > foot + 0.5 { paper(max(0, layout.to - 1), layout.to, foot + layout.lower, under - foot) }
+            if isDark {
+                // Papier im Dunkeln etwas gedämpft wie auf den anderen Seiten, die Klammer nicht.
+                UIColor.black.withAlphaComponent(0.07).setFill()
+                UIRectFillUsingBlendMode(CGRect(origin: .zero, size: size), .normal)
+            }
+            strip(found, text, layout, isDark, ctx.cgContext)
+        }
+    }
+
+    private static func strip(_ found: QuoteLocator.Found, _ text: CGImage, _ layout: SpotLayout, _ isDark: Bool, _ cg: CGContext) {
+        let light = UIColor(red: 247 / 255, green: 240 / 255, blue: 252 / 255, alpha: 1)
+        let dark = UIColor(red: 42 / 255, green: 28 / 255, blue: 56 / 255, alpha: 1)
+        let ground = isDark ? dark : light
+        ground.setFill()
+        UIBezierPath(roundedRect: layout.lens, cornerRadius: 10).fill()
+        let wide = CGFloat(text.width), start = wide * (1 - layout.share)
+        let area = CGRect(x: start, y: 0, width: wide - start, height: CGFloat(text.height)).integral
+        guard let part = text.cropping(to: area) else { return }
+        let picture = UIImage(cgImage: part)
+        if isDark {
+            let shown = found.isLight ? inverted(picture) : picture
+            shown.draw(in: layout.line, blendMode: .screen, alpha: 1)
+        } else {
+            picture.draw(in: layout.line, blendMode: .multiply, alpha: 1)
+        }
+        cg.setBlendMode(.normal)
+        bracket(layout.lens, leading: false, isDark, in: cg)
+        guard layout.share < 1 else {
+            bracket(layout.lens, leading: true, isDark, in: cg)
+            return
+        }
+        // Passt nur das Ende hinein, läuft die Zeile links weich aus, statt mitten im Buchstaben abzubrechen.
+        let colors = [ground.cgColor, ground.withAlphaComponent(0).cgColor] as CFArray
+        guard let fade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) else { return }
+        cg.saveGState()
+        cg.clip(to: layout.line)
+        cg.drawLinearGradient(fade, start: CGPoint(x: layout.line.minX, y: 0), end: CGPoint(x: layout.line.minX + 90, y: 0), options: [])
+        cg.restoreGState()
+    }
+
+    /// Helle Schrift auf Schwarz, ohne Farbe: Auf Dunkelviolett gelegt bleibt nur die Schrift stehen.
+    private static func inverted(_ image: UIImage) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let area = CGRect(origin: .zero, size: image.size)
+        return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
+            image.draw(in: area)
+            UIColor.white.setFill()
+            UIRectFillUsingBlendMode(area, .difference)
+            UIColor.gray.setFill()
+            UIRectFillUsingBlendMode(area, .saturation)
+        }
+    }
+
+    /// Leere Zeilen in den Spalten der Fundstelle, je Papierpunkt.
+    private static func near(_ page: CGImage, _ sheet: SheetGeometry) -> [Bool] {
+        let unit = CGFloat(page.width) / SheetGeometry.width
+        let span = CGRect(x: (sheet.line.minX - 8) * unit, y: 0, width: (sheet.line.width + 16) * unit, height: CGFloat(page.height))
+        let whole = CGRect(x: 0, y: 0, width: page.width, height: page.height)
+        guard let part = page.cropping(to: span.integral.intersection(whole)) else { return [] }
+        let fine = QuoteLocator.blankRows(UIImage(cgImage: part))
+        let points = Int(sheet.height)
+        guard !fine.isEmpty, points > 0 else { return [] }
+        let step = Double(fine.count) / Double(points)
+        return (0..<points).map { y in
+            let from = min(Int(Double(y) * step), fine.count - 1)
+            let to = min(max(from + 1, Int((Double(y + 1) * step).rounded(.up))), fine.count)
+            return fine[from..<to].allSatisfy { $0 }
         }
     }
 
     /// Eine Seite der Klammer, wie `BracketShape` auf den großen Ausschnitten.
-    private static func bracket(_ box: CGRect, leading: Bool, in cg: CGContext) {
+    private static func bracket(_ box: CGRect, leading: Bool, _ isDark: Bool, in cg: CGContext) {
         let edge = leading ? box.minX : box.maxX
         let arm: CGFloat = leading ? 26 : -26, bend: CGFloat = leading ? 10 : -10
         let path = CGMutablePath()
@@ -467,171 +568,131 @@ enum PaperSpot {
         path.addLine(to: CGPoint(x: edge, y: box.maxY - 10))
         path.addQuadCurve(to: CGPoint(x: edge + bend, y: box.maxY), control: CGPoint(x: edge, y: box.maxY))
         path.addLine(to: CGPoint(x: edge + arm, y: box.maxY))
-        cg.setStrokeColor(UIColor(red: 154 / 255, green: 59 / 255, blue: 217 / 255, alpha: 1).cgColor)
+        // Dieselben Werte wie `Palette.mark`.
+        let light = UIColor(red: 154 / 255, green: 59 / 255, blue: 217 / 255, alpha: 1)
+        let dark = UIColor(red: 197 / 255, green: 139 / 255, blue: 242 / 255, alpha: 1)
+        cg.setStrokeColor((isDark ? dark : light).cgColor)
         cg.setLineWidth(9)
         cg.addPath(path)
         cg.strokePath()
     }
 }
 
-/// Vorschau eines Papiers mit genau einem Merkmal: bei Briefen das größte Wort oben (Absender, Titel) auf der Farbe des Papiers, immer
-/// mit demselben Abstand zum Rand; bei Karten die Karte selbst mit dem Foto, ohne den leeren Bogen darum (`PDFMaker.pdf` setzt jeden
-/// Scan auf A4). Ist kein Merkmal zu erkennen, der Kopf der Seite.
+/// Bild einer Mappe auf dem Start. Eine Regel für jedes Papier: derselbe Maßstab (fast die ganze Seitenbreite), oben beginnt der Ausschnitt
+/// am Kopf des Papiers mit demselben Abstand wie links. So sind Absender, Anschrift und Farbe zu erkennen, bei Karten Titel und Foto.
 enum PaperHead {
     /// Höhe zu Breite der Vorschau.
     static let ratio: CGFloat = 0.55
-    /// Bildpunkte der Vorschau und fester Abstand des Merkmals links und rechts.
-    static let size = CGSize(width: 480, height: 264)
-    static let margin: CGFloat = 44
-    /// So hoch wird ein kurzes Wort höchstens.
-    static let tallest: CGFloat = 62
+    /// Bildpunkte der Vorschau.
+    static let size = CGSize(width: 560, height: 308)
+    /// So viel der Seitenbreite ist immer zu sehen; der leere Rand links und rechts fällt weg.
+    static let share: CGFloat = 0.92
 
-    static func cut(_ page: UIImage) -> UIImage? {
-        guard let cg = page.cgImage, cg.width > 0, cg.height > 0 else { return nil }
+    private struct Gray {
+        let values: [UInt8]
+        let cols: Int
+        let rows: Int
+    }
+
+    /// Helligkeit der Seite, höchstens 595 Bildpunkte breit.
+    private static func measured(_ cg: CGImage) -> Gray? {
+        guard cg.width > 0, cg.height > 0 else { return nil }
         let cols = min(cg.width, 595)
         let rows = max(1, Int((CGFloat(cg.height) * CGFloat(cols) / CGFloat(cg.width)).rounded()))
-        var gray = [UInt8](repeating: 255, count: cols * rows)
-        let drawn: Bool = gray.withUnsafeMutableBytes { buffer in
+        var values = [UInt8](repeating: 255, count: cols * rows)
+        let drawn: Bool = values.withUnsafeMutableBytes { buffer in
             guard let ctx = CGContext(data: buffer.baseAddress, width: cols, height: rows, bitsPerComponent: 8, bytesPerRow: cols,
                                       space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
             ctx.interpolationQuality = .high
             ctx.draw(cg, in: CGRect(x: 0, y: 0, width: cols, height: rows))
             return true
         }
-        guard drawn else { return nil }
-        let unit = CGFloat(cg.width) / CGFloat(cols)
-        if let title = title(gray, cols: cols, rows: rows) {
-            let place = CGRect(x: title.minX * unit, y: title.minY * unit, width: title.width * unit, height: title.height * unit)
-            if let made = face(cg, title: place) { return made }
-        }
-        let area = crop(gray, cols: cols, rows: rows)
-        let pixels = CGRect(x: area.minX * unit, y: area.minY * unit, width: area.width * unit, height: area.height * unit).integral
-        guard let part = cg.cropping(to: pixels) else { return nil }
-        // Neu zeichnen, damit nicht die ganze Seite im Speicher bleibt.
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        format.opaque = true
-        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
-            UIImage(cgImage: part).draw(in: CGRect(origin: .zero, size: size))
-        }
+        return drawn ? Gray(values: values, cols: cols, rows: rows) : nil
     }
 
-    /// Das größte Wort oben auf einem Brief; `nil` bei Karten und wenn keines zu erkennen ist.
-    static func title(_ gray: [UInt8], cols: Int, rows: Int) -> CGRect? {
-        guard cols > 0, rows > 0, gray.count >= cols * rows, card(gray, cols: cols, rows: rows) == nil else { return nil }
-        let top = CGRect(x: 0, y: 0, width: CGFloat(cols), height: (CGFloat(rows) * 0.25).rounded(.down))
-        return headline(gray, cols: cols, area: top, widest: 1.6)
-    }
-
-    /// Wo das Merkmal in der Vorschau steht: links immer derselbe Abstand, senkrecht in der Mitte, nie über den rechten Rand.
-    static func place(_ title: CGSize) -> CGRect {
-        guard title.width > 0, title.height > 0 else { return .zero }
-        let scale = min((size.width - 2 * margin) / title.width, tallest / title.height)
-        let wide = title.width * scale, high = title.height * scale
-        return CGRect(x: margin, y: (size.height - high) / 2, width: wide, height: high)
-    }
-
-    /// Nur das Merkmal, aus dem echten Papier geschnitten, auf der Farbe, die dort das Papier hat.
-    private static func face(_ page: CGImage, title: CGRect) -> UIImage? {
-        // Etwas mehr als die gemessene Zeile: Unterlängen und Punkte über Umlauten gehören dazu.
-        let pad = title.height * 0.4
-        let whole = CGRect(x: 0, y: 0, width: page.width, height: page.height)
-        let pixels = title.insetBy(dx: -pad, dy: -pad).integral.intersection(whole)
-        guard !pixels.isEmpty, let part = page.cropping(to: pixels) else { return nil }
-        let picture = UIImage(cgImage: part)
-        guard let tone = QuoteLocator.ground(of: picture) else { return nil }
-        let ground = UIColor(red: tone[0], green: tone[1], blue: tone[2], alpha: 1)
-        let target = place(title.size)
-        let scale = target.width / title.width
-        let area = CGRect(x: target.minX + (pixels.minX - title.minX) * scale, y: target.minY + (pixels.minY - title.minY) * scale,
-                          width: pixels.width * scale, height: pixels.height * scale)
+    static func cut(_ page: UIImage) -> UIImage? {
+        guard let cg = page.cgImage, let gray = measured(cg) else { return nil }
+        let area = crop(gray.values, cols: gray.cols, rows: gray.rows)
+        guard area.width > 0 else { return nil }
+        // Unten endet der Ausschnitt zwischen zwei Zeilen; darunter läuft das Papier leer weiter.
+        let end = lastGap(gray.values, cols: gray.cols, above: Int(area.maxY)) ?? area.maxY
+        let unit = SheetGeometry.width / CGFloat(gray.cols), scale = size.height / area.height
+        let x = area.minX * unit, wide = area.width * unit
+        let filled = (end - area.minY) * scale
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
         return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
-            ground.setFill()
+            UIColor.white.setFill()
             ctx.fill(CGRect(origin: .zero, size: size))
-            picture.draw(in: area)
-            soften(area, by: pad * scale * 0.35, to: ground, in: ctx.cgContext)
+            draw(cg, x: x, width: wide, from: area.minY * unit, to: end * unit, in: CGRect(x: 0, y: 0, width: size.width, height: filled))
+            guard filled < size.height - 0.5 else { return }
+            let rest = CGRect(x: 0, y: filled, width: size.width, height: size.height - filled)
+            draw(cg, x: x, width: wide, from: max(0, end * unit - 1), to: end * unit, in: rest)
         }
     }
 
-    /// Die Ränder des Ausschnitts gehen in die Papierfarbe über, damit auf fotografierten Seiten keine Kante steht.
-    private static func soften(_ area: CGRect, by depth: CGFloat, to ground: UIColor, in cg: CGContext) {
-        let colors = [ground.cgColor, ground.withAlphaComponent(0).cgColor] as CFArray
-        guard depth > 0, let fade = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: colors, locations: [0, 1]) else { return }
-        func edge(_ from: CGPoint, _ to: CGPoint) { cg.drawLinearGradient(fade, start: from, end: to, options: []) }
-        cg.saveGState()
-        // Einen Punkt weiter, sonst bleibt am Rand ein Haarstrich stehen.
-        cg.clip(to: area.insetBy(dx: -1, dy: -1))
-        edge(CGPoint(x: area.minX, y: 0), CGPoint(x: area.minX + depth, y: 0))
-        edge(CGPoint(x: area.maxX, y: 0), CGPoint(x: area.maxX - depth, y: 0))
-        edge(CGPoint(x: 0, y: area.minY), CGPoint(x: 0, y: area.minY + depth))
-        edge(CGPoint(x: 0, y: area.maxY), CGPoint(x: 0, y: area.maxY - depth))
-        cg.restoreGState()
+    /// Ein Stück der Seite (Papierpunkte) in ein Feld gezeichnet.
+    static func draw(_ page: CGImage, x: CGFloat, width: CGFloat, from: CGFloat, to: CGFloat, in target: CGRect) {
+        guard to > from, target.height > 0 else { return }
+        let unit = CGFloat(page.width) / SheetGeometry.width
+        let whole = CGRect(x: 0, y: 0, width: page.width, height: page.height)
+        let pixels = CGRect(x: x * unit, y: from * unit, width: width * unit, height: (to - from) * unit).integral.intersection(whole)
+        guard !pixels.isEmpty, let part = page.cropping(to: pixels) else { return }
+        UIImage(cgImage: part).draw(in: target)
     }
 
-    /// Karte: Farbe nur in der Mitte des Bogens, oben und unten rein weiß.
-    private static func card(_ gray: [UInt8], cols: Int, rows: Int) -> CGRect? {
-        let height = CGFloat(rows)
-        guard let found = box(gray, cols: cols, rows: 0..<rows, darkerThan: 252), found.height < height * 0.62,
-              found.minY > height * 0.1, found.maxY < height * 0.9 else { return nil }
-        return found
-    }
-
-    /// Ausschnitt ohne erkennbares Merkmal in Bildpunkten von `gray` (Helligkeit, Zeile für Zeile von oben), immer im Verhältnis `ratio`
-    /// und ganz auf der Seite: bei Karten die Karte, sonst ab der ersten Schrift gut die halbe Breite.
+    /// Ausschnitt in Bildpunkten von `gray` (Helligkeit, Zeile für Zeile von oben), immer gleich groß, im Verhältnis `ratio` und ganz auf
+    /// der Seite.
     static func crop(_ gray: [UInt8], cols: Int, rows: Int) -> CGRect {
-        let width = CGFloat(cols), height = CGFloat(rows)
-        func fitted(_ x: CGFloat, _ y: CGFloat, _ wide: CGFloat) -> CGRect {
-            let w = min(wide, width, height / ratio), h = w * ratio
-            return CGRect(x: min(max(0, x), width - w), y: min(max(0, y), height - h), width: w, height: h)
-        }
         guard cols > 0, rows > 0, gray.count >= cols * rows else { return .zero }
-        if let card = card(gray, cols: cols, rows: rows) { return fitted(card.minX, card.minY, card.width) }
-        guard let ink = box(gray, cols: cols, rows: 0..<max(1, rows * 2 / 5), darkerThan: 150) else { return fitted(0, 0, width) }
-        let edge = width * 0.027
-        return fitted(ink.minX - edge, ink.minY - edge, width * 0.57)
+        let height = CGFloat(rows), point = CGFloat(cols) / SheetGeometry.width
+        let wide = min(CGFloat(cols) * share, height / ratio), high = wide * ratio
+        let x = (CGFloat(cols) - wide) / 2
+        guard let ink = box(gray, cols: cols, rows: 0..<rows, darkerThan: 252) else { return CGRect(x: x, y: 0, width: wide, height: high) }
+        let margin = min(max(ink.minX - x, 8 * point), 30 * point)
+        return CGRect(x: x, y: min(max(0, ink.minY - margin), height - high), width: wide, height: high)
     }
 
-    /// Ab diesem Sprung zwischen zwei Nachbarpunkten gilt es als Kante einer Schrift, hell auf dunkel ebenso wie dunkel auf hell.
-    private static let step = 45
-
-    /// Zusammenhängende Abschnitte von `flags`; Lücken bis `gap` gehören dazu.
-    private static func runs(_ flags: [Bool], gap: Int) -> [Range<Int>] {
-        var out: [Range<Int>] = []
-        for (i, on) in flags.enumerated() where on {
-            if let last = out.last, i - last.upperBound <= gap { out[out.count - 1] = last.lowerBound..<(i + 1) } else { out.append(i..<(i + 1)) }
+    /// Letzte einfarbige Zeile kurz über `bottom`; `nil`, wenn dort keine ist (Foto auf einer Karte).
+    private static func lastGap(_ gray: [UInt8], cols: Int, above bottom: Int) -> CGFloat? {
+        for y in stride(from: bottom - 1, through: max(0, bottom - 24), by: -1) where (y + 1) * cols <= gray.count {
+            let line = gray[(y * cols)..<((y + 1) * cols)]
+            guard let low = line.min(), let high = line.max() else { continue }
+            if high - low < 16 { return CGFloat(y) }
         }
-        return out
+        return nil
     }
 
-    /// Die höchste Schriftzeile in `area`. `widest`: so viel breiter als hoch muss sie mindestens sein, damit Zeichen und Zahlen nicht zählen.
-    private static func headline(_ gray: [UInt8], cols: Int, area: CGRect, widest: CGFloat) -> CGRect? {
-        func isEdge(_ x: Int, _ y: Int) -> Bool {
-            x + 1 < cols && abs(Int(gray[y * cols + x + 1]) - Int(gray[y * cols + x])) > step
+    /// Nur die Karte, ohne den leeren Bogen darum (`PDFMaker.pdf` setzt jeden Scan auf A4); `nil` bei allem, was keine Karte ist.
+    static func card(on page: UIImage) -> UIImage? {
+        guard let cg = page.cgImage, let gray = measured(cg), let found = card(gray.values, cols: gray.cols, rows: gray.rows) else { return nil }
+        let unit = CGFloat(cg.width) / CGFloat(gray.cols)
+        // Schatten und schiefe Kante bleiben draußen.
+        let inner = found.insetBy(dx: found.width * 0.012, dy: found.width * 0.012)
+        let pixels = CGRect(x: inner.minX * unit, y: inner.minY * unit, width: inner.width * unit, height: inner.height * unit).integral
+        guard let part = cg.cropping(to: pixels) else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        // Neu zeichnen, damit nicht die ganze Seite im Speicher bleibt.
+        return UIGraphicsImageRenderer(size: pixels.size, format: format).image { _ in
+            UIImage(cgImage: part).draw(in: CGRect(origin: .zero, size: pixels.size))
         }
-        // Zeilen in einem Feld und in jeder Zeile die Stücke, zwischen denen eine breite Lücke steht.
-        func lines(_ r: CGRect) -> [CGRect] {
-            let xs = Int(r.minX)..<Int(r.maxX), ys = Int(r.minY)..<Int(r.maxY)
-            let filled = ys.map { y in xs.reduce(0) { $0 + (isEdge($1, y) ? 1 : 0) } >= 3 }
-            return runs(filled, gap: 0).filter { $0.count >= 7 }.flatMap { band -> [CGRect] in
-                let from = ys.lowerBound + band.lowerBound, to = ys.lowerBound + band.upperBound
-                let used = xs.map { x in (from..<to).contains { isEdge(x, $0) } }
-                return runs(used, gap: Int(CGFloat(band.count) * 1.2)).map {
-                    CGRect(x: xs.lowerBound + $0.lowerBound, y: from, width: $0.count, height: band.count)
-                }
-            }
+    }
+
+    /// Karte: eine breite farbige Fläche in der Mitte des Bogens, oben und unten rein weiß. Ein kurzer Brief ist keine, dort ist das meiste
+    /// weiß.
+    static func card(_ gray: [UInt8], cols: Int, rows: Int) -> CGRect? {
+        let height = CGFloat(rows), width = CGFloat(cols)
+        guard cols > 0, rows > 0, gray.count >= cols * rows else { return nil }
+        guard let found = box(gray, cols: cols, rows: 0..<rows, darkerThan: 252), found.width > width * 0.75, found.height < height * 0.62,
+              found.minY > height * 0.1, found.maxY < height * 0.9 else { return nil }
+        var filled = 0
+        for y in Int(found.minY)..<Int(found.maxY) {
+            for x in Int(found.minX)..<Int(found.maxX) where gray[y * cols + x] < 252 { filled += 1 }
         }
-        var best: CGRect?
-        // Zweimal: Stehen Absender und Anschrift nebeneinander, hat erst jedes Stück für sich seine eigenen Zeilen.
-        for line in lines(area).flatMap(lines) {
-            guard line.height <= 80, line.width >= line.height * widest, line.height > (best?.height ?? 0) else { continue }
-            var edges = 0
-            for y in Int(line.minY)..<Int(line.maxY) { for x in Int(line.minX)..<Int(line.maxX) where isEdge(x, y) { edges += 1 } }
-            if CGFloat(edges) >= line.width * 1.2 { best = line }
-        }
-        return best
+        return CGFloat(filled) > found.width * found.height * 0.6 ? found : nil
     }
 
     /// Kasten um alles, was dunkler ist als `limit`; einzelne Staubkörner zählen nicht.

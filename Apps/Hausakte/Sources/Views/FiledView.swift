@@ -130,7 +130,7 @@ struct FiledView: View {
                     Text(T("filed.next"))
                 }
             }
-            .buttonStyle(.slabScan)
+            .buttonStyle(.slab)
             .accessibilityIdentifier("scanNext")
             Button(action: onDone) {
                 Text(T("common.done")).font(Typo.capped(17, limit: 28, .semibold, .headline)).foregroundStyle(Palette.ink)

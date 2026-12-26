@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Akte“ (Start): die Suche, die nächste Frist mit großem Datum, ihrer Rechnung und der Fundstelle in der Klammer, dann alle Mappen, je
-/// zwei nebeneinander mit einem Merkmal und der Zahl ihrer Papiere. Bei sehr großer Schrift steht die Frist vor der Suche. Fehlt in
+/// „Akte“ (Start): die Suche, die nächste Frist mit großem Datum und der Fundstelle in der Klammer, dann alle Mappen, je
+/// zwei nebeneinander mit dem Kopf ihres neuesten Papiers und der Zahl ihrer Papiere. Bei sehr großer Schrift steht die Frist vor der Suche. Fehlt in
 /// einer Mappe eine Frist, steht dort der Schritt dagegen.
 struct ArchiveView: View {
     /// Der sichtbare Bereich der Seite; oben beginnt er unter der Statusleiste.
@@ -128,7 +128,7 @@ struct ArchiveView: View {
     }
 
     @ViewBuilder private var folders: some View {
-        FolderGrid(onEnter: enter).padding(.top, isLarge ? 10 : 24)
+        FolderGrid(onEnter: enter).padding(.top, isLarge ? 10 : 20)
         if isLarge { importMenu.padding(.top, 20) }
     }
 
@@ -177,7 +177,7 @@ struct FirstPaper: View {
                     Text(T("archive.empty.scan"))
                 }
             }
-            .buttonStyle(.slabScan)
+            .buttonStyle(.slab)
             .padding(.top, 20)
             Menu {
                 Button { nav.request = .photos } label: { Label(T("import.photos"), systemImage: "photo") }
@@ -196,7 +196,7 @@ struct FirstPaper: View {
     }
 }
 
-/// Die nächste Frist auf dem Start: das Datum groß mit seiner Rechnung, darunter die Originalzeile in der Klammer. Restzeit und
+/// Die nächste Frist auf dem Start: das Datum groß, gleich darunter die Originalzeile in der Klammer, die es erklärt. Restzeit und
 /// Erinnerungstag stehen in „Fristen“ und auf dem Papier; sind Erinnerungen aus, steht hier der Schritt dagegen.
 struct CompactDeadline: View {
     let doc: Doc
@@ -210,8 +210,8 @@ struct CompactDeadline: View {
             VStack(alignment: .leading, spacing: 0) {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
-                        DeadlineHead(doc: doc, deadline: d, today: today, size: 60)
-                        proof(d).padding(.top, 12)
+                        DeadlineHead(doc: doc, deadline: d, today: today, size: 60, hasReckoning: d.quote == nil)
+                        proof(d).padding(.top, 8)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
@@ -252,7 +252,7 @@ struct NextDeadline: View {
             VStack(alignment: .leading, spacing: 0) {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
-                        DeadlineHead(doc: doc, deadline: d, today: today, hasTimeLeft: true)
+                        DeadlineHead(doc: doc, deadline: d, today: today, hasTimeLeft: true, hasReckoning: d.quote == nil)
                         proof(d).padding(.top, 10)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -284,6 +284,8 @@ struct DeadlineHead: View {
     var hasTimeLeft = false
     /// Größe des Datums bei normaler Schrift.
     var size: CGFloat = 68
+    /// Auf dem Start steht die Rechnung nicht: Direkt unter dem Datum folgt die Zeile aus dem Papier und sagt dasselbe.
+    var hasReckoning = true
     @Environment(DocStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -307,7 +309,7 @@ struct DeadlineHead: View {
             }
             .padding(.top, isLarge ? 8 : 4)
             // Im Papier steht ein anderes Datum: Die Rechnung dazwischen erklärt beide.
-            if let sum = deadline.reckoning?.sum(from: today) {
+            if hasReckoning, let sum = deadline.reckoning?.sum(from: today) {
                 Text(sum).font(Typo.text(16)).foregroundStyle(Palette.quiet)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, isLarge ? 8 : 5)
@@ -362,7 +364,7 @@ struct FolderGrid: View {
         }
     }
 
-    /// Ein Merkmal des neuesten Papiers, darunter Name und Zahl der Papiere.
+    /// Der Kopf des neuesten Papiers, darunter Name und Zahl der Papiere.
     private func tile(_ folder: Folder, width: CGFloat) -> some View {
         let docs = store.docs(in: folder), missing = docs.filter(\.missingDeadline)
         return VStack(alignment: .leading, spacing: 0) {

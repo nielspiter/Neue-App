@@ -75,7 +75,7 @@ enum AppRecipe {
 }
 
 /// Grundstil „Klammer“ (Entwurf 25.12.2026, BAU.md): kühler heller Grund, darauf nur echte Papiere. Violett heißt „lesen“:
-/// Klammer und Scannen, sonst nichts (Ausnahme: der Platz für „Voll“ auf der Bezahlseite). Rot nur für Fristen, die fehlen,
+/// Klammer und Scannen in der Leiste, sonst nichts; Hauptknöpfe sind überall dunkel (Ausnahme: der Platz für „Voll“ auf der Bezahlseite). Rot nur für Fristen, die fehlen,
 /// abgelaufen sind oder in höchstens sieben Tagen enden. Alle Farben nur hier.
 enum Palette {
     /// Grund jedes Bildschirms.
@@ -92,12 +92,12 @@ enum Palette {
     /// Beschriftung von Zeilen.
     static let sub = dynamic(0x5F6675, 0x9CA3AF)
     static let hair = dynamic(0xE3E5EA, 0x2A2C33)
-    /// Scannen.
+    /// Scannen in der Leiste.
     static let tab = dynamic(0x9A3BD9, 0xC58BF2)
     static let onTab = dynamic(0xFFFFFF, 0x1A0E24)
     /// Klammer.
     static let mark = dynamic(0x9A3BD9, 0xC58BF2)
-    /// Zitat als Text (sehr große Schrift).
+    /// Grund der Klammer im Dunkeln.
     static let tint = dynamic(0xF5ECFD, 0x2A1C38)
     static let warn = dynamic(0xCB2340, 0xFF6B7F)
     /// Gesperrter Hauptknopf.

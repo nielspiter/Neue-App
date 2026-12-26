@@ -132,7 +132,7 @@ struct FolderView: View {
                         Text(T("tab.scan"))
                     }
                 }
-                .buttonStyle(.pill)
+                .buttonStyle(.pillMain)
                 .accessibilityLabel(T("tab.scan") + ": " + kind.title)
                 .accessibilityIdentifier("scanMissing")
             }

@@ -28,18 +28,15 @@ struct BracketShape: Shape {
 
 /// Die Klammer um eine Zeile. Der Grund hat denselben Eckradius, damit in den Ecken nichts Dunkles durchscheint.
 struct LensCard: ViewModifier {
-    enum Size { case normal, small, text }
+    enum Size { case normal, small }
     var size: Size = .normal
     /// Zu = um die Zeile gelegt; offen steht sie links und rechts daneben.
     var closed = true
-    var ground: Color = .white
-    var tinted = true
-    var hasShadow = true
     @Environment(\.colorScheme) private var scheme
 
-    private var radius: CGFloat { size == .small ? 5 : size == .text ? 8 : 6 }
-    private var stroke: CGFloat { size == .small ? 2.25 : size == .text ? 4 : 3 }
-    private var arm: CGFloat { size == .small ? 7 : size == .text ? 13 : 11 }
+    private var radius: CGFloat { size == .small ? 5 : 6 }
+    private var stroke: CGFloat { size == .small ? 2.25 : 3 }
+    private var arm: CGFloat { size == .small ? 7 : 11 }
 
     func body(content: Content) -> some View {
         let isDark = scheme == .dark
@@ -47,12 +44,11 @@ struct LensCard: ViewModifier {
         content
             .background {
                 ZStack {
-                    shape.fill(ground)
-                    if tinted { shape.fill(Paper.violet.opacity(isDark ? 0.14 : 0.075)) }
-                    // Im Dunkeln fehlt der Schatten: eine feine Kante trennt Klammer und Blatt.
-                    if tinted, isDark { shape.stroke(Color.black.opacity(0.18), lineWidth: 0.75) }
+                    // Im Dunkeln dunkelviolett; die Schrift darauf ist hell (`LensInk`).
+                    shape.fill(isDark ? Palette.tint : Color.white)
+                    if !isDark { shape.fill(Paper.violet.opacity(0.075)) }
                 }
-                .shadow(color: hasShadow && !isDark ? Color(red: 60 / 255, green: 30 / 255, blue: 90 / 255).opacity(0.17) : .clear, radius: 11, y: 8)
+                .shadow(color: isDark ? .clear : Color(red: 60 / 255, green: 30 / 255, blue: 90 / 255).opacity(0.17), radius: 11, y: 8)
             }
             .overlay {
                 HStack(spacing: 0) {
@@ -67,10 +63,26 @@ struct LensCard: ViewModifier {
     }
 }
 
+/// Der Ausschnitt in der Klammer: im Hellen gedruckt auf Hellviolett, im Dunkeln helle Schrift auf Dunkelviolett.
+private struct LensInk: ViewModifier {
+    /// Dunkle Schrift auf hellem Papier.
+    let isLight: Bool
+    @Environment(\.colorScheme) private var scheme
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if scheme != .dark {
+            content.blendMode(.multiply)
+        } else if isLight {
+            content.colorInvert().grayscale(1).blendMode(.screen)
+        } else {
+            content.grayscale(1).blendMode(.screen)
+        }
+    }
+}
+
 extension View {
-    func lensCard(_ size: LensCard.Size = .normal, closed: Bool = true, ground: Color = .white, tinted: Bool = true,
-                  hasShadow: Bool = true) -> some View {
-        modifier(LensCard(size: size, closed: closed, ground: ground, tinted: tinted, hasShadow: hasShadow))
+    func lensCard(_ size: LensCard.Size = .normal, closed: Bool = true) -> some View {
+        modifier(LensCard(size: size, closed: closed))
     }
 
     /// Läuft unten auf dieser Höhe weich aus; Schatten und Rand oben und an den Seiten bleiben.
@@ -85,13 +97,13 @@ extension View {
     }
 
     /// Ein Blatt Papier: feiner Rand und weicher Schatten; im Dunkeln etwas gedämpft und ohne Schatten.
-    func paperSheet(_ radius: CGFloat, isMini: Bool = false) -> some View {
-        modifier(PaperLook(radius: radius, isMini: isMini))
+    func paperSheet(_ radius: CGFloat, isMini: Bool = false, dims: Bool = true) -> some View {
+        modifier(PaperLook(radius: radius, isMini: isMini, dims: dims))
     }
 }
 
 enum Paper {
-    /// Violett auf echten Papieren; sie sind auch im Dunkeln weiß.
+    /// Violett auf hellem Papier.
     static let violet = Color(red: 154 / 255, green: 59 / 255, blue: 217 / 255)
     /// Höhe zu Breite von DIN A4.
     static let ratio: CGFloat = 842.0 / 595.0
@@ -100,6 +112,8 @@ enum Paper {
 private struct PaperLook: ViewModifier {
     let radius: CGFloat
     let isMini: Bool
+    /// `false`, wenn das Bild schon für das Dunkle gezeichnet ist.
+    let dims: Bool
     @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
@@ -108,7 +122,7 @@ private struct PaperLook: ViewModifier {
         content
             .clipShape(shape)
             .overlay(shape.stroke(Color.black.opacity(isDark ? 0 : isMini ? 0.16 : 0.1), lineWidth: isMini ? 0.75 : 0.5))
-            .brightness(isDark ? -0.07 : 0)
+            .brightness(isDark && dims ? -0.07 : 0)
             .shadow(color: .black.opacity(isDark ? 0 : isMini ? 0.08 : 0.06), radius: isMini ? 1.5 : 7, y: isMini ? 1 : 4)
     }
 }
@@ -221,7 +235,7 @@ struct FoundLine: View {
             } else if let waiting, !isLarge {
                 PageTop(image: waiting, height: waitingHeight).frame(height: waitingHeight, alignment: .top)
             } else {
-                Color.white.frame(width: width, height: waitingHeight).paperSheet(sheetRadius)
+                (frame == .line ? Palette.tint : Color.white).frame(width: width, height: waitingHeight).paperSheet(sheetRadius)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -315,10 +329,10 @@ struct FoundLine: View {
     private func lens(_ found: QuoteLocator.Found, _ size: CGSize) -> some View {
         Image(uiImage: found.line).resizable().interpolation(.high)
             .frame(width: size.width, height: size.height)
-            .blendMode(.multiply)
+            .modifier(LensInk(isLight: found.isLight))
             .overlay(alignment: .topLeading) {
                 if let mark {
-                    Capsule().fill(Paper.violet)
+                    Capsule().fill(Palette.mark)
                         .frame(width: max(8, mark.width * size.width), height: 2.5)
                         .offset(x: mark.minX * size.width, y: mark.maxY * size.height + 2)
                 }
@@ -354,26 +368,38 @@ struct QuoteText: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 18).padding(.vertical, 12)
-            .lensCard(.text, ground: Palette.tint, tinted: false, hasShadow: false)
-            .padding(.horizontal, 2)
+            .lensCard()
+            // So breit wie die Klammer um den Ausschnitt (`FoundLayout`).
+            .padding(.horizontal, -8)
     }
 }
 
-/// Ganze erste Seite, nie beschnitten.
+/// Ganze erste Seite, nie beschnitten. Klein (unter 100) steht ein Ausweis als Karte da, ohne den weißen Bogen, auf dem er winzig wäre.
 struct PageMini: View {
     let source: PaperSource
     let width: CGFloat
     var radius: CGFloat = 2.5
+    /// Mehrere Seiten: Dann bleibt der Bogen, denn dahinter schauen weitere hervor.
+    var isStack = false
     @State private var image: UIImage?
 
-    init(source: PaperSource, width: CGFloat, radius: CGFloat = 2.5) {
+    init(source: PaperSource, width: CGFloat, radius: CGFloat = 2.5, isStack: Bool = false) {
         self.source = source
         self.width = width
         self.radius = radius
+        self.isStack = isStack
     }
 
-    init(url: URL, width: CGFloat, radius: CGFloat = 2.5) {
-        self.init(source: .file(url), width: width, radius: radius)
+    init(url: URL, width: CGFloat, radius: CGFloat = 2.5, isStack: Bool = false) {
+        self.init(source: .file(url), width: width, radius: radius, isStack: isStack)
+    }
+
+    private var showsCard: Bool { width < 100 && !isStack }
+
+    /// Höhe des Papiers: eine Seite A4, eine Karte so flach, wie sie ist.
+    private var sheetHeight: CGFloat {
+        guard showsCard, let size = image?.size, size.width > size.height else { return width * Paper.ratio }
+        return width * size.height / size.width
     }
 
     var body: some View {
@@ -383,21 +409,23 @@ struct PageMini: View {
                 Image(uiImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
             }
         }
-        .frame(width: width, height: width * Paper.ratio)
+        .frame(width: width, height: sheetHeight)
         .paperSheet(radius, isMini: width < 200)
+        .frame(width: width, height: width * Paper.ratio)
         .accessibilityHidden(true)
-        .task(id: source.key) { image = await PageThumbs.page(for: source, pixels: width > 60 ? 760 : 360) }
+        .task(id: source.key) { image = await PageThumbs.page(for: source, pixels: width > 60 ? 760 : 360, isCard: showsCard) }
     }
 }
 
-/// Vorschau eines Papiers im Querformat: sein Absender oder Titel, bei Ausweisen die Karte mit dem Foto. Mit `quote` der Ausschnitt um
-/// die Fundstelle, sie selbst in der Klammer („Fristen“).
+/// Vorschau eines Papiers im Querformat: der Kopf des Papiers, immer im selben Maßstab (`PaperHead`). Mit `quote` das Papier um die
+/// Fundstelle, sie selbst vergrößert in der Klammer („Fristen“).
 struct PaperPreview: View {
     let url: URL
     let width: CGFloat
     var radius: CGFloat = 6
     var quote: String?
     var page = 1
+    @Environment(\.colorScheme) private var scheme
     @State private var image: UIImage?
 
     var body: some View {
@@ -406,10 +434,14 @@ struct PaperPreview: View {
             if let image { Image(uiImage: image).resizable().interpolation(.high) }
         }
         .frame(width: width, height: width * PaperHead.ratio)
-        .paperSheet(radius, isMini: true)
+        .paperSheet(radius, isMini: true, dims: quote == nil)
         .accessibilityHidden(true)
-        .task(id: "\(url.path)|\(page)|\(quote ?? "")") {
-            if let quote { image = await PageThumbs.spot(for: url, quote: quote, page: page) } else { image = await PageThumbs.head(for: url) }
+        .task(id: "\(url.path)|\(page)|\(quote ?? "")|\(scheme == .dark)") {
+            if let quote {
+                image = await PageThumbs.spot(for: url, quote: quote, page: page, isDark: scheme == .dark)
+            } else {
+                image = await PageThumbs.head(for: url)
+            }
         }
     }
 }

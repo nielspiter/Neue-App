@@ -86,6 +86,19 @@ enum Typo {
         fixed(fittingSize(text, scaled(size, style), weight, width: max(pageWidth - inset, 80)), weight)
     }
 
+    /// Wie `fitting`, für Text mit eigenen Zeilenumbrüchen: Fehlt einer Zeile nur wenig Platz, wird alles etwas kleiner, statt dass ein Wort
+    /// allein in die nächste rutscht.
+    @MainActor
+    static func fittingLines(_ text: String, _ size: CGFloat, _ weight: Font.Weight, _ style: Font.TextStyle, inset: CGFloat) -> Font {
+        let width = max(pageWidth - inset, 80)
+        let grown = fittingSize(text, scaled(size, style), weight, width: width)
+        let font = uiFont(grown, weight)
+        let lines = text.components(separatedBy: "\n").map { ($0 as NSString).size(withAttributes: [.font: font]).width }
+        let widest = lines.max() ?? 0
+        guard widest > width, width / widest >= 0.85 else { return fixed(grown, weight) }
+        return fixed((grown * width / widest).rounded(.down), weight)
+    }
+
     /// Wie `fitting`, für Text in einer von mehreren gleich breiten Spalten.
     @MainActor
     static func inColumn(_ text: String, _ size: CGFloat, _ weight: Font.Weight = .semibold, columns: Int, pad: CGFloat = 0) -> Font {
@@ -349,16 +362,15 @@ struct SectionLabel: View {
 
 // MARK: Knöpfe
 
-/// Hauptknopf: Kapsel in der Textfarbe, 56 hoch. Violett nur „Papier scannen“. Ausgeschaltet: grau.
+/// Hauptknopf: Kapsel in der Textfarbe, 56 hoch, überall gleich, auch zum Scannen. Violett ist nur Scannen in der Leiste. Ausgeschaltet: grau.
 struct SlabButtonStyle: ButtonStyle {
-    var isScan = false
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
 
     func makeBody(configuration: Configuration) -> some View {
         let isLarge = typeSize.isAccessibilitySize
-        let ground: Color = !isEnabled ? Palette.off : isScan ? Palette.tab : Palette.ink
-        let label: Color = !isEnabled ? Palette.onOff : isScan ? Palette.onTab : Palette.onInk
+        let ground: Color = !isEnabled ? Palette.off : Palette.ink
+        let label: Color = !isEnabled ? Palette.onOff : Palette.onInk
         return configuration.label
             .font(Typo.capped(17, limit: 28, .semibold, .headline))
             .foregroundStyle(label)
@@ -372,16 +384,18 @@ struct SlabButtonStyle: ButtonStyle {
     }
 }
 
-/// Helle Pille mit feinem Rand, 44 hoch.
+/// Helle Pille mit feinem Rand, 44 hoch; `isMain`: dunkel gefüllt wie der Hauptknopf (Scannen in einer Lücke).
 struct PillButtonStyle: ButtonStyle {
+    var isMain = false
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+            .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(isMain ? Palette.onInk : Palette.ink)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 18).padding(.vertical, 4)
             .frame(minHeight: 44)
-            .background(Palette.card, in: Capsule())
-            .overlay(Capsule().strokeBorder(Palette.hair, lineWidth: 1))
+            .background(isMain ? Palette.ink : Palette.card, in: Capsule())
+            .overlay(Capsule().strokeBorder(isMain ? Color.clear : Palette.hair, lineWidth: 1))
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
@@ -389,11 +403,11 @@ struct PillButtonStyle: ButtonStyle {
 
 extension ButtonStyle where Self == SlabButtonStyle {
     static var slab: SlabButtonStyle { SlabButtonStyle() }
-    static var slabScan: SlabButtonStyle { SlabButtonStyle(isScan: true) }
 }
 
 extension ButtonStyle where Self == PillButtonStyle {
     static var pill: PillButtonStyle { PillButtonStyle() }
+    static var pillMain: PillButtonStyle { PillButtonStyle(isMain: true) }
 }
 
 /// Runder Knopf 44 mit einem Zeichen; bei sehr großer Schrift 56.

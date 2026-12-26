@@ -1651,16 +1651,52 @@ final class DeviceReviewTests: XCTestCase {
         }
     }
 
-    /// Vorschau in „Fristen“: Der Ausschnitt liegt auf der Seite, hat das Verhältnis der Vorschau und zeigt das Ende der Fundstelle.
-    func testSpotShowsTheEndOfTheLine() {
-        let blank = [Bool](repeating: true, count: 842)
-        for line in [CGRect(x: 60, y: 400, width: 290, height: 11), CGRect(x: 420, y: 250, width: 60, height: 30), CGRect(x: 50, y: 800, width: 340, height: 26)] {
-            let area = PaperSpot.area(SheetGeometry(height: 842, line: line, blank: blank), rows: 1)
-            XCTAssertEqual(area.height / area.width, PaperHead.ratio, accuracy: 0.01)
-            XCTAssertTrue(CGRect(x: -0.01, y: -0.01, width: 595.02, height: 842.02).contains(area))
-            XCTAssertGreaterThanOrEqual(area.maxX, line.maxX)
-            XCTAssertLessThanOrEqual(area.minY, line.minY)
-            XCTAssertGreaterThanOrEqual(area.maxY, line.maxY)
+    /// Vorschau in „Fristen“: Die Zeile steht ganz in der Klammer, das Papier darum füllt das Bild und endet nie mitten in Schrift.
+    func testSpotCutsNothing() {
+        let blank = (0..<842).map { $0 % 27 >= 14 }
+        for row in [1, 5, 14, 22, 29] {
+            for width: CGFloat in [60, 290, 370] {
+                let line = CGRect(x: 60, y: CGFloat(row * 27), width: width, height: 14)
+                let sheet = SheetGeometry(height: 842, line: line, blank: blank)
+                let l = SpotLayout.make(sheet, near: blank, pixels: CGSize(width: width * 3.4, height: 48), rows: 1)
+                XCTAssertEqual(l.share, 1, "ganze Zeile")
+                XCTAssertTrue(l.lens.insetBy(dx: 20, dy: 6).contains(l.line), "\(l)")
+                XCTAssertTrue(CGRect(origin: .zero, size: SpotLayout.size).contains(l.lens), "\(l)")
+                XCTAssertLessThanOrEqual(l.lens.maxY + 6 + l.lower, SpotLayout.size.height + 0.5)
+                XCTAssertLessThanOrEqual(l.from, sheet.cutTop)
+                XCTAssertGreaterThanOrEqual(l.to, sheet.cutBottom)
+                XCTAssertTrue(l.from == 0 || blank[Int(l.from)], "\(l.from)")
+                XCTAssertTrue(l.to == 842 || blank[Int(l.to)], "\(l.to)")
+            }
+        }
+        let long = SheetGeometry(height: 842, line: CGRect(x: 60, y: 405, width: 475, height: 14), blank: blank)
+        let cut = SpotLayout.make(long, near: blank, pixels: CGSize(width: 1600, height: 48), rows: 1)
+        XCTAssertLessThan(cut.share, 1, "lange Zeile: nur ihr Ende, dafür lesbar")
+        // Neben einem Passfoto ist keine Zeile der Seite leer: Dann zählen die Spalten der Fundstelle.
+        let photo = SheetGeometry(height: 842, line: CGRect(x: 234, y: 405, width: 110, height: 14), blank: [Bool](repeating: false, count: 842))
+        let beside = SpotLayout.make(photo, near: blank, pixels: CGSize(width: 374, height: 48), rows: 1)
+        XCTAssertTrue(blank[Int(beside.from)] && blank[Int(beside.to)], "\(beside)")
+    }
+
+    /// Die Klammer im Dunkeln: heller Text auf Dunkelviolett, im Hellen dunkler Text auf Hellviolett.
+    func testSpotFollowsTheAppearance() async throws {
+        for paper in [DemoPaper.Kind.receipt, .passport, .registration] {
+            let quote = try XCTUnwrap(DemoPaper.quote(paper))
+            let hit = await QuoteLocator.find(.draft(DemoPaper.pdf(paper)), quote: quote, page: 1)
+            let found = try XCTUnwrap(hit, "\(paper)")
+            XCTAssertTrue(found.isLight)
+            for isDark in [false, true] {
+                let image = try XCTUnwrap(PaperSpot.cut(found, isDark: isDark))
+                XCTAssertEqual(image.size, SpotLayout.size)
+                // Am rechten Rand neben der Zeile von oben nach unten: Papier, der Grund der Klammer, Papier.
+                var darkest: CGFloat = 1
+                for y in stride(from: 0, to: 252, by: 12) {
+                    let field = try XCTUnwrap(image.cgImage?.cropping(to: CGRect(x: 446, y: y, width: 12, height: 12)))
+                    let tone = try XCTUnwrap(QuoteLocator.ground(of: UIImage(cgImage: field)))
+                    darkest = min(darkest, tone.reduce(0, +) / 3)
+                }
+                if isDark { XCTAssertLessThan(darkest, 0.35, "\(paper)") } else { XCTAssertGreaterThan(darkest, 0.7, "\(paper)") }
+            }
         }
     }
 
@@ -1694,54 +1730,52 @@ final class DeviceReviewTests: XCTestCase {
         XCTAssertEqual(Doc(title: "Mietvertrag", kind: .lease, folder: .home, pageCount: 1, pageTexts: ["x"]).shortTitle, "Mietvertrag")
     }
 
-    /// Vorschau: Briefe zeigen ihren Kopf, Karten die ganze Karte, alles im selben Verhältnis und nie über den Rand.
+    /// Bilder der Mappen: eine Regel für alle. Derselbe Maßstab, oben der Kopf des Papiers, nie über den Rand.
     func testPreviewCutsToTheHead() {
         func page(_ dark: CGRect, _ value: UInt8) -> [UInt8] {
             var gray = [UInt8](repeating: 255, count: 595 * 842)
             for y in Int(dark.minY)..<Int(dark.maxY) { for x in Int(dark.minX)..<Int(dark.maxX) { gray[y * 595 + x] = value } }
             return gray
         }
-        let letter = PaperHead.crop(page(CGRect(x: 60, y: 50, width: 200, height: 20), 30), cols: 595, rows: 842)
-        XCTAssertEqual(letter.width, 595 * 0.57, accuracy: 1)
-        XCTAssertTrue((30...60).contains(letter.minX) && (20...50).contains(letter.minY), "\(letter)")
-        let card = PaperHead.crop(page(CGRect(x: 30, y: 250, width: 535, height: 337), 225), cols: 595, rows: 842)
-        XCTAssertEqual(card.minX, 30, accuracy: 2)
-        XCTAssertEqual(card.minY, 250, accuracy: 2)
-        XCTAssertEqual(card.width, 535, accuracy: 2)
-        let empty = PaperHead.crop([UInt8](repeating: 255, count: 595 * 842), cols: 595, rows: 842)
-        for area in [letter, card, empty] {
+        let places = [CGRect(x: 60, y: 50, width: 200, height: 20), CGRect(x: 0, y: 0, width: 595, height: 124),
+                      CGRect(x: 30, y: 250, width: 535, height: 337), CGRect(x: 60, y: 780, width: 100, height: 20)]
+        for place in places {
+            let area = PaperHead.crop(page(place, 225), cols: 595, rows: 842)
+            XCTAssertEqual(area.width, 595 * PaperHead.share, accuracy: 0.01, "gleicher Maßstab für jedes Papier")
             XCTAssertEqual(area.height / area.width, PaperHead.ratio, accuracy: 0.01)
-            XCTAssertTrue(CGRect(x: 0, y: 0, width: 595, height: 842).contains(area), "\(area)")
+            XCTAssertTrue(CGRect(x: 0, y: 0, width: 595, height: 842.01).contains(area), "\(area)")
+            XCTAssertTrue(area.minY <= place.minY && area.maxY > place.minY + 19, "Der Kopf ist zu sehen: \(area)")
+            XCTAssertTrue(area.minX <= max(place.minX, 24) && area.maxX >= min(place.maxX, 571), "\(area)")
         }
+        XCTAssertEqual(PaperHead.crop([UInt8](repeating: 255, count: 595 * 842), cols: 595, rows: 842).minY, 0)
         XCTAssertEqual(PaperHead.crop([], cols: 0, rows: 0), .zero)
-    }
-
-    /// Vorschau: Das größte Wort oben steht ganz im Bild, daneben beginnende kleine Schrift nicht halb.
-    func testPreviewShowsTheWholeHeadline() throws {
-        var gray = [UInt8](repeating: 255, count: 595 * 842)
-        // Schrift als Striche: 2 Punkte dunkel, 3 hell.
-        func write(_ r: CGRect) {
-            for y in Int(r.minY)..<Int(r.maxY) { for x in Int(r.minX)..<Int(r.maxX) where (x - Int(r.minX)) % 5 < 2 { gray[y * 595 + x] = 30 } }
-        }
-        let title = CGRect(x: 110, y: 56, width: 212, height: 16)
-        write(title)
-        for i in 0..<4 { write(CGRect(x: 410, y: 50 + 14 * i, width: 110, height: 8)) }
-        let found = try XCTUnwrap(PaperHead.title(gray, cols: 595, rows: 842))
-        XCTAssertTrue(found.insetBy(dx: -4, dy: -1).contains(title), "\(found)")
-        XCTAssertLessThan(found.maxX, 410, "Die Anschrift daneben gehört nicht dazu")
-        XCTAssertLessThan(found.width, 340, "nur die eine Zeile")
         XCTAssertEqual(PaperHead.size.height / PaperHead.size.width, PaperHead.ratio, accuracy: 0.01)
-        // Kurze und lange Merkmale: links derselbe Abstand, rechts nie am Rand, senkrecht in der Mitte.
-        for size in [found.size, CGSize(width: 60, height: 40), CGSize(width: 560, height: 12)] {
-            let place = PaperHead.place(size)
-            XCTAssertEqual(place.minX, PaperHead.margin, accuracy: 0.01)
-            XCTAssertLessThanOrEqual(place.maxX, PaperHead.size.width - PaperHead.margin + 0.01)
-            XCTAssertEqual(place.midY, PaperHead.size.height / 2, accuracy: 0.01)
-            XCTAssertLessThanOrEqual(place.height, PaperHead.tallest + 0.01)
+    }
+
+    /// Kleine Seiten zeigen Ausweise als Karte ohne den weißen Bogen; Briefe bleiben ganze Seiten.
+    func testOnlyCardsLoseTheSheet() throws {
+        let cards: [DemoPaper.Kind] = [.idCard, .passport, .registration]
+        for paper in DemoPaper.Kind.allCases {
+            let card = PaperHead.card(on: DemoPaper.scan(paper))
+            XCTAssertEqual(card != nil, cards.contains(paper), "\(paper)")
+            if let size = card?.size { XCTAssertGreaterThan(size.width, size.height, "\(paper)") }
         }
     }
 
-    /// Merkmal und Karte jedes Musterpapiers werden erkannt, auch bei leicht schief liegenden Karten.
+    /// Die Beispiel-Akte ordnet jedes Papier der Person zu, deren Name darauf steht: „Ich“ und die Suche sagen dasselbe.
+    func testSamplesBelongToTheirPerson() throws {
+        let store = DocStore(root: root)
+        DemoData.seed(into: store, now: day(2027, 1, 11), isOverdue: false)
+        let counts = store.people.map { store.count(for: $0) }
+        XCTAssertEqual(counts, [2, 4, 0])
+        for person in store.people {
+            for doc in store.docs where doc.personID == person.id {
+                XCTAssertTrue(doc.fullText.lowercased().contains(person.name.lowercased()), doc.title)
+            }
+        }
+    }
+
+    /// Jedes Musterpapier ergibt eine Vorschau, auch bei leicht schief liegenden Karten.
     func testScanLookKeepsPapersReadable() throws {
         for paper in DemoPaper.Kind.allCases {
             let page = DemoPaper.scan(paper)

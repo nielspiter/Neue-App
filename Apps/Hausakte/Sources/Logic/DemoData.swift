@@ -11,6 +11,8 @@ enum DemoData {
         var titleKey: String? = nil
         /// Name dahinter und Person des Papiers.
         var person: String? = nil
+        /// Person, die auf dem Papier steht, ohne im Titel genannt zu sein.
+        var owner: String? = nil
         /// So viele Tage vor heute abgelegt.
         let age: Int
         var noDeadline = false
@@ -25,10 +27,10 @@ enum DemoData {
         Sample(paper: .lease, kind: .lease, age: 40, noDeadline: true),
         Sample(paper: .handover, kind: .handover, age: 40),
         Sample(paper: .contents, kind: .contents, age: 21),
-        Sample(paper: .registration, kind: .registration, titleKey: "title.car", age: 18),
-        Sample(paper: .carInsurance, kind: .carInsurance, age: 18),
-        Sample(paper: .livingWill, kind: .livingWill, age: 11),
-        Sample(paper: .payslip, kind: .payslip, age: 6),
+        Sample(paper: .registration, kind: .registration, titleKey: "title.car", owner: "Tobias", age: 18),
+        Sample(paper: .carInsurance, kind: .carInsurance, owner: "Tobias", age: 18),
+        Sample(paper: .livingWill, kind: .livingWill, owner: "Jana", age: 11),
+        Sample(paper: .payslip, kind: .payslip, owner: "Tobias", age: 6),
         Sample(paper: .receipt, kind: .receipt, titleKey: "title.washer", age: 2)
     ]
 
@@ -47,7 +49,8 @@ enum DemoData {
         ["Jana", "Tobias", "Lea"].forEach { store.addPerson($0) }
         for sample in samples {
             guard let folder = sample.kind.folder else { continue }
-            let person = store.people.first { $0.name == sample.person }?.id
+            let name = sample.person ?? sample.owner
+            let person = store.people.first { $0.name == name }?.id
             var doc = Doc(title: sample.title, kind: sample.kind, folder: folder, personID: person, created: ago(sample.age),
                           pageCount: 1, pageTexts: [DemoPaper.text(sample.paper)], deadline: deadline(for: sample.paper, now: now))
             if sample.noDeadline { doc.noDeadline = true }

@@ -136,13 +136,16 @@ enum DemoPaper {
         }
     }
 
-    /// Die Zeile mit der Frist: Beschriftung bis zur ersten Zahl, Rest fett.
+    /// Die Zeile mit der Frist: Beschriftung bis zur ersten Zahl, Rest fett. Endet sie mit einem kurzen Wort („Préavis de“), ist es ein
+    /// Satz: Dann geht er ohne Lücke weiter.
     private static func deadline(_ quote: String, y: CGFloat, x: CGFloat = 60, column: CGFloat = 138) {
         let split = quote.firstIndex(where: \.isNumber) ?? quote.startIndex
         let label = String(quote[..<split]).trimmingCharacters(in: .whitespaces)
         put(label, x, y, 13, gray, width: 200, log: false)
         let width = (label as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 13)]).width
-        put(String(quote[split...]), x + max(column, width + 8), y, 13, bold: true, width: 330, log: false)
+        let last = label.split(separator: " ").dropFirst().last?.count ?? 9
+        let start = last <= 3 ? width + 4 : max(column, width + 8)
+        put(String(quote[split...]), x + start, y, 13, bold: true, width: 330, log: false)
         written.append(quote)
     }
 
