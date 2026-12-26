@@ -279,6 +279,8 @@ enum PhotoFit {
         if let focus, focus.width > 0, focus.height > 0 {
             let room = CGSize(width: max(40, frame.width - 2 * side), height: max(40, frame.height - top - bottom))
             scale = min(room.width / (focus.width * image.width), room.height / (focus.height * image.height), fill * zoom)
+            // Fehlen nur wenige Prozent, füllt das Foto die Fläche; der Kringel rückt dafür ein paar Punkt in den Rand.
+            if scale < fill, scale > fill * 0.96 { scale = fill }
             middle = CGPoint(x: focus.midX, y: focus.midY)
         }
         let size = CGSize(width: image.width * scale, height: image.height * scale)

@@ -229,8 +229,9 @@ struct FindingResultView: View {
                     if !today.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(T("result.today")).font(Style.heading(17)).foregroundStyle(Style.ink).accessibilityAddTraits(.isHeader)
-                            // Der Knopf steht an dem Schritt, den er erledigt; der schwarze Knopf unten bleibt der einzige Hauptknopf.
-                            NumberedList(items: today, actionItem: letterStep, actionTitle: T("result.today.letter")) { store(letter: true) }
+                            NumberedList(items: today)
+                            // Der Knopf steht unter der Liste, damit die Schritte zusammenbleiben; der schwarze Knopf unten bleibt der einzige Hauptknopf.
+                            if offersLetter { Button(T("result.today.letter")) { store(letter: true) }.buttonStyle(.chalkOutline).padding(.top, 6) }
                         }
                     }
                     Text(T("result.limits"))
@@ -268,7 +269,7 @@ struct FindingResultView: View {
     private var today: [String] { Rules.todaySteps(analysis, needsProfessional: needsPro, isTenant: AppRecipe.isTenant) }
 
     /// Zur Miete, wenn Fachleute nötig sind: „Vermietung schriftlich informieren …“.
-    private var letterStep: String? { needsPro && AppRecipe.isTenant ? T("result.today.tenant") : nil }
+    private var offersLetter: Bool { needsPro && AppRecipe.isTenant }
 
     /// Neues Foto gegen das letzte derselben Stelle.
     private var comparison: Growth.Comparison? {

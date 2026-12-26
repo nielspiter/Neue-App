@@ -250,9 +250,11 @@ struct SpotDetailView: View {
                 let level = Rules.urgency(analysis, sensitive: AppRecipe.isSensitive)
                 UrgencyLine(level: level, statement: level.statement(spot.kind),
                             reason: Rules.urgencyReason(analysis, sensitive: AppRecipe.isSensitive), trendNote: trendNote)
-                verdict
+                // In den größten Schriften steht die Warnung vor dem Vergleich, sonst rutscht sie unter den Rand.
+                if !typeSize.isAccessibilitySize { verdict }
                 NextStepBox(analysis: analysis, earlier: spot.earlierAnalyses)
                 if letterIsNext { Button(T("spot.letter")) { showLetter = true }.buttonStyle(.chalkOutline) }
+                if typeSize.isAccessibilitySize { verdict }
             } else {
                 verdict
             }
