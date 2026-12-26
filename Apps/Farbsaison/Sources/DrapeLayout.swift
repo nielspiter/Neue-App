@@ -60,6 +60,10 @@ struct DrapeLayout: Equatable {
         var height = max(1, (view.height * (headroom == nil ? 0.80 : 0.83) - air) / (person.collar - crown))
         // In einer schmalen Fläche passt das Gesicht von Ohr zu Ohr hinein.
         height = min(height, view.width * 3.75)
+        // Fehlt an der Seite nur eine Haaresbreite, wird das Bild so viel größer, statt dort Hintergrund anzusetzen.
+        let side = min(person.face.chin.x, 1 - person.face.chin.x)
+        let full = view.width / 2 / max(side, 0.01) * SamplePerson.imageSize.height / SamplePerson.imageSize.width
+        if full > height, full < height * 1.01 { height = full }
         let size = CGSize(width: height * SamplePerson.imageSize.width / SamplePerson.imageSize.height, height: height)
         let x = view.width / 2 - person.face.chin.x * size.width
         let y = max(view.height - height, min(0, air - crown * height))
