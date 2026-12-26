@@ -638,6 +638,29 @@ final class ReadingViewTests: XCTestCase {
         XCTAssertEqual(cut.inkEnd, 0.8, accuracy: 0.001)
     }
 
+    /// Ein Fleck am Rand ist kein Schriftanfang. Ein schmaler Buchstabe dicht vor dem nächsten schon.
+    func testSpecksAreNotTheStartOfTheWriting() throws {
+        var cut = LineCut(image: UIImage(), paper: .white)
+        var columns = [ClosedRange<Double>?](repeating: nil, count: 1000)
+        for i in Array(30..<34) + Array(400..<600) + Array(980..<985) { columns[i] = 0.2...0.8 }
+        cut.columns = columns
+        XCTAssertEqual(cut.inkStart, 0.4, accuracy: 0.001)
+        XCTAssertEqual(cut.inkEnd, 0.6, accuracy: 0.001)
+        for i in 340..<345 { columns[i] = 0.2...0.8 }
+        cut.columns = columns
+        XCTAssertEqual(cut.inkStart, 0.34, accuracy: 0.001)
+
+        // Der Brief aus Aarau beginnt rechts oben mit Ort und Datum.
+        for id in Samples.ids {
+            let photo = try XCTUnwrap(Samples.image(id))
+            for line in try XCTUnwrap(Samples.reading(id)).lines {
+                let made = try XCTUnwrap(PaperCut.make(from: photo, top: line.top, bottom: line.bottom))
+                if line.original.hasPrefix("Aarau den 6") { XCTAssertGreaterThan(made.inkStart, 0.4) }
+                XCTAssertLessThan(made.inkStart, made.inkEnd, "\(id) \(line.line)")
+            }
+        }
+    }
+
     // MARK: D1 – Tinte und Wortstellen
 
     func testPaperDisappearsAndInkStays() throws {

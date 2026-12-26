@@ -14,14 +14,26 @@ struct LineCut: @unchecked Sendable {
 
     /// Wo die Schrift beginnt (Anteil der Breite).
     var inkStart: CGFloat {
-        guard let first = columns.firstIndex(where: { $0 != nil }) else { return 0 }
+        guard let first = written(columns.indices.filter { columns[$0] != nil }) else { return 0 }
         return CGFloat(first) / CGFloat(columns.count)
     }
 
     /// Wo die Schrift endet (Anteil der Breite).
     var inkEnd: CGFloat {
-        guard let last = columns.lastIndex(where: { $0 != nil }) else { return 1 }
+        guard let last = written(columns.indices.reversed().filter { columns[$0] != nil }) else { return 1 }
         return CGFloat(last + 1) / CGFloat(columns.count)
+    }
+
+    /// Erste Spalte mit Schrift, vom Rand her gesehen. Schmale Flecken weit vor dem ersten Wort zählen nicht, sonst zeigt der große
+    /// Streifen nur leeres Papier.
+    private func written(_ inked: [Int]) -> Int? {
+        let speck = max(1, columns.count / 50), distance = max(2, columns.count / 12)
+        var start = 0
+        for i in inked.indices.dropFirst() where abs(inked[i] - inked[i - 1]) > distance {
+            guard abs(inked[i - 1] - inked[start]) < speck else { break }
+            start = i
+        }
+        return inked.isEmpty ? nil : inked[start]
     }
 
     /// Höhe der Tinte zwischen zwei Stellen der Breite, mit etwas Rand (Anteil der Höhe). Ohne Tinte die ganze Höhe.
