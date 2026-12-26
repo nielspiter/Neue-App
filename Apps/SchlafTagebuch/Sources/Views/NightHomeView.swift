@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Startseite „Nacht“ mit zwei Zuständen. Nicht gestellt: Uhrzeit und Tonringe grau, die Sonne ist der Knopf und stellt den Wecker.
-/// Gestellt: Uhrzeit kräftig, Haken, Ringe in Bernstein; die Sonne bestätigt nur noch, es ist nichts mehr zu tun. „Bettzeit merken“
-/// steht klein darunter: Erst dieser Tipp beginnt die Nacht, er ist freiwillig.
+/// Gestellt: Uhrzeit kräftig, Haken; statt des Knopfs eine kleinere, halbe Sonne mit Ringen, an denen steht, wann er leise und wann er
+/// laut ist. „Bettzeit merken“ steht klein darunter: Erst dieser Tipp beginnt die Nacht, er ist freiwillig. Ausschalten liegt hinter „Ändern“.
 struct NightHomeView: View {
     /// Wecker stellen oder die gestellte Zeit ändern (nach dem Speichern der Einstellungen).
     let onAlarm: () -> Void
@@ -25,10 +25,11 @@ struct NightHomeView: View {
     @State private var showEvening = false
     @State private var showAlarm = false
     @State private var showFacts = false
-    @State private var confirmOff = false
 
-    /// So viel der Sonne des Weckers steht über dem Horizont, abends wie beim Klingeln.
+    /// So viel der Sonne steht über dem Horizont, als Knopf und beim Klingeln.
     static let sunVisible = 0.88
+    /// Gestellt: halb, wie auf der Weckzeit-Seite.
+    static let setVisible = 0.5
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
     private var isSet: Bool { engine.isSet }
@@ -74,20 +75,14 @@ struct NightHomeView: View {
         .nachtBackground()
         .sheet(isPresented: $showEvening) { EveningSheet(title: T("evening.title"), detail: T("evening.sub"), selection: notes) }
         .fullScreenCover(isPresented: $showAlarm) {
-            AlarmPage(running: isSet ? engine.currentAlarm : nil) { _ in onAlarm() }
+            AlarmPage(running: isSet ? engine.currentAlarm : nil, canTurnOff: isSet) { _ in onAlarm() }
         }
         .fullScreenCover(isPresented: $showFacts) { AlarmFactsSheet() }
-        .confirmationDialog(T("night.wake.confirm", clock), isPresented: $confirmOff, titleVisibility: .visible) {
-            Button(T("night.off"), role: .destructive) {
-                // Hat es inzwischen geklingelt oder begann die Nacht, gilt die Frage nicht mehr.
-                if engine.isSet { engine.stop() }
-            }
-            Button(T("common.cancel"), role: .cancel) {}
-        }
-        // Nur für Bildschirmfotos: `-shotOpen settings|evening|facts`.
+        // Nur für Bildschirmfotos: `-shotOpen settings|change|evening|facts`.
         .onAppear {
             switch UserDefaults.standard.string(forKey: "shotOpen") {
             case "settings": showAlarm = true
+            case "change": Task { showAlarm = true }
             case "evening": showEvening = true
             case "facts": showFacts = true
             default: break
@@ -110,10 +105,11 @@ struct NightHomeView: View {
             sun(radius: radius)
             VStack(spacing: 0) {
                 if isSet {
-                    bedButton.padding(.top, 8)
-                    anywayText.multilineTextAlignment(.center).padding(.top, 2)
+                    ringTimes(radius: radius).padding(.top, 9)
+                    setWays.padding(.top, 6)
+                } else {
+                    ways.padding(.top, 14)
                 }
-                ways.padding(.top, isSet ? 0 : 14)
             }
             .padding(.horizontal, Metrics.side)
             .frame(maxWidth: .infinity, minHeight: below, alignment: .top)
@@ -153,7 +149,7 @@ struct NightHomeView: View {
         VStack(alignment: .leading, spacing: 0) {
             Button { showAlarm = true } label: { bigRow(T("home.alarm.change"), line: isSet) }
             Button(action: openEvening) { bigRow(eveningLabel) }
-            Button(action: secondary) { bigRow(secondaryLabel) }
+            if !isSet { Button(action: onFree) { bigRow(T("home.free")) } }
         }
         .buttonStyle(.plain)
         .padding(.horizontal, Metrics.side)
@@ -213,9 +209,10 @@ struct NightHomeView: View {
                     StateCircle(on: true, size: isBig ? 40 : 32)
                     stateText(T("night.set"), limit: 36).lineLimit(isBig ? 1 : nil)
                 }
-                // Reihenfolge: Er steht und wann er klingelt, dann, worauf es ankommt: App offen lassen, nur sperren.
-                times.padding(.top, 4)
-                keepText.padding(.top, isBig ? 8 : 10)
+                // Er steht, darunter, worauf es ankommt: App offen lassen, nur sperren. Die Uhrzeiten stehen an den Ringen, bei sehr
+                // großer Schrift ohne Ringe hier.
+                if isBig { times.padding(.top, 4) }
+                keepText.padding(.top, isBig ? 8 : 4)
                 if !AlarmWarnings.texts(engine).isEmpty {
                     AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
                 }
@@ -239,19 +236,55 @@ struct NightHomeView: View {
     @ViewBuilder private var times: some View {
         if let alarm = engine.currentAlarm {
             let line = NightScreen.times(alarm: alarm, window: engine.currentWindow)
-            Group {
-                if isBig {
-                    // Eine Zeile; passt sie nicht, leise und laut je in einer, sonst stünde die Uhrzeit allein.
-                    ViewThatFits(in: .horizontal) {
-                        Text(line).lineLimit(1).fixedSize()
-                        Text(line.replacingOccurrences(of: ", ", with: ",\n")).fixedSize(horizontal: false, vertical: true)
-                    }
-                } else {
-                    Text(line).fixedSize(horizontal: false, vertical: true)
-                }
+            // Eine Zeile; passt sie nicht, leise und laut je in einer, sonst stünde die Uhrzeit allein.
+            ViewThatFits(in: .horizontal) {
+                Text(line).lineLimit(1).fixedSize()
+                Text(line.replacingOccurrences(of: ", ", with: ",\n")).fixedSize(horizontal: false, vertical: true)
             }
             .font(Typo.scaled(17, weight: .regular, limit: 25)).monospacedDigit().foregroundStyle(Palette.muted)
         }
+    }
+
+    /// Unter dem Horizont: „6:40 leise“ am Fuß des äußersten Rings, „7:00 laut“ unter der Sonne.
+    @ViewBuilder private func ringTimes(radius: CGFloat) -> some View {
+        if let alarm = engine.currentAlarm {
+            let window = engine.currentWindow
+            let start = AlarmPlan.windowStart(alarm: alarm, windowMinutes: window)
+            Group {
+                if window > 0 {
+                    UnderRings(foot: Self.ringFoot(radius: radius, window: window)) {
+                        Text(T("window.quiet", start.local(date: .omitted, time: .shortened)))
+                        Text(T("window.loud", clock)).fontWeight(.semibold)
+                    }
+                } else {
+                    Text(T("night.loud", clock)).frame(maxWidth: .infinity)
+                }
+            }
+            .font(Typo.scaled(17, weight: .regular, limit: 21)).monospacedDigit().foregroundStyle(Palette.ink)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(NightScreen.times(alarm: alarm, window: window))
+        }
+    }
+
+    /// Abstand des äußersten klingenden Rings von der Mitte, gemessen am Horizont; `radius` = Radius der Sonne als Knopf.
+    static func ringFoot(radius: CGFloat, window: Int) -> CGFloat {
+        let count = SunScene.rings(window: window)
+        guard count > 0 else { return 0 }
+        return Metrics.setSunRadius(radius: radius) + SunScene.ringSteps[count - 1].gap * Metrics.setRingScale(radius: radius)
+    }
+
+    /// Gestellt bleiben zwei freiwillige Wege in einer Zeile.
+    private var setWays: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 14) {
+                bedButton
+                Spacer(minLength: 0)
+                eveningWay
+            }
+            anywayText
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// „Bettzeit merken“: freiwillig und deshalb klein und ruhig. Niemand soll glauben, ohne diesen Tipp bliebe es still.
@@ -261,7 +294,7 @@ struct NightHomeView: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(isBig ? 2 : 1)
                 .minimumScaleFactor(0.7)
-                .padding(.horizontal, 26)
+                .padding(.horizontal, isBig ? 26 : 22)
                 .padding(.vertical, isBig ? 14 : 0)
                 .frame(maxWidth: isBig ? .infinity : nil, minHeight: 48)
                 .background(Palette.card, in: Capsule())
@@ -286,13 +319,14 @@ struct NightHomeView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Nicht gestellt ist die Sonne der Knopf, antippbar nur auf ihrer sichtbaren Fläche. Gestellt verschwindet das Wort: Sie bestätigt nur
-    /// und nimmt keinen Tipp mehr an, so stellt auch ein Doppeltipp nichts weiter an.
-    private func sun(radius: CGFloat) -> some View {
-        let visible = isBig ? 0.8 : Self.sunVisible
+    /// Nicht gestellt ist die Sonne der Knopf, antippbar nur auf ihrer sichtbaren Fläche. Gestellt sinkt sie, wird kleiner und verliert das
+    /// Wort: Sie bestätigt nur und nimmt keinen Tipp mehr an, so stellt auch ein Doppeltipp nichts weiter an.
+    private func sun(radius button: CGFloat) -> some View {
+        let radius = isSet && !isBig ? Metrics.setSunRadius(radius: button) : button
+        let visible = isSet ? Self.setVisible : (isBig ? 0.8 : Self.sunVisible)
         let shown = 2 * radius * CGFloat(visible)
         return ZStack(alignment: .bottom) {
-            if !isBig { rings(radius: radius, lift: shown - radius) }
+            if !isBig { rings(button: button, radius: radius, lift: shown - radius) }
             Button(action: onAlarm) {
                 SunDisc(visible: visible, radius: radius)
                     .overlay(alignment: .bottom) { sunText(radius: radius).frame(height: shown).opacity(isSet ? 0 : 1) }
@@ -312,11 +346,13 @@ struct NightHomeView: View {
     }
 
     /// Der Ton, der kommt: je vier Minuten sanfter Anstieg ein Ring, wie auf der Weckzeit-Seite. Grau, solange nichts gestellt ist.
-    private func rings(radius: CGFloat, lift: CGFloat) -> some View {
-        ToneRings(count: SunScene.rings(window: isSet ? engine.currentWindow : window), radius: radius, lift: lift,
-                         scale: Metrics.homeRingScale(radius: radius), color: isSet ? Palette.accent : Palette.ringIdle)
+    /// Die Höhe hängt nur am Knopf, damit der Horizont beim Stellen stehen bleibt.
+    private func rings(button: CGFloat, radius: CGFloat, lift: CGFloat) -> some View {
+        let count = SunScene.rings(window: isSet ? engine.currentWindow : window)
+        let scale = isSet ? Metrics.setRingScale(radius: button) : Metrics.homeRingScale(radius: button)
+        return ToneRings(count: count, radius: radius, lift: lift, scale: scale, color: isSet ? Palette.accent : Palette.ringIdle)
             .frame(maxWidth: .infinity)
-            .frame(height: Metrics.homeSceneHeight(radius: radius))
+            .frame(height: Metrics.homeSceneHeight(radius: button))
             .clipped()
             .allowsHitTesting(false)
     }
@@ -340,8 +376,6 @@ struct NightHomeView: View {
         openNight == nil ? Self.eveningTitle(EveningDraft.notes(from: evening)) : T("home.last.add")
     }
 
-    private var secondaryLabel: String { isSet ? T("night.off") : T("home.free") }
-
     /// Zwei ruhige Nebenwege unter dem Horizont, links und rechts; passen die Wörter nicht, untereinander.
     private var ways: some View {
         ViewThatFits(in: .horizontal) {
@@ -359,16 +393,39 @@ struct NightHomeView: View {
     }
 
     private var eveningWay: some View { Button(action: openEvening) { WayLabel(text: eveningLabel) }.buttonStyle(.plain) }
-    private var secondaryWay: some View { Button(action: secondary) { WayLabel(text: secondaryLabel) }.buttonStyle(.plain) }
+    private var secondaryWay: some View { Button(action: onFree) { WayLabel(text: T("home.free")) }.buttonStyle(.plain) }
 
     /// Fehlt noch das Gefühl der letzten Nacht, geht das vor.
     private func openEvening() {
         if let openNight { onOpenNight(openNight) } else { showEvening = true }
     }
+}
 
-    /// Gestellt: ausschalten, mit Rückfrage. Sonst eine Nacht ohne Wecker.
-    private func secondary() {
-        if isSet { confirmOff = true } else { onFree() }
+/// Zwei Texte unter der halben Sonne: der erste mittig unter dem linken Fuß des äußersten Rings, der zweite mittig unter der Sonne. Der erste
+/// bleibt im Rand; stoßen sie zusammen, rückt der zweite nach rechts.
+struct UnderRings: Layout {
+    /// Abstand des Ringfußes von der Mitte.
+    let foot: CGFloat
+
+    static func places(width: CGFloat, foot: CGFloat, first: CGFloat, last: CGFloat) -> (first: CGFloat, last: CGFloat) {
+        let left = max(0, width / 2 - foot - first / 2)
+        let middle = max(width / 2 - last / 2, left + first + 10)
+        return (left, min(middle, max(0, width - last)))
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let own = sizes.map(\.width).reduce(10, +)
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? own
+        return CGSize(width: width, height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else { return }
+        let first = subviews[0].sizeThatFits(.unspecified), last = subviews[1].sizeThatFits(.unspecified)
+        let x = Self.places(width: bounds.width, foot: foot, first: first.width, last: last.width)
+        subviews[0].place(at: CGPoint(x: bounds.minX + x.first, y: bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(first))
+        subviews[1].place(at: CGPoint(x: bounds.minX + x.last, y: bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(last))
     }
 }
 

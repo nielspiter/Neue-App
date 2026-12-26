@@ -180,7 +180,7 @@ struct RootView: View {
         try? context.save()
     }
 
-    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab diary`, `-shotOpen set|bedtime|morning|night|nightDim|ringing`).
+    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab diary`, `-shotOpen set|change|bedtime|morning|night|nightDim|ringing`).
     private func prepareForScreenshots() {
         let defaults = UserDefaults.standard
         guard !Self.didSeed else { return }
@@ -204,7 +204,7 @@ struct RootView: View {
         }
         let latest = try? context.fetch(FetchDescriptor<Night>(sortBy: [SortDescriptor(\.bedtime, order: .reverse)])).first
         switch shot {
-        case "set":
+        case "set", "change":
             setAlarm()
         case "nightFree":
             beginFreeNight()

@@ -54,6 +54,7 @@
 "facts.off" = "je iPhone uit is of een lege batterij heeft";
 "facts.quiet" = "zacht";
 "facts.settings" = "Instellingen openen";
+"facts.short" = "Zo gaat hij af";
 "facts.silent" = "je iPhone stil staat of een focus aan heeft";
 "facts.test" = "Reservewekker proberen";
 "facts.test.body" = "Zo klinkt het als Tintono ’s nachts is afgesloten.";
@@ -218,6 +219,7 @@
 "profile.privacy" = "Privacybeleid";
 "profile.private" = "Tintono meet je slaap niet en stuurt je invoer naar niemand. Alles staat op deze iPhone en in je iPhone-reservekopie.";
 "profile.reminder" = "Herinnering aan bedtijd";
+"profile.reminder.short" = "Herinnering";
 "profile.reminder.time" = "Tijd";
 "profile.restore" = "Aankopen herstellen";
 "profile.restore.none" = "Geen actief abonnement gevonden.";
@@ -274,7 +276,6 @@
 "trend.30" = "30 dagen";
 "trend.7" = "7 dagen";
 "trend.all" = "Alles";
-"trend.average" = "gemiddeld %@";
 "trend.bedtime" = "Bedtijd";
 "trend.compare" = "Je avonden vergeleken";
 "trend.compare.empty" = "Voor een vergelijking zijn minstens twee nachten met en twee zonder notitie nodig.";
@@ -295,6 +296,7 @@
 "trend.locked.button" = "Bekijk Tintono Plus";
 "trend.locked.title" = "30 dagen met Tintono Plus";
 "trend.locked.title.all" = "Alle maanden met Tintono Plus";
+"trend.locked.weeks" = "Elke zon is het gemiddelde van een week. Grijs: oudere nachten uit je dagboek (%d).";
 "trend.locked.yours" = "Grijze zonnen: oudere nachten uit je dagboek (%d).";
 "trend.mean" = "Gemiddeld, %@";
 "trend.night" = "Nacht %@";

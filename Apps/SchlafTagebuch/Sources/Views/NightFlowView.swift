@@ -354,10 +354,11 @@ struct NightScreen: View {
         } light: { size in
             // Beginnt genau wie die Startseite: gleiche Sonne, gleiche Ringe. Dann verschwinden die Ringe und die Sonne geht unter.
             let home = Metrics.homeSunRadius(width: size.width, above: size.height)
+            let small = Metrics.setSunRadius(radius: home)
             let large = Metrics.sunRadius(width: size.width, above: size.height)
-            LightScene(layers: nightLayers, visible: isSunk ? 0.055 : NightHomeView.sunVisible, radius: isSunk ? large : home,
-                     rings: isSunk ? 0 : SunScene.rings(window: engine.currentWindow), ringScale: Metrics.homeRingScale(radius: home),
-                     glow: isSunk ? 0.42 : 0,
+            LightScene(layers: nightLayers, visible: isSunk ? 0.055 : NightHomeView.setVisible, radius: isSunk ? large : small,
+                     rings: isSunk ? 0 : SunScene.rings(window: engine.currentWindow), ringScale: Metrics.setRingScale(radius: home),
+                     glow: isSunk ? 0.42 : 0, warmth: 0.35,
                      top: isSunk ? Color(hex: 0xFFC766) : nil, line: line,
                      height: max(large * 1.9, Metrics.homeSceneHeight(radius: home)))
         } actions: {
@@ -368,12 +369,12 @@ struct NightScreen: View {
     private func details(alarm: Date) -> some View {
         let backup = Self.backup(engine.safety)
         return VStack(alignment: .leading, spacing: 0) {
-            // Die Uhrzeiten gehören zum Zustand; darunter zusammen, was Sie tun müssen, damit er klingelt. Plätze wie auf der Startseite.
-            Text(Self.times(alarm: alarm, window: engine.currentWindow)).font(Typo.scaled(17, weight: .regular, limit: 34)).monospacedDigit()
-                .foregroundStyle(muted).padding(.top, 4)
-            Text(T("night.keep")).font(Self.keepFont).foregroundStyle(ink).padding(.top, 10)
+            // Zuerst, was Sie tun müssen, damit er klingelt, auf demselben Platz wie auf der Startseite; darunter die Uhrzeiten.
+            Text(T("night.keep")).font(Self.keepFont).foregroundStyle(ink).padding(.top, 4)
             Text(T("night.charge")).font(Self.keepFont).foregroundStyle(ink).padding(.top, 2)
-            if let backup { Text(backup).font(Typo.text(16)).monospacedDigit().foregroundStyle(muted).padding(.top, 10) }
+            Text(Self.times(alarm: alarm, window: engine.currentWindow)).font(Typo.scaled(17, weight: .regular, limit: 34)).monospacedDigit()
+                .foregroundStyle(muted).padding(.top, 10)
+            if let backup { Text(backup).font(Typo.text(16)).monospacedDigit().foregroundStyle(muted).padding(.top, 4) }
             warnings.padding(.top, 20)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -454,7 +455,8 @@ struct NightScreen: View {
             .fixedSize(horizontal: false, vertical: true)
         } light: { size in
             let radius = Metrics.homeSunRadius(width: size.width, above: size.height)
-            LightScene(layers: nightLayers, visible: isSunk ? 0 : NightHomeView.sunVisible, radius: radius, line: line, height: radius * 1.9)
+            LightScene(layers: nightLayers, visible: isSunk ? 0 : NightHomeView.sunVisible, radius: radius, warmth: isSunk ? 0 : 0.35,
+                       line: line, height: radius * 1.9)
         } actions: {
             offButton(now).padding(.top, 32)
         }
@@ -481,19 +483,26 @@ struct NightScreen: View {
             .fixedSize(horizontal: false, vertical: true)
         } light: { size in
             let radius = min(84, max(48, (size.height - 230) / 3.4))
-            // Mit dem Ton wird es Morgen: Über der Nacht liegt die Dämmerung, so stark, wie es schon klingt. Heller wird es nicht,
+            // Mit dem Ton wird es Morgen: Aus der Nacht wird die blaue Stunde, dann das erste Licht. Heller wird es nicht,
             // sonst blendet es im dunklen Zimmer und die weiße Schrift wäre unterwegs nicht zu lesen.
-            LightScene(layers: [.init(photo: .night), .init(photo: .dawn, opacity: Self.dawn(share: share))],
-                       visible: NightHomeView.sunVisible, radius: radius, rings: SunScene.rings(share: share),
-                       top: Color(hex: 0xFFC04F), height: radius * 3.4)
+            LightScene(layers: Self.wakingSky(share: share), visible: NightHomeView.sunVisible, radius: radius,
+                       rings: SunScene.rings(share: share), warmth: 0.5 + 0.5 * share, top: Palette.sunLight, height: radius * 3.4)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.6), value: share)
         } actions: {
             ringingButtons(alarm: alarm, now: now)
         }
     }
 
-    /// Deckkraft der Dämmerung beim Wecken: beim ersten leisen Ton ein Schimmer, zur Weckzeit ganz da.
-    static func dawn(share: Double) -> Double { 0.1 + 0.9 * min(1, max(0, share)) }
+    /// Der Himmel beim Wecken: Nacht, darüber die blaue Stunde, darüber das erste Licht.
+    static func wakingSky(share: Double) -> [LightScene.Layer] {
+        [.init(photo: .night), .init(photo: .blue, opacity: dawn(share: share)), .init(photo: .first, opacity: firstLight(share: share))]
+    }
+
+    /// Deckkraft der blauen Stunde: beim ersten leisen Ton ein Schimmer, zur Mitte des Anstiegs ganz da.
+    static func dawn(share: Double) -> Double { min(1, 0.1 + 1.8 * max(0, share)) }
+
+    /// Deckkraft des ersten Lichts: beginnt, wenn die blaue Stunde fast da ist, zur Weckzeit ganz.
+    static func firstLight(share: Double) -> Double { min(1, max(0, (share - 0.4) / 0.6)) }
 
     /// Viel Abstand, damit man schlaftrunken das Richtige trifft.
     private func ringingButtons(alarm: Date, now: Date) -> some View {

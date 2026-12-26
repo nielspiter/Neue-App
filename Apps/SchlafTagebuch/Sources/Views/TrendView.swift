@@ -211,16 +211,35 @@ struct TrendView: View {
         }
     }
 
-    /// 30 Tage gesperrt: jede Nacht als kleine Sonne mit Datum, getrennt nach vor und nach Mitternacht.
-    private func groups(_ facts: [NightFacts], paleBefore: Date?) -> some View {
-        VStack(alignment: .leading, spacing: 32) {
-            ForEach(SunGroup.make(facts, paleBefore: paleBefore)) { group in
-                VStack(alignment: .leading, spacing: 14) {
-                    if let title = group.title { groupTitle(title, average: group.average) }
-                    SunRows(items: group.items, isDense: true)
-                }
-            }
+    /// 30 Tage gesperrt: je Woche eine große Sonne, die älteste zuerst. Die jüngste sind die freien sieben Tage; die zwei Tage, die auf
+    /// vier Wochen fehlen, zählen zur ältesten.
+    static func weekItems(_ facts: [NightFacts], now: Date = .now, calendar: Calendar = .current) -> [SunItem] {
+        let today = calendar.startOfDay(for: now)
+        var weeks: [Int: [NightFacts]] = [:]
+        for night in facts {
+            guard let wake = night.wakeTime else { continue }
+            let back = calendar.dateComponents([.day], from: calendar.startOfDay(for: wake), to: today).day ?? 0
+            weeks[min(3, max(0, back) / 7), default: []].append(night)
         }
+        return weeks.keys.sorted(by: >).compactMap { week -> SunItem? in
+            guard let average = SleepMath.averageFeeling(weeks[week] ?? []) else { return nil }
+            let oldest = week == 3 ? 29 : week * 7 + 6
+            guard let first = calendar.date(byAdding: .day, value: -oldest, to: today),
+                  let last = calendar.date(byAdding: .day, value: -week * 7, to: today) else { return nil }
+            let word = Feeling.title(Int(average.rounded()))
+            return SunItem(id: first, feeling: average, label: days(first, last, calendar: calendar), detail: "", spoken: word, day: last,
+                           isPale: week > 0)
+        }
+    }
+
+    /// „20.–26. Dez.“ in der gewählten Sprache.
+    private static func days(_ first: Date, _ last: Date, calendar: Calendar) -> String {
+        let format = DateIntervalFormatter()
+        format.calendar = calendar
+        format.timeZone = calendar.timeZone
+        format.locale = AppSprache.locale
+        format.dateTemplate = "dMMM"
+        return format.string(from: first, to: last)
     }
 
     /// Durchschnitt nach Abenden vor und nach Mitternacht, die bessere Gruppe zuerst. Sagt der Unterschied nichts, ein Schnitt für alle;
@@ -232,17 +251,6 @@ struct TrendView: View {
             return halves.early > halves.late ? [early, late] : [late, early]
         }
         return SleepMath.averageFeeling(facts).map { [PaywallSuns.Side(average: $0, caption: T("trend.feeling"))] } ?? []
-    }
-
-    /// Unter kleinen Sonnen steht nur das Datum; dafür nennt die Überschrift den Schnitt.
-    private func groupTitle(_ title: String, average: String?) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(title).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-            if let average { Text(T("trend.average", average)).font(Typo.text(16)).foregroundStyle(Palette.muted).fixedSize() }
-        }
     }
 
     static func monthItems(_ facts: [NightFacts], paleBefore: Date?) -> [SunItem] {
@@ -369,7 +377,7 @@ struct TrendView: View {
 
     // MARK: Gesperrter Zeitraum
 
-    /// Was schon da ist: die eigenen Nächte (30 Tage) oder Monate (alle), freie in Sonnenfarbe, ältere grau. Ohne genug eigene Nächte ein
+    /// Was schon da ist: die eigenen Wochen (30 Tage) oder Monate (alle), freie in Sonnenfarbe, ältere grau. Ohne genug eigene Nächte ein
     /// Beispiel.
     private var lockedPreview: some View {
         let preview = PlusPreview.make(usable, days: range.days, now: today)
@@ -377,10 +385,11 @@ struct TrendView: View {
         let older = preview.facts.filter { $0.bedtime < edge }.count
         return VStack(alignment: .leading, spacing: 0) {
             PageTitle(range == .month ? T("trend.locked.title") : T("trend.locked.title.all"), size: 28)
-            footnote(preview.isExample ? T("preview.example") : T("trend.locked.yours", older)).padding(.top, 6)
+            footnote(preview.isExample ? T("preview.example") : T(range == .month ? "trend.locked.weeks" : "trend.locked.yours", older))
+                .padding(.top, 6)
             Group {
                 if range == .month {
-                    groups(preview.facts, paleBefore: edge)
+                    SunRows(items: Self.weekItems(preview.facts, now: today), isWide: true)
                 } else {
                     SunRows(items: Self.monthItems(preview.facts, paleBefore: edge))
                 }

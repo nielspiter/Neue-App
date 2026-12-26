@@ -3,7 +3,8 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// „Ich“: oben der Schlafplan als Nachtlinie, darunter das Protokoll mit seinen Nächten als Sonnen, dann eine Liste.
+/// „Ich“: oben der Schlafplan als Nachtlinie, links Bett und Erinnerung, rechts Weckzeit und Ton, darunter das Protokoll mit seinen Nächten
+/// als Sonnen. Alles Übrige, auch Tintono Plus, liegt hinter „Einstellungen“.
 /// Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil eine Foto- und KI-Übertragung beschreibt, die es hier nicht gibt.
 struct ProfileScreen: View {
     /// Wecker von hier aus stellen oder umstellen.
@@ -70,7 +71,7 @@ struct ProfileScreen: View {
             Button(T("common.done")) { restoreMessage = nil }
         }
         .fullScreenCover(isPresented: $showAlarm, onDismiss: showNight) {
-            AlarmPage(running: engine.isSet ? engine.currentAlarm : nil) { _ in
+            AlarmPage(running: engine.isSet ? engine.currentAlarm : nil, canTurnOff: engine.isSet) { _ in
                 onAlarm()
                 didSetAlarm = true
             }
@@ -99,21 +100,16 @@ struct ProfileScreen: View {
     private var overview: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                TabHeader(title: T("tab.me")) {}
+                TabHeader(title: T("tab.me")) {
+                    Button { path = [.settings] } label: { PillLabel(text: T("profile.settings")) }
+                }
                 PlanOverview(bedtime: bedtime, wake: hour * 60 + minute, need: need,
                              onBed: { path = [.need] }, onWake: { showAlarm = true })
                     .padding(.top, 18)
-                protocolBlock.padding(.top, 28)
-                VStack(spacing: 0) {
-                    // Öffnet, wie laut er zu welcher Minute ist, wann er klingelt und wann nicht.
-                    Button { showFacts = true } label: { ListRow(T("facts.title"), level?.isWarning == true ? T("safety.short.missing") : nil) }
-                    link(.reminder) { ListRow(T("plan.short.reminder"), reminderText) }
-                    // Neue Weckzeit oder neuer Schlafbedarf: Die Erinnerung passt nicht mehr dazu.
-                    ReminderOffer().padding(.bottom, 12)
-                    link(.plus) { ListRow(T("paywall.headline"), core.purchases.hasAccess ? T("profile.plus.on") : nil) }
-                    link(.settings) { ListRow(T("profile.settings")) }
-                }
-                .padding(.top, 22)
+                planWays.padding(.top, typeSize.isAccessibilitySize ? 0 : 4)
+                // Neue Weckzeit oder neuer Schlafbedarf: Die Erinnerung passt nicht mehr dazu.
+                ReminderOffer().padding(.top, 8)
+                protocolBlock.padding(.top, 36)
             }
             .buttonStyle(.plain)
             .padding(.horizontal, Metrics.side)
@@ -142,9 +138,40 @@ struct ProfileScreen: View {
         .overlay(alignment: .top) { Hairline() }
     }
 
-    private func link<Label: View>(_ page: Page, @ViewBuilder label: () -> Label) -> some View {
-        let content = label()
-        return Button { path = [page] } label: { content }
+    /// Fehlt die Erlaubnis für die Sicherung, steht das neben „So klingelt er“.
+    private var warning: String? { level?.isWarning == true ? T("safety.short.missing") : nil }
+
+    /// Unter dem Abend die Erinnerung, unter dem Morgen, wie er klingelt. Sehr große Schrift: Zeilen mit den vollen Namen.
+    @ViewBuilder private var planWays: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 0) {
+                Button { path = [.reminder] } label: { ListRow(T("plan.short.reminder"), reminderText) }
+                Button { showFacts = true } label: { ListRow(T("facts.title"), warning) }
+            }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 0) {
+                    reminderWay
+                    Spacer(minLength: 16)
+                    factsWay
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    reminderWay
+                    factsWay
+                }
+            }
+        }
+    }
+
+    private var reminderWay: some View {
+        Button { path = [.reminder] } label: { WayLabel(text: T("profile.reminder.short"), value: reminderText) }
+            .accessibilityLabel(T("plan.short.reminder") + ", " + reminderText)
+    }
+
+    /// Öffnet, wie laut er zu welcher Minute ist, wann er klingelt und wann nicht.
+    private var factsWay: some View {
+        Button { showFacts = true } label: { WayLabel(text: T("facts.short"), value: warning) }
+            .accessibilityLabel([T("facts.title"), warning].compactMap { $0 }.joined(separator: ", "))
     }
 
     /// Protokoll für den Arzttermin: mit Plus teilen, sonst zur Bezahlseite; ohne Nächte nur die Erklärung.
@@ -219,6 +246,7 @@ struct ProfileScreen: View {
 
     private var settingsPage: some View {
         SubPage(title: T("profile.settings")) {
+            row(T("paywall.headline"), core.purchases.hasAccess ? T("profile.plus.on") : nil) { path.append(.plus) }
             darkToggle
             row(T("profile.section.language"), language.isEmpty ? T("language.system") : AppSprache.nativeName(language)) { path.append(.language) }
             row(T("profile.section.privacy")) { path.append(.data) }

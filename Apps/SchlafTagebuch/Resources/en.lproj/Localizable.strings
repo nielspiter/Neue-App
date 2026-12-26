@@ -54,6 +54,7 @@
 "facts.off" = "your iPhone is off or out of battery";
 "facts.quiet" = "quiet";
 "facts.settings" = "Open Settings";
+"facts.short" = "How it rings";
 "facts.silent" = "your iPhone is silent or in a Focus";
 "facts.test" = "Try the backup alarm";
 "facts.test.body" = "This is how it sounds if Tintono was closed overnight.";
@@ -218,6 +219,7 @@
 "profile.privacy" = "Privacy policy";
 "profile.private" = "Tintono does not measure your sleep and sends your entries to no one. They are stored on this iPhone and in your iPhone backup.";
 "profile.reminder" = "Bedtime reminder";
+"profile.reminder.short" = "Reminder";
 "profile.reminder.time" = "Time";
 "profile.restore" = "Restore purchases";
 "profile.restore.none" = "No active subscription found.";
@@ -274,7 +276,6 @@
 "trend.30" = "30 days";
 "trend.7" = "7 days";
 "trend.all" = "All";
-"trend.average" = "on average %@";
 "trend.bedtime" = "Bedtime";
 "trend.compare" = "Your evenings compared";
 "trend.compare.empty" = "A comparison needs at least two nights with and without a note.";
@@ -295,6 +296,7 @@
 "trend.locked.button" = "See Tintono Plus";
 "trend.locked.title" = "30 days with Tintono Plus";
 "trend.locked.title.all" = "All months with Tintono Plus";
+"trend.locked.weeks" = "Each sun is one week on average. Grey: older entries from your diary (%d).";
 "trend.locked.yours" = "Grey suns: older entries from your diary (%d).";
 "trend.mean" = "Average, %@";
 "trend.night" = "Night %@";

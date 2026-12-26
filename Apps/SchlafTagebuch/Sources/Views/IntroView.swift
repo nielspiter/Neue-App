@@ -226,8 +226,8 @@ struct RisingSun: View {
 
     var body: some View {
         // Im Dunkelmodus dasselbe Tal kurz vor Sonnenaufgang.
-        LightScene(layers: [.init(photo: colorScheme == .dark ? .dawn : .morning)], visible: sun, radius: Self.radius,
-                   rings: hasRings ? rings : 0, height: Self.height(rings: true))
+        LightScene(layers: [.init(photo: colorScheme == .dark ? .first : .morning)], visible: sun, radius: Self.radius,
+                   rings: hasRings ? rings : 0, top: Palette.sunLight, height: Self.height(rings: true))
             .task {
                 guard !UIAccessibility.isReduceMotionEnabled else {
                     sun = Self.risen

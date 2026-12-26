@@ -5,10 +5,10 @@ import XCTest
 /// Das Tal hinter der Weckersonne: Bilder vorhanden, deckungsgleich, nachts dunkel.
 @MainActor
 final class LichtTests: XCTestCase {
-    func testPhotosFitTheRidge() throws {
-        for photo in [SkyPhoto.night, .dawn, .morning] {
-            let image = try XCTUnwrap(UIImage(named: photo.rawValue), photo.rawValue)
-            XCTAssertEqual(image.size, RidgeShape.photo, "Der Hügelkamm ist an dieser Größe gemessen")
+    func testPhotosFitTheHills() throws {
+        for name in SkyPhoto.allCases.map(\.rawValue) + [Valley.hills] {
+            let image = try XCTUnwrap(UIImage(named: name), name)
+            XCTAssertEqual(image.size, Valley.photo, "Der Hügelkamm ist an dieser Größe gemessen")
         }
     }
 
@@ -25,9 +25,9 @@ final class LichtTests: XCTestCase {
         let screens: [(CGFloat, CGFloat)] = [(375, 505), (393, 656), (440, 760)]
         for (width, above) in screens {
             let scale = LightScene.scale(width: width, above: above)
-            XCTAssertGreaterThanOrEqual(RidgeShape.horizon * scale, above, "Himmel bis oben")
-            XCTAssertGreaterThanOrEqual((RidgeShape.photo.width - RidgeShape.middle) * scale, width / 2, "Bild bis zum rechten Rand")
-            XCTAssertGreaterThanOrEqual(RidgeShape.middle * scale, width / 2, "Bild bis zum linken Rand")
+            XCTAssertGreaterThanOrEqual(Valley.horizon * scale, above, "Himmel bis oben")
+            XCTAssertGreaterThanOrEqual((Valley.photo.width - Valley.middle) * scale, width / 2, "Bild bis zum rechten Rand")
+            XCTAssertGreaterThanOrEqual(Valley.middle * scale, width / 2, "Bild bis zum linken Rand")
         }
     }
 
@@ -35,6 +35,16 @@ final class LichtTests: XCTestCase {
         XCTAssertEqual(NightScreen.dawn(share: 0), 0.1, accuracy: 0.001)
         XCTAssertEqual(NightScreen.dawn(share: 1), 1, accuracy: 0.001)
         XCTAssertLessThan(NightScreen.dawn(share: 0.3), NightScreen.dawn(share: 0.6))
+    }
+
+    func testFirstLightFollowsTheBlueHour() {
+        XCTAssertEqual(NightScreen.wakingSky(share: 0.5).map(\.photo), [.night, .blue, .first])
+        XCTAssertEqual(NightScreen.firstLight(share: 0), 0, "Beim ersten leisen Ton ist noch Nacht")
+        XCTAssertEqual(NightScreen.firstLight(share: 1), 1, accuracy: 0.001)
+        for step in 0...10 {
+            let share = Double(step) / 10
+            XCTAssertLessThanOrEqual(NightScreen.firstLight(share: share), NightScreen.dawn(share: share), "Erst blau, dann warm")
+        }
     }
 
     func testSunKeepsItsPlaceBehindTheHills() {

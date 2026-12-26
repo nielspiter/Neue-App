@@ -98,7 +98,7 @@ struct LouderEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(window > 0 ? T("window.louder", window) : T("window.none"))
-                .font(Typo.scaled(21, weight: .semibold, limit: isBig ? 28 : nil)).foregroundStyle(Palette.ink)
+                .font(Typo.scaled(21, weight: .semibold, limit: isBig ? 28 : 34)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             GeometryReader { proxy in
@@ -138,32 +138,32 @@ struct LouderEditor: View {
         .contentShape(Rectangle())
     }
 
-    /// „6:40 leise“ unter dem Griff, „7:00 laut“ unter der Sonne; bei sehr großer Schrift links und rechts außen, wenn das nicht passt, untereinander.
+    /// „6:40 leise“ unter dem Griff, „7:00 laut“ unter der Sonne, auch bei sehr großer Schrift; nur wenn beides nicht nebeneinander passt, untereinander.
     private var labels: some View {
         Group {
             if isBig {
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 16) {
-                        if window > 0 { Text(quiet).fixedSize() }
-                        Spacer(minLength: 0)
-                        Text(loud).fixedSize()
-                    }
+                    underHandle
                     VStack(alignment: .leading, spacing: 2) {
                         if window > 0 { Text(quiet) }
                         Text(loud)
                     }
                 }
             } else {
-                UnderHandle(window: window) {
-                    Text(window > 0 ? quiet : "")
-                    Text(loud)
-                }
+                underHandle
             }
         }
         .font(Typo.scaled(16, weight: .regular, limit: isBig ? 26 : 22)).monospacedDigit()
         .foregroundStyle(Palette.ink)
         .lineLimit(1).minimumScaleFactor(0.6)
         .accessibilityHidden(true)
+    }
+
+    private var underHandle: some View {
+        UnderHandle(window: window) {
+            Text(window > 0 ? quiet : "")
+            Text(loud)
+        }
     }
 
     private func drag(_ geometry: LouderGeometry) -> some Gesture {
@@ -188,13 +188,14 @@ struct LouderEditor: View {
 struct UnderHandle: Layout {
     let window: Int
 
-    private func width(_ proposal: ProposedViewSize) -> CGFloat {
-        guard let width = proposal.width, width.isFinite else { return 353 }
-        return width
+    /// Ohne Vorgabe so breit, wie beide Texte brauchen: Daran erkennt `ViewThatFits`, ob sie nebeneinander passen.
+    private func width(_ proposal: ProposedViewSize, _ subviews: Subviews) -> CGFloat {
+        if let width = proposal.width, width.isFinite { return width }
+        return subviews.map { $0.sizeThatFits(.unspecified).width }.reduce(12, +)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        CGSize(width: width(proposal), height: subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0)
+        CGSize(width: width(proposal, subviews), height: subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {

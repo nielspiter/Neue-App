@@ -2,10 +2,12 @@ import SwiftUI
 import PhotoCore
 
 /// Weckzeit wählen. Der eine Knopf stellt den Wecker wirklich, die Nacht beginnt damit noch nicht. Bis dahin ist alles ein Entwurf,
-/// Schließen verwirft ihn. Ist schon gestellt, ändert dieselbe Seite die Zeit.
+/// Schließen verwirft ihn. Ist schon gestellt, ändert dieselbe Seite die Zeit oder schaltet ihn aus.
 struct AlarmPage: View {
     /// Gestellte Weckzeit; `nil` = noch nicht gestellt.
     var running: Date?
+    /// Unter dem Weckton steht „Wecker ausschalten“. In einer laufenden Nacht nicht: Dort beendet „Ich bin wach“ beides.
+    let canTurnOff: Bool
     /// Nach dem Speichern: Wecker stellen oder umstellen.
     let onSet: (AlarmDraft) -> Void
 
@@ -15,12 +17,14 @@ struct AlarmPage: View {
     @State private var draft: AlarmDraft
     @State private var original: AlarmDraft
     @State private var confirmDiscard = false
+    @State private var confirmOff = false
     @State private var path: [Page] = []
 
     private enum Page: Hashable { case sound }
 
-    init(running: Date? = nil, onSet: @escaping (AlarmDraft) -> Void) {
+    init(running: Date? = nil, canTurnOff: Bool = false, onSet: @escaping (AlarmDraft) -> Void) {
         self.running = running
+        self.canTurnOff = canTurnOff && running != nil
         self.onSet = onSet
         let draft = running.map { AlarmDraft(.standard, running: $0) } ?? AlarmDraft(.standard)
         _draft = State(initialValue: draft)
@@ -51,6 +55,7 @@ struct AlarmPage: View {
                         ListRow(T("settings.sound"), (AlarmSound(rawValue: draft.sound) ?? .bells).title, height: 56)
                     }
                     .buttonStyle(.plain)
+                    if canTurnOff { offRow }
                 }
                 .padding(.horizontal, Metrics.side)
                 .padding(.bottom, isBig ? Metrics.softEdge(isBig: true) : 12)
@@ -81,7 +86,7 @@ struct AlarmPage: View {
 
     /// Bei sehr großer Schrift gedeckelt: Rad, Anstieg und beide Uhrzeiten gehören ganz ins Bild über dem Knopf.
     private var title: some View {
-        Text(T("q.wake.title")).font(Typo.scaled(26, weight: .semibold, limit: isBig ? 28 : nil)).foregroundStyle(Palette.ink)
+        Text(T("q.wake.title")).font(Typo.scaled(26, weight: .semibold, limit: isBig ? 28 : 34)).foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
@@ -99,6 +104,26 @@ struct AlarmPage: View {
 
     private var actions: some View {
         Button(T("alarm.set", draft.clock), action: setAlarm).buttonStyle(MainButtonStyle())
+    }
+
+    private var offRow: some View {
+        Button { confirmOff = true } label: { ListRow(T("night.off"), height: 56, arrow: false) }
+            .buttonStyle(.plain)
+            .confirmationDialog(offQuestion, isPresented: $confirmOff, titleVisibility: .visible) {
+                Button(T("night.off"), role: .destructive, action: turnOff)
+                Button(T("common.cancel"), role: .cancel) {}
+            }
+    }
+
+    private var offQuestion: String {
+        let clock = running?.local(date: .omitted, time: .shortened) ?? draft.clock
+        return T("night.wake.confirm", clock)
+    }
+
+    /// Hat es inzwischen geklingelt oder begann die Nacht, gilt die Frage nicht mehr.
+    private func turnOff() {
+        if engine.isSet { engine.stop() }
+        dismiss()
     }
 
     /// Erst speichern und stellen, dann schließen: Der Wecker läuft schon, bevor die Seite weg ist.

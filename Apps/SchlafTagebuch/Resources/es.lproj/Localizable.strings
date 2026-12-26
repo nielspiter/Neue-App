@@ -54,6 +54,7 @@
 "facts.off" = "el iPhone está apagado o sin batería";
 "facts.quiet" = "suave";
 "facts.settings" = "Abrir Ajustes";
+"facts.short" = "Cómo suena";
 "facts.silent" = "el iPhone está en silencio o en un modo de concentración";
 "facts.test" = "Probar la alarma de reserva";
 "facts.test.body" = "Así suena si Tintono se cerró por la noche.";
@@ -218,6 +219,7 @@
 "profile.privacy" = "Política de privacidad";
 "profile.private" = "Tintono no mide tu sueño ni envía tus entradas a nadie. Están en este iPhone y en su copia de seguridad.";
 "profile.reminder" = "Recordatorio para acostarte";
+"profile.reminder.short" = "Aviso";
 "profile.reminder.time" = "Hora";
 "profile.restore" = "Restaurar compras";
 "profile.restore.none" = "No se ha encontrado ninguna suscripción activa.";
@@ -274,7 +276,6 @@
 "trend.30" = "30 días";
 "trend.7" = "7 días";
 "trend.all" = "Todo";
-"trend.average" = "de media %@";
 "trend.bedtime" = "Acostarse";
 "trend.compare" = "Tus noches comparadas";
 "trend.compare.empty" = "Para comparar hacen falta al menos dos noches con nota y dos sin ella.";
@@ -295,6 +296,7 @@
 "trend.locked.button" = "Ver Tintono Plus";
 "trend.locked.title" = "30 días con Tintono Plus";
 "trend.locked.title.all" = "Todos los meses con Tintono Plus";
+"trend.locked.weeks" = "Cada sol es la media de una semana. Gris: entradas anteriores de tu diario (%d).";
 "trend.locked.yours" = "Soles grises: entradas anteriores de tu diario (%d).";
 "trend.mean" = "Media, %@";
 "trend.night" = "Noche %@";

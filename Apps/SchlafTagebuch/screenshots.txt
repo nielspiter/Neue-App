@@ -18,6 +18,7 @@ light
 02-abend -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen evening
 03-weckzeit -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen settings
 04-gestellt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set
+04-gestellt-aendern -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen change
 04-gestellt-abends-dunkel -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -shotEveningDark YES
 05-nacht-beginnt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen night
 05-nachts -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen nightDim

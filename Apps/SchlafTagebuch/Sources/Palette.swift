@@ -18,6 +18,8 @@ enum Palette {
     /// Verlauf der Sonne von oben nach unten.
     static let sunTop = Color(hex: 0xFFB234)
     static let sunBottom = Color(hex: 0xEC860C)
+    /// Oben an der Sonne über dem Tal: Dort leuchtet sie, statt nur Fläche zu sein.
+    static let sunLight = Color(hex: 0xFFC861)
     static let onAccent = dynamic(0x191C23, 0x191C23)
     static let ground = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Blätter, die über einer Seite liegen: im Dunkeln eine Stufe heller, damit ihre Kante zu sehen ist.
@@ -89,6 +91,11 @@ enum Metrics {
 
     /// Höhe des Bildes der Startseite samt Ringen.
     static func homeSceneHeight(radius: CGFloat) -> CGFloat { radius * 2.46 }
+
+    /// Gestellt: eine kleinere, halbe Sonne wie auf der Weckzeit-Seite, damit sie nicht mehr wie der Knopf aussieht. Beide Maße gehen
+    /// vom Radius des Knopfs aus; der äußerste Ring steht beim 1,33-Fachen.
+    static func setSunRadius(radius: CGFloat) -> CGFloat { radius * 0.6 }
+    static func setRingScale(radius: CGFloat) -> CGFloat { radius / 150 }
 }
 
 /// Systemschrift SF Pro, überall dieselbe. Wächst mit der eingestellten Schriftgröße (gedeckelt, damit große Uhrzeiten und
@@ -203,10 +210,15 @@ struct PillLabel: View {
 /// Ruhiger Nebenweg unter dem Horizont, wie die Zeiten unter der Nachtlinie: Wort und Pfeil, keine Fläche.
 struct WayLabel: View {
     let text: String
+    var value: String?
 
     var body: some View {
         HStack(spacing: 7) {
-            Text(text).font(Typo.scaled(17, weight: .regular, limit: 24)).foregroundStyle(Palette.ink).lineLimit(1)
+            Text(text).font(Typo.scaled(17, weight: .regular, limit: 24)).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            if let value {
+                Text(value).font(Typo.scaled(16, weight: .regular, limit: 23)).monospacedDigit().foregroundStyle(Palette.muted).lineLimit(1)
+            }
             RowArrow()
         }
         .frame(minHeight: 48)

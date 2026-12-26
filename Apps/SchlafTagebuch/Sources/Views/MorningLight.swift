@@ -1,58 +1,38 @@
 import SwiftUI
 import PhotoCore
 
-// Dasselbe Tal zu drei Zeiten, nur hinter der Weckersonne: Einstieg, Nachtbildschirm und Wecken. Startseite, Tagebuch und Verlauf
-// bleiben ohne Bild. Die drei Fotos sind deckungsgleich, deshalb blenden sie ineinander, ohne dass sich ein Hügel bewegt.
+// Ein Tal von der Nacht bis zum Morgen, nur hinter der Weckersonne: Einstieg, Nachtbildschirm und Wecken. Startseite, Tagebuch und
+// Verlauf bleiben ohne Bild. Die vier Fotos sind deckungsgleich, deshalb blenden sie ineinander, ohne dass sich ein Hügel bewegt.
 
 /// Ein Foto des Tals.
-enum SkyPhoto: String {
-    case night = "LichtNacht", dawn = "LichtAbend", morning = "LichtMorgen"
+enum SkyPhoto: String, CaseIterable {
+    case night = "LichtNacht", blue = "LichtBlau", first = "LichtErstes", morning = "LichtMorgen"
 
     /// Farbe der untersten Bildzeile: Darunter geht das Bild ohne Kante weiter.
     var foot: Color {
         switch self {
-        case .night: return Color(hex: 0x00030E)
-        case .dawn: return Color(hex: 0x2C3748)
-        case .morning: return Color(hex: 0x494548)
+        case .night: return Color(hex: 0x020405)
+        case .blue: return Color(hex: 0x040F15)
+        case .first: return Color(hex: 0x151C1C)
+        case .morning: return Color(hex: 0x202825)
         }
     }
 }
 
-/// Alles unterhalb des Hügelkamms, gemessen an den Fotos (1024 × 1536 Bildpunkte). Davon verdeckt, geht die Sonne wirklich hinter den Hügeln auf.
-struct RidgeShape: Shape {
+/// Maße des Tals, gemessen an den Fotos (1024 × 1536 Bildpunkte).
+enum Valley {
     static let photo = CGSize(width: 1024, height: 1536)
-    /// Höhe des Kamms hinter der Sonne und die Stelle, an der das Morgenlicht am hellsten ist.
-    static let horizon: CGFloat = 1312
+    /// Höhe des hintersten Kamms und die Stelle, an der das Morgenlicht am hellsten ist.
+    static let horizon: CGFloat = 968
     static let middle: CGFloat = 535
-    static let points: [CGPoint] = [
-        CGPoint(x: 0, y: 1327), CGPoint(x: 128, y: 1328), CGPoint(x: 205, y: 1322), CGPoint(x: 266, y: 1320), CGPoint(x: 358, y: 1323),
-        CGPoint(x: 410, y: 1320), CGPoint(x: 461, y: 1314), CGPoint(x: 492, y: 1310.5), CGPoint(x: 558, y: 1313), CGPoint(x: 614, y: 1311.5),
-        CGPoint(x: 660, y: 1311.5), CGPoint(x: 717, y: 1315.5), CGPoint(x: 748, y: 1321), CGPoint(x: 783, y: 1317.5), CGPoint(x: 845, y: 1314),
-        CGPoint(x: 927, y: 1309.5), CGPoint(x: 973, y: 1309.5), CGPoint(x: 1024, y: 1314.5)
-    ]
-
     /// So weit reicht der Kamm an seiner tiefsten Stelle unter den Horizont.
-    static var dip: CGFloat { (points.map(\.y).max() ?? horizon) - horizon }
-
-    /// `rect` ist so breit wie das Foto und beginnt an seinem oberen Rand.
-    func path(in rect: CGRect) -> Path {
-        let scale = rect.width / Self.photo.width
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-        let ridge = Self.points.map { CGPoint(x: rect.minX + $0.x * scale, y: rect.minY + $0.y * scale) }
-        path.addLine(to: ridge[0])
-        // Rund statt eckig: von Mitte zu Mitte, die Messpunkte ziehen die Kurve.
-        for (point, next) in zip(ridge.dropFirst(), ridge.dropFirst(2)) {
-            path.addQuadCurve(to: CGPoint(x: (point.x + next.x) / 2, y: (point.y + next.y) / 2), control: point)
-        }
-        path.addLine(to: ridge[ridge.count - 1])
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.closeSubpath()
-        return path
-    }
+    static let dip: CGFloat = 8
+    /// Deckend, wo Hügel stehen, mit weicher Kante. Davon verdeckt, geht die Sonne wirklich hinter den Hügeln auf.
+    static let hills = "LichtKamm"
 }
 
 /// Weckersonne und Tonringe vor dem Himmel und hinter den Hügeln. Die Fläche reicht von ganz oben bis `room` unter den Horizont.
+/// Nach unten verlieren sich Ringe und Sonne im Dunst, ihr Schein liegt auf den Hügeln.
 struct LightScene: View {
     struct Layer: Identifiable {
         let photo: SkyPhoto
@@ -67,6 +47,8 @@ struct LightScene: View {
     var rings = 0
     var ringScale: CGFloat?
     var glow = 0.0
+    /// Wie hell die Sonne Himmel und Hügel anstrahlt, 0…1.
+    var warmth = 1.0
     var top: Color?
     var line: Color = .clear
     /// Höhe des Bildes mit Sonne und Ringen über dem Horizont.
@@ -75,10 +57,13 @@ struct LightScene: View {
     var room: CGFloat = LightScene.below
 
     static let below: CGFloat = 400
+    private static let shine = Color(hex: 0xFFB95A)
 
     /// Punkt je Bildpunkt: Der Himmel reicht immer bis ganz oben, das Bild immer über beide Seitenränder.
     static func scale(width: CGFloat, above: CGFloat) -> CGFloat {
-        max(0.5, above / (RidgeShape.horizon - 8), (width / 2 + 2) / (RidgeShape.photo.width - RidgeShape.middle))
+        let tall = above / (Valley.horizon - 8)
+        let wide = (width / 2 + 2) / (Valley.photo.width - Valley.middle)
+        return max(0.5, tall, wide)
     }
 
     /// Sichtbarer Anteil, wenn die Sonne `drop` tiefer abgeschnitten wird, ihre Mitte aber bleibt, wo sie ist.
@@ -87,19 +72,18 @@ struct LightScene: View {
         return min(0.99, visible + Double(drop / (2 * radius)))
     }
 
+    /// So deutlich ist das Tal gerade zu sehen; ohne Tal kein Dunst und kein Schein.
+    private var presence: Double { layers.map(\.opacity).max() ?? 0 }
+
     var body: some View {
         GeometryReader { proxy in
             let above = proxy.size.height - room
             let scale = Self.scale(width: proxy.size.width, above: above)
-            // Ohne Foto gibt es keinen Kamm, der den unteren Rand der Sonne verdeckt: Dann sitzt sie genau auf der Linie.
-            let drop = (RidgeShape.dip + 1) * scale * CGFloat(layers.map(\.opacity).max() ?? 0)
             ZStack(alignment: .topLeading) {
-                photos(scale: scale, size: proxy.size, above: above)
-                SunScene(visible: Self.lifted(visible, drop: drop, radius: radius), radius: radius, rings: rings, ringScale: ringScale,
-                         glow: glow, top: top, line: line, height: height + drop)
-                    .frame(width: proxy.size.width)
-                    .offset(y: above - height)
-                photos(scale: scale, size: proxy.size, above: above, onlyHills: true)
+                valley(scale: scale, size: proxy.size, above: above)
+                halo(width: proxy.size.width, above: above)
+                sun(scale: scale, width: proxy.size.width, above: above)
+                hills(scale: scale, size: proxy.size, above: above)
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
@@ -108,33 +92,98 @@ struct LightScene: View {
         .accessibilityHidden(true)
     }
 
-    private func photos(scale: CGFloat, size: CGSize, above: CGFloat, onlyHills: Bool = false) -> some View {
-        let full = CGSize(width: RidgeShape.photo.width * scale, height: RidgeShape.horizon * scale + room)
-        return ZStack(alignment: .top) {
+    // MARK: Sonne
+
+    private func sun(scale: CGFloat, width: CGFloat, above: CGFloat) -> some View {
+        // Ohne Foto gibt es keinen Kamm, der den unteren Rand der Sonne verdeckt: Dann sitzt sie genau auf der Linie.
+        let drop = (Valley.dip + 1) * scale * CGFloat(presence)
+        let shown = Self.lifted(visible, drop: drop, radius: radius)
+        return SunScene(visible: shown, radius: radius, rings: rings, ringScale: ringScale, haze: presence,
+                        glow: glow, top: top, line: line, height: height + drop)
+            .frame(width: width)
+            .offset(y: above - height)
+    }
+
+    /// Weicher Schein am Himmel um die Sonne.
+    private func halo(width: CGFloat, above: CGFloat) -> some View {
+        let reach = radius * 2.3
+        let lift = 2 * radius * CGFloat(visible) - radius
+        let strength = presence * warmth
+        let gradient = Gradient(stops: [.init(color: Self.shine.opacity(0.75 * strength), location: 0),
+                                        .init(color: Self.shine.opacity(0.4 * strength), location: 0.35),
+                                        .init(color: Self.shine.opacity(0), location: 1)])
+        return RadialGradient(gradient: gradient, center: .center, startRadius: 0, endRadius: reach)
+            .frame(width: reach * 2, height: reach * 2)
+            .offset(x: width / 2 - reach, y: above - lift - reach)
+    }
+
+    // MARK: Tal
+
+    private func photoSize(_ scale: CGFloat) -> CGSize {
+        CGSize(width: Valley.photo.width * scale, height: Valley.photo.height * scale)
+    }
+
+    /// Das ganze Foto.
+    private func valley(scale: CGFloat, size: CGSize, above: CGFloat) -> some View {
+        let full = CGSize(width: Valley.photo.width * scale, height: Valley.horizon * scale + room)
+        return photos(scale: scale)
+            .frame(width: full.width, height: full.height)
+            .clipped()
+            .offset(x: size.width / 2 - Valley.middle * scale, y: above - Valley.horizon * scale)
+    }
+
+    /// Nur, was vor der Sonne liegt, mit warmem Licht auf Kamm und Dunst.
+    private func hills(scale: CGFloat, size: CGSize, above: CGFloat) -> some View {
+        let full = CGSize(width: Valley.photo.width * scale, height: Valley.horizon * scale + room)
+        return photos(scale: scale)
+            .overlay(alignment: .topLeading) { warmLight(scale: scale) }
+            .compositingGroup()
+            .frame(width: full.width, height: full.height)
+            .mask(alignment: .top) { ridge(scale: scale, height: full.height) }
+            .offset(x: size.width / 2 - Valley.middle * scale, y: above - Valley.horizon * scale)
+    }
+
+    private func ridge(scale: CGFloat, height: CGFloat) -> some View {
+        let photo = photoSize(scale)
+        return VStack(spacing: 0) {
+            Image(Valley.hills).resizable().frame(width: photo.width, height: photo.height)
+            Rectangle().frame(width: photo.width, height: max(0, height - photo.height))
+        }
+        .frame(height: height, alignment: .top)
+    }
+
+    private func warmLight(scale: CGFloat) -> some View {
+        let strength = presence * warmth
+        let reach = CGSize(width: 460, height: 190)
+        let gradient = Gradient(stops: [.init(color: Self.shine.opacity(0.55 * strength), location: 0),
+                                        .init(color: Self.shine.opacity(0.2 * strength), location: 0.5),
+                                        .init(color: Self.shine.opacity(0), location: 1)])
+        return EllipticalGradient(gradient: gradient, center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+            .frame(width: reach.width, height: reach.height)
+            .offset(x: Valley.middle * scale - reach.width / 2, y: Valley.horizon * scale + 6 - reach.height / 2)
+            .blendMode(.screen)
+    }
+
+    private func photos(scale: CGFloat) -> some View {
+        ZStack(alignment: .top) {
             ForEach(layers) { layer in
                 Rectangle().fill(layer.photo.foot)
-                    .overlay(alignment: .top) {
-                        Image(layer.photo.rawValue).resizable()
-                            .frame(width: full.width, height: RidgeShape.photo.height * scale)
-                            .overlay(alignment: .bottom) {
-                                LinearGradient(colors: [layer.photo.foot.opacity(0), layer.photo.foot], startPoint: .top, endPoint: .bottom)
-                                    .frame(height: 60)
-                            }
-                    }
+                    .overlay(alignment: .top) { picture(layer.photo, scale: scale) }
                     // Erst zusammen malen, dann durchscheinen lassen: Sonst deckt das Foto stärker als die Farbe darunter und es bleibt eine Kante.
                     .compositingGroup()
                     .opacity(layer.opacity)
             }
         }
-        .frame(width: full.width, height: full.height)
-        .clipShape(HillClip(onlyHills: onlyHills))
-        .offset(x: size.width / 2 - RidgeShape.middle * scale, y: above - RidgeShape.horizon * scale)
+        .frame(width: Valley.photo.width * scale, height: Valley.horizon * scale + room)
     }
 
-    /// Das ganze Foto oder nur, was vor der Sonne liegt.
-    private struct HillClip: Shape {
-        let onlyHills: Bool
-        func path(in rect: CGRect) -> Path { onlyHills ? RidgeShape().path(in: rect) : Path(rect) }
+    private func picture(_ photo: SkyPhoto, scale: CGFloat) -> some View {
+        let size = photoSize(scale)
+        return Image(photo.rawValue).resizable()
+            .frame(width: size.width, height: size.height)
+            .overlay(alignment: .bottom) {
+                LinearGradient(colors: [photo.foot.opacity(0), photo.foot], startPoint: .top, endPoint: .bottom).frame(height: 60)
+            }
     }
 }
 

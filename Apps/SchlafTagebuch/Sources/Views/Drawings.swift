@@ -118,6 +118,15 @@ struct ToneRings: View {
     let lift: CGFloat
     let scale: CGFloat
     var color: Color = Palette.accent
+    /// Dunst über dem Tal, 0…1: Die Ringe werden nach außen durchsichtiger.
+    var haze = 0.0
+
+    private static let far: [Double] = [0.9, 0.68, 0.48, 0.32, 0.2]
+
+    private func opacity(_ index: Int) -> Double {
+        guard index < count else { return 0 }
+        return 1 - haze * (1 - Self.far[index])
+    }
 
     var body: some View {
         ZStack {
@@ -125,7 +134,7 @@ struct ToneRings: View {
                 let step = SunScene.ringSteps[index]
                 ToneRing(radius: radius + step.gap * scale, lift: lift)
                     .stroke(color, lineWidth: step.width * scale)
-                    .opacity(index < count ? 1 : 0)
+                    .opacity(opacity(index))
             }
         }
         .accessibilityHidden(true)
@@ -142,6 +151,8 @@ struct SunScene: View {
     /// Größe der Ringe gegenüber Radius 84; `nil` = nach der Sonne.
     var ringScale: CGFloat?
     var ringColor: Color = Palette.accent
+    /// Dunst über dem Horizont, 0…1 (nur vor dem Tal): Ringe und Sonne verlieren sich nach unten.
+    var haze = 0.0
     /// Schein hinter der Sonne, 0…1 (nur auf Schwarz).
     var glow = 0.0
     var top: Color?
@@ -165,12 +176,29 @@ struct SunScene: View {
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .overlay(alignment: .bottom) { if glow > 0 { shine } }
-            .overlay { ToneRings(count: rings, radius: radius, lift: lift, scale: scale, color: ringColor) }
-            .overlay(alignment: .bottom) { SunDisc(visible: visible, radius: radius, top: top) }
+            .overlay {
+                ToneRings(count: rings, radius: radius, lift: lift, scale: scale, color: ringColor, haze: haze)
+                    .mask { mist(from: 1 - radius / max(radius, height), left: 0.22) }
+            }
+            .overlay(alignment: .bottom) {
+                SunDisc(visible: visible, radius: radius, top: top)
+                    .mask { mist(from: 0.65, left: 0.5) }
+            }
             .clipped()
         .overlay(alignment: .bottom) { Rectangle().fill(line).frame(height: 2) }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
+    }
+
+    /// Deckt oben ganz, ab `start` (Anteil der Höhe) immer weniger; am Horizont bleibt bei vollem Dunst `left`.
+    private func mist(from start: CGFloat, left: Double) -> some View {
+        let middle = start + (1 - start) * 0.55
+        let half = 1 - haze * (1 - left) * 0.3
+        let low = 1 - haze * (1 - left)
+        return LinearGradient(stops: [.init(color: .black, location: start),
+                                      .init(color: .black.opacity(half), location: middle),
+                                      .init(color: .black.opacity(low), location: 1)],
+                              startPoint: .top, endPoint: .bottom)
     }
 
     private var shine: some View {
@@ -288,76 +316,42 @@ struct SunItem: Identifiable, Equatable {
     var isPale = false
 }
 
-/// Sonnen auf Horizonten von Rand zu Rand. Wenige Monate stehen groß mit Wort, dreißig Nächte klein mit Datum. Zehn in einer Reihe:
-/// Sieben sähen aus wie eine Kalenderwoche und wären keine.
+/// Sonnen auf Horizonten von Rand zu Rand, jede mit Wort und Zeitraum: Monate zu viert, die Wochen der letzten 30 Tage groß zu zweit.
 struct SunRows: View {
     let items: [SunItem]
-    /// 30 Tage.
-    var isDense = false
+    /// Zwei große Sonnen je Reihe.
+    var isWide = false
     @Environment(\.dynamicTypeSize) private var typeSize
-
-    static let denseColumns = 10
 
     static func rows(_ items: [SunItem], columns: Int) -> [[SunItem]] {
         stride(from: 0, to: items.count, by: max(1, columns)).map { Array(items[$0..<min($0 + max(1, columns), items.count)]) }
     }
 
-    /// Tage, an denen der Monat dazusteht: der erste und jeder Monatswechsel.
-    static func namesMonth(_ items: [SunItem], calendar: Calendar = .current) -> Set<Date> {
-        var result: Set<Date> = []
-        var last: Int?
-        for item in items {
-            let month = calendar.component(.month, from: item.day)
-            if month != last { result.insert(item.id) }
-            last = month
-        }
-        return result
-    }
-
-    private var isBig: Bool { typeSize.isAccessibilitySize }
-    private var columns: Int { isDense ? (isBig ? 4 : Self.denseColumns) : (isBig ? 2 : 4) }
-    private var radius: CGFloat { isDense ? (isBig ? 30 : 14) : 36 }
+    private var columns: Int { isWide || typeSize.isAccessibilitySize ? 2 : 4 }
+    private var radius: CGFloat { isWide ? 56 : 36 }
 
     var body: some View {
         let rows = Self.rows(items, columns: columns)
-        let months = isDense ? Self.namesMonth(items) : []
-        VStack(alignment: .leading, spacing: isDense ? 16 : 18) {
-            ForEach(rows.indices, id: \.self) { index in row(rows[index], months: months) }
+        VStack(alignment: .leading, spacing: isWide ? 26 : 18) {
+            ForEach(rows.indices, id: \.self) { index in row(rows[index]) }
         }
         .environment(\.layoutDirection, .leftToRight)
     }
 
-    private func date(_ item: SunItem, withMonth: Bool) -> some View {
-        // Alle Tage gleich groß; der Monat steht nur beim ersten Tag klein darunter.
-        VStack(spacing: 0) {
-            Text(item.day.local(.dateTime.day(.defaultDigits))).font(Typo.scaled(14, weight: .regular, limit: 30)).monospacedDigit()
-            if withMonth { Text(item.day.local(.dateTime.month(.abbreviated))).font(Typo.scaled(12, weight: .regular, limit: 24)) }
-        }
-            .foregroundStyle(Palette.muted)
-            .lineLimit(1).minimumScaleFactor(0.7)
-            .accessibilityHidden(true)
-    }
-
-    private func row(_ items: [SunItem], months: Set<Date>) -> some View {
-        VStack(spacing: isDense ? 5 : 8) {
+    private func row(_ items: [SunItem]) -> some View {
+        VStack(spacing: 8) {
             HStack(alignment: .bottom, spacing: 0) {
                 ForEach(items) { item in
-                    // Steht ein Wort darunter, gehört zu jedem Wort eine Höhe.
-                    SunMark(average: isDense ? item.feeling : item.feeling.rounded(), radius: radius, tint: item.isPale ? Palette.quiet : nil, horizon: nil, width: radius * 2)
-                        .accessibilityLabel(item.label + ", " + item.day.local(.dateTime.day().month(.wide)) + ", " + item.spoken)
+                    // Zu jedem Wort gehört eine Höhe.
+                    SunMark(average: item.feeling.rounded(), radius: radius, tint: item.isPale ? Palette.quiet : nil, horizon: nil, width: radius * 2)
                         .frame(maxWidth: .infinity)
                 }
                 gaps(items.count)
             }
             .overlay(alignment: .bottom) { Capsule().fill(Palette.skyline).frame(height: 2).offset(y: 0.5) }
-            .accessibilityHidden(!isDense)
+            .accessibilityHidden(true)
             HStack(alignment: .top, spacing: 0) {
-                ForEach(items) { item in
-                    Group {
-                        if isDense { date(item, withMonth: months.contains(item.id)) } else { words(item) }
-                    }
-                    .frame(maxWidth: .infinity)
-                }
+                ForEach(items) { item in words(item).frame(maxWidth: .infinity) }
                 gaps(items.count)
             }
         }
@@ -370,11 +364,12 @@ struct SunRows: View {
 
     private func words(_ item: SunItem) -> some View {
         VStack(spacing: 1) {
-            Text(Feeling.title(Int(item.feeling.rounded()))).font(Typo.scaled(16, weight: .semibold, limit: 26)).foregroundStyle(Palette.ink)
+            Text(Feeling.title(Int(item.feeling.rounded())))
+                .font(Typo.scaled(isWide ? 18 : 16, weight: .semibold, limit: 26)).foregroundStyle(Palette.ink)
                 .padding(.bottom, 1)
             Text(item.label)
         }
-        .font(Typo.scaled(14, weight: .regular, limit: 24)).foregroundStyle(Palette.muted)
+        .font(Typo.scaled(isWide ? 15 : 14, weight: .regular, limit: 24)).foregroundStyle(Palette.muted)
         .lineLimit(1).minimumScaleFactor(0.6)
         .padding(.horizontal, 2)
         .accessibilityElement(children: .ignore)
@@ -644,41 +639,43 @@ struct ProtocolSuns: View {
         return result
     }
 
-    private func day(_ night: NightFacts) -> String { (night.wakeTime ?? night.bedtime).local(.dateTime.day().month(.abbreviated)) }
+    private func day(_ night: NightFacts) -> String { (night.wakeTime ?? night.bedtime).local(.dateTime.day(.defaultDigits)) }
 
-    @ViewBuilder private func place(_ night: NightFacts?, radius: CGFloat) -> some View {
-        if let night {
-            SunMark(night.feeling, radius: radius, horizon: nil, width: radius * 2)
-                .frame(maxWidth: .infinity)
-                .overlay(alignment: .bottom) { horizon }
-        } else {
-            Color.clear.frame(height: 1).frame(maxWidth: .infinity)
+    /// Ein Tag: Sonne, Linie, Datum. Fehlt er, bleibt der Platz leer; noch nicht erreichte Tage zeigen nur die Linie.
+    private func place(_ index: Int, of slots: [NightFacts?], radius: CGFloat) -> some View {
+        let night = index < slots.count ? slots[index] : nil
+        let isGap = index < slots.count && night == nil
+        return VStack(spacing: 5) {
+            ZStack(alignment: .bottom) {
+                Color.clear
+                if let night { SunMark(night.feeling, radius: radius, horizon: nil, width: radius * 2) }
+            }
+            .frame(height: radius * 2.36)
+            .overlay(alignment: .bottom) { if !isGap { horizon } }
+            Text(night.map { day($0) } ?? " ")
+                .font(Typo.scaled(14, weight: .regular, limit: 20)).monospacedDigit().foregroundStyle(Palette.muted)
+                .lineLimit(1).minimumScaleFactor(0.6)
         }
     }
+
+    /// Immer zwei Reihen: eine je Woche, bei fehlenden Tagen etwas länger.
+    static func columns(_ slots: Int) -> Int { max(SleepProtocol.nightsCount / 2, (slots + 1) / 2) }
 
     private var horizon: some View { Rectangle().fill(Palette.skyline).frame(height: 2).offset(y: 0.5) }
 
     var body: some View {
         let slots = Self.slots(nights)
-        // Gleiche Plätze, auch wenn es noch keine 14 Nächte sind.
-        let free = max(0, SleepProtocol.nightsCount - slots.count)
-        // Viele Lücken: kleinere Sonnen, damit sich keine berühren.
-        let radius = min(10.5, 145 / CGFloat(max(1, slots.count + free)))
-        VStack(spacing: 6) {
-            HStack(alignment: .bottom, spacing: 0) {
-                ForEach(slots.indices, id: \.self) { index in place(slots[index], radius: radius) }
-                ForEach(0..<free, id: \.self) { _ in
-                    Color.clear.frame(height: 1).frame(maxWidth: .infinity).overlay(alignment: .bottom) { horizon }
+        let columns = Self.columns(slots.count)
+        // Höchstens so groß, dass sich zwei Sonnen nicht berühren.
+        let radius = min(19, 145 / CGFloat(columns))
+        VStack(spacing: 14) {
+            ForEach(0..<2, id: \.self) { row in
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(0..<columns, id: \.self) { column in
+                        place(row * columns + column, of: slots, radius: radius).frame(maxWidth: .infinity)
+                    }
                 }
             }
-            .frame(minHeight: radius * 2.4, alignment: .bottom)
-            HStack {
-                if let first = nights.first { Text(day(first)) }
-                Spacer(minLength: 8)
-                if nights.count > 1, let last = nights.last { Text(day(last)) }
-            }
-            .font(Typo.scaled(13, weight: .regular, limit: 22)).foregroundStyle(Palette.muted)
-            .lineLimit(1).minimumScaleFactor(0.6)
         }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
