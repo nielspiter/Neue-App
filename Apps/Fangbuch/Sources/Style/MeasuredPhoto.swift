@@ -292,7 +292,9 @@ struct MinimumMark: View {
 
     var body: some View {
         let low = self.low
-        let size: CGFloat = low == nil ? min(max(textSize, 12), 23) : Self.lowSize
+        // Gibt das Foto bei großer Schrift nach, bleibt das Schild oben so klein, dass der Fischrücken frei ist.
+        let largest: CGFloat = typeSize.isAccessibilitySize && box.height < 200 ? 16 : 23
+        let size: CGFloat = low == nil ? min(max(textSize, 12), largest) : Self.lowSize
         let scale = size / 13
         if let place = PhotoFrame.minimumLine(ends, share: minimum.share, in: rect, box: box, scale: scale) {
             ZStack(alignment: .topLeading) {
