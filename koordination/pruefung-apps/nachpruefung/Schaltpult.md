@@ -961,3 +961,160 @@ Geprüft: 55 Einzelbilder (hell, dunkel, klein, 320 breit, größte Schrift, Pol
 - **Schaltpult-D6 – Begrüßung verliert in größter Schrift ihr Gesicht** · 60-gross-begruessung. Stört: Der erste Eindruck ist nur grauer Text, darunter etwa 200 leere Fläche; der Fernseher fehlt.
   - Lösung: Fernseher „Hallo“ mittig zwischen Markenzeile und Knopf, 168 × 118 plus Füße, Linie 2,5 in #11152E, „Hallo“ 30 halbfett, je mindestens 24 Abstand. Sind unter 170 frei, erst auf 112 × 78 verkleinern, dann weglassen. Fließtext #11152E statt Grau.
   - Abnahme: Auf 60 ist der Fernseher ganz zu sehen, nichts überlappt, keine Leerfläche über 60 zwischen Text und Bild.
+
+
+# Schaltpult (Zapuno) – Funktionsprüfung Runde 12, 26.12. (dritte)
+**Urteil: NICHT BESTANDEN. 1 mittlerer Punkt (W1), 2 kleine (W2, W3), nichts Schweres.** V2 und V3 sind behoben. V1 ist sauber gebaut, fragt aber ausgerechnet das Gerät, das Apple von der Erlaubnis ausnimmt.
+
+**Stand:** Programmstand 99480fd47; bis Kopf 485fc4686 nur Fotos. Kern, Proxy und `project.yml` unverändert gegenüber dfc2f4356. Geprüft: ganzer Unterschied am Quelltext, Apples TN3179 im Wortlaut, Nachbau (`arbeit/Schaltpult/sender.py`), 10 Fotos. Nichts lief auf einem Gerät. Pfade ab `Apps/Schaltpult/Sources/`.
+**Lauf 51919869027 selbst gelesen:** grün im ersten Anlauf, 202 Tests, 0 Fehler, 1 übersprungen. Prüfstand 9416997b6: App-Ordner und `Packages` haben dieselben Git-Kennungen wie 99480fd47; anders nur CI-Dateien, `aktive_apps.txt`, `screenshots.sh`. Kern-Tests liefen nicht mit (Kern unverändert). `check_strings.py`: „Übersetzungen OK“.
+
+## Offen
+- **W1 (mittel) „Erlaubnis fehlt“ bleibt in vielen Haushalten vermutlich aus; dann ist V1 dort unverändert.** Beleg: `TV/LocalAccess.swift:35` nimmt als Prüfadresse den ersten Nachbarn, also die .1, „meist dem Router“ (`:120`). TN3179, Ausnahmen: „If your device’s DNS server is on a local network, traffic to it doesn’t require local network access.“ Zu Hause ist der Router fast immer auch der DNS-Server.
+  Ablauf: Erlaubnis abgelehnt, Router auf .1 (Fritz!Box, Speedport). Die Leitung zu ihm kommt trotzdem durch oder bleibt stumm; beides heißt `open` (`:86`, `:92`; Nachbau: nach 0,1 bzw. 0,8 s). Es folgen 30 s Suche und „Nichts gefunden. Ist der Fernseher an …“, bei „Prüfen“ wieder „Bitte schalten Sie den Fernseher ein“. Kein Test sieht das: Alle setzen eine nachgebaute Leitung ein. Ob iOS die Ausnahme auch für Anschluss 80 gelten lässt, zeigt nur ein Gerät; der Wortlaut sagt ja.
+  Lösung: Nicht den Router fragen. (a) Ist ein Fernseher gemeint (Prüfen, Pult, Verbinden, Adresse von Hand), dessen Adresse und Anschluss an `ask` geben. (b) Bei der Suche mehrere Nachbarn zugleich, ohne .1, .254 und den eingetragenen DNS-Server; noch besser die Leitungen der Suche selbst auswerten (`TVFinder.isOpen` sieht `waiting` ohnehin). Gesperrt, sobald eine Leitung 2 s `localNetworkDenied` nennt; „durch“ beim Router zählt nie als Beweis. Test: Router offen, Nachbar gesperrt ergibt `denied`. Danach am Gerät mit gewöhnlichem Router prüfen.
+- **W2 (klein) Beim schnellen Zappen kann der falsche Sender dastehen.** Beleg: `TV/Store.swift:455-461`: Der erste Name, der anders ist als der gemerkte, gilt als der neue. Ablauf (nachgerechnet): zweimal „Sender vor“ im Abstand von 0,6 s, der Fernseher nennt den neuen Sender erst nach 0,6 s: Zapuno zeigt „ARD → ZDF“ und sagt „ZDF“ an, es läuft aber 3sat; berichtigt wird das nicht. Ebenso, wenn er länger als etwa 1,8 s braucht (der alte Name bleibt gemerkt, beim nächsten Druck erscheint der Sender davor) oder jemand mit der alten Fernbedienung umgeschaltet hat (ARD gemerkt, RTL läuft: zeigt „ARD → RTL“, richtig wäre SAT.1). Klein, weil es nach 1,8 s verschwindet, nichts verstellt und der Fernseher selbst das Richtige zeigt.
+  Lösung: Einen neuen Namen erst zeigen, wenn zwei Antworten hintereinander gleich sind; folgte der Druck weniger als 2,5 s auf den vorigen, nur merken und „Sender vor“ stehen lassen. Kommt in vier Fragen kein anderer Name, `station = nil`. Einen gemerkten Namen nach etwa 30 s verfallen lassen.
+- **W3 (klein) Das neue LG-Recht geht auch an schon gekoppelte Geräte.** Beleg: `TV/Clients.swift:390` bittet bei jeder Verbindung um `READ_CURRENT_CHANNEL`, auch mit vorhandenem Schlüssel (`:439`). Lehnt der LG nur die Sender-Frage ab, geht nichts verloren (`try?` in `Store.swift:473` und `:687`). Fragt er dagegen neu „Zulassen?“, wird daraus `needsPairing` (`:445`): Das ganze Pult steht auf „Koppeln“, bis jemand am Fernseher zustimmt, alles nur für eine Anzeige. Wie webOS sich hier verhält, ist nicht belegt. Klein, weil es höchstens Testgeräte trifft, solange die App nicht erschienen ist, und einmal neu koppeln es behebt.
+  Lösung: Das Recht nur erbitten, wenn neu gekoppelt wird (`clientKey == nil`), und je Gerät merken, dass es erteilt wurde. Alte Schlüssel melden sich mit der bisherigen Liste an, und ohne Merker entfällt die Sender-Frage.
+
+## Erlaubnis: die übrigen Fälle
+- **Fälschlich „Abgelehnt“?** Frage noch offen: nein, die App ist dann nicht vorn, und die Zählung beginnt danach neu; bleibt sie 60 s offen, heißt es nur „vielleicht“. WLAN aus, Flugmodus: keine Leitung, der bisherige Satz. VPN, Fernseher aus: kein `localNetworkDenied`, also nein. Rest: Hängt iOS nach dem Erlauben noch 2 s nach, stünde kurz „Erlaubnis fehlt“ da und die laufende Suche endete; „Nochmal suchen“ hilft. Nur am Gerät zu sehen.
+- **Nach dem Erlauben:** Suche, Adresse, Verbinden und „Prüfen“ gehen je einmal weiter. Auch zwei schnelle Rückkehren starten nichts doppelt: Beide bekommen dieselbe Antwort, und die zweite findet den Schritt schon verändert (`Connector.swift:130-135`).
+- **„Prüfen“:** ohne Antwort 0,8 bis 0,9 s länger, bei Ablehnung 2 s, höchstens 4 s. Annehmbar.
+
+## V2 und V3: behoben
+- **Hintergrund:** Die Suche hält an, sobald die App nicht vorn ist, fragt dort nichts ab und kostet keinen Akku. Jede Rückkehr beginnt mit vollen 30 s, auch nach mehrfachem Hin und Her; es läuft immer nur eine. Schließen oder „Abbrechen“ davor bleibt gültig. Auch die Mitteilungszentrale setzt sie zurück: harmlos. Kurz fehlendes WLAN beendet sie nicht mehr.
+- **Sperre 0,6 s:** Sie gilt nur für „Abbrechen“, „Nochmal suchen“ und „Einstellungen öffnen“ auf der Suchseite, nie für Tasten oder Treffer. Verschluckt wird höchstens „Abbrechen“ in den ersten 0,6 s einer Suche. In Ordnung.
+
+## Senderwechsel sonst
+- Zwei Fernseher: Der Wechsel vergisst den Namen, späte Antworten des alten werden verworfen. Abbruch mittendrin: keine Bewegung, kein Name. Andere Taste dazwischen: Ihre Antwort bleibt stehen. Fremde Namen: höchstens 20 Zeichen, nur als Text gezeigt. Schweigt der Fernseher, bleibt „Sender vor“; ein stummer LG kann die nächste Taste dabei um bis zu 1 s verzögern.
+
+## Verlorene Funktionen, alte Daten, Anzeigen
+- Eigener Vergleich alt gegen neu: alle Knöpfe und Wege verdrahtet. „Gesperrt/Offen“ heißt jetzt „Sender ändern/Fertig“, weiter 2 s halten, VoiceOver schaltet direkt. Kein Speicherformat geändert, `testAlteGespeicherteListeBleibtLesbar` läuft weiter.
+- Keine Anzeige hängt an einer laufenden Bewegung: Beim Senderwechsel ist der Ruhezustand der neue Name. Die geteilte Zahl im Dunkeln stimmt (Foto 90d).
+
+## Tests
+- 178 → 202: 24 neue, alle in `ErlaubnisTests.swift`; in den vier alten Dateien gleich viele wie vorher (106, 9, 18, 45). Zwei angepasste Erwartungen sind gleich streng. Lücken: W1, W2, W3.
+
+**Nur am Gerät:** Erlaubnis-Frage und Ablehnen (mit Router auf .1), LG alt gekoppelt, Sendernamen echter Fernseher, VoiceOver, echter Kauf. **Inhaber:** unverändert.
+
+## Design Runde 12 (Mittel 9/9/9/9/8)
+
+### Prüfer 1
+Geprüft: Blatt plus 42 Einzelbilder (hell, dunkel, kleines iPhone, 320 pt, größte Schrift, PL, FR). Bewegungen sind nur als Standbilder beurteilt.
+
+| Leicht/modern | Menschlich | Eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- **Leicht/modern 9:** weißer Grund, drei klare Farbflächen, keine Kartenstapel, keine Verläufe.
+- **Menschlich 9:** Der gezeichnete Fernseher mit Beinchen antwortet auf jede Taste (01, 34, 35, 35a). Das ist eine echte Idee.
+- **Eigenständig 9:** Rosa = Sender, Gelb = Ton, Blau = Steuern zieht sich durch. Im Haus sieht nichts so aus.
+- **Klarheit 9:** Pult sofort verständlich; bei „Keine Verbindung“ (06) wird OK zu „Prüfen“, sehr gut.
+- **Handwerk 8:** Bei größter Schrift sichtbare Mängel: Geräteliste (55) verrutscht, Tastenreihe (86c) stößt fast aneinander. Dazu ein Entwicklersatz im Ergebnis (11).
+
+#### Aufgaben nach Wirkung
+
+**Schaltpult-D1 · 55-gross-geraete.** Der Fernseher klebt oben am Kartenrand (etwa 8 pt), Haken und „…“ schweben neben der Modellnummer, und Marke, Modell und Jahr füllen drei graue Zeilen.
+Lösung: Innenabstand rundum 20 pt. Oberste Zeile: Fernseher links, Haken und „…“ rechts, auf dessen Mitte ausgerichtet. Darunter Name, dann nur „LG · 2023“ in einer Zeile, #5A5F7D. Die Modellnummer entfällt ab der ersten Bedienungshilfen-Schriftgröße und steht im „…“-Menü.
+Abnahme: Karte höchstens 190 pt hoch, Haken auf Höhe des Fernsehers, eine graue Zeile je Gerät.
+
+**Schaltpult-D2 · 86c-320-tastatur-gross.** Fünf Beschriftungen stehen mit etwa 6 pt Abstand und lesen sich als ein Satz: „Zurück Start Stumm Abspielen Pause“.
+Lösung: Wenn der Abstand unter 12 pt fällt, zwei Reihen: oben Zurück, Start, Stumm; darunter Abspielen, Pause. Jede Taste mindestens 48 pt hoch, Spalten gleich breit. Wischfläche und Ton dafür um etwa 56 pt niedriger; Titel hier nur „Wischen“, einzeilig.
+Abnahme: mindestens 12 pt zwischen allen Beschriftungen, nichts abgeschnitten.
+
+**Schaltpult-D3 · 13-tastatur, 57, 86c (Markenzeichen).** Die größte Fläche der App ist leer und erklärt sich mit „Tippen = OK“, das klingt technisch. Hier fehlt die blaue Scheibe, das Herz des Pults.
+Lösung: Die Scheibe wird zum Daumen. In Ruhe liegt mittig eine Scheibe von 88 pt, #2F55F0, mit „OK“ in Weiß, 20 pt halbfett. Beim Wischen folgt sie dem Finger bis 48 pt, der Pfeil in dieser Richtung wird #2F55F0, beim Loslassen federt sie in 0,25 s zurück und das iPhone tickt leicht. „Wischen“ und „Tippen = OK“ entfallen; für VoiceOver bleibt der Hinweis. Bei „Bewegung reduzieren“ leuchtet nur der Pfeil. Dunkel: Scheibe #7D9BFF, Schrift #0A0D16.
+Abnahme: ein Ruhebild mit Scheibe in der Mitte und ein Bild mit nach rechts versetzter Scheibe und blauem Pfeil, kein Erklärtext.
+
+**Schaltpult-D4 · 11-typenschild-ergebnis.** Über dem guten Ergebnis steht grau „Beispiel-Ergebnis – die Auswertung ist noch nicht eingerichtet.“ Das wirkt unfertig und trennt Foto und Antwort.
+Lösung: Der Satz darf im ausgelieferten Zustand nie erscheinen. Im Beispielmodus nur „Beispiel“, 13 pt, #5A5F7D, rechts neben „LG OLED65C36LC · 2023“. „Geht“ rückt auf 24 pt unter das Foto.
+Abnahme: direkt unter dem Foto steht „Geht“, kein Satz über die Einrichtung.
+
+**Schaltpult-D5 · 53-gross-bezahlseite, 87-320-bezahlseite-gross.** Der Vorteilstext ist größer als „einmalig“ und läuft mitten in der Zeile in den Verlauf. Bei 320 pt sieht man vom Nutzen nur „So viele Fernseher, wie“.
+Lösung: Vorteile auf höchstens 24 pt begrenzen und zwischen Titel und Preise setzen, kurz: „Alle Ihre Fernseher“, „Typenschilder ohne Grenze“. Bei 320 pt darf die zweite Preiskarte unter den Rand rollen, wenn sie mindestens 40 pt hervorschaut. Die Preiszeile über dem Knopf bleibt.
+Abnahme: beide Vorteile ohne Rollen ganz lesbar, keine halbe Textzeile über dem Knopf.
+
+### Prüfer 2
+Gesehen: Blatt, Vergleichsblätter start-1 und start-2, 54 Einzelbilder (hell, dunkel, kleines iPhone 320, größte Schrift, Kamera, Fehlerzustände).
+
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- **Leicht/modern 9:** weißer Grund, drei klare Farben mit fester Bedeutung (Rosa = Sender, Gelb = Ton, Blau = Steuern), dunkel ebenso ruhig (90, 92).
+- **Menschlich 9:** gezeichneter Fernseher mit Beinchen trägt Suche, Code, Kamera und Prüfung; kurze Sätze, keine Karte an Karte.
+- **Eigenständig 9:** im Haus unverwechselbar; der Fernseher zeigt Sender, Ton und Pfeil als Antwort (01a, 35, 35a).
+- **Klarheit 9:** Tasten sofort verständlich; bei Störung bleibt genau ein blauer Knopf (06, 84).
+- **Handwerk 8:** normale Schrift sauber. Bei größter Schrift kippt die Rangfolge (86b, 58), Kaufbedingungen fehlen im sichtbaren Teil (87, 53), die Anleitung ist abgeschnitten (85c). Ein interner Satz steht im Ergebnis (11).
+
+#### Aufgaben nach Wirkung (Maße in pt)
+**Schaltpult-D1: Kaufbedingungen bei größter Schrift.** Bild 87-320-bezahlseite-gross, 53-gross-bezahlseite.
+Stört: „Kein Abo“ und „Jederzeit kündbar“ fehlen, der erste Vorteil ist auf dem kleinen iPhone mitten im Satz abgeschnitten.
+Lösung: Zusatz in die zweite Zeile der Preisfelder: „einmalig, kein Abo“ und „pro Jahr, kündbar“, 17 pt, #14172E. Titel auf 28 pt, Preis auf 26 pt begrenzen, Felder auf 320 je 72 hoch, Abstand 8. Die Zeile „19,99 € einmalig“ über dem Knopf auf 17 pt, Knopf 56 hoch. Vorteile auf 22 pt begrenzen, Haken 20 pt.
+Abnahme: Auf 87 stehen beide Zusätze und der ganze erste Vorteil „So viele Fernseher, wie Sie haben“ ohne Ausblendung.
+
+**Schaltpult-D2: Fehlende Erlaubnis, Anleitung sichtbar.** Bild 85c-320-suche-ohne-erlaubnis-gross.
+Stört: Der Knopf steht vor der Erklärung, und der Text bricht genau vor dem Namen des Schalters ab.
+Lösung: Ab den Bedienungshilfe-Größen Fernseherbild weglassen. Reihenfolge: Titel 28 pt, darunter linksbündig „In den Einstellungen ‚Lokales Netzwerk‘ einschalten.“ (24 pt, #14172E), dann Knopf „Einstellungen öffnen“ (24 pt, #2F55F0). Der Satz „Das iPhone lässt …“ entfällt hier. „Nochmal suchen“ und die anderen Wege folgen darunter.
+Abnahme: „Lokales Netzwerk“ und der ganze Knopf sind ohne Schieben lesbar.
+
+**Schaltpult-D3: Rangfolge im Profilfeld.** Bild 86b-320-ich-gross, 58-gross-ich.
+Stört: Der Titel „Un téléviseur gratuit“ ist kleiner als die graue Zeile darunter; das Feld füllt auf 320 über die Hälfte des Bildschirms.
+Lösung: Titel 26 pt halbfett, graue Zeile 20 pt #5A5F7D, Verweis 22 pt #2F55F0; alle drei wachsen gemeinsam bis zu diesen Obergrenzen. Innenabstand 16, Feld auf 320 höchstens 220 hoch.
+Abnahme: Auf 86b ist der Titel sichtbar die größte Zeile, und „Langue“ mit Wert ist ganz zu sehen.
+
+**Schaltpult-D4: Markenzeichen „Der Fernseher schreibt mit“.** Bild 13-tastatur, 57, 86, 86c.
+Stört: Ausgerechnet beim Tippen und Wischen fehlt der Fernseher, das Zeichen der App. Stattdessen steht eine große, fast leere blaue Fläche da.
+Lösung: Mitten ins Wischfeld den gezeichneten Fernseher setzen, 132 × 100 (auf 320: 88 × 67), Linie 2,5 pt #14172E, weißer Schirm. In Ruhe zeigt er das Zeichen aus Rosa, Blau und Gelb. Beim Tippen erscheint jeder Buchstabe sofort auf dem Schirm (22 pt halbfett, die letzten 8 Zeichen); beim Wischen füllt er sich blau #2F55F0 mit weißem Pfeil wie in Bild 35, beim Antippen mit „OK“. „Wischen“ und „Tippen = OK“ einzeilig als „Wischen, Tippen = OK“ (15 pt) darunter, auf 320 zweizeilig. Pfeile an die vier Ränder, 24 Abstand. Bei „Bewegung reduzieren“ ohne Übergang.
+Abnahme: Neue Bilder „Tastatur, Suchwort Krimi“ und „Tastatur, Wisch nach links“ zeigen „Krimi“ bzw. den weißen Pfeil auf dem Fernseher im Feld.
+
+**Schaltpult-D5: Ergebnis vom Typenschild.** Bild 11-typenschild-ergebnis, 31.
+Stört: „Die Auswertung ist noch nicht eingerichtet“ ist ein Satz aus der Werkstatt und steht vor der Antwort.
+Lösung: Im Beispiel nur „Beispiel“ zeigen, 15 pt #5A5F7D, rechts auf der Zeile von „Geht“. Bei echten Ergebnissen entfällt das Wort. „Geht“ rückt auf 24 unter das Foto.
+Abnahme: Direkt unter dem Foto steht der Haken mit „Geht“; das Wort „eingerichtet“ kommt nirgends vor.
+
+**Schaltpult-D6: Untere Tastenreihe auf dem kleinen iPhone.** Bild 86c-320-tastatur-gross, 86-320-tastatur.
+Stört: Fünf Wörter stehen fast aneinander, mit ungleichen Abständen; größte Schrift wirkt dort kaum.
+Lösung: Bei 320 Breite „Abspielen“ und „Pause“ zu einer Taste „Start/Pause“ nur als Zeichen zusammenlegen (Vorlesetext „Abspielen oder Pause“); wo der Fernseher zwei Befehle braucht, beide Zeichen ohne Wort zeigen. Alle Tasten gleich breit, Zeichen 24, Wörter 13 pt, bei größter Schrift 16 pt, mindestens 10 Abstand, Tippfläche mindestens 48 hoch.
+Abnahme: Auf 86c sind die Spalten gleich breit, zwischen zwei Wörtern liegt sichtbar Luft, und die Wörter sind größer als auf 86.
+
+### Prüfer 3
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- **Leicht/modern 9:** weißer Grund, drei klare Farbzonen, viel Luft; auch dunkel (90, 92, 97) geschlossen.
+- **Menschlich 9:** gezeichneter Fernseher statt Symbolkästchen, kurze Sätze, keine Kartenstapel.
+- **Eigenständig 9:** Rosa = Sender, Gelb = Ton, Blau = Steuern; der Fernseher spiegelt jede Taste (01, 35, 35a, 21). Keine andere App des Hauses sieht so aus.
+- **Klarheit 8:** 11-typenschild-ergebnis sagt zugleich „Auswertung ist noch nicht eingerichtet“, „Geht“ und „Sicher“. In 01-pult-ard erklärt „Groß“ nicht, was sich öffnet.
+- **Handwerk 8:** 55-gross-geraete: Fernsehbild klebt oben am Rand der blauen Karte, Haken und Punkte schweben neben dem Text.
+
+Gesehen: 56 Einzelbilder (Einstieg, Suche, Koppeln, Pult, große Tasten, Apps, Geräte, Kauf, Kamera, Störungen; dunkel, klein, 320, größte Schrift), danach das Blatt. Bewegung nur anhand der Standbilder beurteilt.
+
+#### Aufgaben nach Wirkung
+**Schaltpult-D1 · 11-typenschild-ergebnis, 31-typenschild-ergebnis-offen**
+Stört: Ein Beispiel wird als sicheres echtes Ergebnis ausgegeben; der Hinweis klingt nach unfertiger App.
+Lösung: Im Beispielfall den grauen Satz streichen. Titel „Beispiel“ statt Haken + „Geht“ (gleiche Größe, #12162F), darunter „So sieht ein Ergebnis aus.“ (17 pt). „Sicher“ entfällt, die Zeile „Woran erkannt“ bleibt. Hauptknopf unverändert. Echte Ergebnisse bleiben wie heute.
+Abnahme: Auf dem Beispielbild stehen weder „Geht“ noch „Sicher“ noch „nicht eingerichtet“.
+
+**Schaltpult-D2 · 55-gross-geraete**
+Stört: Fernsehbild nur etwa 9 pt unter der Kartenkante, in der starken Rundung; Text und Zeichen ohne gemeinsame Linie.
+Lösung: Innenabstand der Karte oben und unten 20 pt, links 24 pt. Erste Zeile: Fernsehbild links, Haken und Punkte rechts auf dessen Mitte. Darunter Name, dann „LG · 2023“ in einer Zeile; die Modellnummer entfällt bei den größten Schriften (steht im Punkte-Menü). Zeile „Schlafzimmer“ gleich aufbauen.
+Abnahme: Rundum mindestens 20 pt Luft, Haken neben dem Fernsehbild, je Gerät höchstens drei Zeilen.
+
+**Schaltpult-D3 · 01-pult-ard, 20-pult-ruhe, 50-gross-pult, 81-320-pult, 90-dunkel-pult**
+Stört: „Groß“ ist ein halber Begriff; wer große Tasten braucht, erkennt den Weg nicht.
+Lösung: Beschriftung „Große Tasten“, wie der Titel des Ziels. Die drei Einträge unten überall als Symbol über Text (Symbol 22 pt, Text 15 pt, drei gleich breite Spalten); bei großer Schrift zweizeilig „Große / Tasten“.
+Abnahme: Unten steht auf allen Größen „Große Tasten“, nichts gekürzt, alle drei Symbole auf einer Linie.
+
+**Schaltpult-D4 · 14-ich, 58-gross-ich**
+Stört: „Noch 3 von 3 Schildern gratis“ versteht niemand, der die Kamera noch nicht benutzt hat.
+Lösung: Ersetzen durch „3 Typenschild-Fotos gratis“, nach Verbrauch „Noch 2 Typenschild-Fotos gratis“. Größe und Farbe bleiben.
+Abnahme: Das Wort „Typenschild-Fotos“ steht in der blauen Karte, „3 von 3“ ist weg.
+
+**Schaltpult-D5 · Markenzeichen: 03-apps, 03a-apps-geoeffnet, 01-pult-ard**
+Stärke ausbauen: Der Fernseher als Spiegel ist das Markenzeichen; beim Öffnen einer App fehlt die sichtbare Verbindung zur Taste.
+Lösung: Beim Antippen löst sich der App-Name aus seiner Taste, fliegt in 0,35 s in den Fernseher, dieser füllt sich von unten mit #2F55F0 (dunkel #7F9CFF). Zurück auf dem Pult zeigt der Fernseher den Namen noch 2 s. Bei „Bewegung reduzieren“ nur überblenden.
+Abnahme: Halbbild zeigt „Netflix“ zwischen Taste und Fernseher, Fernseher halb blau gefüllt; Pultbild danach zeigt „Netflix“.
