@@ -86,11 +86,9 @@ struct MoreView: View {
     // MARK: Stand
 
     /// Letzter Stand im Buch in denselben Ziffernfeldern wie beim Ablesen, darunter, von wann er ist (nie als scheinbar
-    /// aktueller Stand). Dazwischen die Fahrten des Monats, die zu diesem Stand führen, mit allem, was offen ist oder fehlt.
-    /// Tippen führt zu den Fahrzeugen.
+    /// aktueller Stand). Tippen führt zu den Fahrzeugen.
     private var stand: some View {
         let vehicle = store.activeVehicle
-        let month: BookMonth? = Rules.bookMonth(store.roadTrips, vehicleID: store.activeVehicleID, now: WegClock.now)
         return Button { page = .vehicles } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
@@ -101,7 +99,6 @@ struct MoreView: View {
                     WegChevron()
                 }
                 DigitRow(value: store.latestStand(vehicleID: store.activeVehicleID)?.value)
-                if let month { RoadWall(parts: month.parts, lineHeight: 28) }
                 Text(standText).wegNote()
                 if vehicle?.plate.trimmed.isEmpty ?? true {
                     Text(T("more.plate.add")).weg(.bodyStrong).foregroundStyle(W.acText)

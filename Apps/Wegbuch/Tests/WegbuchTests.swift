@@ -1233,6 +1233,8 @@ final class WegbuchTests: XCTestCase {
         let first = Rules.roadAround(a, in: [b, a])
         XCTAssertNil(first.before)
         XCTAssertEqual(first.after, .hole)
+        XCTAssertNil(first.beforeKm)
+        XCTAssertEqual(first.afterKm, 10)
         let last = Rules.roadAround(b, in: [b, a])
         XCTAssertEqual(last.before, .hole)
         XCTAssertEqual(last.after, .ahead)
@@ -1243,6 +1245,8 @@ final class WegbuchTests: XCTestCase {
         let end = Rules.roadAround(gapFrom: 140, to: 155, in: [b, a], vehicleID: "v1")
         XCTAssertEqual(end.before, .booked(.privat))
         XCTAssertEqual(end.after, .ahead)
+        XCTAssertEqual(end.beforeKm, 10)
+        XCTAssertNil(end.afterKm)
     }
 
     func testGapHintNamesNeighboursAndTimeWindow() {
@@ -1381,9 +1385,15 @@ final class WegbuchTests: XCTestCase {
 
     @MainActor
     func testRoadPiecesStayReadable() {
-        XCTAssertEqual(RoadStrip.width(km: nil), 190)
-        XCTAssertEqual(RoadStrip.width(km: 1_000), 290)
-        XCTAssertLessThan(RoadStrip.width(km: 7), RoadStrip.width(km: 24))
+        // Alle Stücke sind gleich breit; nur die Höhe zeigt die Kilometer.
+        XCTAssertEqual(RoadStrip.blockHeight(km: 26, in: 104), 104, accuracy: 0.01)
+        XCTAssertEqual(RoadStrip.blockHeight(km: 13, in: 104), 52, accuracy: 0.01)
+        XCTAssertEqual(RoadStrip.blockHeight(km: 1_000, in: 104), 104)
+        XCTAssertLessThan(RoadStrip.blockHeight(km: 7, in: 104), RoadStrip.blockHeight(km: 24, in: 104))
+        XCTAssertGreaterThanOrEqual(RoadStrip.blockHeight(km: 0.5, in: 60), 36)
+        let unknown = RoadStrip.blockHeight(km: nil, in: 104)
+        XCTAssertGreaterThan(unknown, RoadStrip.lowest(in: 104))
+        XCTAssertLessThan(unknown, 104)
     }
 
     /// Die Stücke in „Fahrten“ stehen im selben Verhältnis wie ihre Kilometer.

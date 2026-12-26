@@ -414,6 +414,10 @@
 "gap.close" = "Close the gap";
 "gap.fill" = "Fill in";
 "gap.title" = "%@ km are missing here";
+"inbox.rest" = "%ld more";
+"inbox.rest.one" = "%ld more";
+"inbox.rest.show" = "Shows the other open trips.";
+"inbox.rest.hide" = "Hides the other trips.";
 "inbox.confirmBoth" = "Save both as shown";
 "inbox.inMonth" = "in %@";
 "inbox.month.closed" = "no gaps in %@";

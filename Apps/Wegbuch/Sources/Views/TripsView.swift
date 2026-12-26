@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fahrten“: der Monat als senkrechtes Band von Tachostand zu Tachostand. Jede Fahrt ist ein Stück im Maßstab
-/// ihrer Kilometer, nach Tagen gegliedert, und beginnt bei dem Stand, bei dem die vorige endete; wo Kilometer fehlen, bleibt ein Loch und lässt sich
+/// „Fahrten“: der Monat als senkrechtes Band von Tachostand zu Tachostand. Jede Fahrt ist ein gleich breites Stück, dessen
+/// Höhe ihre Kilometer zeigt, nach Tagen gegliedert, und beginnt bei dem Stand, bei dem die vorige endete; wo Kilometer fehlen, bleibt ein Loch und lässt sich
 /// dort schließen.
 struct TripsView: View {
     @Environment(LogbookStore.self) private var store
@@ -210,9 +210,6 @@ struct TripsView: View {
         .padding(.bottom, 2)
     }
 
-    /// Eingetragene Fahrten sind schmaler: Was offen ist oder fehlt, tritt im Band hervor.
-    private static let bookedWidth: CGFloat = 24
-
     /// Punkte je Kilometer, für den ganzen Monat gleich: 3,2, bei langen Fahrten so viel weniger, dass die längste auf 96
     /// passt. Unter 1,2 geht es nicht, sonst wäre der Alltag neben einer Urlaubsfahrt nicht mehr zu sehen.
     static func scale(longest: Double) -> CGFloat {
@@ -225,12 +222,11 @@ struct TripsView: View {
 
     /// Stück und Text. Die Zeile bleibt antippbar hoch, auch wenn das Stück kürzer ist. Bei großer Schrift ist der Text viel
     /// höher als jedes Stück; dort begleitet ein schmaler Streifen in der Farbe die ganze Zeile.
-    private func track<Block: View, Words: View>(km: Double, scale: CGFloat, width: CGFloat? = nil, @ViewBuilder block: () -> Block,
+    private func track<Block: View, Words: View>(km: Double, scale: CGFloat, @ViewBuilder block: () -> Block,
                                                  @ViewBuilder words: () -> Words) -> some View {
         let length: CGFloat = Self.height(km: km, scale: scale)
         return HStack(alignment: .center, spacing: 16) {
-            block().frame(width: large ? trackWidth : (width ?? trackWidth), height: large ? nil : length)
-                .frame(width: trackWidth, alignment: .leading)
+            block().frame(width: trackWidth, height: large ? nil : length)
             words()
                 .padding(.vertical, large ? 6 : 1)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -244,11 +240,11 @@ struct TripsView: View {
         let ink: Color = trip.deleted ? W.mute : W.fg
         let isOpen: Bool = !trip.deleted && RoadKind(trip) == .open
         return Button { path.append(trip.id) } label: {
-            track(km: trip.distance, scale: scale, width: isOpen ? nil : Self.bookedWidth) {
+            track(km: trip.distance, scale: scale) {
                 if trip.deleted {
                     RoundedRectangle(cornerRadius: W.corner, style: .continuous).strokeBorder(W.line, lineWidth: 2)
                 } else {
-                    RoadBlock(kind: RoadKind(trip))
+                    RoadBlock(kind: RoadKind(trip)).overlay { if isOpen { question(km: trip.distance, scale: scale) } }
                 }
             } words: {
                 layout {
@@ -272,6 +268,19 @@ struct TripsView: View {
         .accessibilityElement(children: .combine)
         .accessibilityValue(trip.start.dayWord + (trip.deleted ? "" : ", " + spoken(trip)))
         .accessibilityHint(T("trips.row.hint"))
+    }
+
+    /// Fragezeichen im gelben Stück. Auf sehr niedrigen Stücken und im schmalen Streifen der großen Schrift ist dafür kein Platz;
+    /// dort steht die Frage nur daneben.
+    @ViewBuilder
+    private func question(km: Double, scale: CGFloat) -> some View {
+        let length: CGFloat = Self.height(km: km, scale: scale)
+        if !large && length >= 18 {
+            Text(verbatim: "?")
+                .font(.custom("SofiaSans-SemiBold", fixedSize: min(length * 0.7, 26)))
+                .foregroundStyle(W.onAc2)
+                .accessibilityHidden(true)
+        }
     }
 
     /// Bedeutung und Stände zum Vorlesen: „Geschäftlich, 84.131 bis 84.155“.

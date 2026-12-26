@@ -414,6 +414,10 @@
 "gap.close" = "Chiudi il buco";
 "gap.fill" = "Completa";
 "gap.title" = "Qui mancano %@ km";
+"inbox.rest" = "Altri %ld";
+"inbox.rest.one" = "Un altro";
+"inbox.rest.show" = "Mostra gli altri viaggi da ordinare.";
+"inbox.rest.hide" = "Nasconde gli altri viaggi.";
 "inbox.confirmBoth" = "Registra entrambi come mostrato";
 "inbox.inMonth" = "nel mese di %@";
 "inbox.month.closed" = "senza buchi, %@";

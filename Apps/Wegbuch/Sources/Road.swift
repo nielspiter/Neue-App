@@ -38,6 +38,22 @@ enum RoadStep: Equatable, Sendable {
         case .gap: return .hole
         }
     }
+
+    /// Kilometer für die Höhe des Stücks.
+    var km: Double {
+        switch self {
+        case .trip(let trip): return trip.distance
+        case .gap(let gap): return gap.km
+        }
+    }
+}
+
+/// Was im Band vor und nach einem Stück liegt, mit den Kilometern für die Höhe.
+struct RoadAround: Equatable, Sendable {
+    var before: RoadKind?
+    var after: RoadKind
+    var beforeKm: Double?
+    var afterKm: Double?
 }
 
 /// Was in „Fahrten“ untereinander steht: Tachostände als Marken und dazwischen Fahrten oder Lücken.
@@ -196,7 +212,7 @@ extension Rules {
     }
 
     /// Nachbarn einer Fahrt im Band. Der Entwurf ersetzt die gespeicherte Fassung; nach der letzten Fahrt ist die Straße frei.
-    static func roadAround(_ trip: Trip, in trips: [Trip]) -> (before: RoadKind?, after: RoadKind) {
+    static func roadAround(_ trip: Trip, in trips: [Trip]) -> RoadAround {
         let steps = road(trips.filter { $0.id != trip.id } + [trip], vehicleID: trip.vehicleID)
         let index = steps.firstIndex { step in
             if case .trip(let other) = step { return other.id == trip.id }
@@ -207,21 +223,21 @@ extension Rules {
 
     /// Nachbarn einer Lücke zwischen zwei Ständen. Steht dort noch keine Fahrt danach (nur ein abgelesener Stand),
     /// liegt sie am Ende des Bands.
-    static func roadAround(gapFrom: Double, to: Double, in trips: [Trip], vehicleID: String) -> (before: RoadKind?, after: RoadKind) {
+    static func roadAround(gapFrom: Double, to: Double, in trips: [Trip], vehicleID: String) -> RoadAround {
         let steps = road(trips, vehicleID: vehicleID)
         let index = steps.firstIndex { step in
             if case .gap(let gap) = step { return gap.fromKm == gapFrom && gap.toKm == to }
             return false
         }
-        if index == nil { return (steps.last?.kind, .ahead) }
+        if index == nil { return RoadAround(before: steps.last?.kind, after: .ahead, beforeKm: steps.last?.km) }
         return around(index, steps)
     }
 
-    private static func around(_ index: Int?, _ steps: [RoadStep]) -> (before: RoadKind?, after: RoadKind) {
-        guard let index else { return (nil, .ahead) }
-        let before: RoadKind? = index > 0 ? steps[index - 1].kind : nil
-        let after: RoadKind = index + 1 < steps.count ? steps[index + 1].kind : .ahead
-        return (before, after)
+    private static func around(_ index: Int?, _ steps: [RoadStep]) -> RoadAround {
+        guard let index else { return RoadAround(before: nil, after: .ahead) }
+        let before: RoadStep? = index > 0 ? steps[index - 1] : nil
+        let after: RoadStep? = index + 1 < steps.count ? steps[index + 1] : nil
+        return RoadAround(before: before?.kind, after: after?.kind ?? .ahead, beforeKm: before?.km, afterKm: after?.km)
     }
 
     /// Fahrten und Lücken als Stücke. Eine sehr lange Lücke wird im Bild gekürzt (höchstens zwei Drittel der gefahrenen

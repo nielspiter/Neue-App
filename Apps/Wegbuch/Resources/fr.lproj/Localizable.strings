@@ -414,6 +414,10 @@
 "gap.close" = "Combler le trou";
 "gap.fill" = "Compléter";
 "gap.title" = "Il manque %@ km ici";
+"inbox.rest" = "%ld autres";
+"inbox.rest.one" = "%ld autre";
+"inbox.rest.show" = "Affiche les autres trajets à classer.";
+"inbox.rest.hide" = "Masque les autres trajets.";
 "inbox.confirmBoth" = "Inscrire les deux comme affiché";
 "inbox.inMonth" = "en %@";
 "inbox.month.closed" = "sans trou en %@";

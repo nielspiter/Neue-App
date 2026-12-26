@@ -414,6 +414,10 @@
 "gap.close" = "Lücke schließen";
 "gap.fill" = "Nachtragen";
 "gap.title" = "Hier fehlen %@ km";
+"inbox.rest" = "%ld weitere";
+"inbox.rest.one" = "%ld weitere";
+"inbox.rest.show" = "Zeigt die weiteren offenen Fahrten.";
+"inbox.rest.hide" = "Blendet die weiteren Fahrten aus.";
 "inbox.confirmBoth" = "Beide wie gezeigt eintragen";
 "inbox.inMonth" = "im %@";
 "inbox.month.closed" = "lückenlos im %@";

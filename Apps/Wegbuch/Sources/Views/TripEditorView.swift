@@ -32,10 +32,12 @@ struct TripEditorView: View {
     /// Fahrten vor und nach der Lücke.
     @State private var gapDays: (Date, Date)?
     /// Nachbarn der Lücke, wie sie beim Öffnen waren (nach dem Sichern gibt es die Lücke nicht mehr).
-    @State private var neighbours: (before: RoadKind?, after: RoadKind)?
+    @State private var neighbours: RoadAround?
     @State private var gapFrom = ""
     @State private var gapTo = ""
     @State private var suggested: Purpose?
+    /// Hier angetippte Fahrtart: färbt das Stück im Band sofort um.
+    @State private var picked = false
     @State private var showAll: Bool
     @State private var showNotes = false
     @State private var pickingTime = false
@@ -227,9 +229,11 @@ struct TripEditorView: View {
         if case .gap(let a, let b) = mode {
             let around = neighbours ?? Rules.roadAround(gapFrom: a, to: b, in: store.roadTrips, vehicleID: trip.vehicleID)
             RoadStrip(before: around.before, main: .hole, after: around.after, label: TripText.km(b - a), km: b - a,
-                      start: a, end: b, target: trip.purpose, filled: filled)
+                      start: a, end: b, target: trip.purpose, filled: filled || picked, beforeKm: around.beforeKm,
+                      afterKm: around.afterKm)
         } else {
-            RoadStrip(draft, in: store.roadTrips, height: needed.isEmpty ? 60 : 104)
+            RoadStrip(draft, in: store.roadTrips, target: trip.purpose, filled: picked, lacking: !Rules.missing(trip).isEmpty,
+                      height: needed.isEmpty ? 60 : 104)
         }
     }
 
@@ -349,7 +353,10 @@ struct TripEditorView: View {
                 }
             }
             PurposePicker(selected: trip.purpose) { purpose in
-                trip.purpose = purpose
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    trip.purpose = purpose
+                    picked = true
+                }
                 Haptics.tick()
             }
             if let suggested, suggested == trip.purpose {

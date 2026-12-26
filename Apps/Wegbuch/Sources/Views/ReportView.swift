@@ -203,21 +203,21 @@ struct ReportView: View {
         return T("report.inBook") + ", " + rest
     }
 
-    /// Kilometer je Fahrtart nebeneinander; wo die Wörter nicht passen, untereinander.
+    /// Kilometer je Fahrtart nebeneinander (eng genug für „Domicile-travail“, sonst rutscht „PDF teilen“ unter die Leiste); wo die Wörter nicht passen, untereinander.
     private func figures(_ sum: RoadSum) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(Purpose.allCases) { purpose in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("report.km", sum.booked[purpose, default: 0].kmShort)).weg(.figure).foregroundStyle(W.fg)
-                        HStack(spacing: 7) {
-                            RoadMark(kind: .booked(purpose), width: 14)
+                        HStack(spacing: 5) {
+                            RoadMark(kind: .booked(purpose), width: 10)
                             Text(T(purpose.titleKey)).weg(.note).foregroundStyle(W.fg)
                         }
                     }
                     .fixedSize()
                     .accessibilityElement(children: .combine)
-                    if purpose != Purpose.allCases.last { Spacer(minLength: 18) }
+                    if purpose != Purpose.allCases.last { Spacer(minLength: 8) }
                 }
             }
             VStack(alignment: .leading, spacing: 0) {

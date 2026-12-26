@@ -414,6 +414,10 @@
 "gap.close" = "Zamknij lukę";
 "gap.fill" = "Uzupełnij";
 "gap.title" = "Tu brakuje %@ km";
+"inbox.rest" = "W kolejce: %ld";
+"inbox.rest.one" = "W kolejce: %ld";
+"inbox.rest.show" = "Pokazuje pozostałe przejazdy do wpisania.";
+"inbox.rest.hide" = "Ukrywa pozostałe przejazdy.";
 "inbox.confirmBoth" = "Wpisz oba tak, jak pokazano";
 "inbox.inMonth" = "%@";
 "inbox.month.closed" = "%@ bez luk";

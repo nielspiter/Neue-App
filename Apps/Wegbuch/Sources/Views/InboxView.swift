@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Startseite. Oben die Fahrt mit der nächsten Frist als Stück im Band, mit einem Knopf eingetragen; darunter jede weitere
-/// offene mit ihrem Vorschlag, erst danach „Alle … eintragen“: Niemand bestätigt etwas, das er nicht gesehen hat. Ist alles
+/// Startseite. Die Fahrt mit der nächsten Frist als Stück im Band, mit einem Knopf eingetragen; die übrigen offenen sind eine
+/// Zeile („2 weitere, 37 km“). Aufgeklappt zeigt sie jede mit ihrem Vorschlag, und erst dort steht „Alle … eintragen“: Niemand
+/// bestätigt etwas, das er nicht gesehen hat. Ist alles
 /// im Buch, steht dort der Monat als geschlossenes Bild. Je Zustand eine Aussage und ein Hauptknopf.
 struct InboxView: View {
     @Environment(LogbookStore.self) private var store
@@ -18,6 +19,8 @@ struct InboxView: View {
     /// Fahrt, deren Stück sich gerade füllt.
     @State private var booking: UUID?
     @State private var filled = false
+    /// Die weiteren offenen Fahrten sind aufgeklappt.
+    @State private var showsRest = false
     @AppStorage("wb.swipeHintSeen") private var swipeHintSeen = false
     /// Frage „Vor Ablauf der Frist erinnern?“ wurde beantwortet.
     @AppStorage("wb.reminderAsked") private var reminderAsked = false
@@ -157,13 +160,41 @@ struct InboxView: View {
             urgentChoice(first)
             if open.count > 1 {
                 WegRule().wegMargin()
-                restRows(Array(open.dropFirst()), due: Rules.nextDue(open))
+                restPart(Array(open.dropFirst()), title: TN("inbox.rest", open.count - 1), due: Rules.nextDue(open))
             }
-            confirmRow(open)
+            confirmRow(open, listed: showsRest)
         }
     }
 
-    /// Jede weitere offene Fahrt steht offen da, mit Wischgesten.
+    /// Die übrigen offenen Fahrten als eine Zeile mit ihren Kilometern; Tippen klappt sie auf und zu.
+    @ViewBuilder
+    private func restPart(_ trips: [Trip], title: String, due: [Trip]) -> some View {
+        let km: Double = trips.reduce(0) { $0 + $1.distance }
+        Button {
+            withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.25)) { showsRest.toggle() }
+            Haptics.tick()
+        } label: {
+            HStack(spacing: 10) {
+                Text(km > 0 ? title + ", " + TripText.km(km) : title).weg(.body).foregroundStyle(W.fg)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.down")
+                    .font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(W.mute)
+                    .rotationEffect(.degrees(showsRest ? 180 : 0))
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T(showsRest ? "inbox.rest.hide" : "inbox.rest.show"))
+        .wegMargin()
+        if showsRest { restRows(trips, due: due) }
+    }
+
+    /// Jede weitere offene Fahrt mit ihrem Vorschlag und Wischgesten.
     private func restRows(_ trips: [Trip], due: [Trip]) -> some View {
         ForEach(trips) { trip in
             openRow(trip, due: due)
@@ -192,10 +223,14 @@ struct InboxView: View {
         let road = store.roadTrips
         // Gerade eingetragen: Das Stück davor bleibt in seiner Farbe stehen, solange „Rückgängig“ möglich ist.
         let booked: Trip? = Rules.tripBefore(trip, in: road).flatMap { store.pending.contains($0.id) ? $0 : nil }
+        // Eine angetippte Fahrtart färbt das Stück sofort; der bloße Vorschlag erst beim Eintragen.
+        let purpose: Purpose = selected(trip)
+        let picked: Bool = choice?.0 == trip.id
+        let lacks: Bool = !Rules.missing(Rules.applying(purpose, suggestion: proposal(trip), to: trip)).isEmpty
         return Button { sheet = .edit(trip) } label: {
             VStack(alignment: .leading, spacing: 12) {
-                RoadStrip(trip, in: road, target: selected(trip), filled: filled && booking == trip.id, booked: booked,
-                          height: 92, showsStands: !typeSize.isAccessibilitySize)
+                RoadStrip(trip, in: road, target: purpose, filled: picked || (filled && booking == trip.id),
+                          lacking: lacks, booked: booked, height: 92, showsStands: !typeSize.isAccessibilitySize)
                     .animation(.easeInOut(duration: reduceMotion ? 0 : 0.35), value: booked?.id)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(TripText.route(trip)).weg(.tripName).foregroundStyle(W.fg)
@@ -236,19 +271,16 @@ struct InboxView: View {
                     .padding(.bottom, 8)
                     .accessibilityHidden(true)
                 urgentPicker(trip, purpose)
-                if missing.isEmpty, next.purpose == .business, purpose == proposal(trip).purpose, let earlier = earlierText(trip) {
-                    Text(earlier).wegNote().padding(.top, 10)
-                }
             }
         }
         .wegMargin()
-        .padding(.top, 14)
+        .padding(.top, large ? 6 : 14)
         .padding(.bottom, 16)
     }
 
     private func urgentPicker(_ trip: Trip, _ purpose: Purpose) -> some View {
         PurposePicker(selected: purpose) { picked in
-            choice = (trip.id, picked)
+            withAnimation(.easeInOut(duration: 0.3)) { choice = (trip.id, picked) }
             Haptics.tick()
         }
     }
@@ -260,11 +292,9 @@ struct InboxView: View {
         let words: String = [next.reason.trimmed, next.partner.trimmed].filter { !$0.isEmpty }.joined(separator: ", ")
         let gap: String = missing.map { T($0.titleKey) }.joined(separator: ", ")
         let hasWords: Bool = business && !words.isEmpty
-        // Neben Reisezweck und Partner nur das Datum der früheren Fahrt, von der beides stammt; bei größter Schrift unter dem
-        // Knopf, damit er ohne Rollen zu sehen ist.
-        let large: Bool = typeSize.isAccessibilitySize
+        // Neben Reisezweck und Partner nur das Datum der früheren Fahrt, von der beides stammt.
         let suggested: Bool = selected(trip) == proposal(trip).purpose
-        let origin: String = !suggested ? "" : (hasWords ? (large ? "" : earlierText(trip) ?? "") : originText(trip))
+        let origin: String = !suggested ? "" : (hasWords ? earlierText(trip) ?? "" : originText(trip))
         return Button {
             if missing.isEmpty { sheet = .edit(trip) } else { sheet = .classify(trip, selected(trip)) }
         } label: {
@@ -329,13 +359,13 @@ struct InboxView: View {
     }
 
     /// Alles Vollständige auf einmal, genau wie darüber gezeigt (auch eine oben geänderte Fahrtart gilt), mit „Rückgängig“;
-    /// nur ab zwei Fahrten. Darunter bis zum ersten Mal der Wisch-Hinweis.
+    /// nur ab zwei Fahrten und nur, wenn alle aufgeklappt sind (`listed`). Darunter bis zum ersten Mal der Wisch-Hinweis.
     @ViewBuilder
-    private func confirmRow(_ open: [Trip]) -> some View {
+    private func confirmRow(_ open: [Trip], listed: Bool) -> some View {
         let chosen: [UUID: Purpose] = choice.map { [$0.0: $0.1] } ?? [:]
         let ready = store.readyToConfirm(chosen: chosen).ready.count
         VStack(alignment: .leading, spacing: 0) {
-            if ready > 1 {
+            if listed && ready > 1 {
                 WegTextButton(title: ready < open.count ? T("inbox.confirmReady", ready)
                               : (ready == 2 ? T("inbox.confirmBoth") : T("inbox.confirmAll", ready))) {
                     // Ins Buch erst nach 5 Sekunden (`LogbookStore.stageConfirmAll`).
@@ -367,11 +397,11 @@ struct InboxView: View {
     @ViewBuilder
     private func runningPart(_ open: [Trip]) -> some View {
         if let running = store.running {
-            let before: RoadKind? = Rules.roadAround(running, in: store.roadTrips).before
+            let around = Rules.roadAround(running, in: store.roadTrips)
             TimelineView(.everyMinute) { _ in
                 let minutes: Int = max(Int(WegClock.now.timeIntervalSince(running.start) / 60), 0)
-                RoadStrip(before: before, main: .running, after: .ahead, label: T("inbox.minutes", minutes),
-                          start: running.odoStart, showsStands: running.odoStart != nil)
+                RoadStrip(before: around.before, main: .running, after: .ahead, label: T("inbox.minutes", minutes),
+                          start: running.odoStart, showsStands: running.odoStart != nil, beforeKm: around.beforeKm)
             }
             Button(T("plus.record.stop")) { sheet = .record }
                 .buttonStyle(WegButtonStyle())
@@ -379,9 +409,9 @@ struct InboxView: View {
                 .padding(.top, 20)
                 .padding(.bottom, 24)
             if !open.isEmpty {
-                Text(TN("inbox.head.open", open.count)).wegSection().wegMargin()
-                restRows(open, due: [])
-                confirmRow(open)
+                WegRule().wegMargin()
+                restPart(open, title: TN("inbox.head.open", open.count), due: [])
+                confirmRow(open, listed: showsRest)
             }
         }
     }
@@ -444,7 +474,7 @@ struct InboxView: View {
         if let gap {
             let around = Rules.roadAround(gapFrom: gap.fromKm, to: gap.toKm, in: store.roadTrips, vehicleID: store.drivingVehicleID)
             RoadStrip(before: around.before, main: .hole, after: around.after, label: TripText.km(gap.km), km: gap.km,
-                      start: gap.fromKm, end: gap.toKm)
+                      start: gap.fromKm, end: gap.toKm, beforeKm: around.beforeKm, afterKm: around.afterKm)
             Button(T("gap.fill")) { sheet = .fillGap(gap.fromKm, gap.toKm) }
                 .buttonStyle(WegButtonStyle())
                 .wegMargin()

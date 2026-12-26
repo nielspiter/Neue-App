@@ -81,7 +81,8 @@ struct ClassifyView: View {
                 Text(TripText.when(draft)).wegNote()
             }
             .wegMargin()
-            RoadStrip(draft, in: store.roadTrips)
+            RoadStrip(draft, in: store.roadTrips, target: chosen, filled: chosen != nil,
+                      lacking: chosen.map { !Rules.missing(draft, as: $0).isEmpty } ?? false)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 4)
@@ -189,7 +190,7 @@ struct ClassifyView: View {
     }
 
     private func choose(_ purpose: Purpose) {
-        chosen = purpose
+        withAnimation(.easeInOut(duration: 0.3)) { chosen = purpose }
         Haptics.tick()
     }
 

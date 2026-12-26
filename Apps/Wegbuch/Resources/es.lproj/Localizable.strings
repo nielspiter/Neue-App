@@ -414,6 +414,10 @@
 "gap.close" = "Cerrar el hueco";
 "gap.fill" = "Completar";
 "gap.title" = "Aquí faltan %@ km";
+"inbox.rest" = "%ld más";
+"inbox.rest.one" = "%ld más";
+"inbox.rest.show" = "Muestra los demás viajes pendientes.";
+"inbox.rest.hide" = "Oculta los demás viajes.";
 "inbox.confirmBoth" = "Anotar los dos como se muestra";
 "inbox.inMonth" = "en %@";
 "inbox.month.closed" = "sin huecos en %@";

@@ -414,6 +414,10 @@
 "gap.close" = "Gat dichten";
 "gap.fill" = "Aanvullen";
 "gap.title" = "Hier ontbreekt %@ km";
+"inbox.rest" = "Nog %ld";
+"inbox.rest.one" = "Nog %ld";
+"inbox.rest.show" = "Toont de andere open ritten.";
+"inbox.rest.hide" = "Verbergt de andere ritten.";
 "inbox.confirmBoth" = "Beide invoeren zoals getoond";
 "inbox.inMonth" = "in %@";
 "inbox.month.closed" = "zonder gaten in %@";

@@ -414,6 +414,10 @@
 "gap.close" = "Fechar a falha";
 "gap.fill" = "Completar";
 "gap.title" = "Faltam aqui %@ km";
+"inbox.rest" = "Mais %ld";
+"inbox.rest.one" = "Mais %ld";
+"inbox.rest.show" = "Mostra as outras viagens por classificar.";
+"inbox.rest.hide" = "Oculta as outras viagens.";
 "inbox.confirmBoth" = "Registar as duas como mostrado";
 "inbox.inMonth" = "em %@";
 "inbox.month.closed" = "sem falhas em %@";
