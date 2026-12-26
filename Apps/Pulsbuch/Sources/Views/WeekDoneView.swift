@@ -176,7 +176,7 @@ struct WeekDoneView: View {
 
 /// Sieben Tage im Kreis, im Uhrzeigersinn, je Tag erst der Morgen, dann der Abend. Außen liegt der obere, innen der untere Wert, die zwei
 /// zarten Ringe sind die Zielzonen, ihre Außenkante ist die Grenze. Fehlt eine Messung, hat der Kreis dort
-/// eine Lücke. Die Mitte ist das Gehäuse des Messgeräts aus der Begrüßung; darauf steht das Ergebnis.
+/// eine Lücke. Morgen und Abend eines Tages stehen dicht beieinander; an einem Tag, der das Ziel verfehlt, steht sein Wert. Die Mitte ist das Gehäuse des Messgeräts aus der Begrüßung; darauf steht das Ergebnis.
 struct WeekRing: View, Animatable {
     let days: [WeekColumn]
     let target: TargetRange?
@@ -199,7 +199,10 @@ struct WeekRing: View, Animatable {
     private var nameSize: CGFloat { 15 * Self.base / max(side, 1) }
     private var names: CGFloat { Self.base / 2 - nameSize * 0.62 }
     private var outer: CGFloat { names - nameSize * 0.62 - 9 }
-    private var bar: CGFloat { 21 }
+    private var valueSize: CGFloat { 13 * Self.base / max(side, 1) }
+    private var bar: CGFloat { 18 }
+    /// So weit stehen Morgen und Abend von der Mitte ihres Tages ab, in Grad. Zwischen zwei Tagen ist die Lücke doppelt so groß.
+    private static let pair = 8.0
     static let places = 14
     private static let stagger = 0.09
     private static let single = 0.5
@@ -226,8 +229,8 @@ struct WeekRing: View, Animatable {
         let count = Double(max(days.count, 1))
         return days.enumerated().flatMap { index, day -> [Slot] in
             let middle = (Double(index) + 0.5) * 360 / count
-            return [Slot(index: 2 * index, part: .morning, day: day.day, mean: Insights.average(day.readings, .morning), angle: middle - 11),
-                    Slot(index: 2 * index + 1, part: .evening, day: day.day, mean: Insights.average(day.readings, .evening), angle: middle + 11)]
+            return [Slot(index: 2 * index, part: .morning, day: day.day, mean: Insights.average(day.readings, .morning), angle: middle - Self.pair),
+                    Slot(index: 2 * index + 1, part: .evening, day: day.day, mean: Insights.average(day.readings, .evening), angle: middle + Self.pair)]
         }
     }
 
@@ -257,7 +260,11 @@ struct WeekRing: View, Animatable {
             if let target {
                 let spans = slots.compactMap(\.mean).map { span($0, radius: radius) }
                 let zones = GoalZones(target, spans: spans, bottom: -Self.disc) { -radius($0) }
-                drawZone(from: -zones.upperEnd, to: -zones.upper, in: field)
+                // Ein Strich, der über die Grenze ragt, unterbricht ihre Linie; sonst schnitte sie schräg in sein Ende.
+                let cuts = slots.filter { slot in
+                    Self.growth(progress, place: slot.index) >= 1 && (slot.mean.map { target.check($0).isUpperOver } ?? false)
+                }
+                drawZone(from: -zones.upperEnd, to: -zones.upper, cuts: cuts.map(\.angle), in: field)
                 drawZone(from: -zones.bottom, to: -zones.lower, in: field)
             }
             drawDisc(in: field)
@@ -280,7 +287,7 @@ struct WeekRing: View, Animatable {
     }
 
     /// Eine Zielzone als Ring: außen die klare Kante, zur Mitte hin offen.
-    private func drawZone(from inner: CGFloat, to outer: CGFloat, in context: GraphicsContext) {
+    private func drawZone(from inner: CGFloat, to outer: CGFloat, cuts: [Double] = [], in context: GraphicsContext) {
         func circle(_ radius: CGFloat) -> CGRect { CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius) }
         var ring = Path(ellipseIn: circle(outer))
         ring.addEllipse(in: circle(inner))
@@ -288,12 +295,30 @@ struct WeekRing: View, Animatable {
                                                                          .init(color: Praxis.zone, location: 1 - GoalZones.solid),
                                                                          .init(color: Praxis.zone, location: 1)]), center: .zero,
                                                  startRadius: inner, endRadius: outer), style: FillStyle(eoFill: true))
-        context.stroke(Path(ellipseIn: circle(outer - GoalZones.edge / 2)), with: .color(Praxis.goal), lineWidth: GoalZones.edge)
+        context.stroke(edge(outer - GoalZones.edge / 2, cuts: cuts), with: .color(Praxis.goal), lineWidth: GoalZones.edge)
+    }
+
+    /// Die Grenze als Kreislinie, an jedem dieser Winkel (aus der Senkrechten, in Grad) um eine Strichbreite unterbrochen.
+    private func edge(_ radius: CGFloat, cuts: [Double]) -> Path {
+        guard let first = cuts.first, radius > 0 else {
+            return Path(ellipseIn: CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius))
+        }
+        let half = Double((bar / 2 + 3) / radius) * 180 / Double.pi
+        var path = Path()
+        for (index, cut) in cuts.enumerated() {
+            let next = index + 1 < cuts.count ? cuts[index + 1] : first + 360
+            guard next - half > cut + half else { continue }
+            var arc = Path()
+            // Null Grad liegt rechts, die Winkel der Striche zählen von oben.
+            arc.addArc(center: .zero, radius: radius, startAngle: .degrees(cut + half - 90), endAngle: .degrees(next - half - 90), clockwise: false)
+            path.addPath(arc)
+        }
+        return path
     }
 
     /// Der Strich im Kreis: außen der obere Wert. Er braucht ein höheres Stück in Himbeere, sonst bliebe nur ein Haarstrich.
     private func span(_ mean: Average, radius: (Double) -> CGFloat) -> BarSpan {
-        BarSpan(mean, width: bar, target: target, minimum: 6) { -radius($0) }
+        BarSpan(mean, width: bar, target: target, minimum: 8) { -radius($0) }
     }
 
     private func drawSlot(_ slot: Slot, radius: (Double) -> CGFloat, in context: GraphicsContext) {
@@ -326,16 +351,62 @@ struct WeekRing: View, Animatable {
         }
     }
 
+    /// Außen die Namen der Tage. An einem Tag, der das Ziel verfehlt, steht sein Wert dabei, sobald alle Striche da sind.
     private func drawDays(in context: GraphicsContext) {
         for (index, day) in days.enumerated() {
             let angle = (Double(index) + 0.5) * 2 * Double.pi / Double(max(days.count, 1))
-            let x = CGFloat(sin(angle)) * names
-            let y = -CGFloat(cos(angle)) * names
-            let word = context.resolve(Text(day.day.weekdayShort).font(.system(size: nameSize)).foregroundColor(Praxis.mute))
-            // Der Rand des Bilds ist nah: Die Namen bleiben ganz darin.
-            let own = word.measure(in: CGSize(width: 200, height: 100))
-            let edge = CGPoint(x: Self.base / 2 - own.width / 2, y: Self.base / 2 - own.height / 2)
-            context.draw(word, at: CGPoint(x: min(max(x, -edge.x), edge.x), y: min(max(y, -edge.y), edge.y)), anchor: .center)
+            let point = CGPoint(x: CGFloat(sin(angle)) * names, y: -CGFloat(cos(angle)) * names)
+            let name = context.resolve(Text(day.day.weekdayShort).font(.system(size: nameSize)).foregroundColor(Praxis.mute))
+            if progress >= 1, let target, let mean = Self.missed(day, target: target) {
+                drawMissed(mean, name: name, at: point, target: target, in: context)
+            } else {
+                drawInside(name, at: point, in: context)
+            }
+        }
+    }
+
+    /// Das erste Mittel des Tages, das nicht im Ziel ist: morgens vor abends, wie in der Woche auf „Heute“.
+    static func missed(_ day: WeekColumn, target: TargetRange) -> Average? {
+        [Daypart.morning, .evening].compactMap { Insights.average(day.readings, $0) }.first { !target.check($0).isUnder }
+    }
+
+    private static func size(_ word: GraphicsContext.ResolvedText) -> CGSize { word.measure(in: CGSize(width: 200, height: 100)) }
+
+    /// Der Rand des Bilds ist nah: Jedes Wort bleibt ganz darin.
+    private func drawInside(_ word: GraphicsContext.ResolvedText, at point: CGPoint, in context: GraphicsContext) {
+        let own = Self.size(word)
+        let edge = CGPoint(x: Self.base / 2 - own.width / 2, y: Self.base / 2 - own.height / 2)
+        context.draw(word, at: CGPoint(x: min(max(point.x, -edge.x), edge.x), y: min(max(point.y, -edge.y), edge.y)), anchor: .center)
+    }
+
+    /// Name und Wert berühren den Kreis nie: unten nebeneinander, an den Seiten die zwei Zahlen untereinander, sonst eine Zeile weiter außen.
+    private func drawMissed(_ mean: Average, name: GraphicsContext.ResolvedText, at point: CGPoint, target: TargetRange, in context: GraphicsContext) {
+        let shown = mean.shown(target)
+        let check = target.check(mean)
+        let font = Font.system(size: valueSize, weight: .medium)
+        let line = nameSize * 1.06
+        if abs(point.x) > Self.base * 0.41 {
+            let upper = context.resolve(Text(verbatim: "\(shown.systolic)").font(font).foregroundColor(check.isUpperOver ? Praxis.over : Praxis.mute))
+            let lower = context.resolve(Text(verbatim: "\(shown.diastolic)").font(font).foregroundColor(check.isLowerOver ? Praxis.over : Praxis.mute))
+            let half = max(Self.size(name).width, Self.size(upper).width, Self.size(lower).width) / 2
+            let x = point.x < 0 ? half - Self.base / 2 : Self.base / 2 - half
+            for (index, word) in [name, upper, lower].enumerated() {
+                context.draw(word, at: CGPoint(x: x, y: point.y + CGFloat(index) * line), anchor: .center)
+            }
+            return
+        }
+        let value = context.resolve(PairText.make(shown, check: check, color: Praxis.mute).font(font))
+        let own = Self.size(value)
+        if abs(point.x) < 1 {
+            let gap = nameSize * 0.35
+            let left = -(Self.size(name).width + gap + own.width) / 2
+            context.draw(name, at: CGPoint(x: left, y: point.y), anchor: .leading)
+            context.draw(value, at: CGPoint(x: left + Self.size(name).width + gap, y: point.y), anchor: .leading)
+        } else {
+            let edge = Self.base / 2 - own.width / 2
+            let x = min(max(point.x, -edge), edge)
+            drawInside(name, at: CGPoint(x: x, y: point.y), in: context)
+            drawInside(value, at: CGPoint(x: x, y: point.y + (point.y < 0 ? -line : line)), in: context)
         }
     }
 }

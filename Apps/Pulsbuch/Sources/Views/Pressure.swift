@@ -163,6 +163,8 @@ struct BarSpan: Equatable {
     /// So hoch ist ein Stück in Himbeere mindestens, damit auch ein Wert genau auf der Grenze zu sehen ist. Oben steht es dann auf der
     /// Linie und ragt um diese Höhe darüber hinaus, nie darunter. Das betrifft nur die Zeichnung, nicht den Wert.
     static let least: CGFloat = 3
+    /// Ab dieser Breite trägt das untere Ende in Himbeere einen Pfeil nach oben: Es steht über seiner Grenze, auch wenn es unten sitzt.
+    static let arrowWidth: CGFloat = 8
 
     var top: CGFloat
     /// Vom oberen bis zum unteren Wert.
@@ -218,8 +220,9 @@ struct BarSpan: Equatable {
     var pieces: [Piece] {
         guard isOver else { return [Piece(top: 0, height: height, isOver: false)] }
         let gap = Self.gap(width)
-        // Der untere Endpunkt ist so hoch wie breit. Er endet genau am Wert und ragt nie in den Zielbereich darunter.
-        let point: CGFloat = check.isLowerOver ? min(max(width, minimum), height / 3) : 0
+        // Der untere Endpunkt ist so hoch wie breit, mit Pfeil etwas höher. Er endet genau am Wert und ragt nie in den Zielbereich darunter.
+        let wanted: CGFloat = width >= Self.arrowWidth ? width * 1.35 : width
+        let point: CGFloat = check.isLowerOver ? min(max(wanted, minimum), height / 3) : 0
         let taken: CGFloat = check.isLowerOver ? point + gap : 0
         let excess = max((upperLine ?? top) - top, minimum)
         // Sehr kurzer Strich: Es bleibt immer eine Mitte stehen.
@@ -234,6 +237,16 @@ struct BarSpan: Equatable {
 
     /// Oberkante des unteren Endes in Himbeere, falls es eines gibt.
     var lowerMark: CGFloat? { check.isLowerOver ? pieces.last.map { top + $0.top } : nil }
+
+    /// Platz des Pfeils im unteren Ende in Himbeere, vom linken Rand des Strichs gemessen. `nil`, wo er zu klein wäre; dort bleibt die Farbe.
+    var arrow: CGRect? {
+        guard check.isLowerOver, width >= Self.arrowWidth, let piece = pieces.last, piece.height >= width else { return nil }
+        let size = CGSize(width: width * 0.5, height: width * 0.66)
+        return CGRect(x: (width - size.width) / 2, y: top + piece.top + (piece.height - size.height) / 2 - width * 0.04,
+                      width: size.width, height: size.height)
+    }
+    /// Strichstärke dieses Pfeils.
+    var arrowLine: CGFloat { max(width * 0.1, 1.3) }
 
     /// Die Umrisse der Stücke: außen rund, an der Fuge gerade. Ein niedriges Stück ist flacher gerundet und behält so die volle Breite.
     func outlines(x: CGFloat) -> [(path: CGPath, isOver: Bool)] {
@@ -287,6 +300,10 @@ extension GraphicsContext {
         }
         for piece in span.outlines(x: x) {
             fill(Path(piece.path), with: .color(piece.isOver ? Praxis.over : part.color))
+        }
+        if let place = span.arrow {
+            stroke(Path(ArrowPath.make(place.offsetBy(dx: x, dy: 0))), with: .color(Praxis.paper),
+                   style: StrokeStyle(lineWidth: span.arrowLine, lineCap: .round, lineJoin: .round))
         }
     }
 
@@ -423,10 +440,10 @@ struct GoalLimit: View {
     }
 }
 
-/// Pfeil nach oben: im Kreis neben „Nicht im Ziel“ und neben der Zahl, die es verfehlt.
-private struct ArrowShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
+/// Pfeil nach oben: im Kreis neben „Nicht im Ziel“ und im unteren Strichende, das über seiner Grenze steht. Auch im PDF.
+enum ArrowPath {
+    static func make(_ rect: CGRect) -> CGPath {
+        let path = CGMutablePath()
         path.move(to: CGPoint(x: rect.midX, y: rect.maxY))
         path.addLine(to: CGPoint(x: rect.midX, y: rect.minY))
         path.move(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.45))
@@ -434,6 +451,10 @@ private struct ArrowShape: Shape {
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.45))
         return path
     }
+}
+
+private struct ArrowShape: Shape {
+    func path(in rect: CGRect) -> Path { Path(ArrowPath.make(rect)) }
 }
 
 private struct CheckShape: Shape {
@@ -619,7 +640,7 @@ struct ScaleStroke: View, Animatable {
 }
 
 /// „Heute“ bei normaler Schrift: die zwei Zahlen groß untereinander, dahinter ihr Name, die Einheit einmal, rechts ihr Strich zwischen beiden Grenzen.
-/// Dieselben Plätze wie beim Eintragen. Neben einer Zahl, die nicht im Ziel ist, zeigt ein Pfeil nach oben: Sie ist zu hoch, auch die untere.
+/// Dieselben Plätze wie beim Eintragen. Eine Zahl, die nicht im Ziel ist, steht in Himbeere; wohin sie abweicht, zeigt der Strich daneben.
 struct MeasureFigure: View {
     let mean: Average
     let part: Daypart
@@ -662,13 +683,6 @@ struct MeasureFigure: View {
         let label = Praxis.size(17, max: 21)
         let unit = Praxis.size(15, relativeTo: .footnote, max: 19)
         InkNumber(text, size: size, color: isOver ? Praxis.over : Praxis.ink).offset(y: top)
-        // Auf sehr kleinen iPhones ist über dem Namen kein Platz für den Pfeil, dort bleibt es bei der Farbe.
-        if isOver, digit > label * 0.72 + unit * 1.4 + 18 {
-            ArrowShape()
-                .stroke(Praxis.over, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
-                .frame(width: 13, height: 15)
-                .offset(x: x + 1, y: top + 1)
-        }
         BaseText(text: name, size: label, x: x, baseline: top + digit - (showsUnit ? unit * 1.4 : 0))
         if showsUnit { BaseText(text: "mmHg", size: unit, x: x, baseline: top + digit) }
     }
@@ -901,49 +915,6 @@ struct WeekStrokes: View {
     }
 }
 
-/// Der Wochenring klein auf „Heute“, vom ersten Tag an: je Tag zwei Plätze, morgens und abends, im Uhrzeigersinn wie beim Wochenabschluss
-/// (`WeekRing`). Er zählt nur, was gemessen ist: Eine Messung füllt ihren Platz halb, zwei füllen ihn ganz. Über das Ziel sagt er nichts.
-struct WeekDial: View {
-    let days: [WeekColumn]
-    var side: CGFloat = 44
-
-    /// Wie weit ein Platz gefüllt ist, 0 bis 1.
-    static func filled(_ day: WeekColumn, _ part: Daypart) -> CGFloat {
-        let count = day.readings.filter { $0.daypart == part }.count
-        return CGFloat(min(count, Insights.readingsPerSitting)) / CGFloat(Insights.readingsPerSitting)
-    }
-
-    /// Zwischen zwei Tagen ist die Lücke größer als zwischen Morgen und Abend, in Grad.
-    private static let dayGap = 11.0
-    private static let partGap = 5.0
-
-    var body: some View {
-        Canvas { context, size in
-            let line = side * 0.15
-            let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            let step = 360 / Double(max(days.count, 1))
-            let length = (step - Self.dayGap - Self.partGap) / 2
-            func arc(_ start: Double, _ share: CGFloat) -> Path {
-                var path = Path()
-                // Null Grad liegt rechts, der erste Tag beginnt oben.
-                path.addArc(center: center, radius: (side - line) / 2, startAngle: .degrees(start - 90),
-                            endAngle: .degrees(start - 90 + length * Double(share)), clockwise: false)
-                return path
-            }
-            for (index, day) in days.enumerated() {
-                let first = Double(index) * step + Self.dayGap / 2
-                for (part, start) in [(Daypart.morning, first), (Daypart.evening, first + length + Self.partGap)] {
-                    context.stroke(arc(start, 1), with: .color(Praxis.tick.opacity(0.55)), lineWidth: line)
-                    let share = Self.filled(day, part)
-                    if share > 0 { context.stroke(arc(start, share), with: .color(part.color), lineWidth: line) }
-                }
-            }
-        }
-        .frame(width: side, height: side)
-        .accessibilityHidden(true)
-    }
-}
-
 // MARK: Ein Band über viele Tage
 
 /// Eine Tageszeit über 7, 30, 90 Tage oder länger: je Tag ein Strich. Dieselben Maße auf dem Bildschirm und im PDF.
@@ -1058,8 +1029,9 @@ struct OverKey: View {
     let target: TargetRange
     /// So breit ist die Spalte der Zeichen in den Zeilen darüber, samt ihrem Abstand zum Text; ohne steht das Zeichen dicht am Text.
     var column: (width: CGFloat, spacing: CGFloat)?
-    /// Der Strich wächst mit dem Wort daneben.
-    @ScaledMetric(relativeTo: .footnote) private var mark: CGFloat = 6
+    /// Der Strich wächst mit dem Wort daneben, in einer Spalte bleibt er so breit wie die Zeichen darüber.
+    @ScaledMetric(relativeTo: .footnote) private var scaled: CGFloat = 9
+    private var mark: CGFloat { column.map { min(scaled, $0.width) } ?? scaled }
 
     /// Eine Zahl bricht nie allein um: „ab 85“ bleibt zusammen.
     private var text: String {
@@ -1070,10 +1042,10 @@ struct OverKey: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: column?.spacing ?? 7) {
-            sample.frame(width: mark, height: mark * 5).frame(minWidth: column?.width)
+            sample.frame(width: mark, height: mark * 3.8).frame(width: column?.width)
             Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, mark * 0.7)
+                .padding(.vertical, mark * 0.78)
         }
         .accessibilityElement(children: .combine)
     }
@@ -1100,7 +1072,7 @@ struct PartKey: View {
     }
 }
 
-/// Im Verlauf unter dem Mittel in einer Zeile: „Im Ziel: morgens 5 von 7, abends 5 von 5“, vor jeder Tageszeit ihr Zeichen. Lange Sprachen werden kleiner statt zweizeilig.
+/// Auf „Heute“ unter der Woche und im Verlauf unter dem Mittel in einer Zeile: „Im Ziel: morgens 5 von 7, abends 5 von 5“, vor jeder Tageszeit ihr Zeichen. Lange Sprachen werden kleiner statt zweizeilig.
 struct WeekLine: View {
     let readings: [ReadingValue]
     let target: TargetRange?

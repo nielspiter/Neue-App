@@ -161,6 +161,14 @@ private enum Ink {
             (piece.isOver ? over : UIColor(white: white, alpha: 1)).setFill()
             UIBezierPath(cgPath: piece.path).fill()
         }
+        // Eine Woche hat breite Striche: Dort zeigt auch im PDF ein Pfeil, dass das untere Ende über seiner Grenze steht.
+        guard let place = span.arrow else { return }
+        let arrow = UIBezierPath(cgPath: ArrowPath.make(place.offsetBy(dx: x, dy: 0)))
+        arrow.lineWidth = span.arrowLine
+        arrow.lineCapStyle = .round
+        arrow.lineJoinStyle = .round
+        UIColor.white.setStroke()
+        arrow.stroke()
     }
 }
 

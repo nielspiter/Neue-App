@@ -104,7 +104,7 @@ Eintragen als ein Knopf auf Heute, Einstellungen oben rechts. Verglichen wird nu
 „Nicht im Ziel“), ohne Stufen, Ampel, Lob oder Tadel. Puls ist freiwillig. Leitlinien-Farben und Foto-Ablesen sind nicht gebaut.
 Eine Zeichnung für alles: ein Strich je Tageszeit, auf Heute, beim Eintragen (mit Skala), im Bericht und im PDF. Der Strich endet am unteren Wert,
 darunter steht nichts. Das Ziel sind zwei zarte Flächen, je eine für oben und unten: klare Oberkante = Grenze, nach unten offen. Himbeere ist nur
-ein Ende, das seine Fläche verlässt: oben das Stück über der Grenze, unten der Endpunkt am Wert. Der Bericht zeigt ein Diagramm mit Umschalter morgens/abends, das PDF beide. Heute zeigt den neuesten Strich groß neben seinen zwei Zahlen, darunter die Messwoche, immer als sieben Tage
+ein Ende, das seine Fläche verlässt: oben das Stück über der Grenze, unten der Endpunkt am Wert mit Pfeil nach oben. Der Bericht zeigt ein Diagramm mit Umschalter morgens/abends, das PDF beide. Heute zeigt den neuesten Strich groß neben seinen zwei Zahlen, darunter die Messwoche, immer als sieben Tage
 von links nach rechts mit einer Zeile „Im Ziel: morgens x von y, abends x von y“, die zugleich Legende ist. Den Kreis (`WeekRing`) gibt es nur zum Abschluss der Woche; seine Mitte ist das Gehäuse des Messgeräts aus der Begrüßung. Das PDF ist für
 jeden Zeitraum gratis; die Bezahlseite sagt es.
 

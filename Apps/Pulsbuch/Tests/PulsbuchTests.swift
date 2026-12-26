@@ -567,6 +567,36 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(span(200, 120, nil).pieces.count, 1)
     }
 
+    /// Unten zu hoch: Der Pfeil liegt ganz im unteren Ende in Himbeere. Im Ziel, nur oben darüber oder bei dünnen Strichen gibt es keinen.
+    func testArrowSitsInTheLowerEnd() throws {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        for width in [CGFloat(8), 11, 12, 18, 22, 24, 32] {
+            func span(_ systolic: Int, _ diastolic: Int) -> BarSpan {
+                BarSpan(systolic: systolic, diastolic: diastolic, width: width, target: target) { CGFloat(160 - $0) * 3 }
+            }
+            for over in [span(140, 88), span(133, 85)] {
+                let arrow = try XCTUnwrap(over.arrow)
+                let end = try XCTUnwrap(over.pieces.last)
+                XCTAssertTrue(end.isOver)
+                XCTAssertTrue(CGRect(x: 0, y: over.top + end.top, width: width, height: end.height).contains(arrow), "\(width)")
+            }
+            XCTAssertNil(span(133, 84).arrow)
+            XCTAssertNil(span(140, 84).arrow)
+        }
+        XCTAssertNil(BarSpan(systolic: 140, diastolic: 88, width: 6, target: target) { CGFloat(160 - $0) * 3 }.arrow)
+    }
+
+    /// Im Wochenkreis steht an einem Tag, der das Ziel verfehlt, sein Wert, an allen anderen nur der Name.
+    @MainActor
+    func testRingNamesMissedDays() {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        func missed(_ readings: [ReadingValue]) -> Average? { WeekRing.missed(WeekColumn(day: date(9, 0), readings: readings), target: target) }
+        XCTAssertEqual(missed([r(9, 7, 140, 88), r(9, 19, 128, 79)])?.shown(target).text, "140/88")
+        XCTAssertEqual(missed([r(9, 7, 131, 82), r(9, 19, 133, 85)])?.shown(target).text, "133/85")
+        XCTAssertNil(missed([r(9, 7, 131, 82), r(9, 19, 128, 79)]))
+        XCTAssertNil(missed([]))
+    }
+
     /// Der Strich zeigt nur die Strecke vom oberen bis zum unteren Wert, auch wenn einer nicht im Ziel ist. Darunter steht nichts.
     func testBarSpanEndsAtItsValues() {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
@@ -803,9 +833,6 @@ final class PulsbuchTests: XCTestCase {
         let columns = Insights.weekColumns([r(14, 7, 130, 80), r(14, 8, 130, 80), r(14, 9, 130, 80), r(13, 19, 128, 79), r(13, 13, 128, 79)],
                                            now: date(14, 22), calendar: calendar)
         XCTAssertEqual(Insights.weekCount(columns), 3)
-        // Der kleine Ring auf „Heute“ füllt sich mit genau diesen Messungen.
-        let filled = columns.flatMap { day in [Daypart.morning, .evening].map { WeekDial.filled(day, $0) } }.reduce(0, +)
-        XCTAssertEqual(filled * CGFloat(Insights.readingsPerSitting), 3, accuracy: 0.001)
         XCTAssertEqual(Insights.weekGoal, 28)
         XCTAssertEqual(Insights.firstWeek(now: date(14, 9), calendar: calendar).first?.day, date(14, 0))
     }

@@ -1,10 +1,10 @@
 import SwiftUI
 
 /// Die richtige Messhaltung als freigestelltes Bild: Der Rücken ist angelehnt, beide Füße stehen flach, der Arm liegt auf dem Tisch, die
-/// Manschette sitzt auf Herzhöhe. Beispielbild, mit KI erzeugt; die Frau gibt es nicht. Für VoiceOver bleibt es still, die Haltung steht in Worten daneben.
+/// Manschette sitzt auf Herzhöhe. Der weiche Bodenschatten gehört zum Bild. Beispielbild, mit KI erzeugt; die Frau gibt es nicht. Für VoiceOver bleibt es still, die Haltung steht in Worten daneben.
 struct PostureFigure: View {
     /// Maße der Bilddatei, in denen auch die Punkte unten vermessen sind.
-    static let size = CGSize(width: 834, height: 1006)
+    static let size = CGSize(width: 900, height: 1006)
     let height: CGFloat
 
     var body: some View {
@@ -18,7 +18,7 @@ struct PostureFigure: View {
 /// stehen als Zeilen unter dem Bild, daneben wäre kein Platz.
 struct PostureGuide: View {
     /// Maße, in denen gezeichnet ist: links Platz für einen Hinweis, rechts reicht das Bild bis an den Rand.
-    static let size = CGSize(width: 353, height: 330)
+    static let size = CGSize(width: 353, height: 306)
     let width: CGFloat
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -33,7 +33,7 @@ struct PostureGuide: View {
         /// Spitze des vorderen Schuhs am Boden.
         static let foot = CGPoint(x: 555, y: 962)
         /// So weit reicht die Linie der Füße, kurz vor das Tischbein.
-        static let table = CGPoint(x: 768, y: 962)
+        static let table = CGPoint(x: 806, y: 962)
     }
 
     private static let scale = size.height / PostureFigure.size.height
