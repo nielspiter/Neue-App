@@ -869,6 +869,127 @@ final class WortfangTests: XCTestCase {
         }
     }
 
+    /// Alle Beispielfotos: Lage, Größe und Wort je Ding, dazu die Fotos des Startpakets.
+    private func fotos(_ language: String) throws -> [(id: String, bild: CGSize, words: [WordCard])] {
+        var liste: [(id: String, bild: CGSize, words: [WordCard])] = []
+        for szene in BeispielSzenen.alle {
+            let bild = try XCTUnwrap(BeispielSzenen.foto(szene)).size
+            let words = szene.woerter.compactMap { $0.karte(lernsprache: language, muttersprache: "en", now: date(1)) }
+            liste.append((id: szene.id, bild: bild, words: words))
+        }
+        let pack = try XCTUnwrap(Startpaket.laden())
+        for szene in pack.szenen(lernsprache: language, muttersprache: "en", now: date(1)) {
+            let id = try XCTUnwrap(szene.starterID)
+            let bild = try XCTUnwrap(StartBild.bild(id)).size
+            liste.append((id: "start-" + id, bild: bild, words: szene.words.filter { $0.lage != nil }))
+        }
+        return liste
+    }
+
+    private func flaeche(_ word: WordCard) -> CGRect {
+        let lage = word.lage ?? .zero, umfang = word.umfang
+        return CGRect(x: lage.x - umfang.width / 2, y: lage.y - umfang.height / 2, width: umfang.width, height: umfang.height)
+    }
+
+    /// Runde: Das Lückenschild liegt auf keinem anderen benannten Ding, denn das könnte als Antwort dastehen (Apfel und Milch).
+    /// Ausgenommen ist nur die Ärztin: Sie füllt mit ihrem Tisch das ganze Foto.
+    func testGapNeverCoversAnotherNamedThing() throws {
+        let rahmen = CGSize(width: 402, height: 436)
+        for language in ["it", "de", "fr", "pl"] {
+            for foto in try fotos(language) where foto.id != "start-arzt" {
+                for word in foto.words {
+                    let lage = try XCTUnwrap(word.lage)
+                    let nachbarn = foto.words.filter { $0.id != word.id }.map(flaeche)
+                    let text = word.display.gesetzt
+                    let schriften: [CGFloat] = text.count > 18 ? [17] : [24, 17]
+                    let sicht = Schilder.nahsicht(bild: foto.bild, rahmen: rahmen, lage: lage, umfang: word.umfang, nachbarn: nachbarn, schriften: schriften) { schrift in
+                        [SzenenFoto.mass(text, extra: 0, schrift: schrift), SzenenFoto.mass(text, extra: 24, schrift: schrift)]
+                    }
+                    let name = "\(language) \(foto.id) \(text)"
+                    XCTAssertTrue(sicht.frei, name)
+                    let teil = try XCTUnwrap(Bildfeld.sicht(lage, word.umfang, in: sicht.feld, rahmen: rahmen), name)
+                    let schild = SzenenFoto.mass(text, extra: 0, schrift: sicht.schrift)
+                    let ding = Schilder.Ding(punkt: teil.punkt, groesse: teil.groesse, schild: schild, gefragt: true)
+                    let andere = Bildfeld.sichtbare(nachbarn, in: sicht.feld, rahmen: rahmen)
+                    let platz = try XCTUnwrap(Schilder.anordnen([ding], rahmen: rahmen, andere: andere)[0], name)
+                    for feld in andere where !feld.contains(teil.punkt) { XCTAssertFalse(Schilder.stoesst(platz, feld), name) }
+                }
+            }
+        }
+    }
+
+    /// Ganzes Beispielfoto mit allen Schildern: Keines liegt auf einem anderen benannten Ding.
+    func testLabelsNeverCoverOtherThingsInTheExamplePhotos() throws {
+        let rahmen = CGSize(width: 402, height: 496)
+        for foto in try fotos("it") where !foto.id.hasPrefix("start-") {
+            let schilder = Schild.aus(foto.words) { _ in .wort }
+            let feld = Ausschnitt.alle.feld(bild: foto.bild, rahmen: rahmen, schilder: schilder)
+            var dinge: [Schilder.Ding] = []
+            var andere: [CGRect] = []
+            for schild in schilder {
+                if let teil = Bildfeld.sicht(schild.lage, schild.umfang, in: feld, rahmen: rahmen) {
+                    let mass = SzenenFoto.mass(schild.text, extra: 0, schrift: 16)
+                    dinge.append(Schilder.Ding(punkt: teil.punkt, groesse: teil.groesse, schild: mass, gefragt: false))
+                } else {
+                    andere += Bildfeld.sichtbare([schild.feld], in: feld, rahmen: rahmen)
+                }
+            }
+            let plaetze = Schilder.anordnen(dinge, rahmen: rahmen, andere: andere)
+            for i in dinge.indices {
+                let platz = try XCTUnwrap(plaetze[i], foto.id)
+                for verboten in Schilder.tabu(i, dinge, andere: andere, rahmen: rahmen) {
+                    XCTAssertFalse(Schilder.stoesst(platz, verboten), "\(foto.id) \(i)")
+                }
+            }
+        }
+    }
+
+    /// Kleine Bilder zeigen das ganze Ding, nicht nur seine Mitte (Mülleimer).
+    func testSmallPictureShowsTheWholeThing() throws {
+        let seite: CGFloat = 50
+        for foto in try fotos("it") {
+            for word in foto.words {
+                let lage = try XCTUnwrap(word.lage)
+                let feld = DingBild.feld(bild: foto.bild, lage: lage, umfang: word.umfang, seite: seite)
+                let ganz = flaeche(word).intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+                let links = feld.minX + ganz.minX * feld.width, rechts = feld.minX + ganz.maxX * feld.width
+                let oben = feld.minY + ganz.minY * feld.height, unten = feld.minY + ganz.maxY * feld.height
+                XCTAssertGreaterThanOrEqual(min(links, oben), -0.5, "\(foto.id) \(word.display)")
+                XCTAssertLessThanOrEqual(max(rechts, unten), seite + 0.5, "\(foto.id) \(word.display)")
+            }
+        }
+    }
+
+    /// Ein leerer Himmel steht nie vorn auf einem Stapel, wenn ein anderes Wort etwas zeigt.
+    func testStackPictureIsNotAnEmptySurface() throws {
+        var bilder: [UUID: UIImage] = [:]
+        var words: [String: WordCard] = [:]
+        for szene in BeispielSzenen.alle {
+            let bild = try XCTUnwrap(BeispielSzenen.foto(szene))
+            for wort in szene.woerter {
+                let karte = try XCTUnwrap(wort.karte(lernsprache: "it", muttersprache: "de", now: date(1)))
+                words[wort.id] = karte
+                bilder[karte.id] = bild
+            }
+        }
+        let himmel = try XCTUnwrap(words["cielo"]), butter = try XCTUnwrap(words["burro"])
+        XCTAssertEqual(Bildkontrast.vorn([himmel, butter]) { bilder[$0.id] }?.id, butter.id)
+        XCTAssertEqual(Bildkontrast.vorn([himmel]) { bilder[$0.id] }?.id, himmel.id, "Lieber dieses Bild als keines")
+        XCTAssertNil(Bildkontrast.vorn([]) { bilder[$0.id] })
+    }
+
+    /// Abschluss: Das Hundefoto (716 Bildpunkte breit) steht nicht im breiten Feld und wird nicht über seine Schärfe vergrößert.
+    func testFinishPicturesStaySharp() {
+        let a = card("collare"), b = card("arancia"), c = card("formaggio")
+        let breiten: [UUID: CGFloat] = [a.id: 716, b.id: 900, c.id: 1365]
+        let sortiert = RundenAbschluss.schaerfstesZuerst([a, b, c]) { breiten[$0.id] ?? 0 }
+        XCTAssertEqual(sortiert.map(\.id), [c.id, a.id, b.id])
+        let bild = CGSize(width: 716, height: 884), rahmen = CGSize(width: 200, height: 220)
+        let grenze = Bildfeld.scharf(bild: bild, rahmen: rahmen)
+        let feld = Bildfeld.feld(bild: bild, rahmen: rahmen, auf: CGPoint(x: 0.56, y: 0.349), umfang: CGSize(width: 0.24, height: 0.085), hoechstens: grenze)
+        XCTAssertLessThanOrEqual(feld.width * 3 / bild.width, 1.26)
+    }
+
     /// Füllt ein Ding einen flachen Rahmen, gibt es trotzdem ein Schild, und seine Mitte bleibt frei.
     func testHugeThingStillGetsALabel() throws {
         let rahmen = CGSize(width: 393, height: 190)

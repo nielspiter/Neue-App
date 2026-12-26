@@ -40,6 +40,13 @@ struct TodayView: View {
                                    maxHeight: min(gross ? 340 : .infinity, hoechstens))
                     }
                     if gross {
+                        // Ohne eigenen Namen läse sich die erste Zeile der Liste („Im Park, 3 fehlen“) als Unterschrift des Gartens.
+                        if let vorn {
+                            zeile(vorn, aktiv: true, stand: stand)
+                                .accessibilityElement(children: .combine)
+                                .padding(.horizontal, Stil.rand)
+                                .padding(.top, 10)
+                        }
                         knopf(stand).padding(.horizontal, Stil.rand).padding(.top, 14)
                         zeilen(runde, vorn: vorn, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 10)
                         ruhe(stand).padding(.horizontal, Stil.rand)
@@ -106,12 +113,13 @@ struct TodayView: View {
         // Jede Lücke trägt ihr rotes Schild, bekannte Wörter stehen weiß daneben.
         // Größte Schrift: nur die Lücken, sonst bliebe vom Foto nichts übrig.
         let gezeigte = szene.words.filter { !gross || stand.fehlt.contains($0.id) }
+        let nachbarn = szene.nachbarn(ohne: Set(gezeigte.map(\.id)))
         let teile = Schild.aus(gezeigte) { stand.fehlt.contains($0.id) ? .leer : .wort }
         // Fehlende Wörter ohne Ding im Foto („morgen“) oder außerhalb des Ausschnitts zählt „+1 außerhalb“ mit: Bild und Zahl passen zusammen.
         let ohneDing = szene.words.filter { stand.fehlt.contains($0.id) && $0.lage == nil }.count
         let zahl = fehlen > 0 ? TN("scene.missing", fehlen) : TN("scene.words", szene.words.count)
         return SzenenFoto(bild: store.bild(for: szene), schilder: teile, ausschnitt: .alle,
-                          schrift: Schildschrift.groesse(schriftgroesse), frei: szene.freieStellen, aussen: .fehlende,
+                          schrift: Schildschrift.groesse(schriftgroesse), frei: szene.freieStellen, nachbarn: nachbarn, aussen: .fehlende,
                           ohneDing: ohneDing, ansage: szene.displayTitle + ", " + zahl,
                           onTipp: { tippe($0, szene: szene, stand: stand) })
         .onTapGesture { onOpenScene(szene) }
@@ -207,26 +215,32 @@ struct TodayView: View {
         .accessibilityAddTraits(aktiv ? .isSelected : [])
     }
 
-    /// Größte Schrift: die Fotos der Runde als Zeilen.
+    /// Name des Fotos und seine fehlenden Wörter in großer Schrift, bei Platzmangel untereinander.
+    private func zeile(_ szene: SceneEntry, aktiv: Bool, stand: Tagesstand) -> some View {
+        let fehlen = stand.fehlen(in: szene)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                name(szene, aktiv: aktiv).fixedSize()
+                Spacer(minLength: 0)
+                if fehlen > 0 { Text(TN("scene.missing", fehlen)).schrift(.text).foregroundStyle(Stil.fehltText).fixedSize() }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                name(szene, aktiv: aktiv)
+                if fehlen > 0 { Text(TN("scene.missing", fehlen)).schrift(.text).foregroundStyle(Stil.fehltText) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// Größte Schrift: die übrigen Fotos der Runde als Zeilen. Das Foto oben trägt seinen Namen direkt darunter.
     private func zeilen(_ runde: [SceneEntry], vorn: SceneEntry?, stand: Tagesstand) -> some View {
         VStack(spacing: 0) {
-            ForEach(runde) { szene in
+            ForEach(runde.filter { $0.id != vorn?.id }) { szene in
                 Button { waehle(szene) } label: {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 12) {
-                            name(szene, aktiv: szene.id == vorn?.id).fixedSize()
-                            Spacer(minLength: 0)
-                            Text(TN("scene.missing", stand.fehlen(in: szene))).schrift(.text).foregroundStyle(Stil.fehltText).fixedSize()
-                        }
-                        VStack(alignment: .leading, spacing: 2) {
-                            name(szene, aktiv: szene.id == vorn?.id)
-                            Text(TN("scene.missing", stand.fehlen(in: szene))).schrift(.text).foregroundStyle(Stil.fehltText)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .padding(.vertical, 12)
-                    .overlay(alignment: .top) { Haarlinie() }
-                    .contentShape(Rectangle())
+                    zeile(szene, aktiv: false, stand: stand)
+                        .padding(.vertical, 12)
+                        .overlay(alignment: .top) { Haarlinie() }
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }

@@ -339,8 +339,18 @@ struct RundenAbschluss: View {
         return [Array(words.prefix(oben)), Array(words.dropFirst(oben))]
     }
 
+    /// Bei drei Wörtern steht das erste über die ganze Breite: das aus dem Foto mit den meisten Bildpunkten, damit es scharf ist.
+    nonisolated static func schaerfstesZuerst(_ words: [WordCard], breite: (WordCard) -> CGFloat) -> [WordCard] {
+        guard words.count == 3 else { return words }
+        let breiten = words.map(breite)
+        guard let groesste = breiten.max(), let stelle = breiten.firstIndex(of: groesste), stelle > 0 else { return words }
+        var liste = words
+        let vorn = liste.remove(at: stelle)
+        return [vorn] + liste
+    }
+
     private var mosaik: some View {
-        let reihen = Self.reihen(stuecke)
+        let reihen = Self.reihen(Self.schaerfstesZuerst(stuecke) { store.bild(word: $0)?.size.width ?? 0 })
         return VStack(spacing: 3) {
             ForEach(reihen.indices, id: \.self) { index in
                 HStack(spacing: 3) {
@@ -354,7 +364,8 @@ struct RundenAbschluss: View {
         let lage = word.lage ?? CGPoint(x: 0.5, y: 0.5)
         let schilder = Schild.aus([word]) { _ in .richtig }
         return SzenenFoto(bild: store.bild(word: word), schilder: schilder, ausschnitt: .ding(lage, word.umfang),
-                          schrift: Schildschrift.groesse(schriftgroesse), ansage: word.display)
+                          schrift: Schildschrift.groesse(schriftgroesse), nachbarn: store.nachbarn(word: word), scharf: true,
+                          ansage: word.display)
     }
 
     /// Alle Wörter tragen ihr Schild; in der größten Schrift steht das Foto allein, denn Punkte ohne Wort sagen nichts.
@@ -428,6 +439,7 @@ struct AufgabenGeruest<Oben: View, Unten: View>: View {
     var gross = false
     @ViewBuilder let inhalt: Oben
     @ViewBuilder let fuss: Unten
+    @Environment(WortSpeicher.self) private var store
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
@@ -436,7 +448,8 @@ struct AufgabenGeruest<Oben: View, Unten: View>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if let bild, let lage = word.lage {
                         SzenenFoto(bild: bild, schilder: Schild.aus([word]) { _ in zustand }, ausschnitt: .ding(lage, word.umfang),
-                                   schrift: word.display.count > 18 ? 17 : 24, punkt: 12, ansage: ansage)
+                                   schrift: word.display.count > 18 ? 17 : 24, punkt: 12,
+                                   nachbarn: store.nachbarn(word: word), ansage: ansage)
                             .frame(height: hoehe(geo.size.height))
                     }
                     inhalt

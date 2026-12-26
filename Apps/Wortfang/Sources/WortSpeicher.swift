@@ -110,6 +110,9 @@ final class WortSpeicher {
     /// Bild der Szene, aus der ein Wort stammt.
     func bild(word: WordCard) -> UIImage? { scene(containing: word.id).flatMap { bild(for: $0) } }
 
+    /// Andere benannte Dinge im Foto dieses Worts.
+    func nachbarn(word: WordCard) -> [CGRect] { scene(containing: word.id)?.nachbarn(ohne: [word.id]) ?? [] }
+
     // MARK: Ändern
 
     /// Startpaket für die Lernsprache einmal anlegen (ohne vorhandene Szenen anzufassen).

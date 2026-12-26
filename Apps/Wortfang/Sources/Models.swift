@@ -121,6 +121,15 @@ struct SceneEntry: Codable, Identifiable, Hashable {
         (frei ?? []).filter { $0.count == 4 }.map { CGRect(x: $0[0], y: $0[1], width: $0[2], height: $0[3]) }
     }
 
+    /// Flächen der übrigen benannten Dinge im Foto (Anteile 0…1): Ein Schild soll sie nicht verdecken.
+    func nachbarn(ohne gezeigt: Set<UUID>) -> [CGRect] {
+        words.compactMap { word -> CGRect? in
+            guard !gezeigt.contains(word.id), let lage = word.lage else { return nil }
+            let umfang = word.umfang
+            return CGRect(x: lage.x - umfang.width / 2, y: lage.y - umfang.height / 2, width: umfang.width, height: umfang.height)
+        }
+    }
+
     var isStarter: Bool { starterID != nil }
 
     /// Titel in der Sprache der App.

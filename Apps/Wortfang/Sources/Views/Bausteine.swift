@@ -19,6 +19,7 @@ struct WortBild: View {
 struct MerkStapel: View {
     let stapel: [[WordCard]]
     let onStapel: (Int) -> Void
+    @Environment(WortSpeicher.self) private var store
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
@@ -93,7 +94,8 @@ struct MerkStapel: View {
 
     private func bild(_ index: Int) -> some View {
         let woerter = stapel[index]
-        let vorn = woerter.first { $0.lage != nil }
+        // Ein Bild, auf dem etwas zu sehen ist: nicht nur Himmel.
+        let vorn = Bildkontrast.vorn(woerter) { store.bild(word: $0) }
         return ZStack(alignment: .top) {
             if woerter.count > 2 {
                 RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Stil.rahmen).frame(width: 42, height: 20)
