@@ -73,6 +73,13 @@
 
 "detail.date" = "Vérifié le %@";
 "detail.delete.title" = "Supprimer cette vérification ?";
+"detail.delete.only" = "Supprimer seulement cette vérification";
+"detail.delete.message.one" = "La vérification est supprimée avec sa photo.";
+"detail.delete.message" = "Vérifications plus anciennes de ce produit : %d. Elles restent si tu supprimes seulement celle-ci.";
+"shelf.delete.title" = "Supprimer ce produit ?";
+"shelf.delete.message.one" = "La vérification est supprimée avec sa photo.";
+"shelf.delete.message" = "Toutes les vérifications de ce produit sont supprimées avec leurs photos : %d.";
+"shelf.delete.all" = "Tout supprimer (%d)";
 "detail.old" = "Cette vérification date de plus de trois mois. Vérifie à nouveau.";
 
 "favorite.add" = "Ajouter aux favoris";
@@ -170,7 +177,7 @@
 
 "profile.allergens.footer" = "Les 14 allergènes majeurs à déclarer dans l’UE. Lettres comme sur beaucoup de cartes.";
 "profile.custom.add" = "Ajouter";
-"profile.custom.footer" = "Spurenfrei les recherche aussi. Balaie vers la gauche pour supprimer.";
+"profile.custom.footer" = "Spurenfrei les recherche aussi, y compris dans des mots plus longs et au pluriel. Balaie vers la gauche pour supprimer.";
 "profile.custom.placeholder" = "p. ex. kiwi, fraise, ail";
 "profile.group.add" = "Ajouter %@";
 "profile.people.footer" = "Chaque vérification vaut pour tout le monde. En haut de l’app, tu choisis pour qui tu regardes. Balaie vers la gauche pour supprimer.";

@@ -73,6 +73,13 @@
 
 "detail.date" = "Checked on %@";
 "detail.delete.title" = "Delete this check?";
+"detail.delete.only" = "Delete only this check";
+"detail.delete.message.one" = "The check is deleted with its photo.";
+"detail.delete.message" = "Older checks of this product: %d. They stay if you delete only this one.";
+"shelf.delete.title" = "Delete this product?";
+"shelf.delete.message.one" = "The check is deleted with its photo.";
+"shelf.delete.message" = "All checks of this product are deleted with their photos: %d.";
+"shelf.delete.all" = "Delete all (%d)";
 "detail.old" = "This check is older than three months. Please check again.";
 
 "favorite.add" = "Add to saved list";
@@ -170,7 +177,7 @@
 
 "profile.allergens.footer" = "The 14 major allergens that must be labelled in the EU. Letters as used on many menus.";
 "profile.custom.add" = "Add";
-"profile.custom.footer" = "Spurenfrei looks for these too. Swipe left to delete.";
+"profile.custom.footer" = "Spurenfrei looks for these too, also inside longer words and in the plural. Swipe left to delete.";
 "profile.custom.placeholder" = "e.g. kiwi, strawberry, garlic";
 "profile.group.add" = "Add %@";
 "profile.people.footer" = "Every check applies to everyone. At the top of the app you choose who you are looking at. Swipe left to delete.";

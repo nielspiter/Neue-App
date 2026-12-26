@@ -51,20 +51,29 @@ enum RecheckReminder {
             let due = calendar.date(byAdding: .day, value: ShelfInsights.recheckDays, to: check.date) ?? check.date
             items.append((check, at(hour, on: max(due, tomorrow), calendar), key))
         }
-        // Alles, was morgen kommt, in einer Sammel-Mitteilung statt vieler einzelner.
-        let overdue = items.filter { calendar.isDate($0.1, inSameDayAs: tomorrow) }
+        // Alles, was am selben Tag kommt, in einer Sammel-Mitteilung statt vieler einzelner. Verglichen wird mit dem
+        // geplanten Tag, nicht mit "morgen": Nach Mitternacht liegt eine schon geplante Sammel-Mitteilung auf "heute"
+        // und darf nicht in Einzelmitteilungen zerfallen (Lauf 3, G6).
+        let days = Dictionary(grouping: items) { calendar.startOfDay(for: $0.1) }
         var out: [Plan] = []
-        if overdue.count > 1 {
-            out.append(Plan(id: idPrefix + "overdue", title: T("reminder.title"),
-                            body: T("reminder.body.many", overdue.count), date: at(hour, on: tomorrow, calendar),
-                            keys: overdue.map { $0.2 }))
+        var firstGroup = true
+        for day in days.keys.sorted() {
+            guard let group = days[day] else { continue }
+            if group.count > 1 {
+                let date = group.map { $0.1 }.min() ?? at(hour, on: day, calendar)
+                // Die erste Sammel-Mitteilung behält ihre bisherige Kennung, weitere Tage bekommen das Datum dazu.
+                let id = firstGroup ? idPrefix + "overdue" : idPrefix + "overdue." + String(Int(day.timeIntervalSince1970))
+                firstGroup = false
+                out.append(Plan(id: id, title: T("reminder.title"), body: T("reminder.body.many", group.count), date: date,
+                                keys: group.map { $0.2 }.sorted()))
+            } else {
+                for (check, date, key) in group {
+                    out.append(Plan(id: idPrefix + check.productKey, title: T("reminder.title"),
+                                    body: T("reminder.body.one", check.productName), date: date, keys: [key]))
+                }
+            }
         }
-        let singles = overdue.count > 1 ? items.filter { !calendar.isDate($0.1, inSameDayAs: tomorrow) } : items
-        for (check, date, key) in singles.sorted(by: { $0.1 < $1.1 }) {
-            out.append(Plan(id: idPrefix + check.productKey, title: T("reminder.title"),
-                            body: T("reminder.body.one", check.productName), date: date, keys: [key]))
-        }
-        return Array(out.prefix(maxPlanned))
+        return Array(out.sorted { $0.date < $1.date }.prefix(maxPlanned))
     }
 
     /// Merkliste nach dem Planen: geplante Prüfungen mit ihrem Zeitpunkt; gemeldete bleiben, solange es die Prüfung gibt.
@@ -121,22 +130,57 @@ enum RecheckReminder {
         }
     }
 
+    /// Gleicht Schalter und Erlaubnis ab: beim Start der App, bei jeder Rückkehr in die App und im Profil (Lauf 3, G7).
+    /// Plant neu, wenn sich der Schalter dadurch ändert. Gibt zurück, ob iOS Mitteilungen verbietet.
+    @MainActor
+    @discardableResult
+    static func syncPermission(checks: [Check]) async -> Bool {
+        let state = await permission()
+        let defaults = UserDefaults.standard
+        let wasOn = defaults.bool(forKey: enabledKey)
+        let next = synced(enabled: wasOn, paused: defaults.bool(forKey: pausedKey), permission: state)
+        defaults.set(next.enabled, forKey: enabledKey)
+        defaults.set(next.paused, forKey: pausedKey)
+        if next.enabled != wasOn { reschedule(checks: checks) }
+        return next.denied
+    }
+
     // MARK: Planen
 
-    /// Plant alle Mitteilungen neu (oder entfernt sie nur, wenn ausgeschaltet).
+    /// Was nach dem Planen als gemeldet gilt (Lauf 3, G7). `nil` = Merkliste löschen (ausgeschaltet).
+    /// Verbietet iOS Mitteilungen, kommt keine an: Dann wird nichts Neues vermerkt, und schon geplante, noch nicht
+    /// fällige Einträge fallen heraus (ihre Mitteilungen werden entfernt). Gemeldete aus der Vergangenheit bleiben.
+    static func announcedToStore(stored: [String: Date], updated: [String: Date], enabled: Bool, allowed: Bool,
+                                 now: Date = .now) -> [String: Date]? {
+        guard enabled else { return nil }
+        guard allowed else { return stored.filter { $0.value <= now } }
+        return updated
+    }
+
+    /// Plant alle Mitteilungen neu (oder entfernt sie nur, wenn ausgeschaltet oder von iOS verboten).
     @MainActor
     static func reschedule(checks: [Check]) {
-        let defaults = UserDefaults.standard
-        let stored = (defaults.dictionary(forKey: announcedKey) as? [String: Double] ?? [:])
+        let stored = (UserDefaults.standard.dictionary(forKey: announcedKey) as? [String: Double] ?? [:])
             .mapValues { Date(timeIntervalSince1970: $0) }
-        let planned = isEnabled ? plans(for: checks, announced: stored) : []
-        if isEnabled {
-            let updated = updatedAnnounced(stored, plans: planned, checks: checks)
-            defaults.set(updated.mapValues { $0.timeIntervalSince1970 }, forKey: announcedKey)
-        } else {
-            // Ausgeschaltet: nichts gilt als gemeldet, beim Wiedereinschalten wird neu geplant.
-            defaults.removeObject(forKey: announcedKey)
+        let enabled = isEnabled
+        let planned = enabled ? plans(for: checks, announced: stored) : []
+        let updated = enabled ? updatedAnnounced(stored, plans: planned, checks: checks) : [:]
+        Task { @MainActor in
+            var allowed = false
+            if enabled { allowed = await permission() == .allowed }
+            let defaults = UserDefaults.standard
+            if let store = announcedToStore(stored: stored, updated: updated, enabled: enabled, allowed: allowed) {
+                defaults.set(store.mapValues { $0.timeIntervalSince1970 }, forKey: announcedKey)
+            } else {
+                // Ausgeschaltet: nichts gilt als gemeldet, beim Wiedereinschalten wird neu geplant.
+                defaults.removeObject(forKey: announcedKey)
+            }
+            schedule(allowed ? planned : [])
         }
+    }
+
+    /// Ersetzt die geplanten Mitteilungen dieser App durch `planned`.
+    private static func schedule(_ planned: [Plan]) {
         let center = UNUserNotificationCenter.current()
         center.getPendingNotificationRequests { pending in
             let old = pending.map(\.identifier).filter { $0.hasPrefix(idPrefix) }

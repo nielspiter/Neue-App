@@ -6,6 +6,7 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab = "check"
     @State private var showScan = false
     /// Gewählte Art: Zutatenliste, Gericht oder Speisekarte. Geht als Hinweis an die KI (Datenblatt in APP.md).
@@ -58,11 +59,21 @@ struct RootView: View {
         }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: checks.count, initial: true) { RecheckReminder.reschedule(checks: checks) }
+        // Erlaubnis für Mitteilungen schon beim Start und bei jeder Rückkehr abgleichen, nicht erst im Profil (G7).
+        .task { await syncReminder() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await syncReminder() } }
+        }
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
             scan(.label)
         }
+    }
+
+    @MainActor
+    private func syncReminder() async {
+        await RecheckReminder.syncPermission(checks: checks)
     }
 
     private func scan(_ mode: CheckKind) {

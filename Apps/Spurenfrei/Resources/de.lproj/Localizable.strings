@@ -73,6 +73,13 @@
 
 "detail.date" = "Geprüft am %@";
 "detail.delete.title" = "Diese Prüfung löschen?";
+"detail.delete.only" = "Nur diese Prüfung löschen";
+"detail.delete.message.one" = "Die Prüfung wird mit ihrem Foto gelöscht.";
+"detail.delete.message" = "Ältere Prüfungen dieses Produkts: %d. Sie bleiben, wenn du nur diese löschst.";
+"shelf.delete.title" = "Dieses Produkt löschen?";
+"shelf.delete.message.one" = "Die Prüfung wird mit ihrem Foto gelöscht.";
+"shelf.delete.message" = "Alle Prüfungen dieses Produkts werden mit ihren Fotos gelöscht: %d.";
+"shelf.delete.all" = "Alle löschen (%d)";
 "detail.old" = "Diese Prüfung ist älter als drei Monate. Bitte erneut prüfen.";
 
 "favorite.add" = "Auf die Merkliste";
@@ -170,7 +177,7 @@
 
 "profile.allergens.footer" = "Die 14 Hauptallergene, die in der EU gekennzeichnet werden müssen. Buchstaben wie auf vielen Speisekarten.";
 "profile.custom.add" = "Hinzufügen";
-"profile.custom.footer" = "Spurenfrei sucht auch danach. Zum Löschen nach links wischen.";
+"profile.custom.footer" = "Spurenfrei sucht auch danach, auch in längeren Wörtern wie „Röstzwiebeln“ und in der Mehrzahl. Zum Löschen nach links wischen.";
 "profile.custom.placeholder" = "z. B. Kiwi, Erdbeere, Knoblauch";
 "profile.group.add" = "%@ hinzufügen";
 "profile.people.footer" = "Jede Prüfung gilt für alle Personen. Oben in der App wählst du, für wen du gerade schaust. Zum Löschen nach links wischen.";

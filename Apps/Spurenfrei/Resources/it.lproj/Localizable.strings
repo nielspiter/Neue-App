@@ -73,6 +73,13 @@
 
 "detail.date" = "Controllato il %@";
 "detail.delete.title" = "Eliminare questo controllo?";
+"detail.delete.only" = "Elimina solo questo controllo";
+"detail.delete.message.one" = "Il controllo viene eliminato con la sua foto.";
+"detail.delete.message" = "Controlli precedenti di questo prodotto: %d. Restano se elimini solo questo.";
+"shelf.delete.title" = "Eliminare questo prodotto?";
+"shelf.delete.message.one" = "Il controllo viene eliminato con la sua foto.";
+"shelf.delete.message" = "Tutti i controlli di questo prodotto vengono eliminati con le foto: %d.";
+"shelf.delete.all" = "Elimina tutti (%d)";
 "detail.old" = "Questo controllo ha più di tre mesi. Ricontrolla.";
 
 "favorite.add" = "Aggiungi ai salvati";
@@ -170,7 +177,7 @@
 
 "profile.allergens.footer" = "I 14 allergeni principali da dichiarare nell’UE. Lettere come in molti menù.";
 "profile.custom.add" = "Aggiungi";
-"profile.custom.footer" = "Spurenfrei cerca anche queste. Scorri a sinistra per eliminare.";
+"profile.custom.footer" = "Spurenfrei cerca anche queste, anche dentro parole più lunghe e al plurale. Scorri a sinistra per eliminare.";
 "profile.custom.placeholder" = "es. kiwi, fragola, aglio";
 "profile.group.add" = "Aggiungi %@";
 "profile.people.footer" = "Ogni controllo vale per tutti. In alto nell’app scegli per chi stai guardando. Scorri a sinistra per eliminare.";

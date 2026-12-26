@@ -78,13 +78,7 @@ struct ProfileScreen: View {
     /// Der Wunsch bleibt gemerkt: Erlaubt man Mitteilungen wieder, ist die Erinnerung von selbst wieder an.
     @MainActor
     private func syncReminderPermission() async {
-        let state = await RecheckReminder.permission()
-        let next = RecheckReminder.synced(enabled: reminderOn, paused: reminderPaused, permission: state)
-        let changed = next.enabled != reminderOn
-        reminderOn = next.enabled
-        reminderPaused = next.paused
-        if changed { RecheckReminder.reschedule(checks: checks) }
-        reminderDenied = next.denied
+        reminderDenied = await RecheckReminder.syncPermission(checks: checks)
     }
 
     private func summary(_ profile: AllergyProfile) -> String {
@@ -209,7 +203,8 @@ struct PersonEditor: View {
             Section {
                 Picker(T("profile.severity"), selection: $profile.severity) {
                     ForEach(Severity.allCases) { severity in
-                        Label(severity.title, systemImage: severity.symbol).tag(severity)
+                        // Nur Text, ohne Symbole (D10).
+                        Text(severity.title).tag(severity)
                     }
                 }
             } header: {

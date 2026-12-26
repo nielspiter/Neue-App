@@ -12,6 +12,9 @@ import PhotoCore
 enum AllergenTable {
     static let stand = "26.12.2026"
 
+    /// Milchschokolade bleibt Milch, auch hinter einem Pflanzendrink ("Reismilchschokolade", "coconut milk chocolate").
+    static let milkChocolate = ["Milchschokolade", "Milchschoko", "milk chocolate", "milk choc"]
+
     struct Entry {
         /// Treffer irgendwo im Wort (deutsche Zusammensetzungen wie "Vollmilchpulver").
         var anywhere: [String] = []
@@ -23,10 +26,13 @@ enum AllergenTable {
         var unsure: [String] = []
         /// Wird vorher entfernt, weil es trotz ähnlichem Namen nicht dazugehört (z. B. Kokosmilch, Buchweizen).
         var excluded: [String] = []
+        /// Gilt trotz Ausnahme, innerhalb einer Zutat bis zum nächsten Komma oder zur nächsten Klammer: In
+        /// "Kokosmilchschokolade" deckt die Ausnahme "Kokosmilch" die Milchschokolade nicht ab (Lauf 3, G2).
+        var overrides: [String] = []
 
         func adding(_ other: Entry) -> Entry {
             Entry(anywhere: anywhere + other.anywhere, wordStart: wordStart + other.wordStart, exact: exact + other.exact,
-                  unsure: unsure + other.unsure, excluded: excluded + other.excluded)
+                  unsure: unsure + other.unsure, excluded: excluded + other.excluded, overrides: overrides + other.overrides)
         }
     }
 
@@ -34,25 +40,36 @@ enum AllergenTable {
         .gluten: Entry(
             anywhere: ["weizen", "roggen", "gerste", "hafer", "dinkel", "kamut", "emmer", "einkorn", "grünkern", "triticale",
                        "gluten", "grieß", "griess", "couscous", "bulgur", "malz", "seitan", "paniermehl", "semmelbrösel",
-                       "graupen", "freekeh"],
+                       "graupen", "freekeh",
+                       // Lauf 3 (G3): Brot nur als ganzes Wort oder in sicheren Zusammensetzungen, nicht "Brotaufstrich".
+                       "zwieback", "crouton", "weißbrot", "weissbrot", "toastbrot", "fladenbrot", "knäckebrot", "brötchen",
+                       "brotkrume", "brotbrösel", "brotwürfel", "vollkornbrot", "mischbrot", "sauerteigbrot", "bauernbrot",
+                       "graubrot", "schwarzbrot"],
             wordStart: ["wheat", "rye", "barley", "oats", "oatmeal", "oat flour", "oat flakes", "spelt", "semolina", "malt",
                         "durum", "farro", "bulgur", "couscous", "breadcrumb"],
-            exact: ["oat"],
+            exact: ["oat", "brot", "brote", "bread"],
             // Grieß aus Mais, Reis oder Hirse ist glutenfrei; Emmentaler ist Käse, kein Emmer; Maltit ist ein Zuckeraustauschstoff.
-            excluded: ["buchweizen", "buckwheat", "glutenfrei", "gluten free", "maltodextrin", "maltose", "malzzucker frei",
+            // Reihenfolge zählt: "glutenfreies Brot" muss vor "glutenfrei" entfernt werden.
+            excluded: ["glutenfreies brot", "glutenfreiem brot", "glutenfreie brote", "gluten free bread", "brotgewürz",
+                       "bread spice", "breadfruit", "bread spread",
+                       "buchweizen", "buckwheat", "glutenfrei", "gluten free", "maltodextrin", "maltose", "malzzucker frei",
                        "maisgrieß", "maisgriess", "reisgrieß", "reisgriess", "hirsegrieß", "hirsegriess",
-                       "emmentaler", "emmental", "maltitol", "maltit"]
+                       "emmentaler", "emmental", "maltitol", "maltit",
+                       // Lauf 3 (G4): Schmalz ist Fett, kein Malz; "feinkörnig" enthält kein Einkorn.
+                       "schmalz", "feinkörnig", "feinkoernig"]
         ),
         .crustaceans: Entry(
             anywhere: ["garnele", "krabbe", "krebs", "hummer", "languste", "scampi", "shrimp", "crevette", "flusskrebs", "krill",
-                       "schalentier"],
-            wordStart: ["prawn", "shrimp", "crab", "lobster", "crayfish", "langoustine", "krill", "crustacean", "shellfish"]
+                       "schalentier", "kaisergranat"],
+            wordStart: ["prawn", "shrimp", "crab", "lobster", "crayfish", "langoustine", "krill", "crustacean", "shellfish"],
+            // Lauf 3 (G4): Zierapfel.
+            excluded: ["crab apple", "crabapple"]
         ),
         .eggs: Entry(
             anywhere: ["eier", "eigelb", "eidotter", "eiklar", "eipulver", "vollei", "hühnerei", "ovalbumin", "lysozym", "mayonnaise",
-                       "trockenei", "flüssigei", "frischei", "eischnee", "eiprodukt", "rührei", "baiser"],
-            wordStart: ["egg", "albumen", "albumin", "ovalbumin", "lysozyme", "mayonnaise"],
-            exact: ["ei"],
+                       "trockenei", "flüssigei", "frischei", "eischnee", "eiprodukt", "rührei", "baiser", "eischaum", "aioli"],
+            wordStart: ["egg", "albumen", "albumin", "ovalbumin", "lysozyme", "mayonnaise", "meringue"],
+            exact: ["ei", "mayo"],
             // "Eiweiß" allein kann Hühnereiweiß oder allgemein Protein heißen.
             // Schweizer Schreibung mit ss.
             unsure: ["eiweiß", "eiweiss"],
@@ -60,17 +77,25 @@ enum AllergenTable {
                        "reiseiweiß", "milcheiweiss", "molkeneiweiss", "sojaeiweiss", "weizeneiweiss", "erbseneiweiss",
                        "pflanzeneiweiss", "reiseiweiss", "eggplant",
                        // Milcheiweiß, kein Hühnerei.
-                       "lactalbumin", "laktalbumin", "milchalbumin"]
+                       "lactalbumin", "laktalbumin", "milchalbumin",
+                       // Lauf 3 (G4): Eierschwammerl und Eierschwämme sind Pfifferlinge; vegane Mayo ist ohne Ei.
+                       "eierschwamm", "vegan mayo", "vegane mayo", "mayo vegan"]
         ),
         .fish: Entry(
             anywhere: ["fisch", "lachs", "thunfisch", "sardelle", "sardine", "kabeljau", "dorsch", "hering", "makrele",
                        "forelle", "seelachs", "anchovis", "surimi", "fischsoße", "fischsauce",
-                       "seehecht", "pangasius", "zander", "rotbarsch", "scholle", "tilapia"],
+                       "seehecht", "pangasius", "zander", "rotbarsch", "scholle", "tilapia",
+                       // Lauf 3 (G3).
+                       "matjes", "heilbutt", "karpfen", "barsch", "dorade", "sprotte", "kaviar", "welsfilet"],
             // "cod" nur als ganzes Wort, damit "Codex" kein Fisch ist.
-            wordStart: ["fish", "salmon", "tuna", "anchov", "sardine", "codfish", "haddock", "mackerel", "herring", "trout", "pollock"],
-            exact: ["cod", "hake"],
-            // Lachsschinken ist Schweinefleisch.
-            excluded: ["tintenfisch", "fischfrei", "lachsschinken"]
+            wordStart: ["fish", "salmon", "tuna", "anchov", "sardine", "codfish", "haddock", "mackerel", "herring", "trout", "pollock",
+                        "bonito", "halibut", "sea bass", "seabass", "plaice", "catfish", "caviar", "dover sole", "lemon sole",
+                        "sole fillet", "fillet of sole", "fillets of sole"],
+            // "Wels" und "carp" nur als ganzes Wort ("Carpaccio"); "sole" allein nicht (italienisch "Sonne").
+            exact: ["cod", "hake", "wels", "welse", "carp"],
+            // Lachsschinken ist Schweinefleisch; Auberginen- und Linsen-"Kaviar" und Kaviarlinsen sind Gemüse.
+            excluded: ["tintenfisch", "fischfrei", "lachsschinken", "auberginenkaviar", "auberginen kaviar", "linsenkaviar",
+                       "kaviarlinse", "eggplant caviar", "aubergine caviar", "lentil caviar", "caviar lentil"]
         ),
         .peanuts: Entry(
             anywhere: ["erdnuss", "erdnüsse", "arachis"],
@@ -81,15 +106,20 @@ enum AllergenTable {
             wordStart: ["soy", "soya", "tofu", "edamame", "miso", "tempeh", "shoyu", "tamari"],
             exact: ["miso"],
             unsure: ["lecithin", "e322", "e 322"],
-            excluded: ["sonnenblumenlecithin", "rapslecithin", "sunflower lecithin", "rapeseed lecithin", "soy free", "soya free"]
+            // Lauf 3 (G4): Tamarinde ist eine Frucht, kein Tamari.
+            excluded: ["sonnenblumenlecithin", "rapslecithin", "sunflower lecithin", "rapeseed lecithin", "soy free", "soya free",
+                       "tamarind"]
         ),
         .milk: Entry(
             anywhere: ["milch", "butter", "sahne", "rahm", "käse", "quark", "joghurt", "jogurt", "molke", "kasein", "casein",
                        "laktose", "lactose", "ghee", "schmand", "kefir", "mascarpone", "ricotta", "mozzarella", "parmesan",
                        "topfen", "schlagobers", "kaffeeobers", "emmentaler", "gouda", "edamer", "feta", "pecorino",
-                       "grana padano", "cheddar", "crème fraîche", "skyr", "halloumi", "paneer", "lactalbumin", "laktalbumin"],
-            wordStart: ["milk", "butter", "cream", "cheese", "yogurt", "yoghurt", "whey", "casein", "lactose", "ghee", "curd", "dairy"],
-            exact: ["obers"],
+                       "grana padano", "cheddar", "crème fraîche", "skyr", "halloumi", "paneer", "lactalbumin", "laktalbumin",
+                       // Lauf 3 (G3).
+                       "camembert", "raclette"],
+            wordStart: ["milk", "butter", "cream", "cheese", "yogurt", "yoghurt", "whey", "casein", "lactose", "ghee", "curd", "dairy",
+                        "custard", "emmental"],
+            exact: ["obers", "brie"],
             excluded: ["kokosmilch", "mandelmilch", "hafermilch", "sojamilch", "reismilch", "milchsäure", "kakaobutter",
                        "erdnussbutter", "sheabutter", "coconut milk", "almond milk", "oat milk", "soy milk", "rice milk",
                        "cocoa butter", "peanut butter", "shea butter", "cream of tartar", "bean curd", "butternut", "laktosefrei", "lactose free",
@@ -103,7 +133,11 @@ enum AllergenTable {
                        // Englische Fassung je Zutat (match_en): pflanzliche Drinks und Nussmuse.
                        "cashew milk", "hazelnut milk", "pea milk", "coconut yogurt", "coconut yoghurt", "soy yogurt",
                        "soy yoghurt", "oat cream", "soy cream", "almond butter", "cashew butter", "hazelnut butter",
-                       "nut butter", "mango butter", "coconut butter", "creamed coconut"]
+                       "nut butter", "mango butter", "coconut butter", "creamed coconut",
+                       // Lauf 3 (G4): Wasserkefir ist Zuckerwasser, Schmetterlingserbse eine Blüte; Puddingpulver und
+                       // Custard-Apfel enthalten keine Milch.
+                       "wasserkefir", "water kefir", "butterfly", "custard powder", "custard apple"],
+            overrides: AllergenTable.milkChocolate
         ),
         .nuts: Entry(
             anywhere: ["haselnuss", "walnuss", "mandel", "cashew", "pekannuss", "paranuss", "pistazie", "macadamia", "nougat",
@@ -131,9 +165,11 @@ enum AllergenTable {
         ),
         .sulphites: Entry(
             anywhere: ["sulfit", "schwefeldioxid", "disulfit", "geschwefelt", "e220", "e221", "e222", "e223", "e224", "e225",
-                       "e226", "e227", "e228"],
+                       "e226", "e227", "e228", "schweflig"],
             wordStart: ["sulphite", "sulfite", "sulphur dioxide", "sulfur dioxide", "metabisulphite", "metabisulfite",
-                        "bisulphite", "bisulfite"]
+                        "bisulphite", "bisulfite"],
+            // Lauf 3 (G4): "ungeschwefelt" heißt ohne Sulfit.
+            excluded: ["ungeschwefelt", "nicht geschwefelt"]
         ),
         .lupin: Entry(
             anywhere: ["lupine", "lupinen"],
@@ -142,10 +178,14 @@ enum AllergenTable {
         .molluscs: Entry(
             anywhere: ["muschel", "auster", "tintenfisch", "kalmar", "calamari", "oktopus", "krake", "schnecke", "sepia", "weichtier"],
             wordStart: ["mussel", "oyster", "squid", "octopus", "clam", "scallop", "snail", "cuttlefish", "calamari", "mollusc",
-                        "abalone", "whelk"],
+                        "mollusk", "abalone", "whelk"],
             // Austernpilze sind Pilze; Zimt- und Nussschnecken sind Gebäck, Schneckennudeln sind Nudeln. Austernsoße bleibt ein Treffer.
             excluded: ["austernpilz", "oyster mushroom", "zimtschnecke", "nussschnecke", "rosinenschnecke", "puddingschnecke",
-                       "mohnschnecke", "schneckennudel", "nudelschnecke"]
+                       "mohnschnecke", "schneckennudel", "nudelschnecke",
+                       // Lauf 3 (G4): weiteres Gebäck.
+                       "schokoschnecke", "schokoladenschnecke", "quarkschnecke", "vanilleschnecke", "kirschschnecke",
+                       "apfelschnecke", "marzipanschnecke", "zuckerschnecke", "hefeschnecke", "blätterteigschnecke",
+                       "pizzaschnecke", "käseschnecke", "schinkenschnecke", "kardamomschnecke", "nougatschnecke"]
         )
     ]
 
@@ -158,10 +198,13 @@ enum AllergenTable {
             anywhere: ["froment", "épeautre", "avoine", "seigle", "semoule", "trigo", "centeno", "cebada", "espelta", "sémola",
                        "avena", "frumento", "segale", "semola", "glutine", "centeio", "cevada", "aveia", "tarwe", "rogge",
                        "gerst", "haver", "griesmeel", "pszen", "jęczmie", "orkisz", "owsian"],
-            wordStart: ["orzo", "owies", "owsa", "żyt", "słodu", "słodow", "slodu", "slodow", "kuskus"],
+            wordStart: ["orzo", "owies", "owsa", "żyt", "słodu", "słodow", "slodu", "slodow", "kuskus", "kasza manna", "kaszy mannej",
+                        "kaszka manna", "kaszki manny"],
             exact: ["blé", "orge", "grano", "słód", "slod"],
             // Buchweizen heißt in vielen Sprachen "schwarzer Weizen"; Maisgrieß ist glutenfrei; "ohne Gluten".
-            excluded: ["sarrasin", "blé noir", "trigo sarraceno", "grano saraceno", "trigo mourisco", "boekweit", "gryka",
+            // Spanisch "en grano" / "grano de" heißt "ganze Körner, Bohnen" (Kaffee, Mais), kein Weizen (Lauf 3, G4).
+            excluded: ["en grano", "grano de", "sarrasin", "blé noir", "trigo sarraceno", "grano saraceno", "trigo mourisco",
+                       "boekweit", "gryka",
                        "gryczan", "granoturco", "granturco", "semoule de maïs", "sémola de maíz", "semola di mais",
                        "semola di riso", "semoule de riz", "sémola de arroz", "sans gluten", "sin gluten", "senza glutine",
                        "sem gluten", "glutenvrij", "bezglutenow", "bez glutenu"]
@@ -191,7 +234,7 @@ enum AllergenTable {
             exact: ["vis", "colin", "alici"]
         ),
         .peanuts: Entry(
-            anywhere: ["arachid", "cacahuète", "cacahuate", "amendoim", "pinda", "aardnoot", "apennoot", "nocciolin"],
+            anywhere: ["arachid", "cacahuète", "cacahuate", "amendoim", "amendoin", "pinda", "aardnoot", "apennoot", "nocciolin"],
             wordStart: ["orzeszki ziemn", "orzeszków ziemn", "orzeszkami ziemn", "orzechy ziemn", "orzechów ziemn"],
             exact: ["maní"]
         ),
@@ -208,11 +251,16 @@ enum AllergenTable {
                        "crème entière", "crème légère", "crème épaisse", "crème de lait", "yaourt", "leche", "lácteo", "lactea",
                        "mantequilla", "queso", "requesón", "formaggio", "burrata", "parmigiano", "latticin", "lattier", "lattos",
                        "manteiga", "queijo", "iogurt", "laticín", "lacticín", "melk", "boter", "slagroom", "kaas", "zuivel",
-                       "weipoeder", "weiprote", "śmietan", "twaróg", "kazein", "laktoz", "serwatk", "maślank"],
+                       "weipoeder", "weiprote", "śmietan", "twaróg", "kazein", "laktoz", "serwatk", "maślank", "latticell"],
             wordStart: ["latte", "burro", "leite", "suero", "siero", "panna", "yogur", "mlek", "mlecz", "masł", "masl"],
-            exact: ["lait", "nata", "natas", "wei", "room", "ser", "sera", "serem", "sery", "serek", "serki", "serka"],
+            exact: ["lait", "nata", "natas", "wei", "room", "ser", "sera", "serem", "sery", "serek", "serki", "serka",
+                    // Lauf 3 (G3): Sahne und Käse auf Französisch.
+                    "crème", "crèmes", "comté"],
             // Pflanzendrinks, Kakao-, Karité- und Erdnussbutter; Milchsäure ist keine Milch.
-            excluded: ["lait de coco", "lait d amande", "lait de soja", "lait d avoine", "lait de riz", "beurre de cacao",
+            // "Crème" ohne Milch: Maronen-, Kokos-, Reis-, Soja- und Mandelcreme, Cassislikör, Pflanzencreme (Lauf 3).
+            excluded: ["crème de marron", "crème de châtaigne", "crème de cassis", "crème de coco", "crème de riz", "crème de soja",
+                       "crème d amande", "crème d avoine", "crème végétal", "crème de balsamique",
+                       "lait de coco", "lait d amande", "lait de soja", "lait d avoine", "lait de riz", "beurre de cacao",
                        "beurre de karité", "beurre de cacahuète", "leche de coco", "leche de almendra", "leche de soja",
                        "leche de avena", "leche de arroz", "mantequilla de cacahuete", "mantequilla de cacao",
                        "mantequilla de maní", "latte di cocco", "latte di mandorla", "latte di soia", "latte di riso",
@@ -266,7 +314,7 @@ enum AllergenTable {
             anywhere: ["huître", "poulpe", "seiche", "escargot", "mollusq", "mejillón", "almeja", "caracol", "vieira", "molusc",
                        "mollusch", "ostric", "vongol", "capesant", "mexilh", "amêijoa", "mossel", "inktvis", "weekdier",
                        "jakobsschelp", "ostryg", "ośmiornic", "ślimak", "przegrzeb", "mięczak", "kałamarnic", "kalamarnic", "małż"],
-            wordStart: ["calamar", "cozz", "seppi", "lumac", "oester"],
+            wordStart: ["calamar", "calmar", "cozz", "seppi", "lumac", "oester"],
             exact: ["pulpo", "polpo", "lula", "lulas", "moule", "moules", "ostras", "slak", "slakken", "malze"],
             excluded: ["oesterzwam", "oesterreich", "lumaconi"]
         )
@@ -287,6 +335,8 @@ struct IntoleranceGroup: Identifiable {
     let names: [String]
     let terms: [String]
     let excluded: [String]
+    /// Wie `AllergenTable.Entry.overrides`: gilt trotz Ausnahme ("Kokosmilchschokolade").
+    var overrides: [String] = []
 
     static let storagePrefix = "group:"
 
@@ -311,7 +361,8 @@ struct IntoleranceGroup: Identifiable {
             excluded: ["laktosefrei", "lactose free", "lactosefrei", "kokosmilch", "mandelmilch", "hafermilch", "sojamilch",
                        "reismilch", "milchsäure", "coconut milk", "almond milk", "oat milk", "soy milk", "rice milk",
                        "cream of tartar", "kokosnussmilch", "kokossahne", "kokosnusssahne", "hafersahne", "sojasahne",
-                       "sojajoghurt", "kokosjoghurt", "cashewmilch", "cashewjoghurt", "coconut cream"]
+                       "sojajoghurt", "kokosjoghurt", "cashewmilch", "cashewjoghurt", "coconut cream"],
+            overrides: AllergenTable.milkChocolate
         ),
         IntoleranceGroup(
             id: "fructose", names: ["Fruktose", "Fructose", "Fructosa", "Fruttosio", "Frutose", "Fruktoza"],
@@ -387,6 +438,7 @@ enum Detector {
         let wordStart: [Term]
         let exact: [Term]
         let unsure: [Term]
+        let overrides: [Term]
         /// Ausnahmen in Abgleich-Schreibung.
         let excluded: [String]
 
@@ -398,6 +450,7 @@ enum Detector {
             wordStart = terms(entry.wordStart)
             exact = terms(entry.exact)
             unsure = terms(entry.unsure)
+            overrides = terms(entry.overrides)
             excluded = Detector.keys(entry.excluded)
         }
     }
@@ -502,6 +555,21 @@ enum Detector {
         return false
     }
 
+    /// Abschnitte einer Zutat zwischen Komma, Klammer, Strichpunkt, Doppelpunkt und Schrägstrich, in Abgleich-Schreibung:
+    /// "Füllung (Kokosmilch, Schokolade)" sind drei Abschnitte, "coconut milk chocolate" einer.
+    static func sections(_ text: String) -> [String] {
+        let marks: Set<Character> = [",", ";", ":", "(", ")", "[", "]", "{", "}", "|", "/", "\u{2022}"]
+        return text.split(whereSeparator: { marks.contains($0) }).map { " " + normalize(String($0)) + " " }
+    }
+
+    /// Steht eine der Wortverbindungen (schon in Abgleich-Schreibung) in einem Abschnitt?
+    static func containsOverride(_ keys: [String], in text: String) -> Bool {
+        let keys = keys.filter { !$0.isEmpty }
+        guard !keys.isEmpty else { return false }
+        let parts = sections(text)
+        return keys.contains { key in parts.contains { $0.contains(key) } }
+    }
+
     /// Sucht ein Allergen in einem Text. `nil` = nicht gefunden. Sichere Treffer zuerst, sonst unsichere.
     static func find(_ allergen: Allergen, in text: String) -> (term: String, sure: Bool)? {
         guard let entry = prepared[allergen] else { return nil }
@@ -511,23 +579,70 @@ enum Detector {
             if let term = entry.wordStart.first(where: { hay.contains(" " + $0.key) }) { return (term.shown, true) }
             if let term = entry.exact.first(where: { hay.contains(" " + $0.key + " ") }) { return (term.shown, true) }
         }
+        if !entry.overrides.isEmpty {
+            let parts = sections(text)
+            if let term = entry.overrides.first(where: { term in parts.contains { $0.contains(term.key) } }) { return (term.shown, true) }
+        }
         for hay in hays {
             if let term = entry.unsure.first(where: { hay.contains($0.key) }) { return (term.shown, false) }
         }
         return nil
     }
 
-    /// Eigener Eintrag (z. B. "Kiwi") als ganzes Wort oder Wortanfang im Text.
+    /// Grundform eines eigenen Eintrags ohne Mehrzahl- und Beugungsendung (Prüfrunde 26.12., Lauf 3, G1):
+    /// "Zwiebeln" → "zwiebel", "Erdbeeren" → "erdbeer", "Kiwis" → "kiwi", "Tomatoes" → "tomato", "Strawberries" → "strawberr".
+    /// Bleibt mindestens vier Buchstaben lang ("Mais" bleibt "mais"). Einträge aus mehreren Wörtern bleiben, wie sie sind.
+    static func customStem(_ key: String) -> String {
+        // "Chicken" ist keine Mehrzahl (und "Schnecken" wird auch ohne Kürzen gefunden).
+        guard !key.contains(" "), !key.hasSuffix("cken") else { return key }
+        if key.hasSuffix("ies") && key.count - 3 >= 5 { return String(key.dropLast(3)) }
+        for ending in ["en", "es", "n", "e", "s"] where key.hasSuffix(ending) {
+            let stem = String(key.dropLast(ending.count))
+            // Englisch "-es" nur nach o, s, x, ch, sh ("tomatoes", "peaches"); sonst ist nur das "s" die Endung ("grapes").
+            if ending == "es" && !["o", "s", "x", "ch", "sh"].contains(where: { stem.hasSuffix($0) }) { continue }
+            // Deutsch "-n" nur nach e, l, r ("Zwiebeln", "Bananen").
+            if ending == "n" && !["e", "l", "r"].contains(where: { stem.hasSuffix($0) }) { continue }
+            return stem.count >= 4 ? stem : key
+        }
+        if key.hasSuffix("y") && key.count - 1 >= 5 { return String(key.dropLast()) }
+        return key
+    }
+
+    /// Endungen, die ein eigener Eintrag am Wortende haben darf ("Goldkiwis", "Cocktailtomaten").
+    static let customEndings = ["", "n", "en", "e", "s", "es", "er", "ern"]
+
+    /// Alltagswörter, in denen die Grundform eines eigenen Eintrags steckt, ohne dass er gemeint ist
+    /// ("Ananas" in "bananas", "Apfel" in "Granatapfel", "Wein" in "Wildschwein"). Werden vor der Suche entfernt.
+    static let customClashes: [String: [String]] = [
+        "anana": ["banana"], "apfel": ["granatapfel"], "appl": ["pineappl"], "reis": ["wassereis"], "erbs": ["herbs"],
+        "wein": ["schwein"], "hirs": ["hirsch"], "rind": ["rinde"], "lamm": ["flamm"], "ente": ["rente"], "peas": ["chickpea"]
+    ]
+
+    /// Steckt die Grundform im Text? Ab fünf Buchstaben irgendwo im Wort ("Röstzwiebeln"), bei vier Buchstaben am
+    /// Wortanfang oder am Wortende mit Endung ("Zuckermais", "Bierhefe"), kürzer nur am Wortanfang.
+    private static func containsCustom(_ hay: String, stem: String) -> Bool {
+        let oneWord = !stem.contains(" ")
+        if oneWord && stem.count >= 5 { return hay.contains(stem) }
+        if hay.contains(" " + stem) { return true }
+        return oneWord && stem.count >= 4 && customEndings.contains { hay.contains(stem + $0 + " ") }
+    }
+
+    /// Eigener Eintrag (z. B. "Kiwi") im Text: auch in Zusammensetzungen und in der Mehrzahl (Lauf 3, G1).
     static func findCustom(_ entry: String, in text: String) -> Bool {
         if let group = IntoleranceGroup.group(for: entry) {
-            return haystacks(text, excluded: keys(group.excluded)).contains { hay in
-                group.terms.contains { hay.contains(normalize($0)) }
-            }
+            let hays = haystacks(text, excluded: keys(group.excluded))
+            if hays.contains(where: { hay in group.terms.contains { hay.contains(normalize($0)) } }) { return true }
+            return containsOverride(group.overrides.map(normalize), in: text)
         }
         let key = normalize(entry)
         guard !key.isEmpty else { return false }
-        return haystacks(text, excluded: []).contains { hay in
-            hay.contains(" " + key) || hay.contains(" " + foldedUmlauts(key))
+        let stem = customStem(key)
+        let clashes = customClashes[stem] ?? []
+        return haystacks(text, excluded: []).contains { original in
+            var hay = original
+            for word in clashes { hay = hay.replacingOccurrences(of: word, with: " ") }
+            return hay.contains(" " + key) || hay.contains(" " + foldedUmlauts(key))
+                || containsCustom(hay, stem: stem) || containsCustom(hay, stem: foldedUmlauts(stem))
         }
     }
 

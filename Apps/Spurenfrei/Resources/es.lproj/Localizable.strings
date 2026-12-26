@@ -73,6 +73,13 @@
 
 "detail.date" = "Revisado el %@";
 "detail.delete.title" = "¿Eliminar esta revisión?";
+"detail.delete.only" = "Eliminar solo esta revisión";
+"detail.delete.message.one" = "La revisión se elimina con su foto.";
+"detail.delete.message" = "Revisiones anteriores de este producto: %d. Se conservan si eliminas solo esta.";
+"shelf.delete.title" = "¿Eliminar este producto?";
+"shelf.delete.message.one" = "La revisión se elimina con su foto.";
+"shelf.delete.message" = "Se eliminan todas las revisiones de este producto con sus fotos: %d.";
+"shelf.delete.all" = "Eliminar todas (%d)";
 "detail.old" = "Esta revisión tiene más de tres meses. Revísalo de nuevo.";
 
 "favorite.add" = "Añadir a guardados";
@@ -170,7 +177,7 @@
 
 "profile.allergens.footer" = "Los 14 alérgenos principales que deben declararse en la UE. Letras como en muchas cartas.";
 "profile.custom.add" = "Añadir";
-"profile.custom.footer" = "Spurenfrei también busca estos. Desliza a la izquierda para eliminar.";
+"profile.custom.footer" = "Spurenfrei también busca estos, también dentro de palabras más largas y en plural. Desliza a la izquierda para eliminar.";
 "profile.custom.placeholder" = "p. ej. kiwi, fresa, ajo";
 "profile.group.add" = "Añadir %@";
 "profile.people.footer" = "Cada revisión vale para todos. Arriba en la app eliges para quién miras. Desliza a la izquierda para eliminar.";

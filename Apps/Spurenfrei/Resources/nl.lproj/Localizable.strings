@@ -73,6 +73,13 @@
 
 "detail.date" = "Gecontroleerd op %@";
 "detail.delete.title" = "Deze controle verwijderen?";
+"detail.delete.only" = "Alleen deze controle verwijderen";
+"detail.delete.message.one" = "De controle wordt met de foto verwijderd.";
+"detail.delete.message" = "Oudere controles van dit product: %d. Die blijven als je alleen deze verwijdert.";
+"shelf.delete.title" = "Dit product verwijderen?";
+"shelf.delete.message.one" = "De controle wordt met de foto verwijderd.";
+"shelf.delete.message" = "Alle controles van dit product worden met hun foto's verwijderd: %d.";
+"shelf.delete.all" = "Alles verwijderen (%d)";
 "detail.old" = "Deze controle is ouder dan drie maanden. Controleer opnieuw.";
 
 "favorite.add" = "Aan bewaarde toevoegen";
@@ -170,7 +177,7 @@
 
 "profile.allergens.footer" = "De 14 belangrijkste allergenen die in de EU vermeld moeten worden. Letters zoals op veel menukaarten.";
 "profile.custom.add" = "Toevoegen";
-"profile.custom.footer" = "Spurenfrei zoekt hier ook naar. Veeg naar links om te verwijderen.";
+"profile.custom.footer" = "Spurenfrei zoekt hier ook naar, ook in langere woorden en in het meervoud. Veeg naar links om te verwijderen.";
 "profile.custom.placeholder" = "bijv. kiwi, aardbei, knoflook";
 "profile.group.add" = "%@ toevoegen";
 "profile.people.footer" = "Elke controle geldt voor iedereen. Bovenaan in de app kies je voor wie je kijkt. Veeg naar links om te verwijderen.";

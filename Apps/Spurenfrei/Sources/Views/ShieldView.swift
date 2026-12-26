@@ -197,11 +197,16 @@ struct ShieldView: View {
         count == 1 ? T("home.recheck.sub.one") : T("home.recheck.sub")
     }
 
+    /// Farbe von "Erneut prüfen": bei schwerer Allergie rot wie die Spuren, sonst bernstein (D6, Lauf 3 G10).
+    static func recheckTint(_ severity: Severity) -> Color {
+        severity.tracesMatter ? Palette.redInk : Palette.amberInk
+    }
+
     private func lineRow(symbol: String, title: String, detail: String) -> some View {
         HStack(spacing: 14) {
             Image(systemName: symbol)
                 .font(.title3)
-                .foregroundStyle(Palette.amberInk)
+                .foregroundStyle(ShieldView.recheckTint(profile.severity))
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(theme.font(.body, weight: .semibold)).foregroundStyle(Palette.ink)

@@ -87,7 +87,7 @@ vor der Zustimmung und nach Ablehnung, keine Fotos in Fehlerprotokollen des Verm
 Spurenfrei liest die echte Zutatenliste, nicht einen Barcode. Darum funktioniert es bei jedem Produkt, auch bei
 Eigenmarken, Bäckerei-Etiketten und Packungen aus dem Urlaub, die keine Datenbank kennt. Du siehst den gelesenen Text,
 jeden Treffer mit Grund (zum Beispiel „Molke gehört zu Milch“) und, ob die ganze Liste lesbar war. „Kann Spuren
-enthalten“ steht getrennt. Dein Allergenprofil bleibt auf dem iPhone. Für mehrere Personen, mit Allergie-Karte in neun
+enthalten“ steht getrennt. Dein Allergenprofil bleibt auf dem iPhone. Für mehrere Personen, mit Allergie-Karte in zehn
 Sprachen, ohne Abo nutzbar. Spurenfrei ersetzt nicht das eigene Lesen des Etiketts.
 
 ## Für den Inhaber (Apple-Einrichtung, gebündelt)

@@ -18,6 +18,7 @@ struct ShelfView: View {
     @State private var filter: ShelfFilter = .all
     @State private var savedOnly = false
     @State private var search = ""
+    @State private var pendingDelete: ShelfGroup?
 
     private var profile: AllergyProfile { person.profile }
 
@@ -115,7 +116,8 @@ struct ShelfView: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        Button(role: .destructive) { delete(group) } label: { Label(T("common.delete"), systemImage: "trash") }
+                        // Erst nachfragen: Die Zeile steht für alle Prüfungen dieses Produkts (Lauf 3, G8).
+                        Button(role: .destructive) { pendingDelete = group } label: { Label(T("common.delete"), systemImage: "trash") }
                     }
                     Divider().padding(.leading, 58)
                 }
@@ -123,6 +125,13 @@ struct ShelfView: View {
             .padding(.horizontal, 20)
         }
         .searchable(text: $search, prompt: T("shelf.search"))
+        .confirmationDialog(T("shelf.delete.title"),
+                            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+                            titleVisibility: .visible, presenting: pendingDelete) { group in
+            Button(ShelfGroup.deleteButton(count: group.count), role: .destructive) { delete(group) }
+        } message: { group in
+            Text(ShelfGroup.deleteMessage(count: group.count))
+        }
     }
 
     /// Löscht alle Prüfungen dieses Produkts (die Zeile steht für alle).
@@ -147,6 +156,15 @@ struct ShelfGroup: Identifiable {
 
     var latest: Check { checks[0] }
     var count: Int { checks.count }
+
+    /// Rückfrage vor dem Löschen einer Zeile: nennt, wie viele Prüfungen mit Fotos gelöscht werden (Lauf 3, G8).
+    static func deleteMessage(count: Int) -> String {
+        count == 1 ? T("shelf.delete.message.one") : T("shelf.delete.message", count)
+    }
+
+    static func deleteButton(count: Int) -> String {
+        count == 1 ? T("common.delete") : T("shelf.delete.all", count)
+    }
 
     static func make(_ checks: [Check]) -> [ShelfGroup] {
         var order: [Key] = []
@@ -228,12 +246,36 @@ struct CheckDetailView: View {
             }
         }
         .confirmationDialog(T("detail.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("common.delete"), role: .destructive) {
-                context.delete(check)
-                try? context.save()
-                dismiss()
+            // Klar benannt (Lauf 3, G8): "Nur diese Prüfung" oder alle Prüfungen dieses Produkts.
+            Button(olderChecks.isEmpty ? T("common.delete") : T("detail.delete.only"), role: .destructive) {
+                delete([check])
             }
+            if !olderChecks.isEmpty {
+                Button(ShelfGroup.deleteButton(count: olderChecks.count + 1), role: .destructive) {
+                    delete(olderChecks + [check])
+                }
+            }
+        } message: {
+            Text(CheckDetailView.deleteMessage(older: olderChecks.count))
         }
+    }
+
+    /// Weitere Prüfungen desselben Produkts (wie in der Produktliste gruppiert).
+    private var olderChecks: [Check] {
+        guard check.kind == .label, !Matching.key(check.productName).isEmpty else { return [] }
+        let key = check.productKey
+        return all.filter { $0 !== check && $0.kind == .label && $0.productKey == key }
+    }
+
+    /// Text der Rückfrage: sagt, ob ältere Prüfungen bleiben.
+    static func deleteMessage(older: Int) -> String {
+        older == 0 ? T("detail.delete.message.one") : T("detail.delete.message", older)
+    }
+
+    private func delete(_ list: [Check]) {
+        for item in list { context.delete(item) }
+        try? context.save()
+        dismiss()
     }
 }
 

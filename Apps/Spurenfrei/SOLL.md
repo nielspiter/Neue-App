@@ -82,7 +82,7 @@ wurde nicht gelesen und muss nachgelesen werden.
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
 | V1 | Foto der echten Zutatenliste statt Barcode: geht bei jedem Produkt und in jedem Land (vorläufig, weil Soosee das laut Vorwissen auch kann) | Testfotos deutscher Eigenmarken und ausländischer Packungen werden gelesen | teilweise: Zutatenliste per Foto, Übersetzung je Zutat; noch nicht mit echten Testfotos ausländischer Packungen geprüft |
-| V2 | Fremdsprachen: Zutatenliste und Speisekarte übersetzen und prüfen; dazu Karte zum Vorzeigen im Restaurant („Ich habe eine Allergie gegen …“) in der Landessprache | Karte entsteht aus dem Profil, aus geprüften Text-Bausteinen auf dem Gerät, groß lesbar, ohne Netz, ohne Abo | erfüllt: Übersetzung der Liste; Allergie-Karte in 9 Sprachen aus festen Texten, ohne Netz, ohne Abo |
+| V2 | Fremdsprachen: Zutatenliste und Speisekarte übersetzen und prüfen; dazu Karte zum Vorzeigen im Restaurant („Ich habe eine Allergie gegen …“) in der Landessprache | Karte entsteht aus dem Profil, aus geprüften Text-Bausteinen auf dem Gerät, groß lesbar, ohne Netz, ohne Abo | erfüllt: Übersetzung der Liste; Allergie-Karte in 10 Sprachen aus festen Texten, ohne Netz, ohne Abo |
 | V3 | Decknamen erkennen und erklären (Molke und Kasein gehören zu Milch) aus einer geprüften Tabelle mit Stand | Testfoto mit Deckname: Treffer mit Erklärung „gehört zu …“; Unsicheres („oft aus Soja“) als unklar, nicht als Treffer | erfüllt: Decknamen-Liste mit Stand im Ergebnis, Grund „„Molke“ gehört zu Milch“, Lecithin/E322/„Eiweiß“ nur „möglich“ |
 | V4 | Ehrliche Sprache als Markenzeichen: nie „sicher“, immer sagen, wie vollständig gelesen wurde | Ergebnis nennt „ganze Liste gelesen“ oder „nur teilweise“; siehe F1 | erfüllt: Zeile „Ganze Zutatenliste gelesen (n Zutaten)“ / „nur teilweise“ / „nicht lesbar“ |
 
@@ -227,7 +227,7 @@ Packungsfotos: Zeit bis zur Entscheidung, übersehene Allergene, falsche Entwarn
 | 14 Hauptallergene | Verordnung (EU) Nr. 1169/2011, Anhang II (amtlicher Text, frei nutzbar) | EU, Schweiz, UK sinngemäß | 28.11.2026 | jährlich prüfen, spätestens 30.11.2027 |
 | Decknamen (`Sources/Detector.swift`) | eigene Zusammenstellung aus üblichen Zutatenbezeichnungen DE/EN; Stand im Ergebnis sichtbar | Packungen auf Deutsch und Englisch, andere Sprachen über die Übersetzung der KI | 28.11.2026 | 30.11.2027; vorher von Fachperson (Allergie-Beratung) gegenlesen lassen |
 | Allergen-Buchstaben A–R | österreichische Allergeninformationsverordnung (BGBl. II Nr. 175/2014) | Speisekarten AT, oft auch DE | 28.11.2026 | 30.11.2027 |
-| Allergie-Karte (9 Sprachen) | amtliche EU-Bezeichnungen je Sprachfassung der Verordnung 1169/2011 | Restaurant im Ausland | 28.11.2026 | 30.11.2027; Muttersprachler gegenlesen |
+| Allergie-Karte (10 Sprachen) | amtliche EU-Bezeichnungen je Sprachfassung der Verordnung 1169/2011 | Restaurant im Ausland | 28.11.2026 | 30.11.2027; Muttersprachler gegenlesen |
 
 Nach dem Ablaufdatum zeigt die App den Stand weiter an; die Tabellen müssen dann neu geprüft werden.
 
@@ -273,5 +273,5 @@ Konto und Tracking). Dazu einzelne Ideen von Is It GF und AllergySnap.
 **Weggelassene Nachteile:** Barcode-Datenbank („nicht gefunden“), Werbung, Wochenabo, Konto-Zwang, das Wort „sicher“,
 Urteil aus dem Tellerfoto, Angst-Themen (Pestizide, Mikroplastik).
 
-**Eigenes obendrauf:** Allergie-Karte in neun Sprachen (gratis, ohne Netz), Schutzplan nach dem Fragebogen, Text
+**Eigenes obendrauf:** Allergie-Karte in zehn Sprachen (gratis, ohne Netz), Schutzplan nach dem Fragebogen, Text
 berichtigen und offline neu prüfen, Rezeptur-Vergleich beim erneuten Prüfen, Stand der Tabelle sichtbar.

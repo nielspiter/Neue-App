@@ -74,12 +74,27 @@ struct AllergenAnalysis: Codable, Equatable {
 
     /// Zeilen eines solchen Etiketts ohne englische Fassung (ältere Prüfungen, berichtigte Zeilen, Fehler der KI).
     /// Gibt es welche, heißt das Urteil nie "nichts gefunden".
+    /// Eine englische Fassung, die nur den fremden Text wiederholt ("besciamella" → "besciamella"), zählt wie keine
+    /// (Prüfrunde 26.12., Lauf 3, G5). Ausgenommen sind E-Nummern, die in allen Sprachen gleich heißen.
     var linesWithoutMatchText: [String] {
         guard needsMatchText else { return [] }
-        func empty(_ text: String?) -> Bool { (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        var lines = ingredients.filter { empty($0.matchEN) }.map(\.text)
-        if !empty(tracesOriginal) && empty(tracesEN) { lines.append(tracesOriginal) }
+        func missing(_ english: String?, for original: String) -> Bool {
+            let key = Matching.key(english ?? "")
+            if key.isEmpty { return true }
+            return key == Matching.key(original) && !AllergenAnalysis.isENumber(original)
+        }
+        var lines = ingredients.filter { missing($0.matchEN, for: $0.text) }.map(\.text)
+        if !Matching.key(tracesOriginal).isEmpty && missing(tracesEN, for: tracesOriginal) { lines.append(tracesOriginal) }
         return lines
+    }
+
+    /// Nur eine E-Nummer ("E 330", "E330", "E-471a").
+    static func isENumber(_ text: String) -> Bool {
+        let compact = Matching.key(text).replacingOccurrences(of: " ", with: "")
+        guard compact.count >= 4, compact.count <= 6, compact.first == "e" else { return false }
+        let rest = compact.dropFirst()
+        let digits = rest.prefix(while: { $0.isNumber })
+        return digits.count == 3 && rest.dropFirst(3).allSatisfy { $0.isLetter }
     }
 
     /// Brauchbar = Lebensmittel erkannt. Sonst kostet das Foto keine Gratis-Analyse.
@@ -166,6 +181,18 @@ struct AllergenAnalysis: Codable, Equatable {
             copy.listReadable = .partial
         }
         if copy.kind == .other { copy.kind = .label }
+        return copy
+    }
+
+    /// Umstellung für Prüfungen aus älteren Fassungen (Lauf 3, G9). Bis Lauf 1 setzte das Berichtigen die Liste immer auf
+    /// "ganz gelesen" und löschte die Vermutungen der KI; ein so berichtigtes Etikett zeigte "nichts gefunden", auch wenn
+    /// eine Zeile ohne Übersetzung blieb. Eine solche Prüfung ist nicht mehr von einer unberichtigten zu unterscheiden:
+    /// Jede ältere, ganz gelesene Packung ohne KI-Befund gilt deshalb nur als teilweise gelesen, also "unklar" statt
+    /// "nichts gefunden". Treffer bleiben, wie sie sind.
+    var migratedLegacy: AllergenAnalysis {
+        guard kind == .label, listReadable == .full, findings.isEmpty, untranslated == nil else { return self }
+        var copy = self
+        copy.listReadable = .partial
         return copy
     }
 }
@@ -406,6 +433,11 @@ final class Check {
     var favoritePeople: String = ""
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
+    /// Stand der gespeicherten Prüfung. Fehlt bei Prüfungen aus älteren Fassungen der App (Prüfrunde 26.12., Lauf 3, G9).
+    var formatVersion: Int? = nil
+
+    /// Seit Lauf 3 bekommt jede neue Prüfung diesen Stand.
+    static let currentFormat = 3
 
     init(analysis: AllergenAnalysis, photo: Data?) {
         self.kindRaw = analysis.kind.rawValue
@@ -414,16 +446,20 @@ final class Check {
         self.labelLanguage = analysis.labelLanguage
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
+        self.formatVersion = Check.currentFormat
     }
 
+    /// Die gespeicherte Auswertung. Ältere Prüfungen werden beim Laden umgestellt (`AllergenAnalysis.migratedLegacy`).
     var analysis: AllergenAnalysis? {
-        analysisData.flatMap { try? JSONDecoder().decode(AllergenAnalysis.self, from: $0) }
+        guard let decoded = analysisData.flatMap({ try? JSONDecoder().decode(AllergenAnalysis.self, from: $0) }) else { return nil }
+        return formatVersion == nil ? decoded.migratedLegacy : decoded
     }
 
     /// Nach einer Berichtigung des gelesenen Texts.
     func update(_ analysis: AllergenAnalysis) {
         kindRaw = analysis.kind.rawValue
         analysisData = try? JSONEncoder().encode(analysis)
+        formatVersion = Check.currentFormat
     }
 
     var kind: CheckKind { CheckKind(rawValue: kindRaw) ?? .label }

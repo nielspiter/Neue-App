@@ -118,6 +118,60 @@ geprüft (Tabellen direkt aus Detector.swift gelesen, mit und ohne ß→ss-Faltu
 - KI ungeprüft: ob `match_en` zuverlässig und vollständig kommt (ohne bleibt das Urteil bei fr/es/it/pt/nl/pl nur „unklar“).
 - Wortlisten der sechs Sprachen und die polnische Karte: Muttersprachler gegenlesen.
 
+## Prüfrunde 26.12., Lauf 3 (Funktion)
+Grundlage: unabhängige Nachprüfung von Lauf 2 (Stand af5bca713, neue Fehler G1–G10, Reste D7/D10). Swift nicht gebaut (kein
+Mac, keine CI angestoßen). G1–G4 vorher im Python-Nachbau von `Detector.find`/`findCustom` geprüft (Tabellen und Sperrliste
+direkt aus Detector.swift gelesen): alte Sätze 298 Positiv / 419 Gegenproben / 129 englische Alltagszutaten / 97 bestehende
+Test-Erwartungen weiter ohne Fehler; neu 78 Treffer-Fälle und 99 Gegenproben in acht Sprachen; Vergleich alt/neu über
+1169 Alltagswörter: 55 neue Treffer (alle gewollt bis auf „Creme“ allein, s. u.), 23 entfallene (alle Fehlalarme);
+eigene Einträge: 54/54 Komposita/Mehrzahl (vorher 27/54), 138 typische Einträge × 956 Alltagswörter → 94 neue Treffer,
+davon rund 11 Namensvettern (Süßkartoffel, Kreuz-/Schwarzkümmel, Sternanis, Kichererbsen, „cherry tomatoes“ bei „Cherries“).
+
+### Geändert
+- **G1 eigene Einträge** (`Detector.customStem`, `findCustom`): Endungen -n/-en/-e/-s, engl. -es/-ies/-y werden abgeschnitten
+  (Grundform mindestens 4 Buchstaben, „Mais“ bleibt). Ab 5 Buchstaben irgendwo im Wort („Röstzwiebeln“), bei 4 am Wortanfang
+  oder Wortende („Zuckermais“, „Bierhefe“), kürzer nur am Wortanfang. Sperrliste `customClashes` gegen Wörter, in denen die
+  Grundform zufällig steckt (Ananas/bananas, Apfel/Granatapfel, Wein/Wildschwein, Reis/Wassereis, Erbsen/herbs, Hirse/Hirsch …).
+  Hinweis in `profile.custom.footer` (8 Sprachen). Test `testCustomEntriesInCompoundsAndPlural`.
+- **G2 Ausnahme mitten im Wort:** neue Liste `overrides` („Milchschokolade“, „milk chocolate“) gilt trotz Ausnahme, aber nur
+  innerhalb eines Abschnitts (`Detector.sections`: Komma, Klammer usw. trennen). „Kokosmilchschokolade“, „coconut milk chocolate“
+  → Milch; „Kokosmilch“, „Kokos-Milch“, „Füllung (Kokosmilch, Schokolade)“ → nichts. Auch für die Laktose-Gruppe.
+  Abweichung vom Vorschlag „nur am Wortende“: der hätte „Buchweizenmehl“ zu Gluten gemacht und „coconut milk chocolate“ nicht
+  erkannt. Test `testExclusionInsideWordKeepsMilk`.
+- **G3 Decknamen:** Camembert, Brie (ganzes Wort), Raclette, custard, Eischaum, Mayo, Aioli, meringue, Brot/Brote/bread (ganzes
+  Wort) + Zwieback, Croutons, Weißbrot, Toastbrot, Brötchen u. a.; Matjes, Heilbutt, Karpfen, Wels (ganzes Wort), Barsch, Dorade,
+  Sprotten, Kaviar, bonito, halibut, sea bass, plaice, carp (ganzes Wort), catfish, caviar, „sole“ nur als dover/lemon sole,
+  sole fillet; Kaisergranat, mollusk, „schweflig“; fremd crème/comté (ganzes Wort), latticell, calmar, amendoin, kasza manna.
+  Gegenproben: Brotaufstrich, Brotgewürz, glutenfreies Brot, breadfruit, pomodori secchi al sole, girasole, Carpaccio, Welsh,
+  Auberginen-/Linsenkaviar, Kaviarlinsen, custard powder/apple, crème de marrons/cassis/coco, creme vegetal, vegane Mayo.
+  Test `testHiddenNamesRound3`.
+- **G4 Fehlalarme:** Ausnahmen schmalz, feinkörnig, en grano/grano de, eierschwamm, tamarind, wasserkefir/water kefir,
+  butterfly, ungeschwefelt/nicht geschwefelt, crab apple, 15 Gebäckschnecken. Gegenproben bleiben Treffer (Butterschmalz =
+  Milch, Malzextrakt, geschwefelte Aprikosen, Kefir, Tamari, Austernsoße). Test `testFalseAlarmsRound3`.
+- **G5** (`AllergenAnalysis.linesWithoutMatchText`): englische Fassung = fremder Text zählt wie keine (außer reine E-Nummern,
+  `isENumber`), auch beim Spuren-Satz. Test `testCopiedMatchTextCountsAsMissing`.
+- **G6** (`RecheckReminder.plans`): Sammel-Mitteilung je geplantem Tag statt „morgen“; erste behält die Kennung `overdue`.
+  Test `testCollectiveReminderNextMorning`.
+- **G7:** `reschedule` fragt die Erlaubnis ab und vermerkt ohne Erlaubnis nichts (`announcedToStore`); Abgleich von Schalter und
+  Erlaubnis (`syncPermission`) jetzt auch beim App-Start und bei jeder Rückkehr (RootView), nicht nur im Profil.
+  Test `testReminderNotMarkedWithoutPermission`.
+- **G8:** Kontextmenü in „Produkte“ fragt nach und nennt die Anzahl (`shelf.delete.*`); im Detail „Nur diese Prüfung löschen“
+  oder „Alle löschen (n)“, Text sagt, dass ältere bleiben (`detail.delete.*`). Test `testDeleteTextsNameTheCount`.
+- **G9:** neues Feld `Check.formatVersion` (neue Prüfungen 3, ältere ohne). Beim Laden einer älteren Packung, ganz gelesen und
+  ohne KI-Befund (so sah jede vor Lauf 1 berichtigte Prüfung aus), gilt die Liste als teilweise gelesen → „unklar“ statt „nichts
+  gefunden“ (`AllergenAnalysis.migratedLegacy`). Berichtigte und unberichtigte sind nicht zu unterscheiden; Treffer bleiben.
+  Test `testLegacyCorrectedChecksNeverClear`.
+- **G10:** „Erneut prüfen“-Symbol rot bei schwerer Allergie (`ShieldView.recheckTint`). Test `testRecheckToneFollowsSeverity`.
+- **D7:** APP.md und SOLL.md: Allergie-Karte in zehn Sprachen. **D10:** Stärke-Auswahl im Profil nur Text.
+
+### Offen / ungeprüft
+- Swift ungebaut; CI steht aus.
+- „Creme“ allein (deutsch, ohne Akzent) zählt jetzt als Milch, weil „crème“ ohne Akzent verglichen wird; mögliche Fehlalarme
+  bei pflanzlicher „Creme“. „Mayonnaise vegan“ (Reihenfolge) bleibt Ei. Verpasst: „Welse“-Zusammensetzungen außer Welsfilet,
+  „Kiwi“ mitten im Wort („Goldkiwistücke“), „sole“ allein im Englischen.
+- Am Gerät ungeprüft: Rückfragen beim Löschen, Abgleich der Erlaubnis beim Start, Umstellung älterer Prüfungen.
+- D9 (VARIANTEN.md auf cznay1) und P3 (Support-Adresse) liegen nicht bei diesem Zweig.
+
 ## Prüfrunde 26.12., Lauf 2 (Design)
 Grundlage: Design-Nachprüfung Lauf 1 (Bilder 8c2b807ae), Aufgaben D6–D11 und „Nebenbei“. Kern unverändert. Swift ungebaut
 (kein Mac, keine CI angestoßen). `scripts/check_strings.py`: OK.

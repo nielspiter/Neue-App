@@ -73,6 +73,13 @@
 
 "detail.date" = "Verificado a %@";
 "detail.delete.title" = "Apagar esta verificação?";
+"detail.delete.only" = "Apagar só esta verificação";
+"detail.delete.message.one" = "A verificação é apagada com a foto.";
+"detail.delete.message" = "Verificações anteriores deste produto: %d. Ficam se apagares só esta.";
+"shelf.delete.title" = "Apagar este produto?";
+"shelf.delete.message.one" = "A verificação é apagada com a foto.";
+"shelf.delete.message" = "Todas as verificações deste produto são apagadas com as fotos: %d.";
+"shelf.delete.all" = "Apagar todas (%d)";
 "detail.old" = "Esta verificação tem mais de três meses. Verifica de novo.";
 
 "favorite.add" = "Adicionar aos guardados";
@@ -170,7 +177,7 @@
 
 "profile.allergens.footer" = "Os 14 alergénios principais que têm de ser declarados na UE. Letras como em muitas ementas.";
 "profile.custom.add" = "Adicionar";
-"profile.custom.footer" = "O Spurenfrei também procura estes. Desliza para a esquerda para apagar.";
+"profile.custom.footer" = "O Spurenfrei também procura estes, também dentro de palavras mais longas e no plural. Desliza para a esquerda para apagar.";
 "profile.custom.placeholder" = "p. ex. kiwi, morango, alho";
 "profile.group.add" = "Adicionar %@";
 "profile.people.footer" = "Cada verificação vale para todos. No topo da app escolhes para quem estás a ver. Desliza para a esquerda para apagar.";

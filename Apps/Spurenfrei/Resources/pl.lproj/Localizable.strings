@@ -73,6 +73,13 @@
 
 "detail.date" = "Sprawdzono %@";
 "detail.delete.title" = "Usunąć to sprawdzenie?";
+"detail.delete.only" = "Usuń tylko to sprawdzenie";
+"detail.delete.message.one" = "Sprawdzenie zostanie usunięte razem ze zdjęciem.";
+"detail.delete.message" = "Starsze sprawdzenia tego produktu: %d. Zostaną, jeśli usuniesz tylko to.";
+"shelf.delete.title" = "Usunąć ten produkt?";
+"shelf.delete.message.one" = "Sprawdzenie zostanie usunięte razem ze zdjęciem.";
+"shelf.delete.message" = "Wszystkie sprawdzenia tego produktu zostaną usunięte ze zdjęciami: %d.";
+"shelf.delete.all" = "Usuń wszystkie (%d)";
 "detail.old" = "To sprawdzenie ma ponad trzy miesiące. Sprawdź ponownie.";
 
 "favorite.add" = "Dodaj do zapisanych";
@@ -170,7 +177,7 @@
 
 "profile.allergens.footer" = "14 głównych alergenów, które w UE trzeba oznaczać. Litery jak w wielu kartach dań.";
 "profile.custom.add" = "Dodaj";
-"profile.custom.footer" = "Spurenfrei szuka także tych. Przesuń w lewo, aby usunąć.";
+"profile.custom.footer" = "Spurenfrei szuka także tych, również w dłuższych słowach i w liczbie mnogiej. Przesuń w lewo, aby usunąć.";
 "profile.custom.placeholder" = "np. kiwi, truskawka, czosnek";
 "profile.group.add" = "Dodaj: %@";
 "profile.people.footer" = "Każde sprawdzenie dotyczy wszystkich. Na górze aplikacji wybierasz, dla kogo patrzysz. Przesuń w lewo, aby usunąć.";
