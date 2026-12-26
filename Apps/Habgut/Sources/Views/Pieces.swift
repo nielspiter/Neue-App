@@ -56,6 +56,14 @@ extension View {
             .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
     }
 
+    /// Zeile mit eigener Linie darüber, überall von Rand zu Rand des Textes. Das System zöge mal kurze, mal ganz breite Linien
+    /// und zwischen zwei Gruppen gleich zwei. Zwei Punkte tiefer, damit eine runde Gruppenecke die Linie nicht anschneidet.
+    func ruledRow() -> some View {
+        listRowBackground(Tone.page.overlay(alignment: .top) { Rule().padding(.horizontal, PageGrid.side).padding(.top, 2) })
+            .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+            .listRowSeparator(.hidden)
+    }
+
     /// PDF erst ansehen, dann teilen: zeigt, was der Versicherer bekommt.
     func pdfPreview(_ file: Binding<SharedFile?>) -> some View {
         sheet(item: file) { shared in

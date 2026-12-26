@@ -67,6 +67,8 @@ struct ProfileScreen: View {
                 }
             }
         }
+        // Nur ein Teil der Zeilen des Kerns hat ein Zeichen davor: ohne Zeichen beginnt jede Zeile an derselben Kante.
+        .labelStyle(.titleOnly)
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         // Die Zeilen des Systems beginnen auf schmalen iPhones bei 16, die übrigen Seiten bei 20.

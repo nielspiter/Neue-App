@@ -54,7 +54,7 @@ struct ItemEditView: View {
                 warrantySection
                 moreSection
             }
-            .formRow()
+            .listSectionSeparator(.hidden)
         }
         .flushForm()
         .scrollDismissesKeyboard(.interactively)
@@ -93,22 +93,28 @@ struct ItemEditView: View {
                 Color.clear.frame(height: typeSize.isAccessibilitySize ? 160 : 190)
                     .overlay { Image(uiImage: image).resizable().scaledToFill() }
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .formRow()
                     .listRowSeparator(.hidden)
                     .accessibilityLabel(T("edit.photo.a11y"))
             }
             TextField(T("edit.name"), text: $item.name, axis: .vertical)
                 .font(.title3.weight(.semibold))
                 .accessibilityIdentifier("item.name")
+                .formRow()
+                .listRowSeparator(.hidden)
             // Ohne Bild steht der Knopf gleich hier, sonst weiter unten bei den übrigen Fotos.
-            if item.photo == nil { PhotosPicker(T("edit.photo.add"), selection: $photoPick, matching: .images) }
+            if item.photo == nil { PhotosPicker(T("edit.photo.add"), selection: $photoPick, matching: .images).ruledRow() }
         }
     }
 
     private var morePhotosSection: some View {
         Section {
-            if item.photo != nil { PhotosPicker(T("edit.photo.change"), selection: $photoPick, matching: .images) }
-            if !item.extraPhotos.isEmpty { extraPhotos }
-            PhotosPicker(T("edit.photos.more"), selection: $morePicks, maxSelectionCount: 6, matching: .images)
+            Group {
+                if item.photo != nil { PhotosPicker(T("edit.photo.change"), selection: $photoPick, matching: .images) }
+                if !item.extraPhotos.isEmpty { extraPhotos }
+                PhotosPicker(T("edit.photos.more"), selection: $morePicks, maxSelectionCount: 6, matching: .images)
+            }
+            .ruledRow()
         }
     }
 
@@ -121,6 +127,7 @@ struct ItemEditView: View {
             if item.photo == nil, let room = item.room {
                 let pieces = RoomPiece.list(around: item, among: room.items, in: room.kind)
                 RoomFrame(pieces: pieces, metres: 6.4, focus: Set(pieces.filter { $0.belongs(to: item) }.map(\.id)))
+                    .formRow()
                     .listRowSeparator(.hidden)
             }
             Picker(T("edit.room"), selection: Binding(get: { item.room?.id }, set: { id in item.room = rooms.first { $0.id == id } })) {
@@ -129,6 +136,7 @@ struct ItemEditView: View {
             // Darüber kürzt das System „Wohnzimmer“ in der Mitte.
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .accessibilityIdentifier("item.room")
+            .ruledRow()
         }
     }
 
@@ -155,25 +163,28 @@ struct ItemEditView: View {
 
     private var valueSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.valueSource == .none ? T("value.none") : item.valueLine).font(.title3).foregroundStyle(Tone.ink)
-                if item.count > 1, item.valueSource != .none {
-                    Text(T("edit.value.all", item.count)).font(.subheadline).foregroundStyle(Tone.mute)
+            Group {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.valueSource == .none ? T("value.none") : item.valueLine).font(.title3).foregroundStyle(Tone.ink)
+                    if item.count > 1, item.valueSource != .none {
+                        Text(T("edit.value.all", item.count)).font(.subheadline).foregroundStyle(Tone.mute)
+                    }
+                    if item.valueSource == .estimated, !item.aiReason.isEmpty {
+                        Text(item.aiReason).font(.subheadline).foregroundStyle(Tone.mute)
+                    }
+                    if item.isUnsureEstimate {
+                        Text(T("edit.unsure")).font(.subheadline).foregroundStyle(Tone.ink)
+                    }
                 }
-                if item.valueSource == .estimated, !item.aiReason.isEmpty {
-                    Text(item.aiReason).font(.subheadline).foregroundStyle(Tone.mute)
-                }
-                if item.isUnsureEstimate {
-                    Text(T("edit.unsure")).font(.subheadline).foregroundStyle(Tone.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 4)
+                euroField(T("edit.own"), text: $ownValue).accessibilityIdentifier("item.own")
+                Stepper(item.isCountEstimated ? T("edit.qty.about", "\(item.count)") : T("edit.qty", "\(item.count)"), value: count, in: 1...999)
+                if item.isCountEstimated {
+                    Button(T("qty.confirm")) { item.quantityConfirmed = true }
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 4)
-            euroField(T("edit.own"), text: $ownValue).accessibilityIdentifier("item.own")
-            Stepper(item.isCountEstimated ? T("edit.qty.about", "\(item.count)") : T("edit.qty", "\(item.count)"), value: count, in: 1...999)
-            if item.isCountEstimated {
-                Button(T("qty.confirm")) { item.quantityConfirmed = true }
-            }
+            .ruledRow()
         } header: {
             header(T("edit.value"))
         } footer: {
@@ -192,37 +203,40 @@ struct ItemEditView: View {
 
     private var receiptSection: some View {
         Section {
-            if let data = item.receipt, let image = UIImage(data: data) {
-                Button { showReceipt = true } label: {
-                    HStack(spacing: 14) {
-                        Image(uiImage: image).resizable().scaledToFill().frame(width: 48, height: 64)
-                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                        Text(T("edit.receipt.show"))
+            Group {
+                if let data = item.receipt, let image = UIImage(data: data) {
+                    Button { showReceipt = true } label: {
+                        HStack(spacing: 14) {
+                            Image(uiImage: image).resizable().scaledToFill().frame(width: 48, height: 64)
+                                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            Text(T("edit.receipt.show"))
+                        }
                     }
                 }
-            }
-            if let suggestion { reading(suggestion) }
-            if nothingRead { Text(T("edit.receipt.read.nothing")).font(.subheadline).foregroundStyle(Tone.mute) }
-            PhotosPicker(item.receipt == nil ? T("edit.receipt.add") : T("edit.receipt.change"), selection: $receiptPick, matching: .images)
-            if item.receipt == nil {
-                Toggle(T("edit.receipt.gone"), isOn: $item.receiptUnavailable)
-            } else {
-                Button(T("edit.receipt.remove"), role: .destructive) {
-                    item.receipt = nil
-                    suggestion = nil
+                if let suggestion { reading(suggestion) }
+                if nothingRead { Text(T("edit.receipt.read.nothing")).font(.subheadline).foregroundStyle(Tone.mute) }
+                PhotosPicker(item.receipt == nil ? T("edit.receipt.add") : T("edit.receipt.change"), selection: $receiptPick, matching: .images)
+                if item.receipt == nil {
+                    Toggle(T("edit.receipt.gone"), isOn: $item.receiptUnavailable)
+                } else {
+                    Button(T("edit.receipt.remove"), role: .destructive) {
+                        item.receipt = nil
+                        suggestion = nil
+                    }
+                }
+                euroField(T("edit.price"), text: $price).accessibilityIdentifier("item.price")
+                Toggle(T("edit.date.known"), isOn: Binding(get: { hasDate }, set: { on in
+                    hasDate = on
+                    item.purchaseDate = on ? Self.noon(date) : nil
+                }))
+                if hasDate {
+                    DatePicker(T("edit.date"), selection: Binding(get: { date }, set: { new in
+                        date = new
+                        item.purchaseDate = Self.noon(new)
+                    }), in: ...Date.now, displayedComponents: .date)
                 }
             }
-            euroField(T("edit.price"), text: $price).accessibilityIdentifier("item.price")
-            Toggle(T("edit.date.known"), isOn: Binding(get: { hasDate }, set: { on in
-                hasDate = on
-                item.purchaseDate = on ? Self.noon(date) : nil
-            }))
-            if hasDate {
-                DatePicker(T("edit.date"), selection: Binding(get: { date }, set: { new in
-                    date = new
-                    item.purchaseDate = Self.noon(new)
-                }), in: ...Date.now, displayedComponents: .date)
-            }
+            .ruledRow()
         } header: {
             header(T("edit.purchase"))
         } footer: {
@@ -267,18 +281,21 @@ struct ItemEditView: View {
 
     private var detailSection: some View {
         Section {
-            TextField(T("edit.brand"), text: $item.brandModel)
-            TextField(T("edit.serial"), text: $item.serial).autocorrectionDisabled().textInputAutocapitalization(.characters)
-            if !item.serialHint.isEmpty, item.serial.isEmpty {
-                Text(item.serialHint).font(.subheadline).foregroundStyle(Tone.mute)
+            Group {
+                TextField(T("edit.brand"), text: $item.brandModel)
+                TextField(T("edit.serial"), text: $item.serial).autocorrectionDisabled().textInputAutocapitalization(.characters)
+                if !item.serialHint.isEmpty, item.serial.isEmpty {
+                    Text(item.serialHint).font(.subheadline).foregroundStyle(Tone.mute)
+                }
+                Picker(T("edit.category"), selection: $item.category) {
+                    ForEach(ItemCategory.allCases) { Text($0.title).tag($0) }
+                }
+                Picker(T("edit.condition"), selection: $item.condition) {
+                    ForEach(ItemCondition.allCases) { Text($0.title).tag($0) }
+                }
+                TextField(T("edit.note.placeholder"), text: $item.note, axis: .vertical).lineLimit(1...6)
             }
-            Picker(T("edit.category"), selection: $item.category) {
-                ForEach(ItemCategory.allCases) { Text($0.title).tag($0) }
-            }
-            Picker(T("edit.condition"), selection: $item.condition) {
-                ForEach(ItemCondition.allCases) { Text($0.title).tag($0) }
-            }
-            TextField(T("edit.note.placeholder"), text: $item.note, axis: .vertical).lineLimit(1...6)
+            .ruledRow()
         } header: {
             header(T("edit.details"))
         }
@@ -288,15 +305,18 @@ struct ItemEditView: View {
 
     private var warrantySection: some View {
         Section {
-            Toggle(T("edit.warranty.known"), isOn: Binding(get: { hasWarranty }, set: setWarranty))
-            if hasWarranty {
-                DatePicker(T("edit.warranty"), selection: Binding(get: { warranty }, set: { new in
-                    warranty = new
-                    item.warrantyUntil = Self.noon(new)
-                }), displayedComponents: .date)
-                Text(warrantyNote).font(.subheadline).foregroundStyle(isExpired ? Tone.ink : Tone.mute)
-                    .fixedSize(horizontal: false, vertical: true)
+            Group {
+                Toggle(T("edit.warranty.known"), isOn: Binding(get: { hasWarranty }, set: setWarranty))
+                if hasWarranty {
+                    DatePicker(T("edit.warranty"), selection: Binding(get: { warranty }, set: { new in
+                        warranty = new
+                        item.warrantyUntil = Self.noon(new)
+                    }), displayedComponents: .date)
+                    Text(warrantyNote).font(.subheadline).foregroundStyle(isExpired ? Tone.ink : Tone.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            .ruledRow()
         }
     }
 
@@ -332,13 +352,16 @@ struct ItemEditView: View {
 
     private var moreSection: some View {
         Section {
-            Button(T("edit.pdf")) {
-                let section = Export.Section(title: item.room?.name ?? "", items: [item])
-                if let url = Export.writePDF(kind: .inventory, sections: [section], check: nil) { shared = SharedFile(url: url) }
+            Group {
+                Button(T("edit.pdf")) {
+                    let section = Export.Section(title: item.room?.name ?? "", items: [item])
+                    if let url = Export.writePDF(kind: .inventory, sections: [section], check: nil) { shared = SharedFile(url: url) }
+                }
+                Button(T("edit.duplicate"), action: duplicate)
+                Button(T("edit.delete"), role: .destructive) { confirmDelete = true }
+                    .accessibilityIdentifier("item.delete")
             }
-            Button(T("edit.duplicate"), action: duplicate)
-            Button(T("edit.delete"), role: .destructive) { confirmDelete = true }
-                .accessibilityIdentifier("item.delete")
+            .ruledRow()
         } footer: {
             footer(T("edit.duplicate.footer"))
         }
@@ -346,6 +369,8 @@ struct ItemEditView: View {
 
     private func header(_ text: String) -> some View {
         Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink).textCase(nil)
+            // Abstand zum Hinweistext der Gruppe davor.
+            .padding(.top, 16)
             .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 20))
     }
 
