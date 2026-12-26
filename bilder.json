@@ -1755,5 +1755,26 @@
   "prompt": "Studio macro photograph straight from above of one smooth, softly waved lock of real natural silver grey human hair, lying vertically, running out of the picture at the top and bottom, about 60 percent of the picture width, clean edges with only few natural flyaway hairs. Soft daylight. Isolated on a transparent background, no shadow, no text.",
   "size": "1024x1536",
   "transparent": true
+ },
+ {
+  "name": "tintono-abend",
+  "prompt": "Very calm, minimal, high-end photograph of a wide sky above a soft misty horizon with barely visible low hills in the lowest quarter; upper two thirds are a clean smooth sky with empty space. No sun disc visible, no clouds with hard edges, no people, no text. Late dusk: deep slate blue above, a thin muted apricot glow only right at the horizon.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "tintono-nacht",
+  "prompt": "Exactly the same place and framing, now deep night: almost black blue sky, very few faint stars, hills hardly visible.",
+  "images": [
+   "erzeugt/tintono-abend.png"
+  ],
+  "size": "1024x1536"
+ },
+ {
+  "name": "tintono-morgen",
+  "prompt": "Exactly the same place and framing, now at sunrise: bright very light sky, almost white at the top, warm golden light with real atmospheric depth spreading from the centre of the horizon through the mist, no sun disc visible.",
+  "images": [
+   "erzeugt/tintono-abend.png"
+  ],
+  "size": "1024x1536"
  }
 ]
