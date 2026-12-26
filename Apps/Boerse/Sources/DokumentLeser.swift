@@ -885,6 +885,12 @@ enum DokumentLeser {
 
     /// Name des Wertpapiers: vor der Stückzahl einer Tabelle, hinter „Wertpapier“/„Wertpapierbezeichnung“, sonst neben, über oder unter der ISIN.
     static func name(zeilen: [String], isin: String?) -> (text: String, zeile: Int)? {
+        // „12.000000 Stücke 2.1 USD“ neben oder über der Kennung: Der Name steht darüber, hinter ihm manchmal der Betrag.
+        if let menge = zeilen.firstIndex(where: { !treffer("(?i)^(?:" + isinMuster + "\\s+)?\\d[\\d.,]*\\s+(?:stücke?|unit\\.)\\s+-?\\d[\\d.,]*\\s+[a-z]{3}\\b", in: $0).isEmpty }), menge > 0, let isin,
+           zeilen[menge...min(menge + 1, zeilen.count - 1)].contains(where: { $0.contains(isin) }) {
+            let darueber = ersetze("\\s+-?\\d[\\d.,]*\\s+[A-Z]{3}\\s*$", in: ohneKennungen(zeilen[menge - 1]), mit: "")
+            if istName(darueber) { return (darueber, menge - 1) }
+        }
         if let tabelle = stueckZeilen(zeilen).first(where: { $0.danach.count >= 2 }) {
             let davor = ersetze("(?i)^(?:ver)?kauf\\s+", in: ohneKennungen(zeilen[tabelle.zeile]), mit: "")
             if istName(davor) { return (davor, tabelle.zeile) }
@@ -933,7 +939,7 @@ enum DokumentLeser {
         t = ersetze("\\s+(?:EUR|USD|CHF)\\s+\\d[\\d.,]*\\s*$", in: t, mit: "")
         t = ersetze("\\s+\\d{6}\\s*$", in: t, mit: "")
         // Tabellenzeile „Name 0,5873 Stk. 102,16 EUR …“: nur der Name.
-        t = ersetze("(?i)\\s+\\d[\\d.,]*\\s*(?:stk\\.?|stück)(?:\\s.*)?$", in: t, mit: "")
+        t = ersetze("(?i)\\s+\\d[\\d.,]*\\s*(?:stk\\.?|stücke?|unit\\.)(?:\\s.*)?$", in: t, mit: "")
         t = ersetze("\\s{2,}", in: t, mit: " ")
         return t.trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: "/:-")))
     }

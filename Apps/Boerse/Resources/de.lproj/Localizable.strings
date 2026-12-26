@@ -380,7 +380,7 @@
 "field.taxes.credit" = "Steuergutschrift";
 "open.date" = "Datum wählen";
 "open.pick" = "wählen";
-"open.enter" = "Eintragen";
+"open.enter" = "eintragen";
 "open.none.fees" = "Keine Gebühren";
 "open.none.taxes" = "Keine Steuern";
 "open.optional" = "optional";

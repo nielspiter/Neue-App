@@ -311,6 +311,8 @@ struct SeitenKopf<Zusatz: View>: View {
                         .accessibilityHidden(true)
                 }
             }
+            // Sonst bekäme der Titel nur seinen Anteil und bräche um, obwohl Platz ist.
+            .layoutPriority(summe == nil ? 0 : 1)
             Spacer(minLength: 8)
             zusatz
         }
