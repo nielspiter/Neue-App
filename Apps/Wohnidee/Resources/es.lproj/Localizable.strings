@@ -9,6 +9,7 @@
 "paywall.demo.1" = "Camino de mesa";
 "strip.sum" = "%@ de %@";
 "strip.sum.free" = "%@ en total";
+"strip.explain" = "Cuanto más ancho es el campo, más cuesta el paso.";
 "need.unit.one" = "litro";
 "need.unit" = "litros";
 "result.leave.q" = "¿Salir sin guardar esta propuesta?";
@@ -147,7 +148,7 @@
 "ideas.new" = "Fotografiar un espacio nuevo";
 "style.auto.m" = "Lo que va con tu espacio";
 "style.scandinavian.m" = "Abedul · lana · blanco";
-"style.japandi.m" = "Roble claro · lino · lámpara de papel";
+"style.japandi.m" = "Salvia · roble claro · lino · lámpara de papel";
 "style.industrial.m" = "Acero · ladrillo · cuero";
 "style.country.m" = "Pino · rayas · cerámica";
 "style.modern.m" = "Laca · vidrio · gris";
@@ -220,7 +221,7 @@
 "paint.undo" = "Deshacer";
 "paint.keep" = "Excluir";
 "paint.own" = "Color propio";
-"paint.range" = "Área en la foto";
+"paint.range" = "Alcance";
 "paint.photo.a11y" = "Foto de tu espacio, toca una pared para pintarla";
 "paint.a11y.top" = "Pintar la pared arriba en el centro";
 "colour.white" = "Blanco cálido";

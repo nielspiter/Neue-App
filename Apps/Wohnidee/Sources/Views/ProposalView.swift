@@ -32,15 +32,19 @@ struct ProposalView: View {
     @State private var confirmsLeave = false
     @State private var saved = false
     @State private var selected: Int?
+    /// Was die Breite der Felder bedeutet, steht nur beim ersten Vorschlag da.
+    @State private var explainsStrip = !UserDefaults.standard.bool(forKey: ProposalView.stripKey)
+    private static let stripKey = "wohnidee.strip"
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var isExample: Bool { onFirstPhoto != nil }
     private var showsRoomAfterStep: Bool { isExample || photoIsExample }
 
-    /// Im Beispielzimmer sind bis zum angetippten Schritt alle früheren zu sehen: Strecke, Foto und Liste haken sie ab.
+    /// Im Beispielzimmer sind bis zum angetippten Schritt alle früheren zu sehen: Strecke, Foto und Liste haken sie ab. Im Beispiel vor dem
+    /// ersten Foto auch den angetippten, wie auf Start.
     private var shownDone: Set<Int> {
         guard showsRoomAfterStep, let selected else { return [] }
-        return Set(0..<selected)
+        return isExample ? Set(0...selected) : Set(0..<selected)
     }
 
     var body: some View {
@@ -85,6 +89,7 @@ struct ProposalView: View {
                 }
             }
             .grundrissScreen()
+            .onDisappear { UserDefaults.standard.set(true, forKey: Self.stripKey) }
             .task {
                 // Der erste Schritt ist gleich gewählt: im Foto schwarz, die übrigen weiß.
                 if !isExample, !isLarge, selected == nil, !triedColour { selected = 0 }
@@ -140,7 +145,17 @@ struct ProposalView: View {
         Vorhang(before: photo, after: after, height: height, share: Self.curtain, isUnderClock: true, handleAt: Self.handle,
                 afterLabel: label, showsBeforeLabel: false) { frame in
             FotoMarken(changes: proposal.changes, done: shownDone, selected: showsSelected ? selected : nil, image: photo.size, frame: frame,
-                       blocked: RaumFoto.controls(frame.width) + [grip(frame), sign(frame)], onSelect: select)
+                       blocked: RaumFoto.controls(frame.width) + [grip(frame), sign(frame)] + things(frame), onSelect: select)
+        }
+    }
+
+    /// Was im Beispielzimmer frei bleiben soll; im Foto des Nutzers ist es unbekannt.
+    private func things(_ frame: CGSize) -> [CGRect] {
+        guard photoIsExample || isExample else { return [] }
+        let area = SpotMap.fill(photo.size, frame, SpotMap.center)
+        return Beispielraum.keepsFree(after: 1).map { part in
+            CGRect(x: area.minX + area.width * part.minX, y: area.minY + area.height * part.minY,
+                   width: area.width * part.width, height: area.height * part.height)
         }
     }
 
@@ -151,7 +166,7 @@ struct ProposalView: View {
                      tag: T("example.after", selected + 1), height: height, isUnderClock: true,
                      keepsFree: Beispielraum.keepsFree(after: selected + 1), onSelect: select)
         } else {
-            Vorhang(before: photo, after: Beispielraum.image(after: Beispielraum.last) ?? photo, height: height, share: 0.36, isUnderClock: true,
+            Vorhang(before: photo, after: Beispielraum.image(after: Beispielraum.last) ?? photo, height: height, share: 0.3, isUnderClock: true,
                     handleAt: 0.61, afterLabel: T("example.finished")) { _ in EmptyView() }
         }
     }
@@ -222,9 +237,12 @@ struct ProposalView: View {
     /// Was alles zusammen kostet und wie viel Budget da ist: „370–710 € von 800 €“.
     @ViewBuilder private var legend: some View {
         if proposal.totalMax > 0 {
-            Text(request.budget > 0 ? T("strip.sum", proposal.totalText, request.budget.euro) : T("strip.sum.free", proposal.totalText))
-                .font(Grundriss.noteStrong).foregroundStyle(Grundriss.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(request.budget > 0 ? T("strip.sum", proposal.totalText, request.budget.euro) : T("strip.sum.free", proposal.totalText))
+                    .font(Grundriss.noteStrong).foregroundStyle(Grundriss.ink)
+                if explainsStrip { Text(T("strip.explain")).font(Grundriss.small).foregroundStyle(Grundriss.mute) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -536,7 +554,7 @@ struct HakenKreis: View {
     }
 }
 
-/// Eine Sache auf der Einkaufsliste: was, in welcher Größe oder Menge, für welchen Raum, rechts der Preis.
+/// Eine Sache auf der Einkaufsliste: ihre Stelle im Foto des Raums, was, in welcher Größe oder Menge, für welchen Raum, rechts der Preis.
 struct EinkaufZeile: View {
     let entry: ShoppingEntry
     let isBought: Bool
@@ -550,18 +568,43 @@ struct EinkaufZeile: View {
         Group {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
-                    circle
+                    HStack(spacing: 12) {
+                        circle
+                        picture(104)
+                    }
                     edit
                 }
             } else {
                 HStack(alignment: .top, spacing: 0) {
-                    circle
+                    circle.padding(.top, 6)
+                    picture(56).padding(.top, 6).padding(.trailing, 12)
                     edit.padding(.top, 10)
                 }
             }
         }
         .padding(.vertical, 5)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Ausschnitt aus dem Foto; ohne Foto oder Stelle das Zeichen der Gruppe.
+    private func picture(_ side: CGFloat) -> some View {
+        Button(action: onEdit) {
+            Group {
+                if let photo = entry.room.stageImage, let spot = entry.change.spot, spot.isVisible {
+                    FotoAusschnitt(image: photo, x: CGFloat(spot.x) / 100, y: CGFloat(spot.y) / 100, share: 0.4, side: side, radius: 12)
+                } else {
+                    Image(systemName: ShoppingGroup(kind: entry.change.kind).symbol)
+                        .font(.system(size: side * 0.32, weight: .semibold))
+                        .foregroundStyle(Grundriss.ink)
+                        .frame(width: side, height: side)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Grundriss.card))
+                }
+            }
+            .opacity(isBought ? 0.6 : 1)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHidden(true)
     }
 
     private var circle: some View {

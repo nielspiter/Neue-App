@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Die eine Frage vor dem ersten Foto: oben das Beispielzimmer mit einem Schritt, an dem man sieht, worum es geht, darunter zwei große Flächen.
+/// Die eine Frage vor dem ersten Foto: oben ein anderes Beispielzimmer mit einem Schritt, an dem man sieht, worum es geht, darunter zwei große Flächen.
 /// Antippen speichert die Antwort dort, wo sie auch der Fragebogen des Kerns ablegt, und geht weiter.
 struct FrageView: View {
     let onAnswer: (String) -> Void
@@ -94,13 +94,13 @@ struct FrageView: View {
     }
 }
 
-/// Das Beispielzimmer mit gestrichener Wand: der Schritt, bei dem Miete oder Eigentum einen Unterschied macht.
+/// Ein Schlafzimmer mit einem Vorschlag für die Wand: der Schritt, bei dem Miete oder Eigentum einen Unterschied macht.
 private struct BeispielWand: View {
     let height: CGFloat
     let showsNote: Bool
 
     var body: some View {
-        let image = UIImage(named: "DemoStep1") ?? UIImage()
+        let image = UIImage(named: "DemoBedroom") ?? UIImage()
         RaumFoto(image: image, marks: .none, tag: T("ideas.example.label"), height: height, isUnderClock: true)
             .overlay {
                 if showsNote { GeometryReader { geo in note(image: image.size, frame: geo.size) } }
@@ -111,13 +111,12 @@ private struct BeispielWand: View {
     }
 
     private func note(image: CGSize, frame: CGSize) -> some View {
-        let point = SpotMap.position(PhotoSpot(x: 31, y: 32), image: image, frame: frame)
-        // Auf kleinen iPhones liegt oben die Uhr: Dann steht das Schild unter der Stelle.
-        let isAbove = point.y > 142
-        let top = isAbove ? point.y - 76 : point.y + 28
+        let point = SpotMap.position(PhotoSpot(x: 57, y: 55), image: image, frame: frame)
+        // Unter der Stelle liegen Heizkörper und Bett; darüber verdeckte das Schild Fenster und Schrankgriffe.
+        let top = point.y + 28
         let left = min(max(point.x - 24, Grundriss.gutter), frame.width * 0.4)
         return ZStack(alignment: .topLeading) {
-            StellenStrich(from: point, to: CGPoint(x: point.x, y: isAbove ? point.y - 36 : point.y + 36))
+            StellenStrich(from: point, to: CGPoint(x: point.x, y: point.y + 36))
             StellenPunkt().position(point)
             sign.frame(width: max(frame.width - left - 12, 0), alignment: .leading).offset(x: left, y: top)
         }

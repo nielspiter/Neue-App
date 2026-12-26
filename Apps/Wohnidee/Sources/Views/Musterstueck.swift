@@ -7,14 +7,24 @@ import PhotoCore
 enum Beispielraum {
     static let names = ["DemoBefore", "DemoStep1", "DemoProgress", "DemoStep3", "DemoStep4", "DemoRoom"]
     static var last: Int { names.count - 1 }
-    /// Das orange Kissen: Darauf soll keine Nummer liegen. In Anteilen von Breite und Höhe, in allen sechs Bildern gleich.
+    /// Das rechte Kissen: Darauf soll keine Nummer liegen. In Anteilen von Breite und Höhe, in allen sechs Bildern gleich.
     static let pillow = CGRect(x: 0.585, y: 0.515, width: 0.12, height: 0.12)
 
     /// Die große Papierleuchte; es gibt sie ab dem vierten Schritt.
     static let lamp = CGRect(x: 0.575, y: 0.155, width: 0.165, height: 0.215)
 
+    /// Die Tasse auf dem Couchtisch, in allen sechs Bildern gleich.
+    static let cup = CGRect(x: 0.498, y: 0.675, width: 0.035, height: 0.055)
+    /// Steckdose und Kabel neben der Kommode; mit der Kommode verschwindet im letzten Schritt auch das Kabel.
+    static let cable = CGRect(x: 0.73, y: 0.62, width: 0.04, height: 0.105)
+
     /// Was im Zimmer nach so vielen Schritten keine Nummer verdecken oder berühren soll.
-    static func keepsFree(after steps: Int) -> [CGRect] { steps >= 4 ? [pillow, lamp] : [pillow] }
+    static func keepsFree(after steps: Int) -> [CGRect] {
+        var things = [pillow, cup]
+        if steps >= 4 { things.append(lamp) }
+        if steps < last { things.append(cable) }
+        return things
+    }
 
     static func image(after steps: Int) -> UIImage? { names.indices.contains(steps) ? UIImage(named: names[steps]) : nil }
 }

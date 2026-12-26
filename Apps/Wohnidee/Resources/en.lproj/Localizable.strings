@@ -9,6 +9,7 @@
 "paywall.demo.1" = "Table runner";
 "strip.sum" = "%@ of %@";
 "strip.sum.free" = "%@ in total";
+"strip.explain" = "The wider the block, the more the step costs.";
 "need.unit.one" = "litre";
 "need.unit" = "litres";
 "result.leave.q" = "Leave without saving this proposal?";
@@ -147,7 +148,7 @@
 "ideas.new" = "Photograph a new room";
 "style.auto.m" = "Whatever suits your room";
 "style.scandinavian.m" = "Birch · wool · white";
-"style.japandi.m" = "Light oak · linen · paper lamp";
+"style.japandi.m" = "Sage · light oak · linen · paper lamp";
 "style.industrial.m" = "Steel · brick · leather";
 "style.country.m" = "Pine · stripes · ceramics";
 "style.modern.m" = "Lacquer · glass · grey";
@@ -220,7 +221,7 @@
 "paint.undo" = "Undo";
 "paint.keep" = "Leave out";
 "paint.own" = "Own colour";
-"paint.range" = "Area in photo";
+"paint.range" = "Reach";
 "paint.photo.a11y" = "Photo of your room, tap a wall to colour it";
 "paint.a11y.top" = "Colour the wall at the top centre";
 "colour.white" = "Warm white";

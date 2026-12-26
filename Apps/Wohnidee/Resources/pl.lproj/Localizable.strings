@@ -9,6 +9,7 @@
 "paywall.demo.1" = "Bieżnik";
 "strip.sum" = "%@ z %@";
 "strip.sum.free" = "razem %@";
+"strip.explain" = "Im szersze pole, tym więcej kosztuje krok.";
 "need.unit.one" = "l";
 "need.unit" = "l";
 "result.leave.q" = "Wyjść bez zapisywania tej propozycji?";
@@ -147,7 +148,7 @@
 "ideas.new" = "Sfotografuj nowy pokój";
 "style.auto.m" = "To, co pasuje do pokoju";
 "style.scandinavian.m" = "Brzoza · wełna · biel";
-"style.japandi.m" = "Jasny dąb · len · papierowa lampa";
+"style.japandi.m" = "Szałwia · jasny dąb · len · papierowa lampa";
 "style.industrial.m" = "Stal · cegła · skóra";
 "style.country.m" = "Sosna · paski · ceramika";
 "style.modern.m" = "Lakier · szkło · szarość";
@@ -220,7 +221,7 @@
 "paint.undo" = "Cofnij";
 "paint.keep" = "Pomiń";
 "paint.own" = "Własny kolor";
-"paint.range" = "Obszar na zdjęciu";
+"paint.range" = "Zasięg";
 "paint.photo.a11y" = "Zdjęcie pokoju, dotknij ściany, aby ją pokolorować";
 "paint.a11y.top" = "Pokoloruj ścianę u góry pośrodku";
 "colour.white" = "Ciepła biel";

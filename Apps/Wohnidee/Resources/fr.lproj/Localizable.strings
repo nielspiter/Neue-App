@@ -9,6 +9,7 @@
 "paywall.demo.1" = "Chemin de table";
 "strip.sum" = "%@ sur %@";
 "strip.sum.free" = "%@ au total";
+"strip.explain" = "Plus la case est large, plus l’étape coûte cher.";
 "need.unit.one" = "litre";
 "need.unit" = "litres";
 "result.leave.q" = "Quitter sans enregistrer cette proposition ?";
@@ -147,7 +148,7 @@
 "ideas.new" = "Photographier une nouvelle pièce";
 "style.auto.m" = "Ce qui va à votre pièce";
 "style.scandinavian.m" = "Bouleau · laine · blanc";
-"style.japandi.m" = "Chêne clair · lin · lampe en papier";
+"style.japandi.m" = "Sauge · chêne clair · lin · lampe en papier";
 "style.industrial.m" = "Acier · brique · cuir";
 "style.country.m" = "Pin · rayures · céramique";
 "style.modern.m" = "Laque · verre · gris";
@@ -220,7 +221,7 @@
 "paint.undo" = "Annuler";
 "paint.keep" = "Exclure";
 "paint.own" = "Couleur perso";
-"paint.range" = "Surface sur la photo";
+"paint.range" = "Étendue";
 "paint.photo.a11y" = "Photo de votre pièce, touchez un mur pour le colorer";
 "paint.a11y.top" = "Colorer le mur en haut au centre";
 "colour.white" = "Blanc chaud";

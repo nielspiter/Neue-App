@@ -88,7 +88,7 @@ enum Seed {
         put(.window, 0, 182, 172, 10)
         put(.door, 380, 500, 90, 10)
         put(.rug, 250, 185, 260, 175)
-        put(.sofa, 255, 55, 212, 90)
+        put(.sofa, 250, 55, 212, 90)
         put(.coffee, 250, 180, 82, 82)
         put(.dresser, 430, 35, 66, 44)
         return plan

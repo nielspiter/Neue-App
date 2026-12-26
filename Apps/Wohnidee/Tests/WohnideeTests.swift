@@ -366,6 +366,17 @@ final class WohnideeTests: XCTestCase {
         XCTAssertEqual(pixel(18), [60, 40, 40])
     }
 
+    /// Eine dunkle graue Fuge zwischen gelber Wand und grauem Sofa bleibt grau: kein farbiger Saum.
+    func testGreyJointBesideAColouredWallStaysGrey() {
+        let width = 20, height = 9
+        let wall: [UInt8] = [220, 200, 120, 255], sofa: [UInt8] = [130, 130, 130, 255], joint: [UInt8] = [70, 70, 70, 255]
+        var data: [UInt8] = []
+        for _ in 0..<height { for x in 0..<width { data += x < 10 ? wall : (x == 10 ? joint : sofa) } }
+        let mask: [UInt8] = (0..<(width * height)).map { $0 % width < 11 ? 255 : 0 }
+        let out = WallPaint.painted(PixelImage(width: width, height: height, rgba: data), mask: mask, red: 100, green: 160, blue: 200)
+        for channel in 0..<3 { XCTAssertEqual(Int(out.rgba[(4 * width + 10) * 4 + channel]), 70, accuracy: 6) }
+    }
+
     func testProposalShowsItsOwnWallColour() throws {
         let before = UserDefaults.standard.string(forKey: AppLanguage.storageKey) ?? ""
         defer { AppLanguage.select(before) }

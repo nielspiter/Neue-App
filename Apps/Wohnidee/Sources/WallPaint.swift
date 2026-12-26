@@ -187,6 +187,7 @@ enum WallPaint {
         }
         guard nearCount > 0 else { return nil }
         for channel in 0..<3 { near[channel] /= nearCount }
+        if let mixed = tintShare(at: index, in: image, near: near, other: other) { return mixed }
         var share = Float(mask) / 255
         if besideCount > 0 {
             for channel in 0..<3 { beside[channel] /= besideCount }
@@ -211,6 +212,54 @@ enum WallPaint {
         }
         let light: Float = 0.299 * near[0] + 0.587 * near[1] + 0.114 * near[2]
         return (near, light, share)
+    }
+
+    /// Dasselbe an farbigen Wänden, nur am Farbton gemessen: Ein dunkler oder heller Strich an der Kante bekommt so keinen blauen Rand, und ein
+    /// Rest der alten Wandfarbe verschwindet. `nil`, wenn der Gegenstand daneben fast denselben Farbton hat.
+    private static func tintShare(at index: Int, in image: PixelImage, near: [Float], other: [Bool]) -> (wall: [Float], light: Float, share: Float)? {
+        func tint(_ color: [Float]) -> (light: Float, tone: [Float]) {
+            let light: Float = max(0.299 * color[0] + 0.587 * color[1] + 0.114 * color[2], 1)
+            return (light, color.map { $0 / light })
+        }
+        let wall = tint(near).tone
+        var strength: Float = 0
+        for channel in 0..<3 { strength += (wall[channel] - 1) * (wall[channel] - 1) }
+        guard strength > 0.02 else { return nil }
+        let x = index % image.width
+        let y = index / image.width
+        var beside = [Float](repeating: 0, count: 3)
+        var count: Float = 0
+        for row in max(y - 4, 0)...min(y + 4, image.height - 1) {
+            for column in max(x - 4, 0)...min(x + 4, image.width - 1) {
+                let i = row * image.width + column
+                guard other[i] else { continue }
+                let r = Float(image.rgba[i * 4]), g = Float(image.rgba[i * 4 + 1]), b = Float(image.rgba[i * 4 + 2])
+                let light: Float = max(0.299 * r + 0.587 * g + 0.114 * b, 1)
+                var like: Float = (r / light - 1) * (wall[0] - 1)
+                like += (g / light - 1) * (wall[1] - 1)
+                like += (b / light - 1) * (wall[2] - 1)
+                // Übersehene Wand zählt nicht zum Gegenstand.
+                guard like / strength < 0.6 else { continue }
+                beside[0] += r
+                beside[1] += g
+                beside[2] += b
+                count += 1
+            }
+        }
+        guard count > 0 else { return nil }
+        let mean: [Float] = beside.map { $0 / count }
+        let thing = tint(mean).tone
+        let own: [Float] = (0..<3).map { Float(image.rgba[index * 4 + $0]) }
+        let here = tint(own)
+        var span: Float = 0
+        var along: Float = 0
+        for channel in 0..<3 {
+            let step = wall[channel] - thing[channel]
+            span += step * step
+            along += (here.tone[channel] - thing[channel]) * step
+        }
+        guard span > 0.02 else { return nil }
+        return (wall.map { $0 * here.light }, here.light, min(max(along / span, 0), 1))
     }
 
     /// Farbprobe in der Schärfe des Fotos. Gerechnet wird im kleinen Bild; hier kommt nur der Unterschied der Farben auf das größere,
@@ -269,7 +318,7 @@ enum WallPaint {
         result(of: image, draft: draft, field: field)?.image
     }
 
-    /// Farbprobe mit dem gefärbten Anteil am Foto (0 bis 1). Den Anteil zeigt der Regler als Wert.
+    /// Farbprobe mit dem gefärbten Anteil am Foto (0 bis 1).
     static func result(of image: PixelImage, draft: PaintDraft, field: WallField? = nil) -> (image: PixelImage, share: Double)? {
         guard !draft.points.isEmpty, let color = rgb(draft.hex) else { return nil }
         let area = mask(in: field ?? WallField(image), points: draft.points, tolerance: draft.tolerance)

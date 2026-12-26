@@ -9,6 +9,7 @@
 "paywall.demo.1" = "Tafelloper";
 "strip.sum" = "%@ van %@";
 "strip.sum.free" = "samen %@";
+"strip.explain" = "Hoe breder het vak, hoe meer de stap kost.";
 "need.unit.one" = "liter";
 "need.unit" = "liter";
 "result.leave.q" = "Dit voorstel niet bewaren?";
@@ -147,7 +148,7 @@
 "ideas.new" = "Nieuwe ruimte fotograferen";
 "style.auto.m" = "Wat bij uw ruimte past";
 "style.scandinavian.m" = "Berken · wol · wit";
-"style.japandi.m" = "Licht eiken · linnen · papieren lamp";
+"style.japandi.m" = "Salie · licht eiken · linnen · papieren lamp";
 "style.industrial.m" = "Staal · baksteen · leer";
 "style.country.m" = "Grenen · strepen · keramiek";
 "style.modern.m" = "Lak · glas · grijs";
@@ -220,7 +221,7 @@
 "paint.undo" = "Ongedaan maken";
 "paint.keep" = "Uitsluiten";
 "paint.own" = "Eigen kleur";
-"paint.range" = "Vlak in de foto";
+"paint.range" = "Bereik";
 "paint.photo.a11y" = "Foto van uw ruimte, tik op een muur om te kleuren";
 "paint.a11y.top" = "Muur bovenaan in het midden kleuren";
 "colour.white" = "Warm wit";

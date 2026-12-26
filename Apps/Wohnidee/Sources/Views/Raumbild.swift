@@ -97,7 +97,7 @@ struct Vorhang<Marks: View>: View {
             .clipped()
             .overlay(alignment: .bottom) {
                 HStack(spacing: 12) {
-                    if showsBeforeLabel { FotoSchild(text: T("room.before.label")).opacity(share > 0.25 ? 1 : 0) }
+                    if showsBeforeLabel { FotoSchild(text: T("room.before.label")).opacity(share > 0.22 ? 1 : 0) }
                     Spacer(minLength: 0)
                     FotoSchild(text: afterLabel).opacity(share < 0.75 ? 1 : 0)
                 }

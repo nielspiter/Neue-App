@@ -9,6 +9,7 @@
 "paywall.demo.1" = "Runner da tavolo";
 "strip.sum" = "%@ di %@";
 "strip.sum.free" = "%@ in totale";
+"strip.explain" = "Più il campo è largo, più il passo costa.";
 "need.unit.one" = "litro";
 "need.unit" = "litri";
 "result.leave.q" = "Uscire senza salvare questa proposta?";
@@ -147,7 +148,7 @@
 "ideas.new" = "Fotografa una nuova stanza";
 "style.auto.m" = "Ciò che sta bene nella tua stanza";
 "style.scandinavian.m" = "Betulla · lana · bianco";
-"style.japandi.m" = "Rovere chiaro · lino · lampada di carta";
+"style.japandi.m" = "Salvia · rovere chiaro · lino · lampada di carta";
 "style.industrial.m" = "Acciaio · mattoni · pelle";
 "style.country.m" = "Pino · righe · ceramica";
 "style.modern.m" = "Lacca · vetro · grigio";
@@ -220,7 +221,7 @@
 "paint.undo" = "Annulla";
 "paint.keep" = "Escludi";
 "paint.own" = "Colore personale";
-"paint.range" = "Area nella foto";
+"paint.range" = "Estensione";
 "paint.photo.a11y" = "Foto della tua stanza, tocca una parete per colorarla";
 "paint.a11y.top" = "Colora la parete in alto al centro";
 "colour.white" = "Bianco caldo";

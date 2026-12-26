@@ -118,7 +118,7 @@ struct EtapioPaywall: View {
     private var largePage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                closeButton(isOnPhoto: false)
+                closeButton(isOnPhoto: false).padding(.top, 8)
                 headline
                 plans
                 finePrint
@@ -346,12 +346,14 @@ struct EtapioPaywall: View {
 private struct BeispielSchritte: View {
     let height: CGFloat
     static let budget = 500
+    /// Höhe eines Schilds.
+    private static let sign: CGFloat = 40
 
     static var changes: [InteriorProposal.Change] {
         let steps: [(String, Int, Int, PhotoSpot)] = [
             (T("paywall.demo.1"), 15, 35, PhotoSpot(x: 23, y: 62)),
             (T("paywall.demo.2"), 30, 70, PhotoSpot(x: 55, y: 42)),
-            (T("paywall.demo.3"), 20, 50, PhotoSpot(x: 73, y: 76))
+            (T("paywall.demo.3"), 20, 50, PhotoSpot(x: 77, y: 76))
         ]
         return steps.map { title, low, high, spot in
             InteriorProposal.Change(title: title, kind: "decor", detail: "", diy: true, priceMin: low, priceMax: high, minutes: 0, spot: spot)
@@ -375,13 +377,16 @@ private struct BeispielSchritte: View {
         // Oberkante der drei Schilder, jedes über seiner Stelle. Das dritte beginnt erst unter der zweiten Stelle: Lange Namen
         // reichen weit nach links und deckten sie sonst zu.
         let second = SpotMap.position(changes[1].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame).y
-        let tops: [CGFloat] = [frame.height * 0.38, max(frame.height * 0.2, 62), max(frame.height * 0.5, second + 14)]
+        // Das zweite steht über den Griffen der Hängeschränke; ist das Bild dafür zu kurz, unter der Uhr.
+        let handles = SpotMap.position(PhotoSpot(x: 60, y: 30), image: image, frame: frame).y
+        let upper = frame.height >= 310 ? handles - Self.sign - 2 : max(frame.height * 0.2, 62)
+        let tops: [CGFloat] = [frame.height * 0.38, upper, max(frame.height * 0.5, second + 14)]
         // Der Strich der ersten Stelle endet im Schild, nicht an seiner runden Ecke.
         let first = SpotMap.position(changes[0].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame).x
         return ZStack(alignment: .topLeading) {
             ForEach(changes.indices, id: \.self) { index in
                 let point = SpotMap.position(changes[index].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame)
-                StellenStrich(from: point, to: CGPoint(x: point.x, y: tops[index] + 24))
+                StellenStrich(from: point, to: CGPoint(x: point.x, y: tops[index] + Self.sign / 2))
                 StellenPunkt().position(point)
             }
             label(1, changes[0]).padding(.leading, min(8, max(6, first - 18))).offset(y: tops[0])
@@ -405,8 +410,8 @@ private struct BeispielSchritte: View {
         .foregroundStyle(Color(hex: Grundriss.inkHex))
         .padding(.leading, 9)
         .padding(.trailing, 12)
-        .frame(height: 48)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white).shadow(color: .black.opacity(0.14), radius: 6, y: 1))
+        .frame(height: Self.sign)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white).shadow(color: .black.opacity(0.14), radius: 6, y: 1))
     }
 }
 

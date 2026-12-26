@@ -24,6 +24,8 @@ enum Grundriss {
     static let mute = dynamic(light: 0x5F6672, dark: 0xA3A9B5)
     /// Kommt noch: Felder und Nummern offener Schritte.
     static let later = dynamic(light: 0xDFE2E9, dark: 0x2C2F39)
+    /// Scheibe eines offenen Schritts auf einem Foto.
+    static let mark = dynamic(light: 0xFFFFFF, dark: 0x2C2F39)
     /// Bleibt übrig; dieselbe helle Fläche haben Kästen und ruhige Knöpfe.
     static let card = dynamic(light: 0xF1F2F6, dark: 0x17181E)
     /// Feine Linien.
@@ -98,8 +100,8 @@ extension View {
         background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(Grundriss.card))
     }
 
-    /// Fester Fuß mit dem einen Hauptknopf der Seite, bei jeder Schriftgröße im ersten Blick. Deckend; die Oberkante erscheint nur,
-    /// solange Inhalt darunter durchrollt (`rollEnde`).
+    /// Fester Fuß mit dem einen Hauptknopf der Seite, bei jeder Schriftgröße im ersten Blick. Deckend; solange Inhalt darunter
+    /// durchrollt (`rollEnde`), läuft er davor weich aus, damit keine Zeile hart abgeschnitten ist.
     func festerFuss<Foot: View>(@ViewBuilder _ foot: () -> Foot) -> some View {
         modifier(FesterFuss(foot: foot()))
     }
@@ -146,10 +148,24 @@ private struct FussLeiste<Content: View>: View {
             .background(Grundriss.bg)
             .overlay {
                 GeometryReader { geo in
-                    Hairline().opacity(contentEnd > geo.frame(in: .global).minY + 1 ? 1 : 0)
+                    AuslaufSchleier()
+                        .offset(y: -AuslaufSchleier.height)
+                        .opacity(contentEnd > geo.frame(in: .global).minY + 1 ? 1 : 0)
                 }
                 .allowsHitTesting(false)
             }
+    }
+}
+
+/// Weiches Ende gerollter Inhalte über einer Leiste.
+struct AuslaufSchleier: View {
+    static let height: CGFloat = 36
+
+    var body: some View {
+        LinearGradient(colors: [Grundriss.bg.opacity(0), Grundriss.bg.opacity(0.85), Grundriss.bg], startPoint: .top, endPoint: .bottom)
+            .frame(height: Self.height)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

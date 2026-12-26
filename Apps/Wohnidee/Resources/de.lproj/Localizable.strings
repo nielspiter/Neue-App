@@ -9,6 +9,7 @@
 "paywall.demo.1" = "Tischläufer";
 "strip.sum" = "%@ von %@";
 "strip.sum.free" = "zusammen %@";
+"strip.explain" = "Je breiter das Feld, desto mehr kostet der Schritt.";
 "need.unit.one" = "Liter";
 "need.unit" = "Liter";
 "result.leave.q" = "Diesen Vorschlag nicht sichern?";
@@ -147,7 +148,7 @@
 "ideas.new" = "Neuen Raum fotografieren";
 "style.auto.m" = "Was zu Ihrem Raum passt";
 "style.scandinavian.m" = "Birke · Wolle · Weiß";
-"style.japandi.m" = "Eiche hell · Leinen · Papierlampe";
+"style.japandi.m" = "Salbei · Eiche hell · Leinen · Papierlampe";
 "style.industrial.m" = "Stahl · Ziegel · Leder";
 "style.country.m" = "Kiefer · Streifen · Keramik";
 "style.modern.m" = "Lack · Glas · Grau";
@@ -220,7 +221,7 @@
 "paint.undo" = "Rückgängig";
 "paint.keep" = "Ausnehmen";
 "paint.own" = "Eigene Farbe";
-"paint.range" = "Fläche im Foto";
+"paint.range" = "Reichweite";
 "paint.photo.a11y" = "Foto Ihres Raums, zum Färben auf eine Wand tippen";
 "paint.a11y.top" = "Wand oben in der Mitte färben";
 "colour.white" = "Warmweiß";

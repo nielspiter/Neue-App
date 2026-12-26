@@ -63,7 +63,7 @@ struct RoomCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(spacing: 0) {
-                RoomHero(room: room, marks: .none, height: 190, showsTag: room.isExample)
+                RoomHero(room: room, marks: .none, height: 172, showsTag: room.isExample)
                 Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: room.nextIndex, isSlim: true)
             }
             .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
@@ -146,6 +146,7 @@ struct RoomDetailView: View {
             }
             .padding(.bottom, PremiumMetrics.section)
         }
+        .overlay(alignment: .bottom) { AuslaufSchleier() }
         .navigationTitle(room.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
@@ -217,7 +218,7 @@ struct RoomDetailView: View {
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(spacing: 0) {
-                    RoomHero(room: room, selected: room.nextIndex) { viewing = StepTarget(room: room, index: $0) }
+                    RoomHero(room: room, selected: room.nextIndex, marks: .dots) { viewing = StepTarget(room: room, index: $0) }
                     Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: room.nextIndex) {
                         viewing = StepTarget(room: room, index: $0)
                     }

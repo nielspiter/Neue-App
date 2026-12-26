@@ -279,13 +279,14 @@ struct BeispielZimmer: View {
 
     var body: some View {
         let changes = DemoProposal.proposal?.changes ?? []
+        // Das Bild zeigt den angetippten Schritt schon fertig: Er ist abgehakt wie die davor, offen ist erst der nächste.
+        let shown = Set(0...max(selected, 0))
         if let image = Beispielraum.image(after: selected + 1), changes.indices.contains(selected) {
             VStack(spacing: 0) {
-                RaumFoto(image: image, changes: changes, selected: selected, marks: .selected, height: height - 36, isUnderClock: true,
+                RaumFoto(image: image, changes: changes, done: shown, selected: selected, marks: .selected, height: height - 36, isUnderClock: true,
                          keepsFree: Beispielraum.keepsFree(after: selected + 1))
                     .overlay(alignment: .topLeading) { sign }
-                // Das Bild zeigt auch die Schritte davor: Sie sind abgehakt.
-                Budgetstrecke(changes: changes, budget: Self.budget, done: Set(0..<selected), selected: selected) { index in
+                Budgetstrecke(changes: changes, budget: Self.budget, done: shown, selected: selected) { index in
                     withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { selected = index }
                 }
             }
