@@ -121,7 +121,7 @@
 "paywall.perYear" = "%@ per jaar";
 "paywall.reminder" = "Herinnering op dag %d.";
 "paywall.reminder.ask" = "Herinnering op dag %d als je meldingen toestaat.";
-"paywall.sample" = "Voorbeeld: pagina's uit verzonnen dictaten";
+"paywall.sample" = "Voorbeeld: pagina's uit verzonnen dictaten, in het Engels";
 "paywall.sub" = "Zoveel foto's en tentamens op tijd als je wilt.";
 "paywall.terms.today" = "%@, eerste afschrijving vandaag. Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde.";
 "paywall.terms.trial" = "Eerste afschrijving op %1$@: %2$@. Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde.";
@@ -218,7 +218,7 @@
 "result.cards" = "Flashcards";
 "result.check" = "%d kaarten hebben een rode rand: controleer ze met je dictaat.";
 "result.check.one" = "%d kaart heeft een rode rand: controleer die met je dictaat.";
-"result.demo" = "Voorbeeld met een verzonnen dictaat.";
+"result.demo" = "Voorbeeld met een verzonnen Engelstalig dictaat.";
 "result.discard" = "Weggooien";
 "result.edit" = "Bewerken";
 "result.edit.back" = "Antwoord";
@@ -248,7 +248,7 @@
 "result.title" = "Dit vraagt deze pagina je.";
 "result.title.pages" = "Dit vragen deze pagina's je.";
 "sample.a11y" = "Voorbeeld: dictaatpagina over diabetes, de antwoorden zijn met groene strips afgeplakt";
-"sample.label" = "Voorbeeld: pagina uit een verzonnen dictaat";
+"sample.label" = "Voorbeeld: pagina uit een verzonnen dictaat, in het Engels";
 "scan.button" = "Dictaat fotograferen";
 "scan.consent" = "Fotografeer alleen studiemateriaal, nooit namen of gegevens van patiënten.";
 "scan.describe" = "Optioneel: onderwerp of tentamen (bijv. „nier”)";
@@ -318,6 +318,6 @@
 "welcome.body" = "Fotografeer een pagina. De antwoorden worden afgeplakt, jij maakt ze weer vrij.";
 "welcome.title" = "Je dictaat overhoort je.";
 "learn.struck" = "afgeplakt";
-"practice.sub" = "Casusvragen en flashcards voor het tentamen, naar keuze of op tijd.";
+"practice.mode.free" = "Vrij";
 "q.line.level" = "Opleiding";
 "q.open" = "nog open";

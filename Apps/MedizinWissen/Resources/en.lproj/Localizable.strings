@@ -318,6 +318,6 @@
 "welcome.body" = "Photograph a page. The answers get covered, and you uncover them again.";
 "welcome.title" = "Your notes quiz you.";
 "learn.struck" = "covered";
-"practice.sub" = "Case questions and cards for the exam, picked by you or timed.";
+"practice.mode.free" = "Your pick";
 "q.line.level" = "Course";
 "q.open" = "still open";

@@ -1,11 +1,13 @@
 import SwiftUI
 import PhotoCore
 
-/// Begrüßung: eine Skriptseite, auf der sich der erste Streifen gerade ablöst.
+/// Begrüßung: das Foto einer Skriptseite. Streifen legen sich nacheinander auf die Antworten, dann löst sich der erste wieder.
 struct WelcomePage: View {
     let onContinue: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// So viele Streifen kleben schon.
+    @State private var laid = 0
     @State private var peeled: CGFloat = 0
 
     static let seenKey = "welcome.seen"
@@ -14,13 +16,12 @@ struct WelcomePage: View {
 
     var body: some View {
         GeometryReader { geo in
-            let height = isLarge ? 180 : min(400, geo.size.height * 0.54)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    picture(height: height)
+                    picture(width: geo.size.width, room: geo.size.height * 0.66)
                     VStack(alignment: .leading, spacing: 12) {
                         Text(T("sample.label")).font(.footnote).foregroundStyle(Palette.muted)
-                        PageTitle(T("welcome.title"), size: 38)
+                        PageTitle(T("welcome.title"))
                         Text(T("welcome.body")).foregroundStyle(Palette.ink)
                         Text(T("disclaimer.short")).font(.subheadline).foregroundStyle(Palette.muted)
                     }
@@ -35,22 +36,42 @@ struct WelcomePage: View {
         .bottomArea { Button(CoreText.current("common.continue"), action: onContinue).buttonStyle(.ink) }
         .bogenHintergrund()
         .task {
-            guard !reduceMotion else { peeled = 0.5; return }
+            let count = SampleDeck.places("diabetes").count
+            guard !reduceMotion else { laid = count; peeled = 0.5; return }
+            try? await Task.sleep(for: .milliseconds(600))
+            while laid < count, !Task.isCancelled {
+                withAnimation(.easeOut(duration: 0.3)) { laid += 1 }
+                try? await Task.sleep(for: .milliseconds(140))
+            }
             try? await Task.sleep(for: .milliseconds(500))
             withAnimation(.easeInOut(duration: 0.9)) { peeled = 0.5 }
         }
     }
 
-    /// Der obere Teil der Seite; die Zeilen stehen gerade und ganz da.
-    @ViewBuilder
-    private func picture(height: CGFloat) -> some View {
-        if let first = SampleDeck.places("diabetes").first {
-            PageWindow(page: SampleDeck.ref("diabetes"), marks: SampleDeck.marks("diabetes", peeled: [0: peeled]), place: first, target: height,
-                       zoom: isLarge ? 1.5 : 1.15)
-                .pageEdges()
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("sample.a11y"))
-                .accessibilityAddTraits(.isImage)
+    private var marks: [PageMark] {
+        let count = SampleDeck.places("diabetes").count
+        return SampleDeck.marks("diabetes", known: Set(min(laid, count)..<count), peeled: peeled > 0 ? [0: peeled] : [:])
+    }
+
+    /// Das Foto über die volle Breite, unten zwischen zwei Zeilen beendet. Größte Schrift: nur die ersten Zeilen.
+    private func picture(width: CGFloat, room: CGFloat) -> some View {
+        Group {
+            if isLarge {
+                if let first = SampleDeck.places("diabetes").first {
+                    PageWindow(page: SampleDeck.ref("diabetes"), marks: marks, place: first, target: 180, zoom: 1.3)
+                }
+            } else {
+                let full = max(width, 1) * SampleDeck.photoSize.height / SampleDeck.photoSize.width
+                let height = SampleDeck.cut(SampleDeck.page()?.lines ?? [], upTo: room / full) * full
+                PageLoader(page: SampleDeck.ref("diabetes"), height: height) { image in
+                    ScriptPage(image: image, marks: marks, width: width)
+                }
+                .frame(width: width, height: height, alignment: .top)
+                .clipped()
+            }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("sample.a11y"))
+        .accessibilityAddTraits(.isImage)
     }
 }

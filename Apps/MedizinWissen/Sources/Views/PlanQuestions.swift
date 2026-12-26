@@ -139,13 +139,15 @@ struct PlanQuestions: View {
 
     private func page(_ question: OnboardingQuestion) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(question.title, size: 30)
+            PageTitle(question.title, size: typeSize.isAccessibilitySize ? 34 : 30)
             if let subtitle = question.subtitle {
                 Text(subtitle).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
             }
             VStack(spacing: 0) {
                 ForEach(Self.options(question)) { option in row(option, question) }
             }
+            // Antworten bleiben auch in größter Schrift kleiner als die Frage.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .padding(.top, 12)
             // Der Preis steht schon hier, nicht erst nach dem Fragebogen (Messlatte A2).
             if index == questions.count - 1, !core.purchases.hasAccess {

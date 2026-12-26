@@ -91,7 +91,7 @@ struct LearnView: View {
             // Nach dem Aufdecken ist der Knopfbereich etwas höher; der Ausschnitt soll dabei stehen bleiben.
             let room = height - (revealed ? 0 : 36)
             PageWindow(page: page, marks: marks(card, place), place: place,
-                       target: isLarge ? 180 : min(280, max(180, room * 0.48)), zoom: isLarge ? 1.5 : 1.15,
+                       target: isLarge ? 180 : min(280, max(180, room * 0.48)), zoom: isLarge ? 1.3 : 1.2,
                        pullID: revealed ? nil : card.id.uuidString,
                        onPull: { peeled = $0 },
                        onPullEnd: { share in
@@ -315,27 +315,22 @@ struct LearnView: View {
 
     private var dueLeft: Int { Spot.count(Repetition.dueCards(allCards)) }
 
-    /// Seite der letzten Karte mit Foto, jetzt offen.
-    private var lastPage: (page: PageRef, place: Place, marks: [PageMark])? {
-        guard let card = queue.last(where: { $0.page != nil && $0.place != nil }), let page = card.page, let place = card.place,
-              let deck = card.deck else { return nil }
-        return (page, place, deck.marks(page: card.sourcePhoto))
+    /// Ganze Seite der letzten Karte mit Foto, jetzt offen.
+    private var lastPage: (page: PageRef, number: Int, marks: [PageMark])? {
+        guard let card = queue.last(where: { $0.page != nil && $0.place != nil }), let page = card.page, let deck = card.deck else { return nil }
+        return (page, card.sourcePhoto, deck.marks(page: card.sourcePhoto))
     }
 
     private var finished: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                if let lastPage {
-                    PageWindow(page: lastPage.page, marks: lastPage.marks, place: lastPage.place, target: isLarge ? 180 : 380)
-                        .pageEdges()
-                        .padding(.horizontal, -Palette.margin)
-                        .padding(.bottom, 12)
-                        .accessibilityHidden(true)
-                }
                 PageTitle(T(dueLeft == 0 ? "learn.done.title" : "learn.done.round"))
-                    .padding(.top, lastPage == nil ? 80 : 0)
+                    .padding(.top, lastPage == nil ? 80 : 20)
                 Text(T("learn.done.body", known.count, seen.count)).foregroundStyle(Palette.ink)
                 Text(nextLine).foregroundStyle(Palette.ink)
+                if let lastPage {
+                    SheetView(page: lastPage.page, marks: lastPage.marks, label: T("source.photo.a11y", lastPage.number)).padding(.top, 14)
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)

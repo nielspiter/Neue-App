@@ -2,6 +2,7 @@ import CoreImage
 import CoreImage.CIFilterBuiltins
 import SwiftUI
 import UIKit
+import Vision
 
 /// Verweis auf eine Skriptseite. Das Foto wird erst beim Anzeigen geladen.
 struct PageRef {
@@ -58,21 +59,75 @@ enum PagePhoto {
     static func prepare(_ data: Data, dark: Bool) -> UIImage? {
         guard let image = UIImage(data: data) else { return nil }
         guard dark else { return image.preparingForDisplay() ?? image }
-        return darkened(image) ?? image
+        return darkened(image, paper: SampleDeck.corners(of: data) ?? sheet(in: image)) ?? image
     }
 
     /// Helle Seiten werden im Dunkelmodus umgekehrt (dunkles Papier, helle Schrift, Farben bleiben), dunkle Fotos nur gedämpft.
-    static func darkened(_ image: UIImage) -> UIImage? {
+    /// `paper` sind die Ecken des Blatts: Der Tisch ringsum wird nicht umgekehrt, sondern nur dunkler.
+    static func darkened(_ image: UIImage, paper: [CGPoint]? = nil) -> UIImage? {
         guard let source = CIImage(image: image) else { return nil }
         let result: CIImage
         if brightness(source) > 0.6 {
             let inverted = source.applyingFilter("CIColorInvert").applyingFilter("CIHueAdjust", parameters: [kCIInputAngleKey: Double.pi])
-            result = scaled(inverted, by: 0.80, bias: (0.105, 0.112, 0.138))
+            let sheet = scaled(inverted, by: 0.80, bias: (0.105, 0.112, 0.138))
+            if let paper, let mask = paperMask(paper, size: source.extent.size) {
+                result = sheet.applyingFilter("CIBlendWithMask", parameters: [
+                    kCIInputBackgroundImageKey: scaled(source, by: 0.42, bias: (0, 0, 0)), kCIInputMaskImageKey: mask
+                ])
+            } else {
+                result = sheet
+            }
         } else {
             result = scaled(source, by: 0.80, bias: (0, 0, 0))
         }
         guard let output = context.createCGImage(result, from: source.extent) else { return nil }
         return UIImage(cgImage: output)
+    }
+
+    /// Weiß auf dem Blatt, sonst schwarz. Knapp innerhalb der Kante und weich, damit kein heller Saum bleibt.
+    private static func paperMask(_ corners: [CGPoint], size: CGSize) -> CIImage? {
+        guard corners.count == 4 else { return nil }
+        let middle = CGPoint(x: corners.map(\.x).reduce(0, +) / 4, y: corners.map(\.y).reduce(0, +) / 4)
+        let points = corners.map { corner in
+            CGPoint(x: (middle.x + (corner.x - middle.x) * 0.992) * size.width, y: (middle.y + (corner.y - middle.y) * 0.992) * size.height)
+        }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let drawn = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            UIColor.black.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            let path = UIBezierPath()
+            path.move(to: points[0])
+            for point in points.dropFirst() { path.addLine(to: point) }
+            path.close()
+            UIColor.white.setFill()
+            path.fill()
+        }
+        guard let mask = CIImage(image: drawn) else { return nil }
+        return mask.clampedToExtent().applyingGaussianBlur(sigma: size.width * 0.002).cropped(to: mask.extent)
+    }
+
+    /// Ecken eines Blatts, das den größten Teil des Fotos füllt, im Uhrzeigersinn ab oben links. Sonst `nil`: Dann gilt das ganze Foto als Seite.
+    static func sheet(in image: UIImage) -> [CGPoint]? {
+        guard let source = image.cgImage else { return nil }
+        let request = VNDetectRectanglesRequest()
+        request.minimumAspectRatio = 0.5
+        request.maximumAspectRatio = 1
+        request.minimumSize = 0.6
+        request.minimumConfidence = 0.7
+        request.maximumObservations = 1
+        try? VNImageRequestHandler(cgImage: source, options: [:]).perform([request])
+        guard let found = request.results?.first else { return nil }
+        // Vision zählt von unten.
+        let corners = [found.topLeft, found.topRight, found.bottomRight, found.bottomLeft].map { CGPoint(x: $0.x, y: 1 - $0.y) }
+        return area(corners) >= 0.6 ? corners : nil
+    }
+
+    /// Fläche eines Vierecks in Anteilen des Fotos.
+    static func area(_ corners: [CGPoint]) -> CGFloat {
+        let next = corners.dropFirst() + corners.prefix(1)
+        return abs(zip(corners, next).reduce(CGFloat(0)) { $0 + $1.0.x * $1.1.y - $1.1.x * $1.0.y }) / 2
     }
 
     private static func scaled(_ image: CIImage, by factor: CGFloat, bias: (CGFloat, CGFloat, CGFloat)) -> CIImage {
@@ -239,7 +294,6 @@ struct ScriptPage: View {
             }
         }
         .frame(width: width, height: height, alignment: .topLeading)
-        .shadow(color: Color(hex: 0x141822, opacity: scheme == .dark ? 0 : 0.10), radius: 10, y: 4)
     }
 
     /// Etwas größer als die erkannten Wörter, damit nichts hervorschaut.
@@ -334,12 +388,11 @@ struct PageLoader<Content: View>: View {
     }
 }
 
-/// Die ganze Seite, leicht schräg wie ein Blatt auf dem Tisch; ragt etwas über den Rand.
+/// Das ganze Foto der Seite über die volle Breite des Bildschirms.
 struct SheetView: View {
     let page: PageRef
     let marks: [PageMark]
     var label = ""
-    var angle: Double = -1.6
     var onMark: ((String) -> Void)?
     var onPaper: ((CGPoint) -> Void)?
 
@@ -350,10 +403,74 @@ struct SheetView: View {
             }
             .aspectRatio(image.size.width / max(image.size.height, 1), contentMode: .fit)
         }
-        .rotationEffect(.degrees(angle))
-        .padding(.horizontal, -(Palette.margin + 10))
+        .padding(.horizontal, -Palette.margin)
         .accessibilityElement(children: onMark == nil ? .ignore : .contain)
         .accessibilityLabel(label)
+    }
+}
+
+/// Kleines Foto einer Seite mit ihren Streifen; füllt den Rahmen und beginnt oben (oder bei `from`, in Anteilen der Höhe).
+struct PageTile: View {
+    let page: PageRef
+    let marks: [PageMark]
+    var from: CGFloat = 0
+    /// Höhe zu Breite, passend zu A4 mit etwas Tisch.
+    static let ratio: CGFloat = 1.43
+
+    var body: some View {
+        GeometryReader { geo in
+            PageLoader(page: page, height: geo.size.height) { image in
+                let ratio = image.size.height / max(image.size.width, 1)
+                let width = from > 0 ? geo.size.width : max(geo.size.width, geo.size.height / ratio)
+                ScriptPage(image: image, marks: marks, width: width).offset(y: -width * ratio * from)
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+            .background(Palette.card)
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        }
+    }
+}
+
+/// Eine Seite, aus der Karten einer Runde stammen, mit den Streifen dieser Runde.
+struct RoundPage: Identifiable {
+    let page: PageRef
+    let marks: [PageMark]
+    var id: String { page.key }
+
+    /// Seiten in der Reihenfolge der Karten. `look` bestimmt je Stelle, ob sie verdeckt oder aufgedeckt ist.
+    static func of(_ cards: [StudyCard], look: ([StudyCard]) -> PageMark.Look = { _ in .covered(lifted: false) }) -> [RoundPage] {
+        var order: [PageRef] = []
+        var groups: [String: [StudyCard]] = [:]
+        for card in cards where card.place != nil {
+            guard let page = card.page else { continue }
+            if groups[page.key] == nil { order.append(page) }
+            groups[page.key, default: []].append(card)
+        }
+        return order.map { page in
+            RoundPage(page: page, marks: Spot.group(groups[page.key] ?? []).map { spot in
+                PageMark(id: spot.id, rects: spot.place.answer, look: look(spot.cards))
+            })
+        }
+    }
+}
+
+/// Die Seiten einer Runde nebeneinander.
+struct PageRow: View {
+    let pages: [RoundPage]
+    let height: CGFloat
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(spacing: 10) {
+                ForEach(pages) { item in
+                    PageTile(page: item.page, marks: item.marks).frame(width: height / PageTile.ratio, height: height)
+                }
+            }
+            .padding(.horizontal, Palette.margin)
+        }
+        .frame(height: height)
+        .padding(.horizontal, -Palette.margin)
+        .accessibilityHidden(true)
     }
 }
 
@@ -366,7 +483,7 @@ struct PageWindow: View {
     let place: Place
     /// Gewünschte Höhe; gezeigt werden so viele ganze Zeilen, wie hineinpassen, mindestens drei.
     let target: CGFloat
-    var zoom: CGFloat = 1.15
+    var zoom: CGFloat = 1.2
     var pullID: String?
     var onPull: (CGFloat) -> Void = { _ in }
     var onPullEnd: (CGFloat) -> Void = { _ in }
@@ -376,7 +493,7 @@ struct PageWindow: View {
             WindowLayout(place: place, page: image.size, target: target, zoom: zoom) {
                 GeometryReader { geo in
                     let crop = Self.crop(place, page: image.size, view: geo.size.width, target: target, zoom: zoom)
-                    ScriptPage(image: image, marks: marks, width: crop.page.width, pullID: pullID, onPull: onPull, onPullEnd: onPullEnd)
+                    ScriptPage(image: image, marks: Self.inside(marks, crop), width: crop.page.width, pullID: pullID, onPull: onPull, onPullEnd: onPullEnd)
                         .offset(x: crop.page.minX, y: crop.page.minY)
                 }
             }
@@ -384,8 +501,18 @@ struct PageWindow: View {
         }
     }
 
+    /// Streifen in halb angeschnittenen Nachbarzeilen weglassen, sonst steht am Rand nur eine Kante davon.
+    static func inside(_ marks: [PageMark], _ crop: (page: CGRect, height: CGFloat)) -> [PageMark] {
+        marks.filter { mark in
+            mark.rects.contains { rect in
+                let y = crop.page.minY + rect.midY * crop.page.height
+                return y > 0 && y < crop.height
+            }
+        }
+    }
+
     /// Lage der Seite (in Punkten): so groß, dass die Zeile die Breite füllt, aber höchstens `zoom`-fach, damit auch die Nachbarzeilen ganz bleiben.
-    static func place(_ focus: CGRect, page: CGSize, view: CGFloat, lineY: CGFloat, zoom: CGFloat = 1.15) -> CGRect {
+    static func place(_ focus: CGRect, page: CGSize, view: CGFloat, lineY: CGFloat, zoom: CGFloat = 1.2) -> CGRect {
         let width = min(max((view - 44) / max(focus.width, 0.05), view * 1.06), view * zoom)
         let height = width * page.height / max(page.width, 1)
         let x = min(0, max(view - width, 16 - focus.minX * width))
@@ -451,7 +578,7 @@ struct SourceLine: View {
     var body: some View {
         if let page = card.page, let place = card.place {
             PageWindow(page: page, marks: [PageMark(id: "answer", rects: place.answer, look: peels ? .peeled(peeled) : .known)], place: place,
-                       target: 84, zoom: typeSize.isAccessibilitySize ? 1.5 : 1.15)
+                       target: 84, zoom: typeSize.isAccessibilitySize ? 1.3 : 1.2)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Palette.line, lineWidth: 1))
                 .contentShape(Rectangle())

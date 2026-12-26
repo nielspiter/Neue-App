@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Üben“: ohne Uhr mit selbst gewählter Auswahl (Lösung sofort) oder auf Zeit (Lösungen erst am Ende).
+/// „Üben“: oben „Frei“ (Lösung sofort) oder „Auf Zeit“ (Lösungen erst am Ende), darunter nur die passende Auswahl, unten ein Knopf.
 struct PracticeView: View {
     let onScan: () -> Void
     @Environment(CoreServices.self) private var core
@@ -12,6 +12,8 @@ struct PracticeView: View {
     @Query(sort: \ExamRecord.date, order: .reverse) private var exams: [ExamRecord]
     @AppStorage(StudyPlan.minutesKey) private var goal = 20
     @AppStorage(ExamMode.freeUsedKey) private var freeUsed = false
+    /// Für Bildschirmfotos: `-shotPractice timed` beginnt mit „Auf Zeit“.
+    @State private var isTimed = UserDefaults.standard.string(forKey: "shotPractice") == "timed"
     @State private var filter = PracticeFilter()
     @State private var examSubject = ""
     @State private var examSize = 10
@@ -26,27 +28,9 @@ struct PracticeView: View {
     private var picked: [StudyCard] { filter.pick(from: cards) }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                PageTitle(T("tab.practice")).padding(.top, 12)
-                if cards.isEmpty {
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text(T("practice.empty")).foregroundStyle(Palette.muted)
-                        Button(T("start.empty.button"), action: onScan).buttonStyle(.ink)
-                        SampleButton()
-                    }
-                    .padding(.top, 10)
-                } else {
-                    Text(T("practice.sub")).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-                    preview
-                    builder.padding(.top, 18)
-                    timed.padding(.top, 36)
-                }
-                if !exams.isEmpty { history.padding(.top, 36) }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Palette.margin)
-            .padding(.bottom, 28)
+        Group {
+            // Zu wenige Fallfragen für eine Prüfung: Hinweis statt Knopf.
+            if cards.isEmpty || (isTimed && size == nil) { page } else { page.bottomArea { startButton } }
         }
         .topCover()
         .bogenHintergrund()
@@ -70,24 +54,45 @@ struct PracticeView: View {
         }
     }
 
-    /// Die Seite, mit der die Runde beginnt.
-    @ViewBuilder private var preview: some View {
-        if !typeSize.isAccessibilitySize, let card = sessionCards.first(where: { $0.page != nil && $0.place != nil }),
-           let page = card.page, let place = card.place, let deck = card.deck {
-            PageWindow(page: page, marks: practiceMarks(deck, card.sourcePhoto), place: place, target: 180)
-                .pageEdges()
-                .padding(.horizontal, -Palette.margin)
-                .padding(.top, 14)
-                .accessibilityHidden(true)
+    private var page: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(T("tab.practice")).padding(.top, 12)
+                if cards.isEmpty {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text(T("practice.empty")).foregroundStyle(Palette.muted)
+                        Button(T("start.empty.button"), action: onScan).buttonStyle(.ink)
+                        SampleButton()
+                    }
+                    .padding(.top, 10)
+                } else {
+                    Picker(T("tab.practice"), selection: $isTimed) {
+                        Text(T("practice.mode.free")).tag(false)
+                        Text(T("exam.title")).tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(minHeight: 44)
+                    .padding(.top, 8)
+                    if isTimed { timed.padding(.top, 14) } else { free.padding(.top, 14) }
+                }
+                if !exams.isEmpty, isTimed || cards.isEmpty { history.padding(.top, 36) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Palette.margin)
+            .padding(.bottom, 28)
         }
     }
 
-    /// Verdeckt ist, was in dieser Runde drankommt.
-    private func practiceMarks(_ deck: Deck, _ page: Int) -> [PageMark] {
-        let ids = Set(sessionCards.map(\.id))
-        return Spot.group(deck.cards.filter { $0.sourcePhoto == page && $0.fromMaterial && !$0.isOwn }).map { spot in
-            let isIn = spot.cards.contains { ids.contains($0.id) }
-            return PageMark(id: spot.id, rects: spot.place.answer, look: isIn ? .covered(lifted: false) : .known)
+    @ViewBuilder private var startButton: some View {
+        if isTimed {
+            Button(T("exam.start")) { if let size { start(size) } }.buttonStyle(.ink)
+        } else {
+            Button(picked.isEmpty ? T("practice.none") : TN("practice.start", sessionCards.count)) {
+                session = LearnSession(cards: sessionCards.shuffled())
+            }
+            .buttonStyle(.ink)
+            .disabled(picked.isEmpty)
         }
     }
 
@@ -95,8 +100,7 @@ struct PracticeView: View {
 
     private var timed: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(T("exam.title")).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
-            Text(T("exam.body")).font(.subheadline).foregroundStyle(Palette.muted)
+            Text(T("exam.body")).foregroundStyle(Palette.muted)
             if let size {
                 if subjects.count > 1 {
                     ValueRow(title: T("practice.subject")) {
@@ -109,11 +113,8 @@ struct PracticeView: View {
                     }
                     .tint(Palette.muted)
                 }
-                Button(T("exam.start")) { start(size) }
-                    .buttonStyle(.pill)
-                    .padding(.top, 14)
                 if !core.purchases.hasAccess {
-                    Text(freeUsed ? T("exam.premium") : T("exam.free")).font(.footnote).foregroundStyle(Palette.muted).padding(.top, 6)
+                    Text(freeUsed ? T("exam.premium") : T("exam.free")).font(.footnote).foregroundStyle(Palette.muted).padding(.top, 8)
                 }
             } else {
                 Text(T("exam.tooFew", ExamMode.minimumQuestions, examPool.count)).foregroundStyle(Palette.ink).padding(.top, 6)
@@ -137,43 +138,21 @@ struct PracticeView: View {
 
     // MARK: Eigene Runde
 
-    /// Erst der Knopf, darunter die Auswahl in einer Zeile.
-    private var builder: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Button(picked.isEmpty ? T("practice.none") : TN("practice.start", sessionCards.count)) {
-                session = LearnSession(cards: sessionCards.shuffled())
-            }
-            .buttonStyle(.ink)
-            .disabled(picked.isEmpty)
-            if typeSize.isAccessibilitySize { filterList } else { filterLine }
-            Text(picked.count > sessionCards.count ? T("practice.capped", picked.count, goal) : T("practice.footer"))
-                .font(.footnote)
-                .foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// Rollt zur Seite, wenn eine lange Auswahl nicht in die Zeile passt.
-    private var filterLine: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                FilterChip(title: T("practice.subject"), value: filter.subject.isEmpty ? nil : Subjects.title(filter.subject)) { subjectPicker }
-                FilterChip(title: T("practice.deck"), value: decks.first { $0.id == filter.deckID }?.title) { deckPicker }
-                FilterChip(title: T("practice.state"), value: filter.state == .all ? nil : name(filter.state)) { statePicker }
-                FilterChip(title: T("practice.kind"), value: filter.kind == .all ? nil : name(filter.kind)) { kindPicker }
-            }
-            .padding(.horizontal, Palette.margin)
-        }
-        .padding(.horizontal, -Palette.margin)
-    }
-
-    /// Größte Schrift: untereinander, damit jede Auswahl ganz lesbar ist.
-    private var filterList: some View {
-        VStack(alignment: .leading, spacing: 4) {
+    /// Zuerst die Seiten, die drankommen; sie ändern sich mit der Auswahl darunter.
+    private var free: some View {
+        let round = sessionCards
+        let pages = Array(RoundPage.of(round).prefix(8))
+        return VStack(alignment: .leading, spacing: 0) {
+            if !typeSize.isAccessibilitySize, !pages.isEmpty { PageRow(pages: pages, height: 176).padding(.bottom, 10) }
             ValueRow(title: T("practice.subject")) { subjectPicker.tint(Palette.muted) }
             ValueRow(title: T("practice.deck")) { deckPicker.tint(Palette.muted) }
             ValueRow(title: T("practice.state")) { statePicker.tint(Palette.muted) }
             ValueRow(title: T("practice.kind")) { kindPicker.tint(Palette.muted) }
+            Text(picked.count > round.count ? T("practice.capped", picked.count, goal) : T("practice.footer"))
+                .font(.footnote)
+                .foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
         }
     }
 
@@ -250,38 +229,5 @@ struct PracticeView: View {
                 .accessibilityElement(children: .combine)
             }
         }
-    }
-}
-
-/// Eine Auswahl der Runde als kleiner Knopf: nennt den Filter, nach der Wahl den gewählten Wert mit kräftiger Linie.
-private struct FilterChip<Options: View>: View {
-    let title: String
-    let value: String?
-    @ViewBuilder let options: () -> Options
-
-    /// Lange Skriptnamen kürzen, damit die anderen Filter in Reichweite bleiben.
-    private var short: String {
-        let text = value ?? title
-        return text.count > 24 ? String(text.prefix(23)) + "…" : text
-    }
-
-    var body: some View {
-        Menu {
-            options().pickerStyle(.inline)
-        } label: {
-            HStack(spacing: 5) {
-                Text(short)
-                Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
-            }
-            .font(.subheadline.weight(value == nil ? .regular : .semibold))
-            .foregroundStyle(Palette.ink)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 44)
-            .background(Palette.card, in: Capsule())
-            .overlay(Capsule().stroke(value == nil ? Palette.line : Palette.ink, lineWidth: value == nil ? 1 : 1.5))
-            .contentShape(Capsule())
-        }
-        .accessibilityLabel(title)
-        .accessibilityValue(value ?? "")
     }
 }

@@ -90,8 +90,10 @@ struct DecksView: View {
             .task {
                 // Nur für Bildschirmfotos (`-shotDeck YES`, `-shotCard YES`).
                 try? await Task.sleep(for: .milliseconds(800))
-                if UserDefaults.standard.bool(forKey: "shotDeck"), let deck = decks.first { path = [deck.id] }
-                if UserDefaults.standard.bool(forKey: "shotCard") { selected = decks.first?.cards.first { $0.isQuestion } }
+                // Die Nieren-Seite mit der Abbildung; Diabetes zeigen schon die Bilder vom Lernen.
+                let shown = decks.first { $0.subject == "physiology" } ?? decks.first
+                if UserDefaults.standard.bool(forKey: "shotDeck"), let deck = shown { path = [deck.id] }
+                if UserDefaults.standard.bool(forKey: "shotCard") { selected = shown?.cards.first { $0.isQuestion } }
             }
         }
     }
@@ -165,7 +167,12 @@ struct DecksView: View {
     private func tile(_ deck: Deck) -> some View {
         let due = Repetition.dueCards(deck.cards)
         return VStack(alignment: .leading, spacing: 2) {
-            DeckPreview(deck: deck).frame(height: 206).padding(.bottom, 10)
+            // Eine Spalte (größte Schrift): nur der obere Teil, sonst füllt ein Foto den ganzen Bildschirm.
+            if typeSize.isAccessibilitySize {
+                DeckPreview(deck: deck).frame(height: 240).padding(.bottom, 10)
+            } else {
+                DeckPreview(deck: deck).aspectRatio(1 / PageTile.ratio, contentMode: .fit).padding(.bottom, 10)
+            }
             Text(deck.title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(2)
             Text(DeckStatus.text(deck, due: due))
                 .font(.subheadline.weight(due.isEmpty ? .regular : .semibold))
@@ -196,47 +203,28 @@ enum DeckStatus {
     }
 }
 
-/// Oberer Teil der Seite in voller Breite: An Überschriften und Abbildungen erkennt man sie wieder, und keine Zeile bricht ab.
+/// Foto der ersten Seite mit ihren Streifen: An Überschriften und Abbildungen erkennt man sie wieder.
 /// Ohne Foto steht ein Blatt mit den eigenen Fragen da.
 struct DeckPreview: View {
     let deck: Deck
-    /// Die Textspalte (83 % der Seite) füllt die Vorschau bis auf 6 % Rand je Seite: Auch die Seitenzahl rechts oben steht frei.
-    private static let zoom: CGFloat = 1.06
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .topLeading) {
-                if let number = deck.pageNumbers.first {
-                    let marks = deck.marks(page: number)
-                    PageLoader(page: deck.page(number)) { image in
-                        let width = geo.size.width * Self.zoom
-                        ScriptPage(image: image, marks: marks, width: width)
-                            .offset(shift(marks, width, image.size))
+        Group {
+            if let number = deck.pageNumbers.first {
+                PageTile(page: deck.page(number), marks: deck.marks(page: number))
+            } else {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(deck.cards.prefix(5)) { card in
+                        Text(card.front).font(.system(size: 14, design: .serif)).foregroundStyle(Palette.ink).lineLimit(2)
                     }
-                } else {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(deck.cards.prefix(5)) { card in
-                            Text(card.front).font(.system(size: 14, design: .serif)).foregroundStyle(Palette.ink).lineLimit(2)
-                        }
-                    }
-                    .padding(16)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
+                .padding(16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
-            .background(Palette.card)
-            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
         }
         .shadow(color: Color(hex: 0x141822, opacity: 0.10), radius: 9, y: 4)
         .accessibilityHidden(true)
-    }
-
-    /// Links so weit rücken, dass die Zeilen vorn beginnen; oben kurz über der ersten Stelle.
-    private func shift(_ marks: [PageMark], _ width: CGFloat, _ page: CGSize) -> CGSize {
-        let height = width * page.height / max(page.width, 1)
-        let first = marks.flatMap(\.rects).map(\.minY).min() ?? 0.12
-        let left = marks.flatMap(\.rects).map(\.minX).min() ?? 0.1
-        return CGSize(width: -max(0, min(left, 0.12) * width - width / Self.zoom * 0.06), height: -max(0, (first - 0.10) * height))
     }
 }
 
@@ -309,7 +297,7 @@ struct DeckDetailView: View {
             if !deck.pageNumbers.isEmpty {
                 Section {
                     ForEach(deck.pageNumbers, id: \.self) { number in
-                        SheetView(page: deck.page(number), marks: deck.marks(page: number), label: T("source.photo.a11y", number), angle: -1)
+                        SheetView(page: deck.page(number), marks: deck.marks(page: number), label: T("source.photo.a11y", number))
                             .padding(.vertical, 10)
                     }
                 }

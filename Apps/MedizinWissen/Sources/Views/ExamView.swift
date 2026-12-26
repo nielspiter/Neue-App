@@ -191,6 +191,12 @@ struct ExamResultView: View {
 
     private var missed: [Int] { cards.indices.filter { answers[$0] != cards[$0].correctIndex } }
 
+    /// Die ganzen Seiten: Gewusstes ist aufgedeckt, der Rest bleibt verdeckt.
+    private var pages: [RoundPage] {
+        let open = Set(missed.map { cards[$0].id })
+        return RoundPage.of(cards) { spot in spot.contains { open.contains($0.id) } ? .covered(lifted: false) : .known }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 30) {
@@ -200,6 +206,7 @@ struct ExamResultView: View {
                         .foregroundStyle(Palette.muted)
                 }
                 .padding(.top, 20)
+                if !pages.isEmpty { PageRow(pages: pages, height: 210) }
                 let rows = ExamMode.bySubject(cards, answers: answers)
                 if rows.count > 1 {
                     VStack(spacing: 0) {

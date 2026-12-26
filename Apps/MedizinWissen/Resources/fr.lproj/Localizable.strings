@@ -121,7 +121,7 @@
 "paywall.perYear" = "%@ par an";
 "paywall.reminder" = "Rappel au jour %d.";
 "paywall.reminder.ask" = "Rappel au jour %d si vous autorisez les notifications.";
-"paywall.sample" = "Exemple : pages de cours fictifs";
+"paywall.sample" = "Exemple : pages de cours fictifs, en anglais";
 "paywall.sub" = "Photos et examens chronométrés sans limite.";
 "paywall.terms.today" = "%@, premier paiement aujourd'hui. Renouvellement automatique. Résiliable jusqu'à 24 heures avant la fin.";
 "paywall.terms.trial" = "Premier paiement le %1$@ : %2$@. Renouvellement automatique. Résiliable jusqu'à 24 heures avant la fin.";
@@ -218,7 +218,7 @@
 "result.cards" = "Fiches";
 "result.check" = "%d fiches sont encadrées en rouge : à vérifier dans votre cours.";
 "result.check.one" = "%d fiche est encadrée en rouge : à vérifier dans votre cours.";
-"result.demo" = "Exemple avec un cours fictif.";
+"result.demo" = "Exemple avec un cours fictif en anglais.";
 "result.discard" = "Écarter";
 "result.edit" = "Modifier";
 "result.edit.back" = "Réponse";
@@ -248,7 +248,7 @@
 "result.title" = "Voici ce que la page vous demande.";
 "result.title.pages" = "Voici ce que les pages vous demandent.";
 "sample.a11y" = "Exemple : page de cours sur le diabète, les réponses sont masquées par des bandes vertes";
-"sample.label" = "Exemple : page d'un cours fictif";
+"sample.label" = "Exemple : page d'un cours fictif, en anglais";
 "scan.button" = "Photographier un cours";
 "scan.consent" = "Photographiez uniquement des cours, jamais de noms ni de données de patients.";
 "scan.describe" = "Facultatif : thème ou examen (p. ex. « EDN, rein »)";
@@ -318,6 +318,6 @@
 "welcome.body" = "Photographiez une page. Les réponses sont masquées, à vous de les découvrir.";
 "welcome.title" = "Votre cours vous interroge.";
 "learn.struck" = "masquée";
-"practice.sub" = "Cas cliniques et fiches pour l'examen, au choix ou chronométrés.";
+"practice.mode.free" = "Au choix";
 "q.line.level" = "Formation";
 "q.open" = "à compléter";

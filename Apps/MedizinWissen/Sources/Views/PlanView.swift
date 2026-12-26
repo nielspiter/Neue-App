@@ -33,31 +33,42 @@ struct PlanView: View {
         .bogenHintergrund()
     }
 
-    /// Abschnitte als Linie mit Punkten; der laufende ist gefüllt.
+    /// Je Abschnitt ein Streifen pro Woche: grün ist diese Woche, grau kommt noch.
     private var phaseList: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let most = phases.map(\.weeks).max() ?? 1
+        return VStack(alignment: .leading, spacing: 24) {
             ForEach(phases) { phase in
-                let isFirst = phase.id == phases.first?.id
-                HStack(alignment: .top, spacing: 14) {
-                    VStack(spacing: 0) {
-                        Circle().fill(isFirst ? Palette.strip : Palette.card)
-                            .overlay(Circle().stroke(isFirst ? Palette.strip : Palette.muted, lineWidth: 2))
-                            .frame(width: 14, height: 14)
-                            .padding(.top, 4)
-                        if phase.id != phases.last?.id { Rectangle().fill(Palette.line).frame(width: 2).frame(maxHeight: .infinity) }
-                    }
-                    VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 8) {
+                    PairRow {
                         Text(title(phase.kind)).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                        Text(T("plan.until", phase.end.local(.dateTime.day().month(.wide)))).font(.footnote).foregroundStyle(Palette.muted)
-                        Text(detail(phase.kind)).font(.subheadline).foregroundStyle(Palette.muted)
-                            .fixedSize(horizontal: false, vertical: true)
+                    } trailing: {
+                        Text(T("plan.until", phase.end.local(.dateTime.day().month(.wide)))).font(.subheadline).foregroundStyle(Palette.muted)
                     }
-                    .padding(.bottom, 18)
-                    Spacer(minLength: 0)
+                    weeks(phase.weeks, most: most, isNow: phase.id == phases.first?.id)
+                    Text(detail(phase.kind)).font(.subheadline).foregroundStyle(Palette.muted)
                 }
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
             }
         }
+        .padding(.top, 4)
+    }
+
+    /// Alle Streifen gleich breit, auch bei vielen Wochen in einer Reihe.
+    private func weeks(_ count: Int, most: Int, isNow: Bool) -> some View {
+        GeometryReader { geo in
+            let gap: CGFloat = 4
+            let width = min(52, max(3, (geo.size.width - gap * CGFloat(most - 1)) / CGFloat(most)))
+            HStack(spacing: gap) {
+                ForEach(0..<count, id: \.self) { week in
+                    let isThisWeek = isNow && week == 0
+                    StripShape(size: CGSize(width: width, height: 22), peeled: 0, lifted: isThisWeek, resting: !isThisWeek)
+                        .frame(width: width, height: 22)
+                }
+            }
+        }
+        .frame(height: 22)
+        .accessibilityHidden(true)
     }
 
     private func title(_ kind: PlanPhase.Kind) -> String {

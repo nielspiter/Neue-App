@@ -16,6 +16,7 @@ light
 11-geschafft -shotStage 2 -seedDemo YES -shotLearn YES -shotDone YES
 12-ich -shotStage 2 -seedDemo YES -startTab me
 13-ueben -shotStage 2 -seedDemo YES -startTab practice
+13b-ueben-auf-zeit -shotStage 2 -seedDemo YES -startTab practice -shotPractice timed
 15-fragebogen -shotStage 0 -welcome.seen YES
 15c-fragebogen-pruefungstag -shotStage 0 -welcome.seen YES -shotAt 1
 15d-fragebogen-zeit -shotStage 0 -welcome.seen YES -shotAt 2

@@ -219,7 +219,12 @@ final class MedizinWissenTests: XCTestCase {
                     XCTAssertTrue(found.line.maxX <= 1 && found.line.maxY <= 1, title)
                 }
                 let page = try XCTUnwrap(SampleDeck.page(name, language: language))
-                XCTAssertTrue(page.page.indices.contains(page.noteLine))
+                XCTAssertNotNil(SampleDeck.pageJPEG(name, language: language).flatMap { UIImage(data: $0) }, "\(name) \(language)")
+                XCTAssertEqual(page.corners.count, 4)
+                // Zu jeder Zeile und jedem Wort gehört eine gemessene Lage auf dem Blatt.
+                XCTAssertEqual(page.lines.map(\.words.count), page.page.map { ($0.hasPrefix("# ") ? String($0.dropFirst(2)) : $0).split(separator: " ").count })
+                let paper = CGRect(x: page.corners[3][0], y: page.corners[0][1], width: page.corners[2][0] - page.corners[3][0], height: page.corners[2][1] - page.corners[0][1])
+                for word in page.lines.flatMap(\.words) { XCTAssertTrue(paper.contains(word.box), "\(name) \(language): \(word.text)") }
             }
         }
     }
@@ -322,10 +327,10 @@ final class MedizinWissenTests: XCTestCase {
     func testPageWindowShowsWholeLines() throws {
         for name in SampleDeck.names {
             let page = try XCTUnwrap(SampleDeck.page(name, language: "de"))
-            let lines = SamplePage(page).lines
+            let lines = page.lines
             for place in try XCTUnwrap(SampleDeck.analysis(name, language: "de")).cards.compactMap(\.place) {
-                for (view, target, zoom) in [(393, 280, 1.15), (353, 84, 1.15), (393, 180, 1.5)] as [(CGFloat, CGFloat, CGFloat)] {
-                    let crop = PageWindow.crop(place, page: SamplePage.size, view: view, target: target, zoom: zoom)
+                for (view, target, zoom) in [(393, 280, 1.2), (353, 84, 1.2), (393, 180, 1.3)] as [(CGFloat, CGFloat, CGFloat)] {
+                    let crop = PageWindow.crop(place, page: SampleDeck.photoSize, view: view, target: target, zoom: zoom)
                     let top = -crop.page.minY / crop.page.height, bottom = top + crop.height / crop.page.height
                     XCTAssertGreaterThanOrEqual(top, -0.001)
                     XCTAssertLessThanOrEqual(bottom, 1.001)
@@ -354,6 +359,44 @@ final class MedizinWissenTests: XCTestCase {
         let dark = try XCTUnwrap(PagePhoto.prepare(data, dark: true).flatMap { CIImage(image: $0) })
         XCTAssertGreaterThan(PagePhoto.brightness(light), 0.7)
         XCTAssertLessThan(PagePhoto.brightness(dark), 0.35)
+        // Auch der Tisch ringsum bleibt dunkel und wird nicht umgekehrt.
+        let edge = dark.cropped(to: CGRect(x: 0, y: dark.extent.midY, width: dark.extent.width * 0.02, height: 100))
+        XCTAssertLessThan(PagePhoto.brightness(edge), 0.4)
+        XCTAssertNil(SampleDeck.corners(of: Data([1])))
+    }
+
+    func testSheetArea() {
+        let half = [CGPoint(x: 0, y: 0), CGPoint(x: 1, y: 0), CGPoint(x: 1, y: 0.5), CGPoint(x: 0, y: 0.5)]
+        XCTAssertEqual(PagePhoto.area(half), 0.5, accuracy: 0.001)
+    }
+
+    /// Ausschnitte der Beispielfotos enden zwischen zwei Zeilen.
+    func testCutsBetweenLines() throws {
+        let lines = try XCTUnwrap(SampleDeck.page("kidney", language: "de")).lines
+        for share in [0.3, 0.45, 0.6] as [CGFloat] {
+            for cut in [SampleDeck.cut(lines, upTo: share), SampleDeck.cut(lines, from: share)] {
+                for line in lines { XCTAssertFalse(cut > line.box.minY && cut < line.box.maxY, "\(share): \(line.text)") }
+            }
+            XCTAssertLessThanOrEqual(SampleDeck.cut(lines, upTo: share), share)
+        }
+        XCTAssertEqual(SampleDeck.cut(lines, upTo: 1.2), 1)
+        XCTAssertEqual(SampleDeck.cut(lines, from: 0), 0)
+    }
+
+    /// Eine Runde zeigt jede Seite einmal; in der Auswertung bleibt nur verdeckt, was nicht gewusst war.
+    func testRoundPages() throws {
+        let deck = try XCTUnwrap(SampleDeck.analysis(language: "de")).makeDeck(photos: [])
+        let kidney = try XCTUnwrap(SampleDeck.analysis("kidney", language: "de")).makeDeck(photos: [])
+        let pages = RoundPage.of(deck.cards + kidney.cards)
+        XCTAssertEqual(pages.count, 2)
+        XCTAssertEqual(pages[0].marks.count, 6)
+        XCTAssertTrue(pages[0].marks.allSatisfy { $0.look == .covered(lifted: false) })
+        let questions = deck.cards.filter(\.isQuestion)
+        let missed = questions[0].id
+        let result = RoundPage.of(questions) { spot in spot.contains { $0.id == missed } ? .covered(lifted: false) : .known }
+        XCTAssertEqual(result[0].marks.filter { $0.look == .known }.count, 1)
+        XCTAssertEqual(result[0].marks.count, 2)
+        XCTAssertTrue(RoundPage.of([StudyCard(front: "F", back: "A")]).isEmpty)
     }
 
     @MainActor
@@ -488,6 +531,8 @@ final class MedizinWissenTests: XCTestCase {
         let phases = PlanPhase.phases(until: day("2027-01-23 09:00"), now: now, calendar: calendar)
         XCTAssertEqual(phases.last?.end, day("2027-01-23 00:00"))
         for (a, b) in zip(phases, phases.dropFirst()) { XCTAssertEqual(a.end, b.start) }
+        XCTAssertEqual(phases.last?.weeks, 1)
+        XCTAssertTrue(phases.allSatisfy { $0.weeks >= 1 && $0.weeks <= 5 })
     }
 
     func testSourceFinderMarksTheQuotedLine() {

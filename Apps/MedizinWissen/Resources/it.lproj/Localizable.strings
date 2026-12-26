@@ -121,7 +121,7 @@
 "paywall.perYear" = "%@ all'anno";
 "paywall.reminder" = "Promemoria al giorno %d.";
 "paywall.reminder.ask" = "Promemoria al giorno %d se consenti le notifiche.";
-"paywall.sample" = "Esempio: pagine di appunti inventati";
+"paywall.sample" = "Esempio: pagine di appunti inventati, in inglese";
 "paywall.sub" = "Tutte le foto e gli esami a tempo che vuoi.";
 "paywall.terms.today" = "%@, primo addebito oggi. Si rinnova automaticamente. Annullabile fino a 24 ore prima della scadenza.";
 "paywall.terms.trial" = "Primo addebito il %1$@: %2$@. Si rinnova automaticamente. Annullabile fino a 24 ore prima della scadenza.";
@@ -218,7 +218,7 @@
 "result.cards" = "Flashcard";
 "result.check" = "%d flashcard hanno il bordo rosso: verificale con gli appunti.";
 "result.check.one" = "%d flashcard ha il bordo rosso: verificala con gli appunti.";
-"result.demo" = "Esempio con appunti inventati.";
+"result.demo" = "Esempio con appunti inventati in inglese.";
 "result.discard" = "Scarta";
 "result.edit" = "Modifica";
 "result.edit.back" = "Risposta";
@@ -248,7 +248,7 @@
 "result.title" = "Ecco cosa ti chiede la pagina.";
 "result.title.pages" = "Ecco cosa ti chiedono le pagine.";
 "sample.a11y" = "Esempio: pagina di appunti sul diabete, le risposte sono coperte da strisce verdi";
-"sample.label" = "Esempio: pagina di appunti inventati";
+"sample.label" = "Esempio: pagina di appunti inventati, in inglese";
 "scan.button" = "Fotografa appunti";
 "scan.consent" = "Fotografa solo materiale di studio, mai nomi o dati di pazienti.";
 "scan.describe" = "Facoltativo: argomento o esame (es. «Fisiologia, rene»)";
@@ -318,6 +318,6 @@
 "welcome.body" = "Fotografa una pagina. Le risposte vengono coperte e tu le scopri.";
 "welcome.title" = "I tuoi appunti ti interrogano.";
 "learn.struck" = "coperta";
-"practice.sub" = "Casi clinici e flashcard per l'esame, a tua scelta o a tempo.";
+"practice.mode.free" = "Libero";
 "q.line.level" = "Studi";
 "q.open" = "da completare";

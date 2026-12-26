@@ -150,7 +150,7 @@ struct ResultView: View {
     private func page(_ i: Int) -> some View {
         let photo = photos[i]
         let spots = groups(on: i + 1)
-        return SheetView(page: PageRef(key: "\(pageKey)-\(i)", load: { photo }), marks: spots.map { mark($0) }, angle: -1,
+        return SheetView(page: PageRef(key: "\(pageKey)-\(i)", load: { photo }), marks: spots.map { mark($0) },
                          onMark: { id in open(id, spots) }, onPaper: { point in tapPaper(point, page: i) })
             .padding(.top, 28)
     }
@@ -185,7 +185,7 @@ struct ResultView: View {
         guard photos.isEmpty else { return }
         if isDemo, let sample = SampleDeck.page(), let photo = SampleDeck.pageJPEG() {
             photos = [photo]
-            lines = [SamplePage(sample).lines]
+            lines = [sample.lines]
         } else {
             let originals = images
             let small = await Task.detached(priority: .userInitiated) { originals.compactMap { PhotoStore.jpeg($0) } }.value

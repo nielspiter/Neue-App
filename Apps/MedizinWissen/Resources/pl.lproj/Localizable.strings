@@ -121,7 +121,7 @@
 "paywall.perYear" = "%@ rocznie";
 "paywall.reminder" = "Przypomnienie w dniu %d.";
 "paywall.reminder.ask" = "Przypomnienie w dniu %d, jeśli zezwolisz na powiadomienia.";
-"paywall.sample" = "Przykład: strony z wymyślonych skryptów";
+"paywall.sample" = "Przykład: strony z wymyślonych skryptów, po angielsku";
 "paywall.sub" = "Dowolna liczba zdjęć i egzaminów na czas.";
 "paywall.terms.today" = "%@, pierwsza opłata dzisiaj. Odnawia się automatycznie. Rezygnacja do 24 godzin przed końcem.";
 "paywall.terms.trial" = "Pierwsza opłata %1$@: %2$@. Odnawia się automatycznie. Rezygnacja do 24 godzin przed końcem.";
@@ -218,7 +218,7 @@
 "result.cards" = "Fiszki";
 "result.check" = "Fiszki z czerwoną ramką: %d, sprawdź je w skrypcie.";
 "result.check.one" = "Fiszki z czerwoną ramką: %d, sprawdź w skrypcie.";
-"result.demo" = "Przykład z wymyślonym skryptem.";
+"result.demo" = "Przykład z wymyślonym skryptem po angielsku.";
 "result.discard" = "Odrzuć";
 "result.edit" = "Edytuj";
 "result.edit.back" = "Odpowiedź";
@@ -248,7 +248,7 @@
 "result.title" = "O to zapyta Cię ta strona.";
 "result.title.pages" = "O to zapytają Cię te strony.";
 "sample.a11y" = "Przykład: strona skryptu o cukrzycy, odpowiedzi są zakryte zielonymi paskami";
-"sample.label" = "Przykład: strona z wymyślonego skryptu";
+"sample.label" = "Przykład: strona z wymyślonego skryptu, po angielsku";
 "scan.button" = "Sfotografuj skrypt";
 "scan.consent" = "Fotografuj tylko materiały do nauki, nigdy nazwiska ani dane pacjentów.";
 "scan.describe" = "Opcjonalnie: temat lub egzamin (np. „LEK, nerka”)";
@@ -318,6 +318,6 @@
 "welcome.body" = "Sfotografuj stronę. Odpowiedzi zostaną zakryte, a Ty je odkryjesz.";
 "welcome.title" = "Twój skrypt Cię odpytuje.";
 "learn.struck" = "zakryta";
-"practice.sub" = "Przypadki kliniczne i fiszki do egzaminu, do wyboru lub na czas.";
+"practice.mode.free" = "Dowolnie";
 "q.line.level" = "Kierunek";
 "q.open" = "do uzupełnienia";

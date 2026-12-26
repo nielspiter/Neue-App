@@ -190,6 +190,12 @@ struct PlanPhase: Equatable, Identifiable {
     let end: Date
     var id: String { kind.rawValue }
 
+    /// Angefangene Wochen zählen mit.
+    var weeks: Int {
+        let days = Calendar.current.dateComponents([.day], from: start, to: end).day ?? 0
+        return max(1, (days + 6) / 7)
+    }
+
     /// Ab zwei Wochen drei Abschnitte, darunter nur noch wiederholen und die letzte Woche. Nach der Prüfung keine.
     static func phases(until exam: Date, now: Date = .now, calendar: Calendar = .current) -> [PlanPhase] {
         guard let left = Repetition.daysLeft(until: exam, now: now, calendar: calendar), left > 0 else { return [] }

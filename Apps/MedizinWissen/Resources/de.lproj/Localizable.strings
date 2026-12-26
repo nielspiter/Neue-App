@@ -115,7 +115,7 @@
 "paywall.b.source" = "Jede Karte mit Quelle aus deinem Foto";
 "paywall.cta.start" = "Abo starten";
 "paywall.free" = "Ohne Abo: %d Fotos und 1 Prüfung. Lernen und Üben sind immer gratis.";
-"paywall.headline" = "Das ganze Skript fragt dich ab.";
+"paywall.headline" = "Das ganze Skript fragt dich ab.";
 "paywall.month" = "Monatlich";
 "paywall.perMonth" = "%@ im Monat";
 "paywall.perYear" = "%@ im Jahr";
@@ -271,7 +271,7 @@
 "start.decks" = "Deine Skripte";
 "start.empty.body" = "Fotografiere eine Seite. TintaTempo verdeckt darauf die Antworten und stellt dir Fallfragen dazu.";
 "start.empty.button" = "Erste Seite fotografieren";
-"start.empty.title" = "Dein Skript fragt dich ab.";
+"start.empty.title" = "Dein Skript fragt dich ab.";
 "start.exam.in" = "Prüfung in %d Tagen.";
 "start.exam.in.one" = "Prüfung in %d Tag.";
 "start.exam.today" = "Heute ist Prüfung.";
@@ -316,8 +316,8 @@
 "today.title" = "%d Stellen sind heute verdeckt.";
 "today.title.one" = "%d Stelle ist heute verdeckt.";
 "welcome.body" = "Fotografiere eine Seite. Die Antworten werden verdeckt, du deckst sie wieder auf.";
-"welcome.title" = "Dein Skript fragt dich ab.";
+"welcome.title" = "Dein Skript fragt dich ab.";
 "learn.struck" = "abgedeckt";
-"practice.sub" = "Fallfragen und Karten für die Prüfung, frei gewählt oder auf Zeit.";
+"practice.mode.free" = "Frei";
 "q.line.level" = "Ausbildung";
 "q.open" = "noch offen";

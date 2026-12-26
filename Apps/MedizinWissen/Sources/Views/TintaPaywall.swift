@@ -398,33 +398,24 @@ extension View {
     }
 }
 
-/// Zwei Seiten aus erfundenen Skripten nebeneinander: links alles verdeckt, rechts mit Abbildung und schon weiter gelernt.
+/// Fotos zweier erfundener Skriptseiten: links die ganze Seite, alles verdeckt; rechts der Teil mit der Abbildung, schon weiter gelernt.
 /// Immer als Beispiel beschriftet. Rechts oben bleibt Platz für das Schließen-Kreuz.
 private struct ExamplePages: View {
     var body: some View {
         GeometryReader { geo in
-            // Beide Blätter enden zwischen zwei Zeilen: links nach „3 Formen“, rechts am Ende der Seite.
-            let left = (geo.size.width * 0.58).rounded()
+            let left = (geo.size.height / PageTile.ratio).rounded()
+            let right = max(geo.size.width - left - 12, 1)
+            let full = right * PageTile.ratio
+            // Beginnt zwischen zwei Zeilen und endet mit der Seite, damit die Abbildung ganz zu sehen ist.
+            let from = SampleDeck.cut(SampleDeck.page("kidney")?.lines ?? [], from: 1 - (geo.size.height - 54) / full)
             HStack(alignment: .bottom, spacing: 12) {
-                sheet("diabetes", known: [], from: 0, width: left, height: min(geo.size.height, left * 1.15 * 0.917))
-                // Ab „Tubulus“ bis zum Ende der Seite, damit die Abbildung ganz zu sehen ist.
-                sheet("kidney", known: [2, 3, 5], from: 0.25, width: geo.size.width - left - 12, height: geo.size.height - 60)
+                PageTile(page: SampleDeck.ref("diabetes"), marks: SampleDeck.marks("diabetes")).frame(width: left)
+                PageTile(page: SampleDeck.ref("kidney"), marks: SampleDeck.marks("kidney", known: [2, 3, 5]), from: from)
+                    .frame(width: right, height: full * (1 - from))
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("paywall.sample"))
         .accessibilityAddTraits(.isImage)
-    }
-
-    private func sheet(_ name: String, known: Set<Int>, from top: CGFloat, width: CGFloat, height: CGFloat) -> some View {
-        let page = width * 1.15
-        return PageLoader(page: SampleDeck.ref(name)) { image in
-            ScriptPage(image: image, marks: SampleDeck.marks(name, known: known), width: page)
-                .offset(x: -page * 0.06, y: -page * image.size.height / max(image.size.width, 1) * top)
-        }
-        .frame(width: width, height: height, alignment: .topLeading)
-        .background(Palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 }

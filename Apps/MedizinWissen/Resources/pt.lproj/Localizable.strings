@@ -121,7 +121,7 @@
 "paywall.perYear" = "%@ por ano";
 "paywall.reminder" = "Lembrete no dia %d.";
 "paywall.reminder.ask" = "Lembrete no dia %d se você permitir notificações.";
-"paywall.sample" = "Exemplo: páginas de apostilas fictícias";
+"paywall.sample" = "Exemplo: páginas de apostilas fictícias, em inglês";
 "paywall.sub" = "Quantas fotos e provas cronometradas quiser.";
 "paywall.terms.today" = "%@, primeira cobrança hoje. Renova automaticamente. Cancele até 24 horas antes do fim.";
 "paywall.terms.trial" = "Primeira cobrança em %1$@: %2$@. Renova automaticamente. Cancele até 24 horas antes do fim.";
@@ -218,7 +218,7 @@
 "result.cards" = "Cartões";
 "result.check" = "%d cartões têm borda vermelha: confira na apostila.";
 "result.check.one" = "%d cartão tem borda vermelha: confira na apostila.";
-"result.demo" = "Exemplo com apostila fictícia.";
+"result.demo" = "Exemplo com apostila fictícia em inglês.";
 "result.discard" = "Descartar";
 "result.edit" = "Editar";
 "result.edit.back" = "Resposta";
@@ -248,7 +248,7 @@
 "result.title" = "É isto que a página pergunta.";
 "result.title.pages" = "É isto que as páginas perguntam.";
 "sample.a11y" = "Exemplo: página de apostila sobre diabetes, as respostas estão cobertas com tiras verdes";
-"sample.label" = "Exemplo: página de uma apostila fictícia";
+"sample.label" = "Exemplo: página de uma apostila fictícia, em inglês";
 "scan.button" = "Fotografar apostila";
 "scan.consent" = "Fotografe só material de estudo, nunca nomes ou dados de pacientes.";
 "scan.describe" = "Opcional: tema ou prova (ex.: «Residência, rim»)";
@@ -318,6 +318,6 @@
 "welcome.body" = "Fotografe uma página. As respostas ficam cobertas e você descobre cada uma.";
 "welcome.title" = "Sua apostila faz as perguntas.";
 "learn.struck" = "coberta";
-"practice.sub" = "Casos clínicos e cartões para a prova, à sua escolha ou contra o relógio.";
+"practice.mode.free" = "Livre";
 "q.line.level" = "Curso";
 "q.open" = "em aberto";
