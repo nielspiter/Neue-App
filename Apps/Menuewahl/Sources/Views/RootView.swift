@@ -100,7 +100,7 @@ enum ScreenshotSupport {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "seedDemo"), let data = DemoMenu.data,
               let trattoria = try? JSONDecoder().decode(MenuAnalysis.self, from: data).cleaned else { return }
-        try? context.delete(model: Visit.self)
+        try? context.deleteEach(Visit.self)
         badges.reset()
         for sample in samples(trattoria: trattoria) where !(defaults.bool(forKey: "seedBefore") && sample.daysAgo == 0) {
             let isTrattoria = sample.analysis.restaurant.name == trattoria.restaurant.name

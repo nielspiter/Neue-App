@@ -92,7 +92,7 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        try? context.delete(model: Visit.self)
+        try? context.deleteEach(Visit.self)
         try? context.save()
         badges.reset()
         UserDefaults.standard.removeObject(forKey: Hunger.storageKey)
