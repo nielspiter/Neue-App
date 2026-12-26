@@ -176,7 +176,6 @@ struct CorrectionDetailView: View {
         ask(analysis)
         goalRow
         closing(analysis)
-        if done { disclaimer }
     }
 
     /// Üben ist noch nicht an der Reihe: Die Aufgaben lassen sich hier trotzdem schon ansehen und abhaken.
@@ -189,10 +188,10 @@ struct CorrectionDetailView: View {
     }
 
     /// Eine Zeile für alles, was Eltern nachschlagen. Warten geschätzte Punkte, steht das schon hier. Ist alles geschafft, ist sie
-    /// leise und nennt auch den Hinweis zur KI; sein ganzer Satz steht darunter, sobald sie offen ist.
+    /// leise; der ganze Hinweis zur KI steht immer offen dabei.
     private func moreRow(_ analysis: CorrectionAnalysis, done: Bool) -> some View {
         let estimated = !done && analysis.gradeHold == .estimatedPoints
-        let detail = done ? T("detail.more.ai") : estimated ? T("hold.points.row") : T("parents.detail")
+        let detail = done ? T("result.disclaimer") : estimated ? T("hold.points.row") : T("parents.detail")
         return MarginRow(vertical: 14) {
             Button {
                 withAnimation(.easeOut(duration: 0.22)) { showParents.toggle() }
