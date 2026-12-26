@@ -1995,5 +1995,122 @@
   "prompt": "Realistic product photograph from the front at eye level: an old red tin toy car with small paint chips, no brand. Real used object with believable small traces of age, complete, standing upright, soft daylight from the upper left. Isolated on a transparent background, no shadow, no text.",
   "size": "1024x1024",
   "transparent": true
+ },
+ {
+  "name": "fisch-aal",
+  "prompt": "Museum quality, true to nature photograph for a fishing guide: one complete European eel (Anguilla anguilla): one continuous fin edge, small pectoral fin, no pelvic fins. Exact anatomy of the species, correct number and position of fins, fins naturally spread, wet natural skin and scales. Strict side view, head to the left, body straight and horizontal in the same pose, scale and position as in the reference drawing; snout tip and tail end both fully visible. Soft neutral studio light from above, no hard reflections. Isolated on a transparent background, no shadow, no text.",
+  "images": [
+   "quelle/fisch-aal.png"
+  ],
+  "size": "1536x1024",
+  "transparent": true
+ },
+ {
+  "name": "fisch-barsch",
+  "prompt": "Museum quality, true to nature photograph for a fishing guide: one complete European perch (Perca fluviatilis): spiny first dorsal fin with dark spot at its rear, 5 to 7 dark bars, red pelvic, anal and tail fins. Exact anatomy of the species, correct number and position of fins, fins naturally spread, wet natural skin and scales. Strict side view, head to the left, body straight and horizontal in the same pose, scale and position as in the reference drawing; snout tip and tail end both fully visible. Soft neutral studio light from above, no hard reflections. Isolated on a transparent background, no shadow, no text.",
+  "images": [
+   "quelle/fisch-barsch.png"
+  ],
+  "size": "1536x1024",
+  "transparent": true
+ },
+ {
+  "name": "fisch-brachse",
+  "prompt": "Museum quality, true to nature photograph for a fishing guide: one complete common bream (Abramis brama): high-backed, strongly forked tail with longer lower lobe, long anal fin. Exact anatomy of the species, correct number and position of fins, fins naturally spread, wet natural skin and scales. Strict side view, head to the left, body straight and horizontal in the same pose, scale and position as in the reference drawing; snout tip and tail end both fully visible. Soft neutral studio light from above, no hard reflections. Isolated on a transparent background, no shadow, no text.",
+  "images": [
+   "quelle/fisch-brachse.png"
+  ],
+  "size": "1536x1024",
+  "transparent": true
+ },
+ {
+  "name": "fisch-forelle",
+  "prompt": "Museum quality, true to nature photograph for a fishing guide: one complete brown trout (Salmo trutta fario): black and red spots with pale rings, small adipose fin, hardly forked tail. Exact anatomy of the species, correct number and position of fins, fins naturally spread, wet natural skin and scales. Strict side view, head to the left, body straight and horizontal in the same pose, scale and position as in the reference drawing; snout tip and tail end both fully visible. Soft neutral studio light from above, no hard reflections. Isolated on a transparent background, no shadow, no text.",
+  "images": [
+   "quelle/fisch-forelle.png"
+  ],
+  "size": "1536x1024",
+  "transparent": true
+ },
+ {
+  "name": "fisch-hecht",
+  "prompt": "Museum quality, true to nature photograph for a fishing guide: one complete northern pike (Esox lucius): duck-bill snout, single dorsal fin far back above the anal fin, pale spots on olive green. Exact anatomy of the species, correct number and position of fins, fins naturally spread, wet natural skin and scales. Strict side view, head to the left, body straight and horizontal in the same pose, scale and position as in the reference drawing; snout tip and tail end both fully visible. Soft neutral studio light from above, no hard reflections. Isolated on a transparent background, no shadow, no text.",
+  "images": [
+   "quelle/fisch-hecht.png"
+  ],
+  "size": "1536x1024",
+  "transparent": true
+ },
+ {
+  "name": "fisch-karpfen",
+  "prompt": "Museum quality, true to nature photograph for a fishing guide: one complete common scaled carp (Cyprinus carpio): two pairs of barbels, long dorsal fin, bronze golden scales. Exact anatomy of the species, correct number and position of fins, fins naturally spread, wet natural skin and scales. Strict side view, head to the left, body straight and horizontal in the same pose, scale and position as in the reference drawing; snout tip and tail end both fully visible. Soft neutral studio light from above, no hard reflections. Isolated on a transparent background, no shadow, no text.",
+  "images": [
+   "quelle/fisch-karpfen.png"
+  ],
+  "size": "1536x1024",
+  "transparent": true
+ },
+ {
+  "name": "fisch-rotauge",
+  "prompt": "Museum quality, true to nature photograph for a fishing guide: one complete roach (Rutilus rutilus): silver scales, red eye, orange reddish fins. Exact anatomy of the species, correct number and position of fins, fins naturally spread, wet natural skin and scales. Strict side view, head to the left, body straight and horizontal in the same pose, scale and position as in the reference drawing; snout tip and tail end both fully visible. Soft neutral studio light from above, no hard reflections. Isolated on a transparent background, no shadow, no text.",
+  "images": [
+   "quelle/fisch-rotauge.png"
+  ],
+  "size": "1536x1024",
+  "transparent": true
+ },
+ {
+  "name": "fisch-rutte",
+  "prompt": "Museum quality, true to nature photograph for a fishing guide: one complete burbot (Lota lota): single chin barbel, short first and very long second dorsal fin, marbled brown, round tail. Exact anatomy of the species, correct number and position of fins, fins naturally spread, wet natural skin and scales. Strict side view, head to the left, body straight and horizontal in the same pose, scale and position as in the reference drawing; snout tip and tail end both fully visible. Soft neutral studio light from above, no hard reflections. Isolated on a transparent background, no shadow, no text.",
+  "images": [
+   "quelle/fisch-rutte.png"
+  ],
+  "size": "1536x1024",
+  "transparent": true
+ },
+ {
+  "name": "fisch-stoer",
+  "prompt": "Museum quality, true to nature photograph for a fishing guide: one complete European sturgeon type (Acipenser): five rows of bony scutes, four barbels under the snout, shark-like tail. Exact anatomy of the species, correct number and position of fins, fins naturally spread, wet natural skin and scales. Strict side view, head to the left, body straight and horizontal in the same pose, scale and position as in the reference drawing; snout tip and tail end both fully visible. Soft neutral studio light from above, no hard reflections. Isolated on a transparent background, no shadow, no text.",
+  "images": [
+   "quelle/fisch-stoer.png"
+  ],
+  "size": "1536x1024",
+  "transparent": true
+ },
+ {
+  "name": "fisch-wels",
+  "prompt": "Museum quality, true to nature photograph for a fishing guide: one complete wels catfish (Silurus glanis): broad flat head, two very long upper barbels, four short lower ones, tiny dorsal fin, very long anal fin. Exact anatomy of the species, correct number and position of fins, fins naturally spread, wet natural skin and scales. Strict side view, head to the left, body straight and horizontal in the same pose, scale and position as in the reference drawing; snout tip and tail end both fully visible. Soft neutral studio light from above, no hard reflections. Isolated on a transparent background, no shadow, no text.",
+  "images": [
+   "quelle/fisch-wels.png"
+  ],
+  "size": "1536x1024",
+  "transparent": true
+ },
+ {
+  "name": "fisch-zander",
+  "prompt": "Museum quality, true to nature photograph for a fishing guide: one complete zander (Sander lucioperca): two separate dorsal fins with rows of dark spots, slender, glassy eye, dark blurred bars. Exact anatomy of the species, correct number and position of fins, fins naturally spread, wet natural skin and scales. Strict side view, head to the left, body straight and horizontal in the same pose, scale and position as in the reference drawing; snout tip and tail end both fully visible. Soft neutral studio light from above, no hard reflections. Isolated on a transparent background, no shadow, no text.",
+  "images": [
+   "quelle/fisch-zander.png"
+  ],
+  "size": "1536x1024",
+  "transparent": true
+ },
+ {
+  "name": "kalorama-kamera",
+  "prompt": "Believable smartphone photograph in portrait format, straight from above: one round white plate with grilled chicken breast slices, potatoes and green beans on a light wooden table. The whole plate is exactly centred, perfectly circular, its diameter is 72 percent of the picture width, free table on all sides. Natural daylight, casual, real. No text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "sepalio-gesund-vorher",
+  "prompt": "Exactly the same plant, pot, wall and camera position some weeks earlier: all leaves healthy deep green, no yellow or brown spots, the later damaged leaf is healthy too.",
+  "images": [
+   "erzeugt/sepalio-kranke-pflanze.png"
+  ],
+  "size": "1024x1536"
+ },
+ {
+  "name": "sepalio-kamera-bluete",
+  "prompt": "Believable smartphone photograph in portrait format of a white blooming orchid in a simple white pot on a window sill, one open flower in sharp focus in the centre, leaves visible below, daylight. No text.",
+  "size": "1024x1536"
  }
 ]
