@@ -313,10 +313,6 @@ struct MapScreen: View {
             .onGeometryChange(for: CGSize.self) { $0.size } action: { mapSize = $0 }
             .mapLook(look)
             .overlay {
-                // Namen, die Apple am Bildrand abschneidet, laufen aus. Unten bleibt Apples Angabe frei.
-                if kind == .standard, !isAiming { EdgeFade().padding(.bottom, mapBottom + (big ? 74 : 40)) }
-            }
-            .overlay {
                 if isAiming { Crosshair().allowsHitTesting(false) }
             }
             .onTapGesture(coordinateSpace: .named(Self.space)) { point in
@@ -464,7 +460,7 @@ struct MapScreen: View {
     }
 
     /// Fahnen und Beschriftungen dort, wo sie nichts verdecken und nicht auf der Grenze stehen. Sitze sind immer
-    /// beschriftet, Kirrung, Suhle und Co. erst nah herangezoomt. Hat ein Name keinen Platz, bleibt das Zeichen antippbar.
+    /// beschriftet, Kirrung, Suhle und Co. nah herangezoomt, in der Übersicht nur, wo ringsum frei ist. Hat ein Name keinen Platz, bleibt das Zeichen antippbar.
     private func marks(_ proxy: MapProxy, chosen: UUID?, day: WindTimeline) -> Marks {
         guard !drawing, mapSize.width > 0, span < 0.2 else { return Marks() }
         let facilities = shownFacilities
@@ -520,7 +516,31 @@ struct MapScreen: View {
                                  width: size.width, height: size.height)]
         }
         result.traces = traces(proxy, around: boxes)
+        // Bei sehr großer Schrift bleibt es in der Übersicht beim Zeichen, nah herangezoomt sind alle schon beschriftet.
+        if !near, !big {
+            let extras: [NameLayout.Item] = items.filter { !$0.isSeat }.map { item -> NameLayout.Item in
+                var item = item
+                let name = facilities.first { $0.id == item.id }?.name ?? ""
+                item.size = FacilityPin.size([FacilityPin.Line(text: name, size: FacilityPin.otherName)])
+                return item
+            }
+            let around: [CGRect] = boxes + animalBoxes(proxy, traces: result.traces)
+            let free = NameLayout.extras(extras, around: around, in: open, avoiding: borders, plumes: flags)
+            result.names.merge(free) { known, _ in known }
+        }
         return result
+    }
+
+    /// Flächen der Sichtungen und Abschüsse, die gerade auf der Karte stehen.
+    private func animalBoxes(_ proxy: MapProxy, traces: [UUID: CGPoint]) -> [CGRect] {
+        func box(_ c: Coord, _ shift: CGPoint) -> CGRect? {
+            guard let p = proxy.convert(c.clCoordinate, to: .named(Self.space)) else { return nil }
+            return CGRect(x: p.x + shift.x - 12, y: p.y + shift.y - 12, width: 24, height: 24)
+        }
+        let seen: [CGRect] = sightings.compactMap { s in traces[s.id].flatMap { box(s.coord, $0) } }
+        guard showHarvests else { return seen }
+        let shot: [CGRect] = harvests.compactMap { box($0.coord, .zero) }
+        return seen + shot
     }
 
     /// Welche Sichtungen in der Übersicht stehen und wie weit sie ausweichen. Bei sehr großer Schrift erst nach dem Hineinzoomen: Dort zählen die Namen.

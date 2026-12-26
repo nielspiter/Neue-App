@@ -45,8 +45,18 @@ struct SeatScreen: View {
     private var revier: Revier? { reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first }
     /// Erste Stunde mit einer anderen Windrichtung: der weiße Zeiger an der Rose, beim laufenden Ansitz die gepunktete Fahne.
     private var turn: WindSlot? { isSeat ? day.turn : nil }
-    /// Dieselbe Stunde an der Rose. Auf dem Luftbild nur der Wind jetzt, dort nennt das Blatt die Drehung.
-    private var ringTurn: WindSlot? { kind == .standard ? turn : nil }
+    /// Farbe von Fahne und „Dein Geruch“. Neben der Rose heißt Grün „guter Wind“, darum ist die Fahne eines passenden Sitzes dort grau (auf dem Luftbild
+    /// weiß); knapp und unpassend behalten ihre Warnfarbe. Beim laufenden Ansitz ohne Rose trägt die Fahne immer das Urteil.
+    private var scentColor: Color {
+        if outlook.fit == .unknown { return lineColor }
+        if outlook.fit == .good, !isRunningHere { return kind == .standard ? AppRecipe.muted : .white }
+        return AppRecipe.flagColor(outlook.fit)
+    }
+    /// Dieselbe Farbe als Schrift, bei den Warnfarben der dunklere Ton.
+    private var scentTextColor: Color {
+        if outlook.fit == .unknown { return AppRecipe.ink }
+        return outlook.fit == .good ? scentColor : AppRecipe.color(outlook.fit)
+    }
     /// Der Sitz, zu dem „Passenden Sitz zeigen“ springt.
     private var better: Facility? {
         guard isSeat, outlook.fit == .borderline || outlook.fit == .bad else { return nil }
@@ -135,7 +145,6 @@ struct SeatScreen: View {
                     let room = isRunningHere ? reach(frame, fade) : frame.ring - 8
                     // Endet 4 Punkte vor der Rose; beim laufenden Ansitz gibt es keine, dort hat sie ihre echte Länge.
                     let length = min(map.length(meters: ScentFlag.length(slot.strength)), room)
-                    let color = outlook.fit == .unknown ? lineColor : AppRecipe.flagColor(outlook.fit)
                     if isRunningHere, let turn {
                         // Nach dem Drehen: nur der Umriss, gepunktet heißt überall „noch nicht“.
                         let shape = WindArt.shape(at: frame.mid, length: min(map.length(meters: ScentFlag.length(turn.strength)), room), bearing: turn.direction.scentDegrees)
@@ -144,7 +153,7 @@ struct SeatScreen: View {
                         ctx.stroke(shape, with: .color(fit == .unknown ? lineColor : AppRecipe.flagColor(fit)),
                                    style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round, dash: [0.1, 5.5]))
                     }
-                    WindArt.plume(ctx, at: frame.mid, length: length, bearing: slot.direction.scentDegrees, color: color, lineWidth: 1.6)
+                    WindArt.plume(ctx, at: frame.mid, length: length, bearing: slot.direction.scentDegrees, color: scentColor, lineWidth: 1.6)
                 }
             }
             .environment(\.colorScheme, markScheme)
@@ -247,7 +256,7 @@ struct SeatScreen: View {
                     // Auf Luftbildern nur der Schein der Buchstaben: Dort wäre der Grund ein fleckiger Hof.
                     if kind == .standard { letterGround(frame.ring) }
                     WindRing(good: seat.goodWinds, wind: slot?.direction, radius: frame.ring, labels: .main, labelSize: big ? 20 : kind == .standard ? 15 : 16,
-                             later: ringTurn?.direction, notes: ringNotes, reach: frame.size.width / 2 - 8)
+                             later: turn?.direction, notes: ringNotes, reach: frame.size.width / 2 - 8)
                         .modifier(Halo())
                 }
                 if !big, !isRunningHere, let bearing = goodWindBearing(frame.ring) {
@@ -261,7 +270,7 @@ struct SeatScreen: View {
                     let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: frame.ring * 0.6, bearing: bearing)
                     // In der Farbe der Fahne, neben der es steht.
                     Text(T("welcome.scent")).font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(outlook.fit == .unknown ? AppRecipe.ink : AppRecipe.color(outlook.fit))
+                        .foregroundStyle(scentTextColor)
                         .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8).frame(width: 62).modifier(Halo())
                         .offset(x: p.x, y: p.y)
                 }
@@ -292,14 +301,14 @@ struct SeatScreen: View {
         let font = UIFont.systemFont(ofSize: 15, weight: .semibold)
         let widest = T("seat.goodWind").split(separator: " ").map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
         guard ring >= 96, widest <= 60 else { return nil }
-        return SeatFrame.labelInArc(good: seat.goodWinds, wind: slot?.direction, later: ringTurn?.direction)
+        return SeatFrame.labelInArc(good: seat.goodWinds, wind: slot?.direction, later: turn?.direction)
     }
 
     /// „Wind jetzt“ und „Wind 16 Uhr“ an den Zeigern der Rose.
     private var ringNotes: [WindDir: String] {
         guard let slot else { return [:] }
         var result = [slot.direction: slot.isNow ? T("seat.wind.now") : T("seat.wind.at", SeatText.hour(slot.date))]
-        if let turn = ringTurn { result[turn.direction] = T("seat.wind.at", SeatText.hour(turn.date)) }
+        if let turn { result[turn.direction] = T("seat.wind.at", SeatText.hour(turn.date)) }
         return result
     }
 

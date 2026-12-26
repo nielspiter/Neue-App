@@ -270,7 +270,7 @@ struct MapCredit: View {
 /// Zeichen einer Einrichtung auf der Karte. Jeder Sitz trägt seine Geruchsfahne in der Farbe seines Urteils und seinen Namen; der empfohlene
 /// dazu Hochsitz, Haken und schwarzen Ring. Unter jedem anderen Sitz steht eine Zeile, warum er jetzt passt oder nicht; passt er nicht, sind Zeichen
 /// und Schrift kleiner und blasser. Andere Einrichtungen (Kirrung, Suhle …) sind eine kleine helle Scheibe mit ihrem Zeichen, erst auf Wunsch; ihr
-/// Name kommt beim Hineinzoomen (`isNamed`).
+/// Name steht in der Übersicht nur, wo ringsum frei ist, sonst kommt er beim Hineinzoomen (`isNamed`).
 /// Die Tippfläche ist größer als das Zeichen (Handschuhe).
 struct FacilityPin: View {
     let facility: Facility
@@ -306,8 +306,12 @@ struct FacilityPin: View {
     /// Knappe und unpassende Sitze treten zurück, aber nur neben einer Empfehlung. Passt keiner, bleiben alle gleich.
     static func isQuiet(_ fit: WindFit, isChosen: Bool, hasChoice: Bool) -> Bool { hasChoice && !isChosen && (fit == .borderline || fit == .bad) }
 
-    /// Wer beschriftet ist: Sitze immer, Kirrung, Suhle und Co. erst nah herangezoomt, sonst wird es um die Sitze eng.
+    /// Wer seinen Platz für den Namen vor allen anderen bekommt: Sitze immer, Kirrung, Suhle und Co. erst nah herangezoomt, sonst wird es um die Sitze
+    /// eng. In der Übersicht heißen sie nur dort beim Namen, wo nichts überlappt (`NameLayout.extras`).
     static func isNamed(isSeat: Bool, near: Bool) -> Bool { isSeat || near }
+
+    /// Schriftgröße der Namen von Kirrung, Suhle und Co.
+    static let otherName: CGFloat = 12.5
 
     /// Eine Zeile der Beschriftung.
     struct Line: Equatable {
@@ -324,7 +328,7 @@ struct FacilityPin: View {
     static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, isQuiet: Bool = false, large: Bool) -> [Line] {
         // Bei sehr großer Schrift nur die Namen: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
         // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas kleiner als die Sitze, aber ebenso dunkel.
-        guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : 12.5)] }
+        guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : otherName)] }
         var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : isChosen ? 19 : isQuiet ? 13 : 14, isNote: isQuiet)]
         if !isChosen, !large, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
             result.append(Line(text: note, size: isQuiet ? 12 : 13, isNote: true))
@@ -540,14 +544,14 @@ struct SeatPin: View {
     }
 }
 
-/// Weißer Rand (etwa 3 pt) um Schrift auf der Karte, wie auf gedruckten Karten.
+/// Weißer Rand (etwa 3 pt) um Schrift auf der Karte, wie auf gedruckten Karten. Vier weiche Schatten übereinander statt verschobener harter Kopien:
+/// Die ergaben an runden Buchstaben sichtbare Stufen.
 struct Halo: ViewModifier {
     func body(content: Content) -> some View {
         let bg = AppRecipe.page
         content
-            .shadow(color: bg, radius: 0, x: 1.5, y: 0).shadow(color: bg, radius: 0, x: -1.5, y: 0)
-            .shadow(color: bg, radius: 0, x: 0, y: 1.5).shadow(color: bg, radius: 0, x: 0, y: -1.5)
-            .shadow(color: bg, radius: 1.5)
+            .shadow(color: bg, radius: 0.9).shadow(color: bg, radius: 0.9)
+            .shadow(color: bg, radius: 0.9).shadow(color: bg, radius: 1.2)
     }
 }
 
@@ -646,6 +650,29 @@ enum NameLayout {
         return result
     }
 
+    /// Namen für Kirrung, Suhle und Co. in der Übersicht: nur, wo ringsum nichts liegt, kein Zeichen, Name, keine Fahne und keine Grenze. Sonst fehlt der
+    /// Eintrag und es bleibt beim Zeichen. `boxes`: alles, was schon auf der Karte steht, auch die Zeichen dieser Einrichtungen selbst.
+    static func extras(_ items: [Item], around boxes: [CGRect], in bounds: CGRect, avoiding borders: [[CGPoint]], plumes: [[CGPoint]]) -> [UUID: Spot] {
+        var taken = boxes
+        var result: [UUID: Spot] = [:]
+        for item in items where item.size.width > 0 {
+            let down = item.radius + 5 + item.size.height / 2
+            let beside = item.radius + 8 + item.size.width / 2
+            let tries = [CGPoint(x: 0, y: down), CGPoint(x: 0, y: -down), CGPoint(x: beside, y: 0), CGPoint(x: -beside, y: 0)]
+            for offset in tries {
+                let box = CGRect(x: item.point.x + offset.x - item.size.width / 2, y: item.point.y + offset.y - item.size.height / 2,
+                                 width: item.size.width, height: item.size.height)
+                let wide = box.insetBy(dx: -5, dy: -3)
+                guard bounds.contains(box), !taken.contains(where: { $0.intersects(wide) }) else { continue }
+                guard !borders.contains(where: { crosses($0, wide) }), !plumes.contains(where: { covers($0, wide) }) else { continue }
+                result[item.id] = Spot(offset: offset)
+                taken.append(box)
+                break
+            }
+        }
+        return result
+    }
+
     /// Liegt die Fläche ganz oder teilweise unter dem Rechteck?
     static func covers(_ area: [CGPoint], _ box: CGRect) -> Bool {
         guard area.count >= 3 else { return false }
@@ -674,32 +701,6 @@ enum NameLayout {
             }
             return from <= to
         }
-    }
-}
-
-/// Schmaler weicher Auslauf links und rechts auf der laufenden Karte: Dort schneidet Apple Orts- und Flussnamen ab, abschalten lassen sie sich nicht.
-/// So schmal, dass er nicht wie ein Rahmen aussieht. Nach unten läuft er vor Apples Angabe aus.
-struct EdgeFade: View {
-    static let width: CGFloat = 14
-
-    var body: some View {
-        HStack(spacing: 0) {
-            side(from: .leading, to: .trailing)
-            Spacer(minLength: 0)
-            side(from: .trailing, to: .leading)
-        }
-        .mask {
-            VStack(spacing: 0) {
-                Color.black
-                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 72)
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
-    private func side(from start: UnitPoint, to end: UnitPoint) -> some View {
-        LinearGradient(colors: [AppRecipe.page, AppRecipe.page.opacity(0)], startPoint: start, endPoint: end).frame(width: Self.width)
     }
 }
 

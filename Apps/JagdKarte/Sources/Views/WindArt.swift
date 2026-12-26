@@ -189,11 +189,13 @@ struct RevierFit {
 /// stünden Fahne und grüner Bogen Grün auf Grün. Auf Übersichten wird die Farbe zurückgenommen und der Unterschied in der Helligkeit verstärkt:
 /// Waldkanten, Wege und Wasser sind klar, die kräftigsten Farben sind Fahnen und Sitze. Dazugezeichnet wird nichts.
 enum MapTone {
-    /// Erst Sättigung, dann Helligkeit (addiert), dann Kontrast um die Mitte, wie die gleichnamigen SwiftUI-Schritte.
+    /// Erst Sättigung und Farbton, dann Helligkeit (addiert), dann Kontrast um die Mitte, wie die gleichnamigen SwiftUI-Schritte.
     struct Look: Equatable {
         var saturation = 1.0
         var brightness = 0.0
         var contrast = 1.0
+        /// Drehung des Farbtons in Grad; Grau, Schwarz und Weiß bleiben, wie sie sind.
+        var hue = 0.0
 
         /// Ein Grauwert (0…1) nach der Abstimmung.
         func shown(_ value: Double) -> Double { min(max((value + brightness - 0.5) * contrast + 0.5, 0), 1) }
@@ -203,17 +205,19 @@ enum MapTone {
 
     /// Weiß bleibt weiß, Wald und Wasser werden dunkler, aber nicht bunter. Sättigung mal Kontrast bleibt über 1: Weniger ließe sich für das Rot der
     /// Sitze nicht mehr zurückrechnen (`mapLookUndone`), es würde matt.
-    static let day = Look(saturation: 0.68, brightness: -0.1875, contrast: 1.6)
+    /// Der Kontrast bleibt klein: Er streckt auch die weichen Säume, die Apple um seine Kartennamen zeichnet, und macht daraus harte Stufen (bei 1,6 zu sehen).
+    static let day = Look(saturation: 0.8, brightness: -0.115, contrast: 1.3)
     /// Nimmt am Tag Farbe heraus, ohne die Zeichen zu berühren: liegt in der laufenden Karte unter den Namen.
     static let dayTint = Color.white.opacity(0.2)
-    /// Bäche, Wege und Straßen heben sich vom Wald ab, der Grund bleibt dunkel.
-    static let night = Look(saturation: 1, brightness: 0.13, contrast: 1.7)
+    /// Bäche, Wege und Straßen heben sich vom Wald ab, der Grund bleibt dunkel. Die Drehung des Farbtons macht aus Apples Petrol Waldgrün und aus seinem
+    /// fast violetten Wasser ein gedämpftes Blau. Eine warme Fläche darüber nahm zwar das Petrol, färbte das Wasser aber dunkelviolett.
+    static let night = Look(saturation: 1.2, brightness: 0.12, contrast: 1.5, hue: -20)
 
     /// Luftbilder bleiben, wie sie sind.
     static func look(_ kind: MapKind, dark: Bool, isCalm: Bool = false) -> Look { kind != .standard || isCalm ? Look() : dark ? night : day }
 
-    /// Nur nachts: nimmt Apple das Petrol. So warm, weil `night` danach den Abstand der Farben streckt; der Grund wird dadurch gedämpftes Waldgrün.
-    static let nightTint = Color(red: 0.28, green: 0.19, blue: 0.10).opacity(0.32)
+    /// Nur nachts: dämpft das Grün. So schwach, dass Wasser blau bleibt.
+    static let nightTint = Color(red: 0.28, green: 0.18, blue: 0.12).opacity(0.2)
 
     /// Der blasse Ton auf einem fertigen Kartenbild. Am Tag ein heller Schleier, der auch fremde Ortsnamen zurücknimmt; nachts wird der Farbton
     /// getauscht und das Bild abgedunkelt.
@@ -241,14 +245,10 @@ enum MapTone {
         context.restoreGState()
     }
 
-    /// Das kräftige Nachtgrün auf einem fertigen Kartenbild. Dort sind die Namen schon eingezeichnet, darum wird nur der Farbton getauscht.
+    /// `nightTint` auf einem fertigen Kartenbild; den Farbton dreht danach `night`, wie auf der laufenden Karte.
     static func paintNight(_ context: CGContext, _ area: CGRect) {
         context.saveGState()
-        context.setBlendMode(.color)
-        context.setFillColor(UIColor(red: 0.15, green: 0.24, blue: 0.16, alpha: 0.6).cgColor)
-        context.fill(area)
-        context.setBlendMode(.multiply)
-        context.setFillColor(UIColor(white: 0.92, alpha: 1).cgColor)
+        context.setFillColor(UIColor(red: 0.28, green: 0.18, blue: 0.12, alpha: 0.2).cgColor)
         context.fill(area)
         context.restoreGState()
     }
@@ -256,12 +256,12 @@ enum MapTone {
 
 extension View {
     func mapLook(_ look: MapTone.Look) -> some View {
-        saturation(look.saturation).brightness(look.brightness).contrast(look.contrast)
+        saturation(look.saturation).hueRotation(.degrees(look.hue)).brightness(look.brightness).contrast(look.contrast)
     }
 
     /// Hebt `mapLook` für ein Zeichen in der laufenden Karte wieder auf: dieselben Schritte rückwärts.
     func mapLookUndone(_ look: MapTone.Look) -> some View {
-        contrast(1 / look.contrast).brightness(-look.brightness).saturation(1 / look.saturation)
+        contrast(1 / look.contrast).brightness(-look.brightness).hueRotation(.degrees(-look.hue)).saturation(1 / look.saturation)
     }
 }
 
@@ -690,7 +690,7 @@ struct WindRing: View {
         labels == .all ? WindDir.allCases : WindDir.allCases.filter { [.n, .e, .s, .w].contains($0) || good.contains($0) || notes[$0] != nil }
     }
 
-    /// Links und rechts neben dem Kranz bündig nach außen und in zwei Zeilen, an den Schrägen bündig nach außen, sonst mittig. So läuft nichts in den Ring.
+    /// Links und rechts neben dem Kranz bündig nach außen und in zwei Zeilen, an den Schrägen bündig nach außen (zweizeilig, wenn es sonst nicht passt), sonst mittig. So läuft nichts in den Ring.
     private func draw(_ note: String, _ d: WindDir, _ letter: Text, at p: CGPoint, _ c: CGPoint, _ ctx: GraphicsContext, _ size: CGSize) {
         let isBeside = d == .w || d == .e
         let side: CGFloat = [.w, .nw, .sw].contains(d) ? -1 : [.e, .ne, .se].contains(d) ? 1 : 0
@@ -700,16 +700,27 @@ struct WindRing: View {
         if isBeside { ctx.draw(letter, at: CGPoint(x: x, y: p.y), anchor: anchor) } else { ctx.draw(letter, at: p) }
         // Oben über, sonst unter dem Buchstaben, damit nichts auf dem Kranz steht.
         let up: CGFloat = [.n, .ne, .nw].contains(d) ? -1 : 1
-        let lines = isBeside ? note.split(separator: " ", maxSplits: 1).map(String.init) : [note]
-        // Reicht der Platz bis zum Bildrand nicht, wird die Schrift kleiner, nie abgeschnitten („16 Uhr“ läse sich als „6 Uhr“).
-        let free = max(side < 0 ? x : side > 0 ? size.width - x : size.width, 1)
+        func words(_ line: String, _ size: CGFloat) -> GraphicsContext.ResolvedText {
+            ctx.resolve(Text(line).font(.system(size: size, weight: d == wind ? .semibold : .medium)).foregroundColor(AppRecipe.ink))
+        }
+        func wide(_ line: String) -> CGFloat {
+            words(line, labelSize - 1).measure(in: CGSize(width: 1000, height: 1000)).width
+        }
+        // An den Schrägen bleibt der Seitenrand der App frei.
+        let edge: CGFloat = isBeside || side == 0 ? 0 : 12
+        let space = side < 0 ? x : side > 0 ? size.width - x : size.width
+        let free = max(space - edge, 1)
+        // „Vent maintenant“ passt an der Schräge nicht in eine Zeile, dann stehen auch dort zwei.
+        let isSplit = isBeside || wide(note) > free
+        let lines = isSplit ? note.split(separator: " ", maxSplits: 1).map(String.init) : [note]
+        // Über dem Buchstaben wachsen die Zeilen nach oben, nicht in ihn hinein.
+        let lift: CGFloat = up < 0 && !isBeside ? CGFloat(lines.count - 1) * labelSize * 1.12 : 0
         for (i, line) in lines.enumerated() {
-            func words(_ size: CGFloat) -> GraphicsContext.ResolvedText {
-                ctx.resolve(Text(line).font(.system(size: size, weight: d == wind ? .semibold : .medium)).foregroundColor(AppRecipe.ink))
-            }
-            let wide = words(labelSize - 1).measure(in: CGSize(width: 1000, height: 1000)).width
-            let y = p.y + up * labelSize * 1.2 + CGFloat(i) * labelSize * 1.12
-            ctx.draw(words((labelSize - 1) * min(1, free / max(wide, 1) * 0.98)), at: CGPoint(x: x, y: y), anchor: anchor)
+            // Reicht der Platz trotzdem nicht, wird die Schrift kleiner, nie abgeschnitten („16 Uhr“ läse sich als „6 Uhr“).
+            let share = min(1, free / max(wide(line), 1) * 0.98)
+            let first = p.y + up * labelSize * 1.2 - lift
+            let y = first + CGFloat(i) * labelSize * 1.12
+            ctx.draw(words(line, (labelSize - 1) * share), at: CGPoint(x: x, y: y), anchor: anchor)
         }
     }
 }

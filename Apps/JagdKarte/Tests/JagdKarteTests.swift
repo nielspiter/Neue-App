@@ -1202,6 +1202,24 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertLessThan(spots[chosen.id]?.offset.y ?? 0, 0, "weicht dem Zeichen nach oben aus")
     }
 
+    /// In der Übersicht heißen Kirrung und Suhle nur dort beim Namen, wo nichts überlappt.
+    func testExtraNamesOnlyWhereFree() {
+        let bounds = CGRect(x: 0, y: 0, width: 390, height: 800)
+        let bait = NameLayout.Item(id: UUID(), isSeat: false, point: CGPoint(x: 200, y: 300), radius: 11, size: CGSize(width: 80, height: 15))
+        let sign = CGRect(x: 189, y: 289, width: 22, height: 22)
+        func spot(_ boxes: [CGRect] = [], borders: [[CGPoint]] = [], plumes: [[CGPoint]] = []) -> CGPoint? {
+            NameLayout.extras([bait], around: [sign] + boxes, in: bounds, avoiding: borders, plumes: plumes)[bait.id]?.offset
+        }
+        XCTAssertEqual(spot()?.y ?? 0, 23.5, accuracy: 0.001, "frei: unter dem Zeichen")
+        let below = CGRect(x: 150, y: 315, width: 100, height: 20)
+        XCTAssertEqual(spot([below])?.y ?? 0, -23.5, accuracy: 0.001, "unten besetzt: darüber")
+        XCTAssertNil(spot([CGRect(x: 0, y: 312, width: 390, height: 40), CGRect(x: 0, y: 240, width: 390, height: 48), CGRect(x: 214, y: 280, width: 60, height: 40),
+                           CGRect(x: 120, y: 280, width: 60, height: 40)]), "ringsum besetzt")
+        let ground = [CGPoint(x: 0, y: 324), CGPoint(x: 390, y: 324), CGPoint(x: 390, y: 700), CGPoint(x: 0, y: 700)]
+        XCTAssertEqual(spot(borders: [ground])?.y ?? 0, -23.5, accuracy: 0.001, "nie auf der Grenze")
+        XCTAssertEqual(spot(plumes: [ground])?.y ?? 0, -23.5, accuracy: 0.001, "nie auf einer Fahne")
+    }
+
     /// „SW“ steht frei vor dem Windzeiger; ohne Zeiger bleibt jeder Buchstabe an seinem Platz.
     func testWindPointerClearsTheLetter() {
         let box = CGSize(width: 24, height: 18), pointer: CGFloat = 30
@@ -1691,6 +1709,8 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertGreaterThan(MapTone.day.shown(0.93) - MapTone.day.shown(0.80), 0.16)
         XCTAssertLessThan(MapTone.day.saturation, 1, "auf Übersichten keine grelle Karte")
         XCTAssertGreaterThan(MapTone.day.saturation * MapTone.day.contrast, 1, "sonst lassen sich die Farben der Sitze nicht zurückrechnen")
+        XCTAssertLessThan(MapTone.day.contrast, 1.4, "sonst stehen harte Stufen um Apples Kartennamen")
+        XCTAssertLessThan(MapTone.night.hue, 0, "Wasser blau statt violett")
         XCTAssertGreaterThan(MapTone.night.shown(0.35) - MapTone.night.shown(0.2), 0.2)
         XCTAssertEqual(MapTone.look(.standard, dark: false, isCalm: true), MapTone.Look(), "hinter Wind und Geruch bleibt die Karte blass")
         XCTAssertEqual(MapTone.look(.imagery, dark: true), MapTone.Look())
