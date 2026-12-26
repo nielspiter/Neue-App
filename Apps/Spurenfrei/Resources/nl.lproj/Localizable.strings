@@ -142,7 +142,11 @@
 "paywall.b.recheck" = "Vergelijking als je een verpakking opnieuw controleert";
 "paywall.b.scans" = "Controles";
 "paywall.headline" = "Controleer zo vaak je wilt";
-"paywall.sub" = "Onbeperkt ingrediëntenlijsten en menukaarten controleren. Allergiekaart, profiel en geschiedenis blijven gratis.";
+"paywall.sub" = "Onbeperkt ingrediëntenlijsten en menukaarten controleren.";
+"paywall.free" = "%d gratis controles. Allergiekaart, profiel en geschiedenis blijven altijd gratis.";
+"allergen.nuts.short" = "Noten";
+"home.recheck.sub.one" = "Je hebt het meer dan drie maanden geleden gecontroleerd. Recepten veranderen.";
+"shelf.row.count" = "%1$d× gecontroleerd · laatst %2$@";
 
 "person.for" = "Controleren voor %@";
 "person.me" = "Ik";
@@ -187,10 +191,12 @@
 "q.finish" = "Mijn eerste ingrediëntenlijst controleren";
 "q.severity.sub" = "Dit bepaalt hoe streng Spurenfrei omgaat met ‘kan sporen bevatten’.";
 "q.severity.title" = "Hoe sterk reageer je?";
-"q.welcome.b1" = "Treffers en ‘kan sporen bevatten’ apart weergegeven";
-"q.welcome.b2" = "3 gratis controles; allergiekaart in tien talen, altijd zonder abonnement";
-"q.welcome.b3" = "De foto wordt voor de analyse verstuurd, niet door ons bewaard en niet gebruikt om te trainen; de AI-dienst kan verzoeken kort bewaren. Je allergieprofiel wordt nooit verstuurd.";
-"q.welcome.sub" = "Fotografeer een ingrediëntenlijst of een menukaart. Spurenfrei laat zien waar je allergenen zitten en waarom.";
+"q.welcome.foot" = "3 gratis controles, allergiekaart altijd gratis";
+"q.welcome.l1" = "Je allergenen rood gemarkeerd";
+"q.welcome.l1.d" = "Direct in de ingrediëntenlijst, met de reden";
+"q.welcome.l2" = "‘Kan sporen bevatten’ apart gemarkeerd";
+"q.welcome.l2.d" = "Geel, rood bij een ernstige allergie";
+"q.welcome.sub" = "Fotografeer de ingrediëntenlijst en Spurenfrei markeert je allergenen.";
 "q.welcome.title" = "Houd je allergenen in beeld";
 
 "reason.ai.dish" = "Zichtbaar of meestal aanwezig: %@";

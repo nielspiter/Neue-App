@@ -3,6 +3,7 @@ import PhotoCore
 
 /// Farben mit Bedeutung (Prüfrunde 26.12., D1): Rot heißt Treffer, Gelb heißt Spuren oder unsicher, Blaugrau heißt
 /// "kein Treffer". Nie Grün, nie eine Entwarnung in Farbe. Alles andere ist Schrift auf Weiß.
+/// Lauf 2, D6: Bei schwerer Allergie gibt es kein Gelb, Spuren und "möglich" sind dann rot (siehe `MarkTone`).
 enum Palette {
     static let red = Color(hex: 0xC81E2C)
     static let yellow = Color(hex: 0xF2B705)
@@ -21,8 +22,16 @@ enum Palette {
     static let ink = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0xF2 / 255, green: 0xF2 / 255, blue: 0xF5 / 255, alpha: 1)
         : UIColor(red: 0x15 / 255, green: 0x15 / 255, blue: 0x1B / 255, alpha: 1) })
-    /// Nicht markierter Rest der Zutatenliste.
-    static let rest = Color(hex: 0x8A8F9A)
+    /// Helles, deckendes Gelb für "möglich" (ohne schwere Allergie). Deckend, damit es auch dunkel nicht oliv wirkt.
+    static let paleYellow = Color(hex: 0xFBE38E)
+    /// Nicht markierter Rest der Zutatenliste: hell #6B7080 (4,9:1 auf Weiß), dunkel #8A8F9A (6,5:1 auf Schwarz).
+    static let rest = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x8A / 255, green: 0x8F / 255, blue: 0x9A / 255, alpha: 1)
+        : UIColor(red: 0x6B / 255, green: 0x70 / 255, blue: 0x80 / 255, alpha: 1) })
+    /// Erklärender Text in eigenen Zeilen (Schutzplan): hell #5E6370, dunkel #A3A8B3.
+    static let secondaryInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0xA3 / 255, green: 0xA8 / 255, blue: 0xB3 / 255, alpha: 1)
+        : UIColor(red: 0x5E / 255, green: 0x63 / 255, blue: 0x70 / 255, alpha: 1) })
     /// Sehr helles kühles Grau für Flächen (Sucher, Lücken).
     static let surface = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0x1C / 255, green: 0x1D / 255, blue: 0x22 / 255, alpha: 1)
@@ -53,7 +62,8 @@ struct VerdictStyle {
             title = verdict.tracesMatter ? T("verdict.traces.avoid") : T("verdict.traces")
             subtitle = verdict.tracesMatter ? T("verdict.traces.severe") : T("verdict.traces.sub")
         case .unclear:
-            color = Palette.amberInk
+            // Bei schwerer Allergie ist ein möglicher Treffer rot, nie bernstein (D6: Farbe darf nie beruhigen).
+            color = verdict.tracesMatter && !verdict.hits.isEmpty ? Palette.redInk : Palette.amberInk
             symbol = "questionmark.diamond.fill"
             if verdict.hits.isEmpty && verdict.profileEmpty {
                 title = T("verdict.noProfile")
@@ -149,36 +159,94 @@ struct AllergenLetter: View {
     }
 }
 
-/// Farbe je Befund.
-extension FindingStatus {
-    /// Fläche (Balken im Etikett, Punkte): Rot für "enthält", Gelb für Spuren und "möglich".
-    var color: Color {
+/// Ton einer Markierung (Prüfrunde 26.12., Lauf 2, D6). Farbe darf nie beruhigen: Bei schwerer Allergie
+/// (`Severity.tracesMatter`) sind Spuren und "möglich" genauso rot wie "enthält"; unterschieden wird dann nur über
+/// eine gestrichelte weiße Innenlinie. Gelb gibt es nur ohne schwere Allergie, "möglich" als helles, deckendes Gelb
+/// (nicht durchscheinend, sonst wirkt es oliv).
+enum MarkTone: Equatable {
+    case red, redDashed, yellow, paleYellow
+
+    var fill: Color {
         switch self {
-        case .contains: return Palette.red
-        case .traces: return Palette.yellow
-        case .possible: return Palette.yellow.opacity(0.45)
+        case .red, .redDashed: return Palette.red
+        case .yellow: return Palette.yellow
+        case .paleYellow: return Palette.paleYellow
         }
     }
     /// Schrift auf der Fläche.
-    var onColor: Color {
+    var onFill: Color {
         switch self {
-        case .contains: return .white
-        case .traces, .possible: return Color(hex: 0x15151B)
+        case .red, .redDashed: return .white
+        case .yellow, .paleYellow: return Color(hex: 0x15151B)
         }
     }
     /// Schrift oder Symbol auf Weiß.
     var ink: Color {
         switch self {
-        case .contains: return Palette.redInk
-        case .traces, .possible: return Palette.amberInk
+        case .red, .redDashed: return Palette.redInk
+        case .yellow, .paleYellow: return Palette.amberInk
         }
     }
+    var dashed: Bool { self == .redDashed }
+}
+
+/// Farbe je Befund, abhängig vom Profil.
+extension FindingStatus {
+    func tone(tracesMatter: Bool) -> MarkTone {
+        switch self {
+        case .contains: return .red
+        case .traces: return tracesMatter ? .redDashed : .yellow
+        case .possible: return tracesMatter ? .redDashed : .paleYellow
+        }
+    }
+    /// Fläche (Balken im Etikett, Punkte).
+    func color(tracesMatter: Bool) -> Color { tone(tracesMatter: tracesMatter).fill }
+    /// Schrift auf der Fläche.
+    func onColor(tracesMatter: Bool) -> Color { tone(tracesMatter: tracesMatter).onFill }
+    /// Schrift oder Symbol auf Weiß.
+    func ink(tracesMatter: Bool) -> Color { tone(tracesMatter: tracesMatter).ink }
     var symbol: String {
         switch self {
         case .contains: return "xmark.circle.fill"
         case .traces: return "exclamationmark.triangle.fill"
         case .possible: return "questionmark.circle.fill"
         }
+    }
+}
+
+/// Fläche einer Markierung: bei `.redDashed` (Spur oder "möglich" bei schwerer Allergie) mit gestrichelter weißer
+/// Innenlinie (1 pt, Strich 3, Lücke 2), damit "Spur" und "enthält" auch ohne Farbunterschied unterscheidbar bleiben.
+struct MarkFill: View {
+    let tone: MarkTone
+
+    var body: some View {
+        Rectangle()
+            .fill(tone.fill)
+            .overlay {
+                if tone.dashed {
+                    Rectangle()
+                        .inset(by: 1.5)
+                        .stroke(Color.white, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                }
+            }
+    }
+}
+
+/// Punkt in der Begründungsliste, im selben Ton wie der Balken.
+struct MarkDot: View {
+    let tone: MarkTone
+
+    var body: some View {
+        Circle()
+            .fill(tone.fill)
+            .overlay {
+                if tone.dashed {
+                    Circle()
+                        .inset(by: 1.5)
+                        .stroke(Color.white, style: StrokeStyle(lineWidth: 1, dash: [2, 1.5]))
+                }
+            }
+            .frame(width: 10, height: 10)
     }
 }
 

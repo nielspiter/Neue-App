@@ -2,7 +2,8 @@ import SwiftUI
 import PhotoCore
 
 /// Der Prüfbericht: Urteil groß in einer Zeile, darunter das Markenzeichen "angestrichenes Etikett": die gelesene
-/// Zutatenliste als Fließtext, Treffer auf rotem Balken, Spuren auf gelbem. Jede Aussage steht nur einmal.
+/// Zutatenliste als Fließtext, Treffer auf rotem Balken, Spuren auf gelbem (bei schwerer Allergie auf rotem mit
+/// gestrichelter Innenlinie, D6). Jede Aussage steht nur einmal.
 /// Wird im Ergebnis direkt nach dem Foto und im Verlauf genutzt.
 struct CheckReport: View {
     @Environment(\.theme) private var theme
@@ -121,15 +122,16 @@ struct CheckReport: View {
     @ViewBuilder
     private func wordView(_ word: MarkedWord) -> some View {
         if let status = word.status {
+            let tone = status.tone(tracesMatter: profile.severity.tracesMatter)
             Button {
                 if let photo = photos.first { spot = SpotRequest(image: photo, term: word.term) }
             } label: {
                 Text(word.text)
                     .font(.title3.weight(.semibold))
-                    .foregroundStyle(status.onColor)
+                    .foregroundStyle(tone.onFill)
                     .padding(.vertical, 3)
                     .padding(.horizontal, 1)
-                    .background(Rectangle().fill(status.color))
+                    .background(MarkFill(tone: tone))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("report.mark.a11y", word.term, status.title))
@@ -161,7 +163,7 @@ struct CheckReport: View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(reasons) { hit in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Circle().fill(hit.status.color).frame(width: 8, height: 8)
+                    MarkDot(tone: hit.status.tone(tracesMatter: profile.severity.tracesMatter))
                     Text(hit.fromText ? hit.reason : hit.reason + " · " + T("report.fromAI"))
                         .font(theme.font(.footnote))
                         .foregroundStyle(Palette.ink)

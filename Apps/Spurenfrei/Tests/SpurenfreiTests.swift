@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 import SwiftData
 import PhotoCore
 @testable import Spurenfrei
@@ -890,5 +891,127 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(text, T("delete.message"))
         XCTAssertNotEqual(text, "delete.message")
         XCTAssertFalse(text?.isEmpty ?? true)
+    }
+
+    // MARK: Prüfrunde 26.12., Lauf 2 (Design)
+
+    /// D6: Bei schwerer Allergie sind Spuren und "möglich" rot (gestrichelt), nie gelb. Gelb nur ohne schwere Allergie.
+    func testMarkColorFollowsSeverity() throws {
+        XCTAssertEqual(FindingStatus.contains.tone(tracesMatter: true), .red)
+        XCTAssertEqual(FindingStatus.traces.tone(tracesMatter: true), .redDashed)
+        XCTAssertEqual(FindingStatus.possible.tone(tracesMatter: true), .redDashed)
+        XCTAssertEqual(FindingStatus.contains.tone(tracesMatter: false), .red)
+        XCTAssertEqual(FindingStatus.traces.tone(tracesMatter: false), .yellow)
+        XCTAssertEqual(FindingStatus.possible.tone(tracesMatter: false), .paleYellow)
+        XCTAssertTrue(MarkTone.redDashed.dashed)
+        XCTAssertFalse(MarkTone.red.dashed)
+        XCTAssertFalse(MarkTone.yellow.dashed)
+
+        // Bild 3-ergebnis (Ich, schwer): Erdnüsse und Sesam stehen markiert, aber keine Markierung ist gelb.
+        let analysis = try demo()
+        let severe = AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe)
+        let marking = LabelMarking.make(analysis, profile: severe, translated: false)
+        let severeTones = (marking.ingredients + marking.traces).compactMap { $0.status?.tone(tracesMatter: severe.severity.tracesMatter) }
+        XCTAssertTrue(severeTones.contains(.redDashed))
+        XCTAssertFalse(severeTones.contains(.yellow))
+        XCTAssertFalse(severeTones.contains(.paleYellow))
+
+        // Bild 3-ergebnis-mia (nicht schwer, Erdnüsse): Spuren gelb.
+        let mild = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
+        let mildMarking = LabelMarking.make(analysis, profile: mild, translated: false)
+        let mildTones = (mildMarking.ingredients + mildMarking.traces).compactMap { $0.status?.tone(tracesMatter: mild.severity.tracesMatter) }
+        XCTAssertTrue(mildTones.contains(.yellow))
+        XCTAssertFalse(mildTones.contains(.redDashed))
+
+        // Pad Thai (Gericht, die KI vermutet Erdnüsse): bei schwerer Allergie ein möglicher Treffer, der rot gezeigt wird.
+        var dish = analysis
+        dish.kind = .dish
+        dish.ingredients = []
+        dish.listReadable = .partial
+        dish.findings = [Finding(allergen: .peanuts, status: .contains, evidence: "Erdnüsse auf dem Teller sichtbar")]
+        let verdict = AllergenCheck.verdict(for: dish, profile: severe)
+        XCTAssertEqual(verdict.level, .unclear)
+        XCTAssertTrue(verdict.tracesMatter)
+        XCTAssertFalse(verdict.possible.isEmpty)
+        XCTAssertTrue(verdict.possible.allSatisfy { $0.status.tone(tracesMatter: verdict.tracesMatter) == .redDashed })
+    }
+
+    /// D7: Begrüßung mit dem angestrichenen Etikett, zwei Zeilen und einer Fußzeile; das Bild liegt in der App.
+    func testWelcomeShowsMarkedLabel() throws {
+        let welcome = try XCTUnwrap(AppRecipe.questions.first { $0.id == "welcome" })
+        guard case .showcase(let imageName, let lines, let footnote) = welcome.kind else { return XCTFail("keine Showcase-Seite") }
+        XCTAssertEqual(imageName, "welcome_label")
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertNotNil(footnote)
+        XCTAssertNotNil(UIImage(named: "welcome_label"))
+        XCTAssertFalse(T("q.welcome.sub").isEmpty)
+    }
+
+    /// D8: Kurzer Name "Nüsse" im Start-Satz, keine Silbentrennung, Einzahl beim erneuten Prüfen.
+    func testStartSentenceShortNamesAndSingular() {
+        let me = Person(id: Person.meID, name: "Ich", profile: AllergyProfile(allergens: [.peanuts, .nuts]))
+        let sentence = ShieldView.sentence(for: me)
+        XCTAssertTrue(sentence.contains(Allergen.nuts.shortTitle))
+        if Allergen.nuts.shortTitle != Allergen.nuts.title {
+            XCTAssertFalse(sentence.contains(Allergen.nuts.title))
+        }
+        XCTAssertEqual(Allergen.milk.shortTitle, Allergen.milk.title)
+
+        let joined = ShieldView.unhyphenated("ohne Schalenfrüchte")
+        XCTAssertEqual(joined.replacingOccurrences(of: "\u{2060}", with: ""), "ohne Schalenfrüchte")
+        XCTAssertEqual(joined.components(separatedBy: " ").count, 2)
+        XCTAssertTrue(joined.contains("\u{2060}"))
+
+        XCTAssertEqual(ShieldView.recheckDetail(count: 1), T("home.recheck.sub.one"))
+        XCTAssertEqual(ShieldView.recheckDetail(count: 3), T("home.recheck.sub"))
+        XCTAssertNotEqual(ShieldView.recheckDetail(count: 1), ShieldView.recheckDetail(count: 2))
+    }
+
+    /// D9: ruhige Bezahlseite mit eigenem Satz "was gratis bleibt".
+    func testPaywallIsCalm() {
+        guard case .calm = AppRecipe.theme.layout.paywall else { return XCTFail("Bezahlseite nicht .calm") }
+        XCTAssertEqual(AppRecipe.paywall.freeNote, T("paywall.free", AppRecipe.config.freeScans))
+    }
+
+    /// D10: Allergen-Symbole eindeutig, vorhanden und nicht doppelt mit der Stärke; Stärke-Auswahl ohne Symbole.
+    func testSymbolsUniqueAndSeverityWithoutSymbols() throws {
+        let symbols = Allergen.allCases.map(\.symbol)
+        XCTAssertEqual(Set(symbols).count, symbols.count)
+        XCTAssertTrue(Set(symbols).isDisjoint(with: Severity.allCases.map(\.symbol)))
+        for symbol in symbols { XCTAssertNotNil(UIImage(systemName: symbol), symbol) }
+        let severity = try XCTUnwrap(AppRecipe.questions.first { $0.id == "severity" })
+        guard case .choice(let options) = severity.kind else { return XCTFail("keine Auswahl") }
+        XCTAssertEqual(options.count, Severity.allCases.count)
+        XCTAssertTrue(options.allSatisfy { $0.systemImage == nil })
+        XCTAssertEqual(ShieldPlanView.steps.count, 3)
+    }
+
+    /// D11: Produkte nach Marke und Name gruppiert, neueste Prüfung vorn; Gerichte bleiben einzeln.
+    func testShelfGroupsByBrandAndName() throws {
+        let analysis = try demo()
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        func check(_ name: String, brand: String, daysAgo: Int, kind: CheckKind = .label) -> Check {
+            var copy = analysis
+            copy.product = ProductInfo(name: name, brand: brand)
+            copy.kind = kind
+            let check = Check(analysis: copy, photo: nil)
+            container.mainContext.insert(check)
+            check.date = Date.now.addingTimeInterval(Double(-daysAgo) * 86_400)
+            return check
+        }
+        let oldest = check("Knusper-Müsli Beere", brand: "Hofgold", daysAgo: 120)
+        let newest = check("knusper müsli beere", brand: "Hofgold", daysAgo: 0)
+        let middle = check("Knusper-Müsli Beere", brand: "Hofgold", daysAgo: 30)
+        let otherBrand = check("Knusper-Müsli Beere", brand: "Kornkraft", daysAgo: 5)
+        let dish1 = check("", brand: "", daysAgo: 1, kind: .dish)
+        let dish2 = check("", brand: "", daysAgo: 2, kind: .dish)
+        let groups = ShelfGroup.make([oldest, newest, middle, otherBrand, dish1, dish2])
+        XCTAssertEqual(groups.count, 4)
+        XCTAssertTrue(groups[0].latest === newest)
+        XCTAssertEqual(groups[0].count, 3)
+        XCTAssertTrue(groups[0].checks.last === oldest)
+        XCTAssertEqual(groups.filter { $0.count == 1 }.count, 3)
+        XCTAssertTrue(groups.contains { $0.latest === otherBrand && $0.count == 1 })
+        XCTAssertTrue(CheckRow.countLine(3, latest: .now).contains("3"))
     }
 }

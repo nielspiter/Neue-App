@@ -117,3 +117,47 @@ geprüft (Tabellen direkt aus Detector.swift gelesen, mit und ohne ß→ss-Faltu
 - Swift ungebaut; CI steht aus. Proxy-Änderung wirkt erst nach Veröffentlichung des Proxys (Hauptchat).
 - KI ungeprüft: ob `match_en` zuverlässig und vollständig kommt (ohne bleibt das Urteil bei fr/es/it/pt/nl/pl nur „unklar“).
 - Wortlisten der sechs Sprachen und die polnische Karte: Muttersprachler gegenlesen.
+
+## Prüfrunde 26.12., Lauf 2 (Design)
+Grundlage: Design-Nachprüfung Lauf 1 (Bilder 8c2b807ae), Aufgaben D6–D11 und „Nebenbei“. Kern unverändert. Swift ungebaut
+(kein Mac, keine CI angestoßen). `scripts/check_strings.py`: OK.
+
+### Geändert
+- **D6 Farbe beruhigt nie:** neuer Ton je Befund `MarkTone` (`Parts.swift`): bei `tracesMatter` (schwere Allergie) sind Spuren
+  und „möglich“ rot mit gestrichelter weißer Innenlinie 1 pt (Strich 3, Lücke 2, `MarkFill`/`MarkDot`), „enthält“ rot ohne Linie.
+  Ohne schwere Allergie Spuren gelb #F2B705, „möglich“ deckend hellgelb #FBE38E (kein durchscheinendes Oliv mehr).
+  Aufrufer: `CheckReport.wordView`, `reasonsList`; Urteil „unklar“ mit Treffern bei schwerer Allergie rot (`VerdictStyle`);
+  Listenzeile „Möglich: …“ (Pad Thai) rot (`CheckRow.line`); „Erneut prüfen“ in Zeile und Detail rot bei schwerer Allergie.
+  Neues Bild `3-ergebnis-mia` (Startargument `-spurenfrei.activePerson mia`, wird nicht gespeichert); Mias Beispielprofil hat
+  dafür Erdnüsse dazu (Milch, Eier, Erdnüsse, nicht schwer). Test `testMarkColorFollowsSeverity`.
+- **D7 Begrüßung:** `.showcase(imageName: "welcome_label", …)` statt Schild + drei Haken; Bild selbst gezeichnet
+  (`welcome_label.py`, 1080×570, Asset `welcome_label.imageset`, deutsches Etikett mit Haselnüsse/Kiwi rot, Erdnüssen gelb),
+  zwei Zeilen (`q.welcome.l1/l2`), Fußzeile einzeilig (`q.welcome.foot`), Untertitel ein Satz. Datenschutz-Satz `q.welcome.b3`
+  entfernt (steht in der Zustimmung vor dem ersten Foto). „zehn Sprachen“ steht nur noch im Schutzplan (stimmt: 10 Kartensprachen).
+  Test `testWelcomeShowsMarkedLabel`.
+- **D8 Prüfen-Start:** Satz 28 pt fett (mit Dynamic Type), höchstens 3 Zeilen (bei Bedienungshilfen-Größen unbegrenzt),
+  `minimumScaleFactor(0.85)`, keine Silbentrennung (Wortverbinder U+2060 zwischen den Buchstaben, `ShieldView.unhyphenated`;
+  VoiceOver liest den Satz ohne). `Allergen.shortTitle` („Nüsse“) nur hier. Sucher-Ecken 2 pt. „Du hast es …“ bei einem
+  Produkt (`home.recheck.sub.one`, `ShieldView.recheckDetail`). Test `testStartSentenceShortNamesAndSingular`.
+- **D9 Bezahlseite:** `.spotlight` → `.calm` (VARIANTEN.md auf cznay1: `.calm` für weitere Apps mit eigener Farbe, Menüleiste und
+  Einstieg; Spurenfrei: Violett, `classic`, `planThenPaywall`, anders als Wiederwert). Untertitel auf einen Satz gekürzt, „was gratis
+  bleibt“ als eigener Satz (`freeNote` = `paywall.free`). Test `testPaywallIsCalm`.
+- **D10 Handwerk:** Stärke-Auswahl ohne Symbole; Symbole Eier `frying.pan.fill`, Weichtiere `fossil.shell.fill`, Stärke „Allergie“
+  `exclamationmark.circle.fill` (kein Doppel mehr mit Erdnüssen `allergens`). Schutzplan: eigene Zeilen statt `RoadmapView(.cards)`
+  (Ziffer `.headline` violett, Titel `.headline` #15151B, Text `.subheadline` #5E6370, nichts ausgegraut). `onAccent` dunkel #15151B
+  im Dunkelmodus (auf #9E82EC 5,9:1; Weiß war 3,1:1), hell weiter Weiß (8,5:1). Test `testSymbolsUniqueAndSeverityWithoutSymbols`
+  (prüft auch, dass es die Symbole auf dem Gerät gibt).
+- **D11 Produkte:** eine Zeile je Produkt (Marke + Name, `ShelfGroup.make`), neueste Prüfung zählt für Urteil und Filter,
+  „3× geprüft · zuletzt …“ (`shelf.row.count`); Löschen in der Zeile löscht alle Prüfungen des Produkts. Vorschaubild 44 pt mit
+  hellem Rand, Titel klein (`.inline`), Stern/Teilen `.topBarTrailing`. Test `testShelfGroupsByBrandAndName`.
+- **Nebenbei:** „Stelle im Foto“ öffnet halbhoch (`.presentationDetents([.medium, .large])`); nicht markierte Zutaten hell
+  #6B7080 (4,9:1 statt 3,2:1), dunkel unverändert #8A8F9A.
+
+### Offen / liegt im Kern
+- Kern: deaktivierter Weiter-Knopf im Fragebogen, größte Schrift von X/Untertitel der Bezahlseite, X-Kontrast (Kern zeigt
+  `readableSecondary` auf `.thinMaterial`), ob beide Abos bei `.calm` ohne Scrollen sichtbar sind und Violett ≤ 8 % bleibt.
+- Abzeichen im Profil („fraglich“): nicht geändert, Entscheidung offen.
+- VARIANTEN.md-Zeile für Spurenfrei (floating/checklist/none/gradient) passt seit Lauf 1 nicht mehr zum Code; Eintrag macht der
+  führende Strang.
+- Am Gerät ungeprüft: Wortverbinder verhindert die Trennung wirklich; Symbole `frying.pan.fill`/`fossil.shell.fill` (Test prüft);
+  Lage des roten Rahmens in „Stelle im Foto“ bei halber Höhe; Abnahme per Pixel (0 Pixel #F2B705 in 3-ergebnis) erst mit neuen Bildern.

@@ -21,12 +21,15 @@ struct ShelfView: View {
 
     private var profile: AllergyProfile { person.profile }
 
-    private var shown: [Check] {
+    /// Je Produkt (Marke + Name) eine Zeile, bewertet nach der neuesten Prüfung (D11).
+    private var shown: [ShelfGroup] {
         let profile = profile
         let key = Matching.key(search)
-        return checks.filter { check in
+        let personID = person.id
+        return ShelfGroup.make(checks).filter { group in
+            let check = group.latest
             if !key.isEmpty && !Matching.key(check.brand + " " + check.displayName).contains(key) { return false }
-            if savedOnly && !check.isFavorite(for: person.id) { return false }
+            if savedOnly && !group.checks.contains(where: { $0.isFavorite(for: personID) }) { return false }
             guard let analysis = check.analysis else { return filter == .all }
             return filter.includes(AllergenCheck.verdict(for: analysis, profile: profile))
         }
@@ -44,9 +47,11 @@ struct ShelfView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.shelf"))
+            // Kleiner Titel oben (D11): Die Liste beginnt höher, Stern und Teilen stehen rechts daneben.
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if !checks.isEmpty {
-                    ToolbarItem(placement: .primaryAction) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             Haptics.tick()
                             savedOnly.toggle()
@@ -56,7 +61,7 @@ struct ShelfView: View {
                         .accessibilityLabel(T("shelf.filter.saved"))
                         .accessibilityAddTraits(savedOnly ? .isSelected : [])
                     }
-                    ToolbarItem(placement: .primaryAction) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         ShareLink(item: exportText) {
                             Label(T("shelf.export"), systemImage: "square.and.arrow.up")
                         }
@@ -104,13 +109,15 @@ struct ShelfView: View {
                         .foregroundStyle(Color.readableSecondary)
                         .padding(.vertical, 20)
                 }
-                ForEach(shown) { check in
-                    NavigationLink { CheckDetailView(check: check) } label: { CheckRow(check: check, profile: profile) }
-                        .buttonStyle(.plain)
-                        .contextMenu {
-                            Button(role: .destructive) { delete(check) } label: { Label(T("common.delete"), systemImage: "trash") }
-                        }
-                    Divider().padding(.leading, 70)
+                ForEach(shown) { group in
+                    NavigationLink { CheckDetailView(check: group.latest) } label: {
+                        CheckRow(check: group.latest, profile: profile, thumbSize: 44, timesChecked: group.count)
+                    }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        Button(role: .destructive) { delete(group) } label: { Label(T("common.delete"), systemImage: "trash") }
+                    }
+                    Divider().padding(.leading, 58)
                 }
             }
             .padding(.horizontal, 20)
@@ -118,9 +125,42 @@ struct ShelfView: View {
         .searchable(text: $search, prompt: T("shelf.search"))
     }
 
-    private func delete(_ check: Check) {
-        context.delete(check)
+    /// Löscht alle Prüfungen dieses Produkts (die Zeile steht für alle).
+    private func delete(_ group: ShelfGroup) {
+        for check in group.checks { context.delete(check) }
         try? context.save()
+    }
+}
+
+/// Eine Zeile der Produktliste (D11): alle Prüfungen desselben Produkts, neueste zuerst. Gruppiert wird nach Marke
+/// und Name wie beim Vergleich "Rezeptur geändert?" (nur Etiketten mit Namen); Gerichte, Speisekarten und Etiketten
+/// ohne Namen bleiben einzeln.
+struct ShelfGroup: Identifiable {
+    enum Key: Hashable {
+        case product(String)
+        case single(ObjectIdentifier)
+    }
+
+    let id: Key
+    /// Neueste zuerst, nie leer.
+    let checks: [Check]
+
+    var latest: Check { checks[0] }
+    var count: Int { checks.count }
+
+    static func make(_ checks: [Check]) -> [ShelfGroup] {
+        var order: [Key] = []
+        var buckets: [Key: [Check]] = [:]
+        for check in checks.sorted(by: { $0.date > $1.date }) {
+            let grouped = check.kind == .label && !Matching.key(check.productName).isEmpty
+            let key: Key = grouped ? .product(check.productKey) : .single(ObjectIdentifier(check))
+            if buckets[key] == nil { order.append(key) }
+            buckets[key, default: []].append(check)
+        }
+        return order.compactMap { key in
+            guard let list = buckets[key], !list.isEmpty else { return nil }
+            return ShelfGroup(id: key, checks: list)
+        }
     }
 }
 
@@ -159,7 +199,8 @@ struct CheckDetailView: View {
                     if ShelfInsights.daysSince(check.date) >= ShelfInsights.recheckDays && check.kind == .label {
                         Label(T("detail.old"), systemImage: "clock.arrow.circlepath")
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Palette.amberInk)
+                            // Bei schwerer Allergie rot: eine alte Prüfung ist dann keine ruhige Nebensache (D6).
+                            .foregroundStyle(person.profile.severity.tracesMatter ? Palette.redInk : Palette.amberInk)
                     }
                 }
                 .padding(.horizontal, 20)

@@ -142,7 +142,11 @@
 "paywall.b.recheck" = "Comparación al volver a revisar un envase";
 "paywall.b.scans" = "Revisiones";
 "paywall.headline" = "Revisa tantas veces como quieras";
-"paywall.sub" = "Revisiones ilimitadas de listas de ingredientes y cartas. Tarjeta de alergias, perfil e historial siguen gratis.";
+"paywall.sub" = "Revisiones ilimitadas de listas de ingredientes y cartas.";
+"paywall.free" = "%d revisiones gratis. Tarjeta de alergias, perfil e historial siguen siempre gratis.";
+"allergen.nuts.short" = "Frutos de cáscara";
+"home.recheck.sub.one" = "Lo revisaste hace más de tres meses. Las recetas cambian.";
+"shelf.row.count" = "Revisado %1$d× · última vez %2$@";
 
 "person.for" = "Revisar para %@";
 "person.me" = "Yo";
@@ -187,10 +191,12 @@
 "q.finish" = "Revisar mi primera lista de ingredientes";
 "q.severity.sub" = "Esto decide con qué rigor trata Spurenfrei “puede contener trazas”.";
 "q.severity.title" = "¿Con qué intensidad reaccionas?";
-"q.welcome.b1" = "Coincidencias y “puede contener trazas” por separado";
-"q.welcome.b2" = "3 revisiones gratis; tarjeta de alergias en diez idiomas, siempre sin suscripción";
-"q.welcome.b3" = "La foto se envía para el análisis, no la guardamos ni se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. Tu perfil de alergias nunca se envía.";
-"q.welcome.sub" = "Fotografía una lista de ingredientes o una carta. Spurenfrei muestra dónde están tus alérgenos y por qué.";
+"q.welcome.foot" = "3 revisiones gratis, tarjeta de alergias siempre gratis";
+"q.welcome.l1" = "Tus alérgenos marcados en rojo";
+"q.welcome.l1.d" = "Directamente en la lista de ingredientes, con el motivo";
+"q.welcome.l2" = "“Puede contener trazas” marcado aparte";
+"q.welcome.l2.d" = "En amarillo, en rojo si tu alergia es grave";
+"q.welcome.sub" = "Fotografía la lista de ingredientes y Spurenfrei marca tus alérgenos.";
 "q.welcome.title" = "Ten tus alérgenos a la vista";
 
 "reason.ai.dish" = "Visible o habitual: %@";

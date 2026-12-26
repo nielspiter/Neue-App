@@ -142,7 +142,11 @@
 "paywall.b.recheck" = "Comparaison quand tu revérifies un emballage";
 "paywall.b.scans" = "Vérifications";
 "paywall.headline" = "Vérifie aussi souvent que tu veux";
-"paywall.sub" = "Vérifications illimitées des listes d’ingrédients et des cartes. Carte d’allergie, profil et historique restent gratuits.";
+"paywall.sub" = "Vérifications illimitées des listes d’ingrédients et des cartes.";
+"paywall.free" = "%d vérifications gratuites. Carte d’allergie, profil et historique restent toujours gratuits.";
+"allergen.nuts.short" = "Fruits à coque";
+"home.recheck.sub.one" = "Tu l’as vérifié il y a plus de trois mois. Les recettes changent.";
+"shelf.row.count" = "Vérifié %1$d× · dernière fois %2$@";
 
 "person.for" = "Vérifier pour %@";
 "person.me" = "Moi";
@@ -187,10 +191,12 @@
 "q.finish" = "Vérifier ma première liste d’ingrédients";
 "q.severity.sub" = "Cela détermine avec quelle rigueur Spurenfrei traite « peut contenir des traces ».";
 "q.severity.title" = "Quelle est l’intensité de ta réaction ?";
-"q.welcome.b1" = "Correspondances et « peut contenir des traces » affichées séparément";
-"q.welcome.b2" = "3 vérifications gratuites ; carte d’allergie en dix langues, toujours sans abonnement";
-"q.welcome.b3" = "La photo est envoyée pour l’analyse, nous ne la conservons pas et elle ne sert pas à l’entraînement ; le service d’IA peut garder les demandes brièvement. Ton profil d’allergies n’est jamais envoyé.";
-"q.welcome.sub" = "Photographie une liste d’ingrédients ou une carte. Spurenfrei montre où sont tes allergènes et pourquoi.";
+"q.welcome.foot" = "3 vérifications gratuites, carte d’allergie toujours gratuite";
+"q.welcome.l1" = "Tes allergènes surlignés en rouge";
+"q.welcome.l1.d" = "Directement dans la liste des ingrédients, avec la raison";
+"q.welcome.l2" = "« Peut contenir des traces » marqué à part";
+"q.welcome.l2.d" = "En jaune, en rouge si ton allergie est sévère";
+"q.welcome.sub" = "Photographie la liste d’ingrédients, Spurenfrei surligne tes allergènes.";
 "q.welcome.title" = "Garde tes allergènes à l’œil";
 
 "reason.ai.dish" = "Visible ou habituellement présent : %@";

@@ -142,7 +142,11 @@
 "paywall.b.recheck" = "Vergleich beim erneuten Prüfen einer Packung";
 "paywall.b.scans" = "Prüfungen";
 "paywall.headline" = "Prüfe so oft du willst";
-"paywall.sub" = "Unbegrenzt Zutatenlisten und Speisekarten prüfen. Allergie-Karte, Profil und Verlauf bleiben gratis.";
+"paywall.sub" = "Unbegrenzt Zutatenlisten und Speisekarten prüfen.";
+"paywall.free" = "%d Prüfungen gratis. Allergie-Karte, Profil und Verlauf bleiben immer gratis.";
+"allergen.nuts.short" = "Nüsse";
+"home.recheck.sub.one" = "Du hast es vor über drei Monaten geprüft. Rezepturen ändern sich.";
+"shelf.row.count" = "%1$d× geprüft · zuletzt %2$@";
 
 "person.for" = "Prüfen für %@";
 "person.me" = "Ich";
@@ -187,10 +191,12 @@
 "q.finish" = "Erste Zutatenliste prüfen";
 "q.severity.sub" = "Danach richtet sich, wie streng Spurenfrei „Spuren von“ bewertet.";
 "q.severity.title" = "Wie stark reagierst du?";
-"q.welcome.b1" = "Treffer und „Spuren von“ getrennt markiert";
-"q.welcome.b2" = "3 Prüfungen gratis, Allergie-Karte in zehn Sprachen immer ohne Abo";
-"q.welcome.b3" = "Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Dein Allergenprofil wird nie verschickt.";
-"q.welcome.sub" = "Fotografiere eine Zutatenliste oder Speisekarte. Spurenfrei zeigt dir, wo deine Allergene stehen und warum.";
+"q.welcome.foot" = "3 Prüfungen gratis, Allergie-Karte immer gratis";
+"q.welcome.l1" = "Deine Allergene rot angestrichen";
+"q.welcome.l1.d" = "Direkt in der Zutatenliste, mit Grund";
+"q.welcome.l2" = "„Spuren von“ eigens markiert";
+"q.welcome.l2.d" = "Gelb, bei schwerer Allergie rot";
+"q.welcome.sub" = "Fotografiere die Zutatenliste, Spurenfrei streicht deine Allergene an.";
 "q.welcome.title" = "Deine Allergene im Blick";
 
 "reason.ai.dish" = "Sichtbar oder typisch enthalten: %@";

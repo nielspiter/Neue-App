@@ -11,10 +11,15 @@ enum AppRecipe {
         ? UIColor(red: 0x9E / 255, green: 0x82 / 255, blue: 0xEC / 255, alpha: 1)
         : UIColor(red: 0x5B / 255, green: 0x2B / 255, blue: 0xB5 / 255, alpha: 1) })
 
+    /// Schrift auf Violett (D10): hell Weiß auf #5B2BB5 (8,5:1), dunkel #15151B auf #9E82EC (5,9:1; Weiß wäre nur 3,1:1).
+    static let onViolet = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x15 / 255, green: 0x15 / 255, blue: 0x1B / 255, alpha: 1)
+        : UIColor.white })
+
     static let theme = Theme(
         accent: violet,
         accentSecondary: violet,
-        onAccent: .white,
+        onAccent: onViolet,
         fontDesign: .default,
         cornerRadius: 16,
         scanSymbol: "text.viewfinder",
@@ -30,7 +35,9 @@ enum AppRecipe {
             onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .planThenPaywall,
-            paywall: .spotlight,
+            // Ruhige Bezahlseite (D9): ohne farbigen Kopf, mit Abbuchungstag und „was gratis bleibt“. Laut
+            // docs/VARIANTEN.md (cznay1) mit eigener Farbe, Menüleiste und eigenem Einstieg erlaubt (anders als Wiederwert).
+            paywall: .calm,
             // Foto der Packung, darüber wandert eine feine Linie Zeile für Zeile.
             discovery: .beam,
             captureFrame: .corners,
@@ -69,7 +76,9 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("paywall.b.recheck"), freeValue: "✓", premiumValue: "✓"),
             PaywallBenefit(systemImage: "plus.circle.fill", text: T("paywall.b.custom"), freeValue: "✓", premiumValue: "✓")
         ],
-        symbol: "checkmark.shield.fill"
+        symbol: "checkmark.shield.fill",
+        // Ruhige Bezahlseite (D9): „was gratis bleibt“ als eigener Satz über den Abos, der Untertitel bleibt kurz.
+        freeNote: T("paywall.free", config.freeScans)
     )
 
     /// Angaben, die mit dem Foto an den Dienst gehen: nur die gewählte Art (Zutatenliste, Gericht, Speisekarte).
@@ -128,9 +137,15 @@ enum AppRecipe {
     /// Kurz vor dem ersten Foto: Begrüßung, eigene Allergene, Stärke (drei Seiten).
     static var questions: [OnboardingQuestion] {
         [
+            // Begrüßung mit dem Markenzeichen statt Schild und Häkchen (Prüfrunde 26.12., Lauf 2, D7): ein angestrichenes
+            // Etikett (Bild `welcome_label`, gezeichnet wie der Prüfbericht), zwei Ergebniszeilen, eine Fußzeile.
+            // Der Datenschutz-Satz steht in der Zustimmung vor dem ersten Foto, nicht mehr hier.
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "checkmark.shield.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .showcase(imageName: "welcome_label", lines: [
+                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.d"), systemImage: "highlighter"),
+                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "exclamationmark.triangle.fill")
+                ], footnote: T("q.welcome.foot"))
             ),
             OnboardingQuestion(
                 id: "allergens", title: T("q.allergens.title"), subtitle: T("q.allergens.sub"),
@@ -140,8 +155,9 @@ enum AppRecipe {
             ),
             OnboardingQuestion(
                 id: "severity", title: T("q.severity.title"), subtitle: T("q.severity.sub"),
+                // Ohne Symbole (D10): Die Stärke ist eine Wortwahl, die Bildchen waren mehrdeutig.
                 kind: .choice(Severity.allCases.map {
-                    OnboardingOption($0.rawValue, title: $0.title, subtitle: $0.subtitle, systemImage: $0.symbol)
+                    OnboardingOption($0.rawValue, title: $0.title, subtitle: $0.subtitle)
                 })
             )
         ]

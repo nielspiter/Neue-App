@@ -91,9 +91,10 @@ enum ScreenshotSupport {
         if AllergyProfile.load().isEmpty {
             AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe).save()
         }
+        // Mia ohne schwere Allergie, mit Erdnüssen: So zeigt das Bild `3-ergebnis-mia` Spuren gelb (D6).
         if Household.extras(from: defaults.data(forKey: Household.extrasKey) ?? Data()).isEmpty {
             Household.saveExtras([ExtraPerson(id: "mia", name: "Mia",
-                                              profile: AllergyProfile(allergens: [.milk, .eggs], severity: .allergy))])
+                                              profile: AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy))])
         }
         guard ((try? context.fetchCount(FetchDescriptor<Check>())) ?? 0) == 0,
               let url = Bundle.main.url(forResource: "DemoCheck", withExtension: "json"),

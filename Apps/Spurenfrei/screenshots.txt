@@ -7,6 +7,9 @@
 2-pruefen -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 3-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+# D6 (Lauf 2): dasselbe Etikett für Mia (keine schwere Allergie): Spuren gelb. Die Person wird nur für dieses Bild
+# über die Startargumente gewählt (nicht gespeichert), die übrigen Bilder bleiben bei "Ich".
+3-ergebnis-mia -shotStage 2 -seedDemo YES -shotScan YES -spurenfrei.activePerson mia
 3-ergebnis-zutaten -shotStage 2 -seedDemo YES -shotScan YES -shotIngredients YES
 3-ergebnis-stelle-im-foto -shotStage 2 -seedDemo YES -shotScan YES -shotSpot YES
 4-produkte -shotStage 2 -seedDemo YES -startTab shelf

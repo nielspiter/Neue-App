@@ -18,12 +18,43 @@ struct ShieldPlanView: View {
         }
     }
 
-    private var steps: [RoadmapStep] {
+    /// Die drei Schritte (Titel, Text). Eigene Zeilen statt der Kern-Karten (D10): keine ausgegrauten "kommenden"
+    /// Schritte, denn alle drei gelten gleich.
+    static var steps: [(title: String, detail: String)] {
         [
-            RoadmapStep(id: "s1", title: T("plan.step1"), detail: T("plan.step1.d"), state: .current, systemImage: "arrow.uturn.backward.circle"),
-            RoadmapStep(id: "s2", title: T("plan.step2"), detail: T("plan.step2.d"), state: .upcoming, systemImage: "text.magnifyingglass"),
-            RoadmapStep(id: "s3", title: T("plan.step3"), detail: T("plan.step3.d"), state: .upcoming, systemImage: "person.text.rectangle.fill")
+            (T("plan.step1"), T("plan.step1.d")),
+            (T("plan.step2"), T("plan.step2.d")),
+            (T("plan.step3"), T("plan.step3.d"))
         ]
+    }
+
+    /// Ziffer 17 semibold Violett, Titel 17 semibold fast schwarz, Text 15 grau (#5E6370), mit Dynamic Type
+    /// (`.headline` = 17 semibold, `.subheadline` = 15). Trennlinien wie eine Liste.
+    private var stepRows: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(ShieldPlanView.steps.enumerated()), id: \.offset) { index, step in
+                if index > 0 { Divider().padding(.leading, 34) }
+                HStack(alignment: .firstTextBaseline, spacing: 14) {
+                    Text("\(index + 1)")
+                        .font(.headline.monospacedDigit())
+                        .foregroundStyle(theme.accent)
+                        .frame(width: 20, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(step.title)
+                            .font(.headline)
+                            .foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(step.detail)
+                            .font(.subheadline)
+                            .foregroundStyle(Palette.secondaryInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 12)
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 
     var body: some View {
@@ -57,7 +88,7 @@ struct ShieldPlanView: View {
                 }
 
                 SectionHeader(T("plan.how"))
-                RoadmapView(steps: steps, style: .cards)
+                stepRows
 
                 Text(T("plan.footer")).font(theme.font(.footnote)).foregroundStyle(.secondary)
 

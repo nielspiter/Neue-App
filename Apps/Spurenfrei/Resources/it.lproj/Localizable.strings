@@ -142,7 +142,11 @@
 "paywall.b.recheck" = "Confronto quando ricontrolli una confezione";
 "paywall.b.scans" = "Controlli";
 "paywall.headline" = "Controlla tutte le volte che vuoi";
-"paywall.sub" = "Controlli illimitati di liste ingredienti e menù. Scheda allergie, profilo e cronologia restano gratuiti.";
+"paywall.sub" = "Controlli illimitati di liste ingredienti e menù.";
+"paywall.free" = "%d controlli gratuiti. Scheda allergie, profilo e cronologia restano sempre gratuiti.";
+"allergen.nuts.short" = "Frutta a guscio";
+"home.recheck.sub.one" = "L’hai controllato più di tre mesi fa. Le ricette cambiano.";
+"shelf.row.count" = "Controllato %1$d× · ultima volta %2$@";
 
 "person.for" = "Controlla per %@";
 "person.me" = "Io";
@@ -187,10 +191,12 @@
 "q.finish" = "Controlla la mia prima lista ingredienti";
 "q.severity.sub" = "Decide con quanto rigore Spurenfrei tratta “può contenere tracce”.";
 "q.severity.title" = "Quanto forte reagisci?";
-"q.welcome.b1" = "Corrispondenze e “può contenere tracce” mostrate separatamente";
-"q.welcome.b2" = "3 controlli gratuiti; scheda allergie in dieci lingue, sempre senza abbonamento";
-"q.welcome.b3" = "La foto viene inviata per l’analisi, non la conserviamo e non serve all’addestramento; il servizio di IA può tenere le richieste per poco tempo. Il tuo profilo allergie non viene mai inviato.";
-"q.welcome.sub" = "Fotografa una lista ingredienti o un menù. Spurenfrei mostra dove sono i tuoi allergeni e perché.";
+"q.welcome.foot" = "3 controlli gratuiti, scheda allergie sempre gratuita";
+"q.welcome.l1" = "I tuoi allergeni evidenziati in rosso";
+"q.welcome.l1.d" = "Direttamente nella lista ingredienti, con il motivo";
+"q.welcome.l2" = "“Può contenere tracce” segnato a parte";
+"q.welcome.l2.d" = "In giallo, in rosso se la tua allergia è grave";
+"q.welcome.sub" = "Fotografa la lista ingredienti e Spurenfrei evidenzia i tuoi allergeni.";
 "q.welcome.title" = "Tieni d’occhio i tuoi allergeni";
 
 "reason.ai.dish" = "Visibile o di solito presente: %@";

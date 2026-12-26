@@ -142,7 +142,11 @@
 "paywall.b.recheck" = "Comparação ao voltar a verificar uma embalagem";
 "paywall.b.scans" = "Verificações";
 "paywall.headline" = "Verifica sempre que quiseres";
-"paywall.sub" = "Verificações ilimitadas de listas de ingredientes e ementas. Cartão de alergias, perfil e histórico continuam grátis.";
+"paywall.sub" = "Verificações ilimitadas de listas de ingredientes e ementas.";
+"paywall.free" = "%d verificações grátis. Cartão de alergias, perfil e histórico continuam sempre grátis.";
+"allergen.nuts.short" = "Frutos de casca rija";
+"home.recheck.sub.one" = "Verificaste-o há mais de três meses. As receitas mudam.";
+"shelf.row.count" = "Verificado %1$d× · última vez %2$@";
 
 "person.for" = "Verificar para %@";
 "person.me" = "Eu";
@@ -187,10 +191,12 @@
 "q.finish" = "Verificar a minha primeira lista de ingredientes";
 "q.severity.sub" = "Isto decide com que rigor o Spurenfrei trata “pode conter vestígios”.";
 "q.severity.title" = "Com que intensidade reages?";
-"q.welcome.b1" = "Correspondências e “pode conter vestígios” em separado";
-"q.welcome.b2" = "3 verificações grátis; cartão de alergias em dez línguas, sempre sem subscrição";
-"q.welcome.b3" = "A foto é enviada para análise, não a guardamos nem é usada para treino; o serviço de IA pode guardar os pedidos por pouco tempo. O teu perfil de alergias nunca é enviado.";
-"q.welcome.sub" = "Fotografa uma lista de ingredientes ou uma ementa. O Spurenfrei mostra onde estão os teus alergénios e porquê.";
+"q.welcome.foot" = "3 verificações grátis, cartão de alergias sempre grátis";
+"q.welcome.l1" = "Os teus alergénios marcados a vermelho";
+"q.welcome.l1.d" = "Diretamente na lista de ingredientes, com o motivo";
+"q.welcome.l2" = "“Pode conter vestígios” marcado à parte";
+"q.welcome.l2.d" = "A amarelo, a vermelho se a tua alergia for grave";
+"q.welcome.sub" = "Fotografa a lista de ingredientes e o Spurenfrei marca os teus alergénios.";
 "q.welcome.title" = "Tem os teus alergénios à vista";
 
 "reason.ai.dish" = "Visível ou habitual: %@";

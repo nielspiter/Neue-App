@@ -8,6 +8,8 @@ import PhotoCore
 struct ShieldView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .title) private var sentenceSize: CGFloat = 28
     @Query(sort: \Check.date, order: .reverse) private var checks: [Check]
     let onScan: (CheckKind) -> Void
     let onShowShelf: () -> Void
@@ -50,20 +52,39 @@ struct ShieldView: View {
     // MARK: Satz
 
     /// "Für mich ohne …" als Satz. Mit mehreren Personen öffnet ein Tipp auf den Satz die Auswahl.
+    /// Kurze Namen (D8): "Nüsse" statt "Schalenfrüchte (Nüsse)", nur in diesem Satz.
     static func sentence(for person: Person) -> String {
-        let names = person.profile.allergens.map(\.title) + person.profile.customTitles
+        let names = person.profile.allergens.map(\.shortTitle) + person.profile.customTitles
         let who = person.isMe ? T("home.sentence.me") : person.name
         if names.isEmpty { return T("home.sentence.empty", who) }
         return T("home.sentence", who, names.formatted(.list(type: .and)))
     }
 
+    /// Verhindert Silbentrennung (D8): Zwischen die Buchstaben eines Worts kommt ein unsichtbarer Wortverbinder
+    /// (U+2060), so bricht die Zeile nur an Leerzeichen. Zu lange Wörter verkleinert `minimumScaleFactor`.
+    static func unhyphenated(_ text: String) -> String {
+        var out = ""
+        var previous: Character?
+        for character in text {
+            if let previous, !previous.isWhitespace, !character.isWhitespace {
+                out.append("\u{2060}")
+            }
+            out.append(character)
+            previous = character
+        }
+        return out
+    }
+
     @ViewBuilder
     private var sentence: some View {
-        let text = Text(ShieldView.sentence(for: person))
-            .font(.largeTitle.bold())
+        // 28 pt fett, höchstens drei Zeilen (D8): So steht der Sucher auch bei langen Listen weit oben.
+        let text = Text(ShieldView.unhyphenated(ShieldView.sentence(for: person)))
+            .font(.system(size: sentenceSize, weight: .bold))
             .foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
+            .minimumScaleFactor(0.85)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel(ShieldView.sentence(for: person))
         if people.count > 1 {
             Menu {
                 ForEach(people) { candidate in
@@ -112,7 +133,7 @@ struct ShieldView: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.surface)
                 ViewfinderCorners(length: 30, radius: 16)
-                    .stroke(Palette.ink, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .stroke(Palette.ink, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .padding(14)
                 VStack(spacing: 12) {
                     Image(systemName: "text.viewfinder")
@@ -154,7 +175,7 @@ struct ShieldView: View {
                 Button(action: onShowShelf) {
                     lineRow(symbol: "arrow.triangle.2.circlepath",
                             title: due.count == 1 ? T("home.recheck.title.one") : T("home.recheck.title", due.count),
-                            detail: T("home.recheck.sub"))
+                            detail: ShieldView.recheckDetail(count: due.count))
                 }
                 .buttonStyle(.plain)
                 Divider()
@@ -169,6 +190,11 @@ struct ShieldView: View {
                     .padding(.top, 12)
             }
         }
+    }
+
+    /// Satz unter "erneut prüfen" in Einzahl oder Mehrzahl (D8): "Du hast es …" bei einem Produkt.
+    static func recheckDetail(count: Int) -> String {
+        count == 1 ? T("home.recheck.sub.one") : T("home.recheck.sub")
     }
 
     private func lineRow(symbol: String, title: String, detail: String) -> some View {
@@ -208,6 +234,10 @@ struct CheckRow: View {
     @Environment(\.theme) private var theme
     let check: Check
     let profile: AllergyProfile
+    /// Größe des Vorschaubilds (Produkte: 44 pt, D11).
+    var thumbSize: CGFloat = 56
+    /// Wie oft dieses Produkt geprüft wurde (Produkte gruppiert, D11). Ab 2 steht "4× geprüft · zuletzt …" darunter.
+    var timesChecked = 1
 
     var body: some View {
         HStack(spacing: 14) {
@@ -218,13 +248,21 @@ struct CheckRow: View {
                     ZStack { Palette.surface; Image(systemName: symbol).foregroundStyle(Color.readableSecondary) }
                 }
             }
-            .frame(width: 56, height: 56)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .frame(width: thumbSize, height: thumbSize)
+            .clipShape(RoundedRectangle(cornerRadius: thumbSize * 0.22, style: .continuous))
+            // Heller Rand, damit helle Packungsfotos nicht in den weißen Grund laufen.
+            .overlay(RoundedRectangle(cornerRadius: thumbSize * 0.22, style: .continuous).strokeBorder(Palette.line, lineWidth: 1))
             VStack(alignment: .leading, spacing: 3) {
                 Text(check.displayName)
                     .font(theme.font(.body, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
+                if timesChecked > 1 {
+                    Text(CheckRow.countLine(timesChecked, latest: check.date))
+                        .font(theme.font(.caption))
+                        .foregroundStyle(Color.readableSecondary)
+                        .lineLimit(1)
+                }
                 if let verdict {
                     let line = CheckRow.line(verdict, theme: theme)
                     Text(line.text)
@@ -235,7 +273,7 @@ struct CheckRow: View {
                 if isDue {
                     Text(T("shelf.row.recheck"))
                         .font(theme.font(.caption, weight: .semibold))
-                        .foregroundStyle(Palette.amberInk)
+                        .foregroundStyle(profile.severity.tracesMatter ? Palette.redInk : Palette.amberInk)
                 }
             }
             Spacer(minLength: 0)
@@ -262,7 +300,13 @@ struct CheckRow: View {
         }
     }
 
-    /// Was in der Zeile unter dem Namen steht: Treffer rot, nur Spuren bernstein, sonst das Urteil in seiner Farbe.
+    /// "4× geprüft · zuletzt 26. Dez. 2026".
+    static func countLine(_ count: Int, latest: Date) -> String {
+        T("shelf.row.count", count, latest.formatted(date: .abbreviated, time: .omitted))
+    }
+
+    /// Was in der Zeile unter dem Namen steht: Treffer rot, Spuren rot bei schwerer Allergie, sonst bernstein,
+    /// sonst das Urteil in seiner Farbe.
     static func line(_ verdict: Verdict, theme: Theme) -> (text: String, color: Color, marked: Bool) {
         if !verdict.contains.isEmpty {
             return (verdict.contains.prefix(3).map(\.title).joined(separator: ", "), Palette.redInk, true)
@@ -274,7 +318,8 @@ struct CheckRow: View {
         let style = VerdictStyle(verdict, theme: theme)
         if verdict.level == .nothingFound { return (T("verdict.none.short"), Palette.blueGrey, false) }
         if !verdict.possible.isEmpty {
-            return (T("summary.possible", verdict.possible.prefix(3).map(\.title).joined(separator: ", ")), Palette.amberInk, true)
+            return (T("summary.possible", verdict.possible.prefix(3).map(\.title).joined(separator: ", ")),
+                    verdict.tracesMatter ? Palette.redInk : Palette.amberInk, true)
         }
         return (style.title, style.color, false)
     }

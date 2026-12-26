@@ -93,6 +93,9 @@ struct PhotoSpotView: View {
                 }
             }
         }
+        // Halbe Höhe zuerst (Nebenbei, Lauf 2): Das Foto füllt das Blatt, statt unten eine leere Fläche zu lassen.
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
         .task {
             spot = await PhotoSpot.locate(term, in: image)
             searching = false

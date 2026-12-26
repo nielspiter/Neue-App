@@ -11,6 +11,8 @@ enum Allergen: String, CaseIterable, Identifiable, Codable {
     var id: String { rawValue }
 
     var title: String { T("allergen.\(rawValue)") }
+    /// Kurzer Name nur für den Start-Satz (D8): "Nüsse" statt "Schalenfrüchte (Nüsse)". Sonst wie `title`.
+    var shortTitle: String { self == .nuts ? T("allergen.nuts.short") : title }
     /// Beispiele, woran man es erkennt (z. B. "Weizen, Roggen, Gerste, Hafer").
     var examples: String { T("allergen.\(rawValue).ex") }
 
@@ -38,7 +40,8 @@ enum Allergen: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .gluten: return "laurel.leading"
         case .crustaceans: return "water.waves"
-        case .eggs: return "oval.portrait.fill"
+        // D10: eindeutige Bilder (Pfanne für Eier, Muschel für Weichtiere), kein Symbol doppelt mit der Stärke.
+        case .eggs: return "frying.pan.fill"
         case .fish: return "fish.fill"
         case .peanuts: return "allergens"
         case .soy: return "leaf.fill"
@@ -49,7 +52,7 @@ enum Allergen: String, CaseIterable, Identifiable, Codable {
         case .sesame: return "circle.grid.3x3.fill"
         case .sulphites: return "wineglass.fill"
         case .lupin: return "camera.macro"
-        case .molluscs: return "tortoise.fill"
+        case .molluscs: return "fossil.shell.fill"
         }
     }
 
@@ -68,7 +71,7 @@ enum Severity: String, CaseIterable, Identifiable, Codable {
     var symbol: String {
         switch self {
         case .intolerance: return "stomach"
-        case .allergy: return "allergens"
+        case .allergy: return "exclamationmark.circle.fill"
         case .severe: return "exclamationmark.octagon.fill"
         }
     }

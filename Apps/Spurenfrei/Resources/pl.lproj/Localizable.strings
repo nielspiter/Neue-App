@@ -142,7 +142,11 @@
 "paywall.b.recheck" = "Porównanie przy ponownym sprawdzeniu opakowania";
 "paywall.b.scans" = "Sprawdzenia";
 "paywall.headline" = "Sprawdzaj, ile chcesz";
-"paywall.sub" = "Nieograniczone sprawdzanie składów i kart dań. Karta alergii, profil i historia pozostają bezpłatne.";
+"paywall.sub" = "Nieograniczone sprawdzanie składów i kart dań.";
+"paywall.free" = "Bezpłatne sprawdzenia: %d. Karta alergii, profil i historia zawsze pozostają bezpłatne.";
+"allergen.nuts.short" = "Orzechy";
+"home.recheck.sub.one" = "Sprawdzono go ponad trzy miesiące temu. Receptury się zmieniają.";
+"shelf.row.count" = "Sprawdzono %1$d× · ostatnio %2$@";
 
 "person.for" = "Sprawdź dla: %@";
 "person.me" = "Ja";
@@ -187,10 +191,12 @@
 "q.finish" = "Sprawdź mój pierwszy skład";
 "q.severity.sub" = "To decyduje, jak surowo Spurenfrei traktuje „może zawierać śladowe ilości”.";
 "q.severity.title" = "Jak silnie reagujesz?";
-"q.welcome.b1" = "Trafienia i „może zawierać śladowe ilości” osobno";
-"q.welcome.b2" = "3 bezpłatne sprawdzenia; karta alergii w dziesięciu językach, zawsze bez subskrypcji";
-"q.welcome.b3" = "Zdjęcie jest wysyłane do analizy, nie przechowujemy go i nie służy do trenowania; usługa AI może krótko przechowywać zapytania. Twój profil alergii nigdy nie jest wysyłany.";
-"q.welcome.sub" = "Sfotografuj skład lub kartę dań. Spurenfrei pokaże, gdzie są twoje alergeny i dlaczego.";
+"q.welcome.foot" = "3 bezpłatne sprawdzenia, karta alergii zawsze bezpłatna";
+"q.welcome.l1" = "Twoje alergeny zaznaczone na czerwono";
+"q.welcome.l1.d" = "Bezpośrednio w składzie, z powodem";
+"q.welcome.l2" = "„Może zawierać śladowe ilości” osobno";
+"q.welcome.l2.d" = "Na żółto, na czerwono przy ciężkiej alergii";
+"q.welcome.sub" = "Sfotografuj skład, a Spurenfrei zaznaczy twoje alergeny.";
 "q.welcome.title" = "Miej swoje alergeny na oku";
 
 "reason.ai.dish" = "Widoczne lub zwykle obecne: %@";

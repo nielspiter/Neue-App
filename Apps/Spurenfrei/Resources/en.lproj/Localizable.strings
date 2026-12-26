@@ -142,7 +142,11 @@
 "paywall.b.recheck" = "Comparison when you check a pack again";
 "paywall.b.scans" = "Checks";
 "paywall.headline" = "Check as often as you like";
-"paywall.sub" = "Unlimited checks of ingredient lists and menus. Allergy card, profile and history stay free.";
+"paywall.sub" = "Unlimited checks of ingredient lists and menus.";
+"paywall.free" = "%d free checks. Allergy card, profile and history always stay free.";
+"allergen.nuts.short" = "Tree nuts";
+"home.recheck.sub.one" = "You checked it over three months ago. Recipes change.";
+"shelf.row.count" = "Checked %1$d× · last %2$@";
 
 "person.for" = "Check for %@";
 "person.me" = "Me";
@@ -187,10 +191,12 @@
 "q.finish" = "Check my first ingredient list";
 "q.severity.sub" = "This decides how strictly Spurenfrei treats “may contain traces”.";
 "q.severity.title" = "How strongly do you react?";
-"q.welcome.b1" = "Matches and “may contain traces” shown separately";
-"q.welcome.b2" = "3 free checks; allergy card in ten languages, always without a subscription";
-"q.welcome.b3" = "The photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your allergy profile is never sent.";
-"q.welcome.sub" = "Photograph an ingredient list or a menu. Spurenfrei shows where your allergens are and why.";
+"q.welcome.foot" = "3 free checks, allergy card always free";
+"q.welcome.l1" = "Your allergens marked in red";
+"q.welcome.l1.d" = "Right in the ingredient list, with the reason";
+"q.welcome.l2" = "“May contain traces” marked separately";
+"q.welcome.l2.d" = "Yellow, red if your allergy is severe";
+"q.welcome.sub" = "Photograph the ingredient list and Spurenfrei marks your allergens.";
 "q.welcome.title" = "Keep your allergens in view";
 
 "reason.ai.dish" = "Visible or typically included: %@";
