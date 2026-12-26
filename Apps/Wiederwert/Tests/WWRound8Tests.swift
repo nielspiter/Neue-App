@@ -189,8 +189,8 @@ final class WWRound8Tests: XCTestCase {
                 XCTAssertTrue(filled.isDisjoint(with: Video12Offer.missing(item, boerse: id, showPrice: true)), "\(id): gefüllt gilt nie als fehlend")
             }
             // Nach einer Antwort überall eine weniger, auch die gemerkte Zahl der Startseite.
-            let next = try XCTUnwrap(asked.first { $0.field == .brand })
-            MissingFlow.save(.without, for: next, item: item, showPrice: true, now: now)
+            let next = try XCTUnwrap(asked.first { $0.field == .parcelSize })
+            MissingFlow.save(.parcel(.medium), for: next, item: item, showPrice: true, now: now)
             XCTAssertEqual(MissingCount.of(item), asked.count - 1)
             XCTAssertEqual(MissingFlow.questions(cells, items: [item], showPrice: true).count, asked.count - 1)
         }
@@ -243,6 +243,10 @@ final class WWRound8Tests: XCTestCase {
         }
         let start = PhotoCornerRule.whole("25 €", kind: .hero, frame: CGSize(width: 369, height: 256), photo: chair)
         XCTAssertEqual(start.whole?.height, 256, "so hoch wie der Rahmen")
+        // Neben der Ecke bleibt links nie nur ein schmaler Streifen.
+        let part = PhotoCornerRule.whole("25 €", kind: .draft, frame: CGSize(width: 369, height: 335), photo: chair, note: "Verhandelbar", editable: true)
+        let left = try XCTUnwrap(part.whole).minX
+        XCTAssertTrue(left == 0 || left >= PhotoCornerRule.sliver, "\(left)")
         // Sehr große Schrift: ganz und mittig, der Preis darunter.
         let large = PhotoCornerRule.whole("25 €", kind: .hero, frame: CGSize(width: 369, height: 190), photo: chair, largeType: true)
         XCTAssertNil(large.cut)
@@ -292,8 +296,9 @@ final class WWRound8Tests: XCTestCase {
             let knot = PriceTag.knot(cut)
             XCTAssertLessThan(hypot(knot.x - PriceTag.hole.x, knot.y - PriceTag.hole.y), 100)
             let rect = CGRect(x: 0, y: 0, width: cut.width + PriceTag.left + PriceTag.right, height: cut.height + PriceTag.below)
-            XCTAssertFalse(PriceTag().path(in: rect).contains(PriceTag.hole, eoFill: true), "das Loch ist offen")
-            XCTAssertTrue(PriceTag().path(in: rect).contains(CGPoint(x: rect.midX, y: rect.midY), eoFill: true))
+            let tag = PriceTag().path(in: rect).cgPath
+            XCTAssertFalse(tag.contains(PriceTag.hole, using: .evenOdd), "das Loch ist offen")
+            XCTAssertTrue(tag.contains(CGPoint(x: rect.midX, y: rect.midY), using: .evenOdd))
         }
     }
 

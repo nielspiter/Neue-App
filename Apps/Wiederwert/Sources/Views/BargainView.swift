@@ -581,14 +581,17 @@ struct VerdictScale: View {
     let asking: Double
     let comparison: Double
     let currency: String
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if let scale = ShowcaseVerdict.scale(asking: asking, comparison: comparison) {
             VStack(spacing: 4) {
                 PriceRuler(value: .constant(asking), scale: scale, currency: currency, fixed: true, reference: comparison)
-                HStack {
+                // Die Wörter schließen mit dem Band ab; sehr große Schrift braucht die ganze Breite.
+                let words = typeSize.isAccessibilitySize ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(SpanWords(span: { scale.span(width: $0) }))
+                words {
                     Text(T("bargain.scale.low"))
-                    Spacer(minLength: 12)
+                    if typeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     Text(T("bargain.scale.high"))
                 }
                 .font(.subheadline).foregroundStyle(SurfaceStyle.current.secondaryText.color)

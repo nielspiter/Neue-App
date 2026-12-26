@@ -115,6 +115,14 @@ struct BoerseSetup: Equatable {
                     BoersePreferences.key, BoersePreferences.ownKey] { defaults.removeObject(forKey: key) }
     }
 
+    /// Ändert sich, sobald sich eine Antwort der Einrichtung ändert (für gemerkte Rechnungen); sagt nichts über den Inhalt.
+    static func fingerprint(defaults: UserDefaults = .standard) -> Int {
+        var hasher = Hasher()
+        for key in [chosenKey, zipKey, negotiableKey, Selling.shippingKey] { hasher.combine(defaults.string(forKey: key)) }
+        hasher.combine(isDone(defaults: defaults))
+        return hasher.finalize()
+    }
+
     // MARK: Regeln
 
     /// Kann „Fertig“ getippt werden? Mindestens eine Börse muss gewählt sein; PLZ, Versand und VB dürfen offen bleiben.

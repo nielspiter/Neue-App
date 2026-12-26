@@ -285,10 +285,8 @@ enum MissingCount {
         hasher.combine(item.priceKindRaw)
         hasher.combine(item.parcelSize)
         hasher.combine(item.shippingIncluded)
-        for name in [BoerseSetup.chosenKey, BoerseSetup.zipKey, BoerseSetup.negotiableKey, Selling.shippingKey, Video12Offer.checkedKey] {
-            hasher.combine(defaults.string(forKey: name))
-        }
-        hasher.combine(defaults.bool(forKey: BoerseSetup.doneKey))
+        hasher.combine(BoerseSetup.fingerprint(defaults: defaults))
+        hasher.combine(defaults.string(forKey: Video12Offer.checkedKey))
         for name in [BoersePreferences.key, BoersePreferences.ownKey] { hasher.combine(defaults.data(forKey: name)) }
         return hasher.finalize()
     }

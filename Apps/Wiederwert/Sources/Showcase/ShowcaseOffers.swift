@@ -460,11 +460,9 @@ private struct MissingPage: View {
                 forAll = false
             }
         }
-        if part == .who {
-            ChoiceChip(label: T("missing.category.all"), on: forAll) {
-                forAll.toggle()
-                audience = nil
-            }
+        ChoiceChip(label: T("missing.category.all"), on: forAll) {
+            forAll.toggle()
+            audience = nil
         }
     }
 

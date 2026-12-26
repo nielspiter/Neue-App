@@ -140,6 +140,8 @@ enum PhotoCornerRule {
         return frame.height * photo.width / photo.height <= frame.width * 0.92
     }
 
+    static let sliver: CGFloat = 32
+
     /// Das ganze Foto im Rahmen, mittig, soweit es die Ecke nicht berührt. Lieber eine etwas kleinere Schrift als ein kleineres Foto; reicht
     /// das nicht, wird das Foto kleiner und steht links von der Ecke oder über ihr, je nachdem, wo es größer bleibt.
     static func whole(_ label: String?, kind: PhotoCornerKind, frame: CGSize, photo: CGSize, note: String? = nil, editable: Bool = false,
@@ -148,7 +150,9 @@ enum PhotoCornerRule {
         func placed(_ scale: CGFloat, cut: CGSize?, font: CGFloat, above: Bool) -> PhotoCornerPlacement {
             let size = CGSize(width: full.width * scale, height: full.height * scale)
             let middle = (frame.width - size.width) / 2
-            let x = above ? middle : min(middle, frame.width - (cut.map { $0.width + room(kind) / 2 } ?? 0) - size.width)
+            let beside = above ? middle : min(middle, frame.width - (cut.map { $0.width + room(kind) / 2 } ?? 0) - size.width)
+            // Bliebe links nur ein schmaler Streifen, schließt das Foto mit dem Rahmen ab.
+            let x = beside < middle && beside < sliver ? 0 : beside
             let rect = CGRect(x: max(x, 0), y: above ? 0 : (frame.height - size.height) / 2, width: size.width, height: size.height)
             return PhotoCornerPlacement(cut: cut, fontSize: font, focus: standard, zoom: 1, whole: rect)
         }
