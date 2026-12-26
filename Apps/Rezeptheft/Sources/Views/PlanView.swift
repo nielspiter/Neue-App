@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wochenplan: das Datum der Woche als einziger großer Text, darunter die Tage untereinander. Jede Mahlzeit steht mit ihrem
-/// Zeichen da, freie Tage sind ganz tippbar („Gericht planen“ mit Plus), Gekochtes bekommt einen Haken. Unten der Weg zum Einkauf.
+/// Wochenplan: das Datum der Woche als einziger großer Text, darunter die Tage untereinander. Heute liegt sein Rezept als breite
+/// farbige Fläche, die übrigen Tage sind knappe Zeilen, freie Tage sind ganz tippbar („Gericht planen“ mit Plus), Gekochtes bekommt einen Haken. Unten der Weg zum Einkauf.
 struct PlanView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -196,7 +196,8 @@ struct PlanView: View {
         let isToday = nav.isToday(day)
         let list = entries(on: day)
         let dayName = day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))
-        return HStack(alignment: list.isEmpty ? .center : .top, spacing: 12) {
+        let feature = isToday ? todayFeature(list) : nil
+        let row = HStack(alignment: list.isEmpty ? .center : .top, spacing: 12) {
             // Tippen auf den Tag: weitere Mahlzeit einplanen.
             Button {
                 Haptics.tap()
@@ -226,13 +227,46 @@ struct PlanView: View {
             if list.isEmpty {
                 addButton(day: day, dayName: dayName)
             } else {
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(list) { entry in entryRow(entry, day: day) }
+                VStack(alignment: .leading, spacing: 8) {
+                    if let feature { entryRow(feature.entry, day: day, featured: true) }
+                    ForEach(list.filter { $0.id != feature?.entry.id }) { entry in entryRow(entry, day: day) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(.vertical, list.isEmpty ? 0 : 8)
+        return VStack(alignment: .leading, spacing: 10) {
+            if let feature { todayPicture(feature.entry, recipe: feature.recipe) }
+            row
+        }
+        .padding(.vertical, feature != nil ? 12 : (list.isEmpty ? 0 : 5))
+    }
+
+    /// Was heute groß dasteht: das Abendessen, sonst die erste Mahlzeit mit Bild. Freie Einträge bleiben eine Zeile.
+    private func todayFeature(_ list: [PlanEntry]) -> (entry: PlanEntry, recipe: SavedRecipe)? {
+        let ids = byID
+        let shown = list.compactMap { entry -> (entry: PlanEntry, recipe: SavedRecipe)? in
+            guard let recipe = entry.recipeID.flatMap({ ids[$0] }), recipe.imageData != nil || !recipe.zutaten.isEmpty else { return nil }
+            return (entry: entry, recipe: recipe)
+        }
+        return shown.first { $0.entry.mealKind == .dinner } ?? shown.first
+    }
+
+    /// Heute über die ganze Breite: das Rezept in seiner Farbe, darauf „Heute Abend“.
+    private func todayPicture(_ entry: PlanEntry, recipe: SavedRecipe) -> some View {
+        NavigationLink { RecipeDetailView(recipe: recipe, servings: entry.servings) } label: {
+            RezeptFlaeche(recipe: recipe)
+                .frame(maxWidth: .infinity)
+                .frame(height: 136)
+                .clipShape(RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
+                .overlay(alignment: .bottomLeading) {
+                    BildKapsel { Text(T("home.today.stamp", entry.mealKind.title)) }
+                        .padding(12)
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // Die Zeile darunter öffnet dasselbe Rezept und trägt den Namen.
+        .accessibilityHidden(true)
     }
 
     private func isPast(_ day: Date) -> Bool { DayKey.string(day) < DayKey.string(nav.now) }
@@ -244,19 +278,19 @@ struct PlanView: View {
     }
 
     /// Mahlzeit: Bild oder Foto (freier Eintrag wie „Reste“: graue Kachel), Name und „Abend · 35 Min · 2 Port.“.
-    /// „…“ öffnet Verschieben, Portionen, Entfernen.
+    /// „…“ öffnet Verschieben, Portionen, Entfernen. `featured`: Das Bild und die Mahlzeit stehen schon groß darüber.
     @ViewBuilder
-    private func entryRow(_ entry: PlanEntry, day: Date) -> some View {
+    private func entryRow(_ entry: PlanEntry, day: Date, featured: Bool = false) -> some View {
         let recipe = entry.recipeID.flatMap { byID[$0] }
         // Sehr große Schrift: Bild oben, Name und Angaben darunter über die ganze Breite, „…“ rechts neben dem Bild.
         let large = typeSize.isAccessibilitySize
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
         let row = layout {
-            Group {
+            if !featured {
                 if let recipe {
-                    RezeptBild(recipe: recipe, width: 54)
+                    RezeptBild(recipe: recipe, width: 44)
                 } else {
-                    FreierEintrag(width: 54)
+                    FreierEintrag(width: 44)
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
@@ -264,23 +298,23 @@ struct PlanView: View {
                     GrosseZeile(title(entry), weight: .semibold)
                 } else {
                     Text(title(entry))
-                        .font(Typo.rowTitle())
+                        .font(featured ? Typo.section() : Typo.rowTitle())
                         .foregroundStyle(Palette.ink)
-                        .lineLimit(3)
+                        .lineLimit(featured ? 3 : 2)
                         .multilineTextAlignment(.leading)
                 }
-                MetaZeile(meta(entry, recipe: recipe, cooked: isCooked(recipe, on: day)))
+                MetaZeile(meta(entry, recipe: recipe, cooked: isCooked(recipe, on: day), showsMeal: !featured))
                     .font(Typo.small())
                     .foregroundStyle(Palette.sub)
                     .multilineTextAlignment(.leading)
             }
             if !large { Spacer(minLength: 0) }
         }
-        .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
 
-        let outer = large ? AnyLayout(ZStackLayout(alignment: .topTrailing)) : AnyLayout(HStackLayout(spacing: 4))
+        let outer = large && !featured ? AnyLayout(ZStackLayout(alignment: .topTrailing)) : AnyLayout(HStackLayout(spacing: 4))
         outer {
             if let recipe {
                 NavigationLink { RecipeDetailView(recipe: recipe, servings: entry.servings) } label: { row }
@@ -312,8 +346,8 @@ struct PlanView: View {
     }
 
     /// „Abend · 35 Min · 2 Port.“ (freier Eintrag: nur die Mahlzeit). Gekocht: Haken vorn, dafür ohne Minuten.
-    private func meta(_ entry: PlanEntry, recipe: SavedRecipe?, cooked: Bool) -> [Text] {
-        var parts: [String] = [entry.mealKind.title]
+    private func meta(_ entry: PlanEntry, recipe: SavedRecipe?, cooked: Bool, showsMeal: Bool = true) -> [Text] {
+        var parts: [String] = showsMeal ? [entry.mealKind.title] : []
         if let recipe {
             if !cooked, let m = recipe.minutes { parts.append(T("common.minutes", m)) }
             parts.append(T("plan.entry.servings", entry.servings))

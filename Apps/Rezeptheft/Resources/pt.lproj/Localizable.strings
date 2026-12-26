@@ -454,8 +454,8 @@
 "profile.count.weeks" = "%d semanas planeadas";
 "profile.count.weeks.one" = "%d semana planeada";
 "plus.headline" = "Espaço para todas as receitas";
-"plus.b.imports" = "Importar todas as receitas que quiser";
-"plus.b.photo" = "Fotografar e ler páginas de livros";
+"plus.b.imports" = "Importações sem limite";
+"plus.b.photo" = "Ler páginas de livros";
 "plus.b.aisles" = "Compras na sua ordem de secções";
 "plus.perMonth" = "%@ por mês";
 "plus.example" = "Exemplos";
@@ -468,6 +468,8 @@
 "plan.day.add" = "Planear um prato";
 "detail.amountFor" = "Quantidades para";
 "cook.included" = "%1$d de %2$d ingredientes já usados";
+"cook.state.in" = "já dentro";
+"cook.state.later" = "por juntar";
 "cook.included.one" = "1 de %d ingredientes já usado";
 "cook.timer.of" = "de %@";
 "cook.timer.plusOne" = "+1 min";
@@ -489,7 +491,7 @@
 "plus.trialDays" = "%d dias grátis";
 "plus.trialDays.one" = "%d dia grátis";
 "plus.noTrial" = "sem dias grátis";
-"plus.free" = "%d importações por semana, o plano semanal e a lista de compras continuam grátis.";
+"plus.free" = "Grátis: %d importações por semana, plano e compras.";
 "demo.bolognese.title" = "Esparguete à bolonhesa";
 "demo.bolognese.ing" = "400 g de esparguete|400 g de carne picada|1 cebola|2 dentes de alho|400 g de tomate em lata|2 c. sopa de azeite|40 g de parmesão, ralado|sal|salsa fresca";
 "demo.bolognese.steps" = "Picar finamente a cebola e o alho e refogá-los no azeite.|Juntar a carne picada e alourar bem.|Juntar o tomate e o sal e deixar apurar 30 minutos em lume brando.|Cozer o esparguete al dente.|Envolver no molho e polvilhar com o parmesão e a salsa.";

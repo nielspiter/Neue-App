@@ -454,9 +454,9 @@
 "profile.count.weeks" = "Zaplanowane tygodnie: %d";
 "profile.count.weeks.one" = "Zaplanowane tygodnie: %d";
 "plus.headline" = "Miejsce na wszystkie przepisy";
-"plus.b.imports" = "Importuj dowolnie wiele przepisów";
-"plus.b.photo" = "Fotografuj i odczytuj strony z książek";
-"plus.b.aisles" = "Zakupy w Twojej kolejności działów";
+"plus.b.imports" = "Importy bez limitu";
+"plus.b.photo" = "Odczyt stron z książek";
+"plus.b.aisles" = "Zakupy w Twojej kolejności";
 "plus.perMonth" = "%@ miesięcznie";
 "plus.example" = "Przykłady";
 
@@ -468,6 +468,8 @@
 "plan.day.add" = "Zaplanuj danie";
 "detail.amountFor" = "Ilości dla";
 "cook.included" = "Użyte składniki: %1$d z %2$d";
+"cook.state.in" = "już dodane";
+"cook.state.later" = "do dodania";
 "cook.included.one" = "Użyte składniki: 1 z %d";
 "cook.timer.of" = "Łącznie: %@";
 "cook.timer.plusOne" = "+1 min";
@@ -489,7 +491,7 @@
 "plus.trialDays" = "Dni za darmo: %d";
 "plus.trialDays.one" = "Dni za darmo: %d";
 "plus.noTrial" = "bez darmowych dni";
-"plus.free" = "Bezpłatne pozostają: importy (%d w tygodniu), plan tygodnia i lista zakupów.";
+"plus.free" = "Bezpłatnie: importy (%d w tygodniu), plan i zakupy.";
 "demo.bolognese.title" = "Spaghetti bolognese";
 "demo.bolognese.ing" = "400 g spaghetti|400 g mięsa mielonego|1 cebula|2 ząbki czosnku|400 g pomidorów z puszki|2 łyżki oliwy z oliwek|40 g parmezanu, startego|sól|świeża natka pietruszki";
 "demo.bolognese.steps" = "Drobno posiekaj cebulę i czosnek i zeszklij je na oliwie.|Dodaj mięso mielone i dobrze je podsmaż.|Dodaj pomidory i sól i gotuj na małym ogniu przez 30 minut.|Ugotuj spaghetti al dente.|Wymieszaj z sosem i posyp parmezanem oraz natką pietruszki.";

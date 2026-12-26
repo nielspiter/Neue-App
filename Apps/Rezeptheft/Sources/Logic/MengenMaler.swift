@@ -4,6 +4,8 @@ import Foundation
 /// Zeichnet die Zutaten aus `MengenBild` und das fertige Gericht. Reines CoreGraphics (y nach unten), läuft im Hintergrund.
 struct MengenMaler {
     let c: CGContext
+    /// Farbe des Grundes, wenn nur Linien gezeichnet werden (kommt erst noch): Jede Fläche verdeckt, was unter ihr liegt, und zeigt ihre Kontur.
+    var linien: UInt32?
 
     private static let tau = 2 * Double.pi
     static let tinte: UInt32 = 0x111318
@@ -75,20 +77,37 @@ struct MengenMaler {
     }
 
     private func voll(_ path: CGPath, _ hex: UInt32, _ alpha: Double = 1) {
-        c.setFillColor(Self.farbe(hex, alpha))
+        c.setFillColor(Self.farbe(linien ?? hex, alpha))
         c.addPath(path)
         c.fillPath()
+        if linien != nil { kontur(path, 1.5, 0.62) }
     }
 
     /// Fläche mit Loch.
     private func ring(_ outer: CGPath, _ inner: CGPath, _ hex: UInt32) {
-        c.setFillColor(Self.farbe(hex))
+        c.setFillColor(Self.farbe(linien ?? hex))
         c.addPath(outer)
         c.addPath(inner)
         c.fillPath(using: .evenOdd)
+        guard linien != nil else { return }
+        kontur(outer, 1.5, 0.62)
+        kontur(inner, 1.5, 0.62)
+    }
+
+    private func kontur(_ path: CGPath, _ width: Double, _ alpha: Double) {
+        c.setStrokeColor(Self.farbe(Self.tinte, alpha))
+        c.setLineWidth(CGFloat(width))
+        c.setLineCap(.round)
+        c.setLineJoin(.round)
+        c.addPath(path)
+        c.strokePath()
     }
 
     private func strich(_ path: CGPath, _ hex: UInt32, _ width: Double, _ alpha: Double = 1) {
+        if linien != nil {
+            kontur(path, 1, 0.32)
+            return
+        }
         c.setStrokeColor(Self.farbe(hex, alpha))
         c.setLineWidth(CGFloat(width))
         c.setLineCap(.round)
@@ -98,6 +117,10 @@ struct MengenMaler {
     }
 
     private func oval(_ x: Double, _ y: Double, _ rx: Double, _ ry: Double, _ angle: Double, _ hex: UInt32) {
+        if linien != nil {
+            an(x, y, angle) { kontur(CGPath(ellipseIn: Self.kasten(0, 0, rx, ry), transform: nil), 0.8, 0.4) }
+            return
+        }
         if angle == 0 {
             c.setFillColor(Self.farbe(hex))
             c.fillEllipse(in: Self.kasten(x, y, rx, ry))
@@ -136,7 +159,7 @@ struct MengenMaler {
 
     // MARK: Feld
 
-    /// Alle Zutaten im Feld 400 × 310. `step`: Stand beim Kochen (voll, blass, Umriss).
+    /// Alle Zutaten im Feld 400 × 310. `step`: Stand beim Kochen (voll, blass, nur Linien).
     func feld(_ plan: MengenPlan, zutaten: [RezeptZutat], step: Int? = nil, zonen: [FreieZone] = []) {
         func stand(_ index: Int) -> ZutatStand {
             index < zutaten.count ? MengenBild.stand(zutaten[index], step: step) : .jetzt
@@ -144,12 +167,13 @@ struct MengenMaler {
         // Gefäße zuerst: Sie dürfen angeschnitten sein und liegen unter allem anderen.
         let fluss = plan.stuecke.filter { Stoff.von($0.form).istFluss }
         let fest = plan.stuecke.filter { !Stoff.von($0.form).istFluss }
+        let skizze = MengenMaler(c: c, linien: plan.grund)
         for stueck in fluss + fest {
             let box = Self.kasten(stueck.x, stueck.y, stueck.r * 1.3, stueck.r * 1.3)
             switch stand(stueck.zutat) {
             case .jetzt: an(stueck.x, stueck.y) { zeichne(stueck.form, copy: stueck.copy, r: stueck.r) }
             case .drin: blass(0.3, in: box) { an(stueck.x, stueck.y) { zeichne(stueck.form, copy: stueck.copy, r: stueck.r) } }
-            case .kommt: an(stueck.x, stueck.y) { umriss(stueck) }
+            case .kommt: an(stueck.x, stueck.y) { skizze.zeichne(stueck.form, copy: stueck.copy, r: stueck.r) }
             }
         }
         for haufen in plan.streu {
@@ -180,22 +204,6 @@ struct MengenMaler {
             if inX && inY { return false }
         }
         return true
-    }
-
-    private func umriss(_ stueck: MengenPlan.Stueck) {
-        let r = stueck.r
-        if Stoff.von(stueck.form).istBlock {
-            let zufall = Zufall(Self.saat(stueck.form, stueck.copy))
-            for _ in 0..<8 { _ = zufall.next() }
-            let turn = Self.grad(zufall.next() * 50 - 25)
-            let rect = Self.kasten(0, 0, r * 0.79, r * 0.55)
-            an(0, 0, turn) {
-                strich(CGPath(roundedRect: rect, cornerWidth: 5, cornerHeight: 5, transform: nil), Self.tinte, 1.8, 0.62)
-            }
-        } else {
-            let q = max(1, r - 1)
-            strich(CGPath(ellipseIn: Self.kasten(0, 0, q, q), transform: nil), Self.tinte, 1.8, 0.62)
-        }
     }
 
     private static func saat(_ form: ZutatForm, _ copy: Int) -> UInt32 { Zufall.saat(form.rawValue + String(copy)) }

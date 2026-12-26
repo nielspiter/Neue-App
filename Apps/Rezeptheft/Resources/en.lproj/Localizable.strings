@@ -454,9 +454,9 @@
 "profile.count.weeks" = "%d weeks planned";
 "profile.count.weeks.one" = "%d week planned";
 "plus.headline" = "Room for all your recipes";
-"plus.b.imports" = "Import as many recipes as you like";
-"plus.b.photo" = "Photograph and read cookbook pages";
-"plus.b.aisles" = "Shopping in your own aisle order";
+"plus.b.imports" = "Unlimited imports";
+"plus.b.photo" = "Scan cookbook pages";
+"plus.b.aisles" = "Shopping in your aisle order";
 "plus.perMonth" = "%@ a month";
 "plus.example" = "Examples";
 
@@ -468,6 +468,8 @@
 "plan.day.add" = "Plan a dish";
 "detail.amountFor" = "Amounts for";
 "cook.included" = "%1$d of %2$d ingredients used";
+"cook.state.in" = "already in";
+"cook.state.later" = "still to come";
 "cook.included.one" = "1 of %d ingredients used";
 "cook.timer.of" = "of %@";
 "cook.timer.plusOne" = "+1 min";
@@ -489,7 +491,7 @@
 "plus.trialDays" = "%d days free";
 "plus.trialDays.one" = "%d day free";
 "plus.noTrial" = "no free days";
-"plus.free" = "%d imports a week, the weekly plan and the shopping list stay free.";
+"plus.free" = "%d imports a week, plan and shopping stay free.";
 "demo.bolognese.title" = "Spaghetti bolognese";
 "demo.bolognese.ing" = "400 g spaghetti|400 g ground beef|1 onion|2 garlic cloves|400 g canned tomatoes|2 tbsp olive oil|40 g parmesan, grated|salt|fresh parsley";
 "demo.bolognese.steps" = "Finely dice the onion and garlic and soften them in the olive oil.|Add the ground beef and brown it well.|Add the tomatoes, season with salt and simmer gently for 30 minutes.|Cook the spaghetti until al dente.|Toss with the sauce and scatter parmesan and parsley on top.";

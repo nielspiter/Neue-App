@@ -293,9 +293,12 @@ enum DemoData {
         let apple = recipe("apple", servings: 12, minutes: 60, origin: "photo", source: nil, books: [sunday.id, baking.id], daysAgo: 3)
         let shakshuka = recipe("shakshuka", servings: 2, minutes: 25, origin: "social", source: "instagram.com", books: [quick.id], daysAgo: 1)
         let risotto = recipe("risotto", servings: 4, minutes: 40, origin: "web", source: "kochtagebuch.de", books: [sunday.id, quick.id], daysAgo: 0)
-        // Mit Foto des fertigen Gerichts (Unsplash-Lizenz, siehe Resources/DemoPhotos/LIZENZEN.md).
         let pasta = recipe("bolognese", servings: 4, minutes: 45, origin: "manual", source: nil, books: [sunday.id], daysAgo: 2)
-        pasta.imageData = Bundle.main.url(forResource: "demo-bolognese", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+        // Kochbücher und Bezahlseite zeigen alle Beispiele gezeichnet. Nur `-shotOpen photo` braucht ein eigenes Foto des fertigen
+        // Gerichts (Unsplash-Lizenz, siehe Resources/DemoPhotos/LIZENZEN.md).
+        if UserDefaults.standard.string(forKey: "shotOpen") == ShotScreen.photo.rawValue {
+            pasta.imageData = Bundle.main.url(forResource: "demo-bolognese", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+        }
         veg.notes = T("demo.veg.note")
         apple.person = T("demo.apple.person")
         // Eingefügter Text ohne Foto, ohne Quelle, ohne Dauer und ohne Kochbuch.

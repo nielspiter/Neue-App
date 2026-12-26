@@ -313,11 +313,13 @@ struct Schild: View {
     let menge: String
     let name: String
     var gross = false
+    /// Klein und grau: erklärt nur den Stand („kommt noch“).
+    var leise = false
     /// Wächst mit der Systemschrift, höchstens um ein Viertel; ab den ganz großen Stufen stehen die Mengen unter dem Bild.
     var faktor: CGFloat = 1
 
     private var mengeSize: CGFloat { (gross ? 34 : 17) * faktor }
-    private var nameSize: CGFloat { (gross ? 16 : 17) * faktor }
+    private var nameSize: CGFloat { (gross ? 16 : (leise ? 14 : 17)) * faktor }
 
     private func breite(_ text: String, _ size: CGFloat, _ weight: UIFont.Weight) -> CGFloat {
         (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: weight)]).width
@@ -328,9 +330,9 @@ struct Schild: View {
         let left = breite(menge, mengeSize, .semibold), right = breite(name, nameSize, .regular)
         let gap: CGFloat = menge.isEmpty || name.isEmpty ? 0 : 5
         let content = gross ? max(left, right) : left + gap + right
-        let width = min(content + (gross ? 40 : 28), 300)
+        let width = min(content + (gross ? 40 : (leise ? 20 : 28)), 300)
         let zeilen = (menge.isEmpty ? 0 : mengeSize * 1.2) + (name.isEmpty ? 0 : nameSize * 1.3)
-        let height = gross ? zeilen + 18 : 17 * faktor + 17
+        let height = gross ? zeilen + 18 : nameSize + (leise ? 12 : 17)
         return SchildWunsch(zutat: zutat, width: Double(width.rounded(.up)), height: Double(height.rounded(.up)))
     }
 
@@ -345,13 +347,13 @@ struct Schild: View {
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     if !menge.isEmpty { mengeText }
-                    if !name.isEmpty { nameText.foregroundStyle(Palette.tinte) }
+                    if !name.isEmpty { nameText.foregroundStyle(leise ? Palette.tinteLeise : Palette.tinte) }
                 }
             }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
-        .padding(.horizontal, gross ? 18 : 12)
+        .padding(.horizontal, gross ? 18 : (leise ? 8 : 12))
         .frame(width: CGFloat(size.width), height: CGFloat(size.height))
         .background(RoundedRectangle(cornerRadius: gross ? 22 : CGFloat(size.height) / 2, style: .continuous).fill(Palette.schild))
     }

@@ -454,8 +454,8 @@
 "profile.count.weeks" = "%d weken gepland";
 "profile.count.weeks.one" = "%d week gepland";
 "plus.headline" = "Plaats voor al je recepten";
-"plus.b.imports" = "Zoveel recepten importeren als je wilt";
-"plus.b.photo" = "Kookboekpagina’s fotograferen en inlezen";
+"plus.b.imports" = "Onbeperkt importeren";
+"plus.b.photo" = "Kookboekpagina’s inlezen";
 "plus.b.aisles" = "Boodschappen in je eigen volgorde";
 "plus.perMonth" = "%@ per maand";
 "plus.example" = "Voorbeelden";
@@ -468,6 +468,8 @@
 "plan.day.add" = "Gerecht plannen";
 "detail.amountFor" = "Hoeveelheid voor";
 "cook.included" = "%1$d van %2$d ingrediënten gebruikt";
+"cook.state.in" = "zit erin";
+"cook.state.later" = "komt nog";
 "cook.included.one" = "1 van %d ingrediënten gebruikt";
 "cook.timer.of" = "van %@";
 "cook.timer.plusOne" = "+1 min";
@@ -489,7 +491,7 @@
 "plus.trialDays" = "%d dagen gratis";
 "plus.trialDays.one" = "%d dag gratis";
 "plus.noTrial" = "zonder gratis dagen";
-"plus.free" = "%d imports per week, het weekplan en de boodschappenlijst blijven gratis.";
+"plus.free" = "Gratis: %d imports per week, planning en boodschappen.";
 "demo.bolognese.title" = "Spaghetti bolognese";
 "demo.bolognese.ing" = "400 g spaghetti|400 g rundergehakt|1 ui|2 teentjes knoflook|400 g tomatenblokjes uit blik|2 el olijfolie|40 g Parmezaanse kaas, geraspt|zout|verse peterselie";
 "demo.bolognese.steps" = "Snipper de ui en de knoflook fijn en fruit ze glazig in de olijfolie.|Voeg het gehakt toe en bak het goed bruin.|Voeg de tomaten en het zout toe en laat 30 minuten zachtjes pruttelen.|Kook de spaghetti beetgaar.|Meng met de saus en strooi er Parmezaanse kaas en peterselie over.";

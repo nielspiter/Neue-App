@@ -4,7 +4,7 @@ import UIKit
 import PhotoCore
 
 /// Kochansicht, aus zwei Metern lesbar: Oben liegen alle Zutaten. Voll ist, was dieser Schritt braucht (mit Menge), blass, was schon
-/// im Topf ist, nur Umriss, was noch kommt. Darunter der Schritt so groß, wie sein Text es zulässt, die Uhr und ein Knopf für den
+/// im Topf ist, nur gezeichnet, was noch kommt. Darunter der Schritt so groß, wie sein Text es zulässt, die Uhr und ein Knopf für den
 /// Ellbogen. Mehrere Timer zugleich, siehe `CookTimers`. Wischen geht weiterhin.
 struct CookModeView: View {
     let recipe: SavedRecipe
@@ -70,11 +70,27 @@ struct CookModeView: View {
     /// Bis drei Zutaten stehen ihre Mengen auf dem Bild, sonst (und bei sehr großer Schrift) unter dem Text.
     private func schilder(_ index: Int) -> [Schild] {
         let used = ingredients(inStep: index)
-        guard !large, (1...3).contains(used.count) else { return [] }
+        guard !large else { return [] }
         let faktor = min(1.25, max(0.9, schrift))
+        guard (1...3).contains(used.count) else { return standSchilder(index, faktor: faktor) }
         return used.map { item in
             Schild(zutat: item.index, menge: IngredientFormat.bigAmount(item.line),
                    name: used.count == 1 ? IngredientFormat.name(item.line) : item.line.kurz, gross: used.count == 1, faktor: faktor)
+        } + standSchilder(index, faktor: faktor)
+    }
+
+    /// Erklärt Verblassen und Umriss dort, wo sie zu sehen sind: je ein leises „schon drin“ und „kommt noch“ auf der größten Zutat.
+    private func standSchilder(_ index: Int, faktor: CGFloat) -> [Schild] {
+        let list = zutaten
+        func gewicht(_ zutat: RezeptZutat) -> Double {
+            // Ein Stück oder Gefäß trägt das Schild besser als Verstreutes.
+            (zutat.inTitle ? 4 : 1) * zutat.grams * (Stoff.von(zutat.form).istLose ? 0.0001 : 1)
+        }
+        let staende: [(stand: ZutatStand, text: String)] = [(.drin, T("cook.state.in")), (.kommt, T("cook.state.later"))]
+        return staende.compactMap { item in
+            let passend = list.indices.filter { MengenBild.stand(list[$0], step: index) == item.stand }
+            guard let zutat = passend.max(by: { gewicht(list[$0]) < gewicht(list[$1]) }) else { return nil }
+            return Schild(zutat: zutat, menge: "", name: item.text, leise: true, faktor: faktor)
         }
     }
 
@@ -142,7 +158,7 @@ struct CookModeView: View {
 
     /// Lange Anweisungen brauchen Platz: Dann ist das Bild in allen Schritten flacher, statt beim Blättern zu springen.
     private var pictureShare: CGFloat {
-        if large { return 0.26 }
+        if large { return 0.22 }
         let longest = steps.map(\.count).max() ?? 0
         return longest > 220 ? 0.36 : 0.485
     }
@@ -353,11 +369,20 @@ struct CookModeView: View {
         let times = StepTimes.find(in: steps[index]).filter { !running.contains($0.text) }
         let otherAmounts = servings != recipe.servings && StepAmounts.contains(steps[index])
         let base = Self.stepSize(steps[index])
-        return VStack(alignment: .leading, spacing: 20) {
+        // Sehr große Schrift: Menge und Zutat zuerst, sonst lägen sie unter dem Timer. Ab drei Zutaten bliebe kein Platz für den Schritt.
+        let zuerst = large && (1...2).contains(used.count)
+        return VStack(alignment: .leading, spacing: large ? 14 : 20) {
+            if zuerst {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(used, id: \.index) { item in useRow(item.line) }
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(T("cook.forStep"))
+            }
             // Bei sehr großer Systemschrift wächst der Text mit, aber nur so weit, dass das längste Wort noch in die Zeile passt.
-            FittedTitle(steps[index], size: base, lines: 99, limit: max(base, 46))
+            FittedTitle(steps[index], size: base, lines: 99, limit: large ? 40 : max(base, 46))
             // Bis drei Zutaten stehen die Mengen auf dem Bild.
-            if !used.isEmpty, large || used.count > 3 {
+            if !used.isEmpty, large ? !zuerst : used.count > 3 {
                 VStack(alignment: .leading, spacing: large ? 14 : 8) {
                     ForEach(used, id: \.index) { item in useRow(item.line) }
                 }
@@ -385,20 +410,20 @@ struct CookModeView: View {
     /// Zutat dieses Schritts unter dem Text: kleines Bild, Menge, Name.
     private func useRow(_ line: IngredientLine) -> some View {
         let amount = IngredientFormat.bigAmount(line)
-        let form = ZutatIcon(line.name.isEmpty ? line.raw : line.name, unit: line.unit, size: large ? 60 : 32)
+        let form = ZutatIcon(line.name.isEmpty ? line.raw : line.name, unit: line.unit, size: large ? 52 : 32)
         let name = Text(IngredientFormat.name(line))
             .font(amount.isEmpty ? Typo.bodyBold() : Typo.body())
             .foregroundStyle(amount.isEmpty ? Palette.ink : Palette.sub)
             .fixedSize(horizontal: false, vertical: true)
         return Group {
             if large {
-                // Bild und Menge nebeneinander, der Name darunter.
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 14) {
-                        form
-                        if !amount.isEmpty { BigNumber(amount, size: 34, limit: 56, weight: .semibold) }
+                // Bild links, daneben Menge und Name untereinander.
+                HStack(alignment: .center, spacing: 14) {
+                    form
+                    VStack(alignment: .leading, spacing: 0) {
+                        if !amount.isEmpty { BigNumber(amount, size: 34, limit: 40, weight: .semibold) }
+                        name.dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     }
-                    name.dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 }
             } else {
                 HStack(alignment: .center, spacing: 12) {

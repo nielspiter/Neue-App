@@ -75,7 +75,7 @@ struct HomeView: View {
                             } else {
                                 todaySection(rows)
                                 WochenZeile(days: weekDays) { _ in openPlan() }
-                                    .padding(.top, 28)
+                                    .padding(.top, typeSize.isAccessibilitySize ? 14 : 28)
                                 shoppingLine(rows.filter { $0.state == .open }.count + extras.filter { !$0.checked }.count)
                                     .padding(.top, 14)
                             }
@@ -167,7 +167,7 @@ struct HomeView: View {
     @ViewBuilder
     private func stage(_ proxy: GeometryProxy) -> some View {
         let top = proxy.safeAreaInsets.top
-        let height = BildKopf.hoehe(proxy, share: typeSize.isAccessibilitySize ? 0.375 : 0.53)
+        let height = BildKopf.hoehe(proxy, share: typeSize.isAccessibilitySize ? 0.27 : 0.53)
         if recipes.isEmpty {
             BildKopf(zutaten: Beispiele.zutaten("risotto"), top: top, height: height)
                 .overlay(alignment: .bottomLeading) {
@@ -304,7 +304,7 @@ struct HomeView: View {
                 RecipeDetailView(recipe: recipe, servings: servings)
             } label: {
                 VStack(alignment: .leading, spacing: 1) {
-                    Kicker(kicker)
+                    Kicker(kicker).dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     HStack(alignment: .center, spacing: 10) {
                         FittedTitle(recipe.title)
                         if !typeSize.isAccessibilitySize {
@@ -320,12 +320,14 @@ struct HomeView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(kicker + ", " + recipe.title)
             .accessibilityAddTraits([.isHeader, .isButton])
+            // Bei sehr großer Schrift wachsen die Angaben etwas weniger, damit die Woche ganz über Knopf und Menüleiste steht.
             if missing > 0 {
-                missingLine(missing)
+                missingLine(missing).dynamicTypeSize(...DynamicTypeSize.accessibility2)
             } else {
                 MetaZeile(metaParts(recipe: recipe, servings: servings))
                     .font(Typo.note())
                     .foregroundStyle(Palette.sub)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .padding(.top, 4)
             }
             // Bei sehr großer Schrift steht der Knopf fest unten (`cookBar`), sonst schnitte ihn die Menüleiste an.

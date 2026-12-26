@@ -454,8 +454,8 @@
 "profile.count.weeks" = "%d settimane pianificate";
 "profile.count.weeks.one" = "%d settimana pianificata";
 "plus.headline" = "Spazio per tutte le tue ricette";
-"plus.b.imports" = "Importa tutte le ricette che vuoi";
-"plus.b.photo" = "Fotografa e leggi pagine di ricettari";
+"plus.b.imports" = "Importazioni illimitate";
+"plus.b.photo" = "Leggere pagine di ricettari";
 "plus.b.aisles" = "Spesa nel tuo ordine dei reparti";
 "plus.perMonth" = "%@ al mese";
 "plus.example" = "Esempi";
@@ -468,6 +468,8 @@
 "plan.day.add" = "Pianifica un piatto";
 "detail.amountFor" = "Dosi per";
 "cook.included" = "%1$d ingredienti su %2$d già usati";
+"cook.state.in" = "già dentro";
+"cook.state.later" = "da aggiungere";
 "cook.included.one" = "1 ingrediente su %d già usato";
 "cook.timer.of" = "di %@";
 "cook.timer.plusOne" = "+1 min";
@@ -489,7 +491,7 @@
 "plus.trialDays" = "%d giorni gratis";
 "plus.trialDays.one" = "%d giorno gratis";
 "plus.noTrial" = "senza giorni gratis";
-"plus.free" = "%d importazioni a settimana, il piano settimanale e la lista della spesa restano gratis.";
+"plus.free" = "Gratis: %d importazioni a settimana, piano e spesa.";
 "demo.bolognese.title" = "Spaghetti alla bolognese";
 "demo.bolognese.ing" = "400 g di spaghetti|400 g di carne macinata|1 cipolla|2 spicchi d’aglio|400 g di pomodori pelati|2 cucchiai di olio d’oliva|40 g di parmigiano, grattugiato|sale|prezzemolo fresco";
 "demo.bolognese.steps" = "Trita finemente la cipolla e l’aglio e falli appassire nell’olio d’oliva.|Aggiungi la carne macinata e rosolala bene.|Aggiungi i pomodori e il sale e lascia sobbollire per 30 minuti.|Cuoci gli spaghetti al dente.|Condisci con il sugo e completa con parmigiano e prezzemolo.";

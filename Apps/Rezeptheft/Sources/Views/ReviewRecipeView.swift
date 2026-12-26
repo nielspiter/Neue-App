@@ -97,9 +97,9 @@ struct ReviewRecipeView: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(T("common.cancel")) {
+                    guard !isSaving else { return }
                     if hasInput { confirmDiscard = true } else { onCancel() }
                 }
-                    .disabled(isSaving)
             }
         }
         .sheet(isPresented: $editIngredients) {
@@ -111,6 +111,8 @@ struct ReviewRecipeView: View {
         .sheet(isPresented: $pickBooks) {
             CookbookPicker(selection: $books)
         }
+        // Eigene Farbe wie auf allen Blättern, gleich in welcher Umgebung die Seite steht.
+        .tint(Palette.ink)
         .discardDialog(isPresented: $confirmDiscard, onDiscard: onCancel)
         .onAppear {
             fixDish()

@@ -454,9 +454,9 @@
 "profile.count.weeks" = "%d semaines planifiées";
 "profile.count.weeks.one" = "%d semaine planifiée";
 "plus.headline" = "De la place pour toutes vos recettes";
-"plus.b.imports" = "Importer autant de recettes que vous voulez";
-"plus.b.photo" = "Photographier et lire des pages de livres";
-"plus.b.aisles" = "Courses dans l’ordre de vos rayons";
+"plus.b.imports" = "Imports illimités";
+"plus.b.photo" = "Lire des pages de livres";
+"plus.b.aisles" = "Courses dans l’ordre des rayons";
 "plus.perMonth" = "%@ par mois";
 "plus.example" = "Exemples";
 
@@ -468,6 +468,8 @@
 "plan.day.add" = "Prévoir un plat";
 "detail.amountFor" = "Quantités pour";
 "cook.included" = "%1$d ingrédients sur %2$d déjà utilisés";
+"cook.state.in" = "déjà dedans";
+"cook.state.later" = "à venir";
 "cook.included.one" = "1 ingrédient sur %d déjà utilisé";
 "cook.timer.of" = "sur %@";
 "cook.timer.plusOne" = "+1 min";
@@ -489,7 +491,7 @@
 "plus.trialDays" = "%d jours gratuits";
 "plus.trialDays.one" = "%d jour gratuit";
 "plus.noTrial" = "sans jours gratuits";
-"plus.free" = "%d imports par semaine, le menu de la semaine et la liste de courses restent gratuits.";
+"plus.free" = "Gratuit : %d imports par semaine, menu et courses.";
 "demo.bolognese.title" = "Spaghettis à la bolognaise";
 "demo.bolognese.ing" = "400 g de spaghettis|400 g de viande hachée|1 oignon|2 gousses d’ail|400 g de tomates en conserve|2 cs huile d’olive|40 g de parmesan, râpé|sel|persil frais";
 "demo.bolognese.steps" = "Hacher finement l’oignon et l’ail et les faire suer dans l’huile d’olive.|Ajouter la viande hachée et bien la faire dorer.|Ajouter les tomates et le sel et laisser mijoter 30 minutes.|Cuire les spaghettis al dente.|Mélanger à la sauce, puis parsemer de parmesan et de persil.";

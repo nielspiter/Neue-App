@@ -140,7 +140,7 @@ struct PlusView: View {
                             Palette.soft
                         }
                     }
-                    .frame(height: 84)
+                    .frame(height: 60)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
@@ -156,12 +156,12 @@ struct PlusView: View {
 
     /// Letztes Feld: Platz für mehr.
     private var weitere: some View {
-        VStack(spacing: 5) {
-            Image(systemName: "plus").font(.system(size: 19, weight: .semibold))
+        VStack(spacing: 2) {
+            Image(systemName: "plus").font(.system(size: 15, weight: .semibold))
             Text(T("plus.more"))
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .multilineTextAlignment(.center)
-                .lineLimit(3)
+                .lineLimit(2)
                 .minimumScaleFactor(0.7)
         }
         .foregroundStyle(Palette.ink)

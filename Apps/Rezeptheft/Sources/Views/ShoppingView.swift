@@ -670,7 +670,7 @@ struct ShoppingView: View {
                             .overlay(alignment: .top) { storeTop(queue.count) }
                         VStack(alignment: .leading, spacing: 0) {
                             storeItem(current, all: all)
-                            if queue.count > 1 { storeNext(queue[1]).padding(.top, 20) }
+                            if queue.count > 1 { storeNext(queue[1]).padding(.top, typeSize.isAccessibilitySize ? 12 : 20) }
                         }
                         .padding(.horizontal, 20)
                         .padding(.top, 14)
@@ -692,7 +692,7 @@ struct ShoppingView: View {
     }
 
     private func storeHeight(_ proxy: GeometryProxy) -> CGFloat {
-        BildKopf.hoehe(proxy, share: typeSize.isAccessibilitySize ? 0.34 : 0.55)
+        BildKopf.hoehe(proxy, share: typeSize.isAccessibilitySize ? 0.26 : 0.55)
     }
 
     /// „‹ Liste“ und „noch 9 Zutaten“ auf dem Bild.
@@ -748,10 +748,10 @@ struct ShoppingView: View {
         return VStack(alignment: .leading, spacing: 0) {
             if !item.need.isEmpty {
                 // Die leichten Ziffern haben links Luft: optisch an die Kante des Namens rücken.
-                BigNumber(item.need, size: 78, limit: 110)
+                BigNumber(item.need, size: 78, limit: 84)
                     .padding(.leading, -5)
             }
-            FittedTitle(item.name, size: item.need.isEmpty ? 54 : 38, limit: 72)
+            FittedTitle(item.name, size: item.need.isEmpty ? 54 : 38, limit: 56)
             VStack(alignment: .leading, spacing: 2) {
                 // Eine Zahl reicht: Wie viel noch fehlt, steht oben rechts. Vorgelesen wird auch der Stand der Abteilung.
                 Text(item.aisle.title)
@@ -769,6 +769,7 @@ struct ShoppingView: View {
             .font(Typo.body())
             .foregroundStyle(Palette.sub)
             .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.top, 6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -777,7 +778,7 @@ struct ShoppingView: View {
 
     /// „Danach: 2 Zwiebeln“.
     private func storeNext(_ item: Item) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: typeSize.isAccessibilitySize ? 8 : 14) {
             Hairline()
             // Bei sehr großer Schrift steht „Danach“ über der Zutat, sonst bliebe ihr kaum Breite.
             let isLarge = typeSize.isAccessibilitySize
@@ -793,6 +794,8 @@ struct ShoppingView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .font(Typo.body())
+            // Der Name der nächsten Zutat muss ganz über den Knöpfen stehen.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .accessibilityElement(children: .combine)
     }
