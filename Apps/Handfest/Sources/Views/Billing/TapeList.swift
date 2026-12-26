@@ -358,9 +358,12 @@ private struct TapeBand: View {
         context.fill(Path(hole), with: .color(Palette.canvas))
         guard !isLarge else { return }
         let end = Calendar.current.date(byAdding: .day, value: day + days, to: today) ?? today
-        for (index, line) in TapeModel.gapLines(days, until: end).enumerated() {
-            let room = Tape.text(false) - Tape.margin - 6
-            let fit = min(1, room / max(1, ScalePen.width(line, size: 13, weight: .medium)))
+        let lines = TapeModel.gapLines(days, until: end)
+        // Beide Zeilen gleich groß und bis zur Kante des Bands; unter 11 Punkt wird es nicht kleiner.
+        let widest = lines.map { ScalePen.width($0, size: 13, weight: .medium) }.max() ?? 1
+        let room = size.width - Tape.margin
+        let fit = min(1, max(room / max(1, widest), 11 / 13))
+        for (index, line) in lines.enumerated() {
             let text = Text(verbatim: line).font(.appFixed(13 * fit, .medium)).foregroundColor(Palette.muted)
             context.draw(text, at: CGPoint(x: Tape.margin, y: middle + (index == 0 ? -8 : 8)), anchor: .leading)
         }
@@ -386,6 +389,8 @@ struct TapeText: View {
     var amount: String = ""
     var details: [Detail] = []
     var isMuted = false
+    /// Seite „… hat bezahlt.“: Dort trägt der bezahlte Betrag, die übrigen stehen leicht.
+    var isLight = false
 
     struct Detail: Hashable {
         let text: String
@@ -423,7 +428,7 @@ struct TapeText: View {
     private var name: some View { Text(title).font(.app(.body, .medium)).foregroundStyle(Palette.ink) }
 
     private var sum: some View {
-        Text(amount).font(.app(.body, isMuted ? .regular : .medium)).monospacedDigit().lineLimit(1).foregroundStyle(isMuted ? Palette.muted : Palette.ink)
+        Text(amount).font(.app(.body, isMuted || isLight ? .regular : .medium)).monospacedDigit().lineLimit(1).foregroundStyle(isMuted ? Palette.muted : Palette.ink)
     }
 
     private func weight(_ tone: Detail.Tone) -> Font.Weight {

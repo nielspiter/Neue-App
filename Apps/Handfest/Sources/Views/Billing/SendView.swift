@@ -251,7 +251,7 @@ struct SendView: View {
     private static let markMargin: CGFloat = 36 / 595
 
     /// Der Anfang des echten Blatts über die ganze Breite; immer weiß, auch dunkel, mit einer Kante rundum. Darin
-    /// läuft die Schrift unten aus: Es geht weiter.
+    /// läuft die Schrift unten kurz aus: Es geht weiter. Kurz, damit der Rechnungsbetrag darüber nicht verblasst.
     private func sheet(_ doc: BillingDocument, _ content: SendExcerpt) -> some View {
         let paper = RoundedRectangle(cornerRadius: 6)
         return Button { showPreview = true } label: {
@@ -268,7 +268,7 @@ struct SendView: View {
                     }
                 }
                 .overlay(alignment: .bottom) {
-                    LinearGradient(colors: [Color.white.opacity(0), Color.white], startPoint: .top, endPoint: .bottom).frame(height: 18)
+                    LinearGradient(colors: [Color.white.opacity(0), Color.white], startPoint: .top, endPoint: .bottom).frame(height: 8)
                 }
                 .clipShape(paper)
                 .overlay { paper.strokeBorder(Palette.tick, lineWidth: 1) }

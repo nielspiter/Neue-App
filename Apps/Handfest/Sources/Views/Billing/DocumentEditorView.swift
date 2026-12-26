@@ -660,7 +660,7 @@ struct LineItemRow: View {
     let isSmallBusiness: Bool
     /// Steht schon auf der Seite, dass alles Vorschläge sind, braucht nicht jede Zeile den Hinweis.
     var showsBadge = true
-    /// Beim Schreiben: Eine gemessene Wand steht mit ihren Maßen über die ganze Breite da. Artikel und Vorschläge zeigen sie klein.
+    /// Beim Schreiben: Eine gemessene Wand steht größer da, daneben ihre Fläche mal Preis. Artikel und Vorschläge zeigen sie klein.
     var isCalm = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -680,17 +680,24 @@ struct LineItemRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             words
-            if let sketch = largeSketch { WallPlan(measurement: sketch) }
+            if let sketch = largeSketch { figure(sketch) }
         }
         .accessibilityElement(children: .combine)
     }
 
-    /// Notizen zur Position. Steht die Wand mit allen Maßen groß darunter, fehlt das Aufmaß hier: Es stünde sonst doppelt da.
-    private var notes: String {
-        guard let sketch = largeSketch, !typeSize.isAccessibilitySize, WallPlan.tellsAll(sketch) else { return item.detail }
-        return item.detailText(without: sketch)
+    /// Die Wand im Maß ist die Menge: „10,11 m²“, daneben mal Preis.
+    private func figure(_ sketch: SiteMeasurement) -> some View {
+        SideBySide {
+            WallMini(measurement: sketch, size: CGSize(width: 126, height: 64))
+        } trailing: {
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
+                Text(item.quantityText).font(.appSize(24, .light, relativeTo: .title2)).foregroundStyle(Palette.ink)
+                Text("× " + item.unitPriceCents.euro.unbroken + taxText).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+            }
+            .monospacedDigit()
+        }
     }
 
     private var words: some View {
@@ -705,12 +712,15 @@ struct LineItemRow: View {
                     .font(.app(.body, .medium))
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
-                Text(detailLine)
-                    .font(.app(.subheadline))
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.muted)
-                if !notes.isEmpty {
-                    Text(notes).font(.app(.footnote)).foregroundStyle(Palette.muted).lineLimit(4)
+                // Mit großer Skizze steht die Menge mal Preis dort.
+                if largeSketch == nil {
+                    Text(detailLine)
+                        .font(.app(.subheadline))
+                        .foregroundStyle(Palette.muted)
+                }
+                // Der Rechenweg steht schon in der kleinen Skizze (und im PDF).
+                if !item.detail.isEmpty, item.detail != item.sketch?.text {
+                    Text(item.detail).font(.app(.footnote)).foregroundStyle(Palette.muted).lineLimit(4)
                 }
             }
         } trailing: {

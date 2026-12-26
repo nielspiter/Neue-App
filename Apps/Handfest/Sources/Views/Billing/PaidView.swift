@@ -211,7 +211,7 @@ struct PaidView: View {
     private func nextRow(_ doc: BillingDocument) -> some View {
         let days = doc.dueDate.map { store.today.days(to: $0) }
         return TapeText(title: doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name, amount: doc.totals.dueCents.euro,
-                        details: days.map { [TapeText.Detail(text: TapeModel.dueText($0), tone: $0 < 0 ? .alert : .quiet)] } ?? [])
+                        details: days.map { [TapeText.Detail(text: TapeModel.dueText($0), tone: $0 < 0 ? .alert : .quiet)] } ?? [], isLight: true)
             .accessibilityElement(children: .combine)
     }
 

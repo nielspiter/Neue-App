@@ -69,7 +69,7 @@ struct MeasureSheet: View {
             // Bei sehr großer Schrift bleiben Betrag und Hauptknopf stehen; beim Tippen gehört der Platz dem Feld.
             FooterPage(showsFooter: !isLarge || focused == nil, keepsFooter: true) {
                 VStack(alignment: .leading, spacing: 0) {
-                    WallSketch(measurement)
+                    WallSketch(measurement, showsMeasures: true)
                         .frame(height: isLarge ? 226 : 238)
                         .animation(.easeOut(duration: 0.2), value: measurement)
                     VStack(alignment: .leading, spacing: 0) {
