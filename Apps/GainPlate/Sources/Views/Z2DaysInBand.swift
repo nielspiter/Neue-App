@@ -280,7 +280,7 @@ struct Z2WeekAverageRows: View {
                 partRows
             }
         } else {
-            HStack(alignment: .center, spacing: 20) {
+            HStack(alignment: .center, spacing: style.spacing.m) {
                 ring
                 partRows
             }
@@ -288,7 +288,7 @@ struct Z2WeekAverageRows: View {
     }
 
     private var partRows: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
             ForEach(parts) { part in
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T(part.kind.titleKey)).font(.subheadline.weight(.medium)).foregroundColor(style.primaryText.color)

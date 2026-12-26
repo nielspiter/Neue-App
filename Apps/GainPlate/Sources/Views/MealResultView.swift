@@ -597,6 +597,8 @@ struct MealResultView: View {
             Z2PlateRing(plate: plate, side: typeSize.isAccessibilitySize ? Self.largeTypePlateSide : Self.plateSide,
                         photos: platePhotos, highlighted: Self.newMealID, showsGoal: true, pulled: Self.newMealID,
                         pullDistance: Self.pullDistance, pulledScale: Self.pulledScale)
+                // In großer Schrift steht der Name darunter: Das herausgezogene Stück hält Abstand.
+                .padding(.bottom, typeSize.isAccessibilitySize ? Self.pullDistance : 0)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
