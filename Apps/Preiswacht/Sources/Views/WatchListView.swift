@@ -128,6 +128,8 @@ struct WatchListView: View {
             VStack(alignment: .leading, spacing: 0) {
                 PfeilName(top.name).padding(.top, big ? 24 : 16)
                 BigPrice(top.priceText)
+                // Bei sehr großer Schrift folgt gleich der Knopf: Der Versand gehört zum Preis, nicht darunter.
+                if big { TrefferOrt(watch: top).padding(.bottom, 8) }
                 if let unter = top.unterWunsch { satz(unter, .semibold) }
                 if let weniger = top.wenigerAlsAmAnfang { satz(weniger, top.unterWunsch == nil ? .semibold : .regular) }
                 if !big {
@@ -143,8 +145,7 @@ struct WatchListView: View {
                 .accessibilityIdentifier("hitShop")
         }
         if big {
-            TrefferOrt(watch: top).padding(.top, 16).accessibilityHidden(true)
-            trefferBild(top).padding(.top, 16)
+            trefferBild(top).padding(.top, 24)
         }
         ausweg(top)
         if watches.count > 1 { zeilen(ersteLinie: true).padding(.top, 24) } else { tipp.padding(.top, 24) }
@@ -164,7 +165,7 @@ struct WatchListView: View {
     private func behebe(_ w: Watch, _ stoerung: Stoerung) {
         switch stoerung {
         case .link: linkFuer = w
-        case .gesperrt, .keinPreis, .abPreis: preisFuer = w
+        case .gesperrt, .keinPreis, .abPreis, .waehrung: preisFuer = w
         // Die Seite der Wache lädt den Shop noch einmal und stellt die Ausführungen zur Wahl.
         case .ausfuehrung: path = [w.uuid]
         }
@@ -383,11 +384,11 @@ struct StatusText: View {
         }
     }
 
-    /// Unter dem Abstand: Der Preis ist bekannt, aber nicht frisch geprüft.
+    /// Unter dem Abstand: Der Preis ist bekannt, aber nicht frisch geprüft. Vorgelesen immer; sichtbar sagt es sonst die Zeile mit dem Ausweg.
     static func note(_ watch: Watch) -> String? {
         guard problem(watch) == nil else { return nil }
         if !Pruefstand.hatLink(watch) { return T("check.noLink") }
-        return Pruefstand.fehlschlaege.contains(watch.lastError) ? PriceRules.errorText(watch.lastError) : nil
+        return watch.befund.isEmpty ? nil : PriceRules.errorText(watch.befund)
     }
 
     static func spoken(_ watch: Watch) -> String? {

@@ -141,7 +141,7 @@ final class WirkungTests: XCTestCase {
         let center = FakeCenter()
         await WatchService.check(w, fetcher: fetcher(["https://s.example/p/schuh": twoVariants]), center: center)
         XCTAssertEqual(w.marks.count, 1)
-        XCTAssertEqual(w.lastError, "variants")
+        XCTAssertEqual(w.befund, "variants")
         let n = await center.delivered.count
         XCTAssertEqual(n, 0)
     }
@@ -213,7 +213,7 @@ final class WirkungTests: XCTestCase {
         run.cancel()
         let n = await run.value
         XCTAssertEqual(n, 0)
-        XCTAssertTrue(watches.allSatisfy { $0.lastError.isEmpty && $0.lastCheck == old })
+        XCTAssertTrue(watches.allSatisfy { $0.befund.isEmpty && $0.lastCheck == old })
     }
 
     // P6: Fristen werden beim Speichern geplant und beim Löschen zurückgenommen.
@@ -333,7 +333,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertFalse(gelesen)
         XCTAssertEqual(w.marks.count, 1)
         XCTAssertEqual(w.links.first?.error, "from")
-        XCTAssertEqual(w.lastError, "from")
+        XCTAssertEqual(w.befund, "from")
         XCTAssertNotEqual(PriceRules.errorText("from"), PriceRules.errorText("network"))
         let n = await center.delivered.count
         XCTAssertEqual(n, 0)
@@ -501,7 +501,7 @@ final class WirkungTests: XCTestCase {
         let html = #"<script type="application/ld+json">{"@type":"Product","name":"Schuh","offers":{"@type":"AggregateOffer","lowPrice":"79.00","highPrice":"129.00","priceCurrency":"EUR"}}</script>"#
         let w = Watch(title: "Schuh", shop: "", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 100)
         await WatchService.check(w, fetcher: fetcher(["https://a.example/p": html]), center: FakeCenter())
-        XCTAssertEqual(w.lastError, "from")
+        XCTAssertEqual(w.befund, "from")
         XCTAssertEqual(PriceRules.status(w), .left(20))
         w.targetPrice = 120
         XCTAssertEqual(PriceRules.status(w), .reached)
@@ -1293,7 +1293,6 @@ final class WirkungTests: XCTestCase {
         w.links[0].checkedAt = now.addingTimeInterval(fehler.isEmpty ? -sekunden : 0)
         w.links[0].error = fehler
         w.lastCheck = w.links[0].readAt
-        w.lastError = fehler
         return w
     }
 
@@ -1545,9 +1544,10 @@ final class WirkungTests: XCTestCase {
         await WatchService.check(w, fetcher: gesperrt, center: FakeCenter())
         XCTAssertEqual(Pruefstand.stoerung(w), .gesperrt)
         XCTAssertEqual(WatchListView.titel([w]), T("list.title.some", 0, 1))
-        // Ohne Netz versucht es die App von selbst wieder: Das ist keine Störung.
+        // Ohne Netz hat die App nichts Neues erfahren: Der Shop gilt weiter als gesperrt, bis die Seite wieder gelesen wurde.
         await WatchService.check(w, fetcher: fetcher([:]), center: FakeCenter())
-        XCTAssertNil(Pruefstand.stoerung(w))
+        XCTAssertEqual(Pruefstand.stoerung(w), .gesperrt)
+        XCTAssertEqual(WatchListView.titel([gut, w]), T("list.title.some", 1, 2))
         await WatchService.check(w, fetcher: fetcher(["https://a.example/p": page("110.00")]), center: FakeCenter())
         XCTAssertNil(Pruefstand.stoerung(w))
         XCTAssertEqual(WatchListView.titel([gut, w]), T("list.title.many", 2))

@@ -315,7 +315,19 @@ enum PriceParser {
 
 /// Ruft eine Produktseite ab, so wie Safari sie laden würde, und gibt den Preis zurück.
 struct PriceFetcher: Sendable {
-    enum Failure: Error, Equatable { case badURL, network, noPrice, blocked, variants, cancelled }
+    enum Failure: Error, Equatable {
+        case badURL, network, noPrice, blocked, variants, cancelled
+
+        /// So steht der Grund in `ShopLink.error`.
+        var code: String {
+            switch self {
+            case .noPrice: return "noPrice"
+            case .blocked: return "blocked"
+            case .variants: return "variants"
+            case .badURL, .network, .cancelled: return "network"
+            }
+        }
+    }
 
     typealias Loader = @Sendable (URLRequest) async throws -> (Data, URLResponse)
 

@@ -115,10 +115,7 @@ enum ShotDemo {
         let headphones = Watch(title: T("demo.w1"), shop: "shop-a.example", price: 349, source: .manual, targetPrice: 279, now: day(40, 18, 5, now))
         for (d, p) in [(32, 329.0), (21, 319.0), (12, 299.0), (3, 284.0)] { headphones.add(price: p, source: .web, at: day(d, 8, 0, now)) }
         verbinde(headphones, [link("shop-a.example", 284, now), link("shop-d.example", 299, now)], now)
-        if problems {
-            for i in headphones.links.indices { headphones.links[i].error = "blocked" }
-            headphones.lastError = "blocked"
-        }
+        if problems { for i in headphones.links.indices { headphones.links[i].error = "blocked" } }
 
         let shoes = Watch(title: T("demo.w3"), shop: T("demo.store"), price: 129.95, source: .photo, targetPrice: 99, now: day(9, 17, 20, now))
         shoes.add(price: 119.95, source: .manual, at: day(2, 8, 10, now))

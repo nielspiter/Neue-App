@@ -4,7 +4,7 @@
 "add.camera" = "Foto maken";
 "add.failed" = "Dat lukte niet. Probeer het opnieuw.";
 "add.fetch" = "Prijs van de pagina halen";
-"add.linkNoPrice" = "Deze pagina heeft geen leesbare prijs. Vul hem handmatig in – de link blijft bewaard.";
+"add.linkNoPrice" = "Geen leesbare prijs. Vul hem zelf in, de link blijft bewaard.";
 "add.notOffer" = "Geen prijs te zien op de foto. Ga dichterbij of vul hem handmatig in.";
 "add.price" = "Prijs vandaag";
 "add.product" = "Product";
@@ -267,3 +267,7 @@
 "empty.paid" = "Betaald";
 "empty.claim" = "Verschil terugvragen";
 "pay.renews" = "Wordt automatisch verlengd tot u opzegt.";
+
+/* Runde 11 */
+"row.currency" = "Winkel met andere valuta";
+"pay.cta.trial.short" = "%d dagen gratis";

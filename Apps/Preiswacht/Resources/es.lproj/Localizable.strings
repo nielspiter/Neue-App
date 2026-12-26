@@ -4,7 +4,7 @@
 "add.camera" = "Hacer una foto";
 "add.failed" = "No ha funcionado. Inténtalo de nuevo.";
 "add.fetch" = "Obtener precio de la página";
-"add.linkNoPrice" = "Esta página no tiene un precio legible. Introdúcelo a mano: el enlace queda guardado.";
+"add.linkNoPrice" = "Sin precio legible. Introdúcelo tú, el enlace queda guardado.";
 "add.notOffer" = "No se ve ningún precio en la foto. Acércate más o introdúcelo a mano.";
 "add.price" = "Precio hoy";
 "add.product" = "Producto";
@@ -267,3 +267,7 @@
 "empty.paid" = "Pagado";
 "empty.claim" = "Recuperar la diferencia";
 "pay.renews" = "Se renueva automáticamente hasta que canceles.";
+
+/* Runde 11 */
+"row.currency" = "Tienda con otra moneda";
+"pay.cta.trial.short" = "%d días gratis";

@@ -39,6 +39,14 @@ struct ShopLink: Codable, Hashable, Identifiable {
 
     var url: URL? { PriceRules.normalizedURL(urlString) }
     var displayShop: String { shop.isEmpty ? (url?.host().map(PriceRules.shortHost) ?? "") : shop }
+
+    /// Gründe, die von der Seite selbst kommen. Sie gelten, bis die Seite wieder gelesen wurde.
+    static let vonDerSeite: Set<String> = ["variants", "from", "noPrice", "blocked"]
+
+    /// Ein Versuch ohne Preis. Ohne Netz hat die App nichts Neues erfahren, ein bekannter Grund bleibt also stehen.
+    mutating func gescheitert(_ grund: String) {
+        if grund != "network" || !Self.vonDerSeite.contains(error) { error = grund }
+    }
 }
 
 /// Ein bewachtes Produkt (SOLL.md P1–P6). Alles nur auf dem iPhone (SwiftData).
@@ -60,6 +68,7 @@ final class Watch {
     var createdAt: Date = Date()
     var marks: [PriceMark] = []
     var lastCheck: Date?
+    /// Nur noch für Wachen aus älteren Fassungen ohne Shop-Liste. Was gerade gilt, sagt `befund`.
     var lastError: String = ""
     /// Zuletzt gemeldeter Preis, damit derselbe Treffer nicht zweimal meldet.
     var notifiedPrice: Double?
@@ -195,7 +204,27 @@ final class Watch {
     /// Wachen aus älteren Fassungen haben nur `urlString`: einmal in die Shop-Liste übernehmen.
     func adoptLegacyLink() {
         guard links.isEmpty, url != nil else { return }
-        links = [ShopLink(urlString: urlString, shop: shop)]
+        links = [ShopLink(urlString: urlString, shop: shop, error: lastError)]
+    }
+
+    /// Was die App an diesem Shop hindert: nichts (""), sein letzter Fehler oder die fremde Währung.
+    func zustand(_ link: ShopLink) -> String {
+        sameCurrency(link) || ShopLink.vonDerSeite.contains(link.error) ? link.error : "currency"
+    }
+
+    /// Die eine Stelle, an der steht, ob die App diese Wache selbst prüft. Abgeleitet aus allen Shops, unabhängig von deren Reihenfolge:
+    /// Ein lesbarer Shop genügt, danach zählt einer, der nur ohne Netz war, sonst der Grund, bei dem der Nutzer am meisten tun kann.
+    var befund: String {
+        guard !links.isEmpty else { return url == nil ? "" : lastError }
+        let alle = Set(links.map { zustand($0) })
+        return ["", "network", "variants", "from", "noPrice", "blocked", "currency"].first { alle.contains($0) } ?? "network"
+    }
+
+    /// Gewählte Ausführung eines Shops. Damit ist die Frage beantwortet; gelesen wird sie bei der nächsten Prüfung.
+    func waehle(_ variant: String, for link: UUID) {
+        guard let i = links.firstIndex(where: { $0.id == link }) else { return }
+        links[i].variantKey = variant
+        links[i].error = ""
     }
 
     /// Weiteren Shop hinzufügen. `false`, wenn der Link ungültig ist oder schon in der Liste steht.
@@ -400,14 +429,15 @@ enum PriceRules {
     static func status(_ w: Watch) -> Status {
         if w.isSoldOut { return .soldOut }
         // Ohne gewählte Ausführung wird nie geprüft. Beim „ab“-Preis zählt der selbst eingetragene Preis weiter.
-        if w.lastError == "variants" || (w.lastError == "from" && w.current == nil) { return .hint(w.lastError) }
+        let befund = w.befund
+        if befund == "variants" || (befund == "from" && w.current == nil) { return .hint(befund) }
         if let code = w.suggestedCurrency { return .currency(code) }
         if let gap = PriceRules.gap(current: w.currentTotal, target: w.targetPrice) {
             if gap == 0 { return .reached }
             // Der Shop lässt sich nicht mehr lesen: Das ist wichtiger als der alte Abstand. Ohne Netz bleibt er stehen.
-            return ["blocked", "noPrice"].contains(w.lastError) ? .hint(w.lastError) : .left(gap)
+            return ["blocked", "noPrice"].contains(befund) ? .hint(befund) : .left(gap)
         }
-        return w.lastError.isEmpty ? .none : .hint(w.lastError)
+        return befund.isEmpty ? .none : .hint(befund)
     }
 
     /// Anteil für die Pegellatte: 1 = am Ziel, 0 = mindestens 50 % über dem Ziel.
@@ -493,6 +523,7 @@ enum PriceRules {
         case "blocked": return T("status.error.blocked")
         case "variants": return T("status.error.variants")
         case "from": return T("status.error.from")
+        case "currency": return T("row.currency")
         default: return T("status.error.network")
         }
     }

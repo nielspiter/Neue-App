@@ -120,7 +120,7 @@ struct Bezahlseite: View {
                     // Was man zum Entscheiden braucht, füllt die erste Seite; das Kleingedruckte beginnt darunter, nie mit halber Zeile.
                     VStack(alignment: .leading, spacing: 0) {
                         kopf
-                        tarifListe(tarife, wahl: wahl).padding(.top, zeigtTreppe || gross ? 24 : 16)
+                        tarifListe(tarife, wahl: wahl).padding(.top, zeigtTreppe ? 24 : 16)
                         if let wahl { hinweise(wahl).padding(.top, gross ? 24 : 12) }
                         vorteile.padding(.top, gross ? 24 : 12)
                         if let frei = core.paywall.freeNote { klein(frei).padding(.top, 10) }
@@ -353,11 +353,16 @@ struct Bezahlseite: View {
         return T("pay.fine.trial", tarif.testTage, tarif.ersteAbbuchung(ab: jetzt).tagMitJahr, tarif.preis, tarif.zeitraum)
     }
 
-    // MARK: Fester Fuß: Knopf und eine Preiszeile
+    // MARK: Fester Fuß: Knopf, Tag und Betrag der Abbuchung, Verlängerung
+
+    /// Bei sehr großer Schrift in wenigen Worten: Knopf, Betrag und Verlängerung stehen so ohne Rollen neben den Preisen.
+    static func knopf(tage: Int, gross: Bool) -> String {
+        tage > 0 ? T(gross ? "pay.cta.trial.short" : "pay.cta.trial", tage) : T("pay.cta.start")
+    }
 
     private func fuss(_ tarif: Tarif?) -> some View {
         VStack(spacing: 8) {
-            BlockButton(title: (tarif?.testTage ?? 0) > 0 ? T("pay.cta.trial", tarif?.testTage ?? 0) : T("pay.cta.start"), busy: kauft) {
+            BlockButton(title: Self.knopf(tage: tarif?.testTage ?? 0, gross: gross), busy: kauft, flach: true) {
                 Task { await kaufe(tarif) }
             }
             .disabled(tarif == nil)
@@ -366,10 +371,9 @@ struct Bezahlseite: View {
                 VStack(spacing: 0) {
                     Text(tarif.testTage > 0 ? T("pay.line.trial", tarif.ersteAbbuchung(ab: jetzt).tagMitJahr, tarif.preis, tarif.zeitraum)
                                             : T("pay.line", tarif.preis, tarif.zeitraum))
-                    // Bei sehr großer Schrift nähme der Fuß sonst den Preisen den Platz; dort steht es im Text darüber.
-                    if !gross { Text(T("pay.renews")) }
+                    Text(T("pay.renews"))
                 }
-                .schrift(.klein).foregroundStyle(Palette.muted)
+                .schrift(.fuss).foregroundStyle(Palette.muted)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
         }

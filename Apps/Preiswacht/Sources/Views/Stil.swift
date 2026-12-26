@@ -73,7 +73,7 @@ enum Typo {
 
 /// Alle Schriftgrößen der App: Größe und Zeilenhöhe, normal und bei größter Schrift. Dazwischen wachsen beide mit der Einstellung des iPhones.
 enum Stil {
-    case titel, preis, betrag, text, neben, klein, bild, bildBetrag, leer, knopf, griff
+    case titel, preis, betrag, text, neben, klein, fuss, bild, bildBetrag, leer, knopf, griff
 
     var normal: (size: CGFloat, line: CGFloat) {
         switch self {
@@ -82,7 +82,7 @@ enum Stil {
         case .betrag: return (40, 48)
         case .text, .knopf, .griff: return (17, 22)
         case .neben, .bildBetrag: return (15, 20)
-        case .klein, .bild, .leer: return (13, 18)
+        case .klein, .fuss, .bild, .leer: return (13, 18)
         }
     }
 
@@ -96,6 +96,7 @@ enum Stil {
         case .neben: return (28, 35)
         case .griff: return (24, 30)
         case .klein: return (24, 31)
+        case .fuss: return (19, 24)
         case .bild, .bildBetrag: return (22, 28)
         case .leer: return (17, 20)
         }
@@ -392,10 +393,12 @@ struct BlockButton: View {
     /// Mit Shop-Namen: eine Zeile, ein langer Name wird in der Mitte gekürzt.
     var oneLine = false
     var busy = false
+    /// Bei sehr großer Schrift niedriger, wo der Platz knapp ist.
+    var flach = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { BlockLabel(title: title, symbol: symbol, oneLine: oneLine, busy: busy) }
+        Button(action: action) { BlockLabel(title: title, symbol: symbol, oneLine: oneLine, busy: busy, flach: flach) }
             .buttonStyle(Schlicht())
             .disabled(busy)
     }
@@ -407,6 +410,7 @@ struct BlockLabel: View {
     var symbol: String? = nil
     var oneLine = false
     var busy = false
+    var flach = false
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -417,7 +421,7 @@ struct BlockLabel: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 12).padding(.vertical, 6)
-        .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 84 : 56)
+        .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize && !flach ? 84 : 56)
         // Gesperrt bleibt lesbar: eigene Farben statt Durchsichtigkeit.
         .foregroundStyle(isEnabled ? Palette.onAccent : Palette.muted)
         .background(isEnabled ? Palette.accent : Palette.hair, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
