@@ -255,6 +255,8 @@ struct DepartureRunway: View {
     var onlyAhead = false
     /// Bei sehr großer Schrift die erste Zeile unter der Bahn, damit es kurz vor dem Boarding ohne Rollen dasteht.
     var gate = ""
+    /// Steht dort beim Gate, ohne Gate für sich.
+    var terminal = ""
     /// Zeilen bei sehr großer Schrift; die Begrüßung zeigt nur das Bild.
     var showsRows = true
     @State private var lift: CGFloat = 0
@@ -321,12 +323,13 @@ struct DepartureRunway: View {
         let next = day.next(now).kind
         // Im Flug nennt die Bordkarte darüber den Abflug schon.
         let all = day.stops + (ends == nil ? [] : [TravelDay.Stop(kind: .departure, at: day.departure)])
-        let shows = ends != nil && !gate.isEmpty
+        let place = gate.isEmpty ? terminal : gate, shows = ends != nil && !place.isEmpty
+        let word = gate.isEmpty ? T("detail.terminal") : T("detail.gate") + (terminal.isEmpty ? "" : ", " + T("detail.terminal").unbroken + "\u{00A0}" + terminal)
         // Mit Gate nur, was noch kommt: Dann braucht es keinen zusätzlichen Platz.
         let times = all.filter { !(onlyAhead || shows) || now < $0.at.addingTimeInterval(60) }.map { s in
             TimeRow(word: Self.word(s.kind), time: Self.clock(s.at, day: day, now: now, in: zone), strong: s.kind == next)
         }
-        return (shows ? [TimeRow(word: T("detail.gate"), time: gate, strong: true)] : []) + times
+        return (shows ? [TimeRow(word: word, time: place, strong: true)] : []) + times
     }
 
     /// Wort und Wert je Zeile am Boden, für Tests.
@@ -423,7 +426,7 @@ extension DepartureRunway {
     /// Die Bahn eines Flugs, auf dem Start mit den Enden der Strecke.
     init(flight f: Flight, now: Date, ends: (from: End, to: End)?, onlyAhead: Bool = false) {
         self.init(day: TravelDay(f), now: now, zone: f.originAirport?.timeZone, late: f.departureDelayMinutes,
-                  planned: FlightsView.planned(f) ?? "", ends: ends, onlyAhead: onlyAhead, gate: f.gate.unbroken)
+                  planned: FlightsView.planned(f) ?? "", ends: ends, onlyAhead: onlyAhead, gate: f.gate.unbroken, terminal: f.terminal.unbroken)
     }
 }
 
@@ -550,82 +553,83 @@ enum RouteTrace {
     }
 }
 
-/// Maße des Jahresbilds im Logbuch: Alle Flüge starten an derselben Schwelle, die Weite des Bogens sind seine Kilometer. Der weiteste nutzt die
-/// ganze Breite, dahinter steht noch das Flugzeug.
-struct LogArcs: Equatable {
-    /// Weiten der Bögen, der neueste Flug zuerst. Fast gleich weite Flüge teilen sich einen Bogen, sonst würde es links nur dunkel.
-    let spans: [CGFloat]
-    /// Breite einer Zeile zwischen den Rändern.
-    let width: CGFloat
+/// Die laufende Runde um die Erde. Gerechnet wird mit den ganzen Kilometern, die groß darüber stehen: So passen Zahl, Bild und Text zusammen.
+struct EarthLap: Equatable {
+    /// 1 ist die erste Runde; nach jeder vollen beginnt die nächste.
+    let number: Int
+    /// Anteil dieser Runde, 0 bis unter 1.
+    let share: Double
+    let leftKm: Double
 
-    static let height: CGFloat = 140, plane: CGFloat = 26, keys: CGFloat = 16
-    /// Kein Bogen ist kürzer, damit auch neben einem Langstreckenflug jeder zu sehen ist.
-    static let least: CGFloat = 28
-    static let apart: CGFloat = 5
-
-    init(kms: [Double], width: CGFloat) {
-        self.width = width
-        let room = max(Self.least, width - Self.keys - 6 - Self.plane - 6), longest = kms.max() ?? 0
-        var found: [CGFloat] = []
-        for km in kms {
-            let span = longest > 0 ? max(Self.least, room * CGFloat(km / longest)) : room
-            if !found.contains(where: { abs($0 - span) < Self.apart }) { found.append(span) }
-        }
-        spans = found
-    }
-
-    /// Linkes Ende aller Bögen und die Mittellinie der Bahn, auf der sie stehen.
-    var start: CGFloat { Self.keys + 6 }
-    var ground: CGFloat { Self.height - Self.plane / 2 - 2 }
-
-    /// Höhe des Scheitels: ein flacher Bogen, der nie über das Bild hinausragt.
-    func rise(_ span: CGFloat) -> CGFloat { min(ground - 4, span * 0.36) }
-
-    func arc(_ span: CGFloat) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: start, y: ground))
-        p.addQuadCurve(to: CGPoint(x: start + span, y: ground), control: CGPoint(x: start + span / 2, y: ground - 2 * rise(span)))
-        return p
+    init(km: Double) {
+        let whole = LogbookStats.earthCircumferenceKm, total = max(0, km.rounded()), full = (total / whole).rounded(.down)
+        number = Int(full) + 1
+        share = (total - full * whole) / whole
+        leftKm = whole - (total - full * whole)
     }
 }
 
-/// Das Jahr als Flugbögen aus einem gemeinsamen Startpunkt. Der neueste ist grün und trägt das Flugzeug, die älteren sind blass. Ohne Flug: ein
-/// gestrichelter Bogen.
-struct LogRunway: View {
-    /// Der neueste Flug zuerst.
-    let kms: [Double]
+/// Maße der Erdumrundung: ein flacher Bogen von Schwelle zu Schwelle. Das Flugzeug steht waagrecht gemessen genau beim Anteil der Runde.
+struct EarthCourse: Equatable {
+    let width: CGFloat
+
+    static let height: CGFloat = 78, plane: CGFloat = 26, keys: CGFloat = 16
+
+    /// Mittellinie beider Bahnen.
+    var ground: CGFloat { Self.height - 14 }
+    var from: CGPoint { CGPoint(x: Self.keys + 2 + Self.plane / 2, y: ground) }
+    var to: CGPoint { CGPoint(x: width - from.x, y: ground) }
+    /// Der Scheitel liegt so hoch, dass das Flugzeug gerade noch Platz hat.
+    private var control: CGPoint { CGPoint(x: width / 2, y: 2 * (Self.plane / 2 + 4) - ground) }
+
+    var arc: Path {
+        var p = Path()
+        p.move(to: from)
+        p.addQuadCurve(to: to, control: control)
+        return p
+    }
+
+    /// Mitte und Neigung des Flugzeugs.
+    func plane(_ share: Double) -> (center: CGPoint, degrees: Double) {
+        let t = CGFloat(min(1, max(0, share))), dy = (1 - t) * (control.y - from.y) + t * (to.y - control.y)
+        let y = (1 - t) * (1 - t) * from.y + 2 * t * (1 - t) * control.y + t * t * to.y
+        return (CGPoint(x: from.x + (to.x - from.x) * t, y: y), Double(atan2(dy, (to.x - from.x) / 2)) * 180 / .pi)
+    }
+
+    /// Bis hierher ist geflogen, ab hier fehlt noch etwas (Anteile des Bogens); dazwischen Luft um das Flugzeug.
+    func gap(_ share: Double) -> (flown: CGFloat, ahead: CGFloat) {
+        let t = CGFloat(min(1, max(0, share))), room = (Self.plane / 2 + 5) / max(1, to.x - from.x)
+        return (max(0, t - room), min(1, t + room))
+    }
+}
+
+/// Das Logbuch als eine Runde um die Erde: geflogen durchgezogen, der Rest gestrichelt. Was sie heißt, steht als Text darunter.
+struct EarthRunway: View {
+    let share: Double
 
     var body: some View {
         GeometryReader { geo in
-            let arcs = LogArcs(kms: kms, width: geo.size.width)
-            Canvas { ctx, size in
+            let course = EarthCourse(width: geo.size.width), plane = course.plane(share), gap = course.gap(share)
+            Canvas { ctx, _ in
                 ctx.translateBy(x: Layoutmass.edge, y: 0)
-                for y in [arcs.ground - 13, arcs.ground + 11.5] {
-                    ctx.fill(Path(CGRect(x: -Layoutmass.edge, y: y, width: size.width, height: 1.5)), with: .color(Palette.runwayAhead))
+                for x in [-Layoutmass.edge, course.width - EarthCourse.keys] {
+                    for y in [course.ground - 13, course.ground + 11.5] {
+                        ctx.fill(Path(CGRect(x: x, y: y, width: EarthCourse.keys + Layoutmass.edge, height: 1.5)), with: .color(Palette.runwayAhead))
+                    }
                 }
-                RunwayKeys.draw(ctx, look: .line, x: 0, y: arcs.ground)
-                guard let newest = arcs.spans.first else {
-                    let empty = LogArcs(kms: [1], width: arcs.width)
-                    ctx.stroke(empty.arc(empty.spans[0]), with: .color(Palette.ghost), style: StrokeStyle(lineWidth: 2.5, dash: [7, 5]))
-                    return
-                }
-                for span in arcs.spans.dropFirst().reversed() {
-                    ctx.stroke(arcs.arc(span), with: .color(Palette.ink.opacity(0.35)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                }
-                // Auf der Bahn steht hinter dem Flugzeug kein fremder Bogen.
-                ctx.fill(Path(CGRect(x: arcs.start + newest + 2, y: arcs.ground - 11.5, width: LogArcs.plane + 8, height: 23)), with: .color(Palette.paper))
-                ctx.stroke(arcs.arc(newest), with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                RunwayKeys.draw(ctx, look: .line, x: 0, y: course.ground, color: Palette.runwayAhead)
+                RunwayKeys.draw(ctx, look: .line, x: course.width - EarthCourse.keys, y: course.ground)
+                ctx.stroke(course.arc.trimmedPath(from: gap.ahead, to: 1), with: .color(Palette.ghost), style: StrokeStyle(lineWidth: 2, dash: [7, 5]))
+                if gap.flown > 0 { ctx.stroke(course.arc.trimmedPath(from: 0, to: gap.flown), with: .color(Palette.accent), style: StrokeStyle(lineWidth: 3, lineCap: .round)) }
             }
             .frame(width: geo.size.width + 2 * Layoutmass.edge)
             .overlay(alignment: .topLeading) {
-                if let newest = arcs.spans.first {
-                    Icon(.plane, size: LogArcs.plane).foregroundStyle(Palette.accent)
-                        .position(x: Layoutmass.edge + arcs.start + newest + 6 + LogArcs.plane / 2, y: arcs.ground)
-                }
+                Icon(.plane, size: EarthCourse.plane).foregroundStyle(Palette.ink)
+                    .rotationEffect(.degrees(plane.degrees)).position(x: Layoutmass.edge + plane.center.x, y: plane.center.y)
             }
             .padding(.horizontal, -Layoutmass.edge)
         }
-        .frame(height: LogArcs.height)
+        .frame(height: EarthCourse.height)
         .accessibilityHidden(true)
     }
 }

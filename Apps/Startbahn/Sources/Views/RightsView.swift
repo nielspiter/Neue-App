@@ -69,7 +69,9 @@ struct RightsView: View {
             if !big { EmptyDelayLine().padding(.top, 24) }
             Text(T("rights.none.text")).schrift(.t17).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 24)
             if all.isEmpty {
-                Text(T("rights.empty")).schrift(.t17).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+                // Wer wegen eines alten Flugs kommt, trägt ihn hier ein.
+                Button(T("rights.checkPast")) { nav.past = true; nav.tab = .add }
+                    .buttonStyle(BlockButtonStyle()).padding(.top, 24).accessibilityIdentifier("checkPast")
             }
         }
     }
@@ -469,6 +471,7 @@ struct RightsDetailView: View {
                     }
                     actions(c, claim)
                     details(c, claim)
+                    if Self.canUnmark(c) { unmark(claim) }
                     Note(text: T("rights.disclaimer"))
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -618,11 +621,11 @@ struct RightsDetailView: View {
     @ViewBuilder private func actions(_ c: RightsCase, _ claim: Claim) -> some View {
         switch c.action {
         case .letter:
-            main(T("rights.letter"), id: "openLetter") { writing = true }
-            // Bei größter Schrift mit Abstand: Sonst klebt der Text am Hauptknopf und an der Linie darunter.
+            main(T("rights.letter"), id: "openLetter", top: 24) { writing = true }
+            // Mit Abstand: Sonst klebt der Text an der Linie darunter, bei größter Schrift auch am Hauptknopf.
             Button(T("rights.markClaimed")) { claim.markClaimed(letterCopied: false, now: now) }
                 .buttonStyle(BlockButtonStyle(outlined: true)).accessibilityIdentifier("markClaimed")
-                .padding(.vertical, typeSize.isAccessibilitySize ? 12 : 0)
+                .padding(.top, typeSize.isAccessibilitySize ? 12 : 0).padding(.bottom, 12)
         case .enterArrival: main(T("rights.addArrival"), id: "addArrival") { edit(claim.arriving, .arrival) }
         case .whatHappened: main(T("edit.what"), id: "whatHappened") { edit(claim.subject, .what) }
         case .chooseAirport:
@@ -632,20 +635,26 @@ struct RightsDetailView: View {
             }
         case nil:
             if c.amount > 0 {
-                let big = typeSize.isAccessibilitySize
                 Button(T("rights.letterView")) { writing = true }.buttonStyle(BlockButtonStyle(outlined: true))
-                    .accessibilityIdentifier("openLetter").padding(.top, big ? 20 : 0)
-                Button { claim.unmarkClaimed() } label: {
-                    Text(T("rights.unmarkClaimed")).schrift(.t15).foregroundStyle(Palette.muted)
-                        .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain).accessibilityIdentifier("markClaimed").padding(.vertical, big ? 12 : 0)
+                    .accessibilityIdentifier("openLetter").padding(.top, typeSize.isAccessibilitySize ? 20 : 12).padding(.bottom, 12)
             }
         }
     }
 
-    private func main(_ title: String, id: String, action: @escaping () -> Void) -> some View {
-        Button(title, action: action).buttonStyle(BlockButtonStyle()).padding(.top, 16).accessibilityIdentifier(id)
+    private func main(_ title: String, id: String, top: CGFloat = 16, action: @escaping () -> Void) -> some View {
+        Button(title, action: action).buttonStyle(BlockButtonStyle()).padding(.top, top).accessibilityIdentifier(id)
+    }
+
+    /// Gefordert, und es ist nichts mehr zu tun: Nur dann lässt sich der Vermerk hier zurücknehmen.
+    static func canUnmark(_ c: RightsCase) -> Bool { c.action == nil && c.amount > 0 }
+
+    /// Eine Korrektur, kein nächster Schritt: darum als letzte Zeile. Die Linie darüber hat schon die Liste.
+    private func unmark(_ claim: Claim) -> some View {
+        VStack(spacing: 0) {
+            Button { claim.unmarkClaimed() } label: { Row(T("rights.unmarkClaimed"), muted: true, line: false) { EmptyView() } }
+                .buttonStyle(.plain).accessibilityIdentifier("markClaimed")
+            Line()
+        }
     }
 
     // MARK: Zeilen

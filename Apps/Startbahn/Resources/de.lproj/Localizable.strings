@@ -62,7 +62,6 @@
 "cause.extraordinary" = "Unwetter, Fluglotsenstreik, Sicherheit";
 "rights.title" = "Ihre Fluggastrechte";
 "rights.intro" = "Nach EU-Verordnung 261: bis 600 € pro Person bei Ankunft 3 Stunden später, Annullierung oder Nichtbeförderung. Der Prüfer ist immer gratis.";
-"rights.empty" = "Sobald ein Flug vorbei oder gestört ist, erscheint er hier.";
 "rights.claimed" = "gefordert %@";
 "rights.noClaim" = "kein Anspruch";
 "rights.head.none" = "Voraussichtlich kein Anspruch";
@@ -75,7 +74,7 @@
 "rights.check.distance" = "Strecke %d km";
 "rights.check.delay" = "Ankunft %@ später";
 "rights.check.reroute" = "Ersatzflug %@ später";
-"rights.check.denied" = "Nicht mitgenommen";
+"rights.check.denied" = "Gegen Ihren Willen nicht mitgenommen";
 "rights.check.cause" = "Grund laut Airline";
 "rights.deadline" = "Frist";
 "rights.deadlineNote" = "In Deutschland 3 Jahre ab Ende des Flugjahres, je nach Land auch deutlich kürzer.";
@@ -93,9 +92,8 @@
 "log.change" = "Jahr";
 "log.summary" = "%d Flüge · %@ in der Luft";
 "log.summary.one" = "%d Flug · %@ in der Luft";
-"log.earth" = "Einmal um die Erde";
+"log.earth" = "Runde %d um die Erde";
 "log.earthLeft" = "noch %@ km";
-"log.earthDone" = "geschafft +%@ km";
 "log.airports" = "Flughäfen";
 "log.countries" = "Länder";
 "log.airlines" = "Airlines";
@@ -298,7 +296,6 @@
 "flights.delayed" = "%@ verspätet";
 "flights.earlier" = "%@ früher";
 "state.gone" = "Anschluss weg";
-"state.short" = "Umstieg zu kurz";
 "state.tight" = "Umstieg knapp";
 "state.risk" = "Anschluss gefährdet";
 "steps.riskNote" = "%@ ist annulliert. Avinota weiß nicht, ob beide Flüge zu einer Buchung gehören. Fragen Sie die Airline.";
@@ -363,7 +360,7 @@
 "rights.byCause" = "je nach Grund, pro Person";
 "rights.none.title" = "Gerade nichts offen";
 "rights.none.sub" = "Ihre Fluggastrechte nach EU 261, immer gratis";
-"rights.none.text" = "Ab 3 Stunden Verspätung am Ziel, bei Annullierung oder wenn man Sie nicht mitnimmt, kann Ihnen Geld zustehen.";
+"rights.none.text" = "Ab 3 Stunden Verspätung am Ziel, bei kurzfristiger Annullierung oder wenn man Sie nicht mitnimmt, kann Ihnen Geld zustehen.";
 "rights.head.cause" = "Der Grund ist noch offen";
 "rights.head.likely" = "Voraussichtlich Anspruch";
 "rights.head.claimed" = "Gefordert am %@";
@@ -484,3 +481,8 @@
 "flights.airline" = "Durchführende Airline";
 "flights.airline.why" = "Nötig, um Ihre Rechte zu prüfen";
 "conn.stepsShort" = "Nächste Schritte";
+"rights.checkPast" = "Früheren Flug prüfen";
+"rights.replacementLate" = "Kam der Ersatzflug selbst mindestens 3 Stunden zu spät, tragen Sie ihn als eigenen Flug ein.";
+"edit.asPlanned" = "Wieder wie geplant";
+"log.countries.one" = "Land";
+"log.airlines.one" = "Airline";

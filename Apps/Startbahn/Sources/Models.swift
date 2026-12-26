@@ -151,6 +151,10 @@ final class Flight {
     /// Annulliert laut Nutzer („Was ist passiert?“) oder laut Stand. Überall diese eine Regel: Start, Erinnerungen, Rechte, Logbuch.
     var isCancelled: Bool { disruption == .cancellation || (disruption == .none && status == .cancelled) }
 
+    /// Der Flug ging ohne den Nutzer: annulliert oder nicht mitgenommen. Er behält seinen Platz in der Reise, und was für ihn einsprang, gehört
+    /// zu ihm.
+    var isGrounded: Bool { isCancelled || disruption == .deniedBoarding }
+
     /// Woher die Verknüpfung mit dem neuen Flug kommt: `app` löst sich, wenn der Umstieg nach einer Berichtigung wieder passt, `answer` mit der
     /// Antwort, die sie gesetzt hat.
     enum Link: String { case app, answer }
@@ -166,8 +170,8 @@ final class Flight {
 
     func isUpcoming(now: Date = .now) -> Bool { arrival > now && !isCancelled && !isMissed }
 
-    /// Zählt im Logbuch: gelandet, und bei einer Annullierung nur mit Ersatzflug. Was andere Flüge daran ändern, weiß `Plan.flown`.
-    func isFlown(now: Date = .now) -> Bool { arrival <= now && !isMissed && (!isCancelled || rerouted == true) }
+    /// Zählt im Logbuch: gelandet, annulliert oder nicht mitgenommen nur mit Ersatzflug. Was andere Flüge daran ändern, weiß `Plan.flown`.
+    func isFlown(now: Date = .now) -> Bool { arrival <= now && !isMissed && (!isGrounded || rerouted == true) }
 
     /// Gehört in die Rechte-Liste: vorbei, annulliert, nicht mitgenommen oder verspätet. Nie Beispiele.
     func isRightsCase(now: Date = .now) -> Bool {
@@ -268,9 +272,9 @@ final class Flight {
     /// Früher kann niemand angekommen sein. Nach einer Annullierung darf der Ersatzflug vor dem geplanten Abflug gelandet sein.
     var earliestArrival: Date { isCancelled ? scheduledDeparture.addingTimeInterval(-86_400) : departure }
 
-    /// Tatsächliche Ankunft vom Nutzer. Eine vor dem Abflug wird nicht angenommen.
-    func setArrival(_ date: Date?) {
-        guard let date, date > earliestArrival else {
+    /// Tatsächliche Ankunft vom Nutzer. Eine vor dem Abflug wird nicht angenommen; `earliest` kennt auch die Flüge davor (`Plan.earliestArrival`).
+    func setArrival(_ date: Date?, earliest: Date? = nil) {
+        guard let date, date > earliest ?? earliestArrival else {
             actualArrival = nil
             return
         }

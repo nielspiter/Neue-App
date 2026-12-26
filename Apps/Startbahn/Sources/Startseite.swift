@@ -77,13 +77,12 @@ struct HeadLine: Equatable {
 
     var spoken: String { [day, text, date, flag].filter { !$0.isEmpty }.joined(separator: ", ") }
 
-    /// Die Verspätung hat dem Umstieg geschadet: Dann steht am Ende, was daraus folgt.
-    static func connection(_ f: Flight, _ link: Plan.Connection?) -> (key: String, tone: Tone)? {
+    /// Die Verspätung hat dem Umstieg geschadet. Zu kurz oder weg: Das steht in Rot beim Umstieg, direkt über dem Knopf, und nur dort.
+    static func connection(_ f: Flight, _ link: Plan.Connection?) -> (flag: String, tone: Tone)? {
         guard let link, link.isDelayed, f.departureDelayMinutes > 0 else { return nil }
         switch link.buffer {
-        case .gone: return ("state.gone", .bad)
-        case .short: return ("state.short", .bad)
-        case .tight: return ("state.tight", .caution)
+        case .gone, .short: return ("", .plain)
+        case .tight: return (T("state.tight"), .caution)
         case .good, .planned: return nil
         }
     }
@@ -95,7 +94,7 @@ struct HeadLine: Equatable {
         let title = f.departure.departureTitle(from: now, city: city, in: zone)
         if let state = connection(f, link) {
             return HeadLine(day: days <= 0 ? T("flights.today") : days == 1 ? T("flights.tomorrow") : "", text: T("flights.delayed", late.hoursMinutes),
-                            flag: T(state.key), tone: state.tone)
+                            flag: state.flag, tone: state.tone)
         }
         if abs(late) >= 15 { return HeadLine(text: title, flag: T(late > 0 ? "flights.delayed" : "flights.earlier", abs(late).hoursMinutes), tone: .strong) }
         // „Laut Plan gelandet“ nur, solange niemand die echte Ankunft eingetragen hat.

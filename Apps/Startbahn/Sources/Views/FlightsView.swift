@@ -199,13 +199,17 @@ struct FlightsView: View {
     /// „Wien → Frankfurt“ öffnet den Flug, rechts die eine Handlung, darunter Kürzel, Nummer, Sitz und Dauer, ohne Umstieg auch die Ankunft.
     /// Passt beides nicht nebeneinander, steht die Handlung für sich darunter; Orte werden nie gekürzt.
     @ViewBuilder private func flightLine(_ f: Flight, connected: Bool, delay: String?) -> some View {
-        let parts = [f.origin + "\u{2013}" + f.destination] + Self.detailParts(f, connected: connected, seat: true)
+        let all = Self.detailParts(f, connected: connected, seat: true), parts = [f.origin + "\u{2013}" + f.destination] + all
         if big {
-            // Je Angabe eine Zeile, am Ende das Terminal: Gate und Zeiten stehen schon unter der Bahn.
-            let lines = parts + (f.terminal.isEmpty ? [] : [T("detail.terminal") + " " + f.terminal])
+            // Nummer und Sitz, dann die Zeiten: Kürzel, Terminal und Gate stehen schon darüber. So bleibt der Umstieg ohne Rollen zu sehen.
+            let first = f.seat.isEmpty ? 1 : 2
             VStack(alignment: .leading, spacing: 0) {
-                openFlight(f, parts: lines, fits: false)
-                ForEach(lines, id: \.self) { Text($0).schrift(.t15).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true) }
+                openFlight(f, parts: parts, fits: false)
+                Group {
+                    DotText(Array(all.prefix(first)))
+                    DotText(Array(all.dropFirst(first)))
+                }
+                .schrift(.t15).foregroundStyle(Palette.muted).accessibilityHidden(true)
                 delayLink(f, delay)
             }
         } else {

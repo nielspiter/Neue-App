@@ -62,7 +62,6 @@
 "cause.extraordinary" = "Noodweer, staking luchtverkeersleiding, veiligheid";
 "rights.title" = "Uw passagiersrechten";
 "rights.intro" = "Volgens EU-verordening 261: tot € 600 per persoon bij 3 uur te late aankomst, annulering of geweigerd instappen. De check is altijd gratis.";
-"rights.empty" = "Zodra een vlucht voorbij of verstoord is, verschijnt hij hier.";
 "rights.claimed" = "geclaimd %@";
 "rights.noClaim" = "geen recht";
 "rights.head.none" = "Waarschijnlijk geen recht";
@@ -75,7 +74,7 @@
 "rights.check.distance" = "Afstand %d km";
 "rights.check.delay" = "Aankomst %@ later";
 "rights.check.reroute" = "Vervanging %@ later";
-"rights.check.denied" = "Instappen geweigerd";
+"rights.check.denied" = "Instappen geweigerd tegen uw wil";
 "rights.check.cause" = "Reden volgens airline";
 "rights.deadline" = "Termijn";
 "rights.deadlineNote" = "In Duitsland 3 jaar vanaf het einde van het vluchtjaar; afhankelijk van het land ook veel korter.";
@@ -93,9 +92,8 @@
 "log.change" = "Jaar";
 "log.summary" = "%d vluchten · %@ in de lucht";
 "log.summary.one" = "%d vlucht · %@ in de lucht";
-"log.earth" = "Eén keer rond de aarde";
+"log.earth" = "Ronde %d om de aarde";
 "log.earthLeft" = "nog %@ km";
-"log.earthDone" = "gehaald +%@ km";
 "log.airports" = "Luchthavens";
 "log.countries" = "Landen";
 "log.airlines" = "Airlines";
@@ -298,7 +296,6 @@
 "flights.delayed" = "%@ vertraagd";
 "flights.earlier" = "%@ eerder";
 "state.gone" = "aansluiting weg";
-"state.short" = "overstap te kort";
 "state.tight" = "krappe overstap";
 "state.risk" = "Aansluiting in gevaar";
 "steps.riskNote" = "%@ is geannuleerd. Avinota weet niet of beide vluchten bij één boeking horen. Vraag het de airline.";
@@ -363,7 +360,7 @@
 "rights.byCause" = "afhankelijk van de reden, per persoon";
 "rights.none.title" = "Nu niets open";
 "rights.none.sub" = "Uw rechten volgens EU 261, altijd gratis";
-"rights.none.text" = "Vanaf 3 uur vertraging bij aankomst, bij annulering of als u niet mee mag, kunt u recht hebben op geld.";
+"rights.none.text" = "Vanaf 3 uur vertraging bij aankomst, bij annulering op korte termijn of als u niet mee mag, kunt u recht hebben op geld.";
 "rights.head.cause" = "De reden is nog open";
 "rights.head.likely" = "Waarschijnlijk recht";
 "rights.head.claimed" = "Geclaimd op %@";
@@ -484,3 +481,8 @@
 "flights.airline" = "Uitvoerende airline";
 "flights.airline.why" = "Nodig om uw rechten te controleren";
 "conn.stepsShort" = "Volgende stappen";
+"rights.checkPast" = "Eerdere vlucht controleren";
+"rights.replacementLate" = "Had de vervangende vlucht zelf minstens 3 uur vertraging, voeg hem dan toe als aparte vlucht.";
+"edit.asPlanned" = "Weer zoals gepland";
+"log.countries.one" = "Land";
+"log.airlines.one" = "Airline";

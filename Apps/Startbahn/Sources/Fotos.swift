@@ -163,6 +163,20 @@ extension DemoData {
             missed.bookedTogether = true
             missed.replacedBy = new.uuid
             return [first, missed, new]
+        case "denied":
+            // OS 111 überbucht, Ersatz eine Stunde später, LH 400 erreicht und pünktlich: 300 € für die ganze Reise.
+            let off = make("OS111", "VIE", "FRA", at(-2, 6, 50), 85), new = make("OS113", "VIE", "FRA", at(-2, 7, 50), 85), next = make("LH400", "FRA", "JFK", at(-2, 10, 5), 530)
+            off.disruption = .deniedBoarding
+            next.bookedTogether = true
+            new.setArrival(new.scheduledArrival)
+            next.setArrival(next.scheduledArrival)
+            return [off, new, next]
+        case "halved":
+            // Überbucht, von dem Ersatz steht nur die Ankunft da.
+            let off = make("VY8711", "VIE", "BCN", at(-3, 12, 0), 145)
+            off.disruption = .deniedBoarding
+            off.setArrival(off.scheduledArrival.addingTimeInterval(110 * 60))
+            return [off]
         case "second":
             // Zwei Tage vorher annulliert, und der Ersatzflug kam selbst 3 h 20 min zu spät.
             let off = make("OS207", "VIE", "BER", at(-3, 8, 20), 75), new = make("OS213", "VIE", "BER", at(-3, 14, 0), 75)

@@ -62,7 +62,6 @@
 "cause.extraordinary" = "Severe weather, ATC strike, security";
 "rights.title" = "Your passenger rights";
 "rights.intro" = "Under EU Regulation 261: up to €600 per person for arriving 3 hours late, cancellation or denied boarding. The checker is always free.";
-"rights.empty" = "Once a flight is over or disrupted, it appears here.";
 "rights.claimed" = "claimed %@";
 "rights.noClaim" = "no claim";
 "rights.head.none" = "Probably no claim";
@@ -75,7 +74,7 @@
 "rights.check.distance" = "Distance %d km";
 "rights.check.delay" = "Arrived %@ late";
 "rights.check.reroute" = "Replacement %@ later";
-"rights.check.denied" = "Denied boarding";
+"rights.check.denied" = "Denied boarding against your will";
 "rights.check.cause" = "Reason given by airline";
 "rights.deadline" = "Deadline";
 "rights.deadlineNote" = "In Germany 3 years from the end of the year of the flight; depending on the country, much shorter.";
@@ -93,9 +92,8 @@
 "log.change" = "Year";
 "log.summary" = "%d flights · %@ in the air";
 "log.summary.one" = "%d flight · %@ in the air";
-"log.earth" = "Once around the Earth";
+"log.earth" = "Lap %d around the Earth";
 "log.earthLeft" = "%@ km to go";
-"log.earthDone" = "done +%@ km";
 "log.airports" = "Airports";
 "log.countries" = "Countries";
 "log.airlines" = "Airlines";
@@ -298,7 +296,6 @@
 "flights.delayed" = "%@ late";
 "flights.earlier" = "%@ earlier";
 "state.gone" = "connection lost";
-"state.short" = "connection too short";
 "state.tight" = "tight connection";
 "state.risk" = "Connection at risk";
 "steps.riskNote" = "%@ is cancelled. Avinota does not know whether both flights are on one booking. Ask the airline.";
@@ -363,7 +360,7 @@
 "rights.byCause" = "depending on the reason, per person";
 "rights.none.title" = "Nothing open right now";
 "rights.none.sub" = "Your rights under EU 261, always free";
-"rights.none.text" = "If you arrive 3 hours late or more, your flight is cancelled or you are denied boarding, you may be due money.";
+"rights.none.text" = "If you arrive 3 hours late or more, your flight is cancelled at short notice or you are denied boarding, you may be due money.";
 "rights.head.cause" = "The reason is still open";
 "rights.head.likely" = "You probably have a claim";
 "rights.head.claimed" = "Claimed on %@";
@@ -484,3 +481,8 @@
 "flights.airline" = "Operating airline";
 "flights.airline.why" = "Needed to check your rights";
 "conn.stepsShort" = "Next steps";
+"rights.checkPast" = "Check a past flight";
+"rights.replacementLate" = "If the replacement flight itself was at least 3 hours late, add it as its own flight.";
+"edit.asPlanned" = "Back to schedule";
+"log.countries.one" = "Country";
+"log.airlines.one" = "Airline";
