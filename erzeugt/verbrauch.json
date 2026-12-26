@@ -6513,5 +6513,97 @@
    "quality",
    "size"
   ]
+ },
+ "farbsaison-gruppe-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1600,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 64
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2972
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "farbsaison-gruppe-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1601,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 65
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2973
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "farbsaison-gruppe-4": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1601,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 65
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2973
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "farbsaison-portraet-weit": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1602,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 66
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2974
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
