@@ -9,7 +9,8 @@ private struct Zeilenanker: PreferenceKey {
 }
 
 /// Prüfen, von Hand eingeben und korrigieren: oben der Ausschnitt des Belegs, darunter ein Blatt mit den gelesenen Angaben. Ein Band verbindet
-/// die gewählte Zeile mit der Stelle, an der sie auf dem Beleg steht. Unsicheres steht zuoberst und wird einzeln bestätigt.
+/// die gewählte Zeile mit der Stelle, an der sie auf dem Beleg steht. Unsicheres steht zuoberst und wird einzeln bestätigt, eine Rückfrage nach
+/// der anderen.
 struct EntwurfFormular: View {
     @Binding var entwurf: Entwurf
     var fortschritt: String? = nil
@@ -46,8 +47,14 @@ struct EntwurfFormular: View {
         mitBeleg && !entwurf.bandStellen(gewaehlt).isEmpty && !(kurzerName && gewaehlt == .name)
             && (entwurf.unsichereFelder + entwurf.hauptfelder).contains(gewaehlt)
     }
-    /// So viel Platz lassen beide Blätter rechts für das Band. Ohne Band nehmen sie die volle Breite ein.
-    private var platz: CGFloat { mitBand && !gross ? Prueflage.platz : 0 }
+    /// So viel Platz lassen beide Blätter rechts für das Band, auch wenn gerade keines da ist: Die Spalte der Zahlen springt nie.
+    private var platz: CGFloat { mitBeleg && !gross ? Prueflage.platz : 0 }
+    /// Die eine Rückfrage, die offen steht. Solange noch getippt wird oder eine getippte Zahl zweierlei heißen kann, folgt keine weitere.
+    private var frage: PruefFeld? {
+        if let fokus, entwurf.unsicher.contains(fokus) { return fokus }
+        let unklar = PruefFeld.allCases.contains { !entwurf.deutungen($0).isEmpty }
+        return unklar ? nil : entwurf.frage(zuletzt)
+    }
     /// Der Marker liegt auf dem gewählten Feld: beim Beleg immer, von Hand auf dem, das gerade dran ist.
     private func markiert(_ feld: PruefFeld) -> Bool {
         feld == gewaehlt && (vonHand || mitBeleg || (korrektur && zuletzt != nil))
@@ -77,7 +84,8 @@ struct EntwurfFormular: View {
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom, spacing: 0) { if fokus == nil { fuss } }
+        // Bei größter Schrift rollt der Fuß als letztes Stück der Seite mit: Er nähme sonst der Rückfrage den Platz.
+        .safeAreaInset(edge: .bottom, spacing: 0) { if fokus == nil, !gross { fuss.seitenFuss(weich: true) } }
         .onChange(of: fokus) { alt, neu in
             if let alt { entwurf.bearbeite(alt, an: false) }
             // Auch ein anfangs leerer Name bleibt ein Feld, solange die Tastatur darauf steht.
@@ -85,6 +93,9 @@ struct EntwurfFormular: View {
             if let neu {
                 entwurf.bearbeite(neu, an: true)
                 zuletzt = neu
+            } else if let alt, alt == zuletzt, entwurf.unsicher.contains(alt) {
+                // Beantwortet: Marker und Band wandern zur nächsten Rückfrage.
+                zuletzt = entwurf.frage(alt) ?? alt
             }
         }
         .toolbar {
@@ -130,7 +141,6 @@ struct EntwurfFormular: View {
                 .padding(.trailing, platz)
                 .padding(.top, eng ? 4 : 8)
                 .padding(.bottom, eng ? 4 : 8)
-                .animation(ruhig ? nil : .easeInOut(duration: 0.3), value: platz)
                 .background(stil.grund.padding(.horizontal, -stil.rand))
         }
     }
@@ -140,9 +150,9 @@ struct EntwurfFormular: View {
     private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
             blatt.padding(.trailing, platz).padding(.top, mitBeleg ? (eng ? 4 : 8) : 0)
-                .animation(ruhig ? nil : .easeInOut(duration: 0.3), value: platz)
             pruefungen
             weitere.padding(.top, 6)
+            if gross { fuss.padding(.top, 24) }
             nebenwege
         }
     }
@@ -152,10 +162,17 @@ struct EntwurfFormular: View {
             if kurzerName { nameKurz }
             gruppe(entwurf.unsichereFelder)
             if !entwurf.unsichereFelder.isEmpty { Linie().padding(.horizontal, Prueflage.textrand).padding(.vertical, 6) }
-            gruppe(entwurf.hauptfelder.filter { $0 != .name || !kurzerName })
+            gruppe(blattfelder)
         }
         .padding(.vertical, mitBeleg ? 0 : 9)
         .modifier(Markiert(feld: PruefFeld.allCases.first { markiert($0) }, band: mitBand, rahmen: !mitBeleg, gross: gross, ruhig: ruhig))
+    }
+
+    /// Bei größter Schrift steht der Kurswert vorn: Er ist beim Öffnen markiert und liegt so direkt unter dem Beleg.
+    private var blattfelder: [PruefFeld] {
+        let felder = entwurf.hauptfelder.filter { $0 != .name || !kurzerName }
+        guard gross, mitBeleg, entwurf.unsichereFelder.isEmpty, felder.contains(.betrag) else { return felder }
+        return [.betrag] + felder.filter { $0 != .betrag }
     }
 
     /// Bei sehr großer Schrift trennt eine Linie jedes Paar aus Bezeichnung und Wert vom nächsten.
@@ -179,23 +196,35 @@ struct EntwurfFormular: View {
     }
 
     private func oeffne(_ feld: PruefFeld) {
+        if feld == .datum { return oeffneDatum() }
         guard feld == .name, !nameOffen, !entwurf.istLeer(.name) else { return fokus = feld }
         nameOffen = true
         // Erst muss das Feld dastehen, dann bekommt es die Tastatur.
         Task { @MainActor in fokus = .name }
     }
 
+    /// Eine offene Angabe, nach der gerade nicht gefragt wird, holt ein Tipp nach vorn; jede andere öffnet ihr Feld.
+    private func tippe(_ feld: PruefFeld) {
+        guard entwurf.offenePruefung.contains(feld), feld != frage else {
+            if feld != .art { oeffne(feld) }
+            return
+        }
+        fokus = nil
+        datumOffen = false
+        zuletzt = feld
+    }
+
     private func feldZeile(_ feld: PruefFeld) -> some View {
-        let offen = entwurf.offenePruefung.contains(feld), leer = entwurf.istLeer(feld)
+        let dran = feld == frage
         return VStack(alignment: .leading, spacing: 0) {
             eingabe(feld, minHoehe: zeilenHoehe)
             if feld == .datum, datumOffen { kalender }
             if !entwurf.deutungen(feld).isEmpty { deutung(feld) }
             // Solange hier getippt oder ein Tag gewählt wird, wäre der Vorschlag doppelt.
-            if offen, fokus != feld, !(feld == .datum && datumOffen) { antwort(feld, leer: leer) }
+            if fokus == feld { beimTippen(feld) } else if dran, !(feld == .datum && datumOffen) { antwort(feld) }
         }
         .padding(.vertical, gross ? 12 : 0)
-        .padding(.bottom, offen ? 10 : 0)
+        .padding(.bottom, dran ? 10 : 0)
         .padding(.horizontal, Prueflage.textrand)
     }
 
@@ -204,55 +233,85 @@ struct EntwurfFormular: View {
 
     // MARK: Offene Angaben
 
-    /// Unter jeder offenen Angabe: woran es liegt oder woher der Vorschlag kommt, dann genau ein Weg über die ganze Breite, darunter leise die anderen.
-    private func antwort(_ feld: PruefFeld, leer: Bool) -> some View {
-        let vorschlag = entwurf.vorschlag(feld)
+    /// Unter der Rückfrage: woran es liegt oder woher der Vorschlag kommt, dann zwei Antworten. Einen gelesenen Wert bestätigt oder ändert man,
+    /// beides gleich deutlich, denn die App weiß nicht, ob er stimmt. Einen errechneten übernimmt man oder trägt einen anderen ein.
+    private func antwort(_ feld: PruefFeld) -> some View {
+        let leer = entwurf.istLeer(feld), gelesen = !leer || entwurf.fraglich(feld) != nil, vorschlag = entwurf.vorschlag(feld)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(vorschlag?.rechnung ?? warum(feld, leer: leer)).monospacedDigit()
-                .font(stil.zeile).foregroundStyle(vorschlag == nil ? stil.pruefen : stil.gedaempft).fixedSize(horizontal: false, vertical: true)
-            hauptweg(feld, leer: leer, vorschlag: vorschlag?.wert).padding(.top, 8)
-            let wege = andereWege(feld, leer: leer, vorschlag: vorschlag != nil)
-            if !wege.isEmpty { leise(wege) }
+            Text(vorschlag?.rechnung ?? warum(feld, gelesen: gelesen)).monospacedDigit()
+                .font(stil.zeile).foregroundStyle(gelesen || vorschlag != nil ? stil.gedaempft : stil.pruefen).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 0) {
+                if let wert = vorschlag?.wert {
+                    vorschlagTaste(feld, T("open.take", feld == .kurs ? wert.kursGenau : wert.geldImmer)) {
+                        entwurf.setze(feld, wert.feld(2...(feld == .kurs ? 4 : 2)))
+                        weiter(nach: feld)
+                    }
+                    leise([Nebenweg(id: "anders-" + feld.rawValue, titel: T("open.other")) { oeffne(feld) }])
+                } else if gelesen {
+                    GleichesPaar(darunter: gross ? 12 : 8) {
+                        vorschlagTaste(feld, T("confirm.ok"), eng: true) {
+                            entwurf.bestaetige(feld)
+                            weiter(nach: feld)
+                        }
+                        aendern(feld)
+                    }
+                } else {
+                    eintragen(feld)
+                    if entwurf.kannEntfallen(feld) { leise([keine(feld)]) }
+                }
+            }
+            .padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, gross ? Self.unterMarker : 2)
     }
 
-    private func warum(_ feld: PruefFeld, leer: Bool) -> String {
-        guard leer else { return feld == .art && entwurf.storno ? T("check.storno") : T("check.named", entwurf.titel(feld)) }
+    /// Ist die Rückfrage beantwortet, öffnet sich die nächste.
+    private func weiter(nach feld: PruefFeld) {
+        fokus = nil
+        zuletzt = entwurf.offenePruefung.first ?? feld
+    }
+
+    private func warum(_ feld: PruefFeld, gelesen: Bool) -> String {
+        if gelesen {
+            if feld == .art { return entwurf.storno ? T("check.storno") : T("check.named", entwurf.titel(feld)) }
+            return feld == .datum ? T("check.date.hint", entwurf.titel(.datum)) : T("open.compare")
+        }
         if feld == .steuern, entwurf.vorSteuern { return T(entwurf.nenntSteuermitteilung ? "open.taxletter" : "open.beforetax") }
-        if feld == .datum, let tag = entwurf.andererTag { return T("check.date.hint", tag.local(date: .numeric, time: .omitted), entwurf.titel(.datum)) }
         if entwurf.ohneKurs(feld) { return T("open.norate") }
         return T(entwurf.zurueckgehalten.contains(feld) ? "open.unproven" : "open.unread")
     }
 
-    /// Der bewiesene Vorschlag; gibt es keinen, das Eintragen selbst.
+    /// „Ändern“ öffnet das Feld, bei der Art gleich die Auswahl.
     @ViewBuilder
-    private func hauptweg(_ feld: PruefFeld, leer: Bool, vorschlag: Double?) -> some View {
-        if !leer {
-            vorschlagTaste(feld, T("confirm.ok")) {
-                entwurf.bestaetigt.insert(feld)
-                zuletzt = entwurf.offenePruefung.first ?? feld
-            }
-        } else if let wert = vorschlag {
-            vorschlagTaste(feld, T("open.take", feld == .kurs ? wert.kursGenau : wert.geldImmer)) {
-                fokus = nil
-                entwurf.setze(feld, wert.feld(2...(feld == .kurs ? 4 : 2)))
-                zuletzt = entwurf.offenePruefung.first ?? feld
-            }
-        } else if feld == .art {
+    private func aendern(_ feld: PruefFeld) -> some View {
+        if feld == .art {
+            Menu { artAuswahl } label: { VorschlagFlaeche(eng: true) { Text(T("open.change")) } }
+                .accessibilityLabel(entwurf.titel(feld) + ": " + T("open.change"))
+        } else {
+            Button(T("open.change")) { oeffne(feld) }
+                .buttonStyle(VorschlagTaste(eng: true))
+                .accessibilityLabel(entwurf.titel(feld) + ": " + T("open.change"))
+                .accessibilityIdentifier("aendern-" + feld.rawValue)
+        }
+    }
+
+    /// Auf dem Beleg war nichts zu lesen.
+    @ViewBuilder
+    private func eintragen(_ feld: PruefFeld) -> some View {
+        if feld == .art {
             Menu { artAuswahl } label: { VorschlagFlaeche { Text(T("open.kind")) } }
                 .accessibilityLabel(T("open.kind"))
         } else {
             // In einer Zeile steht das Wort klein, auf der Taste groß.
             let titel = T(feld == .datum ? "open.date" : "open.enter")
-            vorschlagTaste(feld, titel.prefix(1).uppercased() + titel.dropFirst()) { feld == .datum ? oeffneDatum() : oeffne(feld) }
+            vorschlagTaste(feld, titel.prefix(1).uppercased() + titel.dropFirst()) { oeffne(feld) }
         }
     }
 
-    private func vorschlagTaste(_ feld: PruefFeld, _ titel: String, aktion: @escaping () -> Void) -> some View {
+    private func vorschlagTaste(_ feld: PruefFeld, _ titel: String, eng: Bool = false, aktion: @escaping () -> Void) -> some View {
         Button(titel, action: aktion)
-            .buttonStyle(VorschlagTaste())
+            .buttonStyle(VorschlagTaste(eng: eng))
             .accessibilityLabel(entwurf.titel(feld) + ": " + titel)
             .accessibilityIdentifier("antwort-" + feld.rawValue)
     }
@@ -263,26 +322,27 @@ struct EntwurfFormular: View {
         let aktion: () -> Void
     }
 
-    private func andereWege(_ feld: PruefFeld, leer: Bool, vorschlag: Bool) -> [Nebenweg] {
-        func weg(_ name: String, _ titel: String, _ aktion: @escaping () -> Void) -> Nebenweg { Nebenweg(id: name + "-" + feld.rawValue, titel: titel, aktion: aktion) }
-        // Die Art ändert man in ihrer Zeile.
-        guard leer else { return feld == .art ? [] : [weg("aendern", T("open.change")) { feld == .datum ? oeffneDatum() : oeffne(feld) }] }
-        var liste: [Nebenweg] = []
-        if vorschlag { liste.append(weg("anders", T("open.other")) { oeffne(feld) }) }
-        if feld == .datum, let tag = entwurf.andererTag { liste.append(weg("tag", T("open.take", tag.local(date: .numeric, time: .omitted))) { waehle(tag) }) }
-        if entwurf.kannEntfallen(feld) {
-            liste.append(weg("keine", T(feld == .gebuehren ? "open.none.fees" : "open.none.taxes")) {
-                fokus = nil
-                entwurf.keine(feld)
-                zuletzt = entwurf.offenePruefung.first ?? feld
-            })
+    private func keine(_ feld: PruefFeld) -> Nebenweg {
+        Nebenweg(id: "keine-" + feld.rawValue, titel: T(feld == .gebuehren ? "open.none.fees" : "open.none.taxes")) {
+            entwurf.keine(feld)
+            weiter(nach: feld)
         }
-        // Verluste bringen Steuer zurück: Ohne diesen Weg würde aus der Erstattung ein Abzug.
+    }
+
+    /// Unter dem Feld, solange darin getippt wird: Es gab keine, oder die Bank hat Steuer erstattet statt abgezogen. Ohne diesen Weg würde aus
+    /// der Erstattung ein Abzug; an derselben Stelle nimmt man sie zurück.
+    @ViewBuilder
+    private func beimTippen(_ feld: PruefFeld) -> some View {
+        let wege = tippWege(feld)
+        if !wege.isEmpty { leise(wege) }
+    }
+
+    private func tippWege(_ feld: PruefFeld) -> [Nebenweg] {
+        guard entwurf.quelle == .dokument, entwurf.unsicher.contains(feld) else { return [] }
+        var liste: [Nebenweg] = []
+        if entwurf.offenePruefung.contains(feld), entwurf.kannEntfallen(feld) { liste.append(keine(feld)) }
         if feld == .steuern, entwurf.kannGutschriftSein {
-            liste.append(weg("erstattung", T("open.refund")) {
-                entwurf.steuerGutgeschrieben = true
-                oeffne(feld)
-            })
+            liste.append(Nebenweg(id: "erstattung-steuern", titel: T(entwurf.steuerGutgeschrieben ? "open.withheld" : "open.refund")) { entwurf.steuerGutgeschrieben.toggle() })
         }
         return liste
     }
@@ -342,7 +402,7 @@ struct EntwurfFormular: View {
             .padding(.vertical, 2)
             .frame(maxWidth: .infinity, minHeight: minHoehe, alignment: .leading)
             .contentShape(Rectangle().inset(by: -ueberhang))
-            .onTapGesture { oeffne(feld) }
+            .onTapGesture { tippe(feld) }
     }
 
     /// Hier liegt der Marker: auf der ganzen Zeile, bei sehr großer Schrift nur auf dem Wert.
@@ -376,7 +436,7 @@ struct EntwurfFormular: View {
     }
 
     private func platzhalter(_ feld: PruefFeld) -> Text {
-        Text(aufforderung(feld)).foregroundStyle(aufforderungsFarbe(feld))
+        Text(entwurf.fraglich(feld).map { $0 + "?" } ?? aufforderung(feld)).foregroundStyle(aufforderungsFarbe(feld))
     }
 
     private func feldSchrift(_ feld: PruefFeld) -> Font { !entwurf.istLeer(feld) ? stil.zahl : noetig(feld) ? stil.zahl : stil.text }
@@ -384,8 +444,9 @@ struct EntwurfFormular: View {
     /// Zahl oder Kennung: Das Feld ist so breit wie sein Inhalt, damit das Währungszeichen direkt daneben steht; antippbar ist die ganze Zeile.
     private func textFeld(_ feld: PruefFeld) -> some View {
         // Mit Wert ohne Platzhalter: Das Feld richtete seine Breite sonst nach dem längeren von beiden, und das Währungszeichen stünde abseits.
-        let titel = entwurf.titel(feld), leer = entwurf.text(feld).isEmpty
+        let titel = entwurf.titel(feld), leer = entwurf.text(feld).isEmpty, offen = entwurf.offenePruefung.contains(feld)
         let zeichen = feld.istGeld && !leer ? Waehrungszeichen() : nil
+        let ansage: String = [offen ? T("check.named", titel) : titel, zeichen?.text].compactMap { $0 }.joined(separator: ", ")
         let wert = HStack(alignment: .firstTextBaseline, spacing: 8) {
             stift(feld)
             HStack(alignment: .firstTextBaseline, spacing: zeichen?.abstand ?? 0) {
@@ -397,13 +458,16 @@ struct EntwurfFormular: View {
                     .multilineTextAlignment(gross ? .leading : .trailing)
                     .focused($fokus, equals: feld)
                     .fixedSize()
-                    .accessibilityLabel(zeichen.map { titel + ", " + $0.text } ?? titel)
+                    // Erst die Rückfrage, dann das Feld: Ein Tipp auf die Zahl zählt wie einer auf die Zeile.
+                    .allowsHitTesting(!offen || feld == frage)
+                    .accessibilityLabel(ansage)
                 if let zeichen, !zeichen.vorn { Text(zeichen.text).accessibilityHidden(true) }
+                if offen, !leer { Text(verbatim: "?").accessibilityHidden(true) }
             }
         }
         .font(feldSchrift(feld))
         .monospacedDigit()
-        .foregroundStyle(entwurf.unlesbar(feld) ? stil.pruefen : stil.tinte)
+        .foregroundStyle(entwurf.unlesbar(feld) || (offen && !leer) ? stil.pruefen : stil.tinte)
         return FlexZeile(ausrichtung: .firstTextBaseline, knapp: true) {
             beschriftung(titel)
             FlexLuecke()
@@ -469,8 +533,11 @@ struct EntwurfFormular: View {
                 FlexLuecke()
                 anker(Text(T("open.missing")).font(stil.zahl).foregroundStyle(stil.pruefen), .art, an: gross)
             }
+            .contentShape(Rectangle())
+            .onTapGesture { tippe(.art) }
         } else {
-            menue(T("field.kind"), entwurf.art.titel, feld: .art) { artAuswahl }
+            let offen = entwurf.offenePruefung.contains(.art)
+            menue(T("field.kind"), entwurf.art.titel + (offen ? "?" : ""), feld: .art, farbe: offen ? stil.pruefen : stil.akzent) { artAuswahl }
         }
     }
 
@@ -492,7 +559,7 @@ struct EntwurfFormular: View {
         }
     }
 
-    private func menue<Wahl: View>(_ titel: String, _ wert: String, feld: PruefFeld? = nil, @ViewBuilder _ wahl: () -> Wahl) -> some View {
+    private func menue<Wahl: View>(_ titel: String, _ wert: String, feld: PruefFeld? = nil, farbe: Color = stil.akzent, @ViewBuilder _ wahl: () -> Wahl) -> some View {
         // Vorab bauen: `FlexZeile` hebt ihren Inhalt auf, die übergebene Funktion darf das nicht.
         let auswahl = wahl()
         let knopf = Menu { auswahl } label: {
@@ -500,7 +567,7 @@ struct EntwurfFormular: View {
                 Text(wert).font(stil.zahl).multilineTextAlignment(.leading)
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold))
             }
-            .foregroundStyle(stil.akzent)
+            .foregroundStyle(farbe)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
@@ -526,6 +593,8 @@ struct EntwurfFormular: View {
             if let datum = entwurf.datum {
                 stift(.datum)
                 Text(datum.local(date: .numeric, time: .omitted)).font(stil.zahl).monospacedDigit().foregroundStyle(stil.tinte)
+            } else if let tag = entwurf.fraglich(.datum) {
+                Text(tag + "?").font(stil.zahl).monospacedDigit().foregroundStyle(stil.pruefen)
             } else {
                 let fehlt = entwurf.offenePruefung.contains(.datum)
                 Text(T(fehlt ? "open.missing" : "open.pick")).font(stil.zahl).foregroundStyle(fehlt ? stil.pruefen : stil.akzent)
@@ -535,7 +604,7 @@ struct EntwurfFormular: View {
 
     private func datumWahl(_ minHoehe: CGFloat) -> some View {
         Button {
-            if datumOffen { withAnimation(ruhig ? nil : .easeInOut(duration: 0.2)) { datumOffen = false } } else { oeffneDatum() }
+            if datumOffen { withAnimation(ruhig ? nil : .easeInOut(duration: 0.2)) { datumOffen = false } } else { tippe(.datum) }
         } label: {
             anker(datumZeile, .datum, an: !gross)
             .padding(.vertical, 2)
@@ -584,8 +653,9 @@ struct EntwurfFormular: View {
         }
         // Fehlt noch ein Betrag, kann die Rechnung nicht aufgehen.
         if let a = entwurf.abgleich, !a.passt, !betragFehlt {
-            hinweis(T(entwurf.ausZweiGutschriften ? "check.sum.two" : "check.sum.off", a.gerechnet.geldImmer, a.beleg.geldImmer), pruefen: true)
+            hinweis(T(entwurf.ausZweiGutschriften ? "check.sum.two" : entwurf.vorSteuern ? "check.sum.before" : "check.sum.off", a.gerechnet.geldImmer, a.beleg.geldImmer), pruefen: true)
         }
+        if let netto = entwurf.nachSteuern { hinweis(T("check.aftertax", netto.geldImmer)) }
         if entwurf.art == .kapitalmassnahme { hinweis(T("capture.corporate.footer")) }
         if let fremd = entwurf.fremdwaehrung {
             if let kurs = entwurf.gedruckterKurs {
@@ -618,7 +688,6 @@ struct EntwurfFormular: View {
                     if verwerfbar { verwerfen }
                 }
             }
-            .padding(.trailing, platz)
             if mehrOffen { weitereZeilen }
         }
     }
@@ -691,7 +760,8 @@ struct EntwurfFormular: View {
         }
     }
 
-    /// Fester Fuß: „Speichern“ ist nie erst nach dem Rollen zu sehen. Solange es nicht geht, steht darüber, was fehlt.
+    /// Fester Fuß, damit „Speichern“ ohne Rollen zu sehen ist; nur bei größter Schrift steht er am Ende der Seite. Solange es nicht geht, steht
+    /// darüber, was fehlt.
     private var fuss: some View {
         VStack(spacing: 8) {
             if let fehlt = entwurf.wasFehlt {
@@ -703,7 +773,7 @@ struct EntwurfFormular: View {
                 .disabled(!darfSpeichern)
                 .accessibilityIdentifier("speichern")
         }
-        .seitenFuss(weich: true)
+        .frame(maxWidth: .infinity)
     }
 }
 

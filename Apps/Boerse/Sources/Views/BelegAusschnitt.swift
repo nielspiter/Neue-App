@@ -84,7 +84,7 @@ struct Ausschnittlage: Equatable {
 }
 
 extension Ausschnittlage {
-    /// So stark liegt Weiß über den Zeilen neben der markierten: Ihre Schrift bleibt auch auf dem Bildschirm, wo dünne Striche heller
+    /// So stark liegt der Grund (hell: Weiß) über den Zeilen neben der markierten: Ihre Schrift bleibt auch auf dem Bildschirm, wo dünne Striche heller
     /// ausfallen, mit über 4,5 : 1 gut lesbar.
     static let schleier = 0.25
 
@@ -214,8 +214,9 @@ struct BelegAusschnitt: View {
     /// Gemessene Breite; bis dahin die, die sich aus dem iPhone ergibt.
     @State private var gemessen: CGFloat?
     @Environment(\.accessibilityReduceMotion) private var ruhig
+    @Environment(\.colorScheme) private var schema
 
-    private var breite: CGFloat { gemessen ?? Geraet.breite - 2 * stil.rand - (mitBand && !gross ? Prueflage.platz : 0) }
+    private var breite: CGFloat { gemessen ?? Geraet.breite - 2 * stil.rand - (gross ? 0 : Prueflage.platz) }
 
     var body: some View {
         let band = entwurf.bandStellen(feld)
@@ -260,6 +261,12 @@ struct BelegAusschnitt: View {
                     .fill(stil.markeBand)
             }
             papier(bild, lage: passend.lage, groesse: groesse)
+            if mitBand {
+                // Wo das Band das Papier verlässt, bleibt der Rahmen weg.
+                ForEach(Array(passend.lage.alleMarker.enumerated()), id: \.offset) { _, m in
+                    Rectangle().fill(stil.markeBand).frame(width: 1.5, height: m.height).offset(x: groesse.width - 1.5, y: m.minY)
+                }
+            }
         }
         .frame(maxWidth: .infinity, minHeight: groesse.height, maxHeight: groesse.height, alignment: .topLeading)
         // Nur der Wechsel des Felds bewegt sich.
@@ -268,27 +275,36 @@ struct BelegAusschnitt: View {
         .contentShape(Rectangle())
     }
 
+    @ViewBuilder
+    private func seite(_ bild: UIImage, _ dunkel: Bool) -> some View {
+        let seite = Image(uiImage: bild).resizable().interpolation(.high)
+        if dunkel { seite.colorInvert() } else { seite }
+    }
+
     private func papier(_ bild: UIImage, lage: Ausschnittlage, groesse: CGSize) -> some View {
-        ZStack(alignment: .topLeading) {
-            Image(uiImage: bild).resizable().interpolation(.high)
+        let dunkel = schema == .dark
+        return ZStack(alignment: .topLeading) {
+            seite(bild, dunkel)
                 .frame(width: lage.seite.width, height: lage.seite.height)
                 .offset(x: lage.seite.minX, y: lage.seite.minY)
+            // Im Dunkeln helle Schrift auf gedämpftem Grund: Aus dem Schwarz des umgekehrten Papiers wird die Fläche des Ausschnitts.
+            if dunkel { Rectangle().fill(stil.belegGrund).frame(width: groesse.width, height: groesse.height).blendMode(.lighten) }
             ForEach(Array(lage.alleMarker.enumerated()), id: \.offset) { _, m in
-                // Wie ein echter Textmarker: Die Schrift auf dem Foto bleibt schwarz.
-                Markerstrich().fill(Color(red: 0xCF / 255, green: 0xE8 / 255, blue: 0xF1 / 255))
+                // Wie ein echter Textmarker: Die Schrift auf dem Foto bleibt schwarz, im Dunkeln hell.
+                Markerstrich().fill(stil.markeBand)
                     .frame(width: m.width, height: m.height)
                     .offset(x: m.minX, y: m.minY)
-                    .blendMode(.multiply)
+                    .blendMode(dunkel ? .lighten : .multiply)
             }
             // Die Zeilen ringsum treten etwas zurück, bleiben aber zum Vergleichen gut lesbar.
             ForEach(Array(lage.ringsum(hoehe: groesse.height).enumerated()), id: \.offset) { _, r in
-                Rectangle().fill(Color.white.opacity(Ausschnittlage.schleier)).frame(width: groesse.width, height: r.upperBound - r.lowerBound).offset(y: r.lowerBound)
+                Rectangle().fill(stil.belegGrund.opacity(Ausschnittlage.schleier)).frame(width: groesse.width, height: r.upperBound - r.lowerBound).offset(y: r.lowerBound)
             }
         }
         .frame(width: groesse.width, height: groesse.height, alignment: .topLeading)
         .compositingGroup()
         .mask(alignment: .top) { Rectangle().frame(height: max(0, lage.unten - lage.oben)).offset(y: lage.oben) }
-        .background(Color.white)
+        .background(stil.belegGrund)
         .clipShape(RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous).strokeBorder(stil.papierRand, lineWidth: 1))
     }

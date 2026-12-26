@@ -10,6 +10,8 @@ extension DokumentLeser {
         var isin: String?
         /// `nil`: nicht ganz zu lesen, oder die Rechnung geht nicht auf.
         var rechnung: Steuerrechnung?
+        /// Die Seite rechnet eine Summe „vor Steuern“ weiter. Unter „Steuerliche Behandlung“ erklären andere Banken nur, was schon abgezogen ist.
+        var nachDerSumme = false
     }
 
     /// „vor Steuern“ und „nach Steuern“ mit den drei Steuern dazwischen, auf den Cent geprüft.
@@ -34,6 +36,7 @@ extension DokumentLeser {
         var seite = Steuerseite(bereich: beginn..<ende)
         let kopf = knapp[beginn..<min(ende, beginn + 6)].joined(separator: " ")
         seite.isin = treffer("[A-Z]{2}[A-Z0-9]{9}[0-9](?![A-Z0-9])", in: kopf).compactMap { gruppe($0, 0, in: kopf) }.first(where: istGueltigeISIN)
+        seite.nachDerSumme = klein[seite.bereich].contains { $0.contains("vorsteuern") || $0.hasPrefix("steuerlichebehandlung:") }
         if koepfe.count == 1 { seite.rechnung = steuerrechnung(klein, seite.bereich) }
         return seite
     }

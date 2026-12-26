@@ -37,6 +37,8 @@ struct ErkannteAbrechnung: Equatable {
     var ausZweiGutschriften = false
     /// Felder, deren Wert umgerechnet ist, statt so dazustehen.
     var umgerechnet: Set<PruefFeld> = []
+    /// Stück, Kurs und Betrag widersprechen der Umrechnung nicht. Das heißt nicht, dass sie die Richtung beweisen.
+    var umrechnungStimmig = false
     /// Der Kurs passt nicht zum ausmachenden Betrag in Heimatwährung (oder erst umgekehrt gelesen): alle umgerechneten Felder prüfen.
     var umrechnungUnsicher = false
     /// Felder, die in fremder Währung dastehen, aber ohne Umrechnungskurs leer bleiben mussten.
@@ -340,7 +342,7 @@ enum DokumentLeser {
     /// damit nie ein Dollar-Betrag als Euro erscheint. `art`: vom Nutzer gewählt, wenn der Beleg sie nicht nennt.
     static func parse(text: String, heim: String = Steuerland.aktuell.waehrung, art: BuchungsArt? = nil, heute: Date = Date()) -> ErkannteAbrechnung {
         var gelesen = parse(text: text, heim: heim, kurs: nil, gewaehlt: art, heute: heute)
-        guard let kurs = gelesen.umrechnung, !gelesen.summeBelegt, gelesen.gedruckterKurs?.belegt != true else { return gelesen }
+        guard let kurs = gelesen.umrechnung, !gelesen.summeBelegt, !gelesen.umrechnungStimmig else { return gelesen }
         // Manche Banken drucken „USD/EUR 1,0850“ und meinen Dollar je Euro. Geht es nur mit dem Kehrwert auf, gilt er. Wurde damit gerechnet,
         // wird trotzdem gefragt; stehen alle Beträge auch in Heimatwährung da, ist er nicht nötig.
         var andersherum = parse(text: text, heim: heim, kurs: 1 / kurs, gewaehlt: art, heute: heute)
@@ -573,9 +575,10 @@ enum DokumentLeser {
                 ergebnis.zeileAusmachend = nummern[r.zeileNach]
                 ergebnis.steuerseiteBelegt = true
                 ergebnis.steuerDanach = false
-            } else if vorSteuern {
-                ergebnis.vorSteuern = true
-                ergebnis.nenntSteuermitteilung = klein.contains("steuermitteilung")
+            } else if vorSteuern || (seite?.nachDerSumme == true && ohneSteuer) {
+                // Auch eine Steuerseite, die nicht passt oder nicht aufgeht, sagt: Hier war etwas zu versteuern.
+                ergebnis.vorSteuern = vorSteuern
+                ergebnis.nenntSteuermitteilung = vorSteuern && klein.contains("steuermitteilung")
                 ergebnis.steuerDanach = true
             }
         }
@@ -621,11 +624,15 @@ enum DokumentLeser {
                 ergebnis.umrechnung = passt(1 / u) ? 1 / u : nil
                 kursrichtung = passt(1 / u) ? gedruckt?.andersherum : nil
             }
-            if ergebnis.umrechnung != nil { kursrichtung?.belegt = true }
+            ergebnis.umrechnungStimmig = ergebnis.umrechnung != nil && kursrichtung != nil
+            // Ein Betrag, der selbst mit diesem Kurs umgerechnet ist, beweist die Richtung nicht.
+            if ergebnis.umrechnung != nil, let wert = lesart.wert, !umrechnen.istFremd(wert) { kursrichtung?.belegt = true }
         }
         // Ist die Summe umgerechnet und geht auf, stimmt auch die Richtung.
-        if let beweis, !umrechnen.istFremd(beweis.summe), !ergebnis.umgerechnet.isEmpty { kursrichtung?.belegt = true }
+        let errechnet = lesart.wert == nil && handel.kurs.map(umrechnen.istFremd) == true
+        if let beweis, !umrechnen.istFremd(beweis.summe), !ergebnis.umgerechnet.isEmpty || errechnet { kursrichtung?.belegt = true }
         ergebnis.gedruckterKurs = kursrichtung?.belegt == true ? kursrichtung : nil
+        if kursrichtung?.belegt == true { ergebnis.umrechnungStimmig = true }
         if beweis != nil { ergebnis = angeglichen(ergebnis) }
 
         // Zweifel, die keine Rechnung ausräumt.
@@ -1207,7 +1214,8 @@ enum DokumentLeser {
         "börsenplatzentgelt", "börsenplatzgebühr", "handelsplatzgebühr", "handelsplatzentgelt", "maklercourtage", "xetra-entgelt",
         "abwicklungsentgelt", "fremdkostenzuschlag", "fremdkosten", "spesen", "courtage", "umsatzabgabe", "handelsentgelt", "transaktionsgebühr",
         "grundgebühr", "liefergebühr", "abwicklungsgebühr", "xetra-kosten", "finanztransaktionssteuer", "finanztransaktionsteuer", "börsenplatzabhäng",
-        "handelsplatzkosten", "transaktionsservice", "gebühren extern", "inkassogebühr", "auslagen", "ausgabegebühr", "abwickl.entgelt"
+        "handelsplatzkosten", "transaktionsservice", "gebühren extern", "inkassogebühr", "auslagen", "ausgabegebühr", "abwickl.entgelt",
+        "abwicklungspauschale"
     ]
 
     /// Gebühren je Zeile, jede mit ihrer Währung. Steht die Zahl erst in der nächsten Zeile, gilt sie, wenn sie dort allein steht. `ohneZahl`:

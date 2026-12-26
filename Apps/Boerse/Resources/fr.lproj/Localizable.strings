@@ -153,7 +153,7 @@
 "payouts.last12" = "12 derniers mois";
 "payouts.permonth" = "En moyenne par mois";
 "payouts.yoc" = "Rendement sur coût d’achat";
-"payouts.figures.note" = "Avant impôts, calculé à partir des versements enregistrés. Ce n’est pas une recommandation.";
+"payouts.figures.note" = "Calculé à partir des versements enregistrés. Ce n’est pas une recommandation.";
 "booking.corporate" = "Opération sur titres";
 "field.pieces.after" = "Quantité après l’opération";
 "field.price.optional" = "Cours après (si connu)";
@@ -393,11 +393,17 @@
 "open.other" = "Saisir une autre valeur";
 "open.change" = "Modifier";
 "open.refund" = "Saisir un remboursement";
+"open.compare" = "Lecture incertaine. Veuillez comparer avec le relevé.";
+"open.withheld" = "Un impôt a été retenu";
+"check.sum.before" = "Avant impôts, cela donne %1$@, le relevé indique %2$@. Veuillez vérifier.";
+"check.aftertax" = "Après impôts : %@";
+"payouts.net.full" = "reçus sans retenue";
+"payouts.figures.before" = "Chiffres clés avant impôts";
 "open.unproven" = "Lecture incertaine";
 "open.taxletter" = "Le total est avant impôts. L’impôt figure sur l’avis fiscal (Steuermitteilung).";
 "open.beforetax" = "Le total de ce relevé est avant impôts.";
 "open.left" = "Encore à compléter : %@.";
-"check.date.hint" = "Lu : %1$@. Incertain comme « %2$@ ».";
+"check.date.hint" = "Figure sur le relevé, mais pas clairement comme « %@ ».";
 "check.sum.two" = "Avec les frais et impôts, cela donne %1$@. Les deux crédits du relevé totalisent %2$@. Veuillez vérifier.";
 "capture.foreign.rate" = "Document en %1$@. Taux indiqué sur le document : %2$@.";
 "capture.foreign.unsure" = "Document en %1$@. Le taux de change n’a pas été lu avec certitude. Veuillez saisir les montants en %2$@.";

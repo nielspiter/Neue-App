@@ -66,6 +66,13 @@ struct Belegband: Shape {
                          links: Double(zeile.minX), linksUnten: Double(ziel.minX), aussen: 12, innen: 4)
     }
 
+    /// Neben schmaleren Blättern, die rechts Platz lassen: Seine Außenkante liegt bei `aussen`.
+    static func neben(von zeile: CGRect, nach ziel: CGRect, aussen: CGFloat, breite: CGFloat) -> Belegband {
+        let schmal = breite < 14
+        return Belegband(oben: (Double(zeile.minY), Double(zeile.maxY)), senkrecht: (Double(aussen - breite), Double(aussen)), unten: (Double(ziel.minY), Double(ziel.maxY)),
+                         links: Double(zeile.minX), linksUnten: Double(ziel.minX), aussen: schmal ? 12 : 16, innen: schmal ? 4 : 6)
+    }
+
     func path(in rect: CGRect) -> Path {
         let (o1, o2) = oben, (s1, s2) = senkrecht, (u1, u2) = unten
         let neigung = Double(Markerstrich.neigung)
@@ -97,7 +104,7 @@ struct BandWeg: Shape {
     }
 }
 
-/// Blätter und das Band zwischen ihnen, von hinten nach vorn: Flächen, Band, Ränder. Der Text liegt darüber.
+/// Blätter und das Band zwischen ihnen, von hinten nach vorn: Flächen, Ränder, Band. So läuft keine Linie durch das Band. Der Text liegt darüber.
 struct Blattband: View {
     let blaetter: [CGRect]
     let band: Belegband?
@@ -108,20 +115,18 @@ struct Blattband: View {
         let form = RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous)
         return ZStack(alignment: .topLeading) {
             ForEach(Array(blaetter.enumerated()), id: \.offset) { _, r in
-                form.fill(stil.papier).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
+                form.fill(stil.papier).overlay(form.strokeBorder(stil.papierRand, lineWidth: 1))
+                    .frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
             }
             if let band {
                 band.fill(stil.markeBand)
                     .mask { BandWeg(band: band).trim(from: 0, to: gezogen).stroke(style: StrokeStyle(lineWidth: band.breite, lineJoin: .miter)) }
             }
-            ForEach(Array(blaetter.enumerated()), id: \.offset) { _, r in
-                form.strokeBorder(stil.papierRand, lineWidth: 1).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
-            }
         }
     }
 }
 
-/// Zwei Blätter: oben der Beleg, unten „Ihr Depot“ mit der Zeile, die daraus wird. Reihenfolge: Flächen, Band, Ränder, Text.
+/// Zwei Blätter: oben der Beleg, unten „Ihr Depot“ mit der Zeile, die daraus wird. Reihenfolge: Flächen, Ränder, Band, Text.
 struct BelegWirdDepot: View {
     /// Feste Maße des Bildes in Punkten; auf niedrigen iPhones nur zwei Zeilen Beleg und keine Position.
     struct Mass: Equatable {
@@ -172,10 +177,10 @@ struct BelegWirdDepot: View {
         return ZStack(alignment: .topLeading) {
             flaeche(m.beleg)
             flaeche(m.depot).offset(y: m.depotOben)
-            m.band.fill(stil.markeBand)
-                .mask { BandWeg(band: m.band).trim(from: 0, to: gezogen).stroke(style: StrokeStyle(lineWidth: 30, lineJoin: .miter)) }
             rand(m.beleg)
             rand(m.depot).offset(y: m.depotOben)
+            m.band.fill(stil.markeBand)
+                .mask { BandWeg(band: m.band).trim(from: 0, to: gezogen).stroke(style: StrokeStyle(lineWidth: 30, lineJoin: .miter)) }
             VStack(spacing: 0) {
                 zeile(T("booking.buy"), Beispielbeleg.tag)
                 if m.zeilen > 2 {
@@ -389,7 +394,7 @@ struct BelegFrage: View {
     }
 }
 
-/// Hinter Beleg und Frage: Fläche des Belegs, das Band, der Rand.
+/// Hinter Beleg und Frage: Fläche und Rand des Belegs, das Band.
 private struct MusterBand: View {
     let beleg, zeile, frage: CGRect
     let rand: CGFloat

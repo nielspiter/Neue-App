@@ -126,21 +126,22 @@ struct AusschuettungenView: View {
         let anzahl = daten.anzahl == 1 ? T("payouts.count.one") : T("payouts.count", String(daten.anzahl))
         // Brutto nur, wenn es sich vom Netto unterscheidet.
         let brutto = abs(daten.brutto - daten.netto) > 0.004 ? T("payouts.gross", daten.brutto.geld) : nil
+        // Wurde nichts abgezogen, ist es dieselbe Zahl wie vor Steuern: Dann heißt sie auch nicht „netto“.
+        let erhalten = T(brutto == nil ? "payouts.net.full" : "payouts.net.low")
         return VStack(alignment: .leading, spacing: 4) {
             Text(daten.netto.geld)
                 .font(betraegeAus ? stil.depotwertPunkte : stil.depotwert)
                 .foregroundStyle(stil.tinte)
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
-                .rollZahl(weg: $zahlWeg)
             Group {
                 if daten.anzahl == 0 {
                     Text(T("payouts.none"))
                 } else if gross {
-                    Text(T("payouts.net.low"))
+                    Text(erhalten)
                     Text(anzahl)
                 } else {
-                    Text(T("payouts.net.low") + "\u{00A0}· " + anzahl)
+                    Text(erhalten + "\u{00A0}· " + anzahl)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -157,6 +158,8 @@ struct AusschuettungenView: View {
         .foregroundStyle(stil.gedaempft)
         .nebenbei()
         .accessibilityElement(children: .combine)
+        // Zahl und Unterzeile gehen zusammen: Nie steht „netto erhalten“ ohne seine Zahl da.
+        .rollZahl(weg: $zahlWeg)
     }
 
     /// Alle Gutschriften des Jahres, neueste zuerst; zusammen ergeben sie die große Zahl.
@@ -177,12 +180,12 @@ struct AusschuettungenView: View {
         let k = Rechner.ausschuettungsKennzahlen(buchungen.map(\.daten), positionen: positionen.map(\.daten), stichtag: jetzt)
         if k.letzte12 > 0 {
             VStack(alignment: .leading, spacing: 0) {
-                Marke(T("payouts.figures")).padding(.bottom, 10)
+                Marke(T(ohneAbzug ? "payouts.figures" : "payouts.figures.before")).padding(.bottom, 10)
                 kennzahl(T("payouts.last12"), k.letzte12.geld)
                 kennzahl(T("payouts.permonth"), k.proMonat.geld)
                 if let quote = k.aufEinstand { kennzahl(T("payouts.yoc"), quote.prozent) }
                 Linie()
-                // Oben steht netto, hier brutto: ein Satz sagt, warum beides gleich oder verschieden ist.
+                // Oben steht, was ankam, hier der Betrag vor Steuern: Ein Satz sagt, warum beides gleich oder verschieden ist.
                 Text(T("payouts.figures.note") + " " + T(ohneAbzug ? "payouts.figures.same" : "payouts.figures.differ"))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
