@@ -36,7 +36,7 @@ struct Trips {
 
     init(_ flights: [Flight]) {
         let own = flights.filter { !$0.isSample }.map(Leg.init).sorted { ($0.out, $0.flight.number, $0.id.uuidString) < ($1.out, $1.flight.number, $1.id.uuidString) }
-        let instead = Instead(own), scene = Scene(own.map(\.flight), instead)
+        let instead = Instead(own), nearby = Nearby(own.map(\.flight), instead)
         let planned = own.filter { instead.owner[$0.id] == nil && !$0.flight.cancelledEarly }
         var found = own.filter { instead.owner[$0.id] == nil && $0.flight.cancelledEarly }.map { Claim($0.flight, instead: instead) }
         var runs: [UUID: [Flight]] = [:]
@@ -49,12 +49,12 @@ struct Trips {
                 trips[trips.count - 1] += part.legs
             }
             for trip in trips { for f in trip { runs[f.uuid] = trip } }
-            for part in parts { found += Self.claims(part, run: runs[part.legs[0].uuid] ?? part.legs, stays: answered, instead, scene) }
+            for part in parts { found += Self.claims(part, run: runs[part.legs[0].uuid] ?? part.legs, stays: answered, instead, nearby) }
         }
         // Was zu keiner Reise gehört, etwa der neue Flug bei getrennter Buchung, steht für sich.
         let known = Set(found.flatMap { $0.flights.map(\.uuid) })
         found += own.filter { !known.contains($0.id) }.map { Claim($0.flight) }
-        found = found.map { $0.checked(in: scene) }
+        found = found.map { $0.checked(in: nearby) }
         found.sort { ($0.first.scheduledDeparture, $0.first.number, $0.first.uuid.uuidString) < ($1.first.scheduledDeparture, $1.first.number, $1.first.uuid.uuidString) }
         var place: [UUID: Int] = [:]
         for (i, c) in found.enumerated() { for f in c.flights { place[f.uuid] = i } }
@@ -190,7 +190,7 @@ struct Trips {
 
     // MARK: Buchung
 
-    private static func claims(_ part: Part, run: [Flight], stays: [Flight], _ instead: Instead, _ scene: Scene) -> [Claim] {
+    private static func claims(_ part: Part, run: [Flight], stays: [Flight], _ instead: Instead, _ nearby: Nearby) -> [Claim] {
         let legs = part.legs, linked = run.count > 1 ? run : []
         // Ist ein Umstieg der Reise schon beantwortet, geht es je Umstieg weiter, und die Antwort bleibt auch bei einzelnen Flügen änderbar.
         let some = run.dropFirst().contains { $0.bookedTogether != nil }
@@ -199,15 +199,15 @@ struct Trips {
         if part.ask == nil, !part.isTorn, legs.dropFirst().allSatisfy({ $0.bookedTogether == true }) {
             return [Claim(legs, instead: instead, booking: .together, linked: linked, stays: stays)]
         }
-        guard matters(legs, instead, scene) else { return single }
+        guard matters(legs, instead, nearby) else { return single }
         if part.isTorn { return [Claim(legs, instead: instead, booking: .together, linked: linked, stays: stays, isTorn: true)] }
         if let ask = part.ask { return [Claim(legs, instead: instead, booking: .open, stayAt: legs[ask], linked: linked, stays: stays)] }
         return [Claim(legs, instead: instead, booking: .open, askLeg: some ? legs.dropFirst().first { $0.bookedTogether == nil } : nil, linked: linked, stays: stays)]
     }
 
     /// Nur fragen, wenn etwas schiefging und irgendeine Antwort zu Geld oder einer weiteren Frage führt.
-    private static func matters(_ legs: [Flight], _ instead: Instead, _ scene: Scene) -> Bool {
-        if legs.contains(where: \.isCancelled), scene.wasRebooked(next: legs) { return true }
+    private static func matters(_ legs: [Flight], _ instead: Instead, _ nearby: Nearby) -> Bool {
+        if legs.contains(where: \.isCancelled), nearby.wasRebooked(next: legs) { return true }
         guard legs.contains(where: \.isDisturbed) || legs.dropLast().contains(where: { Plan.missed(after: $0, in: legs) != nil }) else { return false }
         if legs.contains(where: { Claim($0, instead: instead).rights.verdict != .none }) { return true }
         for i in legs.indices {
@@ -272,7 +272,7 @@ struct Instead {
 }
 
 /// Was die übrigen eigenen Flüge über einen Fall sagen: ob man überhaupt an Bord sein konnte und ob zwei Einträge einander widersprechen.
-struct Scene {
+struct Nearby {
     private let days: Timeline
     private let instead: Instead
 
@@ -633,7 +633,7 @@ struct Claim {
 
     /// Lässt einen Betrag und „kein Anspruch“ nur in den sicher abgedeckten Fällen durch (Liste ganz oben). Sonst stellt sie die eine Frage, die
     /// fehlt, oder sagt „prüfen lassen“.
-    func checked(in scene: Scene) -> Claim {
+    func checked(in nearby: Nearby) -> Claim {
         guard booking != .open, rights.verdict != .unknown else { return self }
         if isTorn { return advising }
         let verdict = rights.verdict, isNone = verdict == .none, whole = flights.filter { $0.isCancelled || $0.disruption == .deniedBoarding }
@@ -641,20 +641,20 @@ struct Claim {
         if first.isMissed {
             if isNone, flights.count > 1 || legs.count > 1 { return self }
             // Nicht an Bord, weil ein Flug davor aus einer anderen Buchung oder Reise zu spät kam: Dafür gibt es nichts.
-            let known = scene.isHeld(first) && whole.isEmpty && !aboard.contains { $0.arrivalDelayMinutes >= 180 }
+            let known = nearby.isHeld(first) && whole.isEmpty && !aboard.contains { $0.arrivalDelayMinutes >= 180 }
             var c = self
             c.rights = known ? Eu261.nothing(input) : Eu261.advise(input)
             return c
         }
-        if rights.amount > 0 || isNone, flights.contains(where: \.isDisturbed), scene.isRebuilt(self) { return advising }
+        if rights.amount > 0 || isNone, flights.contains(where: \.isDisturbed), nearby.isRebuilt(self) { return advising }
         if isNone, outcomes.allSatisfy({ $0.rights.verdict == .none }), !outcomes.contains(where: \.isExcused) { return self }
 
         // Saß man überhaupt darin?
         if first.isCancelled || first.disruption == .deniedBoarding {
-            if scene.isHeld(first, gone: true) { return advising }
-        } else if first.flew != true, scene.isHeld(first) { return asking(first) }
-        if let c = scene.undecided(flights) { return asking(replacementOf: c) }
-        if let f = scene.doubted(flights) { return asking(f) }
+            if nearby.isHeld(first, gone: true) { return advising }
+        } else if first.flew != true, nearby.isHeld(first) { return asking(first) }
+        if let c = nearby.undecided(flights) { return asking(replacementOf: c) }
+        if let f = nearby.doubted(flights) { return asking(f) }
         guard isNone || rights.amount > 0 else { return self }
         guard flights.count > 1 else { return settled }
 
