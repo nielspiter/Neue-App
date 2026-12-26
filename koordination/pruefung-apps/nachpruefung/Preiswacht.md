@@ -687,3 +687,153 @@ Abnahme: Kein roter Text mehr, erste Zeile sagt, was zu tun ist.
 Stört: Unter der letzten Preiszeile stehen zwei Trennlinien im Abstand von rund 26 pt, dazwischen eine leere Zeile.
 Lösung: Linie nach dem letzten Preis entfernen, 28 pt Abstand, dann eine Linie über „Versand“.
 Abnahme: Zwischen „93,90 €“ und „Versand“ steht genau eine Linie; gleich in `10-detail-ohne-link`.
+
+
+# Preiswacht (LimitBell) – Funktionsprüfung Runde 11, 26.12. (dritte)
+`c404dcb18` (Fotos `e3eb92253`) gegen `38715eb00` · Pfade ab `Apps/Preiswacht/`, V = `Sources/Views/`. Quelltext, Tests, Protokoll und sechs Fotos gelesen, Prüfstand, Alarm und Kaufknopf nachgebaut (`arbeit/Preiswacht/nachbau.py`); nichts am Gerät bedient.
+
+**Urteil: BESTANDEN. Nichts Schweres, nichts Mittleres, drei kleine Punkte. Alle drei gab es schon im vorigen Stand, diese Runde hat nichts verschlechtert.** T1, T2 und T3 sind behoben.
+
+## Offene Punkte
+| ID | Schwere | Befund, Beleg, Ablauf | Lösung |
+|---|---|---|---|
+| U1 | klein | **Der Kaufknopf kann zu einem anderen Shop führen als zu dem, dessen Preis groß dasteht.** `settle` nimmt nur Shop-Preise der letzten drei Tage (`Sources/WatchService.swift:215-217`), `bestLink` hinter dem Knopf kennt diese Grenze nicht (`Sources/Models.swift:253-262`). Ablauf: Shop A 70 €, Shop B 74 €, Ziel 75 €; A sperrt danach die Prüfung. Ab dem vierten Tag zeigt die App 74 € (von B) und „Ihr Preis ist da“, der Knopf heißt aber „Zu A“, und A steht mit alten 70 € fett oben. Im Nachbau an Tag 4 und 10 bestätigt. Beim Shop steht der Hinweis „lässt die Prüfung nicht zu“, auf dem Start nichts | `bestLink` und die Reihenfolge der Shops dieselbe Drei-Tage-Grenze geben, am besten eine gemeinsame Regel mit `settle` |
+| U2 | klein | **Die Zahl am Reiter „Wache“ zählt anders als Titel und Zeile.** V`RootView.swift:17-19` prüft nur den Abstand, Titel und Seite fragen `status(w) == .reached`. Ist der Shop zum Wunschpreis ausverkauft, steht „1“ am Reiter, die Wache sagt „nicht lieferbar“, und eine Meldung kam zu Recht nicht. Gleiche Ursache: Diese Wache kann ganz oben stehen (`Models.swift:487-491`); der Titel liest nur die oberste (V`WatchListView.swift:59`), ein echter Treffer darunter fehlt dann im Titel und hat keinen großen Kaufknopf. Seine Zeile sagt es weiterhin | Am Reiter `status($0) == .reached` zählen; in `closestFirst` echte Treffer vor nicht lieferbare Wachen stellen |
+| U3 | klein | **Ein Rest-Vorschlag bleibt als Wunschpreis stehen, wenn der Preis Ziffer für Ziffer gelöscht wird.** `Sources/Eingabe.swift:85-89` tut bei leerem Preis nichts. Ablauf: Link geholt, 284 €, Preis mit der Löschtaste leeren: Der letzte Vorschlag galt „2“, in der Zeile Wunschpreis steht jetzt 1,80 statt „Freiwillig“. „Wache anlegen“ geht, der Shop liefert wieder 284 €, das Ziel bleibt 1,80 €, eine Meldung käme nie. Sichtbar ist es im Formular und in der Wache | Ohne Preis und ohne eigene Eingabe `target` und `autoTarget` leeren, dazu ein Test |
+
+## Letzte Prüfung
+- **T1 behoben, a, b und c.** `Watch.befund` (`Models.swift:217-221`) wird aus allen Shops abgeleitet. a) Das Formular sichert den Grund am Shop (`Eingabe.swift:211`). b) Ohne Netz bleibt ein bekannter Grund stehen (`Models.swift:47-49`), und es wird beim nächsten Öffnen gleich wieder versucht. c) Folgt aus der Ableitung.
+- **T2 behoben** (`Eingabe.swift:210`): Die Ausführung bleibt auch bei eigenem Preis oder Foto, an einer anderen Adresse gilt sie nicht. **T3 behoben** (`Eingabe.swift:26-31`).
+
+## Sagt noch eine Stelle etwas anderes?
+- Titel, Zeile, Einzelseite und VoiceOver lesen dieselbe Ableitung; `lastError` wird nirgends mehr geschrieben. Zum Prüfstand kein Widerspruch gefunden, beim Treffer weicht nur die Zahl am Reiter ab (U2). Ein Widget hat die App nicht. Öffnen, Herunterziehen, Hintergrund und Teilen gehen durch dieselbe Prüfung.
+- Nachbau, 1 bis 3 Shops, sieben Zustände, jede Reihenfolge: 2.163 Abläufe, 0 Abweichungen. Nie ein Alarm bei einer Wache, die als ungeprüft gilt, nie ein lesbarer Shop unter dem Ziel ohne Alarm.
+- **Alte Daten:** Speicherfelder unverändert. Mit Shop-Liste gilt der Grund am Shop, auch wo die alte Fassung ihn verdeckt hatte; ohne Shop-Liste gilt der alte Grund weiter und wandert beim Übernehmen mit; ohne Link zählt er nicht.
+- **Fremde Währungen: kein stiller Alarmverlust.** Shops mit fremder Währung lösten schon vorher nie einen Alarm aus (`sameCurrency` in `settle`, unverändert). Neu ist nur die ehrliche Anzeige: nicht mehr „bewacht“, Grund und „Preis eintragen“ stehen dabei. Neben einem lesbaren Shop der eigenen Währung läuft der Alarm wie bisher.
+
+## Formular alt gegen neu
+- Holen, andere Adresse, noch einmal versuchen, Ausführung wählen oder Blatt wegwischen, Foto davor und danach, Foto misslungen, von Hand, Einfügen, Reiterwechsel, Preis, Währung, Versand und Wunschpreis Zeile für Zeile verglichen: gleiches Ergebnis bis auf die gewollten Änderungen. Bei Seiten ohne lesbaren Preis ist der Knopf bis zur Preiseingabe gesperrt; früher entstand dort eine Wache ohne Preis.
+- Abbrechen verwirft alles wie bisher. Nach dem Sichern schließt das Blatt wie bisher; ein Doppeltipp ist nur gelesen, nicht am Gerät versucht. Bestehende Wachen werden auf ihrer eigenen Seite bearbeitet, nicht hier; dort unverändert.
+- **„Freiwillig“ ohne Eingabe:** Mit Preis wird der an der Linie gezeigte Vorschlag gesichert (10 % unter Preis plus Versand). Ohne Preis wird nichts gesichert, und mit dem ersten gelesenen Preis setzt die App denselben Vorschlag (`WatchService.swift:230`). Ausnahme: U3.
+
+## Treffer
+- Genau am Ziel mit Versand (70,10 + 4,90 = 75): Treffer und eine Meldung. Ein Cent darüber: kein Treffer, die Mulde ist weg, der Knopf rückt nach unten. Wieder genau 75: neue Meldung. Ausverkauft oder gekauft: keine Mulde.
+- Kaufknopf auf der Einzelseite genau einmal, Griff auf der geraden Linie (Fotos 16, probe-62, probe-63). Das Bild hängt an keiner Bewegung.
+
+## Funktionen, Tests, Lauf
+- Eigene Liste der Knöpfe des alten Stands: alle wieder verdrahtet, keiner fehlt.
+- CI 51953956693 selbst gelesen: grün im ersten Anlauf, **128 Tests, 0 Fehler**. Der Lauf steht auf `adab148ca`; App-Ordner (`4ece243cb`) und `Packages` (`c7631cc2e`) sind dort, in `c404dcb18` und in `e3eb92253` gleich, abweichend nur CI-Dateien und Skripte. Kern unverändert. Fotolauf 51954109503 grün.
+- Testnamen 113 → 128, keiner weg, nichts abgeschwächt; der falsche Netz-Test verlangt jetzt „gesperrt“. `check_strings.py`: Übersetzungen OK. Kern-Tests übersprungen.
+
+**Nur am iPhone:** Ziehen über die Trefferschwelle, Doppeltipp, VoiceOver gehört, echte Shops, Mitteilungen, Hintergrund, Kauf.
+
+## Design Runde 11 (Mittel 9/9/9/8/8)
+
+### Prüfer 1
+Grundlage: Blatt, Vergleichsblätter und 43 Einzelbilder (hell, dunkel, kleines iPhone, größte Schrift, langer Name).
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 9 |
+
+- leicht/modern 9: weißer Grund, eine große Zahl, eine Linie, ein Hauptknopf; Listen nur mit Haarlinien.
+- menschlich 9: Treppe und Preisschild sind aus dem Thema gezeichnet, keine Karten- oder Symbolkästchen-Reihen.
+- eigenständig 9: Die gelbe Linie, die unter dem Preis nachgibt (01, 04, 16), hat keine andere App des Hauses.
+- Klarheit 8: In 28 und 51 wurde der Link gelesen, der einzige große Knopf heißt aber "Nur merken, ohne Prüfung" und ist gesperrt. In 51 ist der nötige Schritt "Ausführung wählen" nur eine kleine Textzeile, in 28 steht das Wichtigste (Wunschpreis) als "Freiwillig" unten.
+- Handwerk 9: In den gesichteten Bildern überlappt nichts; dunkel, klein und größte Schrift sind sauber gelöst. Rest ist Feinschliff.
+**Preiswacht-D1 · 51-anlegen-ausfuehrung-offen** – Der nächste Schritt ist versteckt, der gesperrte Knopf nennt das Falsche.
+Lösung: Solange keine Ausführung gewählt ist, Hauptknopf unten "Ausführung wählen", voll #007C84, Schrift weiß, Höhe wie bisher. Darunter Textknopf "Preis selbst eintragen". Kleine Textzeile "Ausführung wählen" und die große graue 0 samt EUR entfallen; Hinweis kürzen auf "Mehrere Ausführungen gefunden." (17 pt, #14213D).
+Abnahme: Genau ein farbiger Knopf, er heißt "Ausführung wählen"; keine graue 0, kein "Nur merken" sichtbar.
+**Preiswacht-D2 · 28-anlegen-seite-ohne-preis** – Link ist da, Knopf sagt trotzdem "ohne Prüfung"; ohne Eingabe wirkt der Weg zu Ende.
+Lösung: Titelzeile "Preis nicht lesbar. Was kostet es heute?" (17 pt halbfett) direkt über dem Eingabefeld, Etikett "Preis heute" entfällt. "Wunschpreis" als erste Zeile unter dem Preis, Platzhalter "Ab wann melden?" statt "Freiwillig". Knopf "Preis eintragen": gesperrt #E4EBF4 mit Schrift #4A5872, nach Eingabe #007C84 mit weißer Schrift. Darunter 13 pt #4A5872, was danach mit dem Link geschieht (nur zusagen, was die App wirklich tut).
+Abnahme: "Nur merken, ohne Prüfung" kommt bei vorhandenem Link nicht mehr vor; Wunschpreis steht direkt unter dem Preis.
+
+**Preiswacht-D3 · 44-ich-mit-ersparnis (Markenzeichen)** – Die schönste Idee der App, die nachgebende Linie, fehlt dort, wo der Erfolg steht; die Seite wirkt wie gewöhnliche Einstellungen.
+Lösung: Unter "18,90 €" ein 96 pt hohes Band ohne Rahmen über die volle Breite: gelbe Linie #EFBF04, 3 pt, von Rand zu Rand. Jeder Kauf ist eine Mulde mit Punkt #007C84 (12 pt), Tiefe nach Ersparnis (12–48 pt), höchstens die letzten 5 Käufe. Unter der jüngsten Mulde "Stehleuchte −18,90 €", 13 pt, #14213D. Tippen auf einen Punkt öffnet den Kauf. Erklärsatz auf eine Zeile kürzen: "Erster Preis minus Kaufpreis". Ohne Kauf gerade Linie. Größte Schrift: Band 64 pt, Beschriftung darunter.
+Abnahme: Auf "Ich" ist ohne Rollen eine gelbe Linie mit mindestens einer Mulde samt Punkt und Beschriftung zu sehen; Ersparnis-Text einzeilig.
+
+**Preiswacht-D4 · 03-wache, 05-wache-erster-preis-gratis** – Die große Treppe hat keinerlei Beschriftung; Startpreis und Zeitraum sieht man erst auf der Einzelseite.
+Lösung: Über dem Anfang der Treppe "93,90 € · 18. Nov.", 13 pt, #4A5872, linksbündig bei 20 pt, 6 pt Abstand zur Linie. Direkt über der gelben Linie links "Ihr Preis", 13 pt, #7A5600. Keine Achsen, kein Raster. "inkl. 4,90 € Versand" bleibt.
+Abnahme: Startpreis mit Datum und "Ihr Preis" stehen am Bild, ohne die Treppe zu berühren, auch auf dem kleinen iPhone.
+
+**Preiswacht-D5 · 08-detail-oben, probe-20-langer-name-detail** – Vor dem Ziel ruft der volle Knopf zum Kauf, obwohl die App zum Warten da ist; er sieht aus wie beim Treffer (16).
+Lösung: Vor dem Ziel "Zu shop-c.example" als Umrissknopf: Grund weiß, Rand 1,5 pt #007C84, Schrift #007C84, 52 pt hoch. Gefüllt nur beim Treffer. Dunkel: Rand und Schrift #3CC8D8. Reihenfolge und übrige Texte bleiben.
+Abnahme: 08 zeigt Umriss, 16 zeigt voll gefüllt; die gelbe Marke ist in 08 die stärkste Fläche des Inhalts.
+
+**Preiswacht-D6 · 22-anlegen-link, 17-anlegen-foto** – Das Schild schwebt, darunter rund 190 pt leer; der Block wirkt nicht zugeordnet.
+Lösung: Schild von etwa 280 auf 320 pt Breite vergrößern, Schrift darauf im selben Verhältnis; Schild samt zwei Textzeilen genau mittig zwischen Reiterlinie und Hauptknopf. Faden beginnt an der Reiterlinie unter dem aktiven Reiter, sodass das Schild daran hängt (Linie 2 pt, #98A2B5).
+Abnahme: Faden berührt die Reiterlinie; Abstand über und unter dem Block weicht höchstens 16 pt ab; nichts beschnitten auf dem kleinen iPhone.
+
+### Prüfer 2
+Gesehen: Blatt, 70 Einzelbilder (hell, dunkel, kleines iPhone, größte Schrift, Französisch, Polnisch), start-1 und start-2.
+
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- **leicht/modern 9:** Weißer Grund, eine große Zahl, eine Treppe, ein Hauptknopf. Dunkel gleichwertig.
+- **menschlich 9:** Keine Kartenstapel, keine Symbolkästchen, kurze Titel mit Aussage („Ihr Preis ist da.“).
+- **eigenständig 9:** Preistreppe und gelbe Grenze, die beim Treffer nachgibt, hat keine andere App des Hauses. Sie trägt Start, Verlauf und Menüzeichen.
+- **Klarheit 8:** Die Hauptwege sind sofort klar. Mängel: Bei mehreren Ausführungen ist der nötige Schritt nur ein kleiner Textlink (51-anlegen-ausfuehrung-offen); ein Kauf ohne Link bietet auf der Seite keinen Weg zum Link (52-gekauft-ohne-link).
+- **Handwerk 8:** Klein und in größter Schrift nichts abgeschnitten. Mängel: Schreibmarke läuft in die Beschriftung (31-preis-eintragen, probe-55); beim Lesen des eigenen Fotos steht weiter „Beispiel 84,90 €“ (18-anlegen-foto-wird-gelesen).
+
+#### Aufgaben nach Wirkung
+
+**Preiswacht-D1 · 51-anlegen-ausfuehrung-offen.** Verlangt ist „Bitte wählen“, ins Auge fallen aber die große 0 mit Schreibmarke und der graue Knopf „Nur merken, ohne Prüfung“.
+Lösung: Solange nichts gewählt ist, entfallen Preisfeld, Währung, Versand, Wunschpreis und der graue Knopf. Unter dem Satz (17 pt, #14213A) stehen nur Produkt, Shop und Link. Unten fester Hauptknopf „Ausführung wählen“, 56 pt hoch, #007C82, weiße Schrift; darunter Textknopf „Preis selbst eintragen“, 17 pt, #007C82. Dieser blendet das bisherige Formular ein.
+Abnahme: genau ein gefüllter Knopf, er heißt „Ausführung wählen“; keine 0 im Bild.
+
+**Preiswacht-D2 · 18-anlegen-foto-wird-gelesen, 25-anlegen-link-wird-geholt (Markenzeichen).** Während das eigene Foto gelesen wird, zeigt das Schild einen fremden Beispielpreis; das wirkt wie ein falsches Ergebnis. Der Wartemoment nutzt die nachgebende Linie nicht.
+Lösung: „Beispiel“ und „84,90 €“ entfallen beim Lesen. Im Schild erscheint das eigene Foto, gefüllt beschnitten, Ecken 16 pt, gleiche Neigung; beim Link bleibt der Shopname. Die gelbe Linie (#EFBE00, 3 pt) wird zur Warteanzeige: eine 10 pt tiefe Mulde mit Punkt (#007C82, 10 pt) wandert in 1,2 s von links nach rechts und zurück. Bei „Bewegung reduzieren“ steht die Mulde mittig still. Drehrad im grauen Feld entfällt, der Text bleibt. Ist der Preis da, wird die Linie gerade und der Preis steht darüber.
+Abnahme: in Bild 18 eigenes Foto statt „Beispiel 84,90 €“; in 18 und 25 Mulde mit Punkt, kein Drehrad.
+
+**Preiswacht-D3 · 52-gekauft-ohne-link.** „Ohne Link nicht geprüft“ nennt das Problem, die Lösung fehlt; darunter bleibt viel leer.
+Lösung: Unter „Rückgabe bis“, mit 24 pt Abstand, Hauptknopf „Shop-Link hinzufügen“, 56 pt hoch, #007C82, volle Breite, wie in 10-detail-ohne-link. Der Preisverlauf mit nur einem Eintrag entfällt, „Kauf hinzufügen“ bleibt Textknopf. Bild auf 90 pt Höhe kürzen.
+Abnahme: Knopf „Shop-Link hinzufügen“ ohne Rollen sichtbar, auch auf dem kleinen iPhone.
+
+**Preiswacht-D4 · 31-preis-eintragen, probe-55-groesste-schrift-preis-eintragen.** Die Schreibmarke ist viel höher als die Ziffern, schneidet in „Preis heute“ und klebt an der 2.
+Lösung: Marke auf Ziffernhöhe begrenzen (rund 50 pt, 3 pt breit, #007C82), wie im leeren Feld (33-kauf-hinzufuegen). 4 pt Abstand zur letzten Ziffer, mindestens 8 pt zur Beschriftung.
+Abnahme: Marke endet oben und unten mit den Ziffern und berührt keinen Buchstaben, auch in größter Schrift.
+
+**Preiswacht-D5 · 28-anlegen-seite-ohne-preis, probe-53.** Oben steht „der Link bleibt gespeichert“, der einzige Knopf ist grau und sagt „Nur merken, ohne Prüfung“. Man weiß nicht, was fehlt.
+Lösung: Text „Kein Preis lesbar. Tragen Sie den Preis von heute ein.“ Der Knopf heißt ohne Eingabe „Preis eintragen“ (gefüllt, #007C82) und setzt die Schreibmarke ins Preisfeld. Mit Eingabe heißt er „Preis merken“; darunter 15 pt, #53627A: „Dieser Shop wird nicht automatisch geprüft.“
+Abnahme: kein grauer Knopf mehr; der Knopf nennt den nächsten Schritt.
+
+### Prüfer 3
+Farbwerte vom Bild geschätzt, vorhandene Farben der App verwenden. Einzeln geöffnet: 67 Bilder (Einstieg, Wache, Anlegen, Detail, Gekauft, Bezahlseite, Ich; dunkel, klein, größte Schrift, französisch, polnisch, langer Name), danach das Blatt und beide Vergleichsblätter.
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- **Leicht 9:** Weißer Grund, eine große Zahl, eine Linie, ein Hauptknopf. Keine Kartenstapel. Dunkel gleichwertig.
+- **Menschlich 9:** Treppe und gelbe Linie tragen die App von `01` bis zur Bezahlseite. Kurze, klare Überschriften, keine Schmuck-Symbole.
+- **Eigenständig 9:** Die Delle in der gelben Linie (`04`, `16`) und die Klammer „30 € zurückholen“ (`34`) hat keine andere App auf den Vergleichsblättern.
+- **Klarheit 9:** „noch 1,90 € bis 75 €“ versteht man sofort; der nächste Schritt ist auf jedem Hauptbild eindeutig.
+- **Handwerk 8:** In `31-preis-eintragen` läuft der Eingabestrich in die Beschriftung „Preis heute“ und klebt an der Ziffer, in `probe-55` (größte Schrift) noch deutlicher. In `41` steht oben „Akku-Staubsauger · 30 €“, das liest sich als Kaufpreis. Größte Schrift, kleines iPhone und lange Namen sind sonst sauber.
+
+#### Aufgaben nach Wirkung
+
+**Preiswacht-D1 · `31-preis-eintragen`, `probe-55` · Eingabestrich stößt an.** Der Strich ist rund 80 pt hoch, ragt in „Preis heute“ und berührt die 2.
+Lösung: Strich auf Ziffernhöhe begrenzen (rund 52 pt, bei größter Schrift rund 72 pt), 2 pt breit, #007C80, 4 pt Abstand rechts der letzten Ziffer. Abstand Beschriftung zu Ziffern mindestens 8 pt.
+Abnahme: Zwischen Strich, Beschriftung und Ziffer ist auf beiden Bildern überall Weiß zu sehen.
+
+**Preiswacht-D2 · `41-kauf-einzelheiten-gerollt` · Irreführende Kopfzeile.** „Akku-Staubsauger · 30 €“ wirkt wie der Preis des Geräts.
+Lösung: „Akku-Staubsauger · 30 € zurück“, 17 pt halbfett, eine Zeile. Wird es zu lang, kürzt nur der Name mit „…“, nie der Betrag.
+Abnahme: Neben dem Betrag steht immer „zurück“. Bei `12` (Wache) bleibt der reine Preis.
+
+**Preiswacht-D3 · `18-anlegen-foto-wird-gelesen` · Beispiel statt eigenem Foto.** Während das eigene Preisschild gelesen wird, steht dort weiter „Beispiel 84,90 €“. Man fragt sich, ob das richtige Bild angekommen ist.
+Lösung: Das aufgenommene Foto füllt das vorhandene Schild (gleiche Neigung, gleicher Umriss, Ecken 16 pt). „Beispiel“, Beispielpreis und Beispiel-Unterstrich fallen weg. Knopfzeile bleibt.
+Abnahme: In `18` ist das eigene Foto im Schild zu sehen, kein „84,90 €“ und kein „Beispiel“.
+
+**Preiswacht-D4 · `18` → `19` · Markenzeichen: aus dem Schild wird die Wache.** Schild und gelbe Linie stehen heute nebeneinander, der Übergang ist verschenkt.
+Lösung: Beim Lesen wandert eine gelbe Linie (#EFBF04, 3 pt) einmal je 1,2 s über das Foto. Ist der Preis erkannt, bleibt sie unter ihm stehen, das Schild blendet in 0,25 s aus, und dieselbe Linie gleitet in 0,45 s an die Stelle der Wunschpreis-Linie; erst dann erscheint der Griff „255 €“. Beim Link-Weg (`25` → `26`) ebenso mit dem Unterstrich des Shopnamens. Bei „Bewegung reduzieren“ nur überblenden.
+Abnahme: Zwischenbild zeigt genau eine gelbe Linie zwischen Schild und Endlage, nie zwei; Endbild ist gleich `19` bzw. `26`.
+
+**Preiswacht-D5 · `28-anlegen-seite-ohne-preis`, `50` · Grauer Knopf klingt nach Scheitern.** Der Link ist da, trotzdem steht dort nur „Nur merken, ohne Prüfung“, grau und ohne Hinweis, was fehlt.
+Lösung: Solange der Preis 0 ist, heißt der graue Knopf „Preis eintragen“ und setzt beim Tippen den Eingabestrich in das Preisfeld. Nach der Eingabe Knopf in #007C80: „Preis merken“; darunter 13 pt #55637A: „Diesen Shop kann LimitBell nicht prüfen.“ Kann der Shop geprüft werden (`50`), heißt er „Wache anlegen“.
+Abnahme: Leeres Preisfeld zeigt „Preis eintragen“; mit Preis ist der Knopf grün, der Prüf-Hinweis steht nur bei nicht prüfbarem Shop.
+
+**Preiswacht-D6 · `40-kauf-einzelheiten` · Prüfzeile doppelt.** „Prüft auch im Hintergrund · zuletzt 8:10“ steht unter dem Titel und nochmals unter „Shops“.
+Lösung: Die Zeile unter dem Titel entfällt, die Zahl rückt 24 pt nach oben (Aufbau dann wie `08`).
+Abnahme: Die Zeile kommt auf `40` genau einmal vor, unter „Shops“.
