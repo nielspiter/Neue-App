@@ -33,5 +33,5 @@ sleep log. Alarm, diary, 7-day history and the table export (CSV) are free. Sand
 
 ## Deutsch (für den Inhaber)
 Die App spielt nachts nur dann einen (unhörbaren) Ton im Hintergrund, wenn der Wecker an ist – sonst könnte sie morgens
-nicht wecken. Er läuft ab dem Stellen, auch bevor „Jetzt hinlegen“ getippt ist. Ohne Wecker läuft nichts im Hintergrund. Die Wecktöne sind selbst erzeugt. Als Sicherung gibt es ab iOS 26 einen
-Ersatzwecker des iPhones (eine Minute später, zieht beim Schlummern mit um) und sechs Mitteilungen. Prüfweg: Weckzeit 4 Minuten nach vorn drehen, „Wecker auf … stellen“, dann die Sonne („Jetzt hinlegen“), Handy sperren.
+nicht wecken. Er läuft ab dem Stellen, auch bevor „Bettzeit merken“ getippt ist. Ohne Wecker läuft nichts im Hintergrund. Die Wecktöne sind selbst erzeugt. Als Sicherung gibt es ab iOS 26 einen
+Ersatzwecker des iPhones (eine Minute später, zieht beim Schlummern mit um) und sechs Mitteilungen. Prüfweg: Weckzeit 4 Minuten nach vorn drehen, „Wecker auf … stellen“, dann „Bettzeit merken“, Handy sperren.

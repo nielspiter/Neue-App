@@ -37,7 +37,7 @@ final class EhrlichkeitTests: XCTestCase {
             for key in ["evening.tip", "diary.empty.body", "facts.forgot", "bed.ask.sub"] {
                 XCTAssertTrue(table[key]?.contains(button) == true, "\(code): \(key)")
             }
-            // Der Plan verspricht das Klingeln ab dem Stellen, nicht erst ab „Jetzt hinlegen“.
+            // Der Plan verspricht das Klingeln ab dem Stellen, nicht erst ab „Bettzeit merken“.
             XCTAssertFalse(table["plan.promise"]?.contains(button) ?? true, code)
             for key in ["alarm.set", "night.backup.system", "night.backup.notification", "night.stays", "facts.closed.system"] {
                 XCTAssertTrue(table[key]?.contains("%@") == true, "\(code): \(key) nennt die Uhrzeit")

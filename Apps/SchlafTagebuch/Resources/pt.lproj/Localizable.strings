@@ -5,7 +5,7 @@
 "alarm.discard.title" = "As suas alterações ainda não estão guardadas.";
 "alarm.keep" = "Continuar a editar";
 "alarm.set" = "Definir alarme: %@";
-"bed.ask.sub" = "Basta uma hora aproximada. Ontem não tocou em “Vou dormir”.";
+"bed.ask.sub" = "Basta uma hora aproximada. Ontem não tocou em “Guardar hora de deitar”.";
 "bed.ask.title" = "A que horas se deitou?";
 "common.cancel" = "Cancelar";
 "common.done" = "Concluído";
@@ -26,7 +26,7 @@
 "diary.add.text" = "Adicionar";
 "diary.bed.missing" = "Falta a hora de deitar";
 "diary.day.missing" = "Sem registo, toque para adicionar";
-"diary.empty.body" = "À noite defina o alarme e toque em “Vou dormir” ao deitar-se.";
+"diary.empty.body" = "À noite defina o alarme e toque em “Guardar hora de deitar” ao deitar-se.";
 "diary.empty.go" = "Ir para Noite";
 "diary.empty.title" = "A sua primeira noite começa hoje";
 "diary.foot" = "Data em que se levantou · os seus próprios dados";
@@ -40,7 +40,7 @@
 "evening.note" = "Anotar o dia";
 "evening.one" = "Hoje: %@";
 "evening.sub" = "Escolha o que se aplicou hoje. Ajuda nas comparações. Também pode saltar.";
-"evening.tip" = "Ao deitar-se, toque em “Vou dormir”. Ponha o iPhone a carregar e bloqueie-o, deixe o Tintono aberto.";
+"evening.tip" = "Ao deitar-se, toque em “Guardar hora de deitar”. Ponha o iPhone a carregar e bloqueie-o, deixe o Tintono aberto.";
 "evening.title" = "Como correu o fim do dia?";
 "facts.allow" = "Permitir alarme de reserva";
 "facts.also" = "Também toca se";
@@ -48,7 +48,7 @@
 "facts.closed.missing" = "Falta a autorização para isso.";
 "facts.closed.notification" = "Nesse caso chegam só notificações com som. Se o iPhone estiver em silêncio, também não se ouvem.";
 "facts.closed.system" = "Nesse caso toca o alarme de reserva, logo alto: %@.";
-"facts.forgot" = "não tocou em “Vou dormir”";
+"facts.forgot" = "não tocou em “Guardar hora de deitar”";
 "facts.loud" = "alto";
 "facts.not" = "Não toca se";
 "facts.off" = "o iPhone está desligado ou sem bateria";
@@ -76,7 +76,6 @@
 "home.free" = "Noite sem alarme";
 "home.last.add" = "Registar última noite";
 "home.sun.anyway" = "O alarme toca também sem isto.";
-"home.sun.night" = "Guarda a hora de deitar";
 "home.sun.sub" = "Definir o alarme";
 "home.unset" = "Ainda não definido";
 "home.without" = "Esta noite sem alarme";
@@ -174,7 +173,7 @@
 "pdf.filename" = "Registo do sono";
 "pdf.footer" = "O Tintono não faz qualquer diagnóstico.";
 "pdf.nights" = "Noites";
-"pdf.note" = "Todos os dados vêm dos registos da própria pessoa; nada foi medido. “Na cama” vai de “Vou dormir” até ao levantar. “Sono” é esse tempo menos o estimado para adormecer; o tempo acordado durante a noite não é descontado. “–” significa: não indicado.";
+"pdf.note" = "Todos os dados vêm dos registos da própria pessoa; nada foi medido. “Na cama” vai de “Guardar hora de deitar” até ao levantar. “Sono” é esse tempo menos o estimado para adormecer; o tempo acordado durante a noite não é descontado. “–” significa: não indicado.";
 "pdf.subtitle" = "Criado com o Tintono em %@";
 "pdf.title" = "Registo do sono";
 "plan.bed" = "Deitar por volta das";
@@ -247,7 +246,7 @@
 "q.wake.title" = "A que horas quer levantar-se?";
 "ramp.handle" = "Início do som suave";
 "reminder.at" = "às %@";
-"reminder.body" = "Hora de abrandar. Defina o alarme e toque em “Vou dormir” ao deitar-se.";
+"reminder.body" = "Hora de abrandar. Defina o alarme e toque em “Guardar hora de deitar” ao deitar-se.";
 "reminder.denied" = "As notificações estão desligadas para o Tintono. Permitir nas Definições";
 "reminder.offer" = "A hora de acordar ou o sono necessário mudou. Mudar o lembrete para as %@?";
 "reminder.offer.keep" = "Manter a hora";
@@ -264,7 +263,7 @@
 "settings.sound" = "Som do alarme";
 "settings.sound.hint" = "Escolhe o som e reproduz uma amostra";
 "settings.vibrate" = "Vibrar";
-"sleep.button" = "Vou dormir";
+"sleep.button" = "Guardar hora de deitar";
 "sound.bells" = "Sinos da manhã";
 "sound.bowl" = "Taça tibetana";
 "sound.wood" = "Marimba";

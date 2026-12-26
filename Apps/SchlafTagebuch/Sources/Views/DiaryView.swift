@@ -154,8 +154,8 @@ struct DiaryView: View {
                 Text(detail(night)).font(Typo.scaled(14, weight: .regular)).monospacedDigit().foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    // Beginnt genau unter der Zeitachse.
-                    .padding(.leading, night.bedtimeIsOpen ? 0 : 5)
+                    // Beginnt und endet genau mit der Zeitachse darüber.
+                    .padding(.horizontal, night.bedtimeIsOpen ? 0 : 5)
             }
             if night.bedtimeIsOpen {
                 Spacer(minLength: 0)

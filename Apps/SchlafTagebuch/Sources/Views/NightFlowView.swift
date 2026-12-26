@@ -3,10 +3,10 @@ import SwiftData
 import PhotoCore
 
 /// Eine laufende Nacht: Nachtbildschirm (dunkel, Weckzeit, Wecker) → Wecker aus → Morgen-Eintrag. Der Wecker läuft schon, wenn diese
-/// Ansicht erscheint (`NightStart`). Klingelt es, ohne dass „Jetzt hinlegen“ getippt war, dient sie ab dem ersten Ton (`night == nil`).
+/// Ansicht erscheint (`NightStart`). Klingelt es, ohne dass „Bettzeit merken“ getippt war, dient sie ab dem ersten Ton (`night == nil`).
 struct NightFlowView: View {
     let night: Night?
-    /// Gerade mit „Jetzt hinlegen“ begonnen; sonst läuft die Nacht nach einem Neustart der App weiter.
+    /// Gerade mit „Bettzeit merken“ begonnen; sonst läuft die Nacht nach einem Neustart der App weiter.
     let isNew: Bool
     let onFinish: (Night?) -> Void
 
@@ -79,7 +79,7 @@ struct NightFlowView: View {
     }
 }
 
-/// Abend-Notizen, die schon vor „Jetzt hinlegen“ gewählt sind. Gelten nur für den laufenden Abend und wandern dann in die Nacht.
+/// Abend-Notizen, die schon vor „Bettzeit merken“ gewählt sind. Gelten nur für den laufenden Abend und wandern dann in die Nacht.
 enum EveningDraft {
     static let hours = 18.0
 
@@ -352,10 +352,10 @@ struct NightScreen: View {
             // Beginnt genau wie die Startseite: gleiche Sonne, gleiche Ringe. Dann verschwinden die Ringe und die Sonne geht unter.
             let home = Metrics.homeSunRadius(width: size.width, above: size.height)
             let large = Metrics.sunRadius(width: size.width, above: size.height)
-            SunScene(visible: isSunk ? 0.055 : NightHomeView.eveningVisible, radius: isSunk ? large : home,
+            SunScene(visible: isSunk ? 0.055 : NightHomeView.sunVisible, radius: isSunk ? large : home,
                      rings: isSunk ? 0 : SunScene.rings(window: engine.currentWindow), ringScale: Metrics.homeRingScale(radius: home),
                      glow: isSunk ? 0.42 : 0,
-                     top: isSunk ? Color(hex: 0xFFC766) : nil, isEvening: !isSunk, line: line,
+                     top: isSunk ? Color(hex: 0xFFC766) : nil, line: line,
                      height: max(large * 1.9, Metrics.homeSceneHeight(radius: home)))
         } actions: {
             offButton(now).padding(.top, 32)
@@ -365,13 +365,13 @@ struct NightScreen: View {
     private func details(alarm: Date) -> some View {
         let backup = Self.backup(engine.safety)
         return VStack(alignment: .leading, spacing: 0) {
-            // Davon hängt das Wecken ab: groß und gleich unter „Wecker gestellt“, wie auf der Startseite.
-            Text(T("night.keep")).font(Self.keepFont).foregroundStyle(ink).padding(.top, 6)
+            // Die Uhrzeiten gehören zum Zustand; darunter zusammen, was Sie tun müssen, damit er klingelt. Plätze wie auf der Startseite.
             Text(Self.times(alarm: alarm, window: engine.currentWindow)).font(Typo.scaled(17, weight: .regular, limit: 34)).monospacedDigit()
-                .foregroundStyle(muted).padding(.top, 6)
+                .foregroundStyle(muted).padding(.top, 4)
+            Text(T("night.keep")).font(Self.keepFont).foregroundStyle(ink).padding(.top, 10)
+            Text(T("night.charge")).font(Self.keepFont).foregroundStyle(ink).padding(.top, 2)
+            if let backup { Text(backup).font(Typo.text(16)).monospacedDigit().foregroundStyle(muted).padding(.top, 10) }
             warnings.padding(.top, 20)
-            Text(T("night.charge")).font(Typo.text(18, bold: true)).foregroundStyle(ink).padding(.top, 20)
-            if let backup { Text(backup).font(Typo.text(16)).monospacedDigit().foregroundStyle(muted).padding(.top, 6) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -448,7 +448,7 @@ struct NightScreen: View {
             .fixedSize(horizontal: false, vertical: true)
         } scene: { size in
             let radius = Metrics.homeSunRadius(width: size.width, above: size.height)
-            SunScene(visible: isSunk ? 0 : NightHomeView.eveningVisible, radius: radius, isEvening: true, line: line, height: radius * 1.9)
+            SunScene(visible: isSunk ? 0 : NightHomeView.sunVisible, radius: radius, line: line, height: radius * 1.9)
         } actions: {
             offButton(now).padding(.top, 32)
         }
@@ -475,7 +475,7 @@ struct NightScreen: View {
             .fixedSize(horizontal: false, vertical: true)
         } scene: { size in
             let radius = min(84, max(48, (size.height - 230) / 3.4))
-            SunScene(visible: NightHomeView.sunVisible, radius: radius, rings: SunScene.rings(share: share), glow: 0.3,
+            SunScene(visible: NightHomeView.sunVisible, radius: radius, rings: SunScene.rings(share: share),
                      top: Color(hex: 0xFFC04F), line: Palette.nightHorizon, height: radius * 3.4)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.6), value: share)
         } actions: {

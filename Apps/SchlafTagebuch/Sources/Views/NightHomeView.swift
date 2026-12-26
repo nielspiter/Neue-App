@@ -2,13 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Nacht“ mit zwei Zuständen und einer Sonne als Knopf. Nicht gestellt: Uhrzeit und Tonringe grau, die Sonne stellt den
-/// Wecker. Gestellt: Uhrzeit kräftig, Haken, Ringe in Bernstein, und dieselbe Sonne heißt „Jetzt hinlegen“. Erst dieser Tipp
-/// beginnt die Nacht; er ist freiwillig.
+/// Startseite „Nacht“ mit zwei Zuständen. Nicht gestellt: Uhrzeit und Tonringe grau, die Sonne ist der Knopf und stellt den Wecker.
+/// Gestellt: Uhrzeit kräftig, Haken, Ringe in Bernstein; die Sonne bestätigt nur noch, es ist nichts mehr zu tun. „Bettzeit merken“
+/// steht klein darunter: Erst dieser Tipp beginnt die Nacht, er ist freiwillig.
 struct NightHomeView: View {
     /// Wecker stellen oder die gestellte Zeit ändern (nach dem Speichern der Einstellungen).
     let onAlarm: () -> Void
-    /// „Jetzt hinlegen“.
+    /// „Bettzeit merken“.
     let onNight: () -> Void
     /// Nur diese Nacht ohne Wecker.
     let onFree: () -> Void
@@ -27,10 +27,8 @@ struct NightHomeView: View {
     @State private var showFacts = false
     @State private var confirmOff = false
 
-    /// So viel der Sonne steht morgens beim Klingeln über dem Horizont.
+    /// So viel der Sonne des Weckers steht über dem Horizont, abends wie beim Klingeln.
     static let sunVisible = 0.88
-    /// Abends steht sie tief: auf der Startseite, bis die Nacht beginnt.
-    static let eveningVisible = 0.62
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
     private var isSet: Bool { engine.isSet }
@@ -111,7 +109,7 @@ struct NightHomeView: View {
             Spacer(minLength: 14)
             sun(radius: radius)
             VStack(spacing: 0) {
-                if isSet { anywayText.multilineTextAlignment(.center).padding(.top, 10) }
+                if isSet { bedButton.padding(.top, 14) }
                 ways.padding(.top, isSet ? 2 : 14)
             }
             .padding(.horizontal, Metrics.side)
@@ -121,8 +119,8 @@ struct NightHomeView: View {
         .frame(minHeight: size.height, alignment: .top)
     }
 
-    /// Sehr große Schrift: Die Seite rollt, Nebenwege stehen als Liste. Gestellt sind die Zeilen kleiner und die Zeiten stehen unter der
-    /// Sonne: „Jetzt hinlegen“ gehört ins erste Bild. Dieses füllt den Bildschirm genau, damit die Menüleiste keine Zeile durchschneidet.
+    /// Sehr große Schrift: Die Seite rollt, Nebenwege stehen als Liste. Gestellt sind Zeilen und Sonne kleiner: „Bettzeit merken“ gehört ins
+    /// erste Bild. Dieses füllt den Bildschirm genau, damit die Menüleiste keine Zeile durchschneidet.
     private func big(size: CGSize) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
@@ -131,17 +129,11 @@ struct NightHomeView: View {
                     state.padding(.top, isSet ? 12 : 16)
                 }
                 .padding(.horizontal, Metrics.side)
-                sun(radius: min(isSet ? 140 : 150, (size.width - 28) / 2)).padding(.top, isSet ? 16 : 24)
+                sun(radius: min(isSet ? 118 : 150, (size.width - 28) / 2)).padding(.top, isSet ? 16 : 24)
                 if isSet {
-                    VStack(alignment: .leading, spacing: 10) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            diaryText
-                            anywayText
-                        }
-                        times
-                    }
-                    .padding(.horizontal, Metrics.side)
-                    .padding(.top, 12)
+                    bedButton
+                        .padding(.horizontal, Metrics.side)
+                        .padding(.vertical, 20)
                 }
             }
             .frame(minHeight: isSet ? max(0, size.height - 8) : nil, alignment: .top)
@@ -215,9 +207,9 @@ struct NightHomeView: View {
                     StateCircle(on: true, size: isBig ? 40 : 32)
                     stateText(T("night.set"), limit: 36).lineLimit(isBig ? 1 : nil)
                 }
-                // Reihenfolge: Er steht, App offen lassen und nur sperren, dann wann. Danach freiwillig die Sonne.
-                keepText.padding(.top, 6)
-                if !isBig { times.padding(.top, 6) }
+                // Reihenfolge: Er steht und wann er klingelt, dann, worauf es ankommt: App offen lassen, nur sperren.
+                times.padding(.top, 4)
+                keepText.padding(.top, isBig ? 8 : 10)
                 if !AlarmWarnings.texts(engine).isEmpty {
                     AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
                 }
@@ -256,19 +248,21 @@ struct NightHomeView: View {
         }
     }
 
-    /// Sehr große Schrift: Auf der Sonne ist kein Platz, darum steht „Merkt sich Ihre Bettzeit“ gleich darunter.
-    private var diaryText: some View {
-        Text(T("home.sun.night") + ".").font(Typo.scaled(17, weight: .regular, limit: 26)).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityHidden(true)
-    }
-
-    /// Niemand soll glauben, ohne diesen Tipp bliebe es still. VoiceOver liest den Satz schon auf der Sonne.
-    private var anywayText: some View {
-        Text(T("home.sun.anyway")).font(Typo.scaled(16, weight: .regular, limit: isBig ? 26 : 22))
-            .foregroundStyle(isBig ? Palette.ink : Palette.muted)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityHidden(true)
+    /// „Bettzeit merken“: freiwillig und deshalb klein und ruhig. Niemand soll glauben, ohne diesen Tipp bliebe es still.
+    private var bedButton: some View {
+        Button(action: onNight) {
+            Text(T("sleep.button")).font(Typo.scaled(17, weight: .semibold, limit: isBig ? 36 : 24)).foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.center)
+                .lineLimit(isBig ? 2 : 1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 26)
+                .padding(.vertical, isBig ? 14 : 0)
+                .frame(maxWidth: isBig ? .infinity : nil, minHeight: 48)
+                .background(Palette.card, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("home.sun.anyway"))
     }
 
     private func stateText(_ text: String, limit: CGFloat) -> some View {
@@ -278,27 +272,26 @@ struct NightHomeView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private var sunTitle: String { isSet ? T("sleep.button") : T("home.sun.sub") }
-    private func tapSun() { if isSet { onNight() } else { onAlarm() } }
-
-    /// Die Sonne ist der Knopf. Nur ihre sichtbare Fläche ist antippbar. Direkt nach dem Stellen nimmt sie kurz keinen Tipp an
-    /// (`NightStart.tapLock`), sonst begänne ein Doppeltipp die Nacht.
+    /// Nicht gestellt ist die Sonne der Knopf, antippbar nur auf ihrer sichtbaren Fläche. Gestellt verschwindet das Wort: Sie bestätigt nur
+    /// und nimmt keinen Tipp mehr an, so stellt auch ein Doppeltipp nichts weiter an.
     private func sun(radius: CGFloat) -> some View {
-        let visible = isBig ? 0.66 : Self.eveningVisible
+        let visible = isBig ? 0.8 : Self.sunVisible
         let shown = 2 * radius * CGFloat(visible)
         return ZStack(alignment: .bottom) {
             if !isBig { rings(radius: radius, lift: shown - radius) }
-            Button(action: tapSun) {
-                SunDisc(visible: visible, radius: radius, isEvening: true)
-                    .overlay(alignment: .bottom) { sunText(radius: radius).frame(height: shown) }
+            Button(action: onAlarm) {
+                SunDisc(visible: visible, radius: radius)
+                    .overlay(alignment: .bottom) { sunText(radius: radius).frame(height: shown).opacity(isSet ? 0 : 1) }
                     .contentShape(SunShape(visible: visible))
                     .frame(height: shown, alignment: .bottom)
             }
             .buttonStyle(SunButtonStyle())
+            .allowsHitTesting(!isSet)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(isSet ? [T("sleep.button"), T("home.sun.night"), T("home.sun.anyway")].joined(separator: ". ") : T("alarm.set", clock))
+            .accessibilityLabel(T("alarm.set", clock))
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction(.default, tapSun)
+            .accessibilityAction(.default, onAlarm)
+            .accessibilityHidden(isSet)
             Rectangle().fill(Palette.skyline).frame(height: 2).allowsHitTesting(false).accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
@@ -318,20 +311,15 @@ struct NightHomeView: View {
     static func sunLines(_ text: String) -> Int { text.contains(" ") ? 2 : 1 }
 
     private func sunText(radius: CGFloat) -> some View {
-        // Auf kleinen iPhones ist die Sonne kleiner: Dort bleibt mit kleinerem Titel Platz für die Zeile darunter.
+        let title = T("home.sun.sub")
+        // Auf kleinen iPhones ist die Sonne kleiner.
         let isSmall = radius < 100
-        return VStack(spacing: 4) {
-            Text(sunTitle).font(Typo.scaled(isSmall ? 26 : 32, weight: .semibold, limit: isBig ? 48 : (isSmall ? 28 : 36)))
-                .lineLimit(Self.sunLines(sunTitle))
-            if isSet, !isBig {
-                Text(T("home.sun.night")).font(Typo.scaled(16, weight: .regular, limit: 18)).lineLimit(1)
-            }
-        }
-        .minimumScaleFactor(0.5)
-        .multilineTextAlignment(.center)
-        .foregroundStyle(Palette.onAccent)
-        // Oben ist die Sonne schmal: Große Wörter bleiben innerhalb ihres Randes.
-        .frame(maxWidth: radius * (isBig ? 1.5 : 1.74))
+        return Text(title).font(Typo.scaled(isSmall ? 24 : 32, weight: .semibold, limit: isBig ? 53 : (isSmall ? 26 : 38)))
+            .lineLimit(Self.sunLines(title))
+            .minimumScaleFactor(0.5)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(Palette.onAccent)
+            .frame(maxWidth: radius * 1.74)
     }
 
     private var eveningLabel: String {

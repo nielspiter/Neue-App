@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-// Ein Zeichen in der ganzen App: eine Sonne auf einem Horizont, mit zwei Bedeutungen. Mit Tonringen steht sie für den Wecker: abends
-// tief und gedämpft, morgens beim Klingeln hoch und hell; mehr Ringe = lauter (grau noch nicht gestellt, Bernstein gestellt oder klingend).
+// Ein Zeichen in der ganzen App: eine Sonne auf einem Horizont, mit zwei Bedeutungen. Mit Tonringen steht sie für den Wecker, immer
+// gleich hoch und in derselben Farbe; mehr Ringe = lauter (grau noch nicht gestellt, Bernstein gestellt oder klingend).
 // Ohne Ringe steht sie für einen Morgen: je höher, desto besser geschlafen. Beginnt die Nacht, geht sie unter. Voller Punkt = ins Bett.
 
 /// Sonne über dem Horizont: ein Kreis, unten waagrecht abgeschnitten. `visible` = sichtbarer Anteil der Höhe, 0…1.
@@ -54,14 +54,12 @@ struct SunDisc: View {
     var tint: Color?
     /// Eigener Farbton oben (nachts); `nil` = wie immer.
     var top: Color?
-    /// Abendsonne: gedämpft.
-    var isEvening = false
 
     private var gradient: LinearGradient {
         let hidden = CGFloat(1 - min(1, max(0, visible)))
-        return LinearGradient(stops: [.init(color: top ?? (isEvening ? Palette.eveningTop : Palette.sunTop), location: 0),
-                                      .init(color: isEvening ? Palette.eveningMiddle : Palette.accent, location: 0.55),
-                                      .init(color: isEvening ? Palette.eveningBottom : Palette.sunBottom, location: 1)],
+        return LinearGradient(stops: [.init(color: top ?? Palette.sunTop, location: 0),
+                                      .init(color: Palette.accent, location: 0.55),
+                                      .init(color: Palette.sunBottom, location: 1)],
                               startPoint: UnitPoint(x: 0.5, y: hidden), endPoint: UnitPoint(x: 0.5, y: hidden + 1))
     }
 
@@ -147,7 +145,6 @@ struct SunScene: View {
     /// Schein hinter der Sonne, 0…1 (nur auf Schwarz).
     var glow = 0.0
     var top: Color?
-    var isEvening = false
     var line: Color = Palette.skyline
     var height: CGFloat
 
@@ -169,7 +166,7 @@ struct SunScene: View {
             .frame(height: height)
             .overlay(alignment: .bottom) { if glow > 0 { shine } }
             .overlay { ToneRings(count: rings, radius: radius, lift: lift, scale: scale, color: ringColor) }
-            .overlay(alignment: .bottom) { SunDisc(visible: visible, radius: radius, top: top, isEvening: isEvening) }
+            .overlay(alignment: .bottom) { SunDisc(visible: visible, radius: radius, top: top) }
             .clipped()
         .overlay(alignment: .bottom) { Rectangle().fill(line).frame(height: 2) }
         .environment(\.layoutDirection, .leftToRight)
@@ -386,7 +383,8 @@ struct SunRows: View {
     }
 }
 
-/// Die letzten sieben Nächte in einer Reihe, je nur Sonne und Tag; Gefühl und Uhrzeit nennt die Zeile unter der Reihe für die angetippte.
+/// Die letzten sieben Nächte in einer Reihe, so groß, wie der Bildschirm breit ist, je nur Sonne und Tag; Gefühl und Uhrzeit nennt der
+/// Titel darüber für die angetippte. Der Horizont läuft von Rand zu Rand, dafür rückt die Reihe selbst über den Seitenrand hinaus.
 struct WeekSuns: View {
     let items: [SunItem]
     let selected: Date?
@@ -395,7 +393,9 @@ struct WeekSuns: View {
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
     private var columns: Int { isBig ? 4 : 7 }
-    private var radius: CGFloat { isBig ? 30 : 20 }
+    private var radius: CGFloat { isBig ? 32 : 25 }
+    /// Abstand der äußeren Sonnen vom Bildschirmrand.
+    private static let edge: CGFloat = 8
     /// Mit Platz für die ganz aufgegangene Sonne, die leicht über dem Horizont schwebt.
     private var slot: CGFloat { radius * 2.36 }
 
@@ -415,9 +415,12 @@ struct WeekSuns: View {
             ForEach(items) { item in button(item) }
             // Leere Plätze: Der Horizont reicht immer über die ganze Breite.
             ForEach(0..<max(0, columns - items.count), id: \.self) { _ in
-                horizon.padding(.top, slot).frame(maxWidth: .infinity)
+                Color.clear.frame(maxWidth: .infinity).frame(height: 1)
             }
         }
+        .padding(.horizontal, Self.edge)
+        .background(alignment: .top) { horizon.padding(.top, slot) }
+        .padding(.horizontal, -Metrics.side)
     }
 
     private func button(_ item: SunItem) -> some View {
@@ -436,7 +439,7 @@ struct WeekSuns: View {
     private func cell(_ item: SunItem, on: Bool) -> some View {
         VStack(spacing: 0) {
             SunDisc(visible: SunShape.visible(item.feeling), radius: radius).frame(height: slot, alignment: .bottom)
-            horizon
+            Color.clear.frame(height: 2)
             Text(item.label).font(Typo.scaled(14, weight: on ? .semibold : .regular, limit: 24))
                 .foregroundStyle(on ? Palette.onPick : Palette.muted)
                 .lineLimit(1).minimumScaleFactor(0.6)

@@ -18,10 +18,6 @@ enum Palette {
     /// Verlauf der Sonne von oben nach unten.
     static let sunTop = Color(hex: 0xFFB234)
     static let sunBottom = Color(hex: 0xEC860C)
-    /// Abendsonne der Startseite: gedämpft, rötlicher, zum Horizont hin dunkler. Dunkle Schrift darauf bleibt gut lesbar.
-    static let eveningTop = Color(hex: 0xF0A046)
-    static let eveningMiddle = Color(hex: 0xE0822E)
-    static let eveningBottom = Color(hex: 0xC25E1C)
     static let onAccent = dynamic(0x191C23, 0x191C23)
     static let ground = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Blätter, die über einer Seite liegen: im Dunkeln eine Stufe heller, damit ihre Kante zu sehen ist.
@@ -83,13 +79,13 @@ enum Metrics {
     /// Tonringe der Startseite: enger als beim Klingeln, damit alle fünf auf den Bildschirm passen.
     static func homeRingScale(radius: CGFloat) -> CGFloat { radius / 160 }
 
-    /// Radius der Abendsonne auf der Startseite: Um sie stehen die Tonringe, der äußerste beim 1,68-Fachen.
+    /// Radius der Sonne auf der Startseite: Um sie stehen die Tonringe, der äußerste beim 1,68-Fachen.
     static func homeSunRadius(width: CGFloat, above: CGFloat) -> CGFloat {
-        min(112, (width / 2 - 6) / 1.68, max(80, (above - 316) / 1.94))
+        min(112, (width / 2 - 6) / 1.68, max(66, (above - 316) / 2.46))
     }
 
     /// Höhe des Bildes der Startseite samt Ringen.
-    static func homeSceneHeight(radius: CGFloat) -> CGFloat { radius * 1.94 }
+    static func homeSceneHeight(radius: CGFloat) -> CGFloat { radius * 2.46 }
 }
 
 /// Systemschrift SF Pro, überall dieselbe. Wächst mit der eingestellten Schriftgröße (gedeckelt, damit große Uhrzeiten und

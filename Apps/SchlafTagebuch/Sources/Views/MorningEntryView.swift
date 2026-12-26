@@ -15,7 +15,7 @@ struct MorningDraft: Identifiable, Equatable {
     var wakeups: Int?
     var memo = ""
     var notes: Set<EveningNote> = []
-    /// „Jetzt hinlegen“ war vergessen: Vor dem Eintrag fragt die App nach der Bettzeit.
+    /// „Bettzeit merken“ war vergessen: Vor dem Eintrag fragt die App nach der Bettzeit.
     var asksBedtime = false
     /// Gerade aufgestanden: Hier wird nicht gelöscht, nur eingetragen.
     var isFresh = false

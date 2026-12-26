@@ -435,25 +435,30 @@ struct PaywallSuns: View {
     /// Eine oder zwei.
     let sides: [Side]
     let radius: CGFloat
+    /// Wörter immer über den Sonnen: Stehen mehrere Paare auf einer Seite, sehen alle gleich aus.
+    let isAlwaysAbove: Bool
 
-    init(sides: [Side], radius: CGFloat) {
+    init(sides: [Side], radius: CGFloat, isAlwaysAbove: Bool = false) {
         self.sides = sides
         self.radius = radius
+        self.isAlwaysAbove = isAlwaysAbove
     }
 
     /// Unterschriften ohne Angabe: die des Beispiels der Bezahlseite.
-    init(item: SleepMath.NoteComparison, radius: CGFloat, with: String = T("plus.with"), without: String = T("plus.without")) {
-        self.init(sides: [Side(average: item.withNote, caption: with), Side(average: item.withoutNote, caption: without)], radius: radius)
+    init(item: SleepMath.NoteComparison, radius: CGFloat, with: String = T("plus.with"), without: String = T("plus.without"),
+         isAlwaysAbove: Bool = false) {
+        self.init(sides: [Side(average: item.withNote, caption: with), Side(average: item.withoutNote, caption: without)], radius: radius,
+                  isAlwaysAbove: isAlwaysAbove)
     }
 
-    private var words: [String] {
+    var words: [String] {
         guard sides.count == 2 else { return sides.map { Feeling.title(Int($0.average.rounded())) } }
         let pair = Feeling.contrast(sides[0].average, sides[1].average)
         return [pair.0, pair.1]
     }
 
     /// Dasselbe Wort steht überall gleich hoch.
-    private var heights: [Double] {
+    var heights: [Double] {
         guard sides.count == 2 else { return sides.map { $0.average.rounded() } }
         let pair = Feeling.heights(sides[0].average, sides[1].average)
         return [pair.0, pair.1]
@@ -462,7 +467,7 @@ struct PaywallSuns: View {
     var body: some View {
         let words = self.words, heights = self.heights
         // In einer flachen Sonne stieße das Wort an den Rand: Dann steht es bei beiden darüber, nie einmal drin und einmal draußen.
-        let isAbove = Self.wordsStandAbove(heights)
+        let isAbove = isAlwaysAbove || Self.wordsStandAbove(heights)
         VStack(spacing: 10) {
             HStack(alignment: .bottom, spacing: 0) {
                 ForEach(sides.indices, id: \.self) { index in sun(heights[index], words[index], isAbove: isAbove) }

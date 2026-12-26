@@ -1,11 +1,11 @@
 # Tintono (Ordner `SchlafTagebuch`): Store-Angaben in 8 Sprachen (Entwurf, Stand 25.12.2026)
 
 Alles, was App Store Connect beim Einreichen abfragt, fertig zum Einfügen. Tintono ist ein Schlaf-Tagebuch mit sanftem
-Wecker: abends „Jetzt hinlegen“, morgens ein Glockenton, der im gewählten Fenster langsam lauter wird, danach ein Eintrag in
+Wecker: abends „Bettzeit merken“, morgens ein Glockenton, der im gewählten Fenster langsam lauter wird, danach ein Eintrag in
 wenigen Sekunden. Die App misst nichts.
 
 Regeln für diesen Text:
-- nur Funktionen, die es im Code gibt (am 25.12.2026 in `Sources` und `Sources/Views` nachgesehen): Wecker stellen und „Jetzt hinlegen“ als zwei Schritte,
+- nur Funktionen, die es im Code gibt (am 25.12.2026 in `Sources` und `Sources/Views` nachgesehen): Wecker stellen und „Bettzeit merken“ als zwei Schritte,
   Abend-Notizen, sanfter Wecker mit Fenster bis 40 Min oder ohne Anlauf, Schlummern 5–15 Min (nie vor der Weckzeit zu Ende), Weckzeit
   nach dem Stellen ändern, Sicherung über Ersatzwecker (iOS 26) und Mitteilungen, abends von selbst dunkel, Erinnerung zur Schlafenszeit, Morgen-Eintrag, Nacht nachtragen, Tagebuch, Verlauf 7/30 Tage,
   Abend-Notizen im Vergleich, Schlafprotokoll als PDF (14 Nächte), Sprachwahl (8 Sprachen), Alle Daten löschen
@@ -34,14 +34,14 @@ Betrag, weil dort in Pfund und Złoty abgerechnet wird. Ändert sich der Preis, 
 
 **Untertitel (28):** Sanft wecken, kurz eintragen
 
-**Werbetext (147):** Abends „Jetzt hinlegen“, morgens ein Glockenton, der langsam lauter wird. Danach in Sekunden eintragen, wie die Nacht war. Ohne Messen, ohne Konto.
+**Werbetext (148):** Abends „Bettzeit merken“, morgens ein Glockenton, der langsam lauter wird. Danach in Sekunden eintragen, wie die Nacht war. Ohne Messen, ohne Konto.
 
-**Beschreibung (3921):**
+**Beschreibung (3925):**
 
-Tintono ist ein Schlaf-Tagebuch mit sanftem Wecker. Abends tippen Sie auf „Jetzt hinlegen“, morgens weckt Sie ein Glockenton, der langsam lauter wird. Danach tragen Sie in wenigen Sekunden ein, wie Sie geschlafen haben. Tintono misst nichts, es zeigt nur, was Sie selbst eintragen. Ihre Einträge bleiben auf Ihrem iPhone.
+Tintono ist ein Schlaf-Tagebuch mit sanftem Wecker. Abends tippen Sie auf „Bettzeit merken“, morgens weckt Sie ein Glockenton, der langsam lauter wird. Danach tragen Sie in wenigen Sekunden ein, wie Sie geschlafen haben. Tintono misst nichts, es zeigt nur, was Sie selbst eintragen. Ihre Einträge bleiben auf Ihrem iPhone.
 
 ABENDS
-• „Jetzt hinlegen“ mit einem Tipp auf der Startseite.
+• „Bettzeit merken“ mit einem Tipp auf der Startseite.
 • Auf Wunsch kurz festhalten, wie der Abend war: Kaffee, Alkohol, Sport, Stress, spät gegessen, Bildschirm. Überspringen geht immer.
 • Eine Erinnerung zur Schlafenszeit, passend zu Ihrer Weckzeit und Ihrem Schlafbedarf.
 • Lieber ohne Wecker? Dann „Nacht ohne Wecker“.
@@ -50,11 +50,11 @@ ABENDS
 SANFTER WECKER
 • Sie wählen die Weckzeit und ein Fenster bis 40 Minuten. Im Fenster beginnt der Ton leise und wird bis zur Weckzeit voll laut. Oder ganz ohne Anlauf, genau zur Weckzeit.
 • Schlummern zwischen 5 und 15 Minuten, aber nie kürzer als bis zu Ihrer Weckzeit.
-• So klappt es: abends auf die Sonne tippen, dann steht „Wecker gestellt“ da. Im Bett tippen Sie auf „Jetzt hinlegen“; vergessen Sie das, klingelt er trotzdem. Tintono offen lassen und das iPhone ans Ladekabel. Sperren dürfen Sie es. Falls Tintono doch beendet wurde, klingelt ab iOS 26 mit Ihrer Erlaubnis eine Minute nach der Weckzeit ein Ersatzwecker des iPhones. Auf älteren iPhones kommen nur Mitteilungen mit kurzem Ton, die bei stummem iPhone still bleiben.
+• So klappt es: abends auf die Sonne tippen, dann steht „Wecker gestellt“ da. Im Bett tippen Sie auf „Bettzeit merken“; vergessen Sie das, klingelt er trotzdem. Tintono offen lassen und das iPhone ans Ladekabel. Sperren dürfen Sie es. Falls Tintono doch beendet wurde, klingelt ab iOS 26 mit Ihrer Erlaubnis eine Minute nach der Weckzeit ein Ersatzwecker des iPhones. Auf älteren iPhones kommen nur Mitteilungen mit kurzem Ton, die bei stummem iPhone still bleiben.
 
 MORGENS
 • Wie haben Sie geschlafen? Gefühl von 1 bis 5, wie lange das Einschlafen gedauert hat, wie oft Sie nachts wach waren und eine Notiz. In wenigen Sekunden erledigt.
-• Die Zeiten fürs Zubettgehen und Aufstehen kommen von „Jetzt hinlegen“ und „Aufstehen“. Sie können sie ändern.
+• Die Zeiten fürs Zubettgehen und Aufstehen kommen von „Bettzeit merken“ und „Aufstehen“. Sie können sie ändern.
 • Eine Nacht vergessen? Einfach nachtragen.
 
 TAGEBUCH UND VERLAUF
@@ -84,7 +84,7 @@ Nutzungsbedingungen (Apple-Standard): https://www.apple.com/legal/internet-servi
 
 **Stichwörter (94 Bytes):** wecker,schlafprotokoll,einschlafen,aufwachen,schlummern,schlafenszeit,arzttermin,schichtarbeit
 
-**Neu in dieser Version (172):** Die erste Version von Tintono: „Jetzt hinlegen“ mit Abend-Notizen, sanfter Wecker, Morgen-Eintrag in Sekunden, Tagebuch, Verlauf und Schlafprotokoll als PDF. In 8 Sprachen.
+**Neu in dieser Version (173):** Die erste Version von Tintono: „Bettzeit merken“ mit Abend-Notizen, sanfter Wecker, Morgen-Eintrag in Sekunden, Tagebuch, Verlauf und Schlafprotokoll als PDF. In 8 Sprachen.
 
 ## English (en-GB)
 
@@ -92,14 +92,14 @@ Nutzungsbedingungen (Apple-Standard): https://www.apple.com/legal/internet-servi
 
 **Untertitel (28):** Gentle alarm & morning notes
 
-**Werbetext (148):** Tap “Going to bed” in the evening, wake to bells that slowly get louder, then note how you slept in seconds. Nothing is measured, no account needed.
+**Werbetext (148):** Tap “Save bedtime” in the evening, wake to bells that slowly get louder, then note how you slept in seconds. Nothing is measured, no account needed.
 
 **Beschreibung (3743):**
 
-Tintono is a sleep diary with a gentle alarm. In the evening you tap “Going to bed”; in the morning a bell sound wakes you, slowly getting louder. Then you note how you slept in a few seconds. Tintono measures nothing – it only shows what you enter yourself. Everything stays on your iPhone.
+Tintono is a sleep diary with a gentle alarm. In the evening you tap “Save bedtime”; in the morning a bell sound wakes you, slowly getting louder. Then you note how you slept in a few seconds. Tintono measures nothing – it only shows what you enter yourself. Everything stays on your iPhone.
 
 IN THE EVENING
-• “Going to bed” with one tap on the start page.
+• “Save bedtime” with one tap on the start page.
 • If you like, note how your evening was: coffee, alcohol, exercise, stress, a late meal, screen time. You can always skip it.
 • A bedtime reminder that fits the sleep plan you set up with a few questions.
 • Rather go without an alarm? Choose “Night without alarm”.
@@ -108,11 +108,11 @@ IN THE EVENING
 GENTLE ALARM
 • Pick your latest wake-up time and a window of up to 40 minutes. Within the window, the “Morning bells” sound starts quietly and reaches full volume at your alarm time. Or skip the window and wake exactly on time.
 • Snooze for 5 to 15 minutes, but never ending before your alarm time.
-• How it works: tap the sun in the evening; the screen then says “Alarm set”. Tap “Going to bed” when you lie down; if you forget, it still rings. Keep Tintono open and your iPhone on the charger. Locking it is fine. If Tintono was closed after all, from iOS 26 a backup alarm of the iPhone rings one minute after your alarm time, with your permission. On older iPhones only notifications with a short sound arrive, and they stay silent if the iPhone is on silent.
+• How it works: tap the sun in the evening; the screen then says “Alarm set”. Tap “Save bedtime” when you lie down; if you forget, it still rings. Keep Tintono open and your iPhone on the charger. Locking it is fine. If Tintono was closed after all, from iOS 26 a backup alarm of the iPhone rings one minute after your alarm time, with your permission. On older iPhones only notifications with a short sound arrive, and they stay silent if the iPhone is on silent.
 
 IN THE MORNING
 • How did you sleep? Rate it from 1 to 5, note how long it took to fall asleep, how often you woke up, and add a note. Done in seconds.
-• Bedtime and wake-up time come from “Going to bed” and “Get up”. You can change them.
+• Bedtime and wake-up time come from “Save bedtime” and “Get up”. You can change them.
 • Forgot a night? Simply add it later.
 
 DIARY AND HISTORY
@@ -142,7 +142,7 @@ Terms of use (Apple standard): https://www.apple.com/legal/internet-services/itu
 
 **Stichwörter (99 Bytes):** bedtime,wake up,snooze,clock,log,doctor,shift work,routine,wind down,night,rest,habits,caffeine,pdf
 
-**Neu in dieser Version (160):** The first version of Tintono: “Going to bed” with evening notes, a gentle alarm, a morning entry in seconds, diary, history and a PDF sleep log. In 8 languages.
+**Neu in dieser Version (160):** The first version of Tintono: “Save bedtime” with evening notes, a gentle alarm, a morning entry in seconds, diary, history and a PDF sleep log. In 8 languages.
 
 ## Français (fr-FR)
 
@@ -150,15 +150,15 @@ Terms of use (Apple standard): https://www.apple.com/legal/internet-services/itu
 
 **Untertitel (27):** Réveil doux, notes du matin
 
-**Werbetext (153):** Le soir, « Je me couche ». Le matin, des cloches dont le son monte doucement. Puis notez votre nuit en quelques secondes. Rien n’est mesuré, sans compte.
+**Werbetext (165):** Le soir, « Noter l’heure du coucher ». Le matin, des cloches dont le son monte doucement. Puis notez votre nuit en quelques secondes. Rien n’est mesuré, sans compte.
 
-**Beschreibung (3995):**
+**Beschreibung (3994):**
 
-Tintono est un journal du sommeil avec un réveil en douceur. Le soir, vous touchez « Je me couche » ; le matin, un son de cloches vous réveille en montant doucement. Ensuite, vous notez en quelques secondes comment vous avez dormi. Tintono ne mesure rien : il affiche seulement ce que vous saisissez. Tout reste sur votre iPhone.
+Tintono est un journal du sommeil avec un réveil en douceur. Le soir, vous réglez le réveil ; le matin, un son de cloches vous réveille en montant doucement. Ensuite, vous notez en quelques secondes comment vous avez dormi. Tintono ne mesure rien : il affiche seulement ce que vous saisissez. Tout reste sur votre iPhone.
 
 LE SOIR
-• « Je me couche » d’un geste sur la page d’accueil.
-• Si vous le souhaitez, notez votre soirée : café, alcool, sport, stress, repas tardif, écrans. Vous pouvez toujours passer cette étape.
+• Heure du coucher notée d’un geste sur la page d’accueil.
+• Si vous le souhaitez, notez votre soirée : café, alcool, sport, stress, repas tardif, écrans. C’est facultatif.
 • Un rappel du coucher, adapté au plan de sommeil établi en quelques questions.
 • Sans réveil ? Choisissez « Nuit sans réveil ».
 • Le soir, Tintono s’assombrit tout seul (réglable sous « Moi »).
@@ -166,11 +166,11 @@ LE SOIR
 RÉVEIL EN DOUCEUR
 • Choisissez l’heure de réveil au plus tard et une fenêtre de 0 à 40 minutes. Dans cette fenêtre, le son « Cloches du matin » démarre tout bas et atteint son plein volume à l’heure du réveil. Ou sans montée progressive, pile à l’heure.
 • Répétition de 5 à 15 minutes, jamais avant l’heure du réveil.
-• Touchez le soleil : « Réveil réglé ». Au coucher, touchez « Je me couche ». Laissez Tintono ouvert et l’iPhone en charge. Vous pouvez le verrouiller. Si Tintono a quand même été fermé, un réveil de secours de l’iPhone sonne une minute après l’heure prévue à partir d’iOS 26, avec votre autorisation. Sur les iPhone plus anciens, seules des notifications au son bref arrivent ; elles restent muettes si l’iPhone est en silencieux.
+• Touchez le soleil : « Réveil réglé ». Au coucher, touchez « Noter l’heure du coucher ». Laissez Tintono ouvert et l’iPhone en charge. Vous pouvez le verrouiller. Si Tintono a quand même été fermé, un réveil de secours de l’iPhone sonne une minute après l’heure prévue à partir d’iOS 26, avec votre autorisation. Sur les iPhone plus anciens, seules des notifications au son bref arrivent ; elles restent muettes si l’iPhone est en silencieux.
 
 LE MATIN
 • Comment avez-vous dormi ? Une note de 1 à 5, le temps d’endormissement, le nombre de réveils dans la nuit et une remarque. C’est fait en quelques secondes.
-• Les heures de coucher et de lever viennent de « Je me couche » et « Se lever ». Vous pouvez les modifier.
+• Les heures de coucher et de lever viennent de « Noter l’heure du coucher » et « Se lever ». Vous pouvez les modifier.
 • Une nuit oubliée ? Ajoutez-la après coup.
 
 JOURNAL ET HISTORIQUE
@@ -200,7 +200,7 @@ Conditions d’utilisation (standard Apple) : https://www.apple.com/legal/intern
 
 **Stichwörter (95 Bytes):** dormir,coucher,endormissement,alarme,relevé,médecin,nuit,routine,travail posté,habitudes,pdf
 
-**Neu in dieser Version (189):** La première version de Tintono : « Je me couche » avec notes du soir, réveil en douceur, saisie du matin en quelques secondes, journal, historique et relevé du sommeil en PDF. En 8 langues.
+**Neu in dieser Version (201):** La première version de Tintono : « Noter l’heure du coucher » avec notes du soir, réveil en douceur, saisie du matin en quelques secondes, journal, historique et relevé du sommeil en PDF. En 8 langues.
 
 ## Español (es-ES)
 
@@ -208,14 +208,14 @@ Conditions d’utilisation (standard Apple) : https://www.apple.com/legal/intern
 
 **Untertitel (29):** Alarma suave, notas matinales
 
-**Werbetext (149):** Por la noche, «Me acuesto». Por la mañana, unas campanas que suben poco a poco. Luego anota en segundos qué tal dormiste. Sin mediciones, sin cuenta.
+**Werbetext (161):** Por la noche, «Guardar hora de dormir». Por la mañana, unas campanas que suben poco a poco. Luego anota en segundos qué tal dormiste. Sin mediciones, sin cuenta.
 
-**Beschreibung (3835):**
+**Beschreibung (3883):**
 
-Tintono es un diario de sueño con una alarma suave. Por la noche tocas «Me acuesto»; por la mañana te despierta un sonido de campanas que sube poco a poco. Después anotas en pocos segundos qué tal has dormido. Tintono no mide nada: solo muestra lo que tú anotas. Todo se queda en tu iPhone.
+Tintono es un diario de sueño con una alarma suave. Por la noche tocas «Guardar hora de dormir»; por la mañana te despierta un sonido de campanas que sube poco a poco. Después anotas en pocos segundos qué tal has dormido. Tintono no mide nada: solo muestra lo que tú anotas. Todo se queda en tu iPhone.
 
 POR LA NOCHE
-• «Me acuesto» con un toque en la página de inicio.
+• «Guardar hora de dormir» con un toque en la página de inicio.
 • Si quieres, anota cómo fue la tarde: café, alcohol, ejercicio, estrés, cenar tarde, pantallas. Siempre puedes saltártelo.
 • Un recordatorio para acostarte, según el plan de sueño que creas con unas pocas preguntas.
 • ¿Prefieres sin alarma? Elige «Noche sin alarma».
@@ -224,11 +224,11 @@ POR LA NOCHE
 ALARMA SUAVE
 • Elige la hora máxima para despertarte y una ventana de 0 a 40 minutos. Dentro de la ventana, el sonido «Campanas matinales» empieza muy bajo y llega al volumen máximo a la hora de la alarma. O sin subida, justo a la hora.
 • Posponer de 5 a 15 minutos, pero nunca antes de tu hora.
-• Para que funcione: por la noche toca el sol; la pantalla dice «Alarma puesta». Al acostarte toca «Me acuesto»; si se te olvida, suena igual. Deja Tintono abierto y el iPhone cargando. Puedes bloquearlo. Si Tintono se cerró de todos modos, a partir de iOS 26 suena una alarma de reserva del iPhone un minuto después de tu hora, con tu permiso. En iPhone más antiguos solo llegan notificaciones con un sonido corto, que no suenan si el iPhone está en silencio.
+• Para que funcione: por la noche toca el sol; la pantalla dice «Alarma puesta». Al acostarte toca «Guardar hora de dormir»; si se te olvida, suena igual. Deja Tintono abierto y el iPhone cargando. Puedes bloquearlo. Si Tintono se cerró de todos modos, a partir de iOS 26 suena una alarma de reserva del iPhone un minuto después de tu hora, con tu permiso. En iPhone más antiguos solo llegan notificaciones con un sonido corto, que no suenan si el iPhone está en silencio.
 
 POR LA MAÑANA
 • ¿Qué tal has dormido? Valóralo del 1 al 5, indica cuánto tardaste en dormirte, cuántas veces te despertaste y añade una nota. Listo en segundos.
-• Las horas de acostarte y levantarte salen de «Me acuesto» y «Levantarse». Puedes cambiarlas.
+• Las horas de acostarte y levantarte salen de «Guardar hora de dormir» y «Levantarse». Puedes cambiarlas.
 • ¿Se te olvidó una noche? Añádela después.
 
 DIARIO E HISTORIAL
@@ -258,7 +258,7 @@ Condiciones de uso (estándar de Apple): https://www.apple.com/legal/internet-se
 
 **Stichwörter (97 Bytes):** dormir,despertador,acostarse,despertar,descanso,registro,médico,noche,rutina,turnos,hábitos,pdf
 
-**Neu in dieser Version (175):** La primera versión de Tintono: «Me acuesto» con notas de la noche, alarma suave, registro de la mañana en segundos, diario, historial y registro de sueño en PDF. En 8 idiomas.
+**Neu in dieser Version (187):** La primera versión de Tintono: «Guardar hora de dormir» con notas de la noche, alarma suave, registro de la mañana en segundos, diario, historial y registro de sueño en PDF. En 8 idiomas.
 
 ## Italiano (it)
 
@@ -266,14 +266,14 @@ Condiciones de uso (estándar de Apple): https://www.apple.com/legal/internet-se
 
 **Untertitel (29):** Sveglia dolce, note mattutine
 
-**Werbetext (155):** La sera «Vado a letto», al mattino campane che salgono piano piano. Poi annoti in pochi secondi com’è andata la notte. Nessuna misurazione, nessun account.
+**Werbetext (165):** La sera «Segna l’ora di dormire», al mattino campane che salgono piano piano. Poi annoti in pochi secondi com’è andata la notte. Nessuna misurazione, nessun account.
 
-**Beschreibung (3895):**
+**Beschreibung (3935):**
 
-Tintono è un diario del sonno con una sveglia dolce. La sera tocchi «Vado a letto»; al mattino ti sveglia un suono di campane che sale piano piano. Poi annoti in pochi secondi come hai dormito. Tintono non misura nulla: mostra solo ciò che inserisci tu. Tutto resta sul tuo iPhone.
+Tintono è un diario del sonno con una sveglia dolce. La sera tocchi «Segna l’ora di dormire»; al mattino ti sveglia un suono di campane che sale piano piano. Poi annoti in pochi secondi come hai dormito. Tintono non misura nulla: mostra solo ciò che inserisci tu. Tutto resta sul tuo iPhone.
 
 LA SERA
-• «Vado a letto» con un tocco nella pagina iniziale.
+• «Segna l’ora di dormire» con un tocco nella pagina iniziale.
 • Se vuoi, annota com’è andata la serata: caffè, alcol, sport, stress, pasto tardivo, schermi. Puoi sempre saltare.
 • Un promemoria per andare a letto, in linea con il piano del sonno creato con poche domande.
 • Preferisci senza sveglia? Scegli «Notte senza sveglia».
@@ -282,11 +282,11 @@ LA SERA
 SVEGLIA DOLCE
 • Scegli l’orario di sveglia più tardo e una finestra di 0 a 40 minuti. Nella finestra il suono «Campane del mattino» parte piano e arriva al volume pieno all’ora della sveglia. Oppure senza crescendo, esattamente all’ora.
 • Posticipa da 5 a 15 minuti, ma mai prima della tua ora.
-• Perché funzioni: la sera tocca il sole; sullo schermo compare «Sveglia impostata». Quando ti corichi tocca «Vado a letto»; se lo dimentichi, suona lo stesso. Lascia Tintono aperto e l’iPhone in carica. Puoi bloccarlo. Se Tintono viene chiuso comunque, da iOS 26 un minuto dopo la tua ora suona una sveglia di riserva dell’iPhone, con la tua autorizzazione. Sugli iPhone meno recenti arrivano solo notifiche con un suono breve, che restano mute se l’iPhone è in modalità silenziosa.
+• Perché funzioni: la sera tocca il sole; sullo schermo compare «Sveglia impostata». Quando ti corichi tocca «Segna l’ora di dormire»; se lo dimentichi, suona lo stesso. Lascia Tintono aperto e l’iPhone in carica. Puoi bloccarlo. Se Tintono viene chiuso comunque, da iOS 26 un minuto dopo la tua ora suona una sveglia di riserva dell’iPhone, con la tua autorizzazione. Sugli iPhone meno recenti arrivano solo notifiche con un suono breve, che restano mute se l’iPhone è in modalità silenziosa.
 
 AL MATTINO
 • Come hai dormito? Un voto da 1 a 5, quanto ci hai messo ad addormentarti, quante volte ti sei svegliato e una nota. Fatto in pochi secondi.
-• Gli orari in cui sei andato a letto e ti sei alzato arrivano da «Vado a letto» e «Alzarsi». Puoi modificarli.
+• Gli orari in cui sei andato a letto e ti sei alzato arrivano da «Segna l’ora di dormire» e «Alzarsi». Puoi modificarli.
 • Hai dimenticato una notte? Aggiungila dopo.
 
 DIARIO E STORICO
@@ -316,7 +316,7 @@ Condizioni d’uso (standard Apple): https://www.apple.com/legal/internet-servic
 
 **Stichwörter (96 Bytes):** dormire,addormentarsi,risveglio,allarme,registro,medico,notte,riposo,routine,turni,abitudini,pdf
 
-**Neu in dieser Version (180):** La prima versione di Tintono: «Vado a letto» con note della sera, sveglia dolce, annotazione del mattino in pochi secondi, diario, storico e registro del sonno in PDF. In 8 lingue.
+**Neu in dieser Version (190):** La prima versione di Tintono: «Segna l’ora di dormire» con note della sera, sveglia dolce, annotazione del mattino in pochi secondi, diario, storico e registro del sonno in PDF. In 8 lingue.
 
 ## Português (pt-PT)
 
@@ -324,14 +324,14 @@ Condizioni d’uso (standard Apple): https://www.apple.com/legal/internet-servic
 
 **Untertitel (29):** Alarme suave e notas da manhã
 
-**Werbetext (122):** À noite, «Vou dormir». De manhã, sinos que sobem devagar. Depois registe em segundos como dormiu. Sem medições, sem conta.
+**Werbetext (134):** À noite, «Guardar hora de deitar». De manhã, sinos que sobem devagar. Depois registe em segundos como dormiu. Sem medições, sem conta.
 
-**Beschreibung (3684):**
+**Beschreibung (3732):**
 
-O Tintono é um diário do sono com um alarme suave. À noite toca em «Vou dormir»; de manhã acorda com um som de sinos que vai subindo devagar. Depois regista em poucos segundos como dormiu. O Tintono não mede nada: mostra apenas o que regista. Tudo fica no seu iPhone.
+O Tintono é um diário do sono com um alarme suave. À noite toca em «Guardar hora de deitar»; de manhã acorda com um som de sinos que vai subindo devagar. Depois regista em poucos segundos como dormiu. O Tintono não mede nada: mostra apenas o que regista. Tudo fica no seu iPhone.
 
 À NOITE
-• «Vou dormir» com um toque na página inicial.
+• «Guardar hora de deitar» com um toque na página inicial.
 • Se quiser, registe como foi o fim do dia: café, álcool, exercício, stress, refeição tardia, ecrãs. Pode sempre saltar este passo.
 • Um lembrete para deitar, de acordo com o plano de sono criado com poucas perguntas.
 • Prefere sem alarme? Escolha «Noite sem alarme».
@@ -340,11 +340,11 @@ O Tintono é um diário do sono com um alarme suave. À noite toca em «Vou dorm
 ALARME SUAVE
 • Escolha a hora limite para acordar e uma janela de 0 a 40 minutos. Dentro da janela, o som «Sinos da manhã» começa baixinho e chega ao volume máximo à hora do alarme. Ou sem subida, exatamente à hora.
 • Adiar de 5 a 15 minutos, mas nunca antes da sua hora.
-• Para funcionar: à noite, toque no sol; o ecrã mostra «Alarme definido». Ao deitar-se, toque em «Vou dormir»; se se esquecer, toca na mesma. Deixe o Tintono aberto e o iPhone a carregar. Pode bloqueá-lo. Se o Tintono tiver sido fechado, a partir do iOS 26 toca um alarme de reserva do iPhone um minuto depois da sua hora, com a sua autorização. Em iPhones mais antigos chegam apenas notificações com um som curto, que ficam em silêncio se o iPhone estiver no modo silencioso.
+• Para funcionar: à noite, toque no sol; o ecrã mostra «Alarme definido». Ao deitar-se, toque em «Guardar hora de deitar»; se se esquecer, toca na mesma. Deixe o Tintono aberto e o iPhone a carregar. Pode bloqueá-lo. Se o Tintono tiver sido fechado, a partir do iOS 26 toca um alarme de reserva do iPhone um minuto depois da sua hora, com a sua autorização. Em iPhones mais antigos chegam apenas notificações com um som curto, que ficam em silêncio se o iPhone estiver no modo silencioso.
 
 DE MANHÃ
 • Como dormiu? Uma nota de 1 a 5, quanto tempo demorou a adormecer, quantas vezes acordou e uma nota escrita. Fica feito em segundos.
-• As horas de deitar e de levantar vêm de «Vou dormir» e «Levantar». Pode alterá-las.
+• As horas de deitar e de levantar vêm de «Guardar hora de deitar» e «Levantar». Pode alterá-las.
 • Esqueceu-se de uma noite? Adicione-a depois.
 
 DIÁRIO E HISTÓRICO
@@ -374,7 +374,7 @@ Termos de utilização (padrão Apple): https://www.apple.com/legal/internet-ser
 
 **Stichwörter (94 Bytes):** dormir,despertador,adormecer,acordar,registo,médico,noite,descanso,rotina,turnos,hábitos,pdf
 
-**Neu in dieser Version (169):** A primeira versão do Tintono: «Vou dormir» com notas do fim do dia, alarme suave, registo da manhã em segundos, diário, histórico e registo do sono em PDF. Em 8 idiomas.
+**Neu in dieser Version (181):** A primeira versão do Tintono: «Guardar hora de deitar» com notas do fim do dia, alarme suave, registo da manhã em segundos, diário, histórico e registo do sono em PDF. Em 8 idiomas.
 
 ## Nederlands (nl-NL)
 
@@ -382,14 +382,14 @@ Termos de utilização (padrão Apple): https://www.apple.com/legal/internet-ser
 
 **Untertitel (29):** Zachte wekker, ochtendnotitie
 
-**Werbetext (153):** ’s Avonds „Nu naar bed”, ’s ochtends klokjes die langzaam luider worden. Daarna noteer je in een paar seconden hoe je sliep. Niets gemeten, geen account.
+**Werbetext (159):** ’s Avonds „Bedtijd onthouden”, ’s ochtends klokjes die langzaam luider worden. Daarna noteer je in een paar seconden hoe je sliep. Niets gemeten, geen account.
 
-**Beschreibung (3726):**
+**Beschreibung (3750):**
 
-Tintono is een slaapdagboek met een zachte wekker. ’s Avonds tik je op „Nu naar bed”, ’s ochtends word je gewekt door klokjes die langzaam luider worden. Daarna noteer je in een paar seconden hoe je hebt geslapen. Tintono meet niets: het laat alleen zien wat je zelf invult. Alles blijft op je iPhone.
+Tintono is een slaapdagboek met een zachte wekker. ’s Avonds tik je op „Bedtijd onthouden”, ’s ochtends word je gewekt door klokjes die langzaam luider worden. Daarna noteer je in een paar seconden hoe je hebt geslapen. Tintono meet niets: het laat alleen zien wat je zelf invult. Alles blijft op je iPhone.
 
 ’S AVONDS
-• „Nu naar bed” met één tik op de startpagina.
+• „Bedtijd onthouden” met één tik op de startpagina.
 • Als je wilt, noteer je hoe je avond was: koffie, alcohol, sport, stress, laat gegeten, scherm. Overslaan kan altijd.
 • Een bedtijdherinnering die past bij het slaapplan dat je met een paar vragen maakt.
 • Liever zonder wekker? Kies „Nacht zonder wekker”.
@@ -398,11 +398,11 @@ Tintono is een slaapdagboek met een zachte wekker. ’s Avonds tik je op „Nu n
 ZACHTE WEKKER
 • Kies je uiterste wektijd en een venster van 0 tot 40 minuten. In dat venster begint het geluid „Ochtendklokjes” zacht en is het op je wektijd op vol volume. Of zonder aanloop, precies op tijd.
 • Sluimeren van 5 tot 15 minuten, maar nooit korter dan tot je wektijd.
-• Zo werkt het: tik ’s avonds op de zon, dan staat er „Wekker gezet”. Tik bij het slapengaan op „Nu naar bed”; vergeet je dat, dan gaat hij toch af. Laat Tintono open en je iPhone aan de oplader. Vergrendelen mag. Is Tintono toch gesloten, dan gaat vanaf iOS 26 met je toestemming een minuut na je wektijd een reservewekker van de iPhone af. Op oudere iPhones krijg je alleen meldingen met een kort geluid, en die blijven stil als je iPhone op stil staat.
+• Zo werkt het: tik ’s avonds op de zon, dan staat er „Wekker gezet”. Tik bij het slapengaan op „Bedtijd onthouden”; vergeet je dat, dan gaat hij toch af. Laat Tintono open en je iPhone aan de oplader. Vergrendelen mag. Is Tintono toch gesloten, dan gaat vanaf iOS 26 met je toestemming een minuut na je wektijd een reservewekker van de iPhone af. Op oudere iPhones krijg je alleen meldingen met een kort geluid, en die blijven stil als je iPhone op stil staat.
 
 ’S OCHTENDS
 • Hoe heb je geslapen? Een cijfer van 1 tot 5, hoe lang het inslapen duurde, hoe vaak je wakker werd en een notitie. Klaar in een paar seconden.
-• Je bedtijd en opstatijd komen van „Nu naar bed” en „Opstaan”. Je kunt ze aanpassen.
+• Je bedtijd en opstatijd komen van „Bedtijd onthouden” en „Opstaan”. Je kunt ze aanpassen.
 • Een nacht vergeten? Voeg hem later toe.
 
 DAGBOEK EN VERLOOP
@@ -432,7 +432,7 @@ Gebruiksvoorwaarden (standaard van Apple): https://www.apple.com/legal/internet-
 
 **Stichwörter (98 Bytes):** slapen,slaap,inslapen,opstaan,wakker,bedtijd,slaaplog,dagboek,huisarts,ploegendienst,sluimeren,pdf
 
-**Neu in dieser Version (158):** De eerste versie van Tintono: „Nu naar bed” met avondnotities, een zachte wekker, ochtendinvoer in seconden, dagboek, verloop en slaaplog als pdf. In 8 talen.
+**Neu in dieser Version (164):** De eerste versie van Tintono: „Bedtijd onthouden” met avondnotities, een zachte wekker, ochtendinvoer in seconden, dagboek, verloop en slaaplog als pdf. In 8 talen.
 
 ## Polski (pl)
 
@@ -440,14 +440,14 @@ Gebruiksvoorwaarden (standaard van Apple): https://www.apple.com/legal/internet-
 
 **Untertitel (28):** Łagodny budzik, notatki rano
 
-**Werbetext (145):** Wieczorem „Idę spać”, rano dzwonki, które powoli stają się głośniejsze. Potem w kilka sekund zapisujesz, jak minęła noc. Bez pomiarów, bez konta.
+**Werbetext (152):** Wieczorem „Zapisz porę snu”, rano dzwonki, które powoli stają się głośniejsze. Potem w kilka sekund zapisujesz, jak minęła noc. Bez pomiarów, bez konta.
 
-**Beschreibung (3798):**
+**Beschreibung (3826):**
 
-Tintono to dziennik snu z łagodnym budzikiem. Wieczorem stukasz „Idę spać”, a rano budzi cię dźwięk dzwonków, który powoli staje się głośniejszy. Potem w kilka sekund zapisujesz, jak spałeś. Tintono niczego nie mierzy: pokazuje tylko to, co sam wpiszesz. Wszystko zostaje na twoim iPhonie.
+Tintono to dziennik snu z łagodnym budzikiem. Wieczorem stukasz „Zapisz porę snu”, a rano budzi cię dźwięk dzwonków, który powoli staje się głośniejszy. Potem w kilka sekund zapisujesz, jak spałeś. Tintono niczego nie mierzy: pokazuje tylko to, co sam wpiszesz. Wszystko zostaje na twoim iPhonie.
 
 WIECZOREM
-• „Idę spać” jednym stuknięciem na stronie głównej.
+• „Zapisz porę snu” jednym stuknięciem na stronie głównej.
 • Jeśli chcesz, zapisz, jak minął wieczór: kawa, alkohol, sport, stres, późny posiłek, ekrany. Zawsze możesz to pominąć.
 • Przypomnienie o pójściu spać, dopasowane do planu snu ustalonego w kilku pytaniach.
 • Wolisz bez budzika? Wybierz „Noc bez budzika”.
@@ -456,11 +456,11 @@ WIECZOREM
 ŁAGODNY BUDZIK
 • Wybierz najpóźniejszą godzinę pobudki i okno od 0 do 40 minut. W tym oknie dźwięk „Poranne dzwonki” zaczyna się cicho i o godzinie budzika osiąga pełną głośność. Albo bez narastania, dokładnie o czasie.
 • Drzemka od 5 do 15 minut, ale nigdy krócej niż do pory pobudki.
-• Żeby to działało: wieczorem stuknij słońce, a na ekranie pojawi się „Budzik ustawiony”. Gdy się kładziesz, stuknij „Idę spać”; jeśli zapomnisz, i tak zadzwoni. Zostaw Tintono otwarte, a iPhone’a na ładowarce. Możesz go zablokować. Jeśli Tintono zostało jednak zamknięte, od iOS 26 za twoją zgodą minutę po porze pobudki zadzwoni budzik zapasowy iPhone’a. Na starszych iPhone’ach przyjdą tylko powiadomienia z krótkim dźwiękiem, które przy wyciszonym iPhonie pozostają nieme.
+• Żeby to działało: wieczorem stuknij słońce, a na ekranie pojawi się „Budzik ustawiony”. Gdy się kładziesz, stuknij „Zapisz porę snu”; jeśli zapomnisz, i tak zadzwoni. Zostaw Tintono otwarte, a iPhone’a na ładowarce. Możesz go zablokować. Jeśli Tintono zostało jednak zamknięte, od iOS 26 za twoją zgodą minutę po porze pobudki zadzwoni budzik zapasowy iPhone’a. Na starszych iPhone’ach przyjdą tylko powiadomienia z krótkim dźwiękiem, które przy wyciszonym iPhonie pozostają nieme.
 
 RANO
 • Jak spałeś? Ocena od 1 do 5, ile trwało zasypianie, ile razy się budziłeś i notatka. Gotowe w kilka sekund.
-• Godziny pójścia spać i wstania biorą się z „Idę spać” i „Wstaję”. Możesz je zmienić.
+• Godziny pójścia spać i wstania biorą się z „Zapisz porę snu” i „Wstaję”. Możesz je zmienić.
 • Zapomniałeś o jakiejś nocy? Dodaj ją później.
 
 DZIENNIK I HISTORIA
@@ -490,7 +490,7 @@ Warunki korzystania (standard Apple): https://www.apple.com/legal/internet-servi
 
 **Stichwörter (93 Bytes):** sen,spanie,zasypianie,pobudka,drzemka,lekarz,noc,dzienniczek,zapis,wieczór,nawyki,zmiany,pdf
 
-**Neu in dieser Version (159):** Pierwsza wersja Tintono: „Idę spać” z notatkami z wieczoru, łagodny budzik, poranny wpis w kilka sekund, dziennik, historia i zapis snu jako PDF. W 8 językach.
+**Neu in dieser Version (166):** Pierwsza wersja Tintono: „Zapisz porę snu” z notatkami z wieczoru, łagodny budzik, poranny wpis w kilka sekund, dziennik, historia i zapis snu jako PDF. W 8 językach.
 
 ## Einmal für alle Sprachen
 
