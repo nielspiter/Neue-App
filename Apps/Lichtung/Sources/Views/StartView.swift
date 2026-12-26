@@ -170,7 +170,7 @@ struct StartView: View {
         if let shown {
             Button { open(shown) } label: {
                 VStack(spacing: 0) {
-                    NextPicture(parts: NextPicture.parts(shown, report), height: typeSize.isAccessibilitySize ? 150 : LStyle.fitted(144, least: 116))
+                    NextPicture(parts: NextPicture.parts(shown, report), height: typeSize.isAccessibilitySize ? 150 : LStyle.fitted(132, least: 108))
                         // Neuer Bereich, neue Bilder: nie kurz das alte Bild unter dem neuen Namen.
                         .id(shown)
                     row(shown, report, isNext: true)
@@ -211,7 +211,7 @@ struct StartView: View {
         .accessibilityElement(children: .combine)
         .accessibilityHint(AreaText.detail(.videos, report))
         .accessibilityIdentifier("start.area.videos")
-        .padding(.top, 14)
+        .padding(.top, 8)
     }
 
     /// Die gezählten Bereiche außer dem nächsten Schritt, der größte zuerst.
@@ -341,7 +341,7 @@ struct StartView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("start.empty.kept")).lFont(.strong).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
                 LazyVGrid(columns: columns, spacing: 4) {
-                    ForEach(photos) { Tile(item: $0).frame(maxWidth: .infinity).frame(height: LStyle.fitted(76, least: 58)) }
+                    ForEach(photos) { Tile(item: $0).frame(maxWidth: .infinity).frame(height: LStyle.fitted(70, least: 54)) }
                 }
                 .accessibilityHidden(true)
             }
