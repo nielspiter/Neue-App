@@ -510,7 +510,7 @@ enum Beispielbild {
         if drin(DietCheck.meatFish) { return nil }
         if imTitel(["gebratener reis", "reispfanne", "fried rice"]) {
             if ei { return "beispiel-reis" }
-            // Auf dem Bild ohne Ei liegen Mais, Zucchini und Karotten; zwei davon müssen im Rezept stehen.
+            // Auf dem Bild ohne Ei liegen Mais, Zucchini, Karotten und Paprika; zwei der ersten drei müssen im Rezept stehen.
             let gemuese: [[String]] = [["mais", "corn"], ["zucchini"], ["möhre", "karotte", "carrot"]]
             return gemuese.filter { drin($0) }.count >= 2 ? "beispiel-reis-gemuese" : nil
         }
