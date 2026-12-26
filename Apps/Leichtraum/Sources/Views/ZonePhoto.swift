@@ -713,8 +713,8 @@ struct BeforeAfterSlider: View {
     let kind: String
     /// Höhe bei 393 Punkt Breite. Auf der Seite des Raums flacher, damit die erste Aufgabe samt Zeit über der Leiste steht.
     var proportion: CGFloat = 446
-    /// Beginnt mit dem ganzen Nachher-Foto: Erst der Erfolg, dann zieht man das Vorher vom linken Rand herein.
-    @State private var split: CGFloat = 0
+    /// Beginnt in der Mitte: links ganz vorher, rechts ganz nachher, die Linie läuft im Beispiel durch kein Ding.
+    @State private var split: CGFloat = Demo.split
 
     var body: some View {
         Color.clear
