@@ -217,7 +217,8 @@ struct SmileStrip: View {
 
     private func caption(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(text).font(isSmall ? .subheadline.weight(.semibold) : .title3.weight(.semibold))
+            // Klein genug, dass „28. Nov.“ und „Späteres Foto“ vor der Blattkante enden.
+            Text(text).font(isSmall ? .footnote.weight(.semibold) : .title3.weight(.semibold))
             if let note { Text(note).font(.footnote.weight(.medium)) }
         }
         .lineLimit(2)
