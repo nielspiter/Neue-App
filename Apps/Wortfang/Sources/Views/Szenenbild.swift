@@ -160,6 +160,7 @@ enum Schilder {
                     for j in uebrige { verdeckt += deckt(platz, schutzfelder[j]) }
                     for feld in andere { verdeckt += deckt(platz, feld) }
                     var kosten = hypot(linie.nach.x - punkt.x, linie.nach.y - punkt.y) + zuschlag + strafe + 90 * verdeckt
+                    if schleift(linie, platz) { kosten += 70 }
                     if belegt.contains(where: { kreuzt(linie, $0) }) || linien.contains(where: { kreuzt($0, platz) }) { kosten += 200 }
                     if linien.contains(where: { kreuzt($0, linie) }) { kosten += 200 }
                     if bester == nil || kosten < (bester?.kosten ?? 0) - 0.01 { bester = (kosten, platz, linie) }
@@ -175,6 +176,13 @@ enum Schilder {
             }
         }
         return (plaetze, summe)
+    }
+
+    /// Läuft die Linie flach an der Ober- oder Unterkante des Schilds seitlich hinaus? Das sieht aus wie ein Strich unter dem Wort.
+    private static func schleift(_ linie: Linie, _ platz: CGRect) -> Bool {
+        let quer = abs(linie.nach.x - linie.von.x), hoch = abs(linie.nach.y - linie.von.y)
+        guard quer > 24, quer > hoch * 2.5 else { return false }
+        return linie.von.y >= platz.maxY - 3 || linie.von.y <= platz.minY + 3
     }
 
     /// Überlappen sich zwei Flächen? Berühren zählt nicht.
