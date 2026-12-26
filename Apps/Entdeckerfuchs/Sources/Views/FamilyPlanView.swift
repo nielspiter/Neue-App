@@ -76,8 +76,10 @@ struct FamilyPlanView: View {
                     // Lange Sprachen: Erst wird die Wiese niedriger, damit alle Bedingungen über dem Knopf stehen.
                     ViewThatFits(in: .vertical) {
                         offerPage(k: 1)
+                        offerPage(k: 0.85)
                         offerPage(k: 0.7)
-                        rolling { offerPage(k: 0.7) }
+                        offerPage(k: 0.5)
+                        rolling { offerPage(k: 0.5) }
                     }
                 }
             }
@@ -117,7 +119,7 @@ struct FamilyPlanView: View {
     /// Alles über dem Kaufknopf. `k` staucht Überschrift und Wiese.
     private func offerPage(k: CGFloat) -> some View {
         VStack(spacing: 0) {
-            title(compact: k < 1)
+            title(compact: k < 0.8)
             scene(big: false, k: k)
             VStack(spacing: 14) {
                 plansRoom
@@ -199,7 +201,8 @@ struct FamilyPlanView: View {
     private var fine: some View {
         VStack(alignment: .leading, spacing: 8) {
             freeLine
-            if let offer = selected { fineText(fineParts(offer).joined(separator: " ")) }
+            // Jede Bedingung ist ein eigener Absatz: So findet man Abbuchung und Erinnerung auf einen Blick.
+            ForEach(selected.map(fineParts) ?? [], id: \.self) { part in fineText(part) }
         }
         .foregroundStyle(Color.foxInk)
         .multilineTextAlignment(.leading)
@@ -217,6 +220,7 @@ struct FamilyPlanView: View {
     private func fineText(_ text: String) -> some View {
         Text(text)
             .font(.fox(.footnote, .semibold))
+            .lineSpacing(2)
             .fixedSize(horizontal: false, vertical: true)
     }
 

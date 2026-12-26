@@ -102,7 +102,7 @@ struct AlbumView: View {
 
     private func row(_ find: Find) -> some View {
         HStack(spacing: 16) {
-            FindSticker(find: find, size: 68)
+            FindSticker(find: find, size: 68, standing: true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(find.name).font(.fox(.title3, .bold)).foregroundStyle(Color.foxInk)
                 Text(find.category.title).font(.fox(.subheadline)).foregroundStyle(Color.foxQuiet)
@@ -191,13 +191,11 @@ struct Rooms: View {
     /// Liegt über der ersten Reihe die Wiese (sonst eine Kammer mit dem Hinweis)?
     var startsBelowMeadow = true
 
-    private static let gap: CGFloat = 20
-
     var body: some View {
         let big = typeSize.isAccessibilitySize
         let grouped = Dictionary(grouping: finds, by: \.category)
         let plan = RoomPlan.make(counts: grouped.mapValues(\.count), singleColumn: big)
-        VStack(spacing: Self.gap) {
+        VStack(spacing: RoomTunnelShape.gap) {
             ForEach(Array(plan.rows.enumerated()), id: \.element.id) { index, row in
                 if index == plan.foxRow { foxChamber(isFirst: index == 0 && startsBelowMeadow) }
                 roomRow(row, grouped: grouped, isFirst: index == 0 && startsBelowMeadow && plan.foxRow > 0)
@@ -206,33 +204,28 @@ struct Rooms: View {
     }
 
     private func foxChamber(isFirst: Bool) -> some View {
-        FoxChamber().overlay { tunnel(isFirst: isFirst, isWide: true) }
+        FoxChamber().tunnelUp(seed: FoxChamber.seed, place: isFirst ? 0.6 : 0.25, width: isFirst ? 50 : 42, fromChamber: !isFirst)
     }
 
     private func roomRow(_ row: RoomPlan.Row, grouped: [FindCategory: [Find]], isFirst: Bool) -> some View {
         let isEmpty = row.themes.allSatisfy { (grouped[$0] ?? []).isEmpty }
+        // Der Gang nach oben liegt über einer breiten Kammer links, damit er nie zwischen zwei Kammern mündet.
+        let place: CGFloat = isFirst ? 0.6 : row.isWide ? 0.25 : 0.5
         return HStack(alignment: .top, spacing: 14) {
             ForEach(row.themes) { theme in
-                Room(theme: theme, finds: grouped[theme] ?? [], isWide: row.isWide, isLow: isEmpty,
-                     seed: 4 + (FindCategory.allCases.firstIndex(of: theme) ?? 0))
-                    .overlay { tunnel(isFirst: isFirst, isWide: row.isWide) }
+                let seed = 4 + (FindCategory.allCases.firstIndex(of: theme) ?? 0)
+                Room(theme: theme, finds: grouped[theme] ?? [], isWide: row.isWide, isLow: isEmpty, seed: seed)
+                    .tunnelUp(seed: seed, place: place, width: isFirst ? 50 : 42, fromChamber: !isFirst)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// Der Gang nach oben; über einer breiten Kammer links, damit er nie zwischen zwei Kammern mündet.
-    private func tunnel(isFirst: Bool, isWide: Bool) -> some View {
-        GeometryReader { place in
-            Tunnel(width: isFirst ? 50 : 42, gap: Self.gap + 8, mouthTop: !isFirst)
-                .position(x: place.size.width * (isFirst ? 0.6 : isWide ? 0.25 : 0.5), y: -Self.gap / 2 + 2)
-        }
-        .allowsHitTesting(false)
     }
 }
 
 /// Die Kammer des Fuchses: Hier schläft er, hier liegt nie ein Fund.
 struct FoxChamber: View {
+    static let seed = 9
+
     var body: some View {
         VStack(spacing: 6) {
             Text(T("album.fox"))
@@ -255,7 +248,7 @@ struct FoxChamber: View {
         .padding(.top, 22)
         .padding(.bottom, 20)
         .frame(maxWidth: .infinity)
-        .chamber(seed: 9)
+        .chamber(seed: Self.seed)
     }
 }
 

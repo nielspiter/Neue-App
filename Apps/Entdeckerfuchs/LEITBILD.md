@@ -28,7 +28,7 @@ Kammern sind weiche, leicht unregelmäßige Hohlräume, nie Karten mit Schlagsch
 reduzieren“ nur weiches Überblenden.
 
 **Verbote**
-- Kein weißer Rand um Funde: sauber ausgeschnitten, weicher Schatten, nachts ein leiser Schein. Angeschnitten, zerfallen oder ausgefranst?
+- Kein weißer Rand um Funde: sauber ausgeschnitten, bei allen derselbe hauchdünne Rand und ein Bodenschatten, nachts kein Schein. Angeschnitten, zerfallen oder ausgefranst?
   Dann das Foto in einer runden Öffnung, nie ein schlechter Ausschnitt.
 - Nur Funde sind Fotos, nur der Fuchs und seine Welt sind gezeichnet. Keine Bildzeichen anstelle von Fotos. Ausnahme: Leere Kammern zeigen blasse Umrisse möglicher Funde.
 - Keine Farbverläufe auf Knöpfen oder als Schmuck, keine zweite Aktionsfarbe, keine grünen Flächen.

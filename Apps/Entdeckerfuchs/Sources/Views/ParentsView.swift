@@ -231,7 +231,7 @@ struct ParentsView: View {
             if !weekFinds.isEmpty {
                 HStack(spacing: 8) {
                     ForEach(Array(weekFinds.prefix(5))) { find in
-                        FindSticker(find: find, size: 54)
+                        FindSticker(find: find, size: 54, standing: true)
                             .frame(maxWidth: .infinity)
                             .accessibilityElement()
                             .accessibilityLabel(find.name)

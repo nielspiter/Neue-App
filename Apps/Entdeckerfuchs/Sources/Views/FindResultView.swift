@@ -56,9 +56,7 @@ struct FindResultView: View {
     }
 
     private var result: some View {
-        GeometryReader { area in
-            resultPage(height: area.size.height)
-        }
+        resultPage
         .topBar(.burrowSky)
         .overlay(alignment: .topTrailing) {
             CloseButton { onDone(false) }.padding(.trailing, 20).padding(.top, 2)
@@ -68,7 +66,8 @@ struct FindResultView: View {
             if isDemo { DemoPill().dynamicTypeSize(...DynamicTypeSize.xxLarge).padding(.leading, 20).padding(.top, 8) }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            EarthFooter {
+            // Große Schrift rollt immer: Der breitere weiche Rand zeigt, dass es darunter weitergeht.
+            EarthFooter(fade: typeSize.isAccessibilitySize ? 48 : 24) {
                 Button(action: save) { Text(T("result.save")) }
                     .buttonStyle(FoxButtonStyle())
                     .disabled(saving)
@@ -92,42 +91,58 @@ struct FindResultView: View {
         }
     }
 
-    /// - Parameter height: Platz über der Knopfleiste.
-    private func resultPage(height: CGFloat) -> some View {
-        let big = typeSize.isAccessibilitySize
-        let stageHeight: CGFloat = big ? 160 : 300
-        // Das Zeichen vor dem Schutzsatz bleibt frei von der runden Ecke der Kammer.
-        let top: CGFloat = big ? 34 : 28
-        let fold = height - stageHeight - top - FoldStack.fade
-        return ScrollView {
-            VStack(spacing: 0) {
-                // Große Schrift: niedrige Bühne, damit der Schutzsatz ohne Scrollen ganz zu lesen ist,
-                // aber hoch genug, dass Fuchs und Fund unter dem Schild und dem Schließen-Knopf stehen.
-                stage(height: stageHeight)
-                FoldStack(fold: fold, spacing: 16) {
-                    // Bei sehr großer Schrift steht der Schutz vor dem Namen: Er muss ohne Rollen ganz zu sehen sein.
-                    if big { safety }
-                    title
-                    if !big { safety }
-                    if asksFirst { question } else { explanation }
-                    actions
-                    Text(T("result.ai"))
-                        .font(.fox(.footnote, .semibold))
-                        .foregroundStyle(Color.foxQuiet)
-                        .fixedSize(horizontal: false, vertical: true)
+    /// Lange Sprachen: Erst wird die Bühne niedriger, damit alles bis zum KI-Hinweis über dem Knopf steht. Reicht das nicht, rollt die Seite.
+    private var resultPage: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                rolling { card(stageHeight: 160) }
+            } else {
+                ViewThatFits(in: .vertical) {
+                    card(stageHeight: 300)
+                    card(stageHeight: 260)
+                    card(stageHeight: 225)
+                    rolling { card(stageHeight: 225) }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 30)
-                .padding(.top, top)
-                .padding(.bottom, 26)
-                .chamber(seed: 6)
-                .padding(.horizontal, 12)
             }
-            .padding(.bottom, 24)
-            .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -400) }
         }
-        .scrollIndicators(.hidden)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color.earth)
+    }
+
+    private func rolling<Page: View>(@ViewBuilder _ page: () -> Page) -> some View {
+        ScrollView { page() }
+            .scrollIndicators(.hidden)
+    }
+
+    /// Bühne und Kammer. „Vorlesen“ steht direkt unter dem Namen: So findet es jedes Kind, auch bei langem Text.
+    private func card(stageHeight: CGFloat) -> some View {
+        let big = typeSize.isAccessibilitySize
+        return VStack(spacing: 0) {
+            // Große Schrift: niedrige Bühne, aber hoch genug, dass Fuchs und Fund unter dem Schild und dem Schließen-Knopf stehen.
+            stage(height: stageHeight)
+            VStack(alignment: .leading, spacing: 16) {
+                // Bei sehr großer Schrift steht der Schutz vor dem Namen: Er muss ohne Rollen ganz zu sehen sein.
+                if big { safety }
+                title
+                actions
+                if !big { safety }
+                if asksFirst { question } else { explanation }
+                Text(T("result.ai"))
+                    .font(.fox(.footnote, .semibold))
+                    .foregroundStyle(Color.foxQuiet)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 30)
+            // Das Zeichen vor dem Schutzsatz bleibt frei von der runden Ecke der Kammer.
+            .padding(.top, big ? 34 : 28)
+            .padding(.bottom, 26)
+            .chamber(seed: 6)
+            .padding(.horizontal, 12)
+        }
+        // Unter dem weichen Rand der Knopfleiste liegt am Ende nur noch Erde.
+        .padding(.bottom, big ? 48 : 24)
+        .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -400) }
     }
 
     private var readParts: [ReadAloud.Part] {

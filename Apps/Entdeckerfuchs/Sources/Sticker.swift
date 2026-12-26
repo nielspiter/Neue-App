@@ -243,7 +243,7 @@ enum StickerCache {
     }
 }
 
-/// Ein Fund: leicht gedreht, mit weichem Schatten. Nachts ein zarter Schein, sonst verschwinden dunkle Dinge im Dunkeln.
+/// Ein Fund: tags rundum derselbe hauchdünne Rand, damit auch Weißes auf Weiß zu sehen ist, nachts keiner. Steht er, liegt unter ihm ein Bodenschatten.
 struct StickerImage: View {
     let image: UIImage
     var size: CGFloat = 104
@@ -258,7 +258,7 @@ struct StickerImage: View {
 
     var body: some View {
         let night = scheme == .dark
-        let glow = Color(uiColor: UIColor(rgb: night ? 0xBECDFF : 0x1B1F3B)).opacity(night ? 0.34 : 0.24)
+        let edge = Color(uiColor: UIColor(rgb: 0x1B1F3B)).opacity(night ? 0 : 0.22)
         Image(uiImage: image)
             .resizable()
             .scaledToFit()
@@ -266,7 +266,7 @@ struct StickerImage: View {
             .frame(minWidth: tall == nil ? size : nil, maxWidth: size, alignment: alignment)
             .frame(height: tall ?? size, alignment: alignment)
             .rotationEffect(.degrees(tilt))
-            .shadow(color: glow, radius: max(3, size * 0.05), x: 0, y: night ? 0 : max(2, size * 0.04))
+            .shadow(color: edge, radius: 1.5)
             .accessibilityHidden(true)
     }
 }

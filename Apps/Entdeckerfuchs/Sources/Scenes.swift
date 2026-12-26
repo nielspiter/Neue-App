@@ -89,6 +89,120 @@ struct DrawingRandom {
     }
 }
 
+/// Decke einer Kammer als Folge von Punkten, damit ein Gang weich in sie mündet.
+struct ChamberRoof {
+    private let points: [CGPoint]
+
+    init(seed: Int, size: CGSize) {
+        var random = DrawingRandom(seed)
+        let wobble = min(14, size.height * 0.09)
+        var j: [CGFloat] = []
+        for _ in 0..<7 { j.append((random.next() - 0.5) * wobble) }
+        let w = size.width
+        let k = min(52, size.height * 0.36, w * 0.4)
+        // Dieselben zwei Bögen wie in `ChamberShape`.
+        let start = CGPoint(x: k * 0.55, y: k * 0.32)
+        let middle = CGPoint(x: w * 0.52, y: j[4] * 0.8)
+        let end = CGPoint(x: w - k * 0.5, y: k * 0.38)
+        let left = Self.curve(start, CGPoint(x: k, y: j[2] * 0.5), CGPoint(x: w * 0.36, y: -3 + j[3] * 0.6), middle)
+        let right = Self.curve(middle, CGPoint(x: w * 0.7, y: 4 + j[5] * 0.6), CGPoint(x: w - k * 1.1, y: -2), end)
+        points = left + right
+    }
+
+    var minX: CGFloat { points.first?.x ?? 0 }
+    var maxX: CGFloat { points.last?.x ?? 0 }
+
+    func y(at x: CGFloat) -> CGFloat {
+        guard let first = points.first, let last = points.last else { return 0 }
+        if x <= first.x { return first.y }
+        for index in 1..<points.count {
+            let a = points[index - 1]
+            let b = points[index]
+            guard x >= a.x, x <= b.x else { continue }
+            let part = (x - a.x) / max(b.x - a.x, 0.001)
+            return a.y + (b.y - a.y) * part
+        }
+        return last.y
+    }
+
+    /// Steigung der Decke an der Stelle `x`.
+    func slope(at x: CGFloat) -> CGFloat { (y(at: x + 2) - y(at: x - 2)) / 4 }
+
+    static func curve(_ a: CGPoint, _ b: CGPoint, _ c: CGPoint, _ d: CGPoint) -> [CGPoint] {
+        func mix(_ p: CGFloat, _ q: CGFloat, _ r: CGFloat, _ s: CGFloat, _ t: CGFloat) -> CGFloat {
+            let u = 1 - t
+            let first = u * u * u * p + 3 * t * u * u * q
+            let second = 3 * t * t * u * r + t * t * t * s
+            return first + second
+        }
+        return (0...48).map { step in
+            let t = CGFloat(step) / 48
+            return CGPoint(x: mix(a.x, b.x, c.x, d.x, t), y: mix(a.y, b.y, c.y, d.y, t))
+        }
+    }
+}
+
+/// Gang von oben in die Decke einer Kammer; das Feld der Form ist die Kammer selbst. Beide Enden laufen ohne Knick in die Kanten aus,
+/// der schmale Schatten unter der Decke wird zur Mündung hin dünner.
+struct RoomTunnelShape: Shape {
+    /// Form der Kammer darunter.
+    let seed: Int
+    /// Mitte des Gangs, 0 bis 1.
+    var place: CGFloat = 0.5
+    var width: CGFloat = 42
+    /// Kommt er aus einer Kammer (sonst von der Wiese)?
+    var fromChamber = true
+    /// Abstand zur Kammer darüber.
+    static let gap: CGFloat = 20
+    /// So weit reicht der Gang nach oben, unter Wiese oder Kammer.
+    private static let reach: CGFloat = 34
+    private static let flare: CGFloat = 18
+
+    func path(in rect: CGRect) -> Path {
+        let roof = ChamberRoof(seed: seed, size: rect.size)
+        let right = side(1, roof: roof, size: rect.size)
+        var outline = side(-1, roof: roof, size: rect.size)
+        outline.append(contentsOf: right.reversed())
+        var path = Path()
+        path.addLines(outline)
+        path.closeSubpath()
+        return path.offsetBy(dx: rect.minX, dy: rect.minY)
+    }
+
+    /// Eine Wand von oben nach unten; `sign` -1 = links, 1 = rechts.
+    private func side(_ sign: CGFloat, roof: ChamberRoof, size: CGSize) -> [CGPoint] {
+        let wall = size.width * place + sign * width / 2
+        let tip = wall + sign * Self.flare
+        let tipY = roof.y(at: tip)
+        let slope = roof.slope(at: tip)
+        let above = fromChamber ? -Self.gap : -Self.reach
+        let room = max(0, tipY - above)
+        let lower = min(12, room * 0.5)
+        let upper = min(9, room * 0.42)
+        var points: [CGPoint] = []
+        if fromChamber {
+            points.append(CGPoint(x: tip, y: above - 1))
+            points += ChamberRoof.curve(CGPoint(x: tip, y: above), CGPoint(x: wall + sign * Self.flare * 0.4, y: above),
+                                        CGPoint(x: wall, y: above + upper * 0.35), CGPoint(x: wall, y: above + upper))
+        } else {
+            points.append(CGPoint(x: wall, y: above))
+        }
+        // Mündung: läuft in Richtung der Decke aus.
+        let lead = sign * Self.flare * 0.55
+        points += ChamberRoof.curve(CGPoint(x: wall, y: tipY - lower), CGPoint(x: wall, y: tipY - lower * 0.35),
+                                    CGPoint(x: tip - lead, y: tipY - slope * lead), CGPoint(x: tip, y: tipY))
+        // Unter der Decke weiter, bis zur Unterkante ihres Schattens (dort um 2 und 5 Punkt versetzt, siehe `ChamberBackground`).
+        let out = min(max(tip + sign * 30, roof.minX + 3), roof.maxX - 3)
+        let outY = roof.y(at: out - 2) + 5
+        let outSlope = roof.slope(at: out - 2)
+        let step = (out - tip) / 3
+        points += ChamberRoof.curve(CGPoint(x: tip, y: tipY), CGPoint(x: tip + step, y: tipY + slope * step),
+                                    CGPoint(x: out - step, y: outY - outSlope * step), CGPoint(x: out, y: outY))
+        points.append(CGPoint(x: tip, y: tipY + 12))
+        return points
+    }
+}
+
 /// Weicher, leicht unregelmäßiger Hohlraum mit flachem Boden.
 struct ChamberShape: Shape {
     var seed = 4
@@ -249,6 +363,17 @@ struct Moon: View {
 }
 
 extension View {
+    /// Der Gang nach oben, für eine Kammer mit derselben `seed`: 20 Punkt darüber liegt die nächste Kammer oder die Wiese.
+    func tunnelUp(seed: Int, place: CGFloat = 0.5, width: CGFloat = 42, fromChamber: Bool = true) -> some View {
+        overlay {
+            // Dieselbe Farbe wie die Kammern: Gang und Raum sind ein Hohlraum.
+            RoomTunnelShape(seed: seed, place: place, width: width, fromChamber: fromChamber)
+                .fill(Color.room)
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+        }
+    }
+
     /// Legt den Inhalt in eine Kammer.
     func chamber(seed: Int = 4) -> some View {
         background { ChamberBackground(seed: seed) }
@@ -315,6 +440,8 @@ struct SkyAndEarth: View {
 /// Knöpfe am unteren Rand: Der Inhalt läuft weich darunter aus, ohne harte Kante.
 struct EarthFooter<Content: View>: View {
     var spacing: CGFloat = 4
+    /// Höhe des weichen Rands.
+    var fade: CGFloat = 24
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -326,8 +453,8 @@ struct EarthFooter<Content: View>: View {
             .background(Color.earth.ignoresSafeArea(edges: .bottom))
             .overlay(alignment: .top) {
                 LinearGradient(colors: [Color.earth.opacity(0), Color.earth], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 24)
-                    .offset(y: -24)
+                    .frame(height: fade)
+                    .offset(y: -fade)
                     .allowsHitTesting(false)
             }
     }
@@ -370,7 +497,8 @@ struct FoldStack: Layout {
         var tops: [CGFloat] = []
         var y: CGFloat = 0
         for height in heights {
-            if let fold, y < fold, y + height > fold, height <= fold { y = fold + fade }
+            // Auch ein Block, der erst im weichen Rand beginnt, stünde angeschnitten da.
+            if let fold, y < fold + fade, y + height > fold, height <= fold { y = fold + fade }
             tops.append(y)
             y += height + spacing
         }

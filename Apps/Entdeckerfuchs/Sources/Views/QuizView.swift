@@ -69,7 +69,7 @@ struct QuizView: View {
         let find = finds.first { $0.name == item.findName }
         return GeometryReader { proxy in
             // Auf kleinen iPhones wird die Kammer niedriger, damit alle drei Antworten zu sehen sind.
-            let room = min(262, max(140, proxy.size.height - 424))
+            let room = min(262, max(140, proxy.size.height - 454))
             VStack(spacing: 0) {
                 BurrowPage(header: { head }, content: {
                     VStack(spacing: 16) {
@@ -77,8 +77,7 @@ struct QuizView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             ask(item)
                             AnswerArea(options: item.options, correct: item.correct, language: item.language, pick: pick,
-                                       prize: find.map { StickerCache.image(for: $0) },
-                                       onRead: { reader.speak([.init($0, language: item.language)]) }) { choice in
+                                       prize: find.map { StickerCache.image(for: $0) }) { choice in
                                 answer(item, choice: choice)
                             }
                         }
@@ -102,26 +101,29 @@ struct QuizView: View {
         }
     }
 
-    /// Der Fund in der Kammer, davor sitzt der Fuchs und rätselt mit. Nach der richtigen Antwort springt er vor Freude.
+    /// Der Fund steht auf dem Boden der Kammer, daneben sitzt der Fuchs und rätselt mit. Nach der richtigen Antwort springt er vor Freude.
     private func chamber(_ find: Find?, height: CGFloat) -> some View {
         let right = pick != nil && items.indices.contains(index) && pick == items[index].correct
-        return ZStack(alignment: .bottom) {
-            if let find {
-                FindSticker(find: find, size: height * 0.66)
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .padding(.top, 20)
-            }
-            HStack {
-                Spacer(minLength: 0)
-                if right {
-                    FoxView(pose: .leap, width: height * 0.52, look: CGPoint(x: 1, y: -0.4), mirrored: true)
+        let pose: FoxView.Pose = right ? .leap : .back
+        let fox = height * (right ? 0.52 : 0.4)
+        // Die Pfoten liegen etwas über dem unteren Rand der Zeichnung.
+        let sink = pose.foot * fox / pose.box.width
+        return VStack(spacing: 0) {
+            HStack(alignment: .bottom, spacing: 0) {
+                if let find {
+                    FindSticker(find: find, size: height * 0.66, standing: true)
+                        .frame(maxWidth: .infinity)
                 } else {
-                    FoxView(pose: .back, width: height * 0.4)
+                    Spacer(minLength: 0)
                 }
+                FoxView(pose: pose, width: fox, look: CGPoint(x: 1, y: -0.4), mirrored: right)
+                    .padding(.bottom, -sink)
             }
-            .padding(.trailing, 26)
-            .padding(.bottom, 8)
+            DenFloor()
         }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 24)
+        .frame(maxHeight: .infinity, alignment: .bottom)
         .frame(height: height)
         .frame(maxWidth: .infinity)
         .chamber(seed: 5)
@@ -190,7 +192,9 @@ struct QuizView: View {
         Achievements.evaluate(context: context, badges: badges)
         if profile.autoRead {
             let answerPart = ReadAloud.Part(item.options[item.correct], language: item.language)
-            reader.speak(right ? [.init(T("quiz.right"))] : [.init(T("quiz.notQuite", "")), answerPart])
+            reader.speak(right ? [answerPart, .init(T("quiz.right"))] : [.init(T("quiz.notQuite", "")), answerPart])
+        } else {
+            reader.speak([.init(item.options[choice], language: item.language)])
         }
     }
 
@@ -226,7 +230,6 @@ struct QuizView: View {
 /// Nach der Antwort liegt der Fund in der richtigen Kammer.
 /// Falsch ist nicht schlimm: Die richtige Antwort bekommt den Haken.
 struct AnswerArea: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
     let options: [String]
     let correct: Int
     let language: String
@@ -235,18 +238,14 @@ struct AnswerArea: View {
     var inRoom = false
     /// Der Fund, um den es geht.
     var prize: UIImage?
-    /// Liest eine Antwort vor, ohne sie zu wählen: So spielen auch Kinder mit, die noch nicht lesen.
-    let onRead: (String) -> Void
+    /// Wer das hier bekommt, liest die angetippte Antwort auch vor. Alle Antworten liest „Vorlesen“ neben der Frage.
     let onPick: (Int) -> Void
 
     var body: some View {
         if let colors = KidColor.all(options, language: language) {
             HStack(alignment: .top, spacing: 12) {
                 ForEach(options.indices, id: \.self) { index in
-                    VStack(spacing: 0) {
-                        button(index) { swatch(colors[index], title: options[index], index: index) }
-                        speaker(index)
-                    }
+                    button(index) { swatch(colors[index], title: options[index], index: index) }
                 }
             }
             .frame(maxWidth: .infinity)
@@ -254,17 +253,12 @@ struct AnswerArea: View {
             VStack(spacing: inRoom ? 12 : Self.gap) {
                 ForEach(options.indices, id: \.self) { index in
                     button(index) { wide(options[index], index: index) }
-                        .overlay(alignment: .leading) { speaker(index).padding(.leading, 8) }
                 }
             }
         }
     }
 
     private static let gap: CGFloat = 18
-
-    private func speaker(_ index: Int) -> some View {
-        SpeakerButton(subject: options[index]) { onRead(options[index]) }
-    }
 
     private func button(_ index: Int, @ViewBuilder label: () -> some View) -> some View {
         Button {
@@ -311,26 +305,24 @@ struct AnswerArea: View {
     private func wide(_ title: String, index: Int) -> some View {
         HStack(spacing: 12) {
             Text(title)
-                .font(.fox(.title3, .heavy))
+                .font(.fox(.title2, .heavy))
                 .multilineTextAlignment(.center)
-                // Ein einzelnes Wort bricht neben dem Lautsprecher nie um, es wird kleiner.
+                // Ein einzelnes Wort bricht nie um, es wird kleiner.
                 .lineLimit(title.contains(" ") ? nil : 1)
                 .minimumScaleFactor(0.5)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
-            if pick != nil, index == correct, let prize { StickerImage(image: prize, size: 42, tilt: 4).transition(.scale) }
+            if pick != nil, index == correct, let prize { StickerImage(image: prize, size: 42, alignment: .bottom, grounded: true).transition(.scale) }
             if let mark = mark(index) { Image(systemName: mark).font(.fox(.title3, .heavy)) }
         }
         .foregroundStyle(Color.foxInk)
-        // Links liegt der Lautsprecher. Solange rechts nichts steht, bleibt dort gleich viel Platz, damit das Wort mittig sitzt.
-        .padding(.leading, 56)
-        .padding(.trailing, pick == nil && !typeSize.isAccessibilitySize ? 56 : 18)
+        .padding(.horizontal, 20)
         .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 58)
+        .frame(maxWidth: .infinity, minHeight: 68)
         .opacity(isFaded(index) ? 0.45 : 1)
         .background {
             if inRoom {
-                RoundedRectangle(cornerRadius: 29, style: .continuous).fill(Color.foxSky).opacity(isFaded(index) ? 0.45 : 1)
+                RoundedRectangle(cornerRadius: 34, style: .continuous).fill(Color.foxSky).opacity(isFaded(index) ? 0.45 : 1)
             } else {
                 ChamberBackground(seed: 5 + index)
             }

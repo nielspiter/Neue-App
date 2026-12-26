@@ -75,7 +75,7 @@ struct FindDetailView: View {
                 .padding(.bottom, 24)
                 .frame(maxWidth: .infinity)
                 .chamber(seed: 8)
-                .overlay(alignment: .top) { Tunnel(gap: 28).offset(y: -34) }
+                .tunnelUp(seed: 8)
             }
         })
     }
@@ -97,7 +97,7 @@ struct FindDetailView: View {
             .padding(.top, 26)
             .padding(.bottom, 24)
             .chamber(seed: 4)
-            .overlay(alignment: .top) { Tunnel(width: 50, gap: 28, mouthTop: false).offset(y: -34) }
+            .tunnelUp(seed: 4, width: 50, fromChamber: false)
             .zIndex(1)
     }
 
@@ -205,9 +205,9 @@ struct FindDetailView: View {
                 Spacer()
                 SpeakerButton { reader.toggle(([item.question] + item.options).map { .init($0, language: language) }) }
             }
-            AnswerArea(options: item.options, correct: item.correct, language: language, pick: picks[index], inRoom: true,
-                       onRead: { reader.speak([.init($0, language: language)]) }) { choice in
+            AnswerArea(options: item.options, correct: item.correct, language: language, pick: picks[index], inRoom: true) { choice in
                 picks[index] = choice
+                reader.speak([.init(item.options[choice], language: language)])
                 let right = choice == item.correct
                 find.quizAsked += 1
                 if right { find.quizCorrect += 1 }
@@ -262,8 +262,6 @@ private struct DeleteFindView: View {
 }
 
 struct SpeakerButton: View {
-    /// Was vorgelesen wird, für VoiceOver.
-    var subject = ""
     let action: () -> Void
 
     var body: some View {
@@ -275,7 +273,7 @@ struct SpeakerButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(subject.isEmpty ? T("read.start") : T("read.start") + ": " + subject)
+        .accessibilityLabel(T("read.start"))
     }
 }
 
