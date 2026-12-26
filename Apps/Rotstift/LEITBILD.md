@@ -108,4 +108,4 @@ Astra soll diese Liste gegenlesen (fehlt etwas?) – mit dem Entwurfsauftrag.
 - Tests: https://plisio.net/de/ai/gauth-ai · https://pasqualepillitteri.it/de/news/1284/gauth-ai-test-bytedance-hausaufgaben-app · https://flowith.io/blog/gauth-plus-vs-free-study-sessions
 - Eigener Funktionsvergleich: `docs/branche/funktionen/Rotstift.md` (28.11.2026)
 
-Stand Meisterentwurf (25.12.2026): Eine Zeichensprache auf allen Seiten (gelb = Frage wartet, durchgestrichen = geklärt, Haken = stimmt), je Seite ein nächster Schritt, das Verstehen im Heft des Kindes (Lösung neben der durchgestrichenen, Punktfeld), die schwarze Fläche erst zum Abschluss der ganzen Arbeit, Elternangaben in zweiter Ebene.
+Stand Meisterentwurf (25.12.2026): Eine Zeichensprache auf allen Seiten (gelb = Frage wartet, durchgestrichen = geklärt, Haken = stimmt), je Seite ein nächster Schritt, das Verstehen im Heft des Kindes (Lösung neben der durchgestrichenen, Punktfeld), zum Abschluss der ganzen Arbeit die eigene Handschrift ganz groß (keine schwarze Fläche), Vorschauen in der Mappe ohne Lösung, Elternangaben in zweiter Ebene.

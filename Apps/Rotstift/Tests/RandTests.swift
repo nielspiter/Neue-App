@@ -145,17 +145,74 @@ final class RandTests: XCTestCase {
         for other in ["12 · 12 =", "125 + 37 =", "81 : 9 =", "2 · 3 · 4 =", "Rechne 7 · 8."] { XCTAssertNil(DotSum(other), other) }
     }
 
+    /// Die Nahaufnahme zeigt die ganze alte Antwort und daneben Platz für die Lösung.
     @MainActor
-    func testRightWordsAreShortAndTheSameInEverySubject() throws {
-        XCTAssertEqual(RightWords.list(try load("DemoAddition")), ["623"])
-        XCTAssertEqual(RightWords.list(try load("DemoDiktat")), ["liegt", "Brief"])
-        XCTAssertNil(RightWords.word("a b c", right: "x y c"), "zwei Unterschiede: lieber nichts")
+    func testCloseUpHoldsOldAndNewAnswer() throws {
+        let marks = PhotoMark.from(try load("DemoAddition").tasks, pageCount: 1)
+        let old = try XCTUnwrap(marks.first { $0.task == 0 })
+        let width = SheetCrop.closeWidth(of: old, answer: "623")
+        let area = SheetCrop.closeUp(of: old, among: marks, width: width)
+        XCTAssertLessThan(Double(area.minX), 2 * old.x - old.xEnd)
+        XCTAssertGreaterThanOrEqual(Double(area.maxX) + 0.0001, old.xEnd + SheetCrop.lineAir("623"))
+        XCTAssertLessThan(width, 0.35, "mindestens doppelt so groß wie die ganze Zeile")
+        XCTAssertLessThan(Double(area.minY), old.y)
+        XCTAssertGreaterThan(Double(area.maxY), old.y)
+        let edge = PhotoMark(task: 0, page: 0, x: 0.93, xEnd: 0.97, y: 0.2, kind: .cross, order: 0)
+        XCTAssertLessThanOrEqual(Double(SheetCrop.closeUp(of: edge, among: [edge], width: 0.3).maxX), 1.0001)
+    }
+
+    /// Im Text ist nie eine Lücke gelb, an der die Zeile umbrechen kann.
+    @MainActor
+    func testMarkerLeavesNoYellowRest() {
+        XCTAssertEqual(String(TextReviewCard.highlighted("to long", together: true).characters), "to\u{00A0}long")
+        let apart = TextReviewCard.highlighted("The film were", together: false)
+        XCTAssertEqual(String(apart.characters), "The film were")
+        XCTAssertEqual(apart.runs.filter { $0.attributes != AttributeContainer() }.count, 3)
+        for run in apart.runs where run.attributes != AttributeContainer() {
+            XCTAssertFalse(String(apart[run.range].characters).contains(" "))
+        }
     }
 
     /// Solange eine Lesung offen ist, klingt der Stand nicht endgültig.
     @MainActor
     func testHeadlineNamesOpenReadings() throws {
-        XCTAssertEqual(HomeView.headline(try load("DemoRechnen")), T("home.right.many", 4) + ", " + T("home.open.one"))
+        XCTAssertEqual(HomeView.headline(try load("DemoRechnen")), [T("home.count.right", 4), T("home.count.question.one"), T("home.count.unclear.one")].joined(separator: ", ").capitalizedStart)
+    }
+
+    /// Der Stand verschweigt keine Aufgabe: Die Summe ist immer die Zahl der Aufgaben.
+    @MainActor
+    func testHeadlineCountsEveryTask() throws {
+        for name in ["DemoRechnen", "DemoReihe", "DemoAddition", "DemoDiktat"] {
+            let original = try load(name)
+            for index in original.tasks.indices {
+                var changed: [CorrectionAnalysis] = [original, original, original, original]
+                changed[0].tasks[index].markUnreadable()
+                changed[1].tasks[index].exclude()
+                changed[2].tasks[index].decide(correct: true)
+                changed[3].tasks[index].decide(correct: false)
+                for analysis in changed {
+                    for understood in [false, true] {
+                        let sum = HomeView.tallies(analysis, understood: understood).map(\.count).reduce(0, +)
+                        XCTAssertEqual(sum, analysis.tasks.count, "\(name) \(index)")
+                    }
+                }
+            }
+        }
+        let keys = HomeView.tallies(try load("DemoRechnen"), understood: true).map(\.key)
+        XCTAssertEqual(keys, ["home.count.right", "home.count.cleared", "home.count.unclear"], "besprochen ist keine Frage mehr")
+    }
+
+    /// Einzahl und Mehrzahl stehen in jeder Sprache.
+    func testCountsExistInEveryLanguage() throws {
+        for language in AppSprache.supported {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            for name in ["right", "question", "cleared", "unclear", "excluded"] {
+                let key = "home.count." + name
+                XCTAssertTrue(bundle.localizedString(forKey: key, value: nil, table: nil).contains("%d"), language + key)
+                XCTAssertTrue(bundle.localizedString(forKey: key + ".one", value: nil, table: nil).contains("1"), language + key)
+            }
+        }
     }
 
     /// Neben die alte Antwort kommt die Lösung nur, wenn auf dem Foto Platz ist.

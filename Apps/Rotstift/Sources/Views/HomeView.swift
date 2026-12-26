@@ -124,7 +124,7 @@ struct HomeView: View {
             NavigationLink(value: work) {
                 MarginRow(vertical: 14) {
                     VStack(alignment: .leading, spacing: 4) {
-                        StateHeadline(HomeView.headline(analysis))
+                        StateHeadline(HomeView.headline(analysis, understood: work.understoodAt != nil))
                         if !typeSize.isLarge, let legend = HomeView.legend(analysis, understood: work.understoodAt != nil) {
                             Text(legend).sized(15).foregroundStyle(Color.subtleText).wraps()
                         }
@@ -147,17 +147,37 @@ struct HomeView: View {
         todo(work)
     }
 
-    /// „4 von 6 stimmen“; ist noch eine Lesung offen, „4 stimmen, 1 ist noch offen“. Freie Texte zählen Fehler. Stimmt noch nichts, steht da, was jetzt kommt.
-    static func headline(_ analysis: CorrectionAnalysis) -> String {
+    /// Eine Gruppe des Stands: wie viele Aufgaben, mit welchem Wort.
+    struct Tally: Equatable {
+        let key: String
+        let count: Int
+        var text: String { count == 1 ? T(key + ".one") : T(key, count) }
+    }
+
+    /// Alle Aufgaben, jede genau einmal: richtig, Frage (Fehler, der noch nicht besprochen ist) oder geklärt, unklar gelesen,
+    /// nicht gewertet. Die Summe ist immer die Zahl der Aufgaben; leere Gruppen fehlen.
+    static func tallies(_ analysis: CorrectionAnalysis, understood: Bool) -> [Tally] {
+        let all = [
+            Tally(key: "home.count.right", count: analysis.correctCount),
+            Tally(key: understood ? "home.count.cleared" : "home.count.question", count: analysis.mistakes.count),
+            Tally(key: "home.count.unclear", count: analysis.openCount),
+            Tally(key: "home.count.excluded", count: analysis.excludedCount)
+        ]
+        return all.filter { $0.count > 0 }
+    }
+
+    /// „4 von 6 stimmen“; ist noch eine Lesung offen, „4 richtig, 1 Frage, 1 unklar“. Freie Texte zählen Fehler. Stimmt noch nichts, steht da, was jetzt kommt.
+    static func headline(_ analysis: CorrectionAnalysis, understood: Bool = false) -> String {
         if analysis.isOpenWork {
             let count = analysis.shownTextReview?.corrections.count ?? 0
             return count == 1 ? T("text.count.one") : T("text.count", count)
         }
+        if analysis.openCount > 0 {
+            let parts = tallies(analysis, understood: understood).map(\.text)
+            return parts.joined(separator: ", ").capitalizedStart
+        }
         if analysis.correctCount == 0 { return T("child.head.none") }
-        let open = analysis.openCount
-        guard open > 0 else { return T("home.right", analysis.correctCount, analysis.gradedCount) }
-        let right = analysis.correctCount == 1 ? T("home.right.one") : T("home.right.many", analysis.correctCount)
-        return right + ", " + (open == 1 ? T("home.open.one") : T("home.open.many", open))
+        return T("home.right", analysis.correctCount, analysis.gradedCount)
     }
 
     /// Was das Zeichen auf dem Blatt heißt, das zum Hauptknopf gehört.
@@ -341,6 +361,7 @@ private struct StateHeadline: View {
         ViewThatFits(in: .horizontal) {
             Text(text).sized(32, .bold).lineLimit(1)
             Text(text).sized(26, .bold).lineLimit(1)
+            Text(text).sized(23, .bold).lineLimit(1)
             Text(text).sized(26, .bold).wraps()
         }
         .foregroundStyle(Color.ink)

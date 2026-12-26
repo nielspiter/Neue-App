@@ -206,10 +206,6 @@ private struct DoneWorkCard: View {
             }
             .foregroundStyle(Color.ink)
             .padding(.top, 4)
-            // In jedem Fach dasselbe: was richtig ist. Im Bild ist die alte Antwort durchgestrichen.
-            if let words = RightWords.line(correction.analysis) {
-                Text(words).sized(13).foregroundStyle(Color.subtleText).wraps()
-            }
         }
         .multilineTextAlignment(.leading)
         // Bei sehr großer Schrift steht nur eine Karte in der Reihe: linksbündig wie die Überschrift.
@@ -222,40 +218,6 @@ private struct DoneWorkCard: View {
     private var day: String {
         let word = correction.createdAt.dayWord()
         return showSubject && !correction.topic.isEmpty ? correction.subject.title + ", " + word : word.capitalizedStart
-    }
-}
-
-/// Die richtigen Lösungen zu den geklärten Fehlern, ganz kurz: „Richtig: liegt, Brief“.
-@MainActor
-enum RightWords {
-    static let maxLength = 14
-
-    /// Das eine Wort, in dem sich Antwort und Lösung unterscheiden; ist die Lösung selbst kurz, sie ganz. Sonst nichts.
-    static func word(_ answer: String, right: String) -> String? {
-        let old = answer.split(whereSeparator: \.isWhitespace), new = right.split(whereSeparator: \.isWhitespace)
-        var found = right
-        if new.count > 1 {
-            let different = old.count == new.count ? zip(old, new).filter { $0.0 != $0.1 }.map { $0.1 } : []
-            guard different.count == 1, let only = different.first else { return nil }
-            found = String(only)
-        }
-        found = found.trimmingCharacters(in: CharacterSet(charactersIn: ".,;:!?").union(.whitespacesAndNewlines))
-        return found.isEmpty || found.count > maxLength ? nil : found
-    }
-
-    static func list(_ analysis: CorrectionAnalysis) -> [String] {
-        if analysis.isOpenWork {
-            return (analysis.shownTextReview?.corrections ?? []).compactMap { word($0.original, right: $0.corrected) }
-        }
-        return ThinkFlow.order(analysis.tasks).compactMap { word(analysis.tasks[$0].studentAnswer, right: analysis.tasks[$0].correctAnswer) }
-    }
-
-    /// Höchstens drei; sind es mehr, zeigt das „…“ am Ende.
-    static func line(_ analysis: CorrectionAnalysis?) -> String? {
-        guard let analysis else { return nil }
-        let words = list(analysis)
-        guard !words.isEmpty else { return nil }
-        return T("folder.right", words.prefix(3).joined(separator: ", ") + (words.count > 3 ? " …" : ""))
     }
 }
 

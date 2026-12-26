@@ -192,6 +192,22 @@ enum SheetCrop {
         return CGRect(x: from, y: y, width: width, height: height * 1.06)
     }
 
+    /// Linker Rand einer Nahaufnahme: knapp vor der Antwort, das „=“ davor bleibt draußen.
+    private static func closeLeft(_ mark: PhotoMark) -> Double { max(2 * mark.x - mark.xEnd - 0.01, 0) }
+
+    /// So breit muss die Nahaufnahme sein, damit alte Antwort und Lösung nebeneinander hineinpassen.
+    static func closeWidth(of mark: PhotoMark, answer: String) -> Double {
+        let needed = mark.xEnd + lineAir(answer) - closeLeft(mark)
+        return min(max(needed, 0.24), 1)
+    }
+
+    /// Nahaufnahme einer Antwort, ohne die Rechnung davor: die Handschrift so groß wie möglich.
+    static func closeUp(of mark: PhotoMark, among marks: [PhotoMark], width: Double) -> CGRect {
+        let row = line(of: mark, among: marks)
+        let x = max(min(closeLeft(mark), 1 - width), 0)
+        return CGRect(x: x, y: Double(row.minY), width: width, height: Double(row.height))
+    }
+
     /// Stellen in den Ausschnitt umrechnen; was außerhalb liegt, fällt weg.
     static func transform(_ marks: [PhotoMark], into area: CGRect) -> [PhotoMark] {
         guard area.width > 0, area.height > 0 else { return [] }
@@ -646,12 +662,38 @@ private struct MarkerPatch: View {
     }
 
     private func patch(_ color: Color) -> some View {
-        RoundedRectangle(cornerRadius: radius, style: .continuous)
+        MarkerStroke(radius: radius)
             .fill(color)
             .frame(width: rect.width, height: rect.height)
             .scaleEffect(x: drawn ? 1 : 0, anchor: .leading)
             .opacity(visible ? 1 : 0)
             .offset(x: rect.minX, y: rect.minY)
+    }
+}
+
+/// Strich eines Textmarkers: Die Keilspitze macht schräge Enden, die Kanten sind nicht ganz gerade.
+private struct MarkerStroke: Shape {
+    let radius: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let lean = min(rect.height * 0.1, 6)
+        let wave = rect.height * 0.03
+        let points = [
+            CGPoint(x: rect.minX + lean, y: rect.minY + wave),
+            CGPoint(x: rect.minX + rect.width * 0.6, y: rect.minY),
+            CGPoint(x: rect.maxX + lean, y: rect.minY + wave),
+            CGPoint(x: rect.maxX - lean, y: rect.maxY),
+            CGPoint(x: rect.minX + rect.width * 0.4, y: rect.maxY - wave),
+            CGPoint(x: rect.minX - lean, y: rect.maxY)
+        ]
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        for index in points.indices {
+            let next = index + 1 < points.count ? points[index + 1] : CGPoint(x: rect.minX, y: rect.midY)
+            path.addArc(tangent1End: points[index], tangent2End: next, radius: radius)
+        }
+        path.closeSubpath()
+        return path
     }
 }
 
@@ -698,10 +740,16 @@ struct SheetLine: View {
     }
 }
 
-/// Geschafft: nur die geklärten Zeilen, groß und allein, die frühere Antwort durchgestrichen. Die richtige steht darunter.
+/// Geschafft: die eigene Handschrift ganz groß. Die alte Antwort ist durchgestrichen, die richtige steht daneben („613“ → „623“),
+/// darüber klein die Rechnung. Wörter und Sätze: die ganze Heftzeile, die richtige Fassung darunter.
 struct SolvedLines: View {
     let source: SheetSource
     let marks: [PhotoMark]
+    var sums: [SolvedSum] = []
+    /// Lösung je Aufgabe, wie sie auf dem Blatt danebenstehen kann; leer = nur der Strich.
+    var answers: [Int: String] = [:]
+    /// Strich und Lösung sind gezeichnet; davor steht nur die alte Antwort da.
+    var drawn = true
     let onTap: () -> Void
 
     /// Geklärte Stellen in der Reihenfolge des Blatts; `nil`, wenn eine auf dem Foto nicht zu finden ist oder es mehr als
@@ -712,19 +760,73 @@ struct SolvedLines: View {
         return found.count == solved.count ? found : nil
     }
 
+    private var step: SolveStep { drawn ? .checked : .wiped }
+
     var body: some View {
         Button(action: onTap) {
-            VStack(spacing: 10) {
-                ForEach(marks) { mark in SheetLine(source: source, mark: mark, fitting: marks, solved: true) }
+            VStack(alignment: .leading, spacing: 22) {
+                ForEach(marks) { mark in row(mark) }
             }
-            .padding(.vertical, 12)
+            .padding(.top, 16)
+            .padding(.bottom, 8)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("source.open"))
+        .accessibilityLabel(spoken)
+        .accessibilityHint(T("source.open"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onTap() }
+    }
+
+    private var spoken: String {
+        let lines = sums.map(\.spoken)
+        return lines.isEmpty ? T("source.open") : lines.joined(separator: ", ")
+    }
+
+    private func sum(_ mark: PhotoMark) -> SolvedSum? { sums.first { $0.id == mark.task } }
+
+    /// Lösung neben der Handschrift: nur bei einer Rechnung und wenn auf dem Foto Platz ist; sonst leer.
+    private func beside(_ mark: PhotoMark) -> String {
+        guard let sum = sum(mark), !sum.sum.isEmpty else { return "" }
+        let answer = answers[mark.task] ?? ""
+        return SheetCrop.fits(answer, beside: mark) ? answer : ""
+    }
+
+    /// Alle Nahaufnahmen gleich breit: So ist jede Zeile gleich groß geschrieben.
+    private var closeWidth: Double {
+        let close = marks.filter { !beside($0).isEmpty }
+        return close.map { SheetCrop.closeWidth(of: $0, answer: beside($0)) }.max() ?? 0
+    }
+
+    @ViewBuilder private func row(_ mark: PhotoMark) -> some View {
+        let answer = beside(mark)
+        if answer.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                SheetLine(source: source, mark: mark, fitting: marks, solved: true, solveStep: step)
+                if let sum = sum(mark) {
+                    Text(sum.spoken.keepingSums).sized(22, .semibold).foregroundStyle(Color.ink)
+                        .multilineTextAlignment(.leading).wraps()
+                        .padding(.horizontal, Raster.side)
+                }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(((sum(mark)?.sum ?? "") + " =").keepingSums).sized(22).foregroundStyle(Color.subtleText).wraps()
+                    .padding(.horizontal, Raster.side)
+                closeUp(mark, answer: answer)
+            }
+        }
+    }
+
+    @ViewBuilder private func closeUp(_ mark: PhotoMark, answer: String) -> some View {
+        if source.images.indices.contains(mark.page) {
+            let area = SheetCrop.closeUp(of: mark, among: source.marks(onPage: mark.page), width: closeWidth)
+            SheetPage(image: source.images[mark.page], marks: [mark], area: area, showsSigns: false, fades: true,
+                      solved: [mark.task: answer], solveStep: step, answerScale: 0.92)
+                // Ohne Zeichen am Rand: Die Schrift beginnt am normalen Seitenrand.
+                .padding(.leading, Raster.side - Raster.margin)
+        }
     }
 }
 
@@ -966,21 +1068,22 @@ struct SheetThumb: View {
         words = found
     }
 
-    private var solvedMarks: [Int: String] {
-        guard isSolved, let analysis = correction.analysis else { return [:] }
-        return Solved.marks(analysis)
+    private var solvedTasks: Set<Int> {
+        guard isSolved, let analysis = correction.analysis else { return [] }
+        return Set(Solved.marks(analysis).keys)
     }
 
     /// `known`: Stellen aus dem Ergebnis; nur sie bestimmen den Ausschnitt, gefundene Wörter verschieben ihn nicht nachträglich.
+    /// Geklärtes ist nur durchgestrichen, in jedem Fach: Die Lösung verrät die Mappe nicht.
     private func content(_ image: UIImage, marks: [PhotoMark], left: Double, known: [PhotoMark]) -> some View {
-        let solved = solvedMarks
-        let rows = SheetThumb.area(marks: known, left: left, air: SheetCrop.solvedAir(solved))
+        let solved = solvedTasks
+        let rows = SheetThumb.area(marks: known, left: left)
         let area = SheetThumb.filled(rows, imageSize: image.size, size: size)
         let page = CGSize(width: size.width / area.width, height: size.height / area.height)
         let shown = marks.filter { $0.y >= Double(area.minY) && $0.y <= Double(area.maxY) }
         return ZStack(alignment: .topLeading) {
             SheetPicture(image: image, area: area, page: page)
-            ForEach(shown) { mark in marker(mark, among: marks, image: image, area: area, page: page, answer: solved[mark.task]) }
+            ForEach(shown) { mark in marker(mark, among: marks, image: image, area: area, page: page, isSolved: solved.contains(mark.task)) }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .compositingGroup()
@@ -988,13 +1091,12 @@ struct SheetThumb: View {
     }
 
     @ViewBuilder private func marker(_ mark: PhotoMark, among marks: [PhotoMark], image: UIImage, area: CGRect, page: CGSize,
-                                     answer: String?) -> some View {
+                                     isSolved: Bool) -> some View {
         if let part = SheetCrop.marker(for: mark, among: marks) {
             let rect = CGRect(x: (part.minX - area.minX) * page.width, y: (part.minY - area.minY) * page.height,
                               width: part.width * page.width, height: part.height * page.height)
-            if let answer {
+            if isSolved {
                 StrikeLine(rect: rect)
-                SolvedAnswer(text: answer, rect: rect)
             } else if mark.kind == .question {
                 RoundedRectangle(cornerRadius: 3, style: .continuous)
                     .strokeBorder(Color.ink, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))

@@ -25,7 +25,7 @@ struct CorrectionDetailView: View {
     @State private var askError: String?
     /// Übungen, bevor sie an der Reihe sind: zugeklappt, damit oben nur EIN nächster Schritt steht.
     @State private var showPractice = false
-    /// Übrige Schritte, Punkte, Lösungen, Foto und Abschrift: erst auf Tippen, damit oben nur der nächste Schritt steht.
+    /// Punkte, Lösungen, Foto und Abschrift: erst auf Tippen, damit oben nur die Nachbereitung steht.
     @State private var showParents = false
     /// Aus nur in dem Moment, in dem gerade alles geschafft wurde: Dann kommt die Fläche mit einer kleinen Bewegung dazu.
     @State private var panelVisible = true
@@ -140,7 +140,7 @@ struct CorrectionDetailView: View {
         let lines = done ? SolvedLines.marks(source, solved: solved) : nil
         Group {
             if let lines {
-                SolvedLines(source: source, marks: lines) { showSheet = true }
+                SolvedLines(source: source, marks: lines, sums: sums(analysis), answers: solved, drawn: panelVisible) { showSheet = true }
             } else {
                 SheetPhotoStrip(source: source, signSize: done ? 28 : 22, air: solved.isEmpty && !done ? 0.17 : 0.035, solved: solved,
                                 review: analysis.shownTextReview,
@@ -149,7 +149,7 @@ struct CorrectionDetailView: View {
             }
         }
         .id("sheet")
-        if done { finished(analysis, sums: lines == nil ? [] : sums(analysis)) } else { score(analysis) }
+        if done { finished(analysis) } else { score(analysis) }
         if let open = analysis.tasksToCheck.first {
             OpenCheckCard(task: taskBinding(analysis, open), images: source.images, remaining: analysis.openCount,
                           onChange: {}, source: source, index: open)
@@ -161,10 +161,6 @@ struct CorrectionDetailView: View {
         if let review = analysis.shownTextReview, !done { TextReviewCard(review: review).id("text") }
         moreRow(analysis, done: done)
         if showParents {
-            if !done {
-                otherSteps(analysis)
-                MarginRow(vertical: 6) { ParentsOnly() }
-            }
             more(analysis, source: source, done: done)
         }
         disclaimer
@@ -183,7 +179,7 @@ struct CorrectionDetailView: View {
         closing(analysis)
     }
 
-    /// Eine Zeile für alles, was nicht der nächste Schritt ist. Warten geschätzte Punkte, steht das schon hier.
+    /// Eine Zeile für alles, was Eltern nachschlagen. Warten geschätzte Punkte, steht das schon hier.
     private func moreRow(_ analysis: CorrectionAnalysis, done: Bool) -> some View {
         let estimated = !done && analysis.gradeHold == .estimatedPoints
         return MarginRow(vertical: 14) {
@@ -192,7 +188,7 @@ struct CorrectionDetailView: View {
             } label: {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(done ? T("parents.title") : T("detail.rest")).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
+                        Text(T("parents.title")).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
                         Text(estimated ? T("hold.points.row") : T("parents.detail")).sized(15).foregroundStyle(Color.subtleText).wraps()
                     }
                     .multilineTextAlignment(.leading)
@@ -208,7 +204,7 @@ struct CorrectionDetailView: View {
         .padding(.top, 8)
     }
 
-    /// Die geklärten Aufgaben als Rechnung mit richtigem Ergebnis; die Heftzeilen darüber zeigen die alte Antwort.
+    /// Die geklärten Aufgaben als Rechnung mit richtigem Ergebnis; die Heftzeile zeigt die alte Antwort.
     private func sums(_ analysis: CorrectionAnalysis) -> [SolvedSum] {
         guard !analysis.isOpenWork else { return [] }
         return ThinkFlow.order(analysis.tasks).map { SolvedSum(task: analysis.tasks[$0], index: $0) }
@@ -248,9 +244,9 @@ struct CorrectionDetailView: View {
         }
     }
 
-    private func finished(_ analysis: CorrectionAnalysis, sums: [SolvedSum]) -> some View {
+    private func finished(_ analysis: CorrectionAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SuccessPanel(title: T("follow.complete"), sums: sums, visible: panelVisible)
+            SuccessPanel(title: T("follow.complete"), visible: panelVisible)
                 .padding(.top, 16)
                 .padding(.bottom, 20)
             if Learner.active.count > 1 { MarginRow(vertical: 4) { learnerLine } }
@@ -356,20 +352,14 @@ struct CorrectionDetailView: View {
 
     // MARK: Nachbereitung
 
-    /// Nur der nächste Schritt mit dem einzigen schwarzen Knopf der Seite; erledigte und spätere stehen hinter `moreRow`.
+    /// In der Reihenfolge 1 bis 4: klein mit Haken, was erledigt ist, dann der nächste Schritt groß mit dem einzigen schwarzen
+    /// Knopf der Seite, darunter klein, was noch kommt. So steht nie eine einzelne „2“ ohne Schritt 1 da.
     @ViewBuilder private func steps(_ analysis: CorrectionAnalysis, proxy: ScrollViewProxy) -> some View {
         let next = FollowUp.nextStep(correction)
+        ForEach(FollowUp.doneSteps(correction), id: \.self) { step in quietStep(step, analysis: analysis) }
         if let next { currentStep(next, analysis: analysis, proxy: proxy) }
         if (next == .practice || next == .repeatLater) && !analysis.practice.isEmpty { practice(analysis) }
-    }
-
-    /// Was schon erledigt ist und was noch kommt, klein und in der Reihenfolge 1 bis 4.
-    private func otherSteps(_ analysis: CorrectionAnalysis) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(FollowUp.doneSteps(correction), id: \.self) { step in quietStep(step, analysis: analysis) }
-            ForEach(FollowUp.laterSteps(correction), id: \.self) { step in quietStep(step, analysis: analysis) }
-        }
-        .padding(.vertical, 4)
+        ForEach(FollowUp.laterSteps(correction), id: \.self) { step in quietStep(step, analysis: analysis) }
     }
 
     private func currentStep(_ step: FollowUpStep, analysis: CorrectionAnalysis, proxy: ScrollViewProxy) -> some View {

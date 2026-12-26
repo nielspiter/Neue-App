@@ -471,6 +471,7 @@ extension Date {
 
 /// Sprach- und Textkorrektur: Fehler im Original mit Textmarker, richtige Fassung, bessere Fassung, jede Regel erklärt.
 struct TextReviewCard: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let review: TextReview
     @State private var copied: String?
 
@@ -479,10 +480,6 @@ struct TextReviewCard: View {
             MarginRow {
                 VStack(alignment: .leading, spacing: 10) {
                     BlockTitle(T("text.title"))
-                    Text(review.corrections.count == 1 ? T("text.count.one") : T("text.count", review.corrections.count))
-                        .sized(15).foregroundStyle(Color.subtleText)
-                    // Ehrlich und vor dem Text: Bei Handschrift kann die KI beim Lesen einzelne Fehler „glätten“ und übersehen.
-                    Text(T("text.limit")).sized(13).foregroundStyle(Color.subtleText).wraps()
                     Text(marked).lineSpacing(6).textSelection(.enabled).sized(17).wraps()
                 }
             }
@@ -496,15 +493,31 @@ struct TextReviewCard: View {
             if !review.levelFeedback.isEmpty {
                 MarginRow { Text(review.levelFeedback).sized(17).wraps() }
             }
+            // Ehrlich: Bei Handschrift kann die KI beim Lesen einzelne Fehler „glätten“ und übersehen.
+            MarginRow { Text(T("text.limit")).sized(13).foregroundStyle(Color.subtleText).wraps() }
         }
     }
 
-    private static func highlighted(_ text: String) -> AttributedString {
+    /// Gelb hinterlegt, ohne gelben Rest am Zeilenende: Kurze Stellen („to long“) bleiben zusammen in einer Zeile. Passt das bei
+    /// langen Stellen oder großer Schrift nicht, sind nur die Wörter gelb, nicht die Lücken dazwischen.
+    static func highlighted(_ text: String, together: Bool) -> AttributedString {
+        if together { return yellow(text.unbroken) }
+        var result = AttributedString()
+        for word in text.split(separator: " ") {
+            if !result.characters.isEmpty { result += AttributedString(" ") }
+            result += yellow(String(word))
+        }
+        return result
+    }
+
+    private static func yellow(_ text: String) -> AttributedString {
         var part = AttributedString(text)
         part.foregroundColor = Color.onMarker
         part.backgroundColor = Color.marker
         return part
     }
+
+    private func staysTogether(_ text: String) -> Bool { !typeSize.isLarge && text.count <= 20 }
 
     private static func strong(_ text: String) -> AttributedString {
         var part = AttributedString(text)
@@ -520,12 +533,16 @@ struct TextReviewCard: View {
         var cursor = text.startIndex
         for mark in review.markedRanges() where mark.range.lowerBound >= cursor {
             result += AttributedString(String(text[cursor..<mark.range.lowerBound]))
-            result += TextReviewCard.highlighted(String(text[mark.range]))
+            result += highlight(String(text[mark.range]))
             result += TextReviewCard.strong("\u{00A0}" + mark.correction.corrected)
             cursor = mark.range.upperBound
         }
         result += AttributedString(String(text[cursor...]))
         return result
+    }
+
+    private func highlight(_ text: String) -> AttributedString {
+        TextReviewCard.highlighted(text, together: staysTogether(text))
     }
 
     private func version(title: String, text: String) -> some View {
@@ -544,7 +561,10 @@ struct TextReviewCard: View {
     }
 
     private func row(_ correction: TextCorrection, index: Int) -> some View {
-        let fix = TextReviewCard.highlighted(correction.original) + AttributedString("  ") + TextReviewCard.strong(correction.corrected)
+        // „go → went“
+        var fix = highlight(correction.original)
+        fix += AttributedString("\u{00A0}→ ")
+        fix += TextReviewCard.strong(correction.corrected)
         return MarginRow(.label("\(index + 1)", current: false), vertical: 10) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(fix).sized(17).wraps()

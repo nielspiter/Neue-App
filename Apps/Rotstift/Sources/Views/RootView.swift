@@ -88,7 +88,22 @@ struct RootView: View {
     }
 
     private func page<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        ShellBarAware(content: content).environment(\.dynamicTypeSize, typeSize)
+        ShellBarAware(content: content)
+            .overlay(alignment: .bottom) { AboveBar() }
+            .environment(\.dynamicTypeSize, typeSize)
+    }
+}
+
+/// Luft über der Menüleiste: Rollender Text endet vor ihr und stößt nie an den Strich über dem aktiven Reiter.
+/// Nicht höher als der Rand unter dem festen Hauptknopf (12), damit er nie verdeckt wird.
+private struct AboveBar: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [Color.ground.opacity(0), Color.ground], startPoint: .top, endPoint: .bottom).frame(height: 4)
+            Color.ground.frame(height: 8)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
