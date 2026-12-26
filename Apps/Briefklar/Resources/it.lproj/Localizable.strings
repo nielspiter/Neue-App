@@ -15,9 +15,10 @@
 "q.country.title" = "Da dove arrivano le tue lettere?";
 "q.country.sub" = "Scadenze, regole e centri di consulenza cambiano da paese a paese.";
 "q.finish" = "Fotografa la prima lettera";
+"q.sample" = "Lettera di esempio, scadenza stimata";
+"q.example" = "Esempio";
 "lang.app" = "Come l’app";
 "lang.simple" = "Tedesco semplice";
-"lang.simple.sub" = "Frasi brevi, parole comuni";
 "country.DE" = "Germania";
 "country.AT" = "Austria";
 "country.CH" = "Svizzera";

@@ -15,9 +15,10 @@
 "q.country.title" = "Waar komen je brieven vandaan?";
 "q.country.sub" = "Termijnen, regels en adviespunten verschillen per land.";
 "q.finish" = "Eerste brief fotograferen";
+"q.sample" = "Voorbeeldbrief, termijn geschat";
+"q.example" = "Voorbeeld";
 "lang.app" = "Zoals de app";
 "lang.simple" = "Eenvoudig Duits";
-"lang.simple.sub" = "Korte zinnen, bekende woorden";
 "country.DE" = "Duitsland";
 "country.AT" = "Oostenrijk";
 "country.CH" = "Zwitserland";

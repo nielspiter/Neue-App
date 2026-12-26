@@ -15,9 +15,10 @@
 "q.country.title" = "De onde vêm as suas cartas?";
 "q.country.sub" = "Prazos, regras e centros de apoio variam consoante o país.";
 "q.finish" = "Fotografar a primeira carta";
+"q.sample" = "Carta de exemplo, prazo estimado";
+"q.example" = "Exemplo";
 "lang.app" = "Como a app";
 "lang.simple" = "Alemão simples";
-"lang.simple.sub" = "Frases curtas, palavras conhecidas";
 "country.DE" = "Alemanha";
 "country.AT" = "Áustria";
 "country.CH" = "Suíça";

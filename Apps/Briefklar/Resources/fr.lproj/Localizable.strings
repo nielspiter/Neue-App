@@ -15,9 +15,10 @@
 "q.country.title" = "D’où viennent vos courriers ?";
 "q.country.sub" = "Les délais, les règles et les centres de conseil varient selon le pays.";
 "q.finish" = "Photographier un courrier";
+"q.sample" = "Exemple de courrier, délai estimé";
+"q.example" = "Exemple";
 "lang.app" = "Comme l’app";
 "lang.simple" = "Allemand simplifié";
-"lang.simple.sub" = "Phrases courtes, mots courants";
 "country.DE" = "Allemagne";
 "country.AT" = "Autriche";
 "country.CH" = "Suisse";

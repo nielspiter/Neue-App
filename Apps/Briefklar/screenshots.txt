@@ -3,6 +3,7 @@
 light
 01-einstieg -shotStage 0
 01b-sprache -shotStage 0 -shotQuestion 0
+01c-land -shotStage 0 -shotQuestion 1
 02b-start-leer -shotStage 2
 05b-briefe-leer -shotStage 2 -startTab letters
 02-start -shotStage 2 -seedDemo YES
@@ -18,7 +19,6 @@ light
 14-schwaerzen -shotStage 2 -shotRedact YES -qaPhoto demo-scan.jpg
 15-ergebnis-fr -shotStage 2 -seedDemo YES -shotScan YES -shotSaved YES -briefklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 15-einstieg-pl -shotStage 0 -briefklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-15-start-pl -shotStage 2 -seedDemo YES -briefklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 15-bezahlseite-fr -shotStage 2 -seedDemo YES -showPaywall YES -briefklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 07-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 16-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

@@ -19,8 +19,7 @@ struct ProfileScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     PageTitle(T("tab.profile")).padding(.bottom, 10)
-                    ExplainSample(language: language).padding(.bottom, 20)
-                    row(T("profile.language"), Letters.languageTitle(language)) { path = [.language] }
+                    row(T("profile.language"), Letters.languageTitle(language), isFirst: true) { path = [.language] }
                     row(T("profile.country"), T("country.\(country)")) { path = [.country] }
                     row(T("profile.applanguage"), appLanguageName) { path = [.appLanguage] }
                     VStack(alignment: .leading, spacing: 0) {
@@ -76,12 +75,12 @@ struct ProfileScreen: View {
         switch page {
         case .language:
             SubPage(title: T("profile.language"), onBack: goBack) {
-                ChoiceRows(options: Letters.languageOptions.map { Choice(id: $0.id, title: Letters.languageTitle($0.id)) }, selection: $language)
+                LanguageRows(options: Letters.languageOptions, selection: $language)
                 footer(T("profile.language.footer"))
             }
         case .country:
             SubPage(title: T("profile.country"), onBack: goBack) {
-                ChoiceRows(options: ["DE", "AT", "CH"].map { Choice(id: $0, title: T("country.\($0)")) }, selection: $country)
+                CountryRows(selection: $country)
                 footer(T("q.country.sub"))
             }
         case .appLanguage:

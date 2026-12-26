@@ -13,8 +13,8 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 | Proxy-ID | `letter` (`proxy/src/recipes/letter.ts`) |
 | Abos | `briefklar.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `briefklar.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Briefe |
-| Aufbau | Leiste mit Zeichen und Wort, in der Mitte „Foto“ als dunkle Pille; Begrüßung, zwei Fragen, direkt zur Kamera; eigene Bezahlseite (`BriefPaywall`); offene Seiten ohne Kästen, nur 1-Punkt-Linien; ein dunkler Hauptknopf je Seite |
-| Farben | Weiß, Tinte `#14171C`, Nebentext `#5A616B`, Fläche `#F3F4F6`; dunkel `#0E1013`, `#F4F5F7`, `#A6ADB8`, `#1D2026`. Markergelb `#FFE94A` heißt nur „bis wann“, immer als Strich, nie für Knöpfe, Reiter oder Abzeichen. Auf Nebenseiten: Profil zeigt den Beispielsatz in der Sprache der Erklärung, Hilfe sagt „sofort / vor der Frist / bis zur Frist“, die leere Liste eine Beispielzeile (`Views/SampleViews.swift`) |
+| Aufbau | Leiste mit Zeichen und Wort, in der Mitte „Foto“ als dunkle Pille; Begrüßung mit Foto des Beispielbriefs, zwei eigene Fragen in Form der Briefliste (`FirstQuestions`), direkt zur Kamera; eigene Bezahlseite (`BriefPaywall`); offene Seiten ohne Kästen, nur 1-Punkt-Linien; ein dunkler Hauptknopf je Seite, im Brief gleich unter der Ansage |
+| Farben | Weiß, Tinte `#14171C`, Nebentext `#5A616B`, Fläche `#F3F4F6`; dunkel `#0E1013`, `#F4F5F7`, `#A6ADB8`, `#1D2026`. Markergelb `#FFE94A` heißt nur „bis wann“, immer als Strich, nie für Knöpfe, Reiter oder Abzeichen. Auf Nebenseiten: Sprach- und Länderwahl zeigen je Zeile dieselbe Beispielfrist, die gewählte trägt den Marker; im Kalender sind nur Ankunft und Ende kräftig; Hilfe sagt „sofort / vor der Frist / bis zur Frist“, die leere Liste eine Beispielzeile (`Views/SampleViews.swift`) |
 | Schrift | Overpass Regular und Bold (freie Lizenz OFL, liegt in `Resources/Fonts`); Wortlaut aus Briefen in Helvetica, damit man sieht, wer spricht |
 | Markenzeichen | Ein Strich mit dem Textmarker: Er beginnt auf dem Fristsatz im Foto, läuft um die Kurve und kommt als „Bis 24. Dezember“ wieder an (`Views/Marker.swift`) |
 | Sprachen | de en fr es it pt nl pl, im Profil umstellbar (`briefklar.language`) |
@@ -61,10 +61,11 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 - Briefe, Seitenfotos, Fristen und Notizen liegen nur auf dem iPhone (SwiftData). Zur Auswertung werden die Fotos einmal
   über den Proxy an die KI geschickt und nirgends gespeichert. Datenschutzseite: `docs/briefklar/privacy.html`.
 
-## Fotos vor dem Store
-- `demo-scan.jpg` ist am Rechner erzeugt (`beispielbrief.py`), kein echtes Foto. Gebraucht: der Beispielbrief gedruckt, zweimal gefaltet,
-  auf hellem Holztisch, Tageslicht von links, iPhone senkrecht darüber, ganze Seite, 3024 × 4032. Danach Aufhellung und Strich daran
-  prüfen, besonders am Falz.
+## Bildnachweise
+- `demo-scan.jpg`, `welcome-letter.jpg`: Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026. Erzeugt ist nur das leere Blatt mit Umschlag
+  (`blatt-brief.png`, Zweig `claude/freie-fotos`); den erfundenen Text setzt `beispielbrief.py` auf. Auf dem Brief steht
+  „Beispiel, kein echter Bescheid“. Er bleibt in jeder App-Sprache deutsch, weil die App Post aus DE, AT und CH erklärt.
+- Wer Text oder Ausschnitt ändert, misst `WelcomeDrawing.lines` neu (Test `testWelcomeMarkerSitsOnTheSentence`).
 
 ## Offene Punkte (für Niels)
 - Name „Briefklar“ ist ein Arbeitsname: vor dem Start im App Store und beim Markenamt prüfen.

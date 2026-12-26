@@ -86,9 +86,6 @@ struct BriefPaywall: View {
             .padding(.vertical, 8)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if isLarge, selected != nil { FootBar { buyButton } }
-        }
         .coversStatusBar()
         .background(Palette.surface.ignoresSafeArea())
         .task {
@@ -143,13 +140,14 @@ struct BriefPaywall: View {
         }
     }
 
-    /// Größte Schrift: Nutzen und Preise zuerst, der Knopf liegt fest unten, das Beispiel folgt.
+    /// Größte Schrift: Nutzen und Preise zuerst, dann Abbuchung und Knopf. Alles rollt mit, nichts verdeckt den Betrag.
     @ViewBuilder
     private var largePage: some View {
         closeButton
         title(20).padding(.top, 8)
         plans.padding(.top, 10)
         finePrint.padding(.top, 14)
+        buyButton.padding(.top, 18)
         sentence(T("paywall.sub")).foregroundStyle(Palette.ink).padding(.top, 24)
         sentence(T("paywall.free")).foregroundStyle(Palette.soft).padding(.top, 12)
         PaywallExample().padding(.top, 24)
@@ -163,6 +161,9 @@ struct BriefPaywall: View {
 
     private func title(_ size: CGFloat) -> some View {
         Text(T("paywall.headline")).font(.post(size: size, strong: true, like: .title)).foregroundStyle(Palette.ink).lineSpacing(3)
+            // Zwei Zeilen in jeder Sprache, längere Sätze etwas kleiner.
+            .lineLimit(isLarge ? nil : 2)
+            .minimumScaleFactor(isLarge ? 1 : 0.7)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, isLarge ? 0 : 6)
             .accessibilityAddTraits(.isHeader)

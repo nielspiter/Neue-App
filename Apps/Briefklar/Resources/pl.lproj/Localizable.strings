@@ -15,9 +15,10 @@
 "q.country.title" = "Skąd są Twoje pisma?";
 "q.country.sub" = "Terminy, przepisy i poradnie zależą od kraju.";
 "q.finish" = "Sfotografuj pierwsze pismo";
+"q.sample" = "Przykładowe pismo, termin szacowany";
+"q.example" = "Przykład";
 "lang.app" = "Jak aplikacja";
 "lang.simple" = "Prosty niemiecki";
-"lang.simple.sub" = "Krótkie zdania, znane słowa";
 "country.DE" = "Niemcy";
 "country.AT" = "Austria";
 "country.CH" = "Szwajcaria";

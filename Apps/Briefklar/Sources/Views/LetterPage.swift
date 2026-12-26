@@ -61,7 +61,8 @@ struct LetterPage<Extra: View, Foot: View>: View {
                 hero
                 Group {
                     summaryLines
-                    if isLarge { foot.padding(.top, 20) }
+                    // Der Knopf steht gleich unter der Ansage. So schneidet er unten nie eine Zeile ab.
+                    foot.padding(.top, 20)
                     if !item.questions.isEmpty { AnswersBlock(questions: item.questions).padding(.top, 24) }
                     rows.padding(.top, 16)
                     extra
@@ -76,9 +77,6 @@ struct LetterPage<Extra: View, Foot: View>: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             TopBar(title: barTitle, subtitle: barSubtitle, symbol: barSymbol,
                    label: CoreText.current(barSymbol == "xmark" ? "common.close" : "common.back"), action: onBack)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !isLarge { FootBar { foot } }
         }
         .background(Palette.surface.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)

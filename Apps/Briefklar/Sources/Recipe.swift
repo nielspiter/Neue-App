@@ -27,9 +27,6 @@ enum AppRecipe {
         headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .quiet,
-            onboardingProgress: .counter,
-            onboardingOptions: .rows,
-            onboardingCentered: false,
             entry: .straightToScan,
             paywall: .calm,
             discovery: .calm,
@@ -113,27 +110,6 @@ enum AppRecipe {
         Badge(id: "letters_10", title: T("badge.letters_10"), detail: T("badge.letters_10.d"), systemImage: "folder.fill"),
         Badge(id: "replied", title: T("badge.replied"), detail: T("badge.replied.d"), systemImage: "paperplane.fill")
     ] }
-
-    /// Nach der Begrüßung (`WelcomePage`): zwei Fragen, dann direkt das erste Foto.
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "language", title: T("q.language.title"), subtitle: T("q.language.sub"),
-                kind: .choice(Letters.firstLanguageOptions.map { option in
-                    OnboardingOption(option.id, title: Letters.languageTitle(option.id),
-                                     subtitle: option.id == "simple_german" ? T("lang.simple.sub") : nil)
-                })
-            ),
-            OnboardingQuestion(
-                id: "country", title: T("q.country.title"), subtitle: T("q.country.sub"),
-                kind: .choice([
-                    OnboardingOption("DE", title: T("country.DE")),
-                    OnboardingOption("AT", title: T("country.AT")),
-                    OnboardingOption("CH", title: T("country.CH"))
-                ])
-            )
-        ]
-    }
 }
 
 /// Abzeichen für gut erledigte Post.

@@ -15,9 +15,10 @@
 "q.country.title" = "Woher kommen deine Briefe?";
 "q.country.sub" = "Fristen, Regeln und Beratungsstellen sind je nach Land verschieden.";
 "q.finish" = "Ersten Brief fotografieren";
+"q.sample" = "Beispielbrief, Frist geschätzt";
+"q.example" = "Beispiel";
 "lang.app" = "Wie die App";
 "lang.simple" = "Einfaches Deutsch";
-"lang.simple.sub" = "Kurze Sätze, bekannte Wörter";
 "country.DE" = "Deutschland";
 "country.AT" = "Österreich";
 "country.CH" = "Schweiz";

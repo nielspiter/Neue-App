@@ -5,7 +5,7 @@ import PhotoCore
 struct ReceiptPage: View {
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .title) private var titleSize: CGFloat = 32
+    @ScaledMetric(relativeTo: .title) private var titleSize: CGFloat = 28
     @Bindable var item: LetterCase
     let analysis: LetterAnalysis
     let deadline: LetterAnalysis.Deadline
@@ -49,7 +49,7 @@ struct ReceiptPage: View {
         let grid = ArrivalDays(letterDate: letterDate, arrived: arrived, end: plan.date, today: today)
         SubPage(title: "", onBack: onBack) {
             Text(title)
-                .font(.post(fixed: min(titleSize, 46)))
+                .font(.post(fixed: min(titleSize, 42)))
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -79,12 +79,13 @@ struct ReceiptPage: View {
         let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 18))
         return VStack(alignment: .leading, spacing: 8) {
+            // Das Ergebnis zuerst, gleich unter dem Kalender.
+            if let end = plan.date {
+                sign(plan.periodDiffers ? T("receipt.legend.end.plain", end.dayMonthShort) : T("receipt.legend.end", end.dayMonthShort, periodText)) { MarkerBand(seed: 2).fill(Palette.marker).frame(width: 18, height: 15) }
+            }
             layout {
                 sign(T("receipt.legend.arrived", arrived.dayMonthShort)) { Circle().fill(Palette.ink).frame(width: 15, height: 15) }
                 sign(T("receipt.legend.today")) { Circle().strokeBorder(Palette.ink, lineWidth: 1.6).frame(width: 15, height: 15) }
-            }
-            if let end = plan.date {
-                sign(plan.periodDiffers ? T("receipt.legend.end.plain", end.dayMonthShort) : T("receipt.legend.end", end.dayMonthShort, periodText)) { MarkerBand(seed: 2).fill(Palette.marker).frame(width: 18, height: 15) }
             }
         }
     }
@@ -116,13 +117,14 @@ struct ReceiptPage: View {
     }
 }
 
-/// Sechs Wochen zum Antippen: schwarzer Punkt = angekommen, gelber Strich = die Frist läuft.
+/// Sechs Wochen zum Antippen. Kräftig sind nur zwei Tage: schwarzer Punkt = angekommen, Marker = Ende der Frist.
+/// Dazwischen läuft der Strich dünn unter den Tagen.
 struct ArrivalCalendar: View {
     @ScaledMetric(relativeTo: .body) private var daySize: CGFloat = 18
     let grid: ArrivalDays
     let onPick: (Date) -> Void
 
-    private var rowHeight: CGFloat { max(45, min(daySize, 25) + 26) }
+    private var rowHeight: CGFloat { max(44, min(daySize, 25) + 26) }
     private var weekdayNames: [String] {
         let formatter = DateFormatter()
         formatter.locale = AppLang.locale
@@ -157,12 +159,18 @@ struct ArrivalCalendar: View {
     @ViewBuilder
     private func band(_ week: Int) -> some View {
         if let columns = grid.band(inWeek: week) {
+            let endsHere = grid.week(week)[columns.upperBound] == grid.end
             GeometryReader { proxy in
                 let column: CGFloat = proxy.size.width / 7
-                let from: CGFloat = CGFloat(columns.lowerBound) * column + 2
-                let to: CGFloat = CGFloat(columns.upperBound + 1) * column - 2
-                MarkerPath.line(from: from, to: to, midY: proxy.size.height / 2, width: 36, seed: CGFloat(week + 2))
+                let from: CGFloat = CGFloat(columns.lowerBound) * column
+                let to: CGFloat = CGFloat(columns.upperBound + 1) * column
+                let lineEnd: CGFloat = endsHere ? to - column + 6 : to
+                MarkerPath.line(from: from, to: lineEnd, midY: proxy.size.height / 2 + 18, width: 5, seed: CGFloat(week + 2))
                     .fill(Palette.marker)
+                if endsHere {
+                    MarkerPath.line(from: to - column + 1, to: to - 1, midY: proxy.size.height / 2, width: 41, seed: CGFloat(week + 3))
+                        .fill(Palette.marker)
+                }
             }
         }
     }
@@ -170,10 +178,9 @@ struct ArrivalCalendar: View {
     private func cell(_ day: Date, isFirst: Bool) -> some View {
         let isArrived = day == grid.arrived
         let isEnd = day == grid.end
-        let isMarked = grid.isInPeriod(day)
         let number = Calendar.current.component(.day, from: day)
         let size: CGFloat = min(daySize, 25)
-        let color: Color = isArrived ? Palette.onInk : isMarked ? Palette.markerInk : grid.isSelectable(day) ? Palette.ink : Palette.soft
+        let color: Color = isArrived ? Palette.onInk : isEnd ? Palette.markerInk : grid.isSelectable(day) || grid.isInPeriod(day) ? Palette.ink : Palette.soft
         return Button { onPick(day) } label: {
             Text(isFirst || number == 1 ? monthStart(day) : "\(number)")
                 .font(.post(fixed: isEnd ? size + 6 : isFirst || number == 1 ? size - 2 : size, strong: isArrived || isEnd))
@@ -183,7 +190,7 @@ struct ArrivalCalendar: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background {
                     if isArrived { Circle().fill(Palette.button).frame(width: 42, height: 42) }
-                    if day == grid.today { Circle().strokeBorder(ringColor(isArrived, isMarked), lineWidth: 1.6).frame(width: 38, height: 38) }
+                    if day == grid.today { Circle().strokeBorder(ringColor(isArrived, isEnd), lineWidth: 1.6).frame(width: 32, height: 32) }
                 }
                 .contentShape(Rectangle())
         }
@@ -194,8 +201,8 @@ struct ArrivalCalendar: View {
         .accessibilityAddTraits(isArrived ? [.isSelected] : [])
     }
 
-    private func ringColor(_ isArrived: Bool, _ isMarked: Bool) -> Color {
-        isArrived ? Palette.onInk : isMarked ? Palette.markerInk : Palette.ink
+    private func ringColor(_ isArrived: Bool, _ isEnd: Bool) -> Color {
+        isArrived ? Palette.onInk : isEnd ? Palette.markerInk : Palette.ink
     }
 
     /// „1.12.“ beim ersten Tag eines Monats und ganz oben links.
@@ -204,7 +211,7 @@ struct ArrivalCalendar: View {
     }
 }
 
-/// Tag im Kalender: anders als `.plain` verblasst er gesperrt nicht, sonst ist die Zahl auf dem Marker kaum lesbar.
+/// Tag im Kalender: anders als `.plain` verblasst er gesperrt nicht, sonst sind die Zahlen bis zur Frist kaum lesbar.
 private struct DayStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.opacity(configuration.isPressed ? 0.5 : 1)

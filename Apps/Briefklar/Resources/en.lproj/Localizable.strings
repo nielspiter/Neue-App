@@ -15,9 +15,10 @@
 "q.country.title" = "Where do your letters come from?";
 "q.country.sub" = "Deadlines, rules and advice centres differ by country.";
 "q.finish" = "Photograph your first letter";
+"q.sample" = "Example letter, deadline estimated";
+"q.example" = "Example";
 "lang.app" = "Same as the app";
 "lang.simple" = "Simple German";
-"lang.simple.sub" = "Short sentences, everyday words";
 "country.DE" = "Germany";
 "country.AT" = "Austria";
 "country.CH" = "Switzerland";

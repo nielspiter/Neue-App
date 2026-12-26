@@ -291,11 +291,36 @@ final class UmbauTests: XCTestCase {
         XCTAssertEqual(spots.count, 2)
         let payment = try XCTUnwrap(spots[0]), objection = try XCTUnwrap(spots[1])
         XCTAssertEqual(payment.quads.count, 2)
-        // Zeilen „anerkannt. Die Abschlusszahlung …“ und „nach Bekanntgabe …“: Höhe 860 bis 945 von 1840.
-        XCTAssertEqual(payment.quads[0].minY, 870.0 / 1840, accuracy: 0.02)
-        XCTAssertEqual(payment.bottom, 940.0 / 1840, accuracy: 0.02)
-        XCTAssertEqual(payment.quads[0].minX, 270.0 / 1320, accuracy: 0.05)
+        // Zeilen „Die Abschlusszahlung …“ und „Bekanntgabe dieses …“: 0,615 bis 0,652 der Bildhöhe (Ecken aus beispielbrief.py).
+        XCTAssertEqual(payment.quads[0].minY, 0.614, accuracy: 0.02)
+        XCTAssertEqual(payment.bottom, 0.651, accuracy: 0.02)
+        XCTAssertEqual(payment.quads[0].minX, 0.122, accuracy: 0.02)
         XCTAssertGreaterThan(objection.quads[0].minY, payment.bottom)
+    }
+
+    /// Der Strich der Begrüßung beginnt auf dem Fristsatz im Foto: Texterkennung und feste Zeilenlage stimmen überein.
+    func testWelcomeMarkerSitsOnTheSentence() async throws {
+        let photo = try XCTUnwrap(UIImage(named: "welcome-letter.jpg"))
+        XCTAssertEqual(photo.size.height / photo.size.width, WelcomeDrawing.ratio, accuracy: 0.002)
+        let found = await QuoteFinder.locate([try demo().deadline.quote], in: [photo])
+        let spot = try XCTUnwrap(found.first ?? nil)
+        XCTAssertEqual(spot.quads.count, 2)
+        for (quad, line) in zip(spot.quads, WelcomeDrawing.lines) {
+            XCTAssertEqual((quad.minY + quad.maxY) / 2, line.midY, accuracy: 0.012)
+            XCTAssertEqual(quad.minX, line.minX, accuracy: 0.02)
+            XCTAssertEqual(quad.maxX, line.maxX, accuracy: 0.03)
+        }
+    }
+
+    /// Die Sprachwahl zeigt dieselbe Frist in der Schreibweise der Sprache, die Länderwahl die Frist nach den Regeln des Landes.
+    @MainActor
+    func testQuestionsShowTheSameDeadline() throws {
+        let day = moment(24)
+        XCTAssertEqual(SampleSentence.when(day, in: "simple_german"), "bis 24. Dez.")
+        XCTAssertTrue(SampleSentence.when(day, in: "Turkish").contains("24"))
+        XCTAssertNotEqual(SampleSentence.when(day, in: "Polish"), SampleSentence.when(day, in: "English"))
+        let germany = try XCTUnwrap(SampleSentence.day(country: "DE")), swiss = try XCTUnwrap(SampleSentence.day(country: "CH"))
+        XCTAssertLessThanOrEqual(swiss, germany)
     }
 
     /// Der Ausschnitt zeigt den ganzen Satz, bleibt im Bild und endet kurz unter der letzten Fundzeile.
