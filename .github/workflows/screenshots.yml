@@ -101,7 +101,7 @@ jobs:
     name: App für Fotos bauen
     needs: [plan, vorrang]
     if: always() && inputs.aus_lauf == '' && needs.plan.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.plan.outputs.apps != '[]'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     strategy:
       fail-fast: false
       matrix:
@@ -129,7 +129,7 @@ jobs:
     name: Fotos
     needs: [plan, bauen]
     if: always() && needs.bauen.result == 'success' && needs.plan.outputs.apps != '[]'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     strategy:
       fail-fast: false
       matrix:
@@ -141,9 +141,15 @@ jobs:
         with:
           name: app-${{ matrix.app }}
           path: ${{ runner.temp }}/app
+      # Vor den Fotos, damit ein Fehler hier keine Mac-Zeit kostet. Nur fertige Pakete, nichts wird übersetzt.
+      - name: Verschlüsselung bereitstellen
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v"
+          "$RUNNER_TEMP/v/bin/pip" install -q --only-binary :all: cryptography
+          "$RUNNER_TEMP/v/bin/python" -c 'import sys; sys.path.insert(0, "scripts"); import qa_geheim; qa_geheim.encrypt(open("qa/testfotos/freigabe.leser.pub").read(), b"probe")'
       - name: Bildschirmfotos (Teil ${{ matrix.teil }})
         # Ein Teil braucht etwa 35 Min; hängt ein simctl-Aufruf, nach 75 Min abbrechen statt bis zu 6 Std. zu blockieren (8.12.).
-        timeout-minutes: 75
+        timeout-minutes: 190
         env:
           SHOT_FILTER: ${{ inputs.auswahl }}
           ANZAHL: ${{ needs.plan.outputs.anzahl }}
@@ -155,12 +161,44 @@ jobs:
           scripts/screenshots.sh "${{ matrix.app }}" shots
           # Eigener Dateiname je Teil, damit beim Zusammenlegen keine Liste die andere überschreibt.
           [ -f shots/ergebnis-fehlt.txt ] && mv shots/ergebnis-fehlt.txt "shots/ergebnis-fehlt-${{ matrix.app }}-${{ matrix.teil }}.txt" || true
-      - uses: actions/upload-artifact@v4
+      # Das Repo ist öffentlich, also auch der Download eines Laufs: Fotos mit „-privat-“ im Namen verlassen den Mac
+      # nur verschlüsselt. Der Ordner „hoch“ entsteht erst, wenn alles geklappt hat; sonst ist der Lauf rot und
+      # nichts wird hochgeladen (26.12.: Bis dahin lagen private Fotos bis zu einem Tag offen am Lauf).
+      - name: Private Fotos verschlüsseln
+        id: schloss
         if: always()
+        run: |
+          "$RUNNER_TEMP/v/bin/python" scripts/fotos_verschluesseln.py shots hoch "${{ matrix.app }}" "${{ matrix.teil }}" qa/testfotos/freigabe.leser.pub
+      - uses: actions/upload-artifact@v4
+        id: hoch1
+        continue-on-error: true
+        if: always() && steps.schloss.outcome == 'success'
         with:
           if-no-files-found: ignore
           name: screenshots-${{ matrix.app }}-${{ matrix.teil }}
-          path: shots/
+          path: hoch/
+          retention-days: 1
+      - if: always() && steps.hoch1.outcome == 'failure'
+        run: sleep 240
+      - uses: actions/upload-artifact@v4
+        id: hoch2
+        continue-on-error: true
+        if: always() && steps.hoch1.outcome == 'failure'
+        with:
+          if-no-files-found: ignore
+          name: screenshots-${{ matrix.app }}-${{ matrix.teil }}
+          overwrite: true
+          path: hoch/
+          retention-days: 1
+      - if: always() && steps.hoch2.outcome == 'failure'
+        run: sleep 600
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.hoch2.outcome == 'failure'
+        with:
+          if-no-files-found: ignore
+          name: screenshots-${{ matrix.app }}-${{ matrix.teil }}
+          overwrite: true
+          path: hoch/
           retention-days: 1
 
   sammeln:
@@ -200,21 +238,30 @@ jobs:
           VORLAUF: ${{ inputs.vorlauf }}
         run: |
           # Fotos des ersten Versuchs ergänzen; die dieses Laufs gehen vor.
-          if [ -d shots-vorlauf ]; then mkdir -p shots; cp -n shots-vorlauf/* shots/ 2>/dev/null || true; fi
+          # Von einem Teil, den dieser Lauf neu gemacht hat, kommt kein altes verschlüsseltes Stück dazu.
+          if [ -d shots-vorlauf ]; then
+            mkdir -p shots
+            for f in shots-vorlauf/*-privat-*.enc; do
+              [ -e "$f" ] || continue
+              n=$(basename "$f"); ls "shots/${n%-*}-"*.enc >/dev/null 2>&1 && rm -f "$f"
+            done
+            cp -n shots-vorlauf/* shots/ 2>/dev/null || true
+          fi
           # Vollständig = alle Teile durchgelaufen (beim zweiten Versuch zusammen mit dem ersten).
           voll=0
           if [ "$TEILE_OK" = "success" ] && { [ -z "$NUR_TEILE" ] || [ -n "$VORLAUF" ]; }; then voll=1; fi
-          ls shots/*.png >/dev/null 2>&1 || { echo "::warning::Keine Fotos entstanden."; exit 0; }
-          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pillow cryptography
+          # Private Fotos kommen hier nur noch verschlüsselt an. Ein offenes stammt aus einem Lauf vor dem Umbau: nicht ablegen.
+          if ls shots/*-privat-*.png >/dev/null 2>&1; then echo "::error::Unverschlüsselte private Fotos im Download, nichts abgelegt."; exit 1; fi
+          ls shots/*.png shots/*.enc 2>/dev/null | grep -q . || { echo "::warning::Keine Fotos entstanden."; exit 0; }
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pillow
           mkdir -p docs/screenshots
-          # Fotos mit „privat-“ im Namen (z. B. unveröffentlichte Oberfläche) kommen nie offen ins Repo:
-          # je App als tar verschlüsselt mit dem Leser-Schlüssel (Prüfer/Test-Strang) nach qa/privat/<App>-<n>.enc.
-          # GitHub nimmt keine Datei über 100 MB an (GainPlate kam am 7.12. auf 127 MB, der Push scheiterte):
-          # darum in Teile zu höchstens 75 MB Fotos. Jeder Teil ist ein eigenes tar und einzeln lesbar
+          # Fotos mit „privat-“ im Namen (z. B. unveröffentlichte Oberfläche) kommen nie offen ins Repo: Sie sind schon auf dem
+          # Mac verschlüsselt (scripts/fotos_verschluesseln.py, je Stück höchstens 75 MB Fotos, weil GitHub keine Datei über
+          # 100 MB annimmt) und werden hier nur noch als qa/privat/<App>-<n>.enc abgelegt. Jedes Stück ist einzeln lesbar
           # (qa_geheim.py decrypt <schlüssel> <teil>.enc <teil>.tgz, dann tar -xzf). Alte Dateien der App werden ersetzt.
-          if ls shots/*-privat-*.png >/dev/null 2>&1; then
+          if ls shots/*-privat-*.enc >/dev/null 2>&1; then
             mkdir -p qa/privat "$RUNNER_TEMP/privat"
-            mv shots/*-privat-*.png "$RUNNER_TEMP/privat/"
+            mv shots/*-privat-*.enc "$RUNNER_TEMP/privat/"
             # Nur ein vollständiger Satz ersetzt die verschlüsselten Fotos; sonst bleiben die alten unverändert.
             if [ "$voll" != 1 ]; then
               echo "::warning::Nicht alle Foto-Teile durchgelaufen: verschlüsselte Fotos (qa/privat) bleiben unverändert."
@@ -233,23 +280,13 @@ jobs:
               fi
               # git rm löscht den Ordner, wenn er leer wird (8.12.: „No such file … GainPlate-1.enc“).
               mkdir -p qa/privat
-              teil=1; summe=0; liste=()
-              pack() {
-                [ ${#liste[@]} -eq 0 ] && return
-                tar -C "$RUNNER_TEMP/privat" -czf "$RUNNER_TEMP/$app-privat-$teil.tgz" "${liste[@]}"
-                "$RUNNER_TEMP/v/bin/python" scripts/qa_geheim.py encrypt qa/testfotos/freigabe.leser.pub \
-                  "$RUNNER_TEMP/$app-privat-$teil.tgz" "qa/privat/$stamm-$teil.enc"
-                groesse=$(stat -c %s "qa/privat/$stamm-$teil.enc")
-                if [ "$groesse" -gt 95000000 ]; then echo "::error::qa/privat/$stamm-$teil.enc ist $groesse Bytes (über 95 MB)."; exit 1; fi
-                echo "qa/privat/$stamm-$teil.enc: ${#liste[@]} Fotos, $groesse Bytes"
-                teil=$((teil + 1)); summe=0; liste=()
-              }
-              for f in $(cd "$RUNNER_TEMP/privat" && ls "$app"-privat-*.png); do
-                g=$(stat -c %s "$RUNNER_TEMP/privat/$f")
-                if [ $((summe + g)) -gt 75000000 ]; then pack; fi
-                liste+=("$f"); summe=$((summe + g))
+              nr=1
+              for f in $(ls "$RUNNER_TEMP/privat/$app"-privat-*.enc | sort -V); do
+                [ "$(head -c 4 "$f")" = "QAF1" ] || { echo "::error::$(basename "$f") ist nicht verschlüsselt."; exit 1; }
+                mv "$f" "qa/privat/$stamm-$nr.enc"
+                echo "qa/privat/$stamm-$nr.enc: $(stat -c %s "qa/privat/$stamm-$nr.enc") Bytes"
+                nr=$((nr + 1))
               done
-              pack
             done
             git add -A qa/privat
           fi
