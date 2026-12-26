@@ -224,9 +224,10 @@ struct StripShape: View, Animatable {
     }
 
     private func draw(in context: inout GraphicsContext, dark: Bool) {
-        let edge = w * (1 - peeled)
-        let slant = h * 0.07
         let isLifted = lifted && peeled <= 0.001
+        // Die Rundung des hochstehenden Endes bleibt auf dem Streifen, sonst deckt sie den Doppelpunkt dahinter zu.
+        let edge = isLifted ? w - h * 0.1 : w * (1 - peeled)
+        let slant = h * 0.07
         let curls = lifted || peeled > 0.001
         let flat = quad(CGPoint(x: slant, y: 0), CGPoint(x: edge, y: 0), CGPoint(x: edge, y: h), CGPoint(x: 0, y: h))
         var under = context
