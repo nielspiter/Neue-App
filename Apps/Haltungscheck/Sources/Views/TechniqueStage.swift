@@ -21,7 +21,7 @@ enum TargetLimb {
         return (pivot, rotated(moving, around: pivot, reference: reference, to: goal, aspect: aspect), moving)
     }
 
-    /// Ein Punkt in der Verlängerung des Glieds: Dort steht „Ziel“ neben dem Körper. Die Linie selbst endet am Glied.
+    /// Die Ziellinie läuft ein Stück über das Glied hinaus. So ragt sie aus dem Körper und führt genau zum Wort „Ziel“.
     static func beyond(_ end: PosePoint, from pivot: PosePoint, by factor: Double = 1.45) -> PosePoint {
         PosePoint(x: min(max(pivot.x + (end.x - pivot.x) * factor, 0), 1), y: min(max(pivot.y + (end.y - pivot.y) * factor, 0), 1))
     }
@@ -201,22 +201,21 @@ struct TechniqueStage: View {
             let pivot = spot(goal.pivot)
             let end = spot(goal.end)
             let now = spot(goal.now)
+            let far = spot(TargetLimb.beyond(goal.end, from: goal.pivot))
             func stroke(_ path: Path, _ color: Color, _ width: CGFloat) {
                 context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
             }
-            // Die Ziellinie ist genau so lang wie das Glied: ein helles Band vom Gelenk aus, auf Haut, Hose und Grund gleich gut zu sehen.
-            var band = Path()
-            band.addLines([pivot, end])
-            stroke(band, Brand.page, 7.5)
             // So weit fehlt es noch: ein kleiner Bogen vom roten Glied zur Ziellinie.
             var arc = Path()
             arc.addLines(TargetLimb.arc(center: pivot, from: now, to: end, radius: 0.86 * hypot(end.x - pivot.x, end.y - pivot.y)))
             stroke(arc, Brand.miss, 3)
             // Die Striche beginnen erst, wo das rote Glied sie nicht mehr verdeckt.
             var line = Path()
-            for dash in TargetLimb.dashes(from: TargetLimb.clear(pivot, end: end, now: now), to: end, dash: 7, gap: 7) {
+            for dash in TargetLimb.dashes(from: TargetLimb.clear(pivot, end: end, now: now, gap: 4), to: far) {
                 line.addLines([dash.from, dash.to])
             }
+            // Jeder Strich hat seinen eigenen hellen Rand, damit die Linie auf Haut, Hose und Grund gleich aussieht.
+            stroke(line, Brand.page.opacity(0.9), 7)
             stroke(line, Brand.ink, 3.5)
         }
     }
