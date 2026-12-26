@@ -245,11 +245,9 @@ final class InspectionTests: XCTestCase {
         XCTAssertTrue(large.contains(T("cond.byPhoto")) && large.contains(InspectionPart.sentence(condition)), large)
         for code in AppLang.codes {
             let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
-            for key in ["price.ungraded", "price.noCondition"] {
-                let meaning = bundle.localizedString(forKey: key, value: "", table: nil)
-                XCTAssertEqual(meaning.first?.isUppercase, true, "\(code) \(key): Die Zeile beginnt groß")
-                XCTAssertTrue(meaning.hasSuffix("."), "\(code) \(key)")
-            }
+            let meaning = bundle.localizedString(forKey: "price.noCondition", value: "", table: nil)
+            XCTAssertEqual(meaning.first?.isUppercase, true, "\(code): Die Zeile beginnt groß")
+            XCTAssertTrue(meaning.hasSuffix("."), code)
             for key in ["cond.byPhoto.scores", "cond.byYou.scores"] {
                 XCTAssertTrue(bundle.localizedString(forKey: key, value: "", table: nil).contains("10"), "\(code) \(key)")
             }
@@ -511,7 +509,7 @@ final class InspectionTests: XCTestCase {
         let old = ["gut erhalten", "well-kept", "bien conservad", "bien conservé", "ben conservat", "goed bewaard", "dobrze zachowan", "bem conservad"]
         for code in AppLang.codes {
             let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
-            for key in ["price.ungraded", "price.noCondition", "price.market.single", "live.caveat.condition", "price.range.condition"] {
+            for key in ["price.noCondition", "price.market.single", "live.caveat.condition", "price.range.condition"] {
                 let text = bundle.localizedString(forKey: key, value: "", table: nil)
                 XCTAssertFalse(text.isEmpty, "\(code) \(key)")
                 XCTAssertFalse(old.contains { text.lowercased().contains($0) }, "\(code) \(key): \(text)")

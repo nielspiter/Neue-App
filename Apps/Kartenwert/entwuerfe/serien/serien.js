@@ -78,13 +78,13 @@ function pharos(){const nacht='#2A2478',ink='#1B1747',licht='#FFD84D',rot='#F040
  <rect x="392" y="356" width="160" height="146" fill="${weiss}"/><rect x="472" y="356" width="80" height="146" fill="${grau}"/>
  <path d="M404 432c34-52 102-52 136 0-34 48-102 48-136 0Z" fill="${ink}"/><circle cx="472" cy="430" r="27" fill="${licht}"/><circle cx="481" cy="421" r="8" fill="#fff"/>
  <path d="M366 360C392 286 436 262 472 254 508 262 552 286 578 360Z" fill="${rot}"/><path d="M472 254C508 262 552 286 578 360H472Z" fill="#C92B22"/><circle cx="472" cy="244" r="17" fill="${licht}"/>`})}
-function liga({grund,streif,ziffer,nr,name,jahr,karte,bild}){
+function liga({grund,streif,ziffer,nr,name,jahr,karte,bild,luft=190}){ // luft: Abstand des Namens vom unteren Rand
  const L=170;return `<rect width="${W}" height="${H}" fill="${grund}"/>
  ${[0,1,2].map(i=>`<path d="M${L+i*330} ${H}L${L+430+i*330} 0H${L+595+i*330}L${L+165+i*330} ${H}Z" fill="${streif}"/>`).join('')}
  <text x="${ziffer.x}" y="${ziffer.y}" ${F} font-weight="900" font-size="${ziffer.s}" text-anchor="middle" fill="#fff" fill-opacity=".96" letter-spacing="-30">${nr}</text>
  ${bild}
  <rect width="${L}" height="${H}" fill="#14161B"/>
- <text transform="translate(${L-46} ${H-190}) rotate(-90)" ${F} font-weight="800" font-size="112" letter-spacing="-3" fill="#fff">${name}</text>
+ <text transform="translate(${L-46} ${H-luft}) rotate(-90)" ${F} font-weight="800" font-size="112" letter-spacing="-3" fill="#fff">${name}</text>
  <text transform="translate(${L-60} 48) rotate(-90)" text-anchor="end" ${F} font-weight="500" font-size="46" fill="#fff">${jahr}</text>
  <text x="${L/2}" y="${H-60}" ${F} font-weight="800" font-size="76" text-anchor="middle" fill="${grund}">${karte}</text>`}
 function neun(){ // Stuermer beim Schuss
@@ -105,6 +105,6 @@ function eins(){ // Torwart im Sprung
  b.push(limb(604,486,34,592,540,36,haut),`<circle cx="626" cy="438" r="0"/>`,`<circle cx="560" cy="428" r="0"/>`,`<circle cx="650" cy="462" r="70" fill="${haut}"/>`,`<path d="M584 470C570 390 640 366 690 392 716 408 722 440 716 452 680 440 650 442 628 440 622 470 606 488 596 500Z" fill="#5A2E1A"/>`);
  return b.join('')+ball(796,212,70)+`<g fill="#fff">${[[704,262],[822,290]].map(([x,y],i)=>`<rect x="${x-38}" y="${y-34}" width="76" height="84" rx="30" transform="rotate(${i?-8:38} ${x} ${y})"/>`).join('')}</g>`}
 const alle={'sample-1':pharos(),'sample-2':lepus(),'sample-7':vulcanus(),'sample-3':liga({grund:'#12B886',streif:'#0FA678',ziffer:{x:570,y:1010,s:1150},nr:9,name:'N° 9 Rookie',jahr:'Liga 96/97',karte:45,bild:neun()}),
- 'sample-9':liga({grund:'#FF9F1C',streif:'#F58F0A',ziffer:{x:560,y:1010,s:1150},nr:1,name:'N° 1',jahr:'Liga 98/99',karte:12,bild:eins()})};
+ 'sample-9':liga({grund:'#FF9F1C',streif:'#F58F0A',ziffer:{x:560,y:1010,s:1150},nr:1,name:'N° 1',jahr:'Liga 98/99',karte:12,luft:306,bild:eins()})};
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:K});
 for(const [n,s] of Object.entries(alle)){await p.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" style="display:block">${s}</svg></body>`);await p.waitForTimeout(200);await p.screenshot({path:(K>1?n.replace('sample','hi'):n)+'.png'})}await b.close()})();

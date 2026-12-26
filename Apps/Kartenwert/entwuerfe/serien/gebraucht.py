@@ -1,4 +1,4 @@
-# Macht aus den gezeichneten Karten (hi-*.png aus serien.js) gebrauchte: gemalte Licht- und Schattenseiten, Druckraster, Karton, Randspuren,
+# Macht aus den gezeichneten Karten (hi-*.png aus serien.js) gebrauchte: gemalte Licht- und Schattenseiten, Druckraster, Karton, weiche Randspuren,
 # feine Kratzer, Fensterglanz; Karte 1 bekommt Folienglanz. Aufruf: python3 gebraucht.py <Ordner mit hi-*.png> <Ziel>
 import sys,numpy as np
 from PIL import Image,ImageDraw,ImageFilter
@@ -49,6 +49,19 @@ def muenze(quelle):
     wk=np.arctan2(y-h/2,x-w/2);kerb=np.interp((wk+np.pi)/(2*np.pi)*150,np.arange(151),np.clip(rs.rand(151)-.80,0,1)*5);rl=np.exp(-((r-.975)/.018)**2)*kerb
     v*=1-.22*rl;v*=1-.42*np.exp(-((r-.992)/.013)**2);v=np.where(v>.7,.7+.25*(1-np.exp(-(v-.7)/.25)),v)
     c=np.clip(v[...,None]*ton,0,1);Image.fromarray((np.dstack([c,al])*255).astype('u1'),'RGBA').save(f'{ZIEL}/demo-coin.png',optimize=True)
+def weicher_abrieb(w,h,n):
+    """Deckung des Kartonkerns, 0 bis 1. Verlauf statt harter Kante, damit die Stelle auch stark vergroessert wie fotografiert aussieht."""
+    if n not in SPUR: return np.zeros((h,w),'f4')
+    u=w/W;rs=np.random.RandomState(700+n);R=lambda s:weich(rausch(rs,w,h,s*u),s*u*.22);d,_=rand(w,h);y,x=np.mgrid[0:h,0:w].astype('f4');x/=u;y/=u
+    ort=np.zeros((h,w),'f4')
+    for (ex,ey),reich,tief in SPUR[n]['ecken']: # Tiefe an der Ecke, laeuft nach beiden Seiten aus
+        ort=np.maximum(ort,tief*np.clip(1.25-np.hypot(x-ex,y-ey)/reich,0,1)**1.3)
+    lang=np.clip(R(120)*1.8+R(36)*1.1+.2,0,1)**1.5;ort=np.maximum(ort,SPUR[n]['kante']*lang)
+    t=ort*np.clip(1+R(15)*1.5+R(6)*1.1+R(2.8)*.55,.05,2.2)
+    kern=np.clip((t-d)/(1.6+t*.48)+.12,0,1)*np.clip(t*1.4,0,1);kern=kern*kern*(3-2*kern)*(.93+R(3.5)*.16+R(1.4)*.12)
+    # dahinter einzelne geloeste Fasern, nach innen immer weniger
+    faser=np.clip((R(2.6)*.8+R(1.5)*.7-.13)*4,0,1)*np.exp(-np.maximum(d-t,0)/(ort*.55+.4))*np.clip(ort/3,0,1)*.6
+    return np.clip(weich(np.maximum(kern,faser),.35*u),0,.95)
 def karte(n,abrieb=1.,kratzer=1.,knick=None,folie=(),glanz=.5):
     im=Image.open(f'{AUS}/hi-{n}.png').convert('RGB');w,h=im.size;u=w/W;rs=np.random.RandomState(100+(n if n!='back' else 50));R=lambda s:rausch(rs,w,h,s*u)
     c=np.asarray(im).astype('f4')/255;f,klein=malen(im,rs) if n!='back' else (np.zeros((H,W),'f4'),None);s=gross(f,(w,h));y,x=np.mgrid[0:h,0:w].astype('f4');y/=u;x/=u
@@ -91,15 +104,13 @@ def karte(n,abrieb=1.,kratzer=1.,knick=None,folie=(),glanz=.5):
         (x0,y0),(x1,y1)=knick;L=np.hypot(x1-x0,y1-y0);t=((x-x0)*(x1-x0)+(y-y0)*(y1-y0))/L;e=((x-x0)*(y1-y0)-(y-y0)*(x1-x0))/L+R(34)*5+R(7)*1.8
         ein=np.clip(t/30,0,1)*np.clip((L-t)/70,0,1);c*=(1-.20*np.exp(-((e-7)/8)**2)*ein)[...,None];c+=(1-c)*(.10*np.exp(-((e+8)/9)**2)*ein)[...,None]
         ri=np.exp(-(e/1.3)**2)*ein*np.clip(R(9)*3+.75,0,1);c=c*(1-ri[...,None]*.8)+np.array([.87,.84,.79])*ri[...,None]*.8
-    # Raender: der helle Kartonkern kommt ungleich durch, an den Ecken mehr
-    d,ecke=rand(w,h);lang=np.clip(R(150)*1.7+R(38)*.9+.30,0,1)**2;fein=np.clip(R(16)*1.1+R(5)*.9+.45,0,1)
-    huelle=np.clip(lang*2+ecke,0,1);b=abrieb*(.25+3.4*lang*fein+ecke*(.9+4.2*fein))+(R(3)*1.3+R(1.3)*1.2)*(.25+.75*huelle)
-    kern=np.clip((b-d)/.9,0,1)*(.86+R(2.4)*.3)
-    faser=np.clip(R(1.8)+.5-(.93+d*.022-ecke*.10*abrieb),0,1)*3*(d<14)
-    kern=np.clip(kern+np.clip(faser,0,.45),0,.94);kern[d<0]=np.maximum(kern[d<0],.5)
-    c=c*(1-kern[...,None])+np.array([.855,.825,.770])*kern[...,None]
-    c*=(1-.16*np.exp(-np.maximum(d,0)/1.6))[...,None]
-    out=Image.fromarray((np.clip(c,0,1)*255).astype('u1'));out.save(f'{ZIEL}/hi-{n}.png');out.resize((W,H),Image.LANCZOS).save(f'{ZIEL}/sample-{n}.jpg',quality=90);print(n)
+    # Raender: der helle Kartonkern kommt weich und ungleich durch; `spur` sagt, wo und wie tief. Ohne Eintrag bleibt die Karte sauber.
+    kern=weicher_abrieb(w,h,n)
+    c=c*(1-kern[...,None])+np.array([.855,.835,.795])*(1+R(2.2)*.06+R(7)*.05)[...,None]*kern[...,None]
+    c*=(1-.16*np.exp(-np.maximum(rand(w,h)[0],0)/1.6))[...,None]
+    out=Image.fromarray((np.clip(c,0,1)*255).astype('u1'));out.save(f'{ZIEL}/hi-{n}.png');gr=(1145,1600) if n==9 else (W,H);out.resize(gr,Image.LANCZOS).save(f'{ZIEL}/sample-{n}.jpg',quality=88) # 9: Die Nummer wird stark vergroessert gezeigt;print(n)
+# Pharos Ignis (1): nur die Ecke unten links und ein kurzes Stueck Kante daneben. N° 1 (9): ringsum bespielt. Vulcanus (7): keine.
+SPUR={1:dict(ecken=[((12,1308),62,6.2),((150,1320),60,1.3)],kante=0),9:dict(ecken=[((12,1308),95,8),((12,12),80,6),((933,1308),85,7),((933,12),75,6)],kante=3.0)}
 ALLE={'back':dict(abrieb=.8,kratzer=1.,glanz=.35),1:dict(abrieb=.38,kratzer=.6,folie=(((42,36,119),1),((255,217,79),.7),((247,184,44),.7),((24,151,203),.6)),glanz=.30),2:dict(abrieb=1.1,kratzer=1.1,glanz=.5),3:dict(abrieb=1.35,kratzer=1.5,glanz=.55,knick=((772,1322),(948,1130))),
  7:dict(folie=(((217,31,69),.42),((255,183,155),.5),((174,17,51),.4)),abrieb=.7,kratzer=.8,glanz=.55),9:dict(abrieb=1.35,kratzer=1.4,glanz=.5,knick=((770,-4),(950,170)))}
 if __name__=='__main__':

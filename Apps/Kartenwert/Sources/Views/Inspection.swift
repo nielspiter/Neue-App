@@ -67,14 +67,12 @@ struct EdgeMeasure<Content: View>: View {
     }
 }
 
-/// Vier Prüfpunkte nebeneinander, mit `isLine` als eine ruhige Zeile; in sehr großer Schrift als Zeilen. Ohne `onTap` nur zum Ansehen.
+/// Vier Prüfpunkte nebeneinander; in sehr großer Schrift als Zeilen. Ohne `onTap` nur zum Ansehen.
 struct InspectionScores: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let condition: CardCondition
     let guides: CenteringGuides?
     var selection: InspectionPart?
-    /// „Zentrierung 8  Ecken 8  …“: Bis wohin die Noten reichen, sagt die Zeile darüber.
-    var isLine = false
     var onTap: ((InspectionPart) -> Void)?
 
     var body: some View {
@@ -104,16 +102,6 @@ struct InspectionScores: View {
                     KWHairline()
                 }
             }
-        } else if isLine {
-            // Passt die Zeile nicht (lange Sprache, größere Schrift), stehen je zwei Noten nebeneinander.
-            ViewThatFits(in: .horizontal) {
-                line(InspectionPart.allCases, size: 15)
-                line(InspectionPart.allCases, size: 14)
-                VStack(spacing: 0) {
-                    line([.centering, .corners], size: 15)
-                    line([.edges, .surface], size: 15)
-                }
-            }
         } else {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(InspectionPart.allCases) { part in
@@ -122,25 +110,6 @@ struct InspectionScores: View {
             }
             .padding(.horizontal, -6)
         }
-    }
-
-    private func line(_ parts: [InspectionPart], size: CGFloat) -> some View {
-        HStack(spacing: 0) {
-            ForEach(parts) { part in
-                if part != parts.first { Spacer(minLength: 9) }
-                button(part) { word(part, size: size) }
-            }
-        }
-    }
-
-    private func word(_ part: InspectionPart, size: CGFloat) -> some View {
-        let name = Text(verbatim: part.title + "\u{00A0}").font(KWStyle.body(size, relativeTo: .subheadline))
-        let mark = Text(verbatim: "\(part.score(condition))").font(KWStyle.body(size, weight: .semibold, relativeTo: .subheadline))
-        return (name + mark)
-            .monospacedDigit()
-            .foregroundStyle(KWStyle.fg)
-            .lineLimit(1)
-            .frame(minHeight: 44)
     }
 
     private func tab(_ part: InspectionPart) -> some View {
@@ -623,7 +592,6 @@ struct CenteringSheet: View {
                     ForEach(CenteringGuides.Side.allCases) { side in sideNumber(side, size) }
                     // Heller Saum zuerst, sonst läge er an den Kreuzungen auf den blauen Linien.
                     ForEach(CenteringGuides.Side.allCases) { side in halo(side, size) }
-                    corners(size)
                     ForEach(CenteringGuides.Side.allCases) { side in guideLine(side, size) }
                     if let dragged { loupe(dragged, size) }
                 }
@@ -643,7 +611,10 @@ struct CenteringSheet: View {
         let left = position(.left, size), right = position(.right, size), top = position(.top, size), bottom = position(.bottom, size)
         return Path { path in
             path.addRect(CGRect(origin: .zero, size: size))
-            path.addRect(CGRect(x: left, y: top, width: max(right - left, 0), height: max(bottom - top, 0)))
+            // Gedruckte Rahmen haben meist runde Ecken: Der kleine Zwickel dort gehört zum Rand und ist getönt wie er.
+            let radius = size.width * 0.022
+            path.addRoundedRect(in: CGRect(x: left, y: top, width: max(right - left, 0), height: max(bottom - top, 0)),
+                                cornerSize: CGSize(width: radius, height: radius))
         }
         .fill(KWStyle.margin, style: FillStyle(eoFill: true))
         .accessibilityHidden(true)
@@ -673,28 +644,6 @@ struct CenteringSheet: View {
             .position(x: vertical ? place : size.width / 2, y: vertical ? size.height / 2 : place)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-    }
-
-    /// Gedruckte Rahmen haben meist runde Ecken. Dort läuft die Messlinie mit, sonst blitzte der Druck in den Ecken hervor.
-    private func corners(_ size: CGSize) -> some View {
-        let left = position(.left, size) + 0.5, right = position(.right, size) - 0.5
-        let top = position(.top, size) + 0.5, bottom = position(.bottom, size) - 0.5
-        let radius = size.width * 0.022
-        let arcs: [(x: CGFloat, y: CGFloat, start: Double)] = [
-            (left + radius, top + radius, 180), (right - radius, top + radius, 270),
-            (right - radius, bottom - radius, 0), (left + radius, bottom - radius, 90)
-        ]
-        return Path { path in
-            for arc in arcs {
-                let angle = arc.start * .pi / 180
-                path.move(to: CGPoint(x: arc.x + radius * CGFloat(cos(angle)), y: arc.y + radius * CGFloat(sin(angle))))
-                path.addArc(center: CGPoint(x: arc.x, y: arc.y), radius: radius, startAngle: .degrees(arc.start),
-                            endAngle: .degrees(arc.start + 90), clockwise: false)
-            }
-        }
-        .stroke(KWStyle.ac, lineWidth: 2.5)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     /// Dreifach vergrößert die Mitte der gezogenen Linie. Die Griffe liegen außerhalb der Karte, der Finger verdeckt die Lupe also nicht.

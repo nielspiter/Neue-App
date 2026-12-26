@@ -141,7 +141,7 @@ struct CardDetailView: View {
         CardHeader(image: image, name: card.name, parts: analysis.card.parts, width: width,
                    onPicture: { inspected = .surface })
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis), size: 64)
+                   unknownText: UnknownPrice.text(analysis), size: 64, conditionFollows: true)
             .padding(.top, card.priceBasis.isProven ? 4 : 12)
         // Beim Marktpreis steht der Weg zu den Verkäufen beim Zustand, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {
@@ -154,7 +154,8 @@ struct CardDetailView: View {
         conditionBlock(analysis)
     }
 
-    /// Zustand, beim Marktpreis der Weg zu verkauften Karten, darunter die vier Noten.
+    /// Zustand, beim Marktpreis der Weg zu verkauften Karten, darunter die vier Noten („8 von 10“).
+    /// Dass die Quelle für diesen Zustand keinen eigenen Preis nennt, steht nur hier.
     private func conditionBlock(_ analysis: CardAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // In großer Schrift stehen die Noten als Satz da: Vier Zeilen schöben alles andere weg.
@@ -162,7 +163,8 @@ struct CardDetailView: View {
                          onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
             if Self.isMarket(card.priceBasis), let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url).padding(.vertical, -2) }
             if !typeSize.isAccessibilitySize {
-                InspectionScores(condition: analysis.condition, guides: card.centering, isLine: true) { inspected = $0 }
+                InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
+                    .padding(.top, 6)
             }
         }
     }

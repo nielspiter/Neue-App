@@ -15,7 +15,9 @@ struct PriceBlock: View {
     var unknownText = T("price.unknown.detail")
     /// Schriftgröße des Betrags.
     var size: CGFloat = 84
-    /// Zustand der eigenen Karte: steht im Ergebnis unter dem Satz, dass der Preis ohne Angabe des Zustands gilt.
+    /// Der Zustand mit dem Satz zum Preis folgt auf der Seite (`ConditionRow`); hier steht dann nur die Quelle.
+    var conditionFollows = false
+    /// Zustand der eigenen Karte: steht im Ergebnis unter dem Betrag, zusammen damit, dass die Quelle dafür keinen eigenen Preis nennt.
     var condition: CardCondition?
     /// Verkaufte Karten zum Vergleichen; steht unter dem Satz zum Zustand.
     var soldURL: URL?
@@ -39,6 +41,8 @@ struct PriceBlock: View {
                         meaning(condition).padding(.top, typeSize.isAccessibilitySize ? 16 : 6)
                         if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL).padding(.top, typeSize.isAccessibilitySize ? 12 : 2) }
                         source(quote).padding(.top, typeSize.isAccessibilitySize ? 12 : -4)
+                    } else if conditionFollows {
+                        source(quote)
                     } else {
                         sourceLine(quote)
                     }
@@ -105,18 +109,18 @@ struct PriceBlock: View {
             .foregroundStyle(isQuiet ? KWStyle.mute : KWStyle.fg)
     }
 
-    /// „Der Preis gilt ohne Angabe des Zustands.“ und „Deine Karte: fast neu“; antippen zeigt die Karte von Nahem. Wie viel der
+    /// „Deine Karte: fast neu“ und „Dafür nennt die Quelle keinen eigenen Preis.“; antippen zeigt die Karte von Nahem. Wie viel der
     /// Zustand ausmacht, nennt keine Quelle, darum steht hier kein Abzug und keine Behauptung, für welche Karten der Preis gilt.
     private func meaning(_ condition: CardCondition) -> some View {
         let isLarge = typeSize.isAccessibilitySize
-        let own = T("cond.yours", condition.word), market = T("price.ungraded")
+        let own = T("cond.yours", condition.word), market = T("price.noCondition")
         return Button(action: onCondition) {
             VStack(alignment: .leading, spacing: isLarge ? 6 : 1) {
-                Text(market)
-                    .font(isLarge ? .system(size: large(market)) : KWStyle.body(17, relativeTo: .body))
                 // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
                 (Text(own) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")))
                     .font(isLarge ? .system(size: large(own), weight: .semibold) : KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+                Text(market)
+                    .font(isLarge ? .system(size: large(market)) : KWStyle.body(17, relativeTo: .body))
             }
             .foregroundStyle(KWStyle.fg)
             .multilineTextAlignment(.leading)
@@ -125,7 +129,7 @@ struct PriceBlock: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(market + " " + own)
+        .accessibilityLabel(own + ". " + market)
         .accessibilityHint(T("cond.look"))
     }
 
@@ -153,9 +157,9 @@ struct PriceBlock: View {
         .accessibilityHint(T("price.how"))
     }
 
-    /// Zwei Zeilen: dass der Preis ohne Angabe des Zustands gilt, darunter Quelle und Stand.
+    /// Zwei Zeilen: was der Marktpreis bedeutet, darunter Quelle und Stand.
     private func sourceLine(_ quote: LiveQuote) -> some View {
-        let meaning = T("price.ungraded")
+        let meaning = T("price.market.single")
         return Button { showsSource = true } label: {
             VStack(alignment: .leading, spacing: 0) {
                 Text(meaning)
@@ -172,7 +176,7 @@ struct PriceBlock: View {
         }
         .buttonStyle(.plain)
         .padding(.top, 2)
-        .accessibilityLabel(meaning + " " + quote.stamp)
+        .accessibilityLabel(meaning + ", " + quote.stamp)
         .accessibilityHint(T("price.how"))
     }
 }

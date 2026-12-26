@@ -86,19 +86,7 @@ struct GradePage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
-                if let corner {
-                    CornerCrop(image: corner.image, corner: corner.index)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 104)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(T("choose.photo"))
-                        .accessibilityAddTraits(.isImage)
-                }
-                Text(T("grade.pick"))
-                    .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: T("grade.pick")))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+                question
                 ForEach(CardCondition.grades, id: \.self) { option($0) }
                 Text(T("grade.examples"))
                     .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
@@ -112,6 +100,28 @@ struct GradePage: View {
         .kwScreen()
         .navigationTitle(T("fix.condition"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Beispiele und eigene Ecke: gleich groß, gleicher Ausschnitt. Nur so lässt sich vergleichen.
+    private var cropSize: CGSize { typeSize.isAccessibilitySize ? CGSize(width: 220, height: 160) : CGSize(width: 104, height: 76) }
+
+    /// Die eigene Ecke steht genau über den Beispielen, daneben die Frage.
+    private var question: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
+        return layout {
+            if let corner {
+                CornerCrop(image: corner.image, corner: corner.index)
+                    .frame(width: cropSize.width, height: cropSize.height)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(T("choose.photo"))
+                    .accessibilityAddTraits(.isImage)
+            }
+            Text(T("grade.pick"))
+                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: T("grade.pick")))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+        }
     }
 
     @ViewBuilder
@@ -134,7 +144,7 @@ struct GradePage: View {
             dismiss()
         } label: {
             layout {
-                example(value).frame(width: isLarge ? 220 : 96, height: isLarge ? 160 : 70)
+                example(value).frame(width: cropSize.width, height: cropSize.height)
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
@@ -149,7 +159,7 @@ struct GradePage: View {
                         .accessibilityHidden(true)
                 }
             }
-            .frame(minHeight: 70)
+            .frame(minHeight: 76)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

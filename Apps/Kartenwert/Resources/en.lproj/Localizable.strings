@@ -604,4 +604,3 @@
 "history.without.one" = "%d piece without history";
 "history.without.few" = "%d pieces without history";
 "history.without.other" = "%d pieces without history";
-"price.ungraded" = "This price does not specify a condition.";

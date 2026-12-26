@@ -19,6 +19,5 @@ def glatt(quelle,ziel,tiefe=11,ecke=None):
         ex,ey,r=ecke;b=np.clip((np.hypot(x-ex,y-ey)-r*.55)/(r*.45),0,1);w=w*b
     out=a*(1-w[...,None])+neu*w[...,None];Image.fromarray(np.clip(out,0,255).astype('u1')).save(ziel,quality=91)
 Q,Z=sys.argv[1:3]
-for n in ('2','3','7','back'): glatt(f'{Q}/sample-{n}.jpg',f'{Z}/sample-{n}.jpg')
+for n in ('2','3','back'): glatt(f'{Q}/sample-{n}.jpg',f'{Z}/sample-{n}.jpg')
 glatt(f'{Q}/sample-3.jpg',f'{Z}/sample-3.jpg',tiefe=17)
-glatt(f'{Q}/sample-1.jpg',f'{Z}/sample-1.jpg',ecke=(0,H,330))
