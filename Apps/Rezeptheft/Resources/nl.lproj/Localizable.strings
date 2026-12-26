@@ -490,9 +490,7 @@
 "plus.trialDays" = "%d dagen gratis";
 "plus.trialDays.one" = "%d dag gratis";
 "plus.noTrial" = "zonder gratis dagen";
-"plus.free" = "Gratis: %d imports per week, planning, boodschappen.";
-"plus.remind" = "Herinnering op dag %d, voor de proefperiode afloopt.";
-"plus.remind.ask" = "Met meldingen: herinnering op dag %d, voor de proefperiode afloopt.";
+"plus.free" = "Gratis: %d imports per week, planning en boodschappen.";
 "demo.bolognese.title" = "Spaghetti bolognese";
 "demo.bolognese.ing" = "400 g spaghetti|400 g rundergehakt|1 ui|2 teentjes knoflook|400 g tomatenblokjes uit blik|2 el olijfolie|40 g Parmezaanse kaas, geraspt|zout|verse peterselie";
 "demo.bolognese.steps" = "Snipper de ui en de knoflook fijn en fruit ze glazig in de olijfolie.|Voeg het gehakt toe en bak het goed bruin.|Voeg de tomaten en het zout toe en laat 30 minuten zachtjes pruttelen.|Kook de spaghetti beetgaar.|Meng met de saus en strooi er Parmezaanse kaas en peterselie over.";

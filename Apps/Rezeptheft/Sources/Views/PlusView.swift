@@ -383,8 +383,8 @@ struct PlusView: View {
         guard let days = plan?.trialDays, days > 1 else { return nil }
         let day = Reminders.trialReminderDay(trialDays: days)
         switch promise {
-        case .sure: return T("plus.remind", day)
-        case .ifAllowed: return T("plus.remind.ask", day)
+        case .sure: return kern("paywall.trialNote", day)
+        case .ifAllowed: return kern("paywall.trialNote.ask", day)
         case .none: return nil
         }
     }

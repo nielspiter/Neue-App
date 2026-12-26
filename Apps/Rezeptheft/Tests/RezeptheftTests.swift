@@ -622,12 +622,12 @@ final class ShoppingProgressTests: XCTestCase {
 }
 
 final class CookbookPictureTests: XCTestCase {
-    /// Jedes Buch hat ein eigenes Titelbild, das Risotto aus zwei Büchern steht nur einmal da.
+    /// Jedes Buch hat ein eigenes Titelbild, und keine Reihe hat eine Lücke, solange das Buch genug Rezepte hat.
     func testEveryBookHasItsOwnPicture() {
         let sunday = ["risotto", "bolognese", "apfel", "ofen"], quick = ["risotto", "shakshuka", "ofen"], baking = ["apfel"]
         let shown = BuchBilder.auswahl([sunday, quick, baking])
-        XCTAssertEqual(shown, [["bolognese", "ofen"], ["risotto", "shakshuka"], ["apfel"]])
-        XCTAssertEqual(Set(shown.joined()).count, shown.joined().count)
+        XCTAssertEqual(shown, [["bolognese", "ofen", "risotto"], ["risotto", "shakshuka", "ofen"], ["apfel"]])
+        XCTAssertEqual(Set(shown.compactMap(\.first)).count, shown.count)
     }
 
     func testBookNeverLooksEmpty() {
@@ -1336,6 +1336,12 @@ final class RedesignTests: XCTestCase {
         let sizes = [20, 80, 130, 200, 600].map { CookModeView.stepSize(String(repeating: "a", count: $0)) }
         XCTAssertEqual(sizes, sizes.sorted(by: >))
         XCTAssertGreaterThanOrEqual(sizes.last ?? 0, 23)
+    }
+
+    /// „2 cebule“ zeigt die Zwiebel wie „1 cebula“, nicht das Bild für unbekanntes Gemüse.
+    func testPolishOnionKeepsItsPictureInEveryForm() {
+        for name in ["cebula", "cebule", "cebuli", "cebulę", "cebul"] { XCTAssertEqual(Zutaten.form(for: name), .zwiebel, name) }
+        XCTAssertEqual(Zutaten.form(for: "czerwone cebule"), .zwiebelRot)
     }
 
     func testDemoDaysStayInTheWeek() {

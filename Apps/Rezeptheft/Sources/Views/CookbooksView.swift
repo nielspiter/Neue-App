@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kochbücher: je Buch ein Fries aus bis zu drei Rezepten (gezeichnet oder Foto), jedes Buch mit eigenem Titelbild und kein Rezept
-/// doppelt (`BuchBilder`); der Name öffnet das ganze Buch.
+/// Kochbücher: je Buch ein Fries aus bis zu drei Rezepten (gezeichnet oder Foto), jedes Buch mit eigenem Titelbild
+/// (`BuchBilder`); der Name öffnet das ganze Buch.
 /// Suche über Titel und Zutaten; „…“ neben dem Namen zum Umbenennen und Löschen.
 struct CookbooksView: View {
     @Environment(\.modelContext) private var context
@@ -445,7 +445,7 @@ extension View {
 /// Welche Rezepte die Übersicht je Kochbuch zeigt.
 enum BuchBilder {
     /// `books`: je Buch seine Rezepte, das neueste zuerst. Jedes Buch bekommt erst ein eigenes Titelbild (Bücher mit wenigen Rezepten
-    /// zuerst, sie haben keine Wahl), dann wird aufgefüllt. Ein Rezept steht nur dann zweimal da, wenn ein Buch sonst leer aussähe.
+    /// zuerst, sie haben keine Wahl), dann wird aufgefüllt: zuerst mit Rezepten, die noch nirgends stehen, sonst mit eigenen, damit rechts keine Lücke bleibt.
     static func auswahl<ID: Hashable>(_ books: [[ID]], je: Int = 3) -> [[ID]] {
         var shown = [[ID]](repeating: [], count: books.count)
         var used = Set<ID>()
@@ -461,6 +461,10 @@ enum BuchBilder {
         }
         for _ in 1..<max(2, je) {
             for index in books.indices where shown[index].count < je { gib(index) }
+        }
+        for index in books.indices {
+            let rest = books[index].filter { !shown[index].contains($0) }
+            shown[index] += rest.prefix(max(0, je - shown[index].count))
         }
         return shown
     }

@@ -490,9 +490,7 @@
 "plus.trialDays" = "%d días gratis";
 "plus.trialDays.one" = "%d día gratis";
 "plus.noTrial" = "sin días gratis";
-"plus.free" = "Gratis: %d importaciones por semana, plan, compra.";
-"plus.remind" = "Aviso el día %d, antes de que termine la prueba.";
-"plus.remind.ask" = "Con notificaciones: aviso el día %d, antes de que termine la prueba.";
+"plus.free" = "Gratis: %d importaciones por semana, plan y compra.";
 "demo.bolognese.title" = "Espaguetis a la boloñesa";
 "demo.bolognese.ing" = "400 g de espaguetis|400 g de carne picada|1 cebolla|2 dientes de ajo|400 g de tomate en lata|2 cda de aceite de oliva|40 g de parmesano, rallado|sal|perejil fresco";
 "demo.bolognese.steps" = "Pica fina la cebolla y el ajo y póchalos en el aceite de oliva.|Añade la carne picada y dórala bien.|Añade el tomate y la sal y cuece a fuego suave 30 minutos.|Cuece los espaguetis al dente.|Mezcla con la salsa y reparte por encima el parmesano y el perejil.";

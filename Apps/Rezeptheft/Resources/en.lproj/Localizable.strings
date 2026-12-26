@@ -490,9 +490,7 @@
 "plus.trialDays" = "%d days free";
 "plus.trialDays.one" = "%d day free";
 "plus.noTrial" = "no free days";
-"plus.free" = "Free: %d imports a week, plan, shopping.";
-"plus.remind" = "Reminder on day %d, before the trial ends.";
-"plus.remind.ask" = "With notifications on: reminder on day %d, before the trial ends.";
+"plus.free" = "%d imports a week, plan and shopping stay free.";
 "demo.bolognese.title" = "Spaghetti bolognese";
 "demo.bolognese.ing" = "400 g spaghetti|400 g ground beef|1 onion|2 garlic cloves|400 g canned tomatoes|2 tbsp olive oil|40 g parmesan, grated|salt|fresh parsley";
 "demo.bolognese.steps" = "Finely dice the onion and garlic and soften them in the olive oil.|Add the ground beef and brown it well.|Add the tomatoes, season with salt and simmer gently for 30 minutes.|Cook the spaghetti until al dente.|Toss with the sauce and scatter parmesan and parsley on top.";

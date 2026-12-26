@@ -269,14 +269,9 @@ struct ReviewRecipeView: View {
                 kept.insert(line.raw)
             }
         }
-        .padding(.vertical, 14)
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Die Fläche ragt über den Rand hinaus, damit Menge und Name in denselben Spalten stehen wie in den Zeilen darunter.
-        .background {
-            RoundedRectangle(cornerRadius: Look.askRadius, style: .continuous)
-                .fill(Palette.tile)
-                .padding(.horizontal, -12)
-        }
+        .softFill(Palette.tile, radius: Look.askRadius)
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: Look.askRadius, style: .continuous))
         .contextMenu {
             if sourceLink != nil {

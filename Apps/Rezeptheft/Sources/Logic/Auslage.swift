@@ -172,7 +172,7 @@ enum Zutaten {
         Entry(.tomate, "tomate,tomato,pomodor,pomidor,tomaat,tomaten,passata,ketchup,kirschtomate,cherrytomate,cherry tomato,tomate cerise,tomates cerises"),
         Entry(.paprika, "paprika,bell pepper,red pepper,green pepper,yellow pepper,poivron,pimiento,peperone,peperoni,pimento,papryka"),
         Entry(.chili, "chilischote,chili pepper,peperoncin,piment rouge,guindilla,malagueta,chilipeper,papryczk,jalapeno"),
-        Entry(.zwiebel, "zwiebel,onion,oignon,cebolla,cipolla,cipolle,cebola,cebula,cebuli,uien,schalotte,shallot,echalote,ui"),
+        Entry(.zwiebel, "zwiebel,onion,oignon,cebolla,cipolla,cipolle,cebola,cebula,cebule,cebuli,cebulę,cebul,uien,schalotte,shallot,echalote,ui"),
         Entry(.zwiebelRot, "rote zwiebel,roter zwiebel,red onion,oignon rouge,oignons rouges,cebolla roja,cebollas rojas,cebolla morada,cebollas moradas,cipolla rossa,cipolle rosse,cebola roxa,cebolas roxas,rode ui,rode uien,czerwona cebula,czerwone cebule,czerwonej cebuli"),
         Entry(.knoblauch, "knoblauch,garlic,ail,ajo,ajos,aglio,alho,alhos,knoflook,czosnek,czosnku"),
         Entry(.ingwer, "ingwer,ginger,gingembre,jengibre,zenzero,gengibre,gember,imbir"),
