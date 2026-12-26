@@ -8366,5 +8366,143 @@
    "quality",
    "size"
   ]
+ },
+ "trinota-toast": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 157,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 157
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1913
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "trinota-tofu": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 135,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 135
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1891
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "trinota-curry": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 129,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 129
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1885
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "trinota-falafel": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 142,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 142
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1898
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "trinota-bolognese": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 141,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 141
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1897
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "trinota-hafer": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 131,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 131
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1887
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
