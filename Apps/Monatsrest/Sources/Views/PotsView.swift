@@ -113,8 +113,8 @@ struct PotLevel: Equatable {
     var isOver: Bool { remaining < 0 }
     /// Gefüllter Anteil des Balkens = was noch da ist. Aufgebraucht und überzogen: leer.
     var filled: Double { limit > 0 && remaining > 0 ? min(1, (remaining / limit).double) : 0 }
-    /// Überzogen: Anteil des Balkens für den Betrag, der zu viel ist. Ganz voll heißt noch einmal so viel wie der Topf.
-    var overShare: Double { isOver ? limit > 0 ? min(1, (-remaining / limit).double) : 1 : 0 }
+    /// Überzogen: Der ganze Balken ist, was ausgegeben ist; dies ist der Anteil davon, der zu viel ist.
+    var overShare: Double { isOver && spent > 0 ? min(1, (-remaining / spent).double) : 0 }
     var perDay: Decimal { remaining > 0 ? remaining / Decimal(max(1, daysLeft)) : 0 }
     /// Wird knapp: Je Tag bleiben weniger als drei Viertel dessen, was der Topf für jeden Tag des Monats vorsieht.
     /// Mal genommen statt geteilt, damit die Grenze auf den Cent stimmt.
@@ -125,8 +125,13 @@ struct PotLevel: Equatable {
     /// Muster für den Betrag rechts oben, immer ein Wort und die Zahl: „noch 176,25 €“ oder „zu viel 29,00 €“.
     var meaning: String { T(isOver ? "pots.overBy" : "pad.left") }
 
-    /// Dasselbe als Text für die Felder beim Tippen.
-    func rest(_ currency: String) -> String { T(isOver ? "pots.overBy" : "pad.left", abs(remaining).shown(currency)) }
+    /// Auf den Feldern beim Tippen: „noch 176,25 €“ oder „63,75 € zu viel“.
+    func rest(_ currency: String) -> String { T(isOver ? "pad.over" : "pad.left", abs(remaining).shown(currency)) }
+
+    /// Reicht der Topf für `amount`, bleibt alles, wie es ist; sonst der Stand, als wäre `amount` schon gebucht.
+    func warned(adding amount: Decimal) -> PotLevel {
+        remaining < amount ? PotLevel(limit: limit, spent: spent + amount, daysLeft: daysLeft, monthDays: monthDays) : self
+    }
 
     /// Unter dem Balken: „22,03 € pro Tag“, „aufgebraucht“ oder „89,00 € ausgegeben“.
     func status(_ currency: String) -> String {
@@ -153,7 +158,7 @@ struct PotRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             pair { Text(title).mr(.text).foregroundStyle(MR.ink).mrWrap() } right: { rest }
-            PotBar(filled: level.filled, over: level.overShare)
+            PotBar(filled: level.filled, over: level.overShare, isTight: level.isTight)
                 // Nur der Balken tritt zurück, die Worte bleiben voll lesbar.
                 .opacity(isSample ? 0.5 : 1)
             pair { status.mr(.note).mrWrap() } right: {
@@ -192,23 +197,35 @@ struct PotRow: View {
     private var status: Text {
         let first = Text(level.status(currency)).foregroundStyle(MR.sub)
         guard level.isTight else { return first }
-        return first + Text(verbatim: ", ").foregroundStyle(MR.sub) + Text(T("pots.tight")).font(MRType.noteStrong.font(typeSize)).foregroundStyle(MR.ink)
+        return first + Text(verbatim: ", ").foregroundStyle(MR.sub) + Text(T("pots.tight")).font(MRType.noteStrong.font(typeSize)).foregroundStyle(MR.warn)
     }
 }
 
-/// Balken 10 pt: von links gefüllt mit der Zahl, die rechts darüber steht. Violett ist, was noch da ist, rot, was zu viel ist.
+/// Balken 10 pt. Sonst ist der Anteil gefüllt, der noch da ist: violett, wird er knapp, in der Warnfarbe. Überzogen steht die ganze
+/// Breite für das Ausgegebene: bis zur Grenze des Topfs grau, nach einer Lücke rot, was zu viel ist.
 struct PotBar: View {
     let filled: Double
     /// Überzogen: größer als 0.
     let over: Double
+    var isTight = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    static let gap: CGFloat = 2
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(over > 0 ? MR.overTint : MR.track)
-                // Auch ein kleiner Überzug ist auf den ersten Blick zu sehen.
-                Capsule().fill(over > 0 ? MR.over : MR.ac).frame(width: length(geo.size.width))
+                if over > 0 {
+                    let red = Self.red(over, width: geo.size.width)
+                    HStack(spacing: Self.gap) {
+                        if over < 1 { Rectangle().fill(MR.bar) }
+                        Rectangle().fill(MR.over).frame(width: red)
+                    }
+                    .clipShape(Capsule())
+                } else {
+                    Capsule().fill(MR.track)
+                    Capsule().fill(isTight ? MR.warn : MR.ac).frame(width: length(geo.size.width))
+                }
             }
             .frame(height: 10)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: filled - over)
@@ -217,9 +234,11 @@ struct PotBar: View {
         .accessibilityHidden(true)
     }
 
-    private func length(_ width: CGFloat) -> CGFloat {
-        if over > 0 { return max(24, width * CGFloat(over)) }
-        return filled > 0 ? max(10, width * CGFloat(filled)) : 0
+    private func length(_ width: CGFloat) -> CGFloat { filled > 0 ? max(10, width * CGFloat(filled)) : 0 }
+
+    /// Breite des roten Teils. Beide Teile sind mindestens 8 breit: Auch ein Cent zu viel ist zu sehen. Ohne Topfbetrag ist alles rot.
+    static func red(_ over: Double, width: CGFloat) -> CGFloat {
+        over < 1 ? max(8, min(width - 8 - gap, width * CGFloat(over))) : width
     }
 }
 

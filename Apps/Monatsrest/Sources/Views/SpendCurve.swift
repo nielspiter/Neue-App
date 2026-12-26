@@ -31,25 +31,24 @@ struct SpendPreview: Equatable {
     /// So tief liegt ein Minus mindestens unter der Nulllinie: Dazwischen steht „0,00 €“.
     static let minusDepth = 27.0
 
-    /// So weit liegen alter und neuer Stand mindestens auseinander, Mitte zu Mitte: Ring und Punkt bleiben auch bei kleinen
-    /// Beträgen und auf dem kleinen iPhone klar getrennt.
-    static func minimumStep(height: Double) -> Double { min(20, height * 0.6) }
+    /// So weit liegen alter und neuer Stand mindestens auseinander, Mitte zu Mitte: Auch ein kleiner Betrag ist zu sehen.
+    static let minimumStep = 8.0
 
-    /// Der höhere Stand liegt oben. Jede Änderung beginnt mit dem Mindestabstand und wächst mit dem Betrag, bis der ganze Rest
-    /// bei null ankommt: ein größerer Betrag liegt immer weiter weg. Die genaue Zahl steht unter dem Bild.
+    /// Der höhere Stand liegt oben. Der Fall steht im wahren Verhältnis von Betrag zu Rest; nur was kleiner als der Mindestabstand
+    /// wäre, bekommt diesen.
     /// `lift` blendet den Mindestabstand ein: 0 = unverändert, 1 = geändert.
     static func levels(before: Double, after: Double, height: Double, lift: Double = 1) -> Levels {
         let high = max(before, after), low = min(before, after)
-        let step = minimumStep(height: height) * lift
+        let step = min(minimumStep, height) * lift
         let top: Double, zero: Double, bottom: Double
         if low >= 0 {
             zero = height
             top = high > 0 ? 0 : height
-            bottom = high > 0 ? step + (height - step) * (high - low) / high : height
+            bottom = high > 0 ? max(step, height * (high - low) / high) : height
         } else if high <= 0 {
             zero = 0
             bottom = height
-            top = (height - step) * (1 - (high - low) / -low)
+            top = min(height - step, height * high / low)
         } else {
             // Durch null hindurch: Ein kleines Minus rückt so weit herunter, dass es klar unter der Nulllinie liegt.
             zero = height - max(-low / (high - low) * height, min(minusDepth, height * 0.5))
@@ -65,8 +64,8 @@ struct SpendPreview: Equatable {
     }
 }
 
-/// Zeichnet `SpendPreview`. Blass ist, was war: die Linie bis heute und ein offener Ring auf ihrer Höhe. Kräftig ist, was wird: der
-/// Strich, der neue Punkt und als einzige Linie nach rechts ein offener Punkt je Tag. Am letzten Tag steht statt der Tage die Klammer
+/// Zeichnet `SpendPreview`. Blass ist, was war: die Linie bis heute und der Punkt an ihrem Ende. Kräftig ist, was wird: der Strich,
+/// der neue Punkt davor und als einzige Linie nach rechts ein offener Punkt je Tag. Am letzten Tag steht statt der Tage die Klammer
 /// wie auf „Monat“. Ändert sich der Betrag, wandert alles gemeinsam.
 struct SpendCurve: View, Animatable {
     private var before: Double
@@ -130,16 +129,28 @@ struct SpendCurve: View, Animatable {
             if showsZero(s, isNegative) { zeroLabel(s) }
             RampLine(points: [CGPoint(x: 0, y: s.old), CGPoint(x: s.x, y: s.old)])
                 .stroke(before < 0 ? MR.over : lift > 0 ? MR.was : MR.ac, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-            ahead(s)
             if lift > 0 {
                 step(s)
-                Circle().fill(MR.bg).overlay(Circle().stroke(before < 0 ? MR.over : MR.was, lineWidth: 2))
-                    .frame(width: 10, height: 10)
-                    .opacity(lift)
-                    .position(x: s.x, y: s.old)
+                oldDot(s)
             }
-            RampDot(color: after < 0 ? MR.over : MR.ac).position(x: s.x, y: s.new)
+            ahead(s)
+            // Neben dem bisherigen Punkt ist der neue kleiner als sonst: 10 statt 14.
+            RampDot(color: after < 0 ? MR.over : MR.ac, size: 14 - 4 * CGFloat(lift)).position(x: s.x, y: s.new)
         }
+    }
+
+    /// Der bisherige Stand, 9 breit und blass, im Minus ein roter Ring. Liegt der neue Punkt dicht davor, trennt sie ein feiner Rand
+    /// in der Farbe des Grunds; mit wachsendem Abstand verschwindet er.
+    @ViewBuilder
+    private func oldDot(_ s: Spots) -> some View {
+        Circle().fill(before < 0 ? MR.bg : MR.was).overlay(Circle().strokeBorder(before < 0 ? MR.over : MR.was, lineWidth: 2))
+            .frame(width: 9, height: 9)
+            .opacity(lift)
+            .position(x: s.x, y: s.old)
+        Circle().fill(MR.bg)
+            .frame(width: 13, height: 13)
+            .opacity(lift * Double(min(1, max(0, (13 - abs(s.new - s.old)) / 4))))
+            .position(x: s.x, y: s.new)
     }
 
     /// Auf dem kleinen iPhone kann ein kleines Minus für die Beschriftung zu flach sein: Dann sagt es nur die Zeile darunter.

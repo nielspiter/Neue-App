@@ -144,8 +144,11 @@ extension BudgetStore {
         data.pots.first { $0.category == category }
     }
 
-    /// „noch 38,65 €“ oder „zu viel 29,00 €“ im Topf dieser Kategorie; `nil` ohne Topf.
-    func potRest(_ category: Category) -> String? { pot(for: category).map { level($0).rest(currency) } }
+    /// Topf dieser Kategorie beim Tippen, `nil` ohne Topf: Sprengt der getippte Betrag ihn, steht da schon, wie viel dann zu viel ist.
+    /// Ein Tag aus einem anderen Monat belastet den Topf von jetzt nicht.
+    func padLevel(_ category: Category, adding amount: Decimal = 0, on date: Date? = nil) -> PotLevel? {
+        pot(for: category).map { level($0).warned(adding: currentMonth.contains(date ?? today) ? amount : 0) }
+    }
 
     /// Reihenfolge auf „Töpfe“: überzogene zuerst, sonst wie angelegt.
     var potsOverFirst: [Pot] {

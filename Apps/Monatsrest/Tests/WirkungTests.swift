@@ -272,13 +272,39 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(s.summary(adding: 900).perDay, 0)
     }
 
-    /// Vorher und Nachher sind auf jedem iPhone vom ersten Cent an klar getrennt; ein größerer Betrag liegt immer weiter weg, und wer
-    /// alles ausgibt, landet genau auf null.
+    /// Die gezeichnete Höhe weicht auf keinem iPhone um mehr als den Mindestabstand vom wahren Verhältnis Betrag zu Rest ab (K1).
+    func testFallMatchesTheAmount() {
+        let step = SpendPreview.minimumStep
+        XCTAssertEqual(step, 8)
+        // Höhen des Bildes ohne Rand: groß und klein, als Ausgabe und als Einnahme.
+        for height in [92.0, 51, 152, 91] {
+            for before in [874.32, 25, 3400, 0.5] {
+                for part in stride(from: 0.0005, through: 1, by: 0.0005) {
+                    let l = SpendPreview.levels(before: before, after: before * (1 - part), height: height)
+                    XCTAssertEqual(l.new - l.old, max(step, height * part), accuracy: 0.001, "\(before), \(part), \(height)")
+                    XCTAssertLessThanOrEqual(abs(l.new - l.old - height * part), step)
+                    XCTAssertEqual(l.zero, height)
+                    // Dasselbe rückwärts: Eine Einnahme hebt genauso weit.
+                    let up = SpendPreview.levels(before: before * (1 - part), after: before, height: height)
+                    XCTAssertEqual(up.old - up.new, l.new - l.old, accuracy: 0.001)
+                    // Beide Stände im Minus: gleicher Maßstab unter der Nulllinie.
+                    let red = SpendPreview.levels(before: -before * (1 - part), after: -before, height: height)
+                    XCTAssertLessThanOrEqual(abs(red.new - red.old - height * part), step + 0.001)
+                }
+            }
+            for amount in [23.4, 60] {
+                XCTAssertLessThan(SpendPreview.levels(before: 874.32, after: 874.32 - amount, height: height).new, height / 4, "Klar in der oberen Hälfte")
+            }
+            XCTAssertEqual(SpendPreview.levels(before: 874.32, after: 634.32, height: height).new / height, 240 / 874.32, accuracy: 0.001)
+        }
+    }
+
+    /// Vorher und Nachher sind auf jedem iPhone vom ersten Cent an getrennt; ein größerer Betrag liegt nie näher, und wer alles ausgibt,
+    /// landet genau auf null.
     func testBeforeAndAfterAreAlwaysApart() {
         // Höhen des Bildes ohne Rand: großes iPhone, kleines iPhone, das Mindeste.
-        for height in [92.0, 30, 20] {
-            let least = SpendPreview.minimumStep(height: height)
-            XCTAssertGreaterThanOrEqual(least, min(14, height * 0.6))
+        for height in [92.0, 51, 20] {
+            let least = SpendPreview.minimumStep
             let cases: [(Double, Double)] = [(874.32, -1), (874.32, 1), (0, 1), (0, -1), (-50, -1), (-50, 1)]
             for (before, sign) in cases {
                 var last = 0.0
@@ -312,11 +338,11 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(SpendPreview.rest(874.32, after: 8, of: 8), 0, accuracy: 0.0001)
     }
 
-    /// Gezeichnet bei 23,40 €: oben der blasse Ring, darunter mit Abstand der Punkt, und nach rechts führt nur eine Linie. Am letzten
-    /// Tag führt keine nach rechts, die Klammer steht unter dem Punkt am rechten Rand.
+    /// Gezeichnet bei 23,40 €: oben der blasse Punkt, davor durch einen hellen Rand getrennt der neue, und nach rechts führt nur eine
+    /// Linie. Am letzten Tag führt keine nach rechts, die Klammer steht unter dem Punkt am rechten Rand.
     func testTypingDrawsOneLineToTheRight() throws {
         let pale: UInt32 = 0xB9ACE8
-        let sizes: [(Double, Double)] = [(393, 112), (375, 50)]
+        let sizes: [(Double, Double)] = [(393, 112), (375, 71)]
         for (width, height) in sizes {
             let size = CGSize(width: width, height: height)
             func curve(_ after: Double, _ days: Int) -> SpendCurve { SpendCurve(SpendPreview(before: 874.32, after: after, daysLeft: days), zeroText: "0,00 €") }
@@ -324,7 +350,10 @@ final class WirkungTests: XCTestCase {
             let typed = try picture(curve(850.92, 8), size)
             XCTAssertFalse(typed.rows(4, [pale]).isEmpty, "Die Linie bis heute wird blass")
             XCTAssertTrue(typed.rows(4, [violet]).isEmpty)
-            XCTAssertTrue(typed.rows(27, [violet]).allSatisfy { $0 > Int(10 + l.old) + 6 }, "Der Ring ist nicht mehr violett")
+            let old = typed.rows(31, [pale]), new = typed.rows(31, [violet])
+            XCTAssertGreaterThanOrEqual(old.count, 4, "Der alte Punkt ist zu sehen")
+            XCTAssertTrue((9...11).contains(new.count), "Der neue Punkt ist ganz zu sehen")
+            XCTAssertGreaterThan(try XCTUnwrap(new.first), try XCTUnwrap(old.last) + 1, "Dazwischen bleibt ein heller Rand")
             for x in 45..<Int(width - 30) {
                 XCTAssertTrue(typed.rows(x, [pale]).filter { $0 < Int(10 + l.new) - 6 }.isEmpty, "Keine zweite Linie in Spalte \(x)")
                 let rows = typed.rows(x, [violet])
@@ -700,7 +729,8 @@ final class WirkungTests: XCTestCase {
         for x in 1..<200 { XCTAssertFalse(sketch.rows(x, [violet]).isEmpty, "Spalte \(x)") }
     }
 
-    /// Letzter Tag: keine Punktlinie auf null, sondern Punkt am rechten Rand und eine Klammer, so hoch wie der Rest. Im Minus wie sonst.
+    /// Letzter Tag: keine Punktlinie auf null, sondern Punkt am rechten Rand und eine Klammer, so hoch wie der Rest. Im Minus ohne
+    /// Klammer, der Punkt steht an derselben Stelle.
     func testLastDayLandsWithABracket() throws {
         let s = store(d(2026, 12, 31))
         s.setMonthlyIncome(900)
@@ -729,7 +759,9 @@ final class WirkungTests: XCTestCase {
         s.add(Entry(amount: 1, category: .other, date: d(2026, 12, 22)))
         XCTAssertFalse(geometry(s).hasLanded)
         XCTAssertNil(geometry(s).bracket)
-        XCTAssertEqual(geometry(s).now.x, 24 + 345 * 30 / 31, accuracy: 0.01)
+        XCTAssertEqual(geometry(s).now.x, 369, accuracy: 0.01)
+        XCTAssertEqual(geometry(s).line.last, geometry(s).now)
+        XCTAssertGreaterThanOrEqual(try rampPicture(s).rows(369, [red]).count, 12)
         // Am Tag davor ist noch Zeit.
         let day30 = store(d(2026, 12, 30))
         day30.setMonthlyIncome(900)
@@ -836,12 +868,50 @@ final class WirkungTests: XCTestCase {
         s.add(Entry(amount: 89, category: .kids, date: d(2026, 12, 4)))
         let more = PadTiles.split(s.padCategories, columns: 3).more
         XCTAssertTrue(more.contains(.kids))
-        XCTAssertEqual(s.potRest(.kids), "zu viel " + Decimal(29).money("EUR"))
-        XCTAssertEqual(s.potRest(.clothing), "noch " + Decimal(60).money("EUR"))
-        XCTAssertNil(s.potRest(.fuel))
+        XCTAssertEqual(s.padLevel(.kids)?.rest("EUR"), Decimal(29).money("EUR") + " zu viel")
+        XCTAssertEqual(s.padLevel(.clothing)?.rest("EUR"), "noch " + Decimal(60).money("EUR"))
+        XCTAssertNil(s.padLevel(.fuel))
         // Gleich oft benutzt: Die Kategorie mit Topf kommt zuerst.
         s.setPot(.transport, limit: 50)
         XCTAssertEqual(s.padCategories.first, .transport)
+    }
+
+    /// Sprengt der getippte Betrag den Topf, sagt das Feld vorher, wie viel zu viel es wäre: genau das, was nach dem Buchen da steht.
+    func testTileWarnsBeforeThePotIsOverspent() throws {
+        UserDefaults.standard.set("de", forKey: MRLanguage.key)
+        let s = store(d(2026, 12, 24))
+        s.setPot(.groceries, limit: 420)
+        s.setPot(.household, limit: 60)
+        s.add([Entry(amount: dec("243.75"), category: .groceries, date: d(2026, 12, 2)), Entry(amount: 89, category: .household, date: d(2026, 12, 2))])
+        func rest(_ category: Category, _ amount: String, on date: Date? = nil) -> String? {
+            s.padLevel(category, adding: dec(amount), on: date)?.rest("EUR")
+        }
+        let calm = "noch " + dec("176.25").money("EUR")
+        for amount in ["0", "23.40", "176.25"] { XCTAssertEqual(rest(.groceries, amount), calm, "Es reicht: \(amount)") }
+        XCTAssertEqual(rest(.groceries, "176.26"), dec("0.01").money("EUR") + " zu viel")
+        XCTAssertEqual(rest(.groceries, "240"), dec("63.75").money("EUR") + " zu viel")
+        // Schon überzogen: Beides zusammen ist zu viel.
+        XCTAssertEqual(rest(.household, "0"), Decimal(29).money("EUR") + " zu viel")
+        XCTAssertEqual(rest(.household, "23.40"), dec("52.40").money("EUR") + " zu viel")
+        // Ein Tag aus dem Vormonat belastet den Topf von jetzt nicht.
+        XCTAssertEqual(rest(.groceries, "240", on: d(2026, 11, 30)), calm)
+        s.add(Entry(amount: 240, category: .groceries, date: d(2026, 12, 24)))
+        XCTAssertEqual(rest(.groceries, "0"), dec("63.75").money("EUR") + " zu viel")
+        XCTAssertTrue(try XCTUnwrap(s.padLevel(.groceries)).isOver)
+    }
+
+    /// „… zu viel“ passt in jeder Sprache ganz in das Feld des kleinen iPhones, auch mit dem größten Betrag, der sich tippen lässt.
+    func testTooMuchFitsTheTile() {
+        let room = PadTiles.width(columns: 3, inner: 327, gap: 8) - 16
+        for code in MRLanguage.codes where !code.isEmpty {
+            UserDefaults.standard.set(code, forKey: MRLanguage.key)
+            for (spent, least) in [("123.75", 0.8), ("1000059.99", 0.5)] {
+                let text = pot(60, dec(spent)).rest("EUR")
+                XCTAssertTrue(text.contains((dec(spent) - 60).money("EUR")), code)
+                let width = (text as NSString).size(withAttributes: [.font: MRFace.text.ui(13)]).width
+                XCTAssertLessThanOrEqual(width * least, room, "\(code): \(text)")
+            }
+        }
     }
 
     /// Zwei Finger lassen zwei Felder im selben Augenblick los: Es wird einmal gebucht, und die Seite meldet sich einmal (K2).
@@ -1091,27 +1161,56 @@ final class WirkungTests: XCTestCase {
         UserDefaults.standard.set("de", forKey: MRLanguage.key)
         XCTAssertEqual(T("pots.overBy", Decimal(29).money("EUR")), "zu viel " + Decimal(29).money("EUR"))
         XCTAssertEqual(pot(60, 89).status("EUR"), Decimal(89).money("EUR") + " ausgegeben")
-        XCTAssertEqual(pot(60, 89).rest("EUR"), "zu viel " + Decimal(29).money("EUR"))
+        XCTAssertEqual(pot(60, 89).rest("EUR"), Decimal(29).money("EUR") + " zu viel")
         XCTAssertEqual(pot(60, 20).rest("EUR"), "noch " + Decimal(40).money("EUR"))
     }
 
-    /// Jeder Balken füllt sich von links mit der Zahl, die rechts darüber steht: violett, was noch da ist, rot, was zu viel ist. Auch ein
-    /// kleiner Überzug ist deutlich zu sehen.
+    /// Überzogen ist der ganze Balken das Ausgegebene: grau bis zur Grenze des Topfs, eine Lücke, rot bis zum rechten Rand. Auch ein Cent
+    /// zu viel ist zu sehen, nirgends bleibt ein leerer Rest. Sonst ist gefüllt, was noch da ist.
     func testOverspentBarIsDrawn() throws {
-        let cases: [(Double, Int)] = [(0.5, 150), (0.01, 24), (1, 300)]
-        for (over, end) in cases {
-            let p = try picture(PotBar(filled: 0, over: over), CGSize(width: 300, height: 24))
-            for x in 6..<(end - 6) { XCTAssertTrue((9...11).contains(p.rows(x, [red]).count), "\(over), Spalte \(x)") }
-            for x in (end + 2)..<max(end + 2, 300) { XCTAssertTrue(p.rows(x, [red]).isEmpty, "\(over), Spalte \(x)") }
-            for x in 0..<300 { XCTAssertTrue(p.rows(x, [violet]).isEmpty, "\(over), Spalte \(x)") }
+        // Topf, ausgegeben, erste rote Spalte bei 300 Breite.
+        let cases: [(Decimal, Decimal, Int)] = [(60, dec("60.01"), 292), (60, 89, 202), (20, dec("60.75"), 99), (50, 150, 100), (1, 900, 10), (0, 5, 0)]
+        for (limit, spent, start) in cases {
+            let level = pot(limit, spent)
+            let p = try picture(PotBar(filled: level.filled, over: level.overShare, isTight: level.isTight), CGSize(width: 300, height: 24))
+            for x in max(5, start + 1)..<295 { XCTAssertTrue((9...11).contains(p.rows(x, [red]).count), "\(spent), Spalte \(x)") }
+            for x in 5..<max(5, start - 3) { XCTAssertTrue((9...11).contains(p.rows(x, [grey]).count), "\(spent), Spalte \(x)") }
+            for x in 0..<max(0, start - 1) { XCTAssertTrue(p.rows(x, [red]).isEmpty, "\(spent), Spalte \(x)") }
+            if start > 0 { XCTAssertTrue(p.rows(start - 1, [red, grey]).count < 9, "Lücke bei \(spent)") }
+            XCTAssertFalse(p.rows(299, [red]).isEmpty, "Rot bis zum rechten Rand")
+            for x in 0..<300 { XCTAssertTrue(p.rows(x, [violet]).isEmpty, "\(spent), Spalte \(x)") }
         }
-        XCTAssertEqual(pot(60, 89).overShare, 29.0 / 60, accuracy: 0.001)
-        XCTAssertEqual(pot(60, 200).overShare, 1)
+        XCTAssertEqual(pot(60, 89).overShare, 29.0 / 89, accuracy: 0.001)
+        XCTAssertEqual(pot(50, 150).overShare, 2.0 / 3, accuracy: 0.001)
         XCTAssertEqual(pot(0, 5).overShare, 1)
+        for width in [CGFloat(327), 345, 392] {
+            XCTAssertEqual(PotBar.red(pot(60, dec("60.01")).overShare, width: width), 8)
+            XCTAssertEqual(PotBar.red(pot(60, 89).overShare, width: width), width * 29 / 89, accuracy: 0.01)
+            XCTAssertEqual(PotBar.red(1, width: width), width)
+        }
         XCTAssertEqual(pot(60, 60).overShare, 0)
         let half = try picture(PotBar(filled: 0.5, over: 0), CGSize(width: 300, height: 24))
         for x in 6..<144 { XCTAssertTrue((9...11).contains(half.rows(x, [violet]).count), "Spalte \(x)") }
         for x in 156..<300 { XCTAssertTrue(half.rows(x, [red, violet]).isEmpty, "Spalte \(x)") }
+    }
+
+    /// Wird ein Topf knapp, hat sein Balken dieselbe Warnfarbe wie die Worte, und sie ist hell und dunkel gut zu lesen.
+    func testTightPotHasItsOwnColour() throws {
+        let warn: UInt32 = 0xA85A00
+        let tight = pot(25, 22, left: 8)
+        let p = try picture(PotBar(filled: tight.filled, over: tight.overShare, isTight: tight.isTight), CGSize(width: 300, height: 24))
+        for x in 6..<30 { XCTAssertTrue((9...11).contains(p.rows(x, [warn]).count), "Spalte \(x)") }
+        for x in 0..<300 { XCTAssertTrue(p.rows(x, [violet, red]).isEmpty, "Spalte \(x)") }
+        func light(_ color: Color, _ style: UIUserInterfaceStyle) -> Double {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+            UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&r, green: &g, blue: &b, alpha: nil)
+            let parts = [r, g, b].map { Double($0) }.map { $0 <= 0.03928 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+            return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+        }
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let a = light(MR.warn, style), b = light(MR.bg, style)
+            XCTAssertGreaterThanOrEqual((max(a, b) + 0.05) / (min(a, b) + 0.05), 4.5)
+        }
     }
 
     /// Überzogene Töpfe stehen oben, sonst bleibt die Reihenfolge, wie sie angelegt ist.

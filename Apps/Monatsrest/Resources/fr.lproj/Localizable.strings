@@ -35,6 +35,7 @@
 "paywall.b.receipts.short" = "%ld photos de tickets par mois";
 "pay.freeLimits" = "Gratuit : %ld enveloppes et %ld photos de tickets par mois.";
 "pad.left" = "reste %@";
+"pad.over" = "%@ de trop";
 "pad.delete" = "Effacer";
 "scan.title" = "Photographiez votre ticket";
 "scan.tip1" = "Tout le ticket dans le cadre, total bien lisible.";
@@ -294,7 +295,6 @@
 "pay.unavailable" = "Les abonnements n'ont pas pu être chargés. Vérifiez votre connexion Internet.";
 "pay.retry" = "Réessayer";
 "pay.dev" = "Débloquer l'accès test (TestFlight uniquement)";
-"pay.sample" = "Prix d'exemple";
 "pay.pending.title" = "Achat en attente d'approbation";
 "pay.pending.message" = "Dès que l'achat est approuvé, Premium s'active automatiquement.";
 "pay.error.title" = "Achat non finalisé";
@@ -316,6 +316,7 @@
 "q.start.sub" = "Idéalement le jour où l'argent arrive.";
 "q.income.sub" = "Net, une estimation suffit. Modifiable à tout moment, ou laissez vide.";
 "setup.day" = "le %ld";
+"fix.own" = "Autre frais fixe";
 "fix.add" = "Ajouter un frais fixe";
 "fix.hasEnd" = "Contrat avec date de fin";
 "fix.notice.none" = "aucun";

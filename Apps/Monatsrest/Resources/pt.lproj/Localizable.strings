@@ -35,6 +35,7 @@
 "paywall.b.receipts.short" = "%ld fotos de talões por mês";
 "pay.freeLimits" = "Grátis: %ld envelopes e %ld fotos de talões por mês.";
 "pad.left" = "restam %@";
+"pad.over" = "%@ a mais";
 "pad.delete" = "Apagar";
 "scan.title" = "Fotografe o talão";
 "scan.tip1" = "Todo o talão na imagem, com o total legível.";
@@ -294,7 +295,6 @@
 "pay.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifique a ligação à internet.";
 "pay.retry" = "Tentar novamente";
 "pay.dev" = "Desbloquear acesso de teste (apenas TestFlight)";
-"pay.sample" = "Preços de exemplo";
 "pay.pending.title" = "Compra a aguardar aprovação";
 "pay.pending.message" = "Assim que a compra for aprovada, o Premium fica ativo automaticamente.";
 "pay.error.title" = "Compra não concluída";
@@ -316,6 +316,7 @@
 "q.start.sub" = "De preferência no dia em que chega o dinheiro.";
 "q.income.sub" = "Líquido, basta aproximado. Pode alterar quando quiser ou deixar vazio.";
 "setup.day" = "dia %ld";
+"fix.own" = "Outra despesa fixa";
 "fix.add" = "Adicionar despesa fixa";
 "fix.hasEnd" = "Contrato com data de fim";
 "fix.notice.none" = "nenhum";

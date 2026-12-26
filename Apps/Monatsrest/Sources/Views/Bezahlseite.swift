@@ -232,7 +232,6 @@ struct Bezahlseite: View {
         }
     }
 
-    @ViewBuilder
     private var links: some View {
         FlowLayout(spacing: 20) {
             Button { Task { await restore() } } label: { MRLink(T("pay.restore"), type: .note) }.disabled(isRestoring)
@@ -240,8 +239,6 @@ struct Bezahlseite: View {
             Button { openURL(core.config.legal.privacy) } label: { MRLink(T("legal.privacy"), type: .note) }
         }
         .buttonStyle(.plain)
-        // Nur auf Bildschirmfotos, nie in der App aus dem App Store.
-        if Tarif.showsSamples(core.purchases) { small(T("pay.sample")) }
     }
 
     // MARK: Knopf und was beim Kauf gilt

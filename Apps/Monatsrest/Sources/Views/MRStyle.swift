@@ -47,6 +47,8 @@ enum MR {
     /// Rot: Minus, überzogener Topf, Fehler, Löschen. Sonst nichts.
     static let over = tone(0xC2405A, 0xEC7C96)
     static let overTint = tone(0xFCEFF2, 0x3A212B)
+    /// Bernstein: nur ein Topf, der knapp wird, Wort und Balken.
+    static let warn = tone(0xA85A00, 0xF0B35A)
     static let ok = tone(0x24734E, 0x55C08E)
     /// Schiene eines Balkens, gesperrter Knopf.
     static let track = tone(0xEEF0F5, 0x2A2E39)
