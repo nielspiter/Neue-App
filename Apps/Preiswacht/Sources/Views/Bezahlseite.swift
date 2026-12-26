@@ -360,6 +360,13 @@ struct Bezahlseite: View {
         tage > 0 ? T(gross ? "pay.cta.trial.short" : "pay.cta.trial", tage) : T("pay.cta.start")
     }
 
+    /// Tag und Betrag der ersten Abbuchung. Bei sehr großer Schrift beginnt der Betrag eine neue Zeile, damit „12,99 € pro Jahr“ zusammenbleibt.
+    static func preiszeile(_ tarif: Tarif, ab tag: Date, gross: Bool) -> String {
+        guard tarif.testTage > 0 else { return T("pay.line", tarif.preis, tarif.zeitraum) }
+        let zeile = T("pay.line.trial", tarif.ersteAbbuchung(ab: tag).tagMitJahr, tarif.preis, tarif.zeitraum)
+        return gross ? zeile.replacingOccurrences(of: ": ", with: ":\n") : zeile
+    }
+
     private func fuss(_ tarif: Tarif?) -> some View {
         VStack(spacing: 8) {
             BlockButton(title: Self.knopf(tage: tarif?.testTage ?? 0, gross: gross), busy: kauft, flach: true) {
@@ -369,8 +376,7 @@ struct Bezahlseite: View {
             .accessibilityIdentifier("buyPlus")
             if let tarif {
                 VStack(spacing: 0) {
-                    Text(tarif.testTage > 0 ? T("pay.line.trial", tarif.ersteAbbuchung(ab: jetzt).tagMitJahr, tarif.preis, tarif.zeitraum)
-                                            : T("pay.line", tarif.preis, tarif.zeitraum))
+                    Text(Self.preiszeile(tarif, ab: jetzt, gross: gross))
                     Text(T("pay.renews"))
                 }
                 .schrift(.fuss).foregroundStyle(Palette.muted)
