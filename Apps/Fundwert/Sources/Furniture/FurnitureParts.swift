@@ -136,7 +136,7 @@ struct DecisionCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if outcome.plan != .asIs {
-                Text(T("mw.decision.row.cost", Money.format(outcome.costLow, currency: currency), Money.format(outcome.costHigh, currency: currency))
+                Text(T("mw.decision.row.cost", Geld.format(outcome.costLow, currency: currency), Geld.format(outcome.costHigh, currency: currency))
                     + (outcome.hours > 0 ? " · " + T("mw.decision.row.hours", outcome.hours.whole) : ""))
                     .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true)
@@ -149,20 +149,20 @@ struct DecisionCard: View {
     private func mehr(_ way: WorkPlan) -> String? {
         guard let gain = outcomes.first(where: { $0.plan == way })?.gain else { return nil }
         let value = RestoreMath.rounded(abs(gain))
-        return gain > 0 && value >= 5 ? T("mw.decision.row.more", Money.format(value, currency: currency)) : nil
+        return gain > 0 && value >= 5 ? T("mw.decision.row.more", Geld.format(value, currency: currency)) : nil
     }
 
     /// Ein Satz zum gewählten Weg; für den empfohlenen steht die Empfehlung da.
     private func headline(_ outcome: RestoreMath.Outcome) -> String {
         if goal == .buy, outcome.plan == .asIs {
-            return T("mw.decision.buy.title", Money.format(analysis.value.asIs.normalized.typical, currency: currency))
+            return T("mw.decision.buy.title", Geld.format(analysis.value.asIs.normalized.typical, currency: currency))
         }
         // Was sich lohnt, steht schon da, bevor man umschaltet: „Auffrischen lohnt sich“, darunter der Mehrwert.
         if outcome.plan == .asIs { return T("mw.decision.rec.\(recommended.rawValue)") }
         // Auf glatte Beträge gerundet: Aus geschätzten Spannen wird keine genaue Zahl.
         let gain = RestoreMath.rounded(abs(outcome.gain))
         if gain < 5 { return T("mw.decision.row.even") }
-        return T(outcome.gain > 0 ? "mw.decision.row.more" : "mw.decision.row.less", Money.format(gain, currency: currency))
+        return T(outcome.gain > 0 ? "mw.decision.row.more" : "mw.decision.row.less", Geld.format(gain, currency: currency))
     }
 }
 
@@ -180,7 +180,7 @@ struct ChannelList: View {
                     Reihe {
                         Text(channel?.name ?? quote.channel.capitalized).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
                     } trailing: {
-                        Text(Money.range(estimate)).font(InvFont.text(17)).foregroundStyle(Inv.ink).monospacedDigit()
+                        Text(Geld.range(estimate)).font(InvFont.text(17)).foregroundStyle(Inv.ink).monospacedDigit()
                     }
                     Text(line(quote, channel, estimate)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                         .fixedSize(horizontal: false, vertical: true)
@@ -198,7 +198,7 @@ struct ChannelList: View {
         var parts = [TZ("mw.channel.days", max(quote.sellDays, 1), max(quote.sellDays, 1))]
         if quote.channel == analysis.bestChannel { parts.insert(T("mw.channel.best"), at: 0) }
         if let channel, channel.fee > 0 {
-            parts.append(T("mw.channel.payout", Money.format(channel.payout(estimate.typical), currency: analysis.currency)))
+            parts.append(T("mw.channel.payout", Geld.format(channel.payout(estimate.typical), currency: analysis.currency)))
         }
         return parts.joined(separator: " · ")
     }

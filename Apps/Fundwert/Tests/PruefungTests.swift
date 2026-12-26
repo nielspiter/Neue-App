@@ -289,7 +289,7 @@ final class PruefungTests: XCTestCase {
     func testDossierAndInventoryFollowOwnValueAndFurniture() throws {
         let find = makeFind(try demo())
         find.appraisedValue = 900
-        XCTAssertTrue(Valuation.dossier(for: find).contains(Money.format(900, currency: "EUR")))
+        XCTAssertTrue(Valuation.dossier(for: find).contains(Geld.format(900, currency: "EUR")))
         let piece = try makePiece()
         XCTAssertTrue(Valuation.inventory(of: [find], furniture: [piece]).contains(piece.title))
     }

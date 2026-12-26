@@ -125,7 +125,7 @@ final class FundwertTests: XCTestCase {
         XCTAssertTrue(text.contains("Keramikvase"))
         XCTAssertTrue(text.contains("Von Oma geerbt"))
         XCTAssertTrue(text.contains(find.analysis!.checklist[0].title))
-        XCTAssertTrue(text.contains(Money.range(find.analysis!.value)))
+        XCTAssertTrue(text.contains(Geld.range(find.analysis!.value)))
     }
 
     func testDemoHasCertaintyAndDealerPrice() throws {
@@ -166,7 +166,7 @@ final class FundwertTests: XCTestCase {
         XCTAssertTrue(text.contains("1. \(a.title)"))
         XCTAssertTrue(text.contains("2. \(b.title)"))
         XCTAssertFalse(text.contains("\n3. "))
-        XCTAssertTrue(text.contains(Money.format(900, currency: "EUR")))
+        XCTAssertTrue(text.contains(Geld.format(900, currency: "EUR")))
     }
 
     func testUnclearValueIsLeftOutOfTotalsAndBlocksBuyAdvice() throws {
@@ -354,7 +354,7 @@ final class FundwertTests: XCTestCase {
         XCTAssertEqual(totals.unclearCount, 1)
         let inventory = Valuation.inventory(of: [find])
         XCTAssertTrue(inventory.contains(T("inventory.undetermined")))
-        XCTAssertFalse(inventory.contains(T("inventory.estimated", Money.range(analysis.value.normalized))))
+        XCTAssertFalse(inventory.contains(T("inventory.estimated", Geld.range(analysis.value.normalized))))
         XCTAssertFalse(Valuation.boughtBelowEstimate(find))
     }
 
@@ -372,7 +372,7 @@ final class FundwertTests: XCTestCase {
         XCTAssertEqual(totals.count, 1)
         XCTAssertEqual(totals.low, 90)
         XCTAssertEqual(totals.high, 90)
-        XCTAssertTrue(Valuation.inventory(of: [find]).contains(T("inventory.checked", Money.format(90, currency: "EUR"))))
+        XCTAssertTrue(Valuation.inventory(of: [find]).contains(T("inventory.checked", Geld.format(90, currency: "EUR"))))
         let data = try Backup.encode([find])
         let file = try Backup.decode(data)
         XCTAssertEqual(file.finds.first?.checkedValue, 90)
@@ -395,7 +395,7 @@ final class FundwertTests: XCTestCase {
         XCTAssertTrue(text.contains(analysis.object.title))
         XCTAssertTrue(text.contains("Höhe 30 cm"))
         XCTAssertTrue(text.contains(analysis.checklist[0].title))
-        XCTAssertFalse(text.contains(Money.format(analysis.value.normalized.typical, currency: "EUR")))
+        XCTAssertFalse(text.contains(Geld.format(analysis.value.normalized.typical, currency: "EUR")))
         XCTAssertFalse(text.lowercased().contains(" echt"))
     }
 
@@ -432,9 +432,9 @@ final class FundwertTests: XCTestCase {
         let undetermined = try makeFind(open)
         let checked = try makeFind()
         checked.checkedValue = 90
-        XCTAssertEqual(Valuation.valueLine(for: estimated), T("inventory.estimated", Money.range(estimated.analysis!.value.normalized)))
+        XCTAssertEqual(Valuation.valueLine(for: estimated), T("inventory.estimated", Geld.range(estimated.analysis!.value.normalized)))
         XCTAssertEqual(Valuation.valueLine(for: undetermined), T("inventory.undetermined"))
-        XCTAssertEqual(Valuation.valueLine(for: checked), T("detail.checked", Money.format(90, currency: "EUR")))
+        XCTAssertEqual(Valuation.valueLine(for: checked), T("detail.checked", Geld.format(90, currency: "EUR")))
         let csv = Valuation.csv(of: [estimated, undetermined, checked]).components(separatedBy: "\n")
         XCTAssertEqual(csv.count, 4)
         XCTAssertTrue(csv[1].contains("\"150\";\"400\""))

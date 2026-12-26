@@ -142,8 +142,8 @@ struct WertZahl: View {
             zahl(size * 0.84)
             zahl(size * 0.7)
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("inv.value.from", Money.format(value.low, currency: value.currency)))
-                Text(T("inv.value.to", Money.format(value.high, currency: value.currency)))
+                Text(T("inv.value.from", Geld.format(value.low, currency: value.currency)))
+                Text(T("inv.value.to", Geld.format(value.high, currency: value.currency)))
             }
             .font(InvFont.wert(size * 0.62, relativeTo: style))
             .fixedSize(horizontal: false, vertical: true)
@@ -151,7 +151,7 @@ struct WertZahl: View {
         .foregroundStyle(color)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(value.low == value.high ? text
-            : T("inv.value.a11y", Money.format(value.low, currency: value.currency), Money.format(value.high, currency: value.currency)))
+            : T("inv.value.a11y", Geld.format(value.low, currency: value.currency), Geld.format(value.high, currency: value.currency)))
     }
 
     private func zahl(_ points: CGFloat) -> some View {
@@ -164,7 +164,7 @@ extension Money {
     /// Wie `range`, aber ein einzelner Betrag, wenn unterer und oberer Wert gleich sind (z. B. Gutachten).
     static func span(_ estimate: PriceEstimate) -> String {
         let value = estimate.normalized
-        return value.low == value.high ? format(value.high, currency: value.currency) : range(value)
+        return value.low == value.high ? Geld.format(value.high, currency: value.currency) : Geld.range(value)
     }
 }
 

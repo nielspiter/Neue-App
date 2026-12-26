@@ -8,11 +8,11 @@ extension Valuation {
     static func valueLine(for find: Find) -> String {
         guard let analysis = find.analysis else { return T("export.value.none") }
         let currency = analysis.value.normalized.currency
-        if find.appraisedValue > 0 { return T("inventory.appraised", Money.format(find.appraisedValue, currency: currency)) }
-        if find.checkedValue > 0 { return T("detail.checked", Money.format(find.checkedValue, currency: currency)) }
+        if find.appraisedValue > 0 { return T("inventory.appraised", Geld.format(find.appraisedValue, currency: currency)) }
+        if find.checkedValue > 0 { return T("detail.checked", Geld.format(find.checkedValue, currency: currency)) }
         if isUndetermined(analysis) { return T("inventory.undetermined") }
-        if isValueUnclear(analysis) { return T("export.value.unclear", Money.range(analysis.value.normalized)) }
-        return T("inventory.estimated", Money.range(analysis.value.normalized))
+        if isValueUnclear(analysis) { return T("export.value.unclear", Geld.range(analysis.value.normalized)) }
+        return T("inventory.estimated", Geld.range(analysis.value.normalized))
     }
 
     /// Tabelle für Tabellenprogramme: eine Zeile je Stück, Semikolon getrennt, Werte in Anführungszeichen.
@@ -91,7 +91,7 @@ enum BerichtSeiten {
             add(T("dossier.ownerFacts"), find.ownerFacts)
             add(T("export.pdf.notes"), find.notes)
             if find.paidPrice > 0 {
-                add(T("detail.flea.paid"), Money.format(find.paidPrice, currency: analysis.value.normalized.currency))
+                add(T("detail.flea.paid"), Geld.format(find.paidPrice, currency: analysis.value.normalized.currency))
             }
         }
         return result

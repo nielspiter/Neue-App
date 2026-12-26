@@ -287,9 +287,9 @@ enum Selling {
         guard let analysis = piece.effectiveAnalysis else { return T("export.value.none") }
         let range = analysis.value.asIs.normalized
         if piece.decision == .sold {
-            return piece.soldPrice > 0 ? T("piece.sold.for", Money.format(piece.soldPrice, currency: range.currency)) : T("mw.decision.sold")
+            return piece.soldPrice > 0 ? T("piece.sold.for", Geld.format(piece.soldPrice, currency: range.currency)) : T("mw.decision.sold")
         }
-        return isUnclear(piece) ? T("export.value.unclear", Money.range(range)) : T("inventory.estimated", Money.range(range))
+        return isUnclear(piece) ? T("export.value.unclear", Geld.range(range)) : T("inventory.estimated", Geld.range(range))
     }
 
     static func summary(of pieces: [Piece]) -> Summary {

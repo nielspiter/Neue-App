@@ -112,7 +112,7 @@ struct FleaRow: View {
             Text(stueck.wert.text)
                 .font(stueck.wert.betrag ? InvFont.wert(20, relativeTo: .title3) : InvFont.text(15, relativeTo: .subheadline))
                 .foregroundStyle(stueck.wert.betrag && !stueck.wert.unklar ? Inv.ink : Inv.blue).lineLimit(1)
-            Text(T(find.paidPrice > 0 ? "flea.paid" : "flea.asking", Money.format(find.standpreis, currency: currency)))
+            Text(T(find.paidPrice > 0 ? "flea.paid" : "flea.asking", Geld.format(find.standpreis, currency: currency)))
                 .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).monospacedDigit().lineLimit(1)
             if let call = Valuation.priceCall(for: find) {
                 StatusPunkt(text: T("flea.status.\(call.rawValue)"), color: call.color)

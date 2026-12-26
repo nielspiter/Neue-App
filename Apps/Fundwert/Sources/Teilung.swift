@@ -232,6 +232,6 @@ enum Teilung {
     }
 
     static func transferText(_ move: Transfer, currency: String) -> String {
-        T("split.transfer", move.from.name, move.to.name, Money.format(rounded(move.amount), currency: currency))
+        T("split.transfer", move.from.name, move.to.name, Geld.format(rounded(move.amount), currency: currency))
     }
 }

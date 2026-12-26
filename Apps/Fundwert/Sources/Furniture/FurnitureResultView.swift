@@ -173,7 +173,7 @@ struct AppraisalResultView: View {
             paragraph(T("mw.result.source", T("mw.certainty.\(analysis.valueConfidence)")))
             if !analysis.valueReason.isEmpty { paragraph(analysis.valueReason) }
             let dealer = analysis.value.dealerAsking.normalized
-            if !dealer.isZero { paragraph(T("mw.result.dealer", Money.range(dealer))) }
+            if !dealer.isZero { paragraph(T("mw.result.dealer", Geld.range(dealer))) }
             if !analysis.note.isEmpty { paragraph(analysis.note) }
             if Selling.needsAppraiser(analysis) { AppraiserNote() }
             InvLink(title: T("mw.result.knowMore")) { showKnowMore = true }

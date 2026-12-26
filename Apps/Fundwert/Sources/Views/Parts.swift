@@ -102,11 +102,11 @@ extension Valuation {
     static func rowValue(_ find: Find) -> (amount: String, note: String, unclear: Bool) {
         guard let analysis = find.analysis else { return ("", T("row.unclear"), true) }
         let currency = analysis.value.normalized.currency
-        if find.appraisedValue > 0 { return (Money.format(find.appraisedValue, currency: currency), T("row.appraised"), false) }
-        if find.checkedValue > 0 { return (Money.format(find.checkedValue, currency: currency), T("row.checked"), false) }
+        if find.appraisedValue > 0 { return (Geld.format(find.appraisedValue, currency: currency), T("row.appraised"), false) }
+        if find.checkedValue > 0 { return (Geld.format(find.checkedValue, currency: currency), T("row.checked"), false) }
         if isUndetermined(analysis) { return ("", T("row.undetermined"), true) }
-        if isValueUnclear(analysis) { return (Money.range(analysis.value), T("row.unclear"), true) }
-        return (Money.range(analysis.value), T("row.estimate"), false)
+        if isValueUnclear(analysis) { return (Geld.range(analysis.value), T("row.unclear"), true) }
+        return (Geld.range(analysis.value), T("row.estimate"), false)
     }
 }
 
@@ -178,7 +178,7 @@ struct ValueEvidence: View {
             if let dealer = analysis.dealerPrice, dealer.high > 0 {
                 let currency = analysis.value.normalized.currency
                 KeyValueRow(T("value.dealer"),
-                            value: Money.range(PriceEstimate(low: min(dealer.low, dealer.high), typical: (dealer.low + dealer.high) / 2,
+                            value: Geld.range(PriceEstimate(low: min(dealer.low, dealer.high), typical: (dealer.low + dealer.high) / 2,
                                                              high: max(dealer.low, dealer.high), currency: currency)))
                 Text(T("value.dealer.hint")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true)

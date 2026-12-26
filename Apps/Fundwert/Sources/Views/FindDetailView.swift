@@ -250,7 +250,7 @@ struct FindDetailView: View {
             // Eingetragenes bleibt änderbar: Gutachten und Entscheidung lassen sich berichtigen oder zurücknehmen.
             if find.appraisedValue > 0 {
                 Button(action: enterAppraisal) {
-                    InvZeile(title: T("row.appraised"), detail: Money.format(find.appraisedValue, currency: currency))
+                    InvZeile(title: T("row.appraised"), detail: Geld.format(find.appraisedValue, currency: currency))
                 }
                 .buttonStyle(.plain)
             }
@@ -335,8 +335,8 @@ struct FindDetailView: View {
 
     private var fleaInfo: some View {
         VStack(alignment: .leading, spacing: 10) {
-            KeyValueRow(T("detail.flea.asking"), value: Money.format(find.askingPrice, currency: currency))
-            KeyValueRow(T("detail.flea.paid"), value: find.paidPrice > 0 ? Money.format(find.paidPrice, currency: currency) : T("detail.flea.notBought"))
+            KeyValueRow(T("detail.flea.asking"), value: Geld.format(find.askingPrice, currency: currency))
+            KeyValueRow(T("detail.flea.paid"), value: find.paidPrice > 0 ? Geld.format(find.paidPrice, currency: currency) : T("detail.flea.notBought"))
             InvLink(title: find.paidPrice > 0 ? T("acq.change") : T("acq.enter"), action: enterPaid)
         }
     }
@@ -344,7 +344,7 @@ struct FindDetailView: View {
     /// Erwerb: Kaufpreis (auch 0 für Erbstücke) und Datum der Erfassung; getrennt von Schätzung und Gutachten.
     private var acquisition: some View {
         VStack(alignment: .leading, spacing: 10) {
-            KeyValueRow(T("acq.paid"), value: find.paidPrice > 0 ? Money.format(find.paidPrice, currency: currency) : T("acq.none"))
+            KeyValueRow(T("acq.paid"), value: find.paidPrice > 0 ? Geld.format(find.paidPrice, currency: currency) : T("acq.none"))
             KeyValueRow(T("acq.added"), value: find.createdAt.formatted(.dateTime.day().month().year().locale(FundLanguage.locale)))
             InvLink(title: find.paidPrice > 0 ? T("acq.change") : T("acq.enter"), action: enterPaid)
         }

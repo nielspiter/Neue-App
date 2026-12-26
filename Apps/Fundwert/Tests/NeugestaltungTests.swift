@@ -284,13 +284,13 @@ final class NeugestaltungTests: XCTestCase {
         let analysis = try demo()
         XCTAssertEqual(Valuation.fleaLimit(analysis.value, asking: 45), 150)
         XCTAssertEqual(Valuation.fleaLimit(analysis.value, asking: 200), 250)
-        XCTAssertEqual(Valuation.fleaHeadline(for: analysis, asking: 45, call: .worth), T("flea.limit", Money.format(150, currency: "EUR")))
+        XCTAssertEqual(Valuation.fleaHeadline(for: analysis, asking: 45, call: .worth), T("flea.limit", Geld.format(150, currency: "EUR")))
         XCTAssertEqual(Valuation.offer(asking: 45, value: analysis.value), 35)
     }
 
     func testFleaDealNamesPriceAndOffer() throws {
         let analysis = try demo()
-        let euro = { (value: Double) in Money.format(value, currency: "EUR") }
+        let euro = { (value: Double) in Geld.format(value, currency: "EUR") }
         XCTAssertEqual(Valuation.fleaDeal(for: analysis, asking: 45, call: .worthIfGenuine), T("flea.deal", euro(45), euro(35)))
         // Zu teuer, unklar oder so billig, dass Handeln nichts bringt: kein Gebot.
         XCTAssertNil(Valuation.fleaOffer(for: analysis, asking: 900, call: .leave))

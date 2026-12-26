@@ -84,7 +84,7 @@ struct SoldItemsBox: View {
                 InvLink(title: T("similar.button")) { askAfterClose = false; page = WebPage(url: similar) }
             }
             if checkedValue > 0 {
-                StatusPunkt(text: T("sold.checked", Money.format(checkedValue, currency: analysis.value.normalized.currency)), color: Inv.good)
+                StatusPunkt(text: T("sold.checked", Geld.format(checkedValue, currency: analysis.value.normalized.currency)), color: Inv.good)
                 Text(T("sold.checked.hint")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true)
             }

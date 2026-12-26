@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotoCore
 
 /// Sprachauswahl in der App (Inhaber 14.12.2026): „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, lokal gespeichert.
 enum FundLanguage {
@@ -103,6 +104,18 @@ enum Datum {
 
     static func kurz(_ date: Date) -> String {
         date.formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(FundLanguage.locale))
+    }
+}
+
+/// Geldbeträge in der Sprache der App (nicht des iPhones): Der Kern nimmt sonst die Region des Geräts, und ein französischer Text zeigt „1.090 €“.
+/// In dieser App immer diese beiden statt `Money.format` und `Money.range` verwenden.
+enum Geld {
+    static func format(_ value: Double, currency: String = "EUR") -> String {
+        Money.format(value, currency: currency, locale: FundLanguage.locale)
+    }
+
+    static func range(_ estimate: PriceEstimate) -> String {
+        Money.range(estimate, locale: FundLanguage.locale)
     }
 }
 

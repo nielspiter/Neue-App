@@ -49,7 +49,7 @@ enum Markt {
 
     /// Nur das Zeichen, z. B. „€“ oder „CHF“.
     static func symbol(region: String = AppLanguage.region) -> String {
-        let text = Money.format(0, currency: currency(region: region))
+        let text = Geld.format(0, currency: currency(region: region))
         let sign = text.filter { !$0.isNumber && !$0.isWhitespace }
         return sign.isEmpty ? currency(region: region) : sign
     }
@@ -275,9 +275,9 @@ enum Valuation {
         switch call {
         case .unclear: return T("verdict.unclear")
         case .worth, .worthIfGenuine:
-            return T("flea.limit", Money.format(checkedValue > 0 ? checkedValue : fleaLimit(analysis.value, asking: asking), currency: currency))
+            return T("flea.limit", Geld.format(checkedValue > 0 ? checkedValue : fleaLimit(analysis.value, asking: asking), currency: currency))
         case .leave:
-            return T("flea.max", Money.format(checkedValue > 0 ? checkedValue : analysis.value.normalized.typical, currency: currency))
+            return T("flea.max", Geld.format(checkedValue > 0 ? checkedValue : analysis.value.normalized.typical, currency: currency))
         }
     }
 
@@ -294,7 +294,7 @@ enum Valuation {
             return fleaHeadline(for: analysis, asking: asking, call: call)
         }
         let currency = analysis.value.normalized.currency
-        return T("flea.deal", Money.format(asking, currency: currency), Money.format(offer, currency: currency))
+        return T("flea.deal", Geld.format(asking, currency: currency), Geld.format(offer, currency: currency))
     }
 
     // MARK: Kurze Texte
@@ -447,7 +447,7 @@ enum Valuation {
 
         var title: String {
             switch self {
-            case .buyUpTo(let range): return T("rec.buyUpTo", Money.range(range))
+            case .buyUpTo(let range): return T("rec.buyUpTo", Geld.range(range))
             case .dontBuyUnclear: return T("rec.unclear")
             case .leave: return T("rec.leave")
             case .askExpert(let who): return T("rec.expert", who)
@@ -717,7 +717,7 @@ enum Valuation {
         if ownValue(find) > 0 || isValueUnclear(analysis) {
             lines.append(valueLine(for: find))
         } else {
-            lines.append(T("dossier.estimate", Money.range(analysis.value.normalized)))
+            lines.append(T("dossier.estimate", Geld.range(analysis.value.normalized)))
         }
         lines.append(T("dossier.footer"))
         return lines.joined(separator: "\n")
@@ -736,17 +736,17 @@ enum Valuation {
             if !analysis.period.label.isEmpty { line += " · \(analysis.period.label)" }
             lines.append(line)
             if find.appraisedValue > 0 {
-                lines.append("   " + T("inventory.appraised", Money.format(find.appraisedValue, currency: currency)))
+                lines.append("   " + T("inventory.appraised", Geld.format(find.appraisedValue, currency: currency)))
             } else if find.checkedValue > 0 {
-                lines.append("   " + T("inventory.checked", Money.format(find.checkedValue, currency: currency)))
+                lines.append("   " + T("inventory.checked", Geld.format(find.checkedValue, currency: currency)))
             } else if isUndetermined(analysis) {
                 lines.append("   " + T("inventory.undetermined"))
             } else {
-                lines.append("   " + T("inventory.estimated", Money.range(analysis.value.normalized)))
+                lines.append("   " + T("inventory.estimated", Geld.range(analysis.value.normalized)))
                 if isValueUnclear(analysis) { lines.append("   " + T("inventory.unclear")) }
             }
             if find.paidPrice > 0 {
-                lines.append("   " + T("inventory.paid", Money.format(find.paidPrice, currency: currency)))
+                lines.append("   " + T("inventory.paid", Geld.format(find.paidPrice, currency: currency)))
             }
             lines.append("   " + T("inventory.added", Datum.kurz(find.createdAt)))
             if let decision = find.decision { lines.append("   " + decision.title) }

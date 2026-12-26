@@ -81,6 +81,33 @@ final class PreisbrettTests: XCTestCase {
         }
     }
 
+    /// Schmale Spanne nahe 0: Die Preise passen nicht mittig unter ihre Enden, dann steht nur die runde Skala da.
+    func testNarrowRangeShowsTheRoundScale() {
+        XCTAssertFalse(Kantenpreise.mittig(von: 40.0 / 600, bis: 100.0 / 600, breite: 353, klein: 36, gross: 45), "40 bis 100 auf 600")
+        XCTAssertTrue(Kantenpreise.mittig(von: 150.0 / 600, bis: 400.0 / 600, breite: 353, klein: 45, gross: 45), "150 bis 400 auf 600")
+        XCTAssertTrue(Kantenpreise.mittig(von: 0.5, bis: 1, breite: 353, klein: 45, gross: 45, endeSteht: true), "Ende steht bündig")
+        XCTAssertFalse(Kantenpreise.mittig(von: 0.5, bis: 0.98, breite: 353, klein: 45, gross: 45), "zu nah am Rand")
+        XCTAssertTrue(Kantenpreise.mittig(von: 0, bis: 0.5, breite: 353, klein: 25, gross: 45, nullSteht: true), "0 steht bündig")
+    }
+
+    /// Geldbeträge folgen der Sprache der App, nicht der Region des iPhones; eingetippte Beträge gelten in jeder Schreibweise.
+    func testMoneyFollowsTheChosenLanguage() {
+        let estimate = PriceEstimate(low: 1090, typical: 2000, high: 12500, currency: "EUR")
+        for option in FundLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: FundLanguage.key)
+            let locale = Locale(identifier: option.id)
+            XCTAssertEqual(Geld.format(12500), Money.format(12500, currency: "EUR", locale: locale), option.id)
+            XCTAssertEqual(Geld.range(estimate), Money.range(estimate, locale: locale), option.id)
+            XCTAssertEqual(Money.span(estimate), Geld.range(estimate), option.id)
+            XCTAssertEqual(SoldItems.parse(Geld.format(12500)), 12500, option.id)
+        }
+        UserDefaults.standard.set("fr", forKey: FundLanguage.key)
+        XCTAssertFalse(Geld.format(1090).contains("."))
+        UserDefaults.standard.set("de", forKey: FundLanguage.key)
+        XCTAssertTrue(Geld.format(1090).contains("1.090"))
+        XCTAssertEqual(SoldItems.parse("1 250,50"), 1250.5)
+    }
+
     /// 0 und das Ende der Skala stehen nur dann neben den Preisen, wenn beide Platz haben, sonst in der zweiten Zeile.
     func testScaleEndsMoveBelowWhenTheyDoNotFit() {
         XCTAssertTrue(Kantenpreise.passt(start: 60, ende: 280, breite: 360, null: 20, letzte: 50))
@@ -193,14 +220,14 @@ final class PreisbrettTests: XCTestCase {
     func testShelfShowsWhatIsKnown() throws {
         let estimated = Stueckwert.von(Find(analysis: try demo(), photo: nil))
         XCTAssertEqual(estimated.art, .glas)
-        XCTAssertEqual(estimated.enden?.low, Money.format(150, currency: "EUR"))
-        XCTAssertEqual(estimated.enden?.high, Money.format(400, currency: "EUR"))
+        XCTAssertEqual(estimated.enden?.low, Geld.format(150, currency: "EUR"))
+        XCTAssertEqual(estimated.enden?.high, Geld.format(400, currency: "EUR"))
 
         let own = Find(analysis: try demo(), photo: nil)
         own.appraisedValue = 320
         XCTAssertEqual(Stueckwert.von(own).art, .sockel)
         XCTAssertNil(Stueckwert.von(own).enden)
-        XCTAssertEqual(Stueckwert.von(own).text, Money.format(320, currency: "EUR"))
+        XCTAssertEqual(Stueckwert.von(own).text, Geld.format(320, currency: "EUR"))
 
         var unclear = try demo()
         unclear.valueConfidence = "low"
@@ -222,7 +249,7 @@ final class PreisbrettTests: XCTestCase {
         XCTAssertFalse(Stueckwert.von(piece).text.contains("0"))
         piece.soldPrice = 90
         XCTAssertEqual(Stueckwert.von(piece).art, .sockel)
-        XCTAssertEqual(Stueckwert.von(piece).text, Money.format(90, currency: piece.effectiveAnalysis?.currency ?? "EUR"))
+        XCTAssertEqual(Stueckwert.von(piece).text, Geld.format(90, currency: piece.effectiveAnalysis?.currency ?? "EUR"))
     }
 
     // MARK: Zustände
