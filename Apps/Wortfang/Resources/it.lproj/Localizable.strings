@@ -355,3 +355,12 @@
 "trip.left.one" = "manca %d giorno";
 "trip.left.few" = "mancano %d giorni";
 "trip.today" = "si parte oggi";
+
+/* Foto und Zahl, Anrede der Bezahlseite (26.12.2026) */
+"photo.outside" = "+%d fuori";
+"catch.ai.short" = "Proposte dell’IA";
+"paywall.note.sure" = "Ti avviseremo al giorno %d con una notifica, prima che la prova gratuita termini.";
+"paywall.note.ask" = "Se consenti le notifiche, ti avviseremo al giorno %d, prima che la prova gratuita termini.";
+"paywall.unavailable" = "Non è stato possibile caricare gli abbonamenti. Controlla la connessione a internet.";
+"paywall.restore.unreachable" = "L’App Store non è raggiungibile al momento: non possiamo ancora sapere se esiste un acquisto. Riprova più tardi.";
+"trial.notification" = "La tua prova gratuita termina presto. Se non vuoi continuare, annulla almeno 24 ore prima della fine: Impostazioni iPhone, il tuo nome, Abbonamenti.";

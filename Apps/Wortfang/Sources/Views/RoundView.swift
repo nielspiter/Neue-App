@@ -100,7 +100,7 @@ struct RoundView: View {
                 HStack(spacing: 4) {
                     ForEach(0..<zaehler.gesamt, id: \.self) { feld in
                         Capsule()
-                            .fill(feld < zaehler.davor ? Stil.tinte : (feld < zaehler.davor + zaehler.jetzt ? Stil.fehlt : Stil.offen))
+                            .fill(feld < zaehler.davor + zaehler.jetzt ? Stil.tinte : Stil.offen)
                             .frame(height: 6)
                             .frame(maxWidth: .infinity)
                     }
@@ -275,7 +275,8 @@ struct RundenAbschluss: View {
                         .padding(.top, 5)
                         .padding(.bottom, 14)
                     if let szene, !szene.words.isEmpty, store.bild(for: szene) != nil {
-                        foto(szene).frame(minHeight: gross ? 260 : 220, maxHeight: gross ? 260 : .infinity)
+                        let hoechstens = Bildfeld.hoechsteHoehe(store.bild(for: szene), breite: geo.size.width)
+                        foto(szene).frame(minHeight: gross ? min(260, hoechstens) : 220, maxHeight: gross ? min(260, hoechstens) : hoechstens)
                     }
                     VStack(alignment: .leading, spacing: 10) {
                         if einzeln {
@@ -286,7 +287,7 @@ struct RundenAbschluss: View {
                     }
                     .padding(.horizontal, Stil.rand)
                     .padding(.top, 20)
-                    if gross || szene == nil { Spacer(minLength: 0) }
+                    if gross || szene == nil || quer { Spacer(minLength: 0) }
                     VStack(spacing: 4) {
                         if fehler > 0 && !einzeln {
                             Button(TN("round.extra.link", fehler), action: onExtra).buttonStyle(WortLinkTaste())
@@ -311,6 +312,11 @@ struct RundenAbschluss: View {
 
     private var gross: Bool { schriftgroesse.isAccessibilitySize }
 
+    private var quer: Bool {
+        guard let bild = szene.flatMap({ store.bild(for: $0) }) else { return true }
+        return bild.size.width > bild.size.height
+    }
+
     private func foto(_ szene: SceneEntry) -> some View {
         let neu = Set(neuSitzend.map(\.id))
         var teile = Schild.aus(szene.words) { word in
@@ -320,7 +326,7 @@ struct RundenAbschluss: View {
         if gross {
             for index in teile.indices where teile[index].zustand == .wort { teile[index].zustand = .punkt }
         }
-        return SzenenFoto(bild: store.bild(for: szene), schilder: teile, schrift: Schildschrift.groesse(schriftgroesse),
+        return SzenenFoto(bild: store.bild(for: szene), schilder: teile, ausschnitt: .alle, schrift: Schildschrift.groesse(schriftgroesse),
                           ansage: szene.displayTitle)
     }
 
@@ -400,7 +406,7 @@ struct AufgabenGeruest<Oben: View, Unten: View>: View {
     }
 
     private func hoehe(_ seite: CGFloat) -> CGFloat {
-        if gross && !schriftgroesse.isAccessibilitySize { return max(seite - 316, 220) }
+        if gross && !schriftgroesse.isAccessibilitySize { return max(seite - 338, 220) }
         // Mit Tastatur bleibt wenig Höhe: Das Foto gibt nach, damit „Prüfen“ ganz zu sehen ist.
         if seite < 480 && !schriftgroesse.isAccessibilitySize { return 112 }
         return min(max(seite * 0.34, 190), 240)
@@ -431,16 +437,21 @@ struct AufgabenFrage: View {
     }
 }
 
-/// „Weiß ich nicht“. Was das bedeutet, steht gleich danach in der Rückmeldung; VoiceOver sagt es vorher.
+/// „Weiß ich nicht“ mit dem Hinweis, was das bedeutet.
 struct WeissNicht: View {
     let modus: RundenModus
     let action: () -> Void
 
     var body: some View {
-        Button(T("round.dontKnow"), action: action)
-            .buttonStyle(WortLinkTaste(rolle: .textStark))
-            .accessibilityHint(modus == .tag ? T("round.dontKnow.note") : T("round.again.free"))
-            .frame(maxWidth: .infinity)
+        VStack(spacing: 2) {
+            Button(T("round.dontKnow"), action: action).buttonStyle(WortLinkTaste(rolle: .textStark))
+            Text(modus == .tag ? T("round.dontKnow.note") : T("round.again.free"))
+                .schrift(.klein)
+                .foregroundStyle(Stil.leise)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -1021,7 +1032,7 @@ struct PaarAufgabe: View {
     private func paarKnopf(_ text: String, id: UUID, gewaehlt: Bool, daneben: Bool = false, action: @escaping () -> Void) -> some View {
         let erledigtesPaar = erledigt.contains(id)
         let form = RoundedRectangle(cornerRadius: Stil.radius, style: .continuous)
-        let randFarbe: Color = daneben ? Stil.fehlt : (gewaehlt ? Stil.tinte : Stil.linie)
+        let randFarbe: Color = daneben || gewaehlt ? Stil.tinte : Stil.linie
         return Button(action: action) {
             Text(text)
                 .schrift(.textStark)
@@ -1033,6 +1044,12 @@ struct PaarAufgabe: View {
                 .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
                 .background(form.fill(erledigtesPaar ? Stil.flaeche : Stil.antwort))
                 .overlay(form.strokeBorder(erledigtesPaar ? Color.clear : randFarbe, lineWidth: gewaehlt || daneben ? 2 : 1))
+                // Daneben: ein Kreuz statt Rot, denn Rot heißt nur „fehlt“.
+                .overlay(alignment: .topTrailing) {
+                    if daneben {
+                        Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Stil.tinte).padding(8)
+                    }
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

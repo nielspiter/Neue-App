@@ -58,7 +58,7 @@ struct CatchResultView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         kopf.padding(.horizontal, Stil.rand).padding(.top, 1).padding(.bottom, 12)
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { kopfHoehe = $0 }
-                        foto.frame(height: gross ? 240 : max(geo.size.height - 179 - kopfHoehe, 240))
+                        foto.frame(height: gross ? 212 : max(geo.size.height - 179 - kopfHoehe, 240))
                         klaerung(leser).padding(.horizontal, Stil.rand).padding(.top, 16)
                         if gross { vorbehalt.padding(.horizontal, Stil.rand).padding(.top, 16) }
                         rest.padding(.horizontal, Stil.rand).padding(.top, 28).id(Self.listenAnker)
@@ -98,8 +98,14 @@ struct CatchResultView: View {
             SeitenKopf(titel: TN("catch.caught", words.count), symbol: "xmark", ansage: T("common.close")) {
                 if words.isEmpty { onDone(nil) } else { fragtNach = true }
             }
-            // Größte Schrift: Der Vorbehalt steht unter dem gezeigten Wort, sonst bliebe für Foto und Frage kein Platz.
-            if !gross { vorbehalt }
+            if gross {
+                // Größte Schrift: hier nur kurz, ganz unter dem gezeigten Wort; sonst bliebe für Foto und Frage kein Platz.
+                Text(T("catch.ai.short")).schrift(.notiz).foregroundStyle(Stil.leise)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                vorbehalt
+            }
         }
     }
 
@@ -118,10 +124,9 @@ struct CatchResultView: View {
             let zustand: SchildZustand = offen ? .unsicher : (gross && word.id != gezeigt?.id ? .punkt : .wort)
             return Schild(id: word.id, text: word.display.gesetzt, lage: lage, umfang: Dingmass.groesse(word.w, word.h), zustand: zustand)
         }
-        // Das Wort, nach dem gefragt wird, muss im Bild sein, auch wenn für das Foto wenig Höhe bleibt.
-        let gefragt = vorschlaege.first { $0.brauchtPruefung(sprache: sprache) }?.lage
-        return SzenenFoto(bild: image, schilder: teile, ausschnitt: gefragt.map(Ausschnitt.mitSicht) ?? .ganz,
-                          schrift: Schildschrift.groesse(schriftgroesse), ansage: title) { id in
+        // Das Wort, nach dem gefragt wird, ist im Bild, auch wenn wenig Höhe bleibt; was nicht zu sehen ist, wird gezählt.
+        return SzenenFoto(bild: image, schilder: teile, ausschnitt: .alle, schrift: Schildschrift.groesse(schriftgroesse),
+                          aussen: .alle, ohneDing: words.count - teile.count, ansage: title) { id in
             fokus = id
             if let word = words.first(where: { $0.id == id }) { Aussprache.shared.sprich(word.display, sprache: sprache) }
         }

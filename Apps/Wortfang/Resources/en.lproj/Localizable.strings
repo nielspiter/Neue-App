@@ -355,3 +355,12 @@
 "trip.left.one" = "%d day to go";
 "trip.left.few" = "%d days to go";
 "trip.today" = "today you set off";
+
+/* Foto und Zahl, Anrede der Bezahlseite (26.12.2026) */
+"photo.outside" = "+%d outside";
+"catch.ai.short" = "Suggestions from the AI";
+"paywall.note.sure" = "We will remind you on day %d with a notification before the free trial ends.";
+"paywall.note.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
+"paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
+"paywall.restore.unreachable" = "The App Store can’t be reached right now, so we can’t tell yet whether there is a purchase. Please try again later.";
+"trial.notification" = "Your free trial ends soon. If you do not want to continue, cancel at least 24 hours before it ends: iPhone Settings, your name, Subscriptions.";

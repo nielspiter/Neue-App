@@ -8,7 +8,8 @@ Aufbau-Variante: Menü floating (eigene Fünfer-Leiste) · Fortschritt counter �
 
 ## Aussehen (Meisterentwurf 25.12.2026)
 Das Wort hängt am Ding. Rotes leeres Schild = fehlt heute; weißes Schild = wird gelernt; Ring = sitzt; Fragezeichen am Schild = KI unsicher.
-Rot heißt nur „fehlt heute“ oder „daneben“, Schwarz ist Bedienung. Ein Schild verdeckt nie das gefragte Ding (`Schilder.anordnen`, mit Tests).
+Rot heißt nur „fehlt heute“, nie „daneben“ und nie „heute“; Schwarz ist Bedienung. Ein Schild steht neben seinem Ding und verdeckt nie das gefragte (`Schilder.anordnen`, mit Tests).
+Foto und genannte Zahl passen zusammen: Was nicht im Ausschnitt liegt, zählt „+1 außerhalb“ (`Bildfeld.passend`, `Aussenzahl`).
 Seiten: Heute · Fotos · Kamera · Wörter · Ich. Alle Zahlen (fehlt heute, Runde, Stufen, morgen) kommen aus `Tagesstand` in `Lernlogik.swift`.
 
 ## Abstand zu Schwester-Apps (Apple 4.3, Stand 24.12.2026)
@@ -27,8 +28,8 @@ Eine Runde hat höchstens 12 Wörter und wird auf 8 aufgefüllt, soweit Wörter 
 „Weiß ich nicht“ zählt wie eine falsche Antwort. Ab Stufe 3 (7 Tage Pause) sitzt ein Wort.
 
 ## Fotos vor dem Store
-- Startpaket: Alle zwölf Bilder sind noch Zeichnungen (Café, Bahnhof, Supermarkt, Arzt, Hotel, Restaurant, Apotheke, Straße, Küche, Kleidung, Zeit, Begrüßen).
-  Gebraucht: echte Fotos, hochkant 3:4, mindestens 1.500 × 2.000, je 5 bis 7 klar getrennte Dinge, keine Marken und Gesichter. Danach die Lagen in `Startlagen.json` neu setzen.
+- Startpaket: zwölf mit KI erzeugte Fotos (Dezember 2026), quer 4:3 (Küche 1,41:1), Lagen am Bild gemessen in `Startlagen.json` ([x, y, Breite, Höhe]).
+  Querformate stehen auf „Heute“ ganz da (`Bildfeld.hoechsteHoehe`).
 - Beispielfotos: echt und frei, siehe `BILDNACHWEISE.md`.
 
 ## Wünsche an den Kern

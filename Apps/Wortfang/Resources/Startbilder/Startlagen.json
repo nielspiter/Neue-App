@@ -1,242 +1,62 @@
 {
-"apotheke.apotheke": [
-0.15,
-0.1
-],
-"apotheke.pflaster": [
-0.63,
-0.86
-],
-"apotheke.sonnencreme": [
-0.85,
-0.68
-],
-"apotheke.tablette": [
-0.17,
-0.84
-],
-"arzt.arzt": [
-0.42,
-0.72
-],
-"arzt.fieber": [
-0.812,
-0.7
-],
-"arzt.kopf": [
-0.31,
-0.25
-],
-"arzt.rezept": [
-0.67,
-0.8
-],
-"arzt.termin": [
-0.7,
-0.24
-],
-"bahnhof.ausgang": [
-0.72,
-0.13
-],
-"bahnhof.fahrkarte": [
-0.28,
-0.9
-],
-"bahnhof.fahrplan": [
-0.72,
-0.44
-],
-"bahnhof.gleis": [
-0.62,
-0.755
-],
-"bahnhof.koffer": [
-0.88,
-0.78
-],
-"bahnhof.zug": [
-0.38,
-0.52
-],
-"begruessung.hallo": [
-0.445,
-0.56
-],
-"begruessung.name": [
-0.8,
-0.8
-],
-"cafe.croissant": [
-0.63,
-0.76
-],
-"cafe.kaffee": [
-0.26,
-0.405
-],
-"cafe.rechnung": [
-0.86,
-0.66
-],
-"cafe.tasse": [
-0.17,
-0.55
-],
-"cafe.tisch": [
-0.12,
-0.9
-],
-"cafe.zucker": [
-0.6,
-0.45
-],
-"hotel.aufzug": [
-0.82,
-0.45
-],
-"hotel.bett": [
-0.45,
-0.68
-],
-"hotel.fruehstueck": [
-0.8,
-0.9
-],
-"hotel.handtuch": [
-0.545,
-0.27
-],
-"hotel.schluessel": [
-0.4,
-0.32
-],
-"kleidung.groesse": [
-0.67,
-0.72
-],
-"kleidung.hemd": [
-0.14,
-0.52
-],
-"kleidung.hose": [
-0.32,
-0.55
-],
-"kleidung.jacke": [
-0.54,
-0.4
-],
-"kleidung.schuh": [
-0.27,
-0.91
-],
-"kleidung.umkleide": [
-0.86,
-0.45
-],
-"kueche.herd": [
-0.36,
-0.512
-],
-"kueche.kuehlschrank": [
-0.14,
-0.62
-],
-"kueche.loeffel": [
-0.62,
-0.31
-],
-"kueche.spuele": [
-0.8,
-0.55
-],
-"kueche.topf": [
-0.43,
-0.43
-],
-"restaurant.glas": [
-0.935,
-0.29
-],
-"restaurant.messer": [
-0.725,
-0.76
-],
-"restaurant.speisekarte": [
-0.13,
-0.42
-],
-"restaurant.teller": [
-0.4,
-0.79
-],
-"restaurant.wasser": [
-0.895,
-0.47
-],
-"restaurant.wein": [
-0.68,
-0.18
-],
-"strasse.ampel": [
-0.233,
-0.4
-],
-"strasse.haltestelle": [
-0.843,
-0.34
-],
-"strasse.links": [
-0.38,
-0.12
-],
-"strasse.rechts": [
-0.525,
-0.24
-],
-"strasse.strasse": [
-0.34,
-0.88
-],
-"supermarkt.apfel": [
-0.475,
-0.89
-],
-"supermarkt.brot": [
-0.17,
-0.72
-],
-"supermarkt.kaese": [
-0.21,
-0.93
-],
-"supermarkt.kasse": [
-0.87,
-0.45
-],
-"supermarkt.milch": [
-0.41,
-0.45
-],
-"supermarkt.tuete": [
-0.62,
-0.66
-],
-"zeit.minute": [
-0.355,
-0.28
-],
-"zeit.stunde": [
-0.215,
-0.37
-],
-"zeit.tag": [
-0.64,
-0.22
-],
-"zeit.zehn": [
-0.76,
-0.54
-]
+"apotheke.apotheke": [0.747, 0.153, 0.095, 0.127],
+"apotheke.pflaster": [0.535, 0.744, 0.29, 0.13],
+"apotheke.sonnencreme": [0.797, 0.605, 0.15, 0.423],
+"apotheke.tablette": [0.227, 0.762, 0.234, 0.156],
+"arzt.arzt": [0.498, 0.557, 0.481, 0.41],
+"arzt.fieber": [0.246, 0.867, 0.04, 0.142],
+"arzt.kopf": [0.482, 0.166, 0.201, 0.293],
+"arzt.rezept": [0.482, 0.864, 0.275, 0.193],
+"arzt.termin": [0.854, 0.79, 0.213, 0.271],
+"bahnhof.ausgang": [0.881, 0.141, 0.143, 0.083],
+"bahnhof.fahrkarte": [0.495, 0.667, 0.062, 0.037],
+"bahnhof.fahrplan": [0.645, 0.335, 0.149, 0.29],
+"bahnhof.gleis": [0.059, 0.591, 0.114, 0.088],
+"bahnhof.koffer": [0.484, 0.829, 0.154, 0.291],
+"bahnhof.zug": [0.284, 0.381, 0.473, 0.316],
+"begruessung.hallo": [0.171, 0.347, 0.097, 0.215],
+"begruessung.name": [0.848, 0.582, 0.073, 0.061],
+"cafe.croissant": [0.671, 0.384, 0.284, 0.188],
+"cafe.kaffee": [0.212, 0.594, 0.161, 0.098],
+"cafe.rechnung": [0.692, 0.736, 0.207, 0.188],
+"cafe.tasse": [0.24, 0.71, 0.238, 0.122],
+"cafe.tisch": [0.381, 0.874, 0.132, 0.127],
+"cafe.zucker": [0.3, 0.418, 0.149, 0.144],
+"hotel.aufzug": [0.932, 0.287, 0.1, 0.29],
+"hotel.bett": [0.337, 0.605, 0.359, 0.273],
+"hotel.fruehstueck": [0.607, 0.778, 0.331, 0.202],
+"hotel.handtuch": [0.575, 0.514, 0.135, 0.07],
+"hotel.schluessel": [0.118, 0.561, 0.071, 0.037],
+"kleidung.groesse": [0.507, 0.477, 0.017, 0.046],
+"kleidung.hemd": [0.146, 0.418, 0.158, 0.296],
+"kleidung.hose": [0.293, 0.388, 0.114, 0.2],
+"kleidung.jacke": [0.439, 0.411, 0.166, 0.311],
+"kleidung.schuh": [0.31, 0.748, 0.039, 0.09],
+"kleidung.umkleide": [0.786, 0.448, 0.344, 0.799],
+"kueche.herd": [0.561, 0.503, 0.076, 0.049],
+"kueche.kuehlschrank": [0.13, 0.527, 0.251, 0.801],
+"kueche.loeffel": [0.646, 0.493, 0.09, 0.059],
+"kueche.spuele": [0.873, 0.5, 0.241, 0.047],
+"kueche.topf": [0.491, 0.446, 0.124, 0.104],
+"restaurant.glas": [0.628, 0.32, 0.094, 0.207],
+"restaurant.messer": [0.838, 0.681, 0.086, 0.342],
+"restaurant.speisekarte": [0.19, 0.611, 0.34, 0.402],
+"restaurant.teller": [0.429, 0.645, 0.066, 0.371],
+"restaurant.wasser": [0.447, 0.322, 0.113, 0.211],
+"restaurant.wein": [0.833, 0.287, 0.119, 0.11],
+"strasse.ampel": [0.088, 0.27, 0.073, 0.254],
+"strasse.haltestelle": [0.838, 0.575, 0.313, 0.456],
+"strasse.links": [0.557, 0.198, 0.151, 0.1],
+"strasse.rechts": [0.557, 0.312, 0.151, 0.098],
+"strasse.strasse": [0.381, 0.718, 0.286, 0.186],
+"supermarkt.apfel": [0.499, 0.7, 0.094, 0.14],
+"supermarkt.brot": [0.182, 0.694, 0.163, 0.295],
+"supermarkt.kaese": [0.645, 0.724, 0.111, 0.148],
+"supermarkt.kasse": [0.718, 0.332, 0.381, 0.273],
+"supermarkt.milch": [0.361, 0.6, 0.106, 0.32],
+"supermarkt.tuete": [0.821, 0.563, 0.196, 0.423],
+"zeit.minute": [0.349, 0.195, 0.016, 0.146],
+"zeit.stunde": [0.319, 0.249, 0.066, 0.059],
+"zeit.tag": [0.685, 0.404, 0.212, 0.065],
+"zeit.zehn": [0.686, 0.294, 0.119, 0.135]
 }

@@ -9,7 +9,7 @@ Startauftrag: koordination/start/sprachen.md (cznay1). Entscheidungen: koordinat
 - **Daten**: unlesbare Datei wird beiseitegelegt, nie überschrieben; misslungenes Sichern wird gemeldet; „Alle Daten löschen“ = `AppDaten.allesLoeschen`
   (neue Einstellungs-Schlüssel mit `learn.`, `trip.` oder `reminder.` beginnen lassen, sonst dort eintragen).
 - **Erinnerung**: 14 einzelne Termine statt Wiederholung (`Erinnerung.termine`), heute keine, wenn schon geübt.
-- **Bilder**: `Resources/Startbilder` (12 Zeichnungen + `Startlagen.json`, erzeugt mit `marke/demo/startbilder.py`); Wortschilder in `Sources/Views/Szenenbild.swift`.
+- **Bilder**: `Resources/Startbilder` (12 mit KI erzeugte Fotos + `Startlagen.json` mit Mitte und Größe je Ding; Herkunft in `BILDNACHWEISE.md`); Wortschilder in `Sources/Views/Szenenbild.swift`.
   Wörter ohne Lage bekommen kein Schild. Eigene Schriften (Staatliches, Assistant) entfernt, sie waren unbenutzt.
 - **Texte mit Zahl**: `TN("schluessel", zahl)` braucht `schluessel`, `.one` und `.few` in allen 8 Sprachen.
 - Neue Startargumente für Fotos: `-shotTask tippen|satz|paare|hoeren|sprechen|fertig`, `-shotOpen starter`.

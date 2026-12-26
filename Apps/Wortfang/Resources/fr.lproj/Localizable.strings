@@ -355,3 +355,12 @@
 "trip.left.one" = "encore %d jour";
 "trip.left.few" = "encore %d jours";
 "trip.today" = "c’est aujourd’hui";
+
+/* Foto und Zahl, Anrede der Bezahlseite (26.12.2026) */
+"photo.outside" = "+%d hors cadre";
+"catch.ai.short" = "Suggestions de l’IA";
+"paywall.note.sure" = "Nous te le rappellerons au jour %d par notification, avant la fin de l’essai gratuit.";
+"paywall.note.ask" = "Si tu autorises les notifications, nous te le rappellerons au jour %d, avant la fin de l’essai gratuit.";
+"paywall.unavailable" = "Les abonnements n’ont pas pu être chargés. Vérifie ta connexion Internet.";
+"paywall.restore.unreachable" = "L’App Store est injoignable pour le moment. Impossible de savoir s’il existe un achat. Réessaie plus tard.";
+"trial.notification" = "Ton essai gratuit se termine bientôt. Si tu ne souhaites pas continuer, annule au moins 24 heures avant la fin : Réglages de l’iPhone, ton nom, Abonnements.";

@@ -2,7 +2,8 @@ import StoreKit
 import SwiftUI
 import PhotoCore
 
-/// Text aus dem Kern in der gewählten Sprache (Kauf-Meldungen, „Erneut versuchen“).
+/// Text aus dem Kern in der gewählten Sprache (Kauf-Meldungen, „Erneut versuchen“). Sätze mit Anrede stehen in der App:
+/// Der Kern siezt auf Französisch und Portugiesisch, Pictolex duzt überall.
 func kernText(_ key: String) -> String { CoreText.current(key) }
 
 func kernText(_ key: String, _ args: CVarArg...) -> String {
@@ -123,10 +124,11 @@ struct PictolexPaywall: View {
     }
 
     private func foto(breite: CGFloat, oben: CGFloat) -> some View {
-        let knopf = CGRect(x: breite - Stil.rand - 44, y: max(oben - 1, 20), width: 44, height: 44)
+        // In der Ecke über dem dunklen Rand des Fotos: So liegt der Knopf auf keinem Glas. Das Foto beginnt mit seiner Oberkante.
+        let knopf = CGRect(x: breite - Stil.rand - 44, y: 14, width: 44, height: 44)
         return BeispielFoto(szene: "abendessen",
                             zustand: ["candeliere": .wort, "bicchiere": .wort, "burro": .wort, "cucchiaio": .wort],
-                            ausschnitt: .mitte(CGPoint(x: 0.5, y: 0.36), zoom: 1), schrift: Schildschrift.groesse(schriftgroesse),
+                            ausschnitt: .mitte(CGPoint(x: 0.5, y: 0), zoom: 1), schrift: Schildschrift.groesse(schriftgroesse),
                             sperre: [knopf, CGRect(x: 0, y: 0, width: breite, height: oben)])
             .overlay(alignment: .topTrailing) {
                 schliessen(aufFoto: true).padding(.trailing, Stil.rand).padding(.top, knopf.minY)
@@ -151,6 +153,7 @@ struct PictolexPaywall: View {
             if !gross { nutzen.padding(.top, 5) }
             abos.padding(.top, 8)
             kaufen.padding(.top, 10)
+            if gross { einzelheiten.padding(.top, 14) }
             kleingedrucktes.padding(.top, 8)
             if gross { nutzen.padding(.top, 16) }
             links.padding(.top, gross ? 12 : 2)
@@ -176,7 +179,7 @@ struct PictolexPaywall: View {
             ProgressView().frame(maxWidth: .infinity, minHeight: 112)
         } else {
             VStack(alignment: .leading, spacing: 10) {
-                Text(kernText("paywall.unavailable")).schrift(.text).foregroundStyle(Stil.tinte)
+                Text(T("paywall.unavailable")).schrift(.text).foregroundStyle(Stil.tinte)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(kernText("common.retry")) { Task { await core.purchases.reloadProducts() } }.buttonStyle(WortRandTaste())
                 if core.purchases.canUseDeveloperUnlock {
@@ -189,8 +192,8 @@ struct PictolexPaywall: View {
     private func zeile(_ angebot: Angebot) -> some View {
         let an = angebot.id == wahl?.id
         let name = angebot.jaehrlich ? T("paywall.year") : T("paywall.month")
-        let test = angebot.testTage > 0 ? T("paywall.trial", angebot.testTage) : T("paywall.trial.none")
-        let neben = angebot.jeMonat.map { T("paywall.perMonth", $0) } ?? T("paywall.monthly")
+        let test = testText(angebot)
+        let neben = nebenText(angebot)
         return Button {
             Haptics.tick()
             gewaehlt = angebot.id
@@ -204,7 +207,7 @@ struct PictolexPaywall: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).schrift(.textStark).foregroundStyle(Stil.tinte)
                         Text(angebot.preis).schrift(.textStark).foregroundStyle(Stil.tinte)
-                        // Nur beim gewählten Abo, damit beide Preise und der Knopf zusammen zu sehen sind.
+                        // Nur beim gewählten Abo, damit beide Preise und der Knopf zusammen zu sehen sind; der Rest steht unter dem Knopf.
                         if an { Text(test).schrift(.notiz).foregroundStyle(Stil.leise) }
                     }
                     .fixedSize(horizontal: false, vertical: true)
@@ -231,6 +234,31 @@ struct PictolexPaywall: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(an ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func testText(_ angebot: Angebot) -> String {
+        angebot.testTage > 0 ? T("paywall.trial", angebot.testTage) : T("paywall.trial.none")
+    }
+
+    private func nebenText(_ angebot: Angebot) -> String {
+        angebot.jeMonat.map { T("paywall.perMonth", $0) } ?? T("paywall.monthly")
+    }
+
+    /// Größte Schrift: Preis je Monat und Gratis-Tage beider Abos unter dem Knopf, damit nichts wegfällt.
+    private var einzelheiten: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(angebote) { angebot in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(angebot.jaehrlich ? T("paywall.year") : T("paywall.month")).schrift(.notizStark).foregroundStyle(Stil.tinte)
+                    Text(angebot.jeMonat == nil ? angebot.preis + " " + nebenText(angebot) : nebenText(angebot))
+                        .schrift(.notiz).foregroundStyle(Stil.leise)
+                    Text(testText(angebot)).schrift(.notiz).foregroundStyle(Stil.leise)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -270,8 +298,8 @@ struct PictolexPaywall: View {
         guard angebot.testTage > 1 else { return nil }
         let tag = Reminders.trialReminderDay(trialDays: angebot.testTage)
         switch zusage {
-        case .sure: return kernText("paywall.trialNote", tag)
-        case .ifAllowed: return kernText("paywall.trialNote.ask", tag)
+        case .sure: return T("paywall.note.sure", tag)
+        case .ifAllowed: return T("paywall.note.ask", tag)
         case .none: return nil
         }
     }
@@ -321,7 +349,7 @@ struct PictolexPaywall: View {
             switch ergebnis {
             case .restored, .cancelled: break
             case .notFound: meldung = Meldung(titel: kernText("paywall.restore.none.title"), text: kernText("paywall.restore.none.message"))
-            case .unreachable: meldung = Meldung(titel: kernText("paywall.restore"), text: kernText("paywall.restore.unreachable"))
+            case .unreachable: meldung = Meldung(titel: kernText("paywall.restore"), text: T("paywall.restore.unreachable"))
             }
         }
     }
@@ -338,7 +366,7 @@ struct PictolexPaywall: View {
                     Haptics.success()
                     if angebot.testTage > 1, await Reminders.requestPermission() {
                         await Reminders.scheduleOnce(id: "core.trial", afterDays: Reminders.trialReminderDay(trialDays: angebot.testTage), hour: 10,
-                                                     title: core.config.displayName, body: kernText("trial.notification"))
+                                                     title: core.config.displayName, body: T("trial.notification"))
                     }
                     onClose()
                 case .pending:

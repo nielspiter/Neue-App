@@ -355,3 +355,12 @@
 "trip.left.one" = "falta %d dia";
 "trip.left.few" = "faltam %d dias";
 "trip.today" = "é hoje";
+
+/* Foto und Zahl, Anrede der Bezahlseite (26.12.2026) */
+"photo.outside" = "+%d fora";
+"catch.ai.short" = "Sugestões da IA";
+"paywall.note.sure" = "Enviamos-te uma notificação no dia %d, antes de o teste grátis terminar.";
+"paywall.note.ask" = "Se permitires notificações, lembramos-te no dia %d, antes de o teste grátis terminar.";
+"paywall.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifica a ligação à internet.";
+"paywall.restore.unreachable" = "Não é possível aceder à App Store neste momento, por isso ainda não sabemos se existe uma compra. Tenta mais tarde.";
+"trial.notification" = "O teu teste grátis termina em breve. Se não quiseres continuar, cancela pelo menos 24 horas antes do fim: Definições do iPhone, o teu nome, Assinaturas.";

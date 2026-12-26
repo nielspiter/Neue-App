@@ -102,7 +102,7 @@ final class WortSpeicher {
         return bild
     }
 
-    /// Bild der Szene: eigenes Foto oder die Zeichnung des Startpakets.
+    /// Bild der Szene: eigenes Foto oder das Foto des Startpakets.
     func bild(for scene: SceneEntry) -> UIImage? {
         photo(for: scene) ?? scene.starterID.flatMap { StartBild.bild($0) }
     }

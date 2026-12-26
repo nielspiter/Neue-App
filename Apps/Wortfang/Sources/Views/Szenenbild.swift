@@ -10,7 +10,7 @@ enum SchildZustand: Equatable {
     case wort
     /// Weißes Schild mit Fragezeichen: Die KI ist nicht sicher.
     case unsicher
-    /// Daneben: das richtige Wort auf Rot.
+    /// Daneben: das richtige Wort, weiß wie jedes andere. Rot bleibt allein der offenen Lücke.
     case falsch
     /// Weißes Schild mit grünem Haken.
     case richtig
@@ -21,7 +21,8 @@ enum SchildZustand: Equatable {
 
     /// Ding, nach dem gerade gefragt wird: Kein Schild darf es verdecken.
     var gefragt: Bool { self == .leer || self == .falsch || self == .richtig || self == .unsicher }
-    var rot: Bool { self == .leer || self == .falsch }
+    /// Rot heißt nur: Hier fehlt ein Wort.
+    var rot: Bool { self == .leer }
 }
 
 /// Ein Wort an seinem Ding im Foto.
@@ -41,7 +42,7 @@ struct Schild: Identifiable, Equatable {
     }
 }
 
-/// Legt die Schilder: verdeckt nie ein gefragtes Ding, keine gesperrte Fläche, kein anderes Schild und keinen Punkt.
+/// Legt die Schilder neben ihr Ding: verdeckt nie ein gefragtes Ding, das eigene nur, wenn sonst nirgends Platz ist, keine gesperrte Fläche, kein anderes Schild und keinen Punkt.
 /// Gleiche Rechnung wie `platz.js` im Meisterentwurf.
 enum Schilder {
     struct Ding {
@@ -63,6 +64,13 @@ enum Schilder {
         return CGRect(x: x0, y: y0, width: max(x1 - x0, 0), height: max(y1 - y0, 0))
     }
 
+    /// Anteil des Schilds, der auf dieser Fläche liegt.
+    static func deckt(_ platz: CGRect, _ feld: CGRect) -> CGFloat {
+        let b = min(platz.maxX, feld.maxX) - max(platz.minX, feld.minX), h = min(platz.maxY, feld.maxY) - max(platz.minY, feld.minY)
+        guard b > 0, h > 0, platz.width > 0, platz.height > 0 else { return 0 }
+        return b * h / (platz.width * platz.height)
+    }
+
     /// Wo der Faden am Schild ansetzt.
     static func ansatz(_ punkt: CGPoint, _ platz: CGRect) -> CGPoint {
         CGPoint(x: min(max(punkt.x, platz.minX + 8), platz.maxX - 8), y: min(max(punkt.y, platz.minY), platz.maxY))
@@ -82,7 +90,7 @@ enum Schilder {
     }
 
     private static func versuch(_ dinge: [Ding], rahmen: CGSize, sperre: [CGRect], notfalls: Bool, reihenfolge: [Int]) -> (plaetze: [CGRect?], kosten: CGFloat) {
-        let schutzfelder = dinge.map { $0.gefragt ? schutz($0, rahmen: rahmen) : nil }
+        let schutzfelder = dinge.map { schutz($0, rahmen: rahmen) }
         let punktfelder = dinge.map { CGRect(x: $0.punkt.x - 9, y: $0.punkt.y - 9, width: 18, height: 18) }
         var plaetze: [CGRect?] = Array(repeating: nil, count: dinge.count)
         var belegt: [CGRect] = []
@@ -91,23 +99,31 @@ enum Schilder {
         for i in reihenfolge {
             guard let groesse = dinge[i].schild else { continue }
             let punkt = dinge[i].punkt
-            let feld = schutzfelder[i] ?? CGRect(x: punkt.x - 14, y: punkt.y - 14, width: 28, height: 28)
             var bester: (kosten: CGFloat, platz: CGRect, linie: Linie)?
-            // Erst streng; ein gefragtes Schild darf zur Not auf ein anderes gefragtes Ding, nie auf das eigene.
-            // Füllt das Ding einen sehr flachen Rahmen, bleibt wenigstens seine Mitte frei: Ein Schild muss es geben.
-            for stufe in 0..<(notfalls ? 3 : 2) {
-                if bester != nil || (stufe > 0 && !dinge[i].gefragt) { break }
-                let streng = stufe == 0
-                let eigenes = stufe == 2 ? schutz(dinge[i], rahmen: rahmen, hoechstens: 0.34) : feld
+            // 0: ganz neben dem Ding. 1: ein gefragtes Schild darf zur Not auf ein anderes gefragtes Ding.
+            // 2: Füllt das Ding einen flachen Rahmen, bleibt wenigstens seine Mitte frei. 3: nur der Punkt bleibt frei (nie bei gefragten).
+            let stufen = dinge[i].gefragt ? (notfalls ? [0, 1, 2] : [0, 1]) : [0, 2, 3]
+            for stufe in stufen {
+                if bester != nil { break }
+                let eigenes: CGRect
+                switch stufe {
+                case 2: eigenes = schutz(dinge[i], rahmen: rahmen, hoechstens: 0.34)
+                case 3: eigenes = CGRect(x: punkt.x - 14, y: punkt.y - 14, width: 28, height: 28)
+                default: eigenes = schutzfelder[i]
+                }
+                let streng = stufe == 0 || !dinge[i].gefragt
+                let strafe: CGFloat = stufe == 3 ? 120 : (stufe == 2 ? 60 : 0)
                 for (platz, zuschlag) in kandidaten(punkt, groesse, eigenes, rahmen) {
                     if platz.minX < 8 || platz.minY < 8 || platz.maxX > rahmen.width - 8 || platz.maxY > rahmen.height - 8 { continue }
                     let luft = platz.insetBy(dx: -6, dy: -6)
                     if belegt.contains(where: { stoesst($0, luft) }) || sperre.contains(where: { stoesst($0, luft) }) { continue }
-                    if punktfelder.contains(where: { stoesst($0, platz) }) { continue }
-                    let imWeg = stufe == 2 ? stoesst(eigenes, platz) : verdeckt(platz, schutzfelder, eigenes: i, streng: streng)
-                    if imWeg { continue }
+                    if punktfelder.contains(where: { stoesst($0, platz) }) || stoesst(eigenes, platz) { continue }
+                    let andere = dinge.indices.filter { $0 != i }
+                    if streng && andere.contains(where: { dinge[$0].gefragt && stoesst(schutzfelder[$0], platz) }) { continue }
                     let linie = Linie(von: punkt, nach: ansatz(punkt, platz))
-                    var kosten = hypot(linie.nach.x - punkt.x, linie.nach.y - punkt.y) + zuschlag
+                    // Lieber ein längerer Faden als ein Schild auf einem anderen Ding.
+                    let verdeckt = andere.reduce(CGFloat(0)) { $0 + deckt(platz, schutzfelder[$1]) }
+                    var kosten = hypot(linie.nach.x - punkt.x, linie.nach.y - punkt.y) + zuschlag + strafe + 90 * verdeckt
                     if belegt.contains(where: { kreuzt(linie, $0) }) || linien.contains(where: { kreuzt($0, platz) }) { kosten += 200 }
                     if linien.contains(where: { kreuzt($0, linie) }) { kosten += 200 }
                     if bester == nil || kosten < (bester?.kosten ?? 0) - 0.01 { bester = (kosten, platz, linie) }
@@ -128,14 +144,6 @@ enum Schilder {
     /// Überlappen sich zwei Flächen? Berühren zählt nicht.
     static func stoesst(_ a: CGRect, _ b: CGRect) -> Bool {
         a.minX < b.maxX && b.minX < a.maxX && a.minY < b.maxY && b.minY < a.maxY
-    }
-
-    private static func verdeckt(_ platz: CGRect, _ schutzfelder: [CGRect?], eigenes: Int, streng: Bool) -> Bool {
-        for (j, feld) in schutzfelder.enumerated() {
-            guard let feld, streng || j == eigenes else { continue }
-            if stoesst(feld, platz) { return true }
-        }
-        return false
     }
 
     /// Mögliche Plätze über, unter und neben dem Ding, von nah nach fern, mit kleinem Zuschlag für weniger schöne Seiten.
@@ -177,6 +185,12 @@ enum Schilder {
 
 /// Wo das ganze Foto liegt, wenn ein Rahmen nur einen Teil davon zeigt: füllend, ohne leeren Rand.
 enum Bildfeld {
+    /// Größte Höhe, bei der ein Querformat noch ganz zu sehen ist; Hochformate füllen den Platz, den sie bekommen.
+    static func hoechsteHoehe(_ bild: UIImage?, breite: CGFloat) -> CGFloat {
+        guard let bild, bild.size.height > 0, bild.size.width > bild.size.height else { return .infinity }
+        return max(breite * bild.size.height / bild.size.width, 220)
+    }
+
     /// `mitte`: welcher Punkt des Fotos in die Mitte soll. `zoom`: 1 = gerade füllend.
     static func feld(bild: CGSize, rahmen: CGSize, mitte: CGPoint = CGPoint(x: 0.5, y: 0.5), zoom: CGFloat = 1) -> CGRect {
         guard bild.width > 0, bild.height > 0 else { return CGRect(origin: .zero, size: rahmen) }
@@ -199,6 +213,51 @@ enum Bildfeld {
     static func punkt(_ lage: CGPoint, in feld: CGRect) -> CGPoint {
         CGPoint(x: feld.minX + lage.x * feld.width, y: feld.minY + lage.y * feld.height)
     }
+
+    /// Was von einem Ding im Rahmen zu sehen ist.
+    struct Sicht {
+        let punkt: CGPoint
+        let groesse: CGSize
+        /// Sichtbarer Anteil, 0…1.
+        let anteil: CGFloat
+    }
+
+    /// Punkt und Größe eines Dings im Rahmen. Liegt seine Mitte draußen, zählt der sichtbare Rest ab 30 %; sonst `nil` = außerhalb.
+    static func sicht(_ lage: CGPoint, _ umfang: CGSize, in feld: CGRect, rahmen: CGSize) -> Sicht? {
+        let p = punkt(lage, in: feld)
+        let g = CGSize(width: umfang.width * feld.width, height: umfang.height * feld.height)
+        if p.x >= 12, p.y >= 12, p.x <= rahmen.width - 12, p.y <= rahmen.height - 12 { return Sicht(punkt: p, groesse: g, anteil: 1) }
+        let x0 = max(p.x - g.width / 2, 0), y0 = max(p.y - g.height / 2, 0)
+        let x1 = min(p.x + g.width / 2, rahmen.width), y1 = min(p.y + g.height / 2, rahmen.height)
+        guard x1 - x0 >= 16, y1 - y0 >= 16 else { return nil }
+        let anteil = (x1 - x0) * (y1 - y0) / (g.width * g.height)
+        guard anteil >= 0.3 else { return nil }
+        return Sicht(punkt: CGPoint(x: (x0 + x1) / 2, y: (y0 + y1) / 2), groesse: CGSize(width: x1 - x0, height: y1 - y0), anteil: anteil)
+    }
+
+    /// Schiebt ein füllendes Foto so, dass möglichst viele Dinge zu sehen sind, gefragte zuerst; bei Gleichstand nah an der Wunschlage.
+    static func passend(_ feld: CGRect, rahmen: CGSize, schilder: [Schild]) -> CGRect {
+        let wegX = rahmen.width - feld.width, wegY = rahmen.height - feld.height
+        func wert(_ versuch: CGRect) -> CGFloat {
+            let weg: CGFloat = abs(versuch.minX - feld.minX) + abs(versuch.minY - feld.minY)
+            var summe: CGFloat = -weg * 0.004
+            for schild in schilder {
+                guard let teil = sicht(schild.lage, schild.umfang, in: versuch, rahmen: rahmen) else { continue }
+                let gewicht: CGFloat = schild.zustand.gefragt ? 10 : 1
+                summe += gewicht * (0.5 + 0.5 * teil.anteil)
+            }
+            return summe
+        }
+        var bestes = feld
+        var hoechster = wert(feld)
+        for schritt in 0...24 {
+            let t = CGFloat(schritt) / 24
+            let versuch = CGRect(x: wegX * t, y: wegY * t, width: feld.width, height: feld.height)
+            let neu = wert(versuch)
+            if neu > hoechster + 0.000001 { (bestes, hoechster) = (versuch, neu) }
+        }
+        return bestes
+    }
 }
 
 /// Welchen Teil des Fotos ein Rahmen zeigt.
@@ -207,26 +266,24 @@ enum Ausschnitt: Equatable {
     case mitte(CGPoint, zoom: CGFloat)
     /// Nah am Ding (Runde, aufgeklapptes Wort).
     case ding(CGPoint, CGSize)
-    /// Mittig und nur so weit nach oben oder unten geschoben, dass dieser Punkt im Bild bleibt.
-    case mitSicht(CGPoint)
+    /// Füllend und so geschoben, dass möglichst viele Schilder im Bild sind, gefragte zuerst.
+    case alle
 
     static let ganz = Ausschnitt.mitte(CGPoint(x: 0.5, y: 0.5), zoom: 1)
 
-    func feld(bild: CGSize, rahmen: CGSize) -> CGRect {
+    func feld(bild: CGSize, rahmen: CGSize, schilder: [Schild] = []) -> CGRect {
         switch self {
         case .mitte(let punkt, let zoom): return Bildfeld.feld(bild: bild, rahmen: rahmen, mitte: punkt, zoom: zoom)
-        case .mitSicht(let punkt):
-            var feld = Bildfeld.feld(bild: bild, rahmen: rahmen, mitte: CGPoint(x: 0.5, y: 0.5), zoom: 1)
-            let hoehe = feld.minY + punkt.y * feld.height
-            let rand: CGFloat = 12
-            if hoehe > rahmen.height - rand { feld.origin.y -= hoehe - (rahmen.height - rand) }
-            if hoehe < rand { feld.origin.y += rand - hoehe }
-            feld.origin.y = min(max(feld.origin.y, rahmen.height - feld.height), 0)
-            return feld
+        case .alle:
+            let mittig = Bildfeld.feld(bild: bild, rahmen: rahmen, mitte: CGPoint(x: 0.5, y: 0.52), zoom: 1)
+            return Bildfeld.passend(mittig, rahmen: rahmen, schilder: schilder)
         case .ding(let lage, let umfang): return Bildfeld.feld(bild: bild, rahmen: rahmen, auf: lage, umfang: umfang)
         }
     }
 }
+
+/// Welche Wörter das Foto ergänzt, wenn sie nicht darin zu sehen sind: „+1 außerhalb“.
+enum Aussenzahl { case keine, fehlende, alle }
 
 /// Foto mit Schildern an den Dingen. Füllt den Platz, den es bekommt.
 struct SzenenFoto: View {
@@ -240,6 +297,10 @@ struct SzenenFoto: View {
     var nurPunkte = false
     /// Flächen im Rahmen, die frei bleiben (z. B. Schließen-Knopf).
     var sperre: [CGRect] = []
+    /// Zählt Wörter, die nicht im Bild sind, damit Foto und genannte Zahl zusammenpassen.
+    var aussen: Aussenzahl = .keine
+    /// Mitzuzählende Wörter, die gar kein Ding im Foto haben.
+    var ohneDing = 0
     /// Was VoiceOver zum Foto sagt; leer = das Foto ist nur Schmuck neben gleichem Text.
     var ansage = ""
     /// Schild oder Punkt antippen.
@@ -247,7 +308,9 @@ struct SzenenFoto: View {
 
     var body: some View {
         GeometryReader { geo in
-            let feld = ausschnitt.feld(bild: bild?.size ?? .zero, rahmen: geo.size)
+            let feld = ausschnitt.feld(bild: bild?.size ?? .zero, rahmen: geo.size, schilder: schilder)
+            let rest = restText(feld, rahmen: geo.size)
+            let ecke = rest.map { restEcke($0, feld, rahmen: geo.size) }
             ZStack(alignment: .topLeading) {
                 if let bild {
                     Image(uiImage: bild)
@@ -257,7 +320,17 @@ struct SzenenFoto: View {
                 } else {
                     Stil.fotoGrund
                 }
-                ebene(gelegt(feld, rahmen: geo.size))
+                ebene(gelegt(feld, rahmen: geo.size, sperre: sperre + (ecke.map { [$0] } ?? [])))
+                if let rest, let ecke {
+                    Text(rest)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .frame(width: ecke.width, height: ecke.height)
+                        .background(Capsule().fill(Color.black.opacity(0.62)))
+                        .position(x: ecke.midX, y: ecke.midY)
+                        .allowsHitTesting(false)
+                }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             .clipped()
@@ -267,6 +340,33 @@ struct SzenenFoto: View {
         .accessibilityLabel(ansage)
         .accessibilityAddTraits(.isImage)
         .accessibilityHidden(ansage.isEmpty)
+    }
+
+    // MARK: Außerhalb
+
+    private func restText(_ feld: CGRect, rahmen: CGSize) -> String? {
+        guard aussen != .keine, rahmen.width > 0, rahmen.height > 0 else { return nil }
+        let gezaehlt = schilder.filter { aussen == .alle || $0.zustand == .leer }
+        let zahl = ohneDing + gezaehlt.filter { Bildfeld.sicht($0.lage, $0.umfang, in: feld, rahmen: rahmen) == nil }.count
+        return zahl > 0 ? T("photo.outside", zahl) : nil
+    }
+
+    /// Die Ecke, in der die Zahl am wenigsten verdeckt; unten rechts zuerst.
+    private func restEcke(_ text: String, _ feld: CGRect, rahmen: CGSize) -> CGRect {
+        let font = UIFont.systemFont(ofSize: 13, weight: .semibold)
+        let g = CGSize(width: ceil((text as NSString).size(withAttributes: [.font: font]).width) + 20, height: 28)
+        let rechts = rahmen.width - 8 - g.width, unten = rahmen.height - 8 - g.height
+        let ecken = [CGPoint(x: rechts, y: unten), CGPoint(x: 8, y: unten), CGPoint(x: rechts, y: 8), CGPoint(x: 8, y: 8)]
+            .map { CGRect(origin: $0, size: g) }
+        let dinge = schilder.compactMap { Bildfeld.sicht($0.lage, $0.umfang, in: feld, rahmen: rahmen) }
+            .map { CGRect(x: $0.punkt.x - $0.groesse.width / 2, y: $0.punkt.y - $0.groesse.height / 2, width: $0.groesse.width, height: $0.groesse.height) }
+        func kosten(_ ecke: CGRect) -> CGFloat {
+            let gesperrt: CGFloat = sperre.contains { Schilder.stoesst($0, ecke) } ? 10 : 0
+            return dinge.reduce(gesperrt) { $0 + Schilder.deckt(ecke, $1) }
+        }
+        var beste = ecken[0]
+        for ecke in ecken.dropFirst() where kosten(ecke) < kosten(beste) - 0.01 { beste = ecke }
+        return beste
     }
 
     private struct Gelegt: Identifiable {
@@ -293,19 +393,17 @@ struct SzenenFoto: View {
     }
 
     /// Schilder im sichtbaren Ausschnitt; was außerhalb liegt, entfällt.
-    private func gelegt(_ feld: CGRect, rahmen: CGSize) -> [Gelegt] {
-        let sichtbar = CGRect(origin: .zero, size: rahmen).insetBy(dx: 6, dy: 6)
-        let paare = schilder
-            .map { (schild: $0, punkt: Bildfeld.punkt($0.lage, in: feld)) }
-            .filter { sichtbar.contains($0.punkt) }
+    private func gelegt(_ feld: CGRect, rahmen: CGSize, sperre: [CGRect]) -> [Gelegt] {
+        let paare = schilder.compactMap { schild in
+            Bildfeld.sicht(schild.lage, schild.umfang, in: feld, rahmen: rahmen).map { (schild: schild, sicht: $0) }
+        }
         func versuch(_ schrift: CGFloat) -> [Gelegt] {
             let dinge = paare.map { paar -> Schilder.Ding in
-                let ding = CGSize(width: paar.schild.umfang.width * feld.width, height: paar.schild.umfang.height * feld.height)
-                return Schilder.Ding(punkt: paar.punkt, groesse: ding, schild: groesse(paar.schild, schrift: schrift),
-                                     gefragt: paar.schild.zustand.gefragt)
+                Schilder.Ding(punkt: paar.sicht.punkt, groesse: paar.sicht.groesse, schild: groesse(paar.schild, schrift: schrift),
+                              gefragt: paar.schild.zustand.gefragt)
             }
             let plaetze = Schilder.anordnen(dinge, rahmen: rahmen, sperre: sperre, notfalls: schrift <= 17)
-            return zip(paare, plaetze).map { Gelegt(schild: $0.schild, punkt: $0.punkt, platz: $1, schrift: schrift) }
+            return zip(paare, plaetze).map { Gelegt(schild: $0.schild, punkt: $0.sicht.punkt, platz: $1, schrift: schrift) }
         }
         let normal = versuch(schrift)
         // Passt ein großes gefragtes Schild nirgends hin, werden alle kleiner, statt dass es fehlt.

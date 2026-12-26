@@ -201,7 +201,8 @@ struct SceneDetailView: View {
             if let bild = store.bild(for: scene) {
                 // Schild antippen: das Wort hören. Dieselben Wörter stehen mit Lautsprecher in der Liste darunter.
                 SzenenFoto(bild: bild, schilder: Schild.aus(scene.words) { _ in gross ? .punkt : .wort },
-                           schrift: Schildschrift.groesse(schriftgroesse)) { id in
+                           ausschnitt: .alle, schrift: Schildschrift.groesse(schriftgroesse), aussen: .alle,
+                           ohneDing: scene.words.filter { $0.lage == nil }.count) { id in
                     guard let word = scene.words.first(where: { $0.id == id }) else { return }
                     Aussprache.shared.sprich(word.display, sprache: word.language)
                 }

@@ -1,6 +1,6 @@
 # Bildnachweise Pictolex
 
-Alle Fotos dürfen ohne Namensnennung verwendet und bearbeitet werden. Sie erscheinen nur im Einstieg, auf der Bezahlseite und in den Beispieldaten.
+Die Fotos der Tabelle dürfen ohne Namensnennung verwendet und bearbeitet werden. Sie erscheinen nur im Einstieg, auf der Bezahlseite und in den Beispieldaten.
 
 | Datei in `Resources/DemoPhotos` | Bild | Lizenz | Urheber | Quelle | Bearbeitung |
 | --- | --- | --- | --- | --- | --- |
@@ -11,4 +11,4 @@ Alle Fotos dürfen ohne Namensnennung verwendet und bearbeitet werden. Sie ersch
 | demo-garten.jpg | Orangenbaum | gemeinfrei erklärt (PD-own) | lilith, Sammlung imazen-26 | ebenda, Nr. 11473 | verkleinert |
 | demo-abendessen.jpg | Abendessen | gemeinfrei erklärt (PD-own) | lilith, Sammlung imazen-26 | ebenda, Nr. 11633 | verkleinert |
 
-`Resources/Startbilder`: zwölf eigene Zeichnungen, erzeugt mit `marke/demo/startbilder.py`.
+`Resources/Startbilder`: zwölf Beispielbilder, mit KI erzeugt (OpenAI), Dezember 2026; zugeschnitten. Die abgebildeten Menschen gibt es nicht.

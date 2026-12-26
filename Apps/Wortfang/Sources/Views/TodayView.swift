@@ -24,13 +24,17 @@ struct TodayView: View {
         let stand = store.stand(language: target, minuten: minuten)
         let runde = szenen.filter { stand.fehlen(in: $0) > 0 }
         let vorn = szenen.first { $0.id == gewaehlt } ?? runde.first ?? szenen.first
+        let bild = vorn.flatMap { store.bild(for: $0) }
         return GeometryReader { geo in
+            // Querformate stehen ganz da, statt links und rechts angeschnitten zu werden.
+            let hoechstens = Bildfeld.hoechsteHoehe(bild, breite: geo.size.width)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf(stand)
                     if let vorn {
                         foto(vorn, stand: stand)
-                            .frame(minHeight: gross ? min(max(geo.size.height * 0.47, 260), 340) : 260, maxHeight: gross ? 340 : .infinity)
+                            .frame(minHeight: min(gross ? min(max(geo.size.height * 0.47, 260), 340) : 260, hoechstens),
+                                   maxHeight: min(gross ? 340 : .infinity, hoechstens))
                     }
                     if gross {
                         knopf(stand).padding(.horizontal, Stil.rand).padding(.top, 14)
@@ -42,7 +46,7 @@ struct TodayView: View {
                         } else {
                             streifen(runde, vorn: vorn, stand: stand).padding(.top, 12)
                         }
-                        if vorn == nil { Spacer(minLength: 0) }
+                        if vorn == nil || hoechstens.isFinite { Spacer(minLength: 0) }
                         // Das Foto nimmt, was Titel, Streifen und Knopf übrig lassen.
                         knopf(stand).padding(.horizontal, Stil.rand).padding(.top, 24).padding(.bottom, 20)
                     }
@@ -92,8 +96,10 @@ struct TodayView: View {
             // Größte Schrift: nur die Lücken tragen ein Schild, sonst bliebe vom Foto nichts übrig.
             for index in teile.indices where teile[index].zustand == .wort { teile[index].zustand = .punkt }
         }
-        return SzenenFoto(bild: store.bild(for: szene), schilder: teile, ausschnitt: .mitte(CGPoint(x: 0.5, y: 0.52), zoom: 1),
-                          schrift: Schildschrift.groesse(schriftgroesse),
+        // Fehlende Wörter ohne Ding im Foto („morgen“) oder außerhalb des Ausschnitts zählt „+1 außerhalb“ mit: Bild und Zahl passen zusammen.
+        return SzenenFoto(bild: store.bild(for: szene), schilder: teile, ausschnitt: .alle,
+                          schrift: Schildschrift.groesse(schriftgroesse), aussen: .fehlende,
+                          ohneDing: szene.words.filter { stand.fehlt.contains($0.id) && $0.lage == nil }.count,
                           ansage: szene.displayTitle + ", " + (fehlen > 0 ? TN("scene.missing", fehlen) : TN("scene.words", szene.words.count))) { id in
             tippe(id, szene: szene, stand: stand)
         }

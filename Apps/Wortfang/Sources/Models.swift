@@ -49,14 +49,17 @@ struct WordCard: Codable, Identifiable, Hashable {
     /// Darf in die Wiederholung: unsichere Vorschläge („bitte prüfen“) erst nach dem OK des Nutzers.
     var wiederholbar: Bool { !needsReview }
 
-    /// Lage im Foto, falls bekannt; Startpaket: Lage in der Zeichnung.
+    /// Lage im Foto, falls bekannt; Startpaket: Lage im mitgelieferten Foto.
     var lage: CGPoint? {
         guard let px, let py, (0...1).contains(px), (0...1).contains(py) else { return StartBild.lage(starterID) }
         return CGPoint(x: px, y: py)
     }
 
     /// Größe des Dings im Foto; ohne Angabe ein mittlerer Wert.
-    var umfang: CGSize { Dingmass.groesse(pw, ph) }
+    var umfang: CGSize {
+        if pw == nil, let start = StartBild.umfang(starterID) { return start }
+        return Dingmass.groesse(pw, ph)
+    }
 
     /// Kurzes „m.“ oder „f.“, nur wo der Artikel das Geschlecht nicht zeigt; sonst `nil`.
     var geschlechtKurz: String? {

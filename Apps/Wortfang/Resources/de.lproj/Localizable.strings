@@ -355,3 +355,12 @@
 "trip.left.one" = "noch %d Tag";
 "trip.left.few" = "noch %d Tage";
 "trip.today" = "heute geht es los";
+
+/* Foto und Zahl, Anrede der Bezahlseite (26.12.2026) */
+"photo.outside" = "+%d außerhalb";
+"catch.ai.short" = "Vorschläge der KI";
+"paywall.note.sure" = "Wir erinnern dich an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
+"paywall.note.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, bevor der Gratis-Test endet.";
+"paywall.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.";
+"paywall.restore.unreachable" = "Der App Store ist gerade nicht erreichbar. Ob es einen Kauf gibt, lässt sich darum noch nicht sagen. Bitte später noch einmal versuchen.";
+"trial.notification" = "Dein Gratis-Test endet bald. Wenn du nicht weitermachen willst, kündige spätestens 24 Stunden vor dem Ende: iPhone-Einstellungen, dein Name, Abonnements.";

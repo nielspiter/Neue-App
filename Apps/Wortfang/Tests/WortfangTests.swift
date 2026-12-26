@@ -786,8 +786,35 @@ final class WortfangTests: XCTestCase {
         }
         for (id, xy) in StartBild.lagen {
             XCTAssertTrue(ids.contains(id), id)
-            XCTAssertTrue(xy.count == 2 && xy.allSatisfy { (0...1).contains($0) }, id)
+            XCTAssertTrue(xy.count == 4 && xy.allSatisfy { (0...1).contains($0) }, id)
         }
+    }
+
+    /// Rot heißt nur „fehlt“: Nach einem Fehler steht das richtige Wort nicht auf Rot.
+    func testRedMeansMissingOnly() {
+        XCTAssertTrue(SchildZustand.leer.rot)
+        XCTAssertFalse([SchildZustand.falsch, .richtig, .wort, .unsicher, .punkt, .sitzt].contains { $0.rot })
+    }
+
+    /// Alle erkannten Dinge des Frühstücks sind im Ergebnis zu sehen; was der Ausschnitt nicht zeigt, zählt als außerhalb.
+    func testCropShowsAsManyThingsAsPossible() throws {
+        let szene = try XCTUnwrap(BeispielSzenen.szene("fruehstueck"))
+        let schilder = BeispielFoto.schilder(szene, zustand: Dictionary(uniqueKeysWithValues: szene.woerter.map { ($0.id, SchildZustand.wort) }), sprache: "it")
+        XCTAssertEqual(schilder.count, 6)
+        let bild = CGSize(width: 787, height: 960), rahmen = CGSize(width: 390, height: 430)
+        let feld = Ausschnitt.alle.feld(bild: bild, rahmen: rahmen, schilder: schilder)
+        XCTAssertTrue(schilder.allSatisfy { Bildfeld.sicht($0.lage, $0.umfang, in: feld, rahmen: rahmen) != nil })
+        XCTAssertLessThanOrEqual(feld.minY, 0.01)
+        XCTAssertGreaterThanOrEqual(feld.maxY, rahmen.height - 0.01)
+        XCTAssertNil(Bildfeld.sicht(CGPoint(x: 0.5, y: 0.98), CGSize(width: 0.1, height: 0.04), in: CGRect(x: 0, y: 0, width: 390, height: 900), rahmen: rahmen))
+    }
+
+    /// Auch ein schon bekanntes Wort steht neben seinem Ding, wenn dort Platz ist.
+    func testLabelStandsBesideItsThing() throws {
+        let rahmen = CGSize(width: 393, height: 460)
+        let gabel = Schilder.Ding(punkt: CGPoint(x: 336, y: 345), groesse: CGSize(width: 67, height: 165), schild: CGSize(width: 116, height: 32), gefragt: false)
+        let platz = try XCTUnwrap(Schilder.anordnen([gabel], rahmen: rahmen)[0])
+        XCTAssertFalse(Schilder.stoesst(platz, Schilder.schutz(gabel, rahmen: rahmen)))
     }
 
     func testLabelsNeverOverlap() {

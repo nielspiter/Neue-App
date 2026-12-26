@@ -115,7 +115,7 @@ struct MerkStapel: View {
     }
 }
 
-/// Serie als sieben Felder der Woche (Montag bis Sonntag): geübt schwarz mit Haken, freier Tag umrandet, heute rot, solange es fehlt.
+/// Serie als sieben Felder der Woche (Montag bis Sonntag): geübt schwarz mit Haken, freier Tag umrandet, heute kräftig umrandet, solange nicht geübt ist.
 struct WochenFelder: View {
     let woche: [TagStatus]
 
@@ -156,7 +156,7 @@ struct WochenFelder: View {
             form.strokeBorder(Stil.rahmen, lineWidth: 1.5)
                 .overlay(Text(T("week.free")).schrift(.klein).foregroundStyle(Stil.leise).lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, 3))
         case .heute:
-            form.fill(Stil.fehlt).overlay(alignment: .bottom) { Capsule().fill(Color.white).frame(width: 20, height: 2).padding(.bottom, 8) }
+            form.strokeBorder(Stil.tinte, lineWidth: 2)
         case .offen:
             form.strokeBorder(Stil.linie, lineWidth: 1.5)
         case .kommt:
