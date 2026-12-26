@@ -9902,5 +9902,254 @@
    "quality",
    "size"
   ]
+ },
+ "pfote2-sofa": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1634,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 98
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3006
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pfote2-garten": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1630,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 94
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3002
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pfote2-befund-tag1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1646,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 110
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 3402
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pfote2-befund-tag8": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1134,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 110
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2890
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pfote2-ohr": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1624,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 88
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 3380
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pfote2-katze": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1639,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 103
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3011
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "formwerk2-tag1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1650,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 114
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3022
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo2-rad-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 51,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 51
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1423
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo2-kerzen": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 47,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 47
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1419
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo2-strand-a": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 32,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 32
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1404
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo2-markt": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 29,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 29
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1401
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
