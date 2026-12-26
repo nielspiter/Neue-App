@@ -29,7 +29,7 @@ struct TeilungView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    if people.isEmpty { intro } else { overview(lines, currency) }
+                    if people.isEmpty { intro } else { overview(lines, items, currency) }
                     if !people.isEmpty {
                         balance(Teilung.transfers(lines), items: items, people: people, currency: currency)
                         list(items, people)
@@ -76,18 +76,15 @@ struct TeilungView: View {
         }
     }
 
-    private func overview(_ lines: [Teilung.Line], _ currency: String) -> some View {
-        let top = max(lines.map { max($0.typical, $0.target) }.max() ?? 0, 1)
-        return VStack(alignment: .leading, spacing: 0) {
+    private func overview(_ lines: [Teilung.Line], _ items: [Teilung.Item], _ currency: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(lines) { line in
-                Button { edit(line.person.id) } label: { HeirRow(line: line, top: top, currency: currency) }
-                    .buttonStyle(.plain)
+                Button { edit(line.person.id) } label: {
+                    HeirRow(line: line, stuecke: zugeteilt(line.person.id, items), currency: currency)
+                }
+                .buttonStyle(.plain)
             }
             InvLink(title: T("split.person.add")) { editing = HeirDraft() }.padding(.top, 6)
-            if lines.contains(where: { $0.target > 0 }) {
-                Text(T("split.bar.hint")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
     }
 
@@ -169,6 +166,11 @@ struct TeilungView: View {
         finds.first { $0.id == id }.map { Schaustueck($0) } ?? pieces.first { $0.id == id }.map { Schaustueck($0) }
     }
 
+    /// Was eine Person bekommt, in der Reihenfolge der Liste.
+    private func zugeteilt(_ person: String, _ items: [Teilung.Item]) -> [Schaustueck] {
+        items.filter { $0.heir == person }.compactMap { stueck($0.id) }
+    }
+
     private func edit(_ id: String) {
         guard let heir = heirs.first(where: { $0.id.uuidString == id }) else { return }
         editing = HeirDraft(heir: heir.id, name: heir.name, weight: heir.weight)
@@ -242,13 +244,19 @@ struct HeirDraft: Identifiable {
     var weight = 1
 }
 
-/// Eine Person: Name, was sie bekommt, darunter das Band aus der Wertspanne mit einem Strich beim gerechten Anteil.
+/// Eine Person: Name und Wert, darunter ihre Stücke zusammen auf einem Brett. Das Brett ist keine Preisskala und bleibt deshalb ohne Blau.
 private struct HeirRow: View {
     let line: Teilung.Line
-    let top: Double
+    let stuecke: [Schaustueck]
     let currency: String
 
+    /// So viele Stücke stehen höchstens auf dem Brett, der Rest als Zahl daneben.
+    private static let hoechstens = 5
+    private static let tiefe: CGFloat = 20
+    private static let kante: CGFloat = 8
+
     private var count: String { line.count == 1 ? T("count.piece") : T("count.pieces", line.count) }
+    private var weitere: Int { max(stuecke.count - Self.hoechstens, 0) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -264,27 +272,42 @@ private struct HeirRow: View {
                     Text(Money.span(Teilung.estimate(line, currency))).font(InvFont.text(17)).foregroundStyle(Inv.ink).monospacedDigit()
                 }
             }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Inv.tint).frame(height: 10)
-                    if line.typical > 0 {
-                        Capsule().fill(Inv.stamp).frame(width: max(geo.size.width * CGFloat(line.typical / top), 10), height: 10)
-                    }
-                    if line.target > 0 {
-                        Capsule().fill(Inv.ink).overlay(Capsule().stroke(Inv.paper, lineWidth: 1.5)).frame(width: 6, height: 20)
-                            .offset(x: min(geo.size.width * CGFloat(line.target / top), geo.size.width) - 3)
-                    }
-                }
-                .frame(height: 20)
+            regal
+            if line.target > 0 {
+                Text(T("split.fair", Geld.format(line.typical, currency: currency), Geld.format(line.target, currency: currency)))
+                    .font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue).monospacedDigit()
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
             }
-            .frame(height: 20)
-            .accessibilityHidden(true)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 14)
         .contentShape(Rectangle())
         .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
         .accessibilityElement(children: .combine)
         .accessibilityHint(T("split.person.edit"))
+    }
+
+    /// Ohne Stücke bleibt das Brett leer und niedrig.
+    private var regal: some View {
+        ZStack(alignment: .bottomLeading) {
+            Preisbrett(tiefe: Self.tiefe, kante: Self.kante)
+            if !stuecke.isEmpty {
+                HStack(alignment: .bottom, spacing: 6) {
+                    ForEach(Array(stuecke.prefix(Self.hoechstens))) { stueck in
+                        StueckAufBrett(foto: stueck.foto, brett: false, hoehe: 72, breite: 84, mass: stueck.mass)
+                            .frame(maxWidth: 92)
+                    }
+                    if weitere > 0 {
+                        Text(verbatim: "+\(weitere)").font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold))
+                            .foregroundStyle(Inv.blue).lineLimit(1).fixedSize()
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 10)
+                .padding(.bottom, Self.kante + 6)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

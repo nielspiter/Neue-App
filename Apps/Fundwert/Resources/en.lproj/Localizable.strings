@@ -1043,7 +1043,7 @@
 "split.shares" = "Shares";
 "split.shares.short" = "%d shares";
 "split.shares.hint" = "If everyone gets the same, leave it at 1. Someone who gets twice as much has 2.";
-"split.bar.hint" = "The bar shows the value of the pieces given, the line marks the fair share.";
+"split.fair" = "About %1$@ in total, a fair share would be %2$@.";
 "split.balance" = "Evening out";
 "split.even" = "The split is fair, nobody has to make up a difference.";
 "split.transfer" = "%1$@ gives %2$@ about %3$@.";

@@ -1043,7 +1043,7 @@
 "split.shares" = "Udziały";
 "split.shares.short" = "udziały: %d";
 "split.shares.hint" = "Jeśli wszyscy dostają tyle samo, zostaw 1. Kto dostaje dwa razy więcej, ma 2.";
-"split.bar.hint" = "Pasek pokazuje wartość przydzielonych rzeczy, kreska sprawiedliwy udział.";
+"split.fair" = "Razem około %1$@, sprawiedliwa część to %2$@.";
 "split.balance" = "Wyrównanie";
 "split.even" = "Podział jest sprawiedliwy, nikt nie musi dopłacać.";
 "split.transfer" = "%1$@ → %2$@: około %3$@.";

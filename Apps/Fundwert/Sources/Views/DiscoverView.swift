@@ -129,7 +129,7 @@ struct Brettzeile<Angaben: View>: View {
     /// Höchste Breite des Stücks.
     var breite: CGFloat = 92
     var tiefe: CGFloat = 14
-    var kante: CGFloat = 6
+    var kante: CGFloat = 9
     /// `false` = das Stück füllt die Höhe, auch wenn es in Wirklichkeit klein ist.
     var massstab = true
     /// Verlangter oder bezahlter Preis: schwarze Marke an der Vorderkante.
@@ -219,7 +219,7 @@ struct Fundreihe: View {
 
     var body: some View {
         Brettzeile(stueck: stueck, skala: skala, hoehe: hoehe, breite: art == .erste || gross ? 130 : liste ? 92 : 102,
-                   tiefe: art == .erste ? 26 : liste ? 14 : 20, kante: art == .erste ? 10 : liste ? 6 : 8, massstab: art != .erste) {
+                   tiefe: art == .erste ? 26 : liste ? 14 : 20, kante: art == .erste ? 16 : liste ? 9 : 12, massstab: art != .erste) {
             // Bei großer Schrift zählt, dass es eine Schätzung ist; die Zeit steht im Stück.
             let zeile = gross && stueck.wert.enden != nil && !stueck.wert.unklar ? T("inv.stamp.estimated") : stueck.nebenzeile
             if !zeile.isEmpty {

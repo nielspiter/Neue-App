@@ -1,10 +1,11 @@
 import SwiftUI
 import PhotoCore
 
-// Das Preisbrett (26.12.2026): Das weiße Brett ist das Regal und zugleich die Preisskala ab 0. Der blaue Teil, oben Glas und vorn die satte
-// Kante, reicht vom kleinsten bis zum größten Schätzpreis; beide Preise stehen an seinen Enden, 0 und das Ende der Skala immer dabei.
+// Das Preisbrett (26.12.2026): Das weiße Brett ist das Regal und zugleich die Preisskala ab 0. Der blaue Teil, vorn die hohe satte Kante und
+// oben ein Streifen Glas davor, reicht vom kleinsten bis zum größten Schätzpreis; beide Preise stehen an seinen Enden, 0 und das Ende der
+// Skala immer dabei. Das Stück steht hinter dem Streifen: Es verdeckt nie etwas Blaues, und seine Breite sagt nichts über den Preis.
 // Blau steht nur für eine Preisspanne, nie als Schmuck. Bretter, die zusammen gezeigt werden, haben dieselbe Skala.
-// Das Stück bleibt immer gleich groß und steht auf seinem blauen Teil; wechselt der Zustand, wandern beide zusammen.
+// Das Stück bleibt immer gleich groß und steht hinter seinem blauen Teil; wechselt der Zustand, wandern beide zusammen.
 
 /// Farbiger Teil eines Bretts, Anteile der Brettlänge von 0 bis 1.
 struct Preisteil: Equatable {
@@ -36,6 +37,11 @@ struct Preisbrett: View {
     var teil: Preisteil?
     var tiefe: CGFloat = 26
     var kante: CGFloat = 10
+    /// Tiefe des Preisstreifens vor dem Stück; ohne Angabe nach der Tiefe des Bretts.
+    var streifen: CGFloat?
+
+    /// Anteil der Brett-Tiefe, den der Preisstreifen einnimmt.
+    static let streifenanteil: CGFloat = 0.42
 
     var body: some View {
         VStack(spacing: 0) {
@@ -49,11 +55,12 @@ struct Preisbrett: View {
     }
 
     private var oben: some View {
-        BrettOben(von: 0, bis: 1)
+        let vorne = streifen ?? tiefe * Self.streifenanteil
+        return BrettOben(von: 0, bis: 1)
             .fill(LinearGradient(colors: [Inv.brettHinten, Inv.brettMitte], startPoint: .top, endPoint: .bottom))
             .overlay {
                 if let teil {
-                    let form = BrettOben(von: teil.von, bis: teil.bis)
+                    let form = BrettOben(von: teil.von, bis: teil.bis, streifen: vorne)
                     switch teil.art {
                     case .glas: form.fill(LinearGradient(colors: [Inv.glasHinten, Inv.glasVorn], startPoint: .top, endPoint: .bottom))
                     case .blass: form.fill(Inv.stamp.opacity(0.10)).overlay { form.stroke(Inv.stamp.opacity(0.45), lineWidth: 1) }
@@ -86,12 +93,13 @@ struct Preisbrett: View {
     ]
 }
 
-/// Oberseite des Bretts zwischen zwei Anteilen seiner Länge: hinten schmaler als vorn.
+/// Oberseite des Bretts zwischen zwei Anteilen seiner Länge: hinten schmaler als vorn. Mit `streifen` nur so weit von der Vorderkante nach hinten.
 struct BrettOben: Shape {
     /// Einzug je Seite als Anteil der Tiefe.
     static let einzug: CGFloat = 0.42
     var von: CGFloat
     var bis: CGFloat
+    var streifen: CGFloat?
 
     var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { AnimatablePair(von, bis) }
@@ -100,13 +108,15 @@ struct BrettOben: Shape {
 
     func path(in rect: CGRect) -> Path {
         guard rect.width > 0 else { return Path() }
-        let inset = min(rect.height * Self.einzug, rect.width / 3)
+        let weit = min(streifen ?? rect.height, rect.height)
+        let oben = rect.maxY - weit
+        let inset = min(weit * Self.einzug, rect.width / 3)
         let ort = Preisteil.kanten(von: von, bis: bis, breite: rect.width)
         // Hinten liegt derselbe Preis näher zur Mitte.
         let hinten = { (x: CGFloat) in rect.minX + inset + x * (rect.width - 2 * inset) / rect.width }
         var path = Path()
-        path.move(to: CGPoint(x: hinten(ort.links), y: rect.minY))
-        path.addLine(to: CGPoint(x: hinten(ort.rechts), y: rect.minY))
+        path.move(to: CGPoint(x: hinten(ort.links), y: oben))
+        path.addLine(to: CGPoint(x: hinten(ort.rechts), y: oben))
         path.addLine(to: CGPoint(x: rect.minX + ort.rechts, y: rect.maxY))
         path.addLine(to: CGPoint(x: rect.minX + ort.links, y: rect.maxY))
         path.closeSubpath()
@@ -668,6 +678,8 @@ struct Brettvergleich: View {
     var waechst = false
     /// Beim ersten Ergebnis: ein Satz, wie man das Brett liest.
     var erklaert = false
+    /// Höchste Höhe des Stücks.
+    var hoehe: CGFloat = 214
 
     private var gross: Bool { typeSize.isAccessibilitySize }
 
@@ -677,7 +689,7 @@ struct Brettvergleich: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: 214, tiefe: 28, kante: 11, waechst: waechst)
+            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: hoehe, tiefe: 28, kante: 17, waechst: waechst)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: auswahl)
             achse.padding(.top, 8)
             if erklaert {
@@ -764,7 +776,7 @@ struct Standvergleich: View {
 
     private static let stueckbreite: CGFloat = 130
     private static let tiefe: CGFloat = 28
-    private static let kante: CGFloat = 11
+    private static let kante: CGFloat = 17
     private static let stange: CGFloat = 112
 
     private var value: PriceEstimate { wert.normalized }
@@ -823,8 +835,8 @@ struct Standvergleich: View {
             .offset(x: links, y: -Self.stange)
         }
         .frame(width: breite, alignment: .bottomLeading)
-        // Unten steht die Stange auf dem Brett, nicht an dessen Kante.
-        .padding(.bottom, Self.kante + Self.tiefe * 0.4)
+        // Unten steht die Stange hinter dem Preisstreifen auf dem Brett.
+        .padding(.bottom, Self.kante + Self.tiefe * StueckAufBrett.standort)
     }
 }
 
@@ -833,7 +845,7 @@ struct Beispielbrett: View {
     let stueck: Beispielstueck
     let hoehe: CGFloat
     var tiefe: CGFloat = 30
-    var kante: CGFloat = 11
+    var kante: CGFloat = 17
 
     var body: some View {
         let skala = Preisskala.einzeln(stueck.spanne)

@@ -68,6 +68,17 @@ final class PreisbrettTests: XCTestCase {
         XCTAssertEqual(schmal.rechts, 360, accuracy: 0.01)
     }
 
+    /// Das Stück steht hinter dem blauen Streifen und verdeckt ihn nie.
+    func testPieceStandsBehindTheBlueStrip() {
+        XCTAssertGreaterThan(StueckAufBrett.standort, Preisbrett.streifenanteil)
+        XCTAssertLessThan(StueckAufBrett.standort, 1)
+        let rect = CGRect(x: 0, y: 0, width: 360, height: 28)
+        let streifen = BrettOben(von: 0.25, bis: 0.75, streifen: 12).path(in: rect).boundingRect
+        XCTAssertEqual(streifen.minY, 16, accuracy: 0.01)
+        XCTAssertEqual(streifen.maxY, 28, accuracy: 0.01)
+        XCTAssertEqual(streifen.width, 180, accuracy: 0.01)
+    }
+
     /// Die Preise stehen unter den Enden des blauen Teils; ist er schmal, rücken sie auseinander und bleiben auf dem Brett.
     func testPricesStandAtTheEndsOfTheBluePart() {
         let weit = Kantenpreise.orte(von: 0.25, bis: 0.75, breite: 360, klein: 40, gross: 50)
@@ -304,7 +315,7 @@ final class PreisbrettTests: XCTestCase {
     // MARK: Texte
 
     func testNewTextsExistInAllLanguages() {
-        let keys = ["vitrine.if", "vitrine.fair", "inv.shelf.read", "flea.paid", "vitrine.photo", "flea.sign", "flea.deal", "flea.offer.note", "vitrine.spot", "flea.retake", "sample.word", "sample.1.k", "sample.2.k", "sample.3.k", "sample.4.k", "sample.5.k",
+        let keys = ["split.fair", "vitrine.if", "vitrine.fair", "inv.shelf.read", "flea.paid", "vitrine.photo", "flea.sign", "flea.deal", "flea.offer.note", "vitrine.spot", "flea.retake", "sample.word", "sample.1.k", "sample.2.k", "sample.3.k", "sample.4.k", "sample.5.k",
                     "sample.6.k", "sample.7.k",
                     "cam.free", "cam.left", "cam.piece", "cam.mark", "welcome.title", "welcome.text", "start.title", "ask.at.repair", "ask.at.value", "ask.at.age", "ask.at.hidden",
                     "start.capture", "start.flea", "collection.finds", "collection.sum", "group.none", "group.century", "paywall.used",
