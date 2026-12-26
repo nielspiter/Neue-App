@@ -107,6 +107,8 @@ struct FachZeile: View {
     var betont = false
     /// Muss heute weg: Die Tage stehen weiß im Rot.
     var rot = false
+    /// Größte Schrift: Das rote Schild steht beim Wort, das Brett schließt beide ab.
+    var schildUeberBrett = false
     var gestrichen = false
     /// Gehört zur Zeile und steht deshalb über dem Brett, etwa das Gericht zu einer Zutat.
     var zusatz: String?
@@ -143,12 +145,12 @@ struct FachZeile: View {
                     .padding(.top, isLarge ? 0 : -6)
                     .padding(.bottom, isLarge ? 14 : 10)
             }
+            if isLarge, rot, schildUeberBrett { schild.padding(.bottom, 18) }
             Brett(dicke: isLarge ? brett * 1.75 : brett, farbe: brettFarbe).padding(.trailing, rot && !isLarge ? Self.rotBreite : 0)
             if isLarge {
                 if !menge.isEmpty { mengeText.padding(.horizontal, Kante.rand).padding(.top, 6) }
                 if rot {
-                    tageImRot.padding(.horizontal, 12).padding(.vertical, 4).background(Kante.rot)
-                        .padding(.leading, Kante.rand).padding(.top, 8)
+                    if !schildUeberBrett { schild.padding(.top, 8) }
                 } else if !rechts.isEmpty {
                     tage.padding(.horizontal, Kante.rand).padding(.top, 6)
                 }
@@ -177,6 +179,15 @@ struct FachZeile: View {
 
     private var mengeText: some View {
         Text(menge).font(isLarge ? .title3 : .subheadline).foregroundStyle(Kante.grau)
+    }
+
+    /// Der Zustand als rotes Schild (größte Schrift).
+    private var schild: some View {
+        tageImRot
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
+            .background(Kante.rot)
+            .padding(.leading, Kante.rand)
     }
 
     private var tageImRot: some View {

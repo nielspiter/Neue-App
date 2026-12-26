@@ -289,6 +289,8 @@ struct RecipeDetailView: View {
                 .font(.system(size: size, weight: .semibold)).tracking(-0.025 * size)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Kante.rand)
+                // Luft für Unterlängen: Das „g“ von „Vortag“ stieße sonst fast an das Brett.
+                .padding(.bottom, 12)
             Brett()
             Text(Tage.kurz(due.days)).font(.title3.weight(.semibold)).foregroundStyle(Color.white)
                 .padding(.horizontal, 12).padding(.vertical, 4).background(Kante.rot)

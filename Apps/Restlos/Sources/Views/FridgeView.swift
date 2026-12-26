@@ -111,7 +111,7 @@ struct FridgeView: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 0) {
             LeeresBrett(wort: T("pantry.empty.title"), text: T("pantry.empty.body"))
-            addButton.padding(.top, 12)
+            addButton.padding(.top, 25)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -122,7 +122,7 @@ struct FridgeView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Kante.rand)
                 .padding(.top, 10)
-            addButton.padding(.top, 10)
+            addButton.padding(.top, 14)
             if isLarge, let next, let idea = next.idea {
                 recipeLine(idea).padding(.horizontal, Kante.rand).padding(.top, 16)
                 photoButton.padding(.horizontal, Kante.rand).padding(.top, 16)
@@ -134,7 +134,8 @@ struct FridgeView: View {
         Button { showAdd = true } label: {
             Label(T("fridge.add"), systemImage: "plus")
                 .font(.body.weight(.semibold))
-                .frame(minHeight: 48)
+                // Schrift oben in der Tippfläche: So bleibt darunter Luft bis zur Linie der festen Leiste.
+                .frame(minHeight: 48, alignment: .top)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

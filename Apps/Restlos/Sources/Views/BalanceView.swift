@@ -116,8 +116,13 @@ struct BalanceView: View {
     private func wastedWords(_ red: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if !isLarge {
+                // Direkt am Rot, über dem Namen, der hineinkippt: Wort und Name gehören zusammen.
                 Text(T("pantry.wasted")).font(.subheadline).foregroundStyle(Kante.grau)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.leading, Kante.rand)
+                    .padding(.trailing, red + 12)
                     .padding(.top, 12)
                     .accessibilityHidden(true)
             }
@@ -136,11 +141,11 @@ struct BalanceView: View {
     private func wastedWord(_ item: PantryItem, index: Int, red: CGFloat) -> some View {
         let isFirst = index == 0
         if isLarge {
-            // Größte Schrift: Der Name steht gerade und ganz im Seitenrand, „Weggeworfen“ im Rot darunter.
-            FachZeile(name: item.name, rechts: T("pantry.wasted"), haupt: isFirst ? 28 : nil, rot: true)
+            // Größte Schrift: Der Name steht gerade und ganz im Seitenrand, „Weggeworfen“ im Rot darunter, erst dann die Linie.
+            FachZeile(name: item.name, rechts: T("pantry.wasted"), haupt: isFirst ? 28 : nil, rot: true, schildUeberBrett: true)
         } else {
             KippFach(name: item.name, groesse: Kante.bilanzGroesse(platz: index) * wordFactor, kante: red,
-                     grad: isFirst ? 8 : 6, brett: isFirst ? 4 : 1, oben: isFirst ? 26 : 16)
+                     grad: isFirst ? 8 : 6, brett: isFirst ? 4 : 1, oben: isFirst ? 14 : 16)
         }
     }
 
@@ -155,7 +160,7 @@ struct BalanceView: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, Kante.rand)
-        .padding(.top, 8)
+        .padding(.top, isLarge ? 24 : 8)
     }
 
     private func line(_ title: String, _ value: String, chevron: Bool) -> some View {
