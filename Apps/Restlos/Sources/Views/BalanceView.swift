@@ -88,7 +88,7 @@ struct BalanceView: View {
                     .padding(.horizontal, Kante.rand)
             } else {
                 // So breit wie ein Leerzeichen; den Zeilenabstand gibt `eatenWord` dazu.
-                FlowLayout(spacing: 4) {
+                FlowLayout(spacing: isLarge ? 7 : 4) {
                     ForEach(eaten, id: \.persistentModelID) { item in
                         eatenWord(item, isLast: item.persistentModelID == eaten.last?.persistentModelID)
                     }

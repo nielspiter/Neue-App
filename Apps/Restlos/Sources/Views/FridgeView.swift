@@ -181,7 +181,7 @@ struct FridgeView: View {
     /// Das vorgeschlagene Gericht auf dem schwarzen Rezeptbrett, direkt über dem Kochknopf. Der Knopf sagt dasselbe, darum für VoiceOver stumm.
     private func dishPhoto(_ datei: String, _ recipe: SavedRecipe) -> some View {
         // Auf kleinen iPhones flacher, damit von der Liste genug zu sehen bleibt.
-        let hoehe: CGFloat = UIScreen.main.bounds.height < 700 ? 84 : 124
+        let hoehe: CGFloat = UIScreen.main.bounds.height < 860 ? 84 : 124
         return Button { cooking = recipe } label: {
             VStack(spacing: 0) {
                 GerichtFoto(datei: datei, hoehe: hoehe)
