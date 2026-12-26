@@ -248,10 +248,13 @@ struct MoodPicker: View {
 
     private func draw(_ context: GraphicsContext, _ s: CGFloat) {
         let middle = 43 * s, end = 350 * s
+        // Links stumpf statt spitz, sonst ragt der kleinste Kreis samt Auswahlring heraus.
+        let blunt = 12 * s
         let wedge = Path {
-            $0.move(to: CGPoint(x: 0, y: middle))
+            $0.move(to: CGPoint(x: 0, y: middle - blunt))
             $0.addLine(to: CGPoint(x: end, y: 0))
             $0.addQuadCurve(to: CGPoint(x: end, y: 2 * middle), control: CGPoint(x: end + 5 * s, y: middle))
+            $0.addLine(to: CGPoint(x: 0, y: middle + blunt))
             $0.closeSubpath()
         }
         context.fill(wedge, with: .color(Ink.sky))
@@ -469,7 +472,7 @@ struct DiaryScreen: View {
             .navigationDestination(for: DiaryRoute.self) { route in
                 switch route {
                 case .entry(let entry): DiaryDetail(entry: entry, birth: birth)
-                case .pattern: PatternView(report: report, birth: birth) { path.removeAll() }
+                case .pattern: PatternView(report: report, birth: birth)
                 }
             }
         }

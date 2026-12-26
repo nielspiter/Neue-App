@@ -51,6 +51,7 @@
 "body.sun" = "Sonne";
 "body.uranus" = "Uranus";
 "body.venus" = "Venus";
+"chart.above" = "über dem Horizont";
 "chart.all" = "Alle zehn Planeten";
 "chart.asc" = "Aszendent";
 "chart.asc.after" = "Knapp nach %@.";
@@ -70,7 +71,6 @@
 "chart.title" = "Mein Horoskop";
 "chart.wheel.a11y" = "Horoskop-Kreis mit Planeten und Tierkreiszeichen";
 "chart.wheel.hint" = "Jeder Punkt ist ein Planet. Tippe ihn an.";
-"chart.wheel.hint.time" = "Dunkel: über dem Horizont. Tippe auf einen Namen.";
 "common.cancel" = "Abbrechen";
 "common.save" = "Sichern";
 "common.settings" = "iPhone-Einstellungen öffnen";
@@ -255,7 +255,7 @@
 "do.sun" = "Sichtbar werden";
 "do.uranus" = "Eine Gewohnheit ändern";
 "do.venus" = "Jemandem eine Freude machen";
-"dome.horizon" = "Horizont";
+"dome.measure" = "Gemessen im Tierkreis, nicht als Höhe am Himmel";
 "dome.year" = "Stand von %@";
 "dont.generic.1" = "Endloses Scrollen am Abend";
 "dont.generic.2" = "Vergleiche mit anderen";
@@ -326,6 +326,7 @@
 "pattern.white.tone" = "Weiß: %1$d Tage. %2$@";
 "pattern.working" = "Wird gerechnet …";
 "pay.button.month" = "Monatlich starten";
+"pay.button.then" = "danach %@";
 "pay.button.trial" = "%d Tage kostenlos testen";
 "pay.button.year" = "Jährlich starten";
 "pay.cancel" = "jederzeit kündbar";
@@ -334,6 +335,7 @@
 "pay.month" = "%@ pro Monat";
 "pay.monthly" = "Monatlich";
 "pay.permonth" = "%@ im Monat";
+"pay.reminder" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, bevor die Gratis-Tage enden.";
 "pay.restore" = "Wiederherstellen";
 "pay.terms" = "Bedingungen";
 "pay.trial" = "%d Tage gratis";
@@ -387,6 +389,7 @@
 "proof.noon" = "mittags";
 "proof.notime" = "Ohne Geburtszeit rechnen wir mit dem Mittag deines Geburtstags. Die Stelle bei der Geburt kann dadurch um etwa 1° abweichen.";
 "proof.open" = "Rechnung ansehen";
+"proof.picture" = "Das Bild misst im Tierkreis. Über der Linie liegt, was in diesem Augenblick über dem Horizont steht. Die Höhe am Himmel ist eine andere Zahl.";
 "proof.rule" = "„%1$@“ heißt: %2$d° Abstand. Aspekta zählt den Winkel, solange er höchstens %3$@° danebenliegt.";
 "proof.rule.moon" = "„%1$@“ heißt: %2$d° Abstand. Der Mond läuft schnell. Deshalb zählt nur der Tag, an dem der Winkel genau wird.";
 "proof.sky" = "%1$@ am Himmel, %2$@";

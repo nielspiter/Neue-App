@@ -51,6 +51,7 @@
 "body.sun" = "Sun";
 "body.uranus" = "Uranus";
 "body.venus" = "Venus";
+"chart.above" = "above the horizon";
 "chart.all" = "All ten planets";
 "chart.asc" = "Ascendant";
 "chart.asc.after" = "Just after %@.";
@@ -70,7 +71,6 @@
 "chart.title" = "My chart";
 "chart.wheel.a11y" = "Chart wheel with planets and zodiac signs";
 "chart.wheel.hint" = "Each dot is a planet. Tap one.";
-"chart.wheel.hint.time" = "Dark: above the horizon. Tap a name.";
 "common.cancel" = "Cancel";
 "common.save" = "Save";
 "common.settings" = "Open iPhone Settings";
@@ -255,7 +255,7 @@
 "do.sun" = "Be seen";
 "do.uranus" = "Change a habit";
 "do.venus" = "Make someone happy";
-"dome.horizon" = "Horizon";
+"dome.measure" = "Measured in the zodiac, not as height in the sky";
 "dome.year" = "Position in %@";
 "dont.generic.1" = "Endless scrolling at night";
 "dont.generic.2" = "Comparing yourself to others";
@@ -326,6 +326,7 @@
 "pattern.white.tone" = "White: %1$d days. %2$@";
 "pattern.working" = "Calculating …";
 "pay.button.month" = "Start monthly";
+"pay.button.then" = "then %@";
 "pay.button.trial" = "Try %d days free";
 "pay.button.year" = "Start yearly";
 "pay.cancel" = "cancel any time";
@@ -334,6 +335,7 @@
 "pay.month" = "%@ per month";
 "pay.monthly" = "Monthly";
 "pay.permonth" = "%@ a month";
+"pay.reminder" = "If you allow notifications, we'll remind you on day %d, before the free days end.";
 "pay.restore" = "Restore";
 "pay.terms" = "Terms";
 "pay.trial" = "%d days free";
@@ -387,6 +389,7 @@
 "proof.noon" = "at noon";
 "proof.notime" = "Without a birth time we use noon on the day you were born. The position at birth can therefore be off by about 1°.";
 "proof.open" = "See the calculation";
+"proof.picture" = "The picture measures in the zodiac. Above the line is what stands above the horizon at that moment. Height in the sky is a different number.";
 "proof.rule" = "“%1$@” means %2$d° apart. Aspekta counts the angle as long as it is no more than %3$@° off.";
 "proof.rule.moon" = "“%1$@” means %2$d° apart. The Moon moves fast, so only the day on which the angle becomes exact counts.";
 "proof.sky" = "%1$@ in the sky, %2$@";

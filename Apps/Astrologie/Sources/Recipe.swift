@@ -33,7 +33,7 @@ enum AppRecipe {
             onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .planThenMain,
-            paywall: .comparison,   // Tabelle Gratis/Plus (s5-v3), wie vor dem 25.12.2026
+            paywall: .comparison,   // nur Rückfall: Die App zeigt ihre eigene Seite (`AspektaPaywall`)
             discovery: .rings,
             captureFrame: .none,
             roadmap: .timeline,
@@ -95,7 +95,7 @@ enum AppRecipe {
         ]
     }
 
-    /// Bezahlseite des Kerns: voller Name, eine kurze Frage, Preise, dann die Tabelle Gratis/Plus. Was gratis bleibt, steht ehrlich dabei.
+    /// Rückfall, falls der Kern seine eigene Seite zeigt (gezeigt wird `AspektaPaywall`): voller Name, eine kurze Frage, Preise, dann die Tabelle Gratis/Plus. Was gratis bleibt, steht ehrlich dabei.
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.name"),
         subheadline: T("paywall.headline"),

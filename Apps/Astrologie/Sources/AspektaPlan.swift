@@ -32,6 +32,12 @@ struct AspektaPlan: Identifiable {
         return T(isYearly ? "pay.button.year" : "pay.button.month")
     }
 
+    /// Zweite Zeile im Knopf: „danach 34,99 € pro Jahr“, ohne Gratis-Tage der Preis allein.
+    var buttonPrice: String { trialDays > 0 ? T("pay.button.then", priceText()) : priceText() }
+
+    /// Tag, an dem die Erinnerung vor dem Ende der Gratis-Tage kommt; nil, wenn es keine gibt.
+    var reminderDay: Int? { trialDays > 1 ? Reminders.trialReminderDay(trialDays: trialDays) : nil }
+
     /// Was wann abgebucht wird und bis wann man kündigen kann.
     func charge(now: Date = SkyClock.now) -> String {
         guard trialDays > 0 else { return T("pay.charge", priceText()) }

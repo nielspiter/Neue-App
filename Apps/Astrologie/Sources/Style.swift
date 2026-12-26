@@ -185,6 +185,8 @@ struct Hairline: View {
 struct InkButton: View {
     let title: String
     var systemImage: String?
+    /// Zweite, kleinere Zeile, zum Beispiel der Preis nach den Gratis-Tagen.
+    var detail: String?
     let action: () -> Void
     @Environment(\.isEnabled) private var isEnabled
 
@@ -192,7 +194,12 @@ struct InkButton: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 if let systemImage { Image(systemName: systemImage) }
-                Text(title).multilineTextAlignment(.center)
+                VStack(spacing: 1) {
+                    Text(title)
+                    if let detail { Text(detail).font(InkFont.small()) }
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             }
             .font(InkFont.text(17, weight: .semibold))
             .foregroundStyle(isEnabled ? Ink.onMidnight : Ink.disabledText)

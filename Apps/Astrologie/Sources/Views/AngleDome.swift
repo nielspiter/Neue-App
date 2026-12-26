@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Was der Winkel zeigt: ein Himmelskörper, eine Stelle aus dem Geburtshoroskop und der Winkel dazwischen, gestellt wie am Himmel
-/// des Orts in dem Augenblick, für den gerechnet wird. Links ist Osten, rechts Westen, die Waagrechte ist der Horizont.
+/// des Orts in dem Augenblick, für den gerechnet wird. Links ist Osten, rechts Westen, die Waagrechte ist der Horizont. Gemessen wird im
+/// Tierkreis: Winkel stimmen, Höhen in Grad lassen sich hier nicht ablesen.
 struct AngleScene: Equatable {
     var transiting: Planet
     var natal: Planet
@@ -180,27 +181,38 @@ struct AngleDome: View {
                     .gesture(SpatialTapGesture().onEnded { tap in pick(tap.location, layout) })
             }
             .aspectRatio(DomeLayout.aspect(whole: scene.needsWholeDisc, big: big), contentMode: .fit)
-            if !big { caption }
+            if !big, !showsSigns { caption }
+            if !big, showsSigns { birthCaption }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
         .accessibilityAddTraits(.isImage)
     }
 
-    /// Unter dem Horizont, auf der Seite des orangen Punkts.
+    private var isTrailing: Bool { cos(scene.birthTurn * .pi / 180) >= 0 }
+
+    /// Unter der Zeichnung, auf der Seite des orangen Punkts die Geburt; gegenüber, was gemessen wird. Der Bogen ist ein Winkel im
+    /// Tierkreis: Die Höhe am Himmel steht in „So gerechnet“ und auf der Seite „Himmel“.
     private var caption: some View {
-        let trailing = cos(scene.birthTurn * .pi / 180) >= 0
-        return HStack(alignment: .top, spacing: 12) {
-            if trailing { horizonLabel }
-            birthLabel(trailing: trailing).frame(maxWidth: .infinity, alignment: trailing ? .trailing : .leading)
-            if !trailing { horizonLabel }
+        HStack(alignment: .top, spacing: 16) {
+            if isTrailing { measureLabel(.leading) }
+            birthLabel(trailing: isTrailing)
+            if !isTrailing { measureLabel(.trailing) }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, Ink.gutter)
     }
 
-    /// Benennt die Waagrechte; unter der ganzen Scheibe stünde das Wort an der falschen Stelle.
-    @ViewBuilder private var horizonLabel: some View {
-        if !scene.needsWholeDisc { Text(T("dome.horizon")).font(InkFont.small()).foregroundStyle(Ink.mute) }
+    private var birthCaption: some View {
+        birthLabel(trailing: isTrailing)
+            .frame(maxWidth: .infinity, alignment: isTrailing ? .trailing : .leading)
+            .padding(.horizontal, Ink.gutter)
+    }
+
+    private func measureLabel(_ side: HorizontalAlignment) -> some View {
+        Text(T("dome.measure")).font(InkFont.small()).foregroundStyle(Ink.mute)
+            .multilineTextAlignment(side == .leading ? .leading : .trailing)
+            .frame(maxWidth: .infinity, alignment: side == .leading ? .leading : .trailing)
     }
 
     private func birthLabel(trailing: Bool) -> some View {

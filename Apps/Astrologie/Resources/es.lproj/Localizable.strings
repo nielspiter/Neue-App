@@ -51,6 +51,7 @@
 "body.sun" = "Sol";
 "body.uranus" = "Urano";
 "body.venus" = "Venus";
+"chart.above" = "sobre el horizonte";
 "chart.all" = "Los diez planetas";
 "chart.asc" = "Ascendente";
 "chart.asc.after" = "Justo después de %@.";
@@ -70,7 +71,6 @@
 "chart.title" = "Mi carta";
 "chart.wheel.a11y" = "Rueda de la carta con planetas y signos del zodiaco";
 "chart.wheel.hint" = "Cada punto es un planeta. Tócalo.";
-"chart.wheel.hint.time" = "Oscuro: sobre el horizonte. Toca un nombre.";
 "common.cancel" = "Cancelar";
 "common.save" = "Guardar";
 "common.settings" = "Abrir los ajustes del iPhone";
@@ -255,7 +255,7 @@
 "do.sun" = "Hacerte ver";
 "do.uranus" = "Cambiar un hábito";
 "do.venus" = "Alegrarle el día a alguien";
-"dome.horizon" = "Horizonte";
+"dome.measure" = "Medido en el zodiaco, no como altura en el cielo";
 "dome.year" = "Posición en %@";
 "dont.generic.1" = "Scroll sin fin por la noche";
 "dont.generic.2" = "Compararte con otros";
@@ -326,6 +326,7 @@
 "pattern.white.tone" = "En blanco: %1$d días. %2$@";
 "pattern.working" = "Calculando…";
 "pay.button.month" = "Empezar con el plan mensual";
+"pay.button.then" = "después %@";
 "pay.button.trial" = "Probar %d días gratis";
 "pay.button.year" = "Empezar con el plan anual";
 "pay.cancel" = "cancela cuando quieras";
@@ -334,6 +335,7 @@
 "pay.month" = "%@ al mes";
 "pay.monthly" = "Mensual";
 "pay.permonth" = "%@ al mes";
+"pay.reminder" = "Si permites las notificaciones, te avisamos el día %d, antes de que terminen los días gratis.";
 "pay.restore" = "Restaurar";
 "pay.terms" = "Condiciones";
 "pay.trial" = "%d días gratis";
@@ -387,6 +389,7 @@
 "proof.noon" = "a mediodía";
 "proof.notime" = "Sin hora de nacimiento usamos el mediodía del día en que naciste. La posición al nacer puede variar por eso alrededor de 1°.";
 "proof.open" = "Ver el cálculo";
+"proof.picture" = "La imagen mide en el zodiaco. Sobre la línea está lo que en ese momento se encuentra sobre el horizonte. La altura en el cielo es otra cifra.";
 "proof.rule" = "«%1$@» significa: %2$d° de separación. Aspekta cuenta el ángulo si se desvía como máximo %3$@°.";
 "proof.rule.moon" = "«%1$@» significa: %2$d° de separación. La Luna va rápido, así que solo cuenta el día en que el ángulo es exacto.";
 "proof.sky" = "%1$@ en el cielo, %2$@";

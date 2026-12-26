@@ -51,6 +51,7 @@
 "body.sun" = "Zon";
 "body.uranus" = "Uranus";
 "body.venus" = "Venus";
+"chart.above" = "boven de horizon";
 "chart.all" = "Alle tien planeten";
 "chart.asc" = "Ascendant";
 "chart.asc.after" = "Net na %@.";
@@ -70,7 +71,6 @@
 "chart.title" = "Mijn horoscoop";
 "chart.wheel.a11y" = "Horoscoopcirkel met planeten en sterrenbeelden";
 "chart.wheel.hint" = "Elke stip is een planeet. Tik erop.";
-"chart.wheel.hint.time" = "Donker: boven de horizon. Tik op een naam.";
 "common.cancel" = "Annuleren";
 "common.save" = "Opslaan";
 "common.settings" = "iPhone-instellingen openen";
@@ -255,7 +255,7 @@
 "do.sun" = "Je laten zien";
 "do.uranus" = "Een gewoonte veranderen";
 "do.venus" = "Iemand blij maken";
-"dome.horizon" = "Horizon";
+"dome.measure" = "Gemeten in de dierenriem, niet als hoogte aan de hemel";
 "dome.year" = "Stand van %@";
 "dont.generic.1" = "Eindeloos scrollen 's avonds";
 "dont.generic.2" = "Jezelf met anderen vergelijken";
@@ -326,6 +326,7 @@
 "pattern.white.tone" = "Wit: %1$d dagen. %2$@";
 "pattern.working" = "Wordt berekend…";
 "pay.button.month" = "Start maandelijks";
+"pay.button.then" = "daarna %@";
 "pay.button.trial" = "Probeer %d dagen gratis";
 "pay.button.year" = "Start jaarlijks";
 "pay.cancel" = "altijd opzegbaar";
@@ -334,6 +335,7 @@
 "pay.month" = "%@ per maand";
 "pay.monthly" = "Maandelijks";
 "pay.permonth" = "%@ per maand";
+"pay.reminder" = "Als je meldingen toestaat, herinneren we je op dag %d, voordat de gratis dagen eindigen.";
 "pay.restore" = "Herstellen";
 "pay.terms" = "Voorwaarden";
 "pay.trial" = "%d dagen gratis";
@@ -387,6 +389,7 @@
 "proof.noon" = "rond 12 uur";
 "proof.notime" = "Zonder geboortetijd rekenen we met 12 uur 's middags op je geboortedag. De plek bij je geboorte kan daardoor ongeveer 1° afwijken.";
 "proof.open" = "Berekening bekijken";
+"proof.picture" = "De tekening meet in de dierenriem. Boven de lijn ligt wat op dat moment boven de horizon staat. De hoogte aan de hemel is een ander getal.";
 "proof.rule" = "‘%1$@’ betekent: %2$d° uit elkaar. Aspekta telt de hoek zolang die er hoogstens %3$@° naast zit.";
 "proof.rule.moon" = "‘%1$@’ betekent: %2$d° uit elkaar. De maan gaat snel, dus alleen de dag waarop de hoek precies klopt telt.";
 "proof.sky" = "%1$@ aan de hemel, %2$@";

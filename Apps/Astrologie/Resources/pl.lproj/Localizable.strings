@@ -51,6 +51,7 @@
 "body.sun" = "Słońce";
 "body.uranus" = "Uran";
 "body.venus" = "Wenus";
+"chart.above" = "nad horyzontem";
 "chart.all" = "Wszystkie dziesięć planet";
 "chart.asc" = "Ascendent";
 "chart.asc.after" = "Tuż po znaku %@.";
@@ -70,7 +71,6 @@
 "chart.title" = "Mój horoskop";
 "chart.wheel.a11y" = "Koło horoskopu z planetami i znakami zodiaku";
 "chart.wheel.hint" = "Każdy punkt to planeta. Dotknij go.";
-"chart.wheel.hint.time" = "Ciemne: nad horyzontem. Dotknij nazwy.";
 "common.cancel" = "Anuluj";
 "common.save" = "Zapisz";
 "common.settings" = "Otwórz ustawienia iPhone'a";
@@ -255,7 +255,7 @@
 "do.sun" = "Pokazać się";
 "do.uranus" = "Zmienić nawyk";
 "do.venus" = "Sprawić komuś radość";
-"dome.horizon" = "Horyzont";
+"dome.measure" = "Mierzone w zodiaku, nie jako wysokość na niebie";
 "dome.year" = "Pozycja z roku %@";
 "dont.generic.1" = "Niekończące się scrollowanie wieczorem";
 "dont.generic.2" = "Porównywanie się z innymi";
@@ -326,6 +326,7 @@
 "pattern.white.tone" = "Na biało: %1$d dni. %2$@";
 "pattern.working" = "Trwa obliczanie…";
 "pay.button.month" = "Zacznij miesięcznie";
+"pay.button.then" = "potem %@";
 "pay.button.trial" = "Wypróbuj %d dni za darmo";
 "pay.button.year" = "Zacznij rocznie";
 "pay.cancel" = "anuluj w każdej chwili";
@@ -334,6 +335,7 @@
 "pay.month" = "%@ miesięcznie";
 "pay.monthly" = "Miesięcznie";
 "pay.permonth" = "%@ na miesiąc";
+"pay.reminder" = "Jeśli zezwolisz na powiadomienia, przypomnimy ci w dniu %d, zanim skończą się darmowe dni.";
 "pay.restore" = "Przywróć";
 "pay.terms" = "Warunki";
 "pay.trial" = "%d dni za darmo";
@@ -387,6 +389,7 @@
 "proof.noon" = "w południe";
 "proof.notime" = "Bez godziny urodzenia liczymy z południem dnia twoich urodzin. Pozycja przy urodzeniu może się przez to różnić o około 1°.";
 "proof.open" = "Zobacz obliczenie";
+"proof.picture" = "Rysunek mierzy w zodiaku. Nad linią leży to, co w tej chwili jest nad horyzontem. Wysokość na niebie to inna liczba.";
 "proof.rule" = "„%1$@” oznacza odległość %2$d°. Aspekta liczy kąt, dopóki odchylenie wynosi najwyżej %3$@°.";
 "proof.rule.moon" = "„%1$@” oznacza odległość %2$d°. Księżyc porusza się szybko, więc liczy się tylko dzień, w którym kąt jest dokładny.";
 "proof.sky" = "%1$@ na niebie, %2$@";

@@ -31,7 +31,8 @@ struct AspektaPaywall: View {
             } else {
                 // Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst die Scheibe kleiner, dann rollt alles.
                 ViewThatFits(in: .vertical) {
-                    page(plans, selected, disc: 104)
+                    page(plans, selected, disc: 116)
+                    page(plans, selected, disc: 100)
                     page(plans, selected, disc: 84)
                     page(plans, selected, disc: 64)
                     ScrollView { page(plans, selected, disc: 84) }
@@ -79,8 +80,8 @@ struct AspektaPaywall: View {
             .padding(.top, 8)
             VStack(alignment: .leading, spacing: 0) {
                 planList(plans, selected).padding(.top, 8)
-                charge(selected).padding(.top, 14)
                 buyButton(selected).padding(.top, 16)
+                charge(selected).padding(.top, 14)
                 more.padding(.top, 24)
             }
             .padding(.horizontal, Ink.gutter)
@@ -105,7 +106,7 @@ struct AspektaPaywall: View {
 
     private func example(_ radius: CGFloat) -> some View {
         VStack(spacing: 8) {
-            MonthDisc(dots: ExamplePattern.dots, natal: .sun, kind: .square, radius: radius, showsLabels: false, spoken: T("paywall.example"))
+            MonthDisc(dots: ExamplePattern.dots, natal: .sun, kind: .square, radius: radius, showsLabels: radius >= 84, spoken: T("paywall.example"))
             Text(T("paywall.example")).font(InkFont.small()).foregroundStyle(Ink.mute)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -154,6 +155,7 @@ struct AspektaPaywall: View {
         if let plan {
             VStack(alignment: .leading, spacing: 4) {
                 Text(plan.charge())
+                if let day = plan.reminderDay { Text(T("pay.reminder", day)) }
                 if AspektaPlan.showsSamples { Text(CoreText.current("paywall.fine.sample")) }
             }
             .font(InkFont.small()).foregroundStyle(Ink.mute)
@@ -163,7 +165,7 @@ struct AspektaPaywall: View {
     }
 
     private func buyButton(_ plan: AspektaPlan?) -> some View {
-        InkButton(title: plan?.button ?? CoreText.current("paywall.cta.start")) { Task { await buy(plan) } }
+        InkButton(title: plan?.button ?? CoreText.current("paywall.cta.start"), detail: plan?.buttonPrice) { Task { await buy(plan) } }
             .opacity(isBuying ? 0.35 : 1)
             .overlay { if isBuying { ProgressView() } }
             .disabled(plan == nil || isBuying)

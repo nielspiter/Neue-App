@@ -51,6 +51,7 @@
 "body.sun" = "Soleil";
 "body.uranus" = "Uranus";
 "body.venus" = "Vénus";
+"chart.above" = "au-dessus de l'horizon";
 "chart.all" = "Les dix planètes";
 "chart.asc" = "Ascendant";
 "chart.asc.after" = "Juste après %@.";
@@ -70,7 +71,6 @@
 "chart.title" = "Mon thème";
 "chart.wheel.a11y" = "Roue du thème avec planètes et signes du zodiaque";
 "chart.wheel.hint" = "Chaque point est une planète. Touche-le.";
-"chart.wheel.hint.time" = "Foncé : au-dessus de l'horizon. Touche un nom.";
 "common.cancel" = "Annuler";
 "common.save" = "Enregistrer";
 "common.settings" = "Ouvrir les réglages de l'iPhone";
@@ -255,7 +255,7 @@
 "do.sun" = "Te montrer";
 "do.uranus" = "Changer une habitude";
 "do.venus" = "Faire plaisir à quelqu'un";
-"dome.horizon" = "Horizon";
+"dome.measure" = "Mesuré dans le zodiaque, pas en hauteur dans le ciel";
 "dome.year" = "Position en %@";
 "dont.generic.1" = "Scroller sans fin le soir";
 "dont.generic.2" = "Te comparer aux autres";
@@ -326,6 +326,7 @@
 "pattern.white.tone" = "En blanc : %1$d jours. %2$@";
 "pattern.working" = "Calcul en cours…";
 "pay.button.month" = "Commencer au mois";
+"pay.button.then" = "puis %@";
 "pay.button.trial" = "Essayer %d jours gratuitement";
 "pay.button.year" = "Commencer à l'année";
 "pay.cancel" = "résiliable à tout moment";
@@ -334,6 +335,7 @@
 "pay.month" = "%@ par mois";
 "pay.monthly" = "Mensuel";
 "pay.permonth" = "soit %@ par mois";
+"pay.reminder" = "Si tu autorises les notifications, nous te prévenons au jour %d, avant la fin des jours gratuits.";
 "pay.restore" = "Restaurer";
 "pay.terms" = "Conditions";
 "pay.trial" = "%d jours gratuits";
@@ -387,6 +389,7 @@
 "proof.noon" = "à midi";
 "proof.notime" = "Sans heure de naissance, on prend midi le jour de ta naissance. La position à la naissance peut donc varier d'environ 1°.";
 "proof.open" = "Voir le calcul";
+"proof.picture" = "L'image mesure dans le zodiaque. Au-dessus de la ligne se trouve ce qui est au-dessus de l'horizon à cet instant. La hauteur dans le ciel est un autre chiffre.";
 "proof.rule" = "« %1$@ » veut dire : %2$d° d'écart. Aspekta retient l'angle tant qu'il s'en écarte de %3$@° au plus.";
 "proof.rule.moon" = "« %1$@ » veut dire : %2$d° d'écart. La Lune avance vite : seul compte le jour où l'angle devient exact.";
 "proof.sky" = "%1$@ dans le ciel, %2$@";

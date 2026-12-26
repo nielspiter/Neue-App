@@ -54,12 +54,16 @@ struct ProofView: View {
                             .foregroundStyle(Ink.ink)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
-                        Text(TransitText.term(hit.kind)).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+                        Text(TransitText.fine(hit, timeKnown: timeKnown)).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     // Dieselbe Zeichnung wie auf „Heute“; ohne Ort gibt es keinen Horizont, dann genügen die Zahlen.
                     if let place, let birth {
                         AngleDome(scene: AngleScene(proof: proof, place: place), year: DateText.year(birth), showsSigns: true)
                             .padding(.horizontal, -Ink.gutter)
+                        // Unten steht die Höhe am Himmel, eine andere Zahl als der Winkel im Bild.
+                        Text(T("proof.picture")).font(InkFont.small()).foregroundStyle(Ink.mute)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         row(T("proof.sky", TransitText.body(hit.transiting), momentText), TransitProof.place(proof.sky))

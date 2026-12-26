@@ -6,16 +6,12 @@ import PhotoCore
 struct PatternView: View {
     let report: PatternReport?
     let birth: BirthData?
-    let onBack: () -> Void
     @State private var shown = 0
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                RoundButton(systemImage: "chevron.left", label: T("diary.title"), action: onBack)
-                    .padding(.horizontal, Ink.gutter)
-                    .padding(.top, 8)
                 if let report, let birth {
                     if report.findings.indices.contains(shown) {
                         finding(report.findings[shown], report, birth)
@@ -30,8 +26,9 @@ struct PatternView: View {
         }
         .clearsTabBar()
         .background(Ink.sheet.ignoresSafeArea())
-        .coversStatusBar()
-        .toolbar(.hidden, for: .navigationBar)
+        // Derselbe Zurück-Knopf wie bei einem Tag und im Vergleich.
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
     }
 
     // MARK: Ein Fund

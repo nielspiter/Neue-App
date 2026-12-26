@@ -42,6 +42,9 @@ struct PanoramaLayout {
     let middle: Double
     let perDegree: CGFloat
     let rows: [SkyRow]
+    /// Wo jeder Körper gezeichnet wird: die Höhe genau, seitlich höchstens `nudge` verschoben, damit Ringe und Scheiben sich nicht berühren.
+    private(set) var spots: [Planet: CGPoint] = [:]
+    static let nudge: CGFloat = 8
 
     /// Über dem höchsten Körper bleibt Platz für seine Scheibe.
     static let headroom: CGFloat = 34
@@ -54,7 +57,38 @@ struct PanoramaLayout {
         let center = Self.center(up, home: isSouthern ? 0 : 180, isNaked: isNaked)
         middle = center
         rows = up.filter { abs(Self.turn($0.pos.azimuth, from: center)) <= Self.window / 2 - 6 }
+        spots = apart()
     }
+
+    /// Halbmesser samt Ring; Saturns Ring ist breiter als die Kugel.
+    static func extent(_ body: Planet) -> CGFloat { body == .saturn ? 14 : radius(body) }
+
+    private func apart() -> [Planet: CGPoint] {
+        var out: [Planet: CGPoint] = [:]
+        // Große zuerst: Sie bleiben stehen, die kleinen rücken.
+        let order = rows.sorted { Self.extent($0.body) > Self.extent($1.body) }
+        for row in order {
+            let home = point(row.pos), own = Self.extent(row.body)
+            var best = home
+            var widest = -CGFloat.infinity
+            for step in 0...Int(Self.nudge) * 2 {
+                let side: CGFloat = step % 2 == 0 ? 1 : -1
+                let p = CGPoint(x: home.x + side * CGFloat((step + 1) / 2), y: home.y)
+                guard p.x >= own, p.x <= size.width - own else { continue }
+                var gap = CGFloat.infinity
+                for (body, other) in out { gap = min(gap, hypot(p.x - other.x, p.y - other.y) - own - Self.extent(body)) }
+                if gap > widest {
+                    widest = gap
+                    best = p
+                }
+                if gap >= 3 { break }
+            }
+            out[row.body] = best
+        }
+        return out
+    }
+
+    func spot(_ row: SkyRow) -> CGPoint { spots[row.body] ?? point(row.pos) }
 
     /// Kürzester Weg von einer Richtung zur anderen, −180…180, nach rechts positiv.
     static func turn(_ azimuth: Double, from center: Double) -> Double {
@@ -103,22 +137,26 @@ struct PanoramaLayout {
     func labels(_ boxes: [Planet: CGSize], isNaked: (Planet) -> Bool) -> [Planet: CGRect] {
         var taken: [CGRect] = altitudes.map { CGRect(x: size.width - 58, y: y($0) - 10, width: 58, height: 20) }
         let discs = rows.map { row -> (body: Planet, rect: CGRect) in
-            let p = point(row.pos), r = Self.radius(row.body) + 2
+            let p = spot(row), r = Self.radius(row.body) + 2
             return (row.body, CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r))
         }
         let order = rows.filter { isNaked($0.body) || $0.body == .sun } + rows.filter { !isNaked($0.body) && $0.body != .sun }
         var out: [Planet: CGRect] = [:]
         for row in order {
             guard let box = boxes[row.body] else { continue }
-            let p = point(row.pos), r = Self.radius(row.body)
+            let p = spot(row), r = Self.radius(row.body)
             let side = r + 8 + box.width / 2, stack = r + 4 + box.height / 2
             var offsets: [CGSize] = [CGSize(width: side, height: 0), CGSize(width: -side, height: 0), CGSize(width: 0, height: stack), CGSize(width: 0, height: -stack)]
             if row.body == .moon { offsets.swapAt(0, 2) }
             offsets += [CGSize(width: side, height: 12), CGSize(width: side, height: -12), CGSize(width: -side, height: 12), CGSize(width: -side, height: -12)]
-            for offset in offsets {
+            // Am rechten Rand stehen die Gradzahlen: Erst wenn links davon nichts frei ist, darf ein Name bis an den Seitenrand.
+            var tries: [(offset: CGSize, right: CGFloat)] = []
+            for right in [size.width - 60, size.width - Ink.gutter] {
+                for offset in offsets { tries.append((offset: offset, right: right)) }
+            }
+            for (offset, right) in tries {
                 let rect = CGRect(x: p.x + offset.width - box.width / 2, y: p.y + offset.height - box.height / 2, width: box.width, height: box.height)
-                // Namen halten den Seitenrand ein; „Neptun“ stand sonst näher am Rand als die Gradzahlen.
-                guard rect.minX >= 8, rect.maxX <= size.width - Ink.gutter, rect.minY >= 0, rect.maxY <= size.height - 2 else { continue }
+                guard rect.minX >= 8, rect.maxX <= right, rect.minY >= 0, rect.maxY <= size.height - 2 else { continue }
                 if discs.contains(where: { $0.body != row.body && $0.rect.intersects(rect) }) { continue }
                 if taken.contains(where: { $0.intersects(rect) }) { continue }
                 out[row.body] = rect
@@ -195,7 +233,7 @@ struct SkyPanorama: View {
         let labels = layout.labels(boxes, isNaked: isNaked)
         drawStars(context, layout, avoiding: Array(labels.values))
         for row in layout.rows.reversed() {
-            let p = layout.point(row.pos), r = PanoramaLayout.radius(row.body)
+            let p = layout.spot(row), r = PanoramaLayout.radius(row.body)
             let circle = Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r))
             switch row.body {
             case .moon:

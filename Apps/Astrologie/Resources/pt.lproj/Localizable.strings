@@ -51,6 +51,7 @@
 "body.sun" = "Sol";
 "body.uranus" = "Urano";
 "body.venus" = "Vênus";
+"chart.above" = "acima do horizonte";
 "chart.all" = "Todos os dez planetas";
 "chart.asc" = "Ascendente";
 "chart.asc.after" = "Logo depois de %@.";
@@ -70,7 +71,6 @@
 "chart.title" = "O meu mapa";
 "chart.wheel.a11y" = "Roda do mapa com planetas e signos do zodíaco";
 "chart.wheel.hint" = "Cada ponto é um planeta. Toque nele.";
-"chart.wheel.hint.time" = "Escuro: acima do horizonte. Toque num nome.";
 "common.cancel" = "Cancelar";
 "common.save" = "Salvar";
 "common.settings" = "Abrir os Ajustes do iPhone";
@@ -255,7 +255,7 @@
 "do.sun" = "Mostrar-se";
 "do.uranus" = "Mudar um hábito";
 "do.venus" = "Fazer alguém feliz";
-"dome.horizon" = "Horizonte";
+"dome.measure" = "Medido no zodíaco, não como altura no céu";
 "dome.year" = "Posição em %@";
 "dont.generic.1" = "Rolar a tela sem fim à noite";
 "dont.generic.2" = "Comparar-se com os outros";
@@ -326,6 +326,7 @@
 "pattern.white.tone" = "Em branco: %1$d dias. %2$@";
 "pattern.working" = "Calculando…";
 "pay.button.month" = "Começar com o plano mensal";
+"pay.button.then" = "depois %@";
 "pay.button.trial" = "Testar %d dias grátis";
 "pay.button.year" = "Começar com o plano anual";
 "pay.cancel" = "cancele quando quiser";
@@ -334,6 +335,7 @@
 "pay.month" = "%@ por mês";
 "pay.monthly" = "Mensal";
 "pay.permonth" = "%@ por mês";
+"pay.reminder" = "Se você permitir notificações, avisamos no dia %d, antes de os dias grátis terminarem.";
 "pay.restore" = "Restaurar";
 "pay.terms" = "Termos";
 "pay.trial" = "%d dias grátis";
@@ -387,6 +389,7 @@
 "proof.noon" = "ao meio-dia";
 "proof.notime" = "Sem hora de nascimento, usamos o meio-dia do dia em que você nasceu. A posição no nascimento pode variar cerca de 1°.";
 "proof.open" = "Ver o cálculo";
+"proof.picture" = "A imagem mede no zodíaco. Acima da linha está o que nesse momento se encontra acima do horizonte. A altura no céu é outro número.";
 "proof.rule" = "“%1$@” quer dizer: %2$d° de distância. O Aspekta conta o ângulo enquanto a diferença for de no máximo %3$@°.";
 "proof.rule.moon" = "“%1$@” quer dizer: %2$d° de distância. A Lua anda rápido, por isso só conta o dia em que o ângulo fica exato.";
 "proof.sky" = "%1$@ no céu, %2$@";

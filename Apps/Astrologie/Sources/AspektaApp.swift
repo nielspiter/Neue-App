@@ -49,6 +49,7 @@ struct AspektaApp: App {
                 core.paywall = AppRecipe.paywall
                 badges = BadgeStore(badges: AppRecipe.badges)
             }
+            .environment(\.paywallPage, { close in AnyView(AspektaPaywall(onClose: close)) })
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)

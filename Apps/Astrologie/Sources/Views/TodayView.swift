@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Startseite „Heute“: der Tagessatz, darunter der Winkel, aus dem er kommt, ein Satz dazu, Tun und Lassen, ein Hauptknopf.
+/// Startseite „Heute“: der Tagessatz, darunter der Winkel, aus dem er kommt, das Thema, Tun und Lassen, ein Hauptknopf.
 struct TodayView: View {
     let birth: BirthData?
     let sensors: SkySensors
@@ -54,6 +54,7 @@ struct TodayView: View {
             .defaultScrollAnchor(ShotArgs.anchor)
             .background(Ink.sheet.ignoresSafeArea())
             .coversStatusBar()
+            .overlay(alignment: .bottom) { fade }
         }
         .task(id: scenePhase) { if scenePhase == .active { sensors.refreshIfStale() } }
         .sheet(item: $proof) { item in
@@ -61,6 +62,14 @@ struct TodayView: View {
                       onSky: { proof = nil; onOpenSky() }, onClose: { proof = nil })
         }
         .onChange(of: birth, initial: true) { _, _ in openProofForScreenshot() }
+    }
+
+    /// Über der Menüleiste läuft der Inhalt weich aus: Ihr Strich liegt nie auf einem angeschnittenen Foto.
+    private var fade: some View {
+        LinearGradient(colors: [Ink.sheet.opacity(0), Ink.sheet], startPoint: .top, endPoint: .bottom)
+            .frame(height: 28)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private func show(_ hit: TransitHit, natal: [Planet: EclipticPosition], reference: Date) {
@@ -107,34 +116,28 @@ struct TodayView: View {
         .padding(.horizontal, Ink.gutter)
     }
 
-    // MARK: Der Grund, führt zur Rechnung
+    // MARK: Das Thema, führt zur Rechnung
+
+    /// Nur das Thema im Alltagswort. Welcher Winkel dahintersteht und wann er genau wird, steht in „So gerechnet“.
+    private func reasonText(_ reading: DailyReading) -> String {
+        guard let lead = reading.lead else { return TransitText.because(reading) }
+        return T("today.topic", T("topic.\(lead.natal.rawValue)"))
+    }
 
     private func reason(_ reading: DailyReading, natal: [Planet: EclipticPosition]) -> some View {
         Button {
             if let lead = reading.lead { show(lead, natal: natal, reference: reading.reference) }
         } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        // Erst das Thema im Alltagswort, dann woher es kommt, klein der Fachbegriff.
-                        if let lead = reading.lead {
-                            Text(T("today.topic", T("topic.\(lead.natal.rawValue)"))).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
-                            Text(TransitText.plain(lead)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
-                        } else {
-                            Text(TransitText.because(reading)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
-                        }
-                        if let lead = reading.lead, !big {
-                            Text(TransitText.fine(lead, timeKnown: birth?.timeKnown == true))
-                                .font(InkFont.small()).foregroundStyle(Ink.mute)
-                        }
-                    }
+            HStack(spacing: 12) {
+                Text(reasonText(reading))
+                    .font(InkFont.text(17, weight: reading.lead == nil ? .regular : .semibold)).foregroundStyle(Ink.ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    if reading.lead != nil, !big { RowArrow() }
-                }
-                .padding(.vertical, 12)
+                Spacer(minLength: 0)
+                if reading.lead != nil, !big { RowArrow() }
             }
+            .padding(.vertical, 12)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

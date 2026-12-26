@@ -60,6 +60,21 @@ final class ZeichnungsTests: XCTestCase {
         XCTAssertLessThan(x[.saturn]!, x[.neptune]!)
     }
 
+    /// Am Abend der Bildschirmfotos berühren sich weder Mond und Uranus noch Saturn und Neptun; die Höhe bleibt genau.
+    func testRingsDoNotTouch() {
+        let (layout, _) = panorama(evening, vienna)
+        for (i, row) in layout.rows.enumerated() {
+            let spot = layout.spot(row), home = layout.point(row.pos)
+            XCTAssertEqual(spot.y, home.y, accuracy: 0.001)
+            XCTAssertLessThanOrEqual(abs(spot.x - home.x), PanoramaLayout.nudge)
+            for other in layout.rows[(i + 1)...] {
+                let there = layout.spot(other)
+                let need = PanoramaLayout.extent(row.body) + PanoramaLayout.extent(other.body)
+                XCTAssertGreaterThan(hypot(spot.x - there.x, spot.y - there.y), need)
+            }
+        }
+    }
+
     func testNamesNeverCoverEachOther() {
         let box = CGSize(width: 64, height: 19)
         for hour in stride(from: 0, to: 24 * 40, by: 5) {
@@ -99,7 +114,8 @@ final class ZeichnungsTests: XCTestCase {
 
     // MARK: Geburtsrad
 
-    /// Im Rad steht jeder Planet mit Namen: Punkt im echten Winkel, kein Name auf einem anderen, jeder auf der Seite seines Punkts.
+    /// Jeder Planet hat seinen Namen außen am Rad: Punkt im echten Winkel, kein Name auf einem anderen, jeder auf der Seite seines Punkts,
+    /// keine Linie kreuzt eine andere.
     func testEveryPlanetHasItsNameInTheWheel() {
         inEveryLanguage { language in
             for step in 0..<12 {
@@ -111,9 +127,29 @@ final class ZeichnungsTests: XCTestCase {
                     let angle = WheelLayout.angle(chart.reliable[name.body]!.longitude, ascendant: chart.ascendant ?? 0)
                     XCTAssertEqual(cos(angle - atan2(Double(-name.dot.y), Double(name.dot.x))), 1, accuracy: 0.0001)
                     XCTAssertEqual(name.dot.y < 0, name.rect.midY < 0, "\(language) \(step)")
-                    XCTAssertLessThan(hypot(name.rect.midX, name.rect.midY), BirthWheel.radius)
-                    for other in names[(i + 1)...] { XCTAssertFalse(name.rect.intersects(other.rect), "\(language) \(step)") }
+                    let near = WheelNames.nearest(.zero, in: name.rect)
+                    XCTAssertGreaterThan(hypot(near.x, near.y), WheelNames.disc, "\(language) \(step)")
+                    XCTAssertLessThanOrEqual(max(abs(name.rect.minX), abs(name.rect.maxX)), WheelNames.halfWidth, "\(language) \(step)")
+                    XCTAssertLessThanOrEqual(max(abs(name.rect.minY), abs(name.rect.maxY)), 153, "\(language) \(step)")
+                    for other in names[(i + 1)...] {
+                        XCTAssertFalse(name.rect.intersects(other.rect), "\(language) \(step)")
+                        XCTAssertFalse(WheelNames.crosses(name.dot, name.end, other.dot, other.end), "\(language) \(step)")
+                        XCTAssertGreaterThan(hypot(name.dot.x - other.dot.x, name.dot.y - other.dot.y), 7.2, "\(language) \(step)")
+                    }
                 }
+            }
+        }
+    }
+
+    /// Auf der kleinen Scheibe im Profil verschmelzen Nachbarn nicht.
+    func testNeighboursStayApartOnTheSmallWheel() {
+        let items = WheelNames.items(NatalChart(birth: .demo))
+        func size(_ isBig: Bool) -> CGFloat { isBig ? 4.93 : 3.19 }
+        let dots = WheelNames.smallDots(items, radius: 58, size: size)
+        for i in dots.indices {
+            for j in dots.indices where i < j {
+                let gap = hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y) - size(items[i].isBig) - size(items[j].isBig)
+                XCTAssertGreaterThan(gap, 0)
             }
         }
     }
@@ -287,6 +323,10 @@ final class ZeichnungsTests: XCTestCase {
         XCTAssertEqual(yearly.perMonthText, "2,92\u{00A0}€ im Monat")
         XCTAssertEqual(yearly.note, "7 Tage gratis")
         XCTAssertEqual(monthly.note, "jederzeit kündbar")
+        XCTAssertEqual(yearly.buttonPrice, "danach 34,99\u{00A0}€ pro Jahr")
+        XCTAssertEqual(monthly.buttonPrice, monthly.priceText())
+        XCTAssertEqual(yearly.reminderDay, 5)
+        XCTAssertNil(monthly.reminderDay)
         let charge = yearly.charge(now: evening)
         XCTAssertTrue(charge.contains("29.\u{00A0}Dezember"), charge)
         XCTAssertTrue(charge.contains("34,99\u{00A0}€ pro Jahr"), charge)

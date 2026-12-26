@@ -35,8 +35,8 @@ enum WheelLayout {
 }
 
 /// Geburtsrad (D4) als Himmel im Augenblick der Geburt: oben, was über dem Horizont stand, unten, was darunter lag, links Osten.
-/// Jeder Planet ist ein oranger Punkt an seiner Stelle, eine Linie führt zum Zeichen. Antippen nennt Planet oder Tierkreiszeichen beim
-/// Namen. Mit `other` liegt die zweite Person im äußeren Ring. Gezeichnet wird nur, was sicher ist: Ohne Geburtszeit gibt es keinen
+/// Jeder Planet ist ein oranger Punkt an seiner Stelle, eine kurze Linie führt nach außen zu seinem Namen. Mit `showsAll` stehen Zeichen
+/// statt Namen da, auch die des Tierkreises; Antippen nennt sie beim Namen. Mit `other` liegt die zweite Person im äußeren Ring. Gezeichnet wird nur, was sicher ist: Ohne Geburtszeit gibt es keinen
 /// Horizont, und der Mond fehlt (auf beiden Seiten).
 struct BirthWheel: View {
     let chart: NatalChart
@@ -44,12 +44,16 @@ struct BirthWheel: View {
     /// Alle Zeichen von Planeten und Tierkreis. Sonst steht jeder Planet mit seinem Namen da (`WheelNames`).
     var showsAll = true
     @Binding var selected: Planet?
+    /// Hervorgehoben, solange nichts angetippt ist: der Planet, dessen Deutung unter dem Rad steht.
+    var resting: Planet?
     @State private var pickedSign: Sign?
     @State private var memo = WheelNamesMemo()
 
     /// Alle Maße gelten für 393 pt Breite und wachsen mit ihr.
     static let radius: CGFloat = 164
     static let aspect: CGFloat = 393 / 344
+    /// Mit Namen außen ist die Scheibe kleiner und braucht weniger Höhe.
+    static let namedAspect: CGFloat = 393 / 306
 
     private var offset: Double { chart.ascendant ?? 0 }
     private var isCompare: Bool { other != nil }
@@ -61,8 +65,8 @@ struct BirthWheel: View {
         /// Punkte und Zeichen der eigenen Planeten; im Vergleich dazu die der zweiten Person.
         let dots: CGFloat, glyphs: CGFloat, otherDots: CGFloat, otherGlyphs: CGFloat
 
-        init(_ size: CGSize, compare: Bool) {
-            let s = size.width / 393, r = BirthWheel.radius * s
+        init(_ size: CGSize, compare: Bool, named: Bool) {
+            let s = size.width / 393, r = (named ? WheelNames.disc : BirthWheel.radius) * s
             scale = s
             center = CGPoint(x: size.width / 2, y: size.height / 2)
             outer = r
@@ -90,9 +94,9 @@ struct BirthWheel: View {
         GeometryReader { geo in
             Canvas { context, size in draw(context, size) }
                 .contentShape(Rectangle())
-                .gesture(SpatialTapGesture().onEnded { tap in pick(tap.location, Rings(geo.size, compare: isCompare)) })
+                .gesture(SpatialTapGesture().onEnded { tap in pick(tap.location, Rings(geo.size, compare: isCompare, named: !showsAll)) })
         }
-        .aspectRatio(Self.aspect, contentMode: .fit)
+        .aspectRatio(showsAll ? Self.aspect : Self.namedAspect, contentMode: .fit)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("chart.wheel.a11y"))
         .accessibilityChildren {
@@ -141,13 +145,17 @@ struct BirthWheel: View {
     private func isDark(_ p: CGPoint, _ rings: Rings) -> Bool { isCompare || (hasHorizon && p.y < rings.center.y) }
 
     private func draw(_ context: GraphicsContext, _ size: CGSize) {
-        let rings = Rings(size, compare: isCompare)
+        let rings = Rings(size, compare: isCompare, named: !showsAll)
         context.fill(circle(rings.center, rings.outer), with: .color(isCompare ? Ink.sky : Ink.below))
         if hasHorizon {
             context.fill(HalfDisc.path(center: rings.center, radius: rings.outer), with: .color(Ink.sky))
-            context.stroke(line(CGPoint(x: 0, y: rings.center.y), CGPoint(x: size.width, y: rings.center.y)), with: .color(Ink.horizon), lineWidth: 1.5)
+            // Zwischen den Namen endet die Linie kurz hinter der Scheibe.
+            let reach: CGFloat = showsAll ? size.width / 2 : rings.outer + 8 * rings.scale
+            context.stroke(line(CGPoint(x: rings.center.x - reach, y: rings.center.y), CGPoint(x: rings.center.x + reach, y: rings.center.y)), with: .color(Ink.horizon), lineWidth: 1.5)
         }
-        drawZodiac(context, rings)
+        // Striche ohne Zeichen erklären nichts: Der Tierkreis steht nur bei „Alle zehn Planeten“.
+        if showsAll { drawZodiac(context, rings) }
+        if !showsAll, hasHorizon, selected == nil { drawHalves(context, rings) }
         drawLinks(context, rings)
         if showsAll {
             if let other { drawPlanets(other, isMine: false, context, rings) }
@@ -165,10 +173,18 @@ struct BirthWheel: View {
             let start = Double(sign.rawValue) * 30
             let outer = point(start, rings.outer, rings), inner = point(start, rings.outer * 0.84, rings)
             context.stroke(line(outer, inner), with: .color(isDark(inner, rings) ? Ink.skyMute.opacity(0.7) : Ink.horizon), lineWidth: 1)
-            guard showsAll else { continue }
             let at = point(start + 15, rings.signs, rings)
             GlyphData.draw(GlyphData.signs[sign] ?? "", in: context, at: at, size: 14 * rings.scale, color: isDark(at, rings) ? Ink.skyMute : Ink.mute, weight: 1.3)
         }
+    }
+
+    /// Sagt in der Scheibe, was dunkel und hell heißen. Nach dem Antippen laufen dort die Verbindungen.
+    private func drawHalves(_ context: GraphicsContext, _ rings: Rings) {
+        let c = rings.center, up = 30 * rings.scale, width = 112 * rings.scale
+        let above = FitText.line(T("chart.above"), in: context, size: 13, weight: .regular, width: width, color: Ink.skyMute)
+        let below = FitText.line(T("sky.below"), in: context, size: 13, weight: .regular, width: width, color: Ink.mute)
+        context.draw(above, at: CGPoint(x: c.x, y: c.y - up))
+        context.draw(below, at: CGPoint(x: c.x, y: c.y + up))
     }
 
     /// Mit Namen können enge Punkte nach innen gerückt sein; die Linie endet dann dort.
@@ -215,22 +231,28 @@ struct BirthWheel: View {
         }
     }
 
-    /// Alle Planeten beim Namen, mit Linie zum Punkt.
+    /// Alle Planeten beim Namen, außen um die Scheibe, mit kurzer Linie zum Punkt.
     private func drawNames(_ context: GraphicsContext, _ rings: Rings) {
         let s = rings.scale, names = memo.names(chart, scale: s)
+        let marked = selected ?? resting
         func onScreen(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x + rings.center.x, y: p.y + rings.center.y) }
-        for place in names.places { context.stroke(line(onScreen(place.dot), onScreen(place.end)), with: .color(Ink.birth), lineWidth: 1.2) }
+        for place in names.places {
+            context.stroke(line(onScreen(place.dot), onScreen(place.end)), with: .color(Ink.birth), lineWidth: 1.2)
+        }
         for place in names.places {
             let dot = onScreen(place.dot), rect = place.rect.offsetBy(dx: rings.center.x, dy: rings.center.y)
-            let isUp = isDark(dot, rings), isSelected = selected == place.body
-            let big: Bool = place.body == .sun || place.body == .moon
+            let isUp = isDark(dot, rings), isMarked = marked == place.body
+            let isBig: Bool = place.body == .sun || place.body == .moon
+            let size: CGFloat = (isBig ? 5 : 3.6) * s
             // Schmaler Rand in der Farbe des Grunds: Enge Punkte bleiben einzeln zu sehen.
-            context.fill(circle(dot, (big ? 7.5 : 5.5) * s), with: .color(isUp ? Ink.sky : Ink.below))
-            context.fill(circle(dot, (big ? 6 : 4) * s), with: .color(Ink.birth))
-            if isSelected {
-                context.fill(Path(roundedRect: rect.insetBy(dx: -4, dy: -1), cornerRadius: 6), with: .color(isUp ? Ink.onSky.opacity(0.22) : Ink.horizon.opacity(0.7)))
+            context.fill(circle(dot, size + 1.5 * s), with: .color(isUp ? Ink.sky : Ink.below))
+            context.fill(circle(dot, size), with: .color(Ink.birth))
+            if isMarked {
+                let tag = rect.insetBy(dx: -4, dy: -1)
+                context.fill(Path(roundedRect: tag, cornerRadius: tag.height / 2), with: .color(Ink.midnight))
             }
-            let word = Text(TransitText.body(place.body)).font(Font(WheelNames.font(names.fontSize, place.body) as CTFont)).foregroundColor(isUp ? Ink.onSky : Ink.ink)
+            let font = Font(WheelNames.font(names.fontSize, place.body) as CTFont)
+            let word = Text(TransitText.body(place.body)).font(font).foregroundColor(isMarked ? Ink.onMidnight : Ink.ink)
             context.draw(word, at: CGPoint(x: rect.midX, y: rect.midY))
         }
     }
@@ -267,10 +289,15 @@ struct MiniWheel: View {
             func circle(_ p: CGPoint, _ rr: CGFloat) -> Path { Path(ellipseIn: CGRect(x: p.x - rr, y: p.y - rr, width: 2 * rr, height: 2 * rr)) }
             context.fill(circle(c, r), with: .color(Ink.below))
             if chart.ascendant != nil { context.fill(HalfDisc.path(center: c, radius: r), with: .color(Ink.sky)) }
-            for body in DailyReading.bodies {
-                guard let longitude = chart.reliable[body]?.longitude else { continue }
-                let at = WheelLayout.point(longitude, ascendant: chart.ascendant ?? 0, radius: r * 0.76, center: c)
-                context.fill(circle(at, r * (body == .sun || body == .moon ? 0.085 : 0.05)), with: .color(Ink.birth))
+            // Enge Nachbarn stehen auf verschiedenen Ringen, der Winkel bleibt der echte.
+            let items = WheelNames.items(chart)
+            func dotSize(_ isBig: Bool) -> CGFloat { r * (isBig ? 0.085 : 0.055) }
+            let dots = WheelNames.smallDots(items, radius: r, size: dotSize)
+            for (item, dot) in zip(items, dots) {
+                let at = CGPoint(x: c.x + dot.x, y: c.y + dot.y)
+                let ground: Color = chart.ascendant != nil && dot.y < 0 ? Ink.sky : Ink.below
+                context.fill(circle(at, dotSize(item.isBig) + 1), with: .color(ground))
+                context.fill(circle(at, dotSize(item.isBig)), with: .color(Ink.birth))
             }
             CenterMark.draw(context, at: c, radius: r * 0.065)
         }

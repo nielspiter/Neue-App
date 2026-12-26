@@ -54,7 +54,7 @@ struct ChartScreen: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, Ink.gutter)
-        BirthWheel(chart: chart, showsAll: showAll, selected: $selected).padding(.top, 14)
+        BirthWheel(chart: chart, showsAll: showAll, selected: $selected, resting: .sun).padding(.top, 14)
         VStack(alignment: .leading, spacing: 0) {
             meaning(chart).padding(.bottom, 8)
             BigThree(chart: chart, birth: birth)
@@ -69,16 +69,13 @@ struct ChartScreen: View {
         .padding(.horizontal, Ink.gutter)
     }
 
-    /// Satz zum angetippten Planeten; sonst, was das Bild zeigt und dass man tippen kann.
+    /// Deutung des hervorgehobenen Planeten, direkt unter dem Rad; bis zum ersten Antippen ist es die Sonne.
     private func meaning(_ chart: NatalChart) -> some View {
-        Group {
-            if let selected {
-                Text(T("meaning.\(selected.rawValue)", TransitText.signs(chart.signs(of: selected))))
-                    .font(InkFont.text(15)).foregroundStyle(Ink.ink)
-            } else {
-                Text(T(chart.ascendant == nil ? "chart.wheel.hint" : "chart.wheel.hint.time"))
-                    .font(InkFont.small()).foregroundStyle(Ink.mute)
-            }
+        let body = selected ?? .sun
+        return VStack(spacing: 4) {
+            Text(T("meaning.\(body.rawValue)", TransitText.signs(chart.signs(of: body))))
+                .font(InkFont.text(17)).foregroundStyle(Ink.ink)
+            if selected == nil { Text(T("chart.wheel.hint")).font(InkFont.small()).foregroundStyle(Ink.mute) }
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
