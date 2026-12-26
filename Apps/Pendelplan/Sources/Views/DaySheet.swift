@@ -370,8 +370,14 @@ struct YearShareSheet: View {
         }
         .foregroundStyle(Style.ink)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Fmt.monthYear(CivilDay(year, month, 1)) + ": "
-                            + T("bar.me") + " " + TN("count.nights", share.me) + ", "
-                            + store.name(.other) + " " + TN("count.nights", share.other))
+        .accessibilityLabel(rowLabel(share, month: month))
+    }
+
+    /// In Einzelschritten, sonst gibt der Übersetzer auf langsamen Rechnern auf.
+    private func rowLabel(_ share: CareShare, month: Int) -> String {
+        let title: String = Fmt.monthYear(CivilDay(year, month, 1))
+        let mine: String = T("bar.me") + " " + TN("count.nights", share.me)
+        let others: String = store.name(.other) + " " + TN("count.nights", share.other)
+        return "\(title): \(mine), \(others)"
     }
 }
