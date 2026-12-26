@@ -2,7 +2,7 @@ import { arr, bool, num, obj, oneOf, str, type AnalysisRecipe } from "./types.ts
 
 /** Art eines Befunds (die App zeigt sie nicht roh, sie dient der Einordnung und Tests). */
 export const FINDING_KINDS = [
-  "paint", "panel_gap", "dent", "scratch", "rust", "glass", "light", "tire", "brake", "leak",
+  "paint", "panel_gap", "dent", "scratch", "crack", "rust", "glass", "light", "tire", "brake", "leak",
   "warning_light", "interior_wear", "odometer", "structure", "other",
 ] as const;
 
@@ -18,6 +18,15 @@ export const PAINT_COLORS = [
 export const STATIONS = [
   "front", "fenderFR", "sideR", "rearR", "rear", "rearL", "sideL", "fenderFL", "engine", "interior", "tires", "trunk",
 ] as const;
+
+/** Bauteile, auf die die App den Punkt am gezeichneten Auto setzt (`CarPart` in der App); "other" = innen oder nicht sicher. */
+export const PARTS = [
+  "front_bumper", "headlight", "hood", "windscreen", "roof", "fender", "mirror", "front_door", "rear_door", "side_window", "sill",
+  "rear_quarter", "front_wheel", "rear_wheel", "rear_window", "tailgate", "taillight", "rear_bumper", "other",
+] as const;
+
+/** Seite am Auto, vom Fahrersitz aus. */
+export const SIDES = ["left", "right", "center", "unknown"] as const;
 
 /** Höchster Abschlag je Befund in Euro (größere Schäden: Werkstatt, nicht Rabatt). */
 export const MAX_DISCOUNT = 5000;
@@ -52,7 +61,7 @@ function mileageLine(listed: string): string {
 export const recipe: AnalysisRecipe = {
   id: "autolupe",
   schemaName: "used_car_station_check",
-  version: "4",
+  version: "5",
   schema: obj({
     is_vehicle: bool,
     summary: str,
@@ -69,6 +78,8 @@ export const recipe: AnalysisRecipe = {
       spot_x: num,
       spot_y: num,
       work: str,
+      part: oneOf(...PARTS),
+      side: oneOf(...SIDES),
     })),
     paint_color: oneOf(...PAINT_COLORS),
     tread_visible: bool,
@@ -98,7 +109,7 @@ What to return:
 - summary: one or two plain sentences on what this station shows overall. If nothing is noticeable, say so.
 - findings: 0 to 5 findings, most important first. Never invent findings to fill the list; an empty list is a good result when the station looks fine.
   - location: short and concrete, a title for a report line, e.g. "Paint on front right wing differs" or "Front tyres: low tread". Never write a tread depth in millimetres here.
-  - kind: the matching category.
+  - kind: the matching category ("crack" for cracked or broken bumpers and trim, "glass" for windows and the windscreen, "light" for headlights and tail lights).
   - severity: "note" (worth knowing, no price effect), "minor" (small defect, small discount), "major" (clear defect, negotiate or have it checked), "critical" (safety or expensive hidden damage likely: workshop before buying, e.g. structural rust, frame damage, brake discs worn to the limit, engine oil in the coolant, tread below 1.6 mm).
   - confidence: "high" only if clearly visible and unambiguous; "medium" if likely; "low" if it could also be light, dirt, reflections or the camera. Photos in poor light are at most "medium".
   - reason: one sentence with the visible evidence ("lighter than the door when viewed against the light, finer surface – probably repainted"). A photo cannot measure tread depth: for tyres describe what looks low and say that the buyer should measure it; never state millimetres in any text.
@@ -106,6 +117,8 @@ What to return:
   - discount_low and discount_high: a realistic range in euros that a buyer can negotiate for this finding, based on typical independent workshop prices in Germany for the repair (e.g. repainting one panel 250–450, two new mid-range tyres 160–320, brake discs and pads on one axle 250–450). 0 and 0 for severity "note". Never more than ${MAX_DISCOUNT} per finding; for bigger damage use severity "critical" instead.
   - work: the repair that this range pays for, as a short phrase of at most five words without a full stop, e.g. "Paintless dent removal" or "Two new tyres". Empty for severity "note" or if you cannot name it. Never name a workshop or brand.
   - photo, spot_x, spot_y: where the finding is. photo is the number of the photo (1 for the first). spot_x and spot_y are the centre of the spot as fractions of that photo, 0 to 1, measured from its top left corner (0.5, 0.5 is the middle). If you cannot point to one spot in one photo, return 0, 0, 0. Never guess a position.
+  - part: the component of the car on which the finding sits; it must be the same component that location names. The station only says where the photographer stood: a cracked bumper seen from the front right wing is "front_bumper", not "fender". "fender" is the front wing, "rear_quarter" the panel around the rear wheel, "front_wheel" and "rear_wheel" include tyre, rim and brake. Use "other" for the engine bay, the interior, the inside of the boot, the underbody, or if you are not sure.
+  - side: "left" or "right" as seen from the driver's seat facing forward (NOT as seen in the photo), "center" if the finding is in the middle of the car's width, "unknown" if the photo does not show it. Never guess a side.
 - paint_color: the main body colour of the car if the photos clearly show its painted body, otherwise "unknown". Choose the closest value; do not guess from wheels, interior or reflections.
 - tread_visible: true only if you can actually estimate the tread depth. tread_front_mm / tread_rear_mm: rough estimate in mm for the axle(s) you can see, otherwise 0. The app uses these two numbers only to sort into "low" or "fine" and never shows them.
 - odometer_visible: true only if the odometer reading is clearly readable. odometer_km: the reading in km (convert miles to km), otherwise 0.
@@ -139,6 +152,7 @@ type Finding = {
   location: string; kind: string; severity: string; confidence: string; reason: string;
   seller_question: string; discount_low: number; discount_high: number;
   photo?: number; spot_x?: number; spot_y?: number; work?: string;
+  part?: string; side?: string;
 };
 
 /** Fundstelle nur, wenn vollständig und im Bild; sonst alles 0 (die App zeigt dann keinen Ring). Ältere Apps lesen die Felder nicht. */
@@ -181,6 +195,9 @@ export function finalize(raw: unknown): unknown {
         discount_high: roundTo(high, 10),
         work: severity === "note" || high <= 0 ? "" : workText(f.work),
         ...spot(f),
+        // Neu seit Fassung 5; ältere Apps lesen beide Felder nicht.
+        part: (PARTS as readonly string[]).includes(f.part as string) ? f.part : "other",
+        side: (SIDES as readonly string[]).includes(f.side as string) ? f.side : "unknown",
       };
     });
   }

@@ -380,6 +380,7 @@
 "kind.interior_wear" = "Habitacle";
 "kind.odometer" = "Compteur";
 "kind.structure" = "Structure";
+"kind.crack" = "Fissure";
 "kind.other" = "Constat";
 "tread.title" = "Pneus : profil faible";
 "tread.veryLow" = "Le profil semble très faible. Mesurez-le avant de rouler.";

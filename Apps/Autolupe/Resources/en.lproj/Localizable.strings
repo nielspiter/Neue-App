@@ -380,6 +380,7 @@
 "kind.interior_wear" = "Interior";
 "kind.odometer" = "Odometer";
 "kind.structure" = "Body";
+"kind.crack" = "Crack";
 "kind.other" = "Finding";
 "tread.title" = "Tyres: low tread";
 "tread.veryLow" = "The tread looks very low. Please measure it before driving.";

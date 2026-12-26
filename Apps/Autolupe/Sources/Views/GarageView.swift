@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Garage (Start): das Auto groß in seiner Lackfarbe mit den Fotos seiner Funde, darunter das Urteil, direkt daran der Spielraum
+/// Garage (Start): das Auto groß in seiner Lackfarbe mit den benannten Fotos seiner Funde, darunter das Urteil, direkt daran der Spielraum
 /// und eine Hauptaktion. Bei sehr großer Schrift stehen erst Urteil, Beträge und Knopf da, dann die Funde als Liste.
 struct GarageView: View {
     @Environment(GarageStore.self) private var store
@@ -162,14 +162,14 @@ struct GarageView: View {
          car.place.trimmed.isEmpty ? nil : car.place.trimmed].compactMap { $0 }
     }
 
-    private func items(_ inspection: Inspection) -> [LensItem] {
-        LensItem.items(inspection) { store.image(of: $0, in: inspection) }
+    private func items(_ inspection: Inspection, _ form: CarForm) -> [LensItem] {
+        LensItem.items(inspection, form: form) { store.image(of: $0, in: inspection) }
     }
 
     @ViewBuilder
     private func picture(_ car: Car, _ inspection: Inspection?) -> some View {
         if let inspection {
-            FindingsCar(paint: car.paint, form: car.form, items: items(inspection)) { _ in openReport(inspection.id) }
+            FindingsCar(paint: car.paint, form: car.form, items: items(inspection, car.form)) { _ in openReport(inspection.id) }
                 .padding(.horizontal, -Lupe.margin)
                 .padding(.top, 6)
         } else {

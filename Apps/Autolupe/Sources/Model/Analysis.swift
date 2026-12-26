@@ -18,9 +18,12 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
         var spotY = 0.0
         /// Arbeit, die der Betrag bezahlt; leer, wenn die Antwort sie nicht nennt.
         var work = ""
+        /// Bauteil und Seite am Auto; leer bei älteren Antworten.
+        var part = ""
+        var side = ""
 
         enum CodingKeys: String, CodingKey {
-            case location, kind, severity, confidence, reason, photo, work
+            case location, kind, severity, confidence, reason, photo, work, part, side
             case spotX = "spot_x"
             case spotY = "spot_y"
             case sellerQuestion = "seller_question"
@@ -30,7 +33,7 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
 
         init(location: String, kind: String, severity: String, confidence: String, reason: String,
              sellerQuestion: String, discountLow: Double, discountHigh: Double, photo: Int = 0, spotX: Double = 0, spotY: Double = 0,
-             work: String = "") {
+             work: String = "", part: String = "", side: String = "") {
             self.location = location
             self.kind = kind
             self.severity = severity
@@ -43,6 +46,8 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
             self.spotX = spotX
             self.spotY = spotY
             self.work = work
+            self.part = part
+            self.side = side
         }
 
         init(from decoder: Decoder) throws {
@@ -59,6 +64,8 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
             spotX = (try? c.decode(Double.self, forKey: .spotX)) ?? 0
             spotY = (try? c.decode(Double.self, forKey: .spotY)) ?? 0
             work = (try? c.decode(String.self, forKey: .work)) ?? ""
+            part = (try? c.decode(String.self, forKey: .part)) ?? ""
+            side = (try? c.decode(String.self, forKey: .side)) ?? ""
         }
     }
 
@@ -156,7 +163,9 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
                 photoIndex: hasSpot ? item.photo - 1 : nil,
                 spotX: hasSpot ? item.spotX : nil,
                 spotY: hasSpot ? item.spotY : nil,
-                work: item.work.trimmed.isEmpty ? nil : item.work
+                work: item.work.trimmed.isEmpty ? nil : item.work,
+                part: CarPart(rawValue: item.part)?.rawValue,
+                side: CarSide(rawValue: item.side)?.rawValue
             )
         }
     }

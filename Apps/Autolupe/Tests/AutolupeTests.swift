@@ -1296,15 +1296,92 @@ final class AutolupeTests: XCTestCase {
         XCTAssertEqual(items[0].price, Fmt.euroRange(200, 400))
     }
 
+    // MARK: Punkt am Bauteil
+
+    private func placed(_ station: StationID, part: String?, side: String? = nil, kind: String = "dent", x: Double? = nil) -> Finding {
+        var result = finding(station, .major, "high", 100, 200)
+        result.kind = kind
+        result.part = part
+        result.side = side
+        result.photoIndex = x == nil ? nil : 0
+        result.spotX = x
+        result.spotY = x == nil ? nil : 0.5
+        return result
+    }
+
+    private func place(_ finding: Finding, _ form: CarForm = .compact) -> CGPoint {
+        FindingPlaces.map([finding], form: form)[finding.id] ?? .zero
+    }
+
+    func testPointSitsOnThePartNotOnTheStation() {
+        let bumper = place(placed(.fenderFR, part: "front_bumper"))
+        XCTAssertLessThan(bumper.y, 14, "Stoßfänger liegt ganz vorn")
+        XCTAssertGreaterThan(bumper.x, 70, "die Station kennt die Seite")
+        XCTAssertLessThan(place(placed(.fenderFL, part: "front_bumper", side: "right")).x, 30, "die Seite der Station geht vor")
+        let screen = place(placed(.front, part: "windscreen", side: "left", kind: "glass"))
+        XCTAssertLessThan(screen.x, 50)
+        for form in CarForm.allCases {
+            let scaled = CGAffineTransform(translationX: -50, y: 0).concatenating(CGAffineTransform(scaleX: 1200 / 231.6, y: 1200 / 220))
+                .concatenating(CGAffineTransform(translationX: 308, y: 0))
+            for side in ["left", "right", nil] {
+                let onScreen = place(placed(.front, part: "windscreen", side: side), form).applying(scaled)
+                XCTAssertTrue(form.drawing.glass.contains(onScreen), "\(form) Frontscheibe")
+                let onRear = place(placed(.rear, part: "rear_window", side: side), form).applying(scaled)
+                XCTAssertTrue(form.drawing.glass.contains(onRear), "\(form) Heckscheibe")
+            }
+            for part in CarPart.allCases where part != .mirror {
+                for side in ["left", "right"] {
+                    let point = place(placed(.tires, part: part.rawValue, side: side), form).applying(scaled)
+                    XCTAssertTrue(form.drawing.body.contains(point), "\(form) \(part) \(side)")
+                }
+            }
+        }
+    }
+
+    /// Ältere Berichte und Antworten ohne Bauteil: Art und Station, sonst die Station selbst.
+    func testPointWithoutPartFallsBackToTheStation() {
+        XCTAssertEqual(place(placed(.fenderFR, part: nil)), StationID.fenderFR.mapPoint)
+        XCTAssertEqual(place(placed(.engine, part: "other")), StationID.engine.mapPoint)
+        XCTAssertEqual(place(placed(.front, part: "headlight")), StationID.front.mapPoint, "ohne Seite wird nicht geraten")
+        XCTAssertEqual(place(placed(.front, part: nil, kind: "glass")), place(placed(.front, part: "windscreen")))
+        let twice = [placed(.fenderFR, part: nil), placed(.fenderFR, part: nil)]
+        let places = FindingPlaces.map(twice, form: .compact)
+        XCTAssertNotEqual(places[twice[0].id], places[twice[1].id])
+    }
+
+    func testTwoFindingsOnOnePartKeepTheOrderOfThePhoto() throws {
+        let front = placed(.sideR, part: "rear_door", x: 0.7)
+        let back = placed(.sideR, part: "rear_door", x: 0.2)
+        let right = FindingPlaces.map([back, front], form: .wagon)
+        XCTAssertLessThan(try XCTUnwrap(right[front.id]).y, try XCTUnwrap(right[back.id]).y, "rechte Seite: rechts im Bild ist vorn")
+        let first = placed(.sideL, part: "rear_door", x: 0.2)
+        let second = placed(.sideL, part: "rear_door", x: 0.7)
+        let left = FindingPlaces.map([second, first], form: .wagon)
+        XCTAssertLessThan(try XCTUnwrap(left[first.id]).y, try XCTUnwrap(left[second.id]).y, "linke Seite: links im Bild ist vorn")
+    }
+
+    func testPartAndSideAreOptionalInTheAnswer() throws {
+        let old = #"{"findings":[{"location":"Delle","kind":"dent","severity":"major","confidence":"high","discount_low":1,"discount_high":2}]}"#
+        let plain = try JSONDecoder().decode(StationAnalysis.self, from: Data(old.utf8)).findings(for: .sideR)[0]
+        XCTAssertNil(plain.part)
+        XCTAssertNil(plain.side)
+        let new = #"{"findings":[{"location":"Riss","kind":"crack","severity":"major","confidence":"high","part":"front_bumper","side":"right"},{"part":"other","side":"center"}]}"#
+        let found = try JSONDecoder().decode(StationAnalysis.self, from: Data(new.utf8)).findings(for: .front)
+        XCTAssertEqual(CarPart.of(found[0]), .frontBumper)
+        XCTAssertEqual(found[0].side, "right")
+        XCTAssertNil(found[1].part)
+        XCTAssertNil(found[1].side)
+    }
+
     /// Das Auto ist kleiner als die Fläche: Kein Foto verdeckt eine Fundstelle, kein Foto liegt auf der Linie des anderen.
     func testExampleLensesKeepTheirSpotsVisible() {
         for width: CGFloat in [375, 393, 440] {
             let area = CGSize(width: width, height: 398)
             for example in DemoData.examples(now: fixedNow) {
-                let items = LensItem.items(example.inspection(started: fixedNow)) { _ in nil }
+                let items = LensItem.items(example.inspection(started: fixedNow), form: example.car.form) { _ in nil }
                 let lens: CGFloat = items.count == 1 ? 128 : 104
                 let slots = LensLayout.slots(items.map { (id: $0.id, map: $0.map) }, area: area, lens: lens, below: 23, edge: 26, car: 350,
-                                             carTop: 48)
+                                             carTop: LensLayout.carTop(items.map(\.map), space: 48))
                 XCTAssertEqual(slots.count, items.count)
                 for slot in slots {
                     XCTAssertEqual(slot.isLeft, slot.center.x < width / 2)

@@ -116,23 +116,20 @@ struct LensItem: Identifiable {
     let image: UIImage?
     let spot: CGPoint?
     var zoom: CGFloat = 3
-    /// Stelle im Raster der Stationen.
+    /// Stelle auf dem Bauteil im Raster der Stationen.
     let map: CGPoint
     let name: String
     /// „200–400 €“; `nil`, wenn der Fund keinen Betrag hat.
     let price: String?
 
-    /// Alle zählenden Funde eines Rundgangs, der wichtigste zuerst. Ein zweiter Fund an derselben Station rückt nach hinten,
-    /// sonst lägen beide Punkte aufeinander.
-    static func items(_ inspection: Inspection, image: (Finding) -> UIImage?) -> [LensItem] {
-        var used: [StationID: Int] = [:]
-        return inspection.counted.map { finding in
-            let nth = used[finding.station, default: 0]
-            used[finding.station] = nth + 1
-            var map = finding.station.mapPoint
-            map.y = map.y < 150 ? min(map.y + CGFloat(nth) * 27, 214) : max(map.y - CGFloat(nth) * 27, 6)
-            return LensItem(id: finding.id, image: image(finding), spot: finding.spot, zoom: finding.lensZoom, map: map, name: finding.kindTitle,
-                            price: finding.discountHigh > 0 ? finding.amountText : nil)
+    /// Alle zählenden Funde eines Rundgangs, der wichtigste zuerst. Der Punkt sitzt auf dem Bauteil (`FindingPlaces`).
+    static func items(_ inspection: Inspection, form: CarForm = .compact, image: (Finding) -> UIImage?) -> [LensItem] {
+        let counted = inspection.counted
+        let places = FindingPlaces.map(counted, form: form)
+        return counted.map { finding in
+            LensItem(id: finding.id, image: image(finding), spot: finding.spot, zoom: finding.lensZoom,
+                     map: places[finding.id] ?? finding.station.mapPoint, name: finding.kindTitle,
+                     price: finding.discountHigh > 0 ? finding.amountText : nil)
         }
     }
 }
@@ -149,6 +146,12 @@ enum LensLayout {
     }
 
     static let perSide = 2
+
+    /// Liegen die Funde eher vorn, ist oben Luft, sonst unten.
+    static func carTop(_ spots: [CGPoint], space: CGFloat) -> CGFloat {
+        let front = spots.filter { $0.y < 110 }.count
+        return front * 2 >= spots.count ? space : 0
+    }
 
     /// - Parameters:
     ///   - area: Fläche; das Auto steht waagerecht in der Mitte.
@@ -287,7 +290,7 @@ struct LensView: View {
     }
 }
 
-/// Preisschild auf dem Rand eines Fotos; wächst mit der Schriftgröße, so weit das Bild es zulässt.
+/// Schild auf dem Rand eines Fotos (Betrag oder Name des Funds); wächst mit der Schriftgröße, so weit das Bild es zulässt.
 struct PriceTag: View {
     let text: String
     var isLarge = false
@@ -306,7 +309,8 @@ struct PriceTag: View {
     }
 }
 
-/// Das Auto mit seinen Funden: große Fotos daneben, eine Linie zur Stelle, Preis am Foto. Antippen führt zum Fund.
+/// Das Auto mit seinen Funden: große Fotos daneben, eine Linie zur Stelle, am Foto der Name. Ein Betrag steht hier nicht: Er wäre die
+/// Reparatur, die große Zahl darunter aber der Spielraum beim Preis. Antippen führt zum Bericht.
 struct FindingsCar: View {
     let paint: CarPaint?
     var form: CarForm = .compact
@@ -316,16 +320,12 @@ struct FindingsCar: View {
     private static let car: CGFloat = 350
     /// Luft über (oder unter) dem Auto, damit ein Foto über seiner Fundstelle Platz hat.
     private static let space: CGFloat = 48
-    /// Preisschild unter dem Foto samt Rand des nächsten.
+    /// Schild unter dem Foto samt Rand des nächsten.
     private static let below: CGFloat = 23
     private var height: CGFloat { Self.car + Self.space }
     /// Ein einzelner Fund bekommt das größte Foto.
     private var lens: CGFloat { items.count == 1 ? 128 : 104 }
-    /// Liegen die Funde eher vorn, ist oben Luft, sonst unten.
-    private var carTop: CGFloat {
-        let front = items.filter { $0.map.y < 110 }.count
-        return front * 2 >= items.count ? Self.space : 0
-    }
+    private var carTop: CGFloat { LensLayout.carTop(items.map(\.map), space: Self.space) }
 
     var body: some View {
         VStack(spacing: 6) {
@@ -368,10 +368,8 @@ struct FindingsCar: View {
             onTap(item.id)
         } label: {
             LensView(image: item.image, spot: item.spot, size: lens, zoom: item.zoom)
-                // Das Schild schließt außen mit dem Seitenrand ab; lange Beträge wachsen zum Auto hin.
-                .overlay(alignment: isLeft ? .bottomLeading : .bottomTrailing) {
-                    if let price = item.price { PriceTag(text: price).offset(y: 11) }
-                }
+                // Das Schild schließt außen mit dem Seitenrand ab; lange Namen wachsen zum Auto hin.
+                .overlay(alignment: isLeft ? .bottomLeading : .bottomTrailing) { PriceTag(text: item.name).offset(y: 11) }
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

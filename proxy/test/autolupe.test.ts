@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recipe, finalize, FINDING_KINDS, SEVERITIES, MAX_DISCOUNT, answerLanguage, odometerTolerance, PAINT_COLORS } from "../src/recipes/autolupe.ts";
+import { recipe, finalize, FINDING_KINDS, SEVERITIES, MAX_DISCOUNT, answerLanguage, odometerTolerance, PAINT_COLORS, PARTS, SIDES } from "../src/recipes/autolupe.ts";
 import { cleanContext } from "../src/index.ts";
 
 test("autolupe: context from the app survives cleaning and reaches the prompt", () => {
@@ -150,6 +150,20 @@ test("autolupe: paint colour is one the app can draw, otherwise unknown", () => 
   assert.equal(paint({ paint_color: "petrol" }), "unknown");
   assert.equal(paint({}), "unknown");
   assert.equal(paint({ is_vehicle: false, paint_color: "red" }), "unknown");
+});
+
+test("autolupe: part and side place the point, unknown values never reach the app", () => {
+  const item = (recipe.schema as any).properties.findings.items;
+  assert.deepEqual(item.properties.part.enum, [...PARTS]);
+  assert.deepEqual(item.properties.side.enum, [...SIDES]);
+  assert.ok(item.required.includes("part") && item.required.includes("side"));
+  const base = { location: "Crack", kind: "crack", severity: "major", confidence: "high", reason: "", seller_question: "", discount_low: 100, discount_high: 200 };
+  const out = finalize({
+    is_vehicle: true, findings: [{ ...base, part: "front_bumper", side: "right" }, { ...base, part: "spoiler", side: "driver" }, base],
+  }) as any;
+  assert.deepEqual(out.findings.map((f: any) => [f.part, f.side]), [["front_bumper", "right"], ["other", "unknown"], ["other", "unknown"]]);
+  assert.match(recipe.system("de"), /as seen from the driver's seat/);
+  assert.match(recipe.system("de"), /Never guess a side/);
 });
 
 test("autolupe: prompt never lets a photo measure tread in millimetres", () => {

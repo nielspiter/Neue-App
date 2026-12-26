@@ -380,6 +380,7 @@
 "kind.interior_wear" = "Interior";
 "kind.odometer" = "Conta-quilómetros";
 "kind.structure" = "Carroçaria";
+"kind.crack" = "Fissura";
 "kind.other" = "Constatação";
 "tread.title" = "Pneus: pouco piso";
 "tread.veryLow" = "O piso parece muito baixo. Meça-o antes de conduzir.";

@@ -380,6 +380,7 @@
 "kind.interior_wear" = "Interieur";
 "kind.odometer" = "Kilometerteller";
 "kind.structure" = "Carrosserie";
+"kind.crack" = "Scheur";
 "kind.other" = "Bevinding";
 "tread.title" = "Banden: weinig profiel";
 "tread.veryLow" = "Het profiel lijkt erg laag. Meet het na voor je rijdt.";

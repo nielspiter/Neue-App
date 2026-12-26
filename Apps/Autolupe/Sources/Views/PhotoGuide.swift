@@ -93,7 +93,9 @@ struct StationPicture: View {
         context.fill(layer.path, with: .color(fill))
         guard layer.style != .plain else { return }
         let style = StrokeStyle(lineWidth: layer.style == .strong ? 1.7 : 1, lineCap: .round, lineJoin: .round)
-        context.stroke(layer.path, with: .color(colors.ink), style: style)
+        // Im Dunkeln bekäme der Reifen sonst einen hellen Ring.
+        let outline = isDark && layer.role == .tyre ? color(.dark, colors, isDark: true) : colors.ink
+        context.stroke(layer.path, with: .color(outline), style: style)
     }
 
     private static func lineWidth(_ role: StationLayer.Role) -> CGFloat {

@@ -141,6 +141,9 @@ struct Finding: Codable, Identifiable, Hashable, Sendable {
     var spotY: Double?
     /// Arbeit, die der Betrag bezahlt („Ausbeulen ohne Lackieren“). Freiwillig wie die Fundstelle.
     var work: String?
+    /// Bauteil (`CarPart`) und Seite am Auto (`CarSide`), wie die Auswertung sie nennt. Freiwillig wie die Fundstelle.
+    var part: String?
+    var side: String?
 
     /// Ungefähre Fundstelle; `nil`, wenn unbekannt oder außerhalb des Bildes.
     var spot: CGPoint? {

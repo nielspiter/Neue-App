@@ -97,7 +97,7 @@ struct ReportsView: View {
     }
 
     private func items(_ col: Column) -> [LensItem] {
-        LensItem.items(col.inspection) { store.image(of: $0, in: col.inspection) }
+        LensItem.items(col.inspection, form: col.car.form) { store.image(of: $0, in: col.inspection) }
     }
 
     /// Stellplätze nebeneinander, mit Linien dazwischen. Jede Zeile hat in allen Spalten dieselbe Höhe.

@@ -380,6 +380,7 @@
 "kind.interior_wear" = "Wnętrze";
 "kind.odometer" = "Licznik";
 "kind.structure" = "Nadwozie";
+"kind.crack" = "Pęknięcie";
 "kind.other" = "Usterka";
 "tread.title" = "Opony: niski bieżnik";
 "tread.veryLow" = "Bieżnik wygląda na bardzo niski. Zmierz go przed jazdą.";

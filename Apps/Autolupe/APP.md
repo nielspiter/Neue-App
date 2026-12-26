@@ -33,13 +33,16 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
 
 ## Stand 25.12.2026: Umbau nach dem Meisterentwurf
 
-- **Zeichen der App:** das Auto von oben in der Lackfarbe des geprüften Wagens, daneben runde Fotos der Funde mit Linie zur Stelle und Betrag.
+- **Zeichen der App:** das Auto von oben in der Lackfarbe des geprüften Wagens, daneben runde Fotos der Funde mit Linie zum Bauteil und Namen.
   Die Farbe kommt vom ersten Außenfoto oder aus dem Formular; ohne Angabe bleibt das Auto neutral silbern.
   Seit 25.12. abends eine Vektorzeichnung (`Sources/Style/CarShape.swift`) statt des gerechneten 3D-Bildes, in drei Formen:
   Kompaktwagen, Kombi, SUV. Die Form kommt aus dem Namen im Inserat (`CarForm.detect`), sonst Kompaktwagen.
 - **Zustimmung:** eigene Seite ohne Symbolkreise (`ConsentView`), Wortlaut aus dem Kern; dieser fragt weiter selbst, falls etwas offen bleibt.
-- **Garage (Runde „auf 8“):** Auto und Fotos größer, nur Beträge am Bild; das Urteil steht direkt über der Spanne. „3 Funde · 10 Stellen ohne Fund“
-  und der Hinweis „Beispiel mit nachgestelltem Bild“ stehen im Bericht gleich unter dem Urteil.
+- **Garage:** Am Foto steht der Name des Funds („Riss“), ein Betrag nur einmal: groß darunter als Spielraum beim Preis.
+- **Punkt am Bauteil (26.12.):** `Sources/Model/CarPart.swift` setzt den Punkt auf das Bauteil aus der Auswertung (`part`, `side`, Rezept
+  Fassung 5). Fehlen die Felder (ältere Berichte), gelten Art und Station, sonst die Station. Die Seite wird nie geraten.
+- **Bericht:** kein Vorspann über den Funden. „Beispiel. Von der KI geschätzt. Kein Gutachten.“ steht in einer Zeile bei der Summe,
+  „11 Stellen ohne Fund“ in der Zeile zum Rundgang.
 - **Rundgang:** großes gezeichnetes Beispielbild je Station in der Lackfarbe (`StationPicture`, Pfade in `Sources/Style/StationShape.swift`).
 - **Vergleich und Bezahlseite:** am Auto nur rote Punkte, die Fotos als Reihe darunter.
 - **Aussehen:** Systemschrift (San Francisco), weißer Grund, Grün für Knöpfe, Rot nur für Funde. Alle Werte in `Sources/Style/Stil.swift`.

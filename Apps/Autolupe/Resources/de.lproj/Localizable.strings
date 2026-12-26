@@ -380,6 +380,7 @@
 "kind.interior_wear" = "Innenraum";
 "kind.odometer" = "Tacho";
 "kind.structure" = "Karosserie";
+"kind.crack" = "Riss";
 "kind.other" = "Fund";
 "tread.title" = "Reifen: wenig Profil";
 "tread.veryLow" = "Das Profil sieht sehr niedrig aus. Bitte vor der Fahrt nachmessen.";

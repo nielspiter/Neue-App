@@ -36,12 +36,24 @@ enum DemoData {
 
         private var kind: String {
             switch self {
-            case .golfCrack: return "other"
+            case .golfCrack: return "crack"
             case .astraGlass: return "glass"
             case .octaviaDent: return "dent"
             case .golfScuffs, .octaviaScratch: return "scratch"
             }
         }
+
+        /// Bauteil, auf dem der Punkt am Auto sitzt.
+        private var part: CarPart {
+            switch self {
+            case .golfCrack, .golfScuffs: return .frontBumper
+            case .astraGlass: return .windscreen
+            case .octaviaDent, .octaviaScratch: return .rearDoor
+            }
+        }
+
+        /// Der Steinschlag liegt vor dem Lenkrad, also links; das Lenkrad ist auf dem Bild zu sehen.
+        private var side: CarSide { self == .astraGlass ? .left : .right }
 
         private var severity: Severity {
             switch self {
@@ -81,7 +93,7 @@ enum DemoData {
             StationAnalysis.Item(location: T("demo.\(text).t"), kind: kind, severity: severity.rawValue, confidence: "high",
                                  reason: T("demo.\(text).r"), sellerQuestion: T("demo.\(text).q"),
                                  discountLow: range.low, discountHigh: range.high, photo: 1, spotX: spot.x, spotY: spot.y,
-                                 work: work)
+                                 work: work, part: part.rawValue, side: side.rawValue)
         }
 
         var finding: Finding {

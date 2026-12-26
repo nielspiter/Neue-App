@@ -397,7 +397,7 @@ private struct ExampleParking: View {
             let inspection = example.inspection(started: CoreClock.now)
             let images = Dictionary(zip(inspection.findings.map(\.id), example.samples.map { SamplePhoto.named($0.photo) }), uniquingKeysWith: { a, _ in a })
             return Bay(id: example.car.name, name: example.car.shortName, paint: example.car.paint, form: example.car.form,
-                       items: LensItem.items(inspection) { images[$0.id] ?? nil }, sums: CarSums(inspection, example.car))
+                       items: LensItem.items(inspection, form: example.car.form) { images[$0.id] ?? nil }, sums: CarSums(inspection, example.car))
         }
     }
 

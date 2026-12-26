@@ -260,7 +260,7 @@ extension Finding {
     var kindTitle: String { T("kind.\(Finding.kinds.contains(kind) ? kind : "other")") }
 
     /// Arten aus dem Rezept der Auswertung.
-    static let kinds = ["paint", "panel_gap", "dent", "scratch", "rust", "glass", "light", "tire", "brake", "leak", "warning_light",
+    static let kinds = ["paint", "panel_gap", "dent", "scratch", "rust", "crack", "glass", "light", "tire", "brake", "leak", "warning_light",
                         "interior_wear", "odometer", "structure", "other"]
 
     /// Zweite Zeile im Bericht: beim Reifen immer der Hinweis zum Nachmessen, sonst was der Betrag bezahlt, sonst die Begründung.
@@ -269,10 +269,10 @@ extension Finding {
         return work ?? reason
     }
 
-    /// „Kotflügel vorn rechts · recht sicher“
+    /// „Station 2 · recht sicher“. Der Ort steht im Titel; der Name der Station nennt manchmal ein anderes Bauteil.
     var placeText: String {
         let sure = confidence.title
-        return station.title + " · " + sure.prefix(1).lowercased() + sure.dropFirst()
+        return T("report.station", station.number) + " · " + sure.prefix(1).lowercased() + sure.dropFirst()
     }
 
     /// Vergrößerung im runden Foto: Ein Reifen braucht seine Ränder, sonst sieht man nur Gummi.

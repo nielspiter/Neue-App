@@ -77,6 +77,8 @@ private struct WelcomeScene: View {
             let center = CGPoint(x: 95 * k, y: 16 * k + height / 2)
             let focus = CGPoint(x: min(proxy.size.width - 22 - Self.lens * k / 2, 264 * k + (1 - k) * 80), y: 259 * k)
             let sample = DemoData.Sample.golfCrack
+            let finding = sample.finding
+            let map = FindingPlaces.map([finding], form: .compact)[finding.id] ?? sample.station.mapPoint
             // Das Auto läuft aus, bevor die Zeilen unter der Lupe beginnen: So steht keine Schrift auf der Autokante.
             let captionTop = focus.y + Self.lens * k / 2 + 36
             let fadeEnd = min(0.88, captionTop / max(1, proxy.size.height))
@@ -86,8 +88,9 @@ private struct WelcomeScene: View {
                         LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: fadeEnd - 0.2), .init(color: .clear, location: fadeEnd)],
                                        startPoint: .top, endPoint: .bottom)
                     }
-                Pointer(from: focus, to: CarPlace.point(sample.station.mapPoint, center: center, height: height), radius: Self.lens * k / 2 + 6)
-                LensView(image: SamplePhoto.named(sample.photo), spot: sample.spot, size: Self.lens * k)
+                Pointer(from: focus, to: CarPlace.point(map, center: center, height: height), radius: Self.lens * k / 2 + 6)
+                // Weniger vergrößert als am kleinen Foto, sonst würde das große Bild weich.
+                LensView(image: SamplePhoto.named(sample.photo), spot: sample.spot, size: Self.lens * k, zoom: 1.9)
                     .overlay(alignment: .bottom) {
                         PriceTag(text: Fmt.euroRange(sample.item.discountLow, sample.item.discountHigh), isLarge: true).offset(y: 12)
                     }

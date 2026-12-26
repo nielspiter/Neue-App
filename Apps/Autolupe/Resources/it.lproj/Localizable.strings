@@ -380,6 +380,7 @@
 "kind.interior_wear" = "Interni";
 "kind.odometer" = "Contachilometri";
 "kind.structure" = "Scocca";
+"kind.crack" = "Crepa";
 "kind.other" = "Rilievo";
 "tread.title" = "Pneumatici: poco battistrada";
 "tread.veryLow" = "Il battistrada sembra molto basso. Misuralo prima di guidare.";

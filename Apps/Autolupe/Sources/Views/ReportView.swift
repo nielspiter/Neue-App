@@ -99,15 +99,12 @@ struct ReportView: View {
     private func content(_ inspection: Inspection, _ car: Car) -> some View {
         let sums = CarSums(inspection, car)
         return VStack(alignment: .leading, spacing: 0) {
-            if inspection.hasSample, isLarge || !sums.hasRange { SampleTag().padding(.bottom, 6) }
+            if inspection.hasSample, !sums.hasRange { SampleTag().padding(.bottom, 6) }
             TitleText(text: T(Rules.verdict(inspection, listedKm: car.mileageKm).key))
             if isLarge {
-                amounts(sums).padding(.top, 14)
+                amounts(sums, isSample: inspection.hasSample).padding(.top, 14)
                 questionsButton(inspection).padding(.top, 18)
-                basis.padding(.top, 10)
-                counts(inspection).padding(.top, 14)
-            } else {
-                counts(inspection).padding(.top, 4)
+                basis(isSample: inspection.hasSample && sums.hasRange).padding(.top, 10)
             }
             issues(inspection, car)
             if inspection.counted.isEmpty {
@@ -124,11 +121,7 @@ struct ReportView: View {
                     Rectangle().fill(Lupe.fg).frame(height: 2).accessibilityHidden(true)
                         .padding(.top, 8)
                 }
-                amounts(sums).padding(.top, 12)
-                    .overlay(alignment: .topTrailing) {
-                        // Neben der Summe: Dort zählt am meisten, dass sie nur ein Beispiel ist.
-                        if inspection.hasSample, sums.hasRange { SampleTag().padding(.top, 28) }
-                    }
+                amounts(sums, isSample: inspection.hasSample).padding(.top, 12)
             }
             stations(inspection).padding(.top, 14)
             openStations(inspection)
@@ -136,17 +129,6 @@ struct ReportView: View {
             footer(inspection, car)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// „3 Funde · 10 Stellen ohne Fund“; bei Beispielen gleich darunter, dass die Bilder nachgestellt sind.
-    private func counts(_ inspection: Inspection) -> some View {
-        let parts = [inspection.remarkCount > 0 ? Fmt.findings(inspection.remarkCount) : nil, Fmt.clear(inspection.clearCount)]
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(parts.compactMap { $0 }.joined(separator: " · ")).lupe(.body)
-            if inspection.hasSample { Text(T("demo.note")).lupe(.note) }
-        }
-        .foregroundStyle(Lupe.mute)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func questionsButton(_ inspection: Inspection) -> some View {
@@ -170,7 +152,7 @@ struct ReportView: View {
     }
 
     @ViewBuilder
-    private func amounts(_ sums: CarSums) -> some View {
+    private func amounts(_ sums: CarSums, isSample: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if sums.hasRange {
                 AmountBlock(text: sums.rangeText, caption: T("report.range"))
@@ -183,14 +165,16 @@ struct ReportView: View {
                 Text(T("reports.row.price") + " " + asking).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)
             }
             // Woher die Beträge kommen, steht gleich bei ihnen; bei großer Schrift unter dem Knopf.
-            if !isLarge { basis }
+            if !isLarge { basis(isSample: isSample && sums.hasRange) }
         }
-        // Volle Breite: Das Schild „Beispiel“ daneben rückte sonst über die Summe.
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var basis: some View {
-        Text(T("report.basis")).lupe(.note).foregroundStyle(Lupe.mute)
+    /// Woher die Beträge kommen, bei Beispielen mit „Beispiel“ davor: ein Hinweis in einer Zeile statt zweier.
+    private func basis(isSample: Bool) -> some View {
+        let source = Text(T("report.basis"))
+        let line: Text = isSample ? Text(T("demo.tag") + ". ").fontWeight(.semibold).foregroundStyle(Lupe.fg) + source : source
+        return line.lupe(.note).foregroundStyle(Lupe.mute)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -224,7 +208,7 @@ struct ReportView: View {
 
     // MARK: Stationen
 
-    /// „Rundgang, 12 von 12 fertig“. Ein Tipp zeigt alle zwölf; von dort lässt sich jede neu fotografieren.
+    /// „11 Stellen ohne Fund, 12 von 12 fertig“. Ein Tipp zeigt alle zwölf; von dort lässt sich jede neu fotografieren.
     private func stations(_ inspection: Inspection) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             LupeRule()
@@ -234,7 +218,7 @@ struct ReportView: View {
             } label: {
                 HStack(spacing: 10) {
                     LupeStack(spacing: 4) {
-                        Text(T("ms.walk")).font(.body).foregroundStyle(Lupe.fg)
+                        Text(Fmt.clear(inspection.clearCount)).font(.body).foregroundStyle(Lupe.fg)
                         LupeSpacer()
                         Text(T("walk.done", inspection.doneCount)).font(.body.monospacedDigit()).foregroundStyle(Lupe.mute)
                     }
@@ -365,9 +349,9 @@ private struct FindingSheet: View {
                     if let image = store.image(of: finding, in: inspection) {
                         SpotPhoto(image: image, marks: marks(finding), selected: finding.id)
                             .frame(height: 320)
-                            .overlay(alignment: .bottomLeading) {
+                            .overlay(alignment: .topLeading) {
                                 if inspection.record(finding.station).isDemo {
-                                    SampleTag().padding(.leading, Lupe.margin).padding(.bottom, 12)
+                                    SampleTag().padding(.leading, Lupe.margin).padding(.top, 24)
                                 }
                             }
                     } else {

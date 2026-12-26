@@ -380,6 +380,7 @@
 "kind.interior_wear" = "Interior";
 "kind.odometer" = "Cuentakilómetros";
 "kind.structure" = "Carrocería";
+"kind.crack" = "Grieta";
 "kind.other" = "Hallazgo";
 "tread.title" = "Neumáticos: poco dibujo";
 "tread.veryLow" = "El dibujo parece muy bajo. Mídelo antes de conducir.";
