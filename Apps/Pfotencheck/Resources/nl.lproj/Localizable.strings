@@ -162,6 +162,7 @@
 "urgency.watch.advice" = "Op de foto is geen alarmsignaal te zien. Verandert het of lijkt je dier ziek, ga dan naar de dierenarts.";
 "result.seen" = "Dit is te zien";
 "result.now" = "Dit doe je nu";
+"result.why" = "Waarom naar de dierenarts";
 "result.care" = "Dit kun je doen";
 "result.warning" = "Direct naar de dierenarts als";
 "result.raised" = "Door jouw antwoorden is dit dringender dan de foto alleen doet vermoeden.";
@@ -213,6 +214,7 @@
 "home.noPet.title" = "Nog geen dier";
 "home.noPet.body" = "Voeg je dier toe om te beginnen.";
 "next.vet.done" = "Bij de dierenarts geweest";
+"next.vet.still" = "Een bezoek aan de dierenarts blijft aanbevolen, ook als het er beter uitziet.";
 "next.follow" = "Tijd voor de controlefoto";
 "next.round.d" = "Nu aan de beurt: %@. Zo zie je veranderingen vroeg.";
 "next.round.action" = "Bekijk: %@";
@@ -410,6 +412,7 @@
 "kern.settings.freeLeft" = "Gratis fotochecks over";
 "kern.settings.delete.message" = "Dieren, dossiers, foto’s, notities, het nummer van je dierenarts en instellingen worden van deze iPhone verwijderd. Je abonnement loopt door.";
 "welcome.example" = "Voorbeeld";
+"welcome.example.paw" = "Voorbeeld: onderkant van de poot";
 "welcome.note" = "Een inschatting, geen diagnose.";
 "q.welcome.sub" = "Wijs de plek op je dier aan. Je leest wat er te zien is en hoe snel je naar de dierenarts moet.";
 "pet.photo.title" = "Een foto van %@";
@@ -486,7 +489,7 @@
 "paywall.example.dog" = "Voorbeeld: Bello, poot";
 "paywall.example.eye" = "Voorbeeld: Bello, oog";
 "demo.h.ear" = "Schoon vanbinnen, niets bijzonders";
-"demo.h.paw2" = "Bijna genezen, maar nog licht rood";
+"demo.h.paw2" = "Onderkant van de poot bijna genezen, maar nog licht rood";
 "demo.paw2.seen" = "De huid tussen de voetkussens is nog maar licht rood.";
 "demo.paw2.wound" = "Geen open wond te zien.";
 "demo.paw2.reason" = "Na meer dan een week is de roodheid er nog. Laat een dierenarts ernaar kijken.";

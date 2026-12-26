@@ -162,6 +162,7 @@
 "urgency.watch.advice" = "The photo shows no warning sign. If it changes or your pet seems ill, see a vet.";
 "result.seen" = "What the photo shows";
 "result.now" = "What to do now";
+"result.why" = "Why see a vet";
 "result.care" = "What you can do";
 "result.warning" = "See a vet immediately if";
 "result.raised" = "Because of what you told us, this is more urgent than the photo alone suggests.";
@@ -213,6 +214,7 @@
 "home.noPet.title" = "No pet yet";
 "home.noPet.body" = "Add your pet to get started.";
 "next.vet.done" = "Seen by the vet";
+"next.vet.still" = "A vet visit is still advised, even if it looks better.";
 "next.follow" = "Time for the follow-up photo";
 "next.round.d" = "Up next: %@. That way you spot changes early.";
 "next.round.action" = "Look at: %@";
@@ -410,6 +412,7 @@
 "kern.settings.freeLeft" = "Free photo checks left";
 "kern.settings.delete.message" = "Pets, records, photos, notes, your vet’s number and settings are deleted from this iPhone. Your subscription continues.";
 "welcome.example" = "Example";
+"welcome.example.paw" = "Example: underside of the paw";
 "welcome.note" = "An estimate, not a diagnosis.";
 "q.welcome.sub" = "Point to the spot on your pet. You learn what is visible and how soon to see a vet.";
 "pet.photo.title" = "A photo of %@";
@@ -486,7 +489,7 @@
 "paywall.example.dog" = "Example: Bello, paw";
 "paywall.example.eye" = "Example: Bello, eye";
 "demo.h.ear" = "Clean inside, nothing unusual";
-"demo.h.paw2" = "Almost healed, but still slightly red";
+"demo.h.paw2" = "Underside of the paw almost healed, but still slightly red";
 "demo.paw2.seen" = "The skin between the pads is now only slightly red.";
 "demo.paw2.wound" = "No open wound visible.";
 "demo.paw2.reason" = "The redness is still there after more than a week. A vet should look at it.";

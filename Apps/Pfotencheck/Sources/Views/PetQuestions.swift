@@ -183,7 +183,7 @@ struct PetQuestions: View {
     @ViewBuilder
     private var checkupPage: some View {
         title(T("q.checkup.title"), T("q.checkup.sub"))
-        if let look { chosenOnAnimal(look) }
+        if let look { calmHead(look) }
         rows(["lt6", "lt12", "gt12", "unknown"].map { WordOption(id: $0, title: T("q.checkup.\($0)")) }, step: .checkup)
         // Der Preis steht schon hier, nicht erst nach den Fragen.
         if !core.purchases.hasAccess {
@@ -192,12 +192,16 @@ struct PetQuestions: View {
         }
     }
 
-    /// Das Tier von eben mit dem Ring an den Stellen, auf die man achten will.
-    private func chosenOnAnimal(_ look: PetLook) -> some View {
-        let chosen = Set(answers.list("concerns"))
-        return ConcernMap(look: look, areas: ConcernMap.areas(look.anchors).filter { chosen.contains($0.rawValue) }, species: species,
-                          chosen: chosen, top: 14, prefersHead: true, onToggle: { _ in })
-            .frame(height: 200)
+    /// Das Tier von eben ohne Marken: Hier geht es um den Termin, nicht um eine Stelle.
+    private func calmHead(_ look: PetLook) -> some View {
+        GeometryReader { geo in
+            let side: CGFloat = 86
+            let box = CGRect(x: side, y: 14, width: geo.size.width - side * 2, height: geo.size.height - 20)
+            let close = look.isCutout ? PhotoStage.closeUp(look.anchors, in: box) : nil
+            let stage = close ?? PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
+            PetPhoto(look: look, stage: stage, fadesBelow: close != nil)
+        }
+        .frame(height: 200)
             .overlay(alignment: .bottomTrailing) {
                 Text(T("welcome.example")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
             }
@@ -356,10 +360,6 @@ struct ConcernMap: View {
     let areas: [BodyArea]
     let species: Species
     let chosen: Set<String>
-    /// Luft über dem Tier, wenn wenig Höhe da ist.
-    var top: CGFloat = 0
-    /// Geht es nur um Auge, Ohr oder Maul, füllt der Kopf das Bild.
-    var prefersHead = false
     let onToggle: (BodyArea) -> Void
 
     private static let label: CGFloat = 86
@@ -371,11 +371,10 @@ struct ConcernMap: View {
     var body: some View {
         GeometryReader { geo in
             let size = geo.size
-            let box = CGRect(x: Self.label, y: top, width: size.width - Self.label * 2, height: size.height - 6 - top)
-            let close = prefersHead && look.isCutout && !areas.isEmpty && !areas.contains(.paw) ? PhotoStage.closeUp(look.anchors, in: box) : nil
-            let stage = close ?? PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
+            let box = CGRect(x: Self.label, y: 0, width: size.width - Self.label * 2, height: size.height - 6)
+            let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
             ZStack(alignment: .topLeading) {
-                PetPhoto(look: look, stage: stage, fadesBelow: close != nil) { tap($0) }
+                PetPhoto(look: look, stage: stage) { tap($0) }
                 ForEach(areas) { area in
                     if let point = look.anchors.point(area, side: nil) {
                         spot(area, at: stage.place(point), width: size.width)

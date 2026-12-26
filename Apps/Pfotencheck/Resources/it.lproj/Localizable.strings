@@ -162,6 +162,7 @@
 "urgency.watch.advice" = "Nella foto non si vedono segnali d’allarme. Se cambia o il tuo animale sembra malato, vai dal veterinario.";
 "result.seen" = "Che cosa si vede";
 "result.now" = "Che cosa fare adesso";
+"result.why" = "Perché andare dal veterinario";
 "result.care" = "Che cosa puoi fare";
 "result.warning" = "Subito dal veterinario se";
 "result.raised" = "In base alle tue risposte è più urgente di quanto sembri dalla sola foto.";
@@ -213,6 +214,7 @@
 "home.noPet.title" = "Ancora nessun animale";
 "home.noPet.body" = "Aggiungi il tuo animale per iniziare.";
 "next.vet.done" = "Visto dal veterinario";
+"next.vet.still" = "La visita dal veterinario resta consigliata, anche se l’aspetto è migliore.";
 "next.follow" = "È ora della foto di controllo";
 "next.round.d" = "Adesso tocca a: %@. Così noti presto i cambiamenti.";
 "next.round.action" = "Guarda: %@";
@@ -410,6 +412,7 @@
 "kern.settings.freeLeft" = "Controlli gratis rimasti";
 "kern.settings.delete.message" = "Animali, schede, foto, note, numero del veterinario e impostazioni vengono eliminati da questo iPhone. L’abbonamento resta attivo.";
 "welcome.example" = "Esempio";
+"welcome.example.paw" = "Esempio: parte inferiore della zampa";
 "welcome.note" = "Una stima, non una diagnosi.";
 "q.welcome.sub" = "Indica il punto sul tuo animale. Saprai che cosa si vede e quanto presto serve il veterinario.";
 "pet.photo.title" = "Una foto: %@";
@@ -486,7 +489,7 @@
 "paywall.example.dog" = "Esempio: Bello, zampa";
 "paywall.example.eye" = "Esempio: Bello, occhio";
 "demo.h.ear" = "Pulito all’interno, nulla di insolito";
-"demo.h.paw2" = "Quasi guarito, ma ancora un po’ arrossato";
+"demo.h.paw2" = "Parte inferiore della zampa quasi guarita, ma ancora un po’ arrossata";
 "demo.paw2.seen" = "La pelle tra i polpastrelli è ormai solo leggermente arrossata.";
 "demo.paw2.wound" = "Nessuna ferita aperta visibile.";
 "demo.paw2.reason" = "Dopo più di una settimana l’arrossamento c’è ancora. Conviene farlo vedere al veterinario.";

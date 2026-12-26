@@ -162,6 +162,7 @@
 "urgency.watch.advice" = "Na zdjęciu nie widać objawów alarmowych. Jeśli coś się zmieni lub zwierzę wygląda na chore, idź do weterynarza.";
 "result.seen" = "Co widać";
 "result.now" = "Co teraz zrobić";
+"result.why" = "Dlaczego do weterynarza";
 "result.care" = "Co możesz zrobić";
 "result.warning" = "Natychmiast do weterynarza, jeśli";
 "result.raised" = "Według twoich odpowiedzi to pilniejsze, niż wynikałoby z samego zdjęcia.";
@@ -213,6 +214,7 @@
 "home.noPet.title" = "Nie ma jeszcze zwierzęcia";
 "home.noPet.body" = "Dodaj zwierzę, żeby zacząć.";
 "next.vet.done" = "Po wizycie u weterynarza";
+"next.vet.still" = "Wizyta u weterynarza jest nadal zalecana, nawet jeśli wygląda to lepiej.";
 "next.follow" = "Czas na zdjęcie kontrolne";
 "next.round.d" = "Teraz kolej na: %@. Tak wcześnie widać zmiany.";
 "next.round.action" = "Obejrzyj: %@";
@@ -410,6 +412,7 @@
 "kern.settings.freeLeft" = "Pozostałe bezpłatne oceny";
 "kern.settings.delete.message" = "Zwierzęta, karty, zdjęcia, notatki, numer lecznicy i ustawienia zostaną usunięte z tego iPhone’a. Subskrypcja pozostaje.";
 "welcome.example" = "Przykład";
+"welcome.example.paw" = "Przykład: spód łapy";
 "welcome.note" = "To ocena, nie diagnoza.";
 "q.welcome.sub" = "Wskaż miejsce na swoim zwierzęciu. Dowiesz się, co widać i jak szybko trzeba iść do weterynarza.";
 "pet.photo.title" = "Zdjęcie: %@";
@@ -486,7 +489,7 @@
 "paywall.example.dog" = "Przykład: Bello, łapa";
 "paywall.example.eye" = "Przykład: Bello, oko";
 "demo.h.ear" = "W środku czyste, nic niepokojącego";
-"demo.h.paw2" = "Prawie zagojone, ale jeszcze lekko czerwone";
+"demo.h.paw2" = "Spód łapy prawie zagojony, ale jeszcze lekko czerwony";
 "demo.paw2.seen" = "Skóra między opuszkami jest już tylko lekko zaczerwieniona.";
 "demo.paw2.wound" = "Nie widać otwartej rany.";
 "demo.paw2.reason" = "Po ponad tygodniu zaczerwienienie nadal jest widoczne. Powinien je obejrzeć weterynarz.";

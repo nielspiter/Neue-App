@@ -159,7 +159,12 @@ struct CheckSetupView: View {
         guard isZoomed, let head = look.anchors.head else {
             let subject = look.anchors.subject.rect
             let isNarrow = subject.width * CGFloat(look.anchors.aspect) < subject.height * 0.75
-            if look.isCutout, isNarrow { return PhotoStage.whole(look.anchors, isCutout: true, in: middle, alignment: .center) }
+            if look.isCutout, isNarrow {
+                // Unter den Pfoten bleibt Platz für ihre Namen.
+                var standing = middle
+                standing.size.height -= AnchorNames.pawDrop + 4
+                return PhotoStage.whole(look.anchors, isCutout: true, in: standing, alignment: .center)
+            }
             let centered = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
             let isWide = centered.frame.width * look.anchors.subject.rect.width > size.width - 200
             guard look.isCutout, isWide else { return centered }

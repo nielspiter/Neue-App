@@ -84,7 +84,7 @@ struct WelcomePicture: View {
             if let look { example(look, size: geo.size) }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(T("welcome.example")): \(Spots.areaName(.paw, .dog)), \(Urgency.soon.title)")
+        .accessibilityLabel("\(T("welcome.example.paw")), \(Urgency.soon.title)")
     }
 
     private func example(_ look: PetLook, size: CGSize) -> some View {
@@ -104,12 +104,12 @@ struct WelcomePicture: View {
     }
 }
 
-/// Unter dem Beispielbild: wie dringend es ist, und dass es ein Beispiel ist.
+/// Unter dem Beispielbild: wie dringend es ist, und dass es ein Beispiel ist. Der Ring sitzt oben auf der Pfote, das Foto zeigt sie von unten.
 struct WelcomeCaption: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             DotLine(level: .soon, text: Urgency.soon.title)
-            Text(T("welcome.example")).font(AppFont.small).foregroundStyle(Palette.muted)
+            Text(T("welcome.example.paw")).font(AppFont.small).foregroundStyle(Palette.muted)
         }
         // Das Bild darüber sagt dasselbe schon an.
         .accessibilityHidden(true)

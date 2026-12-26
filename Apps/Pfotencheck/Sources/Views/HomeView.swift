@@ -184,7 +184,8 @@ struct HomeView: View {
             }
         case .appointment(let id):
             if let check = checks.first(where: { $0.id == id }) {
-                return Moment(title: check.urgency.title, line: line(check), check: check, saysUrgency: true, action: .appointment(check))
+                return Moment(title: check.urgency.title, line: line(check), detail: check.visitStaysAdvised ? T("next.vet.still") : "",
+                              check: check, saysUrgency: true, action: .appointment(check))
             }
         case .look(let area):
             return look(area, pet: pet, checks: checks)

@@ -7,9 +7,8 @@ Alle Bilder sind mit KI erzeugt und einzeln angesehen: keine Marken, keine Gesic
 | demo-hund.jpg, demo-hund-frei.webp | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (pfote-hund; Bodenschatten ergänzt) |
 | demo-hund-kopf.jpg | wie demo-hund.jpg | – | Ausschnitt aus demo-hund.jpg, Hintergrund oben verlängert |
 | demo-katze.jpg, demo-katze-frei.webp | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (pfote-katze; Bodenschatten ergänzt) |
-| demo-pfote.jpg, demo-pfote-ganz.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (erster Befund, aus pfote2-befund-tag1) |
+| demo-pfote.jpg, demo-pfote-ganz.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (erster Befund, auch auf der Bezahlseite, aus pfote-nah-pfote; gleicher Winkel wie das Kontrollfoto) |
 | demo-pfote-kontrolle.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Kontrollfoto, Ausschnitt aus pfote2-befund-tag8) |
-| demo-pfote-aufrecht.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Bezahlseite) |
 | demo-sofa.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (pfote2-sofa) |
 | demo-garten.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Ausschnitt aus pfote2-garten) |
 | demo-katze-fenster.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Ausschnitt aus pfote2-katze) |

@@ -162,6 +162,7 @@
 "urgency.watch.advice" = "Auf dem Foto ist kein Warnzeichen zu sehen. Verändert es sich oder wirkt dein Tier krank, geh zum Tierarzt.";
 "result.seen" = "Das ist zu sehen";
 "result.now" = "Das tust du jetzt";
+"result.why" = "Warum zum Tierarzt";
 "result.care" = "Das kannst du tun";
 "result.warning" = "Sofort zum Tierarzt, wenn";
 "result.raised" = "Wegen deiner Angaben ist das dringender, als das Foto allein vermuten lässt.";
@@ -213,6 +214,7 @@
 "home.noPet.title" = "Noch kein Tier";
 "home.noPet.body" = "Leg dein Tier an, dann kann es losgehen.";
 "next.vet.done" = "War beim Tierarzt";
+"next.vet.still" = "Der Tierarztbesuch bleibt empfohlen, auch wenn es besser aussieht.";
 "next.follow" = "Zeit für das Kontrollfoto";
 "next.round.d" = "Als Nächstes dran: %@. So fällt früh auf, wenn sich etwas verändert.";
 "next.round.action" = "%@ ansehen";
@@ -410,6 +412,7 @@
 "kern.settings.freeLeft" = "Foto-Checks gratis übrig";
 "kern.settings.delete.message" = "Tiere, Akte, Fotos, Notizen, Praxis-Nummer und Einstellungen werden von diesem iPhone gelöscht. Dein Abo bleibt bestehen.";
 "welcome.example" = "Beispiel";
+"welcome.example.paw" = "Beispiel: Unterseite der Pfote";
 "welcome.note" = "Schätzt ein, stellt keine Diagnose.";
 "q.welcome.sub" = "Zeig die Stelle an deinem Tier. Du erfährst, was zu sehen ist und wie schnell es zum Tierarzt sollte.";
 "pet.photo.title" = "Ein Foto von %@";
@@ -486,7 +489,7 @@
 "paywall.example.dog" = "Beispiel: Bello, Pfote";
 "paywall.example.eye" = "Beispiel: Bello, Auge";
 "demo.h.ear" = "Innen sauber, nichts Auffälliges";
-"demo.h.paw2" = "Fast abgeheilt, aber noch leicht gerötet";
+"demo.h.paw2" = "Unterseite der Pfote fast abgeheilt, aber noch leicht gerötet";
 "demo.paw2.seen" = "Die Haut zwischen den Ballen ist nur noch leicht gerötet.";
 "demo.paw2.wound" = "Keine offene Wunde zu sehen.";
 "demo.paw2.reason" = "Nach über einer Woche ist die Rötung noch da. Eine Praxis sollte sie ansehen.";

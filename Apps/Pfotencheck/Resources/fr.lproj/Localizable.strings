@@ -162,6 +162,7 @@
 "urgency.watch.advice" = "La photo ne montre aucun signe d’alerte. Si cela change ou si votre animal semble malade, consultez un vétérinaire.";
 "result.seen" = "Ce que l’on voit";
 "result.now" = "Que faire maintenant";
+"result.why" = "Pourquoi consulter un vétérinaire";
 "result.care" = "Ce que vous pouvez faire";
 "result.warning" = "Vétérinaire immédiatement si";
 "result.raised" = "D’après vos réponses, c’est plus urgent que ne le laisse penser la photo seule.";
@@ -213,6 +214,7 @@
 "home.noPet.title" = "Aucun animal pour l’instant";
 "home.noPet.body" = "Ajoutez votre animal pour commencer.";
 "next.vet.done" = "Vu par le vétérinaire";
+"next.vet.still" = "La visite chez le vétérinaire reste conseillée, même si cela semble aller mieux.";
 "next.follow" = "C’est l’heure de la photo de contrôle";
 "next.round.d" = "Au tour de : %@. Ainsi, on remarque tôt les changements.";
 "next.round.action" = "Regarder : %@";
@@ -410,6 +412,7 @@
 "kern.settings.freeLeft" = "Analyses photo gratuites restantes";
 "kern.settings.delete.message" = "Animaux, dossiers, photos, notes, numéro du vétérinaire et réglages sont supprimés de cet iPhone. Votre abonnement continue.";
 "welcome.example" = "Exemple";
+"welcome.example.paw" = "Exemple : dessous de la patte";
 "welcome.note" = "Une estimation, pas un diagnostic.";
 "q.welcome.sub" = "Montrez l’endroit sur votre animal. Vous saurez ce que l’on voit et dans quel délai consulter un vétérinaire.";
 "pet.photo.title" = "Une photo : %@";
@@ -486,7 +489,7 @@
 "paywall.example.dog" = "Exemple : Bello, patte";
 "paywall.example.eye" = "Exemple : Bello, œil";
 "demo.h.ear" = "Propre à l’intérieur, rien d’anormal";
-"demo.h.paw2" = "Presque guéri, mais encore un peu rouge";
+"demo.h.paw2" = "Dessous de la patte presque guéri, mais encore un peu rouge";
 "demo.paw2.seen" = "La peau entre les coussinets n’est plus que légèrement rouge.";
 "demo.paw2.wound" = "Pas de plaie ouverte visible.";
 "demo.paw2.reason" = "Après plus d’une semaine, la rougeur est toujours là. Un vétérinaire devrait l’examiner.";

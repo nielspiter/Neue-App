@@ -315,6 +315,8 @@ final class HealthCheck {
         get { photoSpotJSON.isEmpty ? nil : try? JSONDecoder().decode(PhotoSpot.self, from: Data(photoSpotJSON.utf8)) }
         set { photoSpotJSON = newValue.flatMap { try? JSONEncoder().encode($0) }.flatMap { String(data: $0, encoding: .utf8) } ?? "" }
     }
+    /// Das Kontrollfoto kann besser aussehen und der Rat trotzdem gelten: Dann sagt ein Satz, dass der Besuch empfohlen bleibt.
+    var visitStaysAdvised: Bool { isOpen && followUpOfID != nil && urgency == .soon && !vetVisited }
     var spotKey: SpotKey { SpotKey(id: id, followUpOf: followUpOfID, area: area, side: side, point: spot, photo: photoSpot) }
 
     func place(_ session: CheckSession) {

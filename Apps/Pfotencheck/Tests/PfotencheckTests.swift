@@ -492,6 +492,35 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertTrue(AnchorNames.place([], in: size).isEmpty)
     }
 
+    /// Der Name der linken Pfote steht tiefer als sie: Seine Linie läuft unter Hinterpfote und Schwanzspitze des Beispielhunds hindurch.
+    func testPawLineRunsBelowTheTail() throws {
+        let size = CGSize(width: 393, height: 500)
+        let box = CGRect(x: AnchorNames.room, y: 10, width: size.width - AnchorNames.room * 2, height: size.height - 54)
+        let stage = PhotoStage.whole(DemoPet.dogAnchors, isCutout: true, in: box, alignment: .center)
+        let marks: [AnchorNames.Mark] = DemoPet.dogAnchors.named.map { (area: $0.area, side: $0.side, at: stage.place($0.point), isOn: false) }
+        let items = AnchorNames.place(marks, in: size)
+        let paw = try XCTUnwrap(items.first { $0.area == .paw && $0.side == .left })
+        XCTAssertFalse(paw.isLeft)
+        let end: CGFloat = size.width - 97
+        // Unterste Punkte von Hinterpfote und Schwanz, am Foto gemessen.
+        for low in [PhotoPoint(x: 640.0 / 1024, y: 1428.0 / 1536), PhotoPoint(x: 740.0 / 1024, y: 1436.0 / 1536)] {
+            let place = stage.place(low)
+            let share: CGFloat = (place.x - paw.target.x) / (end - paw.target.x)
+            let line: CGFloat = paw.target.y + (paw.y - paw.target.y) * share
+            XCTAssertGreaterThan(line, place.y + 5)
+        }
+    }
+
+    /// Der Satz verbindet „besser“ mit dem Rat: nur beim Kontrollfoto und nur, solange der Besuch aussteht.
+    func testVisitStaysAdvisedAfterAFollowUp() throws {
+        let first = try check(.paw, .soon, daysAgo: 9), second = try check(.paw, .soon, daysAgo: 2)
+        XCTAssertFalse(second.visitStaysAdvised)
+        second.followUpOfID = first.id
+        XCTAssertTrue(second.visitStaysAdvised)
+        second.vetVisited = true
+        XCTAssertFalse(second.visitStaysAdvised)
+    }
+
     func testSmallPhotosAreNeverBlownUp() throws {
         let small = try XCTUnwrap(DemoPet.image("demo-pfote"))
         XCTAssertEqual(SpotPhoto.sharp(324, image: small, scale: 3), 512.0 / 3, accuracy: 0.5)

@@ -19,7 +19,7 @@ enum DemoPet {
     static let dogAnchors = PetAnchors(
         aspect: 1024.0 / 1536.0, subject: box(236, 68, 646, 1399), head: box(232, 64, 450, 312),
         points: [
-            "eye.right": at(397, 190), "eye.left": at(546, 183), "ear.right": at(290, 176), "ear.left": at(628, 174),
+            "eye.right": at(397, 190), "eye.left": at(546, 183), "ear.right": at(290, 176), "ear.left": at(615, 165),
             "mouth": at(507, 345), "nose": at(507, 290), "paw.right": at(365, 1428), "paw.left": at(499, 1432),
             "leg": at(365, 1090), "belly": at(665, 960)
         ])

@@ -258,9 +258,23 @@ struct CheckResultView: View {
         }
     }
 
+    /// Mit Begründung stehen Grund und Rat unter „Warum zum Tierarzt“, die Handgriffe bis dahin für sich unter „Das tust du jetzt“.
+    @ViewBuilder
     private var todo: some View {
-        TextSection(title: level == .watch ? T("result.care") : T("result.now")) {
-            Sentences(items: [reason, level.advice].filter { !$0.isEmpty } + analysis.untilVet)
+        if level == .watch || reason.isEmpty {
+            advice(title: level == .watch ? T("result.care") : T("result.now"), steps: analysis.untilVet)
+        } else {
+            advice(title: T("result.why"), steps: [])
+            if !analysis.untilVet.isEmpty {
+                TextSection(title: T("result.now")) { Sentences(items: analysis.untilVet) }
+            }
+        }
+    }
+
+    private func advice(title: String, steps: [String]) -> some View {
+        let grounds: [String] = [reason, level.advice].filter { !$0.isEmpty }
+        return TextSection(title: title) {
+            Sentences(items: grounds + steps)
             Text(certainty).font(AppFont.small).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -344,7 +344,7 @@ private struct SpotMap: View {
 
     private func quietRing(_ group: SpotGroup) -> some View {
         Button { onOpen(group.relevant) } label: {
-            SpotRing(color: Palette.done, diameter: 24, width: 3.5)
+            SpotRing(color: Palette.done, diameter: 20, width: 3)
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
@@ -448,6 +448,9 @@ private struct SpotPair: View {
                 Text(group.state).font(AppFont.strong).foregroundStyle(Palette.muted)
             }
             Text(group.latest.headline.sentence).font(AppFont.body).foregroundStyle(Palette.ink)
+            if group.latest.visitStaysAdvised {
+                Text(T("next.vet.still")).font(AppFont.small).foregroundStyle(Palette.muted)
+            }
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -252,7 +252,15 @@ struct AnchorNames: View {
     /// So viel Platz braucht eine Seite mit Namen.
     static let room: CGFloat = 100
 
+    /// So weit unter der Pfote steht ihr Name: Die Linie läuft unter Hinterpfote und Schwanzspitze hindurch, nicht daran entlang.
+    static let pawDrop: CGFloat = 32
+
     typealias Mark = (area: BodyArea, side: BodySide?, at: CGPoint, isOn: Bool)
+
+    private static func height(_ mark: Mark) -> CGFloat {
+        let drop: CGFloat = mark.area == .paw ? pawDrop : 0
+        return mark.at.y + drop
+    }
 
     /// Linke Punkte links, rechte rechts; auf jeder Seite so weit auseinander, dass man jedes Wort einzeln trifft.
     static func place(_ points: [Mark], in size: CGSize) -> [Item] {
@@ -263,7 +271,7 @@ struct AnchorNames: View {
         var result: [Item] = []
         for left in [true, false] {
             var side = points.filter { ($0.at.x < middle) == left }
-                .map { Item(area: $0.area, side: $0.side, target: $0.at, isLeft: left, isOn: $0.isOn, y: $0.at.y) }
+                .map { Item(area: $0.area, side: $0.side, target: $0.at, isLeft: left, isOn: $0.isOn, y: height($0)) }
                 .sorted { $0.y < $1.y }
             for index in side.indices { side[index].y = max(side[index].y, index == 0 ? edge : side[index - 1].y + gap) }
             for index in side.indices.reversed() {
