@@ -116,7 +116,7 @@ struct LeichtPaywall: View {
         Group {
             plans.padding(.top, 10)
             // Der Knopf rollt mit: Fest am unteren Rand deckte er das zweite Abo zu.
-            buyButton.padding(.top, 24)
+            buyButton.padding(.top, 16)
             finePrint.padding(.top, 14)
         }
         .padding(.horizontal, Style.gutter)
@@ -296,6 +296,9 @@ struct LeichtPaywall: View {
             if let trial = trialText(offer) { Text(trial) }
         }
         .font(.subheadline)
+        // Je eine Zeile, damit der Knopf auch auf dem iPhone 17e ganz im ersten Bild steht.
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
         .foregroundStyle(Style.mute)
     }
 

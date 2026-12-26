@@ -346,21 +346,23 @@ extension View {
             .toolbar(.hidden, for: .navigationBar)
     }
 
-    /// Fester Bereich über dem unteren Rand, Inhalt läuft weich dahinter aus.
-    func bottomArea<Content: View>(@ViewBuilder _ content: @escaping () -> Content) -> some View {
+    /// Fester Bereich über dem unteren Rand, Inhalt läuft weich dahinter aus. `isShown`: `false` = die Seite hat keinen.
+    func bottomArea<Content: View>(isShown: Bool = true, @ViewBuilder _ content: @escaping () -> Content) -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 12) { content() }
-                .padding(.horizontal, Style.gutter)
-                .padding(.top, 8)
-                .padding(.bottom, 14)
-                .frame(maxWidth: .infinity)
-                .background(Style.page, ignoresSafeAreaEdges: .bottom)
-                .overlay(alignment: .top) {
-                    LinearGradient(colors: [Style.page.opacity(0), Style.page], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 24)
-                        .offset(y: -24)
-                        .allowsHitTesting(false)
-                }
+            if isShown {
+                VStack(spacing: 12) { content() }
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.top, 8)
+                    .padding(.bottom, 14)
+                    .frame(maxWidth: .infinity)
+                    .background(Style.page, ignoresSafeAreaEdges: .bottom)
+                    .overlay(alignment: .top) {
+                        LinearGradient(colors: [Style.page.opacity(0), Style.page], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 24)
+                            .offset(y: -24)
+                            .allowsHitTesting(false)
+                    }
+            }
         }
     }
 }

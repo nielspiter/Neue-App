@@ -53,8 +53,17 @@ struct HomeView: View {
                 } else {
                     PageHeader(title: title(space, task)) { cameraButton }
                 }
-                // In größter Schrift kommt die Aufgabe vor dem Foto, damit der feste Knopf sie nicht verdeckt.
-                if large { SectionTitle(task.title).padding(.horizontal, Style.gutter).padding(.top, 12).padding(.bottom, 8) }
+                // In größter Schrift kommen Aufgabe und Knopf vor dem Foto. Der Knopf rollt mit: Fest am unteren Rand blendete er
+                // den Satz unter dem Foto aus.
+                if large {
+                    VStack(alignment: .leading, spacing: 16) {
+                        SectionTitle(task.title)
+                        startButton(space, task)
+                    }
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.top, 12)
+                    .padding(.bottom, 12)
+                }
                 NavigationLink { SpaceDetailView(space: space, onStart: onStart, onAfter: onAfter) } label: { picture(space) }
                     .buttonStyle(.plain)
                     .accessibilityHint(T("home.open.hint"))
@@ -92,17 +101,22 @@ struct HomeView: View {
             .padding(.bottom, 28)
         }
         .leichtPage()
-        .bottomArea {
+        .bottomArea(isShown: !large) {
             HStack(spacing: 10) {
                 // Die Uhr öffnet die Wahl des Limits; die einzige Zeitangabe der Seite bleibt die auf dem Knopf.
-                if !large { LimitMenu { _ in limitFace } }
-                Button { onStart(space) } label: {
-                    Text(large ? T("home.start.short", min(task.timerMinutes, limit)) : startText(min(task.timerMinutes, limit)))
-                }
-                .buttonStyle(.yellow)
+                LimitMenu { _ in limitFace }
+                startButton(space, task)
             }
         }
         .task(id: Progress(space: space.persistentModelID, gone: space.goneZones, isCovered: isCovered)) { await settle(space) }
+    }
+
+    private func startButton(_ space: Space, _ task: PlanTask) -> some View {
+        let minutes = min(task.timerMinutes, limit)
+        return Button { onStart(space) } label: {
+            Text(typeSize.isAccessibilitySize ? T("home.start.short", minutes) : startText(minutes))
+        }
+        .buttonStyle(.yellow)
     }
 
     /// „Nur noch: Stuhl“, bei mehreren offenen Zonen „Jetzt: Boden“.
