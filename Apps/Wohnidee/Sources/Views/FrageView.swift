@@ -111,7 +111,7 @@ private struct BeispielWand: View {
     }
 
     private func note(image: CGSize, frame: CGSize) -> some View {
-        let point = SpotMap.position(PhotoSpot(x: 36, y: 32), image: image, frame: frame)
+        let point = SpotMap.position(PhotoSpot(x: 31, y: 32), image: image, frame: frame)
         // Auf kleinen iPhones liegt oben die Uhr: Dann steht das Schild unter der Stelle.
         let isAbove = point.y > 142
         let top = isAbove ? point.y - 76 : point.y + 28
@@ -127,7 +127,7 @@ private struct BeispielWand: View {
 
     private var sign: some View {
         HStack(spacing: 8) {
-            SchrittMarke(number: 1, size: 24)
+            SchildNummer(number: 1)
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("q.housing.demo")).font(Grundriss.smallStrong)
                 Text(T("q.housing.demo.d")).font(Grundriss.small)

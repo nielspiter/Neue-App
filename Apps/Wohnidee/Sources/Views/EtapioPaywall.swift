@@ -394,7 +394,7 @@ private struct BeispielSchritte: View {
 
     private func label(_ number: Int, _ change: InteriorProposal.Change) -> some View {
         HStack(spacing: 8) {
-            SchrittMarke(number: number, size: 24)
+            SchildNummer(number: number)
             VStack(alignment: .leading, spacing: 0) {
                 Text(change.title).font(Grundriss.smallStrong)
                 Text(change.priceText).font(Grundriss.small)

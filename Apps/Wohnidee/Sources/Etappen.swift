@@ -60,7 +60,9 @@ enum SpotMap {
             let other = CGPoint(x: point.x, y: 2 * point.y - usual.y)
             let slant = reach * 0.75
             let corners = [CGPoint(x: point.x + inward * slant, y: point.y - slant), CGPoint(x: point.x + inward * slant, y: point.y + slant)]
-            let choices = isBeside ? sides + corners + [usual, other] : [usual] + sides + [other] + corners
+            // Ist rundum alles belegt (etwa bei der Lampe unter der Uhr), steht die Nummer weiter weg daneben statt in der Uhr.
+            let far = [CGPoint(x: point.x + inward * reach * 1.7, y: point.y), CGPoint(x: point.x - inward * reach * 1.7, y: point.y)]
+            let choices = (isBeside ? sides + corners + [usual, other] : [usual] + sides + [other] + corners) + far
             let free = choices.first { center in
                 let area = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
                 guard CGRect(origin: .zero, size: frame).contains(area), !blocked.contains(where: { $0.intersects(area) }) else { return false }

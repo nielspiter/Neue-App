@@ -56,6 +56,17 @@ struct SchrittMarke: View {
     }
 }
 
+/// Nummer in einem Schild auf dem Foto: flach und grau wie in Strecke und Liste.
+struct SchildNummer: View {
+    let number: Int
+
+    var body: some View {
+        Text("\(number)").font(.custom(Grundriss.strongFont, fixedSize: 13))
+            .frame(width: 24, height: 24)
+            .background(Circle().fill(Color(hex: 0xDFE2E9)))
+    }
+}
+
 /// Punkt genau an der Stelle eines Schritts: weiß mit dunklem Ring, auf jedem Foto gleich.
 struct StellenPunkt: View {
     static let size: CGFloat = 11
@@ -106,6 +117,8 @@ struct FotoMarken: View {
 
     /// So weit steht der Rand der Scheibe von ihrer Stelle weg.
     static let gap: CGFloat = 18
+    /// Steht eine Nummer allein im Foto, dann weiter weg und zur Seite: Das Möbel darunter bleibt frei.
+    static let wideGap: CGFloat = 48
     /// Um so viel ist die gewählte Scheibe größer.
     static let extra: CGFloat = 8
 
@@ -127,7 +140,8 @@ struct FotoMarken: View {
         // Liegt die Stelle außerhalb des Ausschnitts, zeigte die Marke auf nichts: Dann steht der Schritt nur in Strecke und Liste.
         let seen = shown.indices.filter { CGRect(origin: .zero, size: frame).contains(points[$0]) }
         let radius = (showsOnlySelected ? size + Self.extra : size) / 2
-        let wanted = SpotMap.discs(for: seen.map { points[$0] }, reach: radius + Self.gap, radius: radius, frame: frame, blocked: blocked)
+        let wanted = SpotMap.discs(for: seen.map { points[$0] }, reach: radius + (showsOnlySelected ? Self.wideGap : Self.gap), radius: radius,
+                                   frame: frame, blocked: blocked, isBeside: showsOnlySelected)
         let discs = SpotMap.spread(wanted, distance: size * 1.3, frame: frame, inset: radius + 3)
         return seen.indices.map { Place(index: shown[seen[$0]], point: points[seen[$0]], disc: discs[$0]) }
     }

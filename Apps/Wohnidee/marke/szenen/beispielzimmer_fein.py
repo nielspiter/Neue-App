@@ -1,6 +1,6 @@
 """Nacharbeit an den fertigen Beispielbildern von beispielzimmer.py, einmal anwenden: Sonnenfleck auf dem Teppich läuft weich aus, der Fleck auf den
-Dielen entfällt, das Lampenkabel ist dunkel genug, die Palmwedel links sind einfarbig. Danach ist das fertige Zimmer auch das Bild des Stils
-Japandi. Aufruf: python3 beispielzimmer_fein.py <Quellordner Assets.xcassets> <Zielordner> <Rohbild zimmer-schritt-5.png>. Braucht opencv, numpy, pillow."""
+Dielen entfällt, das Lampenkabel ist dunkel genug, die Palmwedel links sind einfarbig.
+Aufruf: python3 beispielzimmer_fein.py <Quellordner Assets.xcassets> <Zielordner> <Rohbild zimmer-schritt-5.png>. Braucht opencv, numpy, pillow."""
 import cv2,os,sys,numpy as np
 from PIL import Image,ImageCms
 Q,Z,R=sys.argv[1:4]
@@ -63,5 +63,3 @@ prof=ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
 def save(im,n,q=88):
     d=os.path.join(Z,n+'.imageset'); os.makedirs(d,exist_ok=True); im.save(os.path.join(d,n+'.jpg'),quality=q,icc_profile=prof,subsampling=2)
 for n in N: save(Image.fromarray(np.clip(pic[n]+.5,0,255).astype(np.uint8)),n,94 if n=='DemoBefore' else 88)
-room=Image.fromarray(np.clip(pic['DemoRoom']+.5,0,255).astype(np.uint8))
-save(room.resize((1440,1080),Image.LANCZOS),'Stil-japandi',86); save(room.resize((372,279),Image.LANCZOS),'Stil-japandi-klein',86)
