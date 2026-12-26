@@ -118,8 +118,7 @@
 "tafel.power" = "Aan / Uit";
 "tafel.prev" = "Vorige zender";
 "tafel.quieter" = "Zachter";
-"tafel.toggleLock" = "Vergrendelen / ontgrendelen";
-"tafel.unlocked" = "Ontgrendeld – tik op een zender om hem te wijzigen";
+"tafel.unlocked" = "Tik op een zender om die te wijzigen";
 "apps.android.note" = "Google TV geeft zijn app-lijst niet vrij. Deze apps starten direct; is er een niet geïnstalleerd, dan opent de Play Store.";
 "key.red" = "Rood";
 "key.green" = "Groen";
@@ -195,9 +194,7 @@
 "tv.allow" = "Toestaan";
 "tv.accept" = "Accepteren";
 "devices.repair" = "Opnieuw koppelen";
-"tafel.lock.closed" = "Op slot";
-"tafel.lock.open" = "Open";
-"tafel.lock.how" = "2 s vasthouden";
+"tafel.lock.how" = "Houd 2 s";
 "pult.volume.short" = "Volume";
 "pult.channel" = "Zender";
 "pult.digits" = "Cijfers";
@@ -281,7 +278,7 @@
 "q.brand.google" = "bijv. veel tv’s van TCL en Xiaomi";
 "tafel.turnOn" = "Zet hem alstublieft aan op de tv";
 "tafel.emptyHint" = "Tik op een cirkel om een zender toe te voegen";
-"tafel.lock.why" = "Houd het slot 2 seconden vast om zenders te wijzigen";
+"tafel.lock.why" = "Houd ‘Wijzigen’ 2 seconden ingedrukt";
 "label.tip" = "Het plaatje zit achter op de tv; kunt u er niet bij, fotografeer dan de oude afstandsbediening.";
 "search.title" = "We zoeken uw tv";
 "search.sub" = "Zet hem alstublieft aan.";
@@ -303,3 +300,12 @@
 "search.stopped" = "Zoeken gestopt";
 "cam.loading" = "Foto wordt geladen …";
 "cam.noPhoto" = "Dat is niet gelukt. Maak de foto alstublieft opnieuw.";
+"err.access" = "De iPhone laat Zapuno niet toe op het lokale netwerk. Zet ‘Lokaal netwerk’ aan in Instellingen.";
+"err.access.maybe" = "Misschien mag Zapuno niet op het lokale netwerk. Kijk bij ‘Lokaal netwerk’ in Instellingen.";
+"search.access" = "Geen toestemming";
+"tv.access.sub" = "Geen toestemming.";
+"tafel.edit" = "Zenders wijzigen";
+"tafel.edit.short" = "Wijzigen";
+"plus.room.1" = "Wonen";
+"plus.room.2" = "Slapen";
+"plus.room.3" = "Keuken";

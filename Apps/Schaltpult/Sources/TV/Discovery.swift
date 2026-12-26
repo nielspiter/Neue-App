@@ -260,6 +260,8 @@ struct ConnectionCheck: Equatable {
     var needsPairing = false
     /// Fehlt nur noch eine angenommene Taste?
     var needsKey = false
+    /// iOS lässt Zapuno (vielleicht) nicht ins lokale Netzwerk: Der nächste Schritt sind die Einstellungen.
+    var needsSettings = false
     /// Die Verbindung steht, aber der Fernseher sagt selbst, dass er aus ist.
     private(set) var isOff = false
     /// Die Verbindung steht. Er galt als aus und sagt nicht, ob er inzwischen an ist.
@@ -282,13 +284,14 @@ struct ConnectionCheck: Equatable {
     }
 
     /// 1 gleiches WLAN · 2 Fernseher erreichbar · 3 Zugriff erlaubt · 4 Antwortzeit. Der erste Fehler bestimmt den nächsten Schritt.
-    static func evaluate(onWifi: Bool, sameSubnet: Bool, reachable: Bool, access: Access, ms: Int?) -> ConnectionCheck {
+    /// `closed`: der Satz, falls es an der Erlaubnis „Lokales Netzwerk“ liegt.
+    static func evaluate(onWifi: Bool, sameSubnet: Bool, reachable: Bool, access: Access, ms: Int?, closed: String? = nil) -> ConnectionCheck {
         var l: [Line] = []
         l.append(Line(key: "check.wifi", status: onWifi && sameSubnet ? .ok : .fail,
                       detailKey: !onWifi ? "check.wifi.off" : (sameSubnet ? nil : "check.wifi.other")))
         guard onWifi && sameSubnet else { return ConnectionCheck(lines: l + pending(from: 2)) }
-        l.append(Line(key: "check.reach", status: reachable ? .ok : .fail, detailKey: reachable ? nil : "check.reach.fail"))
-        guard reachable else { return ConnectionCheck(lines: l + pending(from: 3)) }
+        l.append(Line(key: "check.reach", status: reachable ? .ok : .fail, detailKey: reachable ? nil : closed ?? "check.reach.fail"))
+        guard reachable else { return ConnectionCheck(lines: l + pending(from: 3), needsSettings: closed != nil) }
         if access == .untested {
             return ConnectionCheck(lines: l + [Line(key: "check.allow", status: .pending, detailKey: access.detailKey)] + pending(from: 4), needsKey: true)
         }

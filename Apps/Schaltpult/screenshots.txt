@@ -1,6 +1,7 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 # App-eigene Argumente (Sources/ShotArgs.swift): -seedDemo YES (Fernseher „Wohnzimmer“), -startPage devices,me (Seiten der Reihe nach), -shotState <Zustände>.
 01-pult-ard -shotStage 2 -seedDemo YES -shotState ard
+01a-senderwechsel-halb -shotStage 2 -seedDemo YES -shotState zap
 02-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard
 03-apps -shotStage 2 -seedDemo YES -startPage apps
 03a-apps-geoeffnet -shotStage 2 -seedDemo YES -startPage apps -shotState launched
@@ -11,6 +12,7 @@
 04d-geraete-stumm -shotStage 2 -seedDemo YES -startPage devices -shotState two,muted
 05-suche -shotStage 2
 06-pult-aus -shotStage 2 -seedDemo YES -shotState off
+06a-pult-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotState off,noaccess
 07-bezahlseite -shotStage 2 -seedDemo YES -startPage full
 08-begruessung -shotStage 0
 09-zulassen -shotStage 2 -seedDemo YES -shotState allow
@@ -19,6 +21,7 @@
 # Echter Ablauf mit Foto: „-shotScan NO“ schaltet nichts ein, das Foto-Skript wartet dadurch aber 11 s bis zum Ergebnis.
 11a-typenschild-ganzer-ablauf -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState flow -shotScan NO
 12-pruefung-fehler -shotStage 2 -seedDemo YES -startPage check -shotState bad
+12a-pruefung-ohne-erlaubnis -shotStage 2 -seedDemo YES -startPage check -shotState noaccess
 13-tastatur -shotStage 2 -seedDemo YES -startPage keyboard
 13a-tastatur-ausgeschaltet -shotStage 2 -seedDemo YES -startPage keyboard -shotState dark
 14-ich -shotStage 2 -seedDemo YES -startPage devices,me
@@ -44,10 +47,13 @@
 25a-suche-gefunden-sucht-weiter -shotStage 2 -shotState found,more
 26-suche-nichts -shotStage 2 -shotState none
 26a-suche-abgebrochen -shotStage 2 -shotState stopped
+26b-suche-ohne-erlaubnis -shotStage 2 -shotState noaccess
+26c-suche-erlaubnis-vermutlich -shotStage 2 -shotState maybeaccess
 27-geraete-gefunden -shotStage 2 -seedDemo YES -startPage devices -shotState foundlist
 27a-geraete-sucht-weiter -shotStage 2 -seedDemo YES -startPage devices -shotState foundlist,more
 28-adresse -shotStage 2 -seedDemo YES -shotState address
 28a-adresse-getippt -shotStage 2 -seedDemo YES -shotState address,typed
+28b-adresse-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotState address,typed,noaccess
 29-marke -shotStage 0 -shotQuestion 1
 30-zustimmung -shotStage 2 -seedDemo YES -startPage label -shotConsent YES
 30a-kamera -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES
@@ -76,6 +82,7 @@
 37-tafel-offen -shotStage 2 -seedDemo YES -startPage tafel -shotState unlocked
 38-neue-adresse -shotStage 2 -seedDemo YES -shotState ask
 39-koppeln-gescheitert -shotStage 2 -seedDemo YES -shotState fail
+39a-koppeln-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotState fail,noaccess
 40-schluessel-sony -shotStage 2 -seedDemo YES -shotState psk
 41-speichert -shotStage 2 -seedDemo YES -startPage me,data
 42-bezahlseite-ohne-preise -shotStage 2 -seedDemo YES -startPage full -shotState noprice
@@ -156,6 +163,8 @@
 83b-320-tafel-stumm -shotStage 2 -seedDemo YES -startPage tafel -shotState muted -shotFrame 320x568
 83c-320-tafel-schloss-angetippt -shotStage 2 -seedDemo YES -startPage tafel -shotState asked -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 84-320-tafel-aus-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState off -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+85c-320-suche-ohne-erlaubnis-gross -shotStage 2 -shotState noaccess -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+85d-320-suche-ohne-erlaubnis -shotStage 2 -shotState noaccess -shotFrame 320x568 -AppleLanguages (pl) -AppleLocale pl_PL
 85-320-suche -shotStage 2 -shotFrame 320x568
 85b-320-suche-nichts-nl -shotStage 2 -shotState none -shotFrame 320x568 -AppleLanguages (nl) -AppleLocale nl_NL
 85a-320-suche-gross -shotStage 2 -shotState found -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -169,6 +178,8 @@
 89-320-mini-pult-pl -shotStage 2 -seedDemo YES -shotFrame 320x693 -AppleLanguages (pl) -AppleLocale pl_PL
 dark
 90-dunkel-pult -shotStage 2 -seedDemo YES -shotState ard
+90e-dunkel-senderwechsel-halb -shotStage 2 -seedDemo YES -shotState zap
+94b-dunkel-suche-ohne-erlaubnis -shotStage 2 -shotState noaccess
 91-dunkel-ziffern -shotStage 2 -seedDemo YES -shotState digits
 92-dunkel-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard
 92a-dunkel-tafel-stumm -shotStage 2 -seedDemo YES -startPage tafel -shotState muted

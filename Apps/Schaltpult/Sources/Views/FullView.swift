@@ -83,7 +83,7 @@ struct FullView: View {
         }
         if let year = offers.year {
             PricePill(price: year.price, period: T("plus.per.year"), side: T("plus.year.note"), on: !isOnce) { once = false }
-                .padding(.horizontal, -8).padding(.top, narrow ? 10 : 14)
+                .padding(.horizontal, -8).padding(.top, PriceCard.gap(large: large))
         }
         if offers.lifetime == nil && offers.year == nil {
             Text(T(purchases.isLoading ? "plus.loading" : "plus.unavailable")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
@@ -169,18 +169,53 @@ struct FullView: View {
     }
 }
 
-/// Mehrere Fernseher, jeder in einer Farbe des Pults: was „Voll“ dazugibt, ohne ein Wort.
-private struct Trio: View {
+/// Maße eines Preisfelds.
+struct PriceCard {
     let height: CGFloat
+    let price: CGFloat
+    let period: CGFloat
+    let radius: CGFloat
+    let edge: CGFloat
+    let mark: CGFloat
+
+    /// Größte Schrift: Beide Preise stehen ganz da, und darunter beginnt schon, was man dafür bekommt. Auf 568 pt Höhe wird es dafür knapper.
+    init(_ screen: CGSize, large: Bool) {
+        if !large {
+            height = screen.width < 360 ? 84 : 104; price = 32; period = 20; radius = 52; edge = PriceSide.edge(screen.width); mark = 21
+        } else if screen.height < 600 {
+            height = 88; price = 32; period = 22; radius = 44; edge = 28; mark = 26
+        } else {
+            height = 124; price = 44; period = 32; radius = 60; edge = 32; mark = 32
+        }
+    }
+
+    static func gap(large: Bool) -> CGFloat { large ? 8 : (Screen.isNarrow ? 10 : 14) }
+}
+
+/// Mehrere Fernseher, jeder in einer Farbe des Pults und in seinem Zimmer: was „Voll“ dazugibt.
+struct Trio: View {
+    let height: CGFloat
+
+    static let rooms = ["plus.room.1", "plus.room.2", "plus.room.3"]
+
+    /// Alle drei Namen gleich groß, je in einer Zeile mit 8 pt Rand. nil: In den kleinen Fernsehern neben dem Kreuz ist kein Platz.
+    static func points(_ names: [String], height: CGFloat) -> CGFloat? {
+        height < 60 ? nil : Fit.size(names, in: height * 4 / 3 - 16, 17, least: 0.5)
+    }
 
     /// So hoch, dass die drei von Rand zu Rand reichen: dreimal 4 : 3 und zwei Lücken.
     static func height(in width: CGFloat) -> CGFloat { width / (4 + 4 / 9) }
 
     var body: some View {
+        let names = Self.rooms.map { T($0) }, points = Self.points(names, height: height)
+        let looks = [(Palette.markChannel, Palette.onEchoChannel), (Palette.blue, Palette.onBlue), (Palette.markTone, Palette.onMute)]
         HStack(spacing: height * 2 / 9) {
-            ForEach(Array([Palette.markChannel, Palette.blue, Palette.markTone].enumerated()), id: \.offset) { _, color in
+            ForEach(looks.indices, id: \.self) { i in
                 TVDrawing(size: CGSize(width: height * 4 / 3, height: height), line: 2, color: Palette.tvEdge) {
-                    RoundedRectangle(cornerRadius: height * 0.19, style: .continuous).fill(color)
+                    ZStack {
+                        RoundedRectangle(cornerRadius: height * 0.19, style: .continuous).fill(looks[i].0)
+                        if let points { Text(names[i]).font(.system(size: points, weight: .semibold)).foregroundStyle(looks[i].1).lineLimit(1).fixedSize() }
+                    }
                 }
             }
         }
@@ -218,26 +253,26 @@ private struct PricePill: View {
 
     var body: some View {
         // Der Betrag bleibt auf 320 pt Breite einzeilig neben seinem Haken.
-        let large = size.isAccessibilitySize, room = min(Screen.size.width, 480) - 32 - 64 - 46, shape = RoundedRectangle(cornerRadius: large ? 60 : 52, style: .circular)
-        let edge = PriceSide.edge(Screen.size.width)
+        let large = size.isAccessibilitySize, card = PriceCard(Screen.size, large: large)
+        let room = min(Screen.size.width, 480) - 32 - 2 * card.edge - card.mark - 14, shape = RoundedRectangle(cornerRadius: card.radius, style: .circular)
         let look = PriceSide.fit(side, in: PriceSide.room(price, period, screen: Screen.size.width), StyleFont.points(15))
         Button(action: action) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(price).font(.system(size: large ? Fit.size([price], in: room, 48, least: 0.5) : 32, weight: .semibold)).monospacedDigit()
-                    Text(period).font(.system(size: large ? Fit.size([period], in: room, 38, least: 0.5) : 20, weight: .medium))
+                    Text(price).font(.system(size: large ? Fit.size([price], in: room, card.price, least: 0.5) : card.price, weight: .semibold)).monospacedDigit()
+                    Text(period).font(.system(size: large ? Fit.size([period], in: room, card.period, least: 0.5) : card.period, weight: .medium))
                 }
                 .foregroundStyle(Palette.ink)
                 .fixedSize()
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 8) {
-                    Image(systemName: on ? "checkmark" : "circle").font(.system(size: large ? 32 : 21, weight: on ? .bold : .regular))
+                    Image(systemName: on ? "checkmark" : "circle").font(.system(size: card.mark, weight: on ? .bold : .regular))
                         .foregroundStyle(on ? Palette.blue : Palette.rim)
                     if !large { Text(look.lines.joined(separator: "\n")).font(.system(size: look.size)).foregroundStyle(Palette.sub).multilineTextAlignment(.trailing).fixedSize() }
                 }
             }
-            .padding(.horizontal, large ? 32 : edge)
-            .frame(maxWidth: .infinity, minHeight: large ? 154 : (Screen.isNarrow ? 84 : 104))
+            .padding(.horizontal, card.edge)
+            .frame(maxWidth: .infinity, minHeight: card.height)
             .background(on ? Palette.steer : Palette.bg, in: shape)
             .overlay(shape.strokeBorder(on ? Palette.blue : Palette.rim, lineWidth: on ? 2.5 : 1.5))
             .contentShape(shape)

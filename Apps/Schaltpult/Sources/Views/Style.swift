@@ -39,12 +39,13 @@ enum Palette {
     static let bad = dyn(0xC5301F, 0xFF8F80)
     /// Vorgabetext in leeren Feldern.
     static let hint = dyn(0x686E88, 0xA3A9C8)
-    /// Der Fernseher antwortet in der Farbe der Taste. Im Dunkeln leuchtet er beim Sender, beim Ton und bei „Stumm“; `echoRest` ist der
-    /// leere Teil über dem Pegel, auch dunkel hell: So ist die Zahl bei jeder Lautstärke in einer Farbe auf beidem zu lesen.
+    /// Der Fernseher antwortet in der Farbe der Taste. Im Dunkeln leuchtet er beim Sender, beim Pegel und bei „Stumm“; `echoRest` ist der
+    /// leere Teil über dem Pegel, dunkel so tief wie die Säulen. Die Zahl wechselt dort ihre Farbe, wo der Pegel endet (`LevelText`).
     static let echoChannel = dyn(0xFFB3A6, 0xFF9F93)
     static let onEchoChannel = dyn(0x0F1430, 0x14172E)
     static let echoTone = dyn(0xFFD95A, 0xFFD84D)
-    static let echoRest = dyn(0xFFFFFF, 0xFFF6D6)
+    static let echoRest = dyn(0xFFFFFF, 0x252A3C)
+    static let onEchoRest = dyn(0x0F1430, 0xFFFFFF)
     static let onEchoTone = dyn(0x0F1430, 0x14172E)
     static let echoSteer = dyn(0x2B55EE, 0x1E2850)
     static let onEchoSteer = dyn(0xFFFFFF, 0xA9BBFF)
@@ -134,11 +135,6 @@ enum Fit {
         var now = size
         while now > size * least, !fits(now) { now -= 0.5 }
         return max(size * least, now)
-    }
-
-    /// Bricht eines der Wörter um?
-    static func needsTwoLines(_ words: [String], size: CGFloat, width: CGFloat) -> Bool {
-        words.contains { self.width($0, size) > width }
     }
 }
 

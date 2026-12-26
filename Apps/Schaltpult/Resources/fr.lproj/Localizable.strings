@@ -118,8 +118,7 @@
 "tafel.power" = "Marche / Arrêt";
 "tafel.prev" = "Chaîne précédente";
 "tafel.quieter" = "Moins fort";
-"tafel.toggleLock" = "Verrouiller / déverrouiller";
-"tafel.unlocked" = "Déverrouillé – touchez une chaîne pour la modifier";
+"tafel.unlocked" = "Touchez une chaîne pour la modifier";
 "apps.android.note" = "Google TV ne communique pas sa liste d'applications. Ces applications démarrent directement ; si l'une n'est pas installée, le Play Store s'ouvre.";
 "key.red" = "Rouge";
 "key.green" = "Vert";
@@ -195,8 +194,6 @@
 "tv.allow" = "Autoriser";
 "tv.accept" = "Accepter";
 "devices.repair" = "Associer à nouveau";
-"tafel.lock.closed" = "Verrouillé";
-"tafel.lock.open" = "Ouvert";
 "tafel.lock.how" = "Maintenir 2 s";
 "pult.volume.short" = "Volume";
 "pult.channel" = "Chaîne";
@@ -281,7 +278,7 @@
 "q.brand.google" = "p. ex. beaucoup de TCL et de Xiaomi";
 "tafel.turnOn" = "Veuillez l’allumer sur le téléviseur";
 "tafel.emptyHint" = "Touchez un cercle pour ajouter une chaîne";
-"tafel.lock.why" = "Maintenez le cadenas 2 secondes pour modifier vos chaînes";
+"tafel.lock.why" = "Maintenez « Modifier » appuyé 2 secondes";
 "label.tip" = "L’étiquette est au dos du téléviseur ; si elle est inaccessible, photographiez l’ancienne télécommande.";
 "search.title" = "Recherche du téléviseur";
 "search.sub" = "Veuillez l’allumer.";
@@ -303,3 +300,12 @@
 "search.stopped" = "Recherche arrêtée";
 "cam.loading" = "Chargement de la photo …";
 "cam.noPhoto" = "Cela n’a pas fonctionné. Veuillez reprendre la photo.";
+"err.access" = "L’iPhone n’autorise pas Zapuno à accéder au réseau local. Activez « Réseau local » dans les Réglages.";
+"err.access.maybe" = "Zapuno n’a peut-être pas accès au réseau local. Vérifiez « Réseau local » dans les Réglages.";
+"search.access" = "Accès non autorisé";
+"tv.access.sub" = "Accès non autorisé.";
+"tafel.edit" = "Modifier les chaînes";
+"tafel.edit.short" = "Modifier";
+"plus.room.1" = "Salon";
+"plus.room.2" = "Chambre";
+"plus.room.3" = "Cuisine";

@@ -60,6 +60,8 @@ enum TVBrand: String, Codable, CaseIterable, Identifiable {
     /// Schaltet EIN Befehl zwischen Abspielen und Anhalten um? Samsung, LG und Sony kennen dafür zwei getrennte Befehle;
     /// Zapuno weiß nie, was gerade läuft, und zeigt dort darum zwei Tasten.
     var playToggles: Bool { [.roku, .philips, .androidTV, .demo].contains(self) }
+    /// Nennt er auf Nachfrage den laufenden Sender?
+    var tellsStation: Bool { [.lg, .sony, .philips, .demo].contains(self) }
     /// Farbtasten gibt es überall außer bei Roku.
     var hasColors: Bool { self != .roku }
     /// Nimmt die Marke Ziffern als Sendernummer an? Roku kennt sie nur als Buchstaben für Textfelder:

@@ -118,8 +118,7 @@
 "tafel.power" = "On / Off";
 "tafel.prev" = "Channel down";
 "tafel.quieter" = "Quieter";
-"tafel.toggleLock" = "Toggle lock";
-"tafel.unlocked" = "Unlocked – tap a channel to change it";
+"tafel.unlocked" = "Tap a channel to edit it";
 "apps.android.note" = "Google TV does not share its app list. These apps start directly; if one is not installed, the Play Store opens.";
 "key.red" = "Red";
 "key.green" = "Green";
@@ -195,8 +194,6 @@
 "tv.allow" = "Allow";
 "tv.accept" = "Accept";
 "devices.repair" = "Pair again";
-"tafel.lock.closed" = "Locked";
-"tafel.lock.open" = "Unlocked";
 "tafel.lock.how" = "Hold 2 s";
 "pult.volume.short" = "Volume";
 "pult.channel" = "Channel";
@@ -281,7 +278,7 @@
 "q.brand.google" = "e.g. many TVs from TCL and Xiaomi";
 "tafel.turnOn" = "Please turn it on at the TV";
 "tafel.emptyHint" = "Tap a circle to add a channel";
-"tafel.lock.why" = "Hold the lock for 2 seconds to edit your channels";
+"tafel.lock.why" = "Press and hold “Edit” for 2 seconds";
 "label.tip" = "The label is on the back of the TV; if you can’t reach it, photograph the old remote instead.";
 "search.title" = "Looking for your TV";
 "search.sub" = "Please turn it on.";
@@ -303,3 +300,12 @@
 "search.stopped" = "Search stopped";
 "cam.loading" = "Loading photo …";
 "cam.noPhoto" = "That did not work. Please take the photo again.";
+"err.access" = "The iPhone keeps Zapuno off the local network. Please turn on “Local Network” in Settings.";
+"err.access.maybe" = "Zapuno may not be allowed on the local network. Please check “Local Network” in Settings.";
+"search.access" = "Permission needed";
+"tv.access.sub" = "Permission needed.";
+"tafel.edit" = "Edit channels";
+"tafel.edit.short" = "Edit";
+"plus.room.1" = "Lounge";
+"plus.room.2" = "Bedroom";
+"plus.room.3" = "Kitchen";

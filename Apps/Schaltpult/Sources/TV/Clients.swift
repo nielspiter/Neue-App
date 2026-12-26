@@ -19,6 +19,8 @@ protocol TVClient: AnyObject {
     func volume() async throws -> TVVolume?
     /// Ist er an? nil, wenn die Marke es nicht verrät oder keine brauchbare Antwort kommt.
     func isOn() async throws -> Bool?
+    /// Name des laufenden Senders, sonst seine Nummer; nil, wenn er es nicht verrät oder gerade kein Sender läuft (nur `TVBrand.tellsStation`).
+    func station() async throws -> String?
     func disconnect()
 }
 
@@ -29,6 +31,21 @@ extension TVClient {
     func launch(_ id: String) async throws { throw TVError.unsupportedKey }
     func volume() async throws -> TVVolume? { nil }
     func isOn() async throws -> Bool? { nil }
+    func station() async throws -> String? { nil }
+}
+
+/// Ein Sender, wie der Fernseher ihn nennt.
+enum StationName {
+    static func of(_ name: Any?, number: Any?) -> String? {
+        guard let text = word(name) ?? word(number) else { return nil }
+        return String(text.prefix(20))
+    }
+
+    private static func word(_ value: Any?) -> String? {
+        if let n = value as? Int { return "\(n)" }
+        let text = (value as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : text
+    }
 }
 
 /// Eine App auf dem Fernseher.
@@ -370,7 +387,7 @@ final class LGClient: TVClient {
 
     static func registerMessage(clientKey: String?) -> String {
         var payload: [String: Any] = ["forcePairing": false, "pairingType": "PROMPT",
-                                      "manifest": ["manifestVersion": 1, "appVersion": "1.0", "permissions": permissions + ["READ_POWER_STATE"],
+                                      "manifest": ["manifestVersion": 1, "appVersion": "1.0", "permissions": permissions + ["READ_POWER_STATE", "READ_CURRENT_CHANNEL"],
                                                    "signed": ["appId": "com.nielspiter.schaltpult", "vendorId": "com.nielspiter",
                                                               "created": "20261214", "localizedAppNames": ["": "Zapuno"],
                                                               "localizedVendorNames": ["": "Zapuno"], "permissions": permissions,
@@ -485,6 +502,11 @@ final class LGClient: TVClient {
             if let e = error as? TVError, e == .notReachable || e == .needsPairing { throw e }
             return nil
         }
+    }
+
+    func station() async throws -> String? {
+        let p = try await request("ssap://tv/getCurrentChannel", seconds: 1).payload
+        return StationName.of(p["channelName"], number: p["channelNumber"])
     }
 
     /// „Active Standby“, „Suspend“ und „Power Off“ heißen aus, ebenso der Weg dorthin („Prepare Active Standby“).
@@ -604,6 +626,13 @@ final class SonyClient: TVClient {
         return TVVolume(level: level, max: v["maxVolume"] as? Int ?? 100, muted: v["mute"] as? Bool ?? false)
     }
 
+    /// Läuft gerade kein Sender, sondern eine App oder ein Eingang, sagt es die Quelle.
+    func station() async throws -> String? {
+        let result = try await Self.call(base: base, service: "avContent", method: "getPlayingContentInfo", psk: psk)
+        guard let o = result.first as? [String: Any], (o["source"] as? String ?? o["uri"] as? String ?? "").hasPrefix("tv:") else { return nil }
+        return StationName.of(o["title"], number: o["dispNum"])
+    }
+
     func disconnect() {}
 
     /// Abfrage der Bravia-Schnittstelle (JSON). Liefert das Feld „result“.
@@ -699,6 +728,16 @@ final class PhilipsClient: TVClient {
         return state.hasPrefix("standby") ? false : (state == "on" ? true : nil)
     }
 
+    /// Ab Schnittstelle 6.
+    func station() async throws -> String? {
+        if version == nil { try await connect() }
+        guard let v = version, v >= 6, let u = URL(string: "\(base)/\(v)/activities/tv") else { return nil }
+        let (data, status) = try await LocalHTTP.data(for: URLRequest(url: u))
+        guard status == 200, let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let c = o["channel"] as? [String: Any] else { return nil }
+        return StationName.of(c["name"], number: c["preset"])
+    }
+
     func disconnect() {}
 }
 
@@ -711,6 +750,9 @@ final class DemoClient: TVClient {
     private var level: Int
     private var muted: Bool
     private var on = true
+    /// Laufender Sender und die Ziffern, die noch auf „OK“ warten.
+    private var number = 1
+    private var digits = ""
     /// `false`: verrät die Lautstärke nicht, wie viele echte Fernseher.
     private let tells: Bool
     init(device: TVDevice, muted: Bool = false, tells: Bool = true, level: Int = 18) {
@@ -723,12 +765,19 @@ final class DemoClient: TVClient {
         if key == .mute { muted.toggle() }
         if key == .volumeUp { level = min(100, level + 1) }
         if key == .volumeDown { level = max(0, level - 1) }
+        if key == .channelUp { number = number % 99 + 1 }
+        if key == .channelDown { number = number > 1 ? number - 1 : 99 }
+        if let n = TVKey.digits.firstIndex(of: key) { digits = String((digits + "\(n)").suffix(2)) } else {
+            if key == .ok, let n = Int(digits), n > 0 { number = n }
+            digits = ""
+        }
     }
     func type(_ text: String) async throws { typed += text }
     func apps() async throws -> [TVApp] { ATVMessage.commonApps.map { TVApp(id: $0.link, name: $0.name) } }
     func launch(_ id: String) async throws {}
     func volume() async throws -> TVVolume? { tells ? TVVolume(level: level, max: 100, muted: muted) : nil }
     func isOn() async throws -> Bool? { on }
+    func station() async throws -> String? { tells ? T("pult.channel") + " \(number)" : nil }
     func disconnect() {}
 
     static let device = TVDevice(name: "Demo", brand: .demo, host: "127.0.0.1", model: "Beispiel-Fernseher", year: 2026)

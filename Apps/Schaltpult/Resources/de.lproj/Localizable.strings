@@ -118,8 +118,7 @@
 "tafel.power" = "Ein / Aus";
 "tafel.prev" = "Sender zurück";
 "tafel.quieter" = "Leiser";
-"tafel.toggleLock" = "Sperre umschalten";
-"tafel.unlocked" = "Offen – Sender antippen zum Ändern";
+"tafel.unlocked" = "Sender antippen zum Ändern";
 "apps.android.note" = "Google TV verrät seine App-Liste nicht. Diese Apps starten direkt; ist eine nicht installiert, öffnet sich der Play Store.";
 "key.red" = "Rot";
 "key.green" = "Grün";
@@ -195,8 +194,6 @@
 "tv.allow" = "Zulassen";
 "tv.accept" = "Akzeptieren";
 "devices.repair" = "Neu koppeln";
-"tafel.lock.closed" = "Gesperrt";
-"tafel.lock.open" = "Offen";
 "tafel.lock.how" = "2 s halten";
 "pult.volume.short" = "Ton";
 "pult.channel" = "Sender";
@@ -281,7 +278,7 @@
 "q.brand.google" = "z. B. viele Geräte von TCL und Xiaomi";
 "tafel.turnOn" = "Bitte am Fernseher einschalten";
 "tafel.emptyHint" = "Kreis antippen und Sender eintragen";
-"tafel.lock.why" = "Schloss 2 Sekunden halten, um Sender zu ändern";
+"tafel.lock.why" = "„Ändern“ 2 Sekunden gedrückt halten";
 "label.tip" = "Das Schild ist hinten am Fernseher; kommen Sie nicht dran, fotografieren Sie die alte Fernbedienung.";
 "search.title" = "Fernseher wird gesucht";
 "search.sub" = "Bitte schalten Sie ihn ein.";
@@ -303,3 +300,12 @@
 "search.stopped" = "Suche beendet";
 "cam.loading" = "Foto wird geladen …";
 "cam.noPhoto" = "Das hat nicht geklappt. Bitte lösen Sie noch einmal aus.";
+"err.access" = "Das iPhone lässt Zapuno nicht ins lokale Netzwerk. Bitte in den Einstellungen „Lokales Netzwerk“ einschalten.";
+"err.access.maybe" = "Vielleicht darf Zapuno nicht ins lokale Netzwerk. Bitte in den Einstellungen bei „Lokales Netzwerk“ nachsehen.";
+"search.access" = "Erlaubnis fehlt";
+"tv.access.sub" = "Erlaubnis fehlt.";
+"tafel.edit" = "Sender ändern";
+"tafel.edit.short" = "Ändern";
+"plus.room.1" = "Wohnen";
+"plus.room.2" = "Schlafen";
+"plus.room.3" = "Küche";

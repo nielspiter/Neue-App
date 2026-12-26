@@ -118,8 +118,7 @@
 "tafel.power" = "Wł. / Wył.";
 "tafel.prev" = "Poprzedni kanał";
 "tafel.quieter" = "Ciszej";
-"tafel.toggleLock" = "Zablokuj / odblokuj";
-"tafel.unlocked" = "Odblokowane – dotknij kanału, aby go zmienić";
+"tafel.unlocked" = "Dotknij kanału, aby go zmienić";
 "apps.android.note" = "Google TV nie udostępnia listy aplikacji. Te aplikacje uruchamiają się od razu; jeśli któraś nie jest zainstalowana, otworzy się Sklep Play.";
 "key.red" = "Czerwony";
 "key.green" = "Zielony";
@@ -195,9 +194,7 @@
 "tv.allow" = "Zezwól";
 "tv.accept" = "Akceptuj";
 "devices.repair" = "Sparuj ponownie";
-"tafel.lock.closed" = "Blokada";
-"tafel.lock.open" = "Otwarte";
-"tafel.lock.how" = "Przytrzymaj 2 s";
+"tafel.lock.how" = "Trzymaj 2 s";
 "pult.volume.short" = "Głośność";
 "pult.channel" = "Kanał";
 "pult.digits" = "Cyfry";
@@ -281,7 +278,7 @@
 "q.brand.google" = "np. wiele modeli TCL i Xiaomi";
 "tafel.turnOn" = "Proszę włączyć na telewizorze";
 "tafel.emptyHint" = "Dotknij kółka, aby dodać kanał";
-"tafel.lock.why" = "Przytrzymaj kłódkę 2 sekundy, aby zmienić kanały";
+"tafel.lock.why" = "Proszę przytrzymać „Zmień” przez 2 sekundy";
 "label.tip" = "Tabliczka jest z tyłu telewizora; jeśli nie da się do niej dostać, sfotografuj starego pilota.";
 "search.title" = "Szukamy telewizora";
 "search.sub" = "Proszę go włączyć.";
@@ -303,3 +300,12 @@
 "search.stopped" = "Szukanie przerwane";
 "cam.loading" = "Wczytywanie zdjęcia …";
 "cam.noPhoto" = "Nie udało się. Proszę zrobić zdjęcie jeszcze raz.";
+"err.access" = "iPhone nie wpuszcza Zapuno do sieci lokalnej. Proszę włączyć „Sieć lokalna” w Ustawieniach.";
+"err.access.maybe" = "Być może Zapuno nie ma dostępu do sieci lokalnej. Proszę sprawdzić „Sieć lokalna” w Ustawieniach.";
+"search.access" = "Brak zgody";
+"tv.access.sub" = "Brak zgody.";
+"tafel.edit" = "Zmień kanały";
+"tafel.edit.short" = "Zmień";
+"plus.room.1" = "Salon";
+"plus.room.2" = "Sypialnia";
+"plus.room.3" = "Kuchnia";

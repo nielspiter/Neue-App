@@ -118,8 +118,7 @@
 "tafel.power" = "Accendi / Spegni";
 "tafel.prev" = "Canale precedente";
 "tafel.quieter" = "Più piano";
-"tafel.toggleLock" = "Blocca / sblocca";
-"tafel.unlocked" = "Sbloccato – tocchi un canale per cambiarlo";
+"tafel.unlocked" = "Tocchi un canale per modificarlo";
 "apps.android.note" = "Google TV non rivela l'elenco delle sue app. Queste app si avviano direttamente; se una non è installata, si apre il Play Store.";
 "key.red" = "Rosso";
 "key.green" = "Verde";
@@ -195,8 +194,6 @@
 "tv.allow" = "Consenti";
 "tv.accept" = "Accetta";
 "devices.repair" = "Associa di nuovo";
-"tafel.lock.closed" = "Bloccato";
-"tafel.lock.open" = "Sbloccato";
 "tafel.lock.how" = "Tenere 2 s";
 "pult.volume.short" = "Volume";
 "pult.channel" = "Canale";
@@ -281,7 +278,7 @@
 "q.brand.google" = "ad es. molti TCL e Xiaomi";
 "tafel.turnOn" = "Per favore, lo accenda dal televisore";
 "tafel.emptyHint" = "Tocchi un cerchio per aggiungere un canale";
-"tafel.lock.why" = "Tenga premuto il lucchetto 2 secondi per modificare i canali";
+"tafel.lock.why" = "Tenga premuto «Modifica» per 2 secondi";
 "label.tip" = "L’etichetta è sul retro del televisore; se non ci arriva, fotografi il vecchio telecomando.";
 "search.title" = "Ricerca del televisore";
 "search.sub" = "Lo accenda, per favore.";
@@ -303,3 +300,12 @@
 "search.stopped" = "Ricerca interrotta";
 "cam.loading" = "Caricamento della foto …";
 "cam.noPhoto" = "Non ha funzionato. Scatti di nuovo la foto, per favore.";
+"err.access" = "L’iPhone non consente a Zapuno di accedere alla rete locale. Attivi «Rete locale» in Impostazioni.";
+"err.access.maybe" = "Forse Zapuno non può accedere alla rete locale. Controlli «Rete locale» in Impostazioni.";
+"search.access" = "Manca il permesso";
+"tv.access.sub" = "Manca il permesso.";
+"tafel.edit" = "Modifica canali";
+"tafel.edit.short" = "Modifica";
+"plus.room.1" = "Salotto";
+"plus.room.2" = "Camera";
+"plus.room.3" = "Cucina";
