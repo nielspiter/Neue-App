@@ -83,12 +83,23 @@ extension SourceFinder {
             while to + 1 < tokens.count, tokens[to + 1].line == tokens[to].line, isUnit(tokens[to + 1].word.text) { to += 1 }
             let boxes = found.indices.compactMap { index -> CGRect? in
                 let parts = tokens[from...to].filter { $0.line == index }.map { $0.word.box }
-                guard let start = parts.first else { return nil }
-                return parts.dropFirst().reduce(start) { $0.union($1) }
+                return strip(over: parts)
             }
             return Place(line: whole, answer: boxes)
         }
-        return Place(line: whole, answer: found.map(\.box))
+        return Place(line: whole, answer: found.map { row in
+            strip(over: row.words.map(\.box)).map { CGRect(x: row.box.minX, y: $0.minY, width: row.box.width, height: $0.height) } ?? row.box
+        })
+    }
+
+    /// Ein Streifen über Wörter einer Zeile. Liegt sie im Foto einen Hauch schräg, bleibt er so hoch wie ein Wort: Aus dieser Höhe rechnet
+    /// der Ausschnitt den Abstand der Zeilen.
+    private static func strip(over words: [CGRect]) -> CGRect? {
+        guard let first = words.first else { return nil }
+        let all = words.dropFirst().reduce(first) { $0.union($1) }
+        let height = words.map(\.height).reduce(0, +) / CGFloat(words.count)
+        guard all.height < height * 1.2 else { return all }
+        return CGRect(x: all.minX, y: all.midY - height / 2, width: all.width, height: height)
     }
 
     /// Bedeutungstragende Wörter: mindestens vier Buchstaben, Zahlen oder Abkürzungen in Großbuchstaben; ohne Füllwörter.

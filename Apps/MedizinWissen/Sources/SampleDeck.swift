@@ -97,12 +97,14 @@ extension SampleDeck {
 
     /// Größte Zeilengrenze bis `share`: So endet ein Ausschnitt nie mitten in einer Zeile.
     static func cut(_ lines: [SourceFinder.Line], upTo share: CGFloat) -> CGFloat {
-        share >= 1 ? 1 : lines.map { $0.box.maxY + $0.box.height / 6 }.filter { $0 <= share }.max() ?? share
+        guard share < 1, let first = lines.map({ $0.box.minY - $0.box.height / 6 }).min() else { return min(share, 1) }
+        return lines.map { $0.box.maxY + $0.box.height / 6 }.filter { $0 <= share }.max() ?? min(share, first)
     }
 
     /// Kleinste Zeilengrenze ab `share`, für Ausschnitte bis zum Ende der Seite.
     static func cut(_ lines: [SourceFinder.Line], from share: CGFloat) -> CGFloat {
-        share <= 0 ? 0 : lines.map { $0.box.minY - $0.box.height / 6 }.filter { $0 >= share }.min() ?? share
+        guard share > 0, let last = lines.map({ $0.box.maxY + $0.box.height / 6 }).max() else { return max(share, 0) }
+        return lines.map { $0.box.minY - $0.box.height / 6 }.filter { $0 >= share }.min() ?? max(share, last)
     }
 
     /// Ecken des Blatts, wenn `photo` eines der mitgelieferten Beispielfotos ist.
