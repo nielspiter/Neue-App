@@ -317,6 +317,16 @@ final class WortfangTests: XCTestCase {
         XCTAssertTrue(optionen.allSatisfy { orte[$0.id] == foto })
     }
 
+    /// Bildschirmfotos 03 und 03c: dieselbe Frage mit denselben Antworten in derselben Reihenfolge.
+    func testFixedRoundRepeatsTheSameAnswers() {
+        let words = (0..<8).map { card("w\($0)") }
+        var erster = Rundenzufall(fest: 3), zweiter = Rundenzufall(fest: 3)
+        let a = RundenPlan.optionen(fuer: words[2], vorrat: words, rng: &erster)
+        let b = RundenPlan.optionen(fuer: words[2], vorrat: words, rng: &zweiter)
+        XCTAssertEqual(a.map(\.id), b.map(\.id))
+        XCTAssertEqual(a.count, 4)
+    }
+
     func testRoundFillsWithNewWordsWhenLittleIsDue() {
         let now = date(10)
         let words = [card("a", box: 1, due: date(9), gesehen: date(8))] + (0..<20).map { card("n\($0)") }

@@ -25,7 +25,7 @@ struct TodayView: View {
         let runde = szenen.filter { stand.fehlen(in: $0) > 0 }
         let vorn = szenen.first { $0.id == gewaehlt } ?? runde.first ?? szenen.first
         let bild = vorn.flatMap { store.bild(for: $0) }
-        // Zwei Querformate (erster Tag): Unter dem ganzen Foto bliebe viel leer, darum stehen beide Fotos der Runde groß darunter.
+        // Zwei Querformate (erster Tag): Unter dem ganzen Foto bliebe viel leer, darum steht das andere Foto der Runde groß darunter.
         let karten = !gross && !stand.fertig && stand.genug && runde.count == 2
             && runde.allSatisfy { Bildfeld.hoechsteHoehe(store.bild(for: $0), breite: 390).isFinite }
         return GeometryReader { geo in
@@ -49,7 +49,8 @@ struct TodayView: View {
                         if stand.fertig || !stand.genug {
                             ruhe(stand).padding(.horizontal, Stil.rand).padding(.top, 16)
                         } else if karten {
-                            fotoKarten(runde, vorn: vorn, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 14)
+                            if let vorn { unterschrift(vorn, stark: true, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 8) }
+                            fotoKarten(runde.filter { $0.id != vorn?.id }, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 14)
                         } else {
                             streifen(runde, vorn: vorn, stand: stand).padding(.top, 12)
                         }
@@ -149,37 +150,39 @@ struct TodayView: View {
         }
     }
 
-    /// Zwei Fotos nebeneinander, so hoch wie der Platz bis zum Knopf.
-    private func fotoKarten(_ runde: [SceneEntry], vorn: SceneEntry?, stand: Tagesstand) -> some View {
+    /// Die übrigen Fotos der Runde (meist eines), so hoch wie der Platz bis zum Knopf. Das Foto oben steht hier nicht noch einmal.
+    private func fotoKarten(_ andere: [SceneEntry], stand: Tagesstand) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            ForEach(runde) { szene in fotoKarte(szene, aktiv: szene.id == vorn?.id, stand: stand) }
+            ForEach(andere) { szene in fotoKarte(szene, stand: stand) }
         }
     }
 
-    private func fotoKarte(_ szene: SceneEntry, aktiv: Bool, stand: Tagesstand) -> some View {
+    private func fotoKarte(_ szene: SceneEntry, stand: Tagesstand) -> some View {
         let form = RoundedRectangle(cornerRadius: Stil.radiusFoto, style: .continuous)
         return Button { waehle(szene) } label: {
             VStack(alignment: .leading, spacing: 8) {
                 SzenenFoto(bild: store.bild(for: szene), ausschnitt: .mitte(CGPoint(x: 0.5, y: 0.42), zoom: 1))
                     .frame(minHeight: 96, maxHeight: .infinity)
                     .clipShape(form)
-                    .padding(4)
-                    .overlay(RoundedRectangle(cornerRadius: Stil.radiusFoto + 4, style: .continuous)
-                        .strokeBorder(aktiv ? Stil.tinte : Color.clear, lineWidth: 2))
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(szene.displayTitle).schrift(aktiv ? .notizStark : .notiz).foregroundStyle(Stil.tinte)
-                    Text(TN("scene.missing", stand.fehlen(in: szene))).schrift(.klein).foregroundStyle(Stil.fehltText)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .padding(.horizontal, 4)
+                unterschrift(szene, stark: false, stand: stand)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(aktiv ? .isSelected : [])
+    }
+
+    /// Name des Fotos und wie viele Wörter darin fehlen, in einer Zeile.
+    private func unterschrift(_ szene: SceneEntry, stark: Bool, stand: Tagesstand) -> some View {
+        let fehlen = stand.fehlen(in: szene)
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(szene.displayTitle).schrift(stark ? .notizStark : .notiz).foregroundStyle(Stil.tinte)
+            if fehlen > 0 { Text(TN("scene.missing", fehlen)).schrift(.klein).foregroundStyle(Stil.fehltText) }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .accessibilityElement(children: .combine)
     }
 
     private func reiter(_ szene: SceneEntry, aktiv: Bool, stand: Tagesstand) -> some View {

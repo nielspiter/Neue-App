@@ -137,7 +137,11 @@ struct RoundView: View {
         beginn = CoreClock.now
         let szenen = store.sceneList(language: target)
         let words = szenen.flatMap(\.words).filter(\.wiederholbar)
-        var rng = SystemRandomNumberGenerator()
+        var rng = Rundenzufall()
+        #if DEBUG
+        // Bildschirmfotos: immer dieselben Antworten, damit 03, 03b und 03c dieselbe Frage zeigen.
+        if UserDefaults.standard.string(forKey: "shotOpen") == "round" { rng = Rundenzufall(fest: 3) }
+        #endif
         if let einzelWort {
             aufgaben = RundenPlan.einzel(einzelWort, vorrat: words, rng: &rng)
             return

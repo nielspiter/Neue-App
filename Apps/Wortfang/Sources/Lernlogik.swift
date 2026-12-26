@@ -595,6 +595,26 @@ enum RundenPlan {
     }
 }
 
+/// Zufall einer Runde; mit `fest` (nur Bildschirmfotos und Tests) jedes Mal dieselbe Folge.
+struct Rundenzufall: RandomNumberGenerator {
+    private var fest: UInt64?
+
+    init(fest: UInt64? = nil) { self.fest = fest }
+
+    mutating func next() -> UInt64 {
+        guard let alt = fest else {
+            var system = SystemRandomNumberGenerator()
+            return system.next()
+        }
+        let stand = alt &+ 0x9E37_79B9_7F4A_7C15
+        fest = stand
+        var z = stand
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
+}
+
 /// Zähler einer Runde in Wörtern: „3 von 8“, bei einer Paar-Aufgabe „5–8 von 12“.
 struct Rundenzaehler: Equatable {
     /// Wörter vor der jetzigen Aufgabe, in ihr und in der ganzen Runde.
