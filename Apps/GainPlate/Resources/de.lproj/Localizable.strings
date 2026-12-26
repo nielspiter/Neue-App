@@ -2976,7 +2976,7 @@
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Gegessen eintragen. „Entfällt“ steht im Tagebuch.";
 "own4.start.title" = "Dein Tag auf einem Teller.";
-"own4.start.purpose" = "Fotografiere dein Essen, jede Mahlzeit wird ein Stück. Reicht es für den Muskelaufbau, wird der Rand grün.";
+"own4.start.purpose" = "Fotografiere dein Essen, jede Mahlzeit wird ein Stück: je mehr Kalorien, desto breiter. Reicht es für den Muskelaufbau, wird der Rand grün.";
 "own4.start.new" = "Loslegen";
 "own4.start.restore" = "Ich habe eine Sicherung";
 "own4.start.restore.d" = "Neues iPhone? Tagebuch, Ziele und eigene Gerichte aus deiner Sicherungsdatei übernehmen.";
@@ -5987,7 +5987,6 @@
 "gp376.weeks.last" = "letzte Woche";
 "gp376.weeks.this" = "diese Woche";
 "gp376.average.title" = "Diese Woche im Schnitt";
-"gp376.average.eaten" = "Gegessen";
 "gp376.average.burned" = "Verbraucht, geschätzt";
 "gp376.average.left" = "Bleibt für den Aufbau";
 "gp376.average.short" = "Fehlt für den Aufbau";
@@ -6021,4 +6020,6 @@
 /* GP-0383 */
 "gp383.details.title" = "Nährwerte, Zutaten, Genauigkeit";
 "gp383.details.plain" = "Zutaten, Genauigkeit";
+"gp386.details.oil" = "Nährwerte, Öl, Zutaten";
+"gp386.details.oil.plain" = "Öl, Zutaten";
 "gp383.below" = "Menge und Zutaten";

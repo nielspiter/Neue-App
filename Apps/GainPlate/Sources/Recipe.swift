@@ -231,7 +231,7 @@ enum Recipe {
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
                 // Echtes Beispiel statt Symbol und Häkchenliste (Lehre 3): Foto, Spanne mit Grund, nächster Schritt.
-                kind: .showcase(imageName: "demo-scan", lines: [
+                kind: .showcase(imageName: "demo-teller", lines: [
                     // Eine Zahl mit „ca.“, gerundet wie überall, ohne Sicherheitsstufe (Prüfer 2.12.2026, Punkte 1 und 7).
                     ShowcaseLine(WelcomeExample.line, detail: WelcomeExample.detail, systemImage: "fork.knife"),
                     ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "target"),

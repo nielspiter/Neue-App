@@ -17,7 +17,7 @@ struct Z2PaywallHero: View {
 
     /// Das Foto, mit dem die App das Schätzen zeigt (Bezahlseite, Fotolauf).
     static func examplePhoto(main: Bundle = .main) -> UIImage? {
-        main.path(forResource: "demo-scan", ofType: "jpg").flatMap { UIImage(contentsOfFile: $0) }
+        main.path(forResource: "demo-teller", ofType: "jpg").flatMap { UIImage(contentsOfFile: $0) }
     }
 
     /// Mahlzeiten des Beispieltags: kcal und Beispielbild von oben (GP-0385). Die letzte ist die fotografierte

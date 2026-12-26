@@ -80,7 +80,7 @@ enum Z2ErrorStates {
 
     /// Beispielfoto für die Fehlerkarte im Bildschirmfoto (liegt schon im App-Paket für `-shotPending`).
     static func sampleImage() -> UIImage? {
-        Bundle.main.url(forResource: "demo-scan", withExtension: "jpg")
+        Bundle.main.url(forResource: "demo-teller", withExtension: "jpg")
             .flatMap { try? Data(contentsOf: $0) }
             .flatMap { UIImage(data: $0) }
     }

@@ -597,7 +597,7 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Offen vor den Store-Bildern:** `docs/store-bilder-plan.md` erlaubt dort nur gemeinfreie Essensfotos (E16). Die Regel ist unverändert;
   Bilder mit `essen-…` gehen erst nach einem Ja des Inhabers in den Store.
 
-## GP-0385 (26.12.2026): Teller frei, Kalender als Ringe, randlose Beispielbilder (gültiger Stand)
+## GP-0385 (26.12.2026): Teller frei, Kalender als Ringe, randlose Beispielbilder (ergänzt durch GP-0386)
 
 - **Ergebnis:** Das Foto steht frei. Der Teller steht auf dem Blatt neben Name und Zahl und berührt weder Uhrzeit noch „…“. Die Ölfrage
   ist eine Zeile, bis die Menge gewählt oder die Zeile angetippt ist. Größte Schrift: kein Fotostreifen, dafür der Teller.
@@ -611,3 +611,15 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
   1.850 kcal und 91 g Eiweiß, geplant Lachs 940.
 - **Offen im Kern:** Preiskarten, Schließen-Knopf und Titel der Bezahlseite sind dort fest neutralgrau und schwarz; die Zustimmungsseite
   schneidet beim Rollen oben hart ab. Weiter offen: `essen-…` im Store erst nach einem Ja des Inhabers (E16).
+
+## GP-0386 (26.12.2026): Die Woche als Teller, größeres neues Stück, Öl in einer Zeile mit den Nährwerten (gültiger Stand)
+
+- **Fortschritt, „Diese Woche im Schnitt“:** statt der Tabelle ein Teller (`Z2WeekPlate`, `Z2WeekAverageRows`): ein Durchschnittstag, jede
+  Tageszeit ein Stück mit dem Foto ihrer größten Mahlzeit, daneben ihre Kalorien. Die Zeilen ergeben zusammen genau den Schnitt. Gemessen
+  am Zielbereich (Entscheidung des Inhabers vom 13.12.); Verbrauch und „Bleibt für den Aufbau“ stehen in „Alle Zahlen“.
+- **Ergebnis:** Das neue Stück liegt mit Faktor 1,3 über dem Teller. Die Nährwerte stehen immer da, unter „Nährwerte, Öl, Zutaten“; die
+  Ölfrage klappt dort auf, sobald die Menge gewählt oder die Zeile angetippt ist. Der Circa-Hinweis bleibt sichtbar.
+- **Willkommen:** ein Halbsatz erklärt die Breite („je mehr Kalorien, desto breiter“), sonst nirgends.
+- **Beispielwerte:** Haferbrei 530, Curry 350 (sonst wie GP-0385; heute weiter 1.850 kcal, 91 g Eiweiß). Nach dem Mittag fehlen 1.240,
+  mit dem Curry 890. Ergebnis und Kamera laufen mit `-shotSlot lunch`, damit dort „Mittag“ steht.
+- **Beispielbilder:** `demo-scan.jpg` (viel Tisch, Schale im Kreis der Kamera) nur für den Sucher, `demo-teller.jpg` (enger) sonst.

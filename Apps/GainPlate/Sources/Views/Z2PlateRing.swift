@@ -26,6 +26,9 @@ struct Z2PlateRing: View {
     var pulled: UUID? = nil
     /// Wie weit es herausliegt; `nil` = ein Zehntel des Tellers.
     var pullDistance: CGFloat? = nil
+    /// Wie viel größer es ist als sein Platz auf dem Teller. Ein Stück über zwei Fünftel bleibt bei 1,06, sonst deckte es den Teller zu.
+    var pulledScale: CGFloat = 1.06
+    static func pulledScale(_ wanted: CGFloat, length: Double) -> CGFloat { length > 0.4 ? min(wanted, 1.06) : wanted }
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var isSmall: Bool { Self.isSmall(side) }
@@ -112,7 +115,8 @@ struct Z2PlateRing: View {
             piece(segment, inset: 0)
         }
         .frame(width: food * 2, height: food * 2)
-        .scaleEffect(1.06)
+        // Der Rahmen hat die Tellermitte als Mitte: Die Spitze bleibt liegen, das Stück wächst nach außen.
+        .scaleEffect(Self.pulledScale(pulledScale, length: segment.length))
         .offset(x: way.x, y: way.y)
         .allowsHitTesting(false)
     }

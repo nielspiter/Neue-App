@@ -2977,7 +2977,7 @@
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Regista a refeição como consumida. A opção «Saltar» está no diário.";
 "own4.start.title" = "O teu dia num prato.";
-"own4.start.purpose" = "Fotografa o que comes: cada refeição é uma fatia. Quando chega para ganhar músculo, a borda fica verde.";
+"own4.start.purpose" = "Fotografa o que comes: cada refeição é uma fatia, mais larga quantas mais calorias tiver. Quando chega para ganhar músculo, a borda fica verde.";
 "own4.start.new" = "Começar";
 "own4.start.restore" = "Tenho uma cópia de segurança";
 "own4.start.restore.d" = "iPhone novo? Recupera o diário, os objetivos e os teus pratos a partir da cópia de segurança.";
@@ -5987,7 +5987,6 @@
 "gp376.weeks.last" = "semana passada";
 "gp376.weeks.this" = "esta semana";
 "gp376.average.title" = "Média desta semana";
-"gp376.average.eaten" = "Comido";
 "gp376.average.burned" = "Gasto (estimativa)";
 "gp376.average.left" = "Fica para ganhar músculo";
 "gp376.average.short" = "Falta para ganhar músculo";
@@ -6021,4 +6020,6 @@
 /* GP-0383 */
 "gp383.details.title" = "Nutrientes, ingredientes, precisão";
 "gp383.details.plain" = "Ingredientes, precisão";
+"gp386.details.oil" = "Nutrientes, óleo, ingredientes";
+"gp386.details.oil.plain" = "Óleo, ingredientes";
 "gp383.below" = "Quantidade e ingredientes";

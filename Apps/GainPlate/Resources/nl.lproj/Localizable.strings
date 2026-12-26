@@ -2977,7 +2977,7 @@
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Noteer als gegeten. Je vindt ‘Overslaan’ in je dagboek.";
 "own4.start.title" = "Je dag op één bord.";
-"own4.start.purpose" = "Fotografeer je eten, elke maaltijd wordt een stuk. Is het genoeg om spieren op te bouwen, dan wordt de rand groen.";
+"own4.start.purpose" = "Fotografeer je eten, elke maaltijd wordt een stuk: hoe meer calorieën, hoe breder. Is het genoeg om spieren op te bouwen, dan wordt de rand groen.";
 "own4.start.new" = "Aan de slag";
 "own4.start.restore" = "Ik heb een back-up";
 "own4.start.restore.d" = "Nieuwe iPhone? Zet je dagboek, doelen en eigen gerechten over vanuit je back-up.";
@@ -5987,7 +5987,6 @@
 "gp376.weeks.last" = "vorige week";
 "gp376.weeks.this" = "deze week";
 "gp376.average.title" = "Gemiddeld deze week";
-"gp376.average.eaten" = "Gegeten";
 "gp376.average.burned" = "Verbruikt (schatting)";
 "gp376.average.left" = "Blijft over voor de opbouw";
 "gp376.average.short" = "Ontbreekt voor de opbouw";
@@ -6021,4 +6020,6 @@
 /* GP-0383 */
 "gp383.details.title" = "Voedingswaarden, ingrediënten, nauwkeurigheid";
 "gp383.details.plain" = "Ingrediënten, nauwkeurigheid";
+"gp386.details.oil" = "Voedingswaarden, olie, ingrediënten";
+"gp386.details.oil.plain" = "Olie, ingrediënten";
 "gp383.below" = "Hoeveelheid en ingrediënten";

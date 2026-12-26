@@ -2976,7 +2976,7 @@
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Log as eaten. “Skip” is in the diary.";
 "own4.start.title" = "Your day on one plate.";
-"own4.start.purpose" = "Take a photo of your food and each meal becomes a slice. Once it’s enough to build muscle, the rim turns green.";
+"own4.start.purpose" = "Take a photo of your food and each meal becomes a slice: the more calories, the wider it is. Once it’s enough to build muscle, the rim turns green.";
 "own4.start.new" = "Get started";
 "own4.start.restore" = "I have a backup";
 "own4.start.restore.d" = "New iPhone? Take over diary, goals and own dishes from your backup file.";
@@ -5986,7 +5986,6 @@
 "gp376.weeks.last" = "last week";
 "gp376.weeks.this" = "this week";
 "gp376.average.title" = "This week’s average";
-"gp376.average.eaten" = "Eaten";
 "gp376.average.burned" = "Burned (estimate)";
 "gp376.average.left" = "Left for building";
 "gp376.average.short" = "Short for building";
@@ -6020,4 +6019,6 @@
 /* GP-0383 */
 "gp383.details.title" = "Nutrition, ingredients, accuracy";
 "gp383.details.plain" = "Ingredients, accuracy";
+"gp386.details.oil" = "Nutrition, oil, ingredients";
+"gp386.details.oil.plain" = "Oil, ingredients";
 "gp383.below" = "Amount and ingredients";

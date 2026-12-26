@@ -50,6 +50,7 @@ final class Z2Gp0373TellerTests: XCTestCase {
             XCTAssertEqual(sum, dish.kcal, accuracy: 15, key)
         }
         XCTAssertNotNil(Bundle.main.path(forResource: "demo-scan", ofType: "jpg"))
+        XCTAssertNotNil(Bundle.main.path(forResource: "demo-teller", ofType: "jpg"))
         XCTAssertNotNil(Bundle.main.path(forResource: "demo-oats", ofType: "jpg"))
     }
 

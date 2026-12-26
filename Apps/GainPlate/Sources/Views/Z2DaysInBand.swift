@@ -184,15 +184,24 @@ struct Z2DaysInBand: View {
     }
 }
 
-/// GP-0376: „Diese Woche im Schnitt“: gegessen, verbraucht und was bleibt, als ruhige Zeilen; abgesetzt der BMI mit dem Weg
-/// zu „Was der BMI sagt“.
+/// GP-0386: „Diese Woche im Schnitt“ als ein Teller: ein Durchschnittstag, jede Tageszeit ein Stück, daneben ihre Kalorien.
+/// Gemessen wird am Zielbereich (Entscheidung des Inhabers vom 13.12.); Verbrauch und Unterschied stehen in „Alle Zahlen“.
+/// Abgesetzt der BMI mit dem Weg zu „Was der BMI sagt“.
 struct Z2WeekAverageRows: View {
     let eaten: Double?
     let balance: Z2ProgressBoard.Balance?
     let goal: Z2TargetRange.Goal?
     let bmi: Double?
+    var parts: [Z2WeekPlate.Part] = []
+    var plate: Z2PlateDay? = nil
+    var photos: [UUID: UIImage] = [:]
+    var range: Z2TargetRange.Range? = nil
+    /// Nur ohne „Alle Zahlen“: Verbrauch und Unterschied als Zeilen unter dem Teller.
+    var showsBalance: Bool = false
     let onExplainBmi: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
+    static let plateSide: CGFloat = 172
 
     static func hasContent(eaten: Double?, balance: Z2ProgressBoard.Balance?, bmi: Double?) -> Bool {
         (eaten ?? 0) > 0 || balance != nil || bmi != nil
@@ -214,18 +223,82 @@ struct Z2WeekAverageRows: View {
                     .foregroundColor(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.bottom, style.spacing.s)
             }
             if let eaten, eaten > 0 {
-                row(T("gp376.average.eaten"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(eaten)))
+                averageLine(eaten).padding(.top, 2)
+                if let plate { week(plate).padding(.top, style.spacing.m) }
             }
-            if let balance {
+            if showsBalance, let balance {
                 let rest: (key: String, value: String) = Self.difference(balance, goal: goal)
-                row(T("gp376.average.burned"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(balance.expenditure)))
-                row(T(rest.key), rest.value)
+                VStack(alignment: .leading, spacing: 0) {
+                    row(T("gp376.average.burned"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(balance.expenditure)))
+                    row(T(rest.key), rest.value)
+                }
+                .padding(.top, style.spacing.m)
             }
             if let bmi {
                 bmiRow(bmi).padding(.top, (eaten ?? 0) > 0 || balance != nil ? style.spacing.xl : 0)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// „2.870 kcal am Tag, im Zielbereich“; außerhalb steht darunter, wie viele Kalorien darunter oder darüber.
+    private func averageLine(_ eaten: Double) -> some View {
+        let value: Text = Text(Z2Units.sentence("gp295.kcalPerDay", Z2Balance.energy(eaten)))
+            .fontWeight(.semibold).foregroundColor(style.primaryText.color)
+        let isInside: Bool = range.map { Z2TargetRange.position(eaten: eaten, in: $0) == .inside } ?? false
+        let line: Text = isInside
+            ? value + Text(verbatim: ", ").foregroundColor(style.secondaryText.color)
+                + Text(T("gp300.word.inside")).fontWeight(.semibold).foregroundColor(style.balanceGood.color)
+            : value
+        return VStack(alignment: .leading, spacing: 2) {
+            line.monospacedDigit()
+            if let text = outsideText(eaten) {
+                Text(text).foregroundColor(style.secondaryText.color)
+            }
+        }
+        .font(.body)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func outsideText(_ eaten: Double) -> String? {
+        guard let range else { return nil }
+        let deviation: Double = Z2MeasureStrips.rangeDeviation(average: eaten, low: range.low, high: range.high)
+        guard deviation != 0 else { return nil }
+        return Z2Units.sentence(deviation < 0 ? "gp356.strip.kcal.under" : "gp356.strip.kcal.over", Z2Balance.energy(abs(deviation)))
+    }
+
+    @ViewBuilder private func week(_ plate: Z2PlateDay) -> some View {
+        let ring = Z2PlateRing(plate: plate, side: Self.plateSide, photos: photos)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: style.spacing.l) {
+                ring
+                partRows
+            }
+        } else {
+            HStack(alignment: .center, spacing: 20) {
+                ring
+                partRows
+            }
+        }
+    }
+
+    private var partRows: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(parts) { part in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T(part.kind.titleKey)).font(.subheadline.weight(.medium)).foregroundColor(style.primaryText.color)
+                    Text(Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(part.kcal)))
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundColor(style.secondaryText.color)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

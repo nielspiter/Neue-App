@@ -364,7 +364,12 @@ struct NewProgressView: View {
             let eaten: Double? = stripAverage(data)
             let balance: Z2ProgressBoard.Balance? = stripBalance(data)
             if Z2WeekAverageRows.hasContent(eaten: eaten, balance: balance, bmi: data.bmi) {
-                Z2WeekAverageRows(eaten: eaten, balance: balance, goal: targetRange?.goal, bmi: data.bmi,
+                let parts: [Z2WeekPlate.Part] = weekParts(data, average: eaten)
+                Z2WeekAverageRows(eaten: eaten, balance: balance, goal: targetRange?.goal, bmi: data.bmi, parts: parts,
+                                  plate: Z2WeekPlate.plate(parts, goal: targetRange?.high ?? stripTarget(data) ?? eaten ?? 0,
+                                                           low: targetRange?.low, high: targetRange?.high),
+                                  photos: weekPhotos(parts), range: targetRange,
+                                  showsBalance: targetRange == nil && targetGoal(data) == nil,
                                   onExplainBmi: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil)
                     .id(Z2StoreShots.stripsScrollID)
                     .padding(.bottom, style.spacing.m)
@@ -653,6 +658,30 @@ struct NewProgressView: View {
         data.showsWeekNumbers ? weekAverage(data) : nil
     }
 
+    // MARK: GP-0386 Die Woche als ein Teller
+
+    /// Mahlzeiten genau der Tage, aus denen der Schnitt kommt, nach Tageszeit.
+    private func weekParts(_ data: NewProgressSummary, average: Double?) -> [Z2WeekPlate.Part] {
+        guard let average, average > 0 else { return [] }
+        let dates: [Date] = targetRange.map { range in ratedWeek(data, range: range).ratedDays.map { $0.date } }
+            ?? targetWeek(data).ratedDays.map { $0.date }
+        let cal: Calendar = .current
+        let days: Set<Date> = Set(dates.map { cal.startOfDay(for: $0) })
+        guard let first = days.min() else { return [] }
+        let entries: [Z2WeekPlate.Entry] = meals
+            .filter { $0.date >= first && days.contains(cal.startOfDay(for: $0.date)) }
+            .map { Z2WeekPlate.Entry(id: $0.id, kind: TodayTimeGroups.kind(for: $0.date, calendar: cal), kcal: $0.kcal) }
+        return Z2WeekPlate.parts(entries, average: average)
+    }
+
+    /// Das Foto der größten Mahlzeit je Tageszeit; ohne Foto bleibt das Stück glatt.
+    private func weekPhotos(_ parts: [Z2WeekPlate.Part]) -> [UUID: UIImage] {
+        let ids: Set<UUID> = Set(parts.map { $0.id })
+        var out: [UUID: UIImage] = [:]
+        for meal in meals where ids.contains(meal.id) { out[meal.id] = Z2PlateImages.image(id: meal.id, data: meal.photo) }
+        return out
+    }
+
     private func stripBalance(_ data: NewProgressSummary) -> Z2ProgressBoard.Balance? {
         guard data.showsWeekNumbers else { return nil }
         return Z2ProgressBoard.balance(averageIntake: weekAverage(data), expenditure: currentExpenditure())
@@ -735,6 +764,10 @@ struct NewProgressView: View {
         if let spent = currentExpenditure() {
             rows.append((T("gp295.balance.spent"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(spent))))
         }
+        if let balance = stripBalance(data) {
+            let rest: (key: String, value: String) = Z2WeekAverageRows.difference(balance, goal: targetRange?.goal)
+            rows.append((T(rest.key), rest.value))
+        }
         if let kg = data.currentKg { rows.append((T("gp295.journey.now"), Units.massText(kg))) }
         if let goal = data.goalKg { rows.append((T("gp295.journey.goal"), Units.massText(goal))) }
         if let change = changeSinceStart(data) {
@@ -775,6 +808,10 @@ struct NewProgressView: View {
         }
         if let spent = currentExpenditure() {
             rows.append((T("gp295.balance.spent"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(spent))))
+        }
+        if let balance = stripBalance(data) {
+            let rest: (key: String, value: String) = Z2WeekAverageRows.difference(balance, goal: targetRange?.goal)
+            rows.append((T(rest.key), rest.value))
         }
         if let kg = data.currentKg { rows.append((T("gp295.journey.now"), Units.massText(kg))) }
         if let goalKg = data.goalKg { rows.append((T("gp295.journey.goal"), Units.massText(goalKg))) }

@@ -51,10 +51,10 @@ struct MealResultView: View {
     @AppStorage(Z2PreviewFlags.resultHeadKey) private var previewResultHead = false
     private var ownHead: Bool { previewResultHead && Z2PhotoContrast.isStage2 }
     /// GP-0374: ab Werk in Stufe 2 das Foto über die ganze Breite und darüber ein Blatt mit Name, Zahl und Tagesteller.
-    /// Erklärungen (Woran gemessen, Quelle) erst auf Tipp auf „Nährwerte, Zutaten, Genauigkeit“.
+    /// Erklärungen (Woran gemessen, Quelle) erst auf Tipp auf „Nährwerte, Öl, Zutaten“.
     private var usesSheet: Bool { Z2PhotoContrast.isStage2 && !ownHead && !saved }
     private var leadingHead: Bool { ownHead }
-    /// GP-0383: „Nährwerte, Zutaten, Genauigkeit“ ist aufgeklappt.
+    /// GP-0383: „Nährwerte, Öl, Zutaten“ ist aufgeklappt.
     @State private var showsExplanation = false
     /// Zählt jedes „Menge und Zutaten“ (größte Schrift), damit die Seite zur Menge rollt.
     @State private var amountFocus = 0
@@ -83,9 +83,14 @@ struct MealResultView: View {
     static let footFade: CGFloat = 24
     private var fadeHeight: CGFloat { typeSize.isAccessibilitySize ? 48 : Self.footFade }
     /// Der Tagesteller steht auf dem Blatt rechts neben Name und Zahl, frei von Foto und Knöpfen; in größter Schrift darüber.
-    static let plateSide: CGFloat = 152
+    static let plateSide: CGFloat = 160
+    /// GP-0386: Das neue Stück liegt deutlich größer über dem Teller; darunter bleibt Platz für seinen Überstand.
+    static let pulledScale: CGFloat = 1.3
+    static let pullDistance: CGFloat = 9
+    static let plateOverhang: CGFloat = 12
     static let largeTypePlateSide: CGFloat = 112
-    /// GP-0385: Erst die Menge, dann das Öl. Bis dahin steht die Ölfrage als eine Zeile da; antippen klappt sie auch gleich auf.
+    /// GP-0386: Erst die Menge, dann das Öl. Die Ölfrage liegt in der Zeile „Nährwerte, Öl, Zutaten“ und klappt auf, sobald die
+    /// Menge gewählt ist.
     @State private var showsFatChoices = false
     /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten (Kennung des Motivs).
     @State private var testLogged = false
@@ -431,8 +436,8 @@ struct MealResultView: View {
                 }
                 .id(Self.amountID)
             }
-            // Die eine Frage bleibt nach der Antwort an ihrer Stelle. Portion und Tellergröße stehen offen da, das Öl folgt der Menge.
-            if question == .fat, !fatIsOpen { fatRow } else if question != .none { questionCard }
+            // Portion und Tellergröße stehen offen da und bleiben nach der Antwort an ihrer Stelle; das Öl steht unter den Nährwerten.
+            if question != .none, question != .fat { questionCard }
             detailsBlock
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -454,7 +459,7 @@ struct MealResultView: View {
                             nameField
                             sheetFigure
                         }
-                        sheetPlate
+                        sheetPlate.padding(.bottom, sheetPlateDay == nil ? 0 : Self.plateOverhang)
                     }
                 }
                 sheetAfter
@@ -474,15 +479,15 @@ struct MealResultView: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
-    // MARK: GP-0383 Nährwerte, Zutaten, Genauigkeit
+    // MARK: GP-0386 Nährwerte, Öl, Zutaten
 
-    /// Eine Zeile, aufgeklappt: Nährwerte, Zutaten, Spanne, Rechenweg und Quelle. Eiweiß und Circa-Hinweis stehen immer da
-    /// (Entscheidung Niels 2.12.2026), der Hinweis zugeklappt kurz, offen in ganzer Länge.
+    /// Eine Zeile mit den Nährwerten darunter; aufgeklappt Öl, Zutaten, Spanne, Rechenweg und Quelle. Der Circa-Hinweis steht
+    /// immer da (Entscheidung Niels 2.12.2026), zugeklappt kurz, offen in ganzer Länge.
     private var detailsBlock: some View {
         VStack(alignment: .leading, spacing: 14) {
             detailsRow
+            if question == .fat, fatIsOpen || showsExplanation { fatCard }
             if showsExplanation {
-                if showsNumbers { macroChips }
                 itemsLink
                 if showsNumbers,
                    let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn(), showsOrigin: false) {
@@ -497,18 +502,19 @@ struct MealResultView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// „ca. 40 g Eiweiß · 8 Zutaten erkannt“; ohne Zahlen nur die Zutaten.
+    /// „8 Zutaten erkannt“, wo keine Zahlen stehen; sonst nehmen die Nährwerte diesen Platz ein.
     private var detailsSummary: String {
-        let count: Int = analysis.items.count - excluded.count
-        var parts: [String] = showsNumbers ? [ApproxDisplay.proteinText(scaled.protein)] : []
-        if !analysis.items.isEmpty {
-            switch count {
-            case ..<1: parts.append(T("gp376.items.none"))
-            case 1: parts.append(T("gp376.items.count.one"))
-            default: parts.append(T("gp376.items.count", count))
-            }
+        guard !analysis.items.isEmpty else { return "" }
+        switch analysis.items.count - excluded.count {
+        case ..<1: return T("gp376.items.none")
+        case 1: return T("gp376.items.count.one")
+        default: return T("gp376.items.count", analysis.items.count - excluded.count)
         }
-        return parts.joined(separator: " · ")
+    }
+
+    private var detailsTitleKey: String {
+        if question == .fat { return showsNumbers ? "gp386.details.oil" : "gp386.details.oil.plain" }
+        return showsNumbers ? "gp383.details.title" : "gp383.details.plain"
     }
 
     private var detailsRow: some View {
@@ -516,11 +522,15 @@ struct MealResultView: View {
         let summary: String = detailsSummary
         return Button {
             Haptics.tick()
-            withAnimation(.snappy) { showsExplanation.toggle() }
+            withAnimation(.snappy) {
+                showsExplanation.toggle()
+                // Zuklappen räumt auch die Ölfrage weg; eine gegebene Antwort bleibt sichtbar.
+                if !showsExplanation { showsFatChoices = false }
+            }
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(T(showsNumbers ? "gp383.details.title" : "gp383.details.plain"))
+                    Text(T(detailsTitleKey))
                         .font(GPText.section.font)
                         .foregroundColor(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
@@ -530,8 +540,9 @@ struct MealResultView: View {
                         .foregroundColor(style.secondaryText.color)
                         .accessibilityHidden(true)
                 }
+                if showsNumbers { macroChips }
                 if !showsExplanation {
-                    if !summary.isEmpty {
+                    if !showsNumbers, !summary.isEmpty {
                         Text(summary)
                             .font(.subheadline)
                             .foregroundColor(style.primaryText.color)
@@ -584,7 +595,8 @@ struct MealResultView: View {
     @ViewBuilder private var sheetPlate: some View {
         if let plate = sheetPlateDay {
             Z2PlateRing(plate: plate, side: typeSize.isAccessibilitySize ? Self.largeTypePlateSide : Self.plateSide,
-                        photos: platePhotos, highlighted: Self.newMealID, showsGoal: true, pulled: Self.newMealID)
+                        photos: platePhotos, highlighted: Self.newMealID, showsGoal: true, pulled: Self.newMealID,
+                        pullDistance: Self.pullDistance, pulledScale: Self.pulledScale)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
@@ -1237,33 +1249,8 @@ struct MealResultView: View {
         }
     }
 
-    /// Die Antworten zum Öl stehen offen da, sobald die Menge gewählt oder die Zeile angetippt ist, und immer mit einer Antwort.
+    /// Die Antworten zum Öl stehen offen da, sobald die Menge gewählt ist, und immer mit einer Antwort.
     private var fatIsOpen: Bool { showsFatChoices || questionState != .open }
-
-    /// Dieselbe Frage als eine ruhige Zeile, solange die Menge dran ist.
-    private var fatRow: some View {
-        let style: SurfaceStyle = SurfaceStyle.current
-        return Button {
-            Haptics.tick()
-            withAnimation(.snappy) { showsFatChoices = true }
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(T("fat.question"))
-                    .font(.headline)
-                    .foregroundColor(style.primaryText.color)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.down")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundColor(style.secondaryText.color)
-                    .accessibilityHidden(true)
-            }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
 
     /// „War mehr Öl drin, als man sieht?“: das größte Loch jeder Foto-Schätzung (Messlatte B1.1). Nichts ist vorausgewählt.
     private var fatCard: some View {

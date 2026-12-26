@@ -35,7 +35,7 @@ enum ScreenshotSupport {
         guard defaults.bool(forKey: "shotPending"),
               let json = Bundle.main.url(forResource: "DemoMeal", withExtension: "json").flatMap({ try? Data(contentsOf: $0) }),
               let output = try? JSONDecoder().decode(MealAnalysis.self, from: MealAnalysis.localizedDemo(json)),
-              let photo = Bundle.main.url(forResource: "demo-scan", withExtension: "jpg").flatMap({ try? Data(contentsOf: $0) })
+              let photo = Bundle.main.url(forResource: "demo-teller", withExtension: "jpg").flatMap({ try? Data(contentsOf: $0) })
         else { return }
         PendingStore.standard.save(id: UUID(), started: Date().addingTimeInterval(-120), output: output, jpegs: [photo])
     }

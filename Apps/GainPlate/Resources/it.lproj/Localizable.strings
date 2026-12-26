@@ -2977,7 +2977,7 @@
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Registralo come mangiato. Nel diario trovi l’opzione “Salta”.";
 "own4.start.title" = "La tua giornata in un piatto.";
-"own4.start.purpose" = "Fotografa quello che mangi: ogni pasto diventa uno spicchio. Quando basta per mettere su muscoli, il bordo diventa verde.";
+"own4.start.purpose" = "Fotografa quello che mangi: ogni pasto diventa uno spicchio, più largo se ha più calorie. Quando basta per mettere su muscoli, il bordo diventa verde.";
 "own4.start.new" = "Inizia";
 "own4.start.restore" = "Ho un backup";
 "own4.start.restore.d" = "Nuovo iPhone? Recupera diario, obiettivi e piatti personalizzati dal tuo file di backup.";
@@ -5987,7 +5987,6 @@
 "gp376.weeks.last" = "settimana scorsa";
 "gp376.weeks.this" = "questa settimana";
 "gp376.average.title" = "Media di questa settimana";
-"gp376.average.eaten" = "Mangiato";
 "gp376.average.burned" = "Consumato (stima)";
 "gp376.average.left" = "Resta per la crescita";
 "gp376.average.short" = "Manca per la crescita";
@@ -6021,4 +6020,6 @@
 /* GP-0383 */
 "gp383.details.title" = "Nutrienti, ingredienti, precisione";
 "gp383.details.plain" = "Ingredienti, precisione";
+"gp386.details.oil" = "Nutrienti, olio, ingredienti";
+"gp386.details.oil.plain" = "Olio, ingredienti";
 "gp383.below" = "Quantità e ingredienti";

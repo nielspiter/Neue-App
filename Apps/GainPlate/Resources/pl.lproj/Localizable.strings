@@ -2977,7 +2977,7 @@
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Zapisz jako zjedzone. Opcję „Pomiń” znajdziesz w dzienniku.";
 "own4.start.title" = "Twój dzień na jednym talerzu.";
-"own4.start.purpose" = "Zrób zdjęcie jedzenia, a każdy posiłek stanie się kawałkiem. Gdy wystarczy na budowę mięśni, brzeg zrobi się zielony.";
+"own4.start.purpose" = "Zrób zdjęcie jedzenia, a każdy posiłek stanie się kawałkiem: im więcej kalorii, tym szerszym. Gdy wystarczy na budowę mięśni, brzeg zrobi się zielony.";
 "own4.start.new" = "Zaczynamy";
 "own4.start.restore" = "Mam kopię zapasową";
 "own4.start.restore.d" = "Nowy iPhone? Przenieś dziennik, cele i własne dania z pliku kopii zapasowej.";
@@ -5987,7 +5987,6 @@
 "gp376.weeks.last" = "zeszły tydzień";
 "gp376.weeks.this" = "ten tydzień";
 "gp376.average.title" = "Średnia w tym tygodniu";
-"gp376.average.eaten" = "Zjedzone";
 "gp376.average.burned" = "Spalone (szacunek)";
 "gp376.average.left" = "Zostaje na budowę mięśni";
 "gp376.average.short" = "Brakuje na budowę mięśni";
@@ -6021,4 +6020,6 @@
 /* GP-0383 */
 "gp383.details.title" = "Wartości odżywcze, składniki, dokładność";
 "gp383.details.plain" = "Składniki, dokładność";
+"gp386.details.oil" = "Wartości odżywcze, olej, składniki";
+"gp386.details.oil.plain" = "Olej, składniki";
 "gp383.below" = "Ilość i składniki";

@@ -69,7 +69,7 @@ struct PremiumExplainView: View {
 
     private var exampleImage: UIImage? {
         guard feature == .photoEstimate || feature == .menuPhoto || feature == .recipeFromPhoto else { return nil }
-        guard let path = Bundle.main.path(forResource: "demo-scan", ofType: "jpg") else { return nil }
+        guard let path = Bundle.main.path(forResource: "demo-teller", ofType: "jpg") else { return nil }
         return UIImage(contentsOfFile: path)
     }
 

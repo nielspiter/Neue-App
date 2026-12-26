@@ -2977,7 +2977,7 @@
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Registra la comida como consumida. Encontrarás «Omitir» en el diario.";
 "own4.start.title" = "Tu día en un plato.";
-"own4.start.purpose" = "Haz una foto de tu comida: cada comida es una porción. Cuando basta para ganar músculo, el borde se pone verde.";
+"own4.start.purpose" = "Haz una foto de tu comida: cada comida es una porción, más ancha cuantas más calorías tiene. Cuando basta para ganar músculo, el borde se pone verde.";
 "own4.start.new" = "Empezar";
 "own4.start.restore" = "Tengo una copia de seguridad";
 "own4.start.restore.d" = "¿Tienes un iPhone nuevo? Recupera tu diario, tus objetivos y tus platos de la copia de seguridad.";
@@ -5987,7 +5987,6 @@
 "gp376.weeks.last" = "semana pasada";
 "gp376.weeks.this" = "esta semana";
 "gp376.average.title" = "Media de esta semana";
-"gp376.average.eaten" = "Comido";
 "gp376.average.burned" = "Gastado (estimación)";
 "gp376.average.left" = "Queda para ganar músculo";
 "gp376.average.short" = "Falta para ganar músculo";
@@ -6021,4 +6020,6 @@
 /* GP-0383 */
 "gp383.details.title" = "Nutrientes, ingredientes, precisión";
 "gp383.details.plain" = "Ingredientes, precisión";
+"gp386.details.oil" = "Nutrientes, aceite, ingredientes";
+"gp386.details.oil.plain" = "Aceite, ingredientes";
 "gp383.below" = "Cantidad e ingredientes";

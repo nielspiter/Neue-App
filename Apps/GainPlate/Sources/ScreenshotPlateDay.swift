@@ -5,10 +5,11 @@ import PhotoCore
 /// GP-0374: Beispielbestand der Bildschirmfotos „Dein Tag auf einem Teller“. Nur mit `-seedDemo YES -shotPlateDay …`, im
 /// normalen Betrieb ohne Wirkung. Jeder Start ersetzt den vorigen Bestand ganz, damit die Reihenfolge der Bilder egal ist.
 ///
-/// Werte: Haferbrei 520, Brot mit zwei Spiegeleiern 370, Tofu-Pfanne ca. 600, Kichererbsen-Curry 360, zusammen 1.850 kcal und 91 g Eiweiß; geplant
+/// Werte: Haferbrei 530, Brot mit zwei Spiegeleiern 370, Tofu-Pfanne ca. 600, Kichererbsen-Curry 350, zusammen 1.850 kcal und 91 g Eiweiß; geplant
 /// Lachs mit Reis ca. 940 (dann 2.790 kcal, 137 g Eiweiß); Gewicht 64,6 auf 67,8 kg, Ziel 74 kg bei 0,2 kg je Woche; daraus Bedarf
 /// 2.610 und Zielbereich 2.740 bis 3.000 kcal. An einem Freitag stehen in den drei Kalenderwochen 18 ganze Tage: 13 im Bereich,
 /// 2 darüber, 3 darunter.
+/// GP-0386: Vormittag und Tofu-Pfanne ergeben glatt 1.500, danach fehlen 1.240; mit dem Curry (350) fehlen auf „Heute“ 890.
 extension ScreenshotSupport {
     enum PlateDay: String {
         /// Vor dem Mittag (Haferbrei und Eier), nach dem Mittag, mit geplantem Abendessen, im Zielbereich, darüber.
@@ -49,10 +50,10 @@ extension ScreenshotSupport {
     /// GP-0385: Zu jedem Gericht gehört ein Beispielbild genau von oben, ganz mit Essen gefüllt (kein Tellerrand, kein Tisch);
     /// Name und Nährwerte nennen nur, was darauf zu sehen ist (eine Scheibe Brot mit zwei Eiern, Curry mit Reis).
     nonisolated static let plateDishes: [String: PlateDish] = [
-        "oats": PlateDish(nameKey: "gp374.shot.oats", photo: "essen-oats", kcal: 520, protein: 19, carbs: 84, fat: 12),
+        "oats": PlateDish(nameKey: "gp374.shot.oats", photo: "essen-oats", kcal: 530, protein: 19, carbs: 87, fat: 12),
         "eggs": PlateDish(nameKey: "gp374.shot.toast", photo: "essen-eggs", kcal: 370, protein: 20, carbs: 29, fat: 19),
         "tofu": PlateDish(nameKey: "gp374.shot.tofu", photo: "essen-tofu", kcal: 600, protein: 38, carbs: 30, fat: 35, estimated: true),
-        "chickpeas": PlateDish(nameKey: "gp376.shot.chickpeas", photo: "essen-curry", kcal: 360, protein: 14, carbs: 54, fat: 10),
+        "chickpeas": PlateDish(nameKey: "gp376.shot.chickpeas", photo: "essen-curry", kcal: 350, protein: 14, carbs: 51, fat: 10),
         "salmon": PlateDish(nameKey: "gp385.shot.salmon", photo: "essen-salmon", kcal: 940, protein: 46, carbs: 100, fat: 39, estimated: true),
         "avocado": PlateDish(nameKey: "gp385.shot.avocado", photo: "essen-avocado", kcal: 340, protein: 7, carbs: 28, fat: 22),
         "curry": PlateDish(nameKey: "gp374.shot.curry", photo: "essen-curry", kcal: 720, protein: 28, carbs: 108, fat: 20, estimated: true),

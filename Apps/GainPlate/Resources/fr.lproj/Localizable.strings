@@ -2977,7 +2977,7 @@
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Note le repas comme mangé. L’option « Passer » est dans le journal.";
 "own4.start.title" = "Ta journée dans une assiette.";
-"own4.start.purpose" = "Photographie ce que tu manges : chaque repas devient une part. Quand c’est assez pour prendre du muscle, le bord devient vert.";
+"own4.start.purpose" = "Photographie ce que tu manges : chaque repas devient une part, plus large s’il a plus de calories. Quand c’est assez pour prendre du muscle, le bord devient vert.";
 "own4.start.new" = "C’est parti";
 "own4.start.restore" = "J’ai une sauvegarde";
 "own4.start.restore.d" = "Un nouvel iPhone ? Récupère ton journal, tes objectifs et tes plats perso depuis ta sauvegarde.";
@@ -5987,7 +5987,6 @@
 "gp376.weeks.last" = "semaine dernière";
 "gp376.weeks.this" = "cette semaine";
 "gp376.average.title" = "Moyenne de la semaine";
-"gp376.average.eaten" = "Mangé";
 "gp376.average.burned" = "Dépensé (estimation)";
 "gp376.average.left" = "Reste pour la prise de muscle";
 "gp376.average.short" = "Manque pour la prise de muscle";
@@ -6021,4 +6020,6 @@
 /* GP-0383 */
 "gp383.details.title" = "Nutriments, ingrédients, précision";
 "gp383.details.plain" = "Ingrédients, précision";
+"gp386.details.oil" = "Nutriments, huile, ingrédients";
+"gp386.details.oil.plain" = "Huile, ingrédients";
 "gp383.below" = "Quantité et ingrédients";
