@@ -3490,5 +3490,1364 @@
    "quality",
    "size"
   ]
+ },
+ "hantel-barbell_row-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1200,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 176
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2956
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-barbell_row-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1200,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 176
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2956
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-bench_press-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1200,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 176
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2956
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-bench_press-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1712,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 176
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3084
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-deadlift-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1200,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 176
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2956
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-deadlift-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1712,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 176
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3084
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-squat-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1712,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 176
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3084
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-squat-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1712,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 176
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3084
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-overhead_press-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1712,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 176
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3084
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-overhead_press-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1712,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 176
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3084
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-check-deadlift": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1180,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 156
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2936
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-check-squat": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1692,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 156
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3064
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-check-overhead_press": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1692,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 156
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3064
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-example-squat": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1692,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 156
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3064
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "hantel-example-squat-start": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1692,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 156
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3064
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "muskel-abs": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1169,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 145
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2925
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "muskel-back": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1174,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 150
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2930
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "muskel-biceps": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1166,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 142
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2922
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "muskel-calves": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1166,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 142
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2922
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "muskel-chest": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1168,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 144
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2924
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "muskel-forearms": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1166,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 142
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2922
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "muskel-hamstrings": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1166,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 142
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2922
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "muskel-lowerBack": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1178,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 154
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2934
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "muskel-quadriceps": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1166,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 142
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2922
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "muskel-shoulders": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1167,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 143
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2923
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "muskel-traps": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1172,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 148
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2928
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "muskel-triceps": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1171,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 147
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2927
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-artdeco": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2332,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 112
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3961
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-boho": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2332,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 112
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3961
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-classic": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2331,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 111
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3960
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-coastal": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2331,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 111
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3960
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-colorful": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2331,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 111
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3960
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-country": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2332,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 112
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3961
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-cozy": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2331,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 111
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3960
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-industrial": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2331,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 111
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3960
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-japandi": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2332,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 112
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3961
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-loft": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2331,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 111
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3960
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-mediterranean": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2332,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 112
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3961
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-midcentury": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2332,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 112
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3961
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-minimal": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2331,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 111
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3960
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-modern": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2331,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 111
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3960
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-natural": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2331,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 111
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3960
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "stil-scandinavian": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2331,
+   "input_tokens_details": {
+    "image_tokens": 2220,
+    "text_tokens": 111
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3960
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "teller-bruschetta": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 98,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 98
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1854
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "teller-chicken-bowl": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 104,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 104
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1860
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "teller-chicken": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 95,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 95
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1851
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "teller-curry": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 92,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 92
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1848
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "teller-falafel": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 98,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 98
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1854
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "teller-fried-eggs": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 92,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 92
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1848
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "teller-fried-rice": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 97,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 97
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1853
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "teller-halloumi": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 96,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 96
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1852
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "teller-kale-egg": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 96,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 96
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1852
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "teller-ragu": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 95,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 95
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1851
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "teller-leer": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 60,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 60
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1816
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "besteck-fork": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 65,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 65
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1437
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "besteck-knife": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 65,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 65
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1437
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "blatt-skript": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 86,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 86
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1458
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "blatt-brief": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 76,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 76
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1448
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
