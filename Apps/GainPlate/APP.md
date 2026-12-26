@@ -624,14 +624,13 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
   mit dem Curry 890. Ergebnis und Kamera laufen mit `-shotSlot lunch`, damit dort „Mittag“ steht.
 - **Beispielbilder:** `demo-scan.jpg` (viel Tisch, Schale im Kreis der Kamera) nur für den Sucher, `demo-teller.jpg` (enger) sonst.
 
-## GP-0387 (26.12.2026): Eigene Bezahlseite, beschrifteter Wochenteller (gültiger Stand)
+## GP-0387 (26.12.2026): Eigene Bezahlseite, Wochenteller mit vier Bildern (gültiger Stand)
 
 - **Bezahlseite:** `Z2PaywallPage` ersetzt die Seite des Kerns (`Z2PaywallDoor`, nur „Kreide und Kobalt“): Farben der App hell und dunkel,
   zwei große Preiskarten, der Test als Weg von oben nach unten, ein Absatz Pflichtangaben, voller Preis auf dem Knopf. Der Kern öffnet
   seine eigene Seite nur noch aus der alten Oberfläche und nach dem ersten Ergebnis ohne Zugang.
-- **Fortschritt, „Diese Woche im Schnitt“:** Teller 208, damit der BMI im ersten Blick steht. Name und Kalorien stehen ganz auf
-  den Stücken, der Rand bleibt frei; ein zu langer Name steht neben dem Teller (`Z2WeekPlate.tags`); sehr schmale Stücke
-  und die größte Schrift bekommen Zeilen darunter. Jede Tageszeit zeigt ein anderes Gericht, solange es eines gibt.
+- **Fortschritt, „Diese Woche im Schnitt“:** wie GP-0386, kleiner Teller links, rechts die Liste der vier Mahlzeiten; der Versuch mit
+  Schildern auf dem Teller ist zurückgenommen. Neu: Jede Tageszeit zeigt ein anderes Gericht, solange es eines gibt (`Z2WeekPlate.picture`).
 - **Beispieltag:** Zustimmung und Bezahlseite zeigen den Tag von „Heute“ (530, 370, 350, 940, 600 kcal, zusammen 2.790). Willkommen zeigt
   einen vollen Teller ohne Lücke aus vier Gerichten mit denselben Kalorien (530, 940, 350, 600; `Z2PaywallHero.welcomePlate`).
 - **Dunkel:** Die Kante herausgezogener Stücke ist blaugrau statt fast weiß. **Fotoknopf:** neun Punkt Luft zum Text darüber.

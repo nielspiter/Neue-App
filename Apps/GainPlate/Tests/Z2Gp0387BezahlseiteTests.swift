@@ -2,7 +2,7 @@ import XCTest
 import PhotoCore
 @testable import GainPlate
 
-/// GP-0387 (26.12.2026): eigene Bezahlseite, beschrifteter Wochenteller mit vier Bildern, gleiche Breite für gleiche Kalorien.
+/// GP-0387 (26.12.2026): eigene Bezahlseite, Wochenteller mit vier Bildern, gleiche Breite für gleiche Kalorien.
 @MainActor
 final class Z2Gp0387BezahlseiteTests: XCTestCase {
     private func offer(trialDays: Int, perMonth: String? = nil, isYearly: Bool = true) -> Z2PaywallOffer {
@@ -67,53 +67,5 @@ final class Z2Gp0387BezahlseiteTests: XCTestCase {
         let base = [entry(.breakfast, 500, "Haferbrei"), entry(.lunch, 800, "Curry"), entry(.dinner, 900, "Lachs")]
         XCTAssertEqual(Z2WeekPlate.parts(base + [curry, tofu], average: 2_800).last?.id, tofu.id)
         XCTAssertEqual(Z2WeekPlate.parts(base + [curry], average: 2_800).last?.id, curry.id, "gibt es nur ein Gericht, bleibt es")
-    }
-
-    private func week() throws -> (parts: [Z2WeekPlate.Part], plate: Z2PlateDay) {
-        let kcal: [(TodayTimeGroups.Kind, Double)] = [(.breakfast, 590), (.lunch, 800), (.dinner, 870), (.snack, 610)]
-        let parts = kcal.map { Z2WeekPlate.Part(id: UUID(), kind: $0.0, kcal: $0.1) }
-        return (parts, try XCTUnwrap(Z2WeekPlate.plate(parts, goal: 3_000, low: 2_740, high: 3_000)))
-    }
-
-    private func texts(_ parts: [Z2WeekPlate.Part], width: CGFloat) -> [UUID: (title: String, value: String, width: CGFloat)] {
-        Dictionary(uniqueKeysWithValues: parts.map { ($0.id, (title: "Mittag", value: "870 kcal", width: width)) })
-    }
-
-    /// Kurze Namen liegen ganz auf ihrem Stück, der grüne Rand bleibt frei.
-    func testTagsStayInsideTheirPieces() throws {
-        let (parts, plate) = try week()
-        let side: CGFloat = Z2WeekAverageRows.plateSide
-        let food: CGFloat = Z2PlateRing.foodRadius(side: side)
-        let tags = Z2WeekPlate.tags(plate, texts: texts(parts, width: 56), side: side, food: food)
-        XCTAssertEqual(tags.count, 4)
-        for tag in tags {
-            let segment = try XCTUnwrap(plate.segments.first { $0.id == tag.id })
-            XCTAssertTrue(Z2WeekPlate.isInside(tag.frame, segment, side: side, food: food))
-            XCTAssertFalse(tags.contains { $0.id != tag.id && $0.frame.intersects(tag.frame) })
-        }
-    }
-
-    /// Ein zu langer Name steht neben dem Teller, berührt das Porzellan nicht und bleibt im Seitenrand.
-    func testLongNamesStandBesideThePlate() throws {
-        let (parts, plate) = try week()
-        let side: CGFloat = Z2WeekAverageRows.plateSide
-        let food: CGFloat = Z2PlateRing.foodRadius(side: side)
-        var words = texts(parts, width: 56)
-        words[parts[3].id] = (title: "Zwischendurch", value: "610 kcal", width: 92)
-        let tags = Z2WeekPlate.tags(plate, texts: words, side: side, food: food)
-        XCTAssertEqual(tags.count, 4)
-        let frame = try XCTUnwrap(tags.first { $0.id == parts[3].id }).frame
-        XCTAssertGreaterThanOrEqual(frame.minX, -Z2WeekPlate.tagReach)
-        XCTAssertLessThan(frame.maxX, side / 2, "links wie sein Stück")
-        for corner in [CGPoint(x: frame.maxX, y: frame.minY), CGPoint(x: frame.maxX, y: frame.maxY)] {
-            XCTAssertGreaterThanOrEqual(hypot(corner.x - side / 2, corner.y - side / 2), side / 2)
-        }
-    }
-
-    func testVeryNarrowPieceHasNoTag() throws {
-        let parts = [Z2WeekPlate.Part(id: UUID(), kind: .lunch, kcal: 2_700), Z2WeekPlate.Part(id: UUID(), kind: .snack, kcal: 100)]
-        let plate = try XCTUnwrap(Z2WeekPlate.plate(parts, goal: 3_000, low: 2_740, high: 3_000))
-        let texts = Dictionary(uniqueKeysWithValues: parts.map { ($0.id, (title: "a", value: "b", width: CGFloat(80))) })
-        XCTAssertEqual(Z2WeekPlate.tags(plate, texts: texts, side: 300, food: 124).map(\.id), [parts[0].id])
     }
 }

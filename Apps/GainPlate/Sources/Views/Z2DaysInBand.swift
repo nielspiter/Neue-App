@@ -184,7 +184,7 @@ struct Z2DaysInBand: View {
     }
 }
 
-/// GP-0386: „Diese Woche im Schnitt“ als ein Teller: ein Durchschnittstag, jede Tageszeit ein Stück mit Namen und Kalorien darauf.
+/// GP-0386: „Diese Woche im Schnitt“ als ein Teller: ein Durchschnittstag, jede Tageszeit ein Stück, daneben ihre Kalorien.
 /// Gemessen wird am Zielbereich (Entscheidung des Inhabers vom 13.12.); Verbrauch und Unterschied stehen in „Alle Zahlen“.
 /// Abgesetzt der BMI mit dem Weg zu „Was der BMI sagt“.
 struct Z2WeekAverageRows: View {
@@ -201,10 +201,7 @@ struct Z2WeekAverageRows: View {
     let onExplainBmi: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
-    /// So groß, dass der BMI darunter noch im ersten Blick steht.
-    static let plateSide: CGFloat = 208
-    /// Schriftgröße der Schilder.
-    static let tagSize: CGFloat = 11
+    static let plateSide: CGFloat = 172
 
     static func hasContent(eaten: Double?, balance: Z2ProgressBoard.Balance?, bmi: Double?) -> Bool {
         (eaten ?? 0) > 0 || balance != nil || bmi != nil
@@ -229,7 +226,7 @@ struct Z2WeekAverageRows: View {
             }
             if let eaten, eaten > 0 {
                 averageLine(eaten).padding(.top, 2)
-                if let plate { week(plate).padding(.top, style.spacing.s) }
+                if let plate { week(plate).padding(.top, style.spacing.m) }
             }
             if showsBalance, let balance {
                 let rest: (key: String, value: String) = Self.difference(balance, goal: goal)
@@ -240,7 +237,7 @@ struct Z2WeekAverageRows: View {
                 .padding(.top, style.spacing.m)
             }
             if let bmi {
-                bmiRow(bmi).padding(.top, (eaten ?? 0) > 0 || balance != nil ? style.spacing.m : 0)
+                bmiRow(bmi).padding(.top, (eaten ?? 0) > 0 || balance != nil ? style.spacing.xl : 0)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -273,72 +270,38 @@ struct Z2WeekAverageRows: View {
         return Z2Units.sentence(deviation < 0 ? "gp356.strip.kcal.under" : "gp356.strip.kcal.over", Z2Balance.energy(abs(deviation)))
     }
 
-    /// GP-0387: Name und Kalorien stehen auf den Stücken, ein sehr langer Name daneben. Größte Schrift: Teller und darunter alle Zeilen.
-    private func week(_ plate: Z2PlateDay) -> some View {
-        let isLarge: Bool = typeSize.isAccessibilitySize
-        let tags: [Z2WeekPlate.Tag] = isLarge ? [] : Z2WeekPlate.tags(plate, texts: tagTexts, side: Self.plateSide,
-                                                                     food: Z2PlateRing.foodRadius(side: Self.plateSide))
-        let onPlate: Set<UUID> = Set(tags.map { $0.id })
-        return VStack(spacing: style.spacing.m) {
-            Z2PlateRing(plate: plate, side: Self.plateSide, photos: photos)
-                .overlay(alignment: .topLeading) {
-                    ForEach(tags) { tag in
-                        tagView(tag).offset(x: tag.frame.minX, y: tag.frame.minY)
-                    }
+    @ViewBuilder private func week(_ plate: Z2PlateDay) -> some View {
+        let ring = Z2PlateRing(plate: plate, side: Self.plateSide, photos: photos)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: style.spacing.l) {
+                ring
+                partRows
+            }
+        } else {
+            HStack(alignment: .center, spacing: style.spacing.m) {
+                ring
+                partRows
+            }
+        }
+    }
+
+    private var partRows: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            ForEach(parts) { part in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T(part.kind.titleKey)).font(.subheadline.weight(.medium)).foregroundColor(style.primaryText.color)
+                    Text(Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(part.kcal)))
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundColor(style.secondaryText.color)
                 }
-                .allowsHitTesting(false)
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(spoken(onPlate))
-                .accessibilityHidden(tags.isEmpty)
-            ForEach(parts.filter { !onPlate.contains($0.id) }) { partRow($0) }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+            }
         }
-    }
-
-    /// Die Schilder in der Reihenfolge des Tages.
-    private func spoken(_ ids: Set<UUID>) -> String {
-        let shown: [Z2WeekPlate.Part] = parts.filter { ids.contains($0.id) }
-        return shown.map { T($0.kind.titleKey) + ": " + energyText($0) }.joined(separator: ", ")
-    }
-
-    /// Text und Breite der Schilder.
-    private var tagTexts: [UUID: (title: String, value: String, width: CGFloat)] {
-        var out: [UUID: (title: String, value: String, width: CGFloat)] = [:]
-        for part in parts {
-            let title: String = T(part.kind.titleKey)
-            let value: String = energyText(part)
-            let wide: CGFloat = max(Z2PlateRing.width(of: title, size: Self.tagSize), Z2PlateRing.width(of: value, size: Self.tagSize))
-            out[part.id] = (title: title, value: value, width: wide.rounded(.up) + 8)
-        }
-        return out
-    }
-
-    private func energyText(_ part: Z2WeekPlate.Part) -> String {
-        Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(part.kcal))
-    }
-
-    private func tagView(_ tag: Z2WeekPlate.Tag) -> some View {
-        VStack(spacing: 0) {
-            Text(verbatim: tag.title).fontWeight(.semibold).foregroundColor(style.primaryText.color)
-            Text(verbatim: tag.value).monospacedDigit().foregroundColor(style.secondaryText.color)
-        }
-        .font(.system(size: Self.tagSize)) // fest, der Teller wächst nicht mit
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .frame(width: tag.frame.width, height: tag.frame.height)
-        .background(style.card.color, in: RoundedRectangle(cornerRadius: style.spacing.s, style: .continuous))
-    }
-
-    private func partRow(_ part: Z2WeekPlate.Part) -> some View {
-        Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
-            Text(T(part.kind.titleKey)).foregroundColor(style.primaryText.color)
-        } trailing: {
-            Text(energyText(part)).monospacedDigit().foregroundColor(style.secondaryText.color)
-        }
-        .font(.body)
-        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 
     private var line: some View { Rectangle().fill(style.cardBorder.color).frame(height: 1) }
