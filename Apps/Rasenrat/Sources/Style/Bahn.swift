@@ -48,6 +48,12 @@ enum GrassKind: Int, Hashable {
     }
 }
 
+/// Die senkrechte Bahn der Startseite.
+enum LaneGeometry {
+    /// Breite des Grases, etwa ein Fünftel des Bildschirms.
+    static let grass: CGFloat = 76
+}
+
 /// Lage der zwölf Bahnen: die des laufenden Monats ist breiter.
 enum YearGeometry {
     static let gap: CGFloat = 1.5
@@ -68,7 +74,7 @@ enum YearGeometry {
 /// Was gezeichnet wird; zugleich der Schlüssel für den Zwischenspeicher.
 struct GrassSpec: Hashable {
     enum Shape: Hashable {
-        /// Senkrechte Bahn am linken Rand (Breite 134, davon 6 außerhalb).
+        /// Senkrechte Bahn am linken Rand (`LaneGeometry.grass` breit, dazu 6 außerhalb).
         case lane(GrassKind)
         /// Waagerechte Bahn über die ganze Breite.
         case strip(GrassKind)
@@ -108,7 +114,7 @@ enum GrassPainter {
         case .lane(let kind):
             // Ausgefranste Kante nur unten; oben läuft die Bahn aus dem Bild.
             let bottom: CGFloat = kind == .tall ? 18 : 10
-            piece(c, CGRect(x: -6, y: -10, width: 134, height: h + 10 - bottom), kind, seed: kind == .tall ? 4 : 5, k: k, night: night, ears: 1500)
+            piece(c, CGRect(x: -6, y: -10, width: LaneGeometry.grass + 6, height: h + 10 - bottom), kind, seed: kind == .tall ? 4 : 5, k: k, night: night, ears: 1500)
         case .strip(let kind):
             c.saveGState()
             c.translateBy(x: 0, y: h)
@@ -292,19 +298,26 @@ struct LaneView: View {
     /// Höhe des Mähers; `nil` = alles gemäht, der Mäher steht am Ende.
     let mower: CGFloat?
     let isDarkLane: Bool
+
+    /// Mit Platz für überhängende Halme.
+    private static let drawn: CGFloat = 112
+    private static let blade: CGFloat = 1.2
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var canMove = false
 
     /// Halme nur in groben Höhenstufen neu zeichnen.
     private var drawnHeight: CGFloat { max((height / 80).rounded(.up) * 80, 160) }
-    private var stop: CGFloat { mower ?? max(height - 70, 0) }
+    private var stop: CGFloat { mower ?? max(height - 50, 0) }
+    /// Bis hierher reicht das gemähte Gras; darunter schaut es sonst als heller Rand unter dem hohen hervor.
+    private var mown: CGFloat { mower == nil ? height : stop + 8 }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            GrassImage(shape: .lane(isDarkLane ? .dark : .light), width: 166, height: drawnHeight, blade: 1.5)
+            GrassImage(shape: .lane(isDarkLane ? .dark : .light), width: Self.drawn, height: drawnHeight, blade: Self.blade)
                 .frame(height: height, alignment: .bottom)
-                .clipped()
-            GrassImage(shape: .lane(.tall), width: 166, height: drawnHeight, blade: 1.5)
+                .mask(alignment: .top) { Color.black.frame(height: max(mown, 0)) }
+            GrassImage(shape: .lane(.tall), width: Self.drawn, height: drawnHeight, blade: Self.blade)
                 .frame(height: height, alignment: .bottom)
                 .mask(alignment: .top) {
                     VStack(spacing: 0) {
@@ -314,10 +327,10 @@ struct LaneView: View {
                     }
                 }
                 .opacity(mower == nil ? 0 : 1)
-            MowerImage(deck: 102)
-                .position(x: 64, y: stop)
+            MowerImage(deck: 60)
+                .position(x: LaneGeometry.grass / 2, y: stop)
         }
-        .frame(width: 166, height: height, alignment: .topLeading)
+        .frame(width: Self.drawn, height: height, alignment: .topLeading)
         .animation(canMove ? (reduceMotion ? .easeInOut(duration: 0.2) : .easeInOut(duration: 0.9)) : nil, value: stop)
         .task {
             // Erst nach dem ersten Aufbau fahren, sonst rollt der Mäher beim Öffnen von oben herein.
@@ -419,6 +432,8 @@ struct YearField: View {
     var showsMonths = true
     /// Angetippter Monat; sein Buchstabe ist hervorgehoben.
     var selected: Int?
+    /// Stand des angetippten Monats, steht direkt unter seiner Bahn („3 von 4 gemacht“).
+    var note: String?
     /// Tipp auf eine Bahn. Ohne Aktion ist das Feld ein Bild.
     var onMonth: ((Int) -> Void)?
     /// VoiceOver-Text je Monat.
@@ -428,6 +443,18 @@ struct YearField: View {
     private static let bleed: CGFloat = 16
     /// Abstand zu den Monatsnamen: Die Halme hängen unten über und dürfen kein Wort berühren.
     private var monthGap: CGFloat { (9 * blade).rounded(.up) }
+    private static let noteRoom: CGFloat = 20
+
+    /// Der Mäher steht nie so weit oben, dass sein Griff in die Zeile darüber ragt (Griff 1,47 × Breite über der Mitte).
+    private var shown: CGFloat {
+        let least = (deck * 1.47 - 4) / max(height, 1)
+        return min(max(progress, least), 1)
+    }
+
+    private var roomBelow: CGFloat {
+        guard showsMonths else { return 0 }
+        return 18 + monthGap + (note == nil ? 0 : Self.noteRoom)
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -440,20 +467,36 @@ struct YearField: View {
                         .allowsHitTesting(false)
                     if (1...12).contains(current) {
                         MowerImage(deck: deck)
-                            .position(x: lanes[current - 1].x + wide / 2, y: 4 + height * progress)
+                            .position(x: lanes[current - 1].x + wide / 2, y: 4 + height * shown)
                             .allowsHitTesting(false)
                     }
                     if let onMonth { taps(lanes, onMonth) }
                 }
                 .frame(width: w, height: height + 8, alignment: .topLeading)
-                if showsMonths { months(lanes) }
+                if showsMonths {
+                    VStack(spacing: 2) {
+                        months(lanes)
+                        if let note { noteLine(note, lanes) }
+                    }
+                }
             }
         }
-        .frame(height: height + 8 + (showsMonths ? 18 + monthGap : 0))
+        .frame(height: height + 8 + roomBelow)
+    }
+
+    private func noteLine(_ text: String, _ lanes: [(x: CGFloat, width: CGFloat)]) -> some View {
+        let month = min(max(selected ?? current, 1), 12)
+        let lane = lanes[month - 1]
+        return CenteredUnder(center: lane.x + lane.width / 2) {
+            Text(text).font(.footnote.weight(.semibold)).foregroundStyle(Rasen.ink).lineLimit(1)
+        }
+        .frame(height: 18)
+        .dynamicTypeSize(...DynamicTypeSize.large)
+        .accessibilityHidden(true)
     }
 
     private var shape: GrassSpec.Shape {
-        .year(current: current, progress: Self.rounded(progress), wide: wide, shares: shares.map(Self.rounded), first: first)
+        .year(current: current, progress: Self.rounded(shown), wide: wide, shares: shares.map(Self.rounded), first: first)
     }
 
     private static func rounded(_ value: CGFloat) -> CGFloat { (value * 100).rounded() / 100 }
@@ -487,6 +530,24 @@ struct YearField: View {
         .frame(height: 18)
         .dynamicTypeSize(...DynamicTypeSize.large)
         .accessibilityHidden(true)
+    }
+}
+
+/// Setzt einen kurzen Text mittig unter eine Stelle, ohne dass er am Rand übersteht.
+private struct CenteredUnder: Layout {
+    let center: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let own = subviews.first?.sizeThatFits(.unspecified) ?? .zero
+        return CGSize(width: proposal.width ?? own.width, height: own.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let text = subviews.first else { return }
+        let own = text.sizeThatFits(.unspecified)
+        let limit = max(bounds.width - own.width, 0)
+        let x = min(max(center - own.width / 2, 0), limit)
+        text.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY), proposal: .unspecified)
     }
 }
 

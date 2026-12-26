@@ -17,7 +17,7 @@ struct WeedsView: View {
         let tasks = LawnBook(checks: checks, marks: marks, stand: stand).tasks
         NavigationStack(path: $path) {
             Group {
-                if typeSize.isAccessibilitySize { page(finds, tasks) } else { page(finds, tasks).bottomBar { button } }
+                if typeSize.isAccessibilitySize { page(finds, tasks) } else { page(finds, tasks).bottomBar(fade: 12) { button } }
             }
             .rasenPage()
             .toolbar(.hidden, for: .navigationBar)
@@ -43,7 +43,7 @@ struct WeedsView: View {
                         .accessibilityElement(children: .contain)
                         .accessibilityLabel(T("example"))
                         .padding(.top, 18)
-                    Text(T("weeds.legend")).font(.footnote).foregroundStyle(Rasen.mute).padding(.top, 8)
+                    Text(T("weeds.legend")).font(.footnote).foregroundStyle(Rasen.mute).wholeLine().padding(.top, 8)
                 }
                 principles.padding(.top, 34)
             }
@@ -62,16 +62,18 @@ struct WeedsView: View {
 
     private var principles: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(T("weeds.principle.title"))
+            SectionTitle(T("weeds.principle.title")).wholeLine()
             ForEach(WeedMethod.allCases, id: \.self) { method in
-                if method != .natural { Hairline() }
                 VStack(alignment: .leading, spacing: 0) {
+                    if method != .natural { Hairline().padding(.bottom, 10) }
                     Text(T("method.\(method.rawValue)")).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
                     Text(T("method.\(method.rawValue).d")).font(.subheadline).foregroundStyle(Rasen.mute)
                 }
-                .padding(.vertical, 10)
+                .padding(.top, method == .natural ? 10 : 0)
+                .padding(.bottom, 10)
+                .wholeLine()
             }
-            Text(T("weeds.nochem")).font(.footnote).foregroundStyle(Rasen.mute).padding(.top, 6)
+            Text(T("weeds.nochem")).font(.footnote).foregroundStyle(Rasen.mute).wholeLine().padding(.top, 6)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -87,10 +89,10 @@ private struct WeedTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             WidePhoto(data: find.photo, showsExample: isExample || DemoPhoto.isSeeded)
-            Text(find.weed.name).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink).padding(.top, 10)
+            Text(find.weed.name).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink).wholeLine().padding(.top, 10)
             if let first = find.weed.solutions.first {
-                Text(first.step).font(.body).foregroundStyle(Rasen.ink).multilineTextAlignment(.leading)
-                SeasonBar(months: WeedSeason.months(for: first.kind, tasks: tasks)).padding(.top, 10)
+                Text(first.step).font(.body).foregroundStyle(Rasen.ink).multilineTextAlignment(.leading).wholeLine()
+                SeasonBar(months: WeedSeason.months(for: first.kind, tasks: tasks)).wholeLine().padding(.top, 10)
             }
         }
         .fixedSize(horizontal: false, vertical: true)

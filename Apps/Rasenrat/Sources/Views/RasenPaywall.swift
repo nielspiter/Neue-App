@@ -126,7 +126,7 @@ struct RasenPaywall: View {
         .padding(.top, 8)
     }
 
-    /// Größte Schrift: ein Satz Nutzen, der gewählte Preis und der Knopf im ersten Bild; Auswahl und Beispiel darunter.
+    /// Größte Schrift: ein Satz Nutzen, beide Abos mit Preis und der Knopf im ersten Bild; das Beispiel darunter.
     @ViewBuilder
     private var largePage: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -134,12 +134,9 @@ struct RasenPaywall: View {
             Spacer(minLength: 0)
             closeButton
         }
-        if let offer = selected {
-            TitleText(offer.priceText, size: 22).accessibilityRemoveTraits(.isHeader).padding(.top, 14)
-        }
+        plans.padding(.top, 10).dynamicTypeSize(...DynamicTypeSize.accessibility2)
         buyButton.padding(.top, 14)
-        finePrint.padding(.top, 14)
-        plans.padding(.top, 20)
+        finePrint.padding(.top, 14).dynamicTypeSize(...DynamicTypeSize.accessibility3)
         freeNote.padding(.top, 14)
         example.padding(.top, 20)
         VStack(alignment: .leading, spacing: 0) {
@@ -211,7 +208,7 @@ struct RasenPaywall: View {
             selectedID = offer.id
         } label: {
             HStack(alignment: isLarge ? .top : .center, spacing: 12) {
-                ring(isOn).padding(.top, isLarge ? 10 : 0)
+                ring(isOn).padding(.top, isLarge ? 8 : 0)
                 if isLarge {
                     VStack(alignment: .leading, spacing: 2) {
                         name(offer)

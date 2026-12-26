@@ -14,6 +14,7 @@ struct LawnHomeView: View {
     let onScan: (CheckMode, String) -> Void
 
     @State private var path: [Route] = []
+    @ScaledMetric(relativeTo: .body) private var stepSize: CGFloat = 18
     /// Lage des jetzigen Schritts in der Textspalte.
     @State private var nowTop: CGFloat?
 
@@ -57,10 +58,10 @@ struct LawnHomeView: View {
                     } else {
                         restBlock(book)
                     }
-                    ForEach(book.agenda.later) { task in laterBlock(task, book) }
+                    ForEach(book.agenda.later) { task in laterBlock(task, book).wholeLine() }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 156)
+                .padding(.leading, LaneGeometry.grass + 22)
                 .padding(.trailing, Rasen.margin)
                 .padding(.top, 12)
                 .padding(.bottom, 28)
@@ -74,14 +75,30 @@ struct LawnHomeView: View {
                 .coordinateSpace(name: "column")
                 .onPreferenceChange(NowTopKey.self) { nowTop = $0 }
             }
+            .overlay(alignment: .top) { clockGround(proxy.safeAreaInsets.top) }
         }
         // Die Bahn endet mit ihren Halmspitzen, sie soll nicht verblassen.
         .bottomBar(fade: 12) { scanButton }
     }
 
+    /// Seitengrund hinter der Uhr, damit sie auf dem Gras lesbar bleibt, vor allem im Dunkeln.
+    private func clockGround(_ top: CGFloat) -> some View {
+        let strong = Rasen.bg.opacity(0.82)
+        let stops: [Gradient.Stop] = [
+            Gradient.Stop(color: strong, location: 0),
+            Gradient.Stop(color: strong, location: 0.65),
+            Gradient.Stop(color: Rasen.bg.opacity(0), location: 1)
+        ]
+        return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
+            .frame(height: top + 16)
+            .offset(y: -top)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
     private func mowerStop(_ book: LawnBook) -> CGFloat? {
         guard book.agenda.now != nil else { return nil }
-        return (nowTop ?? 170) + 66 + Self.overhang
+        return (nowTop ?? 110) + 44 + Self.overhang
     }
 
     private var scanButton: some View {
@@ -155,7 +172,7 @@ struct LawnHomeView: View {
                 singleStep(task, book).background { nowMark }
             }
             if typeSize.isAccessibilitySize { scanButton }
-            photoRow(book)
+            photoRow(book).wholeLine()
         }
     }
 
@@ -204,11 +221,20 @@ struct LawnHomeView: View {
 
     private func amount(_ plan: StepPlan) -> some View {
         let parts = plan.parts
-        return VStack(alignment: .leading, spacing: 2) {
-            BigNumber(parts.value, parts.unit)
-            Text(planLine(plan)).font(.subheadline).foregroundStyle(Rasen.mute)
-                .fixedSize(horizontal: false, vertical: true)
+        let line = planLine(plan)
+        // Menge und Fläche sind eine Angabe; nur wenn sie nicht nebeneinander passen, steht die Fläche darunter.
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                BigNumber(parts.value, parts.unit, size: 56)
+                Text(line).font(.title3).foregroundStyle(Rasen.ink).lineLimit(1)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                BigNumber(parts.value, parts.unit, size: 56)
+                Text(line).font(.subheadline).foregroundStyle(Rasen.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Zwei Schritte zum Abhaken: „Moos ausrechen“, dann „Schattenrasen nachsäen, 200 g auf 10 m²“
@@ -216,76 +242,66 @@ struct LawnHomeView: View {
     private func stepList(_ steps: [WorkStep], _ book: LawnBook) -> some View {
         let current = steps.first { !$0.isDone }?.id
         return ForEach(steps) { step in
-            Group {
-                if step.prep == nil { mainRow(step, book) } else { prepRow(step, book) }
-            }
-            .background { if step.id == current { nowMark } }
+            stepRow(step, book).background { if step.id == current { nowMark } }
         }
     }
 
-    /// Vorarbeit: Die ganze Zeile hakt ab.
-    private func prepRow(_ step: WorkStep, _ book: LawnBook) -> some View {
-        Button { toggle(step, book) } label: {
-            HStack(alignment: .top, spacing: 10) {
-                StepRing(isDone: step.isDone)
-                stepTitle(step)
-                Spacer(minLength: 0)
-            }
-            .padding(.vertical, 9)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.vertical, -9)
-        .accessibilityLabel(T(step.titleKey))
-        .accessibilityValue(step.isDone ? T("home.markDone") : "")
-        .accessibilityAddTraits(step.isDone ? .isSelected : [])
-    }
-
-    /// Der Kalender-Schritt: Der Ring hakt ab, Name und Menge öffnen die Anleitung.
-    private func mainRow(_ step: WorkStep, _ book: LawnBook) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+    /// Wie im Kalender: Der Ring hakt ab, Name und Pfeil öffnen die Anleitung. Vorarbeit und Kalender-Schritt sehen gleich aus.
+    private func stepRow(_ step: WorkStep, _ book: LawnBook) -> some View {
+        HStack(alignment: .top, spacing: 8) {
             Button { toggle(step, book) } label: {
                 StepRing(isDone: step.isDone).padding(9).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .padding(-9)
-            .accessibilityLabel(T("step.markDone", T(step.titleKey)))
+            .accessibilityLabel(step.isDone ? T("step.undo") : T("step.markDone", T(step.titleKey)))
             NavigationLink(value: Route.step(step.task.id, month: book.month, year: book.year)) {
-                HStack(alignment: .top, spacing: 6) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        stepTitle(step)
-                        // Dieselbe Bedingung wie im Befund, sonst sät man umsonst nach. Bei größter Schrift steht sie nur im Befund,
-                        // damit „Fotografieren“ im ersten Bild bleibt.
-                        if step.titleKey == "advice.overseed.shade", !step.isDone, !typeSize.isAccessibilitySize {
-                            Text(T("advice.sun.if")).font(.subheadline).foregroundStyle(Rasen.mute)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        if let plan = book.plan(step.task, wholeLawn: seedsWholeLawn) { stepAmount(plan) }
-                    }
-                    Spacer(minLength: 0)
-                    Chevron().padding(.top, typeSize.isAccessibilitySize ? 24 : 7)
-                }
-                .contentShape(Rectangle())
+                stepText(step, book)
+                    .padding(.vertical, 9)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .padding(.vertical, -9)
         }
     }
 
+    private func stepText(_ step: WorkStep, _ book: LawnBook) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .center, spacing: 4) {
+                stepTitle(step)
+                Spacer(minLength: 0)
+                Chevron()
+            }
+            // Dieselbe Bedingung wie im Befund, sonst sät man umsonst nach.
+            if step.titleKey == "advice.overseed.shade", !step.isDone { sunHint }
+            if step.prep == nil, let plan = book.plan(step.task, wholeLawn: seedsWholeLawn) { stepAmount(plan) }
+        }
+    }
+
+    private var sunHint: some View {
+        Text(T("advice.sun.if"))
+            .font(typeSize.isAccessibilitySize ? .subheadline : .footnote)
+            .foregroundStyle(Rasen.mute)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    private var stepFont: Font {
+        typeSize.isAccessibilitySize ? Font.body.weight(.semibold) : Font.system(size: stepSize, weight: .semibold)
+    }
+
+    /// Gleichrangige Arbeiten stehen gleich groß da. So passt „Schattenrasen nachsäen“ in eine Zeile; bei größter Schrift
+    /// begrenzt, damit „Fotografieren“ im ersten Bild bleibt.
     private func stepTitle(_ step: WorkStep) -> some View {
-        // Abgehakt und bei größter Schrift der zweite Schritt eine Stufe kleiner, damit „Fotografieren“ im ersten Bild bleibt.
-        let isTight = typeSize.isAccessibilitySize && step.prep == nil
-        let isSmall = step.isDone || isTight
-        return Text(T(step.titleKey))
-            .font(isSmall ? .body.weight(.semibold) : .title2.weight(.semibold))
-            .tracking(isSmall ? 0 : -0.3)
+        Text(T(step.titleKey))
+            .font(stepFont)
+            .tracking(-0.3)
             .foregroundStyle(Rasen.ink)
-            .minimumScaleFactor(0.6)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(minHeight: 26, alignment: .leading)
-            // So passt „Schattenrasen“ neben Kreis und Pfeil auch auf schmalen iPhones ungetrennt in eine Zeile.
-            .dynamicTypeSize(...(isTight ? DynamicTypeSize.accessibility3 : DynamicTypeSize.accessibility5))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
     /// Größte Schrift: Die Menge steht in einer Zeile Text statt als große Zahl.
@@ -296,6 +312,7 @@ struct LawnHomeView: View {
                 .font(.subheadline).foregroundStyle(Rasen.mute)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         } else {
             amount(plan)
         }
@@ -327,13 +344,15 @@ struct LawnHomeView: View {
     @ViewBuilder private func photoRow(_ book: LawnBook) -> some View {
         if let check = book.latest, let analysis = check.analysis {
             NavigationLink(value: check.spot.isEmpty ? Route.check(check.id) : Route.spot(check.spot)) {
-                HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 12) {
-                    LawnThumb(data: check.photo, size: typeSize.isAccessibilitySize ? 72 : 48)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(check.spot.isEmpty ? T("spot.whole") : check.spot).font(.subheadline.weight(.semibold)).foregroundStyle(Rasen.ink)
-                        Text(analysis.shortFinding).font(.subheadline).foregroundStyle(Rasen.mute).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+                HStack(alignment: .center, spacing: 12) {
+                    HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 12) {
+                        LawnThumb(data: check.photo, size: typeSize.isAccessibilitySize ? 72 : 48)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(check.spot.isEmpty ? T("spot.whole") : check.spot).font(.subheadline.weight(.semibold)).foregroundStyle(Rasen.ink)
+                            Text(analysis.shortFinding).font(.subheadline).foregroundStyle(Rasen.mute).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+                        }
+                        .multilineTextAlignment(.leading)
                     }
-                    .multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                     Chevron()
                 }
@@ -394,7 +413,7 @@ private struct StepRing: View {
             }
         }
         .frame(width: size, height: size)
-        .padding(.top, isLarge ? 14 : 0)
+        .padding(.top, isLarge ? 6 : 0)
     }
 }
 

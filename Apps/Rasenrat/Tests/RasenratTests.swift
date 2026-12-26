@@ -166,7 +166,8 @@ final class RasenratTests: XCTestCase {
         XCTAssertTrue(Calculator.compute(.fertilizer, perSquareMeter: 60, area: 150).warns)
         XCTAssertTrue(Calculator.compute(.lime, perSquareMeter: 300, area: 50).warns)
         XCTAssertEqual(Calculator.format(.seedRepair, total: 400), "400 g")
-        XCTAssertEqual(Calculator.format(.water, total: 1500), "1500 l")
+        XCTAssertEqual(Calculator.format(.water, total: 900), "900 l")
+        XCTAssertEqual(Calculator.format(.water, total: 1500), 1500.formatted(.number.locale(AppLocale.current)) + " l")
     }
 
     func testMainStepFromProblem() throws {

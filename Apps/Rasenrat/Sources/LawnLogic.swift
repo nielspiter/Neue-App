@@ -75,9 +75,12 @@ enum Calculator {
         return "\(parts.value) \(parts.unit)"
     }
 
+    /// Ganze Zahl mit Tausenderzeichen in der Schreibweise der App-Sprache („2.250“, englisch „2,250“).
+    static func number(_ value: Double) -> String { Int(value).formatted(.number.locale(AppLocale.current)) }
+
     /// Zahl und Einheit getrennt, für die große Anzeige.
     static func parts(_ material: Material, total: Double) -> (value: String, unit: String) {
-        if material.isWater { return ("\(Int(total))", "l") }
+        if material.isWater { return (number(total), "l") }
         if total >= 1000 { return ((total / 1000).formatted(.number.precision(.fractionLength(1)).locale(AppLocale.current)), "kg") }
         return ("\(Int(total))", "g")
     }

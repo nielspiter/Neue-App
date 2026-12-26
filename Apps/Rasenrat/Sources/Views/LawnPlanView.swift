@@ -14,7 +14,7 @@ struct LawnPlanView: View {
 
     var body: some View {
         Group {
-            if isLarge { page } else { page.bottomBar { button } }
+            if isLarge { page } else { page.bottomBar(fade: 12) { button } }
         }
         .rasenPage()
         .onAppear { Haptics.success() }
@@ -30,16 +30,17 @@ struct LawnPlanView: View {
                     .padding(.top, 2)
                 YearField(current: Heute.month, progress: CGFloat(agenda.progress), shares: YearShares.make(tasks: tasks, marks: [], year: Heute.year, first: Heute.month),
                           first: Heute.month,
-                          height: isLarge ? 130 : 190, wide: 72, deck: isLarge ? 48 : 58)
+                          height: isLarge ? 130 : 190, wide: 72, deck: isLarge ? 38 : 50)
                     .accessibilityHidden(true)
                     .padding(.top, 14)
                 if isLarge { button.padding(.top, 16) }
-                SectionTitle(T("plan.next")).padding(.top, 22)
+                SectionTitle(T("plan.next")).wholeLine().padding(.top, 22)
                 months
-                photoStep.padding(.top, 14)
+                photoStep.wholeLine().padding(.top, 14)
                 if !profile.worries.isEmpty { focus.padding(.top, 26) }
                 Text(T("plan.nochem")).font(.subheadline).foregroundStyle(Rasen.mute)
                     .fixedSize(horizontal: false, vertical: true)
+                    .wholeLine()
                     .padding(.top, 20)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -52,8 +53,11 @@ struct LawnPlanView: View {
         let lines = MonthLine.upcoming(from: Heute.month, year: Heute.year, tasks: tasks, marks: [], limit: 3)
         return VStack(spacing: 0) {
             ForEach(lines) { line in
-                if line.id != lines.first?.id { Hairline() }
-                MonthRow(line: line, showsChevron: false)
+                VStack(spacing: 0) {
+                    if line.id != lines.first?.id { Hairline() }
+                    MonthRow(line: line, showsChevron: false)
+                }
+                .wholeLine()
             }
         }
     }
@@ -68,12 +72,15 @@ struct LawnPlanView: View {
 
     private var focus: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(T("plan.focus"))
+            SectionTitle(T("plan.focus")).wholeLine()
             ForEach(profile.worries, id: \.self) { worry in
-                if worry != profile.worries.first { Hairline() }
-                Text(T("plan.focus.\(worry)")).font(.body).foregroundStyle(Rasen.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 10)
+                VStack(alignment: .leading, spacing: 0) {
+                    if worry != profile.worries.first { Hairline() }
+                    Text(T("plan.focus.\(worry)")).font(.body).foregroundStyle(Rasen.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 10)
+                }
+                .wholeLine()
             }
         }
     }

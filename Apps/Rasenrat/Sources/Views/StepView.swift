@@ -73,10 +73,10 @@ struct StepView: View {
         return VStack(alignment: .leading, spacing: 10) {
             if StepPlan.allowsSpot(task), !book.seedSpot.isEmpty { scopeSwitch(book.seedSpot) }
             BigNumber(parts.value, parts.unit, size: 84)
-            stepper(value: T("plan.area", Int(plan.area)), hint: areaHint(plan),
-                    label: T("calc.area")) { up in changeArea(plan, up: up) }
-            stepper(value: T(plan.material.isWater ? "plan.per.water" : "plan.per.grams", Int(plan.perSquareMeter)),
-                    hint: T("step.source.\(plan.material.rawValue)"), label: T("calc.per")) { up in changePer(plan, up: up) }
+            AmountStepper(value: T("plan.area", Int(plan.area)), hint: areaHint(plan),
+                          label: T("calc.area")) { up in changeArea(plan, up: up) }
+            AmountStepper(value: T(plan.material.isWater ? "plan.per.water" : "plan.per.grams", Int(plan.perSquareMeter)),
+                          hint: T("step.source.\(plan.material.rawValue)"), label: T("calc.per")) { up in changePer(plan, up: up) }
             Text(plan.result.warns ? T("calc.warn.\(plan.material.rawValue)") : T("step.pack"))
                 .font(.footnote.weight(plan.result.warns ? .semibold : .regular))
                 .foregroundStyle(plan.result.warns ? Rasen.warn : Rasen.mute)
@@ -121,39 +121,6 @@ struct StepView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-
-    private func stepper(value: String, hint: String, label: String, change: @escaping (Bool) -> Void) -> some View {
-        HStack(spacing: 12) {
-            stepButton("minus") { change(false) }
-            VStack(spacing: 0) {
-                Text(value).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Rasen.ink)
-                Text(hint).font(.footnote).foregroundStyle(Rasen.mute)
-            }
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
-            stepButton("plus") { change(true) }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityValue("\(value), \(hint)")
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: change(true)
-            case .decrement: change(false)
-            @unknown default: break
-            }
-        }
-    }
-
-    private func stepButton(_ symbol: String, action: @escaping () -> Void) -> some View {
-        Button {
-            Haptics.tick()
-            action()
-        } label: { RoundIcon(symbol: symbol) }
-            .buttonStyle(.plain)
-            .buttonRepeatBehavior(.enabled)
     }
 
     private func changeArea(_ plan: StepPlan, up: Bool) {

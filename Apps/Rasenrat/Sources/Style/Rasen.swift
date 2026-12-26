@@ -82,6 +82,7 @@ struct PillStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .labelStyle(PillLabelStyle())
             .font(.body.weight(.semibold))
             .lineLimit(2)
             .minimumScaleFactor(0.6)
@@ -93,6 +94,18 @@ struct PillStyle: ButtonStyle {
             .background(kind == .ink ? Rasen.ink : Rasen.soft, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
             .contentShape(Rectangle())
+            // Größte Schrift: Der Knopf wächst mit, wird aber nie lauter als die Überschrift.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+}
+
+/// Symbol und Wort im Knopf auf einer Mitte, in jeder Schriftgröße.
+struct PillLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .center, spacing: 8) {
+            configuration.icon
+            configuration.title
+        }
     }
 }
 
@@ -203,23 +216,82 @@ extension View {
     func rasenPage() -> some View { background(Rasen.bg.ignoresSafeArea()) }
 
     /// Knopf am unteren Rand, über der Menüleiste; Inhalt läuft weich davor aus, neben dem Knopf schaut nichts hervor.
-    /// `fade` ist die Höhe des Auslaufs über dem Knopf.
+    /// `fade` ist die Höhe des Auslaufs über dem Knopf. Mit 12 beginnt er erst am Knopf, für Seiten mit `wholeLine()`.
     func bottomBar<Bar: View>(fade: CGFloat = 40, @ViewBuilder _ bar: () -> Bar) -> some View {
-        let content = bar()
-        return safeAreaInset(edge: .bottom, spacing: 0) {
-            content
-                .padding(.horizontal, Rasen.margin)
-                .padding(.top, 12)
-                .padding(.bottom, 14)
-                .background {
-                    VStack(spacing: 0) {
-                        LinearGradient(colors: [Rasen.bg.opacity(0), Rasen.bg], startPoint: .top, endPoint: .bottom).frame(height: fade)
-                        Rasen.bg
-                    }
-                    .padding(.top, 12 - fade)
-                    .ignoresSafeArea(edges: .bottom)
-                    .allowsHitTesting(false)
-                }
+        modifier(BottomBar(fade: fade, bar: bar()))
+    }
+
+    /// Zeile, die über dem festen Knopf nur ganz oder gar nicht zu sehen ist, nie halb.
+    func wholeLine() -> some View { modifier(WholeLine()) }
+}
+
+private struct BottomBar<Bar: View>: ViewModifier {
+    let fade: CGFloat
+    let bar: Bar
+    @State private var edge: CGFloat = .infinity
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.barEdge, edge)
+            .safeAreaInset(edge: .bottom, spacing: 0) { room }
+    }
+
+    private var room: some View {
+        bar
+            .padding(.horizontal, Rasen.margin)
+            .padding(.top, 12)
+            .padding(.bottom, 14)
+            .background { ground }
+            .background { edgeReader }
+    }
+
+    private var ground: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [Rasen.bg.opacity(0), Rasen.bg], startPoint: .top, endPoint: .bottom).frame(height: fade)
+            Rasen.bg
         }
+        .padding(.top, 12 - fade)
+        .ignoresSafeArea(edges: .bottom)
+        .allowsHitTesting(false)
+    }
+
+    private var edgeReader: some View {
+        GeometryReader { proxy in
+            Color.clear.onChange(of: proxy.frame(in: .global).minY, initial: true) { _, top in edge = top }
+        }
+    }
+}
+
+/// Oberkante des festen Knopfs auf dem Bildschirm; ohne Knopf unendlich.
+private struct BarEdgeKey: EnvironmentKey {
+    static let defaultValue: CGFloat = .infinity
+}
+
+private extension EnvironmentValues {
+    var barEdge: CGFloat {
+        get { self[BarEdgeKey.self] }
+        set { self[BarEdgeKey.self] = newValue }
+    }
+}
+
+private struct WholeLine: ViewModifier {
+    @Environment(\.barEdge) private var barEdge
+
+    func body(content: Content) -> some View {
+        let edge = barEdge
+        return content.visualEffect { view, proxy in
+            view.opacity(BarFit.opacity(proxy.frame(in: .global), edge: edge))
+        }
+    }
+}
+
+enum BarFit {
+    /// Was höher ist, bleibt immer stehen, sonst käme es auf kleinen iPhones nie ganz ins Bild.
+    static let tallest: CGFloat = 200
+
+    /// Nicht ganz 0, damit VoiceOver die Zeile weiter findet.
+    static func opacity(_ frame: CGRect, edge: CGFloat) -> Double {
+        let fits = frame.maxY <= edge + 1
+        return fits || frame.height > tallest ? 1 : 0.02
     }
 }

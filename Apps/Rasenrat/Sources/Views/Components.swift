@@ -83,6 +83,7 @@ struct TraitHistory: View {
                         bar(column.levels[key] ?? .notVisible)
                     }
                 }
+                .wholeLine()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("trait.\(key)"))
                 .accessibilityValue(columns.map { T("level.\(($0.levels[key] ?? .notVisible).rawValue)") }.joined(separator: ", "))
@@ -96,6 +97,7 @@ struct TraitHistory: View {
                         .frame(maxWidth: .infinity)
                 }
             }
+            .wholeLine()
             .accessibilityHidden(true)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -115,6 +117,48 @@ struct TraitHistory: View {
         .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
         .opacity(level == .notVisible ? 0.5 : 1)
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Wert zwischen Minus und Plus, auf der Schritt-Seite und im Mengenrechner.
+struct AmountStepper: View {
+    let value: String
+    let hint: String
+    let label: String
+    /// `true` = mehr.
+    let change: (Bool) -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            button("minus", up: false)
+            VStack(spacing: 0) {
+                Text(value).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Rasen.ink)
+                Text(hint).font(.footnote).foregroundStyle(Rasen.mute)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            button("plus", up: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue("\(value), \(hint)")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: change(true)
+            case .decrement: change(false)
+            @unknown default: break
+            }
+        }
+    }
+
+    private func button(_ symbol: String, up: Bool) -> some View {
+        Button {
+            Haptics.tick()
+            change(up)
+        } label: { RoundIcon(symbol: symbol) }
+            .buttonStyle(.plain)
+            .buttonRepeatBehavior(.enabled)
     }
 }
 

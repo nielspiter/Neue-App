@@ -101,7 +101,7 @@ struct SpotDetailView: View {
     var body: some View {
         let all = Spots.checks(spot, in: checks)
         Group {
-            if typeSize.isAccessibilitySize { page(all) } else { page(all).bottomBar { button } }
+            if typeSize.isAccessibilitySize { page(all) } else { page(all).bottomBar(fade: 12) { button } }
         }
         .rasenSubpage("")
     }
@@ -117,15 +117,18 @@ struct SpotDetailView: View {
                 if typeSize.isAccessibilitySize { button.padding(.top, 16) }
                 if all.filter(\.countsForTraits).count >= 2 {
                     TraitHistory(checks: Array(all.filter(\.countsForTraits).suffix(6))).padding(.top, 26)
-                    Text(T("home.trend.d")).font(.footnote).foregroundStyle(Rasen.mute).padding(.top, 8)
+                    Text(T("home.trend.d")).font(.footnote).foregroundStyle(Rasen.mute).wholeLine().padding(.top, 8)
                 }
                 VStack(spacing: 0) {
                     ForEach(all.reversed()) { check in
-                        if check.id != all.last?.id { Hairline() }
-                        NavigationLink(value: Route.check(check.id)) {
-                            PhotoRow(photo: check.photo, title: check.date.shortDay, detail: check.headline)
+                        VStack(spacing: 0) {
+                            if check.id != all.last?.id { Hairline() }
+                            NavigationLink(value: Route.check(check.id)) {
+                                PhotoRow(photo: check.photo, title: check.date.shortDay, detail: check.headline)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
+                        .wholeLine()
                     }
                 }
                 .padding(.top, 22)

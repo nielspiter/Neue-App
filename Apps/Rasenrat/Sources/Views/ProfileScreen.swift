@@ -95,7 +95,7 @@ struct ProfileScreen: View {
                 areaText = String(Int(profile.area))
                 askArea = true
             } label: {
-                BigNumber("\(Int(profile.area))", "m²", size: 60).frame(maxWidth: .infinity).contentShape(Rectangle())
+                BigNumber(Calculator.number(profile.area), "m²", size: 60).frame(maxWidth: .infinity).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(T("profile.area")): \(Int(profile.area)) m²")
