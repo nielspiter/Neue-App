@@ -4,8 +4,8 @@ import PhotoCore
 // Das Preisbrett (26.12.2026): Das weiße Brett ist das Regal und zugleich die Preisskala ab 0. Der blaue Teil, oben Glas und vorn die satte
 // Kante, reicht vom kleinsten bis zum größten Schätzpreis; beide Preise stehen an seinen Enden, 0 und das Ende der Skala immer dabei.
 // Blau steht nur für eine Preisspanne, nie als Schmuck. Bretter, die zusammen gezeigt werden, haben dieselbe Skala.
-// Das Stück steht auf seinem blauen Teil und ist schmaler als er, damit links und rechts Blau zu sehen bleibt; wechselt der Zustand, wandern
-// beide zusammen.
+// Das Stück steht auf seinem blauen Teil und ist schmaler als er, damit links und rechts Blau zu sehen bleibt. Wechselt der Zustand, bleibt es
+// gleich groß; ist der blaue Teil dann zu schmal, steht es daneben.
 
 /// Farbiger Teil eines Bretts, Anteile der Brettlänge von 0 bis 1.
 struct Preisteil: Equatable {
@@ -438,7 +438,7 @@ struct Preisskala: Equatable {
 }
 
 /// Beträge unter der Vorderkante: bei einem einzelnen Brett der kleinste und der größte Preis an den Enden des farbigen Teils, dazu immer 0 und
-/// das Ende der Skala, bei wenig Platz ohne Währungszeichen und nur notfalls in einer zweiten Zeile. Passen die beiden Preise nicht mittig unter ihre Enden (schmale Spanne, Spanne am Rand),
+/// das Ende der Skala, bei wenig Platz in einer zweiten Zeile. Jeder Betrag trägt sein Währungszeichen. Passen die beiden Preise nicht mittig unter ihre Enden (schmale Spanne, Spanne am Rand),
 /// stehen nur die runden Beträge der Skala da; der Preis steht ohnehin groß darüber. Ebenso unter mehreren Brettern mit einer Skala.
 struct SkalaAchse: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -468,12 +468,8 @@ struct SkalaAchse: View {
             Text(Geld.format(0, currency: currency)).foregroundStyle(Inv.blue)
             Text(Geld.format(skala.ende, currency: currency)).foregroundStyle(Inv.blue)
             runde
-            Text(0.0.whole).foregroundStyle(Inv.blue)
             preis(value.low)
             if value.low < value.high { preis(value.high) }
-            // Dieselben Preise ohne Währungszeichen, für schmale Spannen; steht einer am Ende der Skala, behält er es.
-            kurz(value.low, value)
-            if value.low < value.high { kurz(value.high, value) }
         }
         .font(InvFont.text(15, relativeTo: .subheadline)).monospacedDigit()
         .lineLimit(1).minimumScaleFactor(0.5)
@@ -481,16 +477,7 @@ struct SkalaAchse: View {
     }
 
     private func preis(_ value: Double) -> some View {
-        fett(Geld.format(value, currency: currency))
-    }
-
-    private func kurz(_ betrag: Double, _ value: PriceEstimate) -> some View {
-        let amEnde = betrag >= skala.ende || value.low == value.high
-        return fett(amEnde ? Geld.format(betrag, currency: currency) : betrag.whole)
-    }
-
-    private func fett(_ text: String) -> some View {
-        Text(text).fontWeight(.bold).foregroundStyle(unklar ? Inv.blue : Inv.ink)
+        Text(Geld.format(value, currency: currency)).fontWeight(.bold).foregroundStyle(unklar ? Inv.blue : Inv.ink)
     }
 
     private var runde: some View {
@@ -519,9 +506,8 @@ struct SkalaAchse: View {
 }
 
 /// Setzt die Preise mittig unter die Enden des farbigen Teils, wenn möglich in einer Zeile mit 0 und dem Ende der Skala.
-/// Ist es eng, stehen 0 und die Preise ohne Währungszeichen da; am Ende der Skala steht es weiter. Reicht auch das nicht, rücken 0 und das
-/// Ende in eine zweite Zeile, und lassen sich die Preise gar nicht mittig setzen, steht nur die runde Skala da.
-/// Reihenfolge der Teile: 0, Ende der Skala, runde Skala, 0 kurz, dann die Preise (einer oder zwei), dann dieselben Preise kurz.
+/// Ist es eng, rücken die Preise zusammen und 0 und das Ende in eine zweite Zeile; lassen sich die Preise gar nicht mittig setzen, steht nur
+/// die runde Skala da. Reihenfolge der Teile: 0, Ende der Skala, runde Skala, dann die Preise (einer oder zwei).
 struct Kantenpreise: Layout {
     var von: CGFloat
     var bis: CGFloat
@@ -531,18 +517,20 @@ struct Kantenpreise: Layout {
 
     /// Mindestabstand zwischen zwei Beträgen.
     static let luft: CGFloat = 12
-    /// Mindestabstand der kurzen Beträge.
-    static let eng: CGFloat = 3
+    /// Mindestabstand auf einer schmalen Spanne.
+    static let eng: CGFloat = 5
     /// Abstand zwischen den beiden Zeilen.
     static let zeilenluft: CGFloat = 2
     /// So weit darf ein Preis neben der Mitte seines Endes stehen, ohne dass man es sieht.
     static let spiel: CGFloat = 4
+    /// Dasselbe auf einer schmalen Spanne, wo zwei Preise dicht nebeneinander stehen.
+    static let engesSpiel: CGFloat = 6
     /// Zahl der Teile vor den Preisen.
-    private static let vorne = 4
+    private static let vorne = 3
 
     /// Welche Beträge gezeigt werden.
     enum Fassung: Equatable {
-        case einzeilig, kurz, zweizeilig, rund
+        case einzeilig, zweizeilig, rund
     }
 
     var animatableData: AnimatablePair<CGFloat, CGFloat> {
@@ -570,7 +558,8 @@ struct Kantenpreise: Layout {
 
     /// Stehen beide Preise mittig unter ihren Enden? 0 und das Ende der Skala stehen dagegen bündig am Rand.
     static func mittig(von: CGFloat, bis: CGFloat, breite: CGFloat, klein: CGFloat, gross: CGFloat,
-                       nullSteht: Bool = false, endeSteht: Bool = false, luft: CGFloat = Kantenpreise.luft) -> Bool {
+                       nullSteht: Bool = false, endeSteht: Bool = false, luft: CGFloat = Kantenpreise.luft,
+                       spiel: CGFloat = Kantenpreise.spiel) -> Bool {
         let kanten = Preisteil.kanten(von: von, bis: bis, breite: breite)
         let ort = orte(von: von, bis: bis, breite: breite, klein: klein, gross: gross, luft: luft)
         let links: CGFloat = nullSteht ? 0 : kanten.links - klein / 2
@@ -595,13 +584,13 @@ struct Kantenpreise: Layout {
     }
 
     /// `preise` = Breiten des einen oder der beiden Preise.
-    func preiszeile(_ preise: [CGFloat], _ breite: CGFloat, luft: CGFloat) -> Preiszeile {
+    func preiszeile(_ preise: [CGFloat], _ breite: CGFloat, luft: CGFloat, spiel: CGFloat = Kantenpreise.spiel) -> Preiszeile {
         let klein = preise.first ?? 0
         if preise.count > 1 {
             let gross = preise[1]
             let ort = Self.orte(von: von, bis: bis, breite: breite, klein: klein, gross: gross, luft: luft)
             let mittig = Self.mittig(von: von, bis: bis, breite: breite, klein: klein, gross: gross,
-                                     nullSteht: nullSteht, endeSteht: endeSteht, luft: luft)
+                                     nullSteht: nullSteht, endeSteht: endeSteht, luft: luft, spiel: spiel)
             return Preiszeile(orte: [ort.klein, ort.gross], start: ort.klein, ende: ort.gross + gross, mittig: mittig)
         }
         let kanten = Preisteil.kanten(von: von, bis: bis, breite: breite)
@@ -612,21 +601,18 @@ struct Kantenpreise: Layout {
 
     /// Die beste Fassung zu den Breiten aller Teile, und wo ihre Preise stehen.
     func waehle(_ breiten: [CGFloat], _ breite: CGFloat) -> (fassung: Fassung, zeile: Preiszeile) {
-        let zahl = (breiten.count - Self.vorne) / 2
-        let lang = Array(breiten[Self.vorne..<(Self.vorne + zahl)])
-        let kurz = Array(breiten[(Self.vorne + zahl)...])
-        let letzte: CGFloat = endeSteht ? 0 : breiten[1]
-        let zeile = preiszeile(lang, breite, luft: Self.luft)
+        let preise = Array(breiten[Self.vorne...])
         let null: CGFloat = nullSteht ? 0 : breiten[0]
+        let letzte: CGFloat = endeSteht ? 0 : breiten[1]
+        let zeile = preiszeile(preise, breite, luft: Self.luft)
         if zeile.mittig, Self.passt(start: zeile.start, ende: zeile.ende, breite: breite, null: null, letzte: letzte) {
             return (.einzeilig, zeile)
         }
-        let enge = preiszeile(kurz, breite, luft: Self.eng)
-        let kurzeNull: CGFloat = nullSteht ? 0 : breiten[3]
-        if enge.mittig, Self.passt(start: enge.start, ende: enge.ende, breite: breite, null: kurzeNull, letzte: letzte, luft: Self.eng) {
-            return (.kurz, enge)
-        }
-        return (zeile.mittig ? .zweizeilig : .rund, zeile)
+        if zeile.mittig { return (.zweizeilig, zeile) }
+        let enge = preiszeile(preise, breite, luft: Self.eng, spiel: Self.engesSpiel)
+        guard enge.mittig else { return (.rund, zeile) }
+        let passt = Self.passt(start: enge.start, ende: enge.ende, breite: breite, null: null, letzte: letzte, luft: Self.eng)
+        return (passt ? .einzeilig : .zweizeilig, enge)
     }
 
     /// Die runde Skala nimmt die ganze Breite, jeder Betrag höchstens die halbe.
@@ -648,7 +634,7 @@ struct Kantenpreise: Layout {
         guard breite.isFinite else { return CGSize(width: breite, height: max(oben, unten)) }
         let hoehe: CGFloat
         switch waehle(masse.map(\.width), breite).fassung {
-        case .einzeilig, .kurz: hoehe = max(oben, unten)
+        case .einzeilig: hoehe = max(oben, unten)
         case .zweizeilig: hoehe = oben + Self.zeilenluft + unten
         case .rund: hoehe = masse[2].height
         }
@@ -661,19 +647,16 @@ struct Kantenpreise: Layout {
         let masse: [CGSize] = messen(subviews, breite)
         let gewaehlt = waehle(masse.map(\.width), breite)
         let zeile = gewaehlt.zeile
-        let zahl = (subviews.count - Self.vorne) / 2
         // Was gerade nicht gebraucht wird, liegt weit außerhalb des Bildschirms.
         let weg: CGFloat = -10_000
         var orte = [CGPoint](repeating: CGPoint(x: weg, y: 0), count: subviews.count)
         if gewaehlt.fassung == .rund {
             orte[2] = .zero
         } else {
-            let kurz = gewaehlt.fassung == .kurz
-            let erster = kurz ? Self.vorne + zahl : Self.vorne
-            for (index, ort) in zeile.orte.enumerated() { orte[erster + index] = CGPoint(x: ort, y: 0) }
+            for (index, ort) in zeile.orte.enumerated() { orte[Self.vorne + index] = CGPoint(x: ort, y: 0) }
             let oben: CGFloat = masse.dropFirst(Self.vorne).map(\.height).max() ?? 0
             let y: CGFloat = gewaehlt.fassung == .zweizeilig ? oben + Self.zeilenluft : 0
-            if !nullSteht { orte[kurz ? 3 : 0] = CGPoint(x: 0, y: y) }
+            if !nullSteht { orte[0] = CGPoint(x: 0, y: y) }
             if !endeSteht { orte[1] = CGPoint(x: breite - masse[1].width, y: y) }
         }
         for index in subviews.indices {
@@ -690,7 +673,7 @@ struct Brettstufe: Identifiable, Equatable {
     let wert: PriceEstimate
 }
 
-/// Vergleich auf einem einzigen Brett: Beim Umschalten wandert der blaue Preisteil und das Stück mit ihm; auf einer schmalen Spanne steht es kleiner.
+/// Vergleich auf einem einzigen Brett: Beim Umschalten wandert der blaue Preisteil, das Stück bleibt gleich groß und steht darauf oder, wenn er zu schmal ist, daneben.
 /// Darunter die Auswahl von schlecht nach gut mit Name und Spanne.
 struct Brettvergleich: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -713,16 +696,22 @@ struct Brettvergleich: View {
         stufen.first { $0.id == id }.flatMap { skala.teil($0.wert, art: unklar ? .blass : .glas) }
     }
 
+    /// Der breiteste Preisteil aller Stufen gibt die Größe des Stücks vor.
+    private var breitester: Preisteil? {
+        let teile: [Preisteil] = stufen.compactMap { teil($0.id) }
+        return teile.max { ($0.bis - $0.von) < ($1.bis - $1.von) }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: gross ? 160 : 214, tiefe: 28, kante: 11, waechst: waechst)
+            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: gross ? 160 : 202, tiefe: 28, kante: 11, waechst: waechst, massteil: breitester)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: auswahl)
             achse.padding(.top, 8)
             if erklaert {
                 Text(T("inv.shelf.read")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
             }
-            if stufen.count > 1 { wahl.padding(.top, 14) }
+            if stufen.count > 1 { wahl.padding(.top, 10) }
         }
     }
 
@@ -867,7 +856,7 @@ struct Standvergleich: View {
     }
 }
 
-/// Verlangter oder bezahlter Preis als kleines schwarzes Schild an der Vorderkante, wie das große Schild beim Preis am Stand.
+/// Verlangter oder bezahlter Preis als kleines schwarzes Schild, das unter der Vorderkante hängt; die Kante bleibt frei.
 /// Der Strich darüber steht genau am Preis, das Schild rückt höchstens bis zum Rand.
 struct Preisschild: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -877,13 +866,17 @@ struct Preisschild: View {
     private var gross: Bool { typeSize.isAccessibilitySize }
     private var breite: CGFloat { gross ? 72 : 50 }
     private var hoehe: CGFloat { gross ? 26 : 20 }
+    private static let strich: CGFloat = 5
+
+    /// Höhe mit dem Strich darüber.
+    static func hoehe(gross: Bool) -> CGFloat { (gross ? 26 : 20) + strich }
 
     var body: some View {
         GeometryReader { geo in
             let x = skala.ort(preis) * geo.size.width
             let links = min(max(x - breite / 2, 0), max(geo.size.width - breite, 0))
             ZStack(alignment: .bottomLeading) {
-                Capsule().fill(Inv.ink).frame(width: 3, height: hoehe + 5)
+                Rectangle().fill(Inv.ink).frame(width: 3, height: hoehe + Self.strich)
                     .offset(x: min(max(x - 1.5, 0), geo.size.width - 3))
                 Text(Geld.format(preis, currency: skala.currency))
                     .font(.system(size: gross ? 18 : 13, weight: .semibold)).monospacedDigit().foregroundStyle(Inv.paper)
@@ -895,7 +888,7 @@ struct Preisschild: View {
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .bottomLeading)
         }
-        .frame(height: hoehe + 5)
+        .frame(height: Self.hoehe(gross: gross))
     }
 }
 
@@ -905,11 +898,14 @@ struct Beispielbrett: View {
     let hoehe: CGFloat
     var tiefe: CGFloat = 30
     var kante: CGFloat = 11
+    /// Größer: Nur der Fuß steht auf dem blauen Teil.
+    var nachFuss = false
 
     var body: some View {
         let skala = Preisskala.einzeln(stueck.spanne)
         VStack(alignment: .leading, spacing: 0) {
-            StueckAufBrett(foto: StueckFoto(beispiel: stueck), teil: skala.teil(stueck.spanne), hoehe: hoehe, tiefe: tiefe, kante: kante)
+            StueckAufBrett(foto: StueckFoto(beispiel: stueck), teil: skala.teil(stueck.spanne), hoehe: hoehe, tiefe: tiefe, kante: kante,
+                           nachFuss: nachFuss)
             SkalaAchse(skala: skala, wert: stueck.spanne).padding(.top, 8)
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(Money.span(stueck.spanne)).font(InvFont.wert(40)).foregroundStyle(Inv.ink)

@@ -29,7 +29,7 @@ struct TeilungView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    if people.isEmpty { intro } else { overview(lines, currency) }
+                    if people.isEmpty { intro } else { overview(lines, items, currency) }
                     if !people.isEmpty {
                         balance(Teilung.transfers(lines), items: items, people: people, currency: currency)
                         list(items, people)
@@ -76,11 +76,12 @@ struct TeilungView: View {
         }
     }
 
-    private func overview(_ lines: [Teilung.Line], _ currency: String) -> some View {
-        let top = max(lines.map { max($0.typical, $0.target) }.max() ?? 0, 1)
-        return VStack(alignment: .leading, spacing: 0) {
+    private func overview(_ lines: [Teilung.Line], _ items: [Teilung.Item], _ currency: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(lines) { line in
-                Button { edit(line.person.id) } label: { HeirRow(line: line, top: top, currency: currency) }
+                Button { edit(line.person.id) } label: {
+                    HeirRow(line: line, stuecke: stuecke(line.person.id, items), currency: currency)
+                }
                     .buttonStyle(.plain)
             }
             InvLink(title: T("split.person.add")) { editing = HeirDraft() }.padding(.top, 6)
@@ -165,6 +166,12 @@ struct TeilungView: View {
         finds.first { $0.id == id }.map { Schaustueck($0) } ?? pieces.first { $0.id == id }.map { Schaustueck($0) }
     }
 
+    /// Was eine Person bekommt, in der Reihenfolge der Liste.
+    private func stuecke(_ person: String, _ items: [Teilung.Item]) -> [Schaustueck] {
+        let eigene = items.filter { $0.heir == person }
+        return eigene.compactMap { stueck($0.id) }
+    }
+
     private func edit(_ id: String) {
         guard let heir = heirs.first(where: { $0.id.uuidString == id }) else { return }
         editing = HeirDraft(heir: heir.id, name: heir.name, weight: heir.weight)
@@ -238,10 +245,10 @@ struct HeirDraft: Identifiable {
     var weight = 1
 }
 
-/// Eine Person: Name, was sie bekommt, darunter das Band aus der Wertspanne mit einem Strich beim gerechten Anteil.
+/// Eine Person: Name und Wert, darunter ihr Brett mit den Stücken, die sie bekommt, und der gerechte Anteil in Worten.
 private struct HeirRow: View {
     let line: Teilung.Line
-    let top: Double
+    let stuecke: [Schaustueck]
     let currency: String
 
     private var count: String { line.count == 1 ? T("count.piece") : T("count.pieces", line.count) }
@@ -260,22 +267,7 @@ private struct HeirRow: View {
                     Text(Money.span(Teilung.estimate(line, currency))).font(InvFont.text(17)).foregroundStyle(Inv.ink).monospacedDigit()
                 }
             }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Inv.tint).frame(height: 10)
-                    if line.typical > 0 {
-                        Capsule().fill(Inv.stamp).frame(width: max(geo.size.width * CGFloat(line.typical / top), 10), height: 10)
-                    }
-                    if line.target > 0 {
-                        Capsule().fill(Inv.ink).overlay(Capsule().stroke(Inv.paper, lineWidth: 1.5)).frame(width: 6, height: 20)
-                            .offset(x: min(geo.size.width * CGFloat(line.target / top), geo.size.width) - 3)
-                    }
-                }
-                .frame(height: 20)
-            }
-            .frame(height: 20)
-            .accessibilityHidden(true)
-            // Band und Strich in Worten; so braucht die Seite keine Legende.
+            Personenbrett(stuecke: stuecke)
             if line.target > 0 {
                 Text(T("split.fair", Geld.format(line.typical, currency: currency), Geld.format(line.target, currency: currency)))
                     .font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue).monospacedDigit()
@@ -287,6 +279,39 @@ private struct HeirRow: View {
         .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
         .accessibilityElement(children: .combine)
         .accessibilityHint(T("split.person.edit"))
+    }
+}
+
+/// Das Brett einer Person: ihre Stücke nebeneinander, bei vielen kleiner. Es zeigt keine Preise und bleibt deshalb ohne Blau; leer = noch nichts.
+private struct Personenbrett: View {
+    let stuecke: [Schaustueck]
+
+    private static let tiefe: CGFloat = 16
+    private static let kante: CGFloat = 7
+    private static let hoehe: CGFloat = 66
+    /// Mehr Stücke wären zu klein; die ganze Zahl steht unter dem Namen.
+    private static let hoechstens = 7
+
+    private var gezeigt: [Schaustueck] { Array(stuecke.prefix(Self.hoechstens)) }
+    private var uebrig: Int { stuecke.count - gezeigt.count }
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Preisbrett(tiefe: Self.tiefe, kante: Self.kante)
+            HStack(alignment: .bottom, spacing: 6) {
+                ForEach(gezeigt) { stueck in
+                    StueckAufBrett(foto: stueck.foto, brett: false, hoehe: Self.hoehe, breite: 84, mass: stueck.mass)
+                }
+                if uebrig > 0 {
+                    Text(verbatim: "+\(uebrig)").font(.system(size: 15, weight: .semibold)).foregroundStyle(Inv.blue).monospacedDigit()
+                        .fixedSize()
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, Self.kante + Self.tiefe * 0.4)
+        }
+        .frame(height: stuecke.isEmpty ? Self.tiefe + Self.kante : StueckAufBrett.hoehe(Self.hoehe, tiefe: Self.tiefe, kante: Self.kante), alignment: .bottom)
+        .accessibilityHidden(true)
     }
 }
 

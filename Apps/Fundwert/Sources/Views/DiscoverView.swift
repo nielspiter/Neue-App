@@ -25,8 +25,9 @@ struct DiscoverView: View {
                         // Auf kleinen Geräten etwas niedriger, damit auch die anderen Stücke zu sehen sind.
                         let hoehe: CGFloat = gross ? 190 : geo.size.height > 590 ? 196 : 150
                         if stuecke.isEmpty {
-                            // Noch nichts fotografiert: ein Beispiel, als solches beschriftet.
-                            Beispielbrett(stueck: .uhr, hoehe: hoehe + 24).padding(.top, 8)
+                            // Noch nichts fotografiert: ein Beispiel, als solches beschriftet. Es steht unten, gleich über den Knöpfen.
+                            Spacer(minLength: 8)
+                            Beispielbrett(stueck: .uhr, hoehe: beispielhoehe(geo.size.height), nachFuss: !gross)
                             if gross { knoepfe.padding(.top, 14) }
                         } else {
                             reihen(stuecke, skala, hoehe)
@@ -40,6 +41,7 @@ struct DiscoverView: View {
                     .padding(.horizontal, Inv.edge)
                     .padding(.top, 5)
                     .padding(.bottom, 16)
+                    .frame(minHeight: stuecke.isEmpty && !gross ? geo.size.height : nil, alignment: .top)
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
@@ -48,6 +50,11 @@ struct DiscoverView: View {
             }
             .hauptseite()
         }
+    }
+
+    /// So groß, wie die Seite neben Überschrift, Skala und Preis erlaubt.
+    private func beispielhoehe(_ platz: CGFloat) -> CGFloat {
+        gross ? 214 : min(max(platz - 270, 174), 340)
     }
 
     /// Das jüngste Stück groß, die anderen kleiner darunter. Bei sehr großer Schrift folgen die Knöpfe gleich auf das erste.
@@ -135,7 +142,7 @@ struct Brettzeile<Angaben: View>: View {
     var kante: CGFloat = 6
     /// `false` = das Stück füllt die Höhe, auch wenn es in Wirklichkeit klein ist.
     var massstab = true
-    /// Verlangter oder bezahlter Preis: schwarzes Schild an der Vorderkante.
+    /// Verlangter oder bezahlter Preis: schwarzes Schild unter der Vorderkante.
     var preis: Double?
     @ViewBuilder let angaben: () -> Angaben
 
@@ -164,11 +171,15 @@ struct Brettzeile<Angaben: View>: View {
                     .minimumScaleFactor(0.6)
                     .multilineTextAlignment(.leading)
                     .frame(width: platz.text, alignment: .leading)
-                    .padding(.bottom, kante + tiefe + 3)
+                    .padding(.bottom, kante + tiefe + 3 + schildhoehe)
                 }
             }
-            .frame(height: StueckAufBrett.hoehe(hoehe, tiefe: tiefe, kante: kante))
+            .frame(height: StueckAufBrett.hoehe(hoehe, tiefe: tiefe, kante: kante) + schildhoehe)
         }
+    }
+
+    private var schildhoehe: CGFloat {
+        preis == nil || skala == nil ? 0 : Preisschild.hoehe(gross: typeSize.isAccessibilitySize)
     }
 
     /// So viel Breite braucht das Stück höchstens; auf einer schmalen Spanne steht es kleiner.
@@ -181,12 +192,12 @@ struct Brettzeile<Angaben: View>: View {
     }
 
     private func brett(_ stelle: CGFloat?) -> some View {
-        StueckAufBrett(foto: stueck.foto, teil: teil, stelle: stelle, hoehe: hoehe, breite: breite,
-                       tiefe: tiefe, kante: kante, mass: massstab ? stueck.mass : 1)
-            .overlay(alignment: .bottom) {
-                if let preis, let skala { Preisschild(preis: preis, skala: skala) }
-            }
-            .accessibilityHidden(true)
+        VStack(spacing: 0) {
+            StueckAufBrett(foto: stueck.foto, teil: teil, stelle: stelle, hoehe: hoehe, breite: breite,
+                           tiefe: tiefe, kante: kante, mass: massstab ? stueck.mass : 1)
+            if let preis, let skala { Preisschild(preis: preis, skala: skala) }
+        }
+        .accessibilityHidden(true)
     }
 }
 

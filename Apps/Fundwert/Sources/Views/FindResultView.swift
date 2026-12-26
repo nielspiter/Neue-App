@@ -347,7 +347,7 @@ struct Wertblock<Knopf: View>: View {
     var waechst = false
     /// Beim ersten Ergebnis: ein Satz, wie man das Brett liest.
     var erklaert = false
-    /// Steht gleich unter dem Namen, damit der Hauptknopf bei größter Schrift im ersten Bild ist.
+    /// Steht gleich unter Name und Datierung, damit der Hauptknopf bei größter Schrift im ersten Bild ist.
     @ViewBuilder let knopf: () -> Knopf
 
     private var eigene: String { Valuation.conditionStage(analysis.condition) }
@@ -358,9 +358,9 @@ struct Wertblock<Knopf: View>: View {
             WertZahl(estimate: Valuation.range(for: analysis, stage: stage), size: 60, color: unklar ? Inv.blue : Inv.ink)
             VStack(alignment: .leading, spacing: 2) {
                 Text(titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
-                knopf()
                 if unklar { StatusPunkt(text: T("row.unclear"), color: Inv.offen) }
                 Text(zeile).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                knopf()
                 Text(T("result.hint.short")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
             }
             .fixedSize(horizontal: false, vertical: true)

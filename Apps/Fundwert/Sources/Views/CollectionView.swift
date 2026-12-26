@@ -2,10 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Die Sammlung: alle Stücke auf Brettern mit derselben Preisskala, darunter wie auf einem Kassenzettel die Summe. Möbel haben ihren eigenen Bereich.
+/// Die Sammlung: alle Stücke auf Brettern mit derselben Preisskala, darunter auf eigener Fläche die Summe. Möbel haben ihren eigenen Bereich.
 struct CollectionView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityVoiceOverEnabled) private var liestVor
     @Query(filter: #Predicate<Find> { $0.inCollection == true }, sort: \Find.createdAt, order: .reverse) private var finds: [Find]
     @Query(sort: \Piece.createdAt, order: .reverse) private var pieces: [Piece]
     /// `furniture` = Möbel, alles andere = Fundstücke (auch die früheren Werte „timeline“ und „category“).
@@ -21,8 +20,6 @@ struct CollectionView: View {
     @State private var sicherung: Sicherungswunsch?
     @State private var exportItem: BackupItem?
     @State private var exportFailed = false
-    /// Oberkante der festen Leiste mit der Skala (Bildschirm-Koordinaten); 0 = keine Leiste.
-    @State private var leiste: CGFloat = 0
     @State private var shotFind: Find?
     @State private var shotPiece: Piece?
     let onScan: () -> Void
@@ -53,13 +50,8 @@ struct CollectionView: View {
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !gross {
-                    KnopfLeiste(linie: false) { fuss }
-                        .background {
-                            GeometryReader { geo in
-                                let oben = geo.frame(in: .global).minY
-                                Color.clear.onChange(of: oben, initial: true) { _, neu in leiste = neu }
-                            }
-                        }
+                    // Klare Kante: Das nächste Brett ist angeschnitten zu sehen, so ist erkennbar, dass es weitergeht.
+                    KnopfLeiste(linie: !leer) { fuss }
                 }
             }
             .hauptseite()
@@ -146,22 +138,11 @@ struct CollectionView: View {
 
     private func stuecke(_ list: [Schaustueck]) -> some View {
         let skala = self.skala
-        let kante = gross || liestVor ? 0 : leiste
-        return LazyVStack(alignment: .leading, spacing: gross ? 32 : 14) {
+        return LazyVStack(alignment: .leading, spacing: gross ? 32 : 12) {
             ForEach(list) { stueck in
-                Offen(stueck: stueck) { Fundreihe(stueck: stueck, skala: skala, hoehe: gross ? 160 : 86) }
-                    // Ein Stück, dessen Brett noch hinter der Leiste liegt, wird erst sichtbar, wenn es fast ganz da ist:
-                    // Sonst stünde ein Rest davon ohne Brett über der Skala.
-                    .visualEffect { inhalt, geo in inhalt.opacity(Self.sichtbar(geo.frame(in: .global), bis: kante)) }
+                Offen(stueck: stueck) { Fundreihe(stueck: stueck, skala: skala, hoehe: gross ? 160 : 74) }
             }
         }
-    }
-
-    /// 0, solange weniger als drei Viertel einer Zeile über `kante` stehen, 1, sobald sie ganz da ist. `kante` 0 = immer sichtbar.
-    nonisolated static func sichtbar(_ zeile: CGRect, bis kante: CGFloat) -> Double {
-        guard kante > 0, zeile.height > 0 else { return 1 }
-        let teil = (kante - zeile.minY) / zeile.height
-        return Double(min(max((teil - 0.75) / 0.25, 0), 1))
     }
 
     /// Möbel mit eigener Rechnung je Stück: behalten, herrichten oder verkaufen.
@@ -256,8 +237,7 @@ struct CollectionView: View {
         if let ergebnis {
             VStack(alignment: .leading, spacing: 0) {
                 // Gehört zu den Brettern darüber und bleibt beim Rollen stehen.
-                if !gross, let skala { SkalaAchse(skala: skala).padding(.bottom, 8) }
-                Rectangle().fill(Inv.ink).frame(height: 2)
+                if !gross, let skala { SkalaAchse(skala: skala).padding(.bottom, 10) }
                 Reihe {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(ergebnis.titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
@@ -268,7 +248,10 @@ struct CollectionView: View {
                     Text(Money.span(ergebnis.wert)).font(InvFont.head(20, relativeTo: .title3)).monospacedDigit().foregroundStyle(Inv.ink)
                         .lineLimit(1).minimumScaleFactor(0.6)
                 }
-                .padding(.top, 9)
+                // Eigene Fläche: Die Summe ist kein Teil der Skala darüber.
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .background(Inv.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
             .accessibilityElement(children: .combine)
         }

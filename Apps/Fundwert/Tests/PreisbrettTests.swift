@@ -90,18 +90,20 @@ final class PreisbrettTests: XCTestCase {
         XCTAssertTrue(Kantenpreise.mittig(von: 0, bis: 0.5, breite: 353, klein: 25, gross: 45, nullSteht: true), "0 steht bündig")
     }
 
-    /// 40 bis 100 auf 600: Ohne Währungszeichen passen 0, beide Preise und das Ende in eine Zeile. Reihenfolge der Breiten wie im Layout.
-    func testNarrowRangeFitsInOneRowWithoutCurrency() {
+    /// 40 bis 100 auf 600: Jeder Betrag behält sein Währungszeichen, 0 und das Ende rücken darunter. Reihenfolge der Breiten wie im Layout.
+    func testNarrowRangeKeepsCurrencyInTwoRows() {
         let preise = Kantenpreise(von: 40.0 / 600, bis: 100.0 / 600)
-        let schmal = preise.waehle([22, 45, 353, 9.3, 36, 45, 19.5, 29], 353)
-        XCTAssertEqual(schmal.fassung, .kurz)
-        XCTAssertGreaterThanOrEqual(schmal.zeile.orte[0], 9.3 + Kantenpreise.eng)
-        XCTAssertGreaterThanOrEqual(schmal.zeile.orte[1], schmal.zeile.orte[0] + 19.5 + Kantenpreise.eng)
+        let schmal = preise.waehle([22, 45, 353, 36, 45], 353)
+        XCTAssertEqual(schmal.fassung, .zweizeilig)
+        XCTAssertGreaterThanOrEqual(schmal.zeile.orte[0], 0)
+        XCTAssertGreaterThanOrEqual(schmal.zeile.orte[1], schmal.zeile.orte[0] + 36 + Kantenpreise.eng - 0.01)
+        XCTAssertEqual(schmal.zeile.orte[0] + 18, 40.0 / 600 * 353, accuracy: Kantenpreise.engesSpiel)
+        XCTAssertEqual(schmal.zeile.orte[1] + 22.5, 100.0 / 600 * 353, accuracy: Kantenpreise.engesSpiel)
         let weit = Kantenpreise(von: 150.0 / 600, bis: 400.0 / 600)
-        XCTAssertEqual(weit.waehle([22, 45, 353, 9.3, 45, 45, 29, 29], 353).fassung, .einzeilig)
+        XCTAssertEqual(weit.waehle([22, 45, 353, 45, 45], 353).fassung, .einzeilig)
         // Ein einzelner Betrag am linken Rand, größte Schrift: 0 und das Ende rücken darunter.
         let einer = Kantenpreise(von: 0.05, bis: 0.05)
-        XCTAssertEqual(einer.waehle([50, 100, 353, 22, 80, 80], 353).fassung, .zweizeilig)
+        XCTAssertEqual(einer.waehle([50, 100, 353, 80], 353).fassung, .zweizeilig)
     }
 
     /// Das Stück ist schmaler als sein blauer Teil, wird aber nie kleiner als die Hälfte.
@@ -113,6 +115,18 @@ final class PreisbrettTests: XCTestCase {
         XCTAssertEqual(StueckAufBrett.faktor(schmal, stueck: 130, platz: 350), StueckAufBrett.kleinstes)
         XCTAssertEqual(StueckAufBrett.faktor(nil, stueck: 130, platz: 350), 1)
         XCTAssertEqual(StueckAufBrett.faktor(Preisteil(von: 0.3, bis: 0.3, art: .sockel), stueck: 130, platz: 350), 1)
+    }
+
+    /// Beim Umschalten bleibt das Stück gleich groß: auf breiten Preisteilen steht es darauf, neben zu schmalen direkt daneben.
+    func testPieceStandsBesideATooNarrowRange() {
+        let breit = Preisteil(von: 0.25, bis: 0.65), schmal = Preisteil(von: 40.0 / 600, bis: 100.0 / 600)
+        let darauf = StueckAufBrett.stand(breit, stueck: 122, fussLinks: 0.2, fussRechts: 0.8, platz: 353)
+        XCTAssertEqual(darauf, 0.45 * 353, accuracy: 0.01)
+        let neben = StueckAufBrett.stand(schmal, stueck: 122, fussLinks: 0.2, fussRechts: 0.8, platz: 353)
+        XCTAssertEqual(neben - 0.3 * 122, 100.0 / 600 * 353 + StueckAufBrett.daneben, accuracy: 0.01)
+        let rechts = Preisteil(von: 0.9, bis: 0.95)
+        let links = StueckAufBrett.stand(rechts, stueck: 122, fussLinks: 0.2, fussRechts: 0.8, platz: 353)
+        XCTAssertEqual(links + 0.3 * 122, 0.9 * 353 - StueckAufBrett.daneben, accuracy: 0.01)
     }
 
     /// Eine Zeile am unteren Rand ist ganz da oder gar nicht; aufgeklappter Inhalt verschwindet nicht.
