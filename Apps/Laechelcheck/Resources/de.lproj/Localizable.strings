@@ -7,6 +7,8 @@
 "common.done" = "Fertig";
 "a11y.done" = "erledigt";
 "a11y.open" = "offen";
+"a11y.expanded" = "aufgeklappt";
+"a11y.collapsed" = "zugeklappt";
 "scan.button" = "Foto machen";
 "scan.title" = "Dein erstes Foto";
 "scan.title.again" = "Wie letztes Mal";
@@ -57,7 +59,6 @@
 "plan.dentist.soon" = "Mach am besten bald einen Termin aus. Die App ersetzt keine Kontrolle.";
 "plan.honest" = "Geschätzt aus Handyfotos, nicht gemessen.";
 "plan.go" = "Los geht’s";
-"today.first.action" = "Erstes Foto machen";
 "today.photo.due" = "Heute ist ein Vergleichsfoto dran";
 "today.photo.next" = "Nächstes Foto: %@";
 "today.brush" = "Heute geputzt";
@@ -243,7 +244,7 @@
 "capture.loadFailed" = "Dieses Foto ließ sich nicht laden. Nimm ein anderes.";
 "capture.switch" = "Kamera wechseln";
 "capture.library" = "Foto aus der Mediathek";
-"capture.shoot" = "Foto aufnehmen";
+"capture.shoot" = "Foto machen";
 "capture.free" = "gratis";
 "capture.free.a11y" = "Noch %d gratis";
 "capture.closeUp" = "Danach noch eine Nahaufnahme";
@@ -258,9 +259,8 @@
 "today.one.title" = "Dein Anfang ist gemacht";
 "today.nonePoor.title" = "Noch kein Foto zählt";
 "today.nonePoor.body" = "Ans Fenster, Lampen aus, Blatt an die Wange.";
-"today.take" = "Foto mit Blatt machen";
-"today.take.now" = "Heute: Foto machen";
-"story.than" = "als am %@";
+"story.than" = "als am %@, geschätzt";
+"story.with" = "mit dem Foto vom %@";
 "story.since" = "seit %@";
 "story.shade" = "%@, Stufe %d bis %d";
 "trend.unclear" = "Kein klarer Unterschied";
@@ -305,7 +305,6 @@
 "history.notCounted" = "zählt nicht";
 "history.counts.many" = "%d von %d Fotos zählen";
 "history.scale" = "Stufe 1 ist am hellsten, 16 am dunkelsten.";
-"history.take" = "Foto machen";
 "history.delete.confirm" = "Dieses Foto löschen?";
 "stain.count.coffee" = "%d Kaffee";
 "stain.count.tea" = "%d Tee";
@@ -395,7 +394,5 @@
 "today.photo.dueTitle" = "Zeit für ein neues Foto";
 "today.photo.nextTitle" = "Nächstes Foto am %@";
 
-/* Farbfelder unter zwei Fotos */
-"shade.field.on" = "Zahnfarbe am %@";
-"shade.field.today" = "Zahnfarbe heute";
-"shade.field.range" = "Spanne %d bis %d";
+/* Schmale Leisten unter zwei Fotos */
+"shade.estimated" = "geschätzt %d bis %d";

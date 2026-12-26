@@ -46,8 +46,9 @@ enum StripCrop {
     /// Wo der Mund im Streifen liegt. Wurde im Foto keiner gefunden: die übliche Lage eines Lächelns neben dem Blatt.
     static func mouthFrame(image: CGSize, mouth: CGRect?, strip: CGSize) -> CGRect {
         guard let mouth, mouth.width > 0.05 else {
-            let width = strip.width * 0.62, height = width * 0.46
-            return CGRect(x: strip.width * mouthX - width / 2, y: strip.height * 0.53 - height / 2, width: width, height: height)
+            let width = strip.width * 0.65, height = width * 0.49
+            let middleX = strip.width * 0.63, middleY = strip.height / 2 + strip.width * 0.024
+            return CGRect(x: middleX - width / 2, y: middleY - height / 2, width: width, height: height)
         }
         let photo = frame(image: image, mouth: mouth, strip: strip)
         return CGRect(x: photo.minX + mouth.minX * photo.width, y: photo.minY + mouth.minY * photo.height,
@@ -193,6 +194,8 @@ struct SmileStrip: View {
     var anchorY: CGFloat = 0.5
     /// Höhe der Beschriftung im Streifen (0 bis 1).
     var labelY: CGFloat = 0.5
+    /// Kamera: gleiches weißes Schild wie „Jetzt“ darunter, auch wenn das Datum auf dem Blatt stünde.
+    var hasTag = false
 
     var body: some View {
         photo
@@ -203,7 +206,7 @@ struct SmileStrip: View {
                 if let label {
                     caption(label)
                         .offset(y: (labelY - 0.5) * height)
-                        .padding(.leading, picture?.look.hasPaper == true ? Smile.margin : 12)
+                        .padding(.leading, needsGround || picture == nil ? 12 : Smile.margin)
                 }
             }
             .contentShape(Rectangle())
@@ -242,24 +245,31 @@ struct SmileStrip: View {
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    private var needsGround: Bool { picture.map { !$0.look.hasPaper } ?? false }
+    private var needsGround: Bool { picture.map { hasTag || !$0.look.hasPaper } ?? false }
 }
 
 /// Datum über einem Streifen bei Bedienungshilfe-Schriften. Es bleibt kleiner als der Seitentitel (höchstens 50 pt).
 struct StripDate: View {
     let text: String
+    /// Geschätzte Stufe hinter dem Datum, in derselben Zeile.
+    var value: String?
 
-    init(_ text: String) { self.text = text }
+    init(_ text: String, value: String? = nil) {
+        self.text = text
+        self.value = value
+    }
 
     var body: some View {
-        Text(text).font(.headline).foregroundStyle(Smile.ink)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(text).font(.headline).foregroundStyle(Smile.ink)
+            if let value { Text(value).font(.body).foregroundStyle(Smile.mute).lineLimit(1).minimumScaleFactor(0.6) }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 
-/// Unter zwei Fotos: die geschätzte Zahnfarbe beider Tage als zwei große Felder, die aneinanderstoßen. So sieht man den
-/// Unterschied ohne Lippen, Haut und Schatten dazwischen. Die Farben sind die der Farbleiste.
-struct ShadeFields: View {
+/// Unter zwei Fotos: für jeden Tag die geschätzte Stufe und ihre Spanne auf der schmalen Leiste aus dem Verlauf.
+struct ShadeSteps: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     struct Side {
         let label: String
@@ -270,35 +280,31 @@ struct ShadeFields: View {
     let before: Side
     let after: Side
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
-        HStack(spacing: 0) {
-            field(before)
-            field(after)
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(spacing: 20))
+        layout {
+            column(before, isNewest: false)
+            column(after, isNewest: true)
         }
-        .fixedSize(horizontal: false, vertical: true)
-        // Zwei Felder nebeneinander haben feste Breite.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, Smile.margin)
+        .padding(.top, 12)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    private func field(_ side: Side) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            // Große Schrift: beide Beschriftungen zweizeilig statt verkleinert, damit sie gleich groß sind.
-            if typeSize >= .xxLarge {
-                Text(side.label).font(.footnote).lineLimit(2, reservesSpace: true).minimumScaleFactor(1)
-            } else {
-                Text(side.label).font(.footnote)
+    private func column(_ side: Side, isNewest: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T("history.step", side.stage)).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
+                Text(side.label).font(.footnote).foregroundStyle(Smile.mute)
             }
-            Text(T("history.step", side.stage)).font(.title3.weight(.semibold))
-            Text(T("shade.field.range", side.range.lowerBound, side.range.upperBound)).font(.footnote)
+            MiniLadder(stage: side.stage, width: isLarge ? 240 : 150, isNewest: isNewest, range: side.range)
+            Text(T("shade.estimated", side.range.lowerBound, side.range.upperBound)).font(.footnote).foregroundStyle(Smile.mute)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
-        .foregroundStyle(Smile.paperInk)
-        .padding(.leading, Smile.margin)
-        .padding(.trailing, 8)
-        .padding(.vertical, 14)
-        .frame(maxWidth: .infinity, minHeight: 96, maxHeight: .infinity, alignment: .leading)
-        .background(Color.shade(side.stage))
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }
@@ -307,21 +313,24 @@ extension SmileCheck {
     /// Ältere Einträge können vertauschte Grenzen haben.
     var shadeRange: ClosedRange<Int> { lowStage...max(lowStage, highStage) }
 
-    var shadeSide: ShadeFields.Side {
-        ShadeFields.Side(label: T("shade.field.on", Day.short(date)), stage: stage, range: shadeRange)
+    var shadeSide: ShadeSteps.Side {
+        ShadeSteps.Side(label: Day.short(date), stage: stage, range: shadeRange)
     }
 }
 
-/// Umriss eines lächelnden Mundes, zum Ausrichten über dem laufenden Bild.
+/// Umriss eines lächelnden Mundes, zum Ausrichten über dem laufenden Bild. Runde Mundwinkel, unten so weit wie die Unterlippe:
+/// Die Linie liegt um die Lippen, nicht auf ihnen.
 struct MouthOutline: Shape {
     func path(in rect: CGRect) -> Path {
         func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height) }
         var path = Path()
-        path.move(to: point(0, 0.14))
-        path.addCurve(to: point(0.5, 0.04), control1: point(0.2, 0.1), control2: point(0.38, -0.05))
-        path.addCurve(to: point(1, 0.14), control1: point(0.62, -0.05), control2: point(0.8, 0.1))
-        path.addCurve(to: point(0.5, 1), control1: point(0.88, 0.62), control2: point(0.7, 1))
-        path.addCurve(to: point(0, 0.14), control1: point(0.3, 1), control2: point(0.12, 0.62))
+        path.move(to: point(0, 0.17))
+        path.addCurve(to: point(0.10, 0.09), control1: point(0, 0.08), control2: point(0.04, 0.09))
+        path.addCurve(to: point(0.5, 0.02), control1: point(0.25, 0.07), control2: point(0.36, 0))
+        path.addCurve(to: point(0.90, 0.09), control1: point(0.64, 0), control2: point(0.75, 0.07))
+        path.addCurve(to: point(1, 0.17), control1: point(0.96, 0.09), control2: point(1, 0.08))
+        path.addCurve(to: point(0.5, 1), control1: point(0.96, 0.60), control2: point(0.74, 1))
+        path.addCurve(to: point(0, 0.17), control1: point(0.26, 1), control2: point(0.04, 0.60))
         path.closeSubpath()
         return path
     }
@@ -337,6 +346,9 @@ struct CheckStrip: View {
     var label: String?
     var anchorY: CGFloat = 0.5
     var labelY: CGFloat = 0.5
+    var hasTag = false
+    /// Nur bei Bedienungshilfe-Schriften, neben dem Datum.
+    var value: String?
     @State private var picture: SmilePicture?
 
     private var title: String { label ?? Day.short(check.date) }
@@ -344,10 +356,10 @@ struct CheckStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if typeSize.isAccessibilitySize {
-                StripDate(title).padding(.horizontal, Smile.margin)
+                StripDate(title, value: value).padding(.horizontal, Smile.margin)
             }
             SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: height,
-                       label: typeSize.isAccessibilitySize ? nil : title, note: note, isSmall: isSmall, anchorY: anchorY, labelY: labelY)
+                       label: typeSize.isAccessibilitySize ? nil : title, note: note, isSmall: isSmall, anchorY: anchorY, labelY: labelY, hasTag: hasTag)
         }
         .task(id: check.id) { picture = await SmileAlbum.picture(check.id.uuidString, data: check.photo) }
         .accessibilityElement(children: .ignore)
@@ -414,6 +426,31 @@ struct SheetStrip<Content: View>: View {
     }
 }
 
+/// Rechts neben dem Blatt: der Name des Fotos und wie es aussehen soll. Bei größter Schrift reicht der Text.
+struct SheetSample: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let sample: Sample
+    let title: String
+    let detail: String
+    @State private var picture: SmilePicture?
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            SheetText(title: title, detail: detail)
+        } else {
+            HStack(spacing: 8) {
+                SheetText.stack(title: title, detail: T("sample.label"))
+                // Das ganze Beispielfoto (1400 × 820), rechts am Rand wie jedes Foto der App.
+                SmileStrip(picture: picture, height: 70).frame(width: 120)
+            }
+            .padding(.trailing, -Smile.margin)
+            .onAppear { if picture == nil { picture = sample.picture } }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel([title, detail].joined(separator: ". "))
+        }
+    }
+}
+
 extension SheetStrip where Content == SheetText {
     init(label: String, height: CGFloat, title: String, detail: String) {
         self.init(label: label, height: height) { SheetText(title: title, detail: detail) }
@@ -438,10 +475,7 @@ struct SheetButton: View {
             }
             .multilineTextAlignment(.leading)
             .overlay(alignment: .trailing) {
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Smile.mute)
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                    .padding(.trailing, Smile.margin)
-                    .accessibilityHidden(true)
+                RowSymbol().padding(.trailing, Smile.margin)
             }
             .contentShape(Rectangle())
         }
@@ -452,6 +486,11 @@ struct SheetButton: View {
 struct SheetText: View {
     let title: String
     let detail: String
+
+    static func stack(title: String, detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) { SheetText(title: title, detail: detail) }
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
 
     var body: some View {
         Text(title).font(.body.weight(.semibold)).foregroundStyle(Smile.ink)
@@ -588,14 +627,21 @@ private struct SpanFrame: View {
     }
 }
 
-/// Kleine Farbleiste einer Zeile im Verlauf: Rahmen um die geschätzte Stufe. Die Spanne steht auf der Seite des Fotos.
+/// Kleine Farbleiste. Im Verlauf rahmt sie die geschätzte Stufe ein, unter zwei Fotos die ganze Spanne.
 struct MiniLadder: View {
     let stage: Int
     let width: CGFloat
     /// Das neueste Foto trägt die Akzentfarbe, wie „heute“ auf der großen Leiste.
     var isNewest = false
+    var range: ClosedRange<Int>?
 
     private var cell: CGFloat { width / CGFloat(ShadeScale.count) }
+    private var frameWidth: CGFloat { max(CGFloat(range?.count ?? 1) * cell, 11) }
+    /// Mitte des Rahmens in Feldern.
+    private var middle: CGFloat {
+        guard let range else { return CGFloat(stage) - 0.5 }
+        return CGFloat(range.lowerBound + range.upperBound) / 2 - 0.5
+    }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -607,8 +653,8 @@ struct MiniLadder: View {
             .overlay { RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(Color.black.opacity(0.15), lineWidth: 1) }
             .offset(y: 4)
             SpanFrame(color: isNewest ? Smile.accent : Smile.mute, line: 2, gap: 1)
-                .frame(width: 11, height: 18)
-                .offset(x: min(max((CGFloat(stage) - 0.5) * cell - 5.5, 0), width - 11))
+                .frame(width: frameWidth, height: 18)
+                .offset(x: min(max(middle * cell - frameWidth / 2, 0), width - frameWidth))
         }
         .frame(width: width, height: 18, alignment: .topLeading)
         .accessibilityHidden(true)

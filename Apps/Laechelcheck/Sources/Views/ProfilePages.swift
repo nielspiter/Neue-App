@@ -119,7 +119,7 @@ struct WhiteningPage: View {
             } label: {
                 Text(T("whitening.more")).font(.body).foregroundStyle(Smile.ink).frame(minHeight: 44)
             }
-            .tint(Smile.mute)
+            .disclosureGroupStyle(RowDisclosure())
         }
         .onChange(of: method) { _, value in change(to: value) }
     }
@@ -170,7 +170,7 @@ struct WhiteningPage: View {
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
                 HStack(spacing: 6) {
                     Text(method.title).fontWeight(.semibold).foregroundStyle(Smile.accent).multilineTextAlignment(.leading)
-                    Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Smile.accent)
+                    Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Smile.mute)
                         .accessibilityHidden(true)
                 }
             }

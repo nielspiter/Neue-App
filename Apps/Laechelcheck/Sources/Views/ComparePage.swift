@@ -63,9 +63,9 @@ struct ComparePage: View {
             }
         }
         .padding(.horizontal, -Smile.margin)
-        ShadeFields(before: before.shadeSide, after: after.shadeSide)
+        ShadeSteps(before: before.shadeSide, after: after.shadeSide)
             .padding(.horizontal, -Smile.margin)
-            // Stößt an die Fotos an; unter dem Regler stehen erst die Daten.
+            // Gehört zu den Fotos; unter dem Regler stehen erst die Daten.
             .padding(.top, isSlider || typeSize.isAccessibilitySize ? 0 : -20)
         Picker(T("history.view"), selection: $isSlider) {
             Text(T("history.view.side")).tag(false)

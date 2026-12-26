@@ -75,6 +75,9 @@ private struct ComparisonToday: View {
                     // Größte Schrift: Titel, beide Fotos (mit Datum) und der Knopf stehen im ersten Bild.
                     if isLarge { photoButton.padding(.horizontal, Smile.margin).padding(.top, 16) }
                     VStack(alignment: .leading, spacing: 14) {
+                        if isLarge, shown.count == 2 {
+                            Text(story.detail).font(.body).foregroundStyle(Smile.mute).fixedSize(horizontal: false, vertical: true)
+                        }
                         if let newest = checks.first, !newest.countsInTrend {
                             Text(T("today.newestPoor", Day.long(newest.date), SmileStory.poorReason(newest.analysis?.conditions)))
                                 .font(.subheadline).foregroundStyle(Smile.lamp)
@@ -108,18 +111,13 @@ private struct ComparisonToday: View {
                 Haptics.tap()
                 onScan()
             } label: {
-                CameraLabel(buttonText)
+                CameraLabel(T("scan.button"))
             }
             .buttonStyle(PillStyle(isPhotoDue ? .main : .soft))
-            // Größte Schrift: „Heute“ steht schon im Knopf; nur ein späterer Termin braucht noch eine Zeile.
-            if isLarge, !isPhotoDue, !isTaskInTitle { due }
+            // Größte Schrift: Der Termin steht unter dem Knopf, damit der im ersten Bild bleibt.
+            if isLarge, !isTaskInTitle { due }
         }
         .frame(maxWidth: .infinity)
-    }
-
-    private var buttonText: String {
-        guard isLarge else { return T("today.take") }
-        return T(isPhotoDue && !isTaskInTitle ? "today.take.now" : "history.take")
     }
 
     private var due: some View {
@@ -143,7 +141,7 @@ private struct ComparisonToday: View {
                     Text(T("today.dentist.edit")).font(.subheadline).foregroundStyle(Smile.mute)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Smile.quiet).accessibilityHidden(true)
+                RowSymbol()
             }
             .multilineTextAlignment(.leading)
             .frame(minHeight: 44)
@@ -226,7 +224,7 @@ struct FirstDayView: View {
             Haptics.tap()
             onScan()
         } label: {
-            CameraLabel(T("today.first.action"))
+            CameraLabel(T("scan.button"))
         }
         .buttonStyle(PillStyle())
     }

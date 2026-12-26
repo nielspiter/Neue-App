@@ -19,7 +19,11 @@ struct CapturePage: View {
     var body: some View {
         VStack(spacing: 0) {
             topBar.layoutPriority(typeSize.isAccessibilitySize ? 2 : 0)
-            if let last, !typeSize.isAccessibilitySize { matching(last) } else { camera.layoutPriority(typeSize.isAccessibilitySize ? 1 : 0) }
+            if let last {
+                if typeSize.isAccessibilitySize { largeLive(last).layoutPriority(1) } else { matching(last) }
+            } else {
+                camera.layoutPriority(typeSize.isAccessibilitySize ? 1 : 0)
+            }
             if typeSize.isAccessibilitySize { largeControls } else { controls }
         }
         .foregroundStyle(Smile.ink)
@@ -28,11 +32,11 @@ struct CapturePage: View {
 
     private var topBar: some View {
         HStack(spacing: 8) {
-            RoundButton(symbol: "xmark", label: T("common.close"), action: context.close)
+            RoundButton(symbol: "xmark", label: T("common.close"), isBar: true, action: context.close)
             Text(context.title).font(.body.weight(.semibold)).multilineTextAlignment(.center)
                 .lineLimit(2).minimumScaleFactor(0.6).frame(maxWidth: .infinity)
                 .accessibilityAddTraits(.isHeader)
-            RoundButton(symbol: "arrow.triangle.2.circlepath", label: T("capture.switch")) {
+            RoundButton(symbol: "arrow.triangle.2.circlepath", label: T("capture.switch"), isBar: true) {
                 Haptics.tick()
                 context.switchCamera()
             }
@@ -47,7 +51,7 @@ struct CapturePage: View {
             let gap: CGFloat = 4
             let size = CGSize(width: geo.size.width, height: max((geo.size.height - gap) / 2, 1))
             VStack(spacing: gap) {
-                CheckStrip(check: last, height: size.height)
+                CheckStrip(check: last, height: size.height, hasTag: true)
                 live(size)
             }
         }
@@ -55,8 +59,24 @@ struct CapturePage: View {
         .task(id: last.id) { lastPicture = await SmileAlbum.picture(last.id.uuidString, data: last.photo) }
     }
 
+    /// Größte Schrift: Für zwei Bilder fehlt der Platz. Das laufende Bild trägt „Jetzt“ und die Mundkontur vom letzten Foto.
+    /// Nicht höher als ein Streifen der Breite, damit die Kontur zum Ausschnitt passt.
+    private func largeLive(_ last: SmileCheck) -> some View {
+        GeometryReader { geo in live(geo.size) }
+            .frame(minHeight: 160, maxHeight: 230)
+            .task(id: last.id) { lastPicture = await SmileAlbum.picture(last.id.uuidString, data: last.photo) }
+    }
+
+    /// Kontur mit etwas Luft um die Lippen.
+    private func outline(_ size: CGSize) -> CGRect {
+        let look = lastPicture?.look
+        let mouth = StripCrop.mouthFrame(image: lastPicture?.image.size ?? .zero, mouth: look?.mouth, strip: size)
+        guard look?.mouth != nil else { return mouth }
+        return mouth.insetBy(dx: -mouth.width * 0.03, dy: -mouth.height * 0.08)
+    }
+
     private func live(_ size: CGSize) -> some View {
-        let mouth = StripCrop.mouthFrame(image: lastPicture?.image.size ?? .zero, mouth: lastPicture?.look.mouth, strip: size)
+        let mouth = outline(size)
         return Color.black
             .overlay {
                 context.preview.frame(width: size.width * Self.previewZoom, height: size.height * Self.previewZoom)

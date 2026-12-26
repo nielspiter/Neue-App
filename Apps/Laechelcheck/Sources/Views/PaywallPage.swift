@@ -164,7 +164,7 @@ struct PaywallPage: View {
     }
 
     private var closeButton: some View {
-        RoundButton(symbol: "xmark", label: T("common.close"), action: onClose)
+        RoundButton(symbol: "xmark", label: T("common.close"), isBar: true, action: onClose)
             .accessibilityIdentifier("paywall.close")
     }
 

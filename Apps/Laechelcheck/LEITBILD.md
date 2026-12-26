@@ -5,12 +5,12 @@ Unterschied der Zähne. Ist es gelb, hat das Licht getäuscht. Das sieht man, oh
 Schrift: Das Datum steht auf dem Blatt im Foto.
 
 **Eine Seite, ein Satz.** Die großen Fotostreifen sind das Lauteste, der Titel sagt in Worten, was man daran sieht. Auf
-Heute steht der nächste Termin direkt beim Knopf. In Ergebnis und Vergleich stoßen unter den Fotos zwei
-große Felder in der geschätzten Zahnfarbe aneinander; Farbleiste, Licht und Tipps kommen danach.
+Heute steht der nächste Termin direkt beim Knopf. In Ergebnis und Vergleich stehen unter den Fotos zwei
+schmale Leisten mit Stufe und geschätzter Spanne; die große Farbleiste, Licht und Tipps kommen danach.
 
 **Eine Reihenfolge.** Überall steht das frühere Foto oben (oder links), das neue darunter (oder rechts), jedes mit Datum.
 Ein Foto, das noch fehlt, hat schon seinen Platz: leeres Blatt mit Datum, rechts daneben, was zu tun ist (`SheetStrip`:
-Plan, leerer Verlauf, Heute mit einem Foto, „Ich“). Auf der Ziel-Seite steht auf jedem Blatt, was darauf kommt. Im Tagebuch
+leerer Verlauf, Heute mit einem Foto, „Ich“; im Plan steht rechts ein Beispielfoto). Auf der Ziel-Seite steht auf jedem Blatt, was darauf kommt. Im Tagebuch
 liegen die Punkte zwischen dem letzten Foto und dem von heute.
 
 ## Farben
@@ -28,13 +28,13 @@ Die Farben der Getränke im Tagebuch stehen in `Sources/Look.swift` und kommen s
 ## Schrift und Maße
 Systemschrift. Titel 36 halbfett, Zwischentitel 20 halbfett, Text 17, klein 15 und 13. Rand 20. Knopf 54 hoch als Pille.
 Fotostreifen randlos, ohne Ecken, ohne Abstand; der Mund füllt in jedem Streifen gut die halbe Breite (0,56). Höhen: Heute 182,
-Ergebnis zweimal 176, Verlauf 96, Bezahlseite 104. Kamera: Vorbild und laufendes Bild gleich groß, darüber eine feine Mundkontur.
+Ergebnis zweimal 176, Verlauf 96, Bezahlseite 104. Kamera: Vorbild und laufendes Bild gleich groß, darüber eine feine Mundkontur um die Lippen.
 
 ## Verbote
 - Kein farbiger oder getönter Grund: Er verfälscht den Blick auf Zahnfarben. Fotos im Dunkeln nicht abdunkeln.
 - Keine Note für das Lächeln, keine geschönte Vorschau, kein „strahlend weiß“.
 - Keine Veränderung melden, die im Bereich der üblichen Schwankung liegt. „Gelb statt weiß“ nur, wenn das iPhone es am Blatt misst.
 - Beispielbilder nie ohne das Wort „Beispiel“.
-- Möglichst nie dieselbe Aufnahme als zwei Tage zeigen. Ausnahme seit 26.12.2026: `beispiel-4` und `demo-scan` ähneln sich stark, dafür sieht man „3 Stufen heller“. Einstieg, erster Tag und Reihe zeigen verschiedene Menschen.
+- Möglichst nie dieselbe Aufnahme als zwei Tage zeigen. Ausnahme seit 26.12.2026: `beispiel-4` und `demo-scan` stammen aus fast derselben Aufnahme (anderer Ausschnitt, andere Neigung und Mundhaltung). Einstieg, erster Tag und Reihe zeigen verschiedene Menschen.
 - Keine Karten mit Schatten, keine Verläufe, keine Großbuchstaben-Titel, kein Mund-Symbol, keine Tassenränder.
 - Akzent nicht als Fläche hinter Text oder Fotos, Lampengelb nicht als Schmuck.

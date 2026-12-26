@@ -153,12 +153,7 @@ struct ProfileScreen: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            if let symbol {
-                Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(Smile.quiet)
-                    // Gleich groß wie der Pfeil am Blatt darüber (`SheetButton`).
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                    .accessibilityHidden(true)
-            }
+            if let symbol { RowSymbol(name: symbol) }
         }
         .padding(.vertical, 8)
         .frame(minHeight: 52)

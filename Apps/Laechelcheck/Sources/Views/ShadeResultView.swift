@@ -71,7 +71,7 @@ struct ShadeResultView: View {
                 if isLarge { actions.padding(.horizontal, Smile.margin) }
             }
         } content: {
-            // Größte Schrift: Der Knopf steht direkt unter den Fotos, die Farbfelder folgen.
+            // Größte Schrift: Der Knopf steht direkt unter den Fotos, die Leisten folgen. Die Stufen stehen schon beim Datum.
             if isLarge { fields.padding(.top, 20) }
             // So viel Abstand, dass im ersten Bild kein Rest der nächsten Überschrift über dem Knopf steht.
             VStack(alignment: .leading, spacing: 28) {
@@ -83,7 +83,7 @@ struct ShadeResultView: View {
             .padding(.bottom, 28)
         }
         .overlay(alignment: .topTrailing) {
-            RoundButton(symbol: "xmark", label: T("common.close")) { onDone(savedID != nil) }
+            RoundButton(symbol: "xmark", label: T("common.close"), isBar: true) { onDone(savedID != nil) }
                 .padding(.trailing, Smile.margin)
                 .padding(.top, 8)
         }
@@ -118,25 +118,36 @@ struct ShadeResultView: View {
     private var photos: some View {
         let before = isMisleading ? last : first
         return VStack(alignment: .leading, spacing: isLarge ? 18 : 0) {
-            if let before { CheckStrip(check: before, height: isLarge ? 112 : 176) }
+            if let before { CheckStrip(check: before, height: isLarge ? 112 : 176, value: stepText(before.countsInTrend ? before.stage : nil)) }
             VStack(alignment: .leading, spacing: 6) {
                 if isLarge {
-                    StripDate(T("result.today")).padding(.horizontal, Smile.margin)
+                    StripDate(T("result.today"), value: stepText(isMisleading ? nil : analysis.stage)).padding(.horizontal, Smile.margin)
                 }
                 SmileStrip(picture: picture, height: before == nil ? 240 : (isLarge ? 112 : 176), label: isLarge ? nil : T("result.today"))
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("result.photo.a11y"))
+            .accessibilityLabel(photoSpoken)
             if !isLarge { fields }
         }
     }
 
-    /// Die Zahnfarbe von damals und heute nebeneinander, nur wenn das neue Foto zählt.
+    /// „Stufe 6“ neben dem Datum, damit sie bei größter Schrift über dem Knopf steht. Nur im Vergleich zweier Fotos.
+    private func stepText(_ stage: Int?) -> String? {
+        guard !isMisleading, first != nil, let stage else { return nil }
+        return T("history.step", stage)
+    }
+
+    private var photoSpoken: String {
+        guard isLarge, let step = stepText(analysis.stage) else { return T("result.photo.a11y") }
+        return [T("result.photo.a11y"), step].joined(separator: ", ")
+    }
+
+    /// Die geschätzte Stufe von damals und heute nebeneinander, nur wenn das neue Foto zählt.
     @ViewBuilder
     private var fields: some View {
         if !isMisleading, let first {
-            ShadeFields(before: first.shadeSide,
-                        after: ShadeFields.Side(label: T("shade.field.today"), stage: analysis.stage, range: range))
+            ShadeSteps(before: first.shadeSide,
+                       after: ShadeSteps.Side(label: T("result.today"), stage: analysis.stage, range: range))
         }
     }
 
@@ -149,7 +160,7 @@ struct ShadeResultView: View {
             Fact(title: T("poor.notCounted"), detail: T("poor.why"), tone: Smile.lamp)
             if let last { Text(T("poor.lastGood", Day.long(last.date))).font(.subheadline).foregroundStyle(Smile.mute) }
         } else {
-            // Mit früherem Foto zeigen die Farbfelder den Unterschied; die ganze Leiste steht unter „Mehr zu diesem Foto“.
+            // Mit früherem Foto zeigen die schmalen Leisten den Unterschied; die ganze Leiste steht unter „Mehr zu diesem Foto“.
             if first == nil { ladder }
             Text(verdict).font(.body.weight(.semibold)).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
         }
@@ -159,7 +170,7 @@ struct ShadeResultView: View {
         ShadeLadder(range: range, label: T("ladder.today"), earlier: first?.shadeRange, earlierLabel: first.map { Day.short($0.date) })
     }
 
-    /// Der eine Satz unter Farbfeldern oder Leiste. Alles Weitere (letztes Foto, Licht, Sicherheit) steht unter „Mehr zu diesem Foto“.
+    /// Der eine Satz unter den Leisten. Alles Weitere (letztes Foto, Licht, Sicherheit) steht unter „Mehr zu diesem Foto“.
     private var verdict: String {
         guard let first else { return SmileStory.conditions(conditions, light: light) }
         return trend(against: first).verdict
@@ -184,7 +195,7 @@ struct ShadeResultView: View {
         } label: {
             Text(T("result.more")).font(.body).foregroundStyle(Smile.ink).frame(minHeight: 44)
         }
-        .tint(Smile.mute)
+        .disclosureGroupStyle(RowDisclosure())
         if !analysis.visibleStains.isEmpty || !analysis.shade.even { observations }
         if !tips.isEmpty {
             PageSection(T("result.tips")) {

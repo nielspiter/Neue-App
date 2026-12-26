@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Plan nach dem Fragebogen: die ersten beiden Fotos als leere Streifen mit ihrem Datum, dazwischen, was man einträgt.
+/// Plan nach dem Fragebogen: die ersten beiden Fotos mit ihrem Datum und einem Beispiel, dazwischen, was man einträgt.
 struct PlanView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let answers: OnboardingAnswers
@@ -39,9 +39,14 @@ struct PlanView: View {
 
     private var strips: some View {
         VStack(spacing: 0) {
-            SheetStrip(label: T("tab.today"), height: 104, title: T("sheet.first.title"), detail: T("sheet.first.detail"))
+            SheetStrip(label: T("tab.today"), height: 104) {
+                SheetSample(sample: .first, title: T("sheet.first.title"), detail: T("sheet.first.detail"))
+            }
             SheetStrip(label: T("plan.until"), height: 104) { diary }
-            SheetStrip(label: Day.short(second), height: 104, title: T("sheet.second.title"), detail: T("sheet.second.detail"))
+            // Zwei Fotos mit derselben Zahnfarbe: Der Plan verspricht keine Aufhellung.
+            SheetStrip(label: Day.short(second), height: 104) {
+                SheetSample(sample: .second, title: T("sheet.second.title"), detail: T("sheet.second.detail"))
+            }
             Rule()
         }
     }

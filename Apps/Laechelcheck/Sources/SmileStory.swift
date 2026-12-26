@@ -23,7 +23,7 @@ struct SmileStory: Equatable {
         case .darker(let steps): return SmileStory(title: T("trend.darker", steps), detail: T("story.than", day))
         case .withinNoise(0): return SmileStory(title: T("trend.noise"), detail: T("story.since", day))
         case .withinNoise: return SmileStory(title: T("trend.unclear"), detail: T("story.since", day))
-        case .notComparable: return SmileStory(title: T("trend.notComparable"), detail: T("story.than", day))
+        case .notComparable: return SmileStory(title: T("trend.notComparable"), detail: T("story.with", day))
         }
     }
 

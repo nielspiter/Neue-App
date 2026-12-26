@@ -141,7 +141,7 @@ struct HistoryView: View {
                 Haptics.tap()
                 onScan()
             } label: {
-                CameraLabel(checks.isEmpty ? T("today.first.action") : T("history.take"))
+                CameraLabel(T("scan.button"))
             }
             .buttonStyle(PillStyle())
         }

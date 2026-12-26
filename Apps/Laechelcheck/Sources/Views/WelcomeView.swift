@@ -7,9 +7,9 @@ struct WelcomeView: View {
     let onContinue: () -> Void
 
     var body: some View {
-        PhotoTopPage(isBehindClock: true) {
+        PhotoTopPage {
             SamplePair(top: .welcomeWindow, bottom: .welcomeLamp, topLabel: T("welcome.window"), bottomLabel: T("welcome.lamp"),
-                       topHeight: 266, bottomHeight: 218, topAnchor: 0.6)
+                       topHeight: 212, bottomHeight: 212)
         } content: {
             VStack(alignment: .leading, spacing: 12) {
                 TitleText(T("welcome.title"))

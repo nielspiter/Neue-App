@@ -172,6 +172,8 @@ struct PillStyle: ButtonStyle {
 struct RoundButton: View {
     let symbol: String
     let label: String
+    /// Knopf oben auf der Seite (Schließen, Kamera wechseln).
+    var isBar = false
     let action: () -> Void
 
     var body: some View {
@@ -180,11 +182,56 @@ struct RoundButton: View {
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(Smile.ink)
                 .frame(width: 44, height: 44)
-                .background(Smile.soft, in: Circle())
+                .roundGround(isBar: isBar)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+    }
+}
+
+private extension View {
+    /// Oben auf der Seite derselbe Grund wie der Zurück-Knopf des Systems (ab iOS 26 Glas), sonst eine ruhige Fläche.
+    @ViewBuilder
+    func roundGround(isBar: Bool) -> some View {
+        if #available(iOS 26, *), isBar {
+            glassEffect(.regular.interactive(), in: Circle())
+        } else {
+            background(Smile.soft, in: Circle())
+        }
+    }
+}
+
+/// Zeichen am Ende einer Zeile, überall gleich groß und gleich grau.
+struct RowSymbol: View {
+    var name = "chevron.right"
+
+    var body: some View {
+        Image(systemName: name)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Smile.mute)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Aufklappbare Zeile mit demselben Pfeil wie alle anderen Zeilen; offen zeigt er nach unten.
+struct RowDisclosure: DisclosureGroupStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { configuration.isExpanded.toggle() }
+            } label: {
+                HStack(spacing: 10) {
+                    configuration.label.frame(maxWidth: .infinity, alignment: .leading)
+                    RowSymbol().rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(T(configuration.isExpanded ? "a11y.expanded" : "a11y.collapsed"))
+            if configuration.isExpanded { configuration.content }
+        }
     }
 }
 
@@ -216,40 +263,27 @@ struct StatusCover: View {
 }
 
 /// Seite, die mit einem Foto beginnt. Es steht unter der Statusleiste, damit die Uhr lesbar und das Blatt weiß bleibt.
-/// Nur der Einstieg reicht im Hellen bis hinter die Uhr.
 struct PhotoTopPage<Photo: View, Content: View>: View {
-    @Environment(\.colorScheme) private var scheme
-    @State private var isCovered = false
-    let isBehindClock: Bool
     let photo: Photo
     let content: Content
 
-    init(isBehindClock: Bool = false, @ViewBuilder photo: () -> Photo, @ViewBuilder content: () -> Content) {
-        self.isBehindClock = isBehindClock
+    init(@ViewBuilder photo: () -> Photo, @ViewBuilder content: () -> Content) {
         self.photo = photo()
         self.content = content()
     }
-
-    private var bleeds: Bool { scheme == .light && isBehindClock }
 
     var body: some View {
         ZStack(alignment: .top) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    photo.background {
-                        GeometryReader { geo in
-                            Color.clear.preference(key: PhotoBottomKey.self, value: geo.frame(in: .global).maxY)
-                        }
-                    }
+                    photo
                     content
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .ignoresSafeArea(edges: bleeds ? .top : [])
             .sharpTopEdge()
-            if isCovered || !bleeds { StatusCover() }
+            StatusCover()
         }
-        .onPreferenceChange(PhotoBottomKey.self) { isCovered = $0 < 70 }
         .background(Smile.page.ignoresSafeArea())
     }
 }
@@ -260,11 +294,6 @@ extension View {
     func sharpTopEdge() -> some View {
         if #available(iOS 26, *) { scrollEdgeEffectHidden(true, for: .top) } else { self }
     }
-}
-
-private struct PhotoBottomKey: PreferenceKey {
-    static let defaultValue: CGFloat = 1000
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = min(value, nextValue()) }
 }
 
 extension View {

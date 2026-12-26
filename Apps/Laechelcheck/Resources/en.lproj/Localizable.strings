@@ -7,6 +7,8 @@
 "common.done" = "Done";
 "a11y.done" = "done";
 "a11y.open" = "open";
+"a11y.expanded" = "expanded";
+"a11y.collapsed" = "collapsed";
 "scan.button" = "Take photo";
 "scan.title" = "Your first photo";
 "scan.title.again" = "Like last time";
@@ -57,7 +59,6 @@
 "plan.dentist.soon" = "Best book an appointment soon. The app does not replace a check-up.";
 "plan.honest" = "Estimated from phone photos, not measured.";
 "plan.go" = "Let’s go";
-"today.first.action" = "Take first photo";
 "today.photo.due" = "A comparison photo is due today";
 "today.photo.next" = "Next photo: %@";
 "today.brush" = "Brushed today";
@@ -258,9 +259,8 @@
 "today.one.title" = "You have your starting point";
 "today.nonePoor.title" = "No photo counts yet";
 "today.nonePoor.body" = "Go to a window, lamps off, paper to your cheek.";
-"today.take" = "Take photo with paper";
-"today.take.now" = "Today: take photo";
-"story.than" = "than on %@";
+"story.than" = "than on %@, estimated";
+"story.with" = "with the photo from %@";
 "story.since" = "since %@";
 "story.shade" = "%@, level %d to %d";
 "trend.unclear" = "No clear difference";
@@ -305,7 +305,6 @@
 "history.notCounted" = "not counted";
 "history.counts.many" = "%d of %d photos count";
 "history.scale" = "Level 1 is the lightest, 16 the darkest.";
-"history.take" = "Take photo";
 "history.delete.confirm" = "Delete this photo?";
 "stain.count.coffee" = "%d coffee";
 "stain.count.tea" = "%d tea";
@@ -395,7 +394,5 @@
 "today.photo.dueTitle" = "Time for a new photo";
 "today.photo.nextTitle" = "Next photo on %@";
 
-/* Farbfelder unter zwei Fotos */
-"shade.field.on" = "Tooth colour, %@";
-"shade.field.today" = "Tooth colour today";
-"shade.field.range" = "Range %d to %d";
+/* Schmale Leisten unter zwei Fotos */
+"shade.estimated" = "estimated %d to %d";
