@@ -1,5 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um, "klein" wechselt auf das kleine iPhone).
-# Ein Foto je Bildschirm des Entwurfs H2 (24.12.2026), mit denselben Namen: 01 bis 47 und probe-01 bis probe-72. 48 bis 51 und probe-73 bis probe-78 kamen in Runde 5 dazu, 52 bis 54 in Runde 6, 55 und probe-79 in Runde 7, probe-80 und probe-81 in Runde 8, 56, 57 und probe-82 bis probe-85 in Runde 9.
+# Ein Foto je Bildschirm des Entwurfs H2 (24.12.2026), mit denselben Namen: 01 bis 47 und probe-01 bis probe-72. 48 bis 51 und probe-73 bis probe-78 kamen in Runde 5 dazu, 52 bis 54 in Runde 6, 55 und probe-79 in Runde 7, probe-80 und probe-81 in Runde 8, 56, 57 und probe-82 bis probe-85 in Runde 9, 58 und 59 in Runde 10.
 # Tag über -shotDate, Beispieldaten über -demo (Sources/Views/DemoData.swift), Sprache über -mr.language.
 01-begruessung -shotStage 0 -shotDate 2026-12-24
 02-einkommen -shotStage 0 -shotPage 1 -shotDate 2026-12-24
@@ -58,6 +58,8 @@
 55-vergleich-betraege-verborgen -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES -mr.hideAmounts YES -shotDate 2026-12-24
 56-monat-tag-nur-fixkosten -shotStage 2 -seedDemo YES -shotPick 2 -shotDate 2026-12-24
 57-monat-kommender-tag-leer -shotStage 2 -seedDemo YES -shotPick 29 -shotDate 2026-12-24
+58-monat-gehaltstag -shotStage 2 -seedDemo YES -shotPick 0 -shotDate 2026-12-24
+59-tippen-gebucht-zu-viel -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 240 -shotSaved YES -shotDate 2026-12-24
 # Größte Schrift
 probe-82-groesste-schrift-frueherer-tag -shotStage 2 -seedDemo YES -shotPick 10 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
 probe-13-groesste-schrift-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24

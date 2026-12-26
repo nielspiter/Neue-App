@@ -382,7 +382,11 @@
 "fix.thisMonth" = "Este mês";
 "month.back" = "Voltar a hoje";
 "month.dayNone" = "Nenhum movimento";
-"month.dayFixed" = "Só despesas fixas, já descontadas";
+"month.dayFixed" = "Despesas fixas, já descontadas";
+"month.dayIncome" = "Receita fixa, já incluída";
+"month.dayOther" = "Pagamento fixo, conta noutro mês";
+"month.daySame" = "Sem alterações nesse dia";
+"month.dayBoth" = "%@ gastos, %@ recebidos";
 "month.dayNoDue" = "Sem despesas fixas por pagar";
 "month.atPerDay" = "com %@ por dia";
 "month.planOn" = "Resto previsto a %@";

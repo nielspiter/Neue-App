@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// „Bon prüfen“: gelesen von der KI, gebucht wird erst mit „<Betrag> buchen“. Unsichere Felder zeigen neutral „● bitte prüfen“.
+/// „Bon prüfen“: gelesen von der KI, gebucht wird erst mit „<Betrag> buchen“. Unsichere Felder tragen in Bernstein „bitte prüfen“.
 struct ReceiptResultView: View {
     @Environment(BudgetStore.self) private var store
     let scan: ScanResult<ReceiptReading>
@@ -81,7 +81,7 @@ struct ReceiptResultView: View {
                 Button { showPhoto = true } label: { MRLink(T("receipt.viewPhoto"), type: .link, glyph: .doc) }
                     .buttonStyle(.plain)
                 Spacer(minLength: 0)
-                if scan.isDemo { MRCheckNote(text: T("receipt.demo")) }
+                if scan.isDemo { Text(T("receipt.demo")).mr(.note).foregroundStyle(MR.sub) }
             }
         }
     }

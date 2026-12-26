@@ -47,7 +47,7 @@ enum MR {
     /// Rot: Minus, überzogener Topf, Fehler, Löschen. Sonst nichts.
     static let over = tone(0xBD3C56, 0xEC7C96)
     static let overTint = tone(0xFCEFF2, 0x3A212B)
-    /// Bernstein: nur ein Topf, der knapp wird, Wort und Balken.
+    /// Bernstein: ein Topf, der knapp wird, Wort und Balken, und was die KI nicht sicher gelesen hat.
     static let warn = tone(0xA85A00, 0xF0B35A)
     static let ok = tone(0x24734E, 0x55C08E)
     /// Gesperrter Knopf.
@@ -143,10 +143,29 @@ enum MRType {
     var tracking: CGFloat {
         switch self {
         case .big, .figure: return -0.045
-        case .title, .section: return -0.02
+        case .title: return -0.02
         case .perDay, .amountLarge, .amount: return -0.01
         default: return 0
         }
+    }
+
+    /// Luft zwischen Wörtern in em, zusätzlich zum Leerzeichen: Das der Titelschrift ist so schmal, dass zwei Wörter wie eines aussehen.
+    static let wordSpace: CGFloat = 0.1
+
+    /// Titel mit weiteren Wortabständen; die Buchstaben behalten ihre Laufweite.
+    func spaced(_ text: String, size: CGFloat, wordSpace: CGFloat = MRType.wordSpace) -> AttributedString {
+        var out = AttributedString()
+        for part in text.split(omittingEmptySubsequences: false, whereSeparator: { $0 == " " || $0 == "\u{00A0}" }) {
+            if part.startIndex > text.startIndex {
+                var gap = AttributedString(String(text[text.index(before: part.startIndex)]))
+                gap[AttributeScopes.SwiftUIAttributes.TrackingAttribute.self] = size * (tracking + wordSpace)
+                out += gap
+            }
+            var word = AttributedString(String(part))
+            word[AttributeScopes.SwiftUIAttributes.TrackingAttribute.self] = size * tracking
+            out += word
+        }
+        return out
     }
 
     private var style: UIFont.TextStyle {
@@ -231,19 +250,22 @@ extension View {
 }
 
 extension String {
-    /// Die letzten zwei kurzen Wörter bleiben zusammen: Am Ende eines Absatzes steht kein Wort allein.
+    /// Ein letztes Wort unter fünf Buchstaben bleibt beim vorletzten: Am Ende eines Absatzes steht kein kurzes Wort allein. Längere dürfen
+    /// das, sonst bräche die Zeile davor weit vor dem Rand um.
     var mrTied: String {
         let words = split(separator: " ")
-        guard words.count > 3, let last = words.last, last.count + words[words.count - 2].count < 20 else { return self }
+        guard words.count > 3, let last = words.last, last.filter(\.isLetter).count < 5, last.count + words[words.count - 2].count < 20 else { return self }
         return words.dropLast().joined(separator: " ") + "\u{00A0}" + last
     }
 }
 
 /// Zeilenumbruch von Hand: gleich lange Zeilen („ausgewogen“), kein Wort wird getrennt.
 enum MRBalance {
-    static func lines(_ text: String, font: UIFont, tracking: CGFloat = 0, width: CGFloat) -> [String] {
+    static func lines(_ text: String, font: UIFont, tracking: CGFloat = 0, space: CGFloat = 0, width: CGFloat) -> [String] {
         let words = text.split(separator: " ").map(String.init)
-        func size(_ s: String) -> CGFloat { (s as NSString).size(withAttributes: [.font: font, .kern: tracking]).width }
+        func size(_ s: String) -> CGFloat {
+            (s as NSString).size(withAttributes: [.font: font, .kern: tracking]).width + space * CGFloat(s.filter { $0 == " " }.count)
+        }
         func fill(_ limit: CGFloat) -> [String] {
             var out: [String] = []
             for word in words {

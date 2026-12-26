@@ -29,10 +29,14 @@ struct MRTitle: View {
         let size = Self.size(text, wanted: m.size, width: width)
         let font = MRFace.regular.ui(size)
         let line = size * m.line / m.size
-        let lines = MRBalance.lines(text, font: font, tracking: size * MRType.title.tracking, width: width)
+        let tight = MRBalance.lines(text, font: font, tracking: size * MRType.title.tracking, width: width)
+        let wide = MRBalance.lines(text, font: font, tracking: size * MRType.title.tracking, space: size * MRType.wordSpace, width: width)
+        // Die weiteren Wortabstände kosten nie eine Zeile mehr.
+        let fits = wide.count == tight.count
+        let lines = fits ? wide : tight
         VStack(alignment: .leading, spacing: line - font.lineHeight) {
             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                Text(verbatim: line).font(MRFace.regular.font(size)).tracking(size * MRType.title.tracking).lineLimit(1).fixedSize()
+                Text(MRType.title.spaced(line, size: size, wordSpace: fits ? MRType.wordSpace : 0)).font(MRFace.regular.font(size)).lineLimit(1).fixedSize()
             }
         }
         .padding(.vertical, (line - font.lineHeight) / 2)
@@ -175,7 +179,8 @@ struct MRSectionHead<Trailing: View>: View {
     private func small(_ text: String) -> some View { Text(text).mr(.note).foregroundStyle(MR.sub) }
 
     private var name: some View {
-        Text(title).mr(.section).foregroundStyle(MR.ink).mrWrap().accessibilityAddTraits(.isHeader)
+        Text(MRType.section.spaced(title, size: MRType.section.metrics(typeSize).size)).mr(.section).foregroundStyle(MR.ink).mrWrap()
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -429,16 +434,11 @@ struct MRTick: View {
     }
 }
 
-/// „● bitte prüfen“ unter dem Feldnamen: neutral, kein Fehler.
+/// „bitte prüfen“ unter dem Feldnamen: offene Stelle, kein Fehler.
 struct MRCheckNote: View {
     let text: String
 
-    var body: some View {
-        HStack(spacing: 6) {
-            Circle().fill(MR.ac).frame(width: 6, height: 6).accessibilityHidden(true)
-            Text(text).mr(.note).foregroundStyle(MR.ink)
-        }
-    }
+    var body: some View { Text(text).mr(.noteStrong).foregroundStyle(MR.warn) }
 }
 
 /// Schalter in iOS-Form (44 × 26).

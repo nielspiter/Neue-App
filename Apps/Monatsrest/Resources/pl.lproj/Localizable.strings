@@ -382,7 +382,11 @@
 "fix.thisMonth" = "W tym miesiącu";
 "month.back" = "Wróć do dzisiaj";
 "month.dayNone" = "Brak wpisów";
-"month.dayFixed" = "Tylko koszty stałe, już odjęte";
+"month.dayFixed" = "Koszty stałe, już odjęte";
+"month.dayIncome" = "Stały wpływ, już wliczony";
+"month.dayOther" = "Stała płatność, liczy się w innym miesiącu";
+"month.daySame" = "Tego dnia bez zmian";
+"month.dayBoth" = "Wydane: %@, wpływ: %@";
 "month.dayNoDue" = "Brak kosztów stałych do zapłaty";
 "month.atPerDay" = "przy %@ na dzień";
 "month.planOn" = "Planowana reszta %@";

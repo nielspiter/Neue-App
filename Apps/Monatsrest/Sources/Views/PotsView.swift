@@ -130,7 +130,12 @@ struct PotLevel: Equatable {
 
     /// Reicht der Topf für `amount`, bleibt alles, wie es ist; sonst der Stand, als wäre `amount` schon gebucht.
     func warned(adding amount: Decimal) -> PotLevel {
-        remaining < amount ? PotLevel(limit: limit, spent: spent + amount, daysLeft: daysLeft, monthDays: monthDays) : self
+        remaining < amount ? booked(amount) : self
+    }
+
+    /// Der Stand, wenn `amount` gebucht ist.
+    func booked(_ amount: Decimal) -> PotLevel {
+        PotLevel(limit: limit, spent: spent + amount, daysLeft: daysLeft, monthDays: monthDays)
     }
 
     /// Unter dem Balken: „22,03 € pro Tag“, „aufgebraucht“ oder „89,00 € ausgegeben“.

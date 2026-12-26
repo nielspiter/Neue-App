@@ -436,6 +436,26 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual("Alles gut hier.".mrTied, "Alles gut hier.")
         let long = "Hilft eine kostenlose, vertrauliche Schuldnerberatung."
         XCTAssertEqual(long.mrTied, long)
+        // Ein langes letztes Wort darf allein stehen: Sonst bräche die Zeile davor viel zu früh um.
+        let end = "In Quedo bleibt es bei der Buchung."
+        XCTAssertEqual(end.mrTied, end)
+    }
+
+    /// Titel bekommen Luft zwischen den Wörtern, nicht zwischen den Buchstaben, und der Text bleibt derselbe.
+    func testTitlesKeepTheirWordsApart() {
+        typealias Tracking = AttributeScopes.SwiftUIAttributes.TrackingAttribute
+        for text in ["Quedo Premium", "Fr.\u{00A0}11.\u{00A0}Dez.", "Monat", " a  b"] {
+            for type in [MRType.title, .section] {
+                let out = type.spaced(text, size: 20)
+                XCTAssertEqual(String(out.characters), text)
+                for run in out.runs {
+                    let isGap = out[run.range].characters.allSatisfy(\.isWhitespace)
+                    XCTAssertEqual(Double(run[Tracking.self] ?? 99), Double(20 * (type.tracking + (isGap ? 0.1 : 0))), accuracy: 0.001, text)
+                }
+            }
+        }
+        let font = MRFace.regular.ui(28)
+        XCTAssertEqual(MRBalance.lines("ein Wort", font: font, width: 400), MRBalance.lines("ein Wort", font: font, space: 3, width: 400))
     }
 
     /// Fixkosten am selben Tag: die größte zuerst, in jeder Sprache dieselbe Reihenfolge.
@@ -900,6 +920,22 @@ final class WirkungTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(s.padLevel(.groceries)).isOver)
     }
 
+    /// Im gebuchten Feld steht genau der Rest, den der Topf danach hat; ohne Topf nichts, und ein anderer Monat ändert nichts.
+    func testBookedTileShowsTheNewRest() throws {
+        UserDefaults.standard.set("de", forKey: MRLanguage.key)
+        let s = store(d(2026, 12, 24))
+        s.setPot(.groceries, limit: 420)
+        s.add(Entry(amount: dec("243.75"), category: .groceries, date: d(2026, 12, 2)))
+        for (amount, text) in [("23.40", "noch " + dec("152.85").money("EUR")), ("200", dec("47.15").money("EUR") + " zu viel")] {
+            let level = try XCTUnwrap(s.padLevel(.groceries, booking: dec(amount), on: s.today))
+            XCTAssertEqual(level.rest("EUR"), text)
+            s.add(Entry(amount: dec(amount), category: .groceries, date: s.today))
+            XCTAssertEqual(level, s.level(s.pots[0]))
+        }
+        XCTAssertEqual(s.padLevel(.groceries, booking: 50, on: d(2026, 11, 30)), s.level(s.pots[0]))
+        XCTAssertNil(s.padLevel(.fuel, booking: 50, on: s.today))
+    }
+
     /// „… zu viel“ passt in jeder Sprache ganz in das Feld des kleinen iPhones, auch mit dem größten Betrag, der sich tippen lässt.
     func testTooMuchFitsTheTile() {
         let room = PadTiles.width(columns: 3, inner: 327, gap: 8) - 16
@@ -910,6 +946,8 @@ final class WirkungTests: XCTestCase {
                 XCTAssertTrue(text.contains((dec(spent) - 60).money("EUR")), code)
                 let width = (text as NSString).size(withAttributes: [.font: MRFace.text.ui(13)]).width
                 XCTAssertLessThanOrEqual(width * least, room, "\(code): \(text)")
+                // Nach dem Buchen steht noch ein Haken davor.
+                XCTAssertLessThanOrEqual(width * 0.45, room - 13, "\(code): \(text)")
             }
         }
     }
@@ -1275,9 +1313,12 @@ final class WirkungTests: XCTestCase {
             // Ausgabe und Einnahme heben sich auf: Es war trotzdem etwas.
             XCTAssertEqual(s.entries(at: ramp.slot(of: d(2026, 12, 14)), of: ramp, in: month).count, 2)
             // Am 3. war nur die bezahlte Abbuchung, am 5. gar nichts.
+            func notes(_ day: Int) -> [String]? {
+                DayStory.make(ramp.slot(of: d(2026, 12, day)), of: ramp, in: month, entries: s.entries, fixed: s.fixed)?.notes
+            }
             XCTAssertTrue(s.entries(at: ramp.slot(of: d(2026, 12, 3)), of: ramp, in: month).isEmpty)
-            XCTAssertTrue(s.hasFixed(on: d(2026, 12, 3), in: month))
-            XCTAssertFalse(s.hasFixed(on: d(2026, 12, 5), in: month))
+            XCTAssertEqual(notes(3), ["month.dayFixed"])
+            XCTAssertEqual(notes(5), ["month.dayNone"])
         }
         // Vorgebuchtes zählt schon heute, am letzten Tag des Monats ebenso.
         let s = store(d(2026, 12, 24))
@@ -1287,6 +1328,127 @@ final class WirkungTests: XCTestCase {
         s.now = { self.d(2026, 12, 31) }
         XCTAssertEqual(s.entries(at: 27, of: s.ramp(), in: s.currentMonth).count, 1)
         XCTAssertTrue(s.entries(at: 30, of: s.ramp(), in: s.currentMonth).isEmpty)
+    }
+
+    /// Senkrecht gerollt ändert den Tag nie, auch nicht, wenn schon einer gewählt ist oder der Finger danach zur Seite rutscht (K2).
+    func testScrollingOverTheLineLeavesTheDay() {
+        let start = CGPoint(x: 100, y: 80)
+        let down = RampDrag.next(nil, start: start, translation: CGSize(width: 5, height: -14))
+        XCTAssertFalse(down.isSideways)
+        XCTAssertFalse(RampDrag.next(down, start: start, translation: CGSize(width: 90, height: -20)).isSideways)
+        let side = RampDrag.next(nil, start: start, translation: CGSize(width: -14, height: 6))
+        XCTAssertTrue(side.isSideways)
+        XCTAssertTrue(RampDrag.next(side, start: start, translation: CGSize(width: -20, height: 70)).isSideways)
+        // Der nächste Zug entscheidet neu, auch wenn der letzte vom Rollen abgebrochen wurde.
+        XCTAssertTrue(RampDrag.next(down, start: CGPoint(x: 101, y: 80), translation: CGSize(width: 15, height: 2)).isSideways)
+    }
+
+    /// Nur der gewählte Tag ist ein voller Punkt, heute wird zum Ring.
+    func testPickedDayAndTodayLookDifferent() throws {
+        let s = store(d(2026, 12, 24))
+        s.setMonthlyIncome(900)
+        s.add(Entry(amount: 300, category: .other, date: d(2026, 12, 5)))
+        let g = geometry(s), size = CGSize(width: 393, height: 176)
+        for pick in [10, 27] {
+            let p = try picture(RampView(ramp: s.ramp(), picked: .constant(pick), zeroText: "", valueText: { _ in "" }), size)
+            let ring = p.rows(Int(g.now.x), [violet]), dot = p.rows(Int(g.point(pick).x), [violet])
+            XCTAssertTrue((3...7).contains(ring.count), "\(pick): \(ring)")
+            XCTAssertGreaterThanOrEqual(dot.count, 12, "\(pick)")
+            XCTAssertTrue(p.rows(Int(g.now.x), [0xFFFFFF]).contains(Int(g.now.y)), "Innen hell")
+        }
+        // Nur gestern liegt so nah, dass ein heller Rand beide trennen muss.
+        XCTAssertTrue(g.touchesToday(22))
+        for index in Array(0..<22) + Array(24...31) { XCTAssertFalse(g.touchesToday(index), "\(index)") }
+    }
+
+    /// Das graue „Heute“ steht unter seinem Ring und nie näher als 8 am gewählten Tag; wo das nicht geht, entfällt es.
+    func testTodayIsNamedBesideThePickedDay() {
+        for width in [CGFloat(375), 393, 402] {
+            for (label, other) in [(CGFloat(36), CGFloat(48)), (62, 82)] {
+                for now in 0..<30 {
+                    let point = 24 + (width - 48) * CGFloat(now) / 31
+                    for pick in 0...31 where pick != now {
+                        let picked = 24 + (width - 48) * (CGFloat(pick) + (pick < now ? 0.5 : 0)) / 31
+                        guard let x = RampAxisLayout.asideX(width: width, point: point, label: label, picked: picked, pickedLabel: other) else { continue }
+                        let beside = RampAxisLayout.todayX(width: width, point: picked, label: other)
+                        XCTAssertGreaterThanOrEqual(abs(x - beside), (label + other) / 2 + 8 - 0.001)
+                        XCTAssertLessThanOrEqual(abs(x - point), label / 2 + 0.001)
+                        XCTAssertGreaterThanOrEqual(x - label / 2, 23.999)
+                        XCTAssertLessThanOrEqual(x + label / 2, width - 23.999)
+                    }
+                }
+            }
+        }
+        // 24. Dezember: neben dem 11., dem 27. und dem 29. steht es da, neben dem 25. ist kein Platz.
+        let point = CGFloat(280)
+        func aside(_ day: CGFloat) -> CGFloat? { RampAxisLayout.asideX(width: 393, point: point, label: 36, picked: 24 + 345 * day / 31, pickedLabel: 48) }
+        XCTAssertEqual(aside(10.5), point)
+        XCTAssertNotNil(aside(27))
+        XCTAssertEqual(aside(29), point)
+        XCTAssertNil(aside(25))
+    }
+
+    /// Das Einkommensfeld selbst: Jede Eingabe wird gruppiert, die Marke bleibt an ihrer Ziffer, gemerkt wird der Betrag ohne Punkte.
+    func testIncomeFieldGroupsAndKeepsTheCaret() throws {
+        final class Box: @unchecked Sendable {
+            var raw = "1234567"
+            var isTyping = false
+        }
+        let box = Box()
+        func entry(_ size: CGFloat) -> MRAmountEntry {
+            MRAmountEntry(label: "Geld", identifier: "income", raw: Binding(get: { box.raw }, set: { box.raw = $0 }),
+                          isTyping: Binding(get: { box.isTyping }, set: { box.isTyping = $0 }), size: size, typing: AmountTyping(locale: Locale(identifier: "de_DE")))
+        }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let page = UIViewController()
+        window.rootViewController = page
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let field = UITextField(frame: CGRect(x: 24, y: 200, width: 300, height: 60)), coordinator = entry(44).makeCoordinator()
+        field.delegate = coordinator
+        page.view.addSubview(field)
+        coordinator.refresh(field)
+        XCTAssertTrue(field.becomeFirstResponder())
+        XCTAssertTrue(box.isTyping)
+        func caret() -> Int { field.selectedTextRange.map { field.offset(from: field.beginningOfDocument, to: $0.start) } ?? -1 }
+        func move(_ place: Int) {
+            guard let position = field.position(from: field.beginningOfDocument, offset: place) else { return XCTFail("\(place)") }
+            field.selectedTextRange = field.textRange(from: position, to: position)
+        }
+        /// Wie die Tastatur: an der Marke, beim Löschen das Zeichen davor.
+        func put(_ text: String) {
+            let length = text.isEmpty ? 1 : 0
+            XCTAssertFalse(coordinator.textField(field, shouldChangeCharactersIn: NSRange(location: caret() - length, length: length), replacementString: text))
+        }
+        XCTAssertEqual(field.text, "1.234.567")
+        move(5)
+        put("")
+        XCTAssertEqual(field.text, "123.567")
+        XCTAssertEqual(caret(), 3)
+        put("9")
+        XCTAssertEqual(field.text, "1.239.567")
+        XCTAssertEqual(caret(), 5)
+        XCTAssertEqual(box.raw, "1239567")
+        // Die Zahl wird kleiner gezeichnet: Die Marke bleibt.
+        coordinator.entry = entry(30)
+        coordinator.refresh(field)
+        XCTAssertEqual(caret(), 5)
+        XCTAssertEqual(field.font?.pointSize, 30)
+        move(9)
+        put(",")
+        put("5")
+        XCTAssertEqual(field.text, "1.239.567,5")
+        XCTAssertEqual(caret(), 11)
+        XCTAssertEqual(AmountInput(typed: box.raw).value, dec("1239567.5"))
+        put("Miete")
+        XCTAssertEqual(field.text, "1.239.567,5")
+        box.raw = ""
+        coordinator.refresh(field)
+        XCTAssertEqual(field.text, "")
+        box.isTyping = false
+        coordinator.follow(field)
+        XCTAssertFalse(field.isFirstResponder)
     }
 
     /// „Demnächst“ trägt vor dem Tag denselben gefüllten Punkt wie die Linie, andere Zeilen nicht.
