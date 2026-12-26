@@ -380,6 +380,10 @@
 "compare.rowNew" = "nada el mes anterior";
 "compare.rowNew.running" = "nada hasta ese día";
 "fix.thisMonth" = "Este mes";
+"month.back" = "Volver a hoy";
+"month.dayNone" = "Ningún movimiento";
+"month.dayFixed" = "Solo gastos fijos, ya descontados";
+"month.dayNoDue" = "Sin gastos fijos pendientes";
 "month.atPerDay" = "con %@ al día";
 "month.planOn" = "Resto previsto el %@";
 "compare.spent" = "gastado";

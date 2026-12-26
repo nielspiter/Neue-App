@@ -380,6 +380,10 @@
 "compare.rowNew" = "rien le mois dernier";
 "compare.rowNew.running" = "rien à cette date";
 "fix.thisMonth" = "Ce mois-ci";
+"month.back" = "Retour à aujourd'hui";
+"month.dayNone" = "Aucune opération";
+"month.dayFixed" = "Uniquement des frais fixes, déjà déduits";
+"month.dayNoDue" = "Aucun frais fixe à venir";
 "month.atPerDay" = "à %@ par jour";
 "month.planOn" = "Reste prévu au %@";
 "compare.spent" = "dépensé";

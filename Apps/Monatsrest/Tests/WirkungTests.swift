@@ -707,7 +707,7 @@ final class WirkungTests: XCTestCase {
     }
 
     private let violet: UInt32 = 0x6542CE
-    private let red: UInt32 = 0xC2405A
+    private let red: UInt32 = 0xBD3C56
     private let grey: UInt32 = 0xC9CDD6
 
     private func rampPicture(_ s: BudgetStore) throws -> Picture {
@@ -1166,7 +1166,7 @@ final class WirkungTests: XCTestCase {
     }
 
     /// Überzogen ist der ganze Balken das Ausgegebene: grau bis zur Grenze des Topfs, eine Lücke, rot bis zum rechten Rand. Auch ein Cent
-    /// zu viel ist zu sehen, nirgends bleibt ein leerer Rest. Sonst ist gefüllt, was noch da ist.
+    /// zu viel ist zu sehen, nirgends bleibt ein leerer Rest.
     func testOverspentBarIsDrawn() throws {
         // Topf, ausgegeben, erste rote Spalte bei 300 Breite.
         let cases: [(Decimal, Decimal, Int)] = [(60, dec("60.01"), 292), (60, 89, 202), (20, dec("60.75"), 99), (50, 150, 100), (1, 900, 10), (0, 5, 0)]
@@ -1184,24 +1184,54 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(pot(50, 150).overShare, 2.0 / 3, accuracy: 0.001)
         XCTAssertEqual(pot(0, 5).overShare, 1)
         for width in [CGFloat(327), 345, 392] {
-            XCTAssertEqual(PotBar.red(pot(60, dec("60.01")).overShare, width: width), 8)
-            XCTAssertEqual(PotBar.red(pot(60, 89).overShare, width: width), width * 29 / 89, accuracy: 0.01)
-            XCTAssertEqual(PotBar.red(1, width: width), width)
+            XCTAssertEqual(PotBar.right(pot(60, dec("60.01")).overShare, width: width), 8)
+            XCTAssertEqual(PotBar.right(pot(60, 89).overShare, width: width), width * 29 / 89, accuracy: 0.01)
+            XCTAssertEqual(PotBar.right(1, width: width), width)
         }
         XCTAssertEqual(pot(60, 60).overShare, 0)
-        let half = try picture(PotBar(filled: 0.5, over: 0), CGSize(width: 300, height: 24))
-        for x in 6..<144 { XCTAssertTrue((9...11).contains(half.rows(x, [violet]).count), "Spalte \(x)") }
-        for x in 156..<300 { XCTAssertTrue(half.rows(x, [red, violet]).isEmpty, "Spalte \(x)") }
     }
 
-    /// Wird ein Topf knapp, hat sein Balken dieselbe Warnfarbe wie die Worte, und sie ist hell und dunkel gut zu lesen.
-    func testTightPotHasItsOwnColour() throws {
+    /// Grau heißt in jedem Topf „ausgegeben“ und steht links, was noch da ist steht rechts, auch beim ersten und beim letzten Cent.
+    /// Nichts ausgegeben: ganz violett; genau aufgebraucht: ganz grau.
+    func testBarShowsSpentOnTheLeftAndTheRestOnTheRight() throws {
         let warn: UInt32 = 0xA85A00
-        let tight = pot(25, 22, left: 8)
-        let p = try picture(PotBar(filled: tight.filled, over: tight.overShare, isTight: tight.isTight), CGSize(width: 300, height: 24))
-        for x in 6..<30 { XCTAssertTrue((9...11).contains(p.rows(x, [warn]).count), "Spalte \(x)") }
-        for x in 0..<300 { XCTAssertTrue(p.rows(x, [violet, red]).isEmpty, "Spalte \(x)") }
-        func light(_ color: Color, _ style: UIUserInterfaceStyle) -> Double {
+        // Topf, ausgegeben, erste Spalte des Rests bei 300 Breite.
+        let cases: [(Decimal, Decimal, Int)] = [(420, dec("243.75"), 174), (50, dec("11.35"), 68), (25, 22, 264), (60, 0, 0), (60, dec("0.01"), 10),
+                                                (60, dec("59.99"), 292), (60, 60, 300)]
+        for (limit, spent, start) in cases {
+            let level = pot(limit, spent)
+            let color = level.isTight ? warn : violet
+            let p = try picture(PotBar(filled: level.filled, over: level.overShare, isTight: level.isTight), CGSize(width: 300, height: 24))
+            for x in 5..<295 {
+                if x > start + 1 {
+                    XCTAssertTrue((9...11).contains(p.rows(x, [color]).count), "\(spent), Spalte \(x)")
+                    XCTAssertTrue(p.rows(x, [grey]).isEmpty, "\(spent), Spalte \(x)")
+                } else if x < start - 3 || start == 300 {
+                    XCTAssertTrue((9...11).contains(p.rows(x, [grey]).count), "\(spent), Spalte \(x)")
+                    XCTAssertTrue(p.rows(x, [color]).isEmpty, "\(spent), Spalte \(x)")
+                }
+                XCTAssertTrue(p.rows(x, [red]).isEmpty, "\(spent), Spalte \(x)")
+            }
+        }
+        for width in [CGFloat(327), 345, 392] {
+            XCTAssertEqual(PotBar.right(pot(50, dec("11.35")).filled, width: width), width * 0.773, accuracy: 0.01)
+            XCTAssertEqual(PotBar.right(pot(60, 60).filled, width: width), 0)
+            XCTAssertEqual(PotBar.right(pot(60, 0).filled, width: width), width)
+            XCTAssertEqual(PotBar.right(pot(60, dec("0.01")).filled, width: width), width - 10)
+            XCTAssertEqual(PotBar.right(pot(60, dec("59.99")).filled, width: width), 8)
+        }
+    }
+
+    /// Grau hebt sich vom Seitengrund ab, und kleine rote Schrift ist auch auf den Feldern gut zu lesen (K1).
+    func testGreyAndRedStandOut() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            XCTAssertGreaterThanOrEqual(contrast(MR.bar, MR.bg, style), 1.55)
+            for ground in [MR.bg, MR.tint, MR.overTint, MR.surf] { XCTAssertGreaterThanOrEqual(contrast(MR.over, ground, style), 4.5) }
+        }
+    }
+
+    private func contrast(_ first: Color, _ second: Color, _ style: UIUserInterfaceStyle) -> Double {
+        func light(_ color: Color) -> Double {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
             UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&r, green: &g, blue: &b, alpha: nil)
             func linear(_ value: CGFloat) -> Double {
@@ -1210,10 +1240,84 @@ final class WirkungTests: XCTestCase {
             }
             return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
         }
-        for style in [UIUserInterfaceStyle.light, .dark] {
-            let a = light(MR.warn, style), b = light(MR.bg, style)
-            XCTAssertGreaterThanOrEqual((max(a, b) + 0.05) / (min(a, b) + 0.05), 4.5)
+        let a = light(first), b = light(second)
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    }
+
+    // MARK: Ein gewählter Tag
+
+    /// Unter der Linie stehen genau die Buchungen, aus denen der genannte Betrag besteht: an jedem Tag, mit Einnahmen, Vorgebuchtem,
+    /// bezahlten Fixkosten und eigenem Monatsbeginn.
+    func testDayListAddsUpToTheNamedAmount() {
+        for startDay in [1, 25] {
+            let s = store(d(2026, 12, 24))
+            s.setMonthStartDay(startDay)
+            s.setMonthlyIncome(2000)
+            s.upsertFixed(FixedCost(name: "Internet", amount: 35, category: .phone, firstDue: d(2026, 9, 3)))
+            s.upsertFixed(FixedCost(name: "Handy", amount: 15, category: .phone, firstDue: d(2026, 9, 27)))
+            for due in s.fixedDues() where due.due < s.today { s.bookFixed(due) }
+            s.add([Entry(amount: 89, category: .household, date: d(2026, 12, 11, 9)), Entry(amount: dec("53.45"), category: .groceries, date: d(2026, 12, 11, 23)),
+                   Entry(amount: 20, category: .leisure, date: d(2026, 12, 14)), Entry(amount: 20, isIncome: true, category: .income, date: d(2026, 12, 14)),
+                   Entry(amount: 7, category: .leisure, date: d(2026, 12, 24)), Entry(amount: 9, category: .leisure, date: d(2026, 12, 24, 23)),
+                   Entry(amount: 12, category: .leisure, date: d(2026, 11, 20))])
+            let month = s.currentMonth, ramp = s.ramp()
+            var count = 0
+            for index in 0...ramp.todayIndex {
+                let list = s.entries(at: index, of: ramp, in: month)
+                let before = index == 0 ? ramp.start : ramp.rest[index - 1]
+                XCTAssertEqual(list.reduce(Decimal(0)) { $0 + $1.signed }, ramp.rest[index] - before, "\(startDay), \(index)")
+                count += list.count
+            }
+            XCTAssertEqual(count, 6, "Jede Buchung des Monats steht an genau einem Tag")
+            let eleventh = ramp.slot(of: d(2026, 12, 11))
+            XCTAssertEqual(ramp.day(eleventh).map { cal.component(.day, from: $0) }, 11)
+            XCTAssertEqual(s.entries(at: eleventh, of: ramp, in: month).map(\.amount), [dec("53.45"), 89])
+            // Ausgabe und Einnahme heben sich auf: Es war trotzdem etwas.
+            XCTAssertEqual(s.entries(at: ramp.slot(of: d(2026, 12, 14)), of: ramp, in: month).count, 2)
+            // Am 3. war nur die bezahlte Abbuchung, am 5. gar nichts.
+            XCTAssertTrue(s.entries(at: ramp.slot(of: d(2026, 12, 3)), of: ramp, in: month).isEmpty)
+            XCTAssertTrue(s.hasFixed(on: d(2026, 12, 3), in: month))
+            XCTAssertFalse(s.hasFixed(on: d(2026, 12, 5), in: month))
         }
+        // Vorgebuchtes zählt schon heute, am letzten Tag des Monats ebenso.
+        let s = store(d(2026, 12, 24))
+        s.setMonthlyIncome(2000)
+        s.add(Entry(amount: 30, category: .leisure, date: d(2026, 12, 28)))
+        XCTAssertEqual(s.entries(at: 23, of: s.ramp(), in: s.currentMonth).count, 1)
+        s.now = { self.d(2026, 12, 31) }
+        XCTAssertEqual(s.entries(at: 27, of: s.ramp(), in: s.currentMonth).count, 1)
+        XCTAssertTrue(s.entries(at: 30, of: s.ramp(), in: s.currentMonth).isEmpty)
+    }
+
+    /// „Demnächst“ trägt vor dem Tag denselben gefüllten Punkt wie die Linie, andere Zeilen nicht.
+    func testComingRowCarriesTheDotOfTheLine() throws {
+        let size = CGSize(width: 300, height: 70)
+        let marked = try picture(BookingRow(title: "Handyvertrag", detail: "So. 27. Dez.", amount: "15,00 €", marked: true), size)
+        let plain = try picture(BookingRow(title: "Handyvertrag", detail: "So. 27. Dez.", amount: "15,00 €"), size)
+        XCTAssertTrue((6...10).contains(marked.rows(4, [violet]).count))
+        for x in 0..<300 { XCTAssertTrue(plain.rows(x, [violet]).isEmpty, "Spalte \(x)") }
+    }
+
+    /// „Zurück zu heute“ passt in jeder Sprache neben den Tag, auch auf dem kleinen iPhone: Die große Zahl rückt beim Antippen nicht.
+    func testWayBackFitsBesideTheDay() {
+        func width(_ text: String, _ size: CGFloat) -> CGFloat { (text as NSString).size(withAttributes: [.font: MRFace.text.ui(size)]).width }
+        for code in MRLanguage.codes where !code.isEmpty {
+            UserDefaults.standard.set(code, forKey: MRLanguage.key)
+            for key in ["month.back", "month.dayNone", "month.dayFixed", "month.dayNoDue"] { XCTAssertNotEqual(T(key), key, code) }
+            for title in ["month.planOn", "month.restOn"] {
+                XCTAssertLessThanOrEqual(width(T(title, d(2026, 12, 27).dayShort), 16) + 8 + width(T("month.back"), 15), 327, "\(code): \(title)")
+            }
+        }
+    }
+
+    /// Wird ein Topf knapp, hat sein Balken dieselbe Warnfarbe wie die Worte, und sie ist hell und dunkel gut zu lesen.
+    func testTightPotHasItsOwnColour() throws {
+        let warn: UInt32 = 0xA85A00
+        let tight = pot(25, 22, left: 8)
+        let p = try picture(PotBar(filled: tight.filled, over: tight.overShare, isTight: tight.isTight), CGSize(width: 300, height: 24))
+        for x in 270..<294 { XCTAssertTrue((9...11).contains(p.rows(x, [warn]).count), "Spalte \(x)") }
+        for x in 0..<300 { XCTAssertTrue(p.rows(x, [violet, red]).isEmpty, "Spalte \(x)") }
+        for style in [UIUserInterfaceStyle.light, .dark] { XCTAssertGreaterThanOrEqual(contrast(MR.warn, MR.bg, style), 4.5) }
     }
 
     /// Überzogene Töpfe stehen oben, sonst bleibt die Reihenfolge, wie sie angelegt ist.
@@ -1232,7 +1336,7 @@ final class WirkungTests: XCTestCase {
         PotLevel(limit: limit, spent: spent, daysLeft: left, monthDays: days)
     }
 
-    /// Der Balken zeigt den Rest: voll am Anfang, leer, wenn nichts mehr da ist; überzogen siehe `testOverspentBarIsDrawn`.
+    /// Der Anteil, der noch da ist: alles am Anfang, nichts, wenn der Topf leer ist; gezeichnet siehe `testBarShowsSpentOnTheLeftAndTheRestOnTheRight`.
     /// Gewarnt wird erst, wenn je Tag weniger als drei Viertel des geplanten Tagesbetrags bleiben.
     func testPotWarnsOnlyWhenFasterThanTheMonth() {
         let calm = pot(310, 100)

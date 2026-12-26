@@ -368,6 +368,16 @@ struct MonthRamp: Equatable, Sendable {
         return days.indices.contains(index) ? days[index] : nil
     }
 
+    /// Stelle der Linie, an der eine Buchung dieses Tages zählt. Vorgebuchtes zählt sofort, wie in der großen Zahl.
+    func slot(of date: Date, calendar: Calendar = .current) -> Int {
+        Self.slot(of: date, days: days, last: todayIndex, calendar: calendar)
+    }
+
+    private static func slot(of date: Date, days: [Date], last: Int, calendar: Calendar) -> Int {
+        let day = calendar.startOfDay(for: date)
+        return min(last, (days.lastIndex { $0 <= day }) ?? 0)
+    }
+
     /// Gleichmäßiger Verbrauch: Rest, der am Ende von Tag `index` noch da wäre.
     func planned(_ index: Int) -> Double {
         guard !days.isEmpty else { return 0 }
@@ -383,10 +393,7 @@ struct MonthRamp: Equatable, Sendable {
         var change = [Decimal](repeating: 0, count: last + 1)
         var total: Decimal = 0
         for entry in entries where month.contains(entry.date) && !book.isFixed(entry) {
-            let day = calendar.startOfDay(for: entry.date)
-            // Vorgebuchtes zählt sofort, wie in der großen Zahl.
-            let index = min(last, (days.lastIndex { $0 <= day }) ?? 0)
-            change[index] += entry.signed
+            change[slot(of: entry.date, days: days, last: last, calendar: calendar)] += entry.signed
             total += entry.signed
         }
         var running = summary.rest - total

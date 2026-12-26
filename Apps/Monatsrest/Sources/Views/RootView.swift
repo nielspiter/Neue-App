@@ -94,8 +94,6 @@ struct RootView: View {
     @State private var countedCaptures: Set<UUID> = []
     @State private var message: Message?
     @State private var pickFile = false
-    /// Nach einer Buchung „Zuletzt“ vor „Demnächst“, bis der Reiter wieder geöffnet wird: Beim Ausblenden springt nichts.
-    @State private var recentFirst = false
     @MainActor private static var didSeed = false
 
     /// Letzte Änderung, zurückzunehmen für einige Sekunden.
@@ -120,7 +118,6 @@ struct RootView: View {
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .background(MR.bg.ignoresSafeArea())
-        .onChange(of: tab) { _, new in if new == .month, undo == nil { recentFirst = false } }
         .environment(\.mrActions, actions)
         .sheet(item: $sheet, onDismiss: openNext) { sheetView($0) }
         .fullScreenCover(item: $cover) { coverView($0) }
@@ -144,7 +141,7 @@ struct RootView: View {
 
     private var pages: some View {
         TabView(selection: $tab) {
-            page(.month) { MonthView(recentFirst: recentFirst) }
+            page(.month) { MonthView() }
             page(.bookings) { BookingsView(filter: $bookingFilter) }
             page(.pots) { PotsView() }
             page(.fixed) { FixedView() }
@@ -311,7 +308,6 @@ struct RootView: View {
     }
 
     private func show(_ new: Undo) {
-        recentFirst = true
         // Ohne Einblenden: Der Weg zurück steht sofort da.
         undo = new
         UIAccessibility.post(notification: .announcement, argument: [new.text, new.detail, T("undo.action")].filter { !$0.isEmpty }.joined(separator: ", "))

@@ -380,6 +380,10 @@
 "compare.rowNew" = "nothing last month";
 "compare.rowNew.running" = "nothing by then";
 "fix.thisMonth" = "This month";
+"month.back" = "Back to today";
+"month.dayNone" = "No entries";
+"month.dayFixed" = "Only fixed costs, already deducted";
+"month.dayNoDue" = "No fixed costs due";
 "month.atPerDay" = "at %@ a day";
 "month.planOn" = "Planned to be left on %@";
 "compare.spent" = "spent";
