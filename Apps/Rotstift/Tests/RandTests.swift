@@ -595,6 +595,37 @@ final class RandTests: XCTestCase {
         XCTAssertEqual(WordFinder.wholeWords("go", in: "good go").count, 1)
     }
 
+    /// Farbe und Strich enden an der Tinte des Worts, nicht im Nachbarwort.
+    func testWordEdgesMoveToTheGapsBesideTheWord() {
+        var ink = [Bool](repeating: false, count: 1000)
+        for x in 100..<200 { ink[x] = true }  // Nachbarwort
+        for x in 215..<300 { ink[x] = true }  // das Wort
+        for x in 312..<400 { ink[x] = true }  // Nachbarwort
+        let cut = WordFinder.edges(from: 0.198, to: 0.318, ink: ink)
+        XCTAssertEqual(cut.from, 0.215, accuracy: 0.0001)
+        XCTAssertEqual(cut.to, 0.3, accuracy: 0.0001)
+        let loose = WordFinder.edges(from: 0.202, to: 0.311, ink: ink)
+        XCTAssertEqual(loose.from, 0.2075, accuracy: 0.0001, "in der Lücke höchstens bis zur Mitte")
+        XCTAssertEqual(loose.to, 0.306, accuracy: 0.0001)
+        let solid = WordFinder.edges(from: 0.2, to: 0.3, ink: [Bool](repeating: true, count: 1000))
+        XCTAssertEqual(solid.from, 0.2, accuracy: 0.0001)
+    }
+
+    /// Geschafft: eine lange Rechnung bricht vor der Antwort um, beide Zeilen gleich groß; eine kurze steht in einer.
+    @MainActor
+    func testSolvedEquationShowsTheWholeSum() throws {
+        let marks = PhotoMark.from(try load("DemoAddition").tasks, pageCount: 1)
+        let old = try XCTUnwrap(marks.first { $0.task == 0 })
+        let long = SheetCrop.equation(of: old, among: marks, left: 0.087, answer: "623", minWidth: 0.35)
+        let sum = try XCTUnwrap(long.sum)
+        XCTAssertEqual(Double(sum.width), Double(long.answer.width), accuracy: 0.0001)
+        XCTAssertLessThanOrEqual(Double(sum.minX), 0.0871, "die Rechnung ist ganz zu sehen")
+        XCTAssertLessThan(Double(sum.maxX), 2 * old.x - old.xEnd, "ohne die alte Antwort")
+        XCTAssertGreaterThanOrEqual(Double(long.answer.maxX) + 0.0001, old.xEnd + SheetCrop.lineAir("623"))
+        let short = PhotoMark(task: 0, page: 0, x: 0.4005, xEnd: 0.4366, y: 0.2, kind: .cross, order: 0)
+        XCTAssertNil(SheetCrop.equation(of: short, among: [short], left: 0.1, answer: "56", minWidth: 0.35).sum)
+    }
+
     // MARK: Ausschnitte
 
     func testLinesAreNeverEnlargedUntilTheyAreSoft() {

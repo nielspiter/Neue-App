@@ -57,7 +57,7 @@ struct DotSum: Equatable {
         step = second - first == 1 ? .less : first - second == 1 ? .more : .none
     }
 
-    /// Gezeichnete Reihen: Die weggefallene bleibt als leere Kreise stehen.
+    /// Gezeichnete Reihen: Die weggefallene bleibt gelb stehen.
     var drawnRows: Int { step == .less ? rows + 1 : rows }
 }
 
@@ -65,13 +65,16 @@ private struct DotField: View {
     let sum: DotSum
     /// Ist die Reihe schon weggefallen oder dazugekommen?
     let changed: Bool
-    private let dot: CGFloat = 13
+    private let dot: CGFloat = 22
     private let gap: CGFloat = 5
+    /// Volle Breite, aber nie weiter auseinander als so: Sonst liest man keine Reihen mehr.
+    private let widest: CGFloat = 46
 
     var body: some View {
         VStack(alignment: .leading, spacing: gap) {
             ForEach(0..<sum.drawnRows, id: \.self) { row in line(row) }
         }
+        .frame(maxWidth: widest * CGFloat(sum.columns), alignment: .leading)
         // Platz für die Reihe, die nach unten rückt: Nichts darunter springt.
         .padding(.bottom, sum.step == .none ? 0 : 9)
         .animation(.spring(response: 0.5, dampingFraction: 0.75), value: changed)
@@ -82,11 +85,12 @@ private struct DotField: View {
         let moves = sum.step != .none && row == sum.drawnRows - 1
         let gone = moves && sum.step == .less && changed
         let missing = moves && sum.step == .more && !changed
-        return HStack(spacing: gap) {
-            ForEach(0..<sum.columns, id: \.self) { _ in
+        return HStack(spacing: 0) {
+            ForEach(0..<sum.columns, id: \.self) { column in
+                if column > 0 { Spacer(minLength: 2) }
                 ZStack {
                     Circle().fill(Color.ink).opacity(gone ? 0 : 1)
-                    Circle().strokeBorder(Color.ringOff, lineWidth: 1.5).opacity(gone ? 1 : 0)
+                    Circle().fill(Color.marker).opacity(gone ? 1 : 0)
                 }
                 .frame(width: dot, height: dot)
             }
@@ -96,19 +100,15 @@ private struct DotField: View {
     }
 }
 
-/// Der Weg zur Lösung: bei kleinen Malaufgaben das Punktfeld mit dem Satz daneben, sonst nur der Satz.
+/// Der Weg zur Lösung: bei kleinen Malaufgaben das Punktfeld in voller Breite mit dem Satz darunter, sonst nur der Satz.
 struct WayPicture: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
     let question: String
     let text: String
     var changed = true
 
     var body: some View {
         if let sum = DotSum(question) {
-            // Kurze Sätze stehen neben dem Feld, lange und große Schrift darunter.
-            let beside = !typeSize.isLarge && sum.columns <= 8 && text.count <= 60
-            let layout = beside ? AnyLayout(HStackLayout(alignment: .top, spacing: 20)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
-            layout {
+            VStack(alignment: .leading, spacing: 14) {
                 DotField(sum: sum, changed: changed)
                 sentence
             }

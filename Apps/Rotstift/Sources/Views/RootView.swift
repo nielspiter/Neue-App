@@ -94,17 +94,21 @@ struct RootView: View {
     }
 }
 
-/// Luft über der Menüleiste: Rollender Text endet vor ihr und stößt nie an den Strich über dem aktiven Reiter.
-/// Nicht höher als der Rand unter dem festen Hauptknopf (12), damit er nie verdeckt wird.
+/// Rollender Inhalt läuft bis an die Menüleiste und blendet davor weich aus: kein leerer weißer Streifen, keine harte Kante.
+/// Über dem sicheren Bereich nicht höher als der Rand unter dem festen Hauptknopf (12), damit er nie verdeckt wird.
 private struct AboveBar: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Der Kern hält unten mindestens 72 Punkte frei, seine Leiste ist bei einer Zeile Schrift aber niedriger. Um diesen Rest
+    /// reicht der Inhalt noch unter den sicheren Bereich.
+    private var below: CGFloat { typeSize >= .xxLarge ? 14 : 22 }
+
     var body: some View {
-        VStack(spacing: 0) {
-            LinearGradient(colors: [Color.ground.opacity(0), Color.ground], startPoint: .top, endPoint: .bottom).frame(height: 4)
-            // Bis unter die Leiste: Der sichere Bereich endet höher als ihr Strich, dazwischen schaute der Text wieder hervor.
-            Color.ground.frame(height: 8).background(Color.ground, ignoresSafeAreaEdges: .bottom)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        LinearGradient(colors: [Color.ground.opacity(0), Color.ground], startPoint: .top, endPoint: .bottom)
+            .frame(height: 12 + below)
+            .offset(y: below)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

@@ -528,3 +528,6 @@
 "pay.days.none" = "zonder gratis dagen";
 "parents.title" = "Voor ouders";
 "parents.detail" = "Punten, oplossingen, foto en transcriptie";
+"follow.position" = "Stap %d van %d";
+"detail.more.parents" = "Meer voor ouders";
+"detail.more.ai" = "Met uitleg over AI: voorstel, zonder garantie";

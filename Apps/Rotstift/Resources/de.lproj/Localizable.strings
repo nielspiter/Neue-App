@@ -528,3 +528,6 @@
 "pay.days.none" = "ohne Gratistage";
 "parents.title" = "Für Eltern";
 "parents.detail" = "Punkte, Lösungen, Foto und Abschrift";
+"follow.position" = "Schritt %d von %d";
+"detail.more.parents" = "Mehr für Eltern";
+"detail.more.ai" = "Mit Hinweis zur KI: Vorschlag, ohne Gewähr";

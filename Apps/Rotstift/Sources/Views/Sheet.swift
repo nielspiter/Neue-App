@@ -20,9 +20,11 @@ struct PhotoMark: Identifiable, Equatable {
     let kind: Kind
     /// Reihenfolge beim Zeichnen (Reihenfolge des Blatts).
     let order: Int
+    /// Wort mitten im Satz: Farbe und Strich reichen nur bis an seine Tinte, damit sie die Nachbarwörter nicht berühren.
+    let snug: Bool
     var id: Int { task }
 
-    init(task: Int, page: Int, x: Double, xEnd: Double? = nil, y: Double, kind: Kind, order: Int) {
+    init(task: Int, page: Int, x: Double, xEnd: Double? = nil, y: Double, kind: Kind, order: Int, snug: Bool = false) {
         self.task = task
         self.page = page
         self.x = x
@@ -30,6 +32,7 @@ struct PhotoMark: Identifiable, Equatable {
         self.y = y
         self.kind = kind
         self.order = order
+        self.snug = snug
     }
 
     /// Stellen aus dem Ergebnis: nur Aufgaben mit gültiger Position auf einer vorhandenen Seite, ohne nicht gewertete.
@@ -147,9 +150,9 @@ enum SheetCrop {
     static let sharpPixels = 1.5
 
     /// So viel von der Breite der Seite zeigt eine Zeile mindestens, damit sie scharf bleibt (341 Punkte neben dem Zeichen).
-    static func sharpWidth(pixels: Int) -> Double {
+    static func sharpWidth(pixels: Int, points: Double = 341) -> Double {
         guard pixels > 0 else { return 0.35 }
-        return min(max(341 * sharpPixels / Double(pixels), 0.35), 1)
+        return min(max(points * sharpPixels / Double(pixels), 0.35), 1)
     }
 
     /// So breit darf ein Ausschnitt höchstens stehen (in Punkten), damit er scharf bleibt.
@@ -207,8 +210,8 @@ enum SheetCrop {
         return CGRect(x: from, y: y, width: width, height: height * 1.06)
     }
 
-    /// Linker Rand einer Nahaufnahme: knapp vor der Antwort, das „=“ davor bleibt draußen.
-    private static func closeLeft(_ mark: PhotoMark) -> Double { max(2 * mark.x - mark.xEnd - 0.01, 0) }
+    /// Linker Rand einer Nahaufnahme: knapp vor der Antwort; was vom „=“ noch hineinragt, deckt `StrayInk` zu.
+    private static func closeLeft(_ mark: PhotoMark) -> Double { max(2 * mark.x - mark.xEnd - 0.018, 0) }
 
     /// So breit muss die Nahaufnahme sein, damit alte Antwort und Lösung nebeneinander hineinpassen.
     static func closeWidth(of mark: PhotoMark, answer: String) -> Double {
@@ -223,6 +226,28 @@ enum SheetCrop {
         return CGRect(x: x, y: Double(row.minY), width: width, height: Double(row.height))
     }
 
+    /// Eine geschaffte Rechnung in Handschrift über die ganze Breite: kurz in einer Zeile, sonst wie auf Papier umbrochen, oben
+    /// „348 + 275 =“, darunter in derselben Größe die alte Antwort mit der neuen daneben.
+    struct Equation: Equatable {
+        /// Die Rechnung bis zum „=“; `nil`, wenn alles in einer Zeile steht.
+        let sum: CGRect?
+        /// Zeile mit der alten Antwort und Platz für die neue.
+        let answer: CGRect
+    }
+
+    /// `minWidth`: so viel der Seite muss mindestens zu sehen sein, damit die Schrift scharf bleibt.
+    static func equation(of mark: PhotoMark, among marks: [PhotoMark], left: Double, answer: String, minWidth: Double) -> Equation {
+        let whole = line(of: mark, among: marks, left: left, air: lineAir(answer), minWidth: minWidth)
+        // Bis kurz vor die Antwort, das „=“ gehört noch dazu.
+        let end = 2 * mark.x - mark.xEnd - 0.004
+        let start = min(max(left, 0), 0.4)
+        let width = max(end - start, closeWidth(of: mark, answer: answer), minWidth)
+        let tooWide = end - width < 0 || closeLeft(mark) + width > 1
+        if Double(whole.width) <= 0.5 || tooWide { return Equation(sum: nil, answer: whole) }
+        let sum = CGRect(x: end - width, y: Double(whole.minY), width: width, height: Double(whole.height))
+        return Equation(sum: sum, answer: closeUp(of: mark, among: marks, width: width))
+    }
+
     /// Stellen in den Ausschnitt umrechnen; was außerhalb liegt, fällt weg.
     static func transform(_ marks: [PhotoMark], into area: CGRect) -> [PhotoMark] {
         guard area.width > 0, area.height > 0 else { return [] }
@@ -231,7 +256,7 @@ enum SheetCrop {
             guard (0...1).contains(y) else { return nil }
             let x = min(max((mark.x - Double(area.minX)) / Double(area.width), 0), 1)
             let end = min(max((mark.xEnd - Double(area.minX)) / Double(area.width), 0), 1)
-            return PhotoMark(task: mark.task, page: mark.page, x: x, xEnd: end, y: y, kind: mark.kind, order: mark.order)
+            return PhotoMark(task: mark.task, page: mark.page, x: x, xEnd: end, y: y, kind: mark.kind, order: mark.order, snug: mark.snug)
         }
     }
 
@@ -239,9 +264,12 @@ enum SheetCrop {
     /// mit etwas Luft, eine Zeile hoch. Ohne bekannten rechten Rand keine; richtige Antworten nie.
     static func marker(for mark: PhotoMark, among marks: [PhotoMark]) -> CGRect? {
         guard mark.kind != .check, mark.xEnd > mark.x else { return nil }
-        let from = max(2 * mark.x - mark.xEnd - 0.0083, 0)
-        let to = min(mark.xEnd + 0.0073, 1)
-        let height = min(0.0547, rowGap(marks.filter { $0.page == mark.page }) * 0.96)
+        // Schmal genug, dass weder das „=“ davor noch das nächste Wort berührt wird.
+        let air = mark.snug ? 0.002 : 0.005
+        let from = max(2 * mark.x - mark.xEnd - air, 0)
+        let to = min(mark.xEnd + air, 1)
+        let row = min(0.0547, rowGap(marks.filter { $0.page == mark.page }) * 0.96)
+        let height = mark.snug ? row * 0.8 : row
         return CGRect(x: from, y: mark.y - height / 2, width: to - from, height: height)
     }
 }
@@ -459,8 +487,8 @@ enum InkEdge {
         return CGRect(x: 0.045, y: y0, width: 0.955, height: y1 - y0)
     }
 
-    /// Graues, auf 240 Punkte Breite verkleinertes Bild.
-    private static func gray(_ image: UIImage) -> [UInt8]? {
+    /// Graues Bild, verkleinert auf `width` Punkte Breite (sonst 240).
+    static func gray(_ image: UIImage, width: Int = InkEdge.width) -> [UInt8]? {
         guard let source = image.cgImage, source.width > 0, image.imageOrientation == .up else { return nil }
         let height = max(1, width * source.height / source.width)
         var pixels = [UInt8](repeating: 255, count: width * height)
@@ -658,6 +686,8 @@ struct SheetPage: View {
     var solved: [Int: String] = [:]
     /// Wie weit der Abschluss schon gezeichnet ist (nur mit `solved`).
     var solveStep = SolveStep.checked
+    /// Das Papier reicht links ohne weichen Anfang bis zum Bildschirmrand.
+    var bleeds = false
     /// Schriftgröße der Lösung als Anteil der Zeilenhöhe.
     var answerScale: CGFloat = 0.7
     var animated = false
@@ -726,7 +756,9 @@ struct SheetPage: View {
                 LinearGradient(colors: [clear, Color.ground], startPoint: .top, endPoint: .bottom).frame(height: soft)
                 Color.ground.frame(height: solid)
             }
-            LinearGradient(colors: [Color.ground, clear], startPoint: .leading, endPoint: .trailing).frame(width: fades ? 10 : 6)
+            if !bleeds {
+                LinearGradient(colors: [Color.ground, clear], startPoint: .leading, endPoint: .trailing).frame(width: fades ? 10 : 6)
+            }
         }
     }
 
@@ -817,10 +849,11 @@ private struct StrikeLine: View {
 
     var body: some View {
         Capsule().fill(Color.ink.opacity(fine ? 0.55 : 1))
-            .frame(width: max(rect.width, 1), height: fine ? 0.8 : max(rect.height * 0.046, 1.4))
+            // Etwas kürzer als die Stelle, damit er „=“ und Nachbarwort nie berührt.
+            .frame(width: max(rect.width * 0.94, 1), height: fine ? 0.8 : max(rect.height * 0.046, 1.4))
             .scaleEffect(x: drawn ? 1 : 0, anchor: .leading)
             .rotationEffect(.radians(-Double(atan2(rect.height * 0.2, max(rect.width, 1)))))
-            .offset(x: rect.minX, y: rect.midY)
+            .offset(x: rect.minX + rect.width * 0.03, y: rect.midY)
     }
 }
 
@@ -901,7 +934,7 @@ private struct MarkerStroke: Shape {
     let radius: CGFloat
 
     func path(in rect: CGRect) -> Path {
-        let lean = min(rect.height * 0.1, 6)
+        let lean = min(rect.height * 0.05, 3)
         let wave = rect.height * 0.03
         let points = [
             CGPoint(x: rect.minX + lean, y: rect.minY + wave),
@@ -966,8 +999,8 @@ struct SheetLine: View {
     }
 }
 
-/// Geschafft: die eigene Handschrift ganz groß. Die alte Antwort ist durchgestrichen, die richtige steht daneben („613“ → „623“),
-/// darüber klein die Rechnung. Wörter und Sätze: die ganze Heftzeile, die richtige Fassung darunter.
+/// Geschafft: die ganze Rechnung in der eigenen Handschrift, groß und bis an beide Ränder. Die alte Antwort ist durchgestrichen,
+/// die richtige steht daneben („613“ → „623“). Wörter und Sätze: die ganze Heftzeile, die richtige Fassung darunter.
 struct SolvedLines: View {
     let source: SheetSource
     let marks: [PhotoMark]
@@ -1019,12 +1052,6 @@ struct SolvedLines: View {
         return SheetCrop.fits(answer, beside: mark) ? answer : ""
     }
 
-    /// Alle Nahaufnahmen gleich breit: So ist jede Zeile gleich groß geschrieben.
-    private var closeWidth: Double {
-        let close = marks.filter { !beside($0).isEmpty }
-        return close.map { SheetCrop.closeWidth(of: $0, answer: beside($0)) }.max() ?? 0
-    }
-
     @ViewBuilder private func row(_ mark: PhotoMark) -> some View {
         let answer = beside(mark)
         if answer.isEmpty {
@@ -1037,26 +1064,27 @@ struct SolvedLines: View {
                 }
             }
         } else {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(((sum(mark)?.sum ?? "") + " =").keepingSums).sized(22).foregroundStyle(Color.subtleText).wraps()
-                    .padding(.horizontal, Raster.side)
-                closeUp(mark, answer: answer)
-            }
+            equation(mark, answer: answer)
         }
     }
 
-    @ViewBuilder private func closeUp(_ mark: PhotoMark, answer: String) -> some View {
+    @ViewBuilder private func equation(_ mark: PhotoMark, answer: String) -> some View {
         if source.images.indices.contains(mark.page) {
             let image = source.images[mark.page]
-            let area = SheetCrop.closeUp(of: mark, among: source.marks(onPage: mark.page), width: closeWidth)
-            let widest = Raster.margin + SheetCrop.sharpPoints(area: area, pixels: image.pixelWidth)
-            SheetPage(image: image, marks: [mark], area: area, showsSigns: false, fades: true, answerLeft: 2 * mark.x - mark.xEnd,
-                      solved: [mark.task: answer], solveStep: step, answerScale: 0.92)
-                // Ein kleines Foto steht lieber kleiner da als weich.
-                .frame(maxWidth: widest)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // Ohne Zeichen am Rand: Die Schrift beginnt am normalen Seitenrand.
-                .padding(.leading, Raster.side - Raster.margin)
+            let marks = source.marks(onPage: mark.page)
+            // Scharf auch auf dem breitesten iPhone (440 Punkte).
+            let parts = SheetCrop.equation(of: mark, among: marks, left: SheetImages.leftEdge(image, marks: marks), answer: answer,
+                                           minWidth: SheetCrop.sharpWidth(pixels: image.pixelWidth, points: 440))
+            VStack(spacing: 0) {
+                if let sum = parts.sum {
+                    SheetPage(image: image, marks: [], area: sum, showsSigns: false, fades: true, bleeds: true)
+                }
+                SheetPage(image: image, marks: [mark], area: parts.answer, showsSigns: false, fades: true,
+                          answerLeft: parts.sum == nil ? nil : 2 * mark.x - mark.xEnd,
+                          solved: [mark.task: answer], solveStep: step, bleeds: true, answerScale: 0.92)
+            }
+            // Ohne Zeichen am Rand: Das Papier reicht von Rand zu Rand.
+            .padding(.leading, -Raster.margin)
         }
     }
 }
@@ -1162,7 +1190,8 @@ enum WordFinder {
         guard let source = image.cgImage, image.imageOrientation == .up else { return [] }
         return await withCheckedContinuation { (continuation: CheckedContinuation<[PhotoMark], Never>) in
             DispatchQueue.global(qos: .userInitiated).async {
-                continuation.resume(returning: marks(lines: read(source), review: review, page: page))
+                let found = marks(lines: read(source), review: review, page: page)
+                continuation.resume(returning: snapped(found, in: image))
             }
         }
     }
@@ -1207,6 +1236,68 @@ enum WordFinder {
                                     kind: .cross, order: result.count))
         }
         return result
+    }
+
+    /// Die Texterkennung trifft Wortgrenzen nur ungefähr. Hier rücken beide Ränder an die Tinte des Worts, gemessen an den Lücken
+    /// daneben auf dem Foto selbst.
+    static func snapped(_ marks: [PhotoMark], in image: UIImage) -> [PhotoMark] {
+        guard !marks.isEmpty, let pixels = InkEdge.gray(image, width: snapWidth) else { return marks }
+        let height = pixels.count / snapWidth
+        return marks.map { mark in
+            // Nur die Mitte der Zeile: Unterlängen der Nachbarn und die Linien des Hefts zählen nicht.
+            let top = max(Int((mark.y - 0.011) * Double(height)), 0)
+            let bottom = min(Int((mark.y + 0.011) * Double(height)), height)
+            guard bottom - top > 4 else { return mark }
+            let slice = pixels[(top * snapWidth)..<(bottom * snapWidth)].sorted()
+            let paper = Double(slice[Int(Double(slice.count - 1) * 0.9)])
+            let limit = paper * 0.72
+            var ink = [Bool](repeating: false, count: snapWidth)
+            for row in top..<bottom {
+                for x in 0..<snapWidth where Double(pixels[row * snapWidth + x]) < limit { ink[x] = true }
+            }
+            let word = edges(from: 2 * mark.x - mark.xEnd, to: mark.xEnd, ink: ink)
+            guard word.to > word.from else { return mark }
+            return PhotoMark(task: mark.task, page: mark.page, x: (word.from + word.to) / 2, xEnd: word.to, y: mark.y,
+                             kind: mark.kind, order: mark.order, snug: true)
+        }
+    }
+
+    private static let snapWidth = 960
+
+    /// Beide Ränder eines Worts, an der breitesten Lücke in ihrer Nähe ausgerichtet; ohne Lücke bleiben sie, wo sie waren.
+    /// `ink`: je Spalte, ob dort Tinte ist. Ein Rand, der schon in der Lücke liegt, rückt höchstens bis zu ihrer Mitte.
+    static func edges(from: Double, to: Double, ink: [Bool]) -> (from: Double, to: Double) {
+        let count = Double(ink.count)
+        guard count > 0 else { return (from: from, to: to) }
+        let reach = 0.012 * count
+        var gaps: [(start: Double, end: Double)] = []
+        var start: Int?
+        for x in 0...ink.count {
+            let isInk = x == ink.count || ink[x]
+            if !isInk {
+                if start == nil { start = x }
+            } else if let first = start {
+                if Double(x - first) >= 0.004 * count { gaps.append((start: Double(first), end: Double(x))) }
+                start = nil
+            }
+        }
+        func gap(near edge: Double) -> (start: Double, end: Double)? {
+            func seen(_ gap: (start: Double, end: Double)) -> Double { min(gap.end, edge + reach) - max(gap.start, edge - reach) }
+            return gaps.filter { seen($0) > 0 }.max { seen($0) < seen($1) }
+        }
+        var left = from * count
+        var right = to * count
+        if let hit = gap(near: left) {
+            let middle = (hit.start + hit.end) / 2
+            let inside = left >= hit.start && left <= hit.end
+            left = inside ? max(left, middle) : hit.end
+        }
+        if let hit = gap(near: right) {
+            let middle = (hit.start + hit.end) / 2
+            let inside = right >= hit.start && right <= hit.end
+            right = inside ? min(right, middle) : hit.start
+        }
+        return (from: left / count, to: right / count)
     }
 
     /// Alle Fundstellen als ganzes Wort („go“ nicht in „good“).

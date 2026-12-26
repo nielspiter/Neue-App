@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Heute: das letzte eigene Blatt mit seinen Zeichen, der Stand, EINE wartende Frage mit ihrer Rechnung und ein Hauptknopf dorthin.
+/// Heute: das letzte eigene Blatt mit seinen Zeichen, der Stand, EINE wartende Frage und ein Hauptknopf dorthin.
 /// Das nächste Foto steht still daneben. Ist nichts offen, ist das Foto der Hauptknopf.
 struct HomeView: View {
     @Environment(CoreServices.self) private var core
@@ -195,11 +195,8 @@ struct HomeView: View {
         case .clarify(let index)?:
             Button { Haptics.tick(); thinking = work } label: {
                 MarginRow(.again, vertical: 8) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(HomeView.question(analysis.tasks[index]).keepingSums).sized(20, .semibold).foregroundStyle(Color.ink)
-                            .multilineTextAlignment(.leading).wraps()
-                        if !typeSize.isLarge { SumPrompt(task: analysis.tasks[index]) }
-                    }
+                    Text(HomeView.question(analysis.tasks[index]).keepingSums).sized(20, .semibold).foregroundStyle(Color.ink)
+                        .multilineTextAlignment(.leading).wraps()
                 }
                 .contentShape(Rectangle())
             }
@@ -329,25 +326,6 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
             }
-        }
-    }
-}
-
-/// Die Rechnung zur wartenden Frage mit leerem Feld. Antippen öffnet die Denkfrage; dort ist das Feld gleich zum Schreiben bereit.
-/// Ohne Rechnung, die Margino selbst nachrechnen kann, steht hier nichts.
-private struct SumPrompt: View {
-    let task: TaskResult
-
-    var body: some View {
-        if AnswerCheck.expected(for: task) != nil {
-            HStack(spacing: 12) {
-                Text(task.question.keepingSums).sized(34, .light).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.5)
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Color.ink, lineWidth: 2)
-                    .frame(width: 104, height: 56)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("think.field.a11y", task.question))
         }
     }
 }

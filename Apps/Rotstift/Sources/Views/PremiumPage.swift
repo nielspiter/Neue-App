@@ -138,34 +138,45 @@ struct PremiumPage: View {
     }
 
     private func largeLayout(_ plans: [PremiumPlan], _ selected: PremiumPlan?) -> some View {
-        ScrollView {
+        GeometryReader { geo in
+            ScrollView { largeContent(plans, selected, visible: geo.size.height) }
+                .scrollIndicatorsFlash(onAppear: true)
+                .defaultScrollAnchor(ScreenshotSupport.showsEnd ? .bottom : nil)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { largeFoot(selected) }
+    }
+
+    /// `visible`: Höhe über dem festen Fuß. Titel und Preise füllen sie ganz; so schneidet der Fuß beim Öffnen keine Zeile an.
+    private func largeContent(_ plans: [PremiumPlan], _ selected: PremiumPlan?, visible: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 20) {
                 title
                 planList(plans, selected).padding(.horizontal, Raster.side)
-                offer
-                if let example = PayExample.shown(own?.analysis) { ladder(example) }
-                VStack(alignment: .leading, spacing: 18) {
-                    small(selected)
-                    links
-                }
-                .padding(.horizontal, Raster.side)
             }
-            .padding(.top, 12)
-            .padding(.bottom, 16)
-        }
-        .defaultScrollAnchor(ScreenshotSupport.showsEnd ? .bottom : nil)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(alignment: .leading, spacing: 10) {
-                charge(selected)
-                buyButton(selected)
+            .frame(minHeight: max(visible - 12, 0), alignment: .top)
+            offer
+            if let example = PayExample.shown(own?.analysis) { ladder(example) }
+            VStack(alignment: .leading, spacing: 18) {
+                small(selected)
+                links
             }
-            // Abbuchung und Knopf bleiben stehen, aber so groß, dass darüber beide Preise zu sehen sind.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.horizontal, Raster.side)
-            .padding(.vertical, 12)
-            .background(Color.ground)
-            .overlay(alignment: .top) { HairLine() }
         }
+        .padding(.top, 12)
+        .padding(.bottom, 16)
+    }
+
+    private func largeFoot(_ selected: PremiumPlan?) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            charge(selected)
+            buyButton(selected)
+        }
+        // Abbuchung und Knopf bleiben stehen, aber so groß, dass darüber beide Preise zu sehen sind.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, Raster.side)
+        .padding(.vertical, 12)
+        .background(Color.ground)
+        .overlay(alignment: .top) { HairLine() }
     }
 
     // MARK: Teile

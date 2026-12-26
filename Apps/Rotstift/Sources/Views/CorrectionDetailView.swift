@@ -23,8 +23,6 @@ struct CorrectionDetailView: View {
     /// „Frag nach“ aus der Mappe läuft (Rotstift-P3).
     @State private var asking = false
     @State private var askError: String?
-    /// Übungen, bevor sie an der Reihe sind: zugeklappt, damit oben nur EIN nächster Schritt steht.
-    @State private var showPractice = false
     /// Punkte, Lösungen, Foto und Abschrift: erst auf Tippen, damit oben nur die Nachbereitung steht.
     @State private var showParents = false
     /// Aus nur in dem Moment, in dem gerade alles geschafft wurde: Dann kommt die Fläche mit einer kleinen Bewegung dazu.
@@ -163,12 +161,13 @@ struct CorrectionDetailView: View {
         if showParents {
             more(analysis, source: source, done: done)
         }
-        disclaimer
+        if !done { disclaimer }
     }
 
     /// Alles, was Eltern oder Lehrkräfte nachschlagen.
     @ViewBuilder private func more(_ analysis: CorrectionAnalysis, source: SheetSource, done: Bool) -> some View {
         if done { MarginRow(vertical: 6) { thenLine(analysis) } }
+        if !done { earlyPractice(analysis) }
         if let review = analysis.shownTextReview, done { TextReviewCard(review: review).id("text") }
         if !analysis.isOpenWork { tasks(analysis, source: source).id("tasks") }
         if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
@@ -177,19 +176,35 @@ struct CorrectionDetailView: View {
         ask(analysis)
         goalRow
         closing(analysis)
+        if done { disclaimer }
     }
 
-    /// Eine Zeile für alles, was Eltern nachschlagen. Warten geschätzte Punkte, steht das schon hier.
+    /// Üben ist noch nicht an der Reihe: Die Aufgaben lassen sich hier trotzdem schon ansehen und abhaken.
+    @ViewBuilder private func earlyPractice(_ analysis: CorrectionAnalysis) -> some View {
+        let next = FollowUp.nextStep(correction)
+        if (next == .discuss || next == .understand) && !analysis.practice.isEmpty {
+            MarginRow(vertical: 6) { BlockTitle(stepTitle(.practice)) }
+            practiceCards(analysis)
+        }
+    }
+
+    /// Eine Zeile für alles, was Eltern nachschlagen. Warten geschätzte Punkte, steht das schon hier. Ist alles geschafft, ist sie
+    /// leise und nennt auch den Hinweis zur KI; sein ganzer Satz steht darunter, sobald sie offen ist.
     private func moreRow(_ analysis: CorrectionAnalysis, done: Bool) -> some View {
         let estimated = !done && analysis.gradeHold == .estimatedPoints
+        let detail = done ? T("detail.more.ai") : estimated ? T("hold.points.row") : T("parents.detail")
         return MarginRow(vertical: 14) {
             Button {
                 withAnimation(.easeOut(duration: 0.22)) { showParents.toggle() }
             } label: {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(T("parents.title")).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
-                        Text(estimated ? T("hold.points.row") : T("parents.detail")).sized(15).foregroundStyle(Color.subtleText).wraps()
+                        if done {
+                            Text(T("detail.more.parents")).sized(15).foregroundStyle(Color.subtleText).wraps()
+                        } else {
+                            Text(T("parents.title")).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
+                        }
+                        Text(detail).sized(done ? 13 : 15).foregroundStyle(Color.subtleText).wraps()
                     }
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -352,19 +367,18 @@ struct CorrectionDetailView: View {
 
     // MARK: Nachbereitung
 
-    /// In der Reihenfolge 1 bis 4: klein mit Haken, was erledigt ist, dann der nächste Schritt groß mit dem einzigen schwarzen
-    /// Knopf der Seite, darunter klein, was noch kommt. So steht nie eine einzelne „2“ ohne Schritt 1 da.
+    /// Nur der nächste Schritt, mit dem einzigen schwarzen Knopf der Seite. Die übrigen stecken in „Schritt 2 von 4“.
     @ViewBuilder private func steps(_ analysis: CorrectionAnalysis, proxy: ScrollViewProxy) -> some View {
         let next = FollowUp.nextStep(correction)
-        ForEach(FollowUp.doneSteps(correction), id: \.self) { step in quietStep(step, analysis: analysis) }
         if let next { currentStep(next, analysis: analysis, proxy: proxy) }
         if (next == .practice || next == .repeatLater) && !analysis.practice.isEmpty { practice(analysis) }
-        ForEach(FollowUp.laterSteps(correction), id: \.self) { step in quietStep(step, analysis: analysis) }
     }
 
     private func currentStep(_ step: FollowUpStep, analysis: CorrectionAnalysis, proxy: ScrollViewProxy) -> some View {
-        MarginRow(.label("\(step.rawValue + 1)", current: true), vertical: 10) {
+        MarginRow(vertical: 10) {
             VStack(alignment: .leading, spacing: 4) {
+                Text(T("follow.position", step.rawValue + 1, FollowUpStep.allCases.count))
+                    .sized(15).foregroundStyle(Color.subtleText).wraps()
                 BlockTitle(stepTitle(step))
                 Text(stepDetail(step, analysis)).sized(15).foregroundStyle(Color.subtleText).wraps()
                 if let label = stepButton(step) {
@@ -375,33 +389,6 @@ struct CorrectionDetailView: View {
             }
         }
         .accessibilityElement(children: .contain)
-    }
-
-    /// Erledigt oder später: eine kleine Zeile. Die Übungen lassen sich dort schon vorher aufklappen.
-    @ViewBuilder private func quietStep(_ step: FollowUpStep, analysis: CorrectionAnalysis) -> some View {
-        let done = FollowUp.isDone(step, correction)
-        let name = Text(stepTitle(step)).sized(15).foregroundStyle(Color.subtleText).wraps()
-        let sign: MarginSign = done ? .stepDone : .label("\(step.rawValue + 1)", current: false)
-        if step == .practice && !done && !analysis.practice.isEmpty {
-            MarginRow(sign, vertical: 0, signOffset: 12, quiet: true) {
-                Button {
-                    withAnimation(.easeOut(duration: 0.22)) { showPractice.toggle() }
-                } label: {
-                    HStack(spacing: 10) {
-                        name.frame(maxWidth: .infinity, alignment: .leading)
-                        RowChevron(name: "chevron.down", flipped: showPractice)
-                    }
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(showPractice ? T("a11y.collapse") : T("a11y.expand"))
-            }
-            if showPractice { practiceCards(analysis) }
-        } else {
-            MarginRow(sign, vertical: 8, quiet: true) { name }
-                .accessibilityElement(children: .combine)
-        }
     }
 
     private var repeatDue: Bool { Date.now >= FollowUp.repeatDate(for: correction) }

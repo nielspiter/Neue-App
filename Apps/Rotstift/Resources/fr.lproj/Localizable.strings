@@ -528,3 +528,6 @@
 "pay.days.none" = "sans jours gratuits";
 "parents.title" = "Pour les parents";
 "parents.detail" = "Points, solutions, photo et transcription";
+"follow.position" = "Étape %d sur %d";
+"detail.more.parents" = "Plus pour les parents";
+"detail.more.ai" = "Avec une note sur l’IA : proposition, sans garantie";
