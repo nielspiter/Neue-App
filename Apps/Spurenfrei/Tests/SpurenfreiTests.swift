@@ -529,7 +529,8 @@ final class SpurenfreiTests: XCTestCase {
         var coconut = analysis
         coconut.ingredients = [Ingredient(text: "coconut milk", translation: ""), Ingredient(text: "whole milk powder", translation: "")]
         let milk = LabelMarking.make(coconut, profile: AllergyProfile(allergens: [.milk]), translated: false)
-        XCTAssertEqual(milk.ingredients.map(\.status), [nil, nil, .contains, nil, nil])
+        // Wörter: coconut · milk · whole · milk · powder – markiert wird das „milk“ im Vollmilchpulver.
+        XCTAssertEqual(milk.ingredients.map(\.status), [nil, nil, nil, .contains, nil])
         // Treffer nur über die Übersetzung: die ganze Zutat wird markiert.
         var italian = analysis
         italian.ingredients = [Ingredient(text: "Latte scremato", translation: "Magermilch")]
