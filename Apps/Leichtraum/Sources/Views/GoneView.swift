@@ -124,7 +124,8 @@ private struct GoneTile: View {
             ItemPicture(item: item, space: space, side: 96)
             Text(item.name).font(.subheadline).foregroundStyle(Style.ink)
                 .multilineTextAlignment(.center)
-                .lineLimit(3)
+                // Ein einzelnes langes Wort wird etwas kleiner statt getrennt („Schraubenzie-her“).
+                .lineLimit(item.name.contains(" ") ? 3 : 1)
                 .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
