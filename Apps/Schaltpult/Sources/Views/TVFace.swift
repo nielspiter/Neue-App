@@ -32,7 +32,7 @@ struct TVFace: View {
 
     var body: some View {
         TVDrawing(size: size, line: isWide ? 3 : (scheme == .dark ? 2 : 2.5), color: link == .ready && !isDark ? Palette.tvEdge : Palette.sub) {
-            content.padding(.horizontal, 5)
+            content.padding(.horizontal, Self.air)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background { screen.clipShape(RoundedRectangle(cornerRadius: size.height * 0.19, style: .continuous)) }
         }
@@ -41,6 +41,9 @@ struct TVFace: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(words)
     }
+
+    /// Seitlicher Rand der Wörter. Was den ganzen Bildschirm braucht, nimmt ihn zurück: Sonst ragte die Farbe über den Rahmen.
+    private static let air: CGFloat = 5
 
     /// Groß als Bühne (Apps): Namen stehen in einer Zeile.
     private var isWide: Bool { size.width >= 200 }
@@ -112,13 +115,13 @@ struct TVFace: View {
         switch e {
         case .volume(let v):
             if v.muted { Image(systemName: "speaker.slash").font(.system(size: echo * 0.85, weight: .semibold)).foregroundStyle(ink) } else {
-                LevelText(share: v.share, size: size, animates: !still) { word("\(v.level)", $0) }
+                LevelText(share: v.share, size: size, animates: !still) { word("\(v.level)", $0) }.padding(.horizontal, -Self.air)
             }
         case .text(let s): word(s).opacity(incoming ? 0 : 1)
         case .arrow(let key): arrow(key)
         case .off: tubeView(T("key.power"))
         case .on: tubeView(T("key.powerOn"))
-        case .station(let from, let to, let up): StationSlide(size: size, up: up, way: way) { word($0 ? to : from) }
+        case .station(let from, let to, let up): StationSlide(size: size, up: up, way: way) { word($0 ? to : from) }.padding(.horizontal, -Self.air)
         }
     }
 

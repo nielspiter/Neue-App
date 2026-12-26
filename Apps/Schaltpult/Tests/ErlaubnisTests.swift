@@ -476,11 +476,31 @@ final class Runde12MasseTests: XCTestCase {
                     }
                 }
                 // „Sender ändern“ ganz, wo es passt, sonst „Ändern“; nie abgeschnitten und nie auf dem Fernseher.
-                let platz = l.small ? l.width - l.tv.maxX - 30 : 140, size: CGFloat = large ? 19 : 17
+                let platz = TafelEdit.room(l), size: CGFloat = large ? 19 : 17
                 let wort = TafelEdit.title(t("tafel.edit"), short: t("tafel.edit.short"), size: size, width: platz)
                 XCTAssertLessThanOrEqual(Fit.width(wort, size), platz + 0.5, "\(code) \(w) „\(wort)“")
                 for k in ["common.done", "tafel.lock.how"] { XCTAssertLessThanOrEqual(Fit.width(t(k), Fit.size([t(k)], in: platz, size, least: 0.65)), platz + 0.5, "\(code) \(k)") }
             } }
+        }
+    }
+
+    /// Farbe und Namen bleiben im Rahmen des Fernsehers, auch wenn sie den ganzen Bildschirm füllen.
+    func testNichtsRagtUeberDenRahmen() throws {
+        let s = TVStore(defaults: eigene())
+        s.add(TVDevice(name: "Beispiel", brand: .demo, host: "demo"))
+        for e in [TVStore.Echo.volume(TVVolume(level: 100, max: 100)), .volume(TVVolume(level: 50, max: 100)), .station(from: "ARD", to: "ZDF", up: true), .text("ARD")] {
+            s.show(e, .channel)
+            if case .volume = e { s.show(e, .tone) }
+            let bild = ImageRenderer(content: TVFace(size: CGSize(width: 125, height: 96), echo: 40, mark: 34).environment(s).padding(20))
+            bild.scale = 1
+            let cg = try XCTUnwrap(bild.cgImage)
+            let c = try XCTUnwrap(CGContext(data: nil, width: cg.width, height: cg.height, bitsPerComponent: 8, bytesPerRow: cg.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            c.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+            let punkte = try XCTUnwrap(c.data).assumingMemoryBound(to: UInt8.self), zeile = (cg.height / 2 + 20) * cg.width * 4
+            let deckt = { (x: Int) -> UInt8 in punkte[zeile + x * 4 + 3] }
+            XCTAssertEqual(cg.width, 165)
+            for x in [16, 17, 147, 148] { XCTAssertEqual(deckt(x), 0, "\(e) bei \(x)") }
+            for x in [24, 140] { XCTAssertGreaterThan(deckt(x), 200, "\(e): der Schirm ist gefüllt") }
         }
     }
 
