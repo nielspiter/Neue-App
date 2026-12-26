@@ -78,7 +78,7 @@ struct LogbookView: View {
                     .accessibilityIdentifier("logYear")
                 }
             }
-            Text(flown.isEmpty ? T("log.empty.sub") : T("log.summary", stats.flights, "\(stats.minutes / 60)\u{00A0}h")).schrift(.t15).foregroundStyle(Palette.muted)
+            Text(flown.isEmpty ? T("log.empty.sub") : T(stats.flights == 1 ? "log.summary.one" : "log.summary", stats.flights, "\(stats.minutes / 60)\u{00A0}h")).schrift(.t15).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

@@ -553,7 +553,7 @@ enum RouteTrace {
 /// Maße des Jahresbilds im Logbuch: Alle Flüge starten an derselben Schwelle, die Weite des Bogens sind seine Kilometer. Der weiteste nutzt die
 /// ganze Breite, dahinter steht noch das Flugzeug.
 struct LogArcs: Equatable {
-    /// Weite je Flug, der neueste zuerst.
+    /// Weiten der Bögen, der neueste Flug zuerst. Fast gleich weite Flüge teilen sich einen Bogen, sonst würde es links nur dunkel.
     let spans: [CGFloat]
     /// Breite einer Zeile zwischen den Rändern.
     let width: CGFloat
@@ -561,19 +561,22 @@ struct LogArcs: Equatable {
     static let height: CGFloat = 140, plane: CGFloat = 26, keys: CGFloat = 16
     /// Kein Bogen ist kürzer, damit auch neben einem Langstreckenflug jeder zu sehen ist.
     static let least: CGFloat = 28
-    /// Ab so vielen Flügen werden die Linien dünner.
-    static let many = 13
+    static let apart: CGFloat = 5
 
     init(kms: [Double], width: CGFloat) {
         self.width = width
         let room = max(Self.least, width - Self.keys - 6 - Self.plane - 6), longest = kms.max() ?? 0
-        spans = kms.map { longest > 0 ? max(Self.least, room * CGFloat($0 / longest)) : room }
+        var found: [CGFloat] = []
+        for km in kms {
+            let span = longest > 0 ? max(Self.least, room * CGFloat(km / longest)) : room
+            if !found.contains(where: { abs($0 - span) < Self.apart }) { found.append(span) }
+        }
+        spans = found
     }
 
     /// Linkes Ende aller Bögen und die Mittellinie der Bahn, auf der sie stehen.
     var start: CGFloat { Self.keys + 6 }
     var ground: CGFloat { Self.height - Self.plane / 2 - 2 }
-    var line: CGFloat { spans.count >= Self.many ? 1.5 : 2.5 }
 
     /// Höhe des Scheitels: ein flacher Bogen, der nie über das Bild hinausragt.
     func rise(_ span: CGFloat) -> CGFloat { min(ground - 4, span * 0.36) }
@@ -607,8 +610,10 @@ struct LogRunway: View {
                     return
                 }
                 for span in arcs.spans.dropFirst().reversed() {
-                    ctx.stroke(arcs.arc(span), with: .color(Palette.ink.opacity(0.35)), style: StrokeStyle(lineWidth: arcs.line, lineCap: .round))
+                    ctx.stroke(arcs.arc(span), with: .color(Palette.ink.opacity(0.35)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 }
+                // Auf der Bahn steht hinter dem Flugzeug kein fremder Bogen.
+                ctx.fill(Path(CGRect(x: arcs.start + newest + 2, y: arcs.ground - 11.5, width: LogArcs.plane + 8, height: 23)), with: .color(Palette.paper))
                 ctx.stroke(arcs.arc(newest), with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
             }
             .frame(width: geo.size.width + 2 * Layoutmass.edge)

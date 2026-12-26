@@ -92,6 +92,7 @@
 "log.all" = "All years";
 "log.change" = "Year";
 "log.summary" = "%d flights · %@ in the air";
+"log.summary.one" = "%d flight · %@ in the air";
 "log.earth" = "Once around the Earth";
 "log.earthLeft" = "%@ km to go";
 "log.earthDone" = "done +%@ km";

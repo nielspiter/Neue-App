@@ -216,6 +216,7 @@ struct ConnectionStrip: View {
 
     @ViewBuilder private var ends: some View {
         let from = Self.arrivalLabel(first, next: next.departure, in: zone), to = Self.nextLabel(next, after: first.arrival, in: zone)
+        let short = Self.nextLabel(next, after: first.arrival, in: zone, short: true)
         if big {
             VStack(alignment: .leading, spacing: 0) {
                 Text(from + " " + arrives).schrift(.t15).foregroundStyle(Palette.ink).accessibilityHidden(true)
@@ -231,12 +232,8 @@ struct ConnectionStrip: View {
             // Bei zu kurzer Zeit zählt nur Ankunft und Abflug; der Richtwert steht dann im Blatt.
             let shows = connection.buffer == .planned
             ViewThatFits(in: .horizontal) {
-                CutCaptions(ratio: CGFloat(connection.gapMinutes) / CGFloat(connection.needMinutes)) {
-                    moment(arrives, from, .leading).accessibilityHidden(true)
-                    link { moment(leaves, to, .trailing, arrow: true) }
-                    if shows { moment(guide, T("conn.guide"), .trailing, color: Palette.muted).accessibilityHidden(true) }
-                }
-                .padding(.top, 4)
+                underCut(from, to, shows)
+                underCut(from, short, shows)
                 VStack(alignment: .leading, spacing: 2) {
                     pair(from, arrives, Palette.ink).accessibilityHidden(true)
                     link { HStack(spacing: 6) { pair(T("detail.departure"), leaves, Palette.ink); Arrow() } }
@@ -247,10 +244,20 @@ struct ConnectionStrip: View {
         } else {
             ViewThatFits(in: .horizontal) {
                 bothEnds(from, to)
-                bothEnds(from, Self.nextLabel(next, after: first.arrival, in: zone, short: true))
+                bothEnds(from, short)
             }
             .padding(.top, 8)
         }
+    }
+
+    /// Ankunft links, der Abflug unter dem Strich im Balken, dahinter der Richtwert, wenn er zählt.
+    private func underCut(_ from: String, _ to: String, _ shows: Bool) -> some View {
+        CutCaptions(ratio: CGFloat(connection.gapMinutes) / CGFloat(connection.needMinutes)) {
+            moment(arrives, from, .leading).accessibilityHidden(true)
+            link { moment(leaves, to, .trailing, arrow: true) }
+            if shows { moment(guide, T("conn.guide"), .trailing, color: Palette.muted).accessibilityHidden(true) }
+        }
+        .padding(.top, 4)
     }
 
     private func bothEnds(_ from: String, _ to: String) -> some View {
