@@ -9,6 +9,7 @@ struct AllergyCardScreen: View {
     @AppStorage(Keys.cardLanguage) private var languageCode = CardLanguage.deviceDefault.code
     private let household = HouseholdState()
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var fullScreen = false
     @State private var reading = false
     @State private var choosing = false
@@ -53,7 +54,8 @@ struct AllergyCardScreen: View {
 
     private func card(_ profile: AllergyProfile, name: String?) -> some View {
         Page {
-            CardContent(profile: profile, name: name, language: language)
+            // Kompakt, damit auch die englische Zeile ganz über den Knöpfen steht.
+            CardContent(profile: profile, name: name, language: language, compact: true)
             VStack(alignment: .leading, spacing: 14) {
                 HairLine()
                 Text(T("card.intro")).font(.subheadline).foregroundStyle(Palette.soft)
@@ -67,13 +69,24 @@ struct AllergyCardScreen: View {
             .padding(.horizontal, sideMargin)
             .padding(.top, 8)
         } actions: {
-            LanguageMenu()
-            Button {
-                fullScreen = true
-                Achievements.noteCardShown(context: context, badges: badges)
-            } label: { Text(T("card.face")) }
-            .buttonStyle(.ink)
+            if typeSize.isAccessibilitySize {
+                LanguageMenu()
+                faceButton
+            } else {
+                HStack(spacing: 10) {
+                    LanguageMenu().frame(width: 120)
+                    faceButton
+                }
+            }
         }
+    }
+
+    private var faceButton: some View {
+        Button {
+            fullScreen = true
+            Achievements.noteCardShown(context: context, badges: badges)
+        } label: { Text(T("card.face")) }
+        .buttonStyle(.ink)
     }
 }
 
@@ -114,15 +127,25 @@ struct CardContent: View {
     /// Name, wenn die Karte nicht für einen selbst ist (z. B. für das Kind).
     let name: String?
     let language: CardLanguage
+    /// Etwas dichter, wenn die Karte sonst nicht ganz ins Bild passt. Der Wortlaut ist derselbe.
+    var compact = false
 
     /// Viele Einträge werden kleiner, aber nie kleiner als 24 pt: Das Personal liest mit Abstand.
-    private var size: CGFloat { profile.count <= 4 ? 38 : (profile.count <= 7 ? 30 : 24) }
+    private var size: CGFloat {
+        if profile.count > 7 { return 24 }
+        if profile.count > 4 { return compact ? 26 : 30 }
+        return compact ? 32 : 38
+    }
+
+    private var edge: Crumbs.Recipe {
+        compact ? Crumbs.Recipe(fall: 32, seed: 13, cell: 8, keep: 0.8, drop: 6) : Crumbs.Recipe(fall: 46, seed: 13, cell: 9, keep: 0.8, drop: 8)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
                 if let name { Big(name, 28) }
-                Text(language.opening(for: profile.severity)).font(.title3.weight(.semibold)).padding(.bottom, 10)
+                Text(language.opening(for: profile.severity)).font(.title3.weight(.semibold)).padding(.bottom, compact ? 6 : 10)
                 ForEach(profile.allergens) { allergen in
                     let label = language.parts(for: allergen)
                     Big(label.name, size)
@@ -132,10 +155,10 @@ struct CardContent: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, sideMargin)
-            .padding(.top, 12)
-            .padding(.bottom, 18)
+            .padding(.top, compact ? 8 : 12)
+            .padding(.bottom, compact ? 12 : 18)
             .berryPlane()
-            CrumbleEdge(recipe: Crumbs.Recipe(fall: 46, seed: 13, cell: 9, keep: 0.8, drop: 8))
+            CrumbleEdge(recipe: edge)
             VStack(alignment: .leading, spacing: 10) {
                 if profile.severity.tracesMatter { Text(language.severe).font(.body.weight(.semibold)) }
                 Text(language.ask).font(.subheadline)
@@ -153,6 +176,22 @@ struct CardContent: View {
     }
 }
 
+/// Wo auf dem ganzen Bildschirm Kartentext stehen darf: immer unter der Kameraaussparung und über dem unteren Rand.
+/// Der Abstand ist nie null. Berührt eine Rollfläche den Sicherheitsrand, zeichnet das System sie sonst bis unter die Kamera weiter.
+struct CardRoom: Equatable {
+    /// Höhe des ganzen Bildschirms mit beiden Rändern.
+    let screen: CGFloat
+    let safeTop: CGFloat
+    let safeBottom: CGFloat
+
+    static let gapTop: CGFloat = 12
+    static let gapBottom: CGFloat = 4
+
+    var top: CGFloat { safeTop + Self.gapTop }
+    var bottom: CGFloat { screen - safeBottom - Self.gapBottom }
+    var height: CGFloat { max(0, bottom - top) }
+}
+
 /// Die Karte für den Tisch: Sie steht für das Gegenüber richtig herum. Der Bildschirm wird hell und geht nicht aus.
 struct FullCardView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -168,29 +207,12 @@ struct FullCardView: View {
     private var language: CardLanguage { CardLanguage.find(languageCode) ?? .english }
 
     var body: some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                // Größte Schrift: Karte und Knöpfe rollen zusammen.
-                ScrollView {
-                    VStack(spacing: 24) {
-                        turned
-                        controls
-                    }
-                }
-            } else {
-                VStack(spacing: 0) {
-                    GeometryReader { geo in
-                        ScrollView {
-                            turned.frame(minHeight: geo.size.height, alignment: facing ? .bottom : .top)
-                        }
-                        .scrollBounceBehavior(.basedOnSize)
-                        // Für das Gegenüber beginnt die Karte an unserer Unterkante.
-                        .defaultScrollAnchor(facing ? .bottom : .top)
-                        .id(facing)
-                    }
-                    controls
-                }
-            }
+        GeometryReader { geo in
+            let safe = geo.safeAreaInsets
+            let room = CardRoom(screen: geo.size.height + safe.top + safe.bottom, safeTop: safe.top, safeBottom: safe.bottom)
+            cardAndControls
+                .frame(width: geo.size.width, height: room.height)
+                .padding(.top, room.top - safe.top)
         }
         .background(Palette.page.ignoresSafeArea())
         .foregroundStyle(Palette.ink)
@@ -202,8 +224,50 @@ struct FullCardView: View {
         .onDisappear(perform: restoreScreen)
     }
 
-    private var turned: some View {
-        CardContent(profile: profile, name: name, language: language)
+    @ViewBuilder
+    private var cardAndControls: some View {
+        if typeSize.isAccessibilitySize {
+            // Größte Schrift: Karte und Knöpfe rollen zusammen.
+            ScrollView {
+                VStack(spacing: 24) {
+                    turned(compact: false)
+                    controls
+                }
+            }
+        } else {
+            VStack(spacing: 0) {
+                // Passt die Karte nicht ganz, wird sie erst dichter gesetzt und rollt erst dann.
+                ViewThatFits(in: .vertical) {
+                    turned(compact: false).frame(maxHeight: .infinity, alignment: nearEdge)
+                    turned(compact: true).frame(maxHeight: .infinity, alignment: nearEdge)
+                    rolling
+                }
+                .frame(maxHeight: .infinity)
+                controls
+            }
+        }
+    }
+
+    /// Für das Gegenüber beginnt die Karte an unserer Unterkante.
+    private var nearEdge: Alignment { facing ? .bottom : .top }
+
+    /// Sehr viele Einträge: Die Karte rollt. Der weiche Rand zeigt, dass es weitergeht, und liegt am Ende neben dem Text.
+    private var rolling: some View {
+        ScrollView {
+            turned(compact: true).padding(facing ? .top : .bottom, 20)
+        }
+        .defaultScrollAnchor(facing ? .bottom : .top)
+        .scrollIndicatorsFlash(onAppear: true)
+        .id(facing)
+        .overlay(alignment: facing ? .top : .bottom) {
+            LinearGradient(colors: [Palette.page, Palette.page.opacity(0)], startPoint: facing ? .top : .bottom, endPoint: facing ? .bottom : .top)
+                .frame(height: 20)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private func turned(compact: Bool) -> some View {
+        CardContent(profile: profile, name: name, language: language, compact: compact)
             // Die Fläche ist nach oben verlängert und darf nicht über die Karte hinausreichen.
             .clipped()
             .rotationEffect(.degrees(facing ? 180 : 0))
@@ -219,19 +283,25 @@ struct FullCardView: View {
             if typeSize.isAccessibilitySize {
                 LanguageMenu()
                 turnButton
+                doneButton
             } else {
+                // Eine Reihe: So bleibt der Platz der Karte.
                 HStack(spacing: 10) {
                     LanguageMenu()
                     turnButton
+                    doneButton
                 }
             }
-            Button(T("result.done"), action: onClose).buttonStyle(.ink)
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, sideMargin)
         .padding(.top, 14)
-        .padding(.bottom, 12)
+        .padding(.bottom, 8)
         .background(Palette.page)
+    }
+
+    private var doneButton: some View {
+        Button(action: onClose) { Text(T("result.done")).lineLimit(1).minimumScaleFactor(0.7) }.buttonStyle(.ink)
     }
 
     private var turnButton: some View {
@@ -239,7 +309,7 @@ struct FullCardView: View {
             Haptics.tap()
             facing.toggle()
         } label: {
-            Label(T("card.turn"), systemImage: "arrow.triangle.2.circlepath").lineLimit(1).minimumScaleFactor(0.7)
+            Text(T("card.turn")).lineLimit(1).minimumScaleFactor(0.7)
         }
         .buttonStyle(.quiet)
     }

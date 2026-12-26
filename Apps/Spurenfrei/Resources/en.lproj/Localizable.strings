@@ -98,12 +98,13 @@
 
 "home.profile.empty" = "Nothing chosen yet";
 "home.free" = "%d free checks left";
-"home.recheck.title" = "Check %d products again";
 "home.recheck.sub" = "You checked them over three months ago. Recipes change.";
+"home.recheck.one" = "Check %@ again";
+"home.recheck.two" = "Check %1$@ and %2$@ again";
+"home.recheck.more" = "Check %1$@ and %2$d more again";
 "home.last" = "Last checked";
 "home.emergency.title" = "For emergencies";
 "home.emergency.body" = "Carry your emergency medication. In the EU you reach emergency services at 112.";
-"home.recheck.title.one" = "Check 1 product again";
 "home.recheck.sub.one" = "You checked it over three months ago. Recipes change.";
 "home.avoid" = "I avoid";
 "home.scan" = "Photograph ingredients";
@@ -228,11 +229,14 @@
 "report.dishes.rest" = "Nothing recognised";
 "report.dishes.ask" = "“Nothing recognised” doesn’t mean “free from”. Please ask the staff.";
 "report.dish.hits" = "Likely with: %@";
+"report.dish.notes" = "Important before you eat";
 "report.others" = "Other allergens in this product";
 "report.others.hint" = "Not in your profile. Useful when you shop or cook for others.";
 "report.severe" = "With a severe allergy: always carry your emergency medication.";
 "report.disclaimer" = "Spurenfrei reads photos with AI and can make mistakes. No medical advice and no guarantee that anything is free from allergens. The pack is always what counts.";
+"report.disclaimer.dish" = "Spurenfrei reads photos with AI and can make mistakes. No medical advice and no guarantee that anything is free from allergens. What the restaurant tells you is always what counts.";
 "report.ask.source" = "With a severe allergy, always read the label yourself. If in doubt, ask the maker (contact details are on the pack), the staff or your allergy clinic.";
+"report.ask.dish" = "With a severe allergy, always ask yourself what is in the dish. If in doubt, ask the staff, the kitchen or your allergy clinic.";
 "report.wrong" = "Report a mistake";
 "report.matching" = "Matched on your iPhone against the allergen and alias list (EU Regulation 1169/2011, as of %@). Your profile is not sent.";
 "report.correct" = "Correct the read text";
@@ -241,6 +245,7 @@
 "report.read.none" = "Ingredient list not readable";
 "report.readPart" = "This was readable";
 "report.claims" = "Stated on the pack: %@. This is the maker’s claim; you decide.";
+"report.claims.dish" = "Stated by the restaurant: %@. You decide for yourself.";
 "report.new" = "new since %@";
 "report.before" = "before: %@";
 "report.change" = "%1$@: %2$@ before, %3$@ now";
@@ -268,6 +273,7 @@
 "result.searched" = "Searched for";
 "result.restNone" = "Also searched for, not found";
 "result.allFound" = "Found on the pack";
+"result.allFound.photo" = "Found in the photo";
 "result.none.g" = "This is not a guarantee.";
 "result.none.d" = "It only means: these words and their known aliases are not in the list we read.";
 "result.ask.d" = "A photo can’t show what is in the sauce or oil. Ask about everything you avoid before you order.";
@@ -277,6 +283,7 @@
 "result.count.reason" = "%@, with a reason for each match";
 "result.count.compare" = "%@, compare with the pack";
 "result.foot" = "The AI can misread. The pack always counts; with a severe allergy, read it yourself.";
+"result.foot.dish" = "The AI can be wrong. What the staff tell you always counts; with a severe allergy, ask them yourself.";
 "result.next" = "Next pack";
 
 "sample.language" = "en";
@@ -312,7 +319,7 @@
 "scan.extra.back.hint" = "For example the rest of the ingredient list or the “may contain” note.";
 "scan.extra.more" = "One more photo";
 "scan.extra.more.hint" = "For example a second page of the menu.";
-"scan.consent" = "The photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your allergy profile is never sent.";
+"scan.consent" = "Your photo is not used for training, and your allergy profile is never sent.";
 
 "severity.intolerance" = "Intolerance";
 "severity.intolerance.sub" = "Small amounts are usually fine, too much causes discomfort.";
@@ -325,6 +332,7 @@
 "shelf.noMatch" = "No matching checks.";
 "shelf.empty.title" = "No products yet";
 "shelf.empty.body" = "Every check ends up here, so you can see later what you have already checked.";
+"shelf.empty.choose" = "First choose the ingredients you avoid. After that, every check ends up here.";
 "shelf.export" = "Export";
 "shelf.export.header" = "Spurenfrei: checks for %1$@, as of %2$@";
 "shelf.export.footer" = "A reading aid, no guarantee. The label on the pack always takes precedence.";

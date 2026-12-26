@@ -179,6 +179,36 @@ final class PagesTests: XCTestCase {
         XCTAssertFalse(mild.contains(CardLanguage.english.severe))
     }
 
+    /// Kartentext beginnt und endet auf jedem iPhone innerhalb der Sicherheitsränder, nie hinter der Kamera.
+    func testCardTextStaysBetweenTheSafeEdges() {
+        let phones: [(screen: CGFloat, top: CGFloat, bottom: CGFloat)] = [
+            (667, 0, 0), (667, 20, 0), (812, 50, 34), (844, 47, 34), (852, 59, 34), (874, 62, 34), (912, 68, 34), (932, 59, 34), (956, 62, 34)
+        ]
+        for phone in phones {
+            let room = CardRoom(screen: phone.screen, safeTop: phone.top, safeBottom: phone.bottom)
+            // Echt größer: Berührt die Rollfläche den Rand, zeichnet das System sie darunter weiter.
+            XCTAssertGreaterThan(room.top, phone.top, "\(phone)")
+            XCTAssertLessThan(room.bottom, phone.screen - phone.bottom, "\(phone)")
+            XCTAssertEqual(room.top + room.height, room.bottom, accuracy: 0.01, "\(phone)")
+        }
+        XCTAssertEqual(CardRoom(screen: 10, safeTop: 20, safeBottom: 20).height, 0)
+    }
+
+    @MainActor
+    func testBarTextMovesOnlyToTheMargin() {
+        XCTAssertEqual(BarMargin.shift(from: 16), 4)
+        XCTAssertEqual(BarMargin.shift(from: 28), -8)
+        XCTAssertEqual(BarMargin.shift(from: sideMargin), 0)
+        XCTAssertEqual(BarMargin.shift(from: 200), 0)
+    }
+
+    func testRecheckNamesTheProduct() {
+        XCTAssertEqual(ShelfInsights.recheckTitle([]), "")
+        XCTAssertEqual(ShelfInsights.recheckTitle(["Cracker"]), T("home.recheck.one", "Cracker"))
+        XCTAssertEqual(ShelfInsights.recheckTitle(["Cracker", "Pesto"]), T("home.recheck.two", "Cracker", "Pesto"))
+        XCTAssertEqual(ShelfInsights.recheckTitle(["Cracker", "Pesto", "Kekse"]), T("home.recheck.more", "Cracker", 2))
+    }
+
     // MARK: Bezahlseite
 
     func testPlanLineTerms() throws {

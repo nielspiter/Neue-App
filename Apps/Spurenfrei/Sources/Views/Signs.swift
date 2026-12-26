@@ -1,7 +1,8 @@
 import SwiftUI
 
 // Große und kleine Zeichen: Jedes sagt etwas über die Prüfung aus, keines ist Schmuck und keines heißt „sicher“.
-// Fläche = enthält, Krümel = Spuren, Lupe = danach gesucht, Sprechblase = nachfragen, abgerissenes Blatt mit Schraffur = nicht gelesen.
+// Fläche = enthält, Krümel = Spuren. Als Umriss, nie in Beere: ganzes leeres Stück = danach gesucht, Stück mit abgebrochener Ecke = nachfragen,
+// durchgebrochenes Stück mit Schraffur = nicht gelesen.
 
 /// Welches Zeichen zu einer Prüfung gehört. Ein Treffer geht immer vor.
 enum ProductSign: Equatable {
@@ -47,12 +48,16 @@ struct ProductSignView: View {
         case .traces:
             CrumbleEdge(recipe: Crumbs.Recipe(fall: 30, seed: 4, cell: 5, keep: 0.8, drop: 3, loose: 0.25, clampsSides: true))
         case .searched:
-            Lens(side: side, ring: 2, handle: 3.5)
+            outline(.whole)
         case .ask:
-            SpeechBubble(corner: 7, tail: 7).stroke(Palette.ink, style: StrokeStyle(lineWidth: 2, lineJoin: .round)).padding(1)
+            outline(.chipped)
         case .unread:
             MissingLines(height: 8, lineWidth: 1.5, step: 5, spacing: 4)
         }
+    }
+
+    private func outline(_ piece: Fragment.Piece) -> some View {
+        Fragment(piece: piece, unit: 0.42).stroke(Palette.ink, style: StrokeStyle(lineWidth: 2, lineJoin: .round)).padding(1)
     }
 }
 
@@ -79,70 +84,93 @@ struct SeveritySign: View {
     }
 }
 
-/// Lupe: „Danach wurde gesucht.“
-struct Lens: View {
-    let side: CGFloat
-    let ring: CGFloat
-    let handle: CGFloat
-
-    /// Durchmesser des Glases im Verhältnis zur Seite.
-    static let glass: CGFloat = 0.86
-
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            Circle().strokeBorder(Palette.ink, lineWidth: ring).frame(width: side * Self.glass, height: side * Self.glass)
-            Path { path in
-                path.move(to: CGPoint(x: side * 0.75, y: side * 0.75))
-                path.addLine(to: CGPoint(x: side * 0.96, y: side * 0.96))
-            }
-            .stroke(Palette.ink, style: StrokeStyle(lineWidth: handle, lineCap: .round))
-        }
-        .frame(width: side, height: side, alignment: .topLeading)
-        .accessibilityHidden(true)
+/// Umriss eines Bruchstücks der Fläche. Leer und schwarz gezeichnet: Hier steht kein Treffer.
+struct Fragment: Shape {
+    enum Piece {
+        /// Ganzes Stück: „Danach wurde gesucht.“
+        case whole
+        /// Eine Ecke ist abgebrochen und liegt daneben: „Hier fehlt eine Auskunft, danach fragen.“
+        case chipped
+        /// Obere und untere Hälfte eines durchgebrochenen Stücks: „Hier fehlt etwas von der Liste.“
+        case upper, lower
     }
-}
 
-/// Sprechblase mit Spitze unten links: „Danach fragen.“ Die Spitze liegt innerhalb der Höhe.
-struct SpeechBubble: Shape {
-    let corner: CGFloat
-    let tail: CGFloat
+    let piece: Piece
+    /// 1 = groß; kleiner für die Zeichen vor einer Zeile.
+    var unit: CGFloat = 1
+
+    /// So viel Platz braucht die abgebrochene Ecke am unteren Rand.
+    static let chipHeight: CGFloat = 44
+    /// Die Bruchlinie reicht höchstens so weit in jede Hälfte.
+    static let crackDepth: CGFloat = 20
+
+    /// Bruchlinie von links nach rechts: Anteil der Breite und Höhe unter der Oberkante. Beide Hälften teilen sie sich.
+    private static let crack: [(x: CGFloat, y: CGFloat)] = [
+        (0, 6), (0.14, 15), (0.27, 4), (0.45, 17), (0.58, 7), (0.76, 19), (0.88, 8), (1, 13)
+    ]
 
     func path(in rect: CGRect) -> Path {
-        let bottom = rect.maxY - tail
-        let start = rect.minX + corner
         var path = Path()
-        path.move(to: CGPoint(x: start, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - corner, y: rect.minY))
-        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + corner), control: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: bottom - corner))
-        path.addQuadCurve(to: CGPoint(x: rect.maxX - corner, y: bottom), control: CGPoint(x: rect.maxX, y: bottom))
-        path.addLine(to: CGPoint(x: start + tail * 1.9, y: bottom))
-        path.addLine(to: CGPoint(x: start + tail * 0.6, y: rect.maxY))
-        path.addLine(to: CGPoint(x: start + tail * 0.6, y: bottom))
-        path.addLine(to: CGPoint(x: start, y: bottom))
-        path.addQuadCurve(to: CGPoint(x: rect.minX, y: bottom - corner), control: CGPoint(x: rect.minX, y: bottom))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + corner))
-        path.addQuadCurve(to: CGPoint(x: start, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.minY))
-        path.closeSubpath()
+        switch piece {
+        case .whole:
+            add(whole(rect), to: &path)
+        case .chipped:
+            add(chipped(rect), to: &path)
+            add(chip(rect), to: &path)
+        case .upper:
+            let line = crackLine(rect, top: rect.maxY - Self.crackDepth * unit)
+            let top = [CGPoint(x: rect.minX, y: rect.minY + 5 * unit), CGPoint(x: rect.minX + rect.width * 0.6, y: rect.minY),
+                       CGPoint(x: rect.maxX, y: rect.minY + 7 * unit)]
+            add(top + line.reversed(), to: &path)
+        case .lower:
+            let line = crackLine(rect, top: rect.minY)
+            let bottom = [CGPoint(x: rect.maxX, y: rect.maxY - 6 * unit), CGPoint(x: rect.minX + rect.width * 0.4, y: rect.maxY),
+                          CGPoint(x: rect.minX, y: rect.maxY - 4 * unit)]
+            add(line + bottom, to: &path)
+        }
         return path
     }
-}
 
-/// Blatt mit abgerissener Unterkante: „Hier fehlt etwas.“
-struct TornSheet: Shape {
-    func path(in rect: CGRect) -> Path {
-        var dice = Crumbs.Dice(state: 3)
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.maxY - 8))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - 8))
-        var x = rect.maxX - 12
-        while x > rect.minX + 8 {
-            path.addLine(to: CGPoint(x: x, y: rect.maxY - 14 + dice.roll() * 14))
-            x -= 12 + dice.roll() * 10
-        }
+    private func add(_ points: [CGPoint], to path: inout Path) {
+        path.addLines(points)
         path.closeSubpath()
-        return path
+    }
+
+    private func crackLine(_ rect: CGRect, top: CGFloat) -> [CGPoint] {
+        Self.crack.map { CGPoint(x: rect.minX + rect.width * $0.x, y: top + $0.y * unit) }
+    }
+
+    private func whole(_ rect: CGRect) -> [CGPoint] {
+        [
+            CGPoint(x: rect.minX, y: rect.minY + 8 * unit),
+            CGPoint(x: rect.minX + rect.width * 0.58, y: rect.minY),
+            CGPoint(x: rect.maxX, y: rect.minY + 6 * unit),
+            CGPoint(x: rect.maxX - 6 * unit, y: rect.minY + rect.height * 0.55),
+            CGPoint(x: rect.maxX, y: rect.maxY - 9 * unit),
+            CGPoint(x: rect.minX + rect.width * 0.36, y: rect.maxY),
+            CGPoint(x: rect.minX + 5 * unit, y: rect.maxY - 6 * unit)
+        ]
+    }
+
+    private func chipped(_ rect: CGRect) -> [CGPoint] {
+        [
+            CGPoint(x: rect.minX, y: rect.minY + 5 * unit),
+            CGPoint(x: rect.minX + rect.width * 0.55, y: rect.minY),
+            CGPoint(x: rect.maxX, y: rect.minY + 8 * unit),
+            CGPoint(x: rect.maxX - 3 * unit, y: rect.maxY - Self.chipHeight * unit),
+            CGPoint(x: rect.maxX - 34 * unit, y: rect.maxY - 30 * unit),
+            CGPoint(x: rect.maxX - 52 * unit, y: rect.maxY - 6 * unit),
+            CGPoint(x: rect.minX + 4 * unit, y: rect.maxY - 10 * unit)
+        ]
+    }
+
+    /// Die abgebrochene Ecke, ein Stück abgerückt.
+    private func chip(_ rect: CGRect) -> [CGPoint] {
+        [
+            CGPoint(x: rect.maxX - 26 * unit, y: rect.maxY - 22 * unit),
+            CGPoint(x: rect.maxX - 1 * unit, y: rect.maxY - 33 * unit),
+            CGPoint(x: rect.maxX - 5 * unit, y: rect.maxY - 3 * unit),
+            CGPoint(x: rect.maxX - 40 * unit, y: rect.maxY)
+        ]
     }
 }

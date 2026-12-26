@@ -98,12 +98,13 @@
 
 "home.profile.empty" = "Noch nichts ausgewählt";
 "home.free" = "Noch %d Prüfungen gratis";
-"home.recheck.title" = "%d Produkte erneut prüfen";
 "home.recheck.sub" = "Du hast sie vor über drei Monaten geprüft. Rezepturen ändern sich.";
+"home.recheck.one" = "%@ erneut prüfen";
+"home.recheck.two" = "%1$@ und %2$@ erneut prüfen";
+"home.recheck.more" = "%1$@ und %2$d weitere erneut prüfen";
 "home.last" = "Zuletzt geprüft";
 "home.emergency.title" = "Für den Notfall";
 "home.emergency.body" = "Notfall-Medikamente dabeihaben. In der EU erreichst du den Rettungsdienst unter 112.";
-"home.recheck.title.one" = "1 Produkt erneut prüfen";
 "home.recheck.sub.one" = "Du hast es vor über drei Monaten geprüft. Rezepturen ändern sich.";
 "home.avoid" = "Das meide ich";
 "home.scan" = "Zutatenliste fotografieren";
@@ -228,11 +229,14 @@
 "report.dishes.rest" = "Nichts erkannt";
 "report.dishes.ask" = "„Nichts erkannt“ heißt nicht „frei von“. Bitte beim Personal nachfragen.";
 "report.dish.hits" = "Wahrscheinlich mit: %@";
+"report.dish.notes" = "Wichtig vor dem Essen";
 "report.others" = "Weitere Allergene im Produkt";
 "report.others.hint" = "Nicht in deinem Profil. Praktisch, wenn du für andere einkaufst oder kochst.";
 "report.severe" = "Bei schwerer Allergie: Notfall-Medikamente immer dabeihaben.";
 "report.disclaimer" = "Spurenfrei liest Fotos mit einer KI und kann Fehler machen. Keine medizinische Beratung und keine Garantie, dass etwas frei von Allergenen ist. Maßgeblich ist immer die Packung.";
+"report.disclaimer.dish" = "Spurenfrei liest Fotos mit einer KI und kann Fehler machen. Keine medizinische Beratung und keine Garantie, dass etwas frei von Allergenen ist. Maßgeblich ist immer die Auskunft des Restaurants.";
 "report.ask.source" = "Bei schwerer Allergie immer das Etikett selbst lesen. Im Zweifel beim Hersteller (Kontakt steht auf der Packung), beim Personal oder in deiner Allergie-Praxis nachfragen.";
+"report.ask.dish" = "Bei schwerer Allergie immer selbst nachfragen, was im Gericht steckt. Im Zweifel beim Personal, in der Küche oder in deiner Allergie-Praxis nachfragen.";
 "report.wrong" = "Fehler melden";
 "report.matching" = "Abgleich auf deinem iPhone mit der Allergen- und Decknamen-Liste (EU-Verordnung 1169/2011, Stand %@). Dein Profil wird nicht verschickt.";
 "report.correct" = "Gelesenen Text berichtigen";
@@ -241,6 +245,7 @@
 "report.read.none" = "Zutatenliste nicht lesbar";
 "report.readPart" = "Das war lesbar";
 "report.claims" = "Angabe auf der Packung: %@. Das ist eine Angabe des Herstellers, du entscheidest selbst.";
+"report.claims.dish" = "Angabe des Restaurants: %@. Du entscheidest selbst.";
 "report.new" = "neu seit %@";
 "report.before" = "vorher: %@";
 "report.change" = "%1$@: vorher %2$@, jetzt %3$@";
@@ -268,6 +273,7 @@
 "result.searched" = "Gesucht";
 "result.restNone" = "Auch gesucht, nicht gefunden";
 "result.allFound" = "Auf der Packung erkannt";
+"result.allFound.photo" = "Auf dem Foto erkannt";
 "result.none.g" = "Das ist keine Garantie.";
 "result.none.d" = "Es heißt nur: Diese Wörter und ihre bekannten Decknamen stehen nicht in der gelesenen Liste.";
 "result.ask.d" = "Ein Foto zeigt nicht, was in Soße oder Öl steckt. Frag nach allem, was du meidest, bevor du bestellst.";
@@ -277,6 +283,7 @@
 "result.count.reason" = "%@, mit Grund je Fund";
 "result.count.compare" = "%@, vergleiche sie mit der Packung";
 "result.foot" = "Die KI kann sich verlesen. Es gilt immer die Packung, bei schwerer Allergie lies sie selbst.";
+"result.foot.dish" = "Die KI kann sich irren. Es gilt immer, was das Personal sagt, bei schwerer Allergie frag selbst nach.";
 "result.next" = "Nächste Packung";
 
 "sample.language" = "de";
@@ -312,7 +319,7 @@
 "scan.extra.back.hint" = "Zum Beispiel der Rest der Zutatenliste oder der Hinweis „Kann Spuren enthalten“.";
 "scan.extra.more" = "Noch ein Foto";
 "scan.extra.more.hint" = "Zum Beispiel eine zweite Seite der Speisekarte.";
-"scan.consent" = "Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Dein Allergenprofil wird nie verschickt.";
+"scan.consent" = "Dein Foto wird nicht zum Training verwendet, dein Allergenprofil nie verschickt.";
 
 "severity.intolerance" = "Unverträglichkeit";
 "severity.intolerance.sub" = "Kleine Mengen gehen meist, zu viel bereitet Beschwerden.";
@@ -325,6 +332,7 @@
 "shelf.noMatch" = "Keine passenden Prüfungen.";
 "shelf.empty.title" = "Noch keine Produkte";
 "shelf.empty.body" = "Jede Prüfung landet hier. So siehst du später, was du schon geprüft hast.";
+"shelf.empty.choose" = "Wähle zuerst Zutaten aus, die du meidest. Danach landet jede Prüfung hier.";
 "shelf.export" = "Exportieren";
 "shelf.export.header" = "Spurenfrei: Prüfungen für %1$@, Stand %2$@";
 "shelf.export.footer" = "Lesehilfe, keine Garantie. Maßgeblich ist das Etikett auf der Packung.";

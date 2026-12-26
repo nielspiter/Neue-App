@@ -50,12 +50,6 @@ struct ShieldView: View {
             .pageBar(onBerry: profile.isEmpty)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { PersonMenu(household: household, onBerry: profile.isEmpty) }.withoutCapsule()
-                if !isLarge && !profile.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Text(profile.severity.title).font(.subheadline).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
-                    }
-                    .withoutCapsule()
-                }
             }
         }
         .sheet(isPresented: $choosing) { PersonEditorSheet(personID: household.person.id) }
@@ -99,13 +93,13 @@ struct ShieldView: View {
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
-                        avoidTitle.fixedSize()
+                        avoidHead(profile).fixedSize()
                         Spacer(minLength: 0)
                         cardPill
                     }
                     VStack(alignment: .leading, spacing: 8) {
                         cardPill
-                        avoidTitle
+                        avoidHead(profile)
                     }
                 }
             }
@@ -115,6 +109,14 @@ struct ShieldView: View {
         .padding(.horizontal, sideMargin)
         .padding(.top, 8)
         .padding(.bottom, isLarge ? 20 : 4)
+    }
+
+    /// Überschrift und Stärke, zusammen so hoch wie der Knopf daneben und immer am Seitenrand.
+    private func avoidHead(_ profile: AllergyProfile) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            avoidTitle
+            Text(profile.severity.title).font(.subheadline).foregroundStyle(Palette.soft)
+        }
     }
 
     private var avoidTitle: some View {
@@ -186,11 +188,13 @@ struct ShieldView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                let due = ShelfInsights.dueForRecheck(checks).count
-                if due > 0 {
+                let due = ShelfInsights.dueForRecheck(checks)
+                if !due.isEmpty {
                     HairLine()
                     Button(action: onShowShelf) {
-                        RowLabel(due == 1 ? T("home.recheck.title.one") : T("home.recheck.title", due)) { Text(T(due == 1 ? "home.recheck.sub.one" : "home.recheck.sub")) }
+                        RowLabel(ShelfInsights.recheckTitle(due.map(\.displayName))) {
+                            Text(due.count == 1 ? T("home.recheck.sub.one") : T("home.recheck.sub"))
+                        }
                     }
                     .buttonStyle(.plain)
                 }

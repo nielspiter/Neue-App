@@ -76,7 +76,7 @@ struct ReportScreen: View {
     var body: some View {
         let facts = self.facts
         NavigationStack(path: $path) {
-            Page(note: T("result.foot")) {
+            Page(note: analysis.kind == .label ? T("result.foot") : T("result.foot.dish")) {
                 if facts.onBerry {
                     plane(facts)
                     underPlane(facts)
@@ -125,7 +125,7 @@ struct ReportScreen: View {
             .accessibilityLabel(T("common.close"))
         }
         if household.people.count > 1 {
-            ToolbarItem(placement: .principal) { PersonMenu(household: household, onBerry: onBerry) }
+            ToolbarItem(placement: .principal) { PersonMenu(household: household, onBerry: onBerry, atMargin: false) }
         }
         if let check {
             ToolbarItem(placement: .primaryAction) { FavoriteButton(check: check, onBerry: onBerry) }
@@ -161,17 +161,34 @@ struct ReportScreen: View {
     @ViewBuilder
     private func head(_ facts: Facts, title: String) -> some View {
         let soft = facts.onBerry ? Color.white : Palette.soft
-        VStack(alignment: .leading, spacing: 4) {
-            Big(title, 34).accessibilityAddTraits(.isHeader)
-            // Größte Schrift: Name und Datum stehen erst nach allen Treffern (`rest`).
-            if !isLarge { productLines(soft) }
-            if case .fresh(isDemo: true) = mode {
-                Text(CoreText.current("demo.pill")).font(.subheadline).foregroundStyle(soft).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        HStack(alignment: .top, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Big(title, 34).accessibilityAddTraits(.isHeader)
+                // Größte Schrift: Name, Datum und Foto stehen erst nach allen Treffern (`rest`).
+                if !isLarge { productLines(soft) }
+                if case .fresh(isDemo: true) = mode {
+                    Text(CoreText.current("demo.pill")).font(.subheadline).foregroundStyle(soft).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                }
+            }
+            if !isLarge, let dishPhoto {
+                Spacer(minLength: 0)
+                picture(dishPhoto)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, sideMargin)
         .padding(.top, 8)
+    }
+
+    /// Foto des Gerichts. Bei Packung und Speisekarte zählt der Text, dort stehen die Fotos weiter unten.
+    private var dishPhoto: UIImage? { analysis.kind == .dish ? photos.first : nil }
+
+    private func picture(_ image: UIImage) -> some View {
+        Image(uiImage: image)
+            .resizable().scaledToFill()
+            .frame(width: 112, height: 112)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .accessibilityHidden(true)
     }
 
     /// Welches Produkt und wann geprüft.
@@ -220,8 +237,8 @@ struct ReportScreen: View {
                 }
             }
             .padding(.horizontal, sideMargin)
-            .padding(.top, 24)
-            .padding(.bottom, 20)
+            .padding(.top, 16)
+            .padding(.bottom, 14)
         }
         .berryPlane()
     }
@@ -233,12 +250,12 @@ struct ReportScreen: View {
             CrumbleEdge(recipe: .short(seed: 5)).padding(.bottom, 4)
         } else {
             // Größte Schrift: kurze Kante, damit auch die Spuren ins erste Bild passen.
-            tracesSection(facts).padding(.top, isLarge ? 44 : 72).crumbsBehind(isLarge ? .short(seed: 5) : .long(170, seed: 11), shown: broken)
+            tracesSection(facts).padding(.top, isLarge ? 44 : 56).crumbsBehind(isLarge ? .short(seed: 5) : .long(170, seed: 11), shown: broken)
         }
     }
 
     private func tracesSection(_ facts: Facts) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             Lead(T("verdict.traces")).dynamicTypeSize(...DynamicTypeSize.accessibility1).keepsCrumbsAway()
             ForEach(facts.traces) { word in FoundWordRow(word: word, size: 34, weight: .regular).keepsCrumbsAway() }
             Text(facts.verdict.tracesMatter
@@ -250,7 +267,7 @@ struct ReportScreen: View {
                 .keepsCrumbsAway()
         }
         .padding(.horizontal, sideMargin)
-        .padding(.bottom, 20)
+        .padding(.bottom, 12)
         .accessibilityElement(children: .contain)
     }
 
@@ -270,7 +287,7 @@ struct ReportScreen: View {
             if asksStaff(facts) {
                 // Erst der eine Satz, was zu tun ist, dann wonach man fragt. Alles Übrige folgt ruhig unter einer Linie.
                 explanation(facts)
-                askBubble(facts)
+                askPiece(facts)
             } else {
                 if !isPartlyRead { possible(facts) }
                 searched(facts)
@@ -280,21 +297,26 @@ struct ReportScreen: View {
             if facts.page == .noProfile { allFound }
         }
         .padding(.horizontal, sideMargin)
-        .padding(.top, facts.onBerry ? 8 : 16)
+        .padding(.top, facts.onBerry ? 4 : 16)
         if isLarge {
-            VStack(alignment: .leading, spacing: 4) { productLines(Palette.soft) }
+            VStack(alignment: .leading, spacing: 4) {
+                productLines(Palette.soft)
+                if let dishPhoto { picture(dishPhoto).padding(.top, 8) }
+            }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, sideMargin)
                 .padding(.top, 20)
         }
-        listRow(facts).padding(.top, facts.onBerry ? 20 : 12)
+        // Knapp unter den Spuren, damit die Zeile samt „mit Grund je Fund“ ganz über den Knöpfen steht.
+        listRow(facts).padding(.top, facts.onBerry ? 8 : 12)
         if asksStaff(facts) && analysis.ingredients.isEmpty { HairLine().padding(.horizontal, sideMargin).padding(.top, 14) }
         VStack(alignment: .leading, spacing: 14) {
-            if profile.severity == .severe && facts.page != .nothingFound && facts.page != .noProfile {
+            if analysis.kind == .label && profile.severity == .severe && facts.page != .nothingFound && facts.page != .noProfile {
                 Text(T("report.severe")).font(.footnote.weight(.semibold))
             }
             if analysis.kind != .label {
-                ReportNotes(analysis: analysis, profile: profile, verdict: facts.verdict, changes: facts.changes, since: facts.since, photos: photos)
+                ReportNotes(analysis: analysis, profile: profile, verdict: facts.verdict, changes: facts.changes, since: facts.since,
+                            photos: dishPhoto == nil ? photos : Array(photos.dropFirst()))
             }
             if !earlier.isEmpty { earlierChecks }
             if onDelete != nil {
@@ -306,7 +328,7 @@ struct ReportScreen: View {
         .padding(.top, 14)
     }
 
-    // MARK: Sprechblase
+    // MARK: Nachfragen
 
     /// Gericht oder Speisekarte ohne sicheren Fund: Hier hilft nur nachfragen.
     private func asksStaff(_ facts: Facts) -> Bool {
@@ -314,8 +336,8 @@ struct ReportScreen: View {
         return analysis.kind != .label && !facts.onBerry && facts.page != .noProfile && (suspects || !facts.rest.isEmpty)
     }
 
-    /// In der Blase steht, wonach man das Personal fragt: erst die Vermutung mit Grund, dann alles Übrige.
-    private func askBubble(_ facts: Facts) -> some View {
+    /// Im Stück mit der abgebrochenen Ecke steht, wonach man das Personal fragt: erst die Vermutung mit Grund, dann alles Übrige.
+    private func askPiece(_ facts: Facts) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             possible(facts)
             searched(facts)
@@ -323,13 +345,8 @@ struct ReportScreen: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
         .padding(.top, 16)
-        .padding(.bottom, 16 + 26)
-        .background {
-            SpeechBubble(corner: 24, tail: 26)
-                .stroke(Palette.ink, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
-                .padding(1.5)
-                .accessibilityHidden(true)
-        }
+        .padding(.bottom, Fragment.chipHeight)
+        .background { outline(.chipped) }
     }
 
     /// Vermutungen, je mit Grund. Bei Speisekarten stehen sie schon bei den Gerichten.
@@ -358,8 +375,8 @@ struct ReportScreen: View {
             VStack(alignment: .leading, spacing: 4) {
                 switch facts.page {
                 case .nothingFound:
-                    if fitsLens(facts.rest) {
-                        lens(facts.rest)
+                    if fitsPiece(facts.rest) {
+                        searchedPiece(facts.rest)
                     } else {
                         Lead(T("result.searched"))
                         lightWords(facts.rest)
@@ -380,27 +397,26 @@ struct ReportScreen: View {
         }
     }
 
-    /// Bis zu fünf kurze Wörter passen in die Lupe, mehr stehen als Liste da.
-    private func fitsLens(_ words: [String]) -> Bool {
-        !isLarge && words.count <= 5 && words.allSatisfy { $0.count <= 14 }
+    /// Bis zu fünf Wörter passen groß in das Stück, mehr stehen als Liste da.
+    private func fitsPiece(_ words: [String]) -> Bool { !isLarge && words.count <= 5 }
+
+    /// Ein ganzes, leeres Stück zeigt, wonach gesucht wurde. Es sagt nichts über Sicherheit, darüber steht „Das ist keine Garantie.“
+    private func searchedPiece(_ words: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Lead(T("result.searched")).padding(.bottom, 2)
+            ForEach(Array(words.enumerated()), id: \.offset) { _, word in Big(word, 34, .light) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 22)
+        .background { outline(.whole) }
     }
 
-    /// Die Lupe zeigt, wonach gesucht wurde. Sie sagt nichts über Sicherheit, darüber steht „Das ist keine Garantie.“
-    private func lens(_ words: [String]) -> some View {
-        let side: CGFloat = 280
-        let glass = side * Lens.glass
-        return ZStack(alignment: .topLeading) {
-            Lens(side: side, ring: 3, handle: 11)
-            VStack(spacing: 0) {
-                Lead(T("result.searched")).padding(.bottom, 2)
-                ForEach(Array(words.enumerated()), id: \.offset) { _, word in Big(word, words.count <= 4 ? 34 : 28, .light) }
-            }
-            .multilineTextAlignment(.center)
-            .frame(width: glass * 0.76)
-            .frame(width: glass, height: glass)
-            // Die Wörter sind schon groß; ab hier würden sie über das Glas ragen.
-            .dynamicTypeSize(...DynamicTypeSize.large)
-        }
+    private func outline(_ piece: Fragment.Piece) -> some View {
+        Fragment(piece: piece)
+            .stroke(Palette.ink, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+            .padding(1.5)
+            .accessibilityHidden(true)
     }
 
     private func lightWords(_ words: [String]) -> some View {
@@ -433,27 +449,38 @@ struct ReportScreen: View {
     /// Packung, deren Liste nicht ganz zu lesen war.
     private var isPartlyRead: Bool { analysis.kind == .label && analysis.listReadable != .full }
 
-    /// Abgerissenes Blatt: was lesbar war, darunter schraffiert die fehlenden Zeilen. So sieht „unvollständig“ nie aus wie „nichts gefunden“.
+    /// Durchgebrochenes Stück: oben, was lesbar war, unten schraffiert die fehlenden Zeilen. So sieht „unvollständig“ nie aus wie
+    /// „nichts gefunden“.
     private var readGap: some View {
         VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 14) {
-                if !analysis.ingredients.isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Lead(T("report.readPart"))
-                        sentence(analysis.ingredients.map { $0.shownTranslation ?? $0.text }.joined(separator: ", ")).lineLimit(4)
-                    }
-                }
-                MissingLines(height: 26, lineWidth: 3, step: 11, spacing: 10)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            .padding(.bottom, 28)
-            .background {
-                TornSheet().stroke(Palette.ink, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round)).padding(1.5).accessibilityHidden(true)
+            // Die Hälften greifen ineinander, dazwischen bleibt eine gleich breite Fuge.
+            VStack(alignment: .leading, spacing: 8 - Fragment.crackDepth) {
+                if !analysis.ingredients.isEmpty { readHalf }
+                missingHalf
             }
             sentence(analysis.listReadable == .none ? T("report.unreadable.none") : T("report.unreadable.partial")).padding(.top, 4)
         }
+    }
+
+    private var readHalf: some View {
+        let words = analysis.ingredients.map { $0.shownTranslation ?? $0.text }
+        return VStack(alignment: .leading, spacing: 4) {
+            Lead(T("report.readPart"))
+            sentence(words.joined(separator: ", ")).lineLimit(4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, Fragment.crackDepth + 6)
+        .background { outline(.upper) }
+    }
+
+    private var missingHalf: some View {
+        MissingLines(height: 22, lineWidth: 3, step: 11, spacing: 8)
+            .padding(.horizontal, 16)
+            .padding(.top, Fragment.crackDepth + 10)
+            .padding(.bottom, 16)
+            .background { outline(.lower) }
     }
 
     private func sentence(_ text: String) -> some View {
@@ -485,7 +512,7 @@ struct ReportScreen: View {
         let found = AllergenCheck.others(in: analysis, profile: profile)
         if !found.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                Lead(T("result.allFound"))
+                Lead(analysis.kind == .label ? T("result.allFound") : T("result.allFound.photo"))
                 sentence(found.map { "\($0.allergen.short) (\($0.detection.status.title))" }.joined(separator: ", "))
             }
         }
@@ -499,10 +526,12 @@ struct ReportScreen: View {
             let count = analysis.ingredients.count
             let amount = count == 1 ? T("result.count.one") : T("result.count", count)
             let hasHits = facts.verdict.hits.contains(where: \.fromText)
+            // Ein Gericht hat keine Packung zum Vergleichen.
+            let plain = analysis.kind == .label ? T("result.count.compare", amount) : amount
             Button { path = [.ingredients] } label: {
                 RowLabel(analysis.listReadable == .full ? T("result.listfull") : T("list.title")) {
                     Text(count == 0 ? T("report.correct")
-                         : (hasHits ? T("result.count.reason", amount) : T("result.count.compare", amount)))
+                         : (hasHits ? T("result.count.reason", amount) : plain))
                 }
             }
             .buttonStyle(.plain)
@@ -599,24 +628,39 @@ struct ReportNotes: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            if analysis.kind != .label { dishWarnings }
             if let changes { changeBlock(changes) }
-            if let claims = analysis.claims, !claims.isEmpty { note(T("report.claims", claims.joined(separator: ", "))) }
+            if let claims = analysis.claims, !claims.isEmpty { claimsNote(claims.joined(separator: ", ")) }
             if !profile.isEmpty { othersBlock }
             if !analysis.note.isEmpty { note(analysis.note) }
             if !analysis.tip.isEmpty { note(analysis.tip) }
             if profile.severity == .severe && analysis.kind == .label { Text(T("report.severe")).font(.subheadline.weight(.semibold)) }
-            if verdict.level != .nothingFound { note(T("report.ask.source")) }
+            if analysis.kind == .label && verdict.level != .nothingFound { note(T("report.ask.source")) }
             if !photos.isEmpty { photoStrip }
             if let support = core.config.legal.support {
                 Link(destination: support) {
                     Text(T("report.wrong")).font(.subheadline.weight(.semibold)).underline().frame(minHeight: 44).contentShape(Rectangle())
                 }
             }
-            Text(T("report.disclaimer")).font(.footnote).foregroundStyle(Palette.soft)
+            if analysis.kind == .label { Text(T("report.disclaimer")).font(.footnote).foregroundStyle(Palette.soft) }
         }
         .foregroundStyle(Palette.ink)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Gericht und Speisekarte: alle Warnungen an einer Stelle. Dieselben wie bei der Packung, nur ohne „Etikett“ und „Packung“.
+    private var dishWarnings: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Lead(T("report.dish.notes"))
+            if profile.severity == .severe { Text(T("report.severe")).font(.subheadline.weight(.semibold)) }
+            note(T("report.ask.dish"))
+            Text(T("report.disclaimer.dish")).font(.footnote).foregroundStyle(Palette.soft)
+        }
+    }
+
+    private func claimsNote(_ claims: String) -> some View {
+        note(analysis.kind == .label ? T("report.claims", claims) : T("report.claims.dish", claims))
     }
 
     private func note(_ text: String) -> some View { Text(text).font(.subheadline) }

@@ -232,6 +232,14 @@ struct ShelfSection: Identifiable {
 }
 
 extension ShelfInsights {
+    /// „Sesam-Cracker erneut prüfen“: fällige Produkte beim Namen, ab drei der älteste und die Zahl der übrigen.
+    static func recheckTitle(_ names: [String]) -> String {
+        guard let first = names.first else { return "" }
+        if names.count == 1 { return T("home.recheck.one", first) }
+        if names.count == 2 { return T("home.recheck.two", first, names[1]) }
+        return T("home.recheck.more", first, names.count - 1)
+    }
+
     /// Frühere Prüfungen desselben Produkts, neueste zuerst.
     static func earlier(than check: Check, in checks: [Check]) -> [Check] {
         guard check.kind == .label, !Matching.key(check.productName).isEmpty else { return [] }

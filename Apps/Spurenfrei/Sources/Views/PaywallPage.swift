@@ -127,14 +127,18 @@ struct PaywallPage: View {
         .padding(.top, 6)
     }
 
-    /// Größte Schrift: Preise und Knopf zuerst, das Beispiel darunter.
+    /// Größte Schrift: Titel, Preise, Knopf und Abbuchung zusammen im ersten Bild, das Beispiel darunter. Darum wachsen diese Teile
+    /// nur bis zur ersten großen Stufe, der Titel bleibt so größer als die Preise.
     @ViewBuilder
     private var largePage: some View {
-        closeButton
-        Big(T("paywall.headline"), 28).accessibilityAddTraits(.isHeader).padding(.top, 4)
-        plans.padding(.top, 10)
-        buyButton.padding(.top, 14)
-        finePrint.padding(.top, 14)
+        HStack(alignment: .top, spacing: 12) {
+            Big(T("paywall.headline"), 28).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            closeButton
+        }
+        plans.padding(.top, 8).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        buyButton.padding(.top, 10).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        finePrint.padding(.top, 8).dynamicTypeSize(...DynamicTypeSize.accessibility1)
         benefit.padding(.top, 24)
         PaywallExample().padding(.top, 24)
         VStack(alignment: .leading, spacing: 0) {
@@ -201,7 +205,7 @@ struct PaywallPage: View {
             selectedID = offer.id
         } label: {
             HStack(alignment: isLarge ? .top : .center, spacing: 14) {
-                ring(isOn).padding(.top, isLarge ? 12 : 0)
+                ring(isOn).padding(.top, isLarge ? 5 : 0)
                 if isLarge {
                     VStack(alignment: .leading, spacing: 2) {
                         name(offer)

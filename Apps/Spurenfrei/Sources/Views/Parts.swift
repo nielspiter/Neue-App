@@ -296,6 +296,8 @@ struct HouseholdState: DynamicProperty {
 struct PersonMenu: View {
     let household: HouseholdState
     let onBerry: Bool
+    /// Links in der Leiste: genau über den Überschriften. In der Mitte (Ergebnis) nicht.
+    var atMargin = true
 
     var body: some View {
         let people = household.people
@@ -323,6 +325,7 @@ struct PersonMenu: View {
                     }
                     .font(.body.weight(.semibold))
                     .foregroundStyle(onBerry ? Color.white : Palette.ink)
+                    .modifier(BarMargin(isOn: atMargin))
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
@@ -333,12 +336,37 @@ struct PersonMenu: View {
                     .foregroundStyle(onBerry ? Color.white : Palette.ink)
                     .lineLimit(1)
                     .fixedSize()
+                    .modifier(BarMargin(isOn: atMargin))
                     // Ohne Menü setzt das System den Text auf 16; so steht er am Seitenrand über den Überschriften.
                     .padding(.leading, sideMargin - 16)
             }
         }
         // Die Leiste oben hat eine feste Höhe: Dort wächst die Schrift nur bis zur größten normalen Stufe.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+}
+
+/// Setzt Schrift in der Leiste genau auf den Seitenrand. Das System rückt Menü, Text und Kapsel je nach iOS verschieden ein,
+/// darum wird die wirkliche Lage gemessen und nur der kleine Rest verschoben.
+struct BarMargin: ViewModifier {
+    var isOn = true
+    @State private var shift: CGFloat = 0
+
+    /// Größere Abweichungen sind keine Einrückung, sondern eine Bewegung der Seite: dann nichts verschieben.
+    static func shift(from left: CGFloat) -> CGFloat {
+        let missing = sideMargin - left
+        return abs(missing) <= 12 ? missing : 0
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                GeometryReader { geo in
+                    let left = geo.frame(in: .global).minX
+                    Color.clear.onChange(of: left, initial: true) { _, now in shift = Self.shift(from: now) }
+                }
+            }
+            .offset(x: isOn ? shift : 0)
     }
 }
 

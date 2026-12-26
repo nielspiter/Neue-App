@@ -73,7 +73,7 @@ struct ShelfView: View {
         Page {
             VStack(alignment: .leading, spacing: 8) {
                 Big(T("shelf.empty.title"), 34).accessibilityAddTraits(.isHeader)
-                Text(T("shelf.empty.body")).font(.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                Text(household.profile.isEmpty ? T("shelf.empty.choose") : T("shelf.empty.body")).font(.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, sideMargin)
             .padding(.top, 8)
