@@ -185,8 +185,9 @@ struct HomeView: View {
            let edge = LineGap.edge(story.newest, part: .waist, right: false, at: 0.378) {
             let spot: CGPoint = place.point(edge)
             changeLabel(narrower, .waist)
-                .frame(width: max(width - spot.x - 26, 70), alignment: .leading)
-                .offset(x: spot.x + 16, y: spot.y - 50)
+                // Endet am selben rechten Rand wie die Zeilen darunter.
+                .frame(width: max(width - spot.x - 8 - FormLayout.margin, 70), alignment: .leading)
+                .offset(x: spot.x + 8, y: spot.y - 50)
         }
     }
 
