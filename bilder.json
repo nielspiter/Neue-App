@@ -2994,5 +2994,53 @@
   "images": [
    "quelle/valtago-muenze-vorlage.png"
   ]
+ },
+ {
+  "name": "valtago-karte-ecke-neu",
+  "prompt": "Turn this layout into a real macro photograph taken with a 100 mm lens, straight from above: the lower left corner of an ordinary mass-produced printed trading card lying flat on matte dark grey felt. Keep exactly the same framing, scale, position, rounded corner radius, dark navy blue border, cream white name strip with the dark blue words 'Milo T' (cut off at the right edge), thin red line and blurred green grass above. The card is brand new: flawless sharp clean cut, navy ink right up to the edge, no white anywhere on the edge, no light outline, no bright rim, no bevel. Very fine offset printing dots, slight satin sheen, thin soft contact shadow because the cardboard is only 0.35 mm thin. No additional text, no logo.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/valtago-ecke-vorlage.png"
+  ]
+ },
+ {
+  "name": "valtago-karte-ecke-sehr-gut",
+  "prompt": "Keep exactly: the same card, same framing, same scale, same position of the card corner, same border widths, same dark grey felt table, same soft light from the upper left, same print and the same words 'Milo T'. Real macro photograph with a 100 mm lens of an ordinary mass-produced trading card, about 0.35 mm thin cardboard. Only the condition of the card changes to: light wear, clearly visible but small: right at the tip of the rounded corner the navy ink is rubbed off on an irregular patch only about 2 to 3 mm long, showing white cardboard with fine torn paper fibres and a soft slightly frayed outline, plus two or three pin-prick white nicks along the lower edge. Surface completely clean, no scratches, no crease. The patch must look like rubbed paper, not like a smooth white crescent and not like a cut-out. Realistic amount, believable for a card from the 1990s. No other text, no logo, no illustration.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/valtago-karte-ecke-neu.png"
+  ]
+ },
+ {
+  "name": "valtago-karte-ecke-gut",
+  "prompt": "Keep exactly: the same card, same framing, same scale, same position of the card corner, same border widths, same dark grey felt table, same soft light from the upper left, same print and the same words 'Milo T'. Real macro photograph with a 100 mm lens of an ordinary mass-produced trading card, about 0.35 mm thin cardboard. Only the condition of the card changes to: moderate visible wear: the corner tip is whitened with fine paper fibres over about 4 mm and very slightly rounder, short interrupted thin white wear along both outer edges, a few hairline scratches on the surface seen only in the light. The navy border is still mostly intact, no crease, no dirt. Realistic amount, believable for a card from the 1990s. No other text, no logo, no illustration.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/valtago-karte-ecke-neu.png"
+  ]
+ },
+ {
+  "name": "valtago-karte-ecke-leicht-bespielt",
+  "prompt": "Keep exactly: the same card, same framing, same scale, same position of the card corner, same border widths, same dark grey felt table, same soft light from the upper left, same print and the same words 'Milo T'. Real macro photograph with a 100 mm lens of an ordinary mass-produced trading card, about 0.35 mm thin cardboard. Only the condition of the card changes to: obvious wear: corner clearly whitened and softened with fluffy paper fibres over about 6 mm, continuous uneven white edge wear about 1 mm wide along both edges, several fine scratches on border and name strip. No crease, no tear, no fold. Realistic amount, believable for a card from the 1990s. No other text, no logo, no illustration.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/valtago-karte-ecke-neu.png"
+  ]
+ },
+ {
+  "name": "valtago-karte-ecke-bespielt",
+  "prompt": "Keep exactly: the same card, same framing, same scale, same position of the card corner, same border widths, same dark grey felt table, same soft light from the upper left, same print and the same words 'Milo T'. Real macro photograph with a 100 mm lens of an ordinary mass-produced trading card, about 0.35 mm thin cardboard. Only the condition of the card changes to: heavy wear: corner blunted and frayed, layers of cardboard slightly separating, broad white edge wear along both edges, many surface scratches, dull print, and one short fine diagonal crease line near the corner where the ink has cracked to white. The card still lies flat. Realistic amount, believable for a card from the 1990s. No other text, no logo, no illustration.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/valtago-karte-ecke-neu.png"
+  ]
+ },
+ {
+  "name": "valtago-karte-ecke-stark-bespielt",
+  "prompt": "Keep exactly: the same card, same framing, same scale, same position of the card corner, same border widths, same dark grey felt table, same soft light from the upper left, same print and the same words 'Milo T'. Real macro photograph with a 100 mm lens of an ordinary mass-produced trading card, about 0.35 mm thin cardboard. Only the condition of the card changes to: damaged: a hard diagonal crease runs across the whole corner with cracked ink and white paper fibres along it, the corner is slightly bent up, a small tear at the lower edge, broad white frayed edges, faint brownish stain on the name strip. Realistic amount, believable for a card from the 1990s. No other text, no logo, no illustration.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/valtago-karte-ecke-neu.png"
+  ]
  }
 ]
