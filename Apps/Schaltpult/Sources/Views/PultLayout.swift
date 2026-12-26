@@ -52,7 +52,7 @@ struct PultLayout: Equatable {
             middle = 384 + more
             x = large ? 44 : 40
             ys = [300 + more, 469 + more]
-            rowY = (large ? 535 : 537) + more
+            rowY = (large ? 534 : 535) + more
             digits = CGRect(x: 16, y: 268 + more, width: width - 32, height: 182)
             colorsY = (large ? 456 : 460) + more
         } else {

@@ -98,22 +98,28 @@ struct SearchView: View {
         let look = SearchMetrics(height: Screen.size.height, large: large, hints: hints)
         // Auf 320 pt und bei größter Schrift geht der Text dem Bild vor.
         if (large && (blocked || hints)) || (hints && Screen.isNarrow) { Color.clear.frame(height: 4) } else { picture(look, still: true) }
-        if blocked && large {
+        if large && (blocked || hints) {
             headline(ended, nil, 17, look)
-            Text(T(store.access.verdict == .denied ? "search.access.how" : "search.hint")).font(.system(size: Self.howPoints(narrow: Screen.isNarrow), weight: .medium))
-                .foregroundStyle(Palette.ink).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+            how(blocked ? (store.access.verdict == .denied ? "search.access.how" : "search.hint") : "devices.none").padding(.top, 12)
         } else { headline(ended, T(blocked ? store.access.key(or: "devices.none") : "devices.none"), 17, look) }
         if blocked {
             SettingsButton { connector.mayTap() }.padding(.top, look.tight ? 16 : 24)
-            TextButton(title: T("devices.search.again"), action: again).padding(.bottom, 8)
+            TextButton(title: T("devices.search.again"), action: again).padding(.top, large ? 12 : 0).padding(.bottom, 8)
         } else {
             MainButton(title: T("devices.search.again"), action: again).padding(.top, look.tight ? 16 : 24).padding(.bottom, 8)
         }
         if hints {
-            Text(T("search.hint")).font(StyleFont.text(15, .medium)).foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, large ? 24 : 8)
-            SettingsButton(quiet: true) { connector.leavesForSettings() }
+            if large { how("search.hint").padding(.top, 16) } else {
+                Text(T("search.hint")).font(StyleFont.text(15, .medium)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            }
+            SettingsButton(quiet: true) { connector.leavesForSettings() }.padding(.top, large ? 8 : 0)
         }
+    }
+
+    private func how(_ key: String) -> some View {
+        Text(T(key)).font(.system(size: Self.howPoints(narrow: Screen.isNarrow), weight: .medium)).foregroundStyle(Palette.ink)
+            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
     }
 
     /// Größte Schrift: So steht die ganze Anleitung samt Knopf auch auf 320 × 568 ohne Rollen da.
