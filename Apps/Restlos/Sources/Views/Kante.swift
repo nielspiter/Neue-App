@@ -108,6 +108,8 @@ struct FachZeile: View {
     /// Muss heute weg: Die Tage stehen weiß im Rot.
     var rot = false
     var gestrichen = false
+    /// Gehört zur Zeile und steht deshalb über dem Brett, etwa das Gericht zu einer Zutat.
+    var zusatz: String?
     var brettFarbe: Color = Kante.brett
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -133,6 +135,14 @@ struct FachZeile: View {
             .padding(.top, isLarge ? 18 : 12)
             // Luft für Unterlängen: Ein „g“ stieße sonst an das Brett.
             .padding(.bottom, isLarge ? 10 : 8)
+            if let zusatz {
+                Text(zusatz).font(.subheadline).foregroundStyle(Kante.grau)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, haken == nil || isLarge ? Kante.rand : 58)
+                    .padding(.trailing, Kante.rand)
+                    .padding(.top, isLarge ? 0 : -6)
+                    .padding(.bottom, isLarge ? 14 : 10)
+            }
             Brett(dicke: isLarge ? brett * 1.75 : brett, farbe: brettFarbe).padding(.trailing, rot && !isLarge ? Self.rotBreite : 0)
             if isLarge {
                 if !menge.isEmpty { mengeText.padding(.horizontal, Kante.rand).padding(.top, 6) }

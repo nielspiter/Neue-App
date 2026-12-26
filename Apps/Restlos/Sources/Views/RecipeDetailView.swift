@@ -125,6 +125,7 @@ struct RecipeDetailView: View {
                     .padding(.horizontal, Kante.rand)
                     .padding(.vertical, 12)
                     .background(Kante.grund)
+                    .weicherRand(true)
             }
         }
         .confirmationDialog(T("recipe.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {

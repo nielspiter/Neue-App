@@ -228,7 +228,7 @@ struct Linie: View {
 }
 
 extension View {
-    /// Größte Schrift: Der Text läuft weich unter die feste Leiste, statt mitten in der Zeile abzubrechen.
+    /// Der Text läuft weich unter die feste Leiste, statt mitten in der Zeile abzubrechen.
     func weicherRand(_ an: Bool) -> some View {
         overlay(alignment: .top) {
             if an {

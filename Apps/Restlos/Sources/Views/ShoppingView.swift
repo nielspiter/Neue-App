@@ -5,7 +5,6 @@ import PhotoCore
 /// Einkauf: Was fehlt, hat einen leeren Kreis und steht oben. Gekauftes ist abgehakt und durchgestrichen.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \ShoppingItem.addedAt) private var items: [ShoppingItem]
     @State private var showAdd = false
 
@@ -88,17 +87,8 @@ struct ShoppingView: View {
     }
 
     private func openRow(_ item: ShoppingItem) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            FachZeile(name: item.name, rechts: "", haken: false)
-            if let recipe = item.fromRecipe {
-                Text(T("shopping.for", recipe)).font(.subheadline).foregroundStyle(Kante.grau)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, typeSize.isAccessibilitySize ? Kante.rand : 58)
-                    .padding(.trailing, Kante.rand)
-                    .padding(.vertical, 6)
-            }
-        }
-        .contentShape(Rectangle())
+        FachZeile(name: item.name, rechts: "", haken: false, zusatz: item.fromRecipe.map { T("shopping.for", $0) })
+            .contentShape(Rectangle())
     }
 
     private func delete(_ item: ShoppingItem) {
