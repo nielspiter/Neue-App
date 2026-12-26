@@ -123,6 +123,7 @@ struct TableView: View {
                                 .minimumScaleFactor(0.5)
                         }
                     }
+                    .clipped()
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("table.hunger")).font(.body.weight(.semibold)).padding(.vertical, 12)

@@ -26,6 +26,7 @@ struct WaiterCardView: View {
                         .padding(.horizontal, 20)
                 }
             }
+            .clipped()
             buttons
         }
         .seitengrund()

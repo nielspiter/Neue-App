@@ -12,8 +12,8 @@ enum Farbe {
     static let flaeche = dynamisch(0xF4F5F8, 0x1D1E24)
     /// Eingeschalteter Schalter: Der weiße Knopf darauf muss auch im Dunkeln zu sehen sein.
     static let schalter = dynamisch(0x14151A, 0x7C818D)
-    /// Weiße Karte auf dem Tuch.
-    static let karte = dynamisch(0xFFFFFF, 0x1D1E24)
+    /// Karte auf dem Tuch, im Dunkeln deutlich heller als das Tuch (0x1F2026).
+    static let karte = dynamisch(0xFFFFFF, 0x34363F)
     /// Karten, die jemand anderem gezeigt werden, bleiben auch im Dunkeln weiß.
     static let schwarz = Color(hex: 0x14151A)
     static let grauAufWeiss = Color(hex: 0x626875)
