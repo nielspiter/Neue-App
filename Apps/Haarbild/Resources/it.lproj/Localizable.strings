@@ -101,7 +101,7 @@
 "q.sex.female.sub" = "Di solito prima sulla sommità";
 "q.sex.other" = "Altro o preferisco non dirlo";
 "q.sex.other.sub" = "Haarbild guarda tutte e tre le zone";
-"q.examples" = "Esempi disegnati";
+"q.examples" = "Esempi creati con l’IA";
 "q.birth.title" = "Qual è il tuo anno di nascita?";
 "q.birth.sub" = "Haarbild è per adulti dai 18 anni.";
 "q.onset.title" = "Da quanto tempo lo noti?";
@@ -158,7 +158,7 @@
 "welcome.title" = "Guarda cosa cambia davvero";
 "welcome.text" = "Due foto dello stesso punto, una cucitura. Se i capelli proseguono, non si vede alcuna differenza.";
 "welcome.note" = "Per l’analisi, foto e risposte vanno a un servizio di IA. Haarbild salva i controlli solo sul tuo iPhone. Dai 18 anni.";
-"welcome.a11y" = "Esempio: due disegni di un vertice, prima a sinistra, oggi a destra. I capelli proseguono oltre la cucitura.";
+"welcome.a11y" = "Esempio creato con l’IA: due immagini di un vertice, prima a sinistra, oggi a destra. I capelli proseguono oltre la cucitura.";
 "example" = "Esempio";
 "seam.hint" = "Trascina per confrontare";
 "seam.a11y" = "Cucitura tra la foto vecchia e la nuova: %@";
@@ -219,7 +219,8 @@
 "result.discard" = "Non salvare";
 "result.discard.title" = "Chiudere senza salvare?";
 "result.discard.body" = "Le foto e il risultato di questo controllo andranno persi.";
-"result.demo" = "Esempio con immagini disegnate.";
+"result.density" = "Densità visibile";
+"result.demo" = "Esempio con immagini create con l’IA.";
 "result.notCounted" = "Questa foto non conta come controllo.";
 "result.retake" = "Scatta un’altra foto";
 "issue.no_hair" = "Nessun capello visibile";
@@ -346,7 +347,7 @@
 "badge.half_year.d" = "Sei mesi di osservazione";
 "demo.summary" = "Leggere rientranze alle tempie; sommità e vertice appaiono uniformi.";
 "demo.pattern" = "Leggere stempiature, per il resto uniforme.";
-"demo.hairType" = "fini, lisci";
+"demo.hairType" = "castani, leggermente mossi";
 "demo.zone.hairline" = "Angoli leggermente arretrati, centro pieno.";
 "demo.zone.top" = "Uniforme, cuoio capelluto appena visibile.";
 "demo.zone.crown" = "Densità uniforme intorno al vertice.";
@@ -355,7 +356,7 @@
 "demo.care.1.r" = "L’attaccatura è più rada alle tempie.";
 "demo.care.2" = "Spazzola con delicatezza";
 "demo.care.2.d" = "Dalle punte verso l’alto, non sui capelli bagnati.";
-"demo.care.2.r" = "I capelli fini si spezzano più facilmente.";
+"demo.care.2.r" = "I capelli bagnati si spezzano più facilmente.";
 "demo.care.3" = "Proteggi il cuoio capelluto dal sole";
 "demo.care.3.d" = "Indossa un cappello con sole forte.";
 "demo.care.3.r" = "La pelle è esposta lungo la riga.";
@@ -387,7 +388,6 @@
 "result.thinner" = "Sembra meno fitto rispetto al %@.";
 "result.denser" = "Sembra più fitto rispetto al %@.";
 "result.soon" = "Dopo pochi giorni una differenza dipende di solito da luce o angolo.";
-"result.density" = "Densità visibile";
 "result.more" = "Densità, schema, cuoio capelluto, cura";
 "result.short" = "Stima da foto, non una diagnosi.";
 "timeline.title" = "Nessuna differenza in %@ settimane";

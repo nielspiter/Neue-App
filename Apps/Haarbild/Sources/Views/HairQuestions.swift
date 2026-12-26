@@ -146,7 +146,13 @@ struct HairQuestions: View {
     /// Bild rechts neben einer Antwort, nur wo es sie erklärt: Stellen am Kopf, Dauer oder Haarform.
     @ViewBuilder private func picture(_ question: String, _ option: String) -> some View {
         switch question {
-        case "concern": PatternStrips(lit: Self.places(option))
+        case "concern":
+            if option == "care" {
+                // Pflege meint keine Stelle: ein Tropfen statt drei leerer Felder, gleich breit, damit die Kreise in einer Reihe bleiben.
+                Image(systemName: "drop").font(.title2).foregroundStyle(Ink.muted).frame(width: 82, height: 48).accessibilityHidden(true)
+            } else {
+                PatternStrips(lit: Self.places(option))
+            }
         case "sex": PatternStrips(lit: Self.pattern(option))
         case "onset": if let length = Self.onsetLength[option] { SinceStrips(length: length) }
         case "hairType": StrandShape(kind: option).stroke(Ink.text, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
@@ -155,7 +161,7 @@ struct HairQuestions: View {
         }
     }
 
-    /// Worauf die Auswertung bei jeder Antwort achtet; „Nur Pflege“ meint keine Stelle.
+    /// Worauf die Auswertung bei jeder Antwort achtet; „Nur Pflege“ meint keine Stelle und zeigt keine Streifen.
     private static func places(_ concern: String) -> Set<HairZone> {
         switch concern {
         case "temples": return [.hairline]

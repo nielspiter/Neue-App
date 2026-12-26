@@ -24,7 +24,7 @@
     }
   ],
   "pattern": "Typisches Muster mit Geheimratsecken, Oberkopf und Wirbel noch dicht.",
-  "hair_type": "fein, glatt, dunkelblond",
+  "hair_type": "braun, leicht gewellt",
   "scalp": "healthy",
   "scalp_note": "Kopfhaut wirkt ruhig, ohne Schuppen oder Rötung.",
   "care_plan": [
@@ -44,13 +44,13 @@
       "title": "Sanft trocknen",
       "detail": "Handtuch nur andrücken, Föhn auf mittlerer Stufe mit Abstand.",
       "frequency": "per_wash",
-      "reason": "Weil das Haar fein ist und Hitze es zusätzlich austrocknet."
+      "reason": "Weil Hitze das Haar zusätzlich austrocknet."
     },
     {
       "title": "Kopfhaut vor Sonne schützen",
       "detail": "Bei starker Sonne eine Kappe tragen, wenn die Kopfhaut durchscheint.",
       "frequency": "weekly",
-      "reason": "Weil am Oberkopf die Kopfhaut im Licht leicht durchscheint."
+      "reason": "Weil am Scheitel die Haut frei liegt."
     }
   ],
   "change_vs_previous": "",

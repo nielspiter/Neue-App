@@ -76,16 +76,16 @@ des Vermittlers (Kern und Vermittler).
 - Hinweis „keine ärztliche Beratung“ auf jeder Seite mit Werten.
 - Keine Zusage zu Haarwuchs: Beim Schritt Massage steht ausdrücklich, dass Haarwuchs dadurch nicht belegt ist.
 - Das Beispiel-Ergebnis gibt es nur in Test-Builds. In der echten App kommt ohne eingerichteten Dienst eine Fehlermeldung, nie eine erfundene Einschätzung.
-- Beispielbilder sind selbst gezeichnet (`tools/haarbilder.js`, keine echten Personen; eigener Kopf braun, in den Fragen grau, schwarz, blond) und tragen im Einstieg und auf der Bezahlseite das Wort „Beispiel“.
+- Beispielbilder sind mit KI erzeugt (OpenAI), Dezember 2026; die Menschen gibt es nicht (Herkunft: `BILDNACHWEISE.md`). Eigener Kopf braun, in den Fragen grau, schwarz, blond. Sie tragen im Einstieg und auf der Bezahlseite das Wort „Beispiel“, in den Fragen und im Beispiel-Ergebnis steht dazu, dass sie mit KI erzeugt sind.
 
 ## Fotos vor dem Store
-Alle Beispielbilder sind gezeichnet. Vor dem Start gebraucht, von einer erwachsenen Person mit schriftlicher Einwilligung, ohne erkennbares
+Alle Beispielbilder sind mit KI erzeugt. Echte Fotos wären vor dem Start besser, von einer erwachsenen Person mit schriftlicher Einwilligung, ohne erkennbares
 Gesicht, 3:4 hochkant, mindestens 1200 × 1600, Tageslicht von vorn, trockenes Haar:
 1. Ansatz von vorn, Haare zurückgestrichen, beide Schläfen im Bild, unten bis knapp über die Brauen: 3 Aufnahmen im Abstand von Tagen
-   (ersetzen `demo-ansatz-frueher`, `demo-ansatz-mitte`, `demo-scan`).
-2. Oberkopf von oben, gerade Scheitellinie in der Mitte: 3 Aufnahmen (`demo-oberkopf-…`).
-3. Wirbel von hinten oben, Wirbel in der Bildmitte: 3 Aufnahmen (`demo-wirbel-…`).
-4. Ansatz einer zweiten Person mit deutlich höherem Ansatz, nur für „etwas lichter“ in Werbung und Test.
+   (ersetzen `demo-ansatz-frueher` und `demo-scan`).
+2. Oberkopf von oben, gerade Scheitellinie in der Mitte: 2 Aufnahmen (`demo-oberkopf-…`).
+3. Wirbel von hinten oben, Wirbel in der Bildmitte: 2 Aufnahmen (`demo-wirbel-…`).
+4. Ansatz einer zweiten Person mit deutlich höherem Ansatz, nur für „etwas lichter“ in Werbung und Test (ersetzt `demo-ansatz-lichter`).
 
 ## Offene Punkte
 - Preise: Die App zeigt immer die Preise von Apple. Vorschlag oben 34,99 € und 7,99 €; auf Bildschirmfotos ohne Apple-Antwort stehen

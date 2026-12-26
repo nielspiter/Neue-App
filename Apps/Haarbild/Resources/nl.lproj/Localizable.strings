@@ -101,7 +101,7 @@
 "q.sex.female.sub" = "Meestal eerst bovenop";
 "q.sex.other" = "Anders of liever niet zeggen";
 "q.sex.other.sub" = "Haarbild let op alle drie de plekken";
-"q.examples" = "Getekende voorbeelden";
+"q.examples" = "Voorbeelden, gemaakt met AI";
 "q.birth.title" = "In welk jaar ben je geboren?";
 "q.birth.sub" = "Haarbild is voor volwassenen vanaf 18 jaar.";
 "q.onset.title" = "Sinds wanneer merk je het?";
@@ -158,7 +158,7 @@
 "welcome.title" = "Zie wat er echt verandert";
 "welcome.text" = "Twee foto’s van dezelfde plek, één naad. Loopt het haar door, dan is er geen verschil te zien.";
 "welcome.note" = "Voor de analyse gaan foto’s en antwoorden naar een AI-dienst. Haarbild bewaart je checks alleen op je iPhone. Vanaf 18 jaar.";
-"welcome.a11y" = "Voorbeeld: twee getekende beelden van een kruin, links eerder, rechts vandaag. Het haar loopt door over de naad.";
+"welcome.a11y" = "Voorbeeld gemaakt met AI: twee beelden van een kruin, links eerder, rechts vandaag. Het haar loopt door over de naad.";
 "example" = "Voorbeeld";
 "seam.hint" = "Sleep om te vergelijken";
 "seam.a11y" = "Naad tussen oude en nieuwe foto: %@";
@@ -219,7 +219,8 @@
 "result.discard" = "Niet bewaren";
 "result.discard.title" = "Sluiten zonder te bewaren?";
 "result.discard.body" = "De foto’s en het resultaat van deze check gaan dan verloren.";
-"result.demo" = "Voorbeeld met getekende beelden.";
+"result.density" = "Zo dicht lijkt het";
+"result.demo" = "Voorbeeld met beelden die met AI zijn gemaakt.";
 "result.notCounted" = "Deze foto telt niet als check.";
 "result.retake" = "Nieuwe foto maken";
 "issue.no_hair" = "Geen haar te zien";
@@ -346,7 +347,7 @@
 "badge.half_year.d" = "Zes maanden gevolgd";
 "demo.summary" = "Lichte inhammen bij de slapen; bovenop en de kruin ogen gelijkmatig.";
 "demo.pattern" = "Lichte inhammen, verder gelijkmatig.";
-"demo.hairType" = "fijn, steil";
+"demo.hairType" = "bruin, licht golvend";
 "demo.zone.hairline" = "Hoeken iets terug, midden vol.";
 "demo.zone.top" = "Gelijkmatig, hoofdhuid nauwelijks zichtbaar.";
 "demo.zone.crown" = "Gelijkmatig dicht rond de kruin.";
@@ -355,7 +356,7 @@
 "demo.care.1.r" = "De haarlijn is bij de slapen het dunst.";
 "demo.care.2" = "Zacht borstelen";
 "demo.care.2.d" = "Vanaf de punten omhoog, niet in nat haar.";
-"demo.care.2.r" = "Fijn haar breekt makkelijker.";
+"demo.care.2.r" = "Nat haar breekt sneller.";
 "demo.care.3" = "Hoofdhuid tegen zon beschermen";
 "demo.care.3.d" = "Draag bij felle zon een pet.";
 "demo.care.3.r" = "Bij de scheiding ligt de huid bloot.";
@@ -387,7 +388,6 @@
 "result.thinner" = "Lijkt dunner dan op %@.";
 "result.denser" = "Lijkt dichter dan op %@.";
 "result.soon" = "Na een paar dagen komt een verschil meestal door licht of hoek.";
-"result.density" = "Zo dicht lijkt het";
 "result.more" = "Dichtheid, patroon, hoofdhuid, verzorging";
 "result.short" = "Schatting op basis van foto’s, geen diagnose.";
 "timeline.title" = "Geen verschil in %@ weken";

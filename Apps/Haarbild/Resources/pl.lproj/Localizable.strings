@@ -101,7 +101,7 @@
 "q.sex.female.sub" = "Zwykle najpierw czubek głowy";
 "q.sex.other" = "Inne lub wolę nie podawać";
 "q.sex.other.sub" = "Haarbild patrzy na wszystkie trzy miejsca";
-"q.examples" = "Rysowane przykłady";
+"q.examples" = "Przykłady stworzone przez AI";
 "q.birth.title" = "Jaki jest twój rok urodzenia?";
 "q.birth.sub" = "Haarbild jest dla dorosłych od 18 lat.";
 "q.onset.title" = "Od kiedy to zauważasz?";
@@ -158,7 +158,7 @@
 "welcome.title" = "Zobacz, co naprawdę się zmienia";
 "welcome.text" = "Dwa zdjęcia tego samego miejsca, jeden szew. Jeśli włosy biegną dalej, nie widać różnicy.";
 "welcome.note" = "Do analizy zdjęcia i odpowiedzi trafiają do usługi AI. Haarbild zapisuje kontrole tylko na twoim iPhonie. Od 18 lat.";
-"welcome.a11y" = "Przykład: dwa rysunki wiru, po lewej wcześniej, po prawej dziś. Włosy biegną dalej za szwem.";
+"welcome.a11y" = "Przykład stworzony przez AI: dwa obrazy wiru, po lewej wcześniej, po prawej dziś. Włosy biegną dalej za szwem.";
 "example" = "Przykład";
 "seam.hint" = "Przeciągnij, aby porównać";
 "seam.a11y" = "Szew między starym a nowym zdjęciem: %@";
@@ -219,7 +219,8 @@
 "result.discard" = "Nie zapisuj";
 "result.discard.title" = "Zamknąć bez zapisywania?";
 "result.discard.body" = "Zdjęcia i wynik tej kontroli zostaną utracone.";
-"result.demo" = "Przykład z rysowanymi obrazami.";
+"result.density" = "Widoczna gęstość";
+"result.demo" = "Przykład z obrazami stworzonymi przez AI.";
 "result.notCounted" = "To zdjęcie nie liczy się jako kontrola.";
 "result.retake" = "Zrób nowe zdjęcie";
 "issue.no_hair" = "Nie widać włosów";
@@ -346,7 +347,7 @@
 "badge.half_year.d" = "Sześć miesięcy obserwacji";
 "demo.summary" = "Lekkie zakola przy skroniach; czubek i wir wyglądają równomiernie.";
 "demo.pattern" = "Lekkie zakola, poza tym równomiernie.";
-"demo.hairType" = "cienkie, proste";
+"demo.hairType" = "brązowe, lekko falowane";
 "demo.zone.hairline" = "Kąty lekko cofnięte, środek pełny.";
 "demo.zone.top" = "Równomiernie, skóra ledwo widoczna.";
 "demo.zone.crown" = "Równomiernie gęsto wokół wiru.";
@@ -355,7 +356,7 @@
 "demo.care.1.r" = "Linia włosów jest najrzadsza przy skroniach.";
 "demo.care.2" = "Delikatne szczotkowanie";
 "demo.care.2.d" = "Od końcówek w górę, nie na mokro.";
-"demo.care.2.r" = "Cienkie włosy łatwiej się łamią.";
+"demo.care.2.r" = "Mokre włosy łatwiej się łamią.";
 "demo.care.3" = "Chroń skórę głowy przed słońcem";
 "demo.care.3.d" = "W mocnym słońcu noś czapkę.";
 "demo.care.3.r" = "Na przedziałku skóra jest odsłonięta.";
@@ -387,7 +388,6 @@
 "result.thinner" = "Wygląda rzadziej niż %@.";
 "result.denser" = "Wygląda gęściej niż %@.";
 "result.soon" = "Po kilku dniach różnica wynika zwykle ze światła lub kąta.";
-"result.density" = "Widoczna gęstość";
 "result.more" = "Gęstość, wzór, skóra głowy, pielęgnacja";
 "result.short" = "Szacunek ze zdjęć, nie diagnoza.";
 "timeline.title" = "Bez różnic, odstęp: %@ tyg.";

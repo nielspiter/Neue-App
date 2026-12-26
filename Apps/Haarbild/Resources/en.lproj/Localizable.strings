@@ -101,7 +101,7 @@
 "q.sex.female.sub" = "Usually on top first";
 "q.sex.other" = "Other or rather not say";
 "q.sex.other.sub" = "Haarbild looks at all three areas";
-"q.examples" = "Drawn examples";
+"q.examples" = "Examples, made with AI";
 "q.birth.title" = "What year were you born?";
 "q.birth.sub" = "Haarbild is for adults aged 18 and over.";
 "q.onset.title" = "How long have you noticed it?";
@@ -158,7 +158,7 @@
 "welcome.title" = "See what is really changing";
 "welcome.text" = "Two photos of the same spot, one seam. If the hair runs straight through, there is no visible difference.";
 "welcome.note" = "For the analysis, photos and answers go to an AI service. Haarbild saves your checks on your iPhone only. Ages 18 and over.";
-"welcome.a11y" = "Example: two drawn pictures of a crown, earlier on the left, today on the right. The hair continues across the seam.";
+"welcome.a11y" = "Example made with AI: two pictures of a crown, earlier on the left, today on the right. The hair continues across the seam.";
 "example" = "Example";
 "seam.hint" = "Drag to compare";
 "seam.a11y" = "Seam between old and new photo: %@";
@@ -219,7 +219,8 @@
 "result.discard" = "Do not save";
 "result.discard.title" = "Close without saving?";
 "result.discard.body" = "The photos and result of this check will be lost.";
-"result.demo" = "Example with drawn pictures.";
+"result.density" = "How dense it looks";
+"result.demo" = "Example with pictures made with AI.";
 "result.notCounted" = "This photo does not count as a check.";
 "result.retake" = "Take a new photo";
 "issue.no_hair" = "No hair visible";
@@ -346,7 +347,7 @@
 "badge.half_year.d" = "Six months observed";
 "demo.summary" = "Slight recession at the temples; top and crown look even.";
 "demo.pattern" = "Slight recession at the temples, otherwise even.";
-"demo.hairType" = "fine, straight";
+"demo.hairType" = "brown, slightly wavy";
 "demo.zone.hairline" = "Corners slightly back, centre full.";
 "demo.zone.top" = "Even, scalp barely shows through.";
 "demo.zone.crown" = "Evenly dense around the crown.";
@@ -355,7 +356,7 @@
 "demo.care.1.r" = "The hairline is thinnest at the temples.";
 "demo.care.2" = "Brush gently";
 "demo.care.2.d" = "From the tips upwards, not when wet.";
-"demo.care.2.r" = "Fine hair breaks more easily.";
+"demo.care.2.r" = "Wet hair breaks more easily.";
 "demo.care.3" = "Protect your scalp from sun";
 "demo.care.3.d" = "Wear a cap in strong sun.";
 "demo.care.3.r" = "The skin is exposed along the parting.";
@@ -387,7 +388,6 @@
 "result.thinner" = "Looks thinner than on %@.";
 "result.denser" = "Looks denser than on %@.";
 "result.soon" = "After a few days, a difference usually comes from light or angle.";
-"result.density" = "How dense it looks";
 "result.more" = "Density, pattern, scalp, care";
 "result.short" = "An estimate from photos, not a diagnosis.";
 "timeline.title" = "No difference in %@ weeks";

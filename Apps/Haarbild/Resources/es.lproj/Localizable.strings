@@ -101,7 +101,7 @@
 "q.sex.female.sub" = "Suele empezar por la parte alta";
 "q.sex.other" = "Otro o prefiero no decirlo";
 "q.sex.other.sub" = "Haarbild mira las tres zonas";
-"q.examples" = "Ejemplos dibujados";
+"q.examples" = "Ejemplos creados con IA";
 "q.birth.title" = "¿En qué año naciste?";
 "q.birth.sub" = "Haarbild es para personas adultas a partir de 18 años.";
 "q.onset.title" = "¿Desde cuándo lo notas?";
@@ -158,7 +158,7 @@
 "welcome.title" = "Mira qué cambia de verdad";
 "welcome.text" = "Dos fotos del mismo punto, una costura. Si el pelo continúa, no se ve ninguna diferencia.";
 "welcome.note" = "Para el análisis, las fotos y respuestas van a un servicio de IA. Haarbild guarda tus revisiones solo en tu iPhone. A partir de 18 años.";
-"welcome.a11y" = "Ejemplo: dos dibujos de una coronilla, antes a la izquierda, hoy a la derecha. El pelo continúa al otro lado de la costura.";
+"welcome.a11y" = "Ejemplo creado con IA: dos imágenes de una coronilla, antes a la izquierda, hoy a la derecha. El pelo continúa al otro lado de la costura.";
 "example" = "Ejemplo";
 "seam.hint" = "Arrastra para comparar";
 "seam.a11y" = "Costura entre la foto antigua y la nueva: %@";
@@ -219,7 +219,8 @@
 "result.discard" = "No guardar";
 "result.discard.title" = "¿Cerrar sin guardar?";
 "result.discard.body" = "Se perderán las fotos y el resultado de esta revisión.";
-"result.demo" = "Ejemplo con imágenes dibujadas.";
+"result.density" = "Qué densidad se aprecia";
+"result.demo" = "Ejemplo con imágenes creadas con IA.";
 "result.notCounted" = "Esta foto no cuenta como revisión.";
 "result.retake" = "Hacer otra foto";
 "issue.no_hair" = "No se ve pelo";
@@ -346,7 +347,7 @@
 "badge.half_year.d" = "Seis meses de seguimiento";
 "demo.summary" = "Ligeras entradas en las sienes; la parte alta y la coronilla se ven uniformes.";
 "demo.pattern" = "Entradas leves en las sienes, el resto uniforme.";
-"demo.hairType" = "fino, liso";
+"demo.hairType" = "castaño, algo ondulado";
 "demo.zone.hairline" = "Esquinas algo atrás, centro completo.";
 "demo.zone.top" = "Uniforme, apenas se ve el cuero cabelludo.";
 "demo.zone.crown" = "Densidad uniforme alrededor de la coronilla.";
@@ -355,7 +356,7 @@
 "demo.care.1.r" = "La línea es más rala en las sienes.";
 "demo.care.2" = "Cepillado suave";
 "demo.care.2.d" = "De las puntas hacia arriba, no con el pelo mojado.";
-"demo.care.2.r" = "El pelo fino se rompe con más facilidad.";
+"demo.care.2.r" = "El pelo mojado se rompe con más facilidad.";
 "demo.care.3" = "Protege el cuero cabelludo del sol";
 "demo.care.3.d" = "Lleva gorra con sol fuerte.";
 "demo.care.3.r" = "La piel queda expuesta en la raya.";
@@ -387,7 +388,6 @@
 "result.thinner" = "Se ve menos denso que el %@.";
 "result.denser" = "Se ve más denso que el %@.";
 "result.soon" = "Tras pocos días, una diferencia suele venir de la luz o el ángulo.";
-"result.density" = "Qué densidad se aprecia";
 "result.more" = "Densidad, cuero cabelludo, cuidados";
 "result.short" = "Estimación a partir de fotos, no es un diagnóstico.";
 "timeline.title" = "Sin diferencias en %@ semanas";

@@ -101,7 +101,7 @@
 "q.sex.female.sub" = "Souvent d’abord sur le dessus";
 "q.sex.other" = "Autre ou je préfère ne pas dire";
 "q.sex.other.sub" = "Haarbild regarde les trois zones";
-"q.examples" = "Exemples dessinés";
+"q.examples" = "Exemples créés par IA";
 "q.birth.title" = "Quelle est ton année de naissance ?";
 "q.birth.sub" = "Haarbild est réservé aux adultes de 18 ans et plus.";
 "q.onset.title" = "Depuis quand le remarques-tu ?";
@@ -158,7 +158,7 @@
 "welcome.title" = "Vois ce qui change vraiment";
 "welcome.text" = "Deux photos du même endroit, une couture. Si les cheveux se prolongent, aucune différence n’est visible.";
 "welcome.note" = "Pour l’analyse, photos et réponses vont à un service d’IA. Haarbild enregistre tes bilans uniquement sur ton iPhone. Dès 18 ans.";
-"welcome.a11y" = "Exemple : deux dessins d’un vertex, avant à gauche, aujourd’hui à droite. Les cheveux se prolongent au-delà de la couture.";
+"welcome.a11y" = "Exemple créé par IA : deux images d’un vertex, avant à gauche, aujourd’hui à droite. Les cheveux se prolongent au-delà de la couture.";
 "example" = "Exemple";
 "seam.hint" = "Glisse pour comparer";
 "seam.a11y" = "Couture entre l’ancienne et la nouvelle photo : %@";
@@ -219,7 +219,8 @@
 "result.discard" = "Ne pas enregistrer";
 "result.discard.title" = "Fermer sans enregistrer ?";
 "result.discard.body" = "Les photos et le résultat de ce bilan seront perdus.";
-"result.demo" = "Exemple avec des images dessinées.";
+"result.density" = "Densité visible";
+"result.demo" = "Exemple avec des images créées par IA.";
 "result.notCounted" = "Cette photo ne compte pas comme bilan.";
 "result.retake" = "Reprendre la photo";
 "issue.no_hair" = "Pas de cheveux visibles";
@@ -346,7 +347,7 @@
 "badge.half_year.d" = "Six mois d’observation";
 "demo.summary" = "Légers creux aux tempes ; dessus et vertex paraissent réguliers.";
 "demo.pattern" = "Léger recul aux tempes, régulier ailleurs.";
-"demo.hairType" = "fins, lisses";
+"demo.hairType" = "bruns, légèrement ondulés";
 "demo.zone.hairline" = "Angles légèrement en retrait, centre plein.";
 "demo.zone.top" = "Régulier, cuir chevelu à peine visible.";
 "demo.zone.crown" = "Densité régulière autour du vertex.";
@@ -355,7 +356,7 @@
 "demo.care.1.r" = "La ligne est la plus clairsemée aux tempes.";
 "demo.care.2" = "Brossage doux";
 "demo.care.2.d" = "Des pointes vers le haut, pas sur cheveux mouillés.";
-"demo.care.2.r" = "Les cheveux fins cassent plus facilement.";
+"demo.care.2.r" = "Les cheveux mouillés cassent plus facilement.";
 "demo.care.3" = "Protéger le cuir chevelu du soleil";
 "demo.care.3.d" = "Porte une casquette en plein soleil.";
 "demo.care.3.r" = "La peau est exposée au niveau de la raie.";
@@ -387,7 +388,6 @@
 "result.thinner" = "Paraît plus clairsemé que le %@.";
 "result.denser" = "Paraît plus dense que le %@.";
 "result.soon" = "Après quelques jours, un écart vient surtout de la lumière ou de l’angle.";
-"result.density" = "Densité visible";
 "result.more" = "Densité, motif, cuir chevelu, soins";
 "result.short" = "Estimation à partir de photos, pas un diagnostic.";
 "timeline.title" = "Aucune différence en %@ semaines";

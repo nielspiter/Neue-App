@@ -47,8 +47,8 @@ enum ScreenshotSupport {
 
     /// Nur das Startbild von vor zwei Tagen (`-seedStart YES`).
     private static var startOnly: Bool { UserDefaults.standard.bool(forKey: "seedStart") }
-    /// Der Ansatz war früher deutlich dichter (`-seedThinner YES`): Das Ergebnis meldet dann eine Veränderung.
-    private static var thinner: Bool { UserDefaults.standard.bool(forKey: "seedThinner") }
+    /// Der Ansatz war früher sichtbar dichter (`-seedThinner YES`): Das Ergebnis meldet dann eine Veränderung.
+    static var thinner: Bool { UserDefaults.standard.bool(forKey: "seedThinner") }
 
     /// Verbrauchte Gratis-Checks passend zu den Beispieldaten; sonst `nil` (dann gilt der echte Zähler).
     static var sampleFreeUsed: Int? {
@@ -86,18 +86,18 @@ enum ScreenshotSupport {
         var plan = HairPlan.make(
             from: OnboardingAnswers(values: [
                 "concern": "temples", "sex": "male", "birthYear": String(year), "onset": "years",
-                "family": "yes", "hairType": "straight", "washes": "4", "care": "massage", "rhythm": "4"
+                "family": "yes", "hairType": "wavy", "washes": "4", "care": "massage", "rhythm": "4"
             ]),
             now: start
         )
         // Drei Checks, eine stimmige Geschichte: kleine Schwankungen unter der Schwelle, also überall „kein Unterschied“.
         var steps: [(days: Int, hairline: Double, top: Double, crown: Double)] = [
-            (-58, thinner ? 7.5 : 5, 5.5, 6.5),
-            (-30, thinner ? 7.5 : 5, 6, 6.5),
+            (-58, thinner ? 7.5 : 6, 5.5, 6.5),
+            (-30, thinner ? 7.5 : 6, 6, 6.5),
             (-2, 5.5, 6.5, 7)
         ]
         if startOnly {
-            steps = [(-2, 5, 5.5, 6.5)]
+            steps = [(-2, 6, 5.5, 6.5)]
         } else if isShot {
             // Das neue Ergebnis ist hier selbst der dritte Check, vier Wochen nach dem zweiten.
             steps.removeLast()
@@ -128,8 +128,7 @@ enum ScreenshotSupport {
             lastAnalysis = analysis
             let date = calendar.date(byAdding: .day, value: step.days, to: .now) ?? .now
             let photos = HairZone.allCases.map { zone -> Data? in
-                let image = DemoArt.hair(zone: zone, step: index)
-                return (thinner && zone == .hairline ? DemoArt.lower(image) : image).jpegData(compressionQuality: 0.8)
+                DemoArt.hair(zone: zone, step: index, steady: !thinner).jpegData(compressionQuality: 0.8)
             }
             context.insert(HairCheck(date: date, photo: photos[0], extraPhotos: photos.dropFirst().compactMap { $0 }, analysis: analysis))
         }
@@ -152,19 +151,22 @@ enum ScreenshotSupport {
     }
 }
 
-/// Gezeichnete Haar-Ansichten für Begrüßung, Bezahlseite und Beispiel-Ergebnis (selbst erzeugt, keine echten Personen).
-/// Überall mit dem Wort „Beispiel“ gekennzeichnet.
+/// Haar-Ansichten für Begrüßung, Bezahlseite und Beispiel-Ergebnis, mit KI erzeugt (die Menschen gibt es nicht).
+/// Überall als Beispiel gekennzeichnet. Alle Bilder eines Bereichs liegen deckungsgleich.
 enum DemoArt {
-    /// - Parameter step: 0 = ältestes Bild, 1 = mittleres, 2 = neuestes.
-    static func hair(zone: HairZone, step: Int) -> UIImage {
-        let ending = ["-frueher", "-mitte", ""][min(max(step, 0), 2)]
-        let name: String
+    /// - Parameters:
+    ///   - step: 0 = ältestes Bild, 1 = mittleres, 2 = neuestes.
+    ///   - steady: Auch der Ansatz bleibt gleich. Sonst wird er von Bild zu Bild sichtbar lichter; Oberkopf und Wirbel nie.
+    static func hair(zone: HairZone, step: Int, steady: Bool = false) -> UIImage {
+        let index = min(max(step, 0), 2)
         switch zone {
-        case .hairline: name = ending.isEmpty ? "demo-scan" : "demo-ansatz" + ending
-        case .top: name = "demo-oberkopf" + ending
-        case .crown: name = "demo-wirbel" + ending
+        case .hairline:
+            let names = steady ? ["demo-ansatz-frueher", "demo-ansatz-frueher", "demo-scan"]
+                : ["demo-ansatz-frueher", "demo-scan", "demo-ansatz-lichter"]
+            return file(names[index])
+        case .top: return file(index < 2 ? "demo-oberkopf-frueher" : "demo-oberkopf")
+        case .crown: return file(index < 2 ? "demo-wirbel-frueher" : "demo-wirbel")
         }
-        return file(name)
     }
 
     /// Bilder der Fragen: drei andere Köpfe (grau, schwarz, blond), damit nicht überall dasselbe Haar zu sehen ist.
@@ -179,14 +181,5 @@ enum DemoArt {
     private static func file(_ name: String) -> UIImage {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return ImagePrep.placeholder(color: .darkGray) }
         return PhotoCache.image("beispiel." + name) { try? Data(contentsOf: url) } ?? ImagePrep.placeholder(color: .darkGray)
-    }
-
-    /// Der Ansatz sitzt tiefer: dasselbe Bild nach unten gestreckt. Nur für das Bildschirmfoto „etwas lichter“.
-    static func lower(_ image: UIImage) -> UIImage {
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
-            image.draw(in: CGRect(x: 0, y: 0, width: image.size.width, height: image.size.height * 1.08))
-        }
     }
 }

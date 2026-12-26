@@ -35,4 +35,4 @@ Im Ergebnis fährt die Naht einmal hin und her und bleibt in der Mitte stehen. B
 - Kein Überblenden, keine Ringe, Kurven, Punkte oder Prozentzahlen für die Haardichte.
 - Keine gezeichneten Haare neben dem Foto. Das Foto selbst ist das Bild.
 - Keine Karten, kein Schatten auf Flächen, kein Orange (liegt zu nah an einer Schwester-App).
-- Kein Versprechen zu Haarwuchs, keine Mittel, keine Diagnose. Gezeichnete Bilder tragen das Wort „Beispiel“.
+- Kein Versprechen zu Haarwuchs, keine Mittel, keine Diagnose. Mit KI erzeugte Bilder tragen das Wort „Beispiel“.

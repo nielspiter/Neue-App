@@ -101,7 +101,7 @@
 "q.sex.female.sub" = "Em geral primeiro no topo";
 "q.sex.other" = "Outro ou prefiro não dizer";
 "q.sex.other.sub" = "O Haarbild observa as três zonas";
-"q.examples" = "Exemplos desenhados";
+"q.examples" = "Exemplos criados com IA";
 "q.birth.title" = "Em que ano nasceste?";
 "q.birth.sub" = "O Haarbild é para adultos a partir dos 18 anos.";
 "q.onset.title" = "Desde quando reparas nisso?";
@@ -158,7 +158,7 @@
 "welcome.title" = "Vê o que muda mesmo";
 "welcome.text" = "Duas fotos do mesmo ponto, uma costura. Se o cabelo continua, não se vê diferença.";
 "welcome.note" = "Para a análise, fotos e respostas vão para um serviço de IA. O Haarbild guarda os registos só no teu iPhone. A partir dos 18 anos.";
-"welcome.a11y" = "Exemplo: dois desenhos de uma coroa, antes à esquerda, hoje à direita. O cabelo continua para lá da costura.";
+"welcome.a11y" = "Exemplo criado com IA: duas imagens de uma coroa, antes à esquerda, hoje à direita. O cabelo continua para lá da costura.";
 "example" = "Exemplo";
 "seam.hint" = "Arrasta para comparar";
 "seam.a11y" = "Costura entre a foto antiga e a nova: %@";
@@ -219,7 +219,8 @@
 "result.discard" = "Não guardar";
 "result.discard.title" = "Fechar sem guardar?";
 "result.discard.body" = "As fotos e o resultado deste registo perdem-se.";
-"result.demo" = "Exemplo com imagens desenhadas.";
+"result.density" = "Densidade visível";
+"result.demo" = "Exemplo com imagens criadas com IA.";
 "result.notCounted" = "Esta foto não conta como registo.";
 "result.retake" = "Tirar outra foto";
 "issue.no_hair" = "Não se vê cabelo";
@@ -346,7 +347,7 @@
 "badge.half_year.d" = "Seis meses de acompanhamento";
 "demo.summary" = "Entradas ligeiras nas têmporas; topo e coroa parecem uniformes.";
 "demo.pattern" = "Entradas ligeiras nas têmporas, o resto uniforme.";
-"demo.hairType" = "fino, liso";
+"demo.hairType" = "castanho, ligeiramente ondulado";
 "demo.zone.hairline" = "Cantos um pouco recuados, centro completo.";
 "demo.zone.top" = "Uniforme, quase não se vê o couro cabeludo.";
 "demo.zone.crown" = "Densidade uniforme à volta da coroa.";
@@ -355,7 +356,7 @@
 "demo.care.1.r" = "A linha é mais rala nas têmporas.";
 "demo.care.2" = "Escovar com suavidade";
 "demo.care.2.d" = "Das pontas para cima, não com o cabelo molhado.";
-"demo.care.2.r" = "O cabelo fino parte com mais facilidade.";
+"demo.care.2.r" = "O cabelo molhado parte com mais facilidade.";
 "demo.care.3" = "Protege o couro cabeludo do sol";
 "demo.care.3.d" = "Usa boné com sol forte.";
 "demo.care.3.r" = "A pele fica exposta na risca.";
@@ -387,7 +388,6 @@
 "result.thinner" = "Parece menos denso do que em %@.";
 "result.denser" = "Parece mais denso do que em %@.";
 "result.soon" = "Após poucos dias, uma diferença vem em geral da luz ou do ângulo.";
-"result.density" = "Densidade visível";
 "result.more" = "Densidade, couro cabeludo, cuidados";
 "result.short" = "Estimativa a partir de fotos, não é um diagnóstico.";
 "timeline.title" = "Sem diferença em %@ semanas";

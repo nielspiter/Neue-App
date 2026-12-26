@@ -171,7 +171,7 @@ struct HairPaywall: View {
         return left > 0 ? T("paywall.left", left) : T("paywall.used", "\(core.gate.freeScans)")
     }
 
-    /// Alle Termine des Halbjahres. Ohne eigenen Check stehen gezeichnete Bilder da, als Beispiel gekennzeichnet.
+    /// Alle Termine des Halbjahres. Ohne eigenen Check stehen erzeugte Bilder da, als Beispiel gekennzeichnet.
     @ViewBuilder private var strips: some View {
         if let half {
             let zone = half.zone(preferring: planStore.plan?.focusZone ?? .hairline)

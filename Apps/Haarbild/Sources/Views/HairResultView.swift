@@ -39,10 +39,10 @@ struct HairResultView: View {
         HairMath.story(new: analysis, date: resultDate, history: history)
     }
 
-    /// Im Beispiel-Modus kommt vom Kern nur ein Bild: dann die gezeichneten Zonen-Ansichten zeigen, passend zur Auswertung.
+    /// Im Beispiel-Modus kommt vom Kern nur ein Bild: dann die Beispielbilder aller Bereiche zeigen, passend zur Auswertung.
     private var shownImages: [UIImage] {
         guard isDemo, images.count == 1 else { return images }
-        return HairZone.allCases.map { DemoArt.hair(zone: $0, step: 2) }
+        return HairZone.allCases.map { DemoArt.hair(zone: $0, step: 2, steady: !ScreenshotSupport.thinner) }
     }
 
     var body: some View {

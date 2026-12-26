@@ -121,7 +121,7 @@ struct TimelineScreen: View {
             VStack(alignment: .leading, spacing: 0) {
                 if isLarge {
                     // In größter Schrift genügt das Wort: Die Skala bräuchte eine eigene Zeile und sähe aus wie Striche.
-                    PairRow(title: zone.title, value: levels[zone]?.title ?? " ", line: false, strong: true)
+                    PairRow(title: zone.title, value: levels[zone]?.title ?? " ", line: false, strong: true, stacked: true)
                         .padding(.horizontal, Ink.margin)
                         .padding(.top, 7)
                         .padding(.bottom, 4)

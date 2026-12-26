@@ -101,7 +101,7 @@
 "q.sex.female.sub" = "Meist zuerst am Oberkopf";
 "q.sex.other" = "Divers oder lieber offen lassen";
 "q.sex.other.sub" = "Haarbild achtet auf alle drei Bereiche";
-"q.examples" = "Gezeichnete Beispiele";
+"q.examples" = "Beispiele, mit KI erzeugt";
 "q.birth.title" = "In welchem Jahr bist du geboren?";
 "q.birth.sub" = "Haarbild ist für Erwachsene ab 18.";
 "q.onset.title" = "Seit wann bemerkst du es?";
@@ -158,7 +158,7 @@
 "welcome.title" = "Sieh, was sich wirklich tut";
 "welcome.text" = "Zwei Fotos derselben Stelle, eine Naht. Laufen die Haare durch, ist kein Unterschied zu sehen.";
 "welcome.note" = "Zur Auswertung gehen Fotos und Angaben an einen KI-Dienst. Checks speichert Haarbild nur auf deinem iPhone. Ab 18 Jahren.";
-"welcome.a11y" = "Beispiel: zwei gezeichnete Bilder eines Haarwirbels, links früher, rechts heute. Die Haare laufen über die Naht weiter.";
+"welcome.a11y" = "Beispiel, mit KI erzeugt: zwei Bilder eines Haarwirbels, links früher, rechts heute. Die Haare laufen über die Naht weiter.";
 "example" = "Beispiel";
 "seam.hint" = "Zum Vergleichen ziehen";
 "seam.a11y" = "Naht zwischen altem und neuem Foto: %@";
@@ -219,7 +219,8 @@
 "result.discard" = "Nicht sichern";
 "result.discard.title" = "Ohne Sichern schließen?";
 "result.discard.body" = "Fotos und Ergebnis dieses Checks gehen dann verloren.";
-"result.demo" = "Beispiel mit gezeichneten Bildern.";
+"result.density" = "So dicht wirkt es";
+"result.demo" = "Beispiel mit Bildern, die mit KI erzeugt sind.";
 "result.notCounted" = "Dieses Foto zählt nicht als Check.";
 "result.retake" = "Neues Foto machen";
 "issue.no_hair" = "Kein Haar zu erkennen";
@@ -346,7 +347,7 @@
 "badge.half_year.d" = "Sechs Monate beobachtet";
 "demo.summary" = "Am Ansatz leichte Ecken, Oberkopf und Wirbel wirken gleichmäßig.";
 "demo.pattern" = "Leichte Ecken an den Schläfen, sonst gleichmäßig.";
-"demo.hairType" = "fein, glatt";
+"demo.hairType" = "braun, leicht gewellt";
 "demo.zone.hairline" = "Ecken leicht zurückgesetzt, Mitte geschlossen.";
 "demo.zone.top" = "Gleichmäßig, Kopfhaut scheint kaum durch.";
 "demo.zone.crown" = "Gleichmäßig dicht rund um den Wirbel.";
@@ -355,7 +356,7 @@
 "demo.care.1.r" = "Der Ansatz ist an den Schläfen am lichtesten.";
 "demo.care.2" = "Sanft bürsten";
 "demo.care.2.d" = "Von den Spitzen nach oben, nicht im nassen Haar.";
-"demo.care.2.r" = "Feines Haar bricht leichter.";
+"demo.care.2.r" = "Nasses Haar bricht leichter.";
 "demo.care.3" = "Kopfhaut vor Sonne schützen";
 "demo.care.3.d" = "Bei starker Sonne eine Kappe tragen.";
 "demo.care.3.r" = "Am Scheitel liegt die Haut frei.";
@@ -387,7 +388,6 @@
 "result.thinner" = "Wirkt lichter als am %@.";
 "result.denser" = "Wirkt dichter als am %@.";
 "result.soon" = "Nach wenigen Tagen liegt ein Unterschied meist an Licht oder Winkel.";
-"result.density" = "So dicht wirkt es";
 "result.more" = "Dichte, Muster, Kopfhaut, Pflege";
 "result.short" = "Schätzung aus Fotos, keine Diagnose.";
 "timeline.title" = "Kein Unterschied in %@ Wochen";

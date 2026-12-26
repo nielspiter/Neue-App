@@ -81,7 +81,7 @@ struct WelcomeView: View {
     }
 }
 
-/// Kennzeichnet gezeichnete Bilder als Beispiel.
+/// Kennzeichnet mit KI erzeugte Bilder als Beispiel.
 struct ExampleTag: View {
     var body: some View {
         Text(T("example"))

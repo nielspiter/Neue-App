@@ -166,15 +166,19 @@ struct PairRow: View {
     var line = true
     /// Bezeichnung halbfett.
     var strong = false
+    /// Wert immer unter der Bezeichnung, damit gleiche Zeilen untereinander gleich aussehen.
+    var stacked = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if line { Hairline() }
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 16) {
-                    Text(title).fontWeight(strong ? .semibold : .regular).foregroundStyle(Ink.text).lineLimit(1)
-                    Spacer(minLength: 8)
-                    Text(value).foregroundStyle(Ink.muted).lineLimit(1)
+                if !stacked {
+                    HStack(alignment: .firstTextBaseline, spacing: 16) {
+                        Text(title).fontWeight(strong ? .semibold : .regular).foregroundStyle(Ink.text).lineLimit(1)
+                        Spacer(minLength: 8)
+                        Text(value).foregroundStyle(Ink.muted).lineLimit(1)
+                    }
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).fontWeight(strong ? .semibold : .regular).foregroundStyle(Ink.text)
