@@ -380,6 +380,10 @@
 "compare.rowNew" = "im Vormonat nichts";
 "compare.rowNew.running" = "bis dahin nichts";
 "fix.thisMonth" = "Diesen Monat";
+"month.back" = "Zurück zu heute";
+"month.dayNone" = "Keine Buchung";
+"month.dayFixed" = "Nur Fixkosten, schon abgezogen";
+"month.dayNoDue" = "Keine offenen Fixkosten";
 "month.atPerDay" = "bei %@ pro Tag";
 "month.planOn" = "Geplanter Rest am %@";
 "compare.spent" = "ausgegeben";

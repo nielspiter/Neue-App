@@ -328,10 +328,12 @@ struct BookingRow: View {
     /// Erledigt: ruhige Schriftfarbe.
     var quiet = false
     var income = false
+    /// Mit dem gefüllten Punkt der Restlinie vor der Nebenzeile.
+    var marked = false
 
     var body: some View {
         MRRow {
-            RowTexts(title: title, detail: detail, quiet: quiet)
+            RowTexts(title: title, detail: detail, quiet: quiet, marked: marked)
         } value: {
             Text(amount).mr(.amount).foregroundStyle(income ? MR.ok : quiet ? MR.sub : MR.ink).lineLimit(1).fixedSize()
         }
@@ -344,12 +346,16 @@ struct RowTexts: View {
     let title: String
     let detail: String
     var quiet = false
+    var marked = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title).mr(.text).foregroundStyle(quiet ? MR.sub : MR.ink).lineLimit(typeSize.isAccessibilitySize ? 5 : 3)
-            Text(detail).mr(.note).foregroundStyle(MR.sub).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+            HStack(spacing: 6) {
+                if marked { RampRing(isFilled: true).padding(0.75).accessibilityHidden(true) }
+                Text(detail).mr(.note).foregroundStyle(MR.sub).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+            }
         }
         .mrWrap()
     }

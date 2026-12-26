@@ -1,5 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um, "klein" wechselt auf das kleine iPhone).
-# Ein Foto je Bildschirm des Entwurfs H2 (24.12.2026), mit denselben Namen: 01 bis 47 und probe-01 bis probe-72. 48 bis 51 und probe-73 bis probe-78 kamen in Runde 5 dazu, 52 bis 54 in Runde 6, 55 und probe-79 in Runde 7, probe-80 und probe-81 in Runde 8.
+# Ein Foto je Bildschirm des Entwurfs H2 (24.12.2026), mit denselben Namen: 01 bis 47 und probe-01 bis probe-72. 48 bis 51 und probe-73 bis probe-78 kamen in Runde 5 dazu, 52 bis 54 in Runde 6, 55 und probe-79 in Runde 7, probe-80 und probe-81 in Runde 8, 56, 57 und probe-82 bis probe-85 in Runde 9.
 # Tag über -shotDate, Beispieldaten über -demo (Sources/Views/DemoData.swift), Sprache über -mr.language.
 01-begruessung -shotStage 0 -shotDate 2026-12-24
 02-einkommen -shotStage 0 -shotPage 1 -shotDate 2026-12-24
@@ -56,7 +56,10 @@
 53-letzter-tag-wieder-im-plus -shotStage 2 -seedDemo YES -demo erholt -shotDate 2026-12-31
 54-tippen-gebucht -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -shotSaved YES -shotDate 2026-12-24
 55-vergleich-betraege-verborgen -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES -mr.hideAmounts YES -shotDate 2026-12-24
+56-monat-tag-nur-fixkosten -shotStage 2 -seedDemo YES -shotPick 2 -shotDate 2026-12-24
+57-monat-kommender-tag-leer -shotStage 2 -seedDemo YES -shotPick 29 -shotDate 2026-12-24
 # Größte Schrift
+probe-82-groesste-schrift-frueherer-tag -shotStage 2 -seedDemo YES -shotPick 10 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
 probe-13-groesste-schrift-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
 probe-14-groesste-schrift-monat -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
 probe-15-groesste-schrift-minus -shotStage 2 -seedDemo YES -demo minus -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
@@ -103,6 +106,7 @@ probe-68-polnisch-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement -mr
 probe-69-polnisch-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -mr.language pl -AppleLocale pl_PL -shotDate 2026-12-24
 probe-70-polnisch-nach-dem-kontoauszug -shotStage 2 -seedDemo YES -shotOpen imported -mr.language pl -AppleLocale pl_PL -shotDate 2026-12-24
 dark
+probe-83-dunkel-frueherer-tag -shotStage 2 -seedDemo YES -shotPick 10 -shotDate 2026-12-24
 probe-01-dunkel-monat -shotStage 2 -seedDemo YES -shotDate 2026-12-24
 probe-02-dunkel-minus -shotStage 2 -seedDemo YES -demo minus -shotDate 2026-12-24
 probe-03-dunkel-tippen -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 240 -shotDate 2026-12-24
@@ -119,6 +123,8 @@ probe-75-dunkel-letzter-tag -shotStage 2 -seedDemo YES -demo gehaltstag -shotDat
 probe-81-dunkel-topf-zu-schnell -shotStage 2 -seedDemo YES -startTab pots -shotPots schnell -shotDate 2026-12-24
 light
 klein
+probe-84-klein-kommender-tag -shotStage 2 -seedDemo YES -shotPick 27 -shotDate 2026-12-24
+probe-85-klein-monat-rueckgaengig -shotStage 2 -seedDemo YES -shotOpen undo -shotDate 2026-12-24
 probe-80-klein-tippen-grosser-betrag -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 240 -shotDate 2026-12-24
 probe-26-klein-begruessung -shotStage 0 -shotDate 2026-12-24
 probe-27-klein-einkommen -shotStage 0 -shotPage 1 -shotDate 2026-12-24

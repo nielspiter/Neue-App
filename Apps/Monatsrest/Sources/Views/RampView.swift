@@ -141,11 +141,18 @@ struct RampAhead: View {
         ZStack(alignment: .topLeading) {
             RampDashes.path([from] + points).stroke(MR.ac, style: StrokeStyle(lineWidth: 2, lineCap: .round))
             ForEach(points.indices, id: \.self) { i in
-                Circle().fill(filled.contains(i) ? MR.ac : MR.bg).overlay(Circle().stroke(MR.ac, lineWidth: 1.5))
-                    .frame(width: 6.6, height: 6.6)
-                    .position(points[i])
+                RampRing(isFilled: filled.contains(i)).position(points[i])
             }
         }
+    }
+}
+
+/// Punkt eines Tages, der noch kommt. Gefüllt steht er auch in „Demnächst“ vor dem Tag der Abbuchung.
+struct RampRing: View {
+    var isFilled = false
+
+    var body: some View {
+        Circle().fill(isFilled ? MR.ac : MR.bg).overlay(Circle().stroke(MR.ac, lineWidth: 1.5)).frame(width: 6.6, height: 6.6)
     }
 }
 

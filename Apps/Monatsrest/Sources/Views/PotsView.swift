@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// „Töpfe“: je Topf ein Balken für das, was noch da ist. „Vergleich“: dieser Monat gegen den Vormonat.
+/// „Töpfe“: je Topf ein Balken, links was ausgegeben ist, rechts was noch da ist. „Vergleich“: dieser Monat gegen den Vormonat.
 struct PotsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BudgetStore.self) private var store
@@ -111,7 +111,7 @@ struct PotLevel: Equatable {
 
     var remaining: Decimal { limit - spent }
     var isOver: Bool { remaining < 0 }
-    /// Gefüllter Anteil des Balkens = was noch da ist. Aufgebraucht und überzogen: leer.
+    /// Rechter Teil des Balkens = was noch da ist. Aufgebraucht und überzogen: nichts.
     var filled: Double { limit > 0 && remaining > 0 ? min(1, (remaining / limit).double) : 0 }
     /// Überzogen: Der ganze Balken ist, was ausgegeben ist; dies ist der Anteil davon, der zu viel ist.
     var overShare: Double { isOver && spent > 0 ? min(1, (-remaining / spent).double) : 0 }
@@ -159,8 +159,6 @@ struct PotRow: View {
         VStack(alignment: .leading, spacing: 4) {
             pair { Text(title).mr(.text).foregroundStyle(MR.ink).mrWrap() } right: { rest }
             PotBar(filled: level.filled, over: level.overShare, isTight: level.isTight)
-                // Nur der Balken tritt zurück, die Worte bleiben voll lesbar.
-                .opacity(isSample ? 0.5 : 1)
             pair { status.mr(.note).mrWrap() } right: {
                 Text(T("pots.of", level.limit.shown(currency))).mr(.note).foregroundStyle(MR.sub).lineLimit(1).fixedSize()
             }
@@ -201,9 +199,10 @@ struct PotRow: View {
     }
 }
 
-/// Balken 10 pt. Sonst ist der Anteil gefüllt, der noch da ist: violett, wird er knapp, in der Warnfarbe. Überzogen steht die ganze
-/// Breite für das Ausgegebene: bis zur Grenze des Topfs grau, nach einer Lücke rot, was zu viel ist.
+/// Balken 10 pt. Grau heißt immer: ausgegeben. Es beginnt links; nach einer Lücke folgt rechts, unter „noch …“, was noch da ist: violett,
+/// wird es knapp, in der Warnfarbe. Überzogen ist nichts mehr da: Rechts steht in Rot, was zu viel ist.
 struct PotBar: View {
+    /// Was noch da ist, als Anteil am Topf.
     let filled: Double
     /// Überzogen: größer als 0.
     let over: Double
@@ -213,32 +212,24 @@ struct PotBar: View {
     static let gap: CGFloat = 2
 
     var body: some View {
+        let share = over > 0 ? over : filled
+        let color = over > 0 ? MR.over : isTight ? MR.warn : MR.ac
         GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                if over > 0 {
-                    let red = Self.red(over, width: geo.size.width)
-                    HStack(spacing: Self.gap) {
-                        if over < 1 { Rectangle().fill(MR.bar) }
-                        Rectangle().fill(MR.over).frame(width: red)
-                    }
-                    .clipShape(Capsule())
-                } else {
-                    Capsule().fill(MR.track)
-                    Capsule().fill(isTight ? MR.warn : MR.ac).frame(width: length(geo.size.width))
-                }
+            HStack(spacing: Self.gap) {
+                if share < 1 { Rectangle().fill(MR.bar) }
+                if share > 0 { Rectangle().fill(color).frame(width: Self.right(share, width: geo.size.width)) }
             }
-            .frame(height: 10)
+            .clipShape(Capsule())
             .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: filled - over)
         }
         .frame(height: 10)
         .accessibilityHidden(true)
     }
 
-    private func length(_ width: CGFloat) -> CGFloat { filled > 0 ? max(10, width * CGFloat(filled)) : 0 }
-
-    /// Breite des roten Teils. Beide Teile sind mindestens 8 breit: Auch ein Cent zu viel ist zu sehen. Ohne Topfbetrag ist alles rot.
-    static func red(_ over: Double, width: CGFloat) -> CGFloat {
-        over < 1 ? max(8, min(width - 8 - gap, width * CGFloat(over))) : width
+    /// Breite des rechten Teils. Sind beide zu sehen, ist jeder mindestens 8 breit: Auch ein Cent ausgegeben, übrig oder zu viel ist zu sehen.
+    static func right(_ share: Double, width: CGFloat) -> CGFloat {
+        guard share > 0 else { return 0 }
+        return share < 1 ? max(8, min(width - 8 - gap, width * CGFloat(share))) : width
     }
 }
 

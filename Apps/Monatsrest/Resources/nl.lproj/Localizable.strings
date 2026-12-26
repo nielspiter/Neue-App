@@ -380,6 +380,10 @@
 "compare.rowNew" = "vorige maand niets";
 "compare.rowNew.running" = "tot dan niets";
 "fix.thisMonth" = "Deze maand";
+"month.back" = "Terug naar vandaag";
+"month.dayNone" = "Geen boekingen";
+"month.dayFixed" = "Alleen vaste lasten, al afgetrokken";
+"month.dayNoDue" = "Geen openstaande vaste lasten";
 "month.atPerDay" = "bij %@ per dag";
 "month.planOn" = "Geplande rest op %@";
 "compare.spent" = "uitgegeven";

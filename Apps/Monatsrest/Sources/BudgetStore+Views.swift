@@ -164,6 +164,21 @@ extension BudgetStore {
 
     // MARK: Buchungen
 
+    /// Buchungen, die an der Stelle `index` der Restlinie zählen, neueste zuerst: zusammen genau die Stufe der Linie an diesem Tag.
+    /// Bezahlte Fixkosten gehören nicht dazu, sie sind schon vom ersten Tag an abgezogen.
+    func entries(at index: Int, of ramp: MonthRamp, in month: BudgetMonth) -> [Entry] {
+        let book = FixedBook(entries: entries, fixed: fixed)
+        return entries(in: month).filter { !book.isFixed($0) && ramp.slot(of: $0.date) == index }
+    }
+
+    /// Gehört an diesen Tag eine Fixkosten-Abbuchung, bezahlt oder nicht?
+    func hasFixed(on day: Date, in month: BudgetMonth) -> Bool {
+        let calendar = Calendar.current
+        let book = FixedBook(entries: entries, fixed: fixed)
+        return fixedDues(month).contains { calendar.isDate($0.due, inSameDayAs: day) }
+            || entries(in: month).contains { book.isFixed($0) && !$0.isIncome && calendar.isDate($0.date, inSameDayAs: day) }
+    }
+
     /// Bezeichnung einer Buchung (Geschäft, sonst Notiz, sonst Kategorie).
     func title(of entry: Entry) -> String {
         if !entry.merchant.trimmed.isEmpty { return entry.merchant }
