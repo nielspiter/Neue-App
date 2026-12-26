@@ -290,8 +290,8 @@
 "sum.own.set" = "Count it as the whole loop anyway";
 "sum.own" = "Whole loop, as you stated";
 "sum.own.undo" = "Undo";
-"sum.short.pauses" = "GPS shows about %d m missing from pauses. It still counts as the whole loop.";
-"sum.short.turn" = "GPS shows you turned back about %d m early. It still counts as the whole loop.";
+"sum.short.pauses" = "GPS shows about %d m missing from pauses. It still counts as the whole loop.";
+"sum.short.turn" = "GPS shows you turned back about %d m early. It still counts as the whole loop.";
 "sum.unknownpause" = "Includes a %@ pause. Apple Health doesn’t say where it was.";
 "sum.save.failed" = "Not saved yet. Your iPhone storage may be full. Free up some space and try again.";
 "sum.save.again" = "Save again";
@@ -302,12 +302,12 @@
 "unit.pace.long.km" = "min/km";
 "unit.pace.long.mi" = "min/mi";
 "sum.before" = "previously %@";
-"sum.not.shorter" = "%1$@ %2$@ shorter than usual, not counted as a best time.";
-"sum.not.longer" = "%1$@ %2$@ longer than usual, not counted as a best time.";
+"sum.not.shorter" = "%1$@ %2$@ shorter than usual, not counted as a best time.";
+"sum.not.longer" = "%1$@ %2$@ longer than usual, not counted as a best time.";
 "sum.not.other" = "Not your usual route, not counted as a best time.";
 "rec.autoResume" = "Resumes when you move.";
 "sum.this" = "this time";
-"sum.short.ends" = "GPS shows about %d m missing at the start and finish. It still counts as the whole loop.";
+"sum.short.ends" = "GPS shows about %d m missing at the start and finish. It still counts as the whole loop.";
 "sum.not.shorter.bit" = "Part of the loop is missing, not counted as a best time.";
 "sum.not.longer.bit" = "With a detour, not counted as a best time.";
 "today.others" = "More loops";

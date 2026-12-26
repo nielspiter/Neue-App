@@ -106,7 +106,7 @@ final class Runde10Tests: XCTestCase {
         let short = try XCTUnwrap(RouteShortfall.of(points: early.points, shape: route.shape))
         guard case .ends(let meters) = short else { return XCTFail("an Start und Ziel") }
         XCTAssertEqual(meters, 60, accuracy: 4)
-        XCTAssertTrue(short.text.contains("60 m"))
+        XCTAssertTrue(short.text.contains("60\u{00A0}m"))
     }
 
     func testFehlendeMeterAnStartUndZiel() throws {

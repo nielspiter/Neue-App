@@ -27,7 +27,7 @@ struct HistoryView: View {
                     PageTitle(T("history.title"))
                     if let first = activities.last {
                         Text(T("history.summary", activities.count,
-                               first.start.formatted(.dateTime.month(.wide).year().locale(LanguageChoice.locale))))
+                               first.start.formatted(.dateTime.month(.wide).year().locale(LanguageChoice.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")))
                             .font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
                     }
                 }

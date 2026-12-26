@@ -290,8 +290,8 @@
 "sum.own.set" = "Doch als ganze Runde werten";
 "sum.own" = "Ganze Runde, nach deiner Angabe";
 "sum.own.undo" = "Angabe zurücknehmen";
-"sum.short.pauses" = "Laut GPS fehlen rund %d m Weg aus Pausen. Zählt trotzdem als ganze Runde.";
-"sum.short.turn" = "Laut GPS rund %d m vor der Wende umgedreht. Zählt trotzdem als ganze Runde.";
+"sum.short.pauses" = "Laut GPS fehlen rund %d m Weg aus Pausen. Zählt trotzdem als ganze Runde.";
+"sum.short.turn" = "Laut GPS rund %d m vor der Wende umgedreht. Zählt trotzdem als ganze Runde.";
 "sum.unknownpause" = "Einschließlich %@ Pause. Apple Health nennt nicht, wo sie war.";
 "sum.save.failed" = "Noch nicht gespeichert. Vielleicht ist der Speicher des iPhones voll. Mach etwas Platz frei und versuch es noch einmal.";
 "sum.save.again" = "Noch einmal speichern";
@@ -302,12 +302,12 @@
 "unit.pace.long.km" = "min/km";
 "unit.pace.long.mi" = "min/mi";
 "sum.before" = "vorher %@";
-"sum.not.shorter" = "%1$@ %2$@ kürzer als sonst, zählt nicht als Bestzeit.";
-"sum.not.longer" = "%1$@ %2$@ länger als sonst, zählt nicht als Bestzeit.";
+"sum.not.shorter" = "%1$@ %2$@ kürzer als sonst, zählt nicht als Bestzeit.";
+"sum.not.longer" = "%1$@ %2$@ länger als sonst, zählt nicht als Bestzeit.";
 "sum.not.other" = "Andere Strecke als sonst, zählt nicht als Bestzeit.";
 "rec.autoResume" = "Geht weiter, sobald du losläufst.";
 "sum.this" = "dieses Mal";
-"sum.short.ends" = "Laut GPS fehlen rund %d m an Start und Ziel. Zählt trotzdem als ganze Runde.";
+"sum.short.ends" = "Laut GPS fehlen rund %d m an Start und Ziel. Zählt trotzdem als ganze Runde.";
 "sum.not.shorter.bit" = "Ein Stück der Runde fehlt, zählt nicht als Bestzeit.";
 "sum.not.longer.bit" = "Mit Umweg, zählt nicht als Bestzeit.";
 "today.others" = "Weitere Runden";

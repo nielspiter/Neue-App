@@ -84,10 +84,13 @@ struct TodayView: View {
             .padding(.top, isLow ? 6 : (large ? 20 : 14)).padding(.bottom, isLow ? (asks ? 6 : 10) : (large ? 24 : 10))
             Text(route?.name ?? sport.title).font(S.head(28)).foregroundStyle(S.ink).hrLine(28, 34).lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
-            facts(sport, route, count: runs.count, best: best)
-            if large {
-                lastLine(route, runs: runs, best: best)
-            } else {
+            // Schmales iPhone: eine Stufe kleiner, damit „7,4 km · 6 Läufe“ in einer Zeile bleibt.
+            Group {
+                facts(sport, route, count: runs.count, best: best)
+                if large { lastLine(route, runs: runs, best: best) }
+            }
+            .dynamicTypeSize(...(isNarrow ? DynamicTypeSize.accessibility3 : .accessibility5))
+            if !large {
                 startButton.padding(.top, isLow && (asks || isNarrow) ? 12 : 16)
                 otherSports.padding(.top, 10)
             }
@@ -128,11 +131,6 @@ struct TodayView: View {
             if let route { RouteFacts(route: route, count: count, best: best) } else { Text(T(sport == .ride ? "today.first.ride" : "today.first.run")) }
         }
         .font(S.text(16)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
-    }
-
-    static func facts(_ route: HomeRoute, count: Int) -> String {
-        let length = "\(Units.distance(route.length)) \(Units.distanceUnit)"
-        return count == 0 ? length : length + " · " + times(route.sport, count)
     }
 
     static func times(_ sport: Sport, _ count: Int) -> String {
@@ -345,7 +343,19 @@ struct RouteFacts: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(TodayView.facts(route, count: count))
+            let length = "\(Units.distance(route.length)) \(Units.distanceUnit)"
+            if count == 0 {
+                Text(length)
+            } else {
+                // Passt beides nicht in eine Zeile, steht jede Angabe ganz in ihrer eigenen.
+                ViewThatFits(in: .horizontal) {
+                    Text(verbatim: length + " · " + TodayView.times(route.sport, count)).lineLimit(1)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: length)
+                        Text(verbatim: TodayView.times(route.sport, count))
+                    }
+                }
+            }
             if let best, Library.isClaimed(best, on: route) { Text(T("today.rings.own")).font(S.text(14)) }
         }
         .fixedSize(horizontal: false, vertical: true)

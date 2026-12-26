@@ -160,7 +160,7 @@ final class Runde8Tests: XCTestCase {
         XCTAssertEqual(fit(two, whole), .whole)
         guard case .pauses(let meters) = try XCTUnwrap(RouteShortfall.of(points: two, shape: shape)) else { return XCTFail("aus Pausen") }
         XCTAssertEqual(meters, 36, accuracy: 3)
-        XCTAssertTrue(RouteShortfall.pauses(meters).text.contains("40 m"))
+        XCTAssertTrue(RouteShortfall.pauses(meters).text.contains("40\u{00A0}m"))
         XCTAssertNil(RouteShortfall.of(points: whole, shape: shape))
         XCTAssertNil(RouteShortfall.of(points: paused(ring, count: 5, walk: 0), shape: shape))
     }

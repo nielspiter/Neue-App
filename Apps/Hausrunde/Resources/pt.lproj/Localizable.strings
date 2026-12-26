@@ -290,8 +290,8 @@
 "sum.own.set" = "Contar mesmo assim como volta completa";
 "sum.own" = "Volta completa, segundo você";
 "sum.own.undo" = "Desfazer";
-"sum.short.pauses" = "Segundo o GPS, faltam cerca de %d m percorridos nas pausas. Mesmo assim conta como volta completa.";
-"sum.short.turn" = "Segundo o GPS, o retorno foi cerca de %d m antes. Mesmo assim conta como volta completa.";
+"sum.short.pauses" = "Segundo o GPS, faltam cerca de %d m percorridos nas pausas. Mesmo assim conta como volta completa.";
+"sum.short.turn" = "Segundo o GPS, o retorno foi cerca de %d m antes. Mesmo assim conta como volta completa.";
 "sum.unknownpause" = "Inclui %@ de pausa. O Apple Saúde não informa onde foi.";
 "sum.save.failed" = "Ainda não foi salvo. O armazenamento do iPhone pode estar cheio. Libere espaço e tente de novo.";
 "sum.save.again" = "Salvar de novo";
@@ -302,12 +302,12 @@
 "unit.pace.long.km" = "min/km";
 "unit.pace.long.mi" = "min/mi";
 "sum.before" = "antes %@";
-"sum.not.shorter" = "%1$@ %2$@ a menos que o habitual, não conta como melhor tempo.";
-"sum.not.longer" = "%1$@ %2$@ a mais que o habitual, não conta como melhor tempo.";
+"sum.not.shorter" = "%1$@ %2$@ a menos que o habitual, não conta como melhor tempo.";
+"sum.not.longer" = "%1$@ %2$@ a mais que o habitual, não conta como melhor tempo.";
 "sum.not.other" = "Percurso diferente do habitual, não conta como melhor tempo.";
 "rec.autoResume" = "Continua quando você se mover.";
 "sum.this" = "desta vez";
-"sum.short.ends" = "Segundo o GPS, faltam cerca de %d m na partida e na chegada. Mesmo assim conta como volta completa.";
+"sum.short.ends" = "Segundo o GPS, faltam cerca de %d m na partida e na chegada. Mesmo assim conta como volta completa.";
 "sum.not.shorter.bit" = "Falta um trecho da volta, não conta como melhor tempo.";
 "sum.not.longer.bit" = "Com um desvio, não conta como melhor tempo.";
 "today.others" = "Outras voltas";

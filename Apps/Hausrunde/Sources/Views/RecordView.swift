@@ -62,6 +62,8 @@ struct RecordView: View {
         // Ein Blick beim Laufen: Alles bleibt ohne Scrollen auf einem Bildschirm. Die wichtigste Zahl ist schon 104 Punkt groß,
         // deshalb wachsen die übrigen Texte nur bis zur letzten normalen Stufe mit.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        // Immer genau so groß wie der Bildschirm: Sonst maß eine zu hohe Seite sich selbst und hielt das kleine iPhone für ein großes.
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .hrScreen()
         .onGeometryChange(for: CGSize.self) { $0.size } action: { page = $0 }
         .onChange(of: isPaused) { _, now in
@@ -199,7 +201,7 @@ struct RecordView: View {
     }
 
     private var resumeHint: some View {
-        Text(T("rec.autoResume")).font(big ? S.fixed(24) : S.text(17)).foregroundStyle(S.sub).multilineTextAlignment(.center)
+        Text(T("rec.autoResume")).font(big ? S.fixed(isLow ? 20 : 24) : S.text(17)).foregroundStyle(S.sub).multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
     }
 

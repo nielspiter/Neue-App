@@ -290,8 +290,8 @@
 "sum.own.set" = "Conta comunque come giro intero";
 "sum.own" = "Giro intero, secondo te";
 "sum.own.undo" = "Annulla indicazione";
-"sum.short.pauses" = "Secondo il GPS mancano circa %d m percorsi in pausa. Conta comunque come giro intero.";
-"sum.short.turn" = "Secondo il GPS sei tornato indietro circa %d m prima. Conta comunque come giro intero.";
+"sum.short.pauses" = "Secondo il GPS mancano circa %d m percorsi in pausa. Conta comunque come giro intero.";
+"sum.short.turn" = "Secondo il GPS sei tornato indietro circa %d m prima. Conta comunque come giro intero.";
 "sum.unknownpause" = "Comprende %@ di pausa. Apple Salute non indica dove.";
 "sum.save.failed" = "Non ancora salvato. Forse la memoria dell’iPhone è piena. Libera un po’ di spazio e riprova.";
 "sum.save.again" = "Salva di nuovo";
@@ -302,12 +302,12 @@
 "unit.pace.long.km" = "min/km";
 "unit.pace.long.mi" = "min/mi";
 "sum.before" = "prima %@";
-"sum.not.shorter" = "%1$@ %2$@ in meno del solito, non conta come record.";
-"sum.not.longer" = "%1$@ %2$@ in più del solito, non conta come record.";
+"sum.not.shorter" = "%1$@ %2$@ in meno del solito, non conta come record.";
+"sum.not.longer" = "%1$@ %2$@ in più del solito, non conta come record.";
 "sum.not.other" = "Percorso diverso dal solito, non conta come record.";
 "rec.autoResume" = "Riprende quando riparti.";
 "sum.this" = "questa volta";
-"sum.short.ends" = "Secondo il GPS mancano circa %d m tra partenza e arrivo. Conta comunque come giro intero.";
+"sum.short.ends" = "Secondo il GPS mancano circa %d m tra partenza e arrivo. Conta comunque come giro intero.";
 "sum.not.shorter.bit" = "Manca un tratto del giro, non conta come record.";
 "sum.not.longer.bit" = "Con una deviazione, non conta come record.";
 "today.others" = "Altri giri";

@@ -215,7 +215,7 @@ struct SummaryView: View {
                 if typeSize.isAccessibilitySize {
                     // Zuerst das Ergebnis in Worten, dann die Runde und die Zahlen, zuletzt, was die Farben heißen.
                     words(look).dynamicTypeSize(...DynamicTypeSize.accessibility3).padding(.top, 10)
-                    result(look).padding(.top, 12)
+                    result(look).padding(.top, 4)
                     numbers(look).padding(.top, 24)
                     legend(look).padding(.top, 24)
                 } else {
@@ -449,7 +449,7 @@ struct SummaryView: View {
 
     /// Die Zeichnung steht mittig in dem Platz, der zwischen Zahlen und Fuß frei bleibt.
     private func stage<Drawing: View>(most: CGFloat, @ViewBuilder _ drawing: (CGFloat) -> Drawing) -> some View {
-        let room = typeSize.isAccessibilitySize ? 250 : mapHeight
+        let room = typeSize.isAccessibilitySize ? 224 : mapHeight
         return drawing(min(most, room - (typeSize.isAccessibilitySize ? 0 : 16))).frame(maxWidth: .infinity).frame(height: room)
     }
 

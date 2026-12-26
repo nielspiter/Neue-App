@@ -290,8 +290,8 @@
 "sum.own.set" = "Toch als hele ronde tellen";
 "sum.own" = "Hele ronde, volgens jou";
 "sum.own.undo" = "Ongedaan maken";
-"sum.short.pauses" = "Volgens de gps ontbreekt ongeveer %d m uit pauzes. Telt toch als hele ronde.";
-"sum.short.turn" = "Volgens de gps ongeveer %d m te vroeg omgekeerd. Telt toch als hele ronde.";
+"sum.short.pauses" = "Volgens de gps ontbreekt ongeveer %d m uit pauzes. Telt toch als hele ronde.";
+"sum.short.turn" = "Volgens de gps ongeveer %d m te vroeg omgekeerd. Telt toch als hele ronde.";
 "sum.unknownpause" = "Inclusief %@ pauze. Apple Gezondheid vermeldt niet waar.";
 "sum.save.failed" = "Nog niet opgeslagen. Misschien is de opslag van je iPhone vol. Maak wat ruimte vrij en probeer het opnieuw.";
 "sum.save.again" = "Opnieuw opslaan";
@@ -302,12 +302,12 @@
 "unit.pace.long.km" = "min/km";
 "unit.pace.long.mi" = "min/mi";
 "sum.before" = "eerder %@";
-"sum.not.shorter" = "%1$@ %2$@ korter dan anders, telt niet als beste tijd.";
-"sum.not.longer" = "%1$@ %2$@ langer dan anders, telt niet als beste tijd.";
+"sum.not.shorter" = "%1$@ %2$@ korter dan anders, telt niet als beste tijd.";
+"sum.not.longer" = "%1$@ %2$@ langer dan anders, telt niet als beste tijd.";
 "sum.not.other" = "Andere route dan anders, telt niet als beste tijd.";
 "rec.autoResume" = "Gaat verder zodra je beweegt.";
 "sum.this" = "deze keer";
-"sum.short.ends" = "Volgens de gps ontbreekt ongeveer %d m bij start en finish. Telt toch als hele ronde.";
+"sum.short.ends" = "Volgens de gps ontbreekt ongeveer %d m bij start en finish. Telt toch als hele ronde.";
 "sum.not.shorter.bit" = "Een stuk van de ronde ontbreekt, telt niet als beste tijd.";
 "sum.not.longer.bit" = "Met een omweg, telt niet als beste tijd.";
 "today.others" = "Andere rondes";
