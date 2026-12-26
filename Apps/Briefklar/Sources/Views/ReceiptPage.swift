@@ -187,7 +187,7 @@ struct ArrivalCalendar: View {
                 }
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DayStyle())
         .disabled(!grid.isSelectable(day))
         .accessibilityLabel(day.dayMonthYear)
         .accessibilityValue(isEnd ? T("receipt.legend.end.voice") : day == grid.today ? T("receipt.legend.today") : "")
@@ -201,5 +201,12 @@ struct ArrivalCalendar: View {
     /// „1.12.“ beim ersten Tag eines Monats und ganz oben links.
     private func monthStart(_ day: Date) -> String {
         day.formatted(Date.FormatStyle(locale: AppLang.locale).day().month(.defaultDigits))
+    }
+}
+
+/// Tag im Kalender: anders als `.plain` verblasst er gesperrt nicht, sonst ist die Zahl auf dem Marker kaum lesbar.
+private struct DayStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.5 : 1)
     }
 }

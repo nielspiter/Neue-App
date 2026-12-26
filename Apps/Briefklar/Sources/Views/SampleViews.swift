@@ -7,7 +7,7 @@ enum SampleSentence {
     static let lines = ["Die Abschlusszahlung ist innerhalb", "eines Monats zu entrichten."]
 
     /// Dieselbe Rechnung wie im Beispielbrief, damit nirgends ein erfundenes Datum steht.
-    static func day() -> Date? {
+    @MainActor static func day() -> Date? {
         guard let demo = ScreenshotSupport.demoAnalysis() else { return nil }
         return DeadlineRules.plan(for: demo, receivedAt: nil, country: "DE").date
     }
