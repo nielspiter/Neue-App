@@ -111,7 +111,9 @@ struct WeekView: View {
 
     @ViewBuilder
     private var filled: some View {
-        WeekBoxes(days: week, meals: meals, budget: budget).padding(.top, 16)
+        // Links steht, was gegessen wurde, nicht was noch frei ist.
+        Text(T("week.eaten")).font(.footnote).foregroundStyle(Tone.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
+        WeekBoxes(days: week, meals: meals, budget: budget).padding(.top, 4)
         links.padding(.top, 14)
         if isLarge { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto).padding(.top, 20) }
         numbers.padding(.top, 28)

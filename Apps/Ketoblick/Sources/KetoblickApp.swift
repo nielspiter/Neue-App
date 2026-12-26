@@ -52,18 +52,22 @@ private struct AppEntry: View {
                             isChoosingGoal = false
                         }
                     }, onContinue: {
+                        // Die ersten zwei Fragen sind beantwortet; der Fragebogen des Kerns macht bei der dritten weiter.
+                        UserDefaults.standard.set(2, forKey: "core.onboarding.index")
                         withAnimation {
                             welcomed = true
                             isChoosingGoal = false
                         }
                     })
                 } else if isChoosingSize {
-                    BoxSizeView {
+                    BoxSizeView(onBack: {
+                        withAnimation { isChoosingSize = false }
+                    }, onContinue: {
                         withAnimation {
                             isChoosingSize = false
                             isChoosingGoal = true
                         }
-                    }
+                    })
                 } else {
                     WelcomeView { withAnimation { isChoosingSize = true } }
                 }

@@ -349,6 +349,7 @@
 "week.fit.one" = "%d of 1 day";
 "week.fit.sub" = "fit in your box";
 "week.fit.sub.one" = "fit in your box";
+"week.eaten" = "Eaten per day, net";
 "week.running" = "Today is still running.";
 "week.running.short" = "today is still running";
 "week.empty.title" = "No days yet";

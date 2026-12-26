@@ -253,16 +253,17 @@ final class KetoblickTests: XCTestCase {
         XCTAssertFalse(meal.repeated().showsOldFood)
     }
 
-    /// Fach ohne Foto: Bestandteile statt grauer Fläche, die Farbe folgt dem ersten Lebensmittel im Namen.
+    /// Fach ohne Foto: Name und Grammzahl, „≈“ nur bei einer Schätzung; das Zeichen folgt dem ersten Lebensmittel im Namen.
     @MainActor
-    func testTileWithoutPhotoShowsParts() throws {
+    func testTileWithoutPhotoShowsNameAndAmount() throws {
         let items = try bowl().adjustedItems(applying: [0], portion: 1)
         let macros = KetoMacros(netCarbs: 16, fiber: 0, protein: 0, fat: 0, kcal: 0)
         let tile = KetoMeal(name: "Bowl", macros: macros, confidence: "medium", swapsUsed: 1, photo: Data([1]), photoIsOutdated: true, items: items).tile
         XCTAssertNil(tile.image)
-        XCTAssertEqual(tile.food.count, 5)
-        XCTAssertTrue(tile.food.contains(FoodPart(name: "Halloumi, gegrillt", weight: 160)))
-        XCTAssertEqual(KetoMeal(name: "Kaffee", macros: macros).tile.food, [FoodPart(name: "Kaffee", weight: 1)])
+        XCTAssertEqual(tile.name, "Bowl")
+        XCTAssertEqual(tile.amount, T("unit.g.approx", 16.0.whole))
+        XCTAssertEqual(KetoMeal(name: "Kaffee", macros: macros).tile.amount, T("unit.g", 16.0.whole), "Selbst eingetragen: ohne ≈")
+        XCTAssertEqual(Food.symbol(for: "Kaffee mit Sahne"), "cup.and.saucer.fill")
         XCTAssertEqual(Food.hex(for: "Kaffee mit Sahne"), Food.hex(for: "Coffee"))
         XCTAssertEqual(Food.hex(for: "Blumenkohlreis"), Food.hex(for: "Joghurt"))
         XCTAssertNotEqual(Food.hex(for: "Reis"), Food.hex(for: "Ei"))

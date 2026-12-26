@@ -97,9 +97,20 @@ enum Recipe {
         Badge(id: "week_full", title: T("badge.week_full"), detail: T("badge.week_full.d"), systemImage: "calendar.badge.checkmark")
     ]
 
-    /// Die Größe der Dose (`style`) und das Ziel (`goal`) fragt die App vorher auf eigenen Seiten (`BoxSizeView`, `GoalView`).
+    /// Die ersten zwei Fragen, Größe der Dose (`style`) und Ziel (`goal`), stellt die App auf eigenen Seiten (`BoxSizeView`, `GoalView`).
+    /// Sie stehen auch hier, damit der Balken durchzählt und „Zurück“ von der dritten Frage aus geht.
     static var questions: [OnboardingQuestion] {
         [
+            OnboardingQuestion(
+                id: "style", title: T("q.style.title"),
+                kind: .choice(KetoPlan.Style.allCases.map {
+                    OnboardingOption($0.rawValue, title: T("q.style.\($0.rawValue)"), subtitle: T("q.style.\($0.rawValue).sub"))
+                })
+            ),
+            OnboardingQuestion(
+                id: "goal", title: T("q.goal.title"),
+                kind: .choice(KetoPlan.Goal.offered.map { OnboardingOption($0.rawValue, title: T("q.goal.\($0.rawValue)")) })
+            ),
             OnboardingQuestion(
                 id: "avoid", title: T("q.avoid.title"), subtitle: T("q.avoid.sub"),
                 kind: .multiChoice([

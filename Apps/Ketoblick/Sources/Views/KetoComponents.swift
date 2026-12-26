@@ -148,7 +148,7 @@ struct MealRow: View {
             if let image = tile.image {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                FoodFill(parts: tile.food, size: size, showsNames: false)
+                FoodFill(name: tile.name, size: size, showsNames: false)
             }
         }
         .frame(width: size.width, height: size.height)

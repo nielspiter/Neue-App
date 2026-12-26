@@ -21,7 +21,9 @@ enum Tone {
     static let wallTop = pair(0x3E1537, 0x43203C)
     static let wallBottom = pair(0x7E4075, 0xB477A8)
     static let floor = pair(0xF9F7FA, 0x1B191F)
-    /// Fach ohne Foto.
+    /// Fach ohne Foto: ruhiges Grau.
+    static let tile = pair(0xE4E2E9, 0x37343D)
+    /// Gefüllter Tag im Kalender und Beispielfläche ohne Namen.
     static let plain = pair(0xCFC4D0, 0x3A333D)
     static let innerShade = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: 0.6)

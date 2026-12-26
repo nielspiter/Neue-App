@@ -109,11 +109,12 @@ struct KetoPaywall: View {
             PageTitle(T("paywall.title"))
             closeButton
         }
+        // Vier Gruppen, dazwischen mehr Luft als in ihnen: Beispiel, was das Abo bringt, Preise mit Knopf, Kleingedrucktes.
         BeforeAfter().padding(.top, 16)
-        promises.padding(.top, 16)
-        plans.padding(.top, 14)
+        promises.padding(.top, 24)
+        plans.padding(.top, 20)
         buyButton.padding(.top, 14)
-        finePrint.padding(.top, 12)
+        finePrint.padding(.top, 20)
         HStack(spacing: 8) {
             restoreLink
             Spacer(minLength: 0)
@@ -384,7 +385,8 @@ private struct BeforeAfter: View {
     private static let dish: Double = 46
     private static let swapped: Double = 9
     private static let eaten: Double = 7
-    private static let height: CGFloat = 94
+    private static let height: CGFloat = 80
+    private static let gap: CGFloat = 16
 
     private static var morning: [BoxTile] {
         [
@@ -397,7 +399,7 @@ private struct BeforeAfter: View {
         VStack(alignment: .leading, spacing: 12) {
             GeometryReader { geo in
                 let inner = BoxLayout.innerWidth(total: Self.eaten + Self.dish, budget: Self.budget, available: geo.size.width, rim: 7, minimum: 100)
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Self.gap) {
                     box(net: Self.dish, isSwapped: false, inner: inner)
                     HStack(spacing: 18) {
                         box(net: Self.swapped, isSwapped: true, inner: inner).frame(width: inner + 14)
@@ -410,7 +412,7 @@ private struct BeforeAfter: View {
                     .frame(height: Self.height)
                 }
             }
-            .frame(height: 2 * Self.height + 12)
+            .frame(height: 2 * Self.height + Self.gap)
         }
         // Beispielbild: bleibt klein; Preise und Bedingungen wachsen voll mit.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -423,7 +425,7 @@ private struct BeforeAfter: View {
         return LunchBox(tiles: Self.morning + [dish], budget: Self.budget,
                         style: BoxStyle(rim: 7, radius: 24, gap: 2, tileRadius: 11, inner: inner)) { tile, _ in
             if tile.id == "dish", !isSwapped {
-                TileCaption(padding: 12) {
+                TileCaption(padding: 12, rise: 16) {
                     Text(T("paywall.example.dish"))
                         .font(.body.weight(.semibold))
                         .lineLimit(1)

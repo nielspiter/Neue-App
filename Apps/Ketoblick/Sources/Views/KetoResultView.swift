@@ -203,15 +203,14 @@ struct KetoResultView: View {
 
     private var tiles: [BoxTile] {
         let photo: UIImage? = applied.isEmpty ? (isDescribed ? nil : image) : swapPhoto
-        let new = BoxTile(id: "new", name: name, net: total.netCarbs, image: photo,
-                          parts: eatenItems.map { FoodPart(name: $0.name, weight: $0.grams) }, captionHeight: 80)
+        let new = BoxTile(id: "new", name: name, net: total.netCarbs, image: photo, hasCaption: true)
         return today.tiles + [new]
     }
 
     /// Der Tausch ersetzt die ganze Mahlzeit.
     private var isWholeSwap: Bool { !applied.isEmpty && analysis.items.count == 1 }
 
-    /// Foto des getauschten Gerichts: nur im mitgelieferten Beispiel. Sonst zeigt das Fach die Bestandteile.
+    /// Foto des getauschten Gerichts: nur im mitgelieferten Beispiel. Sonst zeigt das Fach den Namen.
     private var swapPhoto: UIImage? {
         guard isDemo, isWholeSwap, applied.count == 1, let index = applied.first, analysis.swaps.indices.contains(index),
               let photo = analysis.swaps[index].samplePhoto else { return nil }

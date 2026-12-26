@@ -24,7 +24,12 @@ struct KetoPlan: Codable, Equatable {
         }
     }
 
-    enum Goal: String, Codable { case lose, energy, bloodSugar, explore }
+    enum Goal: String, Codable {
+        case lose, energy, bloodSugar, explore
+
+        /// Ziele in der Reihenfolge der Auswahl.
+        static let offered: [Goal] = [.lose, .energy, .bloodSugar, .explore]
+    }
     enum Sex: String, Codable { case male, female, other }
 
     var style: Style

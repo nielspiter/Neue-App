@@ -166,17 +166,20 @@ private struct StageBox: View {
         }
     }
 
-    /// Fotos des Tages untereinander, in kleinen Fächern nur das der größten Mahlzeit.
+    /// Mahlzeiten des Tages untereinander, auch die ohne Foto; in kleinen Fächern nur die größte, möglichst mit Foto.
     private func filled(_ day: Date) -> some View {
         let all = meals.on(day).tiles
         let tiles = all.filter { $0.image != nil }
-        let shown = rows == 1 ? Array(tiles.prefix(3)) : Array(tiles.sorted { $0.net > $1.net }.prefix(1))
+        let shown = rows == 1 ? Array(all.prefix(3)) : Array((tiles.isEmpty ? all : tiles).sorted { $0.net > $1.net }.prefix(1))
         return VStack(spacing: 2) {
-            if shown.isEmpty { Food.color(for: all.max { $0.net < $1.net }?.name ?? "") }
             ForEach(shown) { tile in
                 Color.clear
                     .overlay {
-                        if let image = tile.image { Image(uiImage: image).resizable().scaledToFill() }
+                        if let image = tile.image {
+                            Image(uiImage: image).resizable().scaledToFill()
+                        } else {
+                            GeometryReader { geo in FoodFill(name: tile.name, size: geo.size, showsNames: false) }
+                        }
                     }
                     .clipped()
             }

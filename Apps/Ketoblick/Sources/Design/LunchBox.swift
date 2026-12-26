@@ -7,14 +7,14 @@ struct BoxTile: Identifiable {
     let id: String
     let name: String
     let net: Double
-    /// `nil` = Fach mit den Bestandteilen: ohne Foto eingetragen, oder das Foto zeigt nach einem Tausch nicht mehr, was gegessen wird.
+    /// `nil` = ruhiges Fach mit Name und Grammzahl: ohne Foto eingetragen, oder das Foto zeigt nach einem Tausch nicht mehr, was gegessen wird.
     var image: UIImage?
-    /// Bestandteile für ein Fach ohne Foto. Leer = nur der Name.
-    var parts: [FoodPart] = []
-    /// Platz für die Beschriftung unten im Fach.
-    var captionHeight: CGFloat = 0
+    var isEstimate = false
+    /// Unten im Fach steht schon eine Beschriftung mit einem Betrag; dann nennt das Fach ohne Foto nur den Namen.
+    var hasCaption = false
 
-    var food: [FoodPart] { parts.isEmpty ? [FoodPart(name: name, weight: 1)] : parts }
+    /// Grammzahl im Fach ohne Foto; „≈“ = geschätzt.
+    var amount: String { hasCaption ? "" : T(isEstimate ? "unit.g.approx" : "unit.g", net.whole) }
 }
 
 /// Maße der gezeichneten Dose.
@@ -122,8 +122,8 @@ struct LunchBox<Caption: View, Free: View>: View {
                 .frame(width: size.width, height: size.height)
         } else {
             // In den schmalen Dosen im Verlauf nur ein ganzer Name, kein einzelner Buchstabe.
-            FoodFill(parts: tile.food, size: size, fontSize: style.isMini ? 11 : 15, padding: style.isMini ? 6 : 12,
-                     captionHeight: tile.captionHeight, showsNames: !style.isMini || size.width >= 55)
+            FoodFill(name: tile.name, amount: tile.amount, size: size, fontSize: style.isMini ? 11 : 15, padding: style.isMini ? 6 : 12,
+                     showsNames: !style.isMini || size.width >= 55)
         }
     }
 
@@ -208,43 +208,27 @@ private struct BoxShell: View {
     }
 }
 
-/// Name in einem Fach ohne Foto. Für schmale Fächer nimmt `FoodFill` stattdessen ein Zeichen.
-struct TileName: View {
-    let name: String
-    let size: CGSize
-    var fontSize: CGFloat = 15
-    var padding: CGFloat = 12
-
-    var body: some View {
-        Text(name)
-            .font(.system(size: fontSize, weight: .semibold))
-            .lineLimit(size.height > 100 ? 4 : 2)
-            .minimumScaleFactor(0.8)
-            .multilineTextAlignment(.leading)
-            .foregroundStyle(Food.ink)
-            .padding(padding)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-}
-
-/// Beschriftung unten im Fach: auf einem Foto weiß auf dunklem Verlauf, ohne Foto dunkle Schrift auf den Farben des Essens.
+/// Beschriftung unten im Fach: auf einem Foto weiß auf dunklem Verlauf, ohne Foto die Schriftfarbe der Seite.
 struct TileCaption<Content: View>: View {
     private let padding: CGFloat
     private let onPhoto: Bool
+    private let rise: CGFloat
     private let content: Content
 
-    init(padding: CGFloat = 13, onPhoto: Bool = true, @ViewBuilder content: () -> Content) {
+    /// - Parameter rise: Höhe des dunklen Auslaufs über der Schrift.
+    init(padding: CGFloat = 13, onPhoto: Bool = true, rise: CGFloat = 36, @ViewBuilder content: () -> Content) {
         self.padding = padding
         self.onPhoto = onPhoto
+        self.rise = rise
         self.content = content()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
-            .foregroundStyle(onPhoto ? Color.white : Food.ink)
+            .foregroundStyle(onPhoto ? Color.white : Tone.text)
             .multilineTextAlignment(.leading)
             .padding(padding)
-            .padding(.top, 36)
+            .padding(.top, rise)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { if onPhoto { scrim } }
             .frame(maxHeight: .infinity, alignment: .bottom)
@@ -285,7 +269,7 @@ enum MealPhotos {
 extension KetoMeal {
     var tile: BoxTile {
         BoxTile(id: id.uuidString, name: name, net: netCarbs, image: showsOldFood ? nil : MealPhotos.image(self),
-                parts: items.map { FoodPart(name: $0.name, weight: $0.grams) })
+                isEstimate: isEstimate)
     }
 }
 

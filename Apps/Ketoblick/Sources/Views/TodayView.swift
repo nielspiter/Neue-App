@@ -213,7 +213,7 @@ struct TodayBox: View {
     private var tiles: [BoxTile] {
         var list = meals.tiles
         // Auf dem Fach, das hinausragt, steht unten der Überstand.
-        if isOver, let index = list.lastIndex(where: { $0.net >= BoxLayout.smallestMeal }) { list[index].captionHeight = 90 }
+        if isOver, let index = list.lastIndex(where: { $0.net >= BoxLayout.smallestMeal }) { list[index].hasCaption = true }
         return list
     }
     private var last: BoxTile? { tiles.last { $0.net >= BoxLayout.smallestMeal } }
