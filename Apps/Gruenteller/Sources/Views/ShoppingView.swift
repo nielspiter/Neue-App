@@ -67,6 +67,7 @@ struct ShoppingView: View {
             }
         }
         .padding(.top, 4)
+        .padding(.bottom, 10)
     }
 
     @ViewBuilder
