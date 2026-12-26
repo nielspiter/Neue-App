@@ -47,6 +47,9 @@ enum Lupe {
     /// Rote Schrift: Warnung und Löschen.
     static let warnHex = LupeHex(0xC62A1E, 0xFF7468)
     static let dotHex = LupeHex(0x84949D, 0x6E8088)
+    /// Offene Station: im Dunkeln eine graue Scheibe mit hellem Ring, damit sie auf Lack und Grund kein schwarzes Loch ist.
+    static let openFillHex = LupeHex(0xFFFFFF, 0x52626B)
+    static let openRingHex = LupeHex(0x84949D, 0xDFE7EA)
     /// Linien zwischen den Stellplätzen im Vergleich.
     static let bayHex = LupeHex(0xB9C6CB, 0x3A484E)
     /// Preisschild am Bild.
@@ -63,6 +66,8 @@ enum Lupe {
     static let pin = pinHex.color
     static let warn = warnHex.color
     static let dot = dotHex.color
+    static let openFill = openFillHex.color
+    static let openRing = openRingHex.color
     static let bay = bayHex.color
     static let tag = tagHex.color
 
@@ -174,18 +179,42 @@ extension View {
 
 extension View {
     /// Grund für Knöpfe, die unten stehen bleiben: Inhalt läuft darüber weich aus, statt mitten im Wort zu enden.
-    func lupeBottomBar() -> some View {
+    /// `fade`: Höhe des weichen Auslaufs.
+    func lupeBottomBar(fade: CGFloat = 28) -> some View {
         padding(.horizontal, Lupe.margin)
             .padding(.vertical, 10)
             .background(Lupe.bg)
             .overlay(alignment: .top) {
                 LinearGradient(colors: [Lupe.bg.opacity(0), Lupe.bg], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 28)
-                    .offset(y: -28)
+                    .frame(height: fade)
+                    .offset(y: -fade)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
     }
+}
+
+extension View {
+    /// Ganz oder gar nicht: Eine Zeile, die der untere Rand anschneiden würde, bleibt unsichtbar, bis sie ganz hereinrollt.
+    func lupeWholeLine() -> some View { modifier(WholeLine()) }
+}
+
+/// Bei sehr großer Schrift ohne Wirkung: Dort kann eine Zeile höher sein als der Bildschirm.
+private struct WholeLine: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        if typeSize.isAccessibilitySize {
+            content
+        } else {
+            content.scrollTransition(topLeading: .identity, bottomTrailing: .interactive.threshold(.visible)) { line, phase in
+                line.opacity(WholeLine.shown(phase.value))
+            }
+        }
+    }
+
+    /// Der Rest von 2 Prozent hält die Zeile für die Sprachausgabe erreichbar.
+    nonisolated private static func shown(_ hidden: Double) -> Double { min(1, max(0.02, (0.4 - abs(hidden)) / 0.25)) }
 }
 
 /// Feine Trennlinie.

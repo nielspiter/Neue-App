@@ -119,6 +119,7 @@
 "verdict.ok" = "Nada a assinalar nas fotos";
 "report.noExpertise" = "Não é uma peritagem: uma avaliação da IA a partir das suas fotos. Os valores são orientativos para oficinas na Alemanha. Só uma oficina encontra danos ocultos.";
 "report.range" = "Margem para negociar, estimada";
+"report.range.basis" = "Margem para negociar, estimada pela IA. Não é uma peritagem.";
 "report.realistic" = "Preço após dedução";
 "report.noFindings" = "%ld de 12 pontos fotografados, sem constatações. Só o test drive e uma oficina mostram se o carro está bom.";
 "report.station" = "Ponto %ld";
@@ -363,7 +364,7 @@
 "reports.row.after" = "após dedução";
 "reports.lightest" = "Constatações mais leves";
 "reports.lowest" = "Preço mais baixo após dedução";
-"reports.hints.note" = "As indicações por cima dos carros comparam só constatações e preços. Não são um conselho de compra. Valores estimados pela IA, sem danos ocultos.";
+"reports.hints.note" = "Comparam-se só constatações e preços, não é um conselho de compra. Valores estimados pela IA, sem danos ocultos.";
 "reports.hints.none" = "Sem indicação por cima dos carros: são precisos dois carros com 9 pontos cada, incluindo motor, interior e pneus, e uma diferença clara. Valores estimados pela IA, sem danos ocultos.";
 "ask.general" = "Pergunte também";
 "ask.share" = "Partilhar perguntas";

@@ -41,12 +41,14 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
 - **Garage:** Am Foto steht der Name des Funds („Riss“), ein Betrag nur einmal: groß darunter als Spielraum beim Preis.
 - **Punkt am Bauteil (26.12.):** `Sources/Model/CarPart.swift` setzt den Punkt auf das Bauteil aus der Auswertung (`part`, `side`, Rezept
   Fassung 5). Fehlen die Felder (ältere Berichte), gelten Art und Station, sonst die Station. Die Seite wird nie geraten.
-  Vom Kotflügel aus fotografiert sitzt ein Stoßfänger-Fund an der vorderen Ecke vor dem Scheinwerfer, nie auf dem Kotflügel; die Lupe lässt diese Ecke frei.
+  Vom Kotflügel aus fotografiert sitzt ein Stoßfänger-Fund an der vorderen Ecke vor dem Scheinwerfer, nie auf Scheinwerfer oder Kotflügel; die Scheinwerfer liegen deshalb
+  hinter dem Stoßfänger. Die Lupe lässt diese Ecke und die Außenspiegel frei.
 - **Zeichnungen (26.12.):** Seitenansichten, Kotflügel und Heckecke in echten Maßverhältnissen (Radstand, Räder, Höhe) mit ausgeschnittenen
   Radhäusern; von oben schauen die Reifen hervor. Keine Marke, kein Modell, kein Logo.
 - **Angefangener Rundgang:** groß „6 von 12 fertig“, der Betrag klein als „bisher“.
 - **Betrag am Foto:** steht neben dem Ring, nie darauf (`SpotCrop.tagOrigin`); bei sehr großer Schrift nur unter dem Foto.
-- **Bericht:** kein Vorspann über den Funden. „Beispiel. Von der KI geschätzt. Kein Gutachten.“ steht in einer Zeile bei der Summe,
+- **Bericht:** kein Vorspann über den Funden. „Beispiel. Spielraum beim Preis, von der KI geschätzt. Kein Gutachten.“ steht als ein Satz unter der Summe;
+  gibt es nur einen Betrag, nennt der Fund darüber nur den Schaden,
   „11 Stellen ohne Fund“ in der Zeile zum Rundgang.
 - **Rundgang:** großes gezeichnetes Beispielbild je Station in der Lackfarbe (`StationPicture`, Pfade in `Sources/Style/StationShape.swift`).
 - **Vergleich:** am Auto nur rote Punkte; groß der Preis nach Abzug, klein das Angebot, Fotos und Rest im Bericht nach dem Antippen.

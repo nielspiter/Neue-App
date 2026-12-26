@@ -119,6 +119,7 @@
 "verdict.ok" = "Auf den Fotos nichts aufgefallen";
 "report.noExpertise" = "Kein Gutachten: eine Einschätzung der KI aus deinen Fotos. Die Beträge sind grobe Erfahrungswerte für Werkstätten in Deutschland. Verborgene Schäden findet nur eine Werkstatt.";
 "report.range" = "Spielraum beim Preis, geschätzt";
+"report.range.basis" = "Spielraum beim Preis, von der KI geschätzt. Kein Gutachten.";
 "report.realistic" = "Angebot nach Abzug";
 "report.noFindings" = "%ld von 12 Stationen fotografiert, keine Funde. Ob das Auto in Ordnung ist, zeigen erst Probefahrt und Werkstatt.";
 "report.station" = "Station %ld";
@@ -363,7 +364,7 @@
 "reports.row.after" = "nach Abzug";
 "reports.lightest" = "Leichteste Funde";
 "reports.lowest" = "Niedrigster Preis nach Abzug";
-"reports.hints.note" = "Die Hinweise über den Autos vergleichen nur Funde und Preise. Sie sind keine Kaufempfehlung. Beträge von der KI geschätzt, verborgene Schäden fehlen.";
+"reports.hints.note" = "Verglichen werden nur Funde und Preise, keine Kaufempfehlung. Beträge von der KI geschätzt, verborgene Schäden fehlen.";
 "reports.hints.none" = "Kein Hinweis über den Autos: Dafür brauchen zwei Autos je 9 Stationen, darunter Motorraum, Innenraum und Reifen, und einen klaren Unterschied. Beträge von der KI geschätzt, verborgene Schäden fehlen.";
 "ask.general" = "Außerdem fragen";
 "ask.share" = "Fragen teilen";

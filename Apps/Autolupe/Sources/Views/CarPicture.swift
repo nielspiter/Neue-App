@@ -43,17 +43,51 @@ struct CarPicture: View {
         }
         area(car.wheels, colors.tyre, fineStyle)
         area(car.mirrors, colors.body, outlineStyle)
-        area(car.body, colors.body, outlineStyle)
-        if showsDetails { context.stroke(car.seams, with: .color(colors.edge.opacity(0.5)), style: fineStyle) }
+        context.fill(car.body, with: .color(colors.body))
+        shade(car.body, colors, in: context)
+        context.stroke(car.body, with: ink, style: outlineStyle)
+        if showsDetails {
+            context.stroke(car.panels, with: .color(colors.edge.opacity(0.3)), style: fineStyle)
+            context.stroke(car.seams, with: .color(colors.edge.opacity(0.5)), style: fineStyle)
+        }
         area(car.glass, colors.glass, fineStyle)
-        area(car.roof, colors.roof, fineStyle)
+        context.fill(car.roof, with: .color(colors.roof))
+        shade(car.roof, colors, in: context)
+        context.stroke(car.roof, with: ink, style: fineStyle)
         area(car.headlights, colors.lamp, fineStyle)
         area(car.taillights, colors.taillight, fineStyle)
         guard showsDetails else { return }
+        context.fill(car.lampCores, with: .color(colors.lampCore))
+        context.stroke(car.lampCores, with: .color(colors.edge.opacity(0.7)), style: fineStyle)
         context.stroke(car.rails, with: .color(colors.edge.opacity(0.75)), style: outlineStyle)
         context.stroke(car.shine, with: .color(.white.opacity(0.5)), style: fineStyle)
         context.stroke(car.handles, with: .color(colors.edge.opacity(0.6)), style: outlineStyle)
         context.fill(car.antenna, with: ink)
+    }
+
+    /// Weiche Wölbung: Die Flanken laufen dunkler aus, in der Mitte liegt etwas Licht; Bug und Heck fallen leicht ab.
+    private static func shade(_ path: Path, _ colors: CarColors, in context: GraphicsContext) {
+        let box = path.boundingRect
+        let across = Gradient(stops: [
+            .init(color: .black.opacity(0.18), location: 0),
+            .init(color: .black.opacity(0.05), location: 0.16),
+            .init(color: .white.opacity(colors.gloss), location: 0.4),
+            .init(color: .white.opacity(colors.gloss), location: 0.6),
+            .init(color: .black.opacity(0.05), location: 0.84),
+            .init(color: .black.opacity(0.18), location: 1),
+        ])
+        let left = CGPoint(x: box.minX, y: box.midY)
+        let right = CGPoint(x: box.maxX, y: box.midY)
+        context.fill(path, with: .linearGradient(across, startPoint: left, endPoint: right))
+        let along = Gradient(stops: [
+            .init(color: .black.opacity(0.12), location: 0),
+            .init(color: .black.opacity(0), location: 0.08),
+            .init(color: .black.opacity(0), location: 0.92),
+            .init(color: .black.opacity(0.14), location: 1),
+        ])
+        let top = CGPoint(x: box.midX, y: box.minY)
+        let bottom = CGPoint(x: box.midX, y: box.maxY)
+        context.fill(path, with: .linearGradient(along, startPoint: top, endPoint: bottom))
     }
 }
 
@@ -67,6 +101,10 @@ struct CarColors {
     let shade: Color
     let glass: Color
     let lamp: Color
+    /// Linsen im Scheinwerfer.
+    let lampCore: Color
+    /// Stärke des Lichts auf Haube und Dach.
+    let gloss: Double
     let taillight: Color
     let tyre: Color
 
@@ -86,6 +124,8 @@ struct CarColors {
         let darkLamp: UInt32 = isWhite ? 0x9DB7C4 : 0xC9D5DA
         let lightLamp: UInt32 = isWhite ? 0xD3E0E6 : 0xFFFFFF
         lamp = LupeHex(isDark ? darkLamp : lightLamp).color
+        lampCore = LupeHex(isDark ? 0x71838D : 0x9FB2BC).color
+        gloss = isDark ? 0.07 : 0.15
         taillight = LupeHex(Self.mix(bodyHex, edgeHex, 0.45)).color
         tyre = LupeHex(isDark ? 0x5C6A72 : 0x39444B).color
     }
@@ -98,9 +138,9 @@ struct CarColors {
     static func lacquer(_ paint: CarPaint?, isDark: Bool) -> UInt32 {
         guard let paint else { return isDark ? 0x2A363B : 0xE9EEF0 }
         switch paint {
-        case .white: return isDark ? 0xF1F4F5 : 0xFAFBFB
+        case .white: return isDark ? 0xF1F4F5 : 0xF4F6F7
         case .silver: return isDark ? 0x7F8B92 : 0xC6CED3
-        case .grey: return isDark ? 0x56616A : 0x7D8890
+        case .grey: return isDark ? 0x565E65 : 0x788087
         case .black: return isDark ? 0x333D43 : 0x4B555C
         case .blue: return isDark ? 0x2B5C87 : 0x2F6799
         case .red: return isDark ? 0xA32C26 : 0xBE2F28
@@ -165,11 +205,27 @@ enum LensLayout {
     /// Luft über (oder unter) dem Auto, damit ein Foto über seiner Fundstelle Platz hat.
     static let space: CGFloat = 24
     private static let heights: ClosedRange<CGFloat> = 324...374
-    /// Was die Garage sonst zeigt, von der Autowahl bis zur ersten Zeile unter dem Knopf.
-    private static let rest: CGFloat = 372
+    /// Was die Garage sonst zeigt, von der Autowahl bis zur zweiten Zeile unter dem Knopf.
+    private static let rest: CGFloat = 378
+    /// Eine Zeile mehr samt Trennlinie.
+    private static let row: CGFloat = 45
 
-    /// Höhe samt Luft: Auf kleinen Bildschirmen wird das Auto kleiner, damit die Zeile unter dem Knopf nicht angeschnitten ist.
-    static func height(screen: CGFloat) -> CGFloat { min(max(screen - rest, heights.lowerBound), heights.upperBound) }
+    /// Höhe samt Luft: Auf kleinen Bildschirmen wird das Auto etwas kleiner, damit unter dem Knopf ganze Zeilen stehen und keine halbe:
+    /// zwei, auf hohen Bildschirmen drei.
+    static func height(screen: CGFloat) -> CGFloat {
+        let two: CGFloat = screen - rest
+        let three: CGFloat = two - row
+        let wanted: CGFloat = three >= 345 ? three : two
+        return min(max(wanted, heights.lowerBound), heights.upperBound)
+    }
+
+    /// Liegen alle Funde auf einer Seite, rückt das Auto ein Stück von den Fotos weg: So bleibt der Außenspiegel frei.
+    static func shift(_ spots: [CGPoint]) -> CGFloat {
+        let step: CGFloat = 32
+        guard !spots.isEmpty else { return 0 }
+        if spots.allSatisfy({ $0.x > 50 }) { return -step }
+        return spots.allSatisfy { $0.x < 50 } ? step : 0
+    }
 
     /// Liegen die Funde eher vorn, ist oben Luft, sonst unten.
     static func carTop(_ spots: [CGPoint], space: CGFloat) -> CGFloat {
@@ -184,10 +240,12 @@ enum LensLayout {
     ///   - edge: Abstand vom Rand der Fläche bis zum Foto.
     ///   - car: Höhe des Autos (`nil` = es füllt die Fläche).
     ///   - carTop: Abstand des Autos von oben.
+    ///   - shift: Versatz des Autos aus der Mitte (`shift(_:)`).
     static func slots(_ items: [(id: UUID, map: CGPoint)], area: CGSize, lens: CGFloat, below: CGFloat, edge: CGFloat,
-                      car: CGFloat? = nil, carTop: CGFloat = 0) -> [Slot] {
+                      car: CGFloat? = nil, carTop: CGFloat = 0, shift: CGFloat = 0) -> [Slot] {
         let carHeight: CGFloat = car ?? area.height
-        let middle = CGPoint(x: area.width / 2, y: carTop + carHeight / 2)
+        let center: CGFloat = area.width / 2
+        let middle = CGPoint(x: center + shift, y: carTop + carHeight / 2)
         var left: [(id: UUID, target: CGPoint)] = []
         var right: [(id: UUID, target: CGPoint)] = []
         for item in items {
@@ -203,15 +261,16 @@ enum LensLayout {
         }
         let offset: CGFloat = area.width / 2 - edge - lens / 2
         let spots: [CGPoint] = (left + right).map { $0.target }
+        let mirrors: [CGPoint] = [CGPoint(x: -5, y: 83), CGPoint(x: 105, y: 83)].map { CarPlace.point($0, center: middle, height: carHeight) }
         // Ein einzelnes Foto hat Platz: Es rückt weiter weg, damit die Ecke des Autos frei und die Linie gut zu sehen ist.
         let air: CGFloat = items.count == 1 ? 60 : 45
-        return column(left, x: middle.x - offset, isLeft: true, spots: spots, area: area, lens: lens, below: below, air: air)
-            + column(right, x: middle.x + offset, isLeft: false, spots: spots, area: area, lens: lens, below: below, air: air)
+        return column(left, x: center - offset, isLeft: true, spots: spots, mirrors: mirrors, area: area, lens: lens, below: below, air: air)
+            + column(right, x: center + offset, isLeft: false, spots: spots, mirrors: mirrors, area: area, lens: lens, below: below, air: air)
     }
 
     /// Eine Seite von oben nach unten: alle Lagen im Raster von 4 pt durchgehen, die beste nehmen.
-    private static func column(_ list: [(id: UUID, target: CGPoint)], x: CGFloat, isLeft: Bool, spots: [CGPoint], area: CGSize,
-                               lens: CGFloat, below: CGFloat, air: CGFloat) -> [Slot] {
+    private static func column(_ list: [(id: UUID, target: CGPoint)], x: CGFloat, isLeft: Bool, spots: [CGPoint], mirrors: [CGPoint],
+                               area: CGSize, lens: CGFloat, below: CGFloat, air: CGFloat) -> [Slot] {
         let sorted = list.sorted { $0.target.y < $1.target.y }
         guard let first = sorted.first else { return [] }
         let top: CGFloat = lens / 2 + 6
@@ -219,7 +278,10 @@ enum LensLayout {
         let step: CGFloat = lens + below
         let rows: [CGFloat] = Array(stride(from: top, through: bottom, by: 4))
         func own(_ y: CGFloat, _ target: CGPoint) -> CGFloat {
-            abs(y - target.y) + covering(CGPoint(x: x, y: y), spots: spots, lens: lens, air: air)
+            let place = CGPoint(x: x, y: y)
+            let onSpots: CGFloat = covering(place, spots: spots, lens: lens, air: air)
+            let onMirrors: CGFloat = covering(place, mirrors: mirrors, lens: lens)
+            return abs(y - target.y) + onSpots + onMirrors
         }
         let firstCosts: [CGFloat] = rows.map { own($0, first.target) }
         guard sorted.count > 1 else {
@@ -257,6 +319,16 @@ enum LensLayout {
             cost += max(0, lens / 2 + 15 - gap) * 8
             // Möglichst mehr Luft: So bleibt auch das Blech um die Stelle zu sehen.
             cost += max(0, lens / 2 + air - gap) * 2
+        }
+        return cost
+    }
+
+    /// Wie sehr ein Foto einen Außenspiegel verdeckt; die Fundstellen gehen vor.
+    private static func covering(_ center: CGPoint, mirrors: [CGPoint], lens: CGFloat) -> CGFloat {
+        var cost: CGFloat = 0
+        for mirror in mirrors {
+            let gap: CGFloat = hypot(center.x - mirror.x, center.y - mirror.y)
+            cost += max(0, lens / 2 + 12 - gap) * 6
         }
         return cost
     }
@@ -370,11 +442,12 @@ struct FindingsCar: View {
 
     private func picture(_ area: CGSize) -> some View {
         let car: CGFloat = max(1, area.height - LensLayout.space)
+        let shift: CGFloat = LensLayout.shift(items.map(\.map))
         let slots = LensLayout.slots(items.map { (id: $0.id, map: $0.map) }, area: area, lens: lens, below: Self.below,
-                                     edge: Lupe.margin + 6, car: car, carTop: carTop)
+                                     edge: Lupe.margin + 6, car: car, carTop: carTop, shift: shift)
         return ZStack(alignment: .topLeading) {
             CarPicture(paint: paint, form: form, height: car)
-                .position(x: area.width / 2, y: carTop + car / 2)
+                .position(x: area.width / 2 + shift, y: carTop + car / 2)
             // Erst alle Linien, dann alle Fotos: So läuft keine Linie über ein Foto.
             ForEach(slots, id: \.id) { slot in
                 Pointer(from: slot.center, to: slot.target, radius: lens / 2 + 6)
@@ -500,12 +573,16 @@ struct StationPin: View {
 
     private var hasFinding: Bool { state == .flag || state == .check }
     private var size: CGFloat { isCurrent || hasFinding ? 30 : (state == .clear ? 26 : 20) }
+    private var fill: Color {
+        if isCurrent || state == .clear { return Lupe.btn }
+        return hasFinding ? Lupe.warn : Lupe.openFill
+    }
 
     var body: some View {
         ZStack {
             // Heller Rand trennt den Punkt vom Lack.
             Circle().fill(Lupe.bg).frame(width: size + 5, height: size + 5)
-            Circle().fill(isCurrent || state == .clear ? Lupe.btn : (hasFinding ? Lupe.warn : Lupe.bg)).frame(width: size, height: size)
+            Circle().fill(fill).frame(width: size, height: size)
             if isCurrent || hasFinding {
                 Text("\(station.number)")
                     .font(.system(size: 15, weight: .semibold).monospacedDigit())
@@ -513,7 +590,7 @@ struct StationPin: View {
             } else if state == .clear {
                 Glyph(kind: .check, size: 14, lineWidth: 2.4).foregroundStyle(Lupe.onAc)
             } else {
-                Circle().strokeBorder(Lupe.dot, lineWidth: 2.5).frame(width: size, height: size)
+                Circle().strokeBorder(Lupe.openRing, lineWidth: 2.5).frame(width: size, height: size)
             }
         }
         .frame(width: 44, height: 44)

@@ -117,6 +117,7 @@ struct LupeSwitch: View {
 struct LinkRow: View {
     let title: String
     var value: String?
+    var height: CGFloat = 52
     let action: () -> Void
 
     var body: some View {
@@ -136,7 +137,7 @@ struct LinkRow: View {
                 }
                 Glyph(kind: .chevron, size: 12).foregroundStyle(Lupe.mute)
             }
-            .frame(minHeight: 52)
+            .frame(minHeight: height)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -208,6 +209,8 @@ struct FindingRow: View {
     let image: UIImage?
     /// Auto mit dem Punkt dieses Funds; nur bei sehr großer Schrift, wo kein großes Auto über der Liste steht.
     var place: ParkedCar?
+    /// `false`, wenn derselbe Betrag gleich darunter groß steht.
+    var showsAmount = true
     let onTap: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -248,7 +251,7 @@ struct FindingRow: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(finding.title).font(.body.weight(.semibold))
             if !finding.subline.isEmpty { Text(finding.subline).font(.subheadline).foregroundStyle(Lupe.mute) }
-            Text(finding.amountText).font(.body.weight(.semibold).monospacedDigit())
+            if showsAmount { Text(finding.amountText).font(.body.weight(.semibold).monospacedDigit()) }
         }
         .foregroundStyle(Lupe.fg)
         .multilineTextAlignment(.leading)

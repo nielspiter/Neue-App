@@ -129,7 +129,7 @@ struct GarageView: View {
             mainButton(car, inspection)
                 .padding(.top, 14)
             links(car, inspection)
-                .padding(.top, 8)
+                .padding(.top, 4)
         }
         InspectionTimeline(car: car)
             .padding(.top, Lupe.groupGap)
@@ -319,21 +319,26 @@ struct GarageView: View {
         return T("garage.continue")
     }
 
+    /// Niedrige Zeilen: So stehen unter dem Knopf ganze Zeilen statt einer halben über der Leiste.
     private func links(_ car: Car, _ inspection: Inspection?) -> some View {
-        VStack(spacing: 0) {
-            LinkRow(title: T("garage.vin"), value: car.vin.isEmpty ? nil : "…" + String(car.vin.suffix(6))) { sheet = .vin }
+        let vin: String? = car.vin.isEmpty ? nil : "…" + String(car.vin.suffix(6))
+        return VStack(spacing: 0) {
+            LinkRow(title: T("garage.vin"), value: vin, height: Self.row) { sheet = .vin }.lupeWholeLine()
             LupeRule()
             if let inspection {
                 if inspection.isComplete {
-                    LinkRow(title: T("garage.newWalk")) { newWalk(car.id) }
+                    LinkRow(title: T("garage.newWalk"), height: Self.row) { newWalk(car.id) }.lupeWholeLine()
                 } else {
-                    LinkRow(title: T("garage.report"), value: Fmt.findings(inspection.remarkCount)) { openReport(inspection.id) }
+                    LinkRow(title: T("garage.report"), value: Fmt.findings(inspection.remarkCount), height: Self.row) { openReport(inspection.id) }
+                        .lupeWholeLine()
                 }
                 LupeRule()
             }
-            LinkRow(title: T("garage.edit")) { sheet = .editCar(car) }
+            LinkRow(title: T("garage.edit"), height: Self.row) { sheet = .editCar(car) }.lupeWholeLine()
         }
     }
+
+    private static let row: CGFloat = 44
 
     // MARK: Leer
 

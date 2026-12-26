@@ -49,15 +49,16 @@ struct ReportView: View {
     }
 
     private func page(_ inspection: Inspection, _ car: Car) -> some View {
-        ScrollView {
-            content(inspection, car)
-                .padding(.horizontal, Lupe.margin)
-                .padding(.top, 4)
-                .padding(.bottom, Lupe.groupGap)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        VStack(spacing: 0) {
+            ScrollView {
+                content(inspection, car)
+                    .padding(.horizontal, Lupe.margin)
+                    .padding(.top, 4)
+                    .padding(.bottom, Lupe.groupGap)
+            }
             if !isLarge {
-                questionsButton(inspection).lupeBottomBar()
+                // Zeilen blenden als Ganzes aus (`lupeWholeLine`); ein hoher Auslauf läge halb auf der letzten.
+                questionsButton(inspection).lupeBottomBar(fade: 8)
             }
         }
         .toolbar {
@@ -104,7 +105,7 @@ struct ReportView: View {
             if isLarge {
                 amounts(sums, isSample: inspection.hasSample).padding(.top, 14)
                 questionsButton(inspection).padding(.top, 18)
-                basis(isSample: inspection.hasSample && sums.hasRange).padding(.top, 10)
+                basis("report.basis", isSample: inspection.hasSample && sums.hasRange).padding(.top, 10)
             }
             issues(inspection, car)
             if inspection.counted.isEmpty {
@@ -114,7 +115,7 @@ struct ReportView: View {
                         .padding(.top, 8)
                 }
             } else {
-                findings(inspection).padding(.top, 8)
+                findings(inspection, sums).padding(.top, 8)
             }
             if !isLarge {
                 if sums.hasRange {
@@ -141,11 +142,13 @@ struct ReportView: View {
 
     // MARK: Funde und Summe
 
-    private func findings(_ inspection: Inspection) -> some View {
+    /// Ein einzelner Betrag wäre genau die große Zahl darunter; dann nennt die Zeile nur den Schaden.
+    private func findings(_ inspection: Inspection, _ sums: CarSums) -> some View {
         let list = inspection.counted
         return VStack(spacing: 0) {
             ForEach(list) { finding in
-                FindingRow(finding: finding, image: store.image(of: finding, in: inspection)) { sheet = .finding(finding.id) }
+                FindingRow(finding: finding, image: store.image(of: finding, in: inspection),
+                           showsAmount: !(sums.hasRange && finding.amountText == sums.rangeText)) { sheet = .finding(finding.id) }
                 if finding.id != list.last?.id || isLarge { LupeRule() }
             }
         }
@@ -155,7 +158,9 @@ struct ReportView: View {
     private func amounts(_ sums: CarSums, isSample: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if sums.hasRange {
-                AmountBlock(text: sums.rangeText, caption: T("report.range"))
+                AmountBlock(text: sums.rangeText, caption: isLarge ? T("report.range") : nil)
+                // Wofür die Zahl steht und woher sie kommt, in einem Satz gleich darunter.
+                if !isLarge { basis("report.range.basis", isSample: isSample) }
                 // Die Spanne bleibt in einer Zeile zusammen.
                 if let asking = sums.askingText, let after = sums.afterText?.replacingOccurrences(of: "–", with: "\u{2060}–\u{2060}") {
                     Text(afterLine(asking, after)).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)
@@ -164,15 +169,15 @@ struct ReportView: View {
             } else if let asking = sums.askingText {
                 Text(T("reports.row.price") + " " + asking).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)
             }
-            // Woher die Beträge kommen, steht gleich bei ihnen; bei großer Schrift unter dem Knopf.
-            if !isLarge { basis(isSample: isSample && sums.hasRange) }
+            // Ohne Spanne bleibt der Hinweis zur KI; bei großer Schrift steht er unter dem Knopf.
+            if !isLarge, !sums.hasRange { basis("report.basis", isSample: false) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Woher die Beträge kommen, bei Beispielen mit „Beispiel“ davor: ein Hinweis in einer Zeile statt zweier.
-    private func basis(isSample: Bool) -> some View {
-        let source = Text(T("report.basis"))
+    private func basis(_ key: String, isSample: Bool) -> some View {
+        let source = Text(T(key))
         let line: Text = isSample ? Text(T("demo.tag") + ". ").fontWeight(.semibold).foregroundStyle(Lupe.fg) + source : source
         return line.lupe(.note).foregroundStyle(Lupe.mute)
             .fixedSize(horizontal: false, vertical: true)
@@ -270,11 +275,9 @@ struct ReportView: View {
     private func measurements(_ inspection: Inspection, _ car: Car) -> some View {
         // Steht oben schon ein Hinweis zum Profil, dann nicht noch einmal.
         if let tread = inspection.tread, !inspection.issues(at: .tires).contains(.lowTread) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("report.tread")).lupe(.note).foregroundStyle(Lupe.mute)
-                TreadNote(tread: tread)
-            }
-            .padding(.top, Lupe.groupGap)
+            TreadNote(tread: tread)
+                .lupeWholeLine()
+                .padding(.top, Lupe.groupGap)
         }
         let km = inspection.odometer ?? car.mileageKm
         if let km, let usual = Rules.usualMileage(firstRegistration: car.firstRegistrationDate, now: inspection.started) {
@@ -285,10 +288,12 @@ struct ReportView: View {
                     Text(T(mileageKey(Rules.mileageCheck(km, usual: usual)))).lupe(.body).foregroundStyle(Lupe.mute)
                         .multilineTextAlignment(isLarge ? .leading : .trailing)
                 }
-                MileageStrip(km: km, usual: usual)
+                .lupeWholeLine()
+                MileageStrip(km: km, usual: usual).lupeWholeLine()
                 Text(T("report.km.source", Fmt.distance(km: Rules.kmPerYear.lowerBound), Fmt.distance(km: Rules.kmPerYear.upperBound)))
                     .lupe(.note).foregroundStyle(Lupe.mute)
                     .fixedSize(horizontal: false, vertical: true)
+                    .lupeWholeLine()
             }
             .padding(.top, Lupe.groupGap)
         }

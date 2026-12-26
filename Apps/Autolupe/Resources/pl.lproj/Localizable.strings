@@ -119,6 +119,7 @@
 "verdict.ok" = "Na zdjęciach nic nie zwraca uwagi";
 "report.noExpertise" = "To nie ekspertyza: ocena AI na podstawie twoich zdjęć. Kwoty to orientacyjne wartości dla warsztatów w Niemczech. Ukryte uszkodzenia znajdzie tylko warsztat.";
 "report.range" = "Pole do negocjacji, szacunkowo";
+"report.range.basis" = "Pole do negocjacji, oszacowane przez AI. To nie ekspertyza.";
 "report.realistic" = "Cena po odliczeniu";
 "report.noFindings" = "Sfotografowano %ld z 12 punktów, bez usterek. Czy auto jest sprawne, pokaże dopiero jazda i warsztat.";
 "report.station" = "Punkt %ld";
@@ -363,7 +364,7 @@
 "reports.row.after" = "po odliczeniu";
 "reports.lightest" = "Najlżejsze usterki";
 "reports.lowest" = "Najniższa cena po odliczeniu";
-"reports.hints.note" = "Uwagi nad autami porównują tylko usterki i ceny. To nie jest rada, by kupić. Kwoty szacuje AI, bez ukrytych uszkodzeń.";
+"reports.hints.note" = "Porównujemy tylko usterki i ceny, to nie jest rada, by kupić. Kwoty szacuje AI, bez ukrytych uszkodzeń.";
 "reports.hints.none" = "Brak uwagi nad autami: potrzebne są dwa auta po 9 punktów, w tym silnik, wnętrze i opony, oraz wyraźna różnica. Kwoty szacuje AI, bez ukrytych uszkodzeń.";
 "ask.general" = "Zapytaj też";
 "ask.share" = "Udostępnij pytania";

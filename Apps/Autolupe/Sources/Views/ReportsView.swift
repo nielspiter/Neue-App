@@ -209,15 +209,13 @@ struct ReportsView: View {
     }
 
     private func askingPrice(_ sums: CarSums) -> some View {
-        VStack(spacing: 0) {
-            Text(T("reports.row.price"))
-            Text(sums.askingText ?? "–").monospacedDigit()
-        }
-        .lupe(.note)
-        .foregroundStyle(Lupe.mute)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .padding(.top, 6)
+        Text(T("reports.row.price") + " " + (sums.askingText ?? "–"))
+            .monospacedDigit()
+            .lupe(.note)
+            .foregroundStyle(Lupe.mute)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.top, 2)
     }
 
     /// „1 Fund“ mit Pfeil: Dahinter stehen Fotos und Einzelheiten.

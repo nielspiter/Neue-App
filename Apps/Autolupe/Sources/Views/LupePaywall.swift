@@ -147,12 +147,14 @@ struct LupePaywall: View {
 
     /// Was das Abo bringt und was ohne Abo gratis bleibt.
     private var promises: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("paywall.b.walks", Rules.carsPerDay, Rules.dailyAnalysisCap)).foregroundStyle(Lupe.fg)
-            (Text(T("paywall.free.label")).fontWeight(.semibold) + Text(" " + T("paywall.free"))).foregroundStyle(Lupe.fg)
-        }
-        .font(isLarge ? .body : .subheadline)
-        .fixedSize(horizontal: false, vertical: true)
+        let walks = Text(T("paywall.b.walks", Rules.carsPerDay, Rules.dailyAnalysisCap) + ". ")
+        let label = Text(T("paywall.free.label")).fontWeight(.semibold)
+        let free = Text(" " + T("paywall.free") + ".")
+        let line: Text = walks + label + free
+        return line
+            .foregroundStyle(Lupe.fg)
+            .font(isLarge ? .body : .subheadline)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Abos

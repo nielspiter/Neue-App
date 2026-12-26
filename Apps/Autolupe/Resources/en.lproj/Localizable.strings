@@ -119,6 +119,7 @@
 "verdict.ok" = "Nothing stood out in the photos";
 "report.noExpertise" = "Not an expert report: an AI assessment of your photos. Amounts are rough guide values for workshops in Germany. Only a workshop finds hidden damage.";
 "report.range" = "Room to negotiate, estimated";
+"report.range.basis" = "Room to negotiate, estimated by AI. Not an expert report.";
 "report.realistic" = "Asking price after deduction";
 "report.noFindings" = "%ld of 12 stations photographed, no findings. Only a test drive and a workshop show whether the car is sound.";
 "report.station" = "Station %ld";
@@ -363,7 +364,7 @@
 "reports.row.after" = "after deduction";
 "reports.lightest" = "Mildest findings";
 "reports.lowest" = "Lowest price after deduction";
-"reports.hints.note" = "The notes above the cars only compare findings and prices. They are not advice to buy. Amounts estimated by AI, hidden damage is not included.";
+"reports.hints.note" = "Only findings and prices are compared, this is not advice to buy. Amounts estimated by AI, hidden damage is not included.";
 "reports.hints.none" = "No note above the cars: that takes two cars with 9 stations each, including engine bay, interior and tyres, and a clear difference. Amounts estimated by AI, hidden damage is not included.";
 "ask.general" = "Also ask";
 "ask.share" = "Share questions";

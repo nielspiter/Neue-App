@@ -119,6 +119,7 @@
 "verdict.ok" = "Rien de notable sur les photos";
 "report.noExpertise" = "Pas une expertise : une estimation de l'IA d'après vos photos. Les montants sont des ordres de grandeur pour des garages en Allemagne. Seul un garage trouve les dégâts cachés.";
 "report.range" = "Marge de négociation, estimée";
+"report.range.basis" = "Marge de négociation, estimée par l'IA. Pas une expertise.";
 "report.realistic" = "Prix demandé après déduction";
 "report.noFindings" = "%ld postes sur 12 photographiés, aucun constat. Seuls l'essai et un garage diront si la voiture est saine.";
 "report.station" = "Poste %ld";
@@ -363,7 +364,7 @@
 "reports.row.after" = "après déduction";
 "reports.lightest" = "Constats les plus légers";
 "reports.lowest" = "Prix le plus bas après déduction";
-"reports.hints.note" = "Les mentions au-dessus des voitures ne comparent que constats et prix. Ce n'est pas un conseil d'achat. Montants estimés par l'IA, sans les dégâts cachés.";
+"reports.hints.note" = "Seuls constats et prix sont comparés, ce n'est pas un conseil d'achat. Montants estimés par l'IA, sans les dégâts cachés.";
 "reports.hints.none" = "Aucune mention au-dessus des voitures : il faut deux voitures avec 9 postes chacune, dont moteur, habitacle et pneus, et un écart net. Montants estimés par l'IA, sans les dégâts cachés.";
 "ask.general" = "À demander aussi";
 "ask.share" = "Partager les questions";

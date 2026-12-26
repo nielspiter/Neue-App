@@ -81,7 +81,7 @@ enum CarPart: String, CaseIterable, Sendable {
 
     /// Vordere Ecke des Stoßfängers, vor dem Scheinwerfer. Weiter hinten läge der Punkt schon auf dem Kotflügel.
     private func bumperCorner(_ form: CarForm) -> Stretch {
-        form == .suv ? Stretch(82, 5, 94, 12) : Stretch(78, 5.6, 91, 12.3)
+        form == .suv ? Stretch(82, 5, 94, 11.8) : Stretch(81, 5.6, 90, 10.9)
     }
 
     private func middle(_ form: CarForm) -> Stretch? {
@@ -100,7 +100,7 @@ enum CarPart: String, CaseIterable, Sendable {
     private func right(_ form: CarForm) -> Stretch {
         switch self {
         case .frontBumper: return Stretch(66, 4, 80, 6)
-        case .headlight: return Stretch(88, 14, 92, 21)
+        case .headlight: return Stretch(88.8, 20, 92, 25)
         case .hood: return Stretch(68, 24, 68, 48)
         case .windscreen: return Stretch(60, 78, 74, 78)
         case .roof: return Stretch(68, 118, 68, 154)

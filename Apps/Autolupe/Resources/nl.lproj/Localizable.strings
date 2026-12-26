@@ -119,6 +119,7 @@
 "verdict.ok" = "Niets opvallends op de foto's";
 "report.noExpertise" = "Geen expertise: een inschatting van de AI op basis van je foto's. De bedragen zijn ruwe richtwaarden voor garages in Duitsland. Verborgen schade vindt alleen een garage.";
 "report.range" = "Ruimte in de prijs, geschat";
+"report.range.basis" = "Ruimte in de prijs, geschat door AI. Geen expertise.";
 "report.realistic" = "Vraagprijs na aftrek";
 "report.noFindings" = "%ld van 12 punten gefotografeerd, geen bevindingen. Pas proefrit en garage laten zien of de auto goed is.";
 "report.station" = "Punt %ld";
@@ -363,7 +364,7 @@
 "reports.row.after" = "na aftrek";
 "reports.lightest" = "Lichtste bevindingen";
 "reports.lowest" = "Laagste prijs na aftrek";
-"reports.hints.note" = "De aanduidingen boven de auto's vergelijken alleen bevindingen en prijzen. Ze zijn geen koopadvies. Bedragen geschat door AI, verborgen schade ontbreekt.";
+"reports.hints.note" = "Alleen bevindingen en prijzen worden vergeleken, dit is geen koopadvies. Bedragen geschat door AI, verborgen schade ontbreekt.";
 "reports.hints.none" = "Geen aanduiding boven de auto's: daarvoor zijn twee auto's met elk 9 punten nodig, waaronder motor, interieur en banden, en een duidelijk verschil. Bedragen geschat door AI, verborgen schade ontbreekt.";
 "ask.general" = "Vraag ook";
 "ask.share" = "Vragen delen";

@@ -119,6 +119,7 @@
 "verdict.ok" = "Nada llamativo en las fotos";
 "report.noExpertise" = "No es un peritaje: una valoración de la IA a partir de tus fotos. Los importes son valores orientativos de talleres en Alemania. Solo un taller encuentra daños ocultos.";
 "report.range" = "Margen para negociar, estimado";
+"report.range.basis" = "Margen para negociar, estimado por la IA. No es un peritaje.";
 "report.realistic" = "Precio tras el descuento";
 "report.noFindings" = "%ld de 12 puntos fotografiados, sin hallazgos. Solo la prueba y un taller dirán si el coche está bien.";
 "report.station" = "Punto %ld";
@@ -363,7 +364,7 @@
 "reports.row.after" = "tras el descuento";
 "reports.lightest" = "Hallazgos más leves";
 "reports.lowest" = "Precio más bajo tras el descuento";
-"reports.hints.note" = "Las indicaciones sobre los coches solo comparan hallazgos y precios. No son una recomendación de compra. Importes estimados por la IA, sin daños ocultos.";
+"reports.hints.note" = "Solo se comparan hallazgos y precios, no es una recomendación de compra. Importes estimados por la IA, sin daños ocultos.";
 "reports.hints.none" = "Sin indicación sobre los coches: hacen falta dos coches con 9 puntos cada uno, incluidos motor, interior y neumáticos, y una diferencia clara. Importes estimados por la IA, sin daños ocultos.";
 "ask.general" = "Pregunta también";
 "ask.share" = "Compartir preguntas";

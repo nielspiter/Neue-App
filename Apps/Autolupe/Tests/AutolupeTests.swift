@@ -1571,7 +1571,7 @@ final class AutolupeTests: XCTestCase {
         let field = CGRect(origin: .zero, size: CarDrawing.size)
         for form in CarForm.allCases {
             let car = form.drawing
-            for part in [car.body, car.wheels, car.mirrors, car.roof, car.glass, car.headlights, car.taillights, car.seams, car.handles, car.shine, car.antenna] {
+            for part in [car.body, car.wheels, car.mirrors, car.roof, car.glass, car.headlights, car.lampCores, car.taillights, car.seams, car.panels, car.handles, car.shine, car.antenna] {
                 XCTAssertFalse(part.isEmpty, form.rawValue)
                 XCTAssertTrue(field.contains(part.boundingRect), form.rawValue)
             }

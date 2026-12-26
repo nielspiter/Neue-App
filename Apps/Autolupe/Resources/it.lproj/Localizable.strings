@@ -119,6 +119,7 @@
 "verdict.ok" = "Nulla di rilevante nelle foto";
 "report.noExpertise" = "Non è una perizia: una valutazione dell'IA dalle tue foto. Gli importi sono valori indicativi per officine in Germania. Solo un'officina trova i danni nascosti.";
 "report.range" = "Margine di trattativa, stimato";
+"report.range.basis" = "Margine di trattativa, stimato dall'IA. Non è una perizia.";
 "report.realistic" = "Prezzo dopo la detrazione";
 "report.noFindings" = "%ld punti su 12 fotografati, nessun rilievo. Solo la prova e un'officina dicono se l'auto è a posto.";
 "report.station" = "Punto %ld";
@@ -363,7 +364,7 @@
 "reports.row.after" = "dopo la detrazione";
 "reports.lightest" = "Rilievi più lievi";
 "reports.lowest" = "Prezzo più basso dopo la detrazione";
-"reports.hints.note" = "Le indicazioni sopra le auto confrontano solo rilievi e prezzi. Non sono un consiglio d'acquisto. Importi stimati dall'IA, senza i danni nascosti.";
+"reports.hints.note" = "Si confrontano solo rilievi e prezzi, non è un consiglio d'acquisto. Importi stimati dall'IA, senza i danni nascosti.";
 "reports.hints.none" = "Nessuna indicazione sopra le auto: servono due auto con 9 punti ciascuna, compresi motore, interni e pneumatici, e una differenza netta. Importi stimati dall'IA, senza i danni nascosti.";
 "ask.general" = "Chiedi anche";
 "ask.share" = "Condividi le domande";
