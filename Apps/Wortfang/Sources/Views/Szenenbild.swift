@@ -198,6 +198,8 @@ enum Schilder {
                     if schleift(linie, platz) { kosten += 70 }
                     // Lieber leicht schief als ein langer Faden quer über Teller und Besteck.
                     if schief(linie.von, linie.nach) { kosten += 60 }
+                    // Und lieber genau gerade als schräg, wenn beides Platz hat.
+                    if min(abs(linie.nach.x - punkt.x), abs(linie.nach.y - punkt.y)) > 0.5 { kosten += 30 }
                     // Möglichst kurz über ein Gesicht und nicht durch den Punkt eines anderen Dings.
                     for feld in sperre { kosten += weg(linie, durch: feld) }
                     if uebrige.contains(where: { kreuzt(linie, punktfelder[$0]) }) { kosten += 60 }

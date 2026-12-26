@@ -326,8 +326,8 @@ struct CatchResultView: View {
         Button { save() } label: {
             VStack(spacing: 0) {
                 Text(TN("catch.save.count", words.count))
-                // Noch offene Wörter werden mitgesichert, kommen aber erst nach dem OK dran.
-                if unsicher > 0 {
+                // Noch offene Wörter werden mitgesichert, kommen aber erst nach dem OK dran. Größte Schrift: Die Antworten darüber brauchen den Platz.
+                if unsicher > 0, !schriftgroesse.isAccessibilitySize {
                     Text(TN("catch.save.open", unsicher))
                         .font(.footnote)
                         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)

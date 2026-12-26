@@ -682,7 +682,7 @@ struct WeiterTaste: View {
     }
 }
 
-/// Eine Antwort zur Wahl: dasselbe weiße Schild wie im Foto. Die ganze Zelle ist antippbar.
+/// Eine Antwort zur Wahl: das weiße Schild wie im Foto, alle gleich breit und ganz antippbar.
 struct AntwortSchild: View {
     let word: WordCard
     /// Das Schild ist gerade unterwegs in die Lücke.
@@ -699,11 +699,10 @@ struct AntwortSchild: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .frame(minWidth: 96, minHeight: 46)
+                .frame(maxWidth: .infinity, minHeight: 62)
                 .background(SchildGrund())
                 .anchorPreference(key: SchildAnker.self, value: .bounds) { [word.id.uuidString: $0] }
                 .opacity(weg ? 0 : 1)
-                .frame(maxWidth: .infinity, minHeight: 62)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
