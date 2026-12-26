@@ -274,7 +274,7 @@ struct ReadingView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     heading.padding(.horizontal, StyleMetrics.margin)
-                    if let language = shown.language { sentences(language) } else { rows }
+                    if shown == .original { rows } else { sentences }
                     extras.padding(.horizontal, StyleMetrics.margin)
                 }
                 .padding(.bottom, StyleMetrics.endPadding)
@@ -297,7 +297,7 @@ struct ReadingView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar }
     }
 
-    /// Abschrift oder heutige Schreibweise: Zeile für Zeile.
+    /// Abschrift: Zeile für Zeile, wie sie auf dem Blatt steht.
     private var rows: some View {
         ForEach(Array(reading.lines.enumerated()), id: \.element.id) { index, line in
             if index == 0 || reading.lines[index - 1].page != line.page { pageLabel(line.page) }
@@ -307,13 +307,13 @@ struct ReadingView: View {
         }
     }
 
-    /// Übersetzung: Satz für Satz, darüber die Briefzeilen, in denen er steht.
-    private func sentences(_ language: String) -> some View {
-        let all = blocks(language)
+    /// Heutige Schreibweise und Übersetzung: Satz für Satz, darüber die Briefzeilen, in denen er steht.
+    private var sentences: some View {
+        let all = blocks
         let large = active.flatMap { largeBlock($0, in: all) }
         return ForEach(all) { block in
             if let page = newPage(block, in: all) { pageLabel(page) }
-            sentence(block, language: language, isActive: block.id == large)
+            sentence(block, isActive: block.id == large)
                 .opacity(block.id < laidOut ? 1 : 0)
                 .offset(y: block.id < laidOut ? 0 : 14)
         }
@@ -333,8 +333,12 @@ struct ReadingView: View {
         }
     }
 
-    private func blocks(_ language: String) -> [SentenceBlock] {
-        Passage.blocks(of: reading.lines, translation: { page.line($0, language: language).translation }, source: { page.modern($0) })
+    private var blocks: [SentenceBlock] {
+        let text = page
+        guard let language = shown.language else {
+            return Passage.blocks(of: reading.lines, translation: { text.modern($0) }, source: { text.modern($0) })
+        }
+        return Passage.blocks(of: reading.lines, translation: { text.line($0, language: language).translation }, source: { text.modern($0) })
     }
 
     /// Block mit der groß gezeigten Zeile: der angetippte, sonst der erste, in dem sie steht.
@@ -343,10 +347,10 @@ struct ReadingView: View {
         return all.first { $0.contains(id) }?.id
     }
 
-    /// In der Übersetzung beginnt das Weiterlesen am Anfang des Satzes.
+    /// Satzweise beginnt das Weiterlesen am Anfang des Satzes.
     private func openingID(_ line: ReadLine) -> String {
-        guard let language = shown.language else { return line.id }
-        return blocks(language).first { $0.contains(line.id) }?.anchor?.id ?? line.id
+        guard shown != .original else { return line.id }
+        return blocks.first { $0.contains(line.id) }?.anchor?.id ?? line.id
     }
 
     private func pagePhoto(_ line: ReadLine) -> UIImage? {
@@ -369,8 +373,11 @@ struct ReadingView: View {
         let order = Array(reading.lines[first...]) + Array(reading.lines[..<first])
         let text = page
         let prepared = Task { @MainActor in
-            await cache.prepare(order, in: text)
-            await cache.prepareInk(inkLines(order, in: text), in: text)
+            // Zeile für Zeile, damit die ersten sofort dastehen.
+            for line in order {
+                await cache.prepare([line], in: text)
+                await cache.prepareInk(inkLines([line], in: text), in: text)
+            }
         }
         layOut()
         try? await Task.sleep(for: .milliseconds(120))
@@ -402,7 +409,7 @@ struct ReadingView: View {
         if ScreenshotSupport.opensFacts { path = [.facts] }
         if ScreenshotSupport.opensEditor { editing = reading.lines.first { !$0.uncertainWords.isEmpty } ?? reading.lines.first }
         if ScreenshotSupport.opensPhoto { showsPhoto = true }
-        if ScreenshotSupport.showsInk { toggleInk() }
+        if ScreenshotSupport.showsLinePhoto { linesAsPhoto.wrappedValue = true }
     }
 
     /// Lesestand der gespeicherten Seite.
@@ -424,6 +431,7 @@ struct ReadingView: View {
                     versionMenu
                     Spacer(minLength: 0)
                 }
+                if !images.isEmpty { photoButton }
                 shareMenu
             }
             if typeSize.isAccessibilitySize { versionMenu }
@@ -447,6 +455,13 @@ struct ReadingView: View {
         }
         .accessibilityLabel(T("layer.choose"))
         .accessibilityValue(name(shown))
+    }
+
+    /// Das unveränderte Foto, einen Tipp entfernt.
+    private var photoButton: some View {
+        Button { showsPhoto = true } label: { RoundSymbol(symbol: "photo") }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("photo.original"))
     }
 
     private var shareMenu: some View {
@@ -502,9 +517,9 @@ struct ReadingView: View {
 
     // MARK: Zeilen
 
-    /// Zeilen, deren Tinte gebraucht wird: alle bei „Nur Tinte zeigen“, sonst nur die mit unsicheren Wörtern, um sie im Streifen zu markieren.
+    /// Zeilen, deren Tinte gebraucht wird: alle, bei „Zeilen als Foto zeigen“ nur die mit unsicheren Wörtern, um sie dort zu markieren.
     private func inkLines(_ lines: [ReadLine], in text: PageText) -> [ReadLine] {
-        text.edits.showsInk ? lines : lines.filter { !text.openWords($0).isEmpty }
+        text.edits.showsPhoto ? lines.filter { !text.openWords($0).isEmpty } : lines
     }
 
     /// Unsichere Wörter mit ihrer Lage im Streifen. Ist die Stelle nicht eindeutig, bleibt sie dort unmarkiert.
@@ -517,17 +532,34 @@ struct ReadingView: View {
         }
     }
 
+    /// Zeile der Abschrift.
     private func row(_ line: ReadLine) -> some View {
-        let now = page.line(line, language: shown.language ?? page.baseLanguage)
-        let layer: TextLayer? = shown == .original ? .original : shown == .modern ? .modern : nil
-        return ReadingRow(line: line, text: shown.text(line, in: page), marks: layer.map { page.marks(line, $0) } ?? [],
+        let now = page.line(line, language: page.baseLanguage)
+        let ink = page.edits.showsPhoto ? nil : strips?.ink(of: line)
+        return ReadingRow(line: line, text: page.original(line), marks: page.marks(line, .original),
                           words: page.openWords(line) + page.decidedWords(line), open: page.openWords(line),
-                          isStale: layer == nil && now.translationIsStale, isEdited: now.isEdited,
-                          cut: strips?.cut(of: line), ink: page.edits.showsInk ? strips?.ink(of: line) : nil,
+                          isEdited: now.isEdited, cut: strips?.cut(of: line), ink: ink, isWaiting: isWaiting(line),
                           aspect: strips?.aspect(of: line, in: page) ?? 14, hasPhoto: strips?.hasPhoto(line) ?? true, isActive: line.id == active,
                           spots: spots(line), onSelect: { select(line) },
                           onWord: { open($0, in: line) }, onEdit: { edit(line) })
             .background { frameReader(line.id) }
+    }
+
+    /// Die Tinte dieser Zeile ist noch nicht gerechnet.
+    private func isWaiting(_ line: ReadLine) -> Bool {
+        guard !page.edits.showsPhoto else { return false }
+        return !(strips?.isInkFinished(line) ?? false)
+    }
+
+    /// Markierte Wörter der heutigen Schreibweise im Text des Satzes. In einer Übersetzung lassen sie sich nicht zuordnen.
+    private func marks(in block: SentenceBlock) -> [LineMark] {
+        guard shown == .modern else { return [] }
+        let text = page
+        let all = block.lines.flatMap { line -> [LineMark] in
+            let own = block.marks(text.marks(line, .modern), of: line, text: text.modern(line))
+            return own.map { LineMark(line: line, mark: $0) }
+        }
+        return all.sorted { $0.mark.range.lowerBound < $1.mark.range.lowerBound }
     }
 
     /// Meldet dem Lesestand, wo diese Zeile (oder der Satz, der mit ihr beginnt) steht.
@@ -538,10 +570,11 @@ struct ReadingView: View {
         }
     }
 
-    private func sentence(_ block: SentenceBlock, language: String, isActive: Bool) -> some View {
-        let now = block.lines.map { page.line($0, language: language) }
+    private func sentence(_ block: SentenceBlock, isActive: Bool) -> some View {
+        let now = block.lines.map { page.line($0, language: shown.language ?? page.baseLanguage) }
+        let isStale = shown.language != nil && now.contains(where: \.translationIsStale)
         return SentenceRow(block: block, source: pageSource, strips: strips, large: isActive ? active : nil,
-                           isStale: now.contains(where: \.translationIsStale), isEdited: now.contains(where: \.isEdited),
+                           marks: marks(in: block), isStale: isStale, isEdited: now.contains(where: \.isEdited),
                            spots: Dictionary(block.lines.map { ($0.id, spots($0)) }, uniquingKeysWith: { one, _ in one }),
                            onSelect: { select($0, block: block.id) }, onWord: { open($0, in: $1) }, onEdit: { edit($0) })
             .background {
@@ -608,8 +641,12 @@ struct ReadingView: View {
         VStack(spacing: 0) {
             Hairline()
             if !images.isEmpty {
-                Button { showsPhoto = true } label: { ListRow(title: T("photo.original")) }
-                Button { toggleInk() } label: { ListRow(title: T(page.edits.showsInk ? "photo.strips.on" : "photo.strips.off")) }
+                Toggle(isOn: linesAsPhoto) { Text(T("photo.strips.on")).font(Typo.body).foregroundStyle(Ink.text).multilineTextAlignment(.leading) }
+                    .tint(Ink.accent)
+                    // Der Schalter zeichnet etwas breiter, als er sich meldet: Platz bis zum Seitenrand.
+                    .padding(.trailing, 6)
+                    .frame(minHeight: 55)
+                Hairline()
             }
             if let onRetake, saved == nil { Button(action: onRetake) { ListRow(title: T("reading.retake")) } }
             if let onPerson { Button(action: onPerson) { ListRow(title: T("doc.person"), value: document?.person ?? "") } }
@@ -644,7 +681,7 @@ struct ReadingView: View {
         .padding(.horizontal, StyleMetrics.margin)
         .padding(.vertical, 12)
         .background(Ink.desk.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Hairline() }
+        .fadesContentAbove(always: true)
         .overlay(alignment: .top) {
             if copied {
                 Text(T("action.copied")).font(Typo.bold(15, .subheadline)).foregroundStyle(Ink.desk)
@@ -656,9 +693,9 @@ struct ReadingView: View {
         }
     }
 
-    /// „1 Wort unsicher“ führt zum nächsten offenen Wort, „2 Stellen unlesbar“ zur ersten Lücke.
+    /// „1 Wort prüfen“ führt zum nächsten offenen Wort, „2 Stellen unlesbar“ zur ersten Lücke.
     private func doubts(_ open: [(line: ReadLine, word: UncertainWord)], _ gaps: Int) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 8) {
             if let next = open.first {
                 doubt(open.count == 1 ? T("reading.unsure.one") : T("reading.unsure", open.count)) { self.open(next.word, in: next.line) }
             }
@@ -673,9 +710,10 @@ struct ReadingView: View {
     private func doubt(_ text: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(text).font(Typo.bold(16, .callout)).foregroundStyle(Ink.unsureText)
-                .underline(true, pattern: .dot, color: Ink.unsure)
+                .padding(.horizontal, 16)
                 .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                .background(Ink.unsure.opacity(0.16), in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -727,11 +765,15 @@ struct ReadingView: View {
         commit(edited)
     }
 
-    /// Ausschnitte aus dem Foto oder nur die freigestellte Tinte, je Seite gemerkt.
-    private func toggleInk() {
-        var edited = page
-        edited.edits.showsInk.toggle()
-        commit(edited)
+    /// Ausschnitte aus dem Foto statt der freigestellten Tinte, je Seite gemerkt.
+    private var linesAsPhoto: Binding<Bool> {
+        Binding {
+            page.edits.showsPhoto
+        } set: { isOn in
+            var edited = page
+            edited.edits.showsPhoto = isOn
+            commit(edited)
+        }
     }
 
     private func show(_ version: ShownText) {
@@ -803,6 +845,7 @@ struct ReadingView: View {
 
     private func sharePDF() async {
         await strips?.prepare(reading.lines, in: page)
+        await strips?.prepareInk(inkLines(reading.lines, in: page), in: page)
         if let url = PDFExport.make(page: page, title: title, strips: strips, layers: activeLayers, language: shown.language ?? page.baseLanguage) {
             share = ShareItem(items: [url])
         }
@@ -827,10 +870,10 @@ struct ReadingRow: View {
     /// Unsichere und schon entschiedene Wörter; beide bleiben erreichbar.
     let words: [UncertainWord]
     let open: [UncertainWord]
-    let isStale: Bool
     let isEdited: Bool
     let cut: LineCut?
     let ink: InkLine?
+    let isWaiting: Bool
     let aspect: CGFloat
     let hasPhoto: Bool
     /// Die Zeile, die gerade gelesen wird: großer Streifen in zwei Stufen und große Schrift.
@@ -843,7 +886,7 @@ struct ReadingRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: isActive ? 10 : 5) {
             if hasPhoto {
-                LineStrip(cut: cut, aspect: aspect, ink: ink, isActive: isActive, spots: spots, onSpot: onWord)
+                LineStrip(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, isActive: isActive, spots: spots, onSpot: onWord)
             }
             VStack(alignment: .leading, spacing: 2) {
                 if isActive {
@@ -851,7 +894,6 @@ struct ReadingRow: View {
                 } else {
                     FittedLine(text: text, marks: marks, onWord: onWord)
                 }
-                if isStale { Text(T("translation.stale")).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
                 if isEdited { Text(T("line.edited")).font(Typo.tiny).foregroundStyle(Ink.muted) }
             }
             .padding(.horizontal, StyleMetrics.margin)
@@ -877,7 +919,13 @@ struct ReadingRow: View {
     }
 }
 
-/// Ein Satz der Übersetzung: seine Briefzeilen als ein Bild, darunter der ganze Satz. Antippen zeigt die Briefzeile unter dem Finger
+/// Ein markiertes Wort im Satz und die Briefzeile, in der es steht.
+struct LineMark {
+    let line: ReadLine
+    let mark: WordMark
+}
+
+/// Ein Satz in heutiger Schreibweise oder Übersetzung: seine Briefzeilen, darunter der ganze Satz. Antippen zeigt die Briefzeile unter dem Finger
 /// groß, langes Drücken ändert sie.
 struct SentenceRow: View {
     let block: SentenceBlock
@@ -885,6 +933,7 @@ struct SentenceRow: View {
     let strips: PageStrips?
     /// Groß gezeigte Zeile, wenn sie in diesem Block steht.
     let large: String?
+    let marks: [LineMark]
     let isStale: Bool
     let isEdited: Bool
     let spots: [String: [BandSpot]]
@@ -906,7 +955,8 @@ struct SentenceRow: View {
         VStack(alignment: .leading, spacing: isActive ? 12 : 8) {
             if hasPhoto { picture }
             VStack(alignment: .leading, spacing: 2) {
-                MarkedLineText(text: block.text, font: isActive ? font : Typo.body)
+                MarkedLineText(text: block.raw, marks: marks.map(\.mark), font: isActive ? font : Typo.body,
+                               onMark: marks.isEmpty ? nil : { onWord(marks[$0].mark.word, marks[$0].line) })
                 if isStale { Text(T("translation.stale")).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
                 if isEdited { Text(T("line.edited")).font(Typo.tiny).foregroundStyle(Ink.muted) }
             }
@@ -927,20 +977,22 @@ struct SentenceRow: View {
     }
 
     @ViewBuilder private var picture: some View {
-        if isActive || page.edits.showsInk {
-            VStack(spacing: 4) {
+        if isActive || !page.edits.showsPhoto {
+            VStack(spacing: 0) {
                 ForEach(block.lines) { line in strip(line) }
             }
             .task(id: block) { await findEnds() }
         } else {
-            SourceBand(source: source, lines: block.lines, passage: block.passage, zoom: PaperBand.quiet,
+            SourceBand(source: source, lines: block.lines, passage: block.passage,
                        estimate: strips?.aspect(of: block.lines, in: page), spots: spots, onSpot: onWord, onLine: onSelect, onHold: onEdit)
         }
     }
 
     private func strip(_ line: ReadLine) -> some View {
-        LineStrip(cut: strips?.cut(of: line), aspect: strips?.aspect(of: line, in: page) ?? 14, ink: page.edits.showsInk ? strips?.ink(of: line) : nil,
-                  isActive: line.id == large, dims: dims(line), spots: spots[line.id] ?? [], onSpot: { onWord($0, line) })
+        let showsPhoto = page.edits.showsPhoto
+        let isWaiting = !showsPhoto && !(strips?.isInkFinished(line) ?? false)
+        return LineStrip(cut: strips?.cut(of: line), aspect: strips?.aspect(of: line, in: page) ?? 14, ink: showsPhoto ? nil : strips?.ink(of: line),
+                  isWaiting: isWaiting, isActive: line.id == large, dims: dims(line), spots: spots[line.id] ?? [], onSpot: { onWord($0, line) })
             .contentShape(Rectangle())
             .onTapGesture { onSelect(line) }
             .onLongPressGesture(minimumDuration: 0.45) { onEdit(line) }
@@ -1081,7 +1133,8 @@ enum PDFExport {
                 y += 6
                 for line in text.reading.lines {
                     let now = text.line(line, language: language)
-                    if let strip = (text.edits.showsInk ? strips?.ink(of: line)?.image.withTintColor(ink, renderingMode: .alwaysOriginal) : nil) ?? strips?.cut(of: line)?.image {
+                    let clean = text.edits.showsPhoto ? nil : strips?.ink(of: line)?.image.withTintColor(ink, renderingMode: .alwaysOriginal)
+                    if let strip = clean ?? strips?.cut(of: line)?.image {
                         let h = min(46, width * strip.size.height / max(1, strip.size.width))
                         // Handschrift und ihre erste Textzeile bleiben zusammen auf einer Seite.
                         if y + h + 20 > page.height - margin { ctx.beginPage(); y = margin }

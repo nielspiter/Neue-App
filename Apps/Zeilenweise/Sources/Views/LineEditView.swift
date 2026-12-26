@@ -206,7 +206,17 @@ struct OriginalPhotoView: View {
     let images: [UIImage]
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            // Kopf wie in der Lesung: schließen links, Titel in der Mitte.
+            HStack(spacing: 12) {
+                Button { dismiss() } label: { RoundSymbol(symbol: "xmark") }.buttonStyle(.plain).accessibilityLabel(T("common.close"))
+                Text(T("photo.original")).font(Typo.bold(17, .headline)).foregroundStyle(Ink.text).lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityAddTraits(.isHeader)
+                Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
+            }
+            .padding(.horizontal, StyleMetrics.margin)
+            .padding(.vertical, 6)
             TabView {
                 ForEach(images.indices, id: \.self) { index in
                     ZoomableImage(image: images[index])
@@ -216,11 +226,8 @@ struct OriginalPhotoView: View {
             .tabViewStyle(.page(indexDisplayMode: images.count > 1 ? .always : .never))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
             .ignoresSafeArea(edges: .bottom)
-            .background(Ink.desk)
-            .navigationTitle(T("photo.original"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.close")) { dismiss() } } }
         }
+        .background(Ink.desk.ignoresSafeArea())
     }
 }
 

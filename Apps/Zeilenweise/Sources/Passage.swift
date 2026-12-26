@@ -179,7 +179,13 @@ struct Passage: Equatable {
             var out = String(letters[part]).trimmingCharacters(in: .whitespaces)
             if !sentences.contains(where: { $0.lowerBound == part.lowerBound }) { out = "…\u{00A0}" + out }
             if !sentences.contains(where: { $0.upperBound == part.upperBound }) { out += "\u{00A0}…" }
-            return Words.shown(out)
+            return out
+        }
+
+        /// Wo eine Zeile in `plain(part)` beginnt.
+        func start(of row: Int, in part: Range<Int>) -> Int {
+            let isWhole = sentences.contains { $0.lowerBound == part.lowerBound }
+            return lines[row].lowerBound - part.lowerBound + (isWhole ? 0 : 2)
         }
 
         /// Textstück zum Zeigen; „…“ dort, wo mitten im Satz begonnen oder aufgehört wird.
@@ -206,12 +212,31 @@ struct SentenceBlock: Identifiable, Equatable {
     /// Beginnt oder endet der Text mitten in einer Zeile: hinter welchem Satzende.
     var start: Passage.Spot? = nil
     var end: Passage.Spot? = nil
+    /// Derselbe Text mit Lücken wie in der Lesung („[...]“) und die Stelle, an der jede Zeile darin beginnt (in Zeichen; kleiner als 0,
+    /// wenn sie schon vor dem Block beginnt). So lassen sich einzelne Wörter markieren.
+    var raw = ""
+    var starts: [String: Int] = [:]
 
     /// So hoch wird ein Block höchstens; längere Sätze gehen im nächsten weiter.
     static let maxLines = 4
 
     /// Für den Streifen: Kräftig bleibt nur, was darunter steht.
     var passage: Passage? { lines.first.map { Passage(text: text, line: $0, window: lines, start: start, end: end) } }
+
+    /// Markierte Wörter einer Zeile an ihrer Stelle im Text des Blocks. `text`: die Zeile, auf die sich `marks` bezieht.
+    func marks(_ marks: [WordMark], of line: ReadLine, text: String) -> [WordMark] {
+        guard let start = starts[line.id] else { return [] }
+        let indent = text.prefix { $0.isWhitespace }.count
+        let shown = Array(raw), given = Array(text)
+        return marks.compactMap { mark in
+            let from = start - indent + mark.range.lowerBound
+            let to = from + mark.range.count
+            guard from >= 0, to <= shown.count, mark.range.upperBound <= given.count else { return nil }
+            // Endet der Block vor diesem Wort, steht dort etwas anderes.
+            guard Array(shown[from..<to]) == Array(given[mark.range]) else { return nil }
+            return WordMark(word: mark.word, range: from..<to, isOpen: mark.isOpen)
+        }
+    }
 
     func contains(_ id: String) -> Bool { lines.contains { $0.id == id } }
 }
@@ -222,10 +247,10 @@ extension Passage {
     static func blocks(of lines: [ReadLine], translation: (ReadLine) -> String, source: (ReadLine) -> String) -> [SentenceBlock] {
         var out: [SentenceBlock] = []
         var seen = Set<String>()
-        func add(_ text: String, _ own: [ReadLine], start: Spot? = nil, end: Spot? = nil) {
+        func add(_ raw: String, _ own: [ReadLine], starts: [String: Int], start: Spot? = nil, end: Spot? = nil) {
             let anchor = own.first { !seen.contains($0.id) }
             seen.formUnion(own.map(\.id))
-            out.append(SentenceBlock(id: out.count, text: text, lines: own, anchor: anchor, start: start, end: end))
+            out.append(SentenceBlock(id: out.count, text: Words.shown(raw), lines: own, anchor: anchor, start: start, end: end, raw: raw, starts: starts))
         }
 
         var run: [(line: ReadLine, text: String)] = []
@@ -241,7 +266,9 @@ extension Passage {
             for part in joined(flow) {
                 let rows = flow.rows(part)
                 guard let first = rows.first, let last = rows.last else { continue }
-                add(flow.plain(part), Array(own[rows]), start: spot(own[first], flow.innerEnds(of: first), before: part.lowerBound),
+                var starts: [String: Int] = [:]
+                for row in rows { starts[own[row].id] = flow.start(of: row, in: part) }
+                add(flow.plain(part), Array(own[rows]), starts: starts, start: spot(own[first], flow.innerEnds(of: first), before: part.lowerBound),
                     end: spot(own[last], flow.innerEnds(of: last), at: part.upperBound))
             }
         }
@@ -251,7 +278,8 @@ extension Passage {
             if let last = run.last, last.line.page != line.page { close() }
             if text.isEmpty {
                 close()
-                add(Words.shown(source(line)), [line])
+                let own = source(line).trimmingCharacters(in: .whitespacesAndNewlines)
+                add(own, [line], starts: [line.id: 0])
             } else {
                 run.append((line: line, text: text))
             }

@@ -187,8 +187,8 @@ struct PageEdits: Codable, Equatable {
     var offsets: [String: Double] = [:]
     /// Übersetzungen je Sprache und Zeile, die nicht aus der ersten Lesung stammen.
     var translations: [String: [String: LineTranslation]] = [:]
-    /// Der Nutzer möchte statt der Ausschnitte aus dem Foto nur die freigestellte Tinte sehen.
-    var showsInk = false
+    /// Der Nutzer möchte statt der freigestellten Tinte die Ausschnitte aus dem Foto sehen.
+    var showsPhoto = false
 
     init() {}
 
@@ -198,7 +198,7 @@ struct PageEdits: Codable, Equatable {
         lines = (try? c.decodeIfPresent([String: LineEdit].self, forKey: .lines)) ?? [:]
         offsets = (try? c.decodeIfPresent([String: Double].self, forKey: .offsets)) ?? [:]
         translations = (try? c.decodeIfPresent([String: [String: LineTranslation]].self, forKey: .translations)) ?? [:]
-        showsInk = (try? c.decodeIfPresent(Bool.self, forKey: .showsInk)) ?? false
+        showsPhoto = (try? c.decodeIfPresent(Bool.self, forKey: .showsPhoto)) ?? false
     }
 }
 

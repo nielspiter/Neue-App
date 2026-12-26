@@ -10,6 +10,8 @@ struct LineCut: @unchecked Sendable {
     var bottom: Double = 1
     /// Oberster und unterster Punkt der Tinte je Spalte (Anteil der Höhe); leer, wenn sie sich nicht abhebt.
     var columns: [ClosedRange<Double>?] = []
+    /// Wo die Striche dieser Zeile liegen; leer, wenn sich die Tinte nicht abhebt.
+    var own = InkArea()
     var aspect: CGFloat { image.size.height > 0 ? image.size.width / image.size.height : 14 }
 
     /// Wo die Schrift beginnt (Anteil der Breite).
@@ -41,6 +43,23 @@ struct LineCut: @unchecked Sendable {
     static func zoom(of steps: [ClosedRange<CGFloat>]) -> CGFloat {
         let widest = steps.map { $0.upperBound - $0.lowerBound }.max() ?? 1
         return min(2, 1 / max(0.1, widest))
+    }
+
+    /// Vergrößerung je Stufe: Jede reicht möglichst bis zum rechten Rand, die Schrift bleibt aber in allen Stufen ähnlich groß.
+    static func zooms(of steps: [ClosedRange<CGFloat>]) -> [CGFloat] {
+        let common = zoom(of: steps)
+        return steps.map { step in
+            let own = 1 / max(0.1, step.upperBound - step.lowerBound)
+            return min(2, own, 1.25 * common)
+        }
+    }
+
+    /// Die ganze Zeile in einer Reihe über die volle Textbreite: von der ersten bis zur letzten Tinte. Eine kurze Zeile (Datum, Gruß)
+    /// bleibt dort stehen, wo sie auf der Seite steht.
+    var full: (part: ClosedRange<CGFloat>?, zoom: CGFloat) {
+        guard columns.contains(where: { $0 != nil }), inkEnd - inkStart >= 0.6 else { return (nil, 1) }
+        let from = max(0, inkStart - 0.005), to = min(1, inkEnd + 0.005)
+        return (from...to, min(1.2, 1 / (to - from)))
     }
 
     /// Mitte der breitesten Lücke ohne Tinte; näher an der Mitte geht vor.
@@ -107,6 +126,7 @@ enum PaperCut {
                 cut?.top = Double(place.minY) / height
                 cut?.bottom = Double(place.maxY) / height
                 cut?.columns = ink.columns
+                cut?.own = ink.own
                 return cut
             }
         }
@@ -180,6 +200,8 @@ final class PageStrips {
     let pages: [UIImage]
     private var cuts: [String: LineCut] = [:]
     private var inks: [String: InkLine] = [:]
+    /// Gefundene Wörter je Zeile und die Breite, in der sie gemessen sind.
+    private var found: [String: (words: [InkWord], width: CGFloat)] = [:]
     /// Lage je Zeile (mit der Verschiebung des Nutzers).
     @ObservationIgnored private var positions: [String: (top: Double, bottom: Double)] = [:]
     @ObservationIgnored private var inkPositions: [String: (top: Double, bottom: Double)] = [:]
@@ -192,8 +214,12 @@ final class PageStrips {
 
     func cut(of line: ReadLine) -> LineCut? { cuts[line.id] }
 
-    /// Freigestellte Tinte; `nil`, solange sie nicht verlangt wurde oder sich nicht sauber abheben lässt.
+    /// Freigestellte Tinte; `nil`, solange sie nicht fertig ist oder sich nicht sauber abheben lässt.
     func ink(of line: ReadLine) -> InkLine? { inks[line.id] }
+
+    /// Zeilen, deren Tinte schon gerechnet ist. Ohne Tinte zeigt die Lesung dann das Foto.
+    private var finished: Set<String> = []
+    func isInkFinished(_ line: ReadLine) -> Bool { finished.contains(line.id) }
 
     func aspect(of line: ReadLine, in text: PageText) -> CGFloat {
         if let cut = cuts[line.id] { return cut.aspect }
@@ -226,28 +252,35 @@ final class PageStrips {
 
     /// Lage der Wörter im Streifen (Anteil der Breite); `nil`, solange sie nicht gesucht oder nicht gefunden wurden.
     func place(of slots: Range<Int>, in line: ReadLine) -> ClosedRange<CGFloat>? {
-        guard let ink = inks[line.id], ink.width > 0, !slots.isEmpty, slots.lowerBound >= 0, slots.upperBound <= ink.words.count else { return nil }
+        guard let ink = found[line.id], ink.width > 0, !slots.isEmpty, slots.lowerBound >= 0, slots.upperBound <= ink.words.count else { return nil }
         let from = ink.words[slots.lowerBound].start / ink.width, to = ink.words[slots.upperBound - 1].end / ink.width
         return from < to ? from...to : nil
     }
 
-    /// Stellt die Tinte der Zeilen frei und sucht ihre Wörter (für „Nur Tinte zeigen“ und die Markierung unsicherer Wörter).
+    /// Stellt die Tinte der Zeilen frei und sucht ihre Wörter (auch für die Markierung unsicherer Wörter).
     func prepareInk(_ lines: [ReadLine], in text: PageText) async {
         for line in lines {
             let place = text.position(line)
             if let old = inkPositions[line.id], old == place { continue }
-            guard let page = photo(line), let strip = LineGeometry.strip(of: page, top: place.top, bottom: place.bottom) else { continue }
+            guard let page = photo(line), let strip = LineGeometry.strip(of: page, top: place.top, bottom: place.bottom) else {
+                finished.insert(line.id)
+                continue
+            }
             let words = line.original
-            let made = await Task.detached(priority: .userInitiated) { () -> InkLine? in
-                // Wörter sucht der einfache Streifen; gezeigt wird die Tinte ohne Reste der Nachbarzeilen.
-                guard let found = InkMask.make(from: strip, text: words) else { return nil }
-                let clean = PaperCut.make(from: page, top: place.top, bottom: place.bottom).flatMap { InkMask.make(from: $0.image, text: "") }
-                guard let clean else { return nil }
-                return InkLine(image: clean.image, width: found.width, height: found.height, words: found.words)
+            var known: LineCut?
+            if let old = positions[line.id], old == place { known = cuts[line.id] }
+            let ready = known
+            let made = await Task.detached(priority: .userInitiated) { () -> (words: InkLine?, clean: InkLine?) in
+                // Wörter sucht der einfache Streifen; gezeigt wird die Tinte ohne Papier, Flecken und Reste der Nachbarzeilen.
+                let found = InkMask.make(from: strip, text: words)
+                let cut = ready ?? PaperCut.make(from: page, top: place.top, bottom: place.bottom)
+                return (found, cut.flatMap { InkMask.clean(from: $0) })
             }.value
             guard !Task.isCancelled else { return }
             inkPositions[line.id] = place
-            inks[line.id] = made
+            found[line.id] = made.words.map { ($0.words, $0.width) }
+            inks[line.id] = made.clean
+            finished.insert(line.id)
         }
     }
 }
@@ -270,6 +303,12 @@ enum CutStore {
         cache.countLimit = 40
         return cache
     }()
+    /// Freigestellte Wörter und ganze Zeilen.
+    private static let words: NSCache<NSString, Box<InkLine?>> = {
+        let cache = NSCache<NSString, Box<InkLine?>>()
+        cache.countLimit = 40
+        return cache
+    }()
     private static let photos: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
         cache.countLimit = 3
@@ -279,6 +318,7 @@ enum CutStore {
     static func clear() {
         cuts.removeAllObjects()
         inks.removeAllObjects()
+        words.removeAllObjects()
         photos.removeAllObjects()
     }
 
@@ -339,6 +379,25 @@ enum CutStore {
         guard let word = Passage.words(before: spot, in: source.page.reading.lines), let found = await Self.ink(source, spot.line),
               word > 0, word < found.words.count, found.width > 0 else { return nil }
         return (found.words[word - 1].end + found.words[word].start) / 2 / found.width
+    }
+
+    /// Freigestellte Tinte der ganzen Zeile oder nur der Wörter `slots`; `nil`, wenn sie sich nicht sauber abhebt.
+    static func clean(_ source: PageSource, _ line: ReadLine, slots: Range<Int>? = nil) async -> InkLine? {
+        let span = slots.map { "\($0.lowerBound)-\($0.upperBound)" } ?? ""
+        let key = "\(Self.key(source, [line]))|\(line.id)|\(span)" as NSString
+        if let known = words.object(forKey: key) { return known.value }
+        guard let cut = await Self.cut(source, [line]) else { return nil }
+        var part: ClosedRange<Double>?
+        if let slots {
+            guard let ink = await Self.ink(source, line), ink.width > 0, !slots.isEmpty, slots.lowerBound >= 0, slots.upperBound <= ink.words.count else { return nil }
+            let from = Double(ink.words[slots.lowerBound].start / ink.width), to = Double(ink.words[slots.upperBound - 1].end / ink.width)
+            guard to > from else { return nil }
+            part = from...to
+        }
+        let range = part
+        let made = await Task.detached(priority: .userInitiated) { InkMask.clean(from: cut, part: range) }.value
+        words.setObject(Box(made), forKey: key)
+        return made
     }
 
     /// Wortstellen einer Zeile; `nil`, wenn sich die Schrift nicht sauber abhebt.

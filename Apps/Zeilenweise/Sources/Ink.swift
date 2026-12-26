@@ -45,6 +45,44 @@ enum InkMask {
         return InkLine(image: image, width: CGFloat(w), height: CGFloat(h), words: found)
     }
 
+    /// Nur die Striche dieser Zeile, ohne Papier, Flecken und Nachbarzeilen. Doppelt so fein gerechnet wie das Foto, damit die Ränder
+    /// auch groß gezeigt scharf sind. `part`: nur das Wort in diesem Teil der Breite, samt Ober- und Unterlängen.
+    static func clean(from cut: LineCut, part: ClosedRange<Double>? = nil) -> InkLine? {
+        guard let cg = cut.image.cgImage, !cut.own.isEmpty, cg.width >= 8, cg.height >= 8 else { return nil }
+        let scale = min(2, Double(cleanWidth) / Double(cg.width))
+        let width = max(8, Int(Double(cg.width) * scale)), height = max(8, Int(Double(cg.height) * scale))
+        let keep = cut.own.scaled(width: width, height: height)
+        guard keep.count == width * height, var gray = grayscale(cg, width: width, height: height),
+              var mask = alpha(&gray, width: width, height: height, keep: keep) else { return nil }
+        if let part {
+            let from = part.lowerBound * Double(width), to = part.upperBound * Double(width)
+            guard let word = InkWordCut.make(mask, width: width, height: height, from: from, to: to) else { return nil }
+            mask = word.mask
+            guard let image = template(mask, width: word.width, height: word.height) else { return nil }
+            return InkLine(image: image, width: CGFloat(word.width), height: CGFloat(word.height), words: [])
+        }
+        guard let image = template(mask, width: width, height: height) else { return nil }
+        return InkLine(image: image, width: CGFloat(width), height: CGFloat(height), words: [])
+    }
+
+    /// Breite der freigestellten Zeile in Bildpunkten.
+    static let cleanWidth = 2200
+
+    /// Kräftige Tinte in dieser Verteilung (0…255): die Mitte aller Werte, die wenigstens halb so dunkel sind wie die dunkelsten. So
+    /// zählt auch eine kurze Zeile mit wenig Tinte, und das Papier verschiebt den Wert nicht.
+    static func strength(of histogram: [Int], count: Int) -> Int {
+        let top = percentile(0.995, of: histogram, count: count)
+        guard top >= 1 else { return 0 }
+        let from = max(1, (top + 1) / 2)
+        let total = histogram[from...].reduce(0, +)
+        var sum = 0
+        for value in from..<histogram.count {
+            sum += histogram[value]
+            if 2 * sum >= total { return value }
+        }
+        return top
+    }
+
     /// Letzte Spalte mit einer zusammenhängenden Spur von Tinte (einzelne Sprenkel zählen nicht).
     private static func lastTrace(in mask: [UInt8], width: Int, height: Int) -> CGFloat {
         let reach = max(4, height / 12)
@@ -72,7 +110,7 @@ enum InkMask {
 
     /// Deckkraft der Tinte je Bildpunkt (0 = Papier, 255 = Tinte); `nil`, wenn sich keine Schrift sauber abhebt (dann zeigt die App
     /// den Ausschnitt aus dem Foto).
-    static func alpha(_ gray: inout [UInt8], width: Int, height: Int) -> [UInt8]? {
+    static func alpha(_ gray: inout [UInt8], width: Int, height: Int, keep: [UInt8]? = nil) -> [UInt8]? {
         let radius = max(6, height / 8)
         let kernel = 2 * radius + 1
         var smooth = [UInt8](repeating: 0, count: gray.count)
@@ -100,21 +138,24 @@ enum InkMask {
 
         // Abstand zum Papier (0…255).
         for i in 0..<gray.count { gray[i] = UInt8(max(0, 255 - 255 * Int(gray[i]) / max(1, Int(paperSmooth[i])))) }
-        guard separate(&gray, width: width, height: height) else { return nil }
+        guard separate(&gray, width: width, height: height, keep: keep) else { return nil }
         return gray
     }
 
     /// Macht aus dem Abstand zum Papier die Deckkraft der Tinte. `false`, wenn das Ergebnis schlechter lesbar wäre als das Foto:
-    /// zu blass, körniges Papier, Flecken oder Hilfslinien, die genauso kräftig würden wie die Schrift.
-    static func separate(_ gray: inout [UInt8], width: Int, height: Int) -> Bool {
+    /// zu blass, körniges Papier, Flecken oder Hilfslinien, die genauso kräftig würden wie die Schrift. `keep`: Nur hier liegt Schrift;
+    /// dann dürfen auch dünne, blasse Striche mit, ohne dass Papier durchkommt.
+    static func separate(_ gray: inout [UInt8], width: Int, height: Int, keep: [UInt8]? = nil) -> Bool {
         var histogram = [Int](repeating: 0, count: 256)
         for value in gray { histogram[Int(value)] += 1 }
-        let strength = Double(percentile(0.985, of: histogram, count: gray.count)) / 255
+        let dark = keep == nil ? percentile(0.985, of: histogram, count: gray.count) : strength(of: histogram, count: gray.count)
+        let strength = Double(dark) / 255
         // Hebt sich fast nichts ab, ist die Zeile leer oder unlesbar blass.
         guard strength >= 0.06 else { return false }
         // Körnung: Vier von fünf Bildpunkten sind Papier. Kommen sie der Tinte zu nahe, bliebe Grieß statt Schrift.
         guard Double(percentile(0.8, of: histogram, count: gray.count)) / 255 <= 0.33 * strength else { return false }
-        let low = 0.26 * strength, high = 0.72 * strength
+        let low = (keep == nil ? 0.26 : 0.18) * strength
+        let high = (keep == nil ? 0.72 : 0.62) * strength
         var table = [UInt8](repeating: 0, count: 256)
         for value in 0..<256 {
             let t = min(1, max(0, (Double(value) / 255 - low) / (high - low)))
@@ -122,7 +163,8 @@ enum InkMask {
         }
         var covered = 0
         for i in 0..<gray.count {
-            let value = table[Int(gray[i])]
+            var value = table[Int(gray[i])]
+            if let keep { value = UInt8(Int(value) * Int(keep[i]) / 255) }
             gray[i] = value
             if value > 127 { covered += 1 }
         }
@@ -192,6 +234,64 @@ enum InkMask {
                                   bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
                                   provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { return nil }
         return UIImage(cgImage: image, scale: 1, orientation: .up).withRenderingMode(.alwaysTemplate)
+    }
+}
+
+/// Schneidet ein Wort aus der freigestellten Zeile: alle Striche, die überwiegend zu ihm gehören. Ausläufer der Nachbarwörter bleiben weg.
+enum InkWordCut {
+    struct Found {
+        let mask: [UInt8]
+        let width: Int
+        let height: Int
+    }
+
+    /// `from` und `to`: Anfang und Ende des Worts in Bildpunkten.
+    static func make(_ mask: [UInt8], width: Int, height: Int, from: Double, to: Double) -> Found? {
+        guard to > from, mask.count == width * height else { return nil }
+        let rand = 0.03 * (to - from) + 0.04 * Double(height)
+        let inner = (from - rand)..<(to + rand)
+        var seen = [Bool](repeating: false, count: mask.count)
+        var keep = [Bool](repeating: false, count: mask.count)
+        var minX = width, maxX = -1, minY = height, maxY = -1
+        for start in mask.indices where mask[start] > 24 && !seen[start] {
+            var pixels = [start], next = 0, inside = 0
+            var left = width, right = 0
+            seen[start] = true
+            while next < pixels.count {
+                let place = pixels[next]
+                next += 1
+                let x = place % width, y = place / width
+                if inner.contains(Double(x)) { inside += 1 }
+                left = min(left, x); right = max(right, x)
+                for ny in max(0, y - 1)...min(height - 1, y + 1) {
+                    for nx in max(0, x - 1)...min(width - 1, x + 1) {
+                        let other = ny * width + nx
+                        if mask[other] > 24 && !seen[other] { seen[other] = true; pixels.append(other) }
+                    }
+                }
+            }
+            // Hängen zwei Wörter zusammen, wird zwischen ihnen getrennt; sonst zählt der ganze Strich.
+            let isJoined = Double(right - left) > 1.3 * (to - from)
+            guard isJoined || 2 * inside >= pixels.count else { continue }
+            for place in pixels where !isJoined || inner.contains(Double(place % width)) {
+                keep[place] = true
+                minX = min(minX, place % width); maxX = max(maxX, place % width)
+                minY = min(minY, place / width); maxY = max(maxY, place / width)
+            }
+        }
+        guard maxX > minX, maxY > minY else { return nil }
+        // Ein Bildpunkt Luft, damit der weiche Rand nicht abgeschnitten wird.
+        let left = max(0, minX - 2), right = min(width - 1, maxX + 2)
+        let top = max(0, minY - 2), bottom = min(height - 1, maxY + 2)
+        let wide = right - left + 1, high = bottom - top + 1
+        var out = [UInt8](repeating: 0, count: wide * high)
+        for y in 0..<high {
+            for x in 0..<wide {
+                let place = (top + y) * width + left + x
+                if keep[place] { out[y * wide + x] = mask[place] }
+            }
+        }
+        return Found(mask: out, width: wide, height: high)
     }
 }
 

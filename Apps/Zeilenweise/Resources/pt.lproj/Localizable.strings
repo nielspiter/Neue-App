@@ -171,7 +171,6 @@
 "paywall.try" = "Experimentar %d dias grátis";
 "paywall.try.short" = "Testar grátis";
 "photo.original" = "Foto original";
-"photo.strips.off" = "Mostrar só a tinta";
 "photo.strips.on" = "Mostrar as linhas em foto";
 "q.finish" = "Fotografar uma página";
 "q.next" = "Continuar";
@@ -191,8 +190,8 @@
 "reading.retake" = "Nova foto";
 "reading.summary" = "Do que se trata";
 "reading.terms" = "Termos antigos";
-"reading.unsure" = "%d palavras incertas";
-"reading.unsure.one" = "1 palavra incerta";
+"reading.unsure" = "Verificar %d palavras";
+"reading.unsure.one" = "Verificar 1 palavra";
 "result.close.discard" = "Descartar";
 "result.close.retake" = "Descartar e tirar nova foto";
 "result.close.text" = "Se não a guardar na pasta, a leitura e as alterações perdem-se.";

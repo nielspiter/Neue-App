@@ -564,18 +564,20 @@ final class ReadingViewTests: XCTestCase {
         XCTAssertNil(paper(ink: 110) { gray, width, _ in for y in 61..<63 { for x in 0..<width { gray[y * width + x] = 150 } } }, "Hilfslinie")
     }
 
-    /// Der Ausschnitt aus dem Foto ist immer da; die freigestellte Tinte kommt nur auf Wunsch dazu.
-    func testInkIsOnlyMadeOnRequest() async throws {
+    /// Gezeigt wird die Tinte; der Ausschnitt aus dem Foto ist trotzdem immer da.
+    func testInkIsShownAndThePhotoStaysAvailable() async throws {
         let reading = try demo()
         let line = reading.lines[7]
         let text = PageText(reading, baseLanguage: "en")
-        XCTAssertFalse(text.edits.showsInk)
+        XCTAssertFalse(text.edits.showsPhoto)
         let strips = PageStrips(pages: [try XCTUnwrap(UIImage(named: "beispiel-wilhelm.jpg"))])
         let early = strips.aspect(of: line, in: text)
         await strips.prepare([line], in: text)
         let cut = try XCTUnwrap(strips.cut(of: line))
         XCTAssertNil(strips.ink(of: line))
+        XCTAssertFalse(strips.isInkFinished(line))
         await strips.prepareInk([line], in: text)
+        XCTAssertTrue(strips.isInkFinished(line))
         XCTAssertNotNil(strips.ink(of: line))
         XCTAssertNotNil(strips.cut(of: line))
         // Die Höhe steht schon vor dem Schneiden fest.
@@ -620,6 +622,35 @@ final class ReadingViewTests: XCTestCase {
                 XCTAssertEqual(found.columns.count, LineInk.maxWidth)
             }
         }
+    }
+
+    /// Alle Beispielzeilen lassen sich sauber freistellen, in voller Schärfe und ohne den dunklen Seitenrand.
+    func testEverySampleLineShowsOnlyItsInk() throws {
+        for id in Samples.ids {
+            let photo = try XCTUnwrap(Samples.image(id))
+            for line in try XCTUnwrap(Samples.reading(id)).lines {
+                let cut = try XCTUnwrap(PaperCut.make(from: photo, top: line.top, bottom: line.bottom))
+                let ink = try XCTUnwrap(InkMask.clean(from: cut), "\(id) \(line.line)")
+                XCTAssertGreaterThanOrEqual(ink.width, cut.image.size.width)
+                XCTAssertEqual(ink.width / ink.height, cut.aspect, accuracy: 0.3)
+                let full = cut.full
+                if let part = full.part {
+                    XCTAssertGreaterThan((part.upperBound - part.lowerBound) * full.zoom, 0.72, "\(id) \(line.line)")
+                    XCTAssertLessThanOrEqual((part.upperBound - part.lowerBound) * full.zoom, 1.001)
+                }
+            }
+        }
+    }
+
+    /// Ein Strich des Nachbarworts, der in das Wort hineinragt, bleibt weg; die eigene Oberlänge bleibt ganz.
+    func testWordIsCutWithoutItsNeighbours() throws {
+        let width = 300, height = 60
+        var apart = [UInt8](repeating: 0, count: width * height)
+        for y in 5..<50 { for x in 150..<200 { apart[y * width + x] = 255 } }
+        for y in 10..<14 { for x in 80..<146 { apart[y * width + x] = 255 } }
+        let clean = try XCTUnwrap(InkWordCut.make(apart, width: width, height: height, from: 140, to: 200))
+        XCTAssertEqual(clean.width, 54, "Nur der eigene Strich mit zwei Bildpunkten Luft")
+        XCTAssertEqual(clean.height, 49)
     }
 
     func testWindowStaysInsideThePhoto() {

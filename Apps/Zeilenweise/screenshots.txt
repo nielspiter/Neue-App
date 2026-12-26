@@ -14,7 +14,7 @@ light
 04d-seite-uebersetzung -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -shotSample aarau -shotTranslation en -zeilenweise.appLanguage de -zeilenweise.target en
 04e-zeile-aendern -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -shotEdit YES -zeilenweise.appLanguage de -zeilenweise.target en
 04f-originalfoto -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -shotPhoto YES -zeilenweise.appLanguage de -zeilenweise.target en
-04g-nur-tinte -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -shotInk YES -zeilenweise.appLanguage de -zeilenweise.target en
+04g-zeilen-als-foto -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -shotLinePhoto YES -zeilenweise.appLanguage de -zeilenweise.target en
 04h-wort-markiert -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -shotLine 8 -zeilenweise.appLanguage de -zeilenweise.target en
 05-mappe -shotStage 2 -seedDemo YES -startTab folder -zeilenweise.appLanguage de -zeilenweise.target en
 06-namen -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -shotSample aarau -shotFacts YES -zeilenweise.appLanguage de -zeilenweise.target en

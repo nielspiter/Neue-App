@@ -236,6 +236,30 @@ final class SampleTests: XCTestCase {
         XCTAssertEqual(rows(blocks(["one two", "three", "four", "impos-", "sible five"])), [[1, 2, 3], [4, 5]], "Nie mitten im Wort geteilt")
     }
 
+    /// Heutiges Deutsch steht satzweise da, und ein unsicheres Wort ist auch dort an der richtigen Stelle markiert.
+    func testModernGermanIsShownInSentencesWithItsMarks() throws {
+        let page = try XCTUnwrap(Samples.source("wilhelm", target: "en")).page
+        let all = Passage.blocks(of: page.reading.lines, translation: { page.modern($0) }, source: { page.modern($0) })
+        XCTAssertEqual(all.first?.text, "Lieber Wilhelm, Mutter will fahren.")
+        XCTAssertEqual(Set(all.flatMap { $0.lines.map(\.id) }), Set(page.reading.lines.map(\.id)))
+        let line = page.reading.lines[7]
+        let marked = all.flatMap { block -> [String] in
+            let letters = Array(block.raw)
+            return block.marks(page.marks(line, .modern), of: line, text: page.modern(line)).map { String(letters[$0.range]) }
+        }
+        XCTAssertEqual(marked, ["Heister"])
+    }
+
+    /// Jede Stufe reicht möglichst weit nach rechts, ohne über den Rand zu gehen.
+    func testStepsFillTheWidth() {
+        let zooms = LineCut.zooms(of: [0.1...0.5, 0.5...1])
+        XCTAssertEqual(zooms[0], 2, accuracy: 0.001)
+        XCTAssertEqual(zooms[1], 2, accuracy: 0.001)
+        let uneven = LineCut.zooms(of: [0...0.3, 0.3...0.95])
+        XCTAssertEqual(uneven[1], 1 / 0.65, accuracy: 0.001)
+        XCTAssertEqual(uneven[0], 1.25 / 0.65, accuracy: 0.001)
+    }
+
     func testLinesWithoutTranslationStandAlone() {
         let all = blocks(["We came", "", "home.", ""], source: ["Wir kamen", "gestern", "heim.", ""])
         XCTAssertEqual(rows(all), [[1], [2], [3], [4]])

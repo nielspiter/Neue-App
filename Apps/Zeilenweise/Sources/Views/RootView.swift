@@ -278,8 +278,8 @@ enum ScreenshotSupport {
     static var translation: String? { UserDefaults.standard.string(forKey: "shotTranslation") }
     /// `-shotLine 8`: „Fanny an Wilhelm“ ist bis zu dieser Zeile gelesen, sonst bis Zeile 10.
     static var lastLine: Int { max(0, UserDefaults.standard.integer(forKey: "shotLine")) }
-    /// `-shotInk YES`: nur die freigestellte Tinte zeigen.
-    static var showsInk: Bool { UserDefaults.standard.bool(forKey: "shotInk") }
+    /// `-shotLinePhoto YES`: die Zeilen als Foto statt als freigestellte Tinte zeigen.
+    static var showsLinePhoto: Bool { UserDefaults.standard.bool(forKey: "shotLinePhoto") }
     /// `-shotSettings YES`: „Rechtliches“ öffnen, ganz unten.
     static var opensSettings: Bool { UserDefaults.standard.bool(forKey: "shotSettings") }
     /// `-shotCredits YES`: „Bildnachweise“ öffnen.

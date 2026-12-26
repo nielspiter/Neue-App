@@ -58,6 +58,10 @@ struct MarkedLineText: View {
     /// Alles in einer Zeile, auch wenn es zu breit wird (für `ViewThatFits`).
     var isSingle = false
     var onWord: ((UncertainWord) -> Void)? = nil
+    /// Wie `onWord`, meldet den Platz in `marks`.
+    var onMark: ((Int) -> Void)? = nil
+
+    private var canOpen: Bool { onWord != nil || onMark != nil }
 
     var body: some View {
         Text(attributed)
@@ -67,8 +71,9 @@ struct MarkedLineText: View {
             .lineLimit(isSingle ? 1 : nil)
             .fixedSize(horizontal: isSingle, vertical: true)
             .environment(\.openURL, OpenURLAction { url in
-                guard let onWord, let index = Int(url.lastPathComponent), marks.indices.contains(index) else { return .discarded }
-                onWord(marks[index].word)
+                guard canOpen, let index = Int(url.lastPathComponent), marks.indices.contains(index) else { return .discarded }
+                onWord?(marks[index].word)
+                onMark?(index)
                 return .handled
             })
     }
@@ -82,7 +87,7 @@ struct MarkedLineText: View {
             var marked = AttributedString(Words.shown(String(letters[mark.range])))
             marked.underlineStyle = mark.isOpen ? Text.LineStyle(pattern: .dot, color: Ink.unsure) : Text.LineStyle(pattern: .solid, color: Ink.muted)
             if mark.isOpen { marked.backgroundColor = Ink.unsure.opacity(0.16) }
-            if onWord != nil { marked.link = URL(string: "manulinea-word:/\(index)") }
+            if canOpen { marked.link = URL(string: "manulinea-word:/\(index)") }
             out += marked
             from = mark.range.upperBound
         }

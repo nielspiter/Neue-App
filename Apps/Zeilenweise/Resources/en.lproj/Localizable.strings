@@ -171,7 +171,6 @@
 "paywall.try" = "Try free for %d days";
 "paywall.try.short" = "Try for free";
 "photo.original" = "Original photo";
-"photo.strips.off" = "Show ink only";
 "photo.strips.on" = "Show lines as photo";
 "q.finish" = "Photograph a page";
 "q.next" = "Continue";
@@ -191,8 +190,8 @@
 "reading.retake" = "New photo";
 "reading.summary" = "What it is about";
 "reading.terms" = "Old terms";
-"reading.unsure" = "%d words uncertain";
-"reading.unsure.one" = "1 word uncertain";
+"reading.unsure" = "Check %d words";
+"reading.unsure.one" = "Check 1 word";
 "result.close.discard" = "Discard";
 "result.close.retake" = "Discard and take a new photo";
 "result.close.text" = "Unless you put it in the folder, the reading and your changes are lost.";

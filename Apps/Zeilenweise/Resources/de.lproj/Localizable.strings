@@ -94,7 +94,7 @@
 "folder.samples" = "%d Beispiele, sie kosten keine Seite";
 "folder.samples.one" = "1 Beispiel, es kostet keine Seite";
 "home.continue" = "Weiterlesen";
-"lang.de.modern" = "Deutsch heute";
+"lang.de.modern" = "Heutiges Deutsch";
 "lang.name.de" = "Deutsch";
 "lang.name.en" = "Englisch";
 "lang.name.es" = "Spanisch";
@@ -171,7 +171,6 @@
 "paywall.try" = "%d Tage gratis testen";
 "paywall.try.short" = "Gratis testen";
 "photo.original" = "Originalfoto";
-"photo.strips.off" = "Nur Tinte zeigen";
 "photo.strips.on" = "Zeilen als Foto zeigen";
 "q.finish" = "Seite fotografieren";
 "q.next" = "Weiter";
@@ -191,8 +190,8 @@
 "reading.retake" = "Neues Foto";
 "reading.summary" = "Worum es geht";
 "reading.terms" = "Alte Begriffe";
-"reading.unsure" = "%d Wörter unsicher";
-"reading.unsure.one" = "1 Wort unsicher";
+"reading.unsure" = "%d Wörter prüfen";
+"reading.unsure.one" = "1 Wort prüfen";
 "result.close.discard" = "Verwerfen";
 "result.close.retake" = "Verwerfen und neu fotografieren";
 "result.close.text" = "Legen Sie die Seite nicht in die Mappe, gehen Lesung und Änderungen verloren.";

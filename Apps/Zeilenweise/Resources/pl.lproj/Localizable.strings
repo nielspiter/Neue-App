@@ -94,7 +94,7 @@
 "folder.samples" = "Przykłady: %d, nie zużywają stron";
 "folder.samples.one" = "1 przykład, nie zużywa stron";
 "home.continue" = "Czytaj dalej";
-"lang.de.modern" = "Niemiecki dziś";
+"lang.de.modern" = "Dzisiejszy niemiecki";
 "lang.name.de" = "Niemiecki";
 "lang.name.en" = "Angielski";
 "lang.name.es" = "Hiszpański";
@@ -171,7 +171,6 @@
 "paywall.try" = "Wypróbuj %d dni za darmo";
 "paywall.try.short" = "Wypróbuj";
 "photo.original" = "Oryginalne zdjęcie";
-"photo.strips.off" = "Pokaż sam atrament";
 "photo.strips.on" = "Pokaż wiersze jako zdjęcie";
 "q.finish" = "Sfotografuj stronę";
 "q.next" = "Dalej";
@@ -191,8 +190,8 @@
 "reading.retake" = "Nowe zdjęcie";
 "reading.summary" = "O czym jest mowa";
 "reading.terms" = "Dawne pojęcia";
-"reading.unsure" = "Niepewne słowa: %d";
-"reading.unsure.one" = "1 słowo niepewne";
+"reading.unsure" = "Słowa do sprawdzenia: %d";
+"reading.unsure.one" = "Sprawdź 1 słowo";
 "result.close.discard" = "Odrzuć";
 "result.close.retake" = "Odrzuć i zrób nowe zdjęcie";
 "result.close.text" = "Bez zapisania w teczce odczyt i zmiany zostaną utracone.";

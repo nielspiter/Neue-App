@@ -171,7 +171,6 @@
 "paywall.try" = "Prova gratis per %d giorni";
 "paywall.try.short" = "Prova gratis";
 "photo.original" = "Foto originale";
-"photo.strips.off" = "Mostra solo l'inchiostro";
 "photo.strips.on" = "Mostra le righe come foto";
 "q.finish" = "Fotografa una pagina";
 "q.next" = "Continua";
@@ -191,8 +190,8 @@
 "reading.retake" = "Nuova foto";
 "reading.summary" = "Di cosa si tratta";
 "reading.terms" = "Termini antichi";
-"reading.unsure" = "%d parole incerte";
-"reading.unsure.one" = "1 parola incerta";
+"reading.unsure" = "Controlla %d parole";
+"reading.unsure.one" = "Controlla 1 parola";
 "result.close.discard" = "Scarta";
 "result.close.retake" = "Scarta e scatta una nuova foto";
 "result.close.text" = "Se non la salva nella cartella, la lettura e le modifiche vanno perse.";

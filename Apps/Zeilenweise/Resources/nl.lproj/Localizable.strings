@@ -171,7 +171,6 @@
 "paywall.try" = "%d dagen gratis proberen";
 "paywall.try.short" = "Gratis testen";
 "photo.original" = "Originele foto";
-"photo.strips.off" = "Alleen inkt tonen";
 "photo.strips.on" = "Regels als foto tonen";
 "q.finish" = "Pagina fotograferen";
 "q.next" = "Verder";
@@ -191,8 +190,8 @@
 "reading.retake" = "Nieuwe foto";
 "reading.summary" = "Waar het over gaat";
 "reading.terms" = "Oude begrippen";
-"reading.unsure" = "%d woorden onzeker";
-"reading.unsure.one" = "1 woord onzeker";
+"reading.unsure" = "%d woorden controleren";
+"reading.unsure.one" = "1 woord controleren";
 "result.close.discard" = "Weggooien";
 "result.close.retake" = "Weggooien en opnieuw fotograferen";
 "result.close.text" = "Zonder bewaren in de map gaan de lezing en uw wijzigingen verloren.";

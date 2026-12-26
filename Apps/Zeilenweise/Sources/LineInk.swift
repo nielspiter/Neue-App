@@ -2,6 +2,35 @@ import Accelerate
 import CoreGraphics
 import Foundation
 
+/// Kleine Graustufenfläche: 255 = hier liegt Tinte der Zeile.
+struct InkArea {
+    var width = 0
+    var height = 0
+    var values: [UInt8] = []
+    var isEmpty: Bool { values.isEmpty }
+
+    /// Auf eine andere Größe gebracht, weich gerechnet.
+    func scaled(width newWidth: Int, height newHeight: Int) -> [UInt8] {
+        guard width > 0, height > 0, values.count == width * height else { return [] }
+        var out = [UInt8](repeating: 0, count: newWidth * newHeight)
+        let across = Double(width) / Double(newWidth), down = Double(height) / Double(newHeight)
+        for y in 0..<newHeight {
+            let row = min(Double(height - 1), max(0, (Double(y) + 0.5) * down - 0.5))
+            let y0 = Int(row), y1 = min(height - 1, y0 + 1)
+            let low = row - Double(y0)
+            for x in 0..<newWidth {
+                let column = min(Double(width - 1), max(0, (Double(x) + 0.5) * across - 0.5))
+                let x0 = Int(column), x1 = min(width - 1, x0 + 1)
+                let part = column - Double(x0)
+                let top = Double(values[y0 * width + x0]) * (1 - part) + Double(values[y0 * width + x1]) * part
+                let bottom = Double(values[y1 * width + x0]) * (1 - part) + Double(values[y1 * width + x1]) * part
+                out[y * newWidth + x] = UInt8(top * (1 - low) + bottom * low)
+            }
+        }
+        return out
+    }
+}
+
 /// Welche Tinte gehört zu einer Zeile? Findet Ober- und Unterlängen ganz und deckt Reste der Nachbarzeilen weich mit der Farbe des
 /// Papiers ab. Gerechnet wird auf dem iPhone, außerhalb des Hauptfadens, an einer kleinen Fassung des Streifens.
 enum LineInk {
@@ -16,6 +45,8 @@ enum LineInk {
         let bottom: Double
         /// Oberster und unterster Punkt der Tinte je Spalte, als Anteil der Ausschnitthöhe.
         let columns: [ClosedRange<Double>?]
+        /// Wo Tinte dieser Zeile liegt (255, am Rand weich), im selben Ausschnitt.
+        let own: InkArea
     }
 
     /// Mehr Bildpunkte braucht das Suchen nicht.
@@ -28,8 +59,8 @@ enum LineInk {
         let from = max(0, (top * full - 0.75 * line).rounded(.down))
         let to = min(full, (bottom * full + 0.75 * line).rounded(.up))
         guard line >= 8, to - from >= 8, page.width >= 8 else { return nil }
-        let area = CGRect(x: 0, y: from, width: Double(page.width), height: to - from)
-        guard let part = page.cropping(to: area) else { return nil }
+        let place = CGRect(x: 0, y: from, width: Double(page.width), height: to - from)
+        guard let part = page.cropping(to: place) else { return nil }
         let scale = min(1, Double(maxWidth) / Double(page.width))
         let width = max(8, Int((Double(page.width) * scale).rounded()))
         let height = max(8, Int(((to - from) * scale).rounded()))
@@ -44,10 +75,11 @@ enum LineInk {
         let rand = 0.06 * size
         let need = lower - upper + (LineGeometry.windowHeight - 1) * size
         let window = LineGeometry.window(from: ink.lowerBound - rand, to: ink.upperBound + rand, least: need, limit: Double(height))
+        let area = keep(parts.own, width: width, height: height, window: window)
         let patch = cover(pixels, mask: mask, own: parts.own, foreign: parts.foreign, width: width, height: height, size: size)
         return Found(patch: patch, patchTop: from / full, patchBottom: to / full,
                      top: (from + window.lowerBound / scale) / full, bottom: (from + window.upperBound / scale) / full,
-                     columns: columns(parts.own, width: width, height: height, window: window))
+                     columns: columns(parts.own, width: width, height: height, window: window), own: area)
     }
 
     // MARK: Tinte finden
@@ -83,11 +115,7 @@ enum LineInk {
             gray[i] = UInt8(depth)
             histogram[depth] += 1
         }
-        var sum = 0, strength = 0
-        for value in 0..<256 {
-            sum += histogram[value]
-            if Double(sum) >= 0.985 * Double(count) { strength = value; break }
-        }
+        let strength = InkMask.strength(of: histogram, count: count)
         // Hebt sich fast nichts ab, bleibt der einfache Streifen.
         guard strength >= 16 else { return nil }
         let limit = Int(0.35 * Double(strength))
@@ -117,6 +145,7 @@ enum LineInk {
         var own = [UInt8](repeating: 0, count: mask.count)
         var foreign = own
         var seen = own
+        var specks: [Shape] = [], tops: [Shape] = []
         let core = (upper + 0.2 * size)..<(lower - 0.2 * size)
         let farUp = upper - 0.45 * size, farDown = lower + 0.45 * size
 
@@ -144,10 +173,17 @@ enum LineInk {
                     }
                 }
             }
+            // Dunkler Rand der Seite, kein Strich.
+            if isPageEdge(shape, width: width) {
+                for place in shape.pixels { foreign[place] = 1 }
+                continue
+            }
             switch belongs(shape, upper: upper, lower: lower, size: size) {
-            case .own: for place in shape.pixels { own[place] = 1 }
+            case .own:
+                for place in shape.pixels { own[place] = 1 }
+                if shape.core == 0, Double(shape.maxY) < (upper + lower) / 2 { tops.append(shape) }
             case .foreign: for place in shape.pixels { foreign[place] = 1 }
-            case .speck: break
+            case .speck: specks.append(shape)
             case .both:
                 let mine = share(shape, width: width, height: height, middle: (upper + lower) / 2, core: core, farUp: farUp, farDown: farDown)
                 for (index, place) in shape.pixels.enumerated() {
@@ -155,7 +191,45 @@ enum LineInk {
                 }
             }
         }
+        // Das abgesetzte Ende einer Unterlänge der Zeile darüber ist kein Bogen dieser Zeile.
+        let reach = max(2, Int(0.12 * size))
+        for shape in tops where touches(foreign, shape, reach: reach, width: width) {
+            for place in shape.pixels { own[place] = 0; foreign[place] = 1 }
+        }
+        addSmall(specks, to: &own, width: width, upper: upper, lower: lower, core: core, size: size)
         return (own, foreign)
+    }
+
+    private static func isPageEdge(_ shape: Shape, width: Int) -> Bool {
+        let rim = Int(0.02 * Double(width))
+        if shape.maxX == width - 1 { return shape.minX >= width - 1 - rim }
+        return shape.minX == 0 && shape.maxX <= rim
+    }
+
+    /// Liegt dicht über oder neben dem oberen Ende dieser Form ein fremder Strich?
+    private static func touches(_ foreign: [UInt8], _ shape: Shape, reach: Int, width: Int) -> Bool {
+        let left = max(0, shape.minX - reach), right = min(width - 1, shape.maxX + reach)
+        for y in max(0, shape.minY - reach)...shape.minY {
+            for x in left...right where foreign[y * width + x] == 1 { return true }
+        }
+        return false
+    }
+
+    /// Punkte, Kommas und Bruchstücke dünner Buchstaben gehören dazu, wenn sie nah bei der Schrift stehen. Einzelne Flecken nicht.
+    private static func addSmall(_ specks: [Shape], to own: inout [UInt8], width: Int, upper: Double, lower: Double, core: Range<Double>, size: Double) {
+        guard !specks.isEmpty, width > 0 else { return }
+        var isInked = [Bool](repeating: false, count: width)
+        for place in own.indices where own[place] == 1 { isInked[place % width] = true }
+        for shape in specks where shape.pixels.count >= 3 {
+            let total = shape.pixels.reduce(0) { $0 + $1 / width }
+            let middle = Double(total) / Double(shape.pixels.count)
+            guard middle >= upper, middle < lower else { continue }
+            let isLetter = Double(shape.pixels.count) >= 0.001 * size * size && core.contains(middle)
+            let reach = Int((isLetter ? 0.9 : 0.35) * size)
+            let left = max(0, shape.minX - reach), right = min(width - 1, shape.maxX + reach)
+            guard isInked[left...right].contains(true) else { continue }
+            for place in shape.pixels { own[place] = 1 }
+        }
     }
 
     private enum Owner { case own, foreign, both, speck }
@@ -256,6 +330,15 @@ enum LineInk {
             let up = min(1, max(0, (Double(last[x] + 1) - window.lowerBound) / high))
             return low...max(low, up)
         }
+    }
+
+    /// Fläche um die eigenen Striche, etwas breiter und am Rand weich.
+    private static func keep(_ own: [UInt8], width: Int, height: Int, window: ClosedRange<Double>) -> InkArea {
+        let first = max(0, Int(window.lowerBound)), last = min(height, Int(window.upperBound.rounded(.up)))
+        let full = own.map { $0 * 255 }
+        guard first < last, let wide = grow(full, width: width, height: height, kernel: 5),
+              let soft = blur(wide, width: width, height: height, kernel: 3) else { return InkArea() }
+        return InkArea(width: width, height: last - first, values: Array(soft[(first * width)..<(last * width)]))
     }
 
     // MARK: Abdecken

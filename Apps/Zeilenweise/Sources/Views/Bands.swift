@@ -7,8 +7,8 @@ struct BandSpot: Identifiable {
     var id: String { "\(word.text)|\(place.lowerBound)" }
 }
 
-/// Streifen aus dem Originalfoto über die volle Breite: gerade Kanten, kein Schatten. Das Foto liegt 10 pt vom Rand und läuft ringsum
-/// in die Farbe des Papiers aus, damit keine Kante des Ausschnitts zu sehen ist. Vergrößert (`zoom`) zeigt er einen Teil der Zeile (`part`).
+/// Handschrift über die volle Textbreite: nur die Tinte auf dem Grund der Seite, sonst das Foto. Das Foto läuft ringsum weich in den Grund
+/// aus, ohne Fläche dahinter, damit keine Kante des Ausschnitts zu sehen ist. Vergrößert (`zoom`) steht ein Teil der Zeile (`part`) da.
 struct PaperBand: View {
     @Environment(\.colorScheme) private var scheme
     /// `nil`, solange noch geschnitten wird; die Höhe steht schon fest.
@@ -16,25 +16,25 @@ struct PaperBand: View {
     let aspect: CGFloat
     /// Statt des Fotos nur die freigestellte Tinte.
     var ink: InkLine? = nil
+    /// Die Tinte wird noch gerechnet: Bis dahin bleibt der Platz leer, statt kurz das Foto zu zeigen.
+    var isWaiting = false
     /// Abgeblendete Teile, als Anteil von Breite und Höhe des Fotos.
     var dims: [CGRect] = []
     var zoom: CGFloat = 1
-    /// Nur dieser Teil der Breite; der Rest liegt unter Papier.
+    /// Nur dieser Teil der Breite; der Rest ist nicht zu sehen.
     var part: ClosedRange<CGFloat>? = nil
     /// Unsichere Wörter; antippen öffnet sie.
     var spots: [BandSpot] = []
     var onSpot: (UncertainWord) -> Void = { _ in }
     var width: CGFloat = StyleMetrics.screenWidth
 
-    static let inset: CGFloat = 10
-    /// Zeilen, die gerade nicht gelesen werden, stehen niedriger da.
-    static let quiet: CGFloat = 0.84
-    private static let fade: CGFloat = 14
+    /// Die Handschrift beginnt und endet dort, wo auch der Text darunter steht.
+    static let inset: CGFloat = StyleMetrics.margin
+    private static let fade: CGFloat = 16
 
     static func photoWidth(_ width: CGFloat, zoom: CGFloat) -> CGFloat { max(1, width - 2 * inset) * zoom }
 
     private var photoWidth: CGFloat { Self.photoWidth(width, zoom: zoom) }
-    /// Reicht auch nach dem Verschieben bis zum rechten Rand, sonst endet das Papier als Stufe.
     private var stripWidth: CGFloat { max(width + shift, photoWidth + 2 * Self.inset) }
     private var height: CGFloat { max(20, (photoWidth / max(0.3, aspect)).rounded()) }
     private var shift: CGFloat { (part?.lowerBound ?? 0) * photoWidth }
@@ -48,7 +48,7 @@ struct PaperBand: View {
             .accessibilityHidden(true)
     }
 
-    /// Was neben dem gezeigten Teil steht, liegt ganz unter Papier.
+    /// Was neben dem gezeigten Teil steht, verschwindet ganz.
     private var covered: [CGRect] {
         guard let part else { return [] }
         var out: [CGRect] = []
@@ -58,97 +58,103 @@ struct PaperBand: View {
     }
 
     private var shownSpots: [BandSpot] {
+        guard !isWaiting, cut != nil else { return [] }
         guard let part else { return spots }
         return spots.filter { $0.place.overlaps(part) }
     }
 
     private var strip: some View {
         ZStack(alignment: .leading) {
-            if let ink {
-                Image(uiImage: ink.image).renderingMode(.template).resizable().foregroundStyle(Ink.text)
-                    .frame(width: photoWidth, height: height).padding(.leading, Self.inset)
-                dimming(Ink.desk)
-            } else {
-                let paper = cut?.paper ?? Ink.hair
-                paper
-                if let cut {
-                    Image(uiImage: cut.image).resizable().frame(width: photoWidth, height: height)
-                        .overlay { edges(paper) }
-                        .padding(.leading, Self.inset)
-                    dimming(paper)
-                    if scheme == .dark { Color.black.opacity(0.16) }
-                }
-            }
+            Color.clear
+            picture.padding(.leading, Self.inset)
+            erasers.compositingGroup().blendMode(.destinationOut)
         }
         .frame(width: stripWidth, height: height)
-        // Erst zusammensetzen: Sonst blendet eine Deckkraft von außen Papier, Foto und Ränder einzeln ab, und die Kante des Fotos wird sichtbar.
+        // Erst zusammensetzen: Ausgeblendet wird nur die Handschrift, nicht der Grund dahinter.
         .compositingGroup()
         .overlay(alignment: .topLeading) {
-            if cut != nil { ForEach(shownSpots) { spot in marker(spot) } }
+            ForEach(shownSpots) { spot in marker(spot) }
+        }
+    }
+
+    @ViewBuilder private var picture: some View {
+        if let ink {
+            Image(uiImage: ink.image).renderingMode(.template).resizable().foregroundStyle(Ink.text)
+                .frame(width: photoWidth, height: height)
+        } else if let cut, !isWaiting {
+            Image(uiImage: cut.image).resizable()
+                .frame(width: photoWidth, height: height)
+                .overlay { if scheme == .dark { Color.black.opacity(0.16) } }
         }
     }
 
     private func marker(_ spot: BandSpot) -> some View {
-        SpotMarker(spot: spot, photoWidth: photoWidth, height: height, onSpot: onSpot)
+        SpotMarker(spot: spot, photoWidth: photoWidth, height: height, isOnPhoto: ink == nil, onSpot: onSpot)
     }
 
-    private func edges(_ paper: Color) -> some View {
-        let clear = paper.opacity(0)
-        let rim = min(6, 0.12 * height)
-        return ZStack {
-            HStack(spacing: 0) {
-                LinearGradient(colors: [paper, clear], startPoint: .leading, endPoint: .trailing).frame(width: Self.fade)
-                Spacer(minLength: 0)
-                LinearGradient(colors: [clear, paper], startPoint: .leading, endPoint: .trailing).frame(width: Self.fade)
-            }
-            VStack(spacing: 0) {
-                LinearGradient(colors: [paper, clear], startPoint: .top, endPoint: .bottom).frame(height: rim)
-                Spacer(minLength: 0)
-                LinearGradient(colors: [clear, paper], startPoint: .top, endPoint: .bottom).frame(height: rim)
-            }
-        }
-    }
-
-    /// Am Rand des Fotos reicht der Schleier darüber hinaus, damit dort keine helle Kante bleibt.
-    private func veil(_ part: CGRect) -> CGRect {
-        let left = part.minX <= 0 ? -20 : Self.inset + part.minX * photoWidth
-        let right = part.maxX >= 1 ? stripWidth + 20 : Self.inset + part.maxX * photoWidth
-        let top = part.minY <= 0 ? -10 : part.minY * height, bottom = part.maxY >= 1 ? height + 10 : part.maxY * height
-        return CGRect(x: left, y: top, width: max(0, right - left), height: max(0, bottom - top))
-    }
-
-    private func dimming(_ paper: Color) -> some View {
+    /// Alles hier wird aus der Handschrift herausgenommen: Nachbarsätze zum Teil, Verdecktes ganz, beim Foto auch die Ränder.
+    private var erasers: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
-            ForEach(dims.indices, id: \.self) { index in
-                let part = veil(dims[index])
-                paper.opacity(0.68).frame(width: part.width, height: part.height).blur(radius: 2).offset(x: part.minX, y: part.minY)
-            }
-            ForEach(covered.indices, id: \.self) { index in
-                let part = veil(covered[index])
-                paper.frame(width: part.width, height: part.height).blur(radius: 2).offset(x: part.minX, y: part.minY)
-            }
+            ForEach(dims.indices, id: \.self) { index in eraser(dims[index], strength: 0.68) }
+            ForEach(covered.indices, id: \.self) { index in eraser(covered[index], strength: 1) }
+            if ink == nil { rim }
         }
         .frame(width: stripWidth, height: height)
     }
+
+    /// Am Rand reicht der Schleier über das Bild hinaus, damit dort nichts stehen bleibt.
+    private func eraser(_ part: CGRect, strength: Double) -> some View {
+        let left = part.minX <= 0 ? -20 : Self.inset + part.minX * photoWidth
+        let right = part.maxX >= 1 ? stripWidth + 20 : Self.inset + part.maxX * photoWidth
+        let top = part.minY <= 0 ? -10 : part.minY * height
+        let bottom = part.maxY >= 1 ? height + 10 : part.maxY * height
+        return Color.black.opacity(strength)
+            .frame(width: max(0, right - left), height: max(0, bottom - top))
+            .blur(radius: 2)
+            .offset(x: left, y: top)
+    }
+
+    /// Weicher Rand des Fotos, an den Seiten dort, wo der gezeigte Teil beginnt und endet.
+    private var rim: some View {
+        let from = (part?.lowerBound ?? 0) * photoWidth, to = (part?.upperBound ?? 1) * photoWidth
+        let shown = max(1, to - from)
+        let side = min(Self.fade, shown / 4), edge = min(8, 0.16 * height)
+        return ZStack {
+            HStack(spacing: 0) {
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: side)
+                Spacer(minLength: 0)
+                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: side)
+            }
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: edge)
+                Spacer(minLength: 0)
+                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: edge)
+            }
+        }
+        .frame(width: shown, height: height)
+        .offset(x: Self.inset + from)
+    }
 }
 
-/// Unsicheres Wort auf dem Foto, wie im Text darunter: zarter Bernstein und Punkte unter dem Wort.
+/// Unsicheres Wort in der Handschrift, genau wie im Text darunter: zarter Bernstein und kurze Punkte unter dem Wort.
 struct SpotMarker: View {
     let spot: BandSpot
     let photoWidth: CGFloat
     let height: CGFloat
+    /// Auf dem Foto bleibt das Papier auch im Dunkeln hell.
+    var isOnPhoto = true
     let onSpot: (UncertainWord) -> Void
 
     private var left: CGFloat { PaperBand.inset + spot.place.lowerBound * photoWidth - 4 }
     private var wide: CGFloat { (spot.place.upperBound - spot.place.lowerBound) * photoWidth + 8 }
+    private var color: Color { isOnPhoto ? Ink.unsureLight : Ink.unsure }
 
     var body: some View {
         Button { onSpot(spot.word) } label: {
             ZStack(alignment: .bottom) {
-                Ink.unsureLight.opacity(0.2)
-                DotLine().stroke(Ink.unsureLight, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0.1, 5]))
-                    .frame(height: 3).padding(.horizontal, 2).padding(.bottom, 1)
+                color.opacity(0.16)
+                DotLine().stroke(color, style: DotLine.style).frame(height: 2)
             }
             .frame(width: wide, height: height)
             // Der schmale Streifen ist niedriger als ein Finger.
@@ -159,12 +165,13 @@ struct SpotMarker: View {
     }
 }
 
-/// Streifen einer Briefzeile in der Lesung. Die gelesene steht groß und in zwei Stufen untereinander, sodass die ganze Handschrift zu
-/// sehen ist; die übrigen sind niedrig und ruhig.
+/// Eine Briefzeile in der Lesung. Die gelesene steht groß und in zwei Stufen untereinander, die übrigen in einer Reihe über die ganze
+/// Textbreite.
 struct LineStrip: View {
     let cut: LineCut?
     let aspect: CGFloat
     let ink: InkLine?
+    let isWaiting: Bool
     let isActive: Bool
     var dims: [CGRect] = []
     let spots: [BandSpot]
@@ -173,20 +180,24 @@ struct LineStrip: View {
     var body: some View {
         if isActive {
             let steps = cut?.steps ?? LineCut.halves
-            let zoom = LineCut.zoom(of: steps)
+            let zooms = LineCut.zooms(of: steps)
             VStack(spacing: 0) {
                 ForEach(steps.indices, id: \.self) { index in
-                    PaperBand(cut: cut, aspect: aspect, ink: ink, dims: dims, zoom: zoom, part: steps[index], spots: spots, onSpot: onSpot)
+                    PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, dims: dims, zoom: zooms[index], part: steps[index], spots: spots, onSpot: onSpot)
                 }
             }
         } else {
-            PaperBand(cut: cut, aspect: aspect, ink: ink, dims: dims, zoom: PaperBand.quiet, spots: spots, onSpot: onSpot).opacity(0.9)
+            let full = cut?.full ?? (part: nil, zoom: 1)
+            PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, dims: dims, zoom: full.zoom, part: full.part, spots: spots, onSpot: onSpot)
         }
     }
 }
 
 /// Waagerechte Linie in der Mitte.
-private struct DotLine: Shape {
+struct DotLine: Shape {
+    /// Gleiche Punkte wie die Unterstreichung im Text.
+    static let style = StrokeStyle(lineWidth: 2, lineCap: .butt, dash: [2, 2])
+
     func path(in rect: CGRect) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: rect.minX, y: rect.midY))
@@ -316,36 +327,52 @@ struct CoverBand: View {
     }
 }
 
-/// Kleiner Ausschnitt mit geraden Kanten: die Wörter, um die es geht, sonst die ganze Zeile.
+/// Kleiner Ausschnitt: die Wörter, um die es geht, freigestellt und ohne Striche der Nachbarwörter, sonst die ganze Zeile. Hebt sich die
+/// Tinte nicht sauber ab, das Foto mit weichem Rand.
 struct SourceClip: View {
     @Environment(\.colorScheme) private var scheme
     let source: PageSource
     let line: ReadLine
     let slots: Range<Int>?
-    /// Größte Höhe; schmale Ausschnitte werden bis dahin vergrößert.
+    /// Größte Höhe. Alle Wörter einer Seite stehen im selben Maßstab, damit kleine nicht unscharf groß gezogen werden.
     var maxHeight: CGFloat = 72
-    /// Eng um die Schrift und immer genau `maxHeight` hoch, damit mehrere Ausschnitte gleich aussehen.
+    /// Beim Foto: eng um die Schrift und immer genau `maxHeight` hoch, damit mehrere Ausschnitte gleich aussehen.
     var isEven = false
     @State private var cut: LineCut?
     @State private var ink: InkLine?
+    @State private var clean: InkLine?
     @State private var isReady = false
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if isReady, let cut {
+            if isReady, let cut, let clean {
+                writing(clean, cut)
+            } else if isReady, let cut {
                 clip(cut)
             } else {
-                Ink.hair.frame(width: 160, height: maxHeight)
+                Color.clear.frame(width: 160, height: maxHeight)
             }
         }
         .accessibilityHidden(true)
         .task(id: CutStore.key(source, [line])) {
             let made = await CutStore.cut(source, [line])
             if slots != nil { ink = await CutStore.ink(source, line) }
+            let writing = await CutStore.clean(source, line, slots: slots)
             guard !Task.isCancelled else { return }
             cut = made
+            clean = writing
             isReady = true
         }
+    }
+
+    /// Nur die Tinte. Die Höhe der Zeile gibt den Maßstab vor, nicht das einzelne Wort.
+    private func writing(_ clean: InkLine, _ cut: LineCut) -> some View {
+        let wide = max(1, clean.width), high = max(1, clean.height)
+        let finer = min(2, CGFloat(InkMask.cleanWidth) / max(1, cut.image.size.width))
+        let usual = 1.5 * maxHeight / max(1, cut.image.size.height * finer)
+        let scale = min(usual, maxHeight / high, StyleMetrics.contentWidth / wide)
+        return Image(uiImage: clean.image).renderingMode(.template).resizable().foregroundStyle(Ink.text)
+            .frame(width: wide * scale, height: high * scale)
     }
 
     private func clip(_ cut: LineCut) -> some View {
@@ -357,15 +384,15 @@ struct SourceClip: View {
         let high = max(1, (rows.upperBound - rows.lowerBound) * size.height)
         let scale = min(maxHeight / high, StyleMetrics.contentWidth / wide)
         let shown = isEven ? maxHeight : high * scale
-        // Ist ein langes Wort flacher als die gemeinsame Höhe, zeigt der Ausschnitt oben und unten mehr vom Foto, sonst Papier.
+        // Ist ein langes Wort flacher als die gemeinsame Höhe, zeigt der Ausschnitt oben und unten mehr vom Foto.
         let shift = (shown - high * scale) / 2 - top * scale
         return Image(uiImage: cut.image).resizable()
             .frame(width: size.width * scale, height: size.height * scale)
             .offset(x: -part.lowerBound * scale, y: shift)
             .frame(width: wide * scale, height: shown, alignment: .topLeading)
-            .background(cut.paper)
             .clipped()
             .overlay { if scheme == .dark { Color.black.opacity(0.16) } }
+            .mask { SoftEdge(side: min(12, wide * scale / 6), edge: min(8, shown / 6)) }
     }
 
     /// Ausschnitt in Bildpunkten: die Wörter mit etwas Rand, nie in das Nachbarwort hinein.
@@ -385,7 +412,28 @@ struct SourceClip: View {
     }
 }
 
-/// Ein Wort groß in der Mitte eines Streifens, unterstrichen; die Nachbarwörter sind abgeblendet.
+/// Volle Fläche mit weich auslaufendem Rand, als Maske für Fotos.
+struct SoftEdge: View {
+    var side: CGFloat = 16
+    var edge: CGFloat = 8
+
+    var body: some View {
+        HStack(spacing: 0) {
+            LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: side)
+            Color.black
+            LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: side)
+        }
+        .mask {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: edge)
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: edge)
+            }
+        }
+    }
+}
+
+/// Ein Wort in der Mitte seiner Zeile, gepunktet wie jedes unsichere Wort; die Nachbarwörter sind abgeblendet.
 struct WordBand: View {
     @Environment(\.colorScheme) private var scheme
     let source: PageSource
@@ -393,27 +441,31 @@ struct WordBand: View {
     let slots: Range<Int>?
     @State private var cut: LineCut?
     @State private var ink: InkLine?
+    @State private var clean: InkLine?
 
-    private static let maxHeight: CGFloat = 104
+    /// Nur mäßig größer als in der Lesung: Sonst wird ein kleines Foto weich.
+    private static let maxHeight: CGFloat = 80
+    private static let maxShare: CGFloat = 0.44
     /// Platz unter der Schrift für die Linie: Sie schneidet keine Unterlänge.
-    private static let foot: CGFloat = 14
+    private static let foot: CGFloat = 12
 
     var body: some View {
         Group {
             if let cut, let words = place {
                 band(cut, words)
             } else {
-                PaperBand(cut: cut, aspect: cut?.aspect ?? 11)
+                PaperBand(cut: cut, aspect: cut?.aspect ?? 11, ink: clean, isWaiting: cut == nil)
             }
         }
         .accessibilityHidden(true)
         .task(id: CutStore.key(source, [line])) {
-            cut = CutStore.ready(source, [line])
             var found: InkLine?
             if slots != nil { found = await CutStore.ink(source, line) }
+            let writing = await CutStore.clean(source, line)
             let made = await CutStore.cut(source, [line])
             guard !Task.isCancelled else { return }
             ink = found
+            clean = writing
             cut = made
         }
     }
@@ -430,25 +482,32 @@ struct WordBand: View {
 
     private func band(_ cut: LineCut, _ word: (from: CGFloat, to: CGFloat, left: CGFloat, right: CGFloat)) -> some View {
         let width = StyleMetrics.screenWidth, size = cut.image.size
-        let scale = min(Self.maxHeight / max(1, size.height), 0.62 * width / max(1, (word.to - word.from) * size.width))
-        let full = size.width * scale, photo = size.height * scale, height = max(40, photo + Self.foot)
+        let share = max(1, (word.to - word.from) * size.width)
+        let scale = min(Self.maxHeight / max(1, size.height), Self.maxShare * width / share)
+        let full = size.width * scale, high = size.height * scale
+        let height = max(40, high + Self.foot)
         let shift = width / 2 - (word.from + word.to) / 2 * full
         let left = word.left * full + shift, right = word.right * full + shift
         return ZStack(alignment: .topLeading) {
-            cut.paper
-            Image(uiImage: cut.image).resizable().frame(width: full, height: photo)
-                .overlay(alignment: .bottom) {
-                    // Das Foto läuft unten in das Papier aus, auf dem die Linie steht.
-                    LinearGradient(colors: [cut.paper.opacity(0), cut.paper], startPoint: .top, endPoint: .bottom).frame(height: 5)
-                }
-                .offset(x: shift)
-            cut.paper.opacity(0.6).frame(width: max(0, left))
-            cut.paper.opacity(0.6).frame(width: max(0, width - right)).offset(x: right)
-            if scheme == .dark { Color.black.opacity(0.16) }
-            Capsule().fill(Ink.accent).frame(width: (word.to - word.from) * full, height: 3)
-                .offset(x: word.from * full + shift, y: photo + 3)
+            writing(cut).frame(width: full, height: high).offset(x: shift)
+            // Die Nachbarwörter treten zurück.
+            Ink.desk.opacity(0.65).frame(width: max(0, left), height: height)
+            Ink.desk.opacity(0.65).frame(width: max(0, width - right), height: height).offset(x: right)
+            DotLine().stroke(Ink.unsure, style: DotLine.style)
+                .frame(width: (word.to - word.from) * full, height: 2)
+                .offset(x: word.from * full + shift, y: high + 4)
         }
         .frame(width: width, height: height, alignment: .topLeading)
         .clipped()
+    }
+
+    @ViewBuilder private func writing(_ cut: LineCut) -> some View {
+        if let clean {
+            Image(uiImage: clean.image).renderingMode(.template).resizable().foregroundStyle(Ink.text)
+        } else {
+            Image(uiImage: cut.image).resizable()
+                .overlay { if scheme == .dark { Color.black.opacity(0.16) } }
+                .mask { SoftEdge() }
+        }
     }
 }

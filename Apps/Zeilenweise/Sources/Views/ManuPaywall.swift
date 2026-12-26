@@ -188,8 +188,6 @@ struct ManuPaywall: View {
             selectedID = offer.id
         } label: {
             HStack(spacing: 14) {
-                Circle().strokeBorder(isOn ? Ink.accent : Ink.muted, lineWidth: isOn ? 7 : 1)
-                    .frame(width: isLarge ? 34 : 24, height: isLarge ? 34 : 24).accessibilityHidden(true)
                 if isLarge {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(offer.title).font(Typo.bold(20, .title3)).foregroundStyle(Ink.text)
@@ -213,6 +211,7 @@ struct ManuPaywall: View {
                     }
                     .lineLimit(1).fixedSize()
                 }
+                ChoiceMark(isOn: isOn)
             }
             .padding(.vertical, isLarge ? 12 : 11)
             .contentShape(Rectangle())
