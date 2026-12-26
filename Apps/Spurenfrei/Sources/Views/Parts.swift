@@ -360,13 +360,14 @@ struct BarMargin: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .offset(x: isOn ? shift : 0)
+            // Außerhalb der Verschiebung messen: Sonst misst sie sich selbst, springt endlos hin und her und die App steht.
             .background {
                 GeometryReader { geo in
                     let left = geo.frame(in: .global).minX
                     Color.clear.onChange(of: left, initial: true) { _, now in shift = Self.shift(from: now) }
                 }
             }
-            .offset(x: isOn ? shift : 0)
     }
 }
 

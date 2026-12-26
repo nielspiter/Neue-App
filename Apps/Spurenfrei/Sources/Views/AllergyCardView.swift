@@ -203,6 +203,7 @@ struct FullCardView: View {
 
     @State private var savedBrightness: CGFloat?
     @State private var reading = false
+    private static let cardStart = "cardStart"
 
     private var language: CardLanguage { CardLanguage.find(languageCode) ?? .english }
 
@@ -227,11 +228,18 @@ struct FullCardView: View {
     @ViewBuilder
     private var cardAndControls: some View {
         if typeSize.isAccessibilitySize {
-            // Größte Schrift: Karte und Knöpfe rollen zusammen.
-            ScrollView {
-                VStack(spacing: 24) {
-                    turned(compact: false)
-                    controls
+            // Größte Schrift: Karte und Knöpfe rollen zusammen. Für das Gegenüber steht zuerst der Anfang der Karte da, die Allergie und die
+            // Zutaten; darunter schaut die Überschrift der Knöpfe hervor.
+            ScrollViewReader { reader in
+                ScrollView {
+                    VStack(spacing: 24) {
+                        turned(compact: false)
+                        controls.background(alignment: .top) { Color.clear.frame(height: 64).id(Self.cardStart) }
+                    }
+                }
+                .onChange(of: facing, initial: true) { _, now in
+                    guard now else { return }
+                    DispatchQueue.main.async { reader.scrollTo(Self.cardStart, anchor: .bottom) }
                 }
             }
         } else {

@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Große und kleine Zeichen: Jedes sagt etwas über die Prüfung aus, keines ist Schmuck und keines heißt „sicher“.
-// Fläche = enthält, Krümel = Spuren. Als Umriss, nie in Beere: ganzes leeres Stück = danach gesucht, Stück mit abgebrochener Ecke = nachfragen,
+// Fläche = enthält, Krümel = Spuren. Als Umriss, nie in Beere: Lupe = danach gesucht, Stück mit abgebrochener Ecke = nachfragen,
 // durchgebrochenes Stück mit Schraffur = nicht gelesen.
 
 /// Welches Zeichen zu einer Prüfung gehört. Ein Treffer geht immer vor.
@@ -48,7 +48,7 @@ struct ProductSignView: View {
         case .traces:
             CrumbleEdge(recipe: Crumbs.Recipe(fall: 30, seed: 4, cell: 5, keep: 0.8, drop: 3, loose: 0.25, clampsSides: true))
         case .searched:
-            outline(.whole)
+            Lens(side: side, ring: 2, handle: 3.5)
         case .ask:
             outline(.chipped)
         case .unread:
@@ -84,11 +84,32 @@ struct SeveritySign: View {
     }
 }
 
+/// Lupe: „Danach wurde gesucht.“
+struct Lens: View {
+    let side: CGFloat
+    let ring: CGFloat
+    let handle: CGFloat
+
+    /// Durchmesser des Glases im Verhältnis zur Seite.
+    static let glass: CGFloat = 0.86
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Circle().strokeBorder(Palette.ink, lineWidth: ring).frame(width: side * Self.glass, height: side * Self.glass)
+            Path { path in
+                path.move(to: CGPoint(x: side * 0.75, y: side * 0.75))
+                path.addLine(to: CGPoint(x: side * 0.96, y: side * 0.96))
+            }
+            .stroke(Palette.ink, style: StrokeStyle(lineWidth: handle, lineCap: .round))
+        }
+        .frame(width: side, height: side, alignment: .topLeading)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Umriss eines Bruchstücks der Fläche. Leer und schwarz gezeichnet: Hier steht kein Treffer.
 struct Fragment: Shape {
     enum Piece {
-        /// Ganzes Stück: „Danach wurde gesucht.“
-        case whole
         /// Eine Ecke ist abgebrochen und liegt daneben: „Hier fehlt eine Auskunft, danach fragen.“
         case chipped
         /// Obere und untere Hälfte eines durchgebrochenen Stücks: „Hier fehlt etwas von der Liste.“
@@ -112,8 +133,6 @@ struct Fragment: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         switch piece {
-        case .whole:
-            add(whole(rect), to: &path)
         case .chipped:
             add(chipped(rect), to: &path)
             add(chip(rect), to: &path)
@@ -138,18 +157,6 @@ struct Fragment: Shape {
 
     private func crackLine(_ rect: CGRect, top: CGFloat) -> [CGPoint] {
         Self.crack.map { CGPoint(x: rect.minX + rect.width * $0.x, y: top + $0.y * unit) }
-    }
-
-    private func whole(_ rect: CGRect) -> [CGPoint] {
-        [
-            CGPoint(x: rect.minX, y: rect.minY + 8 * unit),
-            CGPoint(x: rect.minX + rect.width * 0.58, y: rect.minY),
-            CGPoint(x: rect.maxX, y: rect.minY + 6 * unit),
-            CGPoint(x: rect.maxX - 6 * unit, y: rect.minY + rect.height * 0.55),
-            CGPoint(x: rect.maxX, y: rect.maxY - 9 * unit),
-            CGPoint(x: rect.minX + rect.width * 0.36, y: rect.maxY),
-            CGPoint(x: rect.minX + 5 * unit, y: rect.maxY - 6 * unit)
-        ]
     }
 
     private func chipped(_ rect: CGRect) -> [CGPoint] {

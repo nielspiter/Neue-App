@@ -375,8 +375,8 @@ struct ReportScreen: View {
             VStack(alignment: .leading, spacing: 4) {
                 switch facts.page {
                 case .nothingFound:
-                    if fitsPiece(facts.rest) {
-                        searchedPiece(facts.rest)
+                    if fitsLens(facts.rest) {
+                        lens(facts.rest)
                     } else {
                         Lead(T("result.searched"))
                         lightWords(facts.rest)
@@ -397,19 +397,27 @@ struct ReportScreen: View {
         }
     }
 
-    /// Bis zu fünf Wörter passen groß in das Stück, mehr stehen als Liste da.
-    private func fitsPiece(_ words: [String]) -> Bool { !isLarge && words.count <= 5 }
+    /// Bis zu fünf kurze Wörter passen in die Lupe, mehr stehen als Liste da.
+    private func fitsLens(_ words: [String]) -> Bool {
+        !isLarge && words.count <= 5 && words.allSatisfy { $0.count <= 14 }
+    }
 
-    /// Ein ganzes, leeres Stück zeigt, wonach gesucht wurde. Es sagt nichts über Sicherheit, darüber steht „Das ist keine Garantie.“
-    private func searchedPiece(_ words: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Lead(T("result.searched")).padding(.bottom, 2)
-            ForEach(Array(words.enumerated()), id: \.offset) { _, word in Big(word, 34, .light) }
+    /// Die Lupe zeigt, wonach gesucht wurde. Sie sagt nichts über Sicherheit, darüber steht „Das ist keine Garantie.“
+    private func lens(_ words: [String]) -> some View {
+        let side: CGFloat = 280
+        let glass = side * Lens.glass
+        return ZStack(alignment: .topLeading) {
+            Lens(side: side, ring: 3, handle: 11)
+            VStack(spacing: 0) {
+                Lead(T("result.searched")).padding(.bottom, 2)
+                ForEach(Array(words.enumerated()), id: \.offset) { _, word in Big(word, words.count <= 4 ? 34 : 28, .light) }
+            }
+            .multilineTextAlignment(.center)
+            .frame(width: glass * 0.76)
+            .frame(width: glass, height: glass)
+            // Die Wörter sind schon groß; ab hier würden sie über das Glas ragen.
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 22)
-        .background { outline(.whole) }
     }
 
     private func outline(_ piece: Fragment.Piece) -> some View {

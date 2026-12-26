@@ -10,7 +10,7 @@ mit „Das ist keine Garantie.“ und den gesuchten Wörtern. Die beiden Seiten 
 Dieselbe Fläche trägt auf der Karte, was das Personal wissen muss, im Schutzplan einmal das eigene Profil und auf „Prüfen“ den leeren Stand.
 **Leicht auf Weiß = danach wird gesucht.** Das eigene Profil (Prüfen, Ich) steht kompakt in leichter Schrift, nie auf der Fläche:
 Es darf auf den ersten Blick nicht wie eine Warnung aussehen.
-**Drei Zeichen auf den weißen Seiten, Umrisse von Bruchstücken, nie in Beere:** ganzes leeres Stück = gesucht (nichts gefunden), Stück mit
+**Drei Zeichen auf den weißen Seiten, als Umriss, nie in Beere:** Lupe = gesucht (nichts gefunden), Stück mit
 abgebrochener Ecke = beim Personal fragen (Gericht), durchgebrochenes Stück mit Schraffur = nicht gelesen. Klein stehen dieselben Zeichen vor „Zuletzt geprüft“ (`Sources/Views/Signs.swift`).
 **Fragebogen:** Die 14 Allergene sind Stücke einer gebrochenen Fläche, gewählt = schwarz. Bei der Stärke zeigen Krümel in Beere „zählt mit“,
 graue „nur Hinweis“.
