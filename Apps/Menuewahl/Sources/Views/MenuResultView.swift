@@ -101,7 +101,12 @@ struct MenuResultView: View {
             if let selected {
                 Group {
                     printedLine(selected)
-                    praise(selected)
+                    // Schutzregel im Leitbild: Allergien stehen über allen Gerichten, im selben Satz wie das Lob, und noch einmal über dem Knopf.
+                    if profile.allergies.isEmpty {
+                        praise(selected)
+                    } else {
+                        Warnzeile(text: selected.verdict(asking: profile.allergies))
+                    }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
@@ -111,16 +116,12 @@ struct MenuResultView: View {
         .padding(.bottom, 14)
     }
 
-    /// Lob und Eigenschaften in einer Zeile. Die Allergiewarnung steht fest über dem Knopf (`orderBar`);
-    /// VoiceOver liest sie schon hier, weil es den Knopf erst zuletzt erreicht.
+    /// Lob und Eigenschaften in einer Zeile, wenn keine Allergie angegeben ist.
     private func praise(_ dish: TopDish) -> some View {
-        let allergien = profile.allergies
-        let gelesen = allergien.isEmpty ? dish.praise : dish.verdict(asking: allergien) + ". " + dish.traits
-        return Text(dish.praise)
+        Text(dish.praise)
             .font(.body.weight(.semibold))
             .foregroundStyle(Farbe.tinte)
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel(gelesen)
     }
 
     /// Direkt unter dem Titel: der Name, wie er auf der Karte steht, und der Preis.

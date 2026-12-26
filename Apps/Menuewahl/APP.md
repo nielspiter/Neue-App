@@ -19,7 +19,7 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 ## Eigener Nutzen
 - Hauptseite: Teller nach Hunger wählen (wenig, normal, großer Hunger), dann ein Knopf zur Kamera. Bis zu drei Seiten pro Karte.
 - Ergebnis: das beste Gericht auf einem großen Teller (Beispielbild oder Zutaten aus dem Namen), darüber Name wie gedruckt, Preis, Lob und Eigenschaften, darunter die übrigen Vorschläge als kurze Zeilen, die man auf
-  den Teller holt. Die Allergiewarnung steht genau einmal, fest über dem Hauptknopf (VoiceOver liest sie schon beim Lob). Hauptknopf
+  den Teller holt. Die Allergiewarnung steht im selben Satz wie das Lob und zusätzlich fest über dem Hauptknopf. Hauptknopf
   „Satz zum Bestellen zeigen“. Begründung, Bestell-Tipps und Kalorien als Spanne („Mehr dazu“), „Lieber nicht“ mit Grund, Foto und alle gelesenen Gerichte liegen unter „Alle Gerichte ansehen“.
 - „Mag ich nicht“ und Allergien prüft das iPhone nach (`MenuAnalysis.respecting`): erkannte Bestandteile (`contains`), vom Dienst
   gemeldete Hauptzutaten (`main_dislikes`) und der Name des Gerichts.

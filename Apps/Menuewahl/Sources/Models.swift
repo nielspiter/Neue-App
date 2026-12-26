@@ -378,7 +378,7 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
         return [MenuInsights.fitWord(fitScore), eigenschaft?.lowercasedFirst].compactMap { $0 }.joined(separator: ", ")
     }
 
-    /// Lob und Allergie in einem Satz, für VoiceOver: „Passt super, aber erst fragen: Nüsse bei allen Gerichten unklar“.
+    /// Lob und Allergie in einem Satz: „Passt super, aber erst fragen: Nüsse bei allen Gerichten unklar“.
     func verdict(asking allergies: [Restriction]) -> String {
         T(fitScore >= MenuInsights.goodFit ? "result.verdict" : "result.verdict.weak", MenuInsights.fitWord(fitScore), Restriction.list(allergies))
     }
