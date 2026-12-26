@@ -78,7 +78,6 @@
 "key.up" = "Haut";
 "key.volDown" = "Baisser le volume";
 "key.volUp" = "Monter le volume";
-"label.demo" = "Résultat d'exemple – la lecture n'est pas encore configurée.";
 "label.find" = "Trouver le téléviseur sur le Wi-Fi";
 "label.privacy" = "Sont envoyés cette photo, la langue, le pays et un identifiant aléatoire. Nous ne la conservons pas ; le service d’IA peut la garder brièvement.";
 "label.retake.closer" = "Plus près, encore une fois";
@@ -111,7 +110,6 @@
 "tab.apps" = "Apps";
 "tab.devices" = "Télés";
 "tab.me" = "Profil";
-"tab.tafel" = "Grand";
 "tafel.editTitle" = "Chaîne favorite";
 "tafel.louder" = "Plus fort";
 "tafel.next" = "Chaîne suivante";
@@ -203,7 +201,6 @@
 "key.unmute" = "Remettre le son";
 "key.pause" = "Pause";
 "kb.play" = "Lecture";
-"kb.swipe" = "Glisser";
 "kb.tapOK" = "Toucher = OK";
 "tv.silent.sub" = "Ne répond pas.";
 "tv.repair" = "Veuillez réassocier";
@@ -232,7 +229,7 @@
 "plus.per.year" = "par an";
 "plus.buy.short" = "Acheter";
 "me.free" = "Un téléviseur gratuit";
-"me.free.left" = "Encore %1$d étiquettes gratuites sur %2$d";
+"me.free.left" = "Encore %d photos d’étiquette gratuites";
 "me.see" = "Voir Zapuno Complet";
 "me.once" = "Acheté une fois, à vous pour toujours";
 "me.year" = "Abonnement annuel actif";
@@ -252,7 +249,7 @@
 "me.delete.confirm" = "Tout supprimer";
 "me.delete.message" = "Les téléviseurs, associations, étiquettes lues, la langue et les réglages seront supprimés de cet iPhone. Votre achat et le nombre de vérifications gratuites utilisées sont conservés.";
 "me.version" = "Version %@";
-"me.demo" = "L’analyse des photos n’est pas encore configurée : un exemple s’affiche.";
+"me.demo" = "Zapuno ne peut pas lire les photos d’étiquettes pour le moment.";
 "me.test" = "Accès test actif";
 "me.test.off" = "Terminer l’accès test";
 "a11y.tv.ready" = "Écran, prêt";
@@ -309,3 +306,15 @@
 "plus.room.1" = "Salon";
 "plus.room.2" = "Chambre";
 "plus.room.3" = "Cuisine";
+"me.free.all" = "%d photos d’étiquette gratuites";
+"me.free.one" = "Encore 1 photo d’étiquette gratuite";
+"me.free.none" = "Photos gratuites épuisées";
+"search.hint" = "L’autorisation « Réseau local » manque peut-être aussi.";
+"search.access.how" = "Activez « Réseau local » dans les Réglages.";
+"label.off.title" = "Impossible pour le moment";
+"label.off" = "Zapuno ne peut pas lire votre photo pour le moment. Elle n’a pas été envoyée.";
+"label.example" = "Voir un exemple";
+"label.example.sub" = "Voici à quoi ressemble un résultat.";
+"label.ex.1" = "L’étiquette indique « LG ».";
+"label.ex.2" = "« OLED65C36LC » est entièrement lisible.";
+"label.ex.3" = "C3 dans le nom du modèle correspond à 2023.";

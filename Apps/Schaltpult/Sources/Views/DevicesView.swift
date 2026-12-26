@@ -76,13 +76,12 @@ struct DevicesView: View {
     }
 
     private func row(_ d: TVDevice) -> some View {
-        let on = d.id == store.current?.id
+        let on = d.id == store.current?.id, large = size.isAccessibilitySize
         return HStack(spacing: 0) {
             Button { choose(d) } label: {
                 HStack(spacing: 0) {
                     DeviceLine(picture: ListTV(face: store.listFace(of: d))) { DeviceWords(device: d, all: store.devices) }
-                    Image(systemName: "checkmark").font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.blue)
-                        .opacity(on ? 1 : 0).frame(width: DeviceLineMetrics.check).accessibilityHidden(true)
+                    if !large { check(on) }
                 }
                 .frame(minHeight: 104)
                 .contentShape(Rectangle())
@@ -90,19 +89,39 @@ struct DevicesView: View {
             .buttonStyle(PressShrink())
             .accessibilityValue(on ? store.spokenState ?? "" : "")
             .accessibilityAddTraits(on ? .isSelected : [])
-            Menu {
-                Button(T("devices.rename"), systemImage: "pencil") { newName = d.name; renaming = d }
-                if d.brand.pairing != .none {
-                    Button(T("devices.repair"), systemImage: "arrow.triangle.2.circlepath") { connector.repair(d) }
-                }
-                Button(T("devices.remove"), systemImage: "trash", role: .destructive) { remove(d) }
-            } label: {
-                Image(systemName: "ellipsis").font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .accessibilityLabel(T("devices.actions") + ", " + d.name)
-            .padding(.trailing, DeviceLineMetrics.edge)
+            if !large { menu(d).padding(.trailing, DeviceLineMetrics.edge) }
         }
+        // Größte Schrift: Haken und Punkte stehen neben dem Fernseher, die Wörter haben die ganze Breite.
+        .overlay(alignment: .topTrailing) {
+            if large {
+                HStack(spacing: 4) { check(on); menu(d) }
+                    .frame(height: ListTV.size.height).padding(.top, DeviceLineMetrics.largeEdge).padding(.trailing, DeviceLineMetrics.edge)
+            }
+        }
+    }
+
+    private func check(_ on: Bool) -> some View {
+        Image(systemName: "checkmark").font(.system(size: size.isAccessibilitySize ? 22 : 16, weight: .bold)).foregroundStyle(Palette.blue)
+            .opacity(on ? 1 : 0).frame(width: DeviceLineMetrics.check).allowsHitTesting(false).accessibilityHidden(true)
+    }
+
+    private func menu(_ d: TVDevice) -> some View {
+        Menu {
+            // Größte Schrift: In der Zeile ist für die Modellnummer kein Platz.
+            if size.isAccessibilitySize && !d.model.isEmpty { Section(d.model) { actions(d) } } else { actions(d) }
+        } label: {
+            Image(systemName: "ellipsis").font(.system(size: size.isAccessibilitySize ? 24 : 20, weight: .semibold)).foregroundStyle(Palette.ink)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .accessibilityLabel(T("devices.actions") + ", " + d.name)
+    }
+
+    @ViewBuilder private func actions(_ d: TVDevice) -> some View {
+        Button(T("devices.rename"), systemImage: "pencil") { newName = d.name; renaming = d }
+        if d.brand.pairing != .none {
+            Button(T("devices.repair"), systemImage: "arrow.triangle.2.circlepath") { connector.repair(d) }
+        }
+        Button(T("devices.remove"), systemImage: "trash", role: .destructive) { remove(d) }
     }
 
     private func remove(_ d: TVDevice) {

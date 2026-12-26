@@ -113,13 +113,16 @@ struct AddTV: View {
 enum DeviceLineMetrics {
     static let edge: CGFloat = 10
     static let check: CGFloat = 22
+    /// Größte Schrift: So weit bleibt alles vom Rand der Karte.
+    static let largeEdge: CGFloat = 20
     static var lead: CGFloat { Screen.isNarrow ? 14 : 20 }
     static var gap: CGFloat { Screen.isNarrow ? 12 : 16 }
 
-    /// Breite für Name und Angaben. `large`: Der Fernseher steht darüber.
+    /// Breite für Name und Angaben. `large`: Der Fernseher steht darüber, Haken und Punkte neben ihm.
     static func room(_ screen: CGFloat, narrow: Bool, large: Bool) -> CGFloat {
+        if large { return screen - 32 - 2 * largeEdge }
         let lead: CGFloat = narrow ? 14 : 20, gap: CGFloat = narrow ? 12 : 16
-        return screen - 32 - lead - (large ? 0 : ListTV.size.width + gap) - check - 44 - edge
+        return screen - 32 - lead - ListTV.size.width - gap - check - 44 - edge
     }
 }
 
@@ -139,7 +142,8 @@ struct DeviceLine<Picture: View, Words: View>: View {
             words().multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, DeviceLineMetrics.lead).padding(.vertical, large ? 10 : 14)
+        .padding(.leading, large ? DeviceLineMetrics.largeEdge : DeviceLineMetrics.lead).padding(.trailing, large ? DeviceLineMetrics.largeEdge : 0)
+        .padding(.vertical, large ? DeviceLineMetrics.largeEdge : 14)
     }
 }
 
@@ -152,10 +156,17 @@ struct DeviceWords: View {
     var body: some View {
         let large = size.isAccessibilitySize, room = DeviceLineMetrics.room(Screen.size.width, narrow: Screen.isNarrow, large: large)
         let name = Fit.size(device.name.split(separator: " ").map(String.init), in: room, StyleFont.namePoints, least: 0.6)
-        let look = DetailLines.fit(all.map(\.details), in: room, StyleFont.points(15), large: large)
         VStack(alignment: .leading, spacing: 4) {
-            Text(device.name).font(.system(size: name, weight: .semibold)).foregroundStyle(Palette.ink)
-            Text(look.split.text(device.details)).font(.system(size: look.size)).foregroundStyle(Palette.sub)
+            // Höchstens drei Zeilen je Gerät, wenn die Schrift groß ist.
+            Text(device.name).font(.system(size: name, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(large ? 2 : nil)
+            if large {
+                let lines = all.map { dotted($0.brief, large: false) }
+                Text(dotted(device.brief, large: false)).font(.system(size: Fit.size(lines, in: room, min(StyleFont.points(15), 30), least: 0.5, weight: .regular)))
+                    .foregroundStyle(Palette.sub).lineLimit(1)
+            } else {
+                let look = DetailLines.fit(all.map(\.details), in: room, StyleFont.points(15))
+                Text(look.split.text(device.details)).font(.system(size: look.size)).foregroundStyle(Palette.sub)
+            }
         }
     }
 }
@@ -175,8 +186,8 @@ enum DetailLines {
         }
     }
 
-    static func fit(_ all: [[String]], in room: CGFloat, _ size: CGFloat, large: Bool) -> (split: Split, size: CGFloat) {
-        for split in large ? [] : [Split.one, .brandFirst] {
+    static func fit(_ all: [[String]], in room: CGFloat, _ size: CGFloat) -> (split: Split, size: CGFloat) {
+        for split in [Split.one, .brandFirst] {
             let lines = all.flatMap { split.text($0).components(separatedBy: "\n") }
             let fits = Fit.size(lines, in: room, size, least: 0.1, weight: .regular)
             if fits >= size * 0.92 { return (split, fits) }

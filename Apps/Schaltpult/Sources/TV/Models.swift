@@ -112,6 +112,8 @@ struct TVDevice: Codable, Identifiable, Hashable {
 
     /// Marke, Modell, Baujahr.
     var details: [String] { [brand.name, model, year.map(String.init) ?? ""].filter { !$0.isEmpty } }
+    /// Größte Schrift: ohne die Modellnummer, sie steht dann im Menü.
+    var brief: [String] { [brand.name, year.map(String.init) ?? ""].filter { !$0.isEmpty } }
 }
 
 /// Fehler beim Steuern, immer mit Klartext-Schritt (SOLL V2).

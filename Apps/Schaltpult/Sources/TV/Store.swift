@@ -108,6 +108,7 @@ final class TVStore {
             PairingStore.remove(for: d)
             defaults.removeObject(forKey: Self.lastAppKey(d))
             defaults.removeObject(forKey: Self.appOrderKey(d))
+            StationRight.forget(d, defaults)
         }
         clients[id]?.disconnect(); clients[id] = nil; powers[id] = nil; tookKey[id] = nil; wentOff.remove(id); unsure.remove(id)
         devices.removeAll { $0.id == id }
@@ -264,7 +265,8 @@ final class TVStore {
     @ObservationIgnored private var spoken: Task<Void, Never>?
 
     /// `saying`: was VoiceOver ansagt, wenn es nicht „… gesendet“ ist.
-    func show(_ e: Echo, _ color: Tint? = nil, saying: String? = nil) {
+    /// `lasting`: wie lange, wenn nicht wie üblich.
+    func show(_ e: Echo, _ color: Tint? = nil, saying: String? = nil, lasting: Double? = nil) {
         echo = e
         tint = color
         echoes += 1
@@ -276,6 +278,7 @@ final class TVStore {
         var seconds = 1.2
         if case .text(let s) = e, s.allSatisfy(\.isNumber) { seconds = 2 }
         if case .station = e { seconds = 1.8 }
+        if let lasting { seconds = lasting }
         fade = Task {
             try? await Task.sleep(for: .seconds(seconds))
             if !Task.isCancelled { echo = nil }
@@ -319,6 +322,9 @@ final class TVStore {
     /// `again`: Wiederholung beim Festhalten.
     func press(_ key: TVKey, saying: String? = nil, again: Bool = false, now: Date = Date()) {
         guard let d = current else { lastError = .noTV; return }
+        // Zählt ab dem Druck, nicht ab dem Senden.
+        let zaps = key == .channelUp || key == .channelDown, isQuick = zaps && now.timeIntervalSince(zapped) < zapRush
+        if zaps { zapped = now }
         // Das Loslassen kam nicht an, weil die App in den Hintergrund ging.
         if again && isPaused { return }
         // Festhalten bei langsamem Fernseher: nicht aufstauen, sonst läuft die Lautstärke nach dem Loslassen weiter.
@@ -384,7 +390,7 @@ final class TVStore {
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
                 // Vielleicht hat ihm der Router nur eine neue Adresse gegeben. Läuft daneben, die nächste Taste wartet nicht darauf.
                 if gone { Task {
-                    let answer = await access.ask()
+                    let answer = await access.ask(.device(d))
                     // „Ist er ganz aus …“ nur, wenn es nicht an iOS liegt; das sagt sonst das Pult.
                     if key == .power && answer != .denied && d.id == current?.id { report(.powerOff, on: d) }
                     await lookAgain(d)
@@ -424,44 +430,62 @@ final class TVStore {
                 await refreshVolume()
                 if d.id == current?.id { show(volume.map { Echo.volume($0) } ?? Echo.text(d.brand.word(key)), .tone) }
             } else {
-                show(Self.mirror(of: key, brand: d.brand, now: echo), key.tint)
-                if key == .channelUp || key == .channelDown { follow(d, up: key == .channelUp) }
+                // „Sender vor“ steht, bis der Fernseher den neuen Namen sicher genannt hat.
+                show(Self.mirror(of: key, brand: d.brand, now: echo), key.tint, lasting: zaps && d.brand.tellsStation ? 2.2 : nil)
+                if zaps { follow(d, up: key == .channelUp, isQuick: isQuick) }
             }
         }
         running[me] = task
         queue = task
     }
 
-    /// Laufender Sender, wie der Fernseher ihn zuletzt nannte. nil: unbekannt, oder seitdem kann er gewechselt haben.
-    @ObservationIgnored private(set) var station: String?
+    /// Laufender Sender, wie der Fernseher ihn zuletzt nannte. nil: unbekannt, oder seitdem kann er gewechselt haben. Nach einer halben Minute
+    /// gilt er nicht mehr: Vielleicht hat jemand mit der alten Fernbedienung umgeschaltet.
+    var station: String? { named.flatMap { Date().timeIntervalSince($0.at) < stationLife ? $0.name : nil } }
+    @ObservationIgnored private var named: (name: String, at: Date)?
+    /// Der Sender vor dem letzten Umschalten.
+    @ObservationIgnored private var left: String?
     @ObservationIgnored private var zap: Task<Void, Never>?
-    /// Nach dem Umschalten braucht der Fernseher einen Moment, bis er den neuen Sender nennt; nur Tests setzen einen anderen Wert ein.
+    @ObservationIgnored private var zapped = Date.distantPast
+    /// Nach dem Umschalten braucht der Fernseher einen Moment, bis er den neuen Sender nennt; nur Tests setzen andere Werte ein.
     @ObservationIgnored var zapPause: Double = 0.45
+    /// Dichter als das wird durchgeschaltet: Welchen der Sender er gerade nennt, ist dann nicht sicher.
+    @ObservationIgnored var zapRush: Double = 2.5
+    @ObservationIgnored var stationLife: Double = 30
 
-    private func loseStation() { zap?.cancel(); station = nil }
+    private func keep(station name: String?) { named = name.map { ($0, Date()) } }
+    private func loseStation() { zap?.cancel(); named = nil; left = nil }
 
-    /// Umgeschaltet: nachfragen, bis er einen anderen Sender nennt als vorher, und nur dann beide zeigen. Schweigt er, bleibt es bei „Sender vor“.
-    private func follow(_ d: TVDevice, up: Bool) {
+    /// Umgeschaltet: viermal nachfragen. Beide Namen erscheinen erst, wenn er den neuen zweimal hintereinander nennt; kommt danach noch ein
+    /// anderer, wird es berichtigt. Schweigt er, bleibt es bei „Sender vor“, ebenso beim schnellen Durchschalten.
+    private func follow(_ d: TVDevice, up: Bool, isQuick: Bool) {
         zap?.cancel()
         guard d.brand.tellsStation, !ShotArgs.isActive else { return }
-        let old = station, shown = echoes
+        let old = station ?? (isQuick ? left : nil)
+        left = old
+        named = nil
+        let first = echoes
         zap = Task {
-            var last: String?
+            var heard: [String] = [], shown = first
             for _ in 0..<4 {
                 try? await Task.sleep(for: .seconds(zapPause))
                 guard !Task.isCancelled, !isPaused, isLit else { return }
                 // Es wird noch gedrückt: Tasten gehen vor.
                 guard pending == 0 else { continue }
                 guard let now = await askStation(d), !Task.isCancelled, d.id == current?.id else { return }
-                last = now
-                guard let old, now != old else { continue }
-                station = now
-                // Inzwischen antwortet er auf eine andere Taste: nur merken.
-                if echoes == shown { show(.station(from: old, to: now, up: up), .channel, saying: now) }
-                return
+                let before = heard.last
+                heard.append(now)
+                guard before == now else { named = nil; continue }
+                // Was er selbst eben noch nannte, geht dem Gemerkten vor.
+                let from = heard.last(where: { $0 != now }) ?? old
+                // Immer noch der alte: Vielleicht braucht er länger. Bleibt es dabei, ist der neue unbekannt.
+                guard from != now else { continue }
+                keep(station: now)
+                if let from, !isQuick, echoes == shown, echo != .station(from: from, to: now, up: up) {
+                    show(.station(from: from, to: now, up: up), .channel, saying: now)
+                    shown = echoes
+                }
             }
-            // Vorher war keiner bekannt: für das nächste Mal merken.
-            if old == nil { station = last }
         }
     }
 
@@ -632,7 +656,7 @@ final class TVStore {
         do {
             try await work()
             lastError = nil
-            if d.brand != .demo { access.opened() }
+            if d.brand != .demo { access.opened(d.host) }
             if d.id == current?.id { reachable = true; unpaired = false; note = nil }
             return nil
         } catch {
@@ -656,9 +680,9 @@ final class TVStore {
             let open = await isOpen(d)
             guard d.id == current?.id else { return }
             reachable = open
-            if open { access.opened() } else {
+            if open { access.opened(d.host) } else {
                 // Liegt es an iOS? Eben erst erlaubt: gleich noch einmal fragen.
-                if await access.ask() == .freed {
+                if await access.ask(.device(d)) == .freed {
                     let again = await isOpen(d)
                     guard d.id == current?.id else { return }
                     reachable = again
@@ -685,7 +709,7 @@ final class TVStore {
             await refreshVolume()
             guard now.brand.tellsStation, now.id == current?.id, isLit, !ShotArgs.isActive else { return }
             let name = try? await client(for: now).station()
-            if now.id == current?.id && !isPaused { station = name }
+            if now.id == current?.id && !isPaused { keep(station: name) }
         }
         queue = task
         await task.value
@@ -800,7 +824,7 @@ final class TVStore {
         // Vor der Nachfrage merken: Ohne Verbindung wird „aus“ gleich vergessen.
         if power(of: d).isOff { unsure.insert(d.id) }
         var start = Date(), open = await isOpen(d)
-        if open { access.opened() } else if await access.ask() == .freed {
+        if open { access.opened(d.host) } else if await access.ask(.device(d)) == .freed {
             start = Date()
             open = await isOpen(d)
         }

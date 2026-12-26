@@ -61,7 +61,7 @@ struct SearchView: View {
         switch phase {
         case .searching: AccessibilityNotification.Announcement(T("a11y.searching")).post()
         case .found: AccessibilityNotification.Announcement(T("devices.found")).post()
-        case .nothing: AccessibilityNotification.Announcement(connector.isBlocked ? T(store.access.key(or: "devices.none")) : ended).post()
+        case .nothing: AccessibilityNotification.Announcement(connector.isBlocked ? T(store.access.key(or: "devices.none")) : ended + (connector.hintsAccess ? ". " + T("search.hint") : "")).post()
         case .idle: break
         }
     }
@@ -87,23 +87,37 @@ struct SearchView: View {
                 SearchAgainRow(symbol: "arrow.clockwise") { connector.search() }
             }
             .padding(.top, look.tight ? 14 : 24)
-        case .nothing:
-            picture(look, still: true)
-            let reason = T(connector.isBlocked ? store.access.key(or: "devices.none") : "devices.none")
-            // Größte Schrift: Der Satz ist lang, der Knopf steht darum über ihm und bleibt ohne Rollen zu sehen.
-            headline(ended, connector.isBlocked && look.large ? nil : reason, 17, look)
-            if connector.isBlocked {
-                SettingsButton { connector.mayTap() }.padding(.top, look.tight ? 16 : 24)
-                if look.large {
-                    Text(reason).font(StyleFont.text(17, .medium)).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true).padding(.vertical, 24)
-                }
-                TextButton(title: T("devices.search.again"), action: again).padding(.bottom, 8)
-            } else {
-                MainButton(title: T("devices.search.again"), action: again).padding(.top, look.tight ? 16 : 24).padding(.bottom, 8)
-            }
+        case .nothing: nothing
         }
     }
+
+    /// Nichts gefunden. Fehlt die Erlaubnis sicher, führt der Hauptknopf in die Einstellungen; ist sie nur nicht bewiesen, steht der Weg
+    /// dorthin unter „Nochmal suchen“.
+    @ViewBuilder private var nothing: some View {
+        let large = textSize.isAccessibilitySize, blocked = connector.isBlocked, hints = connector.hintsAccess
+        let look = SearchMetrics(height: Screen.size.height, large: large, hints: hints)
+        // Auf 320 pt und bei größter Schrift geht der Text dem Bild vor.
+        if (large && (blocked || hints)) || (hints && Screen.isNarrow) { Color.clear.frame(height: 4) } else { picture(look, still: true) }
+        if blocked && large {
+            headline(ended, nil, 17, look)
+            Text(T(store.access.verdict == .denied ? "search.access.how" : "search.hint")).font(.system(size: Self.howPoints(narrow: Screen.isNarrow), weight: .medium))
+                .foregroundStyle(Palette.ink).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+        } else { headline(ended, T(blocked ? store.access.key(or: "devices.none") : "devices.none"), 17, look) }
+        if blocked {
+            SettingsButton { connector.mayTap() }.padding(.top, look.tight ? 16 : 24)
+            TextButton(title: T("devices.search.again"), action: again).padding(.bottom, 8)
+        } else {
+            MainButton(title: T("devices.search.again"), action: again).padding(.top, look.tight ? 16 : 24).padding(.bottom, 8)
+        }
+        if hints {
+            Text(T("search.hint")).font(StyleFont.text(15, .medium)).foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, large ? 24 : 8)
+            SettingsButton(quiet: true) { connector.leavesForSettings() }
+        }
+    }
+
+    /// Größte Schrift: So steht die ganze Anleitung samt Knopf auch auf 320 × 568 ohne Rollen da.
+    static func howPoints(narrow: Bool) -> CGFloat { narrow ? 24 : 32 }
 
     private func again() { if connector.mayTap() { connector.search() } }
 
@@ -138,15 +152,16 @@ struct SearchMetrics: Equatable {
     /// Bis zum Titel; die Beinchen des Fernsehers ragen hinein.
     let below: CGFloat
 
-    init(height: CGFloat, large: Bool) {
+    /// `hints`: Unter dem Knopf steht noch der Hinweis auf die Erlaubnis; das Bild macht ihm Platz.
+    init(height: CGFloat, large: Bool, hints: Bool = false) {
         self.large = large
         tight = height < 600 && !large
         if large {
             tv = CGSize(width: 96, height: 59); above = 4; below = 20
-        } else if height < 600 {
+        } else if height < (hints ? 750 : 600) {
             tv = CGSize(width: 112, height: 70); above = 8; below = 24
-        } else if height < 800 {
-            tv = CGSize(width: 190, height: 116); above = 14; below = 38
+        } else if height < 800 || hints {
+            tv = CGSize(width: 190, height: 116); above = height < 800 ? 14 : 32; below = 38
         } else {
             // Auf hohen Geräten rückt der Fernseher mit zur Mitte, statt darunter eine Lücke zu lassen.
             tv = CGSize(width: 262, height: 160); above = max(20, 48 + (height - 852) / 2); below = 56

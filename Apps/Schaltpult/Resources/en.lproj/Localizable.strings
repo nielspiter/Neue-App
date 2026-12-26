@@ -78,7 +78,6 @@
 "key.up" = "Up";
 "key.volDown" = "Volume down";
 "key.volUp" = "Volume up";
-"label.demo" = "Sample result – reading is not set up yet.";
 "label.find" = "Find the TV on Wi-Fi";
 "label.privacy" = "The photo is sent, plus language, country and a random ID. We do not store it; the AI service may keep it briefly.";
 "label.retake.closer" = "Closer, once more";
@@ -111,7 +110,6 @@
 "tab.apps" = "Apps";
 "tab.devices" = "TVs";
 "tab.me" = "Me";
-"tab.tafel" = "Big";
 "tafel.editTitle" = "Favourite channel";
 "tafel.louder" = "Louder";
 "tafel.next" = "Channel up";
@@ -203,7 +201,6 @@
 "key.unmute" = "Turn sound on";
 "key.pause" = "Pause";
 "kb.play" = "Play";
-"kb.swipe" = "Swipe";
 "kb.tapOK" = "Tap = OK";
 "tv.silent.sub" = "Not responding.";
 "tv.repair" = "Please pair again";
@@ -232,7 +229,7 @@
 "plus.per.year" = "per year";
 "plus.buy.short" = "Buy";
 "me.free" = "One TV free";
-"me.free.left" = "%1$d of %2$d labels left free";
+"me.free.left" = "%d label photos left free";
 "me.see" = "See Zapuno Full";
 "me.once" = "Bought once, yours to keep";
 "me.year" = "Yearly plan active";
@@ -252,7 +249,7 @@
 "me.delete.confirm" = "Delete everything";
 "me.delete.message" = "TVs, pairings, label results, language and settings will be deleted from this iPhone. Your purchase and the number of free checks used remain.";
 "me.version" = "Version %@";
-"me.demo" = "Photo analysis is not set up yet: you will see a sample.";
+"me.demo" = "Zapuno cannot read photos of labels at the moment.";
 "me.test" = "Test access active";
 "me.test.off" = "End test access";
 "a11y.tv.ready" = "Display, ready";
@@ -309,3 +306,15 @@
 "plus.room.1" = "Lounge";
 "plus.room.2" = "Bedroom";
 "plus.room.3" = "Kitchen";
+"me.free.all" = "%d label photos free";
+"me.free.one" = "1 label photo left free";
+"me.free.none" = "Free photos are used up";
+"search.hint" = "The “Local Network” permission may also be missing.";
+"search.access.how" = "Turn on “Local Network” in Settings.";
+"label.off.title" = "Not possible right now";
+"label.off" = "Zapuno cannot read your photo at the moment. It was not sent.";
+"label.example" = "See an example";
+"label.example.sub" = "This is what a result looks like.";
+"label.ex.1" = "The label says “LG”.";
+"label.ex.2" = "“OLED65C36LC” is fully readable.";
+"label.ex.3" = "C3 in the model name stands for 2023.";

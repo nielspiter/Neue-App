@@ -31,7 +31,7 @@ final class TVLogicTests: XCTestCase {
     }
 
     func testLGRegisterMessageCarriesKey() throws {
-        let s = LGClient.registerMessage(clientKey: "abc")
+        let s = LGClient.registerMessage(clientKey: "abc", station: false)
         let o = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(s.utf8)) as? [String: Any])
         XCTAssertEqual(o["type"] as? String, "register")
         XCTAssertEqual((o["payload"] as? [String: Any])?["client-key"] as? String, "abc")

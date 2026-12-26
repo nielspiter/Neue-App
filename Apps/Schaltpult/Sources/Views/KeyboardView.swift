@@ -41,7 +41,7 @@ struct KeyboardView: View {
         .pageBackground()
     }
 
-    /// So hoch über dem unteren Rand liegt auf dem Pult die Mitte von „Apps, Groß, Tastatur“.
+    /// So hoch über dem unteren Rand liegt auf dem Pult die Mitte von „Apps, Große Tasten, Tastatur“.
     private var rowMiddle: CGFloat {
         let screen = Screen.size
         return screen.height - PultLayout(size: screen, safeTop: 0, large: size.isAccessibilitySize).rowY
@@ -139,20 +139,17 @@ struct KeyboardView: View {
 }
 
 /// Wischen in eine Richtung ist ein Pfeil, Tippen ist OK; die Pfeile am Rand lassen sich auch antippen.
-private struct SwipePad: View {
+struct SwipePad: View {
     @Environment(TVStore.self) private var store
     let size: CGSize
     let large: Bool
 
     var body: some View {
-        let ready = store.isLit, shape = Pillar(side: .left, outer: 54, inner: 22), room = max(40, size.width - 108)
+        let ready = store.isLit, shape = Pillar(side: .left, outer: 54, inner: 22)
         ZStack {
             shape.fill(ready ? Palette.pad : Palette.idle)
-            VStack(spacing: 4) {
-                Text(T("kb.swipe")).font(.system(size: Fit.size([T("kb.swipe")], in: room, large ? 26 : 20, least: 0.5), weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(T("kb.tapOK")).font(.system(size: Fit.size(T("kb.tapOK").split(separator: " ").map(String.init), in: room, large ? 20 : 15, least: 0.7, weight: .medium))).foregroundStyle(Palette.sub)
-            }
-            .multilineTextAlignment(.center).frame(width: room)
+            // Dieselbe Scheibe wie auf dem Pult. Sie fängt keinen Finger ab: Tippen und Wischen gelten auf der ganzen Fläche, auch auf ihr.
+            CoreDisc(word: T("key.ok"), size: Self.disc(size, large: large), base: large ? 34 : 24, off: !ready).allowsHitTesting(false)
             arrow(.up, "chevron.up", 0, -1)
             arrow(.down, "chevron.down", 0, 1)
             arrow(.left, "chevron.left", -1, 0)
@@ -167,12 +164,19 @@ private struct SwipePad: View {
         })
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("kb.pad"))
+        .accessibilityHint(T("kb.tapOK"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { store.press(.ok) }
         .accessibilityAction(named: T("key.up")) { store.press(.up) }
         .accessibilityAction(named: T("key.down")) { store.press(.down) }
         .accessibilityAction(named: T("key.left")) { store.press(.left) }
         .accessibilityAction(named: T("key.right")) { store.press(.right) }
+    }
+
+    /// So groß wie auf dem Pult, mit mindestens 12 pt Luft bis zu den Pfeilen (halbes Zeichen: 8 pt).
+    static func disc(_ size: CGSize, large: Bool) -> CGFloat {
+        let side = size.width / 2 - 38, high = size.height / 2 - KeyboardView.arrowEdge(size.height)
+        return min(large ? 100 : 108, 2 * (min(side, high) - 20))
     }
 
     private func arrow(_ key: TVKey, _ symbol: String, _ dx: CGFloat, _ dy: CGFloat) -> some View {
@@ -192,7 +196,24 @@ private struct SwipePad: View {
 struct KeyColumns {
     let size: CGFloat
     let widths: [CGFloat]
-    static let gap: CGFloat = 6
+    /// So viel Luft bleibt zwischen zwei Wörtern mindestens.
+    static let gap: CGFloat = 10
+
+    /// Welche Tasten nebeneinander stehen: alle in einer Reihe, sonst in zweien (dann die ersten drei oben). Bei größter Schrift gehen
+    /// fast volle Größe, sonst 13 pt vor der einen Reihe.
+    static func rows(_ words: [String], in width: CGFloat, _ base: CGFloat, weight: UIFont.Weight, large: Bool) -> [[Int]] {
+        let all = Array(words.indices)
+        guard words.count > 3, KeyColumns(words, in: width, base, weight: weight).size < (large ? base * 0.9 : 13) else { return [all] }
+        return [Array(all.prefix(3)), Array(all.dropFirst(3))]
+    }
+
+    /// Drei gleich breite Spalten für zwei Reihen.
+    static func thirds(_ words: [String], in width: CGFloat, _ base: CGFloat, weight: UIFont.Weight) -> KeyColumns {
+        let parts = words.flatMap { $0.split(separator: " ").map(String.init) }, one = width / 3
+        return KeyColumns(size: Fit.size(parts, in: one - gap, base, least: 0.5, weight: weight), widths: [one, one, one])
+    }
+
+    private init(size: CGFloat, widths: [CGFloat]) { self.size = size; self.widths = widths }
 
     init(_ words: [String], in width: CGFloat, _ base: CGFloat, weight: UIFont.Weight) {
         let parts = words.map { $0.split(separator: " ").map(String.init) }, one = width / CGFloat(max(1, words.count))
@@ -226,18 +247,26 @@ private struct KeyboardKeys: View {
     var body: some View {
         let list = keys, large = size.isAccessibilitySize
         let words = list.map { store.current?.brand.word($0.0) ?? "" }
-        let weight: UIFont.Weight = large ? .semibold : .medium
-        let row = KeyColumns(words, in: min(Screen.size.width, 440) - 16, large ? 19 : 16, weight: weight)
-        let two = words.indices.contains { Fit.width(words[$0], row.size, weight) > row.widths[$0] - 2 }
+        let weight: UIFont.Weight = large ? .semibold : .medium, base: CGFloat = large ? 19 : 16
+        let width = min(Screen.size.width, 440) - 16, rows = KeyColumns.rows(words, in: width, base, weight: weight, large: large)
+        // Zwei Reihen: alle Spalten gleich breit, die untere steht mittig.
+        let looks = rows.count == 1 ? [KeyColumns(words, in: width, base, weight: weight)] : rows.map { _ in KeyColumns.thirds(words, in: width, base, weight: weight) }
+        VStack(spacing: 4) {
+            ForEach(rows.indices, id: \.self) { r in row(rows[r].map { list[$0] }, rows[r].map { words[$0] }, looks[r], weight, isLast: r == rows.count - 1) }
+        }
+    }
+
+    private func row(_ keys: [(TVKey, String)], _ words: [String], _ look: KeyColumns, _ weight: UIFont.Weight, isLast: Bool) -> some View {
+        let two = words.indices.contains { Fit.width(words[$0], look.size, weight) > look.widths[$0] - 2 }
         // Zeichen und erste Zeile stehen mittig auf der Höhe der unteren Reihe des Pults; eine zweite Zeile braucht Platz darunter.
         let height: CGFloat = two ? 82 : 60, below = max(two && middle >= 50 ? 14 : 4, middle - (height - 32))
-        HStack(alignment: .top, spacing: 0) {
-            ForEach(list.indices, id: \.self) { i in
-                SymbolKey(symbol: list[i].1, word: words[i], wordSize: row.size, symbolSize: 26, bold: large, color: store.isLit ? Palette.ink : Palette.sub, lines: 2, size: CGSize(width: row.widths[i], height: height)) {
-                    store.press(list[i].0)
+        return HStack(alignment: .top, spacing: 0) {
+            ForEach(keys.indices, id: \.self) { i in
+                SymbolKey(symbol: keys[i].1, word: words[i], wordSize: look.size, symbolSize: 26, bold: weight == .semibold, color: store.isLit ? Palette.ink : Palette.sub, lines: 2, size: CGSize(width: look.widths[i], height: height)) {
+                    store.press(keys[i].0)
                 }
             }
         }
-        .padding(.bottom, below)
+        .padding(.bottom, isLast ? below : 0)
     }
 }

@@ -157,10 +157,25 @@ final class MediathekTests: XCTestCase {
 /// Runde 10, 1: Zapuno hat eine eigene Kamera, ausgewertet und gezählt wird weiter im Kern. Der ganze Weg vom Foto bis zum Ergebnis.
 @MainActor
 final class SchildAblaufTests: XCTestCase {
-    /// Zeigt die Seite mit einem schon aufgenommenen Foto. Kein Vermittler: Ausgewertet wird das Beispiel, nichts geht hinaus.
-    private func seite(beispiel: Data?) throws -> (UIWindow, CoreServices) {
+    /// Nachgebauter Dienst: antwortet mit dem mitgelieferten Ergebnis, nichts geht hinaus.
+    private final class Dienst: URLProtocol {
+        static let adresse = URL(string: "https://dienst.invalid")!
+        static var antwort = Data()
+        override class func canInit(with request: URLRequest) -> Bool { request.url?.host == adresse.host }
+        override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+        override func startLoading() {
+            guard let url = request.url, let r = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil) else { return }
+            client?.urlProtocol(self, didReceive: r, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: Self.antwort)
+            client?.urlProtocolDidFinishLoading(self)
+        }
+        override func stopLoading() {}
+    }
+
+    /// Zeigt die Seite mit einem schon aufgenommenen Foto. `dienst`: Adresse der Auswertung; nil: Es gibt keine.
+    private func seite(beispiel: Data?, dienst: URL?) throws -> (UIWindow, CoreServices) {
         var config = AppRecipe.config
-        config.proxy = ProxyConfig(baseURL: nil, sharedSecret: "")
+        config.proxy = ProxyConfig(baseURL: dienst, sharedSecret: "")
         let core = CoreServices(config: config, paywall: AppRecipe.paywall, demoResult: beispiel)
         core.giveAIConsent()
         let store = TVStore(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!), nav = AppNav()
@@ -176,8 +191,11 @@ final class SchildAblaufTests: XCTestCase {
 
     func testFotoWirdAusgewertetUndGezaehlt() async throws {
         let pfad = try XCTUnwrap(Bundle.main.url(forResource: "DemoLabel", withExtension: "json"))
-        let (window, core) = try seite(beispiel: Data(contentsOf: pfad))
-        defer { window.isHidden = true; core.withdrawAIConsent() }
+        Dienst.antwort = Data("{\"result\":".utf8) + (try Data(contentsOf: pfad)) + Data("}".utf8)
+        URLProtocol.registerClass(Dienst.self)
+        let (window, core) = try seite(beispiel: Data(contentsOf: pfad), dienst: Dienst.adresse)
+        XCTAssertFalse(core.analysis.isDemo)
+        defer { window.isHidden = true; core.withdrawAIConsent(); URLProtocol.unregisterClass(Dienst.self) }
         let vorher = core.gate.freeScansLeft
         try XCTSkipIf(vorher == 0, "In diesem Simulator sind die Gratis-Prüfungen schon verbraucht")
         for _ in 0..<200 where core.gate.freeScansLeft == vorher { try await Task.sleep(nanoseconds: 100_000_000) }
@@ -187,10 +205,32 @@ final class SchildAblaufTests: XCTestCase {
     }
 
     func testGescheitertKostetNichts() async throws {
-        let (window, core) = try seite(beispiel: nil)
+        let (window, core) = try seite(beispiel: nil, dienst: nil)
         defer { window.isHidden = true; core.withdrawAIConsent() }
         let vorher = core.gate.freeScansLeft
         try await Task.sleep(nanoseconds: 3_000_000_000)
         XCTAssertEqual(core.gate.freeScansLeft, vorher)
+    }
+
+    /// Runde 13, 3: Ohne Dienst gibt der Kern für jedes Foto das Beispiel zurück. Ein eigenes Foto läuft darum nicht durch ihn: Es wird nichts
+    /// gezählt, und kein fremder Fernseher erscheint als Ergebnis.
+    func testEigenesFotoWirdNieZumBeispiel() async throws {
+        let pfad = try XCTUnwrap(Bundle.main.url(forResource: "DemoLabel", withExtension: "json"))
+        let (window, core) = try seite(beispiel: Data(contentsOf: pfad), dienst: nil)
+        defer { window.isHidden = true; core.withdrawAIConsent() }
+        XCTAssertTrue(core.analysis.isDemo)
+        let vorher = core.gate.freeScansLeft
+        try await Task.sleep(nanoseconds: 4_000_000_000)
+        XCTAssertEqual(core.gate.freeScansLeft, vorher)
+        // Das Beispiel gibt es nur auf Wunsch und mit eigenen Gründen in jeder Sprache.
+        XCTAssertEqual(Guide.LabelResult.example?.model, "OLED65C36LC")
+        for code in AppLang.codes {
+            let b = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
+            for k in ["label.off.title", "label.off", "label.example", "label.example.sub", "me.demo", "devices.demo.name"] + Guide.LabelResult.exampleReasons {
+                let s = b.localizedString(forKey: k, value: "FEHLT", table: nil)
+                XCTAssertNotEqual(s, "FEHLT", "\(code) \(k)")
+                for werkstatt in ["eingerichtet", "set up", "configur", "ingesteld", "skonfigur"] { XCTAssertFalse(s.contains(werkstatt), "\(code) \(k)") }
+            }
+        }
     }
 }

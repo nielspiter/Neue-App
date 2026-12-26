@@ -111,7 +111,8 @@ struct PultLayout: Equatable {
         let top = tv.maxY + 0.1 * tv.height + (small ? 12 : 20)
         return CGRect(x: (width - gap + 14) / 2, y: top, width: gap - 14, height: pillarTop + pillarHeight - top)
     }
-    var rowHeight: CGFloat { large ? 64 : 56 }
+    /// Zeichen und bis zu zwei Zeilen Wort; auf 320 × 568 reicht die Reihe bis an den unteren Rand.
+    var rowHeight: CGFloat { large ? (rowY + 38 > height ? 64 : 76) : 60 }
     static let colorHeight: CGFloat = 44
 }
 

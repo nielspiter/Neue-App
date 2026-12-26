@@ -45,7 +45,7 @@ final class Connector {
     /// Der Mensch hat sie beendet, nicht die Zeit.
     private(set) var wasStopped = false
     /// Ein Durchgang durch das WLAN: meldet jeden Treffer, sobald er da ist, und am Ende alle. Nur Tests setzen andere Werte ein.
-    @ObservationIgnored var scan: (TVBrand?, (FoundTV) async -> Void) async -> [FoundTV] = { await TVFinder.scan(prefer: $0, onFound: $1) }
+    @ObservationIgnored var scan: (TVBrand?, (FoundTV) async -> Void) async -> [FoundTV]
     /// So lange wird ohne Treffer von selbst weitergesucht: Wer den Fernseher erst jetzt einschaltet, wird noch gefunden.
     @ObservationIgnored var patience: Double = 30
     /// Durchgänge beginnen nie dichter hintereinander.
@@ -57,6 +57,10 @@ final class Connector {
     @ObservationIgnored private var gate: Task<Void, Never>?
     /// Die App ging mitten in der Suche nach hinten: Zurück beginnt sie von vorn.
     @ObservationIgnored private var isHeld = false
+    /// Nichts gefunden, und kein Gerät im WLAN hat bewiesen, dass iOS Zapuno hineinlässt.
+    private(set) var lacksProof = false
+    /// Der Hinweis auf die Erlaubnis hat in die Einstellungen geführt: Zurück beginnt die Suche von selbst.
+    @ObservationIgnored private var isAway = false
     /// Wann „Abbrechen“ und „Nochmal suchen“ zuletzt die Plätze getauscht haben.
     @ObservationIgnored private var turned = Date.distantPast
 
@@ -64,6 +68,8 @@ final class Connector {
         self.store = store
         self.nav = nav
         self.hasAccess = hasAccess
+        let lines = store.access.lines
+        scan = { await TVFinder.scan(prefer: $0, lines: lines, onFound: $1) }
     }
 
     // MARK: Suchen
@@ -72,8 +78,9 @@ final class Connector {
     func search() {
         halt()
         turned = Date()
-        phase = .searching; found = []; refound = nil; wasStopped = false
-        if ShotArgs.isActive { (phase, found) = ShotArgs.search; wasStopped = ShotArgs.has("stopped"); return }
+        phase = .searching; found = []; refound = nil; wasStopped = false; lacksProof = false
+        if ShotArgs.isActive { (phase, found) = ShotArgs.search; wasStopped = ShotArgs.has("stopped"); lacksProof = ShotArgs.has("noproof"); return }
+        store.access.beginSearch()
         isSearching = true
         since = Date()
         searching = Task {
@@ -92,7 +99,7 @@ final class Connector {
         }
         gate = Task {
             // Abgelehnt: Dann findet kein Durchgang etwas, und die Seite sagt gleich, warum.
-            if await store.access.ask() == .denied, !Task.isCancelled, phase == .searching { close() }
+            if await store.access.ask(.search) == .denied, !Task.isCancelled, phase == .searching { close() }
         }
         ending = Task {
             try? await Task.sleep(for: .seconds(patience))
@@ -110,6 +117,16 @@ final class Connector {
     /// Findet die Suche nichts, weil iOS es (vielleicht) nicht erlaubt?
     var isBlocked: Bool { phase == .nothing && !wasStopped && store.access.isClosed }
 
+    /// Könnte es an der Erlaubnis liegen, obwohl iOS nichts davon gemeldet hat? Dann steht das unter „Nichts gefunden“ dabei.
+    var hintsAccess: Bool { phase == .nothing && !wasStopped && !store.access.isClosed && lacksProof }
+
+    /// „Einstellungen öffnen“ unter diesem Hinweis. `false`: Der Tipp zählt nicht.
+    func leavesForSettings() -> Bool {
+        guard mayTap() else { return false }
+        isAway = true
+        return true
+    }
+
     /// „Abbrechen“ und „Nochmal suchen“ liegen übereinander: Der zweite Tipp eines Doppeltipps höbe den ersten wieder auf.
     func mayTap(now: Date = Date()) -> Bool { now.timeIntervalSince(turned) >= 0.6 }
 
@@ -124,8 +141,17 @@ final class Connector {
     /// geht es von selbst weiter.
     func resume() async {
         if isHeld { search(); return }
+        if isAway {
+            isAway = false
+            if hintsAccess && step == nil { search(); return }
+        }
         guard store.access.isClosed, !ShotArgs.isActive else { return }
-        await store.access.ask()
+        let target: LocalAccess.Target = switch step {
+        case .failed(let tv, _): .found(tv)
+        case .address: blockedAddress.map { LocalAccess.Target.address($0) } ?? .neighbours
+        default: .neighbours
+        }
+        await store.access.ask(target)
         guard !store.access.isClosed else { return }
         switch step {
         case .failed(let tv, .notReachable): start(tv)
@@ -150,6 +176,8 @@ final class Connector {
     private func close() {
         halt()
         turned = Date()
+        // Ohne WLAN liegt es daran.
+        lacksProof = onWifi() && !store.access.isProven
         if phase != .found { phase = .nothing }
     }
 
@@ -230,7 +258,7 @@ final class Connector {
     /// Er antwortet nicht: Vielleicht lässt iOS Zapuno gar nicht ins lokale Netzwerk. Eben erst erlaubt: gleich noch einmal.
     private func giveUp(_ tv: FoundTV, _ e: TVError) async {
         if e == .notReachable {
-            let answer = await store.access.ask()
+            let answer = await store.access.ask(.found(tv))
             guard !Task.isCancelled else { return }
             if answer == .freed { start(tv); return }
         }
@@ -312,7 +340,7 @@ final class Connector {
         isChecking = true
         run {
             var tv = await self.identify(address)
-            if tv == nil, await self.store.access.ask() == .freed { tv = await self.identify(address) }
+            if tv == nil, await self.store.access.ask(.address(address)) == .freed { tv = await self.identify(address) }
             self.isChecking = false
             guard !Task.isCancelled else { return }
             if let tv { self.add(tv); return }

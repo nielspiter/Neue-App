@@ -23,8 +23,9 @@ private final class Leitung: AccessLine {
 
 @MainActor
 private func richte(_ a: LocalAccess, _ lage: Lage, wlan: Bool = true) {
-    a.neighbour = { wlan ? "192.0.2.254" : nil }
-    a.dial = { _ in lage.gewaehlt += 1; return Leitung(lage) }
+    a.home = { wlan ? HomeNet(own: "192.0.2.50") : nil }
+    a.dial = { _, _ in lage.gewaehlt += 1; return Leitung(lage) }
+    a.watch = { lage.gewaehlt += 1; return Leitung(lage) }
     a.isInFront = { lage.jetzt.1 }
     a.rest = { lage.schritt += 1; try? await Task.sleep(nanoseconds: 1_000_000) }
 }
@@ -48,6 +49,7 @@ private final class Geraet: TVClient, @unchecked Sendable {
 }
 
 private final class Zahl: @unchecked Sendable { var n = 0 }
+private final class Rufe: @unchecked Sendable { var hosts: [String] = [] }
 private func eigene() -> UserDefaults { UserDefaults(suiteName: "test-\(UUID().uuidString)")! }
 
 private func warte(_ bedingung: @escaping () async -> Bool, file: StaticString = #filePath, line: UInt = #line) async throws {
@@ -75,20 +77,119 @@ final class ErlaubnisTests: XCTestCase {
             ("erlaubt, aber der Fernseher ist aus", mal(1, still), .open, .open),
             ("mal so, mal so", Array(repeating: mal(3, zu) + mal(3, still), count: 20).flatMap { $0 }, .maybe, .maybe)
         ]
-        for (was, folge, antwort, danach) in zeilen {
-            let a = LocalAccess()
+        // Dieselben Fälle am Fernseher selbst, an einem Fernseher unter .1, an den Leitungen der Suche und an ein paar Nachbarn.
+        let ziele: [LocalAccess.Target] = [.tv(host: "192.0.2.7", port: 8060), .tv(host: "192.0.2.1", port: 8060), .search, .neighbours]
+        for ziel in ziele { for (fall, folge, antwort, danach) in zeilen {
+            let a = LocalAccess(), was = "\(fall) \(ziel)"
             richte(a, Lage(folge))
-            let sagt = await a.ask()
+            let sagt = await a.ask(ziel)
             XCTAssertEqual(sagt, antwort, was)
             XCTAssertEqual(a.verdict, danach, was)
             XCTAssertEqual(a.isClosed, danach != .open, was)
-        }
+            XCTAssertEqual(a.isProven, folge.last?.0 == .through, was)
+        } }
         // Ohne WLAN sagt eine Leitung nichts: Es wird keine geöffnet und nichts behauptet.
         let a = LocalAccess(), lage = Lage(.blocked)
         richte(a, lage, wlan: false)
-        let ohne = await a.ask()
-        XCTAssertEqual(ohne, .open)
+        for ziel in ziele {
+            let ohne = await a.ask(ziel)
+            XCTAssertEqual(ohne, .open)
+        }
         XCTAssertEqual(lage.gewaehlt, 0)
+    }
+
+    /// Eine Welt aus einzelnen Geräten: was die Leitung zu jeder Adresse zeigt; alle übrigen zeigen `rest`.
+    private func welt(_ geraete: [String: LocalAccess.Sight], rest: LocalAccess.Sight, router: Set<String> = []) -> (LocalAccess, () -> [String]) {
+        let a = LocalAccess(), gerufen = Rufe()
+        a.home = { HomeNet(own: "192.0.2.50", exempt: router) }
+        a.dial = { host, _ in gerufen.hosts.append(host); return Leitung(Lage(geraete[host] ?? rest)) }
+        a.isInFront = { true }
+        a.rest = { try? await Task.sleep(nanoseconds: 1_000_000) }
+        return (a, { gerufen.hosts })
+    }
+
+    /// W1: Der Router ist meist auch der DNS-Server und von der Erlaubnis ausgenommen (TN3179). Kommt die Leitung zu ihm durch oder bleibt sie
+    /// stumm, während die Nachbarn gesperrt sind, fehlt die Erlaubnis.
+    func testRouterBeweistNichts() async {
+        let fernseher = LocalAccess.Target.tv(host: "192.0.2.7", port: 3001), alsRouter = LocalAccess.Target.tv(host: "192.0.2.1", port: 3001)
+        for router in [LocalAccess.Sight.through, .pending] {
+            for ziel in [fernseher, alsRouter, .neighbours] {
+                let (a, gerufen) = welt(["192.0.2.1": router], rest: .blocked), sagt = await a.ask(ziel)
+                XCTAssertEqual(sagt, .denied, "Router \(router), gefragt \(ziel)")
+                XCTAssertFalse(a.isProven)
+                XCTAssertTrue(ziel == alsRouter || !gerufen().contains("192.0.2.1"), "der Router wird gar nicht erst gefragt")
+            }
+        }
+        // Nur der Router ist im Netz, die Erlaubnis ist da: nicht abgelehnt, aber auch nicht bewiesen.
+        for ziel in [fernseher, alsRouter, .neighbours] {
+            let (a, _) = welt(["192.0.2.1": .through], rest: .pending), sagt = await a.ask(ziel)
+            XCTAssertEqual(sagt, .open)
+            XCTAssertFalse(a.isProven, "\(ziel)")
+        }
+        // Der Fernseher steht unter .1, ein Nachbar antwortet: bewiesen.
+        let (b, _) = welt([:], rest: .through), sagt = await b.ask(alsRouter)
+        XCTAssertEqual(sagt, .open)
+        XCTAssertTrue(b.isProven)
+        // Ein eigener DNS-Server unter fremder Adresse kommt durch: Eine einzige gesperrte Leitung zählt trotzdem.
+        let (c, _) = welt(["192.0.2.51": .through], rest: .blocked), dns = await c.ask(.neighbours)
+        XCTAssertEqual(dns, .denied)
+        // Gemeint ist immer der Fernseher selbst, mit seinem Anschluss.
+        let (d, gerufen) = welt([:], rest: .pending)
+        await d.ask(fernseher)
+        XCTAssertEqual(gerufen(), ["192.0.2.7"])
+    }
+
+    func testWerDieErlaubnisBeweist() {
+        let netz = HomeNet(own: "192.168.178.23", exempt: ["192.168.178.9"])
+        for (host, ja) in [("192.168.178.40", true), ("192.168.178.1", false), ("192.168.178.254", false), ("192.168.178.9", false), ("192.168.178.23", false), ("192.168.1.40", false), ("localhost", false)] {
+            XCTAssertEqual(netz.proves(host), ja, host)
+        }
+        XCTAssertEqual(netz.sample.count, 6)
+        XCTAssertTrue(netz.sample.allSatisfy(netz.proves))
+        XCTAssertTrue(HomeNet(own: "10.0.0.1").sample.allSatisfy(netz.proves) == false)
+        XCTAssertEqual(Set(HomeNet(own: "10.0.0.2").sample), ["10.0.0.3", "10.0.0.4", "10.0.0.5", "10.0.0.6", "10.0.0.7", "10.0.0.8"])
+        // Antwortet der Fernseher selbst, zählt dieselbe Regel.
+        let a = LocalAccess()
+        a.home = { netz }
+        a.opened("192.168.178.1")
+        XCTAssertFalse(a.isProven)
+        a.opened("192.168.178.40")
+        XCTAssertTrue(a.isProven)
+    }
+
+    /// Die Leitungen der Suche: Sie baut in 6 s zu allen Nachbarn auf, und jede schreibt mit.
+    func testLeitungenDerSuche() async throws {
+        let l = SearchLines(), netz = HomeNet(own: "192.0.2.50")
+        l.begin(netz)
+        XCTAssertEqual(l.sight, .pending)
+        l.note("192.0.2.1", .through)
+        XCTAssertEqual(l.sight, .pending, "der Router")
+        l.note("192.0.2.3", .blocked)
+        l.note("192.0.2.5", .through)
+        XCTAssertEqual(l.sight, .blocked, "ausgenommen, während andere gesperrt sind")
+        XCTAssertFalse(l.isProven)
+        l.note("192.0.2.1", .pending, ended: true)
+        l.note("192.0.2.4", .pending)
+        XCTAssertEqual(l.sight, .blocked)
+        // Erlaubt: Die nächste Leitung geht ohne Sperre zu Ende, eine andere kommt durch.
+        l.note("192.0.2.4", .pending, ended: true)
+        XCTAssertEqual(l.sight, .pending)
+        l.note("192.0.2.5", .through)
+        XCTAssertEqual(l.sight, .through)
+        XCTAssertTrue(l.isProven)
+        // Eine neue Suche vergisst die Lage, nicht den Beweis; eine Sperre widerlegt ihn.
+        l.begin(netz)
+        XCTAssertEqual(l.sight, .pending)
+        XCTAssertTrue(l.isProven)
+        l.note("192.0.2.3", .blocked)
+        XCTAssertFalse(l.isProven)
+        // Eine echte Leitung schreibt mit; unter .1 beweist sie nichts.
+        let tv = try FakeTV(.silent), port = try await tv.start(), m = SearchLines()
+        defer { tv.stop() }
+        m.begin(HomeNet(own: "127.0.0.9"))
+        let offen = await TVFinder.isOpen(host: "127.0.0.1", port: port, timeout: 2, lines: m)
+        XCTAssertTrue(offen)
+        XCTAssertFalse(m.isProven)
     }
 
     /// Zwei Sekunden am Stück, keine Zehntelsekunde früher.
@@ -96,7 +197,7 @@ final class ErlaubnisTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(LocalAccess.hold, 20)
         let a = LocalAccess()
         richte(a, Lage(Array(repeating: (LocalAccess.Sight.blocked, true), count: LocalAccess.hold - 1) + [(.through, true)]))
-        let sagt = await a.ask()
+        let sagt = await a.ask(.search)
         XCTAssertEqual(sagt, .freed)
     }
 
@@ -158,7 +259,42 @@ final class ErlaubnisTests: XCTestCase {
             try await warte { await c.phase == .nothing }
             XCTAssertFalse(c.isBlocked)
             XCTAssertEqual(s.access.key(or: "devices.none"), "devices.none")
+            // Hat kein Gerät geantwortet, ist die Erlaubnis nicht bewiesen: Sie steht als mögliche Ursache dabei.
+            XCTAssertEqual(c.hintsAccess, sicht == .pending)
         }
+        // Ohne WLAN liegt es daran, und wer selbst abbricht, bekommt keinen Rat.
+        let (_, _, ohne) = aufbau(Lage(.pending))
+        ohne.onWifi = { false }
+        ohne.scan = { _, _ in [] }
+        ohne.search()
+        try await warte { await ohne.phase == .nothing }
+        XCTAssertFalse(ohne.hintsAccess)
+        let (_, _, ab) = aufbau(Lage(.pending))
+        ab.scan = { _, _ in [] }
+        ab.search()
+        ab.cancelSearch()
+        XCTAssertFalse(ab.hintsAccess)
+    }
+
+    /// W1: Der Weg in die Einstellungen steht auch da, wenn nichts erkannt wurde. Zurück beginnt die Suche von selbst, sonst nicht.
+    func testHinweisFuehrtInDieEinstellungen() async throws {
+        let (_, _, c) = aufbau(Lage(.pending)), tv = kueche, da = Zahl()
+        c.patience = 0.3
+        c.scan = { _, _ in da.n > 0 ? [tv] : [] }
+        c.search()
+        try await warte { await c.phase == .nothing }
+        XCTAssertTrue(c.hintsAccess)
+        da.n = 1
+        c.pause()
+        await c.resume()
+        XCTAssertEqual(c.phase, .nothing, "nur kurz weg gewesen")
+        XCTAssertFalse(c.leavesForSettings(), "zweiter Tipp eines Doppeltipps")
+        try await Task.sleep(nanoseconds: 700_000_000)
+        XCTAssertTrue(c.leavesForSettings())
+        c.pause()
+        await c.resume()
+        try await warte { await c.phase == .found }
+        XCTAssertFalse(c.hintsAccess)
     }
 
     func testAdresseVonHand() async throws {
@@ -254,7 +390,7 @@ final class ErlaubnisTests: XCTestCase {
         let namen = ["de": "Lokales Netzwerk", "en": "Local Network", "fr": "Réseau local", "es": "Red local", "it": "Rete locale", "pt": "Rede local", "nl": "Lokaal netwerk", "pl": "Sieć lokalna"]
         for code in AppLang.codes {
             let b = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
-            for k in ["err.access", "err.access.maybe"] {
+            for k in ["err.access", "err.access.maybe", "search.hint", "search.access.how"] {
                 let s = b.localizedString(forKey: k, value: "FEHLT", table: nil)
                 XCTAssertTrue(s.contains(try XCTUnwrap(namen[code])), "\(code) \(k): so heißt der Schalter in iOS")
             }
@@ -330,6 +466,7 @@ final class SenderwechselTests: XCTestCase {
         s.search = { _ in [] }
         s.isOpen = { _ in true }
         s.zapPause = 0.05
+        s.zapRush = 0
         s.add(d)
         await s.probe()
         return (s, g)
@@ -375,6 +512,66 @@ final class SenderwechselTests: XCTestCase {
         let (u, _) = await pult(.philips, ["ARD"])
         u.pause()
         XCTAssertNil(u.station)
+    }
+
+    /// W2: Schnell durchgeschaltet: Welchen Sender er gerade nennt, ist nicht sicher. „Sender vor“ bleibt stehen, der letzte wird gemerkt.
+    func testSchnellesZappen() async throws {
+        let (s, g) = await pult(.philips, ["ARD"])
+        s.zapRush = 2.5
+        let start = Date()
+        s.press(.channelUp, now: start)
+        try await warte { await s.echo != nil }
+        g.sender = ["ZDF", "ZDF", "3sat"]
+        s.press(.channelUp, now: start.addingTimeInterval(0.6))
+        try await warte { await s.station == "3sat" }
+        XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)), "„ARD → ZDF“ wäre falsch, es läuft 3sat")
+        XCTAssertNotEqual(s.said, "ZDF")
+        // Danach in Ruhe: wieder mit beiden Namen.
+        g.sender = ["KiKA"]
+        s.press(.channelUp, now: start.addingTimeInterval(9))
+        try await warte { await s.echo == .station(from: "3sat", to: "KiKA", up: true) }
+    }
+
+    /// W2: Ein langsamer Fernseher nennt erst noch den alten Sender. Nennt er bis zuletzt keinen anderen, ist der neue unbekannt.
+    func testLangsamerFernseher() async throws {
+        let (s, _) = await pult(.philips, ["ARD", "ARD", "ARD", "ZDF"])
+        s.press(.channelUp)
+        try await warte { await s.echo == .station(from: "ARD", to: "ZDF", up: true) }
+        let (t, g) = await pult(.philips, ["ARD"])
+        t.press(.channelUp)
+        try await warte { await t.echo != nil }
+        try await Task.sleep(nanoseconds: 600_000_000)
+        XCTAssertNil(t.station, "sonst stünde beim nächsten Druck der Sender davor da")
+        // Ein einzelner Name genügt nicht: Er muss ihn zweimal nennen.
+        g.sender = ["ZDF", "3sat", "KiKA", "arte"]
+        t.press(.channelUp)
+        try await Task.sleep(nanoseconds: 700_000_000)
+        XCTAssertEqual(t.echo, .text(TVBrand.philips.word(.channelUp)))
+        XCTAssertNil(t.station)
+    }
+
+    /// W2: Zwischendurch hat jemand mit der alten Fernbedienung auf RTL geschaltet.
+    func testMitDerAltenFernbedienungUmgeschaltet() async throws {
+        let (s, g) = await pult(.philips, ["ARD"])
+        g.sender = ["RTL", "SAT.1"]
+        s.press(.channelUp)
+        try await warte { await s.echo == .station(from: "RTL", to: "SAT.1", up: true) }
+        XCTAssertEqual(s.said, "SAT.1")
+        // Er nennt RTL sogar zweimal, bevor er umschaltet: Das wird berichtigt.
+        let (t, h) = await pult(.philips, ["ARD"])
+        h.sender = ["RTL", "RTL", "SAT.1"]
+        t.press(.channelUp)
+        try await warte { await t.echo == .station(from: "RTL", to: "SAT.1", up: true) }
+        XCTAssertEqual(t.station, "SAT.1")
+        // Nach einer halben Minute gilt der gemerkte Name nicht mehr.
+        XCTAssertEqual(t.stationLife, 30)
+        t.stationLife = 0.05
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertNil(t.station)
+        h.sender = ["VOX"]
+        t.press(.channelUp)
+        try await Task.sleep(nanoseconds: 600_000_000)
+        XCTAssertEqual(t.echo, .text(TVBrand.philips.word(.channelUp)))
     }
 
     /// Eine andere Taste geht vor: Die späte Meldung überdeckt ihre Antwort nicht.
@@ -445,14 +642,34 @@ final class Runde12MasseTests: XCTestCase {
 
     private let schirme: [(CGFloat, CGFloat, CGFloat)] = [(320, 568, 20), (320, 693, 44), (375, 667, 20), (375, 812, 50), (393, 852, 59), (402, 874, 62), (440, 956, 62)]
 
-    /// 3: Auf 320 × 568 stehen in größter Schrift beide Preise ganz da, und darunter ist die erste Zeile des ersten Vorteils zu lesen.
-    func testBeidePreiseUndDerErsteVorteil() {
-        let k = PriceCard(CGSize(width: 320, height: 568), large: true)
-        XCTAssertLessThanOrEqual(1.2 * (k.price + k.period), k.height - 16, "Betrag und Zeitraum passen hinein")
-        // Kreuz, Titel (44 pt), zwei Preise; unten Preiszeile und Knopf mit ihren Rändern.
-        let vorteil = 4 + 44 + 53 + 12 + 2 * k.height + PriceCard.gap(large: true) + 24
-        let fuss: CGFloat = 10 + 41 + 8 + 74 + 4
-        XCTAssertLessThanOrEqual(vorteil + 46, 568 - 20 - fuss - SoftBottom.height)
+    /// 3: In größter Schrift stehen ohne Rollen beide Preise mit Zeitraum und Bedingung („Kein Abo“) da und darunter der ganze erste Vorteil,
+    /// in jeder Sprache und auf jedem iPhone.
+    func testPreiseBedingungenUndDerErsteVorteil() throws {
+        for code in AppLang.codes {
+            let t = try texte(code)
+            for (w, h, top) in schirme {
+                let k = PriceCard(CGSize(width: w, height: h), large: true), was = "\(code) \(w)x\(h)"
+                var hoch: CGFloat = 0
+                for (preis, zeit, satz) in [("19,99 €", "plus.per.once", "plus.once.note"), ("4,99 €", "plus.per.year", "plus.year.note")] {
+                    let note = k.noteLines(t(satz), screen: w), zeitraum = Fit.size([t(zeit)], in: k.room(w), k.period, least: 0.5)
+                    XCTAssertLessThanOrEqual(Fit.width(preis, k.price), k.room(w), was)
+                    XCTAssertGreaterThanOrEqual(note.size, 13.5, was)
+                    for z in note.lines { XCTAssertLessThanOrEqual(Fit.width(z, note.size, .regular), k.room(w) + 0.5, "\(was) „\(z)“") }
+                    let text: CGFloat = k.price + zeitraum + CGFloat(note.lines.count) * note.size
+                    hoch += max(k.height, 16 + 1.2 * text)
+                }
+                let font = UIFont.systemFont(ofSize: k.benefit)
+                let vorteil = (t("plus.b1") as NSString).boundingRect(with: CGSize(width: min(w, 480) - 48 - 32, height: 900), options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
+                // Kreuz und Titel in einer Zeile; unten Preiszeile und Knopf mit ihren Rändern.
+                let luft: CGFloat = 56 + PriceCard.gap(large: true) + PriceCard.below, bis: CGFloat = luft + hoch + vorteil
+                let fuss: CGFloat = 96 + 1.2 * k.total, unten: CGFloat = h > 680 ? 34 : 0
+                let frei: CGFloat = h - top - unten - fuss - SoftBottom.height
+                XCTAssertLessThanOrEqual(bis, frei, was)
+                let titel = Fit.size([t("paywall.headline")], in: FullView.headlineRoom(w), 44, least: 0.5)
+                XCTAssertLessThanOrEqual(Fit.width(t("paywall.headline"), titel), FullView.headlineRoom(w) + 0.5, was)
+                XCTAssertGreaterThanOrEqual(titel, k.benefit, "\(was): der Titel ist größer als der Text")
+            }
+        }
         for (w, h, _) in schirme { for large in [false, true] {
             let k = PriceCard(CGSize(width: w, height: h), large: large)
             XCTAssertGreaterThanOrEqual(k.height / 2, k.radius - 10)
@@ -509,13 +726,18 @@ final class Runde12MasseTests: XCTestCase {
         for code in AppLang.codes {
             let t = try texte(code)
             for reihe in [["key.back", "key.home", "key.mute", "kb.play", "key.pause"], ["key.back", "key.home", "key.mute", "key.play"]] {
-                for w in [CGFloat(304), 359, 377, 424] { for (base, weight) in [(CGFloat(16), UIFont.Weight.medium), (19, .semibold)] {
-                    let worte = reihe.map(t), k = KeyColumns(worte, in: w, base, weight: weight), was = "\(code) \(w) \(base)"
-                    XCTAssertGreaterThanOrEqual(k.size, 13, was)
-                    XCTAssertLessThanOrEqual(k.widths.reduce(0, +), w + 0.5, was)
-                    for (wort, breite) in zip(worte, k.widths) {
-                        XCTAssertGreaterThanOrEqual(breite, 44, was)
-                        for teil in wort.split(separator: " ").map(String.init) { XCTAssertLessThanOrEqual(Fit.width(teil, k.size, weight), breite - 5, "\(was) „\(teil)“") }
+                for w in [CGFloat(304), 359, 377, 424] { for (base, weight, large) in [(CGFloat(16), UIFont.Weight.medium, false), (19, .semibold, true)] {
+                    let worte = reihe.map(t), was = "\(code) \(w) \(base)", rows = KeyColumns.rows(worte, in: w, base, weight: weight, large: large)
+                    XCTAssertEqual(rows.flatMap { $0 }, Array(worte.indices), was)
+                    for row in rows {
+                        let k = rows.count == 1 ? KeyColumns(worte, in: w, base, weight: weight) : KeyColumns.thirds(worte, in: w, base, weight: weight)
+                        XCTAssertGreaterThanOrEqual(k.size, large ? 16.5 : 13, was)
+                        XCTAssertLessThanOrEqual(k.widths.reduce(0, +), w + 0.5, was)
+                        for (i, breite) in zip(row, k.widths) {
+                            XCTAssertGreaterThanOrEqual(breite, 44, was)
+                            // Mindestens 10 pt Luft bis zum nächsten Wort.
+                            for teil in worte[i].split(separator: " ").map(String.init) { XCTAssertLessThanOrEqual(Fit.width(teil, k.size, weight), breite - 9.9, "\(was) „\(teil)“") }
+                        }
                     }
                 } }
             }
@@ -539,5 +761,120 @@ final class Runde12MasseTests: XCTestCase {
                 XCTAssertLessThanOrEqual(Fit.width(t("welcome.hello"), p), w - 2 * HelloTV.pillar(w) - 15.5, code)
             }
         }
+    }
+}
+
+/// Runde 13: größte Schrift, die Scheibe in der Wischfläche und „Große Tasten“, gerechnet in allen Sprachen.
+@MainActor
+final class Runde13MasseTests: XCTestCase {
+    private func texte(_ code: String) throws -> (String) -> String {
+        let b = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
+        return { b.localizedString(forKey: $0, value: "FEHLT", table: nil) }
+    }
+
+    private let schirme: [(CGFloat, CGFloat, CGFloat)] = [(320, 568, 20), (320, 693, 44), (375, 667, 20), (375, 812, 50), (393, 852, 59), (402, 874, 62), (440, 956, 62)]
+
+    private func hoehe(_ s: String, _ breite: CGFloat, _ punkte: CGFloat, _ gewicht: UIFont.Weight) -> CGFloat {
+        (s as NSString).boundingRect(with: CGSize(width: breite, height: 2000), options: [.usesLineFragmentOrigin], attributes: [.font: UIFont.systemFont(ofSize: punkte, weight: gewicht)], context: nil).height
+    }
+
+    /// 6: „Große Tasten“ steht ganz unter seinem Zeichen, wenn nötig in zwei Zeilen, und alle drei Wörter sind gleich groß.
+    func testUntereReiheDesPults() throws {
+        XCTAssertEqual(AppNav.Page.tafel.titleKey, "tafel.title")
+        for code in AppLang.codes {
+            let t = try texte(code)
+            for (w, h, top) in schirme { for large in [false, true] {
+                let l = PultLayout(size: CGSize(width: w, height: h), safeTop: top, large: large), was = "\(code) \(w)x\(h) \(large)"
+                for keys in [["tab.apps", "tafel.title", "key.keyboard"], ["tafel.title", "key.keyboard"], ["key.back", "pult.arrows", "key.home"]] {
+                    let worte = keys.map(t), room = (l.width - 32) / CGFloat(keys.count) - 8
+                    let look = RowWords(worte, in: room, large: large, height: l.rowHeight)
+                    XCTAssertGreaterThanOrEqual(look.size, 13.5, was)
+                    XCTAssertLessThanOrEqual(look.height, l.rowHeight + 0.1, was)
+                    for z in worte.flatMap(look.lines) { XCTAssertLessThanOrEqual(Fit.width(z, look.size, large ? .semibold : .medium), room + 0.5, "\(was) „\(z)“") }
+                    for wort in worte { XCTAssertLessThanOrEqual(look.lines(wort).count, 2, "\(was) „\(wort)“") }
+                }
+            } }
+        }
+    }
+
+    /// 5: Die Scheibe in der Wischfläche ist so groß wie auf dem Pult, wo Platz ist, und berührt nie einen Pfeil.
+    func testScheibeInDerWischflaeche() {
+        for (breite, hoch) in [(CGFloat(190), CGFloat(200)), (190, 330), (223, 380), (250, 520), (250, 600)] { for large in [false, true] {
+            let d = SwipePad.disc(CGSize(width: breite, height: hoch), large: large)
+            XCTAssertGreaterThanOrEqual(d, 60)
+            XCTAssertLessThanOrEqual(d / 2 + 12 + 8, breite / 2 - 38 + 0.01)
+            XCTAssertLessThanOrEqual(d / 2 + 12 + 8, hoch / 2 - KeyboardView.arrowEdge(hoch) + 0.01)
+        } }
+        XCTAssertEqual(SwipePad.disc(CGSize(width: 250, height: 600), large: false), 108)
+        XCTAssertNotEqual(T("kb.tapOK"), "kb.tapOK", "der Hinweis für VoiceOver")
+    }
+
+    /// 4: Größte Schrift: Anleitung und ganzer Knopf stehen ohne Rollen da.
+    func testAnleitungOhneRollen() throws {
+        for code in AppLang.codes {
+            let t = try texte(code)
+            for (w, h, top) in schirme {
+                let platz = min(w, 480) - 48, punkte = SearchView.howPoints(narrow: w < 360)
+                for k in ["search.access.how", "search.hint"] {
+                    for wort in t(k).split(separator: " ").map(String.init) { XCTAssertLessThanOrEqual(Fit.width(wort, punkte, .medium), platz, "\(code) „\(wort)“") }
+                    // Titel bis 40 pt, Satz, Knopf mit höchstens zwei Zeilen zu 37 pt; oben 48 pt Kopfzeile.
+                    let titel: CGFloat = max(hoehe(t("search.access"), platz, 40, .semibold), hoehe(t("devices.none.title"), platz, 40, .semibold))
+                    let satz: CGFloat = hoehe(t(k), platz, punkte, .medium), knopf: CGFloat = 24 + 2 * 45 + 28
+                    let bis: CGFloat = 16 + titel + satz + knopf
+                    XCTAssertLessThanOrEqual(bis, h - top - 48 - SoftBottom.height, "\(code) \(w)x\(h) \(k)")
+                }
+            }
+        }
+    }
+
+    /// 1: Auch mit dem Hinweis auf die Erlaubnis passt „Nichts gefunden“ samt den drei Wegen auf jedes iPhone.
+    func testHinweisPasstAufDenSchirm() throws {
+        for code in AppLang.codes {
+            let t = try texte(code)
+            for (w, h, top) in schirme {
+                let m = SearchMetrics(height: h, large: false, hints: true), platz = min(w, 480) - 48
+                let bild: CGFloat = w < 360 ? 4 : m.above + m.tv.height + m.below
+                let titel: CGFloat = m.tight ? 32 : 39, satz = hoehe(t("devices.none"), platz, 17, .medium), hinweis = hoehe(t("search.hint"), platz, 15, .medium)
+                var zeilen: CGFloat = 12 + SoftBottom.height
+                for k in ["devices.label", "devices.manual", "devices.demo"] { zeilen += max(56, 16 + hoehe(t(k), platz - 66, 17, .medium)) }
+                let kopf: CGFloat = bild + titel + 8 + satz, knopf: CGFloat = (m.tight ? 16 : 24) + 68, rat: CGFloat = 8 + hinweis + 48
+                let bis: CGFloat = kopf + knopf + rat + zeilen
+                XCTAssertLessThanOrEqual(bis, h - top - (h > 680 ? 34 : 0) - 48, "\(code) \(w)x\(h)")
+            }
+        }
+    }
+
+    /// 4: Größte Schrift: Fernseher, Name und eine Zeile Angaben; Marke und Jahr ganz, die Modellnummer im Menü.
+    func testGeraetInHoechstensDreiZeilen() {
+        let d = TVDevice(name: "Wohnzimmer", brand: .lg, host: "192.0.2.1", model: "OLED65C36LC", year: 2023)
+        XCTAssertEqual(d.brief, ["LG", "2023"])
+        XCTAssertEqual(d.details, ["LG", "OLED65C36LC", "2023"], "bei normaler Schrift wie bisher")
+        for (w, narrow) in [(CGFloat(320), true), (375, false), (402, false)] {
+            let room = DeviceLineMetrics.room(w, narrow: narrow, large: true)
+            for zeile in ["Samsung · 2022", "Philips · 2019", "LG · 2023"] { XCTAssertLessThanOrEqual(Fit.width(zeile, 30 * 0.8, .regular), room, "\(zeile) \(w)") }
+            for name in ["Wohnzimmer", "Schlafzimmer"] { XCTAssertLessThanOrEqual(Fit.width(name, narrow ? 26 : 34), room, "\(name) \(w)") }
+        }
+        // Rand, Fernseher mit Füßchen, Abstand, Name, Angaben, Rand.
+        XCTAssertLessThanOrEqual(20 + 48 + 5 + 6 + 1.2 * 34 + 4 + 1.2 * 30 + 20, 190)
+    }
+
+    /// 4 und 6: Im Feld auf „Ich“ ist der Titel die größte Zeile, und die Gratis-Fotos sind ohne Vorwissen zu verstehen.
+    func testFeldAufIch() throws {
+        for narrow in [true, false] {
+            let p = MeView.planPoints(large: true, narrow: narrow)
+            XCTAssertGreaterThan(p.title, p.link)
+            XCTAssertGreaterThan(p.link, p.line)
+        }
+        for code in AppLang.codes {
+            let t = try texte(code), p = MeView.planPoints(large: true, narrow: true), platz: CGFloat = 320 - 32 - 44
+            let titel: CGFloat = hoehe(t("me.free"), platz, p.title, .semibold), zeile: CGFloat = hoehe(String(format: t("me.free.all"), 3), platz, p.line, .medium)
+            let weg: CGFloat = hoehe(t("me.see"), platz, p.link, .semibold)
+            XCTAssertLessThanOrEqual(38 + titel + zeile + weg, 220, code)
+            for k in ["me.free.all", "me.free.left"] { XCTAssertTrue(t(k).contains("%d") && !t(k).contains("$"), "\(code) \(k)") }
+        }
+        XCTAssertEqual(MeView.photosLeft(3, of: 3), T("me.free.all", 3))
+        XCTAssertEqual(MeView.photosLeft(2, of: 3), T("me.free.left", 2))
+        XCTAssertEqual(MeView.photosLeft(1, of: 3), T("me.free.one"))
+        XCTAssertEqual(MeView.photosLeft(0, of: 3), T("me.free.none"))
     }
 }

@@ -16,6 +16,13 @@ enum Guide {
         var reasons: [String]
         var retake: String
 
+        /// Das mitgelieferte Beispiel.
+        static var example: LabelResult? {
+            Bundle.main.url(forResource: "DemoLabel", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+                .flatMap { try? JSONDecoder().decode(LabelResult.self, from: $0) }
+        }
+        static let exampleReasons = ["label.ex.1", "label.ex.2", "label.ex.3"]
+
         /// Marke, die Schaltpult steuern kann (nil = nicht unterstützt).
         var tvBrand: TVBrand? {
             switch platform {

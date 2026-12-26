@@ -360,6 +360,19 @@ final class SamsungClient: TVClient {
     func disconnect() { socket?.close(); socket = nil }
 }
 
+/// Hat sich Zapuno bei diesem LG mit dem Recht gekoppelt, den laufenden Sender zu lesen? Ältere Kopplungen kennen es nicht: Sie melden sich
+/// mit der Liste an, mit der sie zugelassen wurden, sonst fragte er für eine bloße Anzeige noch einmal „Zulassen?“.
+enum StationRight: String {
+    case given
+    /// Er lehnt nur diese Frage ab: nicht mehr stellen. Gekoppelt bleibt er.
+    case refused
+
+    private static func key(_ d: TVDevice) -> String { "schaltpult.lgStation.\(d.id.uuidString)" }
+    static func of(_ d: TVDevice, _ defaults: UserDefaults) -> StationRight? { defaults.string(forKey: key(d)).flatMap { StationRight(rawValue: $0) } }
+    func save(_ d: TVDevice, _ defaults: UserDefaults) { defaults.set(rawValue, forKey: Self.key(d)) }
+    static func forget(_ d: TVDevice, _ defaults: UserDefaults) { defaults.removeObject(forKey: key(d)) }
+}
+
 // MARK: LG webOS (SSAP über WebSocket, client-key nach „Zulassen“)
 
 final class LGClient: TVClient {
@@ -367,14 +380,16 @@ final class LGClient: TVClient {
     private let base: String
     private let secret: (TVDevice) -> String?
     private let line: (URL) -> any TVLine
+    private let defaults: UserDefaults
     private var socket: (any TVLine)?
     private var pointer: (any TVLine)?
     private var counter = 0
 
-    /// `base`, `secret` und `line` nur für Tests (nachgebauter Fernseher, Schlüssel ohne Schlüsselbund, Leitung ohne Netz).
+    /// `base`, `secret`, `line` und `defaults` nur für Tests (nachgebauter Fernseher, Schlüssel ohne Schlüsselbund, Leitung ohne Netz).
     init(device: TVDevice, base: String? = nil, secret: @escaping (TVDevice) -> String? = { PairingStore.secret(for: $0) },
-         line: @escaping (URL) -> any TVLine = { TVSocket(url: $0) }) {
+         line: @escaping (URL) -> any TVLine = { TVSocket(url: $0) }, defaults: UserDefaults = .standard) {
         self.device = device
+        self.defaults = defaults
         self.line = line
         self.secret = secret
         self.base = base ?? "wss://\(device.host):3001"
@@ -385,9 +400,11 @@ final class LGClient: TVClient {
                               "CONTROL_INPUT_TV", "CONTROL_MOUSE_AND_KEYBOARD", "READ_INSTALLED_APPS", "READ_INPUT_DEVICE_LIST",
                               "READ_TV_CHANNEL_LIST", "CONTROL_DISPLAY"]
 
-    static func registerMessage(clientKey: String?) -> String {
+    /// `station`: dazu das Recht, den laufenden Sender zu lesen (`StationRight`).
+    static func registerMessage(clientKey: String?, station: Bool) -> String {
+        let all = permissions + ["READ_POWER_STATE"] + (station ? ["READ_CURRENT_CHANNEL"] : [])
         var payload: [String: Any] = ["forcePairing": false, "pairingType": "PROMPT",
-                                      "manifest": ["manifestVersion": 1, "appVersion": "1.0", "permissions": permissions + ["READ_POWER_STATE", "READ_CURRENT_CHANNEL"],
+                                      "manifest": ["manifestVersion": 1, "appVersion": "1.0", "permissions": all,
                                                    "signed": ["appId": "com.nielspiter.schaltpult", "vendorId": "com.nielspiter",
                                                               "created": "20261214", "localizedAppNames": ["": "Zapuno"],
                                                               "localizedVendorNames": ["": "Zapuno"], "permissions": permissions,
@@ -436,7 +453,7 @@ final class LGClient: TVClient {
         try await ws.start()
         do {
             let known = anew ? nil : secret(device)
-            try await ws.send(Self.registerMessage(clientKey: known))
+            try await ws.send(Self.registerMessage(clientKey: known, station: known == nil || StationRight.of(device, defaults) != nil))
             // Erst „PROMPT“ (Zulassen am Fernseher), dann „registered“ mit client-key oder eine Ablehnung.
             // Fragt er trotz Schlüssel, hat er die Kopplung vergessen: neu koppeln, statt eine Taste 45 s warten zu lassen.
             let m = try await ws.wait(seconds: known == nil ? 45 : 6) {
@@ -445,6 +462,7 @@ final class LGClient: TVClient {
             if m.object["type"] as? String == "response" { throw TVError.needsPairing }
             if m.object["type"] as? String == "error" { throw TVError.denied }
             if let key = m.payload["client-key"] as? String { PairingStore.save(key, for: device) }
+            if known == nil { StationRight.given.save(device, defaults) }
         } catch {
             ws.close()
             throw error
@@ -505,8 +523,14 @@ final class LGClient: TVClient {
     }
 
     func station() async throws -> String? {
-        let p = try await request("ssap://tv/getCurrentChannel", seconds: 1).payload
-        return StationName.of(p["channelName"], number: p["channelNumber"])
+        guard StationRight.of(device, defaults) == .given else { return nil }
+        do {
+            let p = try await request("ssap://tv/getCurrentChannel", seconds: 1).payload
+            return StationName.of(p["channelName"], number: p["channelNumber"])
+        } catch TVError.denied {
+            StationRight.refused.save(device, defaults)
+            return nil
+        }
     }
 
     /// „Active Standby“, „Suspend“ und „Power Off“ heißen aus, ebenso der Weg dorthin („Prepare Active Standby“).

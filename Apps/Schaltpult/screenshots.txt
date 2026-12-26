@@ -18,7 +18,8 @@
 09-zulassen -shotStage 2 -seedDemo YES -shotState allow
 10-code -shotStage 2 -seedDemo YES -shotState code
 11-typenschild-ergebnis -shotStage 2 -seedDemo YES -startPage label -shotScan YES
-# Echter Ablauf mit Foto: „-shotScan NO“ schaltet nichts ein, das Foto-Skript wartet dadurch aber 11 s bis zum Ergebnis.
+# Echter Ablauf mit Foto. Ohne Dienst steht hier, dass die Auswertung nicht möglich ist, nie das Beispiel.
+# „-shotScan NO“ schaltet nichts ein, das Foto-Skript wartet dadurch aber 11 s bis zum Ergebnis.
 11a-typenschild-ganzer-ablauf -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState flow -shotScan NO
 12-pruefung-fehler -shotStage 2 -seedDemo YES -startPage check -shotState bad
 12a-pruefung-ohne-erlaubnis -shotStage 2 -seedDemo YES -startPage check -shotState noaccess
@@ -46,6 +47,7 @@
 25-suche-gefunden -shotStage 2 -shotState found
 25a-suche-gefunden-sucht-weiter -shotStage 2 -shotState found,more
 26-suche-nichts -shotStage 2 -shotState none
+26d-suche-nichts-hinweis -shotStage 2 -shotState none,noproof
 26a-suche-abgebrochen -shotStage 2 -shotState stopped
 26b-suche-ohne-erlaubnis -shotStage 2 -shotState noaccess
 26c-suche-erlaubnis-vermutlich -shotStage 2 -shotState maybeaccess
@@ -101,6 +103,8 @@
 52a-gross-tafel-stumm -shotStage 2 -seedDemo YES -startPage tafel -shotState muted -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 53-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 54-gross-apps -shotStage 2 -seedDemo YES -startPage apps -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+55a-320-geraete-gross -shotStage 2 -seedDemo YES -startPage devices -shotState two -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+55b-gross-typenschild-beispiel -shotStage 2 -seedDemo YES -startPage label -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 55-gross-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 56-gross-suche -shotStage 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 57-gross-tastatur -shotStage 2 -seedDemo YES -startPage keyboard -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -118,6 +122,7 @@
 66a-klein-tafel-stumm -shotStage 2 -seedDemo YES -startPage tafel -shotState muted -shotSmall YES
 66b-klein-tafel-leer -shotStage 2 -seedDemo YES -startPage tafel -shotState empty -shotSmall YES
 67a-klein-suche -shotStage 2 -shotSmall YES
+67b-klein-suche-nichts-hinweis -shotStage 2 -shotState none,noproof -shotSmall YES
 67-klein-suche-nichts -shotStage 2 -shotState none -shotSmall YES
 68-klein-tastatur -shotStage 2 -seedDemo YES -startPage keyboard -shotSmall YES
 68a-klein-apps -shotStage 2 -seedDemo YES -startPage apps -shotSmall YES
@@ -146,6 +151,7 @@
 # Anzeigezoom „Größerer Text“ auf iPhone SE (320 × 568) und mini (320 × 693)
 81-320-pult -shotStage 2 -seedDemo YES -shotState ard -shotFrame 320x568
 81a-320-pult-gross -shotStage 2 -seedDemo YES -shotState ard -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+81c-320-pult-fr -shotStage 2 -seedDemo YES -shotFrame 320x568 -AppleLanguages (fr) -AppleLocale fr_FR
 81b-320-ankunft-30 -shotStage 2 -seedDemo YES -shotState arrive30 -shotFrame 320x568
 82-320-pult-aus -shotStage 2 -seedDemo YES -shotState off -shotFrame 320x568
 82a-320-ziffern-gross -shotStage 2 -seedDemo YES -shotState digits -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -164,15 +170,19 @@
 83c-320-tafel-schloss-angetippt -shotStage 2 -seedDemo YES -startPage tafel -shotState asked -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 84-320-tafel-aus-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState off -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 85c-320-suche-ohne-erlaubnis-gross -shotStage 2 -shotState noaccess -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+85e-320-suche-nichts-hinweis -shotStage 2 -shotState none,noproof -shotFrame 320x568
+85f-320-suche-nichts-hinweis-gross -shotStage 2 -shotState none,noproof -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 85d-320-suche-ohne-erlaubnis -shotStage 2 -shotState noaccess -shotFrame 320x568 -AppleLanguages (pl) -AppleLocale pl_PL
 85-320-suche -shotStage 2 -shotFrame 320x568
 85b-320-suche-nichts-nl -shotStage 2 -shotState none -shotFrame 320x568 -AppleLanguages (nl) -AppleLocale nl_NL
 85a-320-suche-gross -shotStage 2 -shotState found -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+86e-320-tastatur-pt-gross -shotStage 2 -seedDemo YES -startPage keyboard -shotFrame 320x568 -AppleLanguages (pt) -AppleLocale pt_PT -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 86-320-tastatur -shotStage 2 -seedDemo YES -startPage keyboard -shotFrame 320x568
 86c-320-tastatur-gross -shotStage 2 -seedDemo YES -startPage keyboard -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 86d-320-suche-pl -shotStage 2 -shotFrame 320x568 -AppleLanguages (pl) -AppleLocale pl_PL
 86a-320-apps -shotStage 2 -seedDemo YES -startPage apps -shotFrame 320x568
 86b-320-ich-gross -shotStage 2 -seedDemo YES -startPage me -shotFrame 320x568 -AppleLanguages (fr) -AppleLocale fr_FR -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+87a-320-bezahlseite-pl-gross -shotStage 2 -seedDemo YES -startPage full -shotFrame 320x568 -AppleLanguages (pl) -AppleLocale pl_PL -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 87-320-bezahlseite-gross -shotStage 2 -seedDemo YES -startPage full -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 88-320-mini-pult-gross -shotStage 2 -seedDemo YES -shotState ard -shotFrame 320x693 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 89-320-mini-pult-pl -shotStage 2 -seedDemo YES -shotFrame 320x693 -AppleLanguages (pl) -AppleLocale pl_PL

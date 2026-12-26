@@ -78,7 +78,6 @@
 "key.up" = "Góra";
 "key.volDown" = "Ciszej";
 "key.volUp" = "Głośniej";
-"label.demo" = "Przykładowy wynik – odczyt nie jest jeszcze skonfigurowany.";
 "label.find" = "Znajdź telewizor w Wi-Fi";
 "label.privacy" = "Wysyłane są zdjęcie, język, kraj i losowy identyfikator. My go nie zapisujemy; usługa AI może je krótko przechować.";
 "label.retake.closer" = "Bliżej, jeszcze raz";
@@ -111,7 +110,6 @@
 "tab.apps" = "Aplikacje";
 "tab.devices" = "TV";
 "tab.me" = "Profil";
-"tab.tafel" = "Duże";
 "tafel.editTitle" = "Ulubiony kanał";
 "tafel.louder" = "Głośniej";
 "tafel.next" = "Następny kanał";
@@ -203,7 +201,6 @@
 "key.unmute" = "Włącz dźwięk";
 "key.pause" = "Pauza";
 "kb.play" = "Odtwórz";
-"kb.swipe" = "Przesuń";
 "kb.tapOK" = "Dotknij = OK";
 "tv.silent.sub" = "Nie odpowiada.";
 "tv.repair" = "Sparuj ponownie";
@@ -232,7 +229,7 @@
 "plus.per.year" = "rocznie";
 "plus.buy.short" = "Kup";
 "me.free" = "Jeden telewizor gratis";
-"me.free.left" = "Bezpłatne tabliczki: %1$d z %2$d";
+"me.free.left" = "Jeszcze %d zdjęcia tabliczek gratis";
 "me.see" = "Zobacz Zapuno Pełny";
 "me.once" = "Kupione raz, na zawsze";
 "me.year" = "Subskrypcja roczna aktywna";
@@ -252,7 +249,7 @@
 "me.delete.confirm" = "Usuń wszystko";
 "me.delete.message" = "Telewizory, parowania, odczytane naklejki, język i ustawienia zostaną usunięte z tego iPhone’a. Zakup i liczba wykorzystanych bezpłatnych sprawdzeń pozostają.";
 "me.version" = "Wersja %@";
-"me.demo" = "Analiza zdjęć nie jest jeszcze skonfigurowana: pojawi się przykład.";
+"me.demo" = "Zapuno nie może teraz odczytać zdjęć tabliczek.";
 "me.test" = "Dostęp testowy aktywny";
 "me.test.off" = "Zakończ dostęp testowy";
 "a11y.tv.ready" = "Ekran, gotowy";
@@ -309,3 +306,15 @@
 "plus.room.1" = "Salon";
 "plus.room.2" = "Sypialnia";
 "plus.room.3" = "Kuchnia";
+"me.free.all" = "%d zdjęcia tabliczek gratis";
+"me.free.one" = "Jeszcze 1 zdjęcie tabliczki gratis";
+"me.free.none" = "Bezpłatne zdjęcia wykorzystane";
+"search.hint" = "Może brakuje też zgody „Sieć lokalna”.";
+"search.access.how" = "Proszę włączyć „Sieć lokalna” w Ustawieniach.";
+"label.off.title" = "Teraz niemożliwe";
+"label.off" = "Zapuno nie może teraz odczytać tego zdjęcia. Nie zostało wysłane.";
+"label.example" = "Zobacz przykład";
+"label.example.sub" = "Tak wygląda wynik.";
+"label.ex.1" = "Na tabliczce jest napis „LG”.";
+"label.ex.2" = "„OLED65C36LC” jest w pełni czytelne.";
+"label.ex.3" = "C3 w nazwie modelu oznacza rok 2023.";

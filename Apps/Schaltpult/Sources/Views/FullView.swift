@@ -31,19 +31,23 @@ struct FullView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 0) {
                         CloseButton(action: close).padding(.leading, -10)
+                        // Größte Schrift: Der Titel steht neben dem Kreuz, damit darunter alles Wichtige ohne Rollen Platz hat.
+                        if large { Self.headline(StyleFont.titlePoints()) }
                         // Kleines iPhone: neben dem Kreuz, damit beide Preise ohne Rollen zu sehen bleiben.
                         if tight && !narrow { Spacer(minLength: 0); Trio(height: 36) }
                     }
                     if !tight && !large { Trio(height: Trio.height(in: min(Screen.size.width, 480) - 50)).padding(.leading, 1).padding(.top, 6) }
-                    Text(Fit.name(T("paywall.headline"), StyleFont.titlePoints(), in: Screen.size.width - 48)).font(StyleFont.title()).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader).padding(.top, large || tight ? 0 : 14)
+                    if !large {
+                        Text(Fit.name(T("paywall.headline"), StyleFont.titlePoints(), in: Screen.size.width - 48)).font(StyleFont.title()).foregroundStyle(Palette.ink)
+                            .accessibilityAddTraits(.isHeader).padding(.top, tight ? 0 : 14)
+                    }
                     // Bei sehr großer Schrift zählt zuerst der Preis; was dazukommt, steht dann darunter.
-                    if large { VStack(spacing: 0) { prices }.padding(.top, 12) }
+                    if large { VStack(spacing: 0) { prices }.padding(.top, 8) }
                     VStack(alignment: .leading, spacing: narrow ? 6 : 12) {
                         benefit("plus.b1")
                         benefit("plus.b2")
                     }
-                    .font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, large ? 24 : (tight ? 8 : 16))
+                    .font(large ? .system(size: card.benefit) : StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, large ? PriceCard.below : (tight ? 8 : 16))
                     if tight && !narrow { free.padding(.top, 10) }
                     if !large { VStack(alignment: .leading, spacing: 0) { prices }.padding(.top, tight ? 14 : 24) }
                     if !tight || narrow { free.padding(.top, narrow ? 28 : 24) }
@@ -65,9 +69,20 @@ struct FullView: View {
 
     private func close() { if let onClose { onClose() } else { nav.close(.full) } }
 
+    private var card: PriceCard { PriceCard(Screen.size, large: large) }
+
+    /// Titel neben dem Kreuz, in einer Zeile.
+    private static func headline(_ base: CGFloat) -> some View {
+        let title = T("paywall.headline")
+        return Text(title).font(.system(size: Fit.size([title], in: headlineRoom(Screen.size.width), base, least: 0.5), weight: .semibold)).foregroundStyle(Palette.ink)
+            .lineLimit(1).accessibilityAddTraits(.isHeader).padding(.leading, 4)
+    }
+
+    static func headlineRoom(_ screen: CGFloat) -> CGFloat { min(screen, 480) - 48 - 34 - 4 }
+
     private func benefit(_ key: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: "checkmark").font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.blue).accessibilityHidden(true)
+            Image(systemName: "checkmark").font(.system(size: large ? 20 : 16, weight: .bold)).foregroundStyle(Palette.blue).accessibilityHidden(true)
             Text(T(key))
         }
     }
@@ -100,7 +115,7 @@ struct FullView: View {
             if large, let selected {
                 // Der Preis mit seinem Zeitraum bleibt immer neben dem Kaufknopf stehen.
                 let line = selected.price + " " + T(isOnce ? "plus.per.once" : "plus.per.year")
-                Text(line).font(.system(size: Fit.size([line], in: Screen.size.width - 32, 34, least: 0.6), weight: .semibold))
+                Text(line).font(.system(size: Fit.size([line], in: Screen.size.width - 32, card.total, least: 0.6), weight: .semibold))
                     .foregroundStyle(Palette.ink).lineLimit(1)
             }
             if selected == nil && !purchases.isLoading {
@@ -174,19 +189,38 @@ struct PriceCard {
     let height: CGFloat
     let price: CGFloat
     let period: CGFloat
+    /// „Kein Abo“, „Jederzeit kündbar“: bei größter Schrift in einer eigenen Zeile unter dem Zeitraum.
+    let note: CGFloat
+    /// Was dazukommt, und die Preiszeile über dem Knopf.
+    let benefit: CGFloat
+    let total: CGFloat
     let radius: CGFloat
     let edge: CGFloat
     let mark: CGFloat
 
-    /// Größte Schrift: Beide Preise stehen ganz da, und darunter beginnt schon, was man dafür bekommt. Auf 568 pt Höhe wird es dafür knapper.
+    /// Größte Schrift: Beide Preise stehen mit Zeitraum und Bedingung ganz da und darunter ganz, was man zuerst dafür bekommt. Auf kleinen
+    /// Bildschirmen (320 pt breit oder unter 600 hoch) wird es dafür knapper.
     init(_ screen: CGSize, large: Bool) {
         if !large {
-            height = screen.width < 360 ? 84 : 104; price = 32; period = 20; radius = 52; edge = PriceSide.edge(screen.width); mark = 21
-        } else if screen.height < 600 {
-            height = 88; price = 32; period = 22; radius = 44; edge = 28; mark = 26
+            height = screen.width < 360 ? 84 : 104; price = 32; period = 20; note = 15; benefit = 17; total = 17
+            radius = 52; edge = PriceSide.edge(screen.width); mark = 21
+        } else if screen.height < 600 || screen.width < 360 {
+            height = 92; price = 28; period = 18; note = 18; benefit = 24; total = 26; radius = 44; edge = 26; mark = 26
         } else {
-            height = 124; price = 44; period = 32; radius = 60; edge = 32; mark = 32
+            height = 132; price = 40; period = 26; note = 24; benefit = 28; total = 34; radius = 60; edge = 32; mark = 32
         }
+    }
+
+    /// Zwischen den Preisen und dem ersten Vorteil, größte Schrift.
+    static let below: CGFloat = 16
+
+    /// Platz für die Zeilen neben dem Haken.
+    func room(_ screen: CGFloat) -> CGFloat { min(screen, 480) - 32 - 2 * edge - mark - 10 }
+
+    /// Der Hinweis bei größter Schrift: eine Zeile, höchstens ein Viertel kleiner, sonst zwei.
+    func noteLines(_ text: String, screen: CGFloat) -> (lines: [String], size: CGFloat) {
+        let one = Fit.size([text], in: room(screen), note, least: 0.1, weight: .regular)
+        return one >= 0.75 * note ? ([text], one) : PriceSide.fit(text, in: room(screen), note)
     }
 
     static func gap(large: Bool) -> CGFloat { large ? 8 : (Screen.isNarrow ? 10 : 14) }
@@ -254,13 +288,14 @@ private struct PricePill: View {
     var body: some View {
         // Der Betrag bleibt auf 320 pt Breite einzeilig neben seinem Haken.
         let large = size.isAccessibilitySize, card = PriceCard(Screen.size, large: large)
-        let room = min(Screen.size.width, 480) - 32 - 2 * card.edge - card.mark - 14, shape = RoundedRectangle(cornerRadius: card.radius, style: .circular)
+        let room = card.room(Screen.size.width), below = card.noteLines(side, screen: Screen.size.width), shape = RoundedRectangle(cornerRadius: card.radius, style: .circular)
         let look = PriceSide.fit(side, in: PriceSide.room(price, period, screen: Screen.size.width), StyleFont.points(15))
         Button(action: action) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(price).font(.system(size: large ? Fit.size([price], in: room, card.price, least: 0.5) : card.price, weight: .semibold)).monospacedDigit()
                     Text(period).font(.system(size: large ? Fit.size([period], in: room, card.period, least: 0.5) : card.period, weight: .medium))
+                    if large { Text(below.lines.joined(separator: "\n")).font(.system(size: below.size)) }
                 }
                 .foregroundStyle(Palette.ink)
                 .fixedSize()
@@ -271,7 +306,7 @@ private struct PricePill: View {
                     if !large { Text(look.lines.joined(separator: "\n")).font(.system(size: look.size)).foregroundStyle(Palette.sub).multilineTextAlignment(.trailing).fixedSize() }
                 }
             }
-            .padding(.horizontal, card.edge)
+            .padding(.horizontal, card.edge).padding(.vertical, large ? 8 : 0)
             .frame(maxWidth: .infinity, minHeight: card.height)
             .background(on ? Palette.steer : Palette.bg, in: shape)
             .overlay(shape.strokeBorder(on ? Palette.blue : Palette.rim, lineWidth: on ? 2.5 : 1.5))

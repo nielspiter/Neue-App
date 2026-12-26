@@ -8,6 +8,8 @@ import Vision
 struct LabelScanView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
+    @Environment(TVStore.self) private var store
+    @Environment(Connector.self) private var connector
     /// Einmal in der Kamera: Das Ergebnis der letzten Gratis-Prüfung bleibt stehen, statt der Bezahlseite zu weichen.
     @State private var isInside = false
 
@@ -17,6 +19,8 @@ struct LabelScanView: View {
         case weak(UIImage, PhotoIssue)
         case sending(UIImage)
         case reading(PendingScan<Guide.LabelResult>)
+        /// Das mitgelieferte Schild mit seinem Ergebnis, nur auf Wunsch.
+        case example(Guide.LabelResult)
     }
     @State private var step: Step
 
@@ -45,13 +49,18 @@ struct LabelScanView: View {
             switch step {
             case .camera: LabelCameraView(onImage: take, onClose: close)
             case .weak(let image, let issue):
-                LabelProblemView(image: image, title: issue.title, text: issue.tip, main: ("failure.retake", retake), other: ("quality.anyway", { step = .sending(image) }), onClose: close)
+                LabelProblemView(image: image, title: issue.title, text: issue.tip, main: (CoreText.current("failure.retake"), retake),
+                                 other: (CoreText.current("quality.anyway"), { step = .sending(image) }), onClose: close)
+            // Ohne Dienst gäbe der Kern für jedes Foto das Beispiel zurück. Zum eigenen Foto wäre das falsch: Es heißt ehrlich, dass es nicht geht.
+            case .sending(let image) where core.analysis.isDemo: unavailable(image)
             case .sending(let image):
                 // Der Kern meldet sich sofort mit der laufenden Auswertung; bis dahin steht das Bild schon da.
                 LabelReadingView(image: image, onCancel: retake)
                     .background { kernel(image).opacity(0).allowsHitTesting(false).accessibilityHidden(true) }
             case .reading(let scan):
-                LabelRun(scan: scan, onRetake: retake, onClose: close).id(scan.id)
+                LabelRun(scan: scan, onRetake: retake, onSearch: search, onClose: close).id(scan.id)
+            case .example(let result):
+                LabelResultView(image: ShotLabelPage.photo, result: result, isDemo: true, onRetake: retake, onSearch: search, onDone: close)
             }
         }
     }
@@ -65,8 +74,24 @@ struct LabelScanView: View {
             handOff: { step = .reading($0) },
             onClose: {}
         ) { scan in
-            LabelResultView(image: scan.images.first, result: scan.output, isDemo: scan.isDemo, onRetake: retake, onDone: close)
+            LabelResultView(image: scan.images.first, result: scan.output, isDemo: scan.isDemo, onRetake: retake, onSearch: search, onDone: close)
         }
+    }
+
+    /// Das Foto bleibt auf dem iPhone und kostet nichts.
+    private func unavailable(_ image: UIImage) -> some View {
+        var other: (String, () -> Void)?
+        if let example = Guide.LabelResult.example { other = (T("label.example"), { step = .example(example) }) }
+        return LabelProblemView(image: image, title: T("label.off.title"), text: T("label.off"), main: (T("label.find"), { search(nil) }),
+                                other: other, onClose: close)
+    }
+
+    /// Weiter zur Suche; `brand`: Marke vom Schild, die sie zuerst prüft.
+    private func search(_ brand: TVBrand?) {
+        if let brand { nav.expectedBrand = brand }
+        close()
+        if store.devices.isEmpty { nav.home() } else { nav.path = [.devices, .search] }
+        connector.search()
     }
 
     private func close() { nav.close(.label) }
@@ -88,10 +113,10 @@ struct LabelScanView: View {
 
 /// Eine laufende Auswertung: Warten, Ergebnis oder was schiefging.
 struct LabelRun: View {
-    @Environment(CoreServices.self) private var core
     @Environment(\.scenePhase) private var phase
     let scan: PendingScan<Guide.LabelResult>
     let onRetake: () -> Void
+    let onSearch: (TVBrand?) -> Void
     let onClose: () -> Void
     /// Die App lag währenddessen im Hintergrund, und ob deswegen schon einmal still neu begonnen wurde.
     @State private var left = false
@@ -102,12 +127,12 @@ struct LabelRun: View {
             switch scan.state {
             case .running: LabelReadingView(image: scan.images[0]) { scan.cancel(); onRetake() }
             case .done(let result):
-                LabelResultView(image: scan.images.first, result: result, isDemo: core.analysis.isDemo, onRetake: onRetake, onDone: onClose)
+                LabelResultView(image: scan.images.first, result: result, isDemo: false, onRetake: onRetake, onSearch: onSearch, onDone: onClose)
             case .failed(let error): failed(error)
             // Zapuno weist im Kern nichts ab; käme es doch, hilft ein neues Foto.
             case .rejected(let why):
                 LabelProblemView(image: scan.images[0], title: why.title ?? CoreText.current("failure.title"), text: why.tip,
-                                 main: ("failure.retake", onRetake), other: nil, onClose: onClose)
+                                 main: (CoreText.current("failure.retake"), onRetake), other: nil, onClose: onClose)
             }
         }
         .onChange(of: phase) { _, now in
@@ -118,9 +143,9 @@ struct LabelRun: View {
     }
 
     private func failed(_ error: AnalysisError) -> some View {
-        let again: (String, () -> Void) = ("common.retry", { left = false; retried = false; scan.retry() }), new: (String, () -> Void) = ("failure.retake", onRetake)
+        let again: (String, () -> Void) = (CoreText.current("common.retry"), { left = false; retried = false; scan.retry() }), new: (String, () -> Void) = (CoreText.current("failure.retake"), onRetake)
         let canRepeat = error != .notConfigured
-        return LabelProblemView(image: scan.images[0], title: CoreText.current("failure.title"), text: error.errorDescription ?? "",
+        return LabelProblemView(image: scan.images[0], title: CoreText.current("failure.title"), text: canRepeat ? error.errorDescription ?? "" : T("label.off"),
                                 main: canRepeat ? again : new, other: canRepeat ? new : nil, onClose: onClose)
     }
 
@@ -206,7 +231,7 @@ struct LabelProblemView: View {
     let image: UIImage
     let title: String
     let text: String
-    /// Schlüssel der Kern-Texte und was der Knopf tut.
+    /// Was auf dem Knopf steht und was er tut.
     let main: (String, () -> Void)
     let other: (String, () -> Void)?
     let onClose: () -> Void
@@ -227,8 +252,8 @@ struct LabelProblemView: View {
             .scrollBounceBehavior(.basedOnSize)
             .softBottom()
             VStack(spacing: 4) {
-                MainButton(title: CoreText.current(main.0), action: main.1)
-                if let other { TextButton(title: CoreText.current(other.0), action: other.1) }
+                MainButton(title: main.0, action: main.1)
+                if let other { TextButton(title: other.0, action: other.1) }
             }
             .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
         }
@@ -241,7 +266,7 @@ struct LabelProblemView: View {
     }
 }
 
-/// Warten, schwaches Foto und Fehler, nur für Bildschirmfotos.
+/// Warten, schwaches Foto und Fehler, nur für Bildschirmfotos; dazu das mitgelieferte Beispielfoto.
 struct ShotLabelPage: View {
     static var photo: UIImage { Bundle.main.path(forResource: "demo-photo", ofType: "jpg").flatMap { UIImage(contentsOfFile: $0) } ?? UIImage() }
 
@@ -252,8 +277,8 @@ struct ShotLabelPage: View {
         let image = Self.photo
         switch page {
         case "reading": LabelReadingView(image: image, onCancel: close)
-        case "weak": LabelProblemView(image: image, title: PhotoIssue.tooDark.title, text: PhotoIssue.tooDark.tip, main: ("failure.retake", close), other: ("quality.anyway", close), onClose: close)
-        default: LabelProblemView(image: image, title: CoreText.current("failure.title"), text: AnalysisError.offline.errorDescription ?? "", main: ("common.retry", close), other: ("failure.retake", close), onClose: close)
+        case "weak": LabelProblemView(image: image, title: PhotoIssue.tooDark.title, text: PhotoIssue.tooDark.tip, main: (CoreText.current("failure.retake"), close), other: (CoreText.current("quality.anyway"), close), onClose: close)
+        default: LabelProblemView(image: image, title: CoreText.current("failure.title"), text: AnalysisError.offline.errorDescription ?? "", main: (CoreText.current("common.retry"), close), other: (CoreText.current("failure.retake"), close), onClose: close)
         }
     }
 }
@@ -367,13 +392,12 @@ struct LabelPhoto: View {
 struct LabelResultView: View {
     let image: UIImage?
     let result: Guide.LabelResult
+    /// Ein Beispiel behauptet nichts: kein Urteil, keine Sicherheitsstufe, und die Suche richtet sich nicht nach seiner Marke.
     let isDemo: Bool
     let onRetake: () -> Void
+    let onSearch: (TVBrand?) -> Void
     let onDone: () -> Void
     @Environment(\.dynamicTypeSize) private var size
-    @Environment(TVStore.self) private var store
-    @Environment(AppNav.self) private var nav
-    @Environment(Connector.self) private var connector
     @State private var showsWhy = ShotArgs.has("open")
     @State private var showsSteps = false
 
@@ -386,10 +410,9 @@ struct LabelResultView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if let image { LabelPhoto(image: image, model: result.model).padding(.bottom, 24) }
-                    if isDemo { Text(T("label.demo")).font(StyleFont.text(15)).foregroundStyle(Palette.sub).padding(.bottom, 12) }
-                    verdict
+                    if isDemo { example } else { verdict }
                     Text(device).font(StyleFont.text(20, .semibold)).foregroundStyle(Palette.ink).padding(.top, 10)
-                    if brand != nil { Text(T("label.ready")).font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 10) }
+                    if brand != nil && !isDemo { Text(T("label.ready")).font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 10) }
                     VStack(alignment: .leading, spacing: 0) { folds }.padding(.top, 20)
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -398,8 +421,10 @@ struct LabelResultView: View {
             .scrollBounceBehavior(.basedOnSize)
             .softBottom()
             VStack(spacing: 4) {
-                if let brand {
-                    MainButton(title: T("label.find")) { search(brand) }
+                if isDemo {
+                    MainButton(title: T("label.find")) { onSearch(nil) }
+                } else if let brand {
+                    MainButton(title: T("label.find")) { onSearch(brand) }
                     if result.retake != "none" { TextButton(title: retakeTitle, action: onRetake) }
                 } else {
                     MainButton(title: retakeTitle, action: onRetake)
@@ -416,6 +441,14 @@ struct LabelResultView: View {
         let name = result.tvBrand?.name ?? (result.brand == "unknown" ? "" : result.brand.capitalized)
         let full = [name, result.model].filter { !$0.isEmpty }.joined(separator: " ")
         return dotted([full.isEmpty ? T("label.unknown") : full, result.year > 0 ? String(result.year) : ""], large: size.isAccessibilitySize)
+    }
+
+    private var example: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("devices.demo.name")).font(StyleFont.title(34)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+            Text(T("label.example.sub")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
+        }
+        .padding(.bottom, 6)
     }
 
     /// Das Urteil in einem Wort, immer in Textfarbe; Haken, Kreis oder Kreuz sagt dasselbe.
@@ -436,9 +469,11 @@ struct LabelResultView: View {
 
     @ViewBuilder private var folds: some View {
         Rectangle().fill(Palette.line).frame(height: 1)
-        if !result.reasons.isEmpty {
-            FoldRow(title: T("label.why"), value: T(Guide.confidenceKey(result.confidence)), isOpen: $showsWhy) {
-                ForEach(result.reasons, id: \.self) { Text($0) }
+        // Die Gründe des Beispiels sind mitgeliefert und stehen in jeder Sprache da.
+        let reasons = isDemo ? Guide.LabelResult.exampleReasons.map { T($0) } : result.reasons
+        if !reasons.isEmpty {
+            FoldRow(title: T("label.why"), value: isDemo ? nil : T(Guide.confidenceKey(result.confidence)), isOpen: $showsWhy) {
+                ForEach(reasons, id: \.self) { Text($0) }
             }
         }
         if !steps.isEmpty {
@@ -446,13 +481,6 @@ struct LabelResultView: View {
                 ForEach(Array(steps.enumerated()), id: \.offset) { i, key in Text("\(i + 1). " + T(key)) }
             }
         }
-    }
-
-    private func search(_ brand: TVBrand) {
-        nav.expectedBrand = brand
-        onDone()
-        if store.devices.isEmpty { nav.home() } else { nav.path = [.devices, .search] }
-        connector.search()
     }
 
     private var retakeTitle: String {

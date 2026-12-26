@@ -62,11 +62,26 @@ struct MeView: View {
 
     private var planLine: String {
         switch status {
-        case .free: T("me.free.left", core.gate.freeScansLeft, core.gate.freeScans)
+        case .free: Self.photosLeft(core.gate.freeScansLeft, of: core.gate.freeScans)
         case .once: T("me.once")
         case .year: T("me.year")
         case .test: T("me.test")
         }
+    }
+
+    /// „3 Typenschild-Fotos gratis“, danach „Noch 2 …“.
+    static func photosLeft(_ left: Int, of all: Int) -> String {
+        switch left {
+        case ..<1: T("me.free.none")
+        case 1: T("me.free.one")
+        default: T(left >= all ? "me.free.all" : "me.free.left", left)
+        }
+    }
+
+    /// Größen im Feld: Der Titel ist immer die größte Zeile, die graue die kleinste.
+    static func planPoints(large: Bool, narrow: Bool) -> (title: CGFloat, line: CGFloat, link: CGFloat) {
+        guard large else { return (StyleFont.namePoints, StyleFont.points(15), StyleFont.points(17)) }
+        return narrow ? (28, 20, 23) : (34, 25, 29)
     }
 
     /// Ohne Kauf ist die ganze Fläche der Weg zur Bezahlseite; ein eigener voller Knopf darunter würde dasselbe noch einmal sagen.
@@ -86,15 +101,16 @@ struct MeView: View {
         // Fläche innen. Bei sehr großer Schrift fehlt der Pfeil: Die blaue Zeile sagt dasselbe, und die Wörter brauchen den Platz.
         let arrow = status == .free && !size.isAccessibilitySize
         let room = min(Screen.size.width, 480) - 32 - 44 - (arrow ? 28 : 0)
+        let points = Self.planPoints(large: size.isAccessibilitySize, narrow: Screen.isNarrow)
         return HStack(spacing: 14) {
             if status != .free {
                 Image(systemName: "checkmark").font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.blue).frame(width: 24).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(T(status.titleKey)).font(StyleFont.name).foregroundStyle(Palette.ink)
-                Text(planLine).font(StyleFont.text(15, .medium)).foregroundStyle(Palette.sub)
+                Text(T(status.titleKey)).font(.system(size: points.title, weight: .semibold)).foregroundStyle(Palette.ink)
+                Text(planLine).font(.system(size: points.line, weight: .medium)).foregroundStyle(Palette.sub)
                 if status == .free {
-                    Text(Fit.name(T("me.see"), StyleFont.points(17), in: room)).font(StyleFont.text(17, .semibold)).foregroundStyle(Palette.blue).padding(.top, 6)
+                    Text(Fit.name(T("me.see"), points.link, in: room)).font(.system(size: points.link, weight: .semibold)).foregroundStyle(Palette.blue).padding(.top, 6)
                 }
             }
             .multilineTextAlignment(.leading)

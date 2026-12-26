@@ -78,7 +78,6 @@
 "key.up" = "Omhoog";
 "key.volDown" = "Volume lager";
 "key.volUp" = "Volume hoger";
-"label.demo" = "Voorbeeldresultaat – het lezen is nog niet ingesteld.";
 "label.find" = "Tv zoeken op wifi";
 "label.privacy" = "Verstuurd worden de foto, de taal, het land en een willekeurige code. Wij bewaren hem niet; de AI-dienst kan hem kort bewaren.";
 "label.retake.closer" = "Dichterbij, nog een keer";
@@ -111,7 +110,6 @@
 "tab.apps" = "Apps";
 "tab.devices" = "Tv's";
 "tab.me" = "Profiel";
-"tab.tafel" = "Groot";
 "tafel.editTitle" = "Favoriete zender";
 "tafel.louder" = "Harder";
 "tafel.next" = "Volgende zender";
@@ -203,7 +201,6 @@
 "key.unmute" = "Geluid aanzetten";
 "key.pause" = "Pauze";
 "kb.play" = "Afspelen";
-"kb.swipe" = "Vegen";
 "kb.tapOK" = "Tikken = OK";
 "tv.silent.sub" = "Reageert niet.";
 "tv.repair" = "Koppel opnieuw";
@@ -232,7 +229,7 @@
 "plus.per.year" = "per jaar";
 "plus.buy.short" = "Kopen";
 "me.free" = "Eén tv gratis";
-"me.free.left" = "Nog %1$d van %2$d stickers gratis";
+"me.free.left" = "Nog %d stickerfoto’s gratis";
 "me.see" = "Zapuno Volledig bekijken";
 "me.once" = "Eenmaal gekocht, blijft voor altijd";
 "me.year" = "Jaarabonnement actief";
@@ -252,7 +249,7 @@
 "me.delete.confirm" = "Alles verwijderen";
 "me.delete.message" = "Tv’s, koppelingen, gelezen stickers, taal en instellingen worden van deze iPhone verwijderd. Uw aankoop en het aantal gebruikte gratis controles blijven staan.";
 "me.version" = "Versie %@";
-"me.demo" = "De foto-analyse is nog niet ingesteld: u ziet een voorbeeld.";
+"me.demo" = "Zapuno kan foto’s van stickers op dit moment niet lezen.";
 "me.test" = "Testtoegang actief";
 "me.test.off" = "Testtoegang beëindigen";
 "a11y.tv.ready" = "Scherm, gereed";
@@ -309,3 +306,15 @@
 "plus.room.1" = "Wonen";
 "plus.room.2" = "Slapen";
 "plus.room.3" = "Keuken";
+"me.free.all" = "%d stickerfoto’s gratis";
+"me.free.one" = "Nog 1 stickerfoto gratis";
+"me.free.none" = "Gratis foto’s zijn op";
+"search.hint" = "Misschien ontbreekt ook de toestemming ‘Lokaal netwerk’.";
+"search.access.how" = "Zet ‘Lokaal netwerk’ aan in Instellingen.";
+"label.off.title" = "Nu niet mogelijk";
+"label.off" = "Zapuno kan uw foto op dit moment niet lezen. De foto is niet verstuurd.";
+"label.example" = "Voorbeeld bekijken";
+"label.example.sub" = "Zo ziet een resultaat eruit.";
+"label.ex.1" = "Op de sticker staat ‘LG’.";
+"label.ex.2" = "‘OLED65C36LC’ is volledig leesbaar.";
+"label.ex.3" = "C3 in de modelnaam staat voor 2023.";

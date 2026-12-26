@@ -78,7 +78,6 @@
 "key.up" = "Arriba";
 "key.volDown" = "Bajar volumen";
 "key.volUp" = "Subir volumen";
-"label.demo" = "Resultado de ejemplo: la lectura aún no está configurada.";
 "label.find" = "Buscar el televisor en la wifi";
 "label.privacy" = "Se envían la foto, el idioma, el país y un identificador aleatorio. No la guardamos; el servicio de IA puede conservarla brevemente.";
 "label.retake.closer" = "Más cerca, otra vez";
@@ -111,7 +110,6 @@
 "tab.apps" = "Apps";
 "tab.devices" = "Teles";
 "tab.me" = "Perfil";
-"tab.tafel" = "Grande";
 "tafel.editTitle" = "Canal favorito";
 "tafel.louder" = "Más alto";
 "tafel.next" = "Canal siguiente";
@@ -203,7 +201,6 @@
 "key.unmute" = "Activar el sonido";
 "key.pause" = "Pausa";
 "kb.play" = "Reproducir";
-"kb.swipe" = "Deslizar";
 "kb.tapOK" = "Tocar = OK";
 "tv.silent.sub" = "No responde.";
 "tv.repair" = "Vuelva a vincular";
@@ -232,7 +229,7 @@
 "plus.per.year" = "al año";
 "plus.buy.short" = "Comprar";
 "me.free" = "Un televisor gratis";
-"me.free.left" = "Quedan %1$d de %2$d etiquetas gratis";
+"me.free.left" = "Quedan %d fotos de etiqueta gratis";
 "me.see" = "Ver Zapuno Completo";
 "me.once" = "Comprado una vez, suyo para siempre";
 "me.year" = "Suscripción anual activa";
@@ -252,7 +249,7 @@
 "me.delete.confirm" = "Borrar todo";
 "me.delete.message" = "Se borrarán de este iPhone los televisores, los vínculos, las etiquetas leídas, el idioma y los ajustes. Su compra y el número de comprobaciones gratis usadas se mantienen.";
 "me.version" = "Versión %@";
-"me.demo" = "El análisis de fotos aún no está configurado: verá un ejemplo.";
+"me.demo" = "Zapuno no puede leer fotos de etiquetas en este momento.";
 "me.test" = "Acceso de prueba activo";
 "me.test.off" = "Finalizar acceso de prueba";
 "a11y.tv.ready" = "Pantalla, lista";
@@ -309,3 +306,15 @@
 "plus.room.1" = "Salón";
 "plus.room.2" = "Dormitorio";
 "plus.room.3" = "Cocina";
+"me.free.all" = "%d fotos de etiqueta gratis";
+"me.free.one" = "Queda 1 foto de etiqueta gratis";
+"me.free.none" = "Fotos gratis agotadas";
+"search.hint" = "Quizá falte también el permiso «Red local».";
+"search.access.how" = "Active «Red local» en Ajustes.";
+"label.off.title" = "Ahora no es posible";
+"label.off" = "Zapuno no puede leer su foto en este momento. No se ha enviado.";
+"label.example" = "Ver un ejemplo";
+"label.example.sub" = "Así es un resultado.";
+"label.ex.1" = "En la etiqueta pone «LG».";
+"label.ex.2" = "«OLED65C36LC» se lee por completo.";
+"label.ex.3" = "C3 en el nombre del modelo significa 2023.";

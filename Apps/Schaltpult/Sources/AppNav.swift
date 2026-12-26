@@ -10,6 +10,8 @@ final class AppNav {
         var titleKey: String {
             switch self {
             case .keyboard: "key.keyboard"
+            // Derselbe Name wie über der Seite.
+            case .tafel: "tafel.title"
             default: "tab.\(rawValue)"
             }
         }

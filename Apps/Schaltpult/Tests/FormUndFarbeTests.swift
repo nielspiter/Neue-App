@@ -284,9 +284,8 @@ final class WortTests: XCTestCase {
                     XCTAssertLessThanOrEqual(Fit.width(w, s, gewicht), breite + 0.5, "\(code) „\(w)“ in \(breite)")
                 }
             }
-            let ecken = ["key.source", "pult.digits", "key.back", "key.home"], reihe = ["tab.apps", "tab.tafel", "key.keyboard"]
+            let ecken = ["key.source", "pult.digits", "key.back", "key.home"]
             passt(ecken, 80, 15, .medium); passt(ecken, 90, 19, .semibold)
-            passt(reihe, (375 - 32) / 3 - 8, 15, .medium); passt(reihe, (375 - 32) / 3 - 8, 19, .semibold)
             // Säulen: je Seite 10 pt frei.
             let saeule = 108 - PillarMetrics.air
             for k in ["pult.channel", "pult.volume.short"] { passt([k], saeule, 17, .semibold, 0.85); passt([k], saeule, 26, .semibold, 0.5) }
@@ -314,11 +313,10 @@ final class WortTests: XCTestCase {
             for k in ["key.power", "key.powerOn"] { XCTAssertLessThanOrEqual(Fit.width(t(k), 19), 100, "\(code) „\(t(k))“") }
             // 320 pt breit, normale und größte Schrift.
             passt(ecken + ["key.info"], 72, 15, .medium); passt(ecken + ["key.info"], 80, 19, .semibold)
-            passt(reihe, 88, 15, .medium, 0.7); passt(reihe, 88, 19, .semibold, 0.7)
             for k in ["pult.channel", "pult.volume.short"] { passt([k], 86 - PillarMetrics.air, 26, .semibold, 0.5) }
             passt(["key.mute"], 61, 16, .semibold, 0.7)
             for k in ["pult.pair", "check.open"] { passt([k], 74, 17, .semibold, 0.5); passt([k], 74, 24, .semibold, 0.5) }
-            passt(["kb.swipe"], 82, 26, .semibold, 0.5)
+            for (scheibe, groesse) in [(CGFloat(60), CGFloat(34)), (108, 24)] { passt(["key.ok"], scheibe - 14, groesse, .semibold, 0.5) }
             // Titel der Tafel: auf kleinen iPhones zweizeilig neben dem Fernseher, sonst eine Zeile.
             let titel = t("tafel.title").split(separator: " ").map(String.init)
             XCTAssertLessThanOrEqual(titel.count, 2, code)
@@ -550,7 +548,7 @@ final class WortTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(s, 16)
             }
             let alle = [["LG", "OLED65C36LC", "2023"], ["Samsung", "GQ43Q60", "2022"], ["Roku"], ["Philips", "42PFL"]]
-            let look = DetailLines.fit(alle, in: room, 15, large: false)
+            let look = DetailLines.fit(alle, in: room, 15)
             XCTAssertGreaterThanOrEqual(look.size, 13.5)
             for d in alle { for z in look.split.text(d).components(separatedBy: "\n") {
                 XCTAssertLessThanOrEqual(Fit.width(z, look.size, .regular), room + 0.5, "\(z) \(w)")
@@ -897,7 +895,7 @@ final class EhrlichTests: XCTestCase {
         XCTAssertEqual(MeView.Plan(hasLifetime: false, isPremium: true, isTest: false), .year)
         XCTAssertEqual(MeView.Plan(hasLifetime: false, isPremium: false, isTest: false), .free)
         XCTAssertEqual(MeView.Plan(hasLifetime: false, isPremium: false, isTest: true), .test)
-        for k in ["me.once", "me.free", "me.free.left", "me.see", "me.restore"] { XCTAssertFalse(T(k).lowercased().contains("abo"), k) }
+        for k in ["me.once", "me.free", "me.free.all", "me.free.left", "me.free.one", "me.free.none", "me.see", "me.restore"] { XCTAssertFalse(T(k).lowercased().contains("abo"), k) }
     }
 }
 
@@ -947,6 +945,50 @@ final class KopplungTests: XCTestCase {
         XCTAssertTrue(fragen[0].contains("client-key"))
         XCTAssertFalse(fragen[1].contains("client-key"))
         c.disconnect()
+    }
+
+    /// W3: Eine alte Kopplung meldet sich mit der alten Rechteliste an und wird nicht nach dem Sender gefragt. Neu gekoppelt kommt das Recht
+    /// dazu und bleibt dabei. Lehnt der Fernseher nur diese Frage ab, bleibt er verbunden, und sie wird nicht wiederholt.
+    func testSenderRechtNurBeiNeuerKopplung() async throws {
+        let recht = "READ_CURRENT_CHANNEL", d = TVDevice(name: "t", brand: .lg, host: "192.0.2.1"), merkt = eigene()
+        let ja = SofortLeitung { m in
+            let o = TVMessage(text: m).object, id = o["id"] as? String ?? ""
+            if o["type"] as? String == "register" { return [#"{"type":"registered","id":"register_0","payload":{}}"#] }
+            return [#"{"type":"response","id":"\#(id)","payload":{"returnValue":true,"channelName":"ZDF"}}"#]
+        }
+        let c = LGClient(device: d, secret: { _ in "alt" }, line: { _ in ja }, defaults: merkt)
+        let alt = try await c.station()
+        XCTAssertNil(alt)
+        try await c.connect()
+        var gesendet = await ja.received
+        XCTAssertFalse(gesendet.contains { $0.contains(recht) || $0.contains("getCurrentChannel") })
+        XCTAssertTrue(gesendet.contains { $0.contains("READ_POWER_STATE") }, "die bisherige Liste")
+        try await c.connect(anew: true)
+        gesendet = await ja.received
+        XCTAssertTrue(gesendet.last?.contains(recht) == true)
+        let neu = try await c.station()
+        XCTAssertEqual(neu, "ZDF")
+        // Nach einem Neustart der App: dieselbe Liste wie beim Koppeln.
+        let nein = SofortLeitung { m in
+            let o = TVMessage(text: m).object, id = o["id"] as? String ?? ""
+            if o["type"] as? String == "register" { return [#"{"type":"registered","id":"register_0","payload":{}}"#] }
+            if m.contains("getCurrentChannel") { return [#"{"type":"error","id":"\#(id)","error":"401 insufficient permissions","payload":{}}"#] }
+            return [#"{"type":"response","id":"\#(id)","payload":{"returnValue":true}}"#]
+        }
+        let e = LGClient(device: d, secret: { _ in "neu" }, line: { _ in nein }, defaults: merkt)
+        for _ in 0..<2 {
+            let sagt = try await e.station()
+            XCTAssertNil(sagt)
+        }
+        try await e.send(.volumeUp)
+        gesendet = await nein.received
+        XCTAssertEqual(gesendet.filter { $0.contains("getCurrentChannel") }.count, 1)
+        XCTAssertEqual(gesendet.filter { $0.contains("register_0") }.count, 1, "nie getrennt")
+        XCTAssertTrue(gesendet[0].contains(recht))
+        XCTAssertTrue(gesendet.contains { $0.contains("volumeUp") })
+        XCTAssertEqual(StationRight.of(d, merkt), .refused)
+        StationRight.forget(d, merkt)
+        XCTAssertNil(StationRight.of(d, merkt))
     }
 
     func testKommaWirdPunkt() {

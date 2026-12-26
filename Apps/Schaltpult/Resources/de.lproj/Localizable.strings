@@ -78,7 +78,6 @@
 "key.up" = "Nach oben";
 "key.volDown" = "Leiser";
 "key.volUp" = "Lauter";
-"label.demo" = "Beispiel-Ergebnis – die Auswertung ist noch nicht eingerichtet.";
 "label.find" = "Fernseher im WLAN suchen";
 "label.privacy" = "Übertragen wird das Foto, dazu Sprache, Land und eine zufällige Kennung. Wir speichern es nicht; der KI-Dienst kann es kurz vorhalten.";
 "label.retake.closer" = "Näher heran, nochmal";
@@ -111,7 +110,6 @@
 "tab.apps" = "Apps";
 "tab.devices" = "Geräte";
 "tab.me" = "Ich";
-"tab.tafel" = "Groß";
 "tafel.editTitle" = "Lieblingssender";
 "tafel.louder" = "Lauter";
 "tafel.next" = "Sender vor";
@@ -203,7 +201,6 @@
 "key.unmute" = "Ton einschalten";
 "key.pause" = "Pause";
 "kb.play" = "Abspielen";
-"kb.swipe" = "Wischen";
 "kb.tapOK" = "Tippen = OK";
 "tv.silent.sub" = "Antwortet nicht.";
 "tv.repair" = "Bitte neu koppeln";
@@ -232,7 +229,7 @@
 "plus.per.year" = "pro Jahr";
 "plus.buy.short" = "Kaufen";
 "me.free" = "Ein Fernseher gratis";
-"me.free.left" = "Noch %1$d von %2$d Schildern gratis";
+"me.free.left" = "Noch %d Typenschild-Fotos gratis";
 "me.see" = "Zapuno Voll ansehen";
 "me.once" = "Einmal gekauft, bleibt für immer";
 "me.year" = "Jahresabo aktiv";
@@ -252,7 +249,7 @@
 "me.delete.confirm" = "Alles löschen";
 "me.delete.message" = "Fernseher, Kopplungen, gelesene Typenschilder, Sprache und Einstellungen werden von diesem iPhone gelöscht. Ihr Kauf und die Zahl der benutzten Gratis-Prüfungen bleiben bestehen.";
 "me.version" = "Version %@";
-"me.demo" = "Die Auswertung der Fotos ist noch nicht eingerichtet: Es erscheint ein Beispiel.";
+"me.demo" = "Fotos vom Typenschild kann Zapuno zurzeit nicht auswerten.";
 "me.test" = "Testzugang aktiv";
 "me.test.off" = "Testzugang beenden";
 "a11y.tv.ready" = "Anzeige, bereit";
@@ -309,3 +306,15 @@
 "plus.room.1" = "Wohnen";
 "plus.room.2" = "Schlafen";
 "plus.room.3" = "Küche";
+"me.free.all" = "%d Typenschild-Fotos gratis";
+"me.free.one" = "Noch 1 Typenschild-Foto gratis";
+"me.free.none" = "Gratis-Fotos sind verbraucht";
+"search.hint" = "Vielleicht fehlt auch die Erlaubnis „Lokales Netzwerk“.";
+"search.access.how" = "In den Einstellungen „Lokales Netzwerk“ einschalten.";
+"label.off.title" = "Zurzeit nicht möglich";
+"label.off" = "Zapuno kann Ihr Foto gerade nicht auswerten. Es wurde nicht verschickt.";
+"label.example" = "Beispiel ansehen";
+"label.example.sub" = "So sieht ein Ergebnis aus.";
+"label.ex.1" = "Auf dem Schild steht „LG“.";
+"label.ex.2" = "„OLED65C36LC“ ist ganz lesbar.";
+"label.ex.3" = "C3 im Modellnamen steht für 2023.";

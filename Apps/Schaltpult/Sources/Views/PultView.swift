@@ -328,11 +328,7 @@ private struct CoreKey: View {
     private var key: some View {
         let base: CGFloat = store.link == .ready ? (large ? 34 : 24) : (large ? 24 : 17), off = store.needsTurnOn
         return Button(action: act) {
-            Text(word).font(.system(size: Fit.size([word], in: size - 14, base, least: 0.5), weight: .semibold)).lineLimit(1)
-                .foregroundStyle(off ? Palette.onOkOff : Palette.onBlue)
-                .frame(width: size, height: size)
-                .background(off ? Palette.okOff : Palette.blue, in: Circle())
-                .contentShape(Circle())
+            CoreDisc(word: word, size: size, base: base, off: off).contentShape(Circle())
         }
         .buttonStyle(PressShrink())
     }
@@ -343,6 +339,21 @@ private struct CoreKey: View {
         case .silent: nav.open(.check)
         case .unpaired: connector.repair(store.current)
         }
+    }
+}
+
+/// Die blaue Scheibe in der Mitte des Pults und der Wischfläche. `off`: zu sehen, bewirkt aber nichts.
+struct CoreDisc: View {
+    let word: String
+    let size: CGFloat
+    let base: CGFloat
+    let off: Bool
+
+    var body: some View {
+        Text(word).font(.system(size: Fit.size([word], in: size - 14, base, least: 0.5), weight: .semibold)).lineLimit(1)
+            .foregroundStyle(off ? Palette.onOkOff : Palette.onBlue)
+            .frame(width: size, height: size)
+            .background(off ? Palette.okOff : Palette.blue, in: Circle())
     }
 }
 
@@ -460,7 +471,7 @@ struct ColorKeys: View {
     }
 }
 
-/// Untere Reihe: Apps, Tafel, Tastatur; bei offenen Ziffern Zurück, Pfeile, Start.
+/// Untere Reihe: Apps, Große Tasten, Tastatur; bei offenen Ziffern Zurück, Pfeile, Start.
 private struct PultRow: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -487,13 +498,10 @@ private struct PultRow: View {
 
     var body: some View {
         let list = items, one = (layout.width - 32) / CGFloat(max(1, list.count))
-        let words = list.map(\.word), beside = one - 40
-        // Passt ein Wort nicht neben sein Zeichen („Toetsenbord“), stehen alle Zeichen über den Wörtern.
-        let stacked = layout.large || words.contains { Fit.width($0, 15, .medium) > beside }
-        let font = Fit.size(words, in: stacked ? one - 8 : beside, layout.large ? 19 : (stacked ? 15 : 17), least: 0.7, weight: layout.large ? .semibold : .medium)
+        let look = RowWords(list.map(\.word), in: one - 8, large: layout.large, height: layout.rowHeight)
         HStack(spacing: 0) {
             ForEach(list) { item in
-                Button(action: item.action) { face(item, font, stacked).frame(width: one, height: layout.rowHeight).contentShape(Rectangle()) }
+                Button(action: item.action) { face(item, look).frame(width: one, height: layout.rowHeight).contentShape(Rectangle()) }
                     .buttonStyle(PressShrink())
                     .accessibilityLabel(item.word)
                     .accessibilityShowsLargeContentViewer { Label(item.word, systemImage: item.symbol) }
@@ -503,12 +511,41 @@ private struct PultRow: View {
         .accessibilitySortPriority(1)
     }
 
-    private func face(_ item: Item, _ font: CGFloat, _ stacked: Bool) -> some View {
-        let stack = stacked ? AnyLayout(VStackLayout(spacing: layout.large ? 4 : 2)) : AnyLayout(HStackLayout(spacing: 7))
-        return stack {
-            Image(systemName: item.symbol).font(.system(size: layout.large ? 23 : 19, weight: .medium)).frame(height: 26)
-            Text(item.word).font(.system(size: font, weight: layout.large || item.blue ? .semibold : .medium)).lineLimit(1)
+    private func face(_ item: Item, _ look: RowWords) -> some View {
+        let lines = look.lines(item.word)
+        return VStack(spacing: RowWords.gap) {
+            Image(systemName: item.symbol).font(.system(size: RowWords.symbol, weight: .medium)).frame(height: RowWords.symbol + 2)
+            VStack(spacing: RowWords.tight) {
+                ForEach(lines.indices, id: \.self) { i in
+                    Text(lines[i]).font(.system(size: look.size, weight: layout.large || item.blue ? .semibold : .medium)).lineLimit(1).fixedSize()
+                }
+            }
         }
+        // Einzeilige Wörter beginnen auf derselben Höhe wie zweizeilige, alle Zeichen stehen auf einer Linie.
+        .frame(height: look.height, alignment: .top)
         .foregroundStyle(item.blue ? Palette.blue : Palette.ink)
     }
+}
+
+/// Wörter der unteren Reihe, alle gleich groß unter ihrem Zeichen. Passt eines nicht in eine Zeile („Große Tasten“), steht es in zweien.
+struct RowWords {
+    static let symbol: CGFloat = 22, gap: CGFloat = 2
+    /// Zwei Zeilen rücken etwas zusammen.
+    static let tight: CGFloat = -3
+    let size: CGFloat
+    let two: Bool
+
+    init(_ words: [String], in room: CGFloat, large: Bool, height: CGFloat) {
+        let base: CGFloat = large ? 19 : 15, weight: UIFont.Weight = large ? .semibold : .medium
+        let one = Fit.size(words, in: room, base, least: 0.5, weight: weight)
+        two = one < base * 0.92 && words.contains { $0.contains(" ") }
+        guard two else { size = one; return }
+        let parts = words.flatMap { $0.split(separator: " ").map(String.init) }
+        // Beide Zeilen und das Zeichen müssen in die Reihe passen.
+        let high = (height - Self.symbol - 2 - Self.gap - Self.tight) / 2.4
+        size = min(high, Fit.size(parts, in: room, base, least: 0.5, weight: weight))
+    }
+
+    func lines(_ word: String) -> [String] { two ? word.split(separator: " ").map(String.init) : [word] }
+    var height: CGFloat { Self.symbol + 2 + Self.gap + (two ? 2.4 * size + Self.tight : 1.2 * size) }
 }

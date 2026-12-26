@@ -94,11 +94,13 @@ enum TVFinder {
     static let probes: [TVBrand] = [.roku, .samsung, .lg, .philips, .sony, .androidTV]
 
     /// Ist der Port offen? (TCP-Verbindungsaufbau, kurze Wartezeit.)
-    static func isOpen(host: String, port: UInt16, timeout: Double = 0.6) async -> Bool {
+    /// `lines`: schreibt mit, was die Leitung über die Erlaubnis von iOS verrät.
+    static func isOpen(host: String, port: UInt16, timeout: Double = 0.6, lines: SearchLines? = nil) async -> Bool {
         await withCheckedContinuation { cont in
             let conn = NWConnection(host: NWEndpoint.Host(host), port: NWEndpoint.Port(rawValue: port)!, using: .tcp)
             let once = Once()
             conn.stateUpdateHandler = { state in
+                if let lines { lines.note(host, LocalAccess.sight(state, conn.currentPath?.unsatisfiedReason)) }
                 switch state {
                 case .ready: if once.fire() { conn.cancel(); cont.resume(returning: true) }
                 case .failed, .cancelled: if once.fire() { conn.cancel(); cont.resume(returning: false) }
@@ -107,17 +109,19 @@ enum TVFinder {
             }
             conn.start(queue: .global())
             DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
-                if once.fire() { conn.cancel(); cont.resume(returning: false) }
+                guard once.fire() else { return }
+                if let lines { lines.note(host, LocalAccess.sight(conn.state, conn.currentPath?.unsatisfiedReason), ended: true) }
+                conn.cancel(); cont.resume(returning: false)
             }
         }
     }
 
     /// Prüft eine Adresse (auch für „IP von Hand“).
-    static func identify(host: String, prefer: TVBrand? = nil, only: TVBrand? = nil) async -> FoundTV? {
+    static func identify(host: String, prefer: TVBrand? = nil, only: TVBrand? = nil, lines: SearchLines? = nil) async -> FoundTV? {
         let order = only.map { [$0] } ?? prefer.map { p in [p] + probes.filter { $0 != p } } ?? probes
         // Alle Anschlüsse gleichzeitig: Eine leere Adresse kostet so einmal 0,6 s statt sechsmal.
         let open = await withTaskGroup(of: TVBrand?.self) { g -> Set<TVBrand> in
-            for b in order { g.addTask { await isOpen(host: host, port: b.probePort) ? b : nil } }
+            for b in order { g.addTask { await isOpen(host: host, port: b.probePort, lines: lines) ? b : nil } }
             var out: Set<TVBrand> = []
             for await b in g { if let b { out.insert(b) } }
             return out
@@ -136,7 +140,7 @@ enum TVFinder {
     /// Ganzes /24-Netz, in Paketen zu 24 Adressen gleichzeitig (mal sechs Anschlüsse; iOS erlaubt nicht beliebig viele).
     /// `only`: nur nach dieser Marke sehen (schnell, für die Suche nach einem umgezogenen Fernseher).
     /// `onFound`: jeder Treffer, sobald er da ist.
-    static func scan(prefer: TVBrand? = nil, only: TVBrand? = nil, onFound: (FoundTV) async -> Void = { _ in }) async -> [FoundTV] {
+    static func scan(prefer: TVBrand? = nil, only: TVBrand? = nil, lines: SearchLines? = nil, onFound: (FoundTV) async -> Void = { _ in }) async -> [FoundTV] {
         guard let own = LocalNet.wifiAddress() else { return [] }
         let hosts = LocalNet.neighbours(of: own)
         var found: [FoundTV] = []
@@ -144,7 +148,7 @@ enum TVFinder {
             // Neu gestartet oder verlassen: nicht weiter das WLAN abfragen.
             if Task.isCancelled { break }
             await withTaskGroup(of: FoundTV?.self) { g in
-                for h in chunk { g.addTask { await identify(host: h, prefer: prefer, only: only) } }
+                for h in chunk { g.addTask { await identify(host: h, prefer: prefer, only: only, lines: lines) } }
                 for await r in g { if let r { found.append(r); await onFound(r) } }
             }
         }
