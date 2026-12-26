@@ -81,7 +81,8 @@ private struct TafelHead: View {
     let isEmpty: Bool
 
     private var lockSize: CGFloat { layout.large ? 19 : 17 }
-    private var lockWidth: CGFloat { layout.small ? layout.width - layout.tv.maxX - 24 - 6 : 140 }
+    /// Mit Abstand zum Fernseher, bei größter Schrift auch zum breiteren Titel.
+    private var lockWidth: CGFloat { TafelEdit.room(layout) }
     private var askedHow: Bool { howTo.isShown }
     private var hasLock: Bool { !layout.circles.isEmpty && !isEmpty }
     private var offersSound: Bool { store.offersUnmute && !askedHow }
@@ -155,6 +156,8 @@ struct TafelEdit: View {
     @Binding var unlocked: Bool
     let howTo: LockHint
     @State private var holding = false
+
+    static func room(_ layout: TafelLayout) -> CGFloat { layout.small ? layout.width - layout.tv.maxX - 24 - 12 : (layout.large ? 110 : 140) }
 
     /// „Sender ändern“, wo es ganz passt; sonst nur „Ändern“.
     static func title(_ full: String, short: String, size: CGFloat, width: CGFloat) -> String { Fit.width(full, size) <= width ? full : short }

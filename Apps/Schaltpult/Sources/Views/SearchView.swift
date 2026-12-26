@@ -89,9 +89,15 @@ struct SearchView: View {
             .padding(.top, look.tight ? 14 : 24)
         case .nothing:
             picture(look, still: true)
-            headline(ended, T(connector.isBlocked ? store.access.key(or: "devices.none") : "devices.none"), 17, look)
+            let reason = T(connector.isBlocked ? store.access.key(or: "devices.none") : "devices.none")
+            // Größte Schrift: Der Satz ist lang, der Knopf steht darum über ihm und bleibt ohne Rollen zu sehen.
+            headline(ended, connector.isBlocked && look.large ? nil : reason, 17, look)
             if connector.isBlocked {
                 SettingsButton { connector.mayTap() }.padding(.top, look.tight ? 16 : 24)
+                if look.large {
+                    Text(reason).font(StyleFont.text(17, .medium)).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true).padding(.vertical, 24)
+                }
                 TextButton(title: T("devices.search.again"), action: again).padding(.bottom, 8)
             } else {
                 MainButton(title: T("devices.search.again"), action: again).padding(.top, look.tight ? 16 : 24).padding(.bottom, 8)
