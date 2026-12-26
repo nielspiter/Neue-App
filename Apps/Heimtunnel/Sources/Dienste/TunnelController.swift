@@ -55,11 +55,20 @@ final class TunnelController: ObservableObject {
     private var uhr = VerbindungsUhr.laden()
 
     /// Die gerade eingerichtete Konfiguration: das iOS-eigene VPN oder die WireGuard-Erweiterung.
-    private var manager: NEVPNManager = NEVPNManager.shared()
+    private var manager: any VPNKonfiguration
+    private let eigenesVPN: any VPNKonfiguration
+    /// Nur in Tests gesetzt: statt der WireGuard-Konfiguration bei iOS.
+    private let ersatzWireGuard: (() -> (any VPNKonfiguration)?)?
     private let keychain = KeychainStore()
     private let wireGuard = WireGuardVerwaltung()
     private var beobachter: NSObjectProtocol?
     private var geladen = false
+    /// iOS hat etwas abgelehnt und ließ sich danach nicht neu lesen: Was in `manager` steht, ist nicht belegt.
+    private var veraltet = false
+    /// Der letzte Schreib- oder Lesevorgang; der nächste wartet auf ihn.
+    private var letzter: Task<Void, Never>?
+    /// Beim Öffnen geschrieben und trotzdem anders zurückgelesen: Das noch einmal zu versuchen, änderte nichts.
+    private var vergeblich: RegelStand?
     /// Ein von iOS neu begonnener Versuch wird erst gezeigt, wenn er länger als eine Sekunde läuft.
     private var wartetAufVersuch = false
 
@@ -70,7 +79,11 @@ final class TunnelController: ObservableObject {
     private let demoZustand = UserDefaults.standard.string(forKey: "demoZustand")
     private let beispiel = UserDefaults.standard.bool(forKey: "seedDemo")
 
-    init() {
+    init(eigenesVPN: (any VPNKonfiguration)? = nil, wireGuard ersatz: (() -> (any VPNKonfiguration)?)? = nil) {
+        let eigenes: any VPNKonfiguration = eigenesVPN ?? NEVPNManager.shared()
+        self.eigenesVPN = eigenes
+        manager = eigenes
+        ersatzWireGuard = ersatz
         if demoVerbunden {
             zustand = .verbunden
             verbundenSeit = Date(timeIntervalSinceNow: -42 * 60)
@@ -92,51 +105,102 @@ final class TunnelController: ObservableObject {
         }
     }
 
-    // MARK: Laden und Speichern (Rückruf-Fassungen, in async verpackt)
+    // MARK: Laden und Speichern
 
-    private func ladenRoh() async throws {
-        try await withCheckedThrowingContinuation { (fortsetzung: CheckedContinuation<Void, Error>) in
-            manager.loadFromPreferences { error in
-                if let error { fortsetzung.resume(throwing: error) } else { fortsetzung.resume() }
-            }
+    /// Alles, was die Konfiguration bei iOS liest oder schreibt, läuft nacheinander: Zwei schnelle Schalter schreiben nie gleichzeitig, und
+    /// keiner hält den halb fertigen Stand des anderen für den echten. Was hier drin läuft, darf sich nicht selbst noch einmal anstellen.
+    private func nacheinander<Wert: Sendable>(_ tun: @escaping @MainActor () async -> Wert) async -> Wert {
+        let vorher = letzter
+        let jetzt = Task { @MainActor in
+            await vorher?.value
+            return await tun()
         }
+        letzter = Task { _ = await jetzt.value }
+        return await jetzt.value
     }
 
-    private func speichernRoh() async throws {
-        try await withCheckedThrowingContinuation { (fortsetzung: CheckedContinuation<Void, Error>) in
-            manager.saveToPreferences { error in
-                if let error { fortsetzung.resume(throwing: error) } else { fortsetzung.resume() }
-            }
+    private func ladenRoh() async throws { try await manager.vonIOSLaden() }
+
+    private func speichernRoh() async throws { try await manager.anIOSGeben() }
+
+    private func aktivesWireGuard() async throws -> (any VPNKonfiguration)? {
+        if let ersatzWireGuard { return ersatzWireGuard() }
+        return try await wireGuard.eingeschaltet()
+    }
+
+    /// Was bei iOS wirklich steht.
+    private func standLesen() async throws {
+        // Ist eine WireGuard-Konfiguration von Homevia eingeschaltet, gilt sie; sonst das iOS-eigene VPN.
+        manager = try await aktivesWireGuard() ?? eigenesVPN
+        try await ladenRoh()
+        geladen = true
+        veraltet = false
+        eingerichteteID = KonfigName.id(aus: manager.localizedDescription)
+        // Nach einem Neustart der App: Regeln da, aber aus → der Auto-Schutz ist pausiert.
+        pauseAbgleichen(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty, eingeschaltet: manager.isOnDemandEnabled)
+        // iOS kennt noch eine Ausnahme, die App nicht mehr: als abgelaufen merken, dann räumt die nächste Prüfung sie weg.
+        if anmeldung == nil, AutoSchutzRegeln.hatAusnahme(manager.onDemandRules) {
+            anmeldungSetzen(AnmeldeAusnahme(wlan: nil, jetzt: .distantPast, notbremse: false))
         }
+        regelnLesen()
+    }
+
+    /// Vor dem Ändern: nie auf einem Stand aufbauen, den iOS abgelehnt hat.
+    private func auffrischen() async throws {
+        if !geladen || veraltet { try await standLesen() }
+    }
+
+    /// iOS hat etwas nicht angenommen. Was die App schon eingetragen hatte, gilt nicht: neu laden, erst dann lesen. Geht auch das nicht,
+    /// bleibt stehen, was zuletzt belegt war.
+    private func nachFehler(_ fehler: Error) async {
+        do {
+            try await standLesen()
+            statusUebernehmen()
+        } catch {
+            veraltet = true
+        }
+        fehlerKey = Fehlertexte.schluessel(fuer: fehler)
     }
 
     /// Liest die gespeicherte Konfiguration (beim Start und nach Rückkehr in die App).
     func laden() async {
         guard !demoVerbunden, !beispiel else { return }
+        await nacheinander { await self.ladenJetzt() }
+    }
+
+    private func ladenJetzt() async {
         do {
-            // Ist eine WireGuard-Konfiguration von Homevia eingeschaltet, gilt sie; sonst das iOS-eigene VPN.
-            if let wg = try await wireGuard.eingeschaltet() {
-                manager = wg
-            } else {
-                manager = NEVPNManager.shared()
-            }
-            try await ladenRoh()
-            geladen = true
-            eingerichteteID = KonfigName.id(aus: manager.localizedDescription)
-            // Nach einem Neustart der App: Regeln da, aber aus → der Auto-Schutz ist pausiert.
-            pauseAbgleichen(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty, eingeschaltet: manager.isOnDemandEnabled)
-            // iOS kennt noch eine Ausnahme, die App nicht mehr: als abgelaufen merken, dann räumt die nächste Prüfung sie weg.
-            if anmeldung == nil, AutoSchutzRegeln.hatAusnahme(manager.onDemandRules) {
-                anmeldungSetzen(AnmeldeAusnahme(wlan: nil, jetzt: .distantPast, notbremse: false))
-            }
-            regelnLesen()
+            try await standLesen()
             statusUebernehmen()
             protokollUebernehmen()
             versuchspauseUebernehmen()
             await bescheidAbgleichen()
         } catch {
+            veraltet = true
             fehlerKey = Fehlertexte.schluessel(fuer: error)
         }
+    }
+
+    /// Beim Öffnen: Steht bei iOS, was in den Einstellungen steht? Wenn nicht (iOS hatte es abgelehnt), schreibt die App es noch einmal, je
+    /// Öffnen höchstens einmal. Das schaltet den Auto-Schutz nie aus und beendet keine Pause; eine laufende Anmeldung und eine andere VPN-App
+    /// bleiben unberührt. Nimmt iOS es an und liest es trotzdem anders zurück, lässt die App es dabei: sonst schriebe sie bei jedem Öffnen.
+    func abgleichen(_ home: HomeTunnel, autoSchutz e: AutoSchutzEinstellungen) async {
+        guard !demoVerbunden, !beispiel else { return }
+        await nacheinander { await self.abgleichenJetzt(home, e) }
+    }
+
+    private func abgleichenJetzt(_ home: HomeTunnel, _ e: AutoSchutzEinstellungen) async {
+        guard e.aktiv, geladen, !veraltet, anmeldung == nil, eingerichteteID == home.id, manager.isEnabled else { return }
+        let soll = RegelStand(e, nurHeimnetz: home.nurHeimnetz == true)
+        guard beiIOS != soll, vergeblich != soll else { return }
+        let vorher = fehlerKey
+        guard await uebernehmenJetzt(home, autoSchutz: e, pausiert: autoPausiert) else { return }
+        if fehlerKey == nil { fehlerKey = vorher }
+        vergeblich = beiIOS == soll ? nil : soll
+    }
+
+    private var beiIOS: RegelStand {
+        RegelStand(manager.onDemandRules, bremse: manager.protocolConfiguration?.includeAllNetworks == true)
     }
 
     // MARK: Einrichten
@@ -146,6 +210,11 @@ final class TunnelController: ObservableObject {
     /// für eine Anmeldeseite ist danach weg, Notbremse und alle Regeln gelten wieder.
     @discardableResult
     func uebernehmen(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?, pausiert: Bool = false) async -> Bool {
+        // Endete die Pause, während dies noch wartete, bleibt sie beendet.
+        await nacheinander { await self.uebernehmenJetzt(home, autoSchutz: autoSchutz, pausiert: pausiert && self.autoPausiert) }
+    }
+
+    private func uebernehmenJetzt(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?, pausiert: Bool) async -> Bool {
         fehlerKey = nil
         schreibt = true
         defer { schreibt = false }
@@ -155,7 +224,7 @@ final class TunnelController: ObservableObject {
                 // Eigene Erweiterung: Konfiguration liegt schon im Schlüsselbund (AppDaten.anlegenWireGuard).
                 manager = try await wireGuard.einrichten(home, autoSchutz: autoSchutz, pausiert: pausiert)
             } else {
-                manager = NEVPNManager.shared()
+                manager = eigenesVPN
                 try await ladenRoh()
                 guard let p = protokoll(fuer: home) else { return false }
                 TunnelVerkehr.aus(autoSchutz, nurHeimnetz: home.nurHeimnetz == true).anwenden(auf: p)
@@ -170,6 +239,7 @@ final class TunnelController: ObservableObject {
                 try await ladenRoh()
             }
             geladen = true
+            veraltet = false
             eingerichteteID = home.id
             anmeldungSetzen(nil)
             pauseAbgleichen(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty, eingeschaltet: manager.isOnDemandEnabled)
@@ -180,7 +250,7 @@ final class TunnelController: ObservableObject {
             await bescheidAbgleichen()
             return true
         } catch {
-            fehlerKey = Fehlertexte.schluessel(fuer: error)
+            await nachFehler(error)
             return false
         }
     }
@@ -220,14 +290,12 @@ final class TunnelController: ObservableObject {
     }
 
     /// Entfernt die Konfiguration aus den iOS-Einstellungen (z. B. wenn das eingerichtete Zuhause gelöscht wird).
-    func entfernen() async {
+    func entfernen() async { await nacheinander { await self.entfernenJetzt() } }
+
+    private func entfernenJetzt() async {
         do {
             try await ladenRoh()
-            try await withCheckedThrowingContinuation { (fortsetzung: CheckedContinuation<Void, Error>) in
-                manager.removeFromPreferences { error in
-                    if let error { fortsetzung.resume(throwing: error) } else { fortsetzung.resume() }
-                }
-            }
+            try await manager.ausIOSEntfernen()
             eingerichteteID = nil
             anmeldungSetzen(nil)
             regelnAktiv = false
@@ -235,15 +303,17 @@ final class TunnelController: ObservableObject {
             notbremseAktiv = false
             bremseMerken(vorher: bremseVorher)
             pauseAbgleichen(regelnVorhanden: false, eingeschaltet: false)
-            manager = NEVPNManager.shared()
+            manager = eigenesVPN
             statusUebernehmen()
         } catch {
-            fehlerKey = Fehlertexte.schluessel(fuer: error)
+            await nachFehler(error)
         }
     }
 
     /// Löscht die (nicht eingerichtete) WireGuard-Konfiguration eines entfernten Zuhauses aus den iOS-Einstellungen.
-    func wireGuardAufraeumen(_ id: UUID) async {
+    func wireGuardAufraeumen(_ id: UUID) async { await nacheinander { await self.wireGuardAufraeumenJetzt(id) } }
+
+    private func wireGuardAufraeumenJetzt(_ id: UUID) async {
         do {
             try await wireGuard.entfernen(id)
         } catch {
@@ -253,12 +323,14 @@ final class TunnelController: ObservableObject {
 
     // MARK: Verbinden und Trennen
 
-    func verbinden(autoSchutz: AutoSchutzEinstellungen?) async {
+    func verbinden(autoSchutz: AutoSchutzEinstellungen?) async { await nacheinander { await self.verbindenJetzt(autoSchutz) } }
+
+    private func verbindenJetzt(_ autoSchutz: AutoSchutzEinstellungen?) async {
         fehlerKey = nil
         // Ein Tipp beendet die Pause für die Anmeldung.
         if Versuchspause.laden()?.anmeldung == true { Versuchspause.loeschen() }
         do {
-            if !geladen { try await ladenRoh(); geladen = true }
+            try await auffrischen()
             // Hat zwischendurch eine andere VPN-App übernommen, ist Homevia abgewählt: wieder wählen.
             if !manager.isEnabled {
                 manager.isEnabled = true
@@ -282,19 +354,27 @@ final class TunnelController: ObservableObject {
                 try manager.connection.startVPNTunnel()
             }
         } catch {
-            fehlerKey = Fehlertexte.schluessel(fuer: error)
+            await nachFehler(error)
         }
     }
 
     /// Trennen von Hand. Ein eingeschalteter Auto-Schutz würde sofort neu verbinden – deshalb pausiert er bis zum
-    /// nächsten „Nach Hause tunneln“.
-    func trennen() async {
+    /// nächsten „Nach Hause tunneln“. „Pausiert“ sagt die App erst, wenn iOS es angenommen hat.
+    func trennen() async { await nacheinander { await self.trennenJetzt() } }
+
+    private func trennenJetzt() async {
         fehlerKey = nil
-        if manager.isOnDemandEnabled {
-            autoPausiert = true
+        if veraltet { try? await standLesen() }
+        if manager.isOnDemandEnabled || veraltet {
             autoSetzen(false)
-            do { try await speichernRoh() } catch { fehlerKey = Fehlertexte.schluessel(fuer: error) }
-            regelnLesen()
+            do {
+                try await speichernRoh()
+                veraltet = false
+                pauseAbgleichen(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty, eingeschaltet: false)
+                regelnLesen()
+            } catch {
+                await nachFehler(error)
+            }
         }
         manager.connection.stopVPNTunnel()
     }
@@ -339,9 +419,18 @@ final class TunnelController: ObservableObject {
         await regelnEinschalten(e)
     }
 
-    private func regelnEinschalten(_ e: AutoSchutzEinstellungen) async {
+    /// „Pause beenden“ unter „Ich“: Der Auto-Schutz greift wieder. Einen Tunnel startet danach iOS, wo es nötig ist.
+    func pauseBeenden(autoSchutz: AutoSchutzEinstellungen?) async {
+        guard autoPausiert, let e = autoSchutz, !AutoSchutzRegeln.beschreibung(e).isEmpty else { return }
+        fehlerKey = nil
+        await regelnEinschalten(e)
+    }
+
+    private func regelnEinschalten(_ e: AutoSchutzEinstellungen) async { await nacheinander { await self.regelnEinschaltenJetzt(e) } }
+
+    private func regelnEinschaltenJetzt(_ e: AutoSchutzEinstellungen) async {
         do {
-            if !geladen { try await ladenRoh(); geladen = true }
+            try await auffrischen()
             manager.onDemandRules = AutoSchutzRegeln.regeln(e)
             autoSetzen(true)
             try await speichernRoh()
@@ -350,7 +439,7 @@ final class TunnelController: ObservableObject {
             regelnLesen()
             pauseSetzen(nil)
         } catch {
-            fehlerKey = Fehlertexte.schluessel(fuer: error)
+            await nachFehler(error)
         }
     }
 
@@ -435,7 +524,8 @@ final class TunnelController: ObservableObject {
         case .ruht(_, let notbremse):
             guard let e = autoSchutz, !AutoSchutzRegeln.beschreibung(e).isEmpty else { return }
             let name = await WLANPruefung.aktuellesWLAN()?.name ?? befund?.name
-            await ausnahmeSchreiben(AnmeldeAusnahme(wlan: name, jetzt: Date(), notbremse: notbremse), e)
+            let ausnahme = AnmeldeAusnahme(wlan: name, jetzt: Date(), notbremse: notbremse)
+            await nacheinander { await self.ausnahmeSchreiben(ausnahme, e) }
         }
     }
 
@@ -445,7 +535,7 @@ final class TunnelController: ObservableObject {
         fehlerKey = nil
         let bremseVorher = notbremseAktiv
         do {
-            if !geladen { try await ladenRoh(); geladen = true }
+            try await auffrischen()
             manager.onDemandRules = AutoSchutzRegeln.waehrendAnmeldung(e, wlan: a.wlan).map(AutoSchutzRegeln.onDemandRegel)
             if a.notbremse, let p = manager.protocolConfiguration {
                 TunnelVerkehr.normal.anwenden(auf: p)
@@ -461,7 +551,7 @@ final class TunnelController: ObservableObject {
             await anmeldungErinnern(a)
         } catch {
             anmeldungSetzen(nil)
-            fehlerKey = Fehlertexte.schluessel(fuer: error)
+            await nachFehler(error)
         }
     }
 
@@ -575,6 +665,10 @@ final class TunnelController: ObservableObject {
     private func regelnLesen() {
         regelnAktiv = eingerichteteID != nil && manager.isEnabled && manager.isOnDemandEnabled && !(manager.onDemandRules ?? []).isEmpty
         notbremseAktiv = eingerichteteID != nil && manager.isEnabled && manager.protocolConfiguration?.includeAllNetworks == true
+        // Die Erweiterung liest beim Aufgeben, was dann gilt, nicht was beim Start des Tunnels galt.
+        guard manager.protocolConfiguration is NETunnelProviderProtocol else { return }
+        Ausfallmeldung.merken(Ausfallmeldung.Schalter(notbremse: notbremseAktiv, automatisch: regelnAktiv,
+                                                      auchMobil: AutoSchutzRegeln.verbindetImMobilfunk(manager.onDemandRules)))
     }
 
     static let bremseSchluessel = "notbremseSeit"

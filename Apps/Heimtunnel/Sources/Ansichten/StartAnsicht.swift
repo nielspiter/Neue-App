@@ -507,8 +507,8 @@ struct StartAnsicht: View {
 
     // MARK: Bescheid, wenn der Schutz endet
 
-    /// Nach dem ersten gelungenen Verbinden, einmal, an der Stelle der Prüf-Zeile. Beide Antworten gleich stark; erst ein „Ja“ löst die Abfrage
-    /// von iOS aus, ein „Nein“ gilt.
+    /// Nach dem ersten gelungenen Verbinden, einmal, an der Stelle der Prüf-Zeile. Beide Antworten sind nur Wörter und gleich stark, die einzige
+    /// Knopfform hat „Trennen“. Erst ein „Ja“ löst die Abfrage von iOS aus, ein „Nein“ gilt.
     private func bescheidFrage(_ platz: HTPlatz) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Haarlinie()
@@ -523,13 +523,15 @@ struct StartAnsicht: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 3)
             }
-            HStack(spacing: 12) {
+            HStack(spacing: 24) {
                 bescheidKnopf("lost.ask.yes", true)
                     .accessibilityHint(Text(T("lost.ask.text")))
                 bescheidKnopf("lost.ask.no", false)
             }
-            .padding(.top, 14)
-            .padding(.bottom, 16)
+            .padding(.vertical, platz.klein ? 2 : 4)
+            // Linie und Luft: „Trennen“ gehört nicht zur Frage, und ein Tipp neben „Nein“ beendet nicht den Schutz.
+            Haarlinie()
+                .padding(.bottom, 16)
         }
     }
 
@@ -538,11 +540,8 @@ struct StartAnsicht: View {
             Text(T(key))
                 .ht(.antwort, HTStyle.Farbe.text)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .padding(.horizontal, 8)
-                .frame(maxWidth: .infinity, minHeight: gross ? 52 : HTStyle.Mass.minZiel)
-                .background(HTStyle.Farbe.antwort)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .fixedSize()
+                .frame(minWidth: HTStyle.Mass.minZiel, minHeight: gross ? 52 : HTStyle.Mass.minZiel, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

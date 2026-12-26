@@ -117,7 +117,6 @@
 "homes.button.disconnect" = "Verbreken";
 "homes.cause.notfound" = "Staat de router aan en is het adres goed gespeld?";
 "homes.check.connection" = "Verbinding controleren";
-"homes.connect.named" = "Verbinden met %@";
 "homes.count" = "Bestemmingen: %@";
 "homes.delete" = "Verwijderen";
 "homes.delete.a11y" = "%@ verwijderen";
@@ -234,7 +233,7 @@
 "setup.error.keychain" = "Het wachtwoord kon niet in de sleutelhanger worden bewaard. Probeer het opnieuw.";
 "setup.error.name" = "Geef je thuisnetwerk een naam.";
 "setup.error.password" = "Vul het wachtwoord in.";
-"setup.error.secret" = "Vul het shared secret van de FRITZ!Box in.";
+"setup.error.secret" = "Vul de geheime sleutel van de FRITZ!Box in.";
 "setup.finish" = "Klaar – VPN toevoegen";
 "setup.guide.note" = "Homevia verbindt je met je eigen router of server. Wij beheren geen VPN-server en zien je verkeer niet.";
 "setup.kind.title" = "Wat staat er bij jou thuis?";
@@ -324,7 +323,6 @@
 "start.auto.soon" = "De tunnel start zo vanzelf.";
 "start.auto.retry" = "De automatische beveiliging blijft het proberen.";
 "start.auto.wifi" = "De automatische beveiliging geldt alleen op wifi.";
-"start.button.now" = "Tunnel nu starten";
 "start.check.row" = "Wifi-controle";
 "start.title.lost" = "Onderbroken";
 "start.sentence.lost" = "%@ antwoordt nu niet. Homevia blijft het proberen.";
@@ -399,7 +397,7 @@
 "check.val.unknown" = "nog onbekend";
 "check.val.on" = "tunnel staat";
 "check.advice.bank" = "Open je bank en e-mail pas als de tunnel staat.";
-"start.sub.nohome" = "Stel je thuis in, daarna is één tik genoeg.";
+"start.sub.nohome" = "Het best thuis instellen, daarna is één tik genoeg.";
 "start.button.stopconnect" = "Verbinden stoppen";
 "start.button.reconnect" = "Nu opnieuw verbinden";
 "start.button.stop" = "Tunnel beëindigen";
@@ -472,13 +470,13 @@
 "limit.pause.sub" = "Tot je Homevia opent als de tijd om is. Zonder gekozen tijd tot je weer verbindt.";
 "limit.notice" = "Homevia kan je alleen met WireGuard waarschuwen.";
 "start.portal.brake" = "Meld je aan en kom terug, dan werkt de noodstop weer.";
-"setup.pick.lead" = "Zo’n 3 minuten, zonder account bij ons";
+"setup.pick.lead" = "Zo’n 3 minuten. Het best thuis als je je router nog nodig hebt.";
 "setup.prep.1.sub" = "in je thuisnetwerk, dan aanmelden";
 "limits.title" = "Wanneer werkt de beveiliging niet?";
 "setup.wg.name" = "Naam voor dit huis";
 "limit.portal.sub.wg" = "Wacht daar tot je bent aangemeld, hooguit 2 minuten.";
 "lost.ask.title.homeonly" = "Melden als het thuisnetwerk weg is?";
-"lost.row.help" = "Melden als de bescherming stopt: de melding komt als de tunnel staat en je thuis dan niet meer antwoordt. Niet als hij nooit tot stand komt, en niet waar de noodstop het internet pauzeert.";
+"lost.row.help" = "Melden als de bescherming stopt: de melding komt als de tunnel staat en je thuis dan niet meer antwoordt. Niet als hij nooit tot stand komt, en niet waar de noodstop het internet pauzeert. Ook niet als de noodstop het internet op wifi heeft gepauzeerd en je daarna mobiel zonder tunnel surft.";
 "profile.killswitch.now" = "Pauzeert het internet nu, tot de tunnel staat";
 "profile.killswitch.needsauto" = "Pauzeert het internet alleen met automatische beveiliging";
 "profile.killswitch.paused" = "Houdt niets tegen zolang de automatische beveiliging gepauzeerd is";
@@ -490,3 +488,7 @@
 "limit.home.sub.homeonly" = "Je thuisnetwerk is dan niet bereikbaar, het internet loopt gewoon direct.";
 "limit.portal.sub.brake" = "Die rust daar en de noodstop overal, tot je bent aangemeld en terug bent in Homevia.";
 "lost.row.sub.brake" = "Alleen waar de noodstop het internet niet pauzeert";
+"pause.end" = "Pauze beëindigen";
+"setup.secret.name" = "Geheime sleutel";
+"setup.reveal" = "%@ tonen";
+"setup.hide" = "%@ verbergen";

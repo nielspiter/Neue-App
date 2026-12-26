@@ -109,6 +109,7 @@ struct RootView: View {
             }
             await tunnel.laden()
             await plus.laden()
+            await TunnelBedienung.abgleichen(daten: daten, tunnel: tunnel, plus: plus)
             // Eine Prüfung kann fertig gewesen sein, bevor die Regeln geladen waren.
             if tunnel.anmeldung != nil { await neuPruefen() }
         }
@@ -141,8 +142,12 @@ struct RootView: View {
             }
             if neu == .active {
                 Task {
+                    await ortVergleichen()
                     await tunnel.laden()
+                    // Nur nach einer Rückkehr aus dem Hintergrund: Eine Frage von iOS über der App zählt nicht als Öffnen.
+                    let zurueck = tunnel.imHintergrund
                     tunnel.imHintergrund = false
+                    if zurueck { await TunnelBedienung.abgleichen(daten: daten, tunnel: tunnel, plus: plus) }
                     await neuPruefen()
                     await tunnel.pauseBeendenWennVorbei(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
                 }
@@ -152,7 +157,10 @@ struct RootView: View {
             tunnel.netzGewechselt()
             if !UserDefaults.standard.bool(forKey: "seedDemo") { daten.netzGewechselt(netz.art, neuerOrt: netz.ortGewechselt()) }
             guard phase == .active else { return }
-            Task { await neuPruefen() }
+            Task {
+                await ortVergleichen()
+                await neuPruefen()
+            }
         }
         .modifier(TagWechsel { if !UserDefaults.standard.bool(forKey: "seedDemo") { heute = Date() } })
         .onChange(of: daten.autoSchutz) { _, neu in
@@ -195,6 +203,11 @@ struct RootView: View {
     private func neuPruefen() async {
         guard !UserDefaults.standard.bool(forKey: "seedDemo"), daten.letztePruefung != nil || daten.pruefungLaeuft || tunnel.anmeldung != nil else { return }
         await TunnelBedienung.pruefen(daten: daten, tunnel: tunnel, plus: plus)
+    }
+
+    private func ortVergleichen() async {
+        guard !UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        await daten.ortVergleichen()
     }
 
     /// Während Safari offen ist, lässt iOS der App noch kurz Zeit. So kommt der Auto-Schutz nach einer schnellen Anmeldung von selbst zurück;

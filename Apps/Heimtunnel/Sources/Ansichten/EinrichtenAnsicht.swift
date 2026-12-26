@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 /// „Zuhause einrichten“ als eine Folge von Seiten in einem Blatt. Zuerst: Was steht bei dir zu Hause? Danach je Weg seine Schritte:
@@ -31,6 +32,8 @@ struct EinrichtenAnsicht: View {
     @State private var gebaut = false
     /// Abgehakt beim Vorbereiten am Computer. Gilt, solange das Blatt offen ist.
     @State private var erledigt: Set<String> = []
+    /// Kennwort oder Schlüssel im Klartext. Verdeckt sich wieder, sobald man die Seite oder die App verlässt.
+    @State private var aufgedeckt: Set<Feld> = []
     // WireGuard
     @State private var sucherOffen = false
     @State private var dateiOffen = false
@@ -84,6 +87,8 @@ struct EinrichtenAnsicht: View {
         }
         .fileImporter(isPresented: $dateiOffen, allowedContentTypes: [.data, .plainText]) { wgDatei($0) }
         .onChange(of: feld) { alt, _ in if alt == .gruppe { gruppeAufraeumen() } }
+        // Kommt, bevor iOS das Bild für die App-Übersicht macht.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in aufgedeckt = [] }
     }
 
     /// Woran die Seite das Feld wiederfindet, wenn die Tastatur kommt.
@@ -136,6 +141,7 @@ struct EinrichtenAnsicht: View {
 
     private func wechseln(_ ziel: Seite) {
         feld = nil
+        aufgedeckt = []
         withAnimation(wenigBewegung ? nil : .easeInOut(duration: 0.4)) { seite = ziel }
     }
 
@@ -143,13 +149,17 @@ struct EinrichtenAnsicht: View {
 
     private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
-            BauRoehre(stand: abschnitte, schritte: stand?.von ?? 4, groesse: RoehrenGroesse.einrichten(platz, gross: gross), mitHaus: seite != .frage)
-                .padding(.bottom, platz.klein ? 6 : 10)
-            Text((stand.map { T("setup.step", $0.fertig + 1, $0.von) } ?? T("setup.pick.lead")).fest)
-                .ht(.zusatz, HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, platz.klein ? 0 : 2)
+            // Mit offener Tastatur zählt nur, was man schreibt: Titel, Feld und Knopf sind dann ganz zu sehen.
+            if !tippt {
+                BauRoehre(stand: abschnitte, schritte: stand?.von ?? 4, groesse: RoehrenGroesse.einrichten(platz, gross: gross), mitHaus: seite != .frage)
+                    .padding(.bottom, platz.klein ? 6 : 10)
+                Text((stand.map { T("setup.step", $0.fertig + 1, $0.von) } ?? T("setup.pick.lead")).fest)
+                    .ht(.zusatz, HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, platz.klein ? 0 : 2)
+            }
             HTTitel(titel)
+                .padding(.top, tippt ? 6 : 0)
             Group {
                 switch seite {
                 case .frage: frage
@@ -170,6 +180,7 @@ struct EinrichtenAnsicht: View {
         }
         .padding(.horizontal, HTStyle.Mass.rand)
         .padding(.bottom, HTStyle.Mass.eng)
+        .animation(wenigBewegung ? nil : .easeOut(duration: 0.2), value: tippt)
     }
 
     private var titel: String {
@@ -220,13 +231,14 @@ struct EinrichtenAnsicht: View {
     private var anleitung: some View {
         VStack(alignment: .leading, spacing: 0) {
             if istFritz {
-                NummerSchritt(nummer: 1, titel: T("setup.prep.1"), text: T("setup.prep.1.sub"), fertig: haken(["1"])) { EmptyView() }
-                NummerSchritt(nummer: 2, titel: T("setup.prep.2"), text: T("setup.prep.2.path"), fertig: haken(["2"])) { EmptyView() }
-                NummerSchritt(nummer: 3, titel: T("setup.prep.3"), text: nil, fertig: haken(Self.angaben)) { begriffe }
+                NummerSchritt(nummer: 1, titel: T("setup.prep.1"), text: T("setup.prep.1.sub"), fertig: haken(1)) { EmptyView() }
+                NummerSchritt(nummer: 2, titel: T("setup.prep.2"), text: T("setup.prep.2.path"), fertig: haken(2)) { EmptyView() }
+                // Kein eigener Kreis: Abgehakt werden die drei Angaben darunter.
+                NummerSchritt(nummer: 3, titel: T("setup.prep.3"), text: nil, fertig: .constant(Self.angaben.isSubset(of: erledigt)), kreis: false) { begriffe }
             } else {
-                NummerSchritt(nummer: 1, titel: "**" + T("setup.ike.address") + "**", text: T("setup.ike.address.sub"), fertig: haken(["1"])) { EmptyView() }
-                NummerSchritt(nummer: 2, titel: "**" + T("setup.ike.login") + "**", text: T("setup.ike.login.sub"), fertig: haken(["2"])) { EmptyView() }
-                NummerSchritt(nummer: 3, titel: "**" + T("setup.ike.remote") + "**", text: T("setup.ike.remote.sub"), fertig: haken(["3"])) { EmptyView() }
+                NummerSchritt(nummer: 1, titel: "**" + T("setup.ike.address") + "**", text: T("setup.ike.address.sub"), fertig: haken(1)) { EmptyView() }
+                NummerSchritt(nummer: 2, titel: "**" + T("setup.ike.login") + "**", text: T("setup.ike.login.sub"), fertig: haken(2)) { EmptyView() }
+                NummerSchritt(nummer: 3, titel: "**" + T("setup.ike.remote") + "**", text: T("setup.ike.remote.sub"), fertig: haken(3)) { EmptyView() }
             }
         }
         .padding(.top, 8)
@@ -235,19 +247,23 @@ struct EinrichtenAnsicht: View {
     /// Die drei Angaben des dritten Schritts. Sind alle da, ist er fertig.
     static let angaben: Set<String> = ["adresse", "konto", "schluessel"]
 
-    /// Ein Haken für einen oder mehrere Punkte zugleich.
-    private func haken(_ punkte: Set<String>) -> Binding<Bool> {
-        Binding(get: { punkte.isSubset(of: erledigt) }, set: { an in
-            withAnimation(.easeOut(duration: 0.2)) { if an { erledigt.formUnion(punkte) } else { erledigt.subtract(punkte) } }
+    /// Merker eines Schritts. Jeder Weg hat eigene: Was bei der FRITZ!Box erledigt ist, ist es beim eigenen Server noch nicht.
+    static func punkt(_ art: TunnelArt, _ nummer: Int) -> String { "\(art.rawValue)-\(nummer)" }
+
+    private func haken(_ nummer: Int) -> Binding<Bool> { haken(Self.punkt(eingabe.art, nummer)) }
+
+    private func haken(_ punkt: String) -> Binding<Bool> {
+        Binding(get: { erledigt.contains(punkt) }, set: { an in
+            withAnimation(.easeOut(duration: 0.2)) { if an { _ = erledigt.insert(punkt) } else { _ = erledigt.remove(punkt) } }
         })
     }
 
     /// Genau die Wörter der nächsten Seiten, je mit Fundort. Den Gruppennamen übernimmt Homevia vom Konto, er steht erst dort.
     private var begriffe: some View {
         VStack(alignment: .leading, spacing: 0) {
-            begriff(T("setup.term.address"), T("setup.src.address"), haken(["adresse"]))
-            begriff(T("setup.term.account") + " · " + T("setup.access.password"), T("setup.src.user"), haken(["konto"]))
-            begriff(T(platz.schmal ? "setup.term.secret" : "setup.access.secret"), T("setup.src.vpn"), haken(["schluessel"]))
+            begriff(T("setup.term.address"), T("setup.src.address"), haken("adresse"))
+            begriff(T("setup.term.account") + " · " + T("setup.access.password"), T("setup.src.user"), haken("konto"))
+            begriff(T("setup.access.secret"), T("setup.src.vpn"), haken("schluessel"))
         }
     }
 
@@ -299,7 +315,7 @@ struct EinrichtenAnsicht: View {
 
     private var zugang: some View {
         VStack(alignment: .leading, spacing: 0) {
-            EingabeZeile(name: T("setup.term.account"), aktiv: feld == .konto) {
+            EingabeZeile(name: T("setup.term.account"), aktiv: feld == .konto, anteil: anteil) {
                 TextField("anna", text: $eingabe.konto)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -310,26 +326,14 @@ struct EinrichtenAnsicht: View {
             }
             .id(Self.kennung(.konto))
             fehlerText(fuer: [.kontoFehlt])
-            EingabeZeile(name: T("setup.access.password"), aktiv: feld == .kennwort) {
-                SecureField("", text: $eingabe.kennwort)
-                    .submitLabel(istFritz ? .next : .done)
-                    .onSubmit { feld = istFritz ? .geheimnis : .gruppe }
-                    .focused($feld, equals: .kennwort)
-                    .accessibilityLabel(T("setup.access.password"))
-            }
-            .id(Self.kennung(.kennwort))
+            geheimeZeile(.kennwort, T("setup.access.password"), $eingabe.kennwort) { feld = istFritz ? .geheimnis : .gruppe }
             fehlerText(fuer: [.kennwortFehlt])
             if istFritz {
-                EingabeZeile(name: T("setup.term.secret"), aktiv: feld == .geheimnis) {
-                    SecureField("", text: $eingabe.geheimnis)
-                        .submitLabel(.next)
-                        .onSubmit { feld = .gruppe }
-                        .focused($feld, equals: .geheimnis)
-                        .accessibilityLabel(T("setup.access.secret"))
-                }
-                .id(Self.kennung(.geheimnis))
+                // Derselbe Name wie beim Vorbereiten; bei sehr großer Schrift steht beides in einem Text.
+                geheimeZeile(.geheimnis, T(gross ? "setup.access.secret" : "setup.secret.name"), unter: gross ? nil : T("setup.term.secret"),
+                             $eingabe.geheimnis) { feld = .gruppe }
                 fehlerText(fuer: [.geheimnisFehlt])
-                EingabeZeile(name: T("setup.access.group"), aktiv: feld == .gruppe, zusatz: gruppeEigen || eingabe.konto.isEmpty ? nil : T("setup.group.same")) {
+                EingabeZeile(name: T("setup.access.group"), aktiv: feld == .gruppe, anteil: anteil, zusatz: gruppeEigen || eingabe.konto.isEmpty ? nil : T("setup.group.same")) {
                     TextField("anna", text: gruppe)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -352,12 +356,63 @@ struct EinrichtenAnsicht: View {
                 }
                 .id(Self.kennung(.gruppe))
             }
-            Text(T("setup.access.keep").fest)
-                .ht(.zusatz, HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
+            if !tippt {
+                Text(T("setup.access.keep").fest)
+                    .ht(.zusatz, HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 14)
+            }
         }
         .padding(.top, 10)
+    }
+
+    /// Linke Spalte. „Geheimer Schlüssel“ braucht bei der FRITZ!Box etwas mehr Platz als „Remote-ID“.
+    private var anteil: CGFloat { istFritz ? 0.42 : 0.38 }
+
+    /// Kennwort oder Schlüssel, mit einem Auge zum Nachlesen: Ein langer Schlüssel lässt sich sonst nicht prüfen.
+    private func geheimeZeile(_ f: Feld, _ name: String, unter: String? = nil, _ text: Binding<String>, _ weiter: @escaping () -> Void) -> some View {
+        let offen = aufgedeckt.contains(f)
+        return EingabeZeile(name: name, aktiv: feld == f, anteil: anteil, unter: unter,
+                            auge: AugeKnopf(offen: offen, name: name) { aufdecken(f) }) {
+            Group {
+                if offen {
+                    // Feste Zeichenbreite: l, 1 und I sind zu unterscheiden. Bis drei Zeilen, damit nichts abgeschnitten ist.
+                    TextField("", text: Self.einzeilig(text, eingabe: weiter), axis: .vertical)
+                        .lineLimit(1...3)
+                        .fontDesign(.monospaced)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                } else {
+                    SecureField("", text: text)
+                }
+            }
+            .submitLabel(.next)
+            .onSubmit(weiter)
+            .focused($feld, equals: f)
+            .accessibilityLabel(unter.map { name + ", " + $0 } ?? name)
+        }
+        .id(Self.kennung(f))
+    }
+
+    private func aufdecken(_ f: Feld) {
+        let schreibt = feld == f
+        if aufgedeckt.contains(f) {
+            aufgedeckt.remove(f)
+            // Ein verdecktes Feld leert iOS beim Weiterschreiben. Darum geht die Tastatur zu, statt dass der nächste Buchstabe alles löscht.
+            if schreibt { feld = nil }
+        } else {
+            aufgedeckt.insert(f)
+            if schreibt { Task { feld = f } }
+        }
+    }
+
+    /// Ein Feld über mehrere Zeilen macht aus „Weiter“ einen Umbruch. Der gehört nie ins Kennwort, auch nicht beim Einfügen.
+    static func einzeilig(_ text: Binding<String>, eingabe: @escaping () -> Void) -> Binding<String> {
+        Binding(get: { text.wrappedValue }, set: { neu in
+            let rein = neu.components(separatedBy: .newlines).joined()
+            text.wrappedValue = rein
+            if rein != neu { eingabe() }
+        })
     }
 
     /// Zeigt das Konto, solange niemand etwas anderes schreibt.
@@ -388,7 +443,7 @@ struct EinrichtenAnsicht: View {
                 fehlerText(fuer: [.nameFehlt])
             }
             .id(Self.kennung(.name))
-            if bearbeiten == nil { iosHinweis(.satz, HTStyle.Farbe.text).padding(.top, 14) }
+            if bearbeiten == nil, !tippt { iosHinweis(.satz, HTStyle.Farbe.text).padding(.top, 14) }
         }
         .padding(.top, 14)
     }
@@ -453,7 +508,7 @@ struct EinrichtenAnsicht: View {
 
     private var gelesen: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let k = wgKonfig {
+            if let k = wgKonfig, !tippt {
                 WertZeile(name: T("wg.import.server"), wert: k.serverName ?? "–")
                 // 320 breit: ohne diese Zeile, damit Name, Hinweis und Knopf ohne Rollen zu sehen sind.
                 if !platz.schmal { WertZeile(name: T("wg.import.address"), wert: k.schnittstelle.adressen.joined(separator: ", ")) }
@@ -463,12 +518,12 @@ struct EinrichtenAnsicht: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("setup.wg.name").fest)
                     .ht(.zusatz, HTStyle.Farbe.leise)
-                    .padding(.top, platz.klein ? 12 : 20)
+                    .padding(.top, tippt ? 14 : (platz.klein ? 12 : 20))
                     .accessibilityHidden(true)
                 namensFeld($wgName, .wgName, beispiel: T("wg.name.default"))
             }
             .id(Self.kennung(.wgName))
-            if bearbeiten == nil {
+            if bearbeiten == nil, !tippt {
                 iosHinweis(kleiner ? .zusatz : .satz, kleiner ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
                     .padding(.top, kleiner ? 7 : 14)
             }
@@ -559,7 +614,7 @@ struct EinrichtenAnsicht: View {
             .padding(.horizontal, HTStyle.Mass.rand)
             .padding(.top, tippt ? 6 : 0)
             // Der Balken von iOS zählt schon 34: zusammen 42 über dem Rand, auf dem kleinen iPhone 14.
-            .padding(.bottom, tippt ? 10 : (platz.klein ? 14 : 8))
+            .padding(.bottom, tippt ? 12 : (platz.klein ? 14 : 8))
         }
     }
 
@@ -624,17 +679,18 @@ struct EinrichtenAnsicht: View {
         }
     }
 
-    /// Nur für Belegbilder: `-seedDemo YES -demoSchritt anleitung | 1 | 2 | 3 | server | wg | gelesen` und `-demoTastatur YES`.
+    /// Nur für Belegbilder: `-seedDemo YES -demoSchritt anleitung | 1 | 2 | 3 | server | wg | gelesen`, `-demoTastatur YES`, `-demoSichtbar YES`.
     private func demoSeite(_ schritt: String) {
         let name = T("demo.home1")
         if ["1", "2", "3"].contains(schritt) {
             eingabe = EinrichtungsEingabe(name: schritt == "3" ? name : "", art: .fritzIPSec, serverAdresse: "abc123xyz.myfritz.net", konto: "anna",
-                                          kennwort: "beispiel", gruppe: "", geheimnis: "beispiel")
+                                          kennwort: "Beispiel-Kennwort", gruppe: "", geheimnis: "BeispielSchluessel27")
         }
+        if UserDefaults.standard.bool(forKey: "demoSichtbar") { aufgedeckt = [.kennwort, .geheimnis] }
         switch schritt {
         case "anleitung": seite = .anleitung
         case "haken":
-            erledigt = ["1", "2", "adresse"]
+            erledigt = [Self.punkt(.fritzIPSec, 1), Self.punkt(.fritzIPSec, 2), "adresse"]
             seite = .anleitung
         case "1": seite = .adresse
         case "2": seite = .zugang
@@ -714,6 +770,8 @@ private struct NummerSchritt<Zusatz: View>: View {
     let text: String?
     /// Abgehakt bleibt nur die Überschrift stehen: Am Computer sieht man auf einen Blick, was noch fehlt.
     let fertig: Binding<Bool>
+    /// Ohne Kreis ist die Zeile nur Überschrift: Was darunter steht, wird einzeln abgehakt und bleibt immer sichtbar.
+    var kreis = true
     @ViewBuilder var zusatz: Zusatz
     @Environment(\.htPlatz) private var platz
     @Environment(\.dynamicTypeSize) private var schrift
@@ -729,13 +787,18 @@ private struct NummerSchritt<Zusatz: View>: View {
         let gross = schrift.isAccessibilitySize, spalte: CGFloat = gross ? 40 : 34
         VStack(spacing: 0) {
             Haarlinie()
-            Button { fertig.wrappedValue.toggle() } label: { zeile(spalte) }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(fertig.wrappedValue ? .isSelected : [])
-            if !fertig.wrappedValue { zusatz.padding(.leading, spalte) }
+            if kreis {
+                Button { fertig.wrappedValue.toggle() } label: { zeile(spalte) }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(fertig.wrappedValue ? .isSelected : [])
+            } else {
+                zeile(spalte)
+                    .accessibilityElement(children: .combine)
+            }
+            if !kreis || !fertig.wrappedValue { zusatz.padding(.leading, spalte) }
         }
-        .padding(.bottom, fertig.wrappedValue || Zusatz.self == EmptyView.self ? 0 : 8)
+        .padding(.bottom, (kreis && fertig.wrappedValue) || Zusatz.self == EmptyView.self ? 0 : 8)
     }
 
     private func zeile(_ spalte: CGFloat) -> some View {
@@ -759,8 +822,10 @@ private struct NummerSchritt<Zusatz: View>: View {
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
-            HakenKreis(an: an, zu: .satz)
-                .padding(.leading, platz.schmal ? 6 : 10)
+            if kreis {
+                HakenKreis(an: an, zu: .satz)
+                    .padding(.leading, platz.schmal ? 6 : 10)
+            }
         }
         .padding(.vertical, platz.schmal ? 7 : (platz.klein || schrift.isAccessibilitySize ? 9 : 13))
         .frame(minHeight: HTStyle.Mass.minZiel)
@@ -818,7 +883,12 @@ private struct EinzelFeld<Inhalt: View>: View {
 private struct EingabeZeile<Inhalt: View>: View {
     let name: String
     let aktiv: Bool
+    /// Breite des Worts links.
+    var anteil: CGFloat = 0.38
     var zusatz: String?
+    /// Zweiter Name darunter, klein.
+    var unter: String?
+    var auge: AugeKnopf?
     @ViewBuilder let inhalt: Inhalt
     @Environment(\.htPlatz) private var platz
     @Environment(\.dynamicTypeSize) private var schrift
@@ -828,17 +898,29 @@ private struct EingabeZeile<Inhalt: View>: View {
             if schrift.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 0) {
                     wort
-                    inhalt.ht(.zeile, HTStyle.Farbe.text)
+                    HStack(alignment: .firstTextBaseline, spacing: 0) {
+                        inhalt.ht(.zeile, HTStyle.Farbe.text)
+                        auge
+                    }
                     rechts
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 8)
             } else {
-                ZeilenRaster {
-                    wort
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                ZeilenRaster(anteil: anteil) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        wort
+                        if let unter {
+                            Text(unter.fest)
+                                .ht(.stunde, HTStyle.Farbe.leise)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: auge == nil ? 12 : 0) {
                         inhalt.ht(.zeile, HTStyle.Farbe.text)
                         rechts
+                        auge
                     }
                 }
                 .padding(.vertical, platz.klein ? 6 : 8)
@@ -868,8 +950,35 @@ private struct EingabeZeile<Inhalt: View>: View {
     }
 }
 
-/// Zwei Spalten einer Eingabe-Zeile: 38 % für das Wort, der Rest für den Wert, beide auf derselben Grundlinie.
+/// Zeigt oder verdeckt Kennwort und Schlüssel: 44 × 44 pt zu treffen, ohne die Zeile zu strecken.
+private struct AugeKnopf: View {
+    let offen: Bool
+    let name: String
+    let tun: () -> Void
+    @Environment(\.htPlatz) private var platz
+    @Environment(\.dynamicTypeSize) private var schrift
+    @ScaledMetric(relativeTo: .body) private var faktor: CGFloat = 1
+
+    var body: some View {
+        let kappe = HTRolle.zeile.schrift(platz, gross: schrift.isAccessibilitySize, faktor: faktor).halbeKappe
+        Button(action: tun) {
+            HTZeichen(art: offen ? .augeZu : .auge)
+                .stroke(HTStyle.Farbe.leise, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                .frame(width: 24, height: 24)
+                .frame(width: HTStyle.Mass.minZiel, height: HTStyle.Mass.minZiel, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, -12)
+        .alignmentGuide(.firstTextBaseline) { d in d[VerticalAlignment.center] + kappe }
+        .accessibilityLabel(Text(T(offen ? "setup.hide" : "setup.reveal", name)))
+    }
+}
+
+/// Zwei Spalten einer Eingabe-Zeile: 38 oder 42 % für das Wort, der Rest für den Wert, beide auf derselben Grundlinie.
 private struct ZeilenRaster: Layout {
+    let anteil: CGFloat
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let breite = proposal.width ?? 335
         return CGSize(width: breite, height: teile(breite, subviews).hoehe)
@@ -885,7 +994,7 @@ private struct ZeilenRaster: Layout {
 
     private func teile(_ breite: CGFloat, _ s: Subviews) -> (breite: CGFloat, links: CGFloat, rechts: CGFloat, hoehe: CGFloat) {
         guard s.count == 2 else { return (0, 0, 0, 0) }
-        let links = (breite * 0.38).rounded()
+        let links = (breite * anteil).rounded()
         let a = s[0].dimensions(in: ProposedViewSize(width: links, height: nil)), b = s[1].dimensions(in: ProposedViewSize(width: breite - links - 12, height: nil))
         // Bei zwei Zeilen links bleibt die erste auf der Linie des Werts.
         let linie = max(a[.firstTextBaseline], b[.firstTextBaseline])

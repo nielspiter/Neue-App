@@ -396,9 +396,9 @@ final class Runde5Tests: XCTestCase {
             XCTAssertNotEqual(stand.kopfKey, "route.phone.autoon")
             XCTAssertNil(stand.grundKey)
         }
-        XCTAssertEqual(TunnelWippe.startKey(fehler: false, kommtVonSelbst: true), "start.button.now")
-        XCTAssertEqual(TunnelWippe.startKey(fehler: false, kommtVonSelbst: false), "start.button.on")
-        XCTAssertEqual(TunnelWippe.startKey(fehler: true, kommtVonSelbst: true), "start.button.retry")
+        // Runde 10: ein Name für denselben Vorgang, auch wenn der Tunnel gleich von selbst käme.
+        XCTAssertEqual(TunnelWippe.startKey(fehler: false), "start.button.on")
+        XCTAssertEqual(TunnelWippe.startKey(fehler: true), "start.button.retry")
         // Nach einem Fehler bei WireGuard ist von keinem Benutzer die Rede: Den gibt es dort nicht.
         XCTAssertNotEqual(StartAnsicht.fehlerTexte("error.server.noanswer", wireGuard: true).satz, StartAnsicht.fehlerTexte("error.server.noanswer").satz)
     }

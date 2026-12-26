@@ -42,6 +42,10 @@ enum AutoSchutzRegeln {
         return regeln
     }
 
+    static func verbindetImMobilfunk(_ regeln: [NEOnDemandRule]?) -> Bool {
+        regeln?.contains { $0 is NEOnDemandRuleConnect && $0.interfaceTypeMatch == .cellular } == true
+    }
+
     static func hatAusnahme(_ regeln: [NEOnDemandRule]?) -> Bool { regeln?.contains { $0.probeURL != nil } == true }
 
     /// Verschlüsselt, anders als `WLANPruefung.pruefSeite`: Eine Anmeldeseite kann diese Antwort nicht vortäuschen.

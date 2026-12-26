@@ -117,7 +117,6 @@
 "homes.button.disconnect" = "Rozłącz";
 "homes.cause.notfound" = "Czy router jest włączony, a adres poprawnie wpisany?";
 "homes.check.connection" = "Sprawdź połączenie";
-"homes.connect.named" = "Połącz z %@";
 "homes.count" = "Cele: %@";
 "homes.delete" = "Usuń";
 "homes.delete.a11y" = "Usuń %@";
@@ -234,7 +233,7 @@
 "setup.error.keychain" = "Nie udało się zapisać hasła w pęku kluczy. Spróbuj ponownie.";
 "setup.error.name" = "Nadaj domowi nazwę.";
 "setup.error.password" = "Wpisz hasło.";
-"setup.error.secret" = "Wpisz wspólny klucz z FRITZ!Box.";
+"setup.error.secret" = "Wpisz tajny klucz z FRITZ!Box.";
 "setup.finish" = "Gotowe – dodaj VPN";
 "setup.guide.note" = "Homevia łączy Cię z Twoim routerem lub serwerem. Nie prowadzimy serwerów VPN i nie widzimy Twojego ruchu.";
 "setup.kind.title" = "Co masz w domu?";
@@ -324,7 +323,6 @@
 "start.auto.soon" = "Tunel zaraz uruchomi się sam.";
 "start.auto.retry" = "Ochrona automatyczna próbuje dalej.";
 "start.auto.wifi" = "Ochrona automatyczna działa tylko w Wi-Fi.";
-"start.button.now" = "Uruchom tunel teraz";
 "start.check.row" = "Sprawdzenie Wi-Fi";
 "start.title.lost" = "Przerwano";
 "start.sentence.lost" = "%@ teraz nie odpowiada. Homevia próbuje dalej.";
@@ -399,7 +397,7 @@
 "check.val.unknown" = "jeszcze nie wiadomo";
 "check.val.on" = "tunel działa";
 "check.advice.bank" = "Bank i pocztę otwórz dopiero, gdy tunel działa.";
-"start.sub.nohome" = "Skonfiguruj swój dom, potem wystarczy jedno stuknięcie.";
+"start.sub.nohome" = "Najlepiej skonfiguruj w domu, potem wystarczy stuknięcie.";
 "start.button.stopconnect" = "Przerwij łączenie";
 "start.button.reconnect" = "Połącz ponownie";
 "start.button.stop" = "Zakończ tunel";
@@ -430,7 +428,7 @@
 "setup.prep.3" = "Przygotuj te dane";
 "setup.term.address" = "Adres MyFRITZ!";
 "setup.term.account" = "Konto";
-"setup.term.secret" = "Wspólny klucz";
+"setup.term.secret" = "Shared secret";
 "setup.src.address" = "Internet › Konto MyFRITZ!";
 "setup.src.user" = "Twój użytkownik FRITZ!Box";
 "setup.src.vpn" = "„Pokaż ustawienia VPN”";
@@ -472,13 +470,13 @@
 "limit.pause.sub" = "Aż otworzysz Homevia po upływie czasu. Bez wybranego czasu: do następnego połączenia.";
 "limit.notice" = "Homevia może powiadamiać tylko z WireGuard.";
 "start.portal.brake" = "Zaloguj się i wróć, wtedy wyłącznik znów zadziała.";
-"setup.pick.lead" = "Około 3 minut, bez konta u nas";
+"setup.pick.lead" = "Około 3 minut. Najlepiej w domu, jeśli potrzebujesz jeszcze routera.";
 "setup.prep.1.sub" = "w sieci domowej, potem się zaloguj";
 "limits.title" = "Kiedy ochrona nie działa?";
 "setup.wg.name" = "Nazwa tego domu";
 "limit.portal.sub.wg" = "Czeka tam na logowanie, najwyżej 2 minuty.";
 "lost.ask.title.homeonly" = "Dać znać o utracie sieci domowej?";
-"lost.row.help" = "Powiadom o końcu ochrony: powiadomienie przychodzi, gdy tunel działa, a dom przestaje odpowiadać. Nie, gdy tunel w ogóle nie powstanie, ani tam, gdzie wyłącznik awaryjny zatrzymuje internet.";
+"lost.row.help" = "Powiadom o końcu ochrony: powiadomienie przychodzi, gdy tunel działa, a dom przestaje odpowiadać. Nie, gdy tunel w ogóle nie powstanie, ani tam, gdzie wyłącznik awaryjny zatrzymuje internet. Także nie wtedy, gdy wyłącznik awaryjny zatrzymał internet w Wi-Fi, a potem korzystasz z danych komórkowych bez tunelu.";
 "profile.killswitch.now" = "Teraz zatrzymuje internet, aż powstanie tunel";
 "profile.killswitch.needsauto" = "Zatrzymuje internet tylko z automatyczną ochroną";
 "profile.killswitch.paused" = "Niczego nie zatrzymuje, gdy automatyczna ochrona jest wstrzymana";
@@ -490,3 +488,7 @@
 "limit.home.sub.homeonly" = "Sieć domowa jest wtedy niedostępna, a internet działa bezpośrednio.";
 "limit.portal.sub.brake" = "Tam jest wstrzymana, a wyłącznik wszędzie, aż się zalogujesz i wrócisz do Homevia.";
 "lost.row.sub.brake" = "Tylko tam, gdzie wyłącznik nie zatrzymuje internetu";
+"pause.end" = "Zakończ pauzę";
+"setup.secret.name" = "Tajny klucz";
+"setup.reveal" = "Pokaż: %@";
+"setup.hide" = "Ukryj: %@";

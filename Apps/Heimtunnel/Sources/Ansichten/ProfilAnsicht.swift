@@ -11,6 +11,7 @@ struct ProfilAnsicht: View {
     let zeigeZuhause: () -> Void
     /// WLAN oder Mobilfunk ist da.
     let netzDa: Bool
+    @State private var pauseFehler: String?
     @State private var zeigeGrenzen = UserDefaults.standard.bool(forKey: "demoGrenzen")
     @Environment(\.htPlatz) private var platz
     @Environment(\.dynamicTypeSize) private var schrift
@@ -70,6 +71,7 @@ struct ProfilAnsicht: View {
                     satz(T(key), HTStyle.Farbe.text)
                         .padding(.top, 4)
                 }
+                if lage.auto == .pausiert { pauseEnde }
                 WortKnopf(text: T("profile.auto.limits"), pfeil: true) { zeigeGrenzen = true }
                     .padding(.bottom, 2)
             }
@@ -86,6 +88,28 @@ struct ProfilAnsicht: View {
                 Button(T("plus.show"), action: zeigeBezahlseite)
                     .buttonStyle(HTHauptKnopf())
                     .padding(.vertical, 8)
+            }
+        }
+    }
+
+    /// Beendet die Pause gleich hier. Nimmt iOS es nicht an, steht darunter warum, und die Pause bleibt stehen.
+    private var pauseEnde: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                Task {
+                    await tunnel.pauseBeenden(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
+                    pauseFehler = tunnel.autoPausiert ? tunnel.fehlerKey : nil
+                }
+            } label: {
+                Text(T("pause.end").fest)
+            }
+            .buttonStyle(HTZeilenKnopf())
+            .padding(.top, 10)
+            .padding(.bottom, 4)
+            if let pauseFehler {
+                Text(T(pauseFehler).fest)
+                    .ht(.zusatz, HTStyle.Farbe.schlecht)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

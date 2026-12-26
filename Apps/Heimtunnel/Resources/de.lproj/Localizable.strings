@@ -117,7 +117,6 @@
 "homes.button.disconnect" = "Trennen";
 "homes.cause.notfound" = "Ist der Router eingeschaltet und die Adresse richtig geschrieben?";
 "homes.check.connection" = "Verbindung prüfen";
-"homes.connect.named" = "Mit %@ verbinden";
 "homes.count" = "Ziele: %@";
 "homes.delete" = "Löschen";
 "homes.delete.a11y" = "%@ löschen";
@@ -234,7 +233,7 @@
 "setup.error.keychain" = "Kennwort konnte nicht im Schlüsselbund gespeichert werden. Bitte noch einmal versuchen.";
 "setup.error.name" = "Bitte gib dem Zuhause einen Namen.";
 "setup.error.password" = "Bitte das Kennwort eintragen.";
-"setup.error.secret" = "Bitte das Shared Secret aus der FRITZ!Box eintragen.";
+"setup.error.secret" = "Bitte den geheimen Schlüssel aus der FRITZ!Box eintragen.";
 "setup.finish" = "Fertig – VPN anlegen";
 "setup.guide.note" = "Homevia verbindet dich mit deinem eigenen Router oder Server. Wir betreiben keinen VPN-Server und sehen deinen Verkehr nicht.";
 "setup.kind.title" = "Was steht bei dir zu Hause?";
@@ -324,7 +323,6 @@
 "start.auto.soon" = "Der Tunnel startet gleich von selbst.";
 "start.auto.retry" = "Der Auto-Schutz versucht es weiter.";
 "start.auto.wifi" = "Der Auto-Schutz gilt nur im WLAN.";
-"start.button.now" = "Tunnel sofort starten";
 "start.check.row" = "WLAN-Prüfung";
 "start.title.lost" = "Unterbrochen";
 "start.sentence.lost" = "%@ antwortet gerade nicht. Homevia versucht es weiter.";
@@ -399,7 +397,7 @@
 "check.val.unknown" = "noch unbekannt";
 "check.val.on" = "Tunnel steht";
 "check.advice.bank" = "Bank und E-Mail erst öffnen, wenn der Tunnel steht.";
-"start.sub.nohome" = "Richte dein Zuhause ein, danach reicht ein Tipp.";
+"start.sub.nohome" = "Am besten zu Hause einrichten, danach reicht ein Tipp.";
 "start.button.stopconnect" = "Verbinden abbrechen";
 "start.button.reconnect" = "Jetzt neu verbinden";
 "start.button.stop" = "Tunnel beenden";
@@ -472,13 +470,13 @@
 "limit.pause.sub" = "Bis du nach Ablauf Homevia öffnest. Ohne Zeitwahl, bis du wieder verbindest.";
 "limit.notice" = "Bescheid geben kann Homevia nur mit WireGuard.";
 "start.portal.brake" = "Melde dich an und komm zurück, dann greift die Notbremse wieder.";
-"setup.pick.lead" = "Etwa 3 Minuten, ohne Konto bei uns";
+"setup.pick.lead" = "Etwa 3 Minuten. Am besten zu Hause, falls du noch an den Router musst.";
 "setup.prep.1.sub" = "im Heimnetz, dann anmelden";
 "limits.title" = "Wann greift der Auto-Schutz nicht?";
 "setup.wg.name" = "Name für dieses Zuhause";
 "limit.portal.sub.wg" = "Er wartet dort, bis du angemeldet bist, höchstens 2 Minuten.";
 "lost.ask.title.homeonly" = "Bescheid geben, wenn das Heimnetz weg ist?";
-"lost.row.help" = "Bescheid, wenn der Schutz endet: Die Mitteilung kommt, wenn der Tunnel steht und dein Zuhause dann nicht mehr antwortet. Nicht, wenn er gar nicht erst zustande kommt, und nicht, wo die Notbremse das Internet anhält.";
+"lost.row.help" = "Bescheid, wenn der Schutz endet: Die Mitteilung kommt, wenn der Tunnel steht und dein Zuhause dann nicht mehr antwortet. Nicht, wenn er gar nicht erst zustande kommt, und nicht, wo die Notbremse das Internet anhält. Auch nicht, wenn die Notbremse im WLAN angehalten hat und du danach im Mobilfunk ohne Tunnel surfst.";
 "profile.killswitch.now" = "Hält das Internet gerade an, bis der Tunnel steht";
 "profile.killswitch.needsauto" = "Hält das Internet nur mit Auto-Schutz an";
 "profile.killswitch.paused" = "Hält nichts an, solange der Auto-Schutz pausiert";
@@ -490,3 +488,7 @@
 "limit.home.sub.homeonly" = "Dein Heimnetz ist dann nicht erreichbar, das Internet läuft weiter direkt.";
 "limit.portal.sub.brake" = "Er ruht dort und die Notbremse überall, bis du angemeldet und zurück in Homevia bist.";
 "lost.row.sub.brake" = "Nur, wo die Notbremse das Internet nicht anhält";
+"pause.end" = "Pause beenden";
+"setup.secret.name" = "Geheimer Schlüssel";
+"setup.reveal" = "%@ anzeigen";
+"setup.hide" = "%@ verbergen";

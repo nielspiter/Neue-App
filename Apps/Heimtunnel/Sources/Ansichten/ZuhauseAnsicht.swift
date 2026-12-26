@@ -293,18 +293,13 @@ struct ZuhauseAnsicht: View {
         }
     }
 
-    /// Kurze Namen nennt der Knopf selbst; ein langer steht schon groß darüber.
-    static func verbindenText(_ name: String, eng: Bool) -> String {
-        eng || name.count > 18 ? T("start.button.on") : T("homes.connect.named", name)
-    }
-
-    /// Großer Knopf für das Standard-Ziel.
+    /// Großer Knopf für das Standard-Ziel. Verbinden heißt überall „Nach Hause tunneln“; wohin, steht groß darüber.
     @ViewBuilder
     private func grosserKnopf(_ home: HomeTunnel, nutzbar: Bool) -> some View {
         let a = aktion(home, nutzbar: nutzbar)
         switch a {
         case .verbinden:
-            Button(Self.verbindenText(home.name, eng: gross || platz.schmal)) { ausfuehren(a, home) }
+            Button(T("start.button.on")) { ausfuehren(a, home) }
                 .buttonStyle(HTHauptKnopf(aktiv: !gesperrt(a)))
                 .disabled(gesperrt(a))
                 .accessibilityHint(Text(T("start.sub.target", home.name)))

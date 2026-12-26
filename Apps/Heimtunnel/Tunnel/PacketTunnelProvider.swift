@@ -213,12 +213,15 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         takt = nil
         waechter = nil
         VerbindungsProtokoll.sichern(VerbindungsProtokoll.beendet(VerbindungsProtokoll.laden(), jetzt: w.letzteAntwort ?? Date()))
+        // Es zählt, was jetzt eingeschaltet ist. Ohne Merkzettel (die App war seit dem Update nicht offen) gilt der Stand vom Start.
+        let schalter = Ausfallmeldung.schalter ?? Ausfallmeldung.Schalter(notbremse: notbremse, automatisch: automatisch, auchMobil: auchMobil)
+        notbremse = schalter.notbremse
         fehlversuchMerken(stand: w.standDauer)
-        guard notbremse else { return melden(angehalten: false) }
+        guard schalter.notbremse else { return melden(angehalten: false) }
         pfadLesen { [weak self] pfad in
             guard let self else { return }
             let netz = pfad.map { NetzArt.aus($0) } ?? NetzArt.aus(geraete: NetzArt.geraeteMitAdresse())
-            self.melden(angehalten: Ausfallmeldung.haeltAn(notbremse: true, automatisch: self.automatisch, auchMobil: self.auchMobil, netz: netz))
+            self.melden(angehalten: Ausfallmeldung.haeltAn(schalter, netz: netz))
         }
     }
 

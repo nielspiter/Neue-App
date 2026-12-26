@@ -81,6 +81,13 @@ enum TunnelBedienung {
         await tunnel.uebernehmen(home, autoSchutz: e, pausiert: tunnel.autoPausiert && e?.aktiv == true)
     }
 
+    /// Beim Öffnen: Kam bei iOS etwas nicht an, noch einmal schreiben. Ohne Plus nie: Kann der App Store gerade nicht antworten, sähe es sonst
+    /// so aus, als gäbe es keinen Auto-Schutz.
+    static func abgleichen(daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
+        guard plus.hatPlus, let home = regelZiel(daten.zuhause, eingerichtet: tunnel.eingerichteteID) else { return }
+        await tunnel.abgleichen(home, autoSchutz: daten.autoSchutz)
+    }
+
     /// Geändertes Zuhause (Name, Zugang) an iOS geben, wenn iOS es kennt. Eine laufende Pause bleibt eine Pause: Wer nur den Namen
     /// ändert, schaltet den Auto-Schutz nicht wieder ein.
     static func aenderungSchreiben(_ home: HomeTunnel, autoSchutz e: AutoSchutzEinstellungen?, tunnel: any RegelSchreiber) async {
@@ -291,10 +298,8 @@ struct TunnelWippe: View {
     var bremseFragen: (() -> Void)?
     var netzDa = true
 
-    /// Wort auf dem Hauptknopf ohne Tunnel.
-    static func startKey(fehler: Bool, kommtVonSelbst: Bool) -> String {
-        fehler ? "start.button.retry" : (kommtVonSelbst ? "start.button.now" : "start.button.on")
-    }
+    /// Wort auf dem Hauptknopf ohne Tunnel, auf jeder Seite dasselbe.
+    static func startKey(fehler: Bool) -> String { fehler ? "start.button.retry" : "start.button.on" }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -341,7 +346,7 @@ struct TunnelWippe: View {
                 .buttonStyle(HTTrennKnopf())
                 .disabled(true)
         case .aus, .nichtEingerichtet:
-            let start = Button(T(Self.startKey(fehler: tunnel.fehlerKey != nil, kommtVonSelbst: kommtVonSelbst))) {
+            let start = Button(T(Self.startKey(fehler: tunnel.fehlerKey != nil))) {
                 Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
             }
             .accessibilityHint(Text(T("start.sub.target", home.name)))

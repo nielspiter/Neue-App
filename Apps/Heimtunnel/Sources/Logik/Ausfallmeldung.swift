@@ -48,6 +48,30 @@ enum Ausfallmeldung {
     /// Steht so in der VPN-Konfiguration: Der Auto-Schutz greift auch im Mobilfunk.
     static let mobilMerker = "auchMobilfunk"
 
+    /// Notbremse, Auto-Schutz und Mobilfunk, wie sie bei iOS stehen. Die App legt sie nach jedem gelungenen Schreiben und bei jedem Öffnen ab,
+    /// die Erweiterung liest sie beim Aufgeben: Ein Tunnel steht oft Stunden, und wer dazwischen einen Schalter umlegt, soll trotzdem richtig
+    /// Bescheid bekommen.
+    struct Schalter: Codable, Equatable {
+        var notbremse: Bool
+        var automatisch: Bool
+        var auchMobil: Bool
+    }
+
+    static let schalterKonto = "ausfallschalter"
+
+    static var schalter: Schalter? {
+        VerbindungsProtokoll.daten(schalterKonto).flatMap { try? JSONDecoder().decode(Schalter.self, from: $0) }
+    }
+
+    static func merken(_ neu: Schalter) {
+        guard neu != schalter, let data = try? JSONEncoder().encode(neu) else { return }
+        VerbindungsProtokoll.ablegen(data, konto: schalterKonto)
+    }
+
+    static func haeltAn(_ s: Schalter, netz: NetzArt) -> Bool {
+        haeltAn(notbremse: s.notbremse, automatisch: s.automatisch, auchMobil: s.auchMobil, netz: netz)
+    }
+
     /// Hält iOS das Internet weiter an, wenn die Erweiterung aufgibt? Nur mit Notbremse und nur, wo iOS den Tunnel gleich wieder von selbst
     /// aufbaut. In einem vertrauten WLAN trennt iOS schon selbst; seinen Namen kennt die Erweiterung nicht.
     static func haeltAn(notbremse: Bool, automatisch: Bool, auchMobil: Bool, netz: NetzArt) -> Bool {

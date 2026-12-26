@@ -28,7 +28,10 @@ light
 4b2-abgehakt -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt haken
 4c-adresse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 1
 4d-zugang -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2
+4d2-zugang-sichtbar -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoSichtbar YES
+4d3-zugang-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoTastatur YES
 4e-name -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3
+4e2-name-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3 -demoTastatur YES
 4f-wireguard -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt wg
 4g-wireguard-gelesen -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen
 4g2-wireguard-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen -demoTastatur YES
@@ -61,6 +64,10 @@ light
 10n-wann-nicht-groesste-schrift -seedDemo YES -plus YES -startTab profile -demoGrenzen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10o-notbremse-groesste-schrift -seedDemo YES -plus YES -startTab profile -demoZustand autoaus -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10p-pause-groesste-schrift -seedDemo YES -plus YES -demoZustand pause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10q-zugang-sichtbar-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoSichtbar YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10r-ich-pause-groesste-schrift -seedDemo YES -plus YES -startTab profile -demoZustand pause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10s-was-steht-zuhause-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10t-lange-namen-groesste-schrift -seedDemo YES -plus YES -demoLang YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-pl-start -seedDemo YES -plus YES -appLanguage pl
 11b-pl-pruefung -seedDemo YES -plus YES -startTab check -appLanguage pl
 11c-pl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage pl
@@ -84,3 +91,6 @@ dark
 8h-einrichten-dunkel -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung
 8i-bezahlseite-dunkel -seedDemo YES -showPaywall YES
 8j-pruefung-dunkel -seedDemo YES -plus YES -startTab check
+8k-zugang-sichtbar-dunkel -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoSichtbar YES
+8l-verbindet-dunkel -seedDemo YES -plus YES -demoZustand verbindet
+8m-bescheid-dunkel -seedDemo YES -plus YES -demoVerbunden YES -demoZustand bescheid

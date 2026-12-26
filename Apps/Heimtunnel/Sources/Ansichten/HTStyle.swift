@@ -329,7 +329,7 @@ struct HTHauptKnopf: ButtonStyle {
     }
 }
 
-/// „Trennen“, „Verbinden abbrechen“, „Tunnel sofort starten“: kräftiger Rand statt Fläche, damit er klar ein Knopf ist und keine Statuszeile,
+/// „Trennen“, „Verbinden abbrechen“, „Nach Hause tunneln“, wenn er von selbst käme: kräftiger Rand statt Fläche, damit er klar ein Knopf ist und keine Statuszeile,
 /// aber keine Aufforderung.
 struct HTTrennKnopf: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {

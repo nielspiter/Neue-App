@@ -145,8 +145,9 @@ struct StreckeAnsicht: View {
     static func weg(von ort: String, nach ziel: String) -> String { ort.unterRoehre + " →\u{00A0}" + ziel.unterRoehre }
 }
 
-/// Ein Name unter der Röhre: 15 pt halbfett, höchstens zwei Zeilen, gekürzt mit einem Zeichen „…“. Das iPhone kennt jeder: Es steht leiser da.
-private struct NamenWort: View {
+/// Ein Name unter der Röhre: 15 pt halbfett, höchstens zwei Zeilen. Passt er nicht, fehlt etwas in der Mitte: Anfang und Ende unterscheiden
+/// ein WLAN vom nächsten. Das iPhone kennt jeder: Es steht leiser da.
+struct NamenWort: View {
     let text: String
     let seite: Alignment
     var leise = false
@@ -154,13 +155,30 @@ private struct NamenWort: View {
     @ScaledMetric(relativeTo: .body) private var faktor: CGFloat = 1
 
     var body: some View {
-        Text(text.unterRoehre)
+        let fassungen = Self.fassungen(text)
+        // Nimmt die erste Fassung, die in die Höhe passt, die `NamenReihe` anbietet (zwei Zeilen).
+        ViewThatFits(in: .vertical) {
+            ForEach(fassungen, id: \.self) { wort($0) }
+            wort(fassungen.last ?? text).lineLimit(2)
+        }
+        .layoutValue(key: WortBreite.self, value: HTMessung.laengstesWort(text.unterRoehre, punkt: schrift.punkt, gewicht: .semibold) + 1)
+    }
+
+    private func wort(_ s: String) -> some View {
+        Text(s.unterRoehre)
             .fontWeight(leise ? .regular : nil)
             .ht(.name, leise ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
-            .lineLimit(2)
-            .truncationMode(.tail)
             .multilineTextAlignment(seite == .leading ? .leading : (seite == .trailing ? .trailing : .center))
-            .layoutValue(key: WortBreite.self, value: HTMessung.laengstesWort(text.unterRoehre, punkt: schrift.punkt, gewicht: .semibold) + 1)
+    }
+
+    /// Der ganze Name, dann immer kürzere mit gleich viel Anfang und Ende: „WIFIonICE-Gastz…hek-Nord“.
+    static func fassungen(_ name: String) -> [String] {
+        let n = name.count
+        guard n > 14 else { return [name] }
+        let halbe = stride(from: min(20, (n - 2) / 2), through: 5, by: -1)
+        return [name] + halbe.map { h in
+            String(name.prefix(h)).trimmingCharacters(in: .whitespaces) + "…" + String(name.suffix(h)).trimmingCharacters(in: .whitespaces)
+        }
     }
 
     private var schrift: HTRolle.Schrift { HTRolle.name.schrift(platz, gross: false, faktor: faktor) }
@@ -201,6 +219,7 @@ struct NamenReihe: Layout {
         var ort: CGSize = .zero
         var ortX: CGFloat = 0
         var platzOrt: CGFloat = 0
+        var zweiZeilen: CGFloat = 0
         var platzZiel: CGFloat = 0
         var pfeil: CGFloat = 0
     }
@@ -209,13 +228,15 @@ struct NamenReihe: Layout {
         var l = Lage()
         guard teile.count >= 3 else { return l }
         l.pfeil = teile.count > 3 ? Self.pfeil : 0
-        l.telefon = teile[0].sizeThatFits(ProposedViewSize(width: breite * 0.4, height: nil))
+        // Angeboten werden immer zwei Zeilen: Längere Namen kürzen sich selbst (`NamenWort`).
+        l.zweiZeilen = teile[0].sizeThatFits(ProposedViewSize(width: nil, height: nil)).height * 2 + 2
+        l.telefon = teile[0].sizeThatFits(ProposedViewSize(width: breite * 0.4, height: l.zweiZeilen))
         l.platzZiel = Self.zielPlatz(breite: breite, pfeil: l.pfeil, wort: teile[2][WortBreite.self])
-        l.ziel = teile[2].sizeThatFits(ProposedViewSize(width: l.platzZiel, height: nil))
+        l.ziel = teile[2].sizeThatFits(ProposedViewSize(width: l.platzZiel, height: l.zweiZeilen))
         let links = l.telefon.width + Self.abstand, rechts = breite - l.pfeil - l.ziel.width - Self.abstand
         let eine = teile[1].sizeThatFits(ProposedViewSize(width: nil, height: nil)).width
         l.platzOrt = Self.mitte(breite: breite, links: links, rechts: rechts, eine: eine).rounded(.up)
-        l.ort = teile[1].sizeThatFits(ProposedViewSize(width: l.platzOrt, height: nil))
+        l.ort = teile[1].sizeThatFits(ProposedViewSize(width: l.platzOrt, height: l.zweiZeilen))
         let mitte = Self.ortMitte(breite: breite, links: links, rechts: rechts, weite: l.ort.width)
         l.ortX = max(links, mitte - l.ort.width / 2)
         return l
@@ -229,9 +250,9 @@ struct NamenReihe: Layout {
     func placeSubviews(in rahmen: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard subviews.count >= 3 else { return }
         let l = lage(rahmen.width, subviews)
-        subviews[0].place(at: rahmen.origin, anchor: .topLeading, proposal: ProposedViewSize(l.telefon))
-        subviews[1].place(at: CGPoint(x: rahmen.minX + l.ortX, y: rahmen.minY), anchor: .topLeading, proposal: ProposedViewSize(width: l.platzOrt, height: nil))
-        subviews[2].place(at: CGPoint(x: rahmen.maxX - l.pfeil, y: rahmen.minY), anchor: .topTrailing, proposal: ProposedViewSize(width: l.platzZiel, height: nil))
+        subviews[0].place(at: rahmen.origin, anchor: .topLeading, proposal: ProposedViewSize(width: rahmen.width * 0.4, height: l.zweiZeilen))
+        subviews[1].place(at: CGPoint(x: rahmen.minX + l.ortX, y: rahmen.minY), anchor: .topLeading, proposal: ProposedViewSize(width: l.platzOrt, height: l.zweiZeilen))
+        subviews[2].place(at: CGPoint(x: rahmen.maxX - l.pfeil, y: rahmen.minY), anchor: .topTrailing, proposal: ProposedViewSize(width: l.platzZiel, height: l.zweiZeilen))
         if subviews.count > 3 {
             // An der letzten Zeile des Ziels, Spitze am Rand (im Raster von 24 endet das Zeichen bei 15,5).
             let zeile = subviews[2].sizeThatFits(ProposedViewSize(width: nil, height: nil)).height
@@ -461,6 +482,13 @@ struct RoehrenStift {
         ctx.fill(Path(CGRect(x: von, y: oben, width: max(0, bis - von), height: 2 * hoch)), with: .color(farbe))
     }
 
+    /// Vorderes Ende einer Röhre im Bau, überall mit derselben klaren Kante. Die Fläche danach verdeckt ihre hintere Hälfte.
+    func front(_ x: CGFloat, _ innen: Color, rand: Color) {
+        let form = ellipse(x, m.halbBreit)
+        ctx.fill(form, with: .color(innen))
+        ctx.stroke(form, with: .color(rand), style: voll)
+    }
+
     /// `schein`: So hell fällt das Licht aus dem Fenster in die Öffnung.
     func oeffnung(_ x: CGFloat, _ farbe: Color, _ stil: StrokeStyle, schein: CGFloat = 0) {
         let form = ellipse(x, m.halbBreit)
@@ -576,7 +604,7 @@ struct TunnelBild: View, Animatable {
             rechterStil = s.gestrichelt
         case .baut:
             let ende = links + (rechts - links) * Self.bau
-            s.ctx.fill(s.ellipse(ende, masse.halbBreit), with: .color(HTStyle.Farbe.roehreBau))
+            s.front(ende, HTStyle.Farbe.roehreBau, rand: tinte)
             s.flaeche(links, ende, HTStyle.Farbe.roehreBau)
             s.wand(links, ende, tinte, s.voll)
             s.wand(ende + masse.takt, rechts, fern, s.gestrichelt)
@@ -585,7 +613,7 @@ struct TunnelBild: View, Animatable {
         case .steht:
             let stand = Self.stand(zeit), fertig = stand.zu > 0.99, gruen = HTStyle.Farbe.gut
             let ende = fertig ? rechts : links + (rechts - links) * (Self.bau + (1 - Self.bau) * stand.zu)
-            if !fertig { s.ctx.fill(s.ellipse(ende, masse.halbBreit), with: .color(HTStyle.Farbe.roehreInnen)) }
+            if !fertig { s.front(ende, HTStyle.Farbe.roehreInnen, rand: gruen) }
             s.flaeche(links, ende, HTStyle.Farbe.roehreInnen)
             s.wand(links, ende, gruen, s.voll)
             if !fertig { s.wand(ende + masse.takt, rechts, fern, s.gestrichelt) }
@@ -747,9 +775,7 @@ struct BauRoehre: View, Animatable {
         if !fertig { s.wand(max(ende + m.takt, links), rechts, fern, s.gestrichelt) }
         if stand > 0.01 {
             if !fertig {
-                let rand = s.ellipse(ende, m.halbBreit)
-                s.ctx.fill(rand, with: .color(HTStyle.Farbe.roehreBau))
-                s.ctx.stroke(rand, with: .color(tinte), style: s.voll)
+                s.front(ende, HTStyle.Farbe.roehreBau, rand: tinte)
             }
             s.flaeche(links, ende, HTStyle.Farbe.roehreBau)
             s.wand(links, ende, tinte, s.voll)

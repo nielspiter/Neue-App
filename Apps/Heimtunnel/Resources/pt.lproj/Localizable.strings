@@ -117,7 +117,6 @@
 "homes.button.disconnect" = "Desligar";
 "homes.cause.notfound" = "O router está ligado e o endereço bem escrito?";
 "homes.check.connection" = "Verificar ligação";
-"homes.connect.named" = "Ligar a %@";
 "homes.count" = "Destinos: %@";
 "homes.delete" = "Apagar";
 "homes.delete.a11y" = "Apagar %@";
@@ -234,7 +233,7 @@
 "setup.error.keychain" = "Não foi possível guardar a palavra-passe no porta-chaves. Tenta de novo.";
 "setup.error.name" = "Dá um nome à casa.";
 "setup.error.password" = "Introduz a palavra-passe.";
-"setup.error.secret" = "Introduz o segredo partilhado da FRITZ!Box.";
+"setup.error.secret" = "Introduz a chave secreta da FRITZ!Box.";
 "setup.finish" = "Concluído – adicionar VPN";
 "setup.guide.note" = "O Homevia liga-te ao teu próprio router ou servidor. Não gerimos servidores VPN e não vemos o teu tráfego.";
 "setup.kind.title" = "O que tens em casa?";
@@ -324,7 +323,6 @@
 "start.auto.soon" = "O túnel vai abrir sozinho em instantes.";
 "start.auto.retry" = "A proteção continua a tentar.";
 "start.auto.wifi" = "A proteção só vale em Wi-Fi.";
-"start.button.now" = "Abrir o túnel agora";
 "start.check.row" = "Verificar o Wi-Fi";
 "start.title.lost" = "Interrompido";
 "start.sentence.lost" = "%@ não responde neste momento. O Homevia continua a tentar.";
@@ -399,7 +397,7 @@
 "check.val.unknown" = "ainda desconhecido";
 "check.val.on" = "túnel aberto";
 "check.advice.bank" = "Abre o banco e o e-mail só quando o túnel estiver aberto.";
-"start.sub.nohome" = "Configura a tua casa; depois basta um toque.";
+"start.sub.nohome" = "De preferência configura em casa; depois basta um toque.";
 "start.button.stopconnect" = "Parar de ligar";
 "start.button.reconnect" = "Ligar de novo agora";
 "start.button.stop" = "Fechar o túnel";
@@ -472,13 +470,13 @@
 "limit.pause.sub" = "Até abrires o Homevia depois do tempo. Sem tempo escolhido, até voltares a ligar.";
 "limit.notice" = "O Homevia só te pode avisar com WireGuard.";
 "start.portal.brake" = "Inicia sessão e volta; depois o corte volta a funcionar.";
-"setup.pick.lead" = "Cerca de 3 minutos, sem conta connosco";
+"setup.pick.lead" = "Cerca de 3 minutos. De preferência em casa, se ainda precisares do router.";
 "setup.prep.1.sub" = "na rede de casa, depois entra";
 "limits.title" = "Quando não atua a proteção?";
 "setup.wg.name" = "Nome desta casa";
 "limit.portal.sub.wg" = "Espera lá pelo início de sessão, no máximo 2 minutos.";
 "lost.ask.title.homeonly" = "Avisar-te se a rede de casa falhar?";
-"lost.row.help" = "Avisar se a proteção acabar: o aviso chega quando o túnel está aberto e a tua casa deixa de responder. Não se ele nem chegar a abrir, nem onde o corte de emergência pausa a internet.";
+"lost.row.help" = "Avisar se a proteção acabar: o aviso chega quando o túnel está aberto e a tua casa deixa de responder. Não se ele nem chegar a abrir, nem onde o corte de emergência pausa a internet. Nem se o corte de emergência pausou a internet no Wi-Fi e depois navegas com dados móveis sem túnel.";
 "profile.killswitch.now" = "Neste momento pausa a internet até haver túnel";
 "profile.killswitch.needsauto" = "Só pausa a internet com a proteção automática";
 "profile.killswitch.paused" = "Não pausa nada enquanto a proteção automática está em pausa";
@@ -490,3 +488,7 @@
 "limit.home.sub.homeonly" = "A rede de casa fica inacessível; a internet continua direta.";
 "limit.portal.sub.brake" = "Descansa lá, e o corte em todo o lado, até iniciares sessão e voltares ao Homevia.";
 "lost.row.sub.brake" = "Só onde o corte não pausa a internet";
+"pause.end" = "Terminar a pausa";
+"setup.secret.name" = "Chave secreta";
+"setup.reveal" = "Mostrar: %@";
+"setup.hide" = "Ocultar: %@";

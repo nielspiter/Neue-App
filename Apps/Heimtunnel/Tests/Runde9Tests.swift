@@ -179,12 +179,10 @@ final class Runde9Tests: XCTestCase {
         XCTAssertEqual(WLANAnsicht.ratKey(befund(.offen)), "check.advice.bank")
         XCTAssertEqual(WLANAnsicht.ratKey(befund(.offen, portal: .vermutet)), "check.advice.portal")
         XCTAssertEqual(WLANAnsicht.ratKey(befund(.wpaPersonal)), "check.advice.tunnel")
-    }
-
-    func testKnopfNenntNurKurzeNamen() {
-        XCTAssertEqual(ZuhauseAnsicht.verbindenText("FRITZ!Box Wien", eng: false), T("homes.connect.named", "FRITZ!Box Wien"))
-        XCTAssertEqual(ZuhauseAnsicht.verbindenText("Ferienwohnung Attersee", eng: false), T("start.button.on"))
-        XCTAssertEqual(ZuhauseAnsicht.verbindenText("Wien", eng: true), T("start.button.on"))
+        // K3: Kommt der Tunnel von selbst, verlangt der Rat keinen Tipp. Was vorher zu lösen ist, bleibt.
+        XCTAssertEqual(WLANAnsicht.ratKey(befund(.wpaPersonal), startetVonSelbst: true), "start.auto.soon")
+        XCTAssertEqual(WLANAnsicht.ratKey(befund(.offen, portal: .vermutet), startetVonSelbst: true), "check.advice.portal")
+        XCTAssertEqual(WLANAnsicht.ratKey(befund(.offen), startetVonSelbst: true), "check.advice.bank")
     }
 
     /// Feste Wörter brechen nie in sich, der Text selbst bleibt gleich.

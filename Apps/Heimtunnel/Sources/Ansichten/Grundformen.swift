@@ -306,7 +306,7 @@ enum HTMessung {
 
 /// Alle kleinen Zeichen in einem Raster von 24 × 24, überall mit runden Enden.
 struct HTZeichen: Shape {
-    enum Art { case links, rechts, unten, kreuz, haken, plus, strich, ausruf }
+    enum Art { case links, rechts, unten, kreuz, haken, plus, strich, ausruf, auge, augeZu }
     let art: Art
 
     func path(in rect: CGRect) -> Path {
@@ -328,6 +328,12 @@ struct HTZeichen: Shape {
         case .ausruf:
             p.addLines([pt(12, 5), pt(12, 14)])
             p.addLines([pt(12, 18.8), pt(12, 19)])
+        case .auge, .augeZu:
+            p.move(to: pt(2.5, 12))
+            p.addQuadCurve(to: pt(21.5, 12), control: pt(12, 1.5))
+            p.addQuadCurve(to: pt(2.5, 12), control: pt(12, 22.5))
+            p.addEllipse(in: CGRect(origin: pt(9, 9), size: CGSize(width: 6 * s, height: 6 * s)))
+            if art == .augeZu { p.addLines([pt(4.5, 20), pt(19.5, 4)]) }
         }
         return p
     }

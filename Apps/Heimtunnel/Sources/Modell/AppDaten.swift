@@ -17,6 +17,8 @@ final class AppDaten: ObservableObject {
     var messen: (String?, AutoSchutzEinstellungen) async -> WLANBefund = { adresse, einstellungen in
         await WLANPruefung.pruefen(zuhauseAdresse: adresse, einstellungen: einstellungen)
     }
+    /// Nur der Name des jetzigen WLANs, sofort da; in Tests ersetzt.
+    var wlanName: () async -> String? = { await WLANPruefung.aktuellesWLAN()?.name }
     /// Nach jeder fertigen Prüfung, egal wer sie startete: Hier endet zum Beispiel die Ausnahme für eine Anmeldeseite.
     var nachPruefung: (@MainActor (WLANBefund) async -> Void)?
     /// Während der laufenden Prüfung hat das Netz gewechselt: danach noch einmal messen (Wert = Tunnel an).
@@ -180,6 +182,16 @@ final class AppDaten: ObservableObject {
         guard let art, let alt = letzterBefund else { return }
         let neu = alt.imNetz(art, neuerOrt: neuerOrt)
         if neu != alt { letzterBefund = neu }
+    }
+
+    /// Zu Hause und im Café kann der Router dieselbe Adresse haben. Darum beim Öffnen und bei jedem Netzwechsel zuerst nur den Namen holen:
+    /// Heißt das WLAN anders oder nennt iOS keinen, ist der Ort unbekannt, bis die ganze Prüfung fertig ist.
+    func ortVergleichen() async {
+        guard let alt = letzterBefund, let bisher = alt.name else { return }
+        let jetzt = await wlanName()
+        // Kam inzwischen eine neue Prüfung, gilt die.
+        guard jetzt != bisher, letzterBefund == alt else { return }
+        letzterBefund = alt.imNetz(.wlan, neuerOrt: true)
     }
 
     // MARK: Tagebuch

@@ -160,10 +160,11 @@ struct WLANAnsicht: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            TunnelWippe(zeigeEinrichten: zeigeEinrichten,
-                        kommtVonSelbst: TunnelBedienung.lage(daten: daten, tunnel: tunnel, plus: plus, netzDa: true).startetVonSelbst)
+            TunnelWippe(zeigeEinrichten: zeigeEinrichten, kommtVonSelbst: startetVonSelbst)
         }
     }
+
+    private var startetVonSelbst: Bool { TunnelBedienung.lage(daten: daten, tunnel: tunnel, plus: plus, netzDa: true).startetVonSelbst }
 
     // MARK: Kopf
 
@@ -188,13 +189,15 @@ struct WLANAnsicht: View {
     // MARK: Urteil
 
     /// Der eine Rat. Im offenen und schwachen WLAN kurz: Der Knopf darunter sagt schon, was zu tun ist. Steht der Tunnel, steht das da.
-    static func ratKey(_ befund: WLANBefund) -> String {
+    /// Kommt er gleich von selbst, ist nichts zu tippen.
+    static func ratKey(_ befund: WLANBefund, startetVonSelbst: Bool = false) -> String {
         let key = WLANBewertung.zeugnis(befund).empfehlungKey
+        if key == "check.advice.tunnel", startetVonSelbst { return "start.auto.soon" }
         return key == "check.advice.tunnelNow" ? "check.advice.bank" : key
     }
 
     private func urteil(_ befund: WLANBefund) -> some View {
-        let key = Self.ratKey(befund), steht = tunnel.zustand == .verbunden && (key == "check.advice.bank" || key == "check.advice.tunnel")
+        let key = Self.ratKey(befund, startetVonSelbst: startetVonSelbst), steht = tunnel.zustand == .verbunden && (key == "check.advice.bank" || key == "check.advice.tunnel")
         return Text((steht ? T("check.val.on").grossAmAnfang + "." : T(key)).fest)
             .ht(.satz, HTStyle.Farbe.text)
             .fixedSize(horizontal: false, vertical: true)

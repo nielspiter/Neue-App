@@ -117,7 +117,6 @@
 "homes.button.disconnect" = "Disconnect";
 "homes.cause.notfound" = "Is the router switched on and the address spelled correctly?";
 "homes.check.connection" = "Check connection";
-"homes.connect.named" = "Connect to %@";
 "homes.count" = "Destinations: %@";
 "homes.delete" = "Delete";
 "homes.delete.a11y" = "Delete %@";
@@ -234,7 +233,7 @@
 "setup.error.keychain" = "The password couldn’t be saved to the keychain. Please try again.";
 "setup.error.name" = "Please give the home a name.";
 "setup.error.password" = "Please enter the password.";
-"setup.error.secret" = "Please enter the shared secret from the FRITZ!Box.";
+"setup.error.secret" = "Please enter the secret key from the FRITZ!Box.";
 "setup.finish" = "Done – add VPN";
 "setup.guide.note" = "Homevia connects you to your own router or server. We don’t run a VPN server and don’t see your traffic.";
 "setup.kind.title" = "What do you have at home?";
@@ -324,7 +323,6 @@
 "start.auto.soon" = "The tunnel will start by itself in a moment.";
 "start.auto.retry" = "Auto-protect keeps trying.";
 "start.auto.wifi" = "Auto-protect only covers Wi-Fi.";
-"start.button.now" = "Start tunnel now";
 "start.check.row" = "Wi-Fi check";
 "start.title.lost" = "Interrupted";
 "start.sentence.lost" = "%@ isn’t answering right now. Homevia keeps trying.";
@@ -399,7 +397,7 @@
 "check.val.unknown" = "not known yet";
 "check.val.on" = "tunnel is up";
 "check.advice.bank" = "Open your bank and email only once the tunnel is up.";
-"start.sub.nohome" = "Set up your home, then one tap is enough.";
+"start.sub.nohome" = "Best set up at home, then one tap is enough.";
 "start.button.stopconnect" = "Stop connecting";
 "start.button.reconnect" = "Reconnect now";
 "start.button.stop" = "End the tunnel";
@@ -472,13 +470,13 @@
 "limit.pause.sub" = "Until you open Homevia after the time is up. Without a time, until you connect again.";
 "limit.notice" = "Homevia can only alert you with WireGuard.";
 "start.portal.brake" = "Sign in and come back, then the kill switch works again.";
-"setup.pick.lead" = "About 3 minutes, no account with us";
+"setup.pick.lead" = "About 3 minutes. Best done at home if you still need your router.";
 "setup.prep.1.sub" = "on your home network, then sign in";
 "limits.title" = "When doesn’t auto-protect work?";
 "setup.wg.name" = "Name for this home";
 "limit.portal.sub.wg" = "It waits there until you’re signed in, 2 minutes at most.";
 "lost.ask.title.homeonly" = "Tell you when the home network is gone?";
-"lost.row.help" = "Tell me when protection ends: the notification comes when the tunnel is up and your home then stops answering. Not when it never comes up, and not where the kill switch pauses the internet.";
+"lost.row.help" = "Tell me when protection ends: the notification comes when the tunnel is up and your home then stops answering. Not when it never comes up, and not where the kill switch pauses the internet. Nor when the kill switch paused the internet on Wi-Fi and you then browse on cellular without the tunnel.";
 "profile.killswitch.now" = "Pausing the internet right now, until the tunnel is up";
 "profile.killswitch.needsauto" = "Only pauses the internet with auto-protect on";
 "profile.killswitch.paused" = "Pauses nothing while auto-protect is paused";
@@ -490,3 +488,7 @@
 "limit.home.sub.homeonly" = "Your home network can’t be reached then; the internet keeps running directly.";
 "limit.portal.sub.brake" = "It rests there and the kill switch everywhere, until you’ve signed in and are back in Homevia.";
 "lost.row.sub.brake" = "Only where the kill switch doesn’t pause the internet";
+"pause.end" = "End pause";
+"setup.secret.name" = "Secret key";
+"setup.reveal" = "Show: %@";
+"setup.hide" = "Hide: %@";
