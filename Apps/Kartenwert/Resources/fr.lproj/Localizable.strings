@@ -177,7 +177,7 @@
 /* demo */
 "demo.coin.country" = "Allemagne";
 "demo.coin.wear" = "Légèrement usée sur les points les plus hauts.";
-"demo.flaw" = "Petite marque claire en bas à gauche";
+"demo.flaw" = "Marques claires sur le coin en bas à gauche";
 "demo.source" = "Base de données d’exemple";
 "demo.variant" = "Carte brillante";
 
@@ -589,7 +589,6 @@
 "cond.look" = "Voir les coins et les bords";
 "value.paid.more" = "Valent plus que le prix payé";
 "value.paid.less" = "Valent moins que le prix payé";
-"history.title" = "Prix du marché depuis %@";
 "history.up" = "En hausse";
 "history.down" = "En baisse";
 "history.moved" = "Prix en mouvement";
@@ -597,10 +596,12 @@
 "history.pieces" = "pour %1$d pièces sur %2$d";
 "cond.yours" = "État de ta carte : %@";
 "choose.read" = "Nous lisons %@. C’est bien ça ?";
-"history.with.one" = "Avec %d pièce sans historique";
-"history.with.few" = "Avec %d pièces sans historique";
-"history.with.other" = "Avec %d pièces sans historique";
 "price.source" = "Prix du marché : %@";
 "binder.mine" = "Mes cartes";
 "grade.pick" = "Quel coin ressemble au tien ?";
 "grade.examples" = "Images de comparaison : exemples créés par IA.";
+"history.since" = "%1$@ depuis %2$@";
+"history.without.one" = "%d pièce sans historique";
+"history.without.few" = "%d pièces sans historique";
+"history.without.other" = "%d pièces sans historique";
+"price.ungraded" = "Ce prix ne précise aucun état.";

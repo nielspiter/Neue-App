@@ -177,7 +177,7 @@
 /* demo */
 "demo.coin.country" = "Germania";
 "demo.coin.wear" = "Leggermente consumata nei punti più alti.";
-"demo.flaw" = "Piccolo segno chiaro in basso a sinistra";
+"demo.flaw" = "Segni chiari sull’angolo in basso a sinistra";
 "demo.source" = "Database di esempio";
 "demo.variant" = "Carta olografica";
 
@@ -589,7 +589,6 @@
 "cond.look" = "Guarda angoli e bordi";
 "value.paid.more" = "Valgono più di quanto pagato";
 "value.paid.less" = "Valgono meno di quanto pagato";
-"history.title" = "Prezzi di mercato da %@";
 "history.up" = "Prezzo in aumento";
 "history.down" = "Prezzo in calo";
 "history.moved" = "Prezzo cambiato";
@@ -597,10 +596,12 @@
 "history.pieces" = "per %1$d pezzi su %2$d";
 "cond.yours" = "Condizione della tua carta: %@";
 "choose.read" = "Leggiamo %@. È giusto?";
-"history.with.one" = "Con %d pezzo senza storico";
-"history.with.few" = "Con %d pezzi senza storico";
-"history.with.other" = "Con %d pezzi senza storico";
 "price.source" = "Prezzo di mercato: %@";
 "binder.mine" = "Solo le mie";
 "grade.pick" = "Quale angolo somiglia al tuo?";
 "grade.examples" = "Immagini di confronto: esempi creati con l’IA.";
+"history.since" = "%1$@ da %2$@";
+"history.without.one" = "%d pezzo senza storico";
+"history.without.few" = "%d pezzi senza storico";
+"history.without.other" = "%d pezzi senza storico";
+"price.ungraded" = "Il prezzo non indica alcuno stato.";

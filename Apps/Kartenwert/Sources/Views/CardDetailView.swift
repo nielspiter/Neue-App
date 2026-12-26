@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Eine Karte der Sammlung: groß das Bild, darunter Ausgabe, Preis mit Zustand und die vier Noten; beim Rollen das
+/// Eine Karte der Sammlung: groß das Bild, darunter Ausgabe und Preis mit Quelle, dann Zustand und die vier Noten; beim Rollen das
 /// eigene Exemplar und Grading. Bild und Noten führen zur Nahansicht, nur dort stehen die vier Randmaße.
 struct CardDetailView: View {
     @Environment(\.modelContext) private var context
@@ -141,31 +141,26 @@ struct CardDetailView: View {
         CardHeader(image: image, name: card.name, parts: analysis.card.parts, width: width,
                    onPicture: { inspected = .surface })
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis), size: 64, condition: analysis.condition,
-                   soldURL: Valuation.soldItemsURL(analysis), onCondition: { inspected = InspectionPart.weakest(analysis.condition) })
+                   unknownText: UnknownPrice.text(analysis), size: 64)
             .padding(.top, card.priceBasis.isProven ? 4 : 12)
-        // Beim Marktpreis steht der Weg zu den Verkäufen schon im Preisblock, ohne Preis ist er hier der nächste Schritt.
+        // Beim Marktpreis steht der Weg zu den Verkäufen beim Zustand, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {
             if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url) }
             KWJump(title: T("coin.price.add"), target: "own")
         }
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 8) }
-        if Self.isMarket(card.priceBasis), !loadingLive, !typeSize.isAccessibilitySize {
-            // Der Zustand steht schon beim Preis; hier folgen nur die vier Noten. Ändern geht im Menü und in der Nahansicht.
-            KWHairline().padding(.bottom, 10)
-            InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
-        } else {
-            KWHairline().padding(.top, 6).padding(.bottom, 12)
-            conditionBlock(analysis)
-        }
+        // Oben der Preis mit seiner Quelle, unter der Linie der eigene Zustand.
+        KWHairline().padding(.top, 6).padding(.bottom, 8)
+        conditionBlock(analysis)
     }
 
-    /// Zustand mit „Ändern“, darunter die vier Noten.
+    /// Zustand, beim Marktpreis der Weg zu verkauften Karten, darunter die vier Noten.
     private func conditionBlock(_ analysis: CardAnalysis) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 0) {
             // In großer Schrift stehen die Noten als Satz da: Vier Zeilen schöben alles andere weg.
             ConditionRow(condition: analysis.condition, hasMarketPrice: Self.isMarket(card.priceBasis), showsScores: true,
                          onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
+            if Self.isMarket(card.priceBasis), let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url).padding(.vertical, -2) }
             if !typeSize.isAccessibilitySize {
                 InspectionScores(condition: analysis.condition, guides: card.centering, isLine: true) { inspected = $0 }
             }

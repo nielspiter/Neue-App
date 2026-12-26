@@ -175,6 +175,8 @@ extension View {
                     .accessibilityHidden(true)
             }
             .toolbarBackground(KWStyle.bg, for: .navigationBar)
+            // Auch auf Unterseiten: Dort käme beim Wechsel sonst kurz die leere Menüleiste von iOS hervor.
+            .toolbar(.hidden, for: .tabBar)
     }
 
     /// Am Inhalt eines `ScrollView`: merkt sich, ob er schon unter die Kopfleiste gerollt ist. Der `ScrollView` selbst braucht `kwRollSpace`.

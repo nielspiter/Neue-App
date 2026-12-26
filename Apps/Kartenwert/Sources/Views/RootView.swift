@@ -114,7 +114,10 @@ struct RootView: View {
         guard let sheet = ScreenshotSupport.sheet else { return }
         shotCards = (try? context.fetch(FetchDescriptor<CollectedCard>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
         shotCoins = (try? context.fetch(FetchDescriptor<CollectedCoin>())) ?? []
-        shotSheet = sheet
+        // Ohne Bewegung: Sonst zeigt ein Foto die halb hereingefahrene Seite.
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { shotSheet = sheet }
     }
 
     @ViewBuilder
@@ -133,12 +136,13 @@ struct RootView: View {
 
 /// Eine Unterseite für Bildschirmfotos, mit demselben Zurück-Pfeil wie in der App.
 private struct ShotPage<Content: View>: View {
-    @State private var isOpen = true
+    /// Die Unterseite liegt von Anfang an oben; die leere Seite darunter ist nie zu sehen.
+    @State private var path = ["page"]
     @ViewBuilder let content: Content
 
     var body: some View {
-        NavigationStack {
-            Color.clear.navigationDestination(isPresented: $isOpen) { content }
+        NavigationStack(path: $path) {
+            KWStyle.bg.ignoresSafeArea().navigationDestination(for: String.self) { _ in content }
         }
         .tint(KWStyle.fg)
     }

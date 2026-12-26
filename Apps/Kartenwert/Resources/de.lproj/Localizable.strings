@@ -177,7 +177,7 @@
 /* demo */
 "demo.coin.country" = "Deutschland";
 "demo.coin.wear" = "Leicht abgegriffen an den höchsten Stellen.";
-"demo.flaw" = "Kleine helle Stelle unten links";
+"demo.flaw" = "Helle Stellen an der Ecke unten links";
 "demo.source" = "Beispiel-Datenbank";
 "demo.variant" = "Glanzkarte";
 
@@ -589,7 +589,6 @@
 "cond.look" = "Ecken und Kanten ansehen";
 "value.paid.more" = "Mehr wert als bezahlt";
 "value.paid.less" = "Weniger wert als bezahlt";
-"history.title" = "Marktpreise seit %@";
 "history.up" = "Im Preis gestiegen";
 "history.down" = "Im Preis gefallen";
 "history.moved" = "Im Preis verändert";
@@ -597,10 +596,12 @@
 "history.pieces" = "für %1$d von %2$d Stück";
 "cond.yours" = "Deine Karte: %@";
 "choose.read" = "Wir lesen %@. Stimmt das?";
-"history.with.one" = "Mit %d Stück ohne Verlauf";
-"history.with.few" = "Mit %d Stück ohne Verlauf";
-"history.with.other" = "Mit %d Stück ohne Verlauf";
 "price.source" = "Marktpreis: %@";
 "binder.mine" = "Nur meine";
 "grade.pick" = "Welche Ecke sieht aus wie deine?";
 "grade.examples" = "Vergleichsbilder: Beispiele, mit KI erzeugt.";
+"history.since" = "%1$@ seit %2$@";
+"history.without.one" = "%d Stück ohne Verlauf";
+"history.without.few" = "%d Stück ohne Verlauf";
+"history.without.other" = "%d Stück ohne Verlauf";
+"price.ungraded" = "Der Preis gilt ohne Angabe des Zustands.";

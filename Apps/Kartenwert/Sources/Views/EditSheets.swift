@@ -67,7 +67,7 @@ struct GradeSheet: View {
     }
 }
 
-/// Zustand wählen im Vergleich mit vier Beispiel-Ecken, von perfekt bis stark abgenutzt; oben, wenn vorhanden, die eigene Ecke.
+/// Zustand wählen: zu jeder Stufe ein Beispielbild derselben Kartenecke, von makellos bis beschädigt; oben, wenn vorhanden, die eigene Ecke.
 struct GradePage: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -80,18 +80,16 @@ struct GradePage: View {
         let index: Int
     }
 
-    /// Welche Stufen zu welchem Beispielbild gehören.
-    static let groups: [(photo: String, grades: [String])] = [
-        ("wear-1", ["mint"]), ("wear-2", ["near_mint", "excellent"]), ("wear-3", ["good", "light_played"]), ("wear-4", ["played", "poor"])
-    ]
+    /// Beispielbild einer Stufe: `stufe-1` ist makellos, `stufe-7` beschädigt.
+    static func photo(_ grade: String) -> String { "stufe-\((CardCondition.grades.firstIndex(of: grade) ?? 0) + 1)" }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 if let corner {
                     CornerCrop(image: corner.image, corner: corner.index)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 120)
+                        .frame(height: 104)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(T("choose.photo"))
@@ -101,7 +99,7 @@ struct GradePage: View {
                     .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: T("grade.pick")))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                ForEach(Self.groups, id: \.photo) { group in row(group.photo, grades: group.grades) }
+                ForEach(CardCondition.grades, id: \.self) { option($0) }
                 Text(T("grade.examples"))
                     .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                     .fixedSize(horizontal: false, vertical: true)
@@ -116,55 +114,42 @@ struct GradePage: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Links das Beispielbild, so hoch wie die Stufen daneben; in sehr großer Schrift darüber.
     @ViewBuilder
-    private func row(_ photo: String, grades: [String]) -> some View {
-        let options = VStack(alignment: .leading, spacing: 0) {
-            ForEach(grades, id: \.self) { option($0) }
-        }
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 8) {
-                example(photo).frame(height: 150)
-                options
-            }
-        } else {
-            options.padding(.leading, 110)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .leading) { example(photo).frame(width: 96) }
-        }
-    }
-
-    @ViewBuilder
-    private func example(_ name: String) -> some View {
-        if let image = ScreenshotSupport.photo(name).flatMap({ UIImage(data: $0) }) {
+    private func example(_ value: String) -> some View {
+        if let image = ScreenshotSupport.photo(Self.photo(value)).flatMap({ UIImage(data: $0) }) {
             CornerCrop(image: image, corner: 2)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
         }
     }
 
+    /// Links das Beispielbild, daneben Stufe und Erklärung; in sehr großer Schrift steht das Bild darüber.
     private func option(_ value: String) -> some View {
-        let isOn = value == grade
+        let isOn = value == grade, isLarge = typeSize.isAccessibilitySize
         let title = ConditionText.headline(T("grade.\(value).word")), help = Self.help(value)
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
         return Button {
             Haptics.tick()
             grade = value
             dismiss()
         } label: {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-                    Text(help).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+            layout {
+                example(value).frame(width: isLarge ? 220 : 96, height: isLarge ? 160 : 70)
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+                        Text(help).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                        .font(.system(size: 23, weight: isOn ? .regular : .light))
+                        .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
+                        .accessibilityHidden(true)
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 23, weight: isOn ? .regular : .light))
-                    .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
-                    .accessibilityHidden(true)
             }
-            .frame(minHeight: 66)
+            .frame(minHeight: 70)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

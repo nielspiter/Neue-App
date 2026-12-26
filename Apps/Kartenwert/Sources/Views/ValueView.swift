@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wert: oben groß, was seit dem Anfang der Linie dazukam, die Linie, darunter die Karten, die das ausmachen, und der Unterschied zum
+/// Wert: oben die Summe und was seit dem Anfang der Linie dazukam, darunter groß die Karten, die das ausmachen, und der Unterschied zum
 /// Kaufpreis; das füllt genau das erste Bild. Beim Rollen folgen Verkaufen und Abzeichen. Gerechnet wird nur mit belegten Preisen.
 struct ValueView: View {
     @Environment(BadgeStore.self) private var badges
@@ -152,11 +152,11 @@ private struct ValueFirstScreen<Content: View>: View {
     /// Bekommt die größte Kartenbreite.
     @ViewBuilder let content: (CGFloat) -> Content
 
-    private static var widths: [CGFloat] { [108, 102, 96, 90, 84, 78, 72, 64] }
+    private static var widths: [CGFloat] { [140, 134, 128, 124, 120, 116, 112, 106, 100, 92, 84, 76] }
 
     var body: some View {
         if typeSize.isAccessibilitySize || page.height <= 0 {
-            content(140)
+            content(Self.widths[0])
         } else {
             KWFirstScreenLayout(height: page.height) {
                 ViewThatFits(in: .vertical) {
@@ -267,9 +267,13 @@ private struct BadgesPage: View {
     }
 }
 
-/// Dieselbe Summe wie auf dem Start und wie viele Stücke einen Preis haben. Nur solange es noch keinen Verlauf gibt.
+/// Dieselbe Summe wie auf dem Start. Mit Verlauf steht darunter, was dazukam, sonst wie viele Stücke einen Preis haben.
 struct ValueHeadline: View {
     let summary: Valuation.Summary
+    /// „+17 € seit Juli“; leer ohne Verlauf.
+    var rise = ""
+    /// „für 6 von 8 Stück“
+    var scope = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -279,10 +283,31 @@ struct ValueHeadline: View {
             } else {
                 Text(T("start.noPrice")).font(KWStyle.head(30)).padding(.vertical, 4)
             }
-            quiet(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
+            if rise.isEmpty {
+                quiet(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        change.fixedSize()
+                        if !scope.isEmpty { quiet(scope).fixedSize() }
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        change
+                        if !scope.isEmpty { quiet(scope) }
+                    }
+                }
+                // Stücke ohne Preis stehen weder in der Linie noch in der Summe.
+                if summary.pricedCount < summary.pieceCount {
+                    quiet(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
+                }
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+
+    private var change: some View {
+        Text(rise).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: rise))
     }
 
     private func quiet(_ text: String) -> some View {

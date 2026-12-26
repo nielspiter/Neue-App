@@ -177,7 +177,7 @@
 /* demo */
 "demo.coin.country" = "Germany";
 "demo.coin.wear" = "Slightly worn at the highest points.";
-"demo.flaw" = "Small light spot, bottom left";
+"demo.flaw" = "White spots on the bottom left corner";
 "demo.source" = "Sample database";
 "demo.variant" = "Holo";
 
@@ -589,7 +589,6 @@
 "cond.look" = "Look at corners and edges";
 "value.paid.more" = "Worth more than you paid";
 "value.paid.less" = "Worth less than you paid";
-"history.title" = "Market prices since %@";
 "history.up" = "Up in price";
 "history.down" = "Down in price";
 "history.moved" = "Changed in price";
@@ -597,10 +596,12 @@
 "history.pieces" = "for %1$d of %2$d pieces";
 "cond.yours" = "Your card: %@";
 "choose.read" = "We read %@. Is that right?";
-"history.with.one" = "With %d piece without history";
-"history.with.few" = "With %d pieces without history";
-"history.with.other" = "With %d pieces without history";
 "price.source" = "Market price: %@";
 "binder.mine" = "Only mine";
 "grade.pick" = "Which corner looks like yours?";
 "grade.examples" = "Comparison pictures: examples, made with AI.";
+"history.since" = "%1$@ since %2$@";
+"history.without.one" = "%d piece without history";
+"history.without.few" = "%d pieces without history";
+"history.without.other" = "%d pieces without history";
+"price.ungraded" = "This price does not specify a condition.";

@@ -177,7 +177,7 @@
 /* demo */
 "demo.coin.country" = "Duitsland";
 "demo.coin.wear" = "Licht gesleten op de hoogste punten.";
-"demo.flaw" = "Klein licht plekje linksonder";
+"demo.flaw" = "Lichte plekjes op de hoek linksonder";
 "demo.source" = "Voorbeelddatabase";
 "demo.variant" = "Glanskaart";
 
@@ -589,7 +589,6 @@
 "cond.look" = "Hoeken en randen bekijken";
 "value.paid.more" = "Meer waard dan betaald";
 "value.paid.less" = "Minder waard dan betaald";
-"history.title" = "Marktprijzen sinds %@";
 "history.up" = "In prijs gestegen";
 "history.down" = "In prijs gedaald";
 "history.moved" = "In prijs veranderd";
@@ -597,10 +596,12 @@
 "history.pieces" = "voor %1$d van %2$d stuks";
 "cond.yours" = "Jouw kaart: %@";
 "choose.read" = "We lezen %@. Klopt dat?";
-"history.with.one" = "Met %d stuk zonder verloop";
-"history.with.few" = "Met %d stuks zonder verloop";
-"history.with.other" = "Met %d stuks zonder verloop";
 "price.source" = "Marktprijs: %@";
 "binder.mine" = "Alleen de mijne";
 "grade.pick" = "Welke hoek lijkt op die van jou?";
 "grade.examples" = "Vergelijkingsfoto’s: voorbeelden, gemaakt met AI.";
+"history.since" = "%1$@ sinds %2$@";
+"history.without.one" = "%d stuk zonder verloop";
+"history.without.few" = "%d stuks zonder verloop";
+"history.without.other" = "%d stuks zonder verloop";
+"price.ungraded" = "De prijs geldt zonder vermelding van staat.";

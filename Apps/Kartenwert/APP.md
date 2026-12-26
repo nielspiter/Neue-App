@@ -33,10 +33,10 @@ Stücke einen Preis haben. Fremde Währungen werden nicht umgerechnet und nicht 
 ## Eigener Nutzen
 - **Ausgabe klären:** Bei unsicherer Erkennung eine Frage nach einem sichtbaren Merkmal (Ja, Nein, Weiß nicht) oder eine Liste mit den
   aufgedruckten Nummern. Alles lässt sich von Hand ändern.
-- **Karte unter der Lupe:** Ecken und Kanten des eigenen Fotos stark vergrößert, dazu der Befund in einem Satz und der Zustand, änderbar im Vergleich der eigenen Ecke mit vier Beispielbildern; die Zentrierung misst der Nutzer mit vier Linien selbst
+- **Karte unter der Lupe:** Ecken und Kanten des eigenen Fotos stark vergrößert, dazu der Befund in einem Satz und der Zustand, änderbar im Vergleich der eigenen Ecke mit je einem Beispielbild für die sieben Stufen; die Zentrierung misst der Nutzer mit vier Linien selbst
   (z. B. 56:44). Gemessen wird nur auf dem iPhone.
 - **Ordner:** je Set nach Nummern, neun Taschen je Seite, Lücken sichtbar, oder „Nur meine“ groß und ohne Lücken; dazu Liste mit Suche und ein Münztablett.
-- **Wert:** wie sich die Marktpreise derselben Karten seit Beginn des Verlaufs entwickelt haben und welcher Betrag nicht darin steckt;
+- **Wert:** die ganze Sammlung und wie sich die Marktpreise derselben Karten seit Beginn des Verlaufs entwickelt haben und welcher Betrag nicht darin steckt;
   darunter je eine Zeile zu Zuwachs seit dem Kauf (nur Stücke mit Preis und Kaufpreis), Verkaufsliste und Abzeichen.
 - **Lohnt sich Grading?** Gerechnet aus dem Preis der Karte, dem selbst gefundenen Preis mit Note und den eigenen Kosten.
 - **Verkaufen:** Inserat für eine Karte oder ein Paket; einen Preis setzt der Nutzer oder er kommt aus einem belegten Preis.

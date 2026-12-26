@@ -276,11 +276,11 @@ struct CoinGradeLadder: View {
         .accessibilityLabel(T("coin.condition") + ": " + T("coin.grade.\(grade)"))
     }
 
-    /// Es ist immer das eigene Foto, kein Vergleichsstück: Bessere Stufen sehen aus wie die eigene, nur blasser.
+    /// Es ist immer das eigene Foto, kein Vergleichsstück: Schlechtere Stufen werden flacher, bessere heller und glänzender.
     private func step(_ index: Int, of count: Int, isOn: Bool) -> some View {
         let current = CoinCondition.grades.firstIndex(of: grade) ?? count - 1
         return WornCoin(image: image, size: isOn ? 50 : 42, relief: Self.relief(index, current: current))
-            .opacity(index > current ? 0.6 : 1)
+            .modifier(MintShine(strength: Self.shine(index, current: current, count: count)))
             .padding(5)
             .overlay { if isOn { Circle().strokeBorder(KWStyle.fg, lineWidth: 2) } }
     }
@@ -290,6 +290,39 @@ struct CoinGradeLadder: View {
         guard index < current else { return 1 }
         return 0.1 + 0.65 * Double(index) / Double(current)
     }
+
+    /// Wie viel Prägeglanz dazukommt: bei der eigenen Stufe keiner, bei jeder besseren gleich viel mehr, prägefrisch voll.
+    static func shine(_ index: Int, current: Int, count: Int) -> Double {
+        guard index > current, count - 1 > current else { return 0 }
+        return Double(index - current) / Double(count - 1 - current)
+    }
+}
+
+/// Prägeglanz: das Metall heller und härter gezeichnet, darüber zwei Lichtbahnen, die wie auf frischen Münzen zur Mitte laufen.
+private struct MintShine: ViewModifier {
+    /// 0 = wie auf dem Foto, 1 = prägefrisch.
+    let strength: Double
+
+    func body(content: Content) -> some View {
+        content
+            .brightness(0.12 * strength)
+            .contrast(1 + 0.3 * strength)
+            .overlay {
+                if strength > 0 {
+                    AngularGradient(stops: Self.light, center: .center, angle: .degrees(-70))
+                        .clipShape(Circle())
+                        .opacity(0.6 * strength)
+                        .blendMode(.screen)
+                }
+            }
+            .compositingGroup()
+    }
+
+    private static let light: [Gradient.Stop] = [
+        .init(color: .white, location: 0), .init(color: .white.opacity(0), location: 0.12), .init(color: .white.opacity(0), location: 0.38),
+        .init(color: .white, location: 0.5), .init(color: .white.opacity(0), location: 0.62), .init(color: .white.opacity(0), location: 0.88),
+        .init(color: .white, location: 1)
+    ]
 }
 
 /// Dieselbe Münze mit abgeflachtem Relief: Zeichnung und Schrift werden blasser und bleiben scharf, der Rand bleibt stehen.

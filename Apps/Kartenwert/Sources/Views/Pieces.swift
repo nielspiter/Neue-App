@@ -94,6 +94,7 @@ enum PriceWords {
 }
 
 /// Fächer der Bezahlseite: links offen die eigenen Karten, rechts verdeckt, was noch nicht bestimmt ist. Davor die eigene Münze.
+/// Er reicht immer von Rand zu Rand: Werden die Karten auf niedrigen iPhones kleiner, liegen sie weiter auseinander.
 struct PieceFan: View {
     /// Eigene Karten, die neueste zuerst.
     let photos: [Data]
@@ -114,28 +115,38 @@ struct PieceFan: View {
         return x.prefix(max(open + hidden, 1)).map { ($0 - half) / max(half, 1) }
     }
 
+    /// Abstand der äußersten Karten von der Mitte, damit der Fächer `available` füllt. 0,664: halbe Breite einer um 15 Grad gedrehten Karte.
+    static func reach(card: CGFloat, available: CGFloat) -> CGFloat {
+        min(max(available / 2 + 2 - card * 0.664, card * 0.8), card * 1.7)
+    }
+
     var body: some View {
+        GeometryReader { proxy in
+            fan(reach: Self.reach(card: width, available: proxy.size.width)).frame(width: proxy.size.width, alignment: .top)
+        }
+        .frame(height: 196 * width / 108)
+        .accessibilityHidden(true)
+    }
+
+    private func fan(reach: CGFloat) -> some View {
         let shown = Self.pictures(photos)
         let places = Self.places(open: shown.count)
         let scale = width / 108
-        ZStack(alignment: .top) {
+        return ZStack(alignment: .top) {
             ForEach(places.indices.reversed(), id: \.self) { index in
                 let place = places[index]
                 card(index, shown)
                     .shadow(color: KWStyle.shade.opacity(0.26), radius: 5 * scale, x: 3 * scale, y: 6 * scale)
                     .rotationEffect(.degrees(Double(place) * 15))
-                    .offset(x: place * 107 * scale, y: place * place * 20 * scale)
+                    .offset(x: place * reach, y: place * place * 20 * scale)
             }
             if let coin {
                 CoinPicture(data: coin, size: 66 * scale)
                     .shadow(color: KWStyle.shade.opacity(0.45), radius: 6 * scale, y: 5 * scale)
-                    .offset(x: 22 * scale, y: 116 * scale)
+                    .offset(x: reach * 0.2, y: 116 * scale)
             }
         }
         .padding(.top, 8 * scale)
-        .frame(maxWidth: .infinity)
-        .frame(height: 196 * scale, alignment: .top)
-        .accessibilityHidden(true)
     }
 
     @ViewBuilder

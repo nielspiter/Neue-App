@@ -104,12 +104,12 @@ enum ScreenshotSupport {
     static let samples: [Sample] = [
         Sample(image: 7, name: "Vulcanus", number: "110/180", holo: true, market: 58),
         Sample(image: 2, name: "Lepus Magus", number: "114/180", quantity: 2, paid: 15, market: 21),
-        Sample(image: 1, name: "Pharos Ignis", number: "112/180", holo: true, paid: 60, storage: "toploader", market: 96),
-        Sample(image: 3, name: "N° 9 Rookie", set: "Liga 96/97", number: "45", game: "sports", quantity: 3, storage: "binder", market: 9)
+        Sample(image: 1, name: "Pharos Ignis", number: "112/180", holo: true, grade: "excellent", paid: 60, storage: "toploader", market: 96),
+        Sample(image: 3, name: "N° 9 Rookie", set: "Liga 96/97", number: "45", game: "sports", grade: "played", quantity: 3, storage: "binder", market: 9)
     ]
 
     /// Karte mit offener Ausgabe, nur für das Bildschirmfoto dieser Seite.
-    static let openSample = Sample(image: 9, name: "N° 1", set: "Liga 98/99", number: "12", game: "sports", grade: "good", storage: "binder", isOpen: true)
+    static let openSample = Sample(image: 9, name: "N° 1", set: "Liga 98/99", number: "12", game: "sports", grade: "played", storage: "binder", isOpen: true)
 
     /// Wo auf sample-9.jpg die 12 steht.
     static let openNumberSpot = CGRect(x: 0.05, y: 0.91, width: 0.085, height: 0.052)
@@ -161,8 +161,11 @@ enum ScreenshotSupport {
         analysis.card.variant = sample.holo ? "Holo" : ""
         analysis.condition.grade = sample.grade
         analysis.condition.flaws = isMain ? [T("demo.flaw")] : []
-        // Die helle Stelle an der Ecke ist auf der Nahaufnahme deutlich zu sehen, darum keine 9.
-        if isMain { analysis.condition.corners = 8 }
+        // Die hellen Stellen an Ecke und Kante sind auf der Nahaufnahme deutlich zu sehen, darum „sehr gut“ und keine 9.
+        if isMain {
+            analysis.condition.corners = 8
+            analysis.condition.edges = 8
+        }
         analysis.searchQuery = ""
         // Ohne Schätzung: Die App zeigt keine.
         analysis.price = PriceEstimate(low: 0, typical: 0, high: 0, currency: "EUR")

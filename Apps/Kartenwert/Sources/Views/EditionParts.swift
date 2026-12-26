@@ -111,7 +111,7 @@ enum EditionQuestion: Hashable {
 }
 
 /// Ausgabe klären: konkrete Fragen mit Ja, Nein, Weiß nicht, oder „Wir lesen 12. Stimmt das?“ mit der Nummer groß
-/// aus dem eigenen Foto und darunter den Ausgaben als Karten, die Nummern groß daneben (Münzen und sehr große Schrift: als Zeilen).
+/// aus dem eigenen Foto und darunter den Ausgaben als Felder mit ihrer Nummer (Münzen und sehr große Schrift: als Zeilen).
 /// Erst der Knopf „Diese Ausgabe nehmen“ übernimmt etwas; solange gibt es keinen Preis.
 struct EditionPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -178,7 +178,14 @@ struct EditionPage: View {
     /// Höhe des Bildes: Viele Ausgaben machen es flacher, damit alle mit auf die Seite passen.
     private var sizes: [CGFloat] {
         if typeSize.isAccessibilitySize { return [isCoin ? 130 : 196] }
-        return isCoin ? [196, 170, 144, 118] : numberSpot != nil ? [132, 118, 104, 92] : [196, 170, 144, 118, 92]
+        if isCoin { return [196, 170, 144, 118] }
+        if showsCard { return [236, 220, 204, 188, 172, 156, 140, 124, 108, 92] }
+        return numberSpot != nil ? [132, 118, 104, 92] : [196, 170, 144, 118, 92]
+    }
+
+    /// Neben der vergrößerten Nummer steht die ganze Karte: nur bei gefundener Nummer auf einem Foto, das genau die Karte zeigt.
+    private var showsCard: Bool {
+        !typeSize.isAccessibilitySize && numberSpot != nil && photo.map { EditionCards.isCardShaped($0.size) } == true
     }
 
     @ViewBuilder
@@ -200,8 +207,7 @@ struct EditionPage: View {
                     }
                     .padding(.vertical, 2)
                 } else {
-                    EditionCards(options: shown, photo: photo, numberSpot: numberSpot, selected: $selected)
-                        .padding(.vertical, 6)
+                    EditionCards(options: shown, selected: $selected).padding(.vertical, 2)
                 }
             }
             Button(T("choose.none"), action: onFix).buttonStyle(.kwCenteredLink)
@@ -219,7 +225,7 @@ struct EditionPage: View {
 
     // MARK: Foto
 
-    /// Zum Vergleichen die Nummer groß; ist sie auf dem Foto nicht zu finden, der untere Rand der Karte, sonst die ganze Karte; Münzen immer ganz.
+    /// Zum Vergleichen die eigene Karte und daneben ihre Nummer groß; ist sie auf dem Foto nicht zu finden, der untere Rand der Karte, sonst die ganze Karte; Münzen immer ganz.
     @ViewBuilder
     private func picture(showsNumber: Bool, height: CGFloat) -> some View {
         if isCoin {
@@ -228,6 +234,19 @@ struct EditionPage: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("choose.photo"))
                 .accessibilityAddTraits(.isImage)
+        } else if showsNumber, showsCard, let photo, let numberSpot {
+            HStack(spacing: 14) {
+                CardFace(image: photo, name: T("choose.photo"), width: height * cardAspect)
+                    .overlay { NumberFrame(spot: numberSpot) }
+                    .background { RoundedRectangle(cornerRadius: height * cardAspect * 0.05, style: .continuous).fill(KWStyle.bg).kwShade(0.5) }
+                NumberCloseUp(photo: photo, spot: numberSpot)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: height)
+                    .clipShape(RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous))
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("choose.photo"))
+            .accessibilityAddTraits(.isImage)
         } else if showsNumber, let photo, let numberSpot {
             NumberCloseUp(photo: photo, spot: numberSpot)
                 .frame(maxWidth: .infinity)
@@ -328,6 +347,23 @@ struct EditionPage: View {
     }
 }
 
+/// Weißer Rahmen auf der ganzen Karte: Diese Stelle ist daneben vergrößert.
+private struct NumberFrame: View {
+    /// Lage der Nummer auf der Karte, 0 bis 1.
+    let spot: CGRect
+
+    var body: some View {
+        GeometryReader { proxy in
+            let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
+            shape.strokeBorder(.white, lineWidth: 2)
+                .background { shape.strokeBorder(.black.opacity(0.35), lineWidth: 1).padding(-1) }
+                .frame(width: spot.width * proxy.size.width + 8, height: spot.height * proxy.size.height + 6)
+                .position(x: spot.midX * proxy.size.width, y: spot.midY * proxy.size.height)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// Die gelesene Nummer aus dem eigenen Foto, stark vergrößert und in der Mitte, soweit der Kartenrand es zulässt.
 struct NumberCloseUp: View {
     let photo: UIImage
@@ -347,8 +383,9 @@ struct NumberCloseUp: View {
     /// Größe des ganzen Fotos und wohin es rückt, damit die Nummer etwa ein Viertel des Rahmens breit ist und das Foto ihn überall füllt.
     static func place(_ spot: CGRect, photo: CGSize, frame: CGSize) -> CGRect {
         guard photo.width > 0, photo.height > 0, frame.width > 0 else { return CGRect(origin: .zero, size: frame) }
-        // Mindestens 30 % der Kartenbreite bleiben im Bild, sonst sähe man nur Druckpunkte.
-        let part = min(max(spot.width * 4, 0.3), 1)
+        // Mindestens 30 % der Kartenbreite bleiben im Bild, sonst sähe man nur Druckpunkte; im schmalen Rahmen neben der Karte 19 %.
+        let isNarrow = frame.width < 240
+        let part = min(max(spot.width * (isNarrow ? 2.3 : 4), isNarrow ? 0.19 : 0.3), 1)
         let width = frame.width / part, height = max(width * photo.height / photo.width, frame.height)
         let x = min(max(spot.midX * width - frame.width / 2, 0), width - frame.width)
         let y = min(max(spot.midY * height - frame.height / 2, 0), height - frame.height)
@@ -356,25 +393,24 @@ struct NumberCloseUp: View {
     }
 }
 
-/// Die möglichen Ausgaben als ganze Karten nebeneinander. Es gibt nur das eigene Foto: Darum trägt jede ein weißes Schild mit ihrem
-/// Merkmal genau dort, wo auf dem Foto die Nummer steht. So zeigt keine Karte eine falsche Nummer, und keine hat ein Loch.
+/// Die möglichen Ausgaben als Felder nebeneinander, groß darin nur das Merkmal, das sie unterscheidet, darunter Set und Ausführung.
+/// Es gibt nur das eigene Foto, und das steht darüber: Als Bild anderer Ausgaben zeigte es eine falsche Nummer und die eigenen Knicke.
 struct EditionCards: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let options: [EditionOption]
-    let photo: UIImage?
-    var numberSpot: CGRect?
     @Binding var selected: Int?
 
     var body: some View {
         let perRow = Self.perRow(options.count)
         let marks = Self.marks(options.map { (imprint: $0.imprint, hint: $0.hint, detail: $0.detail) })
-        VStack(spacing: 16) {
+        VStack(spacing: 14) {
             ForEach(Array(stride(from: 0, to: options.count, by: perRow)), id: \.self) { start in
-                HStack(alignment: .top, spacing: 14) {
+                HStack(spacing: options.count == 3 ? 10 : 14) {
                     ForEach(start..<min(start + perRow, options.count), id: \.self) { index in
-                        card(options[index], mark: marks[index], width: options.count > 2 ? 92 : 156)
+                        field(options[index], mark: marks[index])
                     }
                 }
+                // Alle Felder einer Reihe sind so hoch wie das höchste.
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -389,89 +425,57 @@ struct EditionCards: View {
         return options.map(\.detail)
     }
 
-    private func card(_ option: EditionOption, mark: String, width: CGFloat) -> some View {
+    private func field(_ option: EditionOption, mark: String) -> some View {
         let isOn = option.id == selected
         let shownMark = CardFinish.shown(mark)
         let named = EditionOption(id: option.id, title: option.title, detail: option.detail, imprint: option.imprint,
                                   hint: CardFinish.shown(option.hint), action: option.action)
         let words = Self.caption(named, mark: shownMark, showsTitle: Set(options.map(\.title)).count > 1)
         let spoken = [shownMark, option.title, words].filter { !$0.isEmpty }.joined(separator: ", ")
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         return Button {
             Haptics.tick()
             selected = option.id
         } label: {
-            VStack(spacing: 0) {
-                picture(option, mark: shownMark, width: width)
-                    .padding(7)
-                    .kwPicked(isOn, radius: width * 0.05 + 7)
-                    .padding(-7)
-                    .padding(.bottom, 18)
-                Text(words)
-                    .font(KWStyle.body(15, weight: isOn ? .medium : .regular, relativeTo: .subheadline))
-                    .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
+                if !shownMark.isEmpty { markText(shownMark, isOn: isOn) }
+                if !words.isEmpty {
+                    Text(words)
+                        .font(KWStyle.body(15, weight: isOn ? .semibold : .regular, relativeTo: .subheadline))
+                        .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            .multilineTextAlignment(.leading)
             .foregroundStyle(KWStyle.fg)
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
+            .padding(.horizontal, options.count == 3 ? 12 : 18)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, minHeight: 104, maxHeight: .infinity, alignment: .topLeading)
+            .background(isOn ? KWStyle.soft : KWStyle.bg, in: shape)
+            .overlay { shape.strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline).opacity(isOn ? 0 : 1) }
+            .kwPicked(isOn, radius: 20)
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(spoken)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
-    /// Set und Ausführung; der Name nur, wenn die Ausgaben verschieden heißen. Was schon auf der Karte steht, folgt nicht noch einmal.
+    /// Nummern groß, damit man sie mit einem Blick vergleicht; Wörter („Reverse Holo“) in Textgröße.
+    private func markText(_ mark: String, isOn: Bool) -> some View {
+        let isNumber = Self.isNumber(mark)
+        return Text(mark)
+            .font(isNumber ? Font.system(size: 52, weight: isOn ? .regular : .light).monospacedDigit() : KWStyle.body(17, weight: .semibold))
+            .lineLimit(isNumber ? 1 : 3)
+            .minimumScaleFactor(0.4)
+    }
+
+    /// „12“ oder „110/180“, nicht „Reverse Holo“ oder „1st Edition“.
+    static func isNumber(_ mark: String) -> Bool { mark.contains { $0.isNumber } && mark.count <= 9 }
+
+    /// Set und Ausführung; der Name nur, wenn die Ausgaben verschieden heißen. Was schon groß im Feld steht, folgt nicht noch einmal.
     static func caption(_ option: EditionOption, mark: String, showsTitle: Bool) -> String {
         [showsTitle ? option.title : "", option.detail, option.hint].filter { !$0.isEmpty && $0 != mark }.joined(separator: ", ")
-    }
-
-    private func picture(_ option: EditionOption, mark: String, width: CGFloat) -> some View {
-        let shape = RoundedRectangle(cornerRadius: width * 0.05, style: .continuous)
-        let isShiny = CardFinish.of(option.hint) != .normal
-        let size = CGSize(width: width, height: width / cardAspect)
-        let place = Self.badge(over: onCard, mark: mark, card: size)
-        return CardFace(image: photo, name: option.title, width: width)
-            .overlay { if isShiny, !reduceMotion { HoloShine() } }
-            .clipShape(shape)
-            .overlay(alignment: .topLeading) {
-                if !mark.isEmpty { badge(mark, size: place.size).offset(x: place.minX, y: place.minY) }
-            }
-            .background { shape.fill(KWStyle.bg).kwShade(0.5) }
-    }
-
-    /// Weißes Schild wie „2×“ auf dem Start. Es liegt auf einem Foto und bleibt darum auch im dunklen Aussehen weiß.
-    private func badge(_ mark: String, size: CGSize) -> some View {
-        Text(mark)
-            .font(.system(size: size.height * 0.76, weight: .semibold)).monospacedDigit()
-            .lineLimit(1)
-            .minimumScaleFactor(0.4)
-            .foregroundStyle(Color(uiColor: KWStyle.uiColor(0x111317)))
-            .padding(.horizontal, 5)
-            .frame(width: size.width, height: size.height)
-            .background(.white, in: RoundedRectangle(cornerRadius: size.height * 0.28, style: .continuous))
-            .shadow(color: .black.opacity(0.28), radius: 2.5, y: 1)
-            .accessibilityHidden(true)
-    }
-
-    /// Wo die Nummer auf dem Kartenbild liegt; `nil`, wenn das Foto nicht genau die Karte zeigt.
-    private var onCard: CGRect? {
-        guard let photo, let numberSpot, Self.isCardShaped(photo.size) else { return nil }
-        return numberSpot
-    }
-
-    /// Lage des Schilds auf der Karte: Es verdeckt die gedruckte Nummer ganz und bleibt innerhalb der Karte. Ohne bekannte Stelle unten links.
-    static func badge(over spot: CGRect?, mark: String, card: CGSize) -> CGRect {
-        let inset = card.width * 0.025
-        let wanted: CGFloat = mark.count <= 3 ? 0.29 : mark.count <= 7 ? 0.52 : 0.95
-        let spot = spot ?? CGRect(x: 0, y: 1, width: 0, height: 0)
-        let width = min(max(card.width * wanted, spot.width * card.width + 8), card.width - 2 * inset)
-        let height = max(card.width * 0.175, spot.height * card.height + 6)
-        // Nur wenn die Nummer selbst am Rand steht, rückt das Schild bis dorthin.
-        let left = min(inset, max(spot.minX * card.width - 2, 0)), bottom = max(card.height - inset, min(spot.maxY * card.height + 2, card.height))
-        let x = min(max(spot.midX * card.width - width / 2, left), max(card.width - inset, min(spot.maxX * card.width + 2, card.width)) - width)
-        let y = min(max(spot.midY * card.height - height / 2, 0), bottom - height)
-        return CGRect(x: x, y: y, width: width, height: height)
     }
 
     /// Nur auf einem Foto, das genau die Karte zeigt, liegt die Nummer im Kartenbild an derselben Stelle.

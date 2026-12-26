@@ -177,7 +177,7 @@
 /* demo */
 "demo.coin.country" = "Niemcy";
 "demo.coin.wear" = "Lekko wytarta w najwyższych miejscach.";
-"demo.flaw" = "Mały jasny ślad w lewym dolnym rogu";
+"demo.flaw" = "Jasne ślady na lewym dolnym rogu";
 "demo.source" = "Przykładowa baza danych";
 "demo.variant" = "Karta holograficzna";
 
@@ -589,7 +589,6 @@
 "cond.look" = "Zobacz rogi i krawędzie";
 "value.paid.more" = "Warte więcej niż zapłacono";
 "value.paid.less" = "Warte mniej niż zapłacono";
-"history.title" = "Ceny rynkowe od: %@";
 "history.up" = "Cena wzrosła";
 "history.down" = "Cena spadła";
 "history.moved" = "Cena się zmieniła";
@@ -597,10 +596,12 @@
 "history.pieces" = "sztuki: %1$d z %2$d";
 "cond.yours" = "Stan twojej karty: %@";
 "choose.read" = "Odczytujemy %@. Zgadza się?";
-"history.with.one" = "Razem z %d sztuką bez historii";
-"history.with.few" = "Razem z %d sztukami bez historii";
-"history.with.other" = "Razem z %d sztukami bez historii";
 "price.source" = "Cena rynkowa: %@";
 "binder.mine" = "Tylko moje";
 "grade.pick" = "Który róg wygląda jak twój?";
 "grade.examples" = "Zdjęcia porównawcze: przykłady stworzone przez AI.";
+"history.since" = "%1$@ od: %2$@";
+"history.without.one" = "%d sztuka bez historii";
+"history.without.few" = "%d sztuki bez historii";
+"history.without.other" = "%d sztuk bez historii";
+"price.ungraded" = "Cena nie określa stanu karty.";

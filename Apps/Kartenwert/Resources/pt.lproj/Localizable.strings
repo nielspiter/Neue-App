@@ -177,7 +177,7 @@
 /* demo */
 "demo.coin.country" = "Alemanha";
 "demo.coin.wear" = "Ligeiramente gasta nos pontos mais altos.";
-"demo.flaw" = "Pequena marca clara em baixo à esquerda";
+"demo.flaw" = "Marcas claras no canto inferior esquerdo";
 "demo.source" = "Base de dados de exemplo";
 "demo.variant" = "Carta holográfica";
 
@@ -589,7 +589,6 @@
 "cond.look" = "Ver cantos e bordas";
 "value.paid.more" = "Valem mais do que pagaste";
 "value.paid.less" = "Valem menos do que pagaste";
-"history.title" = "Preços de mercado desde %@";
 "history.up" = "Subiram de preço";
 "history.down" = "Desceram de preço";
 "history.moved" = "Mudaram de preço";
@@ -597,10 +596,12 @@
 "history.pieces" = "para %1$d de %2$d peças";
 "cond.yours" = "Estado da tua carta: %@";
 "choose.read" = "Lemos %@. Está certo?";
-"history.with.one" = "Com %d peça sem histórico";
-"history.with.few" = "Com %d peças sem histórico";
-"history.with.other" = "Com %d peças sem histórico";
 "price.source" = "Preço de mercado: %@";
 "binder.mine" = "Só as minhas";
 "grade.pick" = "Que canto se parece com o teu?";
 "grade.examples" = "Imagens de comparação: exemplos criados com IA.";
+"history.since" = "%1$@ desde %2$@";
+"history.without.one" = "%d peça sem histórico";
+"history.without.few" = "%d peças sem histórico";
+"history.without.other" = "%d peças sem histórico";
+"price.ungraded" = "O preço não indica nenhum estado.";
