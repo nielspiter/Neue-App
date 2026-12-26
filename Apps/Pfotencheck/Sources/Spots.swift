@@ -146,13 +146,6 @@ enum Spots {
         return T("area.\(area.rawValue)")
     }
 
-    /// Neben dem Tier ist wenig Platz: „Pfote rechts“ statt „Pfote und Krallen rechts“, sonst liefe die Linie durch den Namen.
-    static func shortName(_ check: HealthCheck, species: Species) -> String {
-        let full = name(check, species: species)
-        guard check.area == .paw else { return full }
-        return full.replacingOccurrences(of: areaName(.paw, species), with: T(species == .bird ? "area.paw.bird.short" : "area.paw.short"))
-    }
-
     /// „Haut, Flanke“, „Ohr rechts“.
     static func name(area: BodyArea, side: BodySide?, region: String?, species: Species) -> String {
         var name = areaName(area, species)

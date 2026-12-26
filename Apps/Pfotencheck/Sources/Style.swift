@@ -236,6 +236,28 @@ struct AlarmButtonStyle: ButtonStyle {
     }
 }
 
+/// Zwei gleich große Knöpfe nebeneinander: gefüllt der empfohlene Weg, mit blauem Rand der andere.
+struct PairButtonStyle: ButtonStyle {
+    let filled: Bool
+    @Environment(\.theme) private var theme
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(AppFont.strong)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(filled ? theme.onAccent : Palette.action)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 62, maxHeight: .infinity)
+            .background(filled ? Palette.action : Palette.page, in: shape)
+            .overlay { shape.strokeBorder(Palette.action, lineWidth: 2) }
+            .contentShape(shape)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 28, style: .continuous) }
+}
+
 /// Zweiter Knopf: helle Fläche, dunkle Schrift.
 struct SoftButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {

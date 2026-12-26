@@ -222,6 +222,8 @@
 "checkup.ask" = "Controllo: %@";
 "checkup.done" = "Fatto oggi";
 "history.photos" = "%d foto";
+"history.pair.first" = "Prima foto";
+"history.pair.latest" = "Foto di controllo";
 "history.done" = "Concluso";
 "history.body" = "Forma fisica";
 "history.body.of" = "%d su 9";
@@ -482,7 +484,11 @@
 "paywall.reminder" = "Te lo ricordiamo il giorno %d.";
 "paywall.reminder.ask" = "Se vuoi, te lo ricordiamo il giorno %d.";
 "paywall.example.dog" = "Esempio: Bello, zampa";
-"paywall.example.eye" = "Esempio: Bello, occhio";
-"demo.h.ear" = "Liscio all’esterno, non arrossato";
+"paywall.example.cat" = "Esempio: Mia, occhio";
+"demo.h.ear" = "Pulito all’interno, nulla di insolito";
+"demo.h.paw2" = "Quasi guarito, ma ancora un po’ arrossato";
+"demo.paw2.seen" = "La pelle tra i polpastrelli è ormai solo leggermente arrossata.";
+"demo.paw2.wound" = "Nessuna ferita aperta visibile.";
+"demo.paw2.reason" = "Dopo più di una settimana l’arrossamento c’è ancora. Conviene farlo vedere al veterinario.";
 "demo.h.mouth" = "Labbro liscio, non arrossato";
 "demo.h.eye" = "Occhio limpido, non arrossato";

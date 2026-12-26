@@ -367,7 +367,8 @@ final class PfotencheckTests: XCTestCase {
     }
 
     func testExamplePicturesLoad() throws {
-        for name in ["demo-hund", "demo-katze", "demo-lefze", "demo-ohr", "demo-pfote", "demo-pfote-ganz", "demo-auge", "demo-auge-katze"] {
+        for name in ["demo-hund", "demo-katze", "demo-lefze", "demo-ohr", "demo-pfote", "demo-pfote-ganz", "demo-pfote-kontrolle", "demo-auge-katze",
+                     "demo-sofa", "demo-garten", "demo-katze-fenster"] {
             XCTAssertNotNil(DemoPet.image(name), name)
         }
         for (name, anchors) in [("demo-hund-frei", DemoPet.dogAnchors), ("demo-katze-frei", DemoPet.catAnchors)] {
@@ -376,6 +377,28 @@ final class PfotencheckTests: XCTestCase {
         }
         XCTAssertEqual(DemoPet.dogLook()?.isCutout, true)
         XCTAssertEqual(DemoPet.catLook()?.isCutout, true)
+        for look in [try XCTUnwrap(DemoPet.sofaLook()), try XCTUnwrap(DemoPet.windowLook())] {
+            XCTAssertFalse(look.isCutout)
+            XCTAssertEqual(Double(look.image.size.width / look.image.size.height), look.anchors.aspect, accuracy: 0.01)
+        }
+    }
+
+    /// Runde Gesichter: Die Ohrspitzen liegen im Kreis, auch wenn der Ring noch etwas wegnimmt.
+    func testRoundFacesKeepTheEars() throws {
+        let dog = try XCTUnwrap(DemoPet.sofaLook()), cat = try XCTUnwrap(DemoPet.windowLook())
+        // Außenpunkte der Ohren, am Foto gemessen.
+        let tips: [(PetLook, [PhotoPoint])] = [
+            (dog, [PhotoPoint(x: 461.0 / 1536, y: 190.0 / 1024), PhotoPoint(x: 973.0 / 1536, y: 165.0 / 1024)]),
+            (cat, [PhotoPoint(x: 209.0 / 1040, y: 165.0 / 780), PhotoPoint(x: 422.0 / 1040, y: 175.0 / 780)])
+        ]
+        let circle = CGRect(x: 0, y: 0, width: 156, height: 156)
+        for (look, points) in tips {
+            let stage = PhotoStage.cover(circle, box: look.anchors.roundFace, aspect: look.anchors.aspect)
+            for point in points {
+                let place = stage.place(point)
+                XCTAssertLessThan(hypot(place.x - 78, place.y - 78), 73)
+            }
+        }
     }
 
     /// Große Schrift: Der Kopf beginnt unter dem Knopf für das andere Tier und bleibt ganz im Feld.
@@ -456,30 +479,33 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertEqual(SpotPhoto.sharp(150, image: small, scale: 3), 150)
     }
 
-    func testPictureShowsOpenSpotsFirst() throws {
-        let pet = try bello()
+    func testRecordCountsSpots() throws {
         let entries = [try check(.eye, .watch), try check(.ear, .watch, daysAgo: 1), try check(.paw, .watch, daysAgo: 2), try check(.mouth, .soon, daysAgo: 3)]
         entries.prefix(3).forEach { $0.followUpDone = true }
         let groups = SpotGroup.make(entries)
-        let shown = SpotGroup.onPicture(groups, pet: pet)
-        XCTAssertEqual(shown.count, 3)
-        XCTAssertTrue(shown.contains { $0.latest.area == .mouth }, "die offene Stelle ist immer dabei")
-        let heights = shown.compactMap { pet.photoPoint($0.relevant)?.y }
-        XCTAssertEqual(heights, heights.sorted(), "von oben nach unten, damit sich keine Linien kreuzen")
         inLanguage("de") {
             XCTAssertEqual(SpotGroup.summary(groups), "1 Stelle offen, 3 erledigt")
             XCTAssertEqual(SpotGroup.summary(groups.filter { !$0.isOpen }), "3 Stellen, alle erledigt")
         }
     }
 
-    func testOnlyOpenSpotsSpeakInTheRecord() throws {
-        let pet = try bello()
+    func testMostUrgentOpenSpotLeadsTheRecord() throws {
         let entries = [try check(.eye, .watch), try check(.ear, .watch, daysAgo: 1), try check(.mouth, .soon, daysAgo: 3)]
+        XCTAssertEqual(SpotGroup.lead(SpotGroup.make(entries))?.latest.area, .mouth, "dringender schlägt neuer")
         entries.prefix(2).forEach { $0.followUpDone = true }
-        XCTAssertEqual(SpotGroup.speaking(SpotGroup.make(entries), pet: pet).map { $0.latest.area }, [.mouth])
+        XCTAssertEqual(SpotGroup.lead(SpotGroup.make(entries))?.latest.area, .mouth)
         entries[2].vetVisited = true
         entries[2].followUpDone = true
-        XCTAssertEqual(SpotGroup.speaking(SpotGroup.make(entries), pet: pet).map { $0.latest.area }, [.eye], "nichts offen: die neueste")
+        XCTAssertEqual(SpotGroup.lead(SpotGroup.make(entries))?.latest.area, .eye, "nichts offen: die neueste")
+        XCTAssertNil(SpotGroup.lead([]))
+    }
+
+    func testFirstAndFollowUpPhotoStandSideBySide() throws {
+        let first = try check(.paw, .soon, daysAgo: 9), second = try check(.paw, .soon, daysAgo: 2)
+        XCTAssertEqual(SpotGroup(checks: [first]).firstAndLatest.map(\.id), [first.id])
+        second.followUpOfID = first.id
+        let group = try XCTUnwrap(SpotGroup.make([second, first]).first)
+        XCTAssertEqual(group.firstAndLatest.map(\.id), [first.id, second.id], "das ältere Foto steht links")
     }
 
     func testConcernQuestion() throws {
@@ -583,8 +609,25 @@ final class PfotencheckTests: XCTestCase {
         today.followUpDone = true
         XCTAssertEqual(NextStep.of([soon, today], concerns: [], species: .dog), .appointment(soon.id))
         let due = try check(.paw, .watch, daysAgo: 5)
+        XCTAssertEqual(NextStep.of([soon, due], concerns: [], species: .dog), .appointment(soon.id), "der empfohlene Termin geht vor")
+        soon.vetVisited = true
         XCTAssertEqual(NextStep.of([soon, due], concerns: [], species: .dog), .followUp(due.id))
         XCTAssertEqual(NextStep.of([], concerns: [.mouth], species: .dog), .look(.mouth))
+    }
+
+    /// „In den nächsten Tagen zum Tierarzt“: Auch wenn das Kontrollfoto fällig ist, bleibt der Anruf der nächste Schritt, bis man dort war.
+    func testDueFollowUpNeverReplacesTheVetCall() throws {
+        let entry = try check(.paw, .soon, daysAgo: 9)
+        XCTAssertTrue(entry.isFollowUpDue())
+        XCTAssertEqual(NextStep.of([entry], concerns: [], species: .dog), .appointment(entry.id))
+        // Das Kontrollfoto löst den ersten Check ab; bleibt die Empfehlung, bleibt auch der Anruf.
+        let second = try check(.paw, .soon, daysAgo: 2)
+        second.followUpOfID = entry.id
+        entry.followUpDone = true
+        entry.superseded = true
+        XCTAssertEqual(NextStep.of([second, entry], concerns: [], species: .dog), .appointment(second.id))
+        second.vetVisited = true
+        XCTAssertNotEqual(NextStep.of([second, entry], concerns: [], species: .dog), .appointment(second.id))
     }
 
     func testSuggestedAreaIsTheLongestUnseen() throws {

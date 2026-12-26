@@ -222,6 +222,8 @@
 "checkup.ask" = "Vorsorge für %@";
 "checkup.done" = "Heute erledigt";
 "history.photos" = "%d Fotos";
+"history.pair.first" = "Erstes Foto";
+"history.pair.latest" = "Kontrollfoto";
 "history.done" = "Erledigt";
 "history.body" = "Figur";
 "history.body.of" = "%d von 9";
@@ -482,7 +484,11 @@
 "paywall.reminder" = "An Tag %d erinnern wir dich.";
 "paywall.reminder.ask" = "Auf Wunsch erinnern wir dich an Tag %d.";
 "paywall.example.dog" = "Beispiel: Bello, Pfote";
-"paywall.example.eye" = "Beispiel: Bello, Auge";
-"demo.h.ear" = "Außen glatt, nicht gerötet";
+"paywall.example.cat" = "Beispiel: Mia, Auge";
+"demo.h.ear" = "Innen sauber, nichts Auffälliges";
+"demo.h.paw2" = "Fast abgeheilt, aber noch leicht gerötet";
+"demo.paw2.seen" = "Die Haut zwischen den Ballen ist nur noch leicht gerötet.";
+"demo.paw2.wound" = "Keine offene Wunde zu sehen.";
+"demo.paw2.reason" = "Nach über einer Woche ist die Rötung noch da. Eine Praxis sollte sie ansehen.";
 "demo.h.mouth" = "Lefze glatt, nicht gerötet";
 "demo.h.eye" = "Auge klar, nicht gerötet";

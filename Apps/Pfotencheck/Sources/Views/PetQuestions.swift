@@ -14,6 +14,8 @@ struct PetQuestions: View {
     @State private var step: Step
     @State private var dog = DemoPet.dogLook()
     @State private var cat = DemoPet.catLook()
+    @State private var dogFace = DemoPet.sofaLook()
+    @State private var catFace = DemoPet.windowLook()
 
     enum Step: Int, CaseIterable { case species, age, concerns, checkup }
 
@@ -118,8 +120,8 @@ struct PetQuestions: View {
             rows(Species.allCases.map { WordOption(id: $0.rawValue, title: T("species.\($0.rawValue)")) }, step: .species)
         } else {
             HStack(alignment: .top, spacing: 17) {
-                face(.dog, dog)
-                face(.cat, cat)
+                face(.dog, dogFace)
+                face(.cat, catFace)
             }
             FlowLayout(spacing: 8) {
                 ForEach(Species.allCases.filter { $0 != .dog && $0 != .cat }) { item in
@@ -155,9 +157,9 @@ struct PetQuestions: View {
     @ViewBuilder
     private var agePage: some View {
         title(T("q.age.title"))
-        if let look {
+        if look != nil {
             HStack(spacing: 18) {
-                ExampleFace(look: look)
+                ExampleFace(look: species == .cat ? catFace : dogFace)
                     .frame(width: 124, height: 124)
                     .clipShape(Circle().inset(by: 2))
                     .overlay { SpotRing(color: Palette.action, diameter: 119, width: 5) }
@@ -330,7 +332,7 @@ private struct ExampleFace: View {
         GeometryReader { geo in
             let side: CGFloat = geo.size.width
             if let look {
-                let stage = PhotoStage.cover(CGRect(x: 0, y: 0, width: side, height: side), box: look.anchors.face, aspect: look.anchors.aspect)
+                let stage = PhotoStage.cover(CGRect(x: 0, y: 0, width: side, height: side), box: look.anchors.roundFace, aspect: look.anchors.aspect)
                 Palette.field.overlay(alignment: .topLeading) {
                     Image(uiImage: look.image).resizable()
                         .frame(width: stage.frame.width, height: stage.frame.height)

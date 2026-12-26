@@ -1,13 +1,13 @@
 import Foundation
 
-/// Der eine nächste Schritt für ein Tier. Dringendes zuerst, dann fällige Kontrollfotos, sonst ein Bereich zum Ansehen.
+/// Der eine nächste Schritt für ein Tier. Dringendes zuerst, dann der empfohlene Termin, dann fällige Kontrollfotos, sonst ein Bereich zum Ansehen.
 enum NextStep: Equatable {
     /// Zum Tierarzt (heute oder sofort) und noch nicht dort gewesen.
     case vet(UUID)
-    /// Kontrollfoto ist heute oder überfällig.
-    case followUp(UUID)
     /// Termin in den nächsten Tagen steht noch aus.
     case appointment(UUID)
+    /// Kontrollfoto ist heute oder überfällig.
+    case followUp(UUID)
     /// Nichts Dringendes: diesen Bereich als Nächstes ansehen.
     case look(BodyArea)
 
@@ -15,8 +15,9 @@ enum NextStep: Equatable {
         let open = checks.filter(\.isOpen)
         let urgent = open.filter { $0.urgency >= .today && !$0.vetVisited }.max { $0.urgency < $1.urgency }
         if let urgent { return .vet(urgent.id) }
-        if let due = open.first(where: { $0.isFollowUpDue(now: now) }) { return .followUp(due.id) }
+        // Vorsicht geht vor: Ein Kontrollfoto ersetzt den Anruf nicht. Es steht auf Start gleich daneben.
         if let soon = open.first(where: { $0.urgency == .soon && !$0.vetVisited }) { return .appointment(soon.id) }
+        if let due = open.first(where: { $0.isFollowUpDue(now: now) }) { return .followUp(due.id) }
         return .look(suggestedArea(checks, concerns: concerns, species: species))
     }
 

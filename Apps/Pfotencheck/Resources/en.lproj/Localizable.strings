@@ -222,6 +222,8 @@
 "checkup.ask" = "Check-up for %@";
 "checkup.done" = "Done today";
 "history.photos" = "%d photos";
+"history.pair.first" = "First photo";
+"history.pair.latest" = "Follow-up photo";
 "history.done" = "Done";
 "history.body" = "Body shape";
 "history.body.of" = "%d out of 9";
@@ -482,7 +484,11 @@
 "paywall.reminder" = "We remind you on day %d.";
 "paywall.reminder.ask" = "If you like, we remind you on day %d.";
 "paywall.example.dog" = "Example: Bello, paw";
-"paywall.example.eye" = "Example: Bello, eye";
-"demo.h.ear" = "Smooth outside, not red";
+"paywall.example.cat" = "Example: Mia, eye";
+"demo.h.ear" = "Clean inside, nothing unusual";
+"demo.h.paw2" = "Almost healed, but still slightly red";
+"demo.paw2.seen" = "The skin between the pads is now only slightly red.";
+"demo.paw2.wound" = "No open wound visible.";
+"demo.paw2.reason" = "The redness is still there after more than a week. A vet should look at it.";
 "demo.h.mouth" = "Lip smooth, not red";
 "demo.h.eye" = "Clear eye, not red";

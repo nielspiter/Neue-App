@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Akte eines Tiers: Offenes spricht (Foto, Name, wie dringend), Erledigtes ist ein grauer Ring am Tier. Alles Weitere liegt hinter zwei Zeilen.
+/// Akte eines Tiers: Die wichtigste Stelle steht groß da, erstes Foto und Kontrollfoto nebeneinander. Anderes Offene folgt als Zeile,
+/// Erledigtes und Vorsorge liegen hinter zwei Zeilen.
 struct HistoryView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Pet.createdAt) private var pets: [Pet]
@@ -50,21 +51,20 @@ struct HistoryView: View {
     private func page(_ pet: Pet) -> some View {
         let mine = checks.filter { $0.petID == pet.id }
         let spots = SpotGroup.make(mine).filter { $0.latest.area != .figure }
-        let look = isLarge ? nil : PetLook(pet)
-        let shown = look == nil ? [] : SpotGroup.speaking(spots, pet: pet)
-        let shownIDs = Set(shown.map(\.id))
-        // Offenes ohne Platz im Bild steht als Zeile da und nie hinter einem Tippen.
-        let open = listed(mine).filter { $0.isOpen && !shownIDs.contains($0.id) }
+        // Bei sehr großer Schrift stehen alle Stellen als Zeilen da.
+        let lead = isLarge ? nil : SpotGroup.lead(spots)
+        // Alles andere Offene steht als Zeile da und nie hinter einem Tippen.
+        let open = listed(mine).filter { $0.isOpen && $0.id != lead?.id }
         let done = listed(mine).filter { !$0.isOpen }
         return VStack(alignment: .leading, spacing: 0) {
             PetHeader(pet: pet, pets: pets, detail: spots.isEmpty ? "" : SpotGroup.summary(spots), onSelect: { selectedRaw = $0.id.uuidString },
                       tint: Palette.field)
                 .padding(.top, 8)
                 .zIndex(1)
-            if let look, !mine.isEmpty {
-                SpotMap(pet: pet, look: look, groups: shown, quiet: spots.filter { !$0.isOpen && !shownIDs.contains($0.id) }) { path.append($0) }
-                    .frame(height: mapHeight(look, count: shown.count))
-                    .padding(.top, -8)
+            if let lead {
+                SpotPair(group: lead, species: pet.species) { path.append($0) }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 14)
             }
             VStack(alignment: .leading, spacing: 22) {
                 if mine.isEmpty { empty(pet) }
@@ -91,14 +91,6 @@ struct HistoryView: View {
             .padding(.top, 14)
             .padding(.bottom, 24)
         }
-    }
-
-    /// Mit einer einzelnen Stelle bleibt über einem breiten Tier kein leeres Feld.
-    private func mapHeight(_ look: PetLook, count: Int) -> CGFloat {
-        guard count == 1 else { return 470 }
-        let subject: CGRect = look.isCutout ? look.anchors.subject.rect : PhotoBox.full.rect
-        let ratio: CGFloat = max(subject.width, 0.02) * CGFloat(look.anchors.aspect) / max(subject.height, 0.02)
-        return min(470, max(340, 218 / ratio + 70))
     }
 
     /// Figur mit Skalenwert, neueste zuerst.
@@ -197,7 +189,7 @@ struct HistoryView: View {
 
 private struct EmptyRecordPicture: View {
     let look: PetLook?
-    @State private var example = DemoPet.dogLook()
+    @State private var example = DemoPet.sofaLook()
     @State private var spot = DemoPet.image("demo-pfote")
 
     var body: some View {
@@ -211,8 +203,11 @@ private struct EmptyRecordPicture: View {
                 }
             }
         } else {
-            WelcomePicture(look: example, spot: spot, showsLabel: true)
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            VStack(alignment: .leading, spacing: 8) {
+                WelcomePicture(look: example, spot: spot)
+                WelcomeCaption().padding(.horizontal, 24)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
     }
 }
@@ -243,104 +238,88 @@ extension SpotGroup {
         return open == spots.count ? T("history.allOpen", open) : T("history.count", open, spots.count - open)
     }
 
-    /// Welche Stellen neben dem Tier sprechen: alles Offene, sonst nur die neueste erledigte.
-    static func speaking(_ spots: [SpotGroup], pet: Pet) -> [SpotGroup] {
-        let open = onPicture(spots.filter(\.isOpen), pet: pet)
-        if !open.isEmpty { return open }
-        return spots.first { pet.photoPoint($0.relevant) != nil }.map { [$0] } ?? []
+    /// Welche Stelle in der Akte groß steht: die dringendste offene, sonst die neueste.
+    static func lead(_ spots: [SpotGroup]) -> SpotGroup? {
+        let open = spots.filter(\.isOpen)
+        guard let level = open.map(\.urgency).max() else { return spots.first }
+        return open.first { $0.urgency == level }
     }
 
-    /// Bis zu drei Stellen für das Bild: offene zuerst, dann die neuesten; angeordnet nach der Höhe am Tier, damit sich keine Linien kreuzen.
-    static func onPicture(_ spots: [SpotGroup], pet: Pet) -> [SpotGroup] {
-        let placed = spots.compactMap { group in pet.photoPoint(group.relevant).map { (group: group, y: $0.y) } }
-        let open = placed.filter { $0.group.isOpen }, done = placed.filter { !$0.group.isOpen }
-        return (open + done).prefix(3).sorted { $0.y < $1.y }.map { $0.group }
+    /// Erstes und neuestes Foto dieser Stelle; mit nur einem Foto steht es allein.
+    var firstAndLatest: [HealthCheck] {
+        guard let first = checks.last, first.id != latest.id else { return [latest] }
+        return [first, latest]
     }
 }
 
-/// Das Tier mit bis zu drei sprechenden Stellen, jede als rundes Foto mit einer Linie zu ihrem Ring. Je weniger, desto größer.
-private struct SpotMap: View {
-    let pet: Pet
-    let look: PetLook
-    let groups: [SpotGroup]
-    /// Erledigte Stellen: nur ein grauer Ring zum Antippen.
-    let quiet: [SpotGroup]
+/// Eine Stelle im Verlauf: erstes Foto und Kontrollfoto nebeneinander, darunter Datum, Stand und Befund.
+private struct SpotPair: View {
+    let group: SpotGroup
+    let species: Species
     let onOpen: (HealthCheck) -> Void
 
-    private var photo: CGFloat {
-        switch groups.count {
-        case 1: return 116
-        case 2: return 88
-        default: return 70
-        }
-    }
-
-    /// Oberkante der Fotokreise je nach Anzahl. Ein einzelnes Foto steht auf der Höhe seiner Stelle, dann läuft die Linie nicht quer über das Tier.
-    private func tops(_ rings: [CGPoint], height: CGFloat) -> [CGFloat] {
-        switch groups.count {
-        case 1: return [min(max((rings.first?.y ?? 0) - photo, 28), height - 232)]
-        case 2: return [28, 250]
-        default: return [12, 162, 314]
-        }
-    }
-
     var body: some View {
-        GeometryReader { geo in
-            let size = geo.size
-            let box = CGRect(x: size.width * 0.42, y: 0, width: size.width * 0.58 - 10, height: size.height - 8)
-            let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box)
-            let tops = self.tops(groups.compactMap { pet.photoPoint($0.relevant) }.map { stage.place($0) }, height: size.height)
-            ZStack(alignment: .topLeading) {
-                PetPhoto(look: look, stage: stage)
-                ForEach(quiet) { group in
-                    if let point = pet.photoPoint(group.relevant) { quietRing(group).position(stage.place(point)) }
-                }
-                ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
-                    if let point = pet.photoPoint(group.relevant) {
-                        let ring = stage.place(point)
-                        let radius: CGFloat = group.isOpen ? 16 : 14
-                        LinkLine(from: CGPoint(x: 24 + photo / 2, y: tops[index] + photo / 2), to: ring,
-                                 startGap: photo / 2 + 3, endGap: radius + 2, color: group.ringColor, delay: Double(index) * 0.08)
-                        SpotRing(color: group.ringColor, diameter: radius * 2, width: 4).position(ring).allowsHitTesting(false)
-                        entry(group).offset(x: 24, y: tops[index])
-                    }
+        let shown = group.firstAndLatest
+        VStack(alignment: .leading, spacing: 12) {
+            Text(Spots.name(group.latest, species: species)).font(AppFont.section).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .top, spacing: 12) {
+                ForEach(shown) { check in
+                    picture(check, title: title(check, of: shown))
                 }
             }
+            Button { onOpen(group.relevant) } label: { words.contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("home.open.hint"))
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func quietRing(_ group: SpotGroup) -> some View {
-        Button { onOpen(group.relevant) } label: {
-            SpotRing(color: Palette.done, diameter: 24, width: 3.5)
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(Spots.name(group.latest, species: pet.species)), \(group.state)")
-        .accessibilityHint(T("home.open.hint"))
+    private func title(_ check: HealthCheck, of shown: [HealthCheck]) -> String {
+        guard shown.count > 1 else { return "" }
+        return T(check.id == shown[0].id ? "history.pair.first" : "history.pair.latest")
     }
 
-    private func entry(_ group: SpotGroup) -> some View {
-        Button { onOpen(group.relevant) } label: {
+    private func picture(_ check: HealthCheck, title: String) -> some View {
+        Button { onOpen(check) } label: {
             VStack(alignment: .leading, spacing: 2) {
-                SpotPhoto(image: PictureCache.photo(group.latest), color: group.ringColor, diameter: photo, width: 4).padding(.bottom, 6)
-                Text(Spots.shortName(group.latest, species: pet.species)).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.ink)
-                    .lineLimit(2)
-                Text(group.state).font(AppFont.text(.subheadline)).foregroundStyle(Palette.ink)
-                    .lineLimit(3)
-                Text(Dates.day(group.latest.date)).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
-                    .lineLimit(1)
+                photo(check).padding(.bottom, 6)
+                if !title.isEmpty {
+                    Text(title).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.ink)
+                }
+                Text(Dates.day(check.date)).font(AppFont.small).foregroundStyle(Palette.muted)
             }
-            .minimumScaleFactor(0.85)
             .multilineTextAlignment(.leading)
-            .frame(width: 142, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        // Neben dem Tier ist nur begrenzt Platz; ab den Bedienungshilfe-Größen stehen die Stellen als Zeilen da.
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .combine)
+        .accessibilityHint(T("home.open.hint"))
+    }
+
+    private func photo(_ check: HealthCheck) -> some View {
+        Palette.field.frame(height: 172)
+            .overlay {
+                if let image = PictureCache.photo(check) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .accessibilityHidden(true)
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if group.isOpen {
+                DotLine(level: group.urgency, text: group.state)
+            } else {
+                Text(group.state).font(AppFont.strong).foregroundStyle(Palette.muted)
+            }
+            Text(group.latest.headline.sentence).font(AppFont.body).foregroundStyle(Palette.ink)
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

@@ -222,6 +222,8 @@
 "checkup.ask" = "Visite de contrôle : %@";
 "checkup.done" = "Faite aujourd’hui";
 "history.photos" = "%d photos";
+"history.pair.first" = "Première photo";
+"history.pair.latest" = "Photo de contrôle";
 "history.done" = "Terminé";
 "history.body" = "Silhouette";
 "history.body.of" = "%d sur 9";
@@ -482,7 +484,11 @@
 "paywall.reminder" = "Nous vous le rappelons le jour %d.";
 "paywall.reminder.ask" = "Si vous le souhaitez, nous vous le rappelons le jour %d.";
 "paywall.example.dog" = "Exemple : Bello, patte";
-"paywall.example.eye" = "Exemple : Bello, œil";
-"demo.h.ear" = "Lisse à l’extérieur, sans rougeur";
+"paywall.example.cat" = "Exemple : Mia, œil";
+"demo.h.ear" = "Propre à l’intérieur, rien d’anormal";
+"demo.h.paw2" = "Presque guéri, mais encore un peu rouge";
+"demo.paw2.seen" = "La peau entre les coussinets n’est plus que légèrement rouge.";
+"demo.paw2.wound" = "Pas de plaie ouverte visible.";
+"demo.paw2.reason" = "Après plus d’une semaine, la rougeur est toujours là. Un vétérinaire devrait l’examiner.";
 "demo.h.mouth" = "Babine lisse, sans rougeur";
 "demo.h.eye" = "Œil clair, sans rougeur";

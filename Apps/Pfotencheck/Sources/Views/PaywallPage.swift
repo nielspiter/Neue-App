@@ -93,6 +93,10 @@ struct PaywallPage: View {
             .padding(.vertical, 8)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // Bei großer Schrift bleibt nur der Knopf unten stehen; Preise und Bedingungen rollen darüber.
+        .bottomAction(when: isLarge && selected != nil) {
+            buyButton.dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        }
         .paper()
         .task {
             await core.purchases.loadProducts()
@@ -132,13 +136,12 @@ struct PaywallPage: View {
         .padding(.top, 4)
     }
 
-    /// Größte Schrift: Preise und Knopf zuerst, die Beispiele darunter.
+    /// Größte Schrift: Preise und erste Abbuchung zuerst, die Beispiele darunter. Der Kaufknopf steht unten fest.
     @ViewBuilder
     private var largePage: some View {
         closeButton
         headline.padding(.top, 8)
         plans.padding(.top, 10)
-        buyButton.padding(.top, 16)
         finePrint.padding(.top, 14)
         Text(T("paywall.sub")).font(AppFont.body).foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -357,31 +360,37 @@ struct PaywallPage: View {
     }
 }
 
-/// Zwei Stellen, zwei Dringlichkeiten. Immer als Beispiel beschriftet.
+/// Zwei Tiere, zwei Dringlichkeiten, auf gewöhnlichen Handyfotos. Immer als Beispiel beschriftet.
 private struct PaywallExamples: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var paw = DemoPet.image("demo-pfote")
-    @State private var eye = DemoPet.image("demo-auge")
+    @State private var dog = DemoPet.image("demo-garten")
+    @State private var cat = DemoPet.image("demo-katze-fenster")
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 24)) : AnyLayout(HStackLayout(alignment: .top, spacing: 17))
         layout {
-            example(paw, .soon, T("paywall.example.dog"))
-            example(eye, .watch, T("paywall.example.eye"))
+            example(dog, .soon, T("paywall.example.dog"))
+            example(cat, .watch, T("paywall.example.cat"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func example(_ image: UIImage?, _ level: Urgency, _ title: String) -> some View {
-        VStack(spacing: 3) {
-            SpotPhoto(image: image, color: level.color, diameter: 154, width: 5).padding(.bottom, 10)
+        VStack(alignment: .leading, spacing: 3) {
+            Palette.field.frame(height: typeSize.isAccessibilitySize ? 240 : 150)
+                .overlay {
+                    if let image { Image(uiImage: image).resizable().scaledToFill() }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .accessibilityHidden(true)
+                .padding(.bottom, 8)
             Text(title).font(AppFont.small).foregroundStyle(Palette.muted)
-            Text(level.title).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.ink)
+            DotLine(level: level, text: level.title, font: AppFont.text(.subheadline, .semibold))
         }
-        .multilineTextAlignment(.center)
+        .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: typeSize.isAccessibilitySize ? nil : .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }

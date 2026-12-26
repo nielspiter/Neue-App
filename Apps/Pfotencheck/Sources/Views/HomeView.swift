@@ -85,7 +85,8 @@ struct HomeView: View {
         let now = moment(pet, checks: mine, step: step)
         return GeometryReader { geo in
             // Ein langer Titel (Französisch) braucht zwei Zeilen: Dann ist das Bild niedriger, und beide Knöpfe bleiben über der Leiste.
-            let room: CGFloat = now.title.count > 28 ? 330 : 270
+            let textRoom: CGFloat = now.title.count > 28 ? 330 : 270
+            let room: CGFloat = now.isPair ? textRoom + 12 : textRoom
             let tall = min(441, max(250, geo.size.height - room))
             let tagged = tagFits(pet, now: now, size: CGSize(width: geo.size.width, height: isLarge ? 216 : tall))
             // Passt das Schild nicht ins Bild, steht die Dringlichkeit als eigene Zeile im Text und braucht dort Platz.
@@ -114,7 +115,7 @@ struct HomeView: View {
 
     /// Was gerade zählt: Titel, ein Satz, ein Knopf.
     private struct Moment {
-        enum Action { case emergency, vet, followUp(HealthCheck), look(BodyArea), photo }
+        enum Action { case emergency, vet, appointment(HealthCheck), followUp(HealthCheck), look(BodyArea), photo }
         var title: String
         var line: String
         var detail = ""
@@ -126,6 +127,8 @@ struct HomeView: View {
 
         /// Beim Notfall stehen zwei Knöpfe im Text; festgehalten würden sie bei großer Schrift alles verdecken.
         var isPinned: Bool { if case .emergency = action { return false } else { return true } }
+        /// Anruf und Kontrollfoto nebeneinander; die Wörter brauchen dort zwei Zeilen.
+        var isPair: Bool { if case .appointment = action { return true } else { return false } }
     }
 
     private func moment(_ pet: Pet, checks: [HealthCheck], step: NextStep) -> Moment {
@@ -142,7 +145,7 @@ struct HomeView: View {
         case .appointment(let id):
             if let check = checks.first(where: { $0.id == id }) {
                 return Moment(title: check.urgency.title, line: line(check), detail: appointmentDetail(check), check: check, saysUrgency: true,
-                              action: .followUp(check), asksVet: true)
+                              action: .appointment(check), asksVet: true)
             }
         case .look(let area):
             return look(area, pet: pet, checks: checks)
@@ -337,6 +340,8 @@ struct HomeView: View {
         switch now.action {
         case .emergency:
             EmergencyActions()
+        case .appointment(let check):
+            callOrPhoto(check)
         case .vet:
             if let url = Contact.phoneURL(vetPhone) {
                 Button { openURL(url) } label: { label(T("emergency.callVet"), "phone") }.buttonStyle(.primary)
@@ -353,6 +358,32 @@ struct HomeView: View {
         case .photo:
             Button { sheet = .photo } label: { label(T("pet.photo.action", pet?.displayName ?? T("pet.yours")), "camera") }.buttonStyle(.primary)
         }
+    }
+
+    /// Solange der empfohlene Termin aussteht: Der Anruf ist der gefüllte Knopf, das Kontrollfoto steht gleich groß daneben.
+    private func callOrPhoto(_ check: HealthCheck) -> some View {
+        let layout = isLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
+            Button { callPractice() } label: {
+                pairLabel(Contact.phoneURL(vetPhone) == nil ? T("vet.find") : T("result.call"))
+            }
+            .buttonStyle(PairButtonStyle(filled: true))
+            .accessibilityIdentifier("home.call")
+            Button { onCheck(SetupRequest(followUp: check)) } label: { pairLabel(T("plan.follow.action")) }
+                .buttonStyle(PairButtonStyle(filled: false))
+                .accessibilityIdentifier("home.followUp")
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        // Beide Knöpfe stehen bei großer Schrift unten fest und dürfen die Seite nicht verdecken.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    private func pairLabel(_ title: String) -> some View {
+        Text(title).lineLimit(3).minimumScaleFactor(0.8)
+    }
+
+    private func callPractice() {
+        openURL(Contact.phoneURL(vetPhone) ?? Contact.practiceMapURL)
     }
 
     @ViewBuilder

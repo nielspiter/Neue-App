@@ -222,6 +222,8 @@
 "checkup.ask" = "Controle: %@";
 "checkup.done" = "Vandaag gedaan";
 "history.photos" = "%d foto’s";
+"history.pair.first" = "Eerste foto";
+"history.pair.latest" = "Controlefoto";
 "history.done" = "Afgerond";
 "history.body" = "Lichaamsvorm";
 "history.body.of" = "%d van 9";
@@ -482,7 +484,11 @@
 "paywall.reminder" = "Op dag %d herinneren we je eraan.";
 "paywall.reminder.ask" = "Als je wilt, herinneren we je op dag %d.";
 "paywall.example.dog" = "Voorbeeld: Bello, poot";
-"paywall.example.eye" = "Voorbeeld: Bello, oog";
-"demo.h.ear" = "Buitenkant glad, niet rood";
+"paywall.example.cat" = "Voorbeeld: Mia, oog";
+"demo.h.ear" = "Schoon vanbinnen, niets bijzonders";
+"demo.h.paw2" = "Bijna genezen, maar nog licht rood";
+"demo.paw2.seen" = "De huid tussen de voetkussens is nog maar licht rood.";
+"demo.paw2.wound" = "Geen open wond te zien.";
+"demo.paw2.reason" = "Na meer dan een week is de roodheid er nog. Laat een dierenarts ernaar kijken.";
 "demo.h.mouth" = "Lip glad, niet rood";
 "demo.h.eye" = "Oog helder, niet rood";

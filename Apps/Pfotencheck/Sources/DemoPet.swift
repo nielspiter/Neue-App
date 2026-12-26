@@ -41,4 +41,35 @@ enum DemoPet {
 
     static func catLook() -> PetLook? { portrait(.cat).flatMap { PetLook($0) } }
     static func dogLook() -> PetLook? { portrait(.dog).flatMap { PetLook($0) } }
+
+    // MARK: Handyfotos
+
+    /// Wo nichts am Tier markiert wird (Profil, Tierwahl, Einstieg), stehen gewöhnliche Handyfotos: der Hund auf dem Sofa.
+    static func sofaLook() -> PetLook? {
+        func px(_ x: Double, _ y: Double) -> PhotoPoint { PhotoPoint(x: x / 1536, y: y / 1024) }
+        let head = PhotoBox(x: 437.0 / 1536, y: 40.0 / 1024, width: 560.0 / 1536, height: 371.0 / 1024)
+        let points: [String: PhotoPoint] = [
+            "eye.right": px(647, 183), "eye.left": px(821, 170), "ear.right": px(521, 165), "ear.left": px(920, 155),
+            "nose": px(775, 300), "mouth": px(775, 370), "paw.right": px(320, 935), "paw.left": px(505, 930)
+        ]
+        return photoLook("demo-sofa", PetAnchors(aspect: 1536.0 / 1024, subject: .full, head: head, points: points))
+    }
+
+    /// Die Katze am Fenster. Der Kopf-Rahmen hat Luft über den Ohren, damit kein Kreis sie beschneidet.
+    static func windowLook() -> PetLook? {
+        func px(_ x: Double, _ y: Double) -> PhotoPoint { PhotoPoint(x: x / 1040, y: y / 780) }
+        let head = PhotoBox(x: 150.0 / 1040, y: 136.0 / 780, width: 328.0 / 1040, height: 328.0 / 780)
+        let points: [String: PhotoPoint] = [
+            "eye.right": px(275, 329), "eye.left": px(371, 326), "ear.right": px(209, 215), "ear.left": px(415, 215),
+            "nose": px(326, 393), "mouth": px(326, 425)
+        ]
+        return photoLook("demo-katze-fenster", PetAnchors(aspect: 1040.0 / 780, subject: .full, head: head, points: points))
+    }
+
+    private static func photoLook(_ name: String, _ anchors: PetAnchors) -> PetLook? {
+        image(name).map { PetLook(image: $0, isCutout: false, anchors: anchors) }
+    }
+
+    /// Gesichter der Beispieltiere, nach Kennung ihres Fotos. Nur `ScreenshotSupport` trägt hier etwas ein, sonst leer.
+    static var faces: [String: PetLook] = [:]
 }

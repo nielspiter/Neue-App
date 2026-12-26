@@ -6,11 +6,15 @@ Alle Bilder sind mit KI erzeugt und einzeln angesehen: keine Marken, keine Gesic
 | --- | --- | --- | --- |
 | demo-hund.jpg, demo-hund-frei.webp | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (pfote-hund; Bodenschatten ergänzt) |
 | demo-katze.jpg, demo-katze-frei.webp | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (pfote-katze; Bodenschatten ergänzt) |
-| demo-pfote.jpg, demo-pfote-ganz.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Ausschnitte aus pfote-nah-pfote) |
-| demo-ohr.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Ausschnitt aus pfote-nah-ohr) |
+| demo-pfote.jpg, demo-pfote-ganz.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (erster Befund, aus pfote2-befund-tag1) |
+| demo-pfote-kontrolle.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Kontrollfoto, Ausschnitt aus pfote2-befund-tag8) |
+| demo-sofa.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (pfote2-sofa) |
+| demo-garten.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Ausschnitt aus pfote2-garten) |
+| demo-katze-fenster.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Ausschnitt aus pfote2-katze) |
+| demo-ohr.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Ausschnitt aus pfote2-ohr) |
 | demo-lefze.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Ausschnitt aus pfote-nah-maul) |
-| demo-auge.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Ausschnitt aus pfote-nah-auge) |
 | demo-auge-katze.jpg | wie demo-katze.jpg | – | Ausschnitt aus demo-katze.jpg |
 
 Der Beispielbefund („Gerötete Haut zwischen den Ballen“, feucht, keine offene Wunde) beschreibt, was auf demo-pfote.jpg zu sehen ist.
-Hund, Pfote, Ohr, Maul und Auge zeigen dasselbe Beispieltier „Bello“; Beispiele sind in der App mit „Beispiel“ beschriftet.
+Das Kontrollfoto („Fast abgeheilt, aber noch leicht gerötet“) zeigt einen erfundenen Verlauf, keinen Erfolg einer Behandlung.
+Hund, Pfote, Ohr und Maul zeigen dasselbe Beispieltier „Bello“; Beispiele sind in der App mit „Beispiel“ beschriftet.

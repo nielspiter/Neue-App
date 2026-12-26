@@ -222,6 +222,8 @@
 "checkup.ask" = "Revisión: %@";
 "checkup.done" = "Hecha hoy";
 "history.photos" = "%d fotos";
+"history.pair.first" = "Primera foto";
+"history.pair.latest" = "Foto de control";
 "history.done" = "Resuelto";
 "history.body" = "Figura";
 "history.body.of" = "%d de 9";
@@ -482,7 +484,11 @@
 "paywall.reminder" = "Te avisamos el día %d.";
 "paywall.reminder.ask" = "Si quieres, te avisamos el día %d.";
 "paywall.example.dog" = "Ejemplo: Bello, pata";
-"paywall.example.eye" = "Ejemplo: Bello, ojo";
-"demo.h.ear" = "Lisa por fuera, sin rojez";
+"paywall.example.cat" = "Ejemplo: Mia, ojo";
+"demo.h.ear" = "Limpia por dentro, nada llamativo";
+"demo.h.paw2" = "Casi curado, pero aún algo rojo";
+"demo.paw2.seen" = "La piel entre las almohadillas ya solo está un poco roja.";
+"demo.paw2.wound" = "No se ve ninguna herida abierta.";
+"demo.paw2.reason" = "Después de más de una semana, la rojez sigue ahí. Conviene que la vea un veterinario.";
 "demo.h.mouth" = "Labio liso, sin rojez";
 "demo.h.eye" = "Ojo claro, sin rojez";

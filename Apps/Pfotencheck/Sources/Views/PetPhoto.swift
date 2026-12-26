@@ -139,6 +139,14 @@ extension PetAnchors {
         if let head { return head }
         return PhotoBox(x: subject.x, y: subject.y, width: subject.width, height: min(subject.height, subject.width * aspect))
     }
+
+    /// Kopf mit Luft für einen runden Ausschnitt: Der Kreis nimmt von den Ecken weg, und dort sitzen die Ohren.
+    var roundFace: PhotoBox {
+        let box = face
+        let sideways: Double = box.width * 0.125
+        let upward: Double = box.height * 0.125
+        return PhotoBox(x: box.x - sideways, y: box.y - upward, width: box.width + 2 * sideways, height: box.height + 2 * upward)
+    }
 }
 
 /// Das eigene Tier auf der Seite. Tippen liefert den Punkt im Foto.
@@ -366,12 +374,20 @@ struct PetFace: View {
     let pet: Pet
     let diameter: CGFloat
 
+    /// Das ganze Foto, nicht der Ausschnitt.
+    private var look: PetLook? {
+        if let example = DemoPet.faces[pet.portraitID] { return example }
+        guard let anchors = pet.anchors, let image = PictureCache.image(pet.portraitID, data: { pet.portrait }) else { return nil }
+        return PetLook(image: image, isCutout: false, anchors: anchors)
+    }
+
     var body: some View {
         ZStack {
-            if let anchors = pet.anchors, let image = PictureCache.image(pet.portraitID, data: { pet.portrait }) {
-                let stage = PhotoStage.cover(CGRect(x: 0, y: 0, width: diameter, height: diameter), box: anchors.face, aspect: anchors.aspect)
+            if let look {
+                let circle = CGRect(x: 0, y: 0, width: diameter, height: diameter)
+                let stage = PhotoStage.cover(circle, box: look.anchors.roundFace, aspect: look.anchors.aspect)
                 Color.clear.overlay(alignment: .topLeading) {
-                    Image(uiImage: image).resizable()
+                    Image(uiImage: look.image).resizable()
                         .frame(width: stage.frame.width, height: stage.frame.height)
                         .offset(x: stage.frame.minX, y: stage.frame.minY)
                 }

@@ -53,8 +53,14 @@ enum ScreenshotSupport {
         mia.checkIns = [CheckIn(date: ago(10), appetite: "normal", drinking: "normal", energy: "normal", weightKg: 4.2)]
         context.insert(bello)
         context.insert(mia)
-        if withPhotos, let dog = DemoPet.portrait(.dog) { bello.apply(dog) }
-        if let cat = DemoPet.portrait(.cat) { mia.apply(cat) }
+        if withPhotos, let dog = DemoPet.portrait(.dog) {
+            bello.apply(dog)
+            DemoPet.faces[bello.portraitID] = DemoPet.sofaLook()
+        }
+        if let cat = DemoPet.portrait(.cat) {
+            mia.apply(cat)
+            DemoPet.faces[mia.portraitID] = DemoPet.windowLook()
+        }
 
         let defaults = UserDefaults.standard
         defaults.set(bello.id.uuidString, forKey: "pfote.selectedPet")
@@ -63,8 +69,9 @@ enum ScreenshotSupport {
         defaults.set(true, forKey: CareReminders.weeklyKey)
         defaults.set(true, forKey: CareReminders.checkupKey)
 
+        @discardableResult
         func add(_ pet: Pet, days: Int, area: BodyArea, urgency: Urgency, headline: String, photo: String, body: Int = 0, follow: Int = 0,
-                 vet: Bool = false, done: Bool = false, note: String = "", side: BodySide? = nil) {
+                 vet: Bool = false, done: Bool = false, note: String = "", side: BodySide? = nil) -> HealthCheck {
             var analysis = demo
             // Die Beispiel-Antwort beschreibt nur die Stelle an der Pfote; die anderen Checks zeigen nur ihre eigene Überschrift.
             if area != .paw || pet.species != .dog {
@@ -88,10 +95,16 @@ enum ScreenshotSupport {
             check.followUpDone = done
             check.note = note
             context.insert(check)
+            return check
         }
         if withPhotos {
-            add(bello, days: 3, area: .paw, urgency: Urgency(raw: demo.urgency), headline: demo.headline, photo: "demo-pfote", follow: 3, side: .left)
-            add(bello, days: 9, area: .figure, urgency: .watch, headline: T("demo.h.figure2"), photo: "demo-hund", body: 5, done: true)
+            let first = add(bello, days: 9, area: .paw, urgency: Urgency(raw: demo.urgency), headline: demo.headline, photo: "demo-pfote",
+                            follow: 7, side: .left)
+            // Nach über einer Woche bleibt es bei „in den nächsten Tagen“, auch wenn die Stelle besser aussieht (`Triage.floor`).
+            let second = add(bello, days: 2, area: .paw, urgency: .soon, headline: T("demo.h.paw2"), photo: "demo-pfote-kontrolle",
+                             follow: 3, side: .left)
+            follow(second, after: first)
+            add(bello, days: 12, area: .figure, urgency: .watch, headline: T("demo.h.figure2"), photo: "demo-garten", body: 5, done: true)
             add(bello, days: 16, area: .ear, urgency: .watch, headline: T("demo.h.ear"), photo: "demo-ohr", follow: 3, done: true, side: .left)
             add(bello, days: 27, area: .mouth, urgency: .watch, headline: T("demo.h.mouth"), photo: "demo-lefze", done: true)
             add(bello, days: 45, area: .figure, urgency: .watch, headline: T("demo.h.figure1"), photo: "demo-hund", body: 5, done: true)
@@ -99,5 +112,17 @@ enum ScreenshotSupport {
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
+    }
+
+    /// Das zweite Foto ist das Kontrollfoto zum ersten, so wie es die App nach einem echten Kontrollfoto ablegt.
+    private static func follow(_ second: HealthCheck, after first: HealthCheck) {
+        first.followUpDone = true
+        first.superseded = true
+        second.followUpOfID = first.id
+        second.sinceRaw = "week"
+        guard var analysis = second.analysis else { return }
+        analysis.observations = [T("demo.paw2.seen"), T("demo.paw2.wound")]
+        analysis.urgencyReason = T("demo.paw2.reason")
+        second.analysisData = try? JSONEncoder().encode(analysis)
     }
 }
