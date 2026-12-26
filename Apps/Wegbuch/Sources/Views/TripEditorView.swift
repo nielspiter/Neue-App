@@ -190,7 +190,8 @@ struct TripEditorView: View {
 
     private var page: some View {
         WegPage(title, note: subtitle, onLeave: { dismiss() }) {
-            strip.padding(.top, 12)
+            // Von Hand enger: Die Zeile mit den vorausgefüllten Pflichtangaben steht ganz über dem Knopf.
+            strip.padding(.top, isByHand ? 0 : 12)
             VStack(alignment: .leading, spacing: 0) {
                 if !needed.isEmpty { neededBox.padding(.top, 18) }
                 if showAll {
@@ -205,7 +206,7 @@ struct TripEditorView: View {
                 }
             }
             .wegMargin()
-            .padding(.top, 10)
+            .padding(.top, isByHand ? 2 : 10)
             .wegKeyboardDone()
         } foot: {
             foot
@@ -271,7 +272,7 @@ struct TripEditorView: View {
     private var byHandFields: some View {
         WegPair { rest(.to) } second: { rest(.odoEnd) }
         odoHelp
-        purposeField.padding(.top, 14)
+        purposeField.padding(.top, 8)
         restOfBusiness
         if showRest {
             if vehicleChoices.count > 1 { vehicleField }
