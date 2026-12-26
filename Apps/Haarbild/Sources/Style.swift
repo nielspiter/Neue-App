@@ -19,8 +19,10 @@ enum Ink {
     /// Schalter: dunkel genug, dass der weiße Knopf darauf auch im Dunkelmodus zu sehen ist.
     static let toggle = shade(0x17181C, 0x7D838E)
     static let signal = shade(0x00A3E0, 0x3DBCEF)
-    /// Runde Knöpfe auf Fotos.
+    /// Dunkler Grund für weiße Schrift auf Fotos.
     static let glass = Color(red: 0.08, green: 0.082, blue: 0.098).opacity(0.62)
+    /// Zeichen auf dem weißen Grund runder Knöpfe über Fotos, hell wie dunkel gleich.
+    static let onWhite = Color(red: 0.09, green: 0.094, blue: 0.11)
 
     /// Seitenrand.
     static let margin: CGFloat = 20
@@ -238,7 +240,8 @@ struct LinkRow: View {
     private var name: some View { Text(title).foregroundStyle(Ink.text) }
 }
 
-/// Runder Knopf mit Zeichen, 44 pt. `onPhoto`: dunkler Grund, damit er auf jedem Foto zu sehen ist.
+/// Runder Knopf mit Zeichen, 44 pt. `onPhoto`: weißer Grund mit Schatten wie der Griff der Naht,
+/// damit er im dunklen Haar und auf heller Haut zu sehen ist.
 struct RoundIcon: View {
     let symbol: String
     var onPhoto = false
@@ -246,9 +249,12 @@ struct RoundIcon: View {
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 17, weight: .medium))
-            .foregroundStyle(onPhoto ? Color.white : Ink.text)
+            .foregroundStyle(onPhoto ? Ink.onWhite : Ink.text)
             .frame(width: 44, height: 44)
-            .background(onPhoto ? Ink.glass : Ink.soft, in: Circle())
+            .background {
+                Circle().fill(onPhoto ? Color.white : Ink.soft)
+                    .shadow(color: .black.opacity(onPhoto ? 0.35 : 0), radius: 6, y: 1)
+            }
             .contentShape(Circle())
     }
 }

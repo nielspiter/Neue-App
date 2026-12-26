@@ -148,7 +148,12 @@ struct TimelineScreen: View {
                 CheckDetailView(check: check, zone: zone)
             } label: {
                 ZStack(alignment: .leading) {
-                    if let image = check.zoneImage(zone) { CropPhoto(image: image, crop: zone.tile) } else { Ink.slot }
+                    if let image = check.zoneImage(zone) {
+                        CropPhoto(image: image, crop: zone.tile)
+                        SpotMark(zone: zone)
+                    } else {
+                        Ink.slot
+                    }
                     if isNewest { Rectangle().fill(Ink.signal).frame(width: 3) }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -271,6 +276,32 @@ struct TimelineScreen: View {
                 .accessibilityIdentifier("import.open")
             if !checks.isEmpty { ReportRow() }
             Hairline()
+        }
+    }
+}
+
+/// Feine weiße Linie um die Stelle, auf die es ankommt: Oval um den Scheitel, Kreis um den Wirbel. Sie liegt in jeder Kachel
+/// gleich, in der Mitte des festen Ausschnitts. Der Ansatz ist ohne Linie zu erkennen.
+private struct SpotMark: View {
+    let zone: HairZone
+
+    var body: some View {
+        if let size {
+            Capsule()
+                .strokeBorder(.white, lineWidth: 2)
+                .frame(width: size.width, height: size.height)
+                .shadow(color: .black.opacity(0.6), radius: 1.5)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var size: CGSize? {
+        switch zone {
+        case .hairline: return nil
+        case .top: return CGSize(width: 40, height: 97)
+        case .crown: return CGSize(width: 56, height: 56)
         }
     }
 }
