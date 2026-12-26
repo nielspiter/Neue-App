@@ -50,7 +50,7 @@ struct TodayView: View {
                             ruhe(stand).padding(.horizontal, Stil.rand).padding(.top, 16)
                         } else if karten {
                             if let vorn { unterschrift(vorn, stark: true, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 8) }
-                            fotoKarten(runde.filter { $0.id != vorn?.id }, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 14)
+                            fotoKarten(runde.filter { $0.id != vorn?.id }, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 24)
                         } else {
                             streifen(runde, vorn: vorn, stand: stand).padding(.top, 12)
                         }
@@ -161,7 +161,8 @@ struct TodayView: View {
         let form = RoundedRectangle(cornerRadius: Stil.radiusFoto, style: .continuous)
         return Button { waehle(szene) } label: {
             VStack(alignment: .leading, spacing: 8) {
-                SzenenFoto(bild: store.bild(for: szene), ausschnitt: .mitte(CGPoint(x: 0.5, y: 0.42), zoom: 1))
+                // Bis zum unteren Rand des Fotos: Was am Boden steht (der blaue Koffer), ist ganz zu sehen.
+                SzenenFoto(bild: store.bild(for: szene), ausschnitt: .mitte(CGPoint(x: 0.5, y: 1), zoom: 1))
                     .frame(minHeight: 96, maxHeight: .infinity)
                     .clipShape(form)
                 unterschrift(szene, stark: false, stand: stand)

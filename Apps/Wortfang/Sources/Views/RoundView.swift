@@ -411,6 +411,8 @@ struct AufgabenGeruest<Oben: View, Unten: View>: View {
 
     private func hoehe(_ seite: CGFloat) -> CGFloat {
         if gross && !schriftgroesse.isAccessibilitySize { return max(seite - 338, 220) }
+        // Größte Schrift mit vier Antworten: Das Foto gibt nach, damit alle samt „Weiß ich nicht“ Platz haben.
+        if gross { return min(max(seite * 0.25, 150), 170) }
         // Mit Tastatur bleibt wenig Höhe: Das Foto gibt nach, damit „Prüfen“ ganz zu sehen ist.
         if seite < 480 && !schriftgroesse.isAccessibilitySize { return 112 }
         return min(max(seite * 0.34, 190), 240)
@@ -444,11 +446,13 @@ struct AufgabenFrage: View {
 /// „Weiß ich nicht“ mit dem Hinweis, was das bedeutet.
 struct WeissNicht: View {
     let modus: RundenModus
+    /// `false`: Der Knopf steht schon fest am unteren Rand, hier nur der Hinweis.
+    var zeigtKnopf = true
     let action: () -> Void
 
     var body: some View {
         VStack(spacing: 2) {
-            Button(T("round.dontKnow"), action: action).buttonStyle(WortLinkTaste(rolle: .textStark))
+            if zeigtKnopf { WeissNichtKnopf(action: action) }
             Text(modus == .tag ? T("round.dontKnow.note") : T("round.again.free"))
                 .schrift(.klein)
                 .foregroundStyle(Stil.leise)
@@ -456,6 +460,17 @@ struct WeissNicht: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+struct WeissNichtKnopf: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(T("round.dontKnow")).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        }
+        .buttonStyle(WortLinkTaste(rolle: .textStark))
     }
 }
 
@@ -634,12 +649,27 @@ struct WahlAufgabe: View {
             }
         } fuss: {
             if stand == .offen {
-                WeissNicht(modus: modus) { antworte(nil) }
+                WeissNicht(modus: modus, zeigtKnopf: !knopfFest) { antworte(nil) }
             } else {
                 WeiterTaste { onDone(Antwort(korrekt: korrekt)) }
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if knopfFest { festerKnopf }
+        }
         .onAppear(perform: beginne)
+    }
+
+    /// Größte Schrift: „Weiß ich nicht“ steht fest am unteren Rand und ist immer ganz zu sehen; die Antworten rollen darüber.
+    private var knopfFest: Bool { stand == .offen && schriftgroesse.isAccessibilitySize }
+
+    private var festerKnopf: some View {
+        WeissNichtKnopf { antworte(nil) }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, Stil.rand)
+            .padding(.vertical, 4)
+            .background(Stil.papier, ignoresSafeAreaEdges: .bottom)
+            .overlay(alignment: .top) { Haarlinie() }
     }
 
     private var falschGewaehlt: WordCard? {
