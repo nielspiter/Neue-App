@@ -153,7 +153,7 @@
 "payouts.last12" = "Laatste 12 maanden";
 "payouts.permonth" = "Gemiddeld per maand";
 "payouts.yoc" = "Uitkeringsrendement op aankoopwaarde";
-"payouts.figures.note" = "Vóór belasting, gebaseerd op de vastgelegde bijschrijvingen. Geen aanbeveling.";
+"payouts.figures.note" = "Gebaseerd op de vastgelegde bijschrijvingen. Geen aanbeveling.";
 "booking.corporate" = "Corporate action";
 "field.pieces.after" = "Aantal na de wijziging";
 "field.price.optional" = "Koers daarna (indien bekend)";
@@ -393,11 +393,17 @@
 "open.other" = "Iets anders invullen";
 "open.change" = "Wijzigen";
 "open.refund" = "Teruggave invullen";
+"open.compare" = "Niet zeker gelezen. Vergelijk met het afschrift.";
+"open.withheld" = "Er is belasting ingehouden";
+"check.sum.before" = "Vóór belasting is dat %1$@, het afschrift noemt %2$@. Controleer dit.";
+"check.aftertax" = "Na belasting: %@";
+"payouts.net.full" = "volledig ontvangen";
+"payouts.figures.before" = "Kerncijfers vóór belasting";
 "open.unproven" = "Niet zeker gelezen";
 "open.taxletter" = "Het totaal is vóór belasting. De belasting staat op de belastingmededeling (Steuermitteilung).";
 "open.beforetax" = "Het totaal op dit afschrift is vóór belasting.";
 "open.left" = "Nog open: %@.";
-"check.date.hint" = "Gelezen: %1$@. Niet zeker als „%2$@”.";
+"check.date.hint" = "Staat op het afschrift, maar niet duidelijk als „%@”.";
 "check.sum.two" = "Met kosten en belastingen is dat %1$@. De twee bijschrijvingen op het afschrift zijn samen %2$@. Controleer dit.";
 "capture.foreign.rate" = "Document in %1$@. Koers volgens het document: %2$@.";
 "capture.foreign.unsure" = "Document in %1$@. De wisselkoers is niet zeker gelezen. Vul de bedragen in %2$@ in.";

@@ -76,6 +76,8 @@ struct Stil {
     /// Papier: Fläche der Blätter und ihr Rand, zugleich die Linie über jedem Beleg einer Liste.
     var papier: Color = Stil.farbe(0xFFFFFF, 0x171D21)
     var papierRand: Color = Stil.farbe(0xB5CDD3, 0x45545A)
+    /// Der Ausschnitt des eigenen Belegs: hell wie das Papier, im Dunkeln eine gedämpfte Fläche. Angetippt zeigt er das helle Original.
+    var belegGrund: Color = Stil.farbe(0xFFFFFF, 0x1A1F26)
     /// Blatt von unten; das Papier darauf ist im Dunkeln heller, damit es sich abhebt.
     var blattGrund: Color = Stil.farbe(0xFFFFFF, 0x171D21)
     var blattPapier: Color = Stil.farbe(0xFFFFFF, 0x1F272C)
@@ -488,12 +490,16 @@ struct HauptTaste: ButtonStyle {
 
 /// Der eine Vorschlag zu einer offenen Angabe: über die ganze Breite, mindestens 44 hoch, umrandet. Die Haupttaste der Seite bleibt „Speichern“.
 struct VorschlagTaste: ButtonStyle {
+    var eng = false
+
     func makeBody(configuration: Configuration) -> some View {
-        VorschlagFlaeche { configuration.label }.opacity(configuration.isPressed ? 0.6 : 1)
+        VorschlagFlaeche(eng: eng) { configuration.label }.opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 
 struct VorschlagFlaeche<Inhalt: View>: View {
+    /// Zwei nebeneinander: Der Rand darf schmaler werden, damit beide auf das schmalste iPhone passen.
+    var eng = false
     @ViewBuilder let inhalt: () -> Inhalt
 
     var body: some View {
@@ -504,11 +510,40 @@ struct VorschlagFlaeche<Inhalt: View>: View {
             .foregroundStyle(stil.akzent)
             .multilineTextAlignment(.center)
             .padding(.vertical, 8)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, eng ? 8 : 16)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(stil.karte, in: form)
             .overlay(form.strokeBorder(stil.akzent, lineWidth: 1.5))
             .contentShape(form)
+    }
+}
+
+/// Zwei gleich breite Tasten nebeneinander; passt eine Beschriftung nicht in eine Zeile, stehen sie untereinander.
+struct GleichesPaar: Layout {
+    static let luft: CGFloat = 12
+    var darunter: CGFloat = 8
+
+    static func passt(_ breiten: [CGFloat], in breite: CGFloat) -> Bool { 2 * (breiten.max() ?? 0) + luft <= breite }
+
+    private func spalte(_ teile: Subviews, _ breite: CGFloat) -> CGFloat? {
+        teile.count == 2 && Self.passt(teile.map { $0.sizeThatFits(.unspecified).width }, in: breite) ? (breite - Self.luft) / 2 : nil
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let breite = proposal.width ?? 2 * (subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0) + Self.luft
+        let eine = spalte(subviews, breite)
+        let hoehen = subviews.map { $0.sizeThatFits(ProposedViewSize(width: eine ?? breite, height: nil)).height }
+        return CGSize(width: breite, height: eine != nil ? hoehen.max() ?? 0 : hoehen.reduce(0, +) + darunter * CGFloat(max(0, hoehen.count - 1)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let eine = spalte(subviews, bounds.width)
+        var x = bounds.minX, y = bounds.minY
+        for teil in subviews {
+            let hoehe = eine != nil ? bounds.height : teil.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil)).height
+            teil.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: eine ?? bounds.width, height: hoehe))
+            if let eine { x += eine + Self.luft } else { y += hoehe + darunter }
+        }
     }
 }
 
@@ -582,7 +617,7 @@ extension View {
         }
     }
 
-    /// Die große Zahl einer Hauptseite. Sie blendet aus, statt halb unter dem Titel zu stehen; `weg` sagt dem Kopf, dass er sie nennen soll.
+    /// Die große Zahl einer Hauptseite, wo nötig mit der Zeile, die sie erklärt. Sie blendet aus, statt halb unter dem Titel zu stehen; `weg` sagt dem Kopf, dass er sie nennen soll.
     func rollZahl(weg: Binding<Bool>) -> some View {
         visualEffect { zahl, geo in zahl.opacity(Rollraum.deckkraft(geo.frame(in: .named(Rollraum.name)).minY)) }
             .background {

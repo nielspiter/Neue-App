@@ -153,7 +153,7 @@
 "payouts.last12" = "Últimos 12 meses";
 "payouts.permonth" = "Media por mes";
 "payouts.yoc" = "Rendimiento sobre el coste de compra";
-"payouts.figures.note" = "Antes de impuestos, según los abonos registrados. No es una recomendación.";
+"payouts.figures.note" = "Según los abonos registrados. No es una recomendación.";
 "booking.corporate" = "Operación corporativa";
 "field.pieces.after" = "Cantidad tras la operación";
 "field.price.optional" = "Precio después (si se conoce)";
@@ -393,11 +393,17 @@
 "open.other" = "Introducir otro valor";
 "open.change" = "Cambiar";
 "open.refund" = "Introducir una devolución";
+"open.compare" = "Lectura no segura. Compárelo con el justificante.";
+"open.withheld" = "Se retuvo un impuesto";
+"check.sum.before" = "Antes de impuestos resultan %1$@, el justificante indica %2$@. Revíselo.";
+"check.aftertax" = "Después de impuestos: %@";
+"payouts.net.full" = "recibido sin retención";
+"payouts.figures.before" = "Cifras clave antes de impuestos";
 "open.unproven" = "Lectura no segura";
 "open.taxletter" = "El total es antes de impuestos. El impuesto figura en el aviso fiscal (Steuermitteilung).";
 "open.beforetax" = "El total de este justificante es antes de impuestos.";
 "open.left" = "Falta por completar: %@.";
-"check.date.hint" = "Leído: %1$@. No es seguro como «%2$@».";
+"check.date.hint" = "Figura en el justificante, pero no claramente como «%@».";
 "check.sum.two" = "Con comisiones e impuestos resultan %1$@. Los dos abonos del justificante suman %2$@. Revíselo.";
 "capture.foreign.rate" = "Documento en %1$@. Cambio según el documento: %2$@.";
 "capture.foreign.unsure" = "Documento en %1$@. El tipo de cambio no se ha leído con seguridad. Introduzca los importes en %2$@.";

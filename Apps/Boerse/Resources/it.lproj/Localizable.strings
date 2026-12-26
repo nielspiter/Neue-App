@@ -153,7 +153,7 @@
 "payouts.last12" = "Ultimi 12 mesi";
 "payouts.permonth" = "In media al mese";
 "payouts.yoc" = "Rendimento sul costo di acquisto";
-"payouts.figures.note" = "Prima delle imposte, in base agli accrediti registrati. Non è una raccomandazione.";
+"payouts.figures.note" = "In base agli accrediti registrati. Non è una raccomandazione.";
 "booking.corporate" = "Operazione societaria";
 "field.pieces.after" = "Quantità dopo l’operazione";
 "field.price.optional" = "Prezzo dopo (se noto)";
@@ -393,11 +393,17 @@
 "open.other" = "Inserire un altro valore";
 "open.change" = "Modificare";
 "open.refund" = "Inserire un rimborso";
+"open.compare" = "Lettura non sicura. Confronti con il documento.";
+"open.withheld" = "È stata trattenuta un’imposta";
+"check.sum.before" = "Prima delle imposte risultano %1$@, il documento indica %2$@. Verifichi.";
+"check.aftertax" = "Dopo le imposte: %@";
+"payouts.net.full" = "ricevuto senza trattenute";
+"payouts.figures.before" = "Indicatori prima delle imposte";
 "open.unproven" = "Lettura non sicura";
 "open.taxletter" = "Il totale è prima delle imposte. L’imposta è sulla comunicazione fiscale (Steuermitteilung).";
 "open.beforetax" = "Il totale su questo documento è prima delle imposte.";
 "open.left" = "Ancora da completare: %@.";
-"check.date.hint" = "Letto: %1$@. Non sicuro come «%2$@».";
+"check.date.hint" = "È sul documento, ma non chiaramente come «%@».";
 "check.sum.two" = "Con commissioni e imposte risultano %1$@. I due accrediti sul documento danno insieme %2$@. Verifichi.";
 "capture.foreign.rate" = "Documento in %1$@. Cambio indicato sul documento: %2$@.";
 "capture.foreign.unsure" = "Documento in %1$@. Il cambio non è stato letto con certezza. Inserisca gli importi in %2$@.";

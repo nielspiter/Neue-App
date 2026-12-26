@@ -115,6 +115,8 @@ final class OberflaecheTests: XCTestCase {
         XCTAssertTrue(PaarLayout.passt([110, 40], in: 320))
         XCTAssertFalse(PaarLayout.passt([170, 160], in: 320))
         XCTAssertFalse(PaarLayout.passt([170], in: 320))
+        XCTAssertTrue(GleichesPaar.passt([105, 90], in: 222))
+        XCTAssertFalse(GleichesPaar.passt([106, 40], in: 222), "beide sind gleich breit")
     }
 
     /// Beide Blätter haben dieselben Kanten; geht das nicht, bleibt es bei der Mitte.
@@ -152,21 +154,26 @@ final class OberflaecheTests: XCTestCase {
         XCTAssertNil(drei.rechts)
     }
 
-    /// Das Band vom Streifen läuft im Seitenrand an Summe und Positionen vorbei und endet in der Zeile der geänderten Position.
+    /// Das Band vom Streifen läuft neben den schmaleren Blättern an Summe und Positionen vorbei und endet in der Zeile der geänderten Position.
+    /// Bis zum Rand des Bildschirms bleiben mindestens 16. `voll`: Breite des Inhalts, der Bildschirm ist auf beiden Seiten 20 breiter.
     func testStripBandCoversNoNumber() {
-        let zeile = CGRect(x: 17, y: 14, width: 319, height: 18), zahl = CGRect(x: 17, y: 98, width: 310, height: 55.44)
-        let position = CGRect(x: 17, y: 230, width: 319, height: 38)
-        let form = DepotView.band(zeile: zeile, position: position, zahl: zahl, rand: 353).path(in: .zero)
-        XCTAssertEqual(form.boundingRect.maxX, 369, accuracy: 0.01, "4 vor dem Rand des Bildschirms")
-        XCTAssertTrue(form.contains(CGPoint(x: 100, y: 23)))
-        for y in stride(from: 40.0, through: 220, by: 5) {
-            XCTAssertTrue(form.contains(CGPoint(x: 363, y: y)), "\(y)")
-            XCTAssertFalse(form.contains(CGPoint(x: 353, y: y)), "\(y): Blatt überdeckt")
+        for (voll, lage) in [(CGFloat(362), DepotView.Bandlage.weit), (280, .schmal)] {
+            let blatt = voll - lage.platz
+            let zeile = CGRect(x: 17, y: 14, width: blatt - 34, height: 18), zahl = CGRect(x: 17, y: 98, width: blatt - 40, height: 55.44)
+            let position = CGRect(x: 17, y: 230, width: blatt - 34, height: 38)
+            let form = DepotView.band(zeile: zeile, position: position, zahl: zahl, rand: blatt, lage: lage).path(in: .zero)
+            XCTAssertLessThanOrEqual(form.boundingRect.maxX, voll + 20 - 16 + 0.01)
+            XCTAssertTrue(form.contains(CGPoint(x: 100, y: 23)))
+            for y in stride(from: 50.0, through: 210, by: 5) {
+                XCTAssertTrue(form.contains(CGPoint(x: blatt + lage.aussen - lage.breite / 2, y: y)), "\(y)")
+                XCTAssertFalse(form.contains(CGPoint(x: blatt + 5, y: y)), "\(y): zu nah am Blatt")
+            }
+            XCTAssertTrue(form.contains(CGPoint(x: 100, y: position.midY)))
+            XCTAssertEqual(form.boundingRect.maxY, position.maxY + 3, accuracy: 0.05)
         }
-        XCTAssertTrue(form.contains(CGPoint(x: 100, y: position.midY)))
-        XCTAssertEqual(form.boundingRect.maxY, position.maxY + 3, accuracy: 0.05)
+        let zeile = CGRect(x: 17, y: 14, width: 319, height: 18), zahl = CGRect(x: 17, y: 98, width: 310, height: 55.44)
         // Belege zu verschiedenen Papieren ändern keine einzelne Zeile: Dann endet es unter der Summe.
-        let summe = DepotView.band(zeile: zeile, position: nil, zahl: zahl, rand: 353).path(in: .zero)
+        let summe = DepotView.band(zeile: zeile, position: nil, zahl: zahl, rand: 353, lage: .weit).path(in: .zero)
         XCTAssertEqual(summe.boundingRect.maxY, 98 + 44 * 0.97 + 1, accuracy: 0.05)
     }
 
@@ -201,6 +208,7 @@ final class OberflaecheTests: XCTestCase {
         let euro = [(name: "Vanguard FTSE All-World", betrag: "10.914,00 €"), (name: "Münchener Rück AG", betrag: "2.192,00 €")]
         XCTAssertFalse(PositionsZeile.untereinander(euro, breite: 353, mitStrich: true))
         XCTAssertFalse(PositionsZeile.untereinander(euro, breite: 280, mitStrich: true))
+        XCTAssertFalse(PositionsZeile.untereinander(euro, breite: 280 - DepotView.Bandlage.schmal.platz, mitStrich: true), "auch neben dem Band bleibt der Betrag daneben")
         let franken = euro + [(name: "Schweizerische Rückversicherung", betrag: "221.300,00 CHF")]
         XCTAssertFalse(PositionsZeile.untereinander(franken, breite: 353, mitStrich: true))
         XCTAssertTrue(PositionsZeile.untereinander(franken, breite: 280, mitStrich: true))
