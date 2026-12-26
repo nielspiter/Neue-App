@@ -1148,5 +1148,480 @@
   "name": "valtago-ecke-4",
   "prompt": "Macro photograph of the lower left corner of a generic trading card back with a plain deep blue pattern-free surface and a narrow silver border, lying on white. Condition: heavy wear: corner bent with a visible crease, strong whitening along both edges. Same framing, soft raking light that shows the surface. No text, no logo, no brand design.",
   "size": "1024x1024"
+ },
+ {
+  "name": "hantel-barbell_row-0",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. The blue tinted muscle stays tinted, but follows the muscle precisely, with cloth folds visible through it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-barbell_row-0.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-barbell_row-1",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. The blue tinted muscle stays tinted, but follows the muscle precisely, with cloth folds visible through it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-barbell_row-1.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-bench_press-0",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. The blue tinted muscle stays tinted, but follows the muscle precisely, with cloth folds visible through it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-bench_press-0.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-bench_press-1",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. The blue tinted muscle stays tinted, but follows the muscle precisely, with cloth folds visible through it. No text, no logo, no floor, no shadow.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/fig-bench_press-1.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-deadlift-0",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. The blue tinted muscle stays tinted, but follows the muscle precisely, with cloth folds visible through it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-deadlift-0.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-deadlift-1",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. The blue tinted muscle stays tinted, but follows the muscle precisely, with cloth folds visible through it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/fig-deadlift-1.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-squat-0",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. The blue tinted muscle stays tinted, but follows the muscle precisely, with cloth folds visible through it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/fig-squat-0.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-squat-1",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. The blue tinted muscle stays tinted, but follows the muscle precisely, with cloth folds visible through it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/fig-squat-1.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-overhead_press-0",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. The blue tinted muscle stays tinted, but follows the muscle precisely, with cloth folds visible through it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/fig-overhead_press-0.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-overhead_press-1",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. The blue tinted muscle stays tinted, but follows the muscle precisely, with cloth folds visible through it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/fig-overhead_press-1.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-check-deadlift",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-check-deadlift.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-check-squat",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/fig-check-squat.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-check-overhead_press",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/fig-check-overhead_press.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-example-squat",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/fig-example-squat.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "hantel-example-squat-start",
+  "prompt": "Exactly the same photograph of the same man: identical pose, joint positions, face, clothes, camera, scale and position in the frame, transparent background. Only change the barbell loading: it is now realistically loaded at both ends with one matte orange (#FF6A1A) rubber bumper plate of the same size as before, with a steel hub. Because the camera looks straight from the side, the near plate is fully visible in front, centred exactly on the end of the bar, with the short steel sleeve end in its middle, and it hides whatever is behind it; the far plate is almost completely hidden directly behind it. No text, no logo, no floor, no shadow.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/fig-example-squat-start.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "muskel-abs",
+  "prompt": "Professional anatomy illustration photograph for a strength training app. Same man and same camera view as in the picture, sporty and neutral, wearing dark navy training shorts; bare upper body. Highlight only the rectus abdominis: exactly the anatomical outline, with fine visible muscle fibres running in the correct direction, glowing cobalt blue (#2F5BFF) as if the muscle shines through the skin; edges follow the anatomy crisply. Everything else is natural skin, slightly desaturated. The trained muscle is centred and fills about half of the square; body cut off evenly by the picture edges. Soft even studio light, transparent background, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-muscle-abs.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "muskel-back",
+  "prompt": "Professional anatomy illustration photograph for a strength training app. Same man and same camera view as in the picture, sporty and neutral, wearing dark navy training shorts; bare upper body. Highlight only both latissimus dorsi, left and right symmetrical: exactly the anatomical outline, with fine visible muscle fibres running in the correct direction, glowing cobalt blue (#2F5BFF) as if the muscle shines through the skin; edges follow the anatomy crisply. Everything else is natural skin, slightly desaturated. The trained muscle is centred and fills about half of the square; body cut off evenly by the picture edges. Soft even studio light, transparent background, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-muscle-back.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "muskel-biceps",
+  "prompt": "Professional anatomy illustration photograph for a strength training app. Same man and same camera view as in the picture, sporty and neutral, wearing dark navy training shorts; bare upper body. Highlight only both biceps: exactly the anatomical outline, with fine visible muscle fibres running in the correct direction, glowing cobalt blue (#2F5BFF) as if the muscle shines through the skin; edges follow the anatomy crisply. Everything else is natural skin, slightly desaturated. The trained muscle is centred and fills about half of the square; body cut off evenly by the picture edges. Soft even studio light, transparent background, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-muscle-biceps.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "muskel-calves",
+  "prompt": "Professional anatomy illustration photograph for a strength training app. Same man and same camera view as in the picture, sporty and neutral, wearing dark navy training shorts; white t-shirt. Highlight only both calf muscles: exactly the anatomical outline, with fine visible muscle fibres running in the correct direction, glowing cobalt blue (#2F5BFF) as if the muscle shines through the skin; edges follow the anatomy crisply. Everything else is natural skin, slightly desaturated. The trained muscle is centred and fills about half of the square; body cut off evenly by the picture edges. Soft even studio light, transparent background, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-muscle-calves.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "muskel-chest",
+  "prompt": "Professional anatomy illustration photograph for a strength training app. Same man and same camera view as in the picture, sporty and neutral, wearing dark navy training shorts; bare upper body. Highlight only both pectoral muscles: exactly the anatomical outline, with fine visible muscle fibres running in the correct direction, glowing cobalt blue (#2F5BFF) as if the muscle shines through the skin; edges follow the anatomy crisply. Everything else is natural skin, slightly desaturated. The trained muscle is centred and fills about half of the square; body cut off evenly by the picture edges. Soft even studio light, transparent background, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-muscle-chest.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "muskel-forearms",
+  "prompt": "Professional anatomy illustration photograph for a strength training app. Same man and same camera view as in the picture, sporty and neutral, wearing dark navy training shorts; bare upper body. Highlight only both forearms: exactly the anatomical outline, with fine visible muscle fibres running in the correct direction, glowing cobalt blue (#2F5BFF) as if the muscle shines through the skin; edges follow the anatomy crisply. Everything else is natural skin, slightly desaturated. The trained muscle is centred and fills about half of the square; body cut off evenly by the picture edges. Soft even studio light, transparent background, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-muscle-forearms.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "muskel-hamstrings",
+  "prompt": "Professional anatomy illustration photograph for a strength training app. Same man and same camera view as in the picture, sporty and neutral, wearing dark navy training shorts; white t-shirt. Highlight only both hamstrings: exactly the anatomical outline, with fine visible muscle fibres running in the correct direction, glowing cobalt blue (#2F5BFF) as if the muscle shines through the skin; edges follow the anatomy crisply. Everything else is natural skin, slightly desaturated. The trained muscle is centred and fills about half of the square; body cut off evenly by the picture edges. Soft even studio light, transparent background, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-muscle-hamstrings.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "muskel-lowerBack",
+  "prompt": "Professional anatomy illustration photograph for a strength training app. Same man and same camera view as in the picture, sporty and neutral, wearing dark navy training shorts; bare upper body. Highlight only the erector spinae of the lower back, left and right symmetrical: exactly the anatomical outline, with fine visible muscle fibres running in the correct direction, glowing cobalt blue (#2F5BFF) as if the muscle shines through the skin; edges follow the anatomy crisply. Everything else is natural skin, slightly desaturated. The trained muscle is centred and fills about half of the square; body cut off evenly by the picture edges. Soft even studio light, transparent background, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-muscle-lowerBack.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "muskel-quadriceps",
+  "prompt": "Professional anatomy illustration photograph for a strength training app. Same man and same camera view as in the picture, sporty and neutral, wearing dark navy training shorts; white t-shirt. Highlight only both quadriceps: exactly the anatomical outline, with fine visible muscle fibres running in the correct direction, glowing cobalt blue (#2F5BFF) as if the muscle shines through the skin; edges follow the anatomy crisply. Everything else is natural skin, slightly desaturated. The trained muscle is centred and fills about half of the square; body cut off evenly by the picture edges. Soft even studio light, transparent background, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-muscle-quadriceps.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "muskel-shoulders",
+  "prompt": "Professional anatomy illustration photograph for a strength training app. Same man and same camera view as in the picture, sporty and neutral, wearing dark navy training shorts; bare upper body. Highlight only both deltoids: exactly the anatomical outline, with fine visible muscle fibres running in the correct direction, glowing cobalt blue (#2F5BFF) as if the muscle shines through the skin; edges follow the anatomy crisply. Everything else is natural skin, slightly desaturated. The trained muscle is centred and fills about half of the square; body cut off evenly by the picture edges. Soft even studio light, transparent background, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-muscle-shoulders.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "muskel-traps",
+  "prompt": "Professional anatomy illustration photograph for a strength training app. Same man and same camera view as in the picture, sporty and neutral, wearing dark navy training shorts; bare upper body. Highlight only the trapezius, left and right symmetrical: exactly the anatomical outline, with fine visible muscle fibres running in the correct direction, glowing cobalt blue (#2F5BFF) as if the muscle shines through the skin; edges follow the anatomy crisply. Everything else is natural skin, slightly desaturated. The trained muscle is centred and fills about half of the square; body cut off evenly by the picture edges. Soft even studio light, transparent background, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-muscle-traps.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "muskel-triceps",
+  "prompt": "Professional anatomy illustration photograph for a strength training app. Same man and same camera view as in the picture, sporty and neutral, wearing dark navy training shorts; bare upper body. Highlight only both triceps, left and right symmetrical: exactly the anatomical outline, with fine visible muscle fibres running in the correct direction, glowing cobalt blue (#2F5BFF) as if the muscle shines through the skin; edges follow the anatomy crisply. Everything else is natural skin, slightly desaturated. The trained muscle is centred and fills about half of the square; body cut off evenly by the picture edges. Soft even studio light, transparent background, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/fig-muscle-triceps.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "stil-artdeco",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in art deco style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-artdeco.jpg"
+  ]
+ },
+ {
+  "name": "stil-boho",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in boho style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-boho.jpg"
+  ]
+ },
+ {
+  "name": "stil-classic",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in classic style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-classic.jpg"
+  ]
+ },
+ {
+  "name": "stil-coastal",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in coastal style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-coastal.jpg"
+  ]
+ },
+ {
+  "name": "stil-colorful",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in colourful style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-colorful.jpg"
+  ]
+ },
+ {
+  "name": "stil-country",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in country house style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-country.jpg"
+  ]
+ },
+ {
+  "name": "stil-cozy",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in cosy style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-cozy.jpg"
+  ]
+ },
+ {
+  "name": "stil-industrial",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in industrial style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-industrial.jpg"
+  ]
+ },
+ {
+  "name": "stil-japandi",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in japandi style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-japandi.jpg"
+  ]
+ },
+ {
+  "name": "stil-loft",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in loft style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-loft.jpg"
+  ]
+ },
+ {
+  "name": "stil-mediterranean",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in mediterranean style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-mediterranean.jpg"
+  ]
+ },
+ {
+  "name": "stil-midcentury",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in mid-century style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-midcentury.jpg"
+  ]
+ },
+ {
+  "name": "stil-minimal",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in minimalist style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-minimal.jpg"
+  ]
+ },
+ {
+  "name": "stil-modern",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in modern style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-modern.jpg"
+  ]
+ },
+ {
+  "name": "stil-natural",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in natural style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-natural.jpg"
+  ]
+ },
+ {
+  "name": "stil-scandinavian",
+  "prompt": "The first picture is a photograph of a real rented living room, the second a simple rendering of a design idea. Show the real room from the first picture, same camera position, same walls, window, radiator and wooden floor geometry, redesigned in Scandinavian style following the colours and furniture idea of the second picture. Believable interior magazine photograph, real materials, natural daylight, tidy but lived in. No people, no text.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png",
+   "quelle/Stil-scandinavian.jpg"
+  ]
+ },
+ {
+  "name": "teller-bruschetta",
+  "prompt": "Restaurant photograph straight from above (exactly 90 degrees): three bruschetta with tomato, black olives and basil, served on one round plain matt white plate with a thin rim. The plate is perfectly circular, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real food, appetising, natural small irregularities. Isolated on a transparent background, no table, no cutlery, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "teller-chicken-bowl",
+  "prompt": "Restaurant photograph straight from above (exactly 90 degrees): a bowl of chicken, red rice, sweetcorn, avocado, tomatoes and red cabbage, served on one round plain matt white plate with a thin rim. The plate is perfectly circular, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real food, appetising, natural small irregularities. Isolated on a transparent background, no table, no cutlery, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "teller-chicken",
+  "prompt": "Restaurant photograph straight from above (exactly 90 degrees): grilled chicken leg with kale salad and rice, served on one round plain matt white plate with a thin rim. The plate is perfectly circular, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real food, appetising, natural small irregularities. Isolated on a transparent background, no table, no cutlery, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "teller-curry",
+  "prompt": "Restaurant photograph straight from above (exactly 90 degrees): chickpea curry with rice, served on one round plain matt white plate with a thin rim. The plate is perfectly circular, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real food, appetising, natural small irregularities. Isolated on a transparent background, no table, no cutlery, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "teller-falafel",
+  "prompt": "Restaurant photograph straight from above (exactly 90 degrees): falafel with red cabbage, rice and tahini sauce, served on one round plain matt white plate with a thin rim. The plate is perfectly circular, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real food, appetising, natural small irregularities. Isolated on a transparent background, no table, no cutlery, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "teller-fried-eggs",
+  "prompt": "Restaurant photograph straight from above (exactly 90 degrees): two fried eggs with mushrooms, served on one round plain matt white plate with a thin rim. The plate is perfectly circular, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real food, appetising, natural small irregularities. Isolated on a transparent background, no table, no cutlery, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "teller-fried-rice",
+  "prompt": "Restaurant photograph straight from above (exactly 90 degrees): fried rice with vegetables and a fried egg on top, served on one round plain matt white plate with a thin rim. The plate is perfectly circular, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real food, appetising, natural small irregularities. Isolated on a transparent background, no table, no cutlery, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "teller-halloumi",
+  "prompt": "Restaurant photograph straight from above (exactly 90 degrees): grilled halloumi with cucumber and tomato salad, served on one round plain matt white plate with a thin rim. The plate is perfectly circular, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real food, appetising, natural small irregularities. Isolated on a transparent background, no table, no cutlery, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "teller-kale-egg",
+  "prompt": "Restaurant photograph straight from above (exactly 90 degrees): kale salad with boiled egg halves and cherry tomatoes, served on one round plain matt white plate with a thin rim. The plate is perfectly circular, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real food, appetising, natural small irregularities. Isolated on a transparent background, no table, no cutlery, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "teller-ragu",
+  "prompt": "Restaurant photograph straight from above (exactly 90 degrees): spaghetti with meat ragù and grated parmesan, served on one round plain matt white plate with a thin rim. The plate is perfectly circular, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real food, appetising, natural small irregularities. Isolated on a transparent background, no table, no cutlery, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "teller-leer",
+  "prompt": "Photograph straight from above (exactly 90 degrees): one empty round plain matt white plate with a thin rim, perfectly circular, centred, fills 92 percent of the square picture. Soft daylight from the upper left. Transparent background, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "besteck-fork",
+  "prompt": "Photograph straight from above (exactly 90 degrees): one modern plain brushed stainless steel fork, lying exactly vertical, tip at the top, centred, fills 94 percent of the picture height. Soft daylight from the upper left. Transparent background, no shadow, no logo, no text.",
+  "size": "1024x1536",
+  "transparent": true
+ },
+ {
+  "name": "besteck-knife",
+  "prompt": "Photograph straight from above (exactly 90 degrees): one modern plain brushed stainless steel knife, lying exactly vertical, tip at the top, centred, fills 94 percent of the picture height. Soft daylight from the upper left. Transparent background, no shadow, no logo, no text.",
+  "size": "1024x1536",
+  "transparent": true
+ },
+ {
+  "name": "blatt-skript",
+  "prompt": "Realistic smartphone photograph from slightly above: one completely blank white printed A4 page lying on a light desk, held flat, visible slight paper curl, soft uneven window light with shadow falling off to the lower right, a pen and the edge of a notebook at the border. The page fills almost the whole picture, all four corners visible. The page is entirely empty: no text, no lines.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "blatt-brief",
+  "prompt": "Realistic smartphone photograph from slightly above: one completely blank white A4 letter sheet that was folded twice in thirds (visible soft fold creases) lying on a light grey table next to an opened window envelope, natural daylight. The sheet fills almost the whole picture, all four corners visible. The sheet is entirely empty: no text, no logo.",
+  "size": "1024x1536"
  }
 ]
