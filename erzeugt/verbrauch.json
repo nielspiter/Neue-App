@@ -8102,5 +8102,269 @@
    "quality",
    "size"
   ]
+ },
+ "pictolex-cafe": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 90,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 90
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1462
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pictolex-bahnhof": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 105,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 105
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1477
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pictolex-supermarkt": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 91,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 91
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1463
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pictolex-arzt": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 89,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 89
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1461
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pictolex-hotel": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 106,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 106
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1478
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pictolex-restaurant": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 93,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 93
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1465
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pictolex-apotheke": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 90,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 90
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1462
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pictolex-strasse": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 101,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 101
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1473
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pictolex-kueche": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 92,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 92
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1464
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pictolex-kleidung": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 102,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 102
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1474
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pictolex-zeit": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 80,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 80
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1452
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pictolex-begruessung": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 81,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 81
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1453
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
