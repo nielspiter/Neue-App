@@ -68,6 +68,9 @@ interface AnalyzeBody {
 const MAX_IMAGE_BASE64 = 3_000_000; // ca. 2,2 MB JPEG
 const MAX_IMAGES = 4;
 const MAX_CONTEXT_VALUE = 300;
+/** Alles, was jemand meidet: Abgeschnitten fiele still eine Allergie weg, deshalb mehr Platz. */
+const MAX_AVOID_VALUE = 700;
+const AVOID_KEYS = new Set(["restrictions", "allergies", "dislikes"]);
 // Zusammenfassung des letzten Ergebnisses für eine Rückfrage ohne Foto darf länger sein.
 const MAX_PREVIOUS_RESULT = 2000;
 
@@ -186,14 +189,20 @@ export function makeProvider(env: Env, model?: string, provider?: string): Visio
   return new OpenAIProvider(env.OPENAI_API_KEY, model ?? env.OPENAI_MODEL);
 }
 
-/** Nur einfache Text-Werte, gekürzt, damit niemand den Proxy als freien Chat missbraucht. */
-export function cleanContext(raw: unknown): Record<string, string> {
+/**
+ * Nur einfache Text-Werte, gekürzt, damit niemand den Proxy als freien Chat missbraucht. `maxDescription` gilt nur für den
+ * Text des Nutzers (`description`); Rezepte, die ganze Nachrichten lesen, erlauben dort mehr (`AnalysisRecipe.maxDescription`).
+ */
+export function cleanContext(raw: unknown, maxDescription = MAX_CONTEXT_VALUE): Record<string, string> {
   const out: Record<string, string> = {};
   if (!raw || typeof raw !== "object") return out;
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     if (!/^[a-z_]{1,40}$/.test(key)) continue;
     if (typeof value !== "string" && typeof value !== "number") continue;
-    out[key] = String(value).replace(/[\u0000-\u001f]/g, " ").slice(0, key === "previous_result" ? MAX_PREVIOUS_RESULT : MAX_CONTEXT_VALUE);
+    const max = key === "previous_result" ? MAX_PREVIOUS_RESULT
+      : key === "description" ? maxDescription
+      : AVOID_KEYS.has(key) ? MAX_AVOID_VALUE : MAX_CONTEXT_VALUE;
+    out[key] = String(value).replace(/[\u0000-\u001f]/g, " ").slice(0, max);
   }
   return out;
 }
@@ -281,7 +290,7 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
   }
 
   const language = typeof body.locale === "string" ? body.locale.slice(0, 10) : "en";
-  const context = cleanContext(body.context);
+  const context = cleanContext(body.context, recipe.maxDescription);
   // Land des Nutzers (z. B. "DE") für Preise und Marktplätze; nur zwei Buchstaben erlaubt.
   if (typeof body.region === "string" && /^[A-Za-z]{2}$/.test(body.region)) context.region = body.region.toUpperCase();
 

@@ -16,6 +16,11 @@ export const STATUSES = ["confirmed", "not_confirmed", "not_checked"] as const;
 export const MATCHES = ["same_person", "different_person", "not_compared"] as const;
 export const ADVICE_KINDS = ["ok", "light", "face_hidden", "group", "sunglasses", "blurry", "strong_filter", "no_person", "other"] as const;
 
+/** Sprachen der App. Der Kern schickt als `language` die iPhone-Sprache; die in der App gewählte steht im Kontext. */
+export const ANSWER_LANGUAGES: Record<string, string> = {
+  de: "German", en: "English", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", nl: "Dutch", pl: "Polish",
+};
+
 /** Nur diese Werte nimmt die App für den Modus an; alles andere gilt als Echtheits-Prüfung. */
 export function modeOf(context: Record<string, string>): (typeof MODES)[number] {
   return context.mode === "photo_advice" ? "photo_advice" : "verify";
@@ -79,6 +84,10 @@ Write all text in ${languageName(language)}.`,
     } else {
       lines.push('Mode: "verify". Photo 1 is my selfie, the other photos are my profile photos.');
       if (Number.isFinite(count) && count > 0) lines.push(`There are ${Math.min(count, 3)} profile photos after the selfie.`);
+    }
+    const answer = Object.hasOwn(ANSWER_LANGUAGES, ctx.answer_language ?? "") ? ANSWER_LANGUAGES[ctx.answer_language ?? ""] : undefined;
+    if (answer) {
+      lines.push(`Write every text in ${answer}, even if another language is named above.`);
     }
     return lines.join("\n");
   },

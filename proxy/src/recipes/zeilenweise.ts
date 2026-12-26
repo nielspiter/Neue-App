@@ -25,15 +25,25 @@ export const SCRIPTS = [
 /** Arten von Ereignissen, die Familienforscher herausziehen wollen. */
 export const EVENT_KINDS = ["birth", "baptism", "marriage", "death", "burial", "residence", "occupation", "other"] as const;
 
+/**
+ * Unsicheres Wort. `text` bleibt für ältere App-Fassungen. Neu (22.12.2026, nur Zusätze): die Stelle des Worts getrennt für
+ * Abschrift (`text_original`, `nth_original`) und heutige Schreibweise (`text_modern`, `nth_modern`), damit die App beim
+ * Wählen einer Lesart genau dieses Wort austauscht und kein gleichlautendes daneben.
+ */
 const WORD = obj({
   text: str,
-  readings: arr(obj({ text: str, confidence: oneOf("high", "medium", "low") })),
+  text_original: str,
+  nth_original: num,
+  text_modern: str,
+  nth_modern: num,
+  readings: arr(obj({ text: str, modern: str, confidence: oneOf("high", "medium", "low") })),
   term: str,
 });
 
 /** Zeilenweise: alte Handschrift lesen, in heutige Schreibweise bringen und übersetzen. */
 export const recipe: AnalysisRecipe = {
   id: "zeilenweise",
+  version: "2",
   model: "strong",
   schemaName: "handwriting_read",
   schema: obj({
@@ -57,7 +67,7 @@ export const recipe: AnalysisRecipe = {
       }),
     ),
     people: arr(obj({ name: str, role: str, uncertain: bool })),
-    events: arr(obj({ kind: oneOf(...EVENT_KINDS), person: str, date: str, place: str, quote: str, uncertain: bool })),
+    events: arr(obj({ kind: oneOf(...EVENT_KINDS), person: str, date: str, place: str, quote: str, uncertain: bool, page: num, line: num })),
     terms: arr(obj({ term: str, meaning: str })),
     summary: str,
     note: str,
@@ -72,6 +82,8 @@ Your job, line by line:
 - page and line: page number (1-4) and line number on that page, starting at 1. top and bottom: vertical position of the line on that page as a fraction 0..1 of the image height, so the app can cut out the strip of the original line.
 - legibility: "sure" if every word is clear, "unsure" if one or more words are uncertain, "illegible" if most of the line cannot be read.
 - uncertain_words: every word you are not sure about, with 1 or 2 possible readings and a confidence each. term: a short explanation if it is an old word (profession, unit, disease, Latin formula), else "".
+  For every uncertain word also give its exact place in both texts: text_original = the word exactly as it stands in original, nth_original = which occurrence of that whole word in original it is (1 = first). text_modern = the word exactly as it stands in modern, nth_modern = which occurrence of that whole word in modern (1 = first). text repeats text_original. Always one complete word as it stands between spaces, without surrounding punctuation, never a part of a longer word. If the word has no counterpart in modern, text_modern is "" and nth_modern is 0.
+  readings: text = the reading in the old spelling (fits original), modern = the same reading in today's spelling (fits modern).
 
 Honesty rules (most important):
 - Never invent names, dates or places. If a name or a date is not clearly readable, give your best reading AND list it in uncertain_words, and set uncertain: true in people/events.
@@ -83,7 +95,7 @@ Also return:
 - script, source_language (ISO 639-1 or "la" for Latin), document_kind, approximate_year (e.g. "um 1916", or "").
 - title: a short plain title, at most 6 words (e.g. "Feldpost an die Mutter, 1916", "Taufe Johann Friedrich Hansen 1843").
 - people: persons named, with role (e.g. "Täufling", "Vater", "Pate", "Absender").
-- events: genealogical facts (birth, baptism, marriage, death, burial, residence, occupation) with date as YYYY-MM-DD or as written if partial, place, and quote = the words of the original line.
+- events: genealogical facts (birth, baptism, marriage, death, burial, residence, occupation) with date as YYYY-MM-DD or as written if partial, place, quote = the words of the original line, and page and line = the page and line number of that line (0 if it cannot be tied to one line).
 - terms: 0 to 8 old terms explained in one plain sentence each.
 - summary: 2 or 3 plain sentences what the document is about.
 - note: one short sentence about damage, missing pages, faded ink, or "".

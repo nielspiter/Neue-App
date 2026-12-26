@@ -33,6 +33,7 @@ const DEADLINE = obj({
   period_amount: num,
   period_unit: oneOf("days", "weeks", "months", "none"),
   quote: str,
+  action: str,
 });
 
 const COUNTRIES: Record<string, string> = { DE: "Germany", AT: "Austria", CH: "Switzerland" };
@@ -43,6 +44,7 @@ export const recipe: AnalysisRecipe = {
   // Stärkeres Modell nur, wenn OPENAI_MODEL_STRONG gesetzt ist; leer = Standard-Modell (heute). `detail: "high"` ist
   // bewusst aus: Entscheidung des Inhabers 29.11., bis zur Veröffentlichung keine Mehrkosten. Vor dem Einreichen mit Zahlen neu.
   model: "strong",
+  version: "2",
   schemaName: "letter_explained",
   schema: obj({
     is_letter: bool,
@@ -88,6 +90,7 @@ What to return:
   - period_amount and period_unit: the period as printed (e.g. 1 and "months", 14 and "days", 2 and "weeks"). For fixed_date or none use 0 and "none".
   - date as YYYY-MM-DD: for fixed_date the printed date. For a period, your best estimate (in Germany a posted notice counts as received 4 days after the letter date; in Austria and Switzerland assume 3 days), and set is_estimated to true. If there is no deadline, date "" and kind "none".
   - description: one plain sentence what must be done by then. Do not repeat the calculation.
+  - action: the same in 2 to 5 words, without a date, for a large headline (e.g. "412 € zahlen", "Unterlagen schicken", "Zum Termin kommen"). An amount only if it is printed in the letter and is exactly what is due by this deadline. "" if there is no deadline.
   - If you find no deadline, never suggest that nothing needs to be done; the app tells the user to read the whole letter.
   - If the letter clearly sets a deadline but you cannot read the sentence word for word (blurred, folded, cut off), keep kind and basis, leave quote "" and say so in note. Never paraphrase or reconstruct a quote: without a quote the app shows "deadline not found" instead of a number.
 - other_deadlines: every further deadline in the same letter that has its own rule, in the same format as deadline, each with its own word-for-word quote (e.g. the objection period from the notice on legal remedies next to the payment period). Do not repeat the main deadline. Empty list if there is only one.
@@ -96,13 +99,13 @@ What to return:
 - scam_signs: concrete warning signs that this letter may be fake or a scam, each as one short plain sentence: payment to a private or foreign account for an authority, gift cards or crypto, a link or QR code to "verify" data, threats of arrest or immediate seizure, unusual time pressure (24 hours), spelling errors in the letterhead, missing file number, sender name not matching the account holder. Only signs you actually see. Empty list if none. Never call a letter fake; only list the signs.
 - references: the identifiers the reader needs when replying or paying (file number / Aktenzeichen, tax number, customer number, BG number, invoice number, IBAN of the recipient, payment reference). Copy exactly as printed. Never invent. uncertain: true if any character is not clearly readable (then the app does not offer it for copying until the reader has checked it).
 - steps: 2 to 5 concrete next steps in order, like a parcel-tracking plan. title: at most 5 words, starting with a verb ("Unterlagen sammeln"). detail: one or two sentences, practical (what to collect, whom to call, what to write). The last step is usually filing the letter or waiting for the answer. For information-only letters: check, then file.
-- reply: needed true if writing back makes sense (objection, sending documents, asking for an extension or instalments, explaining). Then subject and body are a short, polite, formal letter in the language of the original letter (usually German), ready to send. Use placeholders in square brackets for what you do not know: [Vorname Nachname], [Adresse], [Datum], [Unterschrift]. Include the references in the subject line. For an objection, keep it general ("Hiermit lege ich gegen den Bescheid vom ... fristgerecht Widerspruch ein. Die Begründung reiche ich nach.") and do not invent reasons. If not needed: needed false, empty strings.
+- reply: needed true if writing back makes sense (objection, sending documents, asking for an extension or instalments, explaining). Then subject and body are a short, polite, formal letter in the language of the original letter (usually German), ready to send. End the body with the closing phrase; the app adds name, address, date and signature itself. Use placeholders in square brackets for other things you do not know. Include the references in the subject line. For an objection, keep it general ("Hiermit lege ich gegen den Bescheid vom ... Widerspruch ein. Die Begründung reiche ich nach."), use the remedy named in the letter (Einspruch, Widerspruch, Beschwerde, Einsprache), do not claim that it is on time and do not invent reasons. If not needed: needed false, empty strings.
 - terms: 2 to 6 difficult words from the letter with a one-sentence plain meaning (e.g. "Bescheid", "Säumniszuschlag", "Bedarfsgemeinschaft"). Keep the term as written in the letter.
 - help.level: "lawyer" for courts, criminal matters, high sums, termination of employment or tenancy, eviction, enforcement; "advice_center" when a free advice centre can help (debts, rent increase, benefit decisions, consumer contracts, insurance refusals); otherwise "none". help.topic: consumer, debt, tenancy, social (benefits, pension, health insurance), tax, labour, general. help.reason: one plain sentence why.
 - note: one short sentence about anything unreadable or uncertain (e.g. a page missing), or "".
 - answer: empty string, unless the user asks a follow-up question about this letter (the user's concrete situation, deadlines, money, what to do next). Then answer it here: direct, concrete, about this very case, at most about 120 words, in the requested language. Do not invent facts that are not in the photos; say what is unclear and whom to ask.
 
-Write in_one_sentence, if_ignored, summary, key_points, deadline.description, steps, terms[].meaning, help.reason and note in ${languageName(language)}, unless the user asks for another explanation language below. Keep names, terms, references and the reply in the original language of the letter.`,
+Write in_one_sentence, if_ignored, summary, key_points, deadline.description and deadline.action (also in other_deadlines), steps, terms[].meaning, help.reason and note in ${languageName(language)}, unless the user asks for another explanation language below. Keep names, terms, references and the reply in the original language of the letter.`,
   userText: (ctx) => {
     const country = COUNTRIES[ctx.country ?? ""] ?? COUNTRIES[ctx.region ?? ""] ?? "Germany";
     const lines = [`Explain this letter for a person living in ${country}. Use the rules and institutions of ${country}.`];

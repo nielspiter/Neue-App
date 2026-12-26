@@ -52,6 +52,11 @@ export interface AnalysisRecipe {
    */
   allowsTextOnly?: boolean;
   /**
+   * So viele Zeichen darf der Text des Nutzers (`description`) lang sein. Ohne Angabe: 300. Nur für Rezepte, die ganze
+   * Nachrichten lesen; die App muss dieselbe Grenze kennen und vorher Bescheid geben.
+   */
+  maxDescription?: number;
+  /**
    * Zufall herausnehmen (temperature 0), damit dasselbe Foto denselben Preis, dieselben Kalorien, dasselbe Urteil gibt.
    * Standard: an. Nur für Rezepte abschalten, die bewusst jedes Mal anders schreiben sollen (`false`).
    */
@@ -87,6 +92,6 @@ export const oneOf = (...values: string[]) => ({ type: "string", enum: values })
 
 export function languageName(code: string): string {
   const base = code.toLowerCase().slice(0, 2);
-  const names: Record<string, string> = { de: "German", en: "English", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", tr: "Turkish", ja: "Japanese" };
+  const names: Record<string, string> = { de: "German", en: "English", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", tr: "Turkish", ja: "Japanese", nl: "Dutch", pl: "Polish" };
   return names[base] ?? "English";
 }

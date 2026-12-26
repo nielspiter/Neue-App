@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recipe, finalize, FINDING_KINDS, SEVERITIES, MAX_DISCOUNT, answerLanguage } from "../src/recipes/autolupe.ts";
+import { recipe, finalize, FINDING_KINDS, SEVERITIES, MAX_DISCOUNT, answerLanguage, odometerTolerance, PAINT_COLORS, PARTS, SIDES } from "../src/recipes/autolupe.ts";
 import { cleanContext } from "../src/index.ts";
 
 test("autolupe: context from the app survives cleaning and reaches the prompt", () => {
@@ -83,4 +83,92 @@ test("autolupe: plausible tread and odometer stay", () => {
   assert.equal(out.tread_front_mm, 3);
   assert.equal(out.tread_rear_mm, 0);
   assert.equal(out.odometer_km, 118400);
+});
+
+test("autolupe: spot of a finding is kept only when complete and inside the photo", () => {
+  const base = { location: "Dent", kind: "dent", severity: "major", confidence: "high", reason: "", seller_question: "", discount_low: 100, discount_high: 200 };
+  const out = finalize({
+    is_vehicle: true, findings: [
+      { ...base, photo: 2, spot_x: 0.66, spot_y: 0.33 },
+      { ...base, photo: 5, spot_x: 0.5, spot_y: 0.5 },
+      { ...base, photo: 1, spot_x: 1.2, spot_y: 0.5 },
+      base,
+    ],
+  }) as any;
+  assert.deepEqual(out.findings.map((f: any) => [f.photo, f.spot_x, f.spot_y]), [[2, 0.66, 0.33], [0, 0, 0], [0, 0, 0], [0, 0, 0]]);
+  // Alles, was die ausgelieferte App liest, bleibt unverändert.
+  assert.equal(out.findings[0].location, "Dent");
+  assert.equal(out.findings[0].discount_high, 200);
+});
+
+test("autolupe: prompt asks for the spot without guessing and keeps retake_tip for unusable photos", () => {
+  const item = (recipe.schema as any).properties.findings.items;
+  for (const key of ["photo", "spot_x", "spot_y"]) {
+    assert.ok(item.properties[key], key);
+    assert.ok(item.required.includes(key), key);
+  }
+  const system = recipe.system("de");
+  assert.match(system, /Never guess a position/);
+  assert.match(system, /Never use it for optional extra photos/);
+});
+
+test("autolupe: small odometer differences are not a finding, same limits as in the app", () => {
+  assert.equal(odometerTolerance(50_000), 2000);
+  assert.equal(odometerTolerance(118_400), 3552);
+  const text = recipe.userText(cleanContext({ station: "interior", listed_mileage_km: "118400" }), "de");
+  assert.match(text, /up to 3552 km is normal/);
+  assert.doesNotMatch(text, /mention a difference as a finding/);
+});
+
+test("autolupe: self-test lights with the engine off are no warning lights", () => {
+  const system = recipe.system("de");
+  assert.match(system, /ENGINE IS RUNNING/);
+  assert.match(system, /self-test/);
+  assert.match(system, /never additionally as a finding/);
+});
+
+test("autolupe: work behind the amount is short and only there when an amount is", () => {
+  const base = { location: "Dent", kind: "dent", severity: "major", confidence: "high", reason: "", seller_question: "", discount_low: 200, discount_high: 400 };
+  const out = finalize({
+    is_vehicle: true, findings: [
+      { ...base, work: " Ausbeulen ohne Lackieren. " },
+      { ...base, severity: "note", work: "Polieren" },
+      { ...base, discount_low: 0, discount_high: 0, work: "Polieren" },
+      { ...base, work: "x".repeat(61) },
+      base,
+    ],
+  }) as any;
+  assert.deepEqual(out.findings.map((f: any) => f.work), ["Ausbeulen ohne Lackieren", "", "", "", ""]);
+});
+
+test("autolupe: paint colour is one the app can draw, otherwise unknown", () => {
+  const props = (recipe.schema as any).properties;
+  assert.deepEqual(props.paint_color.enum, [...PAINT_COLORS]);
+  assert.ok(props.findings.items.required.includes("work"));
+  const paint = (raw: object) => (finalize({ is_vehicle: true, findings: [], ...raw }) as any).paint_color;
+  assert.equal(paint({ paint_color: "blue" }), "blue");
+  assert.equal(paint({ paint_color: "petrol" }), "unknown");
+  assert.equal(paint({}), "unknown");
+  assert.equal(paint({ is_vehicle: false, paint_color: "red" }), "unknown");
+});
+
+test("autolupe: part and side place the point, unknown values never reach the app", () => {
+  const item = (recipe.schema as any).properties.findings.items;
+  assert.deepEqual(item.properties.part.enum, [...PARTS]);
+  assert.deepEqual(item.properties.side.enum, [...SIDES]);
+  assert.ok(item.required.includes("part") && item.required.includes("side"));
+  const base = { location: "Crack", kind: "crack", severity: "major", confidence: "high", reason: "", seller_question: "", discount_low: 100, discount_high: 200 };
+  const out = finalize({
+    is_vehicle: true, findings: [{ ...base, part: "front_bumper", side: "right" }, { ...base, part: "spoiler", side: "driver" }, base],
+  }) as any;
+  assert.deepEqual(out.findings.map((f: any) => [f.part, f.side]), [["front_bumper", "right"], ["other", "unknown"], ["other", "unknown"]]);
+  assert.match(recipe.system("de"), /as seen from the driver's seat/);
+  assert.match(recipe.system("de"), /Never guess a side/);
+});
+
+test("autolupe: prompt never lets a photo measure tread in millimetres", () => {
+  const system = recipe.system("de");
+  assert.match(system, /never state millimetres in any text/);
+  assert.match(system, /low tread/);
+  assert.doesNotMatch(system, /only 3 mm/);
 });

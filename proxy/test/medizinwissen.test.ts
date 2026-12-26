@@ -30,3 +30,12 @@ test("medizinwissen: Rezept-ID und Nachschritt", () => {
   assert.equal(typeof recipe.finalize, "function");
   assert.match(recipe.system("de"), /never a diagnosis/);
 });
+
+test("medizinwissen: Karten in der Sprache der Vorlage, Notiz kommt an, Fragen mit Zitat", () => {
+  assert.match(recipe.system("de"), /language of the material/);
+  const text = recipe.userText({ description: 'Physikum "Niere"', level: "medicine" }, "de");
+  assert.match(text, /Physikum 'Niere'/);
+  assert.match(text, /Level: medicine/);
+  const schema = JSON.stringify((recipe.schema as any).properties.questions);
+  assert.match(schema, /source_quote/);
+});

@@ -65,11 +65,11 @@ Fields:
 - until_vet: 2 to 4 safe, non-medical steps until the vet visit (e.g. stop licking or scratching with a cone or a body suit, keep the area dry, take a photo every day in the same light, offer water, keep the animal calm). Never medicines or creams.
 - vet_questions: 2 or 3 things the owner should tell or ask the vet.
 - follow_up_days: in how many days the owner should photograph this area again to compare: 1 to 14. Use 0 for "emergency".
-- body_condition: only when the photos show the whole body figure from the side or from above: score on the 1 to 9 body condition scale (4 to 5 ideal) and one sentence summary. Otherwise score 0 and empty summary.
+- body_condition: only for dogs and cats, and only when the photos show the whole body figure from the side or from above: score on the 1 to 9 body condition scale (4 to 5 ideal) and one sentence summary. Otherwise score 0 and empty summary.
 - note: one short sentence on what limited the assessment, or an empty string.
 - confidence: how sure the orientation is. "high" only with a sharp, close, well-lit photo of a clearly visible finding; "medium" when something is partly hidden (fur, angle, light); "low" for poor photos or findings that photos cannot show (pain, smell, inside the ear). confidence_reason: one very short sentence why.
 
-Write all text in ${languageName(language)}, simple words, short sentences, addressing the owner as "you" (in German "du").`,
+Write all text in ${languageName(language)}, simple words, short sentences, addressing the owner informally (German "du", Spanish "tú", Italian "tu", Dutch "je"), but in French with "vous" and in Portuguese in the polite form (European spelling).`,
   userText: (ctx) => {
     const lines = ["Please assess these photos of my pet."];
     if (ctx.species) lines.push(`Animal: ${ctx.species}${ctx.age_group ? `, ${ctx.age_group}` : ""}.`);

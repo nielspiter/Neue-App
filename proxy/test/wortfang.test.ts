@@ -22,8 +22,11 @@ test("wortfang: alle 8 Sprachen haben einen Namen, Unbekanntes fällt zurück", 
 test("wortfang: Schema passt zur App (Felder je Wort, Stufe, Text-Zeilen)", () => {
   const props = (recipe.schema as any).properties;
   assert.deepEqual(Object.keys(props.items.items.properties),
-    ["lemma", "article", "plural", "example", "example_translation", "translation", "confidence", "note", "x", "y"]);
+    ["lemma", "article", "plural", "gender", "example", "example_translation", "translation", "confidence", "note",
+      "x", "y", "w", "h", "alt_article", "alt_lemma", "alt_translation"]);
   assert.deepEqual(props.items.items.properties.x, { type: "number" });
+  assert.deepEqual(props.items.items.properties.w, { type: "number" });
+  assert.deepEqual(props.items.items.properties.gender.enum, ["m", "f", "n", ""]);
   assert.deepEqual(props.items.items.properties.confidence.enum, ["high", "medium", "low"]);
   assert.deepEqual(props.kind.enum, ["objects", "text", "unusable"]);
   assert.deepEqual(Object.keys(props.lines.items.properties), ["original", "translation"]);

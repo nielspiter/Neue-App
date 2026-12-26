@@ -35,3 +35,8 @@ test("outfit: follow-up questions reach the model with the earlier result", () =
   assert.match(text, /earlier result for this photo: Ruhig und stimmig/);
   assert.match(recipe.system("de"), /answer: only if the user asks a follow-up question/);
 });
+
+test("outfit: every app language reaches the model by name", () => {
+  const names = { de: "German", en: "English", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", nl: "Dutch", pl: "Polish" };
+  for (const [code, name] of Object.entries(names)) assert.match(recipe.system(code), new RegExp(name));
+});

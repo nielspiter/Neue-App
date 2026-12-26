@@ -27,4 +27,15 @@ test("pflanzen-doktor: recheck days, causes with check, no pesticide dosages", (
   assert.deepEqual(props.causes.items.properties.likelihood.enum, ["high", "medium", "low"]);
   assert.ok(props.recheck_days);
   assert.match(doctor.system("en"), /Do not give dosages/);
+  assert.deepEqual(props.spot.required, ["x", "y", "r"]);
+  assert.match(doctor.system("en"), /not sure where it is, return 0/);
+});
+
+test("pflanzen: care carries fertilizing interval and light need (Prüfung 22.12., P7/P8)", () => {
+  const care = (identify.schema as any).properties.care;
+  assert.ok(care.properties.fertilize_every_days);
+  assert.ok(care.properties.light_level);
+  assert.ok(care.required.includes("fertilize_every_days") && care.required.includes("light_level"));
+  assert.match(identify.system("de"), /light_level is the light the plant needs on a 0–4 scale/);
+  assert.match(doctor.system("de"), /at most six words/);
 });

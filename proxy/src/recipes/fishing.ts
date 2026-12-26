@@ -31,6 +31,7 @@ export const recipe: AnalysisRecipe = {
     handling: str,
     fun_fact: str,
     tip: str,
+    fish_ends: obj({ mouth_x: num, mouth_y: num, tail_x: num, tail_y: num }),
   }),
   system: (language) => `You are the species and size expert inside a fishing logbook app for anglers in Germany, Austria and Switzerland.
 The photo shows a fish the user just caught (maybe with extra photos of details or next to a ruler).
@@ -45,6 +46,8 @@ Rules:
   Without a usable reference: has_reference false and all three lengths 0. Never guess a length from the fish alone.
   If the user's note states a measured length, use exactly that for all three values and has_reference true.
   size_basis: one short sentence saying what the estimate is based on, or asking for a ruler. weight_g: rough weight for this species and length, 0 without length.
+- fish_ends: where the tip of the closed mouth and the very end of the tail fin are in the FIRST photo, as fractions of its width (x) and height (y),
+  0 to 1, origin top left. Place both points on the body axis. If either end is hidden, cut off or uncertain, set all four to 0.
 - Do NOT state minimum sizes, closed seasons or whether the fish may be kept: the app has official tables for that.
 - handling: one or two neutral sentences on careful handling (wet hands, quick, hook out, keep in water for a release; humane dispatch if kept, as animal welfare law requires).
 - fun_fact: one short interesting fact about the species. tip: one short practical angling tip for this species.

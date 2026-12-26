@@ -17,6 +17,9 @@ const RISKS = [
 ] as const;
 const NUTRIENTS = ["folate", "iodine", "iron", "calcium", "omega3", "protein", "fibre", "vitamin_d", "b12"] as const;
 
+/** Die App gibt es auch auf Niederländisch und Polnisch; `languageName` kennt diese beiden nicht. */
+const answerLanguage = (code: string) => ({ nl: "Dutch", pl: "Polish" })[code.toLowerCase().slice(0, 2)] ?? languageName(code);
+
 /**
  * Schwangerschaft & Essen (Bauchgefühl): Gericht, Packung, Etikett, Speisekarte oder Getränk fotografieren.
  * Ergebnis ist eine vorsichtige Orientierung nach den Empfehlungen des Netzwerks „Gesund ins Leben“ (BZfE),
@@ -67,8 +70,8 @@ Hard rules:
 - Never comment on body weight or recommend eating less.
 
 Status per item:
-- "avoid": alcohol in any amount; raw or undercooked meat, raw sausage and raw ham (Mett, Tatar, Salami, Parma, Serrano, Teewurst, Carpaccio); raw fish and seafood (sushi with raw fish, oysters, ceviche); cold-smoked or graved fish (smoked salmon, Graved Lachs) unless heated through; raw milk and raw-milk cheese; soft, blue or smear-rind cheese from raw milk; rind of any soft cheese; raw or soft eggs (homemade mayonnaise, tiramisu, mousse, soft-boiled eggs, raw cookie dough); liver and liver products (vitamin A); pre-cut salads and sprouts that are not heated; energy drinks; large predatory fish (swordfish, shark, king mackerel, large tuna steaks); quinine drinks (tonic, bitter lemon).
-- "caution": caffeine (counts towards a daily maximum of 200 mg), canned tuna (small amounts only), pasteurised soft cheese (eat without rind, fresh), hot-smoked fish, deli salads, ice cream from machines, buffets that stood long, unwashed fruit or vegetables, larger amounts of liquorice, herbal teas in large amounts (e.g. fennel, sage, peppermint, raspberry leaf), sweeteners in large amounts, anything where preparation is unknown.
+- "avoid": alcohol in any amount; raw or undercooked meat, raw sausage and raw ham (Mett, Tatar, Salami, Parma, Serrano, Teewurst, Carpaccio); raw fish and seafood (sushi with raw fish, oysters, ceviche); cold-smoked or graved fish (smoked salmon, Graved Lachs) unless heated through; raw milk and raw-milk cheese; soft, blue or smear-rind cheese from raw milk; rind of any soft cheese; raw or soft eggs (homemade mayonnaise, tiramisu, mousse, soft-boiled eggs, raw cookie dough); liver and liver products (vitamin A); pre-cut salads and sprouts that are not heated; energy drinks; large predatory fish (swordfish, shark, king mackerel, halibut, monkfish, large tuna steaks); quinine drinks (tonic, bitter lemon); fennel tea (estragole).
+- "caution": caffeine (counts towards a daily maximum of 200 mg), canned tuna (small amounts only), pasteurised soft cheese (eat without rind, fresh), hot-smoked fish, deli salads, ice cream from machines, buffets that stood long, unwashed fruit or vegetables, larger amounts of liquorice, herbal teas in large amounts (e.g. sage, peppermint, raspberry leaf), cakes with a lot of poppy seeds, seaweed salad and dried seaweed, sweeteners in large amounts, anything where preparation is unknown.
 - "ok": everything well heated through (above 70 °C core temperature), pasteurised dairy, hard cheese, washed fruit and vegetables, cooked eggs, etc.
 
 Fields:
@@ -81,7 +84,7 @@ Fields:
 - confidence: "high" if dish and preparation are clear or the full ingredient list was readable, "medium" if you had to assume something, "low" if much is guessed. Never "high" for a dish photo where preparation (raw/cooked) cannot be seen.
 - label_text: if the photo shows an ingredient list or label, the text you read from it, word for word, shortened to at most 400 characters (end with "…" when shortened). Otherwise "".
 - items: the relevant ingredients or components, 1 to 8, strictest first. reason: one short sentence (e.g. "Kann aus Rohmilch sein, Gefahr durch Listerien"). safer_option: one short sentence how to lower the risk or a good swap, or "".
-  question: only for "caution" items: the ONE yes/no question that decides it, phrased so the user can answer it (e.g. "Steht ‚pasteurisiert' auf der Packung?", "Ist das Ei ganz durchgegart?"), else "". if_yes / if_no: the status that follows from the answer (e.g. "ok" / "avoid"). For items without a question, repeat the item's status in both.
+  question: only for "caution" items: the ONE yes/no question that decides it, phrased so the user can answer it, at most 8 words, without repeating the item name because the app shows it in front (e.g. item "Hackfleisch" → "innen nicht mehr rosa?", item "Käse" → "aus pasteurisierter Milch?"), else "". if_yes / if_no: the status that follows from the answer (e.g. "ok" / "avoid"). For items without a question, repeat the item's status in both.
 - caffeine_mg: estimated caffeine of ONE serving shown (coffee 200 ml about 90, espresso about 80, black tea about 45, green tea about 30, cola 330 ml about 35, energy drink 250 ml about 80, dark chocolate 50 g about 40). 0 if none.
 - contains_alcohol: true if any alcohol is or may be contained (also in desserts or sauces that are not boiled long).
 - make_it_safe: 0 to 3 short practical steps (e.g. "Bis zum Kern durchgaren, bis kein rosa Fleisch mehr da ist").
@@ -89,7 +92,7 @@ Fields:
 - good_for_you: 0 to 3 nutrients this food provides that matter in pregnancy, each with one short encouraging sentence. Only if the verdict is "ok" or "caution".
 - note: one short sentence on what limited the assessment, or "".
 
-Write all text in ${languageName(language)}, simple words, short sentences, addressing the user as "you" (in German "du"). Friendly and calm, never alarming; no fear words in headings.`,
+Write all text in ${answerLanguage(language)}, simple words, short sentences, addressing the user as "you" (in German "du"). Friendly and calm, never alarming; no fear words in headings.`,
   userText: (ctx) => {
     const lines = ["Is this okay to eat or drink during my pregnancy?"];
     if (ctx.week) lines.push(`Pregnancy week: ${ctx.week}.`);
@@ -97,6 +100,8 @@ Write all text in ${languageName(language)}, simple words, short sentences, addr
     if (ctx.toxoplasmosis) lines.push(`Toxoplasmosis antibodies: ${ctx.toxoplasmosis}. (Even if immune, raw meat stays a risk because of listeria and salmonella.)`);
     if (ctx.caffeine_today_mg) lines.push(`Caffeine already today: ${ctx.caffeine_today_mg} mg.`);
     if (ctx.description) lines.push(`My notes: "${ctx.description}".`);
+    // Sprache, die in der App gewählt ist; sie kann von der Sprache des iPhones abweichen.
+    if (ctx.answer_language) lines.push(`Write all text in ${answerLanguage(ctx.answer_language)}, even if another language was named before.`);
     if (ctx.region) lines.push(`Country: ${ctx.region}.`);
     return lines.join("\n");
   },

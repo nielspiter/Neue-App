@@ -66,7 +66,7 @@ What to return:
 - authenticity: concerns true if anything looks off (font, colours, gloss, card stock, missing details); note explains what to check. Never claim a card is genuine for certain.
 - care_tips: 1 to 3 concrete tips for THIS card (e.g. penny sleeve and toploader, keep away from sunlight, check the back before selling).
 - search_query: 2 to 6 words to find exactly this card on a marketplace (name, set, number, variant).
-- note: one short sentence on what made the estimate uncertain, or an empty string.
+- note: one short sentence on what made the estimate uncertain, or an empty string. Never mention an amount of money in note, summary, flaws or authenticity.
 
 ${PRICE_RULES}
 - Bulk cards (common, uncommon, no special variant) are usually worth only a few cents; say so honestly.

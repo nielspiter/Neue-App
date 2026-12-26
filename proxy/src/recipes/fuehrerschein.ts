@@ -1,5 +1,10 @@
 import { arr, languageName, num, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
 
+/** Sprachen der App; der Kern kennt nur einen Teil davon beim Namen. */
+const APP_LANGUAGES: Record<string, string> = {
+  de: "German", en: "English", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", nl: "Dutch", pl: "Polish",
+};
+
 /**
  * Vorfahrt (Führerschein-Theorie), Schild-Kamera: Foto eines Verkehrszeichens → Name, Bedeutung, was zu tun ist.
  * Die App ordnet die erkannte Zeichen-Nummer selbst ihren Übungsfragen zu (auf dem iPhone). Gespeichert wird nichts.
@@ -7,7 +12,7 @@ import { arr, languageName, num, obj, oneOf, str, type AnalysisRecipe } from "./
 export const recipe: AnalysisRecipe = {
   id: "fuehrerschein",
   schemaName: "traffic_sign",
-  version: "1",
+  version: "2",
   schema: obj({
     found: oneOf("sign", "several", "none"),
     signs: arr(obj({
@@ -41,6 +46,9 @@ Rules:
 Write all text in ${languageName(language)}.`,
   userText: (ctx) => {
     const lines = ["Which traffic sign is this and what does it mean for a car driver (class B)?"];
+    // In der App gewählte Sprache (kann von der iPhone-Sprache abweichen, die der Kern mitschickt).
+    const wanted = APP_LANGUAGES[ctx.answer_language ?? ""];
+    if (wanted) lines.push(`Write all text in ${wanted}, even if another language was named before.`);
     if (ctx.description) lines.push(`The learner adds: "${ctx.description}".`);
     return lines.join("\n");
   },

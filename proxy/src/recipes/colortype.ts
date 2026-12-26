@@ -1,4 +1,4 @@
-import { bool, languageName, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+import { bool, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
 
 /** Die zwölf Farbtypen (vier Jahreszeiten mit je drei Untertypen). Muss zu `SeasonType` in der App passen. */
 const TYPES = [
@@ -7,6 +7,14 @@ const TYPES = [
   "soft_autumn", "warm_autumn", "deep_autumn",
   "deep_winter", "cool_winter", "bright_winter",
 ];
+
+/** Alle acht App-Sprachen (eigene Liste, damit der gemeinsame Baustein unverändert bleibt). */
+const LANGS: Record<string, string> = {
+  de: "German", en: "English", fr: "French", es: "Spanish", it: "Italian", pt: "European Portuguese", nl: "Dutch", pl: "Polish",
+};
+export function colorLanguage(code: string | undefined): string | undefined {
+  return LANGS[(code || "").toLowerCase().slice(0, 2)];
+}
 
 /**
  * Farbtyp-Bestimmung aus einem Selfie bei Tageslicht (optional zweites Foto: Innenseite des Handgelenks).
@@ -49,20 +57,24 @@ The first photo is a selfie. An optional second photo shows the inner wrist (for
 - subtype: the most likely of the 12 types. confidence: "high" only if all features clearly point to it.
 - runner_up: the second most likely type ("none" only if there is no sensible neighbour), runner_up_confidence for it,
   and runner_up_difference: one sentence naming the feature that decides between the two (e.g. "Your hair has a slight golden sheen,
-  that would point to Soft Autumn; your cool skin points to Soft Summer.").
+  which would point to the other type; your cool skin points to this one."). Do not write the English type names in the texts,
+  the app shows the type names itself.
 - undertone, depth (overall lightness of the colouring), chroma (soft = muted, bright = clear), contrast (between hair, skin, eyes).
 - skin, eyes, hair: one short sentence each, describing the colour and saying what it means ("…, that is why …").
   contrast_note: one sentence explaining the contrast level.
 - The user's own answers come as hints: natural hair colour, whether the hair is dyed, sun reaction, wrist veins. Dyed hair and make-up
   can mislead the photo. If the hair is dyed, judge with the natural hair colour from the hints, not the dyed colour.
-- metal: which jewellery colour suits better. why: two or three friendly sentences that sum up why this type fits.
+- metal: which jewellery colour suits better. why: two short friendly sentences (at most 220 characters together) that sum up why this type fits.
 - tip: one practical tip (e.g. how to confirm the type with a second selfie in different daylight).
-All texts in ${languageName(language)}. No percentages, no promises of accuracy.`,
+All texts in ${colorLanguage(language) ?? "English"}, unless the user message names another answer language. No percentages, no promises of accuracy.`,
   userText: (ctx) => {
     const lines = ["Find my colour type from this selfie."];
     if (ctx.hints) lines.push(`My own answers: ${ctx.hints}.`);
     if (ctx.shots) lines.push(`Photos: ${ctx.shots}.`);
     if (ctx.region) lines.push(`Region: ${ctx.region}.`);
+    // In der App gewählte Sprache (kann von der Sprache des iPhones abweichen); nur bekannte Kürzel zählen.
+    const chosen = colorLanguage(ctx.answer_language);
+    if (chosen) lines.push(`Answer language for all texts: ${chosen}.`);
     return lines.join("\n");
   },
 };

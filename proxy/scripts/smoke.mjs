@@ -15,14 +15,13 @@ const ids = readdirSync(new URL("../src/recipes/", import.meta.url))
   .map((f) => f.replace(/\.ts$/, ""));
 
 let failed = 0;
-// Eigene Geräte-Kennung je Rezept: Der Proxy erlaubt 30 Aufrufe je Gerät und Minute, es gibt aber mehr Rezepte.
 for (const app of ids) {
   const started = Date.now();
   let line;
   try {
     const res = await fetch(url + "/v1/analyze", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-app-secret": secret, "x-device-id": "smoke-test-" + app },
+      headers: { "content-type": "application/json", "x-app-secret": secret, "x-device-id": "smoke-test" },
       body: JSON.stringify({ app, locale: "de", region: "DE", images: [image], context: {} }),
     });
     const body = await res.json().catch(() => ({}));
