@@ -8941,5 +8941,74 @@
    "quality",
    "size"
   ]
+ },
+ "fang-foto-forelle-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1952,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 416
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3324
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fang-foto-barsch-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1963,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 427
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3335
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fang-foto-forelle-klein-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2023,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 487
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3395
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
