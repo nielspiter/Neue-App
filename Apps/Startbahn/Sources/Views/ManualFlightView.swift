@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Strecke und Zeiten von Hand eintragen oder ändern, dazu freiwillig der Reisetag. Uhrzeiten wie auf der Buchung, also in Ortszeit.
-/// Grün ist nur, was noch fehlt; alles Gelesene und Eingetragene steht in Tinte und bleibt tippbar.
+/// Grün ist alles, was sich hier ändern lässt; halbfett steht, was zum Speichern noch fehlt. Nur die Flugzeit rechnet die App selbst.
 struct ManualFlightView: View {
     @State var draft: FlightDraft
     /// (Nummer, Gesamtzahl) bei mehreren Strecken.
@@ -100,7 +100,7 @@ struct ManualFlightView: View {
         VStack(alignment: .leading, spacing: 0) {
             if showsNumber || draft.fromPass {
                 FieldRow(label: T("add.number"), text: $draft.number, hint: T("add.number.hint"), id: "manualNumber")
-                Row(T("add.day"), muted: true, stacks: true) { MomentPart(text: day, label: T("add.day"), date: $draft.day, what: .date, color: Palette.ink) }
+                Row(T("add.day"), stacks: true) { MomentPart(text: day, label: T("add.day"), date: $draft.day, what: .date) }
             }
             airportRow(.from, T("manual.from"), code: draft.from)
             timeRow(.departure, Airports.find(draft.from).map { T("manual.departIn", $0.city) } ?? T("detail.departure"), needed: true)
@@ -135,9 +135,9 @@ struct ManualFlightView: View {
 
     private func airportRow(_ side: Side, _ label: String, code: String) -> some View {
         Button { picking = side } label: {
-            Row(label, muted: true, stacks: true) {
+            Row(label, stacks: true) {
                 if let a = Airports.find(code) {
-                    RowText(text: "\(a.city) (\(a.iata))")
+                    RowText(text: "\(a.city) (\(a.iata))", color: Palette.accent)
                 } else {
                     HStack(spacing: 8) {
                         // Kürzel von der Bordkarte, das die Tabelle nicht kennt: sagen statt still leeren.
@@ -163,16 +163,16 @@ struct ManualFlightView: View {
         }
     }
 
-    /// Fehlt eine Pflichtzeit, steht rechts „Eintragen“, sonst ein Strich. Antippen der Zeile öffnet das Feld leer; nie steht dort eine
+    /// Fehlt eine Zeit, steht rechts „Eintragen“, halbfett bei einer Pflichtzeit. Antippen der Zeile öffnet das Feld leer; nie steht dort eine
     /// vorgeschlagene Zeit.
     private func timeRow(_ slot: TimeSlot, _ label: String, needed: Bool) -> some View {
         let value = text(slot), open = time == slot, empty = ClockTime(value.wrappedValue) == nil
-        return Row(label, muted: true, stacks: true) {
+        return Row(label, stacks: true) {
             ZStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing) {
                 TextField(label, text: value, prompt: Text(verbatim: ""))
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
-                    .schrift(.t17).foregroundStyle(Palette.ink)
+                    .schrift(.t17).foregroundStyle(Palette.accent)
                     .focused($time, equals: slot)
                     .opacity(open || !empty ? 1 : 0.02)
                     .onChange(of: value.wrappedValue) { _, new in
@@ -181,12 +181,8 @@ struct ManualFlightView: View {
                     }
                     .accessibilityIdentifier(slot.rawValue + "Time")
                 if !open, empty {
-                    Group {
-                        if needed { Text(T("action.enter")).schrift(.t17b).foregroundStyle(Palette.accent) } else {
-                            Text(verbatim: "–").schrift(.t17).foregroundStyle(Palette.placeholder)
-                        }
-                    }
-                    .allowsHitTesting(false).accessibilityHidden(true)
+                    Text(T("action.enter")).schrift(needed ? .t17b : .t17).foregroundStyle(Palette.accent)
+                        .allowsHitTesting(false).accessibilityHidden(true)
                 }
             }
             .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 130)

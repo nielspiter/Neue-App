@@ -268,8 +268,7 @@
 "rights.under3" = "menos de 3 h";
 "rights.check.onTime" = "Llegada puntual";
 "rights.reducedDelay" = "reducido a la mitad de %@ (menos de 4 horas)";
-"edit.newDeparture" = "Nueva salida";
-"manual.delayHint" = "Si hay retraso, no cambie nada aquí: use «Nueva salida».";
+"manual.delayHint" = "Si hay retraso, no cambie nada aquí: use «Retraso».";
 "conn.gone" = "%@ sale antes de que aterrice";
 "conn.short" = "Faltan %@";
 "conn.shortFor" = "para la referencia de %d min";
@@ -462,3 +461,25 @@
 "rights.head.claimedPart" = "Reclamado por %1$@ el %2$@";
 "rights.claimedPart" = "El importe solo corresponde una vez por todo el viaje. Lo ya reclamado forma parte de él.";
 "conn.missedAsk" = "¿Perdió la conexión?";
+
+/* Runde 12 */
+"rights.head.advise" = "Aquí puede haber derecho a compensación";
+"rights.adviseText" = "Pida que lo revisen, por ejemplo en un servicio de asesoramiento. Avinota no indica un importe porque el caso no está claro.";
+"rights.adviseTag" = "pida revisión";
+"rights.adviseOpen" = "Aquí puede haber derecho a compensación. Pida que lo revisen.";
+"rights.flewQuestion" = "¿Viajó en el %@?";
+"rights.flewText" = "Los horarios no lo aclaran. De ello depende por qué vuelo puede corresponder dinero.";
+"rights.flew" = "Viajó en el %@";
+"rights.flewAsk" = "Indicar si viajó";
+"rights.booking.some" = "Solo una parte";
+"rights.bookingLegQuestion" = "¿%1$@ y %2$@ en una reserva?";
+"rights.bookingLegText" = "En una reserva cuenta la llegada al destino final; si no, cada vuelo por separado.";
+"rights.bookingLeg" = "Una reserva: %@";
+"rights.second" = "El vuelo alternativo también llegó al menos 3 horas tarde. Puede haber un segundo pago, pida asesoramiento.";
+"rights.tripFlights" = "Vuelos de este viaje";
+"edit.arrivalDropped" = "La llegada ya no encajaba con el horario previsto. Indíquela de nuevo.";
+"edit.delay" = "Retraso";
+"edit.delay.clock" = "Hora";
+"flights.airline" = "Aerolínea operadora";
+"flights.airline.why" = "Necesario para comprobar sus derechos";
+"conn.stepsShort" = "Siguientes pasos";

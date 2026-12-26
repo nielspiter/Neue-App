@@ -4,13 +4,22 @@ import Foundation
 /// Kein Betrag, solange eine Frage offen ist, die über ja oder nein entscheidet; einzige Ausnahme ist der Grund, dann steht die Bedingung dabei.
 struct RightsCase {
     /// Offene Frage mit Antworten auf der Seite.
-    enum Question: Equatable { case stay, booking, carrier, seat, notice, rerouted, rerouteDeparture }
+    enum Question: Equatable {
+        case stay, booking, carrier, seat, notice, rerouted, rerouteDeparture
+        /// Ob dieser Flug mit dem davor in einer Buchung steht.
+        case bookingLeg(UUID)
+        /// Ob man in diesem Flug saß.
+        case flew(UUID)
+    }
 
     /// Der eine volle Knopf.
     enum Action: Equatable { case letter, enterArrival, whatHappened, chooseAirport }
 
     enum Line: Equatable {
         case carrier, seat, cause, notice, rerouted, rerouteDeparture, booking
+        /// Bei mehr als einem Umstieg je Umstieg eine Zeile.
+        case bookingLeg(UUID)
+        case flew(UUID)
         /// Wer eine weitere Strecke auf dem Weg in die EU flog.
         case otherCarrier(UUID)
         /// Ob man vor diesem Flug nur umstieg.
@@ -30,6 +39,8 @@ struct RightsCase {
     var note = ""
     /// Bis wann um Antwort gebeten wurde; leer, wenn die App es nicht weiß. Steht der Vermerk nicht schon im Titel, auch wann gefordert.
     var reply = ""
+    /// Der Vermerk steht vor der Erklärung, weil eine Frage offen ist.
+    var replyLeads = false
     /// Nur bei einer Reise in einer Buchung: worauf das Ergebnis beruht.
     var basis = ""
     var question: Question?
@@ -38,19 +49,22 @@ struct RightsCase {
     /// Verspätung für die Bahn.
     var delay: Int?
 
-    static func make(_ claim: Claim, now: Date = .now) -> RightsCase {
+    /// `parts`: „Teils“ gewählt, also je Umstieg fragen.
+    static func make(_ claim: Claim, now: Date = .now, parts: Bool = false) -> RightsCase {
         let r = claim.rights
-        var c = pending(claim, now: now) ?? settled(claim, now: now)
+        var c = pending(claim, now: now, parts: parts) ?? settled(claim, now: now)
         c.delay = r.verdict == .ukRules || c.question == .rerouted || c.question == .rerouteDeparture ? nil : claim.delayMeasured
         c.lines = lines(claim, question: c.question)
-        if claim.booking == .together, c.question == nil, r.verdict != .unclear { c.basis = T("rights.trip") }
+        if claim.booking == .together, c.question == nil, ![.unclear, .advise].contains(r.verdict) { c.basis = T("rights.trip") }
+        if claim.mayPayTwice, c.amount > 0 { c.basis = T("rights.second") }
         guard let asked = claimedTitle(claim) else { return c }
         if claim.booking == .open {
-            // Der Vermerk verschwindet nicht hinter der Frage.
-            c = RightsCase(title: asked, note: c.title + " " + c.note, reply: reply(claim, now: now), question: c.question, lines: c.lines)
+            // Die Frage bleibt der Titel, der Vermerk steht gleich darunter.
+            c.reply = [asked, reply(claim, now: now)].filter { !$0.isEmpty }.joined(separator: " · ")
+            c.replyLeads = true
         } else if c.amount == 0 {
             c.reply = asked
-        } else if !claim.claimedPart.isEmpty { c.basis = T("rights.claimedPart") }
+        } else if !claim.claimedPart.isEmpty, !claim.mayPayTwice { c.basis = T("rights.claimedPart") }
         return c
     }
 
@@ -62,8 +76,9 @@ struct RightsCase {
 
     // MARK: Offene Fragen
 
-    /// Erst der Flughafen, dann der Aufenthalt, dann die Buchung, dann die Ankunft, dann wer flog, dann Vorlauf und Ersatzflug. `nil`, wenn nichts mehr offen ist.
-    private static func pending(_ c: Claim, now: Date) -> RightsCase? {
+    /// Erst der Flughafen, dann der Aufenthalt, die Buchung, ob man mitflog, die Ankunft, wer flog, dann Vorlauf und Ersatzflug. `nil`, wenn nichts
+    /// mehr offen ist.
+    private static func pending(_ c: Claim, now: Date, parts: Bool) -> RightsCase? {
         let r = c.rights
         if r.verdict == .unknown {
             let code = c.first.originAirport == nil ? c.first.origin : c.last.destination
@@ -72,8 +87,17 @@ struct RightsCase {
         if let next = c.stayAt {
             return RightsCase(title: T("rights.stayQuestion", next.originAirport?.city ?? next.origin), note: T("rights.stayText"), question: .stay)
         }
+        if r.verdict == .needsBooking, let leg = c.askLeg ?? (parts ? c.legs.dropFirst().first : nil), let i = c.legs.firstIndex(where: { $0.uuid == leg.uuid }), i > 0 {
+            return RightsCase(title: T("rights.bookingLegQuestion", c.legs[i - 1].displayNumber.unbroken, leg.displayNumber.unbroken), note: T("rights.bookingLegText"),
+                              question: .bookingLeg(leg.uuid))
+        }
         if r.verdict == .needsBooking {
             return RightsCase(title: T("rights.bookingQuestion"), note: T("rights.bookingText", c.last.destinationAirport?.city ?? c.last.destination), question: .booking)
+        }
+        if let f = c.flewLeg {
+            // Vor der Landung weiß das noch niemand.
+            guard c.hasLanded(now) else { return RightsCase(title: T("rights.head.before"), note: T("rights.arrivalText")) }
+            return RightsCase(title: T("rights.flewQuestion", f.displayNumber.unbroken), note: T("rights.flewText"), question: .flew(f.uuid))
         }
         if c.awaitsArrival { return awaiting(c, now: now) }
         switch r.verdict {
@@ -83,7 +107,9 @@ struct RightsCase {
             let planned = c.subject.scheduledDeparture.clock(in: c.subject.originAirport?.timeZone), late = max(0, c.input.arrivalDelayMinutes ?? 0).hoursMinutes
             return RightsCase(title: T("rights.rerouteQuestion"), note: T("rights.rerouteText", planned, late), question: .rerouteDeparture)
         case .needsReroute:
-            return RightsCase(title: T("rights.reroutedQuestion"), note: T("rights.reroutedText"), question: .rerouted)
+            // Geht es um einen Flug außerhalb dieses Falls, steht seine Nummer dabei.
+            let which = c.flights.contains { $0.uuid == c.subject.uuid } ? "" : c.subject.displayNumber.unbroken + ": "
+            return RightsCase(title: which + T("rights.reroutedQuestion"), note: T("rights.reroutedText"), question: .rerouted)
         default: return nil
         }
     }
@@ -129,8 +155,9 @@ struct RightsCase {
             let leaves = c.first.originAirport?.country == "GB"
             return RightsCase(title: T("rights.head.uk"), note: T(leaves ? "rights.ukText" : "rights.ukTextTo"))
         case .unclear: return RightsCase(title: T("rights.head.unclear"), note: T("rights.unclearText"))
+        case .advise: return RightsCase(title: T("rights.head.advise"), note: T("rights.adviseText"))
         default:
-            if c.booking == .alone, c.first.isMissed { return RightsCase(title: T("rights.head.none"), note: T("rights.missedAlone")) }
+            if c.first.isMissed { return RightsCase(title: T("rights.head.none"), note: T("rights.missedAlone")) }
             var note = c.rule.noteKey.map { T($0) } ?? T("rights.fromThree")
             if c.input.disruption == .cancellation, c.rule == .counts { note = "" }
             // Getrennt gebucht: Der Anschluss zählt nicht mit.
@@ -152,10 +179,12 @@ struct RightsCase {
     /// Zuerst Menüs, dann die Frist, dann Tatsachen, am Ende die Flüge der Reise.
     private static func lines(_ c: Claim, question: Question?) -> [Line] {
         let r = c.rights, input = c.input, flights = c.flights.count == 1 ? [] : c.flights.map { Line.leg($0.uuid) }
-        let stays = c.stays.map { Line.stay($0.uuid) }
-        guard r.verdict != .unknown, c.booking != .open else { return stays + flights }
+        let stays = c.stays.map { Line.stay($0.uuid) }, flew = c.flewAnswers.map { Line.flew($0.uuid) }
+        // Zwei Flüge: eine Zeile; mehr: je beantwortetem Umstieg eine, sonst ließe sich „teils“ nicht zeigen.
+        let bookings: [Line] = c.linked.count == 2 ? [.booking] : c.linked.dropFirst().filter { $0.bookedTogether != nil }.map { Line.bookingLeg($0.uuid) }
+        guard r.verdict != .unknown, c.booking != .open else { return stays + (c.linked.count > 2 ? bookings : []) + flights }
         var out: [Line] = []
-        let cancelled = input.disruption == .cancellation, answered = c.asksCarrier && c.carrierLeg.carrier != nil
+        let cancelled = input.disruption == .cancellation, left = cancelled || input.disruption == .deniedBoarding, answered = c.asksCarrier && c.carrierLeg.carrier != nil
         if answered { out.append(.carrier) }
         if answered, c.carrierLeg.carrier == .ticket, c.carrierLeg.airline == nil, c.carrierLeg.airlineInEU != nil { out.append(.seat) }
         out += c.outside.filter { $0.carrier != nil && $0.uuid != c.carrierLeg.uuid }.map { Line.otherCarrier($0.uuid) }
@@ -163,17 +192,17 @@ struct RightsCase {
         let causeMatters = (r.amount > 0 || question == .rerouted || input.cause == .extraordinary) && input.disruption != .deniedBoarding
         if causeMatters, !c.awaitsArrival { out.append(.cause) }
         if cancelled, input.cancellationNoticeDays != nil { out.append(.notice) }
-        if cancelled, input.rerouted != nil, question != .rerouted { out.append(.rerouted) }
+        if left, input.rerouted != nil, question != .rerouted { out.append(.rerouted) }
         if cancelled, c.subject.rerouteEarlierMinutes != nil, Eu261.asksForReroute(input) { out.append(.rerouteDeparture) }
-        out += stays
-        if c.linked.count > 1 { out.append(.booking) }
+        out += flew + stays + bookings
         if r.amount > 0, !c.awaitsArrival { out.append(.deadline) }
         return out + facts(c, question: question, answered: answered) + flights
     }
 
     private static func facts(_ c: Claim, question: Question?, answered: Bool) -> [Line] {
         let r = c.rights, input = c.input
-        guard question != .carrier, question != .seat, question != .notice, question != .rerouteDeparture, !(c.booking == .alone && c.first.isMissed) else { return [] }
+        guard question != .carrier, question != .seat, question != .notice, question != .rerouteDeparture, !c.first.isMissed, r.verdict != .needsFlew,
+              r.verdict != .advise else { return [] }
         var out: [Line] = []
         let outside = c.rule == .outside
         if input.disruption == .deniedBoarding { out.append(.check(T("rights.check.denied"), true)) }

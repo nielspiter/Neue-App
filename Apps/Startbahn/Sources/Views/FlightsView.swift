@@ -112,7 +112,6 @@ struct FlightsView: View {
         DepartureRunway(flight: f, now: now, ends: Self.ends(f, now: now), onlyAhead: link?.buffer == .gone).padding(.top, 12)
         // Zu kurz oder weg: Was jetzt zu tun ist, steht direkt unter der Bahn, die Flugdaten danach.
         if let link, let second, link.buffer.isAlarm { strip(link, f, second).padding(.top, 24) }
-        if big, !inAir, !f.terminal.isEmpty || Self.planned(f) != nil { bigFacts(f).padding(.top, link?.buffer.isAlarm == true ? 24 : 12) }
         flightLine(f, connected: link != nil || inAir, delay: delayTitle(f, inAir: inAir)).padding(.top, link?.buffer.isAlarm == true ? 24 : 16)
         if f.seat.isEmpty, f.leaveAt == nil, f.boardingAt == nil, !f.isSample, !inAir {
             Button(T("flights.complete")) { editing = Edit(flight: f, start: .top) }
@@ -188,16 +187,6 @@ struct FlightsView: View {
         }
     }
 
-    /// Sehr große Schrift: Was sonst neben der Zahl steht, als eigene Zeilen. Gate und Zeiten stehen schon unter der Bahn.
-    private func bigFacts(_ f: Flight) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let planned = Self.planned(f) { Text(planned).schrift(.t17).foregroundStyle(Palette.muted) }
-            if !f.terminal.isEmpty { Text(T("detail.terminal") + " " + f.terminal).schrift(.t17) }
-        }
-        .foregroundStyle(Palette.ink)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
     /// Beide Enden der Strecke mit ihrer Ortszeit; der Tag steht dabei, wo er sonst fehlt.
     static func ends(_ f: Flight, now: Date) -> (from: DepartureRunway.End, to: DepartureRunway.End) {
         let a = f.originAirport?.timeZone, b = f.destinationAirport?.timeZone
@@ -207,36 +196,59 @@ struct FlightsView: View {
                 to: DepartureRunway.End(code: f.destination, clock: flying && f.arrivalNeedsDay ? f.arrival.weekdayClock(in: b) : f.arrival.clock(in: b)))
     }
 
-    /// „VIE → FRA“ öffnet den Flug, rechts die eine Handlung; darunter Sitz, Nummer und Dauer, ohne Umstieg auch die Ankunft.
-    private func flightLine(_ f: Flight, connected: Bool, delay: String?) -> some View {
-        let parts = (f.seat.isEmpty ? [] : [T("seat.value", f.seat.unbroken)]) + Self.detailParts(f, connected: connected)
-        // Bei größter Schrift je Angabe eine Zeile; „geplant“ steht dort schon bei den Zeiten.
-        let lines = big ? parts.filter { $0 != Self.planned(f) } : []
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
-        let detail = DotText(parts, strong: !f.seat.isEmpty).schrift(.t15).foregroundStyle(Palette.muted)
-        return VStack(alignment: .leading, spacing: 0) {
-            layout {
-                NavigationLink(value: f.uuid) {
-                    HStack(spacing: 6) {
-                        Text(f.origin + " → " + f.destination).schrift(.light22).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
-                        Arrow()
+    /// „Wien → Frankfurt“ öffnet den Flug, rechts die eine Handlung, darunter Kürzel, Nummer, Sitz und Dauer, ohne Umstieg auch die Ankunft.
+    /// Passt beides nicht nebeneinander, steht die Handlung für sich darunter; Orte werden nie gekürzt.
+    @ViewBuilder private func flightLine(_ f: Flight, connected: Bool, delay: String?) -> some View {
+        let parts = [f.origin + "\u{2013}" + f.destination] + Self.detailParts(f, connected: connected, seat: true)
+        if big {
+            // Je Angabe eine Zeile, am Ende das Terminal: Gate und Zeiten stehen schon unter der Bahn.
+            let lines = parts + (f.terminal.isEmpty ? [] : [T("detail.terminal") + " " + f.terminal])
+            VStack(alignment: .leading, spacing: 0) {
+                openFlight(f, parts: lines, fits: false)
+                ForEach(lines, id: \.self) { Text($0).schrift(.t15).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true) }
+                delayLink(f, delay)
+            }
+        } else {
+            let detail = DotText(parts).schrift(.t15).foregroundStyle(Palette.muted).padding(.top, -4).accessibilityHidden(true)
+            ViewThatFits(in: .horizontal) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 12) {
+                        openFlight(f, parts: parts, fits: true)
+                        Spacer(minLength: 0)
+                        delayLink(f, delay)
                     }
-                    .frame(minHeight: 44).contentShape(Rectangle())
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(([f.route] + parts).joined(separator: ", "))
+                    // Die Angaben entscheiden nicht mit, ob beides nebeneinander passt: Sie dürfen umbrechen.
+                    detail.frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("nextFlight")
-                if big {
-                    VStack(alignment: .leading, spacing: 0) { ForEach(lines, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) } }
-                        .schrift(.t15).foregroundStyle(Palette.muted).accessibilityHidden(true)
-                } else { Spacer(minLength: 0) }
-                if let delay {
-                    Button(delay) { editing = Edit(flight: f, start: .delay) }
-                        .buttonStyle(LinkStyle(schrift: .t15b)).accessibilityIdentifier("enterDelay")
+                VStack(alignment: .leading, spacing: 0) {
+                    openFlight(f, parts: parts, fits: false)
+                    detail
+                    delayLink(f, delay)
                 }
             }
-            if !big { detail.padding(.top, -4).accessibilityHidden(true) }
+        }
+    }
+
+    /// `fits`: in einer Zeile, sonst darf ein langer Ort umbrechen.
+    private func openFlight(_ f: Flight, parts: [String], fits: Bool) -> some View {
+        NavigationLink(value: f.uuid) {
+            HStack(spacing: 6) {
+                Text(f.townRoute).schrift(.light22).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                    .lineLimit(fits ? 1 : nil).fixedSize(horizontal: fits, vertical: true)
+                Arrow()
+            }
+            .frame(minHeight: 44).contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(([f.route] + parts).joined(separator: ", "))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("nextFlight")
+    }
+
+    @ViewBuilder private func delayLink(_ f: Flight, _ title: String?) -> some View {
+        if let title {
+            Button(title) { editing = Edit(flight: f, start: .top) }
+                .buttonStyle(LinkStyle(schrift: .t15b)).accessibilityIdentifier("enterDelay")
         }
     }
 
@@ -246,9 +258,9 @@ struct FlightsView: View {
         return T("detail.planned", f.scheduledDeparture.clock(in: f.originAirport?.timeZone, unless: f.departure))
     }
 
-    /// „OS 88 · 8 h 45 min · Ankunft 09:25 am Do. 31. Dez.“
-    static func detailParts(_ f: Flight, connected: Bool) -> [String] {
-        var parts = [f.displayNumber.unbroken, Int(f.arrival.timeIntervalSince(f.departure) / 60).hoursMinutes, planned(f) ?? ""]
+    /// „OS 88 · Sitz 14A · 8 h 45 min · Ankunft 09:25 am Do. 31. Dez.“
+    static func detailParts(_ f: Flight, connected: Bool, seat: Bool = false) -> [String] {
+        var parts = [f.displayNumber.unbroken, seat && !f.seat.isEmpty ? T("seat.value", f.seat.unbroken) : "", Int(f.arrival.timeIntervalSince(f.departure) / 60).hoursMinutes, planned(f) ?? ""]
         if !connected {
             let zone = f.destinationAirport?.timeZone, time = f.arrival.clock(in: zone)
             if f.arrivalIsEstimate { parts.append(T("conn.estimated") + " " + (f.arrivalNeedsDay ? f.arrival.weekdayClock(in: zone) : time)) } else {
@@ -490,8 +502,7 @@ struct HeadLineText: View {
         Group {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 0) {
-                    if !line.place.isEmpty { Text(line.place).schrift(.t15) }
-                    Text(line.text).schrift(.t15)
+                    Text([line.day, line.text].filter { !$0.isEmpty }.joined(separator: ", ")).schrift(.t15)
                     if !line.flag.isEmpty { Text(line.flag).schrift(.t15b).foregroundStyle(color) }
                 }
                 .foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)

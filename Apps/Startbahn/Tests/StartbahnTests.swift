@@ -79,9 +79,9 @@ final class Eu261Tests: XCTestCase {
         XCTAssertEqual(Eu261.evaluate(offen).verdict, .likely(amount: 250))
         // Unwetter: nichts zu holen, also auch keine Frage.
         XCTAssertEqual(Eu261.evaluate(input("ZRH", "VIE", "LX", .cancellation, late: nil, notice: 3, cause: .extraordinary)).verdict, .none)
-        // Nicht bei Verspätung und nicht bei Nichtbeförderung.
+        // Nicht bei Verspätung. Bei Nichtbeförderung schon: Kam der Ersatz bald an, darf die Airline halbieren (Art. 4 Abs. 3 mit Art. 7 Abs. 2).
         XCTAssertFalse(Eu261.asksIfRerouted(input("ZRH", "VIE", "LX", .delay, late: nil)))
-        XCTAssertFalse(Eu261.asksIfRerouted(input("ZRH", "VIE", "LX", .deniedBoarding, late: nil)))
+        XCTAssertTrue(Eu261.asksIfRerouted(input("ZRH", "VIE", "LX", .deniedBoarding, late: nil)))
         XCTAssertEqual(Eu261.evaluate(input("ZRH", "VIE", "LX", .cancellation, late: nil, notice: 14)).verdict, .none)
         // Ersatzflug 90 min später am Ziel, 3 Tage vorher mitgeteilt: Ohne den Abflug des Ersatzflugs steht nichts fest.
         var i = input("ZRH", "VIE", "LX", .cancellation, late: 90, notice: 3)
@@ -131,8 +131,13 @@ final class Eu261Tests: XCTestCase {
     func testCauseAndDeniedBoarding() {
         XCTAssertEqual(Eu261.evaluate(input("PMI", "VIE", "EW", late: 221, cause: .unknown)).verdict, .depends(amount: 250))
         XCTAssertEqual(Eu261.evaluate(input("PMI", "VIE", "EW", late: 221, cause: .extraordinary)).verdict, .none)
-        XCTAssertEqual(Eu261.evaluate(input("VIE", "FRA", "OS", .deniedBoarding, late: nil, cause: .extraordinary)).verdict,
-                       .likely(amount: 250))
+        var stehen = input("VIE", "FRA", "OS", .deniedBoarding, late: nil, cause: .extraordinary)
+        XCTAssertEqual(Eu261.evaluate(stehen).verdict, .needsReroute)
+        stehen.rerouted = false
+        XCTAssertEqual(Eu261.evaluate(stehen).verdict, .likely(amount: 250))
+        stehen.rerouted = true
+        stehen.arrivalDelayMinutes = 60
+        XCTAssertEqual(Eu261.evaluate(stehen).verdict, .likely(amount: 125), "Ersatz höchstens zwei Stunden später")
     }
 
     func testUnknownAirport() {

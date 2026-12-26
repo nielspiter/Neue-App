@@ -381,8 +381,8 @@ struct Row<Label: View, Value: View>: View {
 }
 
 extension Row where Label == RowText {
-    init(_ text: String, muted: Bool = false, stacks: Bool = false, @ViewBuilder value: @escaping () -> Value) {
-        self.init(stacks: stacks, label: { RowText(text: text, color: muted ? Palette.muted : Palette.ink) }, value: value)
+    init(_ text: String, muted: Bool = false, stacks: Bool = false, line: Bool = true, @ViewBuilder value: @escaping () -> Value) {
+        self.init(stacks: stacks, line: line, label: { RowText(text: text, color: muted ? Palette.muted : Palette.ink) }, value: value)
     }
 }
 
@@ -412,8 +412,7 @@ struct NameText: View {
 /// Zeile, die etwas öffnet, mit Pfeil rechts.
 struct OpenRow: View {
     let text: String
-    var muted = false
-    var body: some View { Row(text, muted: muted) { Arrow() }.accessibilityElement(children: .combine) }
+    var body: some View { Row(text) { Arrow() }.accessibilityElement(children: .combine) }
 }
 
 /// Überschrift eines Abschnitts. 24 darüber, 8 darunter.
@@ -459,7 +458,6 @@ struct SwitchStyle: ToggleStyle {
 /// Zeile mit Schalter; die ganze Zeile schaltet. `extra` steht vor dem Schalter (eine Uhrzeit), bei größter Schrift darunter.
 struct SwitchRow<Extra: View>: View {
     let text: String
-    var muted = true
     @Binding var isOn: Bool
     @ViewBuilder let extra: () -> Extra
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -467,7 +465,7 @@ struct SwitchRow<Extra: View>: View {
     var body: some View {
         let big = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
-            Row(text, muted: muted) {
+            Row(text) {
                 HStack(spacing: 14) {
                     if !big { extra() }
                     Toggle(isOn: $isOn) { Text(text) }
@@ -482,8 +480,8 @@ struct SwitchRow<Extra: View>: View {
 }
 
 extension SwitchRow where Extra == EmptyView {
-    init(_ text: String, muted: Bool = true, isOn: Binding<Bool>) {
-        self.init(text: text, muted: muted, isOn: isOn, extra: { EmptyView() })
+    init(_ text: String, isOn: Binding<Bool>) {
+        self.init(text: text, isOn: isOn, extra: { EmptyView() })
     }
 }
 
@@ -502,13 +500,12 @@ struct MenuRow<Value: Hashable>: View {
     }
 
     let text: String
-    var muted = false
     @Binding var selection: Value
     let options: [Option]
 
     var body: some View {
         let chosen = options.first { $0.value == selection }?.short ?? ""
-        Row(text, muted: muted, stacks: true) {
+        Row(text, stacks: true) {
             Menu {
                 Picker(text, selection: $selection) {
                     ForEach(options.indices, id: \.self) { Text(options[$0].long).tag(options[$0].value) }
@@ -568,15 +565,11 @@ struct CheckMark: View {
 // MARK: Text
 
 /// Angaben hintereinander mit Punkt dazwischen. Was nicht mehr passt, beginnt ohne Punkt eine neue Zeile; nie endet eine Zeile mit einem
-/// losen Punkt. `strong`: Die erste Angabe steht in Tinte.
+/// losen Punkt.
 struct DotText: View {
     let parts: [String]
-    var strong = false
 
-    init(_ parts: [String], strong: Bool = false) {
-        self.parts = parts.filter { !$0.isEmpty }
-        self.strong = strong
-    }
+    init(_ parts: [String]) { self.parts = parts.filter { !$0.isEmpty } }
 
     /// Alle Fassungen, die längste erste Zeile zuerst; zuletzt steht jede Angabe für sich.
     static func breaks(_ parts: [String]) -> [[String]] {
@@ -593,35 +586,30 @@ struct DotText: View {
         ViewThatFits(in: .horizontal) {
             ForEach(all.indices, id: \.self) { i in
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(all[i].indices, id: \.self) { n in line(all[i][n], first: n == 0).lineLimit(1) }
+                    ForEach(all[i].indices, id: \.self) { n in Text(all[i][n]).lineLimit(1) }
                 }
             }
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(parts.indices, id: \.self) { n in line(parts[n], first: n == 0).fixedSize(horizontal: false, vertical: true) }
+                ForEach(parts.indices, id: \.self) { n in Text(parts[n]).fixedSize(horizontal: false, vertical: true) }
             }
         }
         .multilineTextAlignment(.leading)
     }
-
-    private func line(_ text: String, first: Bool) -> Text {
-        guard strong, first, let head = parts.first, text.hasPrefix(head) else { return Text(text) }
-        return Text(head).foregroundColor(Palette.ink) + Text(String(text.dropFirst(head.count)))
-    }
 }
 
-/// Eingabefeld rechts in einer Zeile; leer zeigt es einen Strich.
+/// Eingabefeld rechts in einer Zeile. Grün wie alles, was sich hier ändern lässt; leer steht dort „Eintragen“.
 struct ValueField: View {
     let label: String
     @Binding var text: String
-    var hint = "–"
+    let hint: String
     var axis = Axis.horizontal
     var capitals = true
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        TextField(label, text: $text, prompt: Text(verbatim: hint).foregroundStyle(Palette.placeholder), axis: axis)
+        TextField(label, text: $text, prompt: Text(verbatim: hint).foregroundStyle(Palette.accent), axis: axis)
             .textInputAutocapitalization(capitals ? .characters : .sentences).autocorrectionDisabled(capitals)
-            .schrift(.t17).foregroundStyle(Palette.ink)
+            .schrift(.t17).foregroundStyle(Palette.accent)
             .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
             .frame(minWidth: 90)
     }
@@ -631,7 +619,7 @@ struct ValueField: View {
 struct FieldRow: View {
     let label: String
     @Binding var text: String
-    var hint = "–"
+    var hint = T("action.enter")
     var axis = Axis.horizontal
     var capitals = true
     var id = ""
@@ -643,7 +631,7 @@ struct FieldRow: View {
         VStack(spacing: 0) {
             Line()
             layout {
-                RowText(text: label, color: Palette.muted).layoutPriority(1)
+                RowText(text: label).layoutPriority(1)
                 ValueField(label: label, text: $text, hint: hint, axis: axis, capitals: capitals).focused($focused).accessibilityIdentifier(id)
             }
             .padding(.vertical, 14)
@@ -659,13 +647,16 @@ struct FieldRow: View {
 /// Voller Knopf 56 (Kapsel) oder Textknopf 44, beide über die ganze Breite.
 struct BlockButtonStyle: ButtonStyle {
     var outlined = false
+    /// Bei größter Schrift 64 statt 84 hoch, für einen kurzen Text in einer Zeile.
+    var low = false
 
-    func makeBody(configuration: Configuration) -> some View { BlockButton(configuration: configuration, outlined: outlined) }
+    func makeBody(configuration: Configuration) -> some View { BlockButton(configuration: configuration, outlined: outlined, low: low) }
 }
 
 private struct BlockButton: View {
     let configuration: ButtonStyleConfiguration
     let outlined: Bool
+    let low: Bool
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -675,7 +666,7 @@ private struct BlockButton: View {
             // Höchstens 34 pt.
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .multilineTextAlignment(.center).padding(.horizontal, outlined ? 0 : 16).padding(.vertical, outlined ? 0 : 8)
-            .frame(maxWidth: .infinity, minHeight: outlined ? 44 : typeSize.isAccessibilitySize ? 84 : 56)
+            .frame(maxWidth: .infinity, minHeight: outlined ? 44 : !typeSize.isAccessibilitySize ? 56 : low ? 64 : 84)
             .foregroundStyle(outlined ? Palette.accent : isEnabled ? Palette.onAccent : Palette.disabledInk)
             // Gesperrt bleibt lesbar: eigene Farben statt Durchsichtigkeit.
             .background {

@@ -108,6 +108,12 @@ enum Plan {
         return Connection(airport: a.destination, gapMinutes: gap, plannedMinutes: Int(planned / 60), walkMinutes: defaultConnectionMinutes)
     }
 
+    /// Reichte die Zeit von der Ankunft `at` bis zu `b`? Ja mit dem Richtwert, oder wenn schon der Plan nicht mehr vorsah; nie unter 30 Minuten.
+    static func reaches(_ b: Flight, at: Date, after a: Flight) -> Bool {
+        let planned = b.scheduledDeparture.timeIntervalSince(a.scheduledArrival) / 60, need = Double(defaultConnectionMinutes + gateCloseMinutes)
+        return b.departure.timeIntervalSince(at) / 60 >= min(need, max(30, planned))
+    }
+
     /// Gehörten zwei Flüge nach Plan zusammen? Zählt auch, wenn einer davon annulliert ist.
     static func belongs(_ a: Flight, before b: Flight) -> Bool {
         let gap = b.scheduledDeparture.timeIntervalSince(a.scheduledArrival)
