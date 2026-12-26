@@ -437,6 +437,9 @@
 "urg.observe.line" = "Watch · take another photo";
 "urg.act_soon.line" = "Act soon · next few days";
 "urg.act_now.line" = "Act now · do not wait";
+"urg.observe.statement" = "%@: keep watching";
+"urg.act_soon.statement" = "%@: act soon";
+"urg.act_now.statement" = "%@: act now";
 
 "letter.seen.one" = "My photo of the spot was taken on %@.";
 "letter.subject.other" = "Subject: Notice of defect due to damage in the home";

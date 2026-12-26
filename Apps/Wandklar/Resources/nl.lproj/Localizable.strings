@@ -437,6 +437,9 @@
 "urg.observe.line" = "In de gaten houden · opnieuw fotograferen";
 "urg.act_soon.line" = "Snel handelen · komende dagen";
 "urg.act_now.line" = "Nu handelen · niet wachten";
+"urg.observe.statement" = "%@: in de gaten houden";
+"urg.act_soon.statement" = "%@: snel handelen";
+"urg.act_now.statement" = "%@: nu handelen";
 
 "letter.seen.one" = "Mijn foto van de plek is van %@.";
 "letter.subject.other" = "Onderwerp: Melding van een gebrek in de woning";

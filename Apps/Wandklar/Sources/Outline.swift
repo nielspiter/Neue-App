@@ -259,8 +259,8 @@ enum PhotoFit {
 
     /// Das Foto füllt die Fläche, der Kringel (`focus`, 0 bis 1 im Foto) ist aber immer ganz zu sehen. Ein hoher Kringel macht das Foto
     /// deshalb auch einmal schmaler als die Fläche; ein kleiner holt es höchstens auf das `zoom`-Fache heran.
-    static func wall(image: CGSize, frame: CGSize, focus: CGRect?, top: CGFloat = 14, bottom: CGFloat = 34, side: CGFloat = 14,
-                     zoom: CGFloat = 2.4) -> CGRect {
+    static func wall(image: CGSize, frame: CGSize, focus: CGRect?, top: CGFloat = 18, bottom: CGFloat = 18, side: CGFloat = 14,
+                     zoom: CGFloat = 2) -> CGRect {
         guard image.width > 0, image.height > 0, frame.width > 0, frame.height > 0 else { return CGRect(origin: .zero, size: frame) }
         let fill = max(frame.width / image.width, frame.height / image.height)
         var scale = fill
@@ -358,7 +358,21 @@ struct OldKringelLine: View {
     }
 }
 
-/// Foto der Wand: im Kringel in voller Farbe, ringsum blass und zum Text hin auslaufend. Ohne Kringel bleibt das ganze Foto farbig.
+/// Der Zuwachs seit dem letzten Foto: zart blau, was im neuen Kringel liegt, aber nicht im alten.
+struct GrowthTint: View {
+    let old: Outline
+    let now: Outline
+    let photo: CGRect
+
+    var body: some View {
+        now.path(in: photo).subtracting(old.path(in: photo))
+            .fill(Style.kringel.opacity(0.15))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Foto der Wand: randlos, in voller Farbe und mit klarer Unterkante. Den Fleck zeigt allein der Kringel.
+/// Liegt der Kringel vom letzten Mal dabei, ist der Zuwachs dazwischen zart blau.
 /// Mit `earlier` blendet `amount` (0 bis 1) vom früheren zum neueren Foto und lässt den Kringel mitwachsen.
 struct WallPicture: View {
     @Environment(\.colorScheme) private var scheme
@@ -373,7 +387,7 @@ struct WallPicture: View {
     /// Beim Einstieg: heller Kreis dort, wo der Finger gerade ist.
     var showsFinger = false
     /// So nah holt ein kleiner Fleck das Foto höchstens heran.
-    var zoom: CGFloat = 2.4
+    var zoom: CGFloat = 2
 
     /// Nur ein Kringel auf einem Foto mit gleichem Seitenverhältnis gehört an dieselbe Stelle der Wand.
     private var comparableOld: Outline? {
@@ -398,20 +412,13 @@ struct WallPicture: View {
         GeometryReader { geo in
             if let image {
                 let rect = PhotoFit.wall(image: image.size, frame: geo.size, focus: focus, zoom: zoom)
-                let seen = rect.intersection(CGRect(origin: .zero, size: geo.size))
                 ZStack(alignment: .topLeading) {
+                    // Nur zu sehen, wenn ein hoher Kringel das Foto schmaler macht als die Fläche.
+                    Style.soft
                     photos(image, rect: rect, frame: geo.size)
-                        .mask(alignment: .topLeading) { fade(seen, frame: geo.size) }
-                        .opacity(current == nil ? 1 : (scheme == .dark ? 0.3 : 0.5))
-                    if let current {
-                        let shape = FixedPath(path: current.path(in: rect))
-                        ZStack(alignment: .topLeading) {
-                            Style.paper
-                            photos(image, rect: rect, frame: geo.size)
-                        }
-                        .clipShape(shape)
-                        .opacity(part >= 0.8 ? 1 : 0)
-                    }
+                    // Im Dunkeln das ganze Foto gleichmäßig etwas dunkler, damit eine weiße Wand nicht blendet.
+                    if scheme == .dark { Color.black.opacity(0.2) }
+                    if let comparableOld, let current { GrowthTint(old: comparableOld, now: current, photo: rect) }
                     if let comparableOld { OldKringelLine(outline: comparableOld, photo: rect) }
                     if let current { KringelLine(outline: current, photo: rect, width: lineWidth, part: part) }
                     if showsFinger, let current {
@@ -443,27 +450,6 @@ struct WallPicture: View {
         }
         .frame(width: frame.width, height: frame.height, alignment: .topLeading)
         .clipped()
-    }
-
-    /// Oben und unten auslaufend; seitlich, wenn das Foto schmaler ist als die Fläche, und im Dunkeln immer: Eine helle Wand stünde dort
-    /// sonst als grauer Kasten auf der Seite.
-    private func fade(_ seen: CGRect, frame: CGSize) -> some View {
-        let narrow = seen.width < frame.width - 1
-        let vignette = scheme == .dark && current != nil
-        let soft = narrow || vignette
-        let edge = vignette ? 0.3 : (narrow ? 0.12 : 0)
-        return LinearGradient(stops: [
-            .init(color: .clear, location: 0), .init(color: .black, location: vignette ? 0.24 : 0.14),
-            .init(color: .black, location: 0.62), .init(color: .clear, location: 1)
-        ], startPoint: .top, endPoint: .bottom)
-        .mask {
-            LinearGradient(stops: [
-                .init(color: soft ? .clear : .black, location: 0), .init(color: .black, location: edge),
-                .init(color: .black, location: 1 - edge), .init(color: soft ? .clear : .black, location: 1)
-            ], startPoint: .leading, endPoint: .trailing)
-        }
-        .frame(width: seen.width, height: seen.height)
-        .offset(x: seen.minX, y: seen.minY)
     }
 }
 
@@ -653,6 +639,7 @@ struct OutlineSheet: View {
                 Image(uiImage: image).resizable()
                     .frame(width: rect.width, height: rect.height)
                     .offset(x: rect.minX, y: rect.minY)
+                if let guideline, let outline { GrowthTint(old: guideline, now: outline, photo: rect) }
                 if let guideline { OldKringelLine(outline: guideline, photo: rect) }
                 if let outline {
                     KringelLine(outline: outline, photo: rect, width: 4)

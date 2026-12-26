@@ -213,12 +213,15 @@ struct SpotDetailView: View {
                 Text(spot.title).font(Style.heading(17)).foregroundStyle(Style.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text(spot.resolvedAt.map { T("spots.resolvedOn", $0.shortDay) } ?? spot.kind.suspectedTitle)
-                    .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
-                    .fixedSize(horizontal: false, vertical: true)
+                if spot.isResolved || spot.latestAnalysis == nil {
+                    Text(spot.resolvedAt.map { T("spots.resolvedOn", $0.shortDay) } ?? spot.kind.suspectedTitle)
+                        .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             if let analysis = spot.latestAnalysis, !spot.isResolved {
-                UrgencyLine(level: Rules.urgency(analysis, sensitive: AppRecipe.isSensitive),
+                let level = Rules.urgency(analysis, sensitive: AppRecipe.isSensitive)
+                UrgencyLine(level: level, statement: level.statement(spot.kind),
                             reason: Rules.urgencyReason(analysis, sensitive: AppRecipe.isSensitive), trendNote: trendNote)
                 NextStepBox(analysis: analysis, earlier: spot.earlierAnalyses)
             }

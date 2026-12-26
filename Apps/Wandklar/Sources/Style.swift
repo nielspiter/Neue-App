@@ -75,6 +75,9 @@ enum Style {
 extension Urgency {
     /// Eine kurze Zeile: „Bald handeln · nächste Tage“.
     var line: String { T("urg.\(rawValue).line") }
+
+    /// Befund und Dringlichkeit in einer Aussage: „Verdacht auf Schimmel: bald handeln“.
+    func statement(_ kind: FindingKind) -> String { T("urg.\(rawValue).statement", kind.suspectedTitle) }
 }
 
 // MARK: - Bausteine

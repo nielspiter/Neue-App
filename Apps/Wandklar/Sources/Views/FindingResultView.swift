@@ -205,7 +205,7 @@ struct FindingResultView: View {
                 WallPicture(image: images.first, outline: outline, old: target?.latest?.outline, kind: analysis.kind)
                     .frame(height: typeSize.isAccessibilitySize ? 150 : 212)
                 // Auf dem Foto deckte der Hinweis den Kringel zu.
-                if isDemo { SampleNote().padding(.horizontal, Style.gutter).padding(.bottom, typeSize.isAccessibilitySize ? 10 : 4) }
+                if isDemo { SampleNote().padding(.horizontal, Style.gutter).padding(.top, 12).padding(.bottom, typeSize.isAccessibilitySize ? 10 : 4) }
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 4) {
                         UrgencyLine(level: urgency, large: true)
@@ -245,7 +245,7 @@ struct FindingResultView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, Style.gutter)
-                .padding(.top, 10)
+                .padding(.top, isDemo ? 10 : 18)
                 .padding(.bottom, 24)
             }
         }
@@ -563,6 +563,7 @@ struct KringelCompare: View {
                 .padding(.horizontal, -Style.gutter)
             InkSlider(value: $moment, label: T("compare.slider"))
                 .frame(height: 44)
+                .padding(.top, 6)
             HStack(alignment: .top) {
                 Text(before.dayText).foregroundStyle(Style.mute)
                 Spacer(minLength: 12)

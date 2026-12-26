@@ -397,9 +397,9 @@ private struct ExampleFinding: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             WallPicture(image: DemoPhoto.image("demo-ecke-3"), outline: DemoOutline.cornerToday)
-                .frame(height: 164)
+                .frame(height: 124)
                 .padding(.horizontal, -Style.gutter)
-            Text(T("paywall.sample")).font(.footnote).foregroundStyle(Style.mute)
+            Text(T("paywall.sample")).font(.footnote).foregroundStyle(Style.mute).padding(.top, 8)
             Text(T("result.head.mold")).font(.body.weight(.semibold)).foregroundStyle(Style.ink)
             Text(Urgency.actSoon.title + " · " + AreaText.sizeWord(ScreenshotSupport.cornerAreas[2]))
                 .font(.subheadline).foregroundStyle(Style.ink)

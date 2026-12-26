@@ -71,7 +71,7 @@ struct AirView: View {
                 .padding(.top, 8)
             VStack(alignment: .leading, spacing: 0) {
                 // Der Strich „jetzt“ wandert mit der Uhr.
-                TimelineView(.everyMinute) { moment in band(done: done, next: next, now: moment.date) }
+                TimelineView(.everyMinute) { moment in band(done: done, next: next, now: ScreenshotSupport.clock(moment.date)) }
                     .padding(.top, 14)
                     .padding(.bottom, 4)
                 slots(done: done, next: next)
@@ -92,7 +92,7 @@ struct AirView: View {
 
     /// Lüftzeit, die „Jetzt gelüftet“ abhakt: die letzte offene bis jetzt, sonst die nächste offene.
     private func nextOpenSlot(done: Set<Int>) -> Int? {
-        let hour = Calendar.current.component(.hour, from: .now)
+        let hour = Calendar.current.component(.hour, from: ScreenshotSupport.clock())
         let open = plan.hours.filter { !done.contains($0) }
         return open.last(where: { $0 <= hour }) ?? open.first
     }

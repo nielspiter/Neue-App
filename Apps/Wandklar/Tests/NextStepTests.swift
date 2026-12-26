@@ -191,6 +191,17 @@ final class NextStepTests: XCTestCase {
         for (small, big) in zip(areas, areas.dropFirst()) { XCTAssertLessThan(small, big) }
     }
 
+    /// Befund und Dringlichkeit stehen in einer Aussage; die Beispielfotos rechnen mit der Uhrzeit aus der Statusleiste.
+    func testStatementNamesFindingAndUrgency() {
+        for level in [Urgency.observe, .actSoon, .actNow] {
+            let text = level.statement(.mold)
+            XCTAssertTrue(text.contains(FindingKind.mold.suspectedTitle), text)
+            XCTAssertGreaterThan(text.count, FindingKind.mold.suspectedTitle.count + 3)
+        }
+        let now = Date(timeIntervalSince1970: 1_798_250_000)
+        if !UserDefaults.standard.bool(forKey: "seedDemo") { XCTAssertEqual(ScreenshotSupport.clock(now), now) }
+    }
+
     // MARK: Fragen am Anfang
 
     @MainActor

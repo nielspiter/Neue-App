@@ -437,6 +437,9 @@
 "urg.observe.line" = "Obserwuj · zrób kolejne zdjęcie";
 "urg.act_soon.line" = "Działaj wkrótce · najbliższe dni";
 "urg.act_now.line" = "Działaj teraz · nie czekaj";
+"urg.observe.statement" = "%@: obserwuj";
+"urg.act_soon.statement" = "%@: działaj wkrótce";
+"urg.act_now.statement" = "%@: działaj teraz";
 
 "letter.seen.one" = "Moje zdjęcie tego miejsca pochodzi z dnia %@.";
 "letter.subject.other" = "Temat: Zgłoszenie usterki w mieszkaniu";

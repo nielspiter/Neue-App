@@ -27,6 +27,8 @@ struct UrgencyLine: View {
     let level: Urgency
     /// Groß auf dem Befund, normal auf der Seite der Stelle.
     var large = false
+    /// Ganze Aussage aus Befund und Dringlichkeit; ohne sie nur die Dringlichkeit.
+    var statement: String? = nil
     var reason: String? = nil
     var trendNote: String? = nil
 
@@ -34,7 +36,7 @@ struct UrgencyLine: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 9) {
                 UrgencyDot(level: level)
-                Text(level.line)
+                Text(statement ?? level.line)
                     .font(large ? Style.heading(22, relativeTo: .title2) : Style.heading(17)).foregroundStyle(level.tint)
                     .fixedSize(horizontal: false, vertical: true)
             }

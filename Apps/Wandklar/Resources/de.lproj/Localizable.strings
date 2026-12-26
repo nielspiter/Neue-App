@@ -437,6 +437,9 @@
 "urg.observe.line" = "Beobachten · wieder fotografieren";
 "urg.act_soon.line" = "Bald handeln · nächste Tage";
 "urg.act_now.line" = "Jetzt handeln · nicht warten";
+"urg.observe.statement" = "%@: beobachten";
+"urg.act_soon.statement" = "%@: bald handeln";
+"urg.act_now.statement" = "%@: jetzt handeln";
 
 "letter.seen.one" = "Mein Foto der Stelle ist vom %@.";
 "letter.subject.other" = "Betreff: Mängelanzeige wegen eines Schadens in der Wohnung";

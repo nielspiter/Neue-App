@@ -28,7 +28,7 @@ struct WelcomePage: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Style.gutter)
-                    .padding(.top, 8)
+                    .padding(.top, 20)
                     .padding(.bottom, 20)
                 }
             }

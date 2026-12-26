@@ -437,6 +437,9 @@
 "urg.observe.line" = "Observar · volver a fotografiar";
 "urg.act_soon.line" = "Actuar pronto · próximos días";
 "urg.act_now.line" = "Actuar ya · sin esperar";
+"urg.observe.statement" = "%@: vigilar";
+"urg.act_soon.statement" = "%@: actuar pronto";
+"urg.act_now.statement" = "%@: actuar ya";
 
 "letter.seen.one" = "Mi foto de la zona es del %@.";
 "letter.subject.other" = "Asunto: Comunicación de un desperfecto en la vivienda";

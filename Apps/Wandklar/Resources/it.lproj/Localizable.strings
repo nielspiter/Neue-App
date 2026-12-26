@@ -437,6 +437,9 @@
 "urg.observe.line" = "Osservare · fotografare di nuovo";
 "urg.act_soon.line" = "Agire presto · prossimi giorni";
 "urg.act_now.line" = "Agire ora · senza aspettare";
+"urg.observe.statement" = "%@: da osservare";
+"urg.act_soon.statement" = "%@: intervieni presto";
+"urg.act_now.statement" = "%@: intervieni ora";
 
 "letter.seen.one" = "La mia foto della zona è del %@.";
 "letter.subject.other" = "Oggetto: Segnalazione di un difetto nell'abitazione";

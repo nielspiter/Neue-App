@@ -73,7 +73,7 @@ struct HomeView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(T("a11y.wall", spot.title))
         if let latest, latest.outline != nil {
-            KringelLegend(old: comparable ? before.map { ComparePhoto.day($0.date) } : nil, now: ComparePhoto.day(latest.date)).padding(.top, 8)
+            KringelLegend(old: comparable ? before.map { ComparePhoto.day($0.date) } : nil, now: ComparePhoto.day(latest.date)).padding(.top, 14)
         }
         PageTitle(text: Self.headline(spot, openCount: open.count, sensitive: AppRecipe.isSensitive)).padding(.top, 14)
         if let level = HomeHero.urgency(spot, sensitive: AppRecipe.isSensitive) {
