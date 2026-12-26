@@ -489,44 +489,60 @@ final class FarbsaisonTests: XCTestCase {
         }
     }
 
-    /// Vier klar verschiedene Farben je Typ, alle aus der eigenen Palette.
-    func testLeadColorsAreFourDistinctOwnColours() {
+    /// Ergebnis: eine eigene und eine Meide-Farbe am selben Gesicht, deutlich verschieden, und ein Satz sagt worin.
+    func testFacePairShowsAVisibleDifference() {
         for type in SeasonType.allCases {
-            let lead = type.leadColors
-            XCTAssertEqual(Set(lead).count, 4, type.rawValue)
-            XCTAssertTrue(lead.allSatisfy { type.palette.contains($0) }, type.rawValue)
-            for (index, color) in lead.enumerated() {
-                for other in lead[(index + 1)...] { XCTAssertGreaterThan(ColorMath.distance(color.hex, other.hex), 10, type.rawValue) }
+            let pair = type.facePair
+            XCTAssertTrue(type.palette.contains(pair.own), type.rawValue)
+            XCTAssertTrue(type.avoid.contains(pair.avoid), type.rawValue)
+            // Kein Ersatzwert aus der Liste: Beide Namen stehen wirklich in Palette und Meide-Liste.
+            XCTAssertNotEqual(pair.own, type.palette[0], type.rawValue)
+            XCTAssertGreaterThan(ColorMath.distance(pair.own.hex, pair.avoid.hex), 15, type.rawValue)
+            XCTAssertFalse(pair.text.isEmpty, type.rawValue)
+            XCTAssertFalse(pair.text.contains("%"), type.rawValue)
+        }
+        XCTAssertEqual(SeasonType.softAutumn.facePair.avoid.key, "neonpink")
+        XCTAssertEqual(ColorMath.differences(0xFF1493, 0xC07D62), ["stronger", "cooler"])
+    }
+
+    /// „Typ“: drei gleich hohe Reihen mit allen zwölf Namen; lang ist nur ein Streifen, der zu einem Teil führt.
+    func testOnlyStripsWithItemsAreLong() {
+        let choices: [[Int]] = [[], [0, 7], [5, 6], [11]]
+        for pinned in choices {
+            let drops = Dictionary(uniqueKeysWithValues: pinned.map { ($0, CGFloat(340)) })
+            let pieces = LayerLayout(count: 12, width: 393, height: 282, drops: drops, isEven: true).pieces
+            XCTAssertEqual(pieces.count, 12)
+            for (index, piece) in pieces.enumerated() {
+                XCTAssertEqual(piece.width, 98.25, accuracy: 0.01)
+                if pinned.contains(index) {
+                    XCTAssertEqual(piece.length, 340)
+                    // Das Foto liegt in derselben Hälfte wie sein Streifen.
+                    XCTAssertEqual(piece.x < 196, index < 6)
+                } else {
+                    XCTAssertLessThanOrEqual(piece.length, 282.01)
+                }
+            }
+            for column in 0..<4 {
+                let own = pieces[(column * 3)..<(column * 3 + 3)].sorted { $0.depth < $1.depth }
+                XCTAssertEqual(own[0].length, 94, accuracy: 0.01)
+                XCTAssertGreaterThanOrEqual(own[1].length - own[0].length, 93)
+                XCTAssertGreaterThanOrEqual(own[2].length - own[1].length, 93)
             }
         }
     }
 
-    /// „Typ“: vier Hauptfarben, zwei je Hälfte; ein Streifen mit Foto ist immer dabei und bleibt auf seiner Seite.
-    func testMainStripsStayAboveTheirPhotos() {
-        let choices: [[Int]] = [[], [0, 7], [5, 6], [11]]
-        for type in SeasonType.allCases {
-            for pinned in choices {
-                let main = PinnedItems.mainStrips(type, pinned: pinned)
-                XCTAssertEqual(main.count, 4, type.rawValue)
-                XCTAssertEqual(main, main.sorted())
-                XCTAssertEqual(main.filter { $0 < 6 }.count, 2, type.rawValue)
-                XCTAssertTrue(Set(pinned).isSubset(of: Set(main)), type.rawValue)
-            }
-        }
-        let main = PinnedItems.mainStrips(.softSummer, pinned: [0, 7])
-        let pieces = MainLayout(count: 12, width: 393, height: 298, main: main, drops: [0: 360, 7: 360]).pieces
-        XCTAssertEqual(pieces.count, 12)
-        XCTAssertEqual(pieces[0].length, 360)
-        XCTAssertEqual(pieces[0].width, 98.25, accuracy: 0.01)
-        XCTAssertLessThan(pieces[0].x + pieces[0].width, 197)
-        XCTAssertGreaterThan(pieces[7].x, 196)
-        for (index, piece) in pieces.enumerated() where !main.contains(index) {
-            XCTAssertEqual(piece.depth, 0)
-            // Schmal, aber gut antippbar.
-            XCTAssertGreaterThanOrEqual(piece.width, 44)
-            XCTAssertGreaterThanOrEqual(piece.length, 44)
-        }
-        XCTAssertTrue(MainLayout(count: 0, width: 393, height: 298, main: []).pieces.isEmpty)
+    /// Prüfen: Auch bei „passt“ steht da, wie nah die Farbe wirklich ist.
+    func testCloseColoursSayHowClose() {
+        XCTAssertEqual(ColorVerdict(0xD8C3A0, for: .softAutumn).closeText, T("near.very", T("c.sand")))
+        let lighter = ColorVerdict(0xE4D0AE, for: .softAutumn)
+        XCTAssertEqual(lighter.stage, .near)
+        XCTAssertEqual(lighter.nearest.key, "sand")
+        XCTAssertEqual(lighter.closeText, T("near.bit", T("diff.lighter"), T("c.sand")))
+    }
+
+    /// Jede Haarfarbe hat ihr eigenes Bild.
+    func testEveryHairColourHasAPicture() {
+        for hair in HairHint.allCases { XCTAssertNotNil(UIImage(named: hair.picture), hair.rawValue) }
     }
 
     /// Das letzte Selfie liegt nur im Arbeitsspeicher und verschwindet mit „Löschen“.
@@ -746,7 +762,7 @@ final class FarbsaisonTests: XCTestCase {
         let verdict = ColorVerdict(try XCTUnwrap(ColorMath.sample(cg, at: spot)).color, for: .softAutumn)
         XCTAssertEqual(verdict.nearest.key, "sand")
         XCTAssertEqual(verdict.stage, .near)
-        for name in ["strick", "mantel", "tuch"] {
+        for name in ["strick", "mantel", "jeans", "tuch"] {
             XCTAssertNotNil(Bundle.main.url(forResource: "beispiel-\(name)", withExtension: "jpg"), name)
         }
         // Das pinke Halstuch liegt an der Meide-Farbe Neonpink, nicht an einer Palettenfarbe.
@@ -755,6 +771,19 @@ final class FarbsaisonTests: XCTestCase {
         let measured = try XCTUnwrap(ColorMath.sample(scarf, at: CGPoint(x: 0.55 * CGFloat(scarf.width), y: 0.62 * CGFloat(scarf.height))))
         XCTAssertEqual(ColorVerdict(measured.color, for: .softAutumn).avoid?.key, "neonpink")
         XCTAssertNotNil(UIImage(named: "stoff"))
+        // Mantel passt zu Moosgrün, die Jeans liegt knapp neben Petrol.
+        let samples: [(name: String, spot: CGPoint, key: String, stage: DistanceStage)] = [
+            (name: "mantel", spot: CGPoint(x: 0.7, y: 0.7), key: "moss", stage: .near),
+            (name: "jeans", spot: CGPoint(x: 0.7, y: 0.85), key: "petrol", stage: .medium)
+        ]
+        for sample in samples {
+            let file = try XCTUnwrap(Bundle.main.url(forResource: "beispiel-\(sample.name)", withExtension: "jpg"))
+            let picture = try XCTUnwrap(UIImage(contentsOfFile: file.path)?.cgImage)
+            let point = CGPoint(x: sample.spot.x * CGFloat(picture.width), y: sample.spot.y * CGFloat(picture.height))
+            let result = ColorVerdict(try XCTUnwrap(ColorMath.sample(picture, at: point)).color, for: .softAutumn)
+            XCTAssertEqual(result.nearest.key, sample.key)
+            XCTAssertEqual(result.stage, sample.stage, sample.name)
+        }
     }
 
     func testDrapeSitsUnderChin() {

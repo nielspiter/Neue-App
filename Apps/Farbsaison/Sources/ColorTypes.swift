@@ -13,6 +13,22 @@ struct NamedColor: Hashable, Identifiable {
     }
 }
 
+/// Eine passende und eine unpassende Farbe für dasselbe Gesicht.
+struct FacePair: Equatable {
+    let own: NamedColor
+    let avoid: NamedColor
+
+    /// „Rechts ist die Farbe kräftiger und kühler als links.“ Aus den Farbwerten gerechnet, kein Urteil über das Gesicht.
+    var text: String {
+        let words = ColorMath.differences(avoid.hex, own.hex).map { T("diff.\($0)") }
+        switch words.count {
+        case 0: return ""
+        case 1: return T("pair.one", words[0])
+        default: return T("pair.two", words[0], words[1])
+        }
+    }
+}
+
 // MARK: - Die zwölf Farbtypen (feste, kuratierte Paletten auf dem Gerät)
 
 enum Season: String, CaseIterable, Identifiable {
@@ -119,18 +135,18 @@ enum SeasonType: String, CaseIterable, Identifiable, Codable {
         case .softAutumn:
             return [
                 NamedColor("cream", 0xF0E6D2), NamedColor("sand", 0xD8C3A0), NamedColor("camel", 0xC19A6B), NamedColor("mustard", 0xC2A14D),
-                NamedColor("salmon", 0xD4A08E), NamedColor("terracotta", 0xC07D62), NamedColor("hazel", 0x9A7456), NamedColor("cocoa", 0x75574A),
-                NamedColor("sage", 0x8F9A78), NamedColor("olive", 0x7A7B4F), NamedColor("moss", 0x5F6B4A), NamedColor("petrol", 0x5C7F80)
+                NamedColor("salmon", 0xD4A08E), NamedColor("terracotta", 0xC07D62), NamedColor("hazel", 0x916D51), NamedColor("cocoa", 0x75574A),
+                NamedColor("sage", 0x8F9A78), NamedColor("olive", 0x76774D), NamedColor("moss", 0x5F6B4A), NamedColor("petrol", 0x597B7C)
             ]
         case .warmAutumn:
             return [
                 NamedColor("vanilla", 0xF3E3B3), NamedColor("camel", 0xC79A5B), NamedColor("mustard", 0xD9A022), NamedColor("pumpkin", 0xD9691E),
                 NamedColor("terracotta", 0xD2694B), NamedColor("rust", 0xB7410E), NamedColor("brick", 0x9C3324), NamedColor("chestnut", 0x8A4518),
-                NamedColor("chocolate", 0x5C3A1E), NamedColor("olive", 0x808000), NamedColor("moss", 0x5A6B2A), NamedColor("petrol", 0x0F7C7A)
+                NamedColor("chocolate", 0x5C3A1E), NamedColor("olive", 0x797900), NamedColor("moss", 0x5A6B2A), NamedColor("petrol", 0x0F7C7A)
             ]
         case .deepAutumn:
             return [
-                NamedColor("champagne", 0xEADDCA), NamedColor("amber", 0xC98A1B), NamedColor("copper", 0xB5602A), NamedColor("chili", 0xB3261E),
+                NamedColor("champagne", 0xEADDCA), NamedColor("amber", 0xC98A1B), NamedColor("copper", 0xB25F29), NamedColor("chili", 0xB3261E),
                 NamedColor("bordeaux", 0x7A1F2B), NamedColor("mahogany", 0x6B2F1C), NamedColor("espresso", 0x3B2A20), NamedColor("bronze", 0x8A6A2F),
                 NamedColor("darkolive", 0x4B5320), NamedColor("forest", 0x2C4A2E), NamedColor("darkpetrol", 0x0C4F54), NamedColor("aubergine", 0x4A2537)
             ]
@@ -161,19 +177,24 @@ enum SeasonType: String, CaseIterable, Identifiable, Codable {
         return railKeys.split(separator: " ").compactMap { key in colors.first { $0.key == key } }
     }
 
-    /// Vier Farben, die den Typ auf einen Blick zeigen: die kräftigste und dazu jeweils die, die sich von den schon gewählten
-    /// am stärksten unterscheidet. Fast weiße Töne bleiben außen vor. Reihenfolge wie in der Leiste (getestet).
-    var leadColors: [NamedColor] {
-        let candidates = railOrder.filter { ColorMath.lab($0.hex).l < 88 }
-        guard let first = candidates.max(by: { ColorMath.lab($0.hex).chroma < ColorMath.lab($1.hex).chroma }) else { return Array(railOrder.prefix(4)) }
-        var chosen = [first]
-        while chosen.count < 4 {
-            let rest = candidates.filter { !chosen.contains($0) }
-            func gap(_ color: NamedColor) -> Double { chosen.map { ColorMath.distance($0.hex, color.hex) }.min() ?? 0 }
-            guard let next = rest.max(by: { gap($0) < gap($1) }) else { break }
-            chosen.append(next)
+    /// Zwei Farben aus derselben Farbfamilie für das Ergebnis: eine aus der Palette und eine zum Meiden. Am selben Gesicht
+    /// sieht man daran den Unterschied, statt ihn nur zu lesen (getestet).
+    var facePair: FacePair {
+        let keys: (own: String, avoid: String)
+        switch self {
+        case .lightSpring: keys = ("coral", "burgundy")
+        case .warmSpring: keys = ("coral", "mauve")
+        case .brightSpring: keys = ("coral", "dustyrose")
+        case .lightSummer, .coolSummer: keys = ("raspberry", "orange")
+        case .softSummer: keys = ("oldrose", "orangered")
+        case .softAutumn: keys = ("terracotta", "neonpink")
+        case .warmAutumn: keys = ("terracotta", "pink")
+        case .deepAutumn: keys = ("chili", "babypink")
+        case .deepWinter: keys = ("carmine", "peach")
+        case .coolWinter: keys = ("cherry", "orange")
+        case .brightWinter: keys = ("ruby", "dustyrose")
         }
-        return railOrder.filter { chosen.contains($0) }
+        return FacePair(own: palette.first { $0.key == keys.own } ?? palette[0], avoid: avoid.first { $0.key == keys.avoid } ?? avoid[0])
     }
 
     private var railKeys: String {
@@ -343,6 +364,25 @@ enum ColorMath {
     /// Nächste Farbe aus einer Liste mit Abstand.
     static func nearest(to color: UInt32, in list: [NamedColor]) -> (color: NamedColor, distance: Double)? {
         list.map { ($0, distance(color, $0.hex)) }.min { $0.1 < $1.1 }
+    }
+
+    /// Worin sich eine Farbe von einer anderen unterscheidet, das Stärkste zuerst. Gewicht 1 = deutlich zu sehen.
+    static func changes(_ color: UInt32, _ reference: UInt32) -> [(key: String, weight: Double)] {
+        let p = lab(color), q = lab(reference)
+        let lightness = p.l - q.l
+        let strength = p.chroma - q.chroma
+        let warmth = p.b - q.b
+        let candidates: [(key: String, weight: Double)] = [
+            (key: lightness > 0 ? "lighter" : "darker", weight: abs(lightness) / 10),
+            (key: strength > 0 ? "stronger" : "softer", weight: abs(strength) / 14),
+            (key: warmth > 0 ? "warmer" : "cooler", weight: abs(warmth) / 14)
+        ]
+        return candidates.sorted { $0.weight > $1.weight }
+    }
+
+    /// Höchstens zwei deutliche Unterschiede (Schlüssel, z. B. `lighter`).
+    static func differences(_ color: UInt32, _ reference: UInt32) -> [String] {
+        changes(color, reference).filter { $0.weight >= 1 }.prefix(2).map(\.key)
     }
 
     /// Helligkeit 0 (schwarz) bis 1 (weiß), für lesbare Schrift auf Farbflächen.
@@ -516,20 +556,13 @@ struct ColorVerdict: Equatable {
         } else {
             avoid = nil
         }
-        differences = stage == .near ? [] : Self.differences(color, own.color.hex)
+        differences = stage == .near ? [] : ColorMath.differences(color, own.color.hex)
     }
 
-    private static func differences(_ color: UInt32, _ reference: UInt32) -> [String] {
-        let p = ColorMath.lab(color), q = ColorMath.lab(reference)
-        let lightness = p.l - q.l
-        let strength = p.chroma - q.chroma
-        let warmth = p.b - q.b
-        let candidates: [(key: String, weight: Double)] = [
-            (lightness > 0 ? "lighter" : "darker", abs(lightness) / 10),
-            (strength > 0 ? "stronger" : "softer", abs(strength) / 14),
-            (warmth > 0 ? "warmer" : "cooler", abs(warmth) / 14)
-        ]
-        return candidates.filter { $0.weight >= 1 }.sorted { $0.weight > $1.weight }.prefix(2).map(\.key)
+    /// Für eine passende Farbe: „Sehr nah an Sand.“ oder „Etwas heller als Sand.“ Gemessen, nicht geschätzt.
+    var closeText: String {
+        guard let main = ColorMath.changes(color, nearest.hex).first, main.weight >= 0.4 else { return T("near.very", nearest.name) }
+        return T("near.bit", T("diff.\(main.key)"), nearest.name)
     }
 
     /// „Dunkler und kräftiger als Taubenblau.“

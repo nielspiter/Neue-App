@@ -498,7 +498,7 @@
 "test.tap" = "Tik op de kant die je beter staat.";
 "test.tip" = "Let op ogen, schaduwen en huidtint, niet op je lievelingskleur.";
 "test.cloth" = "Doek %d";
-"test.choose" = "Deze doek";
+"test.choose" = "Deze kleur";
 "test.same" = "Geen verschil";
 "test.back" = "Eén paar terug";
 "test.result.one" = "Jouw oog zegt: %@";
@@ -543,3 +543,9 @@
 "c.deep_winter.word" = "Diep";
 "c.cool_winter.word" = "Koel";
 "c.bright_winter.word" = "Helder";
+"pair.one" = "Rechts is de kleur %1$@ dan links.";
+"pair.two" = "Rechts is de kleur %1$@ en %2$@ dan links.";
+"pair.avoid" = "liever niet";
+"near.very" = "Heel dicht bij %@.";
+"near.bit" = "Iets %1$@ dan %2$@.";
+"check.tag" = "gemeten";

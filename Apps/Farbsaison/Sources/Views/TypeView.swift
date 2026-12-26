@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Typ“: Name, Stand, vier Hauptfarben groß und die acht übrigen schmal. Passende gemerkte Teile hängen an ihrem Streifen, ein Knopf steht fest
+/// Start „Typ“: Name, Stand, alle zwölf Farben mit Namen in drei gleichen Reihen. Lang ist nur ein Streifen, der zu einem gemerkten Teil führt. Ein Knopf steht fest
 /// über der Menüleiste. Wer weiter scrollt, findet den nächsten Schritt und den Nachbartyp.
 struct TypeView: View {
     @Environment(\.modelContext) private var context
@@ -102,23 +102,22 @@ struct TypeView: View {
     /// Die Leiste mit bis zu zwei Teilen: Jedes Foto liegt unter seinem verlängerten Streifen.
     private func hanging(_ type: SeasonType, size: CGSize) -> some View {
         let pins = PinnedItems.pair(items, type: type)
-        let height = min(298, max(180, size.height - 400))
-        let drops = Dictionary(uniqueKeysWithValues: pins.map { ($0.strip, height + 62) })
+        let height = min(282, max(180, size.height - 416))
+        let drops = Dictionary(uniqueKeysWithValues: pins.map { ($0.strip, height + 58) })
         return ZStack(alignment: .topLeading) {
             if !pins.isEmpty {
                 HStack(spacing: 12) {
                     ForEach(pins) { pin in
                         ItemPhoto(item: pin.item)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 118)
+                            .frame(height: 126)
                             .accessibilityElement()
                             .accessibilityLabel("\(ColorMath.word(pin.item.color)), \(pin.verdict.stage.title), \(pin.verdict.nearest.name)")
                     }
                 }
-                .padding(.top, height + 38)
+                .padding(.top, height + 30)
             }
-            StripRail(colors: type.railOrder, height: height, drops: drops, nameSize: 16,
-                      main: PinnedItems.mainStrips(type, pinned: pins.map(\.strip))) { shown = $0 }
+            StripRail(colors: type.railOrder, height: height, drops: drops, nameSize: 16, isEven: true) { shown = $0 }
                 .id("\(type.rawValue)-\(pins.map(\.strip))")
                 .edgeToEdge()
         }

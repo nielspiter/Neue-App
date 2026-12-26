@@ -80,29 +80,25 @@ struct WelcomeView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            // Größte Schrift: Streifen und Titel füllen das Bild bis zum Knopf, der Satz darunter kommt beim Scrollen ganz.
+            // Größte Schrift: kurze Streifen, damit Titel und Erklärung über dem Knopf stehen.
             let isLarge = typeSize.isAccessibilitySize
-            page(rail: isLarge ? max(140, proxy.size.height - 430) : min(404, max(150, proxy.size.height - 400)),
-                 firstPage: isLarge ? proxy.size.height - 190 : 0)
+            page(rail: isLarge ? min(160, max(110, proxy.size.height - 620)) : min(404, max(150, proxy.size.height - 400)), isLarge: isLarge)
         }
         .inkGround()
     }
 
-    private func page(rail: CGFloat, firstPage: CGFloat) -> some View {
+    private func page(rail: CGFloat, isLarge: Bool) -> some View {
         // Wird es eng oder die Schrift sehr groß, bleiben nur die Streifen: Der Hinweis auf Beispielbilder soll immer mit im Bild stehen.
-        let faces: CGFloat = rail >= 240 && firstPage == 0 ? min(170, rail * 0.42) : 0
+        let faces: CGFloat = rail >= 240 && !isLarge ? min(170, rail * 0.42) : 0
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 12) {
-                    VStack(spacing: 0) {
-                        if faces > 0 { SampleFaces(height: faces) }
-                        SeasonRails(height: rail - faces)
-                    }
-                    .edgeToEdge()
-                    Text(T("intro.title")).heroText().padding(.top, 22)
+                VStack(spacing: 0) {
+                    if faces > 0 { SampleFaces(height: faces) }
+                    SeasonRails(height: rail - faces)
                 }
-                .frame(minHeight: max(0, firstPage), alignment: .top)
-                Text(T("intro.sub")).bodyText(Ink.quiet)
+                .edgeToEdge()
+                Text(T("intro.title")).heroText().padding(.top, isLarge ? 8 : 22)
+                Text(T("intro.sub")).bodyText(Ink.quiet).dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 if faces > 0 { Text(T("intro.examples")).quietText(13) }
             }
             .padding(.horizontal, Ink.margin)
@@ -401,7 +397,7 @@ enum ScreenshotSupport {
     /// Farben mit der Messung der App aus den Beispielfotos gelesen.
     private static func seedItems(_ context: ModelContext) {
         let samples: [(color: UInt32, photo: String, back: Int)] = [
-            (0xDAC4A2, "beispiel-strick", 0), (0x63704F, "beispiel-mantel", 3), (0xF60980, "beispiel-tuch", 5)
+            (0xDAC4A2, "beispiel-strick", 0), (0x636E50, "beispiel-mantel", 3), (0x5B7993, "beispiel-jeans", 4), (0xF60980, "beispiel-tuch", 5)
         ]
         for sample in samples {
             let item = CheckedItem(color: sample.color, thumbnail: picture(sample.photo)?.jpegData(compressionQuality: 0.85))

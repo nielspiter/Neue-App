@@ -80,17 +80,8 @@ enum HairHint: String, CaseIterable, Identifiable {
         case .lightBrown, .darkBrown: return 0
         }
     }
-    var swatch: UInt32 {
-        switch self {
-        case .ash: return 0xCDBFA6
-        case .golden: return 0xE1B866
-        case .lightBrown: return 0xA0785A
-        case .darkBrown: return 0x4E342E
-        case .black: return 0x1B1B1B
-        case .red: return 0xB5512B
-        case .grey: return 0xB8B8B8
-        }
-    }
+    /// Bild einer Strähne in dieser Farbe.
+    var picture: String { "straehne-\(rawValue)" }
 }
 
 enum DyedHint: String, CaseIterable, Identifiable {

@@ -37,6 +37,7 @@ light
 9-typ-fr -shotStage 2 -seedDemo YES -farbsaison.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 9-pruefen-fr -shotStage 2 -seedDemo YES -shotCheck photo -farbsaison.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 dark
+1-fragebogen-haar-dunkel -shotStage 0 -shotQuestion 1
 08-typ-dunkel -shotStage 2 -seedDemo YES
 9-pruefen-dunkel -shotStage 2 -seedDemo YES -shotCheck photo
 9-farben-dunkel -shotStage 2 -seedDemo YES -startTab palette

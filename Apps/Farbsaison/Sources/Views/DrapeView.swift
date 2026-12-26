@@ -90,6 +90,7 @@ struct DrapeView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Gemerkte Farben stehen bei der Anprobe vorn.
     @AppStorage(FavoriteColors.key) private var favorites = ""
     let type: SeasonType
@@ -144,7 +145,8 @@ struct DrapeView: View {
     /// Ohne Foto ist das Beispielbild kürzer, damit Satz und Knopf im ersten Bild stehen.
     private func stageHeight(_ proxy: GeometryProxy) -> CGFloat {
         let whole = proxy.size.height + proxy.safeAreaInsets.top
-        return photo == nil ? max(300, min(460, whole - 364)) : max(320, whole * 0.62)
+        if photo == nil, typeSize.isAccessibilitySize { return 340 }
+        return photo == nil ? max(340, min(460, whole - 364)) : max(320, whole * 0.62)
     }
 
     private func load() async {
@@ -324,8 +326,8 @@ struct DrapeView: View {
 
     private var choosePhoto: some View {
         VStack(spacing: 10) {
-            Text(T("next.drape.d")).bodyText().fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 6)
+            // Bei sehr großer Schrift zuerst die Knöpfe, damit keiner an der Menüleiste klebt.
+            if !typeSize.isAccessibilitySize { purpose.padding(.bottom, 6) }
             Button(LocalCamera.isAvailable ? T("drape.camera") : T("drape.pick")) {
                 if LocalCamera.isAvailable { showCamera = true } else { showPicker = true }
             }
@@ -333,10 +335,16 @@ struct DrapeView: View {
             if LocalCamera.isAvailable {
                 Button(T("drape.pick")) { showPicker = true }.linkText()
             }
+            if typeSize.isAccessibilitySize { purpose }
             Text(T("drape.local")).quietText(13).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, Ink.margin)
+    }
+
+    private var purpose: some View {
+        Text(T("next.drape.d")).bodyText().fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func choose(_ color: NamedColor) {

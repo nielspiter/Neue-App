@@ -101,7 +101,7 @@ struct StripName: View {
 }
 
 /// Das Markenzeichen: Alle Farben hängen als Stoffstreifen. Mit Namen liegen je drei übereinander, damit jeder Name waagrecht
-/// lesbar ist; auf „Typ“ sind vier Hauptfarben breit und die übrigen schmal; ohne Namen hängen sie nebeneinander. Ein verlängerter Streifen liegt auf einem Foto und heißt „passt“.
+/// lesbar ist; auf „Typ“ hängen sie in drei gleichen Reihen; ohne Namen hängen sie nebeneinander. Ein verlängerter Streifen liegt auf einem Foto und heißt „passt“.
 /// Antippen zeigt die Farbe bildschirmfüllend.
 struct StripRail: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -118,15 +118,15 @@ struct StripRail: View {
     var nameSize: CGFloat = 14
     /// Versatz der Enden, wenn mehrere Leisten nebeneinander hängen.
     var stagger = 0
-    /// Hauptfarben (Lage in `colors`): breit und mit Namen; die übrigen hängen schmal davor und heißen erst beim Antippen.
-    var main: [Int] = []
+    /// `true`: drei gleich hohe Reihen; lang ist nur, was in `drops` steht.
+    var isEven = false
     /// `true`: Die Streifen rollen beim Erscheinen nacheinander herab.
     var rolls = false
     var onTap: ((NamedColor) -> Void)? = nil
     @State private var isDown = false
 
     /// Bei sehr großer Schrift hängen die Namen in zwei breiten Bahnen, damit sie wirklich wachsen können.
-    private var isRoomy: Bool { typeSize.isAccessibilitySize && showsNames && wide == nil && main.isEmpty && drops.isEmpty && colors.count == 12 }
+    private var isRoomy: Bool { typeSize.isAccessibilitySize && showsNames && wide == nil && !isEven && drops.isEmpty && colors.count == 12 }
     private var hang: CGFloat { isRoomy ? max(height, 282) : height }
 
     private var isSettled: Bool { isDown || reduceMotion }
@@ -153,13 +153,8 @@ struct StripRail: View {
     }
 
     private func places(width: CGFloat) -> [Place] {
-        if !main.isEmpty {
-            return MainLayout(count: colors.count, width: width, height: height, main: main, drops: drops).pieces.map {
-                Place(x: $0.x, width: $0.width, length: shown($0.length), layer: -Double($0.depth))
-            }
-        }
         if showsNames, wide == nil {
-            return LayerLayout(count: colors.count, width: width, height: hang, drops: drops, stagger: stagger, perColumn: isRoomy ? 6 : 3).pieces.map {
+            return LayerLayout(count: colors.count, width: width, height: hang, drops: drops, stagger: stagger, perColumn: isRoomy ? 6 : 3, isEven: isEven).pieces.map {
                 Place(x: $0.x, width: $0.width, length: shown($0.length), layer: -Double($0.depth))
             }
         }
@@ -219,9 +214,9 @@ struct StripRail: View {
     private func face(_ color: NamedColor, index: Int, size: CGSize) -> some View {
         let isWide = index == wide
         return SwatchFace(color: color.hex)
-            .clothShadow(lies: isWide)
+            .clothShadow()
             .overlay(alignment: .bottomLeading) {
-                if showsNames, wide == nil || isWide, main.isEmpty || main.contains(index), isSettled || !rolls {
+                if showsNames, wide == nil || isWide, isSettled || !rolls {
                     StripName(text: color.name, size: isWide ? 19 : nameSize * min(max(growth, 1), isRoomy ? 1.7 : 1.25),
                               color: color.hex, width: size.width, lines: isRoomy ? 1 : 2)
                 }

@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 import UserNotifications
 
-/// Ergebnis des Selfies: das eigene Gesicht mit vier Farben des Typs als Tuch, darunter Name, Begründung und Stand.
+/// Ergebnis des Selfies: das eigene Gesicht zweimal, links mit einer passenden, rechts mit einer unpassenden Farbe, darunter Name, Begründung und Stand.
 /// Ein Knopf führt zur Palette. Wer scrollt, findet alle zwölf Farben, Merkmale, Nachbartyp, Berichtigen und Datenschutz.
 struct ReadingResultView: View {
     @Environment(\.modelContext) private var context
@@ -121,7 +121,7 @@ struct ReadingResultView: View {
     private var needsOneMoreDay: Bool { ColorInsights.needsOneMoreDay(readings) }
 
     private func top(size: CGSize) -> some View {
-        // Bei sehr großer Schrift stehen Bild und Name allein über dem Knopf (100 Punkte), der Text beginnt darunter.
+        // Bei sehr großer Schrift stehen Bild, Name und Begründung über dem Knopf (100 Punkte), alles Weitere beginnt darunter.
         let isLarge = typeSize.isAccessibilitySize
         let firstPage = size.height - (isLarge ? 100 : 76)
         return VStack(alignment: .leading, spacing: 0) {
@@ -133,11 +133,14 @@ struct ReadingResultView: View {
                     .lineLimit(isLarge ? 2 : 1)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 20)
+                if isLarge { Text(lead).bodyText().dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, 14) }
             }
             .frame(minHeight: isLarge ? firstPage : 0, alignment: .top)
             // Ohne eingerichtete Auswertung muss das Beispiel sofort als Beispiel erkennbar sein.
             if isDemo && !ScreenshotSupport.isShot { Text(T("reading.demo")).bodyText(weight: .medium).padding(.top, 14) }
-            Text(lead).bodyText().padding(.top, 14)
+            if !isLarge { Text(lead).bodyText().padding(.top, 14) }
+            // Steht das Urteil nicht auf dem Stoff, steht es hier.
+            Text(hasRoom(stageHeight(size)) ? type.facePair.text : "\(verdicts) \(type.facePair.text)").bodyText().padding(.top, 12)
             status.padding(.top, 8)
         }
         // Im ersten Bild endet alles vor dem Knopf; die zwölf Farben beginnen darunter, statt angeschnitten hervorzuschauen.
@@ -149,37 +152,53 @@ struct ReadingResultView: View {
         Text(needsOneMoreDay ? ColorInsights.shortStatus(readings) : ColorInsights.status(readings)).bodyText(Ink.quiet)
     }
 
-    // MARK: Gesicht mit vier Farben
+    // MARK: Dasselbe Gesicht mit passender und unpassender Farbe
 
-    /// Bei sehr großer Schrift so hoch, dass der Name in zwei Zeilen noch über den Knopf passt.
+    /// Bei sehr großer Schrift kürzer, damit Name und Begründung noch über den Knopf passen.
     private func stageHeight(_ size: CGSize) -> CGFloat {
-        typeSize.isAccessibilitySize ? max(180, size.height - 310) : min(440, max(240, size.height - 320))
+        typeSize.isAccessibilitySize ? max(180, size.height * 0.34) : min(400, max(240, size.height - 340))
     }
 
     /// Das eben gemachte Selfie; gespeichert wird es dadurch nicht. Nur im Bildschirmfoto das Beispielbild.
     private var portrait: UIImage? { isDemo && ScreenshotSupport.isShot ? nil : image }
 
     private func stage(_ size: CGSize) -> some View {
-        let colors = type.leadColors
-        let names = colors.map(\.name).joined(separator: ", ")
-        return DrapeStage(photo: portrait, face: face, size: size, color: type.signature, panels: colors.map(\.hex),
-                          label: "\(portrait == nil ? T("common.example") : T("reading.selfie")). \(names)")
+        let pair = type.facePair
+        let showsWord = hasRoom(size.height)
+        return FaceTwice(photo: portrait, face: face, colors: [pair.own.hex, pair.avoid.hex], size: size)
             .clipShape(SwatchShape())
-            .overlay(alignment: .bottomLeading) {
-                // Bei sehr großer Schrift stehen die Namen lesbar in der Liste darunter.
-                if !typeSize.isAccessibilitySize { panelNames(colors, width: size.width) }
+            .overlay(alignment: .bottom) {
+                HStack(spacing: 0) {
+                    clothName(pair.own, showsWord ? T("items.fit") : nil)
+                    clothName(pair.avoid, showsWord ? T("pair.avoid") : nil)
+                }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(portrait == nil ? T("common.example") : T("reading.selfie"))
+            .accessibilityValue(verdicts)
     }
 
-    private func panelNames(_ colors: [NamedColor], width: CGFloat) -> some View {
-        let panel = width / CGFloat(max(colors.count, 1))
-        return HStack(alignment: .bottom, spacing: 0) {
-            ForEach(colors) { color in
-                StripName(text: color.name, size: 15, color: color.hex, width: panel)
-                    .frame(width: panel, alignment: .leading)
-            }
+    /// Auf niedrigen Bildern reicht der Stoff nur für den Namen.
+    private func hasRoom(_ height: CGFloat) -> Bool { height >= 300 }
+
+    /// „Terrakotta: passt. Neonpink: lieber nicht.“
+    private var verdicts: String {
+        let pair = type.facePair
+        return "\(pair.own.name): \(T("items.fit")). \(pair.avoid.name): \(T("pair.avoid"))."
+    }
+
+    /// Farbname und Urteil auf dem Stoff.
+    private func clothName(_ color: NamedColor, _ word: String?) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(color.name).font(Face.fixed(isLarge ? 24 : 20, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+            if let word { Text(word).font(Face.fixed(17)).lineLimit(1).minimumScaleFactor(0.6) }
         }
-        .accessibilityHidden(true)
+        .foregroundStyle(Ink.on(color.hex))
+        .padding(.leading, 18)
+        .padding(.trailing, 8)
+        .padding(.bottom, word == nil ? 11 : 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var allColors: some View {

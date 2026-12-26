@@ -498,7 +498,7 @@
 "test.tap" = "Tap the side that suits you better.";
 "test.tip" = "Look at eyes, shadows and skin tone, not at your favourite colour.";
 "test.cloth" = "Drape %d";
-"test.choose" = "This drape";
+"test.choose" = "This colour";
 "test.same" = "No difference";
 "test.back" = "Back one pair";
 "test.result.one" = "Your eye says: %@";
@@ -543,3 +543,9 @@
 "c.deep_winter.word" = "Deep";
 "c.cool_winter.word" = "Cool";
 "c.bright_winter.word" = "Bright";
+"pair.one" = "The colour on the right is %1$@ than on the left.";
+"pair.two" = "The colour on the right is %1$@ and %2$@ than on the left.";
+"pair.avoid" = "better not";
+"near.very" = "Very close to %@.";
+"near.bit" = "Slightly %1$@ than %2$@.";
+"check.tag" = "measured";

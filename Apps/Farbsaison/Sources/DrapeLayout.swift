@@ -48,10 +48,11 @@ struct DrapeLayout: Equatable {
 
     /// Ein mitgeliefertes Bild: Es füllt die Fläche auch unten, denn sein Tuch endet am Bildrand.
     static func sample(_ person: SamplePerson, view: CGSize) -> DrapeLayout {
-        DrapeLayout(image: SamplePerson.imageSize, view: view, face: person.face, fillsBottom: true)
+        DrapeLayout(image: SamplePerson.imageSize, view: view, face: person.face, collar: person.collar)
     }
 
-    init(image: CGSize, view: CGSize, face: FaceSpot?, fillsBottom: Bool = false) {
+    /// `collar`: nur bei mitgelieferten Bildern, Mitte des Halsausschnitts als Anteil der Bildhöhe.
+    init(image: CGSize, view: CGSize, face: FaceSpot?, collar: CGFloat? = nil) {
         guard image.width > 0, image.height > 0, view.width > 0, view.height > 0 else {
             imageFrame = CGRect(origin: .zero, size: view)
             clothTop = view.height * Self.fallbackTop
@@ -70,8 +71,12 @@ struct DrapeLayout: Equatable {
         let scale = min(max(wanted, fill), fill * 3)
         let size = CGSize(width: image.width * scale, height: image.height * scale)
         let x = min(0, max(view.width - size.width, view.width / 2 - face.chin.x * size.width))
-        let highest = fillsBottom ? view.height - size.height : -CGFloat.infinity
-        let y = min(0, max(highest, view.height * 0.66 - face.chin.y * size.height))
+        var y = view.height * 0.66 - face.chin.y * size.height
+        if let collar {
+            // Unter dem Halsausschnitt bleibt genug Stoff zu sehen, und das Bild füllt die Fläche bis unten.
+            y = max(view.height - size.height, min(y, view.height * 0.83 - collar * size.height))
+        }
+        y = min(0, y)
         imageFrame = CGRect(x: x, y: y, width: size.width, height: size.height)
         clothTop = y + face.chin.y * size.height + view.height * 0.015
         clothCenter = (x + face.chin.x * size.width) / view.width

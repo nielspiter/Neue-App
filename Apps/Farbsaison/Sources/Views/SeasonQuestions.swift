@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Fragebogen: Jede Frage zeigt der Kern (samt Altersgrenze), nur die Haarfrage ist eine eigene Seite mit gezeichneten Strähnen.
+/// Fragebogen: Jede Frage zeigt der Kern (samt Altersgrenze), nur die Haarfrage ist eine eigene Seite mit echten Strähnen im Bild.
 /// Kopfzeile mit „Zurück“ und Fortschritt liegt für alle Fragen gleich darüber.
 struct SeasonQuestions: View {
     static let indexKey = "farbsaison.question"
@@ -114,7 +114,7 @@ struct SeasonQuestions: View {
     }
 }
 
-/// Natürliche Haarfarbe: jede Antwort mit einer gezeichneten Strähne in ihrer Farbe.
+/// Natürliche Haarfarbe: jede Antwort mit dem Bild einer Strähne in ihrer Farbe.
 struct HairQuestion: View {
     let title: String
     let subtitle: String
@@ -156,7 +156,7 @@ struct HairQuestion: View {
                 .fixedSize(horizontal: false, vertical: true)
             if isOn { Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(Ink.text).accessibilityHidden(true) }
             Spacer(minLength: 8)
-            HairLock(color: hair.swatch, isMixed: hair == .grey).frame(width: 164, height: 46)
+            HairLock(hair: hair).padding(.trailing, -Ink.margin)
         }
         .frame(minHeight: 68)
         .contentShape(Rectangle())
@@ -164,60 +164,24 @@ struct HairQuestion: View {
     }
 }
 
-/// Eine liegende Strähne: viele feine Haare, links gebündelt, rechts in eine Spitze auslaufend.
+/// Eine liegende Strähne (Beispielbild, `QUELLEN.md`): Sie läuft rechts aus dem Bild und links weich aus.
 struct HairLock: View {
-    let color: UInt32
-    /// Graues Haar: weiße und dunklere Haare gemischt.
-    var isMixed = false
+    @Environment(\.colorScheme) private var scheme
+    let hair: HairHint
+
+    static let height: CGFloat = 56
 
     var body: some View {
-        Canvas { context, size in
-            context.fill(Self.lock(size), with: .color(Color(hex: color)))
-            for index in 0...22 {
-                let share = CGFloat(index) / 22
-                let isLight = index % (isMixed ? 2 : 4) == 1
-                let dark = ColorMath.luminance(color) < 0.2 ? 0.45 : [0.12, 0.24, 0.17][index % 3]
-                let line = Self.hair(share, size)
-                context.stroke(line, with: .color(isLight ? .white.opacity(isMixed ? 0.75 : 0.32) : .black.opacity(dark)),
-                               style: StrokeStyle(lineWidth: isLight ? 1.1 : 0.9, lineCap: .round))
+        Image(hair.picture)
+            .resizable()
+            .scaledToFill()
+            .frame(width: 122, height: Self.height, alignment: .trailing)
+            .clipped()
+            .mask {
+                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.34)], startPoint: .leading, endPoint: .trailing)
             }
-            // Zwei einzelne Haare lösen sich, sonst wirkte die Strähne wie ein Band.
-            for share in [CGFloat(-0.16), CGFloat(1.14)] {
-                context.stroke(Self.hair(share, size), with: .color(Color(hex: color)), style: StrokeStyle(lineWidth: 1.1, lineCap: .round))
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    /// Ein Haar an der Stelle `share` (0 = oben, 1 = unten) der Strähne.
-    private static func curve(_ share: CGFloat, _ size: CGSize) -> [CGPoint] {
-        let w = size.width
-        let h = size.height
-        return [
-            CGPoint(x: 0, y: h * (0.26 + 0.34 * share)),
-            CGPoint(x: w * 0.30, y: h * (-0.10 + 0.62 * share)),
-            CGPoint(x: w * 0.58, y: h * (0.52 + 0.62 * share)),
-            CGPoint(x: w * (0.99 - 0.05 * abs(share - 0.4)), y: h * (0.40 + 0.10 * share))
-        ]
-    }
-
-    private static func hair(_ share: CGFloat, _ size: CGSize) -> Path {
-        let points = curve(share, size)
-        var path = Path()
-        path.move(to: points[0])
-        path.addCurve(to: points[3], control1: points[1], control2: points[2])
-        return path
-    }
-
-    private static func lock(_ size: CGSize) -> Path {
-        let top = curve(0, size)
-        let bottom = curve(1, size)
-        var path = Path()
-        path.move(to: top[0])
-        path.addCurve(to: top[3], control1: top[1], control2: top[2])
-        path.addLine(to: bottom[3])
-        path.addCurve(to: bottom[0], control1: bottom[2], control2: bottom[1])
-        path.closeSubpath()
-        return path
+            // Schwarzes und dunkles Haar bleibt auch auf dunklem Grund zu erkennen.
+            .shadow(color: .white.opacity(scheme == .dark ? 0.45 : 0), radius: 1.5)
+            .accessibilityHidden(true)
     }
 }

@@ -16,7 +16,7 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 | Gratis | 3 Selfie-Auswertungen; Typ, Palette, Tücher-Probe, Verlauf und Farbpass bleiben immer frei; abgelehnte Fotos zählen nicht |
 | Aufbau | Eigene Hülle: vier Reiter mit Zeichen und Wort, Kamera nur als Knopf im Inhalt; Begrüßung → Fragebogen (Kern, Haarfrage eigene Seite mit Strähnen, `Views/SeasonQuestions.swift`) → erste Richtung → App; eigene Bezahlseite, eigene Seite „Ich“ |
 | Menü | Typ · Farben · Anprobe · Ich (Verlauf, gemerkte Teile, Sprache und Abo unter „Ich“) |
-| Markenzeichen | Zwölf hängende Stoffstreifen mit Zickzackrand, je drei übereinander, Name waagrecht auf dem Ende (`Views/StripRail.swift`); der passende wird länger und liegt auf dem Foto. Tuch mit Falten (`Views/ClothView.swift`), vier Streifen im App-Symbol (`icon_motif.py`). Regeln: `LEITBILD.md` |
+| Markenzeichen | Zwölf hängende Stoffstreifen mit Zickzackrand, je drei übereinander (auf „Typ“ drei gleiche Reihen), Name waagrecht auf dem Ende (`Views/StripRail.swift`); der passende wird länger und liegt auf dem Foto. Tuch mit Falten (`Views/ClothView.swift`), vier Streifen im App-Symbol (`icon_motif.py`). Regeln: `LEITBILD.md` |
 | Schrift | Bricolage Grotesque (OFL, `Resources/Fonts`), auch auf den Seiten des Kerns |
 | Farben | Bedienung farblos (Weiß, `#F4F5F7`, Schrift `#16161A`, Linie `#E3E5E9`); Farbe nur aus den Paletten |
 | Sprachen | de, en, fr, es, it, pt, nl, pl; in der App wählbar |
@@ -47,7 +47,7 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 - **Gesicht nur für die Analyse:** Das Selfie wird nicht gespeichert, nur das Ergebnis; Ausnahme nur auf
   ausdrücklichen Wunsch für die Tücher-Probe, dann nur lokal. Die KI-Anweisung verbietet Identifizierung und jede
   Aussage zu Alter, Herkunft, Aussehen oder Körper, und sie nennt keine Prozentwerte.
-- Beispielmenschen: Ohne eigenes Foto zeigen Anprobe und Tücher-Test ein mit KI erzeugtes Gesicht mit dem Schild „Beispielbild“ (`Views/SampleFace.swift`); das Tuch wird über Umriss- und Faltenbild eingefärbt, das Gesicht bleibt unverändert. Die Begrüßung zeigt vier Menschen mit verschiedener Haut. Beispiel-Nutzerin ist Person 1: Sanfter Herbst. Im Ergebnis liegt ein Tuch aus vier Farben des Typs (`leadColors`) unter dem eigenen Selfie, alle zwölf folgen darunter. Bildquellen: `QUELLEN.md`.
+- Beispielmenschen: Ohne eigenes Foto zeigen Anprobe und Tücher-Test ein mit KI erzeugtes Gesicht mit dem Schild „Beispielbild“ (`Views/SampleFace.swift`); der Strickpullover wird über Umriss- und Faltenbild eingefärbt, das Gesicht bleibt unverändert. Die Begrüßung zeigt vier Menschen mit verschiedener Haut. Beispiel-Nutzerin ist Person 1: Sanfter Herbst. Im Ergebnis steht das eigene Selfie zweimal, links mit einer Farbe des Typs, rechts mit einer Meide-Farbe derselben Familie (`facePair`); ein gerechneter Satz nennt den Unterschied, alle zwölf Farben folgen darunter. Bildquellen: `QUELLEN.md`.
 - Bewusst nicht gebaut: Live-Tücher im Kamerabild, Anprobe von Make-up und Haar, Kaufraster.
 
 ## Datenblatt (alles, was das Gerät verlässt)

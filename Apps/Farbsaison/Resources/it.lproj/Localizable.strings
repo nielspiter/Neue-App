@@ -498,7 +498,7 @@
 "test.tap" = "Tocca il lato che ti sta meglio.";
 "test.tip" = "Guarda occhi, ombre e incarnato, non il tuo colore preferito.";
 "test.cloth" = "Drappo %d";
-"test.choose" = "Questo drappo";
+"test.choose" = "Questo colore";
 "test.same" = "Nessuna differenza";
 "test.back" = "Coppia precedente";
 "test.result.one" = "Il tuo occhio dice: %@";
@@ -543,3 +543,9 @@
 "c.deep_winter.word" = "Profondo";
 "c.cool_winter.word" = "Freddo";
 "c.bright_winter.word" = "Brillante";
+"pair.one" = "A destra il colore è %1$@ che a sinistra.";
+"pair.two" = "A destra il colore è %1$@ e %2$@ che a sinistra.";
+"pair.avoid" = "meglio di no";
+"near.very" = "Molto vicino a %@.";
+"near.bit" = "Un po’ %1$@ di %2$@.";
+"check.tag" = "misurato";

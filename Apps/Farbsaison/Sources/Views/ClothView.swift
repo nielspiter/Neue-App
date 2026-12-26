@@ -66,8 +66,6 @@ struct DrapeStage: View {
     let size: CGSize
     let color: UInt32
     var other: UInt32? = nil
-    /// Mehrere Farben nebeneinander auf einem Tuch; ersetzt `color` und `other`.
-    var panels: [UInt32] = []
     /// Abstand des Schilds „Beispielbild“ von oben; `nil`, wenn es schon daneben steht.
     var tagTop: CGFloat? = 14
     let label: String
@@ -97,7 +95,6 @@ struct DrapeStage: View {
 
     /// Farben auf dem Tuch, von links nach rechts.
     private var cloths: [UInt32] {
-        if !panels.isEmpty { return panels }
         if let other { return [other, color] }
         return [color]
     }
@@ -118,5 +115,25 @@ struct DrapeStage: View {
         .compositingGroup()
         .shadow(color: .black.opacity(0.22), radius: 7, y: -1)
         .animation(.easeInOut(duration: 0.2), value: cloths)
+    }
+}
+
+/// Zweimal dasselbe Gesicht, jedes mit einer anderen Farbe: Nur der Stoff unterscheidet sich, das Gesicht nie.
+struct FaceTwice: View {
+    let photo: UIImage?
+    let face: FaceSpot?
+    let colors: [UInt32]
+    let size: CGSize
+    var gap: CGFloat = 2
+    var tagTop: CGFloat = 14
+
+    var body: some View {
+        let half = CGSize(width: max(1, (size.width - gap) / 2), height: size.height)
+        HStack(spacing: gap) {
+            ForEach(Array(colors.prefix(2).enumerated()), id: \.offset) { index, color in
+                DrapeStage(photo: photo, face: face, size: half, color: color, tagTop: index == 0 ? tagTop : nil, label: "")
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

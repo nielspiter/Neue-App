@@ -498,7 +498,7 @@
 "test.tap" = "Dotknij strony, w której ci lepiej.";
 "test.tip" = "Patrz na oczy, cienie i odcień skóry, nie na ulubiony kolor.";
 "test.cloth" = "Chusta %d";
-"test.choose" = "Ta chusta";
+"test.choose" = "Ten kolor";
 "test.same" = "Bez różnicy";
 "test.back" = "Poprzednia para";
 "test.result.one" = "Twoje oko mówi: %@";
@@ -543,3 +543,9 @@
 "c.deep_winter.word" = "Głęboka";
 "c.cool_winter.word" = "Chłodna";
 "c.bright_winter.word" = "Czysta";
+"pair.one" = "Po prawej kolor jest %1$@ niż po lewej.";
+"pair.two" = "Po prawej kolor jest %1$@ i %2$@ niż po lewej.";
+"pair.avoid" = "lepiej nie";
+"near.very" = "Bardzo blisko: %@.";
+"near.bit" = "Nieco %1$@ niż %2$@.";
+"check.tag" = "zmierzony";

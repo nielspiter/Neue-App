@@ -1,14 +1,16 @@
 # Leitbild Farbsaison
 
-**Leitidee: Der Streifen liegt auf dem Stoff.** Zwölf Stoffstreifen, die eigene Palette. Auf „Typ“ hängen vier Hauptfarben
-breit und mit Namen, die acht übrigen schmal davor und heißen erst beim Antippen; sonst hängen sie in vier Bahnen zu je drei Lagen,
-jeder Name waagrecht auf dem Streifenende. Passt ein
-Teil, wird sein Streifen länger und liegt auf dem Foto.
+**Leitidee: Der Streifen liegt auf dem Stoff.** Zwölf Stoffstreifen, die eigene Palette. Auf „Typ“ hängen alle zwölf mit Namen in
+drei gleichen Reihen; lang ist nur ein Streifen, der zu einem gemerkten Teil führt. Sonst hängen sie in vier Bahnen zu je drei Lagen,
+jeder Name waagrecht auf dem Streifenende. Die App zeigt den Unterschied, statt ihn nur zu behaupten: dasselbe Gesicht mit einer
+passenden und einer unpassenden Farbe, gemessene und eigene Farbe Stoff an Stoff.
 
 **Eine Bedeutung je Zeichen**
 - Streifen = eine Farbe; auf Begrüßung, „Ich“ und Bezahlseite steht er für einen Farbtyp.
-- Verlängerter Streifen auf dem Foto = passt. Lücke dazwischen = knapp daneben. Kein breiter Streifen = weit weg.
-- Tuch um Hals und Schultern = so wirkt die Farbe am Gesicht. Im Tücher-Test steht dasselbe Gesicht zweimal nebeneinander; angetippt wird das Bild. Strähne = Haarfarbe.
+- Verlängerter Streifen auf dem Foto eines Teils = passt. Lücke dazwischen = knapp daneben.
+- Beim Prüfen hängt an der nächsten eigenen Farbe direkt die gemessene. Neben dem Messkreis = passt, darüber = passt nicht.
+- Zwei Gesichter im Ergebnis: links steht dir, rechts lieber nicht. Nur der Stoff unterscheidet sich, das Gesicht nie.
+- Pullover oder Tuch unter dem Gesicht = so wirkt die Farbe am Gesicht. Im Tücher-Test steht dasselbe Gesicht zweimal nebeneinander; angetippt wird das Bild. Strähne = Haarfarbe.
 - Kreis im Foto = gemessene Stelle. Graues Feld „Noch offen“ = ein weiteres Selfie.
 - Streifenende in der Menüleiste = offener Reiter.
 

@@ -33,7 +33,7 @@ struct DrapeTestView: View {
         }
         .inkGround()
         .overlay(alignment: .topTrailing) {
-            CloseButton {
+            CloseButton(disc: Ink.second) {
                 onFinish(newPhoto)
                 dismiss()
             }
@@ -63,7 +63,7 @@ struct DrapeTestView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 GeometryReader { proxy in
-                    faces(DrapeTest.pairs[3], size: CGSize(width: proxy.size.width, height: 240), gap: 8, tagTop: 12)
+                    FaceTwice(photo: photo, face: face, colors: DrapeTest.pairs[3].cloths, size: CGSize(width: proxy.size.width, height: 240), tagTop: 12)
                 }
                 .frame(height: 240)
                 .clipShape(SwatchShape())
@@ -110,8 +110,10 @@ struct DrapeTestView: View {
         GeometryReader { proxy in
             let whole = proxy.size.height + proxy.safeAreaInsets.top
             ScrollView {
-                VStack(spacing: 0) {
-                    stage(pair, size: CGSize(width: proxy.size.width, height: max(320, whole * 0.6)))
+                VStack(alignment: .leading, spacing: 0) {
+                    // Eigene Zeile über den Gesichtern: Stand, Kreuz und Schild stehen sich nicht im Weg.
+                    progress.frame(height: 44).padding(.bottom, Self.headerHeight - 44)
+                    stage(pair, size: CGSize(width: proxy.size.width, height: max(300, whole * 0.6 - Self.headerHeight)))
                     VStack(alignment: .leading, spacing: 8) {
                         Text(T("test.question")).sectionText().fixedSize(horizontal: false, vertical: true)
                         Text(T("test.tap")).bodyText(Ink.quiet).fixedSize(horizontal: false, vertical: true)
@@ -126,24 +128,13 @@ struct DrapeTestView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .overlay(alignment: .topLeading) { progress }
     }
 
-    /// Zweimal dasselbe Gesicht, jedes mit einem der beiden Tücher.
-    private func faces(_ pair: ClothPair, size: CGSize, gap: CGFloat, tagTop: CGFloat) -> some View {
-        let cloths = pair.cloths
-        let half = CGSize(width: max(1, (size.width - gap) / 2), height: size.height)
-        return HStack(spacing: gap) {
-            ForEach(0..<2, id: \.self) { index in
-                DrapeStage(photo: photo, face: face, size: half, color: cloths[index], tagTop: index == 0 ? tagTop : nil, label: "")
-            }
-        }
-    }
+    private static let headerHeight: CGFloat = 54
 
     /// Jedes der beiden Gesichter ist ein Knopf.
     private func stage(_ pair: ClothPair, size: CGSize) -> some View {
-        faces(pair, size: size, gap: 2, tagTop: 48)
-            .accessibilityHidden(true)
+        FaceTwice(photo: photo, face: face, colors: pair.cloths, size: size)
             .overlay {
                 HStack(spacing: 2) {
                     ForEach(0..<2, id: \.self) { side($0) }
@@ -176,7 +167,7 @@ struct DrapeTestView: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    /// Zurück und Stand auf einem hellen Schild, damit beides auf jedem Foto lesbar ist.
+    /// Zurück und Stand.
     private var progress: some View {
         HStack(spacing: 6) {
             if test.index > 0 {
@@ -184,7 +175,7 @@ struct DrapeTestView: View {
                     Haptics.tick()
                     test.back()
                 } label: {
-                    Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold)).frame(width: 32, height: 44)
+                    Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold)).frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(T("test.back"))
             }
@@ -192,11 +183,7 @@ struct DrapeTestView: View {
         }
         .font(Face.font(15, .medium, relativeTo: .subheadline))
         .foregroundStyle(Ink.text)
-        .padding(.leading, test.index > 0 ? 4 : 14)
-        .padding(.trailing, 14)
-        .frame(minHeight: 36)
-        .background(Ink.ground.opacity(0.92), in: Capsule())
-        .padding(.leading, Ink.margin - 6)
+        .padding(.leading, test.index > 0 ? Ink.margin - 14 : Ink.margin)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 

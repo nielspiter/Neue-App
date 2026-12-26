@@ -34,22 +34,6 @@ enum PinnedItems {
         return [first, second].compactMap { $0 }.sorted { $0.strip < $1.strip }
     }
 
-    /// Die vier Hauptfarben der Seite „Typ“, zwei je Hälfte der Leiste: zuerst Farben, an denen ein Foto liegt, dann die
-    /// kennzeichnenden Farben des Typs, die kräftigste zuerst. Zwei je Hälfte, damit jedes Foto unter seinem Streifen bleibt.
-    static func mainStrips(_ type: SeasonType, pinned: [Int]) -> [Int] {
-        let order = type.railOrder
-        let lead = type.leadColors
-        let ranked = order.indices.sorted { first, second in
-            let a = lead.contains(order[first]), b = lead.contains(order[second])
-            return a == b ? ColorMath.lab(order[first].hex).chroma > ColorMath.lab(order[second].hex).chroma : a
-        }
-        let wishes = pinned + ranked.filter { !pinned.contains($0) }
-        let half = order.count / 2
-        let left = wishes.filter { $0 < half }.prefix(2)
-        let right = wishes.filter { $0 >= half }.prefix(2)
-        return (left + right).sorted()
-    }
-
     /// Das neueste Teil, das nah an einer Meide-Farbe liegt, mit der Lage dieser Farbe.
     static func nearAvoided(_ items: [CheckedItem], type: SeasonType) -> (item: CheckedItem, color: NamedColor, index: Int)? {
         for item in items {

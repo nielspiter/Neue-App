@@ -91,7 +91,7 @@ struct ColorCheckView: View {
         let verdict = ColorVerdict(color, for: type)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                stage(image, verdict: verdict, size: CGSize(width: size.width, height: min(425, max(260, size.height - 293))))
+                stage(image, verdict: verdict, size: CGSize(width: size.width, height: min(425, max(260, size.height - 322))))
                 VStack(alignment: .leading, spacing: 8) {
                     if picksWhite {
                         Text(whiteFailed ? T("check.white.failed") : T("check.white.tap")).bodyText(weight: .medium)
@@ -121,24 +121,35 @@ struct ColorCheckView: View {
     /// Worin sich die Farbe unterscheidet und was das heißt.
     @ViewBuilder
     private func findings(_ verdict: ColorVerdict) -> some View {
-        if verdict.stage != .near { Text(verdict.differenceText ?? T("check.yours", verdict.nearest.name)).bodyText() }
+        if verdict.stage == .near {
+            Text(verdict.closeText).bodyText()
+        } else {
+            Text(verdict.differenceText ?? T("check.yours", verdict.nearest.name)).bodyText()
+        }
         if let avoid = verdict.avoid { Text(T("check.avoid", avoid.name)).bodyText() }
         if verdict.stage != .near { Text(T("check.away")).bodyText(Ink.quiet) }
         if sample?.isMixed == true { Text(T("check.pattern")).bodyText() }
     }
 
-    /// Das Foto unter der eigenen Leiste. Passt die Farbe, liegt ihr Streifen neben dem Messkreis auf dem Stoff.
+    /// Das Foto unter der eigenen Leiste. Die nächste eigene Farbe hängt herab, direkt an ihr die gemessene: Stoff an Stoff sieht man,
+    /// wie nah sie sich sind. Passt die Farbe, liegen beide neben dem Messkreis auf dem Stoff.
     private func stage(_ image: UIImage, verdict: ColorVerdict, size: CGSize) -> some View {
         let colors = type.railOrder
-        let index = verdict.stage == .far ? nil : colors.firstIndex(of: verdict.nearest)
+        let index = colors.firstIndex(of: verdict.nearest)
         let frames = RailLayout(count: colors.count, width: size.width, wide: index, wideWidth: Self.stripWidth).frames
         let strip = index.flatMap { frames.indices.contains($0) ? frames[$0] : nil }
         let area = CGSize(width: size.width, height: size.height - Self.photoTop)
         let layout = CheckLayout(image: image.size, view: area, spot: spot, strip: strip)
+        let whole = length(verdict, layout: layout, height: size.height)
+        let tail: CGFloat = whole >= 220 ? 88 : 58
         return ZStack(alignment: .topLeading) {
             photo(image, layout: layout, area: area, color: verdict.color).offset(y: Self.photoTop)
-            StripRail(colors: colors, height: Self.railHeight, drops: drops(index, verdict: verdict, layout: layout, height: size.height),
-                      wide: index, wideWidth: Self.stripWidth, showsNames: index != nil) { shown = $0 }
+            if let strip {
+                MeasuredStrip(color: verdict.color, width: strip.upperBound - strip.lowerBound, start: Self.railHeight, length: whole)
+                    .offset(x: strip.lowerBound)
+            }
+            StripRail(colors: colors, height: Self.railHeight, drops: index.map { [$0: whole - tail] } ?? [:],
+                      wide: index, wideWidth: Self.stripWidth) { shown = $0 }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .clipped()
@@ -151,11 +162,10 @@ struct ColorCheckView: View {
     /// Das Foto beginnt knapp unter der Oberkante der Leiste, damit unter den Zacken keine Lücke bleibt.
     private static let photoTop: CGFloat = 30
 
-    /// Passt: bis über die Mitte des Fotos. Knapp daneben: Der Streifen endet über dem Kreis und erreicht den Stoff nicht.
-    private func drops(_ index: Int?, verdict: ColorVerdict, layout: CheckLayout, height: CGFloat) -> [Int: CGFloat] {
-        guard let index else { return [:] }
-        if verdict.stage == .near { return [index: min(300, height * 0.66)] }
-        return [index: min(300, max(120, layout.spot.y + Self.photoTop - 39))]
+    /// Länge beider Streifen zusammen. Passt: bis über die Mitte des Fotos. Sonst enden sie über dem Kreis und erreichen die Stelle nicht.
+    private func length(_ verdict: ColorVerdict, layout: CheckLayout, height: CGFloat) -> CGFloat {
+        if verdict.stage == .near { return min(300, height * 0.7) }
+        return min(300, max(120, layout.spot.y + Self.photoTop - 39))
     }
 
     private func photo(_ image: UIImage, layout: CheckLayout, area: CGSize, color: UInt32) -> some View {
@@ -243,6 +253,31 @@ struct ColorCheckView: View {
         try? context.save()
         saved = true
         Haptics.success()
+    }
+}
+
+/// Die gemessene Farbe als Stoff: Sie hängt hinter dem eigenen Streifen und schaut unten hervor, ohne Fuge und ohne Schatten dazwischen.
+private struct MeasuredStrip: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let color: UInt32
+    let width: CGFloat
+    /// Länge vor dem Fallen: hinter der Leiste.
+    let start: CGFloat
+    let length: CGFloat
+    @State private var isDown = false
+
+    var body: some View {
+        SwatchFace(color: color)
+            .clothShadow(lies: true)
+            .overlay(alignment: .bottomLeading) {
+                StripName(text: T("check.tag"), size: 15, color: color, width: width, lines: 1)
+            }
+            .frame(width: width, height: isDown || reduceMotion ? length : start)
+            // Fällt zusammen mit dem eigenen Streifen (`StripRail`).
+            .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.8).delay(0.25), value: isDown)
+            .onAppear { isDown = true }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Vier Beispielmenschen (mit KI erzeugt, es gibt sie nicht; siehe QUELLEN.md). Jedes Bild zeigt dasselbe Gesicht mit einem Tuch,
+/// Vier Beispielmenschen (mit KI erzeugt, es gibt sie nicht; siehe QUELLEN.md). Jedes Bild zeigt dasselbe Gesicht mit einem Strickpullover oder Tuch,
 /// dessen Umriss und Falten eigene Bilder sind: So bekommt das Tuch jede Farbe, das Gesicht bleibt unverändert.
 enum SamplePerson: Int, CaseIterable, Identifiable {
     case one = 1, two, three, four
@@ -28,7 +28,7 @@ enum SamplePerson: Int, CaseIterable, Identifiable {
     /// Mitte des Halsausschnitts, Anteil der Bildhöhe: Darunter ist in der Bildmitte nur noch Tuch.
     var collar: CGFloat {
         switch self {
-        case .one: return 0.699
+        case .one: return 0.773
         case .two: return 0.701
         case .three: return 0.694
         case .four: return 0.754
