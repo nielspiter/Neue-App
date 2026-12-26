@@ -101,7 +101,6 @@
 "history.mean" = "média %@";
 "history.meanof" = "Média de %d";
 "history.none" = "A partir da primeira medição, verá aqui cada dia com os seus valores.";
-"history.note" = "Cada número é a média dessa parte do dia.";
 "history.nothing" = "sem medição";
 "history.open" = "Mostra todas as medições deste dia";
 "history.single" = "%1$d de %2$d no objetivo";
@@ -206,8 +205,8 @@
 "report.avg.all" = "Média";
 "report.avg.evening" = "Média da noite";
 "report.avg.morning" = "Média da manhã";
-"report.chart.goal" = "Cada traço é a média de um momento do dia. Zonas sombreadas: o objetivo, %@. A tabela indica cada medição.";
-"report.chart.span" = "Cada traço é a média de um momento do dia, do valor inferior ao superior em mmHg. A tabela indica cada medição.";
+"report.chart.goal" = "Cada ponto é a média de um momento do dia. Abaixo da linha significa dentro do objetivo, %@. A tabela indica cada medição.";
+"report.chart.span" = "Cada ponto é a média de um momento do dia, valores superior e inferior separados, em mmHg. A tabela indica cada medição.";
 "report.chart.title" = "Valor superior e inferior · mmHg";
 "report.col.bp" = "Tensão arterial";
 "report.col.date" = "Data";
@@ -312,7 +311,8 @@
 "week.days.morning.one" = "%1$d de %2$d manhã no objetivo";
 "week.days.evening.one" = "%1$d de %2$d noite no objetivo";
 "guide.images" = "Imagens de exemplo, criadas com IA.";
-"posture.arm" = "Braço à altura do coração";
+"posture.arm" = "Braço apoiado na mesa";
 "posture.back" = "Costas apoiadas";
 "posture.cuff" = "Braçadeira dois dedos acima da dobra do cotovelo";
 "posture.feet" = "Pés no chão";
+"posture.heart" = "Braçadeira à altura do coração, dois dedos acima da dobra do cotovelo";

@@ -101,7 +101,6 @@
 "history.mean" = "average %@";
 "history.meanof" = "Average of %d";
 "history.none" = "From your first reading on, every day appears here with its values.";
-"history.note" = "Each number is the average for that time of day.";
 "history.nothing" = "no reading";
 "history.open" = "Shows every reading of this day";
 "history.single" = "%1$d of %2$d in target";
@@ -206,8 +205,8 @@
 "report.avg.all" = "Average";
 "report.avg.evening" = "Evening average";
 "report.avg.morning" = "Morning average";
-"report.chart.goal" = "Each stroke is the average for one time of day. Shaded areas: the target, %@. The table lists every single reading.";
-"report.chart.span" = "Each stroke is the average for one time of day, from the lower to the upper value in mmHg. The table lists every single reading.";
+"report.chart.goal" = "Each dot is the average for one time of day. Below the line means on target, %@. The table lists every single reading.";
+"report.chart.span" = "Each dot is the average for one time of day, upper and lower value shown separately, in mmHg. The table lists every single reading.";
 "report.chart.title" = "Upper and lower value · mmHg";
 "report.col.bp" = "Blood pressure";
 "report.col.date" = "Date";
@@ -312,7 +311,8 @@
 "week.days.morning.one" = "%1$d of %2$d morning in target";
 "week.days.evening.one" = "%1$d of %2$d evening in target";
 "guide.images" = "Example images, made with AI.";
-"posture.arm" = "Arm at heart level";
+"posture.arm" = "Arm resting on the table";
 "posture.back" = "Back supported";
 "posture.cuff" = "Cuff two fingers above the elbow crease";
 "posture.feet" = "Feet flat";
+"posture.heart" = "Cuff at heart level, two fingers above the elbow crease";

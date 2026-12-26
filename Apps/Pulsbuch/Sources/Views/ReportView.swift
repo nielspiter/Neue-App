@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 import PDFKit
 
-/// Bericht: oben die Mittel morgens und abends, zugleich der Umschalter für das eine Diagramm darunter mit einem Strich je Tag. Davor steht,
-/// an wie vielen Tagen das Mittel im Ziel lag. Dann eine Zeile zum Vergleich mit dem Zeitraum davor (Premium). Der eine Knopf öffnet das PDF mit beiden Diagrammen; Name, Tabelle und Teilen stehen dort. Das PDF ist für jeden Zeitraum gratis.
+/// Bericht: oben die Mittel morgens und abends, zugleich der Umschalter. Darunter groß, an wie vielen Tagen das Mittel im Ziel lag, und das Diagramm dazu:
+/// oberer und unterer Wert in zwei Spuren, je Tag ein Punkt. Dann eine Zeile zum Vergleich mit dem Zeitraum davor (Premium). Der eine Knopf öffnet das PDF mit beiden Diagrammen; Name, Tabelle und Teilen stehen dort. Das PDF ist für jeden Zeitraum gratis.
 struct ReportView: View {
     let readings: [Reading]
     @Environment(CoreServices.self) private var core
@@ -30,7 +30,7 @@ struct ReportView: View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         return VStack(spacing: 0) {
             PageHead(title: T("tab.report")) { EmptyView() }
-            FittingPage(sizes: isLarge ? [170] : [214, 164, 114]) { height in
+            FittingPage(sizes: isLarge ? [76] : [88, 64, 40]) { height in
                 VStack(alignment: .leading, spacing: 20) {
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
                     if values.isEmpty {
@@ -92,7 +92,7 @@ struct ReportView: View {
 
     private func empty(isFirst: Bool) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            if isFirst { WeekStrokes(days: Insights.firstWeek(), height: 48).accessibilityHidden(true) }
+            if isFirst { WeekTracks(days: Insights.firstWeek(), height: 56).accessibilityHidden(true) }
             Text(isFirst ? T("report.none") : T("history.empty.message"))
                 .font(Praxis.text(17)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -180,7 +180,7 @@ struct ReportView: View {
         return VStack(alignment: .leading, spacing: 11) {
             // Größte Schrift: Der Name bricht um, das Zeichen steht dann an der ersten Zeile.
             HStack(alignment: isLarge ? .top : .center, spacing: 7) {
-                Capsule().fill(part.color).frame(width: mark * 0.375, height: mark).padding(.top, isLarge ? mark * 0.15 : 0)
+                DotMark(color: part.color).padding(.top, isLarge ? mark * 0.3 : 0)
                 Text(name(part)).font(Praxis.text(15, isOn ? .semibold : .regular, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
                     .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
                     .fixedSize(horizontal: false, vertical: true)
@@ -191,26 +191,34 @@ struct ReportView: View {
         }
     }
 
-    /// Das Diagramm der gewählten Tageszeit, darüber die Zählung und die Einheit; größte Schrift: darunter, das Diagramm zuerst.
+    /// Groß das Ergebnis in einem Satz, „20 von 28 Morgen im Ziel“, darunter das Diagramm, das ihn zeigt; größte Schrift: das Diagramm zuerst.
     @ViewBuilder
     private func band(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
         if let mean = Insights.average(values, part) {
             let isLarge = dynamicTypeSize.isAccessibilitySize
-            VStack(alignment: .leading, spacing: 8) {
-                if isLarge, !isLocked { strokes(part, all: all, values: values, height: height) }
+            VStack(alignment: .leading, spacing: 10) {
+                if isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(details(part, mean, values: values, isSpoken: false))
+                    Text(result(part, mean, values: values))
+                        .font(target == nil ? Praxis.text(15, relativeTo: .footnote) : Praxis.text(22, .semibold, relativeTo: .title2, max: 38))
                         .foregroundStyle(Praxis.ink)
+                        .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    Text(verbatim: "mmHg").foregroundStyle(Praxis.mute).fixedSize()
+                    Text(verbatim: "mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute).fixedSize()
                 }
-                .font(Praxis.text(15, relativeTo: .footnote))
-                if !isLarge, !isLocked { strokes(part, all: all, values: values, height: height) }
+                if !isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
             }
             // Dasselbe sagt VoiceOver schon am Umschalter.
             .accessibilityHidden(true)
         }
+    }
+
+    /// Der Satz über dem Diagramm. Morgens und abends mit ihrem Namen, sonst „von 28 Tagen“; ohne Ziel Zahl der Messungen und Puls.
+    private func result(_ part: Daypart, _ mean: Average, values: [ReadingValue]) -> String {
+        let isNamed = part == .morning || part == .evening
+        if target != nil, isNamed, let text = WeekSentences.text(values, part, target: target) { return text }
+        return details(part, mean, values: values, isSpoken: false)
     }
 
     /// „20 von 28 Tagen im Ziel“; ohne Ziel die Zahl der Messungen und der Puls. VoiceOver sagt immer alles.
@@ -224,15 +232,15 @@ struct ReportView: View {
         return found.joined(separator: ", ").replacingOccurrences(of: "\n", with: " ")
     }
 
-    private func strokes(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
+    private func tracks(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
         let days = Insights.chartDays(values, period: period)
         let bands = all.map { Insights.dailyMeans(values, $0, first: days.first, count: days.count) }
         let everything = bands.flatMap { $0 }.compactMap { $0 }
         let own = all.firstIndex(of: part).map { bands[$0] } ?? []
         let goal = target
-        return PartBand(means: own, first: days.first, part: part,
-                        layout: { BandLayout(everything, target: goal, count: days.count, width: $0, height: height) },
-                        height: height, target: target)
+        return PartTracks(means: own, first: days.first, part: part,
+                          layout: { BandLayout(everything, target: goal, count: days.count, width: $0, height: height) },
+                          height: height, target: target)
     }
 
     // MARK: Vergleich und Premium

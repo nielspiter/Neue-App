@@ -4,7 +4,7 @@ import SwiftUI
 /// Manschette sitzt auf Herzhöhe. Der weiche Bodenschatten gehört zum Bild. Beispielbild, mit KI erzeugt; die Frau gibt es nicht. Für VoiceOver bleibt es still, die Haltung steht in Worten daneben.
 struct PostureFigure: View {
     /// Maße der Bilddatei, in denen auch die Punkte unten vermessen sind.
-    static let size = CGSize(width: 900, height: 1006)
+    static let size = CGSize(width: 832, height: 918)
     let height: CGFloat
 
     var body: some View {
@@ -25,15 +25,17 @@ struct PostureGuide: View {
     /// Stellen im Bild, in Punkten der Bilddatei.
     enum Spot {
         /// Wo der Rücken die Lehne berührt.
-        static let back = CGPoint(x: 74, y: 400)
-        /// Unterkante der Manschette.
-        static let cuff = CGPoint(x: 398, y: 356)
+        static let back = CGPoint(x: 68, y: 395)
+        /// Auf der Manschette, nahe ihrer Unterkante.
+        static let cuff = CGPoint(x: 262, y: 312)
         /// Der Unterarm auf dem Tisch.
-        static let arm = CGPoint(x: 556, y: 392)
+        static let arm = CGPoint(x: 440, y: 374)
         /// Spitze des vorderen Schuhs am Boden.
-        static let foot = CGPoint(x: 555, y: 962)
+        static let foot = CGPoint(x: 486, y: 889)
         /// So weit reicht die Linie der Füße, kurz vor das Tischbein.
-        static let table = CGPoint(x: 806, y: 962)
+        static let table = CGPoint(x: 774, y: 889)
+        /// Das hintere Tischbein: Davor endet das Wort zu den Füßen.
+        static let leg: CGFloat = 722
     }
 
     private static let scale = size.height / PostureFigure.size.height
@@ -53,15 +55,15 @@ struct PostureGuide: View {
 
     private static var labels: [Label] {
         let back = place(Spot.back), cuff = place(Spot.cuff), arm = place(Spot.arm), foot = place(Spot.foot)
-        let table = place(Spot.table).x
+        let table = place(Spot.table).x, leg = place(CGPoint(x: Spot.leg, y: 0)).x
         return [
             Label(id: "back", text: T("posture.back"), frame: CGRect(x: 0, y: back.y - 62, width: 78, height: 57), alignment: .bottomLeading,
                   from: CGPoint(x: 0, y: back.y), to: back),
-            Label(id: "cuff", text: T("posture.cuff"), frame: CGRect(x: cuff.x + 7, y: 0, width: size.width - cuff.x - 7, height: 55), alignment: .topLeading,
+            Label(id: "cuff", text: T("posture.heart"), frame: CGRect(x: cuff.x + 7, y: 0, width: size.width - cuff.x - 7, height: 55), alignment: .topLeading,
                   from: CGPoint(x: cuff.x, y: 3), to: cuff),
-            Label(id: "arm", text: T("posture.arm"), frame: CGRect(x: arm.x + 7, y: 58, width: size.width - arm.x - 7, height: 55), alignment: .topLeading,
-                  from: CGPoint(x: arm.x, y: 61), to: arm),
-            Label(id: "feet", text: T("posture.feet"), frame: CGRect(x: foot.x + 13, y: foot.y - 42, width: table - foot.x - 13, height: 38), alignment: .bottomLeading,
+            Label(id: "arm", text: T("posture.arm"), frame: CGRect(x: arm.x + 7, y: 67, width: size.width - arm.x - 7, height: 46), alignment: .topLeading,
+                  from: CGPoint(x: arm.x, y: 70), to: arm),
+            Label(id: "feet", text: T("posture.feet"), frame: CGRect(x: foot.x + 13, y: foot.y - 42, width: leg - foot.x - 13, height: 38), alignment: .bottomLeading,
                   from: CGPoint(x: table, y: foot.y), to: foot)
         ]
     }
@@ -117,15 +119,12 @@ struct PostureGuide: View {
     }
 }
 
-/// Der Arm aus der Nähe: Eine Maßlinie zeigt die zwei Finger Abstand zwischen Unterkante der Manschette und Ellenbeuge.
+/// Der Arm aus der Nähe: Zwei Finger liegen zwischen der Unterkante der Manschette und der Ellenbeuge. Der Satz dazu steht auf der freien Fläche.
 /// Beispielbild, mit KI erzeugt.
 struct CuffPhoto: View {
     static let size = CGSize(width: 1200, height: 800)
-    /// Unterkante der Manschette und Ellenbeuge am oberen Rand des Arms, in Punkten der Bilddatei.
-    static let edge = CGPoint(x: 473, y: 442)
-    static let crease = CGPoint(x: 519, y: 506)
-    /// So weit stehen die zwei Hilfslinien ab, quer zum Arm.
-    static let out = CGVector(dx: 86, dy: -58)
+    /// Freie Fläche rechts über dem Unterarm, in Punkten der Bilddatei.
+    static let free = CGRect(x: 705, y: 50, width: 465, height: 360)
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -135,12 +134,11 @@ struct CuffPhoto: View {
                 .overlay {
                     GeometryReader { geo in
                         let scale = geo.size.width / Self.size.width
-                        Self.measure(scale).stroke(Praxis.photoInk, style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
                         if !isLarge {
                             Text(T("posture.cuff")).font(.system(size: 15)).foregroundStyle(Praxis.photoInk)
-                                .lineLimit(4).minimumScaleFactor(0.7)
-                                .frame(width: 480 * scale, height: 280 * scale, alignment: .leading)
-                                .offset(x: 630 * scale, y: 275 * scale)
+                                .lineLimit(5).minimumScaleFactor(0.7)
+                                .frame(width: Self.free.width * scale, height: Self.free.height * scale, alignment: .leading)
+                                .offset(x: Self.free.minX * scale, y: Self.free.minY * scale)
                         }
                     }
                 }
@@ -151,19 +149,5 @@ struct CuffPhoto: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("posture.cuff"))
-    }
-
-    private static func measure(_ scale: CGFloat) -> Path {
-        func point(_ base: CGPoint, _ share: CGFloat) -> CGPoint {
-            CGPoint(x: (base.x + out.dx * share) * scale, y: (base.y + out.dy * share) * scale)
-        }
-        var path = Path()
-        for base in [edge, crease] {
-            path.move(to: point(base, 0))
-            path.addLine(to: point(base, 1))
-        }
-        path.move(to: point(edge, 0.8))
-        path.addLine(to: point(crease, 0.8))
-        return path
     }
 }

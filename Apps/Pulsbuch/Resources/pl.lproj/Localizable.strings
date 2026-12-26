@@ -101,7 +101,6 @@
 "history.mean" = "średnio %@";
 "history.meanof" = "Średnia z %d";
 "history.none" = "Od pierwszego pomiaru widać tu każdy dzień z wynikami.";
-"history.note" = "Każda liczba to średnia z tej pory dnia.";
 "history.nothing" = "brak pomiaru";
 "history.open" = "Pokazuje wszystkie pomiary z tego dnia";
 "history.single" = "%1$d z %2$d w celu";
@@ -206,8 +205,8 @@
 "report.avg.all" = "Średnia";
 "report.avg.evening" = "Średnia wieczorem";
 "report.avg.morning" = "Średnia rano";
-"report.chart.goal" = "Każda kreska to średnia z jednej pory dnia. Zacieniowane pola: cel, %@. Tabela podaje każdy pojedynczy pomiar.";
-"report.chart.span" = "Każda kreska to średnia z jednej pory dnia, od wartości dolnej do górnej w mmHg. Tabela podaje każdy pojedynczy pomiar.";
+"report.chart.goal" = "Każdy punkt to średnia z jednej pory dnia. Poniżej linii oznacza w celu, %@. Tabela podaje każdy pojedynczy pomiar.";
+"report.chart.span" = "Każdy punkt to średnia z jednej pory dnia, wartość górna i dolna osobno, w mmHg. Tabela podaje każdy pojedynczy pomiar.";
 "report.chart.title" = "Wartość górna i dolna · mmHg";
 "report.col.bp" = "Ciśnienie krwi";
 "report.col.date" = "Data";
@@ -312,7 +311,8 @@
 "week.days.morning.one" = "%1$d z %2$d poranka w celu";
 "week.days.evening.one" = "%1$d z %2$d wieczoru w celu";
 "guide.images" = "Przykładowe obrazy, utworzone przez AI.";
-"posture.arm" = "Ramię na wysokości serca";
+"posture.arm" = "Ręka oparta na stole";
 "posture.back" = "Plecy oparte";
 "posture.cuff" = "Mankiet dwa palce nad zgięciem łokcia";
 "posture.feet" = "Stopy płasko";
+"posture.heart" = "Mankiet na wysokości serca, dwa palce nad zgięciem łokcia";

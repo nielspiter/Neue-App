@@ -101,7 +101,6 @@
 "history.mean" = "in media %@";
 "history.meanof" = "Media di %d";
 "history.none" = "Dalla prima misurazione troverà qui ogni giorno con i suoi valori.";
-"history.note" = "Ogni numero è la media di quel momento del giorno.";
 "history.nothing" = "nessuna misurazione";
 "history.open" = "Mostra tutte le misurazioni di questo giorno";
 "history.single" = "%1$d su %2$d nell’obiettivo";
@@ -206,8 +205,8 @@
 "report.avg.all" = "Media";
 "report.avg.evening" = "Media della sera";
 "report.avg.morning" = "Media del mattino";
-"report.chart.goal" = "Ogni tratto è la media di un momento della giornata. Zone colorate: l’obiettivo, %@. La tabella riporta ogni singola misurazione.";
-"report.chart.span" = "Ogni tratto è la media di un momento della giornata, dalla minima alla massima in mmHg. La tabella riporta ogni singola misurazione.";
+"report.chart.goal" = "Ogni punto è la media di un momento della giornata. Sotto la linea significa nell’obiettivo, %@. La tabella riporta ogni singola misurazione.";
+"report.chart.span" = "Ogni punto è la media di un momento della giornata, massima e minima separate, in mmHg. La tabella riporta ogni singola misurazione.";
 "report.chart.title" = "Massima e minima · mmHg";
 "report.col.bp" = "Pressione";
 "report.col.date" = "Data";
@@ -312,7 +311,8 @@
 "week.days.morning.one" = "%1$d su %2$d mattina nell’obiettivo";
 "week.days.evening.one" = "%1$d su %2$d sera nell’obiettivo";
 "guide.images" = "Immagini di esempio, create con l’IA.";
-"posture.arm" = "Braccio all’altezza del cuore";
+"posture.arm" = "Braccio appoggiato";
 "posture.back" = "Schiena appoggiata";
 "posture.cuff" = "Bracciale due dita sopra la piega del gomito";
 "posture.feet" = "Piedi a terra";
+"posture.heart" = "Bracciale all’altezza del cuore, due dita sopra la piega del gomito";

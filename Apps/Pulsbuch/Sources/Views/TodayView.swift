@@ -4,7 +4,7 @@ import SwiftData
 import PhotoCore
 
 /// Startseite „Heute“: zuerst, ob die neueste Tageszeit im Ziel ist, dann ihre zwei Zahlen groß neben ihrem Strich mit beiden Grenzen.
-/// Darunter die Messwoche: sieben Tage von links nach rechts, was noch kommt, ist blass, und in einer Zeile, wie oft das Ziel erreicht war.
+/// Darunter die Messwoche: sieben Tage in zwei Spuren, was noch kommt, ist blass, und in einer Zeile, wie oft das Ziel erreicht war.
 /// Vor der ersten Messung und in der Pause vor der zweiten steht dort die richtige Haltung (`PostureFigure`).
 /// Gezeigt wird das Mittel der Tageszeit (Messwoche: je 2 Werte morgens und abends).
 /// Keine Deutung: nur Vergleich mit dem selbst eingetragenen Ziel.
@@ -78,10 +78,10 @@ struct TodayView: View {
         return nil
     }
 
-    /// Alles auf der Seite außer dem großen Strich und den Strichen der Woche: Urteil, Zeile zur Messung, Überschrift und Zählzeile der Woche und Abstände.
-    static let around: CGFloat = 253
+    /// Alles auf der Seite außer dem großen Strich und den zwei Spuren der Woche: Urteil, Zeile zur Messung, Überschrift und Zählzeile der Woche und Abstände.
+    static let around: CGFloat = 245
     static let leastHero: CGFloat = 118
-    static let leastWeek: CGFloat = 48
+    static let leastWeek: CGFloat = 68
     /// In der Pause: alles außer dem großen Strich, mit dem Block „Zweite Messung in“.
     private static let waiting: CGFloat = 374
 
@@ -90,7 +90,7 @@ struct TodayView: View {
     static func heights(_ page: CGFloat) -> (hero: CGFloat, week: CGFloat) {
         let free = page - around
         let room = free - min(max((free - 230) / 2, 0), 32)
-        let week = min(max(min(room * 0.44, room - leastHero), leastWeek), 150)
+        let week = min(max(min(room * 0.47, room - leastHero), leastWeek), 150)
         return (min(max(room - week, leastHero), 200), week)
     }
 
@@ -255,8 +255,7 @@ struct TodayView: View {
 
     // MARK: Die Woche
 
-    /// Immer dieselbe Zeichnung: die laufende Messwoche ab ihrem ersten Tag, danach die letzten sieben Tage. Den Kreis gibt es nur zum
-    /// Abschluss (`WeekDoneView`). Größte Schrift: eine Liste mit den Werten. Wer in den letzten sieben Tagen nur tagsüber oder nachts
+    /// Immer dieselbe Zeichnung: die laufende Messwoche ab ihrem ersten Tag, danach die letzten sieben Tage. Größte Schrift: eine Liste mit den Werten. Wer in den letzten sieben Tagen nur tagsüber oder nachts
     /// gemessen hat, sieht diese Messungen.
     @ViewBuilder
     private func week(now: Date, height: CGFloat) -> some View {
@@ -275,7 +274,7 @@ struct TodayView: View {
         return hasOnlyOther ? nil : running
     }
 
-    /// Beide Zielzonen laufen durch, ihre Grenzen stehen am Rand, darüber in einer Reihe die Werte, die sie verfehlen. Darunter eine
+    /// Oberer und unterer Wert je in ihrer Spur mit ihrer Grenze; was sie verfehlt, steht darüber und nennt seinen Wert. Darunter eine
     /// Zeile, die zählt und zugleich die zwei Farben erklärt.
     private func sevenDays(_ columns: [WeekColumn], now: Date, height: CGFloat) -> some View {
         let mornings = columns.filter { Insights.average($0.readings, .morning) != nil }.count
@@ -283,7 +282,7 @@ struct TodayView: View {
         let measured = columns.flatMap(\.readings)
         return VStack(alignment: .leading, spacing: 0) {
             weekHead(columns).padding(.bottom, 4)
-            WeekStrokes(days: columns, height: height, target: target, showsValues: true, now: now)
+            WeekTracks(days: columns, height: height, target: target, showsValues: true, now: now)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("week.spoken", mornings, evenings))
             if !measured.isEmpty { WeekLine(readings: measured, target: target).padding(.top, 6) }

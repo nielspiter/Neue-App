@@ -51,6 +51,7 @@ enum Praxis {
     }
     /// Abstand von der Oberkante eines Textes bis zu seiner Grundlinie.
     static func ascender(_ size: CGFloat) -> CGFloat { UIFont.systemFont(ofSize: size).ascender }
+    static func lineHeight(_ size: CGFloat) -> CGFloat { UIFont.systemFont(ofSize: size).lineHeight }
     static func width(_ text: String, _ size: CGFloat) -> CGFloat {
         ceil((text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size)]).width)
     }

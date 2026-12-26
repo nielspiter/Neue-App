@@ -136,45 +136,32 @@ private enum Ink {
         path.stroke()
     }
 
-    /// Dieselben zwei getrennten Zielzonen wie auf dem Bildschirm, in Hellgrau: klare Oberkante, nach unten offen.
-    static func zones(_ zones: GoalZones, from: CGFloat, to: CGFloat) {
-        for (top, bottom) in [(zones.upper, zones.upperEnd), (zones.lower, zones.bottom)] {
-            let rect = CGRect(x: from, y: top, width: to - from, height: bottom - top)
-            let tint = UIColor(white: 0.88, alpha: 1).cgColor
-            let colors = [tint, tint, UIColor(white: 1, alpha: 1).cgColor] as CFArray
-            let stops: [CGFloat] = [0, GoalZones.solid, 1]
-            if let context = UIGraphicsGetCurrentContext(), let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(), colors: colors, locations: stops) {
-                context.saveGState()
-                context.clip(to: rect)
-                context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: top), end: CGPoint(x: 0, y: bottom), options: [])
-                context.restoreGState()
-            }
-            UIColor(white: 0.5, alpha: 1).setFill()
-            UIBezierPath(rect: CGRect(x: from, y: top, width: rect.width, height: 0.7)).fill()
+    /// Dieselbe Zielfläche wie auf dem Bildschirm, in Hellgrau: klare Oberkante, nach unten offen.
+    static func zone(_ rect: CGRect) {
+        let tint = UIColor(white: 0.93, alpha: 1).cgColor
+        let colors = [tint, tint, UIColor(white: 1, alpha: 1).cgColor] as CFArray
+        let stops: [CGFloat] = [0, GoalZones.solid, 1]
+        if let context = UIGraphicsGetCurrentContext(), let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(), colors: colors, locations: stops) {
+            context.saveGState()
+            context.clip(to: rect)
+            context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: rect.minY), end: CGPoint(x: 0, y: rect.maxY), options: [])
+            context.restoreGState()
         }
+        UIColor(white: 0.5, alpha: 1).setFill()
+        UIBezierPath(rect: CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: 0.7)).fill()
     }
 
-    /// Derselbe Strich wie auf dem Bildschirm, in Grautönen, ein Ende außerhalb seiner Zielzone in Himbeere, mit Fuge.
-    static func stroke(_ span: BarSpan, x: CGFloat, white: CGFloat) {
-        let over = UIColor(red: 0xC2 / 255, green: 0x25 / 255, blue: 0x5C / 255, alpha: 1)
-        for piece in span.outlines(x: x) {
-            (piece.isOver ? over : UIColor(white: white, alpha: 1)).setFill()
-            UIBezierPath(cgPath: piece.path).fill()
-        }
-        // Eine Woche hat breite Striche: Dort zeigt auch im PDF ein Pfeil, dass das untere Ende über seiner Grenze steht.
-        guard let place = span.arrow else { return }
-        let arrow = UIBezierPath(cgPath: ArrowPath.make(place.offsetBy(dx: x, dy: 0)))
-        arrow.lineWidth = span.arrowLine
-        arrow.lineCapStyle = .round
-        arrow.lineJoinStyle = .round
-        UIColor.white.setStroke()
-        arrow.stroke()
+    static let over = UIColor(red: 0xC2 / 255, green: 0x25 / 255, blue: 0x5C / 255, alpha: 1)
+
+    static func dot(x: CGFloat, y: CGFloat, radius: CGFloat, color: UIColor) {
+        color.setFill()
+        UIBezierPath(ovalIn: CGRect(x: x - radius, y: y - radius, width: 2 * radius, height: 2 * radius)).fill()
     }
 }
 
 private extension Daypart {
     /// Grauton im PDF.
-    var white: CGFloat { self == .morning ? 0.15 : 0.6 }
+    var white: CGFloat { self == .morning ? 0.15 : 0.5 }
 }
 
 /// Kopf des PDF: wem es gehört, die zwei Mittel und das Ziel.
@@ -210,9 +197,8 @@ enum ReportHead {
 
     private static func column(_ part: Daypart, _ readings: [ReadingValue], target: TargetRange?, x: CGFloat, y: CGFloat) {
         let room: CGFloat = 175
-        UIColor(white: part.white, alpha: 1).setFill()
-        UIBezierPath(roundedRect: CGRect(x: x, y: y, width: 4, height: 11), cornerRadius: 2).fill()
-        Ink.text(T(part == .morning ? "report.avg.morning" : "report.avg.evening"), x: x + 10, baseline: y + 9, size: 10, weight: .semibold, room: room - 10)
+        Ink.dot(x: x + 3.5, y: y + 5.5, radius: 3.5, color: UIColor(white: part.white, alpha: 1))
+        Ink.text(T(part == .morning ? "report.avg.morning" : "report.avg.evening"), x: x + 12, baseline: y + 9, size: 10, weight: .semibold, room: room - 12)
         guard let mean = Insights.average(readings, part) else {
             return Ink.text(T("history.nothing"), x: x, baseline: y + 41, size: 12, color: Ink.gray, room: room)
         }
@@ -225,53 +211,65 @@ enum ReportHead {
     }
 }
 
-/// Das Bild im PDF, dasselbe wie im Bericht auf dem Bildschirm: je Tageszeit ein Band, je Tag ein Strich, das Mittel dieser Tageszeit.
-/// Zwei helle Flächen sind das Ziel; Himbeere ist ein Ende, das nicht in seiner Fläche liegt. Jede einzelne Messung nennt die Tabelle darunter.
+/// Das Bild im PDF, dasselbe wie im Bericht auf dem Bildschirm: je Tageszeit zwei Spuren, oberer und unterer Wert, je Tag ein Punkt, das
+/// Mittel dieser Tageszeit. Unter der Linie, in der hellen Fläche = im Ziel; darüber nicht, auch ohne Farbe zu sehen. Jede einzelne Messung nennt die Tabelle darunter.
 struct ReportChart {
     let readings: [ReadingValue]
     let first: Date
     let count: Int
     let target: TargetRange?
 
-    private static let space: CGFloat = 20
-    private static let dates: CGFloat = 20
+    /// Abstand zwischen zwei Tageszeiten und zwischen ihren zwei Spuren.
+    private static let space: CGFloat = 18
+    private static let gap: CGFloat = 11
+    private static let dates: CGFloat = 24
     private static let left: CGFloat = 52
-    private static let right: CGFloat = 33
+    private static let right: CGFloat = 39
 
     /// Nur gemessene Tageszeiten, keine fällt weg.
     var parts: [Daypart] { [.night, .morning, .daytime, .evening].filter { part in readings.contains { $0.daypart == part } } }
-    private var row: CGFloat { parts.count > 2 ? 48 : 66 }
-    var height: CGFloat { CGFloat(parts.count) * row + CGFloat(max(parts.count - 1, 0)) * Self.space + Self.dates }
+    private var row: CGFloat { parts.count > 2 ? 26 : 34 }
+    private var band: CGFloat { 2 * row + Self.gap }
+    var height: CGFloat { CGFloat(parts.count) * band + CGFloat(max(parts.count - 1, 0)) * Self.space + Self.dates }
 
     func draw(in rect: CGRect) {
         let bands = parts.map { (part: $0, means: Insights.dailyMeans(readings, $0, first: first, count: count)) }
         let plan = BandLayout(bands.flatMap { $0.means.compactMap { $0 } }, target: target, count: count,
-                              width: rect.width - Self.left - Self.right, height: row)
+                              width: rect.width - Self.left - Self.right, height: row, dot: count <= 7 ? 3.2 : 2.3)
         for (index, band) in bands.enumerated() {
-            let place = CGPoint(x: rect.minX + Self.left, y: rect.minY + CGFloat(index) * (row + Self.space))
-            Ink.text(band.part.title, x: rect.minX, baseline: place.y + row / 2 + 3, size: 9, weight: .semibold, room: Self.left - 8)
-            let spans = band.means.map { mean in mean.map { BarSpan($0, width: plan.bar, target: target) { place.y + plan.y($0) } } }
-            lines(plan, spans: spans.compactMap { $0 }, at: place, end: rect.maxX)
-            for (day, span) in spans.enumerated() {
-                guard let span else { continue }
-                Ink.stroke(span, x: place.x + plan.x(day), white: band.part.white)
+            let top = rect.minY + CGFloat(index) * (self.band + Self.space)
+            Ink.text(band.part.title, x: rect.minX, baseline: top + self.band / 2 + 3, size: 9, weight: .semibold, room: Self.left - 8)
+            for (line, track) in Track.allCases.enumerated() {
+                let place = CGPoint(x: rect.minX + Self.left, y: top + CGFloat(line) * (row + Self.gap))
+                ground(track, plan, at: place, end: rect.maxX)
+                draw(band.means, track, plan, white: band.part.white, at: place)
             }
         }
-        drawDates(plan, x: rect.minX + Self.left, baseline: rect.minY + height - 4)
+        drawDates(plan, x: rect.minX + Self.left, baseline: rect.minY + height - 5)
     }
 
-    private func lines(_ plan: BandLayout, spans: [BarSpan], at place: CGPoint, end: CGFloat) {
-        let goals = target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
+    private func draw(_ means: [Average?], _ track: Track, _ plan: BandLayout, white: CGFloat, at place: CGPoint) {
+        for (day, mean) in means.enumerated() {
+            guard let mean else { continue }
+            let dot = plan.tracks.dot(mean, track, target: target, radius: plan.radius)
+            Ink.dot(x: place.x + plan.x(day), y: place.y + dot.y, radius: plan.radius, color: dot.isOver ? Ink.over : UIColor(white: white, alpha: 1))
+        }
+    }
+
+    /// Zielfläche und Grenze oder, ohne Ziel, Hilfslinien; rechts die Zahl und „Oben“ oder „Unten“.
+    private func ground(_ track: Track, _ plan: BandLayout, at place: CGPoint, end: CGFloat) {
+        let line = place.y + plan.tracks.line
         if let target {
-            Ink.zones(GoalZones(target, spans: spans, bottom: place.y + plan.height + 7) { place.y + plan.y($0) }, from: place.x, to: place.x + plan.width + 2)
-        }
-        for value in goals.isEmpty ? plan.grid : goals {
-            let y = place.y + plan.y(Double(value))
-            if goals.isEmpty {
+            Ink.zone(CGRect(x: place.x, y: line, width: plan.width, height: place.y + row + 4 - line))
+            Ink.text("\(track.limit(target))", x: end, baseline: line + 3.2, size: 9, weight: .semibold, isRight: true)
+        } else {
+            for value in plan.tracks.grid(track, spacing: 23) {
+                let y = place.y + plan.tracks.y(Double(value), track)
                 Ink.line(from: place.x, to: place.x + plan.width, y: y, white: 0.85, width: 0.5)
+                Ink.text("\(value)", x: end, baseline: y + 3.2, size: 9, isRight: true)
             }
-            Ink.text("\(value)", x: end, baseline: y + 3.2, size: 9, weight: goals.isEmpty ? .regular : .semibold, isRight: true)
         }
+        Ink.text(track.name, x: end, baseline: line + 14, size: 9, color: Ink.gray, room: Self.right - 5, isRight: true)
     }
 
     private func drawDates(_ plan: BandLayout, x: CGFloat, baseline: CGFloat) {
@@ -279,17 +277,17 @@ struct ReportChart {
         for index in plan.labelled(6) {
             guard let day = Calendar.current.date(byAdding: .day, value: index, to: first) else { continue }
             let name = plan.count <= 7 ? day.weekdayShort : day.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale))
-            let left = x + plan.x(index)
+            let left = x + plan.x(index) - plan.radius
             guard left >= free else { continue }
             Ink.text(name, x: left, baseline: baseline, size: 9)
             free = left + Ink.width(name, 9) + 6
         }
     }
 
-    /// Kleines Muster für „nicht im Ziel“ und die Grenze in Worten.
+    /// Der Punkt für „nicht im Ziel“ und die Grenzen in Worten.
     static func legend(_ target: TargetRange, in rect: CGRect) {
-        Ink.stroke(BarSpan.sample(top: rect.minY - 2, bottom: rect.minY + 20, width: 4.6), x: rect.minX, white: 0.73)
-        Ink.text(T("legend.over", target.systolicBelow, target.diastolicBelow), x: rect.minX + 11, baseline: rect.minY + 13, size: 9, room: rect.width - 11)
+        Ink.dot(x: rect.minX + 3, y: rect.minY + 6.8, radius: 3, color: Ink.over)
+        Ink.text(T("legend.over", target.systolicBelow, target.diastolicBelow), x: rect.minX + 11, baseline: rect.minY + 10, size: 9, room: rect.width - 11)
     }
 }
 

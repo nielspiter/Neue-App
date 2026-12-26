@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf: Zeitraum als Wörter, Tageszeit und Stichwort hinter „Filter“. Darunter das Mittel, wie oft es im Ziel war, und eine Zeile je Tag, morgens und abends,
-/// jeder Strich auf derselben Skala. Antippen zeigt den Tag mit jeder einzelnen Messung, Uhrzeit und Notiz.
+/// Verlauf: Zeitraum als Wörter, Tageszeit und Stichwort hinter „Filter“. Darunter das Mittel, wie oft es im Ziel war, und eine Zeile je Tag, morgens und abends.
+/// Hier stehen nur Zahlen; ein roter Punkt davor heißt „nicht im Ziel“. Das Diagramm steht auf „Heute“ und im Bericht. Antippen zeigt den Tag mit jeder einzelnen Messung, Uhrzeit und Notiz.
 struct HistoryView: View {
     let readings: [Reading]
     /// Öffnet „Wert eintragen“.
@@ -36,6 +36,7 @@ struct HistoryView: View {
 
     var body: some View {
         let shown = selected
+        let hasLegend = needsLegend(shown)
         return VStack(spacing: 0) {
             PageHead(title: T("tab.history")) { filterMenu }
             .overlay(alignment: .bottom) { if isLarge { Rectangle().fill(Praxis.line).frame(height: 1) } }
@@ -44,12 +45,12 @@ struct HistoryView: View {
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period).padding(.top, isLarge ? 12 : 0)
                     if shown.isEmpty { emptyState } else { list(shown) }
                     // Größte Schrift: Die Legende rollt mit, sonst nähme sie der Liste ein Drittel der Seite.
-                    if !shown.isEmpty, isLarge { legend.padding(.top, 28) }
+                    if hasLegend, isLarge { legend.padding(.top, 28) }
                 }
                 .padding(.horizontal, Praxis.gutter)
                 .padding(.bottom, 32)
             }
-            if !shown.isEmpty, !isLarge {
+            if hasLegend, !isLarge {
                 legend.padding(.horizontal, Praxis.gutter).padding(.vertical, 8).modifier(FootEdge())
             }
         }
@@ -63,12 +64,15 @@ struct HistoryView: View {
         }
     }
 
-    /// Was jede Zahl ist, und die Grenzen neben dem Zeichen, nur wenn ein Mittel sie nicht einhält.
+    /// Was der rote Punkt heißt, mit beiden Grenzen; nur wenn ein Mittel sie nicht einhält.
+    private func needsLegend(_ shown: [ReadingValue]) -> Bool {
+        guard let target else { return false }
+        return HistoryDay.days(shown).contains { $0.misses(target) }
+    }
+
     private var legend: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("history.note")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            if let target, HistoryDay.days(selected).contains(where: { $0.misses(target) }) { OverKey(target: target) }
+        Group {
+            if let target { OverKey(target: target) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -107,7 +111,7 @@ struct HistoryView: View {
         VStack(alignment: .leading, spacing: 6) {
             if readings.isEmpty {
                 // Die sieben Tage, die hier entstehen: noch lauter leere Plätze.
-                WeekStrokes(days: Insights.firstWeek(), height: 48)
+                WeekTracks(days: Insights.firstWeek(), height: 56)
                     .accessibilityHidden(true)
                     .padding(.bottom, 24)
             }
@@ -131,11 +135,10 @@ struct HistoryView: View {
     private func list(_ shown: [ReadingValue]) -> some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let days = HistoryDay.days(shown)
-        let scale = HistoryScale(days, isLarge: isLarge, target: target)
         head(shown, isLarge: isLarge)
         ForEach(days) { item in
             Button { opened = OpenDay(day: item.day) } label: {
-                HistoryRow(item: item, scale: scale, target: target, isFiltered: isFiltered, isLarge: isLarge)
+                HistoryRow(item: item, target: target, isFiltered: isFiltered, isLarge: isLarge)
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("history.open"))
@@ -154,55 +157,69 @@ struct HistoryView: View {
             }
             if isLarge {
                 headName
-                headCell(.morning, morning)
-                headCell(.evening, evening)
+                headCell(.morning, morning, shown)
+                headCell(.evening, evening, shown)
             } else {
                 HStack(alignment: .top, spacing: 0) {
                     headName.frame(width: HistoryRow.dayWidth, alignment: .leading)
-                    headCell(.morning, morning)
-                    headCell(.evening, evening)
+                    headCell(.morning, morning, shown)
+                    headCell(.evening, evening, shown)
                     Color.clear.frame(width: HistoryRow.arrowWidth, height: 1)
                 }
             }
-            // Gezählt werden Tage, wie im Bericht: das Mittel der Tageszeit je Tag.
-            if let target {
-                if isLarge { WeekSentences(readings: shown, target: target) } else { WeekLine(readings: shown, target: target).padding(.top, 2) }
-            }
+            // Bei normaler Schrift steht die Zählung unter ihrem Mittel.
+            if isLarge, target != nil { WeekSentences(readings: shown, target: target) }
         }
         .padding(.top, 18)
         .padding(.bottom, 16)
     }
 
+    /// Auf den Höhen der zwei Zeilen daneben: der Name neben „Morgens“, die Einheit neben den Zahlen.
     private var headName: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: isLarge ? 4 : 14) {
             Text(T("report.avg.all")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
-                .lineLimit(1).minimumScaleFactor(0.8).padding(.trailing, 8).frame(minHeight: 28)
             Text(verbatim: "mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
         }
         .lineLimit(1).minimumScaleFactor(0.6)
         .padding(.trailing, 6)
     }
 
-    private func headCell(_ part: Daypart, _ average: Average?) -> some View {
+    /// Name mit Punkt, darunter das Mittel und wie oft es im Ziel war: das Mittel der Tageszeit je Tag, gezählt wie im Bericht. Die Zahlen
+    /// stehen auf derselben Kante wie die in den Zeilen darunter.
+    private func headCell(_ part: Daypart, _ average: Average?, _ shown: [ReadingValue]) -> some View {
         let check = average.flatMap { mean in target?.check(mean) } ?? TargetCheck()
-        let size: CGFloat = dynamicTypeSize.isAccessibilitySize ? 64 : 40
+        let size: CGFloat = isLarge ? 64 : 40
         let text = average?.shown(target).text ?? "–"
+        let hits: (hits: Int, days: Int)? = average == nil ? nil : target.map { Insights.daysInTarget(shown, part, target: $0) }
+        let count = hits.map { T("week.inTarget") + " " + T("week.hits", $0.hits, $0.days) } ?? ""
         let spoken = average.map { Spoken.mean($0, target: target) } ?? T("history.nothing")
-        let limit: CGFloat = dynamicTypeSize.isAccessibilitySize ? 260 : 120
+        let lead = isLarge ? 0 : HistoryRow.mark
         return VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: isLarge ? 9 : 0) {
+                DotMark(color: part.color).frame(width: isLarge ? nil : HistoryRow.mark, alignment: .leading)
+                Text(part.title).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(minHeight: 20)
             Group {
                 if let average {
-                    InkNumber(average.shown(target), size: InkMetrics.fitting([text], size: size, width: limit), check: check)
+                    InkNumber(average.shown(target), size: InkMetrics.fitting([text], size: size, width: isLarge ? 260 : 110), check: check)
                 } else {
                     InkNumber(text, size: size)
                 }
             }
-                .frame(minHeight: 28, alignment: .bottomLeading)
-            PartKey(part: part).lineLimit(1).minimumScaleFactor(0.7)
+            .frame(minHeight: 29, alignment: .bottomLeading)
+            .padding(.leading, lead)
+            if !count.isEmpty, !isLarge {
+                Text(count).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .padding(.leading, lead)
+                    .padding(.trailing, 4)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(part.title), \(spoken)")
+        .accessibilityLabel(["\(part.title), \(spoken)", count].filter { !$0.isEmpty }.joined(separator: ". "))
     }
 }
 
@@ -233,52 +250,18 @@ struct HistoryDay: Identifiable {
     }
 }
 
-/// Gemeinsamer Maßstab aller Zeilen. Mit Ziel liegt jeder Strich auf derselben Skala, Himbeere sagt, welches Ende außerhalb liegt. Die
-/// Zielzonen selbst stehen hier nicht: In jeder Zeile zweimal wiederholt, flimmerten sie. Ohne Ziel sitzt der Strich in der Mitte seiner Zeile, so lang wie sein Wert.
-struct HistoryScale: Equatable {
-    let unit: CGFloat
-    let height: CGFloat
-    /// Der Wert an der Oberkante. `nil` = ohne Ziel, jeder Strich beginnt bei seinem oberen Wert.
-    let top: Double?
-
-    init(_ days: [HistoryDay], isLarge: Bool, target: TargetRange? = nil) {
-        let means = days.flatMap { day in day.parts.compactMap { Insights.average($0.readings) } }
-        // Liegen die Werte weit auseinander, wird der Maßstab kleiner, damit die Zeilen gleich hoch bleiben.
-        let wanted: CGFloat = isLarge ? 1.5 : 0.82
-        let limit: CGFloat = isLarge ? 96 : 48
-        guard let target else {
-            let longest = CGFloat(max(means.map { $0.exactSystolic - $0.exactDiastolic }.max() ?? 50, 1))
-            unit = min(wanted, limit / longest)
-            height = longest * unit
-            top = nil
-            return
-        }
-        let high = max(means.map(\.exactSystolic).max() ?? 0, Double(target.systolicBelow))
-        let low = min(means.map(\.exactDiastolic).min() ?? 999, Double(target.diastolicBelow))
-        let scale = min(wanted, limit / CGFloat(max(high - low, 1)))
-        unit = scale
-        height = CGFloat(high - low) * scale
-        top = high
-    }
-
-    func span(_ mean: Average, width: CGFloat, target: TargetRange?) -> BarSpan {
-        let start = top ?? mean.exactSystolic
-        return BarSpan(mean, width: width, target: target) { CGFloat(start - $0) * unit }
-    }
-}
-
 private struct HistoryRow: View {
     static let dayWidth: CGFloat = 66
     static let arrowWidth: CGFloat = 15
+    /// Platz vor jeder Zahl: Hier steht der Punkt, wenn ein Mittel nicht im Ziel ist.
+    static let mark: CGFloat = 18
     let item: HistoryDay
-    let scale: HistoryScale
     let target: TargetRange?
     /// Bei einem Filter heißt ein leerer Platz nicht „keine Messung“, er bleibt leer.
     let isFiltered: Bool
     let isLarge: Bool
 
     private var isToday: Bool { Calendar.current.isDate(item.day, inSameDayAs: AppClock.now) }
-    private var strokeWidth: CGFloat { isLarge ? 14 : 8 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -346,31 +329,26 @@ private struct HistoryRow: View {
         .frame(maxWidth: .infinity, minHeight: isLarge ? 0 : 48, alignment: .leading)
     }
 
-    /// Noch offen: kleiner blasser Strich. Ausgelassen: kurzer Strich.
+    /// Noch offen oder ausgelassen, in Worten.
     private func gap(_ part: Daypart) -> some View {
         let isOpen = Insights.isOpen(part, on: item.day, now: AppClock.now)
         let text = isOpen ? T("today.open") : T("history.nothing")
-        return HStack(spacing: 9) {
-            Group {
-                if isOpen { GhostBar(width: 8, height: GhostBar.open, color: part.color) } else { Capsule().fill(Praxis.rest).frame(width: 8, height: 2) }
-            }
-            .frame(width: strokeWidth)
-            Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(part.title), \(text)")
+        return Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, isLarge ? 0 : Self.mark)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(part.title), \(text)")
     }
 
     private func figure(_ part: Daypart, _ mean: Average) -> some View {
         let shown = mean.shown(target)
-        let span = scale.span(mean, width: strokeWidth, target: target)
-        return HStack(spacing: 9) {
-            StrokeBar(span: span, part: part)
-                .offset(y: span.top)
-                .frame(width: strokeWidth, height: scale.height, alignment: scale.top == nil ? .center : .top)
-            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 46 : 25, width: isLarge ? 220 : 90),
-                      check: target?.check(mean) ?? TargetCheck())
+        let check = target?.check(mean) ?? TargetCheck()
+        return HStack(spacing: 0) {
+            if !isLarge || !check.isUnder {
+                Color.clear.frame(width: isLarge ? 34 : Self.mark, height: 1)
+                    .overlay(alignment: .leading) { if !check.isUnder { DotMark(color: Praxis.over) } }
+            }
+            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 46 : 25, width: isLarge ? 220 : 90), check: check)
         }
     }
 }

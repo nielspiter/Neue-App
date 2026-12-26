@@ -101,7 +101,6 @@
 "history.mean" = "im Mittel %@";
 "history.meanof" = "Mittel aus %d";
 "history.none" = "Ab der ersten Messung steht hier jeder Tag mit seinen Werten.";
-"history.note" = "Jede Zahl ist das Mittel dieser Tageszeit.";
 "history.nothing" = "keine Messung";
 "history.open" = "Zeigt alle Messungen dieses Tages";
 "history.single" = "%1$d von %2$d im Ziel";
@@ -206,8 +205,8 @@
 "report.avg.all" = "Mittel";
 "report.avg.evening" = "Abends im Mittel";
 "report.avg.morning" = "Morgens im Mittel";
-"report.chart.goal" = "Jeder Strich ist das Mittel einer Tageszeit. Getönte Flächen: das Ziel, %@. Die Tabelle nennt jede einzelne Messung.";
-"report.chart.span" = "Jeder Strich ist das Mittel einer Tageszeit, vom unteren bis zum oberen Wert in mmHg. Die Tabelle nennt jede einzelne Messung.";
+"report.chart.goal" = "Jeder Punkt ist das Mittel einer Tageszeit. Unter der Linie heißt im Ziel, %@. Die Tabelle nennt jede einzelne Messung.";
+"report.chart.span" = "Jeder Punkt ist das Mittel einer Tageszeit, oberer und unterer Wert getrennt, in mmHg. Die Tabelle nennt jede einzelne Messung.";
 "report.chart.title" = "Oberer und unterer Wert · mmHg";
 "report.col.bp" = "Blutdruck";
 "report.col.date" = "Datum";
@@ -312,7 +311,8 @@
 "week.days.morning.one" = "%1$d von %2$d Morgen im Ziel";
 "week.days.evening.one" = "%1$d von %2$d Abend im Ziel";
 "guide.images" = "Beispielbilder, mit KI erzeugt.";
-"posture.arm" = "Arm auf Herzhöhe";
+"posture.arm" = "Arm liegt auf";
 "posture.back" = "Rücken angelehnt";
 "posture.cuff" = "Manschette zwei Finger über der Ellenbeuge";
 "posture.feet" = "Füße flach";
+"posture.heart" = "Manschette auf Herzhöhe, zwei Finger über der Ellenbeuge";

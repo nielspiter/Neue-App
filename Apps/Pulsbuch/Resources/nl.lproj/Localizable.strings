@@ -101,7 +101,6 @@
 "history.mean" = "gemiddeld %@";
 "history.meanof" = "Gemiddelde van %d";
 "history.none" = "Vanaf de eerste meting staat hier elke dag met de waarden.";
-"history.note" = "Elk getal is het gemiddelde van dat dagdeel.";
 "history.nothing" = "geen meting";
 "history.open" = "Toont alle metingen van deze dag";
 "history.single" = "%1$d van %2$d binnen doel";
@@ -206,8 +205,8 @@
 "report.avg.all" = "Gemiddelde";
 "report.avg.evening" = "Gemiddeld ’s avonds";
 "report.avg.morning" = "Gemiddeld ’s ochtends";
-"report.chart.goal" = "Elke streep is het gemiddelde van één dagdeel. Getinte vlakken: het doel, %@. De tabel noemt elke losse meting.";
-"report.chart.span" = "Elke streep is het gemiddelde van één dagdeel, van onder- tot bovenwaarde in mmHg. De tabel noemt elke losse meting.";
+"report.chart.goal" = "Elke stip is het gemiddelde van één dagdeel. Onder de lijn betekent binnen het doel, %@. De tabel noemt elke losse meting.";
+"report.chart.span" = "Elke stip is het gemiddelde van één dagdeel, boven- en onderwaarde apart, in mmHg. De tabel noemt elke losse meting.";
 "report.chart.title" = "Boven- en onderwaarde · mmHg";
 "report.col.bp" = "Bloeddruk";
 "report.col.date" = "Datum";
@@ -312,7 +311,8 @@
 "week.days.morning.one" = "%1$d van %2$d ochtend binnen doel";
 "week.days.evening.one" = "%1$d van %2$d avond binnen doel";
 "guide.images" = "Voorbeeldbeelden, met AI gemaakt.";
-"posture.arm" = "Arm op harthoogte";
+"posture.arm" = "Arm ligt op tafel";
 "posture.back" = "Rug tegen de leuning";
 "posture.cuff" = "Manchet twee vingers boven de elleboogplooi";
 "posture.feet" = "Voeten plat";
+"posture.heart" = "Manchet op harthoogte, twee vingers boven de elleboogplooi";

@@ -459,24 +459,58 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(columns.first?.readings.count, 0)
     }
 
-    /// Beide Bänder des Berichts und beide Ziele liegen auf einer Skala im Feld, für jeden Zeitraum.
+    /// Beide Tageszeiten des Berichts liegen auf einer Skala: Jeder Punkt steht im Feld, für jeden Zeitraum, und „heute“ ganz im Bild.
     func testBandLayout() {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
         for reading in [(132, 84), (160, 100), (290, 40), (100, 96), (105, 65)] {
             let mean = Average(systolic: reading.0, diastolic: reading.1)
             for count in [1, 7, 30, 90, 400] {
                 let plan = BandLayout([mean], target: target, count: count, width: 300, height: 74)
-                for value in [Double(reading.0), Double(reading.1), 135, 85] {
-                    XCTAssertGreaterThanOrEqual(plan.y(value), -0.01)
-                    XCTAssertLessThanOrEqual(plan.y(value), 74.01)
+                for track in Track.allCases {
+                    for value in [track.value(mean), Double(track.limit(target))] {
+                        XCTAssertGreaterThanOrEqual(plan.tracks.y(value, track), -0.01)
+                        XCTAssertLessThanOrEqual(plan.tracks.y(value, track), 74.01)
+                    }
                 }
-                XCTAssertGreaterThanOrEqual(plan.x(0), 0)
-                XCTAssertLessThanOrEqual(plan.x(count - 1) + plan.bar, 300.01, "Heute steht ganz im Bild")
-                XCTAssertTrue(plan.labelled(3).allSatisfy { (0..<count).contains($0) })
+                XCTAssertGreaterThanOrEqual(plan.x(0) - plan.radius, 0)
+                XCTAssertLessThanOrEqual(plan.x(count - 1) + plan.radius, 300.01, "Heute steht ganz im Bild")
+                for wanted in [1, 2, 3, 6] { XCTAssertTrue(plan.labelled(wanted).allSatisfy { (0..<count).contains($0) }) }
             }
         }
         XCTAssertEqual(BandLayout([], target: nil, count: 7, width: 300, height: 74).labelled(3), Array(0..<7))
-        XCTAssertEqual(BandLayout([Average(systolic: 141, diastolic: 79)], target: nil, count: 7, width: 300, height: 74).grid, [80, 100, 120, 140])
+        // Datumsmarken in gleichen Abständen, die letzte lässt Platz für „heute“.
+        XCTAssertEqual(BandLayout([], target: nil, count: 30, width: 300, height: 74).labelled(3), [0, 10, 20])
+        XCTAssertEqual(BandLayout([], target: nil, count: 30, width: 300, height: 74).labelled(2), [0, 15])
+        XCTAssertEqual(BandLayout([], target: nil, count: 90, width: 300, height: 74).labelled(3), [0, 30, 60])
+        // An einem Tag ohne Messung ist die Linie unterbrochen.
+        let plan = BandLayout([], target: nil, count: 7, width: 300, height: 74)
+        let dot = TrackLayout.Dot(y: 20, isOver: false)
+        var starts = 0
+        plan.path([dot, dot, nil, dot, dot]).applyWithBlock { if $0.pointee.type == .moveToPoint { starts += 1 } }
+        XCTAssertEqual(starts, 2)
+    }
+
+    /// Zwei Spuren, ein Maßstab: Die Linie liegt in beiden gleich hoch, und 10 mmHg sind oben so hoch wie unten.
+    func testTrackLayout() {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        let means = [Average(systolic: 142, diastolic: 88), Average(systolic: 121, diastolic: 72)]
+        let plan = TrackLayout(means, target: target, height: 80)
+        XCTAssertEqual(plan.y(135, .upper), plan.line, accuracy: 0.001)
+        XCTAssertEqual(plan.y(85, .lower), plan.line, accuracy: 0.001)
+        XCTAssertEqual(plan.y(120, .upper) - plan.y(130, .upper), plan.y(70, .lower) - plan.y(80, .lower), accuracy: 0.001)
+        XCTAssertEqual(plan.y(142, .upper), 0, accuracy: 0.001, "Der höchste Wert steht ganz oben")
+        XCTAssertEqual(plan.y(121, .upper), 80, accuracy: 0.001, "Der tiefste ganz unten")
+        // Kleine Schwankungen sehen klein aus.
+        let calm = TrackLayout([Average(systolic: 134, diastolic: 84)], target: target, height: 80)
+        XCTAssertEqual(calm.above, TrackLayout.leastAbove)
+        XCTAssertEqual(calm.below, TrackLayout.leastBelow)
+        // Ohne Ziel: Hilfslinien an vollen Zehnern, die oberste über dem höchsten Wert, und nie ein Urteil.
+        let open = TrackLayout([Average(systolic: 141, diastolic: 79), Average(systolic: 118, diastolic: 64)], target: nil, height: 80)
+        XCTAssertEqual(open.grid(.upper, spacing: 1), [150, 140, 130, 120])
+        XCTAssertEqual(open.grid(.lower, spacing: 1), [80, 70, 60, 50])
+        XCTAssertEqual(open.grid(.upper, spacing: 40), [150, 130])
+        XCTAssertFalse(open.dot(Average(systolic: 141, diastolic: 79), .upper, target: nil, radius: 5).isOver)
+        XCTAssertEqual(TrackLayout([], target: nil, height: 80).grid(.lower, spacing: 1).first, 90)
     }
 
     /// Die Skala beim Eintragen: Strich und beide Ziele liegen immer im Feld, auch bevor etwas eingetippt ist.
@@ -586,15 +620,22 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertNil(BarSpan(systolic: 140, diastolic: 88, width: 6, target: target) { CGFloat(160 - $0) * 3 }.arrow)
     }
 
-    /// Im Wochenkreis steht an einem Tag, der das Ziel verfehlt, sein Wert, an allen anderen nur der Name.
+    /// Über einem Tag, der das Ziel verfehlt, steht der höchste verfehlte Wert, in jeder Spur für sich; an allen anderen nichts.
     @MainActor
-    func testRingNamesMissedDays() {
+    func testWeekNamesMissedDays() {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
-        func missed(_ readings: [ReadingValue]) -> Average? { WeekRing.missed(WeekColumn(day: date(9, 0), readings: readings), target: target) }
-        XCTAssertEqual(missed([r(9, 7, 140, 88), r(9, 19, 128, 79)])?.shown(target).text, "140/88")
-        XCTAssertEqual(missed([r(9, 7, 131, 82), r(9, 19, 133, 85)])?.shown(target).text, "133/85")
-        XCTAssertNil(missed([r(9, 7, 131, 82), r(9, 19, 128, 79)]))
-        XCTAssertNil(missed([]))
+        func missed(_ readings: [ReadingValue], _ track: Track) -> Int? {
+            WeekTracks.missed(WeekColumn(day: date(9, 0), readings: readings), track, target: target).map { track.number($0.shown(target)) }
+        }
+        XCTAssertEqual(missed([r(9, 7, 140, 88), r(9, 19, 128, 79)], .upper), 140)
+        XCTAssertEqual(missed([r(9, 7, 140, 88), r(9, 19, 128, 79)], .lower), 88)
+        XCTAssertEqual(missed([r(9, 7, 138, 82), r(9, 19, 141, 80)], .upper), 141, "Der höhere von zweien")
+        XCTAssertNil(missed([r(9, 7, 131, 82), r(9, 19, 133, 85)], .upper))
+        XCTAssertEqual(missed([r(9, 7, 131, 82), r(9, 19, 133, 85)], .lower), 85)
+        for track in Track.allCases {
+            XCTAssertNil(missed([r(9, 7, 131, 82), r(9, 19, 128, 79)], track))
+            XCTAssertNil(missed([], track))
+        }
     }
 
     /// Der Strich zeigt nur die Strecke vom oberen bis zum unteren Wert, auch wenn einer nicht im Ziel ist. Darunter steht nichts.
@@ -611,47 +652,55 @@ final class PulsbuchTests: XCTestCase {
         }
     }
 
-    /// Eine Strichlogik in jedem Bild: Ein Ende liegt genau dann in seiner Fläche, wenn es im Ziel ist, und nur sonst ist es Himbeere.
-    /// Geprüft im Maßstab von Heute, Verlauf, Bericht und PDF.
+    /// Eine Regel in jedem Bild: Ein Wert liegt genau dann in seiner Fläche, wenn er im Ziel ist, und nur sonst ist er Himbeere.
+    /// Geprüft am Strich von „Heute“ und an den Punkten in Woche, Bericht und PDF.
     func testEndsLieInTheirZones() {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
         for reading in [(134, 84), (135, 84), (134, 85), (135, 85), (141, 89), (118, 70), (160, 110)] {
             let name = "\(reading.0)/\(reading.1)"
             let mean = Average(systolic: reading.0, diastolic: reading.1)
             let today = ScaleLayout(mean: mean, target: target, height: 170)
-            let screen = BandLayout([mean], target: target, count: 30, width: 318, height: 214)
-            let paper = BandLayout([mean], target: target, count: 30, width: 430, height: 66)
-            let day = HistoryDay(day: date(14, 0), readings: [r(14, 7, reading.0, reading.1)])
-            let history = HistoryScale([day], isLarge: false, target: target)
-            let row = history.span(mean, width: 8, target: target)
-            XCTAssertEqual(row.pieces.first?.isOver, reading.0 >= 135, "Verlauf \(name)")
-            XCTAssertEqual(row.pieces.last?.isOver, reading.1 >= 85, "Verlauf \(name)")
-            func drawing(_ width: CGFloat, bottom: CGFloat, y: (Double) -> CGFloat) -> (span: BarSpan, zones: GoalZones) {
-                let span = BarSpan(mean, width: width, target: target, y: y)
-                return (span: span, zones: GoalZones(target, spans: [span], bottom: bottom, y: y))
-            }
-            let drawings = [drawing(24, bottom: 194, y: today.y), drawing(screen.bar, bottom: 224, y: screen.y), drawing(paper.bar, bottom: 73, y: paper.y)]
-            for drawing in drawings {
-                let end = drawing.span.top + drawing.span.height
-                XCTAssertEqual(drawing.span.top > drawing.zones.upper + 0.001, reading.0 < 135, name)
-                XCTAssertEqual(end > drawing.zones.lower + 0.001, reading.1 < 85, name)
-                XCTAssertLessThanOrEqual(end, drawing.zones.bottom + 0.01, name)
-                XCTAssertEqual(drawing.span.pieces.first?.isOver, reading.0 >= 135, name)
-                XCTAssertEqual(drawing.span.pieces.last?.isOver, reading.1 >= 85, name)
+            let span = BarSpan(mean, width: 24, target: target, y: today.y)
+            let zones = GoalZones(target, spans: [span], bottom: 194, y: today.y)
+            let end = span.top + span.height
+            XCTAssertEqual(span.top > zones.upper + 0.001, reading.0 < 135, name)
+            XCTAssertEqual(end > zones.lower + 0.001, reading.1 < 85, name)
+            XCTAssertLessThanOrEqual(end, zones.bottom + 0.01, name)
+            XCTAssertEqual(span.pieces.first?.isOver, reading.0 >= 135, name)
+            XCTAssertEqual(span.pieces.last?.isOver, reading.1 >= 85, name)
+            // Woche klein und groß, Bericht, PDF: Der ganze Punkt steht auf seiner Seite der Linie, auch einen mmHg daneben.
+            for (height, radius) in [(21, 4), (42, 5), (86, 6.5), (88, 5), (40, 1.2), (26, 2.3)] as [(CGFloat, CGFloat)] {
+                let plan = TrackLayout([mean], target: target, height: height)
+                for (track, isOver) in [(Track.upper, reading.0 >= 135), (Track.lower, reading.1 >= 85)] {
+                    let dot = plan.dot(mean, track, target: target, radius: radius)
+                    XCTAssertEqual(dot.isOver, isOver, name)
+                    if isOver {
+                        XCTAssertLessThanOrEqual(dot.y + radius, plan.line + 0.01, name)
+                    } else {
+                        XCTAssertGreaterThanOrEqual(dot.y - radius, plan.line, name)
+                        XCTAssertLessThanOrEqual(dot.y + radius, height + TrackLayout.tail, "\(name) bleibt in der Fläche")
+                    }
+                }
             }
         }
     }
 
-    /// Zwei getrennte Zonen: Himbeere liegt nie in einer Fläche, auch wenn viele Tage im selben Bild stehen, und jedes obere Ende im Ziel
+    /// Zwei getrennte Zonen: Himbeere liegt nie in einer Fläche, auch wenn mehrere Striche im selben Bild stehen, und jedes obere Ende im Ziel
     /// liegt in der oberen, solange dort kein unteres Ende in Himbeere steht.
     func testRedNeverLiesInAZone() {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        // Alle Striche eines Bilds auf einer Skala, 120 Punkte hoch.
+        func scale(_ means: [Average]) -> (Double) -> CGFloat {
+            let top = max(means.map(\.exactSystolic).max() ?? 135, 135)
+            let bottom = min(means.map(\.exactDiastolic).min() ?? 85, 85)
+            return { CGFloat((top - $0) / (top - bottom)) * 120 }
+        }
         let sets = [[(133, 84), (140, 88), (131, 82)], [(135, 85), (134, 84)], [(118, 88), (126, 79)], [(160, 125), (112, 70)], [(108, 62)]]
         for days in sets {
             let means = days.map { Average(systolic: $0.0, diastolic: $0.1) }
-            let plan = BandLayout(means, target: target, count: 7, width: 318, height: 120)
-            let spans = means.map { BarSpan($0, width: 11, target: target, y: plan.y) }
-            let zones = GoalZones(target, spans: spans, bottom: 130, y: plan.y)
+            let y = scale(means)
+            let spans = means.map { BarSpan($0, width: 11, target: target, y: y) }
+            let zones = GoalZones(target, spans: spans, bottom: 130, y: y)
             XCTAssertLessThan(zones.upperEnd, zones.lower, "Zwischen beiden Zonen bleibt Platz")
             for span in spans {
                 for piece in span.pieces where piece.isOver {
@@ -662,9 +711,9 @@ final class PulsbuchTests: XCTestCase {
             }
         }
         let calm = [Average(systolic: 134, diastolic: 84), Average(systolic: 121, diastolic: 74)]
-        let plan = BandLayout(calm, target: target, count: 7, width: 318, height: 120)
-        let zones = GoalZones(target, spans: calm.map { BarSpan($0, width: 11, target: target, y: plan.y) }, bottom: 130, y: plan.y)
-        for mean in calm { XCTAssertLessThan(plan.y(mean.exactSystolic), zones.upperEnd) }
+        let y = scale(calm)
+        let zones = GoalZones(target, spans: calm.map { BarSpan($0, width: 11, target: target, y: y) }, bottom: 130, y: y)
+        for mean in calm { XCTAssertLessThan(y(mean.exactSystolic), zones.upperEnd) }
     }
 
     /// Der Bericht zeigt ein Diagramm. Ohne Wahl ist es die erste gemessene Tageszeit, und eine Wahl ohne Messungen führt nie ins Leere.
@@ -686,13 +735,13 @@ final class PulsbuchTests: XCTestCase {
         let now = date(8, 20)
         let week = Insights.firstWeek(now: now)
         XCTAssertEqual(week.count, 7)
-        for day in week.dropFirst() { XCTAssertEqual(WeekStrokes.openParts(day, now: now), [.morning, .evening]) }
+        for day in week.dropFirst() { XCTAssertEqual(WeekTracks.openParts(day, now: now), [.morning, .evening]) }
         let measured = WeekColumn(day: date(9, 0), readings: [r(9, 7, 130, 80)])
-        XCTAssertEqual(WeekStrokes.openParts(measured, now: now), [.evening])
-        XCTAssertEqual(WeekStrokes.openParts(WeekColumn(day: date(7, 0), readings: []), now: now), [], "Vorbei ist nicht offen")
+        XCTAssertEqual(WeekTracks.openParts(measured, now: now), [.evening])
+        XCTAssertEqual(WeekTracks.openParts(WeekColumn(day: date(7, 0), readings: []), now: now), [], "Vorbei ist nicht offen")
     }
 
-    /// Eine Regel überall: Was nicht mitgezählt wird, hat ein Ende in Himbeere, und umgekehrt. In Woche, Tag, Bericht und PDF.
+    /// Eine Regel überall: Was nicht mitgezählt wird, ist Himbeere, und umgekehrt. In Woche, Tag, Bericht und PDF.
     @MainActor
     func testOneRuleForTarget() throws {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
@@ -715,12 +764,13 @@ final class PulsbuchTests: XCTestCase {
                 XCTAssertEqual(span.isOver, span.pieces.contains(where: \.isOver))
             }
         }
-        // Bericht und PDF: je Tag ein Mittel; so viele Tage im Ziel, wie Striche ohne Himbeere im Bild sind.
+        // Bericht und PDF: je Tag ein Mittel; so viele Tage im Ziel, wie Tage ohne Himbeere in beiden Spuren.
         let days = Insights.chartDays(week, period: .week, now: now, calendar: calendar)
         XCTAssertEqual(days.count, 7)
         for part in [Daypart.morning, .evening] {
             let means = Insights.dailyMeans(week, part, first: days.first, count: days.count, calendar: calendar).compactMap { $0 }
-            let plain = means.filter { mean in !BarSpan(mean, width: 4, target: target) { CGFloat(180 - $0) }.isOver }
+            let layout = TrackLayout(means, target: target, height: 60)
+            let plain = means.filter { mean in !Track.allCases.contains { layout.dot(mean, $0, target: target, radius: 5).isOver } }
             let found = Insights.daysInTarget(week, part, target: target, calendar: calendar)
             XCTAssertEqual(found.hits, plain.count)
             XCTAssertEqual(found.days, means.count)
@@ -967,12 +1017,12 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertTrue(WeekMilestone.isDue(person: "", now: date(15, 20), defaults: defaults))
     }
 
-    /// Die Woche wächst Strich für Strich und ist am Ende ganz da.
+    /// Die Woche wächst Punkt für Punkt und ist am Ende ganz da.
     @MainActor
-    func testWeekGrowsStrokeByStroke() {
-        XCTAssertEqual(WeekRing.growth(0, place: 0), 0)
-        XCTAssertEqual(WeekRing.growth(1, place: WeekRing.places - 1), 1, accuracy: 0.001)
-        XCTAssertGreaterThan(WeekRing.growth(0.3, place: 0), WeekRing.growth(0.3, place: 4))
+    func testWeekGrowsDotByDot() {
+        XCTAssertEqual(WeekTracks.growth(0, place: 0), 0)
+        XCTAssertEqual(WeekTracks.growth(1, place: WeekTracks.places - 1), 1, accuracy: 0.001)
+        XCTAssertGreaterThan(WeekTracks.growth(0.3, place: 0), WeekTracks.growth(0.3, place: 4))
     }
 
     // MARK: Verlauf
@@ -985,28 +1035,10 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(HistoryView.filterTitle(daypart: .morning, tag: .stressed), T("history.filter.two"))
     }
 
-    /// Alle Zeilen haben einen Maßstab: Der längste Strich füllt die Zeile, jeder andere ist im selben Verhältnis kürzer.
-    func testHistoryScale() {
-        let days = HistoryDay.days([r(14, 7, 200, 120), r(13, 7, 100, 60)], calendar: calendar)
+    /// Neuester Tag zuerst. Die Legende „Nicht im Ziel“ steht nur da, wenn es ein solches Mittel gibt.
+    func testHistoryDays() {
+        let days = HistoryDay.days([r(13, 7, 100, 60), r(14, 7, 200, 120)], calendar: calendar)
         XCTAssertEqual(days.map(\.day), [date(14, 0), date(13, 0)])
-        for isLarge in [false, true] {
-            let scale = HistoryScale(days, isLarge: isLarge)
-            let long = scale.span(Average(systolic: 200, diastolic: 120), width: 8, target: nil)
-            let short = scale.span(Average(systolic: 100, diastolic: 60), width: 8, target: nil)
-            XCTAssertEqual(long.height, scale.height, accuracy: 0.01)
-            XCTAssertEqual(long.height, short.height * 2, accuracy: 0.01)
-            XCTAssertLessThanOrEqual(scale.height, isLarge ? 96.01 : 48.01)
-        }
-        // Mit Ziel liegen alle Striche auf einer Skala in der Zeile.
-        let high = TargetRange(systolicBelow: 135, diastolicBelow: 85)
-        let wide = HistoryScale(days, isLarge: false, target: high)
-        let marked = wide.span(Average(systolic: 200, diastolic: 120), width: 8, target: high)
-        let calm = wide.span(Average(systolic: 100, diastolic: 60), width: 8, target: high)
-        XCTAssertEqual(marked.top, 0, accuracy: 0.01)
-        XCTAssertEqual(marked.height, calm.height * 2, accuracy: 0.01)
-        XCTAssertLessThanOrEqual(calm.top + calm.height, wide.height + 0.01)
-        XCTAssertLessThanOrEqual(wide.height, 48.01)
-        // Die Legende „Nicht im Ziel“ steht nur da, wenn es ein solches Mittel gibt.
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
         XCTAssertEqual(days.map { $0.misses(target) }, [true, false])
     }

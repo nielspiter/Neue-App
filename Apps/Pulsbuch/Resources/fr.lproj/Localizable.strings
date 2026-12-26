@@ -101,7 +101,6 @@
 "history.mean" = "en moyenne %@";
 "history.meanof" = "Moyenne de %d";
 "history.none" = "Dès la première mesure, chaque jour s’affiche ici avec ses valeurs.";
-"history.note" = "Chaque nombre est la moyenne de ce moment du jour.";
 "history.nothing" = "aucune mesure";
 "history.open" = "Affiche toutes les mesures de ce jour";
 "history.single" = "%1$d sur %2$d dans l’objectif";
@@ -206,8 +205,8 @@
 "report.avg.all" = "Moyenne";
 "report.avg.evening" = "Moyenne du soir";
 "report.avg.morning" = "Moyenne du matin";
-"report.chart.goal" = "Chaque trait est la moyenne d’un moment de la journée. Zones teintées : l’objectif, %@. Le tableau indique chaque mesure.";
-"report.chart.span" = "Chaque trait est la moyenne d’un moment de la journée, de la valeur basse à la haute, en mmHg. Le tableau indique chaque mesure.";
+"report.chart.goal" = "Chaque point est la moyenne d’un moment de la journée. Sous la ligne, l’objectif est atteint, %@. Le tableau indique chaque mesure.";
+"report.chart.span" = "Chaque point est la moyenne d’un moment de la journée, valeurs haute et basse séparées, en mmHg. Le tableau indique chaque mesure.";
 "report.chart.title" = "Valeur haute et valeur basse · mmHg";
 "report.col.bp" = "Tension artérielle";
 "report.col.date" = "Date";
@@ -312,7 +311,8 @@
 "week.days.morning.one" = "%1$d sur %2$d matin dans l’objectif";
 "week.days.evening.one" = "%1$d sur %2$d soir dans l’objectif";
 "guide.images" = "Images d’exemple, créées par IA.";
-"posture.arm" = "Bras à hauteur du cœur";
+"posture.arm" = "Bras posé sur la table";
 "posture.back" = "Dos appuyé";
 "posture.cuff" = "Brassard deux doigts au-dessus du pli du coude";
 "posture.feet" = "Pieds à plat";
+"posture.heart" = "Brassard à hauteur du cœur, deux doigts au-dessus du pli du coude";
