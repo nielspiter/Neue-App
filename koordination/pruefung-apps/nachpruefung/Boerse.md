@@ -626,3 +626,174 @@ Handwerk 8 wegen 10-pruefen-groesste-schrift und 10-pruefen-sicher-groesste-schr
 - Stört: Der einzige Hauptbildschirm ohne den Marker; Säulen und Liste stehen unverbunden.
 - Lösung: Säule antippen: Der Marker (#D0E8F1, 24 pt breit) läuft von der Säule rechts am Rand zu den Gutschriften dieses Monats. Beim Öffnen ist der jüngste Monat gewählt, sein Betrag steht über der Säule.
 - Abnahme: Neues Bild zeigt Juli mit Marker auf 28.7., 24.7. und 16.7.
+
+
+# Boerse (Belego) – Funktionsprüfung Runde 11, 26.12. (zweite)
+Stand `5d4f308b6` (Fotosatz `2b1290d1c`) gegen `d4ffd6ff8`. Pfade ab `Apps/Boerse/Sources/`, V = `Views/`, L = `DokumentLeser.swift`. Den echten Swift-Leser habe ich aus meinem Arbeitsbaum unter Linux selbst übersetzt; nichts am iPhone bedient.
+
+**Urteil: NICHT BESTANDEN.** 0 schwer, 2 mittel (G1, G2), 3 klein. F1 bis F6 sind in der gemeldeten Form behoben, der Beweis ist ein großer Fortschritt. G1 und G2 sind älter und betreffen den normalen Gebrauch großer Anbieter.
+
+## Offene Punkte
+**G1, mittel (älter): „Zu Ihren Gunsten vor Steuern“ gilt als Beweis, dass keine Steuer abging.**
+- comdirect (alle Verkäufe) und Commerzbank drucken eine Summe **vor** Steuern; die Steuer steht auf einer weiteren Seite („Steuerliche Behandlung“) oder einem eigenen Schreiben. `summenMuster` (L`:678`) nimmt „zu ihren gunsten“, liest „vor Steuern“ nicht, und V`ErfassenView.swift:707-709` fragt dann nichts.
+- Beispiel comdirect-Verkauf vom 11.08.2022: 13.886,00 € minus 10,40 € = 13.875,60 €. „Speichern“ ist frei, Steuern leer. Einbehalten wurden laut Steuerseite **626,14 €**.
+- Häufigkeit: 26 neue comdirect-Verkäufe mit Steuerseite: 12 ohne jede Frage, davon **8 mit falscher Steuer** (3 einbehalten, 5 erstattet). Eine nachgebaute inländische Dividende dieser Form wird ebenso ohne Frage nach der Steuer gelesen. Steuer, „Netto erhalten“ und Freistellung werden dadurch falsch.
+- Nicht schwer, weil das Feld „Steuern“ sichtbar leer steht und die Belegzeile „vor Steuern“ sagt. Mittel, weil es bei einer großen Bank ständig vorkommt und die App nichts dazu sagt.
+- **Lösung:** Steht „vor Steuern“ in der Summenzeile oder der Zeile darüber, bei Verkauf und Ausschüttung `steuerDanach = true` setzen (Frage nach Steuern) und sagen: „Die Steuer steht auf der Steuermitteilung.“ Test: beide Formen.
+
+**G2, mittel (älter, jetzt mehr Fragen): Heutige Ausschüttungen von Trade Republic und Scalable werden praktisch nicht gelesen.**
+- Alle 14 deutschen Trade-Republic-Dividenden ab 2024 und alle 9 deutschen von Scalable (2025/26): **5 bis 6 Fragen** (früher im Schnitt 2). Bei je 5 davon ist der vorgeschlagene Bruttobetrag oder die Steuer falsch; ein Tipp auf „Stimmt“ speichert das.
+- Umrechnungskurs: „1.0759“ zerfällt in 1.075 und 9, „1.073“ wird 1073 (L`:1014`, `:1052`). UnitedHealth mit 25,20 $: Vorschlag 95,46 € brutto und 75,49 € Quellensteuer statt 23,49 € und 3,52 €. Darunter steht „Umgerechnet: 1 USD = 19,97 EUR laut Beleg“: Das sagt der Beleg nicht. Ein Zweifelshinweis steht dabei.
+- Eine Warnung zur Summe kommt nie, weil der Bruttobetrag aus den falschen Abzügen zurückgerechnet ist. Bei Scalable wird „Gesamt 2,62“ (Steuertabelle) statt „Gesamtbetrag 7,31“ genommen: Vorschlag 5,24 € statt 9,93 €, ohne jeden Zweifelshinweis.
+- „Stücke“ und „Datum der Zahlung“ sind unbekannt (L`:699`, `:863`): Stückzahl fehlt ohne Nachfrage, statt des Zahltags steht das Briefdatum da (wird gefragt).
+- Still falsch gespeichert wird nichts. Mittel, weil die Grundfunktion bei zwei der größten Neobroker bei jeder Ausschüttung ausfällt und falsche Euro-Beträge anbietet.
+- **Lösung:** Kurs neben dem Währungspaar als Dezimalzahl lesen, Richtung aus „21.42 USD … 19.97 EUR“ bestimmen; „Stücke“ und „Datum der Zahlung“ aufnehmen; „GESAMT … USD“ und die Zeile „Gutschrift … Gesamt“ als Brutto, „Gesamtbetrag“ vor einem bloßen „Gesamt“; bei zweifelhaftem Kurs Felder leer lassen statt raten.
+
+**G3, klein: Unmögliches Jahr.** „1025“ oder „0024“ (eine Ziffer verlesen) gilt ohne Frage (L`:947-955`). Lösung: Jahr vor 1990 wie einen unlesbaren Tag behandeln.
+**G4, klein: Sammelabrechnung eines Fonds-Sparplans.** Mehrere Käufe derselben Kennung (DKB, Deutsche Bank, S Broker: 5 von 5) meldet `mehrereBelege` nicht (`Belegbeweis.swift:228` verlangt zwei Kennungen). Es kommen 5 bis 6 Fragen, aber kein Wort, dass weitere Käufe fehlen. Selten, meist Jahresbelege. Lösung: mehrere Buchungszeilen mit eigenem Tag ebenso melden.
+**G5, klein, sehr selten: Centkurse.** 3.040 × 0,001 € gilt noch als 3,00 € (`Belegbeweis.swift:182`, bis 4,5 Cent Spielraum); ebenso 5.904 × 0,01 € als 59,00 €. Lösung: bei Kursen unter 5 Cent die Stückzahl fragen, sobald es nicht genau aufgeht.
+
+## Messung nachgerechnet
+- **Zahlen des Bauers bestätigt:** A 104/91/0, B 107/87/0, C 71/91/0, mit meinem Bau des Programmstands gleich. Geänderte Sollwerte einzeln angesehen (Verlustausgleich, anrechenbare Steuer, Umsatzsteuer, Zahltag): zu Recht, der Beleg sagt es so.
+- **Ausnahme:** „getrennt gebuchte Steuer“ bei comdirect/Commerzbank verdeckt G1. Zwei Käufe mit Steuerausgleich (onvista, Weberbank) zählen als „nachgefragt“, obwohl unter „Steuern“ ungefragt 14,10 € und 293,10 € stehen; das eine ist ein Sammelbeleg und wird ohnehin abgewiesen, das andere eine seltene Anleihe.
+- **Neue Probe D:** Es gab doch ungesehene Belege: 301 weitere echte Muster (14 Banken). Ergebnis 105 richtig, 189 nachgefragt, 7 abweichend. Davon 3 echt still falsch, alle G1 (dazu 5 Erstattungen, die der Maßstab des Bauers durchließ, also **8 von 301, alle dieselbe Ursache**). 2-mal ist der Sollwert strittig, 2-mal wird ohnehin mehrfach gefragt.
+- **Störprobe auf 105 fragenfreien Belegen:** Zeile fehlt (1.421), Komma fehlt (895), Wort unbekannt (960): 0 still falsch. Ziffer verlesen (4.263): 88, fast nur Tage und Bruchteile einer Stückzahl, kein Geldbetrag um mehr als 4 Cent.
+- **Zufällig aufgehende Aufteilung:** Tauschen genau zwei benachbarte Zeilen ihre Zahlen, geht die Summe weiter auf (47 von 369; Gebühr gegen Steuer, Brutto gegen Quellensteuer; bei Kurswert gegen Gebühr wird nach Stück und Kurs gefragt). Der Beweis kann das nicht erkennen. Rutscht bei schiefem Foto die ganze Zahlenspalte um eine Zeile (660 Fälle): 3 falsche Beträge, dabei wird nach Stück und Kurs gefragt. Kein Punkt.
+
+## Zu viele Fragen?
+Nein, außer G2. Gut lesbare Belege ohne Frage: Käufe Scalable 19 von 19, Consorsbank 21 von 29, Trade Republic 11 von 16, ING 8 von 16; Verkäufe ING 7 von 7, Scalable 4 von 4; Ausschüttungen ING 14 von 18, DKB 10 von 12, DZ-Gruppe 7 von 7. Fast alles gefragt wird bei Erste Bank, Saxo, WIR Bank und fremdsprachigen Belegen.
+Art falsch und dann richtig gewählt, oder das Wort „Kauf/Verkauf“ unlesbar (178 Fälle): kein zusätzlicher Fehler, nie still die falsche Art.
+
+## Teilen
+763 Einzelbelege: keiner fälschlich als mehrere gemeldet, 233 mehrseitige bleiben zusammen. 1.455 Paare je gleicher Bank: 600 von 600 sicher lesbaren geteilt, 181 ungeteilte betreffen zu 86 % Saxo, WIR Bank, Bank SLM und Erste Bank, wo ohnehin gefragt wird; nur ein Paar blieb ohne Frage und Hinweis. Kein Punkt. Gezählt wird je gelesenem Beleg, ein gemeldeter zählt nicht; reicht der Rest nur für einen, sagt die App es. „Überspringen“ führt zum nächsten.
+
+## F1 bis F6, Oberfläche, Tests, Lauf
+- F1 bis F6 im Quelltext und Leser bestätigt; F3 auf dem französischen Foto richtig. Eigene Zählung alt/neu: Tasten 72/72, Menüs 7/7, Wege 6/6, Blätter 20/20, Eingaben 14/14, Teilen 3/3, Löschen 8/8, Kennungen 15/15, kein Text entfallen. Datenfelder unverändert, alte Daten lesbar. Kein Inhalt hängt an einer Bewegung.
+- **Geänderte Erwartungen: alle berechtigt.** Fünf sind strenger (ohne Summe wird gefragt). Drei fragen weniger; dort geht Stück × Kurs und die Summe auf den Cent auf, nachgerechnet. Die ergänzten Belegzeilen halten den eigentlichen Prüfzweck. Lücken: G1, G2.
+- **Lauf 51905753445 selbst gelesen:** grün, 195 Tests, 0 Fehler (vorher 175, keiner entfallen). `Apps/Boerse` (`9645d2d3b`) und `Packages` (`c7631cc2e`) gleich dem Programmstand. Kern-Tests übersprungen. `check_strings.py`: Übersetzungen OK.
+- **Nur am iPhone prüfbar:** Kamera, echte Fotos (alle Muster sind PDF-Texte), Bewegungen, VoiceOver, Kauf.
+
+## Design Runde 11 (Mittel 9/9/9/8/8)
+
+### Prüfer 1
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+Geprüft: Blatt und 36 Einzelbilder (hell, dunkel, kleines iPhone, größte Schrift, Französisch).
+- Leicht 9: weißer Grund, feine Linien, ein Hauptknopf, große dünne Zahl. Nichts stört.
+- Menschlich 9: Fragen in Klartext, Rechnung ausgeschrieben, keine Symbol-Kästchen.
+- Eigenständig 9: Der Textmarker, der die Belegzeile mit der Zahl verbindet, gehört nur dieser App.
+- Klarheit 8: `4c-pruefen-nachfrage` zeigt vier gleich starke Textknöpfe für zwei Fragen; unten steht nur „fehlt: Gebühren“, obwohl auch das Datum offen ist. `4-erfassen-unlesbar` zeigt das misslungene Foto nicht.
+- Handwerk 8: `5-ausschuettungen-ohne-plus` schneidet die große Zahl hart unter dem Titel ab; `4c-pruefen-nachfrage` halbiert die Rechenzeile an der Fußleiste.
+
+#### Aufgaben nach Wirkung
+**Boerse-D1 · 4c-pruefen-nachfrage (auch 9-fr)** – Zwei Fragen, vier lose Links, rote Texte dazwischen.
+Lösung: je offene Zeile ein Block: Name und Wert (17 pt), darunter ein Satz (15 pt, #A3134F), darunter höchstens zwei Antworten nebeneinander als Umrissknöpfe (44 pt hoch, Radius 22, Rand 1 pt #00596B, Text 16 pt #00596B, Abstand 8). Datum: „Stimmt so“ | „Ändern“. Gebühren: „1,50 € übernehmen“ | „Keine Gebühren“; „eintragen“ entfällt, Antippen der Zeile öffnet die Eingabe. 28 pt zwischen den Blöcken. Fußzeile: „Noch 2 Angaben prüfen: Handelstag, Gebühren.“
+Abnahme: zwei klar getrennte Blöcke mit je zwei Knöpfen; Fußzeile nennt beide.
+
+**Boerse-D2 · 4-erfassen-unlesbar** – Man erfährt nicht, was am Foto schlecht war; das Bild ist weg, die untere Bildhälfte leer.
+Lösung: an der Stelle des Beispielbelegs das eigene Foto im Eckrahmen (314 × 202 pt), unlesbare Zeilen als 24 pt hohe Markerstreifen #F6D5DF. Titel „Das war nicht lesbar“, darunter ein Satz 17 pt #45545A: „Näher heran, Beleg flach hinlegen.“ Hauptknopf „Noch einmal fotografieren“. Der rote Absatz entfällt.
+Abnahme: eigenes Foto mit markierten Stellen über dem Knopf, kein roter Fließtext.
+
+**Boerse-D3 · 5-ausschuettungen-ohne-plus** – Beim Scrollen wird „479,95 €“ mitten in den Ziffern vom Titel gekappt, ohne Trennung.
+Lösung: Kopf „Erträge“ mit Jahreswahl deckend #FFFFFF (dunkel: Grundfarbe), 12 pt Luft darunter, beim Scrollen 1-pt-Linie #DDE5E8. Sobald die große Zahl den Kopf berührt, blendet sie aus und erscheint als 17 pt halbfett neben „Erträge“.
+Abnahme: gescrolltes Bild zeigt keine angeschnittenen Ziffern, die Summe steht im Kopf.
+
+**Boerse-D4 · 3e-position-teilverkauf** – Verkauf „− 10 Stück“ steht mit 1.267,10 € wie ein Kauf in derselben Spalte; „= 75 Stück“ hat rechts keine Summe.
+Lösung: unter jeden Betrag 13 pt #45545A „bezahlt“ bzw. „erhalten“, Verkauf mit „+“ in #00596B. In der Zeile „= 75 Stück“ rechts „8.100,00 €“, darunter „Anschaffungswert“; die gleiche Zeile unter „Was habe ich bezahlt?“ entfällt.
+Abnahme: Verkauf ohne Nachdenken erkennbar, Markerzeile hat links und rechts einen Wert.
+
+**Boerse-D5 · 4c-pruefen-nachfrage, 12-320-pruefen-unsicher** – Rechenzeile bzw. „Gebühren“ liegt halb unter der Fußleiste und wirkt kaputt.
+Lösung: über der Fußleiste 24 pt weiche Ausblendung von Grundfarbe 0 auf 100 %, Trennlinie weg; am Listenende 32 pt Freiraum. Auf 320 pt Breite „630,50 € ÷ 5“ und „126,10 € übernehmen“ in einen Knopf fassen, das spart eine Zeile.
+Abnahme: keine scharf halbierte Zeile über „Speichern“.
+
+**Boerse-D6 · Markenzeichen: 3-depot-nach-speichern, 10-startplan/10-position-groesste-schrift** – Der Marker ist das Beste der App, bleibt nach dem Speichern aber folgenlos: Er zeigt auf die Summe, nicht auf die geänderte Position. Bei größter Schrift reißt die Verbindung ganz.
+Lösung: Markerband (24 pt, #CFE7F1, dunkel #1B4B57) läuft vom neuen Beleg rechts herunter zur Zeile „Vanguard FTSE All-World“ und unterlegt sie; dort steht 2 s „+ 5 Stück“, dann der Betrag. Danach schiebt sich der Beleg in den Stapel unter der Karte. Bei größter Schrift dasselbe Band 12 pt breit im rechten Seitenrand (20 pt) führen statt weglassen. Bei „Bewegung reduzieren“ nur das Endbild.
+Abnahme: Band endet an der geänderten Position; auch bei größter Schrift durchgehend verbunden.
+
+### Prüfer 2
+Gesehen: Blatt, beide Hausvergleiche, rund 50 Einzelbilder (hell, dunkel, kleines iPhone, 320 pt, größte Schrift, EN/FR/PL).
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- Leicht 9: weißer Grund, feine Linien, eine Akzentfarbe, ein Hauptknopf.
+- Menschlich 9: Papierbeleg, Stapelkanten und Textmarker haben einen Sinn, keine Symbolkästchen.
+- Eigenständig 9: Das Markerband von der Belegzeile zur Zahl hat keine andere App des Hauses.
+- Klarheit 8: Fehlt eine Angabe, stehen bis zu vier gleich aussehende blaugrüne Textlinks nebeneinander; der beste Weg sticht nicht heraus (`4c-pruefen-nachfrage`, `4c-pruefen-gebuehr-offen`).
+- Handwerk 8: Die Hauptzahl wird beim Rollen unter dem Titel hart durchgeschnitten (`5-ausschuettungen-ohne-plus`); leere Belegzeile (`4c-pruefen-gebuehr-offen`).
+
+Nicht gewertet: graue Seitenstreifen auf den 320er-Bildern (vermutlich Prüfaufbau).
+
+#### Aufgaben nach Wirkung
+
+**Boerse-D1 · `4c-pruefen-gebuehr-offen`, `4c-pruefen-nachfrage`, `12-320-pruefen-unsicher`, `10-pruefen-gebuehr-groesste-schrift`**
+Stört: „eintragen“, „Keine Gebühren“, „1,50 € übernehmen“ und „Stimmt so“ sind gleich laut.
+Lösung: Je offener Angabe genau ein Vorschlagsknopf über die Feldbreite, 44 pt hoch, Radius 22, Fläche #D0E7F1, Text #00596A 17 pt halbfett: „1,50 € übernehmen“ bzw. „Stimmt so“. Rechenweg 13 pt #46565C direkt darüber. „Keine Gebühren“ darunter als Textlink 15 pt normal. „eintragen“ bleibt in der Feldzeile. Dunkel: Fläche #184A55, Text #FFFFFF.
+Abnahme: Je offener Angabe ist genau eine gefüllte Fläche zu sehen; „Keine Gebühren“ ist deutlich leiser.
+
+**Boerse-D2 · `5-ausschuettungen-ohne-plus`**
+Stört: „479,95 €“ ist unter „Erträge“ halb abgeschnitten, ohne Kante, und wirkt wie ein Fehler.
+Lösung: Die feste Kopfzeile bekommt beim Rollen eine deckende Fläche (#FFFFFF, dunkel #0D1013), 8 pt Luft unter dem Titel und eine 1-pt-Linie #DCE5E8. Die große Zahl blendet auf den letzten 24 pt vor der Kante aus; danach steht „479,95 €“ mit 15 pt halbfett neben dem Titel.
+Abnahme: Auf dem gerollten Bild ist keine angeschnittene Ziffer zu sehen, die Summe steht klein im Kopf.
+
+**Boerse-D3 (Markenzeichen) · `10-begruessung-`, `10-startplan-`, `10-pruefen-groesste-schrift`**
+Stört: Bei größter Schrift verschwindet das Markerband; übrig bleiben zwei lose Farbflecke ohne Verbindung.
+Lösung: Das Band bleibt immer, in schmaler Form: 8 pt breit, #D0E7F1 (dunkel #184A55), rechts am Rand im 20-pt-Seitenabstand, Eckradius 8, von der markierten Belegzeile bis zur Zielzahl. Karten rechts um 12 pt einrücken, Text nie überdecken.
+Abnahme: Auf allen drei Bildern verbindet ein durchgehendes Band Beleg und Ziel; kein Wort ist zusätzlich abgeschnitten.
+
+**Boerse-D4 · `3-depot-nach-speichern`, `12-320-depot-nach-speichern`**
+Stört: Der stärkste Moment zeigt nur das Endergebnis; was der Beleg am Depot verändert hat, sieht man nicht.
+Lösung: Das Band läuft in 0,6 s vom neuen Beleg zur Depotzahl, die Zahl zählt vom alten zum neuen Stand, danach gleitet der Beleg in den Stapel und eine Kante kommt dazu. Als Standbild im Beleg unter „+ 5 Stück“ der Zusatz „Bestand 80 → 85“, 13 pt #46565C. Bei reduzierter Bewegung nur überblenden.
+Abnahme: Das Standbild zeigt „80 → 85“; die Bildfolge zeigt Band, Zählen und Stapel nacheinander.
+
+**Boerse-D5 · `4c-pruefen-gebuehr-offen`, `10-pruefen-gebuehr-groesste-schrift`**
+Stört: Im Belegausschnitt bleibt unter zwei Zeilen ein leerer Streifen, als fehle etwas.
+Lösung: Höhe folgt dem Inhalt: Zeilenzahl × 30 pt plus je 12 pt oben und unten, keine feste Höhe.
+Abnahme: Abstand über der ersten und unter der letzten Zeile ist gleich.
+
+**Boerse-D6 · `10-begruessung-`, `10-pruefen-`, `bezahlseite-groesste-schrift`**
+Stört: Der Text wächst stark, Hauptknopf und Hinweise („Zum Speichern fehlt“, Abbuchung) bleiben klein.
+Lösung: Bei den Bedienungshilfe-Größen Knopftext 22 pt, Knopfhöhe mindestens 64 pt, Hinweise 17 pt; längere Hinweise rollen im Inhalt mit, Preis und Abbuchungstag bleiben am Knopf.
+Abnahme: Der Knopftext ist mindestens so groß wie der Fließtext der normalen Ansicht mal 1,25; nichts ist abgeschnitten.
+
+### Prüfer 3
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- **Leicht 9:** Weißer Grund, feine Linien, eine große Zahl, ein Hauptknopf (3-depot, 2c-leer, 5-ausschuettungen).
+- **Menschlich 9:** Sprache und Form kommen vom Beleg; keine Symbol-Kästchen, keine Verläufe (3e-position, 6-wissen).
+- **Eigenständig 9:** Der Textmarker, der eine Belegzeile mit ihrer Bedeutung verbindet, ist unverwechselbar; keine andere App auf den Vergleichsblättern hat ihn.
+- **Klarheit 8:** 4c-pruefen-gebuehr-offen bietet für eine fehlende Zahl drei gleich kleine Textlinks an; der beste steht zuletzt. In 3-depot-nach-speichern führt der Marker von „+ 5 Stück“ zur Gesamtsumme statt zur gewachsenen Position.
+- **Handwerk 8:** 5-ausschuettungen-ohne-plus: große Zahl beim Rollen hart durchgeschnitten. 4b-pruefen: Nachbarzeilen des Belegs sehr blass. 4c-pruefen-gebuehr-offen: leerer Streifen unten im Beleg.
+
+Farben unten sind aus den Bildern geschätzt; vorhandene Farbwerte der App haben Vorrang.
+
+#### Aufgaben nach Wirkung
+**Boerse-D1 · 4c-pruefen-gebuehr-offen, 9-fr-pruefen-gebuehr-offen, 4c-pruefen-unsicher**
+Stört: „eintragen“, „Keine Gebühren“ und „1,50 € übernehmen“ konkurrieren, alle etwa 15 pt.
+Lösung: Unter der markierten Zeile zuerst der errechnete Vorschlag als Knopf über die ganze Breite, 48 pt hoch, Rand 1,5 pt #00596B, Text 17 pt halbfett „1,50 € übernehmen“, darüber 13 pt „632,00 € − 630,50 €“. Darunter eine Zeile mit zwei Textlinks 15 pt, je 44 pt hoch: links „Anders eintragen“, rechts „Keine Gebühren“. „eintragen“ in der Markerzeile wird zu „fehlt“ (#A3155B); die Zeile „Auf dem Beleg nicht erkannt“ entfällt. Beim Kurs gleich, ohne rechten Link.
+Abnahme: Je fehlender Zahl genau ein umrandeter Vorschlag, klar größer als die Links; „Speichern“ bleibt ohne Rollen sichtbar.
+
+**Boerse-D2 · 3-depot-nach-speichern, 12-320-depot-nach-speichern (Markenzeichen)**
+Stört: Der Marker sagt „5 Stück = 27.380,50 €“. Der schönste Moment der App erklärt das Falsche.
+Lösung: Marker endet auf der Positionszeile „Vanguard FTSE All-World 10.914,00 €“ (volle Zeilenbreite, 28 pt hoch, #D0E7F1), läuft rechts außerhalb des Rahmens an der Summe vorbei. Unter dem Namen 13 pt „80 + 5 = 85 Stück“. Die Unterstreichung der Summe entfällt in diesem Zustand. Der Marker zieht sich einmalig in 0,6 s vom Beleg zur Zeile; bei reduzierter Bewegung sofort da. Bei nur einem Beleg (3a) ebenfalls Positionszeile.
+Abnahme: Beide Marker-Enden liegen auf demselben Wertpapier; die Summe ist unmarkiert, kein Pfeil oder Betrag ist verdeckt.
+
+**Boerse-D3 · 5-ausschuettungen-ohne-plus**
+Stört: „479,95 €“ steht halb abgeschnitten direkt unter dem Titel, ohne Kante; wirkt wie ein Fehler.
+Lösung: Sobald gerollt wird, unter der Titelzeile 8 pt Abstand und eine Linie 1 pt #DDE5E8 über die volle Breite; Inhalt verschwindet unter ihr. Die große Zahl blendet auf den letzten 24 pt aus. Danach steht „479,95 €“ mit 15 pt halbfett neben dem Jahr. Gleiches für Depot, Wissen und Ich.
+Abnahme: Im gerollten Bild keine angeschnittenen Ziffern unter „Erträge“; feine Linie sichtbar.
+
+**Boerse-D4 · 4b-pruefen, 4c-pruefen-unsicher, 12-320-pruefen, 4c-pruefen-gebuehr-offen**
+Stört: Nachbarzeilen im Beleg-Ausschnitt etwa #A0A0A0 auf Weiß, zum Vergleichen zu schwach. Bei offener Gebühr bleiben unten rund 35 pt leer.
+Lösung: Nachbarzeilen auf #667378 abdunkeln, markierte Zeile #0B1719. Ausschnitt in der Höhe an die Zeilen anpassen, oben und unten je 12 pt Rand.
+Abnahme: Alle drei Zeilen bequem lesbar; oberer und unterer Rand im Kasten gleich.
+
+**Boerse-D5 · 4-erfassen-unlesbar**
+Stört: Das misslungene Foto ist weg; niemand sieht, was falsch war. Unten ein Drittel leer.
+Lösung: Sucher-Ecken wie in 4-erfassen behalten, darin das eigene Foto (200 pt hoch). Darunter 17 pt halbfett #0B1719 „Zu unscharf zum Lesen“, 15 pt #4A5A60 „Beleg flach hinlegen, näher heran.“ Knopf „Neu fotografieren“. Der rote Absatz und „Sie prüfen jede Zahl …“ entfallen.
+Abnahme: Eigenes Foto, Grund und Hauptknopf stehen untereinander; kein roter Fließtext.
