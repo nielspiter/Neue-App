@@ -12,7 +12,7 @@ struct WelcomeView: View {
             let hoehe = schriftgrad.isAccessibilitySize ? 250 : min(520, ganz * 0.6)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Farbe.flaeche
+                    Tischtuch()
                         .overlay(alignment: .top) {
                             Beispieltisch(seite: .einstieg)
                                 .scaleEffect(hoehe / 520, anchor: .top)
@@ -98,9 +98,9 @@ struct GoalWelcomeView: View {
     /// Mitte und Größe je Teller auf 393 pt Breite.
     private func platz(_ ziel: DinerGoal) -> (x: CGFloat, y: CGFloat) {
         switch ziel {
-        case .lighter: return (108, 100)
-        case .muscle: return (285, 172)
-        case .balanced: return (118, 262)
+        case .lighter: return (108, 92)
+        case .muscle: return (292, 178)
+        case .balanced: return (112, 268)
         }
     }
 
@@ -110,7 +110,7 @@ struct GoalWelcomeView: View {
             ZStack {
                 Tischtuch()
                 if let goal {
-                    Besteck(durchmesser: 156).position(x: platz(goal).x * faktor, y: platz(goal).y)
+                    Besteck(durchmesser: 148).position(x: platz(goal).x * faktor, y: platz(goal).y)
                 }
                 ForEach(DinerGoal.allCases) { ziel in
                     teller(ziel).position(x: platz(ziel).x * faktor, y: platz(ziel).y)
@@ -123,8 +123,15 @@ struct GoalWelcomeView: View {
 
     private func teller(_ ziel: DinerGoal) -> some View {
         Button { waehle(ziel) } label: {
-            Teller(durchmesser: 156, gewaehlt: ziel == goal) {
-                Tellertext(text: ziel.title, groesse: 17, breite: 100)
+            Teller(durchmesser: 148, gewaehlt: ziel == goal) {
+                VStack(spacing: 3) {
+                    Tellertext(text: ziel.title, groesse: 17, breite: 112)
+                    Text(ziel.shortReason)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Farbe.grauAufWeiss)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
             }
         }
         .buttonStyle(.plain)

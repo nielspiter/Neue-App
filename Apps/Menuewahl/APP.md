@@ -14,7 +14,7 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 | Abos | `menuewahl.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `menuewahl.premium.monthly` (5,99 €) (Wochenabo seit Runde 1 entfernt: Menüwahl braucht man selten, ein günstiges Jahr passt besser) |
 | Gratis | 3 Speisekarten |
 | Aufbau | „Der gedeckte Tisch“ (`LEITBILD.md`): Menüleiste klassisch, eigene Begrüßung, Ziel als Teller auf dem Tisch, eine Frage als Zeilen, direkt zur Kamera, eigene Bezahlseite (`MenuPaywall`), eigene Hauptseite, Ergebnis, Bestellkarte, Restaurants, Bilanz, Ich |
-| Farben | Schwarz `#14151A` für Schrift und Knöpfe (dunkel Weiß), Zitronengelb `#FFDC14` nur im Tischtuch (Am Tisch, Zielfrage, Ergebnis, Bestellen, Bilanz, Ich, leere Seiten) |
+| Farben | Schwarz `#14151A` für Schrift und Knöpfe (dunkel Weiß), Zitronengelb nur als feine Linien im hellen Tischtuch, dunkel auf Anthrazit (Einstieg, Bezahlseite, Am Tisch, Zielfrage, Ergebnis, Bestellen, Bilanz, Ich, leere Seiten) |
 
 ## Eigener Nutzen
 - Hauptseite: Teller nach Hunger wählen (wenig, normal, großer Hunger), dann ein Knopf zur Kamera. Bis zu drei Seiten pro Karte.
@@ -45,8 +45,8 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 - Echtes, freigegebenes Foto einer gedruckten Speisekarte statt der gezeichneten Karte „Trattoria da Lucia“ (`Resources/Samples/menu-1.jpg`,
   im Einstieg und auf der Bezahlseite mit „Beispiel“ gekennzeichnet).
 
-## Bilder von Speisen (Stand 25.12.2026)
-Zehn echte Fotos (`Resources/Samples/dish-*.jpg`, Nachweis in `LIZENZEN.md`), rund freigestellt. Sie stehen für die Art des Gerichts, nie
+## Bilder von Speisen (Stand 26.12.2026)
+Zehn Beispielbilder (`Resources/Samples/dish-*.jpg`, mit KI erzeugt, Nachweis in `LIZENZEN.md`), eine Serie auf demselben weißen Teller; leerer Teller und Besteck gehören dazu. Sie stehen für die Art des Gerichts, nie
 für das Restaurant: überall als „Beispielbild“ gekennzeichnet. `Sources/Beispielbild.swift` ordnet sie über Stichwörter im Namen zu (DE, EN, IT,
 FR, ES), prüft die erkannten Bestandteile und zeigt nichts, was jemand meidet. Ohne passendes Bild bleibt der Teller mit den Zutaten aus dem Namen.
 Es fehlen noch Bilder für häufige Gerichte: gegrillter Fisch, Gemüsesuppe, Pizza, Steak, Schnitzel, Risotto, Burger.

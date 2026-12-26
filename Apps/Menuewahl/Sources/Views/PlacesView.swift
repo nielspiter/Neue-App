@@ -33,7 +33,7 @@ struct PlacesView: View {
 
     @ViewBuilder private var empty: some View {
         Seitentitel(titel: T("places.empty.title"), satz: T("places.empty.body"))
-        Tischtuch(karo: 25)
+        Tischtuch()
             .frame(height: 220)
             .overlay { Teller(durchmesser: 150) { EmptyView() }.accessibilityHidden(true) }
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))

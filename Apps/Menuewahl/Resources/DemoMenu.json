@@ -32,7 +32,8 @@
       "certainty": "medium",
       "certainty_reason": "Zutaten stehen auf der Karte, das Dressing nicht.",
       "contains": [
-        "egg"
+        "egg",
+        "dairy"
       ],
       "short_name": "Grünkohlsalat"
     },
@@ -63,6 +64,7 @@
       "certainty_reason": "Zubereitung steht auf der Karte, die Portion nicht.",
       "contains": [
         "poultry",
+        "dairy",
         "mustard"
       ],
       "short_name": "Grillhähnchen"
@@ -98,7 +100,7 @@
         "dairy",
         "celery"
       ],
-      "short_name": "Spaghetti al ragù"
+      "short_name": "Spaghetti mit Hack"
     }
   ],
   "avoid": [

@@ -143,7 +143,7 @@ struct MenuPaywall: View {
     }
 
     private var example: some View {
-        Farbe.flaeche
+        Tischtuch()
             .frame(height: 232)
             .overlay { Beispieltisch(seite: .bezahlen) }
             .clipped()

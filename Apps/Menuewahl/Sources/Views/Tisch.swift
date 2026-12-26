@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Farben von Menüwahl. Gelb liegt nur im Tischtuch, Schrift und Knöpfe sind Schwarz (dunkel: Weiß).
+/// Farben von Menüwahl. Gelb liegt nur in den Linien des Tischtuchs, Schrift und Knöpfe sind Schwarz (dunkel: Weiß).
 enum Farbe {
     static let grund = dynamisch(0xFFFFFF, 0x0B0B0F)
     static let tinte = dynamisch(0x14151A, 0xF4F5F7)
@@ -17,8 +17,7 @@ enum Farbe {
     /// Karten, die jemand anderem gezeigt werden, bleiben auch im Dunkeln weiß.
     static let schwarz = Color(hex: 0x14151A)
     static let grauAufWeiss = Color(hex: 0x626875)
-    /// Warmes Braun: Ein grauer oder grünlicher Schatten macht das Gelb oliv.
-    static let schatten = Color(hex: 0x4A2A00)
+    static let schatten = Color(hex: 0x14161E)
 
     static func dynamisch(_ hell: UInt32, _ dunkel: UInt32) -> Color {
         let light = UIColor(Color(hex: hell)), dark = UIColor(Color(hex: dunkel))
@@ -59,59 +58,54 @@ extension View {
     func seitengrund() -> some View { background(Farbe.grund.ignoresSafeArea()) }
 }
 
-/// Gelb kariertes Tischtuch. Nur Schmuck.
+/// Fotos und Texturen der Tischszene (`Resources/Samples`), einmal geladen.
+enum Tischbild {
+    static let teller = lade("plate-empty", "jpg")
+    static let gabel = lade("cutlery-fork", "png")
+    static let messer = lade("cutlery-knife", "png")
+    static let tuchHell = lade("cloth-light", "png")
+    static let tuchDunkel = lade("cloth-dark", "png")
+
+    static func lade(_ name: String, _ endung: String) -> UIImage? {
+        Bundle.main.url(forResource: name, withExtension: endung).flatMap { UIImage(contentsOfFile: $0.path) }
+    }
+}
+
+/// Helles Leinentuch mit feinen gelben Linien, dunkel Anthrazit. Nur Schmuck.
+/// Nicht verkleinern (`scaleEffect`): Zwischen den Kacheln entstünden Nähte.
 struct Tischtuch: View {
     @Environment(\.colorScheme) private var schema
-    var karo: CGFloat = 36
+    /// Eine Kachel ist doppelt so breit; alle 48 pt liegt eine Linie, eine davon genau in der Mitte.
+    private static let halbeKachel: CGFloat = 72
 
     var body: some View {
         let dunkel = schema == .dark
         Canvas { zeichnung, groesse in
-            Self.zeichne(zeichnung, groesse, karo: karo, dunkel: dunkel)
+            Self.zeichne(zeichnung, groesse, dunkel: dunkel)
         }
         .overlay {
-            LinearGradient(
-                stops: [
-                    .init(color: .white.opacity(dunkel ? 0.05 : 0.24), location: 0),
-                    .init(color: .white.opacity(0), location: 0.55),
-                    .init(color: Color(hex: 0x7A3E00).opacity(dunkel ? 0.1 : 0.05), location: 1)
-                ],
-                startPoint: .topLeading, endPoint: .bottomTrailing
-            )
+            LinearGradient(colors: [.black.opacity(0), .black.opacity(dunkel ? 0.2 : 0.05)], startPoint: .topLeading, endPoint: .bottomTrailing)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    private static func zeichne(_ zeichnung: GraphicsContext, _ groesse: CGSize, karo: CGFloat, dunkel: Bool) {
-        let grund = Color(hex: dunkel ? 0x17181D : 0xFFFFFF)
-        let faden = Color(hex: dunkel ? 0x4A3C1C : 0xFFF1A6)
-        // Das Gelb bleibt auch im Dunkeln Gelb; abgedunkelt wäre es oliv.
-        let voll = Color(hex: dunkel ? 0xF7CC10 : 0xFFDC14)
-        zeichnung.fill(Path(CGRect(origin: .zero, size: groesse)), with: .color(grund))
-        // Mittig ausgerichtet, damit links und rechts gleiche Reststreifen bleiben.
-        let spalten = anfaenge(laenge: groesse.width, karo: karo)
-        let zeilen = anfaenge(laenge: groesse.height, karo: karo)
-        var streifen = Path(), kreuzungen = Path()
-        for x in spalten { streifen.addRect(CGRect(x: x, y: 0, width: karo, height: groesse.height)) }
-        for y in zeilen { streifen.addRect(CGRect(x: 0, y: y, width: groesse.width, height: karo)) }
-        for x in spalten {
-            for y in zeilen { kreuzungen.addRect(CGRect(x: x, y: y, width: karo, height: karo)) }
+    private static func zeichne(_ zeichnung: GraphicsContext, _ groesse: CGSize, dunkel: Bool) {
+        zeichnung.fill(Path(CGRect(origin: .zero, size: groesse)), with: .color(Color(hex: dunkel ? 0x1F2026 : 0xF4F5F8)))
+        guard let kachel = dunkel ? Tischbild.tuchDunkel : Tischbild.tuchHell else { return }
+        let bild = zeichnung.resolve(Image(uiImage: kachel))
+        let seite = 2 * halbeKachel
+        for x in anfaenge(laenge: groesse.width, karo: halbeKachel) {
+            var y: CGFloat = 0
+            while y < groesse.height {
+                // Auf ganze Punkte gerundet, damit zwischen den Kacheln keine Naht entsteht.
+                zeichnung.draw(bild, in: CGRect(x: x.rounded(), y: y, width: seite, height: seite))
+                y += seite
+            }
         }
-        zeichnung.fill(streifen, with: .color(faden))
-        zeichnung.fill(kreuzungen, with: .color(voll))
-        // Gewebe: feine Diagonalen.
-        var gewebe = Path()
-        var start = -groesse.height
-        while start < groesse.width {
-            gewebe.move(to: CGPoint(x: start, y: groesse.height))
-            gewebe.addLine(to: CGPoint(x: start + groesse.height, y: 0))
-            start += 4.25
-        }
-        zeichnung.stroke(gewebe, with: .color(dunkel ? .black.opacity(0.08) : .white.opacity(0.2)), lineWidth: 1)
     }
 
-    /// Linke bzw. obere Kanten der farbigen Streifen; einer davon liegt genau in der Mitte.
+    /// Linke Kanten der Kacheln (je `2 * karo` breit); die erste Hälfte einer Kachel liegt genau in der Mitte.
     static func anfaenge(laenge: CGFloat, karo: CGFloat) -> [CGFloat] {
         guard laenge > 0, karo > 0 else { return [] }
         var x = laenge / 2 - karo / 2
@@ -125,9 +119,33 @@ struct Tischtuch: View {
     }
 }
 
-/// Teller von oben. Der Inhalt liegt im Spiegel (71 % des Durchmessers).
+/// Foto eines runden Tellers von oben mit weichem Schatten. Alle Teller der App haben denselben.
+struct Tellerfoto: View {
+    let foto: UIImage?
+    let durchmesser: CGFloat
+
+    var body: some View {
+        Group {
+            if let foto {
+                Image(uiImage: foto).resizable().interpolation(.high)
+            } else {
+                Color.white
+            }
+        }
+        .frame(width: durchmesser, height: durchmesser)
+        .clipShape(Circle())
+        .background {
+            Circle()
+                .fill(.white)
+                .padding(1)
+                .shadow(color: Farbe.schatten.opacity(0.26), radius: durchmesser * 0.01 + 0.5, y: durchmesser * 0.008)
+                .shadow(color: Farbe.schatten.opacity(0.24), radius: durchmesser * 0.055, y: durchmesser * 0.045)
+        }
+    }
+}
+
+/// Leerer Teller, auf dem etwas steht. Er ist auch im Dunkeln weiß, die Schrift darauf also immer dunkel.
 struct Teller<Inhalt: View>: View {
-    @Environment(\.colorScheme) private var schema
     let durchmesser: CGFloat
     let gewaehlt: Bool
     let inhalt: Inhalt
@@ -138,33 +156,32 @@ struct Teller<Inhalt: View>: View {
         self.inhalt = inhalt()
     }
 
-    private func verlauf(_ von: UInt32, _ bis: UInt32) -> LinearGradient {
-        LinearGradient(colors: [Color(hex: von), Color(hex: bis)], startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
-
     var body: some View {
-        let dunkel = schema == .dark
         ZStack {
-            Circle()
-                .fill(dunkel ? verlauf(0x3A3B43, 0x23242A) : verlauf(0xFFFFFF, 0xECEEF2))
-                .shadow(color: Farbe.schatten.opacity(dunkel ? 0.5 : 0.26), radius: durchmesser * 0.065, y: durchmesser * 0.055)
-            Circle().strokeBorder(Color(hex: dunkel ? 0x5A5B66 : 0xFFFFFF), lineWidth: 1)
-            Circle().fill(dunkel ? verlauf(0x1B1C21, 0x4A4B55) : verlauf(0xDDE0E6, 0xFFFFFF)).padding(durchmesser * 0.13)
-            Circle().fill(Color(hex: dunkel ? 0x2B2C33 : 0xF7F8FA)).padding(durchmesser * 0.145)
+            Tellerfoto(foto: Tischbild.teller, durchmesser: durchmesser)
             inhalt
-                .foregroundStyle(Farbe.tinte)
-                .frame(width: durchmesser * 0.68)
+                .foregroundStyle(Farbe.schwarz)
+                .frame(width: durchmesser * 0.78)
+                .environment(\.colorScheme, .light)
         }
         .frame(width: durchmesser, height: durchmesser)
-        .overlay { if gewaehlt { Circle().stroke(Farbe.tinte, lineWidth: 3).padding(-1.5) } }
+        // Mit Abstand zum Teller, damit der Ring auch im Dunkeln (weiß auf weiß) zu sehen ist.
+        .overlay { if gewaehlt { Circle().stroke(Farbe.tinte, lineWidth: 3).padding(-5) } }
         .overlay {
-            if gewaehlt {
-                Haken(groesse: 26)
-                    .overlay { Circle().strokeBorder(Farbe.grund, lineWidth: 2) }
-                    .offset(x: durchmesser * 0.354, y: -durchmesser * 0.354)
-            }
+            if gewaehlt { Tellerhaken(groesse: 26).offset(x: durchmesser * 0.354, y: -durchmesser * 0.354) }
         }
         .contentShape(Circle())
+    }
+}
+
+/// Haken am Tellerrand, immer schwarz mit weißem Rand, weil auch der Teller immer weiß ist.
+struct Tellerhaken: View {
+    let groesse: CGFloat
+
+    var body: some View {
+        Haken(groesse: groesse)
+            .overlay { Circle().strokeBorder(.white, lineWidth: 2) }
+            .environment(\.colorScheme, .light)
     }
 }
 
@@ -228,71 +245,34 @@ struct Wahlkreis: View {
 
 // MARK: - Besteck
 
-private struct Gabel: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: 2, y: 3.2))
-        for links in [CGFloat(2), 7, 12, 17] {
-            if links > 2 {
-                p.addLine(to: CGPoint(x: links, y: 34))
-                p.addLine(to: CGPoint(x: links, y: 3.2))
-            }
-            p.addQuadCurve(to: CGPoint(x: links + 1.5, y: 1.7), control: CGPoint(x: links, y: 1.7))
-            p.addQuadCurve(to: CGPoint(x: links + 3, y: 3.2), control: CGPoint(x: links + 3, y: 1.7))
-            if links < 17 { p.addLine(to: CGPoint(x: links + 3, y: 34)) }
-        }
-        p.addLine(to: CGPoint(x: 20, y: 42))
-        p.addCurve(to: CGPoint(x: 13.4, y: 65), control1: CGPoint(x: 20, y: 53), control2: CGPoint(x: 13.7, y: 56))
-        p.addLine(to: CGPoint(x: 14.9, y: 147))
-        p.addCurve(to: CGPoint(x: 11, y: 155), control1: CGPoint(x: 15, y: 152), control2: CGPoint(x: 13.2, y: 155))
-        p.addCurve(to: CGPoint(x: 7.1, y: 147), control1: CGPoint(x: 8.8, y: 155), control2: CGPoint(x: 7, y: 152))
-        p.addLine(to: CGPoint(x: 8.6, y: 65))
-        p.addCurve(to: CGPoint(x: 2, y: 42), control1: CGPoint(x: 8.3, y: 56), control2: CGPoint(x: 2, y: 53))
-        p.closeSubpath()
-        let faktor = rect.height / 157
-        return p.applying(CGAffineTransform(scaleX: faktor, y: faktor).concatenating(CGAffineTransform(translationX: rect.minX, y: rect.minY)))
-    }
-}
-
-private struct Messer: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: 6, y: 2))
-        p.addCurve(to: CGPoint(x: 14.5, y: 46), control1: CGPoint(x: 12, y: 8), control2: CGPoint(x: 14.5, y: 26))
-        p.addCurve(to: CGPoint(x: 13, y: 78), control1: CGPoint(x: 14.5, y: 60), control2: CGPoint(x: 13.9, y: 70))
-        p.addLine(to: CGPoint(x: 14, y: 148))
-        p.addCurve(to: CGPoint(x: 10, y: 155), control1: CGPoint(x: 14, y: 152.5), control2: CGPoint(x: 12.2, y: 155))
-        p.addCurve(to: CGPoint(x: 6, y: 148), control1: CGPoint(x: 7.8, y: 155), control2: CGPoint(x: 6, y: 152.5))
-        p.closeSubpath()
-        let faktor = rect.height / 157
-        return p.applying(CGAffineTransform(scaleX: faktor, y: faktor).concatenating(CGAffineTransform(translationX: rect.minX, y: rect.minY)))
-    }
-}
-
-/// Gabel links und Messer rechts neben einem Teller; die Höhe ist sein Durchmesser.
+/// Gabel links und Messer rechts neben einem Teller, in natürlicher Größe dazu.
 struct Besteck: View {
     let durchmesser: CGFloat
 
-    private var metall: LinearGradient {
-        LinearGradient(
-            stops: [
-                .init(color: Color(hex: 0x8D929C), location: 0), .init(color: Color(hex: 0xF4F5F8), location: 0.28),
-                .init(color: Color(hex: 0xC3C7CF), location: 0.6), .init(color: Color(hex: 0x7F848E), location: 1)
-            ],
-            startPoint: .leading, endPoint: .trailing
-        )
-    }
+    private var hoehe: CGFloat { durchmesser * 0.86 }
+    /// Neben dem Ring des gewählten Tellers bleibt Luft.
+    private var abstand: CGFloat { max(durchmesser * 0.045, 9) }
 
     var body: some View {
-        HStack(spacing: 0) {
-            Gabel().fill(metall).frame(width: durchmesser * 0.14, height: durchmesser)
-            Spacer(minLength: 0)
-            Messer().fill(metall).frame(width: durchmesser * 0.12, height: durchmesser)
+        ZStack {
+            teil(Tischbild.gabel, seite: -1)
+            teil(Tischbild.messer, seite: 1)
         }
-        .frame(width: durchmesser + 54)
-        .shadow(color: Farbe.schatten.opacity(0.3), radius: 2, y: 2)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func teil(_ foto: UIImage?, seite: CGFloat) -> some View {
+        if let foto {
+            let breite = hoehe * foto.size.width / max(foto.size.height, 1)
+            Image(uiImage: foto)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: breite, height: hoehe)
+                .shadow(color: Farbe.schatten.opacity(0.3), radius: 1, y: 1)
+                .shadow(color: Farbe.schatten.opacity(0.24), radius: hoehe * 0.025, y: hoehe * 0.02)
+                .offset(x: seite * (durchmesser / 2 + abstand + breite / 2))
+        }
     }
 }
 

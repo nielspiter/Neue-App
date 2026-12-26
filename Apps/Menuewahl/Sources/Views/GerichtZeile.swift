@@ -24,7 +24,7 @@ struct GerichtZeile: View {
         HStack(alignment: .top, spacing: 12) {
             Wahlkreis(an: selected)
             VStack(alignment: .leading, spacing: 4) {
-                Speisezeile(name: dish.showsOriginal ? dish.originalName : dish.dish,
+                Speisezeile(name: dish.dish,
                             wert: MenuInsights.priceText(dish.price, currency: currency), gewicht: .semibold)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 if selected { details } else { short }
@@ -36,10 +36,13 @@ struct GerichtZeile: View {
     }
 
     private var short: some View {
-        Text(dish.showsOriginal ? dish.dish + ", " + MenuInsights.fitWord(dish.fitScore).lowercasedFirst : MenuInsights.fitWord(dish.fitScore))
-            .font(.body)
-            .foregroundStyle(Farbe.neben)
-            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 1) {
+            if dish.showsOriginal { Text(dish.originalName) }
+            Text(dish.shortReason)
+        }
+        .font(.subheadline)
+        .foregroundStyle(Farbe.neben)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var firstLine: String {
@@ -49,6 +52,7 @@ struct GerichtZeile: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if dish.showsOriginal { Text(dish.originalName).font(.subheadline).foregroundStyle(Farbe.neben) }
             Text(firstLine).font(.body)
             // Was oft drin ist, aber nicht auf der Karte steht, bleibt immer sichtbar.
             if !dish.watchOut.isEmpty { Warnzeile(text: T("dish.watch", dish.watchOut.joined(separator: ", "))) }
@@ -63,7 +67,6 @@ struct GerichtZeile: View {
             }
             .buttonStyle(.plain)
             if showsMore {
-                if dish.showsOriginal { Text(dish.dish).font(.body.weight(.semibold)) }
                 GerichtDetails(dish: dish, tippsAb: 2)
             }
         }

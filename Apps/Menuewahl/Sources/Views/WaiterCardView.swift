@@ -73,13 +73,15 @@ struct WaiterCardView: View {
                 karte(35, eigene: .accessibility2, oben: hoehe * 0.667)
                 karte(30, eigene: .accessibility2, oben: hoehe * 0.6)
             }
-            karte(30, eigene: .accessibility2)
-            karte(24, eigene: .accessibility2)
-            karte(24, eigene: .accessibility1)
-            karte(24, eigene: .xxxLarge)
-            karte(22, eigene: .xxLarge)
+            // Der Satz für die Bedienung ist nie kleiner als die Übersetzung darunter.
+            karte(40, eigene: .accessibility1)
+            karte(36, eigene: .accessibility1)
+            karte(32, eigene: .xxxLarge)
+            karte(28, eigene: .xxLarge)
+            karte(25, eigene: .xLarge)
+            karte(22, eigene: .large)
             karte(20, eigene: .large)
-            ScrollView { karte(22, eigene: .xxxLarge) }
+            ScrollView { karte(32, eigene: .xxxLarge) }
                 .scrollBounceBehavior(.basedOnSize)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
@@ -124,15 +126,16 @@ struct WaiterCardView: View {
     }
 
     private func sentence(_ size: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: size * 0.4) {
+        let frage = max(size * (isLarge ? 0.75 : 0.53), 17)
+        return VStack(alignment: .leading, spacing: size * 0.4) {
             Text(spokenAttributes(card.sentence))
                 .font(.system(size: size, weight: .semibold))
                 .tracking(-0.015 * size)
             if !card.question.isEmpty {
-                Text(spokenAttributes(card.question)).font(.system(size: max(size * 0.53, 17), weight: .medium))
+                Text(spokenAttributes(card.question)).font(.system(size: frage, weight: .medium))
             }
             if let own = card.ownQuestion {
-                Text(own).font(.system(size: max(size * 0.53, 17), weight: .medium))
+                Text(own).font(.system(size: frage, weight: .medium))
             }
         }
         .multilineTextAlignment(.leading)

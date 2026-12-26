@@ -7,7 +7,7 @@ was die App für dich schreibt. Aus dem Foto der Speisekarte wird ein Satz, den 
 
 **Ablauf:** Teller wählen, Karte fotografieren, Gericht bestellen, iPhone hinlegen.
 
-**Farbe:** Zitronengelb `#FFDC14` nur im karierten Tischtuch, auf „Am Tisch“, Zielfrage, Ergebnis, Bestellen, Bilanz, Ich und den leeren Seiten. Schrift und Knöpfe Schwarz `#14151A`, dunkel Weiß. Seitengrund Weiß,
+**Farbe:** Zitronengelb nur als feine Linien im hellen Leinentuch (dunkel: Anthrazit), kein Karo, auf Einstieg, Bezahlseite, „Am Tisch“, Zielfrage, Ergebnis, Bestellen, Bilanz, Ich und den leeren Seiten. Schrift und Knöpfe Schwarz `#14151A`, dunkel Weiß. Seitengrund Weiß,
 dunkel `#0B0B0F`. Die Bestellkarte bleibt auch im Dunkeln weiß.
 
 **Schrift:** Systemschrift, halbfett für Titel und Namen. Preise mit gleich breiten Ziffern nach einer Punktlinie wie auf einer Karte.
@@ -16,13 +16,13 @@ dunkel `#0B0B0F`. Die Bestellkarte bleibt auch im Dunkeln weiß.
 - Allergien stehen beim Ergebnis über allen Gerichten und auf jeder Bestellkarte, auch aus dem Verlauf.
 - Passung in Worten, Kalorien nur als Spanne und nur unter „Mehr dazu“.
 - Das gewählte Gericht hat einen dunklen Ring oder Haken, nie nur eine andere Farbe.
-- Gezeichnete Beispiele tragen „Beispiel“, Fotos von Speisen „Beispielbild“.
+- Gezeichnete Beispiele tragen „Beispiel“, Bilder von Speisen „Beispielbild“. Teller, Speisen und Besteck kommen aus einer Bildserie, nichts davon ist gezeichnet.
 - Ein Foto nur, wenn der Name des Gerichts das Sichtbare nennt; sonst der Teller mit den Zutaten aus dem Namen.
 - Lob und Allergie stehen in einem Satz über dem Teller; die Allergie fehlt nie.
 
 **Verboten:**
 - Gelbe Schrift, gelbe Knöpfe, eine zweite Schmuckfarbe.
-- Papierkorn, Serifen, vergilbte Karten, Holztisch, Essensfotos aus dem Rechner.
+- Papierkorn, Serifen, vergilbte Karten, Holztisch, Karotuch, gezeichnete Teller, Essensbilder aus verschiedenen Serien.
 - Ein Beispielbild als Foto aus dem Restaurant ausgeben oder etwas zeigen, das jemand meidet.
 - „Sicher“ oder „ohne Nüsse“ als Aussage über ein Gericht.
 - Punktzahlen, Ampeln, Säulen und Ringe zur Passung.

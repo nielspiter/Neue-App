@@ -472,6 +472,36 @@ final class MenuewahlTests: XCTestCase {
         }
     }
 
+    /// Feta auf dem Salat und beim Hähnchen: nichts für jemanden ohne Laktose. Pilze neben den Spiegeleiern: nichts für jemanden, der sie nicht mag.
+    func testNewPicturesHideWhatIsVisible() {
+        let ohneMilch = DinerProfile(goal: .balanced, restrictions: [.lactose])
+        XCTAssertNil(bild("Blattsalat mit Ei", profil: ohneMilch))
+        XCTAssertNil(bild("Gegrilltes Hähnchen mit Reis", profil: ohneMilch))
+        XCTAssertNotNil(bild("Hähnchen-Bowl", profil: ohneMilch))
+        XCTAssertNotNil(bild("Spiegeleier"))
+        let champignons = Beispielbild.spiegeleier.zutaten.components(separatedBy: ", ")[1]
+        XCTAssertNil(bild("Spiegeleier", profil: DinerProfile(goal: .balanced, restrictions: [], dislikes: [champignons])))
+    }
+
+    /// Teller, Besteck und Tuch sind Bilder; fehlt eines, wäre der Tisch leer.
+    func testTablePicturesAreInTheApp() {
+        for bild in [Tischbild.teller, Tischbild.gabel, Tischbild.messer, Tischbild.tuchHell, Tischbild.tuchDunkel] { XCTAssertNotNil(bild) }
+    }
+
+    func testShortReasonNamesFitAndOneProperty() {
+        var fish = dish("Fisch")
+        fish.fitScore = 91
+        fish.protein = "high"
+        XCTAssertEqual(fish.shortReason, T("fit.great") + ", " + T("protein.high").lowercasedFirst)
+        fish.protein = "low"
+        fish.kcalLow = 300
+        fish.kcalHigh = 400
+        XCTAssertEqual(fish.shortReason, T("fit.great") + ", " + T("heaviness.light").lowercasedFirst)
+        fish.kcalLow = 0
+        fish.kcalHigh = 0
+        XCTAssertEqual(fish.shortReason, T("fit.great"))
+    }
+
     func testPlateNamesOnlyWhatTheDishNameSays() {
         XCTAssertEqual(dish("Gegrillter Wolfsbarsch mit Gemüse").lesbareZutaten, ["Gegrillter Wolfsbarsch", "Gemüse"])
         XCTAssertEqual(dish("Gemüsesuppe").lesbareZutaten, ["Gemüsesuppe"])

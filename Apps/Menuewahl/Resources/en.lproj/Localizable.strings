@@ -18,10 +18,13 @@
 
 "goal.lighter" = "Eat lighter";
 "goal.lighter.sub" = "Feel full with fewer calories, for example to lose weight.";
+"goal.lighter.short" = "fewer calories";
 "goal.muscle" = "More protein";
 "goal.muscle.sub" = "Plenty of protein and a good portion, for example to build muscle.";
+"goal.muscle.short" = "to build muscle";
 "goal.balanced" = "Balanced enjoyment";
 "goal.balanced.sub" = "Eat well without overdoing it.";
+"goal.balanced.short" = "in good measure";
 
 "restriction.vegetarian" = "Vegetarian";
 "restriction.vegan" = "Vegan";
@@ -296,16 +299,16 @@
 "bild.schild" = "Example picture";
 "bild.hinweis" = "Pictures are examples, not photos from this restaurant.";
 "bild.a11y" = "Example picture, not a photo from this restaurant: %@";
-"bild.falafel" = "falafel, red cabbage, kale, tomatoes, light sauce";
+"bild.falafel" = "falafel, red cabbage, rice, onions, sesame, light sauce";
 "bild.ragu" = "spaghetti, meat sauce with tomatoes, cheese";
-"bild.chicken-bowl" = "chicken, red rice, corn, tomatoes, red cabbage";
-"bild.chicken" = "chicken, kale, pomegranate, rice";
-"bild.kale-egg" = "kale, egg, tomatoes, onions";
-"bild.fried-rice" = "fried rice, fried egg, vegetables, sesame";
-"bild.fried-eggs" = "fried eggs, garlic, chilli";
-"bild.curry" = "chickpeas, pumpkin, spinach, rice";
-"bild.bruschetta" = "bread, tomatoes, olives, parsley, light spread";
-"bild.halloumi" = "halloumi, tomatoes, cucumber, carrots, olives";
+"bild.chicken-bowl" = "chicken, red rice, corn, avocado, tomatoes, red cabbage";
+"bild.chicken" = "chicken, kale, tomatoes, feta, onions, pumpkin seeds, rice";
+"bild.kale-egg" = "kale, egg, tomatoes, feta, onions, pumpkin seeds";
+"bild.fried-rice" = "fried rice, fried egg, peas, carrots, corn, peppers";
+"bild.fried-eggs" = "fried eggs, mushrooms, parsley";
+"bild.curry" = "chickpeas, tomatoes, coriander, rice";
+"bild.bruschetta" = "bread, tomatoes, olives, basil";
+"bild.halloumi" = "halloumi, tomatoes, cucumber, onions, parsley";
 "demo.falafel" = "Falafel bowl";
 "demo.chickenbowl" = "Chicken bowl";
 "demo.friedrice" = "Egg fried rice";

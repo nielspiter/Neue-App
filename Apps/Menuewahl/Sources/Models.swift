@@ -365,6 +365,12 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
         return heaviness.title + ", " + eiweiss.lowercasedFirst + "."
     }
 
+    /// Kurzer Grund für die Zeilen unter dem Teller: „Passt super, viel Eiweiß“. Ohne viel Eiweiß zählt, wie schwer es ist.
+    var shortReason: String {
+        let eigenschaft = protein == "high" ? T("protein.high") : heaviness?.title
+        return [MenuInsights.fitWord(fitScore), eigenschaft?.lowercasedFirst].compactMap { $0 }.joined(separator: ", ")
+    }
+
     /// Lob und Allergie in einem Satz: „Passt super, aber erst fragen: Nüsse bei allen Gerichten unklar“.
     func verdict(asking allergies: [Restriction]) -> String {
         T(fitScore >= MenuInsights.goodFit ? "result.verdict" : "result.verdict.weak", MenuInsights.fitWord(fitScore), Restriction.list(allergies))
@@ -405,6 +411,8 @@ enum DinerGoal: String, CaseIterable, Identifiable {
 
     var title: String { T("goal.\(rawValue)") }
     var subtitle: String { T("goal.\(rawValue).sub") }
+    /// Zwei, drei Worte auf dem Teller, damit man vor dem Tippen weiß, was gemeint ist.
+    var shortReason: String { T("goal.\(rawValue).short") }
     var symbol: String {
         switch self {
         case .lighter: return "leaf.fill"

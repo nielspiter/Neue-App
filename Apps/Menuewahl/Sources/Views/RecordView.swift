@@ -79,9 +79,7 @@ struct RecordView: View {
             Speiseteller(bild: visit.beispielbild(profile), durchmesser: durchmesser)
                 .overlay(alignment: .topTrailing) {
                     if visit.chosenFit >= MenuInsights.goodFit {
-                        Haken(groesse: 22)
-                            .overlay { Circle().strokeBorder(Farbe.grund, lineWidth: 2) }
-                            .offset(x: 3, y: -3)
+                        Tellerhaken(groesse: 22).offset(x: 3, y: -3)
                     }
                 }
         } else {

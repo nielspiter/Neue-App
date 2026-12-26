@@ -32,7 +32,8 @@
       "certainty": "medium",
       "certainty_reason": "The menu lists the ingredients, but not the dressing.",
       "contains": [
-        "egg"
+        "egg",
+        "dairy"
       ],
       "short_name": "Kale salad"
     },
@@ -63,6 +64,7 @@
       "certainty_reason": "The menu states the preparation, but not the portion.",
       "contains": [
         "poultry",
+        "dairy",
         "mustard"
       ],
       "short_name": "Grilled chicken"
@@ -98,7 +100,7 @@
         "dairy",
         "celery"
       ],
-      "short_name": "Spaghetti al ragù"
+      "short_name": "Beef spaghetti"
     }
   ],
   "avoid": [

@@ -151,12 +151,9 @@ struct MenuResultView: View {
     private func reason(_ dish: TopDish) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Button { withAnimation(.easeInOut(duration: 0.2)) { showsMore.toggle() } } label: {
-                HStack(spacing: 12) {
-                    printedLine(dish)
-                    Pfeil(symbol: showsMore ? "chevron.up" : "chevron.down")
-                }
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .contentShape(Rectangle())
+                printedLine(dish)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(T(showsMore ? "dish.less" : "dish.more"))
@@ -175,13 +172,14 @@ struct MenuResultView: View {
         // Das Lob steht mit der Allergie schon oben, sonst gehört es hierher.
         let satz = profile.allergies.isEmpty ? dish.summary : dish.traits
         return VStack(alignment: .leading, spacing: 2) {
-            if dish.showsOriginal {
-                Speisezeile(name: dish.originalName, wert: price, gewicht: .semibold)
-                Text(satz).font(.body).foregroundStyle(Farbe.neben)
+            // Der Pfeil steht in der zweiten Zeile, damit alle Preise der Seite in einer Spalte stehen.
+            Speisezeile(name: dish.showsOriginal ? dish.originalName : satz, wert: price)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(dish.showsOriginal ? satz : T(showsMore ? "dish.less" : "dish.more")).font(.body).foregroundStyle(Farbe.neben)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Speisezeile(name: satz, wert: price)
+                Spacer(minLength: 0)
+                Pfeil(symbol: showsMore ? "chevron.up" : "chevron.down")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -231,10 +229,20 @@ struct MenuResultView: View {
             }
         } label: {
             HStack(spacing: 12) {
-                if !isLarge { Speiseteller(bild: dish.beispielbild(profile), durchmesser: 44) }
-                Speisezeile(name: dish.buttonName ?? dish.dish, wert: MenuInsights.priceText(dish.price, currency: analysis.currency))
+                if !isLarge { Speiseteller(bild: dish.beispielbild(profile), durchmesser: 52) }
+                VStack(alignment: .leading, spacing: 1) {
+                    Speisezeile(name: dish.buttonName ?? dish.dish, wert: MenuInsights.priceText(dish.price, currency: analysis.currency))
+                    Group {
+                        if dish.showsOriginal { Text(dish.originalName) }
+                        Text(dish.shortReason)
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(Farbe.neben)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, 9)
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .contentShape(Rectangle())
         }

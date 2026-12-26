@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Echte Fotos von Speisen als Beispiel für die Art des Gerichts, nie als Foto aus dem Restaurant. Gezeigt wird eines nur,
+/// Beispielbilder von Speisen (mit KI erzeugt, eine Serie auf demselben Teller), nie als Foto aus dem Restaurant ausgegeben. Gezeigt wird eines nur,
 /// wenn der Name des Gerichts das Sichtbare nennt; im Zweifel bleibt der Teller bei den Worten der Karte.
 enum Beispielbild: String, CaseIterable {
     case falafel
@@ -21,9 +21,7 @@ enum Beispielbild: String, CaseIterable {
     var foto: UIImage? { Self.geladen[self] }
 
     private static let geladen: [Beispielbild: UIImage] = Dictionary(uniqueKeysWithValues: allCases.compactMap { bild -> (Beispielbild, UIImage)? in
-        Bundle.main.url(forResource: "dish-" + bild.rawValue, withExtension: "jpg")
-            .flatMap { UIImage(contentsOfFile: $0.path) }
-            .map { (bild, $0) }
+        Tischbild.lade("dish-" + bild.rawValue, "jpg").map { (bild, $0) }
     })
 
     // MARK: Zuordnung
@@ -96,12 +94,14 @@ enum Beispielbild: String, CaseIterable {
         switch self {
         case .falafel: return ["dairy", "sesame", "gluten"]
         case .hackfleisch: return ["meat", "gluten", "dairy"]
-        case .reisMitEi: return ["egg", "sesame", "soy"]
-        case .haehnchenBowl: return ["poultry", "dairy"]
-        // Auf dem Brot liegt etwas Helles, das wie Käse aussieht.
+        case .reisMitEi: return ["egg", "soy"]
+        // Weiße Krümel im Grünkohl: Feta.
+        case .haehnchen: return ["poultry", "dairy"]
+        case .salatMitEi: return ["egg", "dairy"]
+        // Grobes Salz auf dem Brot lässt sich für Käse halten.
         case .bruschetta: return ["gluten", "dairy"]
         case .halloumi: return ["dairy"]
-        case .haehnchen, .salatMitEi, .spiegeleier, .curry: return tierisches
+        case .haehnchenBowl, .spiegeleier, .curry: return tierisches
         }
     }
 
@@ -179,20 +179,11 @@ struct Speiseteller: View {
     var body: some View {
         Group {
             if let foto = bild?.foto {
-                Image(uiImage: foto)
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFill()
-                    .frame(width: durchmesser, height: durchmesser)
-                    .clipShape(Circle())
-                    .background {
-                        Circle().fill(.white)
-                            .shadow(color: Farbe.schatten.opacity(0.24), radius: durchmesser * 0.065, y: durchmesser * 0.05)
-                    }
+                Tellerfoto(foto: foto, durchmesser: durchmesser)
             } else {
                 Teller(durchmesser: durchmesser) {
                     if durchmesser < 100 {
-                        Image(systemName: "fork.knife").font(.system(size: durchmesser * 0.3)).foregroundStyle(Farbe.neben)
+                        Image(systemName: "fork.knife").font(.system(size: durchmesser * 0.3)).foregroundStyle(Farbe.grauAufWeiss)
                     } else {
                         schrift
                     }

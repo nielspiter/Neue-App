@@ -174,9 +174,13 @@ struct TableView: View {
             onScan()
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: "camera").accessibilityHidden(true)
+                // In größter Schrift fest, sonst stößt die Kamera an den runden Rand des Knopfs.
+                Image(systemName: "camera")
+                    .font(isLarge ? .system(size: 32, weight: .semibold) : nil)
+                    .accessibilityHidden(true)
                 Text(title).lineLimit(1).minimumScaleFactor(0.5)
             }
+            .padding(.horizontal, isLarge ? 14 : 0)
         }
         .buttonStyle(.primary)
         .accessibilityLabel(T("scan.button"))

@@ -18,10 +18,13 @@
 
 "goal.lighter" = "Leichter essen";
 "goal.lighter.sub" = "Satt werden mit weniger Kalorien, zum Beispiel zum Abnehmen.";
+"goal.lighter.short" = "weniger Kalorien";
 "goal.muscle" = "Mehr Eiweiß";
 "goal.muscle.sub" = "Viel Eiweiß und eine gute Portion, zum Beispiel für Muskelaufbau.";
+"goal.muscle.short" = "für Muskelaufbau";
 "goal.balanced" = "Ausgewogen genießen";
 "goal.balanced.sub" = "Gut essen, ohne zu übertreiben.";
+"goal.balanced.short" = "ohne Übertreiben";
 
 "restriction.vegetarian" = "Vegetarisch";
 "restriction.vegan" = "Vegan";
@@ -296,16 +299,16 @@
 "bild.schild" = "Beispielbild";
 "bild.hinweis" = "Bilder sind Beispiele, keine Fotos aus diesem Restaurant.";
 "bild.a11y" = "Beispielbild, kein Foto aus diesem Restaurant: %@";
-"bild.falafel" = "Falafel, Rotkohl, Grünkohl, Tomaten, helle Soße";
+"bild.falafel" = "Falafel, Rotkohl, Reis, Zwiebeln, Sesam, helle Soße";
 "bild.ragu" = "Spaghetti, Hackfleischsoße mit Tomaten, Käse";
-"bild.chicken-bowl" = "Hähnchen, roter Reis, Mais, Tomaten, Rotkohl";
-"bild.chicken" = "Hähnchen, Grünkohl, Granatapfel, Reis";
-"bild.kale-egg" = "Grünkohl, Ei, Tomaten, Zwiebeln";
-"bild.fried-rice" = "gebratener Reis, Spiegelei, Gemüse, Sesam";
-"bild.fried-eggs" = "Spiegeleier, Knoblauch, Chili";
-"bild.curry" = "Kichererbsen, Kürbis, Spinat, Reis";
-"bild.bruschetta" = "Brot, Tomaten, Oliven, Petersilie, helle Creme";
-"bild.halloumi" = "Halloumi, Tomaten, Gurke, Karotten, Oliven";
+"bild.chicken-bowl" = "Hähnchen, roter Reis, Mais, Avocado, Tomaten, Rotkohl";
+"bild.chicken" = "Hähnchen, Grünkohl, Tomaten, Feta, Zwiebeln, Kürbiskerne, Reis";
+"bild.kale-egg" = "Grünkohl, Ei, Tomaten, Feta, Zwiebeln, Kürbiskerne";
+"bild.fried-rice" = "gebratener Reis, Spiegelei, Erbsen, Karotten, Mais, Paprika";
+"bild.fried-eggs" = "Spiegeleier, Champignons, Petersilie";
+"bild.curry" = "Kichererbsen, Tomaten, Koriander, Reis";
+"bild.bruschetta" = "Brot, Tomaten, Oliven, Basilikum";
+"bild.halloumi" = "Halloumi, Tomaten, Gurke, Zwiebeln, Petersilie";
 "demo.falafel" = "Falafel-Bowl";
 "demo.chickenbowl" = "Hähnchen-Bowl";
 "demo.friedrice" = "Reis mit Spiegelei";
