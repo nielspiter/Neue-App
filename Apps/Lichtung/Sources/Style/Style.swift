@@ -295,24 +295,18 @@ struct ShareBar: View {
 
 /// Markenzeichen: das Strichband. Ein Strich ist ein Bild (`PassMark`), nie ein Kontingent; dafür gibt es `ShareBar`. Wie sich Speicherplatz
 /// verteilt, zeigt `SpaceBand`.
-/// Mehrere Abschnitte = mehrere Bereiche. `fall` von 0 bis 1 lässt die gelöschten Striche herausfallen.
-struct StrokeBar: View, Animatable {
+/// Mehrere Abschnitte = mehrere Bereiche.
+struct StrokeBar: View {
     let sections: [[PassMark]]
     var height: CGFloat = 26
     var rows = 1
     var maxPitch: CGFloat = 9
-    var fall: Double = 1
-
-    var animatableData: Double {
-        get { fall }
-        set { fall = newValue }
-    }
 
     var body: some View {
         GeometryReader { geo in
             let band = SpaceLayout.band(sections, in: CGSize(width: geo.size.width, height: height), rows: rows, maxPitch: maxPitch)
-            Canvas { context, size in
-                for stroke in band.strokes { draw(stroke, context, size) }
+            Canvas { context, _ in
+                for stroke in band.strokes { draw(stroke, context) }
             }
         }
         .frame(height: height)
@@ -320,18 +314,13 @@ struct StrokeBar: View, Animatable {
         .accessibilityHidden(true)
     }
 
-    private func draw(_ stroke: SpaceLayout.Stroke, _ context: GraphicsContext, _ size: CGSize) {
+    private func draw(_ stroke: SpaceLayout.Stroke, _ context: GraphicsContext) {
         func fill(_ rect: CGRect, _ color: Color) { context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(color)) }
         let rect = stroke.rect
         switch stroke.mark {
         case .stays: fill(rect, LStyle.fg)
         case .goes: fill(rect, LStyle.danger)
         case .open: fill(rect.insetBy(dx: 0, dy: rect.height * 0.32), LStyle.ring.opacity(0.5))
-        case .gone:
-            fill(rect, LStyle.ring.opacity(0.3))
-            // Von links nach rechts: Jeder Strich fällt in der halben Zeit, der letzte beginnt nach der Hälfte.
-            let part = min(1, max(0, fall * 2 - Double(rect.minX / max(1, size.width))))
-            if part < 1 { fill(rect.offsetBy(dx: 0, dy: CGFloat(part * part) * size.height), LStyle.danger.opacity(1 - part)) }
         }
     }
 }
@@ -347,11 +336,20 @@ extension StrokeBar {
 
 /// Das Strichband der großen Zahl: Breite ist Speicherplatz, nicht Bilderzahl. Die Striche laufen ohne Lücke durch; wo ein Bereich beginnt,
 /// zeigt der Ton, und derselbe Ton steht als `SpaceKey` vor seiner Zeile.
-struct SpaceBand: View {
+/// Nach dem Löschen ist der gelöschte Teil jedes Bereichs nur noch ein grauer Schatten; `fall` von 0 bis 1 lässt seine Striche herausfallen.
+struct SpaceBand: View, Animatable {
     /// Der größte zuerst.
     let bytes: [Int64]
+    /// Davon gelöscht, je Bereich. Leer = nichts.
+    var freed: [Int64] = []
     var height: CGFloat = 26
-    let onTap: (Int) -> Void
+    var fall: Double = 1
+    var onTap: ((Int) -> Void)? = nil
+
+    var animatableData: Double {
+        get { fall }
+        set { fall = newValue }
+    }
 
     private static let pitch: CGFloat = 4.2
     static let stroke: CGFloat = 2.7
@@ -362,20 +360,22 @@ struct SpaceBand: View {
         GeometryReader { geo in
             let count = max(1, Int(geo.size.width / Self.pitch))
             let parts = SpaceLayout.strokes(bytes, count: count)
+            let gone = SpaceLayout.gone(parts, bytes: bytes, freed: freed)
             // Der letzte Strich schließt rechts bündig ab.
             let step = (geo.size.width - Self.stroke) / CGFloat(max(1, count - 1))
             Canvas { context, size in
                 var i = 0
                 for (rank, part) in parts.enumerated() {
-                    for _ in 0..<part {
+                    for n in 0..<part {
                         let rect = CGRect(x: CGFloat(i) * step, y: 0, width: Self.stroke, height: size.height)
-                        context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(Self.tone(rank)))
+                        draw(rect, tone: Self.tone(rank), isGone: n < gone[rank], context, size)
                         i += 1
                     }
                 }
             }
             .contentShape(Rectangle())
             .onTapGesture { place in
+                guard let onTap else { return }
                 var end = 0
                 for (rank, part) in parts.enumerated() {
                     end += part
@@ -386,6 +386,15 @@ struct SpaceBand: View {
         .frame(height: height)
         // Die Zeilen darunter sagen dasselbe und führen zum selben Ziel.
         .accessibilityHidden(true)
+    }
+
+    private func draw(_ rect: CGRect, tone: Color, isGone: Bool, _ context: GraphicsContext, _ size: CGSize) {
+        func fill(_ rect: CGRect, _ color: Color) { context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(color)) }
+        guard isGone else { return fill(rect, tone) }
+        fill(rect, LStyle.ring.opacity(0.3))
+        // Von links nach rechts: Jeder Strich fällt in der halben Zeit, der letzte beginnt nach der Hälfte.
+        let part = min(1, max(0, fall * 2 - Double(rect.minX / max(1, size.width))))
+        if part < 1 { fill(rect.offsetBy(dx: 0, dy: CGFloat(part * part) * size.height), tone.opacity(1 - part)) }
     }
 }
 

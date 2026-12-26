@@ -134,12 +134,25 @@ final class FeldTests: XCTestCase {
         after.remove(Set(items.map(\.id)))
         let result = DeletionResult(bytes: ByteSum(items).bytes, count: items.count, area: .series, date: .now,
                                     areas: LibraryStore.areas(for: items, before: report, after: after))
-        let marks = result.strokes.flatMap { $0 }
-        XCTAssertEqual(marks.filter { $0 == .gone }.count, 106)
-        XCTAssertEqual(marks.filter { $0 == .goes }.count, 280)
+        XCTAssertEqual(result.areas.reduce(0) { $0 + $1.freedCount }, 106)
+        XCTAssertEqual(result.areas.reduce(0) { $0 + $1.remainingCount }, 280)
+        // Dasselbe Band wie auf dem Start: gleiche Abschnitte nach Speicherplatz, der gelöschte Bereich ganz grau, die anderen gar nicht.
+        let bytes = result.areas.map(\.total)
+        XCTAssertEqual(bytes, StartView.rows(report).map { report.bytes($0) })
+        let parts = SpaceLayout.strokes(bytes, count: 84)
+        let gone = SpaceLayout.gone(parts, bytes: bytes, freed: result.areas.map(\.freed))
+        XCTAssertEqual(gone, result.areas.indices.map { result.areas[$0].kind == .series ? parts[$0] : 0 })
         XCTAssertEqual(result.headline, TCount("gone.photos", 106))
         XCTAssertEqual(result.freeLine, T("balance.helpLine", Fmt.bytes(result.bytes)))
         XCTAssertEqual(DeletionResult(bytes: 1, count: 1, area: nil, date: .now).headline, T("gone.mixed.one"))
+    }
+
+    /// Teilweise gelöscht: nach Speicherplatz geteilt, und beides bleibt zu sehen.
+    func testGoneStrokesFollowBytes() {
+        XCTAssertEqual(SpaceLayout.gone([40, 20, 3], bytes: [400, 200, 30], freed: [100, 1, 30]), [10, 1, 3])
+        XCTAssertEqual(SpaceLayout.gone([10], bytes: [1000], freed: [999]), [9])
+        XCTAssertEqual(SpaceLayout.gone([10, 5], bytes: [10, 5], freed: []), [0, 0])
+        XCTAssertEqual(SpaceLayout.gone([1, 0], bytes: [10, 5], freed: [5, 2]), [0, 0])
     }
 
     /// In jeder Serie bleibt mindestens ein Strich schwarz: das beste Bild.
@@ -221,7 +234,7 @@ final class FeldTests: XCTestCase {
         XCTAssertEqual(PassMark.strokes([.stays, .goes, .open, .goes, .stays, .stays], limit: 3), [.goes, .open, .stays])
         XCTAssertEqual(PassMark.strokes(Array(repeating: .stays, count: 1000), limit: 117).count, 117)
         XCTAssertTrue(PassMark.strokes([], limit: 5).isEmpty)
-        XCTAssertEqual(PassMark.strokes([.gone, .gone, .gone, .goes], limit: 2), [.gone, .goes])
+        XCTAssertEqual(PassMark.strokes([.stays, .stays, .stays, .goes], limit: 2), [.stays, .goes])
     }
 
     // MARK: Zahlen

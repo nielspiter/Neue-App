@@ -591,11 +591,4 @@ struct DeletionResult: Identifiable, Equatable {
     /// Was danach noch als Vorschlag übrig ist („Kann noch weg“), nach derselben Rechenregel wie auf dem Start.
     var remaining = ByteSum()
     var isEstimate = false
-
-    /// Das Strichband danach: je Bereich zuerst die gelöschten Bilder, dann die, die noch weg können.
-    var strokes: [[PassMark]] {
-        areas.filter { $0.freedCount + $0.remainingCount > 0 }.map { area -> [PassMark] in
-            [PassMark](repeating: .gone, count: area.freedCount) + [PassMark](repeating: .goes, count: area.remainingCount)
-        }
-    }
 }

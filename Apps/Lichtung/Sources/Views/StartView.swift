@@ -164,7 +164,7 @@ struct StartView: View {
         if let shown {
             Button { open(shown) } label: {
                 VStack(spacing: 0) {
-                    NextPicture(parts: NextPicture.parts(shown, report), height: typeSize.isAccessibilitySize ? 150 : LStyle.fitted(168, least: 132))
+                    NextPicture(parts: NextPicture.parts(shown, report), height: typeSize.isAccessibilitySize ? 150 : LStyle.fitted(156, least: 124))
                     row(shown, report, isNext: true)
                 }
                 .contentShape(Rectangle())
@@ -234,7 +234,7 @@ struct StartView: View {
             Chevron()
         }
         .padding(.vertical, typeSize.isAccessibilitySize ? 10 : 0)
-        .frame(minHeight: 46)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
     }
 
@@ -277,7 +277,7 @@ struct StartView: View {
     /// Ein Bereich ohne Betrag: Dann steht da, was zu tun ist, und nicht „0 MB“.
     private func unread(_ area: AreaKind, _ report: LibraryReport) -> some View {
         Button { open(area) } label: {
-            LineRow(title: area.title, value: area == .expired ? T("expired.unsure", report.expired.count) : T("old.badge"), opens: true, minHeight: 46)
+            LineRow(title: area.title, value: area == .expired ? T("expired.unsure", report.expired.count) : T("old.badge"), opens: true, minHeight: 44)
         }
         .buttonStyle(.plain)
         .accessibilityHint(AreaText.detail(area, report))

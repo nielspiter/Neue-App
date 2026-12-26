@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Nach dem Löschen: wie viele Bilder weg sind, das Strichband vom Start, aus dem ihre Striche herausfallen, und wann der Platz frei wird.
+/// Nach dem Löschen: wie viele Bilder weg sind, das Band vom Start nach Speicherplatz, aus dem ihr Anteil herausfällt, und wann der Platz frei wird.
 /// Bewusst „gelöscht“ und nicht „frei“: Frei wird er erst, wenn „Zuletzt gelöscht“ geleert ist (Entscheidung 15.12.2026).
 struct BalanceView: View {
     @Environment(LibraryStore.self) private var store
@@ -19,7 +19,7 @@ struct BalanceView: View {
             Text(result.headline).lFont(.welcome).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("balance.count")
-            StrokeBar(sections: result.strokes, height: 56, rows: 4, fall: reduceMotion ? 1 : fall).padding(.top, 18)
+            SpaceBand(bytes: result.areas.map(\.total), freed: result.areas.map(\.freed), fall: reduceMotion ? 1 : fall).padding(.top, 18)
             VStack(alignment: .leading, spacing: 2) {
                 BigNumber(bytes: result.bytes, isEstimate: result.isEstimate)
                 Text(T("balance.free")).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
@@ -102,14 +102,14 @@ extension DeletionResult {
     var freeLine: String { T("balance.helpLine", Fmt.size(ByteSum(bytes: bytes, isEstimate: isEstimate))) }
 }
 
-/// Das Ergebnis als freistehendes Bild: Anzahl, Strichband und Größe, keine Fotos.
+/// Das Ergebnis als freistehendes Bild: Anzahl, Band und Größe, keine Fotos.
 struct ResultCard: View {
     let result: DeletionResult
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(result.headline).lFont(.welcome).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
-            StrokeBar(sections: result.strokes, height: 72, rows: 4).padding(.top, 18)
+            SpaceBand(bytes: result.areas.map(\.total), freed: result.areas.map(\.freed), height: 40).padding(.top, 18)
             Text(result.freeLine).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 18)
             Text("FotoSaldo").lFont(.smallStrong).foregroundStyle(LStyle.mute).padding(.top, 18)
         }

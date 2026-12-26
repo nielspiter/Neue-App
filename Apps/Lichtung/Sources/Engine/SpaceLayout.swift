@@ -166,6 +166,16 @@ enum SpaceLayout {
         }
     }
 
+    /// Wie viele Striche jedes Bereichs für Gelöschtes stehen, nach Speicherplatz. Was gelöscht ist und was bleibt, zeigt je mindestens einen.
+    static func gone(_ parts: [Int], bytes: [Int64], freed: [Int64]) -> [Int] {
+        parts.indices.map { i in
+            guard bytes.indices.contains(i), freed.indices.contains(i), freed[i] > 0, bytes[i] > 0 else { return 0 }
+            guard freed[i] < bytes[i] else { return parts[i] }
+            let share = Int((Double(parts[i]) * Double(freed[i]) / Double(bytes[i])).rounded())
+            return max(0, min(max(1, share), parts[i] - 1))
+        }
+    }
+
     struct Stroke: Equatable {
         let rect: CGRect
         let mark: PassMark
@@ -242,19 +252,17 @@ enum PhotoCrop {
 }
 
 /// Ein Strich im Strichband ist immer ein Bild: `stays` schwarz, bleibt; `goes` rot, kann weg oder ist vorgemerkt; `open` kurz und grau,
-/// noch nicht entschieden; `gone` nur noch ein grauer Schatten, ist gelöscht.
+/// noch nicht entschieden.
 enum PassMark: Equatable {
-    case stays, goes, open, gone
+    case stays, goes, open
 
-    /// Bei vielen Bildern steht ein Strich für mehrere: offen, solange eines davon offen ist, sonst rot, wenn eines geht. Ganz gelöscht ist er erst,
-    /// wenn alle weg sind.
+    /// Bei vielen Bildern steht ein Strich für mehrere: offen, solange eines davon offen ist, sonst rot, wenn eines geht.
     static func strokes(_ marks: [PassMark], limit: Int) -> [PassMark] {
         guard limit > 0, marks.count > limit else { return marks }
         return (0..<limit).map { i in
             let part = marks[(i * marks.count / limit)..<((i + 1) * marks.count / limit)]
             if part.contains(.open) { return .open }
-            if part.contains(.goes) { return .goes }
-            return part.contains(.stays) ? .stays : .gone
+            return part.contains(.goes) ? .goes : .stays
         }
     }
 }
