@@ -26,48 +26,76 @@ struct NummerKreis: View {
     }
 }
 
-/// Scheibe eines Schritts auf dem Foto.
+/// Scheibe eines Schritts auf dem Foto, überall und in Hell und Dunkel gleich: weiß mit dunklem Rand „kommt noch“, schwarz mit weißem
+/// Rand „jetzt dran“ oder gewählt, blau mit Haken „erledigt“.
 struct SchrittMarke: View {
     let number: Int
     var isDone = false
     var isNow = false
-    /// Allein auf dem Foto: Die Farbe darf wie in der Strecke mit dem Aussehen wechseln, im Dunkeln also hell sein.
-    var isAlone = false
     var size: CGFloat = 28
+
+    private var isOpen: Bool { !isDone && !isNow }
+    private var fill: Color {
+        if isDone { return Grundriss.done }
+        return isNow ? Color(hex: Grundriss.inkHex) : Color.white
+    }
 
     var body: some View {
         ZStack {
-            Circle().fill(SchrittMarke.fill(isDone: isDone, isNow: isNow, isAlone: isAlone))
+            Circle().fill(fill)
+            Circle().strokeBorder(isOpen ? Color(hex: Grundriss.inkHex) : Color.white, lineWidth: 2)
             if isDone {
                 Image(systemName: "checkmark").font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(Grundriss.onDone)
             } else {
                 Text("\(number)").font(.custom(Grundriss.strongFont, fixedSize: size * 0.5))
-                    .foregroundStyle(isNow ? (isAlone ? Grundriss.onInk : Color.white) : Color(hex: Grundriss.inkHex))
+                    .foregroundStyle(isNow ? Color.white : Color(hex: Grundriss.inkHex))
             }
         }
         .frame(width: size, height: size)
         .shadow(color: .black.opacity(0.22), radius: 4, y: 1)
     }
+}
 
-    /// Neben anderen Nummern immer dieselben Farben: Im Dunkeln wäre „jetzt dran“ sonst weiß wie die übrigen.
-    static func fill(isDone: Bool, isNow: Bool, isAlone: Bool = false) -> Color {
-        if isDone { return Grundriss.done }
-        guard isNow else { return Color.white }
-        return isAlone ? Grundriss.ink : Color(hex: Grundriss.inkHex)
+/// Punkt genau an der Stelle eines Schritts: weiß mit dunklem Ring, auf jedem Foto gleich.
+struct StellenPunkt: View {
+    static let size: CGFloat = 11
+
+    var body: some View {
+        Circle().fill(Color.white)
+            .overlay(Circle().strokeBorder(Color(hex: Grundriss.inkHex), lineWidth: 2.5))
+            .frame(width: Self.size, height: Self.size)
+            .shadow(color: .black.opacity(0.3), radius: 1.5)
     }
 }
 
-/// Schritte auf einem Foto: ein Punkt genau an der Stelle, ein Strich und die Scheibe mit der Nummer daneben.
-/// Ist ein Schritt gewählt, hat nur er eine Nummer, dafür groß; die anderen sind Punkte, die man antippen kann.
-/// Mit `numbersAll` behalten alle ihre Nummer, die gewählte ist etwas größer: dort, wo darunter die Liste mit denselben Nummern steht.
+/// Strich von der Stelle zu ihrer Scheibe oder ihrem Schild: dunkel mit weißem Saum, damit er auf hellen und dunklen Fotos zu sehen ist.
+struct StellenStrich: View {
+    let from: CGPoint
+    let to: CGPoint
+
+    private var path: Path {
+        Path { path in
+            path.move(to: from)
+            path.addLine(to: to)
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            path.stroke(Color.white, lineWidth: 4)
+            path.stroke(Color(hex: Grundriss.inkHex), lineWidth: 2)
+        }
+    }
+}
+
+/// Schritte auf einem Foto: ein Punkt genau an der Stelle, ein kurzer senkrechter Strich und die Scheibe mit der Nummer.
+/// Jeder Schritt behält seine Nummer, dieselbe wie in Strecke und Liste; die gewählte ist etwas größer.
 struct FotoMarken: View {
     let changes: [InteriorProposal.Change]
     var done: Set<Int> = []
     var selected: Int?
-    /// Auch die Punkte der anderen Schritte fallen weg.
+    /// Nur der gewählte Schritt; die übrigen fallen weg.
     var showsOnlySelected = false
-    /// Auch mit gewähltem Schritt behält jeder seine Nummer.
-    var numbersAll = false
     let image: CGSize
     let frame: CGSize
     var anchor = SpotMap.center
@@ -76,21 +104,14 @@ struct FotoMarken: View {
     var onSelect: ((Int) -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Eine Nummer allein: groß, und die übrigen Schritte höchstens als Punkte.
-    private var isSingle: Bool {
-        if showsOnlySelected { return true }
-        guard !numbersAll, let selected, changes.indices.contains(selected) else { return false }
-        return changes[selected].spot?.isVisible ?? false
-    }
-    private var size: CGFloat {
-        if isSingle { return typeSize.isAccessibilitySize ? 56 : 46 }
-        return typeSize.isAccessibilitySize ? 36 : 28
-    }
-    /// Abstand der Scheibe von ihrer Stelle. Allein steht sie weiter weg, damit das Möbel darunter frei bleibt.
-    private var reach: CGFloat { size / 2 + (isSingle ? 48 : 18) }
+    /// So weit steht der Rand der Scheibe von ihrer Stelle weg.
+    static let gap: CGFloat = 18
+    /// Um so viel ist die gewählte Scheibe größer.
+    static let extra: CGFloat = 8
 
-    /// Zwischen den anderen Nummern ist die gewählte etwas größer.
-    private func side(_ index: Int) -> CGFloat { !isSingle && selected == index ? size + 8 : size }
+    private var size: CGFloat { typeSize.isAccessibilitySize ? 36 : 28 }
+
+    private func side(_ index: Int) -> CGFloat { selected == index ? size + Self.extra : size }
 
     private struct Place {
         let index: Int
@@ -98,45 +119,28 @@ struct FotoMarken: View {
         let disc: CGPoint
     }
 
-    private struct Dot {
-        let index: Int
-        let point: CGPoint
-    }
-
-    /// Die nicht gewählten Schritte, wenn einer gewählt ist.
-    private var dots: [Dot] {
-        guard isSingle, !showsOnlySelected else { return [] }
-        return changes.indices.compactMap { index -> Dot? in
-            guard index != selected, let spot = changes[index].spot, spot.isVisible else { return nil }
-            let point = SpotMap.position(spot, image: image, frame: frame, anchor: anchor)
-            return CGRect(origin: .zero, size: frame).contains(point) ? Dot(index: index, point: point) : nil
-        }
-    }
-
-    private func places(_ dots: [Dot]) -> [Place] {
+    private var places: [Place] {
         let shown = changes.indices.filter { index in
-            (changes[index].spot?.isVisible ?? false) && (!isSingle || index == selected)
+            (changes[index].spot?.isVisible ?? false) && (!showsOnlySelected || index == selected)
         }
         let points = shown.map { SpotMap.position(changes[$0].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame, anchor: anchor) }
         // Liegt die Stelle außerhalb des Ausschnitts, zeigte die Marke auf nichts: Dann steht der Schritt nur in Strecke und Liste.
         let seen = shown.indices.filter { CGRect(origin: .zero, size: frame).contains(points[$0]) }
-        let wanted = SpotMap.discs(for: seen.map { points[$0] }, reach: reach, radius: size / 2, frame: frame,
-                                   blocked: blocked + dots.map { CGRect(x: $0.point.x - 11, y: $0.point.y - 11, width: 22, height: 22) },
-                                   isBeside: isSingle)
-        let discs = SpotMap.spread(wanted, distance: size * 1.2, frame: frame, inset: size * 0.6)
+        let radius = (showsOnlySelected ? size + Self.extra : size) / 2
+        let wanted = SpotMap.discs(for: seen.map { points[$0] }, reach: radius + Self.gap, radius: radius, frame: frame, blocked: blocked)
+        let discs = SpotMap.spread(wanted, distance: size * 1.3, frame: frame, inset: radius + 3)
         return seen.indices.map { Place(index: shown[seen[$0]], point: points[seen[$0]], disc: discs[$0]) }
     }
 
     var body: some View {
-        let dots = self.dots
-        let places = self.places(dots)
+        let places = self.places
         ZStack {
-            ForEach(dots, id: \.index) { item in
-                dot(item.index).position(item.point)
-            }
             ForEach(places, id: \.index) { place in
-                line(place)
+                StellenStrich(from: place.point, to: place.disc)
+                StellenPunkt().position(place.point)
             }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
             ForEach(places, id: \.index) { place in
                 disc(place.index).position(place.disc)
             }
@@ -144,37 +148,8 @@ struct FotoMarken: View {
         .frame(width: frame.width, height: frame.height)
     }
 
-    private func line(_ place: Place) -> some View {
-        let isNow = selected == place.index
-        let color = SchrittMarke.fill(isDone: done.contains(place.index), isNow: isNow, isAlone: isSingle)
-        let dot: CGFloat = isSingle ? 12 : 8
-        return ZStack {
-            Path { path in
-                path.move(to: place.point)
-                path.addLine(to: place.disc)
-            }
-            .stroke(color, lineWidth: isSingle ? 3 : 2)
-            .shadow(color: .black.opacity(0.3), radius: 1.5)
-            Circle().fill(Color.white)
-                .overlay(Circle().strokeBorder(Color(hex: Grundriss.inkHex), lineWidth: isSingle ? 3 : 1))
-                .frame(width: dot, height: dot)
-                .position(place.point)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
     private func disc(_ index: Int) -> some View {
-        button(index, SchrittMarke(number: index + 1, isDone: done.contains(index), isNow: selected == index, isAlone: isSingle, size: side(index)))
-    }
-
-    /// Weiß mit dunklem Rand, erledigt blau mit weißem Rand.
-    private func dot(_ index: Int) -> some View {
-        let isDone = done.contains(index)
-        return button(index, Circle().fill(isDone ? Grundriss.done : Color.white)
-            .overlay(Circle().strokeBorder(isDone ? Color.white : Color(hex: Grundriss.inkHex), lineWidth: 2))
-            .frame(width: 14, height: 14)
-            .shadow(color: .black.opacity(0.3), radius: 1.5))
+        button(index, SchrittMarke(number: index + 1, isDone: done.contains(index), isNow: selected == index, size: side(index)))
     }
 
     @ViewBuilder private func button<Face: View>(_ index: Int, _ face: Face) -> some View {
@@ -193,8 +168,8 @@ struct FotoMarken: View {
 
 /// Der Held der App: das eigene Zimmer, darin an der richtigen Stelle die Schritte.
 struct RaumFoto: View {
-    /// `all`: ein gewählter Schritt trägt die Nummer, die übrigen sind Punkte. `numbered`: Jeder behält seine Nummer.
-    enum Marks { case none, selected, all, numbered }
+    /// `all`: Jeder Schritt hat seine Nummer. `selected`: nur der gewählte.
+    enum Marks { case none, selected, all }
 
     let image: UIImage
     var changes: [InteriorProposal.Change] = []
@@ -206,6 +181,8 @@ struct RaumFoto: View {
     var height: CGFloat = 270
     /// Das Foto reicht bis unter die Uhr: Schleier oben, und die Nummern weichen Uhr und Knöpfen aus.
     var isUnderClock = false
+    /// Oben helles, ruhiges Bild: Die dunkle Uhr braucht dort keine Aufhellung. Im Dunkelmodus bleibt der Schleier.
+    var isBrightAtTop = false
     /// Höhe oben, in der auf einem Blatt Knöpfe über dem Foto liegen: Die Nummer weicht ihnen aus.
     var topBlocked: CGFloat = 0
     /// Dinge im Bild, die keine Nummer verdecken soll, in Anteilen von Breite und Höhe des Bildes.
@@ -224,7 +201,7 @@ struct RaumFoto: View {
                     .allowsHitTesting(false)
                     .accessibilityLabel([T("result.photo"), tag ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
                 if marks != .none {
-                    FotoMarken(changes: changes, done: done, selected: selected, showsOnlySelected: marks == .selected, numbersAll: marks == .numbered,
+                    FotoMarken(changes: changes, done: done, selected: selected, showsOnlySelected: marks == .selected,
                                image: image.size, frame: geo.size, anchor: anchor,
                                blocked: blocked(geo.size) + things(area), onSelect: onSelect)
                 }
@@ -233,7 +210,7 @@ struct RaumFoto: View {
             .clipped()
         }
         .frame(height: height)
-        .overlay(alignment: .top) { if isUnderClock { UhrSchleier() } }
+        .overlay(alignment: .top) { if isUnderClock { UhrSchleier(isOnlyForDark: isBrightAtTop) } }
         .overlay(alignment: .bottomLeading) {
             if let tag { FotoSchild(text: tag).padding(.horizontal, Grundriss.gutter).padding(.bottom, 14) }
         }

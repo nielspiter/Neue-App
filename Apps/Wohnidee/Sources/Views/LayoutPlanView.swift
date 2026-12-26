@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
 /// Stellprobe: der Raum von oben im richtigen Maßstab. Möbel ziehen, drehen, Maße einstellen, Abstände ablesen.
@@ -123,6 +124,11 @@ struct LayoutPlanView: View {
                 opening(item, width: width, height: height, scale: scale, color: isBad || isSelected ? color : Grundriss.ink)
             } else {
                 furniture(item, width: width, height: height, color: color, isSelected: isSelected, isBad: isBad)
+                    .overlay {
+                        if !fitsName(item, width: width, height: height, isStrong: isSelected) {
+                            nameBeside(item, width: width, height: height, scale: scale, isSelected: isSelected, isBad: isBad)
+                        }
+                    }
             }
         }
         // Auch schmale Teile lassen sich mit dem Finger greifen.
@@ -156,7 +162,7 @@ struct LayoutPlanView: View {
                 .frame(width: width, height: height)
                 .clipShape(shape)
             shape.strokeBorder(color, lineWidth: line)
-            if !isRug || isSelected {
+            if !isRug || isSelected, fitsName(item, width: width, height: height, isStrong: isSelected) {
                 Text(item.kind.title)
                     .font(.custom(isSelected ? Grundriss.strongFont : Grundriss.regularFont, fixedSize: 12))
                     .foregroundStyle(isSelected || isBad ? color : Grundriss.mute)
@@ -168,6 +174,39 @@ struct LayoutPlanView: View {
             }
         }
         .frame(width: width, height: height)
+    }
+
+    private static let nameSize: CGFloat = 12
+
+    private static func nameWidth(_ item: PlanItem, isStrong: Bool) -> CGFloat {
+        let name = isStrong ? Grundriss.strongFont : Grundriss.regularFont
+        let font = UIFont(name: name, size: nameSize) ?? .systemFont(ofSize: nameSize)
+        return (item.kind.title as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
+    }
+
+    /// Passt der Name in voller Größe mit Luft in das Möbel? In einen runden Tisch passt weniger, und schmale Möbel tragen ihn hochkant.
+    private func fitsName(_ item: PlanItem, width: CGFloat, height: CGFloat, isStrong: Bool) -> Bool {
+        if item.kind == .rug { return true }
+        let isRound = (item.kind == .coffee || item.kind == .plant) && item.width == item.depth
+        let room = isRound ? min(width, height) * 0.86 : (height > width * 1.4 ? height : width) - 8
+        return Self.nameWidth(item, isStrong: isStrong) <= room
+    }
+
+    /// Sonst steht er in derselben Größe darunter, am unteren Rand darüber, und bleibt seitlich im Raum.
+    private func nameBeside(_ item: PlanItem, width: CGFloat, height: CGFloat, scale: CGFloat, isSelected: Bool, isBad: Bool) -> some View {
+        let half = Self.nameWidth(item, isStrong: isSelected) / 2 + 4
+        let x = CGFloat(item.x) * scale
+        let y = CGFloat(item.y) * scale
+        let right = CGFloat(plan.width) * scale
+        let isLow = y + height / 2 + 20 > CGFloat(plan.length) * scale
+        let inside = min(max(x, half), max(right - half, half))
+        return Text(item.kind.title)
+            .font(.custom(isSelected ? Grundriss.strongFont : Grundriss.regularFont, fixedSize: Self.nameSize))
+            .foregroundStyle(isBad ? Grundriss.warn : (isSelected ? Grundriss.ink : Grundriss.mute))
+            .lineLimit(1)
+            .fixedSize()
+            .offset(x: inside - x, y: (height / 2 + 10) * (isLow ? -1 : 1))
+            .allowsHitTesting(false)
     }
 
     /// Fenster als Doppellinie in der Wand, Tür als Lücke mit Viertelkreis.

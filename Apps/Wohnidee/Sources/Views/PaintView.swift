@@ -302,8 +302,10 @@ struct PaintView: View {
         try? await Task.sleep(for: .milliseconds(120))
         guard !Task.isCancelled else { return }
         let current = draft
+        let source = photo
         let result = await Task.detached(priority: .userInitiated) { () -> (UIImage?, Double)? in
-            WallPaint.result(of: pixels, draft: current, field: field).map { ($0.image.uiImage, $0.share) }
+            guard let found = WallPaint.result(of: pixels, draft: current, field: field) else { return nil }
+            return (WallPaint.sharp(source, small: pixels, painted: found.image), found.share)
         }.value
         guard !Task.isCancelled else { return }
         rendered = result?.0

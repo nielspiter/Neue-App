@@ -42,19 +42,12 @@ enum Seed {
         return [living, bedroom]
     }
 
-    /// Fertiger Balkon mit Vorher und Nachher.
+    /// Fertiges Wohnzimmer: Vorher und Nachher zeigen dasselbe Zimmer im selben Ausschnitt, alle fünf Schritte sind erledigt und bezahlt.
     static func finished() -> [SavedRoom] {
-        let room = SavedRoom.manual(name: RoomKind.title("balcony"), kind: "balcony", budget: 400, photo: photo("DemoBalcony"))
-        add([
-            (T("demo.balcony.1"), "", "floor", 80, 140, PhotoSpot(x: 50, y: 86)),
-            (T("demo.balcony.2"), "", "furniture", 60, 120, PhotoSpot(x: 44, y: 59)),
-            (T("demo.balcony.3"), "", "plants", 40, 80, PhotoSpot(x: 32, y: 40)),
-            (T("demo.balcony.4"), "", "light", 15, 30, PhotoSpot(x: 60, y: 47))
-        ], to: room)
+        guard let room = livingRoom(done: []) else { return [] }
         for index in 0..<room.stepCount { room.recordPrice((room.proposal?.changes[index].high ?? 0) - 5, at: index) }
         room.done = Set(0..<room.stepCount)
-        room.createdAt = Date().addingTimeInterval(-86_400 * 12)
-        room.afterPhoto = photo("DemoBalconyDone")
+        room.afterPhoto = photo("DemoRoom")
         room.finishedAt = Date()
         return [room]
     }

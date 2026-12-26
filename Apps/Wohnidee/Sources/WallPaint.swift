@@ -213,6 +213,50 @@ enum WallPaint {
         return (near, light, share)
     }
 
+    /// Farbprobe in der Schärfe des Fotos. Gerechnet wird im kleinen Bild; hier kommt nur der Unterschied der Farben auf das größere,
+    /// so bleiben Stoff, Holz und Kanten so fein wie aufgenommen.
+    static func sharp(_ photo: UIImage, small: PixelImage, painted: PixelImage) -> UIImage? {
+        guard small.width > 1, small.height > 1, painted.rgba.count == small.rgba.count,
+              var full = PixelImage(photo, maxSide: 1600), full.width > small.width else { return painted.uiImage }
+        let w = small.width
+        let stepX = Float(w) / Float(full.width)
+        let stepY = Float(small.height) / Float(full.height)
+        let fullWidth = full.width
+        let fullHeight = full.height
+        full.rgba.withUnsafeMutableBufferPointer { target in
+            small.rgba.withUnsafeBufferPointer { old in
+                painted.rgba.withUnsafeBufferPointer { new in
+                    for y in 0..<fullHeight {
+                        let v = min(max((Float(y) + 0.5) * stepY - 0.5, 0), Float(small.height - 1))
+                        let top = min(Int(v), small.height - 2)
+                        let down = v - Float(top)
+                        for x in 0..<fullWidth {
+                            let u = min(max((Float(x) + 0.5) * stepX - 0.5, 0), Float(w - 1))
+                            let left = min(Int(u), w - 2)
+                            let right = u - Float(left)
+                            let first = (top * w + left) * 4
+                            let second = first + w * 4
+                            let out = (y * fullWidth + x) * 4
+                            for channel in 0..<3 {
+                                let a = Float(new[first + channel]) - Float(old[first + channel])
+                                let b = Float(new[first + 4 + channel]) - Float(old[first + 4 + channel])
+                                let c = Float(new[second + channel]) - Float(old[second + channel])
+                                let d = Float(new[second + 4 + channel]) - Float(old[second + 4 + channel])
+                                let upper = a + (b - a) * right
+                                let lower = c + (d - c) * right
+                                let change = upper + (lower - upper) * down
+                                if change == 0 { continue }
+                                let value = Float(target[out + channel]) + change
+                                target[out + channel] = UInt8(min(max(value, 0), 255))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return full.uiImage
+    }
+
     /// „#A1B2C3“ → Farbanteile; `nil`, wenn der Code nicht stimmt.
     static func rgb(_ hex: String) -> (red: UInt8, green: UInt8, blue: UInt8)? {
         let cleaned = hex.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "#", with: "")
@@ -246,7 +290,8 @@ enum WallPaint {
         guard field.isColoured(at: field.index(of: point)) else { return nil }
         let area = mask(in: field, points: draft.points, tolerance: draft.tolerance)
         guard (0.05...0.5).contains(share(of: area)),
-              let image = painted(pixels, mask: area, red: color.red, green: color.green, blue: color.blue).uiImage else { return nil }
+              let image = sharp(photo, small: pixels, painted: painted(pixels, mask: area, red: color.red, green: color.green, blue: color.blue))
+        else { return nil }
         return (draft, image)
     }
 
@@ -464,6 +509,8 @@ struct WallField: Sendable {
         if isColoured {
             removeLeaks(from: &area, blue: b0 / strength, red: r0 / strength)
             removeStrips(from: &area)
+            // Steht der Regler weit links, soll die Fläche klein bleiben.
+            if tolerance >= 24 { addPockets(to: &area, joins: joins, blue: b0 / strength, red: r0 / strength) }
         }
         for index in 0..<count { mark[index] = area[index] ? Self.paint : Self.other }
     }
@@ -620,6 +667,53 @@ struct WallField: Sendable {
                 }
             }
             front = next
+        }
+    }
+
+    /// Kleine Reste der alten Farbe zwischen Kissen, Decke oder Fußleiste und der Wand dazunehmen: Sie grenzen an die Fläche und sind so
+    /// hell und so satt wie die Wand direkt daneben. Schmale Dinge wie ein Lampenkabel bleiben, wie sie sind.
+    private func addPockets(to area: inout [Bool], joins: [Bool], blue toneBlue: Float, red toneRed: Float) {
+        let count = width * height
+        let radius = max(6, max(width, height) / 80)
+        var inside = [Float](repeating: 0, count: count)
+        var lights = inside
+        var tones = inside
+        var tone = inside
+        for index in 0..<count {
+            let y = max(sharpLight[index], 20)
+            tone[index] = (sharpBlue[index] * toneBlue + sharpRed[index] * toneRed) / y
+            guard area[index] else { continue }
+            inside[index] = 1
+            lights[index] = sharpLight[index]
+            tones[index] = tone[index]
+        }
+        inside = Self.box(inside, width: width, height: height, radius: radius)
+        lights = Self.box(lights, width: width, height: height, radius: radius)
+        tones = Self.box(tones, width: width, height: height, radius: radius)
+        var left = [Bool](repeating: false, count: count)
+        for index in 0..<count where joins[index] && !area[index] && inside[index] > 0.15 {
+            let offLight = abs(sharpLight[index] * inside[index] - lights[index])
+            let offTone = abs(tone[index] * inside[index] - tones[index])
+            left[index] = offLight < 0.1 * lights[index] && offTone < 0.16 * tones[index]
+        }
+        let before = area
+        let narrow = max(5, max(width, height) / 160)
+        for start in 0..<count where left[start] {
+            let part = Self.connected(from: start, in: &left, width: width)
+            guard part.count <= count / 1500 else { continue }
+            var minX = width, maxX = 0, minY = height, maxY = 0
+            var touching = 0
+            for index in part {
+                minX = min(minX, index % width)
+                maxX = max(maxX, index % width)
+                minY = min(minY, index / width)
+                maxY = max(maxY, index / width)
+                var touches = false
+                forEachNeighbour(of: index) { near in if before[near] { touches = true } }
+                if touches { touching += 1 }
+            }
+            guard min(maxX - minX, maxY - minY) + 1 >= narrow, touching * 6 >= part.count else { continue }
+            for index in part { area[index] = true }
         }
     }
 

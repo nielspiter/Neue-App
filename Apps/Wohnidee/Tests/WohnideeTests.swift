@@ -520,7 +520,7 @@ final class WohnideeTests: XCTestCase {
             XCTAssertNotNil(UIImage(named: style.imageName), style.rawValue)
             XCTAssertNotNil(UIImage(named: style.tileName), style.rawValue)
         }
-        for name in Beispielraum.names + ["DemoBedroom", "DemoKitchen", "DemoBalcony", "DemoBalconyDone"] { XCTAssertNotNil(UIImage(named: name), name) }
+        for name in Beispielraum.names + ["DemoBedroom", "DemoKitchen"] { XCTAssertNotNil(UIImage(named: name), name) }
     }
 
     /// Je Schritt ein Bild, alle im selben Ausschnitt, damit beim Umschalten nichts springt.

@@ -284,7 +284,8 @@ struct BeispielZimmer: View {
                 RaumFoto(image: image, changes: changes, selected: selected, marks: .selected, height: height - 36, isUnderClock: true,
                          keepsFree: Beispielraum.keepsFree(after: selected + 1))
                     .overlay(alignment: .topLeading) { sign }
-                Budgetstrecke(changes: changes, budget: Self.budget, selected: selected) { index in
+                // Das Bild zeigt auch die Schritte davor: Sie sind abgehakt.
+                Budgetstrecke(changes: changes, budget: Self.budget, done: Set(0..<selected), selected: selected) { index in
                     withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { selected = index }
                 }
             }

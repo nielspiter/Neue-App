@@ -41,8 +41,9 @@ Wunsch, Korrekturen, Sprache und Land gehen beim Anfordern eines Vorschlags an d
 Farbe testen, Möbel stellen, Einkauf und Ausgaben übertragen nichts. Genaue Liste im Code: `AppRecipe.scanContext`, Test `testOnlyListedValuesAreSent`.
 
 ## Eigene Bilder
-Beispielzimmer (vorher und nach jedem der fünf Schritte), Schlafzimmer, Küche und Balkon (vorher, nachher) und die 16 Stil-Räume: Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026.
+Beispielzimmer (vorher und nach jedem der fünf Schritte), Schlafzimmer, Küche und die 16 Stil-Räume: Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026.
 `marke/szenen/beispielzimmer.py` setzt die Schritte aufeinander: Jedes Bild übernimmt alles Unveränderte aus dem vorigen, darum springt nichts, und das Zimmer zeigt nur, was
-die fünf Schritte nennen. Die Rohbilder liegen nicht im Repo. Die 16 Stil-Räume zeigen dasselbe Ausgangszimmer in jedem Stil;
+die fünf Schritte nennen. `marke/szenen/beispielzimmer_fein.py` bessert danach einmalig Licht auf dem Boden, Lampenkabel, Palme und Flecken an der Wand nach. Das Bild zum
+Stil Japandi ist das fertige Beispielzimmer, damit Stilwahl und Vorschlag zusammenpassen. Die Rohbilder liegen nicht im Repo. Die 16 Stil-Räume zeigen dasselbe Ausgangszimmer in jedem Stil;
 `marke/szenen/stilbilder.py` entfernt kleine Bildfehler und schreibt sie groß (1440 × 1080) und als Kachel (372 × 279). Die beiden Prüfbilder in `Tests/Bilder`
 sind älter, selbst modelliert und mit Blender gerechnet; sie sind nicht in der App. In der App und im Store als Beispiel beschriften, nie als Kundenfoto.

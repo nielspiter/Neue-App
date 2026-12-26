@@ -363,7 +363,8 @@ private struct BeispielSchritte: View {
         let changes = Self.changes
         // Auf kleinen iPhones ist das Bild zu kurz für Schilder: Dann stehen nur die Nummern darin.
         let hasLabels = height >= 236
-        RaumFoto(image: image, changes: changes, marks: hasLabels ? .none : .all, tag: T("ideas.example.label"), height: height, isUnderClock: true)
+        RaumFoto(image: image, changes: changes, marks: hasLabels ? .none : .all, tag: T("ideas.example.label"), height: height, isUnderClock: true,
+                 isBrightAtTop: true)
             .overlay { if hasLabels { GeometryReader { geo in labels(changes, image: image.size, frame: geo.size) } } }
             .clipped()
             .accessibilityElement(children: .ignore)
@@ -380,13 +381,8 @@ private struct BeispielSchritte: View {
         return ZStack(alignment: .topLeading) {
             ForEach(changes.indices, id: \.self) { index in
                 let point = SpotMap.position(changes[index].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame)
-                Rectangle().fill(Color(hex: Grundriss.inkHex))
-                    .frame(width: 2, height: abs(tops[index] + 24 - point.y))
-                    .offset(x: point.x - 1, y: min(tops[index] + 24, point.y))
-                Circle().fill(Color(hex: Grundriss.inkHex))
-                    .overlay(Circle().strokeBorder(Color.white, lineWidth: 2))
-                    .frame(width: 11, height: 11)
-                    .offset(x: point.x - 5.5, y: point.y - 5.5)
+                StellenStrich(from: point, to: CGPoint(x: point.x, y: tops[index] + 24))
+                StellenPunkt().position(point)
             }
             label(1, changes[0]).padding(.leading, min(8, max(6, first - 18))).offset(y: tops[0])
             label(2, changes[1]).padding(.leading, frame.width * 0.45).offset(y: tops[1])
@@ -398,9 +394,7 @@ private struct BeispielSchritte: View {
 
     private func label(_ number: Int, _ change: InteriorProposal.Change) -> some View {
         HStack(spacing: 8) {
-            Text("\(number)").font(.custom(Grundriss.strongFont, fixedSize: 13))
-                .frame(width: 24, height: 24)
-                .background(Circle().fill(Color(hex: 0xDFE2E9)))
+            SchrittMarke(number: number, size: 24)
             VStack(alignment: .leading, spacing: 0) {
                 Text(change.title).font(Grundriss.smallStrong)
                 Text(change.priceText).font(Grundriss.small)

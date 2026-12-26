@@ -325,10 +325,6 @@
 "spot.remove" = "Quitar marca";
 "unit.litres" = "%@ l";
 "profile.badges.v" = "%d de %d";
-"demo.balcony.1" = "Losetas de madera con clic";
-"demo.balcony.2" = "Mesa plegable y segunda silla";
-"demo.balcony.3" = "Jardineras en la barandilla";
-"demo.balcony.4" = "Guirnalda de luz cálida";
 "demo.bed.1" = "Cortinas opacas";
 "demo.bed.2" = "Dos cajas iguales sobre el armario";
 "demo.bed.3" = "Lámpara de lectura sobre el cabecero";

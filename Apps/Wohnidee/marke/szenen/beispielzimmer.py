@@ -75,8 +75,7 @@ mp=np.zeros((H,W),np.float32); cv2.ellipse(mp,(int(1009.3*8),int(301.0*8)),(int(
 gain=[1.03,1.03,1.03]
 s4=put(s3,src*np.float32(gain),mp)
 s5=step(s4,'schritt-5',[(1085,470),(1150,400),(1165,350),(1260,310),(1420,310),(1490,420),(1480,640),(1465,900),(1140,900),(1135,700),(1075,560)],7,40,60)
-b0=L('balkon'); bn=flowalign(L('balkon-nachher'),b0); mb=poly([(-90,470),(250,470),(300,405),(1650,340),(1650,1300),(-90,1300)],8); bn=put(b0,match(bn,b0,mb,60),mb)
-out={'DemoBefore':z,'DemoStep1':s1,'DemoProgress':s2,'DemoStep3':s3,'DemoStep4':s4,'DemoRoom':s5,'DemoBedroom':L('schlaf'),'DemoKitchen':L('kueche'),'DemoBalcony':b0,'DemoBalconyDone':bn}
+out={'DemoBefore':z,'DemoStep1':s1,'DemoProgress':s2,'DemoStep3':s3,'DemoStep4':s4,'DemoRoom':s5,'DemoBedroom':L('schlaf'),'DemoKitchen':L('kueche')}
 prof=ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes(); os.makedirs(Z,exist_ok=True)
 for n,i in out.items():
     Image.fromarray(cv2.cvtColor(np.clip(i+.5,0,255).astype(np.uint8),cv2.COLOR_BGR2RGB)).save(os.path.join(Z,n+'.jpg'),quality=86,icc_profile=prof,subsampling=2)

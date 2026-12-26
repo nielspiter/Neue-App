@@ -54,6 +54,7 @@ struct PlanTab: View {
                 .padding(.bottom, PremiumMetrics.section)
             }
             .toolbar(.hidden, for: .navigationBar)
+            .overlay(alignment: .bottom) { listEnd }
             .statusBarShield()
             .grundrissScreen()
         }
@@ -63,6 +64,16 @@ struct PlanTab: View {
             BezahltBlatt(target: target) { if let index = target.index { toggle(target.room, index) } }
         }
         .sheet(item: $buying) { target in BezahltBlatt(target: target, ticksStep: false, onDone: saveChanges) }
+    }
+
+    /// Die Liste läuft über der Menüleiste weich aus: Kein halber Text stößt an den Strich des aktiven Reiters.
+    private var listEnd: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [Grundriss.bg.opacity(0), Grundriss.bg], startPoint: .top, endPoint: .bottom).frame(height: 24)
+            Grundriss.bg.frame(height: 10)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private var empty: some View {

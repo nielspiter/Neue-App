@@ -114,6 +114,7 @@ struct RootView: View {
         ProposalView(
             photo: Self.storePhoto(result.isDemo) ?? result.image, proposal: result.output, isDemo: result.isDemo && !Self.isScreenshotRun,
             showsExampleGoal: result.isDemo,
+            photoIsExample: Self.storePhoto(result.isDemo) != nil,
             request: request,
             onRetake: result.retake,
             onClose: result.close,

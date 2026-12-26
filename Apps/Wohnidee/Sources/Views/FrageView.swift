@@ -111,19 +111,14 @@ private struct BeispielWand: View {
     }
 
     private func note(image: CGSize, frame: CGSize) -> some View {
-        let point = SpotMap.position(PhotoSpot(x: 42, y: 32), image: image, frame: frame)
+        let point = SpotMap.position(PhotoSpot(x: 36, y: 32), image: image, frame: frame)
         // Auf kleinen iPhones liegt oben die Uhr: Dann steht das Schild unter der Stelle.
         let isAbove = point.y > 142
         let top = isAbove ? point.y - 76 : point.y + 28
         let left = min(max(point.x - 24, Grundriss.gutter), frame.width * 0.4)
         return ZStack(alignment: .topLeading) {
-            Rectangle().fill(Color(hex: Grundriss.inkHex))
-                .frame(width: 2, height: 36)
-                .offset(x: point.x - 1, y: isAbove ? point.y - 36 : point.y)
-            Circle().fill(Color(hex: Grundriss.inkHex))
-                .overlay(Circle().strokeBorder(Color.white, lineWidth: 2))
-                .frame(width: 11, height: 11)
-                .offset(x: point.x - 5.5, y: point.y - 5.5)
+            StellenStrich(from: point, to: CGPoint(x: point.x, y: isAbove ? point.y - 36 : point.y + 36))
+            StellenPunkt().position(point)
             sign.frame(width: max(frame.width - left - 12, 0), alignment: .leading).offset(x: left, y: top)
         }
         .frame(width: frame.width, height: frame.height, alignment: .topLeading)
@@ -132,9 +127,7 @@ private struct BeispielWand: View {
 
     private var sign: some View {
         HStack(spacing: 8) {
-            Text("1").font(.custom(Grundriss.strongFont, fixedSize: 13))
-                .frame(width: 24, height: 24)
-                .background(Circle().fill(Color(hex: 0xDFE2E9)))
+            SchrittMarke(number: 1, size: 24)
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("q.housing.demo")).font(Grundriss.smallStrong)
                 Text(T("q.housing.demo.d")).font(Grundriss.small)

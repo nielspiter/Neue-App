@@ -7,17 +7,20 @@ import PhotoCore
 enum PhotoCache {
     private static let cache: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
+        // Große Bilder brauchen je rund 12 MB; ältere fallen heraus.
         cache.countLimit = 24
+        cache.totalCostLimit = 160_000_000
         return cache
     }()
 
-    static func image(_ data: Data?, key: String, maxSide: CGFloat = 1200) -> UIImage? {
+    static func image(_ data: Data?, key: String, maxSide: CGFloat = 2048) -> UIImage? {
         guard let data else { return nil }
         // Die Größe der Daten gehört zum Schlüssel: Ein neues Foto ersetzt das alte Bild sofort.
         let name = "\(key)-\(data.count)-\(Int(maxSide))" as NSString
         if let cached = cache.object(forKey: name) { return cached }
         guard let image = ImagePrep.downsampled(data: data, maxSide: maxSide) else { return nil }
-        cache.setObject(image, forKey: name)
+        let pixels = image.size.width * image.scale * image.size.height * image.scale
+        cache.setObject(image, forKey: name, cost: Int(pixels) * 4)
         return image
     }
 }

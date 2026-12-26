@@ -237,6 +237,8 @@ private struct InhaltHoehe: PreferenceKey {
 
 /// Weicher Schleier unter der Uhr: So bleibt sie auf jedem Foto lesbar.
 struct UhrSchleier: View {
+    /// Im hellen Aussehen weglassen, weil das Foto dort schon hell genug ist.
+    var isOnlyForDark = false
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -244,6 +246,7 @@ struct UhrSchleier: View {
         LinearGradient(colors: [Grundriss.bg.opacity(isDark ? 0.55 : 0.72), Grundriss.bg.opacity(isDark ? 0.36 : 0.5), Grundriss.bg.opacity(0)],
                        startPoint: .top, endPoint: .bottom)
             .frame(height: 96)
+            .opacity(isOnlyForDark && !isDark ? 0 : 1)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
