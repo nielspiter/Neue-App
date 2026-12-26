@@ -3127,5 +3127,33 @@
    "erzeugt/pfote-katze.png"
   ],
   "size": "1536x1024"
+ },
+ {
+  "name": "formwerk2-tag1",
+  "prompt": "A realistic smartphone photo taken by a tripod in a normal living room, white wall, soft window light, no text, no logo. A fictional ordinary adult man around forty, exactly the same face as in the reference image, standing upright, frontal, whole body from head to feet with space around, arms slightly away from the body, legs slightly apart, fitted dark grey sports t-shirt and black sports shorts, barefoot, neutral friendly expression. Slight belly, soft shoulders, relaxed normal posture.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/formwerk-mann.png"
+  ]
+ },
+ {
+  "name": "saldo2-rad-1",
+  "prompt": "An ordinary smartphone snapshot of a friend riding a bicycle past on a park path, badly blurred by real motion: directional motion blur on rider and wheels, background partly smeared, slightly tilted, realistic failed photo. No text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "saldo2-kerzen",
+  "prompt": "An ordinary smartphone snapshot of a birthday cake with candles on a table in a dim room, blurred by real camera shake, light trails of the candle flames, grainy, realistic failed photo. No text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "saldo2-strand-a",
+  "prompt": "An ordinary good smartphone snapshot of two adult friends in jackets laughing at the seaside, windy, natural colours, sharp. No text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "saldo2-markt",
+  "prompt": "An ordinary smartphone snapshot of a colourful fruit stand at a weekly market, sharp, natural daylight. No readable text.",
+  "size": "1024x1536"
  }
 ]
