@@ -377,7 +377,9 @@ struct SpeakerPicker: View {
             if !isMany {
                 quietKey(T("speaker.skip"), id: "speaker.skip", action: skip)
                     .disabled(isLast)
-                    .opacity(isLast ? 0.25 : 1)
+                    // Ganz weg statt blass: Ein kaum lesbarer Rest sieht aus wie ein Fehler.
+                    .opacity(isLast ? 0 : 1)
+                    .accessibilityHidden(isLast)
             }
         }
         .frame(minHeight: typeSize.isAccessibilitySize ? 0 : 48)
