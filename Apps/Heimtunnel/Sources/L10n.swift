@@ -99,7 +99,8 @@ extension TimeInterval {
         let f = DateComponentsFormatter()
         f.allowedUnits = self >= 3600 ? [.hour, .minute] : [.minute]
         f.unitsStyle = .short
-        f.zeroFormattingBehavior = .dropLeading
+        // „1 Std.“, nicht „1 Std., 0 Min.“
+        f.zeroFormattingBehavior = .dropAll
         var cal = Calendar.current
         cal.locale = AppLanguageChoice.locale
         f.calendar = cal

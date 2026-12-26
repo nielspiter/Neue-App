@@ -36,7 +36,7 @@ struct StartAnsicht: View {
 
     private func seite(_ platz: HTPlatz, hoehe: CGFloat) -> some View {
         NavigationStack {
-            HTSeite {
+            HTSeite(fuellt: gross) {
                 inhalt(platz, luft: Self.luftUeber(platz, hoehe: hoehe, mass: mass))
             } fuss: {
                 unten(platz)
@@ -89,10 +89,10 @@ struct StartAnsicht: View {
         VStack(alignment: .leading, spacing: 0) {
             kopfLeiste(platz)
                 .padding(.top, platz.klein ? 0 : 3)
-            Textplatz(hoehe: gross ? 0 : Self.textHoehe(platz, mass: mass)) {
+            Textplatz(hoehe: ohneFestenPlatz(platz) ? 0 : Self.textHoehe(platz, mass: mass)) {
                 titelBlock(platz)
                     .padding(.top, platz.klein ? 4 : 9)
-                    .padding(.bottom, gross ? 14 : 0)
+                    .padding(.bottom, ohneFestenPlatz(platz) ? 14 : 0)
             }
             // Bei sehr großer Schrift hat der Text keinen festen Platz: Dort teilt sich die Röhre, was übrig ist.
             if gross { Spacer(minLength: 0) }
@@ -105,6 +105,9 @@ struct StartAnsicht: View {
         .padding(.horizontal, HTStyle.Mass.rand)
         .padding(.bottom, HTStyle.Mass.eng)
     }
+
+    /// Sehr große Schrift, und die Zeitwahl der Pause auf 320 Breite: Da rückt die Röhre an den Text heran, damit alles darunter zu sehen ist.
+    private func ohneFestenPlatz(_ platz: HTPlatz) -> Bool { gross || (platz.schmal && zeigtPauseWahl) }
 
     /// Unter der Röhre nur, was oben keinen Platz hat oder gerade zusätzlich gilt; sonst bleibt die Fläche frei.
     private var unterBild: some View {

@@ -146,7 +146,7 @@ enum HTRolle {
         case .eingabe:
             return Mass(normal: Groesse(20, 26), gross: Groesse(26, 32))
         case .name:
-            return Mass(normal: Groesse(15, 20), schmal: Groesse(14, 19), gross: Groesse(20, 26), gewicht: .semibold)
+            return Mass(normal: Groesse(15, 20), schmal: Groesse(13, 17), gross: Groesse(20, 26), gewicht: .semibold)
         case .stunde:
             return Mass(normal: Groesse(13, 17), gross: Groesse(17, 21))
         }
@@ -442,12 +442,29 @@ struct HTZeile: View {
 
 // MARK: - Seite mit festem Knopf
 
+/// Schlägt dem Inhalt mindestens diese Höhe vor. `frame(minHeight:)` tut das in einer rollenden Seite nicht: Dort bleiben `Spacer` leer.
+struct Fuellend: Layout {
+    let hoehe: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let inhalt = subviews.first else { return .zero }
+        let g = inhalt.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        return CGSize(width: proposal.width ?? g.width, height: max(g.height, hoehe))
+    }
+
+    func placeSubviews(in rahmen: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: rahmen.origin, anchor: .topLeading, proposal: ProposedViewSize(rahmen.size))
+    }
+}
+
 /// Inhalt, der rollt, wenn er nicht passt, und darunter ein fester Bereich. Der weiche Auslauf steht nur, solange unten noch etwas folgt.
 struct HTSeite<Inhalt: View, Fuss: View>: View {
     /// Leerer Rand am Ende des Inhalts: Ragt nur er hinaus, folgt nichts mehr.
     var luft: CGFloat = HTStyle.Mass.eng
     /// Kennung des Felds, in dem gerade geschrieben wird: Es rollt samt seiner Linie über die Tastatur.
     var feld: String?
+    /// Der Inhalt bekommt die ganze freie Höhe: Seine `Spacer` teilen sich, was übrig ist.
+    var fuellt = false
     @ViewBuilder let inhalt: Inhalt
     @ViewBuilder let fuss: Fuss
     @State private var gehtWeiter = false
@@ -457,8 +474,7 @@ struct HTSeite<Inhalt: View, Fuss: View>: View {
         GeometryReader { platz in
             ScrollViewReader { rolle in
                 ScrollView {
-                    inhalt
-                        .frame(maxWidth: .infinity, minHeight: max(0, platz.size.height), alignment: .topLeading)
+                    gefasst(max(0, platz.size.height))
                         .background { ende(sichtbar: platz.size.height) }
                 }
                 .coordinateSpace(name: "htSeite")
@@ -480,6 +496,14 @@ struct HTSeite<Inhalt: View, Fuss: View>: View {
                 .overlay(alignment: .top) { auslauf }
         }
         .background(grund)
+    }
+
+    @ViewBuilder private func gefasst(_ hoehe: CGFloat) -> some View {
+        if fuellt {
+            Fuellend(hoehe: hoehe) { inhalt }
+        } else {
+            inhalt.frame(maxWidth: .infinity, minHeight: hoehe, alignment: .topLeading)
+        }
     }
 
     private struct Sicht: Equatable {

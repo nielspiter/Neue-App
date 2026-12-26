@@ -150,6 +150,8 @@ private struct NamenWort: View {
     let text: String
     let seite: Alignment
     var leise = false
+    @Environment(\.htPlatz) private var platz
+    @ScaledMetric(relativeTo: .body) private var faktor: CGFloat = 1
 
     var body: some View {
         Text(text.unterRoehre)
@@ -158,7 +160,14 @@ private struct NamenWort: View {
             .lineLimit(2)
             .truncationMode(.tail)
             .multilineTextAlignment(seite == .leading ? .leading : (seite == .trailing ? .trailing : .center))
+            .layoutValue(key: WortBreite.self, value: HTMessung.laengstesWort(text.unterRoehre, punkt: schrift.punkt, gewicht: .semibold) + 1)
     }
+
+    private var schrift: HTRolle.Schrift { HTRolle.name.schrift(platz, gross: false, faktor: faktor) }
+}
+
+private struct WortBreite: LayoutValueKey {
+    static let defaultValue: CGFloat = 0
 }
 
 /// Unter der Röhre: links das iPhone, rechts das Ziel mit festem Platz für den Pfeil, dazwischen das WLAN, wenn es geht in der Mitte.
@@ -175,10 +184,15 @@ struct NamenReihe: Layout {
 
     /// Mitte des WLAN-Namens: unter der Mitte der Röhre. Rückte er dort bis auf weniger als `eng` an einen Nachbarn, steht er mitten im
     /// freien Platz zwischen beiden.
-    static let eng: CGFloat = 20
+    static let eng: CGFloat = 32
     static func ortMitte(breite: CGFloat, links: CGFloat, rechts: CGFloat, weite: CGFloat) -> CGFloat {
         let luft = min(breite / 2 - weite / 2 - (links - abstand), rechts + abstand - breite / 2 - weite / 2)
         return luft >= eng ? breite / 2 : (links + rechts) / 2
+    }
+
+    /// Platz für das Ziel ohne den Pfeil: 45 % der Breite, für ein langes erstes Wort bis zur Hälfte. „Ferienwohnung“ bricht nicht im Wort.
+    static func zielPlatz(breite: CGFloat, pfeil: CGFloat, wort: CGFloat) -> CGFloat {
+        (max(breite * 0.45 - pfeil, min(wort, breite * 0.5 - pfeil))).rounded(.down)
     }
 
     private struct Lage {
@@ -196,7 +210,7 @@ struct NamenReihe: Layout {
         guard teile.count >= 3 else { return l }
         l.pfeil = teile.count > 3 ? Self.pfeil : 0
         l.telefon = teile[0].sizeThatFits(ProposedViewSize(width: breite * 0.4, height: nil))
-        l.platzZiel = (breite * 0.4).rounded(.down) - l.pfeil
+        l.platzZiel = Self.zielPlatz(breite: breite, pfeil: l.pfeil, wort: teile[2][WortBreite.self])
         l.ziel = teile[2].sizeThatFits(ProposedViewSize(width: l.platzZiel, height: nil))
         let links = l.telefon.width + Self.abstand, rechts = breite - l.pfeil - l.ziel.width - Self.abstand
         let eine = teile[1].sizeThatFits(ProposedViewSize(width: nil, height: nil)).width
@@ -690,9 +704,10 @@ struct TunnelBild: View, Animatable {
         }
     }
 
-    /// Mitte des Punkts `i` vor der Kante; der letzte bleibt frei von der linken Öffnung.
+    /// Mitte des Punkts `i` vor der Kante; ist es eng, rücken sie zusammen, damit der letzte frei von der linken Öffnung bleibt.
     static func stauPunkt(_ i: Int, _ m: TunnelMasse, loch: CGFloat) -> CGFloat {
-        loch - m.halbeLuecke - 10 - CGFloat(i) * (m.punkt * 2 + 3)
+        let erster = loch - m.halbeLuecke - 12, letzter = m.links + m.halbBreit + 3 + m.punkt
+        return erster - CGFloat(i) * min(m.punkt * 2 + 7, (erster - letzter) / 2)
     }
 
     /// Drei Punkte in Tinte stehen vor der Kante, keiner kommt hinaus.

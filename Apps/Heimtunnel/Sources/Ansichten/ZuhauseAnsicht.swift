@@ -102,7 +102,7 @@ struct ZuhauseAnsicht: View {
     private func istNutzbar(_ home: HomeTunnel) -> Bool { plus.freischaltung.nutzbar(daten.zuhause).contains(home) }
 
     /// Das Haus ist der Blickfang der Seite; bei sehr großer Schrift geht der Text vor.
-    private var hausGroesse: CGFloat { gross || platz.schmal ? 64 : (platz.klein ? 80 : 104) }
+    private var hausGroesse: CGFloat { platz.schmal ? 44 : (gross ? 64 : (platz.klein ? 80 : 104)) }
 
     // MARK: Standard-Ziel
 

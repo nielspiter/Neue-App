@@ -247,13 +247,13 @@ struct EinrichtenAnsicht: View {
         VStack(alignment: .leading, spacing: 0) {
             begriff(T("setup.term.address"), T("setup.src.address"), haken(["adresse"]))
             begriff(T("setup.term.account") + " · " + T("setup.access.password"), T("setup.src.user"), haken(["konto"]))
-            begriff(T("setup.access.secret"), T("setup.src.vpn"), haken(["schluessel"]))
+            begriff(T(platz.schmal ? "setup.term.secret" : "setup.access.secret"), T("setup.src.vpn"), haken(["schluessel"]))
         }
     }
 
     private func begriff(_ wort: String, _ ort: String, _ fertig: Binding<Bool>) -> some View {
         Button { fertig.wrappedValue.toggle() } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: platz.schmal ? 6 : 10) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(wort.fest).ht(.begriff, fertig.wrappedValue ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
                     if !fertig.wrappedValue { Text(ort.fest).ht(.zusatz, HTStyle.Farbe.leise) }
@@ -263,6 +263,7 @@ struct EinrichtenAnsicht: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 HakenKreis(an: fertig.wrappedValue, zu: .begriff)
             }
+            .padding(.vertical, platz.schmal ? 0 : 4)
             .frame(minHeight: HTStyle.Mass.minZiel)
             .contentShape(Rectangle())
         }
@@ -759,7 +760,7 @@ private struct NummerSchritt<Zusatz: View>: View {
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             HakenKreis(an: an, zu: .satz)
-                .padding(.leading, 10)
+                .padding(.leading, platz.schmal ? 6 : 10)
         }
         .padding(.vertical, platz.schmal ? 7 : (platz.klein || schrift.isAccessibilitySize ? 9 : 13))
         .frame(minHeight: HTStyle.Mass.minZiel)
@@ -777,7 +778,7 @@ private struct HakenKreis: View {
     @ScaledMetric(relativeTo: .body) private var faktor: CGFloat = 1
 
     var body: some View {
-        let gross = schrift.isAccessibilitySize, seite: CGFloat = gross ? 32 : 24
+        let gross = schrift.isAccessibilitySize, seite: CGFloat = gross ? 32 : (platz.schmal ? 22 : 24)
         let kappe = zu.schrift(platz, gross: gross, faktor: faktor).halbeKappe
         ZStack {
             Circle().fill(an ? HTStyle.Farbe.text : Color.clear)

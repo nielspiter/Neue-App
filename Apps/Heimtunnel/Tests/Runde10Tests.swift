@@ -87,6 +87,21 @@ final class Runde10Tests: XCTestCase {
         XCTAssertEqual(weg.replacingOccurrences(of: "\u{2060}", with: ""), "Café Hawelka →\u{00A0}FRITZ!Box Wien")
     }
 
+    /// „Ferienwohnung“ passt auch auf 320 Breite in eine Zeile, und die Zeitwahl der Pause nennt keine leeren Minuten.
+    func testLangesWortUndRundeStunden() {
+        for breite in [280.0, 335, 362] as [CGFloat] {
+            let schrift = HTRolle.name.schrift(HTPlatz(klein: breite < 340, schmal: breite < 300), gross: false, faktor: 1)
+            let wort = HTMessung.laengstesWort("Ferienwohnung Attersee Südufer", punkt: schrift.punkt, gewicht: .semibold) + 1
+            XCTAssertGreaterThanOrEqual(NamenReihe.zielPlatz(breite: breite, pfeil: 12, wort: wort), wort.rounded(.down), "\(breite)")
+            XCTAssertLessThanOrEqual(NamenReihe.zielPlatz(breite: breite, pfeil: 12, wort: 500), breite / 2)
+        }
+        for dauer in AutoPause.wahl.dropFirst() {
+            XCTAssertEqual(dauer.dauerText.filter(\.isNumber), String(Int(dauer / 3_600)))
+        }
+        XCTAssertEqual(TimeInterval(80 * 60).dauerText.filter(\.isNumber), "120", "1 Stunde und 20 Minuten")
+        XCTAssertEqual(TimeInterval(30).dauerText.filter(\.isNumber), "1", "mindestens eine Minute")
+    }
+
     /// Kein Stück ragt über den Umriss, auch nicht kurz vor Mitternacht; jedes ist gut zu sehen.
     func testMarkenBleibenInDerRoehre() {
         for breite in [280.0, 335, 362, 400] as [CGFloat] {
