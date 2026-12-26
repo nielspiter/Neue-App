@@ -149,15 +149,15 @@ struct CheckInResultView: View {
 
     private func page(height: CGFloat) -> some View {
         ScrollView {
-            if typeSize.isAccessibilitySize { largePage(height: height) } else { normalPage(height: height) }
+            if typeSize.isAccessibilitySize { largePage } else { normalPage(height: height) }
         }
         .scrollDismissesKeyboard(.interactively)
         .coversStatusBar()
     }
 
     /// Größte Schrift: Statt eines angeschnittenen Rests steht die ganze Figur unter den Werten.
-    private func largePage(height: CGFloat) -> some View {
-        FoldStack(fold: height - 9, spacing: 0) {
+    private var largePage: some View {
+        FoldStack(spacing: 0) {
             headline(story)
             photoTile.foldGap(16)
             if showsPhoto { photos.padding(.horizontal, -FormLayout.margin).foldGap(16) }
@@ -413,10 +413,14 @@ struct CheckInResultView: View {
         return value + Text(" " + change.word(.waist)).foregroundColor(Ink.sub)
     }
 
-    /// „19–23 % → 16–20 %“. Den alten Wert nennt die App nur, wenn beide Fotos gleich aufgenommen sind.
+    /// „19–23 % → 16–20 %“. Den alten Wert nennt die App nur, wenn beide Fotos gleich aufgenommen sind und der Unterschied
+    /// größer ist als die Schwankung, sonst „16–20 %, etwa gleich“.
     private func bodyFat(_ story: LineStory?) -> Text {
         let now = Text(analysis.bodyFat.text).fontWeight(.semibold)
         guard story?.comparison?.isComparable == true, let start, start.bfHigh > 0 else { return now }
+        guard BodyFatChange.step(before: start.bodyFat, after: analysis.bodyFat) != 0 else {
+            return now + Text(", " + T("bfchange.same")).foregroundColor(Ink.sub)
+        }
         return Text(start.bodyFat.text + " → ").foregroundColor(Ink.sub) + now
     }
 

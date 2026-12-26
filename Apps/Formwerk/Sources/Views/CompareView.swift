@@ -43,7 +43,7 @@ struct CompareView: View {
 
     var body: some View {
         GeometryReader { geo in
-            FormPage(title: nil, fold: geo.size.height) {
+            FormPage(title: nil, fold: isLarge ? nil : geo.size.height) {
                 if let ends {
                     comparison(ends.before, ends.after, height: geo.size.height)
                 } else {
@@ -103,7 +103,7 @@ struct CompareView: View {
                 viewer(before, after, height: height)
                 if mode != .line, ScreenshotSupport.showsExamples { ExampleNote(isMeasured: !hideNumbers) }
             }
-            if mode == .line { ExampleValuesNote() }
+            if mode == .line, ScreenshotSupport.showsExamples { ExampleValuesNote().frame(maxWidth: .infinity) }
             // Wählbar ist jedes Foto; auf der Zeitleiste stecken die Menüs in den beiden Daten.
             if !hasTimeline || isLarge { pickers(before, after) }
             if mode == .line { notes(measured) }
@@ -529,7 +529,7 @@ struct LineTimeline<DateLabel: View>: View {
         return ShoulderLoupe(first: entries[0].points, newest: line, sides: sides, place: place, center: center, diameter: diameter)
     }
 
-    /// Gestrichelte Maßlinie quer durch den Körper, der Wert in der Mitte.
+    /// Gestrichelte Maßlinie quer durch den Körper, der Wert in der Mitte. Groß steht nur die Schulter.
     @ViewBuilder
     private func measure(_ points: [CGPoint], _ part: LineGap.Part, at height: Double, _ change: OutlineComparison.Change,
                          _ title: String, _ place: FigurePlace) -> some View {
@@ -550,7 +550,7 @@ struct LineTimeline<DateLabel: View>: View {
             .accessibilityHidden(true)
             VStack(spacing: 0) {
                 Text(title).font(.subheadline).foregroundStyle(Ink.sub)
-                Text(change.amount).font(.title2.weight(.semibold)).monospacedDigit().foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
+                Text(change.amount).font((part == .shoulders ? Font.title2 : .body).weight(.semibold)).monospacedDigit().foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
                 if !change.isSame { Text(change.word(part)).font(.footnote).foregroundStyle(Ink.sub) }
             }
             .lineLimit(1)
@@ -722,7 +722,8 @@ struct CheckInDetailView: View {
         if planStore.plan?.hideBodyFat != true {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("result.bodyFat")).font(.subheadline).foregroundStyle(Ink.sub)
-                BigFigure(checkIn.bodyFat.text, size: 40)
+                // Kein großer Wert über Körperfett: die Spanne steht in Textgröße.
+                Text(checkIn.bodyFat.text).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
                 BodyFatScale(range: checkIn.bodyFat)
             }
         }

@@ -49,7 +49,7 @@ struct HomeView: View {
         return GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if isLarge { largePage(story, height: geo.size.height) } else { page(story, size: geo.size) }
+                    if isLarge { largePage(story) } else { page(story, size: geo.size) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, 24)
@@ -82,8 +82,8 @@ struct HomeView: View {
 
     /// Größte Schrift: ohne Figur, alles untereinander, Datum gleich unter dem Titel, beide Knöpfe rollen mit.
     /// Für die Figur ist hier kein Platz; ein angeschnittener Rest sagt nichts. Die Veränderung steht als Text da.
-    private func largePage(_ story: LineStory?, height: CGFloat) -> some View {
-        FoldStack(fold: height - 9, spacing: 20) {
+    private func largePage(_ story: LineStory?) -> some View {
+        FoldStack(spacing: 20) {
             header
             if let careText { CareNote(text: careText) }
             buttons.foldGap(16)
@@ -206,11 +206,11 @@ struct HomeView: View {
         return change
     }
 
-    /// Zahl und Wort: Die Richtung steht nicht nur in der Farbe.
+    /// Zahl und Wort: Die Richtung steht nicht nur in der Farbe. Groß steht nur die Schulter, nie die Taille.
     private func changeLabel(_ change: OutlineComparison.Change, _ part: LineGap.Part) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(partTitle(part)).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
-            Text(change.amount).font(.system(size: 44, weight: .semibold)).monospacedDigit().tracking(-1)
+            Text(change.amount).font(.system(size: part == .shoulders ? 44 : 20, weight: .semibold)).monospacedDigit().tracking(part == .shoulders ? -1 : 0)
                 .foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
             Text(change.word(part)).font(.subheadline).foregroundStyle(Ink.text)
         }

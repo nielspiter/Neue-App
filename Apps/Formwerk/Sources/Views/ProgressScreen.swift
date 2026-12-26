@@ -52,7 +52,7 @@ struct ProgressScreen: View {
         let lines = HistoryLines(checkIns)
         return NavigationStack {
             GeometryReader { geo in
-                FormPage(title: headline(lines), fold: geo.size.height) {
+                FormPage(title: headline(lines), fold: checkIns.isEmpty && !isLarge ? geo.size.height : nil) {
                     if checkIns.isEmpty, measures.isEmpty {
                         empty
                     } else {
@@ -167,7 +167,6 @@ struct ProgressScreen: View {
         if let caption, !shown.isEmpty {
             Text(caption).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true).foldGap(12)
         }
-        if ScreenshotSupport.showsExamples { ExampleValuesNote().foldGap(12) }
     }
 
     /// Foto, dessen Linie groß steht: das angetippte, sonst das neueste mit brauchbarer Linie.
@@ -189,12 +188,17 @@ struct ProgressScreen: View {
                 metricMenu
                 if current == .level { regionMenu }
                 Spacer(minLength: 8)
-                weekText.lineLimit(1)
+                VStack(alignment: .trailing, spacing: 2) {
+                    weekText
+                    ExampleValuesNote()
+                }
+                .lineLimit(1)
             }
             VStack(alignment: .leading, spacing: 8) {
                 metricMenu
                 if current == .level { regionMenu }
                 weekText
+                ExampleValuesNote()
             }
         }
     }

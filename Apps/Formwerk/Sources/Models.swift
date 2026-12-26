@@ -115,8 +115,11 @@ enum Trend {
 
 /// Körperfett-Veränderung in Worten statt „−3,0 %“.
 enum BodyFatChange {
-    /// „17–21 % → 16–20 %“: am Ergebnis und im Vergleich dieselbe Angabe.
-    static func spans(before: BodyFatRange, after: BodyFatRange) -> String { before.text + " → " + after.text }
+    /// „21–25 % → 16–20 %“: am Ergebnis und im Vergleich dieselbe Angabe. Liegt der Unterschied in der Schwankung, steht „etwa gleich“:
+    /// Zwei Spannen mit Pfeil sähen dort nach einer Veränderung aus, die ein Foto nicht belegt.
+    static func spans(before: BodyFatRange, after: BodyFatRange) -> String {
+        step(before: before, after: after) == 0 ? text(before: before, after: after) : before.text + " → " + after.text
+    }
 
     static func text(before: BodyFatRange, after: BodyFatRange) -> String {
         switch step(before: before, after: after) {

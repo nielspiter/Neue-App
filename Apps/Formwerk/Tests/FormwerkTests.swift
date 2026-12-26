@@ -115,6 +115,9 @@ final class FormwerkTests: XCTestCase {
         let a = BodyFatRange(low: 16, high: 20)
         XCTAssertEqual(BodyFatChange.text(before: a, after: BodyFatRange(low: 15, high: 20)), T("bfchange.same"))
         XCTAssertEqual(BodyFatChange.text(before: a, after: BodyFatRange(low: 13, high: 17)), T("bfchange.lower"))
+        // Innerhalb der Schwankung keine zwei Spannen mit Pfeil.
+        XCTAssertEqual(BodyFatChange.spans(before: BodyFatRange(low: 17, high: 21), after: BodyFatRange(low: 16, high: 20)), T("bfchange.same"))
+        XCTAssertTrue(BodyFatChange.spans(before: BodyFatRange(low: 21, high: 25), after: BodyFatRange(low: 16, high: 20)).contains("→"))
         XCTAssertEqual(BodyFatChange.text(before: a, after: BodyFatRange(low: 10, high: 14)), T("bfchange.muchLower"))
     }
 
