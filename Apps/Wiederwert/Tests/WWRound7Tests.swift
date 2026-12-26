@@ -193,6 +193,7 @@ final class WWRound7Tests: XCTestCase {
         let names = MissingNamesLine.text([.category, .brand, .size, .shipping, .location])
         XCTAssertTrue(names.contains(BoerseAssistant.fieldName(.size)) && names.hasSuffix("+ 2"), names)
         XCTAssertFalse(MissingNamesLine.text([.category, .brand]).contains("+"))
+        XCTAssertTrue(MissingNamesLine.text([.category, .brand, .size], most: 1).hasSuffix("+ 2"))
         XCTAssertTrue(MissingNamesLine.text([.category, .brand, .size, .location], all: true).contains(BoerseAssistant.fieldName(.location)))
     }
 

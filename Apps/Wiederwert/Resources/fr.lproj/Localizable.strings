@@ -1594,7 +1594,7 @@
 "show.sold.all" = "vendu au total";
 "show.sold.button" = "Vendu %@";
 "show.size.choose" = "Choisir la taille";
-"show.size.other" = "Autre";
+"show.size.other" = "Autre taille";
 "show.dims.title" = "Dimensions";
 "show.dims.add" = "Ajouter les dimensions";
 "show.works.title" = "Est-ce que ça marche ?";

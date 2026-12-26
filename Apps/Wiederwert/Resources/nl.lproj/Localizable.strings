@@ -1594,7 +1594,7 @@
 "show.sold.all" = "in totaal verkocht";
 "show.sold.button" = "Verkocht voor %@";
 "show.size.choose" = "Maat kiezen";
-"show.size.other" = "Andere";
+"show.size.other" = "Andere maat";
 "show.dims.title" = "Afmetingen";
 "show.dims.add" = "Afmetingen invullen";
 "show.works.title" = "Werkt het?";

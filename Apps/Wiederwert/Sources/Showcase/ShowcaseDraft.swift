@@ -161,7 +161,7 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
 
     private var photoRange: ClosedRange<CGFloat> {
         if portrait, !large { let height: CGFloat = PhoneSize.isShort ? 210 : 342; return height...height }
-        return (PhoneSize.isNarrow ? 150 : 190)...420
+        return (PhoneSize.isNarrow ? 150 : 190)...470
     }
 
     var body: some View {
@@ -197,7 +197,8 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
         .pageGround()
         .safeAreaInset(edge: .bottom, spacing: 0) { BottomArea(content: bottom) }
         .background { SwipeBack().accessibilityHidden(true) }
-        .toolbar(.hidden, for: .navigationBar)
+        // Auch die Menüleiste: Einmal erschien sie auf einem kleinen iPhone unter dem Hauptknopf (26.12.2026).
+        .toolbar(.hidden, for: .navigationBar, .tabBar)
         .navigationDestination(item: $route) { destination($0) }
         .fullScreenCover(isPresented: $enlarged) { OriginalPhotoSheet(photos: photos) }
         .alert(T("check.size"), isPresented: $typesSize) {
@@ -412,6 +413,8 @@ struct AnswerButton: View {
             }
             .padding(.horizontal, 20).padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 52)
+            // Mehrzeilig (sehr große Schrift) wächst der Knopf mit, statt unter seinen Text zu schrumpfen.
+            .fixedSize(horizontal: false, vertical: true)
             .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(style.chipBorder.color, lineWidth: 1))
             .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
@@ -464,6 +467,7 @@ struct MarketsRow: View {
                 arrow(shows)
             }
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
         } else {
             // Schmales iPhone oder viele Börsen: die Zahl statt der Namen.
             ViewThatFits(in: .horizontal) {
@@ -563,19 +567,21 @@ struct MarketChips: View {
 /// „Fehlt noch: Kategorie, Marke, Größe + 3“ in der Farbe offener Aufgaben, einmal je Teil; VoiceOver nennt alle.
 struct MissingNamesLine: View {
     let fields: [BoerseField]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// „Noch 6 Angaben“ über den Fragen, die eine nach der anderen kommen.
     static func count(_ count: Int) -> String { count == 1 ? T("missing.left.one") : T("missing.left.many", count) }
 
-    static func text(_ fields: [BoerseField], all: Bool = false) -> String {
+    static func text(_ fields: [BoerseField], all: Bool = false, most: Int = 3) -> String {
         let names = fields.map { BoerseAssistant.fieldName($0) }
-        let shown = all ? names : Array(names.prefix(3))
+        let shown = all ? names : Array(names.prefix(most))
         return T("show.missing.names", shown.joined(separator: ", ") + (names.count > shown.count ? " + \(names.count - shown.count)" : ""))
     }
 
     var body: some View {
         if !fields.isEmpty {
-            Text(Self.text(fields)).font(.subheadline.weight(.medium)).foregroundStyle(SurfaceStyle.current.accentText.color)
+            // Sehr große Schrift: ein Name und die Zahl der übrigen, sonst schiebt die Zeile alles aus dem Bild.
+            Text(Self.text(fields, most: typeSize.isAccessibilitySize ? 1 : 3)).font(.subheadline.weight(.medium)).foregroundStyle(SurfaceStyle.current.accentText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel(Self.text(fields, all: true))
                 .accessibilityIdentifier("missingNames")
