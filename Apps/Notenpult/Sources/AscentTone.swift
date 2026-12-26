@@ -26,10 +26,12 @@ enum AscentTone {
     /// Weicher Anschlag, der in gut einer Drittelsekunde verklingt.
     nonisolated static func wave(_ step: Int, rate: Int = 22_050) -> Data {
         let pitch = frequency(step)
-        return DemoSound.file((0..<rate * 2 / 5).map { frame in
+        return DemoSound.file((0..<rate * 2 / 5).map { frame -> Int16 in
             let time = Double(frame) / Double(rate)
-            let tone = sin(2 * Double.pi * pitch * time) + 0.25 * sin(4 * Double.pi * pitch * time)
-            return Int16(tone * min(1, time / 0.006) * exp(-time * 11) * 9_000)
+            let angle: Double = 2 * Double.pi * pitch * time
+            let tone: Double = sin(angle) + 0.25 * sin(2 * angle)
+            let loudness: Double = min(1, time / 0.006) * exp(-time * 11) * 9_000
+            return Int16(tone * loudness)
         }, rate: rate)
     }
 }

@@ -53,8 +53,9 @@ enum NoteRows {
         }
         // Alle Reihen etwa gleich groß; kurze füllen die Breite nur, solange sie nicht auffallen.
         let common = drafts.map { $0.scale * CGFloat($0.row.line.pitch) }.min() ?? least
-        return drafts.map { draft, scale in
-            let pitch = min(scale * CGFloat(draft.line.pitch), 1.1 * common, most)
+        return drafts.map { entry -> NoteRow in
+            let draft = entry.row, own: CGFloat = entry.scale * CGFloat(draft.line.pitch)
+            let pitch: CGFloat = min(own, 1.1 * common, most)
             return draft.row(imageWidth: pitch / CGFloat(draft.line.pitch), pitch: pitch)
         }
     }
@@ -71,9 +72,11 @@ enum NoteRows {
         func row(imageWidth: CGFloat, pitch: CGFloat) -> NoteRow {
             let ratio = Double(size.height / max(size.width, 1))
             let isStart = from <= line.left
-            let ink = line.reach(max(0, isStart ? from - 3 * line.pitch : from), to) ?? 0...1
-            let air = 0.3 * line.pitch / max(ratio, 0.001)
-            return NoteRow(picture: picture, pieces: pieces, range: max(0, ink.lowerBound - air)...min(1, ink.upperBound + air), isStart: isStart,
+            let first: Double = isStart ? max(0, from - 3 * line.pitch) : from
+            let ink: ClosedRange<Double> = line.reach(first, to) ?? 0...1
+            let air: Double = 0.3 * line.pitch / max(ratio, 0.001)
+            let top: Double = max(0, ink.lowerBound - air), bottom: Double = min(1, ink.upperBound + air)
+            return NoteRow(picture: picture, pieces: pieces, range: top...bottom, isStart: isStart,
                            image: CGSize(width: imageWidth, height: imageWidth * CGFloat(ratio)), pitch: pitch)
         }
     }
@@ -83,14 +86,16 @@ enum NoteRows {
         let edges = [line.left] + line.bars + [line.right]
         var out: [NoteRow.Piece] = []
         for (index, (from, to)) in zip(edges, edges.dropFirst()).enumerated() {
-            let count = Int(((to - from) / max(widest, 0.001) - 0.001).rounded(.up))
+            let share: Double = (to - from) / max(widest, 0.001)
+            let count = Int((share - 0.001).rounded(.up))
             var start = from
             if count > 1 {
                 let step = (to - from) / Double(count)
                 for part in 1..<count {
                     let wish = from + Double(part) * step
                     // Die leere Stelle, die dem gleichmäßigen Teilen am nächsten kommt.
-                    let near = line.free.filter { $0 > start + 0.3 * step && $0 < to - 0.3 * step && abs($0 - wish) < 0.35 * step }
+                    let first: Double = max(start + 0.3 * step, wish - 0.35 * step), last: Double = min(to - 0.3 * step, wish + 0.35 * step)
+                    let near = line.free.filter { $0 > first && $0 < last }
                     guard let cut = near.min(by: { abs($0 - wish) < abs($1 - wish) }) else { continue }
                     out.append(NoteRow.Piece(from: start, to: cut, bar: first + index))
                     start = cut

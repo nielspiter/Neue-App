@@ -30,7 +30,9 @@ struct PrintMap {
         for i in depth.indices {
             let around = Int(closed[i]), here = Int(map.pixels[i])
             // Am Papier daneben gemessen: Im Schatten ist auch der Druck schwächer.
-            if around > here { depth[i] = UInt8(min(255, 255 * (around - here) / max(around, 20))) }
+            guard around > here else { continue }
+            let part: Int = 255 * (around - here) / max(around, 20)
+            depth[i] = UInt8(min(255, part))
         }
         // Das Korn des Papiers liegt in der Mitte, der kräftigste Druck ganz oben; Linien sind viel blasser als Notenköpfe.
         let grain = GrayMap.level(depth, 0.5), ink = GrayMap.level(depth, 0.995)
@@ -167,7 +169,9 @@ struct PrintMap {
         let rows = band.top..<band.bottom
         guard let pitch = self.pitch(rows, band.span), let tops = self.tops(rows, band.span, pitch) else { return nil }
         let w = Double(width), left = Double(band.span.lowerBound), right = Double(band.span.upperBound + 1)
-        let inner = bars(band.span, tops, pitch).filter { $0 > left + 1.5 * pitch && $0 < right - 1.2 * pitch }
+        // Ganz am Anfang und am Ende steht kein innerer Taktstrich.
+        let first: Double = left + 1.5 * pitch, last: Double = right - 1.2 * pitch
+        let inner = bars(band.span, tops, pitch).filter { $0 > first && $0 < last }
         return StaffLine(pitch: pitch / w, left: left / w, right: right / w, bars: inner.map { $0 / w },
                          free: self.free(band.span, tops, pitch).map { $0 / w }, ink: self.ink(rows))
     }
@@ -182,14 +186,22 @@ struct PrintMap {
                 last = y
             }
         }
-        guard let best = (3..<200).max(by: { counts[$0] + counts[$0 + 1] < counts[$1] + counts[$1 + 1] }) else { return nil }
-        let sum = counts[best] + counts[best + 1]
+        // Zwei benachbarte Abstände zusammen: Der wahre liegt meist dazwischen.
+        var best = 0, sum = 0
+        for gap in 3..<200 {
+            let both: Int = counts[gap] + counts[gap + 1]
+            if both > sum {
+                best = gap
+                sum = both
+            }
+        }
         guard sum > 0 else { return nil }
         return Double(best) + Double(counts[best + 1]) / Double(sum)
     }
 
     /// Lage der obersten Linie jedes Systems der Zeile, auch wenn das Blatt etwas schief liegt. `nil` = nicht sicher zu finden.
     private func tops(_ rows: Range<Int>, _ span: ClosedRange<Int>, _ pitch: Double) -> [Slope]? {
+        let slack: Double = 0.22 * pitch + 0.6, thick: Double = 0.45 * pitch + 1
         var found: [(x: Int, tops: [Double])] = []
         for x in stride(from: span.lowerBound, through: span.upperBound, by: 3) {
             var middles: [Double] = []
@@ -199,23 +211,39 @@ struct PrintMap {
                     if start == nil { start = y }
                 } else if let from = start {
                     // Dickes ist keine Linie, sondern eine Note.
-                    if Double(y - from) <= 0.45 * pitch + 1 { middles.append(Double(from + y - 1) / 2) }
+                    if Double(y - from) <= thick { middles.append(Double(from + y - 1) / 2) }
                     start = nil
                 }
             }
             var tops: [Double] = [], i = 0
             while i + 4 < middles.count {
-                let isStaff = (0..<4).allSatisfy { abs(middles[i + $0 + 1] - middles[i + $0] - pitch) <= 0.22 * pitch + 0.6 }
+                var isStaff = true
+                for k in i..<(i + 4) {
+                    let gap: Double = middles[k + 1] - middles[k]
+                    if abs(gap - pitch) > slack { isStaff = false }
+                }
                 if isStaff { tops.append(middles[i]) }
                 i += isStaff ? 5 : 1
             }
             if !tops.isEmpty { found.append((x, tops)) }
         }
-        let counts = Dictionary(grouping: found) { $0.tops.count }.mapValues { $0.count }
-        guard let usual = counts.max(by: { ($0.value, $1.key) < ($1.value, $0.key) }), usual.value >= 12 else { return nil }
-        let clear = found.filter { $0.tops.count == usual.key }
-        let slopes = (0..<usual.key).compactMap { j in Self.fit(clear.map { (Double($0.x), $0.tops[j]) }) }
-        return slopes.count == usual.key ? slopes : nil
+        // Die häufigste Zahl von Systemen gilt für die ganze Zeile.
+        var usual = 0, clear: [(x: Int, tops: [Double])] = []
+        for count in Set(found.map { $0.tops.count }).sorted() {
+            let same = found.filter { $0.tops.count == count }
+            if same.count > clear.count {
+                usual = count
+                clear = same
+            }
+        }
+        guard clear.count >= 12 else { return nil }
+        var slopes: [Slope] = []
+        for j in 0..<usual {
+            let points = clear.map { entry -> (x: Double, y: Double) in (x: Double(entry.x), y: entry.tops[j]) }
+            guard let slope = Self.fit(points) else { return nil }
+            slopes.append(slope)
+        }
+        return slopes
     }
 
     private static func fit(_ all: [(x: Double, y: Double)]) -> Slope? {
@@ -224,7 +252,12 @@ struct PrintMap {
         for _ in 0..<4 {
             guard points.count >= 12 else { return nil }
             let n = Double(points.count)
-            let meanX = points.reduce(0) { $0 + $1.x } / n, meanY = points.reduce(0) { $0 + $1.y } / n
+            var sumX = 0.0, sumY = 0.0
+            for p in points {
+                sumX += p.x
+                sumY += p.y
+            }
+            let meanX = sumX / n, meanY = sumY / n
             var over = 0.0, under = 0.0
             for p in points {
                 over += (p.x - meanX) * (p.y - meanY)
@@ -233,9 +266,12 @@ struct PrintMap {
             guard under > 0 else { return nil }
             a = over / under
             b = meanY - a * meanX
-            let slope = a, shift = b
-            let error = points.reduce(0) { $0 + abs($1.y - slope * $1.x - shift) } / n
-            points = points.filter { abs($0.y - slope * $0.x - shift) <= max(1.2, 2 * error) }
+            let line = Slope(a: a, b: b)
+            func miss(_ p: (x: Double, y: Double)) -> Double { abs(p.y - line.a * p.x - line.b) }
+            var error = 0.0
+            for p in points { error += miss(p) }
+            let limit = max(1.2, 2 * error / n)
+            points = points.filter { miss($0) <= limit }
         }
         return Slope(a: a, b: b)
     }
@@ -277,10 +313,12 @@ struct PrintMap {
                 if index == tops.count - 1, (skip..<reach).contains(where: { isInk(to + 1 + $0, column(end)) }) { return false }
             }
             for space in 0..<4 {
-                let above = Int((start + (Double(space) + 0.25) * pitch).rounded(.up)), below = Int(start + (Double(space) + 0.75) * pitch)
-                let here = column(start + (Double(space) + 0.5) * pitch)
+                let first: Double = start + (Double(space) + 0.25) * pitch
+                let above = Int(first.rounded(.up)), below = Int(first + 0.5 * pitch)
+                let here = column(first + 0.25 * pitch)
                 guard above <= below else { continue }
-                if share((here - far)...(here - near), above...below) > 0.2 || share((here + near)...(here + far), above...below) > 0.2 { return false }
+                if share((here - far)...(here - near), above...below) > 0.2 { return false }
+                if share((here + near)...(here + far), above...below) > 0.2 { return false }
             }
         }
         return true
@@ -295,8 +333,11 @@ struct PrintMap {
         func isFree(_ x: Int) -> Bool {
             for (index, top) in tops.enumerated() {
                 let start = top.at(x)
-                for space in 0..<4 where !isEmpty(x, start + (Double(space) + 0.3) * pitch, start + (Double(space) + 0.7) * pitch) { return false }
-                let above = index == 0 ? start - 1.6 * pitch : tops[index - 1].at(x) + 4.3 * pitch
+                for space in 0..<4 {
+                    let first: Double = start + (Double(space) + 0.3) * pitch
+                    if !isEmpty(x, first, first + 0.4 * pitch) { return false }
+                }
+                let above: Double = index == 0 ? start - 1.6 * pitch : tops[index - 1].at(x) + 4.3 * pitch
                 if !isEmpty(x, above, start - 0.3 * pitch) { return false }
                 if index == tops.count - 1, !isEmpty(x, start + 4.3 * pitch, start + 5.6 * pitch) { return false }
             }
@@ -324,6 +365,11 @@ struct PrintMap {
                 bottoms[column] = y + 1
             }
         }
-        return (0..<count).map { bottoms[$0] < 0 ? nil : Double(tops[$0]) / Double(height)...Double(bottoms[$0]) / Double(height) }
+        let h = Double(height)
+        return (0..<count).map { column -> ClosedRange<Double>? in
+            guard bottoms[column] >= 0 else { return nil }
+            let top: Double = Double(tops[column]) / h, bottom: Double = Double(bottoms[column]) / h
+            return top...bottom
+        }
     }
 }

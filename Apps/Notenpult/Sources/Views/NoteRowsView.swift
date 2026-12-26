@@ -37,12 +37,15 @@ struct NoteRowsView: View {
         let heights = rows.map(\.height)
         let all = NoteRows.windows(heights, limit: limit)
         let windows = all.count > 1 ? NoteRows.windows(heights, limit: limit - Self.dots) : all
-        let index = position.map { NoteRows.window(ofBar: $0.bar, windows, rows) } ?? min(max(page, 0), max(0, windows.count - 1))
+        let turned: Int = min(max(page, 0), max(0, windows.count - 1))
+        let index: Int = position.map { NoteRows.window(ofBar: $0.bar, windows, rows) } ?? turned
         if windows.indices.contains(index) {
             let shown = windows[index]
             let used: CGFloat = heights[shown].reduce(0, +) + (windows.count > 1 ? Self.dots : 0)
             // Bleibt Platz, stehen die Reihen lockerer.
-            let gap = min(24, max(NoteRows.gap, (limit - used) / CGFloat(max(1, shown.count))))
+            let free: CGFloat = (limit - used) / CGFloat(max(1, shown.count))
+            let gap: CGFloat = min(24, max(NoteRows.gap, free))
+            let name: String = windows.count > 1 ? T("a11y.photo") + ", " + T("a11y.page", index + 1, windows.count) : T("a11y.photo")
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: gap) {
                     ForEach(shown, id: \.self) { row in
@@ -58,7 +61,7 @@ struct NoteRowsView: View {
             .onTapGesture { if let onTap { onTap() } else { turn(1, index, windows.count) } }
             .gesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { turn(step, index, windows.count) } })
             .accessibilityElement()
-            .accessibilityLabel(T("a11y.photo") + (windows.count > 1 ? ", " + T("a11y.page", index + 1, windows.count) : ""))
+            .accessibilityLabel(name)
             .accessibilityAddTraits(onTap == nil ? [] : .isButton)
             .accessibilityAdjustableAction { direction in turn(direction == .increment ? 1 : -1, index, windows.count) }
             .accessibilityIdentifier("notes")

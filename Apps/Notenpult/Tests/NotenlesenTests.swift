@@ -47,7 +47,8 @@ struct SheetSketch {
         let left: CGFloat = 90, step = (size.height - 200) / CGFloat(lines)
         let right = lastIsShort && line == lines - 1 ? size.width * 0.38 : size.width - 80
         let bars = lastIsShort && line == lines - 1 ? 1 : self.bars
-        let first = 130 + CGFloat(line) * step, height = CGFloat(staves - 1) * 10 * pitch + 4 * pitch
+        let first: CGFloat = 130 + CGFloat(line) * step
+        let height: CGFloat = CGFloat(staves - 1) * 10 * pitch + 4 * pitch
         for staff in 0..<staves {
             let top = first + CGFloat(staff) * 10 * pitch
             for i in 0..<5 { context.fill(CGRect(x: left, y: top + CGFloat(i) * pitch, width: right - left, height: 1.6)) }
@@ -55,8 +56,8 @@ struct SheetSketch {
             context.fill(CGRect(x: left + pitch, y: top - pitch, width: pitch * 0.4, height: 6 * pitch))
         }
         for bar in 0..<bars {
-            let from = left + 3 * pitch + (right - left - 3 * pitch) * CGFloat(bar) / CGFloat(bars)
-            let width = (right - left - 3 * pitch) / CGFloat(bars)
+            let width: CGFloat = (right - left - 3 * pitch) / CGFloat(bars)
+            let from: CGFloat = left + 3 * pitch + width * CGFloat(bar)
             context.fill(CGRect(x: from + width - 1, y: first, width: 2.4, height: height))
             for staff in 0..<staves { notes(from, width, first + CGFloat(staff) * 10 * pitch, seed: line * 7 + bar * 3 + staff, context) }
         }
@@ -66,15 +67,18 @@ struct SheetSketch {
     private func notes(_ from: CGFloat, _ width: CGFloat, _ top: CGFloat, seed: Int, _ context: UIGraphicsImageRendererContext) {
         let isBeamed = seed % 3 == 0
         for i in 0..<4 {
-            let x = from + width * (CGFloat(i) + 0.6) / 4.4, place = (seed * 5 + i * 3) % 9
-            let y = top + CGFloat(place) * pitch / 2, isUp = isBeamed || place > 4
+            let place = (seed * 5 + i * 3) % 9, isUp = isBeamed || place > 4
+            let x: CGFloat = from + width * (CGFloat(i) + 0.6) / 4.4
+            let y: CGFloat = top + CGFloat(place) * pitch / 2
             context.cgContext.fillEllipse(in: CGRect(x: x - 0.62 * pitch, y: y - 0.48 * pitch, width: 1.24 * pitch, height: 0.96 * pitch))
-            let end = isBeamed ? top - 2 * pitch : isUp ? y - 3.5 * pitch : y + 3.5 * pitch
-            let stem = isUp ? x + 0.5 * pitch : x - 0.6 * pitch
+            let free: CGFloat = isUp ? y - 3.5 * pitch : y + 3.5 * pitch
+            let end: CGFloat = isBeamed ? top - 2 * pitch : free
+            let stem: CGFloat = isUp ? x + 0.5 * pitch : x - 0.6 * pitch
             context.fill(CGRect(x: stem, y: min(y, end), width: 1.6, height: abs(end - y)))
         }
         if isBeamed {
-            let a = from + width * 0.6 / 4.4 + 0.5 * pitch, b = from + width * 3.6 / 4.4 + 0.5 * pitch
+            let a: CGFloat = from + width * 0.6 / 4.4 + 0.5 * pitch
+            let b: CGFloat = from + width * 3.6 / 4.4 + 0.5 * pitch
             context.fill(CGRect(x: a, y: top - 2 * pitch, width: b - a + 1.6, height: 0.5 * pitch))
         }
     }
@@ -115,7 +119,8 @@ final class SheetReadingTests: XCTestCase {
         for m in quer {
             for stretch in m.stretches([picture]) where !m.rolls(stretch, picture) {
                 let layout = StripLayout(image: picture.size, staves: picture.staves, range: stretch.range, width: m.size.width, margin: m.margin, limit: m.limit)
-                let share = layout.image.width * CGFloat(picture.staves.right - picture.staves.left) / (m.size.width - 2 * m.margin)
+                let span = CGFloat(picture.staves.right - picture.staves.left), room: CGFloat = m.size.width - 2 * m.margin
+                let share: CGFloat = layout.image.width * span / room
                 XCTAssertGreaterThanOrEqual(share, 0.8, name)
             }
         }

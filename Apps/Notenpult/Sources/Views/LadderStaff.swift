@@ -117,8 +117,9 @@ struct LadderGeometry {
     func foot(at place: CGFloat) -> CGPoint {
         let from = Int(place.rounded(.down)), share = place - place.rounded(.down)
         let a = foot(from), b = foot(from + 1)
-        let arc = share > 0 ? noteHeight * 0.55 * 4 * share * (1 - share) : 0
-        return CGPoint(x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share - arc)
+        let arc: CGFloat = noteHeight * 2.2 * share * (1 - share)
+        let x: CGFloat = a.x + (b.x - a.x) * share, y: CGFloat = a.y + (b.y - a.y) * share
+        return CGPoint(x: x, y: y - arc)
     }
 }
 
