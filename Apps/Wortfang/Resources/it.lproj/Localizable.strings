@@ -51,7 +51,7 @@
 "plan.step2.title" = "Un giro ogni giorno";
 "plan.step2.body" = "Le etichette rosse sono le parole che mancano oggi. Tu le completi.";
 "plan.step3.title" = "Finché non la sai";
-"plan.step3.body" = "Da 7 giorni di pausa l’etichetta diventa un anello. Un errore fa solo tornare prima la parola.";
+"plan.step3.body" = "Da 7 giorni di pausa sai la parola. Un errore fa solo tornare prima la parola.";
 "plan.start" = "Iniziamo";
 "today.streak" = "%d giorni di fila";
 "today.round.start" = "Inizia il giro";
@@ -359,6 +359,9 @@
 /* Foto und Zahl, Anrede der Bezahlseite (26.12.2026) */
 "photo.outside" = "+%d fuori";
 "catch.ai.short" = "Proposte dell’IA";
+"catch.ai.unsure" = "Proposte dell’IA, %d incerte";
+"catch.ai.unsure.one" = "Proposte dell’IA, %d incerta";
+"catch.ai.unsure.few" = "Proposte dell’IA, %d incerte";
 "paywall.note.sure" = "Ti avviseremo al giorno %d con una notifica, prima che la prova gratuita termini.";
 "paywall.note.ask" = "Se consenti le notifiche, ti avviseremo al giorno %d, prima che la prova gratuita termini.";
 "paywall.unavailable" = "Non è stato possibile caricare gli abbonamenti. Controlla la connessione a internet.";

@@ -27,12 +27,14 @@ struct MerkStapel: View {
     }
 
     private var spalten: some View {
-        VStack(spacing: 0) {
+        // Fünf Bilder aus möglichst verschiedenen Fotos, auf denen etwas zu sehen ist: nicht nur Himmel, nicht viermal derselbe Hund.
+        let vorne = Bildkontrast.vorne(stapel, ort: { store.scene(containing: $0.id)?.id }) { store.bild(word: $0) }
+        return VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 8) {
                 ForEach(stapel.indices, id: \.self) { index in
                     knopf(index) {
                         VStack(spacing: 0) {
-                            bild(index)
+                            bild(index, vorn: vorne[index])
                             Text("\(stapel[index].count)")
                                 .schrift(.zwischen)
                                 .monospacedDigit()
@@ -92,10 +94,8 @@ struct MerkStapel: View {
             .accessibilityLabel(TN("stair.days", Merktreppe.tage(stufe: index)) + ": " + TN("scene.words", zahl) + sitzt)
     }
 
-    private func bild(_ index: Int) -> some View {
+    private func bild(_ index: Int, vorn: WordCard?) -> some View {
         let woerter = stapel[index]
-        // Ein Bild, auf dem etwas zu sehen ist: nicht nur Himmel.
-        let vorn = Bildkontrast.vorn(woerter) { store.bild(word: $0) }
         return ZStack(alignment: .top) {
             if woerter.count > 2 {
                 RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Stil.rahmen).frame(width: 42, height: 20)

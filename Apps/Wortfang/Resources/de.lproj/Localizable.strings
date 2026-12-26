@@ -51,7 +51,7 @@
 "plan.step2.title" = "Jeden Tag eine Runde";
 "plan.step2.body" = "Rote Schilder sind die Wörter, die heute fehlen. Du ergänzt sie.";
 "plan.step3.title" = "Bis es sitzt";
-"plan.step3.body" = "Ab 7 Tagen Pause wird das Schild zum Ring. Ein Fehler holt das Wort nur früher zurück.";
+"plan.step3.body" = "Ab 7 Tagen Pause sitzt das Wort. Ein Fehler holt das Wort nur früher zurück.";
 "plan.start" = "Los geht's";
 "today.streak" = "%d Tage in Folge";
 "today.round.start" = "Runde starten";
@@ -359,6 +359,9 @@
 /* Foto und Zahl, Anrede der Bezahlseite (26.12.2026) */
 "photo.outside" = "+%d außerhalb";
 "catch.ai.short" = "Vorschläge der KI";
+"catch.ai.unsure" = "Vorschläge der KI, %d unsicher";
+"catch.ai.unsure.one" = "Vorschläge der KI, %d unsicher";
+"catch.ai.unsure.few" = "Vorschläge der KI, %d unsicher";
 "paywall.note.sure" = "Wir erinnern dich an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
 "paywall.note.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, bevor der Gratis-Test endet.";
 "paywall.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.";

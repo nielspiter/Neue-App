@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fotos“: die eigenen Fotos in ihrem Format, zwei Spalten, mit einem Punkt an jedem Ding (rot = fehlt heute, Ring = sitzt).
+/// „Fotos“: die eigenen Fotos in ihrem Format, zwei Spalten, mit einem Punkt an jedem Ding: weiß wie in der Einzelansicht, rot, was heute
+/// fehlt; daneben steht in Rot, wie viele das sind.
 /// Das Startpaket steht daneben, nach Anlass gegliedert. Die Suche findet Fotos und Wörter in beiden.
 struct ScenesView: View {
     @Environment(WortSpeicher.self) private var store
@@ -112,7 +113,7 @@ struct ScenesView: View {
         let fehlen = stand.fehlen(in: scene)
         return NavigationLink(value: scene.id) {
             VStack(alignment: .leading, spacing: 7) {
-                SzenenFoto(bild: store.bild(for: scene), schilder: Schild.aus(scene.words) { stand.zustand($0) }, punkt: 7.2, nurPunkte: true)
+                SzenenFoto(bild: store.bild(for: scene), schilder: Schild.aus(scene.words) { stand.fehlt.contains($0.id) ? .leer : .wort }, punkt: 7.2, nurPunkte: true)
                     .aspectRatio(seite(scene), contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: Stil.radiusFoto, style: .continuous))
                 ViewThatFits(in: .horizontal) {
@@ -201,7 +202,7 @@ struct SceneDetailView: View {
             if let bild = store.bild(for: scene) {
                 // Schild antippen: das Wort hören. Dieselben Wörter stehen mit Lautsprecher in der Liste darunter.
                 SzenenFoto(bild: bild, schilder: Schild.aus(scene.words) { _ in gross ? .punkt : .wort },
-                           ausschnitt: .alle, schrift: Schildschrift.groesse(schriftgroesse), aussen: .alle,
+                           ausschnitt: .alle, schrift: Schildschrift.groesse(schriftgroesse), frei: scene.freieStellen, aussen: .alle,
                            ohneDing: scene.words.filter { $0.lage == nil }.count, onTipp: { id in
                     guard let word = scene.words.first(where: { $0.id == id }) else { return }
                     Aussprache.shared.sprich(word.display, sprache: word.language)

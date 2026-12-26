@@ -51,7 +51,7 @@
 "plan.step2.title" = "Elke dag een ronde";
 "plan.step2.body" = "Rode labels zijn de woorden die vandaag ontbreken. Jij vult ze in.";
 "plan.step3.title" = "Tot het goed zit";
-"plan.step3.body" = "Vanaf 7 dagen pauze wordt het label een ring. Een fout haalt het woord alleen eerder terug.";
+"plan.step3.body" = "Vanaf 7 dagen pauze ken je het woord. Een fout haalt het woord alleen eerder terug.";
 "plan.start" = "Aan de slag";
 "today.streak" = "%d dagen op rij";
 "today.round.start" = "Start ronde";
@@ -359,6 +359,9 @@
 /* Foto und Zahl, Anrede der Bezahlseite (26.12.2026) */
 "photo.outside" = "+%d buiten beeld";
 "catch.ai.short" = "Voorstellen van de AI";
+"catch.ai.unsure" = "Voorstellen van de AI, %d onzeker";
+"catch.ai.unsure.one" = "Voorstellen van de AI, %d onzeker";
+"catch.ai.unsure.few" = "Voorstellen van de AI, %d onzeker";
 "paywall.note.sure" = "We herinneren je op dag %d met een melding voordat de gratis proefperiode afloopt.";
 "paywall.note.ask" = "Als je meldingen toestaat, herinneren we je op dag %d voordat de gratis proefperiode afloopt.";
 "paywall.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";

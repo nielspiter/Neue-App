@@ -51,7 +51,7 @@
 "plan.step2.title" = "Una ronda cada día";
 "plan.step2.body" = "Las etiquetas rojas son las palabras que faltan hoy. Tú las completas.";
 "plan.step3.title" = "Hasta dominarla";
-"plan.step3.body" = "Desde 7 días de pausa, la etiqueta se convierte en un anillo. Un error solo hace que la palabra vuelva antes.";
+"plan.step3.body" = "Desde 7 días de pausa, te sabes la palabra. Un error solo hace que la palabra vuelva antes.";
 "plan.start" = "Vamos";
 "today.streak" = "%d días seguidos";
 "today.round.start" = "Empezar ronda";
@@ -359,6 +359,9 @@
 /* Foto und Zahl, Anrede der Bezahlseite (26.12.2026) */
 "photo.outside" = "+%d fuera";
 "catch.ai.short" = "Sugerencias de la IA";
+"catch.ai.unsure" = "Sugerencias de la IA, %d dudosas";
+"catch.ai.unsure.one" = "Sugerencias de la IA, %d dudosa";
+"catch.ai.unsure.few" = "Sugerencias de la IA, %d dudosas";
 "paywall.note.sure" = "Te avisaremos el día %d con una notificación, antes de que termine la prueba gratuita.";
 "paywall.note.ask" = "Si permites las notificaciones, te avisaremos el día %d, antes de que termine la prueba gratuita.";
 "paywall.unavailable" = "No se pudieron cargar las suscripciones. Comprueba tu conexión a internet.";

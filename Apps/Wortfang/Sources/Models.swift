@@ -117,7 +117,9 @@ struct SceneEntry: Codable, Identifiable, Hashable {
     /// Stellen im Foto, auf denen kein Schild stehen soll: [x, y, Breite, Höhe] als Anteile. Bisher nur in Beispielfotos.
     var frei: [[Double]]?
 
-    var freieStellen: [CGRect] {
+    var freieStellen: [CGRect] { Self.flaechen(frei) }
+
+    static func flaechen(_ frei: [[Double]]?) -> [CGRect] {
         (frei ?? []).filter { $0.count == 4 }.map { CGRect(x: $0[0], y: $0[1], width: $0[2], height: $0[3]) }
     }
 

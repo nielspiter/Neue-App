@@ -1029,6 +1029,84 @@ final class WortfangTests: XCTestCase {
         XCTAssertFalse(plaetze.contains { Schilder.stoesst($0, sperre) })
     }
 
+    /// Fäden laufen genau gerade oder deutlich schräg, nie nur wenige Grad schief: Hund, Frühstück und Ergebnis.
+    func testLinesAreStraightOrClearlySlanted() throws {
+        let rahmen = CGSize(width: 402, height: 480)
+        for foto in try fotos("it") where ["hund", "fruehstueck", "kueche"].contains(foto.id) {
+            let feld = Bildfeld.feld(bild: foto.bild, rahmen: rahmen)
+            var dinge: [Schilder.Ding] = []
+            for word in foto.words {
+                let lage = try XCTUnwrap(word.lage)
+                guard let teil = Bildfeld.sicht(lage, word.umfang, in: feld, rahmen: rahmen) else { continue }
+                let mass = SzenenFoto.mass(word.display.gesetzt, extra: 0, schrift: 16)
+                dinge.append(Schilder.Ding(punkt: teil.punkt, groesse: teil.groesse, schild: mass, gefragt: false))
+            }
+            let plaetze = Schilder.anordnen(dinge, rahmen: rahmen)
+            for i in dinge.indices {
+                guard let platz = plaetze[i] else { continue }
+                let ende = Schilder.ansatz(dinge[i].punkt, platz)
+                XCTAssertFalse(Schilder.schief(dinge[i].punkt, ende), "\(foto.id) \(i)")
+            }
+        }
+        XCTAssertTrue(Schilder.schief(.zero, CGPoint(x: 100, y: 5)))
+        XCTAssertFalse(Schilder.schief(.zero, CGPoint(x: 100, y: 0)))
+        XCTAssertFalse(Schilder.schief(.zero, CGPoint(x: 100, y: 60)))
+    }
+
+    /// Runde und Abschluss: Das Schild am Halsband oder an der Nase liegt nicht auf dem Kopf.
+    func testNoLabelOnTheDogsHeadInTheCloseUp() throws {
+        let szene = try XCTUnwrap(BeispielSzenen.szene("hund"))
+        let bild = try XCTUnwrap(BeispielSzenen.foto(szene)).size
+        let kopf = try XCTUnwrap(szene.freieStellen.first)
+        let rahmen = CGSize(width: 402, height: 436)
+        for id in ["naso", "collare"] {
+            let wort = try XCTUnwrap(szene.woerter.first { $0.id == id })
+            let lage = CGPoint(x: wort.x, y: wort.y), umfang = CGSize(width: wort.w, height: wort.h)
+            let mass = SzenenFoto.mass("il " + id, extra: 0, schrift: 24)
+            let sicht = Schilder.nahsicht(bild: bild, rahmen: rahmen, lage: lage, umfang: umfang, nachbarn: [], schriften: [24],
+                                          gesperrt: szene.freieStellen) { _ in [mass] }
+            let teil = try XCTUnwrap(Bildfeld.sicht(lage, umfang, in: sicht.feld, rahmen: rahmen))
+            let ding = Schilder.Ding(punkt: teil.punkt, groesse: teil.groesse, schild: mass, gefragt: true)
+            let sperre = szene.freieStellen.map { Bildfeld.flaeche($0, in: sicht.feld) }
+            let platz = try XCTUnwrap(Schilder.anordnen([ding], rahmen: rahmen, sperre: sperre)[0], id)
+            XCTAssertFalse(Schilder.stoesst(platz, Bildfeld.flaeche(kopf, in: sicht.feld)), id)
+        }
+    }
+
+    /// Erster Tag: Von sechs Lücken tragen vier ein Schild, die übrigen behalten ihren roten Punkt; bekannte Wörter bleiben, wie sie sind.
+    func testAtMostFourRedLabels() {
+        let umfang = CGSize(width: 0.1, height: 0.1)
+        func schild(_ x: CGFloat, _ zustand: SchildZustand) -> Schild {
+            Schild(id: UUID(), text: "wort", lage: CGPoint(x: x, y: 0.5), umfang: umfang, zustand: zustand)
+        }
+        let sechs = [0.1, 0.15, 0.4, 0.45, 0.7, 0.9].map { schild($0, .leer) } + [schild(0.5, .wort)]
+        let teile = TodayView.hoechstensVier(sechs)
+        XCTAssertEqual(teile.count, 7)
+        XCTAssertEqual(teile.filter { $0.zustand == .leer && !$0.nurPunkt }.count, 4)
+        XCTAssertFalse(teile[6].nurPunkt)
+        XCTAssertFalse(TodayView.hoechstensVier(Array(sechs.prefix(4))).contains { $0.nurPunkt })
+    }
+
+    /// „Ich“: Die fünf Stapel zeigen fünf verschiedene Fotos.
+    func testStacksShowDifferentPhotos() throws {
+        var stapel: [[WordCard]] = Array(repeating: [], count: 5)
+        var orte: [UUID: UUID] = [:]
+        var bilder: [UUID: UIImage] = [:]
+        for szene in BeispielSzenen.alle {
+            let ort = UUID()
+            let bild = try XCTUnwrap(BeispielSzenen.foto(szene))
+            for wort in szene.woerter {
+                let karte = try XCTUnwrap(wort.karte(lernsprache: "it", muttersprache: "de", now: date(1)))
+                stapel[wort.stufe - 1].append(karte)
+                orte[karte.id] = ort
+                bilder[karte.id] = bild
+            }
+        }
+        let vorne = Bildkontrast.vorne(stapel, ort: { orte[$0.id] }) { bilder[$0.id] }
+        XCTAssertEqual(vorne.compactMap { $0 }.count, 5)
+        XCTAssertEqual(Set(vorne.compactMap { $0 }.compactMap { orte[$0.id] }).count, 5)
+    }
+
     func testLabelsKeepBlockedAreasFree() throws {
         let rahmen = CGSize(width: 393, height: 398)
         let knopf = CGRect(x: 329, y: 58, width: 44, height: 44)

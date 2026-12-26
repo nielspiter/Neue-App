@@ -110,11 +110,11 @@ struct TodayView: View {
 
     private func foto(_ szene: SceneEntry, stand: Tagesstand) -> some View {
         let fehlen = stand.fehlen(in: szene)
-        // Jede Lücke trägt ihr rotes Schild, bekannte Wörter stehen weiß daneben.
+        // Jede Lücke trägt ihr rotes Schild (ab der fünften nur den roten Punkt), bekannte Wörter stehen weiß daneben.
         // Größte Schrift: nur die Lücken, sonst bliebe vom Foto nichts übrig.
         let gezeigte = szene.words.filter { !gross || stand.fehlt.contains($0.id) }
         let nachbarn = szene.nachbarn(ohne: Set(gezeigte.map(\.id)))
-        let teile = Schild.aus(gezeigte) { stand.fehlt.contains($0.id) ? .leer : .wort }
+        let teile = Self.hoechstensVier(Schild.aus(gezeigte) { stand.fehlt.contains($0.id) ? .leer : .wort })
         // Fehlende Wörter ohne Ding im Foto („morgen“) oder außerhalb des Ausschnitts zählt „+1 außerhalb“ mit: Bild und Zahl passen zusammen.
         let ohneDing = szene.words.filter { stand.fehlt.contains($0.id) && $0.lage == nil }.count
         let zahl = fehlen > 0 ? TN("scene.missing", fehlen) : TN("scene.words", szene.words.count)
@@ -125,6 +125,15 @@ struct TodayView: View {
         .onTapGesture { onOpenScene(szene) }
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onOpenScene(szene) }
+    }
+
+    /// Mehr als vier rote Schilder verdecken das Foto (erster Tag): Die übrigen Lücken behalten ihren roten Punkt.
+    nonisolated static func hoechstensVier(_ schilder: [Schild]) -> [Schild] {
+        let luecken = schilder.indices.filter { schilder[$0].zustand == .leer }
+        let gewaehlt = Schilder.auswahl(luecken.map { schilder[$0].lage }, hoechstens: 4)
+        var teile = schilder
+        for (stelle, index) in luecken.enumerated() where !gewaehlt.contains(stelle) { teile[index].nurPunkt = true }
+        return teile
     }
 
     /// Leeres Schild: Runde. Wort: anhören.

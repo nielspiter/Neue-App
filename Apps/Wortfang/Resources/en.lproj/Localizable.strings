@@ -51,7 +51,7 @@
 "plan.step2.title" = "One round every day";
 "plan.step2.body" = "Red labels are the words missing today. You fill them in.";
 "plan.step3.title" = "Until you know it";
-"plan.step3.body" = "From a 7-day break on, the label turns into a ring. A mistake only brings the word back sooner.";
+"plan.step3.body" = "From a 7-day break on, you know the word. A mistake only brings the word back sooner.";
 "plan.start" = "Let's go";
 "today.streak" = "%d days in a row";
 "today.round.start" = "Start round";
@@ -359,6 +359,9 @@
 /* Foto und Zahl, Anrede der Bezahlseite (26.12.2026) */
 "photo.outside" = "+%d outside";
 "catch.ai.short" = "Suggestions from the AI";
+"catch.ai.unsure" = "Suggestions from the AI, %d unsure";
+"catch.ai.unsure.one" = "Suggestions from the AI, %d unsure";
+"catch.ai.unsure.few" = "Suggestions from the AI, %d unsure";
 "paywall.note.sure" = "We will remind you on day %d with a notification before the free trial ends.";
 "paywall.note.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
 "paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";

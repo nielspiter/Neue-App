@@ -127,7 +127,7 @@ struct PictolexPaywall: View {
         // In der Ecke über dem dunklen Rand des Fotos: So liegt der Knopf auf keinem Glas. Das Foto beginnt mit seiner Oberkante.
         let knopf = CGRect(x: breite - Stil.rand - 44, y: 14, width: 44, height: 44)
         return BeispielFoto(szene: "abendessen",
-                            zustand: ["candeliere": .wort, "bicchiere": .wort, "burro": .wort, "cucchiaio": .wort],
+                            zustand: ["candeliere": .wort, "bicchiere": .wort, "burro": .wort, "pomodoro": .wort],
                             ausschnitt: .mitte(CGPoint(x: 0.5, y: 0), zoom: 1), schrift: Schildschrift.groesse(schriftgroesse),
                             sperre: [knopf, CGRect(x: 0, y: 0, width: breite, height: oben)])
             .overlay(alignment: .topTrailing) {
@@ -197,16 +197,15 @@ struct PictolexPaywall: View {
             Haptics.tick()
             gewaehlt = angebot.id
         } label: {
-            HStack(alignment: gross ? .top : .center, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
                 Circle()
                     .strokeBorder(an ? Stil.tinte : Stil.rahmen, lineWidth: an ? 7 : 1.5)
                     .frame(width: 24, height: 24)
-                    .padding(.top, gross ? 10 : 0)
                 if gross {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).schrift(.textStark).foregroundStyle(Stil.tinte)
                         Text(angebot.preis).schrift(.textStark).foregroundStyle(Stil.tinte)
-                        ForEach(zusatz(angebot, gewaehlt: an), id: \.self) { text in
+                        ForEach(zusatz(angebot), id: \.self) { text in
                             Text(text).schrift(.notiz).foregroundStyle(Stil.leise)
                                 .lineLimit(1).minimumScaleFactor(0.7)
                         }
@@ -245,11 +244,9 @@ struct PictolexPaywall: View {
         angebot.jeMonat.map { T("paywall.perMonth", $0) } ?? T("paywall.monthly")
     }
 
-    /// Größte Schrift: beim Monatsabo die Gratis-Tage, beim Jahresabo der Preis je Monat. Die Gratis-Tage des gewählten
-    /// Jahresabos nennt schon der Knopf direkt darunter.
-    private func zusatz(_ angebot: Angebot, gewaehlt: Bool) -> [String] {
-        guard angebot.jeMonat != nil else { return [testText(angebot)] }
-        return gewaehlt ? [nebenText(angebot)] : [nebenText(angebot), testText(angebot)]
+    /// Größte Schrift: die Gratis-Tage bei jedem Abo, beim Jahresabo dazu der Preis je Monat.
+    private func zusatz(_ angebot: Angebot) -> [String] {
+        angebot.jeMonat == nil ? [testText(angebot)] : [testText(angebot), nebenText(angebot)]
     }
 
     @ViewBuilder

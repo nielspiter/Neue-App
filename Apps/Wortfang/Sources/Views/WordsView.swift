@@ -221,7 +221,7 @@ struct WortEintrag: View {
         VStack(alignment: .leading, spacing: 0) {
             if let lage = word.lage, let bild = store.bild(word: word) {
                 SzenenFoto(bild: bild, schilder: Schild.aus([word]) { _ in .wort }, ausschnitt: .ding(lage, word.umfang),
-                           schrift: schriftgroesse.isAccessibilitySize ? 24 : 18, nachbarn: store.nachbarn(word: word),
+                           schrift: schriftgroesse.isAccessibilitySize ? 24 : 18, frei: store.frei(word: word), nachbarn: store.nachbarn(word: word),
                            ansage: word.display.gesetzt)
                     .frame(height: 176)
                     .clipShape(RoundedRectangle(cornerRadius: Stil.radiusFoto, style: .continuous))

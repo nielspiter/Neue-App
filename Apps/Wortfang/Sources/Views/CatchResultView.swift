@@ -99,8 +99,10 @@ struct CatchResultView: View {
                 if words.isEmpty { onDone(nil) } else { fragtNach = true }
             }
             if gross {
-                // Größte Schrift: hier nur kurz, ganz unter dem gezeigten Wort; sonst bliebe für Foto und Frage kein Platz.
-                Text(T("catch.ai.short")).schrift(.notiz).foregroundStyle(Stil.leise)
+                // Größte Schrift: hier in einer Zeile, ganz unter dem gezeigten Wort; sonst bliebe für Foto und Frage kein Platz.
+                Text(unsicher > 0 ? TN("catch.ai.unsure", unsicher) : T("catch.ai.short")).schrift(.notiz).foregroundStyle(Stil.leise)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -117,16 +119,24 @@ struct CatchResultView: View {
     }
 
     private var foto: some View {
-        let teile = words.compactMap { word -> Schild? in
+        // Größte Schrift: nur das gezeigte und die unsicheren Wörter tragen ein Schild. Die übrigen stehen in der Liste; Punkte ohne Wort
+        // sagten nichts. Ihre Dinge bleiben trotzdem frei.
+        let gezeigte = words.filter { !gross || $0.id == gezeigt?.id || $0.brauchtPruefung(sprache: sprache) }
+        let nachbarn = words.filter { word in !gezeigte.contains { $0.id == word.id } }.compactMap { word -> CGRect? in
+            guard let lage = word.lage else { return nil }
+            let umfang = Dingmass.groesse(word.w, word.h)
+            return CGRect(x: lage.x - umfang.width / 2, y: lage.y - umfang.height / 2, width: umfang.width, height: umfang.height)
+        }
+        let ohneDing = words.filter { $0.lage == nil }.count
+        let teile = gezeigte.compactMap { word -> Schild? in
             guard let lage = word.lage else { return nil }
             let offen = word.brauchtPruefung(sprache: sprache)
-            // Größte Schrift: nur das gezeigte und die unsicheren Wörter tragen ein Schild.
-            let zustand: SchildZustand = offen ? .unsicher : (gross && word.id != gezeigt?.id ? .punkt : .wort)
+            let zustand: SchildZustand = offen ? .unsicher : .wort
             return Schild(id: word.id, text: word.display.gesetzt, lage: lage, umfang: Dingmass.groesse(word.w, word.h), zustand: zustand)
         }
         // Das Wort, nach dem gefragt wird, ist im Bild, auch wenn wenig Höhe bleibt; was nicht zu sehen ist, wird gezählt.
         return SzenenFoto(bild: image, schilder: teile, ausschnitt: .alle, schrift: Schildschrift.groesse(schriftgroesse),
-                          aussen: .alle, ohneDing: words.count - teile.count, ansage: title, onTipp: { id in
+                          nachbarn: nachbarn, aussen: gross ? .keine : .alle, ohneDing: ohneDing, ansage: title, onTipp: { id in
             fokus = id
             if let word = words.first(where: { $0.id == id }) { Aussprache.shared.sprich(word.display, sprache: sprache) }
         })

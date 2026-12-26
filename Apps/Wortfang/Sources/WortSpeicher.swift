@@ -110,6 +110,9 @@ final class WortSpeicher {
     /// Bild der Szene, aus der ein Wort stammt.
     func bild(word: WordCard) -> UIImage? { scene(containing: word.id).flatMap { bild(for: $0) } }
 
+    /// Stellen im Foto dieses Worts, die frei bleiben sollen (Gesicht).
+    func frei(word: WordCard) -> [CGRect] { scene(containing: word.id)?.freieStellen ?? [] }
+
     /// Andere benannte Dinge im Foto dieses Worts.
     func nachbarn(word: WordCard) -> [CGRect] { scene(containing: word.id)?.nachbarn(ohne: [word.id]) ?? [] }
 

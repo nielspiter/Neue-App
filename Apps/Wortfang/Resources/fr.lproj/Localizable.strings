@@ -51,7 +51,7 @@
 "plan.step2.title" = "Une session par jour";
 "plan.step2.body" = "Les étiquettes rouges sont les mots qui manquent aujourd’hui. À toi de les compléter.";
 "plan.step3.title" = "Jusqu’à ce qu’il soit acquis";
-"plan.step3.body" = "À partir de 7 jours de pause, l’étiquette devient un anneau. Une erreur fait seulement revenir le mot plus tôt.";
+"plan.step3.body" = "À partir de 7 jours de pause, tu connais le mot. Une erreur fait seulement revenir le mot plus tôt.";
 "plan.start" = "C'est parti";
 "today.streak" = "%d jours d'affilée";
 "today.round.start" = "Commencer la session";
@@ -359,6 +359,9 @@
 /* Foto und Zahl, Anrede der Bezahlseite (26.12.2026) */
 "photo.outside" = "+%d hors cadre";
 "catch.ai.short" = "Suggestions de l’IA";
+"catch.ai.unsure" = "Suggestions de l’IA, %d incertaines";
+"catch.ai.unsure.one" = "Suggestions de l’IA, %d incertaine";
+"catch.ai.unsure.few" = "Suggestions de l’IA, %d incertaines";
 "paywall.note.sure" = "Nous te le rappellerons au jour %d par notification, avant la fin de l’essai gratuit.";
 "paywall.note.ask" = "Si tu autorises les notifications, nous te le rappellerons au jour %d, avant la fin de l’essai gratuit.";
 "paywall.unavailable" = "Les abonnements n’ont pas pu être chargés. Vérifie ta connexion Internet.";

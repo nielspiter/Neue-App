@@ -38,7 +38,7 @@ struct PlanView: View {
                     Haarlinie()
                     schritt(.leer, T("plan.step2.title"), T("plan.step2.body"))
                     Haarlinie()
-                    schritt(.sitzt, T("plan.step3.title"), T("plan.step3.body"))
+                    schritt(.richtig, T("plan.step3.title"), T("plan.step3.body"))
                     Text(T("paywall.free")).schrift(.notiz).foregroundStyle(Stil.leise)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 6)
@@ -87,7 +87,7 @@ struct PlanView: View {
     }
 }
 
-/// Ein Schild ohne Foto, als Erklärung neben einem Satz: weiß mit Wort, rot und leer oder nur der Ring.
+/// Ein Schild ohne Foto, als Erklärung neben einem Satz: weiß mit Wort, rot und leer oder weiß mit Haken.
 struct SchildZeichen: View {
     let zustand: SchildZustand
     let wort: String
@@ -100,14 +100,17 @@ struct SchildZeichen: View {
                 form.fill(Stil.fehlt)
                     .frame(width: 64, height: 30)
                     .overlay(alignment: .bottom) { Capsule().fill(Color.white).frame(width: 42, height: 2).padding(.bottom, 8) }
-            case .sitzt:
-                Circle().strokeBorder(Stil.tinte, lineWidth: 2.5).frame(width: 18, height: 18)
             default:
-                Text(wort)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Stil.schildSchrift)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                HStack(spacing: 4) {
+                    Text(wort)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Stil.schildSchrift)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    if zustand == .richtig {
+                        Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Stil.schildHaken)
+                    }
+                }
                     .padding(.horizontal, 8)
                     .frame(minWidth: 64, minHeight: 30)
                     .background(form.fill(Color.white))
