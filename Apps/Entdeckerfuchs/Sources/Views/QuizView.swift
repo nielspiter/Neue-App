@@ -69,7 +69,7 @@ struct QuizView: View {
         let find = finds.first { $0.name == item.findName }
         return GeometryReader { proxy in
             // Auf kleinen iPhones wird die Kammer niedriger, damit alle drei Antworten zu sehen sind.
-            let room = min(262, max(140, proxy.size.height - 500))
+            let room = min(262, max(140, proxy.size.height - 526))
             VStack(spacing: 0) {
                 BurrowPage(header: { head }, content: {
                     VStack(spacing: 16) {
@@ -77,8 +77,18 @@ struct QuizView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             ask(item)
                             AnswerArea(options: item.options, correct: item.correct, language: item.language, pick: pick,
-                                       prize: find.map { StickerCache.image(for: $0) }) { choice in
+                                       prize: find.map { StickerCache.image(for: $0) }, onHold: { option in
+                                reader.speak([.init(item.options[option], language: item.language)])
+                            }) { choice in
                                 answer(item, choice: choice)
+                            }
+                            if pick == nil {
+                                Text(T("quiz.hold"))
+                                    .font(.fox(.footnote, .semibold))
+                                    .foregroundStyle(Color.foxInk)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity)
+                                    .multilineTextAlignment(.center)
                             }
                         }
                         .padding(.horizontal, 8)
@@ -238,6 +248,10 @@ struct AnswerArea: View {
     var inRoom = false
     /// Der Fund, um den es geht.
     var prize: UIImage?
+    /// Antwort länger gedrückt: nur vorlesen, nicht wählen.
+    var onHold: ((Int) -> Void)?
+    /// Eine Antwort wurde gerade vorgelesen: Das Loslassen danach wählt sie nicht.
+    @State private var held = false
     /// Wer das hier bekommt, liest die angetippte Antwort auch vor. Alle Antworten liest „Vorlesen“ neben der Frage.
     let onPick: (Int) -> Void
 
@@ -262,13 +276,13 @@ struct AnswerArea: View {
 
     private func button(_ index: Int, @ViewBuilder label: () -> some View) -> some View {
         Button {
-            guard pick == nil else { return }
+            guard pick == nil, !held else { return }
             if index == correct { Haptics.success() } else { Haptics.tap() }
             onPick(index)
         } label: {
             label()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(HoldButtonStyle(held: $held) { onHold?(index) })
         .accessibilityLabel(options[index])
         .accessibilityAddTraits(pick != nil && index == correct ? [.isSelected] : [])
     }
@@ -337,4 +351,30 @@ struct AnswerArea: View {
     }
 
     private func isFaded(_ index: Int) -> Bool { pick != nil && index != correct }
+}
+
+/// Kurz tippen wählt, länger drücken ruft `onHold`. Rollt das Kind die Seite, endet der Druck von selbst.
+private struct HoldButtonStyle: ButtonStyle {
+    @Binding var held: Bool
+    let onHold: () -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .task(id: configuration.isPressed) { await follow(configuration.isPressed) }
+    }
+
+    @MainActor
+    private func follow(_ pressed: Bool) async {
+        // Auch nach dem Loslassen kurz warten: Der Knopf meldet den Tipp erst danach.
+        try? await Task.sleep(nanoseconds: pressed ? 450_000_000 : 300_000_000)
+        guard !Task.isCancelled else { return }
+        if pressed {
+            held = true
+            Haptics.tick()
+            onHold()
+        } else if held {
+            held = false
+        }
+    }
 }

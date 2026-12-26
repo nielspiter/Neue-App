@@ -135,7 +135,7 @@ struct BurrowScene: View {
     let asleep: Bool
     let width: CGFloat
     let k: CGFloat
-    /// Sehr große Schrift: Für „Zuletzt gefunden“ in lesbarer Größe ist neben dem Fuchs kein Platz, dafür sind die Funde größer.
+    /// Sehr große Schrift: Überschrift in einer Zeile, darunter die Funde, soweit neben dem Fuchs Platz ist.
     var bigFinds = false
 
     private var hill: Hill { Hill(left: 142, top: 102, right: 128, peak: 0.618).scaled(k) }
@@ -167,27 +167,27 @@ struct BurrowScene: View {
     }
 
     private var chamberContent: some View {
-        let caption = !bigFinds || finds.isEmpty
-        return VStack(alignment: .leading, spacing: 8 * k) {
-            if caption {
-                Text(finds.isEmpty ? T("home.empty") : T("home.recent"))
-                    .font(.fox(.callout, .heavy))
-                    .foregroundStyle(Color.foxInk)
-                    .lineLimit(bigFinds ? 3 : 2)
-                    .minimumScaleFactor(0.6)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .padding(.leading, 6)
-                    .frame(maxWidth: .infinity, maxHeight: bigFinds ? 110 * k : 44 * k, alignment: .leading)
-            }
+        let oneLine = bigFinds && !finds.isEmpty
+        let captionHeight: CGFloat = oneLine ? 26 : (bigFinds ? 110 : 44) * k
+        let findHeight: CGFloat = bigFinds ? max(36, min(84, 130 * k - 30)) : 84 * k
+        return VStack(alignment: .leading, spacing: oneLine ? 4 : 8 * k) {
+            Text(finds.isEmpty ? T("home.empty") : T("home.recent"))
+                .font(.fox(.callout, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .lineLimit(oneLine ? 1 : bigFinds ? 3 : 2)
+                .minimumScaleFactor(oneLine ? 0.4 : 0.6)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.leading, 6)
+                .frame(maxWidth: .infinity, maxHeight: captionHeight, alignment: .leading)
             HStack(spacing: 6) {
                 ForEach(finds) { find in
-                    FindSticker(find: find, size: bigFinds ? min(72, 120 * k) : 66 * k, standing: true, tall: bigFinds ? min(84, 130 * k) : 84 * k)
+                    FindSticker(find: find, size: bigFinds ? min(72, 120 * k) : 66 * k, standing: true, tall: findHeight)
                         .accessibilityElement()
-                        .accessibilityLabel(caption ? find.name : T("home.recent") + ": " + find.name)
+                        .accessibilityLabel(find.name)
                 }
             }
             .padding(.bottom, DenFloor.height)
-            .overlay(alignment: .bottom) { if !finds.isEmpty { DenFloor() } }
+            .background(alignment: .bottom) { if !finds.isEmpty { DenFloor() } }
         }
         .frame(width: max(60, entrance - 62 * k - 12 - 34), height: 150 * k, alignment: .topLeading)
         .offset(x: 34, y: 232 * k)

@@ -13,7 +13,7 @@ Eltern** (Familien-App, nicht Apples Kinder-Kategorie, siehe „Offene Punkte“
 | Proxy-ID | `kids` (`proxy/src/recipes/kids.ts`) |
 | Abos | `entdeckerfuchs.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis), `entdeckerfuchs.premium.monthly` (3,99 €). **Kein Wochenabo.** |
 | Gratis | 3 Entdeckungen pro Tag, für immer (die App zählt selbst). Bau, Quiz, Vorlesen, Wochenbericht immer frei. Abgelehnte, unklare und wiederholte Fotos zählen nicht. |
-| Aufbau | Leiste mit drei Zielen (Start, Bau, Quiz), „Eltern“ mit Schloss oben rechts, eigene Begrüßung vor dem Fragebogen (`WelcomePage`), eigener Entdecken-Ablauf, eigene Bezahlseite hinter der Elternsperre, Elternbereich mit vier Unterseiten |
+| Aufbau | Leiste mit drei Zielen (Start, Bau, Quiz), „Eltern“ mit Schloss oben rechts, eigene Begrüßung (`WelcomePage`) und eigene Fragenseiten (`FoxQuestions`, Antworten im Speicher des Kerns), eigener Entdecken-Ablauf, eigene Bezahlseite hinter der Elternsperre, Elternbereich mit vier Unterseiten |
 | Farben | Eine Aktionsfarbe `#D9480F` (flach). Himmel `#EDF6FF`, Erde `#C9E6FF`, Kammern weiß, Gras nur als Kante; dunkel = Nacht (`Sources/Scenes.swift`). SF Rounded |
 | Bildmotiv | Der Fuchsbau im Querschnitt: oben die Wiese, darunter Kammern mit Gängen. Jedes Thema ist eine Kammer, der Fuchs winkt, sitzt, springt, schnüffelt, schaut heraus oder schläft (`Views/FoxView.swift`) |
 | Markenzeichen | Das iPhone schneidet den Fund aus (Apple Vision), alle mit demselben hauchdünnen Rand und einem Bodenschatten. Findet es kein sauberes, ganzes Motiv (`SubjectForm`): das Foto in einer runden Öffnung. Einzelheiten: `LEITBILD.md` |

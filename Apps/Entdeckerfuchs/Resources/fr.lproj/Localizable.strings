@@ -149,6 +149,7 @@
 "quiz.notQuite" = "Presque ! La réponse : %@";
 "quiz.whatIsThis" = "Comment ça s'appelle ?";
 "quiz.color" = "Quelle couleur vois-tu ?";
+"quiz.hold" = "Appui long : le renard lit une réponse.";
 "quiz.next" = "Question suivante";
 "quiz.finish" = "Compter les étoiles";
 "quiz.step" = "Question %d sur %d";

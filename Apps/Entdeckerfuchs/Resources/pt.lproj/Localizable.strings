@@ -149,6 +149,7 @@
 "quiz.notQuite" = "Quase! A resposta é: %@";
 "quiz.whatIsThis" = "Como se chama isto?";
 "quiz.color" = "Que cor vês?";
+"quiz.hold" = "Mantém premido: a raposa lê uma resposta.";
 "quiz.next" = "Próxima pergunta";
 "quiz.finish" = "Contar as estrelas";
 "quiz.step" = "Pergunta %d de %d";

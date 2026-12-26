@@ -136,16 +136,17 @@ struct FamilyPlanView: View {
     private func bigPage(fold: CGFloat) -> some View {
         FoldStack(fold: fold, spacing: 14) {
             VStack(spacing: 0) {
-                title(compact: false)
+                title(compact: true)
                 scene(big: true, k: 1)
             }
             plansRoom.padding(.horizontal, 12)
             Group {
-                freeLine
+                // Abbuchung direkt unter den Preisen, danach, was ohne Abo gratis bleibt.
                 ForEach(selected.map(fineParts) ?? [], id: \.self) { part in
                     // Nicht größer als die Überschrift: So stehen die Bedingungen möglichst schon beim Öffnen da.
                     fineText(part).dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 }
+                freeLine
             }
             .foregroundStyle(Color.foxInk)
             .padding(.horizontal, 42)
@@ -267,7 +268,7 @@ struct FamilyPlanView: View {
         } label: {
             Group {
                 if typeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 12) {
                             mark(active)
                             Text(offer.title).font(.fox(.headline, .heavy))
@@ -298,7 +299,7 @@ struct FamilyPlanView: View {
                 }
             }
             .foregroundStyle(Color.foxInk)
-            .padding(.vertical, 8)
+            .padding(.vertical, typeSize.isAccessibilitySize ? 4 : 8)
             .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -371,7 +372,7 @@ struct FamilyPlanView: View {
 
     /// Abbuchung, Verlängerung, Kündigung und Erinnerung, je Teil ein Absatz.
     private func fineParts(_ offer: Offer) -> [String] {
-        var parts = showsSamples ? [C("paywall.fine.sample")] : []
+        var parts: [String] = []
         if offer.trialDays > 0 {
             let first = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: .now) ?? .now
             parts.append(C("paywall.fine.trialDate", offer.trialDays, first.shown(.long), offer.price, offer.period))
@@ -379,6 +380,7 @@ struct FamilyPlanView: View {
             parts.append(C("paywall.fine.plain", offer.price, offer.period))
         }
         if let reminder = reminderText(offer) { parts.append(reminder) }
+        if showsSamples { parts.append(C("paywall.fine.sample")) }
         return parts
     }
 

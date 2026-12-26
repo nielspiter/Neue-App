@@ -149,6 +149,7 @@
 "quiz.notQuite" = "Prawie! Prawidłowo: %@";
 "quiz.whatIsThis" = "Jak to się nazywa?";
 "quiz.color" = "Jaki kolor widzisz?";
+"quiz.hold" = "Przytrzymaj: lis przeczyta jedną odpowiedź.";
 "quiz.next" = "Następne pytanie";
 "quiz.finish" = "Policz gwiazdki";
 "quiz.step" = "Pytanie %d z %d";

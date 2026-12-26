@@ -364,7 +364,7 @@ struct Room: View {
                             Spacer(minLength: 0)
                         }
                         .padding(.bottom, DenFloor.height)
-                        .overlay(alignment: .bottom) { DenFloor() }
+                        .background(alignment: .bottom) { DenFloor() }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

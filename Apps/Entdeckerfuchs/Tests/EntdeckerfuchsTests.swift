@@ -688,6 +688,18 @@ final class EntdeckerfuchsTests: XCTestCase {
         XCTAssertEqual(FoldStack.tops(heights: [245, 50], spacing: 10, fold: 250), [0, 274], "Im weichen Rand beginnt kein Block")
     }
 
+    /// Was nicht über die Knöpfe passt, liegt in einer zweiten Kammer; die erste schließt genau darüber.
+    func testRoomClosesAboveTheButtons() {
+        let plan = FoldRoomsLayout.plan(heights: [100, 100, 50], spacing: 10, fold: 290, top: 20, bottom: 20)
+        XCTAssertEqual(plan.tops, [20, 130, 330])
+        XCTAssertEqual(plan.firstHeight, 290)
+        XCTAssertEqual(plan.secondTop, 310)
+        XCTAssertEqual(plan.height, 400)
+        let whole = FoldRoomsLayout.plan(heights: [100, 100, 50], spacing: 10, fold: nil, top: 20, bottom: 20)
+        XCTAssertNil(whole.secondTop)
+        XCTAssertEqual(whole.height, 310)
+    }
+
     @MainActor
     func testWeekTitleKnowsOneAndNone() {
         XCTAssertEqual(ParentsView.weekTitle(0), T("parents.week.count.none"))

@@ -259,31 +259,94 @@ struct StickerImage: View {
     var body: some View {
         let night = scheme == .dark
         let edge = Color(uiColor: UIColor(rgb: 0x1B1F3B)).opacity(night ? 0 : 0.22)
+        let foot = grounded ? FindFoot.of(image) : .flat
         Image(uiImage: image)
             .resizable()
             .scaledToFit()
-            .background { if grounded { GroundShadow(night: night) } }
+            .background { if grounded { GroundShadow(foot: foot, night: night) } }
             .frame(minWidth: tall == nil ? size : nil, maxWidth: size, alignment: alignment)
             .frame(height: tall ?? size, alignment: alignment)
             .rotationEffect(.degrees(tilt))
+            // Ragt nur ein Bein bis ganz nach unten, sinkt der Fund ein Stück: Er steht auf dem Boden, statt zu schweben.
+            .offset(y: foot.lift * shownHeight * 0.7)
             .shadow(color: edge, radius: 1.5)
             .accessibilityHidden(true)
     }
+
+    /// Höhe des Motivs in seinem Feld.
+    private var shownHeight: CGFloat {
+        let wide = size / max(image.size.width, 1)
+        let high = (tall ?? size) / max(image.size.height, 1)
+        return image.size.height * min(wide, high)
+    }
 }
 
-/// Flacher Schatten am Fuß eines Fundes, so breit wie das Motiv selbst.
+/// Wo ein Fund den Boden berührt, als Anteil seines Bildes.
+struct FindFoot: Equatable {
+    /// Linker und rechter Rand der Standfläche, 0 bis 1.
+    var left: CGFloat
+    var right: CGFloat
+    /// So hoch liegt die Unterseite über dem tiefsten Punkt (z. B. einem Bein).
+    var lift: CGFloat
+
+    static let flat = FindFoot(left: 0.1, right: 0.9, lift: 0)
+    private static let grid = 64
+    private static let cache = NSCache<UIImage, Box>()
+
+    private final class Box {
+        let foot: FindFoot
+        init(_ foot: FindFoot) { self.foot = foot }
+    }
+
+    static func of(_ image: UIImage) -> FindFoot {
+        if let hit = cache.object(forKey: image) { return hit.foot }
+        let foot = measure(image) ?? .flat
+        cache.setObject(Box(foot), forKey: image)
+        return foot
+    }
+
+    /// Schaut in einem groben Raster nach, welche Spalten bis fast ganz unten reichen.
+    private static func measure(_ image: UIImage) -> FindFoot? {
+        guard let source = image.cgImage else { return nil }
+        let info = CGImageAlphaInfo.premultipliedLast.rawValue
+        guard let context = CGContext(data: nil, width: grid, height: grid, bitsPerComponent: 8, bytesPerRow: grid * 4,
+                                      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: info) else { return nil }
+        context.draw(source, in: CGRect(x: 0, y: 0, width: grid, height: grid))
+        guard let data = context.data else { return nil }
+        let bytes = data.assumingMemoryBound(to: UInt8.self)
+        var columns: [Int] = []
+        var gaps: [Int] = []
+        for x in 0..<grid {
+            // Die letzte Zeile im Speicher ist die unterste des Bildes.
+            for gap in 0..<6 where bytes[((grid - 1 - gap) * grid + x) * 4 + 3] > 100 {
+                columns.append(x)
+                gaps.append(gap)
+                break
+            }
+        }
+        guard let first = columns.first, let last = columns.last else { return nil }
+        let middle = gaps.sorted()[gaps.count / 2]
+        let cells = CGFloat(grid)
+        return FindFoot(left: CGFloat(first) / cells, right: CGFloat(last + 1) / cells, lift: CGFloat(middle) / cells)
+    }
+}
+
+/// Flacher Schatten unter der Standfläche, bei allen Funden gleich gezeichnet.
 private struct GroundShadow: View {
+    let foot: FindFoot
     let night: Bool
 
     var body: some View {
         GeometryReader { place in
-            let width = place.size.width * 0.86
-            let height = max(4, min(place.size.width, place.size.height) * 0.09)
+            let full = place.size.width
+            let width = max((foot.right - foot.left) * full * 1.1, full * 0.34)
+            let height = max(4, min(9, width * 0.12))
+            let base = place.size.height * (1 - foot.lift)
             Ellipse()
                 .fill(Color(uiColor: UIColor(rgb: night ? 0x05070F : 0x1B1F3B)).opacity(night ? 0.55 : 0.3))
                 .frame(width: width, height: height)
-                .blur(radius: height * 0.3)
-                .position(x: place.size.width / 2, y: place.size.height - height * 0.15)
+                .blur(radius: height * 0.22)
+                .position(x: full * (foot.left + foot.right) / 2, y: base - height * 0.15)
         }
     }
 }

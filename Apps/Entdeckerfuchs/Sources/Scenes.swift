@@ -89,9 +89,18 @@ struct DrawingRandom {
     }
 }
 
-/// Decke einer Kammer als Folge von Punkten, damit ein Gang weich in sie mündet.
-struct ChamberRoof {
-    private let points: [CGPoint]
+/// Maße einer Kammer. In jedem Verbindungspunkt laufen beide Bögen in dieselbe Richtung: Die Decke hat nirgends einen Knick.
+struct ChamberLine {
+    /// Größe der Rundungen.
+    let k: CGFloat
+    /// Linke Schulter, höchster Punkt der Decke, rechte Schulter.
+    let left: CGPoint
+    let middle: CGPoint
+    let right: CGPoint
+    /// Vom Verbindungspunkt zu den Griffen der Bögen.
+    let leftHandle: CGSize
+    let middleHandle: CGSize
+    let rightHandle: CGSize
 
     init(seed: Int, size: CGSize) {
         var random = DrawingRandom(seed)
@@ -99,14 +108,40 @@ struct ChamberRoof {
         var j: [CGFloat] = []
         for _ in 0..<7 { j.append((random.next() - 0.5) * wobble) }
         let w = size.width
+        // Niedrige Kammern brauchen kleinere Rundungen, sonst knicken die Seiten ein.
         let k = min(52, size.height * 0.36, w * 0.4)
+        let slope = max(-0.03, min(0.03, (j[5] - j[3]) * 0.004))
+        let reach = w * 0.17
+        self.k = k
+        left = CGPoint(x: k * 0.55, y: k * 0.32)
+        middle = CGPoint(x: w * 0.52, y: j[4] * 0.5)
+        right = CGPoint(x: w - k * 0.5, y: k * 0.38)
+        leftHandle = CGSize(width: k * 0.38, height: -k * 0.27)
+        middleHandle = CGSize(width: reach, height: slope * reach)
+        rightHandle = CGSize(width: k * 0.4, height: k * 0.3)
+    }
+
+    static func before(_ point: CGPoint, _ handle: CGSize) -> CGPoint {
+        CGPoint(x: point.x - handle.width, y: point.y - handle.height)
+    }
+
+    static func after(_ point: CGPoint, _ handle: CGSize) -> CGPoint {
+        CGPoint(x: point.x + handle.width, y: point.y + handle.height)
+    }
+}
+
+/// Decke einer Kammer als Folge von Punkten, damit ein Gang weich in sie mündet.
+struct ChamberRoof {
+    private let points: [CGPoint]
+
+    init(seed: Int, size: CGSize) {
         // Dieselben zwei Bögen wie in `ChamberShape`.
-        let start = CGPoint(x: k * 0.55, y: k * 0.32)
-        let middle = CGPoint(x: w * 0.52, y: j[4] * 0.8)
-        let end = CGPoint(x: w - k * 0.5, y: k * 0.38)
-        let left = Self.curve(start, CGPoint(x: k, y: j[2] * 0.5), CGPoint(x: w * 0.36, y: -3 + j[3] * 0.6), middle)
-        let right = Self.curve(middle, CGPoint(x: w * 0.7, y: 4 + j[5] * 0.6), CGPoint(x: w - k * 1.1, y: -2), end)
-        points = left + right
+        let line = ChamberLine(seed: seed, size: size)
+        let first = Self.curve(line.left, ChamberLine.after(line.left, line.leftHandle),
+                               ChamberLine.before(line.middle, line.middleHandle), line.middle)
+        let second = Self.curve(line.middle, ChamberLine.after(line.middle, line.middleHandle),
+                                ChamberLine.before(line.right, line.rightHandle), line.right)
+        points = first + second
     }
 
     var minX: CGFloat { points.first?.x ?? 0 }
@@ -159,6 +194,7 @@ struct RoomTunnelShape: Shape {
     private static let flare: CGFloat = 18
 
     func path(in rect: CGRect) -> Path {
+        guard rect.width > 1, rect.height > 1 else { return Path() }
         let roof = ChamberRoof(seed: seed, size: rect.size)
         let right = side(1, roof: roof, size: rect.size)
         var outline = side(-1, roof: roof, size: rect.size)
@@ -208,24 +244,26 @@ struct ChamberShape: Shape {
     var seed = 4
 
     func path(in rect: CGRect) -> Path {
-        var random = DrawingRandom(seed)
-        let wobble = min(14, rect.height * 0.09)
-        var j: [CGFloat] = []
-        for _ in 0..<7 { j.append((random.next() - 0.5) * wobble) }
-        let x = rect.minX, y = rect.minY, w = rect.width, h = rect.height
-        // Niedrige Kammern brauchen kleinere Rundungen, sonst knicken die Seiten ein.
-        let k = min(52, h * 0.36, w * 0.4)
-        func p(_ px: CGFloat, _ py: CGFloat) -> CGPoint { CGPoint(x: px, y: py) }
         var path = Path()
-        path.move(to: p(x + k, y + h))
-        path.addCurve(to: p(x, y + h - k), control1: p(x + k * 0.35, y + h), control2: p(x + j[0] * 0.3, y + h - k * 0.4))
-        path.addCurve(to: p(x + k * 0.55, y + k * 0.32), control1: p(x - 3 + j[1] * 0.4, y + h * 0.45), control2: p(x + 2, y + k * 0.7))
-        path.addCurve(to: p(x + w * 0.52, y + j[4] * 0.8), control1: p(x + k, y + j[2] * 0.5), control2: p(x + w * 0.36, y - 3 + j[3] * 0.6))
-        path.addCurve(to: p(x + w - k * 0.5, y + k * 0.38), control1: p(x + w * 0.7, y + 4 + j[5] * 0.6), control2: p(x + w - k * 1.1, y - 2))
-        path.addCurve(to: p(x + w, y + h - k), control1: p(x + w, y + k * 0.75), control2: p(x + w + 3 + j[6] * 0.4, y + h * 0.5))
-        path.addCurve(to: p(x + w - k, y + h), control1: p(x + w, y + h - k * 0.4), control2: p(x + w - k * 0.35, y + h))
+        guard rect.width > 1, rect.height > 1 else { return path }
+        let line = ChamberLine(seed: seed, size: rect.size)
+        let w = rect.width, h = rect.height, k = line.k
+        // So weit laufen die Wände vom Boden aus gerade nach oben.
+        let wallLeft = (h - k - line.left.y) * 0.45
+        let wallRight = (h - k - line.right.y) * 0.45
+        path.move(to: CGPoint(x: k, y: h))
+        path.addCurve(to: CGPoint(x: 0, y: h - k), control1: CGPoint(x: k * 0.4, y: h), control2: CGPoint(x: 0, y: h - k * 0.4))
+        path.addCurve(to: line.left, control1: CGPoint(x: 0, y: h - k - wallLeft),
+                      control2: ChamberLine.before(line.left, line.leftHandle))
+        path.addCurve(to: line.middle, control1: ChamberLine.after(line.left, line.leftHandle),
+                      control2: ChamberLine.before(line.middle, line.middleHandle))
+        path.addCurve(to: line.right, control1: ChamberLine.after(line.middle, line.middleHandle),
+                      control2: ChamberLine.before(line.right, line.rightHandle))
+        path.addCurve(to: CGPoint(x: w, y: h - k), control1: ChamberLine.after(line.right, line.rightHandle),
+                      control2: CGPoint(x: w, y: h - k - wallRight))
+        path.addCurve(to: CGPoint(x: w - k, y: h), control1: CGPoint(x: w, y: h - k * 0.4), control2: CGPoint(x: w - k * 0.4, y: h))
         path.closeSubpath()
-        return path
+        return path.offsetBy(dx: rect.minX, dy: rect.minY)
     }
 }
 
@@ -503,6 +541,97 @@ struct FoldStack: Layout {
             y += height + spacing
         }
         return tops
+    }
+}
+
+/// Blöcke in einer Kammer. Passt beim Öffnen nicht alles über die Knopfleiste, schließt die Kammer dort sauber mit ihrem Boden,
+/// und der Rest liegt in einer zweiten Kammer darunter, durch einen Gang verbunden.
+struct FoldRooms<Content: View>: View {
+    let seed: Int
+    /// Bis hierhin (von der eigenen Oberkante) reicht die erste Kammer; `nil` = eine einzige Kammer.
+    var fold: CGFloat?
+    var spacing: CGFloat = 16
+    var top: CGFloat = 32
+    var bottom: CGFloat = 24
+    /// Führt oben ein Gang in die Kammer darüber?
+    var hasTunnel = true
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        FoldRoomsLayout(fold: fold, spacing: spacing, top: top, bottom: bottom) {
+            // Zuerst die zwei Kammern selbst: die zweite (ohne Umbruch bleibt sie leer), dann die erste.
+            ChamberBackground(seed: seed).tunnelUp(seed: seed)
+            ZStack {
+                if hasTunnel {
+                    ChamberBackground(seed: seed).tunnelUp(seed: seed)
+                } else {
+                    ChamberBackground(seed: seed)
+                }
+            }
+            content
+        }
+    }
+}
+
+/// Anordnung für `FoldRooms`: Die ersten zwei Teile sind die Kammern, dann kommen die Blöcke.
+struct FoldRoomsLayout: Layout {
+    var fold: CGFloat?
+    var spacing: CGFloat
+    var top: CGFloat
+    var bottom: CGFloat
+    var side: CGFloat = 30
+
+    struct Plan: Equatable {
+        /// Oberkante jedes Blocks.
+        var tops: [CGFloat]
+        var firstHeight: CGFloat
+        /// Oberkante und Höhe der zweiten Kammer, falls nötig.
+        var secondTop: CGFloat?
+        var secondHeight: CGFloat = 0
+        var height: CGFloat { (secondTop ?? 0) + (secondTop == nil ? firstHeight : secondHeight) }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions().width
+        return CGSize(width: width, height: plan(width: width, subviews: subviews).height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count >= 2 else { return }
+        let places = plan(width: bounds.width, subviews: subviews)
+        let first = ProposedViewSize(width: bounds.width, height: places.firstHeight)
+        let isSplit = places.secondTop != nil
+        let second = isSplit ? ProposedViewSize(width: bounds.width, height: places.secondHeight) : ProposedViewSize.zero
+        let secondPoint = CGPoint(x: bounds.minX, y: bounds.minY + (places.secondTop ?? 0))
+        subviews[0].place(at: secondPoint, anchor: .topLeading, proposal: second)
+        subviews[1].place(at: bounds.origin, anchor: .topLeading, proposal: first)
+        let offer = ProposedViewSize(width: bounds.width - 2 * side, height: nil)
+        for (index, y) in places.tops.enumerated() {
+            let point = CGPoint(x: bounds.minX + side, y: bounds.minY + y)
+            subviews[index + 2].place(at: point, anchor: .topLeading, proposal: offer)
+        }
+    }
+
+    private func plan(width: CGFloat, subviews: Subviews) -> Plan {
+        let offer = ProposedViewSize(width: max(0, width - 2 * side), height: nil)
+        let heights = subviews.dropFirst(2).map { $0.sizeThatFits(offer).height }
+        return Self.plan(heights: heights, spacing: spacing, fold: fold, top: top, bottom: bottom)
+    }
+
+    static func plan(heights: [CGFloat], spacing: CGFloat, fold: CGFloat?, top: CGFloat, bottom: CGFloat) -> Plan {
+        let limit = fold.map { $0 - top - bottom }
+        let raw = FoldStack.tops(heights: heights, spacing: spacing, fold: limit)
+        var tops = raw.map { $0 + top }
+        guard let lastTop = tops.last, let lastHeight = heights.last else { return Plan(tops: [], firstHeight: top + bottom) }
+        // Der erste Block, der unter die Knopfleiste gerutscht ist, eröffnet die zweite Kammer.
+        let split = raw.indices.dropFirst().first { raw[$0] > raw[$0 - 1] + heights[$0 - 1] + spacing + 0.5 }
+        guard let split, let fold else { return Plan(tops: tops, firstHeight: lastTop + lastHeight + bottom) }
+        let firstHeight = max(fold, tops[split - 1] + heights[split - 1] + bottom)
+        let secondTop = firstHeight + RoomTunnelShape.gap
+        let shift = secondTop + top - tops[split]
+        for index in split..<tops.count { tops[index] += shift }
+        let end = tops[tops.count - 1] + lastHeight + bottom
+        return Plan(tops: tops, firstHeight: firstHeight, secondTop: secondTop, secondHeight: end - secondTop)
     }
 }
 

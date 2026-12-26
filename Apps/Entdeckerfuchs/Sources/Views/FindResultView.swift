@@ -66,8 +66,7 @@ struct FindResultView: View {
             if isDemo { DemoPill().dynamicTypeSize(...DynamicTypeSize.xxLarge).padding(.leading, 20).padding(.top, 8) }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            // Große Schrift rollt immer: Der breitere weiche Rand zeigt, dass es darunter weitergeht.
-            EarthFooter(fade: typeSize.isAccessibilitySize ? 48 : 24) {
+            EarthFooter {
                 Button(action: save) { Text(T("result.save")) }
                     .buttonStyle(FoxButtonStyle())
                     .disabled(saving)
@@ -91,57 +90,57 @@ struct FindResultView: View {
         }
     }
 
-    /// Lange Sprachen: Erst wird die Bühne niedriger, damit alles bis zum KI-Hinweis über dem Knopf steht. Reicht das nicht, rollt die Seite.
+    /// Lange Sprachen: Erst wird die Bühne niedriger, damit alles bis zum KI-Hinweis über dem Knopf steht. Reicht das nicht,
+    /// rollt die Seite, und die Kammer schließt über dem Knopf: Nichts steht dort angeschnitten.
     private var resultPage: some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                rolling { card(stageHeight: 160) }
-            } else {
-                ViewThatFits(in: .vertical) {
-                    card(stageHeight: 300)
-                    card(stageHeight: 260)
-                    card(stageHeight: 225)
-                    rolling { card(stageHeight: 225) }
+        GeometryReader { area in
+            Group {
+                if typeSize.isAccessibilitySize {
+                    rollingCard(stageHeight: 160, area: area.size.height)
+                } else {
+                    ViewThatFits(in: .vertical) {
+                        card(stageHeight: 300, fold: nil)
+                        card(stageHeight: 260, fold: nil)
+                        card(stageHeight: 225, fold: nil)
+                        rollingCard(stageHeight: 225, area: area.size.height)
+                    }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color.earth)
     }
 
-    private func rolling<Page: View>(@ViewBuilder _ page: () -> Page) -> some View {
-        ScrollView { page() }
+    private func rollingCard(stageHeight: CGFloat, area: CGFloat) -> some View {
+        ScrollView { card(stageHeight: stageHeight, fold: area - stageHeight - FoldStack.fade) }
             .scrollIndicators(.hidden)
     }
 
-    /// Bühne und Kammer. „Vorlesen“ steht direkt unter dem Namen: So findet es jedes Kind, auch bei langem Text.
-    private func card(stageHeight: CGFloat) -> some View {
+    /// Bühne und Kammer: Name, Schutzsatz, Erklärung, „Vorlesen“, ganz unten der KI-Hinweis.
+    private func card(stageHeight: CGFloat, fold: CGFloat?) -> some View {
         let big = typeSize.isAccessibilitySize
         return VStack(spacing: 0) {
             // Große Schrift: niedrige Bühne, aber hoch genug, dass Fuchs und Fund unter dem Schild und dem Schließen-Knopf stehen.
             stage(height: stageHeight)
-            VStack(alignment: .leading, spacing: 16) {
-                // Bei sehr großer Schrift steht der Schutz vor dem Namen: Er muss ohne Rollen ganz zu sehen sein.
-                if big { safety }
-                title
-                actions
-                if !big { safety }
-                if asksFirst { question } else { explanation }
-                Text(T("result.ai"))
-                    .font(.fox(.footnote, .semibold))
-                    .foregroundStyle(Color.foxQuiet)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 30)
             // Das Zeichen vor dem Schutzsatz bleibt frei von der runden Ecke der Kammer.
-            .padding(.top, big ? 34 : 28)
-            .padding(.bottom, 26)
-            .chamber(seed: 6)
+            FoldRooms(seed: 6, fold: fold, spacing: 16, top: big ? 34 : 28, bottom: 14, hasTunnel: false) {
+                // Bei sehr großer Schrift steht der Schutz vor dem Namen: Er muss ohne Rollen ganz zu sehen sein.
+                // „Vorlesen“ folgt dort gleich darauf, sonst fände es ein Kind erst nach dem Rollen.
+                if big {
+                    safety
+                    title
+                    ReadCapsule(reader: reader, parts: readParts)
+                } else {
+                    title
+                    safety
+                }
+                if asksFirst { question } else { explanation }
+                if !big { ReadCapsule(reader: reader, parts: readParts) }
+                honesty
+            }
             .padding(.horizontal, 12)
         }
-        // Unter dem weichen Rand der Knopfleiste liegt am Ende nur noch Erde.
-        .padding(.bottom, big ? 48 : 24)
+        .padding(.bottom, 24)
         .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -400) }
     }
 
@@ -227,30 +226,24 @@ struct FindResultView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// „Vorlesen“ und „Das stimmt nicht“ nebeneinander, bei großer Schrift untereinander.
-    private var actions: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
-                ReadCapsule(reader: reader, parts: readParts).fixedSize()
-                Spacer(minLength: 0)
-                wrongButton.fixedSize()
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                ReadCapsule(reader: reader, parts: readParts)
-                wrongButton
-            }
-        }
-    }
-
-    private var wrongButton: some View {
-        Button { showWrong = true } label: {
-            Text(T("result.wrong"))
-                .font(.fox(.callout, .heavy))
+    /// Der KI-Hinweis und klein darunter „Das stimmt nicht“.
+    private var honesty: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("result.ai"))
+                .font(.fox(.footnote, .semibold))
                 .foregroundStyle(Color.foxQuiet)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                .fixedSize(horizontal: false, vertical: true)
+            Button { showWrong = true } label: {
+                Text(T("result.wrong"))
+                    .font(.fox(.footnote, .bold))
+                    .underline()
+                    .foregroundStyle(Color.foxQuiet)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
     }
 
     @ViewBuilder private var explanation: some View {

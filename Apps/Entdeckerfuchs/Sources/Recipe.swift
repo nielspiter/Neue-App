@@ -27,7 +27,7 @@ enum AppRecipe {
                 paywall: .comparison
             )
         )
-        // Die Fragen liegen in der Erde unter der Wiese (`QuestionScene`).
+        // Die Fragen liegen in der Erde unter der Wiese (`FoxQuestions`).
         theme.page = .earth
         theme.accentInk = .foxAccentText
         return theme

@@ -21,10 +21,10 @@ struct FindDetailView: View {
     /// Frisch heimgetragen etwas kleiner: So stehen „Vorlesen“ und die ersten Sätze ganz über den zwei Knöpfen.
     private var stickerSize: CGFloat { isNew ? 140 : 190 }
 
-    /// Alles über dem Namen: Kopfzeile 8, Wiese 44, Kammer mit Fund (Ränder 50 und Boden), Abstand 20, Rand 30.
+    /// Alles über der Kammer mit dem Namen: Kopfzeile 8, Wiese 44, Kammer mit Fund (Ränder 50 und Boden), Abstand 20.
     private func fold(in height: CGFloat) -> CGFloat? {
         guard isNew else { return nil }
-        let above = 152 + stickerSize + DenFloor.height
+        let above = 122 + stickerSize + DenFloor.height
         return height - above - FoldStack.fade
     }
 
@@ -63,19 +63,14 @@ struct FindDetailView: View {
         BurrowPage(header: { Color.clear.frame(height: 8) }, content: {
             VStack(spacing: 20) {
                 stage
-                FoldStack(fold: fold, spacing: isNew ? 20 : 28) {
+                // Frisch heimgetragen endet die Kammer über den Knöpfen, der Rest liegt in der nächsten darunter.
+                FoldRooms(seed: 8, fold: fold, spacing: isNew ? 20 : 28, top: isNew ? 30 : 36) {
                     head
                     if let analysis = find.analysis { details(analysis) }
                     if !isNew {
                         Button(T("detail.delete")) { showDeleteGate = true }.buttonStyle(QuietButtonStyle())
                     }
                 }
-                .padding(.horizontal, 30)
-                .padding(.top, isNew ? 30 : 36)
-                .padding(.bottom, 24)
-                .frame(maxWidth: .infinity)
-                .chamber(seed: 8)
-                .tunnelUp(seed: 8)
             }
         })
     }
@@ -92,7 +87,7 @@ struct FindDetailView: View {
                 DenDrawing(parts: DenArt.parts(for: find.category), width: 58)
             }
             .padding(.bottom, DenFloor.height)
-            .overlay(alignment: .bottom) { DenFloor() }
+            .background(alignment: .bottom) { DenFloor() }
             .padding(.horizontal, 22)
             .padding(.top, 26)
             .padding(.bottom, 24)
@@ -205,7 +200,9 @@ struct FindDetailView: View {
                 Spacer()
                 SpeakerButton { reader.toggle(([item.question] + item.options).map { .init($0, language: language) }) }
             }
-            AnswerArea(options: item.options, correct: item.correct, language: language, pick: picks[index], inRoom: true) { choice in
+            AnswerArea(options: item.options, correct: item.correct, language: language, pick: picks[index], inRoom: true, onHold: { option in
+                reader.speak([.init(item.options[option], language: language)])
+            }) { choice in
                 picks[index] = choice
                 reader.speak([.init(item.options[choice], language: language)])
                 let right = choice == item.correct

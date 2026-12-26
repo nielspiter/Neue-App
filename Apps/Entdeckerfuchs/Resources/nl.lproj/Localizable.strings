@@ -149,6 +149,7 @@
 "quiz.notQuite" = "Bijna! Het goede antwoord: %@";
 "quiz.whatIsThis" = "Hoe heet dit?";
 "quiz.color" = "Welke kleur zie je?";
+"quiz.hold" = "Ingedrukt houden: de vos leest een antwoord voor.";
 "quiz.next" = "Volgende vraag";
 "quiz.finish" = "Sterren tellen";
 "quiz.step" = "Vraag %d van %d";

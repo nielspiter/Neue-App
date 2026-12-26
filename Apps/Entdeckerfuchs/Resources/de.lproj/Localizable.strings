@@ -149,6 +149,7 @@
 "quiz.notQuite" = "Fast! Richtig ist: %@";
 "quiz.whatIsThis" = "Wie heißt das?";
 "quiz.color" = "Welche Farbe siehst du?";
+"quiz.hold" = "Lange drücken: Der Fuchs liest eine Antwort vor.";
 "quiz.next" = "Nächste Frage";
 "quiz.finish" = "Sterne zählen";
 "quiz.step" = "Frage %d von %d";

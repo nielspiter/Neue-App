@@ -149,6 +149,7 @@
 "quiz.notQuite" = "Close! The answer is: %@";
 "quiz.whatIsThis" = "What is this called?";
 "quiz.color" = "Which colour do you see?";
+"quiz.hold" = "Press and hold: the fox reads one answer aloud.";
 "quiz.next" = "Next question";
 "quiz.finish" = "Count the stars";
 "quiz.step" = "Question %d of %d";

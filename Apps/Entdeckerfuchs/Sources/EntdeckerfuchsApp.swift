@@ -10,10 +10,10 @@ struct EntdeckerfuchsApp: App {
     /// Zählt „Alle Daten löschen“: Danach baut sich die App neu auf und kennt keine alten Antworten mehr.
     @AppStorage(Prefs.resets) private var resets = 0
     @AppStorage(Prefs.seenWelcome) private var seenWelcome = false
-    /// Stand der Einrichtung, gespeichert vom Kern (0 = Fragebogen noch offen).
+    /// Stand der Einrichtung, gespeichert vom Kern (0 = Fragebogen noch offen, 1 = Einrichtung durch die Eltern).
     @AppStorage("core.stage") private var coreStage = 0
 
-    /// Solange die Eltern die Fragen beantworten, sitzt oben der Fuchs auf der Wiese.
+    /// Die drei Fragen zeigt die App selbst (`FoxQuestions`), danach übernimmt der Kern bei Stufe 1 (Einrichtung).
     private var asking: Bool { coreStage == 0 }
 
     init() {
@@ -43,8 +43,9 @@ struct EntdeckerfuchsApp: App {
                 if coreStage == 0, !seenWelcome {
                     WelcomePage { withAnimation(.easeInOut) { seenWelcome = true } }
                 } else {
-                    VStack(spacing: 0) {
-                        if asking { QuestionScene() }
+                    if asking {
+                        FoxQuestions(questions: AppRecipe.questions) { coreStage = 1 }
+                    } else {
                         CoreRoot(
                             questions: AppRecipe.questions,
                             finishTitle: T("q.finish"),
@@ -53,8 +54,6 @@ struct EntdeckerfuchsApp: App {
                             plan: { _, next in ParentSetupView(onContinue: next) },
                             main: { RootView() }
                         )
-                        // Leise Texte der Fragen sind auf der hellblauen Erde sonst zu blass: dort überall die volle Schriftfarbe.
-                        .foregroundStyle(asking ? Color.foxInk : Color.primary, asking ? Color.foxInk : Color.secondary)
                     }
                 }
             }
@@ -74,27 +73,6 @@ struct EntdeckerfuchsApp: App {
             }
         }
         .modelContainer(for: Find.self)
-    }
-}
-
-/// Über den Fragen: Himmel, Wiese und der Fuchs, der zuhört. Bei der letzten Frage geht es ums Vorlesen, da spricht er selbst.
-struct QuestionScene: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    /// Bei welcher Frage die Eltern sind, gespeichert vom Kern.
-    @AppStorage("core.onboarding.index") private var savedIndex = 0
-
-    private var index: Int { ShotArgs.string("shotQuestion").flatMap { Int($0) } ?? savedIndex }
-
-    var body: some View {
-        let big = typeSize.isAccessibilitySize
-        HillStage(height: big ? 52 : 128) {
-            if !big {
-                FoxView(pose: index == 1 ? .sniff : .sit, width: index == 1 ? 134 : 88, look: CGPoint(x: 0.4, y: 0.6),
-                        mood: index == 2 ? .amazed : .calm)
-                    .padding(.bottom, -1)
-            }
-        }
-        .topBar(.burrowSky)
     }
 }
 

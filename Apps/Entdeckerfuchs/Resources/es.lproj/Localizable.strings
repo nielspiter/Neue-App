@@ -149,6 +149,7 @@
 "quiz.notQuite" = "¡Casi! La respuesta es: %@";
 "quiz.whatIsThis" = "¿Cómo se llama esto?";
 "quiz.color" = "¿Qué color ves?";
+"quiz.hold" = "Mantén pulsado: el zorro lee una respuesta.";
 "quiz.next" = "Siguiente pregunta";
 "quiz.finish" = "Contar las estrellas";
 "quiz.step" = "Pregunta %d de %d";
