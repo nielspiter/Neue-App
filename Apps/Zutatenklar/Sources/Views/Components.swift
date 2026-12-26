@@ -19,12 +19,14 @@ struct VerdictGlyph: View {
     var size: CGFloat = 18
     /// Eigenes Zeichen statt dem der Stufe.
     var symbol: String?
+    /// Auf einem Produktfoto wächst das Zeichen nicht mit der Schrift, sonst verdeckt es das Produkt.
+    var grows = true
 
     var body: some View {
         Image(systemName: symbol ?? verdict.symbol)
             .symbolRenderingMode(.palette)
             .foregroundStyle(verdict == .fits ? ZKStyle.ink : ZKStyle.onMark, verdict == .fits ? ZKStyle.soft : verdict.stroke)
-            .font(.system(size: ZKStyle.scaled(size) * 0.92))
+            .font(.system(size: (grows ? ZKStyle.scaled(size) : size) * 0.92))
             .accessibilityHidden(true)
     }
 }

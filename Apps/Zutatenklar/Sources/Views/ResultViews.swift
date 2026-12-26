@@ -563,7 +563,7 @@ struct ResultVerdict: View {
     private func photo(_ size: CGFloat) -> some View {
         ProductThumb(data: check.photo, size: size)
             .overlay(alignment: .bottomTrailing) {
-                VerdictGlyph(verdict: status.tone, size: 20, symbol: status.symbol)
+                VerdictGlyph(verdict: status.tone, size: 20, symbol: status.symbol, grows: false)
                     .padding(2)
                     .background(ZKStyle.page, in: Circle())
                     .offset(x: 6, y: 4)
