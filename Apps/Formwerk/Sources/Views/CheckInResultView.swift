@@ -303,7 +303,7 @@ struct CheckInResultView: View {
         Button {
             withAnimation(.easeInOut(duration: 0.25)) { showsPhoto.toggle() }
         } label: {
-            VStack(spacing: 4) {
+            VStack(alignment: tileEdge, spacing: 4) {
                 Group {
                     if showsPhoto, let outline {
                         ContourShape(outline: outline).stroke(Ink.text, style: StrokeStyle(lineWidth: 1.4, lineJoin: .round))
@@ -311,22 +311,25 @@ struct CheckInResultView: View {
                             .frame(width: 72, height: 96)
                             .background(Ink.soft)
                     } else {
-                        // Im Beispiel etwas kleiner: Die Beschriftung braucht dort zwei Zeilen.
+                        // Im Beispiel kleiner: Die Beschriftung braucht dort drei Zeilen und bleibt so über der Schulterlinie.
                         Image(uiImage: images[0]).resizable().scaledToFill()
-                            .frame(width: ScreenshotSupport.opensAnalysis ? 63 : 72, height: ScreenshotSupport.opensAnalysis ? 84 : 96)
+                            .frame(width: ScreenshotSupport.opensAnalysis ? 54 : 72, height: ScreenshotSupport.opensAnalysis ? 72 : 96)
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                Text(tileTitle).font(.footnote).foregroundStyle(Ink.sub)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(ScreenshotSupport.opensAnalysis && !showsPhoto ? 2 : 1).minimumScaleFactor(0.7)
+                Text(tileTitle).font(ScreenshotSupport.opensAnalysis && !showsPhoto ? .caption2 : .footnote).foregroundStyle(Ink.sub)
+                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                    .lineLimit(ScreenshotSupport.opensAnalysis && !showsPhoto ? 3 : 1).minimumScaleFactor(0.7)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
-            .frame(width: 72)
+            .frame(width: 72, alignment: Alignment(horizontal: tileEdge, vertical: .center))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(showsPhoto ? T("result.show.line") : T("result.show.photo"))
     }
+
+    /// Bündig mit dem Seitenrand: rechts neben der Figur, bei größter Schrift links unter dem Text.
+    private var tileEdge: HorizontalAlignment { typeSize.isAccessibilitySize ? .leading : .trailing }
 
     private var tileTitle: String {
         if showsPhoto { return T("compare.mode.line") }
