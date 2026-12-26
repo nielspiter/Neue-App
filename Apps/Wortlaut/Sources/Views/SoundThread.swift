@@ -104,7 +104,8 @@ enum ThreadPath {
             finish(&path, from: turn + arc, to: bottom, box: box)
             return path
         }
-        path.addLine(to: CGPoint(x: dot.x, y: turn - arc))
+        // Nie nach oben: Bei einem hohen Stück in der untersten von drei Reihen liefe er sonst in den Punkt zurück.
+        path.addLine(to: CGPoint(x: dot.x, y: max(dot.y, turn - arc)))
         path.addQuadCurve(to: CGPoint(x: dot.x - arc, y: turn), control: CGPoint(x: dot.x, y: turn))
         path.addLine(to: CGPoint(x: left + arc, y: turn))
         path.addQuadCurve(to: CGPoint(x: left, y: turn + arc), control: CGPoint(x: left, y: turn))
