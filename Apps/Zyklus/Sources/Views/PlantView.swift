@@ -378,10 +378,8 @@ private struct PlantLabels: View {
     }
 
     private var today: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(T("today.title")).font(Typo.bodyStrong).foregroundStyle(Palette.ink)
-            Text(PlantText.todayDetail(model)).font(Typo.label).foregroundStyle(Palette.mute)
-        }
+        // Ein einziger Text: So werden beide Teile gemeinsam kleiner, und der Zyklustag verliert auf schmalen iPhones nie seine Zahl.
+        (Text(T("today.title")).font(Typo.bodyStrong).foregroundColor(Palette.ink) + mute("  " + PlantText.todayDetail(model)))
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .frame(width: max(10, rightWidth), alignment: .leading)
