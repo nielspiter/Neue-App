@@ -2544,5 +2544,65 @@
   "name": "saldo-schnee",
   "prompt": "Candid realistic modern smartphone photograph, everyday life, unposed, natural light, true colours, no text, no logos. A snowy forest path with footprints.",
   "size": "1024x1024"
+ },
+ {
+  "name": "pictolex-cafe",
+  "prompt": "Realistic bright everyday photograph taken with a modern smartphone, natural daylight, every named object complete inside the frame, clearly separated from the others, sharp, with generous margin at all edges, no readable lettering, no logos. A light cafe table by a window: a cup of coffee on a saucer, a small bowl of sugar cubes, a croissant on a plate and a small folded blank bill on a tray.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "pictolex-bahnhof",
+  "prompt": "Realistic bright everyday photograph taken with a modern smartphone, natural daylight, every named object complete inside the frame, clearly separated from the others, sharp, with generous margin at all edges, no readable lettering, no logos. A European railway platform: a regional train standing at the platform, a glass timetable case with blurred unreadable content on a post, a blue suitcase in the foreground with a paper ticket on top, a green pictogram exit sign (running man and arrow) above a passage.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "pictolex-supermarkt",
+  "prompt": "Realistic bright everyday photograph taken with a modern smartphone, natural daylight, every named object complete inside the frame, clearly separated from the others, sharp, with generous margin at all edges, no readable lettering, no logos. A supermarket checkout belt from slightly above: a loaf of bread, a blank white milk carton, a red apple, a wedge of cheese, a paper bag, and the cash register with cashier till behind.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "pictolex-arzt",
+  "prompt": "Realistic bright everyday photograph taken with a modern smartphone, natural daylight, every named object complete inside the frame, clearly separated from the others, sharp, with generous margin at all edges, no readable lettering, no logos. A friendly female doctor around 45 in a white coat with stethoscope sitting at her desk, on the desk a digital thermometer, a blank prescription sheet and a desk calendar without readable text.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "pictolex-hotel",
+  "prompt": "Realistic bright everyday photograph taken with a modern smartphone, natural daylight, every named object complete inside the frame, clearly separated from the others, sharp, with generous margin at all edges, no readable lettering, no logos. A tidy hotel room: a made bed, on the bed a folded white towel, on the side table a room key with a wooden tag, a breakfast tray with coffee and roll at the foot of the bed, through the open door a lift with metal doors in the corridor.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "pictolex-restaurant",
+  "prompt": "Realistic bright everyday photograph taken with a modern smartphone, natural daylight, every named object complete inside the frame, clearly separated from the others, sharp, with generous margin at all edges, no readable lettering, no logos. A set restaurant table seen from slightly above: white plate with pasta, a knife to its right, a glass of red wine, a glass of water next to a water carafe, a closed plain menu folder.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "pictolex-apotheke",
+  "prompt": "Realistic bright everyday photograph taken with a modern smartphone, natural daylight, every named object complete inside the frame, clearly separated from the others, sharp, with generous margin at all edges, no readable lettering, no logos. A pharmacy counter with, in front, a blister of tablets, a strip of sticking plaster and a yellow sun cream tube without text; in the background a glowing green pharmacy cross on the glass door.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "pictolex-strasse",
+  "prompt": "Realistic bright everyday photograph taken with a modern smartphone, natural daylight, every named object complete inside the frame, clearly separated from the others, sharp, with generous margin at all edges, no readable lettering, no logos. A quiet European town street seen from the pavement: a traffic light on the left, two blue arrow signs, one pointing left and one pointing right, on a pole in the middle, a bus stop with shelter on the right, road leading straight away.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "pictolex-kueche",
+  "prompt": "Realistic bright everyday photograph taken with a modern smartphone, natural daylight, every named object complete inside the frame, clearly separated from the others, sharp, with generous margin at all edges, no readable lettering, no logos. A bright home kitchen frontal: a tall white fridge on the left, a cooker with a red pot on top in the middle, a wooden spoon lying beside the pot, a sink with tap on the right.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "pictolex-kleidung",
+  "prompt": "Realistic bright everyday photograph taken with a modern smartphone, natural daylight, every named object complete inside the frame, clearly separated from the others, sharp, with generous margin at all edges, no readable lettering, no logos. A clothing shop corner: a light-blue shirt, dark trousers and a rust-coloured jacket hanging separately on a rail, a pair of brown shoes below, a blank size tag hanging from the jacket sleeve, on the right a fitting room with an open curtain.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "pictolex-zeit",
+  "prompt": "Realistic bright everyday photograph taken with a modern smartphone, natural daylight, every named object complete inside the frame, clearly separated from the others, sharp, with generous margin at all edges, no readable lettering, no logos. A white wall clock showing ten o'clock beside a plain wall calendar with a large number 10 as its only character, above a light sideboard.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "pictolex-begruessung",
+  "prompt": "Realistic bright everyday photograph taken with a modern smartphone, natural daylight, every named object complete inside the frame, clearly separated from the others, sharp, with generous margin at all edges, no readable lettering, no logos. Two friendly adults greeting each other in a bright office entrance, one waves hello, the other wears a blank name badge, both seen from the waist up.",
+  "size": "1536x1024"
  }
 ]
