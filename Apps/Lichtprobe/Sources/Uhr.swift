@@ -75,7 +75,8 @@ private struct UhrFarbe: ViewModifier {
             .onChange(of: ton) { _, neu in Uhr.setze(id, neu) }
             .onDisappear { Uhr.entferne(id) }
             // Ein gerade erst geöffnetes Vollbild kennt iOS beim Erscheinen noch nicht: kurz danach noch einmal.
-            .task {
+            // Mit `id`, sonst setzt die alte Aufgabe die Farbe von vorher wieder ein, wenn das Foto erst jetzt da ist.
+            .task(id: ton) {
                 try? await Task.sleep(for: .milliseconds(50))
                 guard !Task.isCancelled else { return }
                 Uhr.setze(id, ton)

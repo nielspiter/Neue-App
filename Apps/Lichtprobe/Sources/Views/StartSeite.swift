@@ -23,10 +23,12 @@ struct StartSeite: View {
     /// Das Beispiel liegt fertig in der App und steht sofort da.
     private var gezeigt: [UIImage] { bilder.isEmpty && letztes == nil ? Bildwerk.startStreifen : bilder }
     private var gross: Bool { schrift.isAccessibilitySize }
+    /// Bei großer Schrift ist das Bild niedriger: Dann bleiben Horizont und Menschen im Bild, nicht der Sand davor.
+    private var lage: CGFloat { gross ? 0.25 : 0.5 }
 
     var body: some View {
         FotoSeite(bild: CGSize(width: 3, height: 4), oberRand: FotoMass.oberRand([gezeigt.first, gezeigt.last]), art: .start) { platz in
-            FotoStreifen(bilder: gezeigt, ausschnitt: gross ? 0.78 : 0.5)
+            FotoStreifen(bilder: gezeigt, ausschnitt: lage)
                 .overlay(alignment: .topLeading) { linie(platz.flaeche) }
                 .overlay { if !gross { marken(platz.flaeche) } }
                 .accessibilityElement()
@@ -71,7 +73,7 @@ struct StartSeite: View {
 
     private func rahmen(_ bild: UIImage, _ g: CGSize) -> CGRect {
         var r = FotoMass.gefuellt(bild.size, in: g)
-        r.origin.y = (g.height - r.height) * (gross ? 0.78 : 0.5)
+        r.origin.y = (g.height - r.height) * lage
         return r
     }
 

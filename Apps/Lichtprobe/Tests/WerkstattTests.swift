@@ -338,6 +338,12 @@ final class WerkstattTests: XCTestCase {
         XCTAssertEqual(FotoMass.oberRand([nil]), .dunkel)
     }
 
+    /// Das mitgelieferte Porträt hat oben ein helles Fenster: Die Uhr muss dunkel werden.
+    func testUhrWirdAufHellemFensterDunkel() throws {
+        let bild = Bildwerk.verkleinert(Bildwerk.beispiel("portraet"), kante: 1400)
+        XCTAssertEqual(FotoMass.oberRand([try XCTUnwrap(Bildwerk.ui(bild))]), .hell)
+    }
+
     /// Bei einer Person teilt die Linie das Gesicht, nicht Hand gegen Gesicht.
     func testLinieStehtImGesicht() {
         // Auch ganz am Rand bleibt auf dem Gerät Platz für beide Marken („Original“, „Vorschlag“).

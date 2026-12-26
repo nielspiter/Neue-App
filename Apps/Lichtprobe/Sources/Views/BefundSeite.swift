@@ -45,8 +45,11 @@ struct BefundSeite: View {
         }
         .sheet(item: $teilen) { TeilenBlatt(datei: $0.datei).presentationDetents([.medium, .large]) }
         .onAppear {
-            oberRand = FotoMass.oberRand([pruefung.vorschauBild, pruefung.gerichtet ?? pruefung.vorschlagBild])
             if fertig { still = true; kante = 0 } else { kante = startKante }
+        }
+        // Foto und Vorschlag kommen oft erst nach der Seite: Die Farbe der Uhr richtet sich nach dem, was dann dort liegt.
+        .onChange(of: [pruefung.vorschauBild, pruefung.gerichtet ?? pruefung.vorschlagBild], initial: true) { _, bilder in
+            oberRand = FotoMass.oberRand(bilder)
         }
         .task {
             await stufenRechnen()

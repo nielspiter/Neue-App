@@ -141,8 +141,8 @@ struct UnterkanteMesser: View {
 /// Leichter Schatten hinter der hellen Uhr, nur wenn das Foto dort teils dunkel, teils hell ist. Läuft ohne Kante aus, damit kein Balken entsteht.
 struct UhrVerlauf: View {
     var body: some View {
-        LinearGradient(stops: [.init(color: .black.opacity(0.34), location: 0), .init(color: .black.opacity(0.32), location: 0.3),
-                               .init(color: .black.opacity(0.2), location: 0.55), .init(color: .black.opacity(0.07), location: 0.8),
+        LinearGradient(stops: [.init(color: .black.opacity(0.5), location: 0), .init(color: .black.opacity(0.46), location: 0.3),
+                               .init(color: .black.opacity(0.27), location: 0.55), .init(color: .black.opacity(0.09), location: 0.8),
                                .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
             .frame(height: 124)
             .allowsHitTesting(false)
