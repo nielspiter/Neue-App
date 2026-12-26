@@ -174,7 +174,8 @@ struct EmergencyView: View {
         ForEach(docs) { doc in
             Button { nav.openDoc = doc } label: {
                 pageStack(doc.pageCount, width: width) {
-                    PageMini(url: store.pdfURL(for: doc), width: width, radius: 4, isStack: doc.pageCount > 1)
+                    // Hier geht es um die Seiten des PDFs: Auch Ausweise liegen auf ihrem ganzen Bogen.
+                    PageMini(url: store.pdfURL(for: doc), width: width, radius: 4, isStack: true)
                 }
             }
             .buttonStyle(.plain)

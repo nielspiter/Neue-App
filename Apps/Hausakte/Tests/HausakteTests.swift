@@ -1688,14 +1688,12 @@ final class DeviceReviewTests: XCTestCase {
             for isDark in [false, true] {
                 let image = try XCTUnwrap(PaperSpot.cut(found, isDark: isDark))
                 XCTAssertEqual(image.size, SpotLayout.size)
-                // Am rechten Rand neben der Zeile von oben nach unten: Papier, der Grund der Klammer, Papier.
-                var darkest: CGFloat = 1
-                for y in stride(from: 0, to: 252, by: 12) {
-                    let field = try XCTUnwrap(image.cgImage?.cropping(to: CGRect(x: 446, y: y, width: 12, height: 12)))
-                    let tone = try XCTUnwrap(QuoteLocator.ground(of: UIImage(cgImage: field)))
-                    darkest = min(darkest, tone.reduce(0, +) / 3)
-                }
-                if isDark { XCTAssertLessThan(darkest, 0.35, "\(paper)") } else { XCTAssertGreaterThan(darkest, 0.7, "\(paper)") }
+                // In der Klammer rechts neben der Zeile: nur ihr Grund, weder Schrift noch die Klammer selbst.
+                let layout = try XCTUnwrap(PaperSpot.layout(found))
+                let place = CGRect(x: layout.line.maxX + 4, y: layout.lens.midY - 6, width: 12, height: 12).integral
+                let field = try XCTUnwrap(image.cgImage?.cropping(to: place))
+                let tone = try XCTUnwrap(QuoteLocator.ground(of: UIImage(cgImage: field))).reduce(0, +) / 3
+                if isDark { XCTAssertLessThan(tone, 0.35, "\(paper)") } else { XCTAssertGreaterThan(tone, 0.7, "\(paper)") }
             }
         }
     }

@@ -417,6 +417,8 @@ struct SpotLayout: Equatable {
     let line: CGRect
     /// So viel der Zeile ist zu sehen, vom Ende her (1 = ganz).
     let share: CGFloat
+    /// Kurze Angabe: Die Klammer liegt an ihrer Stelle auf dem durchgehenden Papier, daneben bleibt es frei (etwa das Passfoto).
+    var isFloating = false
 
     /// `near`: leere Zeilen nur in den Spalten der Fundstelle. Neben einem Passfoto ist sonst keine Zeile der Seite leer.
     static func make(_ sheet: SheetGeometry, near: [Bool], pixels: CGSize, rows: Int) -> SpotLayout {
@@ -430,6 +432,7 @@ struct SpotLayout: Equatable {
         let tallest = min(count * 56, 130)
         let width = min(room, tallest / max(aspect, 0.001))
         let height = width * aspect
+        if width + 2 * pad < size.width * 0.72 { return floating(sheet, near: near, aspect: aspect, width: width, share: share) }
         let lensHeight = height + 28, air: CGFloat = 6
         let free = max(0, size.height - lensHeight - 2 * air)
 
@@ -444,6 +447,20 @@ struct SpotLayout: Equatable {
         let lens = CGRect(x: side, y: upper + air, width: size.width - 2 * side, height: lensHeight)
         let line = CGRect(x: lens.midX - width / 2, y: lens.midY - height / 2, width: width, height: height)
         return SpotLayout(from: from, to: to, upper: upper, lower: (to - sheet.cutBottom) * unit, lens: lens, line: line, share: share)
+    }
+
+    private static func floating(_ sheet: SheetGeometry, near: [Bool], aspect: CGFloat, width: CGFloat, share: CGFloat) -> SpotLayout {
+        let box = CGSize(width: width + 2 * pad, height: width * aspect + 28), air: CGFloat = 6
+        let tall = size.height / unit
+        let start = min(max(0, sheet.line.midY - tall / 2), max(0, sheet.height - tall))
+        let from = start > 0 ? edge(start, sheet.cutTop, [sheet.blank, near]) : 0
+        let end = min(sheet.height, max(from + tall, sheet.cutBottom))
+        let to = end < sheet.height ? edge(end, sheet.cutBottom, [sheet.blank, near]) : end
+        let x = min(max(sheet.line.minX * unit - pad, side), size.width - side - box.width)
+        let y = min(max((sheet.line.midY - from) * unit - box.height / 2, air), size.height - air - box.height)
+        let lens = CGRect(origin: CGPoint(x: x, y: y), size: box)
+        return SpotLayout(from: from, to: to, upper: lens.minY - air, lower: size.height - lens.maxY - air, lens: lens,
+                          line: lens.insetBy(dx: pad, dy: 14), share: share, isFloating: true)
     }
 
     /// Nächste leere Zeile von `limit` in Richtung der Fundstelle, höchstens 40 Punkte weit: So geht kein Rand durch Schrift.
@@ -463,10 +480,14 @@ struct SpotLayout: Equatable {
 
 /// Zeichnet die kleine Vorschau einer Fundstelle (`SpotLayout`). Im Dunkeln ist der Streifen dunkelviolett mit heller Schrift, wie überall.
 enum PaperSpot {
-    static func cut(_ found: QuoteLocator.Found, isDark: Bool = false) -> UIImage? {
+    static func layout(_ found: QuoteLocator.Found) -> SpotLayout? {
         guard let page = found.page.cgImage, let text = found.line.cgImage else { return nil }
+        return SpotLayout.make(found.sheet, near: near(page, found.sheet), pixels: CGSize(width: text.width, height: text.height), rows: found.rows)
+    }
+
+    static func cut(_ found: QuoteLocator.Found, isDark: Bool = false) -> UIImage? {
+        guard let page = found.page.cgImage, let text = found.line.cgImage, let layout = layout(found) else { return nil }
         let sheet = found.sheet
-        let layout = SpotLayout.make(sheet, near: near(page, sheet), pixels: CGSize(width: text.width, height: text.height), rows: found.rows)
         let size = SpotLayout.size
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
@@ -480,11 +501,17 @@ enum PaperSpot {
             }
             let under = size.height - layout.lower
             let foot = layout.lens.maxY + 6
-            paper(layout.from, sheet.cutTop, 0, layout.upper)
-            // In der Lücke und unter dem letzten Schnitt läuft das Papier in seiner Farbe weiter.
-            paper(sheet.cutTop, sheet.cutTop + 1, layout.upper, foot - layout.upper)
-            paper(sheet.cutBottom, layout.to, foot, layout.lower)
-            if under > foot + 0.5 { paper(max(0, layout.to - 1), layout.to, foot + layout.lower, under - foot) }
+            if layout.isFloating {
+                let shown = min((layout.to - layout.from) * SpotLayout.unit, size.height)
+                paper(layout.from, layout.to, 0, shown)
+                if shown < size.height - 0.5 { paper(max(0, layout.to - 1), layout.to, shown, size.height - shown) }
+            } else {
+                paper(layout.from, sheet.cutTop, 0, layout.upper)
+                // In der Lücke und unter dem letzten Schnitt läuft das Papier in seiner Farbe weiter.
+                paper(sheet.cutTop, sheet.cutTop + 1, layout.upper, foot - layout.upper)
+                paper(sheet.cutBottom, layout.to, foot, layout.lower)
+                if under > foot + 0.5 { paper(max(0, layout.to - 1), layout.to, foot + layout.lower, under - foot) }
+            }
             if isDark {
                 // Papier im Dunkeln etwas gedämpft wie auf den anderen Seiten, die Klammer nicht.
                 UIColor.black.withAlphaComponent(0.07).setFill()
