@@ -107,7 +107,7 @@ struct FleaRow: View {
     private var currency: String { find.analysis?.value.normalized.currency ?? "EUR" }
 
     var body: some View {
-        Brettzeile(stueck: stueck, skala: skala, hoehe: 112, breite: 102, tiefe: 18, kante: 11,
+        Brettzeile(stueck: stueck, skala: skala, hoehe: 112, breite: 102, tiefe: 18, kante: 7,
                    preis: skala?.currency == currency ? find.standpreis : nil) {
             Text(stueck.wert.text)
                 .font(stueck.wert.betrag ? InvFont.wert(20, relativeTo: .title3) : InvFont.text(15, relativeTo: .subheadline))

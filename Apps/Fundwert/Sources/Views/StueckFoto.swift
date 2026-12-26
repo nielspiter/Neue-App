@@ -262,7 +262,7 @@ struct StueckFoto {
     }
 }
 
-/// Stück auf dem weißen Brett. Es steht hinter seinem Preisteil, verdeckt ihn nie und ragt nie über das Brett hinaus.
+/// Stück auf dem weißen Brett. Es steht auf seinem Preisteil und ragt nie über das Brett hinaus.
 struct StueckAufBrett: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
@@ -292,11 +292,8 @@ struct StueckAufBrett: View {
 
     private var bild: FreiesFoto? { (geladenKey == foto.key ? geladen : nil) ?? foto.sofort }
 
-    /// Abstand des vordersten Fußes von der Vorderkante als Anteil der Tiefe: hinter dem Preisstreifen, mit etwas Luft für den Schatten.
-    static let standort: CGFloat = Preisbrett.streifenanteil + 0.14
-
-    /// Höhe der ganzen Ansicht: Stück, Vorderkante und der Platz davor.
-    static func hoehe(_ stueck: CGFloat, tiefe: CGFloat, kante: CGFloat) -> CGFloat { stueck + kante + tiefe * standort }
+    /// Höhe der ganzen Ansicht. Rechts unten bleibt Platz für die Vorderkante.
+    static func hoehe(_ stueck: CGFloat, tiefe: CGFloat, kante: CGFloat) -> CGFloat { stueck + kante + tiefe * 0.4 }
 
     var body: some View {
         let ruhig = !waechst || reduceMotion
@@ -306,11 +303,11 @@ struct StueckAufBrett: View {
             let halb = min(size.width / 2 + (brett ? 6 : 0), geo.size.width / 2)
             ZStack(alignment: .bottomLeading) {
                 if brett {
-                    if scheme == .dark { licht(size) }
-                    Preisbrett(teil: gezeigt(ruhig), tiefe: brettTiefe(size), kante: kante, streifen: tiefe * Preisbrett.streifenanteil)
+                    if scheme == .dark { licht(size.height) }
+                    Preisbrett(teil: gezeigt(ruhig), tiefe: brettTiefe(size), kante: kante)
                 }
                 stueck(size)
-                    .padding(.bottom, brett ? kante + tiefe * Self.standort : 0)
+                    .padding(.bottom, brett ? kante + abstand(size) : 0)
                     .offset(x: min(max(mitte, halb), geo.size.width - halb) - size.width / 2, y: ruhig || stueckDa ? 0 : -12)
                     .opacity(ruhig || stueckDa ? 1 : 0)
             }
@@ -349,23 +346,22 @@ struct StueckAufBrett: View {
         guard let bild, bild.image.size.width > 0, bild.image.size.height > 0 else { return CGSize(width: min(breit, hoch * 0.7), height: hoch) }
         let size = bild.image.size
         var scale = min(hoch / size.height, breit / size.width)
-        if brett, bild.spreizung > 0.01 { scale = min(scale, Self.spielraum(tiefe) / bild.spreizung / size.height) }
+        if brett, bild.spreizung > 0.01 { scale = min(scale, Self.tiefste(tiefe) * 0.86 / bild.spreizung / size.height) }
         return CGSize(width: size.width * scale, height: size.height * scale)
     }
 
     /// So tief darf ein Brett für weit auseinander stehende Füße höchstens werden.
     private static func tiefste(_ tiefe: CGFloat) -> CGFloat { tiefe * 2.1 }
 
-    /// Hinter dem hintersten Fuß bleibt ein schmaler Rand des Bretts frei.
-    private static let hinten: CGFloat = 0.96
-
-    /// Platz zwischen vorderstem und hinterstem Fuß auf dem tiefsten Brett.
-    private static func spielraum(_ tiefe: CGFloat) -> CGFloat { tiefste(tiefe) * hinten - tiefe * standort }
-
     private func brettTiefe(_ size: CGSize) -> CGFloat {
         guard let bild else { return tiefe }
-        let noetig = (tiefe * Self.standort + bild.spreizung * size.height) / Self.hinten
-        return min(max(tiefe, noetig), Self.tiefste(tiefe))
+        return min(max(tiefe, bild.spreizung * size.height / 0.86), Self.tiefste(tiefe))
+    }
+
+    /// Abstand des vordersten Fußes von der Vorderkante, so dass auch der hinterste noch auf dem Brett steht.
+    private func abstand(_ size: CGSize) -> CGFloat {
+        let tief = brettTiefe(size)
+        return min(tiefe * 0.4, max(tief * 0.1, tief * 0.96 - (bild?.spreizung ?? 0) * size.height))
     }
 
     // MARK: Stück
@@ -447,19 +443,16 @@ struct StueckAufBrett: View {
         }
     }
 
-    /// Im Dunkeln steigt vom Brett ein schwaches Licht die Wand hinauf: ein flacher Bogen, der an allen Seiten auf null ausläuft, also ohne Kante.
-    private func licht(_ size: CGSize) -> some View {
-        let farbe = Color(hex: 0x7EA4CE)
-        let stufen: [Gradient.Stop] = [
-            Gradient.Stop(color: farbe.opacity(0.2), location: 0), Gradient.Stop(color: farbe.opacity(0.13), location: 0.3),
-            Gradient.Stop(color: farbe.opacity(0.05), location: 0.62), Gradient.Stop(color: farbe.opacity(0), location: 1)
-        ]
-        // Die obere Hälfte einer Ellipse, deren Mitte an der Hinterkante des Bretts liegt.
-        return EllipticalGradient(stops: stufen, center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
-            .frame(height: size.height * 2)
-            .frame(height: size.height, alignment: .top)
-            .clipped()
-            .padding(.bottom, kante + brettTiefe(size))
+    /// Im Dunkeln fällt vom Brett aus über seine ganze Länge ein schwaches Licht auf die Wand; kein runder Fleck hinter dem Stück.
+    private func licht(_ stueckhoehe: CGFloat) -> some View {
+        LinearGradient(colors: [Color(hex: 0x7EA4CE).opacity(0), Color(hex: 0x7EA4CE).opacity(0.2)], startPoint: .top, endPoint: .bottom)
+            .frame(height: stueckhoehe * 0.95)
+            .mask {
+                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.24),
+                                       .init(color: .black, location: 0.76), .init(color: .clear, location: 1)],
+                               startPoint: .leading, endPoint: .trailing)
+            }
+            .padding(.bottom, kante + tiefe)
             .allowsHitTesting(false)
     }
 }

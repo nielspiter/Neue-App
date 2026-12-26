@@ -1043,7 +1043,7 @@
 "split.shares" = "Quote";
 "split.shares.short" = "%d quote";
 "split.shares.hint" = "Se tutti ricevono lo stesso, lascia 1 per tutti. Chi riceve il doppio ha 2.";
-"split.fair" = "In tutto circa %1$@, la parte equa sarebbe %2$@.";
+"split.bar.hint" = "La barra mostra il valore dei pezzi ricevuti, il segno la quota equa.";
 "split.balance" = "Conguaglio";
 "split.even" = "La divisione è equa, nessuno deve compensare nulla.";
 "split.transfer" = "%1$@ dà a %2$@ circa %3$@.";

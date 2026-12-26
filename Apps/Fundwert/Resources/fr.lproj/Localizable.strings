@@ -1043,7 +1043,7 @@
 "split.shares" = "Parts";
 "split.shares.short" = "%d parts";
 "split.shares.hint" = "Si tout le monde reçoit autant, laisse 1 partout. Qui reçoit le double a 2.";
-"split.fair" = "Environ %1$@ au total, la part équitable serait de %2$@.";
+"split.bar.hint" = "La barre montre la valeur des objets reçus, le trait la part équitable.";
 "split.balance" = "Compensation";
 "split.even" = "Le partage est équitable, personne n'a rien à compenser.";
 "split.transfer" = "%1$@ verse à %2$@ environ %3$@.";

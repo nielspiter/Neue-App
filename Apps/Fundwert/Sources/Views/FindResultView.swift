@@ -218,13 +218,11 @@ struct FindResultView: View {
         }
     }
 
-    /// Woher das Gebot kommt und dass ein neues Foto als Einschätzung zählt. Warum zu prüfen ist, steht eine Zeile tiefer beim Nachbau;
-    /// nur ohne Gebot steht es schon hier.
+    /// Warum prüfen, woher das Gebot kommt; und dass ein neues Foto als Einschätzung zählt.
     private var fleaText: String {
         var parts: [String] = []
-        let gebot = Valuation.fleaOffer(for: analysis, asking: askingPrice, call: priceCall)
-        if gebot == nil, let pruefung { parts.append(Valuation.sentences(pruefung.why, 1)) }
-        if gebot != nil {
+        if let pruefung { parts.append(Valuation.sentences(pruefung.why, 1)) }
+        if Valuation.fleaOffer(for: analysis, asking: askingPrice, call: priceCall) != nil {
             parts.append(Valuation.fleaHeadline(for: analysis, asking: askingPrice, call: priceCall) + ". " + T("flea.offer.note"))
         }
         if pruefung != nil { parts.append(T("flea.task.hint")) }
@@ -349,8 +347,6 @@ struct Wertblock<Knopf: View>: View {
     var waechst = false
     /// Beim ersten Ergebnis: ein Satz, wie man das Brett liest.
     var erklaert = false
-    /// Höchste Höhe des Stücks auf dem Brett.
-    var hoehe: CGFloat = 214
     /// Steht gleich unter dem Namen, damit der Hauptknopf bei größter Schrift im ersten Bild ist.
     @ViewBuilder let knopf: () -> Knopf
 
@@ -370,7 +366,7 @@ struct Wertblock<Knopf: View>: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 4)
             Brettvergleich(foto: foto, stufen: Valuation.stufen(analysis), eigene: eigene,
-                           skala: Preisskala(ende: Valuation.scaleMax(for: analysis), currency: analysis.value.normalized.currency), auswahl: $stage, unklar: unklar, waechst: waechst, erklaert: erklaert, hoehe: hoehe)
+                           skala: Preisskala(ende: Valuation.scaleMax(for: analysis), currency: analysis.value.normalized.currency), auswahl: $stage, unklar: unklar, waechst: waechst, erklaert: erklaert)
                 .padding(.top, 20)
             // Gehört zum Foto, nicht zum gewählten Zustand: steht deshalb immer da.
             if !schaeden.isEmpty {
@@ -391,8 +387,8 @@ struct Wertblock<Knopf: View>: View {
 }
 
 extension Wertblock where Knopf == EmptyView {
-    init(analysis: AntiqueAnalysis, foto: StueckFoto, titel: String, stage: Binding<String>, hoehe: CGFloat = 214) {
-        self.init(analysis: analysis, foto: foto, titel: titel, stage: stage, hoehe: hoehe) { EmptyView() }
+    init(analysis: AntiqueAnalysis, foto: StueckFoto, titel: String, stage: Binding<String>) {
+        self.init(analysis: analysis, foto: foto, titel: titel, stage: stage) { EmptyView() }
     }
 }
 
@@ -418,7 +414,7 @@ struct Festwert: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 4)
             let skala = wert.spanne.map { Preisskala.einzeln($0) }
-            StueckAufBrett(foto: foto, teil: skala.flatMap { wert.teil($0) }, hoehe: 200, tiefe: 28, kante: 17).padding(.top, 20)
+            StueckAufBrett(foto: foto, teil: skala.flatMap { wert.teil($0) }, hoehe: 200, tiefe: 28, kante: 11).padding(.top, 20)
             if let skala { SkalaAchse(skala: skala, wert: wert.spanne, unklar: wert.unklar).padding(.top, 8) }
         }
     }

@@ -1043,7 +1043,7 @@
 "split.shares" = "Delen";
 "split.shares.short" = "%d delen";
 "split.shares.hint" = "Krijgt iedereen evenveel, laat het dan op 1 staan. Wie dubbel zoveel krijgt, heeft er 2.";
-"split.fair" = "Samen ongeveer %1$@, eerlijk zou %2$@ zijn.";
+"split.bar.hint" = "De balk toont de waarde van de toegewezen stukken, het streepje het eerlijke deel.";
 "split.balance" = "Verrekening";
 "split.even" = "Het is eerlijk verdeeld, niemand hoeft iets bij te betalen.";
 "split.transfer" = "%1$@ geeft %2$@ ongeveer %3$@.";

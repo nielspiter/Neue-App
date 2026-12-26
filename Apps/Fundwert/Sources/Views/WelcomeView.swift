@@ -27,7 +27,7 @@ struct WelcomeView: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Beispielbrett(stueck: .stuhl, hoehe: gross ? 200 : min(330, max(180, geo.size.height - 370)), tiefe: 42, kante: 20)
+                    Beispielbrett(stueck: .stuhl, hoehe: gross ? 200 : min(330, max(180, geo.size.height - 370)), tiefe: 42, kante: 14)
                         .padding(.top, gross ? 12 : max(12, min(36, geo.size.height - 660)))
                     Text(T("welcome.title")).font(InvFont.head(34, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
                         .fixedSize(horizontal: false, vertical: true)

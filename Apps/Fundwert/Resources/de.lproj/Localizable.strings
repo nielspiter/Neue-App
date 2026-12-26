@@ -1043,7 +1043,7 @@
 "split.shares" = "Anteile";
 "split.shares.short" = "%d Anteile";
 "split.shares.hint" = "Bekommen alle gleich viel, bleibt es überall bei 1. Wer doppelt so viel bekommt, erhält 2.";
-"split.fair" = "Zusammen etwa %1$@, gerecht wären %2$@.";
+"split.bar.hint" = "Das Band zeigt den Wert der zugeteilten Stücke, der Strich den gerechten Anteil.";
 "split.balance" = "Ausgleich";
 "split.even" = "Es ist gerecht verteilt, niemand muss etwas ausgleichen.";
 "split.transfer" = "%1$@ gibt %2$@ etwa %3$@.";
