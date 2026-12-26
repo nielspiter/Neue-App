@@ -117,6 +117,13 @@ struct ScaleStairs: View {
 
     private var hit: Bool { (steps.last?.price ?? .infinity) <= target + 0.004 }
 
+    /// Fehlen mindestens 30 % des heutigen Preises, liegt der Wunsch weiter weg, als das kleine Bild zeigen kann: Die Linie ist gestrichelt
+    /// und rückt ganz nach unten.
+    static func fern(_ price: Double?, target: Double) -> Bool {
+        guard let price, price > 0 else { return false }
+        return (price - target) / price >= 0.3
+    }
+
     /// Anteil über dem Wunschpreis, der die volle Höhe hat.
     static func scale(_ steps: [StairGeometry.Step], target: Double) -> Double {
         guard target > 0, let high = steps.map(\.price).max() else { return full }
@@ -148,7 +155,9 @@ struct ScaleStairs: View {
     var body: some View {
         Canvas { ctx, size in
             let end: CGFloat = hit ? 100 : size.width - 4
-            ctx.stroke(goldLine(size.width, dent: end), with: .color(Palette.mark), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+            let fern = Self.fern(steps.last?.price, target: target)
+            ctx.stroke(goldLine(size.width, dent: end, y: fern ? size.height - 1 : Self.base), with: .color(Palette.mark),
+                       style: StrokeStyle(lineWidth: 2, lineJoin: .round, dash: fern ? [2, 3] : []))
             var points = Self.corners(steps, target: target, now: now, end: end, hit: hit)
             guard let last = points.last else { return }
             let dot = CGPoint(x: end, y: hit ? Self.base + Self.dentDepth - 4.5 : last.y)
@@ -164,11 +173,11 @@ struct ScaleStairs: View {
         .accessibilityHidden(true)
     }
 
-    private func goldLine(_ width: CGFloat, dent x: CGFloat) -> Path {
+    private func goldLine(_ width: CGFloat, dent x: CGFloat, y: CGFloat) -> Path {
         var p = Path()
-        p.move(to: CGPoint(x: 0, y: Self.base))
-        if hit { p.addDent(x: x, y: Self.base, width: Self.dentWidth, depth: Self.dentDepth) }
-        p.addLine(to: CGPoint(x: width, y: Self.base))
+        p.move(to: CGPoint(x: 0, y: y))
+        if hit { p.addDent(x: x, y: y, width: Self.dentWidth, depth: Self.dentDepth) }
+        p.addLine(to: CGPoint(x: width, y: y))
         return p
     }
 }
@@ -209,13 +218,24 @@ struct StringGeometry: Equatable {
     static let dot: CGFloat = 16, thick: CGFloat = 4, depth: CGFloat = 40, reach: CGFloat = 136
     /// So viel Platz braucht die Mulde unter der Linie.
     static let below: CGFloat = 48
+    /// Verkleinert die Mulde, wo ein breiter Griff ihr den Platz nimmt.
+    let mal: CGFloat
+
+    init(steps: [StairGeometry.Step], target: Double, size: CGSize, start: CGFloat = 20, top: CGFloat = 2) {
+        self.init(steps: steps, target: target, line: size.height - Self.below, hitX: start + (size.width - 2 * start) * 0.74, start: start, top: top)
+    }
+
+    /// Auf der Seite einer Wache steht rechts der Griff: Die Mulde endet mindestens 8 davor.
+    static func vorDemGriff(_ ende: CGFloat) -> (hitX: CGFloat, mal: CGFloat) {
+        let frei = max(1, ende - 8), mal = min(1, frei * 0.72 / Self.reach)
+        return (frei - Self.reach * mal / 2, mal)
+    }
 
     /// Die Zeitachse endet mit dem Preis, der den Treffer brachte. `top` ist die Höhe des höchsten Preises.
-    init(steps: [StairGeometry.Step], target: Double, size: CGSize, start: CGFloat = 20, top: CGFloat = 2) {
-        let line = size.height - Self.below
-        let hitX = start + (size.width - 2 * start) * 0.74
+    init(steps: [StairGeometry.Step], target: Double, line: CGFloat, hitX: CGFloat, mal: CGFloat = 1, start: CGFloat, top: CGFloat) {
         self.line = line
         self.hitX = hitX
+        self.mal = mal
         guard steps.count > 1, let last = steps.last, hitX > start else { stairs = []; return }
         let before = Array(steps.dropLast()), base = line - Self.thick / 2 - 2
         let scale = Massstab(before.map(\.price), ziel: target, oben: top, linie: line)
@@ -237,7 +257,7 @@ struct StringGeometry: Equatable {
     func dotY(fall: CGFloat, ring: CGFloat) -> CGFloat {
         let rest = line - Self.thick / 2 - Self.dot / 2
         let from = stairs.last?.y ?? rest
-        return from + (rest - from) * min(1, max(0, fall)) + (fall >= 1 ? Self.sag(ring) : 0)
+        return from + (rest - from) * min(1, max(0, fall)) + (fall >= 1 ? Self.sag(ring) * mal : 0)
     }
 }
 
@@ -253,7 +273,7 @@ struct GoldString: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()
         p.move(to: CGPoint(x: rect.minX, y: geometry.line))
-        p.addDent(x: geometry.hitX, y: geometry.line, width: StringGeometry.reach, depth: StringGeometry.sag(ring))
+        p.addDent(x: geometry.hitX, y: geometry.line, width: StringGeometry.reach * geometry.mal, depth: StringGeometry.sag(ring) * geometry.mal)
         p.addLine(to: CGPoint(x: rect.maxX, y: geometry.line))
         return p
     }

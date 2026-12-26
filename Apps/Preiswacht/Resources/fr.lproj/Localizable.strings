@@ -4,7 +4,7 @@
 "add.camera" = "Prendre une photo";
 "add.failed" = "Cela n'a pas fonctionné. Veuillez réessayer.";
 "add.fetch" = "Lire le prix sur la page";
-"add.linkNoPrice" = "Aucun prix lisible sur cette page. Saisissez-le à la main – le lien reste enregistré.";
+"add.linkNoPrice" = "Aucun prix lisible. Saisissez-le vous-même, le lien reste enregistré.";
 "add.notOffer" = "Aucun prix visible sur la photo. Rapprochez-vous ou saisissez-le à la main.";
 "add.price" = "Prix aujourd'hui";
 "add.product" = "Produit";
@@ -267,3 +267,7 @@
 "empty.paid" = "Payé";
 "empty.claim" = "Récupérer la différence";
 "pay.renews" = "Renouvellement automatique jusqu’à résiliation.";
+
+/* Runde 11 */
+"row.currency" = "Autre devise";
+"pay.cta.trial.short" = "%d jours gratuits";

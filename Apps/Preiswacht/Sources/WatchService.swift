@@ -136,12 +136,13 @@ enum WatchService {
     static func apply(_ result: Result<PriceParser.Found, PriceFetcher.Failure>, link id: UUID, to watch: Watch,
                       center: AlertCenter, now: Date = Date()) async -> Bool {
         guard let i = watch.links.firstIndex(where: { $0.id == id }) else { return false }
-        var link = watch.links[i]
+        var link = watch.links[i], ohneNetz = false
         switch result {
         case .failure(.cancelled):
             return false
         case .failure(let f):
-            link.error = f == .noPrice ? "noPrice" : f == .blocked ? "blocked" : f == .variants ? "variants" : "network"
+            ohneNetz = f.code == "network"
+            link.gescheitert(f.code)
         case .success(let found) where found.needsChoice:
             link.error = "variants"
             let codes = Set(found.variants.compactMap { Currencies.code($0.currency) })
@@ -165,9 +166,8 @@ enum WatchService {
         link.checkedAt = now
         watch.links[i] = link
         // Ohne Netz wurde nichts geprüft: beim nächsten Öffnen sofort wieder versuchen, nicht erst in einer Stunde.
-        if link.error != "network" { watch.lastCheck = now }
+        if !ohneNetz { watch.lastCheck = now }
         let ok = link.error.isEmpty
-        watch.lastError = watch.links.contains { $0.error.isEmpty && $0.price != nil } ? "" : link.error
         guard ok, let best = settle(watch, now: now), best.id == id, let price = best.price else { return ok }
         if best.inStock != false { await notifyIfNeeded(watch, price: price, center: center) }
         return true

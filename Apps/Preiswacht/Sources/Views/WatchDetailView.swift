@@ -38,8 +38,8 @@ struct WatchDetailView: View {
     var body: some View {
         Unterseite(titel: watch.name, wert: kopfWert, rolle: rolleFuersFoto) {
             if watch.isPurchased { kaufTeil } else { wacheTeil }
-            marksList.padding(.top, big ? 32 : 8)
-            details.padding(.top, big ? 32 : 24)
+            marksList.padding(.top, big ? 32 : knopfOben ? 20 : 8)
+            details.padding(.top, big ? 32 : 28)
             Text(T(watch.isPurchased ? "detail.disclaimer.bought" : "detail.disclaimer")).schrift(.klein).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
         } fuss: {
@@ -73,6 +73,11 @@ struct WatchDetailView: View {
 
     // MARK: Wache
 
+    /// Der Wunschpreis ist da, genau wie auf dem Start.
+    private var trifft: Bool { !watch.isPurchased && PriceRules.status(watch) == .reached }
+    /// Beim Treffer steht der Weg zum Shop gleich unter dem Bild. Bei sehr großer Schrift steht er immer schon darüber.
+    private var knopfOben: Bool { !big && trifft && watch.shopURL != nil }
+
     @ViewBuilder private var wacheTeil: some View {
         BigPrice(watch.priceText)
         if watch.current != nil { GapLine(current: watch.currentTotal, target: shotTarget ?? watch.targetPrice, currency: watch.currency) }
@@ -84,10 +89,14 @@ struct WatchDetailView: View {
             boughtAction.padding(.top, 8)
         }
         if !watch.marks.isEmpty { bild.padding(.top, big ? 24 : 12) }
+        if knopfOben {
+            mainAction.padding(.top, 8)
+            boughtAction
+        }
         // Bei sehr großer Schrift steht der Satz ohne Link schon oben.
-        if Pruefstand.hatLink(watch) || !big { shopsKopf.padding(.top, big ? 32 : 0) }
+        if Pruefstand.hatLink(watch) || !big { shopsKopf.padding(.top, big ? 32 : knopfOben ? 16 : 0) }
         if Pruefstand.hatLink(watch) { shopRows }
-        if !big {
+        if !big, !knopfOben {
             mainAction.padding(.top, Pruefstand.hatLink(watch) ? (Screen.isSmall ? 8 : 12) : 0)
             boughtAction
         }
@@ -114,7 +123,7 @@ struct WatchDetailView: View {
     private var bild: some View {
         GoldLine(steps: gezeigt.map { StairGeometry.Step(date: $0.date, price: $0.price + max(0, watch.shipping ?? 0)) },
                  target: Binding(get: { shotTarget ?? watch.targetPrice }, set: { setTarget($0) }), currency: watch.currency, now: now,
-                 ort: .wache, mehr: hatVersandzeile ? 0 : 22, before: ShotDemo.dragged ? watch.targetPrice : nil, onType: tippeWunsch) { zeitraum }
+                 ort: .wache, mehr: hatVersandzeile ? 0 : 22, trifft: trifft, before: ShotDemo.dragged ? watch.targetPrice : nil, onType: tippeWunsch) { zeitraum }
     }
 
     /// Unter dem Abstand steht etwas zu Versand oder Lieferbarkeit.
@@ -234,15 +243,16 @@ struct WatchDetailView: View {
     }
 
     @ViewBuilder private func shopZustand(_ link: ShopLink) -> some View {
-        if link.error == "variants" {
+        let zustand = watch.zustand(link)
+        if zustand == "variants" {
             Handlung(title: T("variant.choose")) { Task { await askVariant(link) } }.frame(minHeight: 32)
-        } else if link.error == "from" {
+        } else if zustand == "from" {
             hinweis(T("status.error.from"), Palette.up)
             Handlung(title: T("detail.manual")) { showManual = true }.frame(minHeight: 32)
-        } else if !watch.sameCurrency(link) {
+        } else if zustand == "currency" {
             hinweis(T("shops.otherCurrency"), Palette.muted)
-        } else if !link.error.isEmpty {
-            hinweis(PriceRules.errorText(link.error), Palette.up)
+        } else if !zustand.isEmpty {
+            hinweis(PriceRules.errorText(zustand), Palette.up)
         } else if link.inStock == false {
             hinweis(T("status.soldOut"), Palette.up)
         } else if let at = link.checkedAt, !Pruefstand.gemeinsam(watch) {
@@ -327,7 +337,6 @@ struct WatchDetailView: View {
                             onDelete: watch.marks.count > 1 ? { delete(m) } : nil)
                 }
             }
-            GaugeRule()
         }
     }
 
@@ -506,8 +515,7 @@ struct WatchDetailView: View {
     }
 
     private func choose(_ variant: PriceParser.Variant, for link: UUID) {
-        guard let i = watch.links.firstIndex(where: { $0.id == link }) else { return }
-        watch.links[i].variantKey = variant.key
+        watch.waehle(variant.key, for: link)
         try? context.save()
         Task { await checkNow() }
     }

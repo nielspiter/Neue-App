@@ -75,6 +75,7 @@ probe-58-groesste-schrift-nicht-billiger -shotStage 2 -seedDemo YES -core.devUnl
 probe-59-groesste-schrift-kauf-einzelheiten -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-60-groesste-schrift-detail-gerollt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotScroll YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-61-groesste-schrift-datenblatt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotSheet datenblatt -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-62-groesste-schrift-detail-treffer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotHit YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-19-langer-name-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLong YES
 probe-20-langer-name-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotLong YES
 probe-21-englisch-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -app.language en
@@ -104,6 +105,7 @@ probe-33-klein-leer -shotStage 2 -shotTab watch
 probe-34-klein-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch
 probe-35-klein-treffer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES
 probe-36-klein-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES
+probe-63-klein-detail-treffer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotHit YES
 probe-37-klein-detail-ohne-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotNoLink YES -shotDetail w3
 probe-38-klein-wache-gratis -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 3
 probe-39-klein-nicht-billiger -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab bought -shotBought gleich

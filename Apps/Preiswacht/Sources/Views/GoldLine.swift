@@ -87,6 +87,8 @@ struct GoldLine<Unten: View>: View {
     let ort: LinienOrt
     /// Punkte, die das Bild höher ist, weil darüber eine Zeile fehlt: So steht die Linie auf jeder Wache an derselben Stelle.
     var mehr: CGFloat = 0
+    /// Der Wunschpreis ist erreicht: Die Linie gibt unter dem Punkt nach, dieselbe Mulde wie auf dem Start.
+    var trifft = false
     /// Früherer Wunschpreis als Strichlinie (nur Bildschirmfoto; sonst merkt ihn sich das Ziehen).
     var before: Double? = nil
     let onType: () -> Void
@@ -112,9 +114,11 @@ struct GoldLine<Unten: View>: View {
     private var top: CGFloat { compact ? 14 : namesHighest ? mass.line(.bild) + 8 : 2 }
     /// Bei sehr großer Schrift steht „Wunschpreis ziehen“ unter dem Zeitraum, daneben ist kein Platz.
     private var tail: CGFloat {
-        if big { return compact ? 14 + mass.line(.bild) + 8 : unterZeitraum + (teaches ? 4 + mass.line(.bild) : 0) }
-        return compact ? (Screen.isSmall ? 40 : 42) : 50
+        if big { return compact ? 14 + mass.line(.bild) + 8 : unterMulde + unterZeitraum + (teaches ? 4 + mass.line(.bild) : 0) }
+        return compact ? (Screen.isSmall ? 40 : 42) : unterMulde + 50
     }
+    /// Alles unter der Linie rückt unter die tiefste Stelle der Mulde.
+    private var unterMulde: CGFloat { trifft ? StringGeometry.depth : 0 }
     private var unterZeitraum: CGFloat { 14 + mass.line(.neben) }
     private var gripText: String { target.map { $0.money(currency) } ?? "–" }
     private var grip: CGSize { CGSize(width: Griff.breite(gripText, size: mass.size(.griff), arrow: 15), height: big ? 56 : 44) }
@@ -138,7 +142,7 @@ struct GoldLine<Unten: View>: View {
 
     /// Einmal 8 pt auf und ab.
     private func wobbleOnce() async {
-        guard !compact, !hintSeen, !reduceMotion, !ShotDemo.isOn else { return }
+        guard !compact, !trifft, !hintSeen, !reduceMotion, !ShotDemo.isOn else { return }
         try? await Task.sleep(for: .milliseconds(700))
         guard !Task.isCancelled else { return }
         hintSeen = true
@@ -155,25 +159,42 @@ struct GoldLine<Unten: View>: View {
         return ZStack(alignment: .topLeading) {
             highest
             oldLine(g, lineY: y, width: width)
-            Path { p in
-                p.move(to: CGPoint(x: 0, y: y))
-                p.addLine(to: CGPoint(x: full - grip.width + 4, y: y))
-            }
-            .stroke(Palette.mark, lineWidth: 3)
-            .offset(y: wobble)
-            Path { p in p.addLines(corners) }
-                .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-            if let last = corners.last {
-                rest(from: last, to: y)
-                Circle().fill(Palette.accent).frame(width: 9, height: 9).position(last)
-            }
-            unten().offset(y: y + 14)
-            if teaches { lesson.offset(y: y + (compact ? 14 : big ? unterZeitraum + 4 : 28)) }
+            if trifft { mulde(bis: full - grip.width, lineY: y) } else { gespannt(corners, bis: full - grip.width, lineY: y) }
+            unten().offset(y: y + 14 + unterMulde)
+            if teaches { lesson.offset(y: y + unterMulde + (compact ? 14 : big ? unterZeitraum + 4 : 28)) }
             handle(g, lineY: y)
                 .position(x: full - grip.width / 2, y: y)
                 .offset(y: wobble)
         }
         .animation(frozen == nil && !reduceMotion ? .snappy : nil, value: target)
+    }
+
+    /// Es fehlt noch etwas: Die Linie liegt gerade, die Treppe endet darüber.
+    @ViewBuilder private func gespannt(_ corners: [CGPoint], bis ende: CGFloat, lineY y: CGFloat) -> some View {
+        Path { p in
+            p.move(to: CGPoint(x: 0, y: y))
+            p.addLine(to: CGPoint(x: ende + 4, y: y))
+        }
+        .stroke(Palette.mark, lineWidth: 3)
+        .offset(y: wobble)
+        Path { p in p.addLines(corners) }
+            .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+        if let last = corners.last {
+            rest(from: last, to: y)
+            Circle().fill(Palette.accent).frame(width: 9, height: 9).position(last)
+        }
+    }
+
+    /// Treffer: das Endbild der angeschlagenen Saite, ohne Bewegung. Die Mulde endet vor dem Griff, der auf der geraden Linie bleibt.
+    @ViewBuilder private func mulde(bis ende: CGFloat, lineY y: CGFloat) -> some View {
+        let ort = StringGeometry.vorDemGriff(ende)
+        let g = StringGeometry(steps: steps, target: target ?? 0, line: y, hitX: ort.hitX, mal: ort.mal, start: 0, top: top)
+        GoldString(geometry: g, ring: 1)
+            .stroke(Palette.mark, style: StrokeStyle(lineWidth: StringGeometry.thick, lineJoin: .round))
+            .frame(width: ende + 4)
+        FallingStairs(geometry: g, fall: 1, ring: 1)
+            .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+        FallingStairs(geometry: g, fall: 1, ring: 1, dot: true).fill(Palette.accent)
     }
 
     private var lesson: some View {

@@ -4,7 +4,7 @@
 "add.camera" = "Take a photo";
 "add.failed" = "That didn't work. Please try again.";
 "add.fetch" = "Get price from page";
-"add.linkNoPrice" = "This page has no readable price. Enter it by hand – the link stays saved.";
+"add.linkNoPrice" = "No readable price. Please enter it yourself, the link stays saved.";
 "add.notOffer" = "No price could be found in the photo. Move closer or enter it by hand.";
 "add.price" = "Price today";
 "add.product" = "Product";
@@ -267,3 +267,7 @@
 "empty.paid" = "Paid";
 "empty.claim" = "Claim back the difference";
 "pay.renews" = "Renews automatically until you cancel.";
+
+/* Runde 11 */
+"row.currency" = "Shop uses another currency";
+"pay.cta.trial.short" = "%d days free";

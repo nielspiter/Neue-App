@@ -23,7 +23,7 @@ final class Laufend {
 
 /// Warum die App eine Wache nicht selbst prüft. Dann sieht der Nutzer selbst nach, und die Liste bietet den Ausweg an.
 enum Stoerung: Equatable {
-    case link, gesperrt, keinPreis, abPreis, ausfuehrung
+    case link, gesperrt, keinPreis, abPreis, ausfuehrung, waehrung
 
     var grund: String {
         switch self {
@@ -32,6 +32,7 @@ enum Stoerung: Equatable {
         case .keinPreis: return T("row.noPrice")
         case .abPreis: return T("row.from")
         case .ausfuehrung: return T("row.variants")
+        case .waehrung: return T("row.currency")
         }
     }
 
@@ -39,7 +40,7 @@ enum Stoerung: Equatable {
         switch self {
         case .link: return T("add.pasteLink")
         case .ausfuehrung: return T("variant.choose")
-        case .gesperrt, .keinPreis, .abPreis: return T("detail.manual")
+        case .gesperrt, .keinPreis, .abPreis, .waehrung: return T("detail.manual")
         }
     }
 }
@@ -58,11 +59,13 @@ struct Pruefstand: Equatable {
     /// Ohne Netz ist keine Störung: Die App versucht es beim nächsten Öffnen von selbst wieder. Geht ein Shop, zählt die Wache als geprüft.
     static func stoerung(_ watch: Watch) -> Stoerung? {
         guard hatLink(watch) else { return .link }
-        switch watch.lastError {
+        switch watch.befund {
         case "blocked": return .gesperrt
         case "noPrice": return .keinPreis
         case "from": return .abPreis
         case "variants": return .ausfuehrung
+        // Lässt sich die Währung umstellen, fragt die Wache danach; das ist dann der Ausweg.
+        case "currency": return watch.suggestedCurrency == nil ? .waehrung : nil
         default: return nil
         }
     }
@@ -72,7 +75,9 @@ struct Pruefstand: Equatable {
 
     /// Wann zuletzt wirklich ein Preis von einer Shop-Seite gelesen wurde. Daten aus älteren Fassungen kennen nur `lastCheck`.
     static func gelesen(_ watch: Watch) -> Date? {
-        watch.links.compactMap(\.readAt).max() ?? (watch.lastError.isEmpty ? watch.lastCheck : nil)
+        if let zeit = watch.links.compactMap(\.readAt).max() { return zeit }
+        let alt = watch.links.isEmpty ? hatLink(watch) : watch.links.contains { $0.price != nil }
+        return alt && watch.befund.isEmpty ? watch.lastCheck : nil
     }
 
     /// Bei allen Seiten ging der letzte Versuch schief: wann das war.
@@ -105,7 +110,7 @@ struct Pruefstand: Equatable {
 
     /// Der Shop ist einfach nur geprüft, ohne Fehler oder Hinweis.
     static func istGlatt(_ link: ShopLink, in watch: Watch) -> Bool {
-        link.error.isEmpty && link.inStock != false && watch.sameCurrency(link) && link.checkedAt != nil
+        watch.zustand(link).isEmpty && link.inStock != false && link.checkedAt != nil
     }
 
     /// Darf iOS diese App im Hintergrund prüfen lassen?
