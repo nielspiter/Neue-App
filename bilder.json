@@ -1869,5 +1869,98 @@
   "name": "lucevia-buch-vertrauen",
   "prompt": "Artistic still life photograph, part of one coherent series: the white pages of an open book with a deep indigo cover, seen from low close up, are gently curved and lit so that they form a long bridge arch of a single page lit golden from below, reaching across a deep indigo gap. Only three colours: clean white, deep indigo blue and warm golden light. Soft depth of field, elegant, minimal, lots of calm empty space in the upper half in smooth deep indigo. No readable text on the pages, no people.",
   "size": "1024x1536"
+ },
+ {
+  "name": "tensinote-haltung-3",
+  "prompt": "Same woman, same clothes, same chair, same light. Exactly from the side, whole person and whole table visible: a complete simple white table with all legs correctly visible, standing on the floor. She sits upright with her back against the chair, both white shoes flat on the floor. Her bare forearm rests completely on the table top, palm up. The grey-blue cuff sits clearly higher on the upper arm: its lower edge ends about 3 cm above the crook of the elbow, bare skin clearly visible between cuff and elbow; cuff at heart height. Small plain monitor on the table without text. Isolated on a transparent background, soft contact shadows only under feet, chair and table legs.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/tensinote-haltung.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "tensinote-manschette",
+  "prompt": "Same photograph style, close-up of the upper arm and elbow from the side: the lower edge of the grey-blue cuff ends clearly about 3 cm (two finger widths) above the crook of the elbow. Two fingers of the other hand are laid flat between the cuff edge and the crook of the elbow to show the distance. Tube along the inside of the arm. Very light cool grey background, natural skin, no text.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/tensinote-arm.png"
+  ]
+ },
+ {
+  "name": "murento-reihe-4",
+  "prompt": "Believable sharp smartphone photograph in landscape format, wide view: the upper corner of a white painted bedroom outside wall and ceiling, window edge far on the left, plain wall on both sides. Exactly in the middle of the picture, in the corner line, is a clearly visible dark grey-green mould patch about the size of a hand with natural irregular speckles, clear white wall all around. Even daylight, fine wall texture sharp. No text.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "murento-reihe-3",
+  "prompt": "Exactly the same photograph: same camera position, light, wall and window. Only change: the mould patch is about two thirds as large, thinner at its edges. The patch stays at the same centre and lies completely inside the earlier outline.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/murento-reihe-4.png"
+  ]
+ },
+ {
+  "name": "murento-reihe-2",
+  "prompt": "Exactly the same photograph: same camera position, light, wall and window. Only change: the mould patch is about one third as large, only a loose group of small speckles. The patch stays at the same centre and lies completely inside the earlier outline.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/murento-reihe-3.png"
+  ]
+ },
+ {
+  "name": "murento-reihe-1",
+  "prompt": "Exactly the same photograph: same camera position, light, wall and window. Only change: only five or six tiny pale grey dots are visible at the same place. The patch stays at the same centre and lies completely inside the earlier outline.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/murento-reihe-2.png"
+  ]
+ },
+ {
+  "name": "murento-reihe-sauber",
+  "prompt": "Exactly the same photograph: same camera position, light, wall and window. Only change: the wall is completely clean, no mould.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/murento-reihe-4.png"
+  ]
+ },
+ {
+  "name": "murento-schlaf-1",
+  "prompt": "Believable sharp smartphone photograph, landscape: bedroom wall behind a wooden bed headboard with a faint grey damp stain low above the skirting board. Everyday flat, daylight, natural colours. No people, no text.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "murento-schlaf-2",
+  "prompt": "Believable sharp smartphone photograph, landscape: window reveal of a bedroom with a few black dots along the lower sealing and slight condensation on the pane. Everyday flat, daylight, natural colours. No people, no text.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "murento-schlaf-3",
+  "prompt": "Believable sharp smartphone photograph, landscape: bedroom outside wall next to a wardrobe seen from the front, small grey speckled patch at half height. Everyday flat, daylight, natural colours. No people, no text.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "laechel-tag-1",
+  "prompt": "The same person photographed on another day with the same smartphone: head turned very slightly to the left, lips a little more closed, slightly warmer indoor light. Same teeth in shape, position and exactly the same tooth colour, same skin, natural differences in stubble or skin moisture. Realistic, sharp, no text.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/laechel-1.png"
+  ]
+ },
+ {
+  "name": "laechel-tag-2",
+  "prompt": "The same person photographed on another day with the same smartphone: head tilted very slightly, wider smile with a bit more of the lower lip moist, cooler morning light. Same teeth in shape, position and exactly the same tooth colour, same skin, natural differences in stubble or skin moisture. Realistic, sharp, no text.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/laechel-1.png"
+  ]
+ },
+ {
+  "name": "laechel-tag-3",
+  "prompt": "The same person photographed on another day with the same smartphone: camera slightly closer and a touch higher, relaxed smile, cloudy daylight. Same teeth in shape, position and exactly the same tooth colour, same skin, natural differences in stubble or skin moisture. Realistic, sharp, no text.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/laechel-1.png"
+  ]
  }
 ]
