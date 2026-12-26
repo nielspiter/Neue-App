@@ -4849,5 +4849,522 @@
    "quality",
    "size"
   ]
+ },
+ "finmetra-mass-forelle": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 133,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 133
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1505
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "finmetra-mass-forelle-klein": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 130,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 130
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1502
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "finmetra-mass-hecht": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 133,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 133
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1505
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "finmetra-mass-barsch": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 129,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 129
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1501
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "finmetra-fluss": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 38,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 38
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1410
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fuellung-spiegelei": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 78,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 78
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1834
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fuellung-tofu": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 73,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 73
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1829
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fuellung-haferbrei": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 72,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 72
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1828
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fuellung-toast": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 70,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 70
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1826
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fuellung-curry": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 70,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 70
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1826
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fuellung-haehnchen": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 78,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 78
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1834
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fuellung-lachs": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 73,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 73
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1829
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "muskel-glutes": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1135,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 111
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2891
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "metriva-bad-baustelle": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 73,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 73
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1445
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "farbsaison-hemd-warm": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1618,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 82
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2990
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "farbsaison-hemd-kuehl": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1618,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 82
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2990
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "straehne-hellblond": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 76,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 76
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1448
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "straehne-dunkelblond": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 76,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 76
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1448
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "straehne-braun": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 76,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 76
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1448
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "straehne-dunkelbraun": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 76,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 76
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1448
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "straehne-schwarz": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 75,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 75
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1447
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "straehne-rot": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 76,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 76
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1448
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "straehne-grau": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 76,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 76
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1448
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
