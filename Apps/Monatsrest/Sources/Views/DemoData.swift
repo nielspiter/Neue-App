@@ -95,8 +95,8 @@ enum DemoData {
         if isLong, values.string(forKey: "shotAmount") == nil {
             list.append(Entry(amount: 10340, category: .electronics, date: store.today, merchant: "Schreibwaren und Bücher Großfeldner & Söhne", source: .hand))
         }
-        // Zwischendurch im Minus, durch eine Einnahme von heute wieder im Plus.
-        if kind == "erholt" { list.append(Entry(amount: 620, isIncome: true, category: .income, date: today, merchant: "Lena Vogt", source: .hand)) }
+        // Zwischendurch im Minus, durch eine Einnahme am 19. wieder im Plus.
+        if kind == "erholt" { list.append(Entry(amount: 620, isIncome: true, category: .income, date: dueDay(19), merchant: "Lena Vogt", source: .hand)) }
         // Der letzte Bon hat Posten und ein Foto.
         if let i = list.lastIndex(where: { $0.source == .receipt && $0.amount == Decimal(2735).hundredth }) {
             list[i].items = [("Vollmilch 1,5 %", 119), ("Bio-Eier 10 St.", 349), ("Käse am Stück", 872), ("Kaffee, ganze Bohne", 1395)]

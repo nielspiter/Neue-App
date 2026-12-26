@@ -98,7 +98,8 @@ struct SpendCurve: View, Animatable {
                 RampLine(points: [point(0, max(before, 0), size), point(end, 0, size), point(0, after, size)], floor: nil).fill(MR.tint)
             }
             (isNegative ? MR.line : MR.hair).frame(height: 1).offset(y: zero.y - 0.5)
-            if isNegative { zeroLabel(size, zero.y) }
+            // Auf dem kleinen iPhone kann ein kleines Minus für die Beschriftung zu flach sein: Dann sagt es nur die Zeile darunter.
+            if isNegative && point(0, min(before, after), size).y - zero.y >= 20 { zeroLabel(size, zero.y) }
             if changed {
                 RampLine(points: [old, point(end, SpendPreview.rest(before, after: end, of: daysLeft), size)])
                     .stroke(MR.was, style: StrokeStyle(lineWidth: 2, lineCap: .round))

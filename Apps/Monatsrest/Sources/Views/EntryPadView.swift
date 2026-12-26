@@ -58,7 +58,7 @@ struct EntryPadView: View {
             } else {
                 top
                 tiles
-                Spacer(minLength: 6).layoutPriority(-1)
+                Spacer(minLength: 12).layoutPriority(-1)
             }
             if !writesNote { keypad }
         }
@@ -118,8 +118,9 @@ struct EntryPadView: View {
                 if large {
                     if !writesNote { noteButton.padding(.vertical, 8) }
                 } else {
-                    if !writesNote { MRRule().padding(.top, 12) }
-                    question.padding(.top, writesNote ? 16 : 12)
+                    let space: CGFloat = MRGrid.isSmall ? 8 : 12
+                    if !writesNote { MRRule().padding(.top, space) }
+                    question.padding(.top, writesNote ? 16 : space)
                 }
             }
             .padding(.horizontal, MRGrid.margin)
@@ -243,7 +244,7 @@ struct EntryPadView: View {
     }
 
     private static let gap: CGFloat = 8
-    private var tileHeight: CGFloat { large ? 60 : MRGrid.isSmall ? 46 : 56 }
+    private var tileHeight: CGFloat { large ? 60 : MRGrid.isSmall ? 44 : 56 }
 
     /// Zwei Reihen gleich breiter Felder, alle ganz zu sehen; was nicht hineinpasst, steht hinter „Mehr“. Keines ist vorausgewählt.
     private var tiles: some View {
@@ -260,9 +261,9 @@ struct EntryPadView: View {
     }
 
     private func tile(_ category: Category, _ width: CGFloat) -> some View {
-        let pot = income || large ? nil : store.pot(for: category)
+        let level = income || large ? nil : store.pot(for: category).map { store.level($0) }
         return Button { save(category) } label: {
-            face(category.title, detail: pot.map { T("pad.left", store.remaining($0).balance(store.currency)) }, isDone: done?.category == category, width)
+            face(category.title, detail: level.map { $0.rest(store.currency) }, isDone: done?.category == category, width)
         }
         .buttonStyle(.plain)
         .accessibilityHint(T(ready ? "pad.saveHint" : "pad.amountFirst"))
@@ -361,7 +362,7 @@ struct EntryPadView: View {
             }
             .foregroundStyle(MR.ink)
             .frame(maxWidth: .infinity)
-            .frame(height: MRGrid.isSmall ? 44 : large ? 52 : 54)
+            .frame(height: MRGrid.isSmall ? 44 : large ? 48 : 54)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -400,7 +401,7 @@ enum PadTiles {
     }
 
     static func width(columns: Int, inner: CGFloat, gap: CGFloat) -> CGFloat {
-        ((inner - CGFloat(columns - 1) * gap) / CGFloat(max(columns, 1))).rounded(.down)
+        (inner - CGFloat(columns - 1) * gap) / CGFloat(max(columns, 1))
     }
 }
 

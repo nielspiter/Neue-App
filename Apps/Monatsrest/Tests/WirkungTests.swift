@@ -686,7 +686,7 @@ final class WirkungTests: XCTestCase {
         s.setMonthlyIncome(900)
         s.add(Entry(amount: 1000, category: .other, date: d(2026, 12, 5)))
         XCTAssertTrue(geometry(s).showsZero, "Im Minus steht die Beschriftung da")
-        s.add(Entry(amount: 400, isIncome: true, category: .income, date: d(2026, 12, 31)))
+        s.add(Entry(amount: 400, isIncome: true, category: .income, date: d(2026, 12, 18)))
         let g = geometry(s)
         XCTAssertEqual(s.summary().rest, 300)
         XCTAssertTrue(g.isNegative)
@@ -752,7 +752,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertTrue(PadTiles.split(Array(all.prefix(6)), columns: 3).more.isEmpty)
         for inner in [CGFloat(272), 327, 345, 392] {
             let width = PadTiles.width(columns: 3, inner: inner, gap: 8)
-            XCTAssertLessThanOrEqual(width * 3 + 16, inner)
+            XCTAssertEqual(width * 3 + 16, inner, accuracy: 0.01)
             XCTAssertGreaterThanOrEqual(width, 80)
         }
     }
@@ -931,6 +931,8 @@ final class WirkungTests: XCTestCase {
         UserDefaults.standard.set("de", forKey: MRLanguage.key)
         XCTAssertEqual(T("pots.overBy", Decimal(29).money("EUR")), "zu viel " + Decimal(29).money("EUR"))
         XCTAssertEqual(pot(60, 89).status("EUR"), Decimal(89).money("EUR") + " ausgegeben")
+        XCTAssertEqual(pot(60, 89).rest("EUR"), "zu viel " + Decimal(29).money("EUR"))
+        XCTAssertEqual(pot(60, 20).rest("EUR"), "noch " + Decimal(40).money("EUR"))
     }
 
     /// Kein Balken füllt sich von rechts: Überzogen ist er leer, ein roter Strich steht am Anfang.

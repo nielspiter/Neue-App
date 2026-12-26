@@ -123,6 +123,9 @@ struct PotLevel: Equatable {
     /// Muster für den Betrag rechts oben, immer ein Wort und die Zahl: „noch 176,25 €“ oder „zu viel 29,00 €“.
     var meaning: String { T(isOver ? "pots.overBy" : "pad.left") }
 
+    /// Dasselbe als Text für die Felder beim Tippen.
+    func rest(_ currency: String) -> String { T(isOver ? "pots.overBy" : "pad.left", abs(remaining).shown(currency)) }
+
     /// Unter dem Balken: „22,03 € pro Tag“, „aufgebraucht“ oder „89,00 € ausgegeben“.
     func status(_ currency: String) -> String {
         if isOver { return T("pots.spent", spent.shown(currency)) }

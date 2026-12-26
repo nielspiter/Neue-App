@@ -199,8 +199,8 @@ struct RampView: View {
                 if picked != nil {
                     MR.line.frame(width: 1, height: geo.size.height).position(x: g.point(index).x, y: geo.size.height / 2)
                 }
-                // Die gezogene Linie endet immer in einem Punkt, auch wenn ein kommender Tag gewählt ist.
-                if index > ramp.todayIndex { RampDot().position(g.now) }
+                // Die gezogene Linie endet immer in einem Punkt, auch wenn ein anderer Tag gewählt ist.
+                if index != ramp.todayIndex { RampDot(color: (ramp.rest.last ?? 0) < 0 ? MR.over : MR.ac).position(g.now) }
                 RampDot(color: value < 0 ? MR.over : MR.ac).position(g.point(index))
                 if g.showsZero { zeroLabel(g) }
             }
