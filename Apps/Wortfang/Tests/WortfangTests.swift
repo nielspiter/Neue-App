@@ -1121,17 +1121,6 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual(Schilder.ansatz(CGPoint(x: 140, y: 60), platz), CGPoint(x: 140, y: 100))
     }
 
-    /// Erster Tag: höchstens drei rote Schilder, und keines zeigt auf die leere Tischplatte.
-    func testAtMostThreeRedLabels() throws {
-        let pack = try XCTUnwrap(Startpaket.laden())
-        let szenen = pack.szenen(lernsprache: "it", muttersprache: "de", now: date(1))
-        let cafe = try XCTUnwrap(szenen.first { $0.starterID == "cafe" })
-        let gewaehlt = Bildkontrast.luecken(cafe.words, bild: StartBild.bild("cafe"))
-        XCTAssertEqual(gewaehlt.count, 3)
-        XCTAssertFalse(cafe.words.contains { $0.starterID == "cafe.tisch" && gewaehlt.contains($0.id) })
-        XCTAssertEqual(Bildkontrast.luecken(Array(cafe.words.prefix(2)), bild: nil).count, 2)
-    }
-
     /// Kleines Bild vom Hund: mit Kopf. Die Nase bleibt die Nase.
     func testDogPictureIncludesTheHead() throws {
         let szene = try XCTUnwrap(BeispielSzenen.szene("hund"))

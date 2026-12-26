@@ -110,16 +110,11 @@ struct TodayView: View {
 
     private func foto(_ szene: SceneEntry, stand: Tagesstand) -> some View {
         let fehlen = stand.fehlen(in: szene)
-        // Höchstens drei Lücken tragen ihr rotes Schild, die übrigen einen roten Punkt; bekannte Wörter stehen weiß daneben.
+        // Jede Lücke trägt ihr rotes Schild, bekannte Wörter stehen weiß daneben.
         // Größte Schrift: nur die Lücken, sonst bliebe vom Foto nichts übrig.
         let gezeigte = szene.words.filter { !gross || stand.fehlt.contains($0.id) }
         let nachbarn = szene.nachbarn(ohne: Set(gezeigte.map(\.id)))
-        let offene = szene.words.filter { stand.fehlt.contains($0.id) }
-        let mitSchild = Bildkontrast.luecken(offene, bild: store.bild(for: szene))
-        let teile = Schild.aus(gezeigte) { word in
-            guard stand.fehlt.contains(word.id) else { return .wort }
-            return mitSchild.contains(word.id) ? .leer : .luecke
-        }
+        let teile = Schild.aus(gezeigte) { stand.fehlt.contains($0.id) ? .leer : .wort }
         // Fehlende Wörter ohne Ding im Foto („morgen“) oder außerhalb des Ausschnitts zählt „+1 außerhalb“ mit: Bild und Zahl passen zusammen.
         let ohneDing = szene.words.filter { stand.fehlt.contains($0.id) && $0.lage == nil }.count
         let zahl = fehlen > 0 ? TN("scene.missing", fehlen) : TN("scene.words", szene.words.count)

@@ -913,36 +913,6 @@ enum Bildkontrast {
         }
         return erstes ?? bestes?.word
     }
-
-    /// Welche Lücken eines Fotos ein rotes Schild tragen, höchstens drei: zuerst das deutlichste Ding, dann die am weitesten entfernten.
-    /// Leere Flächen kommen zuletzt. Die übrigen Lücken bleiben rote Punkte.
-    static func luecken(_ words: [WordCard], bild: UIImage?, hoechstens: Int = 3) -> Set<UUID> {
-        let zeigbar = words.filter { $0.lage != nil }
-        guard zeigbar.count > hoechstens, let bild else { return Set(zeigbar.map(\.id)) }
-        let gemessene = zeigbar.map { (word: $0, wert: gemessen($0, bild)) }.sorted { $0.wert > $1.wert }
-        let klare = gemessene.filter { $0.wert >= mindestens }.map(\.word)
-        let blasse = gemessene.filter { $0.wert < mindestens }.map(\.word)
-        var gewaehlt: [WordCard] = []
-        for var rest in [klare, blasse] {
-            while gewaehlt.count < hoechstens, !rest.isEmpty {
-                var stelle = 0
-                var weiteste: CGFloat = -1
-                for (index, word) in rest.enumerated() {
-                    // Sehr kleine Stellen (ein Fleck Tischplatte) zählen weniger als ein ganzes Ding.
-                    let groesse = min((word.umfang.width * word.umfang.height).squareRoot() / 0.15, 1)
-                    let nah = (gewaehlt.map { abstand($0, word) }.min() ?? 0) * groesse
-                    if nah > weiteste + 0.0001 { (stelle, weiteste) = (index, nah) }
-                }
-                gewaehlt.append(rest.remove(at: stelle))
-            }
-        }
-        return Set(gewaehlt.map(\.id))
-    }
-
-    private static func abstand(_ a: WordCard, _ b: WordCard) -> CGFloat {
-        guard let von = a.lage, let nach = b.lage else { return 0 }
-        return hypot(von.x - nach.x, von.y - nach.y)
-    }
 }
 
 /// Kleines Bild einer Szene: das ganze Foto, quadratisch gefüllt, etwas über der Mitte.
