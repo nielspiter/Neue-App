@@ -2,67 +2,31 @@
 light
 # Lapio zeigt überall nur seine eigene Bezahlseite (Foto 19). Diese Zeile hält den gemeinsamen Ablauf davon ab, zusätzlich die Standardseite des
 # Kerns zu fotografieren, die in dieser App nirgends vorkommt: showPaywall UIPreferredContentSizeCategoryName
-1-begruessung -shotStage 0
-2-fragebogen-ziel -shotStage 0 -shotQuestion 2
-3-plan -shotStage 1 -seedDemo YES
 4-heute -shotStage 2 -seedDemo YES
-5-aufzeichnen -shotStage 2 -seedDemo YES -shotOpen record
-5b-aufzeichnen-vorn -shotStage 2 -seedDemo YES -shotOpen record -shotRecord vorn
-5c-von-selbst-pausiert -shotStage 2 -seedDemo YES -shotOpen record -shotRecord pause
-5d-aufzeichnen-ohne-plus -shotStage 2 -seedDemo YES -shotOpen record -shotFree YES
-5e-aufzeichnen-weit-hinten -shotStage 2 -seedDemo YES -shotOpen record -shotRecord weit
-6-auswertung -shotStage 2 -seedDemo YES -shotOpen summary
-6b-alle-kilometer -shotStage 2 -seedDemo YES -shotOpen summary -shotSplits YES
-6c-gespeichert -shotStage 2 -seedDemo YES -startTab history -shotOpen saved
-6i-ring-waechst -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -shotGrow 0.55
-6d-neue-bestzeit -shotStage 2 -seedDemo YES -startTab history -shotOpen best
-6e-kuerzere-runde -shotStage 2 -seedDemo YES -shotOffer YES -startTab history -shotOpen saved
-6f-doch-als-ganze-gewertet -shotStage 2 -seedDemo YES -shotOffer YES -shotClaim YES -startTab history -shotOpen saved
-6g-nicht-gespeichert -shotStage 2 -seedDemo YES -shotOpen summary -shotFailed YES
-6h-offene-strecke -shotStage 2 -seedDemo YES -startTab history -shotOpen way
-7-runden -shotStage 2 -seedDemo YES -startTab routes
+k4-heute -shotStage 2 -seedDemo YES
+s4-heute -shotStage 2 -seedDemo YES -shotWidth 320
 7b-eine-runde -shotStage 2 -seedDemo YES -startTab routes -shotOpen route
-7c-runden-lange-namen -shotStage 2 -seedDemo YES -startTab routes -shotNames YES -shotMany YES
-8-verlauf -shotStage 2 -seedDemo YES -startTab history
-8b-verlauf-monat -shotStage 2 -seedDemo YES -startTab history -shotScope month
-9-ich -shotStage 2 -seedDemo YES -startTab me
-9b-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotBottom YES
-10-bezahlseite -shotStage 2 -seedDemo YES -shotOpen plus
-10b-bezahlseite-monatlich -shotStage 2 -seedDemo YES -shotOpen plus -shotMonthly YES
-13-standort-aus -shotStage 2 -seedDemo YES -shotOpen locationOff
-29-neue-runde -shotStage 2 -seedDemo YES -shotOffer YES
-30-heute-60-laeufe -shotStage 2 -seedDemo YES -shotMany YES
-14-erster-tag -shotStage 2 -shotEmpty YES
+k7b-eine-runde -shotStage 2 -seedDemo YES -startTab routes -shotOpen route
+s7b-eine-runde -shotStage 2 -seedDemo YES -startTab routes -shotOpen route -shotWidth 320
 15-heute-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k15-heute-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+s15-heute-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotWidth 320
 16-aufzeichnen-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k16-aufzeichnen-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+s16-aufzeichnen-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotWidth 320
 16b-pausiert-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -shotRecord pause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k16b-pausiert-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -shotRecord pause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+s16b-pausiert-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -shotRecord pause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotWidth 320
 17-auswertung-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k17-auswertung-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+s17-auswertung-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotWidth 320
 17b-gespeichert-groesste-schrift -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k17b-gespeichert-groesste-schrift -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+s17b-gespeichert-groesste-schrift -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotWidth 320
 17c-nicht-gespeichert-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summary -shotFailed YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-18-runden-groesste-schrift -shotStage 2 -seedDemo YES -startTab routes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-19-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen plus -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k17c-nicht-gespeichert-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summary -shotFailed YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+s17c-nicht-gespeichert-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summary -shotFailed YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotWidth 320
 26-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-27-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-20-heute-en -shotStage 2 -seedDemo YES -AppleLanguages (en) -AppleLocale en_US
-21-auswertung-en -shotStage 2 -seedDemo YES -shotOpen summary -AppleLanguages (en) -AppleLocale en_US
-28-fragebogen-pl -shotStage 0 -shotQuestion 2 -AppleLanguages (pl) -AppleLocale pl_PL
-22-aufzeichnen-pl -shotStage 2 -seedDemo YES -shotOpen record -AppleLanguages (pl) -AppleLocale pl_PL
-22b-gespeichert-pl -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -AppleLanguages (pl) -AppleLocale pl_PL
-23-bezahlseite-pl -shotStage 2 -seedDemo YES -shotOpen plus -AppleLanguages (pl) -AppleLocale pl_PL
-31-begruessung-fr -shotStage 0 -AppleLanguages (fr) -AppleLocale fr_FR
-32-gespeichert-fr -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -AppleLanguages (fr) -AppleLocale fr_FR
-33-ich-fr -shotStage 2 -seedDemo YES -startTab me -AppleLanguages (fr) -AppleLocale fr_FR
-34-pausiert-nl -shotStage 2 -seedDemo YES -shotOpen record -shotRecord pause -AppleLanguages (nl) -AppleLocale nl_NL
-35-heute-es -shotStage 2 -seedDemo YES -shotOffer YES -AppleLanguages (es) -AppleLocale es_ES
-36-weit-hinten-es -shotStage 2 -seedDemo YES -shotOpen record -shotRecord weit -AppleLanguages (es) -AppleLocale es_ES
-37-runden-it -shotStage 2 -seedDemo YES -startTab routes -AppleLanguages (it) -AppleLocale it_IT
-38-gespeichert-pt -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -AppleLanguages (pt) -AppleLocale pt_BR
+k26-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+s26-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotWidth 320
 dark
-11-heute-dunkel -shotStage 2 -seedDemo YES
-12-aufzeichnen-dunkel -shotStage 2 -seedDemo YES -shotOpen record
-24-auswertung-dunkel -shotStage 2 -seedDemo YES -shotOpen summary
-24b-gespeichert-dunkel -shotStage 2 -seedDemo YES -startTab history -shotOpen saved
-24c-neue-bestzeit-dunkel -shotStage 2 -seedDemo YES -startTab history -shotOpen best
-25-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotOpen plus
-7d-runden-dunkel -shotStage 2 -seedDemo YES -startTab routes
-9c-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
