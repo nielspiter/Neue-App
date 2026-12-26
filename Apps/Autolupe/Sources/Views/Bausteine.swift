@@ -346,6 +346,11 @@ struct SpotPhoto: View {
         }
     }
 
+    /// Liegt der nächste Fund gleich darunter, steht das Schild oben, sonst deckte es dessen Ring zu.
+    private func tagAbove(_ mark: Mark) -> Bool {
+        marks.contains { $0.id != mark.id && $0.spot.y > mark.spot.y && $0.spot.y - mark.spot.y < 0.35 && abs($0.spot.x - mark.spot.x) < 0.3 }
+    }
+
     private func ring(_ mark: Mark) -> some View {
         let isOn = mark.id == selected
         return Button {
@@ -358,11 +363,11 @@ struct SpotPhoto: View {
                     .padding(isOn ? 2 : 1)
             }
             .frame(width: Self.ring, height: Self.ring)
-            .overlay(alignment: .bottom) {
+            .overlay(alignment: tagAbove(mark) ? .top : .bottom) {
                 // Bei sehr großer Schrift trägt nur der gewählte Fund sein Schild, sonst lägen zwei übereinander.
                 if let price = mark.price, isOn || !typeSize.isAccessibilitySize {
                     // Auf dem Foto immer dunkel auf Weiß.
-                    PriceTag(text: price).environment(\.colorScheme, .light).offset(y: 15)
+                    PriceTag(text: price).environment(\.colorScheme, .light).offset(y: tagAbove(mark) ? -15 : 15)
                 }
             }
             .contentShape(Circle())
