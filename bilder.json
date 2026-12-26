@@ -2325,5 +2325,45 @@
    "erzeugt/restlos-curry.png"
   ],
   "size": "1536x1024"
+ },
+ {
+  "name": "lichtprobe-portraet",
+  "prompt": "Candid realistic modern smartphone photograph from everyday life, natural, unposed, true colours, fine detail, no text, no logos, no phone visible. A woman around 35 laughing at a cafe table, a bright window behind her, her face in shadow but detailed, linen shirt, coffee cup.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lichtprobe-strand",
+  "prompt": "Candid realistic modern smartphone photograph from everyday life, natural, unposed, true colours, fine detail, no text, no logos, no phone visible. Two friends walking away along a wide beach at low tide, the sea horizon perfectly level across the picture, soft evening light.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lichtprobe-kueche",
+  "prompt": "Candid realistic modern smartphone photograph from everyday life, natural, unposed, true colours, fine detail, no text, no logos, no phone visible. A home-cooked dinner table seen from slightly above, pasta, salad, glasses, warm lamp light, hands reaching for bread.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lichtprobe-wanderung",
+  "prompt": "Candid realistic modern smartphone photograph from everyday life, natural, unposed, true colours, fine detail, no text, no logos, no phone visible. A hiker with a small backpack from behind on a mountain path, view over a valley with a lake, clear midday light.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lichtprobe-hund",
+  "prompt": "Candid realistic modern smartphone photograph from everyday life, natural, unposed, true colours, fine detail, no text, no logos, no phone visible. A wet brown dog shaking itself at a lake shore, water drops in the air, late afternoon.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lichtprobe-strasse",
+  "prompt": "Candid realistic modern smartphone photograph from everyday life, natural, unposed, true colours, fine detail, no text, no logos, no phone visible. A quiet European old-town street with bicycles after rain, reflections on cobblestones, overcast light.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "lichtprobe-see",
+  "prompt": "Candid realistic modern smartphone photograph from everyday life, natural, unposed, true colours, fine detail, no text, no logos, no phone visible. A wooden jetty on a calm lake with a family from behind sitting at its end, level horizon, forest shore.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "lichtprobe-markt",
+  "prompt": "Candid realistic modern smartphone photograph from everyday life, natural, unposed, true colours, fine detail, no text, no logos, no phone visible. Colourful fruit and vegetables on a weekly market stand, a hand choosing tomatoes, open shade.",
+  "size": "1536x1024"
  }
 ]
