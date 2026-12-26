@@ -115,7 +115,8 @@ enum ScreenshotSupport {
         growing.createdAt = daysAgo(14)
         growing.nextCheckAt = daysAgo(today ? -7 : 0)
         context.insert(growing)
-        for (index, days) in (today ? [14, 7, 0] : [14, 7]).enumerated() {
+        let growingDays: [Int] = today ? [14, 7, 0] : [14, 7]
+        for (index, days) in growingDays.enumerated() {
             add(corner(demo, area: cornerAreas[index]), photo: "murento-ecke-\(index + 1)", days: days, outline: DemoOutline.corner[index], to: growing)
         }
 
