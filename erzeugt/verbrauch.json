@@ -10335,5 +10335,97 @@
    "quality",
    "size"
   ]
+ },
+ "faden2-stoff-bag": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-chino": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-coat": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-coat-offen": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-dress": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-jeans": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-knit": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-loafer": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-scarf": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-shirt": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-shorts": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-skirt": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-sneaker": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-tee": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-stoff-trousers": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-teil-chino": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-teil-hemd": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-teil-jeans": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-teil-kleid": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-teil-pullover": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-teil-schal": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "faden2-teil-tasche": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "formwerk2-tag60b": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
  }
 }
