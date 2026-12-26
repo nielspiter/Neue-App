@@ -68,6 +68,19 @@ final class PreisbrettTests: XCTestCase {
         XCTAssertEqual(schmal.rechts, 360, accuracy: 0.01)
     }
 
+    /// Die Preise stehen unter den Enden des blauen Teils; ist er schmal, rücken sie auseinander und bleiben auf dem Brett.
+    func testPricesStandAtTheEndsOfTheBluePart() {
+        let weit = Kantenpreise.orte(von: 0.25, bis: 0.75, breite: 360, klein: 40, gross: 50)
+        XCTAssertEqual(weit.klein, 70, accuracy: 0.01)
+        XCTAssertEqual(weit.gross, 245, accuracy: 0.01)
+        for mitte in stride(from: CGFloat(0), through: 1, by: 0.05) {
+            let eng = Kantenpreise.orte(von: max(mitte - 0.03, 0), bis: min(mitte + 0.03, 1), breite: 360, klein: 60, gross: 70)
+            XCTAssertGreaterThanOrEqual(eng.klein, 0, "\(mitte)")
+            XCTAssertLessThanOrEqual(eng.gross + 70, 360.01, "\(mitte)")
+            XCTAssertGreaterThanOrEqual(eng.gross - eng.klein - 60, Kantenpreise.luft - 0.01, "\(mitte)")
+        }
+    }
+
     /// Zusammen gezeigte Stücke liegen auf einer Skala: gleicher Betrag, gleicher Ort.
     func testPiecesShownTogetherShareOneScale() throws {
         let cheap = Stueckwert.von(Find(analysis: try demo(low: 40, high: 110), photo: nil))

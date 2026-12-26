@@ -62,7 +62,10 @@ struct FleaMarketView: View {
                                 }
                             }
                             .padding(.top, 10)
-                            if !typeSize.isAccessibilitySize, let skala { SkalaAchse(skala: skala).padding(.top, 10) }
+                            if !typeSize.isAccessibilitySize, let skala {
+                                let einziges = finds.count == 1 ? finds.first.map { Stueckwert.von($0) } : nil
+                                SkalaAchse(skala: skala, wert: einziges?.spanne, unklar: einziges?.unklar ?? false).padding(.top, 10)
+                            }
                         }
                     }
                 }

@@ -16,7 +16,7 @@ was es grob wert ist. Danach die Stücke eines Nachlasses gerecht unter mehreren
 | Gratis | 3 Einschätzungen (unbrauchbare Fotos zählen nicht) |
 | Aufbau (25.12.2026) | eigene Leiste mit vier Reitern ohne Kamera in der Mitte, Kamera als Knopf auf jeder Seite, Einstieg mit einer Seite und einer Frage, eigene Bezahlseite (`FundPaywall`), eigenes Profil (`ProfileView`), weißer Grund, Pillen-Knöpfe, SF Pro |
 | Farben | Porzellanblau `#1466B8` (dunkel `#5AA2EC`), Schrift `#14181F`, Nebentext `#5B6673`, Karten `#F5F7FA`, Statuspunkt `#E0A100` |
-| Markenzeichen | Das Preisbrett (`Views/Brett.swift`, 26.12.2026): Das weiße Brett ist die Skala ab 0, der blaue Teil die geschätzte Preisspanne. Blau steht nie als Schmuck. Zusammen gezeigte Stücke (Start, Sammlung) haben dieselbe Skala. Umriss statt Fläche = Wert unklar, schwarzer Teil = eigener Betrag, ganz weiß = noch kein Wert (Kamera, leere Seiten, Bezahlseite) |
+| Markenzeichen | Das Preisbrett (`Views/Brett.swift`, 26.12.2026): Das weiße Brett ist das Regal, nur seine Vorderkante die Skala ab 0: Der blaue Teil dort ist die geschätzte Preisspanne, kleinster und größter Preis stehen an seinen Enden, die Oberseite bleibt neutral. Blau steht nie als Schmuck. Zusammen gezeigte Stücke (Start, Sammlung) haben dieselbe Skala. Blass mit Umriss = Wert unklar, schwarzer Teil = eigener Betrag, ganz weiß = noch kein Wert (Kamera, leere Seiten, Bezahlseite) |
 | Symbol | Amphore mit Lupe |
 
 ## Eigener Nutzen (Pflicht laut Welle 2)

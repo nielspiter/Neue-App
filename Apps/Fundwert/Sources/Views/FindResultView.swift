@@ -391,7 +391,7 @@ extension Wertblock where Knopf == EmptyView {
     }
 }
 
-/// Kopf eines Stücks, dessen Wert nicht geschätzt oder noch offen ist: Betrag als schwarzer Teil des Bretts (Gutachten, selbst
+/// Kopf eines Stücks, dessen Wert nicht geschätzt oder noch offen ist: Betrag als schwarzer Teil der Vorderkante (Gutachten, selbst
 /// nachgesehen, verkauft); ohne Betrag bleibt das Brett weiß und der Grund steht an der Stelle der Zahl.
 struct Festwert: View {
     let titel: String
@@ -414,7 +414,7 @@ struct Festwert: View {
             .padding(.top, 4)
             let skala = wert.spanne.map { Preisskala.einzeln($0) }
             StueckAufBrett(foto: foto, teil: skala.flatMap { wert.teil($0) }, hoehe: 200, tiefe: 28, kante: 11).padding(.top, 20)
-            if let skala { SkalaAchse(skala: skala).padding(.top, 8) }
+            if let skala { SkalaAchse(skala: skala, wert: wert.spanne, unklar: wert.unklar).padding(.top, 8) }
         }
     }
 }

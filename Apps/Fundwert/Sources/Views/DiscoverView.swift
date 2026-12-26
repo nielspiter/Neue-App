@@ -29,7 +29,11 @@ struct DiscoverView: View {
                             if gross { knoepfe.padding(.top, 14) }
                         } else {
                             reihen(stuecke, skala, hoehe)
-                            if !gross, let skala { SkalaAchse(skala: skala).padding(.top, 8) }
+                            if !gross, let skala {
+                                // Unter einem einzigen Brett stehen seine Preise, sonst die gemeinsame Skala.
+                                let einziges = stuecke.count == 1 ? stuecke.first?.wert : nil
+                                SkalaAchse(skala: skala, wert: einziges?.spanne, unklar: einziges?.unklar ?? false).padding(.top, 8)
+                            }
                         }
                     }
                     .padding(.horizontal, Inv.edge)
@@ -139,7 +143,7 @@ struct Brettzeile<Angaben: View>: View {
             VStack(alignment: .leading, spacing: 8) {
                 titel.fixedSize(horizontal: false, vertical: true)
                 brett(nil)
-                if let skala { SkalaAchse(skala: skala) }
+                if let skala { SkalaAchse(skala: skala, wert: stueck.wert.spanne, unklar: stueck.wert.unklar) }
                 VStack(alignment: .leading, spacing: 1) { angaben() }
                     .minimumScaleFactor(0.6)
             }

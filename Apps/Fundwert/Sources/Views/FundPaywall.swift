@@ -99,7 +99,6 @@ struct FundPaywall: View {
                     if gross {
                         plaene.padding(.top, 16)
                         kleingedrucktes.padding(.top, 14)
-                        kaufknopf.padding(.top, 20)
                         versprechen.padding(.top, 24)
                         verweise.padding(.top, 8)
                     } else {
@@ -116,7 +115,10 @@ struct FundPaywall: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !gross {
+            if gross {
+                // Nur der Knopf steht fest: Preise und Bedingungen rollen darüber, die Verweise folgen am Ende der Seite.
+                if angebot != nil { KnopfLeiste(linie: false) { kaufknopf } }
+            } else {
                 VStack(spacing: 4) {
                     kaufknopf
                     verweise
