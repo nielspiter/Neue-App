@@ -34,7 +34,8 @@ struct PaperBand: View {
     static func photoWidth(_ width: CGFloat, zoom: CGFloat) -> CGFloat { max(1, width - 2 * inset) * zoom }
 
     private var photoWidth: CGFloat { Self.photoWidth(width, zoom: zoom) }
-    private var stripWidth: CGFloat { max(width, photoWidth + 2 * Self.inset) }
+    /// Reicht auch nach dem Verschieben bis zum rechten Rand, sonst endet das Papier als Stufe.
+    private var stripWidth: CGFloat { max(width + shift, photoWidth + 2 * Self.inset) }
     private var height: CGFloat { max(20, (photoWidth / max(0.3, aspect)).rounded()) }
     private var shift: CGFloat { (part?.lowerBound ?? 0) * photoWidth }
 
