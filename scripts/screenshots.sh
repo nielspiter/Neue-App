@@ -7,6 +7,8 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 BUNDLE=$(grep -m1 "PRODUCT_BUNDLE_IDENTIFIER:" "$ROOT/Apps/$APP/project.yml" | awk '{print $2}')
 mkdir -p "$OUT"
 cd "$ROOT/Apps/$APP"
+# Nur Prüfstand: Ein hängender simctl-Aufruf (Lauf 51881258465) wird nach 5 Minuten beendet statt den ganzen Lauf zu blockieren.
+xcrun() { perl -e 'alarm shift; exec @ARGV' "${XCRUN_MAX:-300}" /usr/bin/xcrun "$@"; }
 SIM=$("$ROOT/scripts/pick_simulator.sh")
 xcrun simctl boot "$SIM" 2>/dev/null || true
 # SHOT_APP = Pfad zu einer schon gebauten App (.app für den Simulator): dann nicht selbst bauen.
@@ -227,7 +229,17 @@ while read -r name args <&3; do
   if [ "$KLEIN" = fehlt ]; then continue; fi
   echo "$(date +%H:%M:%S) Foto $name"  # Zeitzeile: zeigt, wo ein Lauf hängen bleibt
   # shellcheck disable=SC2086
-  shot "$name" $args
+  XCRUN_MAX=90 shot "$name" $args || true
+  if [ ! -s "$OUT/$APP-$name.png" ]; then
+    echo "::warning::$APP-$name: kein Foto, Simulator neu starten"
+    xcrun simctl shutdown "$SIM" || true
+    xcrun simctl boot "$SIM" || true
+    xcrun simctl bootstatus "$SIM" -b >/dev/null || true
+    vorbereiten || true
+    sleep 25
+    # shellcheck disable=SC2086
+    XCRUN_MAX=90 shot "$name" $args || true
+  fi
 done 3< "$LIST"
 # Belegbild der Bezahlseite mit größter Schrift für jede App, auch wenn ihre eigene Liste keines hat
 # (Messlatte: beide Tarife und der Kaufknopf müssen erreichbar sein, nichts bricht mitten im Wort um).

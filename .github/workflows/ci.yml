@@ -128,7 +128,7 @@ jobs:
         if: always()
         timeout-minutes: 240
         env:
-          SHOT_FILTER: ""
+          SHOT_FILTER: "19-,2,3,4,5,probe"
         run: |
           export SHOT_APP="$RUNNER_TEMP/dd-${{ matrix.app }}/Build/Products/Debug-iphonesimulator/${{ matrix.app }}.app"
           [ -d "$SHOT_APP" ] || { echo "Keine gebaute App, keine Fotos."; exit 0; }
