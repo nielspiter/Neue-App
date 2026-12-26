@@ -38,10 +38,10 @@ struct ProposalView: View {
                     .overlay(alignment: .top) { controls }
             } content: {
                 VStack(alignment: .leading, spacing: 0) {
-                    Budgetstrecke(changes: proposal.changes, budget: request.budget, selected: selected,
-                                  numbersSelectedOnly: true, onSelect: select)
+                    Budgetstrecke(changes: proposal.changes, budget: request.budget, selected: selected, onSelect: select)
                     VStack(alignment: .leading, spacing: 28) {
                         VStack(alignment: .leading, spacing: 14) {
+                            legend
                             intro
                             steps
                         }
@@ -190,9 +190,40 @@ struct ProposalView: View {
         }
     }
 
-    /// Wohin die Schritte führen, von wem der Vorschlag kommt und was alles zusammen kostet. Kein Bild des Stils: Es zeigte ein
-    /// anderes Zimmer, als die Schritte ergeben.
+    /// Was die Strecke darüber zeigt: je breiter ein Feld, desto teurer der Schritt.
+    private var legend: some View {
+        let fits = request.budget > 0 && proposal.totalMax <= request.budget
+        return Text(fits ? T("strip.legend.budget", request.budget.euro) : T("strip.legend"))
+            .font(Grundriss.small).foregroundStyle(Grundriss.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityHidden(true)
+    }
+
+    /// Wohin die Schritte führen, von wem der Vorschlag kommt und was alles zusammen kostet; rechts klein das Ziel, als Beispiel beschriftet.
     private var intro: some View {
+        HStack(alignment: .center, spacing: 12) {
+            introText
+            if !isLarge, !isExample, let goal {
+                VStack(spacing: 3) {
+                    Color.clear.frame(width: 84, height: 63)
+                        .overlay { Image(goal).resizable().scaledToFill() }
+                        .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
+                    Text(T("ideas.example.label")).font(Grundriss.small).foregroundStyle(Grundriss.mute)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .frame(width: 84)
+                }
+                .accessibilityHidden(true)
+            }
+        }
+    }
+
+    /// Zielbild: im Beispielzimmer genau das Zimmer nach allen Schritten, sonst ein Raum im gewählten Stil.
+    private var goal: String? {
+        if isDemo { return Beispielraum.names.last }
+        return request.style?.tileName
+    }
+
+    private var introText: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(proposalTitle(steps: proposal.changes.count, style: request.style))
                 .font(isLarge ? Grundriss.heading : Grundriss.name).tracking(-0.4).accessibilityAddTraits(.isHeader)

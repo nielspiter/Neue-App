@@ -6,7 +6,9 @@
 "step.view.short" = "Details";
 "paywall.demo.3" = "Nieuwe grepen";
 "paywall.demo.2" = "Tegelfolie";
-"paywall.demo.1" = "Hanglamp";
+"paywall.demo.1" = "Tafelloper";
+"strip.legend" = "Breedte = kosten";
+"strip.legend.budget" = "Breedte = kosten, volle breedte = budget %@";
 "need.unit.one" = "liter";
 "need.unit" = "liter";
 "result.leave.q" = "Dit voorstel niet bewaren?";

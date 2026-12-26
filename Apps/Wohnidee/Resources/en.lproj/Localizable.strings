@@ -6,7 +6,9 @@
 "step.view.short" = "Details";
 "paywall.demo.3" = "New handles";
 "paywall.demo.2" = "Tile stickers";
-"paywall.demo.1" = "Pendant lamp";
+"paywall.demo.1" = "Table runner";
+"strip.legend" = "Width = cost";
+"strip.legend.budget" = "Width = cost, full width = budget %@";
 "need.unit.one" = "litre";
 "need.unit" = "litres";
 "result.leave.q" = "Leave without saving this proposal?";

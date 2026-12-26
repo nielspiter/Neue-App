@@ -6,7 +6,9 @@
 "step.view.short" = "Détails";
 "paywall.demo.3" = "Nouvelles poignées";
 "paywall.demo.2" = "Adhésif carrelage";
-"paywall.demo.1" = "Suspension";
+"paywall.demo.1" = "Chemin de table";
+"strip.legend" = "Largeur = coût";
+"strip.legend.budget" = "Largeur = coût, largeur totale = budget %@";
 "need.unit.one" = "litre";
 "need.unit" = "litres";
 "result.leave.q" = "Quitter sans enregistrer cette proposition ?";

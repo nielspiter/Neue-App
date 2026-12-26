@@ -349,7 +349,7 @@ private struct BeispielSchritte: View {
 
     static var changes: [InteriorProposal.Change] {
         let steps: [(String, Int, Int, PhotoSpot)] = [
-            (T("paywall.demo.1"), 60, 140, PhotoSpot(x: 15, y: 47)),
+            (T("paywall.demo.1"), 15, 35, PhotoSpot(x: 23, y: 62)),
             (T("paywall.demo.2"), 30, 70, PhotoSpot(x: 55, y: 42)),
             (T("paywall.demo.3"), 20, 50, PhotoSpot(x: 73, y: 76))
         ]
@@ -371,8 +371,10 @@ private struct BeispielSchritte: View {
     }
 
     private func labels(_ changes: [InteriorProposal.Change], image: CGSize, frame: CGSize) -> some View {
-        // Oberkante der drei Schilder: das erste unter seiner Stelle, die beiden anderen darüber.
-        let tops: [CGFloat] = [frame.height * 0.58, max(frame.height * 0.2, 62), frame.height * 0.412]
+        // Oberkante der drei Schilder, jedes über seiner Stelle. Das dritte beginnt erst unter der zweiten Stelle: Lange Namen
+        // reichen weit nach links und deckten sie sonst zu.
+        let second = SpotMap.position(changes[1].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame).y
+        let tops: [CGFloat] = [frame.height * 0.38, max(frame.height * 0.2, 62), max(frame.height * 0.5, second + 14)]
         // Der Strich der ersten Stelle endet im Schild, nicht an seiner runden Ecke.
         let first = SpotMap.position(changes[0].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame).x
         return ZStack(alignment: .topLeading) {
@@ -386,8 +388,8 @@ private struct BeispielSchritte: View {
                     .frame(width: 11, height: 11)
                     .offset(x: point.x - 5.5, y: point.y - 5.5)
             }
-            label(1, changes[0]).padding(.leading, min(20, max(6, first - 18))).offset(y: tops[0])
-            label(2, changes[1]).padding(.leading, frame.width * 0.25).offset(y: tops[1])
+            label(1, changes[0]).padding(.leading, min(8, max(6, first - 18))).offset(y: tops[0])
+            label(2, changes[1]).padding(.leading, frame.width * 0.45).offset(y: tops[1])
             label(3, changes[2]).padding(.trailing, 12).frame(width: frame.width, alignment: .trailing).offset(y: tops[2])
         }
         .frame(width: frame.width, height: frame.height, alignment: .topLeading)

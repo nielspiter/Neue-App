@@ -6,7 +6,9 @@
 "step.view.short" = "Einzelheiten";
 "paywall.demo.3" = "Neue Griffe";
 "paywall.demo.2" = "Fliesenfolie";
-"paywall.demo.1" = "Pendelleuchte";
+"paywall.demo.1" = "Tischläufer";
+"strip.legend" = "Breite = Kosten";
+"strip.legend.budget" = "Breite = Kosten, volle Breite = Budget %@";
 "need.unit.one" = "Liter";
 "need.unit" = "Liter";
 "result.leave.q" = "Diesen Vorschlag nicht sichern?";

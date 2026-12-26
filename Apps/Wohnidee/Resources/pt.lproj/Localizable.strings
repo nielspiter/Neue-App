@@ -6,7 +6,9 @@
 "step.view.short" = "Detalhes";
 "paywall.demo.3" = "Puxadores novos";
 "paywall.demo.2" = "Vinil de azulejo";
-"paywall.demo.1" = "Candeeiro";
+"paywall.demo.1" = "Caminho de mesa";
+"strip.legend" = "Largura = custo";
+"strip.legend.budget" = "Largura = custo, largura total = orçamento %@";
 "need.unit.one" = "litro";
 "need.unit" = "litros";
 "result.leave.q" = "Sair sem guardar esta proposta?";

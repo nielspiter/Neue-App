@@ -47,6 +47,34 @@ enum SpotMap {
         return isFree(place(isUp)) || !isFree(place(!isUp)) ? place(isUp) : place(!isUp)
     }
 
+    /// Mitten aller Nummern: jede wie in `disc`, aber so, dass sie weder eine andere Stelle noch eine andere Nummer verdeckt; sonst seitlich.
+    /// `isBeside`: gleich zur Seite mit mehr Platz, weil Möbel meist höher als breit neben ihrer Stelle weitergehen.
+    static func discs(for points: [CGPoint], reach: CGFloat, radius: CGFloat, frame: CGSize, blocked: [CGRect] = [],
+                      isBeside: Bool = false) -> [CGPoint] {
+        var result: [CGPoint] = []
+        for (index, point) in points.enumerated() {
+            let usual = disc(for: point, reach: reach, radius: radius, frame: frame, blocked: blocked)
+            let inward: CGFloat = point.x < frame.width / 2 ? 1 : -1
+            let sides = [CGPoint(x: point.x + inward * reach, y: point.y), CGPoint(x: point.x - inward * reach, y: point.y)]
+            let other = CGPoint(x: point.x, y: 2 * point.y - usual.y)
+            let slant = reach * 0.75
+            let corners = [CGPoint(x: point.x + inward * slant, y: point.y - slant), CGPoint(x: point.x + inward * slant, y: point.y + slant)]
+            let choices = isBeside ? sides + [usual, other] : [usual] + sides + [other] + corners
+            let free = choices.first { center in
+                let area = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
+                guard CGRect(origin: .zero, size: frame).contains(area), !blocked.contains(where: { $0.intersects(area) }) else { return false }
+                let coversSpot = points.indices.contains { $0 != index && distance(points[$0], center) < radius + 8 }
+                return !coversSpot && !result.contains { distance($0, center) < radius * 2.4 }
+            }
+            result.append(free ?? usual)
+        }
+        return result
+    }
+
+    private static func distance(_ first: CGPoint, _ second: CGPoint) -> CGFloat {
+        ((first.x - second.x) * (first.x - second.x) + (first.y - second.y) * (first.y - second.y)).squareRoot()
+    }
+
     static func position(_ spot: PhotoSpot, image: CGSize, frame: CGSize, anchor: CGPoint = SpotMap.center) -> CGPoint {
         let area = fill(image, frame, anchor)
         return CGPoint(x: area.minX + area.width * CGFloat(spot.x) / 100, y: area.minY + area.height * CGFloat(spot.y) / 100)

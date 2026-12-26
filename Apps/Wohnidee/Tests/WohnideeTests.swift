@@ -258,6 +258,59 @@ final class WohnideeTests: XCTestCase {
         }
     }
 
+    /// Messpunkte im fotografierten Wohnzimmer, mit einem und mit drei Tipps: Möbel, Steckdose, Leiste und Korb bleiben frei.
+    func testWallMaskLeavesFurnitureSocketSkirtingAndBasketAlone() throws {
+        for taps in [[PaintPoint(x: 0.52, y: 0.36)], [PaintPoint(x: 0.30, y: 0.30), PaintPoint(x: 0.24, y: 0.62), PaintPoint(x: 0.735, y: 0.60)]] {
+            let result = try coverage("DemoBefore", taps)
+            // Auch die Wand im Schatten zwischen Sofa und Kommode wird gefärbt.
+            for (x, y) in [(0.745, 0.58), (0.755, 0.64), (0.21, 0.62), (0.69, 0.35), (0.352, 0.52), (0.6, 0.49)] {
+                XCTAssertGreaterThan(result.at(x, y), 150, "Wand \(x) \(y)")
+            }
+            // Kommodenseite oben, Mitte, unten; Steckdose, Fußleiste rechts und links.
+            for (x, y) in [(0.767, 0.56), (0.767, 0.62), (0.767, 0.68), (0.74, 0.632), (0.745, 0.703), (0.23, 0.677)] {
+                XCTAssertLessThan(result.at(x, y), 50, "Möbel oder Leiste \(x) \(y)")
+            }
+            // Decke auf der Lehne, Korb, Kästchen, gelber Buchrücken.
+            for (x, y) in [(0.345, 0.60), (0.29, 0.72), (0.835, 0.527), (0.79, 0.51)] {
+                XCTAssertLessThan(result.at(x, y), 50, "Gegenstand \(x) \(y)")
+            }
+        }
+    }
+
+    /// Weiße Wand im Tageslicht: Zimmerdecke, Fensterrahmen, Heizkörper, Tür und Lampe bleiben frei.
+    func testPaleWallStopsAtCeilingWindowRadiatorAndDoor() throws {
+        let result = try coverage("DemoBedroom", [PaintPoint(x: 0.1, y: 0.35)])
+        for (x, y) in [(0.1, 0.35), (0.3, 0.17), (0.56, 0.45), (0.55, 0.6)] {
+            XCTAssertGreaterThan(result.at(x, y), 200, "Wand \(x) \(y)")
+        }
+        for (x, y) in [(0.3, 0.05), (0.8, 0.04), (0.5, 0.1), (0.35, 0.22), (0.35, 0.62), (0.03, 0.6), (0.62, 0.06), (0.7, 0.5), (0.6, 0.8)] {
+            XCTAssertLessThan(result.at(x, y), 50, "Daneben \(x) \(y)")
+        }
+        XCTAssertLessThan(result.share, 0.3)
+    }
+
+    /// Ein heller Fleck, wo früher ein Bild hing, scheint durch den neuen Anstrich nicht mehr durch.
+    func testNewPaintCoversAnOldPatch() throws {
+        let photo = try XCTUnwrap(PixelImage(try picture("DemoBefore")))
+        let result = try XCTUnwrap(WallPaint.preview(of: photo, draft: PaintDraft(hex: "#9DAA8F", name: "", points: [PaintPoint(x: 0.52, y: 0.36)])))
+        func light(_ image: PixelImage, _ xs: ClosedRange<Double>, _ ys: ClosedRange<Double>) -> Double {
+            var sum = 0.0
+            var count = 0.0
+            for y in Int(ys.lowerBound * Double(image.height))..<Int(ys.upperBound * Double(image.height)) {
+                for x in Int(xs.lowerBound * Double(image.width))..<Int(xs.upperBound * Double(image.width)) {
+                    let i = (y * image.width + x) * 4
+                    sum += 0.299 * Double(image.rgba[i]) + 0.587 * Double(image.rgba[i + 1]) + 0.114 * Double(image.rgba[i + 2])
+                    count += 1
+                }
+            }
+            return sum / max(count, 1)
+        }
+        // Rand des Flecks gegen die Wand gleich darüber.
+        func step(_ image: PixelImage) -> Double { light(image, 0.665...0.705, 0.323...0.333) - light(image, 0.665...0.705, 0.301...0.312) }
+        XCTAssertGreaterThan(step(photo), 4)
+        XCTAssertLessThan(step(result), step(photo) * 0.65)
+    }
+
     /// Der Regler zeigt den gefärbten Anteil am Foto.
     func testPaintReportsItsShareOfThePhoto() throws {
         let draft = PaintDraft(hex: "#9DAA8F", name: "Salbei", points: [PaintPoint(x: 0.2, y: 0.5)])
@@ -625,6 +678,22 @@ final class WohnideeTests: XCTestCase {
         XCTAssertEqual(disc(30, 140).y, 172)
         // Ganz unten bleibt die Nummer im Bild.
         XCTAssertEqual(disc(200, 330).y, 298)
+    }
+
+    /// Keine Nummer liegt auf der Stelle eines anderen Schritts; allein steht sie neben ihrer Stelle, auf der Seite mit mehr Platz.
+    func testNumbersLeaveOtherSpotsFree() {
+        let frame = CGSize(width: 393, height: 336)
+        // Die übliche Lage der unteren Nummer (darüber) läge genau auf der oberen Stelle.
+        let points = [CGPoint(x: 200, y: 150), CGPoint(x: 200, y: 182)]
+        let discs = SpotMap.discs(for: points, reach: 32, radius: 14, frame: frame)
+        XCTAssertEqual(discs[0], CGPoint(x: 200, y: 118))
+        for (index, disc) in discs.enumerated() {
+            for (other, point) in points.enumerated() where other != index {
+                XCTAssertGreaterThan(hypot(disc.x - point.x, disc.y - point.y), 21)
+            }
+        }
+        XCTAssertEqual(SpotMap.discs(for: [CGPoint(x: 330, y: 190)], reach: 71, radius: 23, frame: frame, isBeside: true), [CGPoint(x: 259, y: 190)])
+        XCTAssertEqual(SpotMap.discs(for: [CGPoint(x: 60, y: 190)], reach: 71, radius: 23, frame: frame, isBeside: true), [CGPoint(x: 131, y: 190)])
     }
 
     func testMarkersNeverHideEachOther() {

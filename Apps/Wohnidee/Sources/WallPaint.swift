@@ -107,6 +107,7 @@ enum WallPaint {
         let inside = mask.map { $0 > 127 }
         let wall = WallField.spread(inside, width: image.width, height: image.height, radius: 2, all: true)
         let other = WallField.spread(inside.map { !$0 }, width: image.width, height: image.height, radius: 2, all: true)
+        let lights = evened(image, wall: wall, other: other)
         var out = image
         for index in mask.indices where !other[index] {
             if !wall[index], let edge = edgeShare(at: index, in: image, wall: wall, other: other, mask: mask[index]) {
@@ -118,7 +119,7 @@ enum WallPaint {
                 }
                 continue
             }
-            let light = min(max(luma(image.rgba, index) / mean, 0.3), 1.5)
+            let light = min(max(lights[index] / mean, 0.3), 1.5)
             let alpha: Float = wall[index] ? 1 : Float(mask[index]) / 255
             for channel in 0..<3 {
                 let position = index * 4 + channel
@@ -128,6 +129,38 @@ enum WallPaint {
             }
         }
         return out
+    }
+
+    /// Helligkeit der Wand, wie sie frisch gestrichen aussieht: Der neue Anstrich deckt alte Flecken und Dübelstellen, weiche Lichtverläufe
+    /// und deutliche Schatten bleiben.
+    private static func evened(_ image: PixelImage, wall: [Bool], other: [Bool]) -> [Float] {
+        let w = image.width
+        let h = image.height
+        var lights = wall.indices.map { luma(image.rgba, $0) }
+        var sums = [Float](repeating: 0, count: lights.count)
+        var parts = sums
+        for index in wall.indices where wall[index] {
+            sums[index] = lights[index]
+            parts[index] = 1
+        }
+        let near = max(2, max(w, h) / 160)
+        let far = max(4, max(w, h) / 16)
+        let nearSums = WallField.box(sums, width: w, height: h, radius: near)
+        let nearParts = WallField.box(parts, width: w, height: h, radius: near)
+        for radius in [far, far / 2] {
+            sums = WallField.box(sums, width: w, height: h, radius: radius)
+            parts = WallField.box(parts, width: w, height: h, radius: radius)
+        }
+        for index in wall.indices where !other[index] && parts[index] > 0.02 {
+            let base = sums[index] / parts[index]
+            let off = lights[index] - base
+            // Flecken weichen wenig vom Umfeld ab, Schatten von Möbeln viel.
+            let around = nearParts[index] > 0.02 ? nearSums[index] / nearParts[index] - base : off
+            let t = min(max((abs(around) - 8) / 14, 0), 1)
+            let shadow = t * t * (3 - 2 * t)
+            lights[index] = base + off * (0.25 + 0.75 * shadow)
+        }
+        return lights
     }
 
     /// Wie viel Wand in einem Bildpunkt am Rand steckt: Vergleich mit der sicheren Wand und dem Gegenstand daneben.
@@ -244,6 +277,8 @@ struct WallField: Sendable {
     private let crease: [Float]
     /// Übliche Stärke zufälliger Knicke in diesem Foto (Rauschen, Raufaser).
     private let noise: Float
+    /// Lange scharfe Kanten, auch schwache: Deckenkante, Wandecke, Fensterrahmen, Heizkörper, Schrankseite.
+    private let ridge: [Bool]
     private let halfWidth: Int
     private let halfHeight: Int
 
@@ -285,6 +320,7 @@ struct WallField: Sendable {
         let crease = Self.creases(small, edge: Self.halved(edge, width: w, height: h), width: w / 2, height: h / 2)
         let found = crease.filter { $0 > 0 }.sorted()
         noise = found.isEmpty ? 0 : min(found[found.count / 2], 0.7)
+        ridge = Self.ridges(edge: edge, layers: [light, blue, red], width: w, height: h)
         self.crease = crease
         self.light = light
         self.blue = blue
@@ -319,7 +355,7 @@ struct WallField: Sendable {
     /// Gefärbte Fläche: erst sichere Kerne für „Wand“ und „alles andere“, dann treffen sich beide an der stärksten Kante.
     func mask(seeds: [Int], kept: [Int], tolerance: Float) -> [UInt8] {
         let count = width * height
-        let open = openArea(tolerance, colour: colour(at: seeds[0]))
+        let (open, line) = openArea(tolerance, seed: seeds[0])
         var mark = [UInt8](repeating: 0, count: count)
         var similar = [Bool](repeating: false, count: count)
         for seed in seeds {
@@ -339,8 +375,9 @@ struct WallField: Sendable {
             if part.count >= count / 1250 { for index in part { mark[index] = Self.other } }
         }
         for index in 0..<count where mark[index] == 0 && !similar[index] { mark[index] = Self.other }
+        let core = mark
         flood(&mark)
-        sortByColour(&mark, excluded: excluded, tolerance: tolerance)
+        sortByColour(&mark, core: core, line: line, excluded: excluded, tolerance: tolerance)
         let area = Self.box(mark.map { $0 == Self.paint ? 1 : 0 }, width: width, height: height, radius: 1)
         return area.map { UInt8(min(max($0 * 255, 0), 255)) }
     }
@@ -353,12 +390,13 @@ struct WallField: Sendable {
         return b * b + r * r > Self.colouredFrom
     }
 
-    /// Ab diesem Farbanteil (0,08 im Quadrat) gilt eine Wand als farbig.
-    private static let colouredFrom: Float = 0.0064
+    /// Ab diesem Farbanteil (0,2 im Quadrat) gilt eine Wand als farbig. Weiße Wände im warmen Licht liegen darunter.
+    private static let colouredFrom: Float = 0.04
 
     /// Letzte Stufe: Der Farbton im Verhältnis zur Helligkeit bleibt auf der Wand auch im Schatten gleich. Was anders gefärbt ist
     /// (Bücher, Steckdose, Decke auf dem Bett), fällt heraus; bei farbigen Wänden kommt dazu, was bis an die Möbel noch fehlt.
-    private func sortByColour(_ mark: inout [UInt8], excluded: [Bool], tolerance: Float) {
+    /// `core`: sichere Flächen vor dem Füllen der Lücken, `line`: Kanten, über die nichts wächst.
+    private func sortByColour(_ mark: inout [UInt8], core: [UInt8], line: [Bool], excluded: [Bool], tolerance: Float) {
         let count = width * height
         var blues: [Float] = []
         var reds: [Float] = []
@@ -392,7 +430,7 @@ struct WallField: Sendable {
                 let across = abs(b * r0 - r * b0) / strength
                 // `across` im Verhältnis zu `along` ist der Farbton: Holzboden und Korb sind orange, nicht gelb wie die Wand.
                 fits[index] = along > 0.5 && along < 3 && across < max(0.2 * along, slack) && sharpLight[index] > dark
-                joins[index] = fits[index] && along > 0.72 && across < max(0.17 * along, slack) && sharpLight[index] > dark * 1.2
+                joins[index] = fits[index] && along > 0.55 && across < max(0.17 * along, slack) && sharpLight[index] > dark * 1.2
             } else {
                 let y = max(light[index], 20)
                 let db = blue[index] / y - b0
@@ -401,25 +439,16 @@ struct WallField: Sendable {
             }
         }
         var area = [Bool](repeating: false, count: count)
-        var front: [Int] = []
-        for index in 0..<count where mark[index] == Self.paint && fits[index] {
-            area[index] = true
-            front.append(index)
-        }
-        // Bis an die Möbel wachsen; steht der Regler weit links, nur ein paar Bildpunkte.
-        var left = isColoured ? (tolerance < 24 ? 6 : count) : 0
-        while left > 0, !front.isEmpty {
-            left -= 1
-            var next: [Int] = []
-            for index in front {
-                let x = index % width
-                for near in [x > 0 ? index - 1 : -1, x < width - 1 ? index + 1 : -1, index - width, index + width]
-                where near >= 0 && near < count && joins[near] && !area[near] {
-                    area[near] = true
-                    next.append(near)
-                }
+        if isColoured {
+            for index in 0..<count where core[index] == Self.paint && fits[index] { area[index] = true }
+            extendColoured(&area, joins: joins, blue: b0, red: r0, tolerance: tolerance)
+        } else {
+            // Bei blassen Wänden sagt die Farbe wenig: Nur dicht an der sicheren Fläche darf überhaupt etwas dazukommen.
+            let close = Self.spread(core.map { $0 == Self.paint }, width: width, height: height, radius: 7, all: false)
+            for index in 0..<count where mark[index] == Self.paint && close[index] && !excluded[index] {
+                area[index] = fits[index] || core[index] == Self.paint
             }
-            front = next
+            if tolerance >= 24 { extendPale(&area, core: core, line: line, excluded: excluded, blue: b0, red: r0) }
         }
         // Einzelne Punkte in der Wand schließen, einzelne Flecken daneben entfernen.
         var holes = area.map { !$0 }
@@ -432,8 +461,139 @@ struct WallField: Sendable {
             let part = Self.connected(from: start, in: &spots, width: width)
             if part.count < count / 8_000 { for index in part { area[index] = false } }
         }
-        if isColoured { removeLeaks(from: &area, blue: b0 / strength, red: r0 / strength) }
+        if isColoured {
+            removeLeaks(from: &area, blue: b0 / strength, red: r0 / strength)
+            removeStrips(from: &area)
+        }
         for index in 0..<count { mark[index] = area[index] ? Self.paint : Self.other }
+    }
+
+    /// Nachbarn oben, unten, links und rechts.
+    @inline(__always)
+    private func forEachNeighbour(of index: Int, _ body: (Int) -> Void) {
+        let x = index % width
+        if x > 0 { body(index - 1) }
+        if x < width - 1 { body(index + 1) }
+        if index >= width { body(index - width) }
+        if index + width < width * height { body(index + width) }
+    }
+
+    /// Farbige Wand bis an die Möbel wachsen lassen. Jeder Punkt vergleicht sich mit der Wand dicht daneben, nicht mit der ganzen Wand:
+    /// Ein weicher Schatten geht durch, die dunkle Schrankseite, eine Steckdose oder eine lange Kante hält auf.
+    private func extendColoured(_ area: inout [Bool], joins: [Bool], blue b0: Float, red r0: Float, tolerance: Float) {
+        let count = width * height
+        let strength = b0 * b0 + r0 * r0
+        var nearLight = [Float](repeating: 0, count: count)
+        var nearTone = [Float](repeating: 0, count: count)
+        var front: [Int] = []
+        for index in 0..<count where area[index] {
+            let y = max(light[index], 20)
+            nearLight[index] = light[index]
+            nearTone[index] = (blue[index] / y * b0 + red[index] / y * r0) / strength
+            front.append(index)
+        }
+        // Steht der Regler weit links, nur ein paar Bildpunkte. Weit weg von der sicheren Fläche muss die Farbe genau stimmen.
+        let steps = tolerance < 24 ? 6 : count
+        let close = Int(Float(max(width, height)) * 0.09)
+        var step = 0
+        while step < steps, !front.isEmpty {
+            step += 1
+            let isFar = step > close
+            var next: [Int] = []
+            for index in front {
+                let wallLight = nearLight[index]
+                let wallTone = nearTone[index]
+                forEachNeighbour(of: index) { near in
+                    guard joins[near], !area[near], !ridge[near] else { return }
+                    let value = sharpLight[near]
+                    let y = max(value, 20)
+                    let b = sharpBlue[near] / y
+                    let r = sharpRed[near] / y
+                    let tone = (b * b0 + r * r0) / strength
+                    if isFar, tone < 0.85 || tone > 1.3 || abs(b * r0 - r * b0) / strength > 0.1 { return }
+                    guard value >= 0.8 * wallLight, value <= 1.25 * wallLight,
+                          tone >= 0.75 * wallTone, tone <= 1.35 * wallTone else { return }
+                    area[near] = true
+                    nearLight[near] = wallLight + 0.05 * (value - wallLight)
+                    nearTone[near] = wallTone + 0.05 * (tone - wallTone)
+                    next.append(near)
+                }
+            }
+            front = next
+        }
+        // Der scharfe Schatten neben einem Bild gehört zur Wand.
+        var left = [Bool](repeating: false, count: count)
+        var all = area
+        for index in 0..<count where joins[index] && !area[index] {
+            left[index] = true
+            all[index] = true
+        }
+        let hanging = enclosed(by: all)
+        for start in 0..<count where left[start] {
+            let part = Self.connected(from: start, in: &left, width: width)
+            if part.count < count / 200, isShadow(part, wall: all, hanging: hanging) { for index in part { area[index] = true } }
+        }
+    }
+
+    /// Blasse Wand noch ein kurzes Stück weiter, bis eine Kante kommt: Neben Möbeln liegt oft ein Schatten oder ein Farbschein.
+    private func extendPale(_ area: inout [Bool], core: [UInt8], line: [Bool], excluded: [Bool], blue b0: Float, red r0: Float) {
+        let count = width * height
+        var nearLight = [Float](repeating: 0, count: count)
+        var nearBlue = nearLight
+        var nearRed = nearLight
+        var front: [Int] = []
+        for index in 0..<count where area[index] {
+            let y = max(sharpLight[index], 20)
+            nearLight[index] = y
+            nearBlue[index] = sharpBlue[index] / y
+            nearRed[index] = sharpRed[index] / y
+            front.append(index)
+        }
+        var left = 26
+        while left > 0, !front.isEmpty {
+            left -= 1
+            var next: [Int] = []
+            for index in front {
+                let wallLight = nearLight[index]
+                let wallBlue = nearBlue[index]
+                let wallRed = nearRed[index]
+                forEachNeighbour(of: index) { near in
+                    guard !area[near], !line[near], !excluded[near], core[near] != Self.other else { return }
+                    let y = max(sharpLight[near], 20)
+                    let b = sharpBlue[near] / y
+                    let r = sharpRed[near] / y
+                    let db = b - wallBlue
+                    let dr = r - wallRed
+                    guard abs(y - wallLight) <= 0.07 * wallLight, db * db + dr * dr <= 0.0009,
+                          (b - b0) * (b - b0) + (r - r0) * (r - r0) <= 0.006 else { return }
+                    area[near] = true
+                    nearLight[near] = wallLight + 0.1 * (y - wallLight)
+                    nearBlue[near] = wallBlue + 0.1 * db
+                    nearRed[near] = wallRed + 0.1 * dr
+                    next.append(near)
+                }
+            }
+            front = next
+        }
+    }
+
+    /// Schmale lange Ausläufer zurücknehmen, z. B. einen gelben Buchrücken vor der gelben Wand.
+    private func removeStrips(from area: inout [Bool]) {
+        let small = Self.spread(area, width: width, height: height, radius: 3, all: true)
+        let wide = Self.spread(small, width: width, height: height, radius: 5, all: false)
+        var thin = area
+        for index in thin.indices where wide[index] { thin[index] = false }
+        for start in thin.indices where thin[start] {
+            let part = Self.connected(from: start, in: &thin, width: width)
+            var left = width, right = 0, top = height, bottom = 0
+            for index in part {
+                left = min(left, index % width)
+                right = max(right, index % width)
+                top = min(top, index / width)
+                bottom = max(bottom, index / width)
+            }
+            if max(right - left, bottom - top) + 1 >= max(width, height) / 40 { for index in part { area[index] = false } }
+        }
     }
 
     /// Gegenstände in fast derselben Farbe (Korbrand, Buchrücken, Decke) zurücknehmen: Sie sind deutlich dunkler, satter oder blasser
@@ -519,8 +679,9 @@ struct WallField: Sendable {
         return touches && part.count * 2 >= (right - left + 1) * (bottom - top + 1)
     }
 
-    /// Glatte Stellen ohne Möbelkante und ohne langen Knick.
-    private func openArea(_ tolerance: Float, colour: Float) -> [Bool] {
+    /// Glatte Stellen ohne Möbelkante und ohne langen Knick; `line` sind die Kanten und Knicke, über die nichts wächst.
+    private func openArea(_ tolerance: Float, seed: Int) -> (open: [Bool], line: [Bool]) {
+        let colour = self.colour(at: seed)
         // Eine bunte Wand hebt sich schon durch ihre Farbe ab: Knicke zählen dort weniger.
         let share = tolerance / 30 * (1 + max(colour - 12, 0) / 27)
         let weakest = max(0.55, 1.8 * noise) * share
@@ -563,11 +724,29 @@ struct WallField: Sendable {
             line[index] = true
             if index % halfWidth + 1 < halfWidth { line[index + 1] = true }
         }
+        // Farbige Wände trennt schon die Farbe; dort sollen Zierleisten die Fläche nicht zerteilen.
+        let usesRidges = !isColoured(at: seed)
         var open = [Bool](repeating: false, count: width * height)
+        var stops = ridge
         for y in 0..<height {
-            for x in 0..<width { open[y * width + x] = edge[y * width + x] < limit && !line[halfIndex(x, y)] }
+            for x in 0..<width {
+                let index = y * width + x
+                let isLine = line[halfIndex(x, y)]
+                open[index] = edge[index] < limit && !isLine
+                if isLine { stops[index] = true }
+            }
         }
-        return open
+        if usesRidges {
+            for index in 0..<(width * height) where ridge[index] {
+                open[index] = false
+                let hasRight = index % width + 1 < width
+                let hasBelow = index + width < width * height
+                if hasRight { open[index + 1] = false }
+                if hasBelow { open[index + width] = false }
+                if hasRight, hasBelow { open[index + width + 1] = false }
+            }
+        }
+        return (open, stops)
     }
 
     /// Eine gerade Wandecke, die nur teilweise zu sehen ist, an beiden Enden verlängern, bis ein Möbel kommt.
@@ -658,16 +837,68 @@ struct WallField: Sendable {
             for x in max(sx - neck, 0)...min(sx + neck, width - 1) where fits[y * width + x] { wide[y * width + x] = true }
         }
         var core = [Bool](repeating: false, count: count)
-        for index in Self.connected(from: seed, in: &wide, width: width) { core[index] = true }
+        let first = Self.connected(from: seed, in: &wide, width: width)
+        for index in first { core[index] = true }
+        for index in follow(first, core: &core, open: open, seed: seed, limit: limit * 4, weight: weight, neck: neck) {
+            fits[index] = true
+            similar[index] = true
+        }
         var area = Self.spread(core, width: width, height: height, radius: neck, all: false)
         for index in 0..<count where !fits[index] { area[index] = false }
         return (area, similar)
     }
 
+    /// Weiter über weiche Schatten: Es zählt der Unterschied zur Wand direkt daneben. Kanten und Engstellen halten weiterhin auf.
+    /// Ergänzt `core` und nennt alle Punkte, die danach zur Wand gehören dürfen.
+    private func follow(_ start: [Int], core: inout [Bool], open: [Bool], seed: Int, limit: Float, weight: Float, neck: Int) -> [Int] {
+        let count = width * height
+        let room = Self.spread(open, width: width, height: height, radius: neck, all: true)
+        var nearLight = [Float](repeating: 0, count: count)
+        var nearBlue = nearLight
+        var nearRed = nearLight
+        for index in start {
+            let y = max(light[index], 20)
+            nearLight[index] = y
+            nearBlue[index] = blue[index] / y
+            nearRed[index] = red[index] / y
+        }
+        var grown = core
+        var front = start
+        while !front.isEmpty {
+            var next: [Int] = []
+            for index in front {
+                let wallLight = nearLight[index]
+                let wallBlue = nearBlue[index]
+                let wallRed = nearRed[index]
+                forEachNeighbour(of: index) { near in
+                    guard room[near], !grown[near] else { return }
+                    let y = max(light[near], 20)
+                    let db = blue[near] / y - wallBlue
+                    let dr = red[near] / y - wallRed
+                    guard abs(y - wallLight) <= 0.07 * wallLight, db * db + dr * dr <= 0.001225 else { return }
+                    let dl = light[near] - light[seed]
+                    let fromBlue = blue[near] - blue[seed]
+                    let fromRed = red[near] - red[seed]
+                    let distance: Float = dl * dl * 0.2 + (fromBlue * fromBlue + fromRed * fromRed) * weight
+                    guard distance <= limit else { return }
+                    grown[near] = true
+                    nearLight[near] = wallLight + 0.05 * (y - wallLight)
+                    nearBlue[near] = wallBlue + 0.05 * db
+                    nearRed[near] = wallRed + 0.05 * dr
+                    next.append(near)
+                }
+            }
+            front = next
+        }
+        core = grown
+        let around = Self.spread(grown, width: width, height: height, radius: neck, all: false)
+        return around.indices.filter { around[$0] && open[$0] }
+    }
+
     /// „Ausnehmen“: die Fläche um den Punkt, notfalls enger gefasst, damit nicht die ganze Wand verschwindet; mindestens ein Punkt.
     private func leaveOut(_ point: Int, seeds: [Int], open: [Bool], tolerance: Float, mark: inout [UInt8]) {
         for share: Float in [1, 0.6, 0.35, 0.2] {
-            let area = grow(from: point, open: share == 1 ? open : openArea(tolerance * share, colour: colour(at: seeds[0])), tolerance: tolerance * share).area
+            let area = grow(from: point, open: share == 1 ? open : openArea(tolerance * share, seed: seeds[0]).open, tolerance: tolerance * share).area
             if seeds.contains(where: { area[$0] }) { continue }
             var size = 0
             for index in area.indices where area[index] {
@@ -712,6 +943,128 @@ struct WallField: Sendable {
                 spread(from: index, level: level)
             }
         }
+    }
+
+    // MARK: Kanten
+
+    /// Sucht den Kamm jeder Kante, auch schwacher, und behält nur scharfe Kanten, die lang genug sind. Ein weicher Schatten steigt
+    /// über eine breite Strecke an und zählt nicht. Kleine Lücken schließen sich geradeaus, wenn dort eine andere Kante folgt.
+    private static func ridges(edge: [Float], layers: [[Float]], width w: Int, height h: Int) -> [Bool] {
+        let count = w * h
+        var result = [Bool](repeating: false, count: count)
+        guard w > 6, h > 6 else { return result }
+
+        func slope(_ values: [Float], _ x: Int, _ y: Int, _ dx: Int, _ dy: Int) -> Float {
+            values[min(max(y + dy, 0), h - 1) * w + min(max(x + dx, 0), w - 1)]
+                - values[min(max(y - dy, 0), h - 1) * w + min(max(x - dx, 0), w - 1)]
+        }
+
+        var peak = [Bool](repeating: false, count: count)
+        for y in 3..<(h - 3) {
+            for x in 3..<(w - 3) where edge[y * w + x] >= 3.2 {
+                let index = y * w + x
+                var gx: Float = 0
+                var gy: Float = 0
+                var best: Float = -1
+                for layer in layers {
+                    let a = slope(layer, x, y, 3, 0)
+                    let b = slope(layer, x, y, 0, 3)
+                    if a * a + b * b > best {
+                        best = a * a + b * b
+                        gx = a
+                        gy = b
+                    }
+                }
+                guard best > 0 else { continue }
+                let length = best.squareRoot()
+                let ux = gx / length
+                let uy = gy / length
+                let step = Int(uy.rounded()) * w + Int(ux.rounded())
+                guard edge[index] >= edge[index + step], edge[index] >= edge[index - step] else { continue }
+                var far: Float = 0
+                for layer in layers {
+                    let a = slope(layer, x, y, Int((9 * ux).rounded()), Int((9 * uy).rounded()))
+                    far += a * a
+                }
+                peak[index] = edge[index] >= 0.55 * far.squareRoot()
+            }
+        }
+
+        let longest = max(w, h)
+        let shortest = max(12, Int(Float(longest) * 0.06))
+        let back = max(10, longest / 40)
+        var ends: [(x: Double, y: Double, ux: Double, uy: Double)] = []
+        for start in 0..<count where peak[start] {
+            peak[start] = false
+            var part = [start]
+            var next = 0
+            var left = w, right = 0, top = h, bottom = 0
+            while next < part.count {
+                let x = part[next] % w
+                let y = part[next] / w
+                next += 1
+                left = min(left, x)
+                right = max(right, x)
+                top = min(top, y)
+                bottom = max(bottom, y)
+                for row in max(y - 1, 0)...min(y + 1, h - 1) {
+                    for column in max(x - 1, 0)...min(x + 1, w - 1) where peak[row * w + column] {
+                        peak[row * w + column] = false
+                        part.append(row * w + column)
+                    }
+                }
+            }
+            guard max(right - left, bottom - top) + 1 >= shortest else { continue }
+            for index in part { result[index] = true }
+            // Beide Enden mit ihrer Richtung merken.
+            let isFlat = right - left >= bottom - top
+            for limit in isFlat ? [left, right] : [top, bottom] {
+                var tip = (x: 0.0, y: 0.0, count: 0.0)
+                var behind = tip
+                for index in part {
+                    let x = index % w
+                    let y = index / w
+                    let away = abs((isFlat ? x : y) - limit)
+                    if away <= 2 {
+                        tip = (tip.x + Double(x), tip.y + Double(y), tip.count + 1)
+                    } else if abs(away - back) <= 2 {
+                        behind = (behind.x + Double(x), behind.y + Double(y), behind.count + 1)
+                    }
+                }
+                guard tip.count > 0, behind.count > 0 else { continue }
+                let x = tip.x / tip.count
+                let y = tip.y / tip.count
+                let dx = x - behind.x / behind.count
+                let dy = y - behind.y / behind.count
+                let length = (dx * dx + dy * dy).squareRoot()
+                if length >= 1 { ends.append((x, y, dx / length, dy / length)) }
+            }
+        }
+
+        let found = result
+        for end in ends {
+            var bridge: [Int] = []
+            var arrives = false
+            for step in 1...max(1, longest / 10) {
+                let x = Int((end.x + end.ux * Double(step)).rounded())
+                let y = Int((end.y + end.uy * Double(step)).rounded())
+                guard x >= 0, y >= 0, x < w, y < h else {
+                    arrives = true
+                    break
+                }
+                let index = y * w + x
+                let hitsRight = x + 1 < w && found[index + 1]
+                let hitsBelow = y + 1 < h && found[index + w]
+                if step > 4, found[index] || edge[index] > 8.4 || hitsRight || hitsBelow {
+                    arrives = true
+                    break
+                }
+                bridge.append(index)
+                if x + 1 < w { bridge.append(index + 1) }
+            }
+            if arrives { for index in bridge { result[index] = true } }
+        }
+        return result
     }
 
     // MARK: Knicke
@@ -877,7 +1230,7 @@ struct WallField: Sendable {
     }
 
     /// Mittelwert über ein Quadrat, erst waagerecht, dann senkrecht; am Rand zählt der letzte Bildpunkt weiter.
-    private static func box(_ values: [Float], width: Int, height: Int, radius: Int) -> [Float] {
+    fileprivate static func box(_ values: [Float], width: Int, height: Int, radius: Int) -> [Float] {
         let share = 1 / Float(2 * radius + 1)
         var rows = [Float](repeating: 0, count: values.count)
         var out = [Float](repeating: 0, count: values.count)

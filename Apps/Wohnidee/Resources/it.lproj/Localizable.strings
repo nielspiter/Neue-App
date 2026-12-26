@@ -6,7 +6,9 @@
 "step.view.short" = "Dettagli";
 "paywall.demo.3" = "Nuove maniglie";
 "paywall.demo.2" = "Adesivi piastrelle";
-"paywall.demo.1" = "Lampada";
+"paywall.demo.1" = "Runner da tavolo";
+"strip.legend" = "Larghezza = costo";
+"strip.legend.budget" = "Larghezza = costo, larghezza totale = budget %@";
 "need.unit.one" = "litro";
 "need.unit" = "litri";
 "result.leave.q" = "Uscire senza salvare questa proposta?";

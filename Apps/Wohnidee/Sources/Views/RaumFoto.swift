@@ -76,12 +76,13 @@ struct FotoMarken: View {
         if showsOnlySelected { return typeSize.isAccessibilitySize ? 56 : 46 }
         return typeSize.isAccessibilitySize ? 36 : 28
     }
-    private var reach: CGFloat { size / 2 + (showsOnlySelected ? 34 : 18) }
+    /// Abstand der Scheibe von ihrer Stelle. Allein steht sie weiter weg, damit das Möbel darunter frei bleibt.
+    private var reach: CGFloat { size / 2 + (showsOnlySelected ? 48 : 18) }
 
     /// Zwischen anderen ist nur die gewählte Nummer groß.
     private func side(_ index: Int) -> CGFloat {
         guard !showsOnlySelected, selected != nil else { return size }
-        return selected == index ? size + 8 : size - 6
+        return selected == index ? size + 8 : size
     }
 
     private struct Place {
@@ -97,7 +98,8 @@ struct FotoMarken: View {
         let points = shown.map { SpotMap.position(changes[$0].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame, anchor: anchor) }
         // Liegt die Stelle außerhalb des Ausschnitts, zeigte die Marke auf nichts: Dann steht der Schritt nur in Strecke und Liste.
         let seen = shown.indices.filter { CGRect(origin: .zero, size: frame).contains(points[$0]) }
-        let wanted: [CGPoint] = seen.map { SpotMap.disc(for: points[$0], reach: reach, radius: size / 2, frame: frame, blocked: blocked) }
+        let wanted = SpotMap.discs(for: seen.map { points[$0] }, reach: reach, radius: size / 2, frame: frame, blocked: blocked,
+                                   isBeside: showsOnlySelected)
         let discs = SpotMap.spread(wanted, distance: size * 1.2, frame: frame, inset: size * 0.6)
         return seen.indices.map { Place(index: shown[seen[$0]], point: points[seen[$0]], disc: discs[$0]) }
     }
@@ -237,8 +239,6 @@ struct Budgetstrecke: View {
     var selected: Int?
     /// Schmal und ohne Nummern, für Listen und Karten.
     var isSlim = false
-    /// Steht die Liste mit denselben Nummern darunter, trägt nur das gewählte Feld seine Nummer.
-    var numbersSelectedOnly = false
     var onSelect: ((Int) -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -305,7 +305,7 @@ struct Budgetstrecke: View {
                 if !isSlim {
                     if isDone {
                         Image(systemName: "checkmark").font(.system(size: isLarge ? 18 : 13, weight: .bold)).foregroundStyle(Grundriss.onDone)
-                    } else if isNow || !numbersSelectedOnly {
+                    } else {
                         Text("\(index + 1)").font(.custom(Grundriss.strongFont, fixedSize: isLarge ? 22 : 15))
                             .foregroundStyle(isNow ? Grundriss.onInk : Grundriss.ink)
                     }
