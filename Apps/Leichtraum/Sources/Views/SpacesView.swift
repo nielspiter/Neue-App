@@ -74,7 +74,7 @@ struct SpacesView: View {
                 PhotoSlice(image: image).accessibilityHidden(true)
             } else {
                 ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.flatZones,
-                          gone: space.goneZones, keepsPlace: true, labelInset: inset)
+                          gone: space.goneZones, keepsPlace: true, labelInset: inset, places: space.zones)
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(space.name).font(.body.weight(.semibold)).foregroundStyle(Style.ink)

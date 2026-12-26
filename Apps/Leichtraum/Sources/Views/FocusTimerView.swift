@@ -66,7 +66,8 @@ struct FocusTimerView: View {
             // In größter Schrift gehört der Platz der Aufgabe und dem nächsten Schritt.
             if !typeSize.isAccessibilitySize, let image = PhotoStore.image(space.beforePhoto) {
                 FocusPhoto(image: image, box: space.zones.first { $0.name == task.zone }?.box,
-                           veils: space.goneAreas.filter { $0.name != task.zone }.map(\.closed), height: 206)
+                           veils: space.goneAreas.filter { $0.name != task.zone }.map(\.closed),
+                           tidy: space.tidy(showing: task.zone), height: 206)
             }
             VStack(alignment: .leading, spacing: 0) {
                 clock.padding(.top, 8)

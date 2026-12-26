@@ -106,6 +106,36 @@ final class LeichtraumTests: XCTestCase {
         XCTAssertEqual(zones[1].closed, zones[1], "reicht nicht bis zum unteren Rand")
     }
 
+    /// Im Beispiel steht im nahen Ausschnitt das aufgeräumte Foto, davor nur noch das, was offen ist.
+    @MainActor func testDoneZonesShowTheTidyPhoto() throws {
+        for name in ["DemoPlan", "DemoPlan-en"] {
+            let space = Space(plan: try load(name), photo: nil)
+            XCTAssertNil(space.tidy(), "noch nichts geschafft")
+            let chair = space.zones[2]
+            space.tasks = space.tasks.map { var task = $0; task.isDone = task.zone != chair.name; return task }
+            let tidy = try XCTUnwrap(space.tidy())
+            XCTAssertEqual(tidy.open.map(\.name), [chair.name])
+            XCTAssertEqual(tidy.open[0].outline, chair.keep)
+            XCTAssertNotEqual(chair.keep, chair.outline)
+            // Beide Fotos sind deckungsgleich: gleiches Format.
+            let before = try XCTUnwrap(Demo.image(.cornerBefore))
+            XCTAssertEqual(tidy.image.size.width / tidy.image.size.height, before.size.width / before.size.height, accuracy: 0.002)
+            // Eigene Räume haben kein aufgeräumtes Foto.
+            space.zones = space.zones.map { Zone(name: $0.name, box: $0.box) }
+            XCTAssertNil(space.tidy())
+        }
+    }
+
+    /// Ist das Regal geschafft, endet der Streifen des Stuhls davor.
+    func testStripLeavesOutDoneNeighbours() throws {
+        let zones = try load("DemoPlan").zones
+        XCTAssertNil(Tally.reach("Stuhl", zones: zones, gone: []))
+        XCTAssertNil(Tally.reach("Stuhl", zones: zones, gone: ["Boden"]))
+        let reach = try XCTUnwrap(Tally.reach("Stuhl", zones: zones, gone: ["Boden", "Regal"]))
+        XCTAssertEqual(reach.left, 0, accuracy: 0.0001)
+        XCTAssertEqual(reach.width, 0.69, accuracy: 0.0001)
+    }
+
     /// Jedes Ding liegt mit seiner Mitte in der Fläche seiner Zone, sonst verschwände es mit der falschen.
     func testDemoItemsLieInTheirZone() throws {
         let plan = try load("DemoPlan")

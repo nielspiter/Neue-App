@@ -130,7 +130,7 @@ struct HomeView: View {
         let isKnown = shownSpace == space.persistentModelID
         return ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.flatZones,
                          gone: isKnown ? gone : space.goneZones, fading: isKnown ? fading : [], gap: 2,
-                         closeUps: space.closeUps)
+                         closeUps: space.closeUps, places: space.zones, tidy: space.tidy())
             // Auch die leeren Flächen öffnen den Raum.
             .contentShape(Rectangle())
     }

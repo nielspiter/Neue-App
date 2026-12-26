@@ -104,6 +104,9 @@ struct Zone: Codable, Equatable, Hashable {
     var box: PhotoBox?
     /// Nur in den Beispielen: Umriss entlang der Gegenstände, je Punkt [x, y] in Prozent. Ohne ihn gilt `box`.
     var outline: [[Double]]?
+    /// Nur in den Beispielen: Was von der Zone stehen bleibt, solange sie offen ist, während ringsum das aufgeräumte Foto zu sehen ist.
+    /// Ohne ihn gilt `outline`.
+    var keep: [[Double]]?
     /// Nur in den Beispielen: Platz des Schilds [x, y] in Prozent. Ohne ihn oben links an der Zone.
     var label: [Double]?
     /// Nur in den Beispielen: gerader Streifen [oben, Höhe] in Prozent für „Heute“ und „Räume“.
@@ -115,6 +118,14 @@ struct Zone: Codable, Equatable, Hashable {
         return Zone(name: name, note: note, box: PhotoBox(left: 0, top: band[0] / 100, width: 1, height: band[1] / 100))
     }
 
+    /// Die Zone mit dem Umriss dessen, was stehen bleibt.
+    var kept: Zone {
+        guard let keep else { return self }
+        var zone = self
+        zone.outline = keep
+        return zone
+    }
+
     /// Für nahe Ausschnitte: Ein Umriss, der bis zum unteren Fotorand reicht, füllt auch die Ecke links davon. Was dort nur hereinragt
     /// (im Beispiel die Bettdecke), stünde im Ausschnitt sonst als unverständlicher Rest.
     var closed: Zone {
@@ -124,7 +135,7 @@ struct Zone: Codable, Equatable, Hashable {
         return zone
     }
 
-    enum CodingKeys: String, CodingKey { case name, note, outline, label, band }
+    enum CodingKeys: String, CodingKey { case name, note, outline, keep, label, band }
 
     init(name: String, note: String = "", box: PhotoBox? = nil, outline: [[Double]]? = nil) {
         self.name = name; self.note = note; self.box = box; self.outline = outline
@@ -135,6 +146,7 @@ struct Zone: Codable, Equatable, Hashable {
         name = try c.decode(String.self, forKey: .name)
         note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
         outline = Self.clean(try? c.decodeIfPresent([[Double]].self, forKey: .outline))
+        keep = Self.clean(try? c.decodeIfPresent([[Double]].self, forKey: .keep))
         label = (try? c.decodeIfPresent([Double].self, forKey: .label)).flatMap { $0.count == 2 ? $0 : nil }
         band = (try? c.decodeIfPresent([Double].self, forKey: .band)).flatMap { $0.count == 2 ? $0 : nil }
         box = try? PhotoBox(from: decoder)
@@ -145,6 +157,7 @@ struct Zone: Codable, Equatable, Hashable {
         try c.encode(name, forKey: .name)
         try c.encode(note, forKey: .note)
         try c.encodeIfPresent(outline, forKey: .outline)
+        try c.encodeIfPresent(keep, forKey: .keep)
         try c.encodeIfPresent(label, forKey: .label)
         try c.encodeIfPresent(band, forKey: .band)
         try box?.encode(to: encoder)
@@ -355,6 +368,17 @@ final class Space {
         return zones.filter { gone.contains($0.name) }
     }
 
+    /// Im Beispiel gibt es zum Vorher-Foto ein deckungsgleiches aufgeräumtes. Sobald eine Zone geschafft ist, zeigt der nahe Ausschnitt
+    /// es überall außer in den offenen Zonen. `nil` bei eigenen Fotos und solange nichts geschafft ist.
+    func tidy(showing zone: String? = nil) -> TidyPhoto? {
+        let all = zones
+        guard all.contains(where: { $0.keep != nil }) else { return nil }
+        let gone = goneZones
+        let open = all.filter { $0.name == zone || !gone.contains($0.name) }
+        guard !open.isEmpty, open.count < all.count, let image = Demo.image(.cornerAfter) else { return nil }
+        return TidyPhoto(image: image, open: open.map(\.kept))
+    }
+
     /// Die Zonen für „Heute“ und „Räume“: gerade Streifen, wo es welche gibt.
     var flatZones: [Zone] { zones.map(\.flat) }
 
@@ -432,6 +456,25 @@ enum Tally {
         let boxes = items.filter { $0.zone == zone.name && !$0.isGone }.compactMap(\.box)
         guard let left = boxes.map(\.left).min(), let right = boxes.map(\.right).max(), right - left <= 0.7 else { return nil }
         return PhotoBox(left: left, top: area.top, width: right - left, height: area.height)
+    }
+
+    /// Welchen Teil der Breite der gerade Streifen einer Zone zeigt: Geschaffte Zonen daneben gehören nicht mehr hinein.
+    /// `nil` heißt: die ganze Breite.
+    static func reach(_ name: String, zones: [Zone], gone: Set<String>) -> (left: Double, width: Double)? {
+        guard let zone = zones.first(where: { $0.name == name }), let box = zone.box, let strip = zone.flat.box else { return nil }
+        var left = 0.0
+        var right = 1.0
+        for other in zones where other.name != name && gone.contains(other.name) {
+            guard let next = other.box, next.top < strip.bottom, next.bottom > strip.top else { continue }
+            if next.left >= box.right - 0.02 {
+                right = min(right, next.left)
+            } else if next.right <= box.left + 0.02 {
+                left = max(left, next.right)
+            }
+        }
+        let width = right - left
+        guard width < 1, width >= 0.3 else { return nil }
+        return (left, width)
     }
 
     /// Zonen in der Reihenfolge ihrer ersten Aufgabe, danach Zonen ohne Aufgabe.
