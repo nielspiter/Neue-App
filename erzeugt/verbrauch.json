@@ -8778,5 +8778,53 @@
    "quality",
    "size"
   ]
+ },
+ "tensinote-haltung-4": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1843,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 307
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 3599
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "tensinote-haltung-5": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1848,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 312
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 3604
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
