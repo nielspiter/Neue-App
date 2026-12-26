@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 
 /// Papier, Tinte und ein grüner Klebestreifen. Jede Auszeichnung hat genau eine Bedeutung, auf allen Seiten:
-/// sattes Grün = verdeckt (hochstehendes Ende = jetzt gefragt), heller Marker = gewusst oder aufgedeckt, rotes Kreuz = falsch,
+/// sattes Grün = verdeckt (hochstehendes Ende = jetzt gefragt), Grau = verdeckt und noch nicht gefragt, heller Marker = gewusst oder aufgedeckt, rotes Kreuz = falsch,
 /// durchgestrichen und blass = ausgeschlossen. Rot steht sonst nur noch für „bitte prüfen“.
 enum Palette {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {

@@ -183,7 +183,7 @@
 "profile.trail" = "Was dir schwerfällt";
 "profile.trail.a11y" = "%@: %d von %d gewusst";
 "profile.trail.empty" = "Noch keine Antworten.";
-"profile.trail.footer" = "Die letzten 6 Antworten je Fach, die älteste links. Hell markiert = gewusst, Kreuz = nicht gewusst.";
+"profile.trail.footer" = "Die letzten 6 Antworten je Fach, die älteste links. Grün = gewusst, Kreuz = nicht gewusst.";
 "q.exam.3m" = "In etwa 3 Monaten";
 "q.exam.4w" = "In etwa 4 Wochen";
 "q.exam.6m" = "In etwa 6 Monaten";

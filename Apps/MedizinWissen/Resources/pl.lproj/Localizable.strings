@@ -183,7 +183,7 @@
 "profile.trail" = "Co sprawia Ci trudność";
 "profile.trail.a11y" = "%@: umiem %d z %d";
 "profile.trail.empty" = "Brak odpowiedzi.";
-"profile.trail.footer" = "Ostatnie 6 odpowiedzi z przedmiotu, najstarsza po lewej. Zaznaczone = znane, krzyżyk = nieznane.";
+"profile.trail.footer" = "Ostatnie 6 odpowiedzi z przedmiotu, najstarsza po lewej. Zielone = znane, krzyżyk = nieznane.";
 "q.exam.3m" = "Za około 3 miesiące";
 "q.exam.4w" = "Za około 4 tygodnie";
 "q.exam.6m" = "Za około 6 miesięcy";

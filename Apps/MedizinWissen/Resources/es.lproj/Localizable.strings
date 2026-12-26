@@ -183,7 +183,7 @@
 "profile.trail" = "Lo que te cuesta";
 "profile.trail.a11y" = "%@: %d de %d sabidas";
 "profile.trail.empty" = "Aún no hay respuestas.";
-"profile.trail.footer" = "Las últimas 6 respuestas por asignatura, la más antigua a la izquierda. Resaltado = la sabías, cruz = no.";
+"profile.trail.footer" = "Las últimas 6 respuestas por asignatura, la más antigua a la izquierda. Verde = la sabías, cruz = no.";
 "q.exam.3m" = "En unos 3 meses";
 "q.exam.4w" = "En unas 4 semanas";
 "q.exam.6m" = "En unos 6 meses";

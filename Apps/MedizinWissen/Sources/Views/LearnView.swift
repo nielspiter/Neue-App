@@ -7,7 +7,7 @@ struct LearnSession: Identifiable {
     let cards: [StudyCard]
 }
 
-/// Lernen: die eigene Seite in voller Deckung, der Streifen mit dem hochstehenden Ende verdeckt die gesuchte Antwort. Abziehen oder „Aufdecken“, dann nochmal / unsicher / sicher.
+/// Lernen: die eigene Seite in voller Deckung, der einzige grüne Streifen verdeckt die gesuchte Antwort. Abziehen oder „Aufdecken“, dann nochmal / unsicher / sicher.
 /// Fallfrage: Antwort antippen, nach einem Fehler eine zweite Chance, danach Begründung und die Stelle im Skript.
 struct LearnView: View {
     let onClose: () -> Void
@@ -150,12 +150,12 @@ struct LearnView: View {
         return rest.isEmpty ? nil : rest
     }
 
-    /// Grün ist alles, was heute noch verdeckt ist; nur an der gesuchten Stelle steht das Ende hoch. Gewusstes steht offen da.
+    /// Grün ist nur die gesuchte Stelle. Was heute noch drankommt, bleibt grau verdeckt, damit es nichts verrät; Gewusstes steht offen da.
     private func marks(_ card: StudyCard, _ place: Place) -> [PageMark] {
         let others = (card.deck?.marks(page: card.sourcePhoto) ?? []).filter { mark in
             mark.look != .known && !Place(line: place.line, answer: mark.rects).overlaps(place)
         }
-        .map { PageMark(id: $0.id, rects: $0.rects, look: .covered(lifted: false)) }
+        .map { PageMark(id: $0.id, rects: $0.rects, look: .resting) }
         let look: PageMark.Look = peeled > 0 ? .peeled(peeled) : .covered(lifted: true)
         return others + [PageMark(id: card.id.uuidString, rects: place.answer, look: look)]
     }

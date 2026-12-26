@@ -183,7 +183,7 @@
 "profile.trail" = "Wat je lastig vindt";
 "profile.trail.a11y" = "%@: %d van %d gekend";
 "profile.trail.empty" = "Nog geen antwoorden.";
-"profile.trail.footer" = "De laatste 6 antwoorden per vak, de oudste links. Gemarkeerd = geweten, kruis = niet geweten.";
+"profile.trail.footer" = "De laatste 6 antwoorden per vak, de oudste links. Groen = geweten, kruis = niet geweten.";
 "q.exam.3m" = "Over ongeveer 3 maanden";
 "q.exam.4w" = "Over ongeveer 4 weken";
 "q.exam.6m" = "Over ongeveer 6 maanden";

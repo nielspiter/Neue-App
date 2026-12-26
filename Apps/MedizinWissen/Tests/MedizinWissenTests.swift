@@ -388,7 +388,7 @@ final class MedizinWissenTests: XCTestCase {
             let page = try XCTUnwrap(SampleDeck.page(name, language: "de"))
             let lines = page.lines
             for place in try XCTUnwrap(SampleDeck.analysis(name, language: "de")).cards.compactMap(\.place) {
-                for (view, target, zoom) in [(393, 280, 1.2), (393, 330, 1.27), (393, 360, 1.27), (353, 84, 1.2), (393, 160, 1.27), (393, 180, 1.3)] as [(CGFloat, CGFloat, CGFloat)] {
+                for (view, target, zoom) in [(393, 280, 1.2), (393, 330, 1.27), (393, 360, 1.27), (353, 84, 1.2), (393, 215, 1.27), (393, 180, 1.3)] as [(CGFloat, CGFloat, CGFloat)] {
                     let crop = PageWindow.crop(place, page: SampleDeck.photoSize, view: view, target: target, zoom: zoom)
                     let top = -crop.page.minY / crop.page.height, bottom = top + crop.height / crop.page.height
                     XCTAssertGreaterThanOrEqual(top, -0.001)

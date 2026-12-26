@@ -95,7 +95,7 @@ struct StartView: View {
         let next = nextCard(deck, number)
         let marks = deck.marks(page: number, now: now, next: next)
         if let place = next?.place ?? deck.section(page: number, now: now) {
-            PageWindow(page: deck.page(number), marks: marks, place: place, target: 160, zoom: typeSize.isAccessibilitySize ? 1.3 : 1.27,
+            PageWindow(page: deck.page(number), marks: marks, place: place, target: typeSize.isAccessibilitySize ? 160 : 215, zoom: typeSize.isAccessibilitySize ? 1.3 : 1.27,
                        reach: deck.reach(page: number))
                 .pageEdges()
                 .padding(.horizontal, -Palette.margin)

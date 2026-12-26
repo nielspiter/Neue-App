@@ -183,7 +183,7 @@
 "profile.trail" = "Ce qui vous résiste";
 "profile.trail.a11y" = "%@ : %d sur %d sues";
 "profile.trail.empty" = "Pas encore de réponses.";
-"profile.trail.footer" = "Les 6 dernières réponses par matière, la plus ancienne à gauche. Surligné = su, croix = pas su.";
+"profile.trail.footer" = "Les 6 dernières réponses par matière, la plus ancienne à gauche. Vert = su, croix = pas su.";
 "q.exam.3m" = "Dans environ 3 mois";
 "q.exam.4w" = "Dans environ 4 semaines";
 "q.exam.6m" = "Dans environ 6 mois";

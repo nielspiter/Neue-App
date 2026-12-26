@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Fragebogen als Seite aus dem eigenen Lernplan: Jede Frage ist eine verdeckte Stelle. An der gefragten steht das Ende hoch,
+/// Fragebogen als Seite aus dem eigenen Lernplan: Jede Frage ist eine verdeckte Stelle. Grün ist die gefragte, grau kommt noch,
 /// beantwortete stehen offen mit Marker da und lassen sich antippen, um sie zu ändern.
 struct PlanQuestions: View {
     let onFinish: (OnboardingAnswers) -> Void
@@ -91,7 +91,8 @@ struct PlanQuestions: View {
                     Color.clear
                         .frame(width: 160, height: stripHeight)
                         .overlay {
-                            StripShape(size: CGSize(width: 160, height: stripHeight), peeled: answer == nil ? 0 : 1, lifted: i == index && answer == nil)
+                            StripShape(size: CGSize(width: 160, height: stripHeight), peeled: answer == nil ? 0 : 1, lifted: i == index && answer == nil,
+                                       resting: i != index)
                         }
                 }
                 Spacer(minLength: 0)

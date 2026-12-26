@@ -183,7 +183,7 @@
 "profile.trail" = "O que é difícil para você";
 "profile.trail.a11y" = "%@: %d de %d sabidas";
 "profile.trail.empty" = "Ainda sem respostas.";
-"profile.trail.footer" = "As últimas 6 respostas por matéria, a mais antiga à esquerda. Destacado = sabia, X = não sabia.";
+"profile.trail.footer" = "As últimas 6 respostas por matéria, a mais antiga à esquerda. Verde = sabia, X = não sabia.";
 "q.exam.3m" = "Em cerca de 3 meses";
 "q.exam.4w" = "Em cerca de 4 semanas";
 "q.exam.6m" = "Em cerca de 6 meses";

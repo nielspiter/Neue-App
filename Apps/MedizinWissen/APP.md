@@ -7,16 +7,16 @@ Leitbild AMBOSS (LEITBILD.md), Soll SOLL.md. Zweig claude/medizinwissen-leitbild
 ## Gestaltung und Aufbau (Meisterbau, 25.12.2026)
 Idee: Das eigene Skript fragt ab. Auf dem Foto der Seite liegt über jeder Antwort ein grüner Klebestreifen; abziehen deckt auf, darunter bleibt der Textmarker.
 Palette.swift: kühles Papier, Tinte für alle Handlungen. Jede Auszeichnung hat auf allen Seiten genau eine Bedeutung (26.12.2026): sattes Grün = verdeckt,
-hochstehendes Ende = jetzt gefragt; heller Marker = gewusst oder aufgedeckt; rotes Kreuz = falsch; durchgestrichen und blass = ausgeschlossen. Rot sonst nur „bitte prüfen“.
+hochstehendes Ende = jetzt gefragt; Grau = verdeckt, noch nicht gefragt; heller Marker = gewusst oder aufgedeckt; rotes Kreuz = falsch; durchgestrichen und blass = ausgeschlossen. Rot sonst nur „bitte prüfen“.
 - ScriptPage.swift: Seite, Streifen, Ausschnitt in voller Deckung aus ganzen Zeilen (`PageWindow`, kein Schleier), Belegzeile unter Fallfragen (`SourceLine`),
   Dunkelmodus (das Blatt wird umgekehrt, der Tisch ringsum nur gedämpft). Ganze Seiten bleiben Fotos mit Tisch und Licht (`SheetView`,
   klein `PageTile`/`PageRow`), Ausschnitte sind ohne Tisch und mit aufgehelltem Papier (`PagePhoto.evened`). Eine Runde endet mit den aufgedeckten Antworten,
-  aus dem Skript ausgeschnitten, und ihrem nächsten Tag (`FoundPiece`); eine Prüfung mit der falschen Frage direkt unter dem Ergebnis. Lernplan: ein Balken je Woche in Tinte (diese Woche) und Grau. Beim Lernen sind alle heute offenen Stellen grün verdeckt, nur an der gesuchten steht das Ende hoch. Knopfbereiche unten sind deckend.
+  aus dem Skript ausgeschnitten, und ihrem nächsten Tag (`FoundPiece`); eine Prüfung mit der falschen Frage direkt unter dem Ergebnis. Lernplan: ein Balken je Woche in Tinte (diese Woche) und Grau. Beim Lernen ist nur die gesuchte Stelle grün, andere heute offene sind grau verdeckt. Knopfbereiche unten sind deckend.
 - Places.swift: sucht auf dem iPhone die Wörter der Antwort in der zitierten Zeile (`SourceFinder.place`). Kein gemeinsames Wort = ganze Zeile, Zeile nicht gefunden = keine
   Stelle, die Frage steht dann allein. Geraten wird nie. Karten und Fallfragen unter denselben Wörtern teilen einen Streifen; gezählt werden Stellen (`Spot.count`).
   Ältere Skripte holen die Suche beim ersten Öffnen nach.
 - Menü: Lernen · Üben · Foto · Skripte · Ich (Leiste `.quiet`). Eigene Begrüßung (WelcomePage), danach eigener Fragebogen (PlanQuestions: der Lernplan als Seite,
-  jede Frage eine verdeckte Stelle; hochstehendes Ende = gefragt, Marker = beantwortet, antippbar) und Lernplan. Der Kern übernimmt ab dem Lernplan.
+  jede Frage eine verdeckte Stelle; grün = gefragt, grau = kommt noch, Marker = beantwortet, antippbar) und Lernplan. Der Kern übernimmt ab dem Lernplan.
 - Lernen (StartView): von der Seite mit der ältesten offenen Stelle nur die Zeilen um die nächste Frage; die Skriptliste darunter wird am Knopf nicht angeschnitten (`FoldStack`). LearnView: Streifen ziehen oder „Aufdecken“, drei gleiche Knöpfe mit dem echten nächsten Termin;
   Fallfrage mit zweitem Versuch, ausgeschlossene Antworten sind durchgestrichen und blass (auch in der Prüfung auf Zeit).
 - Neue Seite (ResultView): Streifen antippen prüft, Zeile antippen macht eine neue Karte; darunter alle Fragen als Liste.

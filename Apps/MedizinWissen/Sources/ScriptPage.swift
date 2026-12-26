@@ -184,6 +184,8 @@ struct PageMark: Identifiable, Equatable {
         case peeled(CGFloat)
         /// Aufgedeckt, heller Textmarker.
         case known
+        /// Später dran: ebenfalls verdeckt, aber grau, damit Grün allein die gesuchte Stelle zeigt.
+        case resting
     }
 
     let id: String
@@ -197,6 +199,8 @@ struct StripShape: View, Animatable {
     var size: CGSize
     var peeled: CGFloat
     var lifted = false
+    /// Grau statt grün: noch verdeckt, aber gerade nicht gefragt.
+    var resting = false
     @Environment(\.colorScheme) private var scheme
 
     var animatableData: CGFloat {
@@ -228,9 +232,9 @@ struct StripShape: View, Animatable {
         let flat = quad(CGPoint(x: slant, y: 0), CGPoint(x: edge, y: 0), CGPoint(x: edge, y: h), CGPoint(x: 0, y: h))
         var under = context
         under.translateBy(x: 0, y: max(0.6, h * 0.035))
-        under.fill(flat, with: .color(Color(hex: 0x0A3B20).opacity(0.22)))
-        let top = Color(hex: dark ? 0x2BC673 : 0x1BB25F)
-        let bottom = Color(hex: dark ? 0x1BA85A : 0x0F9A4A)
+        under.fill(flat, with: .color(Color(hex: resting ? 0x141822 : 0x0A3B20).opacity(0.22)))
+        let top = resting ? Color(hex: dark ? 0x4A505E : 0xD3D8E1) : Color(hex: dark ? 0x2BC673 : 0x1BB25F)
+        let bottom = resting ? Color(hex: dark ? 0x424856 : 0xC8CED9) : Color(hex: dark ? 0x1BA85A : 0x0F9A4A)
         context.fill(flat, with: .linearGradient(Gradient(colors: [top, bottom]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
         var shine = Path()
         shine.move(to: CGPoint(x: slant, y: 0.5))
@@ -334,7 +338,7 @@ struct ScriptPage: View {
             // Als Auflage, nicht im ZStack: Der Streifen zeichnet über seinen Rand hinaus und würde den Marker dort auf drei Zeilen aufziehen.
             // Immer dieselbe Ansicht, damit der Streifen vom Verdecken bis zum Abziehen durchgehend läuft.
             .overlay {
-                StripShape(size: box.size, peeled: share(mark.look), lifted: mark.look == .covered(lifted: true))
+                StripShape(size: box.size, peeled: share(mark.look), lifted: mark.look == .covered(lifted: true), resting: mark.look == .resting)
             }
         .overlay { if let onMark { touch(mark, isFirst: isFirst, action: onMark) } }
         .overlay { if mark.id == pullID { pull(box) } }
@@ -343,7 +347,7 @@ struct ScriptPage: View {
 
     private func share(_ look: PageMark.Look) -> CGFloat {
         switch look {
-        case .covered: return 0
+        case .covered, .resting: return 0
         case .peeled(let share): return share
         case .known: return 1
         }
@@ -351,7 +355,7 @@ struct ScriptPage: View {
 
     private func showsMarker(_ look: PageMark.Look) -> Bool {
         switch look {
-        case .covered: return false
+        case .covered, .resting: return false
         case .peeled, .known: return true
         }
     }
