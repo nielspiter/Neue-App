@@ -544,7 +544,7 @@ struct HelpPage: View {
         // Erst alle Erinnerungen abbestellen (auch zu früher gelöschten Arbeiten) und das Lernziel-Protokoll leeren (Rotstift-P6).
         FollowUp.delete((try? context.fetch(FetchDescriptor<Correction>())) ?? [], in: context)
         FollowUp.cancelAllReminders()
-        try? context.delete(model: Correction.self)
+        try? context.deleteEach(Correction.self)
         try? context.save()
         badges.reset()
         scaleRaw = ""

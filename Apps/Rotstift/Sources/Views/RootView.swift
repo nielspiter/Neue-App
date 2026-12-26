@@ -242,14 +242,14 @@ enum ScreenshotSupport {
         // `-shotEmpty YES`: ganz ohne Arbeiten (sonst zeigte „Heute leer“ die Saat des vorigen Bildes).
         if UserDefaults.standard.bool(forKey: "shotEmpty"), !didSeed {
             didSeed = true
-            try? context.delete(model: Correction.self)
+            try? context.deleteEach(Correction.self)
             try? context.save()
             return
         }
         #endif
         guard UserDefaults.standard.bool(forKey: "seedDemo"), !didSeed else { return }
         didSeed = true
-        try? context.delete(model: Correction.self)
+        try? context.deleteEach(Correction.self)
         try? context.save()
         for sample in samples {
             guard var analysis = load(sample.analysis) else { continue }
