@@ -54,7 +54,6 @@ struct RecipesView: View {
                 }
                 ForEach(open.dropFirst()) { entry in
                     laterRow(entry)
-                    below(entry, onRed: false)
                 }
                 if recipes.isEmpty {
                     LeeresBrett(wort: T("saved.empty.title"), text: T("saved.empty.body"), schwarz: true)
@@ -118,33 +117,27 @@ struct RecipesView: View {
         .contextMenu { deleteButton(entry.recipe) }
     }
 
-    /// Weitere Rezepte: Name links, der ganze Teller klein rechts, wie bei den Vorschlägen. Ohne Foto oder in größter Schrift die volle Zeile.
+    /// Weitere Rezepte: Name, Frist, Zeit und Pfeil neben dem Teller, wie bei den Vorschlägen. Ohne Foto oder in größter Schrift die volle Zeile.
     @ViewBuilder
     private func laterRow(_ entry: Entry) -> some View {
         if !isLarge, let datei = Beispielbild.datei(entry.idea) {
             compactRow(entry, datei)
         } else {
             row(entry, onRed: false)
+            below(entry, onRed: false)
         }
     }
 
     private func compactRow(_ entry: Entry, _ datei: String) -> some View {
-        let photo: CGFloat = 162
-        let size = Kante.passend(entry.idea.title, 28, platz: Kante.breite - photo - Kante.rand - 24)
-        return Button { opened = entry.recipe } label: {
+        Button { opened = entry.recipe } label: {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .bottom, spacing: 12) {
-                    Text(entry.idea.title)
-                        .font(.system(size: size, weight: .semibold)).tracking(-0.025 * size)
-                        .multilineTextAlignment(.leading)
-                        .padding(.leading, Kante.rand)
-                        .padding(.bottom, 6)
-                    Spacer(minLength: 0)
-                    GerichtFoto(datei: datei, hoehe: photo / 1.5, klein: true).frame(width: photo)
-                }
-                Brett(dicke: 8, farbe: Kante.tinte)
+                GerichtZeile(titel: entry.idea.title, hinweis: dueText(entry), angabe: line(entry, onRed: false), datei: datei, groesse: 22, stark: true)
+                // Warnungen stehen über die ganze Breite, nicht in der schmalen Spalte.
+                VStack(alignment: .leading, spacing: 6) { warnings(entry) }
+                    .padding(.horizontal, Kante.rand)
+                    .padding(.top, 10)
             }
-            .padding(.top, 28)
+            .padding(.top, 18)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -154,49 +147,41 @@ struct RecipesView: View {
 
     /// Ohne Rot sagt eine eigene Zeile, wessen Tage gemeint sind: „Cherrytomaten: noch 2 Tage“.
     private func below(_ entry: Entry, onRed: Bool) -> some View {
-        let due = onRed ? nil : entry.due
-        // Mehrere gerettete Zutaten nennt weiter die Zeile mit Zeit und Fehlendem.
-        let namesRescued = due == nil || RecipeOrder.rescued(entry.idea, things).count > 1
-        return VStack(alignment: .leading, spacing: 6) {
-            if let due { Text(T("recipes.due", due.name, Tage.lang(due.days))).fixedSize(horizontal: false, vertical: true) }
-            unbroken(RecipeOrder.line(entry.idea, things, namesRescued: namesRescued)).foregroundStyle(Kante.grau)
-            let expired = RecipeChoice.expired(entry.idea, items: pantry)
-            if !expired.isEmpty { Warnung(text: T("recipe.expiredMeat", expired.map(\.name).joined(separator: ", "))) }
-            if !RecipeChoice.isSafe(entry.idea) { Warnung(text: T("recipe.notSafe")) }
+        VStack(alignment: .leading, spacing: 6) {
+            if !onRed, let due = dueText(entry) { Text(due).fixedSize(horizontal: false, vertical: true) }
+            GanzeWoerter(text: line(entry, onRed: onRed), stil: .body, schrift: .body, platz: Kante.breite - 2 * Kante.rand)
+                .foregroundStyle(Kante.grau)
+            warnings(entry)
         }
         .padding(.horizontal, Kante.rand)
         .padding(.top, 12)
     }
 
-    /// Bricht nur zwischen Wörtern um: Das System trennte sonst „Cherryto-maten“.
-    private func unbroken(_ text: String) -> some View {
-        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
-        let size = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits).pointSize
-        // Etwas Luft, weil `umbruch` die engere halbfette Schrift misst.
-        return Text(Kante.umbruch(text, size, platz: (Kante.breite - 2 * Kante.rand) * 0.93))
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel(text)
+    private func dueText(_ entry: Entry) -> String? {
+        entry.due.map { T("recipes.due", $0.name, Tage.lang($0.days)) }
+    }
+
+    /// Mehrere gerettete Zutaten nennt weiter die Zeile mit Zeit und Fehlendem.
+    private func line(_ entry: Entry, onRed: Bool) -> String {
+        let namesRescued = onRed || entry.due == nil || RecipeOrder.rescued(entry.idea, things).count > 1
+        return RecipeOrder.line(entry.idea, things, namesRescued: namesRescued)
+    }
+
+    @ViewBuilder
+    private func warnings(_ entry: Entry) -> some View {
+        let expired = RecipeChoice.expired(entry.idea, items: pantry)
+        if !expired.isEmpty { Warnung(text: T("recipe.expiredMeat", expired.map(\.name).joined(separator: ", "))) }
+        if !RecipeChoice.isSafe(entry.idea) { Warnung(text: T("recipe.notSafe")) }
     }
 
     private func cookedRow(_ recipe: SavedRecipe) -> some View {
-        Button { opened = recipe } label: {
+        let datei = recipe.idea.flatMap { Beispielbild.datei($0) }
+        return Button { opened = recipe } label: {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(recipe.title).wort(25).multilineTextAlignment(.leading)
-                    if !isLarge {
-                        Spacer(minLength: 0)
-                        Text(day(recipe.cookedAt)).foregroundStyle(Kante.grau).fixedSize()
-                    }
-                }
-                .padding(.horizontal, Kante.rand)
-                .padding(.top, 14)
-                if let datei = recipe.idea.flatMap({ Beispielbild.datei($0) }) {
-                    GerichtFoto(datei: datei, hoehe: 160).padding(.top, 10)
-                }
-                Brett(farbe: Kante.tinte)
-                if isLarge { Text(day(recipe.cookedAt)).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 6) }
+                if isLarge, let datei { GerichtFoto(datei: datei, hoehe: 160) }
+                GerichtZeile(titel: recipe.title, angabe: day(recipe.cookedAt), datei: isLarge ? nil : datei, groesse: 22)
             }
-            .contentShape(Rectangle())
+            .padding(.top, 14)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

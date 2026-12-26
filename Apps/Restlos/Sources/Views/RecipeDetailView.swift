@@ -220,7 +220,7 @@ struct RecipeDetailView: View {
         let isLast = step >= idea.steps.count - 1
         let platz = Kante.breite - 2 * Kante.rand
         // Ein langer Schritt bleibt auch in größter Schrift möglichst ganz im Bild.
-        let size = Kante.passend(text, min(stepSize, isLarge && text.count > 45 ? 48 : 72), platz: platz)
+        let size = Kante.passend(text, min(stepSize, isLarge && text.count > 45 ? 44 : 72), platz: platz)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 12) {
@@ -230,16 +230,16 @@ struct RecipeDetailView: View {
                 .padding(.top, 8)
                 cookingEdge(idea)
                     .padding(.horizontal, -Kante.rand)
-                    .padding(.top, 20)
+                    .padding(.top, isLarge ? 12 : 20)
                 Text(text)
                     .font(.system(size: size, weight: .semibold))
                     .tracking(-0.025 * size)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 30)
+                    .padding(.top, isLarge ? 16 : 30)
                     .id(step)
                     .transition(.opacity)
                     .accessibilityAddTraits(.isHeader)
-                timer(Pantry.timerMinutes(in: text)).padding(.top, 24)
+                if !isLarge { timer(Pantry.timerMinutes(in: text)).padding(.top, 24) }
                 if !isLast {
                     Text(T("recipe.after")).foregroundStyle(Kante.grau).padding(.top, 36)
                     Text(Kante.gebunden(idea.steps[step + 1])).font(.title3).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
@@ -255,11 +255,15 @@ struct RecipeDetailView: View {
             .padding(.bottom, 20)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            stepButtons(idea, isLast: isLast)
-                .padding(.horizontal, Kante.rand)
-                .padding(.vertical, 12)
-                .background(Kante.grund)
-                .weicherRand(isLarge)
+            VStack(spacing: 8) {
+                // Größte Schrift: Der Zeitgeber steht fest über den Knöpfen und ist so immer ganz zu sehen.
+                if isLarge { timer(Pantry.timerMinutes(in: text)) }
+                stepButtons(idea, isLast: isLast)
+            }
+            .padding(.horizontal, Kante.rand)
+            .padding(.vertical, 12)
+            .background(Kante.grund)
+            .weicherRand(isLarge)
         }
     }
 
@@ -304,7 +308,7 @@ struct RecipeDetailView: View {
         if step == 0 {
             next
         } else if isLarge {
-            // Nebeneinander, damit der Zeitgeber darüber ganz zu sehen ist.
+            // Nebeneinander, damit vom Schritt darüber genug zu sehen ist.
             HStack(spacing: 10) {
                 Button { withAnimation(.easeInOut(duration: 0.3)) { step -= 1 } } label: { Image(systemName: "chevron.left") }
                     .buttonStyle(KantenKnopf(hell: true))
@@ -416,16 +420,13 @@ struct RecipeDetailView: View {
                     ForEach(rests) { rest in restRow(rest) }
                 }
                 if let next = pantry.first(where: { !$0.isUnsafe() }) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("eaten.next")).font(.subheadline).foregroundStyle(Kante.grau)
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(next.name).font(.title2.weight(.semibold))
-                            Spacer(minLength: 12)
-                            Text(Tage.lang(next.daysLeft())).foregroundStyle(Kante.grau)
-                        }
+                    // Muss auch das Nächste noch heute weg, steht „heute“ daneben im Rot.
+                    let days = next.daysLeft()
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(T("eaten.next")).font(.subheadline).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand)
+                        FachZeile(name: next.name, rechts: days <= 0 ? Tage.kurz(days) : Tage.lang(days), haupt: 22, rot: days <= 0)
                     }
                     .accessibilityElement(children: .combine)
-                    .padding(.horizontal, Kante.rand)
                     .padding(.top, 36)
                 }
             }

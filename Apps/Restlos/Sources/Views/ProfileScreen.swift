@@ -56,11 +56,7 @@ struct ProfileScreen: View {
                 }
                 .padding(.horizontal, Kante.rand)
                 ForEach(Array(words.enumerated()), id: \.offset) { _, line in
-                    FachZeile(name: line, rechts: "", brett: 0)
-                    // Dieselbe Linie wie in der Liste darunter.
-                    Color(uiColor: .separator).frame(height: 1 / UIScreen.main.scale)
-                        .padding(.horizontal, Kante.rand)
-                        .accessibilityHidden(true)
+                    FachZeile(name: line, rechts: "")
                 }
                 if words.isEmpty { Brett().padding(.top, 40) }
                 Text(T("staples.short")).font(.subheadline).foregroundStyle(Kante.grau)
@@ -79,6 +75,7 @@ struct ProfileScreen: View {
 
     private var kitchenSection: some View {
         Section {
+            Titel(text: T("profile.kitchen")).padding(.horizontal, Kante.rand).padding(.top, 8)
             choice("diet", T("profile.row.diet"), [("all", T("q.diet.all")), ("vegetarian", T("q.diet.vegetarian")), ("vegan", T("q.diet.vegan"))], standard: "all")
             allergyMenu
             choice("servings", T("profile.row.servings"),
@@ -98,14 +95,15 @@ struct ProfileScreen: View {
             // Knöpfe im Dunkeln weiß: Der Schalter braucht dann eine graue Fläche, sonst verschwindet sein Kreis.
             .tint(Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.5, alpha: 1) : UIColor(red: 0.063, green: 0.071, blue: 0.09, alpha: 1) }))
             .onChange(of: reminder) { _, on in setReminder(on) }
+            .padding(.leading, Kante.rand)
             // Der Schalter endet mit dem letzten Buchstaben von „Ändern“.
-            .padding(.trailing, 2)
-            .linieImRand()
-        } header: {
-            Text(T("profile.kitchen")).listRowInsets(EdgeInsets(top: 0, leading: Kante.rand, bottom: 0, trailing: Kante.rand))
+            .padding(.trailing, Kante.rand + 2)
+            .padding(.vertical, 10)
+            .overlay(alignment: .bottom) { Brett(dicke: 1) }
         }
-        // Gleicher Rand wie „Immer da“ darüber.
-        .listRowInsets(EdgeInsets(top: 8, leading: Kante.rand, bottom: 8, trailing: Kante.rand))
+        // Jede Zeile bringt ihr eigenes Brett mit, wie bei „Immer da“ darüber.
+        .listRowInsets(EdgeInsets())
+        .listRowSeparator(.hidden)
         .listRowBackground(Kante.grund)
     }
 
@@ -118,20 +116,27 @@ struct ProfileScreen: View {
     }
 
     private func choice(_ id: String, _ title: String, _ options: [(id: String, title: String)], standard: String) -> some View {
-        Picker(title, selection: Binding(get: { answers[id] ?? standard }, set: { save(id, $0) })) {
-            ForEach(options, id: \.id) { option in Text(option.title).tag(option.id) }
+        let chosen = answers[id] ?? standard
+        let value = options.first { $0.id == chosen }?.title ?? ""
+        let selection = Binding<String>(get: { answers[id] ?? standard }, set: { save(id, $0) })
+        return Menu {
+            Picker(title, selection: selection) {
+                ForEach(options, id: \.id) { option in Text(option.title).tag(option.id) }
+            }
+        } label: {
+            FachZeile(name: value, rechts: title, zeichen: "chevron.up.chevron.down")
         }
-        .pickerStyle(.menu)
-        .tint(Kante.grau)
-        .frame(minHeight: 44)
-        .linieImRand()
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityValue(value)
     }
 
     private static let allergyIDs = ["gluten", "lactose", "nuts", "eggs", "fish"]
     private var allergies: [String] { answers.list("allergies").filter { $0 != "none" } }
 
     private var allergyMenu: some View {
-        Menu {
+        let value = allergies.isEmpty ? T("q.allergies.none") : allergies.map { T("q.allergies.\($0)") }.joined(separator: ", ")
+        return Menu {
             ForEach(Self.allergyIDs, id: \.self) { id in
                 Toggle(T("q.allergies.\(id)"), isOn: Binding(
                     get: { allergies.contains(id) },
@@ -142,19 +147,12 @@ struct ProfileScreen: View {
                 ))
             }
         } label: {
-            HStack(spacing: 5) {
-                Text(T("profile.row.allergies")).foregroundStyle(Kante.tinte)
-                Spacer(minLength: 0)
-                Text(allergies.isEmpty ? T("q.allergies.none") : allergies.map { T("q.allergies.\($0)") }.joined(separator: ", "))
-                    .multilineTextAlignment(.trailing)
-                Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.medium)).accessibilityHidden(true)
-            }
-            .foregroundStyle(Kante.grau)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+            FachZeile(name: value, rechts: T("profile.row.allergies"), zeichen: "chevron.up.chevron.down", ganz: true)
         }
         .menuActionDismissBehavior(.disabled)
-        .linieImRand()
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("profile.row.allergies"))
+        .accessibilityValue(value)
     }
 
     private func setReminder(_ on: Bool) {

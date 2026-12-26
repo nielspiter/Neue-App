@@ -133,7 +133,8 @@ struct FridgeView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Kante.rand)
                 .padding(.top, 10)
-            addButton.padding(.top, 14)
+            // Sonst steht das Plus schon neben „Alle 7 ansehen“.
+            if shownLater.count == later.count { addButton.padding(.top, 14) }
             if isLarge, let next, let idea = next.idea {
                 recipeLine(idea).padding(.horizontal, Kante.rand).padding(.top, 16)
                 photoButton.padding(.horizontal, Kante.rand).padding(.top, 16)
@@ -142,25 +143,31 @@ struct FridgeView: View {
     }
 
     private var allButton: some View {
-        Button { withAnimation(.easeInOut(duration: 0.25)) { showsAll = true } } label: {
-            HStack(spacing: 12) {
-                Text(T("fridge.all", items.count)).font(.body.weight(.semibold))
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Kante.grau).accessibilityHidden(true)
+        HStack(spacing: 12) {
+            Button { withAnimation(.easeInOut(duration: 0.25)) { showsAll = true } } label: {
+                HStack(spacing: 8) {
+                    Text(T("fridge.all", items.count)).font(.body.weight(.semibold))
+                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Kante.grau).accessibilityHidden(true)
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, Kante.rand)
-            .frame(minHeight: 48)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            RunderKnopf(symbol: "plus", label: T("fridge.add")) { startAdding() }
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, Kante.rand)
+        .padding(.top, 6)
+    }
+
+    /// Danach ist die ganze Liste offen, damit das Ergänzte zu sehen ist.
+    private func startAdding() {
+        showsAll = true
+        showAdd = true
     }
 
     private var addButton: some View {
-        // Danach ist die ganze Liste offen, damit das Ergänzte zu sehen ist.
-        Button {
-            showsAll = true
-            showAdd = true
-        } label: {
+        Button(action: startAdding) {
             Label(T("fridge.add"), systemImage: "plus")
                 .font(.body.weight(.semibold))
                 // Schrift oben in der Tippfläche: So bleibt darunter Luft bis zur Linie der festen Leiste.
@@ -175,21 +182,14 @@ struct FridgeView: View {
 
     /// Bleibt stehen, während die Liste rollt.
     private var footer: some View {
-        let datei = isLarge ? nil : next?.idea.flatMap { Beispielbild.datei($0) }
-        return VStack(alignment: .leading, spacing: 0) {
-            if datei != nil || items.count > 6 || isLarge { Linie() }
-            if let datei, let next, let idea = next.idea { dish(datei, next, idea) }
+        VStack(alignment: .leading, spacing: 0) {
+            Linie()
+            if !isLarge, let next, let idea = next.idea { dish(next, idea) }
             Group {
-                if let next, let idea = next.idea {
-                    if isLarge {
+                if let next {
+                    HStack(spacing: 10) {
+                        if !isLarge { smallPhotoButton }
                         cookButton(next)
-                    } else {
-                        // Neben dem Foto steht der Satz schon.
-                        if datei == nil { rescueLine(idea) }
-                        HStack(spacing: 10) {
-                            smallPhotoButton
-                            KochKnopf(rezept: idea.title, zusatz: cookDetail(idea)) { cooking = next }
-                        }
                     }
                 } else {
                     Button(action: onScan) { Label(T("scan.title"), systemImage: "camera") }
@@ -204,34 +204,14 @@ struct FridgeView: View {
         .weicherRand(isLarge)
     }
 
-    /// Was gerettet wird und daneben der ganze Teller, auf dem schwarzen Rezeptbrett direkt über dem Kochknopf.
-    private func dish(_ datei: String, _ recipe: SavedRecipe, _ idea: RecipeIdea) -> some View {
-        // Auf kleinen iPhones flacher, damit von der Liste genug zu sehen bleibt. Die Fotos sind 3 zu 2.
-        let hoehe: CGFloat = UIScreen.main.bounds.height < 700 ? 84 : 108
-        let word = RecipeOrder.rescued(idea, items.map(\.faellig)).first
+    /// Das nächste Gericht: Name und „20 Min, alles da“ neben dem Teller, auf dem schwarzen Rezeptbrett direkt über „Jetzt kochen“.
+    private func dish(_ recipe: SavedRecipe, _ idea: RecipeIdea) -> some View {
+        let line = RecipeOrder.line(idea, items.map(\.faellig), namesRescued: false)
         return Button { cooking = recipe } label: {
-            VStack(spacing: 0) {
-                HStack(alignment: .bottom, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(word.map { Rettung.satz($0.name) } ?? T("result.recipes.title"))
-                            .font(.subheadline).foregroundStyle(Kante.grau)
-                        if let word { Text(word.name).font(.title3.weight(.semibold)).lineLimit(2) }
-                    }
-                    .minimumScaleFactor(0.7)
-                    .multilineTextAlignment(.leading)
-                    .padding(.leading, Kante.rand)
-                    .padding(.vertical, 10)
-                    Spacer(minLength: 0)
-                    GerichtFoto(datei: datei, hoehe: hoehe, klein: true).frame(width: hoehe * 1.5)
-                }
-                .frame(height: hoehe, alignment: .bottom)
-                Brett(farbe: Kante.tinte)
-            }
-            .contentShape(Rectangle())
+            GerichtZeile(titel: idea.title, angabe: line, datei: Beispielbild.datei(idea), stark: true, pfeil: false)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityHint(idea.title)
     }
 
     private func recipeLine(_ idea: RecipeIdea) -> some View {
@@ -241,21 +221,6 @@ struct FridgeView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
-    }
-
-    /// „Das rettet deinen Reis vom Vortag“, aus den echten Vorräten. Ohne bald Fälliges steht hier nichts.
-    @ViewBuilder
-    private func rescueLine(_ idea: RecipeIdea) -> some View {
-        if let first = RecipeOrder.rescued(idea, items.map(\.faellig)).first {
-            (Text(Rettung.satz(first.name) + " ") + Text(first.name).fontWeight(.semibold))
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 12)
-        }
-    }
-
-    /// „Jetzt kochen, 20 Min, alles da“.
-    private func cookDetail(_ idea: RecipeIdea) -> String {
-        T("recipe.start") + ", " + RecipeOrder.line(idea, items.map(\.faellig), namesRescued: false)
     }
 
     private var smallPhotoButton: some View {

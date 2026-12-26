@@ -76,12 +76,43 @@ struct RestlosPaywall: View {
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
+        Group {
+            if isLarge {
+                // Nur das Fenster wird gemessen, nie der Inhalt.
+                GeometryReader { raum in page(fenster: raum.size.height) }
+            } else {
+                page(fenster: 0)
+            }
+        }
+        .seite()
+        .safeAreaInset(edge: .bottom, spacing: 0) { if isLarge { largeBar } }
+        .task {
+            await core.purchases.loadProducts()
+            promise = await Reminders.promise()
+        }
+        .onChange(of: core.purchases.hasAccess) { _, active in
+            if active { onClose() }
+        }
+        .purchaseNotice($notice)
+    }
+
+    /// Größte Stufe: Überschrift und Nutzen füllen das erste Bild ganz, damit über der festen Leiste keine halbe Zeile steht.
+    private func firstScreen(_ fenster: CGFloat) -> CGFloat { typeSize >= .accessibility3 ? fenster : 0 }
+
+    private func page(fenster: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                scene
+                if isLarge {
+                    VStack(alignment: .leading, spacing: 0) {
+                        scene
+                        promises.padding(.horizontal, Kante.rand).padding(.top, 12)
+                    }
+                    .frame(minHeight: firstScreen(fenster), alignment: .top)
+                } else {
+                    scene
+                }
                 VStack(alignment: .leading, spacing: 0) {
                     if isLarge {
-                        promises.padding(.top, 16)
                         plans.padding(.top, 20)
                         finePrint.padding(.top, 14)
                         VStack(alignment: .leading, spacing: 0) {
@@ -110,22 +141,12 @@ struct RestlosPaywall: View {
             .padding(.bottom, 8)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .seite()
-        .safeAreaInset(edge: .bottom, spacing: 0) { if isLarge { largeBar } }
-        .task {
-            await core.purchases.loadProducts()
-            promise = await Reminders.promise()
-        }
-        .onChange(of: core.purchases.hasAccess) { _, active in
-            if active { onClose() }
-        }
-        .purchaseNotice($notice)
     }
 
     // MARK: Bild
 
     private var closeButton: some View {
-        RunderKnopf(symbol: "xmark", label: T("common.close"), aufRot: !isLarge, action: onClose)
+        RunderKnopf(symbol: "xmark", label: T("common.close"), action: onClose)
             .accessibilityIdentifier("paywall.close")
     }
 
@@ -149,11 +170,13 @@ struct RestlosPaywall: View {
     private var scene: some View {
         if isLarge {
             // Ohne das Beispielbild: Nutzen, Preis und Knopf brauchen den Platz.
-            VStack(alignment: .leading, spacing: 0) {
-                closeButton.padding(.top, 8)
-                Titel(text: T("paywall.headline"), size: 28).padding(.top, 12)
+            HStack(alignment: .top, spacing: 0) {
+                Titel(text: T("paywall.headline"), size: 28)
+                Spacer(minLength: 8)
+                closeButton
             }
             .padding(.horizontal, Kante.rand)
+            .padding(.top, 8)
         } else {
             exampleScene
         }
@@ -208,9 +231,16 @@ struct RestlosPaywall: View {
 
     /// Was das Abo bringt und was ohne Abo gratis bleibt.
     private var promises: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("paywall.b.scans")).font(isLarge ? .body : .title3)
-            Text(T("paywall.free", core.gate.freeScans)).font(.subheadline).foregroundStyle(Kante.grau)
+        let platz = Kante.breite - 2 * Kante.rand
+        let gratis = T("paywall.free", core.gate.freeScans)
+        return VStack(alignment: .leading, spacing: 8) {
+            if isLarge {
+                GanzeWoerter(text: T("paywall.b.scans"), stil: .body, schrift: .body, platz: platz)
+                GanzeWoerter(text: gratis, stil: .footnote, schrift: .footnote, platz: platz).foregroundStyle(Kante.grau)
+            } else {
+                Text(T("paywall.b.scans")).font(.title3)
+                Text(gratis).font(.subheadline).foregroundStyle(Kante.grau)
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
     }

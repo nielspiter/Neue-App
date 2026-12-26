@@ -283,9 +283,8 @@ struct FridgeResultView: View {
                 head(word: word)
                 if let first = ideas.first { hero(first, namesRescued: word == nil) }
                 if ideas.count > 1 {
-                    Text(T("result.or")).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 30)
-                    // Das dritte Gericht beginnt erst unter dem ersten Bild, statt mit einem schmalen Streifen Foto hereinzuragen.
-                    ForEach(Array(ideas.dropFirst().enumerated()), id: \.element.id) { index, idea in row(idea, top: index == 0 ? 24 : 56) }
+                    Text(T("result.or")).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 18)
+                    ForEach(Array(ideas.dropFirst())) { idea in row(idea) }
                 }
                 VStack(alignment: .leading, spacing: 14) {
                     if hidden > 0 { Warnung(text: hidden == 1 ? T("result.hidden.one") : T("result.hidden", hidden)) }
@@ -294,7 +293,7 @@ struct FridgeResultView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Kante.rand)
-                .padding(.top, 26)
+                .padding(.top, 44)
             }
             .padding(.bottom, 20)
         }
@@ -317,6 +316,8 @@ struct FridgeResultView: View {
                 .padding(.horizontal, Kante.rand)
                 .padding(.vertical, 12)
                 .background(Kante.grund)
+                // Nur auf kleinen iPhones reicht der Platz nicht für alle drei Gerichte.
+                .weicherRand(UIScreen.main.bounds.height < 800)
         }
     }
 
@@ -357,13 +358,13 @@ struct FridgeResultView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Laut ist hier nur das Rot über dem Foto. Das Foto bleibt so flach, dass auch das zweite Gericht ganz auf die Seite passt.
+    /// Laut ist hier nur das Rot über dem Foto. Das Foto bleibt so flach, dass alle drei Gerichte ganz auf die Seite passen.
     private func hero(_ idea: RecipeIdea, namesRescued: Bool) -> some View {
         Button { opened = saved(idea) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 // Größte Schrift: Der Name des Gerichts braucht den Platz im ersten Bild.
                 if !isLarge, let datei = Beispielbild.datei(idea) {
-                    GerichtFoto(datei: datei, hoehe: 158)
+                    GerichtFoto(datei: datei, hoehe: 124)
                 }
                 Brett(farbe: Kante.tinte)
                 HStack(alignment: .top, spacing: 12) {
@@ -378,7 +379,7 @@ struct FridgeResultView: View {
                     chevron.padding(.top, 10)
                 }
                 .padding(.horizontal, Kante.rand)
-                .padding(.top, 18)
+                .padding(.top, 14)
             }
             .contentShape(Rectangle())
         }
@@ -386,49 +387,33 @@ struct FridgeResultView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func row(_ idea: RecipeIdea, top: CGFloat) -> some View {
-        // Größte Schrift: ohne Foto, der Pfeil steht dann neben dem Namen, sonst neben der Zeile darunter.
+    private func row(_ idea: RecipeIdea) -> some View {
+        // Größte Schrift: ohne Foto, dann hat der Text die ganze Breite.
         let datei = isLarge ? nil : Beispielbild.datei(idea)
         return Button { opened = saved(idea) } label: {
             VStack(alignment: .leading, spacing: 0) {
-                if let datei {
-                    HStack(alignment: .bottom, spacing: 12) {
-                        Text(idea.title).wort(22, weight: .regular).multilineTextAlignment(.leading)
-                            .padding(.leading, Kante.rand)
-                            .padding(.bottom, 4)
-                        Spacer(minLength: 0)
-                        GerichtFoto(datei: datei, hoehe: 96, klein: true).frame(width: 150)
-                    }
-                    .padding(.top, top)
-                } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(idea.title).wort(22, weight: .regular).multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                        chevron
-                    }
-                    .padding(.horizontal, Kante.rand)
-                    .padding(.top, 20)
+                GerichtZeile(titel: idea.title, angabe: RecipeOrder.line(idea, things), datei: datei)
+                // Warnungen stehen über die ganze Breite, nicht in der schmalen Spalte.
+                if hasWarnings(idea) {
+                    VStack(alignment: .leading, spacing: 6) { warnings(idea) }
+                        .multilineTextAlignment(.leading)
+                        .padding(.horizontal, Kante.rand)
+                        .padding(.top, 10)
                 }
-                Brett(dicke: 1, farbe: Kante.tinte)
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(RecipeOrder.line(idea, things)).font(.subheadline).foregroundStyle(Kante.grau)
-                        warnings(idea)
-                    }
-                    if datei != nil {
-                        Spacer(minLength: 0)
-                        chevron
-                    }
-                }
-                .multilineTextAlignment(.leading)
-                .padding(.horizontal, Kante.rand)
-                .padding(.top, 10)
             }
-            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 12)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+    }
+
+    private func removedUses(_ idea: RecipeIdea) -> [String] {
+        idea.uses.filter { use in excluded.contains { Pantry.matches(use, $0) } }
+    }
+
+    private func hasWarnings(_ idea: RecipeIdea) -> Bool {
+        !removedUses(idea).isEmpty || !RecipeChoice.expired(idea, items: pantry).isEmpty
     }
 
     private var chevron: some View {
@@ -437,7 +422,7 @@ struct FridgeResultView: View {
 
     @ViewBuilder
     private func warnings(_ idea: RecipeIdea) -> some View {
-        let removed = idea.uses.filter { use in excluded.contains { Pantry.matches(use, $0) } }
+        let removed = removedUses(idea)
         if !removed.isEmpty { Warnung(text: T("recipe.usesRemoved", removed.joined(separator: ", "))) }
         let expired = RecipeChoice.expired(idea, items: pantry)
         if !expired.isEmpty { Warnung(text: T("recipe.expiredMeat", expired.map(\.name).joined(separator: ", "))) }

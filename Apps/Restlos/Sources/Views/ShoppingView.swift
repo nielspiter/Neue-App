@@ -2,11 +2,28 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Einkauf: Was fehlt, hat einen leeren Kreis und steht oben. Gekauftes ist abgehakt und durchgestrichen.
+/// Einkauf: Was fehlt, hat einen leeren Kreis und steht oben, beim Rezept mit dem Foto des Gerichts auf dem schwarzen Brett. Gekauftes ist abgehakt und durchgestrichen.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \ShoppingItem.addedAt) private var items: [ShoppingItem]
+    @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showAdd = false
+
+    /// Was einem Rezept fehlt.
+    private struct Gruppe: Identifiable {
+        let id: String
+        let items: [ShoppingItem]
+    }
+
+    private var groups: [Gruppe] {
+        var titles: [String] = []
+        for title in self.open.compactMap(\.fromRecipe) where !titles.contains(title) { titles.append(title) }
+        return titles.map { title in Gruppe(id: title, items: self.open.filter { $0.fromRecipe == title }) }
+    }
+
+    /// Selbst Aufgeschriebenes, ohne Rezept.
+    private var own: [ShoppingItem] { self.open.filter { $0.fromRecipe == nil } }
 
     private var open: [ShoppingItem] { items.filter { !$0.done } }
     private var done: [ShoppingItem] { items.filter(\.done) }
@@ -34,7 +51,14 @@ struct ShoppingView: View {
                 if items.isEmpty {
                     LeeresBrett(wort: T("shopping.empty.title"), text: T("shopping.empty"), voll: true)
                 }
-                ForEach(open) { row($0) }
+                ForEach(groups) { group in
+                    dishHeader(group.id)
+                    ForEach(group.items) { row($0) }
+                }
+                if !own.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) { ForEach(own) { row($0) } }
+                        .padding(.top, groups.isEmpty ? 0 : 20)
+                }
                 if !done.isEmpty {
                     HStack {
                         Text(T("shopping.done")).foregroundStyle(Kante.grau)
@@ -63,6 +87,16 @@ struct ShoppingView: View {
         .sheet(isPresented: $showAdd) { ShoppingAddSheet().presentationDetents([.medium]).schriftgrenze() }
     }
 
+    /// „für Tomaten-Omelett“ neben dem Teller. Ohne passendes Foto steht nur der Name da.
+    private func dishHeader(_ title: String) -> some View {
+        let idea = recipes.first { $0.title == title }?.idea
+        let datei = typeSize.isAccessibilitySize ? nil : idea.flatMap { Beispielbild.datei($0) }
+        return GerichtZeile(titel: T("shopping.for", title), datei: datei, stark: true, pfeil: false)
+            .padding(.top, 16)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     private func row(_ item: ShoppingItem) -> some View {
         Button {
             Haptics.tick()
@@ -87,7 +121,7 @@ struct ShoppingView: View {
     }
 
     private func openRow(_ item: ShoppingItem) -> some View {
-        FachZeile(name: item.name, rechts: "", haken: false, zusatz: item.fromRecipe.map { T("shopping.for", $0) })
+        FachZeile(name: item.name, rechts: "", haken: false)
             .contentShape(Rectangle())
     }
 

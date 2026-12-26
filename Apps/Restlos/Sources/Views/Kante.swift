@@ -116,6 +116,10 @@ struct FachZeile: View {
     /// Gehört zur Zeile und steht deshalb über dem Brett, etwa das Gericht zu einer Zutat.
     var zusatz: String?
     var brettFarbe: Color = Kante.brett
+    /// Kleines Zeichen hinter der Angabe, etwa für eine Auswahl.
+    var zeichen: String?
+    /// Zeigt den Namen immer ganz, auch über viele Zeilen (Allergien).
+    var ganz = false
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title2) private var faktor: CGFloat = 1
@@ -177,7 +181,7 @@ struct FachZeile: View {
             .tracking(-0.025 * size)
             .strikethrough(gestrichen)
             .foregroundStyle(gedimmt ? Kante.grau : Kante.tinte)
-            .lineLimit(isLarge ? 3 : 2)
+            .lineLimit(ganz ? nil : (isLarge ? 3 : 2))
             .minimumScaleFactor(0.7)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -205,10 +209,12 @@ struct FachZeile: View {
     }
 
     private var tage: some View {
-        Text(rechts)
-            .font(isLarge ? .title3 : .subheadline)
-            .foregroundStyle(betont ? Kante.tinte : Kante.grau)
-            .fixedSize(horizontal: !isLarge, vertical: true)
+        HStack(spacing: 5) {
+            Text(rechts).fixedSize(horizontal: !isLarge, vertical: true)
+            if let zeichen { Image(systemName: zeichen).imageScale(.small).accessibilityHidden(true) }
+        }
+        .font(isLarge ? .title3 : .subheadline)
+        .foregroundStyle(betont ? Kante.tinte : Kante.grau)
     }
 }
 
@@ -377,6 +383,87 @@ struct GerichtFoto: View {
             }
             // Das Foto ist größer als sein Rahmen und finge sonst Tipper daneben ab.
             .allowsHitTesting(false)
+    }
+}
+
+/// Text, der nur zwischen Wörtern umbricht: Das System trennte sonst „Cherryto-maten“.
+struct GanzeWoerter: View {
+    let text: String
+    let stil: UIFont.TextStyle
+    let schrift: Font
+    let platz: CGFloat
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let size = UIFont.preferredFont(forTextStyle: stil, compatibleWith: traits).pointSize
+        // Etwas Luft, weil `umbruch` die engere halbfette Schrift misst.
+        Text(Kante.umbruch(text, size, platz: platz * 0.93))
+            .font(schrift)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(text)
+    }
+}
+
+/// Ein Gericht als Zeile: Name, Zeit und Pfeil neben dem Foto, alles zusammen auf dem schwarzen Rezeptbrett.
+/// Ohne Foto oder in größter Schrift hat der Text die ganze Breite.
+struct GerichtZeile: View {
+    let titel: String
+    /// In Tinte unter dem Namen, etwa „Cherrytomaten: noch 2 Tage“.
+    var hinweis: String?
+    var angabe = ""
+    var datei: String?
+    var groesse: CGFloat = 20
+    var stark = false
+    var pfeil = true
+
+    @ScaledMetric(relativeTo: .title2) private var faktor: CGFloat = 1
+
+    private static let foto = CGSize(width: 126, height: 84)
+
+    private var platz: CGFloat {
+        let bild: CGFloat = datei == nil ? 0 : Self.foto.width
+        let zeichen: CGFloat = pfeil ? 24 : 0
+        let randRechts: CGFloat = datei == nil ? Kante.rand : 12
+        return Kante.breite - Kante.rand - randRechts - bild - zeichen
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .bottom, spacing: 0) {
+                HStack(alignment: .center, spacing: 12) {
+                    texte.frame(maxWidth: .infinity, alignment: .leading)
+                    if pfeil {
+                        Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(Kante.grau).frame(width: 12).accessibilityHidden(true)
+                    }
+                }
+                .padding(.leading, Kante.rand)
+                .padding(.trailing, datei == nil ? Kante.rand : 12)
+                .padding(.vertical, 6)
+                .frame(minHeight: datei == nil ? 0 : Self.foto.height)
+                if let datei {
+                    GerichtFoto(datei: datei, hoehe: Self.foto.height, klein: true).frame(width: Self.foto.width)
+                }
+            }
+            Brett(dicke: stark ? 8 : 1, farbe: Kante.tinte)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .contentShape(Rectangle())
+    }
+
+    private var texte: some View {
+        let size = Kante.passend(titel, groesse * faktor, platz: platz)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(titel)
+                .font(.system(size: size, weight: stark ? .semibold : .regular)).tracking(-0.025 * size)
+                .fixedSize(horizontal: false, vertical: true)
+            if let hinweis { GanzeWoerter(text: hinweis, stil: .subheadline, schrift: .subheadline, platz: platz) }
+            if !angabe.isEmpty {
+                GanzeWoerter(text: angabe, stil: .subheadline, schrift: .subheadline, platz: platz).foregroundStyle(Kante.grau)
+            }
+        }
+        .multilineTextAlignment(.leading)
     }
 }
 
