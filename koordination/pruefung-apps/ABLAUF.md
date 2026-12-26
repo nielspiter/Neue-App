@@ -173,3 +173,9 @@ Verlauf bei Paketlotse: drei Baurunden lang 9/9/9/8/8; am Bild in fünf Durchgä
 - Bilder ohne Aussage (dasselbe Motiv auf jeder Seite) werden als Schmuck gewertet und drücken die Liste nach unten.
 - Vor jedem Umbau `docs/auftraege/` zur App lesen: Bei Kalorama hatte eine Runde drei Entscheidungen des Inhabers überstimmt (am selben Tag zurückgeholt).
 - Runde „auf 8“ für die 15 zuletzt umgebauten Apps liegt auf `<zweig>-neu`, Kern-Kamera ruhiger auf `claude/kern-kamera` (beides noch nicht übersetzt).
+
+### Nachtrag 26.12.2026: Eichung des Maßstabs und neue Bildquelle
+- **Maßstab:** Apples Karten-App bekam bei denselben strengen Prüfern 7,4, Health (leer) 6,4. Wenige Bilder, die Prüfer erkannten die Apps: nur ein grober Anhalt. Unsere geprüften Apps liegen bei 7,0 bis 8,2. Unterschiede unter 0,3 sind Schwankung zwischen Prüfern.
+- **Folge:** Je Runde zählen nur Tests, echte Fehler und der Seitenvergleich alt gegen neu (je Seite die bessere behalten). Noten erst am Ende, zwei Prüfer gemittelt. Prüferwünsche wechseln von Runde zu Runde; nicht jeder ist eine Ursache.
+- **Bilder:** Zweig `claude/freie-fotos`, Auftrag in `bilder.json`, Lauf „Bilder erzeugen“, Ergebnis in `erzeugt/`. Vor dem Einbau groß ansehen, Beispieldaten an das Bild anpassen, Marken neu vermessen, als Beispiel kennzeichnen, Nachweis in der App. Im Store erst mit dem Ja des Inhabers.
+- **Fotoläufe:** Bilder der letzten Runde vor einem neuen Lauf sichern, sonst ist kein Vergleich möglich.
