@@ -19,7 +19,7 @@ Palette.swift: kühles Papier, Tinte für alle Handlungen, Grün nur für Streif
 - Lernen (StartView): von der Seite mit der ältesten offenen Stelle nur der Abschnitt mit den Streifen von heute (`Deck.section`). LearnView: Streifen ziehen oder „Aufdecken“, drei gleiche Knöpfe mit dem echten nächsten Termin;
   Fallfrage mit zweitem Versuch, ausgeschlossene Antworten deckt ein grauer Streifen ab (`covered(by:)`, auch in der Prüfung auf Zeit).
 - Neue Seite (ResultView): Streifen antippen prüft, Zeile antippen macht eine neue Karte; darunter alle Fragen als Liste.
-- Lernen = für heute ausgesucht, Üben = frei gewählt oder auf Zeit. Üben: Umschalter „Frei / Auf Zeit“, bei „Frei“ ein fertiger Vorschlag mit den Seiten der Runde (Auswahl ändern öffnet Fach, Skript, Lernstand, Art), unten ein Startknopf. Auf Zeit: 90 s je Fallfrage, ab 5 Fragen. Skripte: Vorschau der Seiten, Suche, Skript ohne Foto, Anki-Ausgabe.
+- Lernen = für heute ausgesucht, Üben = frei gewählt oder auf Zeit. Üben: Umschalter „Frei / Auf Zeit“, bei „Frei“ die Seiten der Runde und direkt darunter Fach, Skript, Lernstand und Art mit ihren Werten, unten ein Startknopf. Prüfungsergebnisse stehen als Streifenreihe (grün = richtig, grau = nicht richtig). Auf Zeit: 90 s je Fallfrage, ab 5 Fragen. Skripte: Vorschau der Seiten, Suche, Skript ohne Foto, Anki-Ausgabe.
 - Ich: Tage bis zur Prüfung, Streifen je Tag, Unterseiten für Tagesziel, Erinnerung, „Was dir schwerfällt“, Abo/Datenschutz/Hilfe.
 - Eigene Bezahlseite (TintaPaywall) über `\.paywallPage` im Kern. Gratis: 3 Auswertungen insgesamt und 1 Prüfung auf Zeit; Lernen und Üben immer gratis.
 Wiederholung: Repetition.swift, Abstände 0/1/3/7/14/30/60 Tage, vor der Prüfung verkürzt.
@@ -28,7 +28,7 @@ Daten: Foto geht zur Auswertung an den Proxy (Rezept medizinwissen.ts, Patienten
 ## Beispielskripte (selbst geschrieben und gesetzt, immer als „Beispiel“ beschriftet)
 DemoStudy(.EN).json und Sample-*.json (Text, Karten, Lage jedes Worts, Ecken des Blatts), dazu je Sprache ein Foto Sample-<name>-DE/EN.jpg.
 Bilder und Lagen erzeugt `entwuerfe/skriptfotos` (seiten.js, dann foto.py): Der gesetzte Text liegt perspektivisch und mit dem Licht des Papiers auf dem Foto
-eines leeren Blatts. Foto des Blatts: Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026; Handschrift: Nothing You Could Do (OFL). Wer Text ändert, muss beide Skripte neu
+eines leeren Blatts. Foto des Blatts: Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026; Handschrift: Nothing You Could Do (OFL). Zeichnung auf der Bezahlseite (Sample-drawing.jpg): Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026. Wer Text ändert, muss beide Skripte neu
 laufen lassen. Beispiele gibt es nur auf Deutsch und Englisch; in den anderen Sprachen steht das dabei. Fachangaben geprüft am 25.12.2026:
 - Diabetes-Kriterien (Nüchtern-Plasmaglukose ab 126 mg/dl = 7,0 mmol/l, HbA1c ab 6,5 % = 48 mmol/mol, oGTT ab 200 mg/dl, zwei auffällige Ergebnisse ohne eindeutige
   Beschwerden, Typen): American Diabetes Association, Standards of Care 2026, Abschnitt 2 (PMC12690183).

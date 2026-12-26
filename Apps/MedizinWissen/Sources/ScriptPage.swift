@@ -414,13 +414,15 @@ struct PageLoader<Content: View>: View {
     }
 }
 
-/// Das ganze Foto der Seite über die volle Breite des Bildschirms.
+/// Das ganze Foto der Seite, meist über die volle Breite des Bildschirms.
 struct SheetView: View {
     let page: PageRef
     let marks: [PageMark]
     var label = ""
     var onMark: ((String) -> Void)?
     var onPaper: ((CGPoint) -> Void)?
+    /// Bis an den Rand des Bildschirms; sonst so breit wie der Inhalt, mit runden Ecken.
+    var bleeds = true
 
     var body: some View {
         PageLoader(page: page) { image in
@@ -429,7 +431,8 @@ struct SheetView: View {
             }
             .aspectRatio(image.size.width / max(image.size.height, 1), contentMode: .fit)
         }
-        .padding(.horizontal, -Palette.margin)
+        .clipShape(RoundedRectangle(cornerRadius: bleeds ? 0 : 12, style: .continuous))
+        .padding(.horizontal, bleeds ? -Palette.margin : 0)
         .accessibilityElement(children: onMark == nil ? .ignore : .contain)
         .accessibilityLabel(label)
     }
@@ -543,6 +546,9 @@ struct PageWindow: View {
         return CGRect(x: x, y: lineY - focus.midY * height, width: width, height: height)
     }
 
+    /// Höchstens so viele Nachbarzeilen je Seite.
+    private static let most: CGFloat = 6
+
     /// Lage der Seite und Höhe des Ausschnitts. Eine Zeile samt Abstand gilt als vier Drittel ihrer Worthöhe; unten zählt die unterste Stelle,
     /// weil Zeilen im Foto nach unten hin größer werden.
     static func crop(_ place: Place, page: CGSize, view: CGFloat, target: CGFloat, zoom: CGFloat) -> (page: CGRect, height: CGFloat) {
@@ -555,8 +561,10 @@ struct PageWindow: View {
         let lastGap = lastPitch / 8
         let total = max(3, (target / (pitch * max(sheet.height, 1))).rounded(.down))
         let rest = max(2, total - max(1, (line.height / pitch).rounded(.up)))
-        let roomAbove = max(0, ((line.minY - gap) / pitch).rounded(.down))
-        let roomBelow = max(0, ((1 - line.maxY - lastGap) / lastPitch).rounded(.down))
+        // Eine Zeile vor dem Rand des Fotos ist Schluss, dort beginnt der Tisch. Mehr als `most` Zeilen je Seite wären ungenau:
+        // Im schrägen Foto ändert sich ihr Abstand, und der Ausschnitt würde Schrift anschneiden.
+        let roomAbove = min(most, max(0, ((line.minY - gap) / pitch).rounded(.down) - 1))
+        let roomBelow = min(most, max(0, ((1 - line.maxY - lastGap) / lastPitch).rounded(.down) - 1))
         // Fehlen auf einer Seite Zeilen, rückt die andere nach: Der Ausschnitt bleibt von Karte zu Karte gleich hoch.
         var above = min((rest / 2).rounded(.down), roomAbove)
         let below = min(rest - above, roomBelow)
@@ -683,6 +691,46 @@ struct FoundPiece: View {
         let word = first.height * width * ratio
         let piece = CGRect(x: all.minX * width, y: all.minY * width * ratio, width: all.width * width, height: all.height * width * ratio)
         return (width, piece.insetBy(dx: -max(1, word * 0.05), dy: -word * 0.07))
+    }
+}
+
+/// Ergebnis einer Prüfung als Streifenreihe: grün = richtig, grau = nicht richtig. Die genaue Zahl steht immer als Text daneben.
+struct ResultStrips: View {
+    /// Je Streifen der grüne Anteil, 0…1.
+    let shares: [CGFloat]
+    var height: CGFloat = 19
+    /// Höchstens so viele Streifen in einer Reihe.
+    static let most = 10
+    private static let gap: CGFloat = 5
+
+    /// Bis zehn Fragen je Frage ein Streifen; darüber steht jeder Streifen für ein Zehntel, der letzte grüne darf ein Teil sein.
+    static func shares(correct: Int, total: Int) -> [CGFloat] {
+        guard total > 0 else { return [] }
+        let count = min(total, most)
+        let green = CGFloat(correct) * CGFloat(count) / CGFloat(total)
+        return (0..<count).map { min(1, max(0, green - CGFloat($0))) }
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let count = CGFloat(max(shares.count, 1))
+            let width = max(1, min(66, (geo.size.width - (count - 1) * Self.gap) / count))
+            HStack(spacing: Self.gap) {
+                ForEach(shares.indices, id: \.self) { i in strip(shares[i], width: width) }
+            }
+        }
+        .frame(height: height)
+        .accessibilityHidden(true)
+    }
+
+    private func strip(_ share: CGFloat, width: CGFloat) -> some View {
+        ZStack {
+            StripShape(size: CGSize(width: width, height: height), peeled: 0, resting: true).frame(width: width, height: height)
+            if share > 0 {
+                StripShape(size: CGSize(width: width, height: height), peeled: 0).frame(width: width, height: height)
+                    .mask(alignment: .leading) { Rectangle().frame(width: width * share, height: height * 1.4) }
+            }
+        }
     }
 }
 

@@ -22,7 +22,7 @@ struct PlanLine: Identifiable, Equatable {
     }
 }
 
-/// Bezahlseite: zwei Seiten aus Beispielskripten, was das Abo bringt und was gratis bleibt, beide Abos mit vollem Preis, ein Knopf und
+/// Bezahlseite: eine Seite und eine Zeichnung aus Beispielskripten, was das Abo bringt und was gratis bleibt, beide Abos mit vollem Preis, ein Knopf und
 /// die erste Abbuchung mit Tag und Betrag. Ohne Antwort von Apple steht kein Preis da.
 struct TintaPaywall: View {
     let onClose: () -> Void
@@ -76,13 +76,16 @@ struct TintaPaywall: View {
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if isLarge { largePage } else { page }
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if isLarge { largePage } else { page(picture: geo.size.height > 740 ? 250 : 226) }
+                }
+                // Füllt den Bildschirm: Freier Platz liegt über den Preisen statt unter den Verweisen.
+                .frame(maxWidth: .infinity, minHeight: max(geo.size.height - 16, 0), alignment: .topLeading)
+                .padding(.horizontal, Palette.margin)
+                .padding(.vertical, 8)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Palette.margin)
-            .padding(.vertical, 8)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -110,14 +113,15 @@ struct TintaPaywall: View {
     // MARK: Aufbau
 
     @ViewBuilder
-    private var page: some View {
+    private func page(picture: CGFloat) -> some View {
         ExamplePages()
-            .frame(height: 226)
+            .frame(height: picture)
             .overlay(alignment: .topTrailing) { closeButton }
-        Text(T("paywall.sample")).font(.footnote).foregroundStyle(Palette.muted)
-        PageTitle(T("paywall.headline"), size: 32).padding(.top, 6)
+        Text(T("paywall.sample")).font(.footnote).foregroundStyle(Palette.muted).padding(.top, 10)
+        PageTitle(T("paywall.headline"), size: 32).padding(.top, 12)
         promises.padding(.top, 8)
-        plans.padding(.top, 10)
+        Spacer(minLength: 10)
+        plans
         buyButton.padding(.top, 12)
         finePrint.padding(.top, 10)
         // Alle drei Verweise gleich groß: Passt die Zeile nicht, werden alle kleiner oder stehen untereinander.
@@ -143,7 +147,7 @@ struct TintaPaywall: View {
         finePrint.padding(.top, 14)
         promises.padding(.top, 20)
         ExamplePages().frame(height: 226).padding(.top, 20)
-        Text(T("paywall.sample")).font(.subheadline).foregroundStyle(Palette.muted)
+        Text(T("paywall.sample")).font(.subheadline).foregroundStyle(Palette.muted).padding(.top, 10)
         VStack(alignment: .leading, spacing: 0) {
             restoreLink()
             termsLink()
@@ -399,8 +403,8 @@ extension View {
     }
 }
 
-/// Zwei erfundene Skriptseiten, nah genug zum Lesen und ohne Tisch: links alles verdeckt, rechts der Teil mit der Abbildung, schon weiter
-/// gelernt. Immer als Beispiel beschriftet. Rechts oben bleibt Platz für das Schließen-Kreuz.
+/// Zwei erfundene Seiten, nah genug zum Lesen und ohne Tisch: links ein Skript mit verdeckten Antworten, rechts eine Zeichnung ohne Text.
+/// Immer als Beispiel beschriftet. Rechts oben bleibt Platz für das Schließen-Kreuz.
 private struct ExamplePages: View {
     /// So viel breiter als ihr Rahmen ist die Seite; der Rand des Blatts fällt weg.
     private static let zoom: CGFloat = 1.18
@@ -408,19 +412,26 @@ private struct ExamplePages: View {
 
     var body: some View {
         GeometryReader { geo in
-            // Rechts von „Tubulus“ bis knapp vor das Ende des Blatts, unter dem Kreuz.
-            let from = SampleDeck.cut(SampleDeck.page("kidney")?.lines ?? [], from: 0.3)
-            let part = 0.985 - from
-            let right = min((geo.size.width - 12) * 0.44, (geo.size.height - 56) / (Self.zoom * Self.ratio * part))
+            let right = max(1, min((geo.size.width - 12) * 0.44, (geo.size.height - 56) / SampleDeck.drawingRatio))
             HStack(alignment: .bottom, spacing: 12) {
                 whole(width: max(geo.size.width - 12 - right, 1), room: geo.size.height)
-                sheet("kidney", known: [2, 3, 5], from: from, to: 0.985, width: max(right, 1))
+                drawing(width: right)
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .bottomLeading)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("paywall.sample"))
         .accessibilityAddTraits(.isImage)
+    }
+
+    private func drawing(width: CGFloat) -> some View {
+        let height = width * SampleDeck.drawingRatio
+        return PageLoader(page: SampleDeck.drawing, height: height, isEvened: true) { image in
+            Image(uiImage: image).resizable()
+        }
+        .frame(width: width, height: height)
+        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 
     /// Ab der ersten Überschrift so viele ganze Zeilen, wie hineinpassen.

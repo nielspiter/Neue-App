@@ -293,16 +293,24 @@ struct DeckDetailView: View {
     }
 
     var body: some View {
+        GeometryReader { geo in list(photoWidth: max(geo.size.width - 2 * Palette.margin, 1)) }
+            .bogenHintergrund()
+    }
+
+    /// Das Foto ist genau so breit wie der Knopf unten, unabhängig vom Rand, den iOS der Liste gibt.
+    private func list(photoWidth: CGFloat) -> some View {
         List {
             if !deck.pageNumbers.isEmpty {
                 Section {
                     ForEach(deck.pageNumbers, id: \.self) { number in
-                        SheetView(page: deck.page(number), marks: deck.marks(page: number), label: T("source.photo.a11y", number))
-                            .padding(.vertical, 10)
+                        SheetView(page: deck.page(number), marks: deck.marks(page: number), label: T("source.photo.a11y", number), bleeds: false)
+                            .frame(width: photoWidth)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
                     }
                 }
                 .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: Palette.margin, bottom: 0, trailing: Palette.margin))
+                .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
             }
             Section {
@@ -349,6 +357,8 @@ struct DeckDetailView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        // Kein Leerraum über dem Foto.
+        .contentMargins(.top, 0, for: .scrollContent)
         .bogenHintergrund()
         .navigationTitle(deck.title)
         .navigationBarTitleDisplayMode(.inline)

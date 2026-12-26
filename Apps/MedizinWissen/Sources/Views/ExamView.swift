@@ -181,13 +181,19 @@ struct ExamView: View {
     }
 }
 
-/// Auswertung einer Prüfung: Zahl, gleich darunter jede nicht richtige Frage mit Lösung und der Zeile im Skript, zuletzt der Stand je Fach.
+/// Auswertung einer Prüfung: Zahl und Streifen, gleich darunter jede nicht richtige Frage mit Lösung und der Zeile im Skript, zuletzt der Stand je Fach.
 struct ExamResultView: View {
     let cards: [StudyCard]
     let answers: [Int: Int]
     let seconds: Int
     let onClose: () -> Void
     @State private var source: StudyCard?
+
+    /// Bis zehn Fragen je Frage ein Streifen in ihrer Reihenfolge, darüber der Anteil.
+    private var overview: [CGFloat] {
+        guard cards.count > ResultStrips.most else { return cards.indices.map { answers[$0] == cards[$0].correctIndex ? 1 : 0 } }
+        return ResultStrips.shares(correct: ExamMode.correct(cards, answers: answers), total: cards.count)
+    }
 
     private var missed: [Int] { cards.indices.filter { answers[$0] != cards[$0].correctIndex } }
 
@@ -198,6 +204,7 @@ struct ExamResultView: View {
                     PageTitle(T("exam.score.title", ExamMode.correct(cards, answers: answers), cards.count))
                     Text(T("exam.used", ExamMode.clock(seconds), ExamMode.clock(ExamMode.seconds(for: cards.count))))
                         .foregroundStyle(Palette.muted)
+                    ResultStrips(shares: overview, height: 24).padding(.top, 14)
                 }
                 .padding(.top, 20)
                 if missed.isEmpty {
@@ -208,10 +215,15 @@ struct ExamResultView: View {
                 }
                 let rows = ExamMode.bySubject(cards, answers: answers)
                 if rows.count > 1 {
-                    VStack(spacing: 0) {
+                    VStack(spacing: 20) {
                         ForEach(rows, id: \.subject) { row in
-                            ValueRow(title: Subjects.title(row.subject)) {
-                                Text(T("exam.score", row.correct, row.total)).monospacedDigit().foregroundStyle(Palette.muted)
+                            VStack(alignment: .leading, spacing: 8) {
+                                PairRow {
+                                    Text(Subjects.title(row.subject)).foregroundStyle(Palette.ink)
+                                } trailing: {
+                                    Text(T("exam.score", row.correct, row.total)).monospacedDigit().foregroundStyle(Palette.muted)
+                                }
+                                ResultStrips(shares: ResultStrips.shares(correct: row.correct, total: row.total))
                             }
                             .accessibilityElement(children: .combine)
                         }

@@ -349,7 +349,7 @@ final class MedizinWissenTests: XCTestCase {
             let page = try XCTUnwrap(SampleDeck.page(name, language: "de"))
             let lines = page.lines
             for place in try XCTUnwrap(SampleDeck.analysis(name, language: "de")).cards.compactMap(\.place) {
-                for (view, target, zoom) in [(393, 280, 1.2), (353, 84, 1.2), (393, 180, 1.3)] as [(CGFloat, CGFloat, CGFloat)] {
+                for (view, target, zoom) in [(393, 280, 1.2), (393, 330, 1.27), (393, 360, 1.27), (353, 84, 1.2), (393, 180, 1.3)] as [(CGFloat, CGFloat, CGFloat)] {
                     let crop = PageWindow.crop(place, page: SampleDeck.photoSize, view: view, target: target, zoom: zoom)
                     let top = -crop.page.minY / crop.page.height, bottom = top + crop.height / crop.page.height
                     XCTAssertGreaterThanOrEqual(top, -0.001)
@@ -362,6 +362,38 @@ final class MedizinWissenTests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// Lernkarte: Der große Ausschnitt zeigt keinen Tisch und schneidet auch rechts keine Zeile ab.
+    func testLearnWindowIsLargeAndClean() throws {
+        for name in SampleDeck.names {
+            for language in ["de", "en"] {
+                let page = try XCTUnwrap(SampleDeck.page(name, language: language))
+                for place in try XCTUnwrap(SampleDeck.analysis(name, language: language)).cards.compactMap(\.place) {
+                    let crop = PageWindow.crop(place, page: SampleDeck.photoSize, view: 393, target: 353, zoom: 1.27)
+                    let top = -crop.page.minY / crop.page.height, bottom = top + crop.height / crop.page.height
+                    XCTAssertGreaterThan(crop.height, 230, name)
+                    XCTAssertGreaterThan(top, max(page.corners[0][1], page.corners[1][1]), name)
+                    XCTAssertLessThan(bottom, min(page.corners[2][1], page.corners[3][1]), name)
+                    for line in page.lines where line.box.maxY > top && line.box.minY < bottom {
+                        XCTAssertLessThanOrEqual(crop.page.minX + line.box.maxX * crop.page.width, 393, "\(name) \(language): \(line.text)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// Die Zeichnung der Bezahlseite ist dabei und passt in ihren Rahmen.
+    func testDrawingIsBundled() throws {
+        let image = try XCTUnwrap(SampleDeck.drawing.load().flatMap { UIImage(data: $0) })
+        XCTAssertEqual(image.size.height / image.size.width, SampleDeck.drawingRatio, accuracy: 0.01)
+    }
+
+    /// Prüfungsergebnis als Streifenreihe: bis zehn Fragen je Frage einer, darüber Zehntel.
+    func testResultStrips() {
+        XCTAssertEqual(ResultStrips.shares(correct: 4, total: 5), [1, 1, 1, 1, 0])
+        XCTAssertEqual(ResultStrips.shares(correct: 15, total: 20), [1, 1, 1, 1, 1, 1, 1, 0.5, 0, 0])
+        XCTAssertEqual(ResultStrips.shares(correct: 0, total: 0), [])
     }
 
     /// „Lernen“ zeigt alle Stellen von heute und endet auch dann zwischen zwei Zeilen, ohne Tisch am Rand.

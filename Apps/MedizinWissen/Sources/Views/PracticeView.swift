@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Üben“: oben „Frei“ (Lösung sofort) oder „Auf Zeit“ (Lösungen erst am Ende), darunter ein fertiger Vorschlag oder die Auswahl für die Prüfung, unten ein Knopf.
+/// „Üben“: oben „Frei“ (Lösung sofort) oder „Auf Zeit“ (Lösungen erst am Ende), darunter nur die passende Auswahl, unten ein Knopf.
 struct PracticeView: View {
     let onScan: () -> Void
     @Environment(CoreServices.self) private var core
@@ -15,8 +15,6 @@ struct PracticeView: View {
     /// Für Bildschirmfotos: `-shotPractice timed` beginnt mit „Auf Zeit“.
     @State private var isTimed = UserDefaults.standard.string(forKey: "shotPractice") == "timed"
     @State private var filter = PracticeFilter()
-    /// Auswahl offen; für Bildschirmfotos: `-shotPractice filter`.
-    @State private var isChoosing = false
     @State private var examSubject = ""
     @State private var examSize = 10
     @State private var session: LearnSession?
@@ -42,10 +40,8 @@ struct PracticeView: View {
         .fullScreenCover(item: $exam) { session in
             ExamView(cards: session.cards, subject: examSubject, onClose: { exam = nil })
         }
-        .sheet(isPresented: $isChoosing) { choices }
         .task {
-            // Nur für Bildschirmfotos (`-shotPractice filter`, `-shotExam run|result`).
-            if UserDefaults.standard.string(forKey: "shotPractice") == "filter" { isChoosing = true }
+            // Nur für Bildschirmfotos (`-shotExam run|result`).
             guard UserDefaults.standard.string(forKey: "shotExam") != nil else { return }
             try? await Task.sleep(for: .seconds(1))
             if exam == nil, examPool.count >= ExamMode.minimumQuestions { exam = LearnSession(cards: Array(examPool.prefix(5))) }
@@ -113,7 +109,7 @@ struct PracticeView: View {
                 }
                 ValueRow(title: T("exam.count")) {
                     Picker(T("exam.count"), selection: Binding(get: { size }, set: { examSize = $0 })) {
-                        ForEach(sizes, id: \.self) { Text(T("exam.count.value", $0, (ExamMode.seconds(for: $0) + 59) / 60)).tag($0) }
+                        ForEach(sizes, id: \.self) { Text(T("exam.count.value", $0, ExamMode.clock(ExamMode.seconds(for: $0)))).tag($0) }
                     }
                     .tint(Palette.muted)
                 }
@@ -142,61 +138,22 @@ struct PracticeView: View {
 
     // MARK: Eigene Runde
 
-    /// Ein fertiger Vorschlag: die Seiten, die drankommen, und was sie sind. Wer etwas anderes will, ändert die Auswahl.
+    /// Zuerst die Seiten, die drankommen; sie ändern sich mit der Auswahl darunter.
     private var free: some View {
         let round = sessionCards
         let pages = Array(RoundPage.of(round).prefix(8))
         return VStack(alignment: .leading, spacing: 0) {
-            if !typeSize.isAccessibilitySize, !pages.isEmpty { PageRow(pages: pages, height: 270).padding(.bottom, 20) }
-            Text(choiceName).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            if !typeSize.isAccessibilitySize, !pages.isEmpty { PageRow(pages: pages, height: 200).padding(.bottom, 10) }
+            ValueRow(title: T("practice.subject")) { subjectPicker.tint(Palette.muted) }
+            ValueRow(title: T("practice.deck")) { deckPicker.tint(Palette.muted) }
+            ValueRow(title: T("practice.state")) { statePicker.tint(Palette.muted) }
+            ValueRow(title: T("practice.kind")) { kindPicker.tint(Palette.muted) }
             Text(picked.count > round.count ? T("practice.capped", picked.count, goal) : T("practice.footer"))
+                .font(.footnote)
                 .foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
-            Button { isChoosing = true } label: {
-                Text(T("practice.change")).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.leading)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 6)
+                .padding(.top, 12)
         }
-    }
-
-    /// Die Auswahl in Worten, ohne Unnötiges: „Quer durch alle Skripte“ oder „Pharmakologie, Zuletzt falsch“.
-    private var choiceName: String {
-        var parts: [String] = []
-        if let deck = decks.first(where: { $0.id == filter.deckID }) {
-            parts.append(deck.title)
-        } else if !filter.subject.isEmpty {
-            parts.append(Subjects.title(filter.subject))
-        }
-        if filter.state != .all { parts.append(name(filter.state)) }
-        if filter.kind != .all { parts.append(name(filter.kind)) }
-        if parts.isEmpty { return decks.count == 1 ? decks[0].title : T("practice.mixed") }
-        return parts.joined(separator: ", ")
-    }
-
-    private var choices: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    ValueRow(title: T("practice.subject")) { subjectPicker.tint(Palette.muted) }
-                    ValueRow(title: T("practice.deck")) { deckPicker.tint(Palette.muted) }
-                    ValueRow(title: T("practice.state")) { statePicker.tint(Palette.muted) }
-                    ValueRow(title: T("practice.kind")) { kindPicker.tint(Palette.muted) }
-                    if picked.isEmpty { Text(T("practice.none")).foregroundStyle(Palette.muted).padding(.top, 14) }
-                }
-                .padding(.horizontal, Palette.margin)
-            }
-            .bogenHintergrund()
-            .navigationTitle(T("practice.change"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { isChoosing = false } } }
-        }
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium])
     }
 
     private var subjectPicker: some View {
@@ -256,19 +213,21 @@ struct PracticeView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T("exam.history")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
             ForEach(exams.prefix(10)) { record in
-                PairRow {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(record.date.local(date: .abbreviated, time: .omitted)).foregroundStyle(Palette.ink)
-                        Text(record.subject.isEmpty ? T("practice.subject.all") : Subjects.title(record.subject))
-                            .font(.subheadline).foregroundStyle(Palette.muted)
+                VStack(alignment: .leading, spacing: 8) {
+                    PairRow {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(record.date.local(date: .abbreviated, time: .omitted)).foregroundStyle(Palette.ink)
+                            Text(record.subject.isEmpty ? T("practice.subject.all") : Subjects.title(record.subject))
+                                .font(.subheadline).foregroundStyle(Palette.muted)
+                        }
+                    } trailing: {
+                        Text(T("exam.score", record.correct, record.total))
+                            .font(.body.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(Palette.ink)
                     }
-                } trailing: {
-                    Text(T("exam.score", record.correct, record.total))
-                        .font(.body.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(Palette.ink)
+                    ResultStrips(shares: ResultStrips.shares(correct: record.correct, total: record.total))
                 }
                 .padding(.vertical, 10)
-                .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
                 .accessibilityElement(children: .combine)
             }
         }

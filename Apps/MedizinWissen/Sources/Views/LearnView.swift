@@ -91,7 +91,7 @@ struct LearnView: View {
             // Nach dem Aufdecken ist der Knopfbereich etwas höher; der Ausschnitt soll dabei stehen bleiben.
             let room = height - (revealed ? 0 : 36)
             PageWindow(page: page, marks: marks(card, place), place: place,
-                       target: isLarge ? 96 : min(280, max(180, room * 0.48)), zoom: isLarge ? 1.3 : 1.2,
+                       target: isLarge ? 96 : min(360, max(180, room * share(card))), zoom: isLarge ? 1.3 : 1.27,
                        pullID: revealed ? nil : card.id.uuidString,
                        onPull: { peeled = $0 },
                        onPullEnd: { share in
@@ -115,18 +115,23 @@ struct LearnView: View {
     private func cardText(_ card: StudyCard) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             if revealed {
-                // Größte Schrift: Die Frage bleibt kleiner, damit sie mit der Antwort auf den Bildschirm passt.
+                // Größte Schrift: Frage, Erläuterung und Herkunft bleiben kleiner als die Antwort.
                 askedAgain(card).dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 PageTitle(headline(card.back), size: card.back.count > 160 ? 22 : 30)
                 if let rest = remainder(card.back) {
                     Text(rest.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 }
                 SourceNote(card: card, showsQuote: card.place == nil) { showSource = true }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             } else {
                 PageTitle(card.front, size: card.front.count > 90 ? 26 : 32)
             }
         }
     }
+
+    /// Anteil der Höhe für die Seite: Sie ist die Hauptsache. Nur bei langen Texten wird sie kürzer, damit die Antwort ins Bild passt.
+    private func share(_ card: StudyCard) -> CGFloat { card.front.count + card.back.count > 190 ? 0.46 : 0.6 }
 
     private func askedAgain(_ card: StudyCard) -> some View {
         Text(card.front.glued).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)

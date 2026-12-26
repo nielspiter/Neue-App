@@ -62,14 +62,14 @@ struct StartView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 6) {
-                    PageTitle(due.isEmpty ? T("today.none") : TN("today.title", Spot.count(due)))
+                    PageTitle(due.isEmpty ? T("today.none") : TN("today.title", due.count))
                     Text(subtitle).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 12)
                 if let shown {
-                    section(shown.deck, shown.page).padding(.top, 24)
+                    section(shown.deck, shown.page).padding(.top, 20)
                 }
-                more.padding(.top, 36)
+                more.padding(.top, 28)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Palette.margin)
@@ -101,7 +101,7 @@ struct StartView: View {
         }
     }
 
-    /// In größter Schrift kurz, sonst verdrängt die Zeile die Skriptseite. Minuten und Prüfung; steht dieselbe Stelle für mehrere Fragen, auch ihre Zahl.
+    /// Kurz, damit unter der Skriptseite noch die eigenen Skripte zu sehen sind: Minuten und Prüfung.
     private var subtitle: String {
         var parts: [String] = []
         if due.isEmpty {
@@ -110,7 +110,7 @@ struct StartView: View {
             }
         } else {
             let minutes = Repetition.minutes(for: due)
-            parts.append(due.count == Spot.count(due) ? TN(typeSize.isAccessibilitySize ? "today.minutes.short" : "today.minutes", minutes) : T("today.questions", due.count, minutes))
+            parts.append(TN("today.minutes", minutes))
             if minutes > goal { parts.append(T("today.goal", goal)) }
         }
         if let examLeft, examLeft >= 0 { parts.append(examLeft == 0 ? T("start.exam.today") : TN("start.exam.in", examLeft)) }

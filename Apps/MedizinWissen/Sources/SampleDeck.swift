@@ -60,6 +60,12 @@ enum SampleDeck {
         Bundle.main.url(forResource: "Sample-\(name)-\(language == "de" ? "DE" : "EN")", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
     }
 
+    /// Handgezeichnetes Nephron für die Bezahlseite; reine Bildfläche ohne Karten.
+    static let drawing = PageRef(key: "sample-drawing", load: {
+        Bundle.main.url(forResource: "Sample-drawing", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+    })
+    static let drawingRatio: CGFloat = 1.1
+
     static func ref(_ name: String) -> PageRef {
         PageRef(key: "sample-\(name)-\(AppSprache.code)", load: { pageJPEG(name) })
     }
