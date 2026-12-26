@@ -837,3 +837,154 @@ Abnahme: Leeres Preisfeld zeigt „Preis eintragen“; mit Preis ist der Knopf g
 **Preiswacht-D6 · `40-kauf-einzelheiten` · Prüfzeile doppelt.** „Prüft auch im Hintergrund · zuletzt 8:10“ steht unter dem Titel und nochmals unter „Shops“.
 Lösung: Die Zeile unter dem Titel entfällt, die Zahl rückt 24 pt nach oben (Aufbau dann wie `08`).
 Abnahme: Die Zeile kommt auf `40` genau einmal vor, unter „Shops“.
+
+
+# Preiswacht (LimitBell) – Funktionsprüfung Runde 12, 27.12.
+`d5ca24fd1` (Fotos `aabb71f2c`) gegen `c404dcb18` · Pfade ab `Apps/Preiswacht/`, V = `Sources/Views/`. Quelltext, Tests, Protokoll und zehn Fotos gelesen; Preiseingabe, Formular und Alarm mit dem echten Code unter Linux laufen lassen (`arbeit/Preiswacht/pruefung.swift`). Nichts am Gerät bedient.
+
+**Urteil: BESTANDEN. Nichts Schweres, nichts Mittleres, fünf kleine Punkte.** V1 ist neu, V2 betrifft einen neuen Knopf, V3 bis V5 gab es schon vorher. U1, U2 und U3 sind behoben.
+
+## Offene Punkte
+| ID | Schwere | Befund, Beleg, Ablauf | Lösung |
+|---|---|---|---|
+| V1 | klein, neu | **Eine Wache ohne Produktnamen kann ganz namenlos werden.** Mit Link geht das Sichern jetzt ohne Namen (`Sources/Eingabe.swift:100-103`), der Name ist dann der Shop (V`WatchListView.swift:245`). Ablauf: Von Hand, nur Preis und Link, Shop sperrt die Prüfung, später „Shop entfernen“: Name und Shop sind leer (nachgestellt), in Liste und Kopf steht nichts. Außerdem heißen zwei solche Wachen beim selben gesperrten Shop gleich, und umbenennen kann man nirgends | Beim Sichern den Shopnamen aus dem Link in das leere Feld `shop` schreiben. Dazu auf der Seite der Wache eine Zeile „Produkt“ zum Ändern |
+| V2 | klein | **„Shop-Link hinzufügen“ auf der Seite des Kaufs endet stumm, wenn die Eingabe kein Link ist.** Das Fenster geht zu, sonst passiert nichts (V`WatchDetailView.swift:503-507`). Der Knopf steht dort neu (Zeile 313 und 315). In der Liste „Gekauft“ sagt derselbe Knopf richtig „Kein Link gefunden“ (V`Hinweise.swift:47-56`). Bei Wachen ist es seit früher so | Auf der Einzelseite denselben Baustein `Behebung` benutzen |
+| V3 | klein, alt | **„Gekauft“ sagt „Prüft beim Öffnen“, obwohl der Shop noch auf die Wahl der Ausführung wartet.** `gescheitert` kennt „mehrere Ausführungen“ und „ab“-Preis nicht (`Sources/Pruefstand.swift:55, 84-88`). Ablauf: Kauf ohne Link, neuer Knopf, Link einer Seite mit mehreren Ausführungen: Der Knopf verschwindet, kein Hinweis folgt. Erst auf der Seite des Kaufs steht „Ausführung wählen“ | Unter der Karte wie auf „Wache“ die Zeile mit Grund und Ausweg zeigen (`StoerungsZeile`) |
+| V4 | klein, alt | **Eingefügtes „1.299 €“ wird bei Region Schweiz oder USA zu 1,30, „1,299“ bei Region Deutschland auch** (`Sources/PriceFetcher.swift:292-297`, so gewollt und mit Test belegt). Faktor 1000, aber sofort sichtbar: „noch 0,20 € bis 1,10 €“. Beim Tippen nur, wenn jemand das Dezimalzeichen seiner Region als Tausenderzeichen benutzt | Drei Ziffern nach einem Zeichen immer als Tausender lesen, außer nach führender 0: Shop-Preise haben keine drei Nachkommastellen |
+| V5 | klein, alt | **Lässt sich ein Bild aus der Mediathek nicht laden** (etwa nur in iCloud, kein Netz), passiert nichts: `try?` ohne Meldung (V`AddWatchView.swift:105`) | Im Fehlerfall `add.failed` zeigen |
+
+## Letzte Prüfung
+- **U1 behoben:** eine Regel `Watch.zaehlt` für Preis, Alarm, Reihenfolge und Knopf (`Sources/Models.swift:121-124, 267-270`). **U2 behoben:** Reiter und Titel fragen beide `status == .reached`, Treffer stehen oben. **U3 behoben:** Ohne Preis kein Vorschlag, auch nach einem neuen Foto.
+- Neu im Alarm: Nennt der günstigste Shop nur noch „ab“ oder mehrere Ausführungen, gilt sofort der nächste. Liegt der am Ziel, kommt die Meldung; derselbe Preis meldet nicht zweimal.
+
+## Preisfeld (Anlegen, Preis eintragen, Kauf eintragen)
+- 84.630 Schreibweisen mit dem echten Code, je mit Komma- und Punkt-Region: getippt, mit Tausendern, Leerzeichen, Schweizer Apostroph (gerade und rund), „1’299.–“, halb getippt. **Nie Faktor 100 falsch, Faktor 1000 nur bei V4.** Anfangswert und Feld stimmen für 40.000 Beträge überein.
+- Größter Betrag 9.999.999,99. „0“ und alles ab 10 Millionen gelten als kein Preis, „Fr. 49.90“ mit Punkt im Kürzel auch (wie bisher); der Knopf bleibt dann bei „Preis eintragen“ oder ist gesperrt. Ist der Shop lesbar, zählt dessen Preis.
+- Der Wert liegt im Formular, nicht im Feld: Reiterwechsel, Foto und Neuzeichnen verlieren ihn nicht. Tastatur auf und zu ist nur gelesen. Offen: Verschwindet das Feld bei offener Tastatur (Von Hand → Link), könnte sie beim Zurückwechseln von selbst wieder aufgehen.
+
+## Knopf, Wunschpreis, Währung, Foto, Kauf
+- 4.000 zufällige Bedienungen mit je 14 Schritten gegen eigenen Nachbau, 297.634 Einzelprüfungen, **0 Abweichungen**: „Wache anlegen“ steht nur, wo die App danach selbst prüft oder (ohne Netz, noch nicht geholt) es gleich versucht; „Preis merken“ nur mit Preis und mit Begründung; „Preis eintragen“ und „Ausführung wählen“ sind nie gesperrt und haben immer ihr Ziel auf der Seite.
+- **Wunschpreis:** Ein eigener bleibt beim Tippen, Löschen, neuen Foto und anderen Link. Leer oder unlesbar gilt der gezeigte Vorschlag, und genau der wird gesichert. Ohne Preis wird keiner gesichert, er kommt mit dem ersten gelesenen Preis.
+- **Ohne Namen:** Liste, Kopf, Mitteilung und VoiceOver zeigen den Shop, bis die Seite einen Namen nennt; der Verlauf nennt keinen Namen. Mitteilung: „a.example: Ihr Wunschpreis ist erreicht: 90 € bei a.example.“
+- **Fremde Währung:** Die Frage kommt sofort und ist verständlich. Bis zur Antwort gibt es keinen Alarm, die Wache heißt so lange nicht „bewacht“. Nach „Mein Preis ist in CHF“ kommt die Meldung sofort nach (nachgestellt: 95 CHF, Wunsch 100, eine Meldung). Kein Alarm geht verloren.
+- **Foto:** Auswahl abgebrochen ändert nichts, bei einem Lesefehler steht das Formular wieder da mit Meldung, ein zweites Foto ersetzt Preis und Vorschlag. Das Bild im Schild hängt an keiner Bewegung und verschwindet auch im Fehlerfall.
+- **Kauf ohne Link:** Knopf in Liste und Einzelseite, verschwindet mit dem Link, mit Geld zum Zurückholen (dann kleiner darunter) und nach der Frist. Rückweg über „Abbrechen“ frei. Ausnahme: V2.
+
+## Funktionen, Tests, Lauf
+- Eigene Liste der Knöpfe des alten Stands: alle wieder da, keiner fehlt; neu `ownPrice`, `askPrice` und dreimal `addShop` bei Käufen. Speicherfelder unverändert, alte Daten lesbar.
+- CI 52001526888 selbst gelesen: grün im ersten Anlauf, **135 Tests, 0 Fehler**. App-Ordner (`13cb25e16`) und `Packages` (`c7631cc2e`) sind dort und in `d5ca24fd1` gleich, der App-Ordner auch in `aabb71f2c`. Fotoläufe 51974088820 und 52001689153 grün.
+- Tests 128 → 135, in den Testdateien wurde keine Zeile gelöscht oder geändert, nur ergänzt. `check_strings.py`: Übersetzungen OK. Kern-Tests übersprungen, Kern unverändert.
+
+**Nur am iPhone:** neues Preisfeld mit echter Tastatur, Einfügen und Schreibmarke mitten in der Zahl, Kamera, VoiceOver gehört, echte Shops, Mitteilungen, Kauf.
+
+## Design Runde 12 (Mittel 9/9/9/9/8)
+
+### Prüfer 1
+Gesehen: Blatt, zwei Vergleichsblätter, rund 60 Einzelbilder (hell, dunkel, klein, größte Schrift, Französisch, lange Namen).
+
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- **Leicht/modern 9:** weißer Grund, eine große Zahl, eine Linie, ein Hauptknopf. Kaum Kästen, dunkel gleich gut (probe-01).
+- **Menschlich 9:** knappe, konkrete Sätze („Ihr Preis ist da.“, „30 € zurückholen“); kein KI-Standard.
+- **Eigenständig 9:** Preistreppe und goldene Wunschlinie tragen Start, Einzelansicht, Leerzustand und Bezahlseite. Keine andere App des Hauses sieht so aus.
+- **Klarheit 9:** Preis, Abstand zum Ziel und Status sind in zwei Sekunden erfasst.
+- **Handwerk 8:** Mangel ist 15-wunschpreis-tippen: Ein graues Systemfenster verdeckt Abstand, Kurve und goldenen Griff, also genau das, was man gerade ändert. Das Gelb scheint fleckig durch, der Stil passt nicht zum eigenen Blatt in 31-preis-eintragen. Kleiner: D2, D4, D5, D6.
+
+#### Aufgaben nach Wirkung
+
+**Preiswacht-D1 – Wunschpreis im eigenen Blatt** (15-wunschpreis-tippen)
+Stört: siehe Handwerk. Lösung: Systemfenster entfällt. Blatt von unten wie in 31: Titel „Wunschpreis“ 28 pt links, „Abbrechen“ 17 pt #007A80 rechts, Zahl 56 pt #14213D mit Währung daneben, darunter 17 pt „noch 1,90 € bis 75 €“ (rechnet beim Tippen mit, Zielpreis #7A5600), Knopf „Sichern“ 56 pt hoch in #007A80, 16 pt über der Tastatur.
+Abnahme: kein graues Fenster, kein durchscheinendes Gelb; Produktname und heutiger Preis bleiben über dem Blatt lesbar, der neue Abstand steht im Blatt.
+
+**Preiswacht-D2 – Knopf erst aktiv, wenn ein Preis da ist** (28-anlegen-seite-ohne-preis, 54-anlegen-ohne-preis-tippen)
+Stört: Bei Preis 0 leuchtet „Preis eintragen“ voll, obwohl es nichts zu sichern gibt; 33-kauf-hinzufuegen macht es richtig. Lösung: bei 0 oder leer Fläche #E4EBF3, Schrift #4A5A73 wie in 33; ab dem ersten gültigen Betrag #007A80 mit weißer Schrift. In 28 bleibt das Tippen auf die große 0 der Weg zur Tastatur.
+Abnahme: In 28 und 54 ist der Knopf hellgrau, in 55 petrolfarben.
+
+**Preiswacht-D3 – Markenzeichen: Die Linie läutet** (04-wache-treffer, 16-detail-treffer, 01-willkommen)
+Stört: Die Mulde beim Treffer ist die beste Idee der App, wirkt im Standbild aber wie ein Durchhängen; der Name „Bell“ wird nicht sichtbar. Lösung: Die goldene Linie ist eine angeschlagene Saite. Unter der Mulde zwei Nachhall-Linien in gleicher Form, 7 und 14 pt tiefer, je 1,5 pt stark, #EDBD00 mit 45 % und 20 % Deckkraft, nur 60 pt links und rechts vom Punkt, zu den Enden auslaufend. Beim ersten Öffnen nach dem Treffer schwingt die Linie 0,9 s aus (drei Ausschläge 14/7/3 pt) mit einem kurzen Tastgefühl; bei „Bewegung reduzieren“ nur das Standbild. Sonst nirgends verwenden. Knopf bei Bedarf 14 pt tiefer.
+Abnahme: In 01, 04 und 16 sind unter dem Punkt zwei schwächer werdende Bögen zu sehen, ohne Berührung mit dem Knopf; in 03 bleibt die Linie gerade.
+
+**Preiswacht-D4 – Titel der Auswahl in eine Zeile** (30-ausfuehrung-waehlen)
+Stört: „Welche / Ausführung?“ bricht um, obwohl rechts Platz ist; zweimal „Abbrechen“ übereinander sichtbar. Lösung: Titel „Ausführung wählen“ 24 pt, einzeilig; rechts statt des Wortes ein Schließen-Kreuz 17 pt #14213D mit 44-pt-Tippfläche wie auf der Bezahlseite. Bei größter Schrift darf der Titel umbrechen.
+Abnahme: Titel in 30 steht in einer Zeile, im Blatt steht kein zweites „Abbrechen“.
+
+**Preiswacht-D5 – Erster Preis füllt den Bildschirm** (05-wache-erster-preis-gratis)
+Stört: Unter dem Hinweis bleiben rund 190 pt leer; der allererste Erfolg wirkt halb fertig. Lösung: Bei nur einer Wache die Kurve um 130 pt höher zeichnen (goldene Linie bei etwa y 680), Hinweis 24 pt darunter in 15 pt #4A5A73. Ab zwei Wachen wie bisher.
+Abnahme: In 05 liegen zwischen Hinweis und Menüleiste höchstens 70 pt.
+
+**Preiswacht-D6 – Gerollter Inhalt braucht einen Kopf** (45-ich-gerollt)
+Stört: „Ihre Daten“ klebt ohne Trennung direkt unter Uhr und Insel. Lösung: beim Rollen dieselbe Kopfzeile wie in 12-detail-gerollt: „Ich“ 17 pt halbfett mittig, weißer Grund, Trennlinie 1 pt #E4E8EE; dunkel Grund #0B1117.
+Abnahme: In 45 steht oben „Ich“ mit Linie, kein Inhalt direkt unter der Insel.
+
+### Prüfer 2
+Gesehen: Blatt, beide Vergleichsblätter, 65 Einzelbilder (hell, dunkel, kleines iPhone, größte Schrift, Französisch, Polnisch).
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- **Leicht/modern 9:** weißer Grund, eine große Zahl, eine Linie, ein Hauptknopf. Dunkel ebenso ruhig (probe-01, probe-02).
+- **Menschlich 9:** kaum Karten, keine Symbolkästchen, kurze Sätze. Das Preisschild am Faden (17, 22) wirkt gezeichnet.
+- **Eigenständig 9:** Preistreppe und gelbe Linie, die beim Treffer zur Glocke nachgibt (04, 16). Im Haus hat das keine andere App.
+- **Klarheit 9:** Preis, Abstand und nächster Schritt sind sofort lesbar, auch auf dem kleinen iPhone (probe-34, probe-35, probe-40).
+- **Handwerk 8:** Mangel in 15-wunschpreis-tippen: Das graue Systemfenster liegt über Abstand und Kurve, der gelbe Griff schimmert als Fleck unter „Sichern“ durch. Der Wunschpreis ist die wichtigste Eingabe der App; „Preis eintragen“ (31) ist dagegen sauber gelöst.
+
+#### Aufgaben nach Wirkung
+
+**Preiswacht-D1 · 15-wunschpreis-tippen** – Fremdes graues Fenster verdeckt den Zusammenhang.
+Lösung: dasselbe Blatt von unten wie in 31. Titel „Wunschpreis“ 28 pt, rechts „Abbrechen“ #007C80, Zahl in der Größe von 31 mit Währung, darunter „heute 76,90 € · noch 1,90 €“ 15 pt #526077 (rechnet beim Tippen mit), Knopf „Sichern“ 58 pt hoch #007C80. Systemfenster entfällt.
+Abnahme: Blatt deckend weiß (dunkel: Blattfarbe wie probe-67), kein gelber Fleck, Preis oben im Hintergrund frei lesbar.
+
+**Preiswacht-D2 (Markenzeichen) · 44-ich-mit-ersparnis** – Die Ersparnis ist der Lohn der App, steht aber nur als Zahl mit Rechenerklärung da.
+Lösung: unter „18,90 €“ die gelbe Linie #EDBC00, 4 pt, randlos, 72 pt hoher Bereich. Je Kauf mit Ersparnis eine Glockenmulde (Form aus 04, 20 pt tief) mit Punkt 14 pt #007C80, höchstens die letzten vier. Unter der neuesten Mulde Produkt und Betrag, 13 pt. Erklärsatz auf „Erster Preis minus Kaufpreis“ kürzen.
+Abnahme: ein Kauf = eine Mulde; ohne Ersparnis entfällt der Bereich ganz (43 bleibt gleich).
+
+**Preiswacht-D3 · 51-anlegen-ausfuehrung-offen** – „Bitte wählen“, aber nichts zum Wählen; unter drei Zeilen bleibt etwa ein Drittel leer.
+Lösung: die Ausführungen aus 30 direkt unter den Satz setzen, Zeilen 55 pt, links Name 17 pt, rechts Preis 17 pt halbfett. Produkt, Shop und Link darunter. Knopf „Ausführung wählen“ entfällt, „Preis selbst eintragen“ bleibt als Textknopf.
+Abnahme: alle drei Ausführungen mit Preis ohne weiteren Tipp sichtbar.
+
+**Preiswacht-D4 · probe-52-groesste-schrift-foto-gelesen** – Der Zweitweg „Nur merken, ohne Prüfung“ (19) ist hier im sichtbaren Bereich nicht zu finden.
+Lösung: Hauptknopf nur bei größter Schrift auf „Link einfügen“ kürzen (eine Zeile, 60 pt), darunter „Nur merken“ als Textknopf, 44 pt.
+Abnahme: beide Wege ohne Rollen sichtbar, Wunschpreis-Griff 255 € weiter ganz im Bild.
+
+**Preiswacht-D5 · probe-65-groesste-schrift-ohne-preis-eingetragen** – Zwei Hinweise schieben den Wunschpreis-Griff unter den Knopf, nur seine Oberkante ist zu sehen.
+Lösung: nach Eingabe des Preises den ersten Hinweis („Kein Preis lesbar …“) ausblenden; nur „LimitBell kann diesen Shop derzeit nicht automatisch prüfen.“ bleibt.
+Abnahme: Griff „255 €“ vollständig über der Knopfleiste.
+
+### Prüfer 3
+Gesehen: rund 70 Einzelbilder in voller Größe (hell, dunkel, kleines iPhone, größte Schrift, lange Namen, Französisch, Polnisch), danach das Blatt und beide Vergleichsblätter.
+
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 9 |
+
+- Leicht/modern: weißer Grund, eine große Zahl, eine Linie, ein Hauptknopf je Bildschirm. Keine Kartenstapel, keine Verläufe.
+- Menschlich: Titel sagen den Stand („Ihr Preis ist da.“, „1 von 3 Preisen bewacht.“). Preisschild am Faden statt Symbol im Kreis.
+- Eigenständig: Preistreppe über gelber Wunschlinie, die beim Treffer nachgibt. Das hat keine andere App des Hauses; es trägt Einstieg, Liste, Einzelheiten, Bezahlseite und Menüsymbol.
+- Klarheit: Abstand zum Wunschpreis („noch 1,90 € bis 75 €“) sofort lesbar. Einziger Umweg: 51 (Sonderfall, siehe D1).
+- Handwerk: nichts überlappt oder ist falsch umbrochen, auch bei größter Schrift und 13.619,50 €. Dunkel gleichwertig. Freie Fläche in 39 und 52 ist sichtbar, stört aber nicht.
+
+Kein Mangel drückt eine Note unter 9. Für 10 fehlt der letzte Schliff; die Aufgaben sind Feinarbeit, keine Hürde.
+
+#### Aufgaben nach Wirkung
+**Preiswacht-D1 · 51-anlegen-ausfuehrung-offen** – „Bitte wählen“, aber die Auswahl fehlt; rund 300 pt leer, ein Tipp mehr als nötig.
+Lösung: Ausführungen direkt unter den Satz setzen, Zeilen wie in 30 (52 pt hoch, Name links 17 pt #13213A, Preis rechts 17 pt halbfett, Trennlinie 1 pt). Darunter Produkt, Shop, Link. Knopf „Ausführung wählen“ entfällt, „Preis selbst eintragen“ bleibt als Textknopf unten.
+Abnahme: Drei Ausführungen mit Preis stehen ohne weiteres Tippen auf dem Bild, kein gefüllter Knopf.
+
+**Preiswacht-D2 (Markenzeichen) · 04-wache-treffer, 16-detail-treffer, probe-02** – Der Treffer erscheint im Menü nur als übliche Zahl im Kreis, obwohl die App ein eigenes Zeichen dafür hat.
+Lösung: Bei Treffer wird die Grundlinie im Menüsymbol „Wache“ gelb (#EFBE00, 2,5 pt) und gibt in der Mitte 4 pt nach, die Treppe endet mit einem Punkt (5 pt, #007C83, dunkel #3EC8DA) in der Mulde. Zahlenkreis entfällt; VoiceOver sagt „Wache, 1 Preis erreicht“. Ohne Treffer bleibt das Symbol wie heute.
+Abnahme: In 04 und 16 zeigt das Menü die gelbe Mulde statt der „1“, in 03 die gerade Linie.
+
+**Preiswacht-D3 · 39-gekauft-leer** – Bild endet auf halber Höhe, darunter rund 240 pt leer; der Startbildschirm 02 füllt die Fläche dagegen schön.
+Lösung: Zeichnung bis 48 pt über den Knopf strecken (untere Linie bei etwa y 660 statt 461), „Differenz zurückholen“ mittig an der Klammer. Kleine und große Schrift: Höhe passt sich an, mindestens 140 pt.
+Abnahme: Abstand zwischen „Heute“ und Knopf höchstens 60 pt.
+
+**Preiswacht-D4 · 14-wunschpreis-ziehen** – Die graue Strichlinie beim Ziehen hat keine Beschriftung; dass sie der alte Wunschpreis ist, muss man raten.
+Lösung: links über der Linie „bisher 75 €“, 13 pt, #52617A, 4 pt Abstand; verschwindet mit der Linie beim Loslassen. Liegt sie unter 20 pt neben der gelben Linie, Text auf die freie Seite.
+Abnahme: „bisher 75 €“ steht lesbar an der Strichlinie und berührt weder Treppe noch gelbe Linie.
+
+**Preiswacht-D5 · 33-kauf-hinzufuegen** – Die Link-Regel steht zweimal (Zeile „Ohne Link wird nicht geprüft.“ und Absatz darunter), dazu vier graue Zeilen.
+Lösung: Zeile bleibt. Absatz unter „Rückgabe bis …“ kürzen auf „Ob Sie Geld zurückbekommen, entscheidet der Händler.“ (15 pt, #52617A).
+Abnahme: Unter dem Rückgabedatum höchstens zwei Zeilen, Link nur in einer Zeile erwähnt.
