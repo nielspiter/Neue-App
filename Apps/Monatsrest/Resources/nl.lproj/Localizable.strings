@@ -35,6 +35,7 @@
 "paywall.b.receipts.short" = "%ld bonfoto's per maand";
 "pay.freeLimits" = "Gratis: %ld potjes en %ld bonfoto's per maand.";
 "pad.left" = "nog %@";
+"pad.over" = "%@ te veel";
 "pad.delete" = "Wissen";
 "scan.title" = "Fotografeer je kassabon";
 "scan.tip1" = "De hele bon in beeld, het totaal goed leesbaar.";
@@ -294,7 +295,6 @@
 "pay.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";
 "pay.retry" = "Opnieuw proberen";
 "pay.dev" = "Testtoegang ontgrendelen (alleen TestFlight)";
-"pay.sample" = "Voorbeeldprijzen";
 "pay.pending.title" = "Aankoop wacht op goedkeuring";
 "pay.pending.message" = "Zodra de aankoop is goedgekeurd, wordt Premium automatisch actief.";
 "pay.error.title" = "Aankoop niet voltooid";
@@ -316,6 +316,7 @@
 "q.start.sub" = "Het liefst op de dag dat het geld binnenkomt.";
 "q.income.sub" = "Netto, ongeveer is genoeg. Je kunt het altijd wijzigen of leeg laten.";
 "setup.day" = "op de %lde";
+"fix.own" = "Eigen vaste last";
 "fix.add" = "Vaste last toevoegen";
 "fix.hasEnd" = "Contract met einddatum";
 "fix.notice.none" = "geen";

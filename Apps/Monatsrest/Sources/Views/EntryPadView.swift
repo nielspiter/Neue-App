@@ -117,7 +117,8 @@ struct EntryPadView: View {
                 if !large {
                     SpendCurveView(preview: SpendPreview(before: now, after: then), height: curveHeight,
                                    lastDay: store.currentMonth.lastDay, currency: store.currency)
-                        .padding(.top, 4)
+                        // Kleines iPhone: Unter den Ziffern ist Luft, sie gehört der Kurve.
+                        .padding(.top, MRGrid.isSmall ? -10 : 4)
                 }
                 AfterLine(now: now, then: then, isEmpty: !ready, currency: store.currency, isShort: true)
                     .padding(.horizontal, MRGrid.margin)
@@ -139,8 +140,8 @@ struct EntryPadView: View {
 
     /// Eine Einnahme hat nur eine Reihe Felder: Der Platz der zweiten gehört dann der Kurve.
     private var curveHeight: CGFloat {
-        if income { return MRGrid.isSmall ? 106 : 172 }
-        return MRGrid.isSmall ? 66 : 112
+        if income { return MRGrid.isSmall ? 120 : 172 }
+        return MRGrid.isSmall ? 80 : 112
     }
 
     // MARK: Betrag und Tag
@@ -268,7 +269,7 @@ struct EntryPadView: View {
     }
 
     private func tile(_ category: Category, _ width: CGFloat) -> some View {
-        let level = income || large ? nil : store.pot(for: category).map { store.level($0) }
+        let level = income || large ? nil : store.padLevel(category, adding: amount ?? 0, on: date)
         return Button { save(category) } label: {
             face(category.title, detail: level.map { $0.rest(store.currency) }, isOver: level?.isOver ?? false, isDone: done?.category == category, width)
         }
@@ -283,7 +284,7 @@ struct EntryPadView: View {
             ForEach(more, id: \.self) { category in
                 Button { save(category) } label: {
                     Text(category.title)
-                    if let rest = store.potRest(category) { Text(rest) }
+                    if let level = store.padLevel(category, adding: amount ?? 0, on: date) { Text(level.rest(store.currency)) }
                 }
             }
         } label: {
@@ -295,7 +296,7 @@ struct EntryPadView: View {
     }
 
     /// Ein Feld: Name und Rest im Topf. Ohne Betrag nur ein Rand, denn der Rest ist gerade vor dem Kauf die nützlichste Auskunft; mit
-    /// Betrag violett wie jeder Verweis; gebucht voll mit Haken. „zu viel …“ steht in Rot.
+    /// Betrag violett wie jeder Verweis; gebucht voll mit Haken. „63,75 € zu viel“ steht in Rot, sobald der Betrag den Topf sprengt.
     private func face(_ name: String, detail: String?, isOver: Bool, isDone: Bool, opens: Bool = false, _ width: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .circular)
         let color = isDone ? MR.onBtn : ready ? MR.ac : MR.ink
@@ -310,7 +311,9 @@ struct EntryPadView: View {
             if isDone {
                 MRIcon(glyph: .check, size: 18, large: 24, lineWidth: 2.4)
             } else if let detail {
-                Text(detail).mr(.note).foregroundStyle(isOver ? MR.over : MR.sub).lineLimit(1).minimumScaleFactor(0.7)
+                Text(detail).mr(.note).foregroundStyle(isOver ? MR.over : MR.sub).lineLimit(1)
+                    // Kleiner wird nur, was fünfstellig zu viel ist: Ein Betrag wird nie abgeschnitten.
+                    .minimumScaleFactor(isOver ? 0.5 : 0.7)
             }
         }
         .foregroundStyle(color)

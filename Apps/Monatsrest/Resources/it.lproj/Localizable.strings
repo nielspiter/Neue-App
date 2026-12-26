@@ -35,6 +35,7 @@
 "paywall.b.receipts.short" = "%ld foto di scontrini al mese";
 "pay.freeLimits" = "Gratis: %ld buste e %ld foto di scontrini al mese.";
 "pad.left" = "restano %@";
+"pad.over" = "%@ di troppo";
 "pad.delete" = "Cancella";
 "scan.title" = "Fotografa lo scontrino";
 "scan.tip1" = "Tutto lo scontrino nell'inquadratura, totale leggibile.";
@@ -294,7 +295,6 @@
 "pay.unavailable" = "Non è stato possibile caricare gli abbonamenti. Controlla la connessione a internet.";
 "pay.retry" = "Riprova";
 "pay.dev" = "Sblocca accesso di prova (solo TestFlight)";
-"pay.sample" = "Prezzi di esempio";
 "pay.pending.title" = "Acquisto in attesa di approvazione";
 "pay.pending.message" = "Non appena l'acquisto sarà approvato, Premium si attiverà automaticamente.";
 "pay.error.title" = "Acquisto non completato";
@@ -316,6 +316,7 @@
 "q.start.sub" = "Meglio il giorno in cui arrivano i soldi.";
 "q.income.sub" = "Netto, basta una stima. Puoi cambiarlo quando vuoi o lasciarlo vuoto.";
 "setup.day" = "il %ld";
+"fix.own" = "Un'altra spesa fissa";
 "fix.add" = "Aggiungi spesa fissa";
 "fix.hasEnd" = "Contratto con scadenza";
 "fix.notice.none" = "nessuno";

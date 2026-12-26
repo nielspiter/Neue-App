@@ -35,6 +35,7 @@
 "paywall.b.receipts.short" = "%ld zdjęć paragonów miesięcznie";
 "pay.freeLimits" = "Za darmo: %ld koperty i %ld zdjęć paragonów miesięcznie.";
 "pad.left" = "zostało %@";
+"pad.over" = "%@ za dużo";
 "pad.delete" = "Usuń";
 "scan.title" = "Zrób zdjęcie paragonu";
 "scan.tip1" = "Cały paragon w kadrze, suma czytelna.";
@@ -294,7 +295,6 @@
 "pay.unavailable" = "Nie udało się teraz wczytać subskrypcji. Sprawdź połączenie z internetem.";
 "pay.retry" = "Spróbuj ponownie";
 "pay.dev" = "Odblokuj dostęp testowy (tylko TestFlight)";
-"pay.sample" = "Przykład";
 "pay.pending.title" = "Zakup czeka na zatwierdzenie";
 "pay.pending.message" = "Gdy tylko zakup zostanie zatwierdzony, Premium włączy się automatycznie.";
 "pay.error.title" = "Zakup nie został sfinalizowany";
@@ -316,6 +316,7 @@
 "q.start.sub" = "Najlepiej w dniu, w którym wpływają pieniądze.";
 "q.income.sub" = "Netto, wystarczy w przybliżeniu. Możesz to zmienić w każdej chwili lub zostawić puste.";
 "setup.day" = "%ld. dnia";
+"fix.own" = "Własny koszt stały";
 "fix.add" = "Dodaj koszt stały";
 "fix.hasEnd" = "Umowa z datą końcową";
 "fix.notice.none" = "brak";

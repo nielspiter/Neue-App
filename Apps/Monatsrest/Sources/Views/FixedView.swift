@@ -59,8 +59,7 @@ struct FixedView: View {
     @ViewBuilder
     private var empty: some View {
         Text(T("fix.empty").mrTied).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 12)
-        suggestions(MRGrid.isSmall ? 5 : 7).padding(.top, 16)
-        addButton.padding(.top, 16)
+        suggestions(MRGrid.isSmall ? 5 : 7, own: true).padding(.top, 16)
     }
 
     @ViewBuilder
@@ -75,7 +74,7 @@ struct FixedView: View {
     }
 
     private var addButton: some View {
-        Button { editing = newCost(name: "", category: .other, rhythm: .monthly) } label: { Text(T("fix.add")) }
+        Button(action: addOwn) { Text(T("fix.add")) }
             .buttonStyle(MRButtonStyle())
             .accessibilityIdentifier("addFixed")
     }
@@ -186,8 +185,10 @@ struct FixedView: View {
 
     // MARK: Vorschläge
 
-    /// Häufige Fixkosten, die noch fehlen.
-    private func suggestions(_ count: Int) -> some View {
+    private func addOwn() { editing = newCost(name: "", category: .other, rhythm: .monthly) }
+
+    /// Häufige Fixkosten, die noch fehlen; mit `own` darunter eine Zeile für eigene, wie auf den leeren Töpfen.
+    private func suggestions(_ count: Int, own: Bool = false) -> some View {
         let names = Set(store.fixed.map(\.name))
         // Reihenfolge der Einrichtung, dann der Rest.
         let all = (FixedSuggestion.onboarding + FixedSuggestion.allCases).uniqued()
@@ -196,6 +197,7 @@ struct FixedView: View {
             ForEach(open) { s in
                 MRPlusRow(title: s.title, first: s == open.first) { editing = newCost(name: s.title, category: s.category, rhythm: s.rhythm) }
             }
+            if own { MRPlusRow(title: T("fix.own"), first: open.isEmpty, action: addOwn).accessibilityIdentifier("addFixed") }
         }
     }
 

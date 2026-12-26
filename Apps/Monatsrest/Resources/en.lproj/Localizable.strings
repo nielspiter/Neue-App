@@ -35,6 +35,7 @@
 "paywall.b.receipts.short" = "%ld receipt photos a month";
 "pay.freeLimits" = "Free includes %ld pots and %ld receipt photos a month.";
 "pad.left" = "%@ left";
+"pad.over" = "%@ over";
 "pad.delete" = "Delete";
 "scan.title" = "Photograph your receipt";
 "scan.tip1" = "Get the whole receipt in the frame with the total readable.";
@@ -294,7 +295,6 @@
 "pay.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
 "pay.retry" = "Try again";
 "pay.dev" = "Unlock test access (TestFlight only)";
-"pay.sample" = "Sample prices";
 "pay.pending.title" = "Purchase awaiting approval";
 "pay.pending.message" = "As soon as the purchase is approved, Premium becomes active automatically.";
 "pay.error.title" = "Purchase not completed";
@@ -316,6 +316,7 @@
 "q.start.sub" = "Ideally on the day your money arrives.";
 "q.income.sub" = "After tax, roughly is fine. You can change it anytime or leave it empty.";
 "setup.day" = "on day %ld";
+"fix.own" = "Your own fixed cost";
 "fix.add" = "Add a fixed cost";
 "fix.hasEnd" = "Contract with an end date";
 "fix.notice.none" = "none";

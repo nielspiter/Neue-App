@@ -26,12 +26,13 @@ struct RampGeometry {
         return Self.inset + CGFloat(share) * (size.height - 2 * Self.inset)
     }
 
-    /// Letzter Tag und nicht im Minus: Der Monat ist angekommen, die Linie läuft bis an den rechten Rand.
-    var hasLanded: Bool { ramp.todayIndex == ramp.days.count - 1 && (ramp.rest.last ?? 0) >= 0 }
+    private var isLastDay: Bool { ramp.todayIndex == ramp.days.count - 1 }
+    /// Letzter Tag und nicht im Minus: Der Monat ist angekommen.
+    var hasLanded: Bool { isLastDay && (ramp.rest.last ?? 0) >= 0 }
 
     /// Heute steht am Anfang seines Tages, mit dem Stand von jetzt: Davor liegt, was war, dahinter liegen alle Tage, durch die „pro Tag“ teilt.
-    /// Am letzten Tag kommt nichts mehr: Dann steht der Punkt am Ende des Monats.
-    var now: CGPoint { CGPoint(x: x(Double(ramp.todayIndex + (hasLanded ? 1 : 0))), y: y(ramp.rest.last?.double ?? 0)) }
+    /// Am letzten Tag kommt nichts mehr: Dann steht der Punkt am Ende des Monats, am rechten Rand, auch im Minus.
+    var now: CGPoint { CGPoint(x: x(Double(ramp.todayIndex + (isLastDay ? 1 : 0))), y: y(ramp.rest.last?.double ?? 0)) }
 
     /// Stand am Ende eines vergangenen Tages, gezeichnet in seiner Mitte; für heute der von jetzt, danach die offenen Punkte.
     func point(_ index: Int) -> CGPoint {
@@ -150,9 +151,10 @@ struct RampAhead: View {
 
 struct RampDot: View {
     var color = MR.ac
+    var size: CGFloat = 14
 
     var body: some View {
-        Circle().fill(color).frame(width: 14, height: 14).accessibilityHidden(true)
+        Circle().fill(color).frame(width: size, height: size).accessibilityHidden(true)
     }
 }
 

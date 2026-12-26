@@ -1,5 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um, "klein" wechselt auf das kleine iPhone).
-# Ein Foto je Bildschirm des Entwurfs H2 (24.12.2026), mit denselben Namen: 01 bis 47 und probe-01 bis probe-72. 48 bis 51 und probe-73 bis probe-78 kamen in Runde 5 dazu, 52 bis 54 in Runde 6, 55 und probe-79 in Runde 7.
+# Ein Foto je Bildschirm des Entwurfs H2 (24.12.2026), mit denselben Namen: 01 bis 47 und probe-01 bis probe-72. 48 bis 51 und probe-73 bis probe-78 kamen in Runde 5 dazu, 52 bis 54 in Runde 6, 55 und probe-79 in Runde 7, probe-80 und probe-81 in Runde 8.
 # Tag über -shotDate, Beispieldaten über -demo (Sources/Views/DemoData.swift), Sprache über -mr.language.
 01-begruessung -shotStage 0 -shotDate 2026-12-24
 02-einkommen -shotStage 0 -shotPage 1 -shotDate 2026-12-24
@@ -116,8 +116,10 @@ probe-10-dunkel-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement -shot
 probe-11-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotDate 2026-12-24
 probe-12-dunkel-profil -shotStage 2 -seedDemo YES -shotOpen profile -shotDate 2026-12-24
 probe-75-dunkel-letzter-tag -shotStage 2 -seedDemo YES -demo gehaltstag -shotDate 2026-12-24
+probe-81-dunkel-topf-zu-schnell -shotStage 2 -seedDemo YES -startTab pots -shotPots schnell -shotDate 2026-12-24
 light
 klein
+probe-80-klein-tippen-grosser-betrag -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 240 -shotDate 2026-12-24
 probe-26-klein-begruessung -shotStage 0 -shotDate 2026-12-24
 probe-27-klein-einkommen -shotStage 0 -shotPage 1 -shotDate 2026-12-24
 probe-28-klein-fixkosten-eintragen -shotStage 0 -shotPage 2 -shotDate 2026-12-24

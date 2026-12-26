@@ -35,6 +35,7 @@
 "paywall.b.receipts.short" = "%ld Bon-Fotos im Monat";
 "pay.freeLimits" = "Gratis sind %ld Töpfe und %ld Bon-Fotos im Monat.";
 "pad.left" = "noch %@";
+"pad.over" = "%@ zu viel";
 "pad.delete" = "Löschen";
 "scan.title" = "Kassenbon fotografieren";
 "scan.tip1" = "Den ganzen Bon ins Bild, die Summe gut lesbar.";
@@ -294,7 +295,6 @@
 "pay.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.";
 "pay.retry" = "Nochmal versuchen";
 "pay.dev" = "Testzugang freischalten (nur TestFlight)";
-"pay.sample" = "Beispielpreise";
 "pay.pending.title" = "Kauf wartet auf Freigabe";
 "pay.pending.message" = "Sobald der Kauf freigegeben ist, wird Premium automatisch aktiv.";
 "pay.error.title" = "Kauf nicht abgeschlossen";
@@ -316,6 +316,7 @@
 "q.start.sub" = "Am besten an dem Tag, an dem das Geld kommt.";
 "q.income.sub" = "Netto, grob reicht. Du kannst es jederzeit ändern oder leer lassen.";
 "setup.day" = "am %ld.";
+"fix.own" = "Eigene Fixkosten";
 "fix.add" = "Fixkosten eintragen";
 "fix.hasEnd" = "Vertrag mit Enddatum";
 "fix.notice.none" = "keine";

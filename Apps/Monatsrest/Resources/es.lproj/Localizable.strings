@@ -35,6 +35,7 @@
 "paywall.b.receipts.short" = "%ld fotos de tiques al mes";
 "pay.freeLimits" = "Gratis: %ld sobres y %ld fotos de tiques al mes.";
 "pad.left" = "quedan %@";
+"pad.over" = "%@ de más";
 "pad.delete" = "Borrar";
 "scan.title" = "Fotografía tu tique";
 "scan.tip1" = "Todo el tique en la imagen, con el total legible.";
@@ -294,7 +295,6 @@
 "pay.unavailable" = "No se pudieron cargar las suscripciones. Comprueba tu conexión a internet.";
 "pay.retry" = "Intentar de nuevo";
 "pay.dev" = "Activar acceso de prueba (solo TestFlight)";
-"pay.sample" = "Precios de ejemplo";
 "pay.pending.title" = "Compra pendiente de aprobación";
 "pay.pending.message" = "En cuanto se apruebe la compra, Premium se activará automáticamente.";
 "pay.error.title" = "Compra no completada";
@@ -316,6 +316,7 @@
 "q.start.sub" = "Mejor el día en que llega el dinero.";
 "q.income.sub" = "Neto, basta aproximado. Puedes cambiarlo cuando quieras o dejarlo vacío.";
 "setup.day" = "el día %ld";
+"fix.own" = "Otro gasto fijo";
 "fix.add" = "Añadir gasto fijo";
 "fix.hasEnd" = "Contrato con fecha de fin";
 "fix.notice.none" = "ninguno";
