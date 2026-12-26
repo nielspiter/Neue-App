@@ -173,6 +173,8 @@ private struct TopicPhoto: View {
             .overlay(alignment: .bottom) {
                 if let photo = BookImage.load(name) {
                     Image(uiImage: photo).resizable().scaledToFit()
+                        // Immer so breit wie die Bühne: Ist sie niedriger als das Bild, fällt oben etwas Blau weg, nie ein Streifen am Rand.
+                        .fixedSize(horizontal: false, vertical: true)
                         // Ein hoher Vers macht die Bühne höher als das Bild: Dann läuft es oben weich in seine Farbe aus.
                         .mask { LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.14)) }
                 }
