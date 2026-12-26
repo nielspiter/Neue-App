@@ -1074,7 +1074,7 @@ final class AuslageTests: XCTestCase {
             for start in 0..<(list.count - 2) {
                 let wishes = (start..<start + 3).map { SchildWunsch(zutat: $0, width: 150, height: 34) }
                 let order = BildAuftrag(art: .feld(step: nil), zutaten: list, oben: 100, schilder: wishes, width: 393, height: 404, scale: 1)
-                let boxes = MengenBildner.schildOrte(order, plan: MengenBild.plan(list)).map {
+                let boxes = MengenBildner.schildOrte(order, plan: MengenBild.plan(list)).compactMap { $0 }.map {
                     CGRect(x: $0.x - 75, y: $0.y - 17, width: 150, height: 34)
                 }
                 XCTAssertEqual(boxes.count, 3)
@@ -1084,6 +1084,39 @@ final class AuslageTests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// „schon drin“ und „kommt noch“ liegen in jedem Schritt auf einer Zutat mit genau diesem Stand, auch mit langen Wörtern.
+    func testStateLabelsSitOnTheirIngredient() throws {
+        for language in AppLanguage.codes {
+            let list = try demo("risotto", language)
+            let plan = MengenBild.plan(list)
+            for step in 0..<5 {
+                for stand in [ZutatStand.drin, .kommt] {
+                    let gleiche = list.indices.filter { MengenBild.stand(list[$0], step: step) == stand }
+                    guard let first = gleiche.first else { continue }
+                    let wish = SchildWunsch(zutat: first, width: 100, height: 26, gleiche: Array(gleiche))
+                    let order = BildAuftrag(art: .feld(step: step), zutaten: list, oben: 88, schilder: [wish], width: 390, height: 390, scale: 1)
+                    let orte = MengenBildner.schildOrte(order, plan: plan)
+                    XCTAssertEqual(orte.count, 1)
+                    guard let found = orte.first, let ort = found else { continue }
+                    let x = Double(ort.x) / 0.975, y = (Double(ort.y) - 88) / 0.975
+                    let onOther = plan.stuecke.contains { stueck in
+                        let isFluss = Stoff.von(stueck.form).istFluss
+                        return !isFluss && !gleiche.contains(stueck.zutat) && hypot(stueck.x - x, stueck.y - y) < stueck.r * 0.8
+                    }
+                    XCTAssertFalse(onOther, "\(language) \(step) \(stand)")
+                    let onPiece = plan.stuecke.contains { gleiche.contains($0.zutat) && hypot($0.x - x, $0.y - y) <= $0.r * 0.66 }
+                    let onPile = plan.streu.contains { gleiche.contains($0.zutat) && hypot($0.x - x, $0.y - y) <= $0.w * 0.34 }
+                    XCTAssertTrue(onPiece || onPile, "\(language) \(step) \(stand)")
+                }
+            }
+        }
+        // Schritt 3 (Brühe angießen): Zwiebel, Wein und Butter sind drin, die Zitronen kommen noch.
+        let list = try demo("risotto", "fr")
+        let drin = SchildWunsch(zutat: 1, width: 100, height: 26, gleiche: [1, 4, 6, 0])
+        let order = BildAuftrag(art: .feld(step: 2), zutaten: list, oben: 88, schilder: [drin], width: 390, height: 390, scale: 1)
+        XCTAssertNotNil(MengenBildner.schildOrte(order, plan: MengenBild.plan(list))[0])
     }
 
     /// „4 von 8 Zutaten erledigt“ zählt nur die Abteilung der gezeigten Zutat.

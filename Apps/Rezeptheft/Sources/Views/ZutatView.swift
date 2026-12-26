@@ -51,6 +51,8 @@ struct SchildWunsch: Hashable, Sendable {
     var zutat: Int
     var width: Double
     var height: Double
+    /// Nur beim Schild für den Stand („kommt noch“): alle Zutaten mit diesem Stand, die beste zuerst. Es liegt immer auf einer davon.
+    var gleiche: [Int] = []
 }
 
 /// Alles, was ein fertiges Bild bestimmt. Gleicher Auftrag, gleiches Bild.
@@ -76,10 +78,10 @@ struct BildAuftrag: Hashable, Sendable {
     var scale: Double
 }
 
-/// Fertiges Bild mit den Mitten der Schilder.
+/// Fertiges Bild mit den Mitten der Schilder; nil = kein Platz an der richtigen Zutat, das Schild entfällt.
 struct FertigesBild: @unchecked Sendable {
     let image: CGImage
-    let schilder: [CGPoint]
+    let schilder: [CGPoint?]
 }
 
 enum MengenBildner {
@@ -132,7 +134,7 @@ enum MengenBildner {
         c.translateBy(x: 0, y: CGFloat(h))
         c.scaleBy(x: CGFloat(auftrag.scale), y: -CGFloat(auftrag.scale))
         let maler = MengenMaler(c: c)
-        var orte: [CGPoint] = []
+        var orte: [CGPoint?] = []
         if case .einzeln = auftrag.art {} else {
             c.setFillColor(MengenMaler.farbe(MengenBild.grund(auftrag.zutaten)))
             c.fill(CGRect(x: 0, y: 0, width: auftrag.width + 1, height: auftrag.height + 1))
@@ -142,9 +144,10 @@ enum MengenBildner {
             let plan = plaene.plan(auftrag.zutaten, factor: auftrag.factor)
             let b = auftrag.width / MengenBild.breite
             orte = schildOrte(auftrag, plan: plan)
-            let zonen = zip(auftrag.schilder, orte).map { wunsch, ort in
-                FreieZone(x: (Double(ort.x) - wunsch.width / 2) / b, y: (Double(ort.y) - wunsch.height / 2 - auftrag.oben) / b,
-                          width: wunsch.width / b, height: wunsch.height / b)
+            let zonen = zip(auftrag.schilder, orte).compactMap { wunsch, ort -> FreieZone? in
+                guard let ort else { return nil }
+                return FreieZone(x: (Double(ort.x) - wunsch.width / 2) / b, y: (Double(ort.y) - wunsch.height / 2 - auftrag.oben) / b,
+                                 width: wunsch.width / b, height: wunsch.height / b)
             }
             c.translateBy(x: 0, y: CGFloat(auftrag.oben))
             c.scaleBy(x: CGFloat(b), y: CGFloat(b))
@@ -172,10 +175,15 @@ enum MengenBildner {
     }
 
     /// Jedes Schild sitzt auf seiner Zutat, ganz im Bild und nie über einem anderen.
-    static func schildOrte(_ auftrag: BildAuftrag, plan: MengenPlan) -> [CGPoint] {
+    static func schildOrte(_ auftrag: BildAuftrag, plan: MengenPlan) -> [CGPoint?] {
         let b = auftrag.width / MengenBild.breite
         var belegt: [CGRect] = []
-        return auftrag.schilder.map { wunsch -> CGPoint in
+        return auftrag.schilder.map { wunsch -> CGPoint? in
+            if !wunsch.gleiche.isEmpty {
+                guard let ort = standOrt(wunsch, auftrag, plan: plan, belegt: belegt) else { return nil }
+                belegt.append(kasten(wunsch, um: ort))
+                return ort
+            }
             var x = MengenBild.breite / 2, y = MengenBild.hoehe / 2
             let stuecke = plan.stuecke.filter { $0.zutat == wunsch.zutat }
             if stuecke.count == 2 {
@@ -203,6 +211,68 @@ enum MengenBildner {
             belegt.append(CGRect(x: cx - halfW, y: cy - halfH, width: wunsch.width, height: wunsch.height))
             return CGPoint(x: cx, y: cy)
         }
+    }
+
+    private static func kasten(_ wunsch: SchildWunsch, um ort: CGPoint) -> CGRect {
+        CGRect(x: Double(ort.x) - wunsch.width / 2, y: Double(ort.y) - wunsch.height / 2, width: wunsch.width, height: wunsch.height)
+    }
+
+    /// Versuche um die Mitte eines Stücks, in Teilen seines Halbmessers.
+    private static let versuche: [(x: Double, y: Double)] = [
+        (0, 0), (0, -0.3), (0, 0.3), (-0.3, 0), (0.3, 0), (0, -0.55), (0, 0.55), (-0.45, -0.3), (0.45, -0.3), (-0.45, 0.3), (0.45, 0.3)
+    ]
+
+    /// Lage eines Stücks im Bild, in Punkten.
+    private struct Kreis {
+        var x: Double
+        var y: Double
+        var r: Double
+
+        /// Liegt das Schild sichtbar auf dem Stück? Den äußersten Rand darf es streifen.
+        func trifft(_ rect: CGRect) -> Bool {
+            let dx = min(Double(rect.maxX), max(Double(rect.minX), x)) - x
+            let dy = min(Double(rect.maxY), max(Double(rect.minY), y)) - y
+            return hypot(dx, dy) < r * 0.85
+        }
+    }
+
+    /// Platz für ein Schild zum Stand: mitten auf einer Zutat mit diesem Stand und auf keiner mit einem anderen.
+    private static func standOrt(_ wunsch: SchildWunsch, _ auftrag: BildAuftrag, plan: MengenPlan, belegt: [CGRect]) -> CGPoint? {
+        let b = auftrag.width / MengenBild.breite
+        func kreis(_ x: Double, _ y: Double, _ r: Double) -> Kreis { Kreis(x: x * b, y: y * b + auftrag.oben, r: r * b) }
+        let fremd = plan.stuecke.filter { !wunsch.gleiche.contains($0.zutat) }
+        // Gefäße liegen unter den Stücken: Notfalls darf das Schild eines Stücks über ihren Rand ragen.
+        let feste = fremd.filter { !Stoff.von($0.form).istFluss }
+        let voll = belegt.map { $0.insetBy(dx: -8, dy: -6) }
+        for hindernisse in [fremd, feste] {
+            let kreise = hindernisse.map { kreis($0.x, $0.y, $0.r) }
+            for zutat in wunsch.gleiche {
+                let stuecke = plan.stuecke.filter { $0.zutat == zutat }.map { kreis($0.x, $0.y, $0.r) }
+                let haufen = plan.streu.filter { $0.zutat == zutat }.map { kreis($0.x, $0.y, $0.w * 0.5) }
+                for ziel in stuecke + haufen {
+                    if let ort = platz(wunsch, auf: ziel, auftrag, kreise: kreise, voll: voll) { return ort }
+                }
+            }
+        }
+        return nil
+    }
+
+    private static func platz(_ wunsch: SchildWunsch, auf ziel: Kreis, _ auftrag: BildAuftrag, kreise: [Kreis], voll: [CGRect]) -> CGPoint? {
+        let halfW = wunsch.width / 2, halfH = wunsch.height / 2
+        let left = rand + halfW, right = max(left, auftrag.width - rand - halfW)
+        let top = auftrag.oben + 10 + halfH, bottom = max(top, auftrag.height - 12 - halfH)
+        for versuch in versuche {
+            let x = min(right, max(left, ziel.x + versuch.x * ziel.r))
+            let y = min(bottom, max(top, ziel.y + versuch.y * ziel.r))
+            // Vom Bildrand weggeschoben gehört es nicht mehr zu diesem Stück.
+            guard hypot(x - ziel.x, y - ziel.y) <= ziel.r * 0.65 else { continue }
+            let ort = CGPoint(x: x, y: y)
+            let rect = kasten(wunsch, um: ort)
+            if voll.contains(where: { $0.intersects(rect) }) { continue }
+            if kreise.contains(where: { $0.trifft(rect) }) { continue }
+            return ort
+        }
+        return nil
     }
 
     private static func freieHoehe(_ wish: Double, in range: ClosedRange<Double>, cx: Double, _ wunsch: SchildWunsch, ohne belegt: [CGRect]) -> Double? {
@@ -273,7 +343,7 @@ struct MengenAnsicht: View {
                         .transition(.opacity)
                     if shown.auftrag.schilder == auftrag.schilder {
                         ForEach(Array(zip(schilder, shown.bild.schilder).enumerated()), id: \.offset) { _, pair in
-                            pair.0.position(pair.1)
+                            if let ort = pair.1 { pair.0.position(ort) }
                         }
                     }
                 }
@@ -317,6 +387,8 @@ struct Schild: View {
     var leise = false
     /// Wächst mit der Systemschrift, höchstens um ein Viertel; ab den ganz großen Stufen stehen die Mengen unter dem Bild.
     var faktor: CGFloat = 1
+    /// Zutaten mit demselben Stand, siehe `SchildWunsch.gleiche`.
+    var gleiche: [Int] = []
 
     private var mengeSize: CGFloat { (gross ? 34 : 17) * faktor }
     private var nameSize: CGFloat { (gross ? 16 : (leise ? 14 : 17)) * faktor }
@@ -333,7 +405,7 @@ struct Schild: View {
         let width = min(content + (gross ? 40 : (leise ? 20 : 28)), 300)
         let zeilen = (menge.isEmpty ? 0 : mengeSize * 1.2) + (name.isEmpty ? 0 : nameSize * 1.3)
         let height = gross ? zeilen + 18 : nameSize + (leise ? 12 : 17)
-        return SchildWunsch(zutat: zutat, width: Double(width.rounded(.up)), height: Double(height.rounded(.up)))
+        return SchildWunsch(zutat: zutat, width: Double(width.rounded(.up)), height: Double(height.rounded(.up)), gleiche: gleiche)
     }
 
     var body: some View {

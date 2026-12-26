@@ -79,7 +79,8 @@ struct CookModeView: View {
         } + standSchilder(index, faktor: faktor)
     }
 
-    /// Erklärt Verblassen und Umriss dort, wo sie zu sehen sind: je ein leises „schon drin“ und „kommt noch“ auf der größten Zutat.
+    /// Erklärt Verblassen und Umriss dort, wo sie zu sehen sind: je ein leises „schon drin“ und „kommt noch“, am liebsten
+    /// auf der größten Zutat. Ist dort kein Platz, nimmt der Zeichner die nächste mit demselben Stand, nie eine mit einem anderen.
     private func standSchilder(_ index: Int, faktor: CGFloat) -> [Schild] {
         let list = zutaten
         func gewicht(_ zutat: RezeptZutat) -> Double {
@@ -89,8 +90,9 @@ struct CookModeView: View {
         let staende: [(stand: ZutatStand, text: String)] = [(.drin, T("cook.state.in")), (.kommt, T("cook.state.later"))]
         return staende.compactMap { item in
             let passend = list.indices.filter { MengenBild.stand(list[$0], step: index) == item.stand }
-            guard let zutat = passend.max(by: { gewicht(list[$0]) < gewicht(list[$1]) }) else { return nil }
-            return Schild(zutat: zutat, menge: "", name: item.text, leise: true, faktor: faktor)
+            let reihe = passend.sorted { gewicht(list[$0]) > gewicht(list[$1]) }
+            guard let zutat = reihe.first else { return nil }
+            return Schild(zutat: zutat, menge: "", name: item.text, leise: true, faktor: faktor, gleiche: reihe)
         }
     }
 

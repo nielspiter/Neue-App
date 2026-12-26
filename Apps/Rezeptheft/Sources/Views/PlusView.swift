@@ -36,6 +36,11 @@ struct PlusView: View {
     @State private var restoring = false
     @State private var note: Note?
     @State private var promise: Reminders.Promise = .none
+    /// Gemessene Höhen: Das Raster gibt so viel nach, dass die Zeile zur Erinnerung ganz über den Preisen steht.
+    @State private var seite: CGFloat = 0
+    @State private var fuss: CGFloat = 0
+    @State private var titel: CGFloat = 0
+    @State private var texte: CGFloat = 0
 
     private struct Note {
         let title: String
@@ -76,10 +81,14 @@ struct PlusView: View {
                         .padding(.top, 12)
                 } else {
                     // Rechts oben liegt der Knopf zum Schließen.
-                    headline.padding(.trailing, 56)
+                    headline.padding(.trailing, 56).misst($titel)
                     fries.padding(.top, 12)
-                    benefits.padding(.top, 12)
-                    reminder(selected)
+                    VStack(alignment: .leading, spacing: 0) {
+                        benefits
+                        reminder(selected)
+                    }
+                    .padding(.top, 12)
+                    .misst($texte)
                 }
             }
             .padding(.horizontal, 20)
@@ -96,8 +105,9 @@ struct PlusView: View {
                 .padding(.top, 2)
         }
         .festerFuss {
-            if !scrollsAll { footer(plans, selected: selected) }
+            if !scrollsAll { footer(plans, selected: selected).misst($fuss) }
         }
+        .misst($seite)
         .screenBg()
         .tint(Palette.ink)
         .task { await purchases.loadProducts() }
@@ -120,12 +130,28 @@ struct PlusView: View {
 
     // MARK: Fries
 
+    private static let zeile: CGFloat = 60
+    private static let kleinsteZeile: CGFloat = 44
+
+    /// Höhe, die dem Raster bleibt, wenn Titel, Vorteile und Erinnerung ganz zu sehen sind. Vor dem Messen: zwei volle Reihen.
+    private var friesRaum: CGFloat {
+        guard seite > 0, fuss > 0, titel > 0, texte > 0 else { return 2 * Self.zeile }
+        let beispielZeile: CGFloat = recipes.isEmpty ? 28 : 0
+        // 6 über dem Titel, 12 über dem Raster, 8 Luft über den Preisen.
+        let fest: CGFloat = 26 + beispielZeile
+        return (seite - fuss - titel - texte - fest).rounded(.down)
+    }
+
     /// Die neuesten eigenen Rezepte in Dreierreihen; ohne eigene Rezepte beschriftete Beispiele.
     private var fries: some View {
         let own = Array(recipes.prefix(5))
         let examples = own.isEmpty ? ["risotto", "shakshuka", "veg", "apple", "bolognese"] : []
         let filled = max(own.count, examples.count)
-        let cells = filled > 2 ? 5 : 2
+        // Reicht der Platz nicht für zwei Reihen, bleibt eine.
+        let raum = friesRaum
+        let zweiReihen = filled > 2 && raum >= 2 * Self.kleinsteZeile
+        let cells = zweiReihen ? 5 : 2
+        let hoehe: CGFloat = min(Self.zeile, max(Self.kleinsteZeile, zweiReihen ? raum / 2 : raum))
         return VStack(alignment: .leading, spacing: 8) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 3), spacing: 0) {
                 ForEach(0..<(cells + 1), id: \.self) { index in
@@ -140,7 +166,7 @@ struct PlusView: View {
                             Palette.soft
                         }
                     }
-                    .frame(height: 60)
+                    .frame(height: hoehe)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
@@ -489,6 +515,17 @@ struct PlusView: View {
         case .cancelled: break
         case .notFound: note = Note(title: kern("paywall.restore.none.title"), text: T("profile.restore.none"))
         case .unreachable: note = Note(title: kern("paywall.error.title"), text: T("profile.restore.offline"))
+        }
+    }
+}
+
+private extension View {
+    /// Merkt sich die eigene Höhe.
+    func misst(_ hoehe: Binding<CGFloat>) -> some View {
+        background {
+            GeometryReader { proxy in
+                Color.clear.onChange(of: proxy.size.height, initial: true) { _, value in hoehe.wrappedValue = value }
+            }
         }
     }
 }

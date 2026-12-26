@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wochenplan: das Datum der Woche als einziger großer Text, darunter die Tage untereinander. Heute liegt sein Rezept als breite
-/// farbige Fläche, die übrigen Tage sind knappe Zeilen, freie Tage sind ganz tippbar („Gericht planen“ mit Plus), Gekochtes bekommt einen Haken. Unten der Weg zum Einkauf.
+/// Wochenplan: das Datum der Woche als einziger großer Text, darunter die Tage untereinander. Heute liegt sein Rezept als flacher
+/// farbiger Streifen, die übrigen Tage sind knappe Zeilen, damit die ganze Woche samt Sonntag auf den Schirm passt; freie Tage sind ganz tippbar („Gericht planen“ mit Plus), Gekochtes bekommt einen Haken. Unten der Weg zum Einkauf.
 struct PlanView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -234,11 +234,11 @@ struct PlanView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: 8) {
             if let feature { todayPicture(feature.entry, recipe: feature.recipe) }
             row
         }
-        .padding(.vertical, feature != nil ? 12 : (list.isEmpty ? 0 : 5))
+        .padding(.vertical, feature != nil ? 8 : (list.isEmpty ? 0 : 5))
     }
 
     /// Was heute groß dasteht: das Abendessen, sonst die erste Mahlzeit mit Bild. Freie Einträge bleiben eine Zeile.
@@ -256,11 +256,11 @@ struct PlanView: View {
         NavigationLink { RecipeDetailView(recipe: recipe, servings: entry.servings) } label: {
             RezeptFlaeche(recipe: recipe)
                 .frame(maxWidth: .infinity)
-                .frame(height: 136)
+                .frame(height: 72)
                 .clipShape(RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
-                .overlay(alignment: .bottomLeading) {
+                .overlay(alignment: .leading) {
                     BildKapsel { Text(T("home.today.stamp", entry.mealKind.title)) }
-                        .padding(12)
+                        .padding(.leading, 14)
                 }
                 .contentShape(Rectangle())
         }
