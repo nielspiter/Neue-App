@@ -179,8 +179,8 @@ enum DemoPhoto {
     /// Maul und Schwanzende auf den Beispielfotos, am Bild gemessen (1536 × 1024 Punkte). Dort steht das Maßband auf 0 und auf der Länge
     /// aus den Beispielen.
     static let ends: [String: FishEnds] = [
-        "demo-forelle": FishEnds(mouthX: 0.0710, mouthY: 0.5254, tailX: 0.9414, tailY: 0.5254),
-        "demo-forelle-klein": FishEnds(mouthX: 0.0924, mouthY: 0.4990, tailX: 0.7812, tailY: 0.4990),
+        "demo-forelle": FishEnds(mouthX: 0.0710, mouthY: 0.5127, tailX: 0.8672, tailY: 0.5127),
+        "demo-forelle-klein": FishEnds(mouthX: 0.0697, mouthY: 0.4785, tailX: 0.7839, tailY: 0.4785),
         "demo-barsch": FishEnds(mouthX: 0.0794, mouthY: 0.5322, tailX: 0.9421, tailY: 0.5322),
         "demo-hecht": FishEnds(mouthX: 0.0573, mouthY: 0.5029, tailX: 0.9551, tailY: 0.5029),
         "demo-zander": FishEnds(mouthX: 0.0853, mouthY: 0.5322, tailX: 0.9238, tailY: 0.5322)

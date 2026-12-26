@@ -427,7 +427,7 @@ final class LinealTests: XCTestCase {
 
     /// Heute: Worte stehen nur neben dem Fisch, wenn sie über seiner Zahl Platz haben.
     func testWordsBesideTheFishNeedRoom() {
-        XCTAssertGreaterThanOrEqual(TodayMath.free(entry(.perch, 38), height: 400), TodayMath.photo)
+        XCTAssertGreaterThanOrEqual(TodayMath.free(entry(.perch, 38), height: 400), 180)
         XCTAssertLessThan(TodayMath.free(entry(.perch, 9), height: 400), TodayMath.head)
     }
 
@@ -692,13 +692,16 @@ final class LinealTests: XCTestCase {
     /// Die Striche enden vor den Zahlen des Maßbands: „52“ und „23“ auf den Beispielfotos bleiben lesbar.
     func testMarksEndBeforeTheNumbersOnTheTape() throws {
         // Lage der Ziffern auf den Bildern (1536 × 1024): Kante, die dem Fisch am nächsten ist.
-        let numbers: [String: CGFloat] = ["demo-forelle": 755, "demo-forelle-klein": 710, "demo-barsch": 797]
+        let numbers: [String: CGFloat] = ["demo-forelle": 738, "demo-forelle-klein": 690, "demo-barsch": 797]
         let frame = CGRect(x: 0, y: 0, width: 1536, height: 1024)
         for (name, edge) in numbers {
             let ends = try XCTUnwrap(DemoPhoto.ends[name])
             let line = CGFloat(ends.mouthY) * 1024
             XCTAssertLessThan(PhotoFrame.reach(ends, in: frame), abs(edge - line) - 5, name)
             XCTAssertGreaterThan(PhotoFrame.reach(ends, in: frame), 100, "\(name): so hoch wie die Schwanzflosse")
+            // Auch das Schonmaß verdeckt seine Zahl nicht.
+            let minimum = try XCTUnwrap(PhotoFrame.minimumLine(ends, share: 0.5, in: frame, box: frame.size))
+            XCTAssertLessThan(minimum.to.y, edge - 5, name)
         }
     }
 
@@ -709,6 +712,22 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(FangFold.shown(top: 60, height: 100, line: 50, fold: 80), 0)
         XCTAssertEqual(FangFold.shown(top: 90, height: 100, line: 50, fold: 80), 0)
         XCTAssertEqual(FangFold.shown(top: 0, height: 100, line: 50, fold: .infinity), 100)
+    }
+
+    /// Bezahlseite in größter Schrift: Ein Satz steht ganz über der Leiste oder gar nicht.
+    func testFoldNeverCutsASentence() {
+        XCTAssertEqual(FangFold.whole(top: 0, height: 100, fold: 200), 100)
+        XCTAssertEqual(FangFold.whole(top: 100, height: 100, fold: 200), 100, "genau passend")
+        XCTAssertEqual(FangFold.whole(top: 120, height: 100, fold: 200), 0)
+        XCTAssertEqual(FangFold.whole(top: 0, height: 100, fold: .infinity), 100)
+    }
+
+    /// Die Linie „Jetzt“ lässt die Zeile eines fast gleichzeitigen Fangs frei.
+    func testNowLineLeavesRoomForDots() {
+        XCTAssertEqual(BiteLanes.pieces(from: 0, to: 100, around: [], free: 10), [0...100])
+        XCTAssertEqual(BiteLanes.pieces(from: 0, to: 100, around: [40], free: 10), [0...30, 50...100])
+        XCTAssertEqual(BiteLanes.pieces(from: 0, to: 100, around: [5, 98], free: 10), [15...88])
+        XCTAssertEqual(BiteLanes.pieces(from: 0, to: 100, around: [120], free: 10), [0...100])
     }
 
     /// Das Schonmaß verdrängt keine Zahl vom Lineal: 26 und 30 stehen beide da, die 26 rückt nur ein wenig ab.
@@ -735,13 +754,38 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(line.from.x, 195, accuracy: 0.001)
         XCTAssertEqual(line.to.x, 195, accuracy: 0.001)
         XCTAssertEqual(line.label.x, 195, accuracy: 0.001)
-        XCTAssertGreaterThan(abs(line.to.y - line.from.y), box.height, "über das ganze Foto")
+        XCTAssertLessThan(line.from.y, 0, "vom oberen Bildrand")
+        XCTAssertEqual(line.to.y, 130 + 312 * PhotoFrame.minimumShare, accuracy: 0.001, "endet vor den Ziffern des Maßbands")
+        // Schaut der Fisch nach rechts, endet die Linie genauso unten.
+        let turned = FishEnds(mouthX: 0.9, mouthY: 0.5, tailX: 0.1, tailY: 0.5)
+        let back = try XCTUnwrap(PhotoFrame.minimumLine(turned, share: 0.5, in: frame, box: box))
+        XCTAssertEqual(back.to.y, line.to.y, accuracy: 0.001)
         XCTAssertNil(PhotoFrame.minimumLine(ends, share: 1.3, in: frame, box: box), "neben dem Bild")
         // Stehender Fisch: Die Linie liegt waagerecht, das Schild am rechten Rand.
         let upright = FishEnds(mouthX: 0.5, mouthY: 0.1, tailX: 0.5, tailY: 0.9)
         let level = try XCTUnwrap(PhotoFrame.minimumLine(upright, share: 0.5, in: frame, box: box))
         XCTAssertEqual(level.label.y, 130, accuracy: 0.001)
-        XCTAssertEqual(level.label.x, 390 - PhotoFrame.labelRoom.width, accuracy: 0.001)
+        XCTAssertEqual(level.label.x, 390 - PhotoFrame.labelRoom(1).width, accuracy: 0.001)
+        // Mit großer Schrift wächst das Schild und bleibt ganz im Bild.
+        let near = try XCTUnwrap(PhotoFrame.minimumLine(ends, share: 0, in: frame, box: box, scale: 1.7))
+        XCTAssertEqual(near.label.x, PhotoFrame.labelRoom(1.7).width, accuracy: 0.001)
+        XCTAssertGreaterThan(near.label.y, 28 * 1.7 / 2)
+    }
+
+    /// Eine Schätzung liegt als Band im Foto: von der kürzesten bis zur längsten Länge, unten so weit wie die Linie des Schonmaßes.
+    func testEstimatedSpanLiesInThePhoto() throws {
+        XCTAssertNil(PhotoFrame.spanShares(.measured(52)))
+        let shares = try XCTUnwrap(PhotoFrame.spanShares(.estimated(low: 45, mid: 50, high: 55)))
+        XCTAssertEqual(shares.lowerBound, 0.9, accuracy: 0.001)
+        XCTAssertEqual(shares.upperBound, 1.1, accuracy: 0.001)
+        let box = CGSize(width: 390, height: 260)
+        let ends = FishEnds(mouthX: 0.1, mouthY: 0.5, tailX: 0.8, tailY: 0.5)
+        let corners = PhotoFrame.spanCorners(ends, shares: shares, in: CGRect(origin: .zero, size: box), box: box)
+        XCTAssertEqual(corners.count, 4)
+        XCTAssertEqual(corners[3].x, 39 + 273 * 0.9, accuracy: 0.001)
+        XCTAssertEqual(corners[2].x, 39 + 273 * 1.1, accuracy: 0.001)
+        XCTAssertEqual(corners[2].y, 130 + 273 * PhotoFrame.minimumShare, accuracy: 0.001)
+        XCTAssertLessThan(corners[0].y, 0)
     }
 
     /// Nur ein Foto, auf dem der Fisch ganz zu sehen ist, ersetzt die Zeichnung am Lineal.
@@ -753,10 +797,17 @@ final class LinealTests: XCTestCase {
         XCTAssertFalse(PhotoFrame.shows(standing, image: CGSize(width: 1024, height: 1536), box: box))
     }
 
-    /// Mit eigenen Fotos unter den Zahlen wird das gemeinsame Lineal kürzer, damit alles über dem Knopf bleibt.
+    /// Mit eigenen Fotos darüber wird das gemeinsame Lineal kürzer, damit alles über dem Knopf bleibt. Zwei Fotos füllen die Breite.
     func testTodayLeavesRoomForPhotos() {
-        XCTAssertEqual(TodayMath.columns(room: 625, others: 0, share: 0.87) - TodayMath.columns(room: 625, others: 0, share: 0.87, hasPhoto: true),
-                       (TodayMath.strip + 4) / 0.87, accuracy: 0.01)
+        XCTAssertEqual(TodayMath.photos(0, width: 393), .zero)
+        XCTAssertEqual(TodayMath.photos(1, width: 393), CGSize(width: 393, height: 200))
+        let two = TodayMath.photos(2, width: 393)
+        XCTAssertEqual(two.width * 2 + TodayMath.seam, 393, accuracy: 0.01)
+        XCTAssertEqual(two.height, two.width * 2 / 3, accuracy: 0.01, "Querformat ganz, nichts angeschnitten")
+        let bare = TodayMath.columns(room: 625, others: 0, share: 0.87)
+        let pictured = TodayMath.columns(room: 625, others: 0, share: 0.87, photo: two.height)
+        XCTAssertEqual(bare - pictured, (two.height + TodayMath.underPhoto) / 0.87, accuracy: 0.01)
+        XCTAssertEqual(TodayMath.height(room: 700, others: 0, photo: 200), 289, accuracy: 0.01)
     }
 
     /// Die Beispiele sind so lang, wie das Maßband auf ihrem Foto zeigt.

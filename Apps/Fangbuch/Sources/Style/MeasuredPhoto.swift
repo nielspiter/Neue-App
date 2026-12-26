@@ -82,41 +82,80 @@ extension PhotoFrame {
         return area.contains(mouth) && area.contains(tail)
     }
 
-    /// Linie des Schonmaßes quer über das ganze Foto und die Mitte ihres Schilds; `nil`, wenn sie neben dem Bild läge.
-    static func minimumLine(_ ends: FishEnds, share: CGFloat, in rect: CGRect, box: CGSize) -> (from: CGPoint, to: CGPoint, label: CGPoint)? {
+    /// So weit läuft die Linie des Schonmaßes über den Fisch hinaus, als Anteil der Fischlänge: bis an die Teilung des Maßbands,
+    /// aber nicht über seine Ziffern.
+    static let minimumShare: CGFloat = 0.15
+
+    /// Eine Stelle auf dem Fisch (Maul 0, Schwanzende 1) und die Richtung quer zu ihm: bei liegendem Fisch nach unten, bei stehendem
+    /// nach links. `nil`, wenn beide Enden aufeinanderliegen.
+    private static func spot(_ ends: FishEnds, share: CGFloat, in rect: CGRect) -> (middle: CGPoint, down: CGPoint, long: CGFloat)? {
         let mouth = CGPoint(x: rect.minX + CGFloat(ends.mouthX) * rect.width, y: rect.minY + CGFloat(ends.mouthY) * rect.height)
         let tail = CGPoint(x: rect.minX + CGFloat(ends.tailX) * rect.width, y: rect.minY + CGFloat(ends.tailY) * rect.height)
         let along = CGPoint(x: tail.x - mouth.x, y: tail.y - mouth.y)
         let long = hypot(along.x, along.y)
         guard long > 1 else { return nil }
         let middle = CGPoint(x: mouth.x + along.x * share, y: mouth.y + along.y * share)
-        guard CGRect(origin: .zero, size: box).insetBy(dx: 4, dy: 4).contains(middle) else { return nil }
         let across = CGPoint(x: -along.y / long, y: along.x / long)
+        let isLying = abs(across.y) >= abs(across.x)
+        let turns = isLying ? across.y < 0 : across.x > 0
+        let down = turns ? CGPoint(x: -across.x, y: -across.y) : across
+        return (middle, down, long)
+    }
+
+    /// Linie des Schonmaßes vom Bildrand über den Fisch bis vor die Ziffern des Maßbands und die Mitte ihres Schilds; `nil`, wenn sie
+    /// neben dem Bild läge. `scale` = wie viel größer als üblich das Schild ist.
+    static func minimumLine(_ ends: FishEnds, share: CGFloat, in rect: CGRect, box: CGSize,
+                            scale: CGFloat = 1) -> (from: CGPoint, to: CGPoint, label: CGPoint)? {
+        guard let place = Self.spot(ends, share: share, in: rect) else { return nil }
+        let middle = place.middle, down = place.down
+        guard CGRect(origin: .zero, size: box).insetBy(dx: 4, dy: 4).contains(middle) else { return nil }
         let reach = box.width + box.height
-        let from = CGPoint(x: middle.x - across.x * reach, y: middle.y - across.y * reach)
-        let to = CGPoint(x: middle.x + across.x * reach, y: middle.y + across.y * reach)
+        let below = place.long * minimumShare
+        let from = CGPoint(x: middle.x - down.x * reach, y: middle.y - down.y * reach)
+        let to = CGPoint(x: middle.x + down.x * below, y: middle.y + down.y * below)
+        let room = labelRoom(scale)
         // Das Schild sitzt auf der Linie: bei liegendem Fisch am oberen Rand, bei stehendem am rechten.
-        guard abs(across.y) >= abs(across.x) else {
-            let right = box.width - labelRoom.width
-            return (from, to, CGPoint(x: right, y: middle.y + (right - middle.x) * across.y / across.x))
+        guard abs(down.y) >= abs(down.x) else {
+            let right = box.width - room.width
+            return (from, to, CGPoint(x: right, y: middle.y + (right - middle.x) * down.y / down.x))
         }
-        let top = labelRoom.height
-        let x = middle.x + (top - middle.y) * across.x / across.y
-        let least = min(labelRoom.width, box.width / 2)
+        let top = room.height
+        let x = middle.x + (top - middle.y) * down.x / down.y
+        let least = min(room.width, box.width / 2)
         return (from, to, CGPoint(x: min(max(x, least), box.width - least), y: top))
     }
 
+    /// Die vier Ecken der geschätzten Spanne: so hoch wie die Linie des Schonmaßes, von der kürzesten bis zur längsten Länge.
+    static func spanCorners(_ ends: FishEnds, shares: ClosedRange<CGFloat>, in rect: CGRect, box: CGSize) -> [CGPoint] {
+        guard let low = Self.spot(ends, share: shares.lowerBound, in: rect),
+              let high = Self.spot(ends, share: shares.upperBound, in: rect) else { return [] }
+        let up = box.width + box.height
+        let below = low.long * minimumShare
+        func point(_ start: CGPoint, _ way: CGFloat) -> CGPoint {
+            CGPoint(x: start.x + low.down.x * way, y: start.y + low.down.y * way)
+        }
+        return [point(low.middle, -up), point(high.middle, -up), point(high.middle, below), point(low.middle, below)]
+    }
+
+    /// Lage der geschätzten Spanne auf dem Fisch, das Schwanzende ist 1; `nil` ohne Schätzung.
+    static func spanShares(_ info: LengthInfo) -> ClosedRange<CGFloat>? {
+        guard let span = info.span, let best = info.best, best > 0 else { return nil }
+        return CGFloat(span.lowerBound / best)...CGFloat(span.upperBound / best)
+    }
+
     /// Abstand der Schildmitte zum Rand: halbe Breite samt Seitenrand, halbe Höhe samt Luft.
-    static let labelRoom = CGSize(width: 78, height: 24)
+    static func labelRoom(_ scale: CGFloat) -> CGSize { CGSize(width: 70 * scale + 8, height: 14 * scale + 10) }
 }
 
 /// Das eigene Foto über die volle Breite, der Fisch ganz und in der Mitte, mit kurzen Strichen an Maul und Schwanzende, wenn sie bekannt
-/// sind. Mit `minimum` läuft das Schonmaß als einzige durchgehende Linie über Fisch und Maßband.
+/// sind. Mit `minimum` läuft das Schonmaß als einzige lange Linie über den Fisch bis an das Maßband, mit `span` liegt die geschätzte
+/// Spanne als graues Band dahinter.
 struct MeasuredPhoto: View {
     let image: UIImage
     var ends: FishEnds? = nil
     let height: CGFloat
     var minimum: PhotoMinimum? = nil
+    var span: ClosedRange<CGFloat>? = nil
 
     var body: some View {
         GeometryReader { geo in
@@ -128,6 +167,7 @@ struct MeasuredPhoto: View {
                     .frame(width: rect.width, height: rect.height)
                     .offset(x: rect.minX, y: rect.minY)
                 if let ends {
+                    if let span { SpanBand(ends: ends, shares: span, rect: rect, box: geo.size) }
                     EndMarks(ends: ends, rect: rect)
                     if let minimum { MinimumMark(ends: ends, minimum: minimum, rect: rect, box: geo.size) }
                 }
@@ -163,7 +203,34 @@ struct EndMarks: View {
     }
 }
 
-/// Das Schonmaß im Foto: eine durchgehende Linie mit Schild „Schonmaß 26 cm“, rot nur, wenn der Fisch sicher darunter liegt.
+/// Die geschätzte Spanne im Foto: ein durchscheinendes graues Band mit feinen Kanten, dort liegt das Schwanzende.
+struct SpanBand: View {
+    let ends: FishEnds
+    let shares: ClosedRange<CGFloat>
+    let rect: CGRect
+    let box: CGSize
+
+    var body: some View {
+        Canvas { context, _ in
+            let corners = PhotoFrame.spanCorners(ends, shares: shares, in: rect, box: box)
+            guard corners.count == 4 else { return }
+            var area = Path()
+            area.addLines(corners)
+            area.closeSubpath()
+            context.fill(area, with: .color(Color(white: 0.88).opacity(0.42)))
+            for (start, end) in [(corners[0], corners[3]), (corners[1], corners[2])] {
+                var edge = Path()
+                edge.move(to: start)
+                edge.addLine(to: end)
+                context.stroke(edge, with: .color(.white.opacity(0.85)), lineWidth: 1)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Das Schonmaß im Foto: eine Linie mit Schild „Schonmaß 26 cm“, rot nur, wenn der Fisch sicher darunter liegt.
 struct MinimumMark: View {
     let ends: FishEnds
     let minimum: PhotoMinimum
@@ -172,9 +239,13 @@ struct MinimumMark: View {
 
     /// Auf dem Foto immer das kräftige Rot, auch im Dunkelmodus.
     private static let red = Color(red: 0.776, green: 0.157, blue: 0.157)
+    /// Wächst mit der Schrift, aber nur so weit, dass das Schild den Fisch nicht verdeckt.
+    @ScaledMetric(relativeTo: .body) private var textSize: CGFloat = 13
 
     var body: some View {
-        if let place = PhotoFrame.minimumLine(ends, share: minimum.share, in: rect, box: box) {
+        let size = min(max(textSize, 12), 23)
+        let scale = size / 13
+        if let place = PhotoFrame.minimumLine(ends, share: minimum.share, in: rect, box: box, scale: scale) {
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     var line = Path()
@@ -184,14 +255,14 @@ struct MinimumMark: View {
                     context.stroke(line, with: .color(tint), lineWidth: 2)
                 }
                 Text(T("board.a11y.min", CatchInsights.cm(minimum.cm).glued))
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: size, weight: .semibold))
                     .foregroundStyle(minimum.isBelow ? Color.white : Color.black)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, 10)
-                    .frame(height: 28)
+                    .frame(height: 28 * scale)
                     .background(Capsule().fill(tint))
-                    .frame(width: (PhotoFrame.labelRoom.width - 8) * 2)
+                    .frame(width: (PhotoFrame.labelRoom(scale).width - 8) * 2)
                     .position(place.label)
             }
             .allowsHitTesting(false)
@@ -221,7 +292,10 @@ struct MeasuredHero<Head: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Das Foto selbst ist stumm, darum trägt die Hülle die Ansage.
-            ZStack { MeasuredPhoto(image: image, ends: ends, height: height, minimum: PhotoMinimum(info: info, minSize: minSize)) }
+            ZStack {
+                MeasuredPhoto(image: image, ends: ends, height: height, minimum: PhotoMinimum(info: info, minSize: minSize),
+                              span: PhotoFrame.spanShares(info))
+            }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(HangingFish.spoken(info, minSize: minSize))
             words

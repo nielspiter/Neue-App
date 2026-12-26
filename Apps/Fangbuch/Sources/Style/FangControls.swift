@@ -501,6 +501,11 @@ enum FangFold {
         let exact = height / max((height / line).rounded(), 1)
         return max((room / exact + 0.02).rounded(.down) * exact, 0)
     }
+
+    /// Ganz oder gar nicht: Ein Satz, der über der Leiste nicht ganz Platz hat, beginnt dort auch nicht.
+    static func whole(top: CGFloat, height: CGFloat, fold: CGFloat) -> CGFloat {
+        fold - top + 0.5 < height ? 0 : height
+    }
 }
 
 private struct FangFoldKey: EnvironmentKey {
@@ -519,6 +524,7 @@ private struct WholeLines: ViewModifier {
     @Environment(\.fangFold) private var fold
     @Environment(\.dynamicTypeSize) private var typeSize
     let size: CGFloat
+    let isWhole: Bool
 
     func body(content: Content) -> some View {
         if typeSize.isAccessibilitySize, fold.isFinite {
@@ -526,7 +532,9 @@ private struct WholeLines: ViewModifier {
             content.mask(alignment: .top) {
                 GeometryReader { geo in
                     let frame = geo.frame(in: .named(FangFold.space))
-                    Rectangle().frame(height: FangFold.shown(top: frame.minY, height: frame.height, line: line, fold: fold))
+                    let shown = isWhole ? FangFold.whole(top: frame.minY, height: frame.height, fold: fold)
+                        : FangFold.shown(top: frame.minY, height: frame.height, line: line, fold: fold)
+                    Rectangle().frame(height: shown)
                 }
                 .padding(.horizontal, -4)
             }
@@ -538,5 +546,8 @@ private struct WholeLines: ViewModifier {
 
 extension View {
     /// Für Text in `FangStyle.font(size)`: zeigt über einer festen Leiste nur ganze Zeilen.
-    func wholeLines(_ size: CGFloat) -> some View { modifier(WholeLines(size: size)) }
+    func wholeLines(_ size: CGFloat) -> some View { modifier(WholeLines(size: size, isWhole: false)) }
+
+    /// Wie `wholeLines`, aber der Text erscheint erst, wenn er ganz über die Leiste passt: Nie endet er mitten im Satz.
+    func wholeText(_ size: CGFloat) -> some View { modifier(WholeLines(size: size, isWhole: true)) }
 }

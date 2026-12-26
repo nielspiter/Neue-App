@@ -226,7 +226,7 @@ struct VerdictText: Equatable {
 
 /// Das Urteil ohne Kasten: Titel, Maß, Schonzeit und die Quelle in einer Zeile. Antippen öffnet die ganze Regel mit der amtlichen Stelle.
 struct VerdictBlock: View {
-    /// Auf der Fangkarte steht die Antwort über dem Lineal, Schonzeit und Quelle stehen darunter.
+    /// Auf der Fangkarte steht die Antwort mit dem Vorbehalt der Quelle über dem Bild, Schonzeit und Amt stehen darunter.
     enum Part { case all, answer, facts }
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -321,6 +321,8 @@ struct VerdictBlock: View {
         if let under = text.under {
             line(under, 13)
         }
+        // Bei großer Schrift wie die Zeile darüber.
+        line(text.source, 13)
         if let caveat = text.caveat { line(caveat, 15, weight: .semibold) }
         if text.explains, !text.detail.isEmpty { line(text.detail, 15) }
     }
@@ -331,6 +333,8 @@ struct VerdictBlock: View {
 
     @ViewBuilder private var signalLines: some View {
         if let under = text.under { line(under, 17) }
+        // „Nicht amtlich bestätigt“ gehört zur Aussage: bei Erlaubtem wie bei Verbotenem an derselben Stelle.
+        source
         if let caveat = text.caveat { line(caveat, 15, weight: .semibold) }
         if text.explains, !text.detail.isEmpty { line(text.detail, 15) }
     }
@@ -341,14 +345,14 @@ struct VerdictBlock: View {
         return part == .all || text.under != text.detail
     }
 
-    /// Schonzeit und Weg zum Amt in einer Zeile zum Aufklappen. Der Vorbehalt der Quelle bleibt auch eingeklappt lesbar.
+    /// Schonzeit und Weg zum Amt in einer Zeile zum Aufklappen. Der Vorbehalt der Quelle steht schon bei der Antwort.
     private var folded: some View {
         VStack(alignment: .leading, spacing: 0) {
             if namesSize { line(text.detail, 15).padding(.top, 4) }
             Button(action: toggle) { foldRow }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(CatchTable.list(T("verdict.fold"), text.source))
+                .accessibilityLabel(T("verdict.fold"))
                 .accessibilityHint(foldHint)
                 .accessibilityAddTraits(.isButton)
             if isOpen, let season = text.season {
@@ -373,9 +377,8 @@ struct VerdictBlock: View {
         .contentShape(Rectangle())
     }
 
-    /// Eine Zeile: die Quelle mit ihrem Vorbehalt, der nie fehlen darf. Ob heute Schonzeit ist, steht schon in der Antwort; Zeitraum und
-    /// amtliche Stelle folgen beim Aufklappen.
-    private var foldWords: some View { source }
+    /// Ob heute Schonzeit ist und woher das kommt, steht schon in der Antwort; Zeitraum und amtliche Stelle folgen beim Aufklappen.
+    private var foldWords: some View { line(T("verdict.fold"), 17) }
 
     /// Ohne Schonzeit gibt es nichts aufzuklappen, die Zeile öffnet dann gleich die ganze Regel.
     private var foldSymbol: String {
@@ -412,7 +415,10 @@ struct VerdictBlock: View {
         if namesSize { line(text.detail, 15) }
         if let season = text.season { line(season, 15) }
         ForEach(text.notes, id: \.self) { note in line(note, 15) }
-        if typeSize.isAccessibilitySize {
+        if part == .facts {
+            // Die Quelle steht auf der Fangkarte bei der Antwort.
+            link.padding(.top, 2)
+        } else if typeSize.isAccessibilitySize {
             source.padding(.top, 2)
             link.padding(.top, 2)
         } else {

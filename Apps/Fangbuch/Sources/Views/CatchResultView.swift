@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Ergebnis „Fangkarte“: oben die Antwort, darunter das eigene Foto als Hauptbild, mit Strichen an Maul und Schwanzende und dem Schonmaß als
 /// Linie darin, dann Art und Länge. Nur wo im Foto nichts abzulesen ist, liegt stattdessen die Zeichnung am Lineal (`HangingCard`).
-/// Danach die Quelle in einer Zeile zum Aufklappen, Gewässer und Köder und der Verbleib, direkt umschaltbar.
+/// Der Vorbehalt der Quelle steht immer direkt unter der Antwort. Danach „Schonzeit und Quelle“ in einer Zeile zum Aufklappen, Gewässer und Köder und der Verbleib, direkt umschaltbar.
 /// Antippen des Namens ändert die Art (`SpeciesSheet`), Antippen der Zahl misst nach; bei einer Schätzung steht „Nachmessen“ als Knopf da.
 /// „Nachmessen“ ist eine eigene Seite, nach dem Speichern gehört der ganze Bildschirm dem Fang (`SavedMoment`).
 /// Die Einordnung rechnet das Gerät aus Tabelle, Datum und Länge. Die KI liefert nur Art und Länge.
@@ -178,20 +178,21 @@ struct CatchResultView: View {
     @ViewBuilder private var picture: some View {
         if let ends = measuredEnds {
             if large {
-                MeasuredPhoto(image: image, ends: ends, height: heroHeight, minimum: PhotoMinimum(info: lengthInfo, minSize: minSize))
+                MeasuredPhoto(image: image, ends: ends, height: heroHeight, minimum: PhotoMinimum(info: lengthInfo, minSize: minSize),
+                              span: PhotoFrame.spanShares(lengthInfo))
             }
         } else {
             MeasuredPhoto(image: image, ends: analysis.ends, height: photoHeight)
         }
     }
 
-    /// So hoch, dass ein Querformat ganz zu sehen ist und „Ins Fangbuch“ ohne Rollen dasteht.
+    /// So hoch, dass Fisch und Maßband eines Querformats ganz zu sehen sind und „Ins Fangbuch“ ohne Rollen dasteht.
     private var heroHeight: CGFloat {
         if large { return 230 }
         let screen = UIScreen.main.bounds.height
-        let usual: CGFloat = lengthInfo.span == nil ? 262 : 236
+        let usual: CGFloat = lengthInfo.span == nil ? 244 : 218
         if screen >= 855 { return usual + min(screen - 855, 60) }
-        return max(usual - max(852 - screen, 0), 180)
+        return max(usual - max(852 - screen, 0), 170)
     }
 
     /// Am Lineal liegt immer die Zeichnung der Art, das Foto bleibt ein Foto.
@@ -226,7 +227,7 @@ struct CatchResultView: View {
         // Ohne Länge gibt es nichts zu messen, dann ist das Foto das Bild.
         if lengthInfo.best == nil { return 262 }
         // So hoch, dass Fisch und Maßband ganz zu sehen sind und „Ins Fangbuch“ ohne Rollen dasteht.
-        let usual: CGFloat = isBelow ? 151 : (lengthInfo.span == nil ? 170 : 148)
+        let usual: CGFloat = isBelow ? 133 : (lengthInfo.span == nil ? 152 : 130)
         let screen = UIScreen.main.bounds.height
         if screen >= 855 { return usual + min(screen - 855, 60) }
         // Auf kleinen iPhones gibt das Foto nach, damit „Ins Fangbuch“ seinen festen Platz behält.
@@ -332,7 +333,7 @@ struct CatchResultView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Schonzeit mit Datum und die Quelle, darunter Gewässer, Köder und der Verbleib.
+    /// Schonzeit mit Datum und der Weg zum Amt, darunter Gewässer, Köder und der Verbleib.
     private var facts: some View {
         VStack(alignment: .leading, spacing: 0) {
             VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts) { showsRule = true }

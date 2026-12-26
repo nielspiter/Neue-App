@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Das Fangbuch: Suche, Arten als Textreiter („Alle 12, Rotauge 3 …“), darunter die Fänge nach Monat: je Zeile die Zeichnung der Art, rechts die Länge und unten dieselbe als Linie im gemeinsamen Maßstab. Wischen löscht.
+/// Das Fangbuch: Suche, Arten als Textreiter („Alle 12, Rotauge 3 …“), darunter die Fänge nach Monat: je Zeile das eigene Foto (ohne Foto die Zeichnung der Art), rechts die Länge und unten dieselbe als Linie im gemeinsamen Maßstab. Wischen löscht.
 struct LogView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]

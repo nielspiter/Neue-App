@@ -124,6 +124,7 @@ struct FangPaywall: View {
                         .font(FangStyle.font(15))
                         .foregroundStyle(FangStyle.sub)
                         .fixedSize(horizontal: false, vertical: true)
+                        .wholeText(15)
                         .padding(.top, 8)
                 }
                 limits.padding(.top, 8)
@@ -167,7 +168,7 @@ struct FangPaywall: View {
             .font(FangStyle.font(15))
             .foregroundStyle(FangStyle.ink)
             .fixedSize(horizontal: false, vertical: true)
-            .wholeLines(15)
+            .wholeText(15)
     }
 
     /// Ehrlich (faire Obergrenze, `FairCap`): die Grenze steht da, und was ohne Abo gratis bleibt.
@@ -176,7 +177,7 @@ struct FangPaywall: View {
             .font(FangStyle.font(large ? 17 : 15))
             .foregroundStyle(large ? FangStyle.sub : FangStyle.ink)
             .fixedSize(horizontal: false, vertical: true)
-            .wholeLines(17)
+            .wholeText(17)
     }
 
     @ViewBuilder private func planList(_ plans: [FangPlan], _ selected: FangPlan?) -> some View {

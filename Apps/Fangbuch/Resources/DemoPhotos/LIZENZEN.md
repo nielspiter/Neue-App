@@ -4,8 +4,8 @@ Freie Fotos (Unsplash-Lizenz) und mit KI erzeugte Beispielbilder, vom Test-Stran
 
 | Datei | Lizenz | Urheber | Quelle |
 | --- | --- | --- | --- |
-| demo-forelle.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | Bachforelle auf nassem Gras, Maßband von 0 bis 52 cm |
-| demo-forelle-klein.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | kleine Bachforelle auf der Matte, Maßband von 0 bis 23 cm |
+| demo-forelle.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | Bachforelle auf nassem Gras, eine Hand am Rücken, Maßband von 0 bis 52 cm |
+| demo-forelle-klein.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | kleine Bachforelle auf der Matte, von einer Hand gehalten, Maßband von 0 bis 23 cm |
 | demo-hecht.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | Hecht auf der nassen Matte, Maßband von 0 bis 74 cm |
 | demo-barsch.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | Flussbarsch auf nassem Gras, Maßband von 0 bis 34 cm |
 | demo-zander.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | Zander auf der nassen Matte, Maßband von 0 bis 58 cm |

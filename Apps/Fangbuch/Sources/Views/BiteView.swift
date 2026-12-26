@@ -166,6 +166,19 @@ enum BiteLanes {
             }
     }
 
+    /// Teile einer senkrechten Linie, die um jede Stelle in `around` je `free` Punkte frei lässt. `around` von oben nach unten.
+    static func pieces(from: CGFloat, to: CGFloat, around: [CGFloat], free: CGFloat) -> [ClosedRange<CGFloat>] {
+        var parts: [ClosedRange<CGFloat>] = []
+        var start = from
+        for middle in around {
+            let end = min(middle - free, to)
+            if end > start { parts.append(start...end) }
+            start = max(start, middle + free)
+        }
+        if start < to { parts.append(start...to) }
+        return parts
+    }
+
     /// Stunden des Fensters auf dem Lineal, über Mitternacht zwei Teile.
     static func spans(_ window: CatchInsights.BiteWindow?) -> [ClosedRange<Double>] {
         guard let window else { return [] }
@@ -350,9 +363,13 @@ struct BiteClock: View {
                 line.addLine(to: CGPoint(x: x, y: middle(index, frame) + strip))
             }
         } else {
-            // Eine durchgehende Linie. Die Punkte liegen mit hellem Rand darüber und bleiben auch auf „Jetzt“ ganz.
-            line.move(to: CGPoint(x: x, y: top))
-            line.addLine(to: CGPoint(x: x, y: word - 10))
+            // Liegt ein Fang fast genau auf „Jetzt“, lässt die Linie seine Zeile frei: Der Punkt bleibt ganz, die Linie läuft darunter weiter.
+            let dots = lanes.enumerated().filter { $0.element.hours.contains { abs(frame.x($0, width) - x) < Self.dot + 6 } }
+            let gaps = BiteLanes.pieces(from: top, to: word - 10, around: dots.map { middle($0.offset, frame) }, free: Self.dot + 7)
+            for piece in gaps {
+                line.move(to: CGPoint(x: x, y: piece.lowerBound))
+                line.addLine(to: CGPoint(x: x, y: piece.upperBound))
+            }
         }
         context.stroke(line, with: .color(FangStyle.ink), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
         if frame.isLarge { context.fill(Path(CGRect(x: x - 1, y: top - 14, width: 2, height: 14)), with: .color(FangStyle.ink)) }

@@ -46,7 +46,7 @@ enum FishFigure: String, CaseIterable {
         case .pike: return 0.2875
         case .perch: return 0.4683
         case .zander: return 0.3292
-        case .trout: return 0.3483
+        case .trout: return 0.3592
         case .carp: return 0.4817
         case .bream: return 0.5802
         case .roach: return 0.4008

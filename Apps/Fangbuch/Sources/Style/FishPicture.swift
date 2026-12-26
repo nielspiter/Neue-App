@@ -268,15 +268,15 @@ struct CatchPhoto: View {
     }
 }
 
-/// Kleines Bild einer Zeile, 60×40: das eigene Foto, sonst die Zeichnung der Art.
+/// Kleines Bild einer Zeile, 72×48: das eigene Foto, sonst die Zeichnung der Art.
 struct CatchThumb: View {
     let item: Catch
 
     var body: some View {
-        if let photo = CatchPhoto(item.photo, width: 60) {
+        if let photo = CatchPhoto(item.photo, width: 72, height: 48, ends: item.analysis?.ends) {
             photo
         } else {
-            FishThumb(picture: .of(item)).frame(width: 60)
+            FishThumb(picture: .of(item)).frame(width: 72)
         }
     }
 }

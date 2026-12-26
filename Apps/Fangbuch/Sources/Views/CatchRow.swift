@@ -1,14 +1,14 @@
 import SwiftUI
 import PhotoCore
 
-/// Ein Fang als Zeile: Bild, Art, wann und wo, rechts die Länge. Geschätztes sagt das dazu.
+/// Ein Fang als Zeile: das eigene Foto oder ohne Foto die Zeichnung der Art, Art, wann und wo, rechts die Länge. Geschätztes sagt das dazu.
 struct CatchRow: View {
     let item: Catch
     /// Zweite Zeile, z. B. „Heute, 05:48“.
     let detail: String
     var minHeight: CGFloat = 70
-    /// Der längste Fisch der Liste: Dann zeigt jede Zeile die Zeichnung ihrer Art und unten ihre Länge als Linie im selben Maßstab, der
-    /// längste über die ganze Breite. `nil` = eigenes Foto und nur die Trennlinie.
+    /// Der längste Fisch der Liste: Dann zeigt jede Zeile unten ihre Länge als Linie im selben Maßstab, der längste über die ganze Breite.
+    /// `nil` = nur die Trennlinie.
     var longest: Double? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -18,7 +18,7 @@ struct CatchRow: View {
         let guessed = label.origin == .estimated ? T("length.estimated.word") : ""
         HStack(spacing: 12) {
             if !large {
-                if longest == nil { CatchThumb(item: item) } else { FishThumb(picture: .of(item)).frame(width: 60) }
+                CatchThumb(item: item)
             }
             VStack(alignment: .leading, spacing: 0) {
                 Text(item.displaySpecies)
