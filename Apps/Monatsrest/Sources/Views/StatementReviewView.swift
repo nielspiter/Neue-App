@@ -166,7 +166,7 @@ struct StatementReviewView: View {
                     section(T(draft.doubtfulCount == 0 ? "statement.answered" : "statement.check"), draft.asked)
                     // Größte Schrift: Der Hinweis rollt mit den Fragen, sonst nähme er ihnen den Platz.
                     if large && draft.open > 0 {
-                        Text(T("statement.open", String(draft.open)).mrTied).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.vertical, 8)
+                        Text(T("statement.open", String(draft.open)).mrTied).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.bottom, 8)
                     }
                     section(T("statement.new"), draft.fresh)
                     section(T("statement.known"), draft.known)

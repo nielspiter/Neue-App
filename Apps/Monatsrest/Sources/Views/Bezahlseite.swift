@@ -162,8 +162,8 @@ struct Bezahlseite: View {
             }
             .foregroundStyle(MR.ink)
             .padding(.top, 8)
-            tariffs(list, choice: choice).padding(.top, 16)
-            if let choice { small(choice.terms()).padding(.top, 16) }
+            tariffs(list, choice: choice).padding(.top, 12)
+            if let choice { small(choice.terms()).padding(.top, 12) }
             reminder(choice).padding(.top, 12)
             small(T("pay.freeLimits", AppRecipe.freePots, AppRecipe.freeReceiptsPerMonth)).padding(.top, 24)
             free
