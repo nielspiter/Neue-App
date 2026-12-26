@@ -211,6 +211,8 @@ struct PlantLayout: Equatable, Sendable {
 
     static let gap: CGFloat = 28
     static let periodStep: CGFloat = 11
+    /// Überfällig steht oben nur eine Blüte; dort haben die Tage der Periode mehr Platz.
+    static let latePeriodStep: CGFloat = 13
     static let dotStep: CGFloat = 8
     /// Kinderwunsch: Abstand der fruchtbaren Tage.
     static let focusStep: CGFloat = 28
@@ -258,7 +260,7 @@ struct PlantLayout: Equatable, Sendable {
                        Anchor(day: span.first, y: 212)]
             let between = max(1, span.first - bloomed)
             let top = 212 + CGFloat(between) * min(2.7, 50 / CGFloat(between))
-            anchors += Self.period(bloomed, from: top, step: Self.periodStep)
+            anchors += Self.period(bloomed, from: top, step: Self.latePeriodStep)
             labelsPeriodDays = false
         } else {
             focusBase = 0

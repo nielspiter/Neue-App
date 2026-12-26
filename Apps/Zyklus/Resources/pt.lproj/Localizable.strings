@@ -414,7 +414,7 @@
 "hist.report.free" = "últimos 3 ciclos grátis, todos com Premium";
 "hist.patterns.in" = "Em %1$d de %2$d ciclos";
 "hist.patterns.of" = "%1$d de %2$d";
-"hist.patterns.caption" = "Em baixo o início do ciclo";
+"hist.patterns.caption" = "Quanto mais alta a folha, mais perto da menstruação. Em baixo o início do ciclo.";
 "pay.cta.trial" = "Experimentar %d dias grátis";
 "me.cycle" = "Ciclo médio";
 "me.values" = "Ciclo e menstruação";

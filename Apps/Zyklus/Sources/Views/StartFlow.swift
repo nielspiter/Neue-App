@@ -369,8 +369,10 @@ private struct GoalPicture: View {
             } else {
                 c.stem(from: CGPoint(x: x, y: bottom), to: CGPoint(x: x, y: 72), width: 6)
                 c.bloom(CGPoint(x: x, y: 36), 26, outline: true)
-                // Wie auf „Heute“ und im Kalender: die hellblaue Fläche.
-                c.fertileBand(x: x, from: 78, to: size.height - 6, width: 26)
+                // Wie auf „Heute“ und im Kalender: die hellblaue Fläche, darin je fruchtbarem Tag ein Punkt.
+                let days = (0..<7).map { size.height - 14 - CGFloat($0) * 17 }
+                c.fertileBand(x: x, from: days[6] - 13, to: days[0] + 13, width: 26)
+                for y in days { c.dot(CGPoint(x: x, y: y), 7, color: Palette.fertile) }
             }
         }
         .frame(width: 148)

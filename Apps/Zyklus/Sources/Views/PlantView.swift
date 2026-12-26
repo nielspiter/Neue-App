@@ -124,10 +124,10 @@ struct PlantView: View {
 
     /// Der Text steht rechtsbündig gleich neben seinem Blatt.
     private func entryButton(_ entry: PlantEntry, _ layout: PlantLayout) -> some View {
-        let y = entryY(entry, layout)
+        let y = entryY(entry, layout), isLate = model.stage == .late
         return Button(action: openEntry) {
             VStack(alignment: .trailing, spacing: 0) {
-                Text(entry.title).font(Typo.label).foregroundStyle(Palette.ink)
+                Text(entry.title).font(isLate ? Typo.labelStrong : Typo.label).foregroundStyle(Palette.ink)
                 Text(entry.text).font(Typo.label).foregroundStyle(Palette.mute)
                     .lineLimit(3)
             }
@@ -140,7 +140,10 @@ struct PlantView: View {
         .accessibilityHint(T("entry.edit.hint"))
         .offset(x: Metrics.gutter, y: y - 13)
         .overlay(alignment: .topLeading) {
-            Canvas { context, _ in context.leaf(CGPoint(x: layout.x - 1, y: y + 3), degrees: 170, length: 28, color: Palette.mute) }
+            Canvas { context, _ in
+                context.leaf(CGPoint(x: layout.x - 1, y: y + 3), degrees: 170, length: isLate ? 34 : 28,
+                             color: isLate ? Palette.ink : Palette.mute)
+            }
                 .frame(width: layout.x + 4, height: layout.height)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -200,8 +203,9 @@ private struct PlantDrawing {
         (flow?.bloomRadius ?? Flow.unknownRadius) * (model.stage == .period ? 1.35 : 1)
     }
 
-    /// Unter „Heute“ liegt Vergangenes: kleiner und blasser als die Tage, die kommen. Während der Periode ist sie das Jetzt.
-    private var isPast: Bool { model.stage != .period }
+    /// Unter „Heute“ liegt Vergangenes: kleiner und blasser als die Tage, die kommen. Während der Periode ist sie das Jetzt;
+    /// überfällig bleibt sie kräftig, denn dort kommt nur noch eine Blüte.
+    private var isPast: Bool { model.stage != .period && model.stage != .late }
 
     func stem(_ c: GraphicsContext) {
         c.stem(from: CGPoint(x: x, y: layout.bottom), to: CGPoint(x: x, y: layout.todayY), width: isPast ? 4 : 5,
@@ -267,7 +271,7 @@ private struct PlantDrawing {
             if abs(top.center.x - x) < 1 {
                 p.move(to: CGPoint(x: x, y: layout.todayY))
                 p.addLine(to: CGPoint(x: end.x, y: end.y + 1))
-                c.stem(p, width: 5, color: Palette.stem)
+                c.stem(p, width: 5, color: model.stage == .late ? Palette.stemSoft : Palette.stem)
             } else {
                 let isLeft = top.center.x < x
                 p.move(to: CGPoint(x: x, y: fork))
@@ -293,7 +297,7 @@ private struct PlantDrawing {
         var twig = Path()
         twig.move(to: CGPoint(x: x, y: y + 5))
         twig.addQuadCurve(to: CGPoint(x: x + side * 20, y: y - 1), control: CGPoint(x: x + side * 10, y: y + 4))
-        c.stem(twig, width: 1.8, color: Palette.stemSoft)
+        c.stem(twig, width: 2.2, color: Palette.stem)
         c.bloom(top.center, top.radius, color: Palette.passed, outline: true)
     }
 }
@@ -450,10 +454,13 @@ private struct PlantLabels: View {
                 if day <= model.periodDays, day < model.today { periodDay(day) }
             }
         } else if labelsPeriod {
-            let x = layout.x + 58
-            place(mute(T("legend.period"), size: Typo.note), x: x, y: periodY - 3, width: width - x - Metrics.gutter, anchor: .leading)
-            place(arrow(Typo.note) + mute(" " + T("plant.from", NoBreak.all(model.start.dayMonth)), size: Typo.note), x: x, y: periodY + 14,
-                  width: width - x - Metrics.gutter, anchor: .leading)
+            let x = layout.x + 58, room = width - x - Metrics.gutter
+            let isLate = model.stage == .late
+            let size = isLate ? Typo.label : Typo.note
+            let title = isLate ? ink(T("legend.period")) : mute(T("legend.period"), size: size)
+            let from = mute(" " + T("plant.from", NoBreak.all(model.start.dayMonth)), size: size)
+            place(title, x: x, y: periodY - 3, width: room, anchor: .leading)
+            place(arrow(size) + from, x: x, y: periodY + (isLate ? 15 : 14), width: room, anchor: .leading)
         }
     }
 

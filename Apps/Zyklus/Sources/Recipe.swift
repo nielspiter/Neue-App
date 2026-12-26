@@ -232,7 +232,7 @@ enum Palette {
     static let coralPast = dyn(0xF7A9A2, 0x9A4A43)
     /// Fruchtbare Tage (geschätzt): überall dieselbe hellblaue Fläche.
     static let fertileBand = dyn(0xC3DEFB, 0x1B4066)
-    /// Kräftiges Blau, nur als Punkt für den Eisprung, nie Schrift.
+    /// Kräftiges Blau, nur als Punkt: Eisprung, und je Tag im Bild zum Kinderwunsch (Einstieg). Nie Schrift.
     static let fertile = dyn(0x3B8FE8, 0x5AA8F5)
     static let fertileText = dyn(0x1D5FAF, 0x8CC4FA)
 }
