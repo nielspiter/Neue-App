@@ -106,6 +106,11 @@ enum TileFill {
     static func width(ratio: Double, tile: CGSize) -> CGFloat {
         max(tile.width, tile.height / CGFloat(max(ratio, 0.01)))
     }
+
+    /// Höhe eines flachen Fachs in der Kachel: höchstens 44 Punkt, und alle Fächer zusammen höchstens zwei Fünftel, damit das Foto erkennbar bleibt.
+    static func shelf(tile: CGFloat, done: Int) -> CGFloat {
+        done > 0 ? min(44, tile * 0.4 / CGFloat(done)) : 0
+    }
 }
 
 /// Wo in der Ansicht das Schild einer Zone steht. Immer ganz im Bild.

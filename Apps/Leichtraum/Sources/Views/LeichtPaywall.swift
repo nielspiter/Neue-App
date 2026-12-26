@@ -173,8 +173,9 @@ struct LeichtPaywall: View {
 
     private var promiseText: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(caption).font(.body.weight(.semibold)).foregroundStyle(Style.ink)
-            Text(T("paywall.sub") + " " + freeLeft).font(isLarge ? .body : .subheadline).foregroundStyle(Style.mute)
+            // Beim Beispiel sagen es die Schilder im Bild; der eigene Raum wird genannt.
+            if ownRoom != nil { Text(caption).font(.body.weight(.semibold)).foregroundStyle(Style.ink) }
+            Text(T("paywall.sub") + " " + freeLeft + " " + T("paywall.stays")).font(isLarge ? .body : .subheadline).foregroundStyle(Style.ink)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -340,7 +341,7 @@ struct LeichtPaywall: View {
     @ViewBuilder
     private var finePrint: some View {
         if let offer = selected {
-            Text([offer.terms(now: CoreClock.now), reminderNote(offer), T("paywall.stays")].compactMap { $0 }.joined(separator: " "))
+            Text([offer.terms(now: CoreClock.now), reminderNote(offer)].compactMap { $0 }.joined(separator: " "))
                 .font(isLarge ? .subheadline : .footnote)
                 .foregroundStyle(Style.mute)
                 .fixedSize(horizontal: false, vertical: true)

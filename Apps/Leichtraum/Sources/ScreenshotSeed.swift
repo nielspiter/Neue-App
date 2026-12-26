@@ -43,7 +43,9 @@ enum ScreenshotSeed {
             task.isDone = index < 3
             return task
         }
-        let choices: [(Decision, Bool)] = [(.trash, true), (.sell, false), (.donate, true), (.donate, true), (.keep, false), (.keep, false)]
+        // Der Karton ist gefaltet im Altpapier. Sein Bild zeigt ihn noch voll, darum steht er nicht unter „Losgelassen“.
+        corner.items = Array(corner.items.dropFirst())
+        let choices: [(Decision, Bool)] = [(.sell, false), (.donate, true), (.donate, true), (.keep, false), (.keep, false)]
         corner.items = corner.items.enumerated().map { index, item in
             var item = item
             if index < choices.count { (item.decision, item.isDone) = (choices[index].0, choices[index].1) }

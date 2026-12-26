@@ -390,6 +390,14 @@ final class Space {
         return found
     }
 
+    /// Nahaufnahmen für die kleinen Kacheln in „Räume“: die wahre Lage der Zone, damit etwa der ganze Stuhl zu sehen ist.
+    var tileCloseUps: [String: PhotoBox] {
+        let things = items
+        var found: [String: PhotoBox] = [:]
+        for zone in zones { found[zone.name] = Tally.closeUp(zone, items: things) }
+        return found
+    }
+
     /// Höchstens noch so viele Minuten.
     var minutesLeft: Int { tasks.filter { !$0.isDone }.reduce(0) { $0 + $1.minutesMax } }
 

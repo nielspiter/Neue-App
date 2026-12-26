@@ -13,16 +13,15 @@ struct MeView: View {
     @AppStorage(AppRecipe.limitKey) private var storedLimit = 0
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var afterPhoto: UIImage? {
-        spaces.first { $0.isFinished && $0.afterPhoto != nil }.flatMap { PhotoStore.image($0.afterPhoto) }
-    }
+    private var photoRoom: Space? { spaces.first { $0.isFinished && $0.afterPhoto != nil } }
+    private var afterPhoto: UIImage? { PhotoStore.image(photoRoom?.afterPhoto) }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if let afterPhoto {
-                        PhotoSlice(image: afterPhoto, top: 0.2, height: 0.43).accessibilityHidden(true).padding(.bottom, 2)
+                        PhotoSlice(image: afterPhoto, top: 0.26, height: 0.28).accessibilityHidden(true).padding(.bottom, 2)
                     }
                     freeShelves.padding(.bottom, 14)
                     VStack(alignment: .leading, spacing: 4) {
@@ -54,8 +53,24 @@ struct MeView: View {
                     .padding(.horizontal, Style.gutter)
             }
         } else {
-            PaleShelf(name: count == 1 ? T("me.shelves.one") : T("me.shelves", count), value: T("shelf.free"), isDone: true, height: 52)
+            // Fächer des Raums im Foto als Streifen unter dem Foto, darunter die Summe.
+            VStack(spacing: 2) {
+                if !typeSize.isAccessibilitySize {
+                    ForEach(Array(latestShelves.enumerated()), id: \.offset) { _, name in
+                        FreeShelf(name: name).frame(height: 40)
+                    }
+                }
+                let sum = count == 1 ? T("me.shelves.one") : T("me.shelves", count)
+                PaleShelf(name: sum, value: T("shelf.free"), isDone: true, height: 40)
+            }
         }
+    }
+
+    /// Höchstens zwei geschaffte Fächer: aus dem Raum im Foto darüber, ohne Foto aus dem ersten Raum mit einem leeren Fach.
+    private var latestShelves: [String] {
+        guard let room = photoRoom ?? spaces.first(where: { !$0.goneZones.isEmpty }) else { return [] }
+        let gone = room.goneZones
+        return Array(room.zones.map(\.name).filter { gone.contains($0) }.prefix(2))
     }
 
     private var rows: some View {

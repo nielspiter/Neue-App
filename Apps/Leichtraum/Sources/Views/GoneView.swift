@@ -62,7 +62,6 @@ struct GoneView: View {
                     ForEach(Self.targets) { target in
                         group(target, things.filter { $0.decision == target })
                     }
-                    .padding(.horizontal, Style.gutter)
                     VStack(alignment: .leading, spacing: 0) {
                         if !sessions.isEmpty {
                             NavigationLink { HistoryPage() } label: { ValueRow(title: T("progress.history")) }.buttonStyle(.plain)
@@ -89,19 +88,21 @@ struct GoneView: View {
         }
     }
 
-    /// Ein Ziel („Gespendet“) mit seinen Dingen; leere Ziele fehlen.
+    /// Ein Ziel („Gespendet“) als leeres Fach über die ganze Breite, darunter seine Dinge; leere Ziele fehlen.
     @ViewBuilder
     private func group(_ target: Decision, _ things: [Gone]) -> some View {
         if !things.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                SectionTitle(target.gone.prefix(1).uppercased() + target.gone.dropFirst())
+                PaleShelf(name: target.gone.prefix(1).uppercased() + target.gone.dropFirst(), value: "\(things.count)", isDone: true)
+                    .accessibilityAddTraits(.isHeader)
                 if typeSize.isAccessibilitySize {
-                    ForEach(things) { thing in GoneName(name: thing.item.name) }
+                    ForEach(things) { thing in GoneName(name: thing.item.name) }.padding(.horizontal, Style.gutter)
                 } else {
                     let columns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 3)
                     LazyVGrid(columns: columns, spacing: 16) {
                         ForEach(things) { thing in GoneTile(item: thing.item, space: thing.space, isFree: isFree) }
                     }
+                    .padding(.horizontal, Style.gutter)
                 }
             }
             .padding(.top, 24)

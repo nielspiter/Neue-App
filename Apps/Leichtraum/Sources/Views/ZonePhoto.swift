@@ -205,6 +205,8 @@ struct ZonePhoto: View {
     var places: [Zone] = []
     /// Das aufgeräumte Foto für die Nahaufnahme, nur im Beispiel.
     var tidy: TidyPhoto?
+    /// Die Zone, die gerade dran ist: Der Rest des Fotos tritt leicht zurück. Leer = das ganze Foto wie aufgenommen.
+    var focus: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// In größter Schrift nähmen die Häkchen dem Foto und der Aufgabe den Platz; die Seite zeigt sie weiter unten.
@@ -221,9 +223,9 @@ struct ZonePhoto: View {
             let everythingGone = !zones.isEmpty && zones.allSatisfy { gone.contains($0.name) }
             switch ZoneLayout.of(zones) {
             case .bands(let bands):
-                bandStack(image, bands)
+                if keepsPlace, !hidesDone, let near = lastCloseUp { tileStack(image, near, bands) } else { bandStack(image, bands) }
             case .boxes where !everythingGone:
-                if let near = lastCloseUp { lastOne(image, near) } else { areas(image) }
+                if !keepsPlace, let near = lastCloseUp { lastOne(image, near) } else { areas(image) }
             default:
                 whole(image, everythingGone: everythingGone)
             }
@@ -246,6 +248,32 @@ struct ZonePhoto: View {
         }
     }
 
+    /// Kachel in „Räume“, nur noch eine Zone offen: Die geschafften sind flache Fächer, der offene Streifen bekommt den Rest der Höhe
+    /// und zeigt die Zone samt Zimmer drumherum. Zusammen so hoch wie das ganze Foto.
+    private func tileStack(_ image: UIImage, _ near: PhotoBox, _ bands: [ZoneLayout.Band]) -> some View {
+        let ratio = PhotoCrop(size: image.size).ratio
+        return Color.clear
+            .aspectRatio(CGFloat(1 / ratio), contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                GeometryReader { geo in
+                    let done = bands.filter { gone.contains($0.zone) }.count
+                    let flat = TileFill.shelf(tile: geo.size.height, done: done)
+                    let gaps = 2 * CGFloat(bands.count - 1)
+                    let rest = max(0, geo.size.height - flat * CGFloat(done) - gaps)
+                    VStack(spacing: 2) {
+                        ForEach(bands, id: \.zone) { band in
+                            if gone.contains(band.zone) {
+                                FreeShelf(name: band.zone, isNarrow: true, inset: labelInset).frame(height: flat)
+                            } else {
+                                FocusPhoto(image: image, box: near, tidy: tidy, height: rest)
+                            }
+                        }
+                    }
+                }
+            }
+    }
+
     @ViewBuilder
     private func bandView(_ image: UIImage, _ zone: String, _ top: Double, _ height: Double, _ aspect: CGFloat) -> some View {
         if gone.contains(zone) {
@@ -261,6 +289,7 @@ struct ZonePhoto: View {
             openBand(image, zone, top, height)
                 .opacity(fading.contains(zone) ? 0 : 1)
                 .background(Style.soft)
+                .overlay { if let focus, focus != zone { Style.page.opacity(Self.dim) } }
                 .overlay(alignment: .topLeading) { sign(zone).padding(12) }
                 .transition(.opacity)
         }
@@ -287,6 +316,9 @@ struct ZonePhoto: View {
         if let index = numbers.firstIndex(of: zone) { ZoneSign(number: index + 1, name: zone) }
     }
 
+    /// So stark tritt der Rest des Fotos zurück.
+    private static let dim = 0.4
+
     // MARK: Flächen entlang der Gegenstände
 
     private func areas(_ image: UIImage) -> some View {
@@ -296,6 +328,9 @@ struct ZonePhoto: View {
                     let whole = PhotoCrop(size: image.size).whole(width: geo.size.width)
                     let room = typeSize.isAccessibilitySize ? ZoneSpot.largeRoom(zones, whole: whole, size: geo.size) : ZoneSpot.room
                     ZStack(alignment: .topLeading) {
+                        if let zone = zones.first(where: { $0.name == focus }) {
+                            FocusVeil(shape: ZoneShape(zone: zone, whole: whole, reachesOut: true), strength: Self.dim)
+                        }
                         ZStack {
                             ForEach(zones, id: \.name) { zone in
                                 let isGone = gone.contains(zone.name) || fading.contains(zone.name)
@@ -411,6 +446,19 @@ struct ZoneShape: Shape {
                                 width: whole.width * (right - left), height: whole.height * (bottom - top)))
         }
         return path
+    }
+}
+
+/// Nimmt alles neben einer Zone leicht zurück, mit weicher Grenze.
+private struct FocusVeil: View {
+    let shape: ZoneShape
+    let strength: Double
+
+    var body: some View {
+        Rectangle().fill(Style.page.opacity(strength))
+            .overlay { shape.fill(Color.black).blur(radius: 5).blendMode(.destinationOut) }
+            .compositingGroup()
+            .allowsHitTesting(false)
     }
 }
 
@@ -625,6 +673,8 @@ struct FocusPhoto: View {
                                 .resizable()
                                 .frame(width: place.width, height: place.height)
                                 .offset(x: place.minX, y: place.minY)
+                                // Im Dunkeln so gedämpft wie das Foto dahinter.
+                                .photoTone(scheme)
                         } else if highlights, box != nil {
                             Veil(hole: crop.rect(of: area)).frame(width: geo.size.width, height: geo.size.height)
                         }
@@ -663,8 +713,8 @@ struct BeforeAfterSlider: View {
     let kind: String
     /// Höhe bei 393 Punkt Breite. Auf der Seite des Raums flacher, damit die erste Aufgabe samt Zeit über der Leiste steht.
     var proportion: CGFloat = 446
-    /// Beginnt in der Mitte: links ganz vorher, rechts ganz nachher, die Linie läuft im Beispiel durch kein Ding.
-    @State private var split: CGFloat = Demo.split
+    /// Beginnt mit dem ganzen Nachher-Foto: Erst der Erfolg, dann zieht man das Vorher vom linken Rand herein.
+    @State private var split: CGFloat = 0
 
     var body: some View {
         Color.clear
@@ -688,8 +738,8 @@ struct BeforeAfterSlider: View {
                 }
             }
             .clipped()
-            .overlay(alignment: .bottomLeading) { PhotoTag(text: T("compare.before")).padding(12).allowsHitTesting(false) }
-            .overlay(alignment: .bottomTrailing) { PhotoTag(text: T("compare.after")).padding(12).allowsHitTesting(false) }
+            .overlay(alignment: .bottomLeading) { sideTag("compare.before", isShown: split > 0.3) }
+            .overlay(alignment: .bottomTrailing) { sideTag("compare.after", isShown: split < 0.7) }
             .accessibilityElement()
             .accessibilityLabel(T("compare.a11y"))
             .accessibilityValue(Text(Double(split), format: .percent.precision(.fractionLength(0))))
@@ -700,6 +750,11 @@ struct BeforeAfterSlider: View {
                 @unknown default: break
                 }
             }
+    }
+
+    /// Das Schild steht nur da, solange von seiner Seite genug zu sehen ist.
+    private func sideTag(_ key: String, isShown: Bool) -> some View {
+        PhotoTag(text: T(key)).padding(12).opacity(isShown ? 1 : 0).allowsHitTesting(false)
     }
 
     @ViewBuilder
@@ -714,8 +769,11 @@ struct BeforeAfterSlider: View {
     }
 
     private func handle(width: CGFloat, height: CGFloat) -> some View {
-        ZStack {
-            Rectangle().fill(.white).frame(width: 3)
+        // Am Rand bleibt der Griff ganz im Bild und die Linie fällt weg.
+        let middle = min(max(width * split, 30), max(30, width - 30))
+        let isInside = split > 0.005 && split < 0.995
+        return ZStack {
+            Rectangle().fill(.white).frame(width: 3).offset(x: width * split - middle).opacity(isInside ? 1 : 0)
             Image(systemName: "chevron.left.chevron.right")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Style.onYellow)
@@ -724,7 +782,7 @@ struct BeforeAfterSlider: View {
         }
         .frame(width: 60, height: height)
         .contentShape(Rectangle())
-        .offset(x: width * split - 30)
+        .offset(x: middle - 30)
         .highPriorityGesture(
             DragGesture(minimumDistance: 2, coordinateSpace: .named("slider"))
                 .onChanged { value in split = min(1, max(0, value.location.x / width)) }

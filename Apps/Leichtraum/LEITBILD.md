@@ -7,6 +7,11 @@ noch zu tun ist. Darum braucht die App keinen Ring, keinen Balken und keine Proz
 der Stuhl, der Boden. Auf „Heute“ und in „Räume“ sind es gerade Streifen (`band`) mit „Regal, wieder Platz“. Eine geschaffte Zone verblasst, an ihrer Stelle bleibt eine leere Fläche mit Haken und Name. Kennt die KI nur
 Streifen oder Rechtecke, sind es Streifen oder Rechtecke. Leer heißt Erfolg, nie Lücke. Kennt die App die Lage nicht, bleibt das ganze Foto stehen.
 
+Im Plan ist die erste Zone klar, der Rest des Fotos tritt leicht zurück. In „Räume“ sind geschaffte Zonen flache Fächer, sobald nur noch
+eine offen ist; diese ist mit dem Zimmer drumherum zu sehen. Auf „Losgelassen“ steht jedes Ziel, auf „Ich“ stehen geschaffte Zonen als Streifen.
+
+Der Vergleich nach dem Nachher-Foto beginnt mit dem ganzen Nachher; das Vorher zieht man vom linken Rand herein.
+
 Die erste Seite teilt dieselbe Ecke an einer Linie: links vorher, rechts nachher.
 
 **Dinge** sind entlang ihrer Kontur aus demselben Foto gelöst und liegen frei auf der Seite: auf „Losgelassen“ (drei je Reihe), bei „Noch offen“ und im

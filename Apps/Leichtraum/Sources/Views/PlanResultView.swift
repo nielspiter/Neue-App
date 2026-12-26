@@ -90,11 +90,14 @@ struct PlanResultView: View {
         let order = Tally.zoneOrder(zones: plan.zones, tasks: tasks)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageHeader(title: beginText(plan.zones, first?.zone)) { closeButton }
-                // In größter Schrift kommt die Aufgabe vor dem Foto, sonst stünde sie erst nach dem Rollen da.
-                if large, let first { firstTask(first).padding(.horizontal, Style.gutter).padding(.top, 14) }
+                PageHeader(title: beginText(plan.zones, first?.zone), tallest: large ? 44 : 56) { closeButton }
+                // In größter Schrift kommen die Marke 1 im nahen Ausschnitt und die Aufgabe vor dem Foto, sonst stünden sie erst nach dem Rollen da.
+                if large, let first {
+                    startCloseUp(plan, order, first)
+                    firstTask(first).padding(.horizontal, Style.gutter).padding(.top, 14)
+                }
                 ZonePhoto(name: plan.space.name, kind: plan.space.kind, image: image, zones: plan.zones,
-                          gone: space?.goneZones ?? [], gap: 5, numbers: order)
+                          gone: space?.goneZones ?? [], gap: 5, numbers: order, focus: first?.zone)
                     .exampleTag(isDemo)
                     .padding(.top, 14)
                 VStack(alignment: .leading, spacing: 0) {
@@ -118,6 +121,19 @@ struct PlanResultView: View {
             } else {
                 Button(T("after.done")) { onDone(space == nil ? .close : .openSpace) }.buttonStyle(.yellow)
             }
+        }
+    }
+
+    /// Die erste Zone nah, mit ihrer Marke: das Ding, um das es in der Aufgabe geht, sonst die ganze Zone.
+    @ViewBuilder
+    private func startCloseUp(_ plan: DeclutterPlan, _ order: [String], _ task: PlanTask) -> some View {
+        if let zone = plan.zones.first(where: { $0.name == task.zone }), let place = zone.box, let index = order.firstIndex(of: zone.name) {
+            let thing = plan.items.first { $0.zone == zone.name && $0.box != nil }
+            FocusPhoto(image: image, box: thing?.box ?? place, height: 190)
+                .overlay(alignment: .bottomLeading) { ZoneSign(number: index + 1, name: zone.name).padding(12) }
+                .exampleTag(isDemo)
+                .accessibilityHidden(true)
+                .padding(.top, 14)
         }
     }
 

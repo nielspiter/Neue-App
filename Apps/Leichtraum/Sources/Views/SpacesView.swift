@@ -105,7 +105,8 @@ struct SpacesView: View {
             PhotoSlice(image: after).accessibilityHidden(true)
         } else {
             ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.flatZones,
-                      gone: space.goneZones, keepsPlace: true, labelInset: inset, places: space.zones)
+                      gone: space.goneZones, keepsPlace: true, labelInset: inset,
+                      closeUps: space.tileCloseUps, places: space.zones, tidy: space.tidy())
         }
     }
 
@@ -133,12 +134,14 @@ struct SpacesView: View {
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle(T("spaces.open")).padding(.bottom, 4)
                 let shown = showsAll ? all : Array(all.prefix(6))
+                // Der Raum steht nur dabei, wenn die Dinge aus mehreren Räumen kommen.
+                let isMixed = Set(all.map(\.space.persistentModelID)).count > 1
                 ForEach(shown) { entry in
                     if entry.id != shown.first?.id { Hairline() }
                     NavigationLink(value: SpacesRoute.item(entry.space, entry.item.id)) {
                         HStack(spacing: 12) {
                             if !typeSize.isAccessibilitySize { ItemPicture(item: entry.item, space: entry.space, side: 48, isFree: isFree) }
-                            ItemLine(item: entry.item, spaceName: entry.space.name)
+                            ItemLine(item: entry.item, spaceName: isMixed ? entry.space.name : nil)
                         }
                         .contentShape(Rectangle())
                     }

@@ -393,6 +393,10 @@ final class LeichtraumTests: XCTestCase {
         let tile = CGSize(width: 200, height: 244)
         XCTAssertEqual(TileFill.width(ratio: 1.22, tile: tile), 200, accuracy: 0.01)
         XCTAssertEqual(TileFill.width(ratio: 1, tile: tile), 244, accuracy: 0.01)
+        // Flache Fächer lassen dem Foto mindestens drei Fünftel.
+        XCTAssertEqual(TileFill.shelf(tile: 480, done: 2), 44, accuracy: 0.01)
+        XCTAssertEqual(TileFill.shelf(tile: 244, done: 4), 24.4, accuracy: 0.01)
+        XCTAssertEqual(TileFill.shelf(tile: 244, done: 0), 0)
     }
 
     func testLimitIsSpokenAsChosen() {
