@@ -125,25 +125,17 @@ struct SaldoPaywall: View {
         VStack(alignment: .leading, spacing: 0) {
             if proposed > 0, let report = store.report {
                 let free = min(proposed, store.freeLeft)
-                let pictures = Self.leaving(report)
+                let pictures = Array(FieldArea.all(report).flatMap { $0.items.prefix(2) }.prefix(3))
                 HStack(spacing: SpaceLayout.gap) {
-                    ForEach(pictures.indices, id: \.self) { Tile(item: pictures[$0]).frame(maxWidth: .infinity).frame(height: LStyle.fitted(56, least: 44)).verdict(.goes, size: 22) }
+                    ForEach(pictures.indices, id: \.self) { Tile(item: pictures[$0]).frame(maxWidth: .infinity).frame(height: LStyle.fitted(64, least: 48)) }
                 }
                 .padding(.bottom, 6)
                 LineRow(title: T("pay.now"), value: T("pay.now.count", free, proposed), strongValue: true, minHeight: 34)
-                // Ein Strich je Bild, das weg kann: rot geht jetzt gratis, kurz und grau ist der Rest.
-                StrokeBar(sections: [FreeStrokes.marks(gone: free, open: proposed - free)], height: 16, rows: 1)
-                    .padding(.top, 2).padding(.bottom, 10)
+                // Ein Kontingent, darum ein Balken und kein Strichband.
+                ShareBar(fraction: Double(free) / Double(proposed)).padding(.top, 2).padding(.bottom, 10)
             }
             Hint(T("kern.paywall.free"))
         }
-    }
-
-    /// Je Bereich ein Bild, das wirklich weg kann, nie das beste, das bleibt.
-    private static func leaving(_ report: LibraryReport) -> [LibItem] {
-        let areas = StartView.rows(report)
-        let found = areas.compactMap { area in NextPicture.parts(area, report).first { $0.sign == .goes }?.item }
-        return Array(found.prefix(3))
     }
 
     private func plan(_ offer: PaywallOffer, on: Bool) -> some View {

@@ -35,18 +35,12 @@ struct LPage<Content: View>: View {
 
     private static var space: String { "page" }
 
-    /// Unter einem festen Kopf höher als eine Zeile der größten Schrift: So steht dort nie eine halbe Zeile.
-    private var fadeHeight: CGFloat {
-        guard typeSize.isAccessibilitySize else { return 28 }
-        return pinsHead ? 72 : 52
-    }
-
     /// Unter der Statusleiste läuft Gerolltes weich aus, statt mitten in einer Zeile abgeschnitten zu sein.
     private var topFade: some View {
         let stops = [Gradient.Stop(color: LStyle.bg, location: 0), Gradient.Stop(color: LStyle.bg, location: 0.45),
                      Gradient.Stop(color: LStyle.bg.opacity(0), location: 1)]
         return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
-            .frame(height: fadeHeight)
+            .frame(height: typeSize.isAccessibilitySize ? 52 : 28)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -74,7 +68,10 @@ struct LPage<Content: View>: View {
             .background { HeightReader { viewHeight = $0 } }
             // Beim Rollen steht nie Text hinter Uhr und Kamera.
             .overlay(alignment: .top) { Color.clear.frame(height: 1).background(LStyle.bg, ignoresSafeAreaEdges: .top) }
-            .overlay(alignment: .top) { if isScrolled { topFade } }
+            .overlay(alignment: .top) {
+                // Unter festem Kopf trennt eine Linie, wie über dem Fuß; ein Verlauf ließe dort halbe Zeilen stehen.
+                if isScrolled { if pinsHead { ThinRule() } else { topFade } }
+            }
             if !rollsFoot, let foot {
                 foot
                     .padding(.horizontal, LStyle.gutter)

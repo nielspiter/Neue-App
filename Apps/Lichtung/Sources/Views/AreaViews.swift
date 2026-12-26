@@ -96,10 +96,11 @@ struct VideosView: View {
     private func row(_ video: LibItem) -> some View {
         let on = selected.contains(video.id)
         return HStack(spacing: 14) {
-            Tile(item: video).frame(width: 104, height: 104).overlay { PlayMark(size: 26) }.verdict(on ? .goes : .open)
+            Tile(item: video).frame(width: 104, height: 104).overlay { PlayMark(size: 26) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(VideoText.title(video)).lFont(.strong).foregroundStyle(LStyle.fg)
                 Text(Fmt.size(video)).lFont(.body).foregroundStyle(LStyle.mute)
+                Sign(kind: on ? .goes : .open).padding(.top, 4)
             }
             Spacer(minLength: 0)
         }

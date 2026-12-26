@@ -27,7 +27,7 @@ struct ExpiredView: View {
                 StrokeBar(marks: (sure + check).map { selected.contains($0.id) ? .goes : .open }).padding(.top, 10)
                 StrokeLegend(parts: legend(chosen.count, of: shots.count), role: .small, size: 20).padding(.top, 6)
                 if !sure.isEmpty {
-                    SectionHead(title: T("expired.sureHead"), value: Fmt.size(sure.map(\.item))).padding(.top, 10)
+                    SectionHead(title: T("expired.sureHead"), value: Fmt.size(sure.map(\.item))).padding(.top, 16)
                     grid(sure).padding(.top, 10)
                 }
                 if !check.isEmpty {
@@ -88,10 +88,11 @@ struct ExpiredView: View {
     private func row(_ shot: ExpiredShot) -> some View {
         HStack(alignment: .top, spacing: 16) {
             Tile(item: shot.item, radius: 10, whole: true).frame(width: 104, height: 104 / PhotoCrop.ticket)
-                .verdict(sign(shot))
             VStack(alignment: .leading, spacing: 2) {
                 Text(shot.kind.title).lFont(.strong).foregroundStyle(LStyle.fg)
                 Text(shot.shortReason).lFont(.body).foregroundStyle(LStyle.mute)
+                // Neben dem Ticket: In dieser Größe läge das Zeichen über Ziel und Titel.
+                Sign(kind: sign(shot), size: 26).padding(.top, 4)
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

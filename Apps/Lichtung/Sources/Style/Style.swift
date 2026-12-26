@@ -348,7 +348,7 @@ struct ShareBar: View {
     }
 }
 
-/// Markenzeichen: das Strichband. Ein Strich ist ein Bild (`PassMark`), auch dort, wo es um die Gratis-Bilder geht; Fortschritt zeigt `ShareBar`. Wie sich Speicherplatz
+/// Markenzeichen: das Strichband. Ein Strich ist ein Bild (`PassMark`), nie ein Kontingent; dafür gibt es `ShareBar`. Wie sich Speicherplatz
 /// verteilt, zeigt `SpaceBand`.
 /// Mehrere Abschnitte = mehrere Bereiche.
 struct StrokeBar: View {
