@@ -13,6 +13,8 @@ struct EntryPadView: View {
     @State private var note = ""
     /// Notiz statt Kurve, mit Buchstaben-Tastatur.
     @State private var writesNote = false
+    /// Die Tastatur der Notiz geht gerade auf: Verliert das Feld sie dabei noch einmal, bleibt die Zeile offen.
+    @State private var opensNote = false
     @State private var date = MRClock.now
     @State private var pickingDate = false
     /// Kategorie ohne Betrag angetippt: Der Hinweis steht kurz in Rot.
@@ -71,7 +73,7 @@ struct EntryPadView: View {
         .sheet(isPresented: $pickingDate) {
             DayPicker(title: T("pad.date"), date: $date, through: store.today)
         }
-        .onChange(of: noteFocused) { _, focused in if !focused { writesNote = false } }
+        .onChange(of: noteFocused) { _, focused in if !focused && !opensNote { writesNote = false } }
     }
 
     #if DEBUG
@@ -221,6 +223,7 @@ struct EntryPadView: View {
                     .multilineTextAlignment(large ? .leading : .trailing)
                     .focused($noteFocused)
                     .submitLabel(.done)
+                    .onSubmit { writesNote = false }
                     .task { await openNoteKeyboard() }
                     .frame(maxWidth: large ? CGFloat.infinity : MRGrid.inner * 0.66)
                     .frame(height: MRType.text.metrics(typeSize).line)
@@ -232,12 +235,14 @@ struct EntryPadView: View {
     }
 
     /// Erst wenn die Zifferntastatur weg ist und die Zeile steht: Vorher blieb die Tastatur aus (N3). Hat das Feld sie dann noch nicht,
-    /// wird einmal nachgefasst.
+    /// wird nachgefasst; bleibt sie ganz aus, steht die Zeile weiter da und ein Tipp holt sie.
     private func openNoteKeyboard() async {
-        for _ in 0..<2 where !noteFocused {
+        opensNote = true
+        defer { opensNote = false }
+        for _ in 0..<3 {
             await MRKeyboard.settle()
-            if Task.isCancelled { return }
-            noteFocused = true
+            if Task.isCancelled || !writesNote { return }
+            if !noteFocused { noteFocused = true }
         }
     }
 
