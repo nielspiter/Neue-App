@@ -126,7 +126,7 @@
 "demo.job" = "Kok";
 "demo.msg.1" = "Bij de oude camera’s? Ik draag een groene muts.";
 "demo.msg.2" = "Prima! Ik ben er vanaf 10:50.";
-"demo.plan" = "Wandeling in het park";
+"demo.plan" = "Wandelen langs het Donaukanal";
 "demo.reason.group" = "Groepsfoto, niet duidelijk wie bedoeld is.";
 "demo.reason.same" = "Gezichtsvorm, ogen en haarlijn komen overeen.";
 "duration.hours" = "%d uur";
@@ -287,6 +287,7 @@
 "person.nina.2" = "Ik houd van duidelijke taal en warme kastanjes.";
 "person.nina.3" = "Ik zoek iets serieus.";
 "person.nina.job" = "Juriste";
+"person.more" = "Meer over %@";
 "person.open.a11y" = "Profiel van %@ bekijken";
 "person.paula.1" = "Ik vlieger op het Tempelhofer Feld.";
 "person.paula.2" = "Ik lees krimi’s en los ze nooit op.";
@@ -319,7 +320,6 @@
 "plans.count.one" = "%d plan";
 "plans.count.other" = "%d plannen";
 "plus.active" = "Plus is actief";
-"plus.advice.free" = "kijkt naar licht en scherpte, één keer per maand gratis";
 "plus.advice.title" = "Fotoadvies zo vaak je wilt";
 "plus.b.applications" = "verzoeken per week";
 "plus.b.plans" = "eigen plannen tegelijk";
@@ -329,6 +329,7 @@
 "plus.fine.year" = "Wordt jaarlijks verlengd, altijd opzegbaar bij Apple.";
 "plus.free" = "%d daarvan gratis";
 "plus.free.month" = "kijkt naar licht en scherpte, 1 gratis per maand";
+"plus.gains.free" = "Gratis: één plan en één keer per maand fotoadvies over licht en scherpte";
 "plus.goOn" = "Gratis verdergaan";
 "plus.headline" = "Vaker eropuit met Plus";
 "plus.later" = "komt later";
@@ -337,7 +338,6 @@
 "plus.month" = "Eén maand";
 "plus.perMonth" = "%@ per maand";
 "plus.perYear" = "%@ per jaar";
-"plus.plans.free" = "één daarvan is gratis";
 "plus.plans.title" = "Drie eigen plannen tegelijk";
 "plus.preview.title" = "Vijf verzoeken per week in plaats van twee.";
 "plus.strip.free" = "%d gratis";
@@ -496,7 +496,7 @@
 "verify.title" = "Echtheid checken";
 "week.empty.body" = "Stel zelf een afspraak voor: wat, wanneer, welke wijk.";
 "week.empty.title" = "Nu geen plannen in %@";
-"week.join" = "Mag ik mee?";
+"week.join" = "Plan bekijken";
 "week.mine.none" = "Nog geen verzoek";
 "week.samples" = "Voorbeelden, geen echte personen";
 "week.samples.hint" = "Legt de twee cirkels en de voorbeelden uit";

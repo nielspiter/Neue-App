@@ -661,19 +661,33 @@ extension View {
     }
 
     /// Für Seiten ohne Titelleiste: Beim Blättern läuft der Inhalt nicht unter Uhr und Batterie durch.
-    func clearStatusBar() -> some View {
+    /// `soft`: Was dort hinausläuft, endet weich statt an einer harten Kante.
+    func clearStatusBar(soft: Bool = false) -> some View {
         overlay(alignment: .top) {
+            SoftEdge(edge: .top).frame(height: 24).opacity(soft ? 1 : 0)
+        }
+        .overlay(alignment: .top) {
             Color.clear.frame(height: 1).background(Palette.paper, ignoresSafeAreaEdges: .top)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
     }
 
-    /// Seiten bei sehr großer Schrift ohne festen Fuß: Der Text endet an einer Linie über dem Balken am unteren Rand, nie darunter.
+    /// Seiten bei sehr großer Schrift ohne festen Fuß: Der Text läuft bis an den unteren Rand und blendet dort weich aus. Keine Linie, kein
+    /// leerer Streifen. Am Ende der Seite steht die letzte Zeile über dem Verlauf (24 Punkt Luft).
     func clearHomeBar(_ on: Bool) -> some View {
         overlay(alignment: .bottom) {
             if on {
-                Hair().background(Palette.paper, ignoresSafeAreaEdges: .bottom).allowsHitTesting(false)
+                GeometryReader { geo in
+                    // Nur der Balken am unteren Rand zählt, nicht eine offene Tastatur.
+                    let bar = min(geo.safeAreaInsets.bottom, 40)
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        SoftEdge(edge: .bottom).frame(height: 24 + bar)
+                    }
+                    .ignoresSafeArea(.container, edges: .bottom)
+                }
+                .allowsHitTesting(false)
             }
         }
     }
@@ -693,6 +707,18 @@ extension View {
 
     func paywallCover(_ isPresented: Binding<Bool>) -> some View {
         modifier(PaywallCover(isPresented: isPresented))
+    }
+}
+
+/// Weicher Übergang zum Seitengrund am oberen oder unteren Rand.
+struct SoftEdge: View {
+    let edge: VerticalEdge
+
+    var body: some View {
+        LinearGradient(colors: [Palette.paper, Palette.paper.opacity(0)],
+                       startPoint: edge == .top ? .top : .bottom, endPoint: edge == .top ? .bottom : .top)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -774,7 +800,8 @@ private final class SwipeBackGate: NSObject, UIGestureRecognizerDelegate {
 /// läuft und nie halb ausgeblendet wirkt. Bei sehr großer Schrift gibt es ihn nicht: Dann steht derselbe Inhalt am
 /// Ende der Seite und rollt mit.
 struct BottomArea<Content: View>: View {
-    /// Ohne Linie, wenn darüber nichts wegrollt (Seite mit Bild, die ganz auf den Bildschirm passt).
+    /// Ohne Linie, wenn darüber nichts wegrollt (Seite mit Bild, die ganz auf den Bildschirm passt) oder der Text dort weich endet
+    /// (Plan-Seite).
     var line = true
     @ViewBuilder var content: Content
 

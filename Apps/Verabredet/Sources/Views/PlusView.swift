@@ -326,8 +326,8 @@ struct PlusView: View {
     }
 }
 
-/// Plus, solange nichts verkauft wird: fünf Orte mit einem angefragten Platz zeigen, worum es geht. Zwei davon sind gratis, drei kämen
-/// dazu. Darunter die zwei anderen Vorteile, dann offen: noch nicht zu kaufen, und was geplant ist. Der eine Knopf führt zurück.
+/// Plus, solange nichts verkauft wird: fünf Orte mit einem Platz zeigen, worum es geht. Zwei davon sind gratis, drei kämen
+/// dazu (gestrichelt). Darunter die zwei anderen Vorteile, dann offen: noch nicht zu kaufen, und was geplant ist. Der eine Knopf führt zurück.
 struct PlusPreview<Links: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let offers: [PlusOffer]
@@ -356,8 +356,7 @@ struct PlusPreview<Links: View>: View {
             } else {
                 strips.padding(.top, 14)
             }
-            gain(T("plus.plans.title"), T("plus.plans.free")).padding(.top, big ? 26 : 16)
-            gain(T("plus.advice.title"), T("plus.advice.free")).padding(.top, big ? 22 : 11)
+            gains.padding(.top, big ? 26 : 16)
             if !big { planned.padding(.top, 16) }
         } foot: {
             if !big { goOn }
@@ -375,7 +374,7 @@ struct PlusPreview<Links: View>: View {
         func across(_ count: Int) -> CGFloat { width * CGFloat(count) + Self.gap * CGFloat(max(0, count - 1)) }
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: Self.gap) {
-                ForEach(0..<shown, id: \.self) { strip(Self.places[$0], width: width) }
+                ForEach(0..<shown, id: \.self) { strip(Self.places[$0], width: width, isFree: $0 < free) }
             }
             .accessibilityHidden(true)
             HStack(alignment: .top, spacing: Self.gap) {
@@ -385,13 +384,14 @@ struct PlusPreview<Links: View>: View {
         }
     }
 
-    private func strip(_ place: (motif: PlaceMotif, light: DayLight), width: CGFloat) -> some View {
+    /// Gratis ist der Platz angefragt, mit Plus käme er dazu: noch gestrichelt.
+    private func strip(_ place: (motif: PlaceMotif, light: DayLight), width: CGFloat, isFree: Bool) -> some View {
         PlaceScene(motif: place.motif, light: place.light, crop: .strip)
             .frame(width: width, height: 120)
             .clipShape(RoundedRectangle(cornerRadius: Palette.smallPictureRadius, style: .continuous))
             .padding(.bottom, 22)
             .overlay(alignment: .bottom) {
-                SeatCircle(seat: .me, state: .applied, size: 44, wordy: false)
+                SeatCircle(seat: .me, state: isFree ? .applied : .free, size: 44, wordy: false)
                     .background { Circle().fill(Palette.paper).padding(-3) }
             }
     }
@@ -404,10 +404,12 @@ struct PlusPreview<Links: View>: View {
         .frame(width: width, alignment: .leading)
     }
 
-    private func gain(_ title: String, _ free: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Txt(title, .body, weight: .semibold)
-            Txt(free, .note, Palette.sub)
+    /// Die zwei anderen Vorteile, darunter in einer Zeile, was davon gratis ist.
+    private var gains: some View {
+        VStack(alignment: .leading, spacing: big ? 12 : 4) {
+            Txt(T("plus.plans.title"), .body, weight: .semibold)
+            Txt(T("plus.advice.title"), .body, weight: .semibold)
+            Txt(T("plus.gains.free"), .note, Palette.sub)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

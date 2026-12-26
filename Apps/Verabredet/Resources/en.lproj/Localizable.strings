@@ -126,7 +126,7 @@
 "demo.job" = "Chef";
 "demo.msg.1" = "By the old cameras? I’ll be wearing a green hat.";
 "demo.msg.2" = "Perfect! I’ll be there from 10:50.";
-"demo.plan" = "Walk in the park";
+"demo.plan" = "Walk along the Donaukanal";
 "demo.reason.group" = "Group photo, not clear who is meant.";
 "demo.reason.same" = "Face shape, eyes and hairline match.";
 "duration.hours" = "%d h";
@@ -287,6 +287,7 @@
 "person.nina.2" = "I like clear words and warm chestnuts.";
 "person.nina.3" = "I’m looking for something serious.";
 "person.nina.job" = "Lawyer";
+"person.more" = "More about %@";
 "person.open.a11y" = "See %@’s profile";
 "person.paula.1" = "I fly kites on Tempelhofer Feld.";
 "person.paula.2" = "I read crime novels and never solve them.";
@@ -319,7 +320,6 @@
 "plans.count.one" = "%d plan";
 "plans.count.other" = "%d plans";
 "plus.active" = "Plus is active";
-"plus.advice.free" = "checks light and sharpness, free once a month";
 "plus.advice.title" = "Photo advice as often as you like";
 "plus.b.applications" = "requests per week";
 "plus.b.plans" = "plans of your own at once";
@@ -329,6 +329,7 @@
 "plus.fine.year" = "Renews yearly, cancel any time with Apple.";
 "plus.free" = "%d of them free";
 "plus.free.month" = "checks light and sharpness, 1 a month free";
+"plus.gains.free" = "Free: one plan, and photo advice on light and sharpness once a month";
 "plus.goOn" = "Carry on for free";
 "plus.headline" = "Out more often with Plus";
 "plus.later" = "coming later";
@@ -337,7 +338,6 @@
 "plus.month" = "One month";
 "plus.perMonth" = "%@ a month";
 "plus.perYear" = "%@ a year";
-"plus.plans.free" = "one of them is free";
 "plus.plans.title" = "Three plans of your own at once";
 "plus.preview.title" = "Five requests a week instead of two.";
 "plus.strip.free" = "%d free";
@@ -496,7 +496,7 @@
 "verify.title" = "Check authenticity";
 "week.empty.body" = "Propose a meeting yourself: what, when, which district.";
 "week.empty.title" = "No plans in %@ right now";
-"week.join" = "Ask to join";
+"week.join" = "See plan";
 "week.mine.none" = "No request yet";
 "week.samples" = "Samples, not real people";
 "week.samples.hint" = "Explains the two circles and the samples";

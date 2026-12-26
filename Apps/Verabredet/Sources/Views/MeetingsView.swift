@@ -175,19 +175,26 @@ struct MeetingDetail: View {
                    state: meeting.status == .agreed ? .agreed : .closed, height: 186, time: meeting.start.timeText, onPicture: true)
             .padding(.top, 6)
         Txt(parts.title, .plan).padding(.top, 14).accessibilityAddTraits(.isHeader)
-        if let rest = parts.rest { Txt(rest, .note, Palette.sub).padding(.top, 1) }
         if let plan {
             if typeSize.isAccessibilitySize {
+                if let rest = parts.rest { Txt(rest, .note, Palette.sub).padding(.top, 1) }
                 Txt(plan.district, .note, Palette.sub).padding(.top, 6)
                 Txt(Durations.text(plan.durationMinutes), .note, Palette.sub).padding(.top, 2)
             } else {
-                PairLine(first: plan.district, second: Durations.text(plan.durationMinutes)).padding(.top, 1)
+                whereLine(plan, rest: parts.rest).padding(.top, 1)
             }
         }
         if meeting.status == .cancelled || meeting.start <= nav.now {
             Txt(MeetingText.status(meeting, now: nav.now), .note, weight: .semibold).padding(.top, 6)
         }
         if partner?.isSample == true { Txt(T("sample.meeting"), .foot, Palette.sub).padding(.top, 4) }
+    }
+
+    /// Was danach kommt, Ort und Dauer in einer Zeile: „danach Melange · Wieden, 2 Std.“
+    private func whereLine(_ plan: DatePlan, rest: String?) -> some View {
+        let length = Durations.text(plan.durationMinutes)
+        guard let rest else { return PairLine(first: plan.district, second: length) }
+        return PairLine(first: rest, second: plan.district + ", " + length)
     }
 
     /// Die letzte Nachricht in Ruhe zum Lesen. Ein Tipp öffnet wie der Knopf darunter das ganze Gespräch.

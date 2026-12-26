@@ -126,7 +126,7 @@
 "demo.job" = "Cocinero";
 "demo.msg.1" = "¿Junto a las cámaras antiguas? Llevaré un gorro verde.";
 "demo.msg.2" = "¡Perfecto! Estaré allí desde las 10:50.";
-"demo.plan" = "Paseo por el parque";
+"demo.plan" = "Paseo por el Donaukanal";
 "demo.reason.group" = "Foto de grupo, no está claro quién es.";
 "demo.reason.same" = "Coinciden la forma de la cara, los ojos y el nacimiento del pelo.";
 "duration.hours" = "%d h";
@@ -287,6 +287,7 @@
 "person.nina.2" = "Me gustan las palabras claras y las castañas calientes.";
 "person.nina.3" = "Busco algo serio.";
 "person.nina.job" = "Jurista";
+"person.more" = "Más sobre %@";
 "person.open.a11y" = "Ver el perfil de %@";
 "person.paula.1" = "Vuelo cometas en el Tempelhofer Feld.";
 "person.paula.2" = "Leo novelas policíacas y nunca las resuelvo.";
@@ -319,7 +320,6 @@
 "plans.count.one" = "%d plan";
 "plans.count.other" = "%d planes";
 "plus.active" = "Plus está activo";
-"plus.advice.free" = "revisa luz y nitidez, gratis una vez al mes";
 "plus.advice.title" = "Consejo de fotos siempre que quieras";
 "plus.b.applications" = "solicitudes por semana";
 "plus.b.plans" = "planes propios a la vez";
@@ -329,6 +329,7 @@
 "plus.fine.year" = "Se renueva cada año, cancela cuando quieras con Apple.";
 "plus.free" = "%d gratis";
 "plus.free.month" = "revisa luz y nitidez, 1 gratis al mes";
+"plus.gains.free" = "Gratis: un plan y, una vez al mes, consejo de fotos sobre luz y nitidez";
 "plus.goOn" = "Seguir gratis";
 "plus.headline" = "Sal más a menudo con Plus";
 "plus.later" = "más adelante";
@@ -337,7 +338,6 @@
 "plus.month" = "Un mes";
 "plus.perMonth" = "%@ al mes";
 "plus.perYear" = "%@ al año";
-"plus.plans.free" = "uno de ellos es gratis";
 "plus.plans.title" = "Tres planes propios a la vez";
 "plus.preview.title" = "Cinco solicitudes por semana en vez de dos.";
 "plus.strip.free" = "%d gratis";
@@ -496,7 +496,7 @@
 "verify.title" = "Verificar autenticidad";
 "week.empty.body" = "Propón tú una cita: qué, cuándo, qué barrio.";
 "week.empty.title" = "Ahora no hay planes en %@";
-"week.join" = "Solicitar";
+"week.join" = "Ver plan";
 "week.mine.none" = "Aún sin solicitudes";
 "week.samples" = "Ejemplos, no son personas reales";
 "week.samples.hint" = "Explica los dos círculos y los ejemplos";

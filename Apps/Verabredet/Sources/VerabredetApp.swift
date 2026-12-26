@@ -99,8 +99,6 @@ final class AppNav {
     var showCircles = false
     /// Offener Plan der Woche.
     var weekPath: [UUID] = []
-    /// „Anfragen“ in der Woche: Der Plan öffnet sich gleich mit dem Cursor im Satzfeld.
-    var focusSentence = false
     /// Gerade zugesagt: Die zwei Kreise rücken einmal groß zusammen (`AgreedView`).
     struct Agreed: Identifiable, Equatable { let id: UUID }
     var agreed: Agreed?
@@ -138,7 +136,6 @@ final class AppNav {
         meetPath = []
         agreed = nil
         shownMeeting = nil
-        focusSentence = false
         showSettings = false
         showFilter = false
         showPropose = false
@@ -166,8 +163,7 @@ final class AppNav {
     }
 
     /// Plan der Woche öffnen, von jedem Reiter aus.
-    func open(planID: UUID, writing: Bool = false) {
-        focusSentence = writing
+    func open(planID: UUID) {
         tab = .plans
         weekPath = [planID]
     }

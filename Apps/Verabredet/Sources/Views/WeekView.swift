@@ -10,6 +10,10 @@ struct WeekView: View {
     /// Gemessene Unterkanten der Pläne und die sichtbare Höhe, siehe `stretch`.
     @State private var edges: [RowEdge] = []
     @State private var viewport: CGFloat = 0
+    /// Weggerollt: Was oben hinausläuft, endet weich unter der Uhr.
+    @State private var scrolled = false
+
+    private static let scrollSpace = "weekScroll"
 
     /// Höhe des ersten Bilds ohne Anpassung.
     private static let picture: CGFloat = 168
@@ -50,7 +54,14 @@ struct WeekView: View {
                     .padding(.bottom, 24)
                     .coordinateSpace(name: RowEdge.space)
                     .onPreferenceChange(RowEdges.self) { edges = $0 }
+                    .background {
+                        GeometryReader { geo in
+                            let away = geo.frame(in: .named(Self.scrollSpace)).minY < -8
+                            Color.clear.onChange(of: away, initial: true) { _, new in scrolled = new }
+                        }
+                    }
                 }
+                .coordinateSpace(name: Self.scrollSpace)
                 .scrollForScreenshots()
                 .background {
                     GeometryReader { geo in
@@ -58,7 +69,7 @@ struct WeekView: View {
                     }
                 }
             }
-            .clearStatusBar()
+            .clearStatusBar(soft: scrolled)
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in PlanDetailView(planID: id) }
@@ -163,9 +174,9 @@ private struct WeekHeader: View {
 
 // MARK: Tagesleiste
 
-/// Montag bis Sonntag, heute auf zarter Fläche, je Plan ein kleiner Kreis in seinem Stand; mein eigener Plan ist die kleine Person. Ein
-/// Tipp springt zum ersten Plan des Tages. Stehen schon Pläne in der nächsten Woche, wischt man seitlich weiter. Bei sehr großer Schrift
-/// eine Reihe von Tagen ohne Zeichen.
+/// Montag bis Sonntag, heute auf zarter Fläche. Je Plan ein Zeichen wie in der Liste darunter: ein kleines Gesicht, wenn zugesagt ist,
+/// sonst der Platz in seinem Stand (gestrichelt = frei). Ein Tipp springt zum ersten Plan des Tages. Stehen schon Pläne in der nächsten
+/// Woche, wischt man seitlich weiter. Bei sehr großer Schrift eine Reihe von Tagen ohne Zeichen.
 struct DayBar: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
@@ -198,7 +209,7 @@ struct DayBar: View {
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.paging)
-                .frame(height: all.isEmpty ? 56 : 75)
+                .frame(height: all.isEmpty ? 56 : 77)
             } else if let week = weeks.first {
                 row(week)
             }
@@ -225,7 +236,7 @@ struct DayBar: View {
                 Txt(day.weekdayShort, .foot, today ? Palette.ink : Palette.sub)
                 Txt(day.dayPlain, .day, isPast(day) ? Palette.sub : Palette.ink, weight: today ? .semibold : .regular)
                     .padding(.bottom, 5)
-                if !all.isEmpty { marks(here).frame(height: 16) }
+                if !all.isEmpty { marks(here).frame(height: 18) }
             }
             .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.vertical, 7)
@@ -267,17 +278,29 @@ struct DayBar: View {
     private func marks(_ here: [DatePlan]) -> some View {
         let sorted = here.filter { dating.isMine($0) } + here.filter { !dating.isMine($0) }
         let shown = DayStrip.shown(sorted.count)
-        return HStack(spacing: 1.5) {
-            ForEach(sorted.prefix(shown.circles)) { plan in
-                if dating.isMine(plan) {
-                    Image(systemName: "person").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.accent)
-                } else {
-                    StateMark(state: dating.state(of: plan, now: nav.now))
-                }
-            }
+        let circles = Array(sorted.prefix(shown.circles))
+        let faces = circles.filter { companion($0) != nil }.count
+        // Mehrere Gesichter an einem Tag überlappen etwas, sonst passen drei nicht in die Spalte.
+        return HStack(spacing: faces > 1 ? -3 : 1.5) {
+            ForEach(circles) { mark($0) }
             if shown.more > 0 {
                 Text(verbatim: "+\(shown.more)").font(Typo.inter(11, .semibold)).foregroundStyle(Palette.sub).fixedSize()
             }
+        }
+    }
+
+    /// Mit wem ein Plan zugesagt ist.
+    private func companion(_ plan: DatePlan) -> Person? {
+        guard dating.state(of: plan, now: nav.now) == .agreed else { return nil }
+        return dating.meeting(for: plan.id).flatMap { dating.person($0.partnerID) }
+    }
+
+    @ViewBuilder
+    private func mark(_ plan: DatePlan) -> some View {
+        if let person = companion(plan) {
+            Portrait(person: person, size: 18)
+        } else {
+            StateMark(state: dating.state(of: plan, now: nav.now))
         }
     }
 
@@ -375,7 +398,7 @@ struct LeadPlan: View {
     private func action(_ state: PlanState) -> some View {
         switch state {
         case .free:
-            Pill(T("week.join"), height: 48) { nav.open(planID: plan.id, writing: true) }
+            Pill(T("week.join"), height: 48) { nav.open(planID: plan.id) }
                 .accessibilityIdentifier("joinButton")
         case .applied:
             Pill(T("week.seeRequest"), .second, height: 48) { nav.open(planID: plan.id) }
@@ -457,8 +480,8 @@ private struct NothingFits: View {
         let count = dating.weekPlans(now: nav.now, cityID: city.id, filtered: false).filter { $0.status == .open }.count
         VStack(alignment: .leading, spacing: 0) {
             if !besideAgreed {
-                DuoCircles(left: .me, right: .nobody, state: .free, size: 96, spoken: false)
-                    .padding(.bottom, 26)
+                DuoCircles(left: .me, right: .nobody, state: .free, size: 72, spoken: false)
+                    .padding(.bottom, 18)
             }
             Txt(T(besideAgreed ? "filter.empty.other" : "filter.empty.title"), besideAgreed ? .heading : .title)
                 .accessibilityAddTraits(.isHeader)
@@ -474,11 +497,12 @@ private struct NothingFits: View {
             }
             .padding(.top, 18)
             Pill(P("filter.showAll", count)) { withAnimation { dating.setFilter(PlanFilter()) } }
-                .padding(.top, 30)
+                .padding(.top, 24)
                 .accessibilityIdentifier("filterReset")
             Pill(T("filter.change"), .second) { nav.showFilter = true }.padding(.top, 10)
         }
-        .padding(.top, besideAgreed ? 22 : 36)
+        // Knapp genug, dass „Filter ändern“ mit Abstand über der Leiste steht.
+        .padding(.top, besideAgreed ? 22 : 28)
     }
 
     /// „30 bis 40 Jahre“, „ab 30 Jahren“

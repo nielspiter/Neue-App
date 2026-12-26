@@ -126,7 +126,7 @@
 "demo.job" = "Cuoco";
 "demo.msg.1" = "Vicino alle vecchie macchine fotografiche? Avrò un berretto verde.";
 "demo.msg.2" = "Perfetto! Sarò lì dalle 10:50.";
-"demo.plan" = "Passeggiata al parco";
+"demo.plan" = "Passeggiata al Donaukanal";
 "demo.reason.group" = "Foto di gruppo, non è chiaro chi sia la persona.";
 "demo.reason.same" = "Forma del viso, occhi e attaccatura dei capelli coincidono.";
 "duration.hours" = "%d h";
@@ -287,6 +287,7 @@
 "person.nina.2" = "Mi piacciono le parole chiare e le caldarroste.";
 "person.nina.3" = "Cerco qualcosa di serio.";
 "person.nina.job" = "Giurista";
+"person.more" = "Di più su %@";
 "person.open.a11y" = "Vedi il profilo di %@";
 "person.paula.1" = "Faccio volare gli aquiloni al Tempelhofer Feld.";
 "person.paula.2" = "Leggo gialli e non li risolvo mai.";
@@ -319,7 +320,6 @@
 "plans.count.one" = "%d piano";
 "plans.count.other" = "%d piani";
 "plus.active" = "Plus è attivo";
-"plus.advice.free" = "controlla luce e nitidezza, gratis una volta al mese";
 "plus.advice.title" = "Consigli sulle foto quando vuoi";
 "plus.b.applications" = "richieste a settimana";
 "plus.b.plans" = "piani tuoi insieme";
@@ -329,6 +329,7 @@
 "plus.fine.year" = "Si rinnova ogni anno, disdici quando vuoi con Apple.";
 "plus.free" = "%d gratis";
 "plus.free.month" = "controlla luce e nitidezza, 1 gratis al mese";
+"plus.gains.free" = "Gratis: un piano e, una volta al mese, consigli su luce e nitidezza delle foto";
 "plus.goOn" = "Continua gratis";
 "plus.headline" = "Esci più spesso con Plus";
 "plus.later" = "più avanti";
@@ -337,7 +338,6 @@
 "plus.month" = "Un mese";
 "plus.perMonth" = "%@ al mese";
 "plus.perYear" = "%@ all’anno";
-"plus.plans.free" = "uno è gratis";
 "plus.plans.title" = "Tre piani tuoi insieme";
 "plus.preview.title" = "Cinque richieste a settimana invece di due.";
 "plus.strip.free" = "%d gratis";
@@ -496,7 +496,7 @@
 "verify.title" = "Verifica autenticità";
 "week.empty.body" = "Proponi tu un incontro: cosa, quando, quale quartiere.";
 "week.empty.title" = "Al momento nessun piano a %@";
-"week.join" = "Chiedi di venire";
+"week.join" = "Vedi il piano";
 "week.mine.none" = "Ancora nessuna richiesta";
 "week.samples" = "Esempi, non sono persone reali";
 "week.samples.hint" = "Spiega i due cerchi e gli esempi";

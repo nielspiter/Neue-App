@@ -14,7 +14,7 @@ struct PlaceScene: View {
     var body: some View {
         GeometryReader { geo in
             let place = crop.placed(motif, in: geo.size)
-            Image(motif.imageName(light.shown(inDark: scheme == .dark), full: full))
+            Image(motif.imageName(light.scene(inDark: scheme == .dark), full: full))
                 .resizable()
                 .frame(width: place.width, height: place.height)
                 .offset(x: place.minX, y: place.minY)
@@ -39,17 +39,12 @@ struct BleedPicture: View {
     var spoken = true
     /// Anteil der Kreise über der Bildunterkante.
     var over: CGFloat = 0.58
-    @Environment(\.colorScheme) private var scheme
-
-    /// Im hellen Aussehen sind Uhr und Batterie schwarz: Hinter ihnen steht abends die Dämmerung statt der Nacht, so reicht jedes Bild
-    /// bis an den oberen Rand.
-    private var sky: DayLight { light == .night && scheme == .light ? .dusk : light }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             ZStack {
-                PlaceScene(motif: motif, light: sky, crop: crop)
-                PlaceScene(motif: motif, light: sky, crop: crop, full: true).opacity(full ? 1 : 0)
+                PlaceScene(motif: motif, light: light, crop: crop)
+                PlaceScene(motif: motif, light: light, crop: crop, full: true).opacity(full ? 1 : 0)
             }
             .frame(height: height)
             DuoCircles(left: left, right: right, state: state, size: circle, spoken: spoken)

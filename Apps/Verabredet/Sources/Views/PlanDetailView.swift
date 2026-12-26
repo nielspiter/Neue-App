@@ -47,15 +47,6 @@ struct PlanDetailView: View {
             ProfileEditView(profile: dating.me, hint: T("edit.needed")) { dating.saveBasics($0) }
         }
         .withdrawDialog($withdrawing)
-        .onAppear {
-            guard nav.focusSentence else { return }
-            nav.focusSentence = false
-            Task { @MainActor in
-                // Erst nach dem Hereinschieben, sonst verschluckt iOS die Tastatur.
-                try? await Task.sleep(nanoseconds: 550_000_000)
-                focused = true
-            }
-        }
     }
 
     private func content(_ plan: DatePlan) -> some View {
@@ -64,6 +55,8 @@ struct PlanDetailView: View {
         let application = mine ? nil : dating.myApplication(for: plan.id)
         let canApply = !mine && application == nil && plan.status == .open && plan.start > nav.now
         let writes = canApply && rulesAccepted && !dating.paused
+        let answers = application.map { $0.status == .accepted || isWaiting($0, plan) } ?? false
+        let hasFoot = !isLarge && (answers || (writes && owner != nil))
         return VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -80,7 +73,7 @@ struct PlanDetailView: View {
                     }
                     .padding(.horizontal, Palette.margin)
                 }
-                .padding(.bottom, 24)
+                .padding(.bottom, 28)
             }
             .coordinateSpace(name: HeadPicture.space)
             .scrollDismissesKeyboard(.interactively)
@@ -88,11 +81,15 @@ struct PlanDetailView: View {
             // Das Bild reicht bis hinter Uhr und Batterie; bei sehr großer Schrift gibt es keins.
             .ignoresSafeArea(.container, edges: isLarge ? [] : .top)
             .modifier(ClearPictureTop())
-            if !isLarge {
+            // Über dem Fuß endet der Text weich, nie mitten in einer Zeile an einer Kante.
+            .overlay(alignment: .bottom) {
+                if hasFoot { SoftEdge(edge: .bottom).frame(height: 28) }
+            }
+            if hasFoot {
                 if writes, let owner {
-                    BottomArea { sendBlock(plan, owner: owner) }
-                } else if let application, application.status == .accepted || isWaiting(application, plan) {
-                    BottomArea { appliedButtons(application, plan: plan, owner: owner) }
+                    BottomArea(line: false) { sendBlock(plan, owner: owner) }
+                } else if let application {
+                    BottomArea(line: false) { appliedButtons(application, plan: plan, owner: owner) }
                 }
             }
         }

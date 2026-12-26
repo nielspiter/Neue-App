@@ -313,6 +313,8 @@ struct ConfirmYes: View {
     let question: Question
     let onYes: () -> Void
     @State private var confirmed = false
+    /// Gemessene Höhe des Inhalts: Das Blatt endet unter dem zweiten Knopf, ohne leere Fläche.
+    @State private var height: CGFloat = 300
 
     var body: some View {
         ScrollView {
@@ -331,17 +333,22 @@ struct ConfirmYes: View {
             .padding(.horizontal, Palette.margin)
             .padding(.top, 34)
             .padding(.bottom, 16)
+            .background {
+                GeometryReader { geo in
+                    Color.clear.onChange(of: geo.size.height, initial: true) { _, new in height = new.rounded(.up) }
+                }
+            }
         }
         .scrollBounceBehavior(.basedOnSize)
         .paperBackground()
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(340)])
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(height)])
         .presentationDragIndicator(.visible)
         // Erst wenn das Blatt zu ist, öffnet sich die Seite der Zusage: Zwei Blätter zugleich zeigt iOS nicht.
         .onDisappear { if confirmed { onYes() } }
     }
 }
 
-/// Eine Anfrage an mich: Porträt (Tipp zeigt die drei Sätze), Name, Beruf, der Satz, Ja oder Nein.
+/// Eine Anfrage an mich: Porträt mit „Mehr über Nina“ (Tipp zeigt die drei Sätze), Name, Beruf und Absicht, der Satz, Ja oder Nein.
 private struct RequestBlock: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -369,12 +376,9 @@ private struct RequestBlock: View {
                 if big {
                     portrait(128)
                 } else {
-                    // So groß wie die Spalte, höchstens 168.
-                    Color.clear.aspectRatio(1, contentMode: .fit)
-                        .overlay { GeometryReader { geo in portrait(geo.size.width) } }
-                        .frame(maxWidth: 168)
+                    portrait(132)
                 }
-                about.padding(.top, 14)
+                about.padding(.top, 10)
                 // In zwei Spalten stehen die Knöpfe auf einer Höhe, auch wenn ein Satz kürzer ist.
                 if !big { Spacer(minLength: 0) }
                 answer.padding(.top, 14)
@@ -385,10 +389,26 @@ private struct RequestBlock: View {
 
     private func portrait(_ size: CGFloat) -> some View {
         Button { onPerson(person) } label: {
-            Portrait(person: person, size: size).contentShape(Circle())
+            VStack(alignment: .leading, spacing: 8) {
+                Portrait(person: person, size: size)
+                more(size)
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("person.open.a11y", person.firstName))
+    }
+
+    /// „Mehr über Nina“ unter dem Porträt: So sieht man, dass sich beides antippen lässt.
+    private func more(_ size: CGFloat) -> some View {
+        let beside = wide && !big
+        let taken = beside ? Typo.screenWidth - size : inset
+        return HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Txt(T("person.more", person.firstName), .note, Palette.accent, weight: .semibold, inset: taken + 16)
+                .multilineTextAlignment(.leading)
+            Image(systemName: "chevron.right").font(.system(size: big ? 20 : 11, weight: .semibold)).foregroundStyle(Palette.accent)
+        }
+        .frame(maxWidth: beside ? size : nil, alignment: .leading)
     }
 
     /// Was neben oder außerhalb der Spalte liegt: So bricht auch bei größerer Schrift kein Wort mitten durch.
@@ -397,7 +417,8 @@ private struct RequestBlock: View {
     private var about: some View {
         VStack(alignment: .leading, spacing: 0) {
             Txt(person.nameAge, .heading, inset: inset)
-            Txt(person.job, .note, Palette.sub, inset: inset)
+            // Beruf und Absicht, wie im Steckbrief.
+            Txt(person.about, .note, Palette.sub, inset: inset)
             Txt(T("quote", application.sentence), inset: inset).padding(.top, 8)
         }
         .accessibilityElement(children: .combine)

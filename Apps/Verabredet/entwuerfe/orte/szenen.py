@@ -67,7 +67,7 @@ def armchair(p,c,x,y,m=1):
 def reading(p):
     s=F([(-20,560),(300,540),(800,552),(1230,536),(1230,1100),(-20,1100)],p['b2'])
     R=random.Random(7)
-    for j,y in enumerate((210,352)):
+    for j,y in enumerate((270,412)):  # tief genug, dass der Zurück-Knopf der Plan-Seite darüber frei steht
         x=40
         while x<430:
             w=R.randint(20,40);h=R.randint(70,112);c=R.choice([p['ac'],p['hot'],p['wh'],p['dk'],p['ln'],None,p['ye']]);t=R.choice([0,0,0,5])

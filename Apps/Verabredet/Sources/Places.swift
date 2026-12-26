@@ -76,6 +76,13 @@ enum DayLight: String, CaseIterable {
 extension DayLight {
     /// Im dunklen Aussehen zeigt jedes Ortsbild die Nachtfassung: Eine helle Szene blendet auf schwarzem Grund.
     func shown(inDark dark: Bool) -> DayLight { dark ? .night : self }
+
+    /// So wird es gezeichnet, überall gleich: Im hellen Aussehen sind Uhr und Batterie schwarz, deshalb steht abends die Dämmerung statt
+    /// der Nacht. Derselbe Plan hat so in der Woche und auf seiner Seite dieselbe Farbe.
+    func scene(inDark dark: Bool) -> DayLight {
+        let light = shown(inDark: dark)
+        return light == .night && !dark ? .dusk : light
+    }
 }
 
 extension PlaceMotif {

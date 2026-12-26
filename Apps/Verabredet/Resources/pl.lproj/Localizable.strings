@@ -126,7 +126,7 @@
 "demo.job" = "Kucharz";
 "demo.msg.1" = "Przy starych aparatach? Będę w zielonej czapce.";
 "demo.msg.2" = "Świetnie! Będę od 10:50.";
-"demo.plan" = "Spacer w parku";
+"demo.plan" = "Spacer nad Donaukanal";
 "demo.reason.group" = "Zdjęcie grupowe, nie wiadomo, o kogo chodzi.";
 "demo.reason.same" = "Kształt twarzy, oczy i linia włosów się zgadzają.";
 "duration.hours" = "%d godz.";
@@ -287,6 +287,7 @@
 "person.nina.2" = "Lubię jasne słowa i ciepłe kasztany.";
 "person.nina.3" = "Szukam czegoś poważnego.";
 "person.nina.job" = "Prawniczka";
+"person.more" = "Więcej: %@";
 "person.open.a11y" = "Zobacz profil: %@";
 "person.paula.1" = "Puszczam latawce na Tempelhofer Feld.";
 "person.paula.2" = "Czytam kryminały i nigdy nie zgaduję sprawcy.";
@@ -319,7 +320,6 @@
 "plans.count.one" = "%d plan";
 "plans.count.other" = "%d planów";
 "plus.active" = "Plus jest aktywny";
-"plus.advice.free" = "ocenia światło i ostrość, raz w miesiącu bezpłatnie";
 "plus.advice.title" = "Rada do zdjęć, kiedy chcesz";
 "plus.b.applications" = "próśb w tygodniu";
 "plus.b.plans" = "własne plany naraz";
@@ -329,6 +329,7 @@
 "plus.fine.year" = "Odnawia się co rok, zrezygnujesz w każdej chwili w Apple.";
 "plus.free" = "w tym bezpłatnie: %d";
 "plus.free.month" = "ocenia światło i ostrość, 1 w miesiącu bezpłatnie";
+"plus.gains.free" = "Bezpłatnie: jeden plan i raz w miesiącu rada do zdjęć o świetle i ostrości";
 "plus.goOn" = "Korzystaj dalej bezpłatnie";
 "plus.headline" = "Częściej wychodź z Plus";
 "plus.later" = "później";
@@ -337,7 +338,6 @@
 "plus.month" = "Miesiąc";
 "plus.perMonth" = "%@ miesięcznie";
 "plus.perYear" = "%@ rocznie";
-"plus.plans.free" = "jeden z nich jest bezpłatny";
 "plus.plans.title" = "Trzy własne plany naraz";
 "plus.preview.title" = "Pięć próśb w tygodniu zamiast dwóch.";
 "plus.strip.free" = "%d gratis";
@@ -496,7 +496,7 @@
 "verify.title" = "Sprawdź autentyczność";
 "week.empty.body" = "Zaproponuj spotkanie: co, kiedy, jaka dzielnica.";
 "week.empty.title" = "Teraz brak planów: %@";
-"week.join" = "Zapytaj";
+"week.join" = "Zobacz plan";
 "week.mine.none" = "Jeszcze brak próśb";
 "week.samples" = "Przykłady, to nie są prawdziwe osoby";
 "week.samples.hint" = "Objaśnia dwa koła i przykłady";
