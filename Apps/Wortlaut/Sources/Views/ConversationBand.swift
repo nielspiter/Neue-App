@@ -6,14 +6,17 @@ import PhotoCore
 struct BandRows: Equatable {
     static let gap: CGFloat = 2
     let voices: [Band.Voice]
-    /// Höhe einer Reihe. Drei Reihen sind flacher, der Streifen bleibt fast gleich hoch.
+    /// Höhe einer Reihe. Drei Reihen sind flacher und alle gleich hoch, der Streifen bleibt fast so hoch wie mit zweien.
     let lane: CGFloat
 
     init(_ band: Band, lane: CGFloat) {
         func speaks(_ voice: Band.Voice) -> Bool { band.rowVoices.contains(voice) || band.spans.contains { $0.voice == voice } }
         voices = !speaks(.third) ? [.first, .me] : speaks(.me) ? [.first, .third, .me] : [.first, .third]
-        self.lane = voices.count > 2 && lane >= 8 ? (lane * 0.66).rounded(.down) : lane
+        self.lane = voices.count > 2 && lane >= 8 ? (lane * 0.7).rounded(.down) : lane
     }
+
+    /// Drei große Reihen liegen dicht: Dort trägt das gehörte Stück nur den Punkt und wächst nicht über die Nachbarn hinaus.
+    var growsMarker: Bool { voices.count < 3 || lane < 13 }
 
     var height: CGFloat { CGFloat(voices.count) * (lane + Self.gap) - Self.gap }
 
@@ -83,7 +86,7 @@ struct ConversationBand: View {
         let lit = hits.isEmpty ? nil : Set(hits.compactMap { layout.piece(at: $0, voice: band.voice(at: $0), in: pieces) })
         let aimed = focus.flatMap { layout.piece(at: $0, voice: band.voice(at: $0), in: pieces) }
         let rects = Self.rects(of: pieces, rows: rows, top: top, width: size.width, least: least)
-        let marker = shownRing.flatMap { Self.marker(at: $0, in: band, layout: layout, pieces: pieces, rects: rects, width: size.width) }
+        let marker = shownRing.flatMap { Self.marker(at: $0, in: band, layout: layout, pieces: pieces, rects: rects, width: size.width, grows: rows.growsMarker) }
         for (index, piece) in pieces.enumerated() where index != marker?.index {
             draw(piece.voice, in: rects[index], isLit: index == aimed ? true : lit.map { $0.contains(index) }, context: context)
             drawTime(of: piece, in: rects[index], layout: layout, context: context)
@@ -129,10 +132,11 @@ struct ConversationBand: View {
         var radius: CGFloat
     }
 
-    static func marker(at time: Double, in band: Band, layout: BandLayout, pieces: [BandLayout.Piece], rects: [CGRect], width: CGFloat) -> Marker? {
+    static func marker(at time: Double, in band: Band, layout: BandLayout, pieces: [BandLayout.Piece], rects: [CGRect], width: CGFloat,
+                       grows: Bool = true) -> Marker? {
         guard let index = layout.piece(at: time, voice: band.voice(at: time), in: pieces), rects.indices.contains(index) else { return nil }
         let own = rects[index]
-        let rect = own.insetBy(dx: 0, dy: -min(4, max(0, ringRadius - own.height / 2)))
+        let rect = !grows ? own : own.insetBy(dx: 0, dy: -min(4, max(0, ringRadius - own.height / 2)))
         let wanted = min(own.height >= 24 ? 6.5 : 4.7, rect.width / 2 - 1.8)
         let radius: CGFloat = wanted >= 1.5 ? wanted : 0
         // Der Punkt und der Faden darunter bleiben ganz im Stück.
@@ -157,7 +161,7 @@ struct ConversationBand: View {
         let isSmall = lane <= smallLane
         let pieces = calm(layout.pieces(of: band), width: width, isSmall: isSmall)
         let rects = rects(of: pieces, rows: rows, top: top(rows, showsFlags: showsFlags, hasRing: true), width: width, least: isSmall ? 4 : 2)
-        return marker(at: time, in: band, layout: layout, pieces: pieces, rects: rects, width: width)
+        return marker(at: time, in: band, layout: layout, pieces: pieces, rects: rects, width: width, grows: rows.growsMarker)
     }
 
     private static func draw(_ marker: Marker, in context: GraphicsContext) {
@@ -210,9 +214,9 @@ struct ConversationBand: View {
     private func drawCuts(_ layout: BandLayout, in context: GraphicsContext, width: CGFloat, middle: CGFloat) {
         let step = width / CGFloat(layout.fields)
         for cut in layout.cuts {
-            let from = CGFloat(cut.lowerBound) * step, to = CGFloat(cut.upperBound) * step - 2
-            context.fill(Path(CGRect(x: from - 1, y: middle - 1.5, width: to - from + 3, height: 3)), with: .color(P.paper))
-            context.stroke(Self.dash(from: from, to: to, y: middle), with: .color(P.muted), style: StrokeStyle(lineWidth: 2, dash: [3, 3]))
+            let from = CGFloat(cut.lowerBound) * step + 1, to = CGFloat(cut.upperBound) * step - 3
+            context.fill(Path(CGRect(x: from - 2, y: middle - 1.5, width: to - from + 5, height: 3)), with: .color(P.paper))
+            context.stroke(Self.dash(from: from, to: to, y: middle), with: .color(P.muted), style: StrokeStyle(lineWidth: 3, dash: [4, 4]))
         }
     }
 

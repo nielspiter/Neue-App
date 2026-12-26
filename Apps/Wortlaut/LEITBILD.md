@@ -106,7 +106,7 @@ Ausführlich in `SOLL.md`.
 **Gebaute Fassung (25.12.2026, weicht vom Soll oben ab):** „Aufnehmen“ steht als breiter Knopf über der Leiste statt in ihrer Mitte.
 Vom Gesprächsstreifen führt ein Faden zu dem Satz, um den es geht. Violett ist nur, was gesprochen wurde; Knöpfe sind dunkel.
 Das Einverständnis wird vor **jeder** Aufnahme gefragt und bleibt im Aufnahmebild stehen. Sprecher vergibt man Absatz für Absatz
-in „Wer spricht?“; einen Vorschlag bei Sprecherwechsel gibt es nicht. Die Zusammenfassung zeigt zuerst Aufgaben zum Abhaken.
+in „Wer spricht?“; aus dem Klang der Stimme gibt es keinen Vorschlag, bei zwei Personen aber den Wechsel „Ab hier abwechselnd“ mit Vorschau. Die Zusammenfassung zeigt zuerst Aufgaben zum Abhaken.
 
 ## 4. Entwurfsseite (Schritt 4)
 

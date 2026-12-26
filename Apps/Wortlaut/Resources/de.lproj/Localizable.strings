@@ -369,3 +369,8 @@
 "speaker.many" = "Mehrere wählen";
 "speaker.between" = "Alle dazwischen wählen";
 "me.export.preview" = "So sieht der geteilte Text aus";
+"speaker.maybe" = "%@?";
+"speaker.toCheck" = "Noch zu prüfen: %d";
+"speaker.guess" = "Vorschlag bis zum Ende, bitte prüfen";
+"speaker.onlyThis" = "Oder nur diesen Absatz";
+"speaker.swap" = "Auch danach tauschen";

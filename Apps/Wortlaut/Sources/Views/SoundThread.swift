@@ -49,16 +49,18 @@ struct ThreadCanvas: View {
     var runsOut = false
     /// Der Faden endet in diesem Kästchen (Mitte seiner linken Kante) statt an der letzten Zeile.
     var box: CGPoint?
+    /// So weit rechts beginnt der Streifen, wenn links davon Namen stehen.
+    var inset: CGFloat = 0
 
     var body: some View {
         Canvas { context, size in
             let rows = BandRows(band, lane: lane)
             let top = ConversationBand.top(rows, showsFlags: showsFlags, hasRing: true)
-            guard let marker = ConversationBand.marker(at: ring, in: band, lane: lane, showsFlags: showsFlags, width: size.width) else { return }
+            guard let marker = ConversationBand.marker(at: ring, in: band, lane: lane, showsFlags: showsFlags, width: size.width - inset) else { return }
             let color = ConversationBand.ringColor(marker.voice)
             // Er beginnt an der Unterkante: Der Punkt darüber bleibt frei.
             // In ein Stück, das zu schmal für den Punkt ist, läuft er ganz hinein: Sonst stünde seine Kante unten über.
-            let start = CGPoint(x: marker.dot.x, y: marker.radius > 0 ? marker.rect.maxY - 1 : min(marker.rect.minY + 1.5, marker.rect.maxY - 1))
+            let start = CGPoint(x: inset + marker.dot.x, y: marker.radius > 0 ? marker.rect.maxY - 1 : min(marker.rect.minY + 1.5, marker.rect.maxY - 1))
             let path = ThreadPath.path(from: start, turn: top + rows.height + depth, to: runsOut ? size.height + 2 : size.height - 4, box: box)
             context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
         }

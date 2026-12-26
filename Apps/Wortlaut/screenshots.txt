@@ -23,6 +23,7 @@ abschrift-anfang -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES
 06-wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker
 wer-spricht-wechsel -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -shotTurns YES
 wer-spricht-griffe -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -shotGrips YES
+wer-spricht-pruefen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -shotCheck YES
 luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoBreak YES -shotTime 298
 04-abschrift-neu-erstellen-franzoesisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotSheet redo -wortlaut.appLanguage fr -wortlaut.language fr-FR
 suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Tabletten

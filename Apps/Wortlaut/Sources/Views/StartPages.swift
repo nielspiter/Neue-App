@@ -46,7 +46,7 @@ struct QuestionsOnThread: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, RecordingTrack.height + 10)
         .padding(.leading, ThreadPath.indent)
-        .background { RecordingTrack(band: Self.band, elapsed: 23, window: 25) }
+        .background { RecordingTrack(band: Self.band, elapsed: 23, window: 23) }
     }
 
     private func question(_ title: String, _ text: String) -> some View {

@@ -90,6 +90,21 @@ enum SpeakerScope: Equatable {
         return result
     }
 
+    /// Wer im Wechsel vorgeschlagen wurde, liegt nach einem ausgelassenen Wechsel durchgehend falsch: vertauscht die beiden Namen nach `id`,
+    /// aber nur an den noch ungeprüften Absätzen `ids`. `nil`, wenn es nicht genau zwei Personen gibt oder dahinter nichts zu tauschen ist.
+    static func swapped(after id: UUID, among ids: Set<UUID>, in segments: [Segment]) -> [Segment]? {
+        let names = Self.names(in: segments)
+        guard names.count == 2, let index = segments.firstIndex(where: { $0.id == id }) else { return nil }
+        var result = segments
+        var hasChanged = false
+        for i in result.indices.dropFirst(index + 1) where ids.contains(result[i].id) {
+            guard let name = result[i].speaker, !name.isEmpty else { continue }
+            result[i].speaker = name == names[0] ? names[1] : names[0]
+            hasChanged = true
+        }
+        return hasChanged ? result : nil
+    }
+
     /// Absätze, über die gewischt wurde. Sind darunter welche ohne Namen, gelten nur diese; vergebene Namen bleiben dann stehen.
     static func touched(from: Double, to: Double, in segments: [Segment]) -> [UUID] {
         let start = min(from, to), end = max(from, to)

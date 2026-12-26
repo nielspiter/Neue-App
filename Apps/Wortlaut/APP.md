@@ -34,7 +34,7 @@ Ton und Text werden von der App nie übertragen.
 - Größte Schrift: Startseite, Abschrift, Zusammenfassung und Bezahlseite wachsen bis zur letzten Stufe mit; `FitText` macht einen
   Text nur so viel kleiner, dass sein längstes Wort in eine Zeile passt. Die übrigen Seiten sind weiter begrenzt.
 - „Wer spricht?“: Textliste (Uhrzeit und Satz). Der gefragte Satz steht groß und dunkel, davor und danach blass; unten den Namen wählen, die Liste rückt
-  weiter. „Mehrere wählen“ setzt Haken am Text, „Alle dazwischen wählen“ füllt auf, „Ab hier abwechselnd“ benennt bei zwei Personen den Rest. Nichts muss
+  weiter. „Mehrere wählen“ setzt Haken am Text, „Alle dazwischen wählen“ füllt auf, „Ab hier abwechselnd“ ist bei zwei Personen der Hauptknopf: Streifen und Liste zeigen den Vorschlag vorher blass, danach tragen ungeprüfte Namen ein Fragezeichen, und nach einer Korrektur vertauscht „Auch danach tauschen“ den Rest. Stimmen erkennt die App nicht (geprüft und verworfen: zu viele Absätze enthalten mehrere Stimmen). Nichts muss
   gezogen werden. „Weiß ich nicht“ lässt einen Absatz offen; Vergebenes ist gesichert. Bei Bedienungshilfen-Größen ein Satz nach dem anderen statt der Liste.
 - Streifen abgestuft: groß über der Abschrift (`HeadStrip`, `Band.lens`: rund sieben Absätze mit Zeiten und Fähnchen, auch in Ruhe), ganz auf der Startseite
   beim neuesten Gespräch, bei „Markiert“ und der Zusammenfassung, feine Linie bei „Wer spricht?“. Listen und Ordner zeigen statt des Streifens den markierten
@@ -61,7 +61,7 @@ Ton und Text werden von der App nie übertragen.
 - Bildschirmfotos: `screenshots.txt`, 01 bis 14 heißen wie die Bilder des Entwurfs „neun“. Beispiele: `-seedDemo YES` (ersetzt immer alles
   Frühere), leer: `-seedEmpty YES`, fester Tag: `-shotDay 2026-12-17`; dazu `-startTab`, `-openFirst`, `-openNumber`, `-shotTime`,
   `-shotTab`, `-shotSheet`, `-shotRecord`, `-shotConsent`, `-shotEnd`,
-  `-shotMiddle`, `-shotPlan monthly` (Bezahlseite), `-shotScrolled`, `-shotAI YES|NO` (Bezahlseite mit oder ohne Zusammenfassung; ohne Angabe entscheidet das Gerät, auch der Simulator), `-shotGrips`, `-shotTurns` („Wer spricht?“), `-demoBreak` (Unterbrechung ohne Ton).
+  `-shotMiddle`, `-shotPlan monthly` (Bezahlseite), `-shotScrolled`, `-shotAI YES|NO` (Bezahlseite mit oder ohne Zusammenfassung; ohne Angabe entscheidet das Gerät, auch der Simulator), `-shotGrips`, `-shotTurns`, `-shotCheck` („Wer spricht?“), `-demoBreak` (Unterbrechung ohne Ton).
 
 ## Offen
 - Live-Aktivität (Pause/Stopp auf dem Sperrbildschirm), Widget, Kurzbefehl für den Action-Button (eigenes Ziel).

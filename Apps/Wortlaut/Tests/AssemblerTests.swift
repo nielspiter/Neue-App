@@ -125,6 +125,25 @@ final class AssemblerTests: XCTestCase {
         XCTAssertNil(SpeakerScope.alternating(from: late[0].id, in: late), "Davor spricht niemand mit Namen")
     }
 
+    // Ein ausgelassener Wechsel verschiebt den Rest: Nach der Korrektur tauschen nur die ungeprüften Absätze dahinter.
+    func testSwappingTheRestAfterACorrection() throws {
+        func list(_ names: [String?]) -> [Segment] {
+            names.enumerated().map { Segment(start: Double($0.offset), end: Double($0.offset) + 1, text: "a", speaker: $0.element) }
+        }
+        // Wirklich gesprochen haben A B B A B A; vorgeschlagen war ab dem dritten A B A B, der dritte ist schon berichtigt.
+        let talk = list(["A", "B", "B", "B", "A", "B"])
+        let open = Set(talk[3...].map(\.id))
+        let swapped = try XCTUnwrap(SpeakerScope.swapped(after: talk[2].id, among: open, in: talk))
+        XCTAssertEqual(swapped.map(\.speaker), ["A", "B", "B", "A", "B", "A"])
+        XCTAssertEqual(SpeakerScope.swapped(after: talk[2].id, among: open, in: swapped), talk, "Zweimal tauschen ist wie nie")
+        XCTAssertEqual(SpeakerScope.swapped(after: talk[2].id, among: [talk[4].id], in: talk)?.map(\.speaker), ["A", "B", "B", "B", "B", "B"],
+                       "Geprüfte Namen bleiben stehen")
+        XCTAssertNil(SpeakerScope.swapped(after: talk[5].id, among: open, in: talk), "Dahinter kommt nichts mehr")
+        XCTAssertNil(SpeakerScope.swapped(after: talk[0].id, among: [], in: talk))
+        let three = list(["A", "B", "C", "A"])
+        XCTAssertNil(SpeakerScope.swapped(after: three[0].id, among: Set(three.map(\.id)), in: three))
+    }
+
     // Wischen über den Streifen: Schon benannte Absätze werden nicht nebenbei überschrieben.
     func testSwipedParagraphs() {
         let segments = [Segment(start: 0, end: 10, text: "a", speaker: "A"), Segment(start: 11, end: 20, text: "b"),

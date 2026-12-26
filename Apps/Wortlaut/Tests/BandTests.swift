@@ -168,6 +168,20 @@ final class BandTests: XCTestCase {
         XCTAssertEqual(lecture.voices, [.first, .third], "Ohne „Ich“ bleibt keine leere Reihe")
         XCTAssertEqual(BandRows(band([(0, 5, .unknown)], duration: 5), lane: 14).height, 30, "Beim Benennen springt nichts")
         XCTAssertEqual(BandRows(band([(0, 5, .first), (5, 9, .me), (9, 12, .third)], duration: 12), lane: 5).height, 19)
+        let large = BandRows(band([(0, 5, .first), (5, 9, .me), (9, 12, .third)], duration: 12), lane: 20)
+        XCTAssertEqual(large.lane, 14, "Über der Abschrift ist Platz für die Zeit im Stück")
+        XCTAssertFalse(large.growsMarker)
+        XCTAssertTrue(two.growsMarker && three.growsMarker)
+    }
+
+    /// Drei große Reihen sind gleich hoch: Auch das gehörte Stück bleibt in seiner.
+    func testMarkerStaysInItsRowWithThreeVoices() throws {
+        let talk = band([(0, 30, .first), (30, 60, .third), (60, 90, .me)], duration: 90)
+        for time in [10.0, 45, 80] {
+            let marker = try XCTUnwrap(ConversationBand.marker(at: time, in: talk, lane: 20, showsFlags: true, width: 281))
+            XCTAssertEqual(marker.rect.height, 14)
+            XCTAssertLessThanOrEqual(marker.radius * 2, 14)
+        }
     }
 
     /// In der Miniatur verschmelzen kleine Nachbarn derselben Stimme, nie zwei verschiedene.

@@ -168,6 +168,8 @@ struct PlusView: View {
                 .padding(.top, 4)
                 // Passt nicht alles, lässt sich der obere Teil blättern.
                 ViewThatFits(in: .vertical) {
+                    page(showsSample: true, size: 28, lane: 20, gap: 13)
+                    page(showsSample: true, size: 26, lane: 17)
                     page(showsSample: true)
                     page(showsSample: true, isTight: true)
                     page(showsSample: true, isTight: true, isSmall: true)
@@ -203,13 +205,16 @@ struct PlusView: View {
 
     private var titleText: String { canSummarize ? T("plus.title.todo") : T("plus.title") }
 
-    /// Ein Beispiel, nicht mehr: mit Zusammenfassung eine Aufgabe, ohne sie ein markierter Satz. `isTight` stellt alles enger, `isSmall`
+    /// Ein Beispiel, nicht mehr: mit Zusammenfassung eine Aufgabe, ohne sie ein markierter Satz. `size` und `lane` machen es auf großen Geräten größer, `isTight` stellt alles enger, `isSmall`
     /// macht es kleiner, die Häkchen (`gap`) rücken erst zuletzt zusammen.
-    private func page(showsSample: Bool, isTight: Bool = false, isSmall: Bool = false, gap: CGFloat = 11) -> some View {
+    private func page(showsSample: Bool, isTight: Bool = false, isSmall: Bool = false, size: CGFloat = 24, lane: CGFloat? = nil,
+                      gap: CGFloat = 11) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if showsSample {
-                example(size: isSmall ? 20 : 24, lane: canSummarize || isSmall ? 14 : 18)
+                example(size: isSmall ? 20 : size, lane: lane ?? (canSummarize || isSmall ? 14 : 18))
                     .padding(.top, isTight ? 8 : 18)
+                // Was übrig ist, verteilt sich: Über dem Zeitstrahl soll kein Loch stehen.
+                Color.clear.frame(minHeight: 0, idealHeight: 0, maxHeight: 24)
             }
             benefits(spacing: gap, hasSample: showsSample).padding(.top, isTight ? 14 : 20)
         }
@@ -549,7 +554,7 @@ struct PlusView: View {
         if let selected {
             let text = scrollsAll ? PlusPlan.dueShort(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
                 : PlusPlan.dueBelowLine(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
-            Text(text).font(scrollsAll ? .subheadline.weight(.medium) : .callout.weight(.semibold)).monospacedDigit().foregroundStyle(P.ink)
+            Text(text).font(scrollsAll ? .subheadline.weight(.medium) : .body.weight(.semibold)).monospacedDigit().foregroundStyle(P.ink)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
@@ -566,7 +571,7 @@ struct PlusView: View {
             if typeSize.isAccessibilitySize {
                 FitText(text: text, style: .subheadline, isStyleSize: true).foregroundStyle(P.muted)
             } else {
-                Text(text).font(.subheadline).foregroundStyle(P.muted)
+                Text(text).font(.callout).foregroundStyle(P.muted)
                     .multilineTextAlignment(scrollsAll ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: scrollsAll ? .leading : .center)

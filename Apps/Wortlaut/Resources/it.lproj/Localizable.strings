@@ -369,3 +369,8 @@
 "speaker.many" = "Selezione multipla";
 "speaker.between" = "Scegliere anche quelli in mezzo";
 "me.export.preview" = "Ecco il testo condiviso";
+"speaker.maybe" = "%@?";
+"speaker.toCheck" = "Da controllare: %d";
+"speaker.guess" = "Proposta fino alla fine, da controllare";
+"speaker.onlyThis" = "Oppure solo questo paragrafo";
+"speaker.swap" = "Scambiare anche dopo";

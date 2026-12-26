@@ -204,7 +204,7 @@ struct TranscriptView: View {
         return parts.joined(separator: ", ")
     }
 
-    /// Steht unten fest auf deckendem Grund mit klarer Oberkante: beide Zeiten und die Tasten.
+    /// Steht unten fest auf deckendem Grund: beide Zeiten und die Tasten.
     private func playerCard(_ proxy: ScrollViewProxy) -> some View {
         PlayerBand(player: player, duration: BandCache.band(for: conversation).duration, note: playerNote,
                    isMarked: { time in Self.paragraph(at: time, in: segments)?.marked == true },
@@ -216,11 +216,15 @@ struct TranscriptView: View {
             .padding(.top, 10)
             .padding(.bottom, ScreenEdge.gap(38))
             .background {
-                VStack(spacing: 0) {
-                    Rectangle().fill(P.line).frame(height: 1)
-                    P.paper
-                }
-                .ignoresSafeArea(edges: .bottom)
+                P.paper.ignoresSafeArea(edges: .bottom)
+            }
+            // Der Text läuft weich aus, statt mitten in der Zeile abgeschnitten zu sein.
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [P.paper.opacity(0), P.paper], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 32)
+                    .offset(y: -32)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
     }
 
@@ -388,6 +392,7 @@ struct TranscriptView: View {
             if !segments.isEmpty {
                 HeadStrip(player: player, band: BandCache.band(for: conversation), focus: threaded,
                           hits: tab == .marked ? segments.filter(\.marked).map(\.start) : [], cuts: cutLabels,
+                          names: BandLegend.groups(BandCache.people(for: conversation)),
                           hasThread: tab != .marked, hasLens: tab == .text) { jump(to: $0, proxy) }
                     .padding(.top, 6)
                     .padding(.horizontal, AppRecipe.margin)
@@ -1535,6 +1540,8 @@ private struct HeadStrip: View {
     /// Stücke, die voll gefärbt bleiben; leer = alle.
     var hits: [Double] = []
     var cuts: [CutLabels.Label] = []
+    /// Wer in welcher Reihe spricht; ab drei Personen stehen die Namen links an ihren Reihen.
+    var names: [BandLegend.Group] = []
     /// Unter „Markiert“ läuft kein Faden; dann beginnt der Text höher.
     var hasThread = true
     var hasLens = false
@@ -1542,6 +1549,7 @@ private struct HeadStrip: View {
     /// Beim Ziehen wandert der Punkt mit, gesprungen wird beim Loslassen. Bricht das System die Geste ab, ist er von selbst zurück.
     @GestureState private var drag: Drag? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private struct Drag: Equatable {
         var time: Double
@@ -1554,6 +1562,8 @@ private struct HeadStrip: View {
     private static let plainLane: CGFloat = 14
     private static let depth: CGFloat = 12
     private var lane: CGFloat { hasLens ? Self.largeLane : Self.plainLane }
+    /// Platz der Namen links vom Streifen. Bei sehr großer Schrift stehen sie nur an den Absätzen.
+    private var room: CGFloat { hasLens && names.count > 2 && !typeSize.isAccessibilitySize ? 72 : 0 }
     /// Streifen, Bogen und ein kurzes gerades Stück.
     private var height: CGFloat { hasLens ? 92 : hasThread ? 80 : 62 }
 
@@ -1571,6 +1581,7 @@ private struct HeadStrip: View {
                 } else {
                     strip(band, at: time, cuts: cuts)
                 }
+                if room > 0 { rowNames }
             }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
@@ -1592,13 +1603,31 @@ private struct HeadStrip: View {
         }
     }
 
+    /// Je Reihe ihr Name, auf derselben Höhe.
+    private var rowNames: some View {
+        let rows = BandRows(band, lane: lane)
+        let top = ConversationBand.top(rows, showsFlags: true, hasRing: true)
+        return ZStack(alignment: .topLeading) {
+            ForEach(names, id: \.voice) { group in
+                Text(group.names).font(.system(size: 12, weight: .semibold)).foregroundStyle(AppRecipe.Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(width: room - 8, height: rows.lane, alignment: .leading)
+                    .offset(y: top + rows.top(of: group.voice))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
     /// Der Streifen mit Punkt und Faden. `timesFrom`: Anfang des Ausschnitts, dann stehen die Zeiten in den Stücken.
     private func strip(_ shown: Band, at place: Double, cuts: [CutLabels.Label], timesFrom: Double? = nil) -> some View {
         ZStack(alignment: .top) {
             ConversationBand(band: shown, ring: place, hits: hits, lane: lane, hidesRingAtStart: focus == nil, timesFrom: timesFrom)
-            if !cuts.isEmpty { CutLabels(band: shown, labels: cuts) }
+                .padding(.leading, room)
+            if !cuts.isEmpty { CutLabels(band: shown, labels: cuts).padding(.leading, room) }
             if focus != nil, drag == nil {
-                ThreadCanvas(band: shown, ring: place, lane: lane, depth: Self.depth, runsOut: true)
+                ThreadCanvas(band: shown, ring: place, lane: lane, depth: Self.depth, runsOut: true, inset: room)
             }
         }
     }
@@ -1616,7 +1645,7 @@ private struct HeadStrip: View {
 
     /// Zieh-Ort und Zeichnung benutzen dieselbe Umrechnung, auch über einen Schnitt hinweg.
     private func target(_ value: DragGesture.Value, width: CGFloat, in lens: ClosedRange<Double>?) -> Double {
-        let share = width > 0 ? min(1, max(0, Double(value.location.x / width))) : 0
+        let share = width > room ? min(1, max(0, Double((value.location.x - room) / (width - room)))) : 0
         if let lens { return lens.lowerBound + BandLayout(band.excerpt(lens)).time(at: share) }
         return BandLayout(band).time(at: share)
     }

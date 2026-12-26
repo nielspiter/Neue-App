@@ -369,3 +369,8 @@
 "speaker.many" = "Wybierz kilka";
 "speaker.between" = "Wybierz też te pomiędzy";
 "me.export.preview" = "Tak wygląda udostępniony tekst";
+"speaker.maybe" = "%@?";
+"speaker.toCheck" = "Do sprawdzenia: %d";
+"speaker.guess" = "Propozycja do końca, proszę sprawdzić";
+"speaker.onlyThis" = "Albo tylko ten akapit";
+"speaker.swap" = "Zamień też dalej";

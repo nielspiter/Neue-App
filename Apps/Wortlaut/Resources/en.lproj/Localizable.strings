@@ -369,3 +369,8 @@
 "speaker.many" = "Select several";
 "speaker.between" = "Select all in between";
 "me.export.preview" = "How the shared text looks";
+"speaker.maybe" = "%@?";
+"speaker.toCheck" = "Still to check: %d";
+"speaker.guess" = "Suggestion to the end, please check";
+"speaker.onlyThis" = "Or only this paragraph";
+"speaker.swap" = "Swap the rest too";

@@ -14,6 +14,7 @@ struct ConversationsView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openPlus) private var openPlus
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var scheme
     /// Vor dem Löschen wird gefragt: Der Ton lässt sich nicht zurückholen.
     @State private var toDelete: Conversation?
     @State private var deleteFailed = false
@@ -196,20 +197,28 @@ struct ConversationsView: View {
         }
     }
 
-    /// Leerer Start: Das Foto zeigt den ersten Handgriff (iPhone in die Mitte), darunter, wo es losgeht, und drei Handgriffe für eine gute
-    /// Abschrift.
+    /// Leerer Start: Das Foto zeigt den ersten Handgriff (iPhone in die Mitte), darunter, wo es losgeht, was gratis ist und
+    /// wie der Streifen zu lesen ist, dann drei Handgriffe für eine gute Abschrift.
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Image("Gespraech").resizable().aspectRatio(contentMode: .fit)
+            Color.clear.frame(height: 168)
+                .overlay { Image("Gespraech").resizable().scaledToFill() }
+                // Im Dunkeln blendet das helle Zimmer sonst.
+                .overlay { Color.black.opacity(scheme == .dark ? 0.35 : 0) }
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .accessibilityHidden(true)
             Text(T("home.empty.title"))
                 .typo(28, .semibold, relativeTo: .title).foregroundStyle(P.ink)
                 .bigTitle()
-                .padding(.top, 22)
+                .padding(.top, 18)
             Text(T("home.empty.body")).font(.body).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
+                .padding(.top, 4)
+            if showsAllowance { allowanceLine }
+            ConversationBand(band: ConversationBand.sample, showsFlags: false).padding(.top, showsAllowance ? 12 : 22)
+            Text(T("home.sample")).font(.subheadline).foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
             Text(T("home.tips")).typo(19, .semibold, relativeTo: .headline).foregroundStyle(P.ink)
                 .keepsWordsWhole()
                 .fixedSize(horizontal: false, vertical: true)
@@ -220,7 +229,6 @@ struct ConversationsView: View {
             tip("iphone.slash", T("home.tip.2"))
             tipLine
             tip("flag", T("home.tip.3"))
-            if showsAllowance { allowanceLine.padding(.top, 14) }
         }
     }
 

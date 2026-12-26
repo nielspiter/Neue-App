@@ -171,7 +171,7 @@ struct BandLayout: Equatable {
     /// Legt die Schnitte auf ganze Felder; der Ton teilt sich den Rest.
     private mutating func place(_ band: Band) {
         let times = band.holes.filter { $0.end - $0.start < 0.01 && $0.start <= band.duration + 1 }.map { min($0.start, band.duration) }.sorted()
-        let wanted = max(1, min(4, 20 / max(1, times.count)))
+        let wanted = max(1, min(6, 20 / max(1, times.count)))
         // Schnitte, die auf dasselbe Feld fallen, sind im Streifen einer.
         var places: [(time: Double, field: Int)] = []
         let rough = Double(fields - min(times.count * wanted, fields / 2))

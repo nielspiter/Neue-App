@@ -369,3 +369,8 @@
 "speaker.many" = "En choisir plusieurs";
 "speaker.between" = "Choisir aussi ceux entre les deux";
 "me.export.preview" = "Aperçu du texte partagé";
+"speaker.maybe" = "%@ ?";
+"speaker.toCheck" = "À vérifier : %d";
+"speaker.guess" = "Suggestion jusqu’à la fin, à vérifier";
+"speaker.onlyThis" = "Ou seulement ce paragraphe";
+"speaker.swap" = "Inverser aussi la suite";

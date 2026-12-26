@@ -369,3 +369,8 @@
 "speaker.many" = "Meerdere kiezen";
 "speaker.between" = "Alles ertussen kiezen";
 "me.export.preview" = "Zo ziet de gedeelde tekst eruit";
+"speaker.maybe" = "%@?";
+"speaker.toCheck" = "Nog te controleren: %d";
+"speaker.guess" = "Voorstel tot het einde, controleer het";
+"speaker.onlyThis" = "Of alleen deze alinea";
+"speaker.swap" = "Ook daarna omwisselen";

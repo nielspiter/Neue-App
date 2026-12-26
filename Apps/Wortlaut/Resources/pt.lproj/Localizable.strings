@@ -369,3 +369,8 @@
 "speaker.many" = "Escolher vários";
 "speaker.between" = "Escolher também os do meio";
 "me.export.preview" = "Assim fica o texto partilhado";
+"speaker.maybe" = "%@?";
+"speaker.toCheck" = "Por verificar: %d";
+"speaker.guess" = "Sugestão até ao fim, verifique";
+"speaker.onlyThis" = "Ou só este parágrafo";
+"speaker.swap" = "Trocar também a seguir";

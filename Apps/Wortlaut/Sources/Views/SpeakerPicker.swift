@@ -3,14 +3,16 @@ import PhotoCore
 
 /// „Wer spricht?“: das Gespräch als Liste, je Absatz Uhrzeit und Satz. Einer ist gewählt und lässt sich anhören; ein Tipp auf einen Namen
 /// unten vergibt ihn, und die Liste rückt zum nächsten Absatz ohne Namen. Ein Tipp auf einen anderen Satz wählt ihn.
-/// Mit „Mehrere wählen“ bekommt jede Zeile einen Haken; „Alle dazwischen wählen“ füllt auf. Bei zwei Personen benennt „Ab hier
-/// abwechselnd“ den ganzen Rest. Nichts muss gezogen werden; der Streifen oben zeigt, wie weit man ist, und ein Tipp geht dorthin.
+/// Mit „Mehrere wählen“ bekommt jede Zeile einen Haken; „Alle dazwischen wählen“ füllt auf. Sind zwei Personen
+/// benannt, ist „Ab hier abwechselnd“ der Hauptknopf: Streifen und Liste zeigen vorher blass und mit Fragezeichen, was er tut. Danach bleiben
+/// diese Namen als ungeprüft gekennzeichnet; stimmt einer nicht, tauscht nach der Korrektur ein Tipp alle folgenden. Nichts muss gezogen werden; der Streifen oben zeigt, wie weit man ist, und ein Tipp geht dorthin.
 /// „Weiß ich nicht“ lässt den Absatz ohne Namen und kommt am Ende noch einmal darauf zurück. Der Pfeil oben geht einen Schritt zurück.
 /// Das Kreuz schließt jederzeit; vergebene Namen sind schon gesichert, der Rest bleibt grau.
 /// Bei größter Schrift steht statt der Liste ein Satz nach dem anderen da, die Namen darunter.
 /// Der gefragte Satz steht groß und dunkel wie der laufende in der Abschrift, was davor und danach gesagt wurde blass. Eine Tönung gibt es
 /// nicht: Farbe gehört den Stimmen. Der Streifen ist hier nur eine feine Linie, die sich beim Vergeben färbt.
-/// (Die App erkennt Stimmen nicht selbst; das sagt der Einstieg.)
+/// (Die App erkennt Stimmen nicht selbst; das sagt der Einstieg. Ein Vorschlag aus dem Klang wurde geprüft und verworfen: Absätze enden erst nach
+/// 1,6 s Pause, in lebhaften Gesprächen stecken darin oft mehrere Stimmen.)
 struct SpeakerPicker: View {
     let band: Band
     let player: Player
@@ -35,6 +37,8 @@ struct SpeakerPicker: View {
     @State private var scrollTarget: UUID?
     /// Gerade wurden mehrere Absätze auf einmal benannt: Dann steht „Rückgängig“ an der Stelle der Abkürzung.
     @State private var bulk = false
+    /// Im Wechsel vorgeschlagen und noch von niemandem bestätigt.
+    @State private var suggested: Set<UUID> = []
     /// Der Nutzer geht mit den Pfeilen durch die Absätze: Nach einem Namen geht es weiter, statt das Blatt zu schließen.
     @State private var isBrowsing = false
     @State private var asksName = false
@@ -43,6 +47,7 @@ struct SpeakerPicker: View {
     private struct Step {
         let segments: [Segment]
         let id: UUID
+        let suggested: Set<UUID>
     }
 
     private struct Offer {
@@ -51,7 +56,9 @@ struct SpeakerPicker: View {
         /// Alle Absätze, wenn man es annimmt.
         let segments: [Segment]
         /// Alle Absätze eines schon benannten Sprechers bekommen den neuen Namen.
-        let isRenaming: Bool
+        var isRenaming = false
+        /// Ein Vorschlag im Wechsel lag daneben: alle folgenden vertauschen.
+        var isSwap = false
     }
 
     private struct Alternation {
@@ -77,6 +84,12 @@ struct SpeakerPicker: View {
         if !shown.isEmpty, let first = segments.firstIndex(where: { $0.id == start.id }) {
             _isMany = State(initialValue: true)
             _selection = State(initialValue: shown.map { first + $0 }.filter { $0 < segments.count }.map { segments[$0].id })
+        }
+        // `-shotCheck YES`: Der Wechsel ist übernommen und noch ungeprüft.
+        if defaults.bool(forKey: "shotCheck"), let changed = SpeakerScope.alternating(from: start.id, in: segments) {
+            _segments = State(initialValue: changed)
+            _suggested = State(initialValue: Self.changedIDs(from: segments, to: changed))
+            _bulk = State(initialValue: true)
         }
         #endif
     }
@@ -151,11 +164,15 @@ struct SpeakerPicker: View {
 
     private var list: some View {
         let voices = Band.voices(in: segments)
+        let proposed = proposedNames
         return ScrollViewReader { proxy in
             ScrollView {
                 // Eigener LazyVStack: Bei stundenlangen Gesprächen wird nur gezeichnet, was zu sehen ist.
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(segments) { segment in row(segment, voice: Band.voice(of: segment, in: voices)) }
+                    ForEach(segments) { segment in
+                        let name = proposed[segment.id] ?? segment.speaker ?? ""
+                        row(segment, name: name, voice: voices[name] ?? .unknown, isProposed: proposed[segment.id] != nil)
+                    }
                 }
                 .padding(.horizontal, AppRecipe.margin - Self.rowInset)
                 .padding(.vertical, 6)
@@ -181,18 +198,20 @@ struct SpeakerPicker: View {
     private static let rowInset: CGFloat = 12
 
     /// Links die Linie in der Farbe der Stimme wie in der Abschrift, grau ohne Namen. Rechts „Anhören“ oder der Haken.
-    private func row(_ segment: Segment, voice: Band.Voice) -> some View {
+    /// Ein Vorschlag ist blass, bis er übernommen ist.
+    private func row(_ segment: Segment, name: String, voice: Band.Voice, isProposed: Bool) -> some View {
         let isOn = isMany ? selection.contains(segment.id) : segment.id == currentID
         let showsKey = isOn && !isMany
         return Button { tap(segment) } label: {
             HStack(alignment: .top, spacing: 12) {
-                rowText(segment, isOn: isOn)
+                rowText(segment, name: name, isGuess: isProposed || suggested.contains(segment.id), isOn: isOn)
                 if isMany { checkCircle(isOn).padding(.top, 8) } else if showsKey { Color.clear.frame(width: 44, height: 44) }
             }
             .padding(.leading, Self.rowInset + ThreadPath.indent).padding(.trailing, Self.rowInset)
             .padding(.vertical, 11)
             .overlay(alignment: .leading) {
-                Capsule().fill(isOn ? ConversationBand.ringColor(voice) : ConversationBand.color(voice)).frame(width: 3).padding(.vertical, 12).padding(.leading, Self.rowInset)
+                Capsule().fill(isOn ? ConversationBand.ringColor(voice) : ConversationBand.color(voice)).frame(width: 3)
+                    .opacity(isProposed && !isOn ? 0.3 : 1).padding(.vertical, 12).padding(.leading, Self.rowInset)
             }
             .contentShape(Rectangle())
         }
@@ -205,11 +224,12 @@ struct SpeakerPicker: View {
         .id(segment.id)
     }
 
-    private func rowText(_ segment: Segment, isOn: Bool) -> some View {
-        let name = segment.speaker.map { Speaker.display($0) } ?? ""
+    /// Hinter einem ungeprüften Namen steht ein Fragezeichen.
+    private func rowText(_ segment: Segment, name: String, isGuess: Bool, isOn: Bool) -> some View {
+        let shown = Speaker.display(name)
         return VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(name.isEmpty ? T("transcript.who") : name).fontWeight(name.isEmpty ? .regular : .semibold)
+                Text(name.isEmpty ? T("transcript.who") : isGuess ? T("speaker.maybe", shown) : shown).fontWeight(name.isEmpty ? .regular : .semibold)
                 Text(TimeText.clock(segment.start)).monospacedDigit()
             }
             .font(.footnote)
@@ -273,7 +293,7 @@ struct SpeakerPicker: View {
     /// Links, wie weit man ist oder wie viele gewählt sind; rechts die Mehrfachauswahl und, nach vielen Namen auf einmal, „Rückgängig“.
     private var countRow: some View {
         stacked {
-            Text(isMany ? T("speaker.selected", selection.count) : T("speaker.progress", segments.count - openCount, segments.count))
+            Text(countText)
                 .font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -287,6 +307,11 @@ struct SpeakerPicker: View {
         }
         .frame(minHeight: 44)
         .quietText()
+    }
+
+    private var countText: String {
+        if isMany { return T("speaker.selected", selection.count) }
+        return suggested.isEmpty ? T("speaker.progress", segments.count - openCount, segments.count) : T("speaker.toCheck", suggested.count)
     }
 
     private func countKey(_ title: String, id: String, isQuiet: Bool = true, action: @escaping () -> Void) -> some View {
@@ -318,11 +343,11 @@ struct SpeakerPicker: View {
 
     private static let lane: CGFloat = 14
     /// Über der Liste nur eine feine Linie: Sie zeigt, wie weit man ist.
-    private static let listLane: CGFloat = 6
+    private static let listLane: CGFloat = 8
 
     // MARK: Namen vergeben
 
-    /// Unten in Daumennähe: die Namen, darunter leise „Neuer Name“ und „Weiß ich nicht“. Vorschläge für viele Absätze stehen darüber: So
+    /// Unten in Daumennähe: die Namen, darunter leise „Neuer Name“ und „Weiß ich nicht“. Was viele Absätze betrifft, steht darüber: So
     /// rücken die Namen nie unter dem Daumen weg.
     private var choices: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -366,12 +391,51 @@ struct SpeakerPicker: View {
             if let between {
                 suggestion(T("speaker.between"), id: "speaker.between") { Haptics.tick(); withAnimation(quick) { selection = between } }
             }
+        } else if !bulk, let offer, offer.isSwap {
+            mainKey(offer.text, hint: nil, id: "speaker.swap") { accept(offer) }
         } else if !bulk, let offer {
             suggestion(offer.text, detail: Speaker.display(offer.name), id: "speaker.offer") { accept(offer) }
         } else if !bulk, let alternation {
-            let detail = T("speaker.alternate.how", order(alternation))
-            suggestion(T("speaker.alternate"), detail: detail, id: "speaker.alternate") { nameMany(alternation.segments) }
+            mainKey(T("speaker.alternate"), hint: T("speaker.alternate.how", order(alternation)), id: "speaker.alternate") {
+                nameMany(alternation.segments, isGuess: true)
+            }
         }
+    }
+
+    /// Der Hauptknopf: ein Tipp für den ganzen Rest. Er sagt selbst, dass es ein Vorschlag ist; Streifen und Liste zeigen ihn schon.
+    private func mainKey(_ title: String, hint: String?, id: String, action: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button { if chosen == nil { action() } } label: {
+                VStack(spacing: 1) {
+                    Text(title)
+                    Text(T("speaker.guess")).font(.footnote).opacity(0.8)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .buttonStyle(PillButtonStyle())
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(hint ?? "")
+            .accessibilityIdentifier(id)
+            Text(T("speaker.onlyThis")).font(.footnote).foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .quietText()
+    }
+
+    /// So sähe es aus, wenn man den Vorschlag des Hauptknopfs annimmt; `nil` = es gibt keinen.
+    private var preview: [Segment]? {
+        guard !isMany, !bulk else { return nil }
+        if let offer { return offer.isSwap && chosen == nil ? offer.segments : nil }
+        return alternation?.segments
+    }
+
+    /// Die Namen, die der Vorschlag vergäbe.
+    private var proposedNames: [UUID: String] {
+        guard let preview else { return [:] }
+        var result: [UUID: String] = [:]
+        for (old, new) in zip(segments, preview) where old.speaker != new.speaker { result[old.id] = new.speaker }
+        return result
     }
 
     /// Vom ersten bis zum letzten Haken alles, was dazwischen noch keinen Namen hat; `nil`, wenn dort nichts fehlt.
@@ -441,17 +505,20 @@ struct SpeakerPicker: View {
         .accessibilityIdentifier(id)
     }
 
-    /// Der Streifen färbt sich schon beim Vergeben.
+    /// Der Streifen färbt sich schon beim Vergeben und zeigt den Vorschlag vorab.
     private var liveBand: Band {
         var result = band
-        result.spans = Band.spans(of: segments)
+        result.spans = Band.spans(of: preview ?? segments)
         return result
     }
 
-    /// Der Streifen: Das Stück des Absatzes ist kräftiger, ein Tipp geht zu einem anderen. Sind mehrere gewählt, treten die übrigen zurück.
+    /// Der Streifen: Das Stück des Absatzes ist kräftiger, ein Tipp geht zu einem anderen. Sind mehrere gewählt, treten die übrigen zurück;
+    /// bei einem Vorschlag die Stücke, deren Name erst vorgeschlagen ist.
     private func strip(lane: CGFloat) -> some View {
         let band = liveBand
-        let hits = isMany ? segments.filter { selection.contains($0.id) }.map(\.start) : []
+        let proposed = proposedNames
+        let hits = isMany ? segments.filter { selection.contains($0.id) }.map(\.start)
+            : proposed.isEmpty ? [] : segments.filter { proposed[$0.id] == nil }.map(\.start)
         return GeometryReader { geo in
             ConversationBand(band: band, hits: hits, focus: isMany ? nil : current?.start, lane: lane, showsFlags: false)
                 .contentShape(Rectangle().inset(by: -14))
@@ -584,7 +651,7 @@ struct SpeakerPicker: View {
     }
 
     private func chip(_ title: String, voice: Band.Voice?, isSelected: Bool, isWide: Bool, action: @escaping () -> Void) -> some View {
-        let shape = RoundedRectangle(cornerRadius: isWide ? 22 : 26, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: isWide ? 20 : 26, style: .continuous)
         return Button(action: action) {
             HStack(spacing: 11) {
                 if let voice {
@@ -592,13 +659,13 @@ struct SpeakerPicker: View {
                 } else {
                     Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).accessibilityHidden(true)
                 }
-                Text(title).typo(isWide && voice != nil ? 21 : 18, .semibold, relativeTo: .headline)
+                Text(title).typo(isWide && voice != nil ? 19 : 18, .semibold, relativeTo: .headline)
                     .multilineTextAlignment(.leading)
                     .lineLimit(isWide ? 1 : nil)
             }
             .foregroundStyle(isSelected ? P.paper : P.ink)
             .padding(.horizontal, isWide ? 12 : 20).padding(.vertical, 8)
-            .frame(maxWidth: isWide ? .infinity : nil, minHeight: isWide ? 64 : 52)
+            .frame(maxWidth: isWide ? .infinity : nil, minHeight: isWide ? 56 : 52)
             .background(isSelected ? P.ink : P.card, in: shape)
             .overlay { if !isSelected { shape.strokeBorder(P.voice3, lineWidth: 1) } }
             .contentShape(shape)
@@ -628,20 +695,43 @@ struct SpeakerPicker: View {
         guard !isMany else { nameSelection(name); return }
         guard let current, chosen == nil else { return }
         let wasNamed = isNamed
-        guard current.speaker != name else { return }
+        guard current.speaker != name else { confirm(current); return }
         let changed = SpeakerScope.assign(name, to: current.id, scope: .one, in: segments)
-        let next = makeOffer(name, for: current, wasNamed: wasNamed)
-        hadOffer = hadOffer || next != nil
+        let wasGuess = suggested.contains(current.id)
+        let swap = wasGuess ? makeSwap(name, after: current, in: changed) : nil
+        let next = swap ?? makeOffer(name, for: current, wasNamed: wasNamed)
+        hadOffer = hadOffer || (next != nil && swap == nil)
         chosen = name
         apply(changed)
+        suggested.remove(current.id)
+        // Beim Prüfen bleibt man am korrigierten Absatz.
+        let isChecking = wasGuess || !suggested.isEmpty
         // Aus einem benannten Absatz heraus war es eine einzelne Korrektur; gibt es nichts weiter zu tun, schließt das Blatt.
-        let following = wasNamed && !isBrowsing ? nil : nextUnnamed(after: index, in: changed)
+        let following = wasNamed && (!isBrowsing || isChecking) ? nil : nextUnnamed(after: index, in: changed)
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(0.35))
             chosen = nil
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { offer = next }
-            if let following { show(following) } else if next == nil { dismiss() }
+            if let following { show(following) } else if next == nil, !isChecking { dismiss() }
         }
+    }
+
+    /// Derselbe Name noch einmal: Der Vorschlag stimmt, weiter zum nächsten ungeprüften.
+    private func confirm(_ segment: Segment) {
+        guard suggested.contains(segment.id) else { return }
+        history.append(Step(segments: segments, id: currentID, suggested: suggested))
+        Haptics.tick()
+        suggested.remove(segment.id)
+        offer = nil
+        bulk = false
+        let order = segments.dropFirst(index + 1) + segments.prefix(index)
+        if let next = order.first(where: { suggested.contains($0.id) }) { show(next.id) }
+    }
+
+    /// Nach der Korrektur eines Vorschlags: alle folgenden, noch ungeprüften Namen vertauschen.
+    private func makeSwap(_ name: String, after segment: Segment, in changed: [Segment]) -> Offer? {
+        guard let swapped = SpeakerScope.swapped(after: segment.id, among: suggested, in: changed) else { return nil }
+        return Offer(name: name, text: T("speaker.swap"), segments: swapped, isSwap: true)
     }
 
     /// Vergibt den Namen für alle Absätze mit Haken.
@@ -649,8 +739,10 @@ struct SpeakerPicker: View {
         guard chosen == nil else { return }
         let changed = SpeakerScope.assign(name, to: selection, in: segments)
         guard changedCount(changed) > 0 else { return }
+        let named = Set(selection)
         chosen = name
         nameMany(changed)
+        suggested.subtract(named)
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(0.35))
             chosen = nil
@@ -659,9 +751,12 @@ struct SpeakerPicker: View {
 
     /// Ein Schritt für viele Absätze. Das Blatt bleibt offen, damit „Rückgängig“ zu sehen ist, auch wenn alles benannt ist. Sind noch
     /// Absätze offen, geht die Mehrfachauswahl weiter, ohne Haken.
-    private func nameMany(_ changed: [Segment]) {
+    /// `isGuess`: Die Namen sind nur vorgeschlagen.
+    private func nameMany(_ changed: [Segment], isGuess: Bool = false) {
+        let ids = Self.changedIDs(from: segments, to: changed)
         offer = nil
         apply(changed)
+        if isGuess { suggested.formUnion(ids) }
         bulk = true
         let next = nextUnnamed(after: index, in: changed)
         if let next { show(next) }
@@ -670,7 +765,11 @@ struct SpeakerPicker: View {
     }
 
     private func changedCount(_ changed: [Segment]) -> Int {
-        zip(segments, changed).filter { $0.speaker != $1.speaker }.count
+        Self.changedIDs(from: segments, to: changed).count
+    }
+
+    private static func changedIDs(from old: [Segment], to new: [Segment]) -> Set<UUID> {
+        Set(zip(old, new).filter { $0.speaker != $1.speaker }.map(\.0.id))
     }
 
     /// Das Angebot nach dem ersten Namen: alle Absätze dieses Sprechers (Umbenennung) oder alle danach ohne Namen.
@@ -679,6 +778,8 @@ struct SpeakerPicker: View {
         // Sind es zwei Personen, hilft der Wechsel mehr als ein Name für alle (`alternation`).
         let known = Set(SpeakerScope.names(in: segments) + [name])
         if !wasNamed, known.count == 2 { return nil }
+        // Solange ein Wechsel geprüft wird, ist ein anderer bekannter Name eine einzelne Korrektur.
+        if wasNamed, !suggested.isEmpty, known.count == 2 { return nil }
         let count = SpeakerScope.others(of: segment.id, scope: wasNamed ? .sameName : .unnamedAfter, in: segments)
         guard count > 0 else { return nil }
         let text = wasNamed ? T("speaker.everywhere") : count == 1 ? T("speaker.rest.one") : T("speaker.rest", count)
@@ -694,17 +795,18 @@ struct SpeakerPicker: View {
             apply(accepted.segments)
             dismiss()
         } else {
-            nameMany(accepted.segments)
+            nameMany(accepted.segments, isGuess: accepted.isSwap)
         }
     }
 
     private func removeName() {
         guard let current else { return }
         apply(SpeakerScope.assign(nil, to: current.id, scope: .one, in: segments))
+        suggested.remove(current.id)
     }
 
     private func apply(_ changed: [Segment]) {
-        history.append(Step(segments: segments, id: currentID))
+        history.append(Step(segments: segments, id: currentID, suggested: suggested))
         bulk = false
         Haptics.tick()
         player.pause()
@@ -715,7 +817,7 @@ struct SpeakerPicker: View {
     /// „Weiß ich nicht“: Der Absatz bleibt ohne Namen. War es der letzte offene, ist nichts mehr zu fragen.
     private func skip() {
         guard let next = nextUnnamed(after: index, in: segments) else { dismiss(); return }
-        history.append(Step(segments: segments, id: currentID))
+        history.append(Step(segments: segments, id: currentID, suggested: suggested))
         isBrowsing = true
         offer = nil
         bulk = false
@@ -751,6 +853,7 @@ struct SpeakerPicker: View {
         player.pause()
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
             segments = step.segments
+            suggested = step.suggested
             currentID = step.id
         }
         scrollTarget = step.id
