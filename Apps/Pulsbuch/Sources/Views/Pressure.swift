@@ -4,8 +4,9 @@ import CoreText
 import PhotoCore
 
 // Das Zeichen für EIN Wertepaar: ein Strich vom oberen bis zum unteren Wert, mit seinen zwei Zahlen daneben. Mehrere Tage stehen als Punkte
-// in zwei Spuren (`Tracks.swift`). Jedes Zeichen heißt überall dasselbe: dunkel = morgens, blaugrau = abends, zarte Fläche = Ziel, je eine nur um das obere und nur um das untere Strichende, Himbeere =
-// dieses Ende liegt außerhalb seiner Fläche, klein und blass = noch offen.
+// in zwei Spuren (`Tracks.swift`). Jedes Zeichen heißt überall dasselbe: dunkel = morgens, blaugrau = abends, zarte Fläche = Ziel, je eine
+// nur um das obere und nur um das untere Strichende, Himbeere = nicht im Ziel, am Strich genau die Strecke zwischen Wert und Ziellinie,
+// klein und blass = noch offen.
 
 extension Daypart {
     var color: Color {
@@ -147,9 +148,9 @@ struct GoalZones: Equatable {
     }
 }
 
-/// Wo ein Strich beginnt und wie lang er ist, immer im Maßstab. Er reicht genau vom oberen bis zum unteren Wert, darunter steht nichts.
-/// Er behält die Farbe seiner Tageszeit. Himbeere ist nur ein Ende, das seinen Zielbereich verlässt: oben das Stück über der Oberkante,
-/// unten der Endpunkt, der über der unteren Zone stehen bleibt. Eine Fuge trennt es vom Strich.
+/// Wo ein Strich beginnt und wie lang er ist, immer im Maßstab. Er reicht genau vom oberen bis zum unteren Wert und behält die Farbe seiner
+/// Tageszeit. Himbeere ist nur die Strecke zwischen einem Wert und seiner Ziellinie: oben das Stück des Strichs über der Linie, unten eine
+/// zarte Verbindung vom Strichende hinab zur Linie. So weit fehlt es bis zum Ziel.
 struct BarSpan: Equatable {
     /// Ein Stück des Strichs, von seinem oberen Ende gemessen.
     struct Piece: Equatable {
@@ -158,11 +159,9 @@ struct BarSpan: Equatable {
         var isOver: Bool
     }
 
-    /// So hoch ist ein Stück in Himbeere mindestens, damit auch ein Wert genau auf der Grenze zu sehen ist. Oben steht es dann auf der
-    /// Linie und ragt um diese Höhe darüber hinaus, nie darunter. Das betrifft nur die Zeichnung, nicht den Wert.
+    /// So hoch ist die Strecke in Himbeere mindestens, damit auch ein Wert genau auf der Grenze zu sehen ist. Oben ragt sie dann um diese Höhe
+    /// über die Linie, unten endet der Strich um sie darüber. Das betrifft nur die Zeichnung, nicht den Wert.
     static let least: CGFloat = 3
-    /// Ab dieser Breite trägt das untere Ende in Himbeere einen Pfeil nach oben: Es steht über seiner Grenze, auch wenn es unten sitzt.
-    static let arrowWidth: CGFloat = 8
 
     var top: CGFloat
     /// Vom oberen bis zum unteren Wert.
@@ -193,6 +192,8 @@ struct BarSpan: Equatable {
         let lift = check.isUpperOver ? max(Self.least - (line - top), 0) : 0
         top -= lift
         height += lift
+        // Unten bleibt zwischen Strichende und Linie immer Platz für die Verbindung.
+        if check.isLowerOver, let lowerLine { height = max(min(height, lowerLine - top - Self.least), Self.least) }
     }
 
     /// Ein Strich für eine einzelne Messung.
@@ -200,44 +201,32 @@ struct BarSpan: Equatable {
         self.init(Average(systolic: systolic, diastolic: diastolic), width: width, target: target, y: y)
     }
 
-    /// Fuge zwischen Himbeere und Strich.
-    static func gap(_ width: CGFloat) -> CGFloat { width < 2 ? 0 : (width < 14 ? 1.6 : 2) }
-
-    /// Die Stücke von oben nach unten. Zusammen mit den Fugen sind sie genau so lang wie der Strich.
+    /// Die Stücke von oben nach unten, ohne Lücke. Zusammen sind sie genau so lang wie der Strich.
     var pieces: [Piece] {
-        guard isOver else { return [Piece(top: 0, height: height, isOver: false)] }
-        let gap = Self.gap(width)
-        // Der untere Endpunkt ist so hoch wie breit, mit Pfeil etwas höher. Er endet genau am Wert und ragt nie in den Zielbereich darunter.
-        // Höher wird er nur, solange er unter der oberen Grenze bleibt: Sonst läge Himbeere in der oberen Zone.
-        let room = upperLine.map { top + height - $0 } ?? .infinity
-        let wanted: CGFloat = width >= Self.arrowWidth ? max(width, min(width * 1.35, room)) : width
-        let point: CGFloat = check.isLowerOver ? min(max(wanted, Self.least), height / 3) : 0
-        let taken: CGFloat = check.isLowerOver ? point + gap : 0
+        guard check.isUpperOver else { return [Piece(top: 0, height: height, isOver: false)] }
         let excess = max((upperLine ?? top) - top, Self.least)
-        // Sehr kurzer Strich: Es bleibt immer eine Mitte stehen.
-        let cap: CGFloat = check.isUpperOver ? max(min(excess, height * 5 / 6 - taken - gap), 0.5) : 0
-        let above: CGFloat = check.isUpperOver ? cap + gap : 0
-        var result: [Piece] = []
-        if check.isUpperOver { result.append(Piece(top: 0, height: cap, isOver: true)) }
-        result.append(Piece(top: above, height: max(height - above - taken, 0), isOver: false))
-        if check.isLowerOver { result.append(Piece(top: height - point, height: point, isOver: true)) }
-        return result
+        // Sehr kurzer Strich: Es bleibt immer ein Stück in der Farbe der Tageszeit stehen.
+        let cap = min(excess, height * 5 / 6)
+        return [Piece(top: 0, height: cap, isOver: true), Piece(top: cap, height: height - cap, isOver: false)]
     }
 
-    /// Oberkante des unteren Endes in Himbeere, falls es eines gibt.
-    var lowerMark: CGFloat? { check.isLowerOver ? pieces.last.map { top + $0.top } : nil }
-
-    /// Platz des Pfeils im unteren Ende in Himbeere, vom linken Rand des Strichs gemessen. `nil`, wo er zu klein wäre; dort bleibt die Farbe.
-    var arrow: CGRect? {
-        guard check.isLowerOver, width >= Self.arrowWidth, let piece = pieces.last, piece.height >= width else { return nil }
-        let size = CGSize(width: width * 0.5, height: width * 0.66)
-        return CGRect(x: (width - size.width) / 2, y: top + piece.top + (piece.height - size.height) / 2 - width * 0.04,
-                      width: size.width, height: size.height)
+    /// Die Verbindung vom unteren Strichende zu seiner Ziellinie, vom oberen Ende des Strichs gemessen. `nil`, wenn der untere Wert im Ziel ist.
+    var link: Piece? {
+        guard check.isLowerOver, let lowerLine else { return nil }
+        return Piece(top: height, height: max(lowerLine - top - height, 0), isOver: true)
     }
-    /// Strichstärke dieses Pfeils.
-    var arrowLine: CGFloat { max(width * 0.1, 1.3) }
 
-    /// Die Umrisse der Stücke: außen rund, an der Fuge gerade. Ein niedriges Stück ist flacher gerundet und behält so die volle Breite.
+    /// Das untere Strichende, wenn es nicht im Ziel ist. Darüber endet die obere Zone.
+    var lowerMark: CGFloat? { check.isLowerOver ? top + height - width / 2 : nil }
+
+    /// Umriss der Verbindung: Sie beginnt hinter der Rundung des Strichs und steht gerade auf der Linie.
+    func linkRect(x: CGFloat) -> CGRect? {
+        guard let link else { return nil }
+        let hidden = min(width / 2, height)
+        return CGRect(x: x, y: top + link.top - hidden, width: width, height: link.height + hidden)
+    }
+
+    /// Die Umrisse der Stücke: außen rund, dazwischen gerade. Ein niedriges Stück ist flacher gerundet und behält so die volle Breite.
     func outlines(x: CGFloat) -> [(path: CGPath, isOver: Bool)] {
         let all = pieces
         return all.enumerated().map { index, piece in
@@ -279,7 +268,7 @@ struct BarSpan: Equatable {
 }
 
 extension GraphicsContext {
-    /// Der Strich in der Farbe seiner Tageszeit, ein Ende außerhalb seiner Zielzone in Himbeere. `grown` unter 1: Er wächst noch, Himbeere kommt zuletzt.
+    /// Der Strich in der Farbe seiner Tageszeit, die Strecke bis zum Ziel in Himbeere. `grown` unter 1: Er wächst noch, Himbeere kommt zuletzt.
     func fillStroke(_ span: BarSpan, x: CGFloat, part: Daypart, grown: CGFloat = 1) {
         let width = span.width
         guard grown >= 1 else {
@@ -287,12 +276,11 @@ extension GraphicsContext {
             let rect = CGRect(x: x, y: span.top, width: width, height: max(span.height * grown, width))
             return fill(Path(roundedRect: rect, cornerRadius: width / 2), with: .color(part.color))
         }
+        if let rect = span.linkRect(x: x) {
+            fill(Path(rect), with: .color(Praxis.overSoft))
+        }
         for piece in span.outlines(x: x) {
             fill(Path(piece.path), with: .color(piece.isOver ? Praxis.over : part.color))
-        }
-        if let place = span.arrow {
-            stroke(Path(ArrowPath.make(place.offsetBy(dx: x, dy: 0))), with: .color(Praxis.paper),
-                   style: StrokeStyle(lineWidth: span.arrowLine, lineCap: .round, lineJoin: .round))
         }
     }
 
@@ -336,7 +324,8 @@ struct StrokeBar: View {
                     context.translateBy(x: 0, y: -span.top)
                     context.fillStroke(span, x: 0, part: part)
                 }
-                .frame(width: span.width, height: span.height)
+                // Die Verbindung zur Ziellinie ragt unter das Strichende hinaus.
+                .frame(width: span.width, height: span.height + (span.link?.height ?? 0))
             }
     }
 }
@@ -429,7 +418,7 @@ struct GoalLimit: View {
     }
 }
 
-/// Pfeil nach oben: im Kreis neben „Nicht im Ziel“ und im unteren Strichende, das über seiner Grenze steht.
+/// Pfeil nach oben: im Kreis neben „Nicht im Ziel“.
 enum ArrowPath {
     static func make(_ rect: CGRect) -> CGPath {
         let path = CGMutablePath()
@@ -500,6 +489,27 @@ struct GoalSentence: View {
     }
 }
 
+/// So viele mmHg liegen die gezeigten Zahlen über ihrer Grenze. Null: im Ziel oder genau auf der Grenze, dann genügt die Farbe der Zahl.
+struct Excess: Equatable {
+    let upper: Int
+    let lower: Int
+
+    init(_ mean: Average, target: TargetRange) {
+        let shown = mean.shown(target)
+        let check = target.check(mean)
+        upper = check.isUpperOver ? max(shown.systolic - target.systolicBelow, 0) : 0
+        lower = check.isLowerOver ? max(shown.diastolic - target.diastolicBelow, 0) : 0
+    }
+
+    /// Größte Schrift, als eigene Zeilen: „Unten 3 über Ziel“.
+    var lines: [String] {
+        var result: [String] = []
+        if upper > 0 { result.append(T("goal.over.named", T("value.top"), upper)) }
+        if lower > 0 { result.append(T("goal.over.named", T("value.bottom"), lower)) }
+        return result
+    }
+}
+
 // MARK: Der Strich auf seiner Skala
 
 /// Das Feld reicht vom höheren aus Wert und Ziel bis zum tieferen aus Wert und Ziel, alles in einem Maßstab.
@@ -526,20 +536,22 @@ struct ScaleLayout: Equatable {
     var unit: CGFloat { height / CGFloat(top - bottom) }
     func y(_ value: Double) -> CGFloat { CGFloat(top - value) * unit }
 
-    /// Teilstriche alle 10 mmHg, bei weiter Spanne alle 20. Wo das Wort eines Ziels steht, bleibt Platz.
-    func ticks(target: TargetRange?, label: CGFloat) -> [Tick] {
+    /// Teilstriche alle 10 mmHg, bei weiter Spanne alle 20. Wo das Wort eines Ziels steht, bleibt Platz, mit `isOver` auch darüber für „3 über Ziel“.
+    func ticks(target: TargetRange?, label: CGFloat, isOver: Bool = false) -> [Tick] {
+        let above: CGFloat = label * (isOver ? 2 : 0.8)
         let step = unit * 10 >= 11 ? 10 : 20
         let goals = target.map { [y(Double($0.systolicBelow)), y(Double($0.diastolicBelow))] } ?? []
         let first = Int((bottom / Double(step)).rounded(.up)) * step
         return stride(from: first, through: Int(top.rounded(.down)), by: step).compactMap { value in
             let place = y(Double(value))
-            let isBlocked = goals.contains { place - $0 > -label * 0.8 && place - $0 < label * 2 }
+            let isBlocked = goals.contains { place - $0 > -above && place - $0 < label * 2 }
             return isBlocked ? nil : Tick(value: value, isMajor: value % (step * 2) == 0)
         }
     }
 }
 
-/// Strich und die zwei Zielzonen. Das Wort „unter 135“ steht in seiner Zone, dort, wo die Messung liegen soll.
+/// Strich und die zwei Zielzonen. Das Wort „unter 135“ steht in seiner Zone, dort, wo die Messung liegen soll. Liegt ein Wert darüber, steht
+/// über derselben Linie, wie weit: „3 über Ziel“.
 struct ScaleStroke: View, Animatable {
     /// `nil`: noch keine Messung, nur Skala und Ziel.
     let mean: Average?
@@ -561,7 +573,7 @@ struct ScaleStroke: View, Animatable {
     static let width: CGFloat = 118
     static let largeWidth: CGFloat = 54
     /// So weit ragt die Zeichnung oben und unten über das Feld hinaus.
-    static let headroom: CGFloat = 12
+    static let headroom: CGFloat = 22
     static let footroom: CGFloat = 26
     private static let barX: CGFloat = 11
     /// Luft zwischen einem Wort und dem Rand des Bereichs.
@@ -602,11 +614,27 @@ struct ScaleStroke: View, Animatable {
             word(T("goal.limit", goal), size: label, weight: .medium, color: Praxis.ink,
                  at: CGPoint(x: width - Self.inset, y: isAbove ? y - 2 : y + 4), anchor: isAbove ? .bottomTrailing : .topTrailing, in: context)
         }
+        if progress >= 1 { drawExcess(layout, label: label, in: context, width: width) }
+    }
+
+    /// „3 über Ziel“ in Himbeere, genau über der Linie, die verfehlt ist. Liegen beide Ziele dicht zusammen, fehlt der Platz.
+    private func drawExcess(_ layout: ScaleLayout, label: CGFloat, in context: GraphicsContext, width: CGFloat) {
+        guard let mean, let target else { return }
+        let upper = layout.y(Double(target.systolicBelow))
+        let lower = layout.y(Double(target.diastolicBelow))
+        guard lower - upper >= label * 3 else { return }
+        let excess = Excess(mean, target: target)
+        for (value, line) in [(excess.upper, upper), (excess.lower, lower)] {
+            guard value > 0 else { continue }
+            word(T("goal.over", value), size: label, weight: .medium, color: Praxis.over,
+                 at: CGPoint(x: width - Self.inset, y: line - 3), anchor: .bottomTrailing, in: context)
+        }
     }
 
     private func drawTicks(_ layout: ScaleLayout, label: CGFloat, in context: GraphicsContext, width: CGFloat) {
         let start = Self.barX + bar + 9
-        for tick in layout.ticks(target: target, label: label) {
+        let isOver = target.flatMap { goal in mean.map { !goal.check($0).isUnder } } ?? false
+        for tick in layout.ticks(target: target, label: label, isOver: isOver) {
             let y = layout.y(Double(tick.value))
             var path = Path()
             path.move(to: CGPoint(x: start, y: y))
@@ -917,10 +945,12 @@ struct WeekList: View {
         let mean = Insights.average(day.readings, part)
         let isOpen = Insights.isOpen(part, on: day.day, now: now)
         let missing = isOpen ? T("today.open") : T("history.nothing")
+        // Eine Regel wie in Verlauf, Woche und Bericht: Der Punkt eines Mittels, das nicht im Ziel ist, ist Himbeere.
+        let isOver = mean.flatMap { mean in target.map { !$0.check(mean).isUnder } } ?? false
         let spoken = mean.map { Spoken.mean($0, target: target) } ?? missing
         return HStack(spacing: 9) {
             if let mean {
-                Circle().fill(part.color).frame(width: 12, height: 12)
+                Circle().fill(isOver ? Praxis.over : part.color).frame(width: 12, height: 12)
                 value(mean)
             } else {
                 Circle().fill(part.color.opacity(isOpen ? GhostBar.faint : 0)).frame(width: 12, height: 12)

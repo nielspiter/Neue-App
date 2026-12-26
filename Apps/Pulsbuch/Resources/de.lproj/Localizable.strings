@@ -283,12 +283,14 @@
 "week.title" = "Ihre letzten 7 Tage";
 "goal.limit" = "unter %d";
 "goal.short" = "Ziel unter %d";
+"goal.over" = "%d über Ziel";
+"goal.over.named" = "%1$@ %2$d über Ziel";
 "next.today" = "Nächste Messung heute, %@";
 "next.today.evening" = "Nächste Messung heute Abend";
 "next.today.morning" = "Nächste Messung heute Morgen";
 "next.tomorrow" = "Nächste Messung morgen, %@";
 "next.tomorrow.morning" = "Nächste Messung morgen früh";
-"paywall.includes" = "Premium: Zeiträume vergleichen, Diagramm ab 90 Tagen, mehrere Personen.";
+"paywall.includes" = "Vergleich, 90-Tage-Diagramm, weitere Personen.";
 "report.avg.every" = "Mittel aller Messungen";
 "report.born" = "Geburtsdatum";
 "report.days.few" = "%1$d von %2$d Tagen\nim Ziel";

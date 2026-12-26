@@ -14,6 +14,7 @@ enum Praxis {
     static let accent = dyn(0x4A2FD0, 0xB1A6FF)       // Eingabemarke, aktiver Feldname
     static let onAccent = dyn(0xFFFFFF, 0x0B1420)     // Schrift auf `accent` (Kern-Seiten)
     static let over = dyn(0xC2255C, 0xFF7FA5)         // Zahl und Strichende: „nicht im Ziel“
+    static let overSoft = dyn(0xEBB7C9, 0x6E3A4C)     // Verbindung vom Strichende zur Ziellinie, dieselbe Bedeutung
     static let goal = dyn(0x7E8898, 0x8A93A3)         // Oberkante eines Zielbereichs
     static let zone = dyn(0xDCE5F0, 0x232B38)         // Zielbereich, läuft nach unten aus
     static let data = dyn(0x374151, 0xD5D9E0)         // morgens

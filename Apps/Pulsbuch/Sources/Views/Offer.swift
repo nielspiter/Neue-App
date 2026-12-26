@@ -199,8 +199,8 @@ struct OfferView: View {
     }
 
     private var benefits: some View {
-        VStack(alignment: .leading, spacing: isLarge ? 16 : 6) {
-            Text(T("paywall.includes")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
+        VStack(alignment: .leading, spacing: isLarge ? 16 : 4) {
+            Text(T("paywall.includes")).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.ink)
             Text(T("paywall.free")).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
         }
         .fixedSize(horizontal: false, vertical: true)

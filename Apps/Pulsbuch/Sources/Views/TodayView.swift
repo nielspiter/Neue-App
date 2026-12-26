@@ -83,7 +83,9 @@ struct TodayView: View {
     static let leastHero: CGFloat = 118
     static let leastWeek: CGFloat = 68
     /// In der Pause: alles außer dem großen Strich, mit dem Block „Zweite Messung in“.
-    private static let waiting: CGFloat = 374
+    private static let waiting: CGFloat = 234
+    /// Höhe des Bilds in der Pause: groß, wo Platz ist, sonst so klein, dass die Seite möglichst nicht rollt.
+    private static func picture(_ page: CGFloat) -> CGFloat { min(max(page - waiting - 150, 140), 196) }
 
     /// Höhe des großen Strichs und der Woche: so viel, dass die Seite ohne Rollen passt. Der Strich von heute bekommt immer mehr.
     /// Wo Platz ist, bleibt ein Teil frei, damit Zahlen und Woche nicht aneinanderstoßen.
@@ -103,7 +105,7 @@ struct TodayView: View {
         let sitting = Insights.newestSitting(readings.map(\.value))
         let plan = Self.heights(size.height)
         // In der Pause steht statt der Woche nur, was jetzt zählt: ruhig sitzen bleiben.
-        let paused = min(max(size.height - Self.waiting, Self.leastHero), 200)
+        let paused = min(max(size.height - Self.waiting - Self.picture(size.height), Self.leastHero), 200)
         let hero: CGFloat = urgent != nil ? 132 : (due == nil ? plan.hero : paused)
         return VStack(alignment: .leading, spacing: 0) {
             if let sitting {
@@ -117,7 +119,7 @@ struct TodayView: View {
             } else if let urgent {
                 VeryHighNotice(value: urgent.pressure).padding(.top, isLarge ? 28 : 20)
             } else if let due {
-                SecondReadingBlock(due: due).padding(.top, isLarge ? 36 : 24)
+                SecondReadingBlock(due: due, picture: Self.picture(size.height)).padding(.top, isLarge ? 36 : 24)
                 Spacer(minLength: 0)
             } else {
                 Spacer(minLength: isLarge ? 28 : 20)
@@ -153,11 +155,19 @@ struct TodayView: View {
     /// Größte Schrift: dieselbe Reihenfolge, erst wann gemessen wurde, dann die Zahlen untereinander neben ihrem Strich mit beiden Grenzen, danach jede Angabe in ihrer Zeile.
     private func large(_ sitting: Insights.Sitting, now: Date) -> some View {
         let details = Self.details(sitting)
+        let excess = target.map { Excess(sitting.mean, target: $0).lines } ?? []
         return VStack(alignment: .leading, spacing: 10) {
             if let target { GoalSentence(isUnder: target.check(sitting.mean).isUnder, base: 22) }
             when(sitting, now: now)
             LargeMeasure(mean: sitting.mean, part: sitting.part, target: target, progress: grown)
                 .accessibilityIdentifier("today.value")
+            if !excess.isEmpty {
+                // Steht schon im Satz, den VoiceOver zu den Zahlen sagt.
+                Text(excess.joined(separator: "\n"))
+                    .font(Praxis.text(15, .semibold, relativeTo: .footnote)).foregroundStyle(Praxis.over)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
+            }
             if !details.isEmpty {
                 Text(details.joined(separator: "\n"))
                     .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
@@ -375,6 +385,8 @@ struct TodayView: View {
 /// Pause vor der zweiten Messung: Der Zähler läuft ab der ersten, danach steht da, dass es jetzt geht. Daneben, wie man dabei sitzt.
 struct SecondReadingBlock: View {
     let due: Date
+    /// Höhe des Bilds.
+    var picture: CGFloat = 140
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -413,7 +425,7 @@ struct SecondReadingBlock: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 // Größte Schrift: Der Text braucht die ganze Breite.
-                if !dynamicTypeSize.isAccessibilitySize { PostureFigure(height: 140) }
+                if !dynamicTypeSize.isAccessibilitySize { PostureFigure(height: picture) }
             }
         }
         .onChange(of: remaining == 0) { _, isDone in

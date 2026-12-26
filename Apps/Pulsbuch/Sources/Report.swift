@@ -61,7 +61,8 @@ enum DoctorReport {
     }
 
     /// Steht in der Tabelle vor jeder Messung, die nicht im Ziel ist; auch auf einem Schwarzweiß-Ausdruck zu sehen.
-    static let missedMark = "●"
+    /// Kein Punkt: Punkte heißen im selben Blatt „morgens“ und „abends“.
+    static let missedMark = "▲"
 
     static func pressure(_ reading: ReadingValue, target: TargetRange?) -> String {
         guard let target, !target.contains(reading) else { return reading.pressure }

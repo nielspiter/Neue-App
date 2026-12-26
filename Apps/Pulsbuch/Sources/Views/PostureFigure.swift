@@ -4,7 +4,7 @@ import SwiftUI
 /// Manschette sitzt auf Herzhöhe. Der weiche Bodenschatten gehört zum Bild. Beispielbild, mit KI erzeugt; die Frau gibt es nicht. Für VoiceOver bleibt es still, die Haltung steht in Worten daneben.
 struct PostureFigure: View {
     /// Maße der Bilddatei, in denen auch die Punkte unten vermessen sind.
-    static let size = CGSize(width: 832, height: 918)
+    static let size = CGSize(width: 936, height: 988)
     let height: CGFloat
 
     var body: some View {
@@ -17,28 +17,26 @@ struct PostureFigure: View {
 /// Dasselbe Bild mit vier Hinweisen. Jede feine Linie endet mit einem Punkt genau an der Stelle, um die es geht. Größte Schrift: Die Hinweise
 /// stehen als Zeilen unter dem Bild, daneben wäre kein Platz.
 struct PostureGuide: View {
-    /// Maße, in denen gezeichnet ist: links Platz für einen Hinweis, rechts reicht das Bild bis an den Rand.
+    /// Maße, in denen gezeichnet ist: links Platz für einen Hinweis, rechts reicht das Bild bis an den Rand, darunter steht der zu den Füßen.
     static let size = CGSize(width: 353, height: 306)
+    /// Höhe des Bilds in diesen Maßen.
+    static let picture: CGFloat = 282
     let width: CGFloat
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Stellen im Bild, in Punkten der Bilddatei.
     enum Spot {
         /// Wo der Rücken die Lehne berührt.
-        static let back = CGPoint(x: 68, y: 395)
+        static let back = CGPoint(x: 78, y: 378)
         /// Auf der Manschette, nahe ihrer Unterkante.
-        static let cuff = CGPoint(x: 262, y: 312)
+        static let cuff = CGPoint(x: 294, y: 374)
         /// Der Unterarm auf dem Tisch.
-        static let arm = CGPoint(x: 440, y: 374)
-        /// Spitze des vorderen Schuhs am Boden.
-        static let foot = CGPoint(x: 486, y: 889)
-        /// So weit reicht die Linie der Füße, kurz vor das Tischbein.
-        static let table = CGPoint(x: 774, y: 889)
-        /// Das hintere Tischbein: Davor endet das Wort zu den Füßen.
-        static let leg: CGFloat = 722
+        static let arm = CGPoint(x: 470, y: 394)
+        /// Auf der Sohle des vorderen Schuhs, kurz über dem Boden.
+        static let foot = CGPoint(x: 512, y: 952)
     }
 
-    private static let scale = size.height / PostureFigure.size.height
+    private static let scale = picture / PostureFigure.size.height
     private static let left = size.width - PostureFigure.size.width * scale
 
     /// Eine Stelle des Bilds in den Maßen der Zeichnung.
@@ -55,7 +53,6 @@ struct PostureGuide: View {
 
     private static var labels: [Label] {
         let back = place(Spot.back), cuff = place(Spot.cuff), arm = place(Spot.arm), foot = place(Spot.foot)
-        let table = place(Spot.table).x, leg = place(CGPoint(x: Spot.leg, y: 0)).x
         return [
             Label(id: "back", text: T("posture.back"), frame: CGRect(x: 0, y: back.y - 62, width: 78, height: 57), alignment: .bottomLeading,
                   from: CGPoint(x: 0, y: back.y), to: back),
@@ -63,8 +60,8 @@ struct PostureGuide: View {
                   from: CGPoint(x: cuff.x, y: 3), to: cuff),
             Label(id: "arm", text: T("posture.arm"), frame: CGRect(x: arm.x + 7, y: 67, width: size.width - arm.x - 7, height: 46), alignment: .topLeading,
                   from: CGPoint(x: arm.x, y: 70), to: arm),
-            Label(id: "feet", text: T("posture.feet"), frame: CGRect(x: foot.x + 13, y: foot.y - 42, width: leg - foot.x - 13, height: 38), alignment: .bottomLeading,
-                  from: CGPoint(x: table, y: foot.y), to: foot)
+            Label(id: "feet", text: T("posture.feet"), frame: CGRect(x: foot.x + 7, y: size.height - 20, width: size.width - foot.x - 7, height: 20), alignment: .bottomLeading,
+                  from: CGPoint(x: foot.x, y: size.height - 3), to: foot)
         ]
     }
 
@@ -82,7 +79,7 @@ struct PostureGuide: View {
         // Wird die Zeichnung auf kleinen iPhones schmaler, bleibt die Schrift lesbar; passt sie nicht, rückt sie zusammen.
         let text = max(15 * scale, 13)
         return ZStack(alignment: .topLeading) {
-            PostureFigure(height: Self.size.height * scale).offset(x: Self.left * scale)
+            PostureFigure(height: Self.picture * scale).offset(x: Self.left * scale)
             Canvas { context, _ in
                 for label in labels {
                     let from = CGPoint(x: label.from.x * scale, y: label.from.y * scale)

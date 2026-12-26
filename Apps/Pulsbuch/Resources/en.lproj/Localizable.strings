@@ -283,12 +283,14 @@
 "week.title" = "Your last 7 days";
 "goal.limit" = "below %d";
 "goal.short" = "Target below %d";
+"goal.over" = "%d above";
+"goal.over.named" = "%1$@ %2$d above target";
 "next.today" = "Next reading today, %@";
 "next.today.evening" = "Next reading this evening";
 "next.today.morning" = "Next reading this morning";
 "next.tomorrow" = "Next reading tomorrow, %@";
 "next.tomorrow.morning" = "Next reading tomorrow morning";
-"paywall.includes" = "Premium: compare periods, charts from 90 days up, several people.";
+"paywall.includes" = "Comparison, 90-day charts, several people.";
 "report.avg.every" = "Average of all readings";
 "report.born" = "Date of birth";
 "report.days.few" = "%1$d of %2$d days\nin target";

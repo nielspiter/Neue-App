@@ -283,12 +283,14 @@
 "week.title" = "Uw laatste 7 dagen";
 "goal.limit" = "onder %d";
 "goal.short" = "Doel onder %d";
+"goal.over" = "%d erboven";
+"goal.over.named" = "%1$@ %2$d boven doel";
 "next.today" = "Volgende meting vandaag, %@";
 "next.today.evening" = "Volgende meting vanavond";
 "next.today.morning" = "Volgende meting vanochtend";
 "next.tomorrow" = "Volgende meting morgen, %@";
 "next.tomorrow.morning" = "Volgende meting morgenochtend";
-"paywall.includes" = "Premium: perioden vergelijken, grafiek vanaf 90 dagen, meerdere personen.";
+"paywall.includes" = "Vergelijking, grafiek van 90 dagen, meer personen.";
 "report.avg.every" = "Gemiddelde van alle metingen";
 "report.born" = "Geboortedatum";
 "report.days.few" = "%1$d van %2$d dagen\nbinnen doel";

@@ -135,7 +135,7 @@ struct EntryView: View {
                         if isVeryHigh { VeryHighNotice().id("veryhigh") }
                     }
                     .padding(.horizontal, Praxis.gutter)
-                    .padding(.top, isLarge ? 12 : isVeryHigh ? 4 : 20)
+                    .padding(.top, isLarge ? 22 : isVeryHigh ? 4 : 20)
                     .padding(.bottom, 16)
                 }
                 .scrollBounceBehavior(.basedOnSize)
