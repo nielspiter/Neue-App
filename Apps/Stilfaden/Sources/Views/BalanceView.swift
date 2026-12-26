@@ -227,7 +227,7 @@ struct MonthCalendar: View {
             }
             if let today, !plan.worn.isEmpty {
                 // Die Nadel steckt am heutigen Tag; am rechten Rand zeigt sie nach links. Der Faden läuft bis ins Öhr.
-                let right = plan.column(today) >= 5
+                let right = plan.column(today) >= 6
                 let middle = (CGFloat(plan.column(today)) + 0.5) * column, top = CGFloat(plan.row(today)) * Self.rowHeight
                 Twine(line: ThreadPath(line: Path { path in
                     path.move(to: CGPoint(x: middle, y: top + (plan.worn.contains(today) ? 53 : 61)))

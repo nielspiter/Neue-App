@@ -109,8 +109,13 @@ struct Needle: View {
         NeedleShape()
             .fill(LinearGradient(gradient: Self.steel, startPoint: .top, endPoint: .bottom), style: FillStyle(eoFill: true))
             .frame(width: length + 3, height: height)
-            .shadow(color: Color.black.opacity(0.25), radius: 1.4, x: 0, y: width * 0.6)
+            .overlay(alignment: .leading) {
+                // Das letzte Stück Faden läuft über den Nadelkopf ins Öhr.
+                Capsule().fill(Tone.thread).frame(width: 8, height: width * 0.36)
+            }
             .rotationEffect(.degrees(angle), anchor: UnitPoint(x: 0, y: 0.5))
+            // Nach dem Drehen, damit der Schatten auch bei einer Nadel nach links unten liegt.
+            .shadow(color: Color.black.opacity(0.25), radius: 1.4, x: 0, y: width * 0.6)
             .offset(x: x, y: y - height / 2)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
