@@ -90,9 +90,9 @@ enum Wardrobe {
 
     /// Löscht wirklich alles, was diese App über den Nutzer gespeichert hat. Die gewählte Sprache bleibt.
     static func deleteAll(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard) {
-        try? context.delete(model: Garment.self)
-        try? context.delete(model: Look.self)
-        try? context.delete(model: WearEvent.self)
+        try? context.deleteEach(Garment.self)
+        try? context.deleteEach(Look.self)
+        try? context.deleteEach(WearEvent.self)
         try? context.save()
         badges.reset()
         MorningReminder.off()
