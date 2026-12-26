@@ -39,7 +39,7 @@ final class RouteMathTests: XCTestCase {
 
     func testLiveGap() {
         let best = line(meters: 7400, secPerKm: 310)
-        let gap = RouteMatcher.gap(elapsed: 322, meters: 1000, best: best)
+        let gap = Rival(best: best, total: 2294, points: line(meters: 1000)).gap(elapsed: 322)
         XCTAssertEqual(gap ?? 0, 12, accuracy: 1)
     }
 

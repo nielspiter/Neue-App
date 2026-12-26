@@ -89,6 +89,8 @@ struct LastRing: Equatable {
     var reversed = false
 
     var isCompared: Bool { !verdicts.isEmpty }
+    /// Ein Abschnitt hat keinen Vergleich, andere schon.
+    var hasUnknown: Bool { sections.contains(.unknown) }
 
     @MainActor static func make(route: HomeRoute, last: Activity?, best: Activity?, compares: Bool) -> LastRing {
         guard let last, let best, last.id != best.id else { return LastRing() }
@@ -104,7 +106,8 @@ struct LastRing: Equatable {
             for i in rows.indices where i >= shared { rows[i].best = nil }
         }
         let gaps = rows.map { row in row.best.map { RouteMath.shownGap(row.today, $0) } }
-        ring.sections = gaps.map { RouteVerdict.of($0) }
+        guard gaps.contains(where: { $0 != nil }) else { return ring }
+        ring.sections = RouteVerdict.each(gaps)
         let most = RouteResult.highlight(gaps, total: RouteMath.shownGap(last.moving, best.moving))
         let shape = route.shape
         ring.reversed = along == .reversed
@@ -262,7 +265,7 @@ struct RouteRace: View {
     }
 
     /// Abstand eines Rechtecks zur Mitte der Linie.
-    static func gap(_ box: CGRect, _ line: [CGPoint]) -> CGFloat {
+    nonisolated static func gap(_ box: CGRect, _ line: [CGPoint]) -> CGFloat {
         var least = CGFloat.infinity
         for i in 1..<max(line.count, 1) {
             let a = line[i - 1], b = line[i]
@@ -346,6 +349,14 @@ struct RouteRace: View {
 /// Was die Linien heißen, steht darunter (`RouteLegend`), die Lupe nennt den Abstand als Zahl.
 enum RouteVerdict: Equatable, Hashable, Sendable {
     case faster, even, slower
+    /// Nicht verglichen, obwohl andere Abschnitte es sind: grau gepunktet, nie schwarz, denn Schwarz heißt „gleich“.
+    case unknown
+
+    /// Die Wertung jedes Abschnitts. Gibt es gar keinen Vergleich, ist auch nichts zu unterscheiden, und die Linie bleibt schwarz.
+    static func each(_ gaps: [TimeInterval?]) -> [RouteVerdict] {
+        let compares = gaps.contains { $0 != nil }
+        return gaps.map { $0 == nil && compares ? .unknown : of($0) }
+    }
 
     /// Bis 3 s ist es GPS-Ungenauigkeit, kein Unterschied.
     static func of(_ gap: TimeInterval?) -> RouteVerdict {
@@ -357,13 +368,21 @@ enum RouteVerdict: Equatable, Hashable, Sendable {
     func width(isMost: Bool) -> CGFloat {
         switch self {
         case .even: return 3
+        case .unknown: return 2.4
         case .faster: return isMost ? 8 : 5
         case .slower: return isMost ? 8 : 4
         }
     }
 
     /// Reflexgrün gehört allein der Bestzeit; „schneller“ ist das dunkle Grün der Schrift.
-    var color: Color { self == .faster ? S.ahead : (self == .even ? S.ink : S.behind) }
+    var color: Color {
+        switch self {
+        case .faster: return S.ahead
+        case .even: return S.ink
+        case .slower: return S.behind
+        case .unknown: return S.unknown
+        }
+    }
 }
 
 /// Erklärt die Linien: Strich und Wort. In einer Zeile; passt das nicht, erst enger, dann in zwei gleichmäßigen Zeilen, nie ein Wort allein.
@@ -372,14 +391,17 @@ struct RouteLegend: View {
     var showsBest = false
     /// Sonst nur die Bestzeit (erster Lauf einer Runde).
     var showsVerdicts = true
+    /// Nur wenn im Bild ein Abschnitt ohne Vergleich ist.
+    var showsUnknown = false
     @Environment(\.dynamicTypeSize) private var size
 
-    private enum Entry: Hashable { case best, faster, slower, even }
+    private enum Entry: Hashable { case best, faster, slower, even, unknown }
 
     private var entries: [Entry] {
         var out: [Entry] = []
         if showsBest { out.append(.best) }
         if showsVerdicts { out += [.faster, .slower, .even] }
+        if showsUnknown { out.append(.unknown) }
         return out
     }
 
@@ -401,7 +423,7 @@ struct RouteLegend: View {
 
     private var rows: some View {
         let all = entries, first = (all.count + 1) / 2
-        return Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 4) {
+        return Grid(alignment: .leading, horizontalSpacing: all.count > 4 ? 14 : 24, verticalSpacing: 4) {
             GridRow { ForEach(all.prefix(first), id: \.self) { item($0, 14) } }
             GridRow { ForEach(all.suffix(from: first), id: \.self) { item($0, 14) } }
         }
@@ -421,6 +443,7 @@ struct RouteLegend: View {
         case .faster: return T("sum.faster")
         case .slower: return T("sum.slower")
         case .even: return T("sum.same")
+        case .unknown: return T("sum.none")
         }
     }
 
@@ -434,6 +457,7 @@ struct RouteLegend: View {
             }
         case .slower: Rectangle().fill(S.behind).frame(height: 5)
         case .even: Rectangle().fill(S.ink).frame(height: 3)
+        case .unknown: HStack(spacing: 2.8) { ForEach(0..<(size.isAccessibilitySize ? 4 : 3), id: \.self) { _ in Circle().fill(S.unknown).frame(width: 2.8, height: 2.8) } }
         }
     }
 }
@@ -536,8 +560,8 @@ struct RouteResult: View {
 
     /// Gleiche Nachbarn werden ein Strich, sonst stünde zwischen zwei schnellen Kilometern eine Naht; ein gewählter Kilometer bleibt für sich.
     private func pieces(_ mapped: [CGPoint]) -> [Piece] {
-        let own = index.map { $0 < gaps.count ? gaps[$0] : nil }
-        let verdicts = own.map { RouteVerdict.of($0) }, widths = index.indices.map { verdicts[$0].width(isMost: index[$0] == most) }
+        let each = RouteVerdict.each(gaps), verdicts = index.map { $0 < each.count ? each[$0] : .even }
+        let widths = index.indices.map { verdicts[$0].width(isMost: index[$0] == most) }
         func joins(_ a: Int, _ b: Int) -> Bool {
             if index[a] == index[b] { return true }
             return verdicts[a] == verdicts[b] && widths[a] == widths[b] && index[a] != selected && index[b] != selected
@@ -612,6 +636,7 @@ struct RouteResult: View {
             let wanted = away(sides[0]) >= away(sides[1]) ? sides : [sides[1], sides[0]]
             guard let at = wanted.first(where: { side in taken.allSatisfy { hypot($0.x - side.x, $0.y - side.y) > small + 4 } }) else { continue }
             taken.append(at)
+            // Ein gewählter Abschnitt ohne Vergleich steht in Schwarz: Die Zahl muss zu lesen sein.
             let color = isStrong ? RouteVerdict.of(split < gaps.count ? gaps[split] : nil).color : S.sub
             ctx.draw(Text(verbatim: "\(split + 1)").font(.custom(isStrong ? "Jost-SemiBold" : "Jost-Medium", fixedSize: isStrong ? small + 4 : small)).foregroundStyle(color), at: at)
         }

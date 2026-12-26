@@ -175,7 +175,7 @@ struct TodayView: View {
             let found = ring.sections.indices.filter { ring.sections[$0] == verdict }
             return found.isEmpty ? nil : "\(word): \(Units.distanceUnit) " + found.map { "\($0 + 1)" }.joined(separator: ", ")
         }
-        let words = [parts(.slower, T("sum.slower")), parts(.faster, T("sum.faster"))].compactMap { $0 }
+        let words = [parts(.slower, T("sum.slower")), parts(.faster, T("sum.faster")), parts(.unknown, T("sum.none"))].compactMap { $0 }
         return words.isEmpty ? nil : words.joined(separator: ". ")
     }
 
@@ -211,7 +211,8 @@ struct TodayView: View {
                     Text(T("offer.title")).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
                         .accessibilityAddTraits(.isHeader)
                     Text(Self.offerText(route, times: runs.count, length: length, named: route.id != mainRoute.route?.id)).font(S.text(15)).foregroundStyle(S.sub)
-                    let row = large ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+                    // Beide Knöpfe immer gleich hoch: Passt eine Antwort nicht in die halbe Breite, stehen sie untereinander.
+                    let row = large || !Self.answersFit(page.width - 32, size: answerSize) ? AnyLayout(VStackLayout(spacing: large ? 10 : 8)) : AnyLayout(HStackLayout(spacing: 10))
                     row {
                         answer("offer.yes", route, true)
                         answer("offer.no", route, false)
@@ -229,6 +230,14 @@ struct TodayView: View {
         let new = "\(Units.distance(length)) \(Units.distanceUnit)", old = "\(Units.distance(route.length)) \(Units.distanceUnit)"
         let what = new == old ? T("offer.other", times) : T("offer.length", times, new, old)
         return (named ? route.name + ": " : "") + what + " " + T("offer.keeps")
+    }
+
+    @ScaledMetric(relativeTo: .subheadline) private var answerSize = 16.0
+
+    /// Passen beide Antworten in Kapseln mit je 10 pt Rand einzeilig nebeneinander?
+    static func answersFit(_ width: CGFloat, size: CGFloat) -> Bool {
+        let widest = ["offer.yes", "offer.no"].map { TextWidth.of(T($0), "Jost-Medium", size) }.max() ?? 0
+        return widest + 21 <= (width - 10) / 2
     }
 
     private func answer(_ key: String, _ route: HomeRoute, _ isNew: Bool) -> some View {

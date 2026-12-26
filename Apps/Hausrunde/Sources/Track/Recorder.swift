@@ -41,6 +41,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     private(set) var startDate: Date?
     /// Ziel-Runde (vorgewählt oder unterwegs erkannt).
     private(set) var target: RouteTarget?
+    /// Das Bestzeit-Ich auf der Ziel-Runde; nil ohne Runde oder wenn die Bestzeit nur angegeben ist.
+    private var rival: Rival?
     private(set) var recognizedLive = false
     /// 0 = kein Signal … 3 = gut.
     private(set) var gpsQuality = 0
@@ -110,13 +112,13 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
 
     /// Abstand zur Bestzeit an der aktuellen Stelle (positiv = langsamer).
     var gap: TimeInterval? {
-        guard let target, distance > 50 else { return nil }
+        guard let target, distance > Rival.settling else { return nil }
         if target.bestIsClaimed == true { return byPlace?.gap }
-        return RouteMatcher.gap(elapsed: moving, meters: distance + headStart, best: target.best)
+        return rival?.gap(elapsed: moving)
     }
 
-    /// Kam das GPS heute oder bei der Bestzeit spät, liegt der eigene Anfang auf ihrer Spur weiter vorn oder hinten.
-    private var headStart: Double { target.map { RouteBook.headStart(today: points, best: $0.best).meters } ?? 0 }
+    /// Kein Abstand möglich: Das GPS kam spät, und der Startort ist nicht sicher (wie „Ohne Vergleich“ in der Auswertung).
+    var isUnsure: Bool { rival?.isUnsure == true }
 
     /// Vergleich nach Ort, wenn die Bestzeit nur angegeben ist.
     private var byPlace: (gap: TimeInterval, behind: Double)? {
@@ -127,10 +129,15 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     /// So viele Meter weit ist das Bestzeit-Ich, gezählt wie der eigene Weg.
     var bestDistance: Double {
         guard let target else { return 0 }
+        guard target.bestIsClaimed == true else { return max(0, distance + (rival?.lead(elapsed: moving) ?? 0)) }
         let reached = RouteBook.distance(at: moving, in: target.best)
-        guard target.bestIsClaimed == true else { return max(0, reached - headStart) }
         guard let here = byPlace else { return reached }
         return max(0, distance + reached - here.behind)
+    }
+
+    /// Neue Ziel-Runde: Der bisherige Weg läuft noch einmal auf ihr mit.
+    private func follow() {
+        rival = target.flatMap { $0.bestIsClaimed == true ? nil : Rival(best: $0.best, total: $0.bestTime, points: points) }
     }
 
     func requestPermission() {
@@ -143,10 +150,11 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     func start(sport: Sport, target: RouteTarget?, candidates: [RouteTarget]) -> Bool {
         guard !isBlocked else { return false }
         self.sport = sport
+        points = []
         self.target = target
+        follow()
         self.recognizedLive = false
         self.candidates = candidates.filter { $0.best.count > 1 }
-        points = []
         distance = 0
         movingBefore = 0
         lastMatchCheck = 0
@@ -167,10 +175,11 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     func resume(from draft: Recording, candidates: [RouteTarget]) -> Bool {
         guard !isBlocked else { return false }
         sport = draft.sport
+        points = draft.points
         target = draft.target
+        follow()
         recognizedLive = draft.target != nil
         self.candidates = candidates.filter { $0.best.count > 1 }
-        points = draft.points
         distance = draft.distance
         movingBefore = draft.moving
         lastMatchCheck = draft.distance
@@ -261,6 +270,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         phase = .idle
         resumedAt = nil
         target = nil
+        rival = nil
         candidates = []
         points = []
         distance = 0
@@ -360,7 +370,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
                 if startsNewPiece || (pausedBefore && d > 30) {
                     startsNewPiece = false
                     p.gap = true
-                    points.append(p)
+                    add(p)
                     continue
                 }
                 guard d >= 3 else { continue }
@@ -368,11 +378,16 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
                 if p.time > last.time, d / (p.time - last.time) > 60 { continue }
                 distance += d
             }
-            points.append(p)
+            add(p)
         }
         detectRoute()
         saveDraft(force: false)
         if isActive { LiveRun.sync(self) }
+    }
+
+    private func add(_ p: GeoPoint) {
+        points.append(p)
+        rival?.advance(to: p)
     }
 
     /// Tempo dieses Orts; liefert iOS keins (negativ), aus Weg und Zeit der letzten 6 s. `nil` = noch nicht bestimmbar.
@@ -421,11 +436,15 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         guard distance >= 400, distance - lastMatchCheck >= 200 else { return }
         lastMatchCheck = distance
         // Vorgewählte Runde nicht gelaufen: kein Abstand zu einer Strecke, auf der die Person gar nicht ist.
-        if let t = target, !recognizedLive, !RouteBook.liveMatch(sofar: points, shape: t.shape) { target = nil }
+        if let t = target, !recognizedLive, !RouteBook.liveMatch(sofar: points, shape: t.shape) {
+            target = nil
+            rival = nil
+        }
         guard target == nil else { return }
         if let hit = candidates.first(where: { $0.sport == sport && RouteBook.liveMatch(sofar: points, shape: $0.shape) }) {
             target = hit
             recognizedLive = true
+            follow()
         }
     }
 
@@ -434,9 +453,10 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     /// Zeigt einen erfundenen Zwischenstand (nur `-shotOpen record` in der CI).
     func showDemo(target: RouteTarget, sofar: [GeoPoint], phase shown: Phase = .running) {
         sport = .run
-        self.target = target
-        recognizedLive = true
         points = sofar
+        self.target = target
+        follow()
+        recognizedLive = true
         distance = RouteMath.length(sofar)
         movingBefore = (sofar.last?.time ?? 0)
         startDate = Date().addingTimeInterval(-movingBefore - 60)

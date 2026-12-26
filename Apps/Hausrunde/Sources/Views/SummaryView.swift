@@ -203,7 +203,7 @@ struct SummaryView: View {
 
     private func fitMap() {
         guard !showsAll, viewport > 0, content > 0, !typeSize.isAccessibilitySize else { return }
-        let wanted = min(700, max(ringed ? 150 : 180, (mapHeight + viewport - content).rounded()))
+        let wanted = min(700, max(ringed || failed ? 150 : 180, (mapHeight + viewport - content).rounded()))
         if abs(wanted - mapHeight) > 1 { mapHeight = wanted }
     }
 
@@ -220,8 +220,8 @@ struct SummaryView: View {
         ScrollViewReader { reader in
             scroll(look)
                 .onChange(of: failed) { _, now in
-                    // Größte Schrift: Warum es nicht geklappt hat, steht ganz oben.
-                    if now, typeSize.isAccessibilitySize { withAnimation(still ? nil : .easeInOut(duration: 0.2)) { reader.scrollTo(Self.top, anchor: .top) } }
+                    // Warum es nicht geklappt hat, steht ganz oben.
+                    if now { withAnimation(still ? nil : .easeInOut(duration: 0.2)) { reader.scrollTo(Self.top, anchor: .top) } }
                 }
         }
     }
@@ -234,8 +234,8 @@ struct SummaryView: View {
                 header(look).id(Self.top)
                 if typeSize.isAccessibilitySize {
                     // Zuerst das Ergebnis in Worten, dann die Runde und die Zahlen, zuletzt, was die Farben heißen.
-                    // Steht darüber noch, dass nicht gespeichert ist, etwas kleiner: Der Satz bleibt über dem Knopf ganz.
-                    words(look).dynamicTypeSize(...(failed && isNew ? DynamicTypeSize.accessibility1 : .accessibility3)).padding(.top, 10)
+                    // Der Satz in 28 pt: So ist darunter auch auf dem kleinen iPhone noch die Runde mit ihrem neuen Ring zu sehen.
+                    words(look).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 8)
                     result(look).padding(.top, 4)
                     numbers(look).padding(.top, 24)
                     legend(look).padding(.top, 24)
@@ -263,23 +263,21 @@ struct SummaryView: View {
             if case .new(let r) = mode { saveButton(r) } else { doneButton }
         }
         .hrScreen()
-        .task(id: isNew) { makeFiles(look) }
+        .task(id: isNew) { if case .saved(let a) = mode { gpxURL = Export.gpx(a) } }
+        .task(id: ShareCard.Facts(title: look.name ?? sport.title, moving: moving, gap: look.gap, gaps: look.gaps)) {
+            shareURL = points.count > 2 ? card(look).fileURL() : nil
+        }
         .fullScreenCover(isPresented: $showsPlus) { PlusView() }
         .confirmationDialog(T("sum.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) { deleteButton }
     }
 
     private func header(_ look: Look) -> some View {
-        // Bei sehr großer Schrift stehen die Symbole in einer eigenen Zeile über dem Namen.
-        let top = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
-        return VStack(alignment: .leading, spacing: 0) {
-            top {
-                if typeSize.isAccessibilitySize {
-                    icons
-                    if failed, isNew { failure.padding(.bottom, 16) }
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
                 title(look.name ?? sport.title).frame(maxWidth: .infinity, alignment: .leading)
-                if !typeSize.isAccessibilitySize { icons }
+                icons
             }
+            if failed, isNew { failure.padding(.top, 4).padding(.bottom, typeSize.isAccessibilitySize ? 16 : 6) }
             // Zeit und Abstand gehören in eine Zeile; bei sehr großer Schrift steht der Abstand darunter, nie halb umgebrochen.
             let line = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
                                                     : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
@@ -376,14 +374,14 @@ struct SummaryView: View {
     @ViewBuilder private func legend(_ look: Look) -> some View {
         if showsRing, let ring = look.ring {
             if ring.last.isCompared {
-                RouteLegend(showsBest: true)
+                RouteLegend(showsBest: true, showsUnknown: ring.last.hasUnknown)
             } else if !ring.isBest, ring.rings.contains(true) {
                 RouteLegend(showsBest: true, showsVerdicts: false)
             }
         } else if hasColors(look) {
             // Nicht die ganze Runde: Farben gibt es erst beim Berühren. Der Platz bleibt frei, damit die Linie dabei nicht unter dem Finger springt.
             let hidden = !look.whole.isEmpty && selected == nil
-            RouteLegend().opacity(hidden ? 0 : 1).accessibilityHidden(hidden)
+            RouteLegend(showsUnknown: RouteVerdict.each(look.gaps).contains(.unknown)).opacity(hidden ? 0 : 1).accessibilityHidden(hidden)
         }
     }
 
@@ -428,7 +426,8 @@ struct SummaryView: View {
 
     private func title(_ name: String) -> some View {
         let day = start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale))
-        let font = typeSize.isAccessibilitySize ? S.fixed(28, medium: true) : S.text(15, weight: .semibold)
+        // Größte Schrift: feste 20 pt neben den Symbolen, die Zeit darunter ist die Hauptsache.
+        let font = typeSize.isAccessibilitySize ? S.fixed(20, medium: true) : S.text(15, weight: .semibold)
         // Passt es nicht in eine Zeile, steht das Datum darunter, ohne Punkt.
         return ViewThatFits(in: .horizontal) {
             Text(verbatim: name + " · " + day).lineLimit(1)
@@ -486,7 +485,7 @@ struct SummaryView: View {
 
     /// Die Zeichnung steht mittig in dem Platz, der zwischen Zahlen und Fuß frei bleibt.
     private func stage<Drawing: View>(most: CGFloat, @ViewBuilder _ drawing: (CGFloat) -> Drawing) -> some View {
-        let room = typeSize.isAccessibilitySize ? 224 : mapHeight
+        let room = typeSize.isAccessibilitySize ? max(164, min(224, viewport - 330)) : mapHeight
         return drawing(min(most, room - (typeSize.isAccessibilitySize ? 0 : 16))).frame(maxWidth: .infinity).frame(height: room)
     }
 
@@ -654,12 +653,9 @@ struct SummaryView: View {
         }
     }
 
-    @MainActor private func makeFiles(_ look: Look) {
-        if case .saved(let a) = mode { gpxURL = Export.gpx(a) }
-        guard shareURL == nil, points.count > 2 else { return }
-        let card = ShareCard(title: look.name ?? sport.title, date: start, points: points, moving: moving, distance: distance,
-                             sport: sport, gap: look.gap, index: look.index, gaps: look.gaps, most: look.most)
-        shareURL = card.fileURL()
+    private func card(_ look: Look) -> ShareCard {
+        ShareCard(title: look.name ?? sport.title, date: start, points: points, moving: moving, distance: distance,
+                  sport: sport, gap: look.gap, index: look.index, gaps: look.gaps, most: look.most)
     }
 
     private var elevation: some View {
@@ -679,25 +675,18 @@ struct SummaryView: View {
     }
 
     private func saveButton(_ recording: Recording) -> some View {
-        VStack(spacing: 10) {
-            // Größte Schrift: Der Satz steht oben im Text, sonst bliebe von der Auswertung nichts zu sehen.
-            if failed, !typeSize.isAccessibilitySize {
-                Text(T("sum.save.failed")).font(S.text(15, weight: .medium)).foregroundStyle(S.ink)
-                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Button { save(recording) } label: { Text(T(failed ? "sum.save.again" : "sum.save")) }
-                .buttonStyle(StartButtonStyle(height: 56))
-        }
-        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 8)
-        .hrFadeAbove()
+        Button { save(recording) } label: { Text(T(failed ? "sum.save.again" : "sum.save")) }
+            .buttonStyle(StartButtonStyle(height: 56))
+            .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 8)
+            .hrFadeAbove()
     }
 
-    /// Größte Schrift: „Noch nicht gespeichert.“ rot, darunter, was zu tun ist.
+    /// „Noch nicht gespeichert.“ rot, darunter, was zu tun ist.
     private var failure: some View {
-        let text = T("sum.save.failed"), end = text.range(of: ". ")
+        let text = T("sum.save.failed"), end = text.range(of: ". "), large = typeSize.isAccessibilitySize
         return VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: end.map { String(text[..<$0.lowerBound]) + "." } ?? text).font(S.fixed(24, medium: true)).foregroundStyle(S.warn)
-            if let end { Text(verbatim: String(text[end.upperBound...])).font(S.fixed(20)).foregroundStyle(S.ink) }
+            Text(verbatim: end.map { String(text[..<$0.lowerBound]) + "." } ?? text).font(large ? S.fixed(24, medium: true) : S.head(17)).foregroundStyle(S.warn)
+            if let end { Text(verbatim: String(text[end.upperBound...])).font(large ? S.fixed(20) : S.text(15)).foregroundStyle(S.ink) }
         }
         .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

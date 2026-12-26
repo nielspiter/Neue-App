@@ -178,6 +178,9 @@ enum RouteBook {
         var isSure = true
     }
 
+    /// Bis zu so vielen Sekunden ohne GPS gilt der Startort als bekannt.
+    static let lateStart = 5.0
+
     /// Die Uhr läuft ab „Start“, der erste Ort kommt oft später. Wer dabei schon läuft, beginnt seine Spur weiter vorn; wer steht, nicht. Das zeigt der
     /// Vergleich der ersten Orte, aber nur so viel, wie sich vor dem ersten Ort laufen ließ. Alles darüber heißt: woanders gestartet, dann zählt die Strecke.
     static func headStart(today: [GeoPoint], best: [GeoPoint]) -> HeadStart {
@@ -189,8 +192,8 @@ enum RouteBook {
         let limit = min(max(mine, theirs) + 150, length / 3, other / 3)
         let ahead = RouteMath.foot(of: a, on: best, within: limit), behind = RouteMath.foot(of: b, on: today, within: limit)
         var way = ahead.along - behind.along
-        // Unter 10 m (rund 3 s) kann nichts falsch werden.
-        guard mine + theirs >= 10 else { return HeadStart(meters: within(way)) }
+        // Wenige Sekunden: Der erste Ort ist oft ungenauer als der Weg davor lang, und falsch werden können nur diese Sekunden.
+        guard max(a.time, b.time) > lateStart else { return HeadStart(meters: within(way)) }
         var isSure = abs(way - within(way)) <= 18 && (way >= 0 ? ahead.beside : behind.beside) <= RouteFit.corridor
         // Ein Rundweg endet, wo er begann: Liegen die Ziele auseinander, lagen wohl auch die Starts auseinander, und zwar um dasselbe Stück.
         if a.distance(to: end) <= 75 + mine, b.distance(to: bestEnd) <= 75 + theirs, end.distance(to: bestEnd) > 30 {

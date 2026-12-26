@@ -33,8 +33,12 @@ enum S {
     static let track = dyn(0xD9DFE4, 0x3A3E47)
     /// Punkte und Striche einer Runde, die es noch nicht gibt oder die nicht ganz gelaufen wurde.
     static let dash = dyn(0xB9C0C9, 0x5A616D)
+    /// Punkte eines Abschnitts, der nicht verglichen wurde.
+    static let unknown = dyn(0x7F8793, 0x858D99)
     /// Feiner Ring je Lauf um die Runde (`RingDrawing`).
     static let ring = dyn(0xAEB7C1, 0x5A626E)
+    /// Kräftigerer Ring für je zehn ältere Läufe.
+    static let tens = dyn(0x77808C, 0x9098A5)
     /// Kante um Reflexgrün, damit es auf Weiß nicht verschwindet (dunkel unnötig).
     static let flagEdge = dyn(0x5E7300, 0xC8F031)
     /// Vergangene Wochen im Wochenbild.

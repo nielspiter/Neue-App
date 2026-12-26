@@ -156,7 +156,7 @@ struct RingDrawing: View, Animatable {
     var wordsAt: CGFloat = 0
     var titleSize: CGFloat = 14
     var valueSizes: [CGFloat] = []
-    /// Von A nach B: Name des Kilometers, den der Satz nennt („km 1“), außen neben seinem Stück.
+    /// Name des Kilometers, den der Satz nennt („km 6“), außen neben seinem Stück.
     var mark: String?
 
     var animatableData: Double {
@@ -187,7 +187,10 @@ struct RingDrawing: View, Animatable {
 
     private func rings(_ ctx: GraphicsContext, light: Bool) {
         let style = picture.style
-        for old in picture.core { ctx.stroke(closed(old), with: .color(S.ring), style: Self.round(style.ring)) }
+        for (i, old) in picture.core.enumerated() {
+            let isTen = i < picture.tens
+            ctx.stroke(closed(old), with: .color(isTen ? S.tens : S.ring), style: Self.round(isTen ? 1.6 : style.ring))
+        }
         for ring in picture.rings {
             // Der neueste Ring läuft einmal um die Runde.
             let path = ring.isNewest && grow < 1 ? grown(ring) : closed(ring.points)
@@ -195,6 +198,9 @@ struct RingDrawing: View, Animatable {
                 let width = ring.isNewest ? style.newestBest : style.best
                 if style.hasEdge, light { ctx.stroke(path, with: .color(S.flagEdge), style: Self.round(width + 1)) }
                 ctx.stroke(path, with: .color(S.flag), style: Self.round(width))
+            } else if ring.isNewest, picture.isOnLine {
+                // Die Farben liegen auf der Strecke: Der Ring zeigt nur, dass es dieser Lauf ist.
+                ctx.stroke(path, with: .color(S.sub), style: Self.round(1.5))
             } else if ring.isNewest, !picture.parts.isEmpty {
                 var own = ctx
                 if grow < 1 { own.clip(to: path.strokedPath(StrokeStyle(lineWidth: 12, lineCap: .butt, lineJoin: .round))) }
@@ -221,14 +227,21 @@ struct RingDrawing: View, Animatable {
         for (i, p) in picture.line.enumerated() {
             if i == 0 || picture.breaks.contains(i) { path.move(to: p) } else { path.addLine(to: p) }
         }
-        ctx.stroke(path, with: .color(S.ink), style: Self.round(picture.style.line))
+        if picture.isOnLine {
+            // Gleich zuerst, der genannte Kilometer zuletzt: Auf hin und zurück liegen zwei übereinander.
+            for part in picture.parts where part.verdict == .even { ctx.stroke(part, even: picture.style.line) }
+            for part in picture.parts where part.verdict != .even && !part.isMost { ctx.stroke(part, even: picture.style.line) }
+            for part in picture.parts where part.isMost { ctx.stroke(part, even: picture.style.line) }
+        } else {
+            ctx.stroke(path, with: .color(S.ink), style: Self.round(picture.style.line))
+        }
         if picture.style.hasStart, let start = picture.line.first { ctx.dot(start, radius: 6, color: S.ink) }
     }
 
     private func name(_ ctx: GraphicsContext) {
-        guard let mark, picture.isOpen, grow >= 1, let part = picture.parts.first(where: \.isMost) else { return }
+        guard let mark, grow >= 1, let part = picture.parts.first(where: \.isMost) else { return }
         let text = ctx.resolve(Text(verbatim: mark).font(.custom("Jost-SemiBold", fixedSize: 17)).foregroundStyle(part.verdict.color))
-        guard let box = picture.markBox(text.measure(in: picture.size)) else { return }
+        guard let box = picture.markBox(text.measure(in: picture.size)) ?? picture.markBox(RingPicture.nameSize) else { return }
         ctx.draw(text, at: CGPoint(x: box.midX, y: box.midY))
     }
 
@@ -268,7 +281,12 @@ extension GraphicsContext {
     }
 
     /// Die Form sagt dasselbe wie die Farbe: gleich = dünn schwarz, langsamer = dick und voll, schneller = zwei dünne Linien.
+    /// Ohne Vergleich = graue Punkte.
     func stroke(_ path: Path, verdict: RouteVerdict, width: CGFloat, opacity: Double = 1, cap: CGLineCap = .butt) {
+        if verdict == .unknown {
+            stroke(path, with: .color(verdict.color.opacity(opacity)), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round, dash: [0.01, 5.6]))
+            return
+        }
         let style = StrokeStyle(lineWidth: width, lineCap: cap, lineJoin: .round)
         stroke(path, with: .color(verdict.color.opacity(opacity)), style: style)
         if verdict == .faster {
@@ -280,7 +298,9 @@ extension GraphicsContext {
         var path = Path()
         path.addLines(part.points)
         if part.isLoop { path.closeSubpath() }
-        stroke(path, verdict: part.verdict, width: part.isBack ? 2 : part.verdict == .even ? even : part.verdict.width(isMost: part.isMost))
+        // Die Rückseite einer offenen Strecke misst nichts: fein und grau wie die Ringe davor, denn Schwarz heißt „gleich“.
+        if part.isBack { return stroke(path, with: .color(S.ring), style: RingDrawing.round(1)) }
+        stroke(path, verdict: part.verdict, width: part.verdict == .even ? even : part.verdict.width(isMost: part.isMost))
     }
 }
 

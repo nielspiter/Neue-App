@@ -313,3 +313,5 @@
 "best.short" = "GPS shows the best time is about %d m short.";
 "sum.skip" = "Don’t count as best time";
 "sum.unsure" = "No comparison: %@. GPS came too late to pin down the start.";
+"sum.none" = "not compared";
+"rec.unsure" = "No gap: GPS came too late.";

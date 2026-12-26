@@ -313,3 +313,5 @@
 "best.short" = "Volgens de gps mist de beste tijd ongeveer %d m.";
 "sum.skip" = "Niet als beste tijd tellen";
 "sum.unsure" = "Geen vergelijking: %@. De gps kwam te laat om de start te bepalen.";
+"sum.none" = "niet vergeleken";
+"rec.unsure" = "Geen verschil: de gps kwam te laat.";

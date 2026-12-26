@@ -313,3 +313,5 @@
 "best.short" = "Według GPS rekordowi brakuje około %d m.";
 "sum.skip" = "Nie licz jako rekord";
 "sum.unsure" = "Bez porównania: %@. GPS złapał sygnał za późno, by ustalić start.";
+"sum.none" = "bez porównania";
+"rec.unsure" = "Bez różnicy: GPS złapał sygnał za późno.";

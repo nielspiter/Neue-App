@@ -12,6 +12,7 @@ light
 5c-von-selbst-pausiert -shotStage 2 -seedDemo YES -shotOpen record -shotRecord pause
 5d-aufzeichnen-ohne-plus -shotStage 2 -seedDemo YES -shotOpen record -shotFree YES
 5e-aufzeichnen-weit-hinten -shotStage 2 -seedDemo YES -shotOpen record -shotRecord weit
+5f-aufzeichnen-ohne-abstand -shotStage 2 -seedDemo YES -shotOpen record -shotRecord spaet
 6-auswertung -shotStage 2 -seedDemo YES -shotOpen summary
 6b-alle-kilometer -shotStage 2 -seedDemo YES -shotOpen summary -shotSplits YES
 6c-gespeichert -shotStage 2 -seedDemo YES -startTab history -shotOpen saved

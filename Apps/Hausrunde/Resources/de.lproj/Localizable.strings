@@ -313,3 +313,5 @@
 "best.short" = "Der Bestzeit fehlen laut GPS rund %d m.";
 "sum.skip" = "Nicht als Bestzeit werten";
 "sum.unsure" = "Ohne Vergleich: %@. Das GPS kam zu spät für einen genauen Startort.";
+"sum.none" = "ohne Vergleich";
+"rec.unsure" = "Ohne Abstand: Das GPS kam zu spät.";

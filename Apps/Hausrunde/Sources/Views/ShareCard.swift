@@ -38,6 +38,14 @@ struct ShareCard: View {
     /// Der dicke Abschnitt.
     var most: Int?
 
+    /// Was sich an einer gespeicherten Einheit noch ändern kann: Gilt eine andere Bestzeit oder heißt die Runde anders, entsteht das Bild neu.
+    struct Facts: Equatable {
+        var title: String
+        var moving: TimeInterval
+        var gap: TimeInterval?
+        var gaps: [TimeInterval?]
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("\(title) · \(date.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)))")
@@ -45,7 +53,7 @@ struct ShareCard: View {
             if let shown = PrivacyZone.range(points), index.count == points.count {
                 RouteResult(points: Array(points[shown]), index: Array(index[shown]), gaps: gaps, most: most, showsStart: false)
                     .frame(height: 320)
-                if gaps.contains(where: { $0 != nil }) { RouteLegend() }
+                if gaps.contains(where: { $0 != nil }) { RouteLegend(showsUnknown: RouteVerdict.each(gaps).contains(.unknown)) }
             }
             HStack(alignment: .firstTextBaseline, spacing: 14) {
                 Text(RouteMath.durationText(moving)).font(.custom("Jost-Light", size: 76)).monospacedDigit()

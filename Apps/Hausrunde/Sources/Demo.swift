@@ -158,13 +158,18 @@ enum DemoData {
         run.moving = points.last?.time ?? 0
     }
 
-    /// Ziel und Zwischenstand für das Bildschirmfoto der Aufzeichnung (+10 s nach 4,6 km, mit `-shotRecord` auch davor oder weit dahinter).
+    /// Ziel und Zwischenstand für das Bildschirmfoto der Aufzeichnung (+10 s nach 4,6 km, mit `-shotRecord` auch davor, weit dahinter oder ohne Abstand).
     static func recordingSnapshot(context: ModelContext) -> (RouteTarget, [GeoPoint])? {
         let routes = (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []
         let all = (try? context.fetch(FetchDescriptor<Activity>())) ?? []
         guard let lake = routes.first(where: { $0.id == lakeID }), let target = Library.target(for: lake, activities: all) else { return nil }
         let slower = shot("shotRecord") == "vorn" ? -2.3 : (shot("shotRecord") == "weit" ? 160 : 2.3)
         let path = timed(loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1), secPerKm: 310.3 + slower)
+        if shot("shotRecord") == "spaet" {
+            // 80 m weiter auf der Runde gestartet, das GPS kam nach 12 s: kein Abstand.
+            let lap = loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1), moved = Array(lap[8...]) + Array(lap[1...8])
+            return (target, timed(moved, secPerKm: 312.6).filter { $0.time >= 12 && $0.time <= 312.6 * 4.62 })
+        }
         let sofar = Array(path.prefix { $0.time <= (310.3 + slower) * 4.62 })
         return (target, sofar)
     }

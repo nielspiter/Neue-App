@@ -88,16 +88,16 @@ struct RoutesView: View {
         let route = entry.route, runs = entry.runs, best = entry.best
         let last = runs.first
         let large = size.isAccessibilitySize
-        let picture = large ? (width < 380 ? CGSize(width: 112, height: 88) : CGSize(width: 150, height: 120)) : (isNarrow ? CGSize(width: 80, height: 72) : (isSmall ? CGSize(width: 80, height: 76) : CGSize(width: 88, height: 80)))
-        let space: CGFloat = isNarrow ? 10 : (isSmall ? 11 : 14)
+        let picture = large ? (width < 380 ? CGSize(width: 112, height: 88) : CGSize(width: 150, height: 120)) : (isNarrow ? CGSize(width: 60, height: 64) : (isSmall ? CGSize(width: 80, height: 76) : CGSize(width: 88, height: 80)))
+        let space: CGFloat = isNarrow ? 8 : (isSmall ? 11 : 14)
         let lastText = last.map { Library.lastText($0, best: best, on: route) }
         let column = max(TextWidth.of(best.map { RouteMath.durationText($0.moving) } ?? "–", "Jost-Light", timeSize), TextWidth.of(lastText ?? "", "Jost-Regular", 13))
         // Ein langes Wort schrumpft lieber um ein paar Prozent, als dass es zwei Buchstaben in die nächste Zeile schickt.
         let nameSize = Hyphens.size(of: route.name, in: width - 32 - picture.width - 2 * space - column)
         let name = VStack(alignment: .leading, spacing: 0) {
-            // Alle Namen gleich groß, höchstens drei Zeilen; ganz steht er in der Runde.
+            // Alle Namen gleich groß und ganz; nur ein sehr langer endet nach vier Zeilen, auf dem schmalen iPhone nach sechs.
             Text(verbatim: Hyphens.soft(route.name)).font(large ? S.head(28) : .custom("Jost-Medium", size: nameSize, relativeTo: .body)).foregroundStyle(S.ink)
-                .lineLimit(3).multilineTextAlignment(.leading)
+                .lineLimit(isNarrow ? 6 : 4).multilineTextAlignment(.leading)
             Text("\(Units.distance(route.length)) \(Units.distanceUnit) · \(runs.count)×")
                 .font(S.text(14)).foregroundStyle(S.sub)
         }
@@ -148,10 +148,10 @@ enum Hyphens {
         .joined(separator: " ")
     }
 
-    /// Schriftgröße für einen Namen: 17 pt, bis 10 % kleiner, wenn sein längstes Wort dann in eine Zeile passt.
+    /// Schriftgröße für einen Namen: 17 pt, bis 15 pt, wenn sein längstes Wort dann in eine Zeile passt.
     static func size(of name: String, in width: CGFloat) -> CGFloat {
         let words = name.split { $0 == " " || $0 == "-" }.map { TextWidth.of(String($0), "Jost-Medium", 17) }
-        guard let longest = words.max(), width > 0, longest > width - 1, longest * 0.9 <= width - 1 else { return 17 }
+        guard let longest = words.max(), width > 0, longest > width - 1, longest * 15 / 17 <= width - 1 else { return 17 }
         return 17 * (width - 1) / longest
     }
 
@@ -190,7 +190,8 @@ struct RouteDetailView: View {
         let best = Library.best(of: route, in: activities)
         let large = size.isAccessibilitySize
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
+            // Der Kopf ist immer gebaut, nur die Zeilen erst beim Rollen: Sonst wüsste die Seite nicht, ob ihr Titel noch zu sehen ist.
+            VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     PageTitle(route.name).frame(maxWidth: .infinity, alignment: .leading)
                     Button {
@@ -204,6 +205,10 @@ struct RouteDetailView: View {
                     .padding(.trailing, -11).padding(.vertical, -6)
                     .accessibilityLabel(T("route.name"))
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { [top] bottom in
+                    let gone = bottom < top + 6
+                    if gone != isScrolled { isScrolled = gone }
+                }
                 RouteFacts(route: route, count: runs.count, best: best).font(S.text(16)).foregroundStyle(S.sub)
                 RouteRings(route: route, runs: runs, best: best).id(route.id)
                     .frame(height: 206)
@@ -213,11 +218,7 @@ struct RouteDetailView: View {
                 Button { onStart(route.sport, route) } label: { Text(T("today.start.\(route.sport.rawValue)")) }
                     .buttonStyle(StartButtonStyle())
                     .padding(.bottom, 12)
-                ForEach(runs) { a in
-                    Hairline()
-                    row(a, isBest: a.id == best?.id, large: large)
-                }
-                Hairline()
+                list(Self.years(runs), best: best?.id, large: large)
                 Button { confirmRemove = true } label: {
                     Text(T("route.remove")).font(S.text(17, weight: .medium)).foregroundStyle(S.warn)
                         .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading).contentShape(Rectangle())
@@ -229,7 +230,17 @@ struct RouteDetailView: View {
             .padding(.horizontal, 16).padding(.bottom, 24)
         }
         .hrPage()
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top = $0 }
+        .overlay(alignment: .top) { if isScrolled { Hairline() } }
         .navigationTitle("")
+        .toolbar {
+            // Beim Rollen bleibt zu sehen, welche Runde das ist.
+            ToolbarItem(placement: .principal) {
+                Text(verbatim: route.name).font(S.text(17, weight: .semibold)).foregroundStyle(S.ink).lineLimit(1)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .opacity(isScrolled ? 1 : 0).accessibilityHidden(!isScrolled)
+            }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .tint(S.ink)
@@ -252,13 +263,52 @@ struct RouteDetailView: View {
         }
     }
 
+    /// Obere Kante des Inhalts unter der Leiste, und ob der große Titel schon darüber hinausgerollt ist.
+    @State private var top: CGFloat = 0
+    @State private var isScrolled = false
+
+    /// Die Läufe nach Jahren, das neueste zuerst; `runs`: neueste zuerst.
+    static func years(_ runs: [Activity], calendar: Calendar = WeekBand.isoCalendar) -> [(year: Int, runs: [Activity])] {
+        var out: [(year: Int, runs: [Activity])] = []
+        for run in runs {
+            let year = calendar.dateComponents([.year], from: run.start).year ?? 0
+            if out.last?.year == year { out[out.count - 1].runs.append(run) } else { out.append((year: year, runs: [run])) }
+        }
+        return out
+    }
+
+    private func list(_ years: [(year: Int, runs: [Activity])], best: UUID?, large: Bool) -> some View {
+        LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(years, id: \.year) { one in
+                yearLine(one, isOnly: years.count == 1).padding(.top, one.year == years.first?.year ? 4 : 24).padding(.bottom, 4)
+                ForEach(one.runs) { a in
+                    Hairline()
+                    row(a, isBest: a.id == best, large: large)
+                }
+                Hairline()
+            }
+        }
+    }
+
+    /// „2026 … 48 Läufe“; gibt es nur ein Jahr, steht die Zahl schon oben.
+    private func yearLine(_ one: (year: Int, runs: [Activity]), isOnly: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(verbatim: String(one.year)).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
+            Spacer(minLength: 0)
+            if !isOnly { Text(TodayView.times(route.sport, one.runs.count)).font(S.text(15)).foregroundStyle(S.sub) }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
     private func row(_ a: Activity, isBest: Bool, large: Bool) -> some View {
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 14))
         return Button { open = a } label: {
             layout {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(a.start.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageChoice.locale)))
+                    Text(a.start.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)))
                         .font(S.text(17)).foregroundStyle(S.ink)
+                        .accessibilityLabel(a.start.formatted(.dateTime.day().month(.wide).year().locale(LanguageChoice.locale)))
                     // Warum eine schnelle Zeit nicht die Bestzeit ist, steht dabei.
                     if let why = a.ownWhole == true ? T("sum.own") : Library.fit(a, on: route).word { Text(why).font(S.text(13)).foregroundStyle(S.sub) }
                 }

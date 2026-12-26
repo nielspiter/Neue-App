@@ -49,8 +49,8 @@ struct RecordView: View {
                 Spacer(minLength: 4)
                 Group { if isPaused { pausedWords(gap) } else { gapWords(gap) } }.frame(maxWidth: .infinity)
             } else {
-                if let target = rec.target, !compares {
-                    // Ohne Plus: dieselbe Runde an derselben Stelle, mit dem eigenen Punkt, ohne Bestzeit.
+                if let target = rec.target, !compares || rec.isUnsure {
+                    // Ohne Plus oder ohne sicheren Startort: dieselbe Runde an derselben Stelle, mit dem eigenen Punkt, ohne Bestzeit.
                     Spacer(minLength: 0).frame(maxHeight: 28)
                     race(raceShape(target.shape), best: nil)
                 }
@@ -120,7 +120,7 @@ struct RecordView: View {
     private var raceMost: CGFloat {
         if big { return isLow ? 172 : 240 }
         // Ohne Plus stehen darunter Zeit und Hinweis.
-        if !compares, rec.target != nil { return isLow ? (isPaused ? 160 : 204) : (isPaused ? 230 : 290) }
+        if !compares || rec.isUnsure, rec.target != nil { return isLow ? (isPaused ? 160 : 204) : (isPaused ? 230 : 290) }
         return isLow ? (page.width < 350 ? 224 : 236) : 330
     }
     private var numberSize: CGFloat { isLow ? 92 : 120 }
@@ -161,15 +161,16 @@ struct RecordView: View {
                 if rec.phase == .autoPaused { resumeHint.padding(.top, 8) }
                 // Steht schon „läuft von selbst weiter“ da, reicht der Platz des kleinen iPhones nicht für beides.
                 if rec.target != nil, !compares, rec.phase == .paused || !isLow { livePlus.padding(.top, isLow ? 6 : 12) }
+                if compares, rec.isUnsure, rec.phase == .paused || !isLow { unsure.padding(.top, isLow ? 6 : 12) }
             }
             .frame(maxWidth: .infinity)
         } else {
-            let hasRoute = rec.target != nil && !compares, size: CGFloat = hasRoute && isLow ? 84 : 104
+            let hasRoute = rec.target != nil && (!compares || rec.isUnsure), size: CGFloat = hasRoute && isLow ? 84 : 104
             VStack(spacing: 0) {
                 Text(RouteMath.durationText(rec.moving)).font(S.fixed(size, medium: true)).tracking(-1).foregroundStyle(S.ink).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.4).padding(.vertical, -size * 0.163)
                 Text(T("rec.time")).font(S.fixed(20)).foregroundStyle(S.near)
-                if hasRoute { livePlus.padding(.top, isLow ? 6 : 14) }
+                if hasRoute { Group { if compares { unsure } else { livePlus } }.padding(.top, isLow ? 6 : 14) }
             }
             .frame(maxWidth: .infinity)
         }
@@ -225,6 +226,11 @@ struct RecordView: View {
                 .padding(.top, isLow ? 4 : 12)
                 .accessibilityLabel(Self.spoken(gap))
         }
+    }
+
+    /// Warum hier kein Abstand steht.
+    private var unsure: some View {
+        Text(T("rec.unsure")).font(big ? S.fixed(20) : S.text(15)).foregroundStyle(S.sub).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
     }
 
     /// Ohne Plus: Hinweis auf den Live-Abstand, öffnet die Bezahlseite.

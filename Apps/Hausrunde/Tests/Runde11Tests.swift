@@ -112,9 +112,9 @@ final class Runde11Tests: XCTestCase {
         for (today, other, meters) in [(now, best, 40.0), (Array(best.prefix(1000)), late, -40)] {
             let last = try XCTUnwrap(today.last), head = RouteBook.headStart(today: today, best: other)
             XCTAssertEqual(head.meters, meters, accuracy: 4)
-            XCTAssertEqual(try XCTUnwrap(RouteMatcher.gap(elapsed: last.time, meters: RouteMath.length(today) + head.meters, best: other)), 0, accuracy: 1)
+            XCTAssertEqual(try XCTUnwrap(Rival(best: other, total: other.last?.time ?? 0, points: today).gap(elapsed: last.time)), 0, accuracy: 1)
         }
-        XCTAssertGreaterThan(abs(try XCTUnwrap(RouteMatcher.gap(elapsed: here.time, meters: RouteMath.length(now), best: best))), 10, "ohne den Ort wären es 12 s")
+        XCTAssertGreaterThan(here.time - best[now.count - 1].time, 10, "nach der gemessenen Strecke allein wären es 12 s")
     }
 
     // MARK: W3: Die Referenz hatte spätes GPS

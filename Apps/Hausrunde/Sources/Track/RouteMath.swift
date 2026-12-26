@@ -225,26 +225,10 @@ enum RouteMatcher {
         for p in a where b.contains(where: { $0.distance(to: p) <= corridor }) { hits += 1 }
         return Double(hits) / Double(a.count)
     }
-
-    /// Live-Abstand zur Bestzeit: Sekunden (positiv = langsamer) an der aktuellen Strecke.
-    static func gap(elapsed: TimeInterval, meters: Double, best: [GeoPoint]) -> TimeInterval? {
-        guard best.count > 1, meters > 0 else { return nil }
-        var dist = 0.0
-        for i in 1..<best.count {
-            let seg = best[i - 1].step(to: best[i])
-            if dist + seg >= meters, seg > 0 {
-                let f = (meters - dist) / seg
-                let t = best[i - 1].time + (best[i].time - best[i - 1].time) * f
-                return elapsed - t
-            }
-            dist += seg
-        }
-        return nil
-    }
 }
 
 extension RouteMatcher {
-    /// Wie `gap`, wenn die Bestzeit nur nach eigener Angabe die ganze Runde ist: Dann fehlt ihr vielleicht ein Stück, und dieselbe Strecke ist nicht derselbe
+    /// Statt `Rival`, wenn die Bestzeit nur nach eigener Angabe die ganze Runde ist: Dann fehlt ihr vielleicht ein Stück, und dieselbe Strecke ist nicht derselbe
     /// Ort. Verglichen wird, wann sie hier war. `behind`: So viele Meter ihrer Spur war sie da schon gelaufen. nil: Hier war sie nicht.
     static func gapByPlace(elapsed: TimeInterval, meters: Double, at place: GeoPoint, best: [GeoPoint]) -> (gap: TimeInterval, behind: Double)? {
         let window = max(200, meters * 0.1)

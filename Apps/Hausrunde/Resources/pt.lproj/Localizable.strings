@@ -313,3 +313,5 @@
 "best.short" = "Segundo o GPS, faltam cerca de %d m ao melhor tempo.";
 "sum.skip" = "Não contar como melhor tempo";
 "sum.unsure" = "Sem comparação: %@. O GPS demorou demais para marcar a partida.";
+"sum.none" = "sem comparação";
+"rec.unsure" = "Sem diferença: o GPS chegou tarde.";

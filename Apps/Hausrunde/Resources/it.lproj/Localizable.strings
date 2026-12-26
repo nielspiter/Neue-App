@@ -313,3 +313,5 @@
 "best.short" = "Secondo il GPS, al record mancano circa %d m.";
 "sum.skip" = "Non contare come record";
 "sum.unsure" = "Senza confronto: %@. Il GPS è arrivato tardi per fissare la partenza.";
+"sum.none" = "senza confronto";
+"rec.unsure" = "Nessun distacco: il GPS è arrivato tardi.";
