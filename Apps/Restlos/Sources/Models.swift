@@ -198,11 +198,63 @@ enum Pantry {
         "diced", "frozen", "raw", "some"
     ].map(FoodWords.normalized))
 
-    /// Wörter, die einen Namen ausmachen (ohne Füllwörter, Bindestriche zusammengezogen).
-    static func keyWords(_ name: String) -> [String] {
+    /// Alle Wörter eines Namens; Bindestrich-Teile einzeln („Bio-Eier“ → bio, eier; „Feta-Käse“ → feta, kase).
+    static func words(_ name: String) -> [String] {
         FoodWords.segments(name).flatMap { $0 }
-            .map { $0.replacingOccurrences(of: "-", with: "") }
-            .filter { $0.count >= 2 && !fillerWords.contains($0) }
+            .flatMap { $0.split(separator: "-").map(String.init) }
+            .filter { !$0.isEmpty }
+    }
+
+    /// Wörter, die einen Namen ausmachen (ohne Füllwörter).
+    static func keyWords(_ name: String) -> [String] {
+        words(name).filter { $0.count >= 2 && !fillerWords.contains($0) }
+    }
+
+    /// „und“ in allen acht Sprachen: Ein Name mit „und“ nennt mehrere Dinge („Salz und Pfeffer“).
+    static let conjunctions: Set<String> = ["und", "and", "et", "y", "e", "i", "en", "oraz", "ou", "or", "oder", "o", "u"]
+
+    /// Oberbegriffe, die ein Name zusätzlich tragen darf („Feta-Käse“ = „Feta“, „cheddar cheese“ = „cheese“).
+    static let genericWords: Set<String> = ["kase", "cheese", "kaas", "fromage", "queso", "formaggio", "queijo", "ser"]
+
+    /// Beiwörter, die aus einer Zutat etwas anderes machen („Hafer Sahne“, „peanut butter“, „lait de coco“,
+    /// „veganer Käse“): die Wortanfänge aus `exempt` und `markers` aller Sprachen, ohne „-frei“-Wörter.
+    static let otherKindWords: [String] = {
+        guard let data = FoodWordData.bundled else { return [] }
+        var result = Set<String>()
+        for language in data.lang.values {
+            for group in language.groups.values {
+                for entry in (group.exempt ?? []) + (group.markers ?? []) {
+                    let word = FoodWords.key(entry)
+                    if word.contains(" ") || word.contains("-") { continue }
+                    if ["frei", "free", "vrij"].contains(where: { word.contains($0) }) { continue }
+                    if word.count >= 3 && !Pantry.fillerWords.contains(word) { result.insert(word) }
+                }
+            }
+        }
+        return result.sorted()
+    }()
+
+    static func hasConjunction(_ name: String) -> Bool {
+        name.contains("&") || name.contains("+") || words(name).contains { conjunctions.contains($0) }
+    }
+
+    /// „Salz und Pfeffer“ → ["salz", "pfeffer"]: die einzelnen Dinge eines Namens (nur an „und“, „&“, „+“ getrennt).
+    static func parts(_ name: String) -> [String] {
+        var result: [String] = []
+        for piece in name.split(whereSeparator: { $0 == "&" || $0 == "+" }) {
+            var current: [String] = []
+            for word in FoodWords.segments(String(piece)).flatMap({ $0 }) {
+                if conjunctions.contains(word) {
+                    if !current.isEmpty { result.append(current.joined(separator: " ")) }
+                    current = []
+                } else {
+                    current.append(word)
+                }
+            }
+            if !current.isEmpty { result.append(current.joined(separator: " ")) }
+        }
+        let useful = result.filter { !keyWords($0).isEmpty }
+        return useful.isEmpty ? [name] : useful
     }
 
     /// Gleiches Wort, auch in der Mehrzahl („Ei“/„Eier“, „Tomate“/„Tomaten“), aber nie ein anderes Wort („Ei“/„Eis“).
@@ -217,16 +269,31 @@ enum Pantry {
 
     /// Passt ein Rezept-Eintrag ("Eier") zu einem Vorrat ("Eier, Größe M")? Nur ganze Wörter: „Ei“ trifft weder
     /// „Reis“ noch „Weißwein“, „Milch“ nicht „Hafermilch“. Jedes Wort des kürzeren Namens muss im längeren stehen.
-    static func matches(_ use: String, _ item: String) -> Bool {
+    /// Zusätzliche Wörter im längeren Namen dürfen nur beschreiben („Cherry-Tomaten“, „Hackfleisch gemischt“), nicht
+    /// ein anderes Ding daraus machen: kein pflanzliches Beiwort („peanut butter“, „Hafer Sahne“, „lait de coco“), kein
+    /// zweites Lebensmittel („rice noodles“), kein „und“ („Salz und Pfeffer“ ist nicht „Salz“).
+    static func matches(_ use: String, _ item: String, language: String = AppLanguage.current) -> Bool {
         let a = keyWords(use), b = keyWords(item)
         guard !a.isEmpty, !b.isEmpty else { return false }
         let (short, long) = a.count <= b.count ? (a, b) : (b, a)
-        return short.allSatisfy { word in long.contains { sameWord(word, $0) } }
+        guard short.allSatisfy({ word in long.contains { sameWord(word, $0) } }) else { return false }
+        if hasConjunction(use) || hasConjunction(item) {
+            return long.allSatisfy { word in short.contains { sameWord(word, $0) } }
+        }
+        let extra = long.filter { word in !short.contains { sameWord($0, word) } }
+        guard !extra.isEmpty else { return true }
+        let lexicon = FoodLexicon.forLanguage(language)
+        let onlyGeneric = short.allSatisfy { genericWords.contains($0) }
+        for word in extra {
+            if otherKindWords.contains(where: { word.hasPrefix($0) }) { return false }
+            if !genericWords.contains(word) && !onlyGeneric && lexicon.isFoodWord(word) { return false }
+        }
+        return true
     }
 
     /// Was ein gekochtes Rezept aus dem Vorrat verbraucht: offene Dinge, die zu einer Zutat des Rezepts passen.
-    static func usedBy(_ idea: RecipeIdea, in open: [PantryItem]) -> [PantryItem] {
-        open.filter { item in item.isOpen && idea.uses.contains { matches($0, item.name) } }
+    static func usedBy(_ idea: RecipeIdea, in open: [PantryItem], language: String = AppLanguage.current) -> [PantryItem] {
+        open.filter { item in item.isOpen && idea.uses.contains { matches($0, item.name, language: language) } }
     }
 
     /// Gruppe für von Hand ergänzte Dinge, damit z. B. Hähnchen die Warnung „zu verbrauchen bis“ bekommt.
@@ -308,8 +375,8 @@ enum Pantry {
     }
 
     /// Wie viele der bald fälligen Dinge ein Rezept verbraucht (für „rettet am meisten“).
-    static func rescueCount(_ idea: RecipeIdea, urgent: [String]) -> Int {
-        idea.uses.filter { use in urgent.contains { matches(use, $0) } }.count
+    static func rescueCount(_ idea: RecipeIdea, urgent: [String], language: String = AppLanguage.current) -> Int {
+        idea.uses.filter { use in urgent.contains { matches(use, $0, language: language) } }.count
     }
 
     /// Titel der Startseite: die Dinge, die heute weg müssen („Heute: Reis und Spinat“).
@@ -350,8 +417,11 @@ enum LocalMoney {
 
 extension Staples {
     /// Fehlende Zutaten ohne den Grundvorrat: Was man immer da hat, kommt nie auf die Einkaufsliste.
-    static func toBuy(_ missing: [String], staples: [String]) -> [String] {
-        missing.filter { name in !staples.contains { Pantry.matches(name, $0) } }
+    /// „Salz und Pfeffer“ fällt nur weg, wenn beides zum Grundvorrat gehört.
+    static func toBuy(_ missing: [String], staples: [String], language: String = AppLanguage.current) -> [String] {
+        missing.filter { name in
+            !Pantry.parts(name).allSatisfy { part in staples.contains { Pantry.matches(part, $0, language: language) } }
+        }
     }
 }
 
@@ -363,46 +433,79 @@ enum RestlosKeys {
 
 /// „Alle Daten löschen“: alles, was die App selbst in den Einstellungen ablegt.
 enum RestlosData {
-    static let defaultsKeys = [Staples.key, RestlosKeys.reminder]
+    static let defaultsKeys = [Staples.key, RestlosKeys.reminder, UseByPlan.catchUpKey]
 
     static func wipeDefaults(_ defaults: UserDefaults = .standard) {
         for key in defaultsKeys { defaults.removeObject(forKey: key) }
     }
 }
 
-/// Planung der Erinnerungen „bald verbrauchen“, ohne iOS: je Ding am Vortag und am Tag selbst um 17 Uhr,
-/// alles vom selben Zeitpunkt in einer Mitteilung (`DueReminders.plan` im Kern).
+/// Planung der Erinnerungen „bald verbrauchen“, ohne iOS: je Ding am Vortag („morgen fällig“) und am Tag selbst
+/// („heute verbrauchen“) um 17 Uhr, alles vom selben Zeitpunkt in einer Mitteilung.
+/// Eigene Planung statt `DueReminders.plan` im Kern: Der Kern holt verpasste Zeiten bei jedem Öffnen zur nächsten
+/// vollen Stunde nach, auch nachts und nach Ablauf. Hier wird nur nachgeholt, was nach 17 Uhr neu dazukam, einmal,
+/// am selben Tag und nie zwischen 21 und 8 Uhr; Abgelaufenes bekommt kein „heute“ mehr.
 enum UseByPlan {
     static let group = "restlos.useby"
     static let hour = 17
+    /// Nachholen nur zwischen 8 und 21 Uhr.
+    static let awakeHours = 8..<21
+    /// Zeitpunkt der zuletzt geplanten Nachhol-Mitteilung (in den Einstellungen, wird beim Löschen mit entfernt).
+    static let catchUpKey = "restlos.reminder.catchup"
     private static let todayPrefix = "today|"
     private static let tomorrowPrefix = "tomorrow|"
 
-    /// Zwei Fristen je Ding: „morgen fällig“ (Ende des Vortags) und „heute fällig“ (Ende des Tages).
-    static func dueItems(_ open: [PantryItem], calendar: Calendar = .current) -> [DueItem] {
-        var items: [DueItem] = []
-        for (index, item) in open.enumerated() where item.isOpen {
-            let day = calendar.startOfDay(for: item.useBy)
-            guard let endOfDay = calendar.date(byAdding: .second, value: -1, to: calendar.date(byAdding: .day, value: 1, to: day) ?? day),
-                  let endOfNextDay = calendar.date(byAdding: .day, value: 1, to: endOfDay) else { continue }
-            // Mit Vorlauf 1 Tag: „morgen“ kommt am Vortag, „heute“ am Tag selbst.
-            items.append(DueItem(id: "\(tomorrowPrefix)\(index)", date: endOfDay, text: item.name))
-            items.append(DueItem(id: "\(todayPrefix)\(index)", date: endOfNextDay, text: item.name))
-        }
-        return items
+    /// Ein Zeitpunkt mit seinen Dingen. Die Kennung beginnt wie im Kern, damit `DueReminders.cancelAll` sie findet.
+    struct Batch: Equatable {
+        let id: String
+        let date: Date
+        let items: [DueItem]
+        /// Nachgeholt: Das Ding kam erst nach 17 Uhr dazu.
+        let isCatchUp: Bool
     }
 
-    static func plan(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [DueReminders.Batch] {
-        DueReminders.plan(dueItems(open, calendar: calendar), group: group, leadDays: 1, hour: hour, now: now, calendar: calendar)
+    /// - Parameter lastCatchUp: zuletzt geplante Nachhol-Mitteilung. Liegt sie zurück, ist sie zugestellt: Was bis
+    ///   dahin im Vorrat war, wird nicht noch einmal nachgeholt (sonst käme bei jedem Öffnen eine neue Mitteilung).
+    static func plan(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current, lastCatchUp: Date? = nil) -> [Batch] {
+        let delivered: Date? = lastCatchUp.flatMap { $0 <= now ? $0 : nil }
+        let nextHour = calendar.nextDate(after: now, matching: DateComponents(minute: 0, second: 0), matchingPolicy: .nextTime)
+        var regular: [Date: [DueItem]] = [:]
+        var catchUp: [DueItem] = []
+        for (index, item) in open.enumerated() where item.isOpen {
+            let day = calendar.startOfDay(for: item.useBy)
+            guard let dayBefore = calendar.date(byAdding: .day, value: -1, to: day) else { continue }
+            for (prefix, slotDay) in [(tomorrowPrefix, dayBefore), (todayPrefix, day)] {
+                guard let slot = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: slotDay) else { continue }
+                let due = DueItem(id: "\(prefix)\(index)", date: slot, text: item.name)
+                if slot > now {
+                    regular[slot, default: []].append(due)
+                    continue
+                }
+                // Verpasst: nur nachholen, wenn das Ding erst danach dazukam, noch nicht nachgeholt wurde und die
+                // nächste volle Stunde am selben Tag tagsüber liegt.
+                guard item.addedAt > slot, delivered.map({ item.addedAt > $0 }) ?? true,
+                      let nextHour, calendar.isDate(nextHour, inSameDayAs: slot),
+                      awakeHours.contains(calendar.component(.hour, from: nextHour)) else { continue }
+                catchUp.append(due)
+            }
+        }
+        var batches = regular.keys.sorted().map { date in
+            Batch(id: batchID(date), date: date, items: regular[date] ?? [], isCatchUp: false)
+        }
+        if let nextHour, !catchUp.isEmpty {
+            batches.append(Batch(id: batchID(nextHour), date: nextHour, items: catchUp, isCatchUp: true))
+        }
+        return Array(batches.sorted { $0.date < $1.date }.prefix(DueReminders.maxBatches))
+    }
+
+    private static func batchID(_ date: Date) -> String {
+        "\(group).due.\(Int(date.timeIntervalSince1970))"
     }
 
     /// Text einer Mitteilung: „Heute verbrauchen: Reis, Spinat · Morgen fällig: Feta“.
-    /// Leer, wenn nichts mehr stimmt (nach Mitternacht nachgeplant: „morgen“ wäre dann schon heute).
-    static func body(for batch: DueReminders.Batch, calendar: Calendar = .current) -> String {
+    static func body(for batch: Batch, calendar: Calendar = .current) -> String {
         let today = batch.items.filter { $0.id.hasPrefix(todayPrefix) }.map(\.text)
-        let tomorrow = batch.items
-            .filter { $0.id.hasPrefix(tomorrowPrefix) && !calendar.isDate(batch.date, inSameDayAs: $0.date) }
-            .map(\.text)
+        let tomorrow = batch.items.filter { $0.id.hasPrefix(tomorrowPrefix) }.map(\.text)
         var parts: [String] = []
         if !today.isEmpty { parts.append(T("rem.useby.today", list(today))) }
         if !tomorrow.isEmpty { parts.append(T("rem.useby.tomorrow", list(tomorrow))) }

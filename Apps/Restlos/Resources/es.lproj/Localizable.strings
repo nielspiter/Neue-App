@@ -242,6 +242,7 @@
 "rem.useby.tomorrow" = "Caduca mañana: %@";
 "result.hidden.retry" = "Proponer otras recetas";
 "result.pantry.remind" = "Activar recordatorios";
+"result.pantry.remind.settings" = "Abrir los ajustes del iPhone";
 "result.pantry.sub.on" = "Restlos te avisa el día antes y el mismo día a las 17:00.";
 "result.pantry.sub.off" = "Restlos recuerda qué hay que gastar primero. Los recordatorios están desactivados.";
 "result.refresh.rules" = "Respetar sin falta";

@@ -242,6 +242,7 @@
 "rem.useby.tomorrow" = "Termin jutro: %@";
 "result.hidden.retry" = "Zaproponuj inne przepisy";
 "result.pantry.remind" = "Włącz przypomnienia";
+"result.pantry.remind.settings" = "Otwórz ustawienia iPhone'a";
 "result.pantry.sub.on" = "Restlos przypomni dzień wcześniej i tego samego dnia o 17:00.";
 "result.pantry.sub.off" = "Restlos pamięta, co trzeba zużyć najpierw. Przypomnienia są wyłączone.";
 "result.refresh.rules" = "Koniecznie przestrzegać";

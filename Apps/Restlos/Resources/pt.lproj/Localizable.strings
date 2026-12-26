@@ -242,6 +242,7 @@
 "rem.useby.tomorrow" = "Expira amanhã: %@";
 "result.hidden.retry" = "Sugerir outras receitas";
 "result.pantry.remind" = "Ativar lembretes";
+"result.pantry.remind.settings" = "Abrir as definições do iPhone";
 "result.pantry.sub.on" = "O Restlos lembra na véspera e no próprio dia às 17h.";
 "result.pantry.sub.off" = "O Restlos lembra-se do que tem de ser gasto primeiro. Os lembretes estão desligados.";
 "result.refresh.rules" = "Respeitar sem falta";

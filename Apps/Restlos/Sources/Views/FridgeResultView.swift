@@ -21,6 +21,9 @@ struct FridgeResultView: View {
     @State private var newIngredient = ""
     /// Sind Erinnerungen wirklich an (Schalter und Erlaubnis)? Erst dann verspricht die Karte eine Erinnerung.
     @State private var remindersOn = false
+    /// Mitteilungen in iOS abgelehnt: Hinweis und Weg in die Einstellungen statt stillem Nichtstun.
+    @State private var remindersDenied = false
+    @Environment(\.openURL) private var openURL
     @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy)
     private var pantry: [PantryItem]
     private let allergies = RecipeSafety.profile().allergies
@@ -84,7 +87,9 @@ struct FridgeResultView: View {
                 let safe = analysis.recipes.filter { isSafe($0) }
                 let hidden = analysis.recipes.count - safe.count
                 let groups = safe.groupedByMissing(rescues: { rescueCount($0) })
-                if hidden > 0 { hiddenCard(hidden: hidden, allHidden: safe.isEmpty) }
+                if hidden > 0 {
+                    hiddenCard(hidden: hidden, allHidden: RecipeSafety.offersRetry(analysis, diet: diet, allergies: allergies))
+                }
                 if !groups.complete.isEmpty {
                     SectionHeader(T("result.group.complete"))
                     ideaCards(groups.complete, offset: 0)
@@ -160,19 +165,9 @@ struct FridgeResultView: View {
         }
     }
 
-    /// Für die KI: was die vorigen Rezepte falsch gemacht haben.
+    /// Für die KI: was die vorigen Rezepte falsch gemacht haben (`RecipeSafety.retryRules`, getestet).
     private var rulesText: String {
-        var parts: [String] = []
-        switch diet {
-        case "vegan": parts.append(T("q.diet.vegan"))
-        case "vegetarian": parts.append(T("q.diet.vegetarian"))
-        default: break
-        }
-        let names = allergies.map { T("q.allergies.\($0)") }
-        if !names.isEmpty { parts.append(T("result.refresh.without", names.joined(separator: ", "))) }
-        let found = analysis.recipes.flatMap { DietCheck.conflicts(in: $0, diet: diet) }
-        if !found.isEmpty { parts.append(T("result.refresh.avoid", Array(Set(found)).sorted().prefix(6).joined(separator: ", "))) }
-        return parts.joined(separator: "; ")
+        RecipeSafety.retryRules(analysis.recipes, diet: diet, allergies: allergies)
     }
 
     /// Was zuerst weg muss, steht vorn. Selbst ergänzte Zutaten kommen ans Ende.
@@ -290,13 +285,29 @@ struct FridgeResultView: View {
             }
             if !remindersOn {
                 Button {
-                    Task { remindersOn = await PantryReminder.enable(context: context) }
+                    Task {
+                        remindersOn = await PantryReminder.enable(context: context)
+                        remindersDenied = !remindersOn
+                    }
                 } label: {
                     Label(T("result.pantry.remind"), systemImage: "bell")
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Kitchen.ink)
                 .padding(.top, 4)
+                // Abgelehnt: iOS fragt nicht noch einmal. Sagen, warum nichts passiert, und den Weg zeigen.
+                if remindersDenied {
+                    Text(T("profile.reminder.denied"))
+                        .font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    } label: {
+                        Label(T("result.pantry.remind.settings"), systemImage: "gear")
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Kitchen.ink)
+                }
             }
             }
         }

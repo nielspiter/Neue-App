@@ -1,5 +1,5 @@
 {
-  "_comment": "Suchwörter für die Prüfung auf Ernährung und Allergie (Models.swift, FoodLexicon). Ganze Wörter; in den Sprachen unter compound auch Anfang und Ende zusammengesetzter Wörter (Sojajoghurt, Thunfisch). exempt: Wortanfänge oder Nachbarwörter, die einen Treffer harmlos machen (Hafermilch, oat milk, lait de coco). markers: Beiwörter davor oder danach (vegan, pflanzlich). falseFriends: Wörter, die nie zählen (Honigmelone, al dente). Geprüft mit Tests in Tests/RestlosTests.swift.",
+  "_comment": "Suchwörter für die Prüfung auf Ernährung und Allergie (Models.swift, FoodLexicon). Ganze Wörter; in den Sprachen unter compound auch Anfang und Ende zusammengesetzter Wörter (Sojajoghurt, Thunfisch). exempt: Wortanfänge oder Nachbarwörter, die einen Treffer harmlos machen (Hafermilch, oat milk, lait de coco). markers: Beiwörter davor oder danach (vegan, pflanzlich). falseFriends: Wörter, die nie zählen (Honigmelone, al dente; je Gruppe z. B. Fleischtomate nur für Fleisch). vegetarianOk: Tierisches, das vegetarisch erlaubt ist (Honig, Ghee), neben Milch und Ei. Geprüft mit Tests in Tests/RestlosTests.swift.",
   "compound": [
     "de",
     "nl",
@@ -55,7 +55,7 @@
         "muskatnuss",
         "kokosnuss",
         "rinde",
-        "dente",
+        "al dente",
         "buchweizen",
         "johannisbrot",
         "eierschwammerl",
@@ -69,7 +69,8 @@
         "hack",
         "eiweiß",
         "eigelb",
-        "eiklar"
+        "eiklar",
+        "wild"
       ],
       "groups": {
         "gluten": {
@@ -101,7 +102,13 @@
             "grieß",
             "zwieback",
             "keks",
-            "kuchen"
+            "kuchen",
+            "bier",
+            "graupe",
+            "pumpernickel",
+            "crouton",
+            "wrap",
+            "udon"
           ],
           "exempt": [
             "reis",
@@ -130,6 +137,11 @@
           ],
           "markers": [
             "glutenfrei"
+          ],
+          "falseFriends": [
+            "ingwerbier",
+            "bierschinken",
+            "salatwrap"
           ]
         },
         "lactose": {
@@ -160,7 +172,8 @@
             "halloumi",
             "pecorino",
             "gorgonzola",
-            "camembert"
+            "camembert",
+            "nutella"
           ],
           "exempt": [
             "hafer",
@@ -185,6 +198,14 @@
           ],
           "allergyMarkers": [
             "laktosefrei"
+          ],
+          "falseFriends": [
+            "butterbohne",
+            "butterkopf",
+            "butterpilz",
+            "butterbirne",
+            "butterblume",
+            "milchdistel"
           ]
         },
         "nuts": {
@@ -203,7 +224,8 @@
             "paranuss",
             "marzipan",
             "nougat",
-            "krokant"
+            "krokant",
+            "nutella"
           ]
         },
         "eggs": {
@@ -221,7 +243,8 @@
             "rührei",
             "spiegelei",
             "frittata",
-            "baiser"
+            "baiser",
+            "eischnee"
           ],
           "markers": [
             "vegan"
@@ -250,7 +273,18 @@
             "makrele",
             "matjes",
             "surimi",
-            "fischsauce"
+            "fischsauce",
+            "rollmops",
+            "kaviar",
+            "anchovis",
+            "zander",
+            "scholle",
+            "hummer",
+            "auster",
+            "tilapia",
+            "pangasius",
+            "oktopus",
+            "pulpo"
           ],
           "exempt": [
             "vegan"
@@ -260,7 +294,13 @@
             "pflanzlich"
           ],
           "falseFriends": [
-            "muschelnudel"
+            "muschelnudel",
+            "lachsschinken",
+            "austernpilz",
+            "austernseitling",
+            "auberginenkaviar",
+            "linsenkaviar",
+            "paprikakaviar"
           ]
         },
         "meat": {
@@ -296,7 +336,44 @@
             "schnitzel",
             "gulasch",
             "kassler",
-            "mett"
+            "mett",
+            "leber",
+            "lyoner",
+            "mortadella",
+            "hirsch",
+            "reh",
+            "rehrücken",
+            "rehkeule",
+            "rehragout",
+            "rehgulasch",
+            "rehbraten",
+            "rehfilet",
+            "rehmedaillon",
+            "wild",
+            "wildschwein",
+            "wildbret",
+            "wildgulasch",
+            "wildragout",
+            "wildhase",
+            "wildente",
+            "wildbraten",
+            "wildkeule",
+            "wildfond",
+            "wildgeflügel",
+            "wildschinken",
+            "wildsalami",
+            "schwarzwild",
+            "rotwild",
+            "damwild",
+            "rehwild",
+            "hackbraten",
+            "hackepeter",
+            "hackbällchen",
+            "hacksteak",
+            "hackklößchen",
+            "kaninchen",
+            "gans",
+            "gänse"
           ],
           "exempt": [
             "soja",
@@ -312,6 +389,17 @@
             "vegan",
             "vegetarisch",
             "pflanzlich"
+          ],
+          "falseFriends": [
+            "fleischtomate",
+            "rinderherztomate",
+            "lammsalat",
+            "hühnerei",
+            "hirschhorn",
+            "gänseblümchen",
+            "limette",
+            "speckbohne",
+            "hackfleischersatz"
           ]
         },
         "otherAnimal": {
@@ -321,6 +409,12 @@
             "gelatine",
             "butterschmalz",
             "schmalz"
+          ]
+        },
+        "vegetarianOk": {
+          "keys": [
+            "honig",
+            "ghee"
           ]
         }
       }
@@ -349,7 +443,10 @@
         "rye",
         "nut",
         "toast",
-        "mince"
+        "mince",
+        "beer",
+        "beers",
+        "goose"
       ],
       "groups": {
         "gluten": {
@@ -377,7 +474,13 @@
             "bagel",
             "lasagna",
             "lasagne",
-            "gnocchi"
+            "gnocchi",
+            "beer",
+            "beers",
+            "udon",
+            "crouton",
+            "wrap",
+            "pumpernickel"
           ],
           "exempt": [
             "rice",
@@ -402,6 +505,14 @@
           ],
           "markers": [
             "gluten-free"
+          ],
+          "falseFriends": [
+            "ginger beer",
+            "root beer",
+            "wrapped",
+            "wrapping",
+            "unwrap",
+            "lettuce wrap"
           ]
         },
         "lactose": {
@@ -425,7 +536,8 @@
             "sour cream",
             "cheddar",
             "halloumi",
-            "paneer"
+            "paneer",
+            "nutella"
           ],
           "exempt": [
             "oat",
@@ -452,6 +564,12 @@
           ],
           "allergyMarkers": [
             "lactose-free"
+          ],
+          "falseFriends": [
+            "butter bean",
+            "butterbean",
+            "butterhead",
+            "butter lettuce"
           ]
         },
         "nuts": {
@@ -468,7 +586,8 @@
             "pesto",
             "macadamia",
             "marzipan",
-            "praline"
+            "praline",
+            "nutella"
           ]
         },
         "eggs": {
@@ -508,7 +627,10 @@
             "seafood",
             "scallop",
             "lobster",
-            "fish sauce"
+            "fish sauce",
+            "worcester",
+            "caviar",
+            "oyster"
           ],
           "exempt": [
             "vegan"
@@ -516,6 +638,9 @@
           "markers": [
             "vegan",
             "plant-based"
+          ],
+          "falseFriends": [
+            "oyster mushroom"
           ]
         },
         "meat": {
@@ -542,7 +667,11 @@
             "steak",
             "meatball",
             "chicken stock",
-            "beef stock"
+            "beef stock",
+            "venison",
+            "rabbit",
+            "liver",
+            "goose"
           ],
           "exempt": [
             "soy",
@@ -568,6 +697,12 @@
             "gelatin",
             "gelatine",
             "lard"
+          ]
+        },
+        "vegetarianOk": {
+          "keys": [
+            "honey",
+            "ghee"
           ]
         }
       }
@@ -669,7 +804,8 @@
             "camembert",
             "brie",
             "comte",
-            "comté"
+            "comté",
+            "nutella"
           ],
           "exempt": [
             "coco",
@@ -717,7 +853,8 @@
             "praline",
             "praliné",
             "massepain",
-            "nougat"
+            "nougat",
+            "nutella"
           ]
         },
         "eggs": {
@@ -814,6 +951,12 @@
             "gélatine",
             "saindoux"
           ]
+        },
+        "vegetarianOk": {
+          "keys": [
+            "miel",
+            "ghee"
+          ]
         }
       }
     },
@@ -909,7 +1052,8 @@
             "mascarpone",
             "suero",
             "bechamel",
-            "bechamel"
+            "bechamel",
+            "nutella"
           ],
           "exempt": [
             "coco",
@@ -953,7 +1097,8 @@
             "mazapan",
             "mazapán",
             "turron",
-            "turrón"
+            "turrón",
+            "nutella"
           ]
         },
         "eggs": {
@@ -1053,6 +1198,12 @@
             "gelatina",
             "manteca de cerdo"
           ]
+        },
+        "vegetarianOk": {
+          "keys": [
+            "miel",
+            "ghee"
+          ]
         }
       }
     },
@@ -1151,7 +1302,8 @@
             "fontina",
             "taleggio",
             "panna cotta",
-            "latticini"
+            "latticini",
+            "nutella"
           ],
           "exempt": [
             "cocco",
@@ -1198,7 +1350,8 @@
             "macadamia",
             "marzapane",
             "torrone",
-            "gianduia"
+            "gianduia",
+            "nutella"
           ]
         },
         "eggs": {
@@ -1308,6 +1461,12 @@
             "strutto",
             "colla di pesce"
           ]
+        },
+        "vegetarianOk": {
+          "keys": [
+            "miele",
+            "ghee"
+          ]
         }
       }
     },
@@ -1414,7 +1573,8 @@
             "ricota",
             "mascarpone",
             "soro de leite",
-            "bechamel"
+            "bechamel",
+            "nutella"
           ],
           "exempt": [
             "coco",
@@ -1461,7 +1621,8 @@
             "pesto",
             "macadamia",
             "maçapão",
-            "macapao"
+            "macapao",
+            "nutella"
           ]
         },
         "eggs": {
@@ -1568,6 +1729,12 @@
             "gelatina",
             "banha"
           ]
+        },
+        "vegetarianOk": {
+          "keys": [
+            "mel",
+            "ghee"
+          ]
         }
       }
     },
@@ -1665,7 +1832,8 @@
             "roomkaas",
             "creme fraiche",
             "zure room",
-            "halloumi"
+            "halloumi",
+            "nutella"
           ],
           "exempt": [
             "haver",
@@ -1711,7 +1879,8 @@
             "pesto",
             "macadamia",
             "marsepein",
-            "nougat"
+            "nougat",
+            "nutella"
           ]
         },
         "eggs": {
@@ -1794,7 +1963,8 @@
             "gehaktballen",
             "rookworst",
             "frikandel",
-            "runderbouillon"
+            "runderbouillon",
+            "gehakt"
           ],
           "exempt": [
             "soja",
@@ -1810,6 +1980,13 @@
             "vegetarische",
             "plantaardig",
             "plantaardige"
+          ],
+          "falseFriends": [
+            "gehakte",
+            "fijn gehakt",
+            "grof gehakt",
+            "fijngehakt",
+            "grofgehakt"
           ]
         },
         "otherAnimal": {
@@ -1818,6 +1995,12 @@
             "ghee",
             "gelatine",
             "reuzel"
+          ]
+        },
+        "vegetarianOk": {
+          "keys": [
+            "honing",
+            "ghee"
           ]
         }
       }
@@ -1978,7 +2161,8 @@
             "bryndz",
             "mleczn",
             "maśle",
-            "serow"
+            "serow",
+            "nutella"
           ],
           "exempt": [
             "kokosow",
@@ -2026,7 +2210,8 @@
             "makadamia",
             "marcepan",
             "nugat",
-            "chałw"
+            "chałw",
+            "nutella"
           ]
         },
         "eggs": {
@@ -2166,6 +2351,15 @@
             "żelatyn",
             "zelatyn",
             "smalec"
+          ]
+        },
+        "vegetarianOk": {
+          "keys": [
+            "miód",
+            "miod",
+            "miodu",
+            "miodem",
+            "ghee"
           ]
         }
       }

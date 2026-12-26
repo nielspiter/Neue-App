@@ -242,6 +242,7 @@
 "rem.useby.tomorrow" = "Morgen fällig: %@";
 "result.hidden.retry" = "Andere Rezepte vorschlagen";
 "result.pantry.remind" = "Erinnern einschalten";
+"result.pantry.remind.settings" = "iPhone-Einstellungen öffnen";
 "result.pantry.sub.on" = "Restlos erinnert dich am Vortag und am Tag selbst um 17 Uhr.";
 "result.pantry.sub.off" = "Restlos merkt sich, was zuerst weg muss. Erinnerungen sind aus.";
 "result.refresh.rules" = "Unbedingt einhalten";

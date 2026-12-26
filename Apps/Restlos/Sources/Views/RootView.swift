@@ -44,8 +44,7 @@ struct RootView: View {
                 // Zählt nur, wenn mindestens ein Rezept zur Ernährung und zu den Allergien passt (sonst gibt es nichts).
                 countsAsScan: { output in
                     let profile = RecipeSafety.profile()
-                    return output.isFoodScene
-                        && output.recipes.contains { RecipeSafety.isSafe($0, diet: profile.diet, allergies: profile.allergies) }
+                    return RecipeSafety.countsAsScan(output, diet: profile.diet, allergies: profile.allergies)
                 },
                 rejection: { output in
                     output.isFoodScene && !output.recipes.isEmpty

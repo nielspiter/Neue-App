@@ -1,5 +1,51 @@
 # Restlos: Übergabe
 
+## Prüfrunde 26.12., Lauf 2 (Funktion)
+
+Grundlage: Nachprüfung Lauf 1 (Stand 661b3affa). Swift weiter nur in der CI prüfbar, kein Lauf angestoßen.
+Regeln vorab in einem Python-Nachbau geprüft (Scratchpad, nicht im Repo): 253 neue Alltagsfälle und die 102 bisherigen
+Testfälle grün.
+
+### Geändert
+- **P1 Namen aus mehreren Wörtern** (`Pantry.matches`, Models.swift): Bindestrich-Teile zählen einzeln („Bio-Eier“ =
+  „Eier“, „Feta-Käse“ = „Feta“, „Cherry-Tomaten“ = „Tomaten“). Ein zusätzliches Wort im längeren Namen darf nur
+  beschreiben („Hackfleisch gemischt“, „chicken breast“); es darf kein pflanzliches Beiwort sein (Wortanfänge aus
+  `exempt`/`markers` aller Sprachen: „peanut butter“, „Hafer Sahne“, „lait de coco“, „mleko owsiane“, „veganer Käse“),
+  kein zweites Lebensmittel aus den Suchwörtern („rice noodles“, „nouilles de riz“; Ausnahme Käse als Oberbegriff) und
+  kein „und“ („Salz und Pfeffer“ ≠ „Salz“). Grundvorrat: „Salz und Pfeffer“ fällt nur weg, wenn beides im Grundvorrat
+  steht (`Staples.toBuy` mit `Pantry.parts`). Tests `testMultiWordNamesMatchOnlyTheSameThing`,
+  `testCookingAndShoppingUseWholeNames`.
+- **P2 Suchwörter** (`Resources/FoodWords.json`): Fehlfreunde je Gruppe (Fleischtomate, Rinderherztomate, Lammsalat,
+  Hühnerei, Hirschhornsalz, Limette, Speckbohne nur für Fleisch; Butterbohne, Butterkopf, Butterpilz, Milchdistel nur für
+  Milch; Lachsschinken, Austernpilz nur für Fisch; Erdbeeren usw. durch „beer“ nur als ganzes Wort). Neu gefunden:
+  Eischnee, Bier, Graupen, Pumpernickel, Croutons, Wraps, Udon, Nutella, Worcestersauce, Rollmops, Kaviar, Hackbraten,
+  Hackepeter, Leber, Lyoner, Hirsch, Reh, Wild, Kaninchen, Gans, nl gehakt, en venison/rabbit/liver/goose/beer.
+  Wendungen schützen jetzt jedes ihrer Wörter („fijn gehakt“), Bindestriche zählen bei Fehlfreunden nicht.
+  **Wild:** nur „Wild“ als ganzes Wort und Wild-Gerichte (Wildschwein, Wildgulasch, Rehwild …); Wildkräuter, Wildreis,
+  wilder Reis sind kein Fleisch, Wildlachs ist Fisch. **Vegetarisch:** Tierisches aus `animal_products` ohne Suchwort
+  zählt jetzt (Kaviar, Schmalz), erlaubt bleiben Milch, Ei und die neue Gruppe `vegetarianOk` (Honig, Ghee) in allen
+  8 Sprachen. Tests `testNoFalseAlarmsRound2`, `testMissedWordsAreFoundRound2`, `testWildWordMeansGameOnlyWhenItIsGame`,
+  `testVegetarianCountsAnimalProductsWithoutKeyword`.
+- **P4/F1 Erinnerungen** (`UseByPlan`, Models.swift): eigene Planung statt `DueReminders.plan`. Je Ding Vortag und Tag
+  selbst um 17 Uhr; Nachholen nur für Dinge, die nach 17 Uhr dazukamen, einmal (Zeitpunkt in `restlos.reminder.catchup`,
+  wird beim Löschen mit entfernt), nur am selben Tag und nie zwischen 21 und 8 Uhr; nach Ablauf kein „heute“ mehr.
+  Nach Ablehnung der Mitteilungen zeigt die Ergebniskarte den Hinweis und „iPhone-Einstellungen öffnen“ (8 Sprachen).
+  Tests `testUseByPlanCatchesUpNewItemsOnlyOnce`, `testUseByPlanNeverAtNightOrAfterExpiry`.
+- **F2** Andere iPhone-Sprache (z. B. sv): englische Suchwörter statt keiner (`FoodLexicon.forLanguage`).
+  Test `testOtherPhoneLanguageFallsBackToEnglish`.
+- **F3** Treffer aus den Schritten in Originalschreibweise („Speck“, „Speckwürfel“), auch im Auftrag „Andere Rezepte
+  vorschlagen“ (`RecipeSafety.retryRules`). Test `testConflictsKeepOriginalSpelling`.
+- Gratis-Zählung und „Andere Rezepte vorschlagen“ als prüfbare Regeln (`RecipeSafety.countsAsScan`, `offersRetry`),
+  RootView und Ergebnis nutzen sie. Test `testFreeScanCountsOnlyWithAFittingRecipe`.
+- Speichern und Neustart: SwiftData-Speicher auf Datei, neu geöffnet, Vorrat, Einkauf und Rezept noch da.
+  Test `testPantrySurvivesRestart`.
+
+### Offen
+- Mac-Bau und Tests (kein Lauf angestoßen).
+- Restfehler bewusst: nl „ui, gehakt“ (gehakt allein nach Komma) gilt als Fleisch; „Rinderherz“ ohne „Tomate“ gilt
+  als Fleisch (es ist auch Rinderherz); „Feta“ ≠ „Fetakäse“ (ein Wort, wie bisher).
+- Profil-Schalter „Erinnerungen“ zeigt bei Ablehnung weiter nur den Hinweistext, ohne Einstellungen-Knopf.
+
 ## Prüfrunde 26.12., Lauf 1
 
 Zweig `claude/pruefung-restlos` (von hebc7k). Grundlage: `koordination/pruefung-apps/Restlos.md` (P1–P8) und

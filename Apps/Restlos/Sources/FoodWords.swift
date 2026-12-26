@@ -48,6 +48,27 @@ enum FoodWords {
         segments(text).flatMap { $0 }.joined(separator: " ")
     }
 
+    /// Das Wort im Originaltext zu einem Wort aus `segments` („speckwurfel“ → „Speckwürfel“): so stehen Treffer in
+    /// Hinweisen und im Auftrag an die KI wie im Rezept, nicht klein geschrieben.
+    static func original(_ token: String, in text: String) -> String {
+        var candidates: [String] = []
+        var word = ""
+        for character in text {
+            if character.isLetter || character == "-" {
+                word.append(character)
+            } else {
+                if !word.isEmpty { candidates.append(word) }
+                word = ""
+            }
+        }
+        if !word.isEmpty { candidates.append(word) }
+        for candidate in candidates {
+            let trimmed = candidate.trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+            if normalized(trimmed) == token { return trimmed }
+        }
+        return token
+    }
+
     /// Endungen, die ein Suchwort mit höchstens drei Buchstaben haben darf („ei“ → „eier“, „eiern“; „egg“ → „eggs“).
     /// Längere Wörter mit „ei“ darin („Reis“, „Weißwein“, „einweichen“) zählen nie.
     static let shortEndings = ["er", "s", "ern"]
@@ -104,6 +125,8 @@ struct FoodLexicon {
         let exempted: Bool
         /// Das Wort ist das Suchwort selbst (kein zusammengesetztes Wort): „Milch“, nicht „Kuhmilch“.
         let bare: Bool
+        /// Das gefundene Wort in Originalschreibweise („Speck“, nicht „speck“).
+        var word: String = ""
     }
 
     let language: String
@@ -122,10 +145,10 @@ struct FoodLexicon {
         return all
     }()
 
-    /// Sprache der Rezepte (die KI schreibt in der Sprache des iPhones). Andere Sprachen: keine Suchwörter, dann gilt nur
-    /// die Liste `animal_products` der KI.
+    /// Sprache der Rezepte (die KI schreibt in der Sprache des iPhones). Andere Sprachen (z. B. Schwedisch): englische
+    /// Suchwörter, damit die Allergieprüfung nie still wegfällt; dazu zählt die Liste `animal_products` der KI.
     static func forLanguage(_ language: String) -> FoodLexicon {
-        built[language] ?? FoodLexicon(language: language, data: nil)
+        built[language] ?? built["en"] ?? FoodLexicon(language: "en", data: FoodWordData.bundled)
     }
 
     /// Wurde die Datei gefunden? (Test: ohne Datei gäbe es still keine Prüfung.)
@@ -183,16 +206,29 @@ struct FoodLexicon {
         return parts.indices.allSatisfy { wordMatches(segment[index + $0], parts[$0], compound: false) }
     }
 
+    /// Fehlfreund an dieser Stelle? Wendungen zählen für jedes ihrer Wörter („fijn gehakt“ schützt auch „gehakt“),
+    /// Bindestriche zählen nicht („Rinderherz-Tomaten“ wie „Rinderherztomaten“).
     func isFalseFriend(_ segment: [String], _ index: Int, extra: [String]) -> Bool {
         let token = segment[index]
+        let forms = Set([token, token.replacingOccurrences(of: "-", with: "")])
         for friend in falseFriends + extra {
             if friend.contains(" ") {
-                if phrase(friend, at: index, in: segment) { return true }
-            } else if token == friend || token.hasSuffix(friend) || (friend.count >= 6 && token.hasPrefix(friend)) {
+                let count = friend.split(separator: " ").count
+                for offset in 0..<count where index - offset >= 0 {
+                    if phrase(friend, at: index - offset, in: segment) { return true }
+                }
+            } else if forms.contains(where: { $0 == friend || $0.hasSuffix(friend) || (friend.count >= 6 && $0.hasPrefix(friend)) }) {
                 return true
             }
         }
         return false
+    }
+
+    /// Ist das Wort ein Lebensmittel aus den Suchwörtern („noodles“, „Mozzarella“)? Für den Abgleich im Vorrat.
+    func isFoodWord(_ word: String) -> Bool {
+        groups.values.contains { group in
+            group.keys.contains { !$0.contains(" ") && wordMatches(word, $0, compound: compound) }
+        }
     }
 
     private func startsWithAny(_ word: String, _ prefixes: [String]) -> Bool {
@@ -243,7 +279,8 @@ struct FoodLexicon {
                     }
                     let head = key.split(separator: " ").first.map(String.init) ?? key
                     let bare = token == head || (token.hasPrefix(key) && token.count - key.count <= 2)
-                    hits.append(Hit(key: key, exempted: isExempt(segment, index, key: key, group: group, allergy: allergy), bare: bare))
+                    hits.append(Hit(key: key, exempted: isExempt(segment, index, key: key, group: group, allergy: allergy), bare: bare,
+                                    word: FoodWords.original(token, in: text)))
                     break
                 }
             }
@@ -276,7 +313,7 @@ struct FoodLexicon {
             for name in names {
                 for match in scan(text, group: name, allergy: allergy) where !match.exempted {
                     if match.bare && exemptedKeys.contains(match.key) && !realKeys.contains(match.key) { continue }
-                    words.append(match.key)
+                    words.append(match.word.isEmpty ? match.key : match.word)
                 }
             }
         }
@@ -326,19 +363,30 @@ enum DietCheck {
         let result = lexicon.found(parts: idea.uses + idea.missing, texts: idea.steps, groups: names, allergy: false)
         var found = result.parts
         // Auch in den Schritten („mit etwas Butter verfeinern“); dort wird das gefundene Wort genannt.
-        for word in result.words where !found.contains(where: { $0 == word || Pantry.matches(word, $0) }) { found.append(word) }
+        for word in result.words where !found.contains(where: { $0 == word || Pantry.matches(word, $0, language: language) }) {
+            found.append(word)
+        }
         for entry in idea.animalProducts {
             let text = entry.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty, !lexicon.isNoneWord(text) else { continue }
             let hits = names.flatMap { lexicon.scan(text, group: $0, allergy: false) }
             let real = hits.contains { !$0.exempted }
-            // Vegan: Was die KI selbst als tierisch nennt, zählt, außer es ist erkennbar pflanzlich („Hafermilch“).
-            // Vegetarisch: nur Fleisch und Fisch (Eier, Milch und Honig sind erlaubt).
-            let conflict = diet == "vegan" ? (real || hits.isEmpty) : real
-            if conflict && !found.contains(where: { Pantry.matches(text, $0) }) { found.append(text) }
+            let conflict: Bool
+            if diet == "vegan" {
+                // Vegan: Was die KI selbst als tierisch nennt, zählt, außer es ist erkennbar pflanzlich („Hafermilch“).
+                conflict = real || hits.isEmpty
+            } else {
+                // Vegetarisch: Milch, Ei, Honig und Ghee sind erlaubt. Anderes Tierisches ohne Suchwort (Kaviar, Schmalz) zählt.
+                let allowed = vegetarianAllowed.contains { !lexicon.scan(text, group: $0, allergy: false).isEmpty }
+                conflict = real || (hits.isEmpty && !allowed)
+            }
+            if conflict && !found.contains(where: { Pantry.matches(text, $0, language: language) }) { found.append(text) }
         }
         return found
     }
+
+    /// Gruppen mit Tierischem, das vegetarisch erlaubt ist.
+    static let vegetarianAllowed = ["lactose", "eggs", "vegetarianOk"]
 }
 
 /// Ein Rezept wird nur gezeigt, wenn es zur Ernährung und zu den Allergien passt.
@@ -346,6 +394,39 @@ enum RecipeSafety {
     static func isSafe(_ idea: RecipeIdea, diet: String?, allergies: [String], language: String = AppLanguage.current) -> Bool {
         DietCheck.conflicts(in: idea, diet: diet, language: language).isEmpty
             && AllergyCheck.hits(in: idea, allergies: allergies, language: language).isEmpty
+    }
+
+    /// Zählt eine Auswertung als Gratis-Auswertung? Nur wenn Essen erkannt wurde und mindestens ein Rezept zur
+    /// Ernährung und zu den Allergien passt; sonst bekommt der Nutzer nichts und soll nichts verlieren.
+    static func countsAsScan(_ output: FridgeAnalysis, diet: String?, allergies: [String], language: String = AppLanguage.current) -> Bool {
+        output.isFoodScene && output.recipes.contains { isSafe($0, diet: diet, allergies: allergies, language: language) }
+    }
+
+    /// „Andere Rezepte vorschlagen“ erscheint, wenn es Rezepte gab, aber keines passt.
+    static func offersRetry(_ output: FridgeAnalysis, diet: String?, allergies: [String], language: String = AppLanguage.current) -> Bool {
+        output.isFoodScene && !output.recipes.isEmpty
+            && !output.recipes.contains { isSafe($0, diet: diet, allergies: allergies, language: language) }
+    }
+
+    /// Auftrag an die KI bei „Andere Rezepte vorschlagen“: Ernährung, Allergien und was die vorigen Rezepte falsch hatten
+    /// (in Originalschreibweise, höchstens sechs).
+    static func retryRules(_ recipes: [RecipeIdea], diet: String?, allergies: [String], language: String = AppLanguage.current) -> String {
+        var parts: [String] = []
+        switch diet {
+        case "vegan": parts.append(T("q.diet.vegan"))
+        case "vegetarian": parts.append(T("q.diet.vegetarian"))
+        default: break
+        }
+        let names = allergies.map { T("q.allergies.\($0)") }
+        if !names.isEmpty { parts.append(T("result.refresh.without", names.joined(separator: ", "))) }
+        var found: [String] = []
+        for recipe in recipes {
+            for word in DietCheck.conflicts(in: recipe, diet: diet, language: language) {
+                if !found.contains(where: { $0.lowercased() == word.lowercased() }) { found.append(word) }
+            }
+        }
+        if !found.isEmpty { parts.append(T("result.refresh.avoid", found.sorted().prefix(6).joined(separator: ", "))) }
+        return parts.joined(separator: "; ")
     }
 
     /// Antworten aus dem Fragebogen.

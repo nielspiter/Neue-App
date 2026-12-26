@@ -242,6 +242,7 @@
 "rem.useby.tomorrow" = "Scade domani: %@";
 "result.hidden.retry" = "Proponi altre ricette";
 "result.pantry.remind" = "Attiva i promemoria";
+"result.pantry.remind.settings" = "Apri le impostazioni dell'iPhone";
 "result.pantry.sub.on" = "Restlos te lo ricorda il giorno prima e il giorno stesso alle 17.";
 "result.pantry.sub.off" = "Restlos ricorda cosa va consumato prima. I promemoria sono disattivati.";
 "result.refresh.rules" = "Da rispettare assolutamente";

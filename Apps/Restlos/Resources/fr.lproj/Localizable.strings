@@ -242,6 +242,7 @@
 "rem.useby.tomorrow" = "À consommer demain : %@";
 "result.hidden.retry" = "Proposer d'autres recettes";
 "result.pantry.remind" = "Activer les rappels";
+"result.pantry.remind.settings" = "Ouvrir les réglages de l'iPhone";
 "result.pantry.sub.on" = "Restlos te le rappelle la veille et le jour même à 17 h.";
 "result.pantry.sub.off" = "Restlos retient ce qui doit partir en premier. Les rappels sont désactivés.";
 "result.refresh.rules" = "À respecter absolument";

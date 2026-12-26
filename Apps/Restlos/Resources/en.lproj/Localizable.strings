@@ -242,6 +242,7 @@
 "rem.useby.tomorrow" = "Due tomorrow: %@";
 "result.hidden.retry" = "Suggest other recipes";
 "result.pantry.remind" = "Turn on reminders";
+"result.pantry.remind.settings" = "Open iPhone Settings";
 "result.pantry.sub.on" = "Restlos reminds you the day before and on the day at 5 pm.";
 "result.pantry.sub.off" = "Restlos remembers what needs using first. Reminders are off.";
 "result.refresh.rules" = "Must follow";

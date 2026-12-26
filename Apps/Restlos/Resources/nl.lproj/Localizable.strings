@@ -242,6 +242,7 @@
 "rem.useby.tomorrow" = "Morgen op: %@";
 "result.hidden.retry" = "Andere recepten voorstellen";
 "result.pantry.remind" = "Herinneringen aanzetten";
+"result.pantry.remind.settings" = "iPhone-instellingen openen";
 "result.pantry.sub.on" = "Restlos herinnert je de dag ervoor en op de dag zelf om 17.00 uur.";
 "result.pantry.sub.off" = "Restlos onthoudt wat het eerst op moet. Herinneringen staan uit.";
 "result.refresh.rules" = "Absoluut aanhouden";
