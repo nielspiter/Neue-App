@@ -59,7 +59,7 @@ struct PaywallOffer: Identifiable {
     #endif
 }
 
-/// Bezahlseite: die eigenen Funde als Strichleiste, wie viele davon jetzt gratis gehen und was ohne Abo gratis bleibt, die zwei Abos und der Ablauf in Zeilen:
+/// Bezahlseite: einige der eigenen Funde, wie viele davon jetzt gratis gehen und was ohne Abo gratis bleibt, die zwei Abos und der Ablauf in Zeilen:
 /// heutiger Betrag, Erinnerung, Abbuchungstag mit Preis.
 /// Ersetzt die Seite des Kerns, der Kauf selbst läuft über dessen `Purchases`.
 struct SaldoPaywall: View {
@@ -123,12 +123,16 @@ struct SaldoPaywall: View {
     /// Was ohne Abo gratis bleibt, gehört auf jede Bezahlseite.
     private var own: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if proposed > 0 {
+            if proposed > 0, let report = store.report {
                 let free = min(proposed, store.freeLeft)
+                let pictures = Array(FieldArea.all(report).flatMap { $0.items.prefix(2) }.prefix(3))
+                HStack(spacing: SpaceLayout.gap) {
+                    ForEach(pictures.indices, id: \.self) { Tile(item: pictures[$0]).frame(maxWidth: .infinity).frame(height: LStyle.fitted(64, least: 48)) }
+                }
+                .padding(.bottom, 6)
                 LineRow(title: T("pay.now"), value: T("pay.now.count", free, proposed), strongValue: true, minHeight: 34)
-                // Ein Strich je Fund: Kräftig ist, was jetzt gratis geht.
-                CountBar(parts: [CountBar.Part(count: proposed, lit: free, tone: LStyle.danger, rest: LStyle.danger.opacity(0.28))], height: 40)
-                    .padding(.top, 4).padding(.bottom, 12)
+                // Ein Kontingent, darum ein Balken und kein Strichband.
+                ShareBar(fraction: Double(free) / Double(proposed)).padding(.top, 2).padding(.bottom, 10)
             }
             Hint(T("kern.paywall.free"))
         }

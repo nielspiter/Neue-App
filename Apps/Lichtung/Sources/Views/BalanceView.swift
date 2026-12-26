@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Nach dem Löschen: wie viele Bilder weg sind, die Strichleiste vom Start, aus der ihre Striche fallen, und wann der Platz frei wird.
+/// Nach dem Löschen: wie viele Bilder weg sind, der Balken vom Start nach Speicherplatz, in dem ihr Anteil verblasst, und wann der Platz frei wird.
 /// Bewusst „gelöscht“ und nicht „frei“: Frei wird er erst, wenn „Zuletzt gelöscht“ geleert ist (Entscheidung 15.12.2026).
 struct BalanceView: View {
     @Environment(LibraryStore.self) private var store
@@ -19,7 +19,7 @@ struct BalanceView: View {
             Text(result.headline).lFont(.welcome).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("balance.count")
-            CountBar(parts: result.bar, fall: reduceMotion ? 1 : fall).padding(.top, 14)
+            SpaceBand(bytes: result.areas.map(\.total), freed: result.areas.map(\.freed), fall: reduceMotion ? 1 : fall).padding(.top, 18)
             VStack(alignment: .leading, spacing: 2) {
                 BigNumber(bytes: result.bytes, isEstimate: result.isEstimate)
                 Text(T("balance.free")).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
@@ -81,7 +81,7 @@ struct BalanceView: View {
     }
 }
 
-/// „+33“ in einem eigenen Feld neben den Bildern, nie auf einem Motiv.
+/// „+34“ in einem eigenen Feld neben den Bildern, nie auf einem Motiv.
 struct MoreCount: View {
     let count: Int
 
@@ -92,13 +92,6 @@ struct MoreCount: View {
 }
 
 extension DeletionResult {
-    /// Die Strichleiste vom Start: voll, was noch weg kann; die gelöschten Striche sind herausgefallen.
-    var bar: [CountBar.Part] {
-        areas.enumerated().map { index, area in
-            CountBar.Part(count: area.freedCount + area.remainingCount, lit: area.remainingCount, tone: LStyle.shareTone(index))
-        }
-    }
-
     /// „106 Bilder gelöscht“. Aus dem Durchgang und bei Videos können auch Videos dabei sein.
     var headline: String { TCount(area == nil || area == .videos ? "gone.mixed" : "gone.photos", count) }
 
@@ -106,14 +99,14 @@ extension DeletionResult {
     var freeLine: String { T("balance.helpLine", Fmt.size(ByteSum(bytes: bytes, isEstimate: isEstimate))) }
 }
 
-/// Das Ergebnis als freistehendes Bild: Anzahl, Strichleiste und Größe, keine Fotos.
+/// Das Ergebnis als freistehendes Bild: Anzahl, Balken und Größe, keine Fotos.
 struct ResultCard: View {
     let result: DeletionResult
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(result.headline).lFont(.welcome).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
-            CountBar(parts: result.bar, height: 40).padding(.top, 18)
+            SpaceBand(bytes: result.areas.map(\.total), freed: result.areas.map(\.freed), height: 40).padding(.top, 18)
             Text(result.freeLine).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 18)
             Text("FotoSaldo").lFont(.smallStrong).foregroundStyle(LStyle.mute).padding(.top, 18)
         }

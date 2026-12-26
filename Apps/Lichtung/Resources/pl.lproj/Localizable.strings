@@ -147,7 +147,7 @@
 "why.estimated" = "brak daty";
 "why.oneTimeCode" = "Kod jednorazowy, zwykle krótko ważny";
 "why.ticket" = "Wydarzenie %@, minęło";
-"start.saldo.note" = "To może zniknąć: suma wszystkich grup na pasku z kresek. Duże filmy i nieprzeczytane zrzuty nie są wliczone. Ile miejsca naprawdę zyskasz, zależy od iCloud i „Ostatnio usunięte”.";
+"start.saldo.note" = "To może zniknąć: suma wszystkich części paska. Duże filmy i nieprzeczytane zrzuty nie są wliczone. Ile miejsca naprawdę zyskasz, zależy od iCloud i „Ostatnio usunięte”.";
 "start.saldo.a11y" = "Może zniknąć: %@";
 "series.ask" = "Które zostaje?";
 "series.keepBadge" = "Zostaje";
@@ -227,9 +227,7 @@
 "kern.du.fine" = "Za darmo: %1$d dni. Pierwsza opłata %2$@: %3$@ za %4$@. Odnawia się automatycznie. Możesz zrezygnować w każdej chwili, najpóźniej 24 godziny przed końcem.";
 "kern.du.cancelHelp" = "Zrezygnować możesz w każdej chwili bezpośrednio w Apple. Przycisk otwiera właściwą stronę. Inna droga: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje. Po rezygnacji FotoSaldo Pełny działa do końca opłaconego okresu.";
 "kern.du.cancelHelpFree" = "Nie masz teraz subskrypcji, więc nic nie zostanie pobrane. Subskrypcje zawierasz i anulujesz zawsze bezpośrednio w Apple: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje.";
-"start.canGo" = "może zniknąć, %d zdj.";
-"start.canGo.one" = "może zniknąć, 1 zdjęcie";
-"strokes.scale" = "1 kreska oznacza maks. %d zdj.";
+"start.canGo" = "może zniknąć";
 "series.strokes" = "Jedna kreska to jedno zdjęcie: czerwona może zniknąć, czarna zostaje.";
 "expired.sureHead" = "Na pewno po terminie";
 "expired.checkHead" = "Do sprawdzenia";
@@ -322,7 +320,7 @@
 "gone.photos.one" = "Usunięte zdjęcia: 1";
 "gone.mixed" = "Usunięte zdjęcia i filmy: %d";
 "gone.mixed.one" = "Usunięte zdjęcia i filmy: 1";
-"band.note" = "Pod dużą liczbą każde zdjęcie, które może zniknąć, ma swoją kreskę, w grupach jak na liście. Kreska przed każdą liczbą zdjęć ma ten sam odcień. Na listach czerwona może zniknąć, czarna zostaje, krótka i szara czeka na decyzję. Przy bardzo wielu zdjęciach jedna kreska oznacza kilka.";
+"band.note" = "Pasek dzieli sumę według zajętego miejsca: każdy odcień widać też przed jego wierszem. Stuknij część paska, aby zobaczyć jej zdjęcia. Na listach każda kreska to jedno zdjęcie: czerwona może zniknąć, czarna zostaje, krótka i szara czeka na decyzję. Przy bardzo wielu zdjęciach jedna kreska oznacza kilka.";
 "start.empty.kept" = "Twoje najnowsze zdjęcia zostają";
 "dups.copies" = "Kopie: %d";
 "dups.copies.one" = "Kopie: 1";

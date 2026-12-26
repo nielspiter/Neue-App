@@ -157,58 +157,56 @@ enum SpaceLayout {
         return values.map { $0 > 0 ? max(3, width * CGFloat(Double($0) / Double(top))) : 0 }
     }
 
-    // MARK: Strichleiste der großen Zahl
+    // MARK: Balken der großen Zahl
 
-    /// Höchstens so viele Striche zeigt die Strichleiste. So bleibt sie auf jedem iPhone lesbar und schnell gezeichnet.
-    static let mostStrokes = 500
-
-    /// Für wie viele Bilder ein Strich steht: fast immer eines, bei sehr vielen Bildern überall gleich viele.
-    static func photosPerStroke(_ count: Int) -> Int { max(1, up(count, mostStrokes)) }
-
-    /// Striche eines Bereichs und wie viele davon voll gezeichnet sind. Ist nur ein Teil voll, bleibt von beidem etwas zu sehen.
-    static func strokes(_ count: Int, lit: Int, each: Int) -> (all: Int, lit: Int) {
-        guard count > 0, each > 0 else { return (0, 0) }
-        let all = up(count, each)
-        if lit <= 0 { return (all, 0) }
-        if lit >= count { return (all, all) }
-        let rounded = Int((Double(lit) / Double(each)).rounded())
-        return (all, max(1, min(all - 1, rounded)))
+    /// Fläche eines Bereichs im Balken.
+    struct Segment: Equatable {
+        let start: CGFloat
+        let width: CGFloat
+        var end: CGFloat { start + width }
     }
 
-    /// Lage der Striche je Bereich: erst nach unten, dann nach rechts, überall derselbe Abstand. So wenige Reihen wie möglich, höchstens vier.
-    /// Viele Striche füllen die ganze Breite, wenige stehen links beisammen.
-    static func tally(_ counts: [Int], in size: CGSize) -> [[CGRect]] {
-        let filled = counts.filter { $0 > 0 }
-        guard !filled.isEmpty, size.width > 0, size.height > 0 else { return counts.map { _ in [] } }
-        let between: CGFloat = 5, rowGap: CGFloat = 2.5, thickness: CGFloat = 0.62
-        let room = max(1, size.width - between * CGFloat(filled.count - 1))
-        var rows = 1
-        var pitch: CGFloat = 0
-        for r in 1...4 {
-            rows = r
-            let columns = filled.reduce(0) { $0 + up($1, r) }
-            // Hinter dem letzten Strich steht keine Lücke mehr.
-            pitch = room / (CGFloat(columns) - 1 + thickness)
-            if pitch >= 3 { break }
-        }
-        pitch = min(pitch, 6.4)
-        let width = pitch * thickness
-        let height = max(1, (size.height - rowGap * CGFloat(rows - 1)) / CGFloat(rows))
+    /// Breite nach Speicherplatz, dazwischen eine feine Lücke; die letzte Fläche schließt rechts bündig ab. Jeder Bereich ist mindestens
+    /// `minimum` breit, sonst wäre er nicht zu sehen; sein Betrag steht immer daneben.
+    static func segments(_ bytes: [Int64], width: CGFloat, gap: CGFloat = 2, minimum: CGFloat = 12) -> [Segment] {
+        guard width > 0 else { return bytes.map { _ in Segment(start: 0, width: 0) } }
+        let slots = split(bytes.map { Double(max(0, $0)) }, length: width + gap, minimum: minimum + gap)
         var x: CGFloat = 0
-        return counts.map { count in
-            guard count > 0 else { return [] }
-            let start = x
-            x += CGFloat(up(count, rows)) * pitch + between
-            return (0..<count).map { n in
-                let left = start + CGFloat(n / rows) * pitch
-                let top = CGFloat(n % rows) * (height + rowGap)
-                return CGRect(x: left, y: top, width: width, height: height)
-            }
+        return slots.map { slot in
+            defer { x += slot }
+            return Segment(start: x, width: max(0, slot - gap))
         }
     }
 
-    /// Aufgerundet geteilt.
-    private static func up(_ a: Int, _ b: Int) -> Int { (a + b - 1) / b }
+    /// Jede Fläche samt der Lücke dahinter: zusammen die ganze Breite.
+    static func slotWidths(_ segments: [Segment]) -> [CGFloat] {
+        segments.indices.map { i in
+            let next = i + 1 < segments.count ? segments[i + 1].start : segments[i].end
+            return next - segments[i].start
+        }
+    }
+
+    /// Gelöschter Anteil je Bereich, 0 bis 1. Ist nur ein Teil gelöscht, bleibt von beidem etwas zu sehen.
+    static func goneShares(_ bytes: [Int64], freed: [Int64]) -> [Double] {
+        bytes.indices.map { i in
+            guard freed.indices.contains(i), freed[i] > 0, bytes[i] > 0 else { return 0 }
+            guard freed[i] < bytes[i] else { return 1 }
+            return min(0.9, max(0.1, Double(freed[i]) / Double(bytes[i])))
+        }
+    }
+
+    /// Tippflächen über den Abschnitten, der größte zuerst. Ein schmaler Abschnitt bekommt bis zu `least` Breite von seinem linken Nachbarn, höchstens
+    /// 40 % davon: So trifft ein Tipp auf die Mitte eines Abschnitts immer ihn selbst. Zusammen bleibt die Breite gleich.
+    static func touchWidths(_ widths: [CGFloat], least: CGFloat = 44) -> [CGFloat] {
+        var result = widths
+        for i in widths.indices.dropFirst() {
+            let missing = max(0, least - widths[i])
+            let given = min(missing, widths[i - 1] * 0.4)
+            result[i - 1] -= given
+            result[i] += given
+        }
+        return result
+    }
 
     // MARK: Strichband
 
@@ -229,6 +227,7 @@ enum SpaceLayout {
             slots.append(CGRect(x: x, y: 0, width: max(1, w - between), height: size.height))
             x += w
         }
+        func up(_ a: Int, _ b: Int) -> Int { (a + b - 1) / b }
         // So wenige Bilder je Strich und so wenige Reihen wie möglich.
         var each = 1, lines = 1
         var pitch: CGFloat = 0

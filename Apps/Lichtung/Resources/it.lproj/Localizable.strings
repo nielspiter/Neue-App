@@ -147,7 +147,7 @@
 "why.estimated" = "senza data";
 "why.oneTimeCode" = "Codice monouso, di solito dura poco";
 "why.ticket" = "Evento il %@, passato";
-"start.saldo.note" = "Questo potrebbe andare: la somma di tutti i gruppi nella barra dei trattini. I video grandi e gli screenshot non letti non contano. Lo spazio che guadagni davvero dipende da iCloud e da «Eliminati di recente».";
+"start.saldo.note" = "Questo potrebbe andare: la somma di tutte le parti della barra. I video grandi e gli screenshot non letti non contano. Lo spazio che guadagni davvero dipende da iCloud e da «Eliminati di recente».";
 "start.saldo.a11y" = "Potrebbe andare: %@";
 "series.ask" = "Quale resta?";
 "series.keepBadge" = "Resta";
@@ -227,9 +227,7 @@
 "kern.du.fine" = "%1$d giorni gratis. Primo addebito il %2$@: %3$@ al %4$@. Si rinnova automaticamente. Annullabile in qualsiasi momento, almeno 24 ore prima della scadenza.";
 "kern.du.cancelHelp" = "Puoi annullare in qualsiasi momento direttamente presso Apple. Il pulsante apre la pagina giusta. In alternativa: Impostazioni dell’iPhone, il tuo nome, Abbonamenti. Dopo l’annullamento FotoSaldo Completo resta attivo fino alla fine del periodo pagato.";
 "kern.du.cancelHelpFree" = "Al momento non hai nessun abbonamento e non ti verrà addebitato nulla. Gli abbonamenti si sottoscrivono e si annullano sempre direttamente presso Apple: Impostazioni dell’iPhone, il tuo nome, Abbonamenti.";
-"start.canGo" = "possono andare, %d foto";
-"start.canGo.one" = "può andare, 1 foto";
-"strokes.scale" = "1 trattino rappresenta fino a %d foto.";
+"start.canGo" = "possono andare";
 "series.strokes" = "Un trattino per foto: rosso può andare, nero resta.";
 "expired.sureHead" = "Scaduto di sicuro";
 "expired.checkHead" = "Da controllare";
@@ -322,7 +320,7 @@
 "gone.photos.one" = "1 foto eliminata";
 "gone.mixed" = "%d foto e video eliminati";
 "gone.mixed.one" = "1 foto o video eliminato";
-"band.note" = "Sotto il numero grande, ogni foto che può andare ha il suo trattino, per gruppi come nell’elenco. Il trattino davanti a ogni quantità ha lo stesso tono. Negli elenchi rosso può andare, nero resta, corto e grigio è ancora da decidere. Se le foto sono tantissime, un trattino ne rappresenta diverse.";
+"band.note" = "La barra divide il totale in base allo spazio: ogni tono compare anche davanti alla sua riga. Tocca una parte per vedere le sue foto. Negli elenchi ogni trattino è una foto: rosso può andare, nero resta, corto e grigio è ancora da decidere. Se sono tantissime, un trattino ne rappresenta diverse.";
 "start.empty.kept" = "Le tue foto più recenti restano";
 "dups.copies" = "%d copie";
 "dups.copies.one" = "1 copia";

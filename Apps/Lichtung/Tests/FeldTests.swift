@@ -126,7 +126,7 @@ final class FeldTests: XCTestCase {
         XCTAssertEqual(LibraryReport.counted.reduce(0) { $0 + report.photos($1).count }, report.proposedCount)
     }
 
-    /// „Gelöscht“: Jedes gelöschte Bild zählt einmal, seine Striche fallen aus der Leiste, und der Platz heißt nie schon frei.
+    /// „Gelöscht“: Jedes gelöschte Bild zählt einmal, sein Bereich im Balken wird grau, und der Platz heißt nie schon frei.
     @MainActor
     func testBarAfterDeleting() {
         let report = DemoLibrary.report(), items = DemoLibrary.deleted(report)
@@ -136,26 +136,25 @@ final class FeldTests: XCTestCase {
                                     areas: LibraryStore.areas(for: items, before: report, after: after))
         XCTAssertEqual(result.areas.reduce(0) { $0 + $1.freedCount }, 106)
         XCTAssertEqual(result.areas.reduce(0) { $0 + $1.remainingCount }, 280)
-        // Dieselbe Strichleiste wie auf dem Start: gleiche Bereiche, gleiche Reihenfolge, gleiche Töne; nur die Serien sind herausgefallen.
-        let start = StartView.bar(StartView.bandParts(report))
-        XCTAssertEqual(result.bar.map(\.count), start.map(\.count))
-        XCTAssertEqual(result.bar.map(\.tone), start.map(\.tone))
-        XCTAssertEqual(result.bar.map(\.lit), [0, 63, 212, 5])
+        // Derselbe Balken wie auf dem Start: gleiche Abschnitte nach Speicherplatz, der gelöschte Bereich ganz grau, die anderen gar nicht.
+        let bytes = result.areas.map(\.total)
+        XCTAssertEqual(bytes, StartView.rows(report).map { report.bytes($0) })
+        let gone = SpaceLayout.goneShares(bytes, freed: result.areas.map(\.freed))
+        XCTAssertEqual(gone, result.areas.map { $0.kind == .series ? 1 : 0 })
         XCTAssertEqual(result.headline, TCount("gone.photos", 106))
         XCTAssertEqual(result.freeLine, T("balance.helpLine", Fmt.bytes(result.bytes)))
         XCTAssertEqual(DeletionResult(bytes: 1, count: 1, area: nil, date: .now).headline, T("gone.mixed.one"))
     }
 
-    /// Teilweise gelöscht oder gratis: Beides bleibt zu sehen, und solange ein Strich ein Bild ist, stimmt die Zahl genau.
-    func testLitStrokesFollowPhotos() {
-        XCTAssertEqual(SpaceLayout.strokes(386, lit: 112, each: 1).all, 386)
-        XCTAssertEqual(SpaceLayout.strokes(386, lit: 112, each: 1).lit, 112)
-        XCTAssertEqual(SpaceLayout.strokes(1000, lit: 1, each: 10).lit, 1, "wenig bleibt zu sehen")
-        XCTAssertEqual(SpaceLayout.strokes(1000, lit: 999, each: 10).lit, 99, "ein kleiner Rest bleibt zu sehen")
-        XCTAssertEqual(SpaceLayout.strokes(1000, lit: 0, each: 10).lit, 0)
-        XCTAssertEqual(SpaceLayout.strokes(1000, lit: 1000, each: 10).lit, 100)
-        XCTAssertEqual(SpaceLayout.strokes(1, lit: 1, each: 10).all, 1)
-        XCTAssertEqual(SpaceLayout.strokes(0, lit: 0, each: 1).all, 0)
+    /// Teilweise gelöscht: nach Speicherplatz geteilt, und beides bleibt zu sehen.
+    func testGoneSharesFollowBytes() {
+        let shares = SpaceLayout.goneShares([400, 200, 30], freed: [100, 1, 30])
+        XCTAssertEqual(shares[0], 0.25, accuracy: 0.001)
+        XCTAssertEqual(shares[1], 0.1, accuracy: 0.001, "wenig Gelöschtes bleibt zu sehen")
+        XCTAssertEqual(shares[2], 1, accuracy: 0.001)
+        XCTAssertEqual(SpaceLayout.goneShares([1000], freed: [999])[0], 0.9, accuracy: 0.001, "ein kleiner Rest bleibt zu sehen")
+        XCTAssertEqual(SpaceLayout.goneShares([10, 5], freed: []), [0, 0])
+        XCTAssertEqual(SpaceLayout.goneShares([0, 5], freed: [5, 0]), [0, 0])
     }
 
     /// In jeder Serie bleibt mindestens ein Strich schwarz: das beste Bild.
@@ -199,41 +198,25 @@ final class FeldTests: XCTestCase {
         XCTAssertTrue(SpaceLayout.lengths([], width: 220).isEmpty)
     }
 
-    /// Strichleiste des Starts: 386 Bilder, 386 Striche, nichts ragt hinaus oder überlappt, rechts bündig.
-    func testTallyHasOneStrokePerPhoto() {
-        XCTAssertEqual(SpaceLayout.photosPerStroke(386), 1)
-        for width: CGFloat in [335, 353, 400] {
-            let size = CGSize(width: width, height: 36)
-            let places = SpaceLayout.tally([106, 63, 212, 5], in: size)
-            XCTAssertEqual(places.map(\.count), [106, 63, 212, 5])
-            let all = places.flatMap { $0 }
-            let frame = CGRect(origin: .zero, size: size).insetBy(dx: -0.01, dy: -0.01)
-            for (i, rect) in all.enumerated() {
-                XCTAssertTrue(frame.contains(rect))
-                XCTAssertGreaterThan(rect.width, 1.5)
-                for other in all.dropFirst(i + 1) { XCTAssertFalse(rect.insetBy(dx: 0.01, dy: 0.01).intersects(other)) }
-            }
-            XCTAssertEqual(all.map(\.maxX).max() ?? 0, width, accuracy: 0.01, "schließt rechts bündig ab")
-        }
-    }
-
-    /// Tausende Bilder: höchstens 500 Striche und einer mehr je Bereich, damit es schnell bleibt; wenige stehen beisammen.
-    func testTallyBundlesManyPhotos() {
-        let counts = [8000, 4000, 12000, 7]
-        let each = SpaceLayout.photosPerStroke(counts.reduce(0, +))
-        XCTAssertEqual(each, 49)
-        let strokes = counts.map { SpaceLayout.strokes($0, lit: $0, each: each).all }
-        XCTAssertLessThanOrEqual(strokes.reduce(0, +), SpaceLayout.mostStrokes + counts.count)
-        let places = SpaceLayout.tally(strokes, in: CGSize(width: 335, height: 36)).flatMap { $0 }
-        XCTAssertLessThanOrEqual(places.map(\.maxX).max() ?? 0, 335.01)
-        XCTAssertGreaterThan(places[0].width, 1.2)
-        XCTAssertEqual(SpaceLayout.photosPerStroke(0), 1)
-        XCTAssertEqual(SpaceLayout.photosPerStroke(500), 1)
-        XCTAssertEqual(SpaceLayout.photosPerStroke(501), 2)
-        XCTAssertLessThan(SpaceLayout.tally([3], in: CGSize(width: 353, height: 36))[0][2].maxX, 20)
-        XCTAssertTrue(SpaceLayout.tally([], in: CGSize(width: 353, height: 36)).isEmpty)
-        XCTAssertEqual(SpaceLayout.tally([0, 2], in: CGSize(width: 353, height: 36)).map(\.count), [0, 2])
-        XCTAssertEqual(SpaceLayout.tally([5], in: .zero).map(\.count), [0])
+    /// Balken der großen Zahl: Breite ist Speicherplatz, nicht Bilderzahl; auch der kleinste Bereich ist zu sehen.
+    @MainActor
+    func testSpaceBandFollowsBytes() {
+        let r = DemoLibrary.report()
+        let bytes = StartView.rows(r).map { r.bytes($0) }
+        let parts = SpaceLayout.segments(bytes, width: 353)
+        XCTAssertEqual(parts.count, 4)
+        XCTAssertEqual(parts[0].start, 0, accuracy: 0.01)
+        XCTAssertEqual(parts[3].end, 353, accuracy: 0.01, "schließt rechts bündig ab")
+        XCTAssertEqual(parts[3].width, 12, accuracy: 0.01, "11 MB: das Mindestmaß")
+        for i in 0..<3 { XCTAssertEqual(parts[i + 1].start - parts[i].end, 2, accuracy: 0.01) }
+        // Die übrigen teilen sich den Rest genau nach Größe, jede samt ihrer Lücke.
+        let ratio = Double(bytes[0]) / Double(bytes[2])
+        XCTAssertEqual(Double((parts[0].width + 2) / (parts[2].width + 2)), ratio, accuracy: 0.01)
+        XCTAssertGreaterThan(parts[1].width, parts[2].width, "63 Kopien belegen mehr als 212 Screenshots")
+        XCTAssertEqual(SpaceLayout.segments([5], width: 353), [SpaceLayout.Segment(start: 0, width: 353)])
+        XCTAssertTrue(SpaceLayout.segments([], width: 353).isEmpty)
+        XCTAssertEqual(SpaceLayout.segments([5, 3], width: 0).map(\.width), [0, 0])
+        for part in SpaceLayout.segments([1, 1, 1], width: 5) { XCTAssertGreaterThanOrEqual(part.width, 0) }
     }
 
     /// Unter dem nächsten Schritt steht jeder andere gezählte Bereich einmal, der größte oben. Videos haben ihren eigenen Block.
@@ -249,18 +232,44 @@ final class FeldTests: XCTestCase {
         XCTAssertTrue(NextPicture.parts(.series, LibraryReport()).isEmpty)
     }
 
-    /// Hauptknopf und Bildfläche folgen dem Ziel aus dem Fragebogen, sonst dem größten Bereich. Die Leiste hat die Reihenfolge der Zeilen.
+    /// Im Band gewählt: Bildfläche und Hauptknopf folgen; ein leerer Bereich fällt auf den Vorschlag zurück.
     @MainActor
-    func testGoalLeadsAndBarFollowsRows() {
+    func testPickedGroupLeads() {
         let r = DemoLibrary.report()
-        XCTAssertEqual(StartView.primary(r)?.area, .series)
-        XCTAssertEqual(StartView.primary(r, goal: "screenshots")?.area, .expired)
-        XCTAssertNil(StartView.primary(LibraryReport()))
+        XCTAssertEqual(StartView.primary(r, goal: "series", picked: .duplicates)?.area, .duplicates)
+        XCTAssertEqual(StartView.primary(LibraryReport(), picked: .duplicates)?.area, nil)
         let parts = StartView.bandParts(r)
         XCTAssertEqual(parts.map(\.area), [.series, .duplicates, .oldScreenshots, .expired])
         XCTAssertEqual(parts.map(\.count), [106, 63, 212, 5])
         XCTAssertEqual(parts.map(\.bytes), parts.map { r.bytes($0.area) })
-        XCTAssertEqual(StartView.bar(parts).map(\.lit), [106, 63, 212, 5], "Auf dem Start kann alles weg")
+    }
+
+    /// Tippflächen: gleiche Breite insgesamt, der schmale Abschnitt wird größer, die Mitte jedes Abschnitts trifft ihn selbst.
+    func testTouchWidths() {
+        let drawn: [CGFloat] = [147, 143, 50, 13]
+        let touch = SpaceLayout.touchWidths(drawn)
+        XCTAssertEqual(touch.reduce(0, +), 353, accuracy: 0.01)
+        XCTAssertGreaterThanOrEqual(touch[3], 32)
+        var a: CGFloat = 0, b: CGFloat = 0
+        for (d, t) in zip(drawn, touch) {
+            let middle = a + d / 2
+            XCTAssertGreaterThan(middle, b)
+            XCTAssertLessThan(middle, b + t)
+            a += d
+            b += t
+        }
+        XCTAssertEqual(SpaceLayout.touchWidths([]), [])
+        XCTAssertEqual(SpaceLayout.touchWidths([353]), [353])
+    }
+
+    /// Die Tippflächen beginnen mit ihrer Fläche und füllen zusammen die ganze Breite.
+    func testSlotWidthsFillTheBar() {
+        let parts = SpaceLayout.segments([1054, 1008, 361, 11], width: 353)
+        let slots = SpaceLayout.slotWidths(parts)
+        XCTAssertEqual(slots.reduce(0, +), 353, accuracy: 0.01)
+        XCTAssertEqual(slots[0], parts[1].start, accuracy: 0.01)
+        XCTAssertEqual(slots[3], parts[3].width, accuracy: 0.01)
+        XCTAssertTrue(SpaceLayout.slotWidths([]).isEmpty)
     }
 
     func testLines() {

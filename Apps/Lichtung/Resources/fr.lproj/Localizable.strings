@@ -147,7 +147,7 @@
 "why.estimated" = "sans date";
 "why.oneTimeCode" = "Code unique, vite périmé en général";
 "why.ticket" = "Date du %@, passée";
-"start.saldo.note" = "Cela pourrait partir : la somme de tous les groupes de la barre de traits. Les grandes vidéos et les captures non lues ne sont pas comptées. La place vraiment gagnée dépend d’iCloud et de « Supprimés récemment ».";
+"start.saldo.note" = "Cela pourrait partir : la somme de toutes les parties de la barre. Les grandes vidéos et les captures non lues ne sont pas comptées. La place vraiment gagnée dépend d’iCloud et de « Supprimés récemment ».";
 "start.saldo.a11y" = "Pourrait partir : %@";
 "series.ask" = "Laquelle garder ?";
 "series.keepBadge" = "Reste";
@@ -227,9 +227,7 @@
 "kern.du.fine" = "%1$d jours gratuits. Premier prélèvement le %2$@ : %3$@ par %4$@. Renouvellement automatique. Résiliable à tout moment, au plus tard 24 heures avant la fin de la période.";
 "kern.du.cancelHelp" = "Tu peux résilier à tout moment directement auprès d’Apple. Le bouton ouvre la bonne page. Autre chemin : Réglages de l’iPhone, ton nom, Abonnements. Après la résiliation, FotoSaldo Complet reste actif jusqu’à la fin de la période payée.";
 "kern.du.cancelHelpFree" = "Tu n’as actuellement aucun abonnement, rien ne te sera prélevé. Les abonnements se souscrivent et se résilient toujours directement auprès d’Apple : Réglages de l’iPhone, ton nom, Abonnements.";
-"start.canGo" = "peuvent partir, %d photos";
-"start.canGo.one" = "peut partir, 1 photo";
-"strokes.scale" = "1 trait représente jusqu’à %d photos.";
+"start.canGo" = "peuvent partir";
 "series.strokes" = "Un trait par photo : rouge peut partir, noir reste.";
 "expired.sureHead" = "Périmé, c’est sûr";
 "expired.checkHead" = "À vérifier";
@@ -322,7 +320,7 @@
 "gone.photos.one" = "1 photo supprimée";
 "gone.mixed" = "%d photos et vidéos supprimées";
 "gone.mixed.one" = "1 photo ou vidéo supprimée";
-"band.note" = "Sous le grand nombre, chaque photo qui peut partir a son trait, par groupes comme dans la liste. Le trait devant chaque nombre a la même teinte. Dans les listes, rouge peut partir, noir reste, court et gris n’est pas encore décidé. S’il y a beaucoup de photos, un trait en représente plusieurs.";
+"band.note" = "La barre répartit le total selon l’espace occupé : chaque teinte figure aussi devant sa ligne. Touche une partie pour voir ses photos. Dans les listes, chaque trait est une photo : rouge peut partir, noir reste, court et gris n’est pas encore décidé. S’il y en a beaucoup, un trait en représente plusieurs.";
 "start.empty.kept" = "Tes photos les plus récentes restent";
 "dups.copies" = "%d copies";
 "dups.copies.one" = "1 copie";
