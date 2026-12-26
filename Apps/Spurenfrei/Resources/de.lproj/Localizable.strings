@@ -319,7 +319,7 @@
 "scan.extra.back.hint" = "Zum Beispiel der Rest der Zutatenliste oder der Hinweis „Kann Spuren enthalten“.";
 "scan.extra.more" = "Noch ein Foto";
 "scan.extra.more.hint" = "Zum Beispiel eine zweite Seite der Speisekarte.";
-"scan.consent" = "Dein Foto wird nicht zum Training verwendet, dein Allergenprofil nie verschickt.";
+"scan.consent" = "Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Dein Allergenprofil wird nie verschickt.";
 
 "severity.intolerance" = "Unverträglichkeit";
 "severity.intolerance.sub" = "Kleine Mengen gehen meist, zu viel bereitet Beschwerden.";

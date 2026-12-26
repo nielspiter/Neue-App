@@ -319,7 +319,7 @@
 "scan.extra.back.hint" = "For example the rest of the ingredient list or the “may contain” note.";
 "scan.extra.more" = "One more photo";
 "scan.extra.more.hint" = "For example a second page of the menu.";
-"scan.consent" = "Your photo is not used for training, and your allergy profile is never sent.";
+"scan.consent" = "The photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your allergy profile is never sent.";
 
 "severity.intolerance" = "Intolerance";
 "severity.intolerance.sub" = "Small amounts are usually fine, too much causes discomfort.";
