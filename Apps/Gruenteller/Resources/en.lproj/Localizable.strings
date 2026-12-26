@@ -413,8 +413,8 @@
 "supp.taken.iodine" = "Iodine tablet taken today";
 "supp.taken.algae" = "Algae oil taken today";
 "supp.taken.weekly" = "Weekly B12 dose taken";
-"result.title.one" = "Good: %@";
-"result.title.two" = "Good: %@ and %@";
+"result.title.one" = "A lot of %@";
+"result.title.two" = "A lot of %@ and %@";
 "result.title.none" = "A light plate";
 "result.title.added" = "%@ is on it now";
 "row.much" = "%@: good";

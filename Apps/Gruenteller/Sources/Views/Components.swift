@@ -131,9 +131,10 @@ struct WeekPlate {
         week.coverage.sorted { $0.ratio == $1.ratio ? $0.nutrient.rawValue < $1.nutrient.rawValue : $0.ratio < $1.ratio }.map(\.nutrient)
     }
 
-    func view(radius: CGFloat, gap: CGFloat = 5, named: Nutrient? = nil, outlined: Set<Nutrient> = [], onTap: ((Nutrient) -> Void)? = nil) -> PlateView {
-        PlateView(radius: radius, fields: fields, pictures: pictures, motifs: motifs, gap: gap, named: named,
-                  outlined: outlined, words: words, onTap: onTap)
+    func view(radius: CGFloat, gap: CGFloat = 5, plus: Set<Nutrient> = [], plusRadius: CGFloat = 17, plusAt: CGFloat = 0.6,
+              marked: Nutrient? = nil, outlined: Set<Nutrient> = [], onTap: ((Nutrient) -> Void)? = nil) -> PlateView {
+        PlateView(radius: radius, fields: fields, pictures: pictures, motifs: motifs, gap: gap, plus: plus, plusRadius: plusRadius,
+                  plusAt: plusAt, marked: marked, outlined: outlined, words: words, onTap: onTap)
     }
 
     /// Welche Nährstoffe heute durch abgehakte Ergänzungen gedeckt sind (B12 auch durch die Wochendosis).

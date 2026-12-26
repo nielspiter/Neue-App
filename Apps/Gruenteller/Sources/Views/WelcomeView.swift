@@ -94,7 +94,13 @@ struct WelcomeView: View {
 
     private func plate(_ radius: CGFloat) -> some View {
         PlateView(radius: radius, fields: SamplePlate.fields, pictures: SamplePlate.pictures, motifs: SamplePlate.motifs,
-                  gap: radius > 200 ? 7 : 5, named: .iodine)
+                  gap: radius > 200 ? 7 : 5, plus: [.iodine], plusRadius: radius * 0.1, plusAt: 0.54)
+            .overlay {
+                Text(Nutrient.iodine.title)
+                    .font(.system(size: radius * 0.084, weight: .semibold))
+                    .foregroundStyle(Gruen.ink)
+                    .offset(x: radius * 0.4, y: radius * 0.43)
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("welcome.plate"))
             .accessibilityAddTraits(.isImage)

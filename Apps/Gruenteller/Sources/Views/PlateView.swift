@@ -70,11 +70,13 @@ struct PlateView: View {
     /// Ein Foto über alle Felder (Ergebnis).
     var whole: UIImage?
     var gap: CGFloat = 5
-    /// Dieses offene Feld trägt neben seinem Plus auch seinen Namen (Einstieg, Verlauf).
-    var named: Nutrient?
-    /// Offene Felder ohne Plus, weil dort eine Zahl steht (Richtwerte).
-    var numbered: Set<Nutrient> = []
-    /// Felder mit schwarzem Rand: Um sie geht es gerade. Nie für einen Füllstand.
+    var plus: Set<Nutrient> = []
+    var plusRadius: CGFloat = 17
+    /// Abstand des Pluszeichens von der Mitte, Anteil der Essfläche.
+    var plusAt: CGFloat = 0.6
+    /// Feld mit schwarzem Rand und Namen (Verlauf).
+    var marked: Nutrient?
+    /// Felder mit schwarzem Rand ohne Namen (Fragebogen: das gefragte Feld).
     var outlined: Set<Nutrient> = []
     /// Blasser Teller mit dem Wort „Beispiel“ für leere Seiten.
     var isExample = false
@@ -97,7 +99,17 @@ struct PlateView: View {
             .saturation(isExample ? 0.8 : 1)
             .opacity(isExample ? 0.42 : 1)
             if isExample { exampleMark }
-            if let named { nameMark(named) }
+            ForEach(Nutrient.plateOrder.filter { plus.contains($0) }) { nutrient in
+                plusMark
+                    .offset(position(nutrient, plusAt))
+                    .opacity(cut)
+            }
+            if let marked {
+                Text(marked.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Gruen.ink)
+                    .offset(position(marked, 0.62))
+            }
         }
         .frame(width: radius * 2, height: radius * 2)
         .modifier(PlateSpeech(isWhole: onTap == nil, label: summary))
@@ -121,29 +133,6 @@ struct PlateView: View {
 
     private func position(_ nutrient: Nutrient, _ share: CGFloat) -> CGSize {
         PlateWedge.place(PlateWedge.angle(Nutrient.plateOrder.firstIndex(of: nutrient) ?? 0), well * share)
-    }
-
-    /// Der Name steht außen neben dem Plus: in der unteren Hälfte darunter, in der oberen darüber.
-    private func nameMark(_ nutrient: Nutrient) -> some View {
-        let mark = position(nutrient, openShare(nutrient))
-        let step: CGFloat = mark.height < 0 ? -radius * 0.203 : radius * 0.203
-        return Text(nutrient.title)
-            .font(.system(size: max(radius * 0.084, 12), weight: .semibold))
-            .foregroundStyle(Gruen.ink)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .frame(width: well * 0.8)
-            .offset(x: mark.width, y: mark.height + step)
-            .accessibilityHidden(true)
-    }
-
-    private func openShare(_ nutrient: Nutrient) -> CGFloat { named == nutrient ? 0.54 : 0.6 }
-
-    /// Das eine Zeichen für ein offenes Feld, auf jeder Seite gleich: graue Mulde mit feinem Plus.
-    private var openMark: some View {
-        Image(systemName: "plus")
-            .font(.system(size: max(radius * 0.15, 8), weight: .medium))
-            .foregroundStyle(Gruen.mute)
     }
 
     private var china: some View {
@@ -209,7 +198,7 @@ struct PlateView: View {
         if state.level > 0 {
             if isOwn {
                 FieldMotifView(motif: motifs[nutrient], index: index, radius: well, reach: target, gap: gap,
-                               showsNames: radius >= 80)
+                               showsNames: radius >= 80 && !plus.contains(nutrient))
                     .opacity(whole == nil ? 1 : cut)
             } else if whole == nil {
                 if let image = pictures[nutrient] {
@@ -220,13 +209,8 @@ struct PlateView: View {
                 }
             }
         }
-        if state.level == 0, !numbered.contains(nutrient) {
-            openMark
-                .offset(position(nutrient, openShare(nutrient)))
-                .opacity(whole == nil ? 1 : cut)
-        }
         // Zuletzt, über dem Inhalt: So ist der Rand um volle und leere Felder gleich stark.
-        if outlined.contains(nutrient) {
+        if marked == nutrient || outlined.contains(nutrient) {
             PlateWedge(index: index, gap: shownGap)
                 .stroke(Gruen.ink, style: StrokeStyle(lineWidth: 1.8, lineJoin: .round))
         }
@@ -244,6 +228,15 @@ struct PlateView: View {
             }
     }
 
+    private var plusMark: some View {
+        ZStack {
+            Circle().fill(Gruen.ink)
+            Image(systemName: "plus").font(.system(size: plusRadius, weight: .semibold)).foregroundStyle(Gruen.onInk)
+        }
+        .frame(width: plusRadius * 2, height: plusRadius * 2)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
 }
 
 /// Der Beispielteller mit echten Fotos: am Einstieg kräftig, auf leeren Seiten blass und als Beispiel benannt.
@@ -293,7 +286,7 @@ private struct PlateSpeech: ViewModifier {
 /// Teller mit den sechs Namen ringsum. Die Wörter stehen in den Ecken, die der runde Teller frei lässt.
 struct NamedPlate: View {
     let plate: PlateView
-    /// Kleines Wort unter dem Namen, z. B. „gut“.
+    /// Kleines Wort unter dem Namen, z. B. „gut erfasst“.
     var words: [Nutrient: String] = [:]
     var nameFont: Font = .callout.weight(.semibold)
 
@@ -337,8 +330,6 @@ struct MiniPlate: View {
     let nutrient: Nutrient
     let level: Int
     var size: CGFloat = 36
-    /// Zeigt nur, welches Feld gemeint ist, keinen Füllstand (Richtwerte).
-    var isFocus = false
 
     var body: some View {
         let index = Nutrient.plateOrder.firstIndex(of: nutrient) ?? 0
@@ -346,22 +337,13 @@ struct MiniPlate: View {
             Circle().fill(Gruen.soft)
             Circle().strokeBorder(Gruen.quiet, lineWidth: 1.3)
             Group {
-                PlateWedge(index: index, gap: 0.8, corner: 1).fill(Gruen.hole)
                 if level > 0 {
                     PlateWedge(index: index, reach: level == 2 ? 1 : 0.66, gap: 0.8, corner: 1).fill(Gruen.ink)
                 }
-                if isFocus {
-                    PlateWedge(index: index, gap: 0.8, corner: 1)
-                        .stroke(Gruen.ink, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
-                }
+                PlateWedge(index: index, gap: 0.8, corner: 1)
+                    .stroke(Gruen.ink, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
             }
             .padding(2.5)
-            if level == 0, !isFocus {
-                Image(systemName: "plus")
-                    .font(.system(size: size * 0.2, weight: .bold))
-                    .foregroundStyle(Gruen.mute)
-                    .offset(PlateWedge.place(PlateWedge.angle(index), size * 0.3))
-            }
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
@@ -411,7 +393,7 @@ struct TargetPlate: View {
     }
 
     var body: some View {
-        NamedPlate(plate: PlateView(radius: radius, fields: fields, motifs: motifs, numbered: Set(Nutrient.allCases), words: values))
+        NamedPlate(plate: PlateView(radius: radius, fields: fields, motifs: motifs, words: values))
             .overlay(alignment: .top) {
                 TargetNumbers(targets: targets, visible: visible, radius: radius).padding(.top, 26)
             }

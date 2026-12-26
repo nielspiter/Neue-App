@@ -250,12 +250,12 @@ struct FieldMotifView: View {
             image(picture).clipShape(PlateWedge(index: index, reach: reach, gap: gap))
         case .name(let name) where showsNames:
             Text(name)
-                .font(.system(size: min(max(radius * 0.15, 12), 20), weight: .semibold))
+                .font(.system(size: min(max(radius * 0.122, 10), 18), weight: .semibold))
                 .foregroundStyle(Gruen.ink)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
-                .frame(width: radius * 0.8)
+                .frame(width: radius * 0.66)
                 .offset(place(nameShare))
         default:
             Image(systemName: "fork.knife")
@@ -266,7 +266,7 @@ struct FieldMotifView: View {
     }
 
     /// Ist das Feld nur teils gefüllt, steht der Name oben und unten im freien Teil darüber, nicht auf der Kante der Füllung.
-    private var nameShare: CGFloat { reach < 1 && index % 3 == 0 ? 0.81 : 0.64 }
+    private var nameShare: CGFloat { reach < 1 && index % 3 == 0 ? 0.83 : 0.64 }
 
     private func place(_ share: CGFloat) -> CGSize {
         PlateWedge.place(PlateWedge.angle(index), radius * share)

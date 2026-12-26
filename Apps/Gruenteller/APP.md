@@ -29,7 +29,7 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 - **Tausch-Ideen aus dem Foto** (die KI bevorzugt die Lücken der Woche), mit einem Tipp auf die Einkaufsliste.
 - **Einkaufsliste der Lücken:** Vorschläge aus einer festen, geprüften Liste je Nährstoff, eigene Einträge, teilen
   per Teilen-Menü. Erinnerung am Abend vor dem Einkaufstag.
-- **Verlauf:** vier Wochenteller nebeneinander, der dauerhaft leere Platz trägt seinen Namen; alle Teller nach Tagen, Weg zum vollen Teller
+- **Verlauf:** vier Wochenteller nebeneinander, der dauerhaft leere Platz ist umrandet; alle Teller nach Tagen, Weg zum vollen Teller
   inklusive Blutwerte-Check beim Arzt, Abzeichen, Export als Text und Tabelle.
 
 ## Besonderheiten

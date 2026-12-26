@@ -6,15 +6,15 @@ Platz, kein Fehler. Derselbe Teller trägt jede Seite: Einstieg, Kamera, Ergebni
 **Reihenfolge der Felder** (überall gleich, oben beginnend im Uhrzeigersinn): Protein, B12, Jod, Calcium, Omega-3, Eisen.
 
 **Sprache des Tellers**
-- Feld voll = „gut“, kleineres Stück = „etwas“, graue Mulde mit feinem Plus = „noch Platz“. Überall diese drei Wörter und dieses eine Zeichen.
+- Feld voll = „gut“, kleineres Stück = „etwas“, graue Mulde = „noch Platz“. Überall diese drei Wörter.
 - Nur die Füllhöhe zeigt die Menge. Foto oder Grün ist keine zweite Aussage: Grün füllt, wo es kein Foto gibt. Woher die Angabe kommt
   (aus dem Foto erkannt, angenommen, ohne Foto eingetragen, abgehakt), steht im Blatt des Nährstoffs. Keine Legende, keine Haken im Feld.
 - Leere Seiten zeigen einen blassen Teller mit Beispielfotos und dem Wort „Beispiel“.
 - Fragebogen: Der Teller bleibt oben, das gefragte Feld ist umrandet, die Antwort füllt es (Richtwert als Zahl, Ergänzung als Fläche).
 - Am Wochenteller steht an jedem Feld der Stand. Ein Tipp nennt zuerst, was das Feld füllt: Mahlzeit und
   Beitrag oder die abgehakte Ergänzung.
-- Schwarzer Rand = um dieses Feld geht es gerade (Fragebogen, Nährstoffblatt, Idee der Bezahlseite), nie ein Füllstand. Blieb ein Feld vier
-  Wochen leer, steht im Verlauf sein Name unter dem Plus.
+- Schwarzes Pluszeichen = der eine Platz, der als Nächstes zu füllen ist. Schwarzer Rand = um dieses Feld geht es gerade (Fragebogen,
+  Nährstoffblatt); im Verlauf mit Namen das Feld, das vier Wochen leer blieb. Nie ein Füllstand.
 - Am Ergebnis zeigt jedes Feld die Stelle im Foto, an der die stärkste Quelle liegt. Kennt die Auswertung die Lage nicht, bleibt das ganze Foto.
 - Einkauf und Nährstoffblätter: kleine Fotos nur, wo genau dieses Lebensmittel zu sehen ist (`FoodPhoto`), sonst nur Text.
 

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf: vier Wochenteller nebeneinander, der dauerhaft leere Platz trägt seinen Namen. Darunter alle Teller nach Tagen,
+/// Verlauf: vier Wochenteller nebeneinander, der dauerhaft leere Platz ist umrandet. Darunter alle Teller nach Tagen,
 /// der Weg zur vollen Woche; Schritte und Abzeichen liegen eine Seite tiefer.
 struct JourneyView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -51,7 +51,7 @@ struct JourneyView: View {
                         if plates.isEmpty {
                             empty
                         } else {
-                            plateGrid(four, named: PlateStory.emptyForWeeks(weeks))
+                            plateGrid(four, marked: PlateStory.emptyForWeeks(weeks))
                             SmallPrint(T("journey.blood")).padding(.top, 12)
                         }
                         // Nur der neueste Tag: So endet das erste Bild mit einer ganzen Zeile.
@@ -112,12 +112,12 @@ struct JourneyView: View {
         }
     }
 
-    private func plateGrid(_ four: [WeekPlate], named: Nutrient?) -> some View {
+    private func plateGrid(_ four: [WeekPlate], marked: Nutrient?) -> some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: isLarge ? 1 : 2)
         return LazyVGrid(columns: columns, spacing: isLarge ? 24 : 16) {
             ForEach(Array(four.enumerated()), id: \.offset) { index, item in
                 VStack(spacing: 12) {
-                    item.view(radius: isLarge ? 120 : 68, gap: 3.5, named: named)
+                    item.view(radius: isLarge ? 120 : 68, gap: 3.5, marked: marked)
                     Text(index == four.count - 1 ? T("journey.thisWeek") : WeekLabel.range(from: item.week.weekStart))
                         .font(.subheadline.weight(index == four.count - 1 ? .semibold : .medium))
                         .foregroundStyle(Gruen.ink)

@@ -413,8 +413,8 @@
 "supp.taken.iodine" = "Jod-Tablette heute genommen";
 "supp.taken.algae" = "Algenöl heute genommen";
 "supp.taken.weekly" = "B12-Wochendosis genommen";
-"result.title.one" = "Gut: %@";
-"result.title.two" = "Gut: %@ und %@";
+"result.title.one" = "Viel %@";
+"result.title.two" = "Viel %@ und %@";
 "result.title.none" = "Ein leichter Teller";
 "result.title.added" = "%@ ist jetzt dabei";
 "row.much" = "%@: gut";

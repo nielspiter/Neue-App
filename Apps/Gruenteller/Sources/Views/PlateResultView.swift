@@ -124,7 +124,7 @@ struct PlateResultView: View {
                 topBar
                 if analysis.veganStatus != "vegan" { veganWarning.padding(.top, 14) }
                 PageTitle(PlateStory.result(insights, covered: covered, added: lastExtra?.main)).padding(.top, 10)
-                plate(fields, words: words)
+                plate(fields, words: words, gap: PlateStory.gap(insights.filter { !covered.contains($0.nutrient) }))
                 extrasSection.padding(.top, 22)
                 if isDemo { DemoPill().padding(.top, 14) }
                 details.padding(.top, 30)
@@ -150,9 +150,9 @@ struct PlateResultView: View {
     }
 
     @ViewBuilder
-    private func plate(_ fields: [Nutrient: PlateField], words: [Nutrient: String]) -> some View {
+    private func plate(_ fields: [Nutrient: PlateField], words: [Nutrient: String], gap: Nutrient?) -> some View {
         let view = PlateView(radius: isLarge ? 110 : 130, fields: fields, pictures: sources, motifs: motifs, whole: round,
-                             cut: cut, words: words)
+                             plus: gap.map { [$0] } ?? [], cut: cut, words: words)
         if isLarge {
             view.frame(maxWidth: .infinity).padding(.vertical, 24)
             NutrientList(levels: fields.mapValues(\.level), words: words, order: Nutrient.plateOrder)

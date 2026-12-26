@@ -74,9 +74,9 @@ struct WeekView: View {
             .foregroundStyle(Gruen.mute)
         PageTitle(title(plate.week)).padding(.top, 2)
         if isNew(plate) {
-            NamedPlate(plate: SamplePlate.pale(radius: 124, words: plate.words, onTap: { select($0) })).padding(.top, 14)
+            NamedPlate(plate: SamplePlate.pale(radius: 132, words: plate.words, onTap: { select($0) })).padding(.top, 14)
         } else {
-            NamedPlate(plate: plate.view(radius: 124, onTap: { select($0) }), words: plate.words)
+            NamedPlate(plate: plate.view(radius: 132, plus: plus(plate.week), onTap: { select($0) }), words: plate.words)
                 .padding(.top, 10)
         }
         VStack(spacing: 0) {
@@ -86,7 +86,7 @@ struct WeekView: View {
             }
             supplementRows
         }
-        .padding(.top, 8)
+        .padding(.top, 14)
         notes(plate.week)
     }
 
@@ -95,7 +95,7 @@ struct WeekView: View {
 
     private func largePlate(_ plate: WeekPlate) -> PlateView {
         if isNew(plate) { return SamplePlate.pale(radius: 94, words: plate.words, onTap: { select($0) }) }
-        return plate.view(radius: 94, onTap: { select($0) })
+        return plate.view(radius: 94, plus: plus(plate.week), onTap: { select($0) })
     }
 
     /// Größte Schrift: kurzer Satz, Teller, Vorschlag, dann alle sechs Nährstoffe als Liste.
@@ -128,6 +128,11 @@ struct WeekView: View {
         let open = week.openCount
         if open > 1 { return PlateStory.openPlaces(open, first: gap.nutrient, short: isLarge) }
         return T(isLarge ? "room.for" : "week.title.gap", gap.nutrient.inSentence)
+    }
+
+    private func plus(_ week: WeekStatus) -> Set<Nutrient> {
+        guard week.plateCount > 0, let gap = week.gaps.first else { return [] }
+        return [gap.nutrient]
     }
 
     /// Einfachster Weg, den größten leeren Platz zu füllen. Was im Haus ist, wird nicht vorgeschlagen.
@@ -373,7 +378,10 @@ struct NutrientDetailSheet: View {
                         } trailing: {
                             HStack(spacing: 10) {
                                 FoodThumb(id: food.id)
+                                // Immer einzeilig: Der Text daneben bricht um, nicht der Knopf.
                                 Button(T(onList ? "result.swap.added" : "week.addToList")) { add(food) }
+                                    .lineLimit(1)
+                                    .fixedSize()
                                     .buttonStyle(PillButtonStyle())
                                     .disabled(onList)
                             }

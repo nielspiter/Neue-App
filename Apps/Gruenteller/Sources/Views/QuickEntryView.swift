@@ -154,7 +154,9 @@ struct QuickEntryView: View {
         if typeSize.isAccessibilitySize {
             NutrientList(levels: fields.mapValues(\.level), words: words, order: Nutrient.plateOrder)
         } else {
-            NamedPlate(plate: PlateView(radius: 104, fields: fields, motifs: motifs, words: words),
+            let gap = PlateStory.gap(insights.filter { !covered.contains($0.nutrient) })
+            NamedPlate(plate: PlateView(radius: 104, fields: fields, motifs: motifs, plus: gap.map { [$0] } ?? [], plusRadius: 14,
+                                        words: words),
                        words: words, nameFont: .subheadline.weight(.semibold))
         }
     }

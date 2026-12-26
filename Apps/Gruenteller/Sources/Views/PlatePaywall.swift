@@ -228,14 +228,15 @@ struct PlatePaywall: View {
     }
 
     private func plate(_ example: PaywallExample, radius: CGFloat) -> PlateView {
-        PlateView(radius: radius, fields: example.fields, motifs: example.motifs, whole: example.photo, outlined: [example.nutrient],
-                  words: example.words)
+        PlateView(radius: radius, fields: example.fields, motifs: example.motifs, whole: example.photo, plus: [example.nutrient],
+                  plusRadius: 15, plusAt: 0.8, words: example.words)
     }
 
     /// Teller links, rechts die Idee; eine Linie verbindet sie mit dem Platz, den sie füllt.
     private func picture(_ example: PaywallExample) -> some View {
         let radius: CGFloat = 112
-        let start = Self.lineStart(example.nutrient, radius: radius)
+        let index = Nutrient.plateOrder.firstIndex(of: example.nutrient) ?? 0
+        let plus = PlateWedge.place(PlateWedge.angle(index), radius * 0.84 * 0.8)
         return HStack(alignment: .top, spacing: 14) {
             plate(example, radius: radius)
             idea(example)
@@ -246,24 +247,11 @@ struct PlatePaywall: View {
         .overlay(alignment: .topLeading) {
             // Nur bei den beiden Feldern unten rechts und unten läuft die Linie frei unter dem Text entlang.
             if example.nutrient == .calcium || example.nutrient == .iodine {
-                IdeaLine(start: start, endX: radius * 2 + 20, endY: 58 + ideaHeight + 8)
+                IdeaLine(start: CGPoint(x: radius + plus.width + 17, y: radius + plus.height), endX: radius * 2 + 20, endY: 58 + ideaHeight + 8)
                     .stroke(Gruen.ink, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .accessibilityHidden(true)
             }
         }
-    }
-
-    /// Die Linie beginnt am Rand des umrandeten Felds. Bei Calcium verlässt sie es ganz unten, unter dem Jod-Feld hindurch.
-    private static func lineStart(_ nutrient: Nutrient, radius: CGFloat) -> CGPoint {
-        let well = radius * 0.84
-        if nutrient == .calcium {
-            let down = well * 0.94
-            let side = (well * well - down * down).squareRoot()
-            return CGPoint(x: radius + side, y: radius + down)
-        }
-        let index = Nutrient.plateOrder.firstIndex(of: nutrient) ?? 0
-        let edge = PlateWedge.place(PlateWedge.angle(index), well)
-        return CGPoint(x: radius + edge.width, y: radius + edge.height)
     }
 
     private func idea(_ example: PaywallExample) -> some View {
@@ -483,7 +471,7 @@ struct PlatePaywall: View {
     }
 }
 
-/// Linie vom Rand des Felds waagerecht nach rechts und hinauf zum Text.
+/// Linie vom Pluszeichen waagerecht nach rechts und hinauf zum Text.
 private struct IdeaLine: Shape {
     let start: CGPoint
     let endX: CGFloat
