@@ -132,13 +132,16 @@ struct ItemPage: View {
                 TextField(T("item.name"), text: $name).multilineTextAlignment(isLarge ? .leading : .trailing)
             }
             Linie()
-            DisclosureGroup(T("pantry.dates.title")) {
+            DisclosureGroup {
                 Text(T("pantry.dates.body")).font(.subheadline).foregroundStyle(Kante.grau)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 8)
+            } label: {
+                Text(T("pantry.dates.title")).foregroundStyle(Kante.tinte).multilineTextAlignment(.leading)
             }
-            .tint(Kante.tinte)
+            // Pfeile sind überall grau.
+            .tint(Kante.grau)
             .frame(minHeight: 57)
         }
         .font(.body)

@@ -15,8 +15,9 @@ struct RecipesView: View {
     private struct Entry: Identifiable {
         let recipe: SavedRecipe
         let idea: RecipeIdea
-        /// Tage der fälligsten Zutat, `nil` = nichts davon im Kühlschrank.
-        let days: Int?
+        /// Fälligste Zutat, `nil` = nichts davon im Kühlschrank.
+        let due: Faellig?
+        var days: Int? { due?.days }
         var id: PersistentIdentifier { recipe.persistentModelID }
     }
 
@@ -27,7 +28,7 @@ struct RecipesView: View {
         let things = self.things
         return recipes.enumerated().compactMap { offset, recipe -> (Int, Entry)? in
             guard recipe.cookedAt == nil, let idea = recipe.idea else { return nil }
-            return (offset, Entry(recipe: recipe, idea: idea, days: RecipeOrder.used(idea, things).first?.days))
+            return (offset, Entry(recipe: recipe, idea: idea, due: RecipeOrder.used(idea, things).first))
         }
         .sorted { a, b in
             let daysA = a.1.days ?? Int.max, daysB = b.1.days ?? Int.max
@@ -49,11 +50,11 @@ struct RecipesView: View {
                 Titel(text: T("tab.recipes")).padding(.horizontal, Kante.rand).padding(.top, 8)
                 if let first = open.first {
                     row(first, onRed: isDue && !isLarge)
-                    below(first)
+                    below(first, onRed: isDue && !isLarge)
                 }
                 ForEach(open.dropFirst()) { entry in
-                    row(entry, onRed: false)
-                    below(entry)
+                    laterRow(entry)
+                    below(entry, onRed: false)
                 }
                 if recipes.isEmpty {
                     LeeresBrett(wort: T("saved.empty.title"), text: T("saved.empty.body"), schwarz: true)
@@ -73,6 +74,7 @@ struct RecipesView: View {
                 .padding(.horizontal, Kante.rand)
                 .padding(.vertical, 12)
                 .background(Kante.grund)
+                .weicherRand(true)
         }
         .fullScreenCover(item: $opened) { recipe in RecipeDetailView(saved: recipe).schriftgrenze() }
     }
@@ -88,14 +90,13 @@ struct RecipesView: View {
                         .multilineTextAlignment(.leading)
                         .padding(.leading, Kante.rand)
                     Spacer(minLength: 8)
-                    if !isLarge, let days = entry.days {
+                    if onRed, let days = entry.days {
                         Text(Tage.kurz(days))
-                            .font(onRed ? .body.weight(.semibold) : .body)
-                            .foregroundStyle(onRed ? Color.white : Kante.grau)
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Color.white)
                             .lineLimit(1).minimumScaleFactor(0.7)
-                            .padding(.horizontal, onRed ? 6 : 0)
-                            .frame(width: onRed ? rot : nil)
-                            .padding(.trailing, onRed ? 0 : Kante.rand)
+                            .padding(.horizontal, 6)
+                            .frame(width: rot)
                     }
                 }
                 .padding(.vertical, onRed ? 8 : 0)
@@ -117,9 +118,48 @@ struct RecipesView: View {
         .contextMenu { deleteButton(entry.recipe) }
     }
 
-    private func below(_ entry: Entry) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            unbroken(RecipeOrder.line(entry.idea, things)).foregroundStyle(Kante.grau)
+    /// Weitere Rezepte: Name links, der ganze Teller klein rechts, wie bei den Vorschlägen. Ohne Foto oder in größter Schrift die volle Zeile.
+    @ViewBuilder
+    private func laterRow(_ entry: Entry) -> some View {
+        if !isLarge, let datei = Beispielbild.datei(entry.idea) {
+            compactRow(entry, datei)
+        } else {
+            row(entry, onRed: false)
+        }
+    }
+
+    private func compactRow(_ entry: Entry, _ datei: String) -> some View {
+        let photo: CGFloat = 162
+        let size = Kante.passend(entry.idea.title, 28, platz: Kante.breite - photo - Kante.rand - 24)
+        return Button { opened = entry.recipe } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .bottom, spacing: 12) {
+                    Text(entry.idea.title)
+                        .font(.system(size: size, weight: .semibold)).tracking(-0.025 * size)
+                        .multilineTextAlignment(.leading)
+                        .padding(.leading, Kante.rand)
+                        .padding(.bottom, 6)
+                    Spacer(minLength: 0)
+                    GerichtFoto(datei: datei, hoehe: photo / 1.5, klein: true).frame(width: photo)
+                }
+                Brett(dicke: 8, farbe: Kante.tinte)
+            }
+            .padding(.top, 28)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .contextMenu { deleteButton(entry.recipe) }
+    }
+
+    /// Ohne Rot sagt eine eigene Zeile, wessen Tage gemeint sind: „Cherrytomaten: noch 2 Tage“.
+    private func below(_ entry: Entry, onRed: Bool) -> some View {
+        let due = onRed ? nil : entry.due
+        // Mehrere gerettete Zutaten nennt weiter die Zeile mit Zeit und Fehlendem.
+        let namesRescued = due == nil || RecipeOrder.rescued(entry.idea, things).count > 1
+        return VStack(alignment: .leading, spacing: 6) {
+            if let due { Text(T("recipes.due", due.name, Tage.lang(due.days))).fixedSize(horizontal: false, vertical: true) }
+            unbroken(RecipeOrder.line(entry.idea, things, namesRescued: namesRescued)).foregroundStyle(Kante.grau)
             let expired = RecipeChoice.expired(entry.idea, items: pantry)
             if !expired.isEmpty { Warnung(text: T("recipe.expiredMeat", expired.map(\.name).joined(separator: ", "))) }
             if !RecipeChoice.isSafe(entry.idea) { Warnung(text: T("recipe.notSafe")) }

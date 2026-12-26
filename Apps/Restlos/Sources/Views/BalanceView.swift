@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bilanz der Woche: Gegessenes liegt auf dem schwarzen Brett, Weggeworfenes kippt darunter ins Rot. Das Rot ist so breit wie sein
+/// Bilanz der Woche: Gegessenes liegt auf dem schwarzen Brett, Weggeworfenes kippt darunter ins Grau. Das Grau ist so breit wie sein
 /// Anteil. Hauptsache ist die Überschrift mit den Zahlen.
 struct BalanceView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -38,7 +38,7 @@ struct BalanceView: View {
 
     var body: some View {
         let balance = self.balance
-        let red = Kante.bilanzRot(gegessen: balance.usedCount, weggeworfen: balance.wastedCount, breite: Kante.breite)
+        let share = Kante.bilanzRot(gegessen: balance.usedCount, weggeworfen: balance.wastedCount, breite: Kante.breite)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Group {
@@ -50,8 +50,8 @@ struct BalanceView: View {
                 if eaten.isEmpty && wasted.isEmpty {
                     LeeresBrett(wort: T("pantry.used"), text: T("balance.empty"), schwarz: true)
                 } else {
-                    stack(red)
-                    if !wasted.isEmpty { wastedWords(red) }
+                    stack(share)
+                    if !wasted.isEmpty { wastedWords(share) }
                 }
                 goalRow
                 if isLarge, showsScan { scanButton.padding(.top, 16) }
@@ -61,7 +61,12 @@ struct BalanceView: View {
         .seite()
         // Steht fest über der Leiste, sonst ragt nur ein Streifen davon ins Bild.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !isLarge, showsScan { scanButton.padding(.vertical, 12).background(Kante.grund) }
+            if !isLarge, showsScan {
+                scanButton.padding(.vertical, 12).background(Kante.grund)
+            } else {
+                // Kein fester Knopf: Der Text läuft weich unter die Leiste.
+                Kante.grund.frame(height: 1).weicherRand(true).accessibilityHidden(true)
+            }
         }
         .sheet(isPresented: $showBadges) { TotalsSheet(recipes: recipes, pantry: pantry).schriftgrenze() }
     }
@@ -78,8 +83,8 @@ struct BalanceView: View {
         balance.usedCount + balance.wastedCount == 0 ? T("balance.none") : T("balance.title", balance.usedCount, balance.wastedCount)
     }
 
-    /// Gegessenes als Fließtext auf dem schwarzen Brett. Der rote Teil des Bretts ist der Anteil des Weggeworfenen.
-    private func stack(_ red: CGFloat) -> some View {
+    /// Gegessenes als Fließtext auf dem schwarzen Brett. Der graue Teil des Bretts ist der Anteil des Weggeworfenen.
+    private func stack(_ share: CGFloat) -> some View {
         let eaten = self.eaten
         return VStack(alignment: .leading, spacing: 0) {
             if eaten.isEmpty {
@@ -97,7 +102,7 @@ struct BalanceView: View {
             }
             // Ohne Gegessenes gibt es kein Schwarz auf dem Brett.
             Brett(dicke: 12, farbe: eaten.isEmpty ? Kante.brett : Kante.tinte)
-                .overlay(alignment: .trailing) { Kante.rot.frame(width: red) }
+                .overlay(alignment: .trailing) { Kante.brett.frame(width: share) }
                 .accessibilityHidden(true)
                 .padding(.top, 14)
         }
@@ -114,40 +119,41 @@ struct BalanceView: View {
             .modifier(EntryActions(item: item, label: item.name + ", " + T("pantry.used")))
     }
 
-    /// Unter dem Brett: Jedes weggeworfene Lebensmittel kippt über die Kante ins Rot, das Wertvollste zuerst und am größten.
-    private func wastedWords(_ red: CGFloat) -> some View {
+    /// Unter dem Brett: Jedes weggeworfene Lebensmittel kippt über die Kante ins Grau, das Wertvollste zuerst und am größten.
+    private func wastedWords(_ share: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if !isLarge {
-                // Direkt am Rot, über dem Namen, der hineinkippt: Wort und Name gehören zusammen.
+                // Direkt am Grau, über dem Namen, der hineinkippt: Wort und Name gehören zusammen.
                 Text(T("pantry.wasted")).font(.subheadline).foregroundStyle(Kante.grau)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.leading, Kante.rand)
-                    .padding(.trailing, red + 12)
+                    .padding(.trailing, share + 12)
                     .padding(.top, 12)
                     .accessibilityHidden(true)
             }
             ForEach(Array(wasted.enumerated()), id: \.element.persistentModelID) { index, item in
-                wastedWord(item, index: index, red: red)
+                wastedWord(item, index: index, share: share)
                     .modifier(EntryActions(item: item, label: T("balance.wasted.spoken", item.name)))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .trailing) {
-            if !isLarge { Kante.rot.frame(width: red).accessibilityHidden(true) }
+            if !isLarge { Kante.brett.frame(width: share).accessibilityHidden(true) }
         }
     }
 
     @ViewBuilder
-    private func wastedWord(_ item: PantryItem, index: Int, red: CGFloat) -> some View {
+    private func wastedWord(_ item: PantryItem, index: Int, share: CGFloat) -> some View {
         let isFirst = index == 0
         if isLarge {
-            // Größte Schrift: Der Name steht gerade und ganz im Seitenrand, „Weggeworfen“ im Rot darunter, erst dann die Linie.
-            FachZeile(name: item.name, rechts: T("pantry.wasted"), haupt: isFirst ? 28 : nil, rot: true, schildUeberBrett: true)
+            // Größte Schrift: Der Name steht gerade und ganz im Seitenrand, „Weggeworfen“ im Grau darunter, erst dann die Linie.
+            FachZeile(name: item.name, rechts: T("pantry.wasted"), haupt: isFirst ? 28 : nil, rot: true,
+                      feld: Kante.brett, imFeld: Kante.tinte)
         } else {
-            KippFach(name: item.name, groesse: Kante.bilanzGroesse(platz: index) * wordFactor, kante: red,
-                     grad: isFirst ? 8 : 6, brett: isFirst ? 4 : 1, oben: isFirst ? 14 : 16)
+            KippFach(name: item.name, groesse: Kante.bilanzGroesse(platz: index) * wordFactor, kante: share,
+                     grad: isFirst ? 8 : 6, brett: isFirst ? 4 : 1, oben: isFirst ? 14 : 16, istGrau: true)
         }
     }
 

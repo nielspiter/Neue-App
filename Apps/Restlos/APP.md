@@ -26,7 +26,7 @@ Kühlschrank fotografieren, prüfen, was erkannt wurde, das Fälligste zuerst ve
 
 ## Fotos vor dem Store
 Sieben echte Gerichtefotos sind eingebaut (`Resources/Fotos`, Urheber in `BILDNACHWEISE.md`). Sie erscheinen auf Vorschlag, Rezept und Verlauf nur,
-wenn sie zur Gerichtsart passen, und immer mit dem Schild „Beispielbild“ (`Beispielbild` in `Sources/Models.swift`). Für den Store fehlen echte eigene Aufnahmen:
+wenn sie zur Gerichtsart passen, und immer mit dem Schild „Beispielbild“, auf kleinen Fotos „Beispiel“ (`Beispielbild` in `Sources/Models.swift`). Für den Store fehlen echte eigene Aufnahmen:
 1. Offener, normal gefüllter Kühlschrank von vorn, hochkant, gutes Licht, Marken nicht lesbar (Kamera- und Auswertungsseite).
 2. Derselbe Kühlschrank fast leer.
 3. Ein fertig gekochtes Reste-Gericht in der Pfanne (freiwillig).

@@ -118,7 +118,7 @@ struct RecipeDetailView: View {
                 .padding(.top, 12)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.bottom, 24)
+            .padding(.bottom, 44)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !idea.steps.isEmpty {
@@ -127,7 +127,7 @@ struct RecipeDetailView: View {
                     .padding(.horizontal, Kante.rand)
                     .padding(.vertical, 12)
                     .background(Kante.grund)
-                    .weicherRand(true)
+                    .weicherRand(true, hoehe: 44)
             }
         }
         .confirmationDialog(T("recipe.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -289,12 +289,11 @@ struct RecipeDetailView: View {
                 .font(.system(size: size, weight: .semibold)).tracking(-0.025 * size)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Kante.rand)
-                // Luft für Unterlängen: Das „g“ von „Vortag“ stieße sonst fast an das Brett.
-                .padding(.bottom, 12)
-            Brett()
+                .padding(.bottom, 8)
             Text(Tage.kurz(due.days)).font(.title3.weight(.semibold)).foregroundStyle(Color.white)
                 .padding(.horizontal, 12).padding(.vertical, 4).background(Kante.rot)
-                .padding(.leading, Kante.rand).padding(.top, 8)
+                .padding(.leading, Kante.rand).padding(.bottom, 16)
+            Brett()
         }
     }
 
@@ -442,16 +441,17 @@ struct RecipeDetailView: View {
         }
     }
 
+    /// Der Haken beantwortet die Frage darüber: angehakt = davon ist noch etwas da.
     private func restRow(_ rest: Rest) -> some View {
         let state = rest.isGone ? T("eaten.gone") : rest.left.map { T("eaten.left", $0) } ?? T("eaten.some")
         return Button { toggle(rest) } label: {
-            FachZeile(name: rest.item.name, rechts: state, haken: rest.isGone, betont: !rest.isGone)
+            FachZeile(name: rest.item.name, rechts: state, haken: !rest.isGone, betont: !rest.isGone)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(rest.item.name), \(state)")
         .accessibilityHint(T("eaten.hint"))
-        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(rest.isGone ? .isButton : [.isButton, .isSelected])
     }
 
     // MARK: Bildschirmfotos

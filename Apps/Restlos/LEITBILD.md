@@ -4,13 +4,13 @@
 Rot. Man sieht in einer Sekunde, was zuerst gegessen werden muss, und kocht es mit einem Tippen.
 
 **Farbe.**
-- Rot `#DE1B2C` (dunkel `#D21F30`) liegt hinter der Kante: was heute weg muss (oder schon drüber ist) und in der Bilanz, was weggeworfen wurde. Nicht „1 Tag“. Es ist immer eine Fläche am rechten Rand, beginnt unter der
+- Rot `#DE1B2C` (dunkel `#D21F30`) liegt hinter der Kante: was heute weg muss (oder schon drüber ist), sonst nichts. Nicht „1 Tag“, nicht Weggeworfenes. Auch auf der ersten Seite und der Bezahlseite steht darin „heute“. Es ist immer eine Fläche am rechten Rand, beginnt unter der
   Uhr und endet nach dem, was heute fällig ist. Beim Kochen kippt
-  die fällige Zutat hinein; den Fortschritt sagt „Schritt 4 von 5“. Auf der Ergebnisseite und in der Rezeptliste ist es nur so hoch wie die Zeile des fälligen Worts oder Gerichts.
-- In der Bilanz ist das Rot so breit wie der Anteil des Weggeworfenen; die Namen kippen hinein, das Wertvollste zuerst und am größten.
+  die fällige Zutat hinein; den Fortschritt sagt „Schritt 4 von 5“. Auf der Ergebnisseite, der Bezahlseite und in der Rezeptliste ist es nur so hoch wie die Zeile des fälligen Worts oder Gerichts.
+- In der Bilanz ist Weggeworfenes grau, und das Grau ist so breit wie der Anteil des Weggeworfenen; die Namen kippen hinein, das Wertvollste zuerst und am größten.
 - Schwarz auf Weiß (dunkel umgekehrt) trägt alles andere, auch den Hauptknopf.
 - Graues Brett = Fach im Kühlschrank, nur heute kräftig, sonst eine feine Linie. Schwarzes Brett = Rezept oder geschafft. Umriss-Wort = fehlt noch, im Rezept und auf leeren Seiten. Im Einkauf zeigt das der leere Kreis; Gekauftes steht durchgestrichen darunter.
-- Rot trägt immer das Wort oder die Zutat, um die es geht („heute“, in der Bilanz „Weggeworfen“). Eine rote Fläche ohne beides gibt es nicht.
+- Rot trägt immer das Wort oder die Zutat, um die es geht („heute“). Eine rote Fläche ohne beides gibt es nicht.
 
 **Schrift.** Systemschrift, eng. Groß und halbfett ist nur das fälligste Lebensmittel, alle anderen Namen kleiner und in normaler Stärke. Namen links, Tage rechts. Bei der größten Schrift steht das fällige Wort gerade im Seitenrand, „heute“ im Rot darunter,
 kein Wort bricht mittendrin.

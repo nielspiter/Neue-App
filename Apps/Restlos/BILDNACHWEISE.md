@@ -1,6 +1,6 @@
 # Bildnachweise Restlos
 
-Alle sieben Bilder sind mit KI erzeugt. In der App tragen alle das Schild „Beispielbild“ (Vorschlag, Rezept, Verlauf).
+Alle sieben Bilder sind mit KI erzeugt. In der App tragen alle das Schild „Beispielbild“, auf kleinen Fotos „Beispiel“ (Vorschlag, Rezept, Verlauf).
 
 | Datei in `Resources/Fotos` | Zeigt | Urheber | Lizenz | Quelle |
 | --- | --- | --- | --- | --- |

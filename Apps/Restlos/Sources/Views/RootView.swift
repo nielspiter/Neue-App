@@ -160,12 +160,12 @@ enum DemoSeed {
         pan.cookedAt = moment(0.15)
         context.insert(pan)
         // Vorige Woche, zählt also nicht zum Wochenziel.
-        let eggs = SavedRecipe(idea: RecipeIdea(title: T("demo.cooked2"), minutes: 15, difficulty: "easy", servings: 1,
+        let pasta = SavedRecipe(idea: RecipeIdea(title: T("demo.cooked2"), minutes: 25, difficulty: "easy", servings: 2,
                                                 uses: T("demo.cooked2.uses").split(separator: "|").map(String.init), missing: [],
-                                                steps: [T("demo.cooked2.step")], kcalPerServing: 300), photo: nil)
-        eggs.savedAt = start.addingTimeInterval(-3 * 86_400)
-        eggs.cookedAt = eggs.savedAt
-        context.insert(eggs)
+                                                steps: [T("demo.cooked2.step")], kcalPerServing: 650), photo: nil)
+        pasta.savedAt = start.addingTimeInterval(-3 * 86_400)
+        pasta.cookedAt = pasta.savedAt
+        context.insert(pasta)
     }
 
     /// Stand nach dem Abendessen: Reis und Zucchini gegessen, zwei Eier übrig.

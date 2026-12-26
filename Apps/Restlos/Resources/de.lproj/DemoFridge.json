@@ -112,30 +112,29 @@
    "kcal_per_serving": 280
   },
   {
-   "title": "Spaghetti mit Hacksoße",
-   "minutes": 25,
+   "title": "Tomaten-Omelett",
+   "minutes": 15,
    "difficulty": "easy",
    "servings": 2,
    "uses": [
     "Cherrytomaten",
-    "Feta"
+    "Eier"
    ],
    "uses_amounts": [
     "1 Handvoll",
-    "½ Packung"
+    "4"
    ],
    "missing": [
-    "Spaghetti",
-    "Hackfleisch"
+    "Spinat"
    ],
    "steps": [
-    "200 g Spaghetti in Salzwasser kochen.",
-    "200 g Hackfleisch in Öl krümelig und ganz durchbraten.",
-    "Tomaten klein schneiden, dazugeben und 10 Minuten einkochen.",
-    "Mit Salz und Pfeffer abschmecken.",
-    "Soße auf die Spaghetti geben, Feta darüberbröseln."
+    "2 Handvoll Spinat hacken, die Tomaten klein würfeln.",
+    "4 Eier mit Salz und Pfeffer verquirlen.",
+    "Spinat und Tomaten unterrühren.",
+    "In heißem Öl bei mittlerer Hitze 5 Minuten braten.",
+    "Wenden und 4 Minuten weiterbraten, bis das Ei fest ist."
    ],
-   "kcal_per_serving": 650
+   "kcal_per_serving": 230
   }
  ],
  "tip": "Gekochten Reis gut verschlossen kühlen und nach 1 bis 2 Tagen aufbrauchen."

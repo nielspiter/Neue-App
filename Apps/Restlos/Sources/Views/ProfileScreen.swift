@@ -55,7 +55,13 @@ struct ProfileScreen: View {
                     .buttonStyle(.plain)
                 }
                 .padding(.horizontal, Kante.rand)
-                ForEach(Array(words.enumerated()), id: \.offset) { _, line in FachZeile(name: line, rechts: "") }
+                ForEach(Array(words.enumerated()), id: \.offset) { _, line in
+                    FachZeile(name: line, rechts: "", brett: 0)
+                    // Dieselbe Linie wie in der Liste darunter.
+                    Color(uiColor: .separator).frame(height: 1 / UIScreen.main.scale)
+                        .padding(.horizontal, Kante.rand)
+                        .accessibilityHidden(true)
+                }
                 if words.isEmpty { Brett().padding(.top, 40) }
                 Text(T("staples.short")).font(.subheadline).foregroundStyle(Kante.grau)
                     .fixedSize(horizontal: false, vertical: true)
@@ -195,9 +201,10 @@ struct ProfileScreen: View {
 }
 
 private extension View {
-    /// Die Trennlinie der Liste endet am Seitenrand; sonst läuft sie ein paar Punkte darüber hinaus.
+    /// Die Trennlinie der Liste geht von Seitenrand zu Seitenrand; sonst beginnt sie erst neben dem Zeichen und läuft rechts darüber hinaus.
     func linieImRand() -> some View {
-        alignmentGuide(.listRowSeparatorTrailing) { $0[HorizontalAlignment.trailing] }
+        alignmentGuide(.listRowSeparatorLeading) { $0[HorizontalAlignment.leading] }
+            .alignmentGuide(.listRowSeparatorTrailing) { $0[HorizontalAlignment.trailing] }
     }
 }
 

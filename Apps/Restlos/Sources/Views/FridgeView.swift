@@ -15,12 +15,22 @@ struct FridgeView: View {
     @State private var editing: PantryItem?
     @State private var cooking: SavedRecipe?
     @State private var showAdd = false
+    @State private var showsAll = false
     @ScaledMetric(relativeTo: .largeTitle) private var titelBreite: CGFloat = 212
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var due: [PantryItem] { items.filter { $0.daysLeft() <= 0 } }
     private var later: [PantryItem] { items.filter { $0.daysLeft() > 0 } }
     private var rot: CGFloat { Kante.rotBreite(gross: isLarge) }
+
+    /// Fälliges steht immer da, vom Rest nur das Nächste. Fleisch und Fisch bleiben mit ihrem Hinweis immer sichtbar.
+    private var shownLater: [PantryItem] {
+        let later = self.later
+        let limit = max(2, 4 - due.count)
+        guard !showsAll, later.count > limit + 1 else { return later }
+        let kept = later.enumerated().filter { $0.offset < limit || $0.element.category == "meat_fish" }
+        return kept.map(\.element)
+    }
 
     /// Nächstes Rezept: nutzt das Fälligste, passt zu Ernährung und Allergie, nichts Verdorbenes.
     private var next: SavedRecipe? { RecipeChoice.best(recipes, items: items) }
@@ -36,7 +46,8 @@ struct FridgeView: View {
                     // Größte Schrift: Der Name braucht die ganze Breite, das Rot steht als „heute“ darunter.
                     if !due.isEmpty, !isLarge { Kante.rot.frame(width: rot).accessibilityHidden(true) }
                 }
-                ForEach(later) { item in row(item) }
+                ForEach(shownLater) { item in row(item) }
+                if shownLater.count < later.count { allButton }
                 if items.isEmpty { empty } else { ending }
             }
             .padding(.bottom, 20)
@@ -130,8 +141,26 @@ struct FridgeView: View {
         }
     }
 
+    private var allButton: some View {
+        Button { withAnimation(.easeInOut(duration: 0.25)) { showsAll = true } } label: {
+            HStack(spacing: 12) {
+                Text(T("fridge.all", items.count)).font(.body.weight(.semibold))
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Kante.grau).accessibilityHidden(true)
+            }
+            .padding(.horizontal, Kante.rand)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     private var addButton: some View {
-        Button { showAdd = true } label: {
+        // Danach ist die ganze Liste offen, damit das Ergänzte zu sehen ist.
+        Button {
+            showsAll = true
+            showAdd = true
+        } label: {
             Label(T("fridge.add"), systemImage: "plus")
                 .font(.body.weight(.semibold))
                 // Schrift oben in der Tippfläche: So bleibt darunter Luft bis zur Linie der festen Leiste.
@@ -148,17 +177,14 @@ struct FridgeView: View {
     private var footer: some View {
         let datei = isLarge ? nil : next?.idea.flatMap { Beispielbild.datei($0) }
         return VStack(alignment: .leading, spacing: 0) {
-            if let datei, let next {
-                dishPhoto(datei, next)
-            } else if items.count > 6 || isLarge {
-                Linie()
-            }
+            if datei != nil || items.count > 6 || isLarge { Linie() }
+            if let datei, let next, let idea = next.idea { dish(datei, next, idea) }
             Group {
                 if let next, let idea = next.idea {
                     if isLarge {
                         cookButton(next)
                     } else {
-                        // Das Foto zeigt schon, worum es geht: Dann entfällt der Satz.
+                        // Neben dem Foto steht der Satz schon.
                         if datei == nil { rescueLine(idea) }
                         HStack(spacing: 10) {
                             smallPhotoButton
@@ -178,19 +204,34 @@ struct FridgeView: View {
         .weicherRand(isLarge)
     }
 
-    /// Das vorgeschlagene Gericht auf dem schwarzen Rezeptbrett, direkt über dem Kochknopf. Der Knopf sagt dasselbe, darum für VoiceOver stumm.
-    private func dishPhoto(_ datei: String, _ recipe: SavedRecipe) -> some View {
-        // Auf kleinen iPhones flacher, damit von der Liste genug zu sehen bleibt.
-        let hoehe: CGFloat = UIScreen.main.bounds.height < 860 ? 84 : 124
+    /// Was gerettet wird und daneben der ganze Teller, auf dem schwarzen Rezeptbrett direkt über dem Kochknopf.
+    private func dish(_ datei: String, _ recipe: SavedRecipe, _ idea: RecipeIdea) -> some View {
+        // Auf kleinen iPhones flacher, damit von der Liste genug zu sehen bleibt. Die Fotos sind 3 zu 2.
+        let hoehe: CGFloat = UIScreen.main.bounds.height < 700 ? 84 : 108
+        let word = RecipeOrder.rescued(idea, items.map(\.faellig)).first
         return Button { cooking = recipe } label: {
             VStack(spacing: 0) {
-                GerichtFoto(datei: datei, hoehe: hoehe)
+                HStack(alignment: .bottom, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(word.map { Rettung.satz($0.name) } ?? T("result.recipes.title"))
+                            .font(.subheadline).foregroundStyle(Kante.grau)
+                        if let word { Text(word.name).font(.title3.weight(.semibold)).lineLimit(2) }
+                    }
+                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.leading)
+                    .padding(.leading, Kante.rand)
+                    .padding(.vertical, 10)
+                    Spacer(minLength: 0)
+                    GerichtFoto(datei: datei, hoehe: hoehe, klein: true).frame(width: hoehe * 1.5)
+                }
+                .frame(height: hoehe, alignment: .bottom)
                 Brett(farbe: Kante.tinte)
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(idea.title)
     }
 
     private func recipeLine(_ idea: RecipeIdea) -> some View {

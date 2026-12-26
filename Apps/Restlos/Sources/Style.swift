@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Farben und Maße der App. Eine Regel: Rot liegt hinter der Kante, für alles, was heute weg muss oder in der Bilanz weggeworfen ist.
+/// Farben und Maße der App. Eine Regel: Rot liegt hinter der Kante und heißt immer „muss heute weg“. Weggeworfenes ist grau.
 /// Groß und fett ist nur das fälligste Lebensmittel. Graues Brett = Fach im Kühlschrank, schwarzes Brett = Rezept oder geschafft, hohles Wort = fehlt noch.
 enum Kante {
     static let grund = paar(0xFFFFFF, 0x0B0B0F)
@@ -100,7 +100,7 @@ enum Kante {
         }
     }
 
-    /// Breite des Rots in der Bilanz: Anteil des Weggeworfenen, höchstens 40 Prozent, ohne Verlust kein Rot.
+    /// Breite des grauen Felds in der Bilanz: Anteil des Weggeworfenen, höchstens 40 Prozent, ohne Verlust kein Feld.
     static func bilanzRot(gegessen: Int, weggeworfen: Int, breite: CGFloat) -> CGFloat {
         guard weggeworfen > 0 else { return 0 }
         let anteil = CGFloat(weggeworfen) / CGFloat(gegessen + weggeworfen)
@@ -238,11 +238,12 @@ struct Linie: View {
 
 extension View {
     /// Der Text läuft weich unter die feste Leiste, statt mitten in der Zeile abzubrechen.
-    func weicherRand(_ an: Bool) -> some View {
+    /// Die untersten zwei Fünftel sind ganz gedeckt: Direkt über dem Knopf stehen keine Buchstabenreste.
+    func weicherRand(_ an: Bool, hoehe: CGFloat = 28) -> some View {
         overlay(alignment: .top) {
             if an {
-                LinearGradient(colors: [Kante.grund.opacity(0), Kante.grund], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 28).offset(y: -28).allowsHitTesting(false).accessibilityHidden(true)
+                LinearGradient(colors: [Kante.grund.opacity(0), Kante.grund], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.6))
+                    .frame(height: hoehe).offset(y: -hoehe).allowsHitTesting(false).accessibilityHidden(true)
             }
         }
     }

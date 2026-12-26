@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Erste Seite: Ein Wort steht auf dem Brett und kippt über die Kante ins Rot. Danach folgen die Fragen zur Küche.
+/// Erste Seite: eine Zutat, die heute weg muss, wie im Kühlschrank: Sie kippt über die Kante, „heute“ steht im Rot. Danach folgen die Fragen zur Küche.
 struct WelcomePage: View {
     static let key = "restlos.welcomed"
 
@@ -38,13 +38,24 @@ struct WelcomePage: View {
         }
     }
 
-    /// Nur Zierde: Das Wort sagt dasselbe wie die Überschrift.
+    /// Ein Beispiel wie im Kühlschrank. Für VoiceOver stumm: Die Überschrift sagt dasselbe.
     private func scene(height: CGFloat) -> some View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
             KippWort(name: T("welcome.word"), groesse: isLarge ? 96 : 134, kante: 120, hoechsterUeberstand: 92, grad: 13)
             Brett(dicke: 7).padding(.trailing, 120)
-            Color.clear.frame(height: height * 0.36)
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(T("demo.example")).font(.system(size: 15)).foregroundStyle(Kante.grau)
+                    .padding(.leading, Kante.rand)
+                Spacer(minLength: 0)
+                Text(T("days.today")).font(.system(size: 24, weight: .semibold)).foregroundStyle(Color.white)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .padding(.horizontal, 6)
+                    .frame(width: 120)
+            }
+            // Das gekippte Wort ragt übers Brett: „heute“ beginnt darunter.
+            .padding(.top, 26)
+            .padding(.bottom, 24)
         }
         .frame(maxWidth: .infinity)
         .frame(height: height)

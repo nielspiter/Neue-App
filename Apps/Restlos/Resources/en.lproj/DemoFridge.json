@@ -112,30 +112,29 @@
    "kcal_per_serving": 280
   },
   {
-   "title": "Spaghetti with meat sauce",
-   "minutes": 25,
+   "title": "Tomato omelette",
+   "minutes": 15,
    "difficulty": "easy",
    "servings": 2,
    "uses": [
     "Cherry tomatoes",
-    "Feta"
+    "Eggs"
    ],
    "uses_amounts": [
     "1 handful",
-    "½ pack"
+    "4"
    ],
    "missing": [
-    "Spaghetti",
-    "Ground meat"
+    "Spinach"
    ],
    "steps": [
-    "Boil 200 g spaghetti in salted water.",
-    "Fry 200 g ground meat in oil until crumbly and cooked through.",
-    "Chop the tomatoes, add them and simmer for 10 minutes.",
-    "Season with salt and pepper.",
-    "Spoon the sauce over the spaghetti and crumble the feta on top."
+    "Chop 2 handfuls of spinach and finely dice the tomatoes.",
+    "Whisk 4 eggs with salt and pepper.",
+    "Stir in the spinach and tomatoes.",
+    "Fry in hot oil over medium heat for 5 minutes.",
+    "Flip and fry for another 4 minutes until the egg is set."
    ],
-   "kcal_per_serving": 650
+   "kcal_per_serving": 230
   }
  ],
  "tip": "Keep cooked rice sealed in the fridge and use it within 1 to 2 days."

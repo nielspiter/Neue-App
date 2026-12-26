@@ -110,6 +110,7 @@
 "fridge.title" = "Was zuerst weg muss";
 "fridge.title.none" = "Heute muss nichts weg";
 "fridge.hint" = "Tage geschätzt, die Packung gilt.";
+"fridge.all" = "Alle %d ansehen";
 "fridge.add" = "Etwas ergänzen";
 "fridge.add.button" = "In den Kühlschrank";
 "fridge.photo" = "Foto";
@@ -210,6 +211,7 @@
 "recipe.cookedOn" = "Gekocht am %@";
 "recipe.delete" = "Rezept löschen";
 "recipe.delete.title" = "Dieses Rezept löschen?";
+"recipes.due" = "%1$@: %2$@";
 "recipes.cooked" = "Gekocht";
 "saved.empty.title" = "Noch keins";
 "saved.empty.body" = "Rezepte, die du öffnest, werden hier gespeichert.";
@@ -240,7 +242,7 @@
 "balance.none" = "Diese Woche ist noch nichts weg";
 "balance.week" = "Diese Woche";
 "balance.week.value" = "Diese Woche, gerettet ca. %@ (geschätzt)";
-"balance.empty" = "Was du isst, stapelt sich hier. Weggeworfenes kippt darunter ins Rot.";
+"balance.empty" = "Was du isst, stapelt sich hier. Weggeworfenes kippt darunter ins Grau.";
 "balance.delete" = "Eintrag löschen";
 "balance.wasted.spoken" = "Weggeworfen: %@";
 "balance.goal" = "Wochenziel Reste-Gerichte";
@@ -295,12 +297,12 @@
 /* Beispieldaten */
 "demo.used" = "Kürbis|Spinat|Brokkoli|Möhren";
 "demo.wasted" = "Sahne";
-"demo.shopping" = "Spaghetti|Hackfleisch|Basilikum";
+"demo.shopping" = "Spinat|Nudeln|Basilikum";
 "demo.example" = "Beispiel";
 "photo.example" = "Beispielbild";
 "demo.bought" = "Milch";
 "demo.cooked" = "Kichererbsen-Kürbis-Curry";
 "demo.cooked.step" = "Kürbis würfeln, mit Kichererbsen in Currysoße 20 Minuten köcheln, Spinat zum Schluss unterrühren. Mit Reis servieren.";
-"demo.cooked2" = "Omelett mit Spinat und Tomate";
-"demo.cooked2.uses" = "Eier|Spinat|Tomaten";
-"demo.cooked2.step" = "2 Handvoll Spinat hacken, 1 Tomate klein würfeln. 3 Eier mit Salz verquirlen, beides unterrühren. In Öl von jeder Seite 4 Minuten braten, bis das Ei fest ist.";
+"demo.cooked2" = "Spaghetti mit Hacksoße";
+"demo.cooked2.uses" = "Spaghetti|Hackfleisch|Tomaten";
+"demo.cooked2.step" = "200 g Spaghetti in Salzwasser kochen. 200 g Hackfleisch in Öl krümelig und ganz durchbraten, Tomaten klein schneiden, dazugeben und 10 Minuten einkochen. Mit geriebenem Käse bestreuen.";

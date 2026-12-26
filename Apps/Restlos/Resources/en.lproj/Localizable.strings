@@ -110,6 +110,7 @@
 "fridge.title" = "What needs to go first";
 "fridge.title.none" = "Nothing has to go today";
 "fridge.hint" = "Days are estimates, the pack counts.";
+"fridge.all" = "See all %d";
 "fridge.add" = "Add something";
 "fridge.add.button" = "Put in the fridge";
 "fridge.photo" = "Photo";
@@ -210,6 +211,7 @@
 "recipe.cookedOn" = "Cooked on %@";
 "recipe.delete" = "Delete recipe";
 "recipe.delete.title" = "Delete this recipe?";
+"recipes.due" = "%1$@: %2$@";
 "recipes.cooked" = "Cooked";
 "saved.empty.title" = "None yet";
 "saved.empty.body" = "Recipes you open are saved here.";
@@ -240,7 +242,7 @@
 "balance.none" = "Nothing gone yet this week";
 "balance.week" = "This week";
 "balance.week.value" = "This week, saved about %@ (estimated)";
-"balance.empty" = "What you eat piles up here. What you throw away tips into the red below.";
+"balance.empty" = "What you eat piles up here. What you throw away tips into the grey below.";
 "balance.delete" = "Delete entry";
 "balance.wasted.spoken" = "Thrown away: %@";
 "balance.goal" = "Weekly goal, leftover dishes";
@@ -295,12 +297,12 @@
 /* Beispieldaten */
 "demo.used" = "Pumpkin|Spinach|Broccoli|Carrots";
 "demo.wasted" = "Cream";
-"demo.shopping" = "Spaghetti|Ground meat|Basil";
+"demo.shopping" = "Spinach|Pasta|Basil";
 "demo.example" = "Example";
 "photo.example" = "Example photo";
 "demo.bought" = "Milk";
 "demo.cooked" = "Chickpea pumpkin curry";
 "demo.cooked.step" = "Dice the pumpkin, simmer it with chickpeas in curry sauce for 20 minutes, stir in the spinach at the end. Serve with rice.";
-"demo.cooked2" = "Omelette with spinach and tomato";
-"demo.cooked2.uses" = "Eggs|Spinach|Tomatoes";
-"demo.cooked2.step" = "Chop 2 handfuls of spinach and finely dice 1 tomato. Whisk 3 eggs with salt and stir both in. Fry in oil for 4 minutes on each side until the egg is set.";
+"demo.cooked2" = "Spaghetti with meat sauce";
+"demo.cooked2.uses" = "Spaghetti|Ground meat|Tomatoes";
+"demo.cooked2.step" = "Boil 200 g spaghetti in salted water. Fry 200 g ground meat in oil until crumbly and cooked through, chop the tomatoes, add them and simmer for 10 minutes. Sprinkle with grated cheese.";

@@ -30,13 +30,15 @@ private struct Kippen: GeometryEffect {
     }
 }
 
-/// Ein Wort, das über die Kante ins Rot ragt: dunkel auf dem Grund, weiß auf dem Rot. Mit `grad` 0 steht es gerade.
+/// Ein Wort, das über die Kante ragt: dunkel auf dem Grund, weiß auf dem Rot (in der Bilanz dunkel auf Grau). Mit `grad` 0 steht es gerade.
 struct KippWort: View {
     let name: String
     /// Schriftgröße, schon mit der Schriftgröße des iPhones gerechnet.
     let groesse: CGFloat
-    /// Breite des Rots am rechten Rand.
+    /// Breite des Felds am rechten Rand.
     let kante: CGFloat
+    /// Schriftfarbe auf dem Feld.
+    var imFeld: Color = .white
     var hoechsterUeberstand: CGFloat = 95
     var grad: Double = 8
     var zeilen = 1
@@ -59,7 +61,7 @@ struct KippWort: View {
     var body: some View {
         ZStack {
             wort.foregroundStyle(Kante.tinte).mask { maske(rechts: false) }
-            wort.foregroundStyle(Color.white).mask { maske(rechts: true) }.accessibilityHidden(true)
+            wort.foregroundStyle(imFeld).mask { maske(rechts: true) }.accessibilityHidden(true)
         }
         // Gekippt ragt das Wort übers Brett. Gerade steht es darüber, sonst schnitte das Brett Unterlängen ab.
         .padding(.bottom, grad == 0 ? 0 : -0.1 * groesse)
@@ -93,7 +95,7 @@ struct KippWort: View {
     }
 }
 
-/// Zeile im Kühlschrank: Wort links, Tage rechts, darunter eine feine Linie. Nur mit `haupt` ist das Wort groß und fett. Bei großer Schrift stehen die Tage unter dem Brett.
+/// Zeile im Kühlschrank: Wort links, Tage rechts, darunter eine feine Linie. Nur mit `haupt` ist das Wort groß und fett. Bei großer Schrift stehen die Tage unter dem Wort; das Brett schließt die Zeile ab.
 struct FachZeile: View {
     let name: String
     /// Rechts stehen immer die Tage (oder der Zustand), Mengen klein hinter dem Namen.
@@ -107,8 +109,9 @@ struct FachZeile: View {
     var betont = false
     /// Muss heute weg: Die Tage stehen weiß im Rot.
     var rot = false
-    /// Größte Schrift: Das rote Schild steht beim Wort, das Brett schließt beide ab.
-    var schildUeberBrett = false
+    /// Farbe des Felds hinter den Tagen und der Schrift darauf. Grau heißt weggeworfen.
+    var feld: Color = Kante.rot
+    var imFeld: Color = .white
     var gestrichen = false
     /// Gehört zur Zeile und steht deshalb über dem Brett, etwa das Gericht zu einer Zutat.
     var zusatz: String?
@@ -145,22 +148,25 @@ struct FachZeile: View {
                     .padding(.top, isLarge ? 0 : -6)
                     .padding(.bottom, isLarge ? 14 : 10)
             }
-            if isLarge, rot, schildUeberBrett { schild.padding(.bottom, 18) }
+            if isLarge { angaben }
             Brett(dicke: isLarge ? brett * 1.75 : brett, farbe: brettFarbe).padding(.trailing, rot && !isLarge ? Self.rotBreite : 0)
-            if isLarge {
-                if !menge.isEmpty { mengeText.padding(.horizontal, Kante.rand).padding(.top, 6) }
-                if rot {
-                    if !schildUeberBrett { schild.padding(.top, 8) }
-                } else if !rechts.isEmpty {
-                    tage.padding(.horizontal, Kante.rand).padding(.top, 6)
-                }
-            }
         }
         .background(alignment: .trailing) {
-            if rot && !isLarge { Kante.rot.frame(width: Self.rotBreite).accessibilityHidden(true) }
+            if rot && !isLarge { feld.frame(width: Self.rotBreite).accessibilityHidden(true) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+    }
+
+    /// Größte Schrift: Menge und Tage gehören zum Wort und stehen deshalb über dem Brett.
+    @ViewBuilder
+    private var angaben: some View {
+        if !menge.isEmpty { mengeText.padding(.horizontal, Kante.rand).padding(.bottom, 6) }
+        if rot {
+            schild.padding(.bottom, 16)
+        } else if !rechts.isEmpty {
+            tage.padding(.horizontal, Kante.rand).padding(.bottom, 14)
+        }
     }
 
     private var wort: some View {
@@ -181,19 +187,19 @@ struct FachZeile: View {
         Text(menge).font(isLarge ? .title3 : .subheadline).foregroundStyle(Kante.grau)
     }
 
-    /// Der Zustand als rotes Schild (größte Schrift).
+    /// Der Zustand als Schild (größte Schrift).
     private var schild: some View {
         tageImRot
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
-            .background(Kante.rot)
+            .background(feld)
             .padding(.leading, Kante.rand)
     }
 
     private var tageImRot: some View {
         Text(rechts)
             .font(isLarge ? .title3.weight(.semibold) : .subheadline.weight(.semibold))
-            .foregroundStyle(Color.white)
+            .foregroundStyle(imFeld)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
     }
@@ -301,7 +307,7 @@ struct FortschrittsBrett: View {
     }
 }
 
-/// Ein Wort kippt vom grauen Brett ins Rot am rechten Rand; `imRot` steht darunter weiß auf dem Rot.
+/// Ein Wort kippt vom grauen Brett ins Feld am rechten Rand (rot = heute fällig, grau = weggeworfen); `imRot` steht darunter weiß auf dem Rot.
 struct KippFach: View {
     let name: String
     let groesse: CGFloat
@@ -310,12 +316,13 @@ struct KippFach: View {
     var brett: CGFloat = 4
     var oben: CGFloat = 26
     var imRot: String?
+    var istGrau = false
 
     private var ueberstand: CGFloat { min(90, max(kante - 8, 0)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            KippWort(name: name, groesse: groesse, kante: kante, hoechsterUeberstand: ueberstand, grad: grad)
+            KippWort(name: name, groesse: groesse, kante: kante, imFeld: istGrau ? Kante.tinte : .white, hoechsterUeberstand: ueberstand, grad: grad)
                 .padding(.top, oben)
             Brett(dicke: brett).padding(.trailing, kante)
             if let imRot {
@@ -330,7 +337,7 @@ struct KippFach: View {
                 Color.clear.frame(height: 14)
             }
         }
-        .background(alignment: .trailing) { Kante.rot.frame(width: kante).accessibilityHidden(true) }
+        .background(alignment: .trailing) { (istGrau ? Kante.brett : Kante.rot).frame(width: kante).accessibilityHidden(true) }
         .contentShape(Rectangle())
     }
 }
@@ -341,6 +348,7 @@ struct BeispielZeile: View {
 }
 
 /// Foto zur Gerichtsart. Es steht auf dem Brett, das darunter folgt; das Schild daran sagt immer, dass es ein Beispiel ist.
+/// Auf kleinen Fotos reicht „Beispiel“, sonst deckt das Schild den Teller zu.
 struct GerichtFoto: View {
     let datei: String
     let hoehe: CGFloat
@@ -357,13 +365,13 @@ struct GerichtFoto: View {
             }
             .clipped()
             .overlay(alignment: .bottomLeading) {
-                Text(T("photo.example"))
-                    .font(klein ? .caption2 : .footnote)
+                Text(T(klein ? "demo.example" : "photo.example"))
+                    .font(.caption2)
                     .foregroundStyle(Kante.tinte)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .padding(.horizontal, klein ? 6 : 8)
-                    .padding(.vertical, klein ? 2 : 4)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
                     .background(Kante.grund)
                     .padding(.leading, klein ? 0 : Kante.rand)
             }

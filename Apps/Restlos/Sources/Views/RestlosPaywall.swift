@@ -22,7 +22,7 @@ struct PlanLine: Identifiable, Equatable {
     }
 }
 
-/// Bezahlseite: das kippende Wort über dem Rezept, das es rettet; beide Abos mit vollem Preis, ein Knopf und die erste
+/// Bezahlseite: eine Zutat, die heute weg muss (nur dort ist es rot), über dem Rezept, das es rettet; beide Abos mit vollem Preis, ein Knopf und die erste
 /// Abbuchung mit Tag und Betrag. Ohne Antwort von Apple steht kein Preis da.
 struct RestlosPaywall: View {
     let onClose: () -> Void
@@ -164,22 +164,14 @@ struct RestlosPaywall: View {
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 0) {
                 Titel(text: T("paywall.headline"), size: 30)
-                    // Der Titel endet vor dem Rot; der Knopf darin ist 44 breit.
-                    .padding(.trailing, max(rot - Kante.rand - 44, 0) + 8)
-                Spacer(minLength: 0)
+                Spacer(minLength: 8)
                 closeButton
             }
             .padding(.horizontal, Kante.rand)
             .padding(.top, 8)
             // Das Bild ist nur ein Beispiel und wächst nicht mit; Preise und Bedingungen wachsen voll mit.
             VStack(alignment: .leading, spacing: 0) {
-                KippWort(name: T("paywall.example.word"), groesse: 38, kante: rot, hoechsterUeberstand: 88)
-                    .padding(.top, 20)
-                Brett().padding(.trailing, rot)
-                Text(T("demo.example")).font(.system(size: 15)).foregroundStyle(Kante.grau)
-                    .padding(.leading, Kante.rand)
-                    .padding(.top, 8)
-                    .padding(.bottom, 10)
+                exampleItem(rot).padding(.top, 8)
                 HStack(spacing: 12) {
                     Text(T("paywall.example.dish")).fontWeight(.semibold)
                     Spacer(minLength: 0)
@@ -194,6 +186,23 @@ struct RestlosPaywall: View {
             .accessibilityElement(children: .combine)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Die fällige Zutat, wie sie im Kühlschrank steht: Name, Brett, „heute“ im Rot.
+    private func exampleItem(_ rot: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            KippWort(name: T("paywall.example.word"), groesse: 38, kante: rot, hoechsterUeberstand: 88)
+                .padding(.top, 16)
+            Brett().padding(.trailing, rot)
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(T("demo.example")).foregroundStyle(Kante.grau).padding(.leading, Kante.rand)
+                Spacer(minLength: 0)
+                Text(T("days.today")).fontWeight(.semibold).foregroundStyle(Color.white).frame(width: rot)
+            }
+            .font(.system(size: 15))
+            .padding(.top, 15)
+            .padding(.bottom, 7)
+        }
         .background(alignment: .trailing) { Kante.rot.frame(width: rot).accessibilityHidden(true) }
     }
 

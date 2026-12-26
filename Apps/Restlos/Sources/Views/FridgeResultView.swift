@@ -156,14 +156,8 @@ struct FridgeResultView: View {
                 FachZeile(name: item.isUnsure ? item.name + "?" : item.name, rechts: Tage.kurz(item.useWithinDays), haken: isOn, gedimmt: !isOn,
                           brett: item == sorted.first ? Kante.brettDicke(tage: item.useWithinDays) : 1,
                           haupt: item == sorted.first ? 28 : nil,
-                          rot: isOn && item.useWithinDays <= 0)
-                if item.isUnsure {
-                    Text(T("result.unsure.hint")).font(.subheadline).foregroundStyle(Kante.grau)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.leading, isLarge ? Kante.rand : 58)
-                        .padding(.trailing, Kante.rand)
-                        .padding(.vertical, 6)
-                }
+                          rot: isOn && item.useWithinDays <= 0,
+                          zusatz: item.isUnsure ? T("result.unsure.hint") : nil)
             }
         }
         .buttonStyle(.plain)
