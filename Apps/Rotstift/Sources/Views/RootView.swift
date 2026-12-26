@@ -100,7 +100,8 @@ private struct AboveBar: View {
     var body: some View {
         VStack(spacing: 0) {
             LinearGradient(colors: [Color.ground.opacity(0), Color.ground], startPoint: .top, endPoint: .bottom).frame(height: 4)
-            Color.ground.frame(height: 8)
+            // Bis unter die Leiste: Der sichere Bereich endet höher als ihr Strich, dazwischen schaute der Text wieder hervor.
+            Color.ground.frame(height: 8).background(Color.ground, ignoresSafeAreaEdges: .bottom)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
