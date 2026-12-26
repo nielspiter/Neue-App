@@ -1521,6 +1521,9 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(knopf("a.example/p", geholt: "https://a.example/p"), .anlegen)
         XCTAssertEqual(knopf("b.example/p", geholt: "https://a.example/p"), .holen)
         XCTAssertEqual(knopf("b.example/p", geholt: "https://a.example/p", entwurf: false), .anlegen)
+        // Die geholte Seite nannte keinen Preis: Der Knopf verspricht keine Prüfung. Eine andere Seite wird trotzdem erst geholt.
+        XCTAssertEqual(AddWatchView.Abschluss.von(link: "a.example/p", geholt: "https://a.example/p", hatEntwurf: true, lesbar: false), .merken)
+        XCTAssertEqual(AddWatchView.Abschluss.von(link: "b.example/p", geholt: "https://a.example/p", hatEntwurf: true, lesbar: false), .holen)
     }
 
     /// Titel, Zeile und Ausweg folgen dem echten Ablauf: gesperrt, ohne Preis, „ab“-Preis, Ausführungen, ohne Netz, wieder lesbar.
@@ -1615,6 +1618,14 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(Titel.stil("Stehleuchte", zeilen: nil), .titel)
         XCTAssertEqual(Titel.stil(name, zeilen: 2), .titel, "Überschriften der App bleiben groß")
         XCTAssertTrue(Umbruch.gleichmaessig(name, breite: 240, size: 17).replacingOccurrences(of: "\n", with: " ") == name)
+    }
+
+    /// Größte Schrift: Passt das längste Wort des Titels nicht neben „Abbrechen“, wird es nicht abgeschnitten, sondern bekommt die ganze Zeile.
+    func testSheetTitleIsNeverCutOff() {
+        let wort = Typo.width("Ausführung?", 38, .semibold), knopf: CGFloat = 170
+        XCTAssertFalse(BlattKopf.passt("Welche Ausführung?", platz: wort + knopf, size: 38, abbrechen: knopf))
+        XCTAssertTrue(BlattKopf.passt("Welche Ausführung?", platz: wort + knopf + 7, size: 38, abbrechen: knopf))
+        XCTAssertTrue(BlattKopf.passt("Kauf eintragen", platz: 337, size: 28, abbrechen: 90))
     }
 
     /// Beim Treffer steht, was seit der ersten Messung gespart ist, beide Preise mit Versand.

@@ -95,7 +95,7 @@ private struct Wischzurueck: UIViewControllerRepresentable {
 
 // MARK: Blätter
 
-/// Kopf jedes Blatts: Titel links, „Abbrechen“ rechts in derselben Zeile.
+/// Kopf jedes Blatts: Titel links, „Abbrechen“ rechts in derselben Zeile. Passt ein Wort des Titels nicht daneben, steht „Abbrechen“ darüber.
 struct BlattKopf: View {
     let titel: String
     @Environment(\.dismiss) private var dismiss
@@ -104,15 +104,34 @@ struct BlattKopf: View {
 
     init(_ titel: String) { self.titel = titel }
 
+    /// Auf schmalen iPhones braucht der Titel bei sehr großer Schrift den Platz.
+    private var stil: Stil { typeSize.isAccessibilitySize && Screen.width < 390 ? .neben : .text }
+
+    /// Das längste Wort des Titels neben „Abbrechen“; niedrige Blätter sind 16 schmaler als der Schirm.
+    static func passt(_ titel: String, platz: CGFloat, size: CGFloat, abbrechen: CGFloat) -> Bool {
+        let wort = titel.split(separator: " ").map { Typo.width(String($0), size, .semibold) }.max() ?? 0
+        return wort + abbrechen + 6 <= platz
+    }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            Titel(titel, allein: false)
-            Spacer(minLength: 0)
-            // Auf schmalen iPhones braucht der Titel bei sehr großer Schrift den Platz.
-            Handlung(title: T("action.cancel"), stil: typeSize.isAccessibilitySize && Screen.width < 390 ? .neben : .text) { dismiss() }
-                .frame(height: mass.line(.titel)).fixedSize().padding(.leading, 4)
-                .accessibilityIdentifier("cancel")
+        if Self.passt(titel, platz: Screen.width - 56, size: mass.size(.titel), abbrechen: Typo.width(T("action.cancel"), mass.size(stil), .medium)) {
+            HStack(alignment: .top, spacing: 0) {
+                Titel(titel, allein: false)
+                Spacer(minLength: 0)
+                abbrechen
+            }
+        } else {
+            VStack(alignment: .trailing, spacing: 0) {
+                abbrechen
+                Titel(titel)
+            }
         }
+    }
+
+    private var abbrechen: some View {
+        Handlung(title: T("action.cancel"), stil: stil) { dismiss() }
+            .frame(height: mass.line(.titel)).fixedSize().padding(.leading, 4)
+            .accessibilityIdentifier("cancel")
     }
 }
 

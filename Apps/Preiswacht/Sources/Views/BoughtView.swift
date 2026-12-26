@@ -315,7 +315,7 @@ struct KaufKarte: View {
             if Claim.expired(watch, now: now) {
                 BlockButton(title: T("bought.done"), action: erledigt).padding(.top, 16).accessibilityIdentifier("archivePurchase")
             } else if Claim.lohnt(watch, now: now) {
-                ClaimButton(watch: watch).padding(.top, 16)
+                ClaimButton(watch: watch).padding(.top, big ? 24 : 16)
             }
             if big { KaufBild(watch: watch, now: now, hoch: hoch).padding(.top, 8) }
             if Claim.lohnt(watch, now: now) { ClaimHint(watch: watch).padding(.top, 8) }

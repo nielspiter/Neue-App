@@ -414,6 +414,7 @@ struct BlockLabel: View {
         HStack(spacing: 8) {
             if busy { Dreher() } else if let symbol { Image(systemName: symbol).font(.system(size: 18, weight: .medium)).accessibilityHidden(true) }
             Text(title).schrift(.knopf, .medium).multilineTextAlignment(.center).lineLimit(oneLine ? 1 : nil).truncationMode(.middle)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 12).padding(.vertical, 6)
         .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 84 : 56)
