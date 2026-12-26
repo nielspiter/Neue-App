@@ -91,6 +91,9 @@ struct SheetStaves: Equatable {
         return nil
     }
 
+    /// Der erste Takt (ab 0) einer Zeile (ab 1), über alle Seiten gezählt.
+    static func firstBar(ofLine number: Int, in pages: [SheetStaves]) -> Int { pages.flatMap(\.lines).prefix(max(0, number - 1)).reduce(0) { $0 + $1.barCount } }
+
     init(_ map: GrayMap) {
         let print = PrintMap(map)
         let w = Double(map.width), h = map.height

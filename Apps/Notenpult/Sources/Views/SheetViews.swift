@@ -417,17 +417,47 @@ extension PhotoArea {
     }
 }
 
-/// Die Fotos der Noten, wie sie sind: in voller Breite untereinander, rollend, mit zwei Fingern oder Doppeltipp zu vergrößern. Beginnt im
-/// ersten bei `start` (Anteil der Höhe).
-struct PhotoRoll: UIViewRepresentable {
+/// Welcher Ausschnitt eines rollenden Blatts zu sehen ist, als Anteil seiner Größe. Bleibt beim Start, beim Stopp und beim Drehen derselbe.
+final class RollPlace {
+    /// `nil` = noch nicht gezeigt: Es beginnt beim Abschnitt.
+    var top: CGFloat?
+    var left: CGFloat = 0
+    var zoom: CGFloat = 1
+}
+
+/// Die Blätter eines Stücks, dessen Zeilen nicht sicher erkannt sind: untereinander, rollend, ohne Rahmen. Eine Druckseite hält den Rand
+/// der Noten, ein Foto geht bis an die Bildkanten.
+struct SheetRoll: View {
+    let sheets: [PlainSheet]
+    /// Wo im ersten Blatt der Abschnitt beginnt (Anteil der Höhe).
+    let start: Double
+    let place: RollPlace
+    /// Höhe der Fläche vor dem Spielen: Danach richtet sich, wo es beginnt, auch wenn gleich die höhere Fläche beim Spielen kommt.
+    var resting: CGFloat?
+    @Environment(\.colorScheme) private var scheme
+
+    private var margin: CGFloat { sheets.allSatisfy(\.isPrint) ? NoteRows.margin : 0 }
+
+    /// Höhe aller Blätter zusammen bei dieser Bildbreite.
+    func height(_ width: CGFloat) -> CGFloat { PhotoRollView.frames(sheets.map(\.light.size), width: width - 2 * margin).last?.maxY ?? 0 }
+
+    var body: some View {
+        PhotoRoll(photos: sheets.map { scheme == .dark ? $0.dark : $0.light }, start: start, place: place, resting: resting).padding(.horizontal, margin)
+    }
+}
+
+/// Bilder in voller Breite untereinander, rollend, mit zwei Fingern oder Doppeltipp zu vergrößern.
+private struct PhotoRoll: UIViewRepresentable {
     let photos: [UIImage]
     let start: Double
+    let place: RollPlace
+    let resting: CGFloat?
 
     func makeUIView(context: Context) -> PhotoRollView { PhotoRollView(zoom: 5) }
 
     func updateUIView(_ view: PhotoRollView, context: Context) {
         view.accessibilityIdentifier = "photoRoll"
-        view.show(photos, start: start)
+        view.show(photos, start: start, place: place, resting: resting)
     }
 }
 
@@ -435,7 +465,10 @@ final class PhotoRollView: UIScrollView, UIScrollViewDelegate {
     private let sheet = UIView()
     private var pictures: [UIImageView] = []
     private var start = 0.0
+    private var place = RollPlace()
+    private var resting: CGFloat?
     private var laidOut = CGSize.zero
+    private var isPlacing = false
 
     init(zoom: CGFloat) {
         super.init(frame: .zero)
@@ -453,11 +486,13 @@ final class PhotoRollView: UIScrollView, UIScrollViewDelegate {
 
     required init?(coder: NSCoder) { return nil }
 
-    /// Dieselben Fotos noch einmal: Es bleibt, wohin der Spieler gerollt hat.
-    func show(_ photos: [UIImage], start: Double) {
+    /// Dieselbe Stelle `place` noch einmal: Es bleibt, wohin der Spieler gerollt und wie weit er vergrößert hat.
+    func show(_ photos: [UIImage], start: Double, place: RollPlace, resting: CGFloat? = nil) {
         let isSame = photos.count == pictures.count && zip(photos, pictures).allSatisfy { $0 === $1.image }
-        guard !isSame || start != self.start else { return }
+        guard !isSame || place !== self.place else { return }
         self.start = start
+        self.place = place
+        self.resting = resting
         pictures.forEach { $0.removeFromSuperview() }
         pictures = photos.map { photo in
             let view = UIImageView(image: photo)
@@ -482,17 +517,37 @@ final class PhotoRollView: UIScrollView, UIScrollViewDelegate {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        guard bounds.width > 0, bounds.height > 0, bounds.size != laidOut else { return }
+        guard !pictures.isEmpty, bounds.width > 0, bounds.height > 0, bounds.size != laidOut else { return }
         laidOut = bounds.size
+        isPlacing = true
+        defer { isPlacing = false }
         setZoomScale(1, animated: false)
         let frames = Self.frames(pictures.map { $0.image?.size ?? .zero }, width: bounds.width)
         for (view, frame) in zip(pictures, frames) { view.frame = frame }
         sheet.frame = CGRect(x: 0, y: 0, width: bounds.width, height: frames.last?.maxY ?? 0)
         contentSize = sheet.frame.size
-        // Etwas Luft über dem Abschnitt.
-        let wanted: CGFloat = CGFloat(start) * (frames.first?.height ?? 0) - 12
-        contentOffset = CGPoint(x: 0, y: min(max(0, wanted), max(0, contentSize.height - bounds.height)))
+        if place.top == nil {
+            // Etwas Luft über dem Abschnitt.
+            let wanted: CGFloat = CGFloat(start) * (frames.first?.height ?? 0) - 12
+            place.top = min(max(0, wanted), max(0, contentSize.height - min(bounds.height, resting ?? bounds.height))) / max(contentSize.height, 1)
+        }
+        if place.zoom > 1 { setZoomScale(place.zoom, animated: false) }
+        let top: CGFloat = (place.top ?? 0) * contentSize.height
+        // Wird die Fläche höher, etwa beim Start, bleibt oben derselbe Takt stehen; notfalls ist unten etwas frei.
+        contentInset.bottom = max(0, top + bounds.height - contentSize.height)
+        contentOffset = CGPoint(x: place.left * contentSize.width, y: top)
     }
+
+    /// Nur was der Spieler selbst bewegt, wird gemerkt.
+    private func keep() {
+        guard !isPlacing, contentSize.width > 0, contentSize.height > 0 else { return }
+        place.zoom = zoomScale
+        place.top = max(0, contentOffset.y) / contentSize.height
+        place.left = max(0, contentOffset.x) / contentSize.width
+    }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) { if isDragging || isDecelerating || isZooming { keep() } }
+    func scrollViewDidEndZooming(_ scrollView: UIScrollView, with view: UIView?, atScale scale: CGFloat) { keep() }
 
     func viewForZooming(in scrollView: UIScrollView) -> UIView? { sheet }
 

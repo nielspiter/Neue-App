@@ -36,6 +36,7 @@ final class PieceStore {
     @ObservationIgnored var now: () -> Date = { CoreClock.now }
     let folder: URL
     @ObservationIgnored var crops: [String: SheetPicture] = [:]
+    @ObservationIgnored var plain: [String: PlainSheet] = [:]
 
     init(folder: URL? = nil) {
         self.folder = folder ?? Self.defaultFolder
@@ -172,7 +173,7 @@ final class PieceStore {
 
     func setArea(_ area: PhotoArea?, pieceID: UUID, sectionID: UUID) {
         guard var piece = self.piece(pieceID), let index = piece.sections.firstIndex(where: { $0.id == sectionID }) else { return }
-        piece.sections[index].area = area
+        piece.sections[index].mark(area)
         update(piece)
     }
 
@@ -252,6 +253,7 @@ final class PieceStore {
         takes = []
         selectedPieceID = nil
         crops = [:]
+        plain = [:]
         try? FileManager.default.removeItem(at: folder)
         loaded = .fresh
         UserDefaults.standard.removeObject(forKey: DemoContent.insertedKey)

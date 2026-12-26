@@ -13,7 +13,6 @@ struct PracticeLandscape: View {
         /// Nach „Stopp“: das Urteil statt der Taktlinie.
         let asksVerdict: Bool
         let verdict: VerdictText
-        let history: [(clean: Bool, bpm: Int)]
         /// Rückmeldung, Fehler oder „nicht sicher erkannt“ anstelle der Taktlinie.
         let message: String?
     }
@@ -21,14 +20,14 @@ struct PracticeLandscape: View {
     @Environment(TakeRecorder.self) private var recorder
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let pictures: [SheetPicture]
-    /// Nicht leer = die Zeilen sind nicht sicher erkannt: Dann ist das ganze Foto zu sehen, ab `photoStart`.
-    let photos: [UIImage]
-    let photoStart: Double
+    /// Nicht `nil` = die Zeilen sind nicht sicher erkannt: Dann ist das ganze Blatt zu sehen.
+    let roll: SheetRoll?
     let bar: Bar
     /// Der laufende Takt; `nil` = nichts läuft, oder der Spieler blättert selbst.
     let place: BarPlace?
     let isCountIn: Bool
-    @Binding var stretch: Int
+    /// Welche Stelle zu sehen ist, wenn der Spieler selbst blättert.
+    @Binding var shown: NotePlace
     let size: CGSize
     let insets: EdgeInsets
     let onPlay: () -> Void
@@ -46,20 +45,16 @@ struct PracticeLandscape: View {
 
     var body: some View {
         let m = measures
-        let stretches = photos.isEmpty ? m.stretches(pictures) : []
-        let index = place.flatMap { now in stretches.firstIndex { $0.lines.contains(now.line) } } ?? min(max(stretch, 0), max(0, stretches.count - 1))
-        let bottom = photos.isEmpty ? m.barHeight(stretches, pictures) : LandscapeMeasures.leastBar
+        let stretches = roll == nil ? m.stretches(pictures) : []
+        let index = place.flatMap { now in stretches.firstIndex { $0.lines.contains(now.line) } } ?? shown.index(count: stretches.count) { Self.stretch(ofBar: $0, stretches, pictures.map(\.staves)) }
+        let bottom = roll == nil ? m.barHeight(stretches, pictures) : LandscapeMeasures.leastBar
         VStack(spacing: 0) {
-            if photos.isEmpty {
+            if let roll {
+                roll.padding(.top, m.top).padding(.bottom, m.top)
+            } else {
                 notes(stretches, index, m)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: stretches.count == 1 && stretches[0].lines.count == 1 ? .center : .top)
                     .padding(.top, m.top)
-            } else {
-                PhotoRoll(photos: photos, start: photoStart)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .padding(.horizontal, m.margin)
-                    .padding(.top, m.top)
-                    .padding(.bottom, m.top)
             }
             HStack(spacing: 0) {
                 shrink
@@ -82,12 +77,12 @@ struct PracticeLandscape: View {
                 .id(index)
                 .transition(.opacity)
                 .contentShape(Rectangle())
-                .onTapGesture { go(1, index, stretches.count) }
-                .gesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { go(step, index, stretches.count) } })
+                .onTapGesture { go(1, index, stretches) }
+                .gesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { go(step, index, stretches) } })
                 .accessibilityElement()
                 .accessibilityLabel(T("a11y.photo") + (stretches.count > 1 ? ", " + lines(item, stretches) : ""))
                 .accessibilityHint(stretches.count > 1 ? T("a11y.nextLines") : "")
-                .accessibilityAdjustableAction { direction in go(direction == .increment ? 1 : -1, index, stretches.count) }
+                .accessibilityAdjustableAction { direction in go(direction == .increment ? 1 : -1, index, stretches) }
                 .accessibilityIdentifier("notes")
         }
     }
@@ -113,13 +108,17 @@ struct PracticeLandscape: View {
         }
     }
 
-    /// Blättern geht immer, auch beim Mitlaufen; danach blättert nur noch der Spieler. Am Ende bleibt es stehen; zurück geht es mit einem
-    /// Wisch nach rechts oder dem nächsten „Start“.
-    private func go(_ step: Int, _ index: Int, _ count: Int) {
-        let next = min(max(index + step, 0), count - 1)
-        guard next != index else { return }
+    /// Auf welcher Stelle ein Takt steht.
+    static func stretch(ofBar bar: Int, _ stretches: [SheetStretch], _ staves: [SheetStaves]) -> Int? {
+        SheetStaves.place(ofBar: bar, in: staves).flatMap { now in stretches.firstIndex { $0.lines.contains(now.line) } }
+    }
+
+    /// Blättern geht immer, auch beim Mitlaufen; danach blättert nur noch der Spieler. Wie hochkant geht es nach der letzten Stelle wieder
+    /// vorn weiter: So lässt sich ein Abschnitt wiederholen.
+    private func go(_ step: Int, _ index: Int, _ stretches: [SheetStretch]) {
+        guard let next = PageLine.turned(index, by: step, count: stretches.count), next != index else { return }
         withAnimation(.easeInOut(duration: reduceMotion ? 0.15 : 0.25)) {
-            stretch = next
+            shown.show(next, bar: SheetStaves.firstBar(ofLine: stretches[next].lines.lowerBound, in: pictures.map(\.staves)))
             if place != nil { onTurn() }
         }
     }
@@ -177,10 +176,10 @@ struct PracticeLandscape: View {
         VStack(spacing: 0) {
             Group {
                 if let message = bar.message {
-                    VStack(spacing: 0) {
+                    VStack(spacing: 8) {
                         Text(message).stil(.subheadline, .medium).multilineTextAlignment(.center)
-                        if !photos.isEmpty, !runs, let onMark {
-                            Button(T("sheet.mark"), action: onMark).buttonStyle(PultLinkStyle(style: .subheadline, weight: .medium)).accessibilityIdentifier("markBars")
+                        if roll != nil, !runs, let onMark {
+                            Button(T("sheet.mark"), action: onMark).buttonStyle(PultPillStyle()).accessibilityIdentifier("markBars")
                         }
                     }
                 } else if bar.isSilent {
@@ -200,7 +199,7 @@ struct PracticeLandscape: View {
                 .buttonStyle(PultButtonStyle(isTall: !small))
                 .accessibilityIdentifier("metronome")
             if stretches.count > 1 {
-                Button { go(1, index, stretches.count) } label: {
+                Button { go(1, index, stretches) } label: {
                     HStack(spacing: 2) {
                         Text(lines(stretches[index], stretches)).font(Stil.text(.subheadline)).foregroundStyle(Stil.accent).lineLimit(1).fixedSize()
                         if index + 1 < stretches.count { Pfeil(art: .next, color: Stil.accent) }
@@ -217,7 +216,7 @@ struct PracticeLandscape: View {
         .frame(width: small ? 118 : 148)
     }
 
-    /// Rechtsbündig „Nochmal“ und „Sauber“, darüber die Frage und das Gezählte; links davon leise der Weg ohne Urteil.
+    /// Rechtsbündig „Nochmal“ und „Sauber“, darüber mittig die Frage; links davon leise der Weg ohne Urteil. Sonst nichts.
     @ViewBuilder
     private var verdict: some View {
         let widths: [CGFloat] = small ? [150, 150] : [164, 164]
@@ -227,7 +226,7 @@ struct PracticeLandscape: View {
                 .buttonStyle(PultLinkStyle(color: Stil.muted, style: small ? .subheadline : .body))
                 .accessibilityIdentifier("skip")
             VStack(spacing: 12) {
-                QuestionLine(text: T("practice.question"), history: bar.history)
+                QuestionLine()
                 ButtonRow(widths: widths) {
                     VerdictButton(clean: false, next: bar.verdict.again) { onVerdict(false) }
                     VerdictButton(clean: true, next: bar.verdict.clean) { onVerdict(true) }

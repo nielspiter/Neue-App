@@ -210,6 +210,9 @@ struct NotePages: Equatable {
         }
     }
 
+    /// Der erste Takt, der auf einer Seite zu sehen ist.
+    func firstBar(ofWindow index: Int) -> Int { windows.indices.contains(index) ? rows[windows[index].lowerBound].pieces.first?.bar ?? 0 : 0 }
+
     /// Die Seite zu einem Takt: die späteste, auf der er ganz steht.
     func window(ofBar bar: Int) -> Int {
         guard spans.indices.contains(bar) else { return max(0, windows.count - 1) }
@@ -217,6 +220,27 @@ struct NotePages: Equatable {
         return windows.lastIndex { $0.contains(span.lowerBound) && $0.contains(span.upperBound) }
             ?? windows.lastIndex { $0.contains(span.lowerBound) } ?? 0
     }
+}
+
+/// Welche Stelle der Noten zu sehen ist. Hochkant und quer teilen dieselben Noten verschieden auf; darum merkt sie sich auch den ersten
+/// sichtbaren Takt, und nach dem Drehen geht es bei ihm weiter.
+struct NotePlace: Equatable {
+    private var page = 0
+    private(set) var bar = 0
+    private var isTurned = false
+
+    /// Geblättert: Seite `page` dieser Lage, sie beginnt mit Takt `bar`.
+    mutating func show(_ page: Int, bar: Int) {
+        self.page = page
+        self.bar = bar
+        isTurned = false
+    }
+
+    /// Das iPhone wurde gedreht: Ab jetzt zählt der Takt, bis wieder geblättert wird.
+    mutating func turn() { isTurned = true }
+
+    /// Die Seite in dieser Lage, immer eine, die es gibt. `ofBar`: auf welcher ein Takt steht.
+    func index(count: Int, ofBar: (Int) -> Int?) -> Int { PageLine.valid(isTurned ? ofBar(bar) ?? 0 : page, count: count) }
 }
 
 /// Welcher Takt zum laufenden Klick gehört. Vor jedem Durchgang klickt ein Takt voraus, damit das Instrument bereit ist.

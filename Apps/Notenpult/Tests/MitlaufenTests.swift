@@ -297,7 +297,7 @@ final class QuietPracticeTests: XCTestCase {
         XCTAssertLessThanOrEqual(shadow, plain + 0.002)
     }
 
-    /// Gut lesbar, aber schief: Keine Zeile gilt als sicher, und das ganze Foto steht in voller Breite da.
+    /// Gut lesbar, aber schief: Keine Zeile gilt als sicher, und das ganze Blatt steht in voller Breite da.
     func testTiltedSheetShowsTheWholePhoto() throws {
         let photo = try XCTUnwrap(DemoContent.hardPhoto("tilted"))
         let ready = SheetStraightener.prepare([photo], piece: DemoContent.etude(now: Date(), practiced: true))
@@ -312,7 +312,7 @@ final class QuietPracticeTests: XCTestCase {
         XCTAssertEqual(frames[1].minY, 495, accuracy: 0.01)
         let view = PhotoRollView(zoom: 5)
         view.frame = CGRect(x: 0, y: 0, width: 345, height: 300)
-        view.show([photo], start: 0.3)
+        view.show([photo], start: 0.3, place: RollPlace())
         view.layoutIfNeeded()
         XCTAssertEqual(view.contentOffset.y, 0.3 * view.contentSize.height - 12, accuracy: 1, "beginnt beim Abschnitt")
     }

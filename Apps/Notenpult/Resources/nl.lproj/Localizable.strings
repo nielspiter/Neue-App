@@ -182,8 +182,7 @@
 "tuner.low" = "%d cent te laag";
 "tuner.private" = "Het stemapparaat luistert alleen op deze iPhone. Er wordt niets opgenomen of verstuurd.";
 "tuner.unavailable" = "Geen microfoon beschikbaar.";
-"practice.log.clean" = "zuiver · %d";
-"practice.log.again" = "nog eens · %d";
+"practice.last" = "Vorige keer op tempo %d: nog eens.";
 "plan.week.current" = "Deze week";
 "common.back" = "Terug";
 "consent.withdraw.sub" = "NotaVolta vraagt het opnieuw voor de volgende foto (dienst: %@).";
@@ -267,10 +266,10 @@
 "pult.minutes.value" = "%1$d van %2$d min";
 "pult.minutes.done" = "%d min, klaar";
 "pult.performance.past" = "was op %@";
-"pult.empty.text" = "Fotografeer de bladmuziek die je oefent of voeg het stuk zelf toe.";
+"pult.empty.text" = "Fotografeer de bladmuziek die je oefent.";
 "pieces.empty" = "Nog geen stukken.";
 "pieces.add" = "Nieuw stuk";
-"q.welcome.line" = "Begin langzaam. Elke zuivere keer brengt je een trede hoger. Voor elk instrument en voor zang.";
+"q.welcome.line" = "Fotografeer je bladmuziek en oefen stap voor stap. Voor elk instrument en voor zang.";
 "result.demo" = "Voorbeeld, geen echte analyse van je foto.";
 "result.unsure" = "Niet alles was goed leesbaar. Vergelijk de maten met je blad.";
 "result.sections" = "Voorstel: %d delen";

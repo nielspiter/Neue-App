@@ -251,6 +251,23 @@ struct PultLinkStyle: ButtonStyle {
     }
 }
 
+/// Kleiner Knopf auf zarter blauer Fläche, 44 hoch: ein Schritt, der weiterhilft, aber nicht der Hauptweg ist.
+struct PultPillStyle: ButtonStyle {
+    static let inset: CGFloat = 16
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Stil.text(.subheadline, weight: .medium))
+            .foregroundStyle(Stil.accent)
+            .lineLimit(1)
+            .padding(.horizontal, Self.inset)
+            .frame(minHeight: 44)
+            .background(Stil.tint, in: Capsule())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .contentShape(Capsule())
+    }
+}
+
 extension ButtonStyle where Self == PultLinkStyle {
     static var pultLink: PultLinkStyle { PultLinkStyle() }
 }

@@ -182,8 +182,7 @@
 "tuner.low" = "%d cents trop bas";
 "tuner.private" = "L’accordeur écoute uniquement sur cet iPhone. Rien n’est enregistré ni envoyé.";
 "tuner.unavailable" = "Aucun micro disponible.";
-"practice.log.clean" = "propre · %d";
-"practice.log.again" = "encore · %d";
+"practice.last" = "Dernier passage au tempo %d : encore.";
 "plan.week.current" = "Cette semaine";
 "common.back" = "Retour";
 "consent.withdraw.sub" = "NotaVolta redemandera avant la prochaine photo (service : %@).";
@@ -267,10 +266,10 @@
 "pult.minutes.value" = "%1$d min sur %2$d";
 "pult.minutes.done" = "%d min, c’est fait";
 "pult.performance.past" = "c’était le %@";
-"pult.empty.text" = "Photographiez la partition que vous travaillez ou ajoutez le morceau à la main.";
+"pult.empty.text" = "Photographiez la partition que vous travaillez.";
 "pieces.empty" = "Pas encore de morceaux.";
 "pieces.add" = "Nouveau morceau";
-"q.welcome.line" = "Commencez lentement. Chaque passage propre vous fait monter d’une marche. Pour tout instrument et pour le chant.";
+"q.welcome.line" = "Photographiez votre partition et travaillez pas à pas. Pour tout instrument et pour le chant.";
 "result.demo" = "Exemple, pas une vraie analyse de votre photo.";
 "result.unsure" = "Tout n’était pas bien lisible. Comparez les mesures avec votre partition.";
 "result.sections" = "Proposé : %d sections";

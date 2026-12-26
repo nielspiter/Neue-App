@@ -1,4 +1,5 @@
 import Accelerate
+import Foundation
 
 /// Was auf einem Notenfoto Druck ist und was Papier. Dunkel zählt nur, was feiner ist als seine Umgebung: Ein Schatten, der Tisch
 /// oder ein Buchfalz sind große Flächen und fallen heraus, Linien, Hälse und Notenköpfe bleiben. Darum braucht es hier weder
@@ -78,6 +79,52 @@ struct PrintMap {
             for x in columns where dark[y * width + x] { count += 1 }
             return Double(count) / Double(max(1, columns.count))
         }
+    }
+
+    // MARK: Schieflage
+
+    /// Anstieg der Notenlinien, bis 15 Grad: Entlang der richtigen Richtung liegt der Druck auf wenigen, sehr dunklen Geraden.
+    /// `nil` = keine Richtung sticht heraus.
+    func slope() -> Double? {
+        var points: [(x: Double, y: Double)] = []
+        for y in 0..<height { for x in stride(from: 0, to: width, by: 2) where dark[y * width + x] { points.append((Double(x), Double(y))) } }
+        guard points.count >= 500 else { return nil }
+        let most = 0.27, room = Int(most * Double(width)) + 2
+        var counts = [Int32](repeating: 0, count: height + 2 * room)
+        func sharpness(_ slope: Double) -> Double {
+            for i in counts.indices { counts[i] = 0 }
+            for p in points { counts[room + Int(p.y - slope * p.x)] += 1 }
+            return counts.reduce(0.0) { $0 + Double($1) * Double($1) }
+        }
+        // So fein, dass eine Linie vom linken bis zum rechten Rand höchstens zwei Punkte auswandert.
+        let step = 2 / Double(width), count = Int(most / step)
+        let all = (-count...count).map { sharpness(Double($0) * step) }
+        guard let best = all.indices.max(by: { all[$0] < all[$1] }), all[best] >= 1.6 * all.sorted()[all.count / 2] else { return nil }
+        return Double(best - count) * step
+    }
+
+    /// Wo im gerade gedrehten Bild überall Druck steht (Ursprung = Bildmitte). Einzelne Punkte vom Korn des Papiers zählen nicht, alles ab
+    /// der Größe eines Staccato-Punkts schon.
+    func box(_ slope: Double) -> CGRect? {
+        let tile = 8, angle = atan(slope), c = cos(angle), s = sin(angle)
+        var left = Double.infinity, right = -Double.infinity, top = Double.infinity, bottom = -Double.infinity
+        for y in stride(from: 0, to: height, by: tile / 2) {
+            for x in stride(from: 0, to: width, by: tile / 2) {
+                var count = 0
+                for row in y..<min(height, y + tile) { for column in x..<min(width, x + tile) where dark[row * width + column] { count += 1 } }
+                guard count >= 5 else { continue }
+                for (px, py) in [(x, y), (x + tile, y), (x, y + tile), (x + tile, y + tile)] {
+                    let dx = Double(px) - Double(width) / 2, dy = Double(py) - Double(height) / 2
+                    let u: Double = dx * c + dy * s, v: Double = dy * c - dx * s
+                    left = min(left, u)
+                    right = max(right, u)
+                    top = min(top, v)
+                    bottom = max(bottom, v)
+                }
+            }
+        }
+        guard right - left > 0.2 * Double(width), bottom - top > 0.02 * Double(height) else { return nil }
+        return CGRect(x: left, y: top, width: right - left, height: bottom - top)
     }
 
     // MARK: Notenzeilen

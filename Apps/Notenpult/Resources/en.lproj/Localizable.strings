@@ -182,8 +182,7 @@
 "tuner.low" = "%d cents flat";
 "tuner.private" = "The tuner listens on this iPhone only. Nothing is recorded or sent.";
 "tuner.unavailable" = "No microphone available.";
-"practice.log.clean" = "clean · %d";
-"practice.log.again" = "again · %d";
+"practice.last" = "Last run at tempo %d: again.";
 "plan.week.current" = "This week";
 "common.back" = "Back";
 "consent.withdraw.sub" = "NotaVolta asks again before the next photo (service: %@).";
@@ -267,10 +266,10 @@
 "pult.minutes.value" = "%1$d of %2$d min";
 "pult.minutes.done" = "%d min, done";
 "pult.performance.past" = "was on %@";
-"pult.empty.text" = "Photograph the music you are practising or add the piece by hand.";
+"pult.empty.text" = "Photograph the music you are practising.";
 "pieces.empty" = "No pieces yet.";
 "pieces.add" = "New piece";
-"q.welcome.line" = "Start slowly. Every clean run takes you one step up. For any instrument and for voice.";
+"q.welcome.line" = "Photograph your music and practise step by step. For any instrument and for voice.";
 "result.demo" = "Example, not a real analysis of your photo.";
 "result.unsure" = "Not everything was easy to read. Check the bars against your sheet.";
 "result.sections" = "Suggested: %d sections";

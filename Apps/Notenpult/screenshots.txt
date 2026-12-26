@@ -22,6 +22,7 @@
 18b-ueben-urteil-aufnahme-laeuft -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice recordStopped
 19-ueben-nach-nochmal -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice again
 20-ueben-zweiter-durchgang -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice againClick
+20b-ueben-urteil-nach-nochmal -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice againStopped
 21-ueben-nach-zweitem-nochmal -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice again2
 22-ueben-nach-sauber -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clean
 22b-ueben-note-huepft -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clean -shotHop 3.5
@@ -105,6 +106,7 @@ s5-nl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language nl
 p19-gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p20-gross-einrichten -shotStage 0 -shotPage 1 -profile.instrument piano -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p21-gross-pult -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p21b-gross-pult-leer -shotStage 2 -demo leer -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p22-gross-ueben -shotStage 2 -seedDemo YES -shotOpen practice -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p22b-gross-ueben-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p22c-gross-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -148,10 +150,14 @@ p31-klein-begruessung -shotStage 0
 p32-klein-einrichten -shotStage 0 -shotPage 1 -profile.instrument piano
 p33-klein-einrichten-2 -shotStage 0 -shotPage 2 -profile.level elementary
 p34-klein-pult -shotStage 2 -seedDemo YES
+p34b-klein-pult-leer -shotStage 2 -demo leer
 p35-klein-ueben -shotStage 2 -seedDemo YES -shotOpen practice
+p35b-klein-ueben-note-huepft -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clean -shotHop 3.5
+p35c-klein-ueben-note-huepft-zum-ziel -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clean -shotHop 13.5
 p36-klein-ueben-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3
 p36b-klein-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted
 p36c-klein-ueben-selbst-blaettern -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo hand -shotPractice click3
+p36d-klein-klickt-note-huepft -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo hand -shotPractice click3 -shotShare 0.87
 p37-klein-ueben-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped
 p37b-klein-durchspielen -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean
 p37c-klein-durchspielen-quer -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice wholeLater -shotLandscape YES
@@ -163,6 +169,7 @@ p42-klein-stimmgeraet -shotStage 2 -seedDemo YES -startTab tools -shotOpen tuner
 p43-klein-stueck -shotStage 2 -seedDemo YES -shotOpen piece
 p44-klein-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-scan-de
 p45-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+p45b-klein-bezahlseite-note-huepft -shotStage 2 -seedDemo YES -showPaywall YES -shotHop 4.5
 p47-klein-lang-pult -shotStage 2 -seedDemo YES -shotDemo long
 p51-klein-lang-ueben -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -shotDemo longSection
 p55-klein-franzoesisch-ueben -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -app.language fr

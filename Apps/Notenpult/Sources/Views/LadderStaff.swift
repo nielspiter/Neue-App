@@ -7,7 +7,6 @@ struct LadderStaff: View {
     let ladder: TempoLadder
     let state: SectionState
     var noteHeight: CGFloat = 58
-    var top: CGFloat?
     var thickness: CGFloat = 4
     var showsLabels = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -27,11 +26,11 @@ struct LadderStaff: View {
 
     var body: some View {
         GeometryReader { geo in
-            let g = LadderGeometry(count: ladder.steps.count, size: geo.size, noteHeight: noteHeight, top: top, thickness: thickness, hasLabels: showsLabels)
+            let g = LadderGeometry(count: ladder.steps.count, size: geo.size, noteHeight: noteHeight, thickness: thickness, hasLabels: showsLabels)
             let step = ladder.stepIndex(state.currentBpm)
             ZStack(alignment: .topLeading) {
                 LadderSteps(ladder: ladder, state: state, g: g)
-                HoppingNote(place: Self.still ?? CGFloat(step), g: g, height: noteHeight)
+                HoppingNote(place: Self.still ?? CGFloat(step), g: g, height: g.note)
                     .animation(reduceMotion ? nil : .easeInOut(duration: Self.hop), value: step)
             }
         }
@@ -93,13 +92,14 @@ struct LadderSteps: View {
 struct LadderGeometry {
     let count: Int
     let size: CGSize
+    /// Gewünschte Höhe der Note; in einem flachen Rahmen wird sie kleiner, damit noch eine Treppe zu sehen ist.
     var noteHeight: CGFloat = 58
-    /// Abstand der obersten Stufe von der Bildkante; sonst 80 % der Note.
-    var top: CGFloat?
     var thickness: CGFloat = 4
     var hasLabels = true
 
-    private var above: CGFloat { top ?? noteHeight * 0.8 }
+    /// Über dem Rahmen steht Text. Darum bleibt die Note immer darin, auf jeder Stufe und in jedem Sprung.
+    var note: CGFloat { max(8, min(noteHeight, 0.55 * (size.height - below))) }
+    private var above: CGFloat { note + thickness / 2 + 3 }
     private var below: CGFloat { hasLabels ? 26 : 8 }
     private var gap: CGFloat { size.width / CGFloat(max(count, 1)) > 12 ? 5 : 1 }
 
@@ -113,11 +113,13 @@ struct LadderGeometry {
     /// Fuß der Note, 1 über dem Strich.
     func foot(_ index: Int) -> CGPoint { CGPoint(x: center(index).x, y: center(index).y - thickness / 2 - 1) }
 
-    /// Zwischen zwei Stufen: ein Bogen, dessen Scheitel gut eine halbe Notenlänge über der Geraden liegt.
+    /// Zwischen zwei Stufen: ein Bogen, dessen Scheitel gut eine halbe Notenlänge über der Geraden liegt; ist darüber weniger Platz, flacher.
     func foot(at place: CGFloat) -> CGPoint {
         let from = Int(place.rounded(.down)), share = place - place.rounded(.down)
         let a = foot(from), b = foot(from + 1)
-        let arc: CGFloat = noteHeight * 2.2 * share * (1 - share)
+        // So hoch, dass die Spitze des Halses an keiner Stelle des Bogens über den Rahmen kommt.
+        let room: CGFloat = max(0, b.y - note + (a.y - b.y) / 4)
+        let arc: CGFloat = 4 * min(0.55 * note, size.height / 8, room) * share * (1 - share)
         let x: CGFloat = a.x + (b.x - a.x) * share, y: CGFloat = a.y + (b.y - a.y) * share
         return CGPoint(x: x, y: y - arc)
     }
@@ -145,7 +147,6 @@ struct NoteHead: View {
 /// Beispiel-Treppe für Begrüßung und Bezahlseite; die Note steigt einmal Stufe für Stufe.
 struct LadderSketch: View {
     var noteHeight: CGFloat = 96
-    var top: CGFloat?
     var thickness: CGFloat = 4
     /// Leeres Pult: Die Note wartet auf der ersten Stufe.
     var climbs = true
@@ -154,7 +155,7 @@ struct LadderSketch: View {
     @State private var bpm = 60
 
     var body: some View {
-        LadderStaff(ladder: ladder, state: SectionState(status: .shaky, currentBpm: bpm), noteHeight: noteHeight, top: top, thickness: thickness, showsLabels: false)
+        LadderStaff(ladder: ladder, state: SectionState(status: .shaky, currentBpm: bpm), noteHeight: noteHeight, thickness: thickness, showsLabels: false)
             .accessibilityHidden(true)
             .task {
                 guard climbs else { return }

@@ -182,8 +182,7 @@
 "tuner.low" = "%d centów za nisko";
 "tuner.private" = "Stroik słucha tylko na tym iPhonie. Nic nie jest nagrywane ani wysyłane.";
 "tuner.unavailable" = "Brak dostępnego mikrofonu.";
-"practice.log.clean" = "czysto · %d";
-"practice.log.again" = "jeszcze raz · %d";
+"practice.last" = "Ostatnio w tempie %d: jeszcze raz.";
 "plan.week.current" = "Ten tydzień";
 "common.back" = "Wstecz";
 "consent.withdraw.sub" = "NotaVolta zapyta ponownie przed następnym zdjęciem (usługa: %@).";
@@ -267,10 +266,10 @@
 "pult.minutes.value" = "%1$d z %2$d min";
 "pult.minutes.done" = "%d min, gotowe";
 "pult.performance.past" = "był %@";
-"pult.empty.text" = "Sfotografuj nuty, które ćwiczysz, albo dodaj utwór ręcznie.";
+"pult.empty.text" = "Sfotografuj nuty, które ćwiczysz.";
 "pieces.empty" = "Brak utworów.";
 "pieces.add" = "Nowy utwór";
-"q.welcome.line" = "Zacznij powoli. Każde czyste zagranie to stopień wyżej. Dla każdego instrumentu i dla śpiewu.";
+"q.welcome.line" = "Sfotografuj nuty i ćwicz stopień po stopniu. Dla każdego instrumentu i dla śpiewu.";
 "result.demo" = "Przykład, a nie prawdziwa analiza Twojego zdjęcia.";
 "result.unsure" = "Nie wszystko było czytelne. Porównaj takty z nutami.";
 "result.sections" = "Propozycja: fragmenty %d";

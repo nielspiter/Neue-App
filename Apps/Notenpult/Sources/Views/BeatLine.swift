@@ -11,15 +11,17 @@ struct BeatLineGeometry {
     var tallest: CGFloat = 140
     /// Was unter und über der Note mindestens frei bleibt.
     var air: CGFloat = 46
+    /// `false`: Hier klickt es nie, die Note steht nur da.
+    var hops = true
 
     private var steps: CGFloat { CGFloat(max(count, 1)) }
     private var gap: CGFloat { count <= 6 ? 10 : 6 }
     var lineWidth: CGFloat { max(2, min(110, (size.width - gap * (steps - 1)) / steps)) }
     var digitSize: CGFloat { count > 9 ? min(digits, 15) : digits }
     /// Höhe der Note vom Fuß bis zur Spitze des Halses; über schmalen Strichen kleiner.
-    var noteHeight: CGFloat { max(20, min(tallest, size.height - air, lineWidth * 2.6 + 44)) }
-    /// So hoch springt die Note.
-    static let hop: CGFloat = 14
+    var noteHeight: CGFloat { max(16, min(tallest, size.height - max(air, digits + 14 + thickness / 2 + 1 + hop), lineWidth * 2.6 + 44)) }
+    /// So hoch springt die Note, wenn es klickt: Auch dann bleibt sie im Rahmen, denn darüber steht Text. In flachen Zeilen weniger.
+    var hop: CGFloat { hops ? min(14, size.height * 0.12) : 0 }
 
     /// Mitte des Strichs `index`.
     func line(_ index: Int) -> CGPoint {
@@ -45,7 +47,7 @@ struct BeatLineGeometry {
         guard leap > 0, moment.share > 1 - leap else { return from }
         let to = rest((moment.beat + 1) % count)
         let t = CGFloat((moment.share - (1 - leap)) / leap)
-        return CGPoint(x: from.x + (to.x - from.x) * t, y: from.y - Self.hop * 4 * t * (1 - t))
+        return CGPoint(x: from.x + (to.x - from.x) * t, y: from.y - hop * 4 * t * (1 - t))
     }
 
     /// Der Sprung dauert höchstens eine Fünftelsekunde und nie länger als der halbe Schlag.
@@ -84,13 +86,14 @@ struct BeatLine: View {
     var digits: CGFloat = 20
     var tallest: CGFloat = 140
     var air: CGFloat = 46
+    var hops = true
 
     var body: some View {
         let count = metronome.beatsPerBar
         let runs = metronome.isRunning
         let leap = reduceMotion ? 0 : BeatLineGeometry.leap(bpm: metronome.bpm)
         GeometryReader { geo in
-            let g = BeatLineGeometry(count: count, size: geo.size, thickness: thickness, digits: digits, tallest: tallest, air: air)
+            let g = BeatLineGeometry(count: count, size: geo.size, thickness: thickness, digits: digits, tallest: tallest, air: air, hops: hops)
             // Zwei getrennte Bilder statt einer angehaltenen Uhr: So steht die Note schon im ersten Augenblick auf dem richtigen Schlag,
             // auch wenn die Uhr noch nicht läuft.
             if runs {

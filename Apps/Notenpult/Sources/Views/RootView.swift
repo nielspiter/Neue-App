@@ -32,6 +32,9 @@ struct Nav {
     var open: @MainActor (Piece) -> Void = { _ in }
     var edit: @MainActor (Piece) -> Void = { _ in }
     var add: @MainActor () -> Void = {}
+    /// Ohne Zwischenfrage: gleich zur Kamera oder gleich von Hand anlegen.
+    var scan: @MainActor () -> Void = {}
+    var blank: @MainActor () -> Void = {}
     var profile: @MainActor () -> Void = {}
 }
 
@@ -153,6 +156,8 @@ struct RootView: View {
             open: { cover = .piece($0.id) },
             edit: { cover = .editor($0, isNew: false) },
             add: add,
+            scan: { open(.scan) },
+            blank: { open(.editor(PieceEditor.blank(), isNew: true)) },
             profile: { cover = .profile }
         )
     }
@@ -175,10 +180,15 @@ struct RootView: View {
     private func openNext() {
         guard let next else { return }
         self.next = nil
-        switch next {
+        open(next)
+    }
+
+    /// Öffnet einen der beiden Wege zu einem neuen Stück; ist er ohne Plus nicht frei, die Bezahlseite.
+    private func open(_ wish: Cover) {
+        switch wish {
         case .scan where !core.gate.canScan: core.isPaywallPresented = true
         case .editor(_, isNew: true) where limitReached: core.isPaywallPresented = true
-        default: cover = next
+        default: cover = wish
         }
     }
 

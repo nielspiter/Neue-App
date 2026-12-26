@@ -296,8 +296,8 @@ final class BeatTests: XCTestCase {
                 XCTAssertTrue(g.showsDigit(0))
                 let shown = (0..<count).filter { g.showsDigit($0) }.map { g.digit($0).x }
                 for (a, b) in zip(shown, shown.dropFirst()) { XCTAssertGreaterThan(b - a, 11, "\(count) Schläge auf \(width)") }
-                // Die Note bleibt im Bild; nur im Sprung darf der Hals ein wenig darüber hinaus.
-                XCTAssertGreaterThanOrEqual(g.foot(nil, leap: 0).y - g.noteHeight, 0)
+                // Die Note bleibt im Bild, auch im Sprung.
+                XCTAssertGreaterThanOrEqual(g.foot(nil, leap: 0).y - g.noteHeight - g.hop, 0)
             }
         }
         XCTAssertEqual(BeatLineGeometry(count: 4, size: CGSize(width: 345, height: 180)).lineWidth, 78.75)
@@ -1171,11 +1171,11 @@ final class PresentationTests: XCTestCase {
 
     /// Die Treppe beginnt genau an der Textkante und endet am rechten Rand; die Note bleibt auf jeder Stufe im Bild.
     func testLadderFillsItsWidth() {
-        for (height, note, top) in [(CGFloat(180), CGFloat(52), CGFloat(38)), (100, 46, 30), (62, 34, 26)] {
-            let g = LadderGeometry(count: 15, size: CGSize(width: 345, height: height), noteHeight: note, top: top)
+        for (height, note) in [(CGFloat(180), CGFloat(52)), (100, 46), (74, 40)] {
+            let g = LadderGeometry(count: 15, size: CGSize(width: 345, height: height), noteHeight: note)
             XCTAssertEqual(g.center(0).x - g.lineWidth / 2, 0, accuracy: 0.01)
             XCTAssertEqual(g.center(14).x + g.lineWidth / 2, 345, accuracy: 0.01)
-            XCTAssertEqual(g.center(14).y, top, accuracy: 0.01)
+            XCTAssertGreaterThanOrEqual(g.foot(14).y - g.note, 0, "Auch ganz oben ragt der Hals nicht hinaus")
             XCTAssertGreaterThan(g.center(0).y, g.center(14).y)
             XCTAssertLessThan(g.center(0).y + 21, height, "„Start“ und „Ziel“ stehen darunter")
         }

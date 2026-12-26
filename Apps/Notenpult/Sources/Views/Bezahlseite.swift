@@ -102,6 +102,8 @@ struct Bezahlseite: View {
     init(onClose: @escaping () -> Void) { self.onClose = onClose }
 
     private var large: Bool { typeSize.isAccessibilitySize }
+    /// Zwischen Titel und Treppe: So viel bleibt über der Note immer frei, auch im Sprung.
+    static let air: CGFloat = 12
     /// Kleines iPhone: Beide Preise gehören ganz ins Bild, die Treppe tritt zurück.
     private var isSmall: Bool { Stil.isSmall }
 
@@ -135,7 +137,7 @@ struct Bezahlseite: View {
     private func content(_ list: [Tarif], _ choice: Tarif?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             PultTitle(core.paywall.headline)
-            LadderSketch(noteHeight: isSmall ? 34 : 46, top: isSmall ? 26 : nil).frame(height: isSmall ? 62 : 104).padding(.top, isSmall ? 0 : 8)
+            LadderSketch(noteHeight: isSmall ? 34 : 46).frame(height: isSmall ? 58 : 104).padding(.top, Self.air)
             benefits.padding(.top, isSmall ? 8 : 20)
             tariffs(list, choice: choice).padding(.top, isSmall ? 16 : 24)
             reminder(choice).padding(.top, isSmall ? 12 : 16)
@@ -158,7 +160,7 @@ struct Bezahlseite: View {
     }
 
     private var benefits: some View {
-        VStack(alignment: .leading, spacing: isSmall ? 5 : 8) {
+        VStack(alignment: .leading, spacing: isSmall ? 1 : 8) {
             ForEach(core.paywall.benefits) { benefit in
                 benefitText(benefit).lineSpacing(0.75).fixedSize(horizontal: false, vertical: true)
             }

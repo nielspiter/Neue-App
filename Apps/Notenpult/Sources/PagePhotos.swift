@@ -50,6 +50,8 @@ extension PieceStore {
         let new = pages.prefix(max(0, Self.maximumPages - old.count)).compactMap { writePage($0, pieceID) }
         guard !new.isEmpty else { return }
         piece.photoFiles = old + new
+        // Auf der neuen Seite kann stehen, dass zurückgesprungen wird.
+        piece.isStraight = nil
         update(piece)
     }
 

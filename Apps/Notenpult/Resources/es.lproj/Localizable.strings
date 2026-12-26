@@ -182,8 +182,7 @@
 "tuner.low" = "%d cents bajo";
 "tuner.private" = "El afinador escucha solo en este iPhone. No se graba ni se envía nada.";
 "tuner.unavailable" = "No hay micrófono disponible.";
-"practice.log.clean" = "limpio · %d";
-"practice.log.again" = "otra vez · %d";
+"practice.last" = "Última vez a tempo %d: otra vez.";
 "plan.week.current" = "Esta semana";
 "common.back" = "Atrás";
 "consent.withdraw.sub" = "NotaVolta volverá a preguntar antes de la próxima foto (servicio: %@).";
@@ -267,10 +266,10 @@
 "pult.minutes.value" = "%1$d de %2$d min";
 "pult.minutes.done" = "%d min, hecho";
 "pult.performance.past" = "fue el %@";
-"pult.empty.text" = "Fotografía la partitura que practicas o añade la obra a mano.";
+"pult.empty.text" = "Fotografía la partitura que practicas.";
 "pieces.empty" = "Aún no hay obras.";
 "pieces.add" = "Obra nueva";
-"q.welcome.line" = "Empieza despacio. Cada pasada limpia te sube un peldaño. Para cualquier instrumento y para canto.";
+"q.welcome.line" = "Fotografía tu partitura y practica paso a paso. Para cualquier instrumento y para canto.";
 "result.demo" = "Ejemplo, no es un análisis real de tu foto.";
 "result.unsure" = "No todo se leía bien. Compara los compases con tu partitura.";
 "result.sections" = "Propuesta: %d secciones";

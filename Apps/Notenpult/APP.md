@@ -34,7 +34,8 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
   Wiederholungszeichen auf dem Blatt steht. Sonst, auch bei älteren und selbst angelegten Stücken, blättert der Spieler, und die Seite sagt es. Ein Tipp oder Wisch gilt immer; danach
   läuft bis „Stopp“ nichts mehr mit. Jeder Takt ist auf seiner Seite ganz zu sehen (`NotePages`).
 - Notenzeilen und Taktstriche liest `PrintMap.swift` auf dem iPhone, auch bei Schatten, Schräglage und Tisch im Bild. Gelingt es nicht sicher,
-  steht das ganze Foto da, unbearbeitet und ab dem Abschnitt, dazu ein Satz und „Takte markieren“.
+  steht das ganze Blatt da, ab dem Abschnitt, dazu ein Satz und „Takte markieren“: gerade gedreht und ohne Tisch (`SheetCut`, gemessen am Druck, damit nie
+  Noten fehlen) und als Druckseite, wenn beides sicher geht (`PlainSheet`); sonst das Foto bis an die Bildkanten, dunkel gedämpft.
 - Querformat (`PracticeLandscape.swift`, `Drehung.swift`): ganze Notenzeilen über die Breite; per Drehen oder Tippen (auch mit Ausrichtungssperre). Auch
   „Ganzes Notenblatt“ dreht; alles andere bleibt hochkant. „Ganz durchspielen“, wenn alles sauber ist: vorher das ganze Blatt auf einen Blick.
 - Ganzes Notenblatt beim Üben, zum Vergrößern; die Takte eines Abschnitts lassen sich auf dem Foto einfassen. Seiten lassen sich
@@ -66,7 +67,7 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 `-shotOpen practice|whole|sheet|piece|date|editor|new|profile|add|entry|teacher|tuner|reading|rejected|offline`,
 `-shotPractice click1|click2|click3|clickLast|clickLater|silent|stopped|again|againStopped|againClick|again2|clean|target|record|recordStopped|wholeLater|byHand` (Übe-Seite, nur Debug),
 `-shotTool tips|takes|tune|note`, `-shotNote YES`, `-shotLandscape YES` (quer), `-shotPlace YES`, `-shotPhoto YES`, `-shotSection YES`,
-`-shotDelete YES`, `-shotBeat 3`, `-shotBeats 6`, `-shotBpm 96`, `-shotHertz 444.6`, `-shotScroll YES`, `-shotHop 3.5`, `-app.language fr`.
+`-shotDelete YES`, `-shotBeat 3`, `-shotBeats 6`, `-shotBpm 96`, `-shotHertz 444.6`, `-shotScroll YES`, `-shotHop 3.5` und `-shotShare 0.87` (Note mitten im Sprung), `-app.language fr`.
 Liste: `screenshots.txt` (Nummern wie im Entwurf H2).
 
 ## Wünsche an den Kern

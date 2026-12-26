@@ -379,13 +379,13 @@ final class PracticeFlowTests: XCTestCase {
 
     /// Nach „Sauber“ ist die Note auf halbem Weg in der Luft und landet genau auf der nächsten Stufe.
     func testNoteHopsFromStepToStep() {
-        let g = LadderGeometry(count: 15, size: CGSize(width: 345, height: 78), noteHeight: 40, top: 28)
+        let g = LadderGeometry(count: 15, size: CGSize(width: 345, height: 160), noteHeight: 40)
         XCTAssertEqual(g.foot(at: 3), g.foot(3))
         XCTAssertEqual(g.foot(at: 4), g.foot(4))
         XCTAssertEqual(g.foot(at: 14), g.foot(14))
         let middle = g.foot(at: 3.5)
         XCTAssertEqual(middle.x, (g.foot(3).x + g.foot(4).x) / 2, accuracy: 0.01)
-        XCTAssertEqual((g.foot(3).y + g.foot(4).y) / 2 - middle.y, 22, accuracy: 0.01)
+        XCTAssertEqual((g.foot(3).y + g.foot(4).y) / 2 - middle.y, 20, accuracy: 0.01, "ein Achtel der Höhe")
     }
 
     /// Jede Stufe klingt höher als die davor.

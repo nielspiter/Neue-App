@@ -29,7 +29,7 @@ struct NoteRowsView: View {
     let position: PlayPosition?
     /// Es wird gespielt, ohne dass die Noten mitlaufen: Das steht dann darunter.
     var isByHand = false
-    @Binding var page: Int
+    @Binding var place: NotePlace
     /// Was ein Tipp auf die Noten tut; `nil` = weiter zur nächsten Seite.
     var onTap: (() -> Void)?
     /// Beim Mitlaufen hat der Spieler selbst geblättert.
@@ -38,7 +38,7 @@ struct NoteRowsView: View {
 
     var body: some View {
         let windows = pages.windows
-        let turned = PageLine.valid(page, count: windows.count)
+        let turned = place.index(count: windows.count) { pages.window(ofBar: $0) }
         let index: Int = position.map { pages.window(ofBar: $0.bar) } ?? turned
         if windows.indices.contains(index) {
             let shown = windows[index]
@@ -55,7 +55,14 @@ struct NoteRowsView: View {
                 }
                 .id(index)
                 .transition(.opacity)
-                if windows.count > 1 { PageLine(index: index, count: windows.count, isByHand: isByHand) }
+                if windows.count > 1 {
+                    if onTap == nil {
+                        PageLine(index: index, count: windows.count, isByHand: isByHand)
+                    } else {
+                        // Im Stehen steht in Worten da, dass unten noch Zeilen fehlen; ein Tipp darauf zeigt sie.
+                        RowsLine(rows: shown, count: pages.rows.count) { turn(1, index) }
+                    }
+                }
             }
             .animation(.easeInOut(duration: reduceMotion ? 0.1 : 0.2), value: index)
             .contentShape(Rectangle())
@@ -71,7 +78,7 @@ struct NoteRowsView: View {
 
     private func turn(_ step: Int, _ index: Int) {
         guard let next = PageLine.turned(index, by: step, count: pages.windows.count) else { return }
-        page = next
+        place.show(next, bar: pages.firstBar(ofWindow: next))
         if position != nil { onTurn() }
     }
 }
@@ -109,6 +116,34 @@ struct PageLine: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: NotePages.footer, alignment: .bottom)
+    }
+}
+
+/// „Zeile 1–3 von 4 ›“ unter den Noten, solange nicht gespielt wird.
+struct RowsLine: View {
+    let rows: Range<Int>
+    let count: Int
+    let action: () -> Void
+
+    static func text(_ rows: Range<Int>, _ count: Int) -> String {
+        rows.count > 1 ? T("quer.lines", rows.lowerBound + 1, rows.upperBound, count) : T("quer.line", rows.lowerBound + 1, count)
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 2) {
+                Text(Self.text(rows, count)).font(.custom(NotenpultStyle.face(.regular), fixedSize: 15)).lineLimit(1)
+                Pfeil(art: .next, color: Stil.accent)
+            }
+            .foregroundStyle(Stil.accent)
+            .frame(height: NotePages.footer)
+            .padding(.horizontal, 16)
+            // Tippfläche 44 hoch, ohne den Noten Platz zu nehmen.
+            .contentShape(Rectangle().inset(by: (NotePages.footer - 44) / 2))
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+        .accessibilityIdentifier("rowsLine")
     }
 }
 

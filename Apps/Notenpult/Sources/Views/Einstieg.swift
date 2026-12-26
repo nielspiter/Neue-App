@@ -69,7 +69,7 @@ struct Einstieg: View {
             Text(verbatim: "NotaVolta").stil(.title3, .medium, Stil.accent).padding(.top, 8)
             LadderSketch(noteHeight: large ? 50 : Stil.isSmall ? 70 : 96, thickness: 5)
                 .frame(minHeight: large ? 110 : 160, maxHeight: large ? 110 : .infinity)
-                .padding(.top, large ? 0 : 14)
+                .padding(.top, large ? 4 : 14)
             PultTitle(T("q.welcome.title")).padding(.top, large ? 20 : Stil.isSmall ? 20 : 44)
             Text(T("q.welcome.line")).stil(.body, .regular, Stil.muted)
                 // Bei größter Schrift passt der ganze Satz über den Knopf.

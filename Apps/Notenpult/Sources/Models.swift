@@ -177,6 +177,25 @@ struct PieceSection: Codable, Identifiable, Equatable {
     var state: SectionState
     /// Wo der Abschnitt auf dem eigenen Notenfoto steht (nil = unbekannt, dann nur Notenlinien-Leiste).
     var area: PhotoArea? = nil
+    /// Erster und letzter Takt, die `area` wirklich zeigt, sobald sie von `fromBar` und `toBar` abweichen; `nil` = dieselben.
+    var areaBars: [Int]? = nil
+
+    /// Der Ausschnitt zeigt genau die Takte dieses Abschnitts. Nur dann dürfen die Noten mitlaufen.
+    var showsItsBars: Bool { areaBars == nil || areaBars == [fromBar, toBar] }
+    fileprivate var shownBars: [Int] { areaBars ?? [fromBar, toBar] }
+
+    /// Neu markiert: Der Ausschnitt gilt für die Takte, die der Abschnitt jetzt hat.
+    mutating func mark(_ new: PhotoArea?) {
+        area = new
+        areaBars = nil
+    }
+
+    /// Andere Grenzen: Der Ausschnitt zeigt weiter die alten Takte.
+    fileprivate mutating func setBars(_ from: Int, _ to: Int) {
+        if area != nil, areaBars == nil, [from, to] != [fromBar, toBar] { areaBars = [fromBar, toBar] }
+        fromBar = from
+        toBar = to
+    }
 
     var bars: Int { max(1, toBar - fromBar + 1) }
 
@@ -255,6 +274,10 @@ struct Piece: Codable, Identifiable, Equatable {
     /// Jeder gedruckte Takt wird genau einmal gespielt, der Reihe nach, alle gleich lang. Nur dann laufen die Noten beim Üben mit.
     /// `nil` bei älteren und selbst angelegten Stücken: Niemand weiß es, also blättert der Spieler selbst.
     var isStraight: Bool? = nil
+
+    /// Ob beim Üben die Noten mitlaufen dürfen: beim ganzen Stück nach der Auswertung, bei einem Abschnitt nur, solange sein Ausschnitt
+    /// auch seine Takte zeigt.
+    func isStraight(in section: PieceSection?) -> Bool? { section?.showsItsBars == false ? nil : isStraight }
 
     /// Klicks je Takt für das Metronom.
     var beatsPerBar: Int { tempoUnit.flatMap { Meter.clicks(timeSignature, unit: $0) } ?? Meter.beats(timeSignature) }
@@ -372,7 +395,7 @@ struct Piece: Codable, Identifiable, Equatable {
         photoFiles = files.isEmpty ? nil : files
         for i in sections.indices {
             guard let page = sections[i].area?.pageIndex else { continue }
-            if page == index { sections[i].area = nil } else if page > index { sections[i].area?.pageIndex = page - 1 }
+            if page == index { sections[i].mark(nil) } else if page > index { sections[i].area?.pageIndex = page - 1 }
         }
     }
 
@@ -448,8 +471,8 @@ struct Piece: Codable, Identifiable, Equatable {
         second.id = UUID()
         second.fromBar = bar + 1
         second.label = ""
-        second.area = nil
-        sections[index].toBar = bar
+        second.mark(nil)
+        sections[index].setBars(sections[index].fromBar, bar)
         sections.insert(second, at: index + 1)
     }
 
@@ -458,7 +481,7 @@ struct Piece: Codable, Identifiable, Equatable {
         guard let index = sections.firstIndex(where: { $0.id == id }), index + 1 < sections.count else { return }
         let next = sections[index + 1]
         var merged = sections[index]
-        merged.toBar = next.toBar
+        merged.setBars(merged.fromBar, next.toBar)
         merged.difficulty = max(merged.difficulty, next.difficulty)
         merged.startBpm = min(merged.startBpm, next.startBpm)
         merged.tip = [merged.tip, next.tip].filter { !$0.isEmpty }.joined(separator: " ")
@@ -467,6 +490,9 @@ struct Piece: Codable, Identifiable, Equatable {
         merged.state.cleanPasses = min(merged.state.cleanPasses, next.state.cleanPasses)
         if let a = merged.area, let b = next.area, a.pageIndex == b.pageIndex {
             merged.area = PhotoArea(pageIndex: a.pageIndex, top: min(a.top, b.top), bottom: max(a.bottom, b.bottom))
+            // Beide Ausschnitte zusammen: vom ersten Takt des einen bis zum letzten des anderen, wenn sie aneinanderstoßen.
+            let first = sections[index].shownBars, second = next.shownBars
+            merged.areaBars = first[1] + 1 == second[0] ? [first[0], second[1]] : []
         }
         sections[index] = merged
         sections.remove(at: index + 1)
@@ -477,11 +503,11 @@ struct Piece: Codable, Identifiable, Equatable {
         guard let index = sections.firstIndex(where: { $0.id == id }) else { return }
         if index + 1 < sections.count {
             let value = min(max(bar, sections[index].fromBar), sections[index + 1].toBar - 1)
-            sections[index].toBar = value
-            sections[index + 1].fromBar = value + 1
+            sections[index].setBars(sections[index].fromBar, value)
+            sections[index + 1].setBars(value + 1, sections[index + 1].toBar)
         } else {
-            sections[index].toBar = max(bar, sections[index].fromBar)
-            totalBars = max(sections[index].toBar, 1)
+            sections[index].setBars(sections[index].fromBar, max(bar, sections[index].fromBar))
+            changeTotal(max(sections[index].toBar, 1))
         }
     }
 
@@ -489,8 +515,14 @@ struct Piece: Codable, Identifiable, Equatable {
     mutating func setTotalBars(_ count: Int) {
         let count = min(max(count, 1), 2000)
         sections.removeAll { $0.fromBar > count }
-        if let last = sections.indices.last { sections[last].toBar = count }
+        if let last = sections.indices.last { sections[last].setBars(sections[last].fromBar, count) }
         hardSpots.removeAll { $0.bar > count }
+        changeTotal(count)
+    }
+
+    /// War die Taktzahl falsch gelesen, stimmt auch die Aussage nicht mehr, dass das Stück durchgeht.
+    private mutating func changeTotal(_ count: Int) {
+        if count != totalBars { isStraight = nil }
         totalBars = count
     }
 

@@ -182,8 +182,7 @@
 "tuner.low" = "%d cent calante";
 "tuner.private" = "L’accordatore ascolta solo su questo iPhone. Non viene registrato né inviato nulla.";
 "tuner.unavailable" = "Nessun microfono disponibile.";
-"practice.log.clean" = "pulito · %d";
-"practice.log.again" = "ancora · %d";
+"practice.last" = "Ultima volta a tempo %d: ancora.";
 "plan.week.current" = "Questa settimana";
 "common.back" = "Indietro";
 "consent.withdraw.sub" = "NotaVolta chiederà di nuovo prima della prossima foto (servizio: %@).";
@@ -267,10 +266,10 @@
 "pult.minutes.value" = "%1$d min su %2$d";
 "pult.minutes.done" = "%d min, fatto";
 "pult.performance.past" = "era il %@";
-"pult.empty.text" = "Fotografa lo spartito che stai studiando o aggiungi il brano a mano.";
+"pult.empty.text" = "Fotografa lo spartito che stai studiando.";
 "pieces.empty" = "Ancora nessun brano.";
 "pieces.add" = "Nuovo brano";
-"q.welcome.line" = "Inizia lentamente. Ogni passaggio pulito ti porta un gradino più su. Per ogni strumento e per il canto.";
+"q.welcome.line" = "Fotografa il tuo spartito e studia passo dopo passo. Per ogni strumento e per il canto.";
 "result.demo" = "Esempio, non una vera analisi della tua foto.";
 "result.unsure" = "Non tutto era leggibile. Confronta le battute con il tuo spartito.";
 "result.sections" = "Proposta: %d sezioni";

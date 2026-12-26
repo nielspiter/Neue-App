@@ -182,8 +182,7 @@
 "tuner.low" = "%d Cent zu tief";
 "tuner.private" = "Das Stimmgerät hört nur auf dem iPhone zu. Es wird nichts aufgenommen oder gesendet.";
 "tuner.unavailable" = "Kein Mikrofon verfügbar.";
-"practice.log.clean" = "sauber · %d";
-"practice.log.again" = "nochmal · %d";
+"practice.last" = "Zuletzt mit Tempo %d: nochmal.";
 "plan.week.current" = "Diese Woche";
 "common.back" = "Zurück";
 "consent.withdraw.sub" = "Vor dem nächsten Foto fragt NotaVolta wieder (Dienst: %@).";
@@ -267,10 +266,10 @@
 "pult.minutes.value" = "%1$d von %2$d Min.";
 "pult.minutes.done" = "%d Min., geschafft";
 "pult.performance.past" = "war am %@";
-"pult.empty.text" = "Fotografiere die Noten, die du gerade übst, oder lege das Stück von Hand an.";
+"pult.empty.text" = "Fotografiere die Noten, die du gerade übst.";
 "pieces.empty" = "Noch keine Stücke.";
 "pieces.add" = "Neues Stück";
-"q.welcome.line" = "Langsam anfangen, jeder saubere Durchgang bringt dich eine Stufe höher. Für jedes Instrument und für Gesang.";
+"q.welcome.line" = "Fotografiere deine Noten und übe Stufe für Stufe. Für jedes Instrument und für Gesang.";
 "result.demo" = "Beispiel, keine echte Auswertung deines Fotos.";
 "result.unsure" = "Nicht alles war gut lesbar. Vergleiche die Takte kurz mit deinem Blatt.";
 "result.sections" = "Vorschlag: %d Abschnitte";

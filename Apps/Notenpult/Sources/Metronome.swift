@@ -184,9 +184,9 @@ final class Metronome {
     }
 
     #if DEBUG
-    /// Bildschirmfoto „läuft gerade, Schlag 3“ ohne Ton (`-shotBeat 3`).
+    /// Bildschirmfoto „läuft gerade, Schlag 3“ ohne Ton (`-shotBeat 3`); mit `-shotShare 0.87` mitten im Sprung.
     func freeze(onBeat number: Int, bar: Int = 0) {
-        still = BeatMoment(beat: number - 1, share: 0, bar: bar)
+        still = BeatMoment(beat: number - 1, share: UserDefaults.standard.double(forKey: "shotShare"), bar: bar)
         isRunning = true
     }
     #endif

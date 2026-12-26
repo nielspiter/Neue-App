@@ -138,6 +138,13 @@ enum SheetPaper {
         return vDSP.minimum(inner(closed), inner(soft))
     }
 
+    /// Ein Foto ohne sichere Druckseite im dunklen Modus: ohne Farbe und um ein Drittel dunkler, damit es nicht blendet.
+    static func dimmed(_ photo: UIImage) -> UIImage? {
+        guard let map = photo.cgImage.flatMap({ GrayMap($0, width: 2400) }),
+              let cg = image(map.pixels.map { UInt8(Int($0) * 65 / 100) }, map.width, map.height, space: CGColorSpaceCreateDeviceGray()) else { return nil }
+        return UIImage(cgImage: cg)
+    }
+
     private static func image(_ values: [UInt8], _ width: Int, _ height: Int, space: CGColorSpace) -> CGImage? {
         guard let provider = CGDataProvider(data: Data(values) as CFData) else { return nil }
         return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: width, space: space,

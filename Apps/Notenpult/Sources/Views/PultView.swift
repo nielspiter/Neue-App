@@ -110,6 +110,9 @@ struct PultView: View {
                     .frame(minHeight: 100, maxHeight: .infinity)
                     .padding(.top, 4)
                 mainButton(piece, section).padding(.top, 14)
+            } else if !all {
+                // Flach, ohne Beschriftung: Start und Ziel stehen schon in Worten darüber.
+                LadderStaff(ladder: piece.ladder(for: section), state: section.state, showsLabels: false).frame(height: 56).padding(.top, 12)
             }
         } else {
             Text(T("pult.line.empty")).stil(.body, .regular, Stil.muted).padding(.top, 20)
@@ -272,11 +275,22 @@ struct PultView: View {
             }
             Text(T("pult.empty.text")).stil(.body, .regular, Stil.muted)
             if !large {
-                LadderSketch(noteHeight: 76, climbs: false).frame(minHeight: 160, maxHeight: .infinity).padding(.top, Stil.isSmall ? 28 : 54).padding(.bottom, Stil.isSmall ? 14 : 28)
+                LadderSketch(noteHeight: 64, climbs: false).frame(minHeight: 140, maxHeight: .infinity).padding(.top, Stil.isSmall ? 28 : 54).padding(.bottom, Stil.isSmall ? 14 : 28)
             } else {
                 Spacer(minLength: 24)
             }
-            Button(T("pieces.add")) { nav.add() }.buttonStyle(.pult).pultLargeLabel().padding(.top, 14).padding(.bottom, Stil.isSmall ? 14 : 28)
+            Button { nav.scan() } label: { if large { Text(T("scan.button")).lineLimit(2) } else { IconText(title: T("scan.button"), symbol: "camera") } }
+                .buttonStyle(.pult)
+                .pultLargeLabel()
+                .accessibilityIdentifier("emptyScan")
+                .padding(.top, 14)
+            Button(T("add.manual")) { nav.blank() }
+                .buttonStyle(.pultLink)
+                .pultLargeLabel()
+                .accessibilityIdentifier("emptyBlank")
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
+                .padding(.bottom, Stil.isSmall ? 4 : 12)
         }
     }
 }
