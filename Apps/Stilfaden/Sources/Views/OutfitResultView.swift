@@ -444,6 +444,7 @@ struct LookLead: View {
 /// Die eigentliche Auswertung; auch im Verlauf wiederverwendet.
 struct LookReport: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var scheme
     let analysis: OutfitAnalysis
     let isPiece: Bool
     let garments: [Garment]
@@ -543,7 +544,9 @@ struct LookReport: View {
                 Group {
                     if let old { GarmentPiece(garment: old) } else if let detected { picture(of: detected) }
                 }
-                .frame(height: 128).opacity(0.45)
+                .frame(height: 128)
+                // Auf Schwarz bliebe Helles bei 45 % dunkelgrau: Dort nur wenig zurücknehmen.
+                .opacity(scheme == .dark ? 0.7 : 0.45)
                 VStack(spacing: 0) {
                     Text(T("result.instead")).font(Face.smallStrong)
                     Text(old?.name ?? detected?.name ?? name).font(Face.small).lineLimit(3)
