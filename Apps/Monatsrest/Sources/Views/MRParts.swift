@@ -339,7 +339,7 @@ struct BookingRow: View {
     }
 }
 
-/// Name (höchstens zwei Zeilen, bei größter Schrift drei) und Nebenzeile.
+/// Name (höchstens drei Zeilen, bei größter Schrift fünf) und Nebenzeile.
 struct RowTexts: View {
     let title: String
     let detail: String
@@ -348,7 +348,7 @@ struct RowTexts: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title).mr(.text).foregroundStyle(quiet ? MR.sub : MR.ink).lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
+            Text(title).mr(.text).foregroundStyle(quiet ? MR.sub : MR.ink).lineLimit(typeSize.isAccessibilitySize ? 5 : 3)
             Text(detail).mr(.note).foregroundStyle(MR.sub).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
         }
         .mrWrap()
@@ -583,13 +583,15 @@ struct BigNumber {
     }
 }
 
-/// Große Zahl mit Währung daneben, beim Tippen mit Schreibmarke.
+/// Große Zahl mit Währung daneben, beim Tippen mit Schreibmarke. Im Sichtschutz stehen drei Punkte auf der Mitte der Ziffern; die Zeile
+/// bleibt genau so hoch, darunter springt nichts.
 struct BigAmount: View {
     let text: String
     let currency: String
     var type = MRType.big
     var color = MR.ink
     var cursor = false
+    private var isMasked = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(text: String, currency: String, type: MRType = .big, cursor: Bool = false) {
@@ -599,9 +601,10 @@ struct BigAmount: View {
         self.cursor = cursor
     }
 
-    /// Stand mit Minus und in Rot, im Sichtschutz „•••“.
+    /// Stand mit Minus und in Rot, im Sichtschutz verborgen.
     init(_ value: Decimal, currency: String, type: MRType = .big) {
-        text = MRPrivacy.hidden ? MRPrivacy.mask : (value < 0 ? "−" : "") + abs(value).plain
+        text = (value < 0 ? "−" : "") + abs(value).plain
+        isMasked = MRPrivacy.hidden
         self.currency = currency
         self.type = type
         color = value < 0 ? MR.over : MR.ink
@@ -626,10 +629,27 @@ struct BigAmount: View {
         .overlay(alignment: .leading) {
             if cursor { mark(n, leads: leads, symbol: symbol) }
         }
+        .opacity(isMasked ? 0 : 1)
+        .accessibilityHidden(isMasked)
+        .overlay(alignment: .topLeading) { if isMasked { dots(n) } }
         // Die Summe 44/49 steht einen Punkt enger am Text darunter, wie im Entwurf.
         .padding(.bottom, type == .figure ? -1 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Drei Punkte ab derselben Kante wie die Ziffern (26), auf der Mitte ihrer Höhe.
+    private func dots(_ n: BigNumber) -> some View {
+        let side = MRMask.side(type, typeSize)
+        let font = MRFace.light.ui(n.size)
+        let baseline = (n.line - font.lineHeight) / 2 + font.ascender
+        return HStack(spacing: side) {
+            ForEach(0..<3, id: \.self) { _ in Circle().fill(color).frame(width: side, height: side) }
+        }
+        .padding(.leading, MRMask.lead)
+        .padding(.top, baseline - font.capHeight / 2 - side / 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(MRPrivacy.mask)
     }
 
     private func unit(_ symbol: String, _ n: BigNumber) -> some View {
@@ -649,6 +669,15 @@ struct BigAmount: View {
     }
 }
 
+/// Maße der drei Punkte, die im Sichtschutz für einen großen Betrag stehen.
+enum MRMask {
+    /// Wie die Tinte der großen Zahl: 26 vom Bildrand.
+    static let lead: CGFloat = 2
+
+    /// Durchmesser und Abstand: 12 bei der großen Zahl, 8 bei der Summe.
+    static func side(_ type: MRType, _ typeSize: DynamicTypeSize) -> CGFloat { (type.metrics(typeSize).size * 0.18).rounded() }
+}
+
 /// Was ein Betrag bewirkt: links in Worten, um wie viel sich jeder Tag ändert, rechts der neue Tagesbetrag.
 /// Dieselbe Reihe beim Tippen und unter dem Bon.
 struct AfterLine: View {
@@ -662,15 +691,22 @@ struct AfterLine: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isOver: Bool { then.rest < 0 }
-    private var title: String { T(isOver ? "pad.afterMinus" : isEmpty ? "pad.now" : "pad.after") }
+    private var title: String { T(Self.titleKey(then, isEmpty: isEmpty)) }
+
+    /// Am letzten Tag gibt es kein „pro Tag“ mehr, nur noch, was übrig ist.
+    static func titleKey(_ then: MonthSummary, isEmpty: Bool) -> String {
+        if then.rest < 0 { return "pad.afterMinus" }
+        if then.daysLeft == 1 { return isEmpty ? "pad.nowLast" : "pad.afterLast" }
+        return isEmpty ? "pad.now" : "pad.after"
+    }
 
     /// „8 Tage je 2,93 € weniger“: genau der Unterschied der beiden angezeigten Tagesbeträge. `nil`, wenn sich kein Cent ändert
-    /// oder der Monat vorher oder nachher im Minus ist.
+    /// oder der Monat vorher oder nachher im Minus ist. Am letzten Tag steht da nur, dass es der letzte ist.
     static func change(_ now: MonthSummary, _ then: MonthSummary, _ currency: String) -> String? {
+        if then.daysLeft == 1 { return then.rest < 0 ? nil : T("pad.lastDay") }
         let difference = then.perDay.asShown - now.perDay.asShown
         guard now.rest > 0, then.rest >= 0, difference != 0 else { return nil }
         let amount = abs(difference).money(currency)
-        if then.daysLeft == 1 { return T(difference < 0 ? "pad.todayLess" : "pad.todayMore", amount) }
         return T(difference < 0 ? "pad.daysLess" : "pad.daysMore", then.daysLeft, amount)
     }
 

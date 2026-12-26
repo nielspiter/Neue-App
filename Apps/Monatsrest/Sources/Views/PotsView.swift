@@ -9,7 +9,7 @@ struct PotsView: View {
     @State private var comparing = UserDefaults.standard.bool(forKey: "shotCompare")
 
     var body: some View {
-        let pots = store.pots
+        let pots = store.potsOverFirst
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 MRTwin(first: T("tab.pots"), second: T("compare.title"), onSecond: $comparing)
@@ -113,6 +113,8 @@ struct PotLevel: Equatable {
     var isOver: Bool { remaining < 0 }
     /// Gefüllter Anteil des Balkens = was noch da ist. Aufgebraucht und überzogen: leer.
     var filled: Double { limit > 0 && remaining > 0 ? min(1, (remaining / limit).double) : 0 }
+    /// Überzogen: Anteil des Balkens für den Betrag, der zu viel ist. Ganz voll heißt noch einmal so viel wie der Topf.
+    var overShare: Double { isOver ? limit > 0 ? min(1, (-remaining / limit).double) : 1 : 0 }
     var perDay: Decimal { remaining > 0 ? remaining / Decimal(max(1, daysLeft)) : 0 }
     /// Wird knapp: Je Tag bleiben weniger als drei Viertel dessen, was der Topf für jeden Tag des Monats vorsieht.
     /// Mal genommen statt geteilt, damit die Grenze auf den Cent stimmt.
@@ -151,7 +153,7 @@ struct PotRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             pair { Text(title).mr(.text).foregroundStyle(MR.ink).mrWrap() } right: { rest }
-            PotBar(filled: level.filled, isOver: level.isOver)
+            PotBar(filled: level.filled, over: level.overShare)
                 // Nur der Balken tritt zurück, die Worte bleiben voll lesbar.
                 .opacity(isSample ? 0.5 : 1)
             pair { status.mr(.note).mrWrap() } right: {
@@ -194,27 +196,30 @@ struct PotRow: View {
     }
 }
 
-/// Balken 10 pt: von links gefüllt mit dem, was noch da ist. Überzogen ist er leer, ein roter Strich steht am Anfang.
+/// Balken 10 pt: von links gefüllt mit der Zahl, die rechts darüber steht. Violett ist, was noch da ist, rot, was zu viel ist.
 struct PotBar: View {
     let filled: Double
-    let isOver: Bool
+    /// Überzogen: größer als 0.
+    let over: Double
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(MR.track)
-                Capsule().fill(MR.ac).frame(width: filled > 0 ? max(10, geo.size.width * CGFloat(filled)) : 0)
+                Capsule().fill(over > 0 ? MR.overTint : MR.track)
+                // Auch ein kleiner Überzug ist auf den ersten Blick zu sehen.
+                Capsule().fill(over > 0 ? MR.over : MR.ac).frame(width: length(geo.size.width))
             }
             .frame(height: 10)
-            // Der Strich ragt über den Balken hinaus, ohne ihn dicker zu machen.
-            .overlay(alignment: .leading) {
-                if isOver { RoundedRectangle(cornerRadius: 1.5).fill(MR.over).frame(width: 3, height: 16) }
-            }
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: filled)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: filled - over)
         }
         .frame(height: 10)
         .accessibilityHidden(true)
+    }
+
+    private func length(_ width: CGFloat) -> CGFloat {
+        if over > 0 { return max(24, width * CGFloat(over)) }
+        return filled > 0 ? max(10, width * CGFloat(filled)) : 0
     }
 }
 

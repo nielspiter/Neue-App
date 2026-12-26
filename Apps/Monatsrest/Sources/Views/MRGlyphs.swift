@@ -130,6 +130,19 @@ enum MRInline {
         return Text(verbatim: "\u{00A0}") + Text(Image(uiImage: image(side)))
     }
 
+    /// Drei Punkte statt eines großen Betrags am Anfang eines Satzes: auf der Mitte der Kleinbuchstaben, ab derselben Kante wie die
+    /// Punkte der großen Zahl. Das Leerzeichen hält die Zeile so hoch wie mit dem Betrag.
+    static func mask(words: MRType, amount: MRType, _ typeSize: DynamicTypeSize) -> Text {
+        let font = words.face.ui(words.metrics(typeSize).size)
+        let side = (font.pointSize * 0.375).rounded()
+        let size = CGSize(width: MRMask.lead + 5 * side, height: (font.xHeight + side) / 2)
+        let dots = UIGraphicsImageRenderer(size: size).image { context in
+            for i in 0..<3 { context.cgContext.fillEllipse(in: CGRect(x: MRMask.lead + CGFloat(2 * i) * side, y: 0, width: side, height: side)) }
+        }
+        .withRenderingMode(.alwaysTemplate)
+        return Text(Image(uiImage: dots)) + Text(verbatim: "\u{00A0}").font(amount.font(typeSize))
+    }
+
     /// Nur so hoch wie der Pfeil über der Grundlinie: Ein volles Quadrat machte die Textzeile höher.
     private static func image(_ side: CGFloat) -> UIImage {
         let box = CGRect(x: 0, y: 0, width: side, height: side)

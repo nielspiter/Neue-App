@@ -28,8 +28,12 @@
 "pad.after" = "Daarna per dag";
 "pad.daysLess" = "%ld dagen elk %@ minder";
 "pad.daysMore" = "%ld dagen elk %@ meer";
-"pad.todayLess" = "Vandaag %@ minder";
-"pad.todayMore" = "Vandaag %@ meer";
+"pad.nowLast" = "Over";
+"pad.afterLast" = "Daarna over";
+"pad.lastDay" = "vandaag is de laatste dag";
+"statement.foundShort" = "%ld nieuw, %ld te controleren";
+"paywall.b.receipts.short" = "%ld bonfoto's per maand";
+"pay.freeLimits" = "Gratis: %ld potjes en %ld bonfoto's per maand.";
 "pad.left" = "nog %@";
 "pad.delete" = "Wissen";
 "scan.title" = "Fotografeer je kassabon";

@@ -28,8 +28,12 @@
 "pad.after" = "Then per day";
 "pad.daysLess" = "%ld days, %@ less each";
 "pad.daysMore" = "%ld days, %@ more each";
-"pad.todayLess" = "%@ less today";
-"pad.todayMore" = "%@ more today";
+"pad.nowLast" = "Left";
+"pad.afterLast" = "Left after that";
+"pad.lastDay" = "today is the last day";
+"statement.foundShort" = "%ld new, %ld to check";
+"paywall.b.receipts.short" = "%ld receipt photos a month";
+"pay.freeLimits" = "Free includes %ld pots and %ld receipt photos a month.";
 "pad.left" = "%@ left";
 "pad.delete" = "Delete";
 "scan.title" = "Photograph your receipt";
