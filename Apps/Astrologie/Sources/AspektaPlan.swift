@@ -83,7 +83,8 @@ struct AspektaPlan: Identifiable {
 
 /// Das Beispiel auf der Bezahlseite: 56 Tage, an vier davon stand der Mond quer. Keine echten Tage, und so beschriftet.
 enum ExamplePattern {
-    static let moods = [4, 3, 4, 5, 3, 4, 4, 3, 5, 4, 3, 4, 4, 5, 3, 4, 2, 4, 5, 4, 3, 4, 4, 3, 5, 4, 4, 3]
+    /// Neben den gezählten Tagen bleibt Platz: Kein anderer Tag liegt auf ihrem Ring.
+    static let moods = [4, 3, 4, 5, 3, 4, 4, 3, 5, 4, 3, 4, 4, 5, 3, 4, 3, 4, 5, 4, 3, 4, 4, 3, 5, 4, 4, 3]
 
     static let dots: [MonthDot] = {
         var heavy = 0

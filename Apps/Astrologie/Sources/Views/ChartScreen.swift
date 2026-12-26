@@ -389,6 +389,8 @@ struct CompareDetail: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var selected: Planet?
+    /// Welche der drei engsten Verbindungen in der Zeichnung kräftig ist.
+    @State private var picked = 0
     @State private var confirmDelete = false
     @State private var isGone = false
     @State private var showsAll = UserDefaults.standard.bool(forKey: "shotAllLinks")
@@ -401,7 +403,7 @@ struct CompareDetail: View {
                 let result = Synastry(me, them)
                 VStack(alignment: .leading, spacing: 20) {
                     Headline(text: T(result.key, companion.displayName))
-                    LinkDisc(links: result.top, mine: me, theirs: them, name: companion.displayName)
+                    LinkDisc(links: result.top, mine: me, theirs: them, name: companion.displayName, selected: $picked)
                         .padding(.horizontal, -Ink.gutter)
                     linkList(Synastry.groups(result.top), isNumbered: true)
                     Text(T("compare.limit")).font(InkFont.small()).foregroundStyle(Ink.mute).fixedSize(horizontal: false, vertical: true)
@@ -480,16 +482,31 @@ struct CompareDetail: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     ForEach(Array(group.links.enumerated()), id: \.offset) { i, link in
-                        linkRow(link, number: isNumbered ? before + i + 1 : nil)
+                        if isNumbered {
+                            pickRow(link, place: before + i)
+                        } else {
+                            linkRow(link, number: nil)
+                        }
                     }
                 }
             }
         }
     }
 
+    /// Antippen macht die Verbindung in der Zeichnung kräftig.
+    private func pickRow(_ link: Aspect, place: Int) -> some View {
+        Button { picked = place } label: {
+            linkRow(link, number: place + 1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(picked == place ? .isSelected : [])
+    }
+
     private func linkRow(_ link: Aspect, number: Int?) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            if let number { NumberMark(number: number) }
+            if let number { NumberMark(number: number, isOn: number == picked + 1) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(Synastry.topics(link)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
                 Text(T("compare.pair", TransitText.body(link.a), TransitText.body(link.b), companion.displayName))

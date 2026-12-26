@@ -205,10 +205,10 @@
 "day.venus.square.2" = "Nie musisz się dziś wszystkim podobać. Wystarczy jedna szczera chwila.";
 "day.venus.trine.1" = "Powiedz dziś komuś, co w tej osobie lubisz.";
 "day.venus.trine.2" = "Umów się dziś z kimś, z kim zbyt długo nie było okazji się spotkać.";
-"demo.diary" = "Długi spacer nad kanałem.|Dużo pracy, mało przerw.|Ból głowy i deszcz.|Kolacja z Leną, dużo śmiechu.|Wreszcie oddany projekt!|Spokojny dzień.|Kłótnia przez telefon.|Przetestowane nowe buty do biegania.|Słońce w parku.|Koncert wieczorem.|Za mało snu.|Pranie, zakupy, codzienność.|Niespodziewana wizyta mamy.|Joga i wcześnie do łóżka.|Spotkanie się dłużyło.|Szary dzień.";
+"demo.diary" = "Długi spacer nad kanałem.|Dużo pracy, mało przerw.|Ból głowy i deszcz.|Domowa kolacja, zjedzona w spokoju.|Wreszcie oddany projekt!|Spokojny dzień.|Kłótnia przez telefon.|Przetestowane nowe buty do biegania.|Słońce w parku.|Koncert wieczorem.|Za mało snu.|Pranie, zakupy, codzienność.|Niespodziewana wizyta mamy.|Joga i wcześnie do łóżka.|Spotkanie się dłużyło.|Szary dzień.";
 "demo.kw.breakfast" = "Śniadanie, Jajko sadzone, Herbata";
 "demo.kw.cat" = "Kot, Dom";
-"demo.kw.dinner" = "Makaron, Kolacja, We dwoje";
+"demo.kw.dinner" = "Makaron, Kolacja, Ser";
 "diary.add" = "Dodaj dzień";
 "diary.day" = "Dzień";
 "diary.delete" = "Usuń wpis";
@@ -255,7 +255,6 @@
 "do.sun" = "Pokazać się";
 "do.uranus" = "Zmienić nawyk";
 "do.venus" = "Sprawić komuś radość";
-"dome.measure" = "Mierzone w zodiaku, nie jako wysokość na niebie";
 "dome.year" = "Pozycja z roku %@";
 "dont.generic.1" = "Niekończące się scrollowanie wieczorem";
 "dont.generic.2" = "Porównywanie się z innymi";
@@ -302,7 +301,7 @@
 "pattern.lighter" = "jaśniejsze dni";
 "pattern.line" = "%1$@: %2$@";
 "pattern.locked" = "Sprawdzono %d dni. Wynik pokazuje Aspekta Plus.";
-"pattern.moods" = "W te %1$d dni twój nastrój wynosił średnio %2$@, w pozostałe %3$@ na 5.";
+"pattern.moods" = "W dni zaznaczone na biało (%1$d) twój nastrój wynosił średnio %2$@, w pozostałe %3$@ na 5.";
 "pattern.next" = "Następny raport pojawi się po %d dniach dziennika. Kto liczy codziennie, w końcu trafi na coś przypadkiem.";
 "pattern.none" = "Sprawdzono %d dni: twój nastrój nie wykazuje widocznego związku z żadnym kątem. To też uczciwy wynik.";
 "pattern.none.title" = "Nie widać związku";
@@ -313,6 +312,7 @@
 "pattern.title" = "Niebo i nastrój";
 "pattern.tone.good" = "Więcej korzystnych kątów";
 "pattern.tone.hard" = "Więcej trudnych kątów";
+"pattern.versus" = "wobec";
 "pattern.wait" = "Jeszcze %d dni, a Aspekta sprawdzi, czy niebo i nastrój mają związek.";
 "pattern.wait.one" = "Jeszcze 1 dzień, a Aspekta sprawdzi, czy niebo i nastrój mają związek.";
 "pattern.when.conjunction" = "Gdy %@ jest dokładnie tam,";

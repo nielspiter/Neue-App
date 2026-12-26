@@ -181,8 +181,7 @@ struct AngleDome: View {
                     .gesture(SpatialTapGesture().onEnded { tap in pick(tap.location, layout) })
             }
             .aspectRatio(DomeLayout.aspect(whole: scene.needsWholeDisc, big: big), contentMode: .fit)
-            if !big, !showsSigns { caption }
-            if !big, showsSigns { birthCaption }
+            if !big { birthCaption }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
@@ -191,28 +190,11 @@ struct AngleDome: View {
 
     private var isTrailing: Bool { cos(scene.birthTurn * .pi / 180) >= 0 }
 
-    /// Unter der Zeichnung, auf der Seite des orangen Punkts die Geburt; gegenüber, was gemessen wird. Der Bogen ist ein Winkel im
-    /// Tierkreis: Die Höhe am Himmel steht in „So gerechnet“ und auf der Seite „Himmel“.
-    private var caption: some View {
-        HStack(alignment: .top, spacing: 16) {
-            if isTrailing { measureLabel(.leading) }
-            birthLabel(trailing: isTrailing)
-            if !isTrailing { measureLabel(.trailing) }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, Ink.gutter)
-    }
-
+    /// Unter der Zeichnung, auf der Seite des orangen Punkts die Geburt. Dass im Tierkreis gemessen wird, steht in „So gerechnet“.
     private var birthCaption: some View {
         birthLabel(trailing: isTrailing)
             .frame(maxWidth: .infinity, alignment: isTrailing ? .trailing : .leading)
             .padding(.horizontal, Ink.gutter)
-    }
-
-    private func measureLabel(_ side: HorizontalAlignment) -> some View {
-        Text(T("dome.measure")).font(InkFont.small()).foregroundStyle(Ink.mute)
-            .multilineTextAlignment(side == .leading ? .leading : .trailing)
-            .frame(maxWidth: .infinity, alignment: side == .leading ? .leading : .trailing)
     }
 
     private func birthLabel(trailing: Bool) -> some View {

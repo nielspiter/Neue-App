@@ -205,10 +205,10 @@
 "day.venus.square.2" = "Je hoeft vandaag niet iedereen te plezieren. Eén eerlijk moment is genoeg.";
 "day.venus.trine.1" = "Zeg vandaag tegen iemand wat je leuk aan die persoon vindt.";
 "day.venus.trine.2" = "Spreek vandaag af met iemand die je te lang niet hebt gezien.";
-"demo.diary" = "Lange wandeling langs het kanaal.|Veel werk, weinig pauze.|Hoofdpijn en regen.|Eten met Lena, veel gelachen.|Eindelijk het project ingeleverd!|Rustige dag.|Ruzie aan de telefoon.|Nieuwe hardloopschoenen uitgeprobeerd.|Zon in het park.|Concert 's avonds.|Te weinig slaap.|Was, boodschappen, dagelijkse dingen.|Verrassingsbezoek van mama.|Yoga en vroeg naar bed.|Vergadering liep uit.|Grijze dag.";
+"demo.diary" = "Lange wandeling langs het kanaal.|Veel werk, weinig pauze.|Hoofdpijn en regen.|Zelf gekookt, rustig gegeten.|Eindelijk het project ingeleverd!|Rustige dag.|Ruzie aan de telefoon.|Nieuwe hardloopschoenen uitgeprobeerd.|Zon in het park.|Concert 's avonds.|Te weinig slaap.|Was, boodschappen, dagelijkse dingen.|Verrassingsbezoek van mama.|Yoga en vroeg naar bed.|Vergadering liep uit.|Grijze dag.";
 "demo.kw.breakfast" = "Ontbijt, Gebakken ei, Thee";
 "demo.kw.cat" = "Kat, Thuis";
-"demo.kw.dinner" = "Pasta, Avondeten, Samen";
+"demo.kw.dinner" = "Pasta, Avondeten, Kaas";
 "diary.add" = "Dag toevoegen";
 "diary.day" = "Dag";
 "diary.delete" = "Notitie verwijderen";
@@ -255,7 +255,6 @@
 "do.sun" = "Je laten zien";
 "do.uranus" = "Een gewoonte veranderen";
 "do.venus" = "Iemand blij maken";
-"dome.measure" = "Gemeten in de dierenriem, niet als hoogte aan de hemel";
 "dome.year" = "Stand van %@";
 "dont.generic.1" = "Eindeloos scrollen 's avonds";
 "dont.generic.2" = "Jezelf met anderen vergelijken";
@@ -302,7 +301,7 @@
 "pattern.lighter" = "stralendere dagen";
 "pattern.line" = "%1$@: %2$@";
 "pattern.locked" = "%d dagen zijn gecontroleerd. Aspekta Plus toont het resultaat.";
-"pattern.moods" = "Op deze %1$d dagen was je stemming gemiddeld %2$@, op de andere %3$@ van de 5.";
+"pattern.moods" = "Op de %1$d witte dagen was je stemming gemiddeld %2$@, op de andere %3$@ van de 5.";
 "pattern.next" = "Het volgende rapport komt na %d dagboekdagen. Wie elke dag opnieuw rekent, vindt ooit toevallig iets.";
 "pattern.none" = "%d dagen gecontroleerd: je stemming hangt met geen enkele hoek zichtbaar samen. Ook dat is een eerlijk resultaat.";
 "pattern.none.title" = "Geen verband te zien";
@@ -313,6 +312,7 @@
 "pattern.title" = "Hemel en stemming";
 "pattern.tone.good" = "Meer gunstige hoeken";
 "pattern.tone.hard" = "Meer lastige hoeken";
+"pattern.versus" = "tegenover";
 "pattern.wait" = "Nog %d dagen, dan kijkt Aspekta of hemel en stemming samenhangen.";
 "pattern.wait.one" = "Nog 1 dag, dan kijkt Aspekta of hemel en stemming samenhangen.";
 "pattern.when.conjunction" = "Stond %@ precies daar,";

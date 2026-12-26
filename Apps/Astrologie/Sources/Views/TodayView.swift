@@ -100,14 +100,17 @@ struct TodayView: View {
                 .padding(.top, big ? 10 : 18)
         }
         VStack(alignment: .leading, spacing: 0) {
-            reason(reading, natal: natal)
+            HStack(spacing: 12) {
+                reason(reading, natal: natal)
+                if !big { moreTips }
+            }
             // Große Schrift: Der Hauptknopf steht vor Rechnung und Tipps, damit er im ersten Bild liegt.
             if big {
                 entryButtons.padding(.top, 8)
                 proofRow(reading, natal: natal).padding(.top, 20)
             }
             hints(reading).padding(.top, big ? 8 : 0)
-            if !big { entryButtons.padding(.top, 2) }
+            if !big { entryButtons.padding(.top, 6) }
             DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24)
             transits(reading, natal: natal).padding(.top, 16)
             share(reading, now: now, place: place).padding(.top, 8)
@@ -131,13 +134,13 @@ struct TodayView: View {
         Button {
             if let lead = reading.lead { show(lead, natal: natal, reference: reading.reference) }
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 8) {
                 Text(reasonText(reading))
                     .font(InkFont.text(17, weight: reading.lead == nil ? .regular : .semibold)).foregroundStyle(Ink.ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
                 if reading.lead != nil, !big { RowArrow() }
+                Spacer(minLength: 0)
             }
             .padding(.vertical, 12)
             .frame(minHeight: 44)
@@ -192,23 +195,29 @@ struct TodayView: View {
             hintRow(title: T("today.do"), hints: reading.dos)
             if !big { Hairline() }
             hintRow(title: T("today.dont"), hints: reading.donts)
-            Button {
-                withAnimation(ease) { showAllHints.toggle() }
-            } label: {
-                Text(T(showAllHints ? "today.less" : "today.more")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
-                    .frame(minHeight: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            // Sonst steht der Knopf rechts in der Themenzeile.
+            if big { moreTips }
         }
     }
 
+    private var moreTips: some View {
+        Button {
+            withAnimation(ease) { showAllHints.toggle() }
+        } label: {
+            Text(T(showAllHints ? "today.less" : "today.more")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+                .fixedSize()
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     private func hintRow(title: String, hints: [DailyHint]) -> some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         return layout {
             Text(title).font(InkFont.text(big ? 17 : 15, weight: .semibold)).foregroundStyle(Ink.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: big ? nil : min(150, 98 * InkFont.scaled(15) / 15), alignment: .leading)
-                .padding(.top, big ? 0 : 6)
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(hints.prefix(showAllHints ? 3 : 1)) { hint in hintLine(hint) }

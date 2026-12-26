@@ -17,17 +17,17 @@ Abstand (gezählt 15.12.2026): Briefklar 7, Mitklage 8, Bibel 7, Grünteller ≥
 Leitidee: Zwischen dem Himmel von heute und der eigenen Geburt liegt ein Winkel, und den sieht man. Dunkelblau ist überall Himmel über dem Horizont, die blasse
 Hälfte liegt darunter, Orange gehört allein der Geburt (`Style.swift`). Fünf Zeichnungen, alle aus der eigenen Rechnung:
 - `AngleDome`: Kuppel auf „Heute“ und in „So gerechnet“, gestellt wie am Himmel des Orts; steht etwas unter dem Horizont, wird sie zur ganzen Scheibe.
-  Sie misst im Tierkreis, nicht als Höhe am Himmel; das steht darunter.
-- `MonthDisc`: ein Mondumlauf. Jeder Tag steht dort, wo der Mond stand, außen helle, innen schwere Tage. Im Muster ist jeder gezählte Tag einzeln zu sehen.
+  Sie misst im Tierkreis, nicht als Höhe am Himmel; das steht in „So gerechnet“.
+- `MonthDisc`: ein Mondumlauf. Jeder Tag steht dort, wo der Mond stand, außen helle, innen schwere Tage. Im Muster ist jeder gezählte Tag einzeln zu sehen, die übrigen treten zurück; darunter groß beide Mittelwerte.
 - `SkyPanorama`: der Himmel über dem Horizont in Grad, Farben nach dem echten Sonnenstand (`SkyTone`), helle Sterne an ihrer Stelle (`BrightStars`). Planeten mit
   Lichthof sind mit bloßem Auge zu sehen (`Sight`, vorsichtig nach Höhe, Tageslicht, Helligkeit), im Ring nicht.
 - `BirthWheel`: der Himmel im Augenblick der Geburt. Alle Planeten beim Namen, außen um die Scheibe mit kurzen Linien (`WheelNames`, Winkel bleiben echt), darunter die Deutung; Zeichen erst mit „Alle zehn Planeten“.
-- `LinkDisc`: im Vergleich die drei engsten Verbindungen, nummeriert wie die Sätze darunter; ganzer Kreis und Rest einen Tipp tiefer.
+- `LinkDisc`: im Vergleich die drei engsten Verbindungen, nummeriert wie die Sätze darunter, jeder Punkt mit Namen, kräftig nur die gewählte; ganzer Kreis und Rest einen Tipp tiefer.
 Fachwörter stehen nie allein: zuerst das Alltagswort („steht günstig zu“, „im rechten Winkel“), danach leise der Begriff („Trigon, 120°“). Antippen nennt Zeichen beim Namen.
 Höhen, Winkel und Abstände prüft `Tests/ZeichnungsTests.swift` gegen die Zahlen. Die Mondscheibe ist selbst gezeichnet (`tools/mondzeichnung.py`).
 
 ## Fotos vor dem Store
-Die Beispielfotos (CC0, `BILDNACHWEISE.md`) genügen für Prüfungen. Für die Store-Bilder fehlen eigene, passende Aufnahmen: Kanal oder Straße im Dezember,
+Die Beispielfotos (CC0, eines mit KI erzeugt, `BILDNACHWEISE.md`) genügen für Prüfungen. Für die Store-Bilder fehlen eigene, passende Aufnahmen: Kanal oder Straße im Dezember,
 Regen am Fenster, Kaffee am Morgen, Abendessen zu zweit. Vorher wird kein Store-Bild gemacht.
 
 ## Datenblatt

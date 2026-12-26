@@ -205,10 +205,10 @@
 "day.venus.square.2" = "You don't have to please everyone today. One honest moment is enough.";
 "day.venus.trine.1" = "Tell someone today what you like about them.";
 "day.venus.trine.2" = "Make plans today with someone you haven't seen for too long.";
-"demo.diary" = "Long walk by the canal.|Lots of work, little rest.|Headache and rain.|Dinner with Lena, lots of laughs.|Finally handed in the project!|Quiet day.|Argument on the phone.|Tried new running shoes.|Sun in the park.|Concert in the evening.|Too little sleep.|Laundry, shopping, routine.|Surprise visit from Mum.|Yoga and early to bed.|Meeting dragged on.|Grey day.";
+"demo.diary" = "Long walk by the canal.|Lots of work, little rest.|Headache and rain.|Cooked at home, ate in peace.|Finally handed in the project!|Quiet day.|Argument on the phone.|Tried new running shoes.|Sun in the park.|Concert in the evening.|Too little sleep.|Laundry, shopping, routine.|Surprise visit from Mum.|Yoga and early to bed.|Meeting dragged on.|Grey day.";
 "demo.kw.breakfast" = "Breakfast, Fried egg, Tea";
 "demo.kw.cat" = "Cat, Home";
-"demo.kw.dinner" = "Pasta, Dinner, For two";
+"demo.kw.dinner" = "Pasta, Dinner, Cheese";
 "diary.add" = "Add a day";
 "diary.day" = "Day";
 "diary.delete" = "Delete entry";
@@ -255,7 +255,6 @@
 "do.sun" = "Be seen";
 "do.uranus" = "Change a habit";
 "do.venus" = "Make someone happy";
-"dome.measure" = "Measured in the zodiac, not as height in the sky";
 "dome.year" = "Position in %@";
 "dont.generic.1" = "Endless scrolling at night";
 "dont.generic.2" = "Comparing yourself to others";
@@ -302,7 +301,7 @@
 "pattern.lighter" = "brighter days";
 "pattern.line" = "%1$@: %2$@";
 "pattern.locked" = "%d days are checked. Aspekta Plus shows the result.";
-"pattern.moods" = "On these %1$d days your mood averaged %2$@, on the others %3$@ out of 5.";
+"pattern.moods" = "On the %1$d white days your mood averaged %2$@, on the others %3$@ out of 5.";
 "pattern.next" = "The next report comes after %d journal days. Check every day and chance will eventually turn something up.";
 "pattern.none" = "%d days checked: your mood shows no visible link to any angle. That's an honest result too.";
 "pattern.none.title" = "No link to be seen";
@@ -313,6 +312,7 @@
 "pattern.title" = "Sky and mood";
 "pattern.tone.good" = "More favourable angles";
 "pattern.tone.hard" = "More difficult angles";
+"pattern.versus" = "versus";
 "pattern.wait" = "%d more days, then Aspekta checks whether sky and mood are linked.";
 "pattern.wait.one" = "1 more day, then Aspekta checks whether sky and mood are linked.";
 "pattern.when.conjunction" = "When %@ was right there,";

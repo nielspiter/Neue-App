@@ -205,10 +205,10 @@
 "day.venus.square.2" = "Du musst heute nicht allen gefallen. Einmal ehrlich zu sein ist genug.";
 "day.venus.trine.1" = "Sag heute einem Menschen, was du an ihm magst.";
 "day.venus.trine.2" = "Verabrede dich heute mit jemandem, den du zu lange nicht gesehen hast.";
-"demo.diary" = "Langer Spaziergang am Kanal.|Viel Arbeit, wenig Pause.|Kopfweh und Regen.|Essen mit Lena, gut gelacht.|Endlich das Projekt abgegeben!|Ruhiger Tag.|Streit am Telefon.|Neue Laufschuhe ausprobiert.|Sonne im Park.|Konzert am Abend.|Zu wenig Schlaf.|Wäsche, Einkauf, Alltag.|Überraschungsbesuch von Mama.|Yoga und früh ins Bett.|Meeting zog sich.|Grauer Tag.";
+"demo.diary" = "Langer Spaziergang am Kanal.|Viel Arbeit, wenig Pause.|Kopfweh und Regen.|Selbst gekocht, in Ruhe gegessen.|Endlich das Projekt abgegeben!|Ruhiger Tag.|Streit am Telefon.|Neue Laufschuhe ausprobiert.|Sonne im Park.|Konzert am Abend.|Zu wenig Schlaf.|Wäsche, Einkauf, Alltag.|Überraschungsbesuch von Mama.|Yoga und früh ins Bett.|Meeting zog sich.|Grauer Tag.";
 "demo.kw.breakfast" = "Frühstück, Spiegelei, Tee";
 "demo.kw.cat" = "Katze, Zuhause";
-"demo.kw.dinner" = "Nudeln, Abendessen, Zu zweit";
+"demo.kw.dinner" = "Nudeln, Abendessen, Käse";
 "diary.add" = "Tag eintragen";
 "diary.day" = "Tag";
 "diary.delete" = "Eintrag löschen";
@@ -255,7 +255,6 @@
 "do.sun" = "Sichtbar werden";
 "do.uranus" = "Eine Gewohnheit ändern";
 "do.venus" = "Jemandem eine Freude machen";
-"dome.measure" = "Gemessen im Tierkreis, nicht als Höhe am Himmel";
 "dome.year" = "Stand von %@";
 "dont.generic.1" = "Endloses Scrollen am Abend";
 "dont.generic.2" = "Vergleiche mit anderen";
@@ -302,7 +301,7 @@
 "pattern.lighter" = "hellere Tage";
 "pattern.line" = "%1$@: %2$@";
 "pattern.locked" = "%d Tage sind geprüft. Das Ergebnis zeigt Aspekta Plus.";
-"pattern.moods" = "An diesen %1$d Tagen lag deine Stimmung bei %2$@, an den anderen bei %3$@ von 5.";
+"pattern.moods" = "An den %1$d weißen Tagen lag deine Stimmung bei %2$@, an den anderen bei %3$@ von 5.";
 "pattern.next" = "Der nächste Bericht kommt nach %d Tagebuch-Tagen. Wer jeden Tag nachrechnet, findet irgendwann zufällig etwas.";
 "pattern.none" = "%d Tage geprüft: Deine Stimmung hängt mit keinem Winkel erkennbar zusammen. Auch das ist ein ehrliches Ergebnis.";
 "pattern.none.title" = "Kein Zusammenhang zu erkennen";
@@ -313,6 +312,7 @@
 "pattern.title" = "Himmel und Stimmung";
 "pattern.tone.good" = "Mehr günstige Winkel";
 "pattern.tone.hard" = "Mehr schwierige Winkel";
+"pattern.versus" = "gegen";
 "pattern.wait" = "Noch %d Tage, dann prüft Aspekta, ob Himmel und Stimmung zusammenhängen.";
 "pattern.wait.one" = "Noch 1 Tag, dann prüft Aspekta, ob Himmel und Stimmung zusammenhängen.";
 "pattern.when.conjunction" = "Stand %@ genau dort,";

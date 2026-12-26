@@ -29,6 +29,9 @@ enum Ink {
     static let onSky = Color.white
     static let skyMute = dynamic(0xCBD3F3, 0xD2D9F6)
 
+    /// Winkel zwischen zwei Planeten im Geburtsrad, auf dunkler und heller Hälfte zu sehen. Nicht orange: Das ist die Geburt.
+    static let link = dynamic(0x7C88BE, 0x8F9BDA)
+
     /// Geburt: als Punkt und Linie, als Schrift (dunkler, damit sie lesbar bleibt).
     static let birth = Color(hex: 0xF47B2B)
     static let birthText = dynamic(0xB84B08, 0xFF9A57)

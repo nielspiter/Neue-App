@@ -101,12 +101,18 @@ struct SkyScreen: View {
                 head(place, now: now, look: look).padding(.top, max(0, status - 2))
                 SkyPanorama(rows: rows, sights: sights, look: look, isSouthern: place.latitude < 0, tone: tone, stars: stars)
             }
-            .background(tone.gradient)
+            // Hinter der Uhr dieselbe Farbe wie die ruhende Fläche darüber, der Verlauf beginnt erst darunter: keine Kante über dem Titel.
+            .background {
+                VStack(spacing: 0) {
+                    tone.top.frame(height: status)
+                    tone.gradient
+                }
+            }
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(rows.filter(\.isUp)) { row($0, sight: sights[$0.body]) }
+                ForEach(rows.filter(\.isUp)) { row($0, sight: sights[$0.body], look: look) }
                 if !below.isEmpty {
                     belowToggle(below.count)
-                    if showsBelow { ForEach(below) { row($0, sight: nil) } }
+                    if showsBelow { ForEach(below) { row($0, sight: nil, look: look) } }
                 }
                 InkButton(title: T("sky.start"), systemImage: "camera") { Task { await start() } }.padding(.top, 12)
                 facts(place, now: now, showsStars: !stars.isEmpty).padding(.top, 28)
@@ -163,12 +169,22 @@ struct SkyScreen: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func row(_ item: SkyRow, sight: Sight?) -> some View {
+    /// Zeichen vor dem Namen, wächst mit der Schrift. Der Mond zeigt dieselbe Phase wie im Bild darüber.
+    @ViewBuilder private func mark(_ item: SkyRow, look: MoonLook) -> some View {
+        let size = 20 * InkFont.scaled(17) / 17
+        if item.body == .moon {
+            MoonDisc(look: look).frame(width: size, height: size).opacity(item.isUp ? 1 : 0.6)
+        } else {
+            AstroGlyph(planet: item.body, size: size, color: item.isUp ? Ink.midnight : Ink.mute)
+        }
+    }
+
+    private func row(_ item: SkyRow, sight: Sight?, look: MoonLook) -> some View {
         let big = typeSize.isAccessibilitySize
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 10))
         return VStack(spacing: 0) {
             HStack(spacing: 12) {
-                AstroGlyph(planet: item.body, size: 20, color: item.isUp ? Ink.midnight : Ink.mute)
+                mark(item, look: look)
                 layout {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(TransitText.body(item.body)).font(InkFont.text(17)).foregroundStyle(item.isUp ? Ink.ink : Ink.mute)

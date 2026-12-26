@@ -202,8 +202,8 @@ struct BirthWheel: View {
             guard let a = chart.reliable[link.a], let b = (other ?? chart).reliable[link.b] else { continue }
             let from = place(link.a, point(a.longitude, rings.dots, rings), rings)
             let to = place(link.b, point(b.longitude, isCompare ? rings.otherDots : rings.dots, rings), rings)
-            let style = StrokeStyle(lineWidth: 1.4, lineCap: .round, dash: link.kind.isTense ? [5, 4] : [])
-            context.stroke(line(from, to), with: .color(Ink.birth.opacity(0.75)), style: style)
+            let style = StrokeStyle(lineWidth: 1.8, lineCap: .round, dash: link.kind.isTense ? [5, 4] : [])
+            context.stroke(line(from, to), with: .color(Ink.link), style: style)
         }
     }
 

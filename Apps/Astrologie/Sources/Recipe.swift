@@ -149,7 +149,8 @@ enum AppRecipe {
 /// Zeichen der fünf Bereiche, in Menüleiste und Einstieg dieselben.
 enum TabSymbol {
     static let today = "sun.horizon"
-    static let chart = "circle.tophalf.filled"
+    /// Rad mit Mitte. Ein halb gefüllter Kreis kehrte im Dunkeln scheinbar seine Hälften um.
+    static let chart = "smallcircle.circle"
     static let diary = "circle.dotted"
     static let sky = "moon.stars"
     static let profile = "person"

@@ -270,6 +270,45 @@ final class ZeichnungsTests: XCTestCase {
         }
     }
 
+    /// Jeder Punkt im Vergleich trägt seinen Namen: Kein Name verdeckt Nummer, Punkt, Linie oder einen anderen Namen; keine Linie streift
+    /// eine fremde Nummer.
+    func testNamesAndNumbersInTheComparisonAreFree() {
+        let me = NatalChart(birth: .demo), them = NatalChart(birth: .demoFriend)
+        let layout = LinkLayout(links: Synastry(me, them).top, mine: me, theirs: them, center: CGPoint(x: 196.5, y: 134), radius: 132)
+        for (i, line) in layout.lines.enumerated() {
+            for (j, other) in layout.lines.enumerated() where j != i {
+                XCTAssertGreaterThanOrEqual(WheelNames.distance(line.mark, other.mine, other.theirs), LinkLayout.markRadius)
+            }
+            XCTAssertEqual(layout.line(at: line.mark), i)
+        }
+        let font = UIFont.systemFont(ofSize: 14, weight: .semibold)
+        inEveryLanguage { language in
+            var boxes: [CGSize] = []
+            for spot in layout.spots { boxes.append((TransitText.body(spot.body) as NSString).size(withAttributes: [.font: font])) }
+            let names = layout.names(boxes)
+            XCTAssertEqual(names.count, layout.spots.count)
+            for (i, spot) in layout.spots.enumerated() {
+                var others = names
+                others.remove(at: i)
+                // Ab 0 stimmt der Wunschabstand, bis -3 berührt sich nichts.
+                XCTAssertGreaterThan(layout.room(names[i], of: spot, besides: others), -3, "\(language) \(spot.body)")
+            }
+        }
+    }
+
+    /// Das Winkelzeichen steht auf der Seite, auf der kein gezählter Tag nah an der Mitte liegt.
+    func testAngleMarkIsFreeOfCountedDays() {
+        let dots = ExamplePattern.dots
+        for radius: CGFloat in [64, 84, 100, 116] {
+            let layout = MonthLayout(dots: dots, center: .zero, radius: radius, countedRadius: 5.5)
+            let edge = 14 * min(1, radius / 130)
+            let corner = CGPoint(x: layout.freeSide(dots) * edge, y: -edge)
+            for i in dots.indices where dots[i].isCounted {
+                XCTAssertGreaterThan(hypot(layout.points[i].x - corner.x, layout.points[i].y - corner.y), 8)
+            }
+        }
+    }
+
     /// Das Abo heißt überall gleich, auch in den Texten des Kerns.
     func testSubscriptionHasOneName() {
         inEveryLanguage { language in

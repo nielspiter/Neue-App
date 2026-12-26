@@ -57,6 +57,16 @@ struct MonthLayout {
         }
         photos = kept
     }
+
+    /// 1 = rechts, -1 = links der Mitte: die Seite, auf der die gezählten Tage weiter von der Mitte entfernt liegen.
+    func freeSide(_ dots: [MonthDot]) -> CGFloat {
+        var right = CGFloat.infinity, left = CGFloat.infinity
+        for i in dots.indices where dots[i].isCounted {
+            let away = hypot(points[i].x - center.x, points[i].y - center.y)
+            if points[i].x >= center.x { right = min(right, away) } else { left = min(left, away) }
+        }
+        return left > right ? -1 : 1
+    }
 }
 
 /// Der Mondmonat: jeder Tag dort, wo der Mond stand. Oben die Stelle aus der Geburt, außen helle Tage, innen schwere.
@@ -97,32 +107,40 @@ struct MonthDisc: View {
 
     private func draw(_ context: GraphicsContext, size: CGSize, scale s: CGFloat, top: CGFloat) {
         let r = radius * s, c = CGPoint(x: size.width / 2, y: top + r)
-        let layout = MonthLayout(dots: dots, center: c, radius: r, countedRadius: (radius > 120 ? 7 : 5.5) * s)
+        let layout = MonthLayout(dots: dots, center: c, radius: r, countedRadius: (radius > 120 ? 8 : 5.5) * s)
         func circle(_ p: CGPoint, _ rr: CGFloat) -> Path { Path(ellipseIn: CGRect(x: p.x - rr, y: p.y - rr, width: 2 * rr, height: 2 * rr)) }
         func line(_ a: CGPoint, _ b: CGPoint) -> Path { Path { $0.move(to: a); $0.addLine(to: b) } }
+
+        // Auf der freieren Seite steht das Winkelzeichen: Es berührt keinen gezählten Tag.
+        let side = layout.freeSide(dots)
 
         context.fill(circle(c, r), with: .color(Ink.sky))
         for (mood, strength) in [(1.0, 0.5), (3.0, 0.28), (5.0, 0.5)] {
             context.stroke(circle(c, r * MonthLayout.ring(mood)), with: .color(Ink.skyMute.opacity(strength)), lineWidth: 1)
         }
 
-        // Linien des Funds: Geburt in Orange, der Winkel in Weiß.
+        // Linien des Funds: Geburt in Orange, der Winkel leise. Kräftig weiß sind nur die gezählten Tage.
         if let kind {
             let turns: [Double] = kind.isDouble ? [kind.rawValue, -kind.rawValue] : (kind == .opposition ? [180] : [])
             for turn in turns {
-                context.stroke(line(c, DomeLayout.point(c, r * 0.9, 90 + turn)), with: .color(Ink.onSky), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                context.stroke(line(c, DomeLayout.point(c, r * 0.9, 90 + turn)), with: .color(Ink.skyMute.opacity(0.75)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
             }
             context.stroke(line(c, CGPoint(x: c.x, y: c.y - r)), with: .color(Ink.birth), lineWidth: 2.5)
             if kind == .square {
                 let e = 14 * min(1, radius * s / 130)
-                context.stroke(Path { $0.move(to: CGPoint(x: c.x + e, y: c.y)); $0.addLine(to: CGPoint(x: c.x + e, y: c.y - e)); $0.addLine(to: CGPoint(x: c.x, y: c.y - e)) },
-                               with: .color(Ink.onSky), lineWidth: 1.8)
+                let x = c.x + side * e
+                var corner = Path()
+                corner.move(to: CGPoint(x: x, y: c.y))
+                corner.addLine(to: CGPoint(x: x, y: c.y - e))
+                corner.addLine(to: CGPoint(x: c.x, y: c.y - e))
+                context.stroke(corner, with: .color(Ink.skyMute), lineWidth: 1.5)
             }
         }
 
         if let kind, radius > 120, kind != .conjunction {
             // Innerhalb des innersten Rings liegen keine Tage: Hier steht der Winkel direkt an der Zeichnung.
-            let at = DomeLayout.point(c, r * 0.2, 90 - kind.rawValue / 2)
+            let turn = kind.rawValue / 2
+            let at = DomeLayout.point(c, r * 0.2, side > 0 ? 90 - turn : 90 + turn)
             context.draw(FitText.line("\(Int(kind.rawValue))°", in: context, size: 13, width: r * 0.2, color: Ink.onSky), at: at)
         }
 
@@ -131,8 +149,10 @@ struct MonthDisc: View {
         }
         // Zuerst die übrigen Tage, darüber die gezählten mit dunklem Rand.
         for i in dots.indices where !dots[i].isCounted {
-            let size = CGFloat(2 + dots[i].mood * 0.9) * s * (radius > 120 ? 1 : 0.8)
-            context.fill(circle(layout.points[i], size), with: .color(hasCounted ? Ink.skyMute.opacity(0.7) : Ink.onSky))
+            // Neben einem Fund treten die übrigen Tage zurück: klein, gleich groß und leise.
+            let own: CGFloat = hasCounted ? 3 : CGFloat(2 + dots[i].mood * 0.9)
+            let size = own * s * (radius > 120 ? 1 : 0.8)
+            context.fill(circle(layout.points[i], size), with: .color(hasCounted ? Ink.skyMute.opacity(0.38) : Ink.onSky))
         }
         for i in dots.indices where dots[i].isCounted {
             context.fill(circle(layout.points[i], layout.countedRadius + 2.5), with: .color(Ink.sky))

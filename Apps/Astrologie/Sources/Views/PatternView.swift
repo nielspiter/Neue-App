@@ -38,28 +38,36 @@ struct PatternView: View {
         let natal = parts?.natal ?? .sun
         return VStack(alignment: .leading, spacing: 0) {
             Headline(text: PatternText.headline(finding)).padding(.horizontal, Ink.gutter).padding(.top, 14)
-            MonthDisc(dots: Self.dots(report, finding: finding, birth: birth), natal: natal, kind: parts?.kind, radius: 162, spoken: PatternText.white(finding))
+            MonthDisc(dots: Self.dots(report, finding: finding, birth: birth), natal: natal, kind: parts?.kind, radius: 156, spoken: PatternText.white(finding))
                 .padding(.top, 12)
-            Text(PatternText.white(finding))
-                .font(InkFont.text(15, weight: .medium)).foregroundStyle(Ink.ink)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
+            versus(finding)
                 .padding(.horizontal, Ink.gutter)
-                .padding(.top, 12)
+                .padding(.top, 8)
             VStack(alignment: .leading, spacing: 10) {
-                Text(PatternText.moods(finding)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
+                Text(PatternText.moods(finding)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
                 Text(PatternText.checked(report)).font(InkFont.small()).foregroundStyle(Ink.mute)
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Ink.gutter)
-            .padding(.top, 16)
+            .padding(.top, 2)
             others(report)
             Text(T("pattern.next", report.nextCheck)).font(InkFont.small()).foregroundStyle(Ink.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Ink.gutter)
                 .padding(.top, 12)
         }
+    }
+
+    /// „1,5 gegen 3,8“ groß direkt unter der Scheibe; der Satz darunter sagt, was die Zahlen heißen.
+    private func versus(_ finding: PatternReport.Finding) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(finding.moodWith.oneDecimal).font(InkFont.title(36)).foregroundStyle(Ink.ink)
+            Text(T("pattern.versus")).font(InkFont.text(17)).foregroundStyle(Ink.mute)
+            Text(finding.moodWithout.oneDecimal).font(InkFont.title(36)).foregroundStyle(Ink.mute)
+        }
+        .monospacedDigit()
+        .lineLimit(1)
+        .accessibilityHidden(true)
     }
 
     /// Weitere Funde: Antippen zeigt sie auf derselben Scheibe.
