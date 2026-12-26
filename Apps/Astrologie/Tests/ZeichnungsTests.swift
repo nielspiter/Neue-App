@@ -75,6 +75,19 @@ final class ZeichnungsTests: XCTestCase {
         }
     }
 
+    /// „Neptun“ steht am Abend der Bildschirmfotos gerade unter seinem Punkt, nicht unter Saturn.
+    func testNeptunesNameHangsBelowNeptune() throws {
+        let (layout, sights) = panorama(evening, vienna)
+        let boxes = Dictionary(uniqueKeysWithValues: layout.rows.map { ($0.body, CGSize(width: 56, height: 18)) })
+        let labels = layout.labels(boxes) { sights[$0]?.isNaked == true }
+        let row = try XCTUnwrap(layout.rows.first { $0.body == .neptune })
+        let label = try XCTUnwrap(labels[.neptune])
+        let spot = layout.spot(row)
+        XCTAssertEqual(label.midX, spot.x, accuracy: 0.5)
+        XCTAssertGreaterThan(label.minY, spot.y)
+        XCTAssertNil(layout.leader(row, to: label))
+    }
+
     func testNamesNeverCoverEachOther() {
         let box = CGSize(width: 64, height: 19)
         for hour in stride(from: 0, to: 24 * 40, by: 5) {

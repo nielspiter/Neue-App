@@ -148,11 +148,14 @@ struct PanoramaLayout {
             let side = r + 8 + box.width / 2, stack = r + 4 + box.height / 2
             var offsets: [CGSize] = [CGSize(width: side, height: 0), CGSize(width: -side, height: 0), CGSize(width: 0, height: stack), CGSize(width: 0, height: -stack)]
             if row.body == .moon { offsets.swapAt(0, 2) }
-            offsets += [CGSize(width: side, height: 12), CGSize(width: side, height: -12), CGSize(width: -side, height: 12), CGSize(width: -side, height: -12)]
+            let slanted = [CGSize(width: side, height: 12), CGSize(width: side, height: -12), CGSize(width: -side, height: 12), CGSize(width: -side, height: -12)]
             // Am rechten Rand stehen die Gradzahlen: Erst wenn links davon nichts frei ist, darf ein Name bis an den Seitenrand.
+            // Schräg versetzt erst ganz zuletzt, dort liest man ihn leicht zum Nachbarn.
             var tries: [(offset: CGSize, right: CGFloat)] = []
-            for right in [size.width - 60, size.width - Ink.gutter] {
-                for offset in offsets { tries.append((offset: offset, right: right)) }
+            for group in [offsets, slanted] {
+                for right in [size.width - 60, size.width - Ink.gutter] {
+                    for offset in group { tries.append((offset: offset, right: right)) }
+                }
             }
             for (offset, right) in tries {
                 let rect = CGRect(x: p.x + offset.width - box.width / 2, y: p.y + offset.height - box.height / 2, width: box.width, height: box.height)
@@ -165,6 +168,17 @@ struct PanoramaLayout {
             }
         }
         return out
+    }
+
+    /// Kurze Linie vom Körper zu einem schräg versetzten Namen; gerade daneben, darüber oder darunter braucht er keine.
+    func leader(_ row: SkyRow, to label: CGRect) -> (from: CGPoint, to: CGPoint)? {
+        let p = spot(row)
+        guard abs(label.midX - p.x) > 1, abs(label.midY - p.y) > 1 else { return nil }
+        let isRight = label.midX > p.x
+        let edge = Self.radius(row.body) + 1
+        let from = CGPoint(x: isRight ? p.x + edge : p.x - edge, y: p.y)
+        let to = CGPoint(x: isRight ? label.minX - 1 : label.maxX + 1, y: (p.y + label.midY) / 2)
+        return (from: from, to: to)
     }
 }
 
@@ -248,6 +262,13 @@ struct SkyPanorama: View {
         }
         for (body, rect) in labels {
             if let name = names[body] { context.draw(name, at: CGPoint(x: rect.midX, y: rect.midY)) }
+        }
+        for row in layout.rows {
+            guard let label = labels[row.body], let line = layout.leader(row, to: label) else { continue }
+            var path = Path()
+            path.move(to: line.from)
+            path.addLine(to: line.to)
+            context.stroke(path, with: .color(Ink.skyMute), lineWidth: 1)
         }
     }
 
