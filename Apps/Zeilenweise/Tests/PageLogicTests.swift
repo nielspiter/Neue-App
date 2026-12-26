@@ -611,6 +611,32 @@ final class ReadingViewTests: XCTestCase {
         XCTAssertEqual(parts.foreign[170 * width + 171], 1)
     }
 
+    /// Ein Tintenpunkt weit neben der Schrift gehört nicht zur Zeile, der Punkt am Satzende schon.
+    func testLoneDotIsNotPartOfTheLine() {
+        let width = 400, height = 180
+        var mask = [UInt8](repeating: 0, count: width * height)
+        func fill(_ xs: Range<Int>, _ ys: Range<Int>) { for y in ys { for x in xs { mask[y * width + x] = 1 } } }
+        fill(40..<200, 80..<100)
+        fill(215..<221, 94..<100)
+        fill(300..<306, 88..<94)
+        let parts = LineInk.split(mask, width: width, height: height, upper: 60, lower: 120, size: 60)
+        XCTAssertEqual(parts.own[96 * width + 217], 1, "Satzpunkt")
+        XCTAssertEqual(parts.own[90 * width + 302], 0, "Tintenpunkt")
+        XCTAssertEqual(parts.foreign[90 * width + 302], 1)
+    }
+
+    /// Fehlt nach dem Freistellen ein Teil der Schrift, steht dort das Foto.
+    func testMissingInkShowsThePhoto() {
+        let width = 160, height = 10
+        var keep = [UInt8](repeating: 0, count: width * height)
+        for y in 2..<8 { for x in 0..<width { keep[y * width + x] = 255 } }
+        XCTAssertTrue(InkMask.isVisible(keep, keep: keep, width: width))
+        XCTAssertFalse(InkMask.isVisible([UInt8](repeating: 0, count: width * height), keep: keep, width: width))
+        var partly = keep
+        for y in 0..<height { for x in 60..<120 { partly[y * width + x] = 40 } }
+        XCTAssertFalse(InkMask.isVisible(partly, keep: keep, width: width))
+    }
+
     func testEverySampleLineIsCutAlongItsInk() throws {
         for id in Samples.ids {
             let photo = try XCTUnwrap(Samples.image(id)?.cgImage)

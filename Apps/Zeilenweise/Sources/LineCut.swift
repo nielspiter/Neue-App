@@ -30,9 +30,17 @@ struct LineCut: @unchecked Sendable {
     static let halves: [ClosedRange<CGFloat>] = [0...0.53, 0.47...1]
 
     /// Die groß gezeigte Zeile in Stufen untereinander (Anteile der Breite): eine lange zwischen zwei Wörtern geteilt, eine kurze ganz.
-    var steps: [ClosedRange<CGFloat>] {
-        guard columns.contains(where: { $0 != nil }), inkStart < inkEnd else { return Self.halves }
-        let from = max(0, inkStart - 0.01), to = min(1, inkEnd + 0.01)
+    var steps: [ClosedRange<CGFloat>] { steps(in: nil) }
+
+    /// Dasselbe nur für den Teil `span` der Breite.
+    func steps(in span: ClosedRange<CGFloat>?) -> [ClosedRange<CGFloat>] {
+        guard columns.contains(where: { $0 != nil }), inkStart < inkEnd else { return span.map { [$0] } ?? Self.halves }
+        var from = max(0, inkStart - 0.01), to = min(1, inkEnd + 0.01)
+        if let span {
+            let part = written(in: span)
+            from = part.lowerBound
+            to = part.upperBound
+        }
         guard to - from > 0.6 else { return [from...to] }
         if let split = gap(near: (from + to) / 2, within: 0.15 * (to - from)) { return [from...split, split...to] }
         let middle = (from + to) / 2
@@ -60,6 +68,33 @@ struct LineCut: @unchecked Sendable {
         guard columns.contains(where: { $0 != nil }), inkEnd - inkStart >= 0.6 else { return (nil, 1) }
         let from = max(0, inkStart - 0.005), to = min(1, inkEnd + 0.005)
         return (from...to, min(1.2, 1 / (to - from)))
+    }
+
+    /// Teil der Breite, den die Zeile in einem Block aus mehreren zeigt: von der ersten bis zur letzten Tinte in `span`, ohne `span` in der
+    /// ganzen Zeile. Alle Zeilen des Blocks beginnen so am selben Rand. `nil`: die ganze Breite (Datum oder Gruß weit rechts).
+    func row(in span: ClosedRange<CGFloat>?) -> ClosedRange<CGFloat>? {
+        guard columns.contains(where: { $0 != nil }) else { return span }
+        if let span { return written(in: span) }
+        guard inkStart < inkEnd, inkStart < 0.3 else { return nil }
+        return max(0, inkStart - 0.005)...min(1, inkEnd + 0.005)
+    }
+
+    /// Von der ersten bis zur letzten Tinte zwischen zwei Stellen der Breite, mit etwas Rand; ohne Tinte alles dazwischen.
+    private func written(in wanted: ClosedRange<CGFloat>) -> ClosedRange<CGFloat> {
+        // Geteilt wird in der Lücke zwischen zwei Wörtern, nie durch einen Strich.
+        let left = wanted.lowerBound > 0 ? gap(near: wanted.lowerBound, within: 0.03) : nil
+        let right = wanted.upperBound < 1 ? gap(near: wanted.upperBound, within: 0.03) : nil
+        let start = left ?? wanted.lowerBound, end = right ?? wanted.upperBound
+        let span = start < end ? start...end : wanted
+        let count = CGFloat(columns.count)
+        let inked = columns.indices.filter { index in
+            let place = (CGFloat(index) + 0.5) / count
+            return columns[index] != nil && span.contains(place)
+        }
+        guard let first = written(inked), let last = written(inked.reversed()), first < last else { return span }
+        let from = max(span.lowerBound, CGFloat(first) / count - 0.005)
+        let to = min(span.upperBound, CGFloat(last + 1) / count + 0.005)
+        return from < to ? from...to : span
     }
 
     /// Mitte der breitesten Lücke ohne Tinte; näher an der Mitte geht vor.
@@ -221,6 +256,10 @@ final class PageStrips {
     private var finished: Set<String> = []
     func isInkFinished(_ line: ReadLine) -> Bool { finished.contains(line.id) }
 
+    /// Zeilen, deren Tinte auf sich warten lässt: Bis sie da ist, steht dort das Foto, nie ein leerer Platz.
+    private var slow: Set<String> = []
+    func isWaiting(_ line: ReadLine) -> Bool { !finished.contains(line.id) && !slow.contains(line.id) }
+
     func aspect(of line: ReadLine, in text: PageText) -> CGFloat {
         if let cut = cuts[line.id] { return cut.aspect }
         let place = text.position(line)
@@ -270,6 +309,11 @@ final class PageStrips {
             var known: LineCut?
             if let old = positions[line.id], old == place { known = cuts[line.id] }
             let ready = known
+            let clock = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(500))
+                if !Task.isCancelled { self?.slow.insert(line.id) }
+            }
+            defer { clock.cancel() }
             let made = await Task.detached(priority: .userInitiated) { () -> (words: InkLine?, clean: InkLine?) in
                 // Wörter sucht der einfache Streifen; gezeigt wird die Tinte ohne Papier, Flecken und Reste der Nachbarzeilen.
                 let found = InkMask.make(from: strip, text: words)
@@ -379,6 +423,13 @@ enum CutStore {
         guard let word = Passage.words(before: spot, in: source.page.reading.lines), let found = await Self.ink(source, spot.line),
               word > 0, word < found.words.count, found.width > 0 else { return nil }
         return (found.words[word - 1].end + found.words[word].start) / 2 / found.width
+    }
+
+    /// Wo ein sehr langer Satz mitten in der Zeile geteilt ist (Anteil der Breite); `nil`, wenn die Abschrift dort anders zählt.
+    static func place(of cut: SentenceBlock.WordCut, in source: PageSource) async -> CGFloat? {
+        guard Words.tokens(cut.line.original).count == cut.count, let found = await Self.ink(source, cut.line), found.width > 0 else { return nil }
+        guard cut.words > 0, cut.words < found.words.count else { return nil }
+        return (found.words[cut.words - 1].end + found.words[cut.words].start) / 2 / found.width
     }
 
     /// Freigestellte Tinte der ganzen Zeile oder nur der Wörter `slots`; `nil`, wenn sie sich nicht sauber abhebt.

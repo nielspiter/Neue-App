@@ -369,8 +369,12 @@ struct ReadingView: View {
         let start = document.flatMap { SavedDocument.current(in: reading.lines, page: $0.lastPage, line: $0.lastLine) }
         if let shot = ScreenshotSupport.translation, languages.contains(shot) { show(.translation(shot)) }
         // Zuerst die Zeilen, die gleich zu sehen sind, dann der Rest.
-        let first = reading.lines.firstIndex { $0.id == start?.id } ?? 0
-        let order = Array(reading.lines[first...]) + Array(reading.lines[..<first])
+        // Satzweise beginnt der Block oft eine Zeile früher; auch sie gehört an den Anfang.
+        var opening = start
+        if let start, shown != .original, let block = blocks.first(where: { $0.contains(start.id) }) { opening = block.lines.first }
+        let first = reading.lines.firstIndex { $0.id == opening?.id } ?? 0
+        let before = Array(reading.lines[..<first].reversed())
+        let order = Array(reading.lines[first...]) + before
         let text = page
         let prepared = Task { @MainActor in
             // Zeile für Zeile, damit die ersten sofort dastehen.
@@ -548,7 +552,7 @@ struct ReadingView: View {
     /// Die Tinte dieser Zeile ist noch nicht gerechnet.
     private func isWaiting(_ line: ReadLine) -> Bool {
         guard !page.edits.showsPhoto else { return false }
-        return !(strips?.isInkFinished(line) ?? false)
+        return strips?.isWaiting(line) ?? true
     }
 
     /// Markierte Wörter der heutigen Schreibweise im Text des Satzes. In einer Übersetzung lassen sie sich nicht zuordnen.
@@ -573,7 +577,7 @@ struct ReadingView: View {
     private func sentence(_ block: SentenceBlock, isActive: Bool) -> some View {
         let now = block.lines.map { page.line($0, language: shown.language ?? page.baseLanguage) }
         let isStale = shown.language != nil && now.contains(where: \.translationIsStale)
-        return SentenceRow(block: block, source: pageSource, strips: strips, large: isActive ? active : nil,
+        return SentenceRow(block: block, source: pageSource, strips: strips, large: isActive ? active : nil, isModern: shown == .modern,
                            marks: marks(in: block), isStale: isStale, isEdited: now.contains(where: \.isEdited),
                            spots: Dictionary(block.lines.map { ($0.id, spots($0)) }, uniquingKeysWith: { one, _ in one }),
                            onSelect: { select($0, block: block.id) }, onWord: { open($0, in: $1) }, onEdit: { edit($0) })
@@ -933,6 +937,8 @@ struct SentenceRow: View {
     let strips: PageStrips?
     /// Groß gezeigte Zeile, wenn sie in diesem Block steht.
     let large: String?
+    /// Heutige Schreibweise; nur dort stehen die Wörter in derselben Reihenfolge wie im Original.
+    let isModern: Bool
     let marks: [LineMark]
     let isStale: Bool
     let isEdited: Bool
@@ -940,9 +946,11 @@ struct SentenceRow: View {
     let onSelect: (ReadLine) -> Void
     let onWord: (UncertainWord, ReadLine) -> Void
     let onEdit: (ReadLine) -> Void
-    /// Satzenden in der ersten und letzten Zeile (Anteil der Breite).
+    /// Wo der Text in der ersten Zeile beginnt und in der letzten endet (Anteil der Breite).
     @State private var start: CGFloat?
     @State private var end: CGFloat?
+    /// Die beiden Stellen sind gesucht, ob gefunden oder nicht.
+    @State private var isPlaced = false
 
     private var isActive: Bool { large != nil }
     private var page: PageText { source.page }
@@ -979,7 +987,7 @@ struct SentenceRow: View {
     @ViewBuilder private var picture: some View {
         if isActive || !page.edits.showsPhoto {
             VStack(spacing: 0) {
-                ForEach(block.lines) { line in strip(line) }
+                ForEach(shownLines) { line in strip(line) }
             }
             .task(id: block) { await findEnds() }
         } else {
@@ -990,29 +998,41 @@ struct SentenceRow: View {
 
     private func strip(_ line: ReadLine) -> some View {
         let showsPhoto = page.edits.showsPhoto
-        let isWaiting = !showsPhoto && !(strips?.isInkFinished(line) ?? false)
+        let isWaiting = !showsPhoto && (strips?.isWaiting(line) ?? true)
         return LineStrip(cut: strips?.cut(of: line), aspect: strips?.aspect(of: line, in: page) ?? 14, ink: showsPhoto ? nil : strips?.ink(of: line),
-                  isWaiting: isWaiting, isActive: line.id == large, dims: dims(line), spots: spots[line.id] ?? [], onSpot: { onWord($0, line) })
+                  isWaiting: isWaiting, isActive: line.id == large, span: span(line), isInBlock: block.lines.count > 1,
+                  spots: spots[line.id] ?? [], onSpot: { onWord($0, line) })
             .contentShape(Rectangle())
             .onTapGesture { onSelect(line) }
             .onLongPressGesture(minimumDuration: 0.45) { onEdit(line) }
     }
 
-    /// Was in der ersten und letzten Zeile zum Nachbarsatz gehört, tritt zurück.
-    private func dims(_ line: ReadLine) -> [CGRect] {
-        var out: [CGRect] = []
-        if let start, let spot = block.start, spot.line.id == line.id { out.append(CGRect(x: 0, y: 0, width: start, height: 1)) }
-        if let end, let spot = block.end, spot.line.id == line.id { out.append(CGRect(x: end, y: 0, width: 1 - end, height: 1)) }
-        return out
+    /// Zeilen über dem Text. Teilt ein sehr langer Satz eine Zeile und lässt sich die Stelle im Original nicht bestimmen (Übersetzung),
+    /// steht sie nur im Block darüber.
+    private var shownLines: [ReadLine] {
+        guard block.repeatsLine, block.start == nil, start == nil, isPlaced || !isModern else { return block.lines }
+        return Array(block.lines.dropFirst())
+    }
+
+    /// Der Teil der ersten und letzten Zeile, der zum Text darunter gehört; `nil`: die ganze Zeile. Der Rest steht im Block daneben.
+    private func span(_ line: ReadLine) -> ClosedRange<CGFloat>? {
+        var from: CGFloat = 0, to: CGFloat = 1
+        if line.id == block.lines.first?.id { from = start ?? block.start.flatMap { CutStore.measured($0, in: source) } ?? 0 }
+        if line.id == block.lines.last?.id { to = end ?? block.end.flatMap { CutStore.measured($0, in: source) } ?? 1 }
+        guard from > 0 || to < 1, from < to else { return nil }
+        return from...to
     }
 
     private func findEnds() async {
         var from: CGFloat?, to: CGFloat?
         if let spot = block.start { from = await CutStore.place(of: spot, in: source) }
         if let spot = block.end { to = await CutStore.place(of: spot, in: source) }
+        if isModern, let cut = block.startCut { from = await CutStore.place(of: cut, in: source) }
+        if isModern, let cut = block.endCut { to = await CutStore.place(of: cut, in: source) }
         guard !Task.isCancelled else { return }
         start = from
         end = to
+        isPlaced = true
     }
 
     /// Unsichere und schon entschiedene Wörter; beide bleiben erreichbar.

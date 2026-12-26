@@ -196,8 +196,36 @@ enum LineInk {
         for shape in tops where touches(foreign, shape, reach: reach, width: width) {
             for place in shape.pixels { own[place] = 0; foreign[place] = 1 }
         }
+        dropLoneDots(&own, &foreign, width: width, height: height, size: size)
         addSmall(specks, to: &own, width: width, upper: upper, lower: lower, core: core, size: size)
         return (own, foreign)
+    }
+
+    /// Ein kleiner Fleck, neben dem weit und breit keine Schrift dieser Zeile steht (Tintenpunkt am Seitenrand), gehört nicht zu ihr.
+    private static func dropLoneDots(_ own: inout [UInt8], _ foreign: inout [UInt8], width: Int, height: Int, size: Double) {
+        guard width > 0 else { return }
+        let reach = Int(0.9 * size)
+        let limit = Int(0.3 * size)
+        var isInked = [Bool](repeating: false, count: width)
+        for place in own.indices where own[place] == 1 { isInked[place % width] = true }
+        // Zusammenhängende Spalten mit Tinte: von … bis, beide eingeschlossen.
+        var runs: [(from: Int, to: Int)] = []
+        for x in 0..<width where isInked[x] {
+            if let last = runs.last, last.to == x - 1 { runs[runs.count - 1].to = x } else { runs.append((from: x, to: x)) }
+        }
+        guard runs.count > 1 else { return }
+        for index in runs.indices {
+            let run = runs[index]
+            guard run.to - run.from < limit else { continue }
+            if index > 0, run.from - runs[index - 1].to <= reach { continue }
+            if index + 1 < runs.count, runs[index + 1].from - run.to <= reach { continue }
+            var places: [Int] = []
+            for y in 0..<height {
+                for x in run.from...run.to where own[y * width + x] == 1 { places.append(y * width + x) }
+            }
+            guard let first = places.first, let last = places.last, last / width - first / width < limit else { continue }
+            for place in places { own[place] = 0; foreign[place] = 1 }
+        }
     }
 
     private static func isPageEdge(_ shape: Shape, width: Int) -> Bool {

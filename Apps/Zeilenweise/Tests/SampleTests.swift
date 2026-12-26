@@ -250,6 +250,46 @@ final class SampleTests: XCTestCase {
         XCTAssertEqual(marked, ["Heister"])
     }
 
+    /// Teilen sich zwei Blöcke eine Briefzeile, zeigt jeder nur seine Wörter.
+    func testSharedLineIsDividedBetweenItsBlocks() async throws {
+        let letter = try source("wilhelm")
+        let page = letter.page
+        let all = Passage.blocks(of: page.reading.lines, translation: { page.modern($0) }, source: { page.modern($0) })
+        for (one, next) in zip(all, all.dropFirst()) where next.repeatsLine {
+            XCTAssertEqual(one.lines.last?.id, next.lines.first?.id)
+            XCTAssertEqual(one.end, next.start)
+            XCTAssertEqual(one.endCut, next.startCut)
+            XCTAssertTrue(next.start != nil || next.startCut != nil, next.text)
+        }
+        // „… nachkommst,“ | „ich auf keinen Fall …“
+        let cut = try XCTUnwrap(all.compactMap(\.startCut).first)
+        XCTAssertEqual([cut.line.line, cut.words, cut.count], [4, 5, 8])
+        let place = await CutStore.place(of: cut, in: letter)
+        XCTAssertEqual(try XCTUnwrap(place), 0.65, accuracy: 0.04)
+    }
+
+    /// Die Zeilen eines Blocks beginnen am selben Rand; ein Teil der Zeile beginnt bei seinem ersten Wort.
+    func testRowsOfABlockStartAtTheirInk() throws {
+        var cut = LineCut(image: UIImage(), paper: .white)
+        var columns = [ClosedRange<Double>?](repeating: nil, count: 1000)
+        for i in Array(50..<440) + Array(480..<950) { columns[i] = 0.2...0.8 }
+        cut.columns = columns
+        let whole = try XCTUnwrap(cut.row(in: nil)), part = try XCTUnwrap(cut.row(in: 0.45...1))
+        XCTAssertEqual(whole.lowerBound, 0.045, accuracy: 0.001)
+        XCTAssertEqual(whole.upperBound, 0.955, accuracy: 0.001)
+        XCTAssertEqual(part.lowerBound, 0.475, accuracy: 0.001)
+        XCTAssertEqual(part.upperBound, 0.955, accuracy: 0.001)
+        XCTAssertEqual(cut.steps(in: 0.45...1), [part])
+    }
+
+    /// Im Wort-Detail stehen beide Nachbarwörter ganz da, wenn sie passen.
+    func testNeighbourWordsAreNotCutOff() {
+        let near: WordBand.Near = (from: 0.04, to: 0.48, start: 0, end: 0.49)
+        let shift = WordBand.shift(word: (from: 0.11, to: 0.31), near: near, full: 800, width: 402)
+        XCTAssertGreaterThanOrEqual(near.from * 800 + shift, StyleMetrics.margin - 0.01)
+        XCTAssertLessThanOrEqual(near.to * 800 + shift, 402 - StyleMetrics.margin + 0.01)
+    }
+
     /// Jede Stufe reicht möglichst weit nach rechts, ohne über den Rand zu gehen.
     func testStepsFillTheWidth() {
         let zooms = LineCut.zooms(of: [0.1...0.5, 0.5...1])

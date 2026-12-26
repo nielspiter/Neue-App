@@ -53,7 +53,8 @@ enum InkMask {
         let width = max(8, Int(Double(cg.width) * scale)), height = max(8, Int(Double(cg.height) * scale))
         let keep = cut.own.scaled(width: width, height: height)
         guard keep.count == width * height, var gray = grayscale(cg, width: width, height: height),
-              var mask = alpha(&gray, width: width, height: height, keep: keep) else { return nil }
+              var mask = alpha(&gray, width: width, height: height, keep: keep),
+              isVisible(mask, keep: keep, width: width) else { return nil }
         if let part {
             let from = part.lowerBound * Double(width), to = part.upperBound * Double(width)
             guard let word = InkWordCut.make(mask, width: width, height: height, from: from, to: to) else { return nil }
@@ -63,6 +64,29 @@ enum InkMask {
         }
         guard let image = template(mask, width: width, height: height) else { return nil }
         return InkLine(image: image, width: CGFloat(width), height: CGFloat(height), words: [])
+    }
+
+    /// Ist nach dem Freistellen überall noch Tinte zu sehen, wo Schrift liegt (`keep`)? Geprüft wird jedes Achtel der Breite. Fehlt ein
+    /// Teil der Wörter, zeigt die App das Foto der Zeile.
+    static func isVisible(_ mask: [UInt8], keep: [UInt8], width: Int) -> Bool {
+        guard width >= 8, !mask.isEmpty, mask.count == keep.count else { return false }
+        var isWritten = [Bool](repeating: false, count: width)
+        var isShown = isWritten
+        for i in mask.indices where keep[i] > 127 {
+            isWritten[i % width] = true
+            if mask[i] > 127 { isShown[i % width] = true }
+        }
+        let part = width / 8
+        var hasWriting = false
+        for index in 0..<8 {
+            let columns = (index * part)..<((index + 1) * part)
+            let written = columns.filter { isWritten[$0] }
+            guard written.count * 4 >= part else { continue }
+            hasWriting = true
+            let shown = written.filter { isShown[$0] }
+            if shown.count * 5 < written.count * 2 { return false }
+        }
+        return hasWriting || isShown.contains(true)
     }
 
     /// Breite der freigestellten Zeile in Bildpunkten.

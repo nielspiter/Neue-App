@@ -108,7 +108,8 @@ struct PaperBand: View {
             ForEach(covered.indices, id: \.self) { index in eraser(covered[index], strength: 1) }
             if ink == nil { rim }
         }
-        .frame(width: stripWidth, height: height)
+        // Die Schleier reichen über das Bild hinaus: oben links anlegen, sonst rutscht alles nach oben.
+        .frame(width: stripWidth, height: height, alignment: .topLeading)
     }
 
     /// Am Rand reicht der Schleier über das Bild hinaus, damit dort nichts stehen bleibt.
@@ -181,23 +182,32 @@ struct LineStrip: View {
     let ink: InkLine?
     let isWaiting: Bool
     let isActive: Bool
-    var dims: [CGRect] = []
+    /// Nur dieser Teil der Breite gehört zum Text darunter; der Rest steht im Block daneben.
+    var span: ClosedRange<CGFloat>? = nil
+    /// Steht mit anderen Zeilen in einem Block: alle im selben Maßstab und am selben Rand.
+    var isInBlock = false
     let spots: [BandSpot]
     let onSpot: (UncertainWord) -> Void
 
     var body: some View {
         if isActive {
-            let steps = cut?.steps ?? LineCut.halves
+            let steps = cut?.steps(in: span) ?? span.map { [$0] } ?? LineCut.halves
             let zooms = LineCut.zooms(of: steps)
             VStack(spacing: 0) {
                 ForEach(steps.indices, id: \.self) { index in
-                    PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, dims: dims, zoom: zooms[index], part: steps[index], spots: spots, onSpot: onSpot)
+                    PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, zoom: zooms[index], part: steps[index], spots: spots, onSpot: onSpot)
                 }
             }
         } else {
-            let full = cut?.full ?? (part: nil, zoom: 1)
-            PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, dims: dims, zoom: full.zoom, part: full.part, spots: spots, onSpot: onSpot)
+            let shown = row
+            PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, zoom: shown.zoom, part: shown.part, spots: spots, onSpot: onSpot)
         }
+    }
+
+    private var row: (part: ClosedRange<CGFloat>?, zoom: CGFloat) {
+        guard let cut else { return (span, 1) }
+        if isInBlock || span != nil { return (cut.row(in: span), 1) }
+        return cut.full
     }
 }
 
@@ -491,13 +501,22 @@ struct WordBand: View {
     private func band(_ cut: LineCut, _ word: (from: CGFloat, to: CGFloat, left: CGFloat, right: CGFloat)) -> some View {
         let width = StyleMetrics.screenWidth, size = cut.image.size
         let share = max(1, (word.to - word.from) * size.width)
-        let scale = min(Self.maxHeight / max(1, size.height), Self.maxShare * width / share)
+        let usual = min(Self.maxHeight / max(1, size.height), Self.maxShare * width / share)
+        let near = neighbours(word)
+        // Etwas kleiner, wenn dafür beide Nachbarwörter ganz hinpassen.
+        let both = StyleMetrics.contentWidth / max(1, (near.to - near.from) * size.width)
+        let scale = both < usual && both >= 0.75 * usual ? both : usual
         let full = size.width * scale, high = size.height * scale
         let height = max(40, high + Self.foot)
-        let shift = width / 2 - (word.from + word.to) / 2 * full
+        let shift = Self.shift(word: (word.from, word.to), near: near, full: full, width: width)
         let left = word.left * full + shift, right = word.right * full + shift
+        // Nur ganze Wörter: Was am Rand angeschnitten wäre, steht nicht da.
+        let margin = StyleMetrics.margin - 1
+        let from = near.from * full + shift >= margin ? near.start * full + shift : left
+        let to = near.to * full + shift <= width - margin ? near.end * full + shift : right
         return ZStack(alignment: .topLeading) {
             writing(cut).frame(width: full, height: high).offset(x: shift)
+                .mask(alignment: .topLeading) { SoftEdge(side: 6, edge: 0).frame(width: max(1, to - from), height: high).offset(x: from) }
             // Die Nachbarwörter treten zurück.
             Ink.desk.opacity(0.65).frame(width: max(0, left), height: height)
             Ink.desk.opacity(0.65).frame(width: max(0, width - right), height: height).offset(x: right)
@@ -507,6 +526,36 @@ struct WordBand: View {
         }
         .frame(width: width, height: height, alignment: .topLeading)
         .clipped()
+    }
+
+    /// Das Wort davor und danach: von wo bis wo sie reichen (`from`, `to`) und wo das übernächste beginnt (`start`, `end`), als Anteil der
+    /// Breite. Ohne Nachbarn die Grenzen des Worts selbst.
+    typealias Near = (from: CGFloat, to: CGFloat, start: CGFloat, end: CGFloat)
+
+    private func neighbours(_ word: (from: CGFloat, to: CGFloat, left: CGFloat, right: CGFloat)) -> Near {
+        var near: Near = (word.from, word.to, word.left, word.right)
+        guard let ink, let slots, !slots.isEmpty, slots.upperBound <= ink.words.count, ink.width > 0 else { return near }
+        let words = ink.words
+        let before = slots.lowerBound - 1, after = slots.upperBound
+        if before >= 0 {
+            near.from = words[before].start / ink.width
+            near.start = before > 0 ? (words[before - 1].end + words[before].start) / 2 / ink.width : 0
+        }
+        if after < words.count {
+            near.to = words[after].end / ink.width
+            near.end = after + 1 < words.count ? (words[after].end + words[after + 1].start) / 2 / ink.width : 1
+        }
+        return near
+    }
+
+    /// Verschiebung der Zeile: das Wort in der Mitte; passen beide Nachbarn ganz hin, rückt es dafür etwas zur Seite.
+    static func shift(word: (from: CGFloat, to: CGFloat), near: Near, full: CGFloat, width: CGFloat) -> CGFloat {
+        let middle = width / 2 - (word.from + word.to) / 2 * full
+        let margin = StyleMetrics.margin
+        guard (near.to - near.from) * full <= width - 2 * margin + 1 else { return middle }
+        let least = margin - near.from * full
+        let most = width - margin - near.to * full
+        return max(least, min(most, middle))
     }
 
     @ViewBuilder private func writing(_ cut: LineCut) -> some View {

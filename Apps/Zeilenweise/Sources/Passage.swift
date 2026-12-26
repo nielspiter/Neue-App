@@ -188,6 +188,15 @@ struct Passage: Equatable {
             return lines[row].lowerBound - part.lowerBound + (isWhole ? 0 : 2)
         }
 
+        /// Eine Stelle mitten in einer Zeile als Anzahl der Wörter davor; `nil` am Rand der Zeile.
+        func cut(_ row: Int, at place: Int, line: ReadLine) -> SentenceBlock.WordCut? {
+            let own = lines[row]
+            guard place > own.lowerBound, place < own.upperBound else { return nil }
+            let words = Words.tokens(String(letters[own.lowerBound..<place])).count
+            let count = Words.tokens(String(letters[own])).count
+            return words > 0 && words < count ? SentenceBlock.WordCut(line: line, words: words, count: count) : nil
+        }
+
         /// Textstück zum Zeigen; „…“ dort, wo mitten im Satz begonnen oder aufgehört wird.
         func text(_ part: Range<Int>) -> String {
             var out = String(letters[part]).trimmingCharacters(in: .whitespaces)
@@ -216,6 +225,19 @@ struct SentenceBlock: Identifiable, Equatable {
     /// wenn sie schon vor dem Block beginnt). So lassen sich einzelne Wörter markieren.
     var raw = ""
     var starts: [String: Int] = [:]
+    /// Beginnt oder endet der Block mitten in einem sehr langen Satz: hinter welchem Wort der Zeile.
+    var startCut: WordCut? = nil
+    var endCut: WordCut? = nil
+
+    struct WordCut: Equatable {
+        let line: ReadLine
+        /// So viele Wörter der gezeigten Zeile stehen davor, und so viele hat sie.
+        let words: Int
+        let count: Int
+    }
+
+    /// Die erste Zeile steht schon im Block darüber.
+    var repeatsLine: Bool { lines.count > 1 && anchor?.id != lines.first?.id }
 
     /// So hoch wird ein Block höchstens; längere Sätze gehen im nächsten weiter.
     static let maxLines = 4
@@ -270,6 +292,8 @@ extension Passage {
                 for row in rows { starts[own[row].id] = flow.start(of: row, in: part) }
                 add(flow.plain(part), Array(own[rows]), starts: starts, start: spot(own[first], flow.innerEnds(of: first), before: part.lowerBound),
                     end: spot(own[last], flow.innerEnds(of: last), at: part.upperBound))
+                if out[out.count - 1].start == nil { out[out.count - 1].startCut = flow.cut(first, at: part.lowerBound, line: own[first]) }
+                if out[out.count - 1].end == nil { out[out.count - 1].endCut = flow.cut(last, at: part.upperBound, line: own[last]) }
             }
         }
 

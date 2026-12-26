@@ -35,13 +35,13 @@ Grundstil zentral in `Sources/Style.swift` (Weiß, SF Pro, UV-Orchidee). Rechenl
 (ganze Wörter tauschen, Handänderungen, Verschiebung, Übersetzungen je Sprache, Lesestand); Zähler in `Sources/PageCount.swift`.
 Eine Wortwahl gilt nur für genau eine Stelle (Schlüssel mit Nummer); ist die Stelle nicht eindeutig, ändert sich nichts von selbst.
 Die Lesung zeigt nur die Tinte auf dem Grund der Seite (Weiß, im Dunkeln helle Tinte auf Schwarz; `InkMask.clean`). Hebt sie sich nicht sauber ab (blass, Flecken,
-Hilfslinien), steht dort von selbst der Ausschnitt aus dem Foto auf einem Streifen in der Farbe des Papiers. Das Originalfoto ist oben einen Tipp entfernt, „Zeilen als Foto zeigen“ steht unten.
+Hilfslinien) oder fehlt danach ein Teil der Wörter (`InkMask.isVisible`), steht dort von selbst der Ausschnitt aus dem Foto auf einem Streifen in der Farbe des Papiers. Das Originalfoto ist oben einen Tipp entfernt, „Zeilen als Foto zeigen“ steht unten.
 Meisterentwurf (24.12.2026): Streifen aus dem Foto mit geraden Kanten über die volle Breite (`Sources/LineCut.swift`, `Sources/Views/Bands.swift`),
 darunter der Text. Geschnitten wird auf dem iPhone aus den Zeilenkoordinaten der Auswertung; fehlen sie, verteilt `LineGeometry.repaired` die
 Zeilen gleichmäßig oder setzt einzelne zwischen ihre Nachbarn. „Lesen“ zeigt höchstens drei Originalzeilen und darunter den ganzen Satz
 (`Sources/Passage.swift`); hervorgehoben sind genau die Wörter, die darunter stehen. In der Lesung steht eine Zeile groß da, ein Tipp wechselt sie.
 Jeder Streifen richtet sich nach der Tinte: Ober- und Unterlängen ganz, Reste der Nachbarzeilen weich mit der Farbe des Papiers abgedeckt
-(`Sources/LineInk.swift`, gerechnet im Hintergrund). Die gelesene Zeile steht groß da, eine lange in zwei Stufen untereinander, zwischen zwei Wörtern geteilt (`LineCut.steps`), sodass sie ganz zu sehen ist; die übrigen sind niedriger. Heutige Schreibweise und Übersetzungen stehen satzweise: die Briefzeilen eines Satzes als ein Bild, darunter der ganze Satz (`Passage.blocks`, höchstens vier Zeilen); antippen und ändern gilt weiter der einzelnen Briefzeile. Unsichere Wörter
+(`Sources/LineInk.swift`, gerechnet im Hintergrund). Die gelesene Zeile steht groß da, eine lange in zwei Stufen untereinander, zwischen zwei Wörtern geteilt (`LineCut.steps`), sodass sie ganz zu sehen ist; die übrigen sind niedriger. Heutige Schreibweise und Übersetzungen stehen satzweise: die Briefzeilen eines Satzes als ein Bild, darunter der ganze Satz (`Passage.blocks`, höchstens vier Zeilen), alle nicht groß gezeigten im selben Maßstab. Teilen sich zwei Sätze eine Briefzeile, zeigt jeder Block nur seine eigenen Wörter; antippen und ändern gilt weiter der einzelnen Briefzeile. Unsichere Wörter
 sind im Streifen und im Text markiert; antippen öffnet das Wort-Detail.
 Die Mappe zeigt je Seite einen höheren Ausschnitt vom Anfang. „Namen und Daten“ zeigt nur Angaben, die sich in einer Zeile wiederfinden (`Sources/Facts.swift`).
 Tinte freistellen und Wörter finden: `Sources/Ink.swift`. Eigener Einstieg `Sources/Views/ManuRoot.swift`, eigene Bezahlseite
