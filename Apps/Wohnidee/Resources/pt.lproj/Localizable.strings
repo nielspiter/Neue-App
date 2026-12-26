@@ -7,12 +7,11 @@
 "paywall.demo.3" = "Puxadores novos";
 "paywall.demo.2" = "Vinil de azulejo";
 "paywall.demo.1" = "Caminho de mesa";
-"strip.legend" = "Largura = custo";
-"strip.legend.budget" = "Largura = custo, largura total = orçamento %@";
+"strip.sum" = "%@ de %@";
+"strip.sum.free" = "%@ no total";
 "need.unit.one" = "litro";
 "need.unit" = "litros";
 "result.leave.q" = "Sair sem guardar esta proposta?";
-"result.ai.sum" = "Proposta da IA, %@ no total";
 "result.steps.room.one" = "1 passo para o seu espaço";
 "result.steps.room" = "%d passos para o seu espaço";
 "result.steps.to.one" = "1 passo para o estilo %@";
@@ -127,6 +126,7 @@
 "profile.language" = "Idioma";
 "profile.language.device" = "Como o iPhone";
 "profile.housing" = "Habitação";
+"profile.housing.none" = "Não indicado";
 "profile.redo" = "Responder de novo às perguntas";
 "profile.badges" = "Emblemas";
 "q.housing.title" = "Vive numa casa arrendada?";

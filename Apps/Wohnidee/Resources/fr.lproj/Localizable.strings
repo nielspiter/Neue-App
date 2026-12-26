@@ -7,12 +7,11 @@
 "paywall.demo.3" = "Nouvelles poignées";
 "paywall.demo.2" = "Adhésif carrelage";
 "paywall.demo.1" = "Chemin de table";
-"strip.legend" = "Largeur = coût";
-"strip.legend.budget" = "Largeur = coût, largeur totale = budget %@";
+"strip.sum" = "%@ sur %@";
+"strip.sum.free" = "%@ au total";
 "need.unit.one" = "litre";
 "need.unit" = "litres";
 "result.leave.q" = "Quitter sans enregistrer cette proposition ?";
-"result.ai.sum" = "Proposition de l’IA, %@ au total";
 "result.steps.room.one" = "1 étape pour votre pièce";
 "result.steps.room" = "%d étapes pour votre pièce";
 "result.steps.to.one" = "1 étape vers le style %@";
@@ -127,6 +126,7 @@
 "profile.language" = "Langue";
 "profile.language.device" = "Comme l’iPhone";
 "profile.housing" = "Situation de logement";
+"profile.housing.none" = "Non précisé";
 "profile.redo" = "Répondre de nouveau aux questions";
 "profile.badges" = "Badges";
 "q.housing.title" = "Êtes-vous locataire ?";

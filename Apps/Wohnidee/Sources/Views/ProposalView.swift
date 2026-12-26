@@ -8,6 +8,9 @@ struct ProposalView: View {
     let photo: UIImage
     let proposal: InteriorProposal
     let isDemo: Bool
+    /// Der Vorschlag gehört zum Beispielzimmer: Nur dann gibt es ein Bild vom fertigen Zimmer. Für das Foto des Nutzers erzeugt die App
+    /// keines, und ein fremdes Zimmer im selben Stil widerspräche den Schritten.
+    var showsExampleGoal = false
     let request: ScanRequest
     let onRetake: () -> Void
     /// Vorschlag verwerfen.
@@ -74,6 +77,8 @@ struct ProposalView: View {
             }
             .grundrissScreen()
             .task {
+                // Der erste Schritt ist gleich gewählt: Eine Nummer im Foto, die übrigen als Punkte.
+                if !isExample, !isLarge, selected == nil, !triedColour { selected = 0 }
                 await showColour()
                 // Nur für Bildschirmfotos (`-shotStep 3`): dieser Schritt ist angetippt.
                 let shot = UserDefaults.standard.integer(forKey: "shotStep")
@@ -103,18 +108,19 @@ struct ProposalView: View {
         }
     }
 
-    /// Mit Farbprobe: links das Zimmer heute, rechts dieselbe Wand in der vorgeschlagenen Farbe. Die Nummern zeigen, wo die Schritte
-    /// passieren. Ist ein Schritt angetippt, steht nur noch seine Nummer groß im Foto, und die Farbprobe füllt es ganz.
+    /// Mit Farbprobe: links das Zimmer heute, rechts dieselbe Wand in der vorgeschlagenen Farbe. Der gewählte
+    /// Schritt steht als große Nummer an seiner Stelle, die übrigen als Punkte. Bei jedem Schritt außer dem Streichen füllt die
+    /// Farbprobe das Foto ganz.
     @ViewBuilder private func picture(_ height: CGFloat) -> some View {
         if isExample {
             examplePicture(height)
-        } else if showsSelected {
-            RaumFoto(image: preview ?? photo, changes: proposal.changes, selected: selected, marks: .selected,
+        } else if showsSelected, preview == nil || !isPaintSelected {
+            RaumFoto(image: preview ?? photo, changes: proposal.changes, selected: selected,
                      tag: preview == nil ? nil : T("paint.wall.only"), height: height, isUnderClock: true, onSelect: select)
         } else if let preview {
             Vorhang(before: photo, after: preview, height: height, share: Self.curtain, isUnderClock: true, handleAt: Self.handle,
                     afterLabel: T("paint.wall.only"), showsBeforeLabel: false) { frame in
-                FotoMarken(changes: proposal.changes, image: photo.size, frame: frame,
+                FotoMarken(changes: proposal.changes, selected: showsSelected ? selected : nil, image: photo.size, frame: frame,
                            blocked: RaumFoto.controls(frame.width) + [grip(frame), sign(frame)], onSelect: select)
             }
         } else {
@@ -125,8 +131,8 @@ struct ProposalView: View {
     /// Das Beispielzimmer: vorher und fertig, oder so weit, wie es nach dem angetippten Schritt ist.
     @ViewBuilder private func examplePicture(_ height: CGFloat) -> some View {
         if let selected, let image = Beispielraum.image(after: selected + 1) {
-            RaumFoto(image: image, changes: proposal.changes, selected: selected, marks: .selected,
-                     tag: T("example.after", selected + 1), height: height, isUnderClock: true, onSelect: select)
+            RaumFoto(image: image, changes: proposal.changes, selected: selected,
+                     tag: T("example.after", selected + 1), height: height, isUnderClock: true, keepsFree: [Beispielraum.pillow], onSelect: select)
         } else {
             Vorhang(before: photo, after: Beispielraum.image(after: Beispielraum.last) ?? photo, height: height, share: 0.36, isUnderClock: true,
                     handleAt: 0.61, afterLabel: T("example.finished")) { _ in EmptyView() }
@@ -137,6 +143,12 @@ struct ProposalView: View {
     private var showsSelected: Bool {
         guard let selected, proposal.changes.indices.contains(selected) else { return false }
         return proposal.changes[selected].spot?.isVisible ?? false
+    }
+
+    /// Beim Streichen zeigt der Vorhang genau diesen Schritt: links die Wand heute, rechts in der neuen Farbe.
+    private var isPaintSelected: Bool {
+        guard let selected, proposal.changes.indices.contains(selected) else { return false }
+        return proposal.changes[selected].kind == "paint"
     }
 
     private static let curtain = 0.31
@@ -190,44 +202,38 @@ struct ProposalView: View {
         }
     }
 
-    /// Was die Strecke darüber zeigt: je breiter ein Feld, desto teurer der Schritt.
-    private var legend: some View {
-        let fits = request.budget > 0 && proposal.totalMax <= request.budget
-        return Text(fits ? T("strip.legend.budget", request.budget.euro) : T("strip.legend"))
-            .font(Grundriss.small).foregroundStyle(Grundriss.mute)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityHidden(true)
+    /// Was alles zusammen kostet und wie viel Budget da ist: „370–710 € von 800 €“.
+    @ViewBuilder private var legend: some View {
+        if proposal.totalMax > 0 {
+            Text(request.budget > 0 ? T("strip.sum", proposal.totalText, request.budget.euro) : T("strip.sum.free", proposal.totalText))
+                .font(Grundriss.noteStrong).foregroundStyle(Grundriss.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
-    /// Wohin die Schritte führen, von wem der Vorschlag kommt und was alles zusammen kostet; rechts klein das Ziel, als Beispiel beschriftet.
+    /// Wohin die Schritte führen, und von wem der Vorschlag kommt; beim Beispielzimmer rechts das Ziel, als Beispiel beschriftet.
     private var intro: some View {
         HStack(alignment: .center, spacing: 12) {
             introText
-            if !isLarge, !isExample, let goal {
+            if !isLarge, !isExample, showsExampleGoal {
                 VStack(spacing: 3) {
-                    Color.clear.frame(width: 84, height: 63)
-                        .overlay { Image(goal).resizable().scaledToFill() }
+                    Color.clear.frame(width: 112, height: 84)
+                        .overlay { Image(Beispielraum.names[Beispielraum.last]).resizable().scaledToFill() }
                         .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
-                    Text(T("ideas.example.label")).font(Grundriss.small).foregroundStyle(Grundriss.mute)
+                    Text(T("example.finished")).font(Grundriss.small).foregroundStyle(Grundriss.mute)
                         .lineLimit(1).minimumScaleFactor(0.7)
-                        .frame(width: 84)
+                        .frame(width: 112)
                 }
                 .accessibilityHidden(true)
             }
         }
     }
 
-    /// Zielbild: im Beispielzimmer genau das Zimmer nach allen Schritten, sonst ein Raum im gewählten Stil.
-    private var goal: String? {
-        if isDemo { return Beispielraum.names.last }
-        return request.style?.tileName
-    }
-
     private var introText: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(proposalTitle(steps: proposal.changes.count, style: request.style))
                 .font(isLarge ? Grundriss.heading : Grundriss.name).tracking(-0.4).accessibilityAddTraits(.isHeader)
-            Text(isDemo ? T("result.demo") : (proposal.totalMax > 0 ? T("result.ai.sum", proposal.totalText) : T("result.ai")))
+            Text(isDemo ? T("result.demo") : T("result.ai"))
                 .font(Grundriss.note).foregroundStyle(Grundriss.mute)
         }
         .minimumScaleFactor(0.8)
@@ -391,6 +397,8 @@ struct StepRow: View {
     /// Der nächste Schritt: Nummer schwarz.
     var isNow = false
     var showsDetail = false
+    /// Foto des Raums: Ein kleiner Ausschnitt zeigt, wo der Schritt passiert, die Nummer liegt darauf.
+    var photo: UIImage?
     let onToggle: () -> Void
     let onOpen: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -402,20 +410,41 @@ struct StepRow: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 12) {
                         circle
-                        badge
+                        if let place { place } else { badge }
                     }
                     text
                 }
             } else {
                 HStack(alignment: .center, spacing: 0) {
                     circle
-                    text
-                    badge.padding(.leading, 12)
+                    if let place {
+                        place.padding(.trailing, 12)
+                        text
+                    } else {
+                        text
+                        badge.padding(.leading, 12)
+                    }
                 }
             }
         }
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+    }
+
+    /// Die Stelle des Schritts im eigenen Foto; ohne Foto oder Stelle bleibt es bei der Nummer.
+    private var place: AnyView? {
+        guard let photo, let spot = change.spot, spot.isVisible else { return nil }
+        let side: CGFloat = typeSize.isAccessibilitySize ? 104 : 72
+        return AnyView(
+            Button(action: onOpen) {
+                FotoAusschnitt(image: photo, x: CGFloat(spot.x) / 100, y: CGFloat(spot.y) / 100, share: 0.4, side: side, radius: 12)
+                    .opacity(isDone ? 0.6 : 1)
+                    .overlay(alignment: .topLeading) { SchrittMarke(number: number, isNow: isNow, size: 24).padding(4) }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHidden(true)
+        )
     }
 
     private var badge: some View {

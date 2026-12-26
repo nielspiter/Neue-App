@@ -111,7 +111,7 @@ struct PlanTab: View {
 
     private func stepRow(_ room: SavedRoom, _ index: Int, _ change: InteriorProposal.Change, isDone: Bool, isNow: Bool = false) -> some View {
         VStack(spacing: 0) {
-            StepRow(change: change, number: index + 1, isDone: isDone, isNow: isNow,
+            StepRow(change: change, number: index + 1, isDone: isDone, isNow: isNow, photo: room.stageImage,
                     onToggle: { check(room, index) }, onOpen: { viewing = StepTarget(room: room, index: index) })
             Hairline()
         }

@@ -7,12 +7,11 @@
 "paywall.demo.3" = "Nuove maniglie";
 "paywall.demo.2" = "Adesivi piastrelle";
 "paywall.demo.1" = "Runner da tavolo";
-"strip.legend" = "Larghezza = costo";
-"strip.legend.budget" = "Larghezza = costo, larghezza totale = budget %@";
+"strip.sum" = "%@ di %@";
+"strip.sum.free" = "%@ in totale";
 "need.unit.one" = "litro";
 "need.unit" = "litri";
 "result.leave.q" = "Uscire senza salvare questa proposta?";
-"result.ai.sum" = "Proposta dell’IA, %@ in totale";
 "result.steps.room.one" = "1 passo per la tua stanza";
 "result.steps.room" = "%d passi per la tua stanza";
 "result.steps.to.one" = "1 passo verso lo stile %@";
@@ -127,6 +126,7 @@
 "profile.language" = "Lingua";
 "profile.language.device" = "Come l’iPhone";
 "profile.housing" = "Situazione abitativa";
+"profile.housing.none" = "Non indicato";
 "profile.redo" = "Rispondi di nuovo alle domande";
 "profile.badges" = "Badge";
 "q.housing.title" = "Vivi in affitto?";

@@ -7,6 +7,8 @@ import PhotoCore
 enum Beispielraum {
     static let names = ["DemoBefore", "DemoStep1", "DemoProgress", "DemoStep3", "DemoStep4", "DemoRoom"]
     static var last: Int { names.count - 1 }
+    /// Das orange Kissen: Darauf soll keine Nummer liegen. In Anteilen von Breite und Höhe, in allen sechs Bildern gleich.
+    static let pillow = CGRect(x: 0.585, y: 0.515, width: 0.12, height: 0.12)
 
     static func image(after steps: Int) -> UIImage? { names.indices.contains(steps) ? UIImage(named: names[steps]) : nil }
 }
@@ -68,20 +70,36 @@ struct MusterKarte: View {
 
     var body: some View {
         let crop = piece.crop
-        let image = Beispielraum.image(after: Beispielraum.last) ?? UIImage()
-        let height = Self.side / crop.side
-        let width = height * image.size.width / max(image.size.height, 1)
         VStack(spacing: 3) {
-            Image(uiImage: image).resizable()
-                .frame(width: width, height: height)
-                .offset(x: Self.side / 2 - width * crop.x, y: Self.side / 2 - height * crop.y)
-                .frame(width: Self.side, height: Self.side, alignment: .topLeading)
-                .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
+            FotoAusschnitt(image: Beispielraum.image(after: Beispielraum.last) ?? UIImage(), x: crop.x, y: crop.y, share: crop.side, side: Self.side)
             Text(T("ideas.example.label")).font(Grundriss.small).foregroundStyle(Grundriss.mute)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(width: Self.side)
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Quadratischer Ausschnitt aus einem Foto: Mitte in Anteilen von Breite und Höhe, `share` = Seite in Anteilen der kürzeren Bildseite.
+/// Am Rand rückt er so weit nach innen, dass er ganz im Bild liegt.
+struct FotoAusschnitt: View {
+    let image: UIImage
+    let x: CGFloat
+    let y: CGFloat
+    let share: CGFloat
+    let side: CGFloat
+    var radius: CGFloat = Grundriss.radius
+
+    var body: some View {
+        let scale = side / max(share * min(image.size.width, image.size.height), 1)
+        let width = image.size.width * scale
+        let height = image.size.height * scale
+        Image(uiImage: image).resizable()
+            .frame(width: width, height: height)
+            .offset(x: min(max(side / 2 - width * x, side - width), 0), y: min(max(side / 2 - height * y, side - height), 0))
+            .frame(width: side, height: side, alignment: .topLeading)
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .accessibilityHidden(true)
     }
 }

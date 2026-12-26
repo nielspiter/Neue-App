@@ -36,21 +36,27 @@ struct StylePickerView: View {
     private var missesItem: Bool { tool == .swap && swapItem.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        FotoSeite(height: isLarge ? .fixed(200) : .fills(least: 170, most: 420)) { height in
+        FotoSeite(height: isLarge ? .fixed(160) : .fills(least: 170, most: 420)) { height in
             picture(height)
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 chosen.padding(.horizontal, Grundriss.gutter)
                 reel.padding(.top, 14)
-                // Beim eigenen Vorbild zeigt nur die Reihe Beispielräume; das Schild im großen Bild fehlt dann.
-                if choice == .photo {
+                // Beim eigenen Vorbild zeigt nur die Reihe Beispielräume; in größter Schrift stieße das Schild im niedrigen Bild
+                // an den Schließen-Knopf. In beiden Fällen steht es hier.
+                if choice == .photo || isLarge {
                     Text(T("style.sample")).font(Grundriss.small).foregroundStyle(Grundriss.mute)
                         .padding(.horizontal, Grundriss.gutter)
                 }
                 // In größter Schrift kommt das Budget vor den beiden Nebenwegen, sonst verdeckt es der Fuß.
-                if isLarge { setup.padding(.horizontal, Grundriss.gutter).padding(.top, 14) }
+                // Etwas kleiner als der übrige Text, damit „Zimmer umgestalten“ ganz über dem Fuß steht.
+                if isLarge {
+                    setup.dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                        .padding(.horizontal, Grundriss.gutter).padding(.top, 14)
+                }
                 shortcuts.padding(.horizontal, Grundriss.gutter).padding(.top, 6)
                 if !isLarge { setup.padding(.horizontal, Grundriss.gutter) }
+                if isLarge { materials.padding(.horizontal, Grundriss.gutter).padding(.top, 14) }
                 if isLarge, let freeNote {
                     Text(freeNote).font(Grundriss.note).foregroundStyle(Grundriss.mute).padding(Grundriss.gutter)
                 }
@@ -140,9 +146,8 @@ struct StylePickerView: View {
             .clipped()
             .accessibilityHidden(true)
             .overlay(alignment: .top) { UhrSchleier() }
-            // In größter Schrift ist das Bild so niedrig, dass das Schild links an den Schließen-Knopf stieße.
-            .overlay(alignment: isLarge ? .bottomTrailing : .bottomLeading) {
-                if choice != .photo { FotoSchild(text: T("style.sample")).padding(.horizontal, Grundriss.gutter).padding(.bottom, 14) }
+            .overlay(alignment: .bottomLeading) {
+                if choice != .photo, !isLarge { FotoSchild(text: T("style.sample")).padding(.horizontal, Grundriss.gutter).padding(.bottom, 14) }
             }
             .overlay(alignment: .topLeading) {
                 RundKnopf(symbol: "xmark", label: coreText("common.close"), isOnPhoto: true) { dismiss() }
@@ -180,9 +185,14 @@ struct StylePickerView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             GrundrissTitle(title: title)
-            Text(detail).font(Grundriss.note).foregroundStyle(Grundriss.mute).fixedSize(horizontal: false, vertical: true)
+            // In größter Schrift stehen Budget und Vorhaben vor den Materialien.
+            if !isLarge { materials }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var materials: some View {
+        Text(detail).font(Grundriss.note).foregroundStyle(Grundriss.mute).fixedSize(horizontal: false, vertical: true)
     }
 
     /// Alle Stile zum Wischen, zuerst der, der beim Öffnen gewählt war. Die Reihenfolge springt beim Tippen nicht um.

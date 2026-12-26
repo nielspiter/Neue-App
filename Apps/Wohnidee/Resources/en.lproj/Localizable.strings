@@ -7,12 +7,11 @@
 "paywall.demo.3" = "New handles";
 "paywall.demo.2" = "Tile stickers";
 "paywall.demo.1" = "Table runner";
-"strip.legend" = "Width = cost";
-"strip.legend.budget" = "Width = cost, full width = budget %@";
+"strip.sum" = "%@ of %@";
+"strip.sum.free" = "%@ in total";
 "need.unit.one" = "litre";
 "need.unit" = "litres";
 "result.leave.q" = "Leave without saving this proposal?";
-"result.ai.sum" = "AI proposal, %@ in total";
 "result.steps.room.one" = "1 step for your room";
 "result.steps.room" = "%d steps for your room";
 "result.steps.to.one" = "1 step to %@";
@@ -127,6 +126,7 @@
 "profile.language" = "Language";
 "profile.language.device" = "Same as iPhone";
 "profile.housing" = "Housing";
+"profile.housing.none" = "Not specified";
 "profile.redo" = "Answer the questions again";
 "profile.badges" = "Badges";
 "q.housing.title" = "Do you rent your home?";

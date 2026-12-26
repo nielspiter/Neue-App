@@ -58,11 +58,12 @@ struct SchrittMarke: View {
 }
 
 /// Schritte auf einem Foto: ein Punkt genau an der Stelle, ein Strich und die Scheibe mit der Nummer daneben.
+/// Ist ein Schritt gewählt, hat nur er eine Nummer, dafür groß; die anderen sind Punkte, die man antippen kann.
 struct FotoMarken: View {
     let changes: [InteriorProposal.Change]
     var done: Set<Int> = []
     var selected: Int?
-    /// Nur der gewählte Schritt, dafür groß.
+    /// Auch die Punkte der anderen Schritte fallen weg.
     var showsOnlySelected = false
     let image: CGSize
     let frame: CGSize
@@ -72,18 +73,18 @@ struct FotoMarken: View {
     var onSelect: ((Int) -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// Eine Nummer allein: groß, und die übrigen Schritte höchstens als Punkte.
+    private var isSingle: Bool {
+        if showsOnlySelected { return true }
+        guard let selected, changes.indices.contains(selected) else { return false }
+        return changes[selected].spot?.isVisible ?? false
+    }
     private var size: CGFloat {
-        if showsOnlySelected { return typeSize.isAccessibilitySize ? 56 : 46 }
+        if isSingle { return typeSize.isAccessibilitySize ? 56 : 46 }
         return typeSize.isAccessibilitySize ? 36 : 28
     }
     /// Abstand der Scheibe von ihrer Stelle. Allein steht sie weiter weg, damit das Möbel darunter frei bleibt.
-    private var reach: CGFloat { size / 2 + (showsOnlySelected ? 48 : 18) }
-
-    /// Zwischen anderen ist nur die gewählte Nummer groß.
-    private func side(_ index: Int) -> CGFloat {
-        guard !showsOnlySelected, selected != nil else { return size }
-        return selected == index ? size + 8 : size
-    }
+    private var reach: CGFloat { size / 2 + (isSingle ? 48 : 18) }
 
     private struct Place {
         let index: Int
@@ -91,22 +92,42 @@ struct FotoMarken: View {
         let disc: CGPoint
     }
 
-    private var places: [Place] {
+    private struct Dot {
+        let index: Int
+        let point: CGPoint
+    }
+
+    /// Die nicht gewählten Schritte, wenn einer gewählt ist.
+    private var dots: [Dot] {
+        guard isSingle, !showsOnlySelected else { return [] }
+        return changes.indices.compactMap { index -> Dot? in
+            guard index != selected, let spot = changes[index].spot, spot.isVisible else { return nil }
+            let point = SpotMap.position(spot, image: image, frame: frame, anchor: anchor)
+            return CGRect(origin: .zero, size: frame).contains(point) ? Dot(index: index, point: point) : nil
+        }
+    }
+
+    private func places(_ dots: [Dot]) -> [Place] {
         let shown = changes.indices.filter { index in
-            (changes[index].spot?.isVisible ?? false) && (!showsOnlySelected || index == selected)
+            (changes[index].spot?.isVisible ?? false) && (!isSingle || index == selected)
         }
         let points = shown.map { SpotMap.position(changes[$0].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame, anchor: anchor) }
         // Liegt die Stelle außerhalb des Ausschnitts, zeigte die Marke auf nichts: Dann steht der Schritt nur in Strecke und Liste.
         let seen = shown.indices.filter { CGRect(origin: .zero, size: frame).contains(points[$0]) }
-        let wanted = SpotMap.discs(for: seen.map { points[$0] }, reach: reach, radius: size / 2, frame: frame, blocked: blocked,
-                                   isBeside: showsOnlySelected)
+        let wanted = SpotMap.discs(for: seen.map { points[$0] }, reach: reach, radius: size / 2, frame: frame,
+                                   blocked: blocked + dots.map { CGRect(x: $0.point.x - 11, y: $0.point.y - 11, width: 22, height: 22) },
+                                   isBeside: isSingle)
         let discs = SpotMap.spread(wanted, distance: size * 1.2, frame: frame, inset: size * 0.6)
         return seen.indices.map { Place(index: shown[seen[$0]], point: points[seen[$0]], disc: discs[$0]) }
     }
 
     var body: some View {
-        let places = self.places
+        let dots = self.dots
+        let places = self.places(dots)
         ZStack {
+            ForEach(dots, id: \.index) { item in
+                dot(item.index).position(item.point)
+            }
             ForEach(places, id: \.index) { place in
                 line(place)
             }
@@ -119,17 +140,17 @@ struct FotoMarken: View {
 
     private func line(_ place: Place) -> some View {
         let isNow = selected == place.index
-        let color = SchrittMarke.fill(isDone: done.contains(place.index), isNow: isNow, isAlone: showsOnlySelected)
-        let dot: CGFloat = showsOnlySelected ? 12 : 8
+        let color = SchrittMarke.fill(isDone: done.contains(place.index), isNow: isNow, isAlone: isSingle)
+        let dot: CGFloat = isSingle ? 12 : 8
         return ZStack {
             Path { path in
                 path.move(to: place.point)
                 path.addLine(to: place.disc)
             }
-            .stroke(color, lineWidth: showsOnlySelected ? 3 : 2)
+            .stroke(color, lineWidth: isSingle ? 3 : 2)
             .shadow(color: .black.opacity(0.3), radius: 1.5)
             Circle().fill(Color.white)
-                .overlay(Circle().strokeBorder(Color(hex: Grundriss.inkHex), lineWidth: showsOnlySelected ? 3 : 1))
+                .overlay(Circle().strokeBorder(Color(hex: Grundriss.inkHex), lineWidth: isSingle ? 3 : 1))
                 .frame(width: dot, height: dot)
                 .position(place.point)
         }
@@ -137,11 +158,23 @@ struct FotoMarken: View {
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder private func disc(_ index: Int) -> some View {
-        let face = SchrittMarke(number: index + 1, isDone: done.contains(index), isNow: selected == index, isAlone: showsOnlySelected, size: side(index))
+    private func disc(_ index: Int) -> some View {
+        button(index, SchrittMarke(number: index + 1, isDone: done.contains(index), isNow: selected == index, isAlone: isSingle, size: size))
+    }
+
+    /// Weiß mit dunklem Rand, erledigt blau mit weißem Rand.
+    private func dot(_ index: Int) -> some View {
+        let isDone = done.contains(index)
+        return button(index, Circle().fill(isDone ? Grundriss.done : Color.white)
+            .overlay(Circle().strokeBorder(isDone ? Color.white : Color(hex: Grundriss.inkHex), lineWidth: 2))
+            .frame(width: 14, height: 14)
+            .shadow(color: .black.opacity(0.3), radius: 1.5))
+    }
+
+    @ViewBuilder private func button<Face: View>(_ index: Int, _ face: Face) -> some View {
         if let onSelect {
             Button { onSelect(index) } label: {
-                face.frame(width: max(size, PremiumMetrics.tapTarget), height: max(size, PremiumMetrics.tapTarget)).contentShape(Circle())
+                face.frame(minWidth: PremiumMetrics.tapTarget, minHeight: PremiumMetrics.tapTarget).contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(index + 1), \(changes[index].title)")
@@ -168,11 +201,13 @@ struct RaumFoto: View {
     var isUnderClock = false
     /// Höhe oben, in der auf einem Blatt Knöpfe über dem Foto liegen: Die Nummer weicht ihnen aus.
     var topBlocked: CGFloat = 0
+    /// Dinge im Bild, die keine Nummer verdecken soll, in Anteilen von Breite und Höhe des Bildes.
+    var keepsFree: [CGRect] = []
     var onSelect: ((Int) -> Void)?
 
     var body: some View {
         GeometryReader { geo in
-            let spot = marks == .selected ? selected.flatMap { changes.indices.contains($0) ? changes[$0].spot : nil } : nil
+            let spot = marks != .none ? selected.flatMap { changes.indices.contains($0) ? changes[$0].spot : nil } : nil
             let anchor = SpotMap.anchor(showing: spot, image: image.size, frame: geo.size, inset: 44)
             let area = SpotMap.fill(image.size, geo.size, anchor)
             ZStack(alignment: .topLeading) {
@@ -184,7 +219,7 @@ struct RaumFoto: View {
                 if marks != .none {
                     FotoMarken(changes: changes, done: done, selected: selected, showsOnlySelected: marks == .selected,
                                image: image.size, frame: geo.size, anchor: anchor,
-                               blocked: blocked(geo.size), onSelect: onSelect)
+                               blocked: blocked(geo.size) + things(area), onSelect: onSelect)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
@@ -194,6 +229,12 @@ struct RaumFoto: View {
         .overlay(alignment: .top) { if isUnderClock { UhrSchleier() } }
         .overlay(alignment: .bottomLeading) {
             if let tag { FotoSchild(text: tag).padding(.horizontal, Grundriss.gutter).padding(.bottom, 14) }
+        }
+    }
+
+    private func things(_ area: CGRect) -> [CGRect] {
+        keepsFree.map {
+            CGRect(x: area.minX + area.width * $0.minX, y: area.minY + area.height * $0.minY, width: area.width * $0.width, height: area.height * $0.height)
         }
     }
 

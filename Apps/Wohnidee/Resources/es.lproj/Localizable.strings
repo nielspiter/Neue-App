@@ -7,12 +7,11 @@
 "paywall.demo.3" = "Tiradores nuevos";
 "paywall.demo.2" = "Vinilo de azulejos";
 "paywall.demo.1" = "Camino de mesa";
-"strip.legend" = "Ancho = coste";
-"strip.legend.budget" = "Ancho = coste, ancho total = presupuesto %@";
+"strip.sum" = "%@ de %@";
+"strip.sum.free" = "%@ en total";
 "need.unit.one" = "litro";
 "need.unit" = "litros";
 "result.leave.q" = "¿Salir sin guardar esta propuesta?";
-"result.ai.sum" = "Propuesta de la IA, %@ en total";
 "result.steps.room.one" = "1 paso para tu espacio";
 "result.steps.room" = "%d pasos para tu espacio";
 "result.steps.to.one" = "1 paso hacia el estilo %@";
@@ -127,6 +126,7 @@
 "profile.language" = "Idioma";
 "profile.language.device" = "Como el iPhone";
 "profile.housing" = "Situación de vivienda";
+"profile.housing.none" = "Sin indicar";
 "profile.redo" = "Responder las preguntas de nuevo";
 "profile.badges" = "Insignias";
 "q.housing.title" = "¿Vives de alquiler?";

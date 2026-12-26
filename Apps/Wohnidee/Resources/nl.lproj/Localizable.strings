@@ -7,12 +7,11 @@
 "paywall.demo.3" = "Nieuwe grepen";
 "paywall.demo.2" = "Tegelfolie";
 "paywall.demo.1" = "Tafelloper";
-"strip.legend" = "Breedte = kosten";
-"strip.legend.budget" = "Breedte = kosten, volle breedte = budget %@";
+"strip.sum" = "%@ van %@";
+"strip.sum.free" = "samen %@";
 "need.unit.one" = "liter";
 "need.unit" = "liter";
 "result.leave.q" = "Dit voorstel niet bewaren?";
-"result.ai.sum" = "Voorstel van de AI, samen %@";
 "result.steps.room.one" = "1 stap voor uw kamer";
 "result.steps.room" = "%d stappen voor uw kamer";
 "result.steps.to.one" = "1 stap naar %@";
@@ -127,6 +126,7 @@
 "profile.language" = "Taal";
 "profile.language.device" = "Zoals de iPhone";
 "profile.housing" = "Woonsituatie";
+"profile.housing.none" = "Niet opgegeven";
 "profile.redo" = "Vragen opnieuw beantwoorden";
 "profile.badges" = "Badges";
 "q.housing.title" = "Huurt u uw woning?";

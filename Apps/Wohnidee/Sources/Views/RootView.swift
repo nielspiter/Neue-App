@@ -113,6 +113,7 @@ struct RootView: View {
     private func resultView(_ result: ScanResult<InteriorProposal>, _ request: ScanRequest) -> some View {
         ProposalView(
             photo: Self.storePhoto(result.isDemo) ?? result.image, proposal: result.output, isDemo: result.isDemo && !Self.isScreenshotRun,
+            showsExampleGoal: result.isDemo,
             request: request,
             onRetake: result.retake,
             onClose: result.close,

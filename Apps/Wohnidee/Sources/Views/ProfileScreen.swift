@@ -160,7 +160,7 @@ struct ProfileScreen: View {
         switch OnboardingStore.load()["housing"] {
         case "rent": return T("q.housing.rent")
         case "own": return T("q.housing.own")
-        default: return "–"
+        default: return T("profile.housing.none")
         }
     }
 

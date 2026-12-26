@@ -48,18 +48,19 @@ enum SpotMap {
     }
 
     /// Mitten aller Nummern: jede wie in `disc`, aber so, dass sie weder eine andere Stelle noch eine andere Nummer verdeckt; sonst seitlich.
-    /// `isBeside`: gleich zur Seite mit mehr Platz, weil Möbel meist höher als breit neben ihrer Stelle weitergehen.
+    /// `isBeside`: gleich zur Seite mit mehr Platz, weil Möbel meist höher als breit neben ihrer Stelle weitergehen; ist dort
+    /// etwas im Weg, schräg daneben.
     static func discs(for points: [CGPoint], reach: CGFloat, radius: CGFloat, frame: CGSize, blocked: [CGRect] = [],
                       isBeside: Bool = false) -> [CGPoint] {
         var result: [CGPoint] = []
         for (index, point) in points.enumerated() {
             let usual = disc(for: point, reach: reach, radius: radius, frame: frame, blocked: blocked)
-            let inward: CGFloat = point.x < frame.width / 2 ? 1 : -1
+            let inward: CGFloat = point.x < frame.width * 0.6 ? 1 : -1
             let sides = [CGPoint(x: point.x + inward * reach, y: point.y), CGPoint(x: point.x - inward * reach, y: point.y)]
             let other = CGPoint(x: point.x, y: 2 * point.y - usual.y)
             let slant = reach * 0.75
             let corners = [CGPoint(x: point.x + inward * slant, y: point.y - slant), CGPoint(x: point.x + inward * slant, y: point.y + slant)]
-            let choices = isBeside ? sides + [usual, other] : [usual] + sides + [other] + corners
+            let choices = isBeside ? sides + corners + [usual, other] : [usual] + sides + [other] + corners
             let free = choices.first { center in
                 let area = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
                 guard CGRect(origin: .zero, size: frame).contains(area), !blocked.contains(where: { $0.intersects(area) }) else { return false }

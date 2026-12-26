@@ -7,12 +7,11 @@
 "paywall.demo.3" = "Neue Griffe";
 "paywall.demo.2" = "Fliesenfolie";
 "paywall.demo.1" = "Tischläufer";
-"strip.legend" = "Breite = Kosten";
-"strip.legend.budget" = "Breite = Kosten, volle Breite = Budget %@";
+"strip.sum" = "%@ von %@";
+"strip.sum.free" = "zusammen %@";
 "need.unit.one" = "Liter";
 "need.unit" = "Liter";
 "result.leave.q" = "Diesen Vorschlag nicht sichern?";
-"result.ai.sum" = "Vorschlag der KI, zusammen %@";
 "result.steps.room.one" = "1 Schritt für Ihren Raum";
 "result.steps.room" = "%d Schritte für Ihren Raum";
 "result.steps.to.one" = "1 Schritt zu %@";
@@ -127,6 +126,7 @@
 "profile.language" = "Sprache";
 "profile.language.device" = "Wie das iPhone";
 "profile.housing" = "Wohnsituation";
+"profile.housing.none" = "Nicht angegeben";
 "profile.redo" = "Fragen neu beantworten";
 "profile.badges" = "Abzeichen";
 "q.housing.title" = "Wohnen Sie zur Miete?";

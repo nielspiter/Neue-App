@@ -7,12 +7,11 @@
 "paywall.demo.3" = "Nowe uchwyty";
 "paywall.demo.2" = "Folia na płytki";
 "paywall.demo.1" = "Bieżnik";
-"strip.legend" = "Szerokość = koszt";
-"strip.legend.budget" = "Szerokość = koszt, pełna szerokość = budżet %@";
+"strip.sum" = "%@ z %@";
+"strip.sum.free" = "razem %@";
 "need.unit.one" = "l";
 "need.unit" = "l";
 "result.leave.q" = "Wyjść bez zapisywania tej propozycji?";
-"result.ai.sum" = "Propozycja AI, razem %@";
 "result.steps.room.one" = "1 krok dla Twojego pokoju";
 "result.steps.room" = "Kroki dla Twojego pokoju: %d";
 "result.steps.to.one" = "1 krok, styl %@";
@@ -127,6 +126,7 @@
 "profile.language" = "Język";
 "profile.language.device" = "Jak w iPhonie";
 "profile.housing" = "Sytuacja mieszkaniowa";
+"profile.housing.none" = "Nie podano";
 "profile.redo" = "Odpowiedz ponownie na pytania";
 "profile.badges" = "Odznaki";
 "q.housing.title" = "Wynajmujesz mieszkanie?";
