@@ -3079,5 +3079,53 @@
   "images": [
    "erzeugt/fang-foto-forelle-3a.png"
   ]
+ },
+ {
+  "name": "pfote2-sofa",
+  "prompt": "An ordinary, slightly imperfect smartphone snapshot taken by a pet owner at home, realistic phone camera look with natural colours, mild noise, uneven household light, slightly tilted framing, no studio, no text, no logo. Exactly the same chocolate-brown short-haired dog as in the reference image, lying relaxed on a grey sofa in a lived-in living room, head and front paws visible, looking at the camera.",
+  "images": [
+   "erzeugt/pfote-hund.png"
+  ],
+  "size": "1536x1024"
+ },
+ {
+  "name": "pfote2-garten",
+  "prompt": "An ordinary, slightly imperfect smartphone snapshot taken by a pet owner at home, realistic phone camera look with natural colours, mild noise, uneven household light, slightly tilted framing, no studio, no text, no logo. Exactly the same chocolate-brown short-haired dog as in the reference image, standing in a small garden in the evening light, whole body from the side, all paws visible.",
+  "images": [
+   "erzeugt/pfote-hund.png"
+  ],
+  "size": "1536x1024"
+ },
+ {
+  "name": "pfote2-befund-tag1",
+  "prompt": "An ordinary, slightly imperfect smartphone snapshot taken by a pet owner at home, realistic phone camera look with natural colours, mild noise, uneven household light, slightly tilted framing, no studio, no text, no logo. Close-up of the underside of the front paw of the same brown dog, lying on its side on a wooden floor, held by a thumb and finger. The skin between the pads is clearly reddened and slightly moist, no blood, no open wound.",
+  "images": [
+   "erzeugt/pfote-hund.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "pfote2-befund-tag8",
+  "prompt": "An ordinary, slightly imperfect smartphone snapshot taken by a pet owner at home, realistic phone camera look with natural colours, mild noise, uneven household light, slightly tilted framing, no studio, no text, no logo. The same front paw as in the reference image, same dog, one week later, on a light blanket in daylight, slightly different angle, held by a hand. The skin between the pads is now only very faintly pink and dry, almost healed.",
+  "images": [
+   "erzeugt/pfote-nah-pfote.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "pfote2-ohr",
+  "prompt": "An ordinary, slightly imperfect smartphone snapshot taken by a pet owner at home, realistic phone camera look with natural colours, mild noise, uneven household light, slightly tilted framing, no studio, no text, no logo. Close-up of the same brown dog's ear flap gently folded back by fingers, the inner ear looks clean and healthy, kitchen in the blurred background.",
+  "images": [
+   "erzeugt/pfote-hund.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "pfote2-katze",
+  "prompt": "An ordinary, slightly imperfect smartphone snapshot taken by a pet owner at home, realistic phone camera look with natural colours, mild noise, uneven household light, slightly tilted framing, no studio, no text, no logo. Exactly the same tabby and white cat as in the reference image, curled up on a window sill, whole cat with both complete ears clearly inside the picture and plenty of space above the ears, daylight from the window.",
+  "images": [
+   "erzeugt/pfote-katze.png"
+  ],
+  "size": "1536x1024"
  }
 ]
