@@ -2794,5 +2794,21 @@
   "images": [
    "erzeugt/fisch-forelle.png"
   ]
+ },
+ {
+  "name": "fang-foto-hecht-2",
+  "prompt": "The fish must look like a real wet animal photographed with a phone, not like an illustration or a cut-out: body slightly limp and resting heavily on the ground, fins partly folded and lying flat with wet clinging rays, natural slime with soft sky reflections along the back, slightly irregular spots, a few blades or drops touching the body, dark contact shadow under belly and fins. Believable angler's photo: a freshly caught northern pike (Esox lucius), about 74 cm, on a wet dark green unhooking mat. Long flat snout, dorsal fin far back, green flanks with pale yellow spots. The fish is the same individual animal as in the reference picture (same species, colours, spots, fins). It lies on its left-facing side, head left, whole fish from the tip of the closed mouth to the end of the tail fin in the picture, spanning about 86 percent of the picture width, horizontal, vertically centred slightly above the middle. Directly BELOW the belly, with a gap of about one finger to the lowest fins, a soft fibreglass measuring tape lies on the ground, roughly parallel to the fish. The tape band is plain pale yellow and COMPLETELY BLANK: no numbers, no letters, no tick marks, no lines, no metal hook, nothing printed on it. It is about as wide as the eye-to-gill distance divided by two, runs from beyond the left edge of the picture past the tail to beyond the right edge, lies loosely with a very slight natural bow, follows the unevenness of the ground, casts a clearly visible soft contact shadow along its lower edge, slightly wet with a few water drops. The tape does not touch or cover the fish and nothing covers the tape. Real unretouched smartphone photo straight from above, overcast daylight, natural contact shadow under the fish, sharp everywhere, no hands, no other objects, no text.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/fisch-hecht.png"
+  ]
+ },
+ {
+  "name": "fang-foto-zander-2",
+  "prompt": "The fish must look like a real wet animal photographed with a phone, not like an illustration or a cut-out: body slightly limp and resting heavily on the ground, fins partly folded and lying flat with wet clinging rays, natural slime with soft sky reflections along the back, slightly irregular spots, a few blades or drops touching the body, dark contact shadow under belly and fins. Believable angler's photo: a freshly caught zander (Sander lucioperca), about 58 cm, on a wet dark grey unhooking mat. Slender, grey-green flanks with faint dark bars, two separate dorsal fins with rows of dark dots, glassy eye. The fish is the same individual animal as in the reference picture (same species, colours, spots, fins). It lies on its left-facing side, head left, whole fish from the tip of the closed mouth to the end of the tail fin in the picture, spanning about 86 percent of the picture width, horizontal, vertically centred slightly above the middle. Directly BELOW the belly, with a gap of about one finger to the lowest fins, a soft fibreglass measuring tape lies on the ground, roughly parallel to the fish. The tape band is plain pale yellow and COMPLETELY BLANK: no numbers, no letters, no tick marks, no lines, no metal hook, nothing printed on it. It is about as wide as the eye-to-gill distance divided by two, runs from beyond the left edge of the picture past the tail to beyond the right edge, lies loosely with a very slight natural bow, follows the unevenness of the ground, casts a clearly visible soft contact shadow along its lower edge, slightly wet with a few water drops. The tape does not touch or cover the fish and nothing covers the tape. Real unretouched smartphone photo straight from above, overcast daylight, natural contact shadow under the fish, sharp everywhere, no hands, no other objects, no text.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/fisch-zander.png"
+  ]
  }
 ]
