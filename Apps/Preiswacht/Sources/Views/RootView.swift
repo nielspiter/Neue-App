@@ -14,9 +14,6 @@ struct RootView: View {
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
 
     private var activeCount: Int { watches.filter { !$0.archived && !$0.isPurchased }.count }
-    private var reachedCount: Int {
-        watches.filter { !$0.archived && !$0.isPurchased && PriceRules.gap(current: $0.currentTotal, target: $0.targetPrice) == 0 }.count
-    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -68,7 +65,7 @@ struct RootView: View {
     /// Flache Leiste: Haarlinie oben, Beschriftung immer sichtbar, Plus 48 × 48 pt mit Radius 14. 84 über dem Bildrand, klein 62.
     private var bar: some View {
         HStack(spacing: 0) {
-            tab(.watch, "tab.watch", badge: reachedCount)
+            tab(.watch, "tab.watch", badge: PriceRules.treffer(watches))
             Button(action: openAdd) {
                 Image(systemName: "plus")
                     .font(.system(size: 22, weight: .medium))

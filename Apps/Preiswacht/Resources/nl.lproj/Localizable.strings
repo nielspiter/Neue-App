@@ -271,3 +271,11 @@
 /* Runde 11 */
 "row.currency" = "Winkel met andere valuta";
 "pay.cta.trial.short" = "%d dagen gratis";
+
+/* Runde 12 */
+"add.priceSelf" = "Prijs zelf invullen";
+"add.keepPrice" = "Prijs bewaren";
+"add.unchecked" = "LimitBell kan deze winkel op dit moment niet automatisch controleren.";
+"add.unchecked.variants" = "Zonder gekozen uitvoering controleert LimitBell de prijs niet.";
+"add.unchecked.currency" = "De winkel rekent in %@. Zo kan LimitBell niets vergelijken.";
+"bought.headerBack" = "%@ terug";

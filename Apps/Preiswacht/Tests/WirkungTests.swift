@@ -1638,6 +1638,51 @@ final class WirkungTests: XCTestCase {
         w.add(price: 95, source: .web, at: Date().addingTimeInterval(1))
         XCTAssertNil(w.wenigerAlsAmAnfang)
     }
+
+    // MARK: Runde 12
+
+    /// Die Schreibmarke ist so hoch wie die Ziffern, steht 4 pt hinter der letzten und hält Abstand zur Beschriftung und zur Währung.
+    @MainActor func testCaretMatchesTheDigits() {
+        for (size, zeile) in [(CGFloat(64), CGFloat(72)), (88, 96)] {
+            let null = Typo.uiFont(size, .light).capHeight
+            XCTAssertEqual(Ziffern.hoch * size, null, accuracy: 0.03 * size, "Ziffernhöhe der Schrift")
+            for text in ["", "7", "72", "1", "284,00", "12.499"] {
+                let feld = ZiffernEingabe.Feld(frame: CGRect(x: 0, y: 0, width: 353, height: Ziffern.zeile(size)))
+                feld.text = text
+                feld.setze(size)
+                let marke = feld.caretRect(for: feld.endOfDocument), was = "\(text) \(size)"
+                XCTAssertEqual(marke.height, Ziffern.hoch * size, accuracy: 0.01, was)
+                // Die Zeile ist höher als ihr Platz und steht mittig darin: Von dessen Oberkante, wo die Beschriftung endet, bleiben 8 pt.
+                let ueberstand = (Ziffern.zeile(size) - zeile) / 2
+                XCTAssertGreaterThanOrEqual(marke.minY - ueberstand, 8, was)
+                XCTAssertLessThanOrEqual(marke.maxY, Ziffern.zeile(size) - ueberstand, was)
+                let links = marke.minX + (text.isEmpty ? 0 : Ziffern.anfang(text, size)), ende = Ziffern.ende(text, size)
+                if text.isEmpty { XCTAssertEqual(links, 0) } else { XCTAssertEqual(links - ende, Ziffern.abstand, accuracy: 0.01, was) }
+                XCTAssertGreaterThan(ende + Ziffern.zurWaehrung - links - marke.width, 8, was)
+                XCTAssertFalse(text.isEmpty && marke.maxX > feld.placeholderRect(forBounds: feld.bounds).minX, was)
+            }
+        }
+    }
+
+    /// Kauf ohne Link: Der Link ist der nächste Schritt, bis er da ist, Geld zurückzuholen ist oder die Frist um ist. In der Kopfleiste
+    /// steht neben einem Betrag zum Zurückholen immer, dass er zurückkommt.
+    func testPurchaseWithoutLinkAsksForIt() async {
+        let now = Date()
+        func kauf() -> Watch { Watch.purchase(title: "Schuhe", shop: "Laden", link: "", paid: 100, currency: "EUR", date: now.addingTimeInterval(-86_400), days: 14) }
+        let w = kauf()
+        XCTAssertTrue(Claim.brauchtLink(w, now: now))
+        XCTAssertFalse(Claim.zeigtVerlauf(w, now: now), "der bezahlte Preis steht schon groß da")
+        XCTAssertNil(Claim.kopfWert(w, now: now))
+        XCTAssertTrue(w.addLink("a.example/p"))
+        XCTAssertFalse(Claim.brauchtLink(w, now: now))
+        await WatchService.check(w, fetcher: fetcher(["https://a.example/p": page("70.00")]), center: FakeCenter())
+        XCTAssertEqual(Claim.kopfWert(w, now: now), T("bought.headerBack", 30.0.money("EUR")))
+        let hand = kauf()
+        hand.add(price: 90, source: .manual)
+        XCTAssertFalse(Claim.brauchtLink(hand, now: now), "erst das Geld")
+        XCTAssertFalse(Claim.brauchtLink(kauf(), now: now.addingTimeInterval(20 * 86_400)))
+        XCTAssertNil(Claim.kopfWert(hand, now: now.addingTimeInterval(20 * 86_400)))
+    }
 }
 
 /// Der Speicher, wie ihn die Fassung vor Runde 7 angelegt hat: ohne die Zeitzone des Kaufs.

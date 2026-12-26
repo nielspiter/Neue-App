@@ -175,6 +175,11 @@ struct FormFuss<Knopf: View>: View {
 /// Setzt die Schreibmarke in ein Feld, das gerade erst erscheint: Solange das Blatt noch aufgeht, lehnt iOS das ab. Dann noch einmal.
 enum Fokus {
     @MainActor static func halte(_ feld: FocusState<Bool>.Binding) async {
+        await halte(Binding(get: { feld.wrappedValue }, set: { feld.wrappedValue = $0 }))
+    }
+
+    /// Dasselbe für das große Preisfeld, das seine Schreibmarke selbst zeichnet.
+    @MainActor static func halte(_ feld: Binding<Bool>) async {
         var steht = 0
         for _ in 0..<14 {
             try? await Task.sleep(for: .milliseconds(150))
@@ -284,37 +289,165 @@ struct PreisFeld: View {
     @Binding var currency: String
     /// Die Währung steht fest: Nebentext ohne Pfeil.
     var fest = false
-    var tippt: FocusState<Bool>.Binding
+    @Binding var tippt: Bool
     var mass = Mass()
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            HStack(spacing: 5) {
-                if text.isEmpty, !tippt.wrappedValue {
-                    Rectangle().fill(Palette.accent).frame(width: 3, height: 0.72 * mass.size(.preis)).accessibilityHidden(true)
-                }
-                feld
+        // Lange Beträge werden kleiner statt abgeschnitten.
+        let platz = Screen.width - 40 - 24 - Ziffern.zurWaehrung - Typo.width(currency, mass.size(.text), .medium)
+        let voll = mass.size(.preis), breit = Ziffern.ende(text, voll)
+        let size = breit > platz ? max(17, voll * platz / breit) : voll
+        // Das Feld reicht über die ganze Zeile, damit beim Tippen nichts rollt; die Währung steht darüber gleich hinter der Zahl.
+        ZStack(alignment: .leading) {
+            ZiffernEingabe(titel: titel, text: $text, tippt: $tippt, size: size)
+                .frame(height: Ziffern.zeile(size)).padding(.leading, text.isEmpty ? 0 : Ziffern.anfang(text, size))
+            if text.isEmpty, !tippt {
+                Rectangle().fill(Palette.accent).frame(width: Ziffern.strich, height: Ziffern.hoch * size)
+                    .offset(y: Ziffern.mitte(size)).allowsHitTesting(false).accessibilityHidden(true)
             }
-            if fest { Text(currency).schrift(.text).foregroundStyle(Palette.muted) } else { CurrencyMenu(code: $currency) }
-            Spacer(minLength: 0)
+            waehrung.padding(.leading, Ziffern.ende(text, size) + Ziffern.zurWaehrung)
         }
-        .contentShape(Rectangle())
-        .onTapGesture { tippt.wrappedValue = true }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: mass.line(.preis))
     }
 
-    private var feld: some View {
-        // Lange Beträge werden kleiner statt abgeschnitten.
-        let platz = Screen.width - 40 - 12 - 24 - Typo.width(currency, mass.size(.text), .medium)
-        let voll = mass.size(.preis), breit = Typo.width(text, voll, .light)
-        let size = breit > platz ? max(17, voll * platz / breit) : voll
-        return TextField(titel, text: $text, prompt: Text(verbatim: "0").foregroundStyle(Palette.placeholder))
-            .keyboardType(.decimalPad)
-            .font(.custom(Typo.face(.light), fixedSize: size)).tracking(Stil.preis.tracking * size)
-            .foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: true, vertical: false)
-            .frame(height: mass.line(.preis))
-            .padding(.leading, 1.5 - Typo.bearing(text.isEmpty ? "0" : text, size, .light))
-            .focused(tippt)
-            .accessibilityIdentifier("priceField")
+    @ViewBuilder private var waehrung: some View {
+        if fest { Text(currency).schrift(.text).foregroundStyle(Palette.muted) } else { CurrencyMenu(code: $currency) }
+    }
+}
+
+/// Maße des großen Preisfelds. Die Schreibmarke ist so hoch wie die Ziffern und steht 4 pt hinter der letzten; die von iOS reicht bei
+/// dieser Schrift bis in die Beschriftung darüber und klebt an der Zahl.
+enum Ziffern {
+    static let strich: CGFloat = 3, abstand: CGFloat = 4
+    /// Von der letzten Ziffer bis zur Währung: Platz für Abstand und Strich, dann noch einmal Luft.
+    static let zurWaehrung: CGFloat = 16
+    /// Höhe der Ziffern und Lage der Grundlinie in Onest, je Punkt Schriftgröße.
+    static let hoch: CGFloat = 0.715, grundlinie: CGFloat = 0.97
+
+    static func attribute(_ size: CGFloat, _ farbe: UIColor) -> [NSAttributedString.Key: Any] {
+        [.font: Typo.uiFont(size, .light), .kern: Stil.preis.tracking * size, .foregroundColor: farbe]
+    }
+
+    /// Höhe des Felds: genau eine Zeile.
+    static func zeile(_ size: CGFloat) -> CGFloat { (size * Typo.leading).rounded(.up) }
+
+    /// So weit liegt die Mitte der Ziffern unter der Mitte der Zeile.
+    static func mitte(_ size: CGFloat) -> CGFloat { size * (grundlinie - hoch / 2 - Typo.leading / 2) }
+
+    /// Wo der Text in der Zeile beginnt: die Ziffer an derselben Kante wie der übrige Text, die blasse 0 hinter der Schreibmarke.
+    static func anfang(_ text: String, _ size: CGFloat) -> CGFloat {
+        (text.isEmpty ? strich + 5 : 0) + 1.5 - Typo.bearing(text.isEmpty ? "0" : text, size, .light)
+    }
+
+    /// Rechte Kante der letzten gezeichneten Ziffer in der Zeile.
+    static func ende(_ text: String, _ size: CGFloat) -> CGFloat {
+        let zeigt = text.isEmpty ? "0" : text
+        let breit = (zeigt as NSString).size(withAttributes: attribute(size, .black)).width
+        return anfang(text, size) + breit - Stil.preis.tracking * size - Typo.nachlauf(zeigt, size, .light)
+    }
+
+    /// Die Schreibmarke im Feld. `x`: wo iOS sie setzt; am Ende des Texts zählt die Kante der letzten Ziffer.
+    static func marke(_ text: String, _ size: CGFloat, hoehe: CGFloat, x: CGFloat, amEnde: Bool) -> CGRect {
+        let links = text.isEmpty ? 0 : amEnde ? ende(text, size) - anfang(text, size) + abstand : x - strich / 2
+        let oben = (hoehe - size * Typo.leading) / 2 + (grundlinie - hoch) * size
+        return CGRect(x: links, y: oben, width: strich, height: hoch * size)
+    }
+}
+
+/// Textfeld für den großen Preis. Ein Feld von UIKit, weil nur dort die Schreibmarke einstellbar ist.
+struct ZiffernEingabe: UIViewRepresentable {
+    let titel: String
+    @Binding var text: String
+    @Binding var tippt: Bool
+    let size: CGFloat
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> Feld {
+        let feld = Feld()
+        feld.delegate = context.coordinator
+        feld.addTarget(context.coordinator, action: #selector(Coordinator.geaendert(_:)), for: .editingChanged)
+        feld.keyboardType = .decimalPad
+        feld.borderStyle = .none
+        feld.tintColor = UIColor(Palette.accent)
+        feld.accessibilityLabel = titel
+        feld.accessibilityIdentifier = "priceField"
+        return feld
+    }
+
+    func updateUIView(_ feld: Feld, context: Context) {
+        context.coordinator.parent = self
+        if feld.text != text { feld.text = text }
+        feld.setze(size)
+        feld.will(tippt)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView feld: Feld, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? 200, height: Ziffern.zeile(size))
+    }
+
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var parent: ZiffernEingabe
+
+        init(_ parent: ZiffernEingabe) { self.parent = parent }
+
+        @objc func geaendert(_ feld: UITextField) { parent.text = feld.text ?? "" }
+
+        func textFieldDidBeginEditing(_ feld: UITextField) { if !parent.tippt { parent.tippt = true } }
+
+        func textFieldDidEndEditing(_ feld: UITextField) {
+            // Auch beim Verschwinden der Seite: erst danach melden.
+            DispatchQueue.main.async { [weak self, weak feld] in
+                guard let self, feld?.isFirstResponder != true, self.parent.tippt else { return }
+                self.parent.tippt = false
+            }
+        }
+    }
+
+    final class Feld: UITextField {
+        private var groesse: CGFloat = 0
+        /// Der letzte Wunsch von außen. Nur sein Wechsel bewegt die Tastatur, nicht jedes Neuzeichnen.
+        private var gewollt = false
+
+        func setze(_ size: CGFloat) {
+            guard size != groesse else { return }
+            groesse = size
+            defaultTextAttributes = Ziffern.attribute(size, UIColor(Palette.ink))
+            attributedPlaceholder = NSAttributedString(string: "0", attributes: Ziffern.attribute(size, UIColor(Palette.placeholder)))
+        }
+
+        func will(_ tippt: Bool) {
+            guard tippt != gewollt else { return }
+            gewollt = tippt
+            Task { @MainActor [weak self] in
+                // Solange das Blatt noch aufgeht, kann iOS ablehnen: dann noch einmal.
+                for _ in 0..<14 {
+                    guard let self, self.gewollt == tippt else { return }
+                    if self.isFirstResponder == tippt { return }
+                    if tippt { _ = self.becomeFirstResponder() } else { _ = self.resignFirstResponder() }
+                    if self.isFirstResponder == tippt { return }
+                    try? await Task.sleep(for: .milliseconds(150))
+                }
+            }
+        }
+
+        override func textRect(forBounds bounds: CGRect) -> CGRect { bounds }
+        override func editingRect(forBounds bounds: CGRect) -> CGRect { bounds }
+        /// Die blasse 0 steht hinter der Schreibmarke.
+        override func placeholderRect(forBounds bounds: CGRect) -> CGRect {
+            let links = Ziffern.anfang("", groesse)
+            return CGRect(x: bounds.minX + links, y: bounds.minY, width: max(0, bounds.width - links), height: bounds.height)
+        }
+
+        /// Die Zeile von Onest ist höher als ihr Platz; was darüber liegt, bleibt tippbar.
+        override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+            bounds.insetBy(dx: 0, dy: bounds.height * 0.07).contains(point)
+        }
+
+        override func caretRect(for position: UITextPosition) -> CGRect {
+            let iOS = super.caretRect(for: position)
+            return Ziffern.marke(text ?? "", groesse, hoehe: bounds.height, x: iOS.minX, amEnde: compare(position, to: endOfDocument) == .orderedSame)
+        }
     }
 }

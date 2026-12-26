@@ -51,6 +51,10 @@
 51-anlegen-ausfuehrung-offen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm ausfuehrung-offen
 52-gekauft-ohne-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought ohnelink
 53-gekauft-mitteilungen-aus -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab bought -shotProblems YES
+54-anlegen-ohne-preis-tippen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne-tippen
+55-anlegen-ohne-preis-eingetragen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne-preis
+56-anlegen-ausfuehrung-selbst -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm ausfuehrung-selbst
+57-kauf-einzelheiten-ohne-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought ohnelink -shotDetail YES
 probe-07-groesste-schrift-willkommen -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-08-groesste-schrift-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-09-groesste-schrift-wache-gratis -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -76,6 +80,9 @@ probe-59-groesste-schrift-kauf-einzelheiten -shotStage 2 -seedDemo YES -core.dev
 probe-60-groesste-schrift-detail-gerollt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotScroll YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-61-groesste-schrift-datenblatt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotSheet datenblatt -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-62-groesste-schrift-detail-treffer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotHit YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-64-groesste-schrift-ausfuehrung-offen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm ausfuehrung-offen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-65-groesste-schrift-ohne-preis-eingetragen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne-preis -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-66-groesste-schrift-gekauft-ohne-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought ohnelink -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-19-langer-name-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLong YES
 probe-20-langer-name-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotLong YES
 probe-21-englisch-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -app.language en
@@ -96,6 +103,7 @@ probe-03-dunkel-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab w
 probe-04-dunkel-gekauft-spaet -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought spaet
 probe-05-dunkel-anlegen-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link
 probe-06-dunkel-bezahlseite -shotStage 2 -seedDemo YES -core.devUnlock NO -showPaywall YES
+probe-67-dunkel-foto-wird-gelesen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm foto-laedt
 49-dunkel-datenblatt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotSheet datenblatt
 light
 # Kleines iPhone (375 × 667)
@@ -118,3 +126,5 @@ probe-45-klein-bezahlseite -shotStage 2 -seedDemo YES -core.devUnlock NO -showPa
 probe-46-klein-probleme -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotProblems YES
 probe-47-klein-foto-gelesen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm foto-gelesen
 probe-48-klein-gekauft-leer -shotStage 2 -shotTab bought
+probe-68-klein-ohne-preis-eingetragen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne-preis
+probe-69-klein-gekauft-ohne-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought ohnelink

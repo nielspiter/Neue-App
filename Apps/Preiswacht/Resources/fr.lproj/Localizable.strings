@@ -271,3 +271,11 @@
 /* Runde 11 */
 "row.currency" = "Autre devise";
 "pay.cta.trial.short" = "%d jours gratuits";
+
+/* Runde 12 */
+"add.priceSelf" = "Saisir le prix moi-même";
+"add.keepPrice" = "Garder ce prix";
+"add.unchecked" = "Pour le moment, LimitBell ne peut pas vérifier cette boutique automatiquement.";
+"add.unchecked.variants" = "Sans version choisie, LimitBell ne vérifie pas le prix.";
+"add.unchecked.currency" = "La boutique affiche ses prix en %@. LimitBell ne peut donc rien comparer.";
+"bought.headerBack" = "%@ à récupérer";

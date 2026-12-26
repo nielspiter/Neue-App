@@ -71,6 +71,34 @@ enum ShotDemo {
         return stapel.max { $0.count < $1.count } ?? []
     }
 
+    /// Ein „Foto“ für das Bild, auf dem gerade gelesen wird: ein Preisschild am Regal, etwas schräg aufgenommen.
+    static var preisschild: UIImage {
+        let groesse = CGSize(width: 900, height: 600)
+        return UIGraphicsImageRenderer(size: groesse).image { bild in
+            let c = bild.cgContext
+            func flaeche(_ grau: CGFloat, _ r: CGRect) {
+                UIColor(white: grau, alpha: 1).setFill()
+                c.fill(r)
+            }
+            func text(_ t: String, _ size: CGFloat, _ weight: UIFont.Weight, _ ort: CGPoint) {
+                t.draw(at: ort, withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: weight), .foregroundColor: UIColor(white: 0.1, alpha: 1)])
+            }
+            flaeche(0.42, CGRect(origin: .zero, size: groesse))
+            flaeche(0.30, CGRect(x: 0, y: 0, width: 900, height: 96))
+            flaeche(0.62, CGRect(x: 0, y: 96, width: 900, height: 14))
+            c.translateBy(x: 450, y: 330)
+            c.rotate(by: 0.035)
+            c.translateBy(x: -450, y: -330)
+            flaeche(0.34, CGRect(x: 158, y: 158, width: 600, height: 360))
+            flaeche(0.96, CGRect(x: 150, y: 146, width: 600, height: 360))
+            text(T("demo.w1"), 40, .semibold, CGPoint(x: 184, y: 172))
+            text(284.0.money("EUR"), 150, .bold, CGPoint(x: 176, y: 232))
+            for (i, breit) in [6, 3, 9, 4, 3, 7, 3, 5, 9, 3, 6, 4, 8, 3, 5, 7].enumerated() {
+                flaeche(0.15, CGRect(x: 184 + CGFloat(i) * 15, y: 432, width: CGFloat(breit), height: 48))
+            }
+        }
+    }
+
     /// Legt die Beispiele einmal an (nur wenn noch keine Wache existiert).
     static func seedIfNeeded(_ context: ModelContext) {
         guard isOn else { return }

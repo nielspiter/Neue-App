@@ -271,3 +271,11 @@
 /* Runde 11 */
 "row.currency" = "Shop uses another currency";
 "pay.cta.trial.short" = "%d days free";
+
+/* Runde 12 */
+"add.priceSelf" = "Enter price myself";
+"add.keepPrice" = "Save price";
+"add.unchecked" = "LimitBell can’t check this shop automatically at the moment.";
+"add.unchecked.variants" = "LimitBell doesn’t check the price until you choose a version.";
+"add.unchecked.currency" = "The shop uses %@, so LimitBell can’t compare prices.";
+"bought.headerBack" = "%@ back";
