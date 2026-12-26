@@ -15,6 +15,9 @@ struct FangPaywall: View {
     @State private var isBuying = false
     @State private var isRestoring = false
     @State private var notice: Notice?
+    /// Große Schrift: Höhe der festen Leiste und der Seite, daraus folgt, wo der Text endet (`FangFold`).
+    @State private var barHeight: CGFloat = 0
+    @State private var pageHeight: CGFloat = 0
 
     private struct Notice: Identifiable {
         let id = UUID()
@@ -36,16 +39,22 @@ struct FangPaywall: View {
         let selected = plans.first { $0.id == selectedID } ?? plans.first
         Group {
             if large {
-                ScrollView { largePage(plans, selected) }
+                ScrollView {
+                    largePage(plans, selected)
+                        .environment(\.fangFold, barHeight > 0 && pageHeight > barHeight ? pageHeight - barHeight - FangFold.fade : .infinity)
+                }
+                    .coordinateSpace(.named(FangFold.space))
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         VStack(spacing: 0) {
                             Rectangle().fill(FangStyle.hairline).frame(height: 1)
                             buyButton(selected).padding(.horizontal, FangStyle.gutter).padding(.top, 10).padding(.bottom, 4)
                         }
                         .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))
+                        .readsHeight($barHeight)
                         // Kurz: Die letzte Zeile vor dem Knopf bleibt lesbar.
-                        .fadesAbove(height: 18)
+                        .fadesAbove(height: FangFold.fade)
                     }
+                    .readsHeight($pageHeight)
             } else {
                 // Beide Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst das Bild kleiner und fällt dann weg, dann rollt alles.
                 ViewThatFits(in: .vertical) {
@@ -158,6 +167,7 @@ struct FangPaywall: View {
             .font(FangStyle.font(15))
             .foregroundStyle(FangStyle.ink)
             .fixedSize(horizontal: false, vertical: true)
+            .wholeLines(15)
     }
 
     /// Ehrlich (faire Obergrenze, `FairCap`): die Grenze steht da, und was ohne Abo gratis bleibt.
@@ -166,6 +176,7 @@ struct FangPaywall: View {
             .font(FangStyle.font(large ? 17 : 15))
             .foregroundStyle(large ? FangStyle.sub : FangStyle.ink)
             .fixedSize(horizontal: false, vertical: true)
+            .wholeLines(17)
     }
 
     @ViewBuilder private func planList(_ plans: [FangPlan], _ selected: FangPlan?) -> some View {
@@ -209,7 +220,7 @@ struct FangPaywall: View {
         if let plan {
             VStack(alignment: .leading, spacing: 4) {
                 // Was abgebucht wird, ist kein leiser Hinweis: Schriftfarbe und Textgröße.
-                Text(plan.charge).font(FangStyle.font(large ? 13 : 15)).foregroundStyle(FangStyle.ink)
+                Text(plan.charge).font(FangStyle.font(large ? 13 : 15)).foregroundStyle(FangStyle.ink).wholeLines(13)
                 if FangPlan.showsSamples { Text(CoreText.current("paywall.fine.sample")).font(FangStyle.axis(11)) }
             }
             .foregroundStyle(FangStyle.sub)

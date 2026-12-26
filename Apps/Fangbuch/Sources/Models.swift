@@ -20,11 +20,13 @@ struct CatchAnalysis: Codable, Equatable {
     var handling: String
     var funFact: String
     var tip: String
+    /// Maul und Schwanzende auf dem Foto; fehlt bei älteren Fängen und wenn die Auswertung sie nicht sicher sieht.
+    var ends: FishEnds? = nil
 
     enum CodingKeys: String, CodingKey {
         case isFish = "is_fish", species, alternatives, features, hasReference = "has_reference"
         case lengthCm = "length_cm", lengthLowCm = "length_low_cm", lengthHighCm = "length_high_cm"
-        case weightG = "weight_g", sizeBasis = "size_basis", handling, funFact = "fun_fact", tip
+        case weightG = "weight_g", sizeBasis = "size_basis", handling, funFact = "fun_fact", tip, ends = "fish_ends"
     }
 
     /// Brauchbar = ein Fisch mit erkannter Art. Sonst kostet das Foto keine Gratis-Analyse.
@@ -52,6 +54,7 @@ struct CatchAnalysis: Codable, Equatable {
         copy.lengthHighCm = high
         if mid == 0 { copy.hasReference = false }
         copy.weightG = max(weightG, 0)
+        copy.ends = ends?.checked
         copy.features = Array(features.filter { !$0.isEmpty }.prefix(4))
         copy.alternatives = Array(alternatives.filter { !$0.name.isEmpty && $0.speciesID != species.speciesID }.prefix(2))
         return copy
@@ -299,6 +302,12 @@ final class Catch {
         lengthCm = value
         measured = true
         refreshVerdict()
+    }
+
+    /// Zeigt das Foto sicher den Fisch? Ein ausgewertetes immer; ein von Hand hinzugefügtes kann auch das Wasser zeigen.
+    var photoShowsFish: Bool {
+        guard let analysis else { return false }
+        return analysis.ends != nil || !analysis.sizeBasis.isEmpty || !analysis.features.isEmpty
     }
 
     var hasWeather: Bool { weatherTempC != nil || pressureHPa != nil || !skyRaw.isEmpty }

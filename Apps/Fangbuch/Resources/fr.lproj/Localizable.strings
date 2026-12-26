@@ -415,7 +415,7 @@
 "demo.feature.1" = "Points rouges et noirs cerclés de clair";
 "demo.feature.2" = "Flancs brun doré";
 "demo.feature.3" = "Petite nageoire adipeuse avant la queue";
-"demo.basis" = "Valeur d’exemple : il n’y a pas de mètre ruban sur cette image.";
+"demo.basis" = "Image d’exemple : le mètre ruban part de la bouche, la lecture se fait au bout de la queue.";
 "demo.handling" = "Prends-la avec les mains mouillées et décroche-la dans l'eau. Pour la relâcher, tiens la truite jusqu'à ce qu'elle reparte seule.";
 "demo.tip" = "Pose le mètre ruban juste à côté du poisson : l'estimation sera plus précise.";
 "area.he.carp" = "Le règlement de Hesse ne mentionne que la forme sauvage de la carpe. Demande à ton club ou à l'autorité de pêche si ta carpe en fait partie.";

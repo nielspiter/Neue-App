@@ -116,7 +116,7 @@ private struct WaterRow: View {
                 quiet(CatchTable.list(count, last))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let item = row.pictured, let photo = CatchPhoto(item.photo, width: 88, height: 62) {
+            if let item = row.pictured, let photo = CatchPhoto(item.photo, width: 88, height: 59) {
                 photo
             } else if let item = row.longest {
                 FishView(picture: .of(item), width: min(88, 56 / FishPicture.of(item).ratio)).frame(width: 88, height: 62)
@@ -124,19 +124,19 @@ private struct WaterRow: View {
         }
     }
 
-    /// Das eigene Foto über die ganze Zeile, darunter der längste Fisch von hier. Als Bildunterschrift steht der Fang nicht da: Oft zeigt das
-    /// Foto nur das Wasser.
+    /// Das eigene Foto über die ganze Zeile. Zeigt es einen Fisch, steht darunter zuerst, welcher das ist; danach der längste von hier.
     @ViewBuilder private func photo(_ item: Catch) -> some View {
         if let image = FangPhoto.image(item.photo) {
-            Color.clear
-                .frame(height: 150)
-                .frame(maxWidth: .infinity)
-                .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            MeasuredPhoto(image: image, ends: item.analysis?.ends, height: 150)
                 .clipShape(RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous))
-                .accessibilityHidden(true)
         }
-        if let longest = row.longest {
-            Text(T("waters.longest", Self.words(longest))).font(FangStyle.font(15)).foregroundStyle(FangStyle.ink)
+        VStack(alignment: .leading, spacing: 0) {
+            if item.photoShowsFish, item.uid != row.longest?.uid {
+                Text(Self.words(item)).font(FangStyle.font(15)).foregroundStyle(FangStyle.ink)
+            }
+            if let longest = row.longest {
+                Text(T("waters.longest", Self.words(longest))).font(FangStyle.font(15)).foregroundStyle(FangStyle.ink)
+            }
         }
     }
 
@@ -327,9 +327,11 @@ struct WaterStat: Identifiable, Hashable {
             .max { $0.lengthCm < $1.lengthCm }
     }
 
-    /// Neuester Fang mit eigenem Foto an einem Gewässer, sonst `nil` (reine Logik, getestet).
+    /// Fang, dessen Foto für das Gewässer steht: das neueste von Hand hinzugefügte, denn das kann das Wasser selbst zeigen, sonst das neueste
+    /// ausgewertete mit dem Fisch (reine Logik, getestet).
     static func newestPhoto(_ catches: [Catch], at id: String) -> Catch? {
-        catches.filter { CatchInsights.speciesKey($0.water) == id && !($0.photo ?? Data()).isEmpty }.max { $0.date < $1.date }
+        let pictured = catches.filter { CatchInsights.speciesKey($0.water) == id && !($0.photo ?? Data()).isEmpty }
+        return (pictured.filter { !$0.photoShowsFish }.max { $0.date < $1.date }) ?? pictured.max { $0.date < $1.date }
     }
 }
 

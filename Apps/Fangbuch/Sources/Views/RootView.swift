@@ -174,6 +174,18 @@ struct CapReachedSheet: View {
     }
 }
 
+/// Was auf den Beispielfotos zu sehen ist (`Resources/DemoPhotos`).
+enum DemoPhoto {
+    /// Maul und Schwanzende auf den Beispielfotos, am Bild gemessen (1536 × 1024 Punkte). Dort steht das Maßband auf 0 und auf der Länge
+    /// aus den Beispielen.
+    static let ends: [String: FishEnds] = [
+        "demo-forelle": FishEnds(mouthX: 0.0280, mouthY: 0.55, tailX: 0.9609, tailY: 0.55),
+        "demo-forelle-klein": FishEnds(mouthX: 0.1074, mouthY: 0.50, tailX: 0.9095, tailY: 0.50),
+        "demo-barsch": FishEnds(mouthX: 0.0684, mouthY: 0.535, tailX: 0.9297, tailY: 0.535),
+        "demo-hecht": FishEnds(mouthX: 0.0462, mouthY: 0.50, tailX: 0.9473, tailY: 0.50)
+    ]
+}
+
 /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab log`).
 @MainActor
 enum ScreenshotSupport {
@@ -249,19 +261,21 @@ enum ScreenshotSupport {
         let minute: Int
         /// Beispielfoto vom Gewässer (`Resources/DemoPhotos`), wie ein von Hand hinzugefügtes Bild.
         var place: String? = nil
+        /// Mit dem Beispielfoto der Art; die Fänge von heute haben es immer.
+        var showsFish = false
     }
 
     /// Zwölf erfundene Fänge, neueste zuerst. Der Tag ist der 13. Juni 2026 (`-shotDate`). Die Gewässer sind erfunden und tragen keinen
-    /// echten Ortsnamen, denn die Fotos dazu zeigen andere Orte. Der Barsch auf dem Foto ist ein kleiner, darum 22 cm.
+    /// echten Ortsnamen, denn die Fotos dazu zeigen andere Orte. Barsch, Forelle und Hecht sind so lang wie auf dem Maßband im Foto.
     static func samples() -> [Sample] {
         let club = T("demo.water.club"), river = T("demo.water.river"), lake = T("demo.water.lake")
         return [
-            Sample(species: .perch, cm: 22, bait: .softbait, water: river, released: true, daysBack: 0, hour: 9, minute: 12),
+            Sample(species: .perch, cm: 34, bait: .softbait, water: river, released: true, daysBack: 0, hour: 9, minute: 12),
             Sample(species: .brown_trout, cm: 52, bait: .spinner, water: river, released: false, daysBack: 0, hour: 5, minute: 48),
             Sample(species: .zander, cm: 58, bait: .softbait, water: lake, released: false, daysBack: 6, hour: 20, minute: 34),
-            Sample(species: .pike, cm: 78, bait: .wobbler, water: lake, released: true, daysBack: 8, hour: 5, minute: 21),
+            Sample(species: .pike, cm: 74, bait: .wobbler, water: lake, released: true, daysBack: 8, hour: 5, minute: 21, showsFish: true),
             Sample(species: .roach, cm: 0, bait: .maggot, water: club, released: true, daysBack: 14, hour: 5, minute: 33, place: "demo-teich"),
-            Sample(species: .perch, cm: 19, bait: .spinner, water: lake, released: true, daysBack: 21, hour: 6, minute: 5, place: "demo-see"),
+            Sample(species: .perch, cm: 30, bait: .spinner, water: lake, released: true, daysBack: 21, hour: 6, minute: 5, place: "demo-see"),
             Sample(species: .roach, cm: 27, bait: .maggot, water: club, released: true, daysBack: 28, hour: 20, minute: 52),
             Sample(species: .pike, cm: 63, bait: .softbait, water: lake, released: true, daysBack: 34, hour: 5, minute: 40),
             Sample(species: .carp, cm: 71, bait: .boilie, water: club, released: true, daysBack: 35, hour: 18, minute: 20),
@@ -299,10 +313,12 @@ enum ScreenshotSupport {
     static func demoCatch(_ sample: Sample, calendar: Calendar = .current) -> Catch {
         let day = calendar.date(byAdding: .day, value: -sample.daysBack, to: FangClock.now) ?? FangClock.now
         let date = calendar.date(bySettingHour: sample.hour, minute: sample.minute, second: 0, of: day) ?? day
-        let isToday = sample.daysBack == 0
-        let item = Catch(analysis: .manual(species: sample.species, name: sample.species.title, lengthCm: sample.cm), region: .by,
+        let showsFish = sample.daysBack == 0 || sample.showsFish
+        var analysis = CatchAnalysis.manual(species: sample.species, name: sample.species.title, lengthCm: sample.cm)
+        if showsFish { analysis.ends = demoName(for: sample.species).flatMap { DemoPhoto.ends[$0] } }
+        let item = Catch(analysis: analysis, region: .by,
                          lengthCm: sample.cm, measured: sample.cm > 0, bait: sample.bait, water: sample.water,
-                         released: sample.released, photo: isToday ? demoPhoto(for: sample.species) : sample.place.flatMap { demoFile($0) }, date: date)
+                         released: sample.released, photo: showsFish ? demoPhoto(for: sample.species) : sample.place.flatMap { demoFile($0) }, date: date)
         // Von Hand eingetragenes Beispiel-Wetter (kein Abruf im Demo-Modus).
         let weather: [(Double, Double, CatchWeather.Sky)] = [(16, 1012, .cloudy), (14, 1004, .rain), (12, 1018, .clear), (17, 1007, .cloudy)]
         let pick = weather[sample.daysBack % weather.count]
@@ -315,14 +331,16 @@ enum ScreenshotSupport {
 
     /// Freie Beispielfotos (Resources/DemoPhotos, Herkunft in LIZENZEN.md), nur im Bildschirmfoto-/Demo-Modus.
     static func demoPhoto(for species: FishSpecies) -> Data? {
-        let name: String
+        demoName(for: species).flatMap { demoFile($0) }
+    }
+
+    static func demoName(for species: FishSpecies) -> String? {
         switch species {
-        case .pike: name = "demo-hecht"
-        case .perch: name = "demo-barsch"
-        case .brown_trout: name = "demo-forelle"
+        case .pike: return "demo-hecht"
+        case .perch: return "demo-barsch"
+        case .brown_trout: return "demo-forelle"
         default: return nil
         }
-        return demoFile(name)
     }
 
     static func demoFile(_ name: String) -> Data? {

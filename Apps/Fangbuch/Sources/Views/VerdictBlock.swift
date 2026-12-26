@@ -235,6 +235,8 @@ struct VerdictBlock: View {
     /// Das Schonmaß steht schon am Lineal darüber.
     var hidesSize = false
     var part = Part.all
+    /// So viel lässt die erste Zeile der Antwort rechts frei, dort liegt auf der Fangkarte das Kreuz.
+    var inset: CGFloat = 0
     let onOpen: () -> Void
     /// Schonzeit und der Weg zum Amt sind aufgeklappt.
     @State private var isOpen = false
@@ -293,6 +295,7 @@ struct VerdictBlock: View {
                         headline(22).lineLimit(1)
                         headline(22).fixedSize(horizontal: false, vertical: true)
                     }
+                    .padding(.trailing, inset)
                     signalLines
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -313,6 +316,7 @@ struct VerdictBlock: View {
             answer.font(FangStyle.font(26, .semibold)).minimumScaleFactor(0.45).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(text.color)
+        .wholeLines(26)
         .accessibilityLabel(text.headline)
         if let under = text.under {
             line(under, 13)
@@ -418,11 +422,8 @@ struct VerdictBlock: View {
         } else {
             // Die Quelle und der Weg zum Amt in einer Zeile; reicht der Platz nicht, darunter.
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    source.lineLimit(1)
-                    Spacer(minLength: 0)
-                    link.lineLimit(1)
-                }
+                sourceAndLink(15)
+                sourceAndLink(13)
                 VStack(alignment: .leading, spacing: 2) {
                     source
                     link
@@ -430,6 +431,14 @@ struct VerdictBlock: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.top, 2)
+        }
+    }
+
+    private func sourceAndLink(_ size: CGFloat) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            line(text.source, size).lineLimit(1)
+            Spacer(minLength: 0)
+            link.lineLimit(1)
         }
     }
 
@@ -441,6 +450,7 @@ struct VerdictBlock: View {
             .font(FangStyle.font(size, weight))
             .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
+            .wholeLines(size)
     }
 
     private var link: some View {

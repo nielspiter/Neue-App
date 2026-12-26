@@ -620,6 +620,76 @@ final class LinealTests: XCTestCase {
         for item in [old, new] { item.photo = Data([1]) }
         XCTAssertEqual(WaterStat.newestPhoto([old, new, bare], at: "ammersee")?.fishSpecies, .perch)
         XCTAssertNil(WaterStat.newestPhoto([old, new, bare], at: "loisach"))
+        // Ein ausgewertetes Foto zeigt den Fisch. Ein älteres von Hand hinzugefügtes kann das Wasser zeigen und geht darum vor.
+        var scanned = CatchAnalysis.manual(species: .perch, name: "Flussbarsch", lengthCm: 34)
+        scanned.sizeBasis = "Maßband"
+        new.analysisData = try? JSONEncoder().encode(scanned)
+        XCTAssertTrue(new.photoShowsFish)
+        XCTAssertEqual(WaterStat.newestPhoto([old, new, bare], at: "ammersee")?.fishSpecies, .pike)
+        old.photo = nil
+        XCTAssertEqual(WaterStat.newestPhoto([old, new, bare], at: "ammersee")?.fishSpecies, .perch)
+    }
+
+    /// Striche an Maul und Schwanzende nur, wo beide Punkte glaubhaft sind; ältere Fänge ohne das Feld bleiben lesbar.
+    func testFishEndsAreCheckedAndOptional() throws {
+        let good = FishEnds(mouthX: 0.1, mouthY: 0.5, tailX: 0.9, tailY: 0.5)
+        XCTAssertEqual(good.checked, good)
+        XCTAssertNil(FishEnds(mouthX: 0, mouthY: 0, tailX: 0, tailY: 0).checked, "nicht gefunden")
+        XCTAssertNil(FishEnds(mouthX: 0.1, mouthY: 0.5, tailX: 1.4, tailY: 0.5).checked, "außerhalb")
+        XCTAssertNil(FishEnds(mouthX: 0.4, mouthY: 0.5, tailX: 0.5, tailY: 0.5).checked, "zu nah beieinander")
+        var analysis = CatchAnalysis.manual(species: .pike, name: "Hecht", lengthCm: 74)
+        let bare = try JSONEncoder().encode(analysis)
+        XCTAssertFalse(String(decoding: bare, as: UTF8.self).contains("fish_ends"))
+        XCTAssertNil(try JSONDecoder().decode(CatchAnalysis.self, from: bare).ends)
+        analysis.ends = good
+        XCTAssertEqual(try JSONDecoder().decode(CatchAnalysis.self, from: JSONEncoder().encode(analysis)).cleaned.ends, good)
+    }
+
+    /// Das Foto füllt seine Fläche immer, der Fisch rückt so weit in die Mitte, wie das Bild reicht, und die Striche stehen quer zu ihm.
+    func testPhotoFrameCentersTheFish() {
+        let box = CGSize(width: 300, height: 100), image = CGSize(width: 1500, height: 1000)
+        XCTAssertEqual(PhotoFrame.rect(image: image, box: box, ends: nil), CGRect(x: 0, y: -50, width: 300, height: 200))
+        let low = FishEnds(mouthX: 0.1, mouthY: 0.6, tailX: 0.9, tailY: 0.6)
+        let rect = PhotoFrame.rect(image: image, box: box, ends: low)
+        XCTAssertEqual(rect.minY, -70, accuracy: 0.001)
+        XCTAssertEqual(PhotoFrame.rect(image: image, box: box, ends: FishEnds(mouthX: 0.1, mouthY: 1, tailX: 0.9, tailY: 1)).minY, -100, accuracy: 0.001)
+        let marks = PhotoFrame.marks(low, in: rect, reach: 40)
+        XCTAssertEqual(marks.count, 2)
+        XCTAssertEqual(marks[0].from.x, 30, accuracy: 0.001)
+        XCTAssertEqual(marks[0].to.x, 30, accuracy: 0.001)
+        XCTAssertEqual(abs(marks[1].to.y - marks[1].from.y), 80, accuracy: 0.001)
+        XCTAssertEqual(marks[1].to.x, 270, accuracy: 0.001)
+    }
+
+    /// Große Schrift: Über der festen Leiste stehen nur ganze Zeilen.
+    func testFoldShowsWholeLinesOnly() {
+        XCTAssertEqual(FangFold.shown(top: 0, height: 100, line: 50, fold: 200), 100)
+        XCTAssertEqual(FangFold.shown(top: 0, height: 100, line: 48, fold: 80), 50)
+        XCTAssertEqual(FangFold.shown(top: 60, height: 100, line: 50, fold: 80), 0)
+        XCTAssertEqual(FangFold.shown(top: 90, height: 100, line: 50, fold: 80), 0)
+        XCTAssertEqual(FangFold.shown(top: 0, height: 100, line: 50, fold: .infinity), 100)
+    }
+
+    /// Die Linie „Jetzt“ lässt die Zeile eines fast gleichzeitigen Fangs frei.
+    func testNowLineLeavesRoomForDots() {
+        XCTAssertEqual(BiteLanes.pieces(from: 0, to: 100, around: [], free: 10), [0...100])
+        XCTAssertEqual(BiteLanes.pieces(from: 0, to: 100, around: [40], free: 10), [0...30, 50...100])
+        XCTAssertEqual(BiteLanes.pieces(from: 0, to: 100, around: [5, 98], free: 10), [15...88])
+        XCTAssertEqual(BiteLanes.pieces(from: 0, to: 100, around: [120], free: 10), [0...100])
+    }
+
+    /// Mit eigenen Fotos unter den Zahlen wird das gemeinsame Lineal kürzer, damit alles über dem Knopf bleibt.
+    func testTodayLeavesRoomForPhotos() {
+        XCTAssertEqual(TodayMath.columns(room: 625, others: 0, share: 0.87) - TodayMath.columns(room: 625, others: 0, share: 0.87, hasPhoto: true),
+                       (TodayMath.strip + 4) / 0.87, accuracy: 0.01)
+    }
+
+    /// Die Beispiele sind so lang, wie das Maßband auf ihrem Foto zeigt.
+    func testDemoPhotosKnowTheirEnds() {
+        for name in ["demo-forelle", "demo-forelle-klein", "demo-barsch", "demo-hecht"] {
+            XCTAssertNotNil(DemoPhoto.ends[name]?.checked, name)
+            XCTAssertNotNil(ScreenshotSupport.demoFile(name), name)
+        }
     }
 
     /// Zahl und Bild auf „Ich“ passen zusammen: Fehlt an der Latte ein Fang, steht da, warum.

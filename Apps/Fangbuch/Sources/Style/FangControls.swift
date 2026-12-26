@@ -2,20 +2,19 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Runder Knopf oben (Schließen, Zurück), 44 pt groß. Auf einem Foto immer hell.
+/// Runder Knopf oben (Schließen, Zurück), 44 pt groß.
 struct FangCircleButton: View {
     let symbol: String
     let label: String
-    var onPhoto = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(onPhoto ? Color(red: 0.043, green: 0.043, blue: 0.047) : FangStyle.ink)
+                .foregroundStyle(FangStyle.ink)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(onPhoto ? Color.white.opacity(0.92) : FangStyle.shade))
+                .background(Circle().fill(FangStyle.shade))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -341,11 +340,11 @@ extension View {
         }
     }
 
-    /// Merkt sich die Höhe dieser Ansicht, auf Wunsch mit dem Rand unter der Statusleiste.
-    func readsHeight(_ height: Binding<CGFloat>, withTopInset: Bool = false) -> some View {
+    /// Merkt sich die Höhe dieser Ansicht.
+    func readsHeight(_ height: Binding<CGFloat>) -> some View {
         background {
             GeometryReader { geo in
-                let value = geo.size.height + (withTopInset ? geo.safeAreaInsets.top : 0)
+                let value = geo.size.height
                 Color.clear
                     .onAppear { height.wrappedValue = value }
                     .onChange(of: value) { _, new in height.wrappedValue = new }
@@ -359,8 +358,6 @@ extension View {
 /// Verweis (`moreTitle`) führt hin.
 struct FangActionPage<Content: View, Actions: View, More: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// Foto bis unter die Statusleiste.
-    var bleeds = false
     /// Der Hauptknopf bleibt auch bei großer Schrift im ersten Bild stehen.
     var holds = false
     /// Verweis auf den Teil darunter; `nil` = es gibt keinen.
@@ -376,7 +373,7 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
     @State private var passes = false
     /// Geht der Inhalt unter den Knöpfen weiter? Nur dann läuft die letzte Zeile bei großer Schrift aus.
     @State private var cuts = false
-    private static var space: String { "fangActionPage" }
+    private static var space: String { FangFold.space }
 
     var body: some View {
         let rolls = typeSize.isAccessibilitySize
@@ -401,6 +398,7 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
                         .padding(.bottom, moreTitle == nil ? 0 : 24)
                         .id("more")
                 }
+                .environment(\.fangFold, room > 0 ? room - FangFold.fade : .infinity)
                 .background {
                     GeometryReader { geo in
                         let frame = geo.frame(in: .named(Self.space))
@@ -418,7 +416,6 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
             .coordinateSpace(.named(Self.space))
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.basedOnSize)
-            .ignoresSafeArea(edges: bleeds ? .top : [])
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !rolls {
                     VStack(spacing: 0) {
@@ -426,11 +423,11 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
                         buttons.padding(.top, PageFit.gap - 1)
                     }
                     .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))
-                    .fadesAbove(typeSize.isAccessibilitySize && cuts)
+                    .fadesAbove(typeSize.isAccessibilitySize && cuts, height: FangFold.fade)
                 }
             }
         }
-        .readsHeight($pageHeight, withTopInset: bleeds)
+        .readsHeight($pageHeight)
         .background(FangStyle.paper.ignoresSafeArea())
     }
 
@@ -489,4 +486,57 @@ struct EmptyTape: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
+
+/// Große Schrift: Über der festen Leiste endet der Text mit einer ganzen Zeile, nie mitten im Wort. Reine Rechnung, getestet.
+enum FangFold {
+    static let space = "fangFold"
+    /// Höhe des Auslaufs über der Leiste, darin beginnt keine Zeile mehr.
+    static let fade: CGFloat = 18
+
+    /// So viel vom Text ist zu sehen: alles, oder nur die ganzen Zeilen über `fold`. `line` = ungefähre Zeilenhöhe.
+    static func shown(top: CGFloat, height: CGFloat, line: CGFloat, fold: CGFloat) -> CGFloat {
+        let room = fold - top
+        guard room < height, height > 0, line > 0 else { return height }
+        let exact = height / max((height / line).rounded(), 1)
+        return max((room / exact + 0.02).rounded(.down) * exact, 0)
+    }
+}
+
+private struct FangFoldKey: EnvironmentKey {
+    static let defaultValue: CGFloat = .infinity
+}
+
+extension EnvironmentValues {
+    /// Unterkante des freien Platzes über einer festen Leiste, im Raum `FangFold.space`.
+    var fangFold: CGFloat {
+        get { self[FangFoldKey.self] }
+        set { self[FangFoldKey.self] = newValue }
+    }
+}
+
+private struct WholeLines: ViewModifier {
+    @Environment(\.fangFold) private var fold
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let size: CGFloat
+
+    func body(content: Content) -> some View {
+        if typeSize.isAccessibilitySize, fold.isFinite {
+            let line = UIFont.systemFont(ofSize: FangStyle.bounded(size, UIFontMetrics(forTextStyle: .body).scaledValue(for: size))).lineHeight
+            content.mask(alignment: .top) {
+                GeometryReader { geo in
+                    let frame = geo.frame(in: .named(FangFold.space))
+                    Rectangle().frame(height: FangFold.shown(top: frame.minY, height: frame.height, line: line, fold: fold))
+                }
+                .padding(.horizontal, -4)
+            }
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// Für Text in `FangStyle.font(size)`: zeigt über einer festen Leiste nur ganze Zeilen.
+    func wholeLines(_ size: CGFloat) -> some View { modifier(WholeLines(size: size)) }
 }

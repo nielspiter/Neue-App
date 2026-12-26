@@ -154,7 +154,7 @@ struct FangLink: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let systemImage { Image(systemName: systemImage).font(.footnote.weight(.semibold)) }
-                Text(title)
+                Text(title).wholeLines(15)
             }
             .font(FangStyle.font(15, .semibold))
             .multilineTextAlignment(.leading)

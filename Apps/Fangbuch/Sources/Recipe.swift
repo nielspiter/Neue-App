@@ -84,16 +84,17 @@ enum AppRecipe {
     static func demoResult() -> Data? {
         guard let url = Bundle.main.url(forResource: "DemoCatch", withExtension: "json"), let data = try? Data(contentsOf: url),
               var demo = try? JSONDecoder().decode(CatchAnalysis.self, from: data) else { return nil }
-        // Mit dem Barschfoto (`-qaPhoto demo-barsch.jpg`) passt das Beispiel zum Bild, sonst ist es die Forelle.
-        let perch = UserDefaults.standard.string(forKey: "qaPhoto") == "demo-barsch.jpg"
+        // Art und Länge passen zum Foto (`-qaPhoto …`), ohne Angabe ist es die große Forelle.
+        let photo = UserDefaults.standard.string(forKey: "qaPhoto") ?? ""
+        let perch = photo == "demo-barsch.jpg", small = photo == "demo-forelle-klein.jpg"
         let species: FishSpecies = perch ? .perch : .brown_trout
         demo.species = SpeciesInfo(speciesID: species.rawValue, commonName: species.title,
                                    latinName: perch ? "Perca fluviatilis" : "Salmo trutta fario", confidence: "high")
-        demo.lengthCm = perch ? 22 : 52
-        demo.lengthLowCm = perch ? 21 : 49
-        demo.lengthHighCm = perch ? 23 : 55
+        demo.lengthCm = perch ? 34 : (small ? 23 : 52)
+        demo.lengthLowCm = perch ? 33 : (small ? 22 : 49)
+        demo.lengthHighCm = perch ? 35 : (small ? 24 : 55)
+        demo.ends = DemoPhoto.ends[perch ? "demo-barsch" : (small ? "demo-forelle-klein" : "demo-forelle")]
         demo.features = perch ? [] : [T("demo.feature.1"), T("demo.feature.2"), T("demo.feature.3")]
-        // Auf keinem Beispielbild liegt ein Maßband, das steht dabei.
         demo.sizeBasis = T("demo.basis")
         demo.handling = T("demo.handling")
         demo.funFact = ""

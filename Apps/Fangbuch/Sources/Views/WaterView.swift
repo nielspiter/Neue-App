@@ -116,7 +116,8 @@ struct WaterView: View {
             let others = shown.filter { $0.lengthCm <= 0 }
             let longest = measured.map { $0.shownLength.span?.upperBound ?? $0.lengthCm }.max() ?? 0
             CatchColumns(items: measured, records: Set(measured.filter { CatchInsights.isRecord($0, among: catches) }.map(\.persistentModelID)),
-                         now: now, height: TodayMath.columns(room: room.height, others: others.count, share: longest / TapeMath.top(length: longest)),
+                         now: now, height: TodayMath.columns(room: room.height, others: others.count, share: longest / TapeMath.top(length: longest),
+                                                    hasPhoto: measured.contains { $0.photo != nil }),
                          width: room.width) { opened = $0 }
             more(others)
         } else if let first = measured.first {
@@ -141,8 +142,8 @@ struct WaterView: View {
             HangingCard(picture: .of(item), info: item.shownLength, height: height,
                         note: item.lengthLabel.origin == .measured ? "" : item.lengthLabel.word, action: nil) {
                 VStack(alignment: .leading, spacing: 10) {
-                    CatchHeadline(item: item, now: now, isRecord: CatchInsights.isRecord(item, among: catches), showsOrigin: false, size: 22)
-                    if showsPhoto { CatchPhoto(item.photo, width: 60) }
+                    CatchHeadline(item: item, now: now, isRecord: CatchInsights.isRecord(item, among: catches), showsOrigin: false, splitsPlace: true, size: 22)
+                    if showsPhoto { CatchPhoto(item.photo) }
                 }
             }
             .contentShape(Rectangle())
@@ -156,7 +157,7 @@ struct WaterView: View {
             VStack(alignment: .leading, spacing: 0) {
                 CatchPicture(item: item, height: height, showsPhoto: false)
                 FangStack(alignment: .top, spacing: 12) {
-                    if item.lengthCm > 0 { CatchPhoto(item.photo, width: 60) }
+                    if item.lengthCm > 0 { CatchPhoto(item.photo) }
                     CatchHeadline(item: item, now: now, isRecord: CatchInsights.isRecord(item, among: catches), showsMeasured: false)
                 }
                 .padding(.horizontal, FangStyle.gutter)
@@ -259,7 +260,7 @@ enum FreePhotos {
 }
 
 /// Mehrere Fänge eines Tages nebeneinander am selben Lineal. Jede Längenlinie endet mit ihrer Spalte, darunter stehen mit 16 Punkten Luft
-/// Art und Rekord, Länge und eigenes Foto, dann die Zeit. Auf der Latte zeigt je ein kräftiger Strich die Länge. Passen nicht alle, rollt die Reihe.
+/// Art und Rekord, Länge, eigenes Foto, dann die Zeit. Auf der Latte zeigt je ein kräftiger Strich die Länge. Passen nicht alle, rollt die Reihe.
 struct CatchColumns: View {
     let items: [Catch]
     let records: Set<PersistentIdentifier>
@@ -319,12 +320,9 @@ struct CatchColumns: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 CatchHeadline(item: item, now: now, isRecord: records.contains(item.persistentModelID), part: .name)
-                HStack(alignment: .center, spacing: 10) {
-                    BigNumber(number: label.number, unit: T("table.cm"), size: 48)
-                    // Das Foto zeigt, was die Zeichnung nicht kann: den eigenen Fisch.
-                    CatchPhoto(item.photo)
-                    Spacer(minLength: 0)
-                }
+                BigNumber(number: label.number, unit: T("table.cm"), size: 48)
+                // Das Foto zeigt, was die Zeichnung nicht kann: den eigenen Fisch, ganz und über die Breite der Spalte.
+                CatchPhoto(item.photo, width: width, height: TodayMath.strip, ends: item.analysis?.ends).padding(.bottom, 4)
                 CatchHeadline(item: item, now: now, showsMeasured: false, part: .origin)
             }
             .padding(.top, HangMath.air)
@@ -358,11 +356,15 @@ enum TodayMath {
 
     /// Mehrere Fische nebeneinander: Titel 62, Luft 16, Worte unter dem längsten 139, leise Wege 52, Luft 8.
     static let words: CGFloat = 277
+    /// Höhe des eigenen Fotos unter der Zahl.
+    static let strip: CGFloat = 56
 
     /// Höhe des gemeinsamen Lineals; `share` = Anteil, den der längste Fisch davon füllt.
-    static func columns(room: CGFloat, others: Int, share: Double) -> CGFloat {
+    /// `hasPhoto`: Unter den Zahlen liegt ein eigenes Foto.
+    static func columns(room: CGFloat, others: Int, share: Double, hasPhoto: Bool = false) -> CGFloat {
         let rows = others > 0 ? rowsTop + row * CGFloat(min(others, 2)) : 0
-        return min(most, max((room - words - rows) / CGFloat(max(share, 0.1)), least))
+        let photo = hasPhoto ? strip + 4 : 0
+        return min(most, max((room - words - photo - rows) / CGFloat(max(share, 0.1)), least))
     }
 
     /// `room` = sichtbare Höhe der Seite, `others` = weitere Fänge des Tages.
@@ -399,12 +401,7 @@ struct CatchPhotoStrip: View {
 
     var body: some View {
         if let photo = FangPhoto.image(item.photo) {
-            Color.clear
-                .frame(height: typeSize.isAccessibilitySize ? 156 : 200)
-                .frame(maxWidth: .infinity)
-                .overlay { Image(uiImage: photo).resizable().scaledToFill() }
-                .clipped()
-                .accessibilityHidden(true)
+            MeasuredPhoto(image: photo, ends: item.analysis?.ends, height: typeSize.isAccessibilitySize ? 156 : 200)
         }
     }
 }
@@ -422,6 +419,8 @@ struct CatchHeadline: View {
     var showsOrigin = true
     /// `name`: nur Art und Rekord, `origin`: nur Herkunft der Länge, wann und wo.
     var part = Part.all
+    /// Das Gewässer in einer eigenen Zeile, sonst hinter der Zeit.
+    var splitsPlace = false
     /// Schriftgröße der Art.
     var size: CGFloat = 17
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -447,10 +446,8 @@ struct CatchHeadline: View {
                 Text(T("record.new")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.ink)
             }
             if part != .name {
-                Text(item.lengthCm > 0 ? whenText : CatchTable.list(T("length.none"), whenText))
-                    .font(FangStyle.font(15))
-                    .foregroundStyle(FangStyle.sub)
-                    .fixedSize(horizontal: false, vertical: true)
+                quiet(CatchTable.list(item.lengthCm > 0 ? "" : T("length.none"), whenText, splitsPlace ? "" : item.water))
+                if splitsPlace, !item.water.isEmpty { quiet(item.water) }
             }
         }
         .multilineTextAlignment(.leading)
@@ -461,7 +458,14 @@ struct CatchHeadline: View {
     /// Heute nur die Uhrzeit, sonst der Tag.
     private var whenText: String {
         let isToday = Calendar.current.isDate(item.date, inSameDayAs: now)
-        return CatchTable.list(isToday ? CatchTable.timeText(item.date) : CatchTable.whenText(item.date, now: now), item.water)
+        return isToday ? CatchTable.timeText(item.date) : CatchTable.whenText(item.date, now: now)
+    }
+
+    private func quiet(_ text: String) -> some View {
+        Text(text)
+            .font(FangStyle.font(15))
+            .foregroundStyle(FangStyle.sub)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

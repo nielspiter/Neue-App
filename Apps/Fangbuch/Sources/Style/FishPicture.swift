@@ -108,13 +108,23 @@ enum FangPhoto {
     }()
 
     /// Das Foto für eine kleine Kachel, ohne leeren Rand (`PhotoTrim`).
-    static func tile(_ data: Data?, aspect: CGFloat) -> UIImage? {
+    /// In der Größe der Kachel gerechnet: Erst beim Zeichnen verkleinert, wirkten Gras und Kies überschärft.
+    static func tile(_ data: Data?, size: CGSize, ends: FishEnds? = nil) -> UIImage? {
         guard let data, let full = Self.image(data) else { return nil }
-        let key = "\(data.count)-\(data.hashValue)-\(Int(aspect * 100))" as NSString
+        let key = "\(data.count)-\(data.hashValue)-\(Int(size.width))x\(Int(size.height))" as NSString
         if let hit = small.object(forKey: key) { return hit }
-        let trimmed = PhotoTrim.apply(full, aspect: aspect)
-        small.setObject(trimmed, forKey: key)
-        return trimmed
+        // Ist bekannt, wo der Fisch liegt, rückt er in die Mitte; sonst fällt nur ein leerer Rand weg.
+        let trimmed = ends == nil ? PhotoTrim.apply(full, aspect: size.width / max(size.height, 1)) : full
+        let place = PhotoFrame.rect(image: trimmed.size, box: size, ends: ends)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = true
+        let tile = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            context.cgContext.interpolationQuality = .high
+            trimmed.draw(in: place)
+        }
+        small.setObject(tile, forKey: key)
+        return tile
     }
 
     static func image(_ data: Data?) -> UIImage? {
@@ -234,7 +244,7 @@ enum PhotoTrim {
     }
 }
 
-/// Das eigene Foto klein neben Art und Datum, immer rechteckig und mit Umgebung.
+/// Das eigene Foto klein neben Art und Datum, immer rechteckig und mit Umgebung. Drei zu zwei wie ein Querformat: Vom Fisch fehlt nichts.
 struct CatchPhoto: View {
     let image: UIImage
     let width: CGFloat
@@ -242,8 +252,8 @@ struct CatchPhoto: View {
 
     /// Foto eines Fangs, `nil` = keins gespeichert oder nicht lesbar.
     @MainActor
-    init?(_ data: Data?, width: CGFloat = 48, height: CGFloat = 48) {
-        guard let image = FangPhoto.tile(data, aspect: width / max(height, 1)) else { return nil }
+    init?(_ data: Data?, width: CGFloat = 60, height: CGFloat = 40, ends: FishEnds? = nil) {
+        guard let image = FangPhoto.tile(data, size: CGSize(width: width, height: height), ends: ends) else { return nil }
         self.image = image
         self.width = width
         self.height = height
@@ -258,7 +268,7 @@ struct CatchPhoto: View {
     }
 }
 
-/// Kleines Bild einer Zeile, 60×48: das eigene Foto, sonst die Zeichnung der Art.
+/// Kleines Bild einer Zeile, 60×40: das eigene Foto, sonst die Zeichnung der Art.
 struct CatchThumb: View {
     let item: Catch
 

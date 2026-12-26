@@ -17,7 +17,7 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 | Farben | Petrol `#0E9AA7` (Flächen `#0A7F8A`, dunkel `#2CC2CF`), weißer Grund, Rot `#D5302F` nur bei Unterschreitung, Schonzeit und Löschen, immer mit Wort; alle Werte in `Sources/Style/FangStyle.swift` |
 
 ## Eigener Nutzen
-- **Fangkarte mit Lineal:** eigenes Foto über die volle Breite, darunter gleich die Antwort, dann der Fisch am Lineal mit Art und Länge (Antippen ändert die Art oder misst nach, bei Schätzung „Nachmessen“ als Knopf), darunter Schonzeit und Quelle zum Aufklappen (Quelle immer sichtbar, bei Verbot und Warnung alles offen), Gewässer und Köder; Verbleib direkt umschaltbar. Merkmale, Verwechslung und Umgang auf dem Blatt zur Art (`SpeciesSheet`). Fisch hängt am Lineal, Schätzspanne als helles Band, Schonmaß als Linie (rot nur, wenn der Fisch sicher darunter liegt).
+- **Fangkarte mit Lineal:** oben die Antwort mit dem Kreuz daneben, dann das eigene Foto über die volle Breite mit Strichen an Maul und Schwanzende, darunter der Fisch am Lineal mit Art und Länge (Antippen ändert die Art oder misst nach, bei Schätzung „Nachmessen“ als Knopf), darunter Schonzeit und Quelle zum Aufklappen (Quelle immer sichtbar, bei Verbot und Warnung alles offen), Gewässer und Köder; Verbleib direkt umschaltbar. Merkmale, Verwechslung und Umgang auf dem Blatt zur Art (`SpeciesSheet`). Fisch hängt am Lineal, Schätzspanne als helles Band, Schonmaß als Linie (rot nur, wenn der Fisch sicher darunter liegt).
   Urteil in Worten, gerechnet auf dem iPhone aus der Tabelle, nie Grün: zuerst die Antwort für den Fangtag („Laut Tabelle über dem Schonmaß, heute keine Schonzeit“) oder die Warnung, dann die Schonzeit und
   immer „Tabelle Bayern, nicht amtlich bestätigt“, solange der Eintrag unbelegt ist. Liegt eine geschätzte
   Spanne ganz über dem Schonmaß, heißt es „Geschätzt über dem Schonmaß“ mit „Vor dem Mitnehmen nachmessen“. Fälle: über dem Schonmaß, wohl darüber, knapp (nachmessen), bitte nachmessen, untermaßig, Schonzeit, ganzjährig geschont, Art bestätigen, Gewässer prüfen, nicht geprüft.
@@ -85,7 +85,8 @@ nicht schafft. `onDeleteAllData` sollte einen Fehler zurückgeben und den Kern d
 - Standort nur „beim Benutzen“ und nur für das Wetter zum Fang (WeatherKit, ungefährer Ort an Apple, gespeichert nur im Fang auf dem iPhone); ohne Erlaubnis Wetter von Hand. Das Gewässer wird als Name eingetragen, die Fotoauswertung bekommt keinen Standort.
 
 ## Fotos vor dem Store
-- Forelle, Hecht und Barsch sind seit dem 25.12.2026 ganze Fische auf Beispielbildern (mit KI erzeugt, `Resources/DemoPhotos/LIZENZEN.md`), ohne Maßband.
+- Forelle, kleine Forelle, Hecht und Barsch sind seit dem 26.12.2026 ganze Fische neben einem Maßband auf Beispielbildern (mit KI erzeugt, `Resources/DemoPhotos/LIZENZEN.md`); die Beispiellängen stehen so auf dem Band.
+- Striche an Maul und Schwanzende (`Style/MeasuredPhoto.swift`) kommen aus dem Feld `fish_ends` der Auswertung (`proxy/src/recipes/fishing.ts`). Fehlt es oder ist es unglaubhaft, steht kein Strich da. Vor dem Store an echten Fotos prüfen, wie genau die Punkte sitzen.
 - Für die App-Prüfung fehlt ein echtes Foto von einem Fisch neben einem Maßband: Ohne Maßband nennt die Auswertung keine Länge.
 
 ## Offene Punkte

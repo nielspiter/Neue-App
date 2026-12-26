@@ -4,12 +4,16 @@ Freie Fotos (Unsplash-Lizenz) und mit KI erzeugte Beispielbilder, vom Test-Stran
 
 | Datei | Lizenz | Urheber | Quelle |
 | --- | --- | --- | --- |
-| demo-forelle.jpg (Gras oben und unten gespiegelt ergänzt, Fisch unverändert) | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | ganze Bachforelle auf nassem Gras |
-| demo-hecht.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | ganzer Hecht auf der Abhakmatte |
-| demo-barsch.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | ganzer Flussbarsch auf Kieseln |
-| demo-fluss.jpg | Unsplash-Lizenz | Karsten Würth | https://images.unsplash.com/photo-1482709404205-9905daf4dcdd |
+| demo-forelle.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | Bachforelle auf nassem Gras, Maßband von 0 bis 52 cm |
+| demo-forelle-klein.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | kleine Bachforelle auf der Matte, Maßband von 0 bis 23 cm |
+| demo-hecht.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | Hecht auf der Abhakmatte, Maßband von 0 bis 74 cm |
+| demo-barsch.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | Flussbarsch auf Kieseln, Maßband von 0 bis 34 cm |
+| demo-fluss.jpg | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | – | klarer Bergfluss am Morgen |
 | demo-see.jpg (beschnitten) | Unsplash-Lizenz | Tanel A. Lind | https://images.unsplash.com/photo-1689426612349-489dddeed87f |
 | demo-teich.jpg (beschnitten) | Unsplash-Lizenz | Ginger Jordan | https://images.unsplash.com/photo-1699378537079-958debbfb6a1 |
+
+Auf den vier Fischbildern ist die Teilung des Maßbands nachgezeichnet, damit die Null am Maul liegt und die Zahl am Schwanzende stimmt.
+Die Bilder zeigen keine echten Fänge.
 
 Die Gewässer auf den Fotos sind nur Beispiele; in der App tragen sie erfundene Namen ohne echten Ort.
 Die gezeichneten Fische (`fisch-…`) sind eigene Arbeit.

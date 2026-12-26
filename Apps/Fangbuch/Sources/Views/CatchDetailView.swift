@@ -196,7 +196,7 @@ struct CatchDetailView: View {
                 CatchPhotoStrip(item: item)
                 HangingCard(picture: .of(item), info: item.shownLength, minSize: item.released ? 0 : item.minSizeCm,
                             note: item.lengthLabel.word, action: remeasures ? nil : { withAnimation { remeasures = true } }) {
-                    CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord, showsOrigin: false, size: 22)
+                    CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord, showsOrigin: false, splitsPlace: true, size: 22)
                 }
             } else {
                 CatchPicture(item: item, showsMinimum: !item.released)
@@ -216,7 +216,11 @@ struct CatchDetailView: View {
                 .padding(.top, 10)
             Spacer(minLength: 0)
             if let image = FangPhoto.image(item.photo) {
-                Image(uiImage: image).resizable().scaledToFit().accessibilityLabel(item.displaySpecies)
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .overlay { if let ends = item.analysis?.ends { EndMarks(ends: ends).clipped() } }
+                    .accessibilityLabel(item.displaySpecies)
             }
             Spacer(minLength: 0)
         }

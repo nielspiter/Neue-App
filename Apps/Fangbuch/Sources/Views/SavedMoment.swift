@@ -68,12 +68,7 @@ struct SavedMoment: View {
                 // Unter der Latte Platz für die Zahl: Sie steht unter der Längenlinie und reicht tiefer als das Lineal.
                 .frame(height: stageHeight + HangMath.zero + HangingScale.foot + (typeSize.isAccessibilitySize ? 80 : 44))
         } else {
-            Color.clear
-                .frame(height: 260)
-                .frame(maxWidth: .infinity)
-                .overlay { Image(uiImage: photo).resizable().scaledToFill() }
-                .clipped()
-                .accessibilityHidden(true)
+            MeasuredPhoto(image: photo, height: 262)
         }
     }
 
