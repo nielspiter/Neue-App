@@ -6605,5 +6605,93 @@
    "quality",
    "size"
   ]
+ },
+ "medizin-skript-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 53,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 53
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1425
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "medizin-skript-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 51,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 51
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1423
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "medizin-skript-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 52,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 52
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1424
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "medizin-skript-4": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 53,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 53
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1425
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
