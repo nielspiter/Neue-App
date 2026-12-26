@@ -112,8 +112,8 @@ struct MurentoPaywall: View {
     private var page: some View {
         PageTitle(text: T("paywall.headline"))
         ExampleFinding().padding(.top, 6)
-        plans.padding(.top, 16)
-        free.padding(.top, 14)
+        plans.padding(.top, 10)
+        free.padding(.top, 12)
     }
 
     /// Größte Schrift: Preise zuerst, das Bild darunter.
@@ -407,7 +407,7 @@ private struct ExampleFinding: View {
             Text(T("paywall.sample")).font(.subheadline).foregroundStyle(Style.mute)
                 .fixedSize(horizontal: false, vertical: true)
             if let outline = DemoOutline.corner.last {
-                let scale = KringelCutout.scale(for: [outline], maxWidth: Self.width, maxHeight: 150)
+                let scale = KringelCutout.scale(for: [outline], maxWidth: Self.width, maxHeight: 108)
                 let size = KringelCutout.size(outline, scale: scale)
                 let head = place(0.462, 0.346, outline, scale), left = place(0.423, 0.663, outline, scale), right = place(0.631, 0.556, outline, scale)
                 VStack(alignment: .leading, spacing: 0) {

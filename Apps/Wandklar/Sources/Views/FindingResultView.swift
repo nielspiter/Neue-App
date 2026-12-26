@@ -204,9 +204,8 @@ struct FindingResultView: View {
             VStack(alignment: .leading, spacing: 0) {
                 WallPicture(image: images.first, outline: outline, old: target?.latest?.outline, kind: analysis.kind)
                     .frame(height: typeSize.isAccessibilitySize ? 150 : 212)
-                    .overlay(alignment: .bottomTrailing) { if isDemo, !typeSize.isAccessibilitySize { SampleNote().padding(.horizontal, Style.gutter) } }
-                // Bei sehr großer Schrift deckte der Hinweis das Foto samt Kringel zu.
-                if isDemo, typeSize.isAccessibilitySize { SampleNote().padding(.horizontal, Style.gutter).padding(.bottom, 10) }
+                // Auf dem Foto deckte der Hinweis den Kringel zu.
+                if isDemo { SampleNote().padding(.horizontal, Style.gutter).padding(.bottom, typeSize.isAccessibilitySize ? 10 : 4) }
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 4) {
                         UrgencyLine(level: urgency, large: true)
