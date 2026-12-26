@@ -3208,5 +3208,211 @@
   "prompt": "A loose arrangement of rolled oats, cooked wholegrain rice and one slice of dark wholegrain bread. Realistic product-style photograph from straight above, soft daylight, crisp, true to life, isolated on a fully transparent background, clean edge, no shadow, no text, no logo, no brand.",
   "size": "1024x1024",
   "transparent": true
+ },
+ {
+  "name": "faden2-stoff-bag",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a soft leather handbag with one handle, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stilfaden/stoff-bag.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-chino",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: cotton chinos, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stilfaden/stoff-chino.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-coat",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: an open wool coat, lining visible, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stilfaden/stoff-coat.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-coat-offen",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: an open wool coat, the middle between the fronts is empty and transparent, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stilfaden/stoff-coat-offen.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-dress",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a sleeveless cotton summer dress, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stilfaden/stoff-dress.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-jeans",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: worn straight denim jeans, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stilfaden/stoff-jeans.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-knit",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a chunky wool sweater, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stilfaden/stoff-knit.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-loafer",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a pair of leather loafers standing side by side, seen from the front, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stilfaden/stoff-loafer.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-scarf",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a ribbed knitted scarf, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stilfaden/stoff-scarf.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-shirt",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a cotton shirt with buttons, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stilfaden/stoff-shirt.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-shorts",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: cotton shorts, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stilfaden/stoff-shorts.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-skirt",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a midi skirt, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stilfaden/stoff-skirt.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-sneaker",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a pair of plain leather sneakers standing side by side, seen from the front, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stilfaden/stoff-sneaker.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-tee",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a cotton t-shirt, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stilfaden/stoff-tee.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-stoff-trousers",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: pleated wool trousers, in a completely neutral light grey without any colour tint.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stilfaden/stoff-trousers.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-teil-chino",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: navy cotton chinos.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stilfaden/teil-chino.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-teil-hemd",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a light blue oxford shirt.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stilfaden/teil-hemd.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-teil-jeans",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: worn dark blue denim jeans.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stilfaden/teil-jeans.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-teil-kleid",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a mustard yellow sleeveless cotton dress.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stilfaden/teil-kleid.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-teil-pullover",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a cream chunky wool sweater.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/stilfaden/teil-pullover.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-teil-schal",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a mid grey ribbed knitted scarf.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stilfaden/teil-schal.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "faden2-teil-tasche",
+  "prompt": "A real photograph, not a rendering and not a catalogue ghost mannequin: a worn, freshly washed garment from an ordinary person's wardrobe laid flat on a table and photographed straight from above in soft window light coming from the upper left. Natural uneven creases and slight asymmetry, visible real fabric structure, gentle shadows only inside the folds. Keep the cut, orientation and overall outline of the reference picture so that it fills the frame the same way. Isolated on a fully transparent background with a clean edge, no outer shadow, no hanger, no person, no label, no logo, no text. The item: a black soft leather handbag with small brass fittings.",
+  "size": "1024x1536",
+  "images": [
+   "quelle/stilfaden/teil-tasche.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "formwerk2-tag60b",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/formwerk2-tag1.png"
+  ],
+  "prompt": "Exactly the same photograph: same man, same face, same room, same camera position, framing, pose, arms, hands, feet, clothes and light. Only change: after three months of regular strength training his shoulders are clearly but believably broader (about five percent wider outline at the upper arms) and straighter, the belly is flatter and the waist outline about five percent narrower. Realistic, no athlete, no other change."
  }
 ]
