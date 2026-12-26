@@ -8,7 +8,7 @@ BUNDLE=$(grep -m1 "PRODUCT_BUNDLE_IDENTIFIER:" "$ROOT/Apps/$APP/project.yml" | a
 mkdir -p "$OUT"
 cd "$ROOT/Apps/$APP"
 # Nur Prüfstand: Ein hängender simctl-Aufruf (Lauf 51881258465) wird nach 5 Minuten beendet statt den ganzen Lauf zu blockieren.
-xcrun() { perl -e 'alarm shift; exec @ARGV' "${XCRUN_MAX:-300}" /usr/bin/xcrun "$@"; }
+xcrun() { perl -e 'alarm shift; exec @ARGV' "${XCRUN_MAX:-1500}" /usr/bin/xcrun "$@"; }
 SIM=$("$ROOT/scripts/pick_simulator.sh")
 xcrun simctl boot "$SIM" 2>/dev/null || true
 # SHOT_APP = Pfad zu einer schon gebauten App (.app für den Simulator): dann nicht selbst bauen.
@@ -66,7 +66,7 @@ BANNER_CHECK="$RUNNER_TEMP/banner_check"
 RUHIG_TMP=$(mktemp -t ruhig).png
 ruhig() {
   local max=$1 prev="" same=0 start=$SECONDS h
-  sleep 5
+  sleep "${ERST:-5}"
   while [ $((SECONDS - start)) -lt "$max" ]; do
     if xcrun simctl io "$SIM" screenshot "$RUHIG_TMP" >/dev/null 2>&1 && [ "$(wc -c < "$RUHIG_TMP")" -ge "$LEER_UNTER" ]; then
       h=$(md5 -q "$RUHIG_TMP" 2>/dev/null || md5sum "$RUHIG_TMP" | cut -d' ' -f1)
@@ -79,6 +79,8 @@ ruhig() {
 
 shot() {
   local name=$1; shift
+  local ERST=5
+  case " $* " in *" -shotNote "*) ERST=20 ;; esac
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
   local alt; alt=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data 2>/dev/null || true)
   [ -n "$alt" ] && rm -f "$alt/tmp/shot-result-ready"
