@@ -12,6 +12,11 @@ struct BoxTile: Identifiable {
     var isEstimate = false
     /// Unten im Fach steht schon eine Beschriftung mit einem Betrag; dann nennt das Fach ohne Foto nur den Namen.
     var hasCaption = false
+    /// Bestandteile; ohne Foto füllen sie ein großes Fach als farbige, benannte Felder.
+    var parts: [FoodPart] = []
+
+    /// Zeigt das Fach in dieser Größe die farbigen Felder?
+    func showsParts(in size: CGSize) -> Bool { image == nil && FoodFields.fits(parts, in: size) }
 
     /// Grammzahl im Fach ohne Foto; „≈“ = geschätzt.
     var amount: String { hasCaption ? "" : T(isEstimate ? "unit.g.approx" : "unit.g", net.whole) }
@@ -120,6 +125,8 @@ struct LunchBox<Caption: View, Free: View>: View {
                 .resizable()
                 .scaledToFill()
                 .frame(width: size.width, height: size.height)
+        } else if !style.isMini, tile.showsParts(in: size) {
+            FoodFields(parts: tile.parts, size: size, captionHeight: tile.hasCaption ? 90 : 0)
         } else {
             // In den schmalen Dosen im Verlauf nur ein ganzer Name, kein einzelner Buchstabe.
             FoodFill(name: tile.name, amount: tile.amount, size: size, fontSize: style.isMini ? 11 : 15, padding: style.isMini ? 6 : 12,
@@ -208,30 +215,37 @@ private struct BoxShell: View {
     }
 }
 
-/// Beschriftung unten im Fach: auf einem Foto weiß auf dunklem Verlauf, ohne Foto die Schriftfarbe der Seite.
+/// Beschriftung unten im Fach: auf einem Foto weiß auf dunklem Verlauf, auf farbigen Feldern dunkel, sonst die Schriftfarbe der Seite.
 struct TileCaption<Content: View>: View {
     private let padding: CGFloat
     private let onPhoto: Bool
+    private let onParts: Bool
     private let rise: CGFloat
     private let content: Content
 
     /// - Parameter rise: Höhe des dunklen Auslaufs über der Schrift.
-    init(padding: CGFloat = 13, onPhoto: Bool = true, rise: CGFloat = 36, @ViewBuilder content: () -> Content) {
+    init(padding: CGFloat = 13, onPhoto: Bool = true, onParts: Bool = false, rise: CGFloat = 36, @ViewBuilder content: () -> Content) {
         self.padding = padding
         self.onPhoto = onPhoto
+        self.onParts = onParts
         self.rise = rise
         self.content = content()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
-            .foregroundStyle(onPhoto ? Color.white : Tone.text)
+            .foregroundStyle(color)
             .multilineTextAlignment(.leading)
             .padding(padding)
             .padding(.top, rise)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { if onPhoto { scrim } }
             .frame(maxHeight: .infinity, alignment: .bottom)
+    }
+
+    private var color: Color {
+        if onPhoto { return .white }
+        return onParts ? Food.ink : Tone.text
     }
 
     private var scrim: LinearGradient {
@@ -269,7 +283,7 @@ enum MealPhotos {
 extension KetoMeal {
     var tile: BoxTile {
         BoxTile(id: id.uuidString, name: name, net: netCarbs, image: showsOldFood ? nil : MealPhotos.image(self),
-                isEstimate: isEstimate)
+                isEstimate: isEstimate, parts: items.map { FoodPart(name: $0.name, weight: $0.grams) })
     }
 }
 

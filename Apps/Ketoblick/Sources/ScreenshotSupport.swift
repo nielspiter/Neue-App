@@ -89,7 +89,7 @@ enum ScreenshotSupport {
                                 photo: demoPhoto("demo-salat"), photoShowsSwap: true, items: dish.adjustedItems(applying: [0], portion: 1)))
     }
 
-    /// So sieht ein Tausch ohne passendes Foto aus: ein Fach mit Name und Grammzahl.
+    /// So sieht ein Tausch ohne passendes Foto aus: ein Fach mit den Bestandteilen.
     private static func insertBowlWithoutPhoto(context: ModelContext) {
         func part(_ name: String, _ grams: Double, _ net: Double) -> KetoItem {
             KetoItem(name: name, grams: grams, netCarbs: net, fiber: 2, protein: 6, fat: 8, kcal: 110, mainCarbSource: false)

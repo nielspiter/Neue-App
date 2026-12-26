@@ -1,6 +1,90 @@
 import SwiftUI
 import PhotoCore
 
+/// Ein Bestandteil in einem Fach ohne Foto.
+struct FoodPart: Hashable {
+    let name: String
+    /// Menge auf dem Teller in Gramm.
+    let weight: Double
+}
+
+/// Großes Fach ohne Foto, dessen Bestandteile bekannt sind: beschriftete Felder in den Farben des Essens, wie in einer Dose
+/// mit Trennwänden. Kein erfundenes Bild. Die Aufteilung folgt der Menge auf dem Teller, die ganze Fläche bleibt Netto-Kohlenhydrate.
+struct FoodFields: View {
+    let parts: [FoodPart]
+    let size: CGSize
+    /// So viel Platz braucht unten eine Beschriftung; dort steht kein Name.
+    var captionHeight: CGFloat = 0
+
+    private static let gap: CGFloat = 3
+    private static let fontSize: CGFloat = 14
+    private static let smallestShare: Double = 0.2
+
+    /// Unter dieser Größe blieben Felder ohne Namen; dann zeigt das Fach nur eine ruhige Fläche (`FoodFill`).
+    static func fits(_ parts: [FoodPart], in size: CGSize) -> Bool {
+        parts.count > 1 && size.width >= 72 && size.height >= 110
+    }
+
+    /// Die größten vier.
+    static func shown(_ parts: [FoodPart]) -> [FoodPart] {
+        let named = parts.filter { !$0.name.isEmpty }
+        return Array(named.sorted { $0.weight > $1.weight }.prefix(4))
+    }
+
+    /// Anteile der Felder, zusammen 1; auch wenig bleibt lesbar.
+    static func shares(_ parts: [FoodPart]) -> [Double] {
+        let sum: Double = parts.reduce(0) { $0 + max($1.weight, 0) }
+        let raw: [Double] = parts.map { part in
+            let share: Double = sum > 0 ? part.weight / sum : 0
+            return max(share, smallestShare)
+        }
+        let all: Double = raw.reduce(0, +)
+        return raw.map { $0 / all }
+    }
+
+    var body: some View {
+        let list = Self.shown(parts)
+        let count = CGFloat(max(list.count, 1))
+        // Breite Fächer teilen sich nebeneinander, hohe untereinander.
+        let isRow = size.width > size.height * 1.4 && size.width / count >= 90
+        let length: CGFloat = isRow ? size.width : size.height
+        let room: CGFloat = max(length - Self.gap * (count - 1), 1)
+        let lengths: [CGFloat] = Self.shares(list).map { room * CGFloat($0) }
+        let layout = isRow ? AnyLayout(HStackLayout(spacing: Self.gap)) : AnyLayout(VStackLayout(spacing: Self.gap))
+        return layout {
+            ForEach(list.indices, id: \.self) { index in
+                let width: CGFloat = isRow ? lengths[index] : size.width
+                let height: CGFloat = isRow ? size.height : lengths[index]
+                let top: CGFloat = isRow ? 0 : lengths.prefix(index).reduce(0, +)
+                field(list[index], CGSize(width: width, height: height), top: top)
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .background(Tone.floor)
+    }
+
+    private func field(_ part: FoodPart, _ field: CGSize, top: CGFloat) -> some View {
+        let isFree = top + Self.fontSize * 2 <= size.height - captionHeight
+        let hasRoom = field.width >= 60 && field.height >= Self.fontSize * 1.7
+        let radius: CGFloat = min(9, min(field.width, field.height) / 3)
+        return ZStack(alignment: .topLeading) {
+            Food.color(for: part.name)
+            if isFree, hasRoom {
+                Text(part.name)
+                    .font(.system(size: Self.fontSize, weight: .semibold))
+                    .lineLimit(field.height >= Self.fontSize * 3.4 ? 2 : 1)
+                    .minimumScaleFactor(0.75)
+                    .multilineTextAlignment(.leading)
+                    .foregroundStyle(Food.ink)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+            }
+        }
+        .frame(width: field.width, height: field.height)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+    }
+}
+
 /// Fach ohne Foto: eine ruhige Fläche mit Name und Grammzahl. Kein erfundenes Bild, keine Farben, die etwas bedeuten könnten.
 /// Schmale Fächer zeigen statt des Namens ein Zeichen, das nie an den Rand stößt.
 struct FoodFill: View {
@@ -62,8 +146,11 @@ struct FoodFill: View {
     }
 }
 
-/// Ordnet Essen nach dem Namen einer Gruppe zu (deutsch und englisch); daraus folgt das Zeichen im schmalen Fach.
+/// Ordnet Essen nach dem Namen einer Gruppe zu (deutsch und englisch); daraus folgen Farbe und Zeichen. Unbekanntes bleibt sandfarben.
 enum Food {
+    /// Schrift auf den Farben, hell wie dunkel dieselbe.
+    static let ink = Color(hex: 0x17131A)
+
     private static let green: UInt32 = 0xB3C78F
     private static let red: UInt32 = 0xE79A82
     private static let yellow: UInt32 = 0xF3CB6B
@@ -109,4 +196,6 @@ enum Food {
         if has(["fisch", "fish", "lachs", "salmon", "tuna"]) { return "fish.fill" }
         return hex(for: name) == green ? "leaf.fill" : "fork.knife"
     }
+
+    static func color(for name: String) -> Color { Color(hex: hex(for: name)) }
 }

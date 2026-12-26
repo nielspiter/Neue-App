@@ -295,7 +295,7 @@ struct TodayBox: View {
     @ViewBuilder
     private func caption(_ tile: BoxTile, _ size: CGSize) -> some View {
         if isOver, tile.id == last?.id, size.width >= 140, size.height >= 130 {
-            TileCaption(onPhoto: tile.image != nil) {
+            TileCaption(onPhoto: tile.image != nil, onParts: tile.showsParts(in: size)) {
                 Text(overText)
                     .font(.system(size: 40, weight: .regular))
                     .monospacedDigit()

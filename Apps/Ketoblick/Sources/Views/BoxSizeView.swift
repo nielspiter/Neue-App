@@ -91,8 +91,6 @@ private struct AnswerRow<Extra: View>: View {
     let title: String
     var subtitle: String?
     let isOn: Bool
-    var padding: CGFloat = 16
-    var spacing: CGFloat = 8
     let action: () -> Void
     @ViewBuilder let extra: Extra
 
@@ -100,7 +98,7 @@ private struct AnswerRow<Extra: View>: View {
         let theme = Recipe.theme
         let shape = RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
         return Button(action: action) {
-            VStack(alignment: .leading, spacing: spacing) {
+            VStack(alignment: .leading, spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).font(theme.font(.headline, weight: .semibold))
                     if let subtitle {
@@ -113,7 +111,7 @@ private struct AnswerRow<Extra: View>: View {
             }
             .foregroundStyle(isOn ? theme.onAccent : Color.primary)
             .padding(.horizontal, 18)
-            .padding(.vertical, padding)
+            .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { shape.fill(isOn ? theme.actionFill : AnyShapeStyle(Color.cardBackground)) }
             .overlay {
@@ -142,19 +140,39 @@ struct BoxSizeView: View {
     var body: some View {
         QuestionFrame(step: 0, title: T("q.style.title"), subtitle: T("q.style.sub"), onBack: onBack, onContinue: save) {
             // Flach genug, dass auch auf kleinen iPhones alle vier Größen ganz über dem Knopf stehen.
-            VStack(spacing: 8) {
-                ForEach(KetoPlan.Style.allCases, id: \.self) { option in
-                    AnswerRow(title: T("q.style.\(option.rawValue)"), subtitle: T("q.style.\(option.rawValue).sub"),
-                              isOn: option == style, padding: 8, spacing: 6) {
-                        guard option != style else { return }
-                        Haptics.tick()
-                        style = option
-                    } extra: {
-                        box(option.budget)
-                    }
-                }
+            VStack(spacing: 14) {
+                ForEach(KetoPlan.Style.allCases, id: \.self) { row($0) }
             }
         }
+    }
+
+    /// Ohne Kasten: Name mit Haken, darunter die Dose über die ganze Breite.
+    private func row(_ option: KetoPlan.Style) -> some View {
+        let isOn = option == style
+        return Button {
+            guard !isOn else { return }
+            Haptics.tick()
+            style = option
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(T("q.style.\(option.rawValue)")).font(.body.weight(.semibold))
+                        Text(T("q.style.\(option.rawValue).sub")).font(.footnote).foregroundStyle(Tone.mute)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    CheckMark(isOn: isOn)
+                }
+                box(option.budget)
+            }
+            .foregroundStyle(Tone.text)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
     private func save() {
@@ -169,10 +187,10 @@ struct BoxSizeView: View {
         GeometryReader { geo in
             let full: CGFloat = max(geo.size.width - 2 * Self.rim, 1)
             LunchBox(tiles: [Self.sample], budget: budget,
-                     style: BoxStyle(rim: Self.rim, radius: 10, gap: 1.5, tileRadius: 6, isMini: true,
+                     style: BoxStyle(rim: Self.rim, radius: 13, gap: 1.5, tileRadius: 7, isMini: true,
                                      inner: full * CGFloat(budget / KetoPlan.Style.lowcarb.budget)))
         }
-        .frame(height: 28)
+        .frame(height: 40)
         .accessibilityHidden(true)
     }
 }

@@ -261,6 +261,11 @@ final class KetoblickTests: XCTestCase {
         let tile = KetoMeal(name: "Bowl", macros: macros, confidence: "medium", swapsUsed: 1, photo: Data([1]), photoIsOutdated: true, items: items).tile
         XCTAssertNil(tile.image)
         XCTAssertEqual(tile.name, "Bowl")
+        XCTAssertTrue(tile.parts.contains(FoodPart(name: "Halloumi, gegrillt", weight: 160)))
+        XCTAssertTrue(tile.showsParts(in: CGSize(width: 110, height: 270)), "Großes Fach: farbige, benannte Bestandteile")
+        XCTAssertFalse(tile.showsParts(in: CGSize(width: 40, height: 270)), "Schmales Fach bleibt ruhig")
+        XCTAssertEqual(FoodFields.shown(tile.parts).count, 4)
+        XCTAssertEqual(FoodFields.shares(tile.parts).reduce(0, +), 1, accuracy: 0.001)
         XCTAssertEqual(tile.amount, T("unit.g.approx", 16.0.whole))
         XCTAssertEqual(KetoMeal(name: "Kaffee", macros: macros).tile.amount, T("unit.g", 16.0.whole), "Selbst eingetragen: ohne ≈")
         XCTAssertEqual(Food.symbol(for: "Kaffee mit Sahne"), "cup.and.saucer.fill")
