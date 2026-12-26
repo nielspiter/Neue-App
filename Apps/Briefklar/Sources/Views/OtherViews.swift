@@ -274,8 +274,9 @@ struct SituationRow: View {
             if let when {
                 Text(when).font(.post(fixed: min(tagSize, 34)))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.62)
                     .marked(tail: 13, extra: 6, seed: CGFloat(when.count % 5) + 1)
+                    .padding(.trailing, isLarge ? 0 : 8)  // Der Marker ragt über den Text hinaus und soll die Frage daneben nicht berühren.
             }
         }
         .frame(width: isLarge ? nil : 128, alignment: .leading)
