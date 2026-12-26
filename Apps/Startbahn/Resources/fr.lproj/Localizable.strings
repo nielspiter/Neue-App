@@ -62,7 +62,6 @@
 "cause.extraordinary" = "Intempéries, grève du contrôle aérien, sûreté";
 "rights.title" = "Vos droits de passager";
 "rights.intro" = "Selon le règlement UE 261 : jusqu’à 600 € par personne pour une arrivée avec 3 heures de retard, une annulation ou un refus d’embarquement. Le vérificateur est toujours gratuit.";
-"rights.empty" = "Dès qu’un vol est passé ou perturbé, il apparaît ici.";
 "rights.claimed" = "réclamé %@";
 "rights.noClaim" = "aucun droit";
 "rights.head.none" = "Probablement aucun droit";
@@ -75,7 +74,7 @@
 "rights.check.distance" = "Distance %d km";
 "rights.check.delay" = "Arrivée avec %@ de retard";
 "rights.check.reroute" = "Remplacement %@ plus tard";
-"rights.check.denied" = "Refus d’embarquement";
+"rights.check.denied" = "Refus d’embarquement contre votre gré";
 "rights.check.cause" = "Motif de la compagnie";
 "rights.deadline" = "Délai";
 "rights.deadlineNote" = "En Allemagne, 3 ans à partir de la fin de l’année du vol ; selon le pays, bien plus court.";
@@ -93,9 +92,8 @@
 "log.change" = "Année";
 "log.summary" = "%d vols · %@ en vol";
 "log.summary.one" = "%d vol · %@ en vol";
-"log.earth" = "Un tour de la Terre";
+"log.earth" = "Tour %d de la Terre";
 "log.earthLeft" = "encore %@ km";
-"log.earthDone" = "réussi +%@ km";
 "log.airports" = "Aéroports";
 "log.countries" = "Pays";
 "log.airlines" = "Compagnies";
@@ -298,7 +296,6 @@
 "flights.delayed" = "%@ de retard";
 "flights.earlier" = "%@ plus tôt";
 "state.gone" = "correspondance perdue";
-"state.short" = "correspondance courte";
 "state.tight" = "correspondance juste";
 "state.risk" = "Correspondance menacée";
 "steps.riskNote" = "%@ est annulé. Avinota ne sait pas si les deux vols font partie d’une même réservation. Demandez à la compagnie.";
@@ -363,7 +360,7 @@
 "rights.byCause" = "selon la cause, par personne";
 "rights.none.title" = "Rien en attente";
 "rights.none.sub" = "Vos droits selon UE 261, toujours gratuit";
-"rights.none.text" = "Dès 3 heures de retard à l’arrivée, en cas d’annulation ou de refus d’embarquement, une indemnité est possible.";
+"rights.none.text" = "Dès 3 heures de retard à l’arrivée, en cas d’annulation tardive ou de refus d’embarquement, une indemnité est possible.";
 "rights.head.cause" = "La cause reste à préciser";
 "rights.head.likely" = "Droit probable";
 "rights.head.claimed" = "Réclamé le %@";
@@ -484,3 +481,8 @@
 "flights.airline" = "Compagnie effective";
 "flights.airline.why" = "Nécessaire pour vérifier vos droits";
 "conn.stepsShort" = "La suite";
+"rights.checkPast" = "Vérifier un vol passé";
+"rights.replacementLate" = "Si le vol de remplacement a lui-même eu au moins 3 heures de retard, ajoutez-le comme vol à part.";
+"edit.asPlanned" = "Revenir à l’heure prévue";
+"log.countries.one" = "Pays";
+"log.airlines.one" = "Compagnie";

@@ -10,15 +10,16 @@ import Foundation
 ///  1. Alles geflogen: Die Ankunft am letzten Ziel entscheidet.
 ///  2. Anschluss verpasst, weil der Flug davor laut den eingetragenen Zeiten zu spät kam: ebenso, mit oder ohne eingetragenen neuen Flug.
 ///  3. EIN Flug annulliert, Vorlauf und Ersatz beantwortet. Kam der Ersatz aus eigenem Grund drei Stunden zu spät, zählt der höhere Betrag.
-///  4. EIN Flug ohne den Nutzer abgeflogen, Ersatz beantwortet.
+///  4. EIN Flug ohne den Nutzer abgeflogen (überbucht), Ersatz beantwortet: derselbe Weg wie 3, nur ohne die Frage nach dem Vorlauf.
 ///  5. Mindestens 14 Tage vorher umgebucht, danach alles geflogen und jeder Umstieg erreicht: Es zählt der neue Plan.
 ///  6. Nicht an Bord, weil ein Flug aus einer anderen Buchung oder Reise zu spät kam: kein Anspruch für diesen Flug.
 /// NICHT sicher und darum „prüfen lassen“: mehrere Störungen, die verschiedene Beträge ergeben; ein verpasster Flug ohne erkennbaren Grund; zwei
 /// verschiedene Ankünfte; widersprüchliche Antworten zum Aufenthalt; weitere Störungen nach einer frühen Umbuchung; Vorverlegung mit Kürzung.
 ///
 /// Wie Fälle entstehen:
-/// 1. Ersatz: Ein Flug, mit dem man statt eines annullierten oder verpassten weiterkam, gehört zu diesem. Bei einer Annullierung gilt das, wenn
-///    der Nutzer es sagt, die eingetragene Ankunft dazu passt oder beide in dieselbe Reise passen; „Nein“ trennt sie immer.
+/// 1. Ersatz: Ein Flug, mit dem man statt eines annullierten, überbuchten oder verpassten weiterkam, gehört zu diesem. Außer beim verpassten gilt das, wenn
+///    der Nutzer es sagt, die eingetragene Ankunft dazu passt oder beide in dieselbe Reise passen; „Nein“ trennt sie immer. Auch ein Umweg oder ein
+///    Flug gleich bis zu einem späteren Ziel zählt, wenn der Nutzer sagt, dass es Ersatz gab (`Plan.detour`).
 /// 2. Plan: Es zählt, was zuletzt geplant war. Ein mindestens 14 Tage vorher annullierter Flug gehört nicht mehr dazu; was dann geplant war, rückt nach.
 /// 3. Folge: Jeder Flug hat höchstens einen vor sich und einen nach sich: gleicher Flughafen, unter 24 Stunden.
 /// 4. Aufenthalt: Er trennt die Folge. Kommt sie an einen Ort zurück, liegt er irgendwo dazwischen; gibt es dafür nur eine Stelle, ist es diese.
@@ -78,7 +79,7 @@ struct Trips {
 
     /// Ein Flug mit dem, was für die Folge zählt, einmal gelesen: Das hält auch ein volles Logbuch schnell.
     struct Leg {
-        let flight: Flight, id: UUID, from: String, to: String, out: Date, into: Date, isCancelled: Bool
+        let flight: Flight, id: UUID, from: String, to: String, out: Date, into: Date, isGrounded: Bool
 
         init(_ f: Flight) {
             flight = f
@@ -87,7 +88,7 @@ struct Trips {
             to = f.destination
             out = f.scheduledDeparture
             into = f.scheduledArrival
-            isCancelled = f.isCancelled
+            isGrounded = f.isGrounded
         }
 
         func leads(to b: Leg) -> Bool {
@@ -103,15 +104,15 @@ struct Trips {
         for a in planned {
             let all = (leaving[a.to] ?? []).filter { a.leads(to: $0) }
             guard let first = all.first else { continue }
-            let next = first.isCancelled ? first : all.first { $0.isCancelled && $0.to == first.to } ?? first
+            let next = first.isGrounded ? first : all.first { $0.isGrounded && $0.to == first.to } ?? first
             before[next.id, default: []].append(a)
         }
         var after: [UUID: Leg] = [:]
         var starts: [Leg] = []
         for b in planned {
             guard let all = before[b.id], let last = all.max(by: { $0.into < $1.into }) else { starts.append(b); continue }
-            // Geplant war der annullierte, nicht der selbst besorgte auf derselben Strecke.
-            let a = last.isCancelled ? last : all.filter { $0.isCancelled && $0.from == last.from }.max { $0.into < $1.into } ?? last
+            // Geplant war der, der ohne einen ging, nicht der Ersatz auf derselben Strecke.
+            let a = last.isGrounded ? last : all.filter { $0.isGrounded && $0.from == last.from }.max { $0.into < $1.into } ?? last
             after[a.id] = b
         }
         return starts.map { start in
@@ -219,30 +220,38 @@ struct Trips {
     }
 }
 
-/// Womit man statt eines annullierten oder verpassten Flugs weiterkam.
+/// Womit man statt eines annullierten, überbuchten oder verpassten Flugs weiterkam.
 struct Instead {
     private(set) var ways: [UUID: [Flight]] = [:]
     /// Für welchen Flug einer einsprang.
     private(set) var owner: [UUID: UUID] = [:]
+    /// Geplante Flüge, die der Ersatz für einen früheren mit abdeckt.
+    private(set) var skipped: Set<UUID> = []
 
     init(_ legs: [Trips.Leg]) {
         let own = legs.map(\.flight), days = Timeline(own)
-        for m in own where m.isMissed || m.isCancelled {
-            let near = days.around(m), way = m.isMissed ? Plan.route(of: m, in: near) : Self.standIn(for: m, in: near).map { [$0] } ?? []
+        for m in own where m.isMissed || m.isGrounded {
+            let near = days.around(m), same = m.isMissed ? Plan.route(of: m, in: near) : Self.standIn(for: m, in: near).map { [$0] } ?? []
+            let other = same.isEmpty && !m.isMissed ? Self.detour(for: m, in: near) : nil
+            let way = other?.way ?? same
             guard let first = way.first else { continue }
-            // Zweimal annulliert, einmal Ersatz: Der zweite gehört zum ersten.
-            if m.isCancelled, let other = owner[first.uuid] {
+            // Zweimal ausgefallen, einmal Ersatz: Der zweite gehört zum ersten.
+            if m.isGrounded, let other = owner[first.uuid] {
                 owner[m.uuid] = other
                 ways[other]?.insert(m, at: 0)
                 continue
             }
             ways[m.uuid] = way
             for f in way where owner[f.uuid] == nil { owner[f.uuid] = m.uuid }
+            for f in other?.skipped ?? [] {
+                skipped.insert(f.uuid)
+                if ways[f.uuid] == nil { ways[f.uuid] = way }
+            }
         }
         // Kommt der Ersatz erst nach dem Anschluss an, trug ein späterer Flug auf dessen Strecke weiter.
-        for c in own where c.isCancelled && owner[c.uuid] == nil {
+        for c in own where c.isGrounded && owner[c.uuid] == nil {
             guard let late = ways[c.uuid]?.last else { continue }
-            let free = days.around(c).filter { owner[$0.uuid] == nil && !$0.isCancelled && !$0.isMissed }
+            let free = days.around(c).filter { owner[$0.uuid] == nil && !$0.isGrounded && !$0.isMissed }
             guard let next = free.first(where: { $0.actualArrival == nil && Plan.belongs(c, before: $0) }), late.scheduledArrival > next.scheduledDeparture else { continue }
             guard let other = free.first(where: { f in
                 f.uuid != next.uuid && f.origin == next.origin && f.destination == next.destination && f.scheduledDeparture >= late.scheduledArrival
@@ -253,16 +262,26 @@ struct Instead {
         }
     }
 
-    /// Der Ersatz für einen annullierten Flug, wenn es dafür einen Anhalt gibt: Nur dieselbe Strecke könnte auch eine andere Reise sein. Kommen
+    /// Der Ersatz für einen ausgefallenen Flug, wenn es dafür einen Anhalt gibt: Nur dieselbe Strecke könnte auch eine andere Reise sein. Kommen
     /// zwei Flüge in Frage, weiß die App nicht, welcher es war.
     private static func standIn(for c: Flight, in flights: [Flight]) -> Flight? {
         guard c.rerouted != false, !c.cancelledEarly, let r = Plan.replacement(for: c, in: flights) else { return nil }
         guard !flights.contains(where: { $0.uuid != r.uuid && Plan.replacement(for: c, in: [$0]) != nil }) else { return nil }
-        if c.rerouted == true || c.actualArrival != nil { return r }
-        return flights.contains { x in
-            guard x.uuid != c.uuid, x.uuid != r.uuid else { return false }
-            return Plan.belongs(x, before: c) && Plan.belongs(x, before: r) || Plan.belongs(c, before: x) && Plan.belongs(r, before: x)
-        } ? r : nil
+        return c.rerouted == true || c.actualArrival != nil || fits([r], for: c, in: flights) ? r : nil
+    }
+
+    /// Dasselbe für einen Ersatz auf anderer Strecke.
+    private static func detour(for c: Flight, in flights: [Flight]) -> (way: [Flight], skipped: [Flight])? {
+        guard c.rerouted != false, !c.cancelledEarly, let d = Plan.detour(for: c, in: flights) else { return nil }
+        return c.rerouted == true || fits(d.way, for: c, in: flights) ? d : nil
+    }
+
+    /// Hängt an `c` und an diesem Ersatz derselbe Flug, davor oder danach?
+    private static func fits(_ way: [Flight], for c: Flight, in flights: [Flight]) -> Bool {
+        flights.contains { x in
+            guard x.uuid != c.uuid, !way.contains(where: { $0.uuid == x.uuid }) else { return false }
+            return Plan.belongs(x, before: c) && Plan.belongs(x, before: way[0]) || Plan.belongs(c, before: x) && Plan.belongs(way[way.count - 1], before: x)
+        }
     }
 
     /// Was für `f` einsprang, soweit es zu diesen Flügen gehört.
@@ -286,8 +305,8 @@ struct Nearby {
     /// Wann man am Ziel von `x` war, mit welchem Flug auch immer. `nil`: Das weiß niemand.
     private func landing(_ x: Flight, _ depth: Int) -> Date? {
         guard depth < 8 else { return x.arrival }
-        if x.isMissed || x.isCancelled {
-            if let way = (instead.ways[x.uuid] ?? []).last(where: { $0.destination == x.destination && !$0.isCancelled }), way.uuid != x.uuid { return landing(way, depth + 1) }
+        if x.isMissed || x.isGrounded {
+            if let way = (instead.ways[x.uuid] ?? []).last(where: { $0.destination == x.destination && !$0.isGrounded }), way.uuid != x.uuid { return landing(way, depth + 1) }
             return x.actualArrival ?? Plan.replacement(for: x, in: days.around(x))?.arrival
         }
         if let at = x.actualArrival { return at }
@@ -306,10 +325,13 @@ struct Nearby {
         }
     }
 
-    /// Ein annullierter Flug, dessen Ersatz einer von diesen sein könnte; gesagt hat das noch niemand.
+    /// Ein ausgefallener Flug, dessen Ersatz einer von diesen sein könnte; gesagt hat das noch niemand.
     func undecided(_ flights: [Flight]) -> Flight? {
         flights.flatMap { f in
-            days.around(f).filter { $0.isCancelled && !has(flights, $0) && $0.rerouted == nil && !$0.cancelledEarly && Plan.replacement(for: $0, in: [f]) != nil }
+            days.around(f).filter { c in
+                guard c.isGrounded, !has(flights, c), c.rerouted == nil, !c.cancelledEarly else { return false }
+                return Plan.replacement(for: c, in: [f]) != nil || Plan.detour(for: c, in: days.around(c))?.way.contains { $0.uuid == f.uuid } == true
+            }
         }
         .min { $0.scheduledDeparture < $1.scheduledDeparture }
     }
@@ -338,7 +360,7 @@ struct Nearby {
                 continue
             }
             if before.isEmpty, after.isEmpty { continue }
-            if c.flights.contains(where: { $0.isCancelled || $0.isMissed || $0.disruption == .deniedBoarding }) { return true }
+            if c.flights.contains(where: { $0.isGrounded || $0.isMissed }) { return true }
             if !zip(c.legs, c.legs.dropFirst()).allSatisfy({ catches($0, $1) }) { return true }
             if after.contains(where: { !has(c.legs, $0) || !Plan.belongs(new, before: $0) }) { return true }
             if before.contains(where: { f in
@@ -351,7 +373,7 @@ struct Nearby {
 
     /// Zwei Flüge, von denen man nur in einem gesessen haben kann, und niemand hat gesagt, in welchem: der, nach dem zu fragen ist.
     func doubted(_ flights: [Flight]) -> Flight? {
-        func aboard(_ f: Flight) -> Bool { !f.isCancelled && !f.isMissed && f.disruption != .deniedBoarding }
+        func aboard(_ f: Flight) -> Bool { !f.isGrounded && !f.isMissed }
         for f in flights where aboard(f) {
             for x in days.around(f) where x.uuid != f.uuid && x.origin == f.origin && aboard(x) && !has(flights, x) {
                 let isFirst = f.departure <= x.departure, first = isFirst ? f : x, new = isFirst ? x : f
@@ -373,7 +395,7 @@ extension Flight {
     var cancelledEarly: Bool { isCancelled && (cancellationNoticeDays ?? 0) >= 14 }
 
     /// Etwas ging schief, das Geld bedeuten kann.
-    var isDisturbed: Bool { isCancelled || isMissed || disruption == .deniedBoarding || arrivalDelayMinutes >= 180 || departureEarlierMinutes > 60 }
+    var isDisturbed: Bool { isGrounded || isMissed || arrivalDelayMinutes >= 180 || departureEarlierMinutes > 60 }
 }
 
 /// Ein Fall unter „Rechte“: ein Flug oder eine ganze Reise in einer Buchung. Gebildet werden Fälle nur in `Trips`.
@@ -454,9 +476,9 @@ struct Claim {
         ways = [:]
     }
 
-    /// Ein Flug für sich; annulliert mit dem, was für ihn einsprang.
+    /// Ein Flug für sich; annulliert oder überbucht mit dem, was für ihn einsprang.
     init(_ f: Flight, instead: Instead, linked: [Flight] = [], stays: [Flight] = []) {
-        if f.isCancelled, !instead.flights(for: f, among: [f]).isEmpty {
+        if f.isGrounded, !instead.flights(for: f, among: [f]).isEmpty {
             self.init([f], instead: instead, booking: .alone, linked: linked, stays: stays)
         } else {
             self.init(f, linked: linked, stays: stays)
@@ -477,18 +499,23 @@ struct Claim {
             if !way.isEmpty { ways[leg.uuid] = way }
             for f in way where !flights.contains(where: { $0.uuid == f.uuid }) { flights.append(f) }
         }
-        let arriving = (ways[last.uuid] ?? []).last { $0.destination == last.destination && !$0.isCancelled } ?? last
+        let arriving = (ways[last.uuid] ?? []).last { $0.destination == last.destination && !$0.isGrounded } ?? last
         let area = Area(legs)
         let landing = Self.landing(legs, arriving: arriving)
         let late = landing.at.map { Int($0.timeIntervalSince(last.scheduledArrival) / 60) }
 
         var all: [Outcome] = [], isTangled = false
-        func judge(_ f: Flight, _ late: Int?) { all.append(Outcome(f, late: late, isEstimate: landing.isEstimate, legs: legs, flights: flights, area: area)) }
-        for f in flights where f.isCancelled || f.disruption == .deniedBoarding { judge(f, late) }
+        func judge(_ f: Flight, _ late: Int?) { all.append(Outcome(f, late: late, isEstimate: landing.isEstimate, legs: legs, flights: flights, ways: ways, area: area)) }
+        for f in flights where f.isGrounded { judge(f, late) }
         if all.isEmpty {
-            judge(Self.cause(legs), late)
-        } else if let late {
-            for f in flights where !f.isCancelled && !f.isMissed && f.disruption != .deniedBoarding && f.arrivalDelayMinutes >= 180 {
+            judge(Self.cause(legs, ways), late)
+        } else {
+            for f in flights where !f.isGrounded && !f.isMissed && f.arrivalDelayMinutes >= 180 {
+                // Wann man am Ziel war, weiß noch niemand: Davon hängt ab, was die Verspätung des Ersatzflugs wert ist.
+                guard let late else {
+                    if !legs.contains(where: { $0.uuid == f.uuid }) { judge(f, nil) }
+                    continue
+                }
                 if let i = legs.firstIndex(where: { $0.uuid == f.uuid }) {
                     if i < legs.count - 1 {
                         if !Self.reached(i + 1, legs, ways) { isTangled = true }
@@ -532,22 +559,31 @@ struct Claim {
         let last = legs[legs.count - 1]
         if let at = arriving.actualArrival ?? last.actualArrival { return (at, false) }
         if arriving.uuid != last.uuid { return (arriving.arrival, true) }
-        let torn = legs.contains { $0.isCancelled || $0.isMissed } || Plan.lost(last, in: legs) != nil
+        let torn = legs.contains { $0.isGrounded || $0.isMissed } || Plan.lost(last, in: legs) != nil
         return torn ? (nil, false) : (last.estimatedArrival, last.estimatedArrival != nil)
     }
 
     /// Der Flug, dessen Verspätung zählt: Nur ein wirklich verpasster Anschluss macht den davor zur Ursache.
-    private static func cause(_ legs: [Flight]) -> Flight {
+    private static func cause(_ legs: [Flight], _ ways: [UUID: [Flight]]) -> Flight {
         var i = legs.count - 1
-        while i > 0, legs[i].isMissed || Plan.lost(legs[i], in: legs) != nil { i -= 1 }
+        while i > 0, legs[i].isMissed || Plan.lost(legs[i], in: legs) != nil || stranded(i, legs, ways) { i -= 1 }
         return legs[i]
+    }
+
+    /// Riss die Kette schon davor und steht kein neuer Flug da, saß man auch in `legs[i]` nicht, solange es niemand sagt.
+    private static func stranded(_ i: Int, _ legs: [Flight], _ ways: [UUID: [Flight]]) -> Bool {
+        guard i > 1, !legs[i].isGrounded, legs[i].flew != true, legs[i - 1].actualArrival == nil, ways[legs[i - 1].uuid] == nil else { return false }
+        return legs[i - 1].isMissed || Plan.lost(legs[i - 1], in: legs) != nil || stranded(i - 1, legs, ways)
     }
 
     /// Mit den eingetragenen Zeiten kam man vom Flug davor (oder seinem Ersatz) rechtzeitig zu `legs[i]`.
     private static func reached(_ i: Int, _ legs: [Flight], _ ways: [UUID: [Flight]]) -> Bool {
         guard i > 0 else { return true }
-        let a = legs[i - 1], way = (ways[a.uuid] ?? []).last { $0.destination == a.destination && !$0.isCancelled }
-        let at = way?.arrival ?? (a.isCancelled || a.isMissed || a.disruption == .deniedBoarding ? a.actualArrival : a.arrival)
+        let a = legs[i - 1]
+        // Kam man schon zum Flug davor nicht und trug nichts Neues ein, dann auch zu diesem nicht.
+        if ways[a.uuid] == nil, a.actualArrival == nil, a.flew != true, !reached(i - 1, legs, ways) { return false }
+        let way = (ways[a.uuid] ?? []).last { $0.destination == a.destination && !$0.isGrounded }
+        let at = way?.arrival ?? (a.isGrounded || a.isMissed ? a.actualArrival : a.arrival)
         return at.map { Plan.reaches(legs[i], at: $0, after: a) } ?? false
     }
 
@@ -591,8 +627,8 @@ struct Claim {
             self.rights = rights
         }
 
-        init(_ f: Flight, late: Int?, isEstimate: Bool, legs: [Flight], flights: [Flight], area: Area) {
-            let first = legs[0], whole = f.isCancelled || f.disruption == .deniedBoarding
+        init(_ f: Flight, late: Int?, isEstimate: Bool, legs: [Flight], flights: [Flight], ways: [UUID: [Flight]], area: Area) {
+            let first = legs[0], whole = f.isGrounded
             var i = f.rightsInput
             i.from = first.origin
             i.to = legs[legs.count - 1].destination
@@ -605,9 +641,8 @@ struct Claim {
             i.arrivalDelayMinutes = whole && isEstimate ? nil : late
             if !whole { i.disruption = (i.arrivalDelayMinutes ?? 0) >= 15 ? .delay : .none }
             // Der eingetragene Ersatz beantwortet, ob es einen gab und wann er abfliegen sollte.
-            if f.isCancelled, let r = flights.first(where: { r in
-                !r.isCancelled && r.origin == f.origin && r.destination == f.destination && !legs.contains { $0.uuid == r.uuid }
-            }) {
+            func isNew(_ r: Flight) -> Bool { !r.isGrounded && !legs.contains { $0.uuid == r.uuid } }
+            if whole, let r = (ways[f.uuid] ?? []).first(where: isNew) ?? flights.first(where: { isNew($0) && $0.origin == f.origin && $0.destination == f.destination }) {
                 i.rerouted = f.rerouted ?? true
                 i.rerouteEarlierMinutes = f.rerouteEarlierMinutes ?? max(0, Int(f.scheduledDeparture.timeIntervalSince(r.scheduledDeparture) / 60))
             }
@@ -636,8 +671,8 @@ struct Claim {
     func checked(in nearby: Nearby) -> Claim {
         guard booking != .open, rights.verdict != .unknown else { return self }
         if isTorn { return advising }
-        let verdict = rights.verdict, isNone = verdict == .none, whole = flights.filter { $0.isCancelled || $0.disruption == .deniedBoarding }
-        let aboard = flights.filter { !$0.isCancelled && !$0.isMissed }
+        let verdict = rights.verdict, isNone = verdict == .none, whole = flights.filter(\.isGrounded)
+        let aboard = flights.filter { !$0.isGrounded && !$0.isMissed }
         if first.isMissed {
             if isNone, flights.count > 1 || legs.count > 1 { return self }
             // Nicht an Bord, weil ein Flug davor aus einer anderen Buchung oder Reise zu spät kam: Dafür gibt es nichts.
@@ -650,7 +685,7 @@ struct Claim {
         if isNone, outcomes.allSatisfy({ $0.rights.verdict == .none }), !outcomes.contains(where: \.isExcused) { return self }
 
         // Saß man überhaupt darin?
-        if first.isCancelled || first.disruption == .deniedBoarding {
+        if first.isGrounded {
             if nearby.isHeld(first, gone: true) { return advising }
         } else if first.flew != true, nearby.isHeld(first) { return asking(first) }
         if let c = nearby.undecided(flights) { return asking(replacementOf: c) }
@@ -664,20 +699,26 @@ struct Claim {
         if arriving.uuid != last.uuid, let one = arriving.actualArrival, let other = last.actualArrival, abs(one.timeIntervalSince(other)) > 15 * 60 { return advising }
         guard whole.isEmpty else {
             // Eine Annullierung und dazu ein Ersatzflug mit eigener Verspätung: Der höhere Betrag zählt. Sonst müssen alle dasselbe ergeben.
-            let some = outcomes.filter { o in whole.count > 1 || legs.contains { $0.uuid == o.subject.uuid } && o.subject.cause != .extraordinary }
+            let some = outcomes.filter { o in whole.count > 1 || legs.contains { $0.uuid == o.subject.uuid } && (o.subject.cause != .extraordinary || o.subject.disruption == .deniedBoarding) }
             return isTangled || Set(some.map(\.rights.amount)).count > 1 ? advising : settled
         }
         // Zwei Gründe, und an einem knappen Umstieg hängt, welcher zählt.
-        let from = legs.firstIndex { $0.uuid == subject.uuid } ?? 0
-        for i in legs.indices.dropFirst() where i >= from {
+        for i in legs.indices.dropFirst() {
             let a = legs[i - 1], b = legs[i], differs = (a.cause == .extraordinary) != (b.cause == .extraordinary)
             guard differs, !a.isMissed, !b.isMissed, b.flew != true else { continue }
-            if Plan.lost(b, in: legs) != nil ? b.cause != .unknown : Plan.missed(after: a, in: legs)?.uuid == b.uuid { return asking(b) }
+            if Plan.lost(b, in: legs) != nil || Self.stranded(i, legs, ways) ? b.cause != .unknown : Plan.missed(after: a, in: legs)?.uuid == b.uuid { return asking(b) }
         }
         let other = aboard.contains { f in
             f.arrivalDelayMinutes >= 180 && (f.cause == .extraordinary) != (subject.cause == .extraordinary) && !legs.contains { $0.uuid == f.uuid }
         }
         return other ? advising : settled
+    }
+
+    /// Ein ausgefallener Flug, von dessen Ersatz nur die Ankunft dasteht, und es gibt nichts oder nur die Hälfte: Ob der Ersatz selbst zu spät kam,
+    /// kann die App dann nicht wissen (EuGH, 12.3.2020, C-832/18).
+    var hidesReplacement: Bool {
+        guard rule != .outside, rights.verdict == .none || rights.reduced else { return false }
+        return legs.contains { $0.isGrounded && $0.rerouted != false && ways[$0.uuid] == nil }
     }
 
     private var advising: Claim {
@@ -708,9 +749,9 @@ struct Claim {
         // Vorverlegt und zugleich gekürzt: Ob gekürzt werden darf, ist nicht sicher.
         if rights.amount > 0, rights.reduced, input.departureEarlierMinutes > 60 { return advising }
         var c = self
-        // Beide müssen für sich etwas ergeben: die Annullierung und die eigene Verspätung des Ersatzflugs.
+        // Beide müssen für sich etwas ergeben: der ausgefallene Flug und die eigene Verspätung des Ersatzflugs.
         let paid = outcomes.filter { $0.rights.amount > 0 }.map(\.subject)
-        c.mayPayTwice = paid.contains(where: \.isCancelled) && paid.contains { f in !f.isCancelled && !legs.contains { $0.uuid == f.uuid } }
+        c.mayPayTwice = paid.contains(where: \.isGrounded) && paid.contains { f in !f.isGrounded && !legs.contains { $0.uuid == f.uuid } }
         return c
     }
 
@@ -718,7 +759,8 @@ struct Claim {
     private func explains(_ i: Int) -> Bool {
         guard i > 0 else { return false }
         let a = legs[i - 1]
-        if a.isMissed || a.isCancelled || ways[a.uuid] != nil { return true }
+        if a.isMissed || a.isGrounded || ways[a.uuid] != nil { return true }
+        if a.actualArrival == nil, a.flew != true, explains(i - 1) { return true }
         return !Plan.reaches(legs[i], at: a.arrival, after: a)
     }
 
@@ -743,9 +785,19 @@ struct Claim {
             f.link = nil
         }
         f.flew = yes
+        if yes == true {
+            // Vorher hieß es, man saß in keinem von beiden: Jetzt ist klar, womit es statt des früheren weiterging.
+            let earlier = flights.filter { m in
+                let gap = f.scheduledDeparture.timeIntervalSince(m.scheduledDeparture)
+                return !m.isSample && m.flew == false && m.replacedBy == nil && m.origin == f.origin && m.destination == f.destination && gap > 0 && gap < 2 * 86_400
+            }
+            if !flights.contains(where: { $0.replacedBy == f.uuid }), let old = earlier.max(by: { $0.scheduledDeparture < $1.scheduledDeparture }) {
+                Plan.replace(old, with: f, in: flights, by: .answer)
+            }
+        }
         guard yes == false else { return }
         let later = flights.filter { n in
-            guard n.uuid != f.uuid, !n.isSample, !n.isCancelled, !n.isMissed, n.origin == f.origin, n.destination == f.destination else { return false }
+            guard n.uuid != f.uuid, !n.isSample, !n.isGrounded, !n.isMissed, n.origin == f.origin, n.destination == f.destination else { return false }
             let gap = n.scheduledDeparture.timeIntervalSince(f.scheduledDeparture)
             return gap > 0 && gap < 2 * 86_400 && !flights.contains { $0.replacedBy == n.uuid }
         }

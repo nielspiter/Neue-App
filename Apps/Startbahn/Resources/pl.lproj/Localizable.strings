@@ -62,7 +62,6 @@
 "cause.extraordinary" = "Burza, strajk kontrolerów, bezpieczeństwo";
 "rights.title" = "Twoje prawa pasażera";
 "rights.intro" = "Wg rozporządzenia UE 261: do 600 € na osobę za przylot 3 godziny później, odwołanie lub odmowę przyjęcia na pokład. Sprawdzanie jest zawsze bezpłatne.";
-"rights.empty" = "Gdy lot się zakończy lub będą problemy, pojawi się tutaj.";
 "rights.claimed" = "zgłoszono %@";
 "rights.noClaim" = "brak prawa";
 "rights.head.none" = "Prawdopodobnie brak prawa";
@@ -75,7 +74,7 @@
 "rights.check.distance" = "Odległość %d km";
 "rights.check.delay" = "Przylot %@ później";
 "rights.check.reroute" = "Zastępczy %@ później";
-"rights.check.denied" = "Odmowa przyjęcia na pokład";
+"rights.check.denied" = "Odmowa przyjęcia na pokład wbrew Twojej woli";
 "rights.check.cause" = "Powód podany przez linię";
 "rights.deadline" = "Termin";
 "rights.deadlineNote" = "W Niemczech 3 lata od końca roku lotu; w zależności od kraju także znacznie krócej.";
@@ -93,9 +92,8 @@
 "log.change" = "Rok";
 "log.summary" = "%d lotów · %@ w powietrzu";
 "log.summary.one" = "%d lot · %@ w powietrzu";
-"log.earth" = "Raz dookoła Ziemi";
+"log.earth" = "Okrążenie Ziemi nr %d";
 "log.earthLeft" = "jeszcze %@ km";
-"log.earthDone" = "zrobione +%@ km";
 "log.airports" = "Lotniska";
 "log.countries" = "Kraje";
 "log.airlines" = "Linie lotnicze";
@@ -298,7 +296,6 @@
 "flights.delayed" = "%@ opóźnienia";
 "flights.earlier" = "%@ wcześniej";
 "state.gone" = "przesiadka przepadła";
-"state.short" = "za krótka przesiadka";
 "state.tight" = "krótka przesiadka";
 "state.risk" = "Przesiadka zagrożona";
 "steps.riskNote" = "%@ jest odwołany. Avinota nie wie, czy oba loty są w jednej rezerwacji. Zapytaj linię.";
@@ -363,7 +360,7 @@
 "rights.byCause" = "zależnie od przyczyny, na osobę";
 "rights.none.title" = "Nic do odzyskania";
 "rights.none.sub" = "Twoje prawa według UE 261, zawsze za darmo";
-"rights.none.text" = "Od 3 godzin opóźnienia u celu, przy odwołaniu lub odmowie wejścia na pokład mogą przysługiwać Ci pieniądze.";
+"rights.none.text" = "Od 3 godzin opóźnienia u celu, przy odwołaniu z krótkim wyprzedzeniem lub odmowie wejścia na pokład mogą przysługiwać Ci pieniądze.";
 "rights.head.cause" = "Przyczyna nieznana";
 "rights.head.likely" = "Prawdopodobnie jest prawo";
 "rights.head.claimed" = "Zgłoszono %@";
@@ -484,3 +481,8 @@
 "flights.airline" = "Linia wykonująca lot";
 "flights.airline.why" = "Potrzebne do sprawdzenia praw";
 "conn.stepsShort" = "Co dalej";
+"rights.checkPast" = "Sprawdź wcześniejszy lot";
+"rights.replacementLate" = "Jeśli lot zastępczy sam był opóźniony o co najmniej 3 godziny, dodaj go jako osobny lot.";
+"edit.asPlanned" = "Wróć do planowanej godziny";
+"log.countries.one" = "Kraj";
+"log.airlines.one" = "Linia lotnicza";

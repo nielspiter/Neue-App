@@ -62,7 +62,6 @@
 "cause.extraordinary" = "Maltempo, sciopero controllori, sicurezza";
 "rights.title" = "I suoi diritti di passeggero";
 "rights.intro" = "Secondo il regolamento UE 261: fino a 600 € a persona per arrivo con 3 ore di ritardo, cancellazione o imbarco negato. Il verificatore è sempre gratis.";
-"rights.empty" = "Quando un volo è concluso o ha problemi, compare qui.";
 "rights.claimed" = "richiesto %@";
 "rights.noClaim" = "nessun diritto";
 "rights.head.none" = "Probabilmente nessun diritto";
@@ -75,7 +74,7 @@
 "rights.check.distance" = "Distanza %d km";
 "rights.check.delay" = "Arrivo %@ in ritardo";
 "rights.check.reroute" = "Sostitutivo %@ dopo";
-"rights.check.denied" = "Imbarco negato";
+"rights.check.denied" = "Imbarco negato contro la sua volontà";
 "rights.check.cause" = "Motivo della compagnia";
 "rights.deadline" = "Termine";
 "rights.deadlineNote" = "In Germania 3 anni dalla fine dell’anno del volo; a seconda del paese, molto meno.";
@@ -93,9 +92,8 @@
 "log.change" = "Anno";
 "log.summary" = "%d voli · %@ in volo";
 "log.summary.one" = "%d volo · %@ in volo";
-"log.earth" = "Un giro della Terra";
+"log.earth" = "Giro %d della Terra";
 "log.earthLeft" = "mancano %@ km";
-"log.earthDone" = "fatto +%@ km";
 "log.airports" = "Aeroporti";
 "log.countries" = "Paesi";
 "log.airlines" = "Compagnie";
@@ -298,7 +296,6 @@
 "flights.delayed" = "%@ di ritardo";
 "flights.earlier" = "%@ prima";
 "state.gone" = "coincidenza persa";
-"state.short" = "coincidenza stretta";
 "state.tight" = "coincidenza giusta";
 "state.risk" = "Coincidenza a rischio";
 "steps.riskNote" = "%@ è cancellato. Avinota non sa se i due voli fanno parte della stessa prenotazione. Chieda alla compagnia.";
@@ -363,7 +360,7 @@
 "rights.byCause" = "a seconda del motivo, a persona";
 "rights.none.title" = "Niente in sospeso";
 "rights.none.sub" = "I suoi diritti secondo UE 261, sempre gratis";
-"rights.none.text" = "Da 3 ore di ritardo all’arrivo, per cancellazione o negato imbarco, può spettarle un indennizzo.";
+"rights.none.text" = "Da 3 ore di ritardo all’arrivo, per cancellazione con poco preavviso o negato imbarco, può spettarle un indennizzo.";
 "rights.head.cause" = "Il motivo è da chiarire";
 "rights.head.likely" = "Probabile diritto";
 "rights.head.claimed" = "Richiesto il %@";
@@ -484,3 +481,8 @@
 "flights.airline" = "Compagnia operativa";
 "flights.airline.why" = "Serve per verificare i suoi diritti";
 "conn.stepsShort" = "Prossimi passi";
+"rights.checkPast" = "Verifica un volo passato";
+"rights.replacementLate" = "Se il volo sostitutivo è arrivato a sua volta con almeno 3 ore di ritardo, lo aggiunga come volo a parte.";
+"edit.asPlanned" = "Torna all’orario previsto";
+"log.countries.one" = "Paese";
+"log.airlines.one" = "Compagnia";

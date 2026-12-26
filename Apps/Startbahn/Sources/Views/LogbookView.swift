@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Logbuch (SOLL.md P5): Kilometer groß, das Jahr als Flugbögen, „Einmal um die Erde“, Flughäfen/Länder/Airlines, Liste der letzten Flüge, Export als
+/// Logbuch (SOLL.md P5): Kilometer groß, die laufende Runde um die Erde, Flughäfen/Länder/Airlines, Liste der letzten Flüge, Export als
 /// Tabelle (Plus).
 struct LogbookView: View {
     @Environment(CoreServices.self) private var core
@@ -83,21 +83,21 @@ struct LogbookView: View {
         }
     }
 
-    /// Große leichte Kilometerzahl, darunter jeder Flug als Bogen aus demselben Startpunkt, dann „Einmal um die Erde“ in Worten.
+    /// Große leichte Kilometerzahl, darunter die laufende Runde um die Erde als Bild und in Worten.
     private var counters: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let lap = EarthLap(km: stats.km)
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 BigAmount(stats.km.whole)
                 Text(verbatim: "km").schrift(.light22).foregroundStyle(Palette.muted)
             }
             .padding(.top, 4)
-            LogRunway(kms: flown.map { $0.distanceKm ?? 0 }).padding(.top, 12).padding(.bottom, 12)
+            EarthRunway(share: lap.share).padding(.top, 12).padding(.bottom, 12)
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
-                Text(T("log.earth")).schrift(.t13)
+                Text(T("log.earth", lap.number)).schrift(.t13)
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                Text(stats.km >= LogbookStats.earthCircumferenceKm ? T("log.earthDone", (stats.km - LogbookStats.earthCircumferenceKm).whole)
-                                                                  : T("log.earthLeft", (LogbookStats.earthCircumferenceKm - stats.km).whole)).schrift(.t13)
+                Text(T("log.earthLeft", lap.leftKm.whole)).schrift(.t13)
             }
             .foregroundStyle(Palette.muted)
         }
@@ -109,8 +109,8 @@ struct LogbookView: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
         return layout {
             place(stats.airports.count, T("log.airports"))
-            place(stats.countries.count, T("log.countries"))
-            place(stats.airlines.count, T("log.airlines"))
+            place(stats.countries.count, T(stats.countries.count == 1 ? "log.countries.one" : "log.countries"))
+            place(stats.airlines.count, T(stats.airlines.count == 1 ? "log.airlines.one" : "log.airlines"))
         }
     }
 
@@ -123,7 +123,7 @@ struct LogbookView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Ein Flug: Strecke und Kilometer, darunter Tag und Nummer. Wie weit er war, zeigt der Bogen oben.
+    /// Ein Flug: Strecke und Kilometer, darunter Tag und Nummer.
     private func entry(_ f: Flight, claim: Claim) -> some View {
         let stack = typeSize.isAccessibilitySize
         let ends = stack ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))

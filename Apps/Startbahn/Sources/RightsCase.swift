@@ -57,6 +57,11 @@ struct RightsCase {
         c.lines = lines(claim, question: c.question)
         if claim.booking == .together, c.question == nil, ![.unclear, .advise].contains(r.verdict) { c.basis = T("rights.trip") }
         if claim.mayPayTwice, c.amount > 0 { c.basis = T("rights.second") }
+        if claim.hidesReplacement, c.question == nil, c.action != .enterArrival {
+            if c.amount > 0 { c.basis = [c.basis, T("rights.replacementLate")].filter { !$0.isEmpty }.joined(separator: " ") } else {
+                c.note = [c.note, T("rights.replacementLate")].filter { !$0.isEmpty }.joined(separator: " ")
+            }
+        }
         guard let asked = claimedTitle(claim) else { return c }
         if claim.booking == .open {
             // Die Frage bleibt der Titel, der Vermerk steht gleich darunter.

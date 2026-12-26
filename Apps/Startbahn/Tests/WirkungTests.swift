@@ -205,10 +205,10 @@ final class WirkungTests: XCTestCase {
         func track(_ rest: Double, _ stops: [Double], _ width: CGFloat = 353, _ look: RunwayLook = .wide) -> RunwayTrack {
             RunwayTrack(rest: rest, stops: stops, width: width, look: look)
         }
-        XCTAssertEqual(track(30, [150, 40]).stops[0], 62, accuracy: 0.1)
-        XCTAssertEqual(track(30, [150, 40]).stops[1], 249, accuracy: 0.1)
+        XCTAssertEqual(track(30, [150, 40]).stops[0], 43, accuracy: 0.1)
+        XCTAssertEqual(track(30, [150, 40]).stops[1], 229.3, accuracy: 0.1)
         XCTAssertEqual(track(30, [150, 40]).end, 317)
-        for (rest, x) in [(180.0, 48.0), (45, 240.5), (30, 266), (0, 317)] {
+        for (rest, x) in [(180.0, 48.0), (45, 240.8), (30, 266.2), (0, 317)] {
             XCTAssertEqual(track(rest, [150, 40]).nose, CGFloat(x), accuracy: 0.1, "\(rest) min, große Bahn")
         }
         XCTAssertEqual(track(1200, [150, 40], 353, .line).stops[0], 106, accuracy: 0.1)
@@ -216,11 +216,21 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(track(1200, [150, 40], 353, .line).nose, 26, "steht links, bis zum ersten Halt gepunktet")
         XCTAssertEqual(track(1200, [150, 40], 353, .line).dottedTo, 100)
         XCTAssertNil(track(1200, [], 353, .line).dottedTo)
-        XCTAssertEqual(track(45, [150, 40], 335, .wideSmall).stops[0], 54, accuracy: 0.1)
-        XCTAssertEqual(track(45, [150, 40], 335, .wideSmall).stops[1], 236.6, accuracy: 0.1)
-        XCTAssertEqual(track(45, [150, 40], 335, .wideSmall).nose, 228.3, accuracy: 0.1)
+        XCTAssertEqual(track(45, [150, 40], 335, .wideSmall).stops[0], 39, accuracy: 0.1)
+        XCTAssertEqual(track(45, [150, 40], 335, .wideSmall).stops[1], 220.9, accuracy: 0.1)
+        XCTAssertEqual(track(45, [150, 40], 335, .wideSmall).nose, 228.6, accuracy: 0.1)
         XCTAssertEqual(track(1200, [], 353, .line).nose, 76.5, accuracy: 0.1)
         XCTAssertEqual(track(45, []).nose, 247.8, accuracy: 0.1)
+        // Die Mitte des Flugzeugs steht genau bei der Uhrzeit: um 6:05 links vom Boarding, um 6:10 darauf, um 6:20 nach einem Viertel des Wegs
+        // zum Abflug; dort bleibt Abstand zur Schwelle.
+        for (look, width) in [(RunwayLook.wide, 353.0), (.wide, 280), (.wideSmall, 335), (.wideSmall, 280)] as [(RunwayLook, CGFloat)] {
+            func middle(_ rest: Double) -> CGFloat { track(rest, [150, 40], width, look).nose - look.plane / 2 }
+            let boarding = track(45, [150, 40], width, look).stops[1]
+            XCTAssertLessThan(middle(45), boarding)
+            XCTAssertEqual(middle(40), boarding, accuracy: 0.01)
+            XCTAssertEqual(middle(30), boarding + (middle(0) - boarding) / 4, accuracy: 0.01)
+            XCTAssertGreaterThanOrEqual(width - look.key - track(0, [150, 40], width, look).nose, 6)
+        }
         for look in [RunwayLook.line, .wide, .wideSmall] {
             for width in [280.0, 335, 353, 362, 400] as [CGFloat] {
                 for stops in [[], [40.0], [150.0], [150.0, 40.0], [45.0, 40.0], [1439.0, 1.0]] {
@@ -235,9 +245,10 @@ final class WirkungTests: XCTestCase {
                     }
                     let end = track(0, stops, width, look)
                     XCTAssertEqual(end.passed, stops.count)
-                    // Gleich viele Minuten sind zwischen dem ersten Halt und der Schwelle gleich viel Breite.
+                    // Gleich viele Minuten sind zwischen dem ersten Halt und dem Abflug gleich viel Breite.
                     if stops.count == 2, stops[0] > stops[1] {
-                        XCTAssertEqual((end.stops[1] - end.stops[0]) / (end.end - end.stops[0]), CGFloat((stops[0] - stops[1]) / stops[0]), accuracy: 0.001)
+                        let there = look.isWide ? end.end - look.plane / 2 : end.end
+                        XCTAssertEqual((end.stops[1] - end.stops[0]) / (there - end.stops[0]), CGFloat((stops[0] - stops[1]) / stops[0]), accuracy: 0.001)
                     }
                 }
             }
@@ -489,31 +500,31 @@ final class WirkungTests: XCTestCase {
         }
     }
 
-    /// Logbuch: Alle Bögen starten an derselben Stelle, der weiteste nutzt die Breite, und auch 60 Flüge ragen nirgends hinaus.
-    func testLogArcsFitWithAnyNumberOfFlights() {
-        for width in [272.0, 327, 345, 392] as [CGFloat] {
-            for count in [1, 2, 12, 60] {
-                let kms = (0..<count).map { 300 + Double(($0 * 7) % 60) * 150 }, arcs = LogArcs(kms: kms, width: width)
-                let what = "\(count) Flüge, Breite \(width)"
-                XCTAssertLessThanOrEqual(arcs.spans.count, count, what)
-                XCTAssertEqual(arcs.start + (arcs.spans.max() ?? 0) + 6 + LogArcs.plane, width, accuracy: LogArcs.apart, what)
-                let room = width - arcs.start - 6 - LogArcs.plane
-                XCTAssertEqual(arcs.spans[0], max(LogArcs.least, room * CGFloat(kms[0] / (kms.max() ?? 1))), accuracy: 0.01, "der neueste zuerst, " + what)
-                for km in kms {
-                    let exact = max(LogArcs.least, room * CGFloat(km / (kms.max() ?? 1)))
-                    XCTAssertTrue(arcs.spans.contains { abs($0 - exact) < LogArcs.apart }, "\(km) km fehlt, " + what)
-                }
-                for span in arcs.spans {
-                    let box = arcs.arc(span).boundingRect
-                    XCTAssertGreaterThanOrEqual(span, LogArcs.least, what)
-                    XCTAssertEqual(box.minX, arcs.start, accuracy: 0.01, what)
-                    XCTAssertGreaterThanOrEqual(box.minY, 0, what)
-                    XCTAssertLessThanOrEqual(box.maxX, width, what)
-                }
+    /// Logbuch: eine Runde um die Erde. Zahl, Bild und Text rechnen mit denselben ganzen Kilometern, auch genau an der Grenze.
+    func testLogbookShowsOneLapAroundTheEarth() {
+        for (km, number, share, left) in [(0.0, 1, 0.0, 40_075.0), (621, 1, 0.0155, 39_454), (27_275, 1, 0.6806, 12_800), (40_074, 1, 0.99998, 1),
+                                          (40_074.4, 1, 0.99998, 1), (40_074.6, 2, 0, 40_075), (40_075, 2, 0, 40_075), (152_278, 4, 0.7998, 8_022)] {
+            let lap = EarthLap(km: km)
+            XCTAssertEqual(lap.number, number, "\(km) km")
+            XCTAssertEqual(lap.share, share, accuracy: 0.0001, "\(km) km")
+            XCTAssertEqual(lap.leftKm, left, accuracy: 0.001, "\(km) km")
+            for width in [272.0, 327, 345, 392] as [CGFloat] {
+                let course = EarthCourse(width: width), plane = course.plane(lap.share), box = course.arc.boundingRect
+                XCTAssertEqual((plane.center.x - course.from.x) / (course.to.x - course.from.x), CGFloat(share), accuracy: 0.0001, "genau beim Anteil")
+                XCTAssertGreaterThanOrEqual(plane.center.x - EarthCourse.plane / 2, EarthCourse.keys, "nie auf der Schwelle")
+                XCTAssertLessThanOrEqual(plane.center.x + EarthCourse.plane / 2, width - EarthCourse.keys)
+                XCTAssertGreaterThanOrEqual(min(box.minY, plane.center.y) - EarthCourse.plane / 2, 0)
+                XCTAssertLessThanOrEqual(plane.center.y, course.ground)
+                XCTAssertLessThan(abs(plane.degrees), 45, "ein flacher Bogen")
+                let gap = course.gap(lap.share)
+                XCTAssertTrue(gap.flown <= CGFloat(lap.share) && gap.ahead >= CGFloat(lap.share) && gap.ahead <= 1)
             }
         }
-        XCTAssertTrue(LogArcs(kms: [], width: 345).spans.isEmpty)
-        XCTAssertEqual(LogArcs(kms: [0, 0], width: 345).spans.count, 1, "Entfernung unbekannt: trotzdem ein Bogen")
+        inEveryLanguage { code in
+            XCTAssertTrue(T("log.earth", 4).contains("4"), code)
+            XCTAssertTrue(T("log.earthLeft", 8022.0.whole).contains(8022.0.whole), code)
+            XCTAssertNotEqual(T("log.airlines.one"), "log.airlines.one", code)
+        }
     }
 
     func testSubscriptionIsAlwaysCalledPlus() {
@@ -1287,7 +1298,7 @@ final class WirkungTests: XCTestCase {
                                               assumption: T("conn.plannedOK") + " " + T("conn.assume", c.walkMinutes, Plan.gateCloseMinutes))
             XCTAssertTrue(said.contains(T("conn.planned")), code)
             XCTAssertTrue(said.contains(T("conn.plannedOK")), code)
-            for alarm in [T("conn.short", nb("20 min")), T("state.short"), T("state.gone"), T("state.tight")] {
+            for alarm in [T("conn.short", nb("20 min")), T("state.gone"), T("state.tight")] {
                 XCTAssertFalse(said.localizedCaseInsensitiveContains(alarm), "\(code): \(alarm)")
             }
             // Die 65 Minuten sind überall als Annahme benannt, nirgends als Vorschrift.
@@ -1299,7 +1310,7 @@ final class WirkungTests: XCTestCase {
         let (spaet, danach) = umstieg(45, late: 15)
         XCTAssertEqual(Plan.connection(from: spaet, to: danach)?.buffer, .short)
         XCTAssertEqual(HeadLine.of(spaet, link: Plan.connection(from: spaet, to: danach), flights: [], now: now),
-                       HeadLine(day: T("flights.tomorrow"), text: T("flights.delayed", nb("15 min")), flag: T("state.short"), tone: .bad))
+                       HeadLine(day: T("flights.tomorrow"), text: T("flights.delayed", nb("15 min"))), "rot steht es beim Umstieg, nicht noch einmal oben")
         let (weg, fort) = umstieg(45, late: 45)
         XCTAssertEqual(Plan.connection(from: weg, to: fort)?.buffer, .gone)
         // Reserve: ab 30 Minuten gut, darunter knapp, und knapp laut Plan bleibt ohne Farbe in der Unterzeile.
@@ -1323,8 +1334,8 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(line(0), HeadLine(text: T("hero.today", wienHier), date: wien(24, 6, 50).shortDay(in: TimeZone(identifier: "Europe/Vienna"))))
         XCTAssertEqual(line(15), HeadLine(text: T("hero.today", wienHier), flag: T("flights.delayed", nb("15 min")), tone: .strong))
         XCTAssertEqual(line(-35).flag, T("flights.earlier", nb("35 min")))
-        XCTAssertEqual([line(35).flag, line(60).flag, line(240).flag], [T("state.tight"), T("state.short"), T("state.gone")])
-        XCTAssertEqual([line(35).tone, line(60).tone, line(240).tone], [.caution, .bad, .bad])
+        XCTAssertEqual([line(35).flag, line(60).flag, line(240).flag], [T("state.tight"), "", ""])
+        XCTAssertEqual([line(35).tone, line(60).tone, line(240).tone], [.caution, .plain, .plain], "Rot nur einmal, beim Umstieg")
         XCTAssertEqual(line(240).text, T("flights.delayed", nb("4 h")))
         XCTAssertEqual([line(0).day, line(240).day], ["", T("flights.today")], "bei größter Schrift eine Zeile mit der Verspätung")
         // Am Umsteigeort: laut Plan gelandet, bis die echte Ankunft eingetragen ist.

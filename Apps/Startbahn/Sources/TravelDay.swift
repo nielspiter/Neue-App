@@ -91,7 +91,8 @@ struct RunwayLook: Equatable {
 }
 
 /// Maße der Startbahn. Zwischen dem ersten Halt und der Schwelle ist jede Minute gleich viel Breite; auch das Flugzeug fährt in diesem Maß.
-/// Gerechnet wird die Nase. Ein Halt ist ein Strich am Rand, darum verdeckt ihn das Flugzeug nie.
+/// Auf der großen Bahn steht die Mitte des Flugzeugs genau bei der Uhrzeit, auf dem feinen Strich die Nase. Ein Halt ist ein Strich am Rand,
+/// darum verdeckt ihn das Flugzeug nie.
 struct RunwayTrack: Equatable {
     let width: CGFloat
     let look: RunwayLook
@@ -121,16 +122,18 @@ struct RunwayTrack: Equatable {
         self.width = width
         self.look = look
         let end = width - look.key - 8
-        let start: CGFloat = stops.isEmpty ? look.plane : look.isWide ? look.plane + 22 : (width * 0.3).rounded()
+        // Von der Mitte des Flugzeugs bis zur Nase.
+        let half: CGFloat = look.isWide ? look.plane / 2 : 0
+        let start: CGFloat = stops.isEmpty ? look.plane - half : look.isWide ? half + 23 : (width * 0.3).rounded()
         let span = max(1, stops.first ?? (look.isWide ? 180 : 1440))
-        func x(_ minutes: Double) -> CGFloat { start + (end - start) * CGFloat(1 - minutes / span) }
+        func x(_ minutes: Double) -> CGFloat { start + (end - half - start) * CGFloat(1 - minutes / span) }
         let left = max(0, rest)
         // Vor dem ersten Halt steht das Flugzeug still.
-        let nose = left >= span ? (look.isWide && !stops.isEmpty ? look.plane + 8 : look.plane) : x(left)
+        let nose = left >= span ? (look.isWide && !stops.isEmpty ? look.plane + 8 : look.plane) : x(left) + half
         self.stops = stops.map(x)
         self.nose = nose
         passed = stops.filter { left <= $0 + 1e-6 }.count
-        planned = late >= 15 ? max(nose + 6, x(min(Double(late), span))) : nil
+        planned = late >= 15 ? max(nose + 6, x(min(Double(late), span)) + half) : nil
         dottedTo = look.isWide || stops.isEmpty || nose >= start ? nil : start - 6
     }
 }

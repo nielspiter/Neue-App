@@ -62,7 +62,6 @@
 "cause.extraordinary" = "Mau tempo, greve de controladores, segurança";
 "rights.title" = "Os seus direitos de passageiro";
 "rights.intro" = "Segundo o Regulamento UE 261: até 600 € por pessoa por chegada 3 horas atrasada, cancelamento ou embarque recusado. O verificador é sempre gratuito.";
-"rights.empty" = "Quando um voo termina ou tem problemas, aparece aqui.";
 "rights.claimed" = "reclamado %@";
 "rights.noClaim" = "sem direito";
 "rights.head.none" = "Provavelmente sem direito";
@@ -75,7 +74,7 @@
 "rights.check.distance" = "Distância %d km";
 "rights.check.delay" = "Chegada %@ atrasada";
 "rights.check.reroute" = "Alternativa %@ depois";
-"rights.check.denied" = "Embarque recusado";
+"rights.check.denied" = "Embarque recusado contra a sua vontade";
 "rights.check.cause" = "Motivo da companhia";
 "rights.deadline" = "Prazo";
 "rights.deadlineNote" = "Na Alemanha, 3 anos a contar do fim do ano do voo; consoante o país, bem menos.";
@@ -93,9 +92,8 @@
 "log.change" = "Ano";
 "log.summary" = "%d voos · %@ no ar";
 "log.summary.one" = "%d voo · %@ no ar";
-"log.earth" = "Uma volta à Terra";
+"log.earth" = "Volta %d à Terra";
 "log.earthLeft" = "faltam %@ km";
-"log.earthDone" = "conseguido +%@ km";
 "log.airports" = "Aeroportos";
 "log.countries" = "Países";
 "log.airlines" = "Companhias";
@@ -298,7 +296,6 @@
 "flights.delayed" = "%@ de atraso";
 "flights.earlier" = "%@ mais cedo";
 "state.gone" = "ligação perdida";
-"state.short" = "ligação curta";
 "state.tight" = "ligação apertada";
 "state.risk" = "Ligação em risco";
 "steps.riskNote" = "%@ foi cancelado. O Avinota não sabe se os dois voos são da mesma reserva. Pergunte à companhia.";
@@ -363,7 +360,7 @@
 "rights.byCause" = "consoante o motivo, por pessoa";
 "rights.none.title" = "Nada pendente agora";
 "rights.none.sub" = "Os seus direitos segundo UE 261, sempre grátis";
-"rights.none.text" = "A partir de 3 horas de atraso à chegada, em caso de cancelamento ou recusa de embarque, pode ter direito a dinheiro.";
+"rights.none.text" = "A partir de 3 horas de atraso à chegada, em caso de cancelamento com pouca antecedência ou recusa de embarque, pode ter direito a dinheiro.";
 "rights.head.cause" = "O motivo está por apurar";
 "rights.head.likely" = "Provavelmente com direito";
 "rights.head.claimed" = "Reclamado a %@";
@@ -484,3 +481,8 @@
 "flights.airline" = "Companhia operadora";
 "flights.airline.why" = "Necessário para verificar os seus direitos";
 "conn.stepsShort" = "Próximos passos";
+"rights.checkPast" = "Verificar um voo anterior";
+"rights.replacementLate" = "Se o próprio voo alternativo chegou com pelo menos 3 horas de atraso, adicione-o como voo à parte.";
+"edit.asPlanned" = "Voltar à hora prevista";
+"log.countries.one" = "País";
+"log.airlines.one" = "Companhia";

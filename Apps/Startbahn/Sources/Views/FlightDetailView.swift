@@ -81,6 +81,7 @@ struct FlightDetailView: View {
     static func mark(_ f: Flight, flights: [Flight], now: Date) -> (text: String, tone: HeadLine.Tone) {
         if f.isCancelled { return (T("state.cancelled"), .bad) }
         if f.isMissed { return (T("state.missed"), .bad) }
+        if f.isGrounded { return (T("disruption.deniedBoarding"), .bad) }
         if f.actualArrival == nil, Plan.lost(f, in: flights) != nil { return (T("state.gone"), .bad) }
         if f.arrival <= now {
             guard let arrived = f.actualArrival else { return (T("detail.landed"), .plain) }
@@ -98,8 +99,8 @@ struct FlightDetailView: View {
         let day = TravelDay(flight)
         if flight.isCancelled {
             ClosedRunway().padding(.top, 24)
-        } else if !flight.isMissed, flight.actualArrival != nil || Plan.lost(flight, in: flights) == nil {
-            // Im verpassten Flug sitzt niemand: keine Bahn, kein „unterwegs“.
+        } else if !flight.isMissed, !flight.isGrounded, flight.actualArrival != nil || Plan.lost(flight, in: flights) == nil {
+            // Im verpassten Flug oder in einem ohne einen sitzt niemand: keine Bahn, kein „unterwegs“.
             if flight.arrival > now {
                 let next = day.next(now)
                 Text(next.title(from: now, in: next.kind == .arrival ? flight.destinationAirport?.timeZone : flight.originAirport?.timeZone))
@@ -227,6 +228,8 @@ struct FlightEditView: View {
     @Query private var flights: [Flight]
 
     private var zone: TimeZone? { flight.originAirport?.timeZone }
+    /// Früher kann man nicht angekommen sein, auch nicht mit einem Ersatz für einen Flug davor.
+    private var earliest: Date { Plan.earliestArrival(of: flight, in: flights) }
 
     var body: some View {
         ScrollViewReader { scroll in
@@ -267,7 +270,7 @@ struct FlightEditView: View {
         SheetHead(title: flight.displayNumber,
                   sub: flight.origin + " → " + flight.destination + " · " + flight.scheduledDeparture.shortDay(in: zone), button: T("action.done")) {
             arrival.isTouched = true
-            arrival.keep(in: flight, now: now)
+            arrival.keep(in: flight, now: now, earliest: earliest)
             dismiss()
         }
     }
@@ -284,20 +287,36 @@ struct FlightEditView: View {
             DelayChoice(chosen: showsTime ? nil : Self.preset(flight), picksTime: showsTime) { minutes in
                 picksTime = false
                 setDeparture(minutes.map { flight.scheduledDeparture.addingTimeInterval(TimeInterval($0 * 60)) })
-            } onTime: {
-                // Noch einmal angetippt: keine Verspätung.
-                guard showsTime else { picksTime = true; return }
-                picksTime = false
-                setDeparture(nil)
-            }
+            } onTime: { picksTime = true }
             if showsTime {
                 Row(T("edit.newTime"), stacks: true, line: false) {
-                    MomentField(label: T("edit.newTime"), date: Binding(get: { flight.departure }, set: { setDeparture($0) }), zone: zone)
+                    MomentField(label: T("edit.newTime"), date: Binding(get: { flight.departure }, set: { new in
+                        setDeparture(Self.nearPlan(new, was: flight.departure, plan: flight.scheduledDeparture, in: zone))
+                    }), zone: zone)
                 }
                 .padding(.top, 4)
             }
             if flight.departureDelayMinutes == 0 { Note(text: T("edit.noLive")) } else { shift.padding(.top, 12) }
+            // Zurücknehmen ist ein eigener Schritt: Wer „Uhrzeit“ noch einmal antippt, will sie ändern.
+            if showsTime {
+                Button(T("edit.asPlanned")) {
+                    picksTime = false
+                    setDeparture(nil)
+                }
+                .buttonStyle(LinkStyle(schrift: .t15b)).accessibilityIdentifier("delay.none")
+            }
         }
+    }
+
+    /// Über Mitternacht: 23:50 geplant und 00:20 gewählt ist der nächste Tag, nicht über 23 Stunden früher. Dreht man von dort wieder auf 23:55,
+    /// ist es wieder der geplante Tag.
+    static func nearPlan(_ new: Date, was: Date, plan: Date, in zone: TimeZone?) -> Date {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = zone ?? .current
+        func moved(_ days: Int) -> Date { cal.date(byAdding: .day, value: days, to: new) ?? new }
+        if new.timeIntervalSince(plan) < -12 * 3600 { return moved(1) }
+        let isRolled = cal.isDate(new, inSameDayAs: was) && !cal.isDate(was, inSameDayAs: plan) && was.timeIntervalSince(plan) < 12 * 3600
+        return isRolled && new.timeIntervalSince(plan) >= 86_400 ? moved(-1) : new
     }
 
     /// Eine der festen Verspätungen, falls genau sie eingetragen ist.
@@ -356,11 +375,11 @@ struct FlightEditView: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle(text: T("edit.after"))
             MenuRow(text: T("edit.what"), selection: $flight.disruptionRaw,
-                    options: Eu261.Disruption.allCases.map { .init($0.rawValue, T($0.titleKey)) }).id(Start.what)
+                    options: Eu261.Disruption.allCases.map { .init($0.rawValue, T($0 == .deniedBoarding ? "rights.check.denied" : $0.titleKey), short: T($0.titleKey)) }).id(Start.what)
             SwitchRow(text: T("edit.arrived"), isOn: Binding(get: { arrival.isKnown }, set: { arrival.setKnown($0, for: flight) })) {
                 if arrival.isKnown {
                     MomentField(label: T("edit.arrived"), date: Binding(get: { arrival.at }, set: { arrival.at = $0; arrival.isTouched = true }),
-                                zone: flight.destinationAirport?.timeZone, earliest: flight.earliestArrival.addingTimeInterval(60))
+                                zone: flight.destinationAirport?.timeZone, earliest: earliest.addingTimeInterval(60))
                 }
             }
             .id(Start.arrival)
@@ -368,7 +387,7 @@ struct FlightEditView: View {
                 Text(T("edit.arrivalDropped")).schrift(.t15b).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.bottom, 12)
             }
-            if arrival.isKnown, let key = ArrivalEntry.problem(arrival.at, earliest: flight.earliestArrival, now: now) {
+            if arrival.isKnown, let key = ArrivalEntry.problem(arrival.at, earliest: earliest, now: now) {
                 Text(T(key)).schrift(.t13).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.bottom, 12)
             }
@@ -452,7 +471,7 @@ struct FlightEditView: View {
         guard !deleted else { return }
         // „Uhrzeit“ gewählt, aber keine andere Zeit: Das ist kein neuer Abflug.
         if flight.estimatedDeparture == flight.scheduledDeparture { flight.setNewDeparture(nil, from: base) }
-        arrival.keep(in: flight, now: now)
+        arrival.keep(in: flight, now: now, earliest: earliest)
         Plan.relink(after: flight, in: flights)
         if flight.estimatedDeparture != opened { Haptics.tap() }
     }
@@ -478,9 +497,10 @@ struct ArrivalEntry {
     }
 
     /// Übernimmt, was im Feld steht, wenn es stimmen kann.
-    func keep(in flight: Flight, now: Date) {
+    func keep(in flight: Flight, now: Date, earliest: Date? = nil) {
         guard isTouched else { return }
-        flight.setArrival(isKnown && Self.problem(at, earliest: flight.earliestArrival, now: now) == nil ? at : nil)
+        let from = earliest ?? flight.earliestArrival
+        flight.setArrival(isKnown && Self.problem(at, earliest: from, now: now) == nil ? at : nil, earliest: from)
     }
 
     /// „Strecke und Zeiten“ geändert: zuerst sichern, was hier schon steht, damit es denselben Weg geht wie eine gespeicherte Ankunft. Danach
@@ -503,7 +523,7 @@ struct ArrivalEntry {
     }
 }
 
-/// Verspätung in vier Feldern: drei feste Zeiten und „Uhrzeit“. Ein zweiter Tipp nimmt sie zurück. Bei größter Schrift untereinander.
+/// Verspätung in vier Feldern: drei feste Zeiten, die ein zweiter Tipp zurücknimmt, und „Uhrzeit“. Bei größter Schrift untereinander.
 struct DelayChoice: View {
     static let presets = [15, 30, 60]
     let chosen: Int?

@@ -62,7 +62,6 @@
 "cause.extraordinary" = "Mal tiempo, huelga de controladores, seguridad";
 "rights.title" = "Sus derechos de pasajero";
 "rights.intro" = "Según el Reglamento UE 261: hasta 600 € por persona por llegar 3 horas tarde, cancelación o embarque denegado. El comprobador es siempre gratis.";
-"rights.empty" = "Cuando un vuelo termina o tiene incidencias, aparece aquí.";
 "rights.claimed" = "reclamado %@";
 "rights.noClaim" = "sin derecho";
 "rights.head.none" = "Probablemente sin derecho";
@@ -75,7 +74,7 @@
 "rights.check.distance" = "Distancia %d km";
 "rights.check.delay" = "Llegada %@ tarde";
 "rights.check.reroute" = "Alternativa %@ después";
-"rights.check.denied" = "Embarque denegado";
+"rights.check.denied" = "Embarque denegado contra su voluntad";
 "rights.check.cause" = "Motivo según la aerolínea";
 "rights.deadline" = "Plazo";
 "rights.deadlineNote" = "En Alemania, 3 años desde el final del año del vuelo; según el país, mucho menos.";
@@ -93,9 +92,8 @@
 "log.change" = "Año";
 "log.summary" = "%d vuelos · %@ en el aire";
 "log.summary.one" = "%d vuelo · %@ en el aire";
-"log.earth" = "Una vuelta a la Tierra";
+"log.earth" = "Vuelta %d a la Tierra";
 "log.earthLeft" = "faltan %@ km";
-"log.earthDone" = "logrado +%@ km";
 "log.airports" = "Aeropuertos";
 "log.countries" = "Países";
 "log.airlines" = "Aerolíneas";
@@ -298,7 +296,6 @@
 "flights.delayed" = "%@ de retraso";
 "flights.earlier" = "%@ antes";
 "state.gone" = "conexión perdida";
-"state.short" = "conexión corta";
 "state.tight" = "conexión justa";
 "state.risk" = "Conexión en riesgo";
 "steps.riskNote" = "%@ está cancelado. Avinota no sabe si ambos vuelos son de una misma reserva. Pregunte a la aerolínea.";
@@ -363,7 +360,7 @@
 "rights.byCause" = "según el motivo, por persona";
 "rights.none.title" = "Nada pendiente ahora";
 "rights.none.sub" = "Sus derechos según UE 261, siempre gratis";
-"rights.none.text" = "Con 3 horas de retraso en la llegada, cancelación o denegación de embarque, puede corresponderle dinero.";
+"rights.none.text" = "Con 3 horas de retraso en la llegada, cancelación con poca antelación o denegación de embarque, puede corresponderle dinero.";
 "rights.head.cause" = "El motivo sigue pendiente";
 "rights.head.likely" = "Probablemente con derecho";
 "rights.head.claimed" = "Reclamado el %@";
@@ -484,3 +481,8 @@
 "flights.airline" = "Aerolínea operadora";
 "flights.airline.why" = "Necesario para comprobar sus derechos";
 "conn.stepsShort" = "Siguientes pasos";
+"rights.checkPast" = "Comprobar un vuelo anterior";
+"rights.replacementLate" = "Si el propio vuelo alternativo llegó con al menos 3 horas de retraso, añádalo como vuelo aparte.";
+"edit.asPlanned" = "Volver a la hora prevista";
+"log.countries.one" = "País";
+"log.airlines.one" = "Aerolínea";

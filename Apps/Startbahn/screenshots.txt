@@ -102,6 +102,9 @@
 96-logbuch-ein-flug -shotStage 2 -startTab logbook -shotTrip log1
 97-logbuch-zwoelf-fluege -shotStage 2 -startTab logbook -shotTrip log12
 98-logbuch-sechzig-fluege -shotStage 2 -startTab logbook -shotTrip log60
+# Runde 13: überbucht mit Umstieg, nur die Ankunft mit dem Ersatz bekannt
+99-nicht-mitgenommen-ganze-reise -shotStage 2 -startTab rights -shotTrip denied -shotCase OS111
+p92-nicht-mitgenommen-halbiert -shotStage 2 -startTab rights -shotTrip halved -shotCase VY8711
 # Proben: lange Namen, Mitternacht, Datumsgrenze, Französisch, Polnisch
 p26-lange-namen-start -shotStage 2 -startTab flights -shotTrip long -shotDay 1 -shotClock 10:20
 p27-lange-namen-flug -shotStage 2 -startTab flights -shotTrip longcity -shotFlight EW9583 -shotDay 0 -shotClock 15:25
@@ -153,6 +156,9 @@ p85-polnisch-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top 
 p86-groesste-schrift-mitgeflogen -shotStage 2 -startTab rights -shotTrip missed -shotBooked NO -shotCase LH400 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p87-groesste-schrift-pruefen-lassen -shotStage 2 -startTab rights -shotTrip unclear -shotCase OS111 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p88-groesste-schrift-logbuch -shotStage 2 -startTab logbook -shotTrip log12 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p93-groesste-schrift-rechte-leer -shotStage 2 -startTab rights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p94-groesste-schrift-gefordert -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotClaimed letter -shotBottom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p95-groesste-schrift-andere-uhrzeit -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 45 -shotDay 1 -shotClock 6:20 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 p89-dunkel-logbuch -shotStage 2 -startTab logbook -shotTrip log12
 p01-dunkel-boarding -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:05
@@ -177,6 +183,8 @@ light
 klein
 p90-klein-logbuch -shotStage 2 -startTab logbook -shotTrip log60
 p91-klein-mitgeflogen -shotStage 2 -startTab rights -shotTrip missed -shotBooked NO -shotCase LH400
+p96-klein-rechte-leer -shotStage 2 -startTab rights
+p97-klein-gefordert -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotClaimed letter
 p13-klein-begruessung -shotStage 0
 p14-klein-leer -shotStage 2 -startTab flights
 p15-klein-los-in-30-min -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 3:50

@@ -90,27 +90,27 @@ final class FaelleTests: XCTestCase {
             guard let v = value(c.subject, 3) else { return false }
             c.subject.cancellationNoticeDays = Int(v)
         case .needsReroute:
-            if c.subject.rerouted == nil, let v = value(c.subject, 4) { c.subject.rerouted = v == "1" } else { return ankunft(c, wahr) }
+            if c.subject.rerouted == nil, let v = value(c.subject, 4) { c.subject.rerouted = v == "1" } else { return ankunft(c, wahr, all) }
         case .needsAirline:
             guard let v = value(c.carrierLeg, 5) else { return false }
             c.carrierLeg.carrier = v == "EU" ? .otherEU : .otherOutside
-        case .needsArrival: return ankunft(c, wahr)
+        case .needsArrival: return ankunft(c, wahr, all)
         default: return false
         }
         return true
     }
 
-    private func ankunft(_ c: Claim, _ wahr: [String: [Substring]]) -> Bool {
+    private func ankunft(_ c: Claim, _ wahr: [String: [Substring]], _ all: [Flight]) -> Bool {
         guard c.arriving.actualArrival == nil, let v = wahr[c.arriving.number]?[6], let minutes = Double(v) else { return false }
-        c.arriving.setArrival(wien(1, 0, 0).addingTimeInterval(minutes * 60))
+        c.arriving.setArrival(wien(1, 0, 0).addingTimeInterval(minutes * 60), earliest: Plan.earliestArrival(of: c.arriving, in: all))
         return true
     }
 
-    /// Über 1.100 Reisen, auch mit gemischter Buchung: jeder Flug in genau einem Fall, bei keinem Schritt mehr, als zusteht, nie verneint, was
+    /// Über 1.400 Reisen, auch mit gemischter Buchung: jeder Flug in genau einem Fall, bei keinem Schritt mehr, als zusteht, nie verneint, was
     /// möglich ist, am Ende genau der richtige Betrag oder „prüfen lassen“, und nach dem Fordern bei keiner anderen Antwort ein zweites Mal.
     func testManyTripsNeverTooMuchAndNeverDenied() {
-        let zeilen = FallTabelle.reisen.split(separator: "\n")
-        XCTAssertGreaterThan(zeilen.count, 1100)
+        let zeilen = (FallTabelle.reisen + "\n" + FallTabelle.runde13).split(separator: "\n")
+        XCTAssertGreaterThan(zeilen.count, 1400)
         for zeile in zeilen {
             let t = Self.fields(zeile, "|"), name = String(t[0])
             var all = fluege(t[1])
@@ -455,6 +455,14 @@ final class FaelleTests: XCTestCase {
         let mit = DepartureRunway(flight: f, now: now, ends: FlightsView.ends(f, now: now)).lines
         XCTAssertEqual(mit.map(\.0), [T("detail.gate"), T("runway.boarding"), T("runway.departure")])
         XCTAssertEqual(mit.first?.1, "F\u{00A0}27")
+        // Das Terminal steht dabei, ohne Gate für sich: So bleiben darunter zwei Zeilen Angaben, und der Umstieg ist ohne Rollen zu sehen.
+        f.terminal = "3"
+        let beide = DepartureRunway(flight: f, now: now, ends: FlightsView.ends(f, now: now)).lines
+        XCTAssertEqual(beide.count, 3)
+        XCTAssertTrue(beide[0].0.hasPrefix(T("detail.gate")) && beide[0].0.contains(T("detail.terminal")) && beide[0].0.hasSuffix("3"))
+        f.gate = ""
+        let ohneGate = DepartureRunway(flight: f, now: now, ends: FlightsView.ends(f, now: now)).lines
+        XCTAssertEqual([ohneGate[0].0, ohneGate[0].1], [T("detail.terminal"), "3"])
         XCTAssertFalse(DepartureRunway(flight: f, now: now, ends: nil).lines.contains { $0.0 == T("detail.gate") }, "im Flug nennt es die Bordkarte")
     }
 }
