@@ -7473,5 +7473,229 @@
    "quality",
    "size"
   ]
+ },
+ "haar-ansatz-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 77,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 77
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1449
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "haar-oberkopf-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 71,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 71
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1443
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "haar-wirbel-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 65,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 65
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1437
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "haar-ansatz-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1589,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 53
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2961
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "haar-ansatz-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1601,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 65
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2973
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "haar-oberkopf-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1589,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 53
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2961
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "haar-wirbel-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1589,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 53
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2961
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "haar-frage-ansatz": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 68,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 68
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1440
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "haar-frage-oberkopf": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 59,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 59
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1431
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "haar-frage-wirbel": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 57,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 57
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1429
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
