@@ -577,6 +577,17 @@ extension View {
         padding(12).contentShape(Rectangle()).padding(-12)
     }
 
+    /// In einer rollenden Seite: Was am unteren Rand nicht ganz hineinpasst, bleibt unsichtbar, bis man es heranrollt. So steht dort nie eine
+    /// halbe Zeile.
+    func wholeOnly(_ isOn: Bool) -> some View {
+        visualEffect { view, place in
+            let end = place.bounds(of: .scrollView)?.maxY ?? place.size.height
+            let missing = place.size.height - end
+            let shown = min(max((24 - missing) / 12, 0), 1)
+            return view.opacity(isOn ? Double(shown) : 1)
+        }
+    }
+
     /// Meldet die Höhe dieser Ansicht, auch wenn sie sich ändert.
     func readHeight(_ action: @escaping (CGFloat) -> Void) -> some View {
         background {

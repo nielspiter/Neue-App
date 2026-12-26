@@ -1700,13 +1700,19 @@ final class DeviceReviewTests: XCTestCase {
 
     /// Notfallmappe: Alle Seiten stehen ganz neben dem Titelblatt.
     func testAllBinderPagesFit() {
-        let area = CGSize(width: 201, height: 195)
-        for count in 1...12 {
-            let fit = PageFit.make(count, area: area, widest: 83)
-            let rows = (count + fit.columns - 1) / fit.columns
-            XCTAssertGreaterThan(fit.width, 30, "\(count)")
-            XCTAssertLessThanOrEqual(CGFloat(fit.columns) * fit.width + CGFloat(fit.columns - 1) * PageFit.gap, area.width)
-            XCTAssertLessThanOrEqual(CGFloat(rows) * fit.width * Paper.ratio + CGFloat(rows - 1) * PageFit.gap, area.height)
+        for total: CGFloat in [280, 335, 353, 400] {
+            let widest = (total * 0.39).rounded()
+            for count in 1...12 {
+                let fit = PageFit.make(count, total: total, widest: widest)
+                XCTAssertEqual(fit.rows, (count + fit.columns - 1) / fit.columns, "\(count)")
+                XCTAssertGreaterThan(fit.width, 30, "\(count)")
+                XCTAssertLessThanOrEqual(fit.cover, widest)
+                XCTAssertGreaterThan(fit.cover, widest * 0.8, "\(count)")
+                let across = CGFloat(fit.columns) * fit.width + CGFloat(fit.columns - 1) * PageFit.gap
+                XCTAssertLessThanOrEqual(fit.cover + PageFit.gutter + across, total + 0.01, "\(count)")
+                let down = CGFloat(fit.rows) * fit.width * Paper.ratio + CGFloat(fit.rows - 1) * PageFit.gap
+                XCTAssertEqual(down, fit.cover * Paper.ratio, accuracy: 0.01, "Titelblatt und Seiten enden auf einer Linie: \(count)")
+            }
         }
     }
 
@@ -1748,6 +1754,40 @@ final class DeviceReviewTests: XCTestCase {
         XCTAssertEqual(PaperHead.crop([UInt8](repeating: 255, count: 595 * 842), cols: 595, rows: 842).minY, 0)
         XCTAssertEqual(PaperHead.crop([], cols: 0, rows: 0), .zero)
         XCTAssertEqual(PaperHead.size.height / PaperHead.size.width, PaperHead.ratio, accuracy: 0.01)
+    }
+
+    /// Bilder der Mappen: das große Merkmal. Titel mit den Punkten darüber, ohne Schmuck am Rand; leere Rahmen sind kein Foto.
+    func testFeatureIsTheBigSign() throws {
+        var gray = [UInt8](repeating: 255, count: 595 * 842)
+        func fill(_ r: CGRect, _ value: UInt8) {
+            for y in Int(r.minY)..<Int(r.maxY) { for x in Int(r.minX)..<Int(r.maxX) { gray[y * 595 + x] = value } }
+        }
+        fill(CGRect(x: 60, y: 60, width: 200, height: 22), 30)
+        fill(CGRect(x: 64, y: 54, width: 10, height: 4), 30)
+        fill(CGRect(x: 400, y: 50, width: 120, height: 8), 30)
+        fill(CGRect(x: 540, y: 0, width: 55, height: 100), 30)
+        XCTAssertEqual(PaperFeature.title(gray, cols: 595, rows: 842), CGRect(x: 60, y: 54, width: 200, height: 28))
+        XCTAssertNil(PaperFeature.title([UInt8](repeating: 255, count: 595 * 842), cols: 595, rows: 842))
+        for paper in DemoPaper.Kind.allCases {
+            let image = PaperFeature.cut(DemoPaper.scan(paper))
+            // Der Fahrzeugschein hat kein Foto; dort bleibt der ganze Kopf.
+            XCTAssertEqual(image?.size, paper == .registration ? nil : PaperHead.size, "\(paper)")
+        }
+    }
+
+    /// Ausweise in „Fristen“: Die Klammer steht rechts vom Passfoto und unter dem Vornamen, der leere Bogen bleibt draußen.
+    func testSpotLeavesPhotoAndNameFree() async throws {
+        let quote = try XCTUnwrap(DemoPaper.quote(.passport))
+        let hit = await QuoteLocator.find(.draft(DemoPaper.pdf(.passport)), quote: quote, page: 1)
+        let l = try XCTUnwrap(PaperSpot.layout(try XCTUnwrap(hit)))
+        XCTAssertTrue(l.isFloating)
+        let scale = SpotLayout.size.width / l.wide
+        XCTAssertGreaterThan(l.lens.minX, (211 - l.left) * scale, "neben dem Foto")
+        XCTAssertGreaterThan(l.lens.minY, (362 - l.from) * scale, "unter dem Vornamen")
+        let inspection = try XCTUnwrap(DemoPaper.quote(.registration))
+        let other = await QuoteLocator.find(.draft(DemoPaper.pdf(.registration)), quote: inspection, page: 1)
+        let car = try XCTUnwrap(PaperSpot.layout(try XCTUnwrap(other)))
+        XCTAssertGreaterThan(car.from, 200, "kein weißer Bogen über dem Fahrzeugschein")
     }
 
     /// Kleine Seiten zeigen Ausweise als Karte ohne den weißen Bogen; Briefe bleiben ganze Seiten.

@@ -105,8 +105,8 @@ struct EmergencyView: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .top, spacing: 14) {
-                    BinderCover(title: T("emergency.pdf.titlePlain"), household: household, plan: plan, width: coverWidth)
+                HStack(alignment: .top, spacing: PageFit.gutter) {
+                    BinderCover(title: T("emergency.pdf.titlePlain"), household: household, plan: plan, width: fit.cover)
                     pages
                 }
                 VStack(alignment: .leading, spacing: 4) {
@@ -117,8 +117,12 @@ struct EmergencyView: View {
         }
     }
 
-    /// So breit, dass daneben alle Seiten ganz zu sehen sind.
-    private var coverWidth: CGFloat { (Typo.contentWidth * 0.39).rounded() }
+    private var pageItems: Int { sections.reduce(0) { $0 + $1.docs.count } + (store.index.contacts.isEmpty ? 0 : 1) }
+
+    /// Titelblatt und Seiten enden unten auf einer Linie; ab 13 Papieren wird geblättert.
+    private var fit: PageFit {
+        PageFit.make(min(pageItems, 12), total: Typo.contentWidth, widest: (Typo.contentWidth * 0.39).rounded())
+    }
 
     /// Ohne „Voll“ gibt es nichts auszuwählen: Dann steht hier, für wen die Mappe ist und was hineinkommt.
     @ViewBuilder private var recipient: some View {
@@ -142,18 +146,15 @@ struct EmergencyView: View {
     /// Papier. Erst ab 13 Papieren wird geblättert, sonst wären sie zu klein zum Antippen.
     @ViewBuilder private var pages: some View {
         let docs = sections.flatMap(\.docs)
-        let count = docs.count + (store.index.contacts.isEmpty ? 0 : 1)
-        let area = CGSize(width: Typo.contentWidth - coverWidth - 14, height: coverWidth * Paper.ratio)
-        if count <= 12 {
-            let fit = PageFit.make(count, area: area, widest: coverWidth * 0.6)
+        let fit = self.fit
+        if pageItems <= 12 {
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(fit.width), spacing: PageFit.gap), count: fit.columns), alignment: .leading,
                       spacing: PageFit.gap) {
                 pageTiles(docs, width: fit.width)
             }
-            .frame(width: area.width, alignment: .topLeading)
+            .frame(width: Typo.contentWidth - fit.cover - PageFit.gutter, alignment: .topLeading)
         } else {
-            let fit = PageFit.make(12, area: area, widest: coverWidth * 0.6)
-            let height = fit.width * Paper.ratio, rows = 12 / fit.columns
+            let height = fit.width * Paper.ratio, rows = fit.rows
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHGrid(rows: Array(repeating: GridItem(.fixed(height), spacing: PageFit.gap), count: rows), alignment: .top,
                           spacing: PageFit.gap) {
@@ -375,21 +376,31 @@ struct EmergencyView: View {
     }
 }
 
-/// Wie `count` ganze Seiten am größten in eine Fläche passen.
+/// Titelblatt und daneben `count` ganze Seiten, beide unten auf einer Linie.
 struct PageFit: Equatable {
     static let gap: CGFloat = 10
+    /// Abstand zwischen Titelblatt und Seiten.
+    static let gutter: CGFloat = 14
+    let cover: CGFloat
     let columns: Int
+    let rows: Int
     let width: CGFloat
 
-    static func make(_ count: Int, area: CGSize, widest: CGFloat) -> PageFit {
-        let count = max(count, 1)
-        var best = PageFit(columns: count, width: 0)
-        for rows in 1...min(count, 4) {
+    /// Die größten Seiten, bei denen das Titelblatt noch deutlich größer bleibt; es wird höchstens `widest` breit.
+    static func make(_ count: Int, total: CGFloat, widest: CGFloat) -> PageFit {
+        let count = max(count, 1), most = min(count, 4)
+        var best = PageFit(cover: widest, columns: count, rows: 1, width: 0)
+        for rows in 1...most {
             let columns = (count + rows - 1) / rows
-            let wide = (area.width - CGFloat(columns - 1) * gap) / CGFloat(columns)
-            let high = (area.height - CGFloat(rows - 1) * gap) / CGFloat(rows) / Paper.ratio
-            let width = min(wide, high, widest).rounded(.down)
-            if width > best.width { best = PageFit(columns: columns, width: width) }
+            let share = CGFloat(rows) / CGFloat(columns)
+            let free = total - gutter - CGFloat(columns - 1) * gap
+            // Die Lücken zwischen den Reihen, umgerechnet in Breite.
+            let lost = CGFloat(rows - 1) * gap / Paper.ratio
+            // So breit, dass die Reihen genau so hoch sind wie das Titelblatt.
+            let cover = min(widest, (share * free + lost) / (1 + share))
+            let width = (cover - lost) / CGFloat(rows)
+            guard cover >= widest * 0.87 || rows == most, width > best.width else { continue }
+            best = PageFit(cover: cover, columns: columns, rows: rows, width: width)
         }
         return best
     }

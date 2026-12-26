@@ -364,13 +364,14 @@ enum PageThumbs {
         return made
     }
 
-    /// Kopf der ersten Seite für die Vorschau (`PaperHead`).
+    /// Bild einer Mappe: das Merkmal des Papiers (`PaperFeature`), sonst der Kopf der ersten Seite (`PaperHead`).
     static func head(for url: URL) async -> UIImage? {
         let key = "\(url.lastPathComponent)|kopf" as NSString
         if let hit = cache.object(forKey: key) { return hit }
         let made = await Task.detached(priority: .utility) { () -> UIImage? in
             guard let page = PDFDocument(url: url)?.page(at: 0) else { return nil }
-            return PaperHead.cut(PDFMaker.image(of: page, width: 1190))
+            let whole = PDFMaker.image(of: page, width: 1190)
+            return PaperFeature.cut(whole) ?? PaperHead.cut(whole)
         }.value
         if let made { cache.setObject(made, forKey: key) }
         return made
@@ -419,9 +420,16 @@ struct SpotLayout: Equatable {
     let share: CGFloat
     /// Kurze Angabe: Die Klammer liegt an ihrer Stelle auf dem durchgehenden Papier, daneben bleibt es frei (etwa das Passfoto).
     var isFloating = false
+    /// So viel der Seitenbreite ist zu sehen, ab `left`.
+    var left: CGFloat = 0
+    var wide: CGFloat = SheetGeometry.width
+    /// Kürzere Fundstellen stehen in einer schwebenden Klammer.
+    static let short: CGFloat = 170
 
     /// `near`: leere Zeilen nur in den Spalten der Fundstelle. Neben einem Passfoto ist sonst keine Zeile der Seite leer.
-    static func make(_ sheet: SheetGeometry, near: [Bool], pixels: CGSize, rows: Int) -> SpotLayout {
+    /// `card`: Lage der Karte auf dem Bogen, wenn das Papier eine ist.
+    static func make(_ sheet: SheetGeometry, near: [Bool], pixels: CGSize, rows: Int, card: CGRect? = nil) -> SpotLayout {
+        if sheet.line.width <= short { return floating(sheet, near: near, pixels: pixels, card: card) }
         let count = CGFloat(max(rows, 1))
         let row = sheet.line.height / count
         let ending = min(longest, max(190, row * 12))
@@ -432,7 +440,6 @@ struct SpotLayout: Equatable {
         let tallest = min(count * 56, 130)
         let width = min(room, tallest / max(aspect, 0.001))
         let height = width * aspect
-        if width + 2 * pad < size.width * 0.72 { return floating(sheet, near: near, aspect: aspect, width: width, share: share) }
         let lensHeight = height + 28, air: CGFloat = 6
         let free = max(0, size.height - lensHeight - 2 * air)
 
@@ -449,18 +456,58 @@ struct SpotLayout: Equatable {
         return SpotLayout(from: from, to: to, upper: upper, lower: (to - sheet.cutBottom) * unit, lens: lens, line: line, share: share)
     }
 
-    private static func floating(_ sheet: SheetGeometry, near: [Bool], aspect: CGFloat, width: CGFloat, share: CGFloat) -> SpotLayout {
-        let box = CGSize(width: width + 2 * pad, height: width * aspect + 28), air: CGFloat = 6
-        let tall = size.height / unit
-        let start = min(max(0, sheet.line.midY - tall / 2), max(0, sheet.height - tall))
-        let from = start > 0 ? edge(start, sheet.cutTop, [sheet.blank, near]) : 0
-        let end = min(sheet.height, max(from + tall, sheet.cutBottom))
-        let to = end < sheet.height ? edge(end, sheet.cutBottom, [sheet.blank, near]) : end
-        let x = min(max(sheet.line.minX * unit - pad, side), size.width - side - box.width)
-        let y = min(max((sheet.line.midY - from) * unit - box.height / 2, air), size.height - air - box.height)
-        let lens = CGRect(origin: CGPoint(x: x, y: y), size: box)
-        return SpotLayout(from: from, to: to, upper: lens.minY - air, lower: size.height - lens.maxY - air, lens: lens,
-                          line: lens.insetBy(dx: pad, dy: 14), share: share, isFloating: true)
+    /// Kurze Angabe (Ausweis, Fahrzeugschein): ein näherer Ausschnitt, damit Foto und Name daneben ganz zu sehen sind. Die Klammer liegt eng
+    /// um die Fundstelle und wächst nur dorthin, wo das Papier leer ist: nach rechts und nach unten. Auf Karten bleibt der weiße Bogen draußen.
+    private static func floating(_ sheet: SheetGeometry, near: [Bool], pixels: CGSize, card: CGRect?) -> SpotLayout {
+        let wide: CGFloat = 380, scale = size.width / wide, tall = size.height / scale
+        let line = sheet.line, below: CGFloat = 28, air: CGFloat = 6
+        let paper = card?.insetBy(dx: 7, dy: 7) ?? CGRect(x: 0, y: 0, width: SheetGeometry.width, height: sheet.height)
+
+        // Links neben der Fundstelle bleibt Platz für das Foto; rechts muss sie ganz hineinpassen.
+        let wished = max(line.minX - 196, line.maxX - 346)
+        let left = min(max(wished, paper.minX), max(paper.minX, paper.maxX - wide))
+        let last = max(paper.minY, paper.maxY - tall)
+        let start = min(max(line.maxY + below - tall, paper.minY), last)
+        let from = settled(start, tall, low: paper.minY, high: last, reach: card == nil ? 14 : 5, height: sheet.height, [sheet.blank, near])
+
+        let width = (line.width + 8) * scale
+        let height = width * pixels.height / max(pixels.width, 1)
+        let x = max(side, (line.minX - 4 - left) * scale - 16)
+        let y = max(air, (line.minY - 2 - from) * scale - 8)
+        // Bis zur nächsten Zeile darunter.
+        let next = near.indices.contains(Int(line.maxY) + 3) ? near[(Int(line.maxY) + 3)...].firstIndex(of: false) : nil
+        let free = min(below, next.map { CGFloat($0) - line.maxY } ?? below)
+        let floor = min((line.maxY + free - from) * scale - air, size.height - air)
+        let taller = (floor - y - 16) / max(height, 1)
+        let wider = (size.width - side - x - 44) / max(width, 1)
+        let grown = min(1.6, max(1, min(taller, wider)))
+        let box = CGSize(width: width * grown + 44, height: height * grown + 16)
+        let lensX = max(side, min(x, size.width - side - box.width))
+        let lensY = max(air, min(y, size.height - air - box.height))
+        let lens = CGRect(x: lensX, y: lensY, width: box.width, height: box.height)
+        return SpotLayout(from: from, to: from + tall, upper: lens.minY - air, lower: size.height - lens.maxY - air, lens: lens,
+                          line: lens.insetBy(dx: 22, dy: 8), share: 1, isFloating: true, left: left, wide: wide)
+    }
+
+    /// Anfang eines Ausschnitts fester Höhe nahe `start`, bei dem möglichst oben und unten keine Schrift angeschnitten ist.
+    private static func settled(_ start: CGFloat, _ tall: CGFloat, low: CGFloat, high: CGFloat, reach: Int, height: CGFloat,
+                                _ maps: [[Bool]]) -> CGFloat {
+        func isClean(_ y: CGFloat) -> Bool {
+            if y <= 0 || y >= height { return true }
+            let row = Int(y)
+            return maps.contains { $0.indices.contains(row) && $0[row] }
+        }
+        var best = start, most = -1
+        for step in 0...reach {
+            for y in [start + CGFloat(step), start - CGFloat(step)] where y >= low && y <= high {
+                let clean = (isClean(y) ? 1 : 0) + (isClean(y + tall) ? 1 : 0)
+                if clean > most {
+                    most = clean
+                    best = y
+                }
+            }
+        }
+        return best
     }
 
     /// Nächste leere Zeile von `limit` in Richtung der Fundstelle, höchstens 40 Punkte weit: So geht kein Rand durch Schrift.
@@ -482,7 +529,8 @@ struct SpotLayout: Equatable {
 enum PaperSpot {
     static func layout(_ found: QuoteLocator.Found) -> SpotLayout? {
         guard let page = found.page.cgImage, let text = found.line.cgImage else { return nil }
-        return SpotLayout.make(found.sheet, near: near(page, found.sheet), pixels: CGSize(width: text.width, height: text.height), rows: found.rows)
+        let pixels = CGSize(width: text.width, height: text.height)
+        return SpotLayout.make(found.sheet, near: near(page, found.sheet), pixels: pixels, rows: found.rows, card: PaperHead.cardArea(page))
     }
 
     static func cut(_ found: QuoteLocator.Found, isDark: Bool = false) -> UIImage? {
@@ -496,15 +544,13 @@ enum PaperSpot {
             UIColor.white.setFill()
             ctx.fill(CGRect(origin: .zero, size: size))
             func paper(_ from: CGFloat, _ to: CGFloat, _ top: CGFloat, _ height: CGFloat) {
-                PaperHead.draw(page, x: 0, width: SheetGeometry.width, from: from, to: to,
+                PaperHead.draw(page, x: layout.left, width: layout.wide, from: from, to: to,
                                in: CGRect(x: 0, y: top, width: size.width, height: height))
             }
             let under = size.height - layout.lower
             let foot = layout.lens.maxY + 6
             if layout.isFloating {
-                let shown = min((layout.to - layout.from) * SpotLayout.unit, size.height)
-                paper(layout.from, layout.to, 0, shown)
-                if shown < size.height - 0.5 { paper(max(0, layout.to - 1), layout.to, shown, size.height - shown) }
+                paper(layout.from, layout.to, 0, size.height)
             } else {
                 paper(layout.from, sheet.cutTop, 0, layout.upper)
                 // In der Lücke und unter dem letzten Schnitt läuft das Papier in seiner Farbe weiter.
@@ -605,8 +651,8 @@ enum PaperSpot {
     }
 }
 
-/// Bild einer Mappe auf dem Start. Eine Regel für jedes Papier: derselbe Maßstab (fast die ganze Seitenbreite), oben beginnt der Ausschnitt
-/// am Kopf des Papiers mit demselben Abstand wie links. So sind Absender, Anschrift und Farbe zu erkennen, bei Karten Titel und Foto.
+/// Kopf eines Papiers als Bild einer Mappe, wenn `PaperFeature` nichts Deutliches findet. Eine Regel für jedes Papier: derselbe
+/// Maßstab (fast die ganze Seitenbreite), oben beginnt der Ausschnitt am Kopf des Papiers mit demselben Abstand wie links. So sind Absender, Anschrift und Farbe zu erkennen, bei Karten Titel und Foto.
 enum PaperHead {
     /// Höhe zu Breite der Vorschau.
     static let ratio: CGFloat = 0.55
@@ -615,14 +661,14 @@ enum PaperHead {
     /// So viel der Seitenbreite ist immer zu sehen; der leere Rand links und rechts fällt weg.
     static let share: CGFloat = 0.92
 
-    private struct Gray {
+    struct Gray {
         let values: [UInt8]
         let cols: Int
         let rows: Int
     }
 
     /// Helligkeit der Seite, höchstens 595 Bildpunkte breit.
-    private static func measured(_ cg: CGImage) -> Gray? {
+    static func measured(_ cg: CGImage) -> Gray? {
         guard cg.width > 0, cg.height > 0 else { return nil }
         let cols = min(cg.width, 595)
         let rows = max(1, Int((CGFloat(cg.height) * CGFloat(cols) / CGFloat(cg.width)).rounded()))
@@ -706,6 +752,13 @@ enum PaperHead {
         return UIGraphicsImageRenderer(size: pixels.size, format: format).image { _ in
             UIImage(cgImage: part).draw(in: CGRect(origin: .zero, size: pixels.size))
         }
+    }
+
+    /// Lage der Karte auf dem Bogen in Papierpunkten; `nil` bei allem, was keine Karte ist.
+    static func cardArea(_ page: CGImage) -> CGRect? {
+        guard let gray = measured(page), let found = card(gray.values, cols: gray.cols, rows: gray.rows) else { return nil }
+        let unit = SheetGeometry.width / CGFloat(gray.cols)
+        return CGRect(x: found.minX * unit, y: found.minY * unit, width: found.width * unit, height: found.height * unit)
     }
 
     /// Karte: eine breite farbige Fläche in der Mitte des Bogens, oben und unten rein weiß. Ein kurzer Brief ist keine, dort ist das meiste

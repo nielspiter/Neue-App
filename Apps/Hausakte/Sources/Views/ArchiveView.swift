@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// „Akte“ (Start): die Suche, die nächste Frist mit großem Datum und der Fundstelle in der Klammer, dann alle Mappen, je
-/// zwei nebeneinander mit dem Kopf ihres neuesten Papiers und der Zahl ihrer Papiere. Bei sehr großer Schrift steht die Frist vor der Suche. Fehlt in
+/// zwei nebeneinander mit dem Merkmal ihres neuesten Papiers und ihrer nächsten Frist. Bei sehr großer Schrift steht die Frist vor der Suche. Fehlt in
 /// einer Mappe eine Frist, steht dort der Schritt dagegen.
 struct ArchiveView: View {
     /// Der sichtbare Bereich der Seite; oben beginnt er unter der Statusleiste.
@@ -128,7 +128,7 @@ struct ArchiveView: View {
     }
 
     @ViewBuilder private var folders: some View {
-        FolderGrid(onEnter: enter).padding(.top, isLarge ? 10 : 20)
+        FolderGrid(onEnter: enter).padding(.top, isLarge ? 10 : 28)
         if isLarge { importMenu.padding(.top, 20) }
     }
 
@@ -196,8 +196,8 @@ struct FirstPaper: View {
     }
 }
 
-/// Die nächste Frist auf dem Start: das Datum groß, gleich darunter die Originalzeile in der Klammer, die es erklärt. Restzeit und
-/// Erinnerungstag stehen in „Fristen“ und auf dem Papier; sind Erinnerungen aus, steht hier der Schritt dagegen.
+/// Die nächste Frist auf dem Start: Restzeit wie in „Fristen“, das Datum groß, gleich darunter leiser die Originalzeile in der Klammer, die
+/// es erklärt. Der Erinnerungstag steht in „Fristen“ und auf dem Papier; sind Erinnerungen aus, steht hier der Schritt dagegen.
 struct CompactDeadline: View {
     let doc: Doc
     let today: Date
@@ -210,7 +210,7 @@ struct CompactDeadline: View {
             VStack(alignment: .leading, spacing: 0) {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
-                        DeadlineHead(doc: doc, deadline: d, today: today, size: 60, hasReckoning: d.quote == nil)
+                        DeadlineHead(doc: doc, deadline: d, today: today, hasTimeLeft: true, size: 60, hasReckoning: d.quote == nil)
                         proof(d).padding(.top, 8)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -226,7 +226,8 @@ struct CompactDeadline: View {
 
     @ViewBuilder private func proof(_ d: Deadline) -> some View {
         if let quote = d.quote {
-            FoundLine(source: .file(store.pdfURL(for: doc)), quote: quote, page: d.page ?? 1, frame: .line, width: Typo.contentWidth)
+            FoundLine(source: .file(store.pdfURL(for: doc)), quote: quote, page: d.page ?? 1, frame: .line,
+                      width: Typo.contentWidth, minLens: 40, isCalm: true)
                 // Beim Rollen verblasst die Klammer, bevor sie die Uhrzeit erreicht: Sonst bliebe darunter ein violetter Rest stehen.
                 .visualEffect { view, place in
                     let top = Double(place.frame(in: .named(ArchiveView.space)).minY)
@@ -341,6 +342,7 @@ struct FolderGrid: View {
     /// „Frist eintragen“ unter einer Mappe, mit ihren Papieren ohne Frist.
     let onEnter: ([Doc]) -> Void
     @Environment(DocStore.self) private var store
+    @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
     private static let gap: CGFloat = 16
 
@@ -364,7 +366,7 @@ struct FolderGrid: View {
         }
     }
 
-    /// Der Kopf des neuesten Papiers, darunter Name und Zahl der Papiere.
+    /// Das Merkmal des neuesten Papiers, darunter Name und nächste Frist; ohne Frist die Zahl der Papiere.
     private func tile(_ folder: Folder, width: CGFloat) -> some View {
         let docs = store.docs(in: folder), missing = docs.filter(\.missingDeadline)
         return VStack(alignment: .leading, spacing: 0) {
@@ -375,9 +377,8 @@ struct FolderGrid: View {
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 8)
-                    Text(docs.isEmpty ? T("folder.empty") : T("me.papers", count: docs.count))
+                    status(folder, count: docs.count)
                         .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(width: width, alignment: .leading)
                 .contentShape(Rectangle())
@@ -390,6 +391,23 @@ struct FolderGrid: View {
             }
         }
         .frame(width: width, alignment: .leading)
+    }
+
+    private func nextDeadline(_ folder: Folder) -> Deadline? {
+        store.upcoming(from: nav.today).first { $0.folder == folder }?.deadline
+    }
+
+    /// Immer eine Zeile: Ist die Art der Frist in einer Sprache zu lang, steht nur der Tag.
+    @ViewBuilder private func status(_ folder: Folder, count: Int) -> some View {
+        if let next = nextDeadline(folder) {
+            let day = next.date.plainShortDay(from: nav.today)
+            ViewThatFits(in: .horizontal) {
+                Text(next.kind.shortLabel.capitalizedFirst + " " + day).lineLimit(1)
+                Text(day).lineLimit(1)
+            }
+        } else {
+            Text(count == 0 ? T("folder.empty") : T("me.papers", count: count)).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     @ViewBuilder private func face(_ doc: Doc?, width: CGFloat) -> some View {
@@ -443,13 +461,26 @@ struct FolderGrid: View {
 private struct FolderSpoken: ViewModifier {
     let folder: Folder
     @Environment(DocStore.self) private var store
+    @Environment(AppNav.self) private var nav
+
+    /// Die nächste Frist, wie sie unter der Mappe steht.
+    private var next: String? {
+        guard let d = store.upcoming(from: nav.today).first(where: { $0.folder == folder })?.deadline else { return nil }
+        return d.kind.shortLabel + " " + d.date.plainDay(from: nav.today)
+    }
+
+    private func spoken(_ state: DocStore.FolderState) -> String {
+        guard state.count > 0 else { return state.text }
+        let parts = [T("me.papers", count: state.count), state.text, next]
+        return parts.compactMap { $0 }.joined(separator: ", ")
+    }
 
     func body(content: Content) -> some View {
         let state = store.state(of: folder)
         content
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(folder.title)
-            .accessibilityValue(state.count > 0 ? T("me.papers", count: state.count) + ", " + state.text : state.text)
+            .accessibilityValue(spoken(state))
     }
 }
 

@@ -386,8 +386,8 @@ private struct Notices: ViewModifier {
     }
 }
 
-/// Sperrbildschirm: ein großes Blatt, auf dem nur steht, dass die Akte gesperrt ist und wo die Papiere liegen. Ohne Klammer, denn die
-/// steht nur um Gefundenes. Zeigt nichts aus der Akte. Beim Entsperren hebt sich das Blatt ab.
+/// Sperrbildschirm: ein großes Blatt, auf dem nur steht, dass die Akte gesperrt ist und wo die Papiere liegen. Die Klammer ist hier
+/// geschlossen und damit das Schloss. Zeigt nichts aus der Akte. Beim Entsperren hebt sich das Blatt ab.
 struct LockView: View {
     let onUnlock: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -420,8 +420,7 @@ struct LockView: View {
         // Auf kleinen iPhones kleiner, damit Blatt und Knopf immer zusammen zu sehen sind.
         let width = isLarge ? Typo.contentWidth : min(300, ((Typo.screen.height - 260) / Paper.ratio).rounded())
         return VStack(alignment: .leading, spacing: 0) {
-            Image(systemName: "lock").font(.system(size: isLarge ? 40 : 34, weight: .regular)).foregroundStyle(Palette.ink)
-                .accessibilityHidden(true)
+            BracketLock(width: isLarge ? 48 : 40)
             Spacer(minLength: 24)
             Text(T("lock.title")).font(Typo.fitting(T("lock.title"), isLarge ? 26 : 30, .semibold, .title2, inset: isLarge ? 96 : Typo.contentWidth + 100 - width))
                 .tracking(-0.4)
@@ -436,9 +435,9 @@ struct LockView: View {
         .fixedSize(horizontal: false, vertical: isLarge)
         .frame(width: width, alignment: .leading)
         .frame(height: isLarge ? nil : (width * Paper.ratio).rounded())
-        .background(Palette.card, in: shape)
+        // Der Schatten gehört nur zum Blatt: An der ganzen Ansicht bekämen ihn auch Schrift und Schloss.
+        .background { shape.fill(Palette.card).shadow(color: .black.opacity(0.06), radius: 7, y: 4) }
         .overlay(shape.strokeBorder(Palette.hair, lineWidth: 1))
-        .shadow(color: .black.opacity(0.06), radius: 7, y: 4)
         .offset(y: isOpening ? -28 : 0)
         .opacity(isOpening ? 0 : 1)
         .animation(.easeOut(duration: 0.24), value: isOpening)

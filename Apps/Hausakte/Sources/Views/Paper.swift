@@ -26,6 +26,39 @@ struct BracketShape: Shape {
     }
 }
 
+/// Schloss aus der eigenen Klammer: Ihre beiden Hälften sind geschlossen, darüber der Bügel.
+struct BracketLock: View {
+    var width: CGFloat = 40
+
+    private var line: CGFloat { width * 0.1 }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Shackle().stroke(Palette.mark, lineWidth: line)
+                .frame(width: width * 0.5, height: width * 0.4)
+            HStack(spacing: 0) {
+                BracketShape(leading: true, radius: width * 0.14).stroke(Palette.mark, lineWidth: line)
+                BracketShape(leading: false, radius: width * 0.14).stroke(Palette.mark, lineWidth: line)
+            }
+            .frame(width: width, height: width * 0.72)
+        }
+        .padding(line / 2)
+        .accessibilityHidden(true)
+    }
+
+    private struct Shackle: Shape {
+        func path(in rect: CGRect) -> Path {
+            let r = rect.width / 2
+            var p = Path()
+            p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + r))
+            p.addArc(center: CGPoint(x: rect.midX, y: rect.minY + r), radius: r, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            return p
+        }
+    }
+}
+
 /// Die Klammer um eine Zeile. Der Grund hat denselben Eckradius, damit in den Ecken nichts Dunkles durchscheint.
 struct LensCard: ViewModifier {
     enum Size { case normal, small }
@@ -208,6 +241,8 @@ struct FoundLine: View {
     /// Lesarten des Namens: Ihre unsicheren Buchstaben werden im Bild gesucht und genau dort unterstrichen (Namensfrage).
     var readings: [LineInk.Reading] = []
     var minLens: CGFloat = 48
+    /// Zeile etwas kleiner und blasser, wenn das große Datum darüber die Hauptsache ist (Start).
+    var isCalm = false
     /// Läuft unten weich aus statt mit einer Kante (Ablegen).
     var fades = false
     /// Auch bei sehr großer Schrift das Bild zeigen, dann nur die Klammer ohne Seite.
@@ -303,7 +338,8 @@ struct FoundLine: View {
     /// Nur die Zeile in der Klammer.
     private func strip(_ found: QuoteLocator.Found) -> some View {
         let l = FoundLayout.make(found.sheet, line: found.line.size, rows: found.rows, frame: frame, width: width, minLens: minLens)
-        return lens(found, l.line)
+        let share: CGFloat = isCalm ? 0.84 : 1
+        return lens(found, CGSize(width: l.line.width * share, height: l.line.height * share))
             .frame(width: l.lens.width, height: l.lens.height)
             .lensCard(closed: open)
             .frame(width: width, height: l.lens.height)
@@ -329,6 +365,7 @@ struct FoundLine: View {
     private func lens(_ found: QuoteLocator.Found, _ size: CGSize) -> some View {
         Image(uiImage: found.line).resizable().interpolation(.high)
             .frame(width: size.width, height: size.height)
+            .opacity(isCalm ? 0.82 : 1)
             .modifier(LensInk(isLight: found.isLight))
             .overlay(alignment: .topLeading) {
                 if let mark {
@@ -417,7 +454,7 @@ struct PageMini: View {
     }
 }
 
-/// Vorschau eines Papiers im Querformat: der Kopf des Papiers, immer im selben Maßstab (`PaperHead`). Mit `quote` das Papier um die
+/// Vorschau eines Papiers im Querformat: sein Merkmal groß, also Passfoto, Firmenzeichen oder Titel (`PaperFeature`). Mit `quote` das Papier um die
 /// Fundstelle, sie selbst vergrößert in der Klammer („Fristen“).
 struct PaperPreview: View {
     let url: URL
