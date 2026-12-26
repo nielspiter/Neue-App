@@ -195,8 +195,8 @@ struct ProfileScreen: View {
         // Auch alle Mitteilungen (geplante und schon angezeigte) und die Einstellungen der App (Blattkunde-P5).
         Watering.cancelAllReminders(cases: cases)
         Household.eraseSettings()
-        try? context.delete(model: Specimen.self)
-        try? context.delete(model: DoctorCase.self)
+        try? context.deleteEach(Specimen.self)
+        try? context.deleteEach(DoctorCase.self)
         try? context.save()
         badges.reset()
     }

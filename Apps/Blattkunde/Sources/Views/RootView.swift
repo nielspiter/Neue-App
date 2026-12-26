@@ -256,8 +256,8 @@ struct RootView: View {
         if !Self.didSeed, let start = defaults.string(forKey: "startTab") { tab = start }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         // Beispieldaten ersetzen, was da ist: Jedes Bildschirmfoto beginnt mit demselben Garten in der richtigen Sprache.
-        try? context.delete(model: Specimen.self)
-        try? context.delete(model: DoctorCase.self)
+        try? context.deleteEach(Specimen.self)
+        try? context.deleteEach(DoctorCase.self)
         Self.didSeed = true
         // Im Beispielhaushalt lebt eine Katze: Profil und Gift-Hinweise zeigen, wen es betrifft.
         var answers = OnboardingStore.load()
