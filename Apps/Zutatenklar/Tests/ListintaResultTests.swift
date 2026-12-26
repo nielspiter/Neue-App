@@ -339,13 +339,35 @@ final class ListintaResultTests: XCTestCase {
         }
     }
 
-    /// Lexikon: Der Name bleibt ohne Strich, angestrichen ist nur das Wort dahinter; ohne „woher?“ oder „strittig“ nie gelb.
-    func testLexiconMarksOnlyTheOpenQuestion() {
+    /// Lexikon wie jede Zutatenliste: Der Name trägt den Strich seiner Stufe, das Zusatzwort steht als Feld dahinter. Ohne Zusatzwort
+    /// steht die Stufe als Wort in der Zeile darunter, nie nur als Farbe.
+    func testLexiconMarksLikeEveryList() throws {
         let open = LexiconRow.words("Speisegelatine Pulver", mark: (verdict: .unclear, field: "woher?"))
-        XCTAssertEqual(open.filter(\.marked).map(\.text), ["woher?"])
-        XCTAssertFalse(LexiconRow.words("Rindfleisch", mark: (verdict: .unclear, field: nil)).contains(where: \.marked))
-        XCTAssertEqual(LexiconRow.words("Speck", mark: (verdict: .conflicts, field: nil)).last?.text, Verdict.conflicts.word)
+        XCTAssertEqual(open.map(\.text), ["Speisegelatine", "Pulver"])
+        XCTAssertTrue(open.allSatisfy { $0.marked && $0.verdict == .unclear })
+        XCTAssertEqual(open.map(\.field), [nil, "woher?"])
         XCTAssertEqual(open.filter(\.isFirst).count, 1)
+        XCTAssertFalse(LexiconRow.words("Zucker", mark: (verdict: .fits, field: nil)).contains(where: \.marked))
+        let entry = try XCTUnwrap(Lexicon.shared.entries.first { $0.id == "e441" })
+        for verdict in [Verdict.unclear, .conflicts] {
+            XCTAssertTrue(LexiconRow.detail(entry, mark: (verdict: verdict, field: nil)).hasSuffix(verdict.word))
+        }
+    }
+
+    /// „strittig“ steht hinter angestrichenen und nicht angestrichenen Zutaten als dasselbe Feld; die Einstufung bleibt getrennt.
+    func testDisputedNoteNeverMarksAnUnflaggedIngredient() throws {
+        let list = Rules.results(for: try XCTUnwrap(DemoData.reading()), overrides: [:], profile: IntroView.exampleProfile)
+        let words = MarkedWord.split(list).filter { $0.field == T("mark.disputed") }
+        XCTAssertTrue(words.contains { $0.marked && $0.verdict == .unclear })
+        XCTAssertTrue(words.contains { !$0.marked && $0.verdict == .fits })
+    }
+
+    /// Französisch setzt vor den Doppelpunkt ein geschütztes Leerzeichen, alle anderen Sprachen keines.
+    func testColonSpacingPerLanguage() {
+        for lang in AppLanguageChoice.supported {
+            let pair = AppLanguageChoice.bundle(for: lang).localizedString(forKey: "mark.pair", value: nil, table: nil)
+            XCTAssertEqual(pair, lang == "fr" ? "%1$@\u{00A0}: %2$@" : "%1$@: %2$@", lang)
+        }
     }
 
     /// Der Hinweis unter dem Ergebnis zitiert genau das Wort, das oben als Urteil steht.

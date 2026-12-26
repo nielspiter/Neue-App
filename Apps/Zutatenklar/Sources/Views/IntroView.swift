@@ -53,32 +53,6 @@ struct IntroView: View {
         }
     }
 
-    /// Die Zutatenliste auf der Packung, der Strich genau auf dem gedruckten Wort.
-    @ViewBuilder private func labelPhoto(_ results: [IngredientResult], main: IngredientResult) -> some View {
-        if let photo = DemoData.labelPhoto() {
-            Image(uiImage: photo.image).resizable().scaledToFit()
-                .overlay {
-                    GeometryReader { geo in
-                        let height = photo.mark.height * geo.size.height
-                        let word = CGRect(x: photo.mark.minX * geo.size.width, y: photo.mark.minY * geo.size.height,
-                                          width: photo.mark.width * geo.size.width, height: height)
-                            .insetBy(dx: -height * 0.18, dy: -height * 0.16)
-                        MarkerBand(verdict: main.worst)
-                            .frame(width: word.width, height: word.height)
-                            .rotationEffect(.degrees(photo.angle))
-                            .offset(x: word.minX, y: word.minY)
-                            .compositingGroup()
-                            .blendMode(.multiply)
-                    }
-                }
-                .compositingGroup()
-                .clipShape(RoundedRectangle(cornerRadius: ZKStyle.corner, style: .continuous))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(([main] + Self.others(results, besides: main)).map { $0.ingredient.printed }.joined(separator: ", "))
-                .accessibilityAddTraits(.isImage)
-        }
-    }
-
     @ViewBuilder private var example: some View {
         if let demo = DemoData.reading() {
             let results = Rules.results(for: demo, overrides: [:], profile: Self.exampleProfile)
@@ -86,11 +60,16 @@ struct IntroView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("mark.example", demo.product.name, Self.exampleProfile.diets.map(\.title).joined(separator: ", ")))
                         .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).fixedSize(horizontal: false, vertical: true)
-                    if !big { labelPhoto(results, main: main).padding(.top, 10) }
+                    if !big { LabelPhoto(verdict: main.worst, spoken: spoken(results, main: main)).padding(.top, 10) }
                     MarkerHero(title: main.ingredient.printed, field: main.field, verdict: main.worst, size: big ? 62 : 54).padding(.top, 12)
                 }
             }
         }
+    }
+
+    private func spoken(_ results: [IngredientResult], main: IngredientResult) -> String {
+        let shown = [main] + Self.others(results, besides: main)
+        return shown.map(\.ingredient.printed).joined(separator: ", ")
     }
 
     /// Ein paar weitere Zutaten derselben Packung: drei unauffällige und die, bei der die Auslegungen auseinandergehen.
@@ -98,5 +77,42 @@ struct IntroView: View {
         let plain = results.filter { $0.worst == .fits }
         let disputed = results.first { $0.worst != .fits && $0.disputed && $0.index != main.index }
         return Array(plain.prefix(3)) + [disputed].compactMap { $0 }
+    }
+}
+
+/// Die Zutatenliste auf der Beispiel-Packung, der Strich genau auf dem gedruckten Wort „Gelatine“ (Einstieg, Prüfprofil, Bezahlseite).
+struct LabelPhoto: View {
+    /// Stufe der Gelatine; ohne Auffälligkeit bleibt das Foto ohne Strich.
+    let verdict: Verdict
+    /// Für VoiceOver; `nil`, wenn dieselben Zutaten direkt darunter als Text stehen.
+    var spoken: String?
+
+    var body: some View {
+        if let photo = DemoData.labelPhoto() {
+            Image(uiImage: photo.image).resizable().scaledToFit()
+                .overlay {
+                    GeometryReader { geo in
+                        if verdict != .fits { stroke(photo.mark, angle: photo.angle, size: geo.size) }
+                    }
+                }
+                .compositingGroup()
+                .clipShape(RoundedRectangle(cornerRadius: ZKStyle.corner, style: .continuous))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spoken ?? "")
+                .accessibilityAddTraits(.isImage)
+                .accessibilityHidden(spoken == nil)
+        }
+    }
+
+    private func stroke(_ mark: CGRect, angle: Double, size: CGSize) -> some View {
+        let height = mark.height * size.height
+        let printed = CGRect(x: mark.minX * size.width, y: mark.minY * size.height, width: mark.width * size.width, height: height)
+        let word = printed.insetBy(dx: -height * 0.18, dy: -height * 0.16)
+        return MarkerBand(verdict: verdict)
+            .frame(width: word.width, height: word.height)
+            .rotationEffect(.degrees(angle))
+            .offset(x: word.minX, y: word.minY)
+            .compositingGroup()
+            .blendMode(.multiply)
     }
 }

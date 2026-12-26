@@ -1,8 +1,9 @@
 import SwiftUI
 import UIKit
 
-/// Der Leuchtstift: gelesene Zutaten als Fließtext, Auffälliges mit EINEM Strich je Zutat und Zeile angestrichen. Am Ende des
-/// Strichs steht, was offen ist („woher?“, „strittig“). Dieselbe Ansicht in groß (Ergebnis) und klein (Start, Verlauf, Lexikon).
+/// Der Leuchtstift: gelesene Zutaten als Fließtext, Auffälliges mit EINEM Strich je Zutat und Zeile angestrichen: gelb = offen,
+/// rot = passt nicht. Hinter dem Strich steht im neutralen Feld, was offen ist („woher?“, „strittig“). Dieselbe Ansicht
+/// in groß (Ergebnis) und klein (Start, Verlauf, Lexikon).
 struct MarkedText<Detail: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let words: [MarkedWord]
@@ -14,8 +15,6 @@ struct MarkedText<Detail: View>: View {
     var fades = false
     /// Nicht gezeigte Zutaten der Kurzform.
     var rest = 0
-    /// Ergebnisseite: „strittig“ ohne eigenen Strich, als graues Feld oder als weißes Feld im Strich der Zutat.
-    var quietDisputed = false
     var selected: Int?
     /// `nil` = nur zum Lesen.
     var onTap: ((Int) -> Void)?
@@ -101,54 +100,14 @@ struct MarkedText<Detail: View>: View {
         }
     }
 
-    /// In kleiner Schrift endet der Strich vor dem Zusatz: Rund um ein weißes Feld bliebe dort nur ein haarfeiner Farbrand.
-    private var hasGap: Bool { size > 20 }
-
-    /// „strittig“ steht außer auf der Ergebnisseite (`quietDisputed`) gelb angestrichen da, auch hinter einer Zutat ohne Strich (Aroma). Ist die Zutat rot, beginnt
-    /// für das Wort ein eigener Strich. Ein weißes Feld hat nur, was noch fehlt („woher?“).
-    private func disputedPiece(_ word: MarkedWord, _ field: String) -> some View {
-        let joins = word.marked && word.verdict == .unclear
-        let run = joins ? word.run : word.run + 500
-        return tappable(word, hidden: true) {
-            HStack(spacing: 0) {
-                Text(field)
-                    .font(.system(size: em * 0.82, weight: .medium))
-                    .foregroundStyle(ZKStyle.onMark)
-                    .lineLimit(1).minimumScaleFactor(0.5)
-                    .anchorPreference(key: StrokeAnchorKey.self, value: .bounds) {
-                        [StrokeAnchor(run: run, verdict: .unclear, bounds: $0)]
-                    }
-                if !word.tail.isEmpty { Text(word.tail).padding(.leading, em * 0.13) }
-            }
-        }
-    }
-
-    @ViewBuilder
+    /// Der Zusatz hinter dem Strich, auf jeder Seite und bei jeder Stufe dasselbe Feld (`MarkerNote`).
     private func fieldPiece(_ word: MarkedWord, _ field: String) -> some View {
-        if !quietDisputed, field == T("mark.disputed") {
-            disputedPiece(word, field)
-        } else {
-            gapPiece(word, field)
-        }
-    }
-
-    private func gapPiece(_ word: MarkedWord, _ field: String) -> some View {
-        let plain = word.marked && !hasGap
-        return tappable(word, hidden: true) {
+        tappable(word, hidden: true) {
             HStack(spacing: 0) {
-                Text(field)
-                    .font(.system(size: em * 0.82, weight: .medium))
-                    .foregroundStyle(ZKStyle.ink)
-                    .lineLimit(1).minimumScaleFactor(0.5)
-                    .padding(.horizontal, plain ? 0 : em * 0.26)
-                    .background(plain ? Color.clear : (word.marked ? ZKStyle.page : ZKStyle.soft), in: RoundedRectangle(cornerRadius: em * 0.2, style: .continuous))
+                MarkerNote(text: field, em: em)
                     .opacity(visible ? 1 : 0)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.15).delay(0.2), value: drawn)
-                    .anchorPreference(key: StrokeAnchorKey.self, value: .bounds) {
-                        word.marked && hasGap ? [StrokeAnchor(run: word.run, verdict: word.verdict, bounds: $0)] : []
-                    }
-                // Der Strich endet unten schräg: Das Satzzeichen steht dort dicht am Zusatz.
-                if !word.tail.isEmpty { Text(word.tail).padding(.leading, word.marked ? em * 0.05 : 0) }
+                if !word.tail.isEmpty { Text(word.tail).padding(.leading, em * 0.05) }
             }
         }
     }
@@ -255,7 +214,7 @@ struct MarkedWord: Identifiable, Equatable {
             func isMarked(_ part: PrintedWord) -> Bool {
                 item.worst != .fits && (flagged?.contains(part.segment) ?? true)
             }
-            // Das Wort in der Lücke steht hinter dem letzten Strich der Zutat, ohne Strich hinter dem letzten Wort.
+            // Das Zusatzwort steht hinter dem letzten Strich der Zutat, ohne Strich hinter dem letzten Wort.
             let fieldAt = parts.lastIndex(where: isMarked) ?? parts.count - 1
             let spoken = "\(item.displayName): \(item.worst.word)" + (item.field.map { ", \($0)" } ?? "")
             for (n, part) in parts.enumerated() {
@@ -442,9 +401,26 @@ struct MarkerStroke: Shape {
     }
 }
 
+/// Das Zusatzwort („woher?“, „strittig“, eigene Angabe): immer dasselbe graue Feld hinter dem Strich. Farbe trägt nur der
+/// Strich; so steht „strittig“ auch hinter einer Zutat ohne Strich (Aroma), ohne sie fraglich aussehen zu lassen.
+struct MarkerNote: View {
+    let text: String
+    /// Schriftgröße der Zutat davor.
+    let em: CGFloat
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: em * 0.82, weight: .medium))
+            .foregroundStyle(ZKStyle.ink)
+            .lineLimit(1).minimumScaleFactor(0.5)
+            .padding(.horizontal, em * 0.26)
+            .background(ZKStyle.calm, in: RoundedRectangle(cornerRadius: em * 0.2, style: .continuous))
+    }
+}
+
 // MARK: - Großes Wort
 
-/// Eine Zutat riesig, der Strich beginnt am Bildschirmrand, darunter die offene Frage in der Lücke.
+/// Eine Zutat riesig, der Strich beginnt am Bildschirmrand, darunter die offene Frage im selben Feld wie in der Liste.
 struct MarkerHero: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let title: String
@@ -465,18 +441,11 @@ struct MarkerHero: View {
                     .foregroundStyle(ZKStyle.onMark)
                     .modifier(HeroStroke(verdict: verdict, font: font, progress: progress, animation: animation(number)))
             }
-            if let field, field == T("mark.disputed") {
-                // „strittig“ gelb, wie in Verlauf und Einkaufsliste.
-                Text(field)
-                    .foregroundStyle(ZKStyle.onMark)
-                    .modifier(HeroStroke(verdict: .unclear, font: font, progress: progress, animation: animation(lines.count)))
-            } else if let field {
-                Text(field)
-                    .foregroundStyle(ZKStyle.ink)
-                    .padding(.horizontal, font * 0.12)
-                    .background(ZKStyle.page, in: RoundedRectangle(cornerRadius: font * 0.12, style: .continuous))
-                    .padding(.leading, -font * 0.12)
-                    .modifier(HeroStroke(verdict: verdict, font: font, progress: progress, animation: animation(lines.count)))
+            if let field {
+                MarkerNote(text: field, em: font)
+                    .padding(.top, font * 0.1)
+                    .opacity(progress)
+                    .animation(animation(lines.count), value: progress)
             }
         }
         .font(.system(size: font, weight: .semibold))

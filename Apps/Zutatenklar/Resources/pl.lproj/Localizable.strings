@@ -312,6 +312,7 @@
 "intro.title" = "Który składnik nie jest dla ciebie?";
 "intro.text" = "Sfotografuj skład. Listinta zaznacza to, co nie pasuje albo pozostaje niejasne.";
 "mark.example" = "Przykład %1$@, dla %2$@";
+"mark.pair" = "%1$@: %2$@";
 "mark.origin" = "skąd?";
 "mark.disputed" = "sporne";
 "mark.more" = "+ jeszcze %d";

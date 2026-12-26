@@ -312,6 +312,7 @@
 "intro.title" = "Which ingredient is not for you?";
 "intro.text" = "Photograph the ingredient list. Listinta marks what does not fit or stays open.";
 "mark.example" = "Example %1$@, for %2$@";
+"mark.pair" = "%1$@: %2$@";
 "mark.origin" = "from what?";
 "mark.disputed" = "disputed";
 "mark.more" = "+ %d more";

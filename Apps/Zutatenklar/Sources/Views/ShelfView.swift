@@ -240,7 +240,7 @@ enum ShelfExport {
         var lines = [check.displayName, ""]
         for diet in profile.diets {
             let product = Rules.product(diet, results: results, reading: reading)
-            lines.append("\(diet.title): \(product.headline)")
+            lines.append(T("mark.pair", diet.title, product.headline))
             for note in product.notes { lines.append("   \(note)") }
         }
         let flagged = results.filter { $0.worst != .fits }.sorted { $0.worst > $1.worst }
@@ -422,17 +422,9 @@ struct ShoppingLine: View {
             if !typeSize.isAccessibilitySize { ProductThumb(data: check.photo).opacity(check.listDone ? 0.5 : 1) }
             VStack(alignment: .leading, spacing: 4) {
                 if typeSize.isAccessibilitySize { ProductThumb(data: check.photo).opacity(check.listDone ? 0.5 : 1) }
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) {
-                        name.lineLimit(1).fixedSize()
-                        Spacer(minLength: 0)
-                        if !check.listDone { StatusMark(status: status).fixedSize() }
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        name.multilineTextAlignment(.leading)
-                        if !check.listDone { StatusMark(status: status) }
-                    }
-                }
+                name.multilineTextAlignment(.leading)
+                // Wie im Verlauf: der Zustand immer unter dem Namen.
+                if !check.listDone { StatusMark(status: status) }
                 // Die Marke in einer eigenen Zeile: nie mit Trennstrich umgebrochen.
                 if !check.brand.isEmpty {
                     Text(check.brand).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).lineLimit(1).minimumScaleFactor(0.6)

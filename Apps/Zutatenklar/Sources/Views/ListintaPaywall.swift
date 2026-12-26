@@ -9,7 +9,7 @@ func coreText(_ key: String, _ args: CVarArg...) -> String {
     String(format: CoreText.current(key), locale: AppLanguageChoice.locale, arguments: args)
 }
 
-/// Bezahlseite: eine angestrichene Beispiel-Liste, beide Abos, was frei bleibt, die erste Abbuchung mit Tag und Betrag, ein Knopf.
+/// Bezahlseite: das Beispiel-Foto mit Strich, beide Abos, was frei bleibt, die erste Abbuchung mit Tag und Betrag, ein Knopf.
 /// Preise kommen immer von Apple; ohne Antwort steht keiner da.
 struct ListintaPaywall: View {
     let onClose: () -> Void
@@ -127,15 +127,19 @@ struct ListintaPaywall: View {
         }
     }
 
-    /// Als Beispiel benannt und mit denselben Regeln gerechnet wie jedes Ergebnis.
+    /// Die Beispiel-Packung mit dem Strich auf der Gelatine, als Beispiel benannt und mit denselben Regeln gerechnet wie jedes Ergebnis.
     @ViewBuilder private var example: some View {
-        let results = DemoData.results("pizza", profile: IntroView.exampleProfile)
-        if !results.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                MarkedText(words: MarkedWord.split(results), size: big ? 23 : 28, line: big ? 39 : 47)
-                Text(T("mark.example", DemoData.title("pizza"), IntroView.exampleProfile.diets.map(\.title).joined(separator: ", "))
-                     + ": " + (results.map(\.worst).max() ?? .fits).word)
-                    .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).fixedSize(horizontal: false, vertical: true)
+        if let demo = DemoData.reading() {
+            let results = Rules.results(for: demo, overrides: [:], profile: IntroView.exampleProfile)
+            if let main = HomeSpot.bigItem(results) {
+                let title = T("mark.example", demo.product.name, IntroView.exampleProfile.diets.map(\.title).joined(separator: ", "))
+                let word = (results.map(\.worst).max() ?? .fits).word
+                VStack(alignment: .leading, spacing: 10) {
+                    if !big { LabelPhoto(verdict: main.worst) }
+                    MarkedText(words: MarkedWord.split([main], closing: ""))
+                    Text(T("mark.pair", title, word))
+                        .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }

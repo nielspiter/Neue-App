@@ -123,5 +123,5 @@ Kein Name mit „Yuka“, keine Karotte als Symbol, keine Punktzahl 0–100, kei
 als Urteil, nicht die runde Ampel-Plakette in Yukas Form. Farben bleiben Tintenblau `#243B5A` und Bernstein `#D99A2B`.
 
 ## Nachtrag 25.12.2026: Meisterentwurf umgesetzt
-Leuchtstift mit Lücke („woher?“, „strittig“) auf allen Seiten, eigener Einstieg und eigene Bezahlseite, Verlauf mit Listen statt
+Leuchtstift (Gelb = offen, Rot = passt nicht) mit dem Zusatzwort im grauen Feld dahinter („woher?“, „strittig“) auf allen Seiten, eigener Einstieg und eigene Bezahlseite, Verlauf mit Listen statt
 Punkten, „Hersteller fragen“ beim fraglichen Ergebnis immer sichtbar. Vorgabe dieser Seiten ist der Entwurf, nicht mehr das Leitbild.

@@ -4,6 +4,7 @@ import PhotoCore
 /// Seite nach dem Fragebogen (Gestaltungsbericht D6): worauf geprüft wird, wie Unklares dann aussieht und was mit den Daten
 /// passiert. Der Preis steht eine Seite vorher (`QuestionsView`). Danach geht es direkt in die App (keine Bezahlseite vor dem ersten Ergebnis).
 struct PlanView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let profile: DietProfile
     let onContinue: () -> Void
 
@@ -12,11 +13,10 @@ struct PlanView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("plan.headline", profile.diets.map(\.title).joined(separator: ", ")))
                     .font(ZKStyle.head(34)).accessibilityAddTraits(.isHeader)
-                Text("\(T("profile.strict")): \(profile.strictness.title)")
+                Text(T("mark.pair", T("profile.strict"), profile.strictness.title))
                     .font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
                     .padding(.top, 20)
-                // Dieselbe Beispielzeile wie bei der Frage: so sieht ein Ergebnis dann aus.
-                MarkedText(words: ProfileScreen.example(profile.strictness)).padding(.top, 6)
+                example.padding(.top, 20)
                 if profile.diets.contains(.kosher) {
                     Text(T("plan.kosher")).font(ZKStyle.text(17)).padding(.top, 24)
                 }
@@ -40,6 +40,23 @@ struct PlanView: View {
                 .background(ZKStyle.page)
         }
         .background(ZKStyle.page.ignoresSafeArea())
+    }
+
+    /// So sieht ein Ergebnis dann aus: die Beispiel-Packung, mit dem eigenen Profil gerechnet. Auf dem Foto ist nur die Gelatine
+    /// angestrichen; darunter stehen alle auffälligen Zutaten der Liste, damit nichts als unbedenklich erscheint.
+    @ViewBuilder private var example: some View {
+        if let demo = DemoData.reading() {
+            let results = Rules.results(for: demo, overrides: [:], profile: profile)
+            let flagged = results.filter { $0.worst != .fits }
+            let gelatine = flagged.first { $0.entry?.id == "e441" }
+            let title = T("mark.example", demo.product.name, profile.diets.map(\.title).joined(separator: ", "))
+            let word = (flagged.map(\.worst).max() ?? .fits).word
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("mark.pair", title, word)).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                if !typeSize.isAccessibilitySize { LabelPhoto(verdict: gelatine?.worst ?? .fits) }
+                MarkedText(words: MarkedWord.split(flagged, closing: ""), size: 19, line: 32)
+            }
+        }
     }
 
     /// A2: Preis früh nennen. Ohne geladene Preise ein ehrlicher Satz ohne Zahl.

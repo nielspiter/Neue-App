@@ -312,6 +312,7 @@
 "intro.title" = "Que ingrediente não é para ti?";
 "intro.text" = "Fotografa a lista de ingredientes. A Listinta marca o que não se adequa ou fica em aberto.";
 "mark.example" = "Exemplo %1$@, para %2$@";
+"mark.pair" = "%1$@: %2$@";
 "mark.origin" = "de quê?";
 "mark.disputed" = "discutível";
 "mark.more" = "+ mais %d";

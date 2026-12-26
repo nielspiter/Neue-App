@@ -312,6 +312,7 @@
 "intro.title" = "Welche Zutat ist nichts für dich?";
 "intro.text" = "Zutatenliste fotografieren. Listinta streicht an, was du meidest oder was offen bleibt.";
 "mark.example" = "Beispiel %1$@, für %2$@";
+"mark.pair" = "%1$@: %2$@";
 "mark.origin" = "woher?";
 "mark.disputed" = "strittig";
 "mark.more" = "+ %d weitere";

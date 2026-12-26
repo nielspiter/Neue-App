@@ -312,6 +312,7 @@
 "intro.title" = "Quel ingrédient n’est pas pour toi ?";
 "intro.text" = "Photographie la liste d’ingrédients. Listinta surligne ce qui ne convient pas ou reste incertain.";
 "mark.example" = "Exemple %1$@, pour %2$@";
+"mark.pair" = "%1$@ : %2$@";
 "mark.origin" = "origine ?";
 "mark.disputed" = "discuté";
 "mark.more" = "+ %d autres";

@@ -231,10 +231,6 @@ enum DemoData {
                             ingredients: printed.map { guess($0) }, seals: [], mayContain: [], photoTip: complete ? "" : T("demo.partial.tip"))
     }
 
-    static func results(_ key: String, profile: DietProfile) -> [IngredientResult] {
-        Rules.results(for: reading(key), overrides: [:], profile: profile)
-    }
-
     /// Foto der Beispiel-Zutatenliste in der App-Sprache und wo darauf „Gelatine“ steht (Anteile der Bildgröße, dazu die
     /// Neigung der Zeile in Grad, an den Bildpunkten gemessen von `tools/make_demo_photos.py`).
     static func labelPhoto(_ language: String = AppLanguageChoice.current) -> (image: UIImage, mark: CGRect, angle: Double)? {

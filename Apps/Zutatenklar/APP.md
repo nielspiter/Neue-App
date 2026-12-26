@@ -33,8 +33,8 @@ Hersteller, wenn die Herkunft unklar ist.
   Meeresfrüchte.
 - Fertige Frage an den Hersteller (kopieren, teilen), Erinnerung nach einer Woche, Antwort eintragen („Ich weiß
   mehr“) und sofort neu abgleichen.
-- Der Leuchtstift: die gelesene Zutatenliste als Fließtext, Auffälliges mit einem Strich je Zeile. In einer Lücke im Strich steht,
-  was offen ist: „woher?“ (Herkunft steht nirgends) oder „strittig“ (Auslegungen gehen auseinander). Bei „Salami
+- Der Leuchtstift: die gelesene Zutatenliste als Fließtext, Auffälliges mit einem Strich je Zeile, überall gleich: Gelb = offen, Rot = passt nicht.
+  Hinter dem Strich steht im immer gleichen grauen Feld, was offen ist: „woher?“ (Herkunft steht nirgends) oder „strittig“ (Auslegungen gehen auseinander). Bei „Salami
   (Schweinefleisch, Speck, Salz)“ bleibt das Salz frei. Tippen klappt den Grund unter der Zeile auf. Text, Name und Marke lassen sich berichtigen.
 - Fehlt das Ende der Liste, wird nur der Rest fotografiert und angehängt. Ob dann alles da ist, bestätigt der Nutzer nach dem
   Vergleich mit der Packung; bis dahin bleibt das Ergebnis offen.

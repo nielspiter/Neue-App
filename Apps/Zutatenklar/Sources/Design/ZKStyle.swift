@@ -8,7 +8,7 @@ enum ZKStyle {
     // MARK: Farben (hell / dunkel)
     static let ink = dyn(0x111318, 0xF2F3F5)          // Schrift, Hauptknopf, Auswahl
     static let onInk = dyn(0xFFFFFF, 0x111318)        // Schrift auf dem Hauptknopf
-    static let page = dyn(0xFFFFFF, 0x0B0B0F)         // Seiten, Lücke im Strich
+    static let page = dyn(0xFFFFFF, 0x0B0B0F)         // Seiten
     static let soft = dyn(0xF3F4F7, 0x1A1B21)         // runde Kopfknöpfe, Erklärung, Suchfeld
     static let tile = dyn(0xFFFFFF, 0x2A2C34)         // Grund hinter freigestellten Produktbildern
     static let paper = dyn(0xF3F4F7, 0x0B0B0F)        // Grund der Blätter mit Formular
@@ -23,7 +23,7 @@ enum ZKStyle {
     // MARK: Leuchtstift: Fläche und dichteres Ende
     static let unclear = dyn(0xFFD05A, 0xF2B93B)      // fraglich
     static let unclearEnd = dyn(0xFFC23A, 0xE3A621)
-    static let calm = dyn(0xE6E9EF, 0x2A2D36)         // Urteil „nichts Fragliches“, bewusst ohne Farbe
+    static let calm = dyn(0xE6E9EF, 0x2A2D36)         // ohne Farbe: „nichts Fragliches“, Feld des Zusatzworts
     static let calmEnd = dyn(0xD5D9E2, 0x3A3E49)
     static let conflicts = dyn(0xFFA89E, 0xF28478)    // passt nicht
     static let conflictsEnd = dyn(0xFF9488, 0xE57165)

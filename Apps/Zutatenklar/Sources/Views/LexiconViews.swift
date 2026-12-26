@@ -90,13 +90,13 @@ struct LexiconView: View {
     }
 }
 
-/// Ein Eintrag: Name ohne Strich, dahinter angestrichen nur, was offen ist („woher?“, „strittig“) oder nicht passt; darunter die
-/// mögliche Herkunft, rechts die E-Nummer.
+/// Ein Eintrag: der Name angestrichen wie in jeder Zutatenliste, dahinter das Feld mit dem Zusatzwort; darunter die mögliche
+/// Herkunft, rechts die E-Nummer.
 struct LexiconRow: View {
     let entry: LexiconEntry
     let profile: DietProfile
 
-    /// Strengste Stufe über das Profil und das Wort in der Lücke. Reine Rechenlogik, getestet.
+    /// Strengste Stufe über das Profil und das Zusatzwort. Reine Rechenlogik, getestet.
     static func mark(_ entry: LexiconEntry, profile: DietProfile) -> (verdict: Verdict, field: String?) {
         let verdicts = profile.diets.map { (diet: $0, verdict: Rules.verdict(entry, diet: $0, profile: profile)) }
         let worst = verdicts.map(\.verdict).max() ?? .fits
@@ -106,21 +106,15 @@ struct LexiconRow: View {
         return (worst, Rules.knownOrigins(item, override: nil, entries: [entry]).isEmpty ? T("mark.origin") : nil)
     }
 
-    /// Der Name schlicht, dahinter das angestrichene Wort. Gelb gibt es nur bei „woher?“ und „strittig“.
+    /// Derselbe Strich und dasselbe Feld wie im Ergebnis.
     static func words(_ name: String, mark: (verdict: Verdict, field: String?)) -> [MarkedWord] {
-        var words = MarkedWord.name(name, verdict: .fits, field: nil)
-        guard !words.isEmpty, mark.verdict != .fits else { return words }
-        words[0].spoken = "\(name): \(mark.verdict.word)" + (mark.field.map { ", \($0)" } ?? "")
-        if let note = mark.field ?? (mark.verdict == .conflicts ? mark.verdict.word : nil) {
-            words.append(MarkedWord(id: words.count, owner: 0, text: note, verdict: mark.verdict, marked: true, run: 1))
-        }
-        return words
+        MarkedWord.name(name, verdict: mark.verdict, field: mark.field)
     }
 
-    /// Mögliche Herkunft; steht im Strich kein Wort, sagt diese Zeile, dass die Zutat fraglich ist.
+    /// Mögliche Herkunft; steht hinter dem Strich kein Wort, nennt diese Zeile die Stufe (nie nur über die Farbe).
     static func detail(_ entry: LexiconEntry, mark: (verdict: Verdict, field: String?)) -> String {
         let origins = entry.origins.map(\.title).joined(separator: ", ")
-        return mark.verdict == .unclear && mark.field == nil ? "\(origins) · \(mark.verdict.word)" : origins
+        return mark.verdict != .fits && mark.field == nil ? "\(origins) · \(mark.verdict.word)" : origins
     }
 
     var body: some View {

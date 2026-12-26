@@ -312,6 +312,7 @@
 "intro.title" = "Welk ingrediënt is niets voor jou?";
 "intro.text" = "Fotografeer de ingrediëntenlijst. Listinta markeert wat niet past of open blijft.";
 "mark.example" = "Voorbeeld %1$@, voor %2$@";
+"mark.pair" = "%1$@: %2$@";
 "mark.origin" = "waarvan?";
 "mark.disputed" = "omstreden";
 "mark.more" = "+ nog %d";

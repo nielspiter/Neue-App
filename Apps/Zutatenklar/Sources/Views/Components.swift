@@ -65,7 +65,7 @@ struct DietMark: View {
     let diet: Diet
     let verdict: Verdict
 
-    var body: some View { VerdictMark(verdict: verdict, text: "\(diet.title): \(verdict.word)") }
+    var body: some View { VerdictMark(verdict: verdict, text: T("mark.pair", diet.title, verdict.word)) }
 }
 
 /// Zeile „Siegel gesehen“ (P5): nie eine eigene Bestätigung.
@@ -98,17 +98,9 @@ struct CheckLine: View {
         layout {
             ProductThumb(data: check.photo, size: 60)
             VStack(alignment: .leading, spacing: 4) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) {
-                        name.lineLimit(1).fixedSize()
-                        Spacer(minLength: 0)
-                        StatusMark(status: status, extra: extra(status)).fixedSize()
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        name.lineLimit(2).multilineTextAlignment(.leading)
-                        StatusMark(status: status, extra: extra(status))
-                    }
-                }
+                // Der Zustand steht immer unter dem Namen, egal wie lang dieser ist.
+                name.lineLimit(2).multilineTextAlignment(.leading)
+                StatusMark(status: status, extra: extra(status))
                 if !results.isEmpty { MarkedText(short: results, incomplete: status == .incomplete, budget: 44) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
