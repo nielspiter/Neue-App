@@ -379,8 +379,7 @@ struct ConcernMap: View {
                 ForEach(areas) { area in
                     if let point = look.anchors.point(area, side: nil) {
                         let above: CGFloat? = area == .eye ? AnchorNames.eyeHeight(look, stage: stage) : nil
-                        spot(area, at: stage.place(point), width: size.width, eyeAt: above, inward: eyeShift(stage),
-                             scale: stage.ringScale(look.anchors))
+                        spot(area, at: stage.place(point), width: size.width, eyeAt: above, inward: eyeShift(stage))
                     }
                 }
             }
@@ -404,19 +403,18 @@ struct ConcernMap: View {
     }
 
     @ViewBuilder
-    private func spot(_ area: BodyArea, at place: CGPoint, width: CGFloat, eyeAt: CGFloat?, inward: CGFloat,
-                      scale: CGFloat) -> some View {
+    private func spot(_ area: BodyArea, at place: CGPoint, width: CGFloat, eyeAt: CGFloat?, inward: CGFloat) -> some View {
         let isOn = chosen.contains(area.rawValue)
         // Auge und Maul liegen dicht untereinander: rechts beschriftet und etwas auseinandergezogen.
         let isLeft = area == .ear || area == .paw
         let y: CGFloat = eyeAt ?? (place.y + Self.shift(area))
         let via: CGPoint? = eyeAt.map { CGPoint(x: place.x - inward, y: $0) }
         let color: Color = isOn ? Palette.action : Palette.done
-        LinkLine(from: CGPoint(x: isLeft ? Self.label + 4 : width - Self.label - 4, y: y), to: place, via: via, endGap: isOn ? 13 * scale + 3 : 11,
+        LinkLine(from: CGPoint(x: isLeft ? Self.label + 4 : width - Self.label - 4, y: y), to: place, via: via, endGap: isOn ? 16 : 11,
                  color: color, width: isOn ? 2 : 1.2)
             .id("\(area.rawValue)\(isOn)")
         if isOn {
-            SpotRing(color: Palette.action, diameter: 26 * scale, width: 3.5 * scale, rim: 2.5 * scale).position(place).allowsHitTesting(false)
+            SpotRing(color: Palette.action, diameter: 26, width: 3.5).position(place).allowsHitTesting(false)
         } else {
             SpotDot().position(place).allowsHitTesting(false)
         }
