@@ -376,12 +376,10 @@
 "receipt.title.post4" = "Did the letter arrive later?";
 "receipt.legend.arrived" = "Arrived %@";
 "receipt.legend.today" = "Today";
-"receipt.legend.end" = "Deadline %@ (%@ later)";
 "receipt.legend.end.plain" = "Deadline %@";
 "receipt.legend.end.voice" = "End of the deadline";
 "receipt.take" = "Use deadline %@";
 "deadline.confirm" = "The date is right";
-"words.estimated" = "Deadline estimated";
 "detail.step.hint" = "Ticks off the step";
 "letters.search.close" = "Close search";
 "paywall.sample" = "Example: German tax notice, deadline estimated";

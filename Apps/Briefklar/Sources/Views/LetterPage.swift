@@ -94,9 +94,13 @@ struct LetterPage<Extra: View, Foot: View>: View {
         return nil
     }
 
+    private var isEstimated: Bool { item.deadlineIsOpen && !item.isClosed }
+
     private var dateText: String {
         guard let day else { return item.isUnclear ? T("hero.unclear") : T("deadline.none.title") }
-        return isAppointment ? T("hero.on", day.dayMonth) : T("hero.by", day.dayMonth)
+        // Geschätzt: kurzes Datum, damit das Wort in derselben Zeile Platz hat.
+        let text = isEstimated ? day.dayMonthShort : day.dayMonth
+        return isAppointment ? T("hero.on", text) : T("hero.by", text)
     }
 
     /// Der Strich vom Satz zum Datum behauptet einen Zusammenhang. Bei eigenem oder abweichendem Datum gibt es ihn nicht.
@@ -106,7 +110,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
     @ViewBuilder
     private var hero: some View {
         if !isLarge, linksSentence, let cutout {
-            LetterHero(cutout: cutout, dateText: dateText) { showPages = true }
+            LetterHero(cutout: cutout, dateText: dateText, isEstimated: isEstimated) { showPages = true }
         } else if !isLarge, linksSentence, isSearching {
             // Platz für den Ausschnitt, damit nichts springt.
             Color.clear.frame(height: 252)
@@ -117,9 +121,8 @@ struct LetterPage<Extra: View, Foot: View>: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                 } else {
-                    Text(dateText).font(.post(fixed: min(plainSize, 52)))
-                        .lineLimit(1).minimumScaleFactor(0.5)
-                        .marked()
+                    MarkedDate(text: dateText, isOpen: isEstimated, font: .post(fixed: min(plainSize, 52)), extra: 2)
+                        .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.isHeader)
                 }
                 // Bei großer Schrift zuerst Frist, Handlung und Knopf; der Wortlaut steht lesbar auf der Seite „Frist“.

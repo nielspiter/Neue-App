@@ -348,6 +348,33 @@ final class UmbauTests: XCTestCase {
         XCTAssertLessThan(try XCTUnwrap(frame.lines.first).height * frame.rect.height, 25)
     }
 
+    /// Beträge am rechten Rand des Ausschnitts stehen nie über den Seitenrand hinaus.
+    func testCutoutEndsAtTheMargin() {
+        for width in [CGFloat(375), 390, 440] {
+            for isCard in [false, true] {
+                let frame = LetterHero.photoFrame(width: width, ratio: 0.4, isCard: isCard)
+                XCTAssertEqual(frame.maxX, width - Post.margin, accuracy: 0.01)
+                XCTAssertEqual(frame.height, frame.width * 0.4, accuracy: 0.01)
+            }
+        }
+    }
+
+    /// Das Begrüßungsfoto endet unten rein weiß, sonst wechselt der Marker an der Bildkante den Gelbton.
+    func testWelcomePhotoEndsWhite() throws {
+        let photo = try XCTUnwrap(UIImage(named: "welcome-letter.jpg")?.cgImage)
+        let edge = try XCTUnwrap(photo.cropping(to: CGRect(x: 0, y: photo.height - 6, width: photo.width, height: 6)))
+        let width = edge.width, height = edge.height
+        var pixels = [UInt8](repeating: 0, count: width * height)
+        let isDrawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+                                          space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+            context.draw(edge, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        XCTAssertTrue(isDrawn)
+        XCTAssertGreaterThan(pixels.min() ?? 0, 245)
+    }
+
     // MARK: P8 PDF
 
     func testPDFTakesFourPagesAndSaysWhatIsMissing() throws {

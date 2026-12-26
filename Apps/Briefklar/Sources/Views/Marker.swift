@@ -183,6 +183,42 @@ struct MarkerTurn: View {
     }
 }
 
+/// Datum einer Frist mit Marker. Ist es noch offen, steht „geschätzt“ gleich daneben, bei sehr großer Schrift darunter.
+struct MarkedDate: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let text: String
+    let isOpen: Bool
+    let font: Font
+    var extra: CGFloat = 5
+    var seed: CGFloat = 1
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: extra + 6) {
+                date.marked(extra: extra, seed: seed)
+                if isOpen { EstimatedWord().foregroundStyle(Palette.ink) }
+            }
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                date
+                if isOpen { EstimatedWord() }
+            }
+            .marked(extra: extra, seed: seed)
+        }
+    }
+
+    private var date: some View {
+        Text(text).font(font).lineLimit(1).minimumScaleFactor(0.5)
+    }
+}
+
+/// „geschätzt“, immer direkt am Datum.
+struct EstimatedWord: View {
+    var body: some View {
+        Text(T("list.estimated")).font(.post(size: 17)).lineLimit(1).fixedSize()
+    }
+}
+
 extension View {
     /// Hinterlegt eine Textzeile mit dem Marker. `lead`: wie weit er links vor dem Text beginnt (bis an den Rand des iPhones).
     func marked(lead: CGFloat = Post.margin + 8, tail: CGFloat = 16, extra: CGFloat = 2, seed: CGFloat = 1) -> some View {

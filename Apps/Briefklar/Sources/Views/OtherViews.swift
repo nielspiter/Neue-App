@@ -167,7 +167,7 @@ struct EmptyText: View {
 
 /// Hilfe: eine Liste. Was tun, wenn …, darunter die Beratungsstellen im eigenen Land.
 struct HelpView: View {
-    /// `when`: bis wann man handeln sollte, wie es in der Antwort darunter steht. Ohne Frist kein Marker.
+    /// `when`: bis wann man handeln sollte, wie es in der Antwort darunter steht. Kein Marker: Er gehört echten Fristen mit Datum.
     private var situations: [(title: String, text: String, when: String?)] {
         [
             (T("help.s.missed"), T("help.s.missed.body"), T("help.when.now")),
@@ -225,7 +225,7 @@ struct HelpView: View {
 struct SituationRow: View {
     let title: String
     let text: String
-    /// „vor der Frist“, gelb wie jede Frist.
+    /// „vor der Frist“
     var when: String?
     @State private var isOpen = false
 
@@ -235,14 +235,12 @@ struct SituationRow: View {
                 withAnimation(.easeInOut(duration: 0.2)) { isOpen.toggle() }
             } label: {
                 HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if let when {
-                            Text(when).font(.post(size: 16, strong: true)).lineLimit(1).minimumScaleFactor(0.7)
-                                .marked(tail: 14, extra: 3, seed: CGFloat(when.count % 5) + 1)
-                        }
-                        Text(title).font(.post(.body)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(.post(.body)).foregroundStyle(Palette.ink)
+                        if let when { Text(when).font(.post(.subheadline)).foregroundStyle(Palette.soft) }
                     }
-                    .padding(.vertical, when == nil ? 0 : 12)
+                    .multilineTextAlignment(.leading)
+                    .padding(.vertical, 12)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down")
                         .font(.system(size: 15, weight: .medium))

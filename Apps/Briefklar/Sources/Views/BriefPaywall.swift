@@ -86,6 +86,9 @@ struct BriefPaywall: View {
             .padding(.vertical, 8)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if isLarge, let offer = selected { FootBar { fixedBuy(offer) } }
+        }
         .coversStatusBar()
         .background(Palette.surface.ignoresSafeArea())
         .task {
@@ -140,14 +143,24 @@ struct BriefPaywall: View {
         }
     }
 
-    /// Größte Schrift: Nutzen und Preise zuerst, dann Abbuchung und Knopf. Alles rollt mit, nichts verdeckt den Betrag.
+    /// Größte Schrift: Kaufknopf fest unten, der gewählte Betrag immer direkt darüber. Er wächst etwas weniger mit, damit darüber
+    /// Platz für die Abos bleibt.
+    private func fixedBuy(_ offer: PlanLine) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(offer.priceText).font(.post(size: 17, strong: true)).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            buyButton
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    /// Größte Schrift: Nutzen, Preise und Abbuchung zuerst; der Knopf liegt fest unten.
     @ViewBuilder
     private var largePage: some View {
         closeButton
         title(20).padding(.top, 8)
         plans.padding(.top, 10)
         finePrint.padding(.top, 14)
-        buyButton.padding(.top, 18)
         sentence(T("paywall.sub")).foregroundStyle(Palette.ink).padding(.top, 24)
         sentence(T("paywall.free")).foregroundStyle(Palette.soft).padding(.top, 12)
         PaywallExample().padding(.top, 24)

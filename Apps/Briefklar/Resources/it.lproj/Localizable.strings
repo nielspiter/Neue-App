@@ -376,12 +376,10 @@
 "receipt.title.post4" = "La lettera è arrivata più tardi?";
 "receipt.legend.arrived" = "Arrivata il %@";
 "receipt.legend.today" = "Oggi";
-"receipt.legend.end" = "Scadenza: %@ (%@ dopo)";
 "receipt.legend.end.plain" = "Scadenza: %@";
 "receipt.legend.end.voice" = "Fine della scadenza";
 "receipt.take" = "Usa la scadenza: %@";
 "deadline.confirm" = "La data è giusta";
-"words.estimated" = "Scadenza stimata";
 "detail.step.hint" = "Segna il passo come fatto";
 "letters.search.close" = "Chiudi la ricerca";
 "paywall.sample" = "Esempio: avviso d’imposta tedesco, scadenza stimata";

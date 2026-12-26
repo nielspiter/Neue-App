@@ -167,7 +167,7 @@ struct WelcomeDrawing: View {
         }
     }
 
-    /// Weiß, darüber Gelb, darüber das Foto: So liegt der Marker auf dem Papier unter der Schrift und läuft unten aus dem Bild hinaus.
+    /// Weiß, darüber Gelb, darüber das Foto (unten rein weiß, siehe `fade_to_page` in `beispielbrief.py`): So liegt der Marker auf dem Papier unter der Schrift und läuft unten aus dem Bild hinaus.
     private var drawing: some View {
         let first = box(0)
         return ZStack(alignment: .topLeading) {
@@ -178,9 +178,9 @@ struct WelcomeDrawing: View {
                 Image(uiImage: photo).resizable().frame(width: width, height: photoHeight).blendMode(.multiply)
             }
             if colorScheme == .dark {
-                // Abends gedämpft; oben dunkler, damit Uhr und Akku lesbar bleiben.
+                // Abends gedämpft; oben dunkler, damit Uhr und Akku lesbar bleiben. Beim Marker klar, damit sein Gelb gleich bleibt.
                 LinearGradient(stops: [.init(color: .black.opacity(0.62), location: 0), .init(color: .black.opacity(0.45), location: 0.2),
-                                       .init(color: .black.opacity(0.1), location: 0.38), .init(color: .black.opacity(0.1), location: 1)],
+                                       .init(color: .black.opacity(0.1), location: 0.38), .init(color: .clear, location: 0.88)],
                                startPoint: .top, endPoint: .bottom)
                     .frame(width: width, height: photoHeight)
             }

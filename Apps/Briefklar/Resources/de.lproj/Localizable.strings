@@ -376,12 +376,10 @@
 "receipt.title.post4" = "Kam der Brief später an?";
 "receipt.legend.arrived" = "Angekommen %@";
 "receipt.legend.today" = "Heute";
-"receipt.legend.end" = "Frist %@ (%@ danach)";
 "receipt.legend.end.plain" = "Frist %@";
 "receipt.legend.end.voice" = "Ende der Frist";
 "receipt.take" = "Frist %@ übernehmen";
 "deadline.confirm" = "Datum stimmt";
-"words.estimated" = "Frist geschätzt";
 "detail.step.hint" = "Hakt den Schritt ab";
 "letters.search.close" = "Suche schließen";
 "paywall.sample" = "Beispiel: Steuerbescheid, Frist geschätzt";

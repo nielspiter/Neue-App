@@ -376,12 +376,10 @@
 "receipt.title.post4" = "Kwam de brief later aan?";
 "receipt.legend.arrived" = "Aangekomen %@";
 "receipt.legend.today" = "Vandaag";
-"receipt.legend.end" = "Termijn %@ (%@ later)";
 "receipt.legend.end.plain" = "Termijn %@";
 "receipt.legend.end.voice" = "Einde van de termijn";
 "receipt.take" = "Termijn %@ overnemen";
 "deadline.confirm" = "De datum klopt";
-"words.estimated" = "Termijn geschat";
 "detail.step.hint" = "Vinkt de stap af";
 "letters.search.close" = "Zoeken sluiten";
 "paywall.sample" = "Voorbeeld: Duitse aanslag, termijn geschat";

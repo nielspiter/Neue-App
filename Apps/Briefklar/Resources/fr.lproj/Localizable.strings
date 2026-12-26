@@ -376,12 +376,10 @@
 "receipt.title.post4" = "Le courrier est-il arrivé plus tard ?";
 "receipt.legend.arrived" = "Arrivé le %@";
 "receipt.legend.today" = "Aujourd’hui";
-"receipt.legend.end" = "Délai : %@ (%@ après)";
 "receipt.legend.end.plain" = "Délai : %@";
 "receipt.legend.end.voice" = "Fin du délai";
 "receipt.take" = "Reprendre le délai : %@";
 "deadline.confirm" = "La date est juste";
-"words.estimated" = "Délai estimé";
 "detail.step.hint" = "Coche l’étape";
 "letters.search.close" = "Fermer la recherche";
 "paywall.sample" = "Exemple : avis d’impôt allemand, délai estimé";

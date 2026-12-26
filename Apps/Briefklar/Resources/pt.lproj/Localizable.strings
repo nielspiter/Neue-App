@@ -376,12 +376,10 @@
 "receipt.title.post4" = "A carta chegou mais tarde?";
 "receipt.legend.arrived" = "Chegou em %@";
 "receipt.legend.today" = "Hoje";
-"receipt.legend.end" = "Prazo: %@ (%@ depois)";
 "receipt.legend.end.plain" = "Prazo: %@";
 "receipt.legend.end.voice" = "Fim do prazo";
 "receipt.take" = "Usar o prazo: %@";
 "deadline.confirm" = "A data está certa";
-"words.estimated" = "Prazo estimado";
 "detail.step.hint" = "Marca o passo como feito";
 "letters.search.close" = "Fechar a pesquisa";
 "paywall.sample" = "Exemplo: nota de impostos alemã, prazo estimado";

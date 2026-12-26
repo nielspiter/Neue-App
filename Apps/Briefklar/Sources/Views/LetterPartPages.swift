@@ -160,15 +160,13 @@ struct WordsPage: View {
         let size: CGFloat = min(dateSize, 42)
         if let date = item.deadline {
             VStack(alignment: .leading, spacing: 10) {
-                Text(isAppointment ? T("hero.on", date.dayMonth) : T("hero.by", date.dayMonth))
-                    .font(.post(fixed: size)).lineLimit(1).minimumScaleFactor(0.5)
-                    .marked(tail: 22, extra: 5, seed: 4)
+                MarkedDate(text: isAppointment ? T("hero.on", date.dayMonth) : T("hero.by", date.dayMonth),
+                           isOpen: item.deadlineIsOpen, font: .post(fixed: size), seed: 4)
                 if !isSuspicious {
                     Text(Letters.actionText(analysis.deadline, in: analysis).sentenceStart)
                         .font(.post(fixed: size)).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if item.deadlineIsOpen { Text(T("words.estimated")).font(.post(.subheadline)).foregroundStyle(Palette.soft) }
             }
             .padding(.top, 8)
             .accessibilityElement(children: .combine)
@@ -224,11 +222,9 @@ struct DeadlinePage: View {
         SubPage(title: item.deadline == nil ? T("row.deadline.none") : T("row.deadline"), onBack: onBack) {
             VStack(alignment: .leading, spacing: 14) {
                 if let date = item.deadline {
-                    Text(analysis.deadline.kind == "appear" ? T("hero.on", date.dayMonthYear) : T("hero.by", date.dayMonthYear))
-                        .font(.post(.title2, strong: true)).lineLimit(1).minimumScaleFactor(0.6)
-                        .marked(extra: 5)
+                    MarkedDate(text: analysis.deadline.kind == "appear" ? T("hero.on", date.dayMonthYear) : T("hero.by", date.dayMonthYear),
+                               isOpen: item.deadlineIsOpen, font: .post(.title2, strong: true))
                         .padding(.top, 8)
-                    if item.deadlineIsOpen { Text(T("words.estimated")).font(.post(size: 17, strong: true)).foregroundStyle(Palette.ink) }
                 }
                 QuoteText(quote: analysis.deadline.quote, isFound: isFound, hasPhoto: hasPhoto)
                 reasons
@@ -294,9 +290,8 @@ struct OtherDeadline: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let date = plan.date {
-                Text(deadline.kind == "appear" ? T("hero.on", date.dayMonth) : T("hero.by", date.dayMonth))
-                    .font(.post(.title, strong: true)).lineLimit(1).minimumScaleFactor(0.6)
-                    .marked(tail: 22, extra: 5, seed: 2)
+                MarkedDate(text: deadline.kind == "appear" ? T("hero.on", date.dayMonth) : T("hero.by", date.dayMonth),
+                           isOpen: plan.isEstimated, font: .post(.title, strong: true), seed: 2)
                     .padding(.top, 8)
                 Text(status(date)).font(.post(size: 17)).foregroundStyle(Palette.ink)
             } else {
@@ -315,7 +310,6 @@ struct OtherDeadline: View {
 
     private func status(_ date: Date) -> String {
         let left = Letters.countdownText(Letters.daysLeft(until: date, now: today), isAppointment: deadline.kind == "appear").sentenceStart
-        let line = deadline.time.map { "\($0.text), \(left)" } ?? left
-        return plan.isEstimated ? T("deadline.estimated.short", line) : line
+        return deadline.time.map { "\($0.text), \(left)" } ?? left
     }
 }

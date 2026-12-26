@@ -4,8 +4,8 @@ import PhotoCore
 /// „Kam der Brief später an?“ Davon hängt bei vielen Bescheiden die Frist ab. Ein Tipp auf den Tag rechnet sofort neu.
 struct ReceiptPage: View {
     @Environment(\.today) private var today
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .title) private var titleSize: CGFloat = 28
+    @ScaledMetric(relativeTo: .largeTitle) private var endSize: CGFloat = 40
+    @ScaledMetric(relativeTo: .title2) private var arrivedSize: CGFloat = 24
     @Bindable var item: LetterCase
     let analysis: LetterAnalysis
     let deadline: LetterAnalysis.Deadline
@@ -47,24 +47,19 @@ struct ReceiptPage: View {
     var body: some View {
         let plan = self.plan
         let grid = ArrivalDays(letterDate: letterDate, arrived: arrived, end: plan.date, today: today)
-        SubPage(title: "", onBack: onBack) {
-            Text(title)
-                .font(.post(fixed: min(titleSize, 42)))
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+        SubPage(title: title, onBack: onBack) {
+            result(plan)
             Text(explanation)
                 .font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
+                .padding(.top, 12)
             ArrivalCalendar(grid: grid) { day in
                 Haptics.tick()
                 picked = Letters.noon(day)
             }
             .padding(.horizontal, -Post.margin / 2)
             .padding(.top, 12)
-            legend(plan).padding(.top, 14)
-            notes(plan).padding(.top, 14)
+            notes(showsToday: grid.days.contains(grid.today)).padding(.top, 14)
         } foot: {
             Button(plan.date.map { T("receipt.take", $0.dayMonth) } ?? T("receipt.ok")) {
                 item.confirmReceipt(Letters.noon(arrived))
@@ -75,38 +70,40 @@ struct ReceiptPage: View {
         }
     }
 
-    private func legend(_ plan: DeadlineRules.Plan) -> some View {
-        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 18))
-        return VStack(alignment: .leading, spacing: 8) {
-            // Das Ergebnis zuerst, gleich unter dem Kalender.
+    /// Das Ergebnis zuerst und groß: angekommen, Frist, dann ganz sichtbar, wie gerechnet wurde (auch Wochenende und Feiertag).
+    /// Punkt und Marker sind dieselben Zeichen wie im Kalender darunter.
+    private func result(_ plan: DeadlineRules.Plan) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 9) {
+                Circle().fill(Palette.ink).frame(width: 15, height: 15).accessibilityHidden(true)
+                Text(T("receipt.legend.arrived", arrived.dayMonthShort))
+                    .font(.post(fixed: min(arrivedSize, 40))).foregroundStyle(Palette.ink)
+            }
             if let end = plan.date {
-                sign(plan.periodDiffers ? T("receipt.legend.end.plain", end.dayMonthShort) : T("receipt.legend.end", end.dayMonthShort, periodText)) { MarkerBand(seed: 2).fill(Palette.marker).frame(width: 18, height: 15) }
+                MarkedDate(text: T("receipt.legend.end.plain", end.dayMonthShort), isOpen: isGuess || plan.periodDiffers,
+                           font: .post(fixed: min(endSize, 52)), extra: 2, seed: 4)
+                    .accessibilityElement(children: .combine)
             }
-            layout {
-                sign(T("receipt.legend.arrived", arrived.dayMonthShort)) { Circle().fill(Palette.ink).frame(width: 15, height: 15) }
-                sign(T("receipt.legend.today")) { Circle().strokeBorder(Palette.ink, lineWidth: 1.6).frame(width: 15, height: 15) }
+            if !plan.calculation.isEmpty {
+                Text(plan.calculation).font(.post(.subheadline)).foregroundStyle(Palette.ink).lineSpacing(2)
             }
-        }
-    }
-
-    /// Zeitraum, wie ihn der Satz im Brief nennt.
-    private var periodText: String {
-        DeadlineRules.periodText(amount: Int(deadline.periodAmount.rounded()), unit: deadline.periodUnit)
-    }
-
-    private func sign<Mark: View>(_ text: String, @ViewBuilder mark: () -> Mark) -> some View {
-        HStack(spacing: 9) {
-            mark().accessibilityHidden(true)
-            Text(text).font(.post(size: 17)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// Verschobenes Ende, unsicherer Zeitraum, Werktage und der Stand der Regel.
-    private func notes(_ plan: DeadlineRules.Plan) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
             if plan.periodDiffers { WarningText(T("deadline.differs.period")) }
-            if plan.wasMoved || plan.periodDiffers { Text(plan.calculation).foregroundStyle(Palette.ink) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Der Tag ist noch ein Vorschlag: weder bestätigt noch angetippt.
+    private var isGuess: Bool { item.receivedAt == nil && picked == nil }
+
+    /// Was der Ring im Kalender heißt, Werktage und der Stand der Regel.
+    private func notes(showsToday: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if showsToday {
+                HStack(spacing: 9) {
+                    Circle().strokeBorder(Palette.ink, lineWidth: 1.6).frame(width: 15, height: 15).accessibilityHidden(true)
+                    Text(T("receipt.legend.today")).foregroundStyle(Palette.ink)
+                }
+            }
             if QuotePeriod.countsWorkdays(deadline.quote) { Text(T("deadline.workdays")) }
             Text(T("deadline.rule", DeadlineRules.asOf))
         }

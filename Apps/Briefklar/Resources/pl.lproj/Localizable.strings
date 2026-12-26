@@ -376,12 +376,10 @@
 "receipt.title.post4" = "Pismo przyszło później?";
 "receipt.legend.arrived" = "Doręczono %@";
 "receipt.legend.today" = "Dziś";
-"receipt.legend.end" = "Termin: %@ (%@ później)";
 "receipt.legend.end.plain" = "Termin: %@";
 "receipt.legend.end.voice" = "Koniec terminu";
 "receipt.take" = "Przyjmij termin: %@";
 "deadline.confirm" = "Data się zgadza";
-"words.estimated" = "Termin szacowany";
 "detail.step.hint" = "Odznacza krok";
 "letters.search.close" = "Zamknij wyszukiwanie";
 "paywall.sample" = "Przykład: niemiecka decyzja, termin szacowany";

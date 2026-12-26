@@ -10,15 +10,22 @@ struct LetterHero: View {
     @State private var width: CGFloat = 393
 
     let cutout: LetterCutout
-    /// „Bis 24. Dezember“
+    /// „Bis 24. Dezember“, geschätzt kurz: „Bis 24. Dez.“
     let dateText: String
+    let isEstimated: Bool
     let onOpenPages: () -> Void
 
     private var size: CGFloat { min(dateSize, 44) }
-    private var photo: CGRect {
-        let wide: CGFloat = max(width - 24, 1)
-        return CGRect(x: 13, y: 0, width: wide, height: wide * cutout.ratio)
+    private var photo: CGRect { Self.photoFrame(width: width, ratio: cutout.ratio, isCard: isCard) }
+
+    /// Rechts endet der Ausschnitt am Seitenrand, damit Beträge nicht darüber hinausstehen. Links gleicht der Vorsprung den
+    /// weißen Papierrand aus: Die Briefzeilen beginnen dort, wo auch der übrige Text beginnt.
+    static func photoFrame(width: CGFloat, ratio: CGFloat, isCard: Bool) -> CGRect {
+        let left: CGFloat = isCard ? Post.margin : 13
+        let wide: CGFloat = max(width - left - Post.margin, 1)
+        return CGRect(x: left, y: 0, width: wide, height: wide * ratio)
     }
+
     private var bandHeight: CGFloat { size * 1.7 }
     private var dateY: CGFloat { photo.maxY + 36 + bandHeight / 2 }
     private var isCard: Bool { colorScheme == .dark || !cutout.isEven }
@@ -41,15 +48,19 @@ struct LetterHero: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             drawing
-            Text(dateText)
-                .font(.post(fixed: size))
-                .kerning(-0.4)
-                .foregroundStyle(Palette.markerInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .frame(width: max(width - Post.margin - 48, 1), height: bandHeight, alignment: .leading)
-                .offset(x: Post.margin, y: dateY - bandHeight / 2)
-                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                Text(dateText)
+                    .font(.post(fixed: size))
+                    .kerning(-0.4)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                if isEstimated { EstimatedWord() }
+            }
+            .foregroundStyle(Palette.markerInk)
+            .frame(width: max(width - Post.margin - 48, 1), height: bandHeight, alignment: .leading)
+            .offset(x: Post.margin, y: dateY - bandHeight / 2)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
             Button(action: onOpenPages) {
                 Color.clear.contentShape(Rectangle())
             }

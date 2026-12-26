@@ -376,12 +376,10 @@
 "receipt.title.post4" = "¿Llegó la carta más tarde?";
 "receipt.legend.arrived" = "Llegó el %@";
 "receipt.legend.today" = "Hoy";
-"receipt.legend.end" = "Plazo: %@ (%@ después)";
 "receipt.legend.end.plain" = "Plazo: %@";
 "receipt.legend.end.voice" = "Fin del plazo";
 "receipt.take" = "Usar el plazo: %@";
 "deadline.confirm" = "La fecha es correcta";
-"words.estimated" = "Plazo estimado";
 "detail.step.hint" = "Marca el paso como hecho";
 "letters.search.close" = "Cerrar la búsqueda";
 "paywall.sample" = "Ejemplo: liquidación alemana, plazo estimado";

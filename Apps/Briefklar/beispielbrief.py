@@ -83,6 +83,24 @@ def photo(path):
     return np.clip(out + cv2.GaussianBlur(grain, (0, 0), 0.7)[:, :, None], 0, 1)
 
 
+def fade_to_page(image):
+    """Unten wird das Papier rein weiß wie die Seite darunter: Der Marker behält über die Bildkante hinweg denselben Gelbton."""
+    height = image.shape[0]
+    small = cv2.resize(image, (image.shape[1] // 8, height // 8), interpolation=cv2.INTER_AREA)
+    # Helligkeit des Papiers ohne die Schrift
+    paper = cv2.GaussianBlur(cv2.dilate(small, np.ones((9, 9), np.uint8)), (0, 0), 3)
+    paper = cv2.resize(paper, (image.shape[1], height), interpolation=cv2.INTER_LINEAR)
+    share = np.linspace(0, 1, height, dtype=np.float32)[:, None, None]
+    ramp = np.clip((share - 0.72) / 0.17, 0, 1)
+    ramp = ramp * ramp * (3 - 2 * ramp)
+    # Kleine Reserve, damit auch das Korn des Papiers weiß wird.
+    white = np.clip(image / paper * 1.06, 0, 1)
+    # Rechts neben dem Blatt bleibt sonst ein Rest Tischkante stehen.
+    side = np.clip((np.linspace(0, 1, image.shape[1], dtype=np.float32)[None, :, None] - 0.9) / 0.05, 0, 1)
+    white = white * (1 - side) + side
+    return image * (1 - ramp) + white * ramp
+
+
 def save(image, width, path, quality=86):
     height = round(image.shape[0] * width / image.shape[1])
     small = cv2.resize(image, (width, height), interpolation=cv2.INTER_AREA)
@@ -94,4 +112,4 @@ if __name__ == "__main__":
     save(full, 1440, sys.argv[2] + "/demo-scan.jpg", 84)
     # Begrüßung: Umschlag, Briefkopf und der Fristsatz; darunter abgeschnitten.
     x, y, w, h = 58, 79, 934, 940
-    save(full[y * S:(y + h) * S, x * S:(x + w) * S], 1290, sys.argv[2] + "/welcome-letter.jpg")
+    save(fade_to_page(full[y * S:(y + h) * S, x * S:(x + w) * S]), 1290, sys.argv[2] + "/welcome-letter.jpg")
