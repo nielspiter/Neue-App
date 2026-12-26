@@ -59,8 +59,8 @@ enum HangMath {
     static let fish: CGFloat = 72
     /// Rechtes Ende aller Linien und Bänder; nur der Anschlag läuft über die volle Breite.
     static func end(_ width: CGFloat) -> CGFloat { width - FangStyle.gutter }
-    /// Halbe Stärke des Anschlags: dort ist 0 cm.
-    static let zero: CGFloat = 1
+    /// Unterkante des Anschlags (2 Punkte stark): dort ist 0 cm. Jedes Maul stößt genau hier an, keines ragt in die Linie.
+    static let zero: CGFloat = 2
     /// Luft zwischen einer Längenlinie und den Worten darunter.
     static let air: CGFloat = 16
     /// Luft zwischen zwei Fischen. Eine Längenlinie endet mit ihrer Spalte und läuft nie durch die Worte des Nachbarn.

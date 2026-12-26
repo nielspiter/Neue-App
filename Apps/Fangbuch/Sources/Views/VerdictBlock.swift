@@ -360,8 +360,8 @@ struct VerdictBlock: View {
     }
 
     private var foldRow: some View {
-        HStack(alignment: .center, spacing: 10) {
-            foldWords
+        HStack(alignment: .center, spacing: 8) {
+            foldLine
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: foldSymbol)
@@ -371,6 +371,29 @@ struct VerdictBlock: View {
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(Rectangle())
+    }
+
+    /// Schonzeit und Quelle in einer Zeile. Reicht der Platz nicht (lange Ländernamen, große Schrift), steht die Quelle darunter.
+    @ViewBuilder private var foldLine: some View {
+        if typeSize.isAccessibilitySize {
+            foldWords
+        } else {
+            ViewThatFits(in: .horizontal) {
+                seasonAndSource(13)
+                seasonAndSource(12)
+                foldWords
+            }
+        }
+    }
+
+    private func seasonAndSource(_ size: CGFloat) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(T("result.rules.season")).font(FangStyle.font(17))
+            Spacer(minLength: 0)
+            Text(text.source).font(FangStyle.font(size))
+        }
+        .foregroundStyle(FangStyle.ink)
+        .lineLimit(1)
     }
 
     /// Überschrift, darunter die Quelle: Der Vorbehalt darf nie fehlen.

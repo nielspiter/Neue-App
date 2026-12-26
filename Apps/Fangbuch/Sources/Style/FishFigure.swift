@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// Gezeichneter Fisch von der Seite, Maul links. Das Bild ist so beschnitten, dass die linke Kante das Maul und die rechte das
+/// Naturgetreues Bild einer Art von der Seite (mit KI erzeugt, kein echter Fang), Maul links. Das Bild ist so beschnitten, dass die linke Kante das Maul und die rechte das
 /// Schwanzende ist: Breite = Länge. So liegt er am Lineal genau wie beim echten Messen.
 enum FishFigure: String, CaseIterable {
     case pike, perch, zander, trout, carp, bream, roach, eel, burbot, catfish, sturgeon
@@ -43,17 +43,17 @@ enum FishFigure: String, CaseIterable {
     /// Höhe geteilt durch Länge, wie im Bild (getestet).
     var ratio: CGFloat {
         switch self {
-        case .pike: return 0.2909
-        case .perch: return 0.4875
-        case .zander: return 0.3295
-        case .trout: return 0.3511
-        case .carp: return 0.5136
-        case .bream: return 0.6136
-        case .roach: return 0.4000
-        case .eel: return 0.1475
-        case .burbot: return 0.2542
-        case .catfish: return 0.2700
-        case .sturgeon: return 0.2408
+        case .pike: return 0.2875
+        case .perch: return 0.4683
+        case .zander: return 0.3292
+        case .trout: return 0.3483
+        case .carp: return 0.4817
+        case .bream: return 0.5802
+        case .roach: return 0.4008
+        case .eel: return 0.0967
+        case .burbot: return 0.2517
+        case .catfish: return 0.2617
+        case .sturgeon: return 0.2375
         }
     }
 }

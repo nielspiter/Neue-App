@@ -131,7 +131,8 @@ struct RecordsView: View {
     }
 }
 
-/// Alle Rekorde an einem liegenden Lineal: je Art der längste Fang in seiner wahren Länge, darunter Foto, Name, Tag und Zahl.
+/// Alle Rekorde an einem liegenden Lineal: je Art der längste Fang in seiner wahren Länge, darunter Name, Tag und Zahl.
+/// Ohne Fotos: Sie rückten nur einzelne Namen ein; das eigene Foto steht am Fang.
 /// Ein Abschnitt der rollenden Liste; das Lineal ist sein Kopf und bleibt oben stehen.
 struct RecordShelves: View {
     let records: [SpeciesRecord]
@@ -186,7 +187,6 @@ struct RecordShelves: View {
                 .frame(width: long, height: long * picture.ratio)
                 .background(alignment: .leading) { guides(scale: scale, end: end) }
             FangStack(alignment: .center, spacing: 12) {
-                CatchPhoto(record.photo)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(record.name)
                         .font(FangStyle.font(17, .semibold))

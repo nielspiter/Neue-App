@@ -247,34 +247,65 @@ struct ProfileScreen: View {
     }
 }
 
-/// Lage der eigenen Fische auf „Ich“: alle hängen am selben Anschlag, der längste links. Reine Logik, getestet.
+/// Lage der eigenen Fische auf „Ich“: alle im selben Maßstab, der längste links, in einer oder zwei Reihen. Reine Logik, getestet.
 enum ShoalMath {
     /// So viele der letzten Fänge hängen dort.
     static let most = 12
     /// Platz für Zahlen und Latte links.
     static let left: CGFloat = 40
+    /// Kleinste Luft zwischen zwei Fischen: Kein Fisch überdeckt einen anderen.
+    static let gap: CGFloat = 4
 
     /// Punkte je Zentimeter: Der längste Fisch ist 170 Punkte lang, ein einzelner kleiner nicht größer als 3 Punkte je Zentimeter.
     static func scale(longest: Double) -> CGFloat { min(170 / CGFloat(max(longest, 1)), 3) }
 
-    /// Linke Kante je Fisch. Reicht der Platz nicht, überdecken sie sich gleichmäßig, der letzte endet am Rand. Sonst stehen sie mit
-    /// höchstens 14 Punkten Luft.
+    /// Verteilt die Fische der Reihe nach auf Anschläge, jeder bekommt seine volle Breite.
+    static func rows(_ widths: [CGFloat], room: CGFloat) -> [Range<Int>] {
+        var rows: [Range<Int>] = []
+        var start = 0
+        var used: CGFloat = 0
+        for (index, width) in widths.enumerated() {
+            if index > start, used + gap + width > room {
+                rows.append(start..<index)
+                start = index
+                used = width
+            } else {
+                used += (index > start ? gap : 0) + width
+            }
+        }
+        if start < widths.count { rows.append(start..<widths.count) }
+        return rows
+    }
+
+    /// Maßstab und Reihen. Passen nicht alle nebeneinander, hängen sie kleiner an zwei Anschlägen; nur sehr viele breite brauchen drei.
+    static func plan(_ lengths: [Double], ratios: [CGFloat], room: CGFloat) -> (scale: CGFloat, rows: [Range<Int>]) {
+        let full = scale(longest: lengths.max() ?? 0)
+        func hung(_ scale: CGFloat) -> [Range<Int>] {
+            rows(zip(lengths, ratios).map { CGFloat($0) * scale * $1 }, room: room)
+        }
+        let single = hung(full)
+        if single.count <= 1 { return (full, single) }
+        for share in [0.82, 0.76, 0.7] as [CGFloat] where hung(full * share).count <= 2 {
+            return (full * share, hung(full * share))
+        }
+        return (full * 0.7, hung(full * 0.7))
+    }
+
+    /// Linke Kante je Fisch einer Reihe, dazwischen höchstens 14 Punkte Luft.
     static func starts(_ widths: [CGFloat], room: CGFloat) -> [CGFloat] {
-        guard let last = widths.last, widths.count > 1 else { return widths.map { _ in 0 } }
-        let before = widths.dropLast().reduce(0, +)
-        let free = room - before - last
-        let gap = min(max(free, 0) / CGFloat(widths.count - 1), 14)
-        let share = free < 0 ? max(room - last, 0) / max(before, 1) : 1
+        guard widths.count > 1 else { return widths.map { _ in 0 } }
+        let free = room - widths.reduce(0, +)
+        let space = min(max(free / CGFloat(widths.count - 1), 0), 14)
         var x: CGFloat = 0
         return widths.map { width in
-            defer { x += width * share + gap }
+            defer { x += width + space }
             return x
         }
     }
 }
 
-/// Die letzten zwölf Fänge mit Länge hängen nach Größe an einer Latte, alle im selben Maßstab. Vorgelesen werden Zahl und Rekord darüber
-/// und darunter.
+/// Die letzten zwölf Fänge mit Länge hängen nach Größe an der Latte, alle im selben Maßstab und keiner über dem anderen. Vorgelesen werden
+/// Zahl und Rekord darüber und darunter.
 struct OwnShoal: View {
     let fish: [Catch]
     @State private var width: CGFloat = 353
@@ -285,22 +316,31 @@ struct OwnShoal: View {
     }
 
     var body: some View {
-        if let longest = fish.first?.lengthCm {
-            let scale = ShoalMath.scale(longest: longest)
-            let top = HangMath.shelfTop(longest)
-            let widths = fish.map { CGFloat($0.lengthCm) * scale * FishPicture.of($0).ratio }
-            let starts = ShoalMath.starts(widths, room: width - ShoalMath.left)
-            ZStack(alignment: .topLeading) {
-                ShoalScale(top: top, scale: scale)
-                ForEach(Array(fish.enumerated()), id: \.offset) { index, item in
-                    HungFish(picture: .of(item), length: CGFloat(item.lengthCm) * scale)
-                        .offset(x: ShoalMath.left + starts[index], y: HangMath.zero)
+        if !fish.isEmpty {
+            let plan = ShoalMath.plan(fish.map(\.lengthCm), ratios: fish.map { FishPicture.of($0).ratio }, room: width - ShoalMath.left)
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(plan.rows, id: \.lowerBound) { row in
+                    shelf(Array(fish[row]), scale: plan.scale)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .readsWidth($width)
             .accessibilityHidden(true)
         }
+    }
+
+    /// Eine Reihe an ihrem eigenen Anschlag.
+    private func shelf(_ items: [Catch], scale: CGFloat) -> some View {
+        let widths = items.map { CGFloat($0.lengthCm) * scale * FishPicture.of($0).ratio }
+        let starts = ShoalMath.starts(widths, room: width - ShoalMath.left)
+        return ZStack(alignment: .topLeading) {
+            ShoalScale(top: HangMath.shelfTop(items.first?.lengthCm ?? 0), scale: scale)
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                HungFish(picture: .of(item), length: CGFloat(item.lengthCm) * scale)
+                    .offset(x: ShoalMath.left + starts[index], y: HangMath.zero)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }
 

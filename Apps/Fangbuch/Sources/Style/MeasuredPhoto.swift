@@ -34,7 +34,16 @@ enum PhotoFrame {
         return CGRect(origin: CGPoint(x: x, y: y), size: size)
     }
 
-    /// Je ein Strich durch Maul und Schwanzende, quer zum Fisch und so lang, dass er das Maßband daneben kreuzt.
+    /// Halbe Länge der Striche als Anteil der Fischlänge: so hoch wie die Schwanzflosse. Sie zeigen auf das Maßband, enden aber davor,
+    /// damit die Zahl darauf lesbar bleibt.
+    static let share: CGFloat = 0.095
+
+    /// Halbe Länge eines Strichs in Punkten.
+    static func reach(_ ends: FishEnds, in rect: CGRect) -> CGFloat {
+        hypot(CGFloat(ends.tailX - ends.mouthX) * rect.width, CGFloat(ends.tailY - ends.mouthY) * rect.height) * share
+    }
+
+    /// Je ein Strich durch Maul und Schwanzende, quer zum Fisch, nach beiden Seiten `reach` lang.
     static func marks(_ ends: FishEnds, in rect: CGRect, reach: CGFloat) -> [(from: CGPoint, to: CGPoint)] {
         let mouth = CGPoint(x: rect.minX + CGFloat(ends.mouthX) * rect.width, y: rect.minY + CGFloat(ends.mouthY) * rect.height)
         let tail = CGPoint(x: rect.minX + CGFloat(ends.tailX) * rect.width, y: rect.minY + CGFloat(ends.tailY) * rect.height)
@@ -81,12 +90,12 @@ struct EndMarks: View {
     var body: some View {
         Canvas { context, size in
             let frame = rect ?? CGRect(origin: .zero, size: size)
-            for mark in PhotoFrame.marks(ends, in: frame, reach: size.width + size.height) {
+            for mark in PhotoFrame.marks(ends, in: frame, reach: PhotoFrame.reach(ends, in: frame)) {
                 var line = Path()
                 line.move(to: mark.from)
                 line.addLine(to: mark.to)
-                context.stroke(line, with: .color(.black.opacity(0.35)), lineWidth: 4)
-                context.stroke(line, with: .color(.white), lineWidth: 2)
+                context.stroke(line, with: .color(.black.opacity(0.35)), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                context.stroke(line, with: .color(.white), style: StrokeStyle(lineWidth: 3, lineCap: .round))
             }
         }
         .allowsHitTesting(false)

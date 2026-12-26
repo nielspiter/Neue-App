@@ -16,4 +16,4 @@ Auf den vier Fischbildern ist die Teilung des Maßbands nachgezeichnet, damit di
 Die Bilder zeigen keine echten Fänge.
 
 Die Gewässer auf den Fotos sind nur Beispiele; in der App tragen sie erfundene Namen ohne echten Ort.
-Die gezeichneten Fische (`fisch-…`) sind eigene Arbeit.
+Die elf Fische am Lineal (`fisch-…` im Bildkatalog): Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026. Sie zeigen die Art, keinen echten Fang.

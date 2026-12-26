@@ -486,8 +486,6 @@ struct SpeciesRecord: Identifiable, Equatable {
     var estimatedCm: Double = 0
     /// Dessen Länge mit Herkunft.
     var estimate: LengthInfo = .unknown
-    /// Foto des gezeigten Fangs (Rekord, sonst längste Schätzung).
-    var photo: Data? = nil
     /// Gewässer und Art des gezeigten Fangs.
     var water: String = ""
     var species: FishSpecies = .other
@@ -537,8 +535,7 @@ enum CatchInsights {
             return SpeciesRecord(key: key, name: groupName(group[0]), count: group.count, longestCm: best?.lengthCm ?? 0,
                                  longestDate: best?.date ?? group[0].date, longestMeasured: best != nil, averageCm: average,
                                  estimatedCm: guess?.lengthCm ?? 0, estimate: guess?.shownLength ?? .unknown,
-                                 photo: shown.photo, water: shown.water,
-                                 species: shown.fishSpecies)
+                                 water: shown.water, species: shown.fishSpecies)
         }
         .sorted { $0.count == $1.count ? $0.longestCm > $1.longestCm : $0.count > $1.count }
     }

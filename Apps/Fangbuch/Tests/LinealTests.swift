@@ -99,13 +99,13 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(photo?.width, 60)
     }
 
-    /// Der Rekord bringt das Foto genau dieses Fangs mit; was nicht zählt, ist ein grauer Schatten.
-    func testRecordBringsItsOwnPhoto() throws {
+    /// Am Rekord liegt die Zeichnung der Art, mit und ohne eigenes Foto; was nicht zählt, ist ein grauer Schatten.
+    func testRecordShowsTheDrawing() throws {
         let short = entry(.pike, 64), long = entry(.pike, 78)
         short.photo = Data([1])
         long.photo = Data([2])
         let record = try XCTUnwrap(CatchInsights.records([short, long]).first)
-        XCTAssertEqual(record.photo, Data([2]))
+        XCTAssertEqual(record.longestCm, 78)
         XCTAssertEqual(RecordShelves.picture(record), .drawing(.pike))
         let guess = try XCTUnwrap(CatchInsights.records([guessed(.perch, low: 34, mid: 36, high: 38)]).first)
         XCTAssertEqual(RecordShelves.picture(guess), .outline(.perch))
@@ -589,9 +589,28 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(ShoalMath.scale(longest: 20), 3, "ein kleiner Fisch wird nicht aufgeblasen")
         XCTAssertEqual(ShoalMath.most, 12)
         let wide: [CGFloat] = [90, 80, 60, 50, 40, 40, 30]
-        let tight = ShoalMath.starts(wide, room: 313)
-        XCTAssertEqual(tight[6] + 30, 313, accuracy: 0.001, "der letzte endet am Rand")
-        XCTAssertEqual(tight, tight.sorted())
+        let rows = ShoalMath.rows(wide, room: 313)
+        XCTAssertEqual(rows, [0..<4, 4..<7])
+        for row in rows {
+            let widths = Array(wide[row])
+            let starts = ShoalMath.starts(widths, room: 313)
+            for index in 1..<widths.count {
+                XCTAssertGreaterThanOrEqual(starts[index], starts[index - 1] + widths[index - 1] + ShoalMath.gap - 0.001, "keiner überdeckt den anderen")
+            }
+            XCTAssertLessThanOrEqual((starts.last ?? 0) + (widths.last ?? 0), 313.001, "keiner ragt über den Rand")
+        }
+        XCTAssertEqual(ShoalMath.rows([400, 20], room: 313), [0..<1, 1..<2])
+        XCTAssertTrue(ShoalMath.rows([], room: 313).isEmpty)
+        // Wenige hängen groß in einer Reihe, zwölf in zwei, alle im selben Maßstab.
+        let few = ShoalMath.plan([78, 31], ratios: [0.29, 0.49], room: 313)
+        XCTAssertEqual(few.rows, [0..<2])
+        XCTAssertEqual(few.scale, ShoalMath.scale(longest: 78))
+        let cms: [Double] = [74, 71, 63, 58, 52, 48, 34, 34, 30, 27, 22]
+        let ratios: [CGFloat] = [0.29, 0.51, 0.29, 0.33, 0.35, 0.61, 0.49, 0.35, 0.49, 0.4, 0.4]
+        let many = ShoalMath.plan(cms, ratios: ratios, room: 313)
+        XCTAssertEqual(many.rows.count, 2)
+        XCTAssertEqual(many.rows.last?.upperBound, cms.count, "keiner fehlt")
+        XCTAssertLessThan(many.scale, ShoalMath.scale(longest: 74))
         let loose = ShoalMath.starts([60, 50], room: 313)
         XCTAssertEqual(loose, [0, 74], "Platz genug: Sie stehen nebeneinander mit 14 Punkten Luft")
         XCTAssertEqual(ShoalMath.starts([60], room: 313), [0])
@@ -659,6 +678,20 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(marks[0].to.x, 30, accuracy: 0.001)
         XCTAssertEqual(abs(marks[1].to.y - marks[1].from.y), 80, accuracy: 0.001)
         XCTAssertEqual(marks[1].to.x, 270, accuracy: 0.001)
+        XCTAssertEqual(PhotoFrame.reach(low, in: rect), 240 * PhotoFrame.share, accuracy: 0.001)
+    }
+
+    /// Die Striche enden vor den Zahlen des Maßbands: „52“ und „23“ auf den Beispielfotos bleiben lesbar.
+    func testMarksEndBeforeTheNumbersOnTheTape() throws {
+        // Lage der Ziffern auf den Bildern (1536 × 1024): Kante, die dem Fisch am nächsten ist.
+        let numbers: [String: CGFloat] = ["demo-forelle": 382, "demo-forelle-klein": 665, "demo-barsch": 730]
+        let frame = CGRect(x: 0, y: 0, width: 1536, height: 1024)
+        for (name, edge) in numbers {
+            let ends = try XCTUnwrap(DemoPhoto.ends[name])
+            let line = CGFloat(ends.mouthY) * 1024
+            XCTAssertLessThan(PhotoFrame.reach(ends, in: frame), abs(edge - line) - 5, name)
+            XCTAssertGreaterThan(PhotoFrame.reach(ends, in: frame), 100, "\(name): so hoch wie die Schwanzflosse")
+        }
     }
 
     /// Große Schrift: Über der festen Leiste stehen nur ganze Zeilen.

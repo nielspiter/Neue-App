@@ -33,9 +33,9 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - „Am Wasser“: Gewässer und Köder für heute einmal einstellen, jeder Fang übernimmt sie; Saisonziele als Zeitleiste.
 
 - **Motiv „Der Fisch am Lineal“ (`Style/FishPicture.swift`, `FishFigure.swift`, `Views/MeasureTape.swift`):**
-  Alle elf Zeichnungen stammen aus einer Quelle (`marke/fische/arten.py`, `natur.py`), ihr Verhältnis Höhe zu Länge ist dort fest.
+  Alle elf Artbilder (im Text „Zeichnung“) sind naturgetreu und mit KI erzeugt (Dezember 2026), von Maulspitze bis Schwanzende beschnitten; ihr Verhältnis Höhe zu Länge steht in `FishFigure.ratio`.
   Am Lineal ist immer die Zeichnung der Art zu sehen, maßstäblich; Geschätztes in den Rekorden und der erste Fisch auf leeren Seiten sind ein grauer Schatten. Das eigene Foto bleibt ein
-  rechteckiges Foto: groß im Detail, auf dem Blatt zur Art und beim Teilen, über die volle Breite auf der Fangkarte und bei den Gewässern, klein (46 bis 72 pt) auf Heute, in den Rekorden und
+  rechteckiges Foto: groß im Detail, auf dem Blatt zur Art und beim Teilen, über die volle Breite auf der Fangkarte und bei den Gewässern, klein (60 pt) auf Heute und
   in Listen; einfarbiger leerer Rand fällt im kleinen Bild weg (`PhotoTrim`). Fänge ohne Foto zeigen die Zeichnung, im Fangbuch jede Zeile, dort mit der Länge als maßstäblicher Linie. Ausgeschnitten wird nichts mehr; früher gespeicherte Ausschnitte bleiben erhalten, werden aber nicht gezeigt. Beißzeit: je Art eine Zeile über den Tag, ein Punkt je Fang genau auf seiner Uhrzeit (`BiteLanes`, `SunTimes.swift`).
 - **Herkunft der Länge (`LengthLabel` in `Models.swift`):** überall gleich. Selbst gemessen ist eine Zahl und kann Rekord sein, aus dem Foto
   geschätzt ist eine Spanne und nie ein Rekord.
