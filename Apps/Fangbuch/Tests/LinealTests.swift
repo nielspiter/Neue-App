@@ -722,6 +722,15 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(FangFold.whole(top: 0, height: 100, fold: .infinity), 100)
     }
 
+    /// Größte Schrift: Das Foto gibt nach, damit Antwort und Quelle ganz über der Leiste stehen.
+    func testPhotoGivesWayToTheAnswer() {
+        XCTAssertEqual(FangFold.photo(usual: 230, least: 110, below: 300, fold: 600), 230)
+        XCTAssertEqual(FangFold.photo(usual: 230, least: 110, below: 420, fold: 600), 180)
+        XCTAssertEqual(FangFold.photo(usual: 230, least: 110, below: 560, fold: 600), 110)
+        XCTAssertEqual(FangFold.photo(usual: 230, least: 110, below: 0, fold: 600), 230, "vor der ersten Messung")
+        XCTAssertEqual(FangFold.photo(usual: 230, least: 110, below: 420, fold: .infinity), 230)
+    }
+
     /// Die Linie „Jetzt“ lässt die Zeile eines fast gleichzeitigen Fangs frei.
     func testNowLineLeavesRoomForDots() {
         XCTAssertEqual(BiteLanes.pieces(from: 0, to: 100, around: [], free: 10), [0...100])

@@ -198,6 +198,27 @@ struct MeasuredPhoto: View {
     }
 }
 
+/// Das Foto bei großer Schrift: so hoch wie üblich, aber niedriger, wenn die Worte darunter (`below`) sonst nicht ganz über der festen
+/// Leiste stünden. Liegen Maul und Schwanzende dann nicht mehr beide im Bild, fallen die Striche weg.
+struct FoldPhoto: View {
+    @Environment(\.fangFold) private var fold
+    let image: UIImage
+    let ends: FishEnds?
+    let usual: CGFloat
+    let least: CGFloat
+    let below: CGFloat
+    var minimum: PhotoMinimum? = nil
+    var span: ClosedRange<CGFloat>? = nil
+
+    var body: some View {
+        let height = FangFold.photo(usual: usual, least: least, below: below, fold: fold)
+        let box = CGSize(width: UIScreen.main.bounds.width, height: height)
+        let isWhole = ends.map { PhotoFrame.shows($0, image: image.size, box: box) } ?? false
+        let keepsEnds = height >= usual || isWhole
+        MeasuredPhoto(image: image, ends: keepsEnds ? ends : nil, height: height, minimum: minimum, span: span)
+    }
+}
+
 /// Die beiden Striche. Weiß mit dunklem Rand, damit sie auf Gras, Matte und Kies zu sehen sind.
 struct EndMarks: View {
     let ends: FishEnds

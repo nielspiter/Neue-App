@@ -322,7 +322,7 @@ struct VerdictBlock: View {
             line(under, 13)
         }
         // Bei großer Schrift wie die Zeile darüber.
-        line(text.source, 13)
+        sourceLine(13)
         if let caveat = text.caveat { line(caveat, 15, weight: .semibold) }
         if text.explains, !text.detail.isEmpty { line(text.detail, 15) }
     }
@@ -438,21 +438,27 @@ struct VerdictBlock: View {
 
     private func sourceAndLink(_ size: CGFloat) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            line(text.source, size).lineLimit(1)
+            sourceLine(size).lineLimit(1)
             Spacer(minLength: 0)
             link.lineLimit(1)
         }
     }
 
     /// Der Vorbehalt ist kein leiser Hinweis: Schriftfarbe und Textgröße.
-    private var source: some View { line(text.source, 15) }
+    private var source: some View { sourceLine(15) }
+
+    /// Woher die Auskunft kommt, wird nie ausgeblendet, auch nicht über einer festen Leiste.
+    private func sourceLine(_ size: CGFloat) -> some View { words(text.source, size, FangStyle.ink, .regular) }
 
     private func line(_ words: String, _ size: CGFloat, _ color: Color = FangStyle.ink, weight: Font.Weight = .regular) -> some View {
+        self.words(words, size, color, weight).wholeLines(size)
+    }
+
+    private func words(_ words: String, _ size: CGFloat, _ color: Color, _ weight: Font.Weight) -> some View {
         Text(words)
             .font(FangStyle.font(size, weight))
             .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
-            .wholeLines(size)
     }
 
     private var link: some View {

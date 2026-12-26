@@ -46,6 +46,8 @@ struct CatchResultView: View {
     /// Blatt zur Art offen: Foto, Bestätigen, Merkmale, Verwechslung, Umgang.
     @State private var checksSpecies = false
     @State private var editingEntry = false
+    /// Große Schrift: Höhe von Zahl und Antwort unter dem Foto.
+    @State private var answerHeight: CGFloat = 0
     @State private var showsRule = false
     @State private var shareCard: Image?
     /// Zeitpunkt des Fangs: bleibt stehen, auch wenn die Karte über Mitternacht offen ist.
@@ -178,9 +180,11 @@ struct CatchResultView: View {
     @ViewBuilder private var picture: some View {
         if let ends = measuredEnds {
             if large {
-                MeasuredPhoto(image: image, ends: ends, height: heroHeight, minimum: PhotoMinimum(info: lengthInfo, minSize: minSize),
-                              span: PhotoFrame.spanShares(lengthInfo))
+                FoldPhoto(image: image, ends: ends, usual: heroHeight, least: 110, below: answerHeight,
+                          minimum: PhotoMinimum(info: lengthInfo, minSize: minSize), span: PhotoFrame.spanShares(lengthInfo))
             }
+        } else if large {
+            FoldPhoto(image: image, ends: analysis.ends, usual: photoHeight, least: 72, below: answerHeight)
         } else {
             MeasuredPhoto(image: image, ends: analysis.ends, height: photoHeight)
         }
@@ -276,17 +280,13 @@ struct CatchResultView: View {
 
     /// Große Schrift: Foto, Messung und Antwort stehen im ersten Bild, der Rest folgt beim Rollen.
     @ViewBuilder private var largeTop: some View {
-        if measuredEnds != nil {
-            BigNumber(number: LengthLabel(lengthInfo).number, unit: T("table.cm"), size: lengthInfo.span == nil ? 72 : 52)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(HangingFish.spoken(lengthInfo, minSize: minSize))
-                .padding(.horizontal, FangStyle.gutter)
-                .padding(.top, 6)
-        } else if lengthInfo.best != nil {
-            HangingHero(picture: figure, info: lengthInfo, minSize: minSize, height: 250, numberSize: lengthInfo.span == nil ? 60 : 44)
+        VStack(alignment: .leading, spacing: 0) {
+            largeNumber
+            // Knapp, damit „Selbst gemessen“ noch ganz über der festen Leiste steht; halbe Zeilen blendet sie aus. Bis hierher, samt der
+            // Quelle, steht alles im ersten Bild: Reicht der Platz nicht, gibt das Foto nach (`FoldPhoto`).
+            answer().padding(.top, 6).padding(.bottom, 4)
         }
-        // Knapp, damit „Selbst gemessen“ noch ganz über der festen Leiste steht; halbe Zeilen blendet sie aus.
-        answer().padding(.top, 6).padding(.bottom, 4)
+        .readsHeight($answerHeight)
         VStack(alignment: .leading, spacing: 0) {
             if lengthInfo.best == nil { noLength } else {
                 quiet(LengthLabel(lengthInfo).word, 15)
@@ -298,6 +298,18 @@ struct CatchResultView: View {
         }
         .padding(.horizontal, FangStyle.gutter)
         .padding(.bottom, 10)
+    }
+
+    @ViewBuilder private var largeNumber: some View {
+        if measuredEnds != nil {
+            BigNumber(number: LengthLabel(lengthInfo).number, unit: T("table.cm"), size: lengthInfo.span == nil ? 72 : 52)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(HangingFish.spoken(lengthInfo, minSize: minSize))
+                .padding(.horizontal, FangStyle.gutter)
+                .padding(.top, 6)
+        } else if lengthInfo.best != nil {
+            HangingHero(picture: figure, info: lengthInfo, minSize: minSize, height: 250, numberSize: lengthInfo.span == nil ? 60 : 44)
+        }
     }
 
     /// `inset`: Platz, den die erste Zeile rechts für das Kreuz lässt.

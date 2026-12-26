@@ -506,6 +506,12 @@ enum FangFold {
     static func whole(top: CGFloat, height: CGFloat, fold: CGFloat) -> CGFloat {
         fold - top + 0.5 < height ? 0 : height
     }
+
+    /// Höhe eines Fotos, unter dem Worte der Höhe `below` noch ganz über `fold` stehen sollen: Es gibt nach, aber nur bis `least`.
+    static func photo(usual: CGFloat, least: CGFloat, below: CGFloat, fold: CGFloat) -> CGFloat {
+        guard fold.isFinite, below > 0 else { return usual }
+        return min(usual, max((fold - below).rounded(.down), least))
+    }
 }
 
 private struct FangFoldKey: EnvironmentKey {
