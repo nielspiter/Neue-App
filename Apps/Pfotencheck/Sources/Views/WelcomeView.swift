@@ -91,7 +91,7 @@ struct WelcomePicture: View {
         let ring: CGPoint = stage.place(look.anchors.points["paw.left"] ?? PhotoPoint(x: 0.73, y: 0.61))
         return ZStack(alignment: .topLeading) {
             PetPhoto(look: look, stage: stage)
-            SpotRing(color: Urgency.soon.color, diameter: stage.frame.width * 0.21, width: 5).position(ring)
+            SpotRing(color: Urgency.soon.color, diameter: stage.frame.width * 0.25, width: 5).position(ring)
         }
     }
 }

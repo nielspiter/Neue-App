@@ -55,7 +55,7 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Button { sheet = .addPet } label: {
-                    ExamplePet().frame(height: isLarge ? 249 : 300).background(StageBackdrop()).clipped()
+                    ExamplePet().frame(height: isLarge ? 249 : 400).background(StageBackdrop()).clipped()
                 }
                 .buttonStyle(.plain)
                 .accessibilityHidden(true)
@@ -488,18 +488,17 @@ struct HomeView: View {
     }
 }
 
-/// Leere Seite: ein kleines, beschriftetes Beispiel. Groß steht hier erst das eigene Tier; die Ringe sind die Stellen zum Antippen.
+/// Leere Seite: ein beschriftetes Beispiel, so groß wie später das eigene Tier. Die Ringe sind die Stellen zum Antippen.
 private struct ExamplePet: View {
     @State private var look = DemoPet.dogLook()
 
     var body: some View {
         GeometryReader { geo in
             if let look {
-                let box = CGRect(x: 24, y: 20, width: geo.size.width - 48, height: geo.size.height - 32)
-                let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
+                let stage = PhotoStage.head(look.anchors, isCutout: look.isCutout, in: geo.size)
                 ZStack(alignment: .topLeading) {
                     PetPhoto(look: look, stage: stage)
-                    AnchorDots(anchors: look.anchors, stage: stage, isSparse: true)
+                    AnchorDots(anchors: look.anchors, stage: stage)
                     Text(T("welcome.example")).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.ink)
                         .padding(.leading, 24)
                         .padding(.top, 16)

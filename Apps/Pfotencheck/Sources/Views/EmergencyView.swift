@@ -53,11 +53,8 @@ struct EmergencyView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 signsTitle
                                 SignMap(look: map.look, signs: SignMap.signs(map.look.anchors, shown)).frame(height: 380)
-                                    .background {
-                                        StageBackdrop()
-                                            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                                            .padding(.horizontal, -12)
-                                    }
+                                    .padding(.horizontal, 8)
+                                    .background { StageBackdrop().clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)) }
                                 if map.isExample {
                                     Text(T("welcome.example")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
                                         .frame(maxWidth: .infinity)

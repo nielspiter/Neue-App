@@ -207,10 +207,10 @@ struct SpotRing: View {
 struct SpotDot: View {
     var body: some View {
         ZStack {
-            Circle().strokeBorder(Palette.rim, lineWidth: 4.5)
-            Circle().strokeBorder(Palette.muted, lineWidth: 1.5).padding(1.5)
+            Circle().strokeBorder(Palette.rim, lineWidth: 4)
+            Circle().strokeBorder(Palette.muted, lineWidth: 1.3).padding(1.35)
         }
-        .frame(width: 20, height: 20)
+        .frame(width: 17, height: 17)
         .accessibilityHidden(true)
     }
 }
