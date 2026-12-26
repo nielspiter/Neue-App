@@ -120,7 +120,11 @@ struct GarageView: View {
             if let inspection {
                 issues(inspection)
                 verdict(inspection, car).padding(.top, 8)
-                sums(CarSums(inspection, car), isSample: inspection.hasSample)
+                if inspection.isComplete {
+                    sums(CarSums(inspection, car), isSample: inspection.hasSample)
+                } else {
+                    progress(inspection, CarSums(inspection, car))
+                }
             }
             mainButton(car, inspection)
                 .padding(.top, 14)
@@ -211,6 +215,25 @@ struct GarageView: View {
         }
     }
 
+    /// Angefangener Rundgang: Groß steht, wie weit er ist. Der Betrag ist noch vorläufig und bleibt klein.
+    private func progress(_ inspection: Inspection, _ sums: CarSums) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("walk.done", inspection.doneCount))
+                .lupeSize(46, .regular).tracking(-1.4)
+                .foregroundStyle(Lupe.fg)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            if sums.hasRange {
+                Text(soFar(sums, inspection.hasSample)).font(.body.monospacedDigit()).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let asking = sums.askingText { askingLine(asking).padding(.top, 4) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func soFar(_ sums: CarSums, _ isSample: Bool) -> String { T(isSample ? "garage.soFar.sample" : "garage.soFar", sums.rangeText) }
+
     private func askingLine(_ price: String) -> some View {
         HStack(spacing: 5) {
             Text(T("reports.row.price")).lupe(.body).foregroundStyle(Lupe.mute)
@@ -226,7 +249,10 @@ struct GarageView: View {
         if let inspection {
             let sums = CarSums(inspection, car)
             verdict(inspection, car).padding(.top, 6)
-            if sums.hasRange {
+            if !inspection.isComplete {
+                AmountBlock(text: T("walk.done", inspection.doneCount), caption: sums.hasRange ? soFar(sums, inspection.hasSample) : nil)
+                    .padding(.top, 14)
+            } else if sums.hasRange {
                 AmountBlock(text: sums.rangeText, caption: rangeCaption(inspection.hasSample)).padding(.top, 14)
             }
             if let asking = sums.askingText {
@@ -281,7 +307,7 @@ struct GarageView: View {
     private func mainTitle(_ inspection: Inspection?) -> String {
         guard let inspection else { return T("garage.startWalk") }
         if inspection.isComplete { return T(isLarge ? "garage.report.short" : "garage.report") }
-        return T("garage.continue", inspection.doneCount)
+        return T("garage.continue")
     }
 
     private func links(_ car: Car, _ inspection: Inspection?) -> some View {

@@ -25,7 +25,9 @@
 "garage.label.count" = "Garaż · %ld z %ld";
 "garage.vin" = "Sprawdź numer VIN";
 "garage.edit" = "Edytuj dane auta";
-"garage.continue" = "Kontynuuj obchód · %ld/12";
+"garage.continue" = "Kontynuuj obchód";
+"garage.soFar" = "Dotychczas: pole do negocjacji %@, szacunkowo";
+"garage.soFar.sample" = "Przykład, dotychczas: pole do negocjacji %@, szacunkowo";
 "garage.noWalk.text" = "12 punktów, około 10 minut. Można pominąć w każdej chwili.";
 "garage.startWalk" = "Rozpocznij obchód";
 "garage.empty.title" = "Jakie auto oglądasz?";

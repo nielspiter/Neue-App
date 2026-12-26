@@ -68,14 +68,14 @@ struct WelcomeView: View {
 /// Angeschnittenes Auto mit dem Riss im Stoßfänger als großem Foto und ihrem Betrag. Die Maße gelten für 450 pt Höhe und schrumpfen mit.
 private struct WelcomeScene: View {
     private static let car: CGFloat = 640
-    private static let lens: CGFloat = 206
+    private static let lens: CGFloat = 196
 
     var body: some View {
         GeometryReader { proxy in
             let k: CGFloat = min(1, proxy.size.height / 450)
             let height: CGFloat = Self.car * k
             let center = CGPoint(x: 95 * k, y: 16 * k + height / 2)
-            let focus = CGPoint(x: min(proxy.size.width - 22 - Self.lens * k / 2, 264 * k + (1 - k) * 80), y: 259 * k)
+            let focus = CGPoint(x: min(proxy.size.width - 22 - Self.lens * k / 2, 264 * k + (1 - k) * 80), y: 264 * k)
             let sample = DemoData.Sample.golfCrack
             let finding = sample.finding
             let map = FindingPlaces.map([finding], form: .compact)[finding.id] ?? sample.station.mapPoint

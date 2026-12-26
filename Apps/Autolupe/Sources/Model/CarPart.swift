@@ -72,9 +72,10 @@ enum CarPart: String, CaseIterable, Sendable {
     }
 
     /// Ohne Seite nur Bauteile, die über die ganze Breite reichen; sonst `nil`, denn geraten wird nicht.
-    func stretch(_ side: CarSide?, form: CarForm) -> Stretch? {
+    /// `atCorner`: Fotos vom Kotflügel aus zeigen vom Stoßfänger die Ecke zwischen Scheinwerfer und Rad, nicht die Front.
+    func stretch(_ side: CarSide?, form: CarForm, atCorner: Bool = false) -> Stretch? {
         guard let side else { return middle(form) }
-        let onRight = right(form)
+        let onRight = self == .frontBumper && atCorner ? Stretch(92, 20.5, 95, 34.5) : right(form)
         return side == .right ? onRight : onRight.mirrored
     }
 
@@ -138,7 +139,7 @@ enum FindingPlaces {
         for finding in findings {
             // Die Station kennt ihre Seite sicherer als das Foto.
             let side = finding.station.side ?? finding.side.flatMap(CarSide.init(rawValue:))
-            guard let stretch = CarPart.of(finding)?.stretch(side, form: form) else {
+            guard let stretch = CarPart.of(finding)?.stretch(side, form: form, atCorner: finding.station.guide == .corner) else {
                 loose.append(finding)
                 continue
             }

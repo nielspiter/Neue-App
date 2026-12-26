@@ -25,7 +25,9 @@
 "garage.label.count" = "Garage · %ld von %ld";
 "garage.vin" = "Fahrgestell\U00ADnummer prüfen";
 "garage.edit" = "Angaben zum Auto ändern";
-"garage.continue" = "Rundgang fortsetzen · %ld/12";
+"garage.continue" = "Rundgang fortsetzen";
+"garage.soFar" = "Bisher: Spielraum %@, geschätzt";
+"garage.soFar.sample" = "Beispiel, bisher: Spielraum %@, geschätzt";
 "garage.noWalk.text" = "12 Stationen, etwa 10 Minuten. Überspringen geht jederzeit.";
 "garage.startWalk" = "Rundgang starten";
 "garage.empty.title" = "Welches Auto siehst du dir an?";

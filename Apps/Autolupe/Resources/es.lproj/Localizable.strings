@@ -25,7 +25,9 @@
 "garage.label.count" = "Garaje · %ld de %ld";
 "garage.vin" = "Comprobar el bastidor";
 "garage.edit" = "Editar datos del coche";
-"garage.continue" = "Seguir la vuelta · %ld/12";
+"garage.continue" = "Seguir la vuelta";
+"garage.soFar" = "Hasta ahora: margen de %@, estimado";
+"garage.soFar.sample" = "Ejemplo, hasta ahora: margen de %@, estimado";
 "garage.noWalk.text" = "12 puntos, unos 10 minutos. Puedes saltar cuando quieras.";
 "garage.startWalk" = "Iniciar la vuelta";
 "garage.empty.title" = "¿Qué coche vas a ver?";

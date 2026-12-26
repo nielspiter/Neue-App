@@ -41,6 +41,7 @@ struct CarPicture: View {
             context.fill(path, with: .color(fill))
             context.stroke(path, with: ink, style: style)
         }
+        area(car.wheels, colors.tyre, fineStyle)
         area(car.mirrors, colors.body, outlineStyle)
         area(car.body, colors.body, outlineStyle)
         if showsDetails { context.stroke(car.seams, with: .color(colors.ink.opacity(0.5)), style: fineStyle) }
@@ -65,6 +66,7 @@ struct CarColors {
     let glass: Color
     let lamp: Color
     let taillight: Color
+    let tyre: Color
 
     init(paint: CarPaint?, isDark: Bool) {
         let inkHex: UInt32 = isDark ? 0xDFE7EA : 0x25323A
@@ -76,6 +78,7 @@ struct CarColors {
         glass = LupeHex(isDark ? 0x0F171A : 0x5C6E79).color
         lamp = LupeHex(isDark ? 0xC9D5DA : 0xFFFFFF).color
         taillight = LupeHex(Self.mix(bodyHex, inkHex, 0.45)).color
+        tyre = LupeHex(isDark ? 0x1A2226 : 0x39444B).color
     }
 
     /// Satter Lack der Zeichnung. Schwarz bleibt heller als die Umrisse, damit Türen und Kanten zu sehen sind.
@@ -146,6 +149,14 @@ enum LensLayout {
     }
 
     static let perSide = 2
+    /// Luft über (oder unter) dem Auto, damit ein Foto über seiner Fundstelle Platz hat.
+    static let space: CGFloat = 24
+    private static let heights: ClosedRange<CGFloat> = 324...374
+    /// Was die Garage sonst zeigt, von der Autowahl bis zur ersten Zeile unter dem Knopf.
+    private static let rest: CGFloat = 372
+
+    /// Höhe samt Luft: Auf kleinen Bildschirmen wird das Auto kleiner, damit die Zeile unter dem Knopf nicht angeschnitten ist.
+    static func height(screen: CGFloat) -> CGFloat { min(max(screen - rest, heights.lowerBound), heights.upperBound) }
 
     /// Liegen die Funde eher vorn, ist oben Luft, sonst unten.
     static func carTop(_ spots: [CGPoint], space: CGFloat) -> CGFloat {
@@ -229,6 +240,8 @@ enum LensLayout {
         for spot in spots {
             let gap: CGFloat = hypot(center.x - spot.x, center.y - spot.y)
             cost += max(0, lens / 2 + 15 - gap) * 8
+            // Möglichst mehr Luft: So bleibt auch das Blech um die Stelle zu sehen.
+            cost += max(0, lens / 2 + 45 - gap) * 2
         }
         return cost
     }
@@ -317,22 +330,18 @@ struct FindingsCar: View {
     let items: [LensItem]
     let onTap: (UUID) -> Void
 
-    private static let car: CGFloat = 350
-    /// Luft über (oder unter) dem Auto, damit ein Foto über seiner Fundstelle Platz hat.
-    private static let space: CGFloat = 48
     /// Schild unter dem Foto samt Rand des nächsten.
     private static let below: CGFloat = 23
-    private var height: CGFloat { Self.car + Self.space }
     /// Ein einzelner Fund bekommt das größte Foto.
     private var lens: CGFloat { items.count == 1 ? 128 : 104 }
-    private var carTop: CGFloat { LensLayout.carTop(items.map(\.map), space: Self.space) }
+    private var carTop: CGFloat { LensLayout.carTop(items.map(\.map), space: LensLayout.space) }
 
     var body: some View {
         VStack(spacing: 6) {
             GeometryReader { proxy in
-                picture(CGSize(width: proxy.size.width, height: height))
+                picture(proxy.size)
             }
-            .frame(height: height)
+            .containerRelativeFrame(.vertical) { length, _ in LensLayout.height(screen: length) }
             // Die Schrift am Bild bleibt klein; bei großer Schrift zeigt die Garage stattdessen eine Liste.
             .dynamicTypeSize(...DynamicTypeSize.large)
             if hidden > 0 {
@@ -344,11 +353,12 @@ struct FindingsCar: View {
     private var hidden: Int { max(0, items.count - 2 * LensLayout.perSide) }
 
     private func picture(_ area: CGSize) -> some View {
+        let car: CGFloat = max(1, area.height - LensLayout.space)
         let slots = LensLayout.slots(items.map { (id: $0.id, map: $0.map) }, area: area, lens: lens, below: Self.below,
-                                     edge: Lupe.margin + 6, car: Self.car, carTop: carTop)
+                                     edge: Lupe.margin + 6, car: car, carTop: carTop)
         return ZStack(alignment: .topLeading) {
-            CarPicture(paint: paint, form: form, height: Self.car)
-                .position(x: area.width / 2, y: carTop + Self.car / 2)
+            CarPicture(paint: paint, form: form, height: car)
+                .position(x: area.width / 2, y: carTop + car / 2)
             // Erst alle Linien, dann alle Fotos: So läuft keine Linie über ein Foto.
             ForEach(slots, id: \.id) { slot in
                 Pointer(from: slot.center, to: slot.target, radius: lens / 2 + 6)

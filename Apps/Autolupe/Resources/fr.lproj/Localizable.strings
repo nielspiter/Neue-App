@@ -25,7 +25,9 @@
 "garage.label.count" = "Garage · %ld sur %ld";
 "garage.vin" = "Vérifier le numéro de châssis";
 "garage.edit" = "Modifier les infos de la voiture";
-"garage.continue" = "Reprendre le tour · %ld/12";
+"garage.continue" = "Reprendre le tour";
+"garage.soFar" = "Jusqu'ici : marge de %@, estimée";
+"garage.soFar.sample" = "Exemple, jusqu'ici : marge de %@, estimée";
 "garage.noWalk.text" = "12 postes, environ 10 minutes. Vous pouvez passer à tout moment.";
 "garage.startWalk" = "Démarrer le tour";
 "garage.empty.title" = "Quelle voiture allez-vous voir ?";

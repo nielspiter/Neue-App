@@ -117,7 +117,7 @@ struct StationPicture: View {
         case .shine: return Color.white.opacity(0.5)
         case .lamp, .paper: return colors.lamp
         case .tail: return colors.taillight
-        case .tyre: return LupeHex(isDark ? 0x1A2226 : 0x39444B).color
+        case .tyre: return colors.tyre
         case .groove: return LupeHex(isDark ? 0x74828A : 0x9AA7AE).color
         case .rim: return LupeHex(isDark ? 0x9DAAB0 : 0xDDE4E7).color
         case .dark: return LupeHex(isDark ? 0x080D0F : 0x2B363D).color

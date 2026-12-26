@@ -47,7 +47,7 @@ struct TitleText: View {
 /// Große Spanne „450–850 €“ mit einer ruhigen Zeile darunter.
 struct AmountBlock: View {
     let text: String
-    let caption: String
+    let caption: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -57,8 +57,10 @@ struct AmountBlock: View {
                 .foregroundStyle(Lupe.fg)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-            Text(caption).font(.body).foregroundStyle(Lupe.mute)
-                .fixedSize(horizontal: false, vertical: true)
+            if let caption {
+                Text(caption).font(.body).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -302,6 +304,26 @@ enum SpotCrop {
     }
 }
 
+extension SpotCrop {
+    /// Linke obere Ecke eines Schilds neben dem Ring. Zuerst zum näheren Bildrand hin, denn ein Schaden läuft eher zur Mitte; dann
+    /// gegenüber, darunter, darüber. Das Schild liegt auf keinem Ring; nur wenn nirgends Platz ist, bleibt es unten im Bild.
+    static func tagOrigin(ring center: CGPoint, others: [CGPoint], diameter: CGFloat, tag: CGSize, box: CGSize) -> CGPoint {
+        let gap: CGFloat = diameter / 2 + 6
+        let left = CGPoint(x: center.x - gap - tag.width, y: center.y - tag.height / 2)
+        let right = CGPoint(x: center.x + gap, y: center.y - tag.height / 2)
+        let below = CGPoint(x: center.x - tag.width / 2, y: center.y + gap)
+        let above = CGPoint(x: center.x - tag.width / 2, y: center.y - gap - tag.height)
+        let sides: [CGPoint] = center.x <= box.width / 2 ? [left, right] : [right, left]
+        let inside = CGRect(origin: .zero, size: box).insetBy(dx: 4, dy: 4)
+        let rings: [CGRect] = others.map { CGRect(x: $0.x - diameter / 2, y: $0.y - diameter / 2, width: diameter, height: diameter) }
+        for origin in sides + [below, above] {
+            let rect = CGRect(origin: origin, size: tag)
+            if inside.contains(rect), !rings.contains(where: { $0.intersects(rect) }) { return origin }
+        }
+        return CGPoint(x: min(max(below.x, 4), max(4, box.width - tag.width - 4)), y: max(4, box.height - tag.height - 4))
+    }
+}
+
 /// Foto über die volle Breite. Alle Funde darauf sind eingekreist: der gewählte dick und rot, die anderen dünn und weiß.
 struct SpotPhoto: View {
     struct Mark: Identifiable {
@@ -338,7 +360,16 @@ struct SpotPhoto: View {
                 // Der gewählte Fund zuletzt, damit sein Ring oben liegt.
                 ForEach(marks.filter { $0.id != selected } + marks.filter { $0.id == selected }) { mark in
                     ring(mark)
-                        .position(SpotCrop.ringCenter(imageRect: rect, box: proxy.size, spot: mark.spot, ring: Self.ring))
+                        .position(center(mark, rect, proxy.size))
+                }
+                // Bei sehr großer Schrift hätte das Schild neben Ring und Schaden keinen Platz; der Betrag steht gleich unter dem Foto.
+                if !typeSize.isAccessibilitySize {
+                    ForEach(marks) { mark in
+                        if let price = mark.price {
+                            priceTag(price, ring: center(mark, rect, proxy.size),
+                                others: marks.filter { $0.id != mark.id }.map { center($0, rect, proxy.size) }, box: proxy.size)
+                        }
+                    }
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
@@ -346,9 +377,23 @@ struct SpotPhoto: View {
         }
     }
 
-    /// Liegt der nächste Fund gleich darunter, steht das Schild oben, sonst deckte es dessen Ring zu.
-    private func tagAbove(_ mark: Mark) -> Bool {
-        marks.contains { $0.id != mark.id && $0.spot.y > mark.spot.y && $0.spot.y - mark.spot.y < 0.35 && abs($0.spot.x - mark.spot.x) < 0.3 }
+    private func center(_ mark: Mark, _ rect: CGRect, _ box: CGSize) -> CGPoint {
+        SpotCrop.ringCenter(imageRect: rect, box: box, spot: mark.spot, ring: Self.ring)
+    }
+
+    /// Betrag neben dem Ring, auf dem Foto immer dunkel auf Weiß. Vorgelesen wird er am Ring.
+    private func priceTag(_ price: String, ring: CGPoint, others: [CGPoint], box: CGSize) -> some View {
+        let diameter = Self.ring
+        return PriceTag(text: price)
+            .environment(\.colorScheme, .light)
+            .alignmentGuide(.leading) { size in
+                -SpotCrop.tagOrigin(ring: ring, others: others, diameter: diameter, tag: CGSize(width: size.width, height: size.height), box: box).x
+            }
+            .alignmentGuide(.top) { size in
+                -SpotCrop.tagOrigin(ring: ring, others: others, diameter: diameter, tag: CGSize(width: size.width, height: size.height), box: box).y
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private func ring(_ mark: Mark) -> some View {
@@ -363,13 +408,6 @@ struct SpotPhoto: View {
                     .padding(isOn ? 2 : 1)
             }
             .frame(width: Self.ring, height: Self.ring)
-            .overlay(alignment: tagAbove(mark) ? .top : .bottom) {
-                // Bei sehr großer Schrift trägt nur der gewählte Fund sein Schild, sonst lägen zwei übereinander.
-                if let price = mark.price, isOn || !typeSize.isAccessibilitySize {
-                    // Auf dem Foto immer dunkel auf Weiß.
-                    PriceTag(text: price).environment(\.colorScheme, .light).offset(y: tagAbove(mark) ? -15 : 15)
-                }
-            }
             .contentShape(Circle())
         }
         .buttonStyle(.plain)

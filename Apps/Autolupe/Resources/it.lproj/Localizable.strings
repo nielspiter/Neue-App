@@ -25,7 +25,9 @@
 "garage.label.count" = "Garage · %ld di %ld";
 "garage.vin" = "Verifica il telaio";
 "garage.edit" = "Modifica i dati dell'auto";
-"garage.continue" = "Riprendi il giro · %ld/12";
+"garage.continue" = "Riprendi il giro";
+"garage.soFar" = "Finora: margine di %@, stimato";
+"garage.soFar.sample" = "Esempio, finora: margine di %@, stimato";
 "garage.noWalk.text" = "12 punti, circa 10 minuti. Puoi saltare quando vuoi.";
 "garage.startWalk" = "Avvia il giro";
 "garage.empty.title" = "Quale auto vai a vedere?";

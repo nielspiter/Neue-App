@@ -25,7 +25,9 @@
 "garage.label.count" = "Garage · %ld of %ld";
 "garage.vin" = "Check the VIN";
 "garage.edit" = "Edit car details";
-"garage.continue" = "Continue walk-round · %ld/12";
+"garage.continue" = "Continue walk-round";
+"garage.soFar" = "So far: room to negotiate %@, estimated";
+"garage.soFar.sample" = "Sample, so far: room to negotiate %@, estimated";
 "garage.noWalk.text" = "12 stations, about 10 minutes. You can skip any time.";
 "garage.startWalk" = "Start walk-round";
 "garage.empty.title" = "Which car are you looking at?";

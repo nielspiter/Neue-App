@@ -25,7 +25,9 @@
 "garage.label.count" = "Garage · %ld van %ld";
 "garage.vin" = "Chassisnummer controleren";
 "garage.edit" = "Autogegevens wijzigen";
-"garage.continue" = "Rondgang verder · %ld/12";
+"garage.continue" = "Rondgang verder";
+"garage.soFar" = "Tot nu toe: ruimte %@, geschat";
+"garage.soFar.sample" = "Voorbeeld, tot nu toe: ruimte %@, geschat";
 "garage.noWalk.text" = "12 punten, ongeveer 10 minuten. Overslaan kan altijd.";
 "garage.startWalk" = "Rondgang starten";
 "garage.empty.title" = "Welke auto ga je bekijken?";

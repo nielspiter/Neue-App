@@ -25,7 +25,9 @@
 "garage.label.count" = "Garagem · %ld de %ld";
 "garage.vin" = "Verificar o chassis";
 "garage.edit" = "Editar dados do carro";
-"garage.continue" = "Continuar a volta · %ld/12";
+"garage.continue" = "Continuar a volta";
+"garage.soFar" = "Até agora: margem de %@, estimada";
+"garage.soFar.sample" = "Exemplo, até agora: margem de %@, estimada";
 "garage.noWalk.text" = "12 pontos, cerca de 10 minutos. Pode saltar a qualquer momento.";
 "garage.startWalk" = "Iniciar a volta";
 "garage.empty.title" = "Que carro vai ver?";

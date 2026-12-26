@@ -359,6 +359,30 @@ final class AutolupeTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Inspection.self, from: data).findings.count, 1)
     }
 
+    /// Das Schild deckt keinen Ring, auch nicht den eigenen, und bleibt im Bild.
+    func testPriceTagNeverCoversARing() {
+        let ring: CGFloat = 112
+        let tag = CGSize(width: 106, height: 30)
+        for width: CGFloat in [375, 390, 393, 440] {
+            let box = CGSize(width: width, height: 420)
+            for pair in [[DemoData.Sample.golfCrack, .golfScuffs], [.octaviaDent, .octaviaScratch], [.astraGlass]] {
+                let spots = pair.map(\.spot)
+                let focus = CGPoint(x: spots.map(\.x).reduce(0, +) / CGFloat(spots.count), y: spots.map(\.y).reduce(0, +) / CGFloat(spots.count))
+                let rect = SpotCrop.imageRect(image: CGSize(width: 1040, height: 780), box: box, spot: focus)
+                let centers = spots.map { SpotCrop.ringCenter(imageRect: rect, box: box, spot: $0, ring: ring) }
+                for index in centers.indices {
+                    let others = centers.indices.filter { $0 != index }.map { centers[$0] }
+                    let place = CGRect(origin: SpotCrop.tagOrigin(ring: centers[index], others: others, diameter: ring, tag: tag, box: box), size: tag)
+                    XCTAssertTrue(CGRect(origin: .zero, size: box).contains(place))
+                    for center in centers {
+                        let circle = CGRect(x: center.x - ring / 2, y: center.y - ring / 2, width: ring, height: ring)
+                        XCTAssertFalse(circle.intersects(place), "\(pair[index]) bei \(width)")
+                    }
+                }
+            }
+        }
+    }
+
     func testRingStaysOnTheSpotInsideTheCrop() {
         let box = CGSize(width: 360, height: 220)
         // Hochkant-Foto: Der Ausschnitt folgt der Stelle, der Ring bleibt ganz sichtbar.
@@ -1315,7 +1339,9 @@ final class AutolupeTests: XCTestCase {
 
     func testPointSitsOnThePartNotOnTheStation() {
         let bumper = place(placed(.fenderFR, part: "front_bumper"))
-        XCTAssertLessThan(bumper.y, 14, "Stoßfänger liegt ganz vorn")
+        XCTAssertGreaterThan(bumper.y, 22, "vom Kotflügel aus: hinter dem Scheinwerfer")
+        XCTAssertLessThan(bumper.y, 33, "und vor dem Rad")
+        XCTAssertLessThan(place(placed(.front, part: "front_bumper", side: "right")).y, 14, "von vorn: Stoßfänger ganz vorn")
         XCTAssertGreaterThan(bumper.x, 70, "die Station kennt die Seite")
         XCTAssertLessThan(place(placed(.fenderFL, part: "front_bumper", side: "right")).x, 30, "die Seite der Station geht vor")
         let screen = place(placed(.front, part: "windscreen", side: "left", kind: "glass"))
@@ -1329,6 +1355,11 @@ final class AutolupeTests: XCTestCase {
                 let onRear = place(placed(.rear, part: "rear_window", side: side), form).applying(scaled)
                 XCTAssertTrue(form.drawing.glass.contains(onRear), "\(form) Heckscheibe")
             }
+            // Die Ecke liegt frei zwischen Scheinwerfer und Rad.
+            let corner = place(placed(.fenderFR, part: "front_bumper"), form).applying(scaled)
+            XCTAssertTrue(form.drawing.body.contains(corner), "\(form) Ecke")
+            XCTAssertFalse(form.drawing.headlights.contains(corner), "\(form) Ecke")
+            XCTAssertFalse(form.drawing.wheels.contains(corner), "\(form) Ecke")
             for part in CarPart.allCases where part != .mirror {
                 for side in ["left", "right"] {
                     let point = place(placed(.tires, part: part.rawValue, side: side), form).applying(scaled)
@@ -1375,13 +1406,13 @@ final class AutolupeTests: XCTestCase {
 
     /// Das Auto ist kleiner als die Fläche: Kein Foto verdeckt eine Fundstelle, kein Foto liegt auf der Linie des anderen.
     func testExampleLensesKeepTheirSpotsVisible() {
-        for width: CGFloat in [375, 393, 440] {
-            let area = CGSize(width: width, height: 398)
+        for (width, screen): (CGFloat, CGFloat) in [(375, 560), (390, 714), (393, 730), (440, 811)] {
+            let area = CGSize(width: width, height: LensLayout.height(screen: screen))
             for example in DemoData.examples(now: fixedNow) {
                 let items = LensItem.items(example.inspection(started: fixedNow), form: example.car.form) { _ in nil }
                 let lens: CGFloat = items.count == 1 ? 128 : 104
-                let slots = LensLayout.slots(items.map { (id: $0.id, map: $0.map) }, area: area, lens: lens, below: 23, edge: 26, car: 350,
-                                             carTop: LensLayout.carTop(items.map(\.map), space: 48))
+                let slots = LensLayout.slots(items.map { (id: $0.id, map: $0.map) }, area: area, lens: lens, below: 23, edge: 26, car: area.height - LensLayout.space,
+                                             carTop: LensLayout.carTop(items.map(\.map), space: LensLayout.space))
                 XCTAssertEqual(slots.count, items.count)
                 for slot in slots {
                     XCTAssertEqual(slot.isLeft, slot.center.x < width / 2)
@@ -1404,7 +1435,9 @@ final class AutolupeTests: XCTestCase {
                 let drawn = layers.filter { $0.role != .floor && $0.role != .shadow }
                 let bounds = drawn.reduce(CGRect.null) { $0.union($1.path.boundingRect) }
                 XCTAssertGreaterThan(bounds.width, 100, "\(guide)")
-                XCTAssertGreaterThan(bounds.height, 70, "\(guide)")
+                // Ein ganzes Auto von der Seite ist rund dreimal so lang wie hoch, ein Kompaktwagen wirkt höher sonst wie ein Geländewagen.
+                XCTAssertGreaterThan(bounds.height, guide == .side ? 55 : 70, "\(guide)")
+                if guide == .side, form != .suv { XCTAssertGreaterThan(bounds.width / bounds.height, 2.6, "\(form)") }
                 XCTAssertTrue(CGRect(x: -10, y: -10, width: 220, height: 220).contains(bounds), "\(guide)")
             }
         }
@@ -1498,7 +1531,7 @@ final class AutolupeTests: XCTestCase {
         let field = CGRect(origin: .zero, size: CarDrawing.size)
         for form in CarForm.allCases {
             let car = form.drawing
-            for part in [car.body, car.mirrors, car.roof, car.glass, car.headlights, car.taillights, car.seams, car.handles, car.shine, car.antenna] {
+            for part in [car.body, car.wheels, car.mirrors, car.roof, car.glass, car.headlights, car.taillights, car.seams, car.handles, car.shine, car.antenna] {
                 XCTAssertFalse(part.isEmpty, form.rawValue)
                 XCTAssertTrue(field.contains(part.boundingRect), form.rawValue)
             }
