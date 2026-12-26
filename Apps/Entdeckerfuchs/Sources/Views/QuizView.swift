@@ -22,7 +22,7 @@ struct QuizView: View {
     var body: some View {
         Group {
             if items.isEmpty {
-                MessagePage(title: T("quiz.empty.title"), message: T("quiz.empty.body"), mood: .calm, top: { PageHeader(onParents: onParents) }, extra: { EmptyView() }, buttons: {
+                DenPage(title: T("quiz.empty.title"), message: T("quiz.empty.body"), mood: .calm, top: { PageHeader(onParents: onParents) }, extra: { EmptyView() }, buttons: {
                     Button(T("home.go"), action: onDiscover).buttonStyle(FoxButtonStyle())
                 })
             } else if index < items.count {
@@ -202,7 +202,7 @@ struct QuizView: View {
     }
 
     private var finished: some View {
-        MessagePage(title: T("quiz.done", stars, items.count), pose: .leap, top: { PageHeader(onParents: onParents) }, extra: {
+        DenPage(title: T("quiz.done", stars, items.count), pose: .leap, top: { PageHeader(onParents: onParents) }, extra: {
             HStack(spacing: 8) {
                 ForEach(items.indices, id: \.self) { step in
                     Image(systemName: "star.fill")

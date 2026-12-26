@@ -480,7 +480,7 @@ final class EntdeckerfuchsTests: XCTestCase {
         XCTAssertFalse(again.analysis?.explanation.isEmpty ?? true)
     }
 
-    /// Jedes Thema hat genau eine Kammer; volle stehen oben, der Fuchs schläft in der ersten leeren.
+    /// Jedes Thema hat genau eine Kammer; volle stehen oben. Der Fuchs hat eine eigene Kammer und belegt kein Thema.
     func testRoomsShowEveryThemeOnce() {
         let counts: [FindCategory: Int] = [.animals: 3, .plants: 1, .tech: 5, .toys: 2]
         for single in [false, true] {
@@ -489,13 +489,13 @@ final class EntdeckerfuchsTests: XCTestCase {
             XCTAssertEqual(themes.count, FindCategory.allCases.count)
             XCTAssertEqual(Set(themes), Set(FindCategory.allCases))
             XCTAssertEqual(Array(themes.prefix(4)), [.animals, .tech, .plants, .toys])
-            XCTAssertEqual(plan.foxRoom, .vehicles)
+            XCTAssertEqual(plan.foxRow, 1, "Unter der vollsten Kammer")
             XCTAssertTrue(plan.rows.allSatisfy { $0.themes.count <= (single ? 1 : 2) })
             XCTAssertTrue(plan.rows[0].isWide)
         }
-        XCTAssertEqual(RoomPlan.make(counts: [:]).foxRoom, .animals)
+        XCTAssertEqual(RoomPlan.make(counts: [:]).foxRow, 0, "Im leeren Bau ganz oben")
         let full = Dictionary(uniqueKeysWithValues: FindCategory.allCases.map { ($0, 1) })
-        XCTAssertNil(RoomPlan.make(counts: full).foxRoom)
+        XCTAssertEqual(RoomPlan.make(counts: full).foxRow, 1, "Auch im vollen Bau hat er seinen Platz")
     }
 
     /// Falsche Antworten kommen zuerst aus derselben Gruppe: Neben dem Hasen steht der Igel, nicht der Stuhl.

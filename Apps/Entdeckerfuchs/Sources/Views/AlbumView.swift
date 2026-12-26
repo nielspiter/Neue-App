@@ -4,6 +4,7 @@ import PhotoCore
 
 /// Der Bau: Jedes Thema ist eine Kammer, in der die Funde liegen. Dazu der Verlauf nach Tagen und die Abzeichen.
 struct AlbumView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Find.date, order: .reverse) private var finds: [Find]
     let onDiscover: () -> Void
@@ -79,8 +80,8 @@ struct AlbumView: View {
                             .font(.fox(.title3, .heavy))
                             .foregroundStyle(Color.foxInk)
                             .accessibilityAddTraits(.isHeader)
-                        ForEach(days[day] ?? []) { find in
-                            NavigationLink(value: find) { row(find) }.buttonStyle(.plain)
+                        ForEach(Array((days[day] ?? []).enumerated()), id: \.element.id) { place, find in
+                            NavigationLink(value: find) { row(find, hasThing: place == 0) }.buttonStyle(.plain)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -100,16 +101,24 @@ struct AlbumView: View {
         return day.formatted(Date.FormatStyle(locale: AppLang.locale).weekday(.wide).day().month(.wide))
     }
 
-    private func row(_ find: Find) -> some View {
-        HStack(spacing: 16) {
-            FindSticker(find: find, size: 68)
+    /// Der Fund steht auf dem Boden seiner Kammer; beim ersten des Tages steht ein Ding des Fuchses daneben.
+    private func row(_ find: Find, hasThing: Bool) -> some View {
+        HStack(alignment: .bottom, spacing: 16) {
+            FindSticker(find: find, size: 68, standing: true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(find.name).font(.fox(.title3, .bold)).foregroundStyle(Color.foxInk)
                 Text(find.category.title).font(.fox(.subheadline)).foregroundStyle(Color.foxQuiet)
             }
+            .padding(.bottom, 10)
             Spacer(minLength: 0)
+            if hasThing, !typeSize.isAccessibilitySize {
+                DenDrawing(parts: DenArt.parts(for: find.category), width: 46)
+            }
         }
-        .padding(.vertical, 6)
+        .padding(.top, 8)
+        .padding(.bottom, DenFloor.height)
+        .overlay(alignment: .bottom) { DenFloor() }
+        .padding(.bottom, 6)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -164,8 +173,8 @@ struct RoomPlan: Equatable {
     }
 
     let rows: [Row]
-    /// Hier schläft der Fuchs: in der ersten leeren Kammer.
-    let foxRoom: FindCategory?
+    /// Vor dieser Zeile liegt die eigene Kammer des Fuchses: unter der vollsten, im leeren Bau ganz oben.
+    let foxRow: Int
 
     /// - Parameter singleColumn: sehr große Schrift, eine Kammer je Zeile.
     static func make(counts: [FindCategory: Int], singleColumn: Bool = false) -> RoomPlan {
@@ -180,7 +189,7 @@ struct RoomPlan: Equatable {
             let themes = Array(rest[start..<min(start + perRow, rest.count)])
             rows.append(Row(themes: themes, isWide: themes.count == 1))
         }
-        return RoomPlan(rows: rows, foxRoom: empty.first)
+        return RoomPlan(rows: rows, foxRow: empty.count == all.count ? 0 : 1)
     }
 }
 
@@ -199,16 +208,26 @@ struct Rooms: View {
         let plan = RoomPlan.make(counts: grouped.mapValues(\.count), singleColumn: big)
         VStack(spacing: Self.gap) {
             ForEach(Array(plan.rows.enumerated()), id: \.element.id) { index, row in
-                HStack(alignment: .top, spacing: 14) {
-                    ForEach(row.themes) { theme in
-                        Room(theme: theme, finds: grouped[theme] ?? [], isWide: row.isWide, hasFox: theme == plan.foxRoom,
-                             seed: 4 + (FindCategory.allCases.firstIndex(of: theme) ?? 0))
-                            .overlay { tunnel(isFirst: index == 0 && startsBelowMeadow, isWide: row.isWide) }
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
+                if index == plan.foxRow { foxChamber(isFirst: index == 0 && startsBelowMeadow) }
+                roomRow(row, grouped: grouped, isFirst: index == 0 && startsBelowMeadow && plan.foxRow > 0)
             }
         }
+    }
+
+    private func foxChamber(isFirst: Bool) -> some View {
+        FoxChamber().overlay { tunnel(isFirst: isFirst, isWide: true) }
+    }
+
+    private func roomRow(_ row: RoomPlan.Row, grouped: [FindCategory: [Find]], isFirst: Bool) -> some View {
+        let isEmpty = row.themes.allSatisfy { (grouped[$0] ?? []).isEmpty }
+        return HStack(alignment: .top, spacing: 14) {
+            ForEach(row.themes) { theme in
+                Room(theme: theme, finds: grouped[theme] ?? [], isWide: row.isWide, isLow: isEmpty,
+                     seed: 4 + (FindCategory.allCases.firstIndex(of: theme) ?? 0))
+                    .overlay { tunnel(isFirst: isFirst, isWide: row.isWide) }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Der Gang nach oben; über einer breiten Kammer links, damit er nie zwischen zwei Kammern mündet.
@@ -221,14 +240,47 @@ struct Rooms: View {
     }
 }
 
-/// Eine Kammer: Thema, darunter die Funde mit Namen. Leer zeigt sie blasse Umrisse, in der ersten leeren schläft der Fuchs.
+/// Die Kammer des Fuchses: Hier schläft er, hier liegt nie ein Fund.
+struct FoxChamber: View {
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(T("album.fox"))
+                .font(.fox(.headline, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 30)
+            VStack(spacing: 0) {
+                FoxBed()
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .bottomLeading) {
+                        DenDrawing(parts: DenArt.lantern, width: 52).padding(.leading, 14)
+                    }
+                DenFloor()
+            }
+            .padding(.horizontal, 24)
+        }
+        .padding(.top, 22)
+        .padding(.bottom, 20)
+        .frame(maxWidth: .infinity)
+        .chamber(seed: 9)
+    }
+}
+
+/// Eine Kammer: Thema, darunter stehen die Funde mit Namen auf einem gemeinsamen Boden, daneben ein Ding des Fuchses.
+/// Leer zeigt sie blasse Umrisse.
 struct Room: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let theme: FindCategory
     let finds: [Find]
     let isWide: Bool
-    let hasFox: Bool
+    /// Die ganze Reihe ist leer: niedriger Raum, damit der Boden nicht weit unter dem Thema liegt.
+    let isLow: Bool
     let seed: Int
+
+    /// Höhe der Funde über dem Boden. Nebeneinander liegende Kammern haben denselben Boden.
+    private var stage: CGFloat { isLow ? 40 : 90 }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -249,37 +301,53 @@ struct Room: View {
             }
         }
         .padding(.top, 22)
-        .padding(.bottom, 18)
+        .padding(.bottom, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .frame(minHeight: finds.isEmpty && !hasFox ? 116 : 168)
         .chamber(seed: seed)
     }
 
-    @ViewBuilder private var empty: some View {
-        if hasFox { FoxView(pose: .curl, width: 128).padding(.top, 6) }
-        OutlineRow(theme: theme, size: isWide ? 40 : 30)
-            .padding(.top, hasFox ? 2 : 8)
+    private var empty: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .bottom, spacing: 8) {
+                DenDrawing(parts: DenArt.parts(for: theme), width: 36)
+                OutlineRow(theme: theme, size: isWide ? 34 : 24)
+            }
+            .frame(height: stage, alignment: .bottom)
+            DenFloor()
+        }
+        .padding(.horizontal, 18)
     }
 
     /// Je Reihe bis zu drei Funde (schmale Kammer: zwei).
     private var grid: some View {
         let perRow = min(finds.count, isWide ? 3 : 2)
-        return VStack(spacing: 12) {
+        return VStack(spacing: 14) {
             ForEach(Array(stride(from: 0, to: finds.count, by: perRow)), id: \.self) { start in
-                HStack(alignment: .top, spacing: 4) {
-                    ForEach(finds[start..<min(start + perRow, finds.count)]) { find in
-                        NavigationLink(value: find) { cell(find, perRow: perRow) }
-                            .buttonStyle(.plain)
-                    }
-                }
+                shelf(Array(finds[start..<min(start + perRow, finds.count)]), perRow: perRow, hasThing: start == 0)
             }
         }
-        .padding(.horizontal, isWide ? 14 : 8)
+        .padding(.horizontal, isWide ? 16 : 12)
+    }
+
+    /// Eine Reihe: Funde und Ding stehen auf derselben Linie, die Namen darunter.
+    private func shelf(_ row: [Find], perRow: Int, hasThing: Bool) -> some View {
+        HStack(alignment: .top, spacing: 4) {
+            if hasThing {
+                DenDrawing(parts: DenArt.parts(for: theme), width: isWide ? 44 : perRow == 1 ? 38 : 24)
+                    .frame(height: stage, alignment: .bottom)
+            }
+            ForEach(row) { find in
+                NavigationLink(value: find) { cell(find, perRow: perRow) }
+                    .buttonStyle(.plain)
+            }
+        }
+        .background(alignment: .top) { DenFloor().offset(y: stage) }
     }
 
     private func cell(_ find: Find, perRow: Int) -> some View {
-        VStack(spacing: 6) {
-            FindSticker(find: find, size: isWide ? 96 : perRow == 1 ? 88 : 70)
+        VStack(spacing: 10) {
+            FindSticker(find: find, size: isWide ? 90 : perRow == 1 ? 84 : 62, standing: true)
+                .frame(height: stage, alignment: .bottom)
             Text(find.name)
                 .font(.fox(.callout, .bold))
                 .foregroundStyle(Color.foxInk)
@@ -302,7 +370,7 @@ struct Room: View {
                 ForEach(finds) { find in
                     NavigationLink(value: find) {
                         HStack(spacing: 12) {
-                            FindSticker(find: find, size: 96)
+                            FindSticker(find: find, size: 96, standing: true)
                             Text(find.name)
                                 .font(.fox(.title3, .bold))
                                 .foregroundStyle(Color.foxInk)
@@ -311,6 +379,8 @@ struct Room: View {
                                 .minimumScaleFactor(0.5)
                             Spacer(minLength: 0)
                         }
+                        .padding(.bottom, DenFloor.height)
+                        .overlay(alignment: .bottom) { DenFloor() }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -322,21 +392,20 @@ struct Room: View {
     }
 }
 
-/// Leere Plätze einer Kammer: blasse Umrisse von Dingen, die hierher passen. Kein Ersatz für ein Foto, deshalb nur zarte Linien.
+/// Leere Plätze einer Kammer: blasse Umrisse von Dingen, die hierher passen, auf dem Boden der Kammer. Kein Ersatz für ein Foto, deshalb nur zarte Linien.
 struct OutlineRow: View {
     let theme: FindCategory
     var size: CGFloat = 30
 
     var body: some View {
-        HStack(alignment: .center, spacing: size * 0.45) {
-            ForEach(Array(theme.outlines.enumerated()), id: \.element) { index, symbol in
+        HStack(alignment: .bottom, spacing: size * 0.4) {
+            ForEach(theme.outlines, id: \.self) { symbol in
                 Image(systemName: symbol)
                     .resizable()
                     .scaledToFit()
                     .fontWeight(.light)
                     .foregroundStyle(Color.stone)
-                    .frame(width: size, height: size)
-                    .rotationEffect(.degrees(StickerMaker.tilt(seed: index + 1)))
+                    .frame(width: size, height: size, alignment: .bottom)
             }
         }
         .frame(maxWidth: .infinity)

@@ -60,10 +60,12 @@ struct FindResultView: View {
         return ScrollView {
             VStack(spacing: 0) {
                 // Große Schrift: niedrige Bühne, damit der Schutzsatz ohne Scrollen ganz zu lesen ist.
-                stage(height: big ? 140 : 300)
+                stage(height: big ? 104 : 300)
                 VStack(alignment: .leading, spacing: 16) {
+                    // Bei sehr großer Schrift steht der Schutz vor dem Namen: Er muss ohne Rollen ganz zu sehen sein.
+                    if big { safety }
                     title
-                    if let note = analysis.safetyText { SafetyLine(level: analysis.effectiveSafety, text: note) }
+                    if !big { safety }
                     if asksFirst { question } else { explanation }
                     actions
                     Text(T("result.ai"))
@@ -72,8 +74,8 @@ struct FindResultView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 30)
-                .padding(.top, 28)
+                .padding(.horizontal, big ? 22 : 30)
+                .padding(.top, big ? 18 : 28)
                 .padding(.bottom, 26)
                 .chamber(seed: 6)
                 .padding(.horizontal, 12)
@@ -144,8 +146,7 @@ struct FindResultView: View {
 
     /// Links schnuppert der Fuchs, rechts steht der Fund auf dem Gras.
     private func stage(height: CGFloat) -> some View {
-        // Auf der niedrigen Bühne kleiner, damit er unter den Knöpfen am oberen Rand steht.
-        let fox = height * (typeSize.isAccessibilitySize ? 0.62 : 0.87)
+        let fox = height * 0.87
         // So breit, dass Fuchs und Fund zusammen auch auf ein schmales iPhone passen.
         let find = fox * 0.6
         return HillStage(height: height, tufts: [0.05, 0.93]) {
@@ -173,6 +174,10 @@ struct FindResultView: View {
                 .accessibilityAddTraits(.isImage)
             }
         }
+    }
+
+    @ViewBuilder private var safety: some View {
+        if let note = analysis.safetyText { SafetyLine(level: analysis.effectiveSafety, text: note) }
     }
 
     private var title: some View {
@@ -432,6 +437,8 @@ struct SafetyLine: View {
                 .font(.fox(.headline, .heavy))
                 .foregroundStyle(Color.foxInk)
                 .fixedSize(horizontal: false, vertical: true)
+                // Größer ginge nur auf Kosten des Satzes: Er stünde nicht mehr ganz auf der Seite.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

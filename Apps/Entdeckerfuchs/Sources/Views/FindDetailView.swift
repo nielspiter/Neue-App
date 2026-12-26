@@ -68,13 +68,19 @@ struct FindDetailView: View {
     private var stage: some View {
         let landed = stuck || !isNew
         // Frisch heimgetragen etwas kleiner: So steht „Vorlesen“ ganz über den zwei Knöpfen.
-        return FindSticker(find: find, size: isNew ? 140 : 200)
+        return FindSticker(find: find, size: isNew ? 140 : 190, standing: true)
             .scaleEffect(landed || reduceMotion ? 1 : 0.4)
             .offset(y: landed || reduceMotion ? 0 : -210)
             .opacity(landed ? 1 : 0)
-            .padding(.top, 26)
-            .padding(.bottom, 18)
             .frame(maxWidth: .infinity)
+            .background(alignment: .bottomLeading) {
+                DenDrawing(parts: DenArt.parts(for: find.category), width: 58)
+            }
+            .padding(.bottom, DenFloor.height)
+            .overlay(alignment: .bottom) { DenFloor() }
+            .padding(.horizontal, 22)
+            .padding(.top, 26)
+            .padding(.bottom, 24)
             .chamber(seed: 4)
             .overlay(alignment: .top) { Tunnel(width: 50, gap: 28, mouthTop: false).offset(y: -34) }
             .zIndex(1)

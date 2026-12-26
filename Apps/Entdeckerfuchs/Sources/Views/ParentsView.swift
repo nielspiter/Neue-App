@@ -36,7 +36,7 @@ struct ParentsView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            BurrowPage(foxOnHill: !typeSize.isAccessibilitySize, showsEnd: ShotArgs.string("shotScrollTo") == "bottom", header: { head }, content: {
+            BurrowPage(showsEnd: ShotArgs.string("shotScrollTo") == "bottom", header: { head }, content: {
                 VStack(spacing: 16) {
                     weekRoom
                     childRoom
@@ -126,7 +126,7 @@ struct ParentsView: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 6)
-        .padding(.bottom, typeSize.isAccessibilitySize ? 8 : 44)
+        .padding(.bottom, 10)
     }
 
     // MARK: Bausteine
@@ -160,8 +160,8 @@ struct ParentsView: View {
 
     private var line: some View { Rectangle().fill(Color.foxLine).frame(height: 1) }
 
-    /// Eine Zeile: links worum es geht, rechts der heutige Stand. Bei großer Schrift untereinander.
-    private func row(_ title: String, value: String = "", symbol: String? = "chevron.right", destructive: Bool = false) -> some View {
+    /// Eine Zeile: links worum es geht, rechts der heutige Stand. In der Aktionsfarbe lässt er sich ändern. Bei großer Schrift untereinander.
+    private func row(_ title: String, value: String = "", opens: Bool = false, chosen: Bool = false, destructive: Bool = false) -> some View {
         let big = typeSize.isAccessibilitySize
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
         return layout {
@@ -172,9 +172,9 @@ struct ParentsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 6) {
                 if !value.isEmpty { Text(value).font(.fox(.callout, .semibold)).multilineTextAlignment(big ? .leading : .trailing) }
-                if let symbol { Image(systemName: symbol).font(.fox(.footnote, .heavy)) }
+                if chosen { Circle().fill(Color.foxOrange).frame(width: 14, height: 14) }
             }
-            .foregroundStyle(Color.foxQuiet)
+            .foregroundStyle(opens ? Color.foxAccentText : Color.foxQuiet)
         }
         .padding(.vertical, 6)
         .frame(minHeight: 52)
@@ -183,11 +183,11 @@ struct ParentsView: View {
     }
 
     private func button(_ title: String, destructive: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) { row(title, symbol: nil, destructive: destructive) }.buttonStyle(.plain)
+        Button(action: action) { row(title, destructive: destructive) }.buttonStyle(.plain)
     }
 
     private func link(_ page: Page, _ title: String, value: String = "") -> some View {
-        NavigationLink(value: page) { row(title, value: value) }.buttonStyle(.plain)
+        NavigationLink(value: page) { row(title, value: value, opens: true) }.buttonStyle(.plain)
     }
 
     private func toggle(_ title: String, isOn: Binding<Bool>) -> some View {
@@ -239,11 +239,18 @@ struct ParentsView: View {
                 .padding(.vertical, 12)
             }
             if let tip = talkTips.first {
-                Text(T("parents.tip")).font(.fox(.callout, .semibold)).foregroundStyle(Color.foxQuiet)
-                Text(tip)
-                    .font(.fox(.title3, .heavy))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 2)
+                HStack(alignment: .bottom, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("parents.tip")).font(.fox(.callout, .semibold)).foregroundStyle(Color.foxQuiet)
+                        Text(tip)
+                            .font(.fox(.title3, .heavy))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if !typeSize.isAccessibilitySize {
+                        FoxView(pose: .sit, width: 72, look: CGPoint(x: 1, y: 0), mirrored: true, mood: .calm)
+                    }
+                }
                 small(T("parents.week.footer"))
             }
         }
@@ -277,7 +284,7 @@ struct ParentsView: View {
                     ForEach(AgeBand.allCases) { Text($0.title).tag($0) }
                 }
             } label: {
-                row(T("parents.age"), value: profile.ageBand.title)
+                row(T("parents.age"), value: profile.ageBand.title, opens: true)
             }
             .buttonStyle(.plain)
             line
@@ -292,7 +299,7 @@ struct ParentsView: View {
                 button(T("parents.reminder.settings")) { openAddress(UIApplication.openSettingsURLString) }
             }
             line
-            ShareLink(item: book, preview: SharePreview(T("book.file"))) { row(T("parents.book"), symbol: "square.and.arrow.up") }
+            ShareLink(item: book, preview: SharePreview(T("book.file"))) { row(T("parents.book")) }
                 .buttonStyle(.plain)
                 .disabled(finds.isEmpty)
                 .opacity(finds.isEmpty ? 0.45 : 1)
@@ -320,13 +327,13 @@ struct ParentsView: View {
         let report = WeekReport.make(finds: finds, quiz: QuizLog.load(), missions: MissionLog.load())
         let rate = report.quizRate.map { $0.formatted(.percent.precision(.fractionLength(0)).locale(AppLang.locale)) } ?? "–"
         return room(seed: 7) {
-            row(T("parents.week.quiz"), value: rate, symbol: nil)
+            row(T("parents.week.quiz"), value: rate)
             line
-            row(T("parents.week.pages"), value: report.categories.count.formatted(), symbol: nil)
+            row(T("parents.week.pages"), value: report.categories.count.formatted())
             line
-            row(T("parents.week.missions", report.missionsDone), symbol: nil)
+            row(T("parents.week.missions", report.missionsDone))
             line
-            link(.interests, T("parents.interests"))
+            link(.interests, T("parents.interests"), value: profile.interests.count.formatted())
             pictureRows
             line
             small(T("parents.share.footer"))
@@ -421,7 +428,7 @@ struct ParentsView: View {
     }
 
     private func languageRow(_ code: String, _ name: String) -> some View {
-        Button { changeLanguage(code) } label: { row(name, symbol: language == code ? "checkmark" : nil) }
+        Button { changeLanguage(code) } label: { row(name, chosen: language == code) }
             .buttonStyle(.plain)
             .accessibilityAddTraits(language == code ? [.isSelected] : [])
     }

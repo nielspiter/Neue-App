@@ -11,6 +11,8 @@ extension Color {
     static let room = adaptive(light: 0xFFFFFF, dark: 0x2D3656)
     /// Schmaler Schatten unter der Kammerdecke.
     static let ceiling = adaptive(light: 0xE1F1FF, dark: 0x232B49)
+    /// Bodenlinie in den Kammern.
+    static let denFloor = adaptive(light: 0xA3D0F3, dark: 0x566391)
     static let grass = adaptive(light: 0x4FAE5B, dark: 0x2F7D46)
     static let grassDark = adaptive(light: 0x3C9449, dark: 0x24653A)
     static let moonlight = Color(uiColor: UIColor(rgb: 0xF4E9B8))
@@ -255,8 +257,6 @@ extension View {
 
 /// Seite im Bau: Kopfzeile am Himmel, darunter die Wiese als feste Kante, unter der der Inhalt durch die Erde rollt.
 struct BurrowPage<Header: View, Content: View>: View {
-    /// Der Fuchs steht rechts auf der Wiese (nur wenn neben der Überschrift Platz ist).
-    var foxOnHill = false
     /// Bildschirmfotos: ans Ende springen.
     var showsEnd = false
     @ViewBuilder var header: Header
@@ -284,12 +284,6 @@ struct BurrowPage<Header: View, Content: View>: View {
                 }
                 .background(Color.earth)
                 Meadow(hill: Self.hill, fill: .sky).frame(height: 34)
-                if foxOnHill {
-                    FoxView(pose: .stand, width: 128, look: CGPoint(x: 1, y: 0.4), mirrored: true)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.trailing, 66)
-                        .offset(y: 14 - 128 * 219 / 320)
-                }
             }
         }
         .background { SkyAndEarth() }
@@ -369,8 +363,6 @@ struct MessagePage<Top: View, Extra: View, Buttons: View>: View {
     var stand: CGFloat = 0.4
     /// Fund, den der Fuchs auf dem Kopf trägt.
     var carries: UIImage?
-    /// Gesicht des Fuchses; `nil` = passend zur Haltung.
-    var mood: FoxView.Mood?
     @ViewBuilder var top: Top
     @ViewBuilder var extra: Extra
     @ViewBuilder var buttons: Buttons
@@ -403,7 +395,7 @@ struct MessagePage<Top: View, Extra: View, Buttons: View>: View {
         let room = stage - HillStage<EmptyView>.depth - 8
         let box = pose.box
         let width = min(300, max(80, room / 1.3 * box.width / box.height))
-        return FoxView(pose: pose, width: width, look: look, mood: mood)
+        return FoxView(pose: pose, width: width, look: look)
             .padding(.bottom, -width * (pose.foot - 1) / box.width)
             .overlay(alignment: .topLeading) {
                 // Der Fund liegt auf dem Kopf des sitzenden Fuchses.
@@ -443,6 +435,81 @@ struct MessagePage<Top: View, Extra: View, Buttons: View>: View {
         .padding(.top, 34)
         .padding(.bottom, 32)
         .chamber(seed: 3)
+    }
+}
+
+/// Kurze Nachricht im Bau: Alles ist eine große Kammer. Oben steht der Text, unten auf dem Boden der Fuchs neben seiner Laterne.
+/// Für Seiten, auf denen nichts Langes zu lesen ist.
+struct DenPage<Top: View, Extra: View, Buttons: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let title: String
+    var message: String?
+    var pose = FoxView.Pose.sit
+    var mood: FoxView.Mood?
+    @ViewBuilder var top: Top
+    @ViewBuilder var extra: Extra
+    @ViewBuilder var buttons: Buttons
+
+    var body: some View {
+        VStack(spacing: 0) {
+            top
+            GeometryReader { area in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        words
+                        Spacer(minLength: 28)
+                        scene(width: area.size.width)
+                    }
+                    .padding(.horizontal, 30)
+                    .padding(.top, 38)
+                    .padding(.bottom, 34)
+                    .frame(minHeight: max(0, area.size.height - 32))
+                    .chamber(seed: 6)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 8)
+                    .padding(.bottom, 24)
+                }
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
+            }
+            EarthFooter { buttons }
+        }
+        .background(Color.earth.ignoresSafeArea())
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title)
+                .font(.fox(.largeTitle, .heavy))
+                .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if let message {
+                Text(message)
+                    .font(.fox(.title3, .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            extra
+        }
+        .foregroundStyle(Color.foxInk)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func scene(width: CGFloat) -> some View {
+        let big = typeSize.isAccessibilitySize
+        let fox = min(big ? 110 : 210, max(90, width - 180))
+        let sink = pose.foot * fox / pose.box.width
+        return VStack(spacing: 0) {
+            HStack(alignment: .bottom, spacing: 8) {
+                DenDrawing(parts: DenArt.lantern, width: big ? 48 : 72)
+                Spacer(minLength: 0)
+                FoxView(pose: pose, width: fox, look: CGPoint(x: -0.4, y: -0.6), mood: mood)
+                    .padding(.bottom, -sink)
+            }
+            .padding(.horizontal, 8)
+            DenFloor()
+        }
     }
 }
 

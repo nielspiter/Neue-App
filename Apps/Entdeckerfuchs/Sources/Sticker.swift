@@ -268,8 +268,11 @@ struct StickerImage: View {
 struct FindSticker: View {
     let find: Find
     var size: CGFloat = 104
+    /// Steht gerade auf dem Boden der Kammer, statt schief zu liegen.
+    var standing = false
 
     var body: some View {
-        StickerImage(image: StickerCache.image(for: find), size: size, tilt: StickerMaker.tilt(seed: find.stickerSeed))
+        let tilt = standing ? 0 : StickerMaker.tilt(seed: find.stickerSeed)
+        StickerImage(image: StickerCache.image(for: find), size: size, tilt: tilt, alignment: standing ? .bottom : .center)
     }
 }

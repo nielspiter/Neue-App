@@ -28,7 +28,7 @@ struct HomeView: View {
         let speech = solution == nil ? mission.title : T("home.mission.done")
         GeometryReader { proxy in
             if typeSize.isAccessibilitySize {
-                bigPage(speech, solution, width: proxy.size.width)
+                bigPage(speech, solution, size: proxy.size)
             } else {
                 page(speech, solution, size: proxy.size)
             }
@@ -71,8 +71,12 @@ struct HomeView: View {
     }
 
     /// Sehr große Schrift: Alles rollt, nur der Knopf bleibt stehen.
-    private func bigPage(_ speech: String, _ solution: Find?, width: CGFloat) -> some View {
-        VStack(spacing: 0) {
+    private func bigPage(_ speech: String, _ solution: Find?, size: CGSize) -> some View {
+        // Kopfzeile, Aufgabe (höchstens drei Zeilen), „Vorlesen“ und Knopf brauchen zusammen 474 Punkt. Der Bau bekommt den Rest:
+        // So stehen auch Füße und Schwanz des Fuchses über dem Knopf.
+        let rest = size.height - 474 - (waiting.isEmpty ? 0 : 72)
+        let k = min(0.7, max(0.45, rest / BurrowScene.height))
+        return VStack(spacing: 0) {
             PageHeader(onParents: onParents)
             ScrollView {
                 VStack(spacing: 0) {
@@ -80,7 +84,9 @@ struct HomeView: View {
                         Text(speech)
                             .font(.fox(.largeTitle, .heavy))
                             .foregroundStyle(Color.foxInk)
-                            .minimumScaleFactor(0.6)
+                            .lineLimit(3)
+                            .minimumScaleFactor(0.5)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
                         ReadCapsule(reader: reader, parts: [.init(speech)])
@@ -88,8 +94,7 @@ struct HomeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 20)
                     .padding(.bottom, 24)
-                    // Niedriger als sonst, damit die Funde über dem festen Knopf liegen.
-                    BurrowScene(finds: others(than: solution), solution: solution, asleep: asleep, width: width, k: 0.7, bigFinds: true)
+                    BurrowScene(finds: others(than: solution), solution: solution, asleep: asleep, width: size.width, k: k, bigFinds: true)
                     Color.earth.frame(height: 28)
                 }
                 .background(Color.burrowSky)
@@ -176,7 +181,7 @@ struct BurrowScene: View {
             }
             HStack(spacing: 6) {
                 ForEach(finds) { find in
-                    FindSticker(find: find, size: bigFinds ? 72 : 64 * k)
+                    FindSticker(find: find, size: bigFinds ? min(72, 120 * k) : 64 * k)
                         .accessibilityElement()
                         .accessibilityLabel(caption ? find.name : T("home.recent") + ": " + find.name)
                 }
