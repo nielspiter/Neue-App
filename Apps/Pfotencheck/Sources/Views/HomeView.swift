@@ -84,9 +84,11 @@ struct HomeView: View {
         return GeometryReader { geo in
             // Ein langer Titel (Französisch) braucht zwei Zeilen: Dann ist das Bild niedriger, und beide Knöpfe bleiben über der Leiste.
             let room: CGFloat = now.title.count > 28 ? 330 : 270
-            let height: CGFloat = isLarge ? 216 : min(441, max(250, geo.size.height - room))
+            let tall = min(441, max(250, geo.size.height - room))
+            let tagged = tagFits(pet, now: now, size: CGSize(width: geo.size.width, height: isLarge ? 216 : tall))
+            // Passt das Schild nicht ins Bild, steht die Dringlichkeit als eigene Zeile im Text und braucht dort Platz.
+            let height: CGFloat = isLarge ? 216 : now.check == nil || now.saysUrgency || tagged ? tall : max(250, tall - 56)
             let size = CGSize(width: geo.size.width, height: height)
-            let tagged = tagFits(pet, now: now, size: size)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     picture(pet, groups: groups, now: now, tagged: tagged, size: size)

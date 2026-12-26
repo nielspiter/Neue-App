@@ -165,12 +165,14 @@ struct SignMap: View {
             let label: CGFloat = min(92, size.width * 0.27)
             let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout,
                                          in: CGRect(x: label * 0.8, y: 4, width: size.width - label * 1.6, height: size.height - 12), alignment: .center)
+            let isWide = stage.frame.width * look.anchors.subject.rect.width > size.width - label * 2
             ZStack(alignment: .topLeading) {
                 PetPhoto(look: look, stage: stage)
                 ForEach(signs) { sign in
                     let ring = stage.place(sign.point)
                     // Unter dem Kopf ist das Tier breiter, dort rückt die Beschriftung etwas höher als der Punkt.
-                    let y: CGFloat = sign.id == "fracture" ? ring.y - 30 : ring.y
+                    // Ein breites Tier reicht am Bauch bis unter die Beschriftung, dort rückt sie über den Rücken.
+                    let y: CGFloat = sign.id == "fracture" ? ring.y - 30 : sign.id == "belly" && sign.isLeft && isWide ? ring.y - 52 : ring.y
                     let x: CGFloat = sign.isLeft ? label : size.width - label
                     LinkLine(from: CGPoint(x: x + (sign.isLeft ? 4 : -4), y: y), to: ring, endGap: 15, color: Palette.alarm)
                     SpotRing(color: Palette.alarm, diameter: 24, width: 4).position(ring)

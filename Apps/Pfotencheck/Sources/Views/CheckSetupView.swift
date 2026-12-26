@@ -139,6 +139,7 @@ struct CheckSetupView: View {
                     chosenSpot(pet)
                         .frame(maxWidth: .infinity, minHeight: 104, alignment: .top)
                         .padding(.horizontal, 24)
+                        .padding(.bottom, 14)  // „links“ und „rechts“ stehen frei über dem weichen Rand der Knopfleiste
                 }
                 .frame(minHeight: geo.size.height)
             }
