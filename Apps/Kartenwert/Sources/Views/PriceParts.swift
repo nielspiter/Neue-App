@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Der Preis eines Stücks: große Zahl, daneben die Skala der letzten 30 Tage. Direkt darunter steht, dass es der Marktpreis ist und der
-/// Zustand nicht darin steckt, dann Quelle und Stand und in eigener Zeile der Weg zu verkauften Karten. Die Quelle antippen erklärt,
+/// Zustand nicht darin steckt, dann in einer Zeile Quelle und Stand und der Weg zu verkauften Karten. Die Quelle antippen erklärt,
 /// wie der Preis entsteht, und führt zum Beleg. Ohne belegten Preis steht dort „Preis unbekannt“, nie eine geschätzte Zahl.
 struct PriceBlock: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -16,7 +16,7 @@ struct PriceBlock: View {
     var unknownText = T("price.unknown.detail")
     /// Schriftgröße des Betrags.
     var size: CGFloat = 84
-    /// Verkaufte Karten zum Vergleichen; steht beim Marktpreis unter der Quelle.
+    /// Verkaufte Karten zum Vergleichen; steht beim Marktpreis neben der Quelle.
     var soldURL: URL?
     @State private var showsSource = false
 
@@ -101,7 +101,7 @@ struct PriceBlock: View {
         return isLarge ? min(size, 26) : size
     }
 
-    /// Ein Satz direkt an der Zahl, darunter Quelle und Stand, dann in eigener Zeile der Weg zu verkauften Karten.
+    /// Ein Satz direkt an der Zahl, darunter Quelle und Verkäufe in einer Zeile. Passt das nicht, stehen sie untereinander.
     private func sourceLine(_ quote: LiveQuote) -> some View {
         let meaning = T("price.market.single")
         let isLarge = typeSize.isAccessibilitySize
@@ -109,11 +109,42 @@ struct PriceBlock: View {
             Text(meaning)
                 .font(.system(size: Self.meaningSize(isLarge: isLarge), weight: .medium))
                 .foregroundStyle(KWStyle.fg)
-            source(quote).padding(.top, isLarge ? 8 : 0)
-            if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL).padding(.top, isLarge ? 0 : -10) }
+            if isLarge {
+                source(quote).padding(.top, 8)
+                sold
+            } else {
+                sourceAndSold(quote)
+            }
         }
         // In sehr großer Schrift Abstand: Skala und Text kleben sonst aneinander.
         .padding(.top, isLarge ? 16 : 4)
+    }
+
+    /// Die Quelle darf neben dem Link zweizeilig stehen (Name, darunter Stand): So bleibt die Zeile 44 hoch und die Karte darüber groß.
+    private func sourceAndSold(_ quote: LiveQuote) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                source(quote).fixedSize()
+                Spacer(minLength: 0)
+                sold.fixedSize()
+            }
+            HStack(spacing: 12) {
+                source(quote).frame(idealWidth: Self.sourceWidth, maxWidth: .infinity, alignment: .leading)
+                sold.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                source(quote)
+                sold.padding(.top, -10)
+            }
+        }
+    }
+
+    /// So viel Platz braucht die zweizeilige Quelle mindestens neben dem Link.
+    private static let sourceWidth: CGFloat = 132
+
+    @ViewBuilder
+    private var sold: some View {
+        if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL) }
     }
 
     /// Quelle und Stand; antippen erklärt den Preis.
@@ -263,15 +294,16 @@ struct ConditionRow: View {
         .accessibilityLabel(line + ", " + detail)
     }
 
-    /// Die leise Zeile unter dem Zustand: wer ihn bestimmt hat und, wenn Noten folgen, die schwächste („Vom Foto geschätzt: Ecken 8 von 10“).
+    /// Die leise Zeile unter dem Zustand: „Vom Foto geschätzt“. Hat ihn der Nutzer eingestellt und folgen Noten vom Foto, steht die schwächste dabei.
     static func detail(_ condition: CardCondition, showsScores: Bool, isLarge: Bool) -> String {
         guard showsScores else { return origin(condition) }
         let isOwn = condition.isOwn == true
         if !isLarge {
+            guard isOwn else { return origin(condition) }
             let part = InspectionPart.weakest(condition)
             // Nur im Deutschen bleibt der Name mitten im Satz groß.
             let name = AppLang.current() == "de" ? part.title : part.title.lowercased()
-            return T(isOwn ? "cond.byYou.scores" : "cond.byPhoto.scores", name, part.score(condition))
+            return T("cond.byYou.scores", name, part.score(condition))
         }
         // Hat der Nutzer den Zustand selbst eingestellt, gehören die Noten vom Foto nicht darunter.
         return isOwn ? origin(condition) : origin(condition) + ". " + InspectionPart.sentence(condition)

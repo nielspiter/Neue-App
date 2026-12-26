@@ -572,8 +572,7 @@
 "welcome.sub" = "Fotografeer kaarten en munten. Bij veel kaarten zie je de marktprijs met bron.";
 "result.rank" = "Plaats %d naar waarde";
 "price.range.title" = "Laatste 30 dagen";
-"cond.byPhoto" = "Ingeschat volgens de foto";
-"cond.byPhoto.scores" = "Geschat op basis van de foto: %1$@ %2$d van 10";
+"cond.byPhoto" = "Geschat op basis van de foto";
 "cond.byYou" = "Door jou ingesteld";
 "cond.byYou.scores" = "Door jou ingesteld, op de foto: %1$@ %2$d van 10";
 "kind.cards" = "Kaarten";

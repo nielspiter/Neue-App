@@ -236,11 +236,14 @@ final class InspectionTests: XCTestCase {
         XCTAssertTrue(PieceArc.places(open: 9, hidden: 0) == (9, 0))
     }
 
-    /// Unter dem Zustand steht, wer ihn bestimmt hat; folgen Noten, auch bis wohin sie reichen. Am Preis steht in jeder Sprache, was er heißt.
+    /// Unter dem Zustand steht, wer ihn bestimmt hat; beim eigenen Zustand mit Noten auch die schwächste vom Foto. Am Preis steht in jeder Sprache, was er heißt.
     func testConditionSaysWhereItComesFrom() throws {
         let condition = try XCTUnwrap(ScreenshotSupport.demoAnalysis).condition
         XCTAssertEqual(ConditionRow.detail(condition, showsScores: false, isLarge: false), T("cond.byPhoto"))
-        XCTAssertTrue(ConditionRow.detail(condition, showsScores: true, isLarge: false).contains("10"))
+        XCTAssertEqual(ConditionRow.detail(condition, showsScores: true, isLarge: false), T("cond.byPhoto"))
+        var own = condition
+        own.isOwn = true
+        XCTAssertTrue(ConditionRow.detail(own, showsScores: true, isLarge: false).contains("10"))
         let large = ConditionRow.detail(condition, showsScores: true, isLarge: true)
         XCTAssertTrue(large.contains(T("cond.byPhoto")) && large.contains(InspectionPart.sentence(condition)), large)
         for code in AppLang.codes {
@@ -248,10 +251,8 @@ final class InspectionTests: XCTestCase {
             let meaning = bundle.localizedString(forKey: "price.market.single", value: "", table: nil)
             XCTAssertEqual(meaning.first?.isUppercase, true, "\(code): Die Zeile am Preis beginnt groß")
             XCTAssertTrue(meaning.contains(","), "\(code): Marktpreis und dass der Zustand nicht darin steckt")
-            for key in ["cond.byPhoto.scores", "cond.byYou.scores"] {
-                let text = bundle.localizedString(forKey: key, value: "", table: nil)
-                XCTAssertTrue(text.contains("%1$@") && text.contains("%2$d") && text.contains("10"), "\(code) \(key)")
-            }
+            let text = bundle.localizedString(forKey: "cond.byYou.scores", value: "", table: nil)
+            XCTAssertTrue(text.contains("%1$@") && text.contains("%2$d") && text.contains("10"), code)
         }
     }
 

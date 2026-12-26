@@ -143,7 +143,7 @@ struct CardDetailView: View {
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
                    unknownText: UnknownPrice.text(analysis), size: 64, soldURL: Valuation.soldItemsURL(analysis))
             .padding(.top, card.priceBasis.isProven ? 4 : 12)
-        // Beim Marktpreis steht der Weg zu den Verkäufen unter der Quelle, ohne Preis ist er hier der nächste Schritt.
+        // Beim Marktpreis steht der Weg zu den Verkäufen neben der Quelle, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {
             if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url) }
             KWJump(title: T("coin.price.add"), target: "own")

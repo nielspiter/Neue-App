@@ -21,7 +21,7 @@ Verkaufen oder Grading lohnt.
 1. **Marktpreis:** genau die Zahl der Datenbank, mit Quelle, Datum und Link. Nur für Magic (Scryfall), Pokémon (TCGdex) und
    Yu-Gi-Oh! (YGOPRODeck), nur in Euro und nur, wenn Name, Nummer, Set und Ausführung zusammenpassen. Im Zweifel kein Preis.
    Nennt die Datenbank mehrere Durchschnitte (TCGdex: gestern, 7 und 30 Tage), steht dort die Spanne daraus und der Marktpreis darin.
-   Zu welchem Zustand der Preis gehört, sagt keine der drei Datenbanken; direkt an der Zahl steht darum „Marktpreis, Zustand nicht berücksichtigt“, darunter die Quelle, dann in eigener Zeile der Weg zu verkauften Karten.
+   Zu welchem Zustand der Preis gehört, sagt keine der drei Datenbanken; direkt an der Zahl steht darum „Marktpreis, Zustand nicht berücksichtigt“, darunter Quelle und Weg zu verkauften Karten in einer Zeile (untereinander nur, wenn es nicht passt).
    Die Skala heißt „Letzte 30 Tage“. Nennt sie nur einen Wert, steht nur dieser da; die App rechnet nie selbst eine Spanne.
 2. **Eigener Preis:** vom Nutzer eingetragen, mit Datum. Er geht vor.
 3. Sonst **„Preis unbekannt“**. Ist die Ausgabe nicht bestätigt: „offen“.

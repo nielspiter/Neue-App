@@ -572,8 +572,7 @@
 "welcome.sub" = "Fotografiere Karten und Münzen. Zu vielen Karten siehst du den Marktpreis mit Quelle.";
 "result.rank" = "Platz %d nach Wert";
 "price.range.title" = "Letzte 30 Tage";
-"cond.byPhoto" = "Nach Foto eingeschätzt";
-"cond.byPhoto.scores" = "Vom Foto geschätzt: %1$@ %2$d von 10";
+"cond.byPhoto" = "Vom Foto geschätzt";
 "cond.byYou" = "Von dir eingestellt";
 "cond.byYou.scores" = "Von dir eingestellt, auf dem Foto: %1$@ %2$d von 10";
 "kind.cards" = "Karten";

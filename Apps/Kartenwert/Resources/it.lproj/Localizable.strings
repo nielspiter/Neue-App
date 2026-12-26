@@ -573,7 +573,6 @@
 "result.rank" = "N. %d per valore";
 "price.range.title" = "Ultimi 30 giorni";
 "cond.byPhoto" = "Stimato dalla foto";
-"cond.byPhoto.scores" = "Stimato dalla foto: %1$@ %2$d su 10";
 "cond.byYou" = "Scelto da te";
 "cond.byYou.scores" = "Scelto da te, nella foto: %1$@ %2$d su 10";
 "kind.cards" = "Carte";
