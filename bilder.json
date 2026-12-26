@@ -3408,11 +3408,59 @@
   "transparent": true
  },
  {
-  "name": "formwerk2-tag60b",
+  "name": "haar-ansatz-mitte",
+  "prompt": "The same person photographed about four weeks later with the same smartphone: same place, very similar framing with a small natural difference in angle and distance, slightly different daylight, hair freshly combed so single strands lie differently. Exactly the same hair density, colour and hair line as in the reference. Realistic, equally sharp, no text.",
   "size": "1024x1536",
   "images": [
-   "erzeugt/formwerk2-tag1.png"
-  ],
-  "prompt": "Exactly the same photograph: same man, same face, same room, same camera position, framing, pose, arms, hands, feet, clothes and light. Only change: after three months of regular strength training his shoulders are clearly but believably broader (about five percent wider outline at the upper arms) and straighter, the belly is flatter and the waist outline about five percent narrower. Realistic, no athlete, no other change."
+   "erzeugt/haar-ansatz-1.png"
+  ]
+ },
+ {
+  "name": "haar-oberkopf-mitte",
+  "prompt": "The same person photographed about four weeks later with the same smartphone: same place, very similar framing with a small natural difference in angle and distance, slightly different daylight, hair freshly combed so single strands lie differently. Exactly the same hair density, colour and hair line as in the reference. Realistic, equally sharp, no text.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/haar-oberkopf-1.png"
+  ]
+ },
+ {
+  "name": "haar-wirbel-mitte",
+  "prompt": "The same person photographed about four weeks later with the same smartphone: same place, very similar framing with a small natural difference in angle and distance, slightly different daylight, hair freshly combed so single strands lie differently. Exactly the same hair density, colour and hair line as in the reference. Realistic, equally sharp, no text.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/haar-wirbel-1.png"
+  ]
+ },
+ {
+  "name": "laechel-tag-4",
+  "prompt": "The same person photographed on another day with the same smartphone: mouth a little more open, lips slightly drier, head tilted very slightly to the right, soft afternoon light. Same teeth in shape and position, about two shades lighter than in the reference but still natural ivory. Realistic, sharp, no text.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/laechel-1.png"
+  ]
+ },
+ {
+  "name": "laechel-tag-5",
+  "prompt": "The same person photographed on another day with the same smartphone: relaxed closed-lip corners, teeth clearly visible, camera slightly lower, bright morning light. Same teeth in shape and position, about three shades lighter than in the reference but still natural ivory. Realistic, sharp, no text.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/laechel-1.png"
+  ]
+ },
+ {
+  "name": "formwerk3-tag1",
+  "prompt": "A realistic smartphone photo taken by a tripod in a normal living room, white wall, soft window light, no text, no logo. A fictional ordinary adult man around forty, the same face as in the reference image, standing upright, frontal, whole body from head to feet, arms slightly away from the body, wearing a plain fitted grey sleeveless sports top and black knee-length sports shorts, average build, relaxed friendly face.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/formwerk-mann.png"
+  ]
+ },
+ {
+  "name": "formwerk3-tag90",
+  "prompt": "Exactly the same photograph: same man, same face, same room, same camera position, framing, pose, feet, clothes and light. Only change: after three months of regular strength training his shoulders are visibly but believably broader, upper back and upper arms a little stronger, posture more upright.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/formwerk3-tag1.png"
+  ]
  }
 ]
