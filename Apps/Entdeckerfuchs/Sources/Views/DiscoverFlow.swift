@@ -74,7 +74,7 @@ struct DiscoverFlow: View {
             }
             .ignoresSafeArea()
         case .cameraDenied:
-            DenPage(title: T("camera.denied.title"), message: T("camera.denied.body"), top: { closeRow }, extra: { EmptyView() }, buttons: {
+            MessagePage(title: T("camera.denied.title"), message: T("camera.denied.body"), top: { closeRow }, extra: { EmptyView() }, buttons: {
                 PhotosPicker(selection: $pickerItem, matching: .images) { Text(T("intro.library")) }
                     .buttonStyle(FoxButtonStyle())
                 Button(T("camera.denied.settings")) { showSettingsGate = true }

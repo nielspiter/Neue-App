@@ -4,7 +4,6 @@ import PhotoCore
 
 /// Der Bau: Jedes Thema ist eine Kammer, in der die Funde liegen. Dazu der Verlauf nach Tagen und die Abzeichen.
 struct AlbumView: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Find.date, order: .reverse) private var finds: [Find]
     let onDiscover: () -> Void
@@ -80,8 +79,8 @@ struct AlbumView: View {
                             .font(.fox(.title3, .heavy))
                             .foregroundStyle(Color.foxInk)
                             .accessibilityAddTraits(.isHeader)
-                        ForEach(Array((days[day] ?? []).enumerated()), id: \.element.id) { place, find in
-                            NavigationLink(value: find) { row(find, hasThing: place == 0) }.buttonStyle(.plain)
+                        ForEach(days[day] ?? []) { find in
+                            NavigationLink(value: find) { row(find) }.buttonStyle(.plain)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -101,24 +100,16 @@ struct AlbumView: View {
         return day.formatted(Date.FormatStyle(locale: AppLang.locale).weekday(.wide).day().month(.wide))
     }
 
-    /// Der Fund steht auf dem Boden seiner Kammer; beim ersten des Tages steht ein Ding des Fuchses daneben.
-    private func row(_ find: Find, hasThing: Bool) -> some View {
-        HStack(alignment: .bottom, spacing: 16) {
-            FindSticker(find: find, size: 68, standing: true)
+    private func row(_ find: Find) -> some View {
+        HStack(spacing: 16) {
+            FindSticker(find: find, size: 68)
             VStack(alignment: .leading, spacing: 2) {
                 Text(find.name).font(.fox(.title3, .bold)).foregroundStyle(Color.foxInk)
                 Text(find.category.title).font(.fox(.subheadline)).foregroundStyle(Color.foxQuiet)
             }
-            .padding(.bottom, 10)
             Spacer(minLength: 0)
-            if hasThing, !typeSize.isAccessibilitySize {
-                DenDrawing(parts: DenArt.parts(for: find.category), width: 46)
-            }
         }
-        .padding(.top, 8)
-        .padding(.bottom, DenFloor.height)
-        .overlay(alignment: .bottom) { DenFloor() }
-        .padding(.bottom, 6)
+        .padding(.vertical, 6)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

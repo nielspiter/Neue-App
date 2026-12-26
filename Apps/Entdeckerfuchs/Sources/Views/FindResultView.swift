@@ -59,8 +59,9 @@ struct FindResultView: View {
         let big = typeSize.isAccessibilitySize
         return ScrollView {
             VStack(spacing: 0) {
-                // Große Schrift: niedrige Bühne, damit der Schutzsatz ohne Scrollen ganz zu lesen ist.
-                stage(height: big ? 104 : 300)
+                // Große Schrift: niedrige Bühne, damit der Schutzsatz ohne Scrollen ganz zu lesen ist,
+                // aber hoch genug, dass Fuchs und Fund unter dem Schild und dem Schließen-Knopf stehen.
+                stage(height: big ? 160 : 300)
                 VStack(alignment: .leading, spacing: 16) {
                     // Bei sehr großer Schrift steht der Schutz vor dem Namen: Er muss ohne Rollen ganz zu sehen sein.
                     if big { safety }
@@ -74,8 +75,9 @@ struct FindResultView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, big ? 22 : 30)
-                .padding(.top, big ? 18 : 28)
+                .padding(.horizontal, 30)
+                // Das Zeichen vor dem Schutzsatz bleibt frei von der runden Ecke der Kammer.
+                .padding(.top, big ? 34 : 28)
                 .padding(.bottom, 26)
                 .chamber(seed: 6)
                 .padding(.horizontal, 12)
@@ -146,7 +148,8 @@ struct FindResultView: View {
 
     /// Links schnuppert der Fuchs, rechts steht der Fund auf dem Gras.
     private func stage(height: CGFloat) -> some View {
-        let fox = height * 0.87
+        // Auf der niedrigen Bühne kleiner: Oben liegen das Schild und der Schließen-Knopf (bis 46 Punkt).
+        let fox = height * (typeSize.isAccessibilitySize ? 0.62 : 0.87)
         // So breit, dass Fuchs und Fund zusammen auch auf ein schmales iPhone passen.
         let find = fox * 0.6
         return HillStage(height: height, tufts: [0.05, 0.93]) {

@@ -365,6 +365,8 @@ struct MessagePage<Top: View, Extra: View, Buttons: View>: View {
     var stand: CGFloat = 0.4
     /// Fund, den der Fuchs auf dem Kopf trägt.
     var carries: UIImage?
+    /// Gesicht des Fuchses; `nil` = passend zur Haltung.
+    var mood: FoxView.Mood?
     @ViewBuilder var top: Top
     @ViewBuilder var extra: Extra
     @ViewBuilder var buttons: Buttons
@@ -397,7 +399,7 @@ struct MessagePage<Top: View, Extra: View, Buttons: View>: View {
         let room = stage - HillStage<EmptyView>.depth - 8
         let box = pose.box
         let width = min(300, max(80, room / 1.3 * box.width / box.height))
-        return FoxView(pose: pose, width: width, look: look)
+        return FoxView(pose: pose, width: width, look: look, mood: mood)
             .padding(.bottom, -width * (pose.foot - 1) / box.width)
             .overlay(alignment: .topLeading) {
                 // Der Fund liegt auf dem Kopf des sitzenden Fuchses.

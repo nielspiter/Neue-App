@@ -22,7 +22,7 @@ struct QuizView: View {
     var body: some View {
         Group {
             if items.isEmpty {
-                DenPage(title: T("quiz.empty.title"), message: T("quiz.empty.body"), mood: .calm, top: { PageHeader(onParents: onParents) }, extra: { EmptyView() }, buttons: {
+                MessagePage(title: T("quiz.empty.title"), message: T("quiz.empty.body"), mood: .calm, top: { PageHeader(onParents: onParents) }, extra: { EmptyView() }, buttons: {
                     Button(T("home.go"), action: onDiscover).buttonStyle(FoxButtonStyle())
                 })
             } else if index < items.count {
