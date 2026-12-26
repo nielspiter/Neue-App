@@ -141,12 +141,11 @@ struct FamilyPlanView: View {
             }
             plansRoom.padding(.horizontal, 12)
             Group {
-                // Abbuchung direkt unter den Preisen, danach, was ohne Abo gratis bleibt.
+                freeLine
                 ForEach(selected.map(fineParts) ?? [], id: \.self) { part in
                     // Nicht größer als die Überschrift: So stehen die Bedingungen möglichst schon beim Öffnen da.
                     fineText(part).dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 }
-                freeLine
             }
             .foregroundStyle(Color.foxInk)
             .padding(.horizontal, 42)
