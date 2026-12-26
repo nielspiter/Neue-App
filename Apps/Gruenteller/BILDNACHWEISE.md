@@ -15,15 +15,19 @@ Alle Fotos: Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026.
 | demo-brot.jpg | Vollkornbrot mit Hummus und Tomate | nur Testfassung |
 | demo-scan.jpg | dieselbe Bowl auf dunklem Tisch | nur Kamera-Vorschau der Testfassung |
 
-Freigestellte Zutaten in `Resources/Zutaten` (Felder und Vorschauen ohne eigenes Foto, keine Aussage über das wirkliche Essen):
+Einzelne Zutaten in `Resources/Zutaten` (Felder und Vorschauen ohne eigenes Foto, keine Aussage über das wirkliche Essen):
 
 | Datei | Zeigt |
 | --- | --- |
 | zutat-b12.png | Tropffläschchen und Tablette ohne Aufschrift (abgehakte Ergänzung) |
 | zutat-jodsalz.png | Schale mit Salz und Holzlöffel |
-| zutat-omega.png | Walnüsse und geschrotete Leinsamen |
-| zutat-huelsen.png | Kichererbsen, rote Linsen, Kidneybohnen |
-| zutat-gemuese.png | Brokkoli, Grünkohl, rote Paprika |
-| zutat-getreide.png | Haferflocken, Vollkornreis, Vollkornbrot |
+| zutat-hafer.jpg | Haferflocken |
+| zutat-reis.jpg | Vollkornreis |
+| zutat-brot.jpg | Vollkornbrot |
+| zutat-walnuss.jpg | Walnusskerne |
+| zutat-leinsamen.jpg | geschrotete Leinsamen |
+| zutat-huelsen.jpg | Kichererbsen, rote Linsen, Kidneybohnen |
+| zutat-brokkoli.jpg | Brokkoli |
+| zutat-gruenkohl.jpg | Grünkohl |
 
 Teller, Felder und kleine Zeichen sind im Code gezeichnet, die Symbole sind SF Symbols von Apple.

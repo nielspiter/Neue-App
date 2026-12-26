@@ -305,16 +305,12 @@ struct PlatePaywall: View {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            HStack(alignment: isLarge ? .top : .center, spacing: 12) {
-                ring(isOn).padding(.top, isLarge ? 10 : 0)
+            HStack(spacing: 12) {
                 if isLarge {
-                    VStack(alignment: .leading, spacing: 2) {
-                        name(offer)
-                        Text(offer.priceText).font(.body.weight(.semibold))
-                        details(offer)
-                    }
+                    largeRow(offer, isOn: isOn)
                     Spacer(minLength: 0)
                 } else {
+                    ring(isOn)
                     VStack(alignment: .leading, spacing: 1) {
                         name(offer)
                         if offer.trialDays > 0 { Text(T("paywall.trial", offer.trialDays)).font(.footnote).foregroundStyle(Gruen.mute) }
@@ -338,6 +334,21 @@ struct PlatePaywall: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// Größte Schrift: Der Ring steht mittig neben dem Namen, Preis und Gratis-Tage darunter auf derselben Kante.
+    private func largeRow(_ offer: PlanLine, isOn: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 12) {
+                ring(isOn)
+                name(offer)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(offer.priceText).font(.body.weight(.semibold))
+                details(offer)
+            }
+            .padding(.leading, 36)
+        }
     }
 
     private func name(_ offer: PlanLine) -> some View {

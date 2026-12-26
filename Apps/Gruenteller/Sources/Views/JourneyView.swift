@@ -161,7 +161,7 @@ struct JourneyView: View {
 
     // MARK: Weg und Abzeichen
 
-    /// Eine Aussage, die sechs Plätze der besten Woche als kleine Teller, der nächste Schritt. Alles Weitere eine Seite tiefer.
+    /// Eine Aussage, der Teller der besten Woche mit seinen Fotos, der nächste Schritt. Alles Weitere eine Seite tiefer.
     private func road(_ four: [WeekPlate]) -> some View {
         let weeks = four.map(\.week)
         let best = PlateStory.best(weeks)
@@ -181,7 +181,7 @@ struct JourneyView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
             }
-            if let shown = best.map({ four[$0] }) ?? four.last { places(shown).padding(.top, 22) }
+            if let shown = best.map({ four[$0] }) ?? four.last { places(shown).padding(.top, 14) }
             if let next = steps.first(where: { $0.state == .current }) {
                 nextStep(next, gaps: best.map { missing(four[$0]) } ?? []).padding(.top, 24)
             }
@@ -200,16 +200,7 @@ struct JourneyView: View {
         if isLarge {
             NutrientList(levels: plate.levels, words: plate.words, order: Nutrient.plateOrder)
         } else {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 18) {
-                ForEach(Nutrient.plateOrder) { nutrient in
-                    VStack(spacing: 6) {
-                        MiniPlate(nutrient: nutrient, level: plate.levels[nutrient] ?? 0, size: 72)
-                        Text(nutrient.title).font(.subheadline.weight(.semibold)).foregroundStyle(Gruen.ink)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(nutrient.title), \(plate.words[nutrient] ?? "")")
-                }
-            }
+            NamedPlate(plate: plate.view(radius: 104), words: plate.shortWords, nameFont: .subheadline.weight(.semibold))
         }
     }
 

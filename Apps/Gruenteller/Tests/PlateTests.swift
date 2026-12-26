@@ -195,17 +195,63 @@ final class PlateTests: XCTestCase {
     /// Ohne Foto zeigt das Feld die Zutat mit dem größten Beitrag; passt kein Bild, steht ihr Name da.
     func testFieldsWithoutPhotoShowTheMatchingIngredient() {
         let picks = QuickFoods.match("Haferbrei mit Walnüssen und Leinsamen").map { ($0, 1.0) }
-        XCTAssertEqual(FieldMotif.top(.iron, in: picks), .picture(.grains))
-        XCTAssertEqual(FieldMotif.top(.omega3, in: picks), .picture(.omega))
+        XCTAssertEqual(FieldMotif.top(.iron, in: picks), .picture(.oats))
+        XCTAssertEqual(FieldMotif.top(.omega3, in: picks), .picture(.walnuts))
         XCTAssertNil(FieldMotif.top(.b12, in: picks))
         XCTAssertEqual(FieldMotif.meal(.protein, name: "Tofu", plants: [], amount: 18, fromTable: true), .name(T("quick.tofu")))
         XCTAssertEqual(FieldMotif.meal(.iodine, name: "Linsen", plants: [], amount: 32, fromTable: true), .picture(.salt))
         XCTAssertNil(FieldMotif.meal(.iodine, name: "Linsen", plants: [], amount: 16, fromTable: false))
     }
 
+    /// Beispiel der Seite „Ohne Foto“, deutsch und englisch: Jedes Feld nennt die Zutat, die den Nährstoff liefert.
+    func testEachFieldNamesTheFoodThatBringsTheNutrient() {
+        let drink = FieldMotif.name(T("field.name.drink"))
+        for sentence in ["Haferbrei mit Sojadrink, Walnüssen und Leinsamen", "Oat porridge with soy drink, walnuts and linseed"] {
+            let picks = QuickFoods.match(sentence).map { ($0, 1.0) }
+            XCTAssertEqual(picks.map { $0.0.id }, ["oats", "soydrink", "walnuts", "linseeds"], sentence)
+            XCTAssertEqual(FieldMotif.top(.calcium, in: picks), drink, sentence)
+            XCTAssertEqual(FieldMotif.top(.iron, in: picks), .picture(.oats), sentence)
+            XCTAssertEqual(FieldMotif.top(.protein, in: picks), .picture(.oats), sentence)
+            XCTAssertEqual(FieldMotif.top(.omega3, in: picks), .picture(.walnuts), sentence)
+        }
+    }
+
+    /// Der Vorrang gilt nur, wenn der Beitrag auch wirklich ins Gewicht fällt.
+    func testTypicalSourceNeedsARealShare() {
+        let spinach = QuickFoods.match("Spinat mit Sojadrink").map { ($0, 1.0) }
+        XCTAssertEqual(FieldMotif.top(.calcium, in: spinach), .name(T("quick.spinach")))
+    }
+
+    /// Nie ein falsches Essen: Ohne eigenes Bild steht der Name da.
+    func testFoodsWithoutAPictureShowTheirName() {
+        for id in ["soydrink", "calciumdrink", "tofu", "tempeh", "linseedoil", "pasta", "chia"] {
+            XCTAssertNil(IngredientPicture.of(id), id)
+        }
+        XCTAssertEqual(IngredientPicture.of("kale"), .kale)
+        XCTAssertEqual(IngredientPicture.of("rice"), .rice)
+        XCTAssertEqual(FieldMotif.extra(.linseedOil), .name(T("quick.linseedoil")))
+    }
+
+    /// Der Fortschritt ist von der ersten Frage an gleich geteilt und wird nur kürzer, wenn eine Folgefrage wegfällt.
+    func testProgressCountsTheRealQuestions() {
+        let questions = AppRecipe.questions
+        XCTAssertEqual(PlateAnswers.stepCount(questions, answers: OnboardingAnswers(), index: 0), questions.count)
+        var answers = OnboardingAnswers()
+        answers["sex"] = "female"
+        answers["supplements"] = "b12"
+        for index in questions.indices {
+            XCTAssertEqual(PlateAnswers.stepCount(questions, answers: answers, index: index), questions.count, "Frage \(index + 1)")
+        }
+        answers["sex"] = "male"
+        answers["supplements"] = "none"
+        XCTAssertEqual(PlateAnswers.stepCount(questions, answers: answers, index: 0), questions.count)
+        XCTAssertEqual(PlateAnswers.stepCount(questions, answers: answers, index: 1), questions.count - 1)
+        XCTAssertEqual(PlateAnswers.stepCount(questions, answers: answers, index: 6), questions.count - 2)
+    }
+
     @MainActor
     func testIngredientPicturesAreInTheApp() {
-        for picture in [IngredientPicture.supplement, .salt, .omega, .legumes, .vegetables, .grains] {
+        for picture in IngredientPicture.allCases {
             XCTAssertNotNil(PlatePhotos.ingredient(picture), picture.rawValue)
         }
     }

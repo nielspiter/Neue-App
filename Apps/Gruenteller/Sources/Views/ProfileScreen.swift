@@ -357,6 +357,7 @@ struct ProfileScreen: View {
 
 /// Unterseiten mit Formular: zarter Grund, Zeilen auf Porzellan, überall gleich.
 private struct SubPage: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
     let title: String
 
     func body(content: Content) -> some View {
@@ -364,7 +365,7 @@ private struct SubPage: ViewModifier {
             .scrollContentBackground(.hidden)
             .background(Gruen.ground.ignoresSafeArea())
             .toggleStyle(SwitchToggleStyle(tint: Gruen.switchOn))
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .closingHeader(title) { dismiss() }
+            .background { SwipeBack() }
     }
 }

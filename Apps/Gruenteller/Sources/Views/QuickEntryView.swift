@@ -75,13 +75,7 @@ struct QuickEntryView: View {
             .onAppear {
                 if !prefill.isEmpty && sentence.isEmpty { sentence = prefill }
             }
-            .navigationTitle(T("quick.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { dismiss() }
-                }
-            }
+            .closingHeader(T("quick.title"), top: 20) { dismiss() }
         }
     }
 

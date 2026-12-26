@@ -20,7 +20,11 @@ dunkel umgekehrt. Grün `#BFE08F` (Feld) und `#74B72B` (Haken, Schalter) ist die
 
 **Unterseiten mit Eingaben** (Angaben, Erinnerungen, Einstellungen, Ohne Foto): zarter Grund `Gruen.ground`, Zeilen `Gruen.row`. Der Teller oben
 antwortet auf die Eingabe: grün, was eine Ergänzung deckt; beim Eintragen füllt er sich mit. Der Weg im Verlauf ist eine Aussage zur besten
-Woche und sechs kleine Teller, keine Schrittliste.
+Woche und deren Teller mit Fotos, keine Schrittliste. Seiten, die man schließt, haben denselben Kopf (`ClosingHeader`): große Überschrift
+links, runder Knopf rechts, 20 Punkt Rand. Das gilt auch für die Zustimmung (`PlateConsent`, Wortlaut des Kerns).
+
+**Zutaten ohne Foto:** Jedes Feld zeigt die eine Zutat, die den Nährstoff liefert, als Bild bis an den Rand. Gibt es kein Bild davon (Drink,
+Tofu, Öl), steht ihr Name auf neutraler Füllung. Nie ein anderes Essen als das eingetragene.
 
 **Schrift:** Systemschrift. Eine große Überschrift je Seite, die einen Satz über den Teller sagt.
 

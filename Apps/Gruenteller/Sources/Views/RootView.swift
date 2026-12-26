@@ -29,6 +29,23 @@ struct RootView: View {
         return config
     }
 
+    /// Erst die Zustimmung, dann Kamera und Auswertung des Kerns.
+    @ViewBuilder
+    private var scan: some View {
+        if PlateConsent.isNeeded(core) {
+            PlateConsent(onAgree: { withAnimation { core.giveAIConsent() } }, onDecline: { showScan = false })
+        } else {
+            ScanFlowView<PlateAnalysis, PlateResultView>(
+                config: scanConfig,
+                countsAsScan: { $0.isFood },
+                onClose: { showScan = false }
+            ) { scan in
+                PlateResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                                focusSquare: scan.focusSquare, onDone: scan.close, onRetake: scan.retake)
+            }
+        }
+    }
+
     var body: some View {
         TabShell(
             tabs: [
@@ -58,14 +75,7 @@ struct RootView: View {
             quickAfterScan = false
             showQuick = true
         }) {
-            ScanFlowView<PlateAnalysis, PlateResultView>(
-                config: scanConfig,
-                countsAsScan: { $0.isFood },
-                onClose: { showScan = false }
-            ) { scan in
-                PlateResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                                focusSquare: scan.focusSquare, onDone: scan.close, onRetake: scan.retake)
-            }
+            scan
         }
         .sheet(isPresented: $showQuick) { QuickEntryView() }
         .reviewPrompt(core: core, isBusy: showScan || showQuick)

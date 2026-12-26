@@ -66,6 +66,21 @@ enum PlateAnswers {
         return out
     }
 
+    /// Fragen, die von einer anderen abhängen.
+    private static let followUps = ["pregnant": "sex", "b12Rhythm": "supplements"]
+
+    /// Zahl der Fragen für den Fortschritt. Solange die entscheidende Antwort noch aussteht, zählt eine Folgefrage mit:
+    /// So springt der Balken nicht nach oben und ist auf jeder Seite gleich geteilt.
+    static func stepCount(_ questions: [OnboardingQuestion], answers: OnboardingAnswers, index: Int) -> Int {
+        let visible = questions.filter { $0.isVisible(answers) }
+        let past = Set(visible.prefix(index).map(\.id))
+        let counted = questions.filter { question in
+            if let cause = followUps[question.id], !past.contains(cause) { return true }
+            return question.isVisible(answers)
+        }
+        return max(counted.count, 1)
+    }
+
     /// Neue Auswahl bei „mehrere möglich“: „Nichts davon“ schließt alles andere aus.
     static func toggled(_ option: OnboardingOption, in options: [OnboardingOption], chosen: [String]) -> [String] {
         if option.isExclusive { return chosen == [option.id] ? [] : [option.id] }
@@ -117,16 +132,14 @@ struct PlateQuestions: View {
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var visible: [OnboardingQuestion] { questions.filter { $0.isVisible(answers) } }
     private var current: OnboardingQuestion? { visible.indices.contains(index) ? visible[index] : nil }
+    private var steps: Int { PlateAnswers.stepCount(questions, answers: answers, index: index) }
     private var isLast: Bool { index == visible.count - 1 }
 
     var body: some View {
         VStack(spacing: 0) {
             header.readableWidth()
             if isTooYoung, let age = core.config.minimumAge {
-                AgeBlockedView(minimumAge: age) {
-                    withAnimation { isTooYoung = false }
-                }
-                .readableWidth()
+                tooYoung(age).readableWidth()
             } else if let question = current {
                 page(question)
             }
@@ -140,26 +153,54 @@ struct PlateQuestions: View {
         HStack(spacing: 14) {
             Button {
                 Haptics.tap()
-                move(to: index - 1)
+                if isTooYoung { changeBirthYear() } else { move(to: index - 1) }
             } label: {
                 RoundSymbol(systemImage: "chevron.left")
             }
             .buttonStyle(.plain)
-            .opacity(index > 0 && !isTooYoung ? 1 : 0)
-            .disabled(index == 0 || isTooYoung)
+            .opacity(index > 0 ? 1 : 0)
+            .disabled(index == 0)
             .accessibilityLabel(T("q.back"))
             HStack(spacing: 5) {
-                ForEach(0..<max(visible.count, 1), id: \.self) { step in
+                ForEach(0..<steps, id: \.self) { step in
                     Capsule().fill(step <= index ? Gruen.ink : Gruen.line).frame(height: 4)
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("q.progress", index + 1, max(visible.count, 1)))
+            .accessibilityLabel(T("q.progress", index + 1, steps))
             // Gleicht den Zurück-Knopf aus, damit der Fortschritt mittig steht.
             Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
         }
         .padding(.horizontal, Gruen.margin)
         .padding(.top, 4)
+    }
+
+    // MARK: Altersgrenze
+
+    /// Dieselben Worte wie im Kern, gesetzt wie jede andere Seite. Weiter geht es nur mit einem anderen Geburtsjahr.
+    private func tooYoung(_ age: Int) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                PageTitle(String(format: CoreText.current("age.blocked.title"), age))
+                Text(CoreText.current("age.blocked.body"))
+                    .foregroundStyle(Gruen.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Gruen.margin)
+            .padding(.top, 24)
+            .padding(.bottom, Gruen.tail)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BottomBar {
+                Button(CoreText.current("age.blocked.back"), action: changeBirthYear).buttonStyle(PlateButtonStyle())
+            }
+        }
+    }
+
+    private func changeBirthYear() {
+        withAnimation { isTooYoung = false }
     }
 
     // MARK: Seite

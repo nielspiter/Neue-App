@@ -124,8 +124,9 @@ enum ScreenshotSupport {
                         amounts: NutrientAmounts(kcal: 650, protein: 22, iron: 5.8, calcium: 190, iodine: 4, b12: 0, omega3: 0.3),
                         plants: ["chickpeas", "avocado", "carrot", "tomato", "pumpkinseeds"], photo: "demo-bowl")
         case "tofu":
+            // Tofu, Brokkoli und Karotte liefern Protein, Eisen und Calcium, kaum Omega-3.
             return Dish(name: de ? "Tofu-Pfanne" : "Tofu stir-fry",
-                        amounts: NutrientAmounts(kcal: 480, protein: 26, iron: 4.5, calcium: 400, iodine: 6, b12: 0, omega3: 0.5),
+                        amounts: NutrientAmounts(kcal: 480, protein: 26, iron: 4.5, calcium: 400, iodine: 6, b12: 0, omega3: 0.1),
                         plants: ["tofu", "broccoli", "carrot"], photo: "demo-tofu")
         // Werte der folgenden Gerichte aus den Portionen in QuickFoods zusammengezählt.
         case "linsen":

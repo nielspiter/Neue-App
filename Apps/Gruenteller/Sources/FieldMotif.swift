@@ -1,30 +1,37 @@
 import SwiftUI
 
-/// Freigestelltes Bild für ein Feld ohne eigenes Foto. Es zeigt nur, was wirklich gemeint ist.
-enum IngredientPicture: String, Sendable {
+/// Bild für ein Feld ohne eigenes Foto. Jedes zeigt genau eine Zutat, nie etwas, das nicht auf dem Teller lag.
+enum IngredientPicture: String, CaseIterable, Sendable {
     /// Fläschchen und Tablette: jede abgehakte Ergänzung (B12, Jod-Tablette, Algenöl).
     case supplement = "zutat-b12"
     case salt = "zutat-jodsalz"
-    /// Walnüsse und geschrotete Leinsamen.
-    case omega = "zutat-omega"
+    case oats = "zutat-hafer"
+    case rice = "zutat-reis"
+    case bread = "zutat-brot"
+    case walnuts = "zutat-walnuss"
+    /// Geschrotete Leinsamen, nicht das Öl.
+    case linseeds = "zutat-leinsamen"
     /// Kichererbsen, Linsen, Bohnen.
     case legumes = "zutat-huelsen"
-    /// Brokkoli, Grünkohl, Paprika.
-    case vegetables = "zutat-gemuese"
-    /// Haferflocken, Reis, Brot.
-    case grains = "zutat-getreide"
+    case broccoli = "zutat-brokkoli"
+    case kale = "zutat-gruenkohl"
 
-    /// Ein einzelnes Ding steht ganz im Feld; Loses füllt es bis an den Rand.
+    /// Ein einzelnes Ding steht freigestellt im Feld; Loses füllt es ganz, bis an den Rand.
     var isSingle: Bool { self == .supplement || self == .salt }
+    var fileType: String { isSingle ? "png" : "jpg" }
 
-    /// Nur Lebensmittel, die auf dem Bild zu sehen sind (Leinöl steht beim Leinsamen).
+    /// Nur Lebensmittel, die auf dem Bild zu sehen sind. Alles andere (Drink, Tofu, Öl) bekommt seinen Namen.
     static func of(_ food: String) -> IngredientPicture? {
         switch food {
         case "iodsalt": return .salt
-        case "walnuts", "linseeds", "linseedoil": return .omega
+        case "oats": return .oats
+        case "rice": return .rice
+        case "bread": return .bread
+        case "walnuts": return .walnuts
+        case "linseeds": return .linseeds
         case "lentils", "chickpeas", "beans": return .legumes
-        case "broccoli", "kale": return .vegetables
-        case "oats", "rice", "bread": return .grains
+        case "broccoli": return .broccoli
+        case "kale": return .kale
         default: return nil
         }
     }
@@ -55,22 +62,38 @@ enum FieldMotif: Equatable, Sendable {
         switch extra {
         case .iodisedSalt: return .picture(.salt)
         case .fortifiedDrink: return .name(T("field.name.drink"))
-        case .linseedOil: return .picture(.omega)
+        case .linseedOil: return .name(T("quick.linseedoil"))
         }
     }
 
-    /// Das Lebensmittel mit dem größten Beitrag zu diesem Nährstoff.
+    /// Wofür ein Lebensmittel bekannt ist. Liefert es mindestens halb so viel wie das stärkste, steht es im Feld:
+    /// Bei Haferbrei mit Sojadrink, Walnüssen und Leinsamen zeigt Calcium den Drink und Eisen die Haferflocken.
+    private static func isTypical(_ food: String, for nutrient: Nutrient) -> Bool {
+        switch nutrient {
+        case .calcium: return ["calciumdrink", "soydrink", "soyyogurt", "tofu", "kale", "broccoli", "mineralwater"].contains(food)
+        case .iron: return ["oats", "millet", "lentils", "chickpeas", "beans", "tofu", "tempeh"].contains(food)
+        case .omega3: return ["walnuts", "linseeds", "linseedoil", "chia"].contains(food)
+        case .protein, .iodine, .b12: return false
+        }
+    }
+
+    /// Das Lebensmittel, das diesen Nährstoff vor allem liefert.
     static func top(_ nutrient: Nutrient, in picks: [(QuickFood, Double)]) -> FieldMotif? {
-        var best: QuickFood?
-        var most = 0.0
+        guard let best = strongest(nutrient, in: picks) else { return nil }
+        let typical = picks.filter { isTypical($0.0.id, for: nutrient) }
+        if let known = strongest(nutrient, in: typical), known.amount >= best.amount / 2 {
+            return FieldMotif.food(known.food)
+        }
+        return FieldMotif.food(best.food)
+    }
+
+    private static func strongest(_ nutrient: Nutrient, in picks: [(QuickFood, Double)]) -> (food: QuickFood, amount: Double)? {
+        var best: (food: QuickFood, amount: Double)?
         for (food, portions) in picks {
             let amount = food.amounts[nutrient] * portions
-            if amount > most {
-                most = amount
-                best = food
-            }
+            if amount > (best?.amount ?? 0) { best = (food: food, amount: amount) }
         }
-        return best.map { FieldMotif.food($0) }
+        return best
     }
 
     /// Die Ergänzung am Ergebnis mit dem größten Beitrag.
@@ -157,7 +180,7 @@ struct FieldMotifView: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
                 .frame(width: radius * 0.66)
-                .offset(place(0.64))
+                .offset(place(nameShare))
         default:
             Image(systemName: "fork.knife")
                 .font(.system(size: max(radius * 0.17, 9), weight: .medium))
@@ -165,6 +188,9 @@ struct FieldMotifView: View {
                 .offset(place(0.6 * reach))
         }
     }
+
+    /// Ist das Feld nur teils gefüllt, steht der Name oben und unten im freien Teil darüber, nicht auf der Kante der Füllung.
+    private var nameShare: CGFloat { reach < 1 && index % 3 == 0 ? 0.82 : 0.64 }
 
     private func place(_ share: CGFloat) -> CGSize {
         PlateWedge.place(PlateWedge.angle(index), radius * share)

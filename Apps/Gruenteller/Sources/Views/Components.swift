@@ -36,10 +36,10 @@ enum PlatePhotos {
 
     private static var ingredients: [IngredientPicture: UIImage] = [:]
 
-    /// Freigestelltes Zutatenbild, einmal geladen.
+    /// Zutatenbild, einmal geladen.
     static func ingredient(_ picture: IngredientPicture) -> UIImage? {
         if let known = ingredients[picture] { return known }
-        guard let path = Bundle.main.path(forResource: picture.rawValue, ofType: "png"),
+        guard let path = Bundle.main.path(forResource: picture.rawValue, ofType: picture.fileType),
               let image = UIImage(contentsOfFile: path) else { return nil }
         ingredients[picture] = image
         return image

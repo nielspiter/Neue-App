@@ -15,8 +15,8 @@ enum Gruen {
     static let onGreen = pair(0x14161B, 0x14161B)
     /// Eingeschalteter Schalter; im Dunkeln grau, damit der weiße Knopf sichtbar bleibt.
     static let switchOn = pair(0x14161B, 0x8A91A0)
-    /// Neutraler Grund eines Felds ohne Foto: heller als ein leeres Feld, auch im Dunkeln.
-    static let tray = pair(0xEEF1F5, 0x5A6170)
+    /// Neutrale Füllung eines Felds ohne Foto: im Hellen dunkler, im Dunkeln heller als ein leeres Feld. So bleibt kein heller Fleck.
+    static let tray = pair(0xC9D0DC, 0x5A6170)
     /// Porzellan: Rand, Spiegel, Umriss, leeres Feld.
     static let rimLight = pair(0xFFFFFF, 0x33363F)
     static let rimShade = pair(0xEDEFF3, 0x22242B)
@@ -101,6 +101,63 @@ struct PlateButtonStyle: ButtonStyle {
     }
 }
 
+/// Kopf jeder Seite, die man wieder schließt: große Überschrift links, runder Knopf rechts, Ränder wie auf den Hauptseiten.
+struct ClosingHeader: View {
+    let title: String
+    var onGround = false
+    let onClose: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            PageTitle(title)
+            Button(action: onClose) { RoundSymbol(systemImage: "xmark", onGround: onGround) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("common.close"))
+        }
+        // Lange Wörter wie „Einstellungen“ passen auch bei größter Schrift ungeteilt neben den Knopf.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+}
+
+extension View {
+    /// Formulare und Listen: Der Kopf steht fest über den Zeilen und ersetzt die Leiste des Systems.
+    func closingHeader(_ title: String, top: CGFloat = 4, onClose: @escaping () -> Void) -> some View {
+        contentMargins(.horizontal, Gruen.margin, for: .scrollContent)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                ClosingHeader(title: title, onGround: true, onClose: onClose)
+                    .padding(.horizontal, Gruen.margin)
+                    .padding(.top, top)
+                    .padding(.bottom, 10)
+                    .background(Gruen.ground, ignoresSafeAreaEdges: .top)
+            }
+            .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// Ohne die Leiste des Systems schaltet iOS das Zurückwischen vom Rand ab; das holt es zurück.
+struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Host { Host() }
+    func updateUIViewController(_ controller: Host, context: Context) {}
+
+    final class Host: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            navigationController?.interactivePopGestureRecognizer?.delegate = Gate.shared
+            navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+        }
+    }
+
+    /// Nur auf Unterseiten und nie mitten in einem Wechsel.
+    final class Gate: NSObject, UIGestureRecognizerDelegate {
+        static let shared = Gate()
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            guard let stack = gestureRecognizer.view?.next as? UINavigationController else { return false }
+            return stack.viewControllers.count > 1 && stack.transitionCoordinator == nil
+        }
+    }
+}
+
 /// Kleiner Knopf in einer Zeile.
 struct PillButtonStyle: ButtonStyle {
     var onSoft = false
@@ -122,13 +179,15 @@ struct PillButtonStyle: ButtonStyle {
 /// Runder Zeichen-Knopf (schließen, teilen), 44 Punkt.
 struct RoundSymbol: View {
     let systemImage: String
+    /// Auf dem zarten Grund der Eingabeseiten wäre der übliche Kreis unsichtbar.
+    var onGround = false
 
     var body: some View {
         Image(systemName: systemImage)
             .font(.system(size: 17, weight: .semibold))
             .foregroundStyle(Gruen.ink)
             .frame(width: 44, height: 44)
-            .background(Gruen.soft, in: Circle())
+            .background(onGround ? Gruen.row : Gruen.soft, in: Circle())
             .contentShape(Circle())
     }
 }
