@@ -277,6 +277,13 @@ final class WohnideeTests: XCTestCase {
         }
     }
 
+    /// Die Wandecke links reißt im Foto kurz vor der Fußleiste ab: Dort darf keine Farbe auf die Nachbarwand laufen.
+    func testPaintStaysOnItsWallWhereTheCornerFadesOut() throws {
+        let result = try coverage("DemoBefore", [PaintPoint(x: 0.52, y: 0.36)])
+        for (x, y) in [(0.181, 0.653), (0.17, 0.665), (0.19, 0.63)] { XCTAssertLessThan(result.at(x, y), 50, "Nachbarwand \(x) \(y)") }
+        XCTAssertGreaterThan(result.at(0.21, 0.64), 150)
+    }
+
     /// Weiße Wand im Tageslicht: Zimmerdecke, Fensterrahmen, Heizkörper, Tür und Lampe bleiben frei.
     func testPaleWallStopsAtCeilingWindowRadiatorAndDoor() throws {
         let result = try coverage("DemoBedroom", [PaintPoint(x: 0.1, y: 0.35)])

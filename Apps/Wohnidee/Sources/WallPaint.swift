@@ -494,6 +494,7 @@ struct WallField: Sendable {
         }
         // Steht der Regler weit links, nur ein paar Bildpunkte. Weit weg von der sicheren Fläche muss die Farbe genau stimmen.
         let steps = tolerance < 24 ? 6 : count
+        let corner = cornerEnds()
         let close = Int(Float(max(width, height)) * 0.09)
         var step = 0
         while step < steps, !front.isEmpty {
@@ -504,7 +505,7 @@ struct WallField: Sendable {
                 let wallLight = nearLight[index]
                 let wallTone = nearTone[index]
                 forEachNeighbour(of: index) { near in
-                    guard joins[near], !area[near], !ridge[near] else { return }
+                    guard joins[near], !area[near], !ridge[near], !corner[near] else { return }
                     let value = sharpLight[near]
                     let y = max(value, 20)
                     let b = sharpBlue[near] / y
@@ -521,6 +522,11 @@ struct WallField: Sendable {
             }
             front = next
         }
+        // Liegt auf beiden Seiten der gedachten Linie Wand, gehört auch sie dazu.
+        for index in 0..<count where corner[index] && joins[index] && !area[index] {
+            let x = index % width
+            if x >= 3, x + 3 < width, area[index - 3] || area[index - 2], area[index + 3] || area[index + 2] { area[index] = true }
+        }
         // Der scharfe Schatten neben einem Bild gehört zur Wand.
         var left = [Bool](repeating: false, count: count)
         var all = area
@@ -533,6 +539,46 @@ struct WallField: Sendable {
             let part = Self.connected(from: start, in: &left, width: width)
             if part.count < count / 200, isShadow(part, wall: all, hanging: hanging) { for index in part { area[index] = true } }
         }
+    }
+
+    /// Senkrechte Wandecken reißen kurz vor Boden oder Decke oft ab. Sie werden gerade ein Stück verlängert, sonst läuft die Farbe durch
+    /// die Lücke auf die Nachbarwand.
+    private func cornerEnds() -> [Bool] {
+        var result = [Bool](repeating: false, count: width * height)
+        let run = max(20, height / 15)
+        let reach = max(12, height / 18)
+        for index in ridge.indices where ridge[index] {
+            let x = index % width
+            let y = index / width
+            guard x >= 3, x < width - 3 else { continue }
+            for down in [1, -1] {
+                // Nur am Ende der Kante: Die nächsten drei Zeilen sind leer.
+                if (1...3).contains(where: { ahead in
+                    let row = y + ahead * down
+                    return row >= 0 && row < height && (x - 2...x + 2).contains { ridge[row * width + $0] }
+                }) { continue }
+                var at = x
+                var length = 0
+                while length < run {
+                    let row = y - (length + 1) * down
+                    guard row >= 0, row < height, at >= 1, at < width - 1,
+                          let next = [at, at - 1, at + 1].first(where: { ridge[row * width + $0] }) else { break }
+                    at = next
+                    length += 1
+                }
+                guard length >= run else { continue }
+                let slope = Double(x - at) / Double(length)
+                guard abs(slope) < 0.2 else { continue }
+                for step in 1...reach {
+                    let row = y + step * down
+                    let column = x + Int((slope * Double(step)).rounded())
+                    guard row >= 0, row < height, column >= 0, column < width - 1 else { break }
+                    result[row * width + column] = true
+                    result[row * width + column + 1] = true
+                }
+            }
+        }
+        return result
     }
 
     /// Blasse Wand noch ein kurzes Stück weiter, bis eine Kante kommt: Neben Möbeln liegt oft ein Schatten oder ein Farbschein.
@@ -676,7 +722,23 @@ struct WallField: Sendable {
                 touches = true
             }
         }
-        return touches && part.count * 2 >= (right - left + 1) * (bottom - top + 1)
+        guard touches else { return false }
+        if part.count * 2 >= (right - left + 1) * (bottom - top + 1) { return true }
+        // Seitliches Licht wirft den Schatten um eine Ecke. Ein Rahmen füllt alle vier Seiten, der Schatten lässt mindestens eine frei.
+        guard right - left >= 8, bottom - top >= 8 else { return false }
+        let depth = max(2, min(right - left, bottom - top) / 10)
+        var rowsLeft = Set<Int>(), rowsRight = Set<Int>(), columnsTop = Set<Int>(), columnsBottom = Set<Int>()
+        for index in part {
+            let x = index % width
+            let y = index / width
+            if x < left + depth { rowsLeft.insert(y) }
+            if x > right - depth { rowsRight.insert(y) }
+            if y < top + depth { columnsTop.insert(x) }
+            if y > bottom - depth { columnsBottom.insert(x) }
+        }
+        let rows = [rowsLeft, rowsRight].map { Double($0.count) / Double(bottom - top + 1) }
+        let columns = [columnsTop, columnsBottom].map { Double($0.count) / Double(right - left + 1) }
+        return (rows + columns).min() ?? 1 < 0.5 && (rows + columns).max() ?? 0 > 0.8
     }
 
     /// Glatte Stellen ohne Möbelkante und ohne langen Knick; `line` sind die Kanten und Knicke, über die nichts wächst.
