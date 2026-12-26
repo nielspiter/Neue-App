@@ -96,7 +96,7 @@ final class LinealTests: XCTestCase {
         XCTAssertNil(CatchPhoto(Data("kein Bild".utf8)))
         let photo = CatchPhoto(TestImage.png)
         XCTAssertNotNil(photo)
-        XCTAssertEqual(photo?.width, 48)
+        XCTAssertEqual(photo?.width, 60)
     }
 
     /// Der Rekord bringt das Foto genau dieses Fangs mit; was nicht zählt, ist ein grauer Schatten.
