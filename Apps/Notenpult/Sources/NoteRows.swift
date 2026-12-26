@@ -31,7 +31,8 @@ struct NoteRow: Equatable {
 enum NoteRows {
     /// Aus gut einer Armlänge (60 cm) lesbar.
     static let least: CGFloat = 9
-    private static let most: CGFloat = 13
+    /// Steht nur ein Takt in der Reihe, bleibt rechts lieber Platz, als dass er riesig wird und weniger Reihen passen.
+    private static func most(_ count: Int) -> CGFloat { count == 1 ? 10.5 : 13 }
     /// Rand links und rechts; er ist schmaler als der für Text, denn hier zählt jeder Punkt.
     static let margin: CGFloat = 8
     /// Luft zwischen zwei Reihen; darin liegt auch der Strich unter dem laufenden Takt.
@@ -55,7 +56,7 @@ enum NoteRows {
         let common = drafts.map { $0.scale * CGFloat($0.row.line.pitch) }.min() ?? least
         return drafts.map { entry -> NoteRow in
             let draft = entry.row, own: CGFloat = entry.scale * CGFloat(draft.line.pitch)
-            let pitch: CGFloat = min(own, 1.1 * common, most)
+            let pitch: CGFloat = min(own, 1.1 * common, most(draft.pieces.count))
             return draft.row(imageWidth: pitch / CGFloat(draft.line.pitch), pitch: pitch)
         }
     }
@@ -94,8 +95,8 @@ enum NoteRows {
                 for part in 1..<count {
                     let wish = from + Double(part) * step
                     // Die leere Stelle, die dem gleichmäßigen Teilen am nächsten kommt.
-                    let first: Double = max(start + 0.3 * step, wish - 0.35 * step), last: Double = min(to - 0.3 * step, wish + 0.35 * step)
-                    let near = line.free.filter { $0 > first && $0 < last }
+                    let low: Double = max(start + 0.3 * step, wish - 0.35 * step), high: Double = min(to - 0.3 * step, wish + 0.35 * step)
+                    let near = line.free.filter { $0 > low && $0 < high }
                     guard let cut = near.min(by: { abs($0 - wish) < abs($1 - wish) }) else { continue }
                     out.append(NoteRow.Piece(from: start, to: cut, bar: first + index))
                     start = cut
