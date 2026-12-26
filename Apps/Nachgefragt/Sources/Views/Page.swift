@@ -224,7 +224,8 @@ struct BeadButton: View {
                     .font(Look.sectionTitle)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                    .padding(.horizontal, 14)
+                    // Unter der Mitte ist die Kugel schmaler: große Wörter brauchen mehr Abstand zum Rand.
+                    .padding(.horizontal, typeSize.isAccessibilitySize ? 30 : 14)
             }
             .foregroundStyle(Look.onAccent)
             .frame(width: side, height: side)

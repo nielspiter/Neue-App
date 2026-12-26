@@ -3,6 +3,7 @@
 "after.block" = "Duits blokkeernummer 116 116 bellen";
 "after.block.note" = "Dit nummer blokkeert dag en nacht kaarten. Niet elke bank doet mee; bel dan uw eigen bank.";
 "after.click" = "Alleen geklikt";
+"after.details" = "Preciezer uitleggen";
 "after.intro" = "Dit overkomt veel mensen, ook voorzichtige. Hoe sneller u iets doet, hoe beter.";
 "after.money" = "Geld overgemaakt";
 "after.offline" = "Deze pagina werkt ook zonder internet en telt niet als vraag.";
@@ -10,10 +11,16 @@
 "after.program" = "Programma geïnstalleerd";
 "after.row" = "Al geklikt of betaald?";
 "after.step1" = "Geld overgemaakt of kaartgegevens ingevuld? Bel meteen uw bank en laat uw kaart en internetbankieren blokkeren. Het nummer staat op uw kaart of bankafschrift, niet in het bericht.";
+"after.step1.if" = "Gaat het om geld of kaartgegevens, bel dan meteen uw bank.";
+"after.step1.short" = "Bel meteen uw bank om kaart en internetbankieren te blokkeren.";
 "after.step2" = "Reageer niet meer, maar wis niets. Maak schermafbeeldingen van berichten, nummers en betalingen.";
+"after.step2.short" = "Reageer niet meer, wis niets en maak schermafbeeldingen.";
 "after.step3" = "Wachtwoord ingevuld? Wijzig het op de echte website. Typ het adres zelf in.";
+"after.step3.short" = "Wijzig het wachtwoord op de echte website.";
 "after.step4" = "Een programma geïnstalleerd, of had iemand toegang tot uw apparaat? Haal het van het internet, verwijder het programma en vraag iemand om hulp.";
+"after.step4.short" = "Verbreek het internet, verwijder het programma en vraag hulp.";
 "after.step5" = "Doe aangifte bij de politie. Geef daarna het aangiftenummer aan uw bank.";
+"after.step5.short" = "Doe aangifte bij de politie.";
 "after.title" = "Dit kunt u nu doen";
 "after.what" = "Wat is er gebeurd?";
 "ask.freeLeft" = "Vandaag nog %d gratis vragen";
@@ -268,6 +275,7 @@
 "scam.howto.title" = "Hoe maak ik een schermafbeelding?";
 "scam.never" = "Uw bank en de politie vragen nooit om uw pincode, codes of wachtwoord.";
 "scam.new" = "Nieuw bericht";
+"scam.other" = "Anders laten zien";
 "scam.question" = "Komt een bericht u vreemd voor?";
 "scam.reasons" = "Waarom";
 "scam.recent" = "Onlangs gecontroleerd";

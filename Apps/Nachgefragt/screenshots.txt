@@ -18,6 +18,7 @@ light
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 07-fragen-groesste-schrift -shotStage 2 -seedDemo YES -startTab ask -prefs.textSize largest
 09-betrug -shotStage 2 -seedDemo YES -startTab scam
+09b-anders-zeigen -shotStage 2 -seedDemo YES -startTab scam -shotWays YES
 10-antwort -shotStage 2 -seedDemo YES -shotNote question -shotPart step.1
 10b-antwort-melden -shotStage 2 -seedDemo YES -shotNote question -shotReport YES
 11-profil -shotStage 2 -seedDemo YES -shotProfile YES

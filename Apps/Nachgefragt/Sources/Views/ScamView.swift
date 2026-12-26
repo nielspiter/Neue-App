@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// „Betrug?“: Der Haken fragt, ob an einer Nachricht etwas faul ist. Ein Hauptknopf (Bildschirmfoto), darunter drei Wege als Zeilen
-/// und die eine Regel, die immer gilt. Hilfe nach einem Klick steht fest unten. Das Ergebnis zeigt `NoteScreen`.
+/// „Betrug?“: Der Haken fragt, ob an einer Nachricht etwas faul ist. Ein Hauptknopf (Bildschirmfoto), die drei anderen Wege hinter
+/// „Anders zeigen“, dazu die eine Regel, die immer gilt. Hilfe nach einem Klick steht fest unten. Das Ergebnis zeigt `NoteScreen`.
 struct ScamView: View {
     @Environment(CoreServices.self) private var core
     @Environment(NoteStore.self) private var store
@@ -15,6 +15,10 @@ struct ScamView: View {
     @State private var speech = SpeechInput()
     @State private var showsText = false
     @State private var showsHowTo = false
+    @State private var showsWays = ScreenshotSupport.showsWays
+    /// Höhe der Statusleiste und Breite der Seite: danach richtet sich, wo die Schnur herkommt.
+    @State private var topInset: CGFloat = 59
+    @State private var pageWidth: CGFloat = 393
     @State private var showsMicIntro = false
     @State private var showsAftermath = false
     @FocusState private var typing: Bool
@@ -32,6 +36,8 @@ struct ScamView: View {
                     }
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { topInset = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         .photoSources($picking, images: $asker.scamPhotos)
         .speechSupport(speech, asksFirst: $showsMicIntro, start: startListening)
         .hidesMenu(typing || isHearing)
@@ -41,6 +47,8 @@ struct ScamView: View {
 
     private var isHearing: Bool { speech.isListening || speech.status == .finishing }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Gibt es oben eine Aussparung, hinter der die Schnur hervorkommt?
+    private var entersCentered: Bool { topInset > 30 }
     private var hasText: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     private var showsTextArea: Bool { showsText || !draft.isEmpty }
     private var hasSomething: Bool { !asker.scamPhotos.isEmpty || hasText }
@@ -89,13 +97,9 @@ struct ScamView: View {
                     .foregroundStyle(Look.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.trailing, 118)
-            .frame(minHeight: 184, alignment: .topLeading)
-            .overlay(alignment: .topTrailing) {
-                HookPicture(scale: 0.85, line: 560)
-                    .padding(.trailing, 37)
-                    .offset(y: -494)
-            }
+            .padding(.trailing, HookOnCord.textMargin(width: pageWidth - 2 * Look.gutter, entersCentered: entersCentered))
+            .frame(maxWidth: .infinity, minHeight: 184, alignment: .topLeading)
+            .overlay(alignment: .top) { HookOnCord(entersCentered: entersCentered) }
             .overlay(alignment: .topTrailing) { ProfileButton { asker.path = [.profile] } }
         }
     }
@@ -134,6 +138,16 @@ struct ScamView: View {
                 .buttonStyle(WordButtonStyle(kind: hasSomething ? .outlined : .filled))
                 .disabled(isFull)
             howTo
+            ActionRow(
+                symbol: "ellipsis.circle", title: T("scam.other"), showsLine: showsWays, arrow: showsWays ? "chevron.up" : "chevron.down"
+            ) { showsWays.toggle() }
+            .accessibilityAddTraits(showsWays ? .isSelected : [])
+            if showsWays { otherWays }
+        }
+    }
+
+    private var otherWays: some View {
+        VStack(spacing: 0) {
             ActionRow(symbol: "camera", title: T("scam.camera")) { picking.openCamera() }
                 .disabled(isFull)
             ActionRow(symbol: "phone", title: T("scam.call"), action: tellAboutCall)
@@ -273,16 +287,6 @@ enum Aftermath: String, CaseIterable {
 
     var title: String { T(self == .all ? "after.title" : "after.\(rawValue)") }
 
-    var symbol: String {
-        switch self {
-        case .money: return "creditcard"
-        case .password: return "key"
-        case .program: return "arrow.down.circle"
-        case .click: return "hand.tap"
-        case .all: return "list.number"
-        }
-    }
-
     /// Schlüssel der Schritte. Bei PIN und Fernzugriff ist oft auch das Konto in Gefahr, darum steht dort der Schritt mit der Bank dabei.
     var steps: [String] {
         switch self {
@@ -294,6 +298,19 @@ enum Aftermath: String, CaseIterable {
         }
     }
 
+    /// Was an der Schnur steht: je Schritt ein kurzer Satz, ausführlich der ganze Wortlaut. „Alle Schritte“ gelten je nach Fall, darum
+    /// steht dort immer der ganze Wortlaut mit seiner Frage davor.
+    func lines(isDetailed: Bool) -> [String] {
+        if isDetailed || self == .all { return steps.map { T($0) } }
+        return steps.map { T(shortKey($0)) }
+    }
+
+    /// Den Anruf bei der Bank braucht nach einer Überweisung jeder, sonst nur, wenn Geld oder Kartendaten betroffen sind.
+    func shortKey(_ step: String) -> String {
+        if step == "after.step1", self != .money { return "after.step1.if" }
+        return step + ".short"
+    }
+
     /// Nur geklickt: Dafür muss niemand seine Karte sperren.
     var needsBlocking: Bool { self != .click }
 }
@@ -302,11 +319,11 @@ enum Aftermath: String, CaseIterable {
 /// App: funktioniert ohne Internet, ohne KI und kostet keine Frage. „Alle Schritte zeigen“ steht auf beiden Seiten.
 struct AftermathSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(Prefs.trustedName) private var trustedName = ""
     @AppStorage(Prefs.trustedPhone) private var trustedPhone = ""
     @State private var chosen: Aftermath?
+    @State private var showsDetails = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -342,21 +359,18 @@ struct AftermathSheet: View {
         Text(T("after.intro"))
             .font(Look.lead)
             .foregroundStyle(Look.ink)
-        VStack(spacing: 10) {
+        VStack(spacing: 0) {
             ForEach(Aftermath.answers, id: \.self) { answer in
                 Button { choose(answer) } label: { answerLabel(answer) }.buttonStyle(.plain)
             }
         }
-        .padding(.top, 4)
+        .coordinateSpace(.named(CordColumn.space))
         allSteps
     }
 
     private func answerLabel(_ answer: Aftermath) -> some View {
-        HStack(spacing: 14) {
-            // Bei sehr großer Schrift gehört die Breite dem Wort.
-            if !typeSize.isAccessibilitySize {
-                Image(systemName: answer.symbol).font(Look.sectionTitle).frame(minWidth: 36).accessibilityHidden(true)
-            }
+        HStack(spacing: 12) {
+            CordBead()
             Text(answer.title)
                 .font(Look.rowTitle)
                 .multilineTextAlignment(.leading)
@@ -365,15 +379,16 @@ struct AftermathSheet: View {
             Image(systemName: "chevron.right").smallText().foregroundStyle(Look.mute).accessibilityHidden(true)
         }
         .foregroundStyle(Look.ink)
-        .padding(.horizontal, 18)
         .padding(.vertical, 12)
-        .frame(minHeight: 78)
-        .background(Look.card, in: RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
+        .frame(minHeight: 72)
+        .background(alignment: .leading) {
+            CordColumn(startsHere: answer == Aftermath.answers.first, endsHere: answer == Aftermath.answers.last)
+        }
         .contentShape(Rectangle())
     }
 
     private var allSteps: some View {
-        ActionRow(symbol: Aftermath.all.symbol, title: T("after.all"), showsLine: false) { choose(.all) }
+        ActionRow(symbol: "list.number", title: T("after.all"), showsLine: false) { choose(.all) }
     }
 
     // MARK: Hilfe
@@ -384,8 +399,21 @@ struct AftermathSheet: View {
             .buttonStyle(.plain)
         heading(chosen.title)
         calls(chosen)
-        NumberedList(chosen.steps.map { T($0) })
-        if chosen != .all { allSteps }
+        CordSteps(chosen.lines(isDetailed: showsDetails))
+        if chosen != .all {
+            VStack(spacing: 0) {
+                detailRow
+                allSteps
+            }
+        }
+    }
+
+    /// Kurze Sätze oder der ganze Wortlaut der Schritte.
+    private var detailRow: some View {
+        ActionRow(
+            symbol: "text.alignleft", title: showsDetails ? T("note.more.hide") : T("after.details"),
+            arrow: showsDetails ? "chevron.up" : "chevron.down"
+        ) { showsDetails.toggle() }
     }
 
     /// Wen man jetzt anruft: zuerst der Sperr-Notruf, dann die Vertrauensperson. Genau ein Knopf ist kräftig.
@@ -401,7 +429,7 @@ struct AftermathSheet: View {
         }
         let person = TrustedPerson(name: trustedName, phone: trustedPhone)
         if let call = person.callURL {
-            CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: blocks ? .outlined : .filled)
+            CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: blocks ? .outlined : .filled, showsPhone: true)
         }
     }
 
@@ -414,6 +442,7 @@ struct AftermathSheet: View {
 
     private func choose(_ new: Aftermath?) {
         Haptics.tap()
+        showsDetails = false
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { chosen = new }
         UIAccessibility.post(notification: .screenChanged, argument: nil)
     }

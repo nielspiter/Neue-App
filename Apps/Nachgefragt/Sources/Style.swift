@@ -178,7 +178,8 @@ struct WordButtonBody: View {
             .font(kind == .outlined ? Look.quietButton : Look.button)
             .multilineTextAlignment(.center)
             .foregroundStyle(foreground)
-            .padding(.vertical, typeSize.isAccessibilitySize ? 10 : 4)
+            // Zweizeilige Knöpfe wachsen, statt oben und unten am Rand zu kleben.
+            .padding(.vertical, typeSize.isAccessibilitySize ? 14 : 12)
             .frame(maxWidth: .infinity, minHeight: kind == .outlined ? Look.buttonHeight : Look.mainButtonHeight)
             .padding(.horizontal, 14)
             .background(background, in: shape)

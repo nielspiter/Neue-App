@@ -3,6 +3,7 @@
 "after.block" = "Sperr-Notruf 116 116 anrufen";
 "after.block.note" = "Der Sperr-Notruf sperrt Karten rund um die Uhr. Nicht jede Bank macht mit; dann hilft die Nummer Ihrer Bank.";
 "after.click" = "Nur geklickt";
+"after.details" = "Genauer erklären";
 "after.intro" = "Das passiert vielen, auch vorsichtigen Menschen. Je schneller Sie handeln, desto besser.";
 "after.money" = "Geld überwiesen";
 "after.offline" = "Diese Seite geht auch ohne Internet und zählt nicht als Frage.";
@@ -10,10 +11,16 @@
 "after.program" = "Programm installiert";
 "after.row" = "Schon geklickt oder bezahlt?";
 "after.step1" = "Geld überwiesen oder Kartendaten eingegeben? Rufen Sie sofort Ihre Bank an und lassen Sie Karte und Online-Banking sperren. Die Nummer steht auf Ihrer Karte oder auf dem Kontoauszug, nicht in der Nachricht.";
+"after.step1.if" = "Sind Geld oder Kartendaten betroffen, rufen Sie sofort Ihre Bank an.";
+"after.step1.short" = "Rufen Sie sofort Ihre Bank an und lassen Sie alles sperren.";
 "after.step2" = "Antworten Sie nicht mehr, aber löschen Sie nichts. Machen Sie Bildschirmfotos von Nachrichten, Nummern und Zahlungen.";
+"after.step2.short" = "Nicht mehr antworten, nichts löschen, Bildschirmfotos machen.";
 "after.step3" = "Passwort eingegeben? Ändern Sie es auf der echten Seite. Tippen Sie die Adresse selbst ein.";
+"after.step3.short" = "Ändern Sie das Passwort auf der echten Seite.";
 "after.step4" = "Ein Programm installiert, oder jemand hatte Zugriff auf Ihr Gerät? Trennen Sie es vom Internet, löschen Sie das Programm und lassen Sie sich dabei helfen.";
+"after.step4.short" = "Gerät vom Internet trennen, Programm löschen, Hilfe holen.";
 "after.step5" = "Erstatten Sie Anzeige bei der Polizei. Geben Sie das Aktenzeichen danach Ihrer Bank.";
+"after.step5.short" = "Erstatten Sie Anzeige bei der Polizei.";
 "after.title" = "Das können Sie jetzt tun";
 "after.what" = "Was ist passiert?";
 "ask.freeLeft" = "Heute noch %d Fragen gratis";
@@ -268,6 +275,7 @@
 "scam.howto.title" = "Wie mache ich ein Bildschirmfoto?";
 "scam.never" = "Ihre Bank und die Polizei fragen nie nach PIN, TAN oder Passwort.";
 "scam.new" = "Neue Nachricht";
+"scam.other" = "Anders zeigen";
 "scam.question" = "Kommt Ihnen eine Nachricht komisch vor?";
 "scam.reasons" = "Darum";
 "scam.recent" = "Zuletzt geprüft";

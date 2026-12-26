@@ -164,6 +164,8 @@ struct NoteScreen: View {
                 .lineLimit(ScamWords.title(note.verdict).count > 14 ? 2 : 1)
                 .minimumScaleFactor(0.5)
                 .fixedSize(horizontal: false, vertical: true)
+                // Luft um das große Wort sparen, damit „Vorlesen“ auf kleinen iPhones ganz ins erste Bild passt.
+                .padding(.vertical, isLarge ? 0 : -5)
             Group {
                 Text(ScamWords.subtitle(note.verdict))
                 Text(note.title).spokenMark(current == "title")
@@ -190,11 +192,12 @@ struct NoteScreen: View {
     /// Der wichtigste Rat, wen man fragt und „Vorlesen“.
     @ViewBuilder
     private func advicePart(_ zettel: Zettel) -> some View {
+        // Das Tempo steht hier nicht: Es wird im Profil eingestellt. Einziger kräftiger Knopf ist der Anruf.
         // Bei sehr großer Schrift zuerst „Vorlesen“: Wer so groß liest, hört lieber zu.
         if isLarge { player(zettel) }
         firstAdvice(zettel.note)
         if zettel.note.verdict != .likelyHarmless { askSomeone(zettel) }
-        if isLarge { rateButton } else { player(zettel) }
+        if !isLarge { player(zettel) }
     }
 
     /// Text der Nachricht; war sie nur auf Fotos zu sehen, deren Anzahl.
@@ -219,10 +222,10 @@ struct NoteScreen: View {
     private func askSomeone(_ zettel: Zettel) -> some View {
         let person = TrustedPerson(name: trustedName, phone: trustedPhone)
         if let call = person.callURL {
-            CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: .outlined, showsPhone: true)
+            CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: .filled, showsPhone: true)
         } else {
             ShareLink(item: shareText(zettel)) { Text(T("scam.askSomeone")) }
-                .buttonStyle(.wordOutlined)
+                .buttonStyle(.word)
         }
     }
 
@@ -268,7 +271,7 @@ struct NoteScreen: View {
                     .padding(.vertical, 12)
             }
         } else if zettel.note.verdict != .likelyHarmless {
-            VStack(spacing: 8) {
+            VStack(spacing: 5) {
                 AlarmRow {
                     reader.pause()
                     showsAftermath = true
@@ -276,7 +279,7 @@ struct NoteScreen: View {
                 if !isLarge { shortWarning.multilineTextAlignment(.center).padding(.horizontal, Look.gutter) }
             }
             .padding(.top, 4)
-            .padding(.bottom, 8)
+            .padding(.bottom, 4)
         }
     }
 
@@ -299,17 +302,38 @@ struct NoteScreen: View {
         }
     }
 
-    /// Runder Knopf mit Wort, rechts das Tempo. Bei sehr großer Schrift steht das Tempo weiter unten auf der Seite.
+    /// Runder Knopf mit Wort, bei Antworten rechts das Tempo. Bei sehr großer Schrift steht das Tempo weiter unten auf der Seite.
     private func player(_ zettel: Zettel) -> some View {
         HStack(spacing: 12) {
             playButton(zettel)
             Spacer(minLength: 0)
-            if !isLarge { rateButton }
+            if !isLarge, zettel.mode == .question { rateButton }
+        }
+    }
+
+    /// Neben „… anrufen“ bleibt „Vorlesen“ ruhig: graue Fläche, grünes Zeichen.
+    @ViewBuilder
+    private func playSymbol(isQuiet: Bool) -> some View {
+        let side: CGFloat = isQuiet && !isLarge ? 48 : min(max(playSide, 60), 80)
+        let image = Image(systemName: reader.state == .speaking ? "pause.fill" : "play.fill")
+        if isQuiet {
+            image
+                .font(.system(size: 21))
+                .foregroundStyle(Look.accentText)
+                .frame(width: side, height: side)
+                .background(Look.card, in: Circle())
+        } else {
+            image
+                .font(.system(size: 26))
+                .foregroundStyle(Look.onAccent)
+                .frame(width: side, height: side)
+                .background { BeadBackground() }
         }
     }
 
     private func playButton(_ zettel: Zettel) -> some View {
-        Button {
+        let isQuiet = zettel.mode == .scam && zettel.note.verdict != .likelyHarmless
+        return Button {
             switch reader.state {
             case .idle: speak(zettel)
             case .speaking: reader.pause()
@@ -317,12 +341,7 @@ struct NoteScreen: View {
             }
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: reader.state == .speaking ? "pause.fill" : "play.fill")
-                    .font(.system(size: 26))
-                    .foregroundStyle(Look.onAccent)
-                    .frame(width: min(max(playSide, 60), 80), height: min(max(playSide, 60), 80))
-                    .background { BeadBackground() }
-                    .accessibilityHidden(true)
+                playSymbol(isQuiet: isQuiet).accessibilityHidden(true)
                 Text(playTitle)
                     .font(Look.button)
                     .foregroundStyle(Look.ink)

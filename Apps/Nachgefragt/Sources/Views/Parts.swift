@@ -155,6 +155,7 @@ struct ActionRow: View {
     let symbol: String
     let title: String
     var showsLine = true
+    var arrow = "chevron.right"
     let action: () -> Void
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -176,7 +177,7 @@ struct ActionRow: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
+                Image(systemName: arrow)
                     .smallText()
                     .foregroundStyle(Look.mute)
                     .accessibilityHidden(true)

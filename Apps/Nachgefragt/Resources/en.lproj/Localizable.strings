@@ -3,6 +3,7 @@
 "after.block" = "Call the German blocking line 116 116";
 "after.block.note" = "The line blocks cards around the clock. Not every bank takes part; in that case use your bank’s number.";
 "after.click" = "I only clicked";
+"after.details" = "Explain in detail";
 "after.intro" = "This happens to many people, careful ones too. The sooner you act, the better.";
 "after.money" = "I sent money";
 "after.offline" = "This page also works without the internet and does not count as a question.";
@@ -10,10 +11,16 @@
 "after.program" = "I installed a program";
 "after.row" = "Already clicked or paid?";
 "after.step1" = "Sent money or entered card details? Call your bank straight away and have your card and online banking blocked. The number is on your card or bank statement, not in the message.";
+"after.step1.if" = "If money or card details are involved, call your bank straight away.";
+"after.step1.short" = "Call your bank now to block your card and online banking.";
 "after.step2" = "Do not reply any more, but do not delete anything. Take screenshots of messages, numbers and payments.";
+"after.step2.short" = "Do not reply, do not delete anything, take screenshots.";
 "after.step3" = "Entered a password? Change it on the real website. Type the address yourself.";
+"after.step3.short" = "Change the password on the real website.";
 "after.step4" = "Installed a program, or did someone have access to your device? Take it off the internet, delete the program and get someone to help you.";
+"after.step4.short" = "Go offline, delete the program and get someone to help.";
 "after.step5" = "Report it to the police. Then give the case number to your bank.";
+"after.step5.short" = "Report it to the police.";
 "after.title" = "What you can do now";
 "after.what" = "What happened?";
 "ask.freeLeft" = "%d free questions left today";
@@ -268,6 +275,7 @@
 "scam.howto.title" = "How do I take a screenshot?";
 "scam.never" = "Your bank and the police never ask for your PIN, codes or password.";
 "scam.new" = "New message";
+"scam.other" = "Show it another way";
 "scam.question" = "Does a message seem odd to you?";
 "scam.reasons" = "Here is why";
 "scam.recent" = "Recently checked";

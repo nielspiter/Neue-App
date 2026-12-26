@@ -3,6 +3,7 @@
 "after.block" = "Ligar 116 116 (bloqueio, Alemanha)";
 "after.block.note" = "Este número bloqueia cartões a qualquer hora. Nem todos os bancos participam; nesse caso ligue para o seu.";
 "after.click" = "Só cliquei";
+"after.details" = "Explicar melhor";
 "after.intro" = "Acontece a muita gente, também a pessoas prudentes. Quanto mais depressa agir, melhor.";
 "after.money" = "Enviei dinheiro";
 "after.offline" = "Esta página funciona também sem internet e não conta como pergunta.";
@@ -10,10 +11,16 @@
 "after.program" = "Instalei um programa";
 "after.row" = "Já clicou ou pagou?";
 "after.step1" = "Enviou dinheiro ou introduziu dados do cartão? Ligue já para o seu banco e peça para bloquear o cartão e o acesso online. O número está no cartão ou no extrato, não na mensagem.";
+"after.step1.if" = "Se envolver dinheiro ou dados do cartão, ligue já para o seu banco.";
+"after.step1.short" = "Ligue já para o banco para bloquear o cartão e o acesso online.";
 "after.step2" = "Não responda mais, mas não apague nada. Faça capturas de ecrã das mensagens, números e pagamentos.";
+"after.step2.short" = "Não responda mais, não apague nada e faça capturas de ecrã.";
 "after.step3" = "Introduziu uma palavra-passe? Altere-a no site verdadeiro. Escreva o endereço à mão.";
+"after.step3.short" = "Altere a palavra-passe no site verdadeiro.";
 "after.step4" = "Instalou um programa ou alguém teve acesso ao seu dispositivo? Desligue-o da internet, apague o programa e peça ajuda.";
+"after.step4.short" = "Desligue a internet, apague o programa e peça ajuda.";
 "after.step5" = "Apresente queixa à polícia. Depois dê o número da queixa ao seu banco.";
+"after.step5.short" = "Apresente queixa à polícia.";
 "after.title" = "O que pode fazer agora";
 "after.what" = "O que aconteceu?";
 "ask.freeLeft" = "Hoje ainda %d perguntas grátis";
@@ -268,6 +275,7 @@
 "scam.howto.title" = "Como faço uma captura de ecrã?";
 "scam.never" = "O seu banco e a polícia nunca pedem o PIN, códigos ou a palavra-passe.";
 "scam.new" = "Nova mensagem";
+"scam.other" = "Mostrar de outra forma";
 "scam.question" = "Uma mensagem parece-lhe estranha?";
 "scam.reasons" = "Porquê";
 "scam.recent" = "Verificados recentemente";

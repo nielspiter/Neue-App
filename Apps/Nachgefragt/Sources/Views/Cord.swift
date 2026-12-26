@@ -499,24 +499,73 @@ struct WaitingCord: View {
     }
 }
 
-/// Der Haken allein, wahlweise mit Schnur nach oben. Die Öse sitzt bei x = 12 × `scale`.
+/// Haken an der Schnur neben der Überschrift von „Betrug?“. Die Schnur kommt wie im Einstieg hinter Kameraaussparung oder Dynamic Island
+/// hervor, statt durch die Statusleiste zu laufen. Ohne Aussparung hängt sie gerade rechts neben der Uhr.
+struct HookOnCord: View {
+    let entersCentered: Bool
+    /// Länge über der Oberkante, damit beim Ziehen nach unten kein Ende zu sehen ist.
+    private static let reach: CGFloat = 494
+    private static let height: CGFloat = 184
+    private static let scale: CGFloat = 0.85
+
+    /// Freier Rand rechts neben der Überschrift; `width` ist die Breite des Inhalts.
+    static func textMargin(width: CGFloat, entersCentered: Bool) -> CGFloat {
+        entersCentered ? max(118, width / 2 - 52) : 118
+    }
+
+    static func points(width: CGFloat, entersCentered: Bool) -> [CGPoint] {
+        let end = reach + 70
+        guard entersCentered else {
+            let x = width - 103
+            return [CGPoint(x: x, y: 0), CGPoint(x: x, y: end)]
+        }
+        // So weit innen, dass auch die runden Ecken der Dynamic Island die Schnur verdecken.
+        let start = width / 2 + 38
+        let eye = start + 36
+        return [
+            CGPoint(x: start, y: 0), CGPoint(x: start, y: reach - 40), CGPoint(x: start, y: reach - 20),
+            CGPoint(x: start + 14, y: reach), CGPoint(x: eye - 7, y: reach + 26),
+            CGPoint(x: eye, y: reach + 52), CGPoint(x: eye, y: end)
+        ]
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            let points = Self.points(width: size.width, entersCentered: entersCentered)
+            let track = CordTrack(through: points, width: 8)
+            CordInk.draw(track, width: 8, tone: .red, ground: Look.paper, in: context)
+            let end = points[points.count - 1]
+            CordInk.hook(eye: CGPoint(x: end.x, y: end.y + 6), scale: Self.scale, tone: .red, in: context)
+        }
+        .frame(height: Self.reach + Self.height + 20)
+        .offset(y: -Self.reach)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+}
+
+/// Perle an der Schnur vor einer Antwort zum Antippen.
+struct CordBead: View {
+    var body: some View {
+        Canvas { context, size in
+            CordInk.bead(at: CGPoint(x: CordColumn.center, y: size.height / 2), radius: 12, fill: .green, in: context)
+        }
+        .frame(width: CordColumn.center * 2, height: 26)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+}
+
+/// Der Haken allein. Die Öse sitzt bei x = 12 × `scale`.
 struct HookPicture: View {
     var scale: CGFloat = 1
-    /// Länge der Schnur über der Öse.
-    var line: CGFloat = 0
     var tone: CordTone = .red
-
-    static func size(scale: CGFloat, line: CGFloat) -> CGSize { CGSize(width: 90 * scale, height: line + 148 * scale) }
 
     var body: some View {
         Canvas { context, _ in
-            let eye = CGPoint(x: 12 * scale, y: line + 12 * scale)
-            if line > 0 {
-                CordInk.vertical(x: eye.x, from: 0, to: eye.y - 7 * scale, width: 8, tone: tone, in: context)
-            }
-            CordInk.hook(eye: eye, scale: scale, tone: tone, in: context)
+            CordInk.hook(eye: CGPoint(x: 12 * scale, y: 12 * scale), scale: scale, tone: tone, in: context)
         }
-        .frame(width: Self.size(scale: scale, line: line).width, height: Self.size(scale: scale, line: line).height)
+        .frame(width: 90 * scale, height: 148 * scale)
         .accessibilityHidden(true)
         .allowsHitTesting(false)
     }
@@ -537,7 +586,7 @@ struct HookedCard: View {
     private var isHooked: Bool { verdict == .caution }
     private var isHarmless: Bool { verdict == .likelyHarmless }
     /// Das Loch liegt 24 pt unter der Oberkante, der Haken braucht darüber seine Höhe.
-    static func hookRoom(scale: CGFloat) -> CGFloat { 128 * scale - 24 + 22 }
+    static func hookRoom(scale: CGFloat) -> CGFloat { 128 * scale - 24 + 6 }
 
     var body: some View {
         card

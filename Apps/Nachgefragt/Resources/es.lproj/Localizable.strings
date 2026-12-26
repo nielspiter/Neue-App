@@ -3,6 +3,7 @@
 "after.block" = "Llamar al 116 116 (bloqueo, Alemania)";
 "after.block.note" = "Este número bloquea tarjetas a cualquier hora. No todos los bancos participan; en ese caso llame al suyo.";
 "after.click" = "Solo he hecho clic";
+"after.details" = "Explicar con detalle";
 "after.intro" = "Le pasa a mucha gente, también a la prudente. Cuanto antes actúe, mejor.";
 "after.money" = "He enviado dinero";
 "after.offline" = "Esta página funciona también sin internet y no cuenta como pregunta.";
@@ -10,10 +11,16 @@
 "after.program" = "He instalado un programa";
 "after.row" = "¿Ya ha hecho clic o pagado?";
 "after.step1" = "¿Ha enviado dinero o introducido datos de la tarjeta? Llame enseguida a su banco y pida bloquear la tarjeta y la banca en línea. El número está en su tarjeta o en el extracto, no en el mensaje.";
+"after.step1.if" = "Si hay dinero o datos de la tarjeta en juego, llame ya a su banco.";
+"after.step1.short" = "Llame ya a su banco para bloquear la tarjeta y la banca en línea.";
 "after.step2" = "No responda más, pero no borre nada. Haga capturas de los mensajes, números y pagos.";
+"after.step2.short" = "No responda más, no borre nada y haga capturas de pantalla.";
 "after.step3" = "¿Ha introducido una contraseña? Cámbiela en la página verdadera. Escriba usted la dirección.";
+"after.step3.short" = "Cambie la contraseña en la página verdadera.";
 "after.step4" = "¿Ha instalado un programa o alguien ha entrado en su dispositivo? Desconéctelo de internet, borre el programa y pida ayuda.";
+"after.step4.short" = "Desconecte internet, borre el programa y pida ayuda.";
 "after.step5" = "Denúncielo a la policía. Después dé el número de la denuncia a su banco.";
+"after.step5.short" = "Denúncielo a la policía.";
 "after.title" = "Qué puede hacer ahora";
 "after.what" = "¿Qué ha pasado?";
 "ask.freeLeft" = "Hoy quedan %d preguntas gratis";
@@ -268,6 +275,7 @@
 "scam.howto.title" = "¿Cómo hago una captura de pantalla?";
 "scam.never" = "Su banco y la policía nunca le piden el PIN, claves ni la contraseña.";
 "scam.new" = "Nuevo mensaje";
+"scam.other" = "Mostrar de otra forma";
 "scam.question" = "¿Le parece raro un mensaje?";
 "scam.reasons" = "Por qué";
 "scam.recent" = "Comprobados hace poco";

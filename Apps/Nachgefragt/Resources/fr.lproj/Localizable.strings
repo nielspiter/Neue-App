@@ -3,6 +3,7 @@
 "after.block" = "Appeler le 116 116 (blocage, Allemagne)";
 "after.block.note" = "Ce numéro bloque les cartes jour et nuit. Toutes les banques n’y participent pas ; dans ce cas, appelez votre banque.";
 "after.click" = "J’ai seulement cliqué";
+"after.details" = "Expliquer en détail";
 "after.intro" = "Cela arrive à beaucoup de gens, même prudents. Plus vous agissez vite, mieux c’est.";
 "after.money" = "J’ai envoyé de l’argent";
 "after.offline" = "Cette page marche aussi sans Internet et ne compte pas comme une question.";
@@ -10,10 +11,16 @@
 "after.program" = "J’ai installé un programme";
 "after.row" = "Déjà cliqué ou payé ?";
 "after.step1" = "Argent envoyé ou données de carte saisies ? Appelez tout de suite votre banque et faites bloquer la carte et la banque en ligne. Le numéro est sur votre carte ou votre relevé, pas dans le message.";
+"after.step1.if" = "Si de l’argent ou votre carte est en jeu, appelez vite votre banque.";
+"after.step1.short" = "Appelez vite votre banque pour bloquer carte et accès en ligne.";
 "after.step2" = "Ne répondez plus, mais n’effacez rien. Faites des captures d’écran des messages, des numéros et des paiements.";
+"after.step2.short" = "Ne répondez plus, n’effacez rien, faites des captures d’écran.";
 "after.step3" = "Mot de passe saisi ? Changez-le sur le vrai site. Tapez vous-même l’adresse.";
+"after.step3.short" = "Changez le mot de passe sur le vrai site.";
 "after.step4" = "Un programme installé, ou quelqu’un a eu accès à votre appareil ? Coupez Internet, supprimez le programme et faites-vous aider.";
+"after.step4.short" = "Coupez Internet, supprimez le programme et faites-vous aider.";
 "after.step5" = "Portez plainte à la police. Donnez ensuite le numéro du dossier à votre banque.";
+"after.step5.short" = "Portez plainte à la police.";
 "after.title" = "Ce que vous pouvez faire";
 "after.what" = "Que s’est-il passé ?";
 "ask.freeLeft" = "Encore %d questions gratuites aujourd’hui";
@@ -268,6 +275,7 @@
 "scam.howto.title" = "Comment faire une capture d’écran ?";
 "scam.never" = "Votre banque et la police ne demandent jamais votre code secret ni votre mot de passe.";
 "scam.new" = "Nouveau message";
+"scam.other" = "Montrer autrement";
 "scam.question" = "Un message vous semble bizarre ?";
 "scam.reasons" = "Pourquoi";
 "scam.recent" = "Vérifiés récemment";

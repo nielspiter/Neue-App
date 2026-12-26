@@ -94,12 +94,9 @@ struct KlariloPaywall: View {
             VStack(alignment: .leading, spacing: 0) {
                 head
                 if isLarge {
-                    // Größte Schriften: Preise zuerst, alles rollt mit.
+                    // Größte Schriften: Preise zuerst; Preis und Kaufknopf stehen fest unten.
                     plans.padding(.top, 14)
-                    if let offer = selected {
-                        terms(offer).padding(.top, 14)
-                        buyButton(offer).padding(.top, 14)
-                    }
+                    if let offer = selected { terms(offer).padding(.top, 14) }
                     freeLine.padding(.top, 20)
                     beads.padding(.top, 18)
                 } else {
@@ -116,10 +113,14 @@ struct KlariloPaywall: View {
             .padding(.bottom, 16)
         }
         .fixedFoot {
-            if !isLarge, let offer = selected {
-                buyButton(offer)
-                    .padding(.horizontal, Look.gutter)
-                    .padding(.vertical, 10)
+            if let offer = selected {
+                VStack(spacing: 6) {
+                    if isLarge { footPrice(offer) }
+                    buyButton(offer)
+                }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .padding(.horizontal, Look.gutter)
+                .padding(.vertical, 10)
             }
         }
         .tint(Look.accent)
@@ -315,6 +316,16 @@ struct KlariloPaywall: View {
     }
 
     // MARK: Kauf
+
+    /// Bei sehr großer Schrift passen die Abos nicht ins erste Bild: Darum steht der Betrag direkt über dem Kaufknopf.
+    private func footPrice(_ offer: Offer) -> some View {
+        Text(verbatim: "\(offer.price) \(offer.period)")
+            .font(Look.bodyStrong)
+            .foregroundStyle(Look.ink)
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
 
     private func buyButton(_ offer: Offer) -> some View {
         Button { buy(offer) } label: {

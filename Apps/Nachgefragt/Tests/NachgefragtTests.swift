@@ -441,6 +441,26 @@ final class NachgefragtTests: XCTestCase {
         }
         XCTAssertEqual(Aftermath.money.steps.first, "after.step1", "Bei Geld zuerst die Bank")
         XCTAssertFalse(Aftermath.click.needsBlocking)
+        // Kurz und ausführlich: gleiche Zahl und Reihenfolge, kein fehlender Text; „Alle Schritte“ immer im ganzen Wortlaut.
+        for answer in Aftermath.answers {
+            let short = answer.lines(isDetailed: false)
+            XCTAssertEqual(short.count, answer.steps.count)
+            XCTAssertFalse(short.contains { $0.hasPrefix("after.") }, "Text fehlt: \(answer)")
+            XCTAssertEqual(answer.lines(isDetailed: true), answer.steps.map { T($0) })
+        }
+        XCTAssertEqual(Aftermath.all.lines(isDetailed: false), Aftermath.all.steps.map { T($0) })
+    }
+
+    /// Die Schnur zum Haken bleibt hinter der Aussparung, bis sie unter der Statusleiste ist, und läuft nie durch die Überschrift.
+    @MainActor
+    func testHookCordStaysOutOfTheStatusBar() {
+        for width in [335.0, 350.0, 362.0, 400.0] as [CGFloat] {
+            let points = HookOnCord.points(width: width, entersCentered: true)
+            let inBar = points.filter { $0.y <= 494 - 20 }
+            XCTAssertEqual(inBar.count, 3)
+            XCTAssertTrue(inBar.allSatisfy { $0.x == width / 2 + 38 })
+            XCTAssertLessThanOrEqual(width - HookOnCord.textMargin(width: width, entersCentered: true), width / 2 + 52)
+        }
     }
 
     func testTranscriptKeepsWordsAfterAPause() {

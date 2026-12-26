@@ -3,6 +3,7 @@
 "after.block" = "Zadzwoń: 116 116 (blokada, Niemcy)";
 "after.block.note" = "Ten numer blokuje karty przez całą dobę. Nie każdy bank w tym uczestniczy; wtedy proszę zadzwonić do swojego banku.";
 "after.click" = "Tylko kliknięte";
+"after.details" = "Wyjaśnij dokładniej";
 "after.intro" = "To zdarza się wielu osobom, także ostrożnym. Im szybciej Państwo zareagują, tym lepiej.";
 "after.money" = "Pieniądze wysłane";
 "after.offline" = "Ta strona działa też bez internetu i nie liczy się jako pytanie.";
@@ -10,10 +11,16 @@
 "after.program" = "Program zainstalowany";
 "after.row" = "Link już otwarty albo zapłacone?";
 "after.step1" = "Pieniądze wysłane albo podane dane karty? Proszę od razu zadzwonić do banku i zablokować kartę oraz bankowość internetową. Numer jest na karcie lub wyciągu, nie w wiadomości.";
+"after.step1.if" = "Jeśli chodzi o pieniądze lub dane karty, proszę od razu zadzwonić do banku.";
+"after.step1.short" = "Proszę od razu zadzwonić do banku i zablokować kartę oraz dostęp online.";
 "after.step2" = "Proszę już nie odpowiadać, ale niczego nie usuwać. Proszę zrobić zrzuty ekranu wiadomości, numerów i płatności.";
+"after.step2.short" = "Proszę nie odpowiadać, niczego nie usuwać i zrobić zrzuty ekranu.";
 "after.step3" = "Hasło podane? Proszę je zmienić na prawdziwej stronie, wpisując adres samodzielnie.";
+"after.step3.short" = "Proszę zmienić hasło na prawdziwej stronie.";
 "after.step4" = "Zainstalowany program albo ktoś miał dostęp do urządzenia? Proszę odłączyć je od internetu, usunąć program i poprosić kogoś o pomoc.";
+"after.step4.short" = "Proszę odłączyć internet, usunąć program i poprosić o pomoc.";
 "after.step5" = "Proszę zgłosić sprawę policji, a potem podać bankowi numer zgłoszenia.";
+"after.step5.short" = "Proszę zgłosić sprawę policji.";
 "after.title" = "Co można teraz zrobić";
 "after.what" = "Co się stało?";
 "ask.freeLeft" = "Dziś jeszcze %d bezpłatne pytania";
@@ -268,6 +275,7 @@
 "scam.howto.title" = "Jak zrobić zrzut ekranu?";
 "scam.never" = "Bank i policja nigdy nie pytają o PIN, kody ani hasło.";
 "scam.new" = "Nowa wiadomość";
+"scam.other" = "Pokaż inaczej";
 "scam.question" = "Czy jakaś wiadomość wydaje się dziwna?";
 "scam.reasons" = "Dlaczego";
 "scam.recent" = "Ostatnio sprawdzone";

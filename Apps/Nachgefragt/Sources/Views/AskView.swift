@@ -153,7 +153,8 @@ struct AskView: View {
     private func choiceLabel(_ symbol: String, _ title: String) -> some View {
         HStack(spacing: 9) {
             if !isLarge { Image(systemName: symbol).accessibilityHidden(true) }
-            Text(title).lineLimit(1).minimumScaleFactor(0.7)
+            // Bei sehr großer Schrift bekommt das längere Wort mehr Breite, statt kleiner zu werden: beide Knöpfe gleich groß geschrieben und gleich hoch.
+            Text(title).lineLimit(1).minimumScaleFactor(0.7).fixedSize(horizontal: isLarge, vertical: false)
         }
     }
 
