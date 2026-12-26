@@ -107,10 +107,10 @@ struct OutfitResultView: View {
 
     /// Heller, im Dunkeln dunkler Verlauf unter der Uhr: Uhrzeit und Akku bleiben auf jedem Foto lesbar.
     private var clockVeil: some View {
-        let stops = [Gradient.Stop(color: Tone.page.opacity(0.72), location: 0), Gradient.Stop(color: Tone.page.opacity(0.62), location: 0.6),
-                     Gradient.Stop(color: Tone.page.opacity(0), location: 1)]
-        let veil = LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
-        return Color.clear.frame(height: 14).background(veil, ignoresSafeAreaEdges: .top)
+        // Der Verlauf reicht als Ganzes vom oberen Rand bis hinter die Knöpfe, sonst endet er unter der Uhr mit einer sichtbaren Kante.
+        let stops = [Gradient.Stop(color: Tone.page.opacity(0.6), location: 0), Gradient.Stop(color: Tone.page.opacity(0.44), location: 0.4),
+                     Gradient.Stop(color: Tone.page.opacity(0.14), location: 0.75), Gradient.Stop(color: Tone.page.opacity(0), location: 1)]
+        return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom).ignoresSafeArea(edges: .top).frame(height: 64)
             .allowsHitTesting(false).accessibilityHidden(true)
     }
 
