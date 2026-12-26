@@ -166,7 +166,7 @@ struct RoomsView: View {
         let sketch = PlanRoom(kind: .living, pieces: [.sofa, .tv, .shelf, .table, .lamp, .rug])
         if big { blankText.padding(.top, 12) }
         if big { scanButton.padding(.top, 20) }
-        RoomFrame(pieces: sketch.pieces, focus: [], showsPlus: true, onTap: { _ in onScan(RoomSetup.firstEmpty(rooms)) }).padding(.top, big ? 24 : 18)
+        RoomFrame(pieces: sketch.pieces, focus: []).padding(.top, big ? 24 : 18)
         if !big { blankText.padding(.top, 20) }
     }
 

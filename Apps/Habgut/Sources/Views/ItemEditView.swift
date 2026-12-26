@@ -106,17 +106,17 @@ struct ItemEditView: View {
         }
     }
 
-    /// Ein kleiner Ausschnitt bleibt klein und scharf, statt über die ganze Breite gezogen zu werden.
+    /// Ein kleiner Ausschnitt bleibt klein und scharf in der Mitte einer ruhigen Fläche über die ganze Breite.
     private func mainPhoto(_ image: UIImage) -> some View {
         let height: CGFloat = typeSize.isAccessibilitySize ? 160 : 190
         let sharp = image.size.width * image.scale / max(displayScale, 1) * 1.5
         let fills = sharp >= UIScreen.main.bounds.width - 2 * PageGrid.side
         let side = min(height, max(sharp, 96))
         return Color.clear
-            .frame(width: fills ? nil : side, height: fills ? height : side)
-            .overlay { Image(uiImage: image).resizable().interpolation(.high).scaledToFill() }
+            .frame(height: fills ? height : side)
+            .overlay { Image(uiImage: image).resizable().interpolation(.high).scaledToFill().frame(width: fills ? nil : side).clipped() }
+            .background(Tone.wall)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// In sehr großer Schrift wird ein langes Wort kleiner statt getrennt.

@@ -91,7 +91,7 @@ struct CheckView: View {
                 ShareBar(low: now.share(now.totals.all.low), high: now.coverage).padding(.top, 20)
                 scale(now)
             }
-            Text(T("check.noverdict")).font(.subheadline).foregroundStyle(Tone.mute).padding(.top, insured > 0 ? 6 : 16)
+            Text(T("check.noverdict")).font(.subheadline).foregroundStyle(Tone.mute).padding(.top, insured > 0 ? 14 : 16)
         }
     }
 
@@ -125,7 +125,7 @@ struct CheckView: View {
     }
 
     private func legendLine(_ color: Color, _ text: String) -> some View {
-        HStack(spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             Circle().fill(color).frame(width: 10, height: 10).accessibilityHidden(true)
             Text(text)
         }

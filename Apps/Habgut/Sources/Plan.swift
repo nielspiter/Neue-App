@@ -331,8 +331,6 @@ struct RoomFrame: View {
     var metres: CGFloat = 5.2
     var focus: Set<String>?
     var isEmpty = false
-    /// Dasselbe Plus wie in jedem leeren Raum, auch über blassen Möbeln.
-    var showsPlus = false
     /// Antippen: das getroffene Stück oder nil.
     var onTap: ((RoomPiece?) -> Void)?
 
@@ -354,7 +352,7 @@ struct RoomFrame: View {
                     RoomModel(pieces: placed, scale: proxy.size.width / metres, isEmpty: isEmpty, wallHeight: Projection.frameWall, focus: focus)
                 }
             }
-            .overlay { if isEmpty || showsPlus { PlusMark() } }
+            .overlay { if isEmpty { PlusMark() } }
             .clipped()
             .padding(.top, PlanLayout.wall)
             .padding(.horizontal, PlanLayout.wall)
