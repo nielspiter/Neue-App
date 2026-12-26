@@ -54,7 +54,7 @@ struct QuickEntryView: View {
             List {
                 sentenceSection
                 if order.isEmpty {
-                    if !recent.isEmpty { recentSection }
+                    if recent.isEmpty { exampleSection } else { recentSection }
                 } else {
                     plateSection
                     pickedSection
@@ -62,6 +62,7 @@ struct QuickEntryView: View {
                 searchSection
             }
             .scrollDismissesKeyboard(.interactively)
+            .contentMargins(.bottom, order.isEmpty ? 0 : Gruen.tail, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .background(Gruen.ground.ignoresSafeArea())
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -98,6 +99,17 @@ struct QuickEntryView: View {
             if order.isEmpty { Text(T("quick.sentence.footer")) }
         }
         .listRowBackground(Gruen.row)
+    }
+
+    /// Noch nie etwas gegessen gemeldet: der blasse Beispielteller, wie er sich gleich füllt.
+    private var exampleSection: some View {
+        Section {
+            SamplePlate.pale(radius: 92)
+                .frame(maxWidth: .infinity)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 8, trailing: 0))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+        }
     }
 
     private var recentSection: some View {

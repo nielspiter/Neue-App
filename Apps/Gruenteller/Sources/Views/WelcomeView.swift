@@ -1,11 +1,13 @@
 import SwiftUI
 import PhotoCore
 
-/// Vor dem Fragebogen: der Teller, um den sich alles dreht, mit einem leeren Platz. Danach übernimmt der Kern.
+/// Vor dem Fragebogen: der Teller, um den sich alles dreht, mit einem leeren Platz. Dann die Fragen am Teller, danach der Kern.
 struct AppEntry<Content: View>: View {
     /// Schlüssel des Kerns: 0 = Fragebogen, 1 = Ziele, 2 = fertig.
     @AppStorage("core.stage") private var stage = 0
     @AppStorage("gruen.welcomeSeen") private var seen = false
+    /// Fertige Antworten: Ziele berechnen, dann geht es zu den Richtwerten.
+    let onAnswers: (OnboardingAnswers) -> Void
     @ViewBuilder var content: () -> Content
 
     /// Wer schon mitten im Fragebogen war oder eine bestimmte Frage fotografiert, landet dort und nicht wieder am Anfang.
@@ -17,6 +19,12 @@ struct AppEntry<Content: View>: View {
         Group {
             if stage == 0, !seen, !isMidway {
                 WelcomeView { withAnimation(.easeInOut) { seen = true } }
+            } else if stage == 0 {
+                PlateQuestions(questions: AppRecipe.questions) { answers in
+                    OnboardingStore.save(answers)
+                    onAnswers(answers)
+                    withAnimation(.easeInOut) { stage = 1 }
+                }
             } else {
                 content()
             }
@@ -31,22 +39,6 @@ struct AppEntry<Content: View>: View {
 struct WelcomeView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let onContinue: () -> Void
-
-    private static let fields: [Nutrient: PlateField] = {
-        let photo = PlateField(level: 2, source: .photo(UUID()))
-        return [
-            .iron: photo, .protein: photo, .calcium: PlateField(level: 1, source: .photo(UUID())),
-            .b12: PlateField(level: 2, source: .own), .omega3: PlateField(level: 2, source: .own), .iodine: .empty
-        ]
-    }()
-
-    private var pictures: [Nutrient: UIImage] {
-        var out: [Nutrient: UIImage] = [:]
-        out[.iron] = PlatePhotos.sample("demo-bowl")
-        out[.protein] = PlatePhotos.sample("demo-tofu")
-        out[.calcium] = out[.protein]
-        return out
-    }
 
     var body: some View {
         ScrollView {
@@ -63,11 +55,11 @@ struct WelcomeView: View {
                 }
             }
             .padding(.horizontal, Gruen.margin)
-            .padding(.bottom, 20)
+            .padding(.bottom, typeSize.isAccessibilitySize ? Gruen.tail : 20)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomBar {
+            BottomBar(fade: 16) {
                 Button(T("welcome.next"), action: onContinue).buttonStyle(PlateButtonStyle())
             }
         }
@@ -83,7 +75,7 @@ struct WelcomeView: View {
     }
 
     private func plate(_ radius: CGFloat) -> some View {
-        PlateView(radius: radius, fields: Self.fields, pictures: pictures, gap: radius > 200 ? 7 : 5, plus: [.iodine],
+        PlateView(radius: radius, fields: SamplePlate.fields, pictures: SamplePlate.pictures, gap: radius > 200 ? 7 : 5, plus: [.iodine],
                   plusRadius: radius * 0.1, plusAt: 0.54)
             .overlay {
                 Text(Nutrient.iodine.title)

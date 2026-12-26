@@ -57,7 +57,8 @@ struct PlateWedge: Shape {
     }
 }
 
-/// Der Teller: sechs Felder, gefüllt mit deinen Fotos (geschätzt) oder grün (von dir angegeben), leere Plätze grau.
+/// Der Teller mit sechs Feldern. Nur die Füllhöhe zeigt die Menge. Woher eine Angabe kommt, steht im Blatt
+/// des Nährstoffs, nicht auf dem Teller.
 struct PlateView: View {
     @Environment(\.colorScheme) private var scheme
     let radius: CGFloat
@@ -73,6 +74,10 @@ struct PlateView: View {
     var plusAt: CGFloat = 0.6
     /// Feld mit schwarzem Rand und Namen (Verlauf).
     var marked: Nutrient?
+    /// Felder mit schwarzem Rand ohne Namen (Fragebogen: das gefragte Feld).
+    var outlined: Set<Nutrient> = []
+    /// Blasser Teller mit dem Wort „Beispiel“ für leere Seiten.
+    var isExample = false
     /// 0 = ganzes Foto, 1 = in Felder geteilt (nur Ergebnis).
     var cut: CGFloat = 1
     /// Worte je Feld für VoiceOver, z. B. „noch Platz“.
@@ -84,9 +89,14 @@ struct PlateView: View {
     var body: some View {
         ZStack {
             china
-            ForEach(Array(Nutrient.plateOrder.enumerated()), id: \.element) { index, nutrient in
-                field(nutrient, index: index)
+            ZStack {
+                ForEach(Array(Nutrient.plateOrder.enumerated()), id: \.element) { index, nutrient in
+                    field(nutrient, index: index)
+                }
             }
+            .saturation(isExample ? 0.8 : 1)
+            .opacity(isExample ? 0.42 : 1)
+            if isExample { exampleMark }
             ForEach(Nutrient.plateOrder.filter { plus.contains($0) }) { nutrient in
                 plusMark
                     .offset(position(nutrient, plusAt))
@@ -103,8 +113,20 @@ struct PlateView: View {
         .modifier(PlateSpeech(isWhole: onTap == nil, label: summary))
     }
 
+    private var exampleMark: some View {
+        Text(T("plate.example"))
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(Gruen.ink)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 7)
+            .background(Gruen.page, in: Capsule())
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
     private var summary: String {
-        Nutrient.plateOrder.map { "\($0.title): \(words[$0] ?? "")" }.joined(separator: ", ")
+        if isExample { return T("welcome.plate") }
+        return Nutrient.plateOrder.map { "\($0.title): \(words[$0] ?? "")" }.joined(separator: ", ")
     }
 
     private func position(_ nutrient: Nutrient, _ share: CGFloat) -> CGSize {
@@ -159,7 +181,7 @@ struct PlateView: View {
         if state.level < 2 {
             PlateWedge(index: index, gap: shownGap).fill(Gruen.hole)
         }
-        if marked == nutrient {
+        if marked == nutrient || outlined.contains(nutrient) {
             PlateWedge(index: index, gap: shownGap)
                 .stroke(Gruen.ink, style: StrokeStyle(lineWidth: 1.8, lineJoin: .round))
         }
@@ -171,16 +193,9 @@ struct PlateView: View {
         }
         if state.level > 0 {
             if isOwn {
-                ZStack {
-                    PlateWedge(index: index, reach: target, gap: gap).fill(Gruen.field)
-                    if state.level == 2 {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: max(radius * 0.12, 10), weight: .semibold))
-                            .foregroundStyle(Gruen.onField)
-                            .offset(PlateWedge.place(PlateWedge.angle(index), well * 0.58))
-                    }
-                }
-                .opacity(whole == nil ? 1 : cut)
+                PlateWedge(index: index, reach: target, gap: gap)
+                    .fill(Gruen.field)
+                    .opacity(whole == nil ? 1 : cut)
             } else if whole == nil {
                 if let image = pictures[nutrient] {
                     picture(image, side: well * target * 1.2, at: PlateWedge.place(PlateWedge.angle(index), well * target * 0.58))
@@ -212,6 +227,31 @@ struct PlateView: View {
         .frame(width: plusRadius * 2, height: plusRadius * 2)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// Der Beispielteller mit echten Fotos: am Einstieg kräftig, auf leeren Seiten blass und als Beispiel benannt.
+@MainActor
+enum SamplePlate {
+    static let fields: [Nutrient: PlateField] = {
+        let photo = PlateField(level: 2, source: .photo(UUID()))
+        return [
+            .iron: photo, .protein: photo, .omega3: photo, .calcium: PlateField(level: 1, source: .photo(UUID())),
+            .b12: PlateField(level: 2, source: .own), .iodine: .empty
+        ]
+    }()
+
+    static let pictures: [Nutrient: UIImage] = {
+        var out: [Nutrient: UIImage] = [:]
+        out[.iron] = PlatePhotos.sample("demo-linsen")
+        out[.protein] = PlatePhotos.sample("demo-tofu")
+        out[.omega3] = PlatePhotos.sample("demo-brei")
+        out[.calcium] = PlatePhotos.sample("demo-gruenkohl")
+        return out
+    }()
+
+    static func pale(radius: CGFloat, words: [Nutrient: String] = [:], onTap: ((Nutrient) -> Void)? = nil) -> PlateView {
+        PlateView(radius: radius, fields: fields, pictures: pictures, isExample: true, words: words, onTap: onTap)
     }
 }
 
@@ -299,13 +339,38 @@ struct MiniPlate: View {
     }
 }
 
+/// Richtwerte als Zahlen in den Feldern.
+struct TargetNumbers: View {
+    let targets: NutrientTargets
+    let visible: Set<Nutrient>
+    let radius: CGFloat
+
+    var body: some View {
+        ZStack {
+            ForEach(Nutrient.plateOrder.filter { visible.contains($0) }) { nutrient in
+                let index = Nutrient.plateOrder.firstIndex(of: nutrient) ?? 0
+                let parts = nutrient.parts(targets.daily[nutrient])
+                VStack(spacing: -1) {
+                    Text(parts.0).font(.system(size: max(radius * 0.18, 17))).foregroundStyle(Gruen.ink)
+                    Text(parts.1).font(.system(size: radius < 100 ? 11 : 13)).foregroundStyle(Gruen.mute)
+                }
+                .offset(PlateWedge.place(PlateWedge.angle(index), radius * 0.6))
+                .transition(.opacity)
+            }
+        }
+        .frame(width: radius * 2, height: radius * 2)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Leerer Teller mit den Richtwerten eines Tages.
 struct TargetPlate: View {
     let targets: NutrientTargets
     /// So viele Felder sind schon beschriftet (Aufbau nach dem Fragebogen).
     var shown = 6
     var radius: CGFloat = 134
-    /// Was eine Ergänzung deckt: Das Feld ist grün mit Haken statt mit Zahl.
+    /// Was eine Ergänzung deckt: Das Feld ist voll statt mit Zahl.
     var covered: Set<Nutrient> = []
 
     private var fields: [Nutrient: PlateField] {
@@ -315,23 +380,11 @@ struct TargetPlate: View {
     var body: some View {
         NamedPlate(plate: PlateView(radius: radius, fields: fields, words: values))
             .overlay(alignment: .top) {
-                ZStack {
-                    ForEach(Array(Nutrient.plateOrder.prefix(shown).enumerated()), id: \.element) { index, nutrient in
-                        let parts = nutrient.parts(targets.daily[nutrient])
-                        VStack(spacing: -1) {
-                            Text(parts.0).font(.system(size: radius * 0.18)).foregroundStyle(Gruen.ink)
-                            Text(parts.1).font(.system(size: 13)).foregroundStyle(Gruen.mute)
-                        }
-                        .offset(PlateWedge.place(PlateWedge.angle(index), radius * 0.6))
-                        .opacity(covered.contains(nutrient) ? 0 : 1)
-                        .transition(.opacity)
-                    }
-                }
-                .frame(width: radius * 2, height: radius * 2)
-                .padding(.top, 26)
-                .accessibilityHidden(true)
+                TargetNumbers(targets: targets, visible: visible, radius: radius).padding(.top, 26)
             }
     }
+
+    private var visible: Set<Nutrient> { Set(Nutrient.plateOrder.prefix(shown)).subtracting(covered) }
 
     private var values: [Nutrient: String] {
         Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { nutrient -> (Nutrient, String) in

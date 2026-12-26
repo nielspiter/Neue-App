@@ -120,7 +120,7 @@ struct PlateResultView: View {
             }
             .padding(.horizontal, Gruen.margin)
             .padding(.top, 4)
-            .padding(.bottom, 24)
+            .padding(.bottom, Gruen.tail)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
     }

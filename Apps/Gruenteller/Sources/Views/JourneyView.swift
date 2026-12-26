@@ -105,7 +105,7 @@ struct JourneyView: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(T("journey.empty.body")).foregroundStyle(Gruen.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
-            PlateView(radius: 110, words: Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, Light.empty.label) }))
+            SamplePlate.pale(radius: 118)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 20)
             Button(T("next.scan"), action: onScan).buttonStyle(PlateButtonStyle())

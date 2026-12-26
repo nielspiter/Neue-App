@@ -62,11 +62,11 @@ enum ScreenshotSupport {
             seedWeek([["curry", "tofu"], ["curry"]], back: 0, context: context)
         } else {
             let evening = stand == "nachher" ? ["brei", "tofu", "bowl"] : stand == "morgen" ? ["brei"] : ["brei", "tofu"]
-            seedWeek([["brei", "curry", "tofu"], ["brei", "curry", "tofu"], ["brei", "tofu", "curry"], evening], back: 0, context: context)
+            seedWeek([["brei", "linsen", "tofu"], ["brei", "nudeln", "gruenkohl"], ["brei", "tempeh", "curry"], evening], back: 0, context: context)
             // Frühere Wochen: Jod bleibt jedes Mal leer, das Übrige wird besser.
-            seedWeek([["tofu", "curry", "nuss"], ["tofu", "tofu"], ["curry", "tofu"]], back: 3, context: context)
-            seedWeek([["curry", "curry", "nuss"], ["bowl", "curry"], ["curry", "bowl", "nuss"]], back: 2, context: context)
-            seedWeek([["brei", "tofu", "curry"], ["brei", "curry", "tofu"], ["brei", "bowl", "curry"], ["brei", "tofu"]], back: 1, context: context)
+            seedWeek([["tofu", "nudeln", "nuss"], ["tofu", "brot"], ["curry", "tofu"]], back: 3, context: context)
+            seedWeek([["curry", "linsen", "nuss"], ["bowl", "nudeln"], ["tempeh", "bowl", "nuss"]], back: 2, context: context)
+            seedWeek([["brei", "gruenkohl", "curry"], ["brei", "nudeln", "tofu"], ["brei", "bowl", "gruenkohl"], ["brei", "tempeh"]], back: 1, context: context)
             for (food, nutrient, done) in [("iodsalt", Nutrient.iodine, false), ("calciumdrink", Nutrient.calcium, false), ("pumpkinseeds", Nutrient.iron, true)] {
                 let item = ShoppingItem(title: T("food.\(food)"), detail: T("food.\(food).d"), nutrient: nutrient, source: "gap", foodID: food)
                 item.done = done
@@ -89,7 +89,7 @@ enum ScreenshotSupport {
             guard let day = calendar.date(byAdding: .day, value: offset, to: monday) else { continue }
             for (index, key) in menu.enumerated() {
                 guard let dish = Self.dish(for: key) else { continue }
-                let time = dish.photo == nil ? (8, 10) : index == 2 ? (19, 7) : (12, 40)
+                let time = key == "brei" || key == "nuss" ? (8, 10) : index == 2 ? (19, 7) : (12, 40)
                 let date = calendar.date(bySettingHour: time.0, minute: time.1, second: index, of: day) ?? day
                 context.insert(Plate(date: date, name: dish.name, amounts: dish.amounts, confidence: "high", photo: photo(dish.photo),
                                      swaps: dish.swaps, plantNames: dish.plants.map { T("quick.\($0)") },
@@ -105,7 +105,7 @@ enum ScreenshotSupport {
         case "brei":
             return Dish(name: de ? "Haferbrei mit Walnüssen und Chia" : "Porridge with walnuts and chia",
                         amounts: NutrientAmounts(kcal: 521, protein: 20.3, iron: 5.8, calcium: 178, iodine: 3.4, b12: 0, omega3: 5.55),
-                        plants: ["oats", "soydrink", "walnuts", "chia"])
+                        plants: ["oats", "soydrink", "walnuts", "chia"], photo: "demo-brei")
         case "nuss":
             return Dish(name: de ? "Apfel mit Walnüssen" : "Apple with walnuts",
                         amounts: NutrientAmounts(kcal: 180, protein: 3, iron: 0.6, calcium: 24, iodine: 1, b12: 0, omega3: 2.1),
@@ -124,6 +124,27 @@ enum ScreenshotSupport {
             return Dish(name: de ? "Tofu-Pfanne" : "Tofu stir-fry",
                         amounts: NutrientAmounts(kcal: 480, protein: 26, iron: 4.5, calcium: 400, iodine: 6, b12: 0, omega3: 0.5),
                         plants: ["tofu", "broccoli", "carrot"], photo: "demo-tofu")
+        // Werte der folgenden Gerichte aus den Portionen in QuickFoods zusammengezählt.
+        case "linsen":
+            return Dish(name: de ? "Linsen-Dal mit Spinat und Reis" : "Lentil dal with spinach and rice",
+                        amounts: NutrientAmounts(kcal: 500, protein: 20.7, iron: 6.8, calcium: 91, iodine: 4, b12: 0, omega3: 0.1),
+                        plants: ["lentils", "spinach", "rice"], photo: "demo-linsen")
+        case "nudeln":
+            return Dish(name: de ? "Vollkorn-Nudeln mit weißen Bohnen" : "Wholegrain pasta with white beans",
+                        amounts: NutrientAmounts(kcal: 452, protein: 22.5, iron: 6.2, calcium: 116, iodine: 5, b12: 0, omega3: 0.25),
+                        plants: ["pasta", "beans", "tomato", "spinach"], photo: "demo-nudeln")
+        case "gruenkohl":
+            return Dish(name: de ? "Grünkohl mit Kartoffeln und Räuchertofu" : "Kale with potatoes and smoked tofu",
+                        amounts: NutrientAmounts(kcal: 334, protein: 22.6, iron: 6.2, calcium: 349, iodine: 6, b12: 0, omega3: 0.5),
+                        plants: ["kale", "potatoes", "tofu"], photo: "demo-gruenkohl")
+        case "tempeh":
+            return Dish(name: de ? "Quinoa mit Tempeh und Brokkoli" : "Quinoa with tempeh and broccoli",
+                        amounts: NutrientAmounts(kcal: 516, protein: 29.9, iron: 6.1, calcium: 193, iodine: 4, b12: 0, omega3: 0.3),
+                        plants: ["quinoa", "tempeh", "broccoli", "avocado"], photo: "demo-tempeh")
+        case "brot":
+            return Dish(name: de ? "Vollkornbrot mit Hummus und Tomate" : "Wholegrain bread with hummus and tomato",
+                        amounts: NutrientAmounts(kcal: 348, protein: 13.2, iron: 3.8, calcium: 80, iodine: 5, b12: 0, omega3: 0.1),
+                        plants: ["bread", "hummus", "tomato", "carrot"], photo: "demo-brot")
         default:
             return nil
         }

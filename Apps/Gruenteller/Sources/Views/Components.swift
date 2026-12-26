@@ -74,6 +74,9 @@ struct WeekPlate {
 
     var levels: [Nutrient: Int] { fields.mapValues(\.level) }
 
+    /// Noch gar nichts auf dem Teller.
+    var isBlank: Bool { fields.values.allSatisfy { $0.level == 0 } }
+
     /// „gut erfasst“, „etwas erfasst“, „noch Platz“.
     var words: [Nutrient: String] {
         Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, (week.coverage(for: $0)?.light ?? .empty).label) })
@@ -136,7 +139,10 @@ struct FieldStoryRow: View {
             switch story {
             case .meal(let plate, let times):
                 PlateThumb(plate: plate, size: 52)
-                RowText(title: plate.name, detail: T(times == 1 ? "field.once" : "field.times", share(plate), times))
+                VStack(alignment: .leading, spacing: 1) {
+                    RowText(title: plate.name, detail: T(times == 1 ? "field.once" : "field.times", share(plate), times))
+                    SmallPrint(origin(plate))
+                }
             case .supplement(let supplement, let times):
                 CheckDot(on: true).frame(width: 52)
                 RowText(title: supplement.title, detail: T(times == 1 ? "field.ticked.once" : "field.ticked", times))
@@ -146,6 +152,13 @@ struct FieldStoryRow: View {
         .padding(14)
         .background(Gruen.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .combine)
+    }
+
+    /// Woher die Angabe kommt: erkannt, angenommen oder selbst eingetragen. Auf dem Teller selbst steht das nicht.
+    private func origin(_ plate: Plate) -> String {
+        if plate.source == "table" { return T("field.source.table") }
+        if PlateFill.isInvisible(nutrient) { return T("field.source.unseen") }
+        return T("field.source.photo") + ", " + Certainty.from(plate.confidence).label
     }
 
     /// Eine Menge nur, wo sie sich schätzen lässt (Protein, Eisen) oder aus der Tabelle stammt, sonst ein Wort.
@@ -173,48 +186,6 @@ enum WeekLabel {
         }
         let style = Date.IntervalFormatStyle().day().month(wide ? .wide : .abbreviated)
         return (start..<max(end, start.addingTimeInterval(1))).formatted(style)
-    }
-}
-
-/// Erklärung der Füllungen: Foto = geschätzt, Grün = selbst angegeben, kleines Stück = erst etwas erfasst.
-struct PlateLegend: View {
-    let sample: UIImage?
-
-    var body: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 6) {
-                Group {
-                    if let sample {
-                        Image(uiImage: sample).resizable().scaledToFill()
-                    } else {
-                        Gruen.quiet
-                    }
-                }
-                .frame(width: 14, height: 14)
-                .clipShape(Circle())
-                Text(T("plate.legend.photo"))
-            }
-            HStack(spacing: 6) {
-                Circle().fill(Gruen.field).overlay(Circle().strokeBorder(Gruen.green, lineWidth: 1)).frame(width: 14, height: 14)
-                Text(T("plate.legend.green"))
-            }
-            HStack(spacing: 5) {
-                ZStack {
-                    PlateWedge(index: 0, gap: 0.5, corner: 2).fill(Gruen.hole)
-                    PlateWedge(index: 0, reach: 0.64, gap: 0.5, corner: 1.5).fill(Gruen.mute)
-                }
-                .frame(width: 32, height: 32)
-                .frame(width: 18, height: 16, alignment: .top)
-                Text(T("plate.legend.half"))
-            }
-        }
-        .font(.footnote)
-        .foregroundStyle(Gruen.mute)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
     }
 }
 

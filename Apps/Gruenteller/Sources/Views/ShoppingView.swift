@@ -2,8 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Einkaufsliste: füllt die leeren Plätze. Jede Zeile zeigt mit einem kleinen Teller, für welches Feld sie gedacht ist; erst die
-/// Liste, darunter der Wochenteller mit den Plätzen, die sie füllt. Ohne Einträge steht der Teller groß oben.
+/// Einkaufsliste: füllt die leeren Plätze. Erst die Liste, dann Vorschläge je leerem Platz, darunter der Wochenteller mit den Plätzen, die sie füllt. Ohne Einträge steht der Teller groß oben.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -29,7 +28,7 @@ struct ShoppingView: View {
                 header.listRowSeparator(.hidden)
                 if items.isEmpty { picture(plate, isLead: true).listRowSeparator(.hidden) }
                 ForEach(open + done) { item in
-                    row(item, level: item.nutrient.flatMap { plate.levels[$0] })
+                    row(item)
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) { delete(item) } label: { Label(T("common.delete"), systemImage: "trash") }
                         }
@@ -70,10 +69,17 @@ struct ShoppingView: View {
         .padding(.bottom, 10)
     }
 
+    private func plateView(_ plate: WeekPlate, isLead: Bool) -> PlateView {
+        let radius: CGFloat = isLarge ? 94 : isLead ? 104 : 72
+        // Noch nie etwas eingetragen: ein blasser Beispielteller statt grauer Felder.
+        if plates.isEmpty && plate.isBlank { return SamplePlate.pale(radius: radius) }
+        let wanted = Set(open.compactMap(\.nutrient)).filter { (plate.levels[$0] ?? 0) < 2 }
+        return plate.view(radius: radius, plus: wanted, plusRadius: isLead ? 14 : 11, plusAt: isLead ? 0.8 : 0.78)
+    }
+
     @ViewBuilder
     private func picture(_ plate: WeekPlate, isLead: Bool) -> some View {
-        let wanted = Set(open.compactMap(\.nutrient)).filter { (plate.levels[$0] ?? 0) < 2 }
-        let view = plate.view(radius: isLarge ? 94 : isLead ? 104 : 72, plus: wanted, plusRadius: isLead ? 14 : 11, plusAt: isLead ? 0.8 : 0.78)
+        let view = plateView(plate, isLead: isLead)
         if isLarge {
             view.frame(maxWidth: .infinity).padding(.vertical, 20)
         } else {
@@ -83,7 +89,7 @@ struct ShoppingView: View {
         }
     }
 
-    private func row(_ item: ShoppingItem, level: Int?) -> some View {
+    private func row(_ item: ShoppingItem) -> some View {
         Button {
             withAnimation(.snappy) {
                 item.done.toggle()
@@ -97,7 +103,6 @@ struct ShoppingView: View {
                 CheckDot(on: item.done).padding(.top, isLarge ? 14 : 0)
                 RowText(title: item.title, detail: detail(item), struck: item.done)
                 Spacer(minLength: 8)
-                if let nutrient = item.nutrient, !isLarge { MiniPlate(nutrient: nutrient, level: level ?? 0) }
             }
             .padding(.vertical, 8)
             .frame(minHeight: 62)
@@ -110,7 +115,11 @@ struct ShoppingView: View {
 
     private func detail(_ item: ShoppingItem) -> String {
         guard let nutrient = item.nutrient else { return item.done ? T("shop.bought") : "" }
-        return item.done ? nutrient.title + ", " + T("shop.bought") : item.detail.isEmpty ? nutrient.title : item.detail
+        if item.done { return nutrient.title + ", " + T("shop.bought") }
+        if item.detail.isEmpty { return nutrient.title }
+        // Die Zeile sagt immer, für welchen Platz sie gedacht ist.
+        let namesIt = item.detail.localizedCaseInsensitiveContains(nutrient.title)
+        return namesIt ? item.detail : nutrient.title + ", " + item.detail
     }
 
     private var ownRow: some View {
@@ -130,34 +139,63 @@ struct ShoppingView: View {
         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 
-    /// Vorschläge zu den leeren Plätzen: der erste groß, weitere darunter, oder alle auf einmal.
+    /// Vorschläge zu den leeren Plätzen: je Nährstoff ein Titel, darunter die Lebensmittel mit einem kleinen Plus.
     @ViewBuilder
     private func suggestions(_ ideas: [GapFoods.Food]) -> some View {
-        VStack(spacing: 0) {
-            ForEach(ideas) { food in
-                FlexRow(minHeight: 60) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(T("shop.for", food.nutrient.inSentence)).font(.footnote).foregroundStyle(Gruen.mute)
-                        Text(food.title).font(.body.weight(.semibold)).foregroundStyle(Gruen.ink)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                } trailing: {
-                    Button(T("shop.add")) { add(food) }.buttonStyle(PillButtonStyle(onSoft: true))
-                }
-                .accessibilityElement(children: .combine)
-                if food.id != ideas.last?.id { Rule() }
+        ForEach(groups(ideas)) { group in
+            PartTitle(T("shop.for", group.nutrient.inSentence))
+                .padding(.top, 26)
+                .padding(.bottom, 2)
+                .listRowSeparator(.hidden)
+            ForEach(group.foods) { food in
+                ideaRow(food).listRowSeparator(food.id == group.foods.last?.id ? .hidden : .visible, edges: .bottom)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 4)
-        .background(Gruen.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .padding(.top, 14)
-        .listRowSeparator(.hidden)
         if ideas.count > 1 {
             Button(T("shop.addAll")) { ideas.forEach(add) }
                 .buttonStyle(PillButtonStyle())
                 .padding(.top, 12)
                 .listRowSeparator(.hidden)
+        }
+    }
+
+    private func ideaRow(_ food: GapFoods.Food) -> some View {
+        Button { add(food) } label: {
+            HStack(spacing: 12) {
+                Text(food.title)
+                    .foregroundStyle(Gruen.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Image(systemName: "plus")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(Gruen.ink)
+                    .frame(width: 28)
+            }
+            .padding(.vertical, 6)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(food.title)
+        .accessibilityHint(T("week.addToList"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { add(food) }
+    }
+
+    private struct IdeaGroup: Identifiable {
+        let nutrient: Nutrient
+        let foods: [GapFoods.Food]
+        var id: Nutrient { nutrient }
+    }
+
+    /// Je Nährstoff eine Gruppe, größte Lücke zuerst.
+    private func groups(_ ideas: [GapFoods.Food]) -> [IdeaGroup] {
+        var order: [Nutrient] = []
+        for food in ideas where !order.contains(food.nutrient) { order.append(food.nutrient) }
+        return order.map { nutrient in
+            IdeaGroup(nutrient: nutrient, foods: ideas.filter { $0.nutrient == nutrient })
         }
     }
 

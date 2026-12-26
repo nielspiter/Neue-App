@@ -16,7 +16,9 @@ struct GruentellerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            AppEntry {
+            AppEntry(onAnswers: { answers in
+                targetsStore.targets = NutrientTargets.make(from: answers)
+            }) {
                 CoreRoot(
                     questions: AppRecipe.questions,
                     finishTitle: T("q.finish"),
@@ -35,8 +37,6 @@ struct GruentellerApp: App {
             .environment(\.theme, AppRecipe.theme)
             // Eigene Bezahlseite überall, auch im Foto-Ablauf des Kerns.
             .environment(\.paywallPage, { close in AnyView(PlatePaywall(onClose: close)) })
-            // Letzte Seite des Fragebogens: der noch leere Teller statt eines Symbols.
-            .environment(\.onboardingHero, AnyView(PlateView(radius: 96).accessibilityHidden(true)))
         }
         .modelContainer(for: [Plate.self, SupplementLog.self, ShoppingItem.self])
     }

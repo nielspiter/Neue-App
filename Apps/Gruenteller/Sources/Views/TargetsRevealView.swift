@@ -46,7 +46,7 @@ struct TargetsRevealView: View {
             }
             .padding(.horizontal, Gruen.margin)
             .padding(.top, 12)
-            .padding(.bottom, 24)
+            .padding(.bottom, Gruen.tail)
         }
         .background(Gruen.page.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {

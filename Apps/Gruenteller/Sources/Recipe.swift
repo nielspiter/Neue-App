@@ -96,15 +96,6 @@ enum AppRecipe {
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
-                id: "since", title: T("q.since.title"),
-                kind: .choice([
-                    OnboardingOption("transition", title: T("q.since.transition"), subtitle: T("q.since.transition.sub"), systemImage: "arrow.right.circle.fill"),
-                    OnboardingOption("new", title: T("q.since.new"), subtitle: T("q.since.new.sub"), systemImage: "sparkle"),
-                    OnboardingOption("years", title: T("q.since.years"), subtitle: T("q.since.years.sub"), systemImage: "leaf.fill"),
-                    OnboardingOption("long", title: T("q.since.long"), subtitle: T("q.since.long.sub"), systemImage: "tree.fill")
-                ])
-            ),
-            OnboardingQuestion(
                 id: "sex", title: T("q.sex.title"), subtitle: T("q.sex.sub"),
                 kind: .choice([
                     OnboardingOption("female", title: T("q.sex.female")),
@@ -127,6 +118,15 @@ enum AppRecipe {
                     OnboardingOption("skip", title: T("q.pregnant.skip"))
                 ]),
                 isVisible: { $0["sex"] != "male" }
+            ),
+            OnboardingQuestion(
+                id: "since", title: T("q.since.title"),
+                kind: .choice([
+                    OnboardingOption("transition", title: T("q.since.transition"), subtitle: T("q.since.transition.sub"), systemImage: "arrow.right.circle.fill"),
+                    OnboardingOption("new", title: T("q.since.new"), subtitle: T("q.since.new.sub"), systemImage: "sparkle"),
+                    OnboardingOption("years", title: T("q.since.years"), subtitle: T("q.since.years.sub"), systemImage: "leaf.fill"),
+                    OnboardingOption("long", title: T("q.since.long"), subtitle: T("q.since.long.sub"), systemImage: "tree.fill")
+                ])
             ),
             OnboardingQuestion(
                 id: "supplements", title: T("q.supp.title"), subtitle: T("q.supp.sub"),

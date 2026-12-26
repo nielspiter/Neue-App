@@ -6,7 +6,8 @@ light
 21-verlauf-leer -shotStage 2 -seedDemo YES -seedStand leer -startTab journey
 22-einkauf-leer -shotStage 2 -seedDemo YES -seedStand leer -startTab shop
 01-einstieg -shotStage 0
-23-frage -shotStage 0 -shotQuestion 1
+23-frage -shotStage 0 -shotQuestion 0
+42-frage-gewicht -shotStage 0 -shotQuestion 2 -seedDemo YES
 40-frage-ergaenzung -shotStage 0 -shotQuestion 5 -seedDemo YES
 24-richtwerte -shotStage 1 -seedDemo YES
 02-woche -shotStage 2 -seedDemo YES -startTab week
@@ -24,6 +25,7 @@ light
 29-angaben -shotStage 2 -seedDemo YES -startTab profile -shotPage person
 30-einstellungen -shotStage 2 -seedDemo YES -startTab profile -shotPage settings
 31-ohne-foto -shotStage 2 -seedDemo YES -shotQuick YES
+43-omega-blatt -shotStage 2 -seedDemo YES -startTab week -shotDetail omega3
 06-premium -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES
 32-woche-englisch -shotStage 2 -seedDemo YES -startTab week -AppleLanguages (en) -AppleLocale en_US
 # Größte Schrift

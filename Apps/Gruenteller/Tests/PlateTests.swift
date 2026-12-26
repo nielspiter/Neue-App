@@ -154,4 +154,31 @@ final class PlateTests: XCTestCase {
         XCTAssertEqual(PlateStory.road(full: 4, language: "de"), T("journey.best.many", "vier"))
         XCTAssertEqual(PlateStory.road(full: 6), T("journey.best.full"))
     }
+
+    /// Fragebogen: Jede Antwort setzt ihr Feld; Ergänzungen füllen es ganz, Gewohnheiten nach der Menge einer Portion.
+    func testAnswersFillThePlate() {
+        var answers = OnboardingAnswers()
+        XCTAssertTrue(PlateAnswers.known(answers).isEmpty)
+        answers["sex"] = "female"
+        XCTAssertEqual(PlateAnswers.known(answers), [.iron, .omega3])
+        answers["birthYear"] = "1990"
+        answers["weight"] = "62"
+        answers["supplements"] = "b12"
+        answers["habits"] = "iodsalt,drink"
+        XCTAssertEqual(PlateAnswers.known(answers), Set(Nutrient.allCases))
+        let fields = PlateAnswers.fields(answers, targets: NutrientTargets.make(from: answers))
+        XCTAssertEqual(fields[.b12]?.level, 2)
+        XCTAssertEqual(fields[.iodine]?.level, 1)
+        XCTAssertEqual(fields[.calcium]?.level, 1)
+        XCTAssertEqual(fields[.omega3]?.level, 0)
+        XCTAssertEqual(fields[.iron]?.level, 0)
+    }
+
+    func testNoneOfTheseExcludesTheOthers() {
+        let options = [OnboardingOption("b12", title: "B12"), OnboardingOption("algae", title: "Algen"), OnboardingOption("none", title: "Nichts")]
+        XCTAssertEqual(PlateAnswers.toggled(options[1], in: options, chosen: ["b12"]), ["b12", "algae"])
+        XCTAssertEqual(PlateAnswers.toggled(options[2], in: options, chosen: ["b12", "algae"]), ["none"])
+        XCTAssertEqual(PlateAnswers.toggled(options[0], in: options, chosen: ["none"]), ["b12"])
+        XCTAssertEqual(PlateAnswers.toggled(options[2], in: options, chosen: ["none"]), [])
+    }
 }

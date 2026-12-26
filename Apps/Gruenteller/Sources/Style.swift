@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Farben der App. Grün heißt immer „von dir angegeben“ und ist nie Schrift oder Knopf; alles andere ist Tinte und Porzellan.
+/// Farben der App. Grün füllt Felder ohne Foto und Haken und ist nie Schrift oder Knopf; alles andere ist Tinte und Porzellan.
 enum Gruen {
     static let page = pair(0xFFFFFF, 0x0E0F13)
     static let ink = pair(0x14161B, 0xF3F4F7)
@@ -33,6 +33,8 @@ enum Gruen {
     }
 
     static let margin: CGFloat = 20
+    /// Luft am Seitenende über einem festen Knopf: mindestens so hoch wie dessen Auslauf.
+    static let tail: CGFloat = 56
 
     private static func pair(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -207,10 +209,22 @@ struct SmallPrint: View {
     }
 }
 
-/// Feste Knöpfe am unteren Rand auf ruhiger Fläche; bei großer Schrift mit Linie, weil dort Inhalt darunter durchläuft.
+/// Feste Knöpfe am unteren Rand auf ruhiger Fläche; was darunter durchläuft, blendet weich aus.
 struct BottomBar<Content: View>: View {
+    private static func stops(_ ground: Color) -> [Gradient.Stop] {
+        [
+            .init(color: ground.opacity(0), location: 0),
+            .init(color: ground.opacity(0.45), location: 0.28),
+            .init(color: ground.opacity(0.88), location: 0.52),
+            .init(color: ground, location: 0.7),
+            .init(color: ground, location: 1)
+        ]
+    }
+
     @Environment(\.dynamicTypeSize) private var typeSize
     var ground: Color = Gruen.page
+    /// Höhe des Auslaufs; Seiten darüber lassen unten mindestens so viel Luft.
+    var fade: CGFloat = 40
     @ViewBuilder var content: () -> Content
 
     var body: some View {
@@ -222,10 +236,11 @@ struct BottomBar<Content: View>: View {
             .background(ground)
             .overlay(alignment: .top) {
                 // Was darunter weiterrollt, läuft weich aus statt mitten in der Zeile zu enden.
-                let fade: CGFloat = typeSize.isAccessibilitySize ? 28 : 16
-                LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
-                    .frame(height: fade)
-                    .offset(y: -fade)
+                // Das untere Drittel deckt schon ganz: So steht nie eine halbe Zeile über dem Knopf.
+                let height: CGFloat = typeSize.isAccessibilitySize ? 56 : fade
+                LinearGradient(stops: Self.stops(ground), startPoint: .top, endPoint: .bottom)
+                    .frame(height: height)
+                    .offset(y: -height)
                     .allowsHitTesting(false)
             }
     }

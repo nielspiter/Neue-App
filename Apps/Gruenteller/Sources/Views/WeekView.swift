@@ -35,7 +35,7 @@ struct WeekView: View {
                     }
                     .padding(.horizontal, Gruen.margin)
                     .padding(.top, 4)
-                    .padding(.bottom, 24)
+                    .padding(.bottom, Gruen.tail)
                 }
                 .task {
                     // Nur für Bildschirmfotos: weiter unten beginnen.
@@ -73,9 +73,12 @@ struct WeekView: View {
             .font(.subheadline)
             .foregroundStyle(Gruen.mute)
         PageTitle(title(plate.week)).padding(.top, 2)
-        NamedPlate(plate: plate.view(radius: 132, plus: plus(plate.week), onTap: { select($0) }), words: plate.shortWords)
-            .padding(.top, 10)
-        PlateLegend(sample: plate.pictures[.iron] ?? plate.pictures[.protein] ?? plate.pictures[.calcium]).padding(.top, 12)
+        if isNew(plate) {
+            NamedPlate(plate: SamplePlate.pale(radius: 132, words: plate.words, onTap: { select($0) })).padding(.top, 14)
+        } else {
+            NamedPlate(plate: plate.view(radius: 132, plus: plus(plate.week), onTap: { select($0) }), words: plate.shortWords)
+                .padding(.top, 10)
+        }
         VStack(spacing: 0) {
             if let food = suggestion(plate.week) {
                 suggestionRow(food)
@@ -83,15 +86,23 @@ struct WeekView: View {
             }
             supplementRows
         }
-        .padding(.top, 8)
+        .padding(.top, 14)
         notes(plate.week)
+    }
+
+    /// Noch nie etwas eingetragen: Ein blasser Beispielteller zeigt, was hier entsteht.
+    private func isNew(_ plate: WeekPlate) -> Bool { plates.isEmpty && plate.isBlank }
+
+    private func largePlate(_ plate: WeekPlate) -> PlateView {
+        if isNew(plate) { return SamplePlate.pale(radius: 94, words: plate.words, onTap: { select($0) }) }
+        return plate.view(radius: 94, plus: plus(plate.week), onTap: { select($0) })
     }
 
     /// Größte Schrift: kurzer Satz, Teller, Vorschlag, dann alle sechs Nährstoffe als Liste.
     @ViewBuilder
     private func largeTop(_ plate: WeekPlate) -> some View {
         PageTitle(title(plate.week))
-        plate.view(radius: 94, plus: plus(plate.week), onTap: { select($0) })
+        largePlate(plate)
             .frame(maxWidth: .infinity)
             .padding(.top, 18)
             .padding(.bottom, 16)
@@ -327,7 +338,7 @@ struct NutrientDetailSheet: View {
             }
             .padding(.horizontal, Gruen.margin)
             .padding(.top, 20)
-            .padding(.bottom, 24)
+            .padding(.bottom, Gruen.tail)
         }
         .background(Gruen.page.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {

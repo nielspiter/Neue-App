@@ -16,7 +16,6 @@ struct ProfileScreen: View {
     @AppStorage("gruen.bloodCheckDone") private var bloodCheckDone = false
     @AppStorage(MealReminder.settingKey) private var mealReminder = false
     @Query(sort: \Plate.date, order: .reverse) private var plates: [Plate]
-    @Query private var logs: [SupplementLog]
 
     /// Einkaufstag (1 = Sonntag … 7 = Samstag, 0 = keiner). Früher im Fragebogen gefragt, jetzt nur hier.
     @AppStorage("gruen.shopDay") private var shopDay = 0
@@ -193,7 +192,7 @@ struct ProfileScreen: View {
         .modifier(SubPage(title: T("profile.reminders")))
     }
 
-    /// Der Teller oben antwortet auf jede Einstellung: Was eine Ergänzung deckt, wird grün; Protein und Eisen ändern ihre Zahl.
+    /// Der Teller oben antwortet auf jede Einstellung: Was eine Ergänzung deckt, wird voll; Protein und Eisen ändern ihre Zahl.
     private var personPage: some View {
         Form {
             if !typeSize.isAccessibilitySize {
@@ -271,24 +270,24 @@ struct ProfileScreen: View {
     }
 
     private var settingsPage: some View {
-        CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
+        CoreSettingsView(layout: Self.settingsLayout, onDeleteAllData: deleteAll) {
             Section { storedRow }.listRowBackground(Gruen.row)
         }
+        // So ruhig wie die Woche: nur Worte, keine Zeichen vor jeder Zeile.
+        .labelStyle(.titleOnly)
         .modifier(SubPage(title: T("me.settings.title")))
     }
 
-    /// Was auf dem iPhone liegt: der Teller dieser Woche und wie viele Mahlzeiten gespeichert sind.
+    /// Überschriften nur, wo eine neue Sache beginnt; Gesundheit und Rechtliches schließen ohne eigene an.
+    private static let settingsLayout = CoreSettingsLayout(order: [.app, .subscription, .privacy, .health, .help, .legal],
+                                                           titles: [.health: "", .legal: ""])
+
+    /// Was auf dem iPhone liegt: wie viele Mahlzeiten gespeichert sind.
     private var storedRow: some View {
-        let week = WeekPlate(plates: plates, logs: logs, targets: targets)
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
-        return layout {
-            week.view(radius: 44, gap: 2.5).accessibilityHidden(true)
-            RowText(title: plates.count == 1 ? T("me.stored.one") : T("me.stored", plates.count), detail: T("me.stored.d"))
-        }
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        RowText(title: plates.count == 1 ? T("me.stored.one") : T("me.stored", plates.count), detail: T("me.stored.d"))
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
     }
 
     private func dailyBinding(_ key: WritableKeyPath<NutrientAmounts, Double>) -> Binding<Double> {

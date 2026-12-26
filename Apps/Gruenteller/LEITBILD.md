@@ -7,7 +7,10 @@ Platz, kein Fehler. Derselbe Teller trägt jede Seite: Einstieg, Kamera, Ergebni
 
 **Sprache des Tellers**
 - Feld voll = gut erfasst, kleineres Stück = etwas erfasst, graue Mulde = noch Platz.
-- Foto im Feld = vom Foto geschätzt. Grün im Feld = von dir angegeben (abgehakt, ohne Foto eingetragen, Jodsalz angetippt).
+- Nur die Füllhöhe zeigt die Menge. Foto oder Grün ist keine zweite Aussage: Grün füllt, wo es kein Foto gibt. Woher die Angabe kommt
+  (aus dem Foto erkannt, angenommen, ohne Foto eingetragen, abgehakt), steht im Blatt des Nährstoffs. Keine Legende, keine Haken im Feld.
+- Leere Seiten zeigen einen blassen Teller mit Beispielfotos und dem Wort „Beispiel“.
+- Fragebogen: Der Teller bleibt oben, das gefragte Feld ist umrandet, die Antwort füllt es (Richtwert als Zahl, Ergänzung als Fläche).
 - Am Wochenteller steht an jedem Feld der Stand („gut“, „etwas“, „noch Platz“). Ein Tipp nennt zuerst, was das Feld füllt: Mahlzeit und
   Beitrag oder die abgehakte Ergänzung.
 - Pluszeichen = der Platz, um den es gerade geht. Schwarzer Rand = blieb vier Wochen leer.
@@ -23,7 +26,7 @@ Woche und sechs kleine Teller, keine Schrittliste.
 
 **Verbote**
 - Keine Ampelfarben, kein Rot, kein Gelb, keine Prozentzahlen auf dem Teller, nie „Mangel“.
-- Grün nie als Schrift, Knopf oder Schmuck: Es heißt immer „von dir angegeben“.
+- Grün nie als Schrift, Knopf oder Schmuck: nur Felder ohne Foto, Haken und Schalter.
 - Keine Farbe je Nährstoff, keine Verläufe, keine Karten mit Schatten. Schatten hat nur der Teller.
 - Keine Zahl für Jod, B12, Calcium oder Omega-3 aus einem Foto; Protein und Eisen nur als Spanne.
 - Beispielteller immer als Beispiel kennzeichnen, nie als Teller des Nutzers ausgeben.
