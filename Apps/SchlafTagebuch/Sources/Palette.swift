@@ -96,6 +96,9 @@ enum Metrics {
     /// vom Radius des Knopfs aus; der äußerste Ring steht beim 1,33-Fachen.
     static func setSunRadius(radius: CGFloat) -> CGFloat { radius * 0.6 }
     static func setRingScale(radius: CGFloat) -> CGFloat { radius / 150 }
+    /// Höhe des Bildes, solange der Wecker steht: nur so hoch wie die kleineren Ringe. Der übrige Platz gehört dem Text darüber, sonst
+    /// schöbe ein zweizeiliger Satz die unterste Zeile auf kleinen iPhones unter die Menüleiste.
+    static func setSceneHeight(radius: CGFloat) -> CGFloat { radius * 1.5 }
 }
 
 /// Systemschrift SF Pro, überall dieselbe. Wächst mit der eingestellten Schriftgröße (gedeckelt, damit große Uhrzeiten und

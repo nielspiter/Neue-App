@@ -311,13 +311,13 @@ struct NightHomeView: View {
     }
 
     /// Der Ton, der kommt: je vier Minuten sanfter Anstieg ein Ring, wie auf der Weckzeit-Seite. Grau, solange nichts gestellt ist.
-    /// Die Höhe hängt nur am Knopf, damit der Horizont beim Stellen stehen bleibt.
+    /// Gestellt ist das Bild niedriger; der freie Platz darüber wächst mit, so bleibt der Horizont beim Stellen stehen.
     private func rings(button: CGFloat, radius: CGFloat, lift: CGFloat) -> some View {
         let count = SunScene.rings(window: isSet ? engine.currentWindow : window)
         let scale = isSet ? Metrics.setRingScale(radius: button) : Metrics.homeRingScale(radius: button)
         return ToneRings(count: count, radius: radius, lift: lift, scale: scale, color: isSet ? Palette.accent : Palette.ringIdle)
             .frame(maxWidth: .infinity)
-            .frame(height: Metrics.homeSceneHeight(radius: button))
+            .frame(height: isSet ? Metrics.setSceneHeight(radius: button) : Metrics.homeSceneHeight(radius: button), alignment: .bottom)
             .clipped()
             .allowsHitTesting(false)
     }

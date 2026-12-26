@@ -485,6 +485,9 @@ final class StellenTests: XCTestCase {
             XCTAssertLessThan(small, radius * 0.75)
             XCTAssertLessThan(reach, width / 2 - Metrics.side)
             XCTAssertLessThan(reach, Metrics.homeSceneHeight(radius: radius))
+            XCTAssertLessThan(reach, Metrics.setSceneHeight(radius: radius), "Gestellt schneidet das niedrigere Bild keinen Ring ab")
+            XCTAssertGreaterThan(Metrics.homeSceneHeight(radius: radius) - Metrics.setSceneHeight(radius: radius), 27,
+                                 "Platz für eine zweite Zeile in jeder Sprache")
         }
     }
 
