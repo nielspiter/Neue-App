@@ -43,7 +43,7 @@ struct SeatScreen: View {
     private var slot: WindSlot? { day.now }
     private var outlook: SeatOutlook { day.outlook(good: seat.goodWinds) }
     private var revier: Revier? { reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first }
-    /// Erste Stunde mit einer anderen Windrichtung: der weiße Zeiger an der Rose.
+    /// Erste Stunde mit einer anderen Windrichtung: der Satz im Blatt, beim laufenden Ansitz die gepunktete Fahne.
     private var turn: WindSlot? { isSeat ? day.turn : nil }
     /// Der Sitz, zu dem „Passenden Sitz zeigen“ springt.
     private var better: Facility? {
@@ -63,7 +63,7 @@ struct SeatScreen: View {
                     ScrollView {
                         VStack(spacing: 0) {
                             // Bei sehr großer Schrift ein niedrigeres Bild: Urteil und Hauptknopf stehen im ersten Blick.
-                            picture(big ? SeatFrame(width: g.size.width, height: 520, mid: 312, ring: 84) : SeatFrame(width: g.size.width, rolling: top + 88),
+                            picture(big ? largeFrame(g.size.width) : SeatFrame(width: g.size.width, rolling: top + 88),
                                     fade: top + (big ? 150 : 112))
                                 .overlay(alignment: .top) { head.padding(.top, top) }
                                 .overlay(alignment: .bottom) { credits.padding(.horizontal, 20).padding(.bottom, SeatFrame.overlap + 10) }
@@ -105,6 +105,11 @@ struct SeatScreen: View {
     }
 
     private func close() { focus.seatID = nil }
+
+    /// Beim laufenden Ansitz ohne Rose noch niedriger, damit „Abschuss“ nicht unten angeschnitten ist.
+    private func largeFrame(_ width: CGFloat) -> SeatFrame {
+        isRunningHere ? SeatFrame(width: width, height: 450, mid: 290, ring: 84) : SeatFrame(width: width, height: 520, mid: 312, ring: 84)
+    }
 
     // MARK: Karte
 
@@ -234,8 +239,8 @@ struct SeatScreen: View {
                     }
                 }
                 if !isRunningHere {
-                    letterGround(frame.ring)
-                    WindRing(good: seat.goodWinds, wind: slot?.direction, radius: frame.ring, labels: .main, labelSize: big ? 20 : 15, later: turn?.direction,
+                    // Nur der Schein der Buchstaben, kein Grund darunter: Er sah wie ein fleckiger Hof um den Ring aus.
+                    WindRing(good: seat.goodWinds, wind: slot?.direction, radius: frame.ring, labels: .main, labelSize: big ? 20 : 16,
                              notes: ringNotes, reach: frame.size.width / 2 - 8)
                         .modifier(Halo())
                 }
@@ -264,32 +269,18 @@ struct SeatScreen: View {
         .allowsHitTesting(false)
     }
 
-    /// Weicher Grund unter den Buchstaben außen am Kranz: Dort stünden sonst Apples Ortsnamen dicht an „W“ oder „NO“.
-    private func letterGround(_ ring: CGFloat) -> some View {
-        let edge = ring + (big ? 58 : 46), calm = AppRecipe.page.opacity(0.78), clear = AppRecipe.page.opacity(0)
-        let stops: [Gradient.Stop] = [
-            .init(color: clear, location: (ring - 2) / edge), .init(color: calm, location: (ring + 6) / edge),
-            .init(color: calm, location: (ring + 30) / edge), .init(color: clear, location: 1)
-        ]
-        return Circle()
-            .fill(RadialGradient(stops: stops, center: .center, startRadius: 0, endRadius: edge))
-            .frame(width: 2 * edge, height: 2 * edge)
-    }
-
     /// Wo „guter Wind“ in der Rose steht; `nil` = kein Platz, dann erklärt eine Zeile im Blatt den grünen Bogen.
     private func goodWindBearing(_ ring: CGFloat) -> Double? {
         let font = UIFont.systemFont(ofSize: 15, weight: .semibold)
         let widest = T("seat.goodWind").split(separator: " ").map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
         guard ring >= 96, widest <= 60 else { return nil }
-        return SeatFrame.labelInArc(good: seat.goodWinds, wind: slot?.direction, later: turn?.direction)
+        return SeatFrame.labelInArc(good: seat.goodWinds, wind: slot?.direction, later: nil)
     }
 
-    /// „Wind jetzt“ und „Wind 16 Uhr“ an den Zeigern der Rose.
+    /// „Wind jetzt“ am Zeiger der Rose; „Wind 16 Uhr“ erst, wenn man auf der Karte diese Stunde wählt. Eine Drehung nennt das Blatt.
     private var ringNotes: [WindDir: String] {
         guard let slot else { return [:] }
-        var result = [slot.direction: slot.isNow ? T("seat.wind.now") : T("seat.wind.at", SeatText.hour(slot.date))]
-        if let turn { result[turn.direction] = T("seat.wind.at", SeatText.hour(turn.date)) }
-        return result
+        return [slot.direction: slot.isNow ? T("seat.wind.now") : T("seat.wind.at", SeatText.hour(slot.date))]
     }
 
     /// „jetzt“ und „16 Uhr“ an den beiden Fahnen des laufenden Ansitzes. Dreht der Wind nicht, gibt es nur eine und nichts zu erklären.
@@ -310,7 +301,7 @@ struct SeatScreen: View {
             }
             Spacer(minLength: 0)
             moreMenu
-            Button(action: close) { RoundIcon(symbol: "xmark") }
+            Button(action: close) { RoundIcon(symbol: "xmark", floats: kind != .standard) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("common.close"))
         }
@@ -550,7 +541,7 @@ struct SeatScreen: View {
             Button(action: onMove) { Label(T("move.button"), systemImage: "arrow.up.and.down.and.arrow.left.and.right") }
             Button(action: onEdit) { Label(T("facility.edit"), systemImage: "pencil") }
         } label: {
-            RoundIcon(symbol: "ellipsis")
+            RoundIcon(symbol: "ellipsis", floats: kind != .standard)
         }
         .accessibilityLabel(T("seat.more"))
     }

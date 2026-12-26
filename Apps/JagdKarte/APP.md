@@ -28,15 +28,15 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
   Einstand und Wechsel kennt die App nicht als Eintrag (offene Idee).
   Dicht stehende Sitze: Zeichen rücken höchstens 16 Punkte zur Seite, eine Fahne endet vor dem nächsten Zeichen (`PlumeRoom`), Namen gehen vor Zeilen.
   Unter dem Lichtband steht der Wind nur dort, wo er dreht; darüber steht „Büchsenlicht bis 16:59“.
-  „Am längsten“ nur, wenn es genau einen solchen Sitz gibt. Kartengrund: Apple Standard in vollen Farben mit Gelände, darüber der eigene Moos- bzw. Waldton (`MapTone`);
-  außerhalb des Reviers ein Schleier, auf Luftbildern ein dunkler, dort weiße Schrift mit dunklem Schein. Karte, Luftbild und Luftbild mit Namen wählt man unter „Ebenen“ an Bildern vom eigenen Revier (auch beim Wählen einer Stelle, mit einem Tipp), beides Apple-Karten.
+  „Am längsten“ nur, wenn es genau einen solchen Sitz gibt. Kartengrund: Apple Standard in vollen Farben mit Gelände, ohne Schleier; `MapTone` verstärkt nur den Abstand von Wald, Feld, Wegen und Wasser (Höhenlinien liefert Apple nicht), nachts ein Hauch Waldgrün;
+  außerhalb des Reviers ein Schleier, auf Luftbildern ein dunkler, dort ist die ganze Kartenseite dunkel (`DarkPage`), weiße Schrift mit dunklem Schein. Karte, Luftbild und Luftbild mit Namen wählt man unter „Ebenen“ an Bildern vom eigenen Revier (auch beim Wählen einer Stelle, mit einem Tipp), beides Apple-Karten.
   Regel (`SeatOutlook.swift`, getestet): Der Sitz muss jetzt passen („knapp“ zählt nicht), dann gewinnt der, der am längsten passt, dann der nähere
   (nur bis 20 km), dann der Name. Aussagen über später nur mit lückenloser Apple-Vorhersage bis zum Lichtende; bei Handwind, ohne Netz oder mit
   Lücke heißt es „Beste Wahl jetzt“ ohne „bis“. Passt keiner, nennt die App den nächsten passenden Sitz mit Uhrzeit oder sagt, dass keiner passt.
 - **Ansitz als Zeitplan:** Die Karte sagt, wo es jetzt passt, der Reiter Ansitz, wann: je Sitz ein Balken über derselben Tagesachse von jetzt bis zum
   letzten Licht, direkt unter dem besten Sitz „Ansitz beginnen“ (nur er mit vollem Balken, die übrigen mit dünner Linie; je Sitz ein Satz wie auf der Karte, keine Wörter im Balken; Strich = Wind dreht; darunter eine Zeile, was die Farben heißen). Ohne lückenlose Vorhersage nur das Urteil für jetzt.
 - **Büchsenlicht, Nachtzeit (§ 19 BJagdG), Mondphase, Mondauf- und -untergang auf dem Gerät gerechnet**, ohne Netz.
-- **Sitz-Karte:** Windrose mit „Wind jetzt“, „Wind 16 Uhr“ an den Zeigern und „Dein Geruch“ an der Fahne, Entfernungsringe 100/200/300 m (Menü, Vorgabe aus), jüngster Eintrag von hier; Hauptknopf „Ansitz beginnen“.
+- **Sitz-Karte:** Windrose mit einem Zeiger „Wind jetzt“ („Wind 16 Uhr“ nur bei gewählter Stunde, die Drehung nennt das Blatt) und „Dein Geruch“ an der Fahne, Entfernungsringe 100/200/300 m (Menü, Vorgabe aus), jüngster Eintrag von hier; Hauptknopf „Ansitz beginnen“.
   Läuft hier ein Ansitz: keine Rose, sondern die Fahne jetzt und gepunktet die nach dem Drehen; darunter „Du sitzt seit“ und die Dauer groß mit Lichtstreifen,
   Abschuss und Sichtung als Haupttasten, Beenden leise.
   Passt er erst später, steht „Passt ab 16 Uhr“ groß und „Jetzt knapp“ darunter.

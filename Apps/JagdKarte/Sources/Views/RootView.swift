@@ -40,6 +40,7 @@ struct RootView: View {
     @State private var request: EntryRequest?
     @State private var drawRequest = 0
     @State private var focus = MapFocus()
+    @AppStorage("map.kind") private var mapKind = MapKind.standard.rawValue
 
     var body: some View {
         TabView(selection: $focus.tab) {
@@ -76,6 +77,7 @@ struct RootView: View {
             EntryForm(request: req)
         }
         .environment(focus)
+        .preference(key: DarkPage.self, value: focus.tab == "map" && MapKind(rawValue: mapKind).map { $0 != .standard } ?? false)
         .onAppear {
             DemoData.seedIfNeeded(context)
             location.request()

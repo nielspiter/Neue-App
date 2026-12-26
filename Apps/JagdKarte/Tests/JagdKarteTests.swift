@@ -1638,6 +1638,22 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(back.lon, DemoData.center.lon, accuracy: 0.000001)
     }
 
+    /// Die Abstimmung vergrößert den Abstand von Wald und Feld, lässt Weiß weiß und hebt sich für Zeichen in der Karte genau auf.
+    func testMapLookSeparatesAndUndoes() {
+        for look in [MapTone.day, MapTone.night] {
+            for value in stride(from: 0.0, through: 1, by: 0.1) {
+                let inner = look.undone(value)
+                XCTAssertTrue((-0.01...1.01).contains(inner), "\(value) würde abgeschnitten")
+                XCTAssertEqual(look.shown(inner), value, accuracy: 0.0001)
+            }
+        }
+        XCTAssertGreaterThan(MapTone.day.shown(1), 0.98)
+        XCTAssertGreaterThan(MapTone.day.shown(0.93) - MapTone.day.shown(0.80), 0.16)
+        XCTAssertGreaterThan(MapTone.night.shown(0.35) - MapTone.night.shown(0.2), 0.2)
+        XCTAssertEqual(MapTone.look(.imagery, dark: true), MapTone.Look())
+        XCTAssertEqual(MapTone.look(.hybrid, dark: false), MapTone.Look())
+    }
+
     /// Die Zustandsmarke weicht der Fahne aus.
     @MainActor
     func testMarkAvoidsPlume() {

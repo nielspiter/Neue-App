@@ -40,6 +40,8 @@ struct PlacePicker: View {
     @AppStorage("map.kind") private var mainKind = MapKind.standard.rawValue
     @State private var ownKind: MapKind?
 
+    @Environment(\.colorScheme) private var scheme
+
     private var kind: MapKind { ownKind ?? MapKind(rawValue: mainKind) ?? .standard }
 
     var body: some View {
@@ -66,6 +68,7 @@ struct PlacePicker: View {
                     center = Coord(ctx.camera.centerCoordinate)
                     span = ctx.region.span.latitudeDelta
                 }
+                .mapLook(MapTone.look(kind, dark: scheme == .dark))
                 .overlay { Crosshair().allowsHitTesting(false) }
                 .overlay(alignment: .topLeading) { aerialButton }
                 JKLine()

@@ -20,7 +20,7 @@ enum MapKind: String, CaseIterable, Identifiable {
     func style(relief: Bool) -> MapStyle {
         let ground: MapStyle.Elevation = relief ? .realistic : .flat
         switch self {
-        // Volle Farben: Wald, Feld und Wasser sind auf einen Blick zu unterscheiden. Den eigenen Ton gibt `MapTone` darüber.
+        // Volle Farben: Wald, Feld und Wasser sind auf einen Blick zu unterscheiden. `MapTone` verstärkt ihren Abstand.
         case .standard: return .standard(elevation: ground, emphasis: .automatic, pointsOfInterest: .excludingAll)
         case .hybrid: return .hybrid(elevation: ground, pointsOfInterest: .excludingAll)
         case .imagery: return .imagery(elevation: ground)
@@ -249,10 +249,11 @@ struct MapScreen: View {
         MapReader { proxy in
             let chosen = best?.id, day = timeline.starting(at: hour)
             let drawn = marks(proxy, chosen: chosen, day: day)
+            let look = MapTone.look(kind, dark: scheme == .dark)
             Map(position: $position, scope: scope) {
                 UserAnnotation()
-                // Der eigene Ton der Karte: am Tag Moosgrün, nachts Waldgrün statt Apples Petrol. Unter den Namen, damit sie klar bleiben.
-                if let shade { MapPolygon(shade).foregroundStyle(scheme == .dark ? MapTone.night : MapTone.day).mapOverlayLevel(level: .aboveRoads) }
+                // Nachts Waldgrün statt Apples Petrol, unter den Namen. Am Tag liegt nichts über der Karte.
+                if let shade { MapPolygon(shade).foregroundStyle(MapTone.nightTint).mapOverlayLevel(level: .aboveRoads) }
                 // Nachts liegt auch der Schleier unter den Namen: Flüsse und Orte wären sonst nicht zu lesen.
                 if let veil { MapPolygon(veil).foregroundStyle(veilColor).mapOverlayLevel(level: scheme == .dark ? .aboveRoads : .aboveLabels) }
                 ForEach(reviere) { r in
@@ -268,7 +269,7 @@ struct MapScreen: View {
                 if showHarvests || near {
                     ForEach(harvests) { h in
                         Annotation(h.displayName, coordinate: h.coord.clCoordinate) {
-                            TrackDot(species: h.species).environment(\.colorScheme, markScheme)
+                            TrackDot(species: h.species).environment(\.colorScheme, markScheme).mapLookUndone(look)
                         }
                         .annotationTitles(.hidden)
                     }
@@ -279,6 +280,7 @@ struct MapScreen: View {
                             SightingTrace(species: s.species, day: s.date)
                                 .offset(x: drawn.traces[s.id]?.x ?? 0, y: drawn.traces[s.id]?.y ?? 0)
                                 .environment(\.colorScheme, markScheme)
+                                .mapLookUndone(look)
                         }
                         .annotationTitles(.hidden)
                     }
@@ -291,6 +293,7 @@ struct MapScreen: View {
                         .buttonStyle(.plain)
                         .allowsHitTesting(!drawing && moving == nil)
                         .environment(\.colorScheme, markScheme)
+                        .mapLookUndone(look)
                     }
                     .annotationTitles(.hidden)
                 }
@@ -308,6 +311,7 @@ struct MapScreen: View {
                 focus.center = span < 0.05 ? c : nil  // nur nah genug (etwa 5 km) gilt die Kartenmitte als Ort
             }
             .onGeometryChange(for: CGSize.self) { $0.size } action: { mapSize = $0 }
+            .mapLook(look)
             .overlay {
                 // Namen, die Apple am Bildrand abschneidet, laufen weich aus. Unten bleibt Apples Angabe frei.
                 if kind == .standard, !isAiming { EdgeFade().padding(.bottom, mapBottom + (big ? 74 : 40)) }
@@ -408,9 +412,9 @@ struct MapScreen: View {
         }
     }
 
-    /// Dieselbe Fläche ohne Aussparung, für den eigenen Ton der Karte.
+    /// Dieselbe Fläche ohne Aussparung, für den Nachtton der Karte.
     private var shade: MKPolygon? {
-        guard kind == .standard, !isAiming, let first = reviere.first(where: { $0.boundary.count >= 3 })?.boundary.first else { return nil }
+        guard kind == .standard, scheme == .dark, !isAiming, let first = reviere.first(where: { $0.boundary.count >= 3 })?.boundary.first else { return nil }
         let outer = Self.surroundings(first)
         return MKPolygon(coordinates: outer, count: outer.count)
     }
