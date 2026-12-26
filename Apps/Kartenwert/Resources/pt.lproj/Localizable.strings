@@ -594,7 +594,7 @@
 "history.moved" = "Mudaram de preço";
 "finish.holo" = "Carta holográfica";
 "history.pieces" = "para %1$d de %2$d peças";
-"cond.yours" = "Estado da tua carta: %@";
+"cond.yours" = "A fonte não dá um preço próprio para o estado da tua carta (%@).";
 "choose.read" = "Lemos %@. Está certo?";
 "price.source" = "Preço de mercado: %@";
 "binder.mine" = "Só as minhas";

@@ -4,6 +4,7 @@ Alle Bilder in diesem Ordner außer `stufe-1` bis `stufe-7` sind selbst erstellt
 Nahaufnahmen daraus zusammengesetzt (`entwuerfe/karten`: draw.py, shot.js, hi.js, scene.py); die Münze ist ein eigenes, selbst gerechnetes Relief.
 Alle Vorderseiten (Serien „Solara“ und „Liga“) sind im Code gezeichnete Flächen (`entwuerfe/serien/serien.js`); Figuren, Spieler und Vereine sind erfunden.
 `entwuerfe/serien/gebraucht.py` macht daraus gebrauchte Stücke (Druckraster, Randspuren, Kratzer, Fensterglanz, Folienglanz bei „Pharos Ignis“ und „Vulcanus“, Patina der Münze), ganz gerechnet, ohne fremde Fotos. `entwuerfe/serien/rand.py` glättet danach die Kanten von `sample-2`, `-3` und `-back`; die Spuren von `sample-1` und `-9` sind weich gerechnet, `sample-7` hat keine. Karte, Eckfotos, Kamerabild und Einstieg stammen je Karte aus derselben Vorlage, darum zeigen sie dieselben Spuren.
+`entwuerfe/serien/ecke.py` glättet die helle Stelle unten links auf `sample-1` und gleich auf `corner-2`.
 `entwuerfe/serien/fotos.py` legt sie auf den selbst gerechneten Tisch (welcome, demo-scan, corner-0 bis 3).
 Es sind erfundene Karten: keine echten Kartenbilder, keine Marken, keine Figuren aus bestehenden Spielen, keine fremden Fotos.
 

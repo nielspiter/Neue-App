@@ -594,7 +594,7 @@
 "history.moved" = "Im Preis verändert";
 "finish.holo" = "Glanzkarte";
 "history.pieces" = "für %1$d von %2$d Stück";
-"cond.yours" = "Deine Karte: %@";
+"cond.yours" = "Für den Zustand deiner Karte (%@) nennt die Quelle keinen eigenen Preis.";
 "choose.read" = "Wir lesen %@. Stimmt das?";
 "price.source" = "Marktpreis: %@";
 "binder.mine" = "Nur meine";

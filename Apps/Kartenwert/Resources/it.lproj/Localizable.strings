@@ -594,7 +594,7 @@
 "history.moved" = "Prezzo cambiato";
 "finish.holo" = "Carta olografica";
 "history.pieces" = "per %1$d pezzi su %2$d";
-"cond.yours" = "Condizione della tua carta: %@";
+"cond.yours" = "La fonte non dà un prezzo a parte per lo stato della tua carta (%@).";
 "choose.read" = "Leggiamo %@. È giusto?";
 "price.source" = "Prezzo di mercato: %@";
 "binder.mine" = "Solo le mie";

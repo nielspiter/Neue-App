@@ -594,7 +594,7 @@
 "history.moved" = "In prijs veranderd";
 "finish.holo" = "Glanskaart";
 "history.pieces" = "voor %1$d van %2$d stuks";
-"cond.yours" = "Jouw kaart: %@";
+"cond.yours" = "De bron geeft geen aparte prijs voor de staat van jouw kaart (%@).";
 "choose.read" = "We lezen %@. Klopt dat?";
 "price.source" = "Marktprijs: %@";
 "binder.mine" = "Alleen de mijne";

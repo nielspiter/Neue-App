@@ -594,7 +594,7 @@
 "history.moved" = "Changed in price";
 "finish.holo" = "Holo";
 "history.pieces" = "for %1$d of %2$d pieces";
-"cond.yours" = "Your card: %@";
+"cond.yours" = "The source gives no separate price for your card’s condition (%@).";
 "choose.read" = "We read %@. Is that right?";
 "price.source" = "Market price: %@";
 "binder.mine" = "Only mine";

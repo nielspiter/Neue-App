@@ -109,27 +109,22 @@ struct PriceBlock: View {
             .foregroundStyle(isQuiet ? KWStyle.mute : KWStyle.fg)
     }
 
-    /// „Deine Karte: fast neu“ und „Dafür nennt die Quelle keinen eigenen Preis.“; antippen zeigt die Karte von Nahem. Wie viel der
-    /// Zustand ausmacht, nennt keine Quelle, darum steht hier kein Abzug und keine Behauptung, für welche Karten der Preis gilt.
+    /// Ein Satz: „Für den Zustand deiner Karte (fast neu) nennt die Quelle keinen eigenen Preis.“; antippen zeigt die Karte von Nahem. Wie viel
+    /// der Zustand ausmacht, nennt keine Quelle, darum steht hier kein Abzug und keine Behauptung, für welche Karten der Preis gilt.
     private func meaning(_ condition: CardCondition) -> some View {
-        let isLarge = typeSize.isAccessibilitySize
-        let own = T("cond.yours", condition.word), market = T("price.noCondition")
+        let text = T("cond.yours", condition.word)
         return Button(action: onCondition) {
-            VStack(alignment: .leading, spacing: isLarge ? 6 : 1) {
-                // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
-                (Text(own) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")))
-                    .font(isLarge ? .system(size: large(own), weight: .semibold) : KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-                Text(market)
-                    .font(isLarge ? .system(size: large(market)) : KWStyle.body(17, relativeTo: .body))
-            }
-            .foregroundStyle(KWStyle.fg)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
+            // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
+            (Text(text) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).fontWeight(.semibold))
+                .font(typeSize.isAccessibilitySize ? .system(size: large(text)) : KWStyle.body(17, relativeTo: .body))
+                .foregroundStyle(KWStyle.fg)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(own + ". " + market)
+        .accessibilityLabel(text)
         .accessibilityHint(T("cond.look"))
     }
 

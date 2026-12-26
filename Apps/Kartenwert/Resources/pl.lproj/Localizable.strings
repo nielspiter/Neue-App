@@ -594,7 +594,7 @@
 "history.moved" = "Cena się zmieniła";
 "finish.holo" = "Karta holograficzna";
 "history.pieces" = "sztuki: %1$d z %2$d";
-"cond.yours" = "Stan twojej karty: %@";
+"cond.yours" = "Źródło nie podaje osobnej ceny dla stanu twojej karty (%@).";
 "choose.read" = "Odczytujemy %@. Zgadza się?";
 "price.source" = "Cena rynkowa: %@";
 "binder.mine" = "Tylko moje";

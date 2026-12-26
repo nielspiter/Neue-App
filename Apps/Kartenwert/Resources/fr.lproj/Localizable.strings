@@ -594,7 +594,7 @@
 "history.moved" = "Prix en mouvement";
 "finish.holo" = "Carte brillante";
 "history.pieces" = "pour %1$d pièces sur %2$d";
-"cond.yours" = "État de ta carte : %@";
+"cond.yours" = "La source ne donne pas de prix propre à l’état de ta carte (%@).";
 "choose.read" = "Nous lisons %@. C’est bien ça ?";
 "price.source" = "Prix du marché : %@";
 "binder.mine" = "Mes cartes";
