@@ -12,6 +12,7 @@ Nur für die Beispielansicht (`-seedDemo YES`). Gemeinfreie Fotos (CC0), aus dem
 | demo-torte-1.jpg bis demo-torte-4.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo-torte“ |
 | demo-segelboot-1.jpg bis demo-segelboot-4.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo-segelboot“ |
 | demo-hund-1.jpg bis demo-hund-4.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo-hund“ |
+| demo-torte-5.jpg, demo-hund-5.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | aus demo-torte-2.jpg und demo-hund-4.jpg, Verwacklung nachträglich eingerechnet |
 | demo-berge.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo-berge“ |
 | demo-balkon.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo-balkon“ |
 | demo-konzert.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo-konzert“ |

@@ -8,6 +8,10 @@ struct DemoMotif {
     var frames: [Int] = []
     /// Die verwackelte Aufnahme der Serie.
     var blurred: Int? = nil
+    /// Dieselbe Aufnahme so stark verwackelt, dass man es auch im Kleinbild sieht: für Seiten, die den Grund nennen.
+    var shaken: Int? = nil
+    /// So viel dunkler ist „zu dunkel“. Motive bei Nacht weniger, sonst wären sie nur schwarz.
+    var dim: Double = 0.42
     /// Das einzige Bild ist selbst verwackelt.
     var isShaky = false
     /// Mitte des Motivs, 0 bis 1.
@@ -21,9 +25,9 @@ struct DemoMotif {
     static let sharpCount = 16
 
     static let all = [
-        DemoMotif(name: "demo-torte", frames: [1, 2, 3, 4], focus: CGPoint(x: 0.5, y: 0.6)),
+        DemoMotif(name: "demo-torte", frames: [1, 2, 3, 4], blurred: 5, dim: 0.22, focus: CGPoint(x: 0.5, y: 0.6)),
         DemoMotif(name: "demo-segelboot", frames: [1, 3, 4, 2], focus: CGPoint(x: 0.67, y: 0.38)),
-        DemoMotif(name: "demo-hund", frames: [1, 2, 3], blurred: 4, focus: CGPoint(x: 0.5, y: 0.42)),
+        DemoMotif(name: "demo-hund", frames: [1, 2, 3], blurred: 4, shaken: 5, focus: CGPoint(x: 0.5, y: 0.42)),
         DemoMotif(name: "demo-berge", focus: CGPoint(x: 0.45, y: 0.5)),
         DemoMotif(name: "demo-balkon", focus: CGPoint(x: 0.42, y: 0.55)),
         DemoMotif(name: "demo-konzert", focus: CGPoint(x: 0.6, y: 0.55)),
@@ -47,8 +51,9 @@ struct DemoMotif {
     static func at(_ palette: Int) -> DemoMotif { all[((palette % all.count) + all.count) % all.count] }
 
     /// Datei zum Bild Nummer `variant` einer Serie. „Unscharf“ zeigt die Aufnahme, die wirklich verwackelt ist.
-    func file(_ variant: Int, blurry: Bool = false) -> String {
+    func file(_ variant: Int, blurry: Bool = false, clearly: Bool = false) -> String {
         guard !frames.isEmpty else { return name }
+        if blurry, clearly, let shaken { return "\(name)-\(shaken)" }
         if blurry, let blurred { return "\(name)-\(blurred)" }
         return "\(name)-\(frames[variant % frames.count])"
     }
@@ -157,7 +162,7 @@ enum DemoLibrary {
         series.append(makeSeries("demo-ser-0", date(year, 10, 12, 16, 4), park, 8_000_000))
         for k in 1..<41 {
             let count = 2 + (k % 4)
-            // Verschieden scharf, aber keines verwackelt: Von diesen Motiven gibt es keine verwackelte Aufnahme.
+            // Verschieden scharf, aber keines verwackelt: „Unscharf“ zeigt nur die größte Serie.
             let metrics = (0..<count).map { i -> ShotMetrics in
                 let step = (i * 37 + k * 11) % 9
                 return shotMetrics(Double(1_100 + step * 55), 0.5)

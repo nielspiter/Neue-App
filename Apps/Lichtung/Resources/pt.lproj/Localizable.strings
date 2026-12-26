@@ -249,7 +249,7 @@
 "pay.yearly" = "Por ano";
 "pay.monthly" = "Por mês";
 "pay.perMonth" = "%@ por mês";
-"pay.fine" = "Renova-se automaticamente. Cancela quando quiseres na Apple, o mais tardar 24\U00A0horas antes do fim.";
+"pay.fine" = "Renova-se automaticamente. Cancelável na Apple até 24\U00A0horas antes do fim.";
 "pay.retry" = "Tentar de novo";
 "me.plan.none" = "nenhuma";
 "me.plan.on" = "ativa";

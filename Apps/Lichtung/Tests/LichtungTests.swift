@@ -264,6 +264,10 @@ final class DemoPaletteTests: XCTestCase {
                 XCTAssertFalse(motif.frames.contains(blurred), motif.name)
                 XCTAssertFalse(files.contains(motif.file(0, blurry: true)), motif.name)
             }
+            if let shaken = motif.shaken {
+                XCTAssertNotEqual(shaken, motif.blurred, motif.name)
+                XCTAssertFalse(motif.frames.contains(shaken), motif.name)
+            }
             XCTAssertEqual(motif.round(motif.frames.count - 1), 0)
             XCTAssertEqual(motif.round(motif.frames.count), 1)
         }
@@ -295,7 +299,7 @@ final class DemoPaletteTests: XCTestCase {
     /// Jede Aufnahme liegt in der App.
     func testEveryDemoPhotoExists() {
         for motif in DemoMotif.all {
-            let files = Set((0..<4).map { motif.file($0) } + [motif.file(0, blurry: true)])
+            let files = Set((0..<4).map { motif.file($0) } + [motif.file(0, blurry: true), motif.file(0, blurry: true, clearly: true)])
             for file in files { XCTAssertNotNil(Bundle.main.path(forResource: file, ofType: "jpg"), file) }
         }
     }

@@ -249,7 +249,7 @@
 "pay.yearly" = "Per jaar";
 "pay.monthly" = "Per maand";
 "pay.perMonth" = "%@ per maand";
-"pay.fine" = "Wordt automatisch verlengd. Opzeggen kan altijd bij Apple, uiterlijk 24\U00A0uur voor het einde.";
+"pay.fine" = "Wordt automatisch verlengd. Opzegbaar bij Apple tot 24\U00A0uur voor het einde.";
 "pay.retry" = "Opnieuw proberen";
 "me.plan.none" = "geen";
 "me.plan.on" = "actief";

@@ -52,8 +52,8 @@ struct IntroView: View {
                     HStack(spacing: 3) {
                         signed(DemoLook(palette: DemoMotif.cake), .stays).frame(width: 112)
                         VStack(spacing: 3) {
-                            faded(DemoLook(palette: DemoMotif.cake), variant: 1)
-                            faded(DemoLook(palette: DemoMotif.cake), variant: 3)
+                            faded(DemoLook(palette: DemoMotif.cake, flaw: .blurry))
+                            faded(DemoLook(palette: DemoMotif.cake, flaw: .tooDark), variant: 3)
                             faded(DemoLook(palette: DemoMotif.cake, flaw: .tooBright), variant: 2)
                         }
                     }

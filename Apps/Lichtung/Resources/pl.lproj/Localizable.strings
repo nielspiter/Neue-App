@@ -249,7 +249,7 @@
 "pay.yearly" = "Rocznie";
 "pay.monthly" = "Miesięcznie";
 "pay.perMonth" = "%@ miesięcznie";
-"pay.fine" = "Odnawia się automatycznie. Zrezygnujesz w każdej chwili w Apple, najpóźniej 24\U00A0godziny przed końcem.";
+"pay.fine" = "Odnawia się automatycznie. Zrezygnujesz w Apple do 24\U00A0godzin przed końcem.";
 "pay.retry" = "Spróbuj ponownie";
 "me.plan.none" = "brak";
 "me.plan.on" = "aktywna";

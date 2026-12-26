@@ -249,7 +249,7 @@
 "pay.yearly" = "All’anno";
 "pay.monthly" = "Al mese";
 "pay.perMonth" = "%@ al mese";
-"pay.fine" = "Si rinnova automaticamente. Disdici quando vuoi da Apple, almeno 24\U00A0ore prima della scadenza.";
+"pay.fine" = "Si rinnova automaticamente. Disdici da Apple fino a 24\U00A0ore prima della scadenza.";
 "pay.retry" = "Riprova";
 "me.plan.none" = "nessuno";
 "me.plan.on" = "attivo";

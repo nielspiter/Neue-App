@@ -223,6 +223,7 @@ struct SeriesDetailView: View {
             if large { keepAll(s, wide: true).padding(.top, 20) }
         }
         .id(s.id)
+        .environment(\.namesFlaws, true)
         .saldoDialog($showsWhy, title: T("series.why"), message: explanation(s, k))
     }
 
