@@ -45,7 +45,9 @@ struct BedSpan: Identifiable, Equatable {
         func short(_ date: Date) -> String {
             var style = Date.FormatStyle.dateTime.weekday(.abbreviated)
             style.timeZone = calendar.timeZone
-            return date.local(style).replacingOccurrences(of: ".", with: "")
+            let word = date.local(style).replacingOccurrences(of: ".", with: "")
+            // Sieben Nächte nebeneinander: „sob/niedz“ und „domingo/segunda“ wären dort abgeschnitten. „nd“ ist die übliche polnische Kürzung.
+            return word == "niedz" ? "nd" : String(word.prefix(3))
         }
         return short(before) + "/" + short(wake)
     }
