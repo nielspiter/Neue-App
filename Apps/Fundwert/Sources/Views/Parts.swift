@@ -110,39 +110,6 @@ extension Valuation {
     }
 }
 
-/// Aufbau der Listenzeilen: Stück, Text, rechts der Wert; bei sehr großer Schrift alles untereinander. Ohne Karte, mit feiner Linie.
-struct StueckZeile<Mitte: View, Ende: View>: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    let foto: StueckFoto
-    @ViewBuilder let mitte: () -> Mitte
-    /// Bekommt die Ausrichtung: rechts in der normalen Zeile, links in der gestapelten.
-    @ViewBuilder let ende: (HorizontalAlignment) -> Ende
-
-    var body: some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    Kleinbild(foto: foto, breite: 132)
-                    VStack(alignment: .leading, spacing: 4) { mitte() }
-                    VStack(alignment: .leading, spacing: 3) { ende(.leading) }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                HStack(spacing: 14) {
-                    Kleinbild(foto: foto)
-                    VStack(alignment: .leading, spacing: 4) { mitte() }
-                    Spacer(minLength: 8)
-                    VStack(alignment: .trailing, spacing: 3) { ende(.trailing) }.layoutPriority(1)
-                }
-            }
-        }
-        .padding(.vertical, 12)
-        .contentShape(Rectangle())
-        .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// Überschrift eines Abschnitts.
 struct CatalogHeading: View {
     let title: String

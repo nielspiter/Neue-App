@@ -130,8 +130,6 @@
 "flea.stat.bought" = "gekauft";
 "flea.stat.advantage" = "Wertvorsprung";
 "flea.history" = "Deine Flohmarkt-Funde";
-"flea.row.bought" = "bezahlt";
-"flea.row.skipped" = "verlangt";
 "flea.tips.title" = "So klappt es am Stand";
 "flea.tips.1" = "Früh da sein: Die besten Stücke sind oft vor 9 Uhr weg.";
 "flea.tips.2" = "Erst fragen, dann fotografieren. Die meisten Händler haben nichts dagegen.";
@@ -1131,3 +1129,5 @@
 "ask.at.value" = "Mindert das den Wert?";
 "ask.at.age" = "Sagt das etwas über das Alter?";
 "ask.at.hidden" = "Worauf soll ich dort achten?";
+"inv.shelf.read" = "Blau reicht vom kleinsten bis zum größten Preis.";
+"flea.paid" = "Bezahlt: %@";

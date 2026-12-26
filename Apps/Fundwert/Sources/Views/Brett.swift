@@ -3,7 +3,7 @@ import PhotoCore
 
 // Das Preisbrett (26.12.2026): Das weiße Brett ist die Preisskala ab 0, der blaue Teil reicht vom kleinsten bis zum größten Schätzpreis.
 // Blau steht nur für eine Preisspanne, nie als Schmuck. Bretter, die zusammen gezeigt werden, haben dieselbe Skala.
-// Das Stück bleibt immer gleich groß; wechselt der Zustand, wandert nur der blaue Teil.
+// Das Stück bleibt immer gleich groß und steht auf seinem blauen Teil; wechselt der Zustand, wandern beide zusammen.
 
 /// Farbiger Teil eines Bretts, Anteile der Brettlänge von 0 bis 1.
 struct Preisteil: Equatable {
@@ -255,9 +255,11 @@ struct Schaustueck: Identifiable {
 
     var vorlesen: String { [titel, zeit, wert.vorlesen].filter { !$0.isEmpty }.joined(separator: ", ") }
 
-    /// Zeit und, wo der Betrag keine gewöhnliche Schätzung ist, was er ist („Gutachten“, „Wert unklar“).
+    /// Zeit und, wo der Betrag keine gewöhnliche Schätzung ist, was er ist („Gutachten“, „Wert unklar“); bei Möbeln auch, was mit ihnen geschieht.
     var nebenzeile: String {
-        [zeit, wert.betrag && (wert.eigen || wert.unklar) ? wert.hinweis : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        let entschieden = piece.map { $0.decision != .open } ?? false
+        let sagen = wert.betrag && (wert.eigen || wert.unklar || entschieden)
+        return [zeit, sagen ? wert.hinweis : ""].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     /// Seite des Stücks.
@@ -331,7 +333,7 @@ enum Beispielstueck: String, CaseIterable {
         case .stuhl: return Self.euro(60, 90, 150)
         case .uhr: return Self.euro(60, 90, 140)
         case .lampe: return Self.euro(40, 70, 110)
-        case .auto: return Self.euro(30, 50, 80)
+        case .auto: return Self.euro(40, 70, 120)
         case .kamera: return Self.euro(50, 80, 120)
         case .krug: return Self.euro(80, 130, 200)
         }
@@ -430,15 +432,12 @@ struct Preisskala: Equatable {
 struct SkalaAchse: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let skala: Preisskala
-    /// Kurzes Brett in der Sammlung: nur Anfang, Mitte und Ende.
-    var schmal = false
 
     private var currency: String { skala.currency.isEmpty ? "EUR" : skala.currency }
 
     /// Zwischenzahlen nur, wenn alle nebeneinander passen.
     private var innen: [Int] {
-        if typeSize.isAccessibilitySize || skala.ende >= (schmal ? 10_000 : 100_000) { return [] }
-        if schmal { return skala.teile == 4 ? [2] : [] }
+        if typeSize.isAccessibilitySize || skala.ende >= 100_000 { return [] }
         return Array(1..<skala.teile)
     }
 
@@ -474,7 +473,7 @@ struct Brettstufe: Identifiable, Equatable {
     let wert: PriceEstimate
 }
 
-/// Vergleich auf einem einzigen Brett: Das Stück bleibt stehen und gleich groß, beim Umschalten wandert nur der blaue Preisteil.
+/// Vergleich auf einem einzigen Brett: Beim Umschalten wandert der blaue Preisteil und das Stück, gleich groß, mit ihm.
 /// Darunter die Auswahl von schlecht nach gut mit Name und Spanne.
 struct Brettvergleich: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -482,12 +481,14 @@ struct Brettvergleich: View {
     let foto: StueckFoto
     /// In der Reihenfolge, in der sie nebeneinander stehen.
     let stufen: [Brettstufe]
-    /// Stufe, die das Foto zeigt. Bei ihr steht das Stück.
+    /// Stufe, die das Foto zeigt; so beschriftet in der Auswahl.
     let eigene: String
     let skala: Preisskala
     @Binding var auswahl: String
     var unklar = false
     var waechst = false
+    /// Beim ersten Ergebnis: ein Satz, wie man das Brett liest.
+    var erklaert = false
 
     private var gross: Bool { typeSize.isAccessibilitySize }
 
@@ -497,9 +498,13 @@ struct Brettvergleich: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            StueckAufBrett(foto: foto, teil: teil(auswahl), stelle: teil(eigene)?.mitte, hoehe: 214, tiefe: 28, kante: 11, waechst: waechst)
+            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: 214, tiefe: 28, kante: 11, waechst: waechst)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: auswahl)
             SkalaAchse(skala: skala).padding(.top, 8)
+            if erklaert {
+                Text(T("inv.shelf.read")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            }
             if stufen.count > 1 { wahl.padding(.top, 14) }
         }
     }

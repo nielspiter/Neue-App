@@ -107,6 +107,16 @@ final class PreisbrettTests: XCTestCase {
         }
     }
 
+    /// Die Ziffer steht neben der Schadstelle, nie darauf, und zwei Ziffern überdecken sich nicht.
+    func testNumbersStandBesideTheSpots() {
+        let spots = [CGPoint(x: 86, y: 10), CGPoint(x: 90, y: 18), CGPoint(x: 11, y: 150)]
+        let numbers = StueckAufBrett.ziffernorte(spots, breite: 129)
+        XCTAssertEqual(numbers.count, 3)
+        for (spot, number) in zip(spots, numbers) { XCTAssertGreaterThanOrEqual(hypot(spot.x - number.x, spot.y - number.y), 26) }
+        XCTAssertGreaterThanOrEqual(hypot(numbers[0].x - numbers[1].x, numbers[0].y - numbers[1].y), 26)
+        XCTAssertLessThan(numbers[2].x, spots[2].x)
+    }
+
     // MARK: Beispiele
 
     func testEverySampleHasPictureTextAndPrice() throws {
@@ -245,7 +255,7 @@ final class PreisbrettTests: XCTestCase {
     // MARK: Texte
 
     func testNewTextsExistInAllLanguages() {
-        let keys = ["vitrine.if", "vitrine.photo", "flea.sign", "flea.deal", "flea.offer.note", "vitrine.spot", "flea.retake", "sample.word", "sample.1.k", "sample.2.k", "sample.3.k", "sample.4.k", "sample.5.k",
+        let keys = ["vitrine.if", "inv.shelf.read", "flea.paid", "vitrine.photo", "flea.sign", "flea.deal", "flea.offer.note", "vitrine.spot", "flea.retake", "sample.word", "sample.1.k", "sample.2.k", "sample.3.k", "sample.4.k", "sample.5.k",
                     "sample.6.k", "sample.7.k",
                     "cam.free", "cam.left", "cam.piece", "cam.mark", "welcome.title", "welcome.text", "start.title", "ask.at.repair", "ask.at.value", "ask.at.age", "ask.at.hidden",
                     "start.capture", "start.flea", "collection.finds", "collection.sum", "group.none", "group.century", "paywall.used",

@@ -130,8 +130,6 @@
 "flea.stat.bought" = "kupione";
 "flea.stat.advantage" = "zyskana wartość";
 "flea.history" = "Twoje znaleziska z pchlego targu";
-"flea.row.bought" = "zapłacone";
-"flea.row.skipped" = "żądano";
 "flea.tips.title" = "Jak to działa przy stoisku";
 "flea.tips.1" = "Bądź wcześnie: najlepsze rzeczy znikają często przed 9 rano.";
 "flea.tips.2" = "Najpierw zapytaj, potem zrób zdjęcie. Większości sprzedawców to nie przeszkadza.";
@@ -1131,3 +1129,5 @@
 "ask.at.value" = "Czy to obniża wartość?";
 "ask.at.age" = "Czy to mówi coś o wieku?";
 "ask.at.hidden" = "Na co mam tam zwrócić uwagę?";
+"inv.shelf.read" = "Niebieski sięga od najniższej do najwyższej ceny.";
+"flea.paid" = "Zapłacono: %@";

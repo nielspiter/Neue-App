@@ -7,6 +7,7 @@ import PhotoCore
 struct TeilungView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Heir.createdAt) private var heirs: [Heir]
     @Query(sort: \Find.createdAt, order: .reverse) private var finds: [Find]
     @Query(sort: \Piece.createdAt, order: .reverse) private var pieces: [Piece]
@@ -113,21 +114,26 @@ struct TeilungView: View {
         let known = Set(people.map(\.id))
         let open = items.filter { !known.contains($0.heir) }
         let given = items.filter { known.contains($0.heir) }
+        var stuecke: [UUID: Schaustueck] = [:]
+        for item in items { stuecke[item.id] = stueck(item.id) }
+        let skala = Preisskala.gemeinsam(items.compactMap { stuecke[$0.id]?.wert })
         return VStack(alignment: .leading, spacing: 20) {
             if items.isEmpty {
                 Text(T("split.empty")).font(InvFont.text(17)).foregroundStyle(Inv.blue).fixedSize(horizontal: false, vertical: true)
             }
-            if !open.isEmpty { group(T("split.open"), open, people) }
-            if !given.isEmpty { group(T("split.given"), given, people) }
+            if !open.isEmpty { group(T("split.open"), open, people, stuecke, skala) }
+            if !given.isEmpty { group(T("split.given"), given, people, stuecke, skala) }
+            if !typeSize.isAccessibilitySize, let skala { SkalaAchse(skala: skala).padding(.top, -8) }
         }
     }
 
-    private func group(_ title: String, _ items: [Teilung.Item], _ people: [Teilung.Person]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+    private func group(_ title: String, _ items: [Teilung.Item], _ people: [Teilung.Person], _ stuecke: [UUID: Schaustueck],
+                       _ skala: Preisskala?) -> some View {
+        VStack(alignment: .leading, spacing: typeSize.isAccessibilitySize ? 28 : 14) {
             CatalogHeading(title)
             ForEach(items) { item in
                 Button { assigning = item } label: {
-                    SplitRow(item: item, foto: foto(item.id), people: people)
+                    SplitRow(item: item, stueck: stuecke[item.id], skala: skala, people: people)
                 }
                 .buttonStyle(.plain)
             }
@@ -164,8 +170,8 @@ struct TeilungView: View {
 
     // MARK: Speichern
 
-    private func foto(_ id: UUID) -> StueckFoto? {
-        finds.first { $0.id == id }.map { StueckFoto(find: $0) } ?? pieces.first { $0.id == id }.map { StueckFoto(piece: $0) }
+    private func stueck(_ id: UUID) -> Schaustueck? {
+        finds.first { $0.id == id }.map { Schaustueck($0) } ?? pieces.first { $0.id == id }.map { Schaustueck($0) }
     }
 
     private func edit(_ id: String) {
@@ -287,10 +293,11 @@ private struct HeirRow: View {
     }
 }
 
-/// Ein Stück mit Wert und der Person, die es bekommt; ohne Zuteilung stehen die Wünsche da.
+/// Ein Stück auf seinem Brett und die Person, die es bekommt; ohne Zuteilung stehen die Wünsche da.
 private struct SplitRow: View {
     let item: Teilung.Item
-    let foto: StueckFoto?
+    let stueck: Schaustueck?
+    let skala: Preisskala?
     let people: [Teilung.Person]
 
     private var status: String {
@@ -300,24 +307,31 @@ private struct SplitRow: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            if let foto { Kleinbild(foto: foto) }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(item.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                Text(status).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.stamp)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                Text(item.value.map { Money.span($0) } ?? T("split.novalue"))
-                    .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).monospacedDigit()
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 4) {
+            if let stueck {
+                Brettzeile(stueck: stueck, skala: skala) {
+                    if !stueck.zeit.isEmpty {
+                        Text(stueck.zeit).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).lineLimit(1)
+                    }
+                    if stueck.wert.betrag {
+                        Text(stueck.wert.text).font(InvFont.wert(20, relativeTo: .title3))
+                            .foregroundStyle(stueck.wert.unklar ? Inv.blue : Inv.ink).lineLimit(1)
+                    }
+                }
             }
-            Spacer(minLength: 4)
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue)
-                .padding(.top, 5).accessibilityHidden(true)
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(status).foregroundStyle(Inv.stamp)
+                    if item.value == nil { Text(T("split.novalue")).foregroundStyle(Inv.blue) }
+                }
+                .font(InvFont.text(15, relativeTo: .subheadline))
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue).accessibilityHidden(true)
+            }
+            .frame(minHeight: 36)
         }
-        .padding(.vertical, 12)
         .contentShape(Rectangle())
-        .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
         .accessibilityElement(children: .combine)
     }
 }

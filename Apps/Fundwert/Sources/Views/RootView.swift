@@ -139,8 +139,9 @@ struct RootView: View {
             },
             onClose: { showScan = false }
         ) { scan in
+            let stand = scan.isDemo && askingPrice > 0 ? ScreenshotSupport.standbeispiel : nil
             FindResultView(
-                image: scan.image, analysis: Valuation.stabilized(scan.output), isDemo: scan.isDemo,
+                image: stand?.image ?? scan.image, analysis: stand?.analysis ?? Valuation.stabilized(scan.output), isDemo: scan.isDemo,
                 askingPrice: askingPrice,
                 markLookup: marke,
                 onRetake: scan.retake,
@@ -204,7 +205,7 @@ enum ScreenshotSupport {
     }
 
     /// Stand der Beispiele: Ändert sich an ihnen etwas, werden alte Beispiele beim nächsten Bild ersetzt.
-    private static let seedVersion = "4"
+    private static let seedVersion = "5"
 
     /// Nur im Foto-Modus: Der Simulator behält die Daten zwischen den Bildern. Passen Sprache, Aufteilung oder Stand nicht mehr, werden die
     /// Beispiele gelöscht und neu angelegt (sonst zeigen z. B. französische Bilder deutsche Stücke).
@@ -221,7 +222,7 @@ enum ScreenshotSupport {
         try? context.delete(model: Heir.self)
         try? context.save()
         // Sortierung, Regal und Gruppen aus früheren Bildern nicht mitnehmen.
-        ["fundwert.sort", "fundwert.shelf", "fundwert.group"].forEach { defaults.removeObject(forKey: $0) }
+        ["fundwert.sort", "fundwert.shelf", "fundwert.group", "fundwert.shelfRead"].forEach { defaults.removeObject(forKey: $0) }
         Bildlager.leeren()
         defaults.set(wanted, forKey: key)
     }
@@ -279,28 +280,46 @@ enum ScreenshotSupport {
         analysis.periodReason = nil
     }
 
+    /// Auswertung eines Beispielstücks auf Grundlage der Beispieldatei; nur die Vase behält deren Einzelheiten.
+    private static func auswertung(_ demo: AntiqueAnalysis, _ stueck: Beispielstueck) -> AntiqueAnalysis {
+        var analysis = demo
+        let vase = stueck == .vase
+        analysis.object.title = stueck.name
+        analysis.damageSpots = vase ? demo.damageSpots : nil
+        analysis.valueByCondition = vase ? demo.valueByCondition : nil
+        analysis.object.category = stueck.art
+        // Ohne Beleg keine Marke und kein Hersteller.
+        analysis.object.maker = ""
+        analysis.object.style = ""
+        analysis.marks = []
+        analysis.alternatives = []
+        if !vase { ohneVase(&analysis) }
+        analysis.period = Period(label: stueck.zeit, yearFrom: stueck.jahre.von, yearTo: stueck.jahre.bis, confidence: "medium")
+        analysis.value = stueck.spanne
+        return analysis
+    }
+
+    private static func demoAuswertung() -> AntiqueAnalysis? {
+        guard let url = FundLanguage.resource("DemoFind", "json"), let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(AntiqueAnalysis.self, from: data)
+    }
+
+    /// `-fleaShot YES`: Am Stand liegt der Krug, nicht noch einmal die Vase. Von der Prüfliste gilt für ihn nur die Marke auf dem Boden.
+    static var standbeispiel: (image: UIImage, analysis: AntiqueAnalysis)? {
+        guard fleaShot, let demo = demoAuswertung(), let image = demoPhoto("demo-krug").flatMap({ UIImage(data: $0) }) else { return nil }
+        var analysis = auswertung(demo, .krug)
+        analysis.checklist = demo.checklist.filter { $0.id == "maker_mark" }
+        return (image, analysis)
+    }
+
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "seedDemo"), !defaults.bool(forKey: "shotEmpty"),
               ((try? context.fetchCount(FetchDescriptor<Find>())) ?? 0) == 0,
-              let url = FundLanguage.resource("DemoFind", "json"),
-              let data = try? Data(contentsOf: url),
-              let demo = try? JSONDecoder().decode(AntiqueAnalysis.self, from: data) else { return }
+              let demo = demoAuswertung() else { return }
         for (index, sample) in Sample.all.enumerated() {
             let piece = sample.stueck
-            var analysis = demo
-            analysis.object.title = piece.name
-            analysis.damageSpots = index == 0 ? demo.damageSpots : nil
-            analysis.valueByCondition = index == 0 ? demo.valueByCondition : nil
-            analysis.object.category = piece.art
-            // Beispiele erben sonst die Meissen-Marke der Demo; ohne Beleg keine Marke und kein Hersteller.
-            analysis.object.maker = ""
-            analysis.object.style = ""
-            analysis.marks = []
-            analysis.alternatives = []
-            if index > 0 { Self.ohneVase(&analysis) }
-            analysis.period = Period(label: piece.zeit, yearFrom: piece.jahre.von, yearTo: piece.jahre.bis, confidence: "medium")
-            analysis.value = piece.spanne
+            let analysis = auswertung(demo, piece)
             let find = Find(analysis: analysis, photo: demoPhoto("demo-\(piece.rawValue)"), askingPrice: sample.asking)
             find.createdAt = Calendar.current.date(byAdding: .day, value: -index * 3, to: .now) ?? .now
             // Kurzer Name, wie ihn sich ein Besitzer gibt; die ganze Bestimmung steht im Stück.
@@ -308,7 +327,7 @@ enum ScreenshotSupport {
             find.paidPrice = sample.paid
             find.inCollection = sample.asking <= 0 || sample.paid > 0
             find.checked = Set(analysis.checklist.prefix(sample.checked).map(\.id))
-            if index == 0 && defaults.bool(forKey: "shotAsk") {
+            if piece == .vase && defaults.bool(forKey: "shotAsk") {
                 find.questions = [PieceQuestion(question: T("ask.s.clean"), answer: T("sample.answer"), date: .now)]
             }
             // Zwei Regale, damit die Auswahl über der Sammlung auf den Bildschirmfotos zu sehen ist.
@@ -334,11 +353,11 @@ private struct Sample {
 
     /// Der Stuhl steht bei den Möbeln (`seedPieces`).
     static let all: [Sample] = [
-        Sample(stueck: .vase, checked: 3),
+        Sample(stueck: .krug),
         Sample(stueck: .lampe),
         Sample(stueck: .auto),
         Sample(stueck: .kamera),
-        Sample(stueck: .krug),
+        Sample(stueck: .vase, checked: 3),
         Sample(stueck: .uhr, asking: 40, paid: 40)
     ]
 }

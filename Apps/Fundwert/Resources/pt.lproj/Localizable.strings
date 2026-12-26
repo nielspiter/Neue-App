@@ -130,8 +130,6 @@
 "flea.stat.bought" = "comprados";
 "flea.stat.advantage" = "valor ganho";
 "flea.history" = "As tuas descobertas na feira de velharias";
-"flea.row.bought" = "pago";
-"flea.row.skipped" = "pedido";
 "flea.tips.title" = "Como funciona na banca";
 "flea.tips.1" = "Vai cedo: as melhores peças desaparecem muitas vezes antes das 9 da manhã.";
 "flea.tips.2" = "Primeiro pergunta, depois tira a foto. A maioria dos vendedores não se importa.";
@@ -1131,3 +1129,5 @@
 "ask.at.value" = "Isto reduz o valor?";
 "ask.at.age" = "Diz alguma coisa sobre a idade?";
 "ask.at.hidden" = "A que devo prestar atenção aí?";
+"inv.shelf.read" = "O azul vai do preço mais baixo ao mais alto.";
+"flea.paid" = "Pago: %@";

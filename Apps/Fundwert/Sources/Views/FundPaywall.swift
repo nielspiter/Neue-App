@@ -240,7 +240,7 @@ struct FundPaywall: View {
     private var kaufknopf: some View {
         if let angebot {
             Button { kaufen(angebot) } label: {
-                if kauft { ProgressView().tint(Inv.onStamp) } else { Text(angebot.gratisTage > 0 ? T("paywall.cta.trial", angebot.gratisTage) : T("paywall.cta.start")) }
+                if kauft { ProgressView().tint(Inv.blue) } else { Text(angebot.gratisTage > 0 ? T("paywall.cta.trial", angebot.gratisTage) : T("paywall.cta.start")) }
             }
             .buttonStyle(.haupt)
             .disabled(kauft)
@@ -359,7 +359,7 @@ struct Schaufenster: View {
 
     static func auswahl(_ finds: [Find]) -> [Schaustueck] {
         let own = Array(finds.lazy.map { Schaustueck($0) }.filter { $0.wert.enden != nil && !$0.foto.fehlt }.prefix(3))
-        guard own.count == 3 else { return [.beispiel(.auto), .beispiel(.krug), .beispiel(.vase)] }
+        guard own.count == 3 else { return [.beispiel(.auto), .beispiel(.stuhl), .beispiel(.krug)] }
         return own.sorted { ($0.wert.spanne?.high ?? 0) < ($1.wert.spanne?.high ?? 0) }
     }
 

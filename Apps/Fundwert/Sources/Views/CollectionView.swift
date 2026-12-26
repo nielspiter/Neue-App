@@ -59,9 +59,9 @@ struct CollectionView: View {
             .navigationDestination(item: $shotFind) { FindDetailView(find: $0) }
             .navigationDestination(item: $shotPiece) { PieceDetailView(piece: $0) }
             .onAppear {
-                // Nur für automatische Bildschirmfotos: `-shotDetail YES` öffnet das neueste Stück, `-shotPiece YES` das neueste Möbel.
+                // Nur für automatische Bildschirmfotos: `-shotDetail YES` öffnet das Stück mit Schadstellen, `-shotPiece YES` das neueste Möbel.
                 if UserDefaults.standard.bool(forKey: "shotPiece"), shotPiece == nil { shotPiece = pieces.first }
-                if UserDefaults.standard.bool(forKey: "shotDetail"), shotFind == nil { shotFind = sortedFinds.first }
+                if UserDefaults.standard.bool(forKey: "shotDetail"), shotFind == nil { shotFind = sortedFinds.first { $0.analysis?.visibleSpots.isEmpty == false } ?? sortedFinds.first }
             }
         }
     }
@@ -77,6 +77,12 @@ struct CollectionView: View {
         .padding(.bottom, 12)
         if moebel { moebelliste } else { fundliste }
         if gross { fuss.padding(.top, 20) }
+        VStack(spacing: 0) {
+            // Unter der Möbelliste steht schon eine Zeile mit eigener Linie.
+            if !moebel { Rectangle().fill(Inv.line).frame(height: 1) }
+            Button(action: onSplit) { InvZeile(title: T("split.row")) }.buttonStyle(.plain)
+        }
+        .padding(.top, moebel && !gross ? 0 : 20)
         hinweise.padding(.top, 20)
     }
 
@@ -129,9 +135,9 @@ struct CollectionView: View {
 
     private func stuecke(_ list: [Schaustueck]) -> some View {
         let skala = self.skala
-        return LazyVStack(alignment: .leading, spacing: gross ? 28 : 14) {
+        return LazyVStack(alignment: .leading, spacing: gross ? 32 : 14) {
             ForEach(list) { stueck in
-                Offen(stueck: stueck) { Regalzeile(stueck: stueck, skala: skala) }
+                Offen(stueck: stueck) { Fundreihe(stueck: stueck, skala: skala, hoehe: gross ? 160 : 86) }
             }
         }
     }
@@ -198,13 +204,7 @@ struct CollectionView: View {
             Button(action: onScan) { Label(T("inv.start.capture"), systemImage: "camera") }.buttonStyle(.haupt)
         } else {
             VStack(spacing: 12) {
-                if !suchfeld {
-                    VStack(spacing: 0) {
-                        summe
-                        Rectangle().fill(Inv.line).frame(height: 1)
-                        Button(action: onSplit) { InvZeile(title: T("split.row")) }.buttonStyle(.plain)
-                    }
-                }
+                if !suchfeld { summe }
                 Button(action: moebel ? onFurniture : onScan) { Label(T(moebel ? "furniture.scan" : "inv.start.capture"), systemImage: "camera") }
                     .buttonStyle(.haupt)
             }
@@ -233,21 +233,19 @@ struct CollectionView: View {
         if let ergebnis {
             VStack(alignment: .leading, spacing: 0) {
                 // Gehört zu den Brettern darüber und bleibt beim Rollen stehen.
-                if let skala {
-                    SkalaAchse(skala: skala, schmal: !gross).frame(maxWidth: gross ? .infinity : 170).padding(.bottom, 8)
-                }
+                if !gross, let skala { SkalaAchse(skala: skala).padding(.bottom, 8) }
                 Rectangle().fill(Inv.ink).frame(height: 2)
-                Regalreihe(ausrichtung: .firstTextBaseline) {
+                Reihe {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(ergebnis.titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
                         Text(T("inv.stamp.estimated")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                     }
                     .fixedSize(horizontal: false, vertical: true)
-                } rechts: {
+                } trailing: {
                     Text(Money.span(ergebnis.wert)).font(InvFont.head(20, relativeTo: .title3)).monospacedDigit().foregroundStyle(Inv.ink)
                         .lineLimit(1).minimumScaleFactor(0.6)
                 }
-                .padding(.vertical, 9)
+                .padding(.top, 9)
             }
             .accessibilityElement(children: .combine)
         }
@@ -271,7 +269,7 @@ struct CollectionView: View {
 
     private var leereSammlung: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Preisbrett(tiefe: 30, kante: 11).padding(.top, 150).padding(.bottom, 24)
+            Preisbrett(tiefe: 46, kante: 14).padding(.top, 134).padding(.bottom, 24)
             Text(T("collection.empty.title")).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
                 .accessibilityAddTraits(.isHeader)
             Text(T("collection.empty.body")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
@@ -345,60 +343,5 @@ extension Valuation {
     /// „Alle 3 zusammen“ mit geschütztem Leerzeichen, damit die Zahl nie allein in einer Zeile steht; bei einem Stück nur „1 Stück“.
     static func sumTitle(_ count: Int) -> String {
         count == 1 ? T("count.piece") : T("collection.sum", count).replacingOccurrences(of: "\(count) ", with: "\(count)\u{00A0}")
-    }
-}
-
-/// Aufteilung der Sammlung: links 170 pt für das Brett, rechts der Text. Bei sehr großer Schrift untereinander.
-struct Regalreihe<Links: View, Rechts: View>: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    var ausrichtung: VerticalAlignment = .bottom
-    @ViewBuilder let links: () -> Links
-    @ViewBuilder let rechts: () -> Rechts
-
-    var body: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 8) {
-                links()
-                rechts()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            HStack(alignment: ausrichtung, spacing: 20) {
-                links().frame(width: 170, alignment: .leading)
-                rechts().frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-}
-
-/// Ein Stück der Liste: links auf dem Brett an seinem Preis, rechts Name, Zeit und Spanne.
-struct Regalzeile: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    let stueck: Schaustueck
-    /// Skala der ganzen Liste.
-    let skala: Preisskala?
-
-    private var gross: Bool { typeSize.isAccessibilitySize }
-
-    var body: some View {
-        Regalreihe {
-            StueckAufBrett(foto: stueck.foto, teil: skala.flatMap { stueck.wert.teil($0) }, hoehe: gross ? 160 : 84, breite: gross ? 220 : 92,
-                           tiefe: gross ? 24 : 14, kante: gross ? 10 : 6, mass: stueck.mass)
-        } rechts: {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(stueck.titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).lineLimit(3)
-                if !stueck.zeit.isEmpty {
-                    Text(stueck.zeit).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).lineLimit(2)
-                }
-                if stueck.wert.betrag {
-                    Text(stueck.wert.text).font(InvFont.wert(20, relativeTo: .title3)).foregroundStyle(stueck.wert.unklar ? Inv.blue : Inv.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6).padding(.top, 1)
-                }
-                if !stueck.wert.betrag || stueck.wert.eigen || stueck.wert.unklar || stueck.piece != nil {
-                    Text(stueck.wert.hinweis).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue).lineLimit(2)
-                }
-            }
-            .multilineTextAlignment(.leading)
-        }
     }
 }

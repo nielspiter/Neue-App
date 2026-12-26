@@ -130,8 +130,6 @@
 "flea.stat.bought" = "achetés";
 "flea.stat.advantage" = "valeur gagnée";
 "flea.history" = "Tes trouvailles de brocante";
-"flea.row.bought" = "payé";
-"flea.row.skipped" = "demandé";
 "flea.tips.title" = "Comment ça se passe sur le stand";
 "flea.tips.1" = "Arrive tôt : les plus belles pièces sont souvent parties avant 9 h.";
 "flea.tips.2" = "Demande d'abord, prends la photo ensuite. La plupart des vendeurs ne s'en soucient pas.";
@@ -1131,3 +1129,5 @@
 "ask.at.value" = "Est-ce que cela baisse la valeur ?";
 "ask.at.age" = "Est-ce un indice sur son âge ?";
 "ask.at.hidden" = "Que dois-je y chercher ?";
+"inv.shelf.read" = "Le bleu va du prix le plus bas au plus haut.";
+"flea.paid" = "Payé : %@";

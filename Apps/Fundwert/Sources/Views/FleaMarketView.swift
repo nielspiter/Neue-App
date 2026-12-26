@@ -2,9 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Preis am Stand prüfen: eine große Zahl mit sofort offener Zifferntastatur, ein Knopf, darunter die bisherigen Funde.
+/// Preis am Stand prüfen: eine große Zahl mit sofort offener Zifferntastatur, ein Knopf, darunter die bisherigen Funde auf Brettern.
 struct FleaMarketView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(filter: #Predicate<Find> { $0.askingPrice > 0 }, sort: \Find.createdAt, order: .reverse) private var finds: [Find]
     @State private var priceText = ""
     @FocusState private var priceFocused: Bool
@@ -12,7 +13,15 @@ struct FleaMarketView: View {
 
     private var price: Double { SoldItems.parse(priceText) }
 
+    /// Eine Skala für alle Funde, auf die auch der höchste verlangte Preis passt.
+    private var skala: Preisskala? {
+        guard let werte = Preisskala.gemeinsam(finds.map { Stueckwert.von($0) }) else { return nil }
+        let preise = finds.filter { $0.analysis?.value.normalized.currency == werte.currency }.map(\.standpreis)
+        return Preisskala(ende: Valuation.niceMax(max(werte.ende, preise.max() ?? 0)), currency: werte.currency)
+    }
+
     var body: some View {
+        let skala = self.skala
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
@@ -46,10 +55,14 @@ struct FleaMarketView: View {
                     } else {
                         VStack(alignment: .leading, spacing: 0) {
                             CatalogHeading(T("flea.history"))
-                            ForEach(finds) { find in
-                                NavigationLink { FindDetailView(find: find) } label: { FleaRow(find: find) }
-                                    .buttonStyle(.plain)
+                            VStack(alignment: .leading, spacing: typeSize.isAccessibilitySize ? 32 : 18) {
+                                ForEach(finds) { find in
+                                    NavigationLink { FindDetailView(find: find) } label: { FleaRow(find: find, skala: skala) }
+                                        .buttonStyle(.plain)
+                                }
                             }
+                            .padding(.top, 10)
+                            if !typeSize.isAccessibilitySize, let skala { SkalaAchse(skala: skala).padding(.top, 10) }
                         }
                     }
                 }
@@ -76,25 +89,34 @@ struct FleaMarketView: View {
     static var currencySymbol: String { Markt.symbol() }
 }
 
-/// Flohmarkt-Fund mit Urteil zum verlangten Preis: Name, Punkt mit Satz, rechts der Preis.
+extension Find {
+    /// Bezahlter Preis, sonst der verlangte.
+    var standpreis: Double { paidPrice > 0 ? paidPrice : askingPrice }
+}
+
+/// Flohmarkt-Fund auf seinem Brett: blau der geschätzte Wert, schwarz der Preis am Stand. Darunter das Urteil.
 struct FleaRow: View {
     let find: Find
+    let skala: Preisskala?
+
+    private var stueck: Schaustueck { Schaustueck(find) }
+    private var currency: String { find.analysis?.value.normalized.currency ?? "EUR" }
 
     var body: some View {
-        StueckZeile(foto: StueckFoto(find: find)) {
-            Text(find.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
-                .lineLimit(3).multilineTextAlignment(.leading)
-            if let call = Valuation.priceCall(for: find) {
-                StatusPunkt(text: T("flea.status.\(call.rawValue)"), color: call.color)
-                    .multilineTextAlignment(.leading)
+        VStack(alignment: .leading, spacing: 10) {
+            Brettzeile(stueck: stueck, skala: skala, hoehe: 104, breite: 102, tiefe: 18, kante: 7,
+                       preis: skala?.currency == currency ? find.standpreis : nil) {
+                Text(stueck.wert.text)
+                    .font(stueck.wert.betrag ? InvFont.wert(20, relativeTo: .title3) : InvFont.text(15, relativeTo: .subheadline))
+                    .foregroundStyle(stueck.wert.betrag && !stueck.wert.unklar ? Inv.ink : Inv.blue).lineLimit(1)
+                Text(T(find.paidPrice > 0 ? "flea.paid" : "flea.asking", Money.format(find.standpreis, currency: currency)))
+                    .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).monospacedDigit().lineLimit(2)
             }
-        } ende: { _ in
-            Text(Money.format(find.paidPrice > 0 ? find.paidPrice : find.askingPrice, currency: currency))
-                .font(InvFont.text(17)).foregroundStyle(Inv.ink).monospacedDigit()
-            Text(find.paidPrice > 0 ? T("flea.row.bought") : T("flea.row.skipped"))
-                .font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+            if let call = Valuation.priceCall(for: find) {
+                StatusPunkt(text: T("flea.status.\(call.rawValue)"), color: call.color).multilineTextAlignment(.leading)
+            }
         }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
-
-    private var currency: String { find.analysis?.value.normalized.currency ?? "EUR" }
 }

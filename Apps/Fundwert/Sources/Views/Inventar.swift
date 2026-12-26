@@ -105,13 +105,14 @@ struct InvKnopf: ButtonStyle {
             .multilineTextAlignment(.center)
             .lineLimit(2)
             .minimumScaleFactor(0.7)
-            .foregroundStyle(art == .haupt ? Inv.onStamp : Inv.ink)
+            .foregroundStyle(!isEnabled ? Inv.blue : art == .haupt ? Inv.onStamp : Inv.ink)
             .padding(.horizontal, 16)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 68 : 54)
-            .background(art == .haupt ? Inv.stamp : Inv.leise, in: Capsule())
+            // Noch nicht möglich: graue Fläche mit gut lesbarer Schrift statt eines verblassten Knopfs.
+            .background(!isEnabled ? Inv.tint : art == .haupt ? Inv.stamp : Inv.leise, in: Capsule())
             .contentShape(Capsule())
-            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+            .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
 

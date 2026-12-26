@@ -130,8 +130,6 @@
 "flea.stat.bought" = "gekocht";
 "flea.stat.advantage" = "waardevoordeel";
 "flea.history" = "Je rommelmarktvondsten";
-"flea.row.bought" = "betaald";
-"flea.row.skipped" = "gevraagd";
 "flea.tips.title" = "Zo werkt het bij de kraam";
 "flea.tips.1" = "Wees er vroeg bij: de mooiste stukken zijn vaak voor 9 uur weg.";
 "flea.tips.2" = "Vraag eerst, maak dan de foto. De meeste verkopers vinden het prima.";
@@ -1131,3 +1129,5 @@
 "ask.at.value" = "Verlaagt dit de waarde?";
 "ask.at.age" = "Zegt dit iets over de leeftijd?";
 "ask.at.hidden" = "Waar moet ik daar op letten?";
+"inv.shelf.read" = "Blauw loopt van de laagste tot de hoogste prijs.";
+"flea.paid" = "Betaald: %@";

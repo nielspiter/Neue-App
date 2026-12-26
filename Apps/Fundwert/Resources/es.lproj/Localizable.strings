@@ -130,8 +130,6 @@
 "flea.stat.bought" = "comprados";
 "flea.stat.advantage" = "valor ganado";
 "flea.history" = "Tus hallazgos del rastro";
-"flea.row.bought" = "pagado";
-"flea.row.skipped" = "pedían";
 "flea.tips.title" = "Cómo funciona en el puesto";
 "flea.tips.1" = "Ve temprano: las mejores piezas suelen desaparecer antes de las 9.";
 "flea.tips.2" = "Pregunta primero y haz la foto después. A la mayoría de vendedores no les importa.";
@@ -1131,3 +1129,5 @@
 "ask.at.value" = "¿Esto le quita valor?";
 "ask.at.age" = "¿Dice algo sobre su antigüedad?";
 "ask.at.hidden" = "¿En qué debo fijarme ahí?";
+"inv.shelf.read" = "El azul va del precio más bajo al más alto.";
+"flea.paid" = "Pagado: %@";

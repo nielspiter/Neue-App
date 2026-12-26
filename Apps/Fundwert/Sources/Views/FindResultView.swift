@@ -32,6 +32,8 @@ struct FindResultView: View {
     @State private var limitMessage: String?
     /// Gewählter Zustand; Start ist der vom Foto.
     @State private var stage: String
+    /// Der Satz zum Brett steht nur beim ersten Ergebnis mit Wert da.
+    @AppStorage("fundwert.shelfRead") private var brettGelesen = false
 
     init(image: UIImage, analysis: AntiqueAnalysis, isDemo: Bool, askingPrice: Double, markLookup: Bool = false,
          onRetake: @escaping () -> Void, onDone: @escaping (String?) -> Void) {
@@ -146,9 +148,10 @@ struct FindResultView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if isFlea { fleaBlock } else if undetermined { openBlock } else {
                         Wertblock(analysis: analysis, foto: StueckFoto(image: image),
-                                  titel: analysis.object.title, stage: $stage, waechst: true) {
+                                  titel: analysis.object.title, stage: $stage, waechst: true, erklaert: !brettGelesen) {
                             if gross { actions.padding(.vertical, 12) }
                         }
+                        .onDisappear { brettGelesen = true }
                     }
                     if gross, isFlea || undetermined { VStack(spacing: 12) { actions }.padding(.top, 24) }
                     rows.padding(.top, 20).id("rows")
@@ -342,6 +345,8 @@ struct Wertblock<Knopf: View>: View {
     /// Gewählter Zustand: `damaged`, `used` oder `very_good`.
     @Binding var stage: String
     var waechst = false
+    /// Beim ersten Ergebnis: ein Satz, wie man das Brett liest.
+    var erklaert = false
     /// Steht gleich unter dem Namen, damit der Hauptknopf bei größter Schrift im ersten Bild ist.
     @ViewBuilder let knopf: () -> Knopf
 
@@ -361,7 +366,7 @@ struct Wertblock<Knopf: View>: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 4)
             Brettvergleich(foto: foto, stufen: Valuation.stufen(analysis), eigene: eigene,
-                           skala: Preisskala(ende: Valuation.scaleMax(for: analysis), currency: analysis.value.normalized.currency), auswahl: $stage, unklar: unklar, waechst: waechst)
+                           skala: Preisskala(ende: Valuation.scaleMax(for: analysis), currency: analysis.value.normalized.currency), auswahl: $stage, unklar: unklar, waechst: waechst, erklaert: erklaert)
                 .padding(.top, 20)
             // Gehört zum Foto, nicht zum gewählten Zustand: steht deshalb immer da.
             if !schaeden.isEmpty {

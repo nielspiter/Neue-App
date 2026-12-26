@@ -25,7 +25,7 @@ struct DiscoverView: View {
                         let hoehe: CGFloat = gross ? 190 : geo.size.height > 590 ? 196 : 150
                         if stuecke.isEmpty {
                             // Noch nichts fotografiert: ein Beispiel, als solches beschriftet.
-                            Beispielbrett(stueck: .vase, hoehe: hoehe + 24).padding(.top, 8)
+                            Beispielbrett(stueck: .uhr, hoehe: hoehe + 24).padding(.top, 8)
                             if gross { knoepfe.padding(.top, 14) }
                         } else {
                             reihen(stuecke, skala, hoehe)
@@ -50,7 +50,7 @@ struct DiscoverView: View {
         VStack(alignment: .leading, spacing: gross ? 32 : 18) {
             ForEach(Array(stuecke.enumerated()), id: \.element.id) { index, stueck in
                 Offen(stueck: stueck) {
-                    Fundreihe(stueck: stueck, skala: skala, hoehe: index == 0 ? hoehe : gross ? 176 : hoehe * 0.56, erste: index == 0)
+                    Fundreihe(stueck: stueck, skala: skala, hoehe: index == 0 ? hoehe : gross ? 176 : hoehe * 0.56, art: index == 0 ? .erste : .weitere)
                 }
                 if gross, index == 0 { knoepfe.padding(.top, -12) }
             }
@@ -114,19 +114,92 @@ struct Offen<Inhalt: View>: View {
     }
 }
 
-/// Ein Stück auf seinem Brett über die ganze Breite. Name, Zeit und Preis stehen auf der freieren Seite über demselben Brett;
-/// bei sehr großer Schrift darunter.
+/// Ein Stück auf seinem Brett über die ganze Breite, gleich auf Start, in Sammlung, Flohmarkt und beim Aufteilen. Name und Angaben stehen auf
+/// der freieren Seite über demselben Brett; bei sehr großer Schrift der Name darüber und die Angaben darunter.
+struct Brettzeile<Angaben: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let stueck: Schaustueck
+    /// Skala aller zusammen gezeigten Bretter.
+    let skala: Preisskala?
+    var hoehe: CGFloat = 86
+    /// Höchste Breite des Stücks.
+    var breite: CGFloat = 92
+    var tiefe: CGFloat = 14
+    var kante: CGFloat = 6
+    /// `false` = das Stück füllt die Höhe, auch wenn es in Wirklichkeit klein ist.
+    var massstab = true
+    /// Verlangter oder bezahlter Preis: schwarze Marke an der Vorderkante.
+    var preis: Double?
+    @ViewBuilder let angaben: () -> Angaben
+
+    private var teil: Preisteil? { skala.flatMap { stueck.wert.teil($0) } }
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                titel.fixedSize(horizontal: false, vertical: true)
+                brett(nil)
+                if let skala { SkalaAchse(skala: skala) }
+                VStack(alignment: .leading, spacing: 1) { angaben() }
+                    .minimumScaleFactor(0.6)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            GeometryReader { geo in
+                let platz = Fundreihe.aufteilung(mitte: (teil?.mitte ?? 0) * geo.size.width, stueck: breite + 6, breite: geo.size.width)
+                ZStack(alignment: platz.textLinks ? .bottomLeading : .bottomTrailing) {
+                    brett(platz.mitte / max(geo.size.width, 1))
+                    VStack(alignment: .leading, spacing: 1) {
+                        titel
+                        angaben()
+                    }
+                    .minimumScaleFactor(0.6)
+                    .multilineTextAlignment(.leading)
+                    .frame(width: platz.text, alignment: .leading)
+                    .padding(.bottom, kante + tiefe + 3)
+                }
+            }
+            .frame(height: StueckAufBrett.hoehe(hoehe, tiefe: tiefe, kante: kante))
+        }
+    }
+
+    private var titel: some View {
+        Text(stueck.titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
+    }
+
+    private func brett(_ stelle: CGFloat?) -> some View {
+        StueckAufBrett(foto: stueck.foto, teil: teil, stelle: stelle, hoehe: hoehe, breite: breite,
+                       tiefe: tiefe, kante: kante, mass: massstab ? stueck.mass : 1)
+            .overlay(alignment: .bottom) {
+                if let preis, let skala {
+                    GeometryReader { geo in
+                        Rectangle().fill(Inv.ink).frame(width: 4)
+                            .offset(x: min(max(skala.ort(preis) * geo.size.width - 2, 0), geo.size.width - 4))
+                    }
+                    .frame(height: kante + 3)
+                }
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+/// Ein Stück mit Zeit und Preis auf seinem Brett.
 struct Fundreihe: View {
+    enum Art {
+        /// Jüngstes Stück auf dem Start: groß, mit großem Preis.
+        case erste
+        /// Die weiteren auf dem Start.
+        case weitere
+        /// Sammlung und Auswahl: niedriger, damit viele Bretter zu sehen sind.
+        case liste
+    }
+
     @Environment(\.dynamicTypeSize) private var typeSize
     let stueck: Schaustueck
     let skala: Preisskala?
     let hoehe: CGFloat
-    /// Jüngstes Stück: größer, mit größerem Preis.
-    let erste: Bool
-
-    private var tiefe: CGFloat { erste ? 26 : 20 }
-    private var kante: CGFloat { erste ? 10 : 8 }
-    private var teil: Preisteil? { skala.flatMap { stueck.wert.teil($0) } }
+    var art: Art = .liste
 
     /// Platz für ein Stück und wo es steht, und auf welcher Seite daneben mehr Raum für den Text ist.
     static func aufteilung(mitte: CGFloat, stueck: CGFloat, breite: CGFloat) -> (mitte: CGFloat, textLinks: Bool, text: CGFloat) {
@@ -136,48 +209,23 @@ struct Fundreihe: View {
         return (ort, links > rechts, max(max(links, rechts) - 12, 0))
     }
 
+    private var gross: Bool { typeSize.isAccessibilitySize }
+    private var liste: Bool { art == .liste && !gross }
+    private var zahl: CGFloat { art == .erste ? 36 : liste ? 20 : 24 }
+
     var body: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 8) {
-                brett(nil)
-                if let skala { SkalaAchse(skala: skala) }
-                angaben
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            GeometryReader { geo in
-                let platz = Self.aufteilung(mitte: (teil?.mitte ?? 0) * geo.size.width, stueck: erste ? 136 : 108, breite: geo.size.width)
-                ZStack(alignment: platz.textLinks ? .bottomLeading : .bottomTrailing) {
-                    brett(platz.mitte / max(geo.size.width, 1))
-                    angaben
-                        .frame(width: platz.text, alignment: .leading)
-                        .padding(.bottom, kante + tiefe + 4)
-                }
-            }
-            .frame(height: StueckAufBrett.hoehe(hoehe, tiefe: tiefe, kante: kante))
-        }
-    }
-
-    private func brett(_ stelle: CGFloat?) -> some View {
-        StueckAufBrett(foto: stueck.foto, teil: teil, stelle: stelle, hoehe: hoehe, breite: erste ? 130 : 102,
-                       tiefe: tiefe, kante: kante, mass: erste ? 1 : stueck.mass)
-    }
-
-    private var angaben: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(stueck.titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).lineLimit(2)
+        Brettzeile(stueck: stueck, skala: skala, hoehe: hoehe, breite: art == .erste || gross ? 130 : liste ? 92 : 102,
+                   tiefe: art == .erste ? 26 : liste ? 14 : 20, kante: art == .erste ? 10 : liste ? 6 : 8, massstab: art != .erste) {
             // Bei großer Schrift zählt, dass es eine Schätzung ist; die Zeit steht im Stück.
-            let zeile = typeSize.isAccessibilitySize && stueck.wert.enden != nil && !stueck.wert.unklar ? T("inv.stamp.estimated") : stueck.nebenzeile
+            let zeile = gross && stueck.wert.enden != nil && !stueck.wert.unklar ? T("inv.stamp.estimated") : stueck.nebenzeile
             if !zeile.isEmpty {
                 Text(zeile).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).lineLimit(2)
             }
             Text(stueck.wert.text)
-                .font(stueck.wert.betrag ? InvFont.wert(erste ? 36 : 24, relativeTo: erste ? .largeTitle : .title2) : InvFont.text(17))
+                .font(stueck.wert.betrag ? InvFont.wert(zahl, relativeTo: art == .erste ? .largeTitle : .title2) : InvFont.text(17))
                 .foregroundStyle(stueck.wert.unklar ? Inv.blue : Inv.ink)
                 .lineLimit(1)
-                .padding(.top, 2)
+                .padding(.top, liste ? 0 : 2)
         }
-        .minimumScaleFactor(0.6)
-        .multilineTextAlignment(.leading)
     }
 }

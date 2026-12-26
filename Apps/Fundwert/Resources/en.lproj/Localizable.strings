@@ -130,8 +130,6 @@
 "flea.stat.bought" = "bought";
 "flea.stat.advantage" = "value gained";
 "flea.history" = "Your flea market finds";
-"flea.row.bought" = "paid";
-"flea.row.skipped" = "asked";
 "flea.tips.title" = "How it works at the stand";
 "flea.tips.1" = "Be early: the best pieces are often gone before 9 am.";
 "flea.tips.2" = "Ask first, then take the photo. Most sellers don't mind.";
@@ -1131,3 +1129,5 @@
 "ask.at.value" = "Does this lower the value?";
 "ask.at.age" = "Does this say anything about its age?";
 "ask.at.hidden" = "What should I look for there?";
+"inv.shelf.read" = "Blue runs from the lowest to the highest price.";
+"flea.paid" = "Paid: %@";

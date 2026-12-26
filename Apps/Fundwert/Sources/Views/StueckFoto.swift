@@ -282,7 +282,7 @@ struct StueckAufBrett: View {
     var mass: CGFloat = 1
     /// Das Stück setzt sich aufs Brett, dann wächst der Preisteil von seiner Mitte aus (nur beim frischen Ergebnis).
     var waechst = false
-    /// Stellen im ganzen Foto, die mit 1, 2, 3 beziffert am Stück stehen.
+    /// Stellen im ganzen Foto; daneben stehen die Ziffern 1, 2, 3.
     var punkte: [DamageSpot] = []
 
     @State private var geladen: FreiesFoto?
@@ -385,14 +385,40 @@ struct StueckAufBrett: View {
         }
     }
 
+    /// Mitte der Ziffer zu einer Stelle: daneben, auf der näheren Seite nach außen, damit die Stelle selbst frei bleibt.
+    /// Zwei Ziffern auf derselben Seite rücken auseinander.
+    static func ziffernorte(_ orte: [CGPoint], breite: CGFloat) -> [CGPoint] {
+        var fertig: [CGPoint] = []
+        for ort in orte {
+            var ziffer = CGPoint(x: ort.x + (ort.x < breite / 2 ? -36 : 36), y: ort.y)
+            for _ in fertig {
+                guard let andere = fertig.first(where: { abs($0.x - ziffer.x) < 30 && abs($0.y - ziffer.y) < 30 }) else { break }
+                ziffer.y = andere.y + 30
+            }
+            fertig.append(ziffer)
+        }
+        return fertig
+    }
+
+    /// Kleiner Ring an der Stelle, ein Strich, daneben die Ziffer.
     private func ziffern(_ bild: FreiesFoto, _ size: CGSize) -> some View {
-        ZStack {
-            ForEach(punkte.indices, id: \.self) { index in
-                if let ort = Freisteller.place(punkte[index], in: bild.box) {
-                    Ziffer(zahl: index + 1)
-                        .overlay { Circle().stroke(Inv.paper, lineWidth: 2) }
-                        .position(x: ort.x * size.width, y: ort.y * size.height)
+        let sichtbar: [(zahl: Int, ort: CGPoint)] = punkte.indices.compactMap { index in
+            guard let ort = Freisteller.place(punkte[index], in: bild.box) else { return nil }
+            return (zahl: index + 1, ort: CGPoint(x: ort.x * size.width, y: ort.y * size.height))
+        }
+        let ziele = Self.ziffernorte(sichtbar.map { $0.ort }, breite: size.width)
+        return ZStack {
+            ForEach(sichtbar.indices, id: \.self) { index in
+                let ort = sichtbar[index].ort, ziel = ziele[index]
+                let strich = Path { path in
+                    let laenge = max(hypot(ziel.x - ort.x, ziel.y - ort.y), 1)
+                    path.move(to: CGPoint(x: ort.x + (ziel.x - ort.x) * 7 / laenge, y: ort.y + (ziel.y - ort.y) * 7 / laenge))
+                    path.addLine(to: ziel)
+                    path.addEllipse(in: CGRect(x: ort.x - 7, y: ort.y - 7, width: 14, height: 14))
                 }
+                strich.stroke(Inv.paper, lineWidth: 4)
+                strich.stroke(Inv.ink, lineWidth: 1.5)
+                Ziffer(zahl: sichtbar[index].zahl).position(ziel)
             }
         }
     }

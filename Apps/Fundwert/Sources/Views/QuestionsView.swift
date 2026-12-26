@@ -33,7 +33,7 @@ struct QuestionsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Seitentitel(text: T("tab.questions"))
-                    if let current = withQuestions.first ?? collection.first {
+                    if let current = withQuestions.first ?? collection.first(where: { !offene($0).isEmpty }) ?? collection.first {
                         stellen(current)
                         eingabe(current)
                         if !withQuestions.isEmpty {
@@ -77,7 +77,7 @@ struct QuestionsView: View {
         return Stellenfrage.zu(analysis).filter { !asked.contains($0.text) }
     }
 
-    /// Das Stück mit bezifferten Stellen, darunter zu jeder Stelle die Frage.
+    /// Das Stück mit Ziffern neben den Stellen, darunter zu jeder Stelle die Frage.
     private func stellen(_ find: Find) -> some View {
         let fragen = offene(find)
         return VStack(alignment: .leading, spacing: 14) {
@@ -87,9 +87,9 @@ struct QuestionsView: View {
             } else {
                 GeometryReader { geo in
                     ZStack(alignment: .bottomTrailing) {
-                        bild(find, fragen, stelle: 92 / max(geo.size.width, 1))
+                        bild(find, fragen, stelle: 112 / max(geo.size.width, 1))
                         name(find)
-                            .frame(width: max(geo.size.width - 196, 0), alignment: .leading)
+                            .frame(width: max(geo.size.width - 216, 0), alignment: .leading)
                             .padding(.bottom, 44)
                     }
                 }
@@ -191,7 +191,7 @@ struct QuestionsView: View {
                         Button {
                             choosing = false
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { asking = Asking(find: find) }
-                        } label: { Regalzeile(stueck: Schaustueck(find), skala: skala) }
+                        } label: { Fundreihe(stueck: Schaustueck(find), skala: skala, hoehe: typeSize.isAccessibilitySize ? 160 : 86) }
                         .buttonStyle(.plain)
                     }
                 }

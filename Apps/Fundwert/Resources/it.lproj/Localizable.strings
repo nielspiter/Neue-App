@@ -130,8 +130,6 @@
 "flea.stat.bought" = "comprati";
 "flea.stat.advantage" = "valore guadagnato";
 "flea.history" = "I tuoi ritrovamenti al mercatino";
-"flea.row.bought" = "pagato";
-"flea.row.skipped" = "richiesto";
 "flea.tips.title" = "Come funziona alla bancarella";
 "flea.tips.1" = "Vai presto: i pezzi migliori spesso spariscono prima delle 9.";
 "flea.tips.2" = "Prima chiedi, poi scatta la foto. La maggior parte dei venditori non ha problemi.";
@@ -1131,3 +1129,5 @@
 "ask.at.value" = "Questo riduce il valore?";
 "ask.at.age" = "Dice qualcosa sull’età?";
 "ask.at.hidden" = "A cosa devo fare attenzione lì?";
+"inv.shelf.read" = "Il blu va dal prezzo più basso al più alto.";
+"flea.paid" = "Pagato: %@";
