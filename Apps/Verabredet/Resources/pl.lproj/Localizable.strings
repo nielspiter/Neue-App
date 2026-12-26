@@ -320,6 +320,7 @@
 "plans.count.one" = "%d plan";
 "plans.count.other" = "%d planów";
 "plus.active" = "Plus jest aktywny";
+"plus.advice.free" = "ocenia światło i ostrość, raz w miesiącu bezpłatnie";
 "plus.advice.title" = "Rada do zdjęć, kiedy chcesz";
 "plus.b.applications" = "próśb w tygodniu";
 "plus.b.plans" = "własne plany naraz";
@@ -329,7 +330,6 @@
 "plus.fine.year" = "Odnawia się co rok, zrezygnujesz w każdej chwili w Apple.";
 "plus.free" = "w tym bezpłatnie: %d";
 "plus.free.month" = "ocenia światło i ostrość, 1 w miesiącu bezpłatnie";
-"plus.gains.free" = "Bezpłatnie: jeden plan i raz w miesiącu rada do zdjęć o świetle i ostrości";
 "plus.goOn" = "Korzystaj dalej bezpłatnie";
 "plus.headline" = "Częściej wychodź z Plus";
 "plus.later" = "później";
@@ -338,6 +338,7 @@
 "plus.month" = "Miesiąc";
 "plus.perMonth" = "%@ miesięcznie";
 "plus.perYear" = "%@ rocznie";
+"plus.plans.free" = "jeden z nich jest bezpłatny";
 "plus.plans.title" = "Trzy własne plany naraz";
 "plus.preview.title" = "Pięć próśb w tygodniu zamiast dwóch.";
 "plus.strip.free" = "%d gratis";

@@ -320,6 +320,7 @@
 "plans.count.one" = "%d plan";
 "plans.count.other" = "%d plannen";
 "plus.active" = "Plus is actief";
+"plus.advice.free" = "kijkt naar licht en scherpte, één keer per maand gratis";
 "plus.advice.title" = "Fotoadvies zo vaak je wilt";
 "plus.b.applications" = "verzoeken per week";
 "plus.b.plans" = "eigen plannen tegelijk";
@@ -329,7 +330,6 @@
 "plus.fine.year" = "Wordt jaarlijks verlengd, altijd opzegbaar bij Apple.";
 "plus.free" = "%d daarvan gratis";
 "plus.free.month" = "kijkt naar licht en scherpte, 1 gratis per maand";
-"plus.gains.free" = "Gratis: één plan en één keer per maand fotoadvies over licht en scherpte";
 "plus.goOn" = "Gratis verdergaan";
 "plus.headline" = "Vaker eropuit met Plus";
 "plus.later" = "komt later";
@@ -338,6 +338,7 @@
 "plus.month" = "Eén maand";
 "plus.perMonth" = "%@ per maand";
 "plus.perYear" = "%@ per jaar";
+"plus.plans.free" = "één daarvan is gratis";
 "plus.plans.title" = "Drie eigen plannen tegelijk";
 "plus.preview.title" = "Vijf verzoeken per week in plaats van twee.";
 "plus.strip.free" = "%d gratis";

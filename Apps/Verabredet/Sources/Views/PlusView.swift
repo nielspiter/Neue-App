@@ -356,7 +356,8 @@ struct PlusPreview<Links: View>: View {
             } else {
                 strips.padding(.top, 14)
             }
-            gains.padding(.top, big ? 26 : 16)
+            gain(T("plus.plans.title"), T("plus.plans.free")).padding(.top, big ? 26 : 16)
+            gain(T("plus.advice.title"), T("plus.advice.free")).padding(.top, big ? 22 : 11)
             if !big { planned.padding(.top, 16) }
         } foot: {
             if !big { goOn }
@@ -404,12 +405,10 @@ struct PlusPreview<Links: View>: View {
         .frame(width: width, alignment: .leading)
     }
 
-    /// Die zwei anderen Vorteile, darunter in einer Zeile, was davon gratis ist.
-    private var gains: some View {
-        VStack(alignment: .leading, spacing: big ? 12 : 4) {
-            Txt(T("plus.plans.title"), .body, weight: .semibold)
-            Txt(T("plus.advice.title"), .body, weight: .semibold)
-            Txt(T("plus.gains.free"), .note, Palette.sub)
+    private func gain(_ title: String, _ free: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Txt(title, .body, weight: .semibold)
+            Txt(free, .note, Palette.sub)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

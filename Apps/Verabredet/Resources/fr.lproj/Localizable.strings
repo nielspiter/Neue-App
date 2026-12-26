@@ -320,6 +320,7 @@
 "plans.count.one" = "%d projet";
 "plans.count.other" = "%d projets";
 "plus.active" = "Plus est actif";
+"plus.advice.free" = "vérifie lumière et netteté, gratuit une fois par mois";
 "plus.advice.title" = "Conseil photo autant que vous voulez";
 "plus.b.applications" = "demandes par semaine";
 "plus.b.plans" = "projets à la fois";
@@ -329,7 +330,6 @@
 "plus.fine.year" = "Renouvelé chaque année, résiliable à tout moment auprès d’Apple.";
 "plus.free" = "dont %d gratuits";
 "plus.free.month" = "vérifie lumière et netteté, 1 gratuit par mois";
-"plus.gains.free" = "Gratuit : un projet et, une fois par mois, un conseil photo sur la lumière et la netteté";
 "plus.goOn" = "Continuer gratuitement";
 "plus.headline" = "Sortez plus souvent avec Plus";
 "plus.later" = "plus tard";
@@ -338,6 +338,7 @@
 "plus.month" = "Un mois";
 "plus.perMonth" = "%@ par mois";
 "plus.perYear" = "%@ par an";
+"plus.plans.free" = "dont un gratuit";
 "plus.plans.title" = "Trois projets à la fois";
 "plus.preview.title" = "Cinq demandes par semaine au lieu de deux.";
 "plus.strip.free" = "%d gratuites";

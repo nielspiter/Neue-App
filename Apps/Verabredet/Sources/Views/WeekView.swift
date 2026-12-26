@@ -175,7 +175,7 @@ private struct WeekHeader: View {
 // MARK: Tagesleiste
 
 /// Montag bis Sonntag, heute auf zarter Fläche. Je Plan ein Zeichen wie in der Liste darunter: ein kleines Gesicht, wenn zugesagt ist,
-/// sonst der Platz in seinem Stand (gestrichelt = frei). Ein Tipp springt zum ersten Plan des Tages. Stehen schon Pläne in der nächsten
+/// sonst der Platz in seinem Stand (gestrichelt = frei); mein eigener Plan ist die kleine Person. Ein Tipp springt zum ersten Plan des Tages. Stehen schon Pläne in der nächsten
 /// Woche, wischt man seitlich weiter. Bei sehr großer Schrift eine Reihe von Tagen ohne Zeichen.
 struct DayBar: View {
     @Environment(ActiveDatingService.self) private var dating
@@ -299,6 +299,8 @@ struct DayBar: View {
     private func mark(_ plan: DatePlan) -> some View {
         if let person = companion(plan) {
             Portrait(person: person, size: 18)
+        } else if dating.isMine(plan) {
+            Image(systemName: "person").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.accent)
         } else {
             StateMark(state: dating.state(of: plan, now: nav.now))
         }
