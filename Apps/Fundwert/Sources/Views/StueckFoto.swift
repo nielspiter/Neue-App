@@ -303,7 +303,7 @@ struct StueckAufBrett: View {
             let halb = min(size.width / 2 + (brett ? 6 : 0), geo.size.width / 2)
             ZStack(alignment: .bottomLeading) {
                 if brett {
-                    if scheme == .dark { licht(size.height) }
+                    if scheme == .dark { licht(size) }
                     Preisbrett(teil: gezeigt(ruhig), tiefe: brettTiefe(size), kante: kante)
                 }
                 stueck(size)
@@ -443,16 +443,19 @@ struct StueckAufBrett: View {
         }
     }
 
-    /// Im Dunkeln fällt vom Brett aus über seine ganze Länge ein schwaches Licht auf die Wand; kein runder Fleck hinter dem Stück.
-    private func licht(_ stueckhoehe: CGFloat) -> some View {
-        LinearGradient(colors: [Color(hex: 0x7EA4CE).opacity(0), Color(hex: 0x7EA4CE).opacity(0.2)], startPoint: .top, endPoint: .bottom)
-            .frame(height: stueckhoehe * 0.95)
-            .mask {
-                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.24),
-                                       .init(color: .black, location: 0.76), .init(color: .clear, location: 1)],
-                               startPoint: .leading, endPoint: .trailing)
-            }
-            .padding(.bottom, kante + tiefe)
+    /// Im Dunkeln steigt vom Brett ein schwaches Licht die Wand hinauf: ein flacher Bogen, der an allen Seiten auf null ausläuft, also ohne Kante.
+    private func licht(_ size: CGSize) -> some View {
+        let farbe = Color(hex: 0x7EA4CE)
+        let stufen: [Gradient.Stop] = [
+            Gradient.Stop(color: farbe.opacity(0.2), location: 0), Gradient.Stop(color: farbe.opacity(0.13), location: 0.3),
+            Gradient.Stop(color: farbe.opacity(0.05), location: 0.62), Gradient.Stop(color: farbe.opacity(0), location: 1)
+        ]
+        // Die obere Hälfte einer Ellipse, deren Mitte an der Hinterkante des Bretts liegt.
+        return EllipticalGradient(stops: stufen, center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+            .frame(height: size.height * 2)
+            .frame(height: size.height, alignment: .top)
+            .clipped()
+            .padding(.bottom, kante + brettTiefe(size))
             .allowsHitTesting(false)
     }
 }

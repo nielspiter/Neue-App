@@ -43,7 +43,7 @@ struct FindDetailView: View {
                     sections(proxy: proxy)
                 }
                 .padding(.horizontal, Inv.edge)
-                .padding(.bottom, 28)
+                .padding(.bottom, 36)
             }
             .onAppear {
                 // Nur für automatische Bildschirmfotos: `-shotScroll cards`, `-shotAsk YES`, `-shotInquiry YES`.
@@ -57,6 +57,11 @@ struct FindDetailView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showNextText = true }
                 }
             }
+        }
+        // Unten läuft die Seite weich aus, statt mitten durch eine Zeile zu schneiden.
+        .overlay(alignment: .bottom) {
+            LinearGradient(colors: [Inv.paper.opacity(0), Inv.paper], startPoint: .top, endPoint: .bottom)
+                .frame(height: 32).allowsHitTesting(false)
         }
         .background(Inv.paper.ignoresSafeArea())
         .sheet(isPresented: $showNextText) {

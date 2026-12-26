@@ -84,10 +84,6 @@ struct TeilungView: View {
                     .buttonStyle(.plain)
             }
             InvLink(title: T("split.person.add")) { editing = HeirDraft() }.padding(.top, 6)
-            if lines.contains(where: { $0.target > 0 }) {
-                Text(T("split.bar.hint")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
     }
 
@@ -279,6 +275,12 @@ private struct HeirRow: View {
             }
             .frame(height: 20)
             .accessibilityHidden(true)
+            // Band und Strich in Worten; so braucht die Seite keine Legende.
+            if line.target > 0 {
+                Text(T("split.fair", Geld.format(line.typical, currency: currency), Geld.format(line.target, currency: currency)))
+                    .font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue).monospacedDigit()
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.vertical, 12)
         .contentShape(Rectangle())

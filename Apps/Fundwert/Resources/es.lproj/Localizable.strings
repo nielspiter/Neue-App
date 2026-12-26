@@ -1043,7 +1043,7 @@
 "split.shares" = "Partes";
 "split.shares.short" = "%d partes";
 "split.shares.hint" = "Si todos reciben lo mismo, deja 1 en todos. Quien recibe el doble tiene 2.";
-"split.bar.hint" = "La barra muestra el valor de lo recibido, la marca señala la parte justa.";
+"split.fair" = "En total unos %1$@, lo justo serían %2$@.";
 "split.balance" = "Compensación";
 "split.even" = "El reparto es justo, nadie tiene que compensar nada.";
 "split.transfer" = "%1$@ da a %2$@ unos %3$@.";
