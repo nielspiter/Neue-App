@@ -2896,5 +2896,21 @@
    "erzeugt/muskel-calves.png"
   ],
   "transparent": true
+ },
+ {
+  "name": "metriva-bad-ohne-kreuze-a",
+  "prompt": "Exactly the same smartphone photograph of the same small bathroom under renovation: same room, same camera position, same window, same large light grey wall tiles with their thin straight joints, same bare brown plaster above, same yellow spirit level, same dirty bucket, same daylight and dust. Only change: every small white plastic tile spacer cross is gone, on the walls and on the floor. All joints between the tiles are clean, continuous, perfectly straight thin lines without anything stuck on them. Everything else stays untouched. Real, unretouched photo. No people, no text.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/metriva-bad-baustelle.png"
+  ]
+ },
+ {
+  "name": "metriva-bad-ohne-kreuze-b",
+  "prompt": "Exactly the same smartphone photograph of the same small bathroom under renovation: same room, same camera position, same window, same large light grey wall tiles with their thin straight joints, same bare brown plaster above, same yellow spirit level, same dirty bucket, same daylight and dust. Two changes: every small white plastic tile spacer cross is gone, on the walls and on the floor, all joints are clean, continuous, straight thin lines. The spirit level now leans further left against the left tiled wall next to the bucket, so that the complete right tiled wall between the inner corner and the outer corner is free and unobstructed from its top edge down to the floor. Real, unretouched photo. No people, no text.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/metriva-bad-baustelle.png"
+  ]
  }
 ]
