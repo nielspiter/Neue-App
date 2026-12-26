@@ -9767,5 +9767,94 @@
    "quality",
    "size"
   ]
+ },
+ "fang-foto-forelle-3a": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 485,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 485
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1857
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fang-foto-forelle-3b": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 473,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 473
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1845
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fang-foto-forelle-klein-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 369,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 369
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1741
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fisch-forelle-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 261,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 261
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1633
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
