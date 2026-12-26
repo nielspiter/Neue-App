@@ -474,6 +474,8 @@ struct HTSeite<Inhalt: View, Fuss: View>: View {
     @ViewBuilder let inhalt: Inhalt
     @ViewBuilder let fuss: Fuss
     @State private var gehtWeiter = false
+    /// Der ganze Inhalt ist auf einmal zu sehen.
+    @State private var passt = false
     @Environment(\.htGrund) private var grund
 
     var body: some View {
@@ -481,17 +483,22 @@ struct HTSeite<Inhalt: View, Fuss: View>: View {
             ScrollViewReader { rolle in
                 ScrollView {
                     gefasst(max(0, platz.size.height))
+                        .id(Self.oben)
                         .background { ende(sichtbar: platz.size.height) }
                 }
                 .coordinateSpace(name: "htSeite")
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollDismissesKeyboard(.interactively)
                 // Die Höhe ändert sich, wenn die Tastatur kommt: dann noch einmal, sobald sie steht.
-                .task(id: Sicht(feld: feld, hoehe: platz.size.height)) {
+                .task(id: Sicht(feld: feld, hoehe: platz.size.height, passt: passt)) {
                     guard let feld else { return }
                     try? await Task.sleep(nanoseconds: 250_000_000)
                     guard !Task.isCancelled else { return }
-                    withAnimation(.easeOut(duration: 0.2)) { rolle.scrollTo(feld, anchor: UnitPoint(x: 0.5, y: 0.9)) }
+                    // Passt alles hin, gehört der Anfang wieder nach oben: iOS rollt sonst schon weg, bevor die Seite kürzer wird, und der
+                    // Titel bliebe halb verdeckt.
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        if passt { rolle.scrollTo(Self.oben, anchor: .top) } else { rolle.scrollTo(feld, anchor: UnitPoint(x: 0.5, y: 0.9)) }
+                    }
                 }
             }
         }
@@ -515,14 +522,21 @@ struct HTSeite<Inhalt: View, Fuss: View>: View {
     private struct Sicht: Equatable {
         let feld: String?
         let hoehe: CGFloat
+        let passt: Bool
     }
+
+    private static var oben: String { "htSeite-oben" }
 
     private func ende(sichtbar: CGFloat) -> some View {
         GeometryReader { g in
-            let weiter = g.frame(in: .named("htSeite")).maxY > sichtbar + luft + 1
+            let weiter = g.frame(in: .named("htSeite")).maxY > sichtbar + luft + 1, ganz = g.size.height <= sichtbar + 1
             Color.clear
-                .onAppear { gehtWeiter = weiter }
+                .onAppear {
+                    gehtWeiter = weiter
+                    passt = ganz
+                }
                 .onChange(of: weiter) { _, neu in gehtWeiter = neu }
+                .onChange(of: ganz) { _, neu in passt = neu }
         }
     }
 

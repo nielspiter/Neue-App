@@ -156,10 +156,10 @@ struct EinrichtenAnsicht: View {
                 Text((stand.map { T("setup.step", $0.fertig + 1, $0.von) } ?? T("setup.pick.lead")).fest)
                     .ht(.zusatz, HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, platz.klein ? 0 : 2)
+                    .padding(.bottom, seite == .frage ? 6 : (platz.klein ? 0 : 2))
             }
             HTTitel(titel)
-                .padding(.top, tippt ? 6 : 0)
+                .padding(.top, tippt && !platz.schmal ? 6 : 0)
             Group {
                 switch seite {
                 case .frage: frage
@@ -179,7 +179,7 @@ struct EinrichtenAnsicht: View {
             if let speicherFehler { fehlerZeile(speicherFehler) }
         }
         .padding(.horizontal, HTStyle.Mass.rand)
-        .padding(.bottom, HTStyle.Mass.eng)
+        .padding(.bottom, tippt ? 0 : HTStyle.Mass.eng)
         .animation(wenigBewegung ? nil : .easeOut(duration: 0.2), value: tippt)
     }
 
@@ -363,7 +363,8 @@ struct EinrichtenAnsicht: View {
                     .padding(.top, 14)
             }
         }
-        .padding(.top, 10)
+        // 320 breit mit Tastatur: So passen Titel und alle vier Zeilen darüber.
+        .padding(.top, tippt && platz.schmal ? 4 : 10)
     }
 
     /// Linke Spalte. „Geheimer Schlüssel“ braucht bei der FRITZ!Box etwas mehr Platz als „Remote-ID“.
@@ -383,7 +384,9 @@ struct EinrichtenAnsicht: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 } else {
+                    // Kleinere Punkte: Auch ein Schlüssel mit 16 Zeichen passt ohne „…“ in die Zeile.
                     SecureField("", text: text)
+                        .font(.system(size: gross ? (platz.klein ? 25 : 28) : 13, weight: .medium))
                 }
             }
             .submitLabel(.next)
@@ -684,7 +687,7 @@ struct EinrichtenAnsicht: View {
         let name = T("demo.home1")
         if ["1", "2", "3"].contains(schritt) {
             eingabe = EinrichtungsEingabe(name: schritt == "3" ? name : "", art: .fritzIPSec, serverAdresse: "abc123xyz.myfritz.net", konto: "anna",
-                                          kennwort: "Beispiel-Kennwort", gruppe: "", geheimnis: "BeispielSchluessel27")
+                                          kennwort: "Beispiel27", gruppe: "", geheimnis: "Beispiel27Muster")
         }
         if UserDefaults.standard.bool(forKey: "demoSichtbar") { aufgedeckt = [.kennwort, .geheimnis] }
         switch schritt {
