@@ -2650,5 +2650,67 @@
   "name": "folenda-pass-tobias",
   "prompt": "Biometric-style passport photograph of a fictional person who does not exist: a man of about 40 with short dark blond hair and a short trimmed beard, wearing a plain grey-green shirt with collar. Head and shoulders, facing the camera straight on, head centred and upright, neutral relaxed expression, mouth closed, eyes open and visible, ordinary natural skin with small irregularities, plain light grey background, even soft studio light, no glasses, no hat, no jewellery that stands out. Looks like a normal photo from a small local photo shop, not a fashion or stock portrait. No text, no frame, no border, no logo.",
   "size": "1024x1536"
+ },
+ {
+  "name": "gruen-bowl",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): five round browned falafel patties, one generous mound of mashed avocado, finely shredded raw red cabbage, small diced tomato and cucumber, orange roasted pumpkin cubes, and pumpkin seeds sprinkled over. Entirely vegan, home-cooked. Served on one round plain matt white plate with a thin rim; the food covers the plate almost up to the rim. The plate is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Bright soft daylight from the upper left, appetising, natural small irregularities, true fresh colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen-curry",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): creamy golden chickpea curry with clearly visible chickpeas, orange pumpkin cubes and wilted spinach leaves on one half, plain white rice on the other half. Entirely vegan, home-cooked. Served on one round plain matt white plate with a thin rim; the food covers the plate almost up to the rim. The plate is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Bright soft daylight from the upper left, appetising, natural small irregularities, true fresh colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen-tofu",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): golden fried tofu cubes stir-fried with bright green broccoli florets and orange carrot slices in a light soy glaze, nothing else. Entirely vegan, home-cooked. Served on one round plain matt white plate with a thin rim; the food covers the plate almost up to the rim. The plate is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Bright soft daylight from the upper left, appetising, natural small irregularities, true fresh colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen-brei",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): creamy oat porridge topped with walnut halves and a generous sprinkle of black chia seeds, nothing else. Entirely vegan, home-cooked. Served on one round plain matt white plate with a thin rim; the food covers the plate almost up to the rim. The plate is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Bright soft daylight from the upper left, appetising, natural small irregularities, true fresh colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen-linsen",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): thick red lentil dal with wilted spinach leaves on one half, plain white rice on the other half. Entirely vegan, home-cooked. Served on one round plain matt white plate with a thin rim; the food covers the plate almost up to the rim. The plate is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Bright soft daylight from the upper left, appetising, natural small irregularities, true fresh colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen-nudeln",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): wholegrain penne pasta with tomato sauce, white beans and a few spinach leaves, no cheese. Entirely vegan, home-cooked. Served on one round plain matt white plate with a thin rim; the food covers the plate almost up to the rim. The plate is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Bright soft daylight from the upper left, appetising, natural small irregularities, true fresh colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen-gruenkohl",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): cooked dark green curly kale, boiled potato halves and browned smoked tofu cubes, nothing else. Entirely vegan, home-cooked. Served on one round plain matt white plate with a thin rim; the food covers the plate almost up to the rim. The plate is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Bright soft daylight from the upper left, appetising, natural small irregularities, true fresh colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen-tempeh",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): fluffy quinoa, browned tempeh slices, green broccoli florets and avocado slices, nothing else. Entirely vegan, home-cooked. Served on one round plain matt white plate with a thin rim; the food covers the plate almost up to the rim. The plate is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Bright soft daylight from the upper left, appetising, natural small irregularities, true fresh colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen-brot",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): two slices of dense wholegrain bread spread with hummus and topped with tomato slices, a few carrot sticks beside them, nothing else. Entirely vegan, home-cooked. Served on one round plain matt white plate with a thin rim; the food covers the plate almost up to the rim. The plate is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Bright soft daylight from the upper left, appetising, natural small irregularities, true fresh colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen-scan",
+  "prompt": "Phone photograph straight from above (exactly 90 degrees, no perspective): exactly this plate with exactly this food, unchanged, standing on a plain very dark, almost black matt wooden table. The plate is perfectly circular, exactly centred and its diameter is 84 percent of the width of the square picture. Bright soft daylight from the upper left on the food, the table gets darker towards all edges of the picture. No cutlery, no other objects, no hands, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/gruen-bowl.png"
+  ]
  }
 ]
