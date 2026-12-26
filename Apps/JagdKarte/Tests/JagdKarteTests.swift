@@ -1650,6 +1650,7 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertGreaterThan(MapTone.day.shown(1), 0.98)
         XCTAssertGreaterThan(MapTone.day.shown(0.93) - MapTone.day.shown(0.80), 0.16)
         XCTAssertGreaterThan(MapTone.night.shown(0.35) - MapTone.night.shown(0.2), 0.2)
+        XCTAssertEqual(MapTone.look(.standard, dark: false, isCalm: true), MapTone.Look(), "hinter Wind und Geruch bleibt die Karte blass")
         XCTAssertEqual(MapTone.look(.imagery, dark: true), MapTone.Look())
         XCTAssertEqual(MapTone.look(.hybrid, dark: false), MapTone.Look())
     }

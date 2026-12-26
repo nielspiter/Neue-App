@@ -185,7 +185,8 @@ struct RevierFit {
     }
 }
 
-/// Wie die App Apples Karte abstimmt, auf der laufenden Karte wie auf jedem Kartenbild. Am Tag liegt kein Schleier mehr darüber: Er halbierte den
+/// Wie die App Apples Karte abstimmt: kräftig auf Übersichten (laufende Karte, Strecke, Ebenen), blass (`isCalm`) hinter Wind und Geruch, sonst
+/// stünden Fahne und grüner Bogen Grün auf Grün. Auf der kräftigen liegt am Tag kein Schleier: Er halbierte den
 /// Abstand zwischen Wald, Feld, Wegen und Wasser. Stattdessen wird genau dieser Abstand verstärkt; dazugezeichnet wird nichts.
 enum MapTone {
     /// Erst Sättigung, dann Helligkeit (addiert), dann Kontrast um die Mitte, wie die gleichnamigen SwiftUI-Schritte.
@@ -203,19 +204,37 @@ enum MapTone {
     /// Heller Grund bleibt hell, Wald und Wasser werden deutlich dunkler und kräftiger.
     static let day = Look(saturation: 1.2, brightness: -0.12, contrast: 1.3)
     /// Bäche, Wege und Straßen heben sich vom Wald ab, der Grund bleibt dunkel.
-    static let night = Look(saturation: 1.2, brightness: 0.10, contrast: 1.45)
+    static let night = Look(saturation: 1, brightness: 0.13, contrast: 1.7)
 
     /// Luftbilder bleiben, wie sie sind.
-    static func look(_ kind: MapKind, dark: Bool) -> Look { kind != .standard ? Look() : dark ? night : day }
+    static func look(_ kind: MapKind, dark: Bool, isCalm: Bool = false) -> Look { kind != .standard || isCalm ? Look() : dark ? night : day }
 
-    /// Nur nachts: ein Hauch Waldgrün statt Apples Petrol.
-    static let nightTint = Color(red: 0.16, green: 0.28, blue: 0.17).opacity(0.16)
+    /// Nur nachts: nimmt Apple das Petrol. So warm, weil `night` danach den Abstand der Farben streckt; der Grund wird dadurch gedämpftes Waldgrün.
+    static let nightTint = Color(red: 0.28, green: 0.19, blue: 0.10).opacity(0.32)
 
-    /// Derselbe Hauch auf einem fertigen Kartenbild. Dort sind die Namen schon eingezeichnet, darum wird nur der Farbton getauscht.
+    /// Der blasse Ton auf einem fertigen Kartenbild. Am Tag ein heller Schleier, der auch fremde Ortsnamen zurücknimmt; nachts wird der Farbton
+    /// getauscht und das Bild abgedunkelt.
+    static func paintCalm(_ context: CGContext, _ area: CGRect, dark: Bool) {
+        context.saveGState()
+        if dark {
+            context.setBlendMode(.color)
+            context.setFillColor(UIColor(red: 0.15, green: 0.24, blue: 0.16, alpha: 0.5).cgColor)
+            context.fill(area)
+            context.setBlendMode(.multiply)
+            context.setFillColor(UIColor(white: 0.74, alpha: 1).cgColor)
+            context.fill(area)
+        } else {
+            context.setFillColor(UIColor(red: 0.97, green: 0.98, blue: 0.94, alpha: 0.50).cgColor)
+            context.fill(area)
+        }
+        context.restoreGState()
+    }
+
+    /// Das kräftige Nachtgrün auf einem fertigen Kartenbild. Dort sind die Namen schon eingezeichnet, darum wird nur der Farbton getauscht.
     static func paintNight(_ context: CGContext, _ area: CGRect) {
         context.saveGState()
         context.setBlendMode(.color)
-        context.setFillColor(UIColor(red: 0.15, green: 0.24, blue: 0.16, alpha: 0.28).cgColor)
+        context.setFillColor(UIColor(red: 0.15, green: 0.24, blue: 0.16, alpha: 0.6).cgColor)
         context.fill(area)
         context.setBlendMode(.multiply)
         context.setFillColor(UIColor(white: 0.92, alpha: 1).cgColor)
@@ -241,9 +260,9 @@ final class MapImages {
     static let shared = MapImages()
     private var cache: [String: UIImage] = [:]
 
-    static func key(_ a: Coord, _ b: Coord, _ size: CGSize, dark: Bool, kind: MapKind = .standard) -> String {
+    static func key(_ a: Coord, _ b: Coord, _ size: CGSize, dark: Bool, kind: MapKind = .standard, isCalm: Bool = false) -> String {
         String(format: "%.5f %.5f %.5f %.5f %d %d %d ", a.lat, a.lon, b.lat, b.lon, Int(size.width.rounded()), Int(size.height.rounded()), dark ? 1 : 0)
-            + kind.rawValue
+            + kind.rawValue + (isCalm ? " calm" : "")
     }
 
     func cached(_ key: String) -> UIImage? { cache[key] }
@@ -261,8 +280,8 @@ final class MapImages {
     }
 
     /// Kartenbild genau zwischen der Ecke oben links `a` und unten rechts `b`. `nil` ohne Netz: Dann bleibt die ruhige Fläche stehen.
-    func image(from a: Coord, to b: Coord, size: CGSize, dark: Bool, kind: MapKind = .standard) async -> UIImage? {
-        let key = Self.key(a, b, size, dark: dark, kind: kind)
+    func image(from a: Coord, to b: Coord, size: CGSize, dark: Bool, kind: MapKind = .standard, isCalm: Bool = false) async -> UIImage? {
+        let key = Self.key(a, b, size, dark: dark, kind: kind, isCalm: isCalm)
         if let known = cache[key] { return known }
         // Foto „ohne Netz“: auch dann kein Bild, wenn der Rechner verbunden ist.
         guard !ScreenshotSupport.offline, a.isValid, b.isValid, size.width > 8, size.height > 8 else { return nil }
@@ -288,7 +307,12 @@ final class MapImages {
         let picture = UIGraphicsImageRenderer(size: size, format: format).image { context in
             context.cgContext.interpolationQuality = .high
             shot.image.draw(in: target)
-            if kind == .standard, dark { MapTone.paintNight(context.cgContext, CGRect(origin: .zero, size: size)) }
+            let area = CGRect(origin: .zero, size: size)
+            if kind == .standard, isCalm {
+                MapTone.paintCalm(context.cgContext, area, dark: dark)
+            } else if kind == .standard, dark {
+                MapTone.paintNight(context.cgContext, area)
+            }
         }
         if cache.count > 40 { cache.removeAll() }
         cache[key] = picture
@@ -301,6 +325,8 @@ struct MapImage: View {
     let fit: RevierFit
     let size: CGSize
     var kind = MapKind.standard
+    /// Blass, wo Wind oder Geruch darüber gezeigt wird.
+    var isCalm = false
     @Environment(\.colorScheme) private var scheme
     @Environment(NetState.self) private var net: NetState?
     @State private var image: UIImage?
@@ -308,18 +334,18 @@ struct MapImage: View {
     var body: some View {
         let a = fit.coord(at: .zero), b = fit.coord(at: CGPoint(x: size.width, y: size.height))
         let dark = scheme == .dark
-        let key = MapImages.key(a, b, size, dark: dark, kind: kind)
+        let key = MapImages.key(a, b, size, dark: dark, kind: kind, isCalm: isCalm)
         ZStack {
             AppRecipe.soft
             if let picture = MapImages.shared.cached(key) ?? image {
-                Image(uiImage: picture).resizable().mapLook(MapTone.look(kind, dark: dark))
+                Image(uiImage: picture).resizable().mapLook(MapTone.look(kind, dark: dark, isCalm: isCalm))
             }
         }
         .frame(width: size.width, height: size.height)
         // Kommt das Netz wieder, wird das fehlende Bild geholt.
         .task(id: key + (net?.isOnline == false ? "-" : "+")) {
             image = nil
-            image = await MapImages.shared.image(from: a, to: b, size: size, dark: dark, kind: kind)
+            image = await MapImages.shared.image(from: a, to: b, size: size, dark: dark, kind: kind, isCalm: isCalm)
         }
         .accessibilityHidden(true)
     }
@@ -362,7 +388,7 @@ struct RevierCutout: View {
         GeometryReader { g in
             if let fit = RevierFit(boundary, size: g.size, padding: 1.5) {
                 let border = fit.path(boundary)
-                MapImage(fit: fit, size: g.size).clipShape(border)
+                MapImage(fit: fit, size: g.size, isCalm: wind != nil).clipShape(border)
                 Canvas { ctx, _ in
                     var c = ctx
                     c.translateBy(x: Self.over, y: Self.over)
@@ -559,7 +585,7 @@ enum SampleGround {
     }
 }
 
-/// Windrose um einen Sitz: Kranz, gute Richtungen als grüner Bogen, schwarzes Dreieck auf der Seite, von der der Wind kommt.
+/// Windrose um einen Sitz: Kranz, gute Richtungen als grüner Bogen, schwarzes Dreieck auf der Seite, von der der Wind kommt, weißes für später.
 struct WindRing: View {
     /// `main`: die vier Hauptrichtungen, dazu nur die guten und die, von denen der Wind kommt.
     enum Labels { case none, main, all }
@@ -571,7 +597,9 @@ struct WindRing: View {
     var width: CGFloat = 8
     var labels: Labels = .all
     var labelSize: CGFloat = 14
-    /// „Wind jetzt“ (oder die gewählte Stunde) unter dem Buchstaben, von dem der Wind kommt.
+    /// Aus dieser Richtung kommt der Wind später; `nil` = er dreht nicht.
+    var later: WindDir?
+    /// „Wind jetzt“, „Wind 16 Uhr“ unter dem Buchstaben, von dem der Wind jetzt und später kommt.
     var notes: [WindDir: String] = [:]
     /// Von der Mitte bis zum Bildrand: So weit dürfen die Worte reichen.
     var reach: CGFloat = 0
@@ -599,7 +627,8 @@ struct WindRing: View {
                     if let note = notes[d] { draw(note, d, letter, at: p, c, ctx, size) } else { ctx.draw(letter, at: p) }
                 }
             }
-            if let wind { WindPointer(wind: wind, radius: radius, size: max(13, width * (notes.isEmpty ? 3 : 3.75))) }
+            if let later, later != wind { WindPointer(wind: later, radius: radius, size: max(13, width * 3), isLater: true) }
+            if let wind { WindPointer(wind: wind, radius: radius, size: max(13, width * (notes.isEmpty || later != nil ? 3 : 3.75))) }
         }
         .frame(width: 2 * max(radius + room, reach), height: 2 * (radius + room))
         .accessibilityHidden(true)
@@ -623,7 +652,7 @@ struct WindRing: View {
         let free = max(side < 0 ? x : side > 0 ? size.width - x : size.width, 1)
         for (i, line) in lines.enumerated() {
             func words(_ size: CGFloat) -> GraphicsContext.ResolvedText {
-                ctx.resolve(Text(line).font(.system(size: size, weight: .semibold)).foregroundColor(AppRecipe.ink))
+                ctx.resolve(Text(line).font(.system(size: size, weight: d == wind ? .semibold : .medium)).foregroundColor(AppRecipe.ink))
             }
             let wide = words(labelSize - 1).measure(in: CGSize(width: 1000, height: 1000)).width
             let y = p.y + up * labelSize * 1.2 + CGFloat(i) * labelSize * 1.12
@@ -638,13 +667,14 @@ private struct WindPointer: View {
     let radius: CGFloat
     /// Länge; die Breite ist gut die Hälfte, so ist die Richtung sofort zu sehen.
     let size: CGFloat
+    var isLater = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var turned: Double?
 
     var body: some View {
         Triangle()
-            .fill(AppRecipe.ink)
-            .overlay(Triangle().stroke(AppRecipe.page, style: StrokeStyle(lineWidth: 1.8, lineJoin: .round)))
+            .fill(isLater ? AppRecipe.page : AppRecipe.ink)
+            .overlay(Triangle().stroke(isLater ? AppRecipe.ink : AppRecipe.page, style: StrokeStyle(lineWidth: 1.8, lineJoin: .round)))
             .frame(width: size * 0.62, height: size)
             .offset(y: -radius + size * 0.18)
             .rotationEffect(.degrees(turned ?? wind.degrees))
@@ -679,7 +709,7 @@ struct SeatLens: View {
     var plumes: [(bearing: Double, color: Color)] = []
     var plumeMeters = 450.0
     let fit: WindFit
-    /// Läuft am Rand weich aus: Apples Fluss- und Ortsnamen stehen sonst halb abgeschnitten im Kreis.
+    /// Läuft weit vor dem Rand weich aus: Apples Fluss- und Ortsnamen stehen sonst halb abgeschnitten im Kreis („dder“). Die Grenze liegt darüber.
     var fades = false
 
     var body: some View {
@@ -687,9 +717,9 @@ struct SeatLens: View {
         let mid = CGPoint(x: radius, y: radius)
         let map = RevierFit(around: center, meters: reach, radius: radius, mid: mid)
         ZStack {
-            MapImage(fit: map, size: size)
+            MapImage(fit: map, size: size, isCalm: true)
             if fades {
-                RadialGradient(colors: [AppRecipe.page.opacity(0), AppRecipe.page], center: .center, startRadius: radius * 0.62, endRadius: radius)
+                RadialGradient(colors: [AppRecipe.page.opacity(0), AppRecipe.page], center: .center, startRadius: radius * 0.5, endRadius: radius * 0.84)
             }
             Canvas { ctx, _ in
                 if boundary.count >= 3 {

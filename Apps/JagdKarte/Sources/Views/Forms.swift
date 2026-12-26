@@ -408,7 +408,8 @@ private struct PlaceCard: View {
         let fit = near?.fit(wind) ?? .unknown
         // Liegt das Stück fast am Sitz, deckte es ihn zu: Dann steht nur das Stück da, und die Fahne kommt weiter vom Sitz.
         let isApart = near != nil && hypot(flat.x, flat.y) >= 40
-        MapImage(fit: map, size: size)
+        // Mit Fahne die blasse Karte, ohne die kräftige.
+        MapImage(fit: map, size: size, isCalm: near != nil && wind != nil)
         Canvas { ctx, _ in
             if near != nil, let wind {
                 WindArt.plume(ctx, at: mid, length: map.length(meters: ScentFlag.length(strength)), bearing: wind.scentDegrees,

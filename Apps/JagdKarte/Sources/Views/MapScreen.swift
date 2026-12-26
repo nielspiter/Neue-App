@@ -378,7 +378,9 @@ struct MapScreen: View {
     /// neben der Grenze kaum noch zu sehen sind.
     private var veilColor: Color {
         if kind != .standard { return Color.black.opacity(0.45) }
-        return AppRecipe.page.opacity(scheme == .dark ? 0.55 : 0.74)
+        guard scheme == .dark else { return AppRecipe.page.opacity(0.74) }
+        // Liegt unter `mapLook` und wird mit abgestimmt: gegengerechnet, damit das Land außerhalb nicht schwarz wird.
+        return Color(white: MapTone.night.undone(0.045)).opacity(0.55)
     }
 
     /// Gut die halbe Breite der Grenzlinie in Kartenpunkten bei der jetzigen Größe. Grob gestuft, damit nicht jeder Zoom einen neuen Schleier baut.

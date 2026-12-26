@@ -127,7 +127,7 @@ struct ProfileScreen: View {
                 .accessibilityLabel(T("tab.log") + ", " + r.name)
                 emptyWins.padding(.top, 12)
             } else {
-                SeatWins(seats: seats.map { SeatMark($0) }, wins: wins) { openLog(r) }
+                SeatWins(seats: seats.map { SeatMark($0) }, wins: wins, boundary: r.boundary) { openLog(r) }
                 if wins.allSatisfy(\.isEmpty) { emptyWins.padding(.top, 12) }
             }
             let withoutWind = here.filter { $0.wind == nil }.count
@@ -211,6 +211,7 @@ struct SeatWins: View {
     let seats: [SeatMark]
     /// In der Reihenfolge von `seats`.
     let wins: [[WindWin]]
+    let boundary: [Coord]
     let onLog: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     /// `nil` = noch nicht geblättert: der Sitz mit den meisten Erfolgstagen.
@@ -268,7 +269,7 @@ struct SeatWins: View {
     private func ringButton(_ seat: SeatMark, _ won: [WindWin]) -> some View {
         Button { step(1) } label: {
             ZStack {
-                SeatLens(center: seat.coord, radius: Self.ring - 12, fit: .unknown, fades: true)
+                SeatLens(center: seat.coord, boundary: boundary, radius: Self.ring - 12, fit: .unknown, fades: true)
                 WindRing(good: seat.goodWinds, wind: nil, radius: Self.ring, width: 12, labelSize: 15)
                 ForEach(won, id: \.wind) { win in
                     let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: Self.ring, bearing: win.wind.degrees)
