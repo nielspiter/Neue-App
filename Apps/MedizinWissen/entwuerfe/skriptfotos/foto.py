@@ -46,7 +46,9 @@ for name, entry in words.items():
     boxes = []
     for row in entry["rows"]:
         line = []
-        for a, z in row["words"]:
+        for i, (a, z) in enumerate(row["words"]):
+            # Die schräge blaue Tinte läuft am Zeilenende über das gemessene Wort hinaus.
+            if name.startswith("antidiabetics") and i == len(row["words"]) - 1: z += 8.6
             quad = np.float32([[[a, row["y"]], [z, row["y"]], [z, row["y"] + 42], [a, row["y"] + 42]]]) * k
             q = cv2.perspectiveTransform(quad, M)[0] / size
             # Waagerechtes Rechteck um die Wortmitte: So bleibt die Höhe die echte Zeilenhöhe, auch wenn die Zeile einen Hauch schräg liegt.

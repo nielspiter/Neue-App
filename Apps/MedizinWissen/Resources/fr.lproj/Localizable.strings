@@ -28,8 +28,8 @@
 "decks.count" = "%d fiches";
 "decks.count.none" = "Aucune fiche";
 "decks.count.one" = "%d fiche";
-"decks.due" = "%d à découvrir aujourd'hui";
-"decks.due.one" = "%d à découvrir aujourd'hui";
+"decks.due" = "%d à revoir";
+"decks.due.one" = "%d à revoir";
 "decks.empty" = "Pas encore de cours. Chaque page photographiée apparaît ici.";
 "decks.next" = "%d, %@";
 "decks.nothing" = "rien aujourd'hui";

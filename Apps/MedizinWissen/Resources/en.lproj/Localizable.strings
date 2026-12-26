@@ -28,8 +28,8 @@
 "decks.count" = "%d cards";
 "decks.count.none" = "No cards yet";
 "decks.count.one" = "%d card";
-"decks.due" = "%d covered today";
-"decks.due.one" = "%d covered today";
+"decks.due" = "%d due";
+"decks.due.one" = "%d due";
 "decks.empty" = "No notes yet. Every page you photograph appears here.";
 "decks.next" = "%d %@";
 "decks.nothing" = "nothing today";

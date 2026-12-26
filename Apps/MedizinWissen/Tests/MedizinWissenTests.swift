@@ -305,6 +305,31 @@ final class MedizinWissenTests: XCTestCase {
         XCTAssertEqual(FoldStack.tops([300, 300, 50], fold: 480), [0, 300, 600])
     }
 
+    /// Unter dem Skriptfoto steht kein angeschnittener Kartenrand; ist Platz für ganze Zeilen, bleibt die Liste, wo sie ist.
+    @MainActor
+    func testDeckListStartsBelowTheButtonWhenCut() {
+        XCTAssertEqual(DeckDetailView.gap(photo: 517, room: 640), 41)
+        XCTAssertEqual(DeckDetailView.gap(photo: 517, room: 800), 0)
+        XCTAssertEqual(DeckDetailView.gap(photo: 900, room: 640), 0)
+        XCTAssertEqual(DeckDetailView.gap(photo: 0, room: 60), 0)
+    }
+
+    /// Alle Antworten einer Runde stehen gleich groß da, auch neben einer langen.
+    func testFoundPiecesShareTheirSize() throws {
+        for language in ["de", "en"] {
+            let places = try XCTUnwrap(SampleDeck.analysis(language: language)).cards.compactMap(\.place)
+            let page = SampleDeck.photoSize
+            let line = FoundPiece.shared(27, widest: FoundPiece.widest(places), page: page, room: 250)
+            XCTAssertGreaterThanOrEqual(line, 18)
+            for place in places {
+                let width = FoundPiece.crop(place, page: page, line: line, room: 250).width
+                let word = try XCTUnwrap(place.answer.first).height * width * page.height / page.width
+                XCTAssertEqual(word, line, accuracy: 0.01)
+            }
+        }
+        XCTAssertEqual(FoundPiece.shared(27, widest: 0, page: SampleDeck.photoSize, room: 250), 27)
+    }
+
     /// Kein gemeinsames Wort: die ganze Zeile. Zeile nicht gefunden: keine Stelle, nie eine geratene.
     func testPlaceNeverGuesses() {
         let line = words("Glukagon hebt den Blutzucker")
@@ -388,7 +413,7 @@ final class MedizinWissenTests: XCTestCase {
             let page = try XCTUnwrap(SampleDeck.page(name, language: "de"))
             let lines = page.lines
             for place in try XCTUnwrap(SampleDeck.analysis(name, language: "de")).cards.compactMap(\.place) {
-                for (view, target, zoom) in [(393, 280, 1.2), (393, 330, 1.27), (393, 360, 1.27), (353, 84, 1.2), (393, 215, 1.27), (393, 180, 1.3)] as [(CGFloat, CGFloat, CGFloat)] {
+                for (view, target, zoom) in [(393, 280, 1.2), (393, 330, 1.27), (393, 360, 1.27), (353, 84, 1.2), (393, 140, 1.27), (393, 215, 1.27), (393, 180, 1.3)] as [(CGFloat, CGFloat, CGFloat)] {
                     let crop = PageWindow.crop(place, page: SampleDeck.photoSize, view: view, target: target, zoom: zoom)
                     let top = -crop.page.minY / crop.page.height, bottom = top + crop.height / crop.page.height
                     XCTAssertGreaterThanOrEqual(top, -0.001)

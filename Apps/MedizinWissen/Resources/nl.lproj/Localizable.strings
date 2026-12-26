@@ -28,8 +28,8 @@
 "decks.count" = "%d kaarten";
 "decks.count.none" = "Nog geen kaarten";
 "decks.count.one" = "%d kaart";
-"decks.due" = "%d vandaag afgeplakt";
-"decks.due.one" = "%d vandaag afgeplakt";
+"decks.due" = "%d aan de beurt";
+"decks.due.one" = "%d aan de beurt";
 "decks.empty" = "Nog geen dictaten. Elke gefotografeerde pagina verschijnt hier.";
 "decks.next" = "%d %@";
 "decks.nothing" = "vandaag niets";

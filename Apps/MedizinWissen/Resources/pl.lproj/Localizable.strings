@@ -28,8 +28,8 @@
 "decks.count" = "Fiszki: %d";
 "decks.count.none" = "Brak fiszek";
 "decks.count.one" = "Fiszki: %d";
-"decks.due" = "dziś zakryte: %d";
-"decks.due.one" = "dziś zakryte: %d";
+"decks.due" = "do powtórki: %d";
+"decks.due.one" = "do powtórki: %d";
 "decks.empty" = "Brak skryptów. Każda sfotografowana strona pojawi się tutaj.";
 "decks.next" = "%d, %@";
 "decks.nothing" = "dziś nic";

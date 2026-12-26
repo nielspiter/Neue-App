@@ -207,6 +207,8 @@ enum DeckStatus {
 /// Ohne Foto steht ein Blatt mit den eigenen Fragen da.
 struct DeckPreview: View {
     let deck: Deck
+    /// Schrift der Fragen auf einem Blatt ohne Foto.
+    var textSize: CGFloat = 14
 
     var body: some View {
         Group {
@@ -215,10 +217,10 @@ struct DeckPreview: View {
             } else {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(deck.cards.prefix(5)) { card in
-                        Text(card.front).font(.system(size: 14, design: .serif)).foregroundStyle(Palette.ink).lineLimit(2)
+                        Text(card.front).font(.system(size: textSize, design: .serif)).foregroundStyle(Palette.ink).lineLimit(2)
                     }
                 }
-                .padding(16)
+                .padding(textSize + 2)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background(Palette.card, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
@@ -284,6 +286,7 @@ struct DeckDetailView: View {
     @State private var editingDeck = false
     @State private var adding = false
     @State private var exportURL: URL?
+    @State private var photoHeight: CGFloat = 0
 
     private var sorted: [StudyCard] { deck.cards.sorted { ($0.due, $0.front) < ($1.due, $1.front) } }
 
@@ -293,12 +296,27 @@ struct DeckDetailView: View {
     }
 
     var body: some View {
-        GeometryReader { geo in list(photoWidth: max(geo.size.width - 2 * Palette.margin, 1)) }
+        GeometryReader { geo in list(photoWidth: max(geo.size.width - 2 * Palette.margin, 1), gap: Self.gap(photo: photoHeight, room: geo.size.height)) }
             .bogenHintergrund()
     }
 
+    /// Höhe des Knopfbereichs unten (`bottomArea`).
+    private static let buttonArea: CGFloat = 82
+
+    /// Passt unter das Foto keine ganze Zeile mehr, beginnt die Liste erst unter dem Knopf: Sonst steht dort nur ein weißer Kartenrand.
+    static func gap(photo: CGFloat, room: CGFloat) -> CGFloat {
+        let left = room - buttonArea - photo
+        return photo > 0 && left > 0 && left < 100 ? left : 0
+    }
+
+    private var photoReader: some View {
+        GeometryReader { geo in
+            Color.clear.onChange(of: geo.size.height, initial: true) { _, height in photoHeight = height }
+        }
+    }
+
     /// Das Foto ist genau so breit wie der Knopf unten, unabhängig vom Rand, den iOS der Liste gibt.
-    private func list(photoWidth: CGFloat) -> some View {
+    private func list(photoWidth: CGFloat, gap: CGFloat) -> some View {
         List {
             if !deck.pageNumbers.isEmpty {
                 Section {
@@ -307,6 +325,8 @@ struct DeckDetailView: View {
                             .frame(width: photoWidth)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6)
+                            .background { if deck.pageNumbers.count == 1 { photoReader } }
+                            .padding(.bottom, gap)
                     }
                 }
                 .listRowBackground(Color.clear)

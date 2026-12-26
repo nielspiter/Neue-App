@@ -28,8 +28,8 @@
 "decks.count" = "%d tarjetas";
 "decks.count.none" = "Aún sin tarjetas";
 "decks.count.one" = "%d tarjeta";
-"decks.due" = "%d hoy";
-"decks.due.one" = "%d hoy";
+"decks.due" = "%d pendientes";
+"decks.due.one" = "%d pendiente";
 "decks.empty" = "Aún no hay apuntes. Cada página que fotografíes aparecerá aquí.";
 "decks.next" = "%d %@";
 "decks.nothing" = "hoy nada";

@@ -18,10 +18,11 @@ struct PlanView: View {
                 PageTitle(T("plan.title"))
                 Text(T("plan.sub")).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 0) {
-                    row(T("plan.exam"), exam.map { $0.local(date: .long, time: .omitted) } ?? T("plan.exam.none"))
+                    // Mit Abschnitten steht der Prüfungstag am Ende der Zeitleiste.
+                    if phases.isEmpty { row(T("plan.exam"), exam.map { $0.local(date: .long, time: .omitted) } ?? T("plan.exam.none")) }
                     row(T("plan.minutes"), T("minutes.value", minutes))
                 }
-                if !phases.isEmpty { phaseList }
+                if !phases.isEmpty { timeline }
                 Text(T("plan.how")).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                 Text(T("plan.private")).font(.footnote).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
             }
@@ -33,44 +34,33 @@ struct PlanView: View {
         .bogenHintergrund()
     }
 
-    /// Je Abschnitt ein Balken pro Woche: dunkel ist diese Woche, blass kommt noch. Kein Grün, denn hier ist nichts verdeckt.
-    private var phaseList: some View {
-        let most = phases.map(\.weeks).max() ?? 1
-        return VStack(alignment: .leading, spacing: 24) {
+    /// Eine durchgehende Linie von heute bis zur Prüfung: gefüllter Punkt = hier bist du, Ringe kommen noch, kleine Punkte sind Wochen.
+    private var timeline: some View {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(phases) { phase in
-                VStack(alignment: .leading, spacing: 8) {
+                let isNow = phase.id == phases.first?.id
+                VStack(alignment: .leading, spacing: 4) {
                     PairRow {
                         Text(title(phase.kind)).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
                     } trailing: {
                         Text(T("plan.until", phase.end.local(.dateTime.day().month(.wide)))).font(.subheadline).foregroundStyle(Palette.muted)
                     }
-                    weeks(phase.weeks, most: most, isNow: phase.id == phases.first?.id)
                     Text(detail(phase.kind)).font(.subheadline).foregroundStyle(Palette.muted)
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityElement(children: .combine)
+                .padding(.bottom, 26)
+                .modifier(TimelineStop(kind: isNow ? .now : .later, weeks: phase.weeks))
             }
-        }
-        .padding(.top, 4)
-    }
-
-    /// Alle Balken gleich breit, auch bei vielen Wochen in einer Reihe.
-    private func weeks(_ count: Int, most: Int, isNow: Bool) -> some View {
-        GeometryReader { geo in
-            let gap: CGFloat = 4
-            let width = min(52, max(3, (geo.size.width - gap * CGFloat(most - 1)) / CGFloat(most)))
-            HStack(spacing: gap) {
-                ForEach(0..<count, id: \.self) { week in
-                    let isThisWeek = isNow && week == 0
-                    Capsule()
-                        .fill(isThisWeek ? Palette.ink : Palette.muted.opacity(0.3))
-                        .frame(width: width, height: 8)
+            if let exam {
+                PairRow {
+                    Text(T("plan.exam")).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                } trailing: {
+                    Text(exam.local(date: .long, time: .omitted)).font(.subheadline).foregroundStyle(Palette.muted)
                 }
+                .modifier(TimelineStop(kind: .end, weeks: 0))
             }
         }
-        .frame(height: 8)
-        .padding(.vertical, 4)
-        .accessibilityHidden(true)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 4)
     }
 
     private func title(_ kind: PlanPhase.Kind) -> String {
@@ -92,5 +82,58 @@ struct PlanView: View {
     private func row(_ title: String, _ value: String) -> some View {
         ValueRow(title: title) { Text(value).monospacedDigit().foregroundStyle(Palette.muted) }
             .accessibilityElement(children: .combine)
+    }
+}
+
+/// Eine Haltestelle der Zeitleiste: Punkt auf Höhe der ersten Zeile, die Linie läuft ohne Lücke zur nächsten weiter.
+private struct TimelineStop: ViewModifier {
+    enum Kind { case now, later, end }
+    let kind: Kind
+    /// Wochen bis zur nächsten Haltestelle.
+    let weeks: Int
+    @ScaledMetric(relativeTo: .body) private var center: CGFloat = 11
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 30)
+            .background(alignment: .topLeading) {
+                Canvas { context, size in draw(context, size) }
+                    .frame(width: 16)
+                    .accessibilityHidden(true)
+            }
+            .accessibilityElement(children: .combine)
+    }
+
+    private func draw(_ context: GraphicsContext, _ size: CGSize) {
+        let x = size.width / 2
+        let top: CGFloat = kind == .now ? center : 0
+        let bottom: CGFloat = kind == .end ? center : size.height
+        var line = Path()
+        line.move(to: CGPoint(x: x, y: top))
+        line.addLine(to: CGPoint(x: x, y: bottom))
+        context.stroke(line, with: .color(Palette.muted.opacity(0.45)), lineWidth: 2)
+
+        // Die nächste Haltestelle liegt um `center` tiefer als dieser Abschnitt.
+        let step = size.height / CGFloat(max(weeks, 1))
+        if weeks > 1, step >= 8 {
+            for week in 1..<weeks {
+                let y = center + CGFloat(week) * step
+                if y + 3 <= size.height { dot(context, CGPoint(x: x, y: y), radius: 3, color: Palette.muted) }
+            }
+        }
+
+        let middle = CGPoint(x: x, y: center)
+        if kind == .now {
+            dot(context, middle, radius: 7, color: Palette.ink)
+        } else {
+            dot(context, middle, radius: 7, color: kind == .end ? Palette.ink : Palette.muted)
+            dot(context, middle, radius: 5, color: Palette.paper)
+        }
+    }
+
+    private func dot(_ context: GraphicsContext, _ middle: CGPoint, radius: CGFloat, color: Color) {
+        let box = CGRect(x: middle.x - radius, y: middle.y - radius, width: 2 * radius, height: 2 * radius)
+        context.fill(Path(ellipseIn: box), with: .color(color))
     }
 }

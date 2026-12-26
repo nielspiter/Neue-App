@@ -608,21 +608,24 @@ extension View {
     }
 }
 
-/// Die Zeile im Skript, die eine Antwort belegt, mit je einer Nachbarzeile. Nach einer Fallfrage zieht sich dort der Streifen ab.
+/// Die Zeile im Skript, die eine Antwort belegt, mit je einer Nachbarzeile. Nach einer Fallfrage (`peels`) reicht der Ausschnitt über die volle
+/// Breite wie bei einer Karteikarte, und der Streifen zieht sich dort ab, sobald das Foto zu sehen ist.
 struct SourceLine: View {
     let card: StudyCard
     var peels = false
+    /// Weitere Streifen der Seite, die verdeckt bleiben.
+    var others: [PageMark] = []
+    /// Das Foto steht da, der Streifen löst sich gleich.
+    var onShown: () -> Void = {}
     let onOpen: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var peeled: CGFloat = 0
 
     var body: some View {
         if let page = card.page, let place = card.place {
-            PageWindow(page: page, marks: [PageMark(id: "answer", rects: place.answer, look: peels ? .peeled(peeled) : .known)], place: place,
-                       target: 84, zoom: typeSize.isAccessibilitySize ? 1.3 : 1.2)
-                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Palette.line, lineWidth: 1))
+            window(page, place)
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onOpen)
                 .accessibilityElement(children: .ignore)
@@ -631,10 +634,38 @@ struct SourceLine: View {
                 .accessibilityAction { onOpen() }
                 .task {
                     guard peels, peeled == 0 else { return }
+                    _ = await PageStore.image(page, dark: scheme == .dark, evened: true)
+                    // Erst wenn der Ausschnitt seine endgültige Höhe hat.
+                    try? await Task.sleep(for: .milliseconds(80))
+                    guard !Task.isCancelled else { return }
+                    onShown()
                     if reduceMotion { peeled = 1; return }
-                    try? await Task.sleep(for: .milliseconds(350))
-                    withAnimation(.easeInOut(duration: 0.45)) { peeled = 1 }
+                    try? await Task.sleep(for: .milliseconds(500))
+                    withAnimation(.easeInOut(duration: 0.6)) { peeled = 1 }
                 }
+        }
+    }
+
+    private var marks: [PageMark] {
+        guard let place = card.place else { return [] }
+        var look = PageMark.Look.known
+        if peels { look = peeled > 0 ? .peeled(peeled) : .covered(lifted: true) }
+        return others + [PageMark(id: "answer", rects: place.answer, look: look)]
+    }
+
+    @ViewBuilder
+    private func window(_ page: PageRef, _ place: Place) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        if peels {
+            PageWindow(page: page, marks: marks, place: place, target: 140, zoom: isLarge ? 1.3 : 1.27,
+                       reach: card.deck?.reach(page: card.sourcePhoto) ?? 0)
+                .pageEdges()
+                .padding(.horizontal, -Palette.margin)
+        } else {
+            let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+            PageWindow(page: page, marks: marks, place: place, target: 84, zoom: isLarge ? 1.3 : 1.2)
+                .clipShape(shape)
+                .overlay(shape.stroke(Palette.line, lineWidth: 1))
         }
     }
 }
@@ -654,6 +685,8 @@ struct FoundPiece: View {
     let page: PageRef
     let place: Place
     var index = 0
+    /// Breite zu Höhe der längsten Antwort der Runde (`FoundPiece.widest`).
+    var widest: CGFloat = 0
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var peeled: CGFloat = 0
@@ -664,7 +697,8 @@ struct FoundPiece: View {
 
     var body: some View {
         PageLoader(page: page, height: line, isEvened: true) { image in
-            let crop = Self.crop(place, page: image.size, line: line, room: room)
+            let shared = Self.shared(line, widest: widest, page: image.size, room: room)
+            let crop = Self.crop(place, page: image.size, line: shared, room: room)
             ScriptPage(image: image, marks: [PageMark(id: "answer", rects: place.answer, look: .peeled(peeled))], width: crop.width)
                 .offset(x: -crop.piece.minX, y: -crop.piece.minY)
                 .frame(width: crop.piece.width, height: crop.piece.height, alignment: .topLeading)
@@ -676,6 +710,24 @@ struct FoundPiece: View {
             try? await Task.sleep(for: .milliseconds(350 + min(index, 8) * 160))
             withAnimation(.easeInOut(duration: 0.45)) { peeled = 1 }
         }
+    }
+
+    static func widest(_ places: [Place]) -> CGFloat {
+        let shares = places.map { place -> CGFloat in
+            let first = place.answer.first ?? place.line
+            let all = place.answer.dropFirst().reduce(first) { $0.union($1) }
+            return all.width / max(first.height, 0.001)
+        }
+        return shares.max() ?? 0
+    }
+
+    /// Zeilenhöhe für alle Stücke der Runde: so groß, dass auch das längste passt. Höchstens ein Drittel kleiner, sonst machte
+    /// eine einzige sehr lange Antwort alle anderen winzig.
+    static func shared(_ line: CGFloat, widest: CGFloat, page: CGSize, room: CGFloat) -> CGFloat {
+        guard widest > 0 else { return line }
+        let ratio = page.height / max(page.width, 1)
+        let fitting = room * ratio / widest
+        return min(line, max(line * 2 / 3, fitting))
     }
 
     /// Breite der ganzen Seite und das Stück darauf (in Punkten), so groß wie der Streifen.

@@ -25,6 +25,8 @@ struct PracticeView: View {
     private var sizes: [Int] { ExamMode.availableSizes(examPool.count) }
     /// Gewählte Größe, sonst die größte, für die genug Fragen da sind.
     private var size: Int? { sizes.contains(examSize) ? examSize : sizes.last }
+    /// Schon eine Prüfung abgelegt: Dann ist die kostenlose verbraucht.
+    private var isFreeTaken: Bool { freeUsed || !exams.isEmpty }
     private var picked: [StudyCard] { filter.pick(from: cards) }
 
     var body: some View {
@@ -114,7 +116,7 @@ struct PracticeView: View {
                     }
                 }
                 if !core.purchases.hasAccess {
-                    Text(freeUsed ? T("exam.premium") : T("exam.free")).font(.footnote).foregroundStyle(Palette.muted).padding(.top, 8)
+                    Text(isFreeTaken ? T("exam.premium") : T("exam.free")).font(.footnote).foregroundStyle(Palette.muted).padding(.top, 8)
                 }
             } else {
                 Text(T("exam.tooFew", ExamMode.minimumQuestions, examPool.count)).foregroundStyle(Palette.ink).padding(.top, 6)
@@ -133,7 +135,7 @@ struct PracticeView: View {
     }
 
     private func start(_ size: Int) {
-        guard core.purchases.hasAccess || !freeUsed else {
+        guard core.purchases.hasAccess || !isFreeTaken else {
             core.isPaywallPresented = true
             return
         }

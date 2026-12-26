@@ -28,8 +28,8 @@
 "decks.count" = "%d cartões";
 "decks.count.none" = "Ainda sem cartões";
 "decks.count.one" = "%d cartão";
-"decks.due" = "%d para hoje";
-"decks.due.one" = "%d para hoje";
+"decks.due" = "%d para rever";
+"decks.due.one" = "%d para rever";
 "decks.empty" = "Ainda não há apostilas. Cada página fotografada aparece aqui.";
 "decks.next" = "%d, %@";
 "decks.nothing" = "nada hoje";

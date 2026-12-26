@@ -28,8 +28,8 @@
 "decks.count" = "%d Karten";
 "decks.count.none" = "Noch keine Karten";
 "decks.count.one" = "%d Karte";
-"decks.due" = "%d heute verdeckt";
-"decks.due.one" = "%d heute verdeckt";
+"decks.due" = "%d fällig";
+"decks.due.one" = "%d fällig";
 "decks.empty" = "Noch keine Skripte. Jede fotografierte Seite erscheint hier.";
 "decks.next" = "%d %@";
 "decks.nothing" = "heute nichts";

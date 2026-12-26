@@ -55,15 +55,21 @@ struct LearnView: View {
 
     private func running(_ card: StudyCard) -> some View {
         GeometryReader { geo in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if card.isQuestion { questionBody(card) } else { cardBody(card, height: geo.size.height) }
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if card.isQuestion {
+                            questionBody(card) { showStrip(proxy) }
+                        } else {
+                            cardBody(card, height: geo.size.height)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 12)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, 12)
+                // Neue Karte: wieder von oben lesen.
+                .id(index)
             }
-            // Neue Karte: wieder von oben lesen.
-            .id(index)
         }
         .topCover()
         .safeAreaInset(edge: .top, spacing: 0) { header }
@@ -152,12 +158,17 @@ struct LearnView: View {
 
     /// Grün ist nur die gesuchte Stelle. Was heute noch drankommt, bleibt grau verdeckt, damit es nichts verrät; Gewusstes steht offen da.
     private func marks(_ card: StudyCard, _ place: Place) -> [PageMark] {
-        let others = (card.deck?.marks(page: card.sourcePhoto) ?? []).filter { mark in
+        let look: PageMark.Look = peeled > 0 ? .peeled(peeled) : .covered(lifted: true)
+        return resting(card, place) + [PageMark(id: card.id.uuidString, rects: place.answer, look: look)]
+    }
+
+    /// Andere Stellen dieser Seite, die heute noch drankommen.
+    private func resting(_ card: StudyCard, _ place: Place) -> [PageMark] {
+        let all = card.deck?.marks(page: card.sourcePhoto) ?? []
+        let open = all.filter { mark in
             mark.look != .known && !Place(line: place.line, answer: mark.rects).overlaps(place)
         }
-        .map { PageMark(id: $0.id, rects: $0.rects, look: .resting) }
-        let look: PageMark.Look = peeled > 0 ? .peeled(peeled) : .covered(lifted: true)
-        return others + [PageMark(id: card.id.uuidString, rects: place.answer, look: look)]
+        return open.map { PageMark(id: $0.id, rects: $0.rects, look: .resting) }
     }
 
     private func reveal() {
@@ -172,7 +183,30 @@ struct LearnView: View {
 
     // MARK: Fallfrage
 
-    private func questionBody(_ card: StudyCard) -> some View {
+    private static let stripID = "strip"
+
+    /// Rollt nur so weit, dass die Skriptstelle ganz zu sehen ist; steht sie schon da, bewegt sich nichts.
+    private func showStrip(_ proxy: ScrollViewProxy) {
+        withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.3)) { proxy.scrollTo(Self.stripID) }
+    }
+
+    /// Nach der Antwort bleiben nur die eigene und die richtige stehen, wie in der Prüfungsauswertung: Der Platz gehört der Skriptstelle.
+    /// Ohne Stelle auf einem Foto bleiben alle Antworten stehen.
+    private func shownOptions(_ card: StudyCard) -> [Int] {
+        let all = Array(card.options.indices)
+        guard revealed, card.page != nil, card.place != nil else { return all }
+        return all.filter { $0 == card.correctIndex || isWrongPick($0, card) }
+    }
+
+    @ViewBuilder
+    private func strip(_ card: StudyCard, onShown: @escaping () -> Void) -> some View {
+        if let place = card.place {
+            SourceLine(card: card, peels: true, others: resting(card, place), onShown: onShown) { showSource = true }
+                .id(Self.stripID)
+        }
+    }
+
+    private func questionBody(_ card: StudyCard, onStrip: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 12) {
                 if !card.vignette.isEmpty {
@@ -181,11 +215,11 @@ struct LearnView: View {
                 Text(card.front.glued).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(card.options.indices, id: \.self) { i in option(i, card) }
+                    ForEach(shownOptions(card), id: \.self) { i in option(i, card) }
                 }
                 if revealed {
                     Text(verdict(card)).font(.title3.weight(.semibold)).foregroundStyle(solvedAtFirst(card) ? Palette.ink : Palette.redText)
-                    SourceLine(card: card, peels: true) { showSource = true }
+                    strip(card, onShown: onStrip)
                     Text(card.back.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     SourceNote(card: card, showsQuote: card.place == nil) { showSource = true }
                 }
@@ -328,6 +362,7 @@ struct LearnView: View {
     private var finished: some View {
         let spots = Spot.group(round)
         let others = round.filter { $0.place == nil || $0.page == nil }
+        let widest = FoundPiece.widest(spots.map(\.place))
         return ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 PageTitle(T(dueLeft == 0 ? "learn.done.title" : "learn.done.round")).padding(.top, 20)
@@ -336,7 +371,7 @@ struct LearnView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(spots.enumerated()), id: \.element.id) { index, spot in
                         if let page = spot.cards[0].page {
-                            foundRow(spot.cards) { FoundPiece(page: page, place: spot.place, index: index) }
+                            foundRow(spot.cards) { FoundPiece(page: page, place: spot.place, index: index, widest: widest) }
                         }
                     }
                     ForEach(others) { card in

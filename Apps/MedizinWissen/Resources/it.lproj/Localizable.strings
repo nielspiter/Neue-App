@@ -28,8 +28,8 @@
 "decks.count" = "%d flashcard";
 "decks.count.none" = "Ancora nessuna flashcard";
 "decks.count.one" = "%d flashcard";
-"decks.due" = "%d per oggi";
-"decks.due.one" = "%d per oggi";
+"decks.due" = "%d da ripassare";
+"decks.due.one" = "%d da ripassare";
 "decks.empty" = "Ancora nessun appunto. Ogni pagina fotografata compare qui.";
 "decks.next" = "%d, %@";
 "decks.nothing" = "oggi niente";

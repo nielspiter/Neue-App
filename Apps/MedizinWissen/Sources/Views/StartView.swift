@@ -144,18 +144,26 @@ struct StartView: View {
 
     // MARK: Darunter
 
-    /// Einzelne Zeilen, damit `FoldStack` keine davon am unteren Knopf anschneidet.
+    /// Einzelne Teile, damit `FoldStack` keine davon am unteren Knopf anschneidet.
     @ViewBuilder private var more: some View {
         let shownDecks = Array(decks.prefix(6))
         Group {
-            if let first = shownDecks.first {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("start.decks")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
-                    deckRow(first)
+            if typeSize.isAccessibilitySize {
+                if let first = shownDecks.first {
+                    VStack(alignment: .leading, spacing: 4) {
+                        deckTitle
+                        deckRow(first)
+                    }
+                    .padding(.top, 28)
+                }
+                ForEach(shownDecks.dropFirst()) { deck in deckRow(deck) }
+            } else if !shownDecks.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    deckTitle
+                    deckTiles(shownDecks)
                 }
                 .padding(.top, 28)
             }
-            ForEach(shownDecks.dropFirst()) { deck in deckRow(deck) }
             if let focus = Repetition.focusSubject(cards) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("start.focus")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
@@ -186,13 +194,68 @@ struct StartView: View {
         return TN("start.today", day) + ", " + TN("start.pulse.sum", sum) + "."
     }
 
+    private var deckTitle: some View {
+        Text(T("start.decks")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
+    }
+
+    private func learn(_ deck: Deck, due deckDue: [StudyCard]) {
+        session = LearnSession(cards: deckDue.isEmpty ? Repetition.session(deck.cards.shuffled(), minutes: goal) : deckDue)
+    }
+
+    private static let tileGap: CGFloat = 12
+
+    /// Kleine Seiten der eigenen Skripte, vier passen genau nebeneinander; weitere liegen rechts daneben.
+    private func deckTiles(_ shown: [Deck]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: Self.tileGap) {
+                ForEach(shown) { deck in
+                    deckTile(deck)
+                        .containerRelativeFrame(.horizontal, count: 4, span: 1, spacing: Self.tileGap)
+                }
+            }
+        }
+        .scrollClipDisabled()
+    }
+
+    private func deckTile(_ deck: Deck) -> some View {
+        let deckDue = Repetition.dueCards(deck.cards, now: now)
+        let status = DeckStatus.text(deck, due: deckDue, now: now)
+        return Button { learn(deck, due: deckDue) } label: {
+            VStack(alignment: .leading, spacing: 1) {
+                DeckPreview(deck: deck, textSize: 7)
+                    .aspectRatio(1 / PageTile.ratio, contentMode: .fit)
+                    .padding(.bottom, 7)
+                // Ein einzelnes langes Wort wird kleiner statt zerteilt.
+                Text(deck.title)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(deck.title.contains(" ") ? 2 : 1)
+                    .minimumScaleFactor(0.75)
+                Text(status)
+                    .foregroundStyle(deckDue.isEmpty ? Palette.muted : Palette.ink)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+            }
+            .font(.caption)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .disabled(deck.cards.isEmpty)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(deck.title + ", " + status)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { learn(deck, due: deckDue) }
+    }
+
+    /// Größte Schrift: Zeilen statt kleiner Bilder.
     private func deckRow(_ deck: Deck) -> some View {
         let deckDue = Repetition.dueCards(deck.cards, now: now)
-        return Button {
-            session = LearnSession(cards: deckDue.isEmpty ? Repetition.session(deck.cards.shuffled(), minutes: goal) : deckDue)
-        } label: {
+        return Button { learn(deck, due: deckDue) } label: {
             ValueRow(title: deck.title) {
-                Text(deckDue.isEmpty ? T("decks.nothing") : TN("decks.due", Spot.count(deckDue)))
+                Text(DeckStatus.text(deck, due: deckDue, now: now))
                     .foregroundStyle(deckDue.isEmpty ? Palette.muted : Palette.ink)
             }
             .contentShape(Rectangle())
@@ -226,7 +289,7 @@ struct StartView: View {
     }
 }
 
-/// Stapelt Zeilen untereinander. Würde eine kurze Zeile am unteren Rand des Bildschirms angeschnitten, beginnt sie erst darunter.
+/// Stapelt Zeilen untereinander. Würde eine Zeile (oder die Reihe der Skripte) am unteren Rand des Bildschirms angeschnitten, beginnt sie erst darunter.
 struct FoldStack: Layout {
     /// Sichtbare Höhe ohne Rollen.
     let fold: CGFloat
@@ -236,7 +299,7 @@ struct FoldStack: Layout {
         var y: CGFloat = 0
         return heights.map { height -> CGFloat in
             let isCut = y < fold && y + height > fold
-            if isCut, height <= fold * 0.25 { y = fold }
+            if isCut, height <= fold * 0.45 { y = fold }
             let top = y
             y += height
             return top
