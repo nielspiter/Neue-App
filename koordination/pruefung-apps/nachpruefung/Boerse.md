@@ -797,3 +797,146 @@ Abnahme: Alle drei Zeilen bequem lesbar; oberer und unterer Rand im Kasten gleic
 Stört: Das misslungene Foto ist weg; niemand sieht, was falsch war. Unten ein Drittel leer.
 Lösung: Sucher-Ecken wie in 4-erfassen behalten, darin das eigene Foto (200 pt hoch). Darunter 17 pt halbfett #0B1719 „Zu unscharf zum Lesen“, 15 pt #4A5A60 „Beleg flach hinlegen, näher heran.“ Knopf „Neu fotografieren“. Der rote Absatz und „Sie prüfen jede Zahl …“ entfallen.
 Abnahme: Eigenes Foto, Grund und Hauptknopf stehen untereinander; kein roter Fließtext.
+
+
+# Boerse (Belego) – Funktionsprüfung Runde 12, 27.12.
+Programmstand `89369d147` (Fotosatz `7954ba778`) gegen `5d4f308b6`. Pfade ab `Apps/Boerse/Sources/`, V = `Views/`, L = `DokumentLeser.swift`. Den Swift-Leser und die Prüfseite (`Entwurf`) habe ich aus meinem Arbeitsbaum unter Linux selbst übersetzt; nichts am iPhone bedient.
+
+**Urteil: BESTANDEN.** 0 schwer, 0 mittel, 4 klein (H1 bis H4). G1 bis G5 sind behoben, auch in den Randfällen. H1 sollte vor dem Einreichen weg: Es trifft jeden versteuerten Beleg von comdirect und Commerzbank.
+
+## Offene Punkte
+**H1, klein, aber häufig: Wer die Steuer richtig einträgt, bekommt eine falsche Warnung.**
+- Ablauf: comdirect-Verkauf ohne Steuerseite, die App fragt nach der Steuer. Der Nutzer trägt 626,14 € aus der Steuermitteilung ein. Danach steht orange da: „Mit Gebühren und Steuern ergibt das 13.249,46 €, der Beleg nennt 13.875,60 €. Bitte prüfen.“ (V`ErfassenView.swift:839-844`, V`PruefBlatt.swift:586-588`). Die 13.875,60 € sind aber vor Steuern. Das falsche „Keine Steuern“ bleibt dagegen ohne Warnung.
+- Häufig: jeder Verkauf und jede Ausschüttung beider Banken, bei denen Steuer abging oder zurückkam und die Steuerseite nicht dabei ist (sonst kommt sie als eigenes Schreiben).
+- Klein, weil der eingetragene Wert bleibt, „Speichern“ frei ist, richtig gespeichert wird und 13.249,46 € auf der Mitteilung wiederzufinden ist.
+- **Lösung:** Bei `erkannt.vorSteuern` den Abgleich ohne Steuer rechnen (Betrag minus Gebühren und Quellensteuer) und das Ergebnis nach Steuern nur nennen: „Nach Steuern: 13.249,46 €“. Test: Steuer eingetragen, `abgleich?.passt != false`.
+
+**H2, klein: „Erstattung eintragen“ lässt sich an derselben Stelle nicht zurücknehmen.** Der Tipp setzt `steuerGutgeschrieben` sofort (V`PruefBlatt.swift:281-286`). Schließt man die Tastatur und trägt danach 626,14 über „Eintragen“ ein, wird −626,14 gespeichert. Die Zeile heißt dann „Steuergutschrift“, das ist der einzige Hinweis; zurück geht es nur über den Schalter in „Weitere Angaben“. Selten. **Lösung:** Bei gesetzter Erstattung an derselben Stelle „Es wurde Steuer abgezogen“ anbieten, oder das Merkmal beim Schließen ohne Eingabe zurücksetzen.
+
+**H3, klein: Neues Wort bei Trade Republic.** Seit Mitte 2026 heißt die Gebühr „Abwicklungspauschale“ statt „Fremdkostenzuschlag“ (2 deutsche Verkäufe und ein englisch beschrifteter Kauf vom 30.06.2026 in Probe D). Das Wort fehlt in `gebuehrWoerter` (L`:1205`): Jeder Kauf fragt nach der Gebühr (1,00 € wird richtig vorgeschlagen), jeder Verkauf nach Gebühr **und** Steuer, obwohl beide lesbar dastehen (76 von 76 meiner Nachbauten). Nichts wird falsch gelesen. **Lösung:** Wort aufnehmen; außerdem die gelesene Steuer wieder einsetzen, sobald die eingetragene Gebühr die Summe aufgehen lässt (wie `holeZurueck` bei Stück und Kurs).
+
+**H4, klein, sehr selten: Zwei Lücken bei schlecht lesbaren Fotos.**
+- Liegt eine Steuerseite bei, die nicht aufgeht oder nicht passt, und sind zugleich „vor Steuern“ und der Verweis auf die Steuermitteilung unlesbar, bleibt die Steuer ohne Frage leer (L`:576`). Dafür müssen zwei Stellen gleichzeitig ausfallen. **Lösung:** `else if vorSteuern || seite != nil`.
+- „Umrechnung laut Beleg: 1 USD = 1,073 EUR“ steht verkehrt herum da, wenn Trade Republic „USD/EUR“ druckt und der Euro-Betrag daneben verlesen ist: L`:618-624` prüft den Kurs an einem Betrag, der mit ihm selbst errechnet wurde. Alle Beträge sind dann leer und gefragt. In 290 echten Belegen mit Kurs kam es nie vor. **Lösung:** nur mit Beträgen belegen, die nicht umgerechnet sind.
+
+## Messung nachgerechnet (richtig / nachgefragt / still falsch; falsche Vorschläge)
+- Mit meinem Bau genau die Zahlen des Bauers: A 111/84/0; 2, B 115/79/0; 5, C 73/89/0; 8, D 132/167/2; 12, E 127/200/1; 6, T 12/9/0; 0, U 8/12/0; 0.
+- **Die 7 strittigen sind zu Recht herausgenommen.** Einzeln angesehen: Fünfmal rechnet das Prüfprogramm eine nur angerechnete oder sofort zurückgegebene Steuer dazu, zweimal nennt es einen anderen Betrag, als gedruckt ist (56,07 € und 3,00 €). In allen sieben liest die App, was dasteht und ankam.
+- **Die drei still falschen kommen im Alltag praktisch nicht vor:** Fondskauf bei ecetra/Erste Bank von 2009 (die Gebühr steckt unbenannt im Preis, der gezahlte Betrag stimmt), Barausgleich bei onvista von 2013, acht justTRADE-Belege von 2020 als ein Text. Als PDF mit acht Seiten trennt die App letztere richtig. Bei allen dreien ist „Speichern“ bis zu 3 bis 5 Antworten gesperrt.
+- **Eigene neue Belege:** 1.420 Nachbauten (Trade Republic, Scalable, comdirect, Commerzbank, ING, DKB, Consorsbank, Flatex, Erste Bank, Raiffeisen; mit und ohne Steuer, Erstattung, Teilausführung, Mischkurs, Dollar): **0 falsche Vorschläge, 0 still falsch**, außer 76 absichtlich zerstörten Fällen aus H4. Kein Fehlalarm „mehrere Belege“.
+
+## Steuerseite, „laut Beleg“, Fragenzahl
+- **Fremde Steuerseite:** nie zugeordnet (andere Kennung, ein Cent Abweichung, zwei Seiten: 114 von 114 fragen; Ausnahme siehe H4). Die Reihenfolge der Seiten ist egal. Die Steuerseite allein ergibt keine Buchung, sondern Fragen.
+- **„Laut Beleg“:** steht nur bei gedrucktem Kurs; Ausnahme siehe H4. „Die Abrechnung nennt“ und „auf der Steuermitteilung“ ebenso nur, wenn es dasteht.
+- **Fragen bei echten deutschen Belegen ab 2022:** ING-, Consorsbank- und Scalable-Käufe und -Verkäufe meist 0, Trade-Republic-Dividenden 13 von 20 ohne Frage, comdirect und Commerzbank Dividende 2, mit Steuerseite 0 bis 1. DKB fragt bei Käufen in Fremdwährung und Anleihen 2 bis 3. Fast alles gefragt wird weiter bei fremdsprachigen Belegen. Vertretbar.
+
+## Oberfläche
+- **Fragenblöcke:** Vorschlag übernehmen, selbst eintragen, „Keine …“, anderer Tag und Bestätigen wirken im echten Entwurf richtig; Mängel nur H1 und H2. Die Fußzeile nennt Fehlendes und zu Bestätigendes vollständig. Gespeichert wird erst, wenn nichts offen ist.
+- **Unlesbares Foto:** nur im Speicher (`ErfassenView.swift:29`), weg bei neuem Foto, Handeingabe oder Schließen. In der App gibt es keinen Weg ins Netz, geschrieben wird nur die Ausfuhr-Datei. Es kostet keinen Gratis-Beleg.
+- **Marker nach dem Speichern:** Teilverkauf „85 − 10 = 75 Stück“; erste Position „5 Stück“; ganz verkauft endet er unter der Summe; letzte Position verkauft: kein Marker, leeres Depot; Ausschüttung: Zettel mit Betrag, kein Band. Der Name bleibt auch ohne Bewegung stehen, kein Inhalt hängt an ihr.
+- **Funktionen alt/neu:** Wege 5/5, Blätter 13/13, Eingaben 18/18, Teilen 1/1, Löschen 3/3, Rückfragen 6/6; Tasten 66/68, Menüs 3/4. Nichts entfallen. Datenmodell unverändert, alte Daten lesbar. Erstattete Steuer zählt bei Ausschüttungen jetzt richtig im Netto.
+
+## Tests und Lauf
+- Lauf 51995619615 selbst gelesen: grün, **210 Tests, 0 Fehler** (vorher 195, keiner entfallen, 15 neu). `Apps/Boerse` (`75c655b80`) und `Packages` (`c7631cc2e`) gleich dem Programmstand. Kern-Tests übersprungen (Kern unverändert). Die zwei geänderten alten Erwartungen sind strenger, der umgeschriebene Band-Test passt zur neuen Lage. `check_strings.py`: Übersetzungen OK.
+- **Nur am iPhone prüfbar:** Kamera, echte Fotos (alle Muster sind PDF-Texte), Bewegungen, VoiceOver, Kauf.
+
+## Design Runde 12 (Mittel 9/9/9/8/8)
+
+### Prüfer 1
+Gesehen: Blatt + 36 Einzelbilder (hell, dunkel, 320 pt, größte Schrift, FR). Dateinamen ohne Vorsatz „Boerse-“.
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- Leicht 9: weiß, feine Linien, eine große Zahl, ein Hauptknopf (3c-depotwert, 4-erfassen).
+- Menschlich 9: das Textmarker-Band erklärt, statt zu schmücken; kaum Kästen, keine Symbolkreise.
+- Eigenständig 9: Band vom Beleg zur Zahl und Papierstapel hat keine andere App auf den Vergleichsblättern.
+- Klarheit 8: 4c-pruefen-nachfrage zeigt zwei Lücken mit fünf Aktionen zugleich; das Band führt zu „fehlt“, obwohl ein Datum gelesen wurde.
+- Handwerk 8: 10-pruefen-groesste-schrift schneidet „übernehmen“ im Knopf ab; 5-ausschuettungen-ohne-plus lässt „netto erhalten“ ohne Zahl stehen; Zahlenspalte springt zwischen 4b-pruefen und 4c-pruefen-gebuehr-offen.
+
+#### Aufgaben nach Wirkung
+**Boerse-D1 · 4c-pruefen-nachfrage, 12-320-pruefen-nachfrage, 9-fr-pruefen-nachfrage** – Zwei Rückfragen offen, fünf Aktionen, „fehlt“ widerspricht „Gelesen: 20.11.2026“.
+Lösung: immer nur EINE Rückfrage öffnen. Zeile „Handelstag“ rechts „prüfen“ (#A3195B, 16 pt) statt „fehlt“; darunter 15 pt #0F1A1C: „Auf dem Beleg steht nur die Valuta: 20.11.2026.“ Ein Umrissknopf 48 pt „Anderes Datum wählen“, darunter Textknopf „20.11.2026 übernehmen“ (Trefffläche 44 pt). „Gebühren“ bleibt eine Zeile mit „fehlt“ und öffnet sich erst nach der ersten Antwort; das Band wandert mit.
+Abnahme: ein einziger Umrissknopf im Bild, kein „fehlt“ neben einem gelesenen Wert, bei 320 pt alle Aktionen der offenen Frage über „Speichern“ sichtbar.
+
+**Boerse-D2 · 4b-pruefen, 4b-pruefen-dunkel, 4c-pruefen-zwei-summen (Markenzeichen)** – Die Rechnung endet beim Kurswert; der Betrag, den man vom Konto kennt (632,00 €), fehlt. Der stärkste Beweis „alles richtig gelesen“ bleibt ungenutzt.
+Lösung: das Band wird zur Rechenprobe. Statt der einen Formelzeile zwei Zeilen 17 pt, rechtsbündig auf der Zahlenspalte: „5 × 126,10 € = 630,50 €“, „+ 1,50 € Gebühren“. Darunter 28 pt dünn „632,00 €“, Marker #CFE7F1 (dunkel #1B4B55), links „Wie auf dem Beleg“ 15 pt mit Haken #00596B. Beim Öffnen zieht das Band einmal in 0,6 s vom „Ausmachenden Betrag“ im Belegausschnitt dorthin; danach springt es wie bisher zur angetippten Zeile. Bei Abweichung kein Marker, sondern „1,00 € Unterschied zum Beleg“ in #A3195B. Bei „Bewegung reduzieren“ steht das Band sofort.
+Abnahme: Endbetrag steht groß unter der Liste, Band verbindet ihn mit derselben Zahl auf dem Beleg.
+
+**Boerse-D3 · 10-pruefen-groesste-schrift, 10-pruefen-sicher-groesste-schrift** – Knopf „126,10 € übernehmen“ wird vom Ausblenden über „Speichern“ zerschnitten, ebenso die Zeile „Kurswert“; das Band endet im Nichts.
+Lösung: ab Bedienungshilfen-Größen scrollt die Fußleiste (Hinweis + „Speichern“) als letztes Element mit statt festzustehen; nur eine Rückfrage offen (D1), Knopftext „Übernehmen“, der Wert steht darüber in der Rechenzeile „630,50 € ÷ 5 = 126,10 €“.
+Abnahme: kein Knopftext halb ausgeblendet, jeder Knopf einzeilig.
+
+**Boerse-D4 · 5-ausschuettungen-ohne-plus** – Beim Rollen wandert „479,95 €“ klein in die Kopfzeile, „netto erhalten · 7 Gutschriften“ bleibt verwaist zurück.
+Lösung: große Zahl und Unterzeile als ein Block wegrollen; „479,95 €“ (15 pt, #44565B) erscheint erst in der Kopfzeile, wenn auch die Unterzeile verschwunden ist.
+Abnahme: in keinem Rollzustand steht „netto erhalten“ ohne Zahl direkt darüber.
+
+**Boerse-D5 · 4b-pruefen gegen 4c-pruefen-gebuehr-offen** – Mit Band endet die Zahlenspalte rund 33 pt weiter links als ohne; Belegrahmen und „Verwerfen“ springen mit und fluchten nicht mit dem Knopf „Speichern“.
+Lösung: eine feste Aufteilung für beide Zustände: Belegrahmen und Zahlenspalte immer wie in 4b-pruefen, rechts 33 pt Bahn für das Band freihalten; „Verwerfen“ bündig zum rechten Rand von „Speichern“.
+Abnahme: beide Bilder übereinandergelegt, Zahlen stehen auf derselben rechten Kante.
+
+### Prüfer 2
+Geprüft: Blatt, 55 Einzelbilder (320er-iPhone, dunkel, größte Schrift, FR/PL), Vergleich start-1/start-2. Die grauen Seitenstreifen der 320er-Bilder sind als Testrahmen gewertet, nicht als Mangel.
+
+| Note | Wert | Begründung |
+|---|---|---|
+| leicht/modern | 9 | Weiß, feine Linien, eine Farbe, ein Hauptknopf; Einstellungen als ruhige Liste statt Kartenstapel. |
+| menschlich statt KI | 9 | Echte Belegzeilen, sichtbare Rechnung „5 × 126,10 €“, knappe Sätze, keine Symbolkästchen. |
+| eigenständig | 9 | Das Textmarker-Band vom Beleg zur Zahl hat keine andere App auf den Vergleichsblättern und es erklärt etwas. |
+| Klarheit | 9 | „Stimmt das so?“ mit Quelle, fehlendem Wert und Vorschlag ist sofort verständlich. |
+| Handwerk | 8 | Größte Schrift: Band und Zeile „Kurswert“ laufen halb verblasst in den Speichern-Knopf (10-pruefen-sicher-groesste-schrift). Nach dem Speichern klebt das Band fast am Bildschirmrand und übermalt die Kartenrahmen (3-depot-nach-speichern). |
+
+#### Aufgaben nach Wirkung
+**Boerse-D1 · 10-pruefen-sicher-groesste-schrift, 10-pruefen-groesste-schrift**
+Stört: Das Band endet in einer zerschnittenen Zeile „Kurswert 630,50 €“, auch „126,10 € übernehmen“ ist halb weg. Die markierte Zahl ist nicht lesbar, während „Speichern“ schon aktiv ist.
+Lösung: Nur bei Bedienungshilfen-Schriftgrößen die markierte Zeile als erste direkt 16 pt unter den Belegausschnitt setzen, danach Wertpapier, Handelstag, Stück, Kurs, Gebühren. Unterzeile „Kauf · Zahl antippen …“ auf „Kauf“ kürzen. Verblassung über der Fußleiste entfernen, dafür Trennlinie 1 pt #DCE5E9 (dunkel #2A3238) wie auf der Bezahlseite.
+Abnahme: Beleg, Band und „Kurswert 630,50 €“ vollständig ohne Rollen sichtbar; kein halb verblasster Text.
+
+**Boerse-D2 · 3-depot-nach-speichern, -dunkel, 12-320-, 10-depot-nach-speichern-groesste-schrift**
+Stört: Das Band ragt über die Karten hinaus bis rund 4 pt an den Bildschirmrand, die Kartenrahmen schneiden sichtbar durch die Farbe. Auf 1-begruessung und 4b-pruefen endet es sauber am Seitenrand.
+Lösung: Aufbau wie 2-startplan: beide Karten rechts um 33 pt schmaler (320er und größte Schrift 20 pt), Band außen genau am rechten Seitenrand (20 pt), Bandbreite 14 pt. Rahmenlinie an den beiden Durchtrittsstellen aussparen. Beim Verschwinden des Bandes wachsen die Karten in 0,25 s auf volle Breite.
+Abnahme: 20 pt Weiß rechts vom Band, keine Linie im Band, Betrag und Pfeil nicht umbrochen.
+
+**Boerse-D3 · 4-erfassen-liest(-dunkel), 12-320-erfassen-liest – Markenzeichen**
+Stört: Der wichtigste Moment der App ist ein kleiner Beleg, ein Wartesatz und darunter fast die halbe Seite leer.
+Lösung: Das Textmarker-Band beim Lesen arbeiten lassen. Unter dem Beleg vier Zeilen (Handelstag, Stück, Kurs, Kurswert, je 44 pt, Text 17 pt). Sobald eine Zeile wirklich erkannt ist, springt der Marker (#CFE7F1, dunkel #1B4B57) auf dem Beleg dorthin, das Band läuft rechts herunter und der Wert erscheint; je 0,35 s, leichte Vibration. Offene Zeilen: Strich 48 × 2 pt #DCE5E9. Der Datenschutz-Absatz entfällt hier, er steht schon auf 4-erfassen. Bei „Bewegung reduzieren“ nur einblenden.
+Abnahme: Bild mitten im Lesen zeigt zwei gefüllte und zwei offene Zeilen, genau ein Band, keine Textwüste.
+
+**Boerse-D4 · 10-begruessung-, 10-pruefen-, 10-startplan-groesste-schrift, bezahlseite-groesste-schrift**
+Stört: Der feste Hauptknopf und die Hinweise darüber bleiben klein (rund 18 und 15 pt), während „Noch einmal fotografieren“ mitwächst. Gerade die Pflichtinfo zum Speichern oder Preis ist am kleinsten.
+Lösung: Knopftext bis 26 pt mitwachsen lassen, höchstens zwei Zeilen, Knopf mindestens 64 pt hoch; Hinweise und Abbuchungstext auf 20 pt. Auf der Bezahlseite „Wiederherstellen · Bedingungen · Datenschutz“ ans Ende des rollenden Inhalts, damit die Fußleiste nicht wächst.
+Abnahme: Knopf und Hinweis sichtbar größer als bei Normalschrift, nichts abgeschnitten.
+
+### Prüfer 3
+Geprüft: 44 Einzelbilder in Nutzerreihenfolge (hell, dunkel, 320, kleines iPhone, größte Schrift, EN/FR/PL), danach das Blatt. Maße in pt, Bildbreite etwa 414.
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- Leicht 9: weißer Grund, ein Hauptknopf, feine Linien, große ruhige Zahl (`3-depot`, `8-bezahlseite`).
+- Menschlich 9: Belegzeile, Rechnung und Erklärung hängen sichtbar zusammen; keine Schmucksymbole.
+- Eigenständig 9: Der Textmarker vom Beleg zum Ergebnis (`1-begruessung`, `4b-pruefen`, `3e-position`) gehört keiner anderen App des Hauses.
+- Klarheit 8: `4c-pruefen-nachfrage` meldet „fehlt“, obwohl das Datum gelesen wurde, und bietet fünf Aktionen vor dem gesperrten Speichern. `5-ausschuettungen` sagt oben „netto erhalten“, unten steht dieselbe Zahl „Vor Steuern“.
+- Handwerk 8: In `3-depot-nach-speichern` läuft der Marker über den Kartenrand bis 4 pt an die Bildschirmkante. In `4c-pruefen-gebuehr-offen-dunkel` blendet ein reinweißer Beleg. In `10-pruefen-groesste-schrift` ist der Vorschlagsknopf halb verdeckt.
+
+#### Aufgaben nach Wirkung
+- **Boerse-D1 · `4c-pruefen-nachfrage`, `11-…`, `12-320-…`, `9-fr-…`: Rückfrage vereinfachen.** Stört: „fehlt“ widerspricht „Gelesen: 20.11.2026“; der gelesene Wert ist nur ein kleiner Link; zwei Rückfragen stehen gleichzeitig offen.
+Lösung: Immer nur eine Rückfrage öffnen, die nächste erst nach der Antwort. Rechts statt „fehlt“ den Wert „20.11.2026?“ in #A3004F, 17 pt. Darunter eine Zeile, 15 pt, #44545A: „Auf dem Beleg steht Valuta. Ist das auch der Handelstag?“ Dann nebeneinander zwei Umrissknöpfe, je 48 pt hoch, Abstand 12: „Ja, übernehmen“ und „Anderes Datum“; ab großer Schrift untereinander. Der Link „20.11.2026 übernehmen“ entfällt. Gebühren stehen bis dahin als normale Zeile mit „offen“. Über Speichern: „Noch 2 Angaben prüfen“.
+Abnahme: Eine offene Frage, genau zwei Antworten, kein „fehlt“ neben einem gelesenen Wert; auf 320 ist beides ohne Rollen vollständig sichtbar.
+- **Boerse-D2 · `5-ausschuettungen`: Markenzeichen in die Erträge bringen (außergewöhnlich).** Stört: Hier fehlt der Marker ganz; woraus die 365 € im Juli bestehen, muss man selbst zusammensuchen.
+Lösung: Diagramm und Liste enden rechts bei x = 360. Der gewählte Monat (Start: stärkster) bekommt den Marker #CFE7F1 (dunkel #1A4A52): ab „365 €“ über dem Balken waagerecht nach rechts, 14 pt breit bei x = 379–393 nach unten, Ecken 12 pt, dann als eine Fläche hinter den drei Juli-Zeilen (28.7., 24.7., 16.7.). Tippen auf einen anderen Balken zieht den Marker in 0,35 s um; bei „Bewegung reduzieren“ ohne Bewegung. Größte Schrift: nur Balkenwert und Zeilen markieren, keine Verbindung.
+Abnahme: Ein durchgehender Marker verbindet „365 €“ mit genau 80,00 + 54,40 + 231,00 €; er berührt keinen anderen Balken und keinen Text.
+- **Boerse-D3 · `3-depot-nach-speichern`, `3a-ein-beleg-nach-speichern`, `12-320-depot-nach-speichern`: Marker sauber führen.** Stört: Er schneidet beide Kartenränder und klebt fast an der Bildschirmkante, anders als in `2-startplan`.
+Lösung: Solange die Verbindung sichtbar ist, beide Karten rechts bei x = 360 enden lassen, Steg 14 pt breit bei x = 379–393 wie im Startplan. Beim Ausblenden Karten in 0,3 s auf volle Breite. Auf 320 Steg 10 pt und 16 pt Randabstand.
+Abnahme: Rechts vom Marker mindestens 16 pt frei; der Steg liegt vollständig außerhalb der Karten.
+- **Boerse-D4 · `5-ausschuettungen`, `5-ausschuettungen-unten`: Netto und vor Steuern trennen.** Stört: 479,95 € heißt erst „netto erhalten“, dann „Vor Steuern“.
+Lösung: Kopfzeile bei Abzug 0: „erhalten · 7 Gutschriften · keine Steuer abgezogen“. Kennzahl umbenennen in „Letzte 12 Monate, vor Steuern“; Fußnote kürzen auf „Berechnet aus Ihren Gutschriften. Keine Empfehlung.“ Bei Abzug > 0 oben „netto erhalten“ behalten.
+Abnahme: Neben jeder Summe steht, ob sie vor oder nach Steuern gilt; die Fußnote ist höchstens zwei Zeilen lang.
+- **Boerse-D5 · `4c-pruefen-gebuehr-offen-dunkel`: Beleg im Dunkeln abdunkeln.** Stört: Die weiße Fläche ist das Hellste im Bild und überstrahlt die eigentliche Frage.
+Lösung: Belegausschnitt dunkel als Fläche #1A1F26, Rand #3A4650 1 pt, Schrift #E6ECEF. Das helle Original bleibt hinter Antippen in `4b-ganzer-beleg`.
+Abnahme: Kein reines Weiß als Fläche; „Gebühren“ und der Vorschlagsknopf fallen zuerst auf.
+- **Boerse-D6 · `10-pruefen-groesste-schrift`: Vorschlagsknopf freistellen.** Stört: „126,10 € übernehmen“ verschwindet halb unter dem festen Fuß.
+Lösung: Ab größter Schrift Fuß und Speichern mitrollen lassen, solange Angaben fehlen; Kopfhinweis auf „Zahl antippen zum Ändern“ kürzen. Fest wird der Knopf erst, wenn alles geklärt ist.
+Abnahme: Beim Öffnen sind Frage und Antwortknopf der ersten Rückfrage ganz lesbar; kein Knopftext liegt im Ausblendbereich.
