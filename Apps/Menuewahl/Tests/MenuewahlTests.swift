@@ -522,6 +522,15 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertEqual(fish.shortReason, T("fit.great"))
     }
 
+    func testPraiseNamesFitAndProperties() {
+        var fish = dish("Fisch")
+        fish.fitScore = 91
+        fish.protein = "medium"
+        fish.kcalLow = 300
+        fish.kcalHigh = 400
+        XCTAssertEqual(fish.praise, T("fit.great") + ": " + T("heaviness.light").lowercasedFirst + ", " + T("protein.medium").lowercasedFirst)
+    }
+
     func testPlateNamesOnlyWhatTheDishNameSays() {
         XCTAssertEqual(dish("Gegrillter Wolfsbarsch mit Gemüse").lesbareZutaten, ["Gegrillter Wolfsbarsch", "Gemüse"])
         XCTAssertEqual(dish("Gemüsesuppe").lesbareZutaten, ["Gemüsesuppe"])

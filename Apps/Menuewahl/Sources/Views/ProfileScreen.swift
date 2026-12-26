@@ -29,6 +29,7 @@ struct ProfileScreen: View {
                         .padding(24)
                 }
             }
+            .weicheUnterkante()
             .seitengrund()
             .toolbar(.hidden, for: .navigationBar)
             .onAppear { profile = DinerProfile(answers: OnboardingStore.load()) }
@@ -52,11 +53,12 @@ struct ProfileScreen: View {
         .multilineTextAlignment(.center)
         .foregroundStyle(Farbe.schwarz)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(22)
-        .frame(maxWidth: .infinity, minHeight: 172)
+        .padding(.horizontal, 22)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, minHeight: Tischmass.hoehe - 40)
         .tischkarte()
         .padding(.horizontal, schriftgrad.isAccessibilitySize ? 20 : 44)
-        .padding(.vertical, 36)
+        .padding(.vertical, 20)
         .background { Tischtuch() }
         .clipped()
         .accessibilityElement(children: .combine)

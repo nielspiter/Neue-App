@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bilanz: die letzten fünf gewählten Gerichte auf dem gedeckten Tisch, darunter dieselben als Zeilen; ein Haken heißt „passte gut“.
+/// Bilanz: die letzten fünf gewählten Gerichte auf dem gedeckten Tisch, ein Tipp öffnet den Besuch; ein Haken heißt „passte gut“.
 struct RecordView: View {
     @Environment(BadgeStore.self) private var badges
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
@@ -26,10 +26,6 @@ struct RecordView: View {
                         if recent.isEmpty {
                             Text(T("record.fit.empty")).font(.body).foregroundStyle(Farbe.tinte).padding(.bottom, 16)
                             Button(T("scan.button"), action: onScan).buttonStyle(.primary).padding(.bottom, 16)
-                        } else {
-                            ForEach(recent) { line($0) }
-                                .padding(.vertical, 9)
-                            Spacer().frame(height: 14)
                         }
                         NavigationLink { PathView(onScan: onScan) } label: {
                             Zeile(titel: T("path.good"), wert: T("record.of", min(good, 10), 10))
@@ -49,6 +45,7 @@ struct RecordView: View {
                     .padding(.vertical, 18)
                 }
             }
+            .weicheUnterkante()
             .seitengrund()
             .toolbar(.hidden, for: .navigationBar)
             .onAppear { profile = DinerProfile(answers: OnboardingStore.load()) }
@@ -57,43 +54,51 @@ struct RecordView: View {
 
     private func hatBilder(_ recent: [Visit]) -> Bool { recent.contains { $0.beispielbild(profile) != nil } }
 
-    /// Fünf Teller, wie in der Liste darunter das Neueste zuerst; noch freie Plätze sind leer gedeckt.
+    /// Fünf Teller in zwei Reihen, das Neueste zuerst; noch freie Plätze sind leer gedeckt.
     private func plates(_ recent: [Visit]) -> some View {
-        GeometryReader { geo in
-            let seite = max(min(64, (geo.size.width - 48) / 5 - 4), 1)
-            ZStack {
-                Tischtuch()
-                HStack(spacing: 0) {
-                    ForEach(0..<5, id: \.self) { index in
-                        if index > 0 { Spacer(minLength: 0) }
-                        plate(index < recent.count ? recent[index] : nil, durchmesser: seite)
-                    }
-                }
-                .padding(.horizontal, 24)
+        ZStack {
+            Tischtuch()
+            VStack(spacing: 10) {
+                plateRow(recent, 0..<3)
+                plateRow(recent, 3..<5)
             }
         }
-        .frame(height: 172)
-        .accessibilityHidden(true)
+        .frame(height: Tischmass.hoehe)
+        .clipped()
     }
 
-    @ViewBuilder private func plate(_ visit: Visit?, durchmesser: CGFloat) -> some View {
-        if let visit {
-            Speiseteller(bild: visit.beispielbild(profile), durchmesser: durchmesser)
-                .overlay(alignment: .topTrailing) {
-                    if visit.chosenFit >= MenuInsights.goodFit {
-                        Tellerhaken(groesse: 22).offset(x: 3, y: -3)
-                    }
+    private func plateRow(_ recent: [Visit], _ plaetze: Range<Int>) -> some View {
+        HStack(spacing: 28) {
+            ForEach(plaetze, id: \.self) { index in
+                if index < recent.count {
+                    plate(recent[index])
+                } else {
+                    Teller(durchmesser: Self.tellerbreite) { EmptyView() }.accessibilityHidden(true)
                 }
-        } else {
-            Teller(durchmesser: durchmesser) { EmptyView() }
+            }
         }
     }
 
-    private func line(_ visit: Visit) -> some View {
-        Speisezeile(name: visit.plateName, zusatz: Self.shortDay(visit.date), wert: MenuInsights.fitWord(visit.chosenFit).lowercasedFirst,
-                    leise: visit.chosenFit < MenuInsights.goodFit)
-            // In der allergrößten Schrift bräche ein langer Name mitten im Wort.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+    private static let tellerbreite: CGFloat = 83
+
+    /// Ohne Beispielbild steht der Name des Gerichts auf dem Teller.
+    private func plate(_ visit: Visit) -> some View {
+        let passt = visit.chosenFit >= MenuInsights.goodFit
+        return NavigationLink { VisitDetailView(visit: visit) } label: {
+            Speiseteller(bild: visit.beispielbild(profile), durchmesser: Self.tellerbreite, worte: [visit.plateName], schriftanteil: 0.15)
+                .overlay(alignment: .topTrailing) {
+                    if passt { Tellerhaken(groesse: 24).offset(x: 2, y: -2) }
+                }
+                .contentShape(Circle())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Self.plateLabel(visit))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private static func plateLabel(_ visit: Visit) -> String {
+        let passung = MenuInsights.fitWord(visit.chosenFit).lowercasedFirst
+        return [visit.plateName, shortDay(visit.date), passung].joined(separator: ", ")
     }
 
     private static func shortDay(_ date: Date) -> String {

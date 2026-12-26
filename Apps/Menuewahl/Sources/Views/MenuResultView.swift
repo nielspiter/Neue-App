@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Ergebnis: das beste Gericht auf einem großen Teller, die übrigen Vorschläge als kurze Zeilen darunter.
 /// Tippt man eine an, kommt sie auf den Teller. Ein Knopf zeigt den Satz: Er merkt die Wahl und öffnet die Bestellkarte.
-/// „Lieber nicht“, das Foto und die ganze Karte liegen eine Seite tiefer.
+/// Begründung und Bestell-Tipps, „Lieber nicht“, das Foto und die ganze Karte liegen eine Seite tiefer.
 struct MenuResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var wenigBewegung
@@ -33,7 +33,6 @@ struct MenuResultView: View {
     @State private var restaurantName = ""
     @State private var appeared = false
     @State private var straightPhoto: UIImage?
-    @State private var showsMore = false
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
 
     private var photo: UIImage { straightPhoto ?? image }
@@ -75,7 +74,7 @@ struct MenuResultView: View {
                 header
                 if let selected {
                     table(selected)
-                    reason(selected)
+                    underPlate(selected)
                 }
                 rows
                 notes
@@ -102,12 +101,7 @@ struct MenuResultView: View {
             if let selected {
                 Group {
                     printedLine(selected)
-                    // Allergien stehen über allen Gerichten, im selben Satz wie das Lob, und noch einmal über dem Knopf.
-                    if profile.allergies.isEmpty {
-                        Text(MenuInsights.fitWord(selected.fitScore)).font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
-                    } else {
-                        Warnzeile(text: selected.verdict(asking: profile.allergies))
-                    }
+                    praise(selected)
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
@@ -115,6 +109,18 @@ struct MenuResultView: View {
         .padding(.horizontal, rand)
         .padding(.top, 8)
         .padding(.bottom, 14)
+    }
+
+    /// Lob und Eigenschaften in einer Zeile. Die Allergiewarnung steht fest über dem Knopf (`orderBar`);
+    /// VoiceOver liest sie schon hier, weil es den Knopf erst zuletzt erreicht.
+    private func praise(_ dish: TopDish) -> some View {
+        let allergien = profile.allergies
+        let gelesen = allergien.isEmpty ? dish.praise : dish.verdict(asking: allergien) + ". " + dish.traits
+        return Text(dish.praise)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Farbe.tinte)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(gelesen)
     }
 
     /// Direkt unter dem Titel: der Name, wie er auf der Karte steht, und der Preis.
@@ -141,10 +147,10 @@ struct MenuResultView: View {
 
     /// Der Teller mit einem Beispielbild zur Art des Gerichts; ohne passendes Bild mit den Zutaten aus dem Namen.
     private func table(_ dish: TopDish) -> some View {
-        let durchmesser: CGFloat = isLarge ? 200 : 188
+        let durchmesser: CGFloat = 232
         let bild = dish.beispielbild(profile)
         return Tischtuch()
-            .frame(height: durchmesser + (isLarge ? 28 : 16))
+            .frame(height: durchmesser + 20)
             .overlay {
                 ZStack {
                     Besteck(durchmesser: durchmesser)
@@ -153,39 +159,26 @@ struct MenuResultView: View {
                 .offset(y: appeared || wenigBewegung ? 0 : 24)
                 .opacity(appeared ? 1 : 0)
             }
-            .overlay(alignment: .bottom) { if bild != nil { Bildschild().padding(.bottom, 8) } }
             .clipped()
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(bild.map { T("bild.a11y", $0.zutaten) } ?? dish.lesbareZutaten.joined(separator: ", "))
     }
 
-    /// Die Eigenschaften in einer Zeile, der Rest einen Tipp tiefer. Was oft drin ist, aber nicht auf der Karte steht, bleibt sichtbar.
-    private func reason(_ dish: TopDish) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Button { withAnimation(.easeInOut(duration: 0.2)) { showsMore.toggle() } } label: {
-                traitsLine(dish)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .contentShape(Rectangle())
+    /// Unter dem Tuch: Das Schild steht neben dem Essen, nie darauf. Was oft drin ist, aber nicht auf der Karte steht, bleibt sichtbar.
+    private func underPlate(_ dish: TopDish) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if dish.beispielbild(profile) != nil {
+                Text(T("bild.schild")).font(.footnote).foregroundStyle(Farbe.neben)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .accessibilityHidden(true)
             }
-            .buttonStyle(.plain)
-            .accessibilityHint(T(showsMore ? "dish.less" : "dish.more"))
-            if showsMore { GerichtDetails(dish: dish, tippsAb: 1) }
             if !dish.watchOut.isEmpty {
-                Warnzeile(text: T("dish.watch", dish.watchOut.joined(separator: ", "))).padding(.bottom, 12)
+                Warnzeile(text: T("dish.watch", dish.watchOut.joined(separator: ", ")))
             }
         }
         .padding(.horizontal, rand)
-        .padding(.top, 4)
-    }
-
-    private func traitsLine(_ dish: TopDish) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(dish.traits).font(.body).foregroundStyle(Farbe.neben)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            Pfeil(symbol: showsMore ? "chevron.up" : "chevron.down")
-        }
+        .padding(.top, 8)
+        .padding(.bottom, 12)
     }
 
     /// Nur Alternativen haben ein Bild: Dann steht der Hinweis bei ihnen, sonst trägt ihn der große Teller.
@@ -209,7 +202,6 @@ struct MenuResultView: View {
             }
             Haarlinie()
             Button { path.append(.alleGerichte) } label: { Zeile(titel: T("result.all", max(analysis.dishesRead.count, analysis.top.count))) }
-            // Kein Strich davor: Er läge direkt über dem der Knopfleiste. Der Abstand trennt genug.
             Spacer().frame(height: 24)
             Button {
                 nameDraft = restaurantName
@@ -228,7 +220,6 @@ struct MenuResultView: View {
             Haptics.tick()
             withAnimation(.easeInOut(duration: 0.25)) {
                 selectedRank = dish.rank
-                showsMore = false
             }
         } label: {
             HStack(spacing: 12) {
@@ -276,10 +267,11 @@ struct MenuResultView: View {
             orderButton
         }
         .padding(.horizontal, rand)
-        .padding(.vertical, 12)
+        .padding(.top, 8)
+        .padding(.bottom, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Farbe.grund.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Haarlinie() }
+        .weicheOberkante()
     }
 
     private var orderButton: some View {

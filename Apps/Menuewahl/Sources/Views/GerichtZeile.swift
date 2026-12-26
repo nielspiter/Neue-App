@@ -132,6 +132,32 @@ struct GerichteListe: View {
     }
 }
 
+/// Ein Vorschlag unter „Alle Gerichte“: Name von der Karte mit Preis, der eigene Name, und auf Tipp Begründung, Bestell-Tipps und Kalorien.
+private struct Vorschlag: View {
+    let dish: TopDish
+    let currency: String
+
+    @State private var showsMore = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Speisezeile(name: dish.printedName, wert: MenuInsights.priceText(dish.price, currency: currency), gewicht: .semibold)
+            if dish.showsOriginal { Text(dish.dish).foregroundStyle(Farbe.neben) }
+            Button { withAnimation(.easeInOut(duration: 0.2)) { showsMore.toggle() } } label: {
+                HStack(spacing: 6) {
+                    Text(T(showsMore ? "dish.less" : "dish.more"))
+                    Pfeil(symbol: showsMore ? "chevron.up" : "chevron.down")
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T(showsMore ? "dish.less" : "dish.more") + ", " + dish.printedName)
+            if showsMore { GerichtDetails(dish: dish, tippsAb: 1) }
+        }
+    }
+}
+
 /// Alle gelesenen Gerichte nach Passung, „Lieber nicht“ mit Grund und das Foto. So sieht man, ob richtig gelesen wurde.
 struct AllDishesView: View {
     let analysis: MenuAnalysis
@@ -148,20 +174,24 @@ struct AllDishesView: View {
                 // „Lieber nicht“ steht unten mit Grund, also hier nicht noch einmal.
                 let avoided = Set(analysis.avoid.map { $0.dish.lowercased() })
                 let groups = analysis.groupedDishes().compactMap { entry -> DishGroup? in
-                    let names = entry.names.filter { !avoided.contains($0.lowercased()) || entry.group == .top }
+                    // Die Vorschläge stehen schon ganz oben.
+                    guard entry.group != .top else { return nil }
+                    let names = entry.names.filter { !avoided.contains($0.lowercased()) }
                     return names.isEmpty ? nil : DishGroup(group: entry.group, names: names)
                 }
+                if !analysis.top.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(DishFit.Group.top.title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                        ForEach(analysis.top) { Vorschlag(dish: $0, currency: analysis.currency) }
+                    }
+                }
                 if analysis.dishFits.isEmpty {
-                    lines(analysis.dishesRead)
+                    lines(uebrige)
                 } else {
                     ForEach(groups) { entry in
                         VStack(alignment: .leading, spacing: 8) {
                             Text(entry.group.title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                            if entry.group == .top {
-                                vorschlaege(entry.names)
-                            } else {
-                                lines(entry.names, leise: entry.group == .clash || entry.group == .poor)
-                            }
+                            lines(entry.names, leise: entry.group == .clash || entry.group == .poor)
                         }
                     }
                 }
@@ -206,25 +236,10 @@ struct AllDishesView: View {
         .toolbar(.visible, for: .navigationBar)
     }
 
-    /// Die Vorschläge: Name von der Karte mit Preis, darunter der Name in der eigenen Sprache.
-    private func vorschlaege(_ names: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ForEach(names, id: \.self) { name in
-                if let dish = vorschlag(name) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Speisezeile(name: dish.printedName, wert: MenuInsights.priceText(dish.price, currency: analysis.currency), gewicht: .semibold)
-                        if dish.showsOriginal { Text(dish.dish).foregroundStyle(Farbe.neben) }
-                    }
-                    .accessibilityElement(children: .combine)
-                } else {
-                    Text(name)
-                }
-            }
-        }
-    }
-
-    private func vorschlag(_ name: String) -> TopDish? {
-        analysis.top.first { $0.dish.caseInsensitiveCompare(name) == .orderedSame || $0.originalName.caseInsensitiveCompare(name) == .orderedSame }
+    /// Gelesene Gerichte ohne die Vorschläge, wenn der Dienst keine Passung je Gericht nennt.
+    private var uebrige: [String] {
+        let namen = analysis.top.flatMap { [$0.dish.lowercased(), $0.originalName.lowercased()] }
+        return analysis.dishesRead.filter { !namen.contains($0.lowercased()) }
     }
 
     private func lines(_ names: [String], leise: Bool = false) -> some View {

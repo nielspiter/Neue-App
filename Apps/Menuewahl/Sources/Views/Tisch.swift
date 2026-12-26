@@ -8,6 +8,8 @@ enum Farbe {
     static let aufTinte = dynamisch(0xFFFFFF, 0x0B0B0F)
     static let neben = dynamisch(0x626875, 0xA3A8B4)
     static let linie = dynamisch(0xE6E8EC, 0x2A2B32)
+    /// Grundton des Tischtuchs ohne Linien.
+    static let tuch = dynamisch(0xF4F5F8, 0x1F2026)
     static let ring = dynamisch(0x8A909C, 0x7C818D)
     static let flaeche = dynamisch(0xF4F5F8, 0x1D1E24)
     /// Eingeschalteter Schalter: Der weiße Knopf darauf muss auch im Dunkeln zu sehen sein.
@@ -54,6 +56,24 @@ extension View {
     }
 
     func seitengrund() -> some View { background(Farbe.grund.ignoresSafeArea()) }
+
+    /// Text läuft weich unter eine feste Leiste, statt mitten im Buchstaben zu enden.
+    func weicheOberkante() -> some View {
+        overlay(alignment: .top) {
+            LinearGradient(colors: [Farbe.grund.opacity(0), Farbe.grund], startPoint: .top, endPoint: .bottom)
+                .frame(height: 24)
+                .offset(y: -24)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// Dasselbe über der Menüleiste: Der Text ist schon vor dem Balken des aktiven Reiters ausgeblendet.
+    func weicheUnterkante() -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            Farbe.grund.frame(height: 6).weicheOberkante().accessibilityHidden(true)
+        }
+    }
 }
 
 /// Fotos und Texturen der Tischszene (`Resources/Samples`), einmal geladen.
@@ -116,6 +136,9 @@ struct Tischtuch: View {
         return ergebnis
     }
 }
+
+/// Der gedeckte Tisch ist auf Restaurants, Bilanz und Ich gleich hoch.
+enum Tischmass { static let hoehe: CGFloat = 196 }
 
 /// Foto eines runden Tellers von oben mit weichem Schatten. Alle Teller der App haben denselben.
 struct Tellerfoto: View {
@@ -250,6 +273,9 @@ struct Besteck: View {
     private var hoehe: CGFloat { durchmesser * 0.86 }
     /// Neben dem Ring des gewählten Tellers bleibt Luft.
     private var abstand: CGFloat { max(durchmesser * 0.045, 9) }
+    /// Der schmale Gabelstiel steht weiter vom Teller weg als das gerade Messer. Beides etwas nach rechts gerückt,
+    /// ist die engste Stelle auf beiden Seiten gleich weit vom Auswahlring entfernt (an den Bildern gemessen).
+    private var ausgleich: CGFloat { hoehe * 0.015 }
 
     var body: some View {
         ZStack {
@@ -269,7 +295,7 @@ struct Besteck: View {
                 .frame(width: breite, height: hoehe)
                 .shadow(color: Farbe.schatten.opacity(0.3), radius: 1, y: 1)
                 .shadow(color: Farbe.schatten.opacity(0.24), radius: hoehe * 0.025, y: hoehe * 0.02)
-                .offset(x: seite * (durchmesser / 2 + abstand + breite / 2))
+                .offset(x: seite * (durchmesser / 2 + abstand + breite / 2) + ausgleich)
         }
     }
 }
@@ -474,12 +500,13 @@ struct Beispieltisch: View {
             Color.clear
             switch seite {
             case .einstieg:
-                bild(breite: 212).offset(x: 22, y: 76)
+                // Der Satz liegt unter der letzten Zeile der Karte, damit kein Wort angeschnitten ist.
+                bild(breite: 204).offset(x: 24, y: 76)
                 Speiseteller(bild: .bruschetta, durchmesser: 250).offset(x: 129, y: 106)
                 satz("La bruschetta, per favore.", T("welcome.example"), groesse: 25)
-                    .frame(width: 312, height: 112, alignment: .leading)
+                    .frame(width: 312, height: 108, alignment: .leading)
                     .tischkarte()
-                    .offset(x: 40, y: 384)
+                    .offset(x: 40, y: 394)
                 Bildschild(text: T("example.label")).offset(x: 300, y: 76)
             case .bezahlen:
                 // Die Karte endet hinter dem Satz, damit darunter kein angeschnittener Preis hervorschaut.

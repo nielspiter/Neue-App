@@ -292,7 +292,7 @@
 "demo.cuisine.burger" = "Burger";
 
 /* Beispielbilder von Speisen */
-"result.ask" = "%@ unklar: bitte fragen";
+"result.ask" = "%@ bei allen unklar: bitte fragen";
 "result.verdict" = "%1$@, aber erst fragen: %2$@ bei allen Gerichten unklar";
 "result.verdict.weak" = "%1$@. Vor dem Bestellen fragen: %2$@ bei allen Gerichten unklar";
 "bild.schild" = "Beispielbild";

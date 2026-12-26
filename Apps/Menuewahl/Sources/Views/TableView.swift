@@ -53,6 +53,7 @@ struct TableView: View {
                 rows.padding(.horizontal, 24).padding(.vertical, luft ? 10 : 4)
             }
         }
+        .weicheUnterkante()
     }
 
     /// Mitte und Größe je Teller auf 393 pt Breite.
@@ -60,7 +61,7 @@ struct TableView: View {
         switch hunger {
         case .light: return (84, 80, 104)
         case .normal: return (120, 268, 140)
-        case .big: return (286, 112, 160)
+        case .big: return (284, 112, 160)
         }
     }
 
@@ -135,7 +136,6 @@ struct TableView: View {
                         Haarlinie()
                         hungerRow(stufe)
                     }
-                    // Kein Strich danach: Er läge dicht über dem der Knopfleiste. Der Abstand trennt genug.
                     rows.padding(.top, 24)
                 }
                 .foregroundStyle(Farbe.tinte)
@@ -149,7 +149,7 @@ struct TableView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
                 .background(Farbe.grund)
-                .overlay(alignment: .top) { Haarlinie() }
+                .weicheOberkante()
         }
     }
 

@@ -19,6 +19,9 @@ struct WelcomeView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Tischtuch()
                         .overlay(alignment: .top) {
+                            if !schriftgrad.isAccessibilitySize { statusruhe(geo.safeAreaInsets.top) }
+                        }
+                        .overlay(alignment: .top) {
                             Beispieltisch(seite: .einstieg)
                                 .scaleEffect(faktor, anchor: .top)
                                 .offset(y: -versatz)
@@ -41,6 +44,15 @@ struct WelcomeView: View {
                 .accessibilityIdentifier("welcome.next")
         }
         .seitengrund()
+    }
+
+    /// Hinter Uhr und Akku ist das Tuch glatt, die Linien beginnen weich darunter.
+    private func statusruhe(_ oben: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Farbe.tuch.frame(height: max(oben, 0))
+            LinearGradient(colors: [Farbe.tuch, Farbe.tuch.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 24)
+        }
+        .accessibilityHidden(true)
     }
 
     private var texte: some View {

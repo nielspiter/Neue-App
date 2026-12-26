@@ -365,13 +365,20 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
         return heaviness.title + ", " + eiweiss.lowercasedFirst + "."
     }
 
+    /// Lob und Eigenschaften über dem Teller: „Passt super: eher leicht, etwas Eiweiß“.
+    var praise: String {
+        let eiweiss = T("protein.\(["low", "medium", "high"].contains(protein) ? protein : "medium")")
+        let teile = [heaviness?.title, eiweiss].compactMap { $0?.lowercasedFirst }
+        return MenuInsights.fitWord(fitScore) + ": " + teile.joined(separator: ", ")
+    }
+
     /// Kurzer Grund für die Zeilen unter dem Teller: „Passt super, viel Eiweiß“. Ohne viel Eiweiß zählt, wie schwer es ist.
     var shortReason: String {
         let eigenschaft = protein == "high" ? T("protein.high") : heaviness?.title
         return [MenuInsights.fitWord(fitScore), eigenschaft?.lowercasedFirst].compactMap { $0 }.joined(separator: ", ")
     }
 
-    /// Lob und Allergie in einem Satz: „Passt super, aber erst fragen: Nüsse bei allen Gerichten unklar“.
+    /// Lob und Allergie in einem Satz, für VoiceOver: „Passt super, aber erst fragen: Nüsse bei allen Gerichten unklar“.
     func verdict(asking allergies: [Restriction]) -> String {
         T(fitScore >= MenuInsights.goodFit ? "result.verdict" : "result.verdict.weak", MenuInsights.fitWord(fitScore), Restriction.list(allergies))
     }

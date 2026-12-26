@@ -178,6 +178,8 @@ struct Speiseteller: View {
     let bild: Beispielbild?
     let durchmesser: CGFloat
     var worte: [String] = []
+    /// Schriftgröße der Worte im Verhältnis zum Teller; kleine Teller brauchen eine größere.
+    var schriftanteil: CGFloat = 0.1
 
     var body: some View {
         Group {
@@ -185,7 +187,7 @@ struct Speiseteller: View {
                 Tellerfoto(foto: foto, durchmesser: durchmesser)
             } else {
                 Teller(durchmesser: durchmesser) {
-                    if durchmesser < 100 {
+                    if worte.isEmpty, durchmesser < 100 {
                         Image(systemName: "fork.knife").font(.system(size: durchmesser * 0.3)).foregroundStyle(Farbe.grauAufWeiss)
                     } else {
                         schrift
@@ -200,7 +202,7 @@ struct Speiseteller: View {
         VStack(spacing: durchmesser * 0.02) {
             ForEach(worte.indices, id: \.self) { index in
                 if index == 0 {
-                    Tellertext(text: worte[index], groesse: durchmesser * 0.1, breite: durchmesser * 0.66, zeilen: 3)
+                    Tellertext(text: worte[index], groesse: durchmesser * schriftanteil, breite: durchmesser * 0.66, zeilen: 3)
                 } else {
                     Text(worte[index])
                         .font(.system(size: max(durchmesser * 0.07, 12)))
@@ -214,9 +216,9 @@ struct Speiseteller: View {
     }
 }
 
-/// „Beispielbild“, dunkel auf dem Foto, damit es niemand für ein Foto aus dem Restaurant hält. Auf allen Seiten dasselbe Schild.
+/// Schild „Beispiel“ auf dem Tuch im Einstieg und auf der Bezahlseite; es liegt nie auf Teller oder Essen.
 struct Bildschild: View {
-    var text = T("bild.schild")
+    let text: String
 
     var body: some View {
         Text(text)
