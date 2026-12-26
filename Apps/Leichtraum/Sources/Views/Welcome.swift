@@ -56,7 +56,7 @@ struct PlanIntroView: View {
                 PageTitle(text: T("intro.title")).padding(.top, 20)
                 Text(T("intro.example")).font(.body).foregroundStyle(Style.mute).padding(.top, 8).padding(.bottom, 12)
                 step(T("intro.s1"), T("intro.s1.d")) { slice(height: 1) }
-                step(T("intro.s2"), T("intro.s2.d")) { ItemThumb(image: photo, box: Self.carton, side: 72, highlights: true) }
+                step(T("intro.s2"), T("intro.s2.d")) { ItemThumb(image: photo, box: Self.carton, side: 72) }
                 step(T("intro.s3", minutes), T("intro.s3.d")) { ItemThumb(image: photo, box: Self.floor, side: 72) }
                 step(T("intro.s4"), T("intro.s4.d")) { doneCorner }
                 Text(T("intro.note")).font(.footnote).foregroundStyle(Style.mute).padding(.top, 16)

@@ -69,18 +69,17 @@ struct NoPhoto: View {
     }
 }
 
-/// Hellt alles neben einem Ding auf, damit klar ist, was gemeint ist. Weicher Rand: Die Lage ist geschätzt.
+/// Hellt alles neben einem Ding auf, damit klar ist, was gemeint ist. Klarer Rand mit etwas Luft: Weich auslaufend sah er auf dunklen Fotos schmutzig aus.
 struct Veil: View {
     let hole: CGRect
-    let softness: CGFloat
 
     var body: some View {
         Rectangle().fill(Style.page.opacity(0.84))
             .overlay(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: softness, style: .continuous)
-                    .frame(width: hole.width, height: hole.height)
-                    .offset(x: hole.minX, y: hole.minY)
-                    .blur(radius: softness)
+                let open = hole.insetBy(dx: -10, dy: -10)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .frame(width: open.width, height: open.height)
+                    .offset(x: open.minX, y: open.minY)
                     .blendMode(.destinationOut)
             }
             .compositingGroup()
@@ -94,7 +93,6 @@ struct ItemThumb: View {
     let box: PhotoBox?
     let kind: String
     let side: CGFloat
-    let highlights: Bool
 
     var body: some View {
         Group {
@@ -105,7 +103,6 @@ struct ItemThumb: View {
                     .frame(width: crop.size.width, height: crop.size.height)
                     .offset(x: crop.offset.x, y: crop.offset.y)
                     .frame(width: side, height: side, alignment: .topLeading)
-                    .overlay { if highlights, let box { Veil(hole: crop.rect(of: box), softness: 2) } }
                     .clipped()
                     .photoTone(scheme)
             } else {
@@ -122,15 +119,14 @@ struct ItemThumb: View {
     /// Ding aus einem Raum: seine Lage im Vorher-Foto, sonst die seiner Zone.
     init(item: PlanItem, in space: Space, side: CGFloat = 56) {
         self.init(image: PhotoStore.image(space.beforePhoto), box: item.box ?? space.zones.first { $0.name == item.zone }?.box,
-                  kind: space.kind, side: side, highlights: item.box != nil)
+                  kind: space.kind, side: side)
     }
 
-    init(image: UIImage?, box: PhotoBox?, kind: String = "other", side: CGFloat = 56, highlights: Bool = false) {
+    init(image: UIImage?, box: PhotoBox?, kind: String = "other", side: CGFloat = 56) {
         self.image = image
         self.box = box
         self.kind = kind
         self.side = side
-        self.highlights = highlights
     }
 }
 
@@ -344,7 +340,7 @@ struct FocusPhoto: View {
                             .offset(x: crop.offset.x, y: crop.offset.y)
                             .photoTone(scheme)
                         if highlights, box != nil {
-                            Veil(hole: crop.rect(of: area), softness: 5).frame(width: geo.size.width, height: geo.size.height)
+                            Veil(hole: crop.rect(of: area)).frame(width: geo.size.width, height: geo.size.height)
                         }
                     }
                     .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
