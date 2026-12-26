@@ -82,15 +82,18 @@ struct HairPaywall: View {
     private var half: HalfYear? { planStore.plan.map { HalfYear(plan: $0, checks: checks, now: CoreClock.now) } }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if isLarge { largePage } else { page }
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if isLarge { largePage } else { page }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 8)
+                .padding(.bottom, isLarge ? 28 : 12)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 8)
-            .padding(.bottom, 12)
+            .scrollBounceBehavior(.basedOnSize)
+            if isLarge { buyBar }
         }
-        .scrollBounceBehavior(.basedOnSize)
         .inkPage()
         .task {
             await core.purchases.loadProducts()
@@ -136,16 +139,28 @@ struct HairPaywall: View {
         .padding(.top, 16)
     }
 
-    /// Größte Schrift: Preise und Knopf zuerst, das Halbjahr darunter.
+    /// Größte Schrift: Der Knopf steht fest über dem Home-Balken, immer ganz zu sehen. Er wächst nur so weit, dass Platz für die Preise bleibt.
+    private var buyBar: some View {
+        buyButton
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .padding(.horizontal, Ink.margin)
+            .padding(.top, 10)
+            .padding(.bottom, 6)
+            .frame(maxWidth: .infinity)
+            .background(Ink.page.ignoresSafeArea(edges: .bottom))
+            .softEdge()
+    }
+
+    /// Größte Schrift: Preise und Abbuchung zuerst, das Halbjahr darunter.
     @ViewBuilder private var largePage: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Spacer()
                 closeButton
             }
-            Text(title).headline(26)
+            // Nie kleiner als die Namen der Abos darunter.
+            Text(title).headline(32, limit: 56)
             plans.padding(.top, 8)
-            buyButton.padding(.top, 16)
             finePrint.padding(.top, 14)
             Text(offerText).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 20)
@@ -184,7 +199,7 @@ struct HairPaywall: View {
             let zone = half.zone(preferring: planStore.plan?.focusZone ?? .hairline)
             let isExample = half.done == 0
             VStack(spacing: 7) {
-                StripBand(images: isExample ? examples(half.dates.count, zone) : half.images(zone), zone: zone, height: isLarge ? 160 : 176)
+                StripBand(images: isExample ? examples(half.dates.count, zone) : half.images(zone), zone: zone, height: 104)
                 StripDates(dates: half.dates, newest: isExample ? nil : half.checks.lastIndex { $0 != nil })
                 if isExample { ExampleNote() } else { SampleNote() }
             }

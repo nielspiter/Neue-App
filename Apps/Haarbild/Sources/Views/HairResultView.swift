@@ -145,11 +145,12 @@ struct HairResultView: View {
                             if isDemo { ExampleNote() }
                             VStack(alignment: .leading, spacing: 0) {
                                 answer(story)
-                                if isLarge { actions.padding(.top, 20) }
                                 if analysis.hasZones {
                                     ZoneTiles(tiles: tiles(story), selection: Binding(get: { zone }, set: { picked = $0 }))
                                         .padding(.top, 18)
+                                    if explainsTiles(story) { MediumNote().padding(.top, 10) }
                                 }
+                                if isLarge { moreActions.padding(.top, 16) }
                             }
                             .padding(.horizontal, Ink.margin)
                             .padding(.top, isDemo ? 8 : 18)
@@ -167,13 +168,13 @@ struct HairResultView: View {
                     }
                     .ignoresSafeArea(edges: .top)
                 }
-                if !isLarge {
-                    actions
-                        .padding(.horizontal, Ink.margin)
-                        .padding(.top, 10)
-                        .background(Ink.page.ignoresSafeArea(edges: .bottom))
-                        .softEdge()
-                }
+                // Auch in größter Schrift fest unten, damit der Knopf nie angeschnitten ist.
+                actions
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    .padding(.horizontal, Ink.margin)
+                    .padding(.top, 10)
+                    .background(Ink.page.ignoresSafeArea(edges: .bottom))
+                    .softEdge()
             }
             .overlay(alignment: .topTrailing) {
                 CloseButton(onPhoto: true) { if saved { onDone() } else { confirmsDiscard = true } }
@@ -199,11 +200,22 @@ struct HairResultView: View {
 
     private func picture(_ story: HairMath.Story, zone: HairZone, top: CGFloat) -> some View {
         ZoneCompare(zone: zone, before: story.previousCheck?.zoneImage(zone), after: newImage(zone),
-                    joined: story.isComparable, labelTop: top + 13, plays: true) {
+                    joined: story.isComparable, labelTop: top + 13, marks: marksChange(story, zone), plays: true) {
             PhotoLabel(text: story.previousDate?.dayMonth ?? "")
         } trailing: {
             PhotoLabel(text: T("tab.today"))
         }
+    }
+
+    /// Die Stelle wird nur markiert, wenn sich dort etwas verändert hat und genug Zeit dazwischen liegt.
+    private func marksChange(_ story: HairMath.Story, _ zone: HairZone) -> Bool {
+        guard let before = story.previousDate, !HairMath.isTooSoon(last: before, now: resultDate) else { return false }
+        return story.change.hasChanged(zone)
+    }
+
+    /// Steht „Dichte: mittel“ schon unter den drei Bereichen, folgt gleich dort, was das heißt.
+    private func explainsTiles(_ story: HairMath.Story) -> Bool {
+        tiles(story).contains { $0.step == .medium }
     }
 
     /// Urteil, ein Satz und was ärztlich angesehen gehört. Danach die Antwort auf eine Nachfrage.
@@ -251,8 +263,10 @@ struct HairResultView: View {
 
     /// Dichte je Bereich mit Skala; hat sich die Stufe geändert, steht die frühere darunter.
     private func density(_ story: HairMath.Story) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T("result.density")).sectionTitle().padding(.bottom, 12)
+        let showsNote = story.levels.values.contains(.medium) && !explainsTiles(story)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(T("result.density")).sectionTitle().padding(.bottom, showsNote ? 6 : 12)
+            if showsNote { MediumNote().padding(.bottom, 12) }
             ForEach(HairZone.allCases.filter { story.levels[$0] != nil }) { zone in
                 Hairline()
                 VStack(alignment: .leading, spacing: 3) {
@@ -353,28 +367,33 @@ struct HairResultView: View {
         return lines.joined(separator: "\n")
     }
 
-    @ViewBuilder private var actions: some View {
+    private var actions: some View {
         VStack(spacing: 2) {
             Button(saved ? T("result.saved") : T("result.save"), action: save)
                 .buttonStyle(InkButton())
                 .disabled(saved)
                 .accessibilityIdentifier("result.save")
-            let row = isLarge ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
-            row {
-                if canAsk, !isDemo || ScreenshotSupport.isShot {
-                    Button(T("ask.button")) { showAsk = true }
-                        .buttonStyle(InkTextButton()).frame(maxWidth: .infinity)
-                        .accessibilityIdentifier("result.ask")
-                }
-                ShareLink(item: shareText) { Text(T("result.share")).frame(maxWidth: .infinity, minHeight: 44) }
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(Ink.text)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .disabled(saved)
+            if !isLarge { moreActions }
         }
         .padding(.bottom, 6)
+    }
+
+    /// Nachfragen und Teilen: nebeneinander unter dem Knopf, in größter Schrift untereinander auf der Seite.
+    private var moreActions: some View {
+        let row = isLarge ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        return row {
+            if canAsk, !isDemo || ScreenshotSupport.isShot {
+                Button(T("ask.button")) { showAsk = true }
+                    .buttonStyle(InkTextButton()).frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("result.ask")
+            }
+            ShareLink(item: shareText) { Text(T("result.share")).frame(maxWidth: .infinity, minHeight: 44) }
+                .font(.body.weight(.medium))
+                .foregroundStyle(Ink.text)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .disabled(saved)
     }
 
     private func save() {

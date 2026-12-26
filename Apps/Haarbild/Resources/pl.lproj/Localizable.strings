@@ -14,6 +14,7 @@
 "level.dense" = "gęste";
 "level.medium" = "średnie";
 "level.medium.label" = "Gęstość: średnia";
+"level.medium.note" = "„Średnia” znaczy: na zdjęciu skóra głowy miejscami prześwituje.";
 "level.thin" = "rzadkie";
 "level.veryThin" = "bardzo rzadkie";
 "scale.norwood" = "Norwood";
@@ -396,7 +397,6 @@
 "timeline.mode.seam" = "Ze szwem";
 "treat.enter" = "Dodaj";
 "treat.until" = "do %@";
-"profile.title" = "Twoje pół roku";
 "profile.sub" = "Kontrole: %d z %d, do %@";
 "profile.sub.one" = "Kontrole: %d z %d, do %@";
 "profile.plan.active" = "aktywna";

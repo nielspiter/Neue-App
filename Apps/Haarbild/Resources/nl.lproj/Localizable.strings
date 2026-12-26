@@ -14,6 +14,7 @@
 "level.dense" = "dicht";
 "level.medium" = "gemiddeld";
 "level.medium.label" = "Dichtheid: gemiddeld";
+"level.medium.note" = "‘Gemiddeld’ betekent: op de foto schemert de hoofdhuid hier en daar door.";
 "level.thin" = "dun";
 "level.veryThin" = "heel dun";
 "scale.norwood" = "Norwood";
@@ -396,7 +397,6 @@
 "timeline.mode.seam" = "Met naad";
 "treat.enter" = "Toevoegen";
 "treat.until" = "tot %@";
-"profile.title" = "Je halve jaar";
 "profile.sub" = "%d van %d checks, tot %@";
 "profile.sub.one" = "%d van %d checks, tot %@";
 "profile.plan.active" = "actief";

@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 import PhotoCoreShared
 
-/// Ich: das eigene Halbjahr als Streifen, darunter schlichte Zeilen. Pflege und Datenschutz haben eigene Seiten.
+/// Ich: der nächste Termin, darunter schlichte Zeilen. Pflege und Datenschutz haben eigene Seiten.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
@@ -60,30 +60,36 @@ struct ProfileScreen: View {
         }
     }
 
-    // MARK: Halbes Jahr
+    // MARK: Nächster Termin
 
+    /// Oben steht der nächste Termin, darunter der Stand im halben Jahr. Die Fotos dazu stehen auf „Heute“.
     private func head(_ plan: HairPlan) -> some View {
         let half = HalfYear(plan: plan, checks: checks, now: now)
-        let zone = half.zone(preferring: plan.focusZone)
-        return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("profile.title")).headline()
-                Text(T("profile.sub", half.done, half.dates.count, plan.currentEnd(now: now).dayMonth))
-                    .font(.body).foregroundStyle(Ink.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.horizontal, Ink.margin)
-            StripBand(images: half.images(zone), zone: zone, height: 132).padding(.top, 14)
-            StripDates(dates: half.dates, newest: half.checks.lastIndex { $0 != nil }).padding(.top, 7)
-            SampleNote()
+        let last = HairMath.lastCheck(checks)
+        let next = plan.nextCheck(after: last?.date)
+        let days = HairMath.daysUntil(next, now: now)
+        let isDue = last == nil || days <= 0
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(headTitle(hasCheck: last != nil, isDue: isDue, days: days)).headline()
+            if !isDue { Text(next.longDay).font(.body).foregroundStyle(Ink.text) }
+            Text(T("profile.sub", half.done, half.dates.count, plan.currentEnd(now: now).dayMonth))
+                .font(.body).foregroundStyle(Ink.muted)
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Ink.margin)
+        .padding(.bottom, 8)
+    }
+
+    private func headTitle(hasCheck: Bool, isDue: Bool, days: Int) -> String {
+        guard hasCheck else { return T("today.first.title") }
+        return isDue ? T("road.due") : T("today.new", days)
     }
 
     // MARK: Zeilen
 
-    /// Drei Gruppen: was den Takt bestimmt, was man mitnimmt oder bezahlt, die App selbst.
+    /// Eine Liste mit je einer Linie: was den Takt bestimmt, was man mitnimmt oder bezahlt, die App selbst.
     private var rows: some View {
-        VStack(spacing: 26) {
+        VStack(spacing: 0) {
             VStack(spacing: 0) {
                 if let plan = planStore.plan { rhythmRow(plan) }
                 toggle(T("profile.rem.check"), isOn: $checkReminder)
@@ -91,12 +97,10 @@ struct ProfileScreen: View {
                 if let plan = planStore.plan { careRow(plan) }
                 careToggle
                 blockedNote
-                Hairline()
             }
             VStack(spacing: 0) {
                 ReportRow(value: "PDF")
                 planRow
-                Hairline()
             }
             VStack(spacing: 0) {
                 languageRow
@@ -242,6 +246,8 @@ struct ProfileScreen: View {
                 .font(.body)
                 .foregroundStyle(Ink.text)
                 .tint(Ink.toggle)
+                // Der Schalter zeichnet 2 Punkt breiter, als er misst; so schließt er mit der Linie ab.
+                .padding(.trailing, 2)
                 .padding(.vertical, 8)
                 .frame(minHeight: 51)
         }

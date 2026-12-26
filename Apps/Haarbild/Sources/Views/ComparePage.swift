@@ -76,6 +76,7 @@ struct ComparePage: View {
                         }
                         ZoneTiles(tiles: HairZone.allCases.map(tile), selection: Binding(get: { zone }, set: { picked = $0 }), height: 56)
                             .padding(.top, 14)
+                        if HairZone.allCases.contains(where: { tile($0).step == .medium }) { MediumNote().padding(.top, 10) }
                         Text(T("result.short")).font(.footnote).foregroundStyle(Ink.muted)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 12)
@@ -117,11 +118,17 @@ struct ComparePage: View {
 
     private func picture(_ pair: Pair?, zone: HairZone, top: CGFloat) -> some View {
         ZoneCompare(zone: zone, before: pair?.before.zoneImage(zone), after: pair?.after.zoneImage(zone),
-                    joined: pair?.isReliable == true && !sideBySide && !isLarge, labelTop: top + 54) {
+                    joined: pair?.isReliable == true && !sideBySide && !isLarge, labelTop: top + 54, marks: marksChange(pair, zone)) {
             if let pair { dateMenu(T("timeline.before"), selected: pair.before, zone: zone) { choose(before: $0, after: pair.after) } }
         } trailing: {
             if let pair { dateMenu(T("timeline.after"), selected: pair.after, zone: zone) { choose(before: pair.before, after: $0) } }
         }
+    }
+
+    private func marksChange(_ pair: Pair?, _ zone: HairZone) -> Bool {
+        guard let pair, let trend = trend(pair, zone) else { return false }
+        guard !HairMath.isTooSoon(last: pair.before.date, now: pair.after.date) else { return false }
+        return trend != .stable
     }
 
     private func choose(before: HairCheck, after: HairCheck) {

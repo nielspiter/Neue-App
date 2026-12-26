@@ -233,7 +233,6 @@ S = {
 "timeline.mode.seam":["Mit Naht","With seam","Avec couture","Con costura","Con cucitura","Com costura","Met naad","Ze szwem"],
 "treat.enter":["Eintragen","Add","Ajouter","Añadir","Aggiungi","Adicionar","Toevoegen","Dodaj"],
 "treat.until":["bis %@","until %@","jusqu’au %@","hasta el %@","fino al %@","até %@","tot %@","do %@"],
-"profile.title":["Dein halbes Jahr","Your six months","Tes six mois","Tus seis meses","I tuoi sei mesi","Os teus seis meses","Je halve jaar","Twoje pół roku"],
 "profile.sub":["%d von %d Checks, bis %@","%d of %d checks, until %@","%d bilans sur %d, jusqu’au %@","%d de %d revisiones, hasta el %@","%d di %d controlli, fino al %@","%d de %d registos, até %@","%d van %d checks, tot %@","Kontrole: %d z %d, do %@"],
 "profile.sub.one":["%d von %d Checks, bis %@","%d of %d checks, until %@","%d bilan sur %d, jusqu’au %@","%d de %d revisiones, hasta el %@","%d di %d controlli, fino al %@","%d de %d registos, até %@","%d van %d checks, tot %@","Kontrole: %d z %d, do %@"],
 "profile.plan.active":["aktiv","active","actif","activa","attivo","ativa","actief","aktywna"],

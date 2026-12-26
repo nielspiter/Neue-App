@@ -14,6 +14,7 @@
 "level.dense" = "densa";
 "level.medium" = "media";
 "level.medium.label" = "Densidad: media";
+"level.medium.note" = "«Media» significa: en la foto, el cuero cabelludo se ve en algunos puntos.";
 "level.thin" = "rala";
 "level.veryThin" = "muy rala";
 "scale.norwood" = "Norwood";
@@ -396,7 +397,6 @@
 "timeline.mode.seam" = "Con costura";
 "treat.enter" = "Añadir";
 "treat.until" = "hasta el %@";
-"profile.title" = "Tus seis meses";
 "profile.sub" = "%d de %d revisiones, hasta el %@";
 "profile.sub.one" = "%d de %d revisiones, hasta el %@";
 "profile.plan.active" = "activa";

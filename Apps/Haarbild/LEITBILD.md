@@ -4,9 +4,10 @@
 Haarbild legt dieselbe Stelle deines Kopfes aus zwei Zeiten so aneinander, dass man die Antwort sieht. Laufen die Haare über die Naht
 weiter, ist kein Unterschied zu sehen. Springt der Ansatz, ist er gewandert.
 - Aus zwei Fotos wird die **Naht**: links alt, rechts neu (Einstieg, Kamera, Ergebnis, Vergleich, Detailseite).
-- Aus vielen Fotos wird **ein Streifen je Check**: gleich breit, gleicher Ausschnitt (Heute, Termine, Ich, Bezahlseite). Leere Plätze sind
+- Aus vielen Fotos wird **ein Streifen je Check**: gleich breit, gleicher Ausschnitt (groß nur auf Heute, klein bei den Terminen und auf der Bezahlseite). Leere Plätze sind
   Checks, die es noch nicht gibt.
-- **Die Stelle** wählt man in den Fragen am selben Streifen; unter „Pflege“ steht unter jedem Streifen, was seit dem Foto davor getan wurde.
+- **Die Stelle** wählt man in den Fragen am selben Streifen; „Pflege“ zeigt oben die Wochenfelder, darunter als Zeilen, was von Foto zu Foto getan wurde. „Ich“ beginnt mit dem nächsten Termin.
+- **Markierung:** Hat sich ein Bereich verändert, stehen an der Naht vier feine weiße Ecken um die Stelle. Sonst nie.
 - **Felder zählen etwas:** drei für licht, mittel, dicht; sieben für die Woche einer Pflege; je eins pro Check beim Takt. Nie Schmuck.
 - Das erste Bild einer Seite endet über dem Knopf mit einer ganzen Zeile (`PageStack`). Der Pflichthinweis steht ganz unten.
 - Darüber steht ein Satz mit dem Urteil. Das Bild belegt ihn.

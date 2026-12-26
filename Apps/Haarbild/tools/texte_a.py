@@ -15,6 +15,7 @@ S = {
 "level.dense":["dicht","dense","dense","densa","densa","densa","dicht","gęste"],
 "level.medium":["mittel","medium","moyenne","media","media","média","gemiddeld","średnie"],
 "level.medium.label":["Dichte: mittel","Density: medium","Densité : moyenne","Densidad: media","Densità: media","Densidade: média","Dichtheid: gemiddeld","Gęstość: średnia"],
+"level.medium.note":["„Mittel“ heißt: Auf dem Foto schimmert die Kopfhaut stellenweise durch.","“Medium” means: in the photo, the scalp shows through in places.","« Moyenne » veut dire : sur la photo, le cuir chevelu se voit par endroits.","«Media» significa: en la foto, el cuero cabelludo se ve en algunos puntos.","«Media» vuol dire: nella foto il cuoio capelluto si intravede in alcuni punti.","«Média» quer dizer: na foto, o couro cabeludo vê-se em alguns pontos.","‘Gemiddeld’ betekent: op de foto schemert de hoofdhuid hier en daar door.","„Średnia” znaczy: na zdjęciu skóra głowy miejscami prześwituje."],
 "level.thin":["licht","thin","clairsemée","rala","rada","rala","dun","rzadkie"],
 "level.veryThin":["sehr licht","very thin","très clairsemée","muy rala","molto rada","muito rala","heel dun","bardzo rzadkie"],
 "scale.norwood":["Norwood","Norwood","Norwood","Norwood","Norwood","Norwood","Norwood","Norwood"],

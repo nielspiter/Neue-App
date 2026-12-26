@@ -38,11 +38,12 @@ enum Ink {
 /// Hauptaussage einer Seite: groß und halbfett. Wächst mit der Schriftgröße, aber nur so weit, dass Wörter ganz bleiben.
 private struct Headline: ViewModifier {
     var base: CGFloat = 34
+    var limit: CGFloat = 46
     @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
 
     func body(content: Content) -> some View {
         content
-            .font(.system(size: min(base * scale, 46), weight: .semibold))
+            .font(.system(size: min(base * scale, limit), weight: .semibold))
             .tracking(-0.7)
             .minimumScaleFactor(0.7)
             .foregroundStyle(Ink.text)
@@ -62,7 +63,7 @@ private struct SectionTitle: ViewModifier {
 }
 
 extension View {
-    func headline(_ base: CGFloat = 34) -> some View { modifier(Headline(base: base)) }
+    func headline(_ base: CGFloat = 34, limit: CGFloat = 46) -> some View { modifier(Headline(base: base, limit: limit)) }
     func sectionTitle() -> some View { modifier(SectionTitle()) }
 
     /// Seitenfarbe auch hinter Uhr und Statusleiste, damit gescrollter Inhalt nicht hineinläuft.

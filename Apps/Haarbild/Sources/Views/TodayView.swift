@@ -161,19 +161,19 @@ struct TodayView: View {
         let images = band.map { $0.zoneImage(zone) }
         if isLarge {
             if !images.isEmpty {
-                Button(action: onCompare) { StripBand(images: images, zone: zone, height: 150).contentShape(Rectangle()) }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(stripsLabel)
+                Button(action: onCompare) {
+                    VStack(spacing: 7) {
+                        days(images.count)
+                        StripBand(images: images, zone: zone, height: 120)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(stripsLabel)
             }
         } else {
             VStack(spacing: 7) {
-                HStack(spacing: 2) {
-                    ForEach(0...band.count, id: \.self) { index in
-                        day(index).frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-                .padding(.horizontal, Ink.margin)
-                .accessibilityHidden(true)
+                days(band.count + 1)
                 StripBand(images: images + [nil], zone: zone, height: 266, due: isDue && !band.isEmpty ? band.count : nil, outlines: false)
                     .overlay {
                         HStack(spacing: 2) {
@@ -193,6 +193,17 @@ struct TodayView: View {
         }
     }
 
+    /// Über jedem Streifen sein Tag, auch in größter Schrift.
+    private func days(_ count: Int) -> some View {
+        HStack(spacing: 2) {
+            ForEach(0..<count, id: \.self) { index in
+                day(index).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(.horizontal, Ink.margin)
+        .accessibilityHidden(true)
+    }
+
     private func day(_ index: Int) -> some View {
         let band = self.band
         let isNewest = isDue ? index == band.count : index == band.count - 1
@@ -203,7 +214,7 @@ struct TodayView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .padding(.trailing, 4)
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .dynamicTypeSize(...(isLarge ? DynamicTypeSize.accessibility1 : DynamicTypeSize.xLarge))
     }
 
     /// Der nächste Platz: öffnet die Kamera, auch vor dem Termin.
@@ -237,14 +248,14 @@ struct TodayView: View {
         return "\(zone.title), " + T("today.range", first.date.dayMonth, last.date.dayMonth)
     }
 
-    /// Ein Satz unter den Streifen; bei größter Schrift die Zeitspanne, weil dort keine Tage über den Streifen stehen.
+    /// Ein Satz unter den Streifen. Die Tage stehen über den Streifen.
     private var bandText: String {
         guard let first = band.first, let last = band.last else {
             return latest == nil ? T("today.first.d") : T("today.noband")
         }
         if first === last { return wantsOlderPhoto ? T("today.older.d") : T("today.start.d") }
         if isProbe { return T("today.probe.d") }
-        return isLarge ? T("today.range", first.date.shortDay, last.date.shortDay) : T("today.strips.\(zone.rawValue)")
+        return T("today.strips.\(zone.rawValue)")
     }
 
     @ViewBuilder private var doctorNote: some View {

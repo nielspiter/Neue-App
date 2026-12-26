@@ -19,7 +19,7 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 ## Eigener Nutzen
 - **Die Naht:** dieselbe Stelle des Kopfes aus zwei Zeiten, links das alte, rechts das neue Foto, dazwischen eine hellblaue Kante zum
   Ziehen. Einstieg, Kamera, Ergebnis, Vergleich und Detailseite (`Sources/Views/Naht.swift`). Aus vielen Fotos wird ein Streifen je Check:
-  Heute, Termine, Ich und Bezahlseite. Naht und Streifen gibt es nur für Checks, die für den Verlauf zählen; sonst stehen zwei Fotos mit
+  groß auf Heute, klein bei den Terminen und auf der Bezahlseite. Naht und Streifen gibt es nur für Checks, die für den Verlauf zählen; sonst stehen zwei Fotos mit
   Abstand da und der Satz „Nicht vergleichbar“.
 - **Eine Zählweise:** Ein Check füllt einen Platz im halben Jahr („3 von 7“). Mehrere Checks zum selben Termin zählen einmal
   (`HairMath.perPlace`, gleich mit `HalfYear`); Gratis-Checks stehen in derselben Form da („3 von 3“).

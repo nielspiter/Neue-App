@@ -14,6 +14,7 @@
 "level.dense" = "dense";
 "level.medium" = "medium";
 "level.medium.label" = "Density: medium";
+"level.medium.note" = "“Medium” means: in the photo, the scalp shows through in places.";
 "level.thin" = "thin";
 "level.veryThin" = "very thin";
 "scale.norwood" = "Norwood";
@@ -396,7 +397,6 @@
 "timeline.mode.seam" = "With seam";
 "treat.enter" = "Add";
 "treat.until" = "until %@";
-"profile.title" = "Your six months";
 "profile.sub" = "%d of %d checks, until %@";
 "profile.sub.one" = "%d of %d checks, until %@";
 "profile.plan.active" = "active";

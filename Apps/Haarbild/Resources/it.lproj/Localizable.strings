@@ -14,6 +14,7 @@
 "level.dense" = "densa";
 "level.medium" = "media";
 "level.medium.label" = "Densità: media";
+"level.medium.note" = "«Media» vuol dire: nella foto il cuoio capelluto si intravede in alcuni punti.";
 "level.thin" = "rada";
 "level.veryThin" = "molto rada";
 "scale.norwood" = "Norwood";
@@ -396,7 +397,6 @@
 "timeline.mode.seam" = "Con cucitura";
 "treat.enter" = "Aggiungi";
 "treat.until" = "fino al %@";
-"profile.title" = "I tuoi sei mesi";
 "profile.sub" = "%d di %d controlli, fino al %@";
 "profile.sub.one" = "%d di %d controlli, fino al %@";
 "profile.plan.active" = "attivo";

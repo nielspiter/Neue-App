@@ -10,5 +10,5 @@ Vorher-nachher-Fotos: Die Veränderung am Ansatz ist erzeugt.
 | `demo-ansatz-lichter.jpg` | Ansatz, sichtbar lichter |
 | `demo-oberkopf-frueher.jpg, demo-oberkopf.jpg` | Oberkopf, zwei Tage, gleiche Dichte |
 | `demo-wirbel-frueher.jpg, demo-wirbel.jpg` | Wirbel, zwei Tage, gleiche Dichte |
-| `demo-ansatz-mitte.jpg, demo-oberkopf-mitte.jpg, demo-wirbel-mitte.jpg` | Mittlerer Tag: aus dem jeweils früheren Bild abgeleitet (Winkel, Ausschnitt, Licht, Haarlage leicht verändert), bis es eigene Bilder gibt |
+| `demo-ansatz-mitte.jpg, demo-oberkopf-mitte.jpg, demo-wirbel-mitte.jpg` | Mittlerer Tag: aus dem jeweils früheren Bild abgeleitet (Haarlage leicht verändert; Ausschnitt am Hautfleck und Licht rechnerisch angeglichen), bis es eigene Bilder gibt |
 | `demo-frage-ansatz.jpg, demo-frage-oberkopf.jpg, demo-frage-wirbel.jpg` | Fragebogen, drei andere Köpfe |

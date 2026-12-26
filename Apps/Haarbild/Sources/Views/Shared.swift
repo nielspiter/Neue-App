@@ -36,6 +36,14 @@ extension HairMath.Change {
     }
 }
 
+extension HairMath.Change {
+    /// Hat sich dieser Bereich verändert (lichter oder dichter)?
+    func hasChanged(_ zone: HairZone) -> Bool {
+        guard let trend = trends[zone] else { return false }
+        return trend != .stable
+    }
+}
+
 /// Worte zu Bereichen, Stufen und Wochen, überall gleich.
 enum HairWords {
     /// „Ansatz: licht, Oberkopf: mittel, Wirbel: nicht im Bild“
@@ -114,6 +122,14 @@ struct LevelBar: View {
         }
         .frame(height: 6)
         .accessibilityHidden(true)
+    }
+}
+
+/// Ein Satz dazu, was „Dichte: mittel“ heißt: nur, was auf dem Foto zu sehen ist.
+struct MediumNote: View {
+    var body: some View {
+        Text(T("level.medium.note")).font(.footnote).foregroundStyle(Ink.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

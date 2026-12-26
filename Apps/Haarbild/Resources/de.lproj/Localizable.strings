@@ -14,6 +14,7 @@
 "level.dense" = "dicht";
 "level.medium" = "mittel";
 "level.medium.label" = "Dichte: mittel";
+"level.medium.note" = "„Mittel“ heißt: Auf dem Foto schimmert die Kopfhaut stellenweise durch.";
 "level.thin" = "licht";
 "level.veryThin" = "sehr licht";
 "scale.norwood" = "Norwood";
@@ -396,7 +397,6 @@
 "timeline.mode.seam" = "Mit Naht";
 "treat.enter" = "Eintragen";
 "treat.until" = "bis %@";
-"profile.title" = "Dein halbes Jahr";
 "profile.sub" = "%d von %d Checks, bis %@";
 "profile.sub.one" = "%d von %d Checks, bis %@";
 "profile.plan.active" = "aktiv";

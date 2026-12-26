@@ -35,6 +35,15 @@ extension HairZone {
         }
     }
 
+    /// Wo der Bereich im Foto liegt (Anteile des Fotos). Alle Fotos entstehen mit derselben Vorlage.
+    var spot: CGRect {
+        switch self {
+        case .hairline: return CGRect(x: 0.14, y: 0.42, width: 0.72, height: 0.27)
+        case .top: return CGRect(x: 0.3, y: 0.3, width: 0.4, height: 0.4)
+        case .crown: return CGRect(x: 0.27, y: 0.3, width: 0.46, height: 0.33)
+        }
+    }
+
     /// Kleines Feld zur Wahl des Bereichs.
     var thumb: PhotoCrop {
         switch self {
@@ -70,6 +79,18 @@ enum SeamMath {
         let x = min(max(frame.width / 2 - crop.x * width, frame.width - width), 0)
         let y = min(max(frame.height / 2 - crop.y * height, frame.height - height), 0)
         return CGRect(x: x, y: y, width: width, height: height)
+    }
+
+    /// Lage der Markierung im Rahmen: der Bereich im Foto, aber nie unter der Schrift oben oder dem Griff unten.
+    static func spotRect(image: CGSize, zone: HairZone, in frame: CGSize, top: CGFloat, bottom: CGFloat) -> CGRect {
+        let photo = imageRect(image: image, crop: zone.wide, in: frame)
+        let spot = zone.spot
+        let left = photo.minX + spot.minX * photo.width
+        let right = photo.minX + spot.maxX * photo.width
+        let upper = max(photo.minY + spot.minY * photo.height, top)
+        let lower = min(photo.minY + spot.maxY * photo.height, frame.height - bottom)
+        guard right > left, lower - upper > 48 else { return .zero }
+        return CGRect(x: left, y: upper, width: right - left, height: lower - upper)
     }
 
     /// Die Naht bleibt so weit im Bild, dass man sie immer wieder greifen kann.
@@ -132,6 +153,45 @@ struct SeamImage: View, Animatable {
     }
 }
 
+/// Vier feine weiße Ecken um die Stelle, an der sich etwas verändert hat. Sie zeigen den Bereich, kein einzelnes Haar.
+struct SpotMark: View {
+    let image: CGSize
+    let zone: HairZone
+    /// Freier Platz für die Schrift oben.
+    let top: CGFloat
+
+    private struct Corners: Shape {
+        let box: CGRect
+
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            guard box.width > 0 else { return path }
+            let arm: CGFloat = 16
+            for x in [box.minX, box.maxX] {
+                for y in [box.minY, box.maxY] {
+                    let inX = x == box.minX ? arm : -arm
+                    let inY = y == box.minY ? arm : -arm
+                    path.move(to: CGPoint(x: x + inX, y: y))
+                    path.addLine(to: CGPoint(x: x, y: y))
+                    path.addLine(to: CGPoint(x: x, y: y + inY))
+                }
+            }
+            return path
+        }
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let box = SeamMath.spotRect(image: image, zone: zone, in: geo.size, top: top, bottom: 74)
+            Corners(box: box)
+                .stroke(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                .shadow(color: .black.opacity(0.45), radius: 2)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Dunkler Verlauf oben, damit weiße Schrift auf jedem Foto lesbar ist.
 struct PhotoShade: View {
     let height: CGFloat
@@ -169,6 +229,8 @@ struct SeamView<Before: View, After: View>: View {
     let zone: HairZone
     /// Abstand der Beschriftung vom oberen Bildrand.
     let labelTop: CGFloat
+    /// Die Stelle im Bild markieren.
+    let marks: Bool
     /// Beim Erscheinen einmal hin und her fahren.
     let plays: Bool
     let leading: Before
@@ -178,12 +240,13 @@ struct SeamView<Before: View, After: View>: View {
     @State private var position: CGFloat = 0.5
     @State private var touched = false
 
-    init(before: UIImage, after: UIImage, zone: HairZone, labelTop: CGFloat, plays: Bool = false,
+    init(before: UIImage, after: UIImage, zone: HairZone, labelTop: CGFloat, marks: Bool = false, plays: Bool = false,
          @ViewBuilder leading: () -> Before, @ViewBuilder trailing: () -> After) {
         self.before = before
         self.after = after
         self.zone = zone
         self.labelTop = labelTop
+        self.marks = marks
         self.plays = plays
         self.leading = leading()
         self.trailing = trailing()
@@ -194,6 +257,7 @@ struct SeamView<Before: View, After: View>: View {
             let x = geo.size.width * position
             ZStack(alignment: .topLeading) {
                 SeamImage(before: before, after: after, crop: zone.wide, position: position, shade: labelTop + 108)
+                if marks { SpotMark(image: after.size, zone: zone, top: labelTop + 48) }
                 handle(width: geo.size.width, height: geo.size.height)
                     .offset(x: x - 32)
                 // Beschriftungen weichen, sobald die Naht über sie läuft.
@@ -282,17 +346,20 @@ struct ZoneCompare<Before: View, After: View>: View {
     let after: UIImage?
     let joined: Bool
     let labelTop: CGFloat
+    /// Nur an der Naht: Hier hat sich etwas verändert.
+    let marks: Bool
     let plays: Bool
     let leading: Before
     let trailing: After
 
-    init(zone: HairZone, before: UIImage?, after: UIImage?, joined: Bool, labelTop: CGFloat, plays: Bool = false,
+    init(zone: HairZone, before: UIImage?, after: UIImage?, joined: Bool, labelTop: CGFloat, marks: Bool = false, plays: Bool = false,
          @ViewBuilder leading: () -> Before, @ViewBuilder trailing: () -> After) {
         self.zone = zone
         self.before = before
         self.after = after
         self.joined = joined
         self.labelTop = labelTop
+        self.marks = marks
         self.plays = plays
         self.leading = leading()
         self.trailing = trailing()
@@ -301,7 +368,7 @@ struct ZoneCompare<Before: View, After: View>: View {
     var body: some View {
         if let before, let after {
             if joined {
-                SeamView(before: before, after: after, zone: zone, labelTop: labelTop, plays: plays) { leading } trailing: { trailing }
+                SeamView(before: before, after: after, zone: zone, labelTop: labelTop, marks: marks, plays: plays) { leading } trailing: { trailing }
             } else {
                 HStack(spacing: 12) {
                     single(before) { leading }

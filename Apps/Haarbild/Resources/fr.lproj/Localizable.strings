@@ -14,6 +14,7 @@
 "level.dense" = "dense";
 "level.medium" = "moyenne";
 "level.medium.label" = "Densité : moyenne";
+"level.medium.note" = "« Moyenne » veut dire : sur la photo, le cuir chevelu se voit par endroits.";
 "level.thin" = "clairsemée";
 "level.veryThin" = "très clairsemée";
 "scale.norwood" = "Norwood";
@@ -396,7 +397,6 @@
 "timeline.mode.seam" = "Avec couture";
 "treat.enter" = "Ajouter";
 "treat.until" = "jusqu’au %@";
-"profile.title" = "Tes six mois";
 "profile.sub" = "%d bilans sur %d, jusqu’au %@";
 "profile.sub.one" = "%d bilan sur %d, jusqu’au %@";
 "profile.plan.active" = "actif";

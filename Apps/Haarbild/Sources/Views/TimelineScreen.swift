@@ -143,6 +143,9 @@ struct TimelineScreen: View {
             }
         }
         SampleNote()
+        if levels.values.contains(.medium) {
+            MediumNote().padding(.horizontal, Ink.margin).padding(.top, 8)
+        }
     }
 
     @ViewBuilder private func cell(_ check: HairCheck?, zone: HairZone, isNewest: Bool) -> some View {

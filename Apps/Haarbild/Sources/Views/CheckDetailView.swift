@@ -36,7 +36,7 @@ struct CheckDetailView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ZoneCompare(zone: zone, before: story?.previousCheck?.zoneImage(zone), after: check.zoneImage(zone),
-                            joined: joined(story), labelTop: 16) {
+                            joined: joined(story), labelTop: 16, marks: marksChange(story, zone)) {
                     PhotoLabel(text: story?.previousDate?.dayMonth ?? "")
                 } trailing: {
                     PhotoLabel(text: check.date.dayMonth)
@@ -52,6 +52,7 @@ struct CheckDetailView: View {
                     }
                     ZoneTiles(tiles: tiles(story), selection: Binding(get: { zone }, set: { picked = $0 }))
                         .padding(.top, 20)
+                    if tiles(story).contains(where: { $0.step == .medium }) { MediumNote().padding(.top, 10) }
                     if let analysis = check.analysis {
                         if !analysis.summary.isEmpty {
                             Text(analysis.summary).font(.body).foregroundStyle(Ink.text)
@@ -101,6 +102,13 @@ struct CheckDetailView: View {
         } message: {
             Text(T("timeline.delete.body"))
         }
+    }
+
+    /// Wie im Ergebnis: Nach wenigen Tagen wird nichts markiert.
+    private func marksChange(_ story: HairMath.Story?, _ zone: HairZone) -> Bool {
+        guard let story, let before = story.previousDate else { return false }
+        guard !HairMath.isTooSoon(last: before, now: check.date) else { return false }
+        return story.change.hasChanged(zone)
     }
 
     /// Naht nur zwischen zwei Checks, die beide zählen.
