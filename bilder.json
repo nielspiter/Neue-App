@@ -2640,5 +2640,15 @@
   "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): plain creamy cooked oat porridge with a light dusting of cinnamon, nothing else on it, served in one round off-white glazed porcelain bowl with one very thin grey-blue line along the edge. The rim is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real home-cooked food, appetising, natural small irregularities, true colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
   "size": "1024x1024",
   "transparent": true
+ },
+ {
+  "name": "folenda-pass-jana",
+  "prompt": "Biometric-style passport photograph of a fictional person who does not exist: a woman of about 38 with shoulder-length brown hair, wearing a plain dark blue top. Head and shoulders, facing the camera straight on, head centred and upright, neutral relaxed expression, mouth closed, eyes open and visible, ordinary natural skin with small irregularities, plain light grey background, even soft studio light, no glasses, no hat, no jewellery that stands out. Looks like a normal photo from a small local photo shop, not a fashion or stock portrait. No text, no frame, no border, no logo.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "folenda-pass-tobias",
+  "prompt": "Biometric-style passport photograph of a fictional person who does not exist: a man of about 40 with short dark blond hair and a short trimmed beard, wearing a plain grey-green shirt with collar. Head and shoulders, facing the camera straight on, head centred and upright, neutral relaxed expression, mouth closed, eyes open and visible, ordinary natural skin with small irregularities, plain light grey background, even soft studio light, no glasses, no hat, no jewellery that stands out. Looks like a normal photo from a small local photo shop, not a fashion or stock portrait. No text, no frame, no border, no logo.",
+  "size": "1024x1536"
  }
 ]
