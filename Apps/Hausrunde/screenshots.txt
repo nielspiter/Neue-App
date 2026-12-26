@@ -21,6 +21,8 @@ light
 6f-doch-als-ganze-gewertet -shotStage 2 -seedDemo YES -shotOffer YES -shotClaim YES -startTab history -shotOpen saved
 6g-nicht-gespeichert -shotStage 2 -seedDemo YES -shotOpen summary -shotFailed YES
 6h-offene-strecke -shotStage 2 -seedDemo YES -startTab history -shotOpen way
+6k-ohne-vergleich -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -shotLate YES
+6l-bestzeit-mit-luecke -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -shotShort YES
 7-runden -shotStage 2 -seedDemo YES -startTab routes
 7b-eine-runde -shotStage 2 -seedDemo YES -startTab routes -shotOpen route
 7c-runden-lange-namen -shotStage 2 -seedDemo YES -startTab routes -shotNames YES -shotMany YES

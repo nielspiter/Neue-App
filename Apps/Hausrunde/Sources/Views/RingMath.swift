@@ -183,7 +183,7 @@ struct RingPicture: Sendable, Equatable {
         guard ring.count > 2, line.count > 1, marks.count == line.count else { return [] }
         let dots = evenly(ring, every: 1.2)
         var around = dots.map { dot -> Mark in
-            let i = nearest(to: dot, on: line, reversed: reversed)
+            let i = isOpen ? closest(to: dot, on: line) : nearest(to: dot, on: line, reversed: reversed)
             return isOpen && !isBeside(dot, line, at: i, reversed: reversed) ? Mark(verdict: .even, isBack: true) : marks[i]
         }
         let count = dots.count
@@ -193,7 +193,9 @@ struct RingPicture: Sendable, Equatable {
             let at = strong[strong.count / 2], goal = line[at]
             let away = seen.indices.map { i -> CGFloat in seen[i].isBack ? .infinity : hypot(dots[i].x - goal.x, dots[i].y - goal.y) }
             if let middle = away.indices.min(by: { away[$0] < away[$1] }) {
-                for k in -7...7 { around[(middle + k + count) % count] = marks[at] }
+                // Reste des Kilometers gleich daneben gehören dazu: ein Stück, nicht zwei.
+                let near = seen.indices.filter { seen[$0].isMost }.map { ($0 - middle + count + count / 2) % count - count / 2 }.filter { abs($0) <= 60 }
+                for k in min(-7, near.min() ?? 0)...max(7, near.max() ?? 0) { around[(middle + k + count) % count] = marks[at] }
             }
         }
         // Die Zeichnung beginnt an einem Farbwechsel, sonst läge mitten in einer Farbe eine Naht.
@@ -257,6 +259,11 @@ struct RingPicture: Sendable, Equatable {
             }
         }
         return nil
+    }
+
+    /// Der nächste Streckenpunkt, ohne Rücksicht auf hin und zurück: Eine offene Strecke hat nur einen Weg.
+    static func closest(to q: CGPoint, on line: [CGPoint]) -> Int {
+        line.indices.min { hypot(line[$0].x - q.x, line[$0].y - q.y) < hypot(line[$1].x - q.x, line[$1].y - q.y) } ?? 0
     }
 
     /// Nächster Streckenpunkt. Liegen Hin- und Rückweg gleich nah, gilt der, von dem aus die Stelle in Laufrichtung rechts liegt.

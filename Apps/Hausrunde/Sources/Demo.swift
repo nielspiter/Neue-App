@@ -36,7 +36,7 @@ enum DemoData {
         // Die drei Läufe zur Frage „neue Runde?“, die eigene Angabe, viele Läufe und lange Namen gehören nur auf ihr eigenes Bild, und die Namen der
         // Runden zur Sprache des Bilds: Hat das vorige Bild etwas verändert, beginnt dieses mit frischen Beispielen.
         if requested {
-            let extras = ["shotOffer", "shotClaim", "shotMany", "shotNames"].filter { shot($0) != nil }
+            let extras = ["shotOffer", "shotClaim", "shotMany", "shotNames", "shotLate", "shotShort"].filter { shot($0) != nil }
             let state = LanguageChoice.effective + " " + extras.joined(separator: " ")
             let before = UserDefaults.standard.string(forKey: "shotState")
             if !extras.isEmpty || before != state { Library.deleteAll(context: context) }
@@ -123,8 +123,21 @@ enum DemoData {
 
     /// Bildschirmfotos schwieriger Fälle, nur für diesen Start (nichts wird gespeichert): sehr viele Läufe und lange Namen.
     static func showExtremes(context: ModelContext) {
-        guard shot("shotMany") != nil || shot("shotNames") != nil else { return }
+        guard ["shotMany", "shotNames", "shotLate", "shotShort"].contains(where: { shot($0) != nil }) else { return }
         context.autosaveEnabled = false
+        let runs = ((try? context.fetch(FetchDescriptor<Activity>())) ?? []).filter { $0.routeID == lakeID }
+        if shot("shotLate") != nil, let last = runs.max(by: { $0.start < $1.start }) {
+            // 60 m weiter auf der Runde gestartet, das GPS kam nach 12 s.
+            let pts = last.points, count = pts.count - 1
+            var time = 0.0, moved: [GeoPoint] = []
+            for k in 0...count {
+                let i = (k + 6) % count
+                if k > 0 { time += pts[(k + 5) % count + 1].time - pts[(k + 5) % count].time }
+                moved.append(GeoPoint(lat: pts[i].lat, lon: pts[i].lon, time: time, altitude: pts[i].altitude))
+            }
+            replace(last, moved.filter { $0.time >= 12 })
+        }
+        if shot("shotShort") != nil, let best = runs.min(by: { $0.moving < $1.moving }) { replace(best, Array(best.points.dropLast(6))) }
         let routes = (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []
         if shot("shotMany") != nil {
             let lake = loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1)
@@ -137,6 +150,12 @@ enum DemoData {
             routes.first { $0.id == commuteID }?.name = "Rheinuferpromenade"
             routes.first { $0.id == hillID }?.name = "Kirchberg-Schleife am Abend"
         }
+    }
+
+    private static func replace(_ run: Activity, _ points: [GeoPoint]) {
+        run.pointsData = try? JSONEncoder().encode(points)
+        run.distance = RouteMath.length(points)
+        run.moving = points.last?.time ?? 0
     }
 
     /// Ziel und Zwischenstand für das Bildschirmfoto der Aufzeichnung (+10 s nach 4,6 km, mit `-shotRecord` auch davor oder weit dahinter).
