@@ -419,7 +419,15 @@ struct ZoneTiles: View {
     private func words(_ tile: ZoneTile) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(tile.zone.title).fontWeight(.semibold).foregroundStyle(Ink.text)
-            if let change = tile.change { Text(change).foregroundStyle(Ink.text) }
+            if let change = tile.change {
+                // Bricht das Wort um, steht es erst etwas kleiner in einer Zeile, nie abgeschnitten.
+                ViewThatFits(in: .horizontal) {
+                    Text(change).lineLimit(1)
+                    Text(change).font(.footnote).lineLimit(1)
+                    Text(change)
+                }
+                .foregroundStyle(Ink.text)
+            }
             if let step = tile.step { LevelBar(level: step).padding(.top, 6).padding(.bottom, 3) }
             if let level = tile.level { Text(level).foregroundStyle(Ink.muted) }
             if let note = tile.note, note != tile.change { Text(note).foregroundStyle(Ink.muted) }

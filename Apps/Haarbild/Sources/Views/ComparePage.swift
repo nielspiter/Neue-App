@@ -65,7 +65,7 @@ struct ComparePage: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     picture(pair, zone: zone, top: top)
-                        .frame(height: min(600, total * (isLarge ? 0.5 : 0.7)))
+                        .frame(height: min(600, total * (isLarge ? 0.5 : 0.66)))
                     SampleNote()
                     VStack(alignment: .leading, spacing: 0) {
                         Text(title(pair, zone)).sectionTitle()
@@ -78,10 +78,10 @@ struct ComparePage: View {
                             .padding(.top, 14)
                         Text(T("result.short")).font(.footnote).foregroundStyle(Ink.muted)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 18)
+                            .padding(.top, 12)
                     }
                     .padding(.horizontal, Ink.margin)
-                    .padding(.top, 18)
+                    .padding(.top, ScreenshotSupport.showsSamples ? 8 : 18)
                     .padding(.bottom, 24)
                 }
             }
