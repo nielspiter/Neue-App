@@ -14,7 +14,7 @@ struct DemoLook: Hashable, Codable {
     var tone: Double = 0.5
     /// Titel eines Beispielvideos (z. B. „Geburtstag Oma“).
     var label: String = ""
-    /// Farbwelt des Beispielfotos (0…6): Bilder einer Serie teilen sie, verschiedene Motive unterscheiden sich.
+    /// Motiv des Beispielfotos (Nummer in `DemoMotif.all`): Bilder einer Serie teilen es.
     var palette: Int = 0
     /// Mangel, den die Messwerte des Beispiels nennen, damit Bild und Grund zusammenpassen.
     var flaw: ShotReason? = nil

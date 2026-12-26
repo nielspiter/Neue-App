@@ -37,11 +37,11 @@
 "demo.table" = "Tafel 19:30, trattoria";
 "demo.tracking" = "Zending 00340 …7781";
 "demo.train" = "Trein Wenen → Graz";
-"demo.v.beach" = "Paardenbloemen";
-"demo.v.bike" = "Zondagsontbijt";
-"demo.v.birthday" = "Kat Mimi";
-"demo.v.concert" = "Bruno in het park";
-"demo.v.garden" = "Tuin in april";
+"demo.v.beach" = "Zeilboot in de baai";
+"demo.v.bike" = "De blauwe fiets";
+"demo.v.birthday" = "Verjaardagstaart";
+"demo.v.concert" = "Concert in het park";
+"demo.v.garden" = "Tomaten op het balkon";
 "demo.v.kita" = "Salade bij Lena";
 "demo.v.timelapse" = "Lieveheersbeestje";
 "demo.v.wedding" = "Etentje samen";
@@ -145,7 +145,7 @@
 "why.estimated" = "geen datum";
 "why.oneTimeCode" = "Eenmalige code, meestal kort geldig";
 "why.ticket" = "Op %@, voorbij";
-"start.saldo.note" = "Dit kan weg: de som van alle vlakken. Grote video’s en ongelezen screenshots tellen niet mee. Hoeveel ruimte je echt wint, hangt af van iCloud en ‘Recent verwijderd’.";
+"start.saldo.note" = "Dit kan weg: de som van alle delen van de balk. Grote video’s en ongelezen screenshots tellen niet mee. Hoeveel ruimte je echt wint, hangt af van iCloud en ‘Recent verwijderd’.";
 "start.saldo.a11y" = "Kan weg: %@";
 "series.ask" = "Welke blijft?";
 "series.keepBadge" = "Blijft";
@@ -317,4 +317,4 @@
 "gone.photos.one" = "1 foto verwijderd";
 "gone.mixed" = "%d foto’s en video’s verwijderd";
 "gone.mixed.one" = "1 foto of video verwijderd";
-"band.note" = "Elk streepje is een foto: blauw kan weg, zwart blijft, kort en grijs is nog open. Bij heel veel foto’s staat één streepje voor meerdere.";
+"band.note" = "De balk verdeelt het totaal naar opslagruimte: elke tint staat ook voor zijn regel. In de lijsten is elk streepje een foto: rood kan weg, zwart blijft, kort en grijs is nog open. Bij heel veel foto’s staat één streepje voor meerdere.";

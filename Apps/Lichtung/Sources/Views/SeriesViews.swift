@@ -147,7 +147,7 @@ enum SeriesText {
 }
 
 extension PhotoSeries {
-    /// Ein Strich je Bild in der Reihenfolge der Aufnahme: schwarz bleibt, blau geht.
+    /// Ein Strich je Bild in der Reihenfolge der Aufnahme: schwarz bleibt, rot geht.
     var strokes: [PassMark] { members.enumerated().map { $0.offset == keepIndex || $0.element.item.isProtected ? .stays : .goes } }
 }
 
@@ -262,11 +262,8 @@ struct SeriesDetailView: View {
     private func mark(_ s: PhotoSeries) -> some View {
         let count = s.deletable().count
         return Button { step(decided: count > 0) { store.markSeries(s) } } label: {
-            HStack(spacing: 8) {
-                if count > 0, !large { Image(systemName: "trash").accessibilityHidden(true) }
-                Text(count == 0 ? T("access.continue") : T("series.mark", count)).lineLimit(large ? nil : 1)
-            }
-            .frame(maxWidth: .infinity)
+            Text(count == 0 ? T("access.continue") : T("series.mark", count)).lineLimit(large ? nil : 1)
+                .frame(maxWidth: .infinity)
         }
         .buttonStyle(LButtonStyle())
         .accessibilityIdentifier("series.mark")

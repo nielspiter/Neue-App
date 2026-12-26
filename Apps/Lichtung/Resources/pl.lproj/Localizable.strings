@@ -37,11 +37,11 @@
 "demo.table" = "Stolik 19:30, trattoria";
 "demo.tracking" = "Przesyłka 00340 …7781";
 "demo.train" = "Pociąg Wiedeń → Graz";
-"demo.v.beach" = "Dmuchawce";
-"demo.v.bike" = "Niedzielne śniadanie";
-"demo.v.birthday" = "Kotka Mimi";
-"demo.v.concert" = "Bruno w parku";
-"demo.v.garden" = "Ogród w kwietniu";
+"demo.v.beach" = "Żaglówka w zatoce";
+"demo.v.bike" = "Niebieski rower";
+"demo.v.birthday" = "Tort urodzinowy";
+"demo.v.concert" = "Koncert w parku";
+"demo.v.garden" = "Pomidory na balkonie";
 "demo.v.kita" = "Sałatka u Leny";
 "demo.v.timelapse" = "Biedronka";
 "demo.v.wedding" = "Kolacja we dwoje";
@@ -145,7 +145,7 @@
 "why.estimated" = "brak daty";
 "why.oneTimeCode" = "Kod jednorazowy, zwykle krótko ważny";
 "why.ticket" = "Wydarzenie %@, minęło";
-"start.saldo.note" = "To może zniknąć: suma wszystkich pól. Duże filmy i nieprzeczytane zrzuty nie są wliczone. Ile miejsca naprawdę zyskasz, zależy od iCloud i „Ostatnio usunięte”.";
+"start.saldo.note" = "To może zniknąć: suma wszystkich części paska. Duże filmy i nieprzeczytane zrzuty nie są wliczone. Ile miejsca naprawdę zyskasz, zależy od iCloud i „Ostatnio usunięte”.";
 "start.saldo.a11y" = "Może zniknąć: %@";
 "series.ask" = "Które zostaje?";
 "series.keepBadge" = "Zostaje";
@@ -317,4 +317,4 @@
 "gone.photos.one" = "Usunięte zdjęcia: 1";
 "gone.mixed" = "Usunięte zdjęcia i filmy: %d";
 "gone.mixed.one" = "Usunięte zdjęcia i filmy: 1";
-"band.note" = "Każda kreska to jedno zdjęcie: niebieska może zniknąć, czarna zostaje, krótka i szara czeka na decyzję. Przy bardzo wielu zdjęciach jedna kreska oznacza kilka.";
+"band.note" = "Pasek dzieli sumę według zajętego miejsca: każdy odcień widać też przed jego wierszem. Na listach każda kreska to jedno zdjęcie: czerwona może zniknąć, czarna zostaje, krótka i szara czeka na decyzję. Przy bardzo wielu zdjęciach jedna kreska oznacza kilka.";

@@ -1,19 +1,22 @@
 import SwiftUI
 import UIKit
 
-/// Gezeichneter Beispiel-Screenshot, flach und ohne Text in einer bestimmten Sprache. Gemalt auf einer Fläche von 100 × 130; ist der
+/// Gezeichneter Beispiel-Screenshot mit erfundenen Angaben, ohne echte Marken und ohne Text in einer bestimmten Sprache. Die Köpfe der Tickets
+/// sind so hoch, dass das runde Zeichen oben rechts ganz darin liegt. Gemalt auf einer Fläche von 100 × 130; ist der
 /// Rahmen schmaler oder flacher, zeigt er den oberen, mittleren Teil. Der erste Teil von `head` sagt, was zu sehen ist.
 struct DemoScreen: View {
     let head: String
+    private var kind: String { head.split(separator: " ").first.map(String.init) ?? "" }
 
     var body: some View {
-        let photo = head == "REZEPT" ? DemoThumb.photo(4) : nil
+        let motif = ["REZEPT": DemoMotif.bread, "STADTHALLE": DemoMotif.concert, "HOTEL": DemoMotif.mountains][kind]
+        let photo = motif.flatMap { DemoThumb.photo($0) }
         Canvas { context, size in
             let scale = max(size.width / 100, size.height / 130)
             var inner = context
             // Auf flachen Streifen rückt bei der Bordkarte die Strecke in die Mitte, statt unten angeschnitten zu sein.
             let visible = size.height / scale
-            let up = head.hasPrefix("OS") && visible < 70 ? max(0, 45 - visible / 2) : 0
+            let up = head.hasPrefix("OS") && visible < 70 ? max(0, 49 - visible / 2) : 0
             inner.translateBy(x: (size.width - 100 * scale) / 2, y: -up * scale)
             inner.scaleBy(x: scale, y: scale)
             DemoPen(context: inner, photo: photo).draw(head)
@@ -23,7 +26,7 @@ struct DemoScreen: View {
 
 private struct DemoPen {
     let context: GraphicsContext
-    /// Nur für das Rezept.
+    /// Nur für Rezept, Konzert und Hotel.
     let photo: UIImage?
 
     private static func tone(_ hex: UInt32) -> Color {
@@ -83,7 +86,7 @@ private struct DemoPen {
         let kind = head.split(separator: " ").first.map(String.init) ?? ""
         switch kind {
         case "OS": board((head.split(separator: " ").last ?? "").split(separator: "-").map(String.init))
-        case "ÖBB": train()
+        case "ZUG": train()
         case "KINO": cinema()
         case "STADTHALLE": concert()
         case "CODE": oneTimeCode()
@@ -106,51 +109,100 @@ private struct DemoPen {
 
     // MARK: Mit Ablauf
 
+    private func symbol(_ name: String, _ x: CGFloat, _ y: CGFloat, _ height: CGFloat, _ hex: UInt32) {
+        var image = context.resolve(Image(systemName: name))
+        image.shading = color(hex)
+        let width = height * image.size.width / max(1, image.size.height)
+        context.draw(image, in: CGRect(x: x - width / 2, y: y - height / 2, width: width, height: height))
+    }
+
+    /// Striche wie bei einem Barcode, die nichts bedeuten.
+    private func bars(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat, _ hex: UInt32 = 0x12151B) {
+        var at: CGFloat = 0, i = 0
+        while at < width - 2 {
+            let w: CGFloat = [1.8, 0.8, 1.2, 0.8, 2.4, 1][(i * 5 + i / 3) % 6]
+            box(x + at, y, w, height, hex)
+            at += w + [1, 1.6, 0.8, 1.2][(i * 3 + 1) % 4]
+            i += 1
+        }
+    }
+
+    /// Abrisskante, gestrichelt.
+    private func tear(_ y: CGFloat, _ hex: UInt32) {
+        var path = Path()
+        path.addLines([CGPoint(x: 6, y: y), CGPoint(x: 94, y: y)])
+        context.stroke(path, with: color(hex), style: StrokeStyle(lineWidth: 0.8, dash: [2.4, 2]))
+    }
+
+    private func pair(_ label: String, _ value: String, _ x: CGFloat, _ y: CGFloat, _ ink: UInt32 = 0x12151B, _ quiet: UInt32 = 0x7A8291) {
+        word(label, x, y, 5.2, quiet)
+        word(value, x, y + 9.5, 11, ink)
+    }
+
+    /// Fotografie über die ganze Breite, der Ausschnitt sitzt auf `focus`.
+    private func picture(_ height: CGFloat, focus: CGFloat) {
+        guard let photo else { return }
+        var top = context
+        top.clip(to: Path(CGRect(x: 0, y: 0, width: 100, height: height)))
+        let full = 100 * photo.size.height / max(1, photo.size.width)
+        top.draw(Image(uiImage: photo), in: CGRect(x: 0, y: min(0, max(height - full, height / 2 - focus * full)), width: 100, height: full))
+    }
+
     private func board(_ route: [String]) {
-        ground(0xEEF0F3)
-        box(8, 12, 84, 110, 0xFFFFFF, radius: 8)
-        context.fill(UnevenRoundedRectangle(topLeadingRadius: 8, topTrailingRadius: 8).path(in: CGRect(x: 8, y: 12, width: 84, height: 18)),
-                     with: color(0xC8102E))
-        word(route.first ?? "", 14, 45, 15)
-        word(route.last ?? "", 86, 45, 15, anchor: .trailing)
-        // Der Pfeil steht genau zwischen den beiden Wörtern, gleich welches breiter ist.
-        let middle = (14 + width(route.first ?? "", 15) + 86 - width(route.last ?? "", 15)) / 2
-        line([CGPoint(x: middle - 4, y: 45.5), CGPoint(x: middle + 4, y: 45.5)], 0x12151B, 1.5)
-        line([CGPoint(x: middle + 1.3, y: 42.8), CGPoint(x: middle + 4, y: 45.5), CGPoint(x: middle + 1.3, y: 48.2)], 0x12151B, 1.5)
-        bar(15, 59, 24)
-        bar(61, 59, 24)
-        code(31, 72, 3.5)
+        let isOut = route.first == "VIE"
+        ground(0xFFFFFF)
+        box(-60, 0, 220, 34, isOut ? 0x1F3A5F : 0x0E6B73)
+        word("BOARDING PASS", 8, 11, 5.6, 0xFFFFFF)
+        word(isOut ? "211" : "212", 8, 23, 13, 0xFFFFFF)
+        word(route.first ?? "", 8, 48, 17)
+        word(route.last ?? "", 92, 48, 17, anchor: .trailing)
+        // Das Flugzeug steht genau zwischen den beiden Wörtern, gleich welches breiter ist.
+        symbol("airplane", (100 + width(route.first ?? "", 17) - width(route.last ?? "", 17)) / 2, 48, 9, 0x7A8291)
+        word(isOut ? "06:55" : "18:20", 8, 62, 7, 0x5E6673)
+        word(isOut ? "08:10" : "19:35", 92, 62, 7, 0x5E6673, anchor: .trailing)
+        pair("GATE", isOut ? "C36" : "B7", 8, 74)
+        pair("SEAT", isOut ? "14A" : "9C", 44, 74)
+        pair("GROUP", isOut ? "2" : "4", 76, 74)
+        tear(94, 0xB4B9C2)
+        bars(8, 101, 84, 20)
     }
 
     private func train() {
         ground(0xFFFFFF)
-        box(-60, 0, 220, 26, 0xA5192A)
-        line([CGPoint(x: 9, y: 13), CGPoint(x: 34, y: 13)], 0xFFFFFF, 5)
-        word("Wien", 9, 41, 14)
-        word("Graz", 9, 59, 14)
-        word("8:58", 91, 41, 12, 0x5E6673, anchor: .trailing)
-        bar(70, 57, 21)
-        box(-60, 74, 220, 1, 0xDADDE2)
-        code(30, 83, 3.7)
+        box(-60, 0, 220, 34, 0x4A2A6B)
+        symbol("tram.fill", 14, 17, 14, 0xFFFFFF)
+        word("TICKET", 26, 17, 9, 0xFFFFFF)
+        line([CGPoint(x: 11, y: 47), CGPoint(x: 11, y: 63)], 0xB4B9C2, 1.4)
+        dot(11, 47, 2.6, 0x4A2A6B)
+        dot(11, 63, 2.6, 0x4A2A6B)
+        word("Wien", 19, 47, 13)
+        word("Graz", 19, 63, 13)
+        word("08:58", 92, 47, 10, 0x5E6673, anchor: .trailing)
+        word("11:33", 92, 63, 10, 0x5E6673, anchor: .trailing)
+        pair("WAGON", "23", 8, 78)
+        pair("SEAT", "61", 54, 78)
+        tear(98, 0xB4B9C2)
+        bars(8, 104, 84, 18)
     }
 
     private func cinema() {
         ground(0x17181D)
-        bar(10, 18, 34, 0x6E7582)
-        word("F 12", 10, 50, 30, 0xFFFFFF)
-        bar(10, 72, 52, 0x6E7582)
-        box(10, 86, 80, 34, 0xFFFFFF, radius: 4)
-        for (i, x) in [0, 4, 7, 12, 15, 20, 26, 29, 35, 38, 42, 48, 52, 55, 60, 66].enumerated() {
-            box(16 + CGFloat(x), 91, i % 3 == 0 ? 3 : 1.6, 24, 0x111111)
-        }
+        word("KINO 7", 8, 13, 9, 0xF2C14E)
+        word("20:15", 8, 26, 9, 0xFFFFFF)
+        word("F 12", 8, 54, 32, 0xFFFFFF)
+        tear(76, 0x5E6673)
+        box(8, 84, 84, 36, 0xFFFFFF, radius: 4)
+        bars(14, 90, 72, 24)
     }
 
     private func concert() {
-        ground(0x2B1A4A)
-        dot(50, 22, 46, 0xE4572E)
-        dot(50, 22, 28, 0xF7A072)
-        word("LIVE", 10, 84, 25, 0xFFFFFF)
-        word("12.5.", 10, 104, 13, 0xFFFFFF)
+        ground(0x17122B)
+        picture(66, focus: 0.55)
+        word("OPEN AIR", 8, 78, 13, 0xFFFFFF)
+        word("12.5.", 8, 91, 9, 0xF7A072)
+        word("19:00", 34, 91, 9, 0xF7A072)
+        tear(101, 0x6E668C)
+        bars(8, 107, 84, 16, 0xFFFFFF)
     }
 
     private func oneTimeCode() {
@@ -164,12 +216,11 @@ private struct DemoPen {
 
     private func parcel() {
         ground(0xFFFFFF)
-        box(-60, 0, 220, 46, 0xF6C443)
-        line([CGPoint(x: 36, y: 14), CGPoint(x: 64, y: 14), CGPoint(x: 64, y: 34), CGPoint(x: 36, y: 34), CGPoint(x: 36, y: 14)], 0x12151B, 2)
-        line([CGPoint(x: 36, y: 21), CGPoint(x: 64, y: 21)], 0x12151B, 2)
-        word("418-22", 50, 60, 18, anchor: .center)
-        bar(26, 84, 48)
-        bar(34, 94, 32)
+        box(-60, 0, 220, 34, 0xF0A92E)
+        symbol("shippingbox.fill", 18, 17, 17, 0x12151B)
+        word("418-22", 50, 48, 19, anchor: .center)
+        bar(26, 62, 48)
+        code(31, 80, 3.5)
     }
 
     private func tracking() {
@@ -192,20 +243,19 @@ private struct DemoPen {
 
     private func hotel() {
         ground(0xFFFFFF)
-        box(-60, 0, 220, 58, 0x7FA8C9)
-        var hills = Path()
-        hills.addLines([CGPoint(x: -60, y: 58), CGPoint(x: 26, y: 26), CGPoint(x: 46, y: 46), CGPoint(x: 62, y: 32), CGPoint(x: 160, y: 58)])
-        hills.closeSubpath()
-        context.fill(hills, with: color(0x4B6F8C))
-        bar(10, 70, 60, 0x5E6673, 6)
-        bar(10, 84, 78)
-        bar(10, 94, 52)
+        picture(56, focus: 0.45)
+        word("HOTEL BERGEN", 8, 67, 9.5)
+        for i in 0..<4 { symbol("star.fill", 11 + CGFloat(i) * 7, 77, 5.5, 0xE0A100) }
+        pair("CHECK-IN", "15:00", 8, 91)
+        pair("CHECK-OUT", "11:00", 54, 91)
     }
 
     private func voucher() {
         ground(0x0F7A6B)
-        word("−20 %", 50, 58, 27, 0xFFFFFF, anchor: .center)
-        bar(26, 80, 48, 0x7CC4B8)
+        symbol("book.closed.fill", 16, 18, 14, 0x7CC4B8)
+        word("−20 %", 50, 52, 27, 0xFFFFFF, anchor: .center)
+        box(12, 76, 76, 32, 0xFFFFFF, radius: 4)
+        bars(18, 82, 64, 20)
     }
 
     private func parking() {
@@ -280,12 +330,7 @@ private struct DemoPen {
 
     private func recipe() {
         ground(0xFFFFFF)
-        if let photo {
-            var top = context
-            top.clip(to: Path(CGRect(x: -60, y: 0, width: 220, height: 62)))
-            let height = 100 * photo.size.height / max(1, photo.size.width)
-            top.draw(Image(uiImage: photo), in: CGRect(x: 0, y: (62 - height) / 2, width: 100, height: height))
-        }
+        picture(62, focus: 0.58)
         bar(10, 72, 60, 0x12151B, 7)
         for (i, w) in [CGFloat(70), 54, 74].enumerated() { bar(10, 88 + CGFloat(i) * 12, w) }
     }

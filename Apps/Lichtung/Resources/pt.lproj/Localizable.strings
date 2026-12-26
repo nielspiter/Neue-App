@@ -37,11 +37,11 @@
 "demo.table" = "Mesa 19:30, trattoria";
 "demo.tracking" = "Envio 00340 …7781";
 "demo.train" = "Comboio Viena → Graz";
-"demo.v.beach" = "Dentes-de-leão";
-"demo.v.bike" = "Pequeno-almoço de domingo";
-"demo.v.birthday" = "A gata Mimi";
-"demo.v.concert" = "O Bruno no parque";
-"demo.v.garden" = "Jardim em abril";
+"demo.v.beach" = "Veleiro na baía";
+"demo.v.bike" = "A bicicleta azul";
+"demo.v.birthday" = "Bolo de aniversário";
+"demo.v.concert" = "Concerto no parque";
+"demo.v.garden" = "Tomates na varanda";
 "demo.v.kita" = "Salada em casa da Lena";
 "demo.v.timelapse" = "Joaninha";
 "demo.v.wedding" = "Jantar a dois";
@@ -145,7 +145,7 @@
 "why.estimated" = "sem data";
 "why.oneTimeCode" = "Código único, costuma durar pouco";
 "why.ticket" = "Evento a %@, passou";
-"start.saldo.note" = "Isto pode sair: a soma de todas as áreas. Os vídeos grandes e as capturas por ler não contam. O espaço que ganhas de verdade depende do iCloud e de «Apagados recentemente».";
+"start.saldo.note" = "Isto pode sair: a soma de todas as partes da barra. Os vídeos grandes e as capturas por ler não contam. O espaço que ganhas de verdade depende do iCloud e de «Apagados recentemente».";
 "start.saldo.a11y" = "Pode sair: %@";
 "series.ask" = "Qual fica?";
 "series.keepBadge" = "Fica";
@@ -317,4 +317,4 @@
 "gone.photos.one" = "1 foto apagada";
 "gone.mixed" = "%d fotos e vídeos apagados";
 "gone.mixed.one" = "1 foto ou vídeo apagado";
-"band.note" = "Cada traço é uma foto: azul pode sair, preto fica, curto e cinzento está por decidir. Se forem muitas, um traço representa várias.";
+"band.note" = "A barra divide a soma pelo espaço ocupado: cada tom aparece também antes da sua linha. Nas listas, cada traço é uma foto: vermelho pode sair, preto fica, curto e cinzento está por decidir. Se forem muitas, um traço representa várias.";

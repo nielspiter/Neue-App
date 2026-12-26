@@ -45,7 +45,6 @@ struct FieldArea: Identifiable {
 struct FieldCaption {
     let title: String
     let value: String
-    var hint = ""
 }
 
 /// Das Feld: Fläche ist Speicherplatz. Jeder Bereich ist so groß wie sein Anteil in Megabyte, darin stehen seine eigenen Bilder. Mit
@@ -56,7 +55,6 @@ struct SpaceField: View {
     let height: CGFloat
     /// Nach Bereich. Leer = zusammenhängendes Feld ohne Text.
     var captions: [String: FieldCaption] = [:]
-    var onTap: ((String) -> Void)? = nil
 
     @ScaledMetric(relativeTo: .subheadline) private var captionHeight: CGFloat = 44
 
@@ -71,10 +69,10 @@ struct SpaceField: View {
                 ForEach(Array(zip(areas, rects).enumerated()), id: \.element.0.id) { index, pair in
                     // Ab der dritten Fläche beginnt die zweite Reihe; sie rückt unter die Beschriftung der ersten.
                     let rect = pair.1.offsetBy(dx: 0, dy: index > 1 ? below : 0)
-                    // Was hier zu sehen ist, sagen die Beschriftungen; sie führen auch zum selben Ziel.
+                    // Was hier zu sehen ist, sagen die Beschriftungen.
                     block(pair.0, rect, in: captions.isEmpty ? CGRect(origin: .zero, size: size) : rect).accessibilityHidden(true)
                     if let caption = captions[pair.0.id] {
-                        label(caption, pair.0.id, width: rect.width).offset(x: rect.minX, y: rect.maxY + 2)
+                        label(caption, width: rect.width).offset(x: rect.minX, y: rect.maxY + 2)
                     }
                 }
             }
@@ -83,28 +81,14 @@ struct SpaceField: View {
         .frame(height: height + below * (areas.count > 2 ? 2 : 1))
     }
 
-    @ViewBuilder private func label(_ caption: FieldCaption, _ id: String, width: CGFloat) -> some View {
-        let text = VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 4) {
-                Text(caption.title).lFont(.smallStrong).foregroundStyle(LStyle.fg)
-                if onTap != nil {
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(LStyle.ring)
-                }
-            }
+    private func label(_ caption: FieldCaption, width: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(caption.title).lFont(.smallStrong).foregroundStyle(LStyle.fg)
             Text(caption.value).lFont(.small).foregroundStyle(LStyle.mute)
         }
         .lineLimit(1).minimumScaleFactor(0.7)
         .frame(width: width, height: captionHeight, alignment: .leading)
-        .contentShape(Rectangle())
-        if let onTap {
-            Button { onTap(id) } label: { text }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
-                .accessibilityHint(caption.hint)
-                .accessibilityIdentifier("start.area.\(id)")
-        } else {
-            text.accessibilityElement(children: .combine)
-        }
+        .accessibilityElement(children: .combine)
     }
 
     /// Außen 16 Punkt Rundung, innen 5. `outer` = das ganze Feld oder der eigene Block.
@@ -116,16 +100,8 @@ struct SpaceField: View {
                                     bottomTrailing: radius(right && bottom), topTrailing: radius(right && top))
     }
 
-    private func block(_ area: FieldArea, _ rect: CGRect, in outer: CGRect) -> some View {
-        ZStack(alignment: .topLeading) {
-            if area.items.isEmpty { plain(rect, LStyle.line, in: outer) } else { photos(area, rect, in: outer) }
-            if let onTap {
-                Color.clear.contentShape(Rectangle())
-                    .frame(width: rect.width, height: rect.height)
-                    .onTapGesture { onTap(area.id) }
-                    .offset(x: rect.minX, y: rect.minY)
-            }
-        }
+    @ViewBuilder private func block(_ area: FieldArea, _ rect: CGRect, in outer: CGRect) -> some View {
+        if area.items.isEmpty { plain(rect, LStyle.line, in: outer) } else { photos(area, rect, in: outer) }
     }
 
     private func plain(_ rect: CGRect, _ color: Color, in outer: CGRect) -> some View {
@@ -142,6 +118,56 @@ struct SpaceField: View {
                 .frame(width: tile.width, height: tile.height)
                 .offset(x: tile.minX, y: tile.minY)
         }
+    }
+}
+
+/// Die eine große Bildfläche auf dem Start: worum es beim nächsten Schritt geht, mit denselben Zeichen wie dort.
+struct NextPicture: View {
+    struct Part: Identifiable {
+        let item: LibItem
+        var sign: Sign.Kind? = nil
+        var id: String { item.id }
+    }
+
+    let parts: [Part]
+    let height: CGFloat
+
+    static func parts(_ area: AreaKind, _ report: LibraryReport) -> [Part] {
+        switch area {
+        case .series:
+            guard let s = report.series.first else { return [] }
+            return [Part(item: s.members[s.keepIndex].item, sign: .stays)] + s.deletable().prefix(2).map { Part(item: $0.item, sign: .goes) }
+        case .duplicates:
+            guard let g = report.duplicates.first, let original = g.items.first else { return [] }
+            return [Part(item: original, sign: .stays)] + g.extras.prefix(2).map { Part(item: $0, sign: .goes) }
+        case .expired:
+            return report.expired.filter(\.isSure).prefix(3).map { Part(item: $0.item, sign: .goes) }
+        case .oldScreenshots, .videos:
+            return FieldArea.pictures(area, report).prefix(3).map { Part(item: $0) }
+        }
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            HStack(spacing: SpaceLayout.gap) {
+                if let first = parts.first {
+                    tile(first, radius: LStyle.fieldRadius, sign: 30)
+                        .frame(width: parts.count == 1 ? geo.size.width : (geo.size.width - SpaceLayout.gap) * (parts.count == 2 ? 0.5 : 0.63))
+                }
+                if parts.count > 1 {
+                    VStack(spacing: SpaceLayout.gap) {
+                        ForEach(parts.dropFirst().prefix(2)) { tile($0, radius: parts.count == 2 ? LStyle.fieldRadius : 12, sign: 26) }
+                    }
+                }
+            }
+        }
+        .frame(height: height)
+    }
+
+    private func tile(_ part: Part, radius: CGFloat, sign: CGFloat) -> some View {
+        Tile(item: part.item, radius: radius)
+            .overlay { if part.item.isVideo { PlayMark(size: 22) } }
+            .overlay(alignment: .topTrailing) { if let kind = part.sign { Sign(kind: kind, size: sign).padding(8) } }
     }
 }
 

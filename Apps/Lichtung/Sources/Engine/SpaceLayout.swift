@@ -145,30 +145,26 @@ enum SpaceLayout {
 
     // MARK: Gelöschtes je Monat
 
-    /// `values` = frühere Monate (ältester zuerst, höchstens fünf), `current` = laufender Monat. Er hat seine eigene Fläche ganz am Ende.
-    static func months(_ values: [Int64], current: Int64, in size: CGSize) -> (past: [CGRect], current: CGRect?) {
-        let numbers = (values + (current > 0 ? [current] : [])).map { Double(max(0, $0)) }
-        guard !numbers.isEmpty else { return ([], nil) }
-        let width = size.width + gap, height = size.height + gap
-        // Nie mehr als drei nebeneinander, sonst passt der Betrag nicht hinein.
-        let first = numbers.count > 3 ? (numbers.count + 1) / 2 : numbers.count
-        let rows = [Array(numbers.prefix(first)), Array(numbers.dropFirst(first))].filter { !$0.isEmpty }
-        let heights = split(rows.map { $0.reduce(0, +) }, length: height, minimum: height * 0.42)
-        var result: [CGRect] = []
-        var y: CGFloat = 0
-        for (row, h) in zip(rows, heights) {
-            var x: CGFloat = 0
-            for w in split(row, length: width, minimum: min(88, width / CGFloat(row.count) * 0.9)) {
-                result.append(CGRect(x: x, y: y, width: w - gap, height: h - gap))
-                x += w
-            }
-            y += h
-        }
-        guard current > 0, let last = result.popLast() else { return (result, nil) }
-        return (result, last)
+    /// Länge je Monat im selben Maßstab, der größte füllt die Breite. Auch sehr kleine Beträge bleiben als Strich sichtbar.
+    static func lengths(_ values: [Int64], width: CGFloat) -> [CGFloat] {
+        guard let top = values.max(), top > 0, width > 0 else { return values.map { _ in 0 } }
+        return values.map { $0 > 0 ? max(3, width * CGFloat(Double($0) / Double(top))) : 0 }
     }
 
     // MARK: Strichband
+
+    /// `count` Striche nach Speicherplatz auf die Bereiche verteilt, zusammen genau `count`. Jeder Bereich bekommt mindestens drei, sonst wäre
+    /// er nicht zu sehen; sein Betrag steht immer daneben.
+    static func strokes(_ bytes: [Int64], count: Int) -> [Int] {
+        guard !bytes.isEmpty, count > 0 else { return bytes.map { _ in 0 } }
+        var end: CGFloat = 0, used = 0
+        return split(bytes.map { Double(max(0, $0)) }, length: CGFloat(count), minimum: 3).map { part in
+            end += part
+            let next = Int(end.rounded())
+            defer { used = next }
+            return next - used
+        }
+    }
 
     struct Stroke: Equatable {
         let rect: CGRect
@@ -176,7 +172,7 @@ enum SpaceLayout {
     }
 
     /// Ein Strich je Bild, nach Bereichen geteilt. Passen nicht alle in eine Reihe, gibt es bis zu `rows` Reihen; reicht auch das nicht,
-    /// steht überall gleich ein Strich für mehrere Bilder. `slots` = Fläche je Bereich zum Antippen, nie schmaler als 44.
+    /// steht überall gleich ein Strich für mehrere Bilder. `slots` = Fläche je Bereich, nie schmaler als 44.
     static func band(_ sections: [[PassMark]], in size: CGSize, rows: Int = 1, maxPitch: CGFloat = 9) -> (strokes: [Stroke], slots: [CGRect]) {
         let counts = sections.map(\.count)
         guard let most = counts.max(), most > 0, size.width > 0, size.height > 0 else { return ([], []) }
@@ -245,12 +241,12 @@ enum PhotoCrop {
     }
 }
 
-/// Ein Strich im Strichband ist immer ein Bild: `stays` schwarz, bleibt; `goes` blau, kann weg oder ist vorgemerkt; `open` kurz und grau,
-/// noch nicht entschieden; `gone` nur noch ein heller Schatten, ist gelöscht.
+/// Ein Strich im Strichband ist immer ein Bild: `stays` schwarz, bleibt; `goes` rot, kann weg oder ist vorgemerkt; `open` kurz und grau,
+/// noch nicht entschieden; `gone` nur noch ein grauer Schatten, ist gelöscht.
 enum PassMark: Equatable {
     case stays, goes, open, gone
 
-    /// Bei vielen Bildern steht ein Strich für mehrere: offen, solange eines davon offen ist, sonst blau, wenn eines geht. Ganz gelöscht ist er erst,
+    /// Bei vielen Bildern steht ein Strich für mehrere: offen, solange eines davon offen ist, sonst rot, wenn eines geht. Ganz gelöscht ist er erst,
     /// wenn alle weg sind.
     static func strokes(_ marks: [PassMark], limit: Int) -> [PassMark] {
         guard limit > 0, marks.count > limit else { return marks }

@@ -50,18 +50,18 @@ struct IntroView: View {
                 }
                 example(T("intro.series.title"), T("intro.series"), [PassMark.stays] + [PassMark](repeating: .goes, count: 6)) {
                     HStack(spacing: 3) {
-                        signed(DemoLook(palette: 5), .stays).frame(width: 112)
+                        signed(DemoLook(palette: DemoMotif.dog), .stays, variant: 2).frame(width: 112)
                         VStack(spacing: 3) {
-                            faded(DemoLook(palette: 5, flaw: .blurry))
-                            faded(DemoLook(palette: 5, flaw: .tooDark))
-                            faded(DemoLook(palette: 5, flaw: .tooBright))
+                            faded(DemoLook(palette: DemoMotif.dog, flaw: .blurry))
+                            faded(DemoLook(palette: DemoMotif.dog, flaw: .tooDark))
+                            faded(DemoLook(palette: DemoMotif.dog, flaw: .tooBright), variant: 1)
                         }
                     }
                 }
                 example(T("intro.copy.title"), T("intro.copy"), [.stays, .goes]) {
                     HStack(spacing: 3) {
-                        signed(DemoLook(palette: 2), .stays)
-                        signed(DemoLook(palette: 2), .goes)
+                        signed(DemoLook(palette: DemoMotif.bread), .stays)
+                        signed(DemoLook(palette: DemoMotif.bread), .goes)
                     }
                 }
             }
@@ -70,13 +70,13 @@ struct IntroView: View {
         }
     }
 
-    private func signed(_ look: DemoLook, _ kind: Sign.Kind) -> some View {
-        DemoThumb(look: look).pictureEdge(LStyle.thumbRadius, strong: !look.head.isEmpty)
+    private func signed(_ look: DemoLook, _ kind: Sign.Kind, variant: Int = 0) -> some View {
+        DemoThumb(look: look, variant: variant).pictureEdge(LStyle.thumbRadius, strong: !look.head.isEmpty)
             .overlay(alignment: .topTrailing) { Sign(kind: kind).padding(6) }
     }
 
-    private func faded(_ look: DemoLook) -> some View {
-        DemoThumb(look: look).goesAway().pictureEdge(5)
+    private func faded(_ look: DemoLook, variant: Int = 0) -> some View {
+        DemoThumb(look: look, variant: variant).goesAway().pictureEdge(5)
     }
 
     /// Unter jedem Beispiel sein Strichband: So lernt man es hier, ohne Erklärung.
@@ -136,12 +136,12 @@ private struct GoalPicture: View {
         case "space":
             // Das Feld im Kleinen, fast voll.
             HStack(spacing: 2) {
-                DemoThumb(look: DemoLook(palette: 5))
+                DemoThumb(look: DemoLook(palette: DemoMotif.cake))
                 VStack(spacing: 2) {
-                    DemoThumb(look: DemoLook(palette: 2))
+                    DemoThumb(look: DemoLook(palette: DemoMotif.balcony))
                     HStack(spacing: 2) {
-                        DemoThumb(look: DemoLook(palette: 3))
-                        LStyle.tint
+                        DemoThumb(look: DemoLook(palette: DemoMotif.snow))
+                        LStyle.line
                     }
                 }
             }
@@ -153,13 +153,13 @@ private struct GoalPicture: View {
             }
         case "series":
             HStack(spacing: 2) {
-                DemoThumb(look: DemoLook(palette: 6)).frame(width: 46)
+                DemoThumb(look: DemoLook(palette: DemoMotif.boat)).frame(width: 46)
                 VStack(spacing: 2) {
-                    ForEach(0..<3, id: \.self) { _ in DemoThumb(look: DemoLook(palette: 6)).goesAway() }
+                    ForEach(1..<4, id: \.self) { DemoThumb(look: DemoLook(palette: DemoMotif.boat), variant: $0).goesAway() }
                 }
             }
         default:
-            DemoThumb(look: DemoLook(palette: 0))
+            DemoThumb(look: DemoLook(palette: DemoMotif.concert))
                 .overlay { Image(systemName: "play.fill").font(.system(size: 17)).foregroundStyle(Color.white).shadow(radius: 3) }
         }
     }

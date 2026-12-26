@@ -37,11 +37,11 @@
 "demo.table" = "Tavolo 19:30, trattoria";
 "demo.tracking" = "Spedizione 00340 …7781";
 "demo.train" = "Treno Vienna → Graz";
-"demo.v.beach" = "Soffioni";
-"demo.v.bike" = "Colazione della domenica";
-"demo.v.birthday" = "La gatta Mimi";
-"demo.v.concert" = "Bruno al parco";
-"demo.v.garden" = "Giardino in aprile";
+"demo.v.beach" = "Barca a vela nella baia";
+"demo.v.bike" = "La bici blu";
+"demo.v.birthday" = "Torta di compleanno";
+"demo.v.concert" = "Concerto al parco";
+"demo.v.garden" = "Pomodori sul balcone";
 "demo.v.kita" = "Insalata da Lena";
 "demo.v.timelapse" = "Coccinella";
 "demo.v.wedding" = "Cena a due";
@@ -145,7 +145,7 @@
 "why.estimated" = "senza data";
 "why.oneTimeCode" = "Codice monouso, di solito dura poco";
 "why.ticket" = "Evento il %@, passato";
-"start.saldo.note" = "Questo potrebbe andare: la somma di tutte le superfici. I video grandi e gli screenshot non letti non contano. Lo spazio che guadagni davvero dipende da iCloud e da «Eliminati di recente».";
+"start.saldo.note" = "Questo potrebbe andare: la somma di tutte le parti della barra. I video grandi e gli screenshot non letti non contano. Lo spazio che guadagni davvero dipende da iCloud e da «Eliminati di recente».";
 "start.saldo.a11y" = "Potrebbe andare: %@";
 "series.ask" = "Quale resta?";
 "series.keepBadge" = "Resta";
@@ -317,4 +317,4 @@
 "gone.photos.one" = "1 foto eliminata";
 "gone.mixed" = "%d foto e video eliminati";
 "gone.mixed.one" = "1 foto o video eliminato";
-"band.note" = "Ogni trattino è una foto: blu può andare, nero resta, corto e grigio è ancora da decidere. Se sono tantissime, un trattino ne rappresenta diverse.";
+"band.note" = "La barra divide il totale in base allo spazio: ogni tono compare anche davanti alla sua riga. Negli elenchi ogni trattino è una foto: rosso può andare, nero resta, corto e grigio è ancora da decidere. Se sono tantissime, un trattino ne rappresenta diverse.";

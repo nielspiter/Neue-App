@@ -37,11 +37,11 @@
 "demo.table" = "Table 7:30 pm, trattoria";
 "demo.tracking" = "Shipment 00340 …7781";
 "demo.train" = "Train Vienna → Graz";
-"demo.v.beach" = "Dandelions";
-"demo.v.bike" = "Sunday breakfast";
-"demo.v.birthday" = "Mimi the cat";
-"demo.v.concert" = "Bruno in the park";
-"demo.v.garden" = "Garden in April";
+"demo.v.beach" = "Sailing boat in the bay";
+"demo.v.bike" = "The blue bike";
+"demo.v.birthday" = "Birthday cake";
+"demo.v.concert" = "Concert in the park";
+"demo.v.garden" = "Tomatoes on the balcony";
 "demo.v.kita" = "Salad at Lena’s";
 "demo.v.timelapse" = "Ladybird";
 "demo.v.wedding" = "Dinner for two";
@@ -145,7 +145,7 @@
 "why.estimated" = "no date";
 "why.oneTimeCode" = "One-time code, usually short-lived";
 "why.ticket" = "Event on %@, over";
-"start.saldo.note" = "This could go: the sum of all areas in the picture. Large videos and unread screenshots are not counted. How much space you really gain depends on iCloud and “Recently Deleted”.";
+"start.saldo.note" = "This could go: the sum of all sections in the bar. Large videos and unread screenshots are not counted. How much space you really gain depends on iCloud and “Recently Deleted”.";
 "start.saldo.a11y" = "Could go: %@";
 "series.ask" = "Which one stays?";
 "series.keepBadge" = "Stays";
@@ -317,4 +317,4 @@
 "gone.photos.one" = "1 photo deleted";
 "gone.mixed" = "%d photos and videos deleted";
 "gone.mixed.one" = "1 photo or video deleted";
-"band.note" = "Each line is one photo: blue can go, black stays, short and grey is still open. With very many photos, one line stands for several.";
+"band.note" = "The bar splits the total by storage: each shade also stands in front of its row. In the lists, each line is one photo: red can go, black stays, short and grey is still open. With very many photos, one line stands for several.";

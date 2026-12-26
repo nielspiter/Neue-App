@@ -65,7 +65,7 @@ struct VideosView: View {
         let radius: CGFloat = 8
         return Tile(item: video, radius: radius)
             .frame(width: size.width, height: size.height)
-            .overlay { if on { RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(LStyle.acFill, lineWidth: 4) } }
+            .overlay { if on { RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(LStyle.away, lineWidth: 4) } }
             .overlay(alignment: .topTrailing) { Sign(kind: on ? .goes : .open, size: 26).padding(7) }
             .overlay(alignment: .bottomLeading) { mark(video, isSmall: size.height < 110).padding(7) }
             .pick(on: on, tap: { toggle(video) }, hold: { viewing = video })

@@ -244,12 +244,40 @@ final class ReportTests: XCTestCase {
 }
 
 final class DemoPaletteTests: XCTestCase {
-    /// Bilder einer Serie teilen die Farbwelt, die Farbwelt ist bei jedem Start gleich und liegt im Bereich 0…6.
+    /// Bilder einer Serie teilen das Motiv, das Motiv ist bei jedem Start gleich, und es gibt es wirklich.
     func testSeriesShareStablePalette() {
         XCTAssertEqual(DemoLibrary.palette(for: "demo-ser-3-0"), DemoLibrary.palette(for: "demo-ser-3-4"))
         XCTAssertEqual(DemoLibrary.palette(for: "demo-ser-3-0"), DemoLibrary.palette(for: "demo-ser-3-0"))
         let all = Set((0..<41).map { DemoLibrary.palette(for: "demo-ser-\($0)-0") })
-        XCTAssertTrue(all.allSatisfy { (0..<7).contains($0) })
+        XCTAssertTrue(all.allSatisfy { DemoMotif.all.indices.contains($0) })
         XCTAssertGreaterThan(all.count, 3)
+        XCTAssertGreaterThanOrEqual(DemoMotif.all.count, 14, "nicht immer dieselben Bilder")
+    }
+
+    /// Serien zeigen verschiedene Aufnahmen: Ein Bild wiederholt sich erst, wenn alle gezeigt sind, und unscharf ist nur, was so heißt.
+    func testSeriesShowDifferentShots() {
+        for motif in DemoMotif.all where !motif.frames.isEmpty {
+            let files = (0..<motif.frames.count).map { motif.file($0) }
+            XCTAssertEqual(Set(files).count, motif.frames.count, motif.name)
+            XCTAssertGreaterThanOrEqual(files.count, 3, motif.name)
+            if let blurred = motif.blurred {
+                XCTAssertFalse(motif.frames.contains(blurred), motif.name)
+                XCTAssertFalse(files.contains(motif.file(0, blurry: true)), motif.name)
+            }
+            XCTAssertEqual(motif.round(motif.frames.count - 1), 0)
+            XCTAssertEqual(motif.round(motif.frames.count), 1)
+        }
+        // Die vier größten Serien stehen in der Liste oben und haben alle echte Aufnahmen.
+        for s in DemoLibrary.report().applying(Choices()).series.prefix(4) {
+            XCTAssertFalse(DemoMotif.at(DemoLibrary.palette(for: s.members[0].id)).frames.isEmpty, s.id)
+        }
+    }
+
+    /// Jede Aufnahme liegt in der App.
+    func testEveryDemoPhotoExists() {
+        for motif in DemoMotif.all {
+            let files = Set((0..<4).map { motif.file($0) } + [motif.file(0, blurry: true)])
+            for file in files { XCTAssertNotNil(Bundle.main.path(forResource: file, ofType: "jpg"), file) }
+        }
     }
 }

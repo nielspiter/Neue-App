@@ -8,7 +8,7 @@ enum MeRoute: Hashable {
     case about
 }
 
-/// Ich: was seit Beginn gelöscht wurde, als Feld mit einer Fläche je Monat, das Gratis-Konto und wenige Zeilen. Abo, Datenschutz, Hilfe
+/// Ich: was seit Beginn gelöscht wurde, als Balken je Monat, das Gratis-Konto und wenige Zeilen. Abo, Datenschutz, Hilfe
 /// und Löschen aller Daten stehen auf der Seite dahinter.
 struct MeView: View {
     @Environment(LibraryStore.self) private var store
@@ -123,63 +123,48 @@ struct MeView: View {
     }
 }
 
-/// Gelöschtes je Monat, jeder Monat mit eigener Fläche und eigenem Namen, der laufende in Azur. Bei Bedienhilfen-Schrift als Zeilen.
+/// Gelöschtes je Monat als Balken im selben Maßstab: Name, Balken, Betrag; der laufende in Schwarz. Bei Bedienhilfen-Schrift als Zeilen.
 private struct MonthField: View {
     let months: [Ledger.Past]
     @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .subheadline) private var nameWidth: CGFloat = 46
+    @ScaledMetric(relativeTo: .subheadline) private var sumWidth: CGFloat = 74
 
     var body: some View {
-        let key = FreeAllowance.monthKey(LichtClock.now)
-        let current = months.last.flatMap { FreeAllowance.monthKey($0.date) == key ? $0 : nil }
-        let past = current == nil ? Array(months.suffix(5)) : Array(months.dropLast().suffix(5))
+        let shown = Array(months.suffix(6))
         if typeSize.isAccessibilitySize {
             VStack(spacing: 0) {
-                ForEach(past + (current.map { [$0] } ?? [])) { month in
+                ForEach(shown) { month in
                     LineRow(title: Fmt.month(month.date), value: amount(month))
                     ThinRule()
                 }
             }
         } else {
-            field(past, current)
+            VStack(spacing: 0) { ForEach(shown) { row($0, in: shown) } }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel((past + (current.map { [$0] } ?? [])).map { Fmt.month($0.date) + " " + amount($0) }.joined(separator: ", "))
+                .accessibilityLabel(shown.map { Fmt.month($0.date) + " " + amount($0) }.joined(separator: ", "))
         }
     }
 
     private func amount(_ month: Ledger.Past) -> String { Fmt.size(ByteSum(bytes: month.freed, isEstimate: month.isEstimate)) }
 
-    private func field(_ past: [Ledger.Past], _ current: Ledger.Past?) -> some View {
-        GeometryReader { geo in
-            let layout = SpaceLayout.months(past.map(\.freed), current: current?.freed ?? 0, in: geo.size)
-            ZStack(alignment: .topLeading) {
-                ForEach(Array(zip(past, layout.past)), id: \.0.id) { month, rect in
-                    tile(month, rect, in: geo.size, isCurrent: false)
-                }
-                if let current, let rect = layout.current { tile(current, rect, in: geo.size, isCurrent: true) }
+    private func row(_ month: Ledger.Past, in shown: [Ledger.Past]) -> some View {
+        let isCurrent = FreeAllowance.monthKey(month.date) == FreeAllowance.monthKey(LichtClock.now)
+        return HStack(spacing: 10) {
+            Text(Fmt.monthShort(month.date)).lFont(isCurrent ? .smallStrong : .small).foregroundStyle(LStyle.fg)
+                .frame(width: nameWidth, alignment: .leading)
+            GeometryReader { geo in
+                let lengths = SpaceLayout.lengths(shown.map(\.freed), width: geo.size.width)
+                let place = shown.firstIndex { $0.id == month.id } ?? 0
+                RoundedRectangle(cornerRadius: 3, style: .continuous).fill(isCurrent ? LStyle.fg : LStyle.ring.opacity(0.55))
+                    .frame(width: lengths[place], height: 14)
+                    .frame(maxHeight: .infinity)
             }
+            Text(amount(month)).lFont(isCurrent ? .smallStrong : .small).foregroundStyle(LStyle.fg)
+                .frame(minWidth: sumWidth, alignment: .trailing)
         }
-        .frame(height: past.isEmpty ? 56 : 148)
-    }
-
-    private func tile(_ month: Ledger.Past, _ rect: CGRect, in size: CGSize, isCurrent: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(Fmt.monthShort(month.date)).lFont(.smallStrong)
-            Text(amount(month)).lFont(.small)
-        }
-        .foregroundStyle(isCurrent ? LStyle.onFill : LStyle.fg)
-        .lineLimit(1).minimumScaleFactor(0.6)
-        .padding(.horizontal, 10).padding(.vertical, 8)
-        .frame(width: rect.width, height: rect.height, alignment: .topLeading)
-        .background(shape(rect, in: size).fill(isCurrent ? LStyle.acFill : LStyle.tint))
-        .offset(x: rect.minX, y: rect.minY)
-    }
-
-    /// Außen im Feld 16 Punkt Rundung, innen 5.
-    private func shape(_ rect: CGRect, in size: CGSize) -> UnevenRoundedRectangle {
-        let left = rect.minX < 1, right = rect.maxX > size.width - 1, top = rect.minY < 1, bottom = rect.maxY > size.height - 1
-        func radius(_ outer: Bool) -> CGFloat { min(outer ? LStyle.fieldRadius : LStyle.tileRadius, min(rect.width, rect.height) / 2) }
-        return UnevenRoundedRectangle(topLeadingRadius: radius(left && top), bottomLeadingRadius: radius(left && bottom),
-                                      bottomTrailingRadius: radius(right && bottom), topTrailingRadius: radius(right && top), style: .continuous)
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .frame(height: shown.count > 4 ? 30 : 36)
     }
 }
 

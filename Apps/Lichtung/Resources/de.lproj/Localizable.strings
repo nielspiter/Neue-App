@@ -37,11 +37,11 @@
 "demo.table" = "Tisch 19:30, Trattoria";
 "demo.tracking" = "Sendung 00340 …7781";
 "demo.train" = "Zug Wien → Graz";
-"demo.v.beach" = "Pusteblumen";
-"demo.v.bike" = "Frühstück am Sonntag";
-"demo.v.birthday" = "Katze Mimi";
-"demo.v.concert" = "Bruno im Park";
-"demo.v.garden" = "Garten im April";
+"demo.v.beach" = "Segelboot in der Bucht";
+"demo.v.bike" = "Das blaue Rad";
+"demo.v.birthday" = "Geburtstag mit Torte";
+"demo.v.concert" = "Konzert im Park";
+"demo.v.garden" = "Tomaten auf dem Balkon";
 "demo.v.kita" = "Salat bei Lena";
 "demo.v.timelapse" = "Marienkäfer";
 "demo.v.wedding" = "Abendessen zu zweit";
@@ -145,7 +145,7 @@
 "why.estimated" = "kein Datum";
 "why.oneTimeCode" = "Einmal-Code, meist nur kurz gültig";
 "why.ticket" = "Termin am %@, vorbei";
-"start.saldo.note" = "Das könnte weg: die Summe aller Flächen im Feld. Große Videos und ungelesene Screenshots zählen nicht mit. Wie viel Platz wirklich frei wird, hängt von iCloud und „Zuletzt gelöscht“ ab.";
+"start.saldo.note" = "Das könnte weg: die Summe aller Abschnitte im Balken. Große Videos und ungelesene Screenshots zählen nicht mit. Wie viel Platz wirklich frei wird, hängt von iCloud und „Zuletzt gelöscht“ ab.";
 "start.saldo.a11y" = "Könnte weg: %@";
 "series.ask" = "Welches bleibt?";
 "series.keepBadge" = "Bleibt";
@@ -317,4 +317,4 @@
 "gone.photos.one" = "1 Bild gelöscht";
 "gone.mixed" = "%d Bilder und Videos gelöscht";
 "gone.mixed.one" = "1 Bild oder Video gelöscht";
-"band.note" = "Jeder Strich ist ein Bild: Blau kann weg, Schwarz bleibt, kurz und grau ist noch offen. Bei sehr vielen Bildern steht ein Strich für mehrere.";
+"band.note" = "Der Balken teilt die Summe nach Speicherplatz auf: Jeder Ton steht auch vor der Zeile seines Bereichs. In den Listen ist jeder Strich ein Bild: Rot kann weg, Schwarz bleibt, kurz und grau ist noch offen. Bei sehr vielen Bildern steht ein Strich für mehrere.";

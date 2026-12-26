@@ -1,4 +1,48 @@
+import CoreGraphics
 import Foundation
+
+/// Die Motive der Beispielfotos (Herkunft: Resources/DemoPhotos/LIZENZEN.md).
+struct DemoMotif {
+    let name: String
+    /// Scharfe Aufnahmen derselben Serie; leer = nur ein Bild.
+    var frames: [Int] = []
+    /// Die verwackelte Aufnahme der Serie.
+    var blurred: Int? = nil
+    /// Mitte des Motivs, 0 bis 1.
+    let focus: CGPoint
+
+    static let cake = 0, boat = 1, dog = 2, mountains = 3, balcony = 4, concert = 5, bike = 6, bread = 7, snow = 8
+    static let pasta = 9, beetle = 10, breakfast = 11, salad = 12, dandelion = 13
+
+    static let all = [
+        DemoMotif(name: "demo-torte", frames: [1, 2, 4], blurred: 3, focus: CGPoint(x: 0.5, y: 0.6)),
+        DemoMotif(name: "demo-segelboot", frames: [1, 3, 4, 2], focus: CGPoint(x: 0.67, y: 0.38)),
+        DemoMotif(name: "demo-hund", frames: [1, 2, 3], blurred: 4, focus: CGPoint(x: 0.5, y: 0.42)),
+        DemoMotif(name: "demo-berge", focus: CGPoint(x: 0.45, y: 0.5)),
+        DemoMotif(name: "demo-balkon", focus: CGPoint(x: 0.42, y: 0.55)),
+        DemoMotif(name: "demo-konzert", focus: CGPoint(x: 0.6, y: 0.55)),
+        DemoMotif(name: "demo-rad", focus: CGPoint(x: 0.5, y: 0.62)),
+        DemoMotif(name: "demo-brot", focus: CGPoint(x: 0.5, y: 0.58)),
+        DemoMotif(name: "demo-schnee", focus: CGPoint(x: 0.45, y: 0.5)),
+        DemoMotif(name: "demo-pasta", focus: CGPoint(x: 0.4, y: 0.4)),
+        DemoMotif(name: "demo-kaefer", focus: CGPoint(x: 0.47, y: 0.55)),
+        DemoMotif(name: "demo-fruehstueck", focus: CGPoint(x: 0.52, y: 0.5)),
+        DemoMotif(name: "demo-salat", focus: CGPoint(x: 0.5, y: 0.5)),
+        DemoMotif(name: "demo-pusteblume", focus: CGPoint(x: 0.45, y: 0.55)),
+    ]
+
+    static func at(_ palette: Int) -> DemoMotif { all[((palette % all.count) + all.count) % all.count] }
+
+    /// Datei zum Bild Nummer `variant` einer Serie. „Unscharf“ zeigt die Aufnahme, die wirklich verwackelt ist.
+    func file(_ variant: Int, blurry: Bool = false) -> String {
+        guard !frames.isEmpty else { return name }
+        if blurry, let blurred { return "\(name)-\(blurred)" }
+        return "\(name)-\(frames[variant % frames.count])"
+    }
+
+    /// Wie oft die Aufnahmen schon durch sind: Erst dann wird ein Bild wiederholt, mit anderem Ausschnitt.
+    func round(_ variant: Int) -> Int { frames.isEmpty ? variant % 4 : (variant / frames.count) % 4 }
+}
 
 /// Beispieldaten für Bildschirmfotos (`-seedDemo YES`), ohne Fotozugriff.
 /// Bordkarte VIE→BER, Abholcode Paketshop 418-22, Konzert Stadthalle 12.5., zusammen 2,43 GB.
@@ -24,11 +68,17 @@ enum DemoLibrary {
                 demo: DemoLook(head: "", tone: tone, palette: motif ?? palette(for: id), flaw: flaw))
     }
 
-    /// Feste Farbwelt je Motiv (Serie, Kopien-Gruppe) bzw. je Bild im Durchgang; ohne `hashValue`, damit sie bei jedem Start gleich ist.
+    /// Festes Motiv je Serie, Kopien-Gruppe oder Bild im Durchgang; ohne `hashValue`, damit es bei jedem Start gleich ist.
     static func palette(for id: String) -> Int {
         let parts = id.split(separator: "-")
+        // Große Serien, die in der Liste oben stehen, zeigen wirklich verschiedene Aufnahmen; die größte ist der Hund.
+        if id.hasPrefix("demo-ser-"), parts.count > 2, let k = Int(parts[2]) {
+            if k == 0 { return DemoMotif.dog }
+            if k % 4 > 1 { return [DemoMotif.cake, DemoMotif.boat, DemoMotif.dog][(k / 4) % 3] }
+            return DemoMotif.mountains + (k * 5) % (DemoMotif.all.count - DemoMotif.mountains)
+        }
         let key = id.hasPrefix("demo-month") || parts.count < 2 ? id : parts.dropLast().joined(separator: "-")
-        return key.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF } % 7
+        return key.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF } % DemoMotif.all.count
     }
 
     /// Fester Tag der Beispieldaten: Montag, 14. Dezember 2026, 9:41. So passen Datum, Monat und Summen auf allen Seiten zusammen.
@@ -47,7 +97,7 @@ enum DemoLibrary {
         let expired: [(head: String, title: String, text: String, day: Date, kb: Int64)] = [
             ("OS 211 VIE-BER", T("demo.boarding"), "Bordkarte\nFlug OS 211\nVIE nach BER\n#\nGate C36\nSitz 14A\n06:55", inPass(3), 2_100),
             ("OS 212 BER-VIE", T("demo.boarding2"), "Bordkarte\nFlug OS 212\nBER nach VIE\n#\nGate B7\nSitz 9C\n18:20", date(year, 11, 6), 2_000),
-            ("ÖBB WIEN-GRAZ", T("demo.train"), "Fahrkarte\nWien nach Graz\nAbfahrt # 08:58\nWagen 23 Platz 61", date(year, 10, 18), 1_800),
+            ("ZUG WIEN-GRAZ", T("demo.train"), "Fahrkarte\nWien nach Graz\nAbfahrt # 08:58\nWagen 23 Platz 61", date(year, 10, 18), 1_800),
             ("KINO 7 REIHE F", T("demo.cinema"), "Kino Ticket\nVorstellung # 20:15\nSaal 7 Reihe F Platz 12", date(year, 10, 4), 2_200),
             ("STADTHALLE 12.5.", T("demo.concert"), "Stadthalle Wien\nKonzert Ticket\nEinlass # 19:00\nReihe 7 Platz 12", date(year, 5, 12), 3_000),
             ("CODE 482913", T("demo.code"), "Ihr Bestätigungscode lautet 482913", inPass(4), 400),
@@ -75,8 +125,8 @@ enum DemoLibrary {
         func shotMetrics(_ sharpness: Double, _ brightness: Double) -> ShotMetrics {
             ShotMetrics(sharpness: sharpness, faceQuality: nil, eyesOpen: 0, faces: 0, brightness: brightness)
         }
-        let seeufer = [shotMetrics(410, 0.5), shotMetrics(820, 0.08), shotMetrics(1260, 0.52), shotMetrics(300, 0.47),
-                       shotMetrics(1180, 0.5), shotMetrics(990, 0.95), shotMetrics(1100, 0.5)]
+        let park = [shotMetrics(410, 0.5), shotMetrics(1180, 0.5), shotMetrics(1260, 0.52), shotMetrics(820, 0.08),
+                    shotMetrics(1100, 0.5), shotMetrics(990, 0.95), shotMetrics(300, 0.47)]
         func makeSeries(_ id: String, _ start: Date, _ metrics: [ShotMetrics], _ each: Int64) -> PhotoSeries {
             let best = SeriesGrouping.best(metrics)
             let members = metrics.enumerated().map { i, m -> SeriesMember in
@@ -88,7 +138,7 @@ enum DemoLibrary {
             return PhotoSeries.make(id: id, members: members)
                 ?? PhotoSeries(id: id, members: members, keepIndex: best.index, keepReasons: best.reasons)
         }
-        series.append(makeSeries("demo-ser-0", date(year, 10, 12, 16, 4), seeufer, 8_000_000))
+        series.append(makeSeries("demo-ser-0", date(year, 10, 12, 16, 4), park, 8_000_000))
         for k in 1..<41 {
             let count = 2 + (k % 4)
             let metrics = (0..<count).map { i in shotMetrics(Double(400 + ((i * 37 + k * 11) % 9) * 110), 0.5) }
@@ -99,12 +149,12 @@ enum DemoLibrary {
 
         // 63 exakte Kopien in 21 Gruppen, zusammen 1.008 MB: (Kopien, Kilobyte je Bild, Monat, Tag, Motiv)
         let copies: [(extras: Int, kb: Int64, month: Int, day: Int, motif: Int)] = [
-            (5, 24400, 10, 23, 2), (4, 22400, 8, 2, 4), (3, 26100, 5, 17, 6), (6, 12200, 11, 8, 1),
-            (2, 28300, 2, 14, 0), (3, 18300, 7, 29, 3), (4, 13100, 9, 12, 5), (3, 16700, 3, 6, 2),
-            (2, 24000, 6, 21, 4), (5, 9000, 10, 3, 6), (3, 14200, 4, 25, 1), (1, 26900, 1, 9, 1),
-            (4, 9200, 8, 18, 0), (2, 17700, 11, 21, 3), (3, 11100, 5, 4, 5), (1, 28700, 7, 11, 6),
-            (4, 7600, 2, 27, 2), (2, 14500, 9, 30, 4), (1, 26300, 3, 22, 0), (3, 8200, 6, 5, 3),
-            (2, 11950, 1, 24, 5)
+            (5, 24400, 10, 23, 7), (4, 22400, 8, 2, 3), (3, 26100, 5, 17, 6), (6, 12200, 11, 8, 9),
+            (2, 28300, 2, 14, 8), (3, 18300, 7, 29, 1), (4, 13100, 9, 12, 12), (3, 16700, 3, 6, 11),
+            (2, 24000, 6, 21, 4), (5, 9000, 10, 3, 2), (3, 14200, 4, 25, 13), (1, 26900, 1, 9, 8),
+            (4, 9200, 8, 18, 5), (2, 17700, 11, 21, 0), (3, 11100, 5, 4, 10), (1, 28700, 7, 11, 4),
+            (4, 7600, 2, 27, 7), (2, 14500, 9, 30, 6), (1, 26300, 3, 22, 9), (3, 8200, 6, 5, 5),
+            (2, 11950, 1, 24, 11)
         ]
         r.duplicates = copies.enumerated().map { g, c in
             let taken = date(year, c.month, c.day, 9 + g % 10, (g * 17) % 60)
@@ -173,9 +223,10 @@ enum DemoLibrary {
         return r
     }
 
-    /// Welches Beispielfoto zu welchem Beispielvideo passt (Nummer in `DemoThumb.photos`).
-    private static let motif = ["vid-oma": 5, "vid-hochzeit": 0, "vid-kita": 4, "vid-konzert": 3, "vid-grado": 6, "vid-schulweg": 1,
-                                "vid-garten": 6, "vid-rad": 2]
+    /// Welches Beispielfoto zu welchem Beispielvideo passt (Nummer in `DemoMotif.all`).
+    private static let motif = ["vid-oma": DemoMotif.cake, "vid-hochzeit": DemoMotif.pasta, "vid-kita": DemoMotif.salad,
+                                "vid-konzert": DemoMotif.concert, "vid-grado": DemoMotif.boat, "vid-schulweg": DemoMotif.beetle,
+                                "vid-garten": DemoMotif.balcony, "vid-rad": DemoMotif.bike]
 
     /// Beispiel für „Ich“: 6,10 GB seit September.
     static func ledger(now: Date = DemoLibrary.today) -> Ledger {
@@ -194,9 +245,9 @@ enum DemoLibrary {
     /// Bilder im Durchgang, die auf den Fotos zu sehen sind: Größe, Motiv, Mangel. Zusammen mit Bordkarte und Code sind neun
     /// Vorgemerkte 29 MB groß und alle zwölf 36 MB.
     private static let monthSpecials: [Int: (bytes: Int64, motif: Int, flaw: ShotReason?)] = [
-        4: (3_900_000, 1, nil), 5: (4_100_000, 4, nil), 6: (3_600_000, 6, nil), 11: (3_800_000, 0, nil), 15: (3_700_000, 5, .blurry),
-        18: (3_500_000, 2, nil), 22: (3_900_000, 1, .tooDark), 23: (3_400_000, 3, nil),
-        39: (2_200_000, 3, .tooBright), 64: (2_500_000, 6, .blurry), 95: (2_300_000, 4, nil),
+        4: (3_900_000, 6, nil), 5: (4_100_000, 12, nil), 6: (3_600_000, 0, nil), 11: (3_800_000, 9, nil), 15: (3_700_000, 2, .blurry),
+        18: (3_500_000, 11, nil), 22: (3_900_000, 3, .tooDark), 23: (3_400_000, 8, nil),
+        39: (2_200_000, 7, .tooBright), 64: (2_500_000, 5, .blurry), 95: (2_300_000, 4, nil),
     ]
 
     /// Plätze im Durchgang, die vorgemerkt sind: nach 25 Entscheidungen neun, am Ende zwölf.

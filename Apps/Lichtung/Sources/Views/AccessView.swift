@@ -21,10 +21,10 @@ struct AccessView: View {
             ThinRule()
             PictureRow(text: T("access.b1")) { DemoThumb(look: DemoLook(head: "OS 211 VIE-BER")) }
             ThinRule()
-            PictureRow(text: T("access.b2")) { DemoThumb(look: DemoLook(palette: 5)) }
+            PictureRow(text: T("access.b2")) { DemoThumb(look: DemoLook(palette: DemoMotif.dog)) }
             ThinRule()
             PictureRow(text: T("access.b3")) {
-                DemoThumb(look: DemoLook(palette: 2)).overlay { Sign(kind: .goes, size: 32) }
+                DemoThumb(look: DemoLook(palette: DemoMotif.bread)).overlay { Sign(kind: .goes, size: 32) }
             }
             ThinRule()
             Text(T(store.access == .denied ? "access.denied" : "access.limited"))

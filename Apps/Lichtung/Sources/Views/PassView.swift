@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Durchgang: ein Monat, ein Bild nach dem anderen, zwei gleich breite Knöpfe. Oben steht für jedes Bild ein Strich: schwarz bleibt,
-/// blau geht, kurz und grau ist offen. Zuerst Abgelaufenes, dann Serien, dann der Rest. Gelöscht wird gesammelt am Ende.
+/// rot geht, kurz und grau ist offen. Zuerst Abgelaufenes, dann Serien, dann der Rest. Gelöscht wird gesammelt am Ende.
 struct PassView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -119,12 +119,12 @@ struct PassView: View {
         .accessibilityAction(named: Text(T("pass.keep"))) { decide(item, keep: true) }
     }
 
-    /// Dieselben Farben und Zeichen wie auf den Bildern: Azur mit Papierkorb geht, Schwarz mit Haken bleibt.
+    /// Dieselben Farben und Zeichen wie auf den Bildern: Rot mit Papierkorb geht, Schwarz mit Haken bleibt.
     private func buttons(_ item: LibItem) -> some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
         return layout {
             Button { decide(item, keep: false) } label: { label("trash", T("pass.away")) }
-                .buttonStyle(LButtonStyle())
+                .buttonStyle(LButtonStyle(kind: .danger))
                 .accessibilityIdentifier("pass.away")
             Button { decide(item, keep: true) } label: { label("checkmark", T("pass.keep")) }
                 .buttonStyle(LButtonStyle(kind: .stay))

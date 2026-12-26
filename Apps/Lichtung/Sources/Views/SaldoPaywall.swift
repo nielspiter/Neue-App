@@ -89,7 +89,7 @@ struct SaldoPaywall: View {
                 Text(T("paywall.sub")).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.vertical, 10)
             } else {
                 Text(T("pay.sub")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
-                own.padding(.top, 12).padding(.bottom, 18)
+                own.padding(.top, 12).padding(.bottom, 14)
             }
             if let offer {
                 VStack(spacing: 8) { ForEach(offers) { plan($0, on: $0.id == offer.id) } }
@@ -131,6 +131,8 @@ struct SaldoPaywall: View {
                 }
                 .padding(.bottom, 6)
                 LineRow(title: T("pay.now"), value: T("pay.now.count", free, proposed), strongValue: true, minHeight: 34)
+                // Ein Kontingent, darum ein Balken und kein Strichband.
+                ShareBar(fraction: Double(free) / Double(proposed)).padding(.top, 2).padding(.bottom, 10)
             }
             Hint(T("kern.paywall.free"))
         }

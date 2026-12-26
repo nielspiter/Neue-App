@@ -92,7 +92,7 @@ final class FeldTests: XCTestCase {
         let band = SpaceLayout.band(counts.map { Array(repeating: PassMark.goes, count: $0) }, in: size, rows: 4)
         XCTAssertEqual(band.strokes.count, 386)
         XCTAssertEqual(band.slots.count, 4)
-        for slot in band.slots { XCTAssertGreaterThanOrEqual(slot.width, 43.99, "groß genug zum Antippen") }
+        for slot in band.slots { XCTAssertGreaterThanOrEqual(slot.width, 43.99, "gut zu sehen") }
         for (a, b) in zip(band.slots, band.slots.dropFirst()) { XCTAssertLessThan(a.maxX, b.minX) }
         var first = 0
         for (count, slot) in zip(counts, band.slots) {
@@ -170,24 +170,52 @@ final class FeldTests: XCTestCase {
         XCTAssertEqual(SpaceLayout.chunks(Array(0..<20)).flatMap { $0 }, Array(0..<20))
     }
 
-    func testMonths() throws {
-        let size = CGSize(width: 353, height: 148)
-        let field = SpaceLayout.months([2200, 1900, 1720], current: 280, in: size)
-        XCTAssertEqual(field.past.count, 3)
-        let now = try XCTUnwrap(field.current)
-        XCTAssertEqual(now.maxY, 148, accuracy: 0.01)
-        // Der laufende Monat hat seine eigene Fläche und sitzt nicht im Vormonat.
-        XCTAssertEqual(now.minY, field.past[2].minY, accuracy: 0.01)
-        XCTAssertEqual(now.minX, field.past[2].maxX + SpaceLayout.gap, accuracy: 0.01)
-        XCTAssertGreaterThanOrEqual(now.width, 80, "Name und Betrag passen hinein")
-        check(field.past + [now], in: size, "Monate")
-        XCTAssertNil(SpaceLayout.months([5], current: 0, in: size).current)
-        XCTAssertTrue(SpaceLayout.months([], current: 0, in: size).past.isEmpty)
-        XCTAssertEqual(SpaceLayout.months([], current: 7, in: size).current?.size, size)
-        XCTAssertEqual(SpaceLayout.months([1, 2, 3, 4, 5], current: 6, in: size).past.count, 5)
+    /// Balken je Monat: Die Längen verhalten sich wie die Beträge (280 MB zu 1,72 GB), der größte füllt die Breite.
+    func testMonthsKeepTheirRatio() {
+        let bars = SpaceLayout.lengths([2200, 1900, 1720, 280], width: 220)
+        XCTAssertEqual(bars.count, 4)
+        XCTAssertEqual(bars[0], 220, accuracy: 0.01)
+        XCTAssertEqual(bars[3] / bars[2], 280.0 / 1720.0, accuracy: 0.001)
+        XCTAssertEqual(bars[1] / bars[0], 1900.0 / 2200.0, accuracy: 0.001)
+        XCTAssertEqual(SpaceLayout.lengths([1_000_000, 1], width: 220)[1], 3, "Sehr wenig bleibt sichtbar")
+        XCTAssertEqual(SpaceLayout.lengths([5, 0], width: 220), [220, 0])
+        XCTAssertEqual(SpaceLayout.lengths([0, 0], width: 220), [0, 0])
+        XCTAssertTrue(SpaceLayout.lengths([], width: 220).isEmpty)
     }
 
-    /// Strichleiste: Zusammengefasst heißt offen, solange eines offen ist, und blau, sobald eines geht.
+    /// Band der großen Zahl: Breite ist Speicherplatz, nicht Bilderzahl, und keine zwei losen Striche am Ende.
+    @MainActor
+    func testSpaceBandFollowsBytes() {
+        let r = DemoLibrary.report()
+        let bytes = StartView.rows(r).map { r.bytes($0) }
+        let parts = SpaceLayout.strokes(bytes, count: 84)
+        XCTAssertEqual(parts.reduce(0, +), 84)
+        XCTAssertEqual(parts[3], 3, "11 MB: das Mindestmaß")
+        // Die übrigen teilen sich den Rest genau nach Größe, bis auf einen halben Strich an jeder Grenze.
+        let rest = Double(bytes[0] + bytes[1] + bytes[2])
+        for i in 0..<3 { XCTAssertEqual(Double(parts[i]), 81 * Double(bytes[i]) / rest, accuracy: 1) }
+        XCTAssertGreaterThan(parts[1], parts[2], "63 Kopien belegen mehr als 212 Screenshots")
+        XCTAssertEqual(SpaceLayout.strokes([5], count: 84), [84])
+        XCTAssertEqual(SpaceLayout.strokes([1, 1, 1], count: 5).reduce(0, +), 5)
+        XCTAssertEqual(SpaceLayout.strokes([0, 0], count: 10).reduce(0, +), 10)
+        XCTAssertTrue(SpaceLayout.strokes([], count: 84).isEmpty)
+        XCTAssertEqual(SpaceLayout.strokes([5, 3], count: 0), [0, 0])
+    }
+
+    /// Unter dem nächsten Schritt steht jeder andere Bereich einmal, der größte Posten oben.
+    @MainActor
+    func testStartRowsBySize() {
+        let r = DemoLibrary.report()
+        XCTAssertEqual(StartView.others(r, next: .series), [.videos, .duplicates, .oldScreenshots, .expired])
+        XCTAssertEqual(StartView.others(r, next: .videos), [.series, .duplicates, .oldScreenshots, .expired])
+        XCTAssertTrue(StartView.others(LibraryReport(), next: nil).isEmpty)
+        // Die Bildfläche zeigt das Bild, das bleibt, und zwei, die gehen.
+        XCTAssertEqual(NextPicture.parts(.series, r).map(\.sign), [.stays, .goes, .goes])
+        XCTAssertEqual(NextPicture.parts(.videos, r).count, 3)
+        XCTAssertTrue(NextPicture.parts(.series, LibraryReport()).isEmpty)
+    }
+
+    /// Strichleiste: Zusammengefasst heißt offen, solange eines offen ist, und rot, sobald eines geht.
     func testStrokes() {
         XCTAssertEqual(PassMark.strokes([.stays, .goes, .open], limit: 10), [.stays, .goes, .open])
         XCTAssertEqual(PassMark.strokes([.stays, .goes, .open, .goes, .stays, .stays], limit: 3), [.goes, .open, .stays])

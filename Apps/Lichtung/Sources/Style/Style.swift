@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 
 /// Grundstil „Fläche ist Speicherplatz“ (25.12.2026): weißer Grund, die eigenen Bilder als Feld, eine Farbe. Azur heißt nur:
-/// vorgemerkt, gewonnener Platz, Handlung. Rot heißt nur: löscht jetzt. Alle Werte stehen nur hier.
+/// weiter (Hauptknopf, Verweise, eigene Wahl). Rot heißt nur: geht weg. Schwarz heißt: bleibt. Alle Werte stehen nur hier.
 enum LStyle {
     // MARK: Farben (hell / dunkel)
 
@@ -24,18 +24,21 @@ enum LStyle {
     static let line = dynamic(0xE6E8EC, 0x282B33)
     /// Pfeile und leere Kreise
     static let ring = dynamic(0x8D95A3, 0x7E8694)
-    /// Azur für Balken, Schalter und Flächen. Trägt keine weiße Schrift (4,0:1), darum für Knöpfe und Text ein dunklerer Ton.
+    /// Azur für Schalter. Trägt keine weiße Schrift (4,0:1), darum für Knöpfe und Text ein dunklerer Ton.
     static let ac = dynamic(0x1D7CF2, 0x4C9AFF)
     static let acFill = dynamic(0x1167D6, 0x4C9AFF)
     static let link = dynamic(0x1167D6, 0x7DB4FF)
     static let onFill = dynamic(0xFFFFFF, 0x07182E)
-    /// Gewonnener Platz, gewähltes Abo
+    /// Gewähltes Abo
     static let tint = dynamic(0xE3EFFD, 0x17304F)
-    /// Nur für Löschen. Vormerken und Auswählen sind Azur.
+    /// Geht weg: vorgemerkt, zum Löschen gewählt, löschen.
     static let danger = dynamic(0xC62828, 0xFF7A70)
     static let onDanger = dynamic(0xFFFFFF, 0x2A0806)
-    /// Zeichen „bleibt“ auf Bildern: in Hell und Dunkel gleich
+    /// Zeichen „bleibt“ und „geht“ auf Bildern: in Hell und Dunkel gleich
     static let stay = dynamic(0x12151B, 0x12151B)
+    static let away = dynamic(0xC62828, 0xC62828)
+    /// Abschnitte im Band der großen Zahl, der größte zuerst; derselbe Ton steht vor der Zeile des Bereichs.
+    static let shares = [dynamic(0xC62828, 0xFF7A70), dynamic(0xE06A64, 0xC9544C), dynamic(0xEFA29C, 0x8A3B37), dynamic(0x7F1717, 0xFFC4BE)]
     static let openRing = dynamic(0x7A8291, 0x7A8291)
 
     // MARK: Maße
@@ -125,7 +128,7 @@ extension View {
 /// Knopf in Pillenform.
 struct LButtonStyle: ButtonStyle {
     enum Kind {
-        /// Azur: die Haupthandlung und das Vormerken
+        /// Azur: weiter
         case filled
         /// Schwarz: bleibt
         case stay
@@ -133,7 +136,7 @@ struct LButtonStyle: ButtonStyle {
         case soft
         /// Rot: löscht jetzt, immer mit Papierkorb
         case delete
-        /// Hellgrau mit roter Schrift: löscht endgültig etwas Eigenes
+        /// Hellgrau mit roter Schrift: geht weg
         case danger
     }
     var kind: Kind = .filled
@@ -235,8 +238,9 @@ struct RoundButton: View {
 
 // MARK: Drei Zeichen
 
-/// Auf jedem Bild dasselbe: Haken auf Schwarz = bleibt, Papierkorb auf Azur = geht (vorgemerkt oder gewählt), leerer Kreis = nicht
-/// gewählt. Ein Minus war mehrdeutig (Prüfung 25.12.2026). Was wirklich löscht, ist ein roter Knopf.
+/// Auf jedem Bild dasselbe: Haken auf Schwarz = bleibt, Papierkorb auf Rot = geht (vorgemerkt oder gewählt), leerer Kreis = nicht
+/// gewählt. Ein Minus war mehrdeutig (Prüfung 25.12.2026). Der helle Ring
+/// trennt das Zeichen von jedem Bild.
 struct Sign: View {
     enum Kind { case stays, goes, open }
     let kind: Kind
@@ -252,8 +256,9 @@ struct Sign: View {
                 Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5)
                 Image(systemName: "checkmark").font(.system(size: side * 0.42, weight: .bold)).foregroundStyle(Color.white)
             case .goes:
-                Circle().fill(LStyle.acFill)
-                Image(systemName: "trash").font(.system(size: side * 0.46, weight: .semibold)).foregroundStyle(LStyle.onFill)
+                Circle().fill(LStyle.away)
+                Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5)
+                Image(systemName: "trash").font(.system(size: side * 0.44, weight: .semibold)).foregroundStyle(Color.white)
             case .open:
                 Circle().fill(Color.white.opacity(0.94))
                 Circle().strokeBorder(LStyle.openRing, lineWidth: 1.5)
@@ -271,7 +276,7 @@ struct ThinRule: View {
     var body: some View { Rectangle().fill(LStyle.line).frame(height: 1).accessibilityHidden(true) }
 }
 
-/// Balken von links: Anteil in Azur.
+/// Balken von links: Anteil in Schwarz, ohne eigene Bedeutung der Farbe.
 struct ShareBar: View {
     let fraction: Double
 
@@ -280,7 +285,7 @@ struct ShareBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(LStyle.line)
                 // Bei 0 bleibt der Balken leer, ohne Punkt am Anfang.
-                if fraction > 0 { Capsule().fill(LStyle.ac).frame(width: max(8, geo.size.width * min(1, fraction))) }
+                if fraction > 0 { Capsule().fill(LStyle.fg).frame(width: max(8, geo.size.width * min(1, fraction))) }
             }
         }
         .frame(height: 8)
@@ -288,7 +293,8 @@ struct ShareBar: View {
     }
 }
 
-/// Markenzeichen: das Strichband. Ein Strich ist immer ein Bild (`PassMark`), nie ein Anteil oder ein Kontingent; dafür gibt es `ShareBar`.
+/// Markenzeichen: das Strichband. Ein Strich ist ein Bild (`PassMark`), nie ein Kontingent; dafür gibt es `ShareBar`. Wie sich Speicherplatz
+/// verteilt, zeigt `SpaceBand`.
 /// Mehrere Abschnitte = mehrere Bereiche. `fall` von 0 bis 1 lässt die gelöschten Striche herausfallen.
 struct StrokeBar: View, Animatable {
     let sections: [[PassMark]]
@@ -296,7 +302,6 @@ struct StrokeBar: View, Animatable {
     var rows = 1
     var maxPitch: CGFloat = 9
     var fall: Double = 1
-    var onTap: ((Int) -> Void)? = nil
 
     var animatableData: Double {
         get { fall }
@@ -306,22 +311,12 @@ struct StrokeBar: View, Animatable {
     var body: some View {
         GeometryReader { geo in
             let band = SpaceLayout.band(sections, in: CGSize(width: geo.size.width, height: height), rows: rows, maxPitch: maxPitch)
-            ZStack(alignment: .topLeading) {
-                Canvas { context, size in
-                    for stroke in band.strokes { draw(stroke, context, size) }
-                }
-                if let onTap {
-                    ForEach(band.slots.indices, id: \.self) { i in
-                        Color.clear.contentShape(Rectangle())
-                            .frame(width: band.slots[i].width, height: height)
-                            .onTapGesture { onTap(i) }
-                            .offset(x: band.slots[i].minX)
-                    }
-                }
+            Canvas { context, size in
+                for stroke in band.strokes { draw(stroke, context, size) }
             }
         }
         .frame(height: height)
-        // Die Texte daneben sagen dasselbe und führen zum selben Ziel.
+        // Die Texte daneben sagen dasselbe.
         .accessibilityHidden(true)
     }
 
@@ -330,13 +325,13 @@ struct StrokeBar: View, Animatable {
         let rect = stroke.rect
         switch stroke.mark {
         case .stays: fill(rect, LStyle.fg)
-        case .goes: fill(rect, LStyle.ac)
+        case .goes: fill(rect, LStyle.danger)
         case .open: fill(rect.insetBy(dx: 0, dy: rect.height * 0.32), LStyle.ring.opacity(0.5))
         case .gone:
-            fill(rect, LStyle.ac.opacity(0.2))
+            fill(rect, LStyle.ring.opacity(0.3))
             // Von links nach rechts: Jeder Strich fällt in der halben Zeit, der letzte beginnt nach der Hälfte.
             let part = min(1, max(0, fall * 2 - Double(rect.minX / max(1, size.width))))
-            if part < 1 { fill(rect.offsetBy(dx: 0, dy: CGFloat(part * part) * size.height), LStyle.ac.opacity(1 - part)) }
+            if part < 1 { fill(rect.offsetBy(dx: 0, dy: CGFloat(part * part) * size.height), LStyle.danger.opacity(1 - part)) }
         }
     }
 }
@@ -347,5 +342,65 @@ extension StrokeBar {
     /// Das Band im Kleinen neben einem Text: eine Serie, ein Beispiel.
     static func small(_ marks: [PassMark]) -> some View {
         StrokeBar(sections: [marks], height: 15).frame(width: CGFloat(min(marks.count, 20)) * 5)
+    }
+}
+
+/// Das Strichband der großen Zahl: Breite ist Speicherplatz, nicht Bilderzahl. Die Striche laufen ohne Lücke durch; wo ein Bereich beginnt,
+/// zeigt der Ton, und derselbe Ton steht als `SpaceKey` vor seiner Zeile.
+struct SpaceBand: View {
+    /// Der größte zuerst.
+    let bytes: [Int64]
+    var height: CGFloat = 26
+    let onTap: (Int) -> Void
+
+    private static let pitch: CGFloat = 4.2
+    static let stroke: CGFloat = 2.7
+
+    static func tone(_ rank: Int) -> Color { LStyle.shares[min(max(0, rank), LStyle.shares.count - 1)] }
+
+    var body: some View {
+        GeometryReader { geo in
+            let count = max(1, Int(geo.size.width / Self.pitch))
+            let parts = SpaceLayout.strokes(bytes, count: count)
+            // Der letzte Strich schließt rechts bündig ab.
+            let step = (geo.size.width - Self.stroke) / CGFloat(max(1, count - 1))
+            Canvas { context, size in
+                var i = 0
+                for (rank, part) in parts.enumerated() {
+                    for _ in 0..<part {
+                        let rect = CGRect(x: CGFloat(i) * step, y: 0, width: Self.stroke, height: size.height)
+                        context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(Self.tone(rank)))
+                        i += 1
+                    }
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { place in
+                var end = 0
+                for (rank, part) in parts.enumerated() {
+                    end += part
+                    if place.x < CGFloat(end) * step || rank == parts.count - 1 { onTap(rank); return }
+                }
+            }
+        }
+        .frame(height: height)
+        // Die Zeilen darunter sagen dasselbe und führen zum selben Ziel.
+        .accessibilityHidden(true)
+    }
+}
+
+/// Drei Striche im Ton eines Abschnitts: verbinden die Zeile mit ihrem Stück im Band.
+struct SpaceKey: View {
+    let rank: Int
+    @ScaledMetric(relativeTo: .body) private var height: CGFloat = 15
+
+    var body: some View {
+        HStack(spacing: 1.5) {
+            ForEach(0..<3, id: \.self) { _ in
+                RoundedRectangle(cornerRadius: 1).fill(SpaceBand.tone(rank)).frame(width: SpaceBand.stroke)
+            }
+        }
+        .frame(height: min(height, 30))
+        .accessibilityHidden(true)
     }
 }

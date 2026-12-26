@@ -46,22 +46,16 @@ private struct CroppedPhoto: View {
     }
 }
 
-/// Beispielbild für den Demo-Modus: gemeinfreies Foto (Resources/DemoPhotos/LIZENZEN.md) oder gezeichneter Screenshot.
+/// Beispielbild für den Demo-Modus: Foto (Herkunft: Resources/DemoPhotos/LIZENZEN.md) oder gezeichneter Screenshot.
 struct DemoThumb: View {
     let look: DemoLook
-    /// Nummer des Bildes in seiner Serie: leicht anderer Ausschnitt.
+    /// Nummer des Bildes in seiner Serie: eine andere Aufnahme oder, wenn es keine gibt, ein leicht anderer Ausschnitt.
     var variant = 0
 
-    static let photos = ["demo-pasta", "demo-kaefer", "demo-fruehstueck", "demo-hund", "demo-salat", "demo-katze", "demo-pusteblume"]
-    /// Mitte des Motivs je Foto, in derselben Reihenfolge.
-    private static let focuses = [CGPoint(x: 0.4, y: 0.4), CGPoint(x: 0.47, y: 0.55), CGPoint(x: 0.52, y: 0.5), CGPoint(x: 0.5, y: 0.15),
-                                  CGPoint(x: 0.5, y: 0.5), CGPoint(x: 0.52, y: 0.44), CGPoint(x: 0.45, y: 0.55)]
-
-    private static func index(_ palette: Int) -> Int { ((palette % photos.count) + photos.count) % photos.count }
     private static var cache: [String: UIImage] = [:]
 
-    @MainActor static func photo(_ palette: Int) -> UIImage? {
-        let name = photos[index(palette)]
+    @MainActor static func photo(_ palette: Int, variant: Int = 0, blurry: Bool = false) -> UIImage? {
+        let name = DemoMotif.at(palette).file(variant, blurry: blurry)
         if let hit = cache[name] { return hit }
         guard let path = Bundle.main.path(forResource: name, ofType: "jpg"), let image = UIImage(contentsOfFile: path) else { return nil }
         cache[name] = image
@@ -74,14 +68,15 @@ struct DemoThumb: View {
         return Int(last) ?? 0
     }
 
-    private var step: Int { variant % 4 }
+    private var motif: DemoMotif { DemoMotif.at(look.palette) }
+    private var step: Int { motif.round(variant) }
 
     var body: some View {
         if look.head.isEmpty {
             GeometryReader { geo in
-                if let photo = Self.photo(look.palette) {
-                    CroppedPhoto(image: photo, focus: Self.focuses[Self.index(look.palette)], frame: geo.size)
-                        // Aus der Hand geschossen: Ausschnitt und Neigung wandern ein wenig. Der Ausschnitt ist immer größer als der Rahmen,
+                if let photo = Self.photo(look.palette, variant: variant, blurry: look.flaw == .blurry) {
+                    CroppedPhoto(image: photo, focus: motif.focus, frame: geo.size)
+                        // Gibt es nur eine Aufnahme, ist sie aus der Hand geschossen: Ausschnitt und Neigung wandern ein wenig. Der Ausschnitt ist immer größer als der Rahmen,
                         // sonst käme beim Neigen und Weichzeichnen an der Kante der Grund durch.
                         .scaleEffect(1 + (step > 0 ? 0.1 : 0) + CGFloat(step) * 0.05)
                         .rotationEffect(.degrees(Double(step) * (step % 2 == 0 ? 1.4 : -1.1)))

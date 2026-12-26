@@ -23,8 +23,8 @@ extension View {
     }
 }
 
-/// Start: die große Zahl, darunter ein Strich je Bild, das weg kann, und das Feld aus den eigenen Bildern. Große Videos zählen nicht mit und stehen
-/// darum als eigene Zeile darunter.
+/// Start: die große Zahl, darunter das Band, das sie nach Speicherplatz teilt, eine große Bildfläche für den nächsten Schritt und je Bereich eine
+/// ruhige Zeile, der größte Posten oben. Große Videos zählen nicht zur großen Zahl und haben darum keinen Ton aus dem Band.
 struct StartView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
@@ -112,14 +112,14 @@ struct StartView: View {
 
         return LPage(title: "FotoSaldo", trailing: AnyView(progress), foot: AnyView(foot), footRolls: false, hasMenu: true) {
             if store.access == .limited { limitedHint }
-            if primary == nil { empty(report) } else { filled(report) }
+            if let primary { filled(report, next: primary.area) } else { empty(report) }
             marked(report)
         }
         .refreshable { await store.scan() }
         .saldoDialog($showsInfo, title: T("start.info"), message: explanation(report))
     }
 
-    /// Der Knopf sagt, was er bringt: „Serien durchsehen 1,05 GB“, derselbe Betrag wie am Block. Bei Bedienhilfen-Schrift ohne Betrag,
+    /// Der Knopf sagt, was er bringt: „Serien durchsehen 1,05 GB“, derselbe Betrag wie in der Zeile. Bei Bedienhilfen-Schrift ohne Betrag,
     /// damit der feste Knopf eine Zeile bleibt; der Betrag steht in der Zeile des Bereichs.
     private func primaryLabel(_ title: String, size: String?) -> some View {
         HStack(spacing: 9) {
@@ -144,30 +144,101 @@ struct StartView: View {
         if store.isScanning { ProgressView().controlSize(.small).accessibilityLabel(T("scan.running")) }
     }
 
-    /// Große Zahl = Summe der Flächen, ohne Videos. Gibt es nur große Videos, steht deren Summe da und heißt auch so.
-    @ViewBuilder private func filled(_ report: LibraryReport) -> some View {
+    /// Große Zahl = Summe der Abschnitte im Band, ohne Videos. Gibt es nur große Videos, steht deren Summe da und heißt auch so.
+    @ViewBuilder private func filled(_ report: LibraryReport, next: AreaKind) -> some View {
         let onlyVideos = report.proposed.bytes == 0 && report.count(.videos) > 0
         let main = onlyVideos ? report.sum(.videos) : report.proposed
+        // Hat der nächste Schritt noch keinen Betrag („8 zum Prüfen“), zeigt die Bildfläche die Videos.
+        let shown: AreaKind? = report.bytes(next) > 0 ? next : (onlyVideos ? .videos : nil)
+        let counted = Self.rows(report).filter { report.bytes($0) > 0 }
         BigNumber(bytes: main.bytes, isEstimate: main.isEstimate)
             .padding(.top, 6)
             .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
-        // Die Zahl der Bilder erklärt das Strichband darunter: je Bild ein Strich. Bei Bedienhilfen-Schrift bleibt es bei einer Zeile.
-        infoButton(onlyVideos ? T("start.onlyVideos") : canGo(report))
-        if onlyVideos {
-            SpaceField(areas: [FieldArea(id: AreaKind.videos.rawValue, bytes: main.bytes, items: FieldArea.pictures(.videos, report))],
-                       height: LStyle.fieldHeight, onTap: { _ in open(.videos) })
-                .padding(.top, 8)
-        } else {
-            field(report)
+        infoButton(onlyVideos ? T("start.onlyVideos") : T("start.canGo") + ", " + count(report))
+        if !counted.isEmpty {
+            SpaceBand(bytes: counted.map { report.bytes($0) }, height: typeSize.isAccessibilitySize ? 34 : 26) {
+                if counted.indices.contains($0) { open(counted[$0]) }
+            }
+            .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
         }
-        ForEach(Self.rows(report).filter { report.bytes($0) == 0 }, id: \.self) { unread($0, report) }
-        if report.count(.videos) > 0, !onlyVideos { videos(report) }
+        if let shown {
+            Button { open(shown) } label: {
+                VStack(spacing: 0) {
+                    NextPicture(parts: NextPicture.parts(shown, report), height: typeSize.isAccessibilitySize ? 150 : LStyle.fitted(168, least: 132))
+                    row(shown, report, isNext: true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(AreaText.detail(shown, report))
+            .accessibilityIdentifier("start.area.\(shown.rawValue)")
+            .padding(.top, 18)
+        }
+        ForEach(Self.others(report, next: shown), id: \.self) { area in
+            ThinRule()
+            Button { open(area) } label: { row(area, report) }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(AreaText.detail(area, report))
+                .accessibilityIdentifier("start.area.\(area.rawValue)")
+        }
+        ForEach(Self.rows(report).filter { report.bytes($0) == 0 }, id: \.self) {
+            ThinRule()
+            unread($0, report)
+        }
     }
 
-    /// „können weg, 386 Bilder“
-    private func canGo(_ report: LibraryReport) -> String {
-        typeSize.isAccessibilitySize ? T("start.canGo") : T("start.canGo") + ", " + count(report)
+    /// Alles außer dem nächsten Schritt, auch die Videos: der größte Posten zuerst.
+    static func others(_ report: LibraryReport, next: AreaKind?) -> [AreaKind] {
+        let areas = (rows(report) + [.videos]).filter { $0 != next && report.bytes($0) > 0 }
+        return areas.enumerated().sorted { a, b in
+            let x = report.bytes(a.element), y = report.bytes(b.element)
+            return x == y ? a.offset < b.offset : x > y
+        }.map(\.element)
     }
+
+    /// Ton aus dem Band, Name und Betrag. Videos wählt man selbst, sie haben ein Abspielzeichen statt des Tons.
+    private func row(_ area: AreaKind, _ report: LibraryReport, isNext: Bool = false) -> some View {
+        let rank = Self.rows(report).firstIndex(of: area)
+        let title = Text(area.title).lFont(isNext ? .strong : .body).foregroundStyle(LStyle.fg)
+        let sum = Text(size(area, report)).lFont(.body).foregroundStyle(LStyle.mute)
+        return HStack(spacing: 10) {
+            Group {
+                if let rank { SpaceKey(rank: rank) } else {
+                    Image(systemName: "play.fill").font(.system(size: 11)).foregroundStyle(LStyle.ring).accessibilityHidden(true)
+                }
+            }
+            .frame(width: 12)
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) {
+                    title
+                    sum
+                    if area == .videos { videoNote }
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            } else {
+                if area == .videos {
+                    // In langen Sprachen steht der Zusatz unter dem Namen.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) { title; videoNote }.lineLimit(1).fixedSize()
+                        VStack(alignment: .leading, spacing: 0) { title; videoNote }.lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                } else {
+                    title.lineLimit(1).minimumScaleFactor(0.7)
+                }
+                Spacer(minLength: 8)
+                sum.lineLimit(1).fixedSize()
+            }
+            Chevron()
+        }
+        .padding(.vertical, typeSize.isAccessibilitySize ? 10 : 0)
+        .frame(minHeight: 46)
+        .contentShape(Rectangle())
+    }
+
+    private var videoNote: some View { Text(T("videos.pick")).lFont(.small).foregroundStyle(LStyle.mute) }
 
     /// „386 Bilder“; beginnt die Sprache mit dem Wort („zdjęcia: 386“), steht es mitten im Satz klein.
     private func count(_ report: LibraryReport) -> String {
@@ -194,34 +265,11 @@ struct StartView: View {
         .accessibilityIdentifier("start.info")
     }
 
-    @ViewBuilder private func field(_ report: LibraryReport) -> some View {
-        let areas = FieldArea.all(report), amounts = Self.amounts(report)
-        let kinds = areas.compactMap { AreaKind(rawValue: $0.id) }
-        let go: (String) -> Void = { id in if let area = AreaKind(rawValue: id) { open(area) } }
-        // Dieselbe Reihenfolge wie im Feld; jeder Abschnitt führt in seinen Bereich.
-        StrokeBar(sections: kinds.map { [PassMark](repeating: .goes, count: report.photos($0).count) }, height: 44, rows: 4,
-                  onTap: { if kinds.indices.contains($0) { open(kinds[$0]) } })
-            .padding(.bottom, 8)
-        if typeSize.isAccessibilitySize {
-            SpaceField(areas: areas, height: 168, onTap: go).padding(.vertical, 8)
-            ForEach(kinds, id: \.self) { area in
-                Button { open(area) } label: {
-                    LineRow(title: area.title, value: amounts[area].map { Fmt.size($0) }, opens: true)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("start.area.\(area.rawValue)")
-                ThinRule()
-            }
-        } else {
-            SpaceField(areas: areas, height: LStyle.fieldHeight, captions: Self.captions(report), onTap: go).padding(.top, 4)
-        }
-    }
-
     /// Name und Betrag je Fläche; „Gelöscht“ zeigt damit, was noch weg kann.
     static func captions(_ report: LibraryReport) -> [String: FieldCaption] {
         var result: [String: FieldCaption] = [:]
         for (area, sum) in amounts(report) {
-            result[area.rawValue] = FieldCaption(title: area.title, value: Fmt.size(sum), hint: AreaText.detail(area, report))
+            result[area.rawValue] = FieldCaption(title: area.title, value: Fmt.size(sum))
         }
         return result
     }
@@ -229,42 +277,11 @@ struct StartView: View {
     /// Ein Bereich ohne Betrag: Dann steht da, was zu tun ist, und nicht „0 MB“.
     private func unread(_ area: AreaKind, _ report: LibraryReport) -> some View {
         Button { open(area) } label: {
-            LineRow(title: area.title, value: area == .expired ? T("expired.unsure", report.expired.count) : T("old.badge"), opens: true)
+            LineRow(title: area.title, value: area == .expired ? T("expired.unsure", report.expired.count) : T("old.badge"), opens: true, minHeight: 46)
         }
         .buttonStyle(.plain)
         .accessibilityHint(AreaText.detail(area, report))
         .accessibilityIdentifier("start.area.\(area.rawValue)")
-    }
-
-    /// Oft der größte Posten, zählt aber nicht mit: Videos wählt man selbst.
-    private func videos(_ report: LibraryReport) -> some View {
-        VStack(spacing: 0) {
-            ThinRule().padding(.top, 8)
-            Button { open(.videos) } label: {
-                HStack(spacing: 12) {
-                    if let first = report.videos.first { Tile(item: first, radius: 8).frame(width: 44, height: 44).overlay { PlayMark(size: 14) } }
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(AreaKind.videos.title).lFont(.body).foregroundStyle(LStyle.fg)
-                        if typeSize.isAccessibilitySize { videoSum(report) }
-                        Text(T("videos.pick")).lFont(.small).foregroundStyle(LStyle.mute)
-                    }
-                    Spacer(minLength: 8)
-                    if !typeSize.isAccessibilitySize { videoSum(report) }
-                    Chevron()
-                }
-                .padding(.vertical, 6)
-                .frame(minHeight: 58)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityHint(AreaText.detail(.videos, report))
-            .accessibilityIdentifier("start.area.videos")
-        }
-    }
-
-    private func videoSum(_ report: LibraryReport) -> some View {
-        Text(Fmt.size(report.sum(.videos))).lFont(.strong).foregroundStyle(LStyle.fg).lineLimit(1).minimumScaleFactor(0.7)
     }
 
     /// Nichts gefunden: Das ganze Band ist schwarz, jedes Bild bleibt, und das ist ein gutes Ergebnis.
@@ -273,7 +290,7 @@ struct StartView: View {
             BigNumber(bytes: 0).padding(.top, 6)
             Text(T("start.empty.title")).lFont(.section).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
             Text(T("start.empty.body")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
-            // Dasselbe Band wie sonst, nur ohne Blau: Alle angesehenen Bilder bleiben.
+            // Dasselbe Band wie sonst, nur ohne Rot: Alle angesehenen Bilder bleiben.
             StrokeBar(sections: [[PassMark](repeating: .stays, count: min(report.scannedCount, 5000))], height: 104, rows: 8)
                 .padding(.top, 24).padding(.bottom, 24)
             if let first = store.ledger.firstMonth.flatMap({ Ledger.date(ofMonth: $0) }) {
