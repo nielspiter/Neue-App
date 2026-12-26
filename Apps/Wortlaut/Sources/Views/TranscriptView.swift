@@ -141,7 +141,7 @@ struct TranscriptView: View {
             Button(T("common.ok")) {}
         }
         .sheet(isPresented: $confirmRedo) {
-            RedoSheet(current: conversation.languageCode, band: BandCache.band(for: conversation)) { language in transcribeAgain(language) }
+            RedoSheet(current: conversation.languageCode) { language in transcribeAgain(language) }
                 .presentationDetents([.large])
         }
         .sheet(item: $speakerFor) { segment in
@@ -218,11 +218,12 @@ struct TranscriptView: View {
             .background {
                 P.paper.ignoresSafeArea(edges: .bottom)
             }
-            // Der Text läuft weich aus, statt mitten in der Zeile abgeschnitten zu sein.
+            // Der Text läuft weich aus, statt mitten in der Zeile abgeschnitten zu sein. Niedriger als eine Zeile, damit kein Knopf im Text
+            // halb ausgeblendet aussieht.
             .overlay(alignment: .top) {
                 LinearGradient(colors: [P.paper.opacity(0), P.paper], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 32)
-                    .offset(y: -32)
+                    .frame(height: 16)
+                    .offset(y: -16)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -1105,18 +1106,16 @@ struct ShareSheet: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-/// „Abschrift neu erstellen“: oben der Streifen dieses Gesprächs mit Namen und Fähnchen, denn beides bleibt; darunter, was neu wird, und
+/// „Abschrift neu erstellen“: was neu wird und was bleibt, und
 /// die Sprache, in der gesprochen wurde (falls sie bei der Aufnahme falsch war). Alle Sprachen stehen auf einen Blick da, die Länder erst
 /// unter der gewählten.
 struct RedoSheet: View {
-    let band: Band
     let onStart: (String) -> Void
     @State private var language: String
     @Environment(\.dismiss) private var dismiss
     private typealias P = AppRecipe.Palette
 
-    init(current: String, band: Band, onStart: @escaping (String) -> Void) {
-        self.band = band
+    init(current: String, onStart: @escaping (String) -> Void) {
         self.onStart = onStart
         _language = State(initialValue: current)
     }
@@ -1172,7 +1171,6 @@ struct RedoSheet: View {
 
     private var page: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ConversationBand(band: band).padding(.top, 10)
             Text(T("transcript.redo.body")).font(.subheadline).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 14)
@@ -1559,13 +1557,13 @@ private struct HeadStrip: View {
 
     /// Reihe des großen Streifens über der Abschrift und des ganzen über den anderen Reitern.
     private static let largeLane: CGFloat = 20
-    private static let plainLane: CGFloat = 14
+    private static let plainLane: CGFloat = 8
     private static let depth: CGFloat = 12
     private var lane: CGFloat { hasLens ? Self.largeLane : Self.plainLane }
     /// Platz der Namen links vom Streifen. Bei sehr großer Schrift stehen sie nur an den Absätzen.
-    private var room: CGFloat { hasLens && names.count > 2 && !typeSize.isAccessibilitySize ? 72 : 0 }
+    private var room: CGFloat { hasLens && names.count > 2 && !typeSize.isAccessibilitySize ? 84 : 0 }
     /// Streifen, Bogen und ein kurzes gerades Stück.
-    private var height: CGFloat { hasLens ? 92 : hasThread ? 80 : 62 }
+    private var height: CGFloat { hasLens ? 92 : hasThread ? 68 : 50 }
 
     var body: some View {
         let drag = drag
@@ -1610,7 +1608,8 @@ private struct HeadStrip: View {
         return ZStack(alignment: .topLeading) {
             ForEach(names, id: \.voice) { group in
                 Text(group.names).font(.system(size: 12, weight: .semibold)).foregroundStyle(AppRecipe.Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                    // Nie verkleinert: Alle Namen stehen in einer Größe auf der Linie ihrer Spur.
+                    .lineLimit(1)
                     .frame(width: room - 8, height: rows.lane, alignment: .leading)
                     .offset(y: top + rows.top(of: group.voice))
             }

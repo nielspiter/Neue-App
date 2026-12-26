@@ -54,6 +54,8 @@ struct ConversationBand: View {
     static let ringRadius: CGFloat = 11
     /// Ab hier so flach, dass kurze Stücke derselben Stimme verschmelzen.
     static let smallLane: CGFloat = 5
+    /// Wo der Streifen nur zeigt und man nicht mit ihm arbeitet.
+    static let quietLane: CGFloat = 8
     private typealias P = AppRecipe.Palette
 
     /// Freier Raum über dem Streifen, damit Fähnchen und das höhere Stück ganz zu sehen sind.
@@ -82,7 +84,9 @@ struct ConversationBand: View {
         let pieces = Self.calm(layout.pieces(of: band), width: size.width, isSmall: isSmall)
         let top = Self.top(rows, showsFlags: showsFlags, hasRing: ring != nil)
         let middle = top + rows.height / 2
-        context.fill(Path(CGRect(x: 0, y: middle - 0.75, width: size.width, height: 1.5)), with: .color(P.line))
+        // Bei drei Reihen hat jede dieselbe Grundlinie, sonst sähe nur die mittlere wie eine Spur aus.
+        let lines = rows.voices.count > 2 ? rows.voices.map { top + rows.top(of: $0) + rows.lane / 2 } : [middle]
+        for y in lines { context.fill(Path(CGRect(x: 0, y: y - 0.75, width: size.width, height: 1.5)), with: .color(P.line)) }
         let lit = hits.isEmpty ? nil : Set(hits.compactMap { layout.piece(at: $0, voice: band.voice(at: $0), in: pieces) })
         let aimed = focus.flatMap { layout.piece(at: $0, voice: band.voice(at: $0), in: pieces) }
         let rects = Self.rects(of: pieces, rows: rows, top: top, width: size.width, least: least)
@@ -92,7 +96,7 @@ struct ConversationBand: View {
             drawTime(of: piece, in: rects[index], layout: layout, context: context)
         }
         drawEmptyPlaces(layout, in: context, width: size.width, top: top, height: rows.height)
-        drawCuts(layout, in: context, width: size.width, middle: middle)
+        drawCuts(layout, in: context, width: size.width, middle: middle, cleared: lines.count > 1 ? rows.height : 3)
         if showsFlags { drawFlags(layout, in: context, width: size.width, top: top) }
         // Seine Zeit steht schon groß darunter.
         if let marker {
@@ -211,11 +215,11 @@ struct ConversationBand: View {
     }
 
     /// Hier fehlt der Ton: eine gestrichelte Lücke.
-    private func drawCuts(_ layout: BandLayout, in context: GraphicsContext, width: CGFloat, middle: CGFloat) {
+    private func drawCuts(_ layout: BandLayout, in context: GraphicsContext, width: CGFloat, middle: CGFloat, cleared: CGFloat) {
         let step = width / CGFloat(layout.fields)
         for cut in layout.cuts {
             let from = CGFloat(cut.lowerBound) * step + 1, to = CGFloat(cut.upperBound) * step - 3
-            context.fill(Path(CGRect(x: from - 2, y: middle - 1.5, width: to - from + 5, height: 3)), with: .color(P.paper))
+            context.fill(Path(CGRect(x: from - 2, y: middle - cleared / 2, width: to - from + 5, height: cleared)), with: .color(P.paper))
             context.stroke(Self.dash(from: from, to: to, y: middle), with: .color(P.muted), style: StrokeStyle(lineWidth: 3, dash: [4, 4]))
         }
     }
@@ -546,9 +550,10 @@ enum BandCache {
 }
 
 /// Der markierte Satz eines Gesprächs für die Listen, links die feine Linie in der Farbe der Stimme wie in der Abschrift. Er sagt, worum
-/// es ging; der Streifen selbst steht nur dort, wo man ihn benutzt.
+/// es ging. Steht darunter der Streifen des Gesprächs (`ConversationRow`), entfällt die Linie.
 struct SentenceLine: View {
     let conversation: Conversation
+    var showsVoice = true
     @Environment(\.dynamicTypeSize) private var typeSize
     private typealias P = AppRecipe.Palette
 
@@ -559,8 +564,8 @@ struct SentenceLine: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 14)
-                .overlay(alignment: .leading) { Capsule().fill(color(highlight)).frame(width: 3).padding(.vertical, 2) }
+                .padding(.leading, showsVoice ? 14 : 0)
+                .overlay(alignment: .leading) { if showsVoice { Capsule().fill(color(highlight)).frame(width: 3).padding(.vertical, 2) } }
         } else {
             Color.clear.frame(maxWidth: .infinity).frame(height: 0)
         }
@@ -572,7 +577,7 @@ struct SentenceLine: View {
     }
 }
 
-/// Zeile eines Gesprächs: Name und Zeitpunkt, darunter sein markierter Satz und die Dauer. Oben eine Haarlinie.
+/// Zeile eines Gesprächs: Name und Zeitpunkt, darunter sein markierter Satz, dann klein sein eigener Streifen mit der Dauer. Oben eine Haarlinie.
 struct ConversationRow: View {
     let conversation: Conversation
     let now: Date
@@ -586,12 +591,14 @@ struct ConversationRow: View {
                 ConversationHeading(conversation: conversation, now: now).padding(.top, 20).padding(.bottom, 26)
             } else {
                 ConversationHeading(conversation: conversation, now: now).padding(.top, 11)
-                HStack(alignment: .firstTextBaseline, spacing: 20) {
-                    SentenceLine(conversation: conversation)
+                SentenceLine(conversation: conversation, showsVoice: false).padding(.top, 3)
+                HStack(spacing: 20) {
+                    // Ohne Legende nur zwei Farben: alle anderen und „Ich“.
+                    ConversationBand(band: BandCache.band(for: conversation).meAndOthers, lane: ConversationBand.smallLane, showsFlags: false)
                     Text(DurationText.full(conversation.duration)).font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
                         .lineLimit(1).fixedSize()
                 }
-                .padding(.top, 5).padding(.bottom, 13)
+                .padding(.top, 7).padding(.bottom, 13)
             }
         }
         .contentShape(Rectangle())

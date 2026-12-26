@@ -168,8 +168,8 @@ struct PlusView: View {
                 .padding(.top, 4)
                 // Passt nicht alles, lässt sich der obere Teil blättern.
                 ViewThatFits(in: .vertical) {
-                    page(showsSample: true, size: 28, lane: 20, gap: 13)
-                    page(showsSample: true, size: 26, lane: 17)
+                    page(showsSample: true, size: 28, gap: 13)
+                    page(showsSample: true, size: 26)
                     page(showsSample: true)
                     page(showsSample: true, isTight: true)
                     page(showsSample: true, isTight: true, isSmall: true)
@@ -205,13 +205,13 @@ struct PlusView: View {
 
     private var titleText: String { canSummarize ? T("plus.title.todo") : T("plus.title") }
 
-    /// Ein Beispiel, nicht mehr: mit Zusammenfassung eine Aufgabe, ohne sie ein markierter Satz. `size` und `lane` machen es auf großen Geräten größer, `isTight` stellt alles enger, `isSmall`
+    /// Ein Beispiel, nicht mehr: mit Zusammenfassung eine Aufgabe, ohne sie ein markierter Satz. `size` macht den Satz auf großen Geräten größer, `isTight` stellt alles enger, `isSmall`
     /// macht es kleiner, die Häkchen (`gap`) rücken erst zuletzt zusammen.
-    private func page(showsSample: Bool, isTight: Bool = false, isSmall: Bool = false, size: CGFloat = 24, lane: CGFloat? = nil,
+    private func page(showsSample: Bool, isTight: Bool = false, isSmall: Bool = false, size: CGFloat = 24,
                       gap: CGFloat = 11) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if showsSample {
-                example(size: isSmall ? 20 : size, lane: lane ?? (canSummarize || isSmall ? 14 : 18))
+                example(size: isSmall ? 20 : size, lane: 10)
                     .padding(.top, isTight ? 8 : 18)
                 // Was übrig ist, verteilt sich: Über dem Zeitstrahl soll kein Loch stehen.
                 Color.clear.frame(minHeight: 0, idealHeight: 0, maxHeight: 24)

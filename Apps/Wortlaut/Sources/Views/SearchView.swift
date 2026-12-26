@@ -238,7 +238,7 @@ struct HitBand: View {
     var body: some View {
         let times = group.hits.map(\.time)
         let layout = BandLayout(group.band)
-        ConversationBand(band: group.band, hits: times, showsFlags: false)
+        ConversationBand(band: group.band, hits: times, lane: ConversationBand.quietLane, showsFlags: false)
             .overlay {
                 GeometryReader { geo in
                     ForEach(group.hits) { hit in

@@ -27,13 +27,13 @@ enum DemoData {
             return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day
         }
         let team = lines("demo.2"), parents = lines("demo.4"), lecture = lines("demo.3")
-        let guest = lecture.last?.speaker
+        let guest = lecture.last?.speaker, meeting = spoken(team, marked: 0)
         let items: [(title: String, date: Date, duration: Double, folder: Folder, segments: [Segment])] = [
             (T("demo.1.title"), day(0, 8, 10), appointmentLength, health, appointment()),
             (T("demo.3.title"), day(1, 14, 15), 4865, study, talk(lecture, at: [0, 7, 17, 29], marked: 1, length: 4865, isLecture: true, seed: 2)),
             (T("demo.4.title"), day(1, 11, 0), 1450, school, talk(parents, at: [0, 712, 723], marked: 0, length: 1450, seed: 3)),
             // Drei Personen: Eine dritte Stimme bekommt den zweiten Ton.
-            (T("demo.2.title"), day(3, 8, 30), 2467, work, talk(team, at: [266, 275, 284, 1870], marked: 0, length: 2467, guest: guest, seed: 4)),
+            (T("demo.2.title"), day(3, 8, 30), (meeting.last?.end ?? 0) + 2, work, meeting),
             (T("demo.2.title"), day(7, 8, 30), 1985, work, talk(Array(team.dropFirst().prefix(2)), at: [0, 6], length: 1985, guest: guest, seed: 5)),
             (T("demo.3.title"), day(8, 14, 15), 4210, study, talk(lecture, at: [0, 7, 17, 29], length: 4210, isLecture: true, seed: 6))
         ]
@@ -112,6 +112,16 @@ enum DemoData {
         guard let first = lines("demo.1").first, let speaker = first.speaker else { return nil }
         guard let greeting = first.text.range(of: ". ") else { return (speaker, first.text) }
         return (speaker, String(first.text[greeting.upperBound...]))
+    }
+
+    /// Ein vollständig geschriebenes Gespräch: Jeder Absatz dauert so lange, wie man für seinen Text braucht.
+    private static func spoken(_ written: [(speaker: String?, text: String)], marked: Int) -> [Segment] {
+        var time = 0.0
+        return written.enumerated().map { index, line in
+            let start = time, end = start + Double(line.text.count) / 8
+            time = end + 2
+            return Segment(start: start, end: end, text: line.text, speaker: line.speaker, marked: index == marked)
+        }
     }
 
     /// Ein Gespräch mit einzelnen geschriebenen Sätzen zu festen Zeiten und kurzen Absätzen dazwischen, damit Länge und

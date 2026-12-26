@@ -4,13 +4,14 @@ import PhotoCore
 /// „Wer spricht?“: das Gespräch als Liste, je Absatz Uhrzeit und Satz. Einer ist gewählt und lässt sich anhören; ein Tipp auf einen Namen
 /// unten vergibt ihn, und die Liste rückt zum nächsten Absatz ohne Namen. Ein Tipp auf einen anderen Satz wählt ihn.
 /// Mit „Mehrere wählen“ bekommt jede Zeile einen Haken; „Alle dazwischen wählen“ füllt auf. Sind zwei Personen
-/// benannt, ist „Ab hier abwechselnd“ der Hauptknopf: Streifen und Liste zeigen vorher blass und mit Fragezeichen, was er tut. Danach bleiben
+/// benannt, fragt das Blatt nach der ersten Zuordnung einmal „Ab hier abwechselnd“: Streifen und Liste zeigen vorher blass und mit Fragezeichen,
+/// was er tut. Unten steht immer nur eine Frage: der Vorschlag oder die Namen. Später steht er unter „Mehrere wählen“. Danach bleiben
 /// diese Namen als ungeprüft gekennzeichnet; stimmt einer nicht, tauscht nach der Korrektur ein Tipp alle folgenden. Nichts muss gezogen werden; der Streifen oben zeigt, wie weit man ist, und ein Tipp geht dorthin.
 /// „Weiß ich nicht“ lässt den Absatz ohne Namen und kommt am Ende noch einmal darauf zurück. Der Pfeil oben geht einen Schritt zurück.
 /// Das Kreuz schließt jederzeit; vergebene Namen sind schon gesichert, der Rest bleibt grau.
 /// Bei größter Schrift steht statt der Liste ein Satz nach dem anderen da, die Namen darunter.
 /// Der gefragte Satz steht groß und dunkel wie der laufende in der Abschrift, was davor und danach gesagt wurde blass. Eine Tönung gibt es
-/// nicht: Farbe gehört den Stimmen. Der Streifen ist hier nur eine feine Linie, die sich beim Vergeben färbt.
+/// nicht: Farbe gehört den Stimmen. Der Streifen steht hier groß, weil man mit ihm arbeitet: Er färbt sich beim Vergeben, ein Tipp geht zu einem Absatz.
 /// (Die App erkennt Stimmen nicht selbst; das sagt der Einstieg. Ein Vorschlag aus dem Klang wurde geprüft und verworfen: Absätze enden erst nach
 /// 1,6 s Pause, in lebhaften Gesprächen stecken darin oft mehrere Stimmen.)
 struct SpeakerPicker: View {
@@ -41,6 +42,8 @@ struct SpeakerPicker: View {
     @State private var suggested: Set<UUID> = []
     /// Der Nutzer geht mit den Pfeilen durch die Absätze: Nach einem Namen geht es weiter, statt das Blatt zu schließen.
     @State private var isBrowsing = false
+    /// „Einzeln weiter“: Der Wechsel wird nicht noch einmal von selbst angeboten.
+    @State private var asksEach = false
     @State private var asksName = false
     @State private var newName = ""
 
@@ -85,6 +88,8 @@ struct SpeakerPicker: View {
             _isMany = State(initialValue: true)
             _selection = State(initialValue: shown.map { first + $0 }.filter { $0 < segments.count }.map { segments[$0].id })
         }
+        // `-shotOffer YES`: Eben wurde ein Name vergeben, der Wechsel wird angeboten.
+        if defaults.bool(forKey: "shotOffer") { _history = State(initialValue: [Step(segments: [], id: start.id, suggested: [])]) }
         // `-shotCheck YES`: Der Wechsel ist übernommen und noch ungeprüft.
         if defaults.bool(forKey: "shotCheck"), let changed = SpeakerScope.alternating(from: start.id, in: segments) {
             _segments = State(initialValue: changed)
@@ -112,7 +117,7 @@ struct SpeakerPicker: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             } else {
-                strip(lane: Self.listLane).padding(.horizontal, AppRecipe.margin).padding(.top, 18)
+                strip(lane: Self.lane).padding(.horizontal, AppRecipe.margin).padding(.top, 18)
                 countRow.padding(.horizontal, AppRecipe.margin).padding(.top, 4)
                 line
                 list
@@ -342,20 +347,26 @@ struct SpeakerPicker: View {
     }
 
     private static let lane: CGFloat = 14
-    /// Über der Liste nur eine feine Linie: Sie zeigt, wie weit man ist.
-    private static let listLane: CGFloat = 8
 
     // MARK: Namen vergeben
 
-    /// Unten in Daumennähe: die Namen, darunter leise „Neuer Name“ und „Weiß ich nicht“. Was viele Absätze betrifft, steht darüber: So
-    /// rücken die Namen nie unter dem Daumen weg.
+    /// Unten in Daumennähe immer nur eine Frage: ein Vorschlag für viele Absätze oder die Namen, darunter leise „Neuer Name“ und
+    /// „Weiß ich nicht“.
     private var choices: some View {
         VStack(alignment: .leading, spacing: 10) {
-            more
-            names
-                .disabled(isMany && selection.isEmpty)
-                .opacity(isMany && selection.isEmpty ? 0.35 : 1)
-            quietKeys
+            if !isMany, !bulk, let offer {
+                question(offer.text, detail: offer.isSwap ? guessText : Speaker.display(offer.name),
+                         id: offer.isSwap ? "speaker.swap" : "speaker.offer", decline: { self.offer = nil }) { accept(offer) }
+            } else if let alternation = offeredAlternation {
+                question(T("speaker.alternate"), detail: guessText, hint: T("speaker.alternate.how", order(alternation)), id: "speaker.alternate",
+                         decline: { asksEach = true }) { nameMany(alternation.segments, isGuess: true) }
+            } else {
+                if isMany { more }
+                names
+                    .disabled(isMany && selection.isEmpty)
+                    .opacity(isMany && selection.isEmpty ? 0.35 : 1)
+                quietKeys
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppRecipe.margin)
@@ -386,31 +397,43 @@ struct SpeakerPicker: View {
         .quietText()
     }
 
-    /// Ein Vorschlag für viele Absätze auf einmal, sonst nichts.
+    /// Bei „Mehrere wählen“: dazwischen auffüllen oder, solange nur ein Absatz gewählt ist, ab dort abwechselnd.
     @ViewBuilder
     private var more: some View {
-        if isMany {
-            if let between {
-                suggestion(T("speaker.between"), id: "speaker.between") { Haptics.tick(); withAnimation(quick) { selection = between } }
-            }
-        } else if !bulk, let offer, offer.isSwap {
-            mainKey(offer.text, hint: nil, id: "speaker.swap") { accept(offer) }
-        } else if !bulk, let offer {
-            suggestion(offer.text, detail: Speaker.display(offer.name), id: "speaker.offer") { accept(offer) }
-        } else if !bulk, let alternation {
-            mainKey(T("speaker.alternate"), hint: T("speaker.alternate.how", order(alternation)), id: "speaker.alternate") {
+        if let between {
+            suggestion(T("speaker.between"), id: "speaker.between") { Haptics.tick(); withAnimation(quick) { selection = between } }
+        } else if selection == [currentID], let alternation {
+            suggestion(T("speaker.alternate"), detail: T("speaker.alternate.how", order(alternation)), id: "speaker.alternate.many") {
                 nameMany(alternation.segments, isGuess: true)
+                isMany = false
             }
         }
     }
 
-    /// Der Hauptknopf: ein Tipp für den ganzen Rest. Er sagt selbst, dass es ein Vorschlag ist; Streifen und Liste zeigen ihn schon.
-    private func mainKey(_ title: String, hint: String?, id: String, action: @escaping () -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+    /// Der Wechsel wird erst angeboten, wenn hier schon ein Name vergeben wurde, und nur, bis man „Einzeln weiter“ wählt.
+    private var offeredAlternation: Alternation? {
+        guard !isMany, !bulk, !asksEach, chosen == nil, offer == nil, hasAssigned else { return nil }
+        return alternation
+    }
+
+    /// In diesem Blatt wurde schon etwas zugeordnet (und nicht zurückgenommen).
+    private var hasAssigned: Bool { history.contains { $0.segments != segments } }
+
+    /// Bei großer Schrift zwei ganze Zeilen, sonst stünde „prüfen“ allein.
+    private var guessText: String {
+        let text = T("speaker.guess")
+        return typeSize.isAccessibilitySize ? text.replacingOccurrences(of: ", ", with: ",\n") : text
+    }
+
+    /// Ein Vorschlag als eigene Frage: ein Tipp für viele Absätze, darunter „Einzeln weiter“ zurück zu den Namen. Streifen und Liste zeigen
+    /// einen Wechsel schon vorher.
+    private func question(_ title: String, detail: String, hint: String? = nil, id: String, decline: @escaping () -> Void,
+                          action: @escaping () -> Void) -> some View {
+        VStack(spacing: 10) {
             Button { if chosen == nil { action() } } label: {
                 VStack(spacing: 1) {
                     Text(title)
-                    Text(T("speaker.guess")).font(.footnote).opacity(0.8)
+                    Text(detail).font(.footnote).opacity(0.8)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -419,9 +442,9 @@ struct SpeakerPicker: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(hint ?? "")
             .accessibilityIdentifier(id)
-            Text(T("speaker.onlyThis")).font(.footnote).foregroundStyle(P.muted)
-                .fixedSize(horizontal: false, vertical: true)
+            quietKey(T("speaker.oneByOne"), id: "speaker.oneByOne") { Haptics.tick(); withAnimation(quick) { decline() } }
         }
+        .frame(maxWidth: .infinity)
         .quietText()
     }
 
@@ -429,7 +452,7 @@ struct SpeakerPicker: View {
     private var preview: [Segment]? {
         guard !isMany, !bulk else { return nil }
         if let offer { return offer.isSwap && chosen == nil ? offer.segments : nil }
-        return alternation?.segments
+        return offeredAlternation?.segments
     }
 
     /// Die Namen, die der Vorschlag vergäbe.
@@ -681,9 +704,8 @@ struct SpeakerPicker: View {
 
     /// Bei genau zwei Personen: die übrigen Absätze im Wechsel, beginnend mit dem, der eben nicht sprach.
     private var alternation: Alternation? {
-        // Während ein Name kurz gefüllt steht, gilt schon der nächste Absatz; so bleibt die Zeile ruhig stehen. „Ab hier“ gibt es sonst nur
-        // an einem Absatz ohne Namen.
-        guard !isNamed || chosen != nil, let start = isNamed ? nextUnnamed(after: index, in: segments) : current?.id,
+        // „Ab hier“ gibt es nur an einem Absatz ohne Namen.
+        guard !isNamed, let start = current?.id,
               let changed = SpeakerScope.alternating(from: start, in: segments), changedCount(changed) > 1,
               let first = changed.first(where: { $0.id == start })?.speaker,
               let second = SpeakerScope.names(in: changed).first(where: { $0 != first }) else { return nil }
@@ -780,6 +802,8 @@ struct SpeakerPicker: View {
         // Sind es zwei Personen, hilft der Wechsel mehr als ein Name für alle (`alternation`).
         let known = Set(SpeakerScope.names(in: segments) + [name])
         if !wasNamed, known.count == 2 { return nil }
+        // Derselbe Name für den Rest ist erst wahrscheinlich, wenn jemand zweimal nacheinander spricht. Vorher wäre die Frage nur im Weg.
+        if !wasNamed, let place = segments.firstIndex(where: { $0.id == segment.id }), place == 0 || segments[place - 1].speaker != name { return nil }
         // Solange ein Wechsel geprüft wird, ist ein anderer bekannter Name eine einzelne Korrektur.
         if wasNamed, !suggested.isEmpty, known.count == 2 { return nil }
         let count = SpeakerScope.others(of: segment.id, scope: wasNamed ? .sameName : .unnamedAfter, in: segments)

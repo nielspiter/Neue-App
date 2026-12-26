@@ -67,7 +67,7 @@ struct WelcomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .quietText()
                     .padding(.top, 34)
-                SoundThread(band: ConversationBand.sample, ring: 6, lane: 30, showsFlags: false, depth: 24) {
+                SoundThread(band: ConversationBand.sample, ring: 6, showsFlags: false) {
                     VStack(alignment: .leading, spacing: 6) {
                         ThreadCaption(name: Speaker.display(opening.speaker))
                         ThreadSentence(text: opening.text, size: 30)

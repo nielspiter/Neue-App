@@ -34,10 +34,10 @@ Ton und Text werden von der App nie übertragen.
 - Größte Schrift: Startseite, Abschrift, Zusammenfassung und Bezahlseite wachsen bis zur letzten Stufe mit; `FitText` macht einen
   Text nur so viel kleiner, dass sein längstes Wort in eine Zeile passt. Die übrigen Seiten sind weiter begrenzt.
 - „Wer spricht?“: Textliste (Uhrzeit und Satz). Der gefragte Satz steht groß und dunkel, davor und danach blass; unten den Namen wählen, die Liste rückt
-  weiter. „Mehrere wählen“ setzt Haken am Text, „Alle dazwischen wählen“ füllt auf, „Ab hier abwechselnd“ ist bei zwei Personen der Hauptknopf: Streifen und Liste zeigen den Vorschlag vorher blass, danach tragen ungeprüfte Namen ein Fragezeichen, und nach einer Korrektur vertauscht „Auch danach tauschen“ den Rest. Stimmen erkennt die App nicht (geprüft und verworfen: zu viele Absätze enthalten mehrere Stimmen). Nichts muss
+  weiter. „Mehrere wählen“ setzt Haken am Text, „Alle dazwischen wählen“ füllt auf, „Ab hier abwechselnd“ kommt bei zwei Personen nach der ersten Zuordnung als eigene Frage an Stelle der Namen („Einzeln weiter“ führt zurück; danach steht es unter „Mehrere wählen“): Streifen und Liste zeigen den Vorschlag vorher blass, danach tragen ungeprüfte Namen ein Fragezeichen, und nach einer Korrektur vertauscht „Auch danach tauschen“ den Rest. Stimmen erkennt die App nicht (geprüft und verworfen: zu viele Absätze enthalten mehrere Stimmen). Nichts muss
   gezogen werden. „Weiß ich nicht“ lässt einen Absatz offen; Vergebenes ist gesichert. Bei Bedienungshilfen-Größen ein Satz nach dem anderen statt der Liste.
-- Streifen abgestuft: groß über der Abschrift (`HeadStrip`, `Band.lens`: rund sieben Absätze mit Zeiten und Fähnchen, auch in Ruhe), ganz auf der Startseite
-  beim neuesten Gespräch, bei „Markiert“ und der Zusammenfassung, feine Linie bei „Wer spricht?“. Listen und Ordner zeigen statt des Streifens den markierten
+- Streifen abgestuft, groß nur, wo man mit ihm arbeitet: bei „Wer spricht?“ und über der Abschrift (`HeadStrip`, `Band.lens`: rund sieben Absätze mit Zeiten und Fähnchen, auch in Ruhe); klein (`quietLane`) auf der Startseite
+  beim neuesten Gespräch, bei „Markiert“, der Zusammenfassung und der Suche. Jede Listenzeile hat ihren eigenen Streifen (`smallLane`) unter dem markierten
   Satz (`SentenceLine`). Weit springt man mit dem Schieber am Abspieler (`SeekPlace`). Kurze Gespräche zeigen immer den ganzen Streifen.
 - Ist ein Stück zu schmal für den Punkt, steht er in seiner Farbe darüber (`ConversationBand.tip`), außer dort steht ein Fähnchen.
 - Leere Startseite: ein Foto (KI-erzeugt, `LIZENZEN.md`), das den ersten Handgriff zeigt; sonst hat die App keine Fotos.

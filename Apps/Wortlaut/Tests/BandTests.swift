@@ -519,7 +519,10 @@ final class PlacesTests: XCTestCase {
             XCTAssertTrue(segments.allSatisfy { !$0.text.isEmpty && $0.end > $0.start }, code)
             XCTAssertTrue(zip(segments, segments.dropFirst()).allSatisfy { $0.end <= $1.start + 0.001 }, code)
             XCTAssertLessThanOrEqual(segments.last?.end ?? .infinity, DemoData.appointmentLength, code)
-            XCTAssertEqual(DemoData.lines("demo.2").count, 4, code)
+            let meeting = DemoData.lines("demo.2")
+            XCTAssertEqual(meeting.count, 21, code)
+            XCTAssertEqual(Set(meeting.compactMap(\.speaker)).count, 3, "\(code): drei Personen")
+            XCTAssertTrue(zip(meeting, meeting.dropFirst()).allSatisfy { $0.speaker != $1.speaker }, code)
             // Jede Zeile der Zusammenfassung führt an genau eine Stelle; die Aufgaben an die beiden markierten.
             let lines = SummaryLine.parse(T("demo.1.summary"))
             XCTAssertEqual(lines.count, 6, code)
