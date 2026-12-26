@@ -363,7 +363,7 @@ struct PaywallPage: View {
 /// Zwei Stellen, zwei Dringlichkeiten. Immer als Beispiel beschriftet.
 private struct PaywallExamples: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var paw = DemoPet.image("demo-pfote")
+    @State private var paw = DemoPet.image("demo-pfote-aufrecht")
     @State private var eye = DemoPet.image("demo-auge")
 
     var body: some View {
