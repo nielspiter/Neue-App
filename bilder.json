@@ -2604,5 +2604,41 @@
   "name": "pictolex-begruessung",
   "prompt": "Realistic bright everyday photograph taken with a modern smartphone, natural daylight, every named object complete inside the frame, clearly separated from the others, sharp, with generous margin at all edges, no readable lettering, no logos. Two friendly adults greeting each other in a bright office entrance, one waves hello, the other wears a blank name badge, both seen from the waist up.",
   "size": "1536x1024"
+ },
+ {
+  "name": "trinota-toast",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): one slice of toasted white bread topped with thin green pepper rings, two tomato slices and one fried egg with a whole yolk, sprinkled with chopped green herbs, two small pink edible flowers beside it, served on one round off-white glazed porcelain plate with a wide flat rim and one very thin grey-blue line along the edge. The rim is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real home-cooked food, appetising, natural small irregularities, true colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "trinota-tofu",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): pan-fried golden tofu cubes with well cooked broccoli, carrot slices and red pepper strips, served on one round off-white glazed porcelain plate with a wide flat rim and one very thin grey-blue line along the edge. The rim is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real home-cooked food, appetising, natural small irregularities, true colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "trinota-curry",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): chickpea curry in a thick orange tomato sauce with cooked white rice on one side, served in one round off-white glazed porcelain bowl with one very thin grey-blue line along the edge. The rim is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real home-cooked food, appetising, natural small irregularities, true colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "trinota-falafel",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): seven well browned falafel balls, one broken open showing it is cooked through, on cooked bulgur with roasted carrot pieces, served on one round off-white glazed porcelain plate with a wide flat rim and one very thin grey-blue line along the edge. The rim is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real home-cooked food, appetising, natural small irregularities, true colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "trinota-bolognese",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): fusilli pasta with a generous brown-red minced beef sauce in the middle, one small basil sprig, no cheese, served on one round off-white glazed porcelain plate with a wide flat rim and one very thin grey-blue line along the edge. The rim is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real home-cooked food, appetising, natural small irregularities, true colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "trinota-hafer",
+  "prompt": "Food photograph straight from above (exactly 90 degrees, no perspective): plain creamy cooked oat porridge with a light dusting of cinnamon, nothing else on it, served in one round off-white glazed porcelain bowl with one very thin grey-blue line along the edge. The rim is perfectly circular, fully visible, centred and fills 92 percent of the square picture. Soft daylight from the upper left, real home-cooked food, appetising, natural small irregularities, true colours. Isolated on a transparent background with clean crisp edge, no table, no cutlery, no shadow outside the plate, no text.",
+  "size": "1024x1024",
+  "transparent": true
  }
 ]
