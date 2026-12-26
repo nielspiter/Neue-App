@@ -29,7 +29,7 @@ struct WallSketch: View {
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var labelSize: CGFloat { isLarge ? 17 : 13 }
-    private static let gap: CGFloat = 6
+    nonisolated static let gap: CGFloat = 6
 
     var body: some View {
         Canvas { context, size in
@@ -81,7 +81,7 @@ struct WallSketch: View {
             }
         }
         if !isExample {
-            holes = place(openings, in: rects, scale: scale)
+            holes = Self.place(openings, in: rects, scale: scale, mode: mode)
             for hole in holes { drawDeduction(context, in: hole) }
             drawResult(context, walls: rects, holes: holes, canvas: size)
         }
@@ -89,7 +89,7 @@ struct WallSketch: View {
     }
 
     /// Öffnungen stehen am Boden der Wand, von rechts nach links; bei mehreren Wänden reihum.
-    private func place(_ openings: [CGSize], in walls: [CGRect], scale: CGFloat) -> [CGRect] {
+    nonisolated static func place(_ openings: [CGSize], in walls: [CGRect], scale: CGFloat, mode: SiteMeasurement.Mode) -> [CGRect] {
         var used = Array(repeating: CGFloat(0), count: walls.count)
         return openings.enumerated().map { number, opening in
             let index = number % walls.count
@@ -98,7 +98,7 @@ struct WallSketch: View {
             let height = min(opening.height * scale, wall.height)
             let margin = min(0.45 * scale, max(0, wall.width - width) / 2)
             let x = max(wall.minX, wall.maxX - margin - used[index] - width)
-            used[index] += width + Self.gap
+            used[index] += width + gap
             let y = mode == .floor ? wall.midY - height / 2 : wall.maxY - height
             return CGRect(x: x, y: y, width: width, height: height)
         }
@@ -205,7 +205,7 @@ struct WallSketch: View {
         return tenth * 10 >= 3.5 ? 10 : 100
     }
 
-    private static func tickLength(_ index: Int) -> CGFloat { index % 10 == 0 ? 14 : (index % 5 == 0 ? 9 : 5) }
+    static func tickLength(_ index: Int) -> CGFloat { index % 10 == 0 ? 14 : (index % 5 == 0 ? 9 : 5) }
 
     // MARK: Strecke
 

@@ -89,6 +89,29 @@ final class AufmassTests: XCTestCase {
         XCTAssertGreaterThan(all.overdue, 0)
     }
 
+    /// Beim Schreiben steht das Aufmaß nur einmal da: in der Zeichnung. Selbst Geschriebenes bleibt.
+    func testMeasurementIsNotWrittenTwice() {
+        let sketch = SiteMeasurement.example
+        XCTAssertTrue(WallPlan.tellsAll(sketch), "Länge, Höhe und beide Maße der Tür stehen in der Zeichnung")
+        var item = LineItem(title: "", detail: T("measure.detail", sketch.text), unitPriceCents: 0)
+        XCTAssertEqual(item.detailText(without: sketch), "")
+        item.detail = "Flur links\n" + T("measure.detail", sketch.text)
+        XCTAssertEqual(item.detailText(without: sketch), "Flur links")
+        let small = SiteMeasurement(parts: [.init(length: "4,80", height: "2,50"), .init(length: "0,20", height: "0,20", isDeduction: true)])
+        XCTAssertFalse(WallPlan.tellsAll(small), "in den kleinen Abzug passt kein Maß: die Zeile bleibt")
+    }
+
+    /// Die Zeichnung nutzt die ganze Breite; nur sehr hohe Wände stoßen vorher oben an.
+    func testWallPlanFillsTheWidth() throws {
+        let plan = WallPlan.Plan(.example, width: 320)
+        XCTAssertEqual(try XCTUnwrap(plan.walls.last).maxX, 320, accuracy: 0.01)
+        XCTAssertEqual(plan.floor, 320 / 4.8 * 2.5, accuracy: 0.01)
+        XCTAssertEqual(plan.heightSpot(0, labelSize: 14), .inside)
+        let narrow = SiteMeasurement(parts: [.init(length: "0,50", height: "2,50")])
+        XCTAssertEqual(WallPlan.Plan(narrow, width: 320).heightSpot(0, labelSize: 14), .beside)
+        XCTAssertEqual(WallPlan.Plan(narrow, width: 320).floor, 170, accuracy: 0.01)
+    }
+
     func testSampleOfferShowsItsMeasurement() throws {
         let items = SampleData.make().documents.filter { $0.kind != .partialInvoice }.flatMap(\.items).filter { $0.unit == .squareMetre }
         XCTAssertFalse(items.isEmpty)

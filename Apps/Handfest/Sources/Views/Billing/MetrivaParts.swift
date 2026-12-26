@@ -158,7 +158,7 @@ struct LedgerRow<Trailing: View>: View {
 
     private var titleText: some View { Text(title).font(.app(.body, .medium)).foregroundStyle(Palette.ink) }
     private var subtitleText: some View { Text(subtitle).font(.app(.subheadline)).monospacedDigit().foregroundStyle(subtitleColor) }
-    private var amountText: some View { Text(amount).font(.app(.body)).monospacedDigit().foregroundStyle(amountColor) }
+    private var amountText: some View { Text(amount).font(.app(.body, .medium)).monospacedDigit().foregroundStyle(amountColor) }
 }
 
 extension LedgerRow where Trailing == EmptyView {

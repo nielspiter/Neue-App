@@ -61,6 +61,13 @@ struct LineItem: Codable, Hashable, Identifiable, Sendable {
         return measurement
     }
 
+    /// Die Beschreibung ohne die Zeile, die nur dieses Aufmaß nennt; alles selbst Geschriebene bleibt.
+    func detailText(without sketch: SiteMeasurement) -> String {
+        let measured: [String] = [sketch.text, T("measure.detail", sketch.text)]
+        let lines = detail.components(separatedBy: "\n")
+        return lines.filter { !measured.contains($0) }.joined(separator: "\n")
+    }
+
     var countsAsLabour: Bool { isLabour ?? (unit == .hour) }
 
     /// Kleinunternehmer berechnen keine Umsatzsteuer; wer keiner (mehr) ist, berechnet wieder den früheren Satz (sonst 19 %).

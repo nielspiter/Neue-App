@@ -100,8 +100,8 @@ struct DocumentForm: View {
     @ViewBuilder
     private func itemRow(_ item: LineItem) -> some View {
         let row = LineItemRow(item: item, isSmallBusiness: company.isSmallBusiness, isCalm: true)
-            .padding(.vertical, 7)
-            .frame(minHeight: 52, alignment: .leading)
+            .padding(.vertical, 10)
+            .frame(minHeight: 56, alignment: .leading)
             .contentShape(Rectangle())
         VStack(alignment: .leading, spacing: 0) {
             if let actions {

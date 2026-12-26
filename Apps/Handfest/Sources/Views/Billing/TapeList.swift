@@ -51,8 +51,8 @@ struct TapeList<Row: View, Now: View>: View {
             .backgroundPreferenceValue(TapeStopBounds.self) { bounds in
                 GeometryReader { proxy in
                     TapeBand(model: model, today: today, heights: model.stops.indices.map { index in bounds[index].map { proxy[$0].height } ?? 0 },
-                             isLarge: isLarge, above: above, showsLate: showsLate)
-                        .frame(width: band)
+                             band: band, isLarge: isLarge, above: above, showsLate: showsLate)
+                        .frame(width: isLarge ? band : textX)
                 }
             }
         }
@@ -308,12 +308,15 @@ private struct TapeBand: View {
     let model: TapeModel
     let today: Date
     let heights: [CGFloat]
+    /// Breite des Bands. Die Zeichenfläche reicht weiter bis zur Schrift, damit die Worte an der Lücke am Seitenrand beginnen und ganz hinpassen.
+    let band: CGFloat
     let isLarge: Bool
     let above: CGFloat?
     let showsLate: Bool
 
     var body: some View {
-        Canvas { context, size in
+        Canvas { context, canvas in
+            let size = CGSize(width: band, height: canvas.height)
             if !isLarge { context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.band)) }
             let scale = model.scale(contents: heights, isEven: !isLarge, above: above)
             var top: CGFloat = 0
@@ -356,10 +359,10 @@ private struct TapeBand: View {
         guard !isLarge else { return }
         let end = Calendar.current.date(byAdding: .day, value: day + days, to: today) ?? today
         for (index, line) in TapeModel.gapLines(days, until: end).enumerated() {
-            let room = size.width - 8
+            let room = Tape.text(false) - Tape.margin - 6
             let fit = min(1, room / max(1, ScalePen.width(line, size: 13, weight: .medium)))
             let text = Text(verbatim: line).font(.appFixed(13 * fit, .medium)).foregroundColor(Palette.muted)
-            context.draw(text, at: CGPoint(x: size.width / 2, y: middle + (index == 0 ? -8 : 8)), anchor: .center)
+            context.draw(text, at: CGPoint(x: Tape.margin, y: middle + (index == 0 ? -8 : 8)), anchor: .leading)
         }
     }
 }
@@ -420,7 +423,7 @@ struct TapeText: View {
     private var name: some View { Text(title).font(.app(.body, .medium)).foregroundStyle(Palette.ink) }
 
     private var sum: some View {
-        Text(amount).font(.app(.body)).monospacedDigit().lineLimit(1).foregroundStyle(isMuted ? Palette.muted : Palette.ink)
+        Text(amount).font(.app(.body, isMuted ? .regular : .medium)).monospacedDigit().lineLimit(1).foregroundStyle(isMuted ? Palette.muted : Palette.ink)
     }
 
     private func weight(_ tone: Detail.Tone) -> Font.Weight {

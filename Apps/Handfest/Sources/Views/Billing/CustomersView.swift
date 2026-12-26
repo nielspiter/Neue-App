@@ -166,8 +166,8 @@ struct CustomerRow: View {
             }
         }
         .multilineTextAlignment(.leading)
-        .padding(.vertical, 11)
-        .frame(minHeight: 84)
+        .padding(.vertical, 14)
+        .frame(minHeight: 88)
     }
 
     /// Hier ist nichts zu tun: nur Name und letzte Arbeit, ohne Bild.
@@ -181,8 +181,6 @@ struct CustomerRow: View {
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
     }
-
-    private var isOwing: Bool { entry.section == .owing }
 
     /// Sehr große Schrift: untereinander über die ganze Breite. Nur eine gemessene Wand oder ein Foto bleibt als Bild darüber.
     private var stacked: some View {
@@ -204,7 +202,7 @@ struct CustomerRow: View {
     private var name: some View { Text(entry.customer.party.name).font(.app(.body, .medium)).foregroundStyle(Palette.ink) }
 
     private var amount: some View {
-        Text(entry.cents.euro).font(isOwing ? .app(.title3, .medium) : .app(.body)).monospacedDigit().lineLimit(1).foregroundStyle(Palette.ink)
+        Text(entry.cents.euro).font(.app(.body, .medium)).monospacedDigit().lineLimit(1).foregroundStyle(Palette.ink)
     }
 
     @ViewBuilder

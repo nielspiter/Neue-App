@@ -236,12 +236,24 @@ struct SendView: View {
     private static let sheetLift: CGFloat = 12
 
     private static func firstPage(_ url: URL) -> UIImage? {
-        PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: 1_190, height: 1_684), for: .mediaBox)
+        guard let page = PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: 1_190, height: 1_684), for: .mediaBox) else { return nil }
+        // Falz- und Lochmarke am linken Rand helfen nur auf dem gedruckten Blatt; im kleinen Auszug sähen sie wie Schmutz aus.
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = page.scale
+        return UIGraphicsImageRenderer(size: page.size, format: format).image { context in
+            page.draw(at: .zero)
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: page.size.width * markMargin, height: page.size.height))
+        }
     }
 
-    /// Der Anfang des echten Blatts über die ganze Breite; immer weiß, auch dunkel. Unten läuft es aus: Es geht weiter.
+    /// Anteil der Seitenbreite, in dem nur die Marken stehen; die Schrift beginnt weiter rechts.
+    private static let markMargin: CGFloat = 36 / 595
+
+    /// Der Anfang des echten Blatts über die ganze Breite; immer weiß, auch dunkel, mit einer Kante rundum. Darin
+    /// läuft die Schrift unten aus: Es geht weiter.
     private func sheet(_ doc: BillingDocument, _ content: SendExcerpt) -> some View {
-        let paper = UnevenRoundedRectangle(topLeadingRadius: 6, topTrailingRadius: 6)
+        let paper = RoundedRectangle(cornerRadius: 6)
         return Button { showPreview = true } label: {
             Color.white
                 .frame(maxWidth: .infinity)
@@ -255,11 +267,11 @@ struct SendView: View {
                             .allowsHitTesting(false)
                     }
                 }
+                .overlay(alignment: .bottom) {
+                    LinearGradient(colors: [Color.white.opacity(0), Color.white], startPoint: .top, endPoint: .bottom).frame(height: 18)
+                }
                 .clipShape(paper)
                 .overlay { paper.strokeBorder(Palette.tick, lineWidth: 1) }
-                .overlay(alignment: .bottom) {
-                    LinearGradient(colors: [Palette.canvas.opacity(0), Palette.canvas], startPoint: .top, endPoint: .bottom).frame(height: 10)
-                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

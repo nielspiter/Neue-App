@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: oben randlos ein Baustellenfoto, darauf das Maßband an der gemessenen Wand und die Position daraus, dann was mit und was ohne Abo gilt, zwei Preiszeilen, ein Knopf.
+/// Bezahlseite: unter der Uhr randlos ein Baustellenfoto, darauf das Maßband an der gemessenen Wand und die Position daraus. Darunter der Name, was mit und was ohne Abo gilt, zwei Preiszeilen, ein Knopf.
 /// Preise und Testzeit kommen immer von Apple; ohne Antwort steht keiner da.
 /// Bei sehr großer Schrift stehen die Preise zuerst, und über dem festen Knopf steht, was er kostet.
 struct MetrivaPaywall: View {
@@ -137,19 +137,17 @@ struct MetrivaPaywall: View {
                 .padding(.bottom, isLarge ? 20 : 8)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .coversStatusBar(isSoft: false)
         }
         .overlay(alignment: .top) { if !isLarge { closeBar } }
         .safeAreaInset(edge: .bottom, spacing: 0) { footer(pinsTerms: pinsTerms) }
     }
 
-    /// Name und Kreuz liegen fest über dem Foto, an derselben Stelle wie auf den anderen Seiten.
+    /// Das Kreuz liegt fest auf dem Foto, an derselben Stelle wie auf den anderen Seiten. Der Name steht unter dem Foto und erst hier
+    /// oben, wenn er unter der Leiste durchgerollt ist.
     private var closeBar: some View {
         HStack {
-            Text(T("more.plus"))
-                .font(.app(.headline))
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            name.opacity(coversTop ? 1 : 0).accessibilityHidden(true)
             Spacer(minLength: 12)
             Button {
                 Haptics.tap()
@@ -170,16 +168,25 @@ struct MetrivaPaywall: View {
         .background { Palette.canvas.ignoresSafeArea(edges: .top).opacity(coversTop ? 1 : 0) }
     }
 
+    private var name: some View {
+        Text(T("more.plus"))
+            .font(.app(.headline))
+            .foregroundStyle(Palette.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+
     @ViewBuilder
     private func content(pinsTerms: Bool, top: CGFloat, photoHeight: CGFloat) -> some View {
-        BilledSample(statusBar: top, height: photoHeight)
+        BilledSample(height: photoHeight)
         VStack(alignment: .leading, spacing: 0) {
+            name.padding(.bottom, 2)
             headline(.appSize(34, .light, relativeTo: .largeTitle)).tracking(-0.8).lineLimit(2).minimumScaleFactor(0.7)
             benefits.padding(.top, 6)
             plans.padding(.top, 10)
         }
         .padding(.horizontal, 20)
-        .padding(.top, 20)
+        .padding(.top, 16)
         .background {
             GeometryReader { proxy in
                 Color.clear.onChange(of: proxy.size.height, initial: true) { _, new in textHeight = new }
@@ -492,32 +499,14 @@ struct MetrivaPaywall: View {
 /// Das Bild der Bezahlseite: randlos das Foto der Baustelle, an der gefliesten Wand das Maßband mit Breite und Höhe, unten auf einem weißen
 /// Streifen die Position aus genau diesen Maßen. Ein Beispiel und so gekennzeichnet.
 private struct BilledSample: View {
-    /// So weit reicht das Foto unter die Statusleiste; bei 0 steht es mitten auf der Seite und braucht oben keinen hellen Grund.
-    var statusBar: CGFloat = 0
-    /// Höhe unterhalb der Statusleiste.
     let height: CGFloat
-    @Environment(\.colorScheme) private var scheme
-
-    /// Grund hinter Uhr und „Metriva Plus“. Dunkel fast deckend bis unter den Namen: Die helle Schrift steht dort auf dem hellen Fenster.
-    private var shade: LinearGradient {
-        let isDark = scheme == .dark
-        return LinearGradient(stops: [.init(color: Palette.canvas.opacity(isDark ? 0.94 : 0.85), location: 0),
-                                      .init(color: Palette.canvas.opacity(isDark ? 0.88 : 0.6), location: isDark ? 0.8 : 0.6),
-                                      .init(color: Palette.canvas.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
-    }
 
     var body: some View {
         MeasuredPhoto()
             .frame(maxWidth: .infinity)
-            .frame(height: height + statusBar)
-            .overlay(alignment: .top) {
-                if statusBar > 0 {
-                    shade.frame(height: statusBar + 62)
-                }
-            }
-            .overlay(alignment: .bottom) { position.padding(.horizontal, 20).padding(.bottom, 10) }
+            .frame(height: height)
+            .overlay(alignment: .bottom) { position.padding(.horizontal, 20).padding(.bottom, 6) }
             .clipped()
-            .padding(.top, -statusBar)
             .accessibilityHidden(true)
     }
 
@@ -530,7 +519,7 @@ private struct BilledSample: View {
         }
         .foregroundStyle(Palette.onLime)
         .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
         .background(Color.white, in: RoundedRectangle(cornerRadius: 16))
     }
 
@@ -550,8 +539,8 @@ private struct MeasuredPhoto: View {
     private static let pixels = CGSize(width: 1396, height: 930)
     /// Raumecke oben, Außenecke oben, Raumecke unten.
     private static let corner = CGPoint(x: 737, y: 308)
-    private static let outer = CGPoint(x: 1172, y: 437)
-    private static let foot = CGPoint(x: 727, y: 738)
+    private static let outer = CGPoint(x: 1172, y: 435)
+    private static let foot = CGPoint(x: 727, y: 736)
 
     /// „1,60“ in der Schreibweise der Sprache.
     static func metres(_ milli: Int) -> String {
@@ -564,8 +553,8 @@ private struct MeasuredPhoto: View {
             guard let photo = Self.photo else { return }
             let scale = max(size.width / Self.pixels.width, size.height / Self.pixels.height)
             let full = CGSize(width: Self.pixels.width * scale, height: Self.pixels.height * scale)
-            // Der Ausschnitt hält die gemessene Wand im Bild.
-            let origin = CGPoint(x: -(full.width - size.width) * 0.69, y: -(full.height - size.height) * 0.5)
+            // Der Ausschnitt hält die gemessene Wand bis zum Boden im Bild.
+            let origin = CGPoint(x: -(full.width - size.width) * 0.69, y: size.height - full.height)
             context.draw(Image(uiImage: photo), in: CGRect(origin: origin, size: full))
             func place(_ point: CGPoint) -> CGPoint { CGPoint(x: origin.x + point.x * scale, y: origin.y + point.y * scale) }
             let wall = MetrivaPaywall.sampleWall
@@ -573,7 +562,7 @@ private struct MeasuredPhoto: View {
             Self.tape(context, from: place(Self.corner), to: place(Self.outer), millimetres: wall.length, depth: 1.8, across: CGSize(width: 2.5, height: -9))
             Self.tape(context, from: place(Self.corner), to: place(Self.foot), millimetres: wall.height, depth: 1, across: CGSize(width: -9, height: 0))
             Self.label(context, wall.length, at: place(CGPoint(x: 950, y: 418)), angle: .degrees(16.5))
-            Self.label(context, wall.height, at: place(CGPoint(x: 645, y: 515)), angle: .zero)
+            Self.label(context, wall.height, at: place(CGPoint(x: 612, y: 515)), angle: .zero)
         }
     }
 
