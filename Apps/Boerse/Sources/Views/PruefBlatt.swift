@@ -299,7 +299,7 @@ struct EntwurfFormular: View {
             .accessibilityIdentifier(weg.id)
         }
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 24) { tasten }.fixedSize(horizontal: true, vertical: false)
+            HStack(spacing: 18) { tasten }.fixedSize(horizontal: true, vertical: false)
             VStack(alignment: .leading, spacing: 0) { tasten }.fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
