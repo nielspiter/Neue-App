@@ -388,7 +388,7 @@
 "tread.fine" = "Il battistrada sembra sufficiente.";
 "tread.measure" = "Da misurare.";
 "tread.check" = "Da misurare.";
-"tread.how" = "Per misurare: infila una moneta da 1 euro nel battistrada. Se il bordo dorato sparisce, ci sono almeno 3 mm. Sotto 1,6 mm è vietato.";
+"tread.how" = "Per misurare: infila una moneta da 1 euro nel battistrada. Se il bordo dorato sparisce, ci sono almeno 3 mm. Sotto 1,6 mm è vietato.";
 "demo.dent.t" = "Ammaccatura nella porta posteriore destra";
 "demo.dent.r" = "Qui il riflesso si spezza. La vernice sembra intatta.";
 "demo.dent.w" = "Riparazione senza verniciare";

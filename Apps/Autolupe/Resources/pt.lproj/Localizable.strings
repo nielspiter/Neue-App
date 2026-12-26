@@ -388,7 +388,7 @@
 "tread.fine" = "O piso parece suficiente.";
 "tread.measure" = "Meça-o.";
 "tread.check" = "A medir.";
-"tread.how" = "Para medir: coloque uma moeda de 1 euro no piso. Se a borda dourada desaparecer, há pelo menos 3 mm. Abaixo de 1,6 mm é proibido.";
+"tread.how" = "Para medir: coloque uma moeda de 1 euro no piso. Se a borda dourada desaparecer, há pelo menos 3 mm. Abaixo de 1,6 mm é proibido.";
 "demo.dent.t" = "Mossa na porta traseira direita";
 "demo.dent.r" = "O reflexo quebra aqui. A pintura parece intacta.";
 "demo.dent.w" = "Reparação sem pintura";

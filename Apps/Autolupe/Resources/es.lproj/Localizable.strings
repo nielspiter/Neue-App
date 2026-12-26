@@ -388,7 +388,7 @@
 "tread.fine" = "El dibujo parece suficiente.";
 "tread.measure" = "Mídelo.";
 "tread.check" = "Mídelo.";
-"tread.how" = "Para medirlo: mete una moneda de 1 euro en el dibujo. Si el borde dorado desaparece, hay al menos 3 mm. Menos de 1,6 mm está prohibido.";
+"tread.how" = "Para medirlo: mete una moneda de 1 euro en el dibujo. Si el borde dorado desaparece, hay al menos 3 mm. Menos de 1,6 mm está prohibido.";
 "demo.dent.t" = "Abolladura en la puerta trasera derecha";
 "demo.dent.r" = "El reflejo se quiebra aquí. La pintura parece intacta.";
 "demo.dent.w" = "Reparación sin pintar";

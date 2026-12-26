@@ -388,7 +388,7 @@
 "tread.fine" = "The tread looks sufficient.";
 "tread.measure" = "Please measure it.";
 "tread.check" = "Measure it.";
-"tread.how" = "To measure it, use a tread depth gauge; most tyre shops do it for free. Below 1.6 mm is illegal.";
+"tread.how" = "To measure it, use a tread depth gauge; most tyre shops do it for free. Below 1.6 mm is illegal.";
 "demo.dent.t" = "Dent in the rear right door";
 "demo.dent.r" = "The light reflection bends here. The paint looks intact.";
 "demo.dent.w" = "Paintless dent removal";

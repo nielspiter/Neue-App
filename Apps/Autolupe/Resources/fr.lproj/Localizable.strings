@@ -388,7 +388,7 @@
 "tread.fine" = "Le profil semble suffisant.";
 "tread.measure" = "À mesurer.";
 "tread.check" = "À mesurer.";
-"tread.how" = "Pour mesurer : glissez une pièce de 1 euro dans le profil. Si le bord doré disparaît, il reste au moins 3 mm. Moins de 1,6 mm est interdit.";
+"tread.how" = "Pour mesurer : glissez une pièce de 1 euro dans le profil. Si le bord doré disparaît, il reste au moins 3 mm. Moins de 1,6 mm est interdit.";
 "demo.dent.t" = "Bosse sur la porte arrière droite";
 "demo.dent.r" = "Le reflet se casse à cet endroit. La peinture semble intacte.";
 "demo.dent.w" = "Débosselage sans peinture";
