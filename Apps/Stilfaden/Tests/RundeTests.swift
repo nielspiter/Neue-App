@@ -270,6 +270,19 @@ final class RundeTests: XCTestCase {
         XCTAssertEqual(MonthPlan(layout: (0, 31), worn: [2, 12], today: nil).end, 12, "vergangener Monat: bis zum letzten Eintrag")
     }
 
+    /// Jeder Faden des Kauf-Checks endet gleich weit links der Mitte seiner Spalte, auch mit Abstand zwischen den Spalten.
+    func testBuyThreadsMeetTheirColumns() {
+        for count in 1...3 {
+            let column = (345 - BuyThreads.gap * CGFloat(count - 1)) / CGFloat(count)
+            var ends: [CGFloat] = []
+            BuyThreads.path(count, in: CGSize(width: 345, height: 84)).forEach { if case .curve(let to, _, _) = $0 { ends.append(to.x) } }
+            XCTAssertEqual(ends.count, count)
+            for (index, end) in ends.enumerated() {
+                XCTAssertEqual(end, (column + BuyThreads.gap) * CGFloat(index) + column / 2 - 13, accuracy: 0.01)
+            }
+        }
+    }
+
     func testStitchMath() {
         XCTAssertEqual(StitchMath.perRow(width: 164, pitch: 8), 20)
         XCTAssertEqual(StitchMath.perRow(width: 345, pitch: 11.5, most: 30), 30)

@@ -544,7 +544,7 @@ struct BuyReport: View {
             newPiece.padding(.top, 14)
             if !branches.isEmpty {
                 BuyThreads(count: big ? 1 : branches.count).frame(height: 84).padding(.top, -10).padding(.bottom, -6)
-                let layout = big ? AnyLayout(VStackLayout(spacing: 24)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+                let layout = big ? AnyLayout(VStackLayout(spacing: 24)) : AnyLayout(HStackLayout(alignment: .top, spacing: BuyThreads.gap))
                 layout { ForEach(branches) { branch($0) } }
                 if more > 0 {
                     Text(T("buy.more", more)).font(.subheadline).foregroundStyle(Tone.muted)
@@ -634,6 +634,8 @@ struct BuyReport: View {
 
 /// Fäden von einem Punkt oben zu einer bis drei Spalten unten.
 struct BuyThreads: View {
+    /// Abstand der Spalten darunter.
+    static let gap: CGFloat = 8
     let count: Int
 
     var body: some View {
@@ -646,9 +648,10 @@ struct BuyThreads: View {
     static func path(_ count: Int, in size: CGSize) -> Path {
         var path = Path()
         let start = CGPoint(x: size.width / 2, y: 0), h = size.height
+        let column = (size.width - gap * CGFloat(max(count, 1) - 1)) / CGFloat(max(count, 1))
         for index in 0..<max(count, 0) {
             // Der Faden endet links neben dem Hals auf der Schulter: In der Mitte wäre sein Ende im offenen Kragen zu sehen.
-            let end = CGPoint(x: size.width * (CGFloat(index) + 0.5) / CGFloat(count) - 13, y: h)
+            let end = CGPoint(x: column * (CGFloat(index) + 0.5) + gap * CGFloat(index) - 13, y: h)
             let side = end.x - start.x
             path.move(to: start)
             if abs(side) < 20 {
