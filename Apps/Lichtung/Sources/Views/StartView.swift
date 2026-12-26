@@ -23,8 +23,9 @@ extension View {
     }
 }
 
-/// Start: die große Zahl, darunter das flache Band, das sie nach Speicherplatz teilt. Antippen wählt einen Bereich: Bildfläche und Hauptknopf
-/// wechseln mit. Darunter je Bereich eine ruhige Zeile, der größte Posten oben. Große Videos zählen nicht zur großen Zahl und haben darum keinen Ton aus dem Band.
+/// Start: die große Zahl, darunter der Balken, der sie nach Speicherplatz teilt. Antippen wählt einen Bereich: Name an der Linie, Bildfläche und
+/// Hauptknopf wechseln mit. Darunter je Bereich eine ruhige Zeile, der größte Posten oben. Große Videos zählen nicht zur großen Zahl und
+/// stehen darum als eigener Block unter den gezählten Bereichen.
 struct StartView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
@@ -169,7 +170,7 @@ struct StartView: View {
         if let shown {
             Button { open(shown) } label: {
                 VStack(spacing: 0) {
-                    NextPicture(parts: NextPicture.parts(shown, report), height: typeSize.isAccessibilitySize ? 150 : LStyle.fitted(156, least: 124))
+                    NextPicture(parts: NextPicture.parts(shown, report), height: typeSize.isAccessibilitySize ? 150 : LStyle.fitted(144, least: 116))
                         // Neuer Bereich, neue Bilder: nie kurz das alte Bild unter dem neuen Namen.
                         .id(shown)
                     row(shown, report, isNext: true)
@@ -195,18 +196,30 @@ struct StartView: View {
             ThinRule()
             unread($0, report)
         }
+        if shown != .videos, report.bytes(.videos) > 0 { videoBlock(report) }
     }
 
-    /// Alles außer dem nächsten Schritt, auch die Videos: der größte Posten zuerst.
+    /// Eigener Block für das, was nicht in der großen Zahl steckt.
+    private func videoBlock(_ report: LibraryReport) -> some View {
+        Button { open(.videos) } label: {
+            row(.videos, report)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .background(RoundedRectangle(cornerRadius: LStyle.fieldRadius, style: .continuous).fill(LStyle.card))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(AreaText.detail(.videos, report))
+        .accessibilityIdentifier("start.area.videos")
+        .padding(.top, 14)
+    }
+
+    /// Die gezählten Bereiche außer dem nächsten Schritt, der größte zuerst.
     static func others(_ report: LibraryReport, next: AreaKind?) -> [AreaKind] {
-        let areas = (rows(report) + [.videos]).filter { $0 != next && report.bytes($0) > 0 }
-        return areas.enumerated().sorted { a, b in
-            let x = report.bytes(a.element), y = report.bytes(b.element)
-            return x == y ? a.offset < b.offset : x > y
-        }.map(\.element)
+        rows(report).filter { $0 != next && report.bytes($0) > 0 }
     }
 
-    /// Ton aus dem Band, Name und Betrag. Videos wählt man selbst, sie haben ein Abspielzeichen statt des Tons.
+    /// Ton aus dem Balken, Name und Betrag. Videos wählt man selbst, sie haben ein Abspielzeichen statt des Tons.
     private func row(_ area: AreaKind, _ report: LibraryReport, isNext: Bool = false) -> some View {
         let rank = Self.rows(report).firstIndex(of: area)
         let title = Text(area.title).lFont(isNext ? .strong : .body).foregroundStyle(LStyle.fg)
@@ -299,21 +312,40 @@ struct StartView: View {
         .accessibilityIdentifier("start.area.\(area.rawValue)")
     }
 
-    /// Nichts gefunden: Das ganze Band ist schwarz, jedes Bild bleibt, und das ist ein gutes Ergebnis.
+    /// Nichts gefunden: Zu sehen sind die eigenen Bilder, die bleiben, und das ist ein gutes Ergebnis.
     private func empty(_ report: LibraryReport) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             BigNumber(bytes: 0).padding(.top, 6)
             Text(T("start.empty.title")).lFont(.section).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
             Text(T("start.empty.body")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
-            // Dasselbe Band wie sonst, nur ohne Rot: Alle angesehenen Bilder bleiben.
-            StrokeBar(sections: [[PassMark](repeating: .stays, count: min(report.scannedCount, 5000))], height: 104, rows: 8)
-                .padding(.top, 24).padding(.bottom, 24)
+            keptGrid(Self.newest(report, without: store.choices.trashIDs)).padding(.bottom, 16)
             if let first = store.ledger.firstMonth.flatMap({ Ledger.date(ofMonth: $0) }) {
                 LineRow(title: T("start.since", Fmt.month(first)),
                         value: Fmt.size(ByteSum(bytes: store.ledger.totalFreed, isEstimate: store.ledger.totalIsEstimate)), mutedTitle: true, minHeight: 36)
             }
             LineRow(title: T("start.seen"), value: TCount("balance.deleted", report.scannedCount), mutedTitle: true, minHeight: 36)
             infoButton(T("start.info"))
+        }
+    }
+
+    /// Die neuesten Fotos, ohne Vorgemerktes. Volle Reihen zu vier, höchstens drei; bei weniger als vier Fotos eine kurze Reihe.
+    static func newest(_ report: LibraryReport, without away: Set<String>) -> [LibItem] {
+        let photos = report.items.filter { !$0.isVideo && !away.contains($0.id) }.prefix(12)
+        let whole = photos.count < 4 ? photos.count : photos.count / 4 * 4
+        return Array(photos.prefix(whole))
+    }
+
+    @ViewBuilder private func keptGrid(_ photos: [LibItem]) -> some View {
+        if !photos.isEmpty {
+            let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 4)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("start.empty.kept")).lFont(.strong).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
+                LazyVGrid(columns: columns, spacing: 4) {
+                    ForEach(photos) { Tile(item: $0).frame(maxWidth: .infinity).frame(height: LStyle.fitted(76, least: 58)) }
+                }
+                .accessibilityHidden(true)
+            }
+            .padding(.top, 24)
         }
     }
 

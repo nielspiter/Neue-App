@@ -37,7 +37,7 @@ enum LStyle {
     /// Zeichen „bleibt“ und „geht“ auf Bildern: in Hell und Dunkel gleich
     static let stay = dynamic(0x12151B, 0x12151B)
     static let away = dynamic(0xC62828, 0xC62828)
-    /// Abschnitte im Band der großen Zahl, der größte zuerst; derselbe Ton steht vor der Zeile des Bereichs.
+    /// Flächen im Balken der großen Zahl, der größte zuerst; derselbe Ton steht vor der Zeile des Bereichs.
     static let shares = [dynamic(0xC62828, 0xFF7A70), dynamic(0xE06A64, 0xC9544C), dynamic(0xEFA29C, 0x8A3B37), dynamic(0x7F1717, 0xFFC4BE)]
     static let openRing = dynamic(0x7A8291, 0x7A8291)
 
@@ -239,7 +239,7 @@ struct RoundButton: View {
 // MARK: Drei Zeichen
 
 /// Auf jedem Bild dasselbe: Haken auf Schwarz = bleibt, Papierkorb auf Rot = geht (vorgemerkt oder gewählt), leerer Kreis = nicht
-/// gewählt. Ein Minus war mehrdeutig (Prüfung 25.12.2026). Der helle Ring
+/// gewählt. Wo viele Bilder klein beisammenstehen (Serienliste, Duplikate), trägt nur das bleibende ein Zeichen. Ein Minus war mehrdeutig (Prüfung 25.12.2026). Der helle Ring
 /// trennt das Zeichen von jedem Bild.
 struct Sign: View {
     enum Kind { case stays, goes, open }
@@ -299,7 +299,8 @@ struct ShareBar: View {
 struct StrokeBar: View {
     let sections: [[PassMark]]
     var height: CGFloat = 26
-    var rows = 1
+    /// Bei vielen Bildern lieber zwei Reihen als ein Strich für mehrere.
+    var rows = 2
     var maxPitch: CGFloat = 9
 
     var body: some View {
@@ -334,9 +335,9 @@ extension StrokeBar {
     }
 }
 
-/// Das Strichband der großen Zahl: Breite ist Speicherplatz, nicht Bilderzahl. Die Striche laufen ohne Lücke durch; wo ein Bereich beginnt,
-/// zeigt der Ton, und derselbe Ton steht als `SpaceKey` vor seiner Zeile.
-/// Nach dem Löschen ist der gelöschte Teil jedes Bereichs nur noch ein grauer Schatten; `fall` von 0 bis 1 lässt seine Striche herausfallen.
+/// Der Balken der großen Zahl: Je Bereich eine Fläche, ihre Breite ist Speicherplatz. Bewusst ohne Striche, denn ein Strich ist immer ein
+/// Bild (`StrokeBar`). Der Ton jeder Fläche steht als `SpaceKey` vor der Zeile des Bereichs.
+/// Nach dem Löschen ist der gelöschte Teil jeder Fläche grau; `fall` von 0 bis 1 lässt ihn von links her verblassen.
 struct SpaceBand: View, Animatable {
     /// Der größte zuerst.
     let bytes: [Int64]
@@ -350,28 +351,16 @@ struct SpaceBand: View, Animatable {
         set { fall = newValue }
     }
 
-    static let pitch: CGFloat = 4.2
-    static let stroke: CGFloat = 2.7
-
-    static func count(_ width: CGFloat) -> Int { max(1, Int(width / pitch)) }
-
     static func tone(_ rank: Int) -> Color { LStyle.shares[min(max(0, rank), LStyle.shares.count - 1)] }
 
     var body: some View {
         GeometryReader { geo in
-            let count = Self.count(geo.size.width)
-            let parts = SpaceLayout.strokes(bytes, count: count)
-            let gone = SpaceLayout.gone(parts, bytes: bytes, freed: freed)
-            // Der letzte Strich schließt rechts bündig ab.
-            let step = (geo.size.width - Self.stroke) / CGFloat(max(1, count - 1))
+            let parts = SpaceLayout.segments(bytes, width: geo.size.width)
+            let gone = SpaceLayout.goneShares(bytes, freed: freed)
             Canvas { context, size in
-                var i = 0
-                for (rank, part) in parts.enumerated() {
-                    for n in 0..<part {
-                        let rect = CGRect(x: CGFloat(i) * step, y: 0, width: Self.stroke, height: size.height)
-                        draw(rect, tone: Self.tone(rank), isGone: n < gone[rank], context, size)
-                        i += 1
-                    }
+                for rank in parts.indices {
+                    let rect = CGRect(x: parts[rank].start, y: 0, width: parts[rank].width, height: size.height)
+                    draw(rect, tone: Self.tone(rank), gone: CGFloat(gone[rank]), context)
                 }
             }
         }
@@ -380,18 +369,20 @@ struct SpaceBand: View, Animatable {
         .accessibilityHidden(true)
     }
 
-    private func draw(_ rect: CGRect, tone: Color, isGone: Bool, _ context: GraphicsContext, _ size: CGSize) {
-        func fill(_ rect: CGRect, _ color: Color) { context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(color)) }
-        guard isGone else { return fill(rect, tone) }
-        fill(rect, LStyle.ring.opacity(0.3))
-        // Von links nach rechts: Jeder Strich fällt in der halben Zeit, der letzte beginnt nach der Hälfte.
-        let part = min(1, max(0, fall * 2 - Double(rect.minX / max(1, size.width))))
-        if part < 1 { fill(rect.offsetBy(dx: 0, dy: CGFloat(part * part) * size.height), tone.opacity(1 - part)) }
+    /// `gone` = gelöschter Anteil der Fläche, 0 bis 1.
+    private func draw(_ rect: CGRect, tone: Color, gone: CGFloat, _ context: GraphicsContext) {
+        var part = context
+        part.clip(to: Path(roundedRect: rect, cornerRadius: 4))
+        part.fill(Path(rect), with: .color(tone))
+        guard gone > 0 else { return }
+        let grey = CGRect(x: rect.minX, y: rect.minY, width: rect.width * gone * CGFloat(min(1, max(0, fall))), height: rect.height)
+        part.fill(Path(grey), with: .color(LStyle.bg))
+        part.fill(Path(grey), with: .color(LStyle.ring.opacity(0.3)))
     }
 }
 
-/// Das Band zum Wählen: Über jedem Abschnitt liegt ein Knopf mit Name, Anzahl und Betrag. Alle Striche sind gleich hoch, denn nur die Breite
-/// ist Speicherplatz; der gewählte Abschnitt ist blau unterstrichen.
+/// Der Balken zum Wählen: Über jeder Fläche liegt ein Knopf mit Name, Anzahl und Betrag. Alle Flächen sind gleich hoch, denn nur die Breite
+/// ist Speicherplatz; die gewählte ist blau unterstrichen, und an der Linie steht der Name des Bereichs.
 struct GroupBand: View {
     struct Part: Equatable {
         let area: AreaKind
@@ -403,24 +394,31 @@ struct GroupBand: View {
 
     let parts: [Part]
     let selected: Int?
-    /// Höhe der Striche.
+    /// Höhe der Flächen.
     let height: CGFloat
     let onPick: (AreaKind) -> Void
 
-    /// Unter den Strichen: Platz für die Linie der Wahl und Luft bis zum Bild. Gehört zur Tippfläche, die so mindestens 44 hoch ist.
-    private static let below: CGFloat = 18
+    /// Höhe des Namens an der Linie, wächst mit der Schrift.
+    @ScaledMetric(relativeTo: .subheadline) private var nameHeight: CGFloat = 20
+
     private static let line: CGFloat = 3
     private static let lineGap: CGFloat = 5
-    private var whole: CGFloat { height + Self.below }
+    /// Luft zwischen Name und Bild.
+    private static let air: CGFloat = 8
+    /// Unter den Flächen: Linie, Name und Luft. Gehört zur Tippfläche, die so mindestens 44 hoch ist.
+    private var below: CGFloat { Self.lineGap + Self.line + 2 + nameHeight + Self.air }
 
     var body: some View {
         SpaceBand(bytes: parts.map(\.bytes), height: height)
-            .padding(.bottom, Self.below)
+            .padding(.bottom, below)
             .overlay {
                 GeometryReader { geo in
-                    let widths = touchWidths(geo.size.width)
+                    let segments = SpaceLayout.segments(parts.map(\.bytes), width: geo.size.width)
+                    let widths = SpaceLayout.touchWidths(SpaceLayout.slotWidths(segments))
                     ZStack(alignment: .topLeading) {
-                        underline(geo.size.width)
+                        if let selected, segments.indices.contains(selected) {
+                            choice(segments[selected], name: parts[selected].area.title, whole: geo.size.width)
+                        }
                         HStack(spacing: 0) {
                             ForEach(parts.indices, id: \.self) { i in button(i, width: widths[i]) }
                         }
@@ -429,29 +427,31 @@ struct GroupBand: View {
             }
     }
 
-    /// Genau so breit wie die Striche des gewählten Abschnitts.
-    @ViewBuilder private func underline(_ width: CGFloat) -> some View {
-        let strokes = SpaceLayout.strokes(parts.map(\.bytes), count: SpaceBand.count(width))
-        if let selected, let span = SpaceLayout.span(selected, of: strokes, width: width, stroke: SpaceBand.stroke) {
+    /// Linie genau so breit wie die Fläche, darunter der Name. Liegt die Fläche rechts der Mitte, endet er mit der Linie, sonst beginnt er mit ihr:
+    /// So hat auch der Name einer schmalen Fläche am Rand Platz.
+    private func choice(_ segment: SpaceLayout.Segment, name: String, whole: CGFloat) -> some View {
+        let isRight = segment.start + segment.width / 2 > whole / 2
+        let room = isRight ? segment.end : whole - segment.start
+        let textStart = isRight ? 0 : segment.start
+        let lineTop = height + Self.lineGap
+        return ZStack(alignment: .topLeading) {
             Capsule().fill(LStyle.acFill)
-                .frame(width: span.width, height: Self.line)
-                .offset(x: span.start, y: height + Self.lineGap)
-                .accessibilityHidden(true)
+                .frame(width: segment.width, height: Self.line)
+                .offset(x: segment.start, y: lineTop)
+            Text(name).lFont(.smallStrong).foregroundStyle(LStyle.link)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: max(1, room), height: nameHeight, alignment: isRight ? .trailing : .leading)
+                .offset(x: textStart, y: lineTop + Self.line + 2)
         }
-    }
-
-    private func touchWidths(_ width: CGFloat) -> [CGFloat] {
-        let count = SpaceBand.count(width)
-        let strokes = SpaceLayout.strokes(parts.map(\.bytes), count: count)
-        let each = width / CGFloat(count)
-        return SpaceLayout.touchWidths(strokes.map { CGFloat($0) * each })
+        // Der Knopf darüber sagt Name und Wahl.
+        .accessibilityHidden(true)
     }
 
     private func button(_ index: Int, width: CGFloat) -> some View {
         let part = parts[index]
         let label = [part.area.title, TCount("series.count", part.count), part.sum].joined(separator: ", ")
         return Button { onPick(part.area) } label: {
-            Color.clear.frame(width: width, height: whole).contentShape(Rectangle())
+            Color.clear.frame(width: width, height: height + below).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -460,18 +460,14 @@ struct GroupBand: View {
     }
 }
 
-/// Drei Striche im Ton eines Abschnitts: verbinden die Zeile mit ihrem Stück im Band.
+/// Kleine Fläche im Ton eines Bereichs: verbindet die Zeile mit ihrem Stück im Balken.
 struct SpaceKey: View {
     let rank: Int
-    @ScaledMetric(relativeTo: .body) private var height: CGFloat = 15
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 12
 
     var body: some View {
-        HStack(spacing: 1.5) {
-            ForEach(0..<3, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 1).fill(SpaceBand.tone(rank)).frame(width: SpaceBand.stroke)
-            }
-        }
-        .frame(height: min(height, 30))
-        .accessibilityHidden(true)
+        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(SpaceBand.tone(rank))
+            .frame(width: 12, height: min(side, 24))
+            .accessibilityHidden(true)
     }
 }

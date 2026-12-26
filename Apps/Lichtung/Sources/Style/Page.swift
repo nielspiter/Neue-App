@@ -29,6 +29,19 @@ struct LPage<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var contentHeight: CGFloat = 0
     @State private var viewHeight: CGFloat = 0
+    @State private var isScrolled = false
+
+    private static var space: String { "page" }
+
+    /// Unter der Statusleiste läuft Gerolltes weich aus, statt mitten in einer Zeile abgeschnitten zu sein.
+    private var topFade: some View {
+        let stops = [Gradient.Stop(color: LStyle.bg, location: 0), Gradient.Stop(color: LStyle.bg, location: 0.45),
+                     Gradient.Stop(color: LStyle.bg.opacity(0), location: 1)]
+        return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
+            .frame(height: typeSize.isAccessibilitySize ? 52 : 28)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
 
     private var rollsFoot: Bool { footRolls && typeSize.isAccessibilitySize }
 
@@ -44,10 +57,13 @@ struct LPage<Content: View>: View {
                 .padding(.horizontal, LStyle.gutter)
                 .padding(.bottom, 16)
                 .background { HeightReader { contentHeight = $0 } }
+                .background { ScrollReader(space: Self.space) { isScrolled = $0 } }
             }
+            .coordinateSpace(name: Self.space)
             .background { HeightReader { viewHeight = $0 } }
             // Beim Rollen steht nie Text hinter Uhr und Kamera.
             .overlay(alignment: .top) { Color.clear.frame(height: 1).background(LStyle.bg, ignoresSafeAreaEdges: .top) }
+            .overlay(alignment: .top) { if isScrolled { topFade } }
             if !rollsFoot, let foot {
                 foot
                     .padding(.horizontal, LStyle.gutter)
@@ -72,6 +88,21 @@ struct HeightReader: View {
             Color.clear
                 .onAppear { changed(geo.size.height) }
                 .onChange(of: geo.size.height) { _, new in changed(new) }
+        }
+    }
+}
+
+/// Meldet, ob der Inhalt, hinter dem er liegt, nach oben gerollt ist.
+private struct ScrollReader: View {
+    let space: String
+    let changed: (Bool) -> Void
+
+    var body: some View {
+        GeometryReader { geo in
+            let isScrolled = geo.frame(in: .named(space)).minY < -4
+            Color.clear
+                .onAppear { changed(isScrolled) }
+                .onChange(of: isScrolled) { _, new in changed(new) }
         }
     }
 }

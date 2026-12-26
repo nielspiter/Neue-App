@@ -145,7 +145,6 @@ enum VideoText {
 struct DuplicatesView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var busy = false
     @State private var viewing: LibItem?
     /// Kopien, die doch bleiben sollen.
@@ -177,25 +176,50 @@ struct DuplicatesView: View {
         item.id != g.items.first?.id && !item.isProtected && !spared.contains(item.id)
     }
 
+    /// Links groß das Original mit Haken, daneben klein die Kopien. Wie viele gehen, zählt die Zeile darüber einmal für die Gruppe.
     private func group(_ g: DuplicateGroup) -> some View {
-        let extras = Set(g.extras.map(\.id))
-        let away = g.extras.filter { !spared.contains($0.id) }
-        return VStack(alignment: .leading, spacing: 0) {
-            LineRow(title: g.items.first?.date.map { Fmt.day($0) } ?? T("dups.same", g.items.count),
-                    value: away.isEmpty ? ByteFormat.zero() : Fmt.size(away), strongTitle: true, minHeight: 36)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: typeSize.isAccessibilitySize ? 3 : 4), spacing: 4) {
-                ForEach(g.items) { item in
-                    let goes = isGoing(item, in: g)
-                    Tile(item: item)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 84)
-                        .overlay(alignment: .topTrailing) { Sign(kind: goes ? .goes : .stays, size: 26).padding(5) }
-                        .overlay(alignment: .bottomTrailing) { if item.isFavorite { FavoriteMark() } }
-                        .pick(on: goes, tap: { if extras.contains(item.id) { toggle(item) } }, hold: { viewing = item })
-                        .accessibilityLabel(T(goes ? "reason.duplicate" : "series.keepBadge"))
+        let copies = Array(g.items.dropFirst())
+        let beside = Array(copies.prefix(6)), below = Array(copies.dropFirst(6))
+        // Zwei kleine übereinander sind so hoch wie das Original.
+        let columns = (beside.count + 1) / 2
+        return VStack(alignment: .leading, spacing: Self.gap) {
+            head(g).padding(.bottom, 2)
+            HStack(alignment: .top, spacing: Self.gap) {
+                if let original = g.items.first { cell(original, in: g).frame(height: Self.side * 2 + Self.gap) }
+                VStack(alignment: .leading, spacing: Self.gap) {
+                    ForEach(SpaceLayout.lines(beside, of: columns), id: \.first?.id) { small($0, in: g) }
                 }
             }
+            ForEach(SpaceLayout.lines(below, of: 5), id: \.first?.id) { small($0, in: g) }
         }
+    }
+
+    private static let gap: CGFloat = 4
+    /// Seite einer Kopie.
+    private static let side: CGFloat = 62
+
+    private func small(_ line: [LibItem], in g: DuplicateGroup) -> some View {
+        HStack(spacing: Self.gap) {
+            ForEach(line) { cell($0, in: g).frame(width: Self.side, height: Self.side) }
+        }
+    }
+
+    private func head(_ g: DuplicateGroup) -> some View {
+        let away = g.extras.filter { !spared.contains($0.id) }
+        let title = g.items.first?.date.map { Fmt.day($0) } ?? T("dups.same", g.items.count)
+        let value = away.isEmpty ? ByteFormat.zero() : TCount("dups.copies", away.count) + ", " + Fmt.size(away)
+        return LineRow(title: title, value: value, strongTitle: true, minHeight: 32)
+    }
+
+    /// Was geht, ist zurückgenommen wie in der Serienliste; was bleibt, trägt den Haken.
+    private func cell(_ item: LibItem, in g: DuplicateGroup) -> some View {
+        let goes = isGoing(item, in: g)
+        let isOriginal = item.id == g.items.first?.id
+        return Tile(item: item, faded: goes)
+            .overlay(alignment: .topTrailing) { if !goes { Sign(kind: .stays, size: isOriginal ? 28 : 22).padding(5) } }
+            .overlay(alignment: .bottomTrailing) { if item.isFavorite { FavoriteMark() } }
+            .pick(on: goes, tap: { if g.extras.contains(where: { $0.id == item.id }) { toggle(item) } }, hold: { viewing = item })
+            .accessibilityLabel(T(goes ? "reason.duplicate" : "series.keepBadge"))
     }
 
     private func toggle(_ item: LibItem) {

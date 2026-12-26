@@ -318,3 +318,6 @@
 "gone.mixed" = "%d Bilder und Videos gelöscht";
 "gone.mixed.one" = "1 Bild oder Video gelöscht";
 "band.note" = "Der Balken teilt die Summe nach Speicherplatz auf: Jeder Ton steht auch vor der Zeile seines Bereichs. Tippe einen Abschnitt an, um seine Bilder zu sehen. In den Listen ist jeder Strich ein Bild: Rot kann weg, Schwarz bleibt, kurz und grau ist noch offen. Bei sehr vielen Bildern steht ein Strich für mehrere.";
+"start.empty.kept" = "Deine neuesten Bilder bleiben";
+"dups.copies" = "%d Kopien";
+"dups.copies.one" = "1 Kopie";

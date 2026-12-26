@@ -126,9 +126,9 @@ final class FeldTests: XCTestCase {
         XCTAssertEqual(LibraryReport.counted.reduce(0) { $0 + report.photos($1).count }, report.proposedCount)
     }
 
-    /// „Gelöscht“: Für jedes gelöschte Bild fällt ein Strich heraus, und der Platz heißt nie schon frei.
+    /// „Gelöscht“: Jedes gelöschte Bild zählt einmal, sein Bereich im Balken wird grau, und der Platz heißt nie schon frei.
     @MainActor
-    func testStrokesAfterDeleting() {
+    func testBarAfterDeleting() {
         let report = DemoLibrary.report(), items = DemoLibrary.deleted(report)
         var after = report
         after.remove(Set(items.map(\.id)))
@@ -136,23 +136,25 @@ final class FeldTests: XCTestCase {
                                     areas: LibraryStore.areas(for: items, before: report, after: after))
         XCTAssertEqual(result.areas.reduce(0) { $0 + $1.freedCount }, 106)
         XCTAssertEqual(result.areas.reduce(0) { $0 + $1.remainingCount }, 280)
-        // Dasselbe Band wie auf dem Start: gleiche Abschnitte nach Speicherplatz, der gelöschte Bereich ganz grau, die anderen gar nicht.
+        // Derselbe Balken wie auf dem Start: gleiche Abschnitte nach Speicherplatz, der gelöschte Bereich ganz grau, die anderen gar nicht.
         let bytes = result.areas.map(\.total)
         XCTAssertEqual(bytes, StartView.rows(report).map { report.bytes($0) })
-        let parts = SpaceLayout.strokes(bytes, count: 84)
-        let gone = SpaceLayout.gone(parts, bytes: bytes, freed: result.areas.map(\.freed))
-        XCTAssertEqual(gone, result.areas.indices.map { result.areas[$0].kind == .series ? parts[$0] : 0 })
+        let gone = SpaceLayout.goneShares(bytes, freed: result.areas.map(\.freed))
+        XCTAssertEqual(gone, result.areas.map { $0.kind == .series ? 1 : 0 })
         XCTAssertEqual(result.headline, TCount("gone.photos", 106))
         XCTAssertEqual(result.freeLine, T("balance.helpLine", Fmt.bytes(result.bytes)))
         XCTAssertEqual(DeletionResult(bytes: 1, count: 1, area: nil, date: .now).headline, T("gone.mixed.one"))
     }
 
     /// Teilweise gelöscht: nach Speicherplatz geteilt, und beides bleibt zu sehen.
-    func testGoneStrokesFollowBytes() {
-        XCTAssertEqual(SpaceLayout.gone([40, 20, 3], bytes: [400, 200, 30], freed: [100, 1, 30]), [10, 1, 3])
-        XCTAssertEqual(SpaceLayout.gone([10], bytes: [1000], freed: [999]), [9])
-        XCTAssertEqual(SpaceLayout.gone([10, 5], bytes: [10, 5], freed: []), [0, 0])
-        XCTAssertEqual(SpaceLayout.gone([1, 0], bytes: [10, 5], freed: [5, 2]), [0, 0])
+    func testGoneSharesFollowBytes() {
+        let shares = SpaceLayout.goneShares([400, 200, 30], freed: [100, 1, 30])
+        XCTAssertEqual(shares[0], 0.25, accuracy: 0.001)
+        XCTAssertEqual(shares[1], 0.1, accuracy: 0.001, "wenig Gelöschtes bleibt zu sehen")
+        XCTAssertEqual(shares[2], 1, accuracy: 0.001)
+        XCTAssertEqual(SpaceLayout.goneShares([1000], freed: [999])[0], 0.9, accuracy: 0.001, "ein kleiner Rest bleibt zu sehen")
+        XCTAssertEqual(SpaceLayout.goneShares([10, 5], freed: []), [0, 0])
+        XCTAssertEqual(SpaceLayout.goneShares([0, 5], freed: [5, 0]), [0, 0])
     }
 
     /// In jeder Serie bleibt mindestens ein Strich schwarz: das beste Bild.
@@ -196,30 +198,32 @@ final class FeldTests: XCTestCase {
         XCTAssertTrue(SpaceLayout.lengths([], width: 220).isEmpty)
     }
 
-    /// Band der großen Zahl: Breite ist Speicherplatz, nicht Bilderzahl, und keine zwei losen Striche am Ende.
+    /// Balken der großen Zahl: Breite ist Speicherplatz, nicht Bilderzahl; auch der kleinste Bereich ist zu sehen.
     @MainActor
     func testSpaceBandFollowsBytes() {
         let r = DemoLibrary.report()
         let bytes = StartView.rows(r).map { r.bytes($0) }
-        let parts = SpaceLayout.strokes(bytes, count: 84)
-        XCTAssertEqual(parts.reduce(0, +), 84)
-        XCTAssertEqual(parts[3], 3, "11 MB: das Mindestmaß")
-        // Die übrigen teilen sich den Rest genau nach Größe, bis auf einen halben Strich an jeder Grenze.
-        let rest = Double(bytes[0] + bytes[1] + bytes[2])
-        for i in 0..<3 { XCTAssertEqual(Double(parts[i]), 81 * Double(bytes[i]) / rest, accuracy: 1) }
-        XCTAssertGreaterThan(parts[1], parts[2], "63 Kopien belegen mehr als 212 Screenshots")
-        XCTAssertEqual(SpaceLayout.strokes([5], count: 84), [84])
-        XCTAssertEqual(SpaceLayout.strokes([1, 1, 1], count: 5).reduce(0, +), 5)
-        XCTAssertEqual(SpaceLayout.strokes([0, 0], count: 10).reduce(0, +), 10)
-        XCTAssertTrue(SpaceLayout.strokes([], count: 84).isEmpty)
-        XCTAssertEqual(SpaceLayout.strokes([5, 3], count: 0), [0, 0])
+        let parts = SpaceLayout.segments(bytes, width: 353)
+        XCTAssertEqual(parts.count, 4)
+        XCTAssertEqual(parts[0].start, 0, accuracy: 0.01)
+        XCTAssertEqual(parts[3].end, 353, accuracy: 0.01, "schließt rechts bündig ab")
+        XCTAssertEqual(parts[3].width, 12, accuracy: 0.01, "11 MB: das Mindestmaß")
+        for i in 0..<3 { XCTAssertEqual(parts[i + 1].start - parts[i].end, 2, accuracy: 0.01) }
+        // Die übrigen teilen sich den Rest genau nach Größe, jede samt ihrer Lücke.
+        let ratio = Double(bytes[0]) / Double(bytes[2])
+        XCTAssertEqual(Double((parts[0].width + 2) / (parts[2].width + 2)), ratio, accuracy: 0.01)
+        XCTAssertGreaterThan(parts[1].width, parts[2].width, "63 Kopien belegen mehr als 212 Screenshots")
+        XCTAssertEqual(SpaceLayout.segments([5], width: 353), [SpaceLayout.Segment(start: 0, width: 353)])
+        XCTAssertTrue(SpaceLayout.segments([], width: 353).isEmpty)
+        XCTAssertEqual(SpaceLayout.segments([5, 3], width: 0).map(\.width), [0, 0])
+        for part in SpaceLayout.segments([1, 1, 1], width: 5) { XCTAssertGreaterThanOrEqual(part.width, 0) }
     }
 
-    /// Unter dem nächsten Schritt steht jeder andere Bereich einmal, der größte Posten oben.
+    /// Unter dem nächsten Schritt steht jeder andere gezählte Bereich einmal, der größte oben. Videos haben ihren eigenen Block.
     @MainActor
     func testStartRowsBySize() {
         let r = DemoLibrary.report()
-        XCTAssertEqual(StartView.others(r, next: .series), [.videos, .duplicates, .oldScreenshots, .expired])
+        XCTAssertEqual(StartView.others(r, next: .series), [.duplicates, .oldScreenshots, .expired])
         XCTAssertEqual(StartView.others(r, next: .videos), [.series, .duplicates, .oldScreenshots, .expired])
         XCTAssertTrue(StartView.others(LibraryReport(), next: nil).isEmpty)
         // Die Bildfläche zeigt das Bild, das bleibt, und zwei, die gehen.
@@ -258,17 +262,32 @@ final class FeldTests: XCTestCase {
         XCTAssertEqual(SpaceLayout.touchWidths([353]), [353])
     }
 
-    /// Die Linie unter der Wahl reicht genau vom ersten bis zum letzten Strich des Abschnitts, die letzte endet rechts bündig.
-    func testSpanMatchesStrokes() throws {
-        let strokes = [35, 34, 12, 3]
-        let first = try XCTUnwrap(SpaceLayout.span(0, of: strokes, width: 353, stroke: 2.7))
-        let second = try XCTUnwrap(SpaceLayout.span(1, of: strokes, width: 353, stroke: 2.7))
-        let last = try XCTUnwrap(SpaceLayout.span(3, of: strokes, width: 353, stroke: 2.7))
-        XCTAssertEqual(first.start, 0, accuracy: 0.01)
-        XCTAssertLessThan(first.start + first.width, second.start)
-        XCTAssertEqual(last.start + last.width, 353, accuracy: 0.01)
-        XCTAssertNil(SpaceLayout.span(4, of: strokes, width: 353, stroke: 2.7))
-        XCTAssertNil(SpaceLayout.span(0, of: [0, 5], width: 353, stroke: 2.7))
+    /// Die Tippflächen beginnen mit ihrer Fläche und füllen zusammen die ganze Breite.
+    func testSlotWidthsFillTheBar() {
+        let parts = SpaceLayout.segments([1054, 1008, 361, 11], width: 353)
+        let slots = SpaceLayout.slotWidths(parts)
+        XCTAssertEqual(slots.reduce(0, +), 353, accuracy: 0.01)
+        XCTAssertEqual(slots[0], parts[1].start, accuracy: 0.01)
+        XCTAssertEqual(slots[3], parts[3].width, accuracy: 0.01)
+        XCTAssertTrue(SpaceLayout.slotWidths([]).isEmpty)
+    }
+
+    func testLines() {
+        XCTAssertEqual(SpaceLayout.lines([1, 2, 3, 4, 5], of: 3), [[1, 2, 3], [4, 5]])
+        XCTAssertTrue(SpaceLayout.lines([Int](), of: 5).isEmpty)
+        XCTAssertTrue(SpaceLayout.lines([1], of: 0).isEmpty)
+    }
+
+    /// Leerer Start: volle Reihen eigener Fotos, nichts Vorgemerktes, kein Motiv doppelt.
+    @MainActor
+    func testEmptyStartShowsKeptPhotos() {
+        let r = DemoLibrary.empty()
+        let shown = StartView.newest(r, without: [])
+        XCTAssertEqual(shown.count, 12)
+        XCTAssertEqual(Set(shown.compactMap { $0.demo?.palette }).count, 12)
+        let first = r.items[0].id
+        XCTAssertFalse(StartView.newest(r, without: [first]).contains { $0.id == first })
+        XCTAssertTrue(StartView.newest(LibraryReport(), without: []).isEmpty)
     }
 
     /// Was in den Beispielen „Abholcode“ heißt, hat auch einen.

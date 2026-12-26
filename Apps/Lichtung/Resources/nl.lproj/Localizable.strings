@@ -318,3 +318,6 @@
 "gone.mixed" = "%d foto’s en video’s verwijderd";
 "gone.mixed.one" = "1 foto of video verwijderd";
 "band.note" = "De balk verdeelt het totaal naar opslagruimte: elke tint staat ook voor zijn regel. Tik op een deel om de foto’s te zien. In de lijsten is elk streepje een foto: rood kan weg, zwart blijft, kort en grijs is nog open. Bij heel veel foto’s staat één streepje voor meerdere.";
+"start.empty.kept" = "Je nieuwste foto’s blijven";
+"dups.copies" = "%d kopieën";
+"dups.copies.one" = "1 kopie";

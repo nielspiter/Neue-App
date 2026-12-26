@@ -318,3 +318,6 @@
 "gone.mixed" = "Usunięte zdjęcia i filmy: %d";
 "gone.mixed.one" = "Usunięte zdjęcia i filmy: 1";
 "band.note" = "Pasek dzieli sumę według zajętego miejsca: każdy odcień widać też przed jego wierszem. Stuknij część paska, aby zobaczyć jej zdjęcia. Na listach każda kreska to jedno zdjęcie: czerwona może zniknąć, czarna zostaje, krótka i szara czeka na decyzję. Przy bardzo wielu zdjęciach jedna kreska oznacza kilka.";
+"start.empty.kept" = "Twoje najnowsze zdjęcia zostają";
+"dups.copies" = "Kopie: %d";
+"dups.copies.one" = "Kopie: 1";

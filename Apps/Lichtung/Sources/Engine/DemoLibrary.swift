@@ -240,7 +240,11 @@ enum DemoLibrary {
     static func empty(now: Date = DemoLibrary.today) -> LibraryReport {
         var r = LibraryReport()
         r.passMonth = PassMonth.preset(now: now)
-        r.items = (0..<14).map { photo("demo-month-\($0)", 2_600_000, r.passMonth.addingTimeInterval(Double(14 - $0) * 3_600), tone: 0.4) }
+        // Vierzehn verschiedene Motive: Gleiche Bilder nebeneinander sähen aus wie übersehene Kopien.
+        let motifs = [11, 1, 6, 12, 3, 0, 9, 15, 13, 7, 4, 14, 8, 5]
+        r.items = motifs.enumerated().map { i, motif in
+            photo("demo-month-\(i)", 2_600_000, r.passMonth.addingTimeInterval(Double(14 - i) * 3_600), tone: 0.4, motif: motif)
+        }
         r.scannedCount = 1_204
         r.scannedBytes = 3_900_000_000
         r.scannedIsEstimate = true

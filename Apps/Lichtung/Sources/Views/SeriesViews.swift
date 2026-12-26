@@ -350,7 +350,8 @@ struct SeriesDetailView: View {
                 .frame(height: 82)
                 .overlay(alignment: .topTrailing) { Sign(kind: member.item.isProtected ? .stays : .goes, size: 26).padding(5) }
                 .overlay(alignment: .bottomTrailing) { if member.item.isFavorite { FavoriteMark() } }
-            Text(reason).lFont(.small).foregroundStyle(LStyle.mute).lineLimit(large ? 2 : 1).minimumScaleFactor(0.7)
+            // Alle Gründe gleich groß: Was nicht in eine Zeile passt, bekommt eine zweite, statt kleiner zu werden.
+            Text(reason).lFont(.small).foregroundStyle(LStyle.mute).lineLimit(2).fixedSize(horizontal: false, vertical: true)
         }
         .pick(on: false, tap: choose, hold: { viewing = member.item })
         .accessibilityLabel(T("series.keepThis", number, reason))

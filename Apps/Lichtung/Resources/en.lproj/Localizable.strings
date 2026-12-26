@@ -318,3 +318,6 @@
 "gone.mixed" = "%d photos and videos deleted";
 "gone.mixed.one" = "1 photo or video deleted";
 "band.note" = "The bar splits the total by storage: each shade also stands in front of its row. Tap a section to see its photos. In the lists, each line is one photo: red can go, black stays, short and grey is still open. With very many photos, one line stands for several.";
+"start.empty.kept" = "Your latest photos stay";
+"dups.copies" = "%d copies";
+"dups.copies.one" = "1 copy";

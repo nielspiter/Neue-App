@@ -101,7 +101,7 @@
 "reason.duplicate" = "Copie";
 "reason.eyesClosed" = "yeux fermés";
 "reason.eyesOpen" = "Yeux ouverts";
-"reason.nearDuplicate" = "presque identique";
+"reason.nearDuplicate" = "presque pareil";
 "reason.sharpest" = "La plus nette";
 "reason.tooBright" = "trop claire";
 "reason.tooDark" = "trop sombre";
@@ -318,3 +318,6 @@
 "gone.mixed" = "%d photos et vidéos supprimées";
 "gone.mixed.one" = "1 photo ou vidéo supprimée";
 "band.note" = "La barre répartit le total selon l’espace occupé : chaque teinte figure aussi devant sa ligne. Touche une partie pour voir ses photos. Dans les listes, chaque trait est une photo : rouge peut partir, noir reste, court et gris n’est pas encore décidé. S’il y en a beaucoup, un trait en représente plusieurs.";
+"start.empty.kept" = "Tes photos les plus récentes restent";
+"dups.copies" = "%d copies";
+"dups.copies.one" = "1 copie";

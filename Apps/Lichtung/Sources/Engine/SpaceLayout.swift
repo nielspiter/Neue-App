@@ -143,6 +143,12 @@ enum SpaceLayout {
         return stride(from: 0, to: items.count, by: 9).map { Array(items[$0..<min(items.count, $0 + 9)]) }
     }
 
+    /// In Reihen zu je `count`, die letzte darf kürzer sein.
+    static func lines<Item>(_ items: [Item], of count: Int) -> [[Item]] {
+        guard count > 0 else { return [] }
+        return stride(from: 0, to: items.count, by: count).map { Array(items[$0..<min(items.count, $0 + count)]) }
+    }
+
     // MARK: Gelöschtes je Monat
 
     /// Länge je Monat im selben Maßstab, der größte füllt die Breite. Auch sehr kleine Beträge bleiben als Strich sichtbar.
@@ -151,18 +157,41 @@ enum SpaceLayout {
         return values.map { $0 > 0 ? max(3, width * CGFloat(Double($0) / Double(top))) : 0 }
     }
 
-    // MARK: Strichband
+    // MARK: Balken der großen Zahl
 
-    /// `count` Striche nach Speicherplatz auf die Bereiche verteilt, zusammen genau `count`. Jeder Bereich bekommt mindestens drei, sonst wäre
-    /// er nicht zu sehen; sein Betrag steht immer daneben.
-    static func strokes(_ bytes: [Int64], count: Int) -> [Int] {
-        guard !bytes.isEmpty, count > 0 else { return bytes.map { _ in 0 } }
-        var end: CGFloat = 0, used = 0
-        return split(bytes.map { Double(max(0, $0)) }, length: CGFloat(count), minimum: 3).map { part in
-            end += part
-            let next = Int(end.rounded())
-            defer { used = next }
-            return next - used
+    /// Fläche eines Bereichs im Balken.
+    struct Segment: Equatable {
+        let start: CGFloat
+        let width: CGFloat
+        var end: CGFloat { start + width }
+    }
+
+    /// Breite nach Speicherplatz, dazwischen eine feine Lücke; die letzte Fläche schließt rechts bündig ab. Jeder Bereich ist mindestens
+    /// `minimum` breit, sonst wäre er nicht zu sehen; sein Betrag steht immer daneben.
+    static func segments(_ bytes: [Int64], width: CGFloat, gap: CGFloat = 2, minimum: CGFloat = 12) -> [Segment] {
+        guard width > 0 else { return bytes.map { _ in Segment(start: 0, width: 0) } }
+        let slots = split(bytes.map { Double(max(0, $0)) }, length: width + gap, minimum: minimum + gap)
+        var x: CGFloat = 0
+        return slots.map { slot in
+            defer { x += slot }
+            return Segment(start: x, width: max(0, slot - gap))
+        }
+    }
+
+    /// Jede Fläche samt der Lücke dahinter: zusammen die ganze Breite.
+    static func slotWidths(_ segments: [Segment]) -> [CGFloat] {
+        segments.indices.map { i in
+            let next = i + 1 < segments.count ? segments[i + 1].start : segments[i].end
+            return next - segments[i].start
+        }
+    }
+
+    /// Gelöschter Anteil je Bereich, 0 bis 1. Ist nur ein Teil gelöscht, bleibt von beidem etwas zu sehen.
+    static func goneShares(_ bytes: [Int64], freed: [Int64]) -> [Double] {
+        bytes.indices.map { i in
+            guard freed.indices.contains(i), freed[i] > 0, bytes[i] > 0 else { return 0 }
+            guard freed[i] < bytes[i] else { return 1 }
+            return min(0.9, max(0.1, Double(freed[i]) / Double(bytes[i])))
         }
     }
 
@@ -179,24 +208,7 @@ enum SpaceLayout {
         return result
     }
 
-    /// Anfang und Breite eines Abschnitts, vom ersten bis zum letzten seiner Striche. `strokes` = Striche je Abschnitt über die ganze Breite.
-    static func span(_ index: Int, of strokes: [Int], width: CGFloat, stroke: CGFloat) -> (start: CGFloat, width: CGFloat)? {
-        guard strokes.indices.contains(index), strokes[index] > 0 else { return nil }
-        let count = strokes.reduce(0, +)
-        let step = (width - stroke) / CGFloat(max(1, count - 1))
-        let before = strokes.prefix(index).reduce(0, +)
-        return (CGFloat(before) * step, CGFloat(strokes[index] - 1) * step + stroke)
-    }
-
-    /// Wie viele Striche jedes Bereichs für Gelöschtes stehen, nach Speicherplatz. Was gelöscht ist und was bleibt, zeigt je mindestens einen.
-    static func gone(_ parts: [Int], bytes: [Int64], freed: [Int64]) -> [Int] {
-        parts.indices.map { i in
-            guard bytes.indices.contains(i), freed.indices.contains(i), freed[i] > 0, bytes[i] > 0 else { return 0 }
-            guard freed[i] < bytes[i] else { return parts[i] }
-            let share = Int((Double(parts[i]) * Double(freed[i]) / Double(bytes[i])).rounded())
-            return max(0, min(max(1, share), parts[i] - 1))
-        }
-    }
+    // MARK: Strichband
 
     struct Stroke: Equatable {
         let rect: CGRect

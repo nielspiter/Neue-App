@@ -318,3 +318,6 @@
 "gone.mixed" = "%d foto e video eliminati";
 "gone.mixed.one" = "1 foto o video eliminato";
 "band.note" = "La barra divide il totale in base allo spazio: ogni tono compare anche davanti alla sua riga. Tocca una parte per vedere le sue foto. Negli elenchi ogni trattino è una foto: rosso può andare, nero resta, corto e grigio è ancora da decidere. Se sono tantissime, un trattino ne rappresenta diverse.";
+"start.empty.kept" = "Le tue foto più recenti restano";
+"dups.copies" = "%d copie";
+"dups.copies.one" = "1 copia";

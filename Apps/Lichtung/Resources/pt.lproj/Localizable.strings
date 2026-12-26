@@ -318,3 +318,6 @@
 "gone.mixed" = "%d fotos e vídeos apagados";
 "gone.mixed.one" = "1 foto ou vídeo apagado";
 "band.note" = "A barra divide a soma pelo espaço ocupado: cada tom aparece também antes da sua linha. Toca numa parte para ver as suas fotos. Nas listas, cada traço é uma foto: vermelho pode sair, preto fica, curto e cinzento está por decidir. Se forem muitas, um traço representa várias.";
+"start.empty.kept" = "As tuas fotografias mais recentes ficam";
+"dups.copies" = "%d cópias";
+"dups.copies.one" = "1 cópia";

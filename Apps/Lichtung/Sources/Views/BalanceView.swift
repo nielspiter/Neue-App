@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Nach dem Löschen: wie viele Bilder weg sind, das Band vom Start nach Speicherplatz, aus dem ihr Anteil herausfällt, und wann der Platz frei wird.
+/// Nach dem Löschen: wie viele Bilder weg sind, der Balken vom Start nach Speicherplatz, in dem ihr Anteil verblasst, und wann der Platz frei wird.
 /// Bewusst „gelöscht“ und nicht „frei“: Frei wird er erst, wenn „Zuletzt gelöscht“ geleert ist (Entscheidung 15.12.2026).
 struct BalanceView: View {
     @Environment(LibraryStore.self) private var store
@@ -102,7 +102,7 @@ extension DeletionResult {
     var freeLine: String { T("balance.helpLine", Fmt.size(ByteSum(bytes: bytes, isEstimate: isEstimate))) }
 }
 
-/// Das Ergebnis als freistehendes Bild: Anzahl, Band und Größe, keine Fotos.
+/// Das Ergebnis als freistehendes Bild: Anzahl, Balken und Größe, keine Fotos.
 struct ResultCard: View {
     let result: DeletionResult
 
