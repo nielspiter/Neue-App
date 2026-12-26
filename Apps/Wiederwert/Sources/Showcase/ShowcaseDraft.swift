@@ -136,7 +136,7 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
     private var focusAsk: DraftAsk? { focus == nil ? asks.first : nil }
 
     private enum Entry {
-        case ask(DraftAsk), works(ItemFunction), dimensions(String), page(DraftRow)
+        case open(DraftAsk), works(ItemFunction), dimensions(String), page(DraftRow)
     }
 
     /// Alles außer der Frage in der Mitte, in einer Liste.
@@ -148,7 +148,7 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
         default: break
         }
         let sized: Bool = { if case .size? = focus { return true } else { return false } }()
-        list += asks.filter { $0.field != focusAsk?.field && !(sized && $0.field == .size) }.map { Entry.ask($0) }
+        list += asks.filter { $0.field != focusAsk?.field && !(sized && $0.field == .size) }.map { Entry.open($0) }
         return list + rows.map { Entry.page($0) }
     }
 
@@ -219,7 +219,7 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
     @ViewBuilder
     private func row(_ entry: Entry) -> some View {
         switch entry {
-        case .ask(let ask):
+        case .open(let ask):
             Button { onAsk(ask.field) } label: { ShowcaseRow(title: ask.title, value: ask.value.isEmpty ? T("show.ask.soon") : ask.value) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("ask." + ask.field.rawValue)
@@ -315,7 +315,7 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
         let style = SurfaceStyle.current
         let reason = Text(why).font(.subheadline).foregroundStyle(style.secondaryText.color).fixedSize(horizontal: false, vertical: true)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(title).font((PhoneSize.isNarrow && !large ? Font.title3 : .title2).weight(.semibold)).foregroundStyle(style.accentText.color)
+            Text(title).font((large ? Font.body : PhoneSize.isNarrow ? .title3 : .title2).weight(.semibold)).foregroundStyle(style.accentText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             if !large { reason.padding(.top, 1) }

@@ -84,7 +84,8 @@ enum BoerseDrafts {
         var trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         var suggested = proposal.first { $0.field == field }?.value
         if field == .description {
-            trimmed = PriceLine.masked(trimmed, shown: applying(proposal, draft: draft))
+            // Zu sehen war die Zeile mit dem Preis dieser Börse; wer auf den Vorschlag zurückgeht, bringt die gemeinsame mit.
+            trimmed = PriceLine.masked(PriceLine.masked(trimmed, shown: applying(proposal, draft: draft)), shown: proposal)
             suggested = suggested.map { PriceLine.masked($0, shown: proposal) }
         }
         if trimmed.isEmpty || trimmed == suggested {

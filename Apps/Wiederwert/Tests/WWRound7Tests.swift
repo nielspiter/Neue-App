@@ -64,15 +64,22 @@ final class WWRound7Tests: XCTestCase {
         }
     }
 
+    /// Neue Oberfläche: Bei Kleinanzeigen nennt der Text auch die Preisart; sie folgt der eigenen dieser Börse.
     func testOwnPriceKindIsInTheTextToo() throws {
         let item = try item(price: 30, kind: .negotiable)
-        XCTAssertTrue(lines(value(.description, item, .kleinanzeigen)).contains(T("listing.f.price.negotiable", Money.exact(30))))
-        let fixed = Boerse.find(.kleinanzeigen).words.priceWord(.fixed) ?? PriceKind.fixed.label
-        own(.priceKind, fixed, item, .kleinanzeigen)
-        let text = value(.description, item, .kleinanzeigen)
-        XCTAssertEqual(value(.priceKind, item, .kleinanzeigen), fixed)
-        XCTAssertTrue(lines(text).contains(T("listing.f.price.fixed", Money.exact(30))), text ?? "")
-        XCTAssertFalse(lines(text).contains(T("listing.f.price.negotiable", Money.exact(30))), text ?? "")
+        let market = Boerse.find(.kleinanzeigen)
+        let base = BoerseDrafts.proposal(for: item, boerse: market, setup: BoerseSetup.load(), preferences: BoersePreferences.load(for: .kleinanzeigen),
+                                         showPrice: true, confirmed: [], newSurface: true)
+        func text(_ steps: [BoerseStep]) -> [String] { lines(steps.first { $0.field == .description }?.value) }
+        XCTAssertTrue(text(base).contains(T("listing.f.price.negotiable", Money.exact(30))))
+        let fixed = market.words.priceWord(.fixed) ?? PriceKind.fixed.label
+        let draft = BoerseDrafts.overriding(nil, field: .priceKind, value: fixed, proposal: base)
+        let shown = text(BoerseDrafts.applying(base, draft: draft, boerse: market))
+        XCTAssertTrue(shown.contains(T("listing.f.price.fixed", Money.exact(30))), shown.joined(separator: "|"))
+        XCTAssertFalse(shown.contains(T("listing.f.price.negotiable", Money.exact(30))), shown.joined(separator: "|"))
+        // Dazu ein eigener Preis: beides zugleich.
+        let both = BoerseDrafts.overriding(draft, field: .price, value: "28", proposal: base)
+        XCTAssertTrue(text(BoerseDrafts.applying(base, draft: both, boerse: market)).contains(T("listing.f.price.fixed", Money.exact(28))))
     }
 
     /// Eigener Text: Die Zeile von Etikami zieht weiter mit, was der Nutzer selbst schreibt, bleibt.
