@@ -96,6 +96,16 @@ final class LeichtraumTests: XCTestCase {
         }
     }
 
+    /// Im Einstieg bleibt das Bett neben dem leeren Boden stehen, im nahen Ausschnitt verschwindet sein Rest.
+    func testClosedFloorAlsoFillsTheCorner() throws {
+        let zones = try load("DemoPlan").zones
+        let floor = zones[0]
+        XCTAssertNotEqual(floor.outline?.last, [0, 100])
+        XCTAssertEqual(floor.closed.outline?.last, [0, 100])
+        XCTAssertEqual(floor.closed.outline?.first, floor.outline?.first)
+        XCTAssertEqual(zones[1].closed, zones[1], "reicht nicht bis zum unteren Rand")
+    }
+
     /// Jedes Ding liegt mit seiner Mitte in der Fläche seiner Zone, sonst verschwände es mit der falschen.
     func testDemoItemsLieInTheirZone() throws {
         let plan = try load("DemoPlan")

@@ -115,6 +115,15 @@ struct Zone: Codable, Equatable, Hashable {
         return Zone(name: name, note: note, box: PhotoBox(left: 0, top: band[0] / 100, width: 1, height: band[1] / 100))
     }
 
+    /// Für nahe Ausschnitte: Ein Umriss, der bis zum unteren Fotorand reicht, füllt auch die Ecke links davon. Was dort nur hereinragt
+    /// (im Beispiel die Bettdecke), stünde im Ausschnitt sonst als unverständlicher Rest.
+    var closed: Zone {
+        guard let outline, let edge = outline.firstIndex(where: { $0[1] >= 100 }) else { return self }
+        var zone = self
+        zone.outline = Array(outline[...edge]) + [[0, 100]]
+        return zone
+    }
+
     enum CodingKeys: String, CodingKey { case name, note, outline, label, band }
 
     init(name: String, note: String = "", box: PhotoBox? = nil, outline: [[Double]]? = nil) {
