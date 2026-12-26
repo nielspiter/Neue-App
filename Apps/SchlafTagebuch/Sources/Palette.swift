@@ -69,7 +69,7 @@ enum Metrics {
     static let button: CGFloat = 58
     /// Platz unter dem Horizont auf dem Nachtbildschirm: so hoch wie Knöpfe und Menüleiste der Startseite. So bleibt der Horizont
     /// beim Übergang stehen.
-    static let belowHorizon: CGFloat = 162
+    static let belowHorizon: CGFloat = 174
     static let tabBar: CGFloat = 50
     /// Höhe des weichen Auslaufs (`softBottom`), zugleich der Abstand unter der letzten Zeile.
     static func softEdge(isBig: Bool) -> CGFloat { isBig ? 44 : 28 }

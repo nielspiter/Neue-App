@@ -109,8 +109,11 @@ struct NightHomeView: View {
             Spacer(minLength: 14)
             sun(radius: radius)
             VStack(spacing: 0) {
-                if isSet { bedButton.padding(.top, 14) }
-                ways.padding(.top, isSet ? 2 : 14)
+                if isSet {
+                    bedButton.padding(.top, 8)
+                    anywayText.multilineTextAlignment(.center).padding(.top, 2)
+                }
+                ways.padding(.top, isSet ? 0 : 14)
             }
             .padding(.horizontal, Metrics.side)
             .frame(maxWidth: .infinity, minHeight: below, alignment: .top)
@@ -131,9 +134,12 @@ struct NightHomeView: View {
                 .padding(.horizontal, Metrics.side)
                 sun(radius: min(isSet ? 118 : 150, (size.width - 28) / 2)).padding(.top, isSet ? 16 : 24)
                 if isSet {
-                    bedButton
-                        .padding(.horizontal, Metrics.side)
-                        .padding(.vertical, 20)
+                    VStack(alignment: .leading, spacing: 10) {
+                        bedButton
+                        anywayText
+                    }
+                    .padding(.horizontal, Metrics.side)
+                    .padding(.vertical, 20)
                 }
             }
             .frame(minHeight: isSet ? max(0, size.height - 8) : nil, alignment: .top)
@@ -263,6 +269,14 @@ struct NightHomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("home.sun.anyway"))
+    }
+
+    /// Klein unter „Bettzeit merken“. VoiceOver liest den Satz schon am Knopf.
+    private var anywayText: some View {
+        Text(T("home.sun.anyway")).font(Typo.scaled(15, weight: .regular, limit: isBig ? 26 : 20))
+            .foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityHidden(true)
     }
 
     private func stateText(_ text: String, limit: CGFloat) -> some View {

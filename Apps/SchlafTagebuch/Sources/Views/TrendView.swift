@@ -3,8 +3,8 @@ import SwiftData
 import Combine
 import PhotoCore
 
-/// Verlauf. 7 Tage: zuerst die Woche groß, darüber die angetippte Nacht in Worten, darunter kompakt der Satz aus den eigenen Einträgen mit
-/// seinen zwei Durchschnitten. 30 Tage: der Satz mit zwei großen Durchschnittssonnen, vor und nach Mitternacht; alle Monate: je Monat eine.
+/// Verlauf. 7 Tage: zuerst groß der Satz aus den eigenen Einträgen mit seinen zwei Durchschnitten, darunter die Woche, darüber die
+/// angetippte Nacht in Worten. 30 Tage: der Satz mit zwei großen Durchschnittssonnen, vor und nach Mitternacht; alle Monate: je Monat eine.
 /// Dann, mit eigener Überschrift, der Schnitt und der Vergleich der Abende. Mit Plus steht über 30 Tagen und allen Monaten zuerst der Vergleich, den die Bezahlseite verspricht.
 struct TrendView: View {
     var onNight: () -> Void = {}
@@ -135,8 +135,7 @@ struct TrendView: View {
         VStack(alignment: .leading, spacing: 0) {
             if let lead { leading(lead).padding(.bottom, 34) }
             if range == .week {
-                week(facts).padding(.bottom, 30)
-                PageTitle(Self.broken(statement.text), size: 21)
+                PageTitle(Self.broken(statement.text), size: 28)
                 sideRows(facts).padding(.top, 10)
             } else {
                 PageTitle(Self.broken(statement.text), size: lead == nil ? 28 : 21)
@@ -145,6 +144,7 @@ struct TrendView: View {
                 suns(facts).padding(.top, range == .all ? 20 : 14)
             }
             if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .all ? 20 : 12) }
+            if range == .week { week(facts).padding(.top, 28) }
             values(facts).padding(.top, 30)
             comparison(without: lead?.note)
         }
@@ -201,7 +201,7 @@ struct TrendView: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("trend.night", shown.label)).font(Typo.text(17)).foregroundStyle(Palette.muted)
-                    PageTitle(Feeling.title(Int(shown.feeling.rounded())) + ", " + T("plan.short.bed") + " " + shown.detail, size: 28)
+                    PageTitle(Feeling.title(Int(shown.feeling.rounded())) + ", " + T("plan.short.bed") + " " + shown.detail, size: 21)
                         .monospacedDigit()
                 }
                 // Jede Sonne liest beides schon vor.

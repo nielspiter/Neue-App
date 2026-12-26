@@ -383,8 +383,8 @@ struct SunRows: View {
     }
 }
 
-/// Die letzten sieben Nächte in einer Reihe, so groß, wie der Bildschirm breit ist, je nur Sonne und Tag; Gefühl und Uhrzeit nennt der
-/// Titel darüber für die angetippte. Der Horizont läuft von Rand zu Rand, dafür rückt die Reihe selbst über den Seitenrand hinaus.
+/// Die letzten sieben Nächte in einer Reihe, je nur Sonne und Tag; Gefühl und Uhrzeit nennt der Titel darüber für die angetippte.
+/// Sonnen und Marke bleiben im Seitenrand, nur der Horizont läuft von Rand zu Rand.
 struct WeekSuns: View {
     let items: [SunItem]
     let selected: Date?
@@ -393,9 +393,7 @@ struct WeekSuns: View {
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
     private var columns: Int { isBig ? 4 : 7 }
-    private var radius: CGFloat { isBig ? 32 : 25 }
-    /// Abstand der äußeren Sonnen vom Bildschirmrand.
-    private static let edge: CGFloat = 8
+    private var radius: CGFloat { isBig ? 32 : 22 }
     /// Mit Platz für die ganz aufgegangene Sonne, die leicht über dem Horizont schwebt.
     private var slot: CGFloat { radius * 2.36 }
 
@@ -418,9 +416,7 @@ struct WeekSuns: View {
                 Color.clear.frame(maxWidth: .infinity).frame(height: 1)
             }
         }
-        .padding(.horizontal, Self.edge)
-        .background(alignment: .top) { horizon.padding(.top, slot) }
-        .padding(.horizontal, -Metrics.side)
+        .background(alignment: .top) { horizon.padding(.top, slot).padding(.horizontal, -Metrics.side) }
     }
 
     private func button(_ item: SunItem) -> some View {
