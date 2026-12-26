@@ -10,9 +10,9 @@ und Foto-Auswertung durch einen KI-Dienst beschreiben. Kauf und Wiederherstellen
 
 Gestaltung seit 25.12.2026, Entwurf „Klammer“ in der Meister-Fassung: kühler heller Grund, darauf nur die echten Papiere. Das Papier öffnet sich an
 der Fundstelle, sie steht vergrößert in der violetten Klammer, das Datum groß und leicht. Violett heißt lesen (Klammer, Scannen), Rot nur Fristen,
-der Hauptknopf ist dunkel. Start: Suche, die nächste Frist als kompakte Zeile mit Klammer, Mappen als Stapel, je Papier sein größtes Merkmal ganz lesbar. „Fristen“: die nächste
-Frist groß mit ihrer Originalzeile in der Klammer, darunter die Zeitliste nach Jahren, je Zeile der Ausschnitt mit der violett unterlegten Fundstelle. Nach dem Ablegen zeigt `FiledView`, wann Folenda wirklich erinnert. Bezahlseite: höchstens fünf Papiere als Fächer und was gratis bleibt.
-Ausweisbilder der Beispiele haben bewusst kein Gesicht. Farben in `Recipe.swift` (`Palette`), Bausteine in `Views/Brand.swift` und `Views/Paper.swift`,
+der Hauptknopf ist dunkel. Start: Suche, die nächste Frist mit großem Datum, Rechnung („15. Mai minus 3 Monate“) und Klammer, Mappen zweispaltig mit je einem Merkmal und der Papierzahl. „Fristen“: die nächste
+Frist groß mit ihrer Originalzeile in der Klammer, darunter die Zeitliste nach Jahren, je Zeile der Ausschnitt mit der Fundstelle in der Klammer. Die Klammer steht nur um echte Funde. Nach dem Ablegen zeigt `FiledView`, wann Folenda wirklich erinnert. Bezahlseite: höchstens fünf Papiere als Fächer und was gratis bleibt.
+Musterpapiere tragen leichte Scan-Spuren, die Ausweise erfundene Passfotos (BILDNACHWEISE.md). Farben in `Recipe.swift` (`Palette`), Bausteine in `Views/Brand.swift` und `Views/Paper.swift`,
 Suche der Fundstelle und Zuschnitt der Vorschau (`PaperHead`) in `Logic/QuoteLocator.swift`.
 Funktionen dazu: Namensfrage mit beiden Lesarten, „Als gekündigt markieren“ oder „Als erledigt markieren“ mit Zurückholen, „Papiere fehlen noch“ in der Notfallmappe,
 Weiteres Papier direkt in eine Mappe. Beispiel-Akte nur im Testbau (`-seedDemo YES`, Datum fest 11.01.2027), ersetzt bei jedem Start die alte.

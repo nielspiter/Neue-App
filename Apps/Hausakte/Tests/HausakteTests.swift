@@ -1286,6 +1286,12 @@ final class BracketDesignTests: XCTestCase {
         inEveryLanguage { code in
             let text = saved.reckoning?.text ?? ""
             XCTAssertTrue(text.contains("3") && text.contains("2028"), code + ": " + text)
+            // Kurz unter dem Datum: Bezugsdatum und Spanne aus denselben Feldern.
+            let sum = saved.reckoning?.sum(from: now) ?? ""
+            let base = day(2028, 3, 31).plainDay(from: now)
+            XCTAssertTrue(sum.hasPrefix(base) && sum.hasSuffix(T("span.months", count: 3)), code + ": " + sum)
+            let plus = warranty.reckoning?.sum(from: now) ?? ""
+            XCTAssertTrue(plus.hasSuffix(T("span.months", count: 24)) && plus != sum, code + ": " + plus)
         }
     }
 
@@ -1711,7 +1717,7 @@ final class DeviceReviewTests: XCTestCase {
     }
 
     /// Vorschau: Das größte Wort oben steht ganz im Bild, daneben beginnende kleine Schrift nicht halb.
-    func testPreviewShowsTheWholeHeadline() {
+    func testPreviewShowsTheWholeHeadline() throws {
         var gray = [UInt8](repeating: 255, count: 595 * 842)
         // Schrift als Striche: 2 Punkte dunkel, 3 hell.
         func write(_ r: CGRect) {
@@ -1720,12 +1726,31 @@ final class DeviceReviewTests: XCTestCase {
         let title = CGRect(x: 110, y: 56, width: 212, height: 16)
         write(title)
         for i in 0..<4 { write(CGRect(x: 410, y: 50 + 14 * i, width: 110, height: 8)) }
-        let area = PaperHead.crop(gray, cols: 595, rows: 842)
-        XCTAssertTrue(area.contains(title), "\(area)")
-        XCTAssertLessThan(area.maxX, 410, "Die Anschrift daneben wird nicht angeschnitten")
-        XCTAssertLessThan(area.width, 340, "größer als der Briefkopf insgesamt")
-        XCTAssertEqual(area.height / area.width, PaperHead.ratio, accuracy: 0.01)
-        XCTAssertTrue(CGRect(x: 0, y: 0, width: 595, height: 842).contains(area), "\(area)")
+        let found = try XCTUnwrap(PaperHead.title(gray, cols: 595, rows: 842))
+        XCTAssertTrue(found.insetBy(dx: -4, dy: -1).contains(title), "\(found)")
+        XCTAssertLessThan(found.maxX, 410, "Die Anschrift daneben gehört nicht dazu")
+        XCTAssertLessThan(found.width, 340, "nur die eine Zeile")
+        XCTAssertEqual(PaperHead.size.height / PaperHead.size.width, PaperHead.ratio, accuracy: 0.01)
+        // Kurze und lange Merkmale: links derselbe Abstand, rechts nie am Rand, senkrecht in der Mitte.
+        for size in [found.size, CGSize(width: 60, height: 40), CGSize(width: 560, height: 12)] {
+            let place = PaperHead.place(size)
+            XCTAssertEqual(place.minX, PaperHead.margin, accuracy: 0.01)
+            XCTAssertLessThanOrEqual(place.maxX, PaperHead.size.width - PaperHead.margin + 0.01)
+            XCTAssertEqual(place.midY, PaperHead.size.height / 2, accuracy: 0.01)
+            XCTAssertLessThanOrEqual(place.height, PaperHead.tallest + 0.01)
+        }
+    }
+
+    /// Die Musterpapiere tragen Scan-Spuren; ihr Merkmal und die Karte werden trotzdem erkannt.
+    func testScanLookKeepsPapersReadable() throws {
+        for paper in DemoPaper.Kind.allCases {
+            let page = DemoPaper.scan(paper)
+            XCTAssertEqual(PaperHead.cut(page)?.size, PaperHead.size, "\(paper)")
+            let blank = QuoteLocator.blankRows(page)
+            XCTAssertGreaterThan(blank.filter { $0 }.count, 120, "\(paper)")
+        }
+        XCTAssertNotNil(UIImage(named: "muster-pass-jana"))
+        XCTAssertNotNil(UIImage(named: "muster-pass-tobias"))
     }
 
     func testSearchMarksOnlyTheWord() {

@@ -25,7 +25,7 @@ enum DemoPaper {
     static func pdf(_ kind: Kind) -> Data {
         UIGraphicsPDFRenderer(bounds: PDFMaker.a4).pdfData { ctx in
             ctx.beginPage()
-            draw(kind)
+            sheet(kind)
         }
     }
 
@@ -47,7 +47,7 @@ enum DemoPaper {
             UIColor.white.setFill()
             ctx.fill(CGRect(origin: .zero, size: size))
             ctx.cgContext.scaleBy(x: scale, y: scale)
-            draw(kind)
+            sheet(kind)
         }
     }
 
@@ -166,15 +166,15 @@ enum DemoPaper {
         p.stroke()
     }
 
-    /// Platz des Fotos: eine neutrale Fläche, bewusst kein Gesicht und kein Umriss.
-    private static func portrait(_ x: CGFloat, _ y: CGFloat) {
+    /// Passfoto einer erfundenen Person (mit KI erzeugt, BILDNACHWEISE.md); ohne Bilddatei eine neutrale Fläche.
+    private static func portrait(_ name: String, _ x: CGFloat, _ y: CGFloat) {
         let area = CGRect(x: x, y: y, width: 150, height: 193)
-        guard let cg = UIGraphicsGetCurrentContext(),
-              let tone = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [hex(0xDFE5E9).cgColor, hex(0xC3CCD3).cgColor] as CFArray,
-                                    locations: [0, 1]) else { return }
+        guard let cg = UIGraphicsGetCurrentContext() else { return }
         cg.saveGState()
         UIBezierPath(roundedRect: area, cornerRadius: 4).addClip()
-        cg.drawLinearGradient(tone, start: area.origin, end: CGPoint(x: area.maxX, y: area.maxY), options: [])
+        hex(0xD3DBE0).setFill()
+        cg.fill(area)
+        UIImage(named: name)?.draw(in: area)
         cg.restoreGState()
     }
 
@@ -194,10 +194,85 @@ enum DemoPaper {
         }
     }
 
+    // MARK: Wie gescannt
+
+    /// Wie weit ein Papier schief auf dem Scanner lag (Grad). Briefe mit einer Fristzeile liegen gerade, damit ihre Zeile in der Klammer
+    /// gerade steht.
+    private static func tilt(_ kind: Kind) -> CGFloat {
+        switch kind {
+        case .idCard: return -0.6
+        case .passport: return 0.5
+        case .registration: return -0.3
+        case .lease: return 0.3
+        case .handover: return -0.35
+        case .livingWill: return 0.25
+        case .payslip: return -0.3
+        case .carInsurance: return 0.3
+        case .contents, .receipt, .liability, .electricity: return 0
+        }
+    }
+
+    private static func isCard(_ kind: Kind) -> Bool { [.idCard, .passport, .registration].contains(kind) }
+
+    /// Das Papier mit den leichten Spuren eines Scans: minimal schief, Schatten am Rand, feines Rauschen.
+    private static func sheet(_ kind: Kind) {
+        guard let cg = UIGraphicsGetCurrentContext() else { return draw(kind) }
+        let page = PDFMaker.a4
+        box(0, 0, page.width, page.height, .white)
+        cg.saveGState()
+        cg.translateBy(x: page.midX, y: page.midY)
+        cg.rotate(by: tilt(kind) * .pi / 180)
+        cg.translateBy(x: -page.midX, y: -page.midY)
+        draw(kind)
+        cg.restoreGState()
+        // Um eine Karte herum bleibt der Bogen weiß; ihr Schatten liegt schon darunter.
+        if !isCard(kind) { edges(page) }
+        grain?.draw(in: page)
+    }
+
+    /// Schatten am Blattrand, aus schmalen Streifen, die nach innen heller werden. Links und rechts sehr leicht, damit leere Zeilen für
+    /// `QuoteLocator` leer bleiben.
+    private static func edges(_ page: CGRect) {
+        let steps = 12
+        for i in 0..<steps {
+            let share = 1 - CGFloat(i) / CGFloat(steps)
+            let at = CGFloat(i)
+            box(0, at * 1.5, page.width, 1.5, .black.withAlphaComponent(0.12 * share * share))
+            box(0, page.height - (at + 1) * 2, page.width, 2, .black.withAlphaComponent(0.14 * share * share))
+            box(at * 2, 0, 2, page.height, .black.withAlphaComponent(0.03 * share))
+            box(page.width - (at + 1) * 1.5, 0, 1.5, page.height, .black.withAlphaComponent(0.025 * share))
+        }
+    }
+
+    /// Feines Korn, höchstens zwei von 255 Stufen dunkler, immer dasselbe.
+    private static let grain: UIImage? = {
+        let cols = 298, rows = 421
+        var seed: UInt32 = 20_261_226
+        var pixels = [UInt8](repeating: 0, count: cols * rows * 4)
+        for i in 0..<(cols * rows) {
+            seed = seed &* 1_664_525 &+ 1_013_904_223
+            // Schwarz, nur die Deckkraft schwankt.
+            pixels[i * 4 + 3] = UInt8((seed >> 24) % 3)
+        }
+        guard let data = CGDataProvider(data: Data(pixels) as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        let info = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue)
+        let made = CGImage(width: cols, height: rows, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: cols * 4, space: space,
+                           bitmapInfo: info, provider: data, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+        return made.map { UIImage(cgImage: $0) }
+    }()
+
+    /// Eine Karte auf dem weißen Bogen, mit dem schmalen Schatten ihrer Kante.
+    private static func cardBase(_ area: CGRect, _ color: UIColor, radius: CGFloat) {
+        for grow in [CGFloat(3), 2, 1] {
+            let shadow = area.insetBy(dx: -grow, dy: -grow)
+            box(shadow.minX, shadow.minY + 1, shadow.width, shadow.height, .black.withAlphaComponent(0.06), radius: radius + grow)
+        }
+        box(area.minX, area.minY, area.width, area.height, color, radius: radius)
+    }
+
     // MARK: Papiere
 
     private static func draw(_ kind: Kind) {
-        box(0, 0, PDFMaker.a4.width, PDFMaker.a4.height, .white)
         let quote = self.quote(kind) ?? ""
         switch kind {
         case .idCard: idCard(quote)
@@ -216,7 +291,7 @@ enum DemoPaper {
     }
 
     private static func idCard(_ quote: String) {
-        box(30, 250, 535, 337, hex(0xDDE9EE), radius: 20)
+        cardBase(CGRect(x: 30, y: 250, width: 535, height: 337), hex(0xDDE9EE), radius: 20)
         if let cg = UIGraphicsGetCurrentContext() {
             cg.saveGState()
             UIBezierPath(roundedRect: CGRect(x: 30, y: 250, width: 535, height: 337), cornerRadius: 20).addClip()
@@ -227,21 +302,21 @@ enum DemoPaper {
             }
             cg.restoreGState()
         }
-        put(w("idCard"), 60, 274, 22, bold: true, hex(0x1F506D), width: 390)
-        put(w("specimen"), 452, 280, 13, hex(0x1F506D), width: 100, right: true)
-        portrait(60, 324)
+        put(w("idCard"), 60, 276, 20, bold: true, hex(0x1F506D), width: 330)
+        put(w("specimen"), 392, 272, 25, bold: true, hex(0x1F506D), width: 150, right: true)
+        portrait("muster-pass-jana", 60, 324)
         stacked(w("surname"), "BERGER", 234, 322, 19, bold: true)
         stacked(w("firstName"), "JANA", 234, 368, 19, bold: true)
         stacked(w("birthday"), day(6, 9, 1986), 234, 414, 17)
         stacked(w("validUntil"), day(14, 4, 2029), 234, 462, 19, bold: true)
-        put("L01X00T47", 420, 535, 17, width: 130, mono: true)
+        put("L01X00T47", 420, 500, 17, width: 130, mono: true)
     }
 
     private static func passport(_ quote: String) {
-        box(30, 215, 535, 392, hex(0xE8E9F3), radius: 14)
+        cardBase(CGRect(x: 30, y: 215, width: 535, height: 392), hex(0xE8E9F3), radius: 14)
         put(w("passport"), 60, 237, 20, bold: true, hex(0x7B2436), width: 260)
-        put("MUSTER", 452, 241, 13, hex(0x7B2436), width: 100, right: true)
-        portrait(60, 281)
+        put(w("specimen"), 372, 232, 27, bold: true, hex(0x7B2436), width: 170, right: true)
+        portrait("muster-pass-tobias", 60, 281)
         stacked(w("surname"), "BERGER", 234, 281, 18, bold: true)
         stacked(w("firstName"), "TOBIAS", 234, 325, 18, bold: true)
         stacked(w("issued"), day(24, 11, 2017), 234, 369, 16)

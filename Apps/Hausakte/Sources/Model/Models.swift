@@ -207,6 +207,12 @@ struct Reckoning: Codable, Hashable, Sendable {
         return T(isAfter ? "reckon.from" : "reckon.before", span, date.numeric)
     }
 
+    /// Die Rechnung als kurze Zeile unter dem Datum: „15. Mai minus 3 Monate“. Nur aus den gespeicherten Feldern.
+    func sum(from now: Date = AppClock.now) -> String? {
+        guard let date = DayCode.date(base) else { return nil }
+        return T(isAfter ? "reckon.plus" : "reckon.minus", date.plainDay(from: now), span)
+    }
+
     private var span: String {
         switch unit {
         case .day: return T("span.days", count: value)

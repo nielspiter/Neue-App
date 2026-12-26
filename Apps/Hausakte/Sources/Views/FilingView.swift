@@ -186,11 +186,11 @@ struct FilingView: View {
             .padding(.top, 14)
     }
 
-    /// Oben immer derselbe Platz: erst das Papier, über das die leere Klammer gleitet, dann dasselbe Papier, an der Fundstelle geöffnet.
+    /// Oben immer derselbe Platz: erst das Papier, über das eine Leselinie gleitet, dann dasselbe Papier, an der Fundstelle geöffnet.
     @ViewBuilder private func paper(_ d: FilingDraft) -> some View {
         let quote = d.deadline?.quote
         if isLarge {
-            if let quote { QuoteText(text: quote) } else if recognizing { QuoteText(text: T("filing.reading", count: source.pageCount)) }
+            if let quote { QuoteText(text: quote) } else if recognizing { note(T("filing.reading", count: source.pageCount)) }
         } else {
             ZStack(alignment: .top) {
                 if let quote, proof == .missing {
@@ -561,21 +561,20 @@ struct ReadingSheet: View {
             }
         }
         .fadesOut(38)
-        .overlay(alignment: .top) { if isReading { GlidingLens(height: height) } }
+        .overlay(alignment: .top) { if isReading { GlidingLine(height: height) } }
         .accessibilityHidden(true)
     }
 }
 
-/// Die leere Klammer sucht: langsam nach unten und zurück.
-private struct GlidingLens: View {
+/// Beim Lesen gleitet eine feine Linie langsam nach unten und zurück. Die Klammer kommt erst mit der Fundstelle.
+private struct GlidingLine: View {
     let height: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isDown = false
 
     var body: some View {
-        Color.clear.frame(width: Typo.contentWidth + 16, height: 34)
-            .lensCard(ground: .clear, hasShadow: false)
-            .offset(y: isDown ? height - 60 : 24)
+        Capsule().fill(Palette.mark).frame(width: Typo.contentWidth, height: 2.5)
+            .offset(y: isDown ? height - 44 : 40)
             .onAppear {
                 guard !reduceMotion else { return }
                 withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { isDown = true }

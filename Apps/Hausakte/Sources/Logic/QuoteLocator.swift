@@ -271,7 +271,7 @@ enum QuoteLocator {
     }
 
     /// Farbe des Grunds (0…1 je Rot, Grün, Blau): der mittlere Wert, denn Schrift bedeckt weniger als die Hälfte.
-    private static func ground(of image: UIImage) -> [CGFloat]? {
+    static func ground(of image: UIImage) -> [CGFloat]? {
         guard let cg = image.cgImage, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
         let cols = min(cg.width, 600), rows = min(cg.height, 40)
         guard cols > 0, rows > 0 else { return nil }
@@ -401,7 +401,10 @@ enum PaperSpot {
         let line = sheet.line, ratio = PaperHead.ratio
         let most = min(SheetGeometry.width, sheet.height / ratio)
         let row = line.height / CGFloat(max(rows, 1))
-        let base = min(max(190, row * 12, line.height * 1.5 / ratio), min(420, most))
+        let close = min(max(190, row * 12, line.height * 1.5 / ratio), min(420, most))
+        // Die ganze Zeile samt Klammer, solange sie dabei lesbar bleibt.
+        let whole = line.width + 36
+        let base = whole <= min(440, most) ? max(close, whole) : close
         func cut(_ wide: CGFloat) -> CGRect {
             let high = wide * ratio
             let x = line.width + 24 <= wide ? line.midX - wide / 2 : line.maxX + 12 - wide
@@ -432,13 +435,15 @@ enum PaperSpot {
         return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
             UIImage(cgImage: part).draw(in: CGRect(origin: .zero, size: size))
             ctx.cgContext.setBlendMode(.multiply)
-            ctx.cgContext.setFillColor(UIColor(red: 154 / 255, green: 59 / 255, blue: 217 / 255, alpha: 0.24).cgColor)
+            ctx.cgContext.setFillColor(UIColor(red: 154 / 255, green: 59 / 255, blue: 217 / 255, alpha: 0.1).cgColor)
             let box = CGRect(x: mark.minX * scale, y: mark.minY * scale, width: mark.width * scale, height: mark.height * scale)
             ctx.cgContext.addPath(UIBezierPath(roundedRect: box, cornerRadius: 10).cgPath)
             ctx.cgContext.fillPath()
+            ctx.cgContext.setBlendMode(.normal)
+            bracket(box, leading: false, in: ctx.cgContext)
+            if mark.minX >= 0 { bracket(box, leading: true, in: ctx.cgContext) }
             // Passt nur das Ende hinein, läuft die Zeile links weich aus, statt mitten im Buchstaben abzubrechen.
             guard mark.minX < 0 else { return }
-            ctx.cgContext.setBlendMode(.normal)
             let fade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
                                   colors: [UIColor.white.cgColor, UIColor.white.cgColor, UIColor.white.withAlphaComponent(0).cgColor] as CFArray,
                                   locations: [0, 0.25, 1])
@@ -447,14 +452,36 @@ enum PaperSpot {
             }
         }
     }
+
+    /// Eine Seite der Klammer, wie `BracketShape` auf den großen Ausschnitten.
+    private static func bracket(_ box: CGRect, leading: Bool, in cg: CGContext) {
+        let edge = leading ? box.minX : box.maxX
+        let arm: CGFloat = leading ? 26 : -26, bend: CGFloat = leading ? 10 : -10
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: edge + arm, y: box.minY))
+        path.addLine(to: CGPoint(x: edge + bend, y: box.minY))
+        path.addQuadCurve(to: CGPoint(x: edge, y: box.minY + 10), control: CGPoint(x: edge, y: box.minY))
+        path.addLine(to: CGPoint(x: edge, y: box.maxY - 10))
+        path.addQuadCurve(to: CGPoint(x: edge + bend, y: box.maxY), control: CGPoint(x: edge, y: box.maxY))
+        path.addLine(to: CGPoint(x: edge + arm, y: box.maxY))
+        cg.setStrokeColor(UIColor(red: 154 / 255, green: 59 / 255, blue: 217 / 255, alpha: 1).cgColor)
+        cg.setLineWidth(9)
+        cg.addPath(path)
+        cg.strokePath()
+    }
 }
 
-/// Ausschnitt für die Vorschau eines Papiers: sein größtes Merkmal oben, ganz und lesbar (Absender, Titel; bei Ausweisen mit dem
-/// Foto). Ist keines zu erkennen, bei Briefen der Kopf, bei Karten die ganze Karte ohne den leeren Bogen darum
-/// (`PDFMaker.pdf` setzt jeden Scan auf A4).
+/// Vorschau eines Papiers mit genau einem Merkmal: bei Briefen das größte Wort oben (Absender, Titel) auf der Farbe des Papiers, immer
+/// mit demselben Abstand zum Rand; bei Karten die Karte selbst mit dem Foto, ohne den leeren Bogen darum (`PDFMaker.pdf` setzt jeden
+/// Scan auf A4). Ist kein Merkmal zu erkennen, der Kopf der Seite.
 enum PaperHead {
     /// Höhe zu Breite der Vorschau.
     static let ratio: CGFloat = 0.55
+    /// Bildpunkte der Vorschau und fester Abstand des Merkmals links und rechts.
+    static let size = CGSize(width: 480, height: 264)
+    static let margin: CGFloat = 44
+    /// So hoch wird ein kurzes Wort höchstens.
+    static let tallest: CGFloat = 62
 
     static func cut(_ page: UIImage) -> UIImage? {
         guard let cg = page.cgImage, cg.width > 0, cg.height > 0 else { return nil }
@@ -470,11 +497,14 @@ enum PaperHead {
         }
         guard drawn else { return nil }
         let unit = CGFloat(cg.width) / CGFloat(cols)
+        if let title = title(gray, cols: cols, rows: rows) {
+            let place = CGRect(x: title.minX * unit, y: title.minY * unit, width: title.width * unit, height: title.height * unit)
+            if let made = face(cg, title: place) { return made }
+        }
         let area = crop(gray, cols: cols, rows: rows)
         let pixels = CGRect(x: area.minX * unit, y: area.minY * unit, width: area.width * unit, height: area.height * unit).integral
         guard let part = cg.cropping(to: pixels) else { return nil }
         // Neu zeichnen, damit nicht die ganze Seite im Speicher bleibt.
-        let size = CGSize(width: 480, height: (480 * ratio).rounded())
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
@@ -483,7 +513,71 @@ enum PaperHead {
         }
     }
 
-    /// Ausschnitt in Bildpunkten von `gray` (Helligkeit, Zeile für Zeile von oben), immer im Verhältnis `ratio` und ganz auf der Seite.
+    /// Das größte Wort oben auf einem Brief; `nil` bei Karten und wenn keines zu erkennen ist.
+    static func title(_ gray: [UInt8], cols: Int, rows: Int) -> CGRect? {
+        guard cols > 0, rows > 0, gray.count >= cols * rows, card(gray, cols: cols, rows: rows) == nil else { return nil }
+        let top = CGRect(x: 0, y: 0, width: CGFloat(cols), height: (CGFloat(rows) * 0.25).rounded(.down))
+        return headline(gray, cols: cols, area: top, widest: 1.6)
+    }
+
+    /// Wo das Merkmal in der Vorschau steht: links immer derselbe Abstand, senkrecht in der Mitte, nie über den rechten Rand.
+    static func place(_ title: CGSize) -> CGRect {
+        guard title.width > 0, title.height > 0 else { return .zero }
+        let scale = min((size.width - 2 * margin) / title.width, tallest / title.height)
+        let wide = title.width * scale, high = title.height * scale
+        return CGRect(x: margin, y: (size.height - high) / 2, width: wide, height: high)
+    }
+
+    /// Nur das Merkmal, aus dem echten Papier geschnitten, auf der Farbe, die dort das Papier hat.
+    private static func face(_ page: CGImage, title: CGRect) -> UIImage? {
+        // Etwas mehr als die gemessene Zeile: Unterlängen und Punkte über Umlauten gehören dazu.
+        let pad = title.height * 0.4
+        let whole = CGRect(x: 0, y: 0, width: page.width, height: page.height)
+        let pixels = title.insetBy(dx: -pad, dy: -pad).integral.intersection(whole)
+        guard !pixels.isEmpty, let part = page.cropping(to: pixels) else { return nil }
+        let picture = UIImage(cgImage: part)
+        guard let tone = QuoteLocator.ground(of: picture) else { return nil }
+        let ground = UIColor(red: tone[0], green: tone[1], blue: tone[2], alpha: 1)
+        let target = place(title.size)
+        let scale = target.width / title.width
+        let area = CGRect(x: target.minX + (pixels.minX - title.minX) * scale, y: target.minY + (pixels.minY - title.minY) * scale,
+                          width: pixels.width * scale, height: pixels.height * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+            ground.setFill()
+            ctx.fill(CGRect(origin: .zero, size: size))
+            picture.draw(in: area)
+            soften(area, by: pad * scale * 0.35, to: ground, in: ctx.cgContext)
+        }
+    }
+
+    /// Die Ränder des Ausschnitts gehen in die Papierfarbe über, damit auf fotografierten Seiten keine Kante steht.
+    private static func soften(_ area: CGRect, by depth: CGFloat, to ground: UIColor, in cg: CGContext) {
+        let colors = [ground.cgColor, ground.withAlphaComponent(0).cgColor] as CFArray
+        guard depth > 0, let fade = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: colors, locations: [0, 1]) else { return }
+        func edge(_ from: CGPoint, _ to: CGPoint) { cg.drawLinearGradient(fade, start: from, end: to, options: []) }
+        cg.saveGState()
+        // Einen Punkt weiter, sonst bleibt am Rand ein Haarstrich stehen.
+        cg.clip(to: area.insetBy(dx: -1, dy: -1))
+        edge(CGPoint(x: area.minX, y: 0), CGPoint(x: area.minX + depth, y: 0))
+        edge(CGPoint(x: area.maxX, y: 0), CGPoint(x: area.maxX - depth, y: 0))
+        edge(CGPoint(x: 0, y: area.minY), CGPoint(x: 0, y: area.minY + depth))
+        edge(CGPoint(x: 0, y: area.maxY), CGPoint(x: 0, y: area.maxY - depth))
+        cg.restoreGState()
+    }
+
+    /// Karte: Farbe nur in der Mitte des Bogens, oben und unten rein weiß.
+    private static func card(_ gray: [UInt8], cols: Int, rows: Int) -> CGRect? {
+        let height = CGFloat(rows)
+        guard let found = box(gray, cols: cols, rows: 0..<rows, darkerThan: 252), found.height < height * 0.62,
+              found.minY > height * 0.1, found.maxY < height * 0.9 else { return nil }
+        return found
+    }
+
+    /// Ausschnitt ohne erkennbares Merkmal in Bildpunkten von `gray` (Helligkeit, Zeile für Zeile von oben), immer im Verhältnis `ratio`
+    /// und ganz auf der Seite: bei Karten die Karte, sonst ab der ersten Schrift gut die halbe Breite.
     static func crop(_ gray: [UInt8], cols: Int, rows: Int) -> CGRect {
         let width = CGFloat(cols), height = CGFloat(rows)
         func fitted(_ x: CGFloat, _ y: CGFloat, _ wide: CGFloat) -> CGRect {
@@ -491,22 +585,7 @@ enum PaperHead {
             return CGRect(x: min(max(0, x), width - w), y: min(max(0, y), height - h), width: w, height: h)
         }
         guard cols > 0, rows > 0, gray.count >= cols * rows else { return .zero }
-        // Karte: Farbe nur in der Mitte des Bogens, oben und unten rein weiß.
-        let whole = CGRect(x: 0, y: 0, width: width, height: height)
-        var sheet = whole, isCard = false
-        if let found = box(gray, cols: cols, rows: 0..<rows, darkerThan: 252), found.height < height * 0.62,
-           found.minY > height * 0.1, found.maxY < height * 0.9 {
-            sheet = found
-            isCard = true
-        }
-        let part = CGRect(x: sheet.minX, y: sheet.minY, width: sheet.width, height: (sheet.height * (isCard ? 0.3 : 0.25)).rounded(.down))
-        // Das größte Wort oben (Absender, Titel des Papiers) steht ganz im Bild, und die Kanten schneiden möglichst durch keine Schrift.
-        if let title = headline(gray, cols: cols, area: part, widest: isCard ? 3.8 : 1.6),
-           let area = around(title, gray, cols: cols, rows: rows, sheet: sheet, least: isCard ? sheet.width * 0.56 : 170) {
-            return area
-        }
-        if isCard { return fitted(sheet.minX, sheet.minY, sheet.width) }
-        // Brief ohne erkennbare Überschrift: ab der ersten Schrift, gut die halbe Breite.
+        if let card = card(gray, cols: cols, rows: rows) { return fitted(card.minX, card.minY, card.width) }
         guard let ink = box(gray, cols: cols, rows: 0..<max(1, rows * 2 / 5), darkerThan: 150) else { return fitted(0, 0, width) }
         let edge = width * 0.027
         return fitted(ink.minX - edge, ink.minY - edge, width * 0.57)
@@ -548,55 +627,6 @@ enum PaperHead {
             var edges = 0
             for y in Int(line.minY)..<Int(line.maxY) { for x in Int(line.minX)..<Int(line.maxX) where isEdge(x, y) { edges += 1 } }
             if CGFloat(edges) >= line.width * 1.2 { best = line }
-        }
-        return best
-    }
-
-    /// Ausschnitt um `title` innerhalb von `sheet`, dessen Kanten am wenigsten Schrift durchschneiden; sonst möglichst eng und mittig.
-    private static func around(_ title: CGRect, _ gray: [UInt8], cols: Int, rows: Int, sheet: CGRect, least: CGFloat) -> CGRect? {
-        // Summen der Kanten je Spalte und je Zeile, damit jede Lage in wenigen Schritten bewertet ist.
-        var down = [Int32](repeating: 0, count: cols * (rows + 1)), across = [Int32](repeating: 0, count: (cols + 1) * rows)
-        for y in 0..<rows {
-            for x in 0..<cols {
-                let here = Int(gray[y * cols + x])
-                let right = x + 1 < cols ? Int(gray[y * cols + x + 1]) : here
-                let below = y + 1 < rows ? Int(gray[(y + 1) * cols + x]) : here
-                let edge: Int32 = abs(right - here) > step || abs(below - here) > step ? 1 : 0
-                down[(y + 1) * cols + x] = down[y * cols + x] + edge
-                across[y * (cols + 1) + x + 1] = across[y * (cols + 1) + x] + edge
-            }
-        }
-        func cuts(_ r: CGRect) -> CGFloat {
-            let left = Int(r.minX), top = Int(r.minY), right = min(cols - 1, Int(r.maxX)), bottom = min(rows - 1, Int(r.maxY))
-            var sum: Int32 = 0
-            for d in -2...2 {
-                for x in [left + d, right + d] where x > 0 && x < cols - 1 { sum += down[bottom * cols + x] - down[top * cols + x] }
-                for y in [top + d, bottom + d] where y > 0 && y < rows - 1 {
-                    sum += across[y * (cols + 1) + right] - across[y * (cols + 1) + left]
-                }
-            }
-            return CGFloat(sum)
-        }
-        let margin: CGFloat = 12
-        let low = max(title.width + 2 * margin, (title.height + 2 * margin) / ratio, least)
-        let high = max(low, min(sheet.width, low * 1.6))
-        var best: CGRect?, lowest = CGFloat.infinity
-        for i in 0...8 {
-            let w = low + (high - low) * CGFloat(i) / 8, h = w * ratio
-            guard w <= sheet.width, h <= sheet.height else { break }
-            for j in 0...8 {
-                let x = title.maxX + margin - w + (w - title.width - 2 * margin) * CGFloat(j) / 8
-                for k in 0...8 {
-                    let y = title.maxY + margin - h + (h - title.height - 2 * margin) * CGFloat(k) / 8
-                    let area = CGRect(x: min(max(sheet.minX, x), sheet.maxX - w), y: min(max(sheet.minY, y), sheet.maxY - h), width: w, height: h)
-                    let off: CGFloat = abs(area.midX - title.midX) / w + abs(area.midY - title.midY) / h
-                    let price: CGFloat = cuts(area) + 3 * CGFloat(i) + 6 * off
-                    if price < lowest {
-                        lowest = price
-                        best = area
-                    }
-                }
-            }
         }
         return best
     }

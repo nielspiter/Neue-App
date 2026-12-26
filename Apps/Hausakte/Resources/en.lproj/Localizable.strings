@@ -238,6 +238,8 @@
 "remind.tooLate" = "Too late for a reminder";
 "reckon.before" = "%@ before %@";
 "reckon.from" = "%@ from %@";
+"reckon.minus" = "%@ minus %@";
+"reckon.plus" = "%@ plus %@";
 "span.days" = "%d days";
 "span.days.one" = "%d day";
 "span.days.few" = "%d days";

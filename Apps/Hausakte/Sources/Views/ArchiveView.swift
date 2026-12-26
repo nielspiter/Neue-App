@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// „Akte“ (Start): die Suche, die nächste Frist als kompakte Zeile mit ihrer Fundstelle in der Klammer, dann alle Mappen als Stapel ihrer
-/// echten Papiere. Der große Auftritt der Frist gehört „Fristen“; nur bei sehr großer Schrift steht sie auch hier groß und zuerst. Fehlt in einer Mappe eine Frist, steht dort der Schritt dagegen.
+/// „Akte“ (Start): die Suche, die nächste Frist mit großem Datum, ihrer Rechnung und der Fundstelle in der Klammer, dann alle Mappen, je
+/// zwei nebeneinander mit einem Merkmal und der Zahl ihrer Papiere. Bei sehr großer Schrift steht die Frist vor der Suche. Fehlt in
+/// einer Mappe eine Frist, steht dort der Schritt dagegen.
 struct ArchiveView: View {
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -191,7 +192,7 @@ struct FirstPaper: View {
     }
 }
 
-/// Die nächste Frist auf dem Start: eine Zeile mit Papier und Datum, darunter die Originalzeile in der Klammer. Restzeit und
+/// Die nächste Frist auf dem Start: das Datum groß mit seiner Rechnung, darunter die Originalzeile in der Klammer. Restzeit und
 /// Erinnerungstag stehen in „Fristen“ und auf dem Papier; sind Erinnerungen aus, steht hier der Schritt dagegen.
 struct CompactDeadline: View {
     let doc: Doc
@@ -205,11 +206,8 @@ struct CompactDeadline: View {
             VStack(alignment: .leading, spacing: 0) {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
-                        head(d)
-                        if d.certainty == .likely {
-                            Text(T("certainty.check").capitalizedFirst).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
-                        }
-                        proof(d).padding(.top, 8)
+                        DeadlineHead(doc: doc, deadline: d, today: today, size: 60)
+                        proof(d).padding(.top, 12)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
@@ -219,21 +217,6 @@ struct CompactDeadline: View {
                 .modifier(DeadlineActions(doc: doc, onEdit: onEdit))
                 if let status = nav.reminders, status != .on { ReminderLine(text: "").padding(.top, 12) }
             }
-        }
-    }
-
-    private func head(_ d: Deadline) -> some View {
-        let name = doc.listTitle(among: store.docs)
-        let title = Text(name).font(Typo.fitting(name, 17, .semibold, inset: 210)).foregroundColor(Palette.ink)
-        let kind = Text(" " + d.kind.shortLabel).font(Typo.text(17)).foregroundColor(Palette.quiet)
-        return HStack(spacing: 10) {
-            (title + kind)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            BigText(text: d.date.plainDay(from: today), size: 27, limit: 40, width: Typo.contentWidth * 0.5,
-                    color: isUrgent(daysUntil(d.date, from: today)) ? Palette.warn : Palette.ink)
-            Chevron()
         }
     }
 
@@ -289,6 +272,8 @@ struct DeadlineHead: View {
     let today: Date
     /// In „Fristen“ steht die Restzeit rechts in der Titelzeile.
     var hasTimeLeft = false
+    /// Größe des Datums bei normaler Schrift.
+    var size: CGFloat = 68
     @Environment(DocStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -305,12 +290,18 @@ struct DeadlineHead: View {
                 }
             }
             HStack(spacing: 8) {
-                BigText(text: isLarge ? deadline.date.plainShortDay(from: today) : deadline.date.plainDay(from: today), size: 68, limit: 94,
+                BigText(text: isLarge ? deadline.date.plainShortDay(from: today) : deadline.date.plainDay(from: today), size: size, limit: 94,
                         width: Typo.contentWidth - (isLarge ? 32 : 24), color: color)
                 Spacer(minLength: 0)
                 Chevron()
             }
             .padding(.top, isLarge ? 8 : 4)
+            // Im Papier steht ein anderes Datum: Die Rechnung dazwischen erklärt beide.
+            if let sum = deadline.reckoning?.sum(from: today) {
+                Text(sum).font(Typo.text(16)).foregroundStyle(Palette.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, isLarge ? 8 : 5)
+            }
             if hasTimeLeft, isLarge { timeLeft(days).padding(.top, 8) }
             // Unklar gelesen: Das steht schon hier, nicht erst auf dem Papier.
             if deadline.certainty == .likely {
@@ -333,7 +324,7 @@ struct DeadlineHead: View {
     }
 }
 
-/// Alle Mappen in fester Reihenfolge, je drei nebeneinander; bei sehr großer Schrift als Zeilen.
+/// Alle Mappen in fester Reihenfolge, je zwei nebeneinander; bei sehr großer Schrift als Zeilen.
 struct FolderGrid: View {
     /// „Frist eintragen“ unter einer Mappe, mit ihren Papieren ohne Frist.
     let onEnter: ([Doc]) -> Void
@@ -349,39 +340,55 @@ struct FolderGrid: View {
                 }
             }
         } else {
-            let width = ((Typo.contentWidth - 2 * Self.gap) / 3).rounded(.down)
+            let width = ((Typo.contentWidth - Self.gap) / 2).rounded(.down)
             let all = Folder.allCases
-            VStack(alignment: .leading, spacing: 16) {
-                ForEach(Array(stride(from: 0, to: all.count, by: 3)), id: \.self) { start in
+            VStack(alignment: .leading, spacing: 20) {
+                ForEach(Array(stride(from: 0, to: all.count, by: 2)), id: \.self) { start in
                     HStack(alignment: .top, spacing: Self.gap) {
-                        ForEach(Array(all[start..<min(start + 3, all.count)])) { tile($0, width: width) }
+                        ForEach(Array(all[start..<min(start + 2, all.count)])) { tile($0, width: width) }
                     }
                 }
             }
         }
     }
 
+    /// Ein Merkmal des neuesten Papiers, darunter Name und Zahl der Papiere.
     private func tile(_ folder: Folder, width: CGFloat) -> some View {
         let docs = store.docs(in: folder), missing = docs.filter(\.missingDeadline)
-        return VStack(spacing: 0) {
+        return VStack(alignment: .leading, spacing: 0) {
             NavigationLink(value: folder) {
-                VStack(spacing: 5) {
-                    PaperPile(urls: docs.prefix(2).map { store.pdfURL(for: $0) }, width: width)
-                    Text(folder.title).font(Typo.inColumn(folder.title, 15, .medium, columns: 3)).foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.center)
+                VStack(alignment: .leading, spacing: 0) {
+                    face(docs.first, width: width)
+                    Text(folder.title).font(Typo.inColumn(folder.title, 17, .medium, columns: 2)).foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
+                    Text(docs.isEmpty ? T("folder.empty") : T("me.papers", count: docs.count))
+                        .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(width: width)
+                .frame(width: width, alignment: .leading)
                 .contentShape(Rectangle())
                 .modifier(FolderSpoken(folder: folder))
             }
             .buttonStyle(.plain)
             if !missing.isEmpty {
-                enterButton(missing, folder, font: Typo.inColumn(T("deadline.add"), 13, .medium, columns: 3))
-                    .multilineTextAlignment(.center)
+                enterButton(missing, folder, font: Typo.inColumn(T("deadline.add"), 15, .medium, columns: 2))
+                    .multilineTextAlignment(.leading)
             }
         }
-        .frame(width: width)
+        .frame(width: width, alignment: .leading)
+    }
+
+    @ViewBuilder private func face(_ doc: Doc?, width: CGFloat) -> some View {
+        if let doc {
+            PaperPreview(url: store.pdfURL(for: doc), width: width, radius: 10)
+        } else {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Palette.empty, style: StrokeStyle(lineWidth: 1.25, dash: [3.5, 3]))
+                .frame(width: width, height: width * PaperHead.ratio)
+                .accessibilityHidden(true)
+        }
     }
 
     private func row(_ folder: Folder) -> some View {

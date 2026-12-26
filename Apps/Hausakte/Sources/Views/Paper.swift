@@ -390,8 +390,8 @@ struct PageMini: View {
     }
 }
 
-/// Vorschau eines Papiers im Querformat: der Kopf mit dem Absender, bei Ausweisen die ganze Karte. Mit `quote` der Ausschnitt um die
-/// Fundstelle, sie selbst violett unterlegt („Fristen“).
+/// Vorschau eines Papiers im Querformat: sein Absender oder Titel, bei Ausweisen die Karte mit dem Foto. Mit `quote` der Ausschnitt um
+/// die Fundstelle, sie selbst in der Klammer („Fristen“).
 struct PaperPreview: View {
     let url: URL
     let width: CGFloat
@@ -411,32 +411,6 @@ struct PaperPreview: View {
         .task(id: "\(url.path)|\(page)|\(quote ?? "")") {
             if let quote { image = await PageThumbs.spot(for: url, quote: quote, page: page) } else { image = await PageThumbs.head(for: url) }
         }
-    }
-}
-
-/// Eine Mappe von oben: das neueste Papier, dahinter der Rand des nächsten. Höchstens zwei, nichts gedreht. Leer: gestrichelter Platz.
-struct PaperPile: View {
-    let urls: [URL]
-    let width: CGFloat
-    private static let peek: CGFloat = 7
-
-    var body: some View {
-        ZStack(alignment: .top) {
-            if urls.count > 1 {
-                PaperPreview(url: urls[1], width: width).scaleEffect(0.88, anchor: .top)
-            }
-            Group {
-                if let first = urls.first {
-                    PaperPreview(url: first, width: width)
-                } else {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .strokeBorder(Palette.empty, style: StrokeStyle(lineWidth: 1.25, dash: [3.5, 3]))
-                        .frame(width: width, height: width * PaperHead.ratio)
-                }
-            }
-            .padding(.top, Self.peek)
-        }
-        .accessibilityHidden(true)
     }
 }
 

@@ -123,8 +123,9 @@ struct WelcomeView: View {
     private var next: some View {
         VStack(spacing: 16) {
             Text(T("q.welcome.local")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(isLarge ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
             Button(T("common.continue")) {
                 Haptics.tap()
                 turn(to: 1)

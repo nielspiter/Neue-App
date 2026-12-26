@@ -250,7 +250,7 @@ struct DeadlineYear: Identifiable {
     }
 }
 
-/// Eine Frist als Zeile: Papier und Art, darunter das Datum; rechts die Stelle im Papier, an der es steht, und der Pfeil dorthin. Abgelaufenes nennt
+/// Eine Frist als Zeile: Papier und Art, darunter das Datum; rechts die Stelle im Papier in der Klammer und der Pfeil dorthin. Abgelaufenes nennt
 /// statt der Vorschau, seit wann.
 struct DeadlineRow: View {
     let doc: Doc
@@ -264,7 +264,7 @@ struct DeadlineRow: View {
             let isLarge = typeSize.isAccessibilitySize
             HStack(spacing: 12) {
                 texts(d, isLarge)
-                if !isLarge, !isOverdue { PaperPreview(url: store.pdfURL(for: doc), width: 82, radius: 5, quote: d.quote, page: d.page ?? 1) }
+                if !isLarge, !isOverdue { PaperPreview(url: store.pdfURL(for: doc), width: 104, radius: 6, quote: d.quote, page: d.page ?? 1) }
                 if isLarge || !isOverdue { Chevron() }
             }
             .multilineTextAlignment(.leading)
@@ -277,12 +277,16 @@ struct DeadlineRow: View {
     private func texts(_ d: Deadline, _ isLarge: Bool) -> some View {
         let days = daysUntil(d.date, from: today)
         // Was rechts neben dem Text steht, samt Rändern der Seite.
-        let taken: CGFloat = isLarge ? 80 : isOverdue ? 170 : 160
+        let taken: CGFloat = isLarge ? 80 : isOverdue ? 170 : 182
         let day = isOverdue ? d.date.shortDate : d.date.shortDay
         return VStack(alignment: .leading, spacing: isLarge ? 8 : 4) {
             headline(d, inset: taken)
             BigText(text: day, size: 25, limit: 48, width: Typo.contentWidth + 40 - taken, color: isUrgent(days) ? Palette.warn : Palette.ink)
                 .accessibilityLabel(d.date.numeric)
+            // Nennt das Papier ein anderes Datum, steht die Rechnung dabei.
+            if let sum = d.reckoning?.sum(from: today) {
+                Text(sum).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+            }
             if isOverdue {
                 Text(daysLeftText(days)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
             }
