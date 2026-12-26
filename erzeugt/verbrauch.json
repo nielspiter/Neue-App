@@ -7697,5 +7697,410 @@
    "quality",
    "size"
   ]
+ },
+ "saldo-torte-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 53,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 53
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1809
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-torte-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1074,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 50
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2830
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-torte-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1075,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 51
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2831
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-torte-4": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1072,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 48
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2828
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-segelboot-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 51,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 51
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1807
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-segelboot-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1068,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 44
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2824
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-segelboot-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1070,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 46
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2826
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-segelboot-4": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1070,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 46
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2826
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-hund-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 51,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 51
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1807
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-hund-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1070,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 46
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2826
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-hund-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1071,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 47
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2827
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-hund-4": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1068,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 44
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2824
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-berge": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 40,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 40
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1796
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-balkon": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 43,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 43
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1799
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-konzert": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 50,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 50
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1806
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-rad": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 41,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 41
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1797
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-brot": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 44,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 44
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1800
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "saldo-schnee": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 38,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 38
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1794
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
