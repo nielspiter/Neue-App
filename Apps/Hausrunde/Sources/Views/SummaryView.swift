@@ -234,7 +234,8 @@ struct SummaryView: View {
                 header(look).id(Self.top)
                 if typeSize.isAccessibilitySize {
                     // Zuerst das Ergebnis in Worten, dann die Runde und die Zahlen, zuletzt, was die Farben heißen.
-                    words(look).dynamicTypeSize(...DynamicTypeSize.accessibility3).padding(.top, 10)
+                    // Steht darüber noch, dass nicht gespeichert ist, etwas kleiner: Der Satz bleibt über dem Knopf ganz.
+                    words(look).dynamicTypeSize(...(failed && isNew ? DynamicTypeSize.accessibility1 : .accessibility3)).padding(.top, 10)
                     result(look).padding(.top, 4)
                     numbers(look).padding(.top, 24)
                     legend(look).padding(.top, 24)

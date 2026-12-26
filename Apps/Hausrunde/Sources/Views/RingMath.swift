@@ -233,7 +233,7 @@ struct RingPicture: Sendable, Equatable {
         let p = part.points[part.points.count / 2], foot = line[Self.nearest(to: p, on: line, reversed: false)]
         let long = max(hypot(p.x - foot.x, p.y - foot.y), 0.001), nx = (p.x - foot.x) / long, ny = (p.y - foot.y) / long
         let outer = rings.last?.radius ?? 0, frame = CGRect(origin: .zero, size: size)
-        for free in [10, 16, 24] as [CGFloat] {
+        for free in [10, 16, 24, 32, 40] as [CGFloat] {
             // Zuerst quer zum Ring, am Bildrand waagrecht oder senkrecht daneben.
             for way in [CGPoint(x: nx, y: ny), CGPoint(x: nx < 0 ? -1 : 1, y: 0), CGPoint(x: 0, y: ny < 0 ? -1 : 1)] {
                 let reach = free + abs(way.x) * text.width / 2 + abs(way.y) * text.height / 2

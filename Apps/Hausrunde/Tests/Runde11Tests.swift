@@ -181,6 +181,15 @@ final class Runde11Tests: XCTestCase {
         }
     }
 
+    /// Der Arbeitsweg aus den Beispielen füllt die Breite: Auch neben dem ersten Kilometer am linken Rand ist Platz für „km 1“.
+    func testErsterKilometerAmBildrandHatSeinenNamen() throws {
+        let way = DemoData.timed(DemoData.line(from: (47.995, 7.842), to: (48.040, 7.930), meters: 11_200), secPerKm: 144), index = RouteBook.splitIndex(way, every: 1000)
+        for size in [CGSize(width: 370, height: 300), CGSize(width: 370, height: 260), CGSize(width: 343, height: 200), CGSize(width: 288, height: 170)] {
+            let picture = RingPicture.make(shape: way, size: size, count: 5, best: 3, style: .saved, verdicts: index.map { $0 == 0 ? .slower : .even }, most: index.map { $0 == 0 })
+            XCTAssertNotNil(picture.markBox(CGSize(width: 40, height: 25)), "\(size)")
+        }
+    }
+
     // MARK: Kleine Zeichen und Namen
 
     /// Auf „Heute“ und unter „Runden“ dasselbe Zeichen: ein grüner Ring, außen der letzte Lauf in Tinte.

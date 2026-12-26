@@ -69,6 +69,5 @@ dark
 7d-runden-dunkel -shotStage 2 -seedDemo YES -startTab routes
 9c-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
 9d-ich-unten-dunkel -shotStage 2 -seedDemo YES -startTab me -shotBottom YES
-7e-runden-unten-dunkel -shotStage 2 -seedDemo YES -startTab routes -shotNames YES -shotMany YES -shotBottom YES
-7f-eine-runde-unten-dunkel -shotStage 2 -seedDemo YES -startTab routes -shotOpen route -shotBottom YES
+7f-eine-runde-unten-dunkel -shotStage 2 -seedDemo YES -startTab routes -shotOpen route -shotMany YES -shotBottom YES
 6j-offene-strecke-dunkel -shotStage 2 -seedDemo YES -startTab history -shotOpen way
