@@ -85,8 +85,8 @@ enum ScreenshotSupport {
         seeded = true
         DemoLog.seed(context: context, withToday: shotToday, empty: shotEmpty,
                      plans: UserDefaults.standard.bool(forKey: "showPaywall") ? FreeLimits.routines : 2)
-        try? context.delete(model: TechniqueCheck.self)
-        try? context.delete(model: DrillLog.self)
+        try? context.deleteEach(TechniqueCheck.self)
+        try? context.deleteEach(DrillLog.self)
         guard !shotEmpty else {
             try? context.save()
             return

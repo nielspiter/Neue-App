@@ -54,10 +54,10 @@ enum DemoLog {
     /// Leert das Tagebuch und legt die Beispiele an; `empty` lässt es leer (Fotos der leeren Seiten). `plans` ist die Zahl der
     /// Routinen: für die Bezahlseite alle drei gratis Plätze.
     static func seed(context: ModelContext, now: Date = .now, withToday: Bool = false, empty: Bool = false, plans: Int = 2) {
-        try? context.delete(model: Workout.self)
-        try? context.delete(model: Routine.self)
-        try? context.delete(model: BodyMeasure.self)
-        try? context.delete(model: CustomLift.self)
+        try? context.deleteEach(Workout.self)
+        try? context.deleteEach(Routine.self)
+        try? context.deleteEach(BodyMeasure.self)
+        try? context.deleteEach(CustomLift.self)
         if !empty {
             let routines = StarterPlan.all.prefix(plans).enumerated().map { index, plan -> Routine in
                 let routine = Routine(name: plan.title, items: plan.items)

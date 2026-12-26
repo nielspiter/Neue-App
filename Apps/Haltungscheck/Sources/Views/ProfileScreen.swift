@@ -184,13 +184,13 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        try? context.delete(model: TechniqueCheck.self)
-        try? context.delete(model: DrillLog.self)
+        try? context.deleteEach(TechniqueCheck.self)
+        try? context.deleteEach(DrillLog.self)
         // Tagebuch: Trainings, Routinen, eigene Übungen, Körpergewicht und ein laufendes Training.
-        try? context.delete(model: Workout.self)
-        try? context.delete(model: Routine.self)
-        try? context.delete(model: CustomLift.self)
-        try? context.delete(model: BodyMeasure.self)
+        try? context.deleteEach(Workout.self)
+        try? context.deleteEach(Routine.self)
+        try? context.deleteEach(CustomLift.self)
+        try? context.deleteEach(BodyMeasure.self)
         session.discard()
         try? context.save()
         planStore.plan = nil
