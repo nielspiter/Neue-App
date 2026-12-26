@@ -566,10 +566,12 @@ final class FarbsaisonTests: XCTestCase {
 
     /// Die Beispielbilder füllen jede Fläche; Gesicht und Tuch sind immer zu sehen.
     func testSampleFacesFitEveryStage() {
-        let sizes = [CGSize(width: 393, height: 340), CGSize(width: 393, height: 394), CGSize(width: 393, height: 440),
-                     CGSize(width: 195, height: 490), CGSize(width: 168, height: 240), CGSize(width: 94, height: 170), CGSize(width: 94, height: 110)]
+        let sizes = [CGSize(width: 393, height: 394), CGSize(width: 393, height: 440), CGSize(width: 195, height: 490),
+                     CGSize(width: 168, height: 240), CGSize(width: 94, height: 170), CGSize(width: 94, height: 110)]
         for person in SamplePerson.allCases {
-            for size in sizes {
+            // Niedrig und breit steht nur die erste Person da: Ergebnis und Anprobe bei großer Schrift.
+            let wide = person == .one ? [CGSize(width: 393, height: 319), CGSize(width: 393, height: 340)] : []
+            for size in sizes + wide {
                 let frame = DrapeLayout.sample(person, view: size).imageFrame
                 XCTAssertEqual(frame.width / frame.height, 2.0 / 3.0, accuracy: 0.001)
                 XCTAssertLessThanOrEqual(frame.minX, 0.01)
@@ -581,8 +583,29 @@ final class FarbsaisonTests: XCTestCase {
                 XCTAssertLessThan(frame.minY + person.collar * frame.height, size.height * 0.86, "\(person) \(size)")
             }
         }
+        // Auf Ergebnis und Anprobe ist der ganze Kopf mit Haar zu sehen (Scheitel bei 0,20 der Bildhöhe).
+        for height in [394.0, 400, 440] {
+            let frame = DrapeLayout.sample(.one, view: CGSize(width: 393, height: height)).imageFrame
+            XCTAssertGreaterThan(frame.minY + 0.20 * frame.height, 8)
+        }
         XCTAssertEqual(Set(SampleFaces.row).count, 4)
         XCTAssertEqual(SampleFaces.types.map(\.season), Season.allCases)
+    }
+
+    /// Schieber im Ergebnis: Er bleibt greifbar, Antippen und VoiceOver erreichen jede Farbe allein und wieder beide.
+    func testSliderReachesBothColours() {
+        XCTAssertEqual(ClothSplit.clamped(-1), ClothSplit.least)
+        XCTAssertEqual(ClothSplit.clamped(2), ClothSplit.most)
+        XCTAssertEqual(ClothSplit.step(from: 0.5, more: true), ClothSplit.most)
+        XCTAssertEqual(ClothSplit.step(from: ClothSplit.most, more: true), ClothSplit.most)
+        XCTAssertEqual(ClothSplit.step(from: ClothSplit.most, more: false), 0.5)
+        XCTAssertEqual(ClothSplit.step(from: 0.5, more: false), ClothSplit.least)
+        XCTAssertEqual(ClothSplit.tapped(at: 0.2, split: 0.5), ClothSplit.most)
+        XCTAssertEqual(ClothSplit.tapped(at: 0.8, split: 0.5), ClothSplit.least)
+        XCTAssertEqual(ClothSplit.tapped(at: 0.2, split: ClothSplit.most), 0.5)
+        XCTAssertEqual(ClothSplit.start(1, of: 2, split: nil, width: 200), 100)
+        XCTAssertEqual(ClothSplit.start(1, of: 2, split: 0.25, width: 200), 50)
+        XCTAssertEqual(ClothSplit.start(0, of: 2, split: 0.25, width: 200), 0)
     }
 
     /// Das Tuch deckt weder Kinn noch Gesicht, aber alles unter dem Halsausschnitt.

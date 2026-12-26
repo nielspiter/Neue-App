@@ -165,8 +165,8 @@ struct HairQuestion: View {
 }
 
 /// Eine liegende Strähne (Beispielbild, `QUELLEN.md`): Sie läuft rechts aus dem Bild und links weich aus.
+/// Schwarzes Haar hat für den dunklen Grund eine etwas hellere Fassung im Bildkatalog, ohne Schein um die Haare.
 struct HairLock: View {
-    @Environment(\.colorScheme) private var scheme
     let hair: HairHint
 
     static let height: CGFloat = 56
@@ -180,8 +180,6 @@ struct HairLock: View {
             .mask {
                 LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.34)], startPoint: .leading, endPoint: .trailing)
             }
-            // Schwarzes und dunkles Haar bleibt auch auf dunklem Grund zu erkennen.
-            .shadow(color: .white.opacity(scheme == .dark ? 0.45 : 0), radius: 1.5)
             .accessibilityHidden(true)
     }
 }

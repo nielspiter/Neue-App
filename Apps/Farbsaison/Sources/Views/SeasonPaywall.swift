@@ -134,6 +134,10 @@ struct SeasonPaywall: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .clockGuard()
+        // Unter dem Home-Balken steht nichts, auch nicht beim Scrollen.
+        .overlay(alignment: .bottom) {
+            Color.clear.frame(height: 1).background(Ink.ground, ignoresSafeAreaEdges: .bottom)
+        }
     }
 
     /// Wozu weitere Selfies gut sind, an den eigenen Tagen gezeigt.
@@ -271,6 +275,8 @@ struct SeasonPaywall: View {
             HStack(spacing: 0) { linkButtons }
             VStack(spacing: 0) { linkButtons }
         }
+        // Bei sehr großer Schrift stehen die drei Verweise so noch nebeneinander über dem Home-Balken.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     @ViewBuilder

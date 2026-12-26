@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// Vier Beispielmenschen (mit KI erzeugt, es gibt sie nicht; siehe QUELLEN.md). Jedes Bild zeigt dasselbe Gesicht mit einem Strickpullover oder Tuch,
-/// dessen Umriss und Falten eigene Bilder sind: So bekommt das Tuch jede Farbe, das Gesicht bleibt unverändert.
+/// Vier Beispielmenschen (mit KI erzeugt, es gibt sie nicht; siehe QUELLEN.md). Jedes Bild zeigt dasselbe Gesicht im Strickpullover,
+/// dessen Umriss und Falten eigene Bilder sind: So bekommt der Pullover jede Farbe, das Gesicht bleibt unverändert.
 enum SamplePerson: Int, CaseIterable, Identifiable {
     case one = 1, two, three, four
 
     var id: Int { rawValue }
     var photo: String { "person-\(rawValue)" }
-    /// Umriss des Tuchs als Deckkraft: Kinn, Hals und Haar sind ausgespart.
+    /// Umriss des Pullovers als Deckkraft: Kinn, Hals und Haar sind ausgespart.
     var cloth: String { "tuch-\(rawValue)" }
     /// Schatten (schwarz) und Licht (weiß) der Falten; dazwischen durchsichtig, dort steht die reine Farbe.
     var folds: String { "falten-\(rawValue)" }
@@ -18,29 +18,31 @@ enum SamplePerson: Int, CaseIterable, Identifiable {
     /// Vermessene Lage des Gesichts, wie sie Vision für ein eigenes Foto liefert.
     var face: FaceSpot {
         switch self {
-        case .one: return FaceSpot(chin: CGPoint(x: 0.527, y: 0.622), height: 0.316)
+        case .one: return FaceSpot(chin: CGPoint(x: 0.522, y: 0.610), height: 0.217)
         case .two: return FaceSpot(chin: CGPoint(x: 0.510, y: 0.642), height: 0.372)
         case .three: return FaceSpot(chin: CGPoint(x: 0.525, y: 0.643), height: 0.332)
         case .four: return FaceSpot(chin: CGPoint(x: 0.530, y: 0.668), height: 0.353)
         }
     }
 
-    /// Mitte des Halsausschnitts, Anteil der Bildhöhe: Darunter ist in der Bildmitte nur noch Tuch.
+    /// Mitte des Halsausschnitts, Anteil der Bildhöhe: Darunter ist in der Bildmitte nur noch Stoff.
     var collar: CGFloat {
         switch self {
-        case .one: return 0.773
-        case .two: return 0.701
-        case .three: return 0.694
-        case .four: return 0.754
+        case .one: return 0.724
+        case .two: return 0.794
+        case .three: return 0.800
+        case .four: return 0.824
         }
     }
 }
 
-/// Ein Beispielmensch mit einem Tuch in einer Farbe oder mehreren nebeneinander.
+/// Ein Beispielmensch im Pullover in einer Farbe oder mehreren nebeneinander.
 struct SampleFace: View {
     var person: SamplePerson = .one
     let colors: [UInt32]
     let size: CGSize
+    /// Kante zwischen zwei Farben, Anteil der Breite; `nil` = zwei Hälften ohne Naht.
+    var split: CGFloat? = nil
 
     var body: some View {
         let frame = DrapeLayout.sample(person, view: size).imageFrame
@@ -67,11 +69,17 @@ struct SampleFace: View {
     private var cloth: some View {
         ZStack(alignment: .topLeading) {
             ForEach(Array(colors.enumerated()), id: \.offset) { index, color in
-                Color(hex: color).padding(.leading, size.width * CGFloat(index) / CGFloat(max(colors.count, 1)))
+                Color(hex: color).padding(.leading, start(index))
+            }
+            // Die Naht liegt nur auf dem Stoff, nie auf dem Gesicht.
+            if split != nil, colors.count == 2 {
+                Color.white.frame(width: 3).offset(x: start(1) - 1.5)
             }
         }
         .frame(width: size.width, height: size.height)
     }
+
+    private func start(_ index: Int) -> CGFloat { ClothSplit.start(index, of: colors.count, split: split, width: size.width) }
 }
 
 /// Kennzeichnet ein mitgeliefertes Bild; ein eigenes Foto trägt das Schild nie.
@@ -87,7 +95,7 @@ struct SampleTag: View {
     }
 }
 
-/// Begrüßung (dort als Beispielbilder benannt): vier Menschen mit verschiedener Haut, jeder mit einem Tuch der Jahreszeit, deren Streifen darunter hängen.
+/// Begrüßung (dort als Beispielbilder benannt): vier Menschen mit verschiedener Haut, jeder im Pullover in einer Farbe der Jahreszeit, deren Streifen darunter hängen.
 struct SampleFaces: View {
     let height: CGFloat
 

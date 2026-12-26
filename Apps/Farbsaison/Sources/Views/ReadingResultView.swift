@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 import UserNotifications
 
-/// Ergebnis des Selfies: das eigene Gesicht zweimal, links mit einer passenden, rechts mit einer unpassenden Farbe, darunter Name, Begründung und Stand.
+/// Ergebnis des Selfies: das eigene Gesicht einmal groß, der Stoff links in einer passenden, rechts in einer unpassenden Farbe und verschiebbar, darunter Name, Begründung und Stand.
 /// Ein Knopf führt zur Palette. Wer scrollt, findet alle zwölf Farben, Merkmale, Nachbartyp, Berichtigen und Datenschutz.
 struct ReadingResultView: View {
     @Environment(\.modelContext) private var context
@@ -139,8 +139,7 @@ struct ReadingResultView: View {
             // Ohne eingerichtete Auswertung muss das Beispiel sofort als Beispiel erkennbar sein.
             if isDemo && !ScreenshotSupport.isShot { Text(T("reading.demo")).bodyText(weight: .medium).padding(.top, 14) }
             if !isLarge { Text(lead).bodyText().padding(.top, 14) }
-            // Steht das Urteil nicht auf dem Stoff, steht es hier.
-            Text(hasRoom(stageHeight(size)) ? type.facePair.text : "\(verdicts) \(type.facePair.text)").bodyText().padding(.top, 12)
+            Text(type.facePair.text).bodyText().padding(.top, 12)
             status.padding(.top, 8)
         }
         // Im ersten Bild endet alles vor dem Knopf; die zwölf Farben beginnen darunter, statt angeschnitten hervorzuschauen.
@@ -152,11 +151,11 @@ struct ReadingResultView: View {
         Text(needsOneMoreDay ? ColorInsights.shortStatus(readings) : ColorInsights.status(readings)).bodyText(Ink.quiet)
     }
 
-    // MARK: Dasselbe Gesicht mit passender und unpassender Farbe
+    // MARK: Ein Gesicht mit passender und unpassender Farbe
 
     /// Bei sehr großer Schrift kürzer, damit Name und Begründung noch über den Knopf passen.
     private func stageHeight(_ size: CGSize) -> CGFloat {
-        typeSize.isAccessibilitySize ? max(180, size.height * 0.34) : min(400, max(240, size.height - 340))
+        typeSize.isAccessibilitySize ? min(330, max(230, size.height * 0.42)) : min(400, max(240, size.height - 340))
     }
 
     /// Das eben gemachte Selfie; gespeichert wird es dadurch nicht. Nur im Bildschirmfoto das Beispielbild.
@@ -164,41 +163,10 @@ struct ReadingResultView: View {
 
     private func stage(_ size: CGSize) -> some View {
         let pair = type.facePair
-        let showsWord = hasRoom(size.height)
-        return FaceTwice(photo: portrait, face: face, colors: [pair.own.hex, pair.avoid.hex], size: size)
-            .clipShape(SwatchShape())
-            .overlay(alignment: .bottom) {
-                HStack(spacing: 0) {
-                    clothName(pair.own, showsWord ? T("items.fit") : nil)
-                    clothName(pair.avoid, showsWord ? T("pair.avoid") : nil)
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(portrait == nil ? T("common.example") : T("reading.selfie"))
-            .accessibilityValue(verdicts)
-    }
-
-    /// Auf niedrigen Bildern reicht der Stoff nur für den Namen.
-    private func hasRoom(_ height: CGFloat) -> Bool { height >= 300 }
-
-    /// „Terrakotta: passt. Neonpink: lieber nicht.“
-    private var verdicts: String {
-        let pair = type.facePair
-        return "\(pair.own.name): \(T("items.fit")). \(pair.avoid.name): \(T("pair.avoid"))."
-    }
-
-    /// Farbname und Urteil auf dem Stoff.
-    private func clothName(_ color: NamedColor, _ word: String?) -> some View {
-        let isLarge = typeSize.isAccessibilitySize
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(color.name).font(Face.fixed(isLarge ? 24 : 20, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
-            if let word { Text(word).font(Face.fixed(17)).lineLimit(1).minimumScaleFactor(0.6) }
-        }
-        .foregroundStyle(Ink.on(color.hex))
-        .padding(.leading, 18)
-        .padding(.trailing, 8)
-        .padding(.bottom, word == nil ? 11 : 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        return FaceSlider(photo: portrait, face: face,
+                          left: FaceSlider.Side(color: pair.own, word: T("items.fit")),
+                          right: FaceSlider.Side(color: pair.avoid, word: T("pair.avoid")),
+                          size: size, label: portrait == nil ? T("common.example") : T("reading.selfie"))
     }
 
     private var allColors: some View {

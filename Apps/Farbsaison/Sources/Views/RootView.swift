@@ -397,7 +397,7 @@ enum ScreenshotSupport {
     /// Farben mit der Messung der App aus den Beispielfotos gelesen.
     private static func seedItems(_ context: ModelContext) {
         let samples: [(color: UInt32, photo: String, back: Int)] = [
-            (0xDAC4A2, "beispiel-strick", 0), (0x636E50, "beispiel-mantel", 3), (0x5B7993, "beispiel-jeans", 4), (0xF60980, "beispiel-tuch", 5)
+            (0xDAC4A2, "beispiel-strick", 0), (0x5E694B, "beispiel-mantel", 3), (0x5B7993, "beispiel-jeans", 4), (0xF8359D, "beispiel-tuch", 5)
         ]
         for sample in samples {
             let item = CheckedItem(color: sample.color, thumbnail: picture(sample.photo)?.jpegData(compressionQuality: 0.85))

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
 /// Umgelegtes Tuch für das eigene Foto: Farbe, weiche Falten vom Hals nach unten und feines Gewebe.
@@ -68,6 +69,8 @@ struct DrapeStage: View {
     var other: UInt32? = nil
     /// Abstand des Schilds „Beispielbild“ von oben; `nil`, wenn es schon daneben steht.
     var tagTop: CGFloat? = 14
+    /// Kante zwischen `other` (links) und `color` (rechts), Anteil der Breite; `nil` = zwei Hälften ohne Naht.
+    var split: CGFloat? = nil
     let label: String
 
     var body: some View {
@@ -83,7 +86,7 @@ struct DrapeStage: View {
                     .offset(x: layout.imageFrame.minX, y: layout.imageFrame.minY)
                 cloth(size: clothSize, center: layout.clothCenter).offset(y: clothTop)
             } else {
-                SampleFace(colors: cloths, size: size)
+                SampleFace(colors: cloths, size: size, split: split)
                 if let tagTop { SampleTag().padding(.leading, Ink.margin).padding(.top, tagTop) }
             }
         }
@@ -104,10 +107,18 @@ struct DrapeStage: View {
         ZStack(alignment: .bottom) {
             ForEach(Array(cloths.enumerated()), id: \.offset) { index, hex in
                 // Jede Farbe beginnt an ihrer Kante und reicht bis rechts; die nächste liegt darüber. So bleibt keine Fuge.
-                let start = size.width * CGFloat(index) / CGFloat(cloths.count)
+                let start = ClothSplit.start(index, of: cloths.count, split: split, width: size.width)
                 ClothView(color: hex, center: center)
                     .mask(alignment: .bottomTrailing) {
-                        Rectangle().frame(width: size.width - start, height: size.height * 2)
+                        Rectangle().frame(width: max(0, size.width - start), height: size.height * 2)
+                    }
+            }
+            // Die Naht liegt nur auf dem Stoff, nie auf dem Gesicht.
+            if split != nil, cloths.count == 2 {
+                DrapeShape(center: center).fill(.white)
+                    .mask(alignment: .bottomLeading) {
+                        Rectangle().frame(width: 3, height: size.height * 2)
+                            .offset(x: ClothSplit.start(1, of: 2, split: split, width: size.width) - 1.5)
                     }
             }
         }
@@ -135,5 +146,143 @@ struct FaceTwice: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Wo auf dem Stoff eine Farbe beginnt, und die drei Stellungen des Schiebers.
+enum ClothSplit {
+    /// Ganz links bleibt der Griff erreichbar: fast nur die rechte Farbe.
+    static let least: CGFloat = 0.07
+    static let middle: CGFloat = 0.5
+    /// Fast nur die linke Farbe.
+    static let most: CGFloat = 0.93
+
+    /// Linke Kante der Farbe `index`.
+    static func start(_ index: Int, of count: Int, split: CGFloat?, width: CGFloat) -> CGFloat {
+        if let split, count == 2 { return index == 0 ? 0 : width * split }
+        return width * CGFloat(index) / CGFloat(max(count, 1))
+    }
+
+    static func clamped(_ value: CGFloat) -> CGFloat { min(most, max(least, value)) }
+
+    /// Nächste Stellung für VoiceOver: `true` = mehr von der linken Farbe.
+    static func step(from value: CGFloat, more: Bool) -> CGFloat {
+        let stops = [least, middle, most]
+        if more { return stops.first(where: { $0 > value + 0.01 }) ?? most }
+        return stops.last(where: { $0 < value - 0.01 }) ?? least
+    }
+
+    /// Antippen zeigt die angetippte Farbe ganz, noch einmal wieder beide.
+    static func tapped(at place: CGFloat, split: CGFloat) -> CGFloat {
+        let target = place < split ? most : least
+        return abs(split - target) < 0.01 ? middle : target
+    }
+}
+
+/// Ein großes Gesicht, darunter links eine passende und rechts eine unpassende Farbe. Der Schieber verschiebt nur die Kante im Stoff;
+/// das Gesicht bleibt unverändert. Antippen einer Seite zeigt diese Farbe allein, VoiceOver stellt mit Wischen nach oben und unten um.
+struct FaceSlider: View {
+    struct Side {
+        let color: NamedColor
+        let word: String
+        var spoken: String { "\(color.name): \(word)." }
+    }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let photo: UIImage?
+    let face: FaceSpot?
+    let left: Side
+    let right: Side
+    let size: CGSize
+    let label: String
+    @State private var split = ClothSplit.middle
+
+    private static let space = "farbsaison.slider"
+
+    var body: some View {
+        DrapeStage(photo: photo, face: face, size: size, color: right.color.hex, other: left.color.hex, split: split, label: "")
+            .overlay { names }
+            .contentShape(Rectangle())
+            .onTapGesture(coordinateSpace: .local) { place in
+                move(to: ClothSplit.tapped(at: place.x / max(size.width, 1), split: split))
+            }
+            .clipShape(SwatchShape())
+            .overlay(alignment: .topLeading) { grip }
+            .coordinateSpace(.named(Self.space))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
+            .accessibilityValue(spoken)
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: move(to: ClothSplit.step(from: split, more: true))
+                case .decrement: move(to: ClothSplit.step(from: split, more: false))
+                @unknown default: break
+                }
+            }
+    }
+
+    private var spoken: String {
+        if split >= ClothSplit.most - 0.01 { return left.spoken }
+        if split <= ClothSplit.least + 0.01 { return right.spoken }
+        return "\(left.spoken) \(right.spoken)"
+    }
+
+    private func move(to value: CGFloat) {
+        Haptics.tick()
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { split = value }
+    }
+
+    // MARK: Griff
+
+    private var grip: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "chevron.left")
+            Image(systemName: "chevron.right")
+        }
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(Color(hex: 0x16161A))
+            .frame(width: 40, height: 40)
+            .background(Color.white, in: Circle())
+            .shadow(color: .black.opacity(0.3), radius: 4, y: 1)
+            .frame(width: 60, height: 60)
+            .contentShape(Rectangle())
+            .highPriorityGesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
+                    .onChanged { split = ClothSplit.clamped($0.location.x / max(size.width, 1)) }
+            )
+            .offset(x: size.width * split - 30, y: size.height - 74)
+    }
+
+    // MARK: Name und Urteil
+
+    /// Jeder Name liegt fest auf seiner Seite; die Kante deckt ihn zu, wenn seine Farbe nicht mehr zu sehen ist.
+    private var names: some View {
+        ZStack(alignment: .bottom) {
+            name(left, alignment: .leading)
+                .mask(alignment: .leading) { Rectangle().frame(width: size.width * split) }
+            name(right, alignment: .trailing)
+                .mask(alignment: .trailing) { Rectangle().frame(width: size.width * (1 - split)) }
+        }
+        .frame(width: size.width, height: size.height, alignment: .bottom)
+        .allowsHitTesting(false)
+    }
+
+    private func name(_ side: Side, alignment: HorizontalAlignment) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        // Weit genug innen, dass der Name auf dem Stoff steht und nicht neben der Schulter.
+        let inset: CGFloat = isLarge ? 48 : 40
+        return VStack(alignment: alignment, spacing: 0) {
+            Text(side.color.name).font(Face.fixed(isLarge ? 24 : 20, .semibold))
+            Text(side.word).font(Face.fixed(isLarge ? 22 : 17))
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .foregroundStyle(Ink.on(side.color.hex))
+        // Neben dem Griff in der Mitte bleibt der Name frei.
+        .frame(width: max(0, size.width / 2 - inset - 24), alignment: Alignment(horizontal: alignment, vertical: .bottom))
+        .padding(.horizontal, inset)
+        .padding(.bottom, 12)
+        .frame(width: size.width, alignment: Alignment(horizontal: alignment, vertical: .bottom))
     }
 }

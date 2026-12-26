@@ -67,7 +67,9 @@ struct DrapeLayout: Equatable {
         }
         // Das Gesicht soll etwa 45 Prozent der Höhe einnehmen und auch in einer schmalen Fläche ganz hineinpassen;
         // höchstens dreifach vergrößern, sonst wird es unscharf.
-        let wanted = min(view.height * 0.45, view.width * 0.62) / (face.height * image.height)
+        // Beispielbilder zeigen den ganzen Kopf mit etwas Luft darüber, deshalb dort ein Drittel.
+        let share: CGFloat = collar == nil ? 0.45 : 0.33
+        let wanted = min(view.height * share, view.width * 0.62) / (face.height * image.height)
         let scale = min(max(wanted, fill), fill * 3)
         let size = CGSize(width: image.width * scale, height: image.height * scale)
         let x = min(0, max(view.width - size.width, view.width / 2 - face.chin.x * size.width))
