@@ -12,6 +12,7 @@ struct FiledView: View {
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var editing: Doc?
     @State private var isLying = false
@@ -57,6 +58,9 @@ struct FiledView: View {
                     .offset(x: 10, y: -8)
             }
             sheet(doc)
+                // Im Dunkeln haben Blätter keinen Schatten; hier liegt aber Weiß auf Weiß, darum eine feine graue Kante.
+                .compositingGroup()
+                .shadow(color: .black.opacity(scheme == .dark ? 0.45 : 0), radius: 3, y: 1)
                 .rotationEffect(.degrees(isLying ? -1.5 : 0))
                 .scaleEffect(isLying ? 1 : 1.06)
                 .opacity(isLying ? 1 : 0)

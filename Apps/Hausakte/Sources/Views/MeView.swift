@@ -27,8 +27,9 @@ struct MeView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ScreenHeader(title: T("tab.me"))
                     usage.padding(.top, 14)
-                    // Wenig Luft: Die Zeile bringt eigene mit, und die letzte Gruppe steht so ganz über der Leiste.
-                    fullRow.padding(.top, 6)
+                    // Wenig Luft: Die Zeile bringt eigene mit, und die letzte Gruppe steht so ganz über der Leiste. Bei sehr großer Schrift
+                    // füllt der Text die Zeile aus, dann braucht sie den Abstand.
+                    fullRow.padding(.top, isLarge ? 20 : 6)
                     settings.padding(.top, 18)
                     more.padding(.top, 24)
                 }

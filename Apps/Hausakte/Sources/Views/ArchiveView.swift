@@ -5,6 +5,9 @@ import PhotoCore
 /// zwei nebeneinander mit einem Merkmal und der Zahl ihrer Papiere. Bei sehr großer Schrift steht die Frist vor der Suche. Fehlt in
 /// einer Mappe eine Frist, steht dort der Schritt dagegen.
 struct ArchiveView: View {
+    /// Der sichtbare Bereich der Seite; oben beginnt er unter der Statusleiste.
+    nonisolated static let space = "archive.page"
+
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -38,6 +41,7 @@ struct ArchiveView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
+            .coordinateSpace(.named(Self.space))
             // Nur für Bildschirmfotos der CI: `-shotScreen mappen` zeigt das Ende der Seite.
             .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScreen") == "mappen" ? .bottom : nil)
             .background(Palette.paper.ignoresSafeArea())
@@ -223,6 +227,12 @@ struct CompactDeadline: View {
     @ViewBuilder private func proof(_ d: Deadline) -> some View {
         if let quote = d.quote {
             FoundLine(source: .file(store.pdfURL(for: doc)), quote: quote, page: d.page ?? 1, frame: .line, width: Typo.contentWidth)
+                // Beim Rollen verblasst die Klammer, bevor sie die Uhrzeit erreicht: Sonst bliebe darunter ein violetter Rest stehen.
+                .visualEffect { view, place in
+                    let top = Double(place.frame(in: .named(ArchiveView.space)).minY)
+                    let shown: Double = min(max(top / 28, 0), 1)
+                    return view.opacity(shown)
+                }
         } else {
             Text(T("certainty.manual").capitalizedFirst).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
         }
