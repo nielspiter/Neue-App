@@ -209,6 +209,7 @@ struct SitView: View {
                 if !timeline.hasForecast { JKLine() }
             }
             if timeline.hasForecast {
+                PlanLegend(fits: Set(seats.flatMap { timeline.spans(good: $0.goodWinds).map(\.fit) }).sorted()).padding(.top, 6)
                 // Apples Hinweis steht bei den Windwerten, nicht erst am Ende der Seite.
                 if showsAppleWind { WeatherCredit().padding(.top, 10) }
                 JKLine().padding(.top, 14)
@@ -593,6 +594,31 @@ private struct SeatPlanRow: View {
     private func spoken(_ outlook: SeatOutlook) -> String {
         let note = SeatText.note(outlook, good: good), now = SeatText.now(outlook)
         return [name, now, outlook.change == nil && now != nil ? nil : note].compactMap { $0 }.joined(separator: ", ")
+    }
+}
+
+/// Was die Farben der Balken heißen; nur die, die heute vorkommen. Bei sehr großer Schrift untereinander.
+private struct PlanLegend: View {
+    let fits: [WindFit]
+
+    var body: some View {
+        // Nur Grün erklärt sich durch den Satz daneben.
+        if fits.contains(where: { $0 != .good }) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 18) { items }
+                VStack(alignment: .leading, spacing: 4) { items }
+            }
+            .accessibilityHidden(true)
+        }
+    }
+
+    private var items: some View {
+        ForEach(fits, id: \.self) { fit in
+            HStack(spacing: 7) {
+                Capsule().fill(fit == .bad ? AppRecipe.other : AppRecipe.flagColor(fit)).frame(width: 20, height: fit == .bad ? 2 : 5)
+                Text(fit.title).jk(13).foregroundStyle(AppRecipe.muted).lineLimit(1).fixedSize()
+            }
+        }
     }
 }
 

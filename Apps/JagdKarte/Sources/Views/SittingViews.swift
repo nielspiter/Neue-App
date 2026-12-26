@@ -47,6 +47,7 @@ struct RunningSittingHead: View {
         let day = Astro.day(now, lat: place.lat, lon: place.lon)
         let light = Astro.light(now, lat: place.lat, lon: place.lon)
         return VStack(alignment: .leading, spacing: 0) {
+            Text(T("sitting.lead")).jk(15).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true)
             Text(sitting.duration(now: now).hoursMinutes).jk(typeSize.isAccessibilitySize ? 40 : 54, .light).monospacedDigit()
                 .foregroundStyle(AppRecipe.ink).lineLimit(1).minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
@@ -72,7 +73,7 @@ struct RunningSittingHead: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func since(_ now: Date) -> some View { Text(T("sitting.since", sitting.startText(now: now))) }
+    private func since(_ now: Date) -> some View { Text(T("sitting.start") + " " + sitting.startText(now: now)) }
 
     /// Schwarz ist gesessen, Gelb das Licht, das noch kommt.
     private func strip(_ bar: SittingBar) -> some View {

@@ -53,7 +53,7 @@ S = {
  "fit.good": ("passt", "good"), "fit.borderline": ("knapp", "borderline"), "fit.unknown": ("offen", "open"),
  # Karte
  "map.kind": ("Kartenart", "Map type"), "map.kind.standard": ("Standard", "Standard"), "map.kind.hybrid": ("Luftbild mit Namen", "Aerial with names"), "map.kind.imagery": ("Luftbild", "Aerial"),
- "map.layers": ("Ebenen", "Layers"), "map.layer.facilities": ("Einrichtungen", "Facilities"), "map.layer.harvests": ("Abschüsse", "Harvests"),
+ "map.layers": ("Ebenen", "Layers"), "map.layer.seats": ("Sitze", "Stands"), "map.layer.harvests": ("Abschüsse", "Harvests"),
  "map.layer.sightings": ("Sichtungen", "Sightings"),
  "map.empty": ("Erstes Revier zeichnen", "Draw your first hunting ground"),
  "map.press.title": ("Hier eintragen", "Add here"),
@@ -365,6 +365,8 @@ S = {
  "fit.longest": ("passt am längsten, bis %@", "good the longest, until %@"),
  "sit.fits.today": ("Passt heute", "Good today"),
  "sit.best.at": ("Beste Wahl, %@", "Best choice, %@"),
+ "seat.wind.now": ("Wind jetzt", "Wind now"), "seat.wind.at": ("Wind %@", "Wind at %@"),
+ "sitting.lead": ("Du sitzt seit", "You’ve been sitting for"),
  "seat.goodWind": ("guter Wind", "good wind"),
  "seat.turn.also": ("Auch bei Wind aus %2$@ ab %1$@.", "Also with wind from the %2$@ from %1$@."),
  "seat.last.here": ("zuletzt hier, %@", "last here, %@"),

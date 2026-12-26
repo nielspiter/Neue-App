@@ -106,7 +106,7 @@
 "map.kind.hybrid" = "Aérea com nomes";
 "map.kind.imagery" = "Aérea";
 "map.layers" = "Camadas";
-"map.layer.facilities" = "Instalações";
+"map.layer.seats" = "Postos";
 "map.layer.harvests" = "Abates";
 "map.layer.sightings" = "Avistamentos";
 "map.empty" = "Desenhar a primeira zona de caça";
@@ -439,6 +439,9 @@
 "fit.longest" = "serve durante mais tempo, até às %@";
 "sit.fits.today" = "Serve hoje";
 "sit.best.at" = "A melhor escolha, %@";
+"seat.wind.now" = "Vento agora";
+"seat.wind.at" = "Vento às %@";
+"sitting.lead" = "No posto há";
 "seat.goodWind" = "vento bom";
 "seat.turn.also" = "Também com vento de %2$@ a partir das %1$@.";
 "seat.last.here" = "última vez aqui, %@";

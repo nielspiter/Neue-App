@@ -106,7 +106,7 @@
 "map.kind.hybrid" = "Zdjęcie lotnicze z nazwami";
 "map.kind.imagery" = "Zdjęcie lotnicze";
 "map.layers" = "Warstwy";
-"map.layer.facilities" = "Urządzenia";
+"map.layer.seats" = "Ambony";
 "map.layer.harvests" = "Odstrzały";
 "map.layer.sightings" = "Obserwacje";
 "map.empty" = "Narysuj pierwsze łowisko";
@@ -439,6 +439,9 @@
 "fit.longest" = "pasuje najdłużej, do %@";
 "sit.fits.today" = "Pasuje dziś";
 "sit.best.at" = "Najlepszy wybór, %@";
+"seat.wind.now" = "Wiatr teraz";
+"seat.wind.at" = "Wiatr o %@";
+"sitting.lead" = "Siedzisz już";
 "seat.goodWind" = "dobry wiatr";
 "seat.turn.also" = "Także od %1$@, gdy kierunek wiatru to %2$@.";
 "seat.last.here" = "ostatnio tutaj, %@";

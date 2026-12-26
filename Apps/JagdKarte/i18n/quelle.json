@@ -427,9 +427,9 @@
   "de": "Ebenen",
   "en": "Layers"
  },
- "map.layer.facilities": {
-  "de": "Einrichtungen",
-  "en": "Facilities"
+ "map.layer.seats": {
+  "de": "Sitze",
+  "en": "Stands"
  },
  "map.layer.harvests": {
   "de": "Abschüsse",
@@ -1758,6 +1758,18 @@
  "sit.best.at": {
   "de": "Beste Wahl, %@",
   "en": "Best choice, %@"
+ },
+ "seat.wind.now": {
+  "de": "Wind jetzt",
+  "en": "Wind now"
+ },
+ "seat.wind.at": {
+  "de": "Wind %@",
+  "en": "Wind at %@"
+ },
+ "sitting.lead": {
+  "de": "Du sitzt seit",
+  "en": "You’ve been sitting for"
  },
  "seat.goodWind": {
   "de": "guter Wind",

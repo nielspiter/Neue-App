@@ -1139,6 +1139,8 @@ struct FacilityForm: View {
             f.note = note
             f.lastCheck = checked ? lastCheck : nil
             context.insert(f)
+            // Kirrung, Suhle und Co. sind anfangs ausgeblendet: Wer eine setzt, will sie sehen.
+            if !kind.isSeat { UserDefaults.standard.set(true, forKey: "map.others.on") }
         }
         try? context.save()
         dismiss()

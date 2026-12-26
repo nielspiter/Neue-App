@@ -106,7 +106,7 @@
 "map.kind.hybrid" = "Luftbild mit Namen";
 "map.kind.imagery" = "Luftbild";
 "map.layers" = "Ebenen";
-"map.layer.facilities" = "Einrichtungen";
+"map.layer.seats" = "Sitze";
 "map.layer.harvests" = "Abschüsse";
 "map.layer.sightings" = "Sichtungen";
 "map.empty" = "Erstes Revier zeichnen";
@@ -439,6 +439,9 @@
 "fit.longest" = "passt am längsten, bis %@";
 "sit.fits.today" = "Passt heute";
 "sit.best.at" = "Beste Wahl, %@";
+"seat.wind.now" = "Wind jetzt";
+"seat.wind.at" = "Wind %@";
+"sitting.lead" = "Du sitzt seit";
 "seat.goodWind" = "guter Wind";
 "seat.turn.also" = "Auch bei Wind aus %2$@ ab %1$@.";
 "seat.last.here" = "zuletzt hier, %@";

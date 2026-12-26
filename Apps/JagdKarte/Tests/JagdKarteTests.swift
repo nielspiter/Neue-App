@@ -1201,10 +1201,48 @@ final class JagdKarteTests: XCTestCase {
     /// Neben dem empfohlenen Sitz ist eine Fahne kürzer, zeigt in dieselbe Richtung und schaut immer noch unter dem Zeichen hervor.
     func testQuietPlumeIsShorter() {
         let quiet = PlumeRoom.quiet(CGVector(dx: 60, dy: -80), start: 14)
-        XCTAssertEqual(quiet.dx, 37.2, accuracy: 0.001)
-        XCTAssertEqual(quiet.dy, -49.6, accuracy: 0.001)
+        XCTAssertEqual(quiet.dx, 30, accuracy: 0.001)
+        XCTAssertEqual(quiet.dy, -40, accuracy: 0.001)
         XCTAssertEqual(PlumeRoom.quiet(CGVector(dx: 40, dy: 0), start: 14).dx, 30, accuracy: 0.001)
         XCTAssertEqual(PlumeRoom.quiet(CGVector(dx: 20, dy: 0), start: 14).dx, 20, accuracy: 0.001, "nie länger als die volle")
+    }
+
+    /// Die Fahne der Empfehlung ist in der Übersicht deutlich größer, endet vor fremden Zeichen und ist nah herangezoomt so lang wie in Wirklichkeit.
+    func testLeadingPlumeIsLarger() {
+        let seat = CGPoint(x: 100, y: 100)
+        func length(_ whole: CGFloat, _ others: [(point: CGPoint, radius: CGFloat)] = []) -> CGFloat {
+            PlumeRoom.leading(CGVector(dx: whole, dy: 0), from: seat, start: 28, others: others).dx
+        }
+        XCTAssertEqual(length(80), 136, accuracy: 0.001)
+        XCTAssertEqual(length(120), PlumeRoom.leadLongest, accuracy: 0.001)
+        XCTAssertEqual(length(400), 400, accuracy: 0.001)
+        XCTAssertEqual(length(80, [(point: CGPoint(x: 220, y: 100), radius: 11)]), 105, accuracy: 0.001)
+        XCTAssertEqual(length(80, [(point: CGPoint(x: 170, y: 100), radius: 11)]), 80, accuracy: 0.001, "nie kürzer als die echte")
+        XCTAssertGreaterThan(length(80), 3 * PlumeRoom.quiet(CGVector(dx: 80, dy: 0), start: 14).dx)
+    }
+
+    /// Unpassende Sitze treten nur neben einer Empfehlung zurück, in Zeichen und Schrift; sie behalten Namen und Grund.
+    @MainActor
+    func testUnfitSeatsStepBack() {
+        XCTAssertTrue(FacilityPin.isQuiet(.bad, isChosen: false, hasChoice: true))
+        XCTAssertTrue(FacilityPin.isQuiet(.borderline, isChosen: false, hasChoice: true))
+        XCTAssertFalse(FacilityPin.isQuiet(.good, isChosen: false, hasChoice: true))
+        XCTAssertFalse(FacilityPin.isQuiet(.bad, isChosen: false, hasChoice: false))
+        XCTAssertFalse(FacilityPin.isQuiet(.unknown, isChosen: false, hasChoice: true))
+        let seat = Facility(name: "Bachsitz", kind: .highSeat, at: Coord(lat: 50.5, lon: 9.2), goodWinds: [.w], revierID: nil)
+        let outlook = SeatOutlook(fit: .borderline)
+        let loud = FacilityPin.lines(seat, outlook: outlook, wind: .sw, isChosen: false, large: false)
+        let quiet = FacilityPin.lines(seat, outlook: outlook, wind: .sw, isChosen: false, isQuiet: true, large: false)
+        XCTAssertEqual(quiet.map(\.text), loud.map(\.text))
+        XCTAssertTrue(zip(quiet, loud).allSatisfy { $0.size < $1.size })
+        XCTAssertLessThan(FacilityPin.disc(isChosen: false, isQuiet: true, hasFit: true, large: false), FacilityPin.disc(isChosen: false, isQuiet: false, hasFit: true, large: false))
+    }
+
+    /// „Dein Geruch“ steht neben der Fahne und nie auf der Seite von „guter Wind“.
+    func testScentLabelStaysClear() {
+        XCTAssertEqual(SeatFrame.scentLabel(45, beside: nil), 105, accuracy: 0.001)
+        XCTAssertEqual(SeatFrame.scentLabel(45, beside: 100), 345, accuracy: 0.001)
+        XCTAssertEqual(SeatFrame.scentLabel(45, beside: 345), 105, accuracy: 0.001)
     }
 
     /// Strecke: Marken weichen einander aus, ohne über die Reviergrenze zu ragen.

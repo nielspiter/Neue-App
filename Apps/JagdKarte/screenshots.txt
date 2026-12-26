@@ -33,6 +33,10 @@ light
 35-ansitz-laeuft -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatRunning -jk.dusk system
 36-ansitze -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -shotOpen logSittings -jk.dusk system
 37-ansitz-laeuft-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatRunning -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+39-karte-luftbild -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -map.kind hybrid -jk.dusk system
+40-sitz-luftbild -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatBest -map.kind imagery -jk.dusk system
+41-ebenen -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen layers -jk.dusk system
+42-karte-alles-an -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -map.others.on YES -map.sightings.on YES -jk.dusk system
 30-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 # Fremdsprachen: die engsten Seiten (Auswahl „L-“)
 L-fr-02-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system

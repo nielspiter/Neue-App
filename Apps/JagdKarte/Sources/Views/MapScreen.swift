@@ -50,11 +50,14 @@ struct MapScreen: View {
     @Query(sort: \Sighting.date, order: .reverse) private var sightings: [Sighting]
 
     @AppStorage("map.kind") private var kindRaw = MapKind.standard.rawValue
-    @AppStorage("map.facilities") private var showFacilities = true
+    @AppStorage("map.facilities") private var showSeats = true
+    /// Kirrung, Suhle, Kamera … erst auf Wunsch oder beim Hineinzoomen: Die Karte beantwortet zuerst, wohin man heute geht.
+    @AppStorage("map.others.on") private var showOthers = false
     // Abschüsse nur auf Wunsch oder beim Hineinzoomen.
     @AppStorage("map.harvests.on") private var showHarvests = false
-    /// Eigene Sichtungen als Trittsiegel: Sie zeigen, welches Wild wo steht und ob der Geruch dorthin zieht. Abschaltbar unter „Ebenen“.
-    @AppStorage("map.sightings.on") private var showSightings = true
+    /// Eigene Sichtungen als Trittsiegel: Sie zeigen, welches Wild wo steht und ob der Geruch dorthin zieht. Auf Wunsch unter „Ebenen“
+    /// oder beim Hineinzoomen.
+    @AppStorage("map.sightings.on") private var showSightings = false
     @AppStorage("map.revier") private var revierRaw = ""
 
     @State private var position: MapCameraPosition = .automatic
@@ -65,6 +68,7 @@ struct MapScreen: View {
     @State private var askName = false
     @State private var newName = ""
     @State private var showWind = false
+    @State private var showLayers = false
     /// Gesetzt: nächster Tipp auf die Karte setzt diese Einrichtung an die neue Stelle.
     @State private var moving: Facility?
     @State private var mapCenter: Coord?  // Kartenmitte = Fadenkreuz (der Finger verdeckt die Stelle nicht)
@@ -100,6 +104,12 @@ struct MapScreen: View {
     /// Nah genug für Einzelheiten (etwa 1 km sichtbar).
     private var near: Bool { span < 0.010 }
     private var lineColor: Color { kind == .standard ? AppRecipe.ink : .white }
+    /// Auf Luftbildern immer die Nachtfarben: weiße Schrift mit dunklem Schein ist über Wald und Feld klar zu lesen.
+    private var markScheme: ColorScheme { kind == .standard ? scheme : .dark }
+    private var shownFacilities: [Facility] {
+        guard showSeats || showOthers else { return [] }
+        return facilities.filter { $0.kind.isSeat ? showSeats : showOthers || near }
+    }
     private var openSeat: Facility? { facilities.first { $0.id == focus.seatID } }
 
     /// Beispiel nur, solange wirklich noch nichts eingetragen ist.
@@ -171,6 +181,12 @@ struct MapScreen: View {
         }
         .fullScreenCover(item: $editing) { f in FacilityForm(facility: f, start: nil) }
         .sheet(isPresented: $showWind) { WindPicker().presentationDetents([.large]) }
+        .sheet(isPresented: $showLayers) {
+            LayersSheet(boundary: currentRevier?.boundary ?? [], others: facilities.filter { !$0.kind.isSeat }) { id in
+                showLayers = false
+                focus.seatID = id
+            }
+        }
         .onChange(of: facilities.count, initial: true) { _, _ in
             if ScreenshotSupport.lastHour, hour == nil { hour = timeline.picks.last?.date }
             if ScreenshotSupport.open == "seat", focus.seatID == nil { focus.seatID = facilities.first { $0.name == DemoData.photoSeat }?.id }
@@ -180,6 +196,7 @@ struct MapScreen: View {
                 focus.seatID = f.id
             }
             if ScreenshotSupport.open == "wind" { showWind = true }
+            if ScreenshotSupport.open == "layers" { showLayers = true }
         }
     }
 
@@ -251,7 +268,7 @@ struct MapScreen: View {
                 if showHarvests || near {
                     ForEach(harvests) { h in
                         Annotation(h.displayName, coordinate: h.coord.clCoordinate) {
-                            TrackDot(species: h.species)
+                            TrackDot(species: h.species).environment(\.colorScheme, markScheme)
                         }
                         .annotationTitles(.hidden)
                     }
@@ -261,21 +278,21 @@ struct MapScreen: View {
                         Annotation(s.species.title, coordinate: s.coord.clCoordinate) {
                             SightingTrace(species: s.species, day: s.date)
                                 .offset(x: drawn.traces[s.id]?.x ?? 0, y: drawn.traces[s.id]?.y ?? 0)
+                                .environment(\.colorScheme, markScheme)
                         }
                         .annotationTitles(.hidden)
                     }
                 }
-                if showFacilities {
-                    ForEach(facilities) { f in
-                        Annotation(f.name, coordinate: f.coord.clCoordinate) {
-                            Button { focus.seatID = f.id } label: {
-                                pin(f, day: day, chosen: chosen, marks: drawn)
-                            }
-                            .buttonStyle(.plain)
-                            .allowsHitTesting(!drawing && moving == nil)
+                ForEach(shownFacilities) { f in
+                    Annotation(f.name, coordinate: f.coord.clCoordinate) {
+                        Button { focus.seatID = f.id } label: {
+                            pin(f, day: day, chosen: chosen, marks: drawn)
                         }
-                        .annotationTitles(.hidden)
+                        .buttonStyle(.plain)
+                        .allowsHitTesting(!drawing && moving == nil)
+                        .environment(\.colorScheme, markScheme)
                     }
+                    .annotationTitles(.hidden)
                 }
             }
             .mapStyle(kind.style(relief: !isAiming))
@@ -418,15 +435,17 @@ struct MapScreen: View {
 
     /// Jeder Sitz trägt seine Fahne; nur der, von dem unten die Rede ist, die volle und den Ring. Neben ihm treten die übrigen zurück.
     private func pin(_ f: Facility, day: WindTimeline, chosen: UUID?, marks: Marks) -> FacilityPin {
+        let outlook = day.outlook(good: f.goodWinds)
+        let isQuiet = FacilityPin.isQuiet(outlook.fit, isChosen: f.id == chosen, hasChoice: chosen != nil)
         let plume: ScentPlumeView? = marks.plumes[f.id].map { plumeView(f, $0, isQuiet: chosen != nil && f.id != chosen) }
-        return FacilityPin(facility: f, wind: slot?.direction, outlook: day.outlook(good: f.goodWinds), isChosen: f.id == chosen,
+        return FacilityPin(facility: f, wind: slot?.direction, outlook: outlook, isChosen: f.id == chosen, isQuiet: isQuiet,
                            name: marks.names[f.id], plume: plume, shift: marks.shifts[f.id] ?? .zero)
     }
 
     private func plumeView(_ f: Facility, _ reach: CGVector, isQuiet: Bool) -> ScentPlumeView {
         let color = scentColor(f, slot?.direction), isDrawn = kind == .standard
         // Auf dem Luftbild bleiben alle Fahnen kräftig, sonst gehen sie im Wald unter; nachts treten sie darum auch weniger zurück.
-        let quiet = scheme == .dark ? 0.8 : 0.55
+        let quiet = (scheme == .dark ? 0.8 : 0.55) * (f.fit(slot?.direction) == .good ? 1 : 0.8)
         return ScentPlumeView(reach: reach, color: color, threadColor: isDrawn ? color.opacity(0.85) : .white.opacity(0.9), strength: isQuiet && isDrawn ? quiet : 1)
     }
 
@@ -441,18 +460,20 @@ struct MapScreen: View {
     /// Fahnen und Beschriftungen dort, wo sie nichts verdecken und nicht auf der Grenze stehen. Hat ein Name keinen Platz, bleibt das Zeichen antippbar.
     private func marks(_ proxy: MapProxy, chosen: UUID?, day: WindTimeline) -> Marks {
         guard !drawing, mapSize.width > 0, span < 0.2 else { return Marks() }
-        guard showFacilities else { return Marks(traces: traces(proxy, around: [])) }
+        let facilities = shownFacilities
+        guard !facilities.isEmpty else { return Marks(traces: traces(proxy, around: [])) }
         var result = Marks(), items: [NameLayout.Item] = [], short: [UUID: CGSize] = [:], reaches: [UUID: CGVector] = [:]
         // Der gewählte Sitz zuerst: Sein Name bekommt den besten Platz.
         for f in facilities.filter({ $0.id == chosen }) + facilities.filter({ $0.id != chosen }) {
             guard let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)) else { continue }
             let isSeat = f.kind.isSeat, isChosen = f.id == chosen
             let outlook = day.outlook(good: f.goodWinds)
-            let lines = FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, large: big)
+            let isQuiet = isSeat && FacilityPin.isQuiet(outlook.fit, isChosen: isChosen, hasChoice: chosen != nil)
+            let lines = FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, large: big)
             short[f.id] = FacilityPin.shortSize(lines, large: big)
             if isSeat { reaches[f.id] = plumeReach(f, from: p, proxy) }
             items.append(NameLayout.Item(id: f.id, isSeat: isSeat, point: p,
-                                         radius: FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, hasFit: outlook.fit != .unknown, large: big),
+                                         radius: FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, isQuiet: isQuiet, hasFit: outlook.fit != .unknown, large: big),
                                          size: FacilityPin.size(lines)))
         }
         let points = SpotLayout.nudged(items.map(\.point), radii: items.map(\.radius), fixed: items.firstIndex { $0.id == chosen })
@@ -463,9 +484,11 @@ struct MapScreen: View {
         var flags: [[CGPoint]] = []
         for item in items {
             guard var reach = reaches[item.id] else { continue }
-            if item.id != chosen {
+            let others = items.filter { $0.id != item.id }.map { (point: $0.point, radius: $0.radius) }
+            if item.id == chosen {
+                reach = PlumeRoom.leading(reach, from: item.point, start: item.radius, others: others)
+            } else {
                 if chosen != nil { reach = PlumeRoom.quiet(reach, start: item.radius) }
-                let others = items.filter { $0.id != item.id }.map { (point: $0.point, radius: $0.radius) }
                 reach = PlumeRoom.trimmed(reach, from: item.point, start: item.radius, others: others)
             }
             // Beim Wechsel des Windes wächst die Fahne; die Namen richten sich gleich nach ihrer vollen Länge und springen nicht.
@@ -545,9 +568,10 @@ struct MapScreen: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .background(alignment: .top) {
             // Deckt bis unter die letzte Zeile, dann schnell aus, damit die Grenze oben klar bleibt.
-            LinearGradient(stops: [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0.94), location: 0.86),
-                                   .init(color: AppRecipe.page.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
-                .frame(height: headBottom / 0.86)
+            let drawn: [Gradient.Stop] = [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0.94), location: 0.86),
+                                          .init(color: AppRecipe.page.opacity(0), location: 1)]
+            LinearGradient(stops: kind == .standard ? drawn : EdgeFade.photoHead, startPoint: .top, endPoint: .bottom)
+                .frame(height: headBottom / (kind == .standard ? 0.86 : EdgeFade.photoText))
                 .ignoresSafeArea(edges: .top)
                 .allowsHitTesting(false)
         }
@@ -562,7 +586,7 @@ struct MapScreen: View {
     private var tools: some View {
         let layout = big ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
         return layout {
-            layersMenu
+            layersButton
             if !big { JKLine().frame(width: 28) }
             Button(action: locate) { toolIcon("location") }
                 .buttonStyle(.plain)
@@ -634,26 +658,10 @@ struct MapScreen: View {
         }
     }
 
-    private var layersMenu: some View {
-        Menu {
-            Picker(T("map.kind"), selection: $kindRaw) {
-                ForEach(MapKind.allCases) { Text($0.title).tag($0.rawValue) }
-            }
-            Toggle(T("map.layer.facilities"), isOn: $showFacilities)
-            Toggle(T("map.layer.harvests"), isOn: $showHarvests)
-            Toggle(T("map.layer.sightings"), isOn: $showSightings)
-            if big {
-                let others = facilities.filter { !$0.kind.isSeat }
-                if !others.isEmpty {
-                    Section(T("map.others")) {
-                        ForEach(others) { f in Button(f.name) { focus.seatID = f.id } }
-                    }
-                }
-            }
-        } label: {
-            toolIcon("square.3.layers.3d")
-        }
-        .accessibilityLabel(T("map.layers"))
+    private var layersButton: some View {
+        Button { Haptics.tap(); showLayers = true } label: { toolIcon("square.3.layers.3d") }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("map.layers"))
     }
 
     /// Eine Zeile: „2 Sitze passen · Wind SW 3 Bft“. Tippen öffnet die Windwahl. Darunter nur, was vom Üblichen abweicht.
@@ -748,7 +756,7 @@ struct MapScreen: View {
         .overlay(alignment: .bottom) {
             // Dieselbe Grundlinie wie Apples Zeichen links.
             // Bei sehr großer Schrift steht Apples Angabe höher, die Quelle des Winds darunter statt mitten darin.
-            if !isAiming { credits.padding(.horizontal, 16).padding(.bottom, mapBottom + (big ? -18 : 8)) }
+            if !isAiming { credits.environment(\.colorScheme, markScheme).padding(.horizontal, 16).padding(.bottom, mapBottom + (big ? -18 : 8)) }
         }
         .ignoresSafeArea(edges: .bottom)
     }

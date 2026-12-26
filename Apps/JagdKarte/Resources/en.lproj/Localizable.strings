@@ -106,7 +106,7 @@
 "map.kind.hybrid" = "Aerial with names";
 "map.kind.imagery" = "Aerial";
 "map.layers" = "Layers";
-"map.layer.facilities" = "Facilities";
+"map.layer.seats" = "Stands";
 "map.layer.harvests" = "Harvests";
 "map.layer.sightings" = "Sightings";
 "map.empty" = "Draw your first hunting ground";
@@ -439,6 +439,9 @@
 "fit.longest" = "good the longest, until %@";
 "sit.fits.today" = "Good today";
 "sit.best.at" = "Best choice, %@";
+"seat.wind.now" = "Wind now";
+"seat.wind.at" = "Wind at %@";
+"sitting.lead" = "You’ve been sitting for";
 "seat.goodWind" = "good wind";
 "seat.turn.also" = "Also with wind from the %2$@ from %1$@.";
 "seat.last.here" = "last here, %@";

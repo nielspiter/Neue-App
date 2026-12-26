@@ -43,24 +43,26 @@ enum WindArt {
     }
 
     /// Sitz in kleinen Bildern: das Urteil als Zeichen im Kreis (Haken, Halbkreis, Kreuz), damit nie nur die Farbe spricht. Ohne Urteil der Hochsitz.
-    static func seat(_ ctx: GraphicsContext, at c: CGPoint, radius r: CGFloat, fit: WindFit) {
+    /// `isQuiet`: nur Umriss und Zeichen in der Farbe statt der vollen Scheibe, für Sitze, die neben der Empfehlung nicht passen.
+    static func seat(_ ctx: GraphicsContext, at c: CGPoint, radius r: CGFloat, fit: WindFit, isQuiet: Bool = false) {
         func disc(_ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)) }
-        let color = fit == .unknown ? AppRecipe.ink : AppRecipe.flagColor(fit)
+        let color = fit == .unknown ? AppRecipe.ink : AppRecipe.flagColor(fit), sign = isQuiet ? color : AppRecipe.page
         ctx.fill(disc(r + max(1.2, r * 0.18)), with: .color(AppRecipe.page))
-        ctx.fill(disc(r), with: .color(color))
+        if isQuiet { ctx.stroke(disc(r - 0.8), with: .color(color), lineWidth: 1.6) } else { ctx.fill(disc(r), with: .color(color)) }
         func line(_ points: [CGPoint]) -> Path { Path { $0.addLines(points.map { CGPoint(x: c.x + $0.x * r, y: c.y + $0.y * r) }) } }
         let pen = StrokeStyle(lineWidth: max(1.4, r * 0.24), lineCap: .round, lineJoin: .round)
         switch fit {
         case .good:
-            ctx.stroke(line([CGPoint(x: -0.42, y: 0.04), CGPoint(x: -0.12, y: 0.36), CGPoint(x: 0.44, y: -0.3)]), with: .color(AppRecipe.page), style: pen)
+            ctx.stroke(line([CGPoint(x: -0.42, y: 0.04), CGPoint(x: -0.12, y: 0.36), CGPoint(x: 0.44, y: -0.3)]), with: .color(sign), style: pen)
         case .borderline:
             var half = Path()
-            half.addArc(center: c, radius: r * 0.76, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
+            // Immer rechts die Farbe, links der Grund, wie das Zeichen neben „knapp“.
+            half.addArc(center: c, radius: r * (isQuiet ? 0.56 : 0.76), startAngle: .degrees(isQuiet ? -90 : 90), endAngle: .degrees(isQuiet ? 90 : 270), clockwise: false)
             half.closeSubpath()
-            ctx.fill(half, with: .color(AppRecipe.page))
+            ctx.fill(half, with: .color(sign))
         case .bad:
-            ctx.stroke(line([CGPoint(x: -0.34, y: -0.34), CGPoint(x: 0.34, y: 0.34)]), with: .color(AppRecipe.page), style: pen)
-            ctx.stroke(line([CGPoint(x: 0.34, y: -0.34), CGPoint(x: -0.34, y: 0.34)]), with: .color(AppRecipe.page), style: pen)
+            ctx.stroke(line([CGPoint(x: -0.34, y: -0.34), CGPoint(x: 0.34, y: 0.34)]), with: .color(sign), style: pen)
+            ctx.stroke(line([CGPoint(x: 0.34, y: -0.34), CGPoint(x: -0.34, y: 0.34)]), with: .color(sign), style: pen)
         case .unknown:
             let side = r * 1.35
             let glyph = SeatGlyph().path(in: CGRect(x: c.x - side / 2, y: c.y - side / 2, width: side, height: side))
@@ -192,15 +194,16 @@ enum MapTone {
     static let night = Color(red: 0.16, green: 0.28, blue: 0.17).opacity(0.32)
 
     /// Derselbe Ton auf einem fertigen Kartenbild. Am Tag derselbe Schleier; er nimmt auch fremde Ortsnamen zurück.
-    /// Nachts wird nur der Farbton getauscht und Helles etwas gehoben, damit die Namen lesbar bleiben.
+    /// Nachts wird der Farbton getauscht und das Bild abgedunkelt: Es füllt die Seite ohne Schleier und wäre sonst heller als die laufende Karte.
+    /// Malnehmen statt Überdecken: Wald, Feld und Wege behalten ihren Abstand zueinander.
     static func paint(_ context: CGContext, _ area: CGRect, dark: Bool) {
         context.saveGState()
         if dark {
             context.setBlendMode(.color)
-            context.setFillColor(UIColor(red: 0.15, green: 0.24, blue: 0.16, alpha: 0.6).cgColor)
+            context.setFillColor(UIColor(red: 0.15, green: 0.24, blue: 0.16, alpha: 0.5).cgColor)
             context.fill(area)
-            context.setBlendMode(.colorDodge)
-            context.setFillColor(UIColor(white: 0.18, alpha: 1).cgColor)
+            context.setBlendMode(.multiply)
+            context.setFillColor(UIColor(white: 0.74, alpha: 1).cgColor)
             context.fill(area)
         } else {
             context.setFillColor(UIColor(red: 0.97, green: 0.98, blue: 0.94, alpha: 0.50).cgColor)
@@ -533,7 +536,8 @@ enum SampleGround {
 
 /// Windrose um einen Sitz: Kranz, gute Richtungen als grüner Bogen, schwarzes Dreieck auf der Seite, von der der Wind kommt, weißes für später.
 struct WindRing: View {
-    enum Labels { case none, four, all }
+    /// `main`: die vier Hauptrichtungen, dazu nur die guten und die, von denen der Wind kommt.
+    enum Labels { case none, main, all }
 
     let good: [WindDir]
     let wind: WindDir?
@@ -544,8 +548,10 @@ struct WindRing: View {
     var labelSize: CGFloat = 14
     /// Aus dieser Richtung kommt der Wind später; `nil` = er dreht nicht.
     var later: WindDir?
-    /// Uhrzeit unter dem Buchstaben, von dem der Wind jetzt und später kommt.
+    /// „Wind jetzt“, „Wind 16 Uhr“ unter dem Buchstaben, von dem der Wind jetzt und später kommt.
     var notes: [WindDir: String] = [:]
+    /// Von der Mitte bis zum Bildrand: So weit dürfen die Worte reichen.
+    var reach: CGFloat = 0
 
     private var room: CGFloat { labels == .none ? width / 2 + 4 : labelSize + (notes.isEmpty ? 24 : 40) }
 
@@ -562,39 +568,45 @@ struct WindRing: View {
                     ctx.stroke(arc, with: .color(AppRecipe.flagGood), lineWidth: width)
                 }
                 guard labels != .none else { return }
-                for d in labels == .all ? WindDir.allCases : [.n, .e, .s, .w] {
+                for d in shown {
                     let isGood = good.contains(d)
                     let p = WindArt.place(CGPoint(x: 1, y: 0), from: c, length: radius + width / 2 + labelSize * 0.95 + 2, bearing: d.degrees)
                     let text = Text(d.title).font(.system(size: labelSize, weight: isGood ? .bold : .regular))
                     let letter = text.foregroundColor(isGood ? AppRecipe.good : AppRecipe.muted)
-                    if let note = notes[d], d == .w || d == .e {
-                        // Links und rechts neben dem Kranz bündig nach außen: Mittig liefe die Uhrzeit in den Ring.
-                        let side: CGFloat = d == .w ? -1 : 1
-                        let anchor: UnitPoint = d == .w ? .trailing : .leading
-                        let x = c.x + side * (radius + width / 2 + 7)
-                        ctx.draw(letter, at: CGPoint(x: x, y: p.y), anchor: anchor)
-                        func time(_ size: CGFloat) -> GraphicsContext.ResolvedText {
-                            ctx.resolve(Text(note).font(.system(size: size, weight: d == wind ? .semibold : .medium)).foregroundColor(AppRecipe.ink))
-                        }
-                        // Reicht der Platz bis zum Bildrand nicht, wird die Uhrzeit kleiner, nie abgeschnitten („16 Uhr“ läse sich als „6 Uhr“).
-                        let room = max(d == .w ? x : size.width - x, 1), wide = time(labelSize - 1).measure(in: CGSize(width: 1000, height: 1000)).width
-                        ctx.draw(time((labelSize - 1) * min(1, room / max(wide, 1) * 0.98)), at: CGPoint(x: x, y: p.y + labelSize * 1.2), anchor: anchor)
-                        continue
-                    }
-                    ctx.draw(letter, at: p)
-                    if let note = notes[d] {
-                        // Oben über, sonst unter dem Buchstaben, damit nichts auf dem Kranz steht.
-                        let up: CGFloat = [.n, .ne, .nw].contains(d) ? -1 : 1
-                        let time = Text(note).font(.system(size: labelSize - 1, weight: d == wind ? .semibold : .medium)).foregroundColor(AppRecipe.ink)
-                        ctx.draw(time, at: CGPoint(x: p.x, y: p.y + up * labelSize * 1.2))
-                    }
+                    if let note = notes[d] { draw(note, d, letter, at: p, c, ctx, size) } else { ctx.draw(letter, at: p) }
                 }
             }
             if let later, later != wind { WindPointer(wind: later, radius: radius, size: max(13, width * 3), isLater: true) }
             if let wind { WindPointer(wind: wind, radius: radius, size: max(13, width * 3)) }
         }
-        .frame(width: 2 * (radius + room), height: 2 * (radius + room))
+        .frame(width: 2 * max(radius + room, reach), height: 2 * (radius + room))
         .accessibilityHidden(true)
+    }
+
+    private var shown: [WindDir] {
+        labels == .all ? WindDir.allCases : WindDir.allCases.filter { [.n, .e, .s, .w].contains($0) || good.contains($0) || notes[$0] != nil }
+    }
+
+    /// Links und rechts neben dem Kranz bündig nach außen und in zwei Zeilen, an den Schrägen bündig nach außen, sonst mittig. So läuft nichts in den Ring.
+    private func draw(_ note: String, _ d: WindDir, _ letter: Text, at p: CGPoint, _ c: CGPoint, _ ctx: GraphicsContext, _ size: CGSize) {
+        let isBeside = d == .w || d == .e
+        let side: CGFloat = [.w, .nw, .sw].contains(d) ? -1 : [.e, .ne, .se].contains(d) ? 1 : 0
+        let anchor: UnitPoint = side < 0 ? .trailing : side > 0 ? .leading : .center
+        let x = isBeside ? c.x + side * (radius + width / 2 + 7) : p.x - side * 5
+        if isBeside { ctx.draw(letter, at: CGPoint(x: x, y: p.y), anchor: anchor) } else { ctx.draw(letter, at: p) }
+        // Oben über, sonst unter dem Buchstaben, damit nichts auf dem Kranz steht.
+        let up: CGFloat = [.n, .ne, .nw].contains(d) ? -1 : 1
+        let lines = isBeside ? note.split(separator: " ", maxSplits: 1).map(String.init) : [note]
+        // Reicht der Platz bis zum Bildrand nicht, wird die Schrift kleiner, nie abgeschnitten („16 Uhr“ läse sich als „6 Uhr“).
+        let free = max(side < 0 ? x : side > 0 ? size.width - x : size.width, 1)
+        for (i, line) in lines.enumerated() {
+            func words(_ size: CGFloat) -> GraphicsContext.ResolvedText {
+                ctx.resolve(Text(line).font(.system(size: size, weight: d == wind ? .semibold : .medium)).foregroundColor(AppRecipe.ink))
+            }
+            let wide = words(labelSize - 1).measure(in: CGSize(width: 1000, height: 1000)).width
+            let y = p.y + up * labelSize * 1.2 + CGFloat(i) * labelSize * 1.12
+            ctx.draw(words((labelSize - 1) * min(1, free / max(wide, 1) * 0.98)), at: CGPoint(x: x, y: y), anchor: anchor)
+        }
     }
 }
 

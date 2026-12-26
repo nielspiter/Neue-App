@@ -13,7 +13,7 @@ enum ScreenshotSupport {
     }
     /// `-seedDemo YES` legt das Beispiel-Revier an und ersetzt dabei alte Beispieldaten.
     static var seedDemo: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
-    /// `-shotOpen menu|harvest|harvestFilled|sighting|facility|facilityFilled|seat|seatBest|seatRunning|draw|wind|about|data|editHarvest|logSightings|logSittings`
+    /// `-shotOpen layers|menu|harvest|harvestFilled|sighting|facility|facilityFilled|seat|seatBest|seatRunning|draw|wind|about|data|editHarvest|logSightings|logSittings`
     static var open: String? { UserDefaults.standard.string(forKey: "shotOpen") }
     /// `-shotHour last`: letzte volle Stunde vor dem Lichtende gewählt.
     static var lastHour: Bool { UserDefaults.standard.string(forKey: "shotHour") == "last" }
@@ -268,7 +268,8 @@ struct MapCredit: View {
 }
 
 /// Zeichen einer Einrichtung auf der Karte. Jeder Sitz trägt seine Geruchsfahne in der Farbe seines Urteils und seinen Namen; der empfohlene
-/// dazu Hochsitz, Haken und schwarzen Ring. Unter jedem anderen Sitz steht eine Zeile, warum er jetzt passt oder nicht. Andere Einrichtungen (Kirrung, Suhle …) sind eine kleine helle Scheibe mit ihrem Zeichen und Namen.
+/// dazu Hochsitz, Haken und schwarzen Ring. Unter jedem anderen Sitz steht eine Zeile, warum er jetzt passt oder nicht; passt er nicht, sind Zeichen und
+/// Schrift kleiner und blasser. Andere Einrichtungen (Kirrung, Suhle …) sind eine kleine helle Scheibe mit ihrem Zeichen und Namen, erst auf Wunsch.
 /// Die Tippfläche ist größer als das Zeichen (Handschuhe).
 struct FacilityPin: View {
     let facility: Facility
@@ -277,6 +278,8 @@ struct FacilityPin: View {
     let outlook: SeatOutlook
     /// Der Sitz, von dem unten die Rede ist.
     var isChosen = false
+    /// Passt nicht, während ein anderer empfohlen wird: tritt zurück.
+    var isQuiet = false
     /// Lage der Beschriftung unter dem Zeichen, `nil` = kein Platz.
     var name: NameLayout.Spot?
     /// Geruchsfahne in Bildpunkten, `nil` = keine.
@@ -286,17 +289,21 @@ struct FacilityPin: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Halber Durchmesser der Scheibe ohne Ring und Rand.
-    static func disc(isChosen: Bool, hasFit: Bool, large: Bool) -> CGFloat {
+    static func disc(isChosen: Bool, isQuiet: Bool, hasFit: Bool, large: Bool) -> CGFloat {
         if isChosen { return large ? 28 : 22 }
+        if isQuiet { return large ? 13 : 9 }
         // Ohne Wind gibt es kein Urteil: Dann steht der Hochsitz da und braucht mehr Platz.
         return large ? 17 : hasFit ? 12 : 17
     }
 
     /// Halber Durchmesser mit Ring oder Rand.
-    static func radius(isSeat: Bool, isChosen: Bool, hasFit: Bool, large: Bool) -> CGFloat {
+    static func radius(isSeat: Bool, isChosen: Bool, isQuiet: Bool, hasFit: Bool, large: Bool) -> CGFloat {
         guard isSeat else { return large ? 16 : 11 }
-        return disc(isChosen: isChosen, hasFit: hasFit, large: large) + (isChosen ? 6 : 2)
+        return disc(isChosen: isChosen, isQuiet: isQuiet, hasFit: hasFit, large: large) + (isChosen ? 6 : 2)
     }
+
+    /// Knappe und unpassende Sitze treten zurück, aber nur neben einer Empfehlung. Passt keiner, bleiben alle gleich.
+    static func isQuiet(_ fit: WindFit, isChosen: Bool, hasChoice: Bool) -> Bool { hasChoice && !isChosen && (fit == .borderline || fit == .bad) }
 
     /// Eine Zeile der Beschriftung.
     struct Line: Equatable {
@@ -310,13 +317,13 @@ struct FacilityPin: View {
 
     /// Name, darunter eine Zeile in derselben Richtung wie das Zeichen: „Passt bis 16 Uhr“, „Passt ab 16 Uhr“, „Braucht N/NO“.
     /// Beim gewählten Sitz steht alles Weitere im Blatt.
-    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, large: Bool) -> [Line] {
+    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, isQuiet: Bool = false, large: Bool) -> [Line] {
         // Bei sehr großer Schrift nur die Namen: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
         // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas kleiner als die Sitze, aber ebenso dunkel.
         guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : 12.5)] }
-        var result = [Line(text: f.name, size: large ? 22 : isChosen ? 17 : 14)]
+        var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : isChosen ? 19 : isQuiet ? 13 : 14, isNote: isQuiet)]
         if !isChosen, !large, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
-            result.append(Line(text: note, size: 13, isNote: true))
+            result.append(Line(text: note, size: isQuiet ? 12 : 13, isNote: true))
         }
         return result
     }
@@ -324,7 +331,7 @@ struct FacilityPin: View {
     /// Wo die ganze Beschriftung keinen Platz hat: nur der Name, bei sehr großer Schrift der Name kleiner.
     private static let smallName: CGFloat = 18
     static func shortened(_ lines: [Line], large: Bool) -> [Line] {
-        lines.prefix(1).map { large ? Line(text: $0.text, size: min($0.size, smallName)) : $0 }
+        lines.prefix(1).map { large ? Line(text: $0.text, size: min($0.size, smallName), isNote: $0.isNote) : $0 }
     }
     static func shortSize(_ lines: [Line], large: Bool) -> CGSize { size(shortened(lines, large: large)) }
 
@@ -336,7 +343,7 @@ struct FacilityPin: View {
     var body: some View {
         let isSeat = facility.kind.isSeat, large = typeSize.isAccessibilitySize
         let fit = isSeat ? outlook.fit : .unknown
-        let disc = Self.disc(isChosen: isChosen, hasFit: fit != .unknown, large: large)
+        let disc = Self.disc(isChosen: isChosen, isQuiet: isQuiet, hasFit: fit != .unknown, large: large)
         let touch: CGFloat = isChosen ? (large ? 70 : 56) : 52
         Group {
             if !isSeat {
@@ -349,7 +356,7 @@ struct FacilityPin: View {
             } else if isChosen || fit == .unknown {
                 SeatPin(fit: fit, radius: disc, markLeads: SeatPin.markLeads(wind), isChosen: isChosen)
             } else {
-                Canvas { ctx, size in WindArt.seat(ctx, at: CGPoint(x: size.width / 2, y: size.height / 2), radius: disc, fit: fit) }
+                Canvas { ctx, size in WindArt.seat(ctx, at: CGPoint(x: size.width / 2, y: size.height / 2), radius: disc, fit: fit, isQuiet: isQuiet) }
                     .frame(width: 2 * disc + 8, height: 2 * disc + 8)
             }
         }
@@ -363,7 +370,7 @@ struct FacilityPin: View {
     }
 
     private func caption(_ spot: NameLayout.Spot, _ large: Bool) -> some View {
-        let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, large: large)
+        let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, isQuiet: isQuiet, large: large)
         let lines = spot.isShort ? Self.shortened(all, large: large) : all
         return VStack(spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { item in
@@ -449,7 +456,10 @@ enum PlumeRoom {
     /// Kürzer wird keine Fahne: So weit schaut sie über den Rand ihres Zeichens hinaus.
     static let least: CGFloat = 16
     /// So lang ist eine Fahne neben dem empfohlenen Sitz, gemessen an ihrer vollen Länge.
-    static let quietShare: CGFloat = 0.62
+    static let quietShare: CGFloat = 0.5
+    /// So viel länger ist die Fahne des empfohlenen Sitzes in der Übersicht, höchstens bis `leadLongest` Punkte. Nah herangezoomt hat sie ihre echte Länge.
+    static let leadShare: CGFloat = 1.7
+    static let leadLongest: CGFloat = 150
 
     /// Fahne eines Sitzes neben dem empfohlenen: kürzer, Richtung bleibt. Die volle Länge zeigt seine Seite.
     static func quiet(_ reach: CGVector, start: CGFloat) -> CGVector {
@@ -457,6 +467,15 @@ enum PlumeRoom {
         guard whole > 0.1 else { return reach }
         let share = max(whole * quietShare, min(whole, start + least)) / whole
         return CGVector(dx: reach.dx * share, dy: reach.dy * share)
+    }
+
+    /// Fahne des empfohlenen Sitzes: in der Übersicht deutlich größer, aber nie über ein anderes Zeichen hinweg verlängert. Nie kürzer als die echte.
+    static func leading(_ reach: CGVector, from seat: CGPoint, start: CGFloat, others: [(point: CGPoint, radius: CGFloat)]) -> CGVector {
+        let whole = hypot(reach.dx, reach.dy)
+        guard whole > 0.1, whole < leadLongest else { return reach }
+        let share = min(whole * leadShare, leadLongest) / whole
+        let longer = trimmed(CGVector(dx: reach.dx * share, dy: reach.dy * share), from: seat, start: start, others: others)
+        return hypot(longer.dx, longer.dy) > whole ? longer : reach
     }
 
     /// Die Fahne eines Sitzes, gekürzt vor dem ersten Zeichen, das sie sonst verdecken würde. Richtung und Farbe bleiben.
@@ -655,6 +674,14 @@ enum NameLayout {
 /// Weicher Rand links und rechts auf der laufenden Karte: Dort schneidet Apple Orts- und Flussnamen ab. Nach unten läuft er vor Apples Angabe aus.
 /// Nicht auf der Sitzseite: Dort sah er wie ein Rahmen aus.
 struct EdgeFade: View {
+    /// Weicher Auslauf unter dem Kopf auf Luftbildern: Dort sähe die harte Kante der hellen Karte wie ein aufgeklebter Balken aus.
+    /// Bis `photoText` der Höhe steht Schrift darauf.
+    static let photoText: CGFloat = 0.74
+    static let photoHead: [Gradient.Stop] = [
+        .init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0.93), location: 0.66), .init(color: AppRecipe.page.opacity(0.76), location: 0.76),
+        .init(color: AppRecipe.page.opacity(0.42), location: 0.86), .init(color: AppRecipe.page.opacity(0.14), location: 0.94), .init(color: AppRecipe.page.opacity(0), location: 1)
+    ]
+
     var body: some View {
         HStack(spacing: 0) {
             LinearGradient(colors: [AppRecipe.page, AppRecipe.page.opacity(0)], startPoint: .leading, endPoint: .trailing).frame(width: 24)

@@ -20,6 +20,7 @@ struct SeatScreen: View {
     @Environment(WindStore.self) private var wind
     @Environment(SittingLog.self) private var sittings
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var scheme
     @Query(sort: \Revier.created) private var reviere: [Revier]
     @Query(sort: \Facility.name) private var facilities: [Facility]
     @Query(sort: \Harvest.date, order: .reverse) private var harvests: [Harvest]
@@ -34,6 +35,8 @@ struct SeatScreen: View {
 
     private var kind: MapKind { MapKind(rawValue: kindRaw) ?? .standard }
     private var lineColor: Color { kind == .standard ? AppRecipe.ink : .white }
+    /// Auf Luftbildern die Nachtfarben: weiße Schrift mit dunklem Schein.
+    private var markScheme: ColorScheme { kind == .standard ? scheme : .dark }
     private var big: Bool { typeSize.isAccessibilitySize }
     private var isSeat: Bool { seat.kind.isSeat }
     private var day: WindTimeline { timeline.starting(at: hour) }
@@ -136,14 +139,19 @@ struct SeatScreen: View {
                     WindArt.plume(ctx, at: frame.mid, length: length, bearing: slot.direction.scentDegrees, color: color, lineWidth: 1.6)
                 }
             }
-            marks(frame, map).position(frame.mid)
-            if isRunningHere { times(frame, map, reach(frame, fade)) }
+            .environment(\.colorScheme, markScheme)
+            Group {
+                marks(frame, map).position(frame.mid)
+                if isRunningHere { times(frame, map, reach(frame, fade)) }
+            }
+            .environment(\.colorScheme, markScheme)
         }
         .frame(width: frame.size.width, height: frame.size.height)
         .overlay(alignment: .top) {
-            LinearGradient(stops: [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0.92), location: 0.72),
-                                   .init(color: AppRecipe.page.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
-                .frame(height: fade)
+            let drawn: [Gradient.Stop] = [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0.92), location: 0.72),
+                                          .init(color: AppRecipe.page.opacity(0), location: 1)]
+            LinearGradient(stops: kind == .standard ? drawn : EdgeFade.photoHead, startPoint: .top, endPoint: .bottom)
+                .frame(height: kind == .standard ? fade : fade + 28)
         }
         .clipped()
         .accessibilityElement(children: .ignore)
@@ -205,6 +213,7 @@ struct SeatScreen: View {
         // Eine Zeile auch bei sehr großer Schrift, sonst läge sie über der Windrose.
         .dynamicTypeSize(...DynamicTypeSize.large)
         .modifier(Halo())
+        .environment(\.colorScheme, markScheme)
     }
 
     @ViewBuilder private var weatherCredit: some View {
@@ -226,13 +235,23 @@ struct SeatScreen: View {
                 }
                 if !isRunningHere {
                     letterGround(frame.ring)
-                    WindRing(good: seat.goodWinds, wind: slot?.direction, radius: frame.ring, labelSize: big ? 20 : 15, later: turn?.direction, notes: notes)
+                    WindRing(good: seat.goodWinds, wind: slot?.direction, radius: frame.ring, labels: .main, labelSize: big ? 20 : 15, later: turn?.direction,
+                             notes: ringNotes, reach: frame.size.width / 2 - 8)
                         .modifier(Halo())
                 }
                 if !big, !isRunningHere, let bearing = goodWindBearing(frame.ring) {
                     let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: frame.ring * 0.63, bearing: bearing)
                     Text(T("seat.goodWind")).font(.system(size: 15, weight: .semibold)).foregroundStyle(AppRecipe.good)
                         .multilineTextAlignment(.center).lineLimit(2).frame(width: 62).modifier(Halo())
+                        .offset(x: p.x, y: p.y)
+                }
+                if !big, !isRunningHere, frame.ring >= 96, let slot {
+                    let bearing = SeatFrame.scentLabel(slot.direction.scentDegrees, beside: goodWindBearing(frame.ring))
+                    let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: frame.ring * 0.6, bearing: bearing)
+                    // In der Farbe der Fahne, neben der es steht.
+                    Text(T("welcome.scent")).font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(outlook.fit == .unknown ? AppRecipe.ink : AppRecipe.color(outlook.fit))
+                        .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8).frame(width: 62).modifier(Halo())
                         .offset(x: p.x, y: p.y)
                 }
                 // Das Urteil steht groß im Blatt; am Zeichen genügt die Farbe. Ohne Urteil in Worten bliebe der Haken dran.
@@ -265,7 +284,15 @@ struct SeatScreen: View {
         return SeatFrame.labelInArc(good: seat.goodWinds, wind: slot?.direction, later: turn?.direction)
     }
 
-    /// „jetzt“ und „16 Uhr“ an den beiden Zeigern. Dreht der Wind nicht, gibt es nur einen und nichts zu erklären.
+    /// „Wind jetzt“ und „Wind 16 Uhr“ an den Zeigern der Rose.
+    private var ringNotes: [WindDir: String] {
+        guard let slot else { return [:] }
+        var result = [slot.direction: slot.isNow ? T("seat.wind.now") : T("seat.wind.at", SeatText.hour(slot.date))]
+        if let turn { result[turn.direction] = T("seat.wind.at", SeatText.hour(turn.date)) }
+        return result
+    }
+
+    /// „jetzt“ und „16 Uhr“ an den beiden Fahnen des laufenden Ansitzes. Dreht der Wind nicht, gibt es nur eine und nichts zu erklären.
     private var notes: [WindDir: String] {
         guard let slot, let turn else { return [:] }
         return [slot.direction: slot.isNow ? T("sit.now") : SeatText.hour(slot.date), turn.direction: SeatText.hour(turn.date)]
@@ -579,6 +606,14 @@ struct SeatFrame: Equatable {
         let side: CGFloat = turn > 0 ? -1 : 1
         let beside = length * 0.26 + across + 8
         return WindArt.place(CGPoint(x: 0.7, y: side * beside / max(length, 1)), from: .zero, length: length, bearing: bearing)
+    }
+
+    /// Wo „Dein Geruch“ in der Rose steht: neben der Fahne, auf der Seite, die weiter von „guter Wind“ weg ist.
+    static func scentLabel(_ scent: Double, beside good: Double?) -> Double {
+        let sides = [scent + 60, scent - 60].map { ($0 + 360).truncatingRemainder(dividingBy: 360) }
+        guard let good else { return sides[0] }
+        func distance(_ a: Double) -> Double { abs((a - good + 540).truncatingRemainder(dividingBy: 360) - 180) }
+        return distance(sides[1]) > distance(sides[0]) + 1 ? sides[1] : sides[0]
     }
 
     /// Richtung, in der „guter Wind“ innen am grünen Bogen steht: möglichst in der Mitte des längsten zusammenhängenden Bogens, aber weder auf einem

@@ -106,7 +106,7 @@
 "map.kind.hybrid" = "Aerea con nomi";
 "map.kind.imagery" = "Aerea";
 "map.layers" = "Livelli";
-"map.layer.facilities" = "Strutture";
+"map.layer.seats" = "Postazioni";
 "map.layer.harvests" = "Abbattimenti";
 "map.layer.sightings" = "Avvistamenti";
 "map.empty" = "Disegna la tua prima riserva";
@@ -439,6 +439,9 @@
 "fit.longest" = "va bene più a lungo, fino alle %@";
 "sit.fits.today" = "Va bene oggi";
 "sit.best.at" = "La scelta migliore, %@";
+"seat.wind.now" = "Vento ora";
+"seat.wind.at" = "Vento alle %@";
+"sitting.lead" = "In postazione da";
 "seat.goodWind" = "vento buono";
 "seat.turn.also" = "Anche con vento da %2$@ dalle %1$@.";
 "seat.last.here" = "ultima volta qui, %@";
