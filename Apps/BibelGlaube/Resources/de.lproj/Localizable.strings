@@ -336,8 +336,8 @@
 "me.allBooks" = "Alle 66 Bücher";
 "shelf.begun" = "%1$d von %2$d Büchern begonnen";
 "me.of" = "%1$d von %2$d";
-"plans.daysRead" = "%1$d von %2$d Tagen gelesen";
 "common.tomorrow" = "Morgen";
+"today.parts" = "Tag %1$d von %2$d, %3$d von %4$d Kapiteln gelesen";
 "plus.exampleThese" = "Zum Beispiel diese drei";
 "plus.unlimited" = "Dazu Notizen und Gebete ohne Grenze.";
 "plus.perYear" = "pro Jahr";
@@ -416,4 +416,3 @@
 "book.3JN" = "3. Johannes";
 "book.JUD" = "Judas";
 "book.REV" = "Offenbarung";
-"today.parts" = "Tag %1$d von %2$d, %3$d von %4$d Kapiteln gelesen";

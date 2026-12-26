@@ -40,7 +40,8 @@ struct LeafStrip: View {
                 context.fill(Path(part), with: .color(Palette.gold))
             }
         } else {
-            for i in 0..<count {
+            // Das Blatt, in dem das Bändchen steckt, bleibt weg: Sonst schaut links und rechts davon ein grauer Rest hervor.
+            for i in 0..<count where i != current {
                 let rect = CGRect(x: CGFloat(i) * pitch, y: top, width: leaf, height: height)
                 let color = filled.contains(i) ? Palette.gold : Palette.track
                 context.fill(Path(roundedRect: rect, cornerRadius: min(1.5, leaf / 3)), with: .color(color))
@@ -50,7 +51,11 @@ struct LeafStrip: View {
             let rect = CGRect(x: CGFloat(i) * pitch + leaf / 2 - 1.5, y: 0, width: 3, height: 8)
             context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(MarkColor.tab(color)))
         }
-        if let current, current >= 0, current < count {
+        if let current, current >= 0, current < count, gap > 0, leaf > 12 {
+            // Wenige breite Blätter: Das ganze Blatt ist blau, ein schmales Bändchen ließe eine Lücke.
+            let rect = CGRect(x: CGFloat(current) * pitch, y: top, width: leaf, height: height)
+            context.fill(Path(roundedRect: rect, cornerRadius: 1.5), with: .color(Palette.accent))
+        } else if let current, current >= 0, current < count {
             let middle = CGFloat(current) * pitch + leaf / 2
             let wide = min(8, max(6, leaf))
             let x = min(max(0, middle - wide / 2), width - wide)
@@ -113,7 +118,7 @@ struct LeafCell: View {
     let text: String
     let isDone: Bool
     let isCurrent: Bool
-    /// Von früher noch offen: blau umrandet.
+    /// Von früher noch offen: dunkel umrandet, damit Blau allein „jetzt dran“ heißt.
     var isOverdue = false
     var height: CGFloat = 50
     var size: CGFloat = 17
@@ -144,7 +149,7 @@ struct LeafCell: View {
             .frame(maxWidth: .infinity, minHeight: height)
             .background(ground, in: shape)
             .overlay {
-                if isOverdue && !isCurrent && !isDone { shape.strokeBorder(Palette.accent, lineWidth: 2) }
+                if isOverdue && !isCurrent && !isDone { shape.strokeBorder(Palette.ink, lineWidth: 1.5) }
             }
             .contentShape(Rectangle())
     }

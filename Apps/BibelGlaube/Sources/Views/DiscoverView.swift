@@ -3,13 +3,19 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Entdecken: ein großer Vers zum Thema des Tages über dem Bild dieses Themas (Buchseiten als Landschaft), darunter die weiteren Themen,
+/// Entdecken: ein großer Vers zum Thema des Tages über dem Bild dieses Themas (eine ruhige Lichtstimmung), darunter die weiteren Themen,
 /// jedes mit einem Ausschnitt seines Bildes und einem ganzen kurzen Vers. Die Suche steht oben rechts.
 struct DiscoverView: View {
     @Environment(AppNav.self) private var nav
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
+
+    /// Sehr große Schrift: Zwei verbundene Schlusswörter passen nicht in eine Zeile und ließen das Wort davor allein stehen.
+    private func joined(_ text: String) -> String {
+        typeSize.isAccessibilitySize ? text : AppRecipe.keepLastWordsTogether(text)
+    }
 
     var body: some View {
         @Bindable var nav = nav
@@ -47,7 +53,7 @@ struct DiscoverView: View {
 
     // MARK: Thema des Tages
 
-    /// Oben im Dunkelblau des Bildes der Vers des Themas, unten frei das Buch. Die Stelle öffnet den Leser, alles andere die Seite des Themas
+    /// Oben im Dunkelblau des Bildes der Vers des Themas, unten frei das Motiv. Die Stelle öffnet den Leser, alles andere die Seite des Themas
     /// mit allen Versen.
     private func stage(_ topic: VerseTopic) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -56,8 +62,8 @@ struct DiscoverView: View {
                 .accessibilityLabel("\(T("discover.today")): \(topic.title)")
                 .accessibilityAddTraits(.isHeader)
             dayVerse(topic)
-            // Hier liegt das Buch: Auf den hellen Seiten steht nie weiße Schrift.
-            Spacer(minLength: TopicPhoto.bookHeight)
+            // Hier liegt das Motiv: Auf seinen hellen Stellen steht nie weiße Schrift.
+            Spacer(minLength: TopicPhoto.motifHeight)
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 22)
@@ -76,7 +82,7 @@ struct DiscoverView: View {
         let bible = Bible.text(translation)
         if let ref = DailyTopic.verse(topic, text: { bible?.text($0) }), let text = bible?.text(ref) {
             let shown = Bible.lines(Bible.quote(text), book: ref.book, in: translation)
-            Text(Bible.quoted(AppRecipe.keepLastWordsTogether(shown)))
+            Text(Bible.quoted(joined(shown)))
                 .font(AppFont.scripture(28, relativeTo: .title))
                 .lineSpacing(1)
                 .multilineTextAlignment(.leading)
@@ -144,7 +150,7 @@ struct DiscoverView: View {
             TopicThumb(name: topic.photo)
             VStack(alignment: .leading, spacing: 3) {
                 Text(topic.title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                Text(AppRecipe.keepLastWordsTogether(shown))
+                Text(joined(shown))
                     .font(AppFont.scripture(16))
                     .lineSpacing(16 * 0.13)
                     .foregroundStyle(Palette.muted)
@@ -158,15 +164,15 @@ struct DiscoverView: View {
     }
 }
 
-/// Das Bild eines Themas als Bühne für weiße Schrift. Oben ist es von selbst tiefblau, das Buch liegt im unteren Teil; es bleibt unten am
+/// Das Bild eines Themas als Bühne für weiße Schrift. Oben ist es von selbst tiefblau, das Motiv liegt im unteren Teil; es bleibt unten am
 /// Rand, auch wenn der Vers die Bühne höher macht. Reine Zierde, in beiden Erscheinungsbildern gleich.
 private struct TopicPhoto: View {
     let name: String
     /// Farbe des Bildes am oberen Rand.
-    private static let shade = Color(red: 1 / 255, green: 12 / 255, blue: 72 / 255)
+    private static let shade = Color(red: 0, green: 13 / 255, blue: 59 / 255)
 
-    /// So hoch reicht das Buch auf allen acht Bildern vom unteren Rand, gerechnet auf die Breite der Bühne.
-    @MainActor static var bookHeight: CGFloat { min(UIScreen.main.bounds.width - 48, 520) * 0.64 }
+    /// So hoch reicht das Motiv auf allen acht Bildern vom unteren Rand, gerechnet auf die Breite der Bühne.
+    @MainActor static var motifHeight: CGFloat { min(UIScreen.main.bounds.width - 48, 520) * 0.68 }
 
     var body: some View {
         Self.shade
@@ -255,7 +261,7 @@ struct TopicDetail: View {
                         .font(.subheadline)
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: TopicPhoto.bookHeight)
+                    Spacer(minLength: TopicPhoto.motifHeight)
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 16)

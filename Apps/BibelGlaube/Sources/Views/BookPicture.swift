@@ -60,8 +60,8 @@ enum BookImage {
         return cache
     }()
 
-    /// `night`: Fassung für das dunkle Aussehen. Die geschlossene Bibel liegt dafür eigens gerechnet bei (`<Name>-dunkel`), die übrigen
-    /// Bilder werden aus derselben Datei umgerechnet (`BookPixels.toNight`).
+    /// `night`: Fassung für das dunkle Aussehen. Jedes Bild mit Seiten und Einband liegt dafür eigens gerechnet bei (`<Name>-dunkel`),
+    /// sonst entstünde an der Grenze ein heller Saum. Nur einfarbige Blätter und die Schrift werden umgerechnet (`BookPixels.toNight`).
     static func load(_ name: String, night: Bool = false) -> UIImage? {
         let key = (night ? name + "-dunkel" : name) as NSString
         if let known = cache.object(forKey: key) { return known }
@@ -79,8 +79,8 @@ enum BookImage {
         return UIImage(data: data, scale: 3)
     }
 
-    /// Bild mit lesbarer Schrift auf den Seiten: je Sprache eine Fassung mit deren Bibeltext.
-    static func scene(_ name: String, language: String = AppLang.current) -> String { "buch-\(name)-\(language)" }
+    /// Bibeltext auf den Seiten eines großen Bildes (`buch-<name>`), je Sprache eine durchsichtige Ebene.
+    static func text(_ name: String, language: String = AppLang.current) -> String { "buch-\(name)-text-\(language)" }
     /// Bibeltext auf den beiden liegenden Seiten, je Sprache eine durchsichtige Ebene (für alle Bilder mit 1 bis 7 Blättern dieselbe).
     static func pages(language: String = AppLang.current) -> String { "buch-text-\(language)" }
     static func ground(_ total: Int) -> String { "buch-\(total)-grund" }
@@ -323,6 +323,8 @@ struct GroundGlow: View {
 /// Ein fertiges Buchbild über die volle Breite (Begrüßung, Tag geschafft, Plus). Reine Zierde, der Text daneben sagt dasselbe.
 struct BookScene: View {
     let name: String
+    /// Durchsichtige Ebene mit dem Bibeltext der Seiten, genauso groß wie das Bild.
+    var text: String?
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -330,15 +332,22 @@ struct BookScene: View {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFit()
+                .overlay { words }
                 .frame(maxWidth: .infinity)
                 .accessibilityHidden(true)
         }
     }
+
+    @ViewBuilder
+    private var words: some View {
+        if let text, let image = BookImage.load(text) { Image(uiImage: image).resizable() }
+    }
 }
 
-/// Großes Buchbild am Seitenanfang: ragt über den sicheren Rand nach oben, erscheint ruhig, und ist auf kleinen iPhones oben beschnitten,
-/// damit der Text darunter ohne Rollen zu sehen ist.
+/// Großes Buchbild mit dem Bibeltext der App-Sprache am Seitenanfang: ragt über den sicheren Rand nach oben, erscheint ruhig, und ist auf
+/// kleinen iPhones oben beschnitten, damit der Text darunter ohne Rollen zu sehen ist.
 struct RisingScene: View {
+    /// „einstieg“ oder „geschafft“.
     let name: String
     /// Maß des Bildes in Punkt.
     let size: CGSize
@@ -355,7 +364,7 @@ struct RisingScene: View {
         let height = min(full, max(180, room + lift))
         // Auf Bildschirmfotos (`-seedDemo YES`) sofort fertig.
         let isStill = reduceMotion || UserDefaults.standard.bool(forKey: "seedDemo")
-        BookScene(name: name)
+        BookScene(name: "buch-\(name)", text: BookImage.text(name))
             .frame(width: width, height: full)
             .frame(height: height, alignment: .bottom)
             .clipped()

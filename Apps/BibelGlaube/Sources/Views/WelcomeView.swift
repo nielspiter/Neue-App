@@ -42,7 +42,7 @@ struct WelcomeView: View {
     }
 
     private func picture(width: CGFloat, room: CGFloat) -> some View {
-        RisingScene(name: BookImage.scene("einstieg"), size: CGSize(width: 393, height: 562), width: width, room: room, lift: 39)
+        RisingScene(name: "einstieg", size: CGSize(width: 393, height: 562), width: width, room: room, lift: 39)
             .padding(.horizontal, -24)
     }
 

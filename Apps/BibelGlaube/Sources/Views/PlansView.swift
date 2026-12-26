@@ -3,10 +3,10 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Pläne: oben der gewählte laufende Plan (Wechsel über den Titel) als Buch, dessen stehende Blätter seine Tage sind (golden = gelesen,
-/// blau = jetzt dran, bei Rückstand jeder offene Tag). Darunter nur die laufende Woche und was morgen kommt. Eine Hauptaktion: das nächste
-/// offene Kapitel lesen. Rückstand steht in Worten da („Tag 5 und 6 offen“), „Plan ab heute fortsetzen“ ist eine eigene Zeile.
-/// „Neuer Plan“ ist das Plus oben rechts. Ohne Plan liegt hier das Buch des ersten Plans, bereit zum Beginnen.
+/// Pläne: oben der gewählte laufende Plan (Wechsel über den Titel) mit seinem Stand und der laufenden Woche als Tagesleiste (golden =
+/// gelesen, blau = jetzt dran), darunter, was morgen kommt. Kein Buchbild: Das gehört auf „Heute“. Eine Hauptaktion: das nächste offene
+/// Kapitel lesen. Rückstand steht in Worten da („Tag 5 und 6 offen“), „Plan ab heute fortsetzen“ ist eine eigene Zeile.
+/// „Neuer Plan“ ist das Plus oben rechts. Ohne Plan steht hier der erste Plan, bereit zum Beginnen.
 struct PlansView: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
@@ -29,8 +29,6 @@ struct PlansView: View {
         return rest.filter { $0.progress.isDue(now: nav.today) } + rest.filter { !$0.progress.isDue(now: nav.today) }
     }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    /// Laufen weitere Pläne oder ist einer fertig, ist das Buch kleiner: Sie stehen dann schon im ersten Bild.
-    private var hasMore: Bool { !others.isEmpty || !finished.isEmpty }
 
     var body: some View {
         @Bindable var nav = nav
@@ -43,8 +41,6 @@ struct PlansView: View {
                                 .padding(.trailing, -8)
                         }
                     }
-                    // Das Bild beginnt schon unter dem runden Knopf: Der bleibt ganz antippbar.
-                    .zIndex(1)
                     if let e = selected, let plan = e.plan { planSection(e, plan: plan) }
                     if !others.isEmpty {
                         SectionTitle(T("plans.more")).padding(.top, 26)
@@ -87,7 +83,7 @@ struct PlansView: View {
     @ViewBuilder
     private func planTitle(_ plan: ReadingPlan) -> some View {
         let title = Text(plan.title)
-            .font(.title2.weight(.semibold))
+            .font(.title.weight(.semibold))
             .foregroundStyle(Palette.ink)
             .multilineTextAlignment(.leading)
             .titleSize()
@@ -123,20 +119,17 @@ struct PlansView: View {
     private func planSection(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
         let overdue = e.progress.openDays(now: nav.today)
         return VStack(alignment: .leading, spacing: 0) {
-            // Sehr große Schrift: erst Name, Stand und Knopf, dann das Buch.
-            if !isLarge { planBook(e, plan: plan, overdue: overdue) }
-            planTitle(plan)
+            planTitle(plan).padding(.top, 6)
             Text(state(e, plan: plan, overdue: overdue))
                 .font(overdue.isEmpty ? .body : .body.weight(.semibold))
-                .foregroundStyle(overdue.isEmpty ? Palette.muted : Palette.accent)
+                .foregroundStyle(overdue.isEmpty ? Palette.muted : Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if isLarge {
                 NextChapterButton(enrollment: e).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 16)
-                planBook(e, plan: plan, overdue: overdue).padding(.top, 16)
             }
             PlanWeek(plan: plan, progress: e.progress, overdue: Set(overdue), today: nav.today) { open(plan, day: $0) }
-                .padding(.top, 14)
-                .padding(.bottom, 16)
+                .padding(.top, 20)
+                .padding(.bottom, 22)
             Rectangle().fill(Palette.line).frame(height: 1)
             if overdue.isEmpty { nextRow(e, plan: plan) } else { continueRow(e) }
             Button { nav.plansPath.append(plan.id) } label: { LineRow(title: T("plan.days")) }
@@ -171,47 +164,6 @@ struct PlansView: View {
             .frame(minHeight: 54)
             .accessibilityElement(children: .combine)
             .hairlineBelow()
-        }
-    }
-
-    // MARK: Planbuch
-
-    /// Alle Tage des Plans als stehende Blätter. Kurze Pläne (bis sieben Tage) nehmen das Buch von „Heute“. Tipp öffnet „Alle Tage“.
-    private func planBook(_ e: PlanEnrollment, plan: ReadingPlan, overdue: [Int]) -> some View {
-        let done = Set(e.completedDays)
-        let current = e.progress.currentDay
-        let state = T("plans.daysRead", e.progress.doneCount, plan.length)
-        return Button { nav.plansPath.append(plan.id) } label: {
-            Group {
-                if plan.length <= BookLeaf.most {
-                    BookPicture(leaves: shortLeaves(plan, done: done, current: current, overdue: overdue), showsLabels: false)
-                        .frame(maxWidth: hasMore ? 230 : 320)
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, 8)
-                } else {
-                    PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: done, current: current, overdue: Set(overdue)))
-                        .frame(maxWidth: hasMore ? 264 : 520)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, isLarge ? 0 : -10)
-                        .padding(.bottom, 2)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, -24)
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(T("plan.days"))
-        .accessibilityValue(overdue.isEmpty ? state : "\(state), \(OpenDays.text(overdue))")
-    }
-
-    private func shortLeaves(_ plan: ReadingPlan, done: Set<Int>, current: Int?, overdue: [Int]) -> [BookLeaf] {
-        plan.days.compactMap { day -> BookLeaf? in
-            guard let ref = day.chapters.first else { return nil }
-            let isNow = day.index == current || overdue.contains(day.index)
-            let state: BookLeaf.State = isNow ? .now : (done.contains(day.index) ? .read : .open)
-            return BookLeaf(ref: ref, label: "", state: state)
         }
     }
 
@@ -292,7 +244,7 @@ struct PlansView: View {
 }
 
 /// Die laufende Woche eines Plans: höchstens sieben Tage, je Tag ein Blatt mit seiner Nummer unter dem Wochentag. Golden = gelesen, blau =
-/// jetzt dran, blau umrandet = von früher offen; der heutige Wochentag ist blau. Tipp öffnet den Tag.
+/// jetzt dran, dunkel umrandet = von früher offen; der heutige Wochentag ist schwarz. Blau steht nur einmal da. Tipp öffnet den Tag.
 struct PlanWeek: View {
     let plan: ReadingPlan
     let progress: PlanProgress
@@ -331,11 +283,11 @@ struct PlanWeek: View {
             VStack(spacing: 5) {
                 Text(date.formatted(.dateTime.weekday(.abbreviated).locale(AppLang.locale)))
                     .font(.footnote.weight(isToday ? .semibold : .regular))
-                    .foregroundStyle(isToday ? Palette.accent : Palette.muted)
+                    .foregroundStyle(isToday ? Palette.ink : Palette.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                LeafCell(text: "\(day.index + 1)", isDone: isDone, isCurrent: day.index == progress.currentDay, isOverdue: isOpen, height: 48)
+                LeafCell(text: "\(day.index + 1)", isDone: isDone, isCurrent: day.index == progress.currentDay, isOverdue: isOpen, height: 60)
             }
             .contentShape(Rectangle())
         }
@@ -362,7 +314,7 @@ private struct NewPlansPage: View {
 /// Alle Pläne, die gerade nicht laufen und noch nicht fertig sind; jeder ein kleines Buch, so dick wie der Plan lang ist.
 /// Oben eine Empfehlung für alle, die neu anfangen.
 private struct PlanCatalogList: View {
-    /// Noch läuft kein Plan: Die Empfehlung zeigt ihr Buch und beginnt mit einem Tipp.
+    /// Noch läuft kein Plan: Die Empfehlung zeigt ihre Tage und beginnt mit einem Tipp.
     var isFirst = false
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
@@ -394,38 +346,28 @@ private struct PlanCatalogList: View {
         }
     }
 
-    /// Das Buch des vorgeschlagenen Plans: je Tag ein Blatt mit seiner Nummer, Tag 1 ist blau. Tipp aufs Buch zeigt alle Tage.
+    /// Der vorgeschlagene Plan ganz: Name, Beschreibung, je Tag ein Blatt, ein Knopf. Tipp auf die Blätter zeigt alle Tage.
     private func firstPlan(_ plan: ReadingPlan) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            SectionLabel(T("plans.starter")).padding(.top, 8)
+            Text(plan.title).font(.title.weight(.semibold)).foregroundStyle(Palette.ink).titleSize().padding(.top, 4)
+            Text(plan.detail).font(.body).foregroundStyle(Palette.muted).padding(.top, 4)
             Button { nav.plansPath.append(plan.id) } label: {
-                Group {
-                    if plan.length <= BookLeaf.most {
-                        BookPicture(leaves: plan.days.compactMap { day -> BookLeaf? in
-                            day.chapters.first.map { BookLeaf(ref: $0, label: "\(day.index + 1)", state: day.index == 0 ? .now : .open) }
-                        })
-                        .padding(.horizontal, 20)
-                    } else {
-                        PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: [], current: 0))
-                    }
-                }
-                .contentShape(Rectangle())
+                LeafStrip(count: plan.length, filled: [], current: 0, height: 48, spacing: 6)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, -24)
-            .padding(.top, -14)
+            .padding(.top, 14)
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(T("plan.days"))
-            SectionLabel(T("plans.starter")).padding(.top, 8)
-            Text(plan.title).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink).titleSize().padding(.top, 4)
-            Text(plan.detail).font(.body).foregroundStyle(Palette.muted).padding(.top, 4)
             Button {
                 context.insert(PlanEnrollment(planID: plan.id))
                 try? context.save()
                 Haptics.success()
             } label: { InkTitle(text: T("plan.start")) }
                 .buttonStyle(.ink)
-                .padding(.top, 18)
+                .padding(.top, 14)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -725,7 +667,7 @@ struct DayDoneView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
         } else if chapters.count == 5, chapters.allSatisfy({ $0.book == "PSA" }) {
-            RisingScene(name: BookImage.scene("geschafft"), size: CGSize(width: 393, height: 480), width: width, room: room + 13, lift: 14)
+            RisingScene(name: "geschafft", size: CGSize(width: 393, height: 480), width: width, room: room + 13, lift: 14)
                 .padding(.horizontal, -24)
                 // Unten läuft das Bild weiß aus; dort ist Platz, oben fehlte sonst die Spitze des mittleren Blatts.
                 .padding(.bottom, -24)

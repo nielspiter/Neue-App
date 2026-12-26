@@ -451,26 +451,30 @@ final class BibelGlaubeTests: XCTestCase {
     func testBookImagesExist() throws {
         var names = ["buch-plus", "buch-schnitt-weiss", "buch-schnitt-gold"]
         names += names.map { $0 + "-dunkel" }
-        for count in PlanBook.sets { names += ["weiss", "gold", "blau"].map { "mappe-\(count)-\($0)" } }
+        names += ["buch-einstieg", "buch-einstieg-dunkel", "buch-geschafft", "buch-geschafft-dunkel"]
         for total in 1...BookLeaf.most {
             names.append(BookImage.ground(total))
+            names.append(BookImage.ground(total) + "-dunkel")
             for slot in 0..<total {
                 for state in [BookLeaf.State.read, .now, .open] { names.append(BookImage.leaf(slot, of: total, state)) }
             }
         }
         for language in AppLang.codes {
-            names.append(BookImage.scene("einstieg", language: language))
-            names.append(BookImage.scene("geschafft", language: language))
+            names.append(BookImage.text("einstieg", language: language))
+            names.append(BookImage.text("geschafft", language: language))
             names.append(BookImage.pages(language: language))
-            names.append("mappe-text-\(language)")
         }
-        XCTAssertEqual(Set(names).count, 6 + 7 * 3 + 7 + 28 * 3 + 32)
+        XCTAssertEqual(Set(names).count, 6 + 4 + 7 * 2 + 28 * 3 + 24)
         for name in names {
             let image = try XCTUnwrap(BookImage.load(name), name)
             XCTAssertEqual(image.size.width, 393, accuracy: 1, name)
         }
-        // Die geschlossene Bibel hat ein eigenes Bild für das dunkle Aussehen, gleich groß wie das helle.
-        for name in ["buch-plus", "buch-schnitt-weiss", "buch-schnitt-gold"] {
+        // Bilder mit Seiten und Einband haben eine eigene Fassung für das dunkle Aussehen, gleich groß wie die helle.
+        let closed = ["buch-plus", "buch-schnitt-weiss", "buch-schnitt-gold"]
+        let grounds = (1...BookLeaf.most).map { BookImage.ground($0) }
+        let opened = ["buch-einstieg", "buch-geschafft"] + grounds
+        let thumbs = PlanCatalog.all.map { PlanThumb.name($0.length) }
+        for name in closed + opened + thumbs {
             let night = try XCTUnwrap(BookImage.load(name, night: true), name)
             XCTAssertEqual(night.size, try XCTUnwrap(BookImage.file(name + "-dunkel")).size, name)
             XCTAssertEqual(night.size, try XCTUnwrap(BookImage.file(name)).size, name)
@@ -483,7 +487,11 @@ final class BibelGlaubeTests: XCTestCase {
         let ground = try XCTUnwrap(BookImage.load(BookImage.ground(5)))
         XCTAssertEqual(ground.size.height, BookTips.size.height, accuracy: 1)
         XCTAssertEqual(try XCTUnwrap(BookImage.load("buch-schnitt-gold")).size.height, GiltEdge.size.height, accuracy: 1)
-        XCTAssertEqual(try XCTUnwrap(BookImage.load("mappe-30-weiss")).size.height, PlanBook.size.height, accuracy: 1)
+        // Die Schrift liegt deckungsgleich auf ihrem Bild.
+        for scene in ["einstieg", "geschafft"] {
+            let picture = try XCTUnwrap(BookImage.file("buch-\(scene)"))
+            XCTAssertEqual(try XCTUnwrap(BookImage.file(BookImage.text(scene))).size, picture.size, scene)
+        }
     }
 
     /// Reiter an der Bibel: je Kapitel und Farbe einer, von vorn nach hinten, immer auf der vorderen Seite des Buchs.
@@ -547,60 +555,29 @@ final class BibelGlaubeTests: XCTestCase {
         }
     }
 
-    /// Planbuch: Jeder Plan hat ein Bild, und die Karte nennt genau so viele Blätter.
-    func testPlanBookMaps() throws {
-        for plan in PlanCatalog.all where plan.length <= 40 && plan.length > BookLeaf.most {
-            XCTAssertTrue(PlanBook.sets.contains(plan.length), plan.id)
-        }
-        for count in PlanBook.sets {
-            let map = try XCTUnwrap(PlanBook.map(count), "\(count)")
-            var seen = [Bool](repeating: false, count: 256)
-            for number in map { seen[Int(number)] = true }
-            XCTAssertEqual(seen.lastIndex(of: true), count)
-            // Bei ungerader Anzahl steht das mittlere Blatt genau auf der Kante und darf fehlen.
-            let missing = (1...count).filter { !seen[$0] }
-            XCTAssertTrue(missing.allSatisfy { count % 2 == 1 && $0 == (count + 1) / 2 }, "\(count): \(missing)")
-        }
-    }
-
-    func testPlanBookLeaves() {
-        let first = PlanBook.leaves(length: 30, done: [0, 1, 2, 3], current: 4)
-        XCTAssertEqual(first.count, 30)
-        XCTAssertEqual(Array(first.prefix(6)), [.read, .read, .read, .read, .now, .open])
-        for length in [90, 365] {
-            let spans = (0..<30).map { PlanBook.span($0, of: 30, length: length) }
-            XCTAssertEqual(spans.reduce(0) { $0 + $1.count }, length)
-            XCTAssertEqual(spans.first?.lowerBound, 0)
-            XCTAssertEqual(spans.last?.upperBound, length)
-        }
-        // Rückstand: so viele blaue Blätter, wie Tage offen sind; der heutige zählt nicht dazu.
-        let behind = PlanBook.leaves(length: 30, done: [0, 1, 2, 3], current: 4, overdue: [4, 5])
-        XCTAssertEqual(Array(behind.prefix(7)), [.read, .read, .read, .read, .now, .now, .open])
-        XCTAssertEqual(behind.filter { $0 == .now }.count, 2)
-        // Golden erst, wenn alle Tage des Blatts gelesen sind.
-        XCTAssertEqual(PlanBook.leaves(length: 90, done: [0, 1], current: 2)[0], .now)
-        XCTAssertEqual(PlanBook.leaves(length: 90, done: [0, 1, 2], current: 3)[0], .read)
-        XCTAssertEqual(PlanBook.leaves(length: 90, done: [0, 1, 2], current: 3)[1], .now)
-        XCTAssertEqual(PlanBook.leaves(length: 365, done: [], current: nil), Array(repeating: .open, count: 30))
-        XCTAssertEqual(PlanBook.leaves(length: 365, done: Set(0..<365), current: nil), Array(repeating: .read, count: 30))
-    }
-
-    /// Die Kante zwischen zwei Farben ist gemischt, nicht treppig: Mitte vierfach, Nachbarn doppelt, Ecken einfach.
-    func testPlanBookSoftEdge() throws {
-        func shares(_ s: [UInt8]) -> [Int] {
-            s.withUnsafeBufferPointer { buffer in
-                let share = PlanBook.shares(buffer, at: 4, width: 3)
-                return [share.gold, share.blue]
+    /// Neuer Plan: Das kleine Buch wird mit der Dauer sichtbar dicker, in Hell und Dunkel.
+    func testPlanThumbThickness() throws {
+        func height(_ days: Int, night: Bool) throws -> Int {
+            let name = PlanThumb.name(days) + (night ? "-dunkel" : "")
+            let canvas = try XCTUnwrap(BookPixels.context(name), name)
+            let bytes = try XCTUnwrap(BookPixels.bytes(canvas), name)
+            // Deckende Zeilen in einer Spalte nahe der Bildmitte; der Schatten ist durchsichtig.
+            let x = canvas.width / 3
+            var rows = 0
+            for y in 0..<canvas.height {
+                let alpha = bytes[y * canvas.bytesPerRow + x * 4 + 3]
+                if alpha > 240 { rows += 1 }
             }
+            return rows
         }
-        XCTAssertEqual(shares([1, 1, 1, 1, 1, 1, 1, 1, 1]), [16, 0])
-        XCTAssertEqual(shares([0, 0, 2, 0, 0, 2, 0, 0, 2]), [0, 4])
-        XCTAssertEqual(shares([1, 1, 2, 1, 2, 2, 2, 2, 2]), [5, 11])
-        let leaves = PlanBook.leaves(length: 30, done: [0, 1, 2, 3], current: 4)
-        let image = try XCTUnwrap(PlanBook.image(leaves, night: false))
-        XCTAssertEqual(image.size.width, PlanBook.size.width, accuracy: 0.5)
-        XCTAssertNotNil(PlanBook.known(leaves, night: false))
-        XCTAssertNil(PlanBook.known(PlanBook.leaves(length: 30, done: [], current: 7), night: true))
+        for night in [false, true] {
+            let short = try height(5, night: night)
+            let long = try height(40, night: night)
+            let year = try height(365, night: night)
+            XCTAssertGreaterThan(short, 10)
+            XCTAssertGreaterThan(long, short + 20)
+            XCTAssertGreaterThan(year, long + 20)
+        }
     }
 
     /// Dunkles Aussehen: das blaue Blatt hebt sich mit mindestens 3:1 vom Grund ab, Gold bleibt, Weiß wird ruhiger.
@@ -623,7 +600,7 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertLessThanOrEqual(max(edge.red, edge.green, edge.blue), 120)
     }
 
-    /// Zeilen unter dem Planbuch: heute und morgen, bei Rückstand der erste offene Tag und heute; der Knopf steht immer beim nächsten offenen Tag.
+    /// Zeilen unter der Tagesleiste: heute und morgen, bei Rückstand der erste offene Tag und heute; der Knopf steht immer beim nächsten offenen Tag.
     func testPlanRows() throws {
         let cal = Calendar(identifier: .gregorian)
         let now = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 27, hour: 10)))

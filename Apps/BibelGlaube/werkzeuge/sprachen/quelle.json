@@ -1690,14 +1690,14 @@
   "en": "%1$d of %2$d"
  },
  {
-  "key": "plans.daysRead",
-  "de": "%1$d von %2$d Tagen gelesen",
-  "en": "%1$d of %2$d days read"
- },
- {
   "key": "common.tomorrow",
   "de": "Morgen",
   "en": "Tomorrow"
+ },
+ {
+  "key": "today.parts",
+  "de": "Tag %1$d von %2$d, %3$d von %4$d Kapiteln gelesen",
+  "en": "Day %1$d of %2$d, %3$d of %4$d chapters read"
  },
  {
   "key": "plus.exampleThese",
