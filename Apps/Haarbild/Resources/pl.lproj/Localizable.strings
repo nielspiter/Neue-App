@@ -13,6 +13,7 @@
 "zone.notVisible" = "brak na zdjęciu";
 "level.dense" = "gęste";
 "level.medium" = "średnie";
+"level.medium.label" = "Gęstość: średnia";
 "level.thin" = "rzadkie";
 "level.veryThin" = "bardzo rzadkie";
 "scale.norwood" = "Norwood";
@@ -136,6 +137,7 @@
 "zone.before" = "wcześniej: %@";
 "zone.denser" = "nieco gęściej";
 "zone.thinner" = "nieco rzadziej";
+"zone.unchanged" = "bez różnicy";
 "zone.same" = "jak ostatnio";
 "today.start.title" = "Twoje zdjęcie na start już jest";
 "today.start.d" = "Obok pojawi się to samo miejsce.";
@@ -159,7 +161,6 @@
 "welcome.text" = "Dwa zdjęcia tego samego miejsca, jeden szew. Jeśli włosy biegną dalej, nie widać różnicy.";
 "welcome.note" = "Do analizy zdjęcia i odpowiedzi trafiają do usługi AI. Haarbild zapisuje kontrole tylko na twoim iPhonie. Od 18 lat.";
 "welcome.a11y" = "Przykład stworzony przez AI: dwa obrazy wiru, po lewej wcześniej, po prawej dziś. Włosy biegną dalej za szwem.";
-"example" = "Przykład";
 "seam.hint" = "Przeciągnij, aby porównać";
 "seam.a11y" = "Szew między starym a nowym zdjęciem: %@";
 "paywall.headline" = "Zobacz, co naprawdę się zmienia";
@@ -220,7 +221,6 @@
 "result.discard.title" = "Zamknąć bez zapisywania?";
 "result.discard.body" = "Zdjęcia i wynik tej kontroli zostaną utracone.";
 "result.density" = "Widoczna gęstość";
-"result.demo" = "Przykład z obrazami stworzonymi przez AI.";
 "result.notCounted" = "To zdjęcie nie liczy się jako kontrola.";
 "result.retake" = "Zrób nowe zdjęcie";
 "issue.no_hair" = "Nie widać włosów";

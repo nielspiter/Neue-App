@@ -23,7 +23,7 @@ weiter, ist kein Unterschied zu sehen. Springt der Ansatz, ist er gewandert.
 **Hellblau heißt genau eins: Hier beginnt das neueste Foto.** 3 Punkt breite Kante, im Widget und im App-Symbol ein Haar.
 
 ## Maße
-Rand 20, Fuge zwischen Streifen 2, Titel 34 halbfett (Ergebnis 29), Text 17, Knopf 54 hoch und rund. Schrift auf Fotos steht immer auf einem
+Rand 20, auch für Streifen und die Tage darüber oder darunter (bündig zur Spalte). Fotos haben eckige Kanten. Fuge zwischen Streifen 2, Titel 34 halbfett (Ergebnis 29), Text 17, Knopf 54 hoch und rund. Schrift auf Fotos steht immer auf einem
 dunklen Verlauf. Die Leiste unten hat nur Wörter.
 
 ## Bewegung
@@ -33,6 +33,7 @@ Im Ergebnis fährt die Naht einmal hin und her und bleibt in der Mitte stehen. B
 - Hellblau nie als Knopf, Warnung, Lob oder Schmuck.
 - Keine Naht und kein Streifen für Checks, die nicht zählen (nass, anderes Licht, korrigiert).
 - Kein Überblenden, keine Ringe, Kurven, Punkte oder Prozentzahlen für die Haardichte.
-- Keine gezeichneten Haare neben dem Foto. Das Foto selbst ist das Bild.
+- Keine gezeichneten Haare neben dem Foto. Das Foto selbst ist das Bild. Nur wo es noch gar kein Foto gibt, steht blass der Kopfumriss der Kamera.
 - Keine Karten, kein Schatten auf Flächen, kein Orange (liegt zu nah an einer Schwester-App).
-- Kein Versprechen zu Haarwuchs, keine Mittel, keine Diagnose. Mit KI erzeugte Bilder tragen das Wort „Beispiel“.
+- Kein Versprechen zu Haarwuchs, keine Mittel, keine Diagnose. Mit KI erzeugte Bilder tragen überall denselben Satz rechts
+  unter dem Bild: „Beispiele, mit KI erzeugt“.

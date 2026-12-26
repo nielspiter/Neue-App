@@ -125,7 +125,7 @@ struct HairQuestions: View {
                     if multiple { toggle(option, in: options, for: question) } else { choose(option.id, for: question) }
                 } label: {
                     AnswerRow(option: option, isOn: chosen.contains(option.id),
-                              showsCircle: multiple || question.id == "concern", isTight: question.id == "concern" && !isLarge) {
+                              isTight: question.id == "concern" && !isLarge) {
                         if !isLarge { picture(question.id, option.id) }
                     }
                 }
@@ -135,9 +135,7 @@ struct HairQuestions: View {
             }
             Hairline()
             if ["concern", "sex"].contains(question.id), !isLarge {
-                Text(T("q.examples")).font(.footnote).foregroundStyle(Ink.muted)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.top, 8)
+                ExampleNote().padding(.horizontal, -Ink.margin)
             }
         }
         .padding(.horizontal, Ink.margin)
@@ -151,7 +149,7 @@ struct HairQuestions: View {
                 // Pflege meint keine Stelle: ein Tropfen statt drei leerer Felder, gleich breit, damit die Kreise in einer Reihe bleiben.
                 Image(systemName: "drop").font(.title2).foregroundStyle(Ink.muted).frame(width: 82, height: 48).accessibilityHidden(true)
             } else {
-                PatternStrips(lit: Self.places(option))
+                PatternStrips(lit: Self.places(option), showsThinTop: option == "top")
             }
         case "sex": PatternStrips(lit: Self.pattern(option))
         case "onset": if let length = Self.onsetLength[option] { SinceStrips(length: length) }
@@ -306,8 +304,6 @@ struct HairQuestions: View {
 private struct AnswerRow<Picture: View>: View {
     let option: OnboardingOption
     let isOn: Bool
-    /// Offener Kreis vor der Wahl, gefüllter danach; sonst erscheint erst nach der Wahl ein Haken.
-    let showsCircle: Bool
     /// Etwas engere Zeilen, damit sechs Antworten in ein Bild passen.
     let isTight: Bool
     @ViewBuilder let picture: () -> Picture
@@ -325,13 +321,10 @@ private struct AnswerRow<Picture: View>: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                if showsCircle {
-                    Image(systemName: isOn ? "checkmark.circle.fill" : "circle").font(.title2)
-                        .foregroundStyle(isOn ? Ink.text : Ink.quiet)
-                } else if isOn {
-                    Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Ink.text)
-                }
                 picture()
+                // Auf jeder Frage gleich: offener Kreis ganz rechts, nach der Wahl gefüllt.
+                Image(systemName: isOn ? "checkmark.circle.fill" : "circle").font(.title2)
+                    .foregroundStyle(isOn ? Ink.text : Ink.quiet)
             }
             .padding(.vertical, isTight ? 9 : 12)
             .frame(minHeight: 60)
@@ -343,12 +336,19 @@ private struct AnswerRow<Picture: View>: View {
 /// Die drei Bereiche in fester Reihenfolge (Ansatz, Oberkopf, Wirbel). Nur die genannten zeigen ein Foto.
 private struct PatternStrips: View {
     let lit: Set<HairZone>
+    /// „Lichter Oberkopf“ zeigt durchscheinende Kopfhaut, „Breiterer Scheitel“ die Scheitellinie.
+    var showsThinTop = false
+
+    /// Stelle im grauen Kopf, an der die Kopfhaut durchscheint.
+    private static let thinTop = PhotoCrop(x: 0.5, y: 0.36, span: .height(0.3))
 
     var body: some View {
         HStack(spacing: 2) {
             ForEach(HairZone.allCases) { zone in
                 Group {
-                    if lit.contains(zone) {
+                    if zone == .top, showsThinTop {
+                        CropPhoto(image: DemoArt.question(.hairline), crop: Self.thinTop)
+                    } else if lit.contains(zone) {
                         CropPhoto(image: DemoArt.question(zone), crop: zone.strip)
                     } else {
                         Ink.slot

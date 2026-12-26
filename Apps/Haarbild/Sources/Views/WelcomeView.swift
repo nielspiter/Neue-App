@@ -20,7 +20,8 @@ struct WelcomeView: View {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        picture(top: top).frame(height: min(500, total * (isLarge ? 0.4 : 0.58)))
+                        picture(top: top).frame(height: min(500, total * (isLarge ? 0.4 : 0.56)))
+                        ExampleNote()
                         VStack(alignment: .leading, spacing: 0) {
                             Text(T("welcome.title")).headline()
                             Text(T("welcome.text")).font(.body).foregroundStyle(Ink.text)
@@ -32,7 +33,7 @@ struct WelcomeView: View {
                             }
                         }
                         .padding(.horizontal, Ink.margin)
-                        .padding(.top, 22)
+                        .padding(.top, 12)
                         .padding(.bottom, 20)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -55,8 +56,8 @@ struct WelcomeView: View {
     }
 
     private func picture(top: CGFloat) -> some View {
-        SeamImage(before: DemoArt.hair(zone: .crown, step: 1), after: DemoArt.hair(zone: .crown, step: 2), crop: HairZone.crown.wide)
-            .overlay(alignment: .top) { PhotoShade(height: top + 110) }
+        SeamImage(before: DemoArt.hair(zone: .crown, step: 0), after: DemoArt.hair(zone: .crown, step: 2),
+                  crop: HairZone.crown.wide, shade: top + 110)
             .overlay(alignment: .top) {
                 HStack(spacing: 0) {
                     PhotoLabel(text: T("timeline.before")).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, Ink.margin)
@@ -64,7 +65,6 @@ struct WelcomeView: View {
                 }
                 .padding(.top, top + 5)
             }
-            .overlay(alignment: .bottomTrailing) { ExampleTag().padding(.trailing, Ink.margin).padding(.bottom, 14) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("welcome.a11y"))
     }
@@ -81,15 +81,21 @@ struct WelcomeView: View {
     }
 }
 
-/// Kennzeichnet mit KI erzeugte Bilder als Beispiel.
-struct ExampleTag: View {
+/// Kennzeichnet mit KI erzeugte Bilder, überall gleich: rechts unter dem Bild, derselbe Satz.
+struct ExampleNote: View {
     var body: some View {
-        Text(T("example"))
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(Ink.glass, in: Capsule())
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        Text(T("q.examples")).font(.footnote).foregroundStyle(Ink.muted)
+            .multilineTextAlignment(.trailing)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.horizontal, Ink.margin)
+            .padding(.top, 8)
+    }
+}
+
+/// Derselbe Hinweis auf Seiten, die sonst eigene Fotos zeigen: nur, solange dort Beispieldaten liegen (Test-Builds).
+struct SampleNote: View {
+    var body: some View {
+        if ScreenshotSupport.showsSamples { ExampleNote() }
     }
 }

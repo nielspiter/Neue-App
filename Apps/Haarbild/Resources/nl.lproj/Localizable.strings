@@ -13,6 +13,7 @@
 "zone.notVisible" = "niet op foto";
 "level.dense" = "dicht";
 "level.medium" = "gemiddeld";
+"level.medium.label" = "Dichtheid: gemiddeld";
 "level.thin" = "dun";
 "level.veryThin" = "heel dun";
 "scale.norwood" = "Norwood";
@@ -136,6 +137,7 @@
 "zone.before" = "eerst %@";
 "zone.denser" = "iets dichter";
 "zone.thinner" = "iets dunner";
+"zone.unchanged" = "geen verschil";
 "zone.same" = "als eerst";
 "today.start.title" = "Je startfoto staat er";
 "today.start.d" = "Hiernaast komt dezelfde plek.";
@@ -159,7 +161,6 @@
 "welcome.text" = "Twee foto’s van dezelfde plek, één naad. Loopt het haar door, dan is er geen verschil te zien.";
 "welcome.note" = "Voor de analyse gaan foto’s en antwoorden naar een AI-dienst. Haarbild bewaart je checks alleen op je iPhone. Vanaf 18 jaar.";
 "welcome.a11y" = "Voorbeeld gemaakt met AI: twee beelden van een kruin, links eerder, rechts vandaag. Het haar loopt door over de naad.";
-"example" = "Voorbeeld";
 "seam.hint" = "Sleep om te vergelijken";
 "seam.a11y" = "Naad tussen oude en nieuwe foto: %@";
 "paywall.headline" = "Zie wat er echt verandert";
@@ -220,7 +221,6 @@
 "result.discard.title" = "Sluiten zonder te bewaren?";
 "result.discard.body" = "De foto’s en het resultaat van deze check gaan dan verloren.";
 "result.density" = "Zo dicht lijkt het";
-"result.demo" = "Voorbeeld met beelden die met AI zijn gemaakt.";
 "result.notCounted" = "Deze foto telt niet als check.";
 "result.retake" = "Nieuwe foto maken";
 "issue.no_hair" = "Geen haar te zien";

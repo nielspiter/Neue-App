@@ -108,7 +108,11 @@ struct TodayView: View {
             Text(title(story)).headline()
         }
         .padding(.horizontal, Ink.margin)
-        strips.padding(.top, 16)
+        VStack(spacing: 0) {
+            strips
+            SampleNote()
+        }
+        .padding(.top, 16)
         if isLarge { mainButton.padding(.horizontal, Ink.margin).padding(.top, 16) }
         words.padding(.horizontal, Ink.margin)
         routineList
@@ -168,8 +172,9 @@ struct TodayView: View {
                         day(index).frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
+                .padding(.horizontal, Ink.margin)
                 .accessibilityHidden(true)
-                StripBand(images: images + [nil], zone: zone, height: 266, due: isDue && !band.isEmpty ? band.count : nil)
+                StripBand(images: images + [nil], zone: zone, height: 266, due: isDue && !band.isEmpty ? band.count : nil, outlines: false)
                     .overlay {
                         HStack(spacing: 2) {
                             ForEach(0...band.count, id: \.self) { index in
@@ -182,6 +187,7 @@ struct TodayView: View {
                                 }
                             }
                         }
+                        .padding(.horizontal, Ink.margin)
                     }
             }
         }
@@ -196,7 +202,7 @@ struct TodayView: View {
             .foregroundStyle(isNewest ? Ink.text : Ink.muted)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .padding(.leading, index == 0 ? Ink.margin : 8)
+            .padding(.trailing, 4)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 

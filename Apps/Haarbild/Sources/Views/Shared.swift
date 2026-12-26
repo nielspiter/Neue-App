@@ -61,6 +61,12 @@ enum HairWords {
         }
     }
 
+    /// Wie `change`, aber für zwei frei gewählte Checks: „wie zuletzt“ wäre dort falsch, wenn das ältere nicht das letzte Foto ist.
+    static func pairChange(old: DensityLevel?, new: DensityLevel?, trend: HairMath.Trend?) -> String? {
+        guard let text = change(old: old, new: new, trend: trend) else { return nil }
+        return trend == .stable ? T("zone.unchanged") : text
+    }
+
     /// Zahlen bis zwölf als Wort, wie im Satz. Polnisch behält Ziffern, dort hängt die Form am Fall.
     /// - Parameter feminine: Portugiesisch unterscheidet „dois“ und „duas“.
     static func number(_ value: Int, feminine: Bool = false, language: String = AppLang.current) -> String {
@@ -91,6 +97,9 @@ enum HairWords {
 extension DensityLevel {
     /// Gefüllte Felder der dreistufigen Skala: licht 1, mittel 2, dicht 3. „Sehr licht“ liegt darunter und füllt keines.
     var filledSteps: Int { rawValue - 1 }
+
+    /// Stufe für sich allein: „mittel“ sagt ohne Zusatz nicht, was gemeint ist. „Licht“ und „dicht“ schon.
+    var label: String { self == .medium ? T("level.medium.label") : title }
 }
 
 /// Der Maßstab zu „licht“, „mittel“ und „dicht“: drei Felder. Das Wort steht immer daneben, für VoiceOver genügt es.
@@ -136,7 +145,7 @@ struct LevelRow: View {
         if let level {
             HStack(spacing: 10) {
                 LevelBar(level: level).frame(width: 60)
-                Text(level.title).foregroundStyle(Ink.text).lineLimit(1)
+                Text(level.label).foregroundStyle(Ink.text).lineLimit(1)
             }
         }
     }
@@ -206,7 +215,6 @@ extension HairCheck {
 /// Foto einer Zone, füllt den angebotenen Platz; ohne Foto eine ruhige Fläche mit dem Zeichen der App.
 struct ZonePhoto: View {
     let image: UIImage?
-    var cornerRadius: CGFloat = 12
 
     var body: some View {
         Color.clear
@@ -221,7 +229,7 @@ struct ZonePhoto: View {
                     }
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .clipped()
             .accessibilityHidden(true)
     }
 }

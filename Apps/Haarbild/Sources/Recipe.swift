@@ -75,6 +75,11 @@ enum AppRecipe {
         // Dienst käme sonst zu eigenen Fotos eine erfundene Einschätzung.
         demo = Bundle.main.url(forResource: "DemoHairCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         #endif
+        var config = Self.config
+        // Bildschirmfoto der Kamera: so viele Gratis-Checks, wie nach den Beispieldaten übrig sind, ohne den echten Zähler anzufassen.
+        if ScreenshotSupport.showCamera, let used = ScreenshotSupport.sampleFreeUsed {
+            config.freeScans = max(freeChecks - used, 1)
+        }
         return CoreServices(config: config, paywall: paywall(plan: plan), demoResult: demo)
     }
 

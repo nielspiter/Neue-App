@@ -13,6 +13,7 @@
 "zone.notVisible" = "hors photo";
 "level.dense" = "dense";
 "level.medium" = "moyenne";
+"level.medium.label" = "Densité : moyenne";
 "level.thin" = "clairsemée";
 "level.veryThin" = "très clairsemée";
 "scale.norwood" = "Norwood";
@@ -136,6 +137,7 @@
 "zone.before" = "avant : %@";
 "zone.denser" = "un peu plus dense";
 "zone.thinner" = "un peu plus clairsemée";
+"zone.unchanged" = "pas de différence";
 "zone.same" = "comme avant";
 "today.start.title" = "Ta photo de départ est là";
 "today.start.d" = "La même zone viendra se placer à côté.";
@@ -159,7 +161,6 @@
 "welcome.text" = "Deux photos du même endroit, une couture. Si les cheveux se prolongent, aucune différence n’est visible.";
 "welcome.note" = "Pour l’analyse, photos et réponses vont à un service d’IA. Haarbild enregistre tes bilans uniquement sur ton iPhone. Dès 18 ans.";
 "welcome.a11y" = "Exemple créé par IA : deux images d’un vertex, avant à gauche, aujourd’hui à droite. Les cheveux se prolongent au-delà de la couture.";
-"example" = "Exemple";
 "seam.hint" = "Glisse pour comparer";
 "seam.a11y" = "Couture entre l’ancienne et la nouvelle photo : %@";
 "paywall.headline" = "Vois ce qui change vraiment";
@@ -220,7 +221,6 @@
 "result.discard.title" = "Fermer sans enregistrer ?";
 "result.discard.body" = "Les photos et le résultat de ce bilan seront perdus.";
 "result.density" = "Densité visible";
-"result.demo" = "Exemple avec des images créées par IA.";
 "result.notCounted" = "Cette photo ne compte pas comme bilan.";
 "result.retake" = "Reprendre la photo";
 "issue.no_hair" = "Pas de cheveux visibles";

@@ -66,6 +66,7 @@ struct ComparePage: View {
                 VStack(alignment: .leading, spacing: 0) {
                     picture(pair, zone: zone, top: top)
                         .frame(height: min(600, total * (isLarge ? 0.5 : 0.7)))
+                    SampleNote()
                     VStack(alignment: .leading, spacing: 0) {
                         Text(title(pair, zone)).sectionTitle()
                         if let pair {
@@ -170,10 +171,11 @@ struct ComparePage: View {
         guard let pair = self.pair(zone) else { return ZoneTile(zone: zone, level: T("result.missing")) }
         let old = HairMath.heldLevels(of: pair.before, in: checks)[zone]
         let new = HairMath.heldLevels(of: pair.after, in: checks)[zone]
+        let change = HairWords.pairChange(old: old, new: new, trend: trend(pair, zone))
         return ZoneTile(zone: zone, before: pair.before.zoneImage(zone), after: pair.after.zoneImage(zone), joined: pair.isReliable,
-                        change: HairWords.change(old: old, new: new, trend: trend(pair, zone)),
+                        change: change,
                         step: pair.after.isImported ? nil : new,
-                        level: pair.after.isImported ? nil : new?.title,
-                        note: HairWords.note(old: old, new: new, trend: trend(pair, zone)))
+                        level: pair.after.isImported ? nil : new?.label,
+                        note: old == new ? nil : HairWords.note(old: old, new: new, trend: trend(pair, zone)))
     }
 }

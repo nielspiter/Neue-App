@@ -19,8 +19,6 @@ enum Ink {
     /// Schalter: dunkel genug, dass der weiße Knopf darauf auch im Dunkelmodus zu sehen ist.
     static let toggle = shade(0x17181C, 0x7D838E)
     static let signal = shade(0x00A3E0, 0x3DBCEF)
-    /// Dunkler Grund für weiße Schrift auf Fotos.
-    static let glass = Color(red: 0.08, green: 0.082, blue: 0.098).opacity(0.62)
     /// Zeichen auf dem weißen Grund runder Knöpfe über Fotos, hell wie dunkel gleich.
     static let onWhite = Color(red: 0.09, green: 0.094, blue: 0.11)
 

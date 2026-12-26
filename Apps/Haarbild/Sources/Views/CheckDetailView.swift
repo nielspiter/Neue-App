@@ -42,6 +42,7 @@ struct CheckDetailView: View {
                     PhotoLabel(text: check.date.dayMonth)
                 }
                 .frame(height: 340)
+                SampleNote()
                 VStack(alignment: .leading, spacing: 0) {
                     if let story, let analysis = check.analysis {
                         verdict(story, analysis)
@@ -136,7 +137,7 @@ struct CheckDetailView: View {
     private func tiles(_ story: HairMath.Story?) -> [ZoneTile] {
         HairZone.allCases.map { zone in
             let image = check.zoneImage(zone)
-            let level = check.isImported ? nil : story?.levels[zone]?.title ?? T("zone.notVisible")
+            let level = check.isImported ? nil : story?.levels[zone]?.label ?? T("zone.notVisible")
             return ZoneTile(zone: zone, before: image == nil ? nil : story?.previousCheck?.zoneImage(zone), after: image,
                             joined: joined(story),
                             change: HairWords.change(old: story?.previous[zone], new: story?.levels[zone], trend: story?.change.trends[zone]),
@@ -285,7 +286,7 @@ struct ImportPhotosSheet: View {
                 }
             ), matching: .images) {
                 HStack(spacing: 14) {
-                    ZonePhoto(image: photos[zone].flatMap(UIImage.init(data:)), cornerRadius: 8).frame(width: 48, height: 64)
+                    ZonePhoto(image: photos[zone].flatMap(UIImage.init(data:))).frame(width: 48, height: 64)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(zone.title).font(.body).foregroundStyle(Ink.text)
                         Text(photos[zone] == nil ? T("import.pick") : T("import.picked"))

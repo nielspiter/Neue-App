@@ -76,7 +76,7 @@ des Vermittlers (Kern und Vermittler).
 - Hinweis „keine ärztliche Beratung“ auf jeder Seite mit Werten.
 - Keine Zusage zu Haarwuchs: Beim Schritt Massage steht ausdrücklich, dass Haarwuchs dadurch nicht belegt ist.
 - Das Beispiel-Ergebnis gibt es nur in Test-Builds. In der echten App kommt ohne eingerichteten Dienst eine Fehlermeldung, nie eine erfundene Einschätzung.
-- Beispielbilder sind mit KI erzeugt (OpenAI), Dezember 2026; die Menschen gibt es nicht (Herkunft: `BILDNACHWEISE.md`). Eigener Kopf braun, in den Fragen grau, schwarz, blond. Sie tragen im Einstieg und auf der Bezahlseite das Wort „Beispiel“, in den Fragen und im Beispiel-Ergebnis steht dazu, dass sie mit KI erzeugt sind.
+- Beispielbilder sind mit KI erzeugt (OpenAI), Dezember 2026; die Menschen gibt es nicht (Herkunft: `BILDNACHWEISE.md`). Eigener Kopf braun, in den Fragen grau, schwarz, blond. Rechts unter dem Bild steht überall derselbe Satz: „Beispiele, mit KI erzeugt“.
 
 ## Fotos vor dem Store
 Alle Beispielbilder sind mit KI erzeugt. Echte Fotos wären vor dem Start besser, von einer erwachsenen Person mit schriftlicher Einwilligung, ohne erkennbares

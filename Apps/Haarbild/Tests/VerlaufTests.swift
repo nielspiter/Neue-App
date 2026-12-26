@@ -166,6 +166,29 @@ final class VerlaufTests: XCTestCase {
         XCTAssertEqual(SeamMath.imageRect(image: .zero, crop: HairZone.top.wide, in: frames[0]), .zero)
     }
 
+    /// Drei Checks einer Beispielreihe sind drei verschiedene Fotos.
+    @MainActor func testSampleSeriesNeverRepeatsAPhoto() {
+        for zone in HairZone.allCases {
+            for steady in [true, false] {
+                let photos = (0...2).map { DemoArt.hair(zone: zone, step: $0, steady: steady).pngData() }
+                XCTAssertFalse(photos.contains(nil))
+                XCTAssertEqual(Set(photos).count, 3, zone.rawValue)
+            }
+        }
+    }
+
+    /// Frei gewählte Checks: „wie zuletzt“ stimmt dort nicht, wenn das ältere nicht das letzte Foto ist.
+    func testPairNeverSaysAsBefore() {
+        XCTAssertEqual(HairWords.pairChange(old: .medium, new: .medium, trend: .stable), T("zone.unchanged"))
+        XCTAssertEqual(HairWords.pairChange(old: .medium, new: .thin, trend: .down), T("zone.thinner"))
+        XCTAssertNil(HairWords.pairChange(old: nil, new: .thin, trend: .stable))
+        XCTAssertEqual(DensityLevel.medium.label, T("level.medium.label"))
+    }
+
+    func testEveryZoneHasAnOutlineForEmptyPlaces() {
+        for zone in HairZone.allCases { XCTAssertFalse(HeadOutline.path(zone).isEmpty) }
+    }
+
     func testSeamStaysInReach() {
         XCTAssertEqual(SeamMath.clamp(-1), 0.08)
         XCTAssertEqual(SeamMath.clamp(0.5), 0.5)

@@ -13,6 +13,7 @@
 "zone.notVisible" = "fora da foto";
 "level.dense" = "densa";
 "level.medium" = "média";
+"level.medium.label" = "Densidade: média";
 "level.thin" = "rala";
 "level.veryThin" = "muito rala";
 "scale.norwood" = "Norwood";
@@ -136,6 +137,7 @@
 "zone.before" = "antes: %@";
 "zone.denser" = "um pouco mais densa";
 "zone.thinner" = "um pouco mais rala";
+"zone.unchanged" = "sem diferença";
 "zone.same" = "como antes";
 "today.start.title" = "A tua foto de partida está pronta";
 "today.start.d" = "Aqui ao lado ficará a mesma zona.";
@@ -159,7 +161,6 @@
 "welcome.text" = "Duas fotos do mesmo ponto, uma costura. Se o cabelo continua, não se vê diferença.";
 "welcome.note" = "Para a análise, fotos e respostas vão para um serviço de IA. O Haarbild guarda os registos só no teu iPhone. A partir dos 18 anos.";
 "welcome.a11y" = "Exemplo criado com IA: duas imagens de uma coroa, antes à esquerda, hoje à direita. O cabelo continua para lá da costura.";
-"example" = "Exemplo";
 "seam.hint" = "Arrasta para comparar";
 "seam.a11y" = "Costura entre a foto antiga e a nova: %@";
 "paywall.headline" = "Vê o que muda mesmo";
@@ -220,7 +221,6 @@
 "result.discard.title" = "Fechar sem guardar?";
 "result.discard.body" = "As fotos e o resultado deste registo perdem-se.";
 "result.density" = "Densidade visível";
-"result.demo" = "Exemplo com imagens criadas com IA.";
 "result.notCounted" = "Esta foto não conta como registo.";
 "result.retake" = "Tirar outra foto";
 "issue.no_hair" = "Não se vê cabelo";

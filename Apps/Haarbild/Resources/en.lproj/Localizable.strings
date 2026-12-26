@@ -13,6 +13,7 @@
 "zone.notVisible" = "not in photo";
 "level.dense" = "dense";
 "level.medium" = "medium";
+"level.medium.label" = "Density: medium";
 "level.thin" = "thin";
 "level.veryThin" = "very thin";
 "scale.norwood" = "Norwood";
@@ -136,6 +137,7 @@
 "zone.before" = "before: %@";
 "zone.denser" = "slightly denser";
 "zone.thinner" = "slightly thinner";
+"zone.unchanged" = "no difference";
 "zone.same" = "as before";
 "today.start.title" = "Your first photo is in";
 "today.start.d" = "The same spot goes here next.";
@@ -159,7 +161,6 @@
 "welcome.text" = "Two photos of the same spot, one seam. If the hair runs straight through, there is no visible difference.";
 "welcome.note" = "For the analysis, photos and answers go to an AI service. Haarbild saves your checks on your iPhone only. Ages 18 and over.";
 "welcome.a11y" = "Example made with AI: two pictures of a crown, earlier on the left, today on the right. The hair continues across the seam.";
-"example" = "Example";
 "seam.hint" = "Drag to compare";
 "seam.a11y" = "Seam between old and new photo: %@";
 "paywall.headline" = "See what is really changing";
@@ -220,7 +221,6 @@
 "result.discard.title" = "Close without saving?";
 "result.discard.body" = "The photos and result of this check will be lost.";
 "result.density" = "How dense it looks";
-"result.demo" = "Example with pictures made with AI.";
 "result.notCounted" = "This photo does not count as a check.";
 "result.retake" = "Take a new photo";
 "issue.no_hair" = "No hair visible";

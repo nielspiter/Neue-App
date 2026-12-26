@@ -75,6 +75,7 @@ struct ProfileScreen: View {
             .padding(.horizontal, Ink.margin)
             StripBand(images: half.images(zone), zone: zone, height: 132).padding(.top, 14)
             StripDates(dates: half.dates, newest: half.checks.lastIndex { $0 != nil }).padding(.top, 7)
+            SampleNote()
         }
     }
 

@@ -13,6 +13,7 @@
 "zone.notVisible" = "nicht im Bild";
 "level.dense" = "dicht";
 "level.medium" = "mittel";
+"level.medium.label" = "Dichte: mittel";
 "level.thin" = "licht";
 "level.veryThin" = "sehr licht";
 "scale.norwood" = "Norwood";
@@ -136,6 +137,7 @@
 "zone.before" = "vorher %@";
 "zone.denser" = "etwas dichter";
 "zone.thinner" = "etwas lichter";
+"zone.unchanged" = "kein Unterschied";
 "zone.same" = "wie zuletzt";
 "today.start.title" = "Dein Startbild ist da";
 "today.start.d" = "Hier kommt dieselbe Stelle daneben.";
@@ -159,7 +161,6 @@
 "welcome.text" = "Zwei Fotos derselben Stelle, eine Naht. Laufen die Haare durch, ist kein Unterschied zu sehen.";
 "welcome.note" = "Zur Auswertung gehen Fotos und Angaben an einen KI-Dienst. Checks speichert Haarbild nur auf deinem iPhone. Ab 18 Jahren.";
 "welcome.a11y" = "Beispiel, mit KI erzeugt: zwei Bilder eines Haarwirbels, links früher, rechts heute. Die Haare laufen über die Naht weiter.";
-"example" = "Beispiel";
 "seam.hint" = "Zum Vergleichen ziehen";
 "seam.a11y" = "Naht zwischen altem und neuem Foto: %@";
 "paywall.headline" = "Sieh, was sich wirklich tut";
@@ -220,7 +221,6 @@
 "result.discard.title" = "Ohne Sichern schließen?";
 "result.discard.body" = "Fotos und Ergebnis dieses Checks gehen dann verloren.";
 "result.density" = "So dicht wirkt es";
-"result.demo" = "Beispiel mit Bildern, die mit KI erzeugt sind.";
 "result.notCounted" = "Dieses Foto zählt nicht als Check.";
 "result.retake" = "Neues Foto machen";
 "issue.no_hair" = "Kein Haar zu erkennen";

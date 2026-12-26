@@ -81,7 +81,7 @@ struct HairResultView: View {
                     if let first = shownImages.first {
                         Color.clear.frame(width: 150, height: 200)
                             .overlay { Image(uiImage: first).resizable().scaledToFill() }
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .clipped()
                             .accessibilityHidden(true)
                     }
                     Text(issueTitle).headline().padding(.top, 12)
@@ -142,6 +142,7 @@ struct HairResultView: View {
                         PageStack(fold: isLarge ? nil : geo.size.height + top - Self.actionsHeight) {
                             picture(story, zone: zone, top: top)
                                 .frame(height: min(352, total * (isLarge ? 0.38 : 0.415)))
+                            if isDemo { ExampleNote() }
                             VStack(alignment: .leading, spacing: 0) {
                                 answer(story)
                                 if isLarge { actions.padding(.top, 20) }
@@ -151,9 +152,9 @@ struct HairResultView: View {
                                 }
                             }
                             .padding(.horizontal, Ink.margin)
-                            .padding(.top, 18)
+                            .padding(.top, isDemo ? 8 : 18)
                             more { withAnimation { proxy.scrollTo("details", anchor: .top) } }
-                            Text((isDemo ? T("result.demo") + " " : "") + T("result.short")).font(.footnote).foregroundStyle(Ink.muted)
+                            Text(T("result.short")).font(.footnote).foregroundStyle(Ink.muted)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.horizontal, Ink.margin)
                                 .padding(.top, 12)
@@ -239,7 +240,7 @@ struct HairResultView: View {
             let image = newImage(zone)
             let change = HairWords.change(old: story.previous[zone], new: story.levels[zone], trend: story.change.trends[zone])
             // Oben steht nur die Veränderung, die Dichte weiter unten. Gibt es keinen Vergleich, ist die Dichte die Antwort.
-            let level: String? = change == nil ? story.levels[zone]?.title ?? T("zone.notVisible") : nil
+            let level: String? = change == nil ? story.levels[zone]?.label ?? T("zone.notVisible") : nil
             return ZoneTile(zone: zone, before: image == nil ? nil : story.previousCheck?.zoneImage(zone), after: image,
                             joined: story.isComparable,
                             change: image == nil ? nil : change,

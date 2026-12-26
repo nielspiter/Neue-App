@@ -36,6 +36,9 @@ enum ScreenshotSupport {
         #endif
     }
 
+    /// Auf den Seiten liegen erzeugte Beispielfotos: Dann steht der Hinweis darunter (`SampleNote`). In der echten App immer `false`.
+    static var showsSamples: Bool { isSeeding }
+
     /// Leerer Stand direkt nach dem Fragebogen (`-seedEmpty YES`), nur in Test-Builds.
     private static var isEmptyShot: Bool {
         #if DEBUG
@@ -52,7 +55,8 @@ enum ScreenshotSupport {
 
     /// Verbrauchte Gratis-Checks passend zu den Beispieldaten; sonst `nil` (dann gilt der echte Zähler).
     static var sampleFreeUsed: Int? {
-        if isSeeding { return startOnly ? 1 : AppRecipe.freeChecks }
+        // Beim Ergebnis und in der Kamera entsteht der dritte Check gerade erst.
+        if isSeeding { return startOnly ? 1 : isShot ? AppRecipe.freeChecks - 1 : AppRecipe.freeChecks }
         return isEmptyShot ? 0 : nil
     }
 
@@ -152,7 +156,8 @@ enum ScreenshotSupport {
 }
 
 /// Haar-Ansichten für Begrüßung, Bezahlseite und Beispiel-Ergebnis, mit KI erzeugt (die Menschen gibt es nicht).
-/// Überall als Beispiel gekennzeichnet. Alle Bilder eines Bereichs liegen deckungsgleich.
+/// Überall als Beispiel gekennzeichnet. Alle Bilder eines Bereichs zeigen
+/// dieselbe Stelle, das mittlere mit etwas anderem Winkel und Licht.
 enum DemoArt {
     /// - Parameters:
     ///   - step: 0 = ältestes Bild, 1 = mittleres, 2 = neuestes.
@@ -161,11 +166,11 @@ enum DemoArt {
         let index = min(max(step, 0), 2)
         switch zone {
         case .hairline:
-            let names = steady ? ["demo-ansatz-frueher", "demo-ansatz-frueher", "demo-scan"]
+            let names = steady ? ["demo-ansatz-frueher", "demo-ansatz-mitte", "demo-scan"]
                 : ["demo-ansatz-frueher", "demo-scan", "demo-ansatz-lichter"]
             return file(names[index])
-        case .top: return file(index < 2 ? "demo-oberkopf-frueher" : "demo-oberkopf")
-        case .crown: return file(index < 2 ? "demo-wirbel-frueher" : "demo-wirbel")
+        case .top: return file(["demo-oberkopf-frueher", "demo-oberkopf-mitte", "demo-oberkopf"][index])
+        case .crown: return file(["demo-wirbel-frueher", "demo-wirbel-mitte", "demo-wirbel"][index])
         }
     }
 

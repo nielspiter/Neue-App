@@ -13,6 +13,7 @@
 "zone.notVisible" = "non in foto";
 "level.dense" = "densa";
 "level.medium" = "media";
+"level.medium.label" = "Densità: media";
 "level.thin" = "rada";
 "level.veryThin" = "molto rada";
 "scale.norwood" = "Norwood";
@@ -136,6 +137,7 @@
 "zone.before" = "prima: %@";
 "zone.denser" = "un po’ più densa";
 "zone.thinner" = "un po’ più rada";
+"zone.unchanged" = "nessuna differenza";
 "zone.same" = "come prima";
 "today.start.title" = "La tua foto di partenza c’è";
 "today.start.d" = "Qui accanto andrà lo stesso punto.";
@@ -159,7 +161,6 @@
 "welcome.text" = "Due foto dello stesso punto, una cucitura. Se i capelli proseguono, non si vede alcuna differenza.";
 "welcome.note" = "Per l’analisi, foto e risposte vanno a un servizio di IA. Haarbild salva i controlli solo sul tuo iPhone. Dai 18 anni.";
 "welcome.a11y" = "Esempio creato con l’IA: due immagini di un vertice, prima a sinistra, oggi a destra. I capelli proseguono oltre la cucitura.";
-"example" = "Esempio";
 "seam.hint" = "Trascina per confrontare";
 "seam.a11y" = "Cucitura tra la foto vecchia e la nuova: %@";
 "paywall.headline" = "Guarda cosa cambia davvero";
@@ -220,7 +221,6 @@
 "result.discard.title" = "Chiudere senza salvare?";
 "result.discard.body" = "Le foto e il risultato di questo controllo andranno persi.";
 "result.density" = "Densità visibile";
-"result.demo" = "Esempio con immagini create con l’IA.";
 "result.notCounted" = "Questa foto non conta come controllo.";
 "result.retake" = "Scatta un’altra foto";
 "issue.no_hair" = "Nessun capello visibile";

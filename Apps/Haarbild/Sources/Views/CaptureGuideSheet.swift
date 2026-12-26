@@ -27,6 +27,7 @@ struct CaptureGuideSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 10)
                     sequence.padding(.top, 26)
+                    if template != nil { SampleNote().padding(.horizontal, -Ink.margin) }
                     if HairMath.isTooSoon(last: lastDate, now: now) {
                         Text(T("guide.soon")).font(.body).foregroundStyle(Ink.text)
                             .fixedSize(horizontal: false, vertical: true)

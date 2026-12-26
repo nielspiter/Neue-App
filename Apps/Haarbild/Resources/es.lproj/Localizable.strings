@@ -13,6 +13,7 @@
 "zone.notVisible" = "fuera de foto";
 "level.dense" = "densa";
 "level.medium" = "media";
+"level.medium.label" = "Densidad: media";
 "level.thin" = "rala";
 "level.veryThin" = "muy rala";
 "scale.norwood" = "Norwood";
@@ -136,6 +137,7 @@
 "zone.before" = "antes: %@";
 "zone.denser" = "algo más densa";
 "zone.thinner" = "algo más rala";
+"zone.unchanged" = "sin diferencia";
 "zone.same" = "como antes";
 "today.start.title" = "Tu foto de partida ya está";
 "today.start.d" = "Aquí al lado irá la misma zona.";
@@ -159,7 +161,6 @@
 "welcome.text" = "Dos fotos del mismo punto, una costura. Si el pelo continúa, no se ve ninguna diferencia.";
 "welcome.note" = "Para el análisis, las fotos y respuestas van a un servicio de IA. Haarbild guarda tus revisiones solo en tu iPhone. A partir de 18 años.";
 "welcome.a11y" = "Ejemplo creado con IA: dos imágenes de una coronilla, antes a la izquierda, hoy a la derecha. El pelo continúa al otro lado de la costura.";
-"example" = "Ejemplo";
 "seam.hint" = "Arrastra para comparar";
 "seam.a11y" = "Costura entre la foto antigua y la nueva: %@";
 "paywall.headline" = "Mira qué cambia de verdad";
@@ -220,7 +221,6 @@
 "result.discard.title" = "¿Cerrar sin guardar?";
 "result.discard.body" = "Se perderán las fotos y el resultado de esta revisión.";
 "result.density" = "Qué densidad se aprecia";
-"result.demo" = "Ejemplo con imágenes creadas con IA.";
 "result.notCounted" = "Esta foto no cuenta como revisión.";
 "result.retake" = "Hacer otra foto";
 "issue.no_hair" = "No se ve pelo";

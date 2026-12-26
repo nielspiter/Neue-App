@@ -185,10 +185,8 @@ struct HairPaywall: View {
             let isExample = half.done == 0
             VStack(spacing: 7) {
                 StripBand(images: isExample ? examples(half.dates.count, zone) : half.images(zone), zone: zone, height: isLarge ? 160 : 176)
-                    .overlay(alignment: .bottomLeading) {
-                        if isExample { ExampleTag().padding(.leading, Ink.margin).padding(.bottom, 12) }
-                    }
                 StripDates(dates: half.dates, newest: isExample ? nil : half.checks.lastIndex { $0 != nil })
+                if isExample { ExampleNote() } else { SampleNote() }
             }
         }
     }

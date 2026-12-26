@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 /// Kamera-Vorlage für den ersten Check: ein feiner weißer Kopfumriss je Aufnahme. Ab dem zweiten Check
@@ -20,6 +21,13 @@ enum HeadOutline {
                 cg.strokePath()
             }
         }
+    }
+
+    /// Alle Linien einer Aufnahme in den Maßen der Vorlage, für die leeren Plätze (`ZoneOutline`).
+    static func path(_ zone: HairZone) -> Path {
+        var all = Path()
+        for line in paths(zone) { all.addPath(Path(line.cgPath)) }
+        return all
     }
 
     private static func paths(_ zone: HairZone) -> [UIBezierPath] {

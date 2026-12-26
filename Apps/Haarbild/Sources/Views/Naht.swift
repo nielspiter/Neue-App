@@ -104,6 +104,8 @@ struct SeamImage: View, Animatable {
     let crop: PhotoCrop
     /// Lage der Naht, 0 bis 1 von links.
     var position: CGFloat = 0.5
+    /// Höhe des dunklen Verlaufs für weiße Schrift oben. Er liegt unter der Kante, damit sie überall gleich hell bleibt.
+    var shade: CGFloat = 0
 
     var animatableData: CGFloat {
         get { position }
@@ -119,6 +121,7 @@ struct SeamImage: View, Animatable {
                     .mask(alignment: .topTrailing) {
                         Rectangle().frame(width: max(geo.size.width - x, 0))
                     }
+                if shade > 0 { PhotoShade(height: shade) }
                 Rectangle().fill(Ink.signal)
                     .frame(width: 3)
                     .offset(x: x - 1.5)
@@ -190,8 +193,7 @@ struct SeamView<Before: View, After: View>: View {
         GeometryReader { geo in
             let x = geo.size.width * position
             ZStack(alignment: .topLeading) {
-                SeamImage(before: before, after: after, crop: zone.wide, position: position)
-                PhotoShade(height: labelTop + 108)
+                SeamImage(before: before, after: after, crop: zone.wide, position: position, shade: labelTop + 108)
                 handle(width: geo.size.width, height: geo.size.height)
                     .offset(x: x - 32)
                 // Beschriftungen weichen, sobald die Naht über sie läuft.
@@ -405,10 +407,10 @@ struct ZoneTiles: View {
                 Ink.slot
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .clipped()
         .overlay {
             if selection == tile.zone {
-                RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Ink.text, lineWidth: 2).padding(-4)
+                Rectangle().strokeBorder(Ink.text, lineWidth: 2).padding(-4)
             }
         }
         .accessibilityHidden(true)
@@ -428,6 +430,34 @@ struct ZoneTiles: View {
     }
 }
 
+/// Blasser Kopfumriss auf einem leeren Platz, solange es noch gar kein Foto gibt: dieselbe Zeichnung wie in der Kamera.
+struct ZoneOutline: View {
+    let zone: HairZone
+
+    private struct Outline: Shape {
+        let zone: HairZone
+
+        func path(in rect: CGRect) -> Path {
+            let path = HeadOutline.path(zone)
+            let box = path.boundingRect
+            guard box.width > 0, box.height > 0 else { return Path() }
+            let scale = min(rect.width / box.width, rect.height / box.height)
+            var move = CGAffineTransform(translationX: rect.midX, y: rect.midY)
+            move = move.scaledBy(x: scale, y: scale)
+            move = move.translatedBy(x: -box.midX, y: -box.midY)
+            return path.applying(move)
+        }
+    }
+
+    var body: some View {
+        Outline(zone: zone)
+            .stroke(Ink.quiet.opacity(0.55), style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
+            .padding(8)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Dieselbe Stelle, ein Streifen je Check. Leere Plätze sind Checks, die es noch nicht gibt.
 struct StripBand: View {
     let images: [UIImage?]
@@ -435,6 +465,10 @@ struct StripBand: View {
     let height: CGFloat
     /// Platz, der heute dran ist: Dann beginnt dort das neueste Foto.
     var due: Int?
+    /// Ohne ein einziges Foto zeigen die leeren Plätze blass, was dort hinkommt. Neben Fotos wird nichts gezeichnet.
+    var outlines = true
+
+    private var isEmpty: Bool { images.allSatisfy { $0 == nil } }
 
     /// Der Streifen mit der hellblauen Kante. Beim allerersten Foto gibt es kein „neuer als“.
     private var marked: Int? {
@@ -451,6 +485,7 @@ struct StripBand: View {
                         CropPhoto(image: image, crop: zone.strip)
                     } else {
                         Ink.slot
+                        if outlines, isEmpty { ZoneOutline(zone: zone) }
                     }
                     if index == marked { Rectangle().fill(Ink.signal).frame(width: 3) }
                 }
@@ -458,6 +493,7 @@ struct StripBand: View {
             }
         }
         .frame(height: height)
+        .padding(.horizontal, Ink.margin)
         .accessibilityHidden(true)
     }
 }
@@ -476,11 +512,11 @@ struct StripDates: View {
                 }
                 .fontWeight(index == newest ? .semibold : .regular)
                 .foregroundStyle(index == newest ? Ink.text : Ink.muted)
-                // Links bündig wie die Tage auf „Heute“; der erste Tag steht auf dem Seitenrand.
-                .padding(.leading, index == 0 ? Ink.margin : 6)
+                .padding(.trailing, 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .padding(.horizontal, Ink.margin)
         .font(.footnote)
         .lineLimit(1)
         .minimumScaleFactor(0.6)

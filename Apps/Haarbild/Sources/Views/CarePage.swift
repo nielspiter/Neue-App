@@ -117,7 +117,9 @@ struct CareBand: View {
                 Text(T("care.since", sinceLast(last, now: now))).headline().padding(.horizontal, Ink.margin)
                 let shown = columns(all, band, now: now)
                 if isLarge {
-                    strip(band).padding(.top, 16)
+                    // Auch in größter Schrift steht über jeder Spalte ihr Tag, auch über dem leeren Platz.
+                    labels(shown, \.day, muted: true).padding(.top, 16)
+                    strip(band).padding(.top, 7)
                     ForEach(shown) { column in
                         PairRow(title: column.day, value: column.count, line: false).padding(.horizontal, Ink.margin).padding(.top, 10)
                     }
@@ -126,6 +128,7 @@ struct CareBand: View {
                     strip(band).padding(.top, 7)
                     labels(shown, \.count, muted: false).padding(.top, 8)
                 }
+                SampleNote()
                 Text(T("care.strip.note")).font(.subheadline).foregroundStyle(Ink.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Ink.margin)
@@ -149,10 +152,11 @@ struct CareBand: View {
                 Text(column[keyPath: text])
                     .fontWeight(column.isNewest && muted ? .semibold : .regular)
                     .foregroundStyle(muted && !column.isNewest ? Ink.muted : Ink.text)
-                    .padding(.leading, column.id == 0 ? Ink.margin : 8)
+                    .padding(.trailing, 4)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .padding(.horizontal, Ink.margin)
         .font(.subheadline)
         .lineLimit(1)
         .minimumScaleFactor(0.7)

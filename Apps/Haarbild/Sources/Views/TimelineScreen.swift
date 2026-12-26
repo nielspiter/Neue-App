@@ -110,10 +110,11 @@ struct TimelineScreen: View {
                     .foregroundStyle(index == newest ? Ink.text : Ink.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .padding(.leading, index == 0 ? Ink.margin : 8)
+                    .padding(.trailing, 4)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .padding(.horizontal, Ink.margin)
         .padding(.top, 14)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityHidden(true)
@@ -121,7 +122,7 @@ struct TimelineScreen: View {
             VStack(alignment: .leading, spacing: 0) {
                 if isLarge {
                     // In größter Schrift genügt das Wort: Die Skala bräuchte eine eigene Zeile und sähe aus wie Striche.
-                    PairRow(title: zone.title, value: levels[zone]?.title ?? " ", line: false, strong: true, stacked: true)
+                    PairRow(title: zone.title, value: levels[zone]?.label ?? " ", line: false, strong: true, stacked: true)
                         .padding(.horizontal, Ink.margin)
                         .padding(.top, 7)
                         .padding(.bottom, 4)
@@ -138,8 +139,10 @@ struct TimelineScreen: View {
                     }
                 }
                 .frame(height: 113)
+                .padding(.horizontal, Ink.margin)
             }
         }
+        SampleNote()
     }
 
     @ViewBuilder private func cell(_ check: HairCheck?, zone: HairZone, isNewest: Bool) -> some View {
@@ -160,7 +163,12 @@ struct TimelineScreen: View {
             .accessibilityLabel("\(zone.title), \(check.date.fullDay)")
             .accessibilityHint(T("timeline.open.hint"))
         } else {
-            Ink.slot.frame(maxWidth: .infinity, maxHeight: .infinity).accessibilityHidden(true)
+            ZStack {
+                Ink.slot
+                if strips.isEmpty { ZoneOutline(zone: zone) }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityHidden(true)
         }
     }
 
