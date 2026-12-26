@@ -66,10 +66,13 @@ struct TodayView: View {
 
     /// Über der Menüleiste läuft der Inhalt weich aus: Ihr Strich liegt nie auf einem angeschnittenen Foto.
     private var fade: some View {
-        LinearGradient(colors: [Ink.sheet.opacity(0), Ink.sheet], startPoint: .top, endPoint: .bottom)
-            .frame(height: 28)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        VStack(spacing: 0) {
+            LinearGradient(colors: [Ink.sheet.opacity(0), Ink.sheet], startPoint: .top, endPoint: .bottom).frame(height: 24)
+            // Bis unter die Leiste: Der sichere Bereich endet höher als ihr Strich, dazwischen schaute der Text wieder hervor.
+            Ink.sheet.frame(height: 4).background(Ink.sheet, ignoresSafeAreaEdges: .bottom)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private func show(_ hit: TransitHit, natal: [Planet: EclipticPosition], reference: Date) {

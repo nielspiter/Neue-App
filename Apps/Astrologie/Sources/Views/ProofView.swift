@@ -40,6 +40,7 @@ struct ProofView: View {
     let place: SkyPlace?
     let onSky: () -> Void
     let onClose: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var hit: TransitHit { proof.hit }
     private var timeKnown: Bool { birth?.timeKnown == true }
@@ -107,24 +108,34 @@ struct ProofView: View {
 
     private func row(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(title).foregroundStyle(Ink.mute)
-                    Spacer(minLength: 12)
-                    Text(value).foregroundStyle(Ink.ink).monospacedDigit()
-                }
-                .lineLimit(1)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).foregroundStyle(Ink.mute)
-                    Text(value).foregroundStyle(Ink.ink).monospacedDigit()
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Group {
+                if typeSize.isAccessibilitySize { largeRow(title, value) } else { sideRow(title, value) }
             }
             .font(InkFont.text(17))
             .padding(.vertical, 12)
             Hairline()
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// Der Wert steht in jeder Zeile rechts neben der Bezeichnung; ist sie lang, bricht sie um.
+    private func sideRow(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title).foregroundStyle(Ink.mute).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Text(value).foregroundStyle(Ink.ink).monospacedDigit().lineLimit(1).fixedSize()
+        }
+    }
+
+    private func largeRow(_ title: String, _ value: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            sideRow(title, value).lineLimit(1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).foregroundStyle(Ink.mute)
+                Text(value).foregroundStyle(Ink.ink).monospacedDigit()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     /// Jetzt am Himmel: der Beweis für draußen.
