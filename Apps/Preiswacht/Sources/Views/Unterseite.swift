@@ -36,7 +36,28 @@ struct Unterseite<Inhalt: View, Fuss: View>: View {
     }
 
     private var kopf: some View {
-        ZStack(alignment: .leading) {
+        Kopfleiste(titel: titel, wert: wert, weg: weg)
+            .overlay(alignment: .leading) {
+                Button { dismiss() } label: {
+                    Zeichen(art: .zurueck, dick: 2.2).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.leading, 5)
+                .accessibilityLabel(T("pay.back"))
+                .accessibilityIdentifier("back")
+            }
+    }
+}
+
+/// Deckende Leiste unter der Uhr, sobald der Titel der Seite weggerollt ist (`weg`).
+struct Kopfleiste: View {
+    let titel: String
+    var wert: String? = nil
+    let weg: Bool
+    @Environment(\.rand) private var rand
+
+    var body: some View {
+        ZStack {
             if weg {
                 HStack(spacing: 0) {
                     Text(titel).schrift(.griff, .semibold).lineLimit(1).truncationMode(.tail)
@@ -48,15 +69,8 @@ struct Unterseite<Inhalt: View, Fuss: View>: View {
                 .accessibilityHidden(true)
                 .transition(.opacity)
             }
-            Button { dismiss() } label: {
-                Zeichen(art: .zurueck, dick: 2.2).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.leading, 5)
-            .accessibilityLabel(T("pay.back"))
-            .accessibilityIdentifier("back")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .frame(height: rand.kopfleiste)
         .background {
             if weg { Palette.paper.overlay(alignment: .bottom) { GaugeRule() }.transition(.opacity) }
@@ -96,13 +110,18 @@ private struct Wischzurueck: UIViewControllerRepresentable {
 // MARK: Blätter
 
 /// Kopf jedes Blatts: Titel links, „Abbrechen“ rechts in derselben Zeile. Passt ein Wort des Titels nicht daneben, steht „Abbrechen“ darüber.
+/// Liegt das Blatt über einem anderen, das schon „Abbrechen“ zeigt, steht rechts ein Kreuz.
 struct BlattKopf: View {
     let titel: String
+    let kreuz: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     var mass = Mass()
 
-    init(_ titel: String) { self.titel = titel }
+    init(_ titel: String, kreuz: Bool = false) {
+        self.titel = titel
+        self.kreuz = kreuz
+    }
 
     /// Auf schmalen iPhones braucht der Titel bei sehr großer Schrift den Platz.
     private var stil: Stil { typeSize.isAccessibilitySize && Screen.width < 390 ? .neben : .text }
@@ -114,7 +133,13 @@ struct BlattKopf: View {
     }
 
     var body: some View {
-        if Self.passt(titel, platz: Screen.width - 56, size: mass.size(.titel), abbrechen: Typo.width(T("action.cancel"), mass.size(stil), .medium)) {
+        if kreuz {
+            HStack(alignment: .top, spacing: 0) {
+                Titel(titel, allein: false)
+                Spacer(minLength: 0)
+                schliessen
+            }
+        } else if Self.passt(titel, platz: Screen.width - 56, size: mass.size(.titel), abbrechen: Typo.width(T("action.cancel"), mass.size(stil), .medium)) {
             HStack(alignment: .top, spacing: 0) {
                 Titel(titel, allein: false)
                 Spacer(minLength: 0)
@@ -133,18 +158,30 @@ struct BlattKopf: View {
             .frame(height: mass.line(.titel)).fixedSize().padding(.leading, 4)
             .accessibilityIdentifier("cancel")
     }
+
+    private var schliessen: some View {
+        Button { dismiss() } label: {
+            // Die rechte Spitze liegt auf der Textkante.
+            Zeichen(art: .kreuz, size: 20, dick: 2.2).foregroundStyle(Palette.ink).treffbar(12, 12).offset(x: 3.5)
+        }
+        .buttonStyle(.plain)
+        .frame(height: mass.line(.titel)).padding(.leading, 12)
+        .accessibilityLabel(T("pay.close"))
+        .accessibilityIdentifier("cancel")
+    }
 }
 
 /// Niedriges Blatt, genau so hoch wie sein Inhalt; passt er nicht auf den Schirm, rollt es.
 struct KleinesBlatt<Inhalt: View>: View {
     let titel: String
+    var kreuz = false
     @ViewBuilder let inhalt: () -> Inhalt
     @State private var hoch: CGFloat = 360
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                BlattKopf(titel)
+                BlattKopf(titel, kreuz: kreuz)
                 inhalt()
             }
             .frame(maxWidth: .infinity, alignment: .leading)

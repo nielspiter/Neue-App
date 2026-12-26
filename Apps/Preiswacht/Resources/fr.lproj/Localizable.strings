@@ -105,7 +105,6 @@
 "status.soldOut" = "Actuellement indisponible";
 "target.edit.hint" = "Glisser vers le haut ou le bas, toucher pour saisir";
 "variant.choose" = "Choisir la version";
-"variant.title" = "Quelle version ?";
 "day.today" = "Aujourd’hui";
 "target.none" = "Pas encore de prix souhaité";
 "price.withShipping" = "dont %@ de livraison";
@@ -279,3 +278,16 @@
 "add.unchecked.variants" = "Sans version choisie, LimitBell ne vérifie pas le prix.";
 "add.unchecked.currency" = "La boutique affiche ses prix en %@. LimitBell ne peut donc rien comparer.";
 "bought.headerBack" = "%@ à récupérer";
+
+/* Runde 13 */
+"target.same" = "C’est le prix actuel.";
+"target.below" = "Déjà %@ de moins actuellement.";
+"target.clear" = "Sans prix souhaité, pas de notification.";
+"target.remove" = "Supprimer le prix";
+"target.suggest" = "Si le champ est vide, la suggestion s’applique : %@.";
+"target.suggest.take" = "Utiliser la suggestion";
+"target.zero" = "Le prix doit être supérieur à 0.";
+"target.unreadable" = "Ce montant n’est pas lisible.";
+"shops.known" = "Ce lien est déjà dans la liste.";
+"variant.row" = "Version";
+"add.keepShort" = "Garder";

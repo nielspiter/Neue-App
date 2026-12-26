@@ -28,8 +28,10 @@ enum ShotDemo {
     /// `-shotScroll YES`: weiter unten. `-shotUndo YES`: dort eine Messung gelöscht, die Zeile „Rückgängig“ bleibt stehen.
     static var scrolled: Bool { an("shotScroll") }
     static var undo: Bool { an("shotUndo") }
-    /// `-shotSheet preis|kauf|wunsch|datenblatt`: ein Blatt, ein Eingabefenster oder eine Unterseite.
+    /// `-shotSheet preis|kauf|wunsch|name|datenblatt`: ein Blatt oder eine Unterseite.
     static var sheet: String? { wort("shotSheet") }
+    /// `-shotWunsch 70`: Das ist im Blatt „Wunschpreis“ schon getippt.
+    static var wunsch: String? { wort("shotWunsch") }
     /// `-shotDrag YES`: Goldlinie wie mitten im Ziehen.
     static var dragged: Bool { an("shotDrag") }
 
@@ -42,18 +44,13 @@ enum ShotDemo {
     private static var noLink: Bool { problems || an("shotNoLink") }
     /// `-shotLong YES`: lange Namen und große Beträge.
     private static var long: Bool { an("shotLong") }
-    /// `-shotBought spaet|mehrere|gleich|vorbei|ohnelink`: Stand der Käufe. `-shotSaved YES`: ein günstiger Kauf für „Gespart“.
+    /// `-shotBought spaet|mehrere|gleich|vorbei|ohnelink|wahl`: Stand der Käufe. `-shotSaved YES`: ein günstiger Kauf für „Gespart“.
     private static var bought: String { wort("shotBought") ?? "" }
     private static var saved: Bool { an("shotSaved") }
 
-    /// Wartet, bis das gewünschte Fenster oder Blatt ganz offen ist, höchstens zehn Sekunden. So entsteht kein Foto davor oder mittendrin.
-    static func warteAufFenster(ganzOffen: Bool = true, _ passt: ([UIViewController]) -> Bool) async {
-        for _ in 0..<100 {
-            let offen = offeneFenster
-            if passt(offen), !ganzOffen || offen.last?.isBeingPresented == false { break }
-            try? await Task.sleep(for: .milliseconds(100))
-        }
-        if ganzOffen { try? await Task.sleep(for: .milliseconds(600)) }
+    /// Wartet, bis das gewünschte Blatt aufgeht, höchstens zehn Sekunden. So entsteht kein Foto davor.
+    static func warteAufFenster(_ passt: ([UIViewController]) -> Bool) async {
+        for _ in 0..<100 where !passt(offeneFenster) { try? await Task.sleep(for: .milliseconds(100)) }
     }
 
     /// Alles, was gerade übereinander liegt, von unten nach oben.
@@ -198,6 +195,14 @@ enum ShotDemo {
         if bought == "ohnelink" {
             out.append(Watch.purchase(title: T("demo.w3"), shop: T("demo.store"), link: "", paid: 119.95, currency: "EUR", date: day(2, 17, 20, now),
                                       days: PriceRules.defaultDeadlineDays))
+        }
+        if bought == "wahl" {
+            let phone = Watch.purchase(title: T("demo.w1"), shop: "", link: "shop-d.example/p/1", paid: 299, currency: "EUR", date: day(2, 17, 20, now),
+                                       days: PriceRules.defaultDeadlineDays)
+            phone.links[0].error = "variants"
+            phone.links[0].checkedAt = geprueft(now)
+            phone.lastCheck = geprueft(now)
+            out.append(phone)
         }
         if saved {
             let lamp = Watch(title: T("demo.w4"), shop: "shop-c.example", price: 93.9, source: .web, now: day(60, 9, 0, now))

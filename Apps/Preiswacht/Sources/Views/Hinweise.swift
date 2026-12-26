@@ -23,32 +23,34 @@ struct StoerungsZeile: View {
     }
 }
 
-/// Link nachtragen oder Preis eintragen, gleich aus der Liste heraus.
+/// Link nachtragen oder Preis eintragen, aus der Liste und von der Seite einer Wache. Geht der Link nicht, sagt ein Fenster warum.
 struct Behebung: ViewModifier {
     @Binding var linkFuer: Watch?
     @Binding var preisFuer: Watch?
     @Environment(\.modelContext) private var context
     @State private var eingabe = ""
     @State private var fehlt = false
+    @State private var grund = ""
 
     private var fragt: Binding<Bool> { Binding(get: { linkFuer != nil }, set: { if !$0 { linkFuer = nil } }) }
 
     func body(content: Content) -> some View {
         content
-            .alert(T("shops.addLink"), isPresented: fragt, presenting: linkFuer) { w in
+            .alert(T(linkFuer.map(Pruefstand.hatLink) == true ? "shops.add" : "shops.addLink"), isPresented: fragt, presenting: linkFuer) { w in
                 TextField(T("add.way.link"), text: $eingabe).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 Button(T("action.cancel"), role: .cancel) { eingabe = "" }
                 Button(T("action.save")) { sichere(w) }
             }
-            .alert(T("add.link.missing"), isPresented: $fehlt) { Button {} label: { Text(verbatim: "OK") } }
+            .alert(grund, isPresented: $fehlt) { Button {} label: { Text(verbatim: "OK") } }
             .sheet(item: $preisFuer) { ManualPriceSheet(watch: $0) }
     }
 
     private func sichere(_ w: Watch) {
-        let ok = w.addLink(eingabe)
+        let hindernis = w.nimmLink(eingabe)
         eingabe = ""
         Task {
-            guard ok else {
+            if let hindernis {
+                grund = hindernis
                 // Erst muss das erste Fenster zu sein, sonst verschluckt iOS das zweite.
                 try? await Task.sleep(for: .milliseconds(500))
                 fehlt = true

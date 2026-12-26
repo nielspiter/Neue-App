@@ -105,7 +105,6 @@
 "status.soldOut" = "Derzeit nicht lieferbar";
 "target.edit.hint" = "Hoch- oder runterziehen, antippen für Ziffern";
 "variant.choose" = "Ausführung wählen";
-"variant.title" = "Welche Ausführung?";
 "day.today" = "Heute";
 "target.none" = "Noch kein Wunschpreis";
 "price.withShipping" = "inkl. %@ Versand";
@@ -279,3 +278,16 @@
 "add.unchecked.variants" = "Ohne gewählte Ausführung prüft LimitBell den Preis nicht.";
 "add.unchecked.currency" = "Der Shop rechnet in %@. So kann LimitBell nichts vergleichen.";
 "bought.headerBack" = "%@ zurück";
+
+/* Runde 13 */
+"target.same" = "Das ist der aktuelle Preis.";
+"target.below" = "Aktuell schon %@ darunter.";
+"target.clear" = "Ohne Wunschpreis gibt es keine Mitteilung.";
+"target.remove" = "Wunschpreis entfernen";
+"target.suggest" = "Leer gilt der Vorschlag: %@.";
+"target.suggest.take" = "Vorschlag übernehmen";
+"target.zero" = "Der Wunschpreis muss über 0 liegen.";
+"target.unreadable" = "Dieser Betrag ist nicht lesbar.";
+"shops.known" = "Dieser Link steht schon in der Liste.";
+"variant.row" = "Ausführung";
+"add.keepShort" = "Nur merken";

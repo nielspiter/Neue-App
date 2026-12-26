@@ -525,6 +525,182 @@ final class PruefstandTests: XCTestCase {
         XCTAssertEqual(PriceRules.treffer([weg, da, fern]), 0)
     }
 
+    // MARK: Runde 13
+
+    /// Das Blatt „Wunschpreis“: jeder Zwischenstand beim Tippen hat einen wahren Satz und einen Knopf, der genau das tut, was er sagt.
+    func testTargetSheetTellsTheTruthWhileTyping() {
+        func blatt(_ text: String, bisher: Double? = 75, vorschlag: Double? = nil) -> Wunsch { Wunsch(text, heute: 76.9, bisher: bisher, vorschlag: vorschlag) }
+        func satz(_ w: Wunsch) -> String? { w.satz("EUR") }
+        // Darunter: rechnet mit, wie der Satz auf der Seite.
+        XCTAssertEqual(satz(blatt("75")), GapLine.sentence(gap: 76.9 - 75, target: 75, currency: "EUR"))
+        XCTAssertEqual(satz(blatt("7")), GapLine.sentence(gap: 76.9 - 7, target: 7, currency: "EUR"))
+        // Gleich und darüber: Das Ziel ist schon erreicht, sichern geht trotzdem.
+        for gleich in ["76,90", "76.9"] {
+            XCTAssertEqual(blatt(gleich).stand, .gleich, gleich)
+            XCTAssertEqual(satz(blatt(gleich)), T("target.same"))
+        }
+        guard case .darunter(let mehr) = blatt("80").stand else { return XCTFail("80 liegt über dem Preis") }
+        XCTAssertEqual(mehr, 3.1, accuracy: 0.001)
+        for text in ["75", "76,90", "80"] {
+            XCTAssertTrue(blatt(text).gueltig, text)
+            XCTAssertEqual(blatt(text).knopf, T("action.save"), text)
+            XCTAssertEqual(blatt(text).ziel, PriceParser.number(text), text)
+        }
+        // Leer: Der Wunschpreis fällt weg, und der Knopf heißt so. Gab es keinen, gibt es nichts zu tun.
+        XCTAssertEqual(satz(blatt("")), T("target.clear"))
+        XCTAssertEqual(blatt(" ").knopf, T("target.remove"))
+        XCTAssertTrue(blatt("").gueltig && blatt("").ziel == nil)
+        XCTAssertFalse(blatt("", bisher: nil).gueltig)
+        XCTAssertEqual(satz(blatt("", bisher: nil)), T("target.none"))
+        // Beim Anlegen gilt leer der Vorschlag.
+        XCTAssertEqual(satz(blatt("", vorschlag: 69)), T("target.suggest", 69.0.money("EUR")))
+        XCTAssertEqual(blatt("", vorschlag: 69).knopf, T("target.suggest.take"))
+        XCTAssertNil(blatt("", vorschlag: 69).ziel)
+        // Null, Unlesbares und zu Großes lassen sich nicht sichern.
+        for null in ["0", "0,", "0,00", "0,001"] {
+            XCTAssertEqual(blatt(null).stand, .null, null)
+            XCTAssertFalse(blatt(null).gueltig, null)
+        }
+        for unlesbar in [",", "abc", "99999999"] {
+            XCTAssertEqual(blatt(unlesbar).stand, .unlesbar, unlesbar)
+            XCTAssertFalse(blatt(unlesbar).gueltig, unlesbar)
+        }
+        // Ohne Preis zum Vergleichen steht nichts Falsches da.
+        let ohne = Wunsch("75", heute: nil, bisher: nil)
+        XCTAssertTrue(ohne.gueltig)
+        XCTAssertNil(satz(ohne))
+    }
+
+    /// Was das Blatt sichert, steht danach so in der Wache, und der Satz auf der Seite sagt dasselbe.
+    func testTargetSheetAndPageAgree() {
+        for text in ["75", "76,90", "80", "0,5"] {
+            let w = wache(1)
+            w.add(price: 72, source: .web)
+            w.shipping = 4.9
+            let blatt = Wunsch(text, heute: w.currentTotal, bisher: w.targetPrice)
+            w.targetPrice = blatt.ziel
+            var erreicht = blatt.stand == .gleich
+            if case .darunter = blatt.stand { erreicht = true }
+            XCTAssertEqual(PriceRules.status(w) == .reached, erreicht, text)
+        }
+        // Beim Anlegen: eigener Betrag bleibt, leer gilt der Vorschlag.
+        var f = formular(.lesbar)
+        f.setzeWunsch(Wunsch("90", heute: 110, bisher: 99, vorschlag: 99).ziel.map(\.editable) ?? "")
+        XCTAssertEqual(f.wache(.link).targetPrice, 90)
+        f.setzeWunsch(Wunsch("", heute: 110, bisher: 90, vorschlag: 99).ziel.map(\.editable) ?? "")
+        XCTAssertEqual(f.wache(.link).targetPrice, 99)
+    }
+
+    /// V1: Ohne Produktnamen heißt die Wache wie der Shop, auch wenn dessen Link wieder wegfällt; umbenennen geht, namenlos nie.
+    func testWatchAlwaysHasAName() {
+        var f = Eingabe()
+        f.link = "www.a.example/p"
+        f.price = 120.0.editable
+        XCTAssertTrue(f.canSave)
+        let w = f.wache(.hand)
+        XCTAssertEqual(w.shop, "a.example")
+        w.removeLink(w.links[0].id)
+        XCTAssertNil(w.url)
+        XCTAssertEqual(w.name, "a.example")
+        // Schon gespeicherte Wachen ohne beides.
+        let alt = Watch(title: "", shop: "", urlString: "https://b.example/p", price: 120, source: .manual)
+        alt.removeLink(alt.links[0].id)
+        XCTAssertEqual(alt.name, "b.example")
+        alt.benenne("  Handy ")
+        XCTAssertEqual(alt.name, "Handy")
+        alt.benenne(" ")
+        XCTAssertEqual(alt.name, "b.example", "leer: wieder der Shop")
+        let laden = Watch(title: "Schuhe", shop: "", price: 50, source: .manual)
+        XCTAssertFalse(laden.kannHeissen(" "))
+        laden.benenne(" ")
+        XCTAssertEqual(laden.name, "Schuhe")
+        // Ein eigener Laden bleibt.
+        f.shop = "Laden um die Ecke"
+        XCTAssertEqual(f.wache(.hand).shop, "Laden um die Ecke")
+    }
+
+    /// V2: Lässt sich ein Link nicht hinzufügen, gibt es immer einen Grund, und zwar den richtigen.
+    func testRejectedLinkIsExplained() {
+        let w = wache(1)
+        for text in ["", "kein link"] { XCTAssertEqual(w.nimmLink(text), T("add.link.missing"), text) }
+        XCTAssertEqual(w.nimmLink("shop0.example/p"), T("shops.known"))
+        XCTAssertEqual(w.links.count, 1)
+        XCTAssertNil(w.nimmLink("shop1.example/p"))
+        XCTAssertEqual(w.links.count, 2)
+        let kauf = Watch.purchase(title: "Schuhe", shop: "", link: "", paid: 100, currency: "EUR", date: Date(), days: 14)
+        XCTAssertEqual(kauf.nimmLink("Schuhe rot"), T("add.link.missing"))
+        XCTAssertNil(kauf.nimmLink("a.example/p"))
+    }
+
+    /// V3: Ein Kauf nennt den Grund, warum die App nichts findet, für jede Antwort des Shops, bis die Frist um ist.
+    func testPurchaseSaysWhyItIsNotChecked() async {
+        for s in Seite.allCases {
+            let w = Watch.purchase(title: "Schuhe", shop: "", link: "a.example/p", paid: 100, currency: "EUR", date: Date().addingTimeInterval(-86_400), days: 14)
+            XCTAssertNil(Claim.stoerung(w, now: Date()), "noch nicht geprüft")
+            await pruefe(w, [s], preis: 100, Zusteller())
+            XCTAssertEqual(Claim.stoerung(w, now: Date()), soll([s]), s.rawValue)
+            XCTAssertNil(Claim.stoerung(w, now: Date().addingTimeInterval(20 * 86_400)), "Frist vorbei")
+        }
+        let ohne = Watch.purchase(title: "Schuhe", shop: "Laden", link: "", paid: 100, currency: "EUR", date: Date(), days: 14)
+        XCTAssertNil(Claim.stoerung(ohne, now: Date()), "danach fragt der Knopf")
+        XCTAssertTrue(Claim.brauchtLink(ohne, now: Date()))
+    }
+
+    /// V5: Ein Bild, das sich nicht laden lässt, hinterlässt eine Meldung und sonst alles, wie es war.
+    func testUnreadablePictureIsReported() {
+        for hatFormular in [false, true] {
+            var f = hatFormular ? formular(.lesbar) : Eingabe()
+            let vorher = f
+            XCTAssertNil(f.bild(nil))
+            XCTAssertEqual(f.message, T("add.failed"))
+            XCTAssertTrue(f.zeigtMeldung && !f.messageIsNote && !f.hinweisErledigt)
+            f.sage(vorher.message, hinweis: vorher.messageIsNote)
+            XCTAssertEqual(f, vorher)
+            XCTAssertEqual(f.bild(Data([1])), Data([1]))
+            XCTAssertEqual(f, vorher)
+        }
+    }
+
+    /// Eine gewählte Ausführung lässt sich noch ändern: Preis, Versand und Name kommen dann von der neuen, Eigenes bleibt.
+    func testChosenVariantCanBeChanged() {
+        var f = formular(.ausfuehrungen)
+        XCTAssertNil(f.gewaehlt)
+        f.angebot[0].shipping = 5
+        f.waehle(f.angebot[0])
+        XCTAssertEqual(f.gewaehlt?.key, "R")
+        XCTAssertEqual([f.price, f.shipping, f.title], [79.0.editable, 5.0.editable, "Rot"])
+        f.waehle(f.angebot[1])
+        XCTAssertEqual(f.gewaehlt?.key, "B")
+        XCTAssertEqual([f.price, f.shipping, f.title], [99.0.editable, "", "Blau"])
+        XCTAssertEqual(f.wache(.link).links.first?.variantKey, "B")
+        f.title = "Geschenk"
+        f.shipping = 3.0.editable
+        f.setzeWunsch("60")
+        f.waehle(f.angebot[0])
+        XCTAssertEqual([f.shipping, f.title, f.target], [3.0.editable, "Geschenk", "60"])
+        // Eine andere Adresse ist eine andere Ware.
+        f.link = "b.example/p"
+        XCTAssertNil(f.gewaehlt)
+        _ = f.beginne(URL(string: "https://b.example/p")!)
+        XCTAssertTrue(f.angebot.isEmpty)
+    }
+
+    /// „Bitte selbst eintragen“ verschwindet, sobald der Preis dasteht, und kommt wieder, wenn er gelöscht wird. Andere Meldungen bleiben.
+    func testDoneRequestDisappears() {
+        for s in [Seite.keinPreis, .gesperrt, .ab] {
+            var f = formular(s)
+            XCTAssertFalse(f.hinweisErledigt, s.rawValue)
+            f.price = 284.0.editable
+            XCTAssertTrue(f.hinweisErledigt, s.rawValue)
+            XCTAssertNotNil(f.ungeprueft, "der Grund steht weiter da")
+            f.price = ""
+            XCTAssertFalse(f.hinweisErledigt, s.rawValue)
+        }
+        var offline = formular(.ohneNetz)
+        offline.price = 284.0.editable
+        XCTAssertFalse(offline.hinweisErledigt)
+    }
+
     // MARK: Zeichnung
 
     /// Die Mulde auf der Seite der Wache endet vor dem Griff und fängt im Bild an, auch bei schmalem iPhone, breitem Betrag und größter Schrift.

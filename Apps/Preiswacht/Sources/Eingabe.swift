@@ -48,8 +48,10 @@ struct Eingabe: Equatable {
     var hadPhoto = false
     /// Preis, den das Auslesen des Fotos eingetragen hat.
     var photoPrice = ""
-    /// Ausführungen der geholten Seite, solange keine gewählt ist: Das Blatt lässt sich damit wieder öffnen.
+    /// Ausführungen der geholten Seite, solange keine gewählt ist.
     var varianten: [PriceParser.Variant] = []
+    /// Alle Ausführungen der geholten Seite, auch nach der Wahl: So lässt sie sich noch ändern.
+    var angebot: [PriceParser.Variant] = []
     /// Der Nutzer trägt den Preis lieber selbst ein, statt eine Ausführung zu wählen.
     var selbst = false
     var variantKey = ""
@@ -91,6 +93,13 @@ struct Eingabe: Equatable {
         }
     }
     var zeigtMeldung: Bool { !message.isEmpty || !varianten.isEmpty }
+    /// „Bitte selbst eintragen“ ist getan: Der Preis steht da, und unter ihm oder dem Knopf steht, dass die App ihn nicht prüft.
+    var hinweisErledigt: Bool { abschluss == .merken && [T("add.linkNoPrice"), T("add.fromPrice")].contains(message) }
+    /// Die gewählte Ausführung, solange noch der Link dieser Seite im Feld steht.
+    var gewaehlt: PriceParser.Variant? {
+        guard varianten.isEmpty, befund.isEmpty, adresse == filled.url else { return nil }
+        return angebot.first { $0.key == variantKey }
+    }
 
     /// Preis heute plus Versand (Grundlage für den Vorschlag).
     var totalToday: Double? { PriceRules.total(price: PriceParser.number(price), shipping: PriceRules.shippingValue(shipping)) }
@@ -127,6 +136,12 @@ struct Eingabe: Equatable {
         targetEdited = !text.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
+    /// Ein Bild aus der Mediathek. Lässt es sich nicht laden, etwa weil es nur in iCloud liegt, sagt es die Meldung.
+    mutating func bild(_ daten: Data?) -> Data? {
+        if daten == nil { sage(T("add.failed")) }
+        return daten
+    }
+
     /// Was auf dem Foto stand. Der alte Vorschlag gehörte zum alten Preis.
     mutating func gelesen(_ r: TagReading) {
         hasDraft = true
@@ -152,6 +167,7 @@ struct Eingabe: Equatable {
         filled.url = url.absoluteString
         fetchedAt = nil
         varianten = []
+        angebot = []
         selbst = false
         befund = ""
         if shop.isEmpty, let host = url.host() {
@@ -170,6 +186,7 @@ struct Eingabe: Equatable {
         }
         if found.needsChoice {
             varianten = found.variants
+            angebot = found.variants
             // Ein schon eingetragener Preis bleibt sichtbar.
             selbst = !price.isEmpty
             befund = "variants"
@@ -198,6 +215,11 @@ struct Eingabe: Equatable {
         variantKey = v.key
         varianten = []
         befund = ""
+        // Der Versand einer vorher gewählten Ausführung gilt nicht für diese.
+        if !filled.shipping.isEmpty, shipping == filled.shipping {
+            shipping = ""
+            filled.shipping = ""
+        }
         take(price: v.price, currency: v.currency, shipping: v.shipping, stock: v.inStock)
         let name = filled.named(title, variant: v.name)
         if name != title {
@@ -254,7 +276,9 @@ struct Eingabe: Equatable {
         let fromPage = befund.isEmpty && filled.isPagePrice(price, link: url) && (pageCurrency == nil || pageCurrency == currency)
         // Im Reiter Foto kann jetzt auch ein getippter Preis stehen, ohne dass es ein Foto gab.
         let fromPhoto = (way == .photo && hadPhoto) || (!photoPrice.isEmpty && price == photoPrice)
-        let w = Watch(title: title.trimmingCharacters(in: .whitespaces), shop: shop.trimmingCharacters(in: .whitespaces),
+        // Ohne Angabe heißt der Laden wie der Shop im Link. So hat die Wache auch ohne Produktnamen immer einen Namen.
+        let laden = shop.trimmingCharacters(in: .whitespaces)
+        let w = Watch(title: title.trimmingCharacters(in: .whitespaces), shop: laden.isEmpty ? URL(string: url)?.host().map(PriceRules.shortHost) ?? "" : laden,
                       urlString: url, currency: currency, price: p,
                       source: fromPage ? .web : fromPhoto ? .photo : .manual,
                       targetPrice: PriceParser.number(target), shipping: PriceRules.shippingValue(shipping))
@@ -272,5 +296,67 @@ struct Eingabe: Equatable {
             w.links[0].readAt = fromPage ? fetchedAt : nil
         }
         return w
+    }
+}
+
+/// Das Blatt „Wunschpreis“: was die Ziffern im Feld bedeuten, welcher Satz darunter steht und was der Knopf tut.
+struct Wunsch: Equatable {
+    enum Stand: Equatable {
+        /// So viel fehlt noch, genau der Preis von heute, oder der liegt schon so viel darunter.
+        case fehlt(Double), gleich, darunter(Double)
+        /// Gültig, aber es gibt noch keinen Preis zum Vergleichen.
+        case ohnePreis
+        /// Leeres Feld: Der bisherige fällt weg, es gab keinen, oder es gilt der Vorschlag (beim Anlegen).
+        case entfernt, keiner, vorschlag(Double)
+        case null, unlesbar
+    }
+
+    /// Was gesichert wird. `nil`: keiner, beim Anlegen der Vorschlag.
+    let ziel: Double?
+    let stand: Stand
+
+    init(_ text: String, heute: Double?, bisher: Double?, vorschlag: Double? = nil) {
+        // Weniger als ein Cent ist kein Preis.
+        if let zahl = PriceParser.number(text), zahl >= 0.005 {
+            ziel = zahl
+            guard let heute, let rest = PriceRules.gap(current: heute, target: zahl) else {
+                stand = .ohnePreis
+                return
+            }
+            stand = rest > 0 ? .fehlt(rest) : zahl - heute < 0.005 ? .gleich : .darunter(zahl - heute)
+            return
+        }
+        ziel = nil
+        if text.trimmingCharacters(in: .whitespaces).isEmpty {
+            stand = vorschlag.map(Stand.vorschlag) ?? (bisher == nil ? .keiner : .entfernt)
+        } else {
+            let ziffern = text.filter(\.isNumber)
+            stand = ziffern.isEmpty || (ziffern.contains { $0 != "0" } && PriceParser.number(text) == nil) ? .unlesbar : .null
+        }
+    }
+
+    /// Lässt sich das so sichern?
+    var gueltig: Bool { ![.keiner, .null, .unlesbar].contains(stand) }
+
+    var knopf: String {
+        switch stand {
+        case .entfernt: return T("target.remove")
+        case .vorschlag: return T("target.suggest.take")
+        default: return T("action.save")
+        }
+    }
+
+    func satz(_ currency: String) -> String? {
+        switch stand {
+        case .fehlt(let rest): return ziel.map { GapLine.sentence(gap: rest, target: $0, currency: currency) }
+        case .gleich: return T("target.same")
+        case .darunter(let betrag): return T("target.below", betrag.money(currency))
+        case .ohnePreis: return nil
+        case .entfernt: return T("target.clear")
+        case .keiner: return T("target.none")
+        case .vorschlag(let betrag): return T("target.suggest", betrag.money(currency))
+        case .null: return T("target.zero")
+        case .unlesbar: return T("target.unreadable")
+        }
     }
 }
