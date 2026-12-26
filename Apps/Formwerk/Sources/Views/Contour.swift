@@ -124,20 +124,44 @@ enum Hatch {
     static let width: CGFloat = 1.2
     private static let slant: CGFloat = 2.5
 
-    /// - Parameter least: kleinster Abstand der Kanten, ab dem schraffiert wird.
-    static func path(_ old: [CGPoint], _ new: [CGPoint], least: CGFloat = 1.2) -> Path {
+    /// Ein Strich von der alten zur neuen Kante.
+    private struct Stroke {
+        let from: CGPoint
+        let to: CGPoint
+    }
+
+    /// - Parameters:
+    ///   - least: kleinster Abstand der Kanten, ab dem schraffiert wird.
+    ///   - rows: nur in dieser Höhe schraffieren; `nil` = überall.
+    static func path(_ old: [CGPoint], _ new: [CGPoint], least: CGFloat = 1.2, rows: ClosedRange<CGFloat>? = nil) -> Path {
         var path = Path()
-        guard let first = old.first, let last = old.last else { return path }
-        var y = first.y
-        while y < last.y - slant {
+        for stroke in strokes(old, new, least: least, rows: rows) {
+            path.move(to: stroke.from)
+            path.addLine(to: stroke.to)
+        }
+        return path
+    }
+
+    /// Höhe, in der schraffiert würde; `nil` = nirgends.
+    static func rows(_ old: [CGPoint], _ new: [CGPoint], least: CGFloat) -> ClosedRange<CGFloat>? {
+        let all = strokes(old, new, least: least, rows: nil)
+        guard let first = all.first, let last = all.last else { return nil }
+        return first.from.y...(last.to.y + 0.5)
+    }
+
+    private static func strokes(_ old: [CGPoint], _ new: [CGPoint], least: CGFloat, rows: ClosedRange<CGFloat>?) -> [Stroke] {
+        guard let first = old.first, let last = old.last else { return [] }
+        var result: [Stroke] = []
+        var y: CGFloat = max(first.y, rows?.lowerBound ?? first.y)
+        let end: CGFloat = min(last.y, rows?.upperBound ?? last.y)
+        while y < end - slant {
             // Wo sich nichts verändert hat, bleibt die Kante frei.
             if let a = across(old, at: y), let b = across(new, at: y + slant), abs(a - b) > least {
-                path.move(to: CGPoint(x: a, y: y))
-                path.addLine(to: CGPoint(x: b, y: y + slant))
+                result.append(Stroke(from: CGPoint(x: a, y: y), to: CGPoint(x: b, y: y + slant)))
             }
             y += spacing
         }
-        return path
+        return result
     }
 
     private static func across(_ edge: [CGPoint], at y: CGFloat) -> CGFloat? {
@@ -163,16 +187,38 @@ private struct HatchShape: Shape {
         set { part = newValue }
     }
 
+    private struct Edges {
+        let old: [CGPoint]
+        let new: [CGPoint]
+        let rows: ClosedRange<CGFloat>?
+    }
+
     func path(in rect: CGRect) -> Path {
-        var path = Path()
-        for piece in LineGap.pieces(from: from, to: LineMorph.blend(from, to, part: part), sides: sides) {
+        let pieces = LineGap.pieces(from: from, to: LineMorph.blend(from, to, part: part), sides: sides)
+        let all: [Edges] = pieces.map { piece in
             // Ein Stück besteht aus der alten Kante abwärts und der neuen wieder aufwärts, beide gleich lang.
             let half = piece.count / 2
-            let old = piece.prefix(half).map(place.point)
-            let new = piece.suffix(half).reversed().map(place.point)
-            path.addPath(Hatch.path(old, new, least: least))
+            let old: [CGPoint] = piece.prefix(half).map(place.point)
+            let new: [CGPoint] = piece.suffix(half).reversed().map(place.point)
+            return Edges(old: old, new: new, rows: Hatch.rows(old, new, least: least))
+        }
+        var path = Path()
+        for index in all.indices {
+            // Linke und rechte Seite stehen hintereinander: Schraffiert wird in derselben Höhe, damit beide gleich aussehen.
+            let other = index ^ 1
+            let partner = all.count % 2 == 0 && all.indices.contains(other) ? all[other].rows : nil
+            let shared = Self.shared(all[index].rows, partner)
+            path.addPath(Hatch.path(all[index].old, all[index].new, least: least, rows: shared))
         }
         return path
+    }
+
+    /// Gemeinsame Höhe beider Seiten. Überdecken sie sich kaum, bleibt jede für sich.
+    private static func shared(_ own: ClosedRange<CGFloat>?, _ partner: ClosedRange<CGFloat>?) -> ClosedRange<CGFloat>? {
+        guard let own, let partner else { return own }
+        let top: CGFloat = max(own.lowerBound, partner.lowerBound)
+        let bottom: CGFloat = min(own.upperBound, partner.upperBound)
+        return bottom - top > 12 ? top...bottom : own
     }
 }
 
@@ -188,6 +234,7 @@ struct GapFigure: View {
     var lineWidth: CGFloat = 2.6
     var oldWidth: CGFloat = 1.4
     var lineColor: Color = Ink.text
+    var oldColor: Color = Ink.lineOld
     var gapColor: Color = Ink.gap
     /// Über einem Foto bleibt der Körper frei.
     var fillsBody = true
@@ -201,7 +248,7 @@ struct GapFigure: View {
             if fillsBody { FigureShape(from: first, to: newest, place: place, part: part).fill(Ink.body) }
             if !first.isEmpty, showsFirst || !sides.isEmpty {
                 GapShape(from: first, to: newest, sides: sides.only(.wider), place: place, part: part).fill(gapColor)
-                FigureShape(to: first, place: place).stroke(Ink.lineOld, style: StrokeStyle(lineWidth: oldWidth, lineJoin: .round))
+                FigureShape(to: first, place: place).stroke(oldColor, style: StrokeStyle(lineWidth: oldWidth, lineCap: .round, lineJoin: .round))
                 HatchShape(from: first, to: newest, sides: sides.only(.narrower), place: place, least: leastGap, part: part)
                     .stroke(lineColor, lineWidth: Hatch.width)
             }
@@ -341,8 +388,8 @@ struct AlignedLine: View {
             // Auf kleinen Fotos dünner. Wo der Abstand kaum breiter als die Linie ist, stünden von der Schraffur nur Zacken über.
             let width: CGFloat = geo.size.width < 240 ? 1.4 : 2
             GapFigure(first: story.first, newest: story.newest, sides: story.sides, place: AlignedPhoto.place(in: geo.size),
-                      lineWidth: width, oldWidth: 1, lineColor: .white, gapColor: Color(hex: 0x3D3DF5), fillsBody: false,
-                      leastGap: width + 0.6)
+                      lineWidth: width, oldWidth: width - 0.2, lineColor: .white, oldColor: Color(hex: 0x8A93A5), gapColor: Color(hex: 0x3D3DF5),
+                      fillsBody: false, leastGap: width / 2 + 0.6)
         }
         .clipped()
     }
@@ -361,7 +408,7 @@ struct PhotoWithContour: View {
                 Image(uiImage: image).resizable().scaledToFill()
                     .frame(width: geo.size.width, height: geo.size.height)
                 if let outline {
-                    PhotoLine(outline: outline, aspect: image.size.width / max(image.size.height, 1))
+                    PhotoLine(outline: outline.onPhoto, aspect: image.size.width / max(image.size.height, 1))
                     .trim(from: 0, to: shown)
                     .stroke(.white, style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
                     .onAppear {

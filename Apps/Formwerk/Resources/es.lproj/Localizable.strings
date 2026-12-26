@@ -237,7 +237,7 @@
 "compare.before" = "Antes";
 "compare.after" = "Después";
 "compare.slider" = "Control entre antes y después";
-"compare.empty.title" = "Con dos fotos ya puedes comparar";
+"compare.empty.title" = "Con dos fotos ya puedes comparar.";
 "compare.empty.none" = "¿Tienes fotos antiguas? Verás tu evolución al momento.";
 "compare.empty.one" = "Ya tienes una foto. Con otra más antigua puedes comparar ahora.";
 "compare.changed" = "Lo que ha cambiado";
@@ -428,6 +428,5 @@
 "me.more" = "Idioma, exportación, aviso legal";
 "me.times" = "%d×";
 "example.person" = "Persona de ejemplo, creada con IA.";
-"example.short" = "Foto de ejemplo,\nsin medir";
 "example.numbers" = "Las cifras no se han medido en esta foto.";
 "kern.error.notConfigured" = "Ahora mismo no es posible el análisis. Tu foto no se ha enviado. Puedes guardarla sin IA y compararla igualmente.";

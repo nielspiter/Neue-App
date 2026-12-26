@@ -24,6 +24,15 @@ enum SleeveLine {
         return Array(left.reversed())
     }
 
+    /// Nur Stofffalten am Rumpf geglättet, die Ärmel bleiben ganz: für die Linie direkt auf dem Foto.
+    static func withSleeves(_ points: [CGPoint]) -> [CGPoint] {
+        guard points.count > 40 else { return points }
+        let right = trunk(points, side: 1)
+        let mirrored: [CGPoint] = Array(right.reversed())
+        let left = trunk(mirrored, side: -1)
+        return Array(left.reversed())
+    }
+
     // MARK: Ärmelkante
 
     private static func outerArm(_ points: [CGPoint], side: CGFloat) -> [CGPoint] {
@@ -118,12 +127,24 @@ extension BodyOutline {
     /// Dieselbe Linie ohne Ärmelkanten und Stofffalten. Alle Maße bleiben, wie sie sind.
     func withoutSleeves() -> BodyOutline {
         guard bodyHeight > 0 else { return self }
+        let body: [CGPoint] = points.map(inBody)
         var result = self
-        result.points = SleeveLine.smoothed(points.map(inBody)).map { point in
-            let x: Double = Double(point.x) * bodyHeight + axis
-            let y: Double = Double(point.y) * bodyHeight + top
-            return CGPoint(x: (x * 10_000).rounded() / 10_000, y: (y * 10_000).rounded() / 10_000)
-        }
+        result.points = SleeveLine.smoothed(body).map(inPhoto)
+        result.photoPoints = SleeveLine.withSleeves(body).map(inPhoto)
         return result
+    }
+
+    /// Die Linie, wie sie auf dem Foto liegt: um die Ärmel herum statt hindurch.
+    var onPhoto: BodyOutline {
+        var result = self
+        result.points = photoPoints ?? points
+        return result
+    }
+
+    /// Gegenstück zu `inBody`.
+    private func inPhoto(_ point: CGPoint) -> CGPoint {
+        let x: Double = Double(point.x) * bodyHeight + axis
+        let y: Double = Double(point.y) * bodyHeight + top
+        return CGPoint(x: (x * 10_000).rounded() / 10_000, y: (y * 10_000).rounded() / 10_000)
     }
 }

@@ -31,7 +31,10 @@ struct CheckInCamera: View {
     private var timer: SelfTimer { SelfTimer(rawValue: timerSeconds) ?? .long }
     /// Nach dem ersten Foto steht die Übersicht; „Seite“ und „Rücken“ öffnen die Kamera noch einmal.
     private var showsReview: Bool { !images.isEmpty && !isShooting }
-    private var template: BodyOutline? { images.isEmpty ? lastOutline : nil }
+    private var template: BodyOutline? {
+        guard images.isEmpty else { return nil }
+        return ScreenshotSupport.showsCamera ? ScreenshotSupport.livePhotoLine?.onPhoto : lastOutline
+    }
     private var isLive: Bool { camera.status == .ready || ScreenshotSupport.showsCamera }
 
     var body: some View {
@@ -139,6 +142,7 @@ struct CheckInCamera: View {
                 .lineLimit(5)
                 .minimumScaleFactor(0.8)
                 .padding(.horizontal, FormLayout.margin)
+            if ScreenshotSupport.showsCamera { ExampleNote(hasNumbers: false).padding(.horizontal, FormLayout.margin) }
             Picker(T("camera.timer"), selection: $timerSeconds) {
                 ForEach(SelfTimer.allCases) { Text($0.title).tag($0.rawValue) }
             }
@@ -204,7 +208,7 @@ struct CheckInCamera: View {
     @ViewBuilder
     private var live: some View {
         if ScreenshotSupport.showsCamera {
-            Image(uiImage: ScreenshotSupport.room).resizable().scaledToFill()
+            Image(uiImage: ScreenshotSupport.livePicture).resizable().scaledToFill()
         } else {
             switch camera.status {
             case .ready:
@@ -233,12 +237,12 @@ struct CheckInCamera: View {
 
     private var controls: some View {
         HStack(spacing: 0) {
-            PhotosPicker(selection: $picked, matching: .images) { control("photo", T("camera.library.short")) }
+            PhotosPicker(selection: $picked, matching: .images) { control("rectangle.stack", T("camera.library.short")) }
                 .accessibilityLabel(T("camera.library"))
             Spacer(minLength: 8)
             shutter
             Spacer(minLength: 8)
-            Button { camera.switchCamera() } label: { control("arrow.triangle.2.circlepath", T("camera.switch.short")) }
+            Button { camera.switchCamera() } label: { control("camera.rotate", T("camera.switch.short")) }
                 .disabled(!isLive || countdown != nil)
                 .accessibilityLabel(T("camera.switch"))
         }

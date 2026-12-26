@@ -173,6 +173,8 @@ struct BodyOutline: Codable, Equatable {
     var isCutOff: Bool
     /// Zwischen Armen und Rumpf ist Luft: Nur dann ist die Taille messbar.
     var armsAreFree: Bool
+    /// Dieselbe Linie mit Ärmeln, nur für die Zeichnung direkt auf dem Foto. `nil` bei älteren Einträgen.
+    var photoPoints: [CGPoint]? = nil
 
     var bodyHeight: Double { bottom - top }
 

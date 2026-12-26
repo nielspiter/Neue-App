@@ -270,6 +270,19 @@ final class OutlineTests: XCTestCase {
         }
     }
 
+    /// Direkt auf dem Foto läuft die Linie um die Ärmel herum; alle Maße bleiben dieselben.
+    func testLineOnPhotoKeepsTheSleeves() throws {
+        let clean = try rawShirtLine().withoutSleeves()
+        let shown = clean.onPhoto
+        XCTAssertEqual(shown.points.count, clean.points.count)
+        XCTAssertEqual(shown.shoulders, clean.shoulders)
+        for right in [false, true] { XCTAssertGreaterThan(sleeveStep(shown, right: right), 0.004) }
+        // Ältere Einträge kennen diese Linie nicht.
+        var old = clean
+        old.photoPoints = nil
+        XCTAssertEqual(old.onPhoto.points, old.points)
+    }
+
     /// Glätten ändert keine Zahl: weder die gespeicherten Maße noch die Linie dort, wo gemessen wird.
     func testSmoothingSleevesKeepsTheMeasures() throws {
         for name in ["beispiel-anfang", "beispiel-heute"] {

@@ -237,7 +237,7 @@
 "compare.before" = "Vorher";
 "compare.after" = "Nachher";
 "compare.slider" = "Regler zwischen Vorher und Nachher";
-"compare.empty.title" = "Zwei Fotos ergeben einen Vergleich";
+"compare.empty.title" = "Zwei Fotos ergeben einen Vergleich.";
 "compare.empty.none" = "Hast du ältere Fotos? Dann siehst du deinen Verlauf sofort.";
 "compare.empty.one" = "Ein Foto ist da. Mit einem älteren kannst du sofort vergleichen.";
 "compare.changed" = "Das hat sich verändert";
@@ -428,6 +428,5 @@
 "me.more" = "Sprache, Export, Rechtliches";
 "me.times" = "%d-mal";
 "example.person" = "Beispielperson, mit KI erzeugt.";
-"example.short" = "Beispielfoto,\nnicht gemessen";
 "example.numbers" = "Die Zahlen sind nicht aus diesem Foto gemessen.";
 "kern.error.notConfigured" = "Gerade ist keine Auswertung möglich. Dein Foto wurde nicht verschickt. Du kannst es ohne KI speichern und trotzdem vergleichen.";

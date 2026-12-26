@@ -149,6 +149,17 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(own.photoLine, own.outline)
     }
 
+    /// Beispielzahlen bleiben klein und passen zum fast gleichen Fotopaar.
+    func testExampleNumbersStaySmall() throws {
+        let old = try XCTUnwrap(BodyOutline.trace(ExampleBody.mask(variation: ScreenshotSupport.beginning)))
+        let comparison = OutlineComparison(before: old, after: ScreenshotSupport.liveOutline)
+        XCTAssertEqual(comparison.shoulders?.percent, 2)
+        XCTAssertEqual(comparison.waist?.percent, -3)
+        let sentence = try XCTUnwrap(comparison.shoulders?.exampleSentence)
+        XCTAssertTrue(sentence.hasPrefix(T("measure.shoulders")))
+        XCTAssertTrue(sentence.hasSuffix("."))
+    }
+
     func testFirstPageStandsOutsideOfTheQuestionnaire() {
         // Die erste Seite gehört der App (`WelcomeView`); der Fragebogen beginnt mit dem Ziel.
         XCTAssertEqual(AppRecipe.questions.first?.id, "goal")

@@ -249,8 +249,10 @@ struct CheckInResultView: View {
     private func headline(_ story: LineStory?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // Nur im Prüfbetrieb ohne eingerichteten Dienst. Direkt über der Zahl, sonst hielte man sie für echt.
-            if isDemo {
-                Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Ink.text)
+            // Leise und mit begrenzter Größe: Er soll auch bei größter Schrift nicht wie die Überschrift aussehen.
+            if isDemo || ScreenshotSupport.opensAnalysis {
+                Text(T("result.demo")).font(.footnote).foregroundStyle(Ink.sub)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(maxWidth: textWidth(210), alignment: .leading)
                     .padding(.bottom, 4)
             }
@@ -294,6 +296,7 @@ struct CheckInResultView: View {
     private func sentence(_ story: LineStory) -> String {
         guard let comparison = story.comparison else { return T("result.line.first") }
         guard !hideNumbers, let change = comparison.shoulders else { return T("result.line.new") }
+        if ScreenshotSupport.showsExamples { return change.exampleSentence }
         if change.isSame { return T("result.shoulders.same") }
         return change.percent > 0 ? T("result.shoulders.wider") : T("result.shoulders.narrower")
     }
@@ -311,15 +314,14 @@ struct CheckInResultView: View {
                             .frame(width: 72, height: 96)
                             .background(Ink.soft)
                     } else {
-                        // Im Beispiel kleiner: Die Beschriftung braucht dort drei Zeilen und bleibt so über der Schulterlinie.
                         Image(uiImage: images[0]).resizable().scaledToFill()
-                            .frame(width: ScreenshotSupport.opensAnalysis ? 54 : 72, height: ScreenshotSupport.opensAnalysis ? 72 : 96)
+                            .frame(width: 72, height: 96)
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                Text(tileTitle).font(ScreenshotSupport.opensAnalysis && !showsPhoto ? .caption2 : .footnote).foregroundStyle(Ink.sub)
+                Text(tileTitle).font(.footnote).foregroundStyle(Ink.sub)
                     .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
-                    .lineLimit(ScreenshotSupport.opensAnalysis && !showsPhoto ? 3 : 1).minimumScaleFactor(0.7)
+                    .lineLimit(1).minimumScaleFactor(0.7)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             .frame(width: 72, alignment: Alignment(horizontal: tileEdge, vertical: .center))
@@ -332,8 +334,7 @@ struct CheckInResultView: View {
     private var tileEdge: HorizontalAlignment { typeSize.isAccessibilitySize ? .leading : .trailing }
 
     private var tileTitle: String {
-        if showsPhoto { return T("compare.mode.line") }
-        return ScreenshotSupport.opensAnalysis ? T("example.short") : T("home.photo")
+        showsPhoto ? T("compare.mode.line") : T("home.photo")
     }
 
     private var photos: some View {

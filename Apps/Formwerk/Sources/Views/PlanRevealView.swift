@@ -108,14 +108,14 @@ struct PlanRevealView: View {
             .padding(.bottom, 8)
         }
         .background(Ink.ground)
-        .softEdge(isFirm: true)
+        .softEdge()
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     /// Einen Betrag nennt die App nur, wenn er vom App Store kommt.
     private var priceLine: String {
-        if let yearly = core.purchases.yearly {
-            return T("plan.price", core.gate.freeScans, yearly.displayPrice)
+        if let price = ScreenshotSupport.yearlyPrice(core.purchases) {
+            return T("plan.price", core.gate.freeScans, price)
         }
         return T("plan.price.unknown", core.gate.freeScans)
     }

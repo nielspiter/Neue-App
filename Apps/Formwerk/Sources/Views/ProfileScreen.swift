@@ -169,7 +169,7 @@ struct ProfileScreen: View {
             NavigationLink { settings } label: { line(T("me.premium"), T("me.premium.on")) }.buttonStyle(.plain)
         } else {
             Button { core.isPaywallPresented = true } label: {
-                line(T("me.premium"), core.purchases.yearly.map { T("pay.perYear", $0.displayPrice) } ?? "")
+                line(T("me.premium"), ScreenshotSupport.yearlyPrice(core.purchases).map { T("pay.perYear", $0) } ?? "")
             }
             .buttonStyle(.plain)
         }

@@ -80,6 +80,7 @@ struct ProgressScreen: View {
     /// Eine Zahl steht nur bei den Schultern in der Überschrift, nie bei Taille, Gewicht oder Körperfett.
     private func headline(_ lines: HistoryLines) -> String {
         guard current == .shoulders, !hidesNumbers, let change = lines.latest?.shoulders else { return T("hist.title") }
+        if ScreenshotSupport.showsExamples { return change.exampleSentence }
         if change.isSame { return T("hist.shoulders.same") }
         return change.percent > 0 ? T("hist.shoulders.wider", change.percent) : T("hist.shoulders.narrower", -change.percent)
     }
@@ -406,15 +407,30 @@ struct BadgeSign: View {
     var body: some View {
         drawing
             .frame(width: Self.side, height: Self.side)
-            .clipped()
+            .mask { edge }
             .accessibilityHidden(true)
+    }
+
+    /// Ausschnitte laufen weich aus, wo die Figur weitergeht. Das Maßband steht ganz da.
+    @ViewBuilder
+    private var edge: some View {
+        switch kind {
+        case .figure:
+            Rectangle().fadesOut(bottom: 18)
+        case .shoulder:
+            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.3)], startPoint: .leading, endPoint: .trailing)
+                .fadesOut(top: 10, bottom: 18)
+        case .tape:
+            Rectangle()
+        }
     }
 
     @ViewBuilder
     private var drawing: some View {
         switch kind {
         case .figure(let points):
-            GapFigure(newest: points, place: FigurePlace(height: 176, axisX: 28, crownY: -8), lineWidth: 1.8)
+            // Kopf bis Hüfte mit beiden Armen: Nichts stößt an den Rand.
+            GapFigure(newest: points, place: FigurePlace(height: 124, axisX: 28, crownY: 3), lineWidth: 1.6)
         case .shoulder(let story):
             // Nah an der Schulter, sonst wäre der Spalt nicht zu sehen.
             GapFigure(first: story.first, newest: story.newest, sides: story.sides, showsFirst: true,

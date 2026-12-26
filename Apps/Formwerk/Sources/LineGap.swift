@@ -134,6 +134,14 @@ extension OutlineComparison.Change {
     }
 }
 
+extension OutlineComparison.Change {
+    /// „Schultern breiter.“ für Beispiele: ohne „deine“, denn gemessen wurde nicht der Nutzer.
+    var exampleSentence: String {
+        let state: String = isSame ? T("measure.same") : word(.shoulders)
+        return T("measure.shoulders") + " " + state + "."
+    }
+}
+
 /// Die neueste Körperlinie und der Abstand zum ersten Foto. Überall in der App dieselbe Rechnung.
 struct LineStory {
     let newest: [CGPoint]

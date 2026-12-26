@@ -10,8 +10,8 @@
 "lock.reason" = "Unlock Formwerk to see your photos.";
 "lock.open" = "Unlock";
 "lock.failed" = "Not changed. Your iPhone needs a passcode for the lock.";
-"store.failed" = "Storage can't be opened right now. New entries are lost when you close the app. Please restart it.";
-"save.failed" = "Saving didn't work. Your storage may be full.";
+"store.failed" = "Storage can’t be opened right now. New entries are lost when you close the app. Please restart it.";
+"save.failed" = "Saving didn’t work. Your storage may be full.";
 "camera.review" = "Your photos";
 "camera.hint.front" = "Whole body in frame, arms slightly away from your sides.";
 "camera.hint.clothes" = "Close-fitting and sleeveless works best.";
@@ -23,7 +23,7 @@
 "camera.private" = "This photo is not saved to your library. It is only sent if you choose “Analyse”.";
 "camera.ghost.hide" = "Hide line";
 "camera.ghost.show" = "Show line";
-"camera.denied" = "Formwerk isn't allowed to use the camera. Change this in Settings or pick a photo below.";
+"camera.denied" = "Formwerk isn’t allowed to use the camera. Change this in Settings or pick a photo below.";
 "camera.settings" = "Open Settings";
 "camera.unavailable" = "No camera available. Pick a photo at the bottom left.";
 "camera.library" = "Photo from library";
@@ -33,7 +33,7 @@
 "camera.free" = "Free analyses left: %d";
 "camera.free.none" = "Your free analyses are used up. More come with Premium; saving without AI stays free.";
 "camera.saveOnly" = "Save without AI";
-"camera.saveOnly.d" = "Nothing is sent. Comparing and the body line still work, estimate and focus areas don't.";
+"camera.saveOnly.d" = "Nothing is sent. Comparing and the body line still work, estimate and focus areas don’t.";
 "camera.again" = "Retake";
 "camera.add" = "Another photo: %@";
 "photo.front" = "Front";
@@ -50,7 +50,7 @@
 "measure.title" = "Add by hand";
 "measure.footer" = "Optional. Measure your waist at navel height, always at the same time of day.";
 "measure.entries" = "Previous entries";
-"align.title" = "These two photos can't be measured";
+"align.title" = "These two photos can’t be measured";
 "align.missing" = "No body line was found in at least one photo.";
 "align.cutOff" = "Head or feet are not fully in the picture.";
 "align.arms" = "Hold your arms the same way both times, slightly away from your body.";
@@ -90,11 +90,11 @@
 "home.disclaimer" = "Formwerk estimates from photos and does not replace medical advice.";
 "care.title" = "Take good care of yourself";
 "care.help" = "Help and advice";
-"care.result" = "Formwerk doesn't suggest losing weight, but strength, recovery and eating enough. Feel free to talk to a doctor about it.";
+"care.result" = "Formwerk doesn’t suggest losing weight, but strength, recovery and eating enough. Feel free to talk to a doctor about it.";
 "care.home" = "Right now strength, recovery and eating enough matter. If food or looks weigh on you, talking helps.";
-"care.onboarding" = "Formwerk should do you good. If thoughts about food, weight or looks weigh on you, you'll find confidential help here.";
-"care.lowbmi" = "Your weight is on the low side for your height, so Formwerk doesn't plan any weight loss. It's best to have a doctor support you.";
-"q.goal.title" = "What's your goal?";
+"care.onboarding" = "Formwerk should do you good. If thoughts about food, weight or looks weigh on you, you’ll find confidential help here.";
+"care.lowbmi" = "Your weight is on the low side for your height, so Formwerk doesn’t plan any weight loss. It’s best to have a doctor support you.";
+"q.goal.title" = "What’s your goal?";
 "q.goal.muscle" = "Build muscle";
 "q.goal.muscle.sub" = "More strength and size";
 "q.goal.recomp" = "Lose fat, gain muscle";
@@ -138,10 +138,10 @@
 "q.rhythm.4.sub" = "Relaxed";
 "q.feel.title" = "How do you feel about your body image?";
 "q.feel.sub" = "This answer is never sent. It decides whether Formwerk shows numbers and offers help.";
-"q.feel.good" = "Good, I'm curious";
-"q.feel.often" = "I'm often unhappy with it";
+"q.feel.good" = "Good, I’m curious";
+"q.feel.often" = "I’m often unhappy with it";
 "q.feel.struggle" = "Food and looks weigh on me a lot";
-"q.feel.skip" = "I'd rather not say";
+"q.feel.skip" = "I’d rather not say";
 "q.numbers.title" = "Show body fat as a number?";
 "q.numbers.sub" = "Some prefer to train without a number. You can change it anytime under “Me”.";
 "q.numbers.show" = "Yes, as a range";
@@ -185,7 +185,7 @@
 "kern.consent.what.lead" = "1 to 3 photos plus height, weight, sex, age, goal and training experience. Encrypted, without name, location or camera data.";
 "kern.consent.stays.title" = "History and body line stay on your iPhone";
 "kern.consent.stays.lead" = "No account. You can also decline and save photos without AI. Withdraw anytime under “Me”.";
-"kern.consent.details" = "Data goes through our relay (Cloudflare) to the AI service, including to the USA. We store neither photo nor result. Under the service's terms, requests are not used for training. If you hide body-fat numbers, that setting is sent too so the texts match. Anything you type in yourself is sent as well.";
+"kern.consent.details" = "Data goes through our relay (Cloudflare) to the AI service, including to the USA. We store neither photo nor result. Under the service’s terms, requests are not used for training. If you hide body-fat numbers, that setting is sent too so the texts match. Anything you type in yourself is sent as well.";
 "kern.consent.agree" = "Agree and analyse";
 "kern.consent.fine" = "No photo is sent without your consent.";
 "kern.age.title" = "Formwerk is for people aged 18 and over";
@@ -198,7 +198,7 @@
 "confidence.high" = "Fairly certain";
 "confidence.medium" = "Moderately certain";
 "confidence.low" = "Uncertain";
-"result.why" = "Estimated from photo, height and weight. A photo can't be more exact.";
+"result.why" = "Estimated from photo, height and weight. A photo can’t be more exact.";
 "result.since" = "Since %@: %@";
 "result.noLine" = "No body line found. You can still save.";
 "result.strengths.title" = "Most developed";
@@ -214,7 +214,7 @@
 "result.save" = "Save";
 "result.saved" = "Saved";
 "result.discard" = "Discard";
-"result.notCounted" = "This attempt doesn't count as an analysis.";
+"result.notCounted" = "This attempt doesn’t count as an analysis.";
 "result.retake" = "New photo";
 "issue.no_person" = "No person detected";
 "issue.several_people" = "One person only, please";
@@ -237,8 +237,8 @@
 "compare.before" = "Before";
 "compare.after" = "After";
 "compare.slider" = "Slider between before and after";
-"compare.empty.title" = "Two photos make a comparison";
-"compare.empty.none" = "Got older photos? Then you'll see your history right away.";
+"compare.empty.title" = "Two photos make a comparison.";
+"compare.empty.none" = "Got older photos? Then you’ll see your history right away.";
 "compare.empty.one" = "One photo is in. Add an older one to compare right away.";
 "compare.changed" = "What has changed";
 "compare.sum.same" = "All muscle groups stayed about the same.";
@@ -267,7 +267,7 @@
 "import.date.found" = "Date from the photo";
 "import.date.missing" = "No date in the photo, please set it";
 "import.remove" = "Remove photo";
-"import.failed" = "This photo couldn't be used. Please try again.";
+"import.failed" = "This photo couldn’t be used. Please try again.";
 "progress.metric" = "Chart";
 "progress.region" = "Muscle group";
 "progress.metric.bf" = "Body fat";
@@ -428,6 +428,5 @@
 "me.more" = "Language, export, legal";
 "me.times" = "%d×";
 "example.person" = "Example person, made with AI.";
-"example.short" = "Example photo,\nnot measured";
 "example.numbers" = "The numbers are not measured from this photo.";
-"kern.error.notConfigured" = "Analysis isn't possible right now. Your photo was not sent. You can save it without AI and still compare.";
+"kern.error.notConfigured" = "Analysis isn’t possible right now. Your photo was not sent. You can save it without AI and still compare.";

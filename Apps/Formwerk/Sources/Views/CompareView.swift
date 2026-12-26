@@ -108,6 +108,8 @@ struct CompareView: View {
         }
         if isLarge { shareButton }
         changes(before, after, measured)
+            // Unter dem Schieber beginnt die Überschrift erst unterhalb des festen Knopfs, nicht halb darüber.
+            .padding(.top, mode == .slider && !isLarge ? 16 : 0)
             .task(id: "\(before.id)\(after.id)\(mode.rawValue)") { renderShare(before, after) }
     }
 
@@ -228,7 +230,7 @@ struct CompareView: View {
     @ViewBuilder
     private func photoLine(_ before: CheckIn, _ after: CheckIn) -> some View {
         if bothUsable(before, after), let newest = after.photoLine {
-            AlignedLine(story: LineStory(newest: newest, first: (date: before.date, outline: before.photoLine)))
+            AlignedLine(story: LineStory(newest: newest.onPhoto, first: (date: before.date, outline: before.photoLine?.onPhoto)))
         }
     }
 
@@ -538,8 +540,9 @@ struct LineTimeline<DateLabel: View>: View {
                     }
                     .stroke(Ink.lineOld, lineWidth: 2)
                     ForEach(stops.indices, id: \.self) { index in
-                        Circle().strokeBorder(Ink.text, lineWidth: 2).background(Ink.ground, in: Circle())
-                            .frame(width: 12, height: 12)
+                        // Voll wie im Verlauf: Hier gibt es ein Foto. Ein leerer Kreis heißt überall „noch keins“.
+                        Circle().fill(Ink.text)
+                            .frame(width: 10, height: 10)
                             .position(x: inset + width * CGFloat(stops[index]), y: 22)
                     }
                     Circle().fill(Ink.text)

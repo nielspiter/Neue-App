@@ -28,7 +28,7 @@ private enum ExampleFile {
         guard let picture = data(name, "jpg"), let image = UIImage(data: picture) else { return nil }
         guard let line = data(name, "json") else { return nil }
         guard let outline = try? JSONDecoder().decode(BodyOutline.self, from: line) else { return nil }
-        // Wie bei jedem Foto eines Nutzers: ohne Ärmelkanten.
+        // Wie bei jedem Foto eines Nutzers: ohne Ärmelkanten, auf dem Foto selbst mit (`onPhoto`).
         return (image: image, outline: outline.withoutSleeves())
     }
 

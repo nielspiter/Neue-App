@@ -26,12 +26,23 @@ enum ScreenshotSupport {
     /// Leerer Raum anstelle des Kamerabilds.
     static let room: UIImage = ExampleBody.room()
     /// Linien und Zahlen der Beispiel-Check-ins kommen von der gezeichneten Figur, nicht aus den Fotos der Beispielperson.
-    private static let today = ExampleBody.Variation(shoulders: 0.0052)
+    /// Kleine Veränderung, passend zum fast gleichen Fotopaar: Schultern +2 %, Taille −3 %. Unter 2 % nennt die App keine Zahl.
+    static let beginning = ExampleBody.Variation(waist: 0.0027)
+    static let today = ExampleBody.Variation(shoulders: 0.0043)
     static let liveOutline: BodyOutline? = BodyOutline.trace(ExampleBody.mask(variation: today))
     /// Das „gerade gemachte“ Foto: die Beispielperson heute. Direkt auf dem Foto liegt ihre eigene Linie.
     static let livePicture: UIImage = ExampleCheckIn.now.picture?.image ?? room
     static let livePhotoLine: BodyOutline? = ExampleCheckIn.now.picture?.outline
     private static let startPhotoLine: BodyOutline? = ExampleCheckIn.first.picture?.outline
+
+    /// Jahrespreis. In den Bildschirmfotos derselbe Beispielpreis wie auf der Bezahlseite, sonst immer der von Apple.
+    @MainActor
+    static func yearlyPrice(_ purchases: Purchases) -> String? {
+        #if DEBUG
+        if showsExamples { return purchases.config.sampleYearlyPrice.formatted(.currency(code: "EUR").locale(FormLanguage.locale)) }
+        #endif
+        return purchases.yearly?.displayPrice
+    }
 
     /// Linie, die genau auf dem Beispielfoto dieses Tages liegt.
     static func photoLine(on date: Date) -> BodyOutline? {
@@ -69,7 +80,7 @@ enum ScreenshotSupport {
         let existing = (try? context.fetchCount(FetchDescriptor<CheckIn>())) ?? 0
         // Die Beispieltexte liegen im Verlauf: Bei einer anderen Sprache, einer neuen Fassung der Beispiele oder an einem
         // anderen Tag neu anlegen, statt alte Einträge stehen zu lassen.
-        let mark = "v5 \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
+        let mark = "v6 \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
         let seeded = UserDefaults.standard.string(forKey: "formwerk.seed")
         guard existing != 3 || seeded != mark else { return }
         CheckInStore.deleteEverything(in: context)
@@ -85,7 +96,7 @@ enum ScreenshotSupport {
             ]),
             now: start
         )
-        // Drei Fotos wie im Entwurf: Schultern erst gleich, dann +3 %, Taille −6 %. Das zweite ohne KI gespeichert.
+        // Drei Fotos: Schultern erst gleich, dann +2 %, Taille −3 %. Das zweite ohne KI gespeichert. Gewicht nur am ersten Tag.
         struct Step {
             let days: Int
             let photo: ExampleCheckIn
@@ -96,9 +107,9 @@ enum ScreenshotSupport {
             var scores: [Double] = []
         }
         let steps = [
-            Step(days: -44, photo: .first, line: .init(waist: 0.0055), weight: 84.2, low: 19, high: 23, scores: [2.5, 5, 4.5, 2.5, 6.5]),
-            Step(days: -30, photo: .first, line: .init(shoulders: 0.002, waist: 0.003), weight: 0),
-            Step(days: -2, photo: .now, line: today, weight: 81.1, low: 16, high: 20, scores: [3.5, 6.5, 6, 3.5, 7.5])
+            Step(days: -44, photo: .first, line: beginning, weight: 84.2, low: 17, high: 21, scores: [2.5, 6.5, 6, 3.5, 7.5]),
+            Step(days: -30, photo: .first, line: .init(shoulders: 0.001, waist: 0.0014), weight: 0),
+            Step(days: -2, photo: .now, line: today, weight: 0, low: 16, high: 20, scores: [3.5, 6.5, 6, 3.5, 7.5])
         ]
         for step in steps {
             let regions = zip(["shoulders", "chest", "arms", "core", "legs"], step.scores).map { RegionRating(region: $0, score: $1, comment: "") }
@@ -122,7 +133,7 @@ enum ScreenshotSupport {
             try? CheckInStore.add(images: [picture.image], date: date, outline: outline, analysis: analysis,
                                   weightKg: step.weight, in: context)
         }
-        for (day, waist) in [(-43, 90.0), (-29, 87.5), (-2, 85.0)] {
+        for (day, waist) in [(-43, 90.0), (-29, 89.0), (-2, 88.0)] {
             context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: day, to: .now) ?? .now, waistCm: waist))
         }
         for day in [-1, -3, -5, -8, -9, -11, -12, -15] {

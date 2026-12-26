@@ -499,7 +499,7 @@ struct PaywallExample {
                                   labels: makeLabels(analysis, shoulders: hidesNumbers ? nil : story.comparison?.shoulders))
         }
         let analysis = AppRecipe.demoResult.flatMap { try? JSONDecoder().decode(PhysiqueAnalysis.self, from: $0) }
-        return PaywallExample(title: T("pay.drawn"), first: ExampleBody.curve(.init(waist: 0.0055)), newest: ExampleBody.curve(.init(shoulders: 0.0052)),
+        return PaywallExample(title: T("pay.drawn"), first: ExampleBody.curve(ScreenshotSupport.beginning), newest: ExampleBody.curve(ScreenshotSupport.today),
                               sides: LineGap.Sides(shoulders: .wider, waist: .narrower),
                               labels: analysis.map { makeLabels($0, shoulders: nil) } ?? [])
     }
@@ -515,7 +515,7 @@ struct PaywallExample {
     }
 }
 
-/// Figur angeschnitten links, Striche zu den zwei Schwerpunkten rechts: Bereich und Übung, sonst nichts.
+/// Figur angeschnitten links, die zwei Schwerpunkte mit Übung: rechts am Strich, am Rumpf im Körper selbst.
 private struct ExampleFigure: View {
     let example: PaywallExample
     let height: CGFloat
@@ -547,6 +547,7 @@ private struct ExampleFigure: View {
         let shown = labels
         let anchors = shown.map { place.crownY + PaywallExample.height(of: $0.region) * place.height }
         let rows = PaywallExample.rows(anchors, gap: 78, bottom: height - 46)
+        let insides = shown.indices.map { trunkSpan(shown[$0].region, at: rows[$0], place: place) }
         return GeometryReader { geo in
             ZStack(alignment: .topLeading) {
                 GapFigure(first: example.first, newest: example.newest, sides: example.sides, place: place, lineWidth: 2.2, oldWidth: 1.2)
@@ -556,18 +557,17 @@ private struct ExampleFigure: View {
                 }
                 .stroke(Ink.text, lineWidth: 1)
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, label in
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(BodyRegion.title(for: label.region)).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                        if let exercise = label.lines.last {
-                            Text(exercise).font(.subheadline).foregroundStyle(Ink.sub).lineLimit(2).minimumScaleFactor(0.8)
-                        }
+                    if let inside = insides[index] {
+                        text(label, alignment: .center)
+                            .multilineTextAlignment(.center)
+                            .frame(width: inside.upperBound - inside.lowerBound)
+                            .offset(x: inside.lowerBound, y: rows[index] - 11)
+                    } else {
+                        text(label, alignment: .leading)
+                            // Rechts bleibt derselbe Rand wie auf der ganzen Seite.
+                            .frame(width: max(geo.size.width - Self.labelX - FormLayout.margin, 80), alignment: .leading)
+                            .offset(x: Self.labelX, y: rows[index] - 11)
                     }
-                    .fixedSize(horizontal: false, vertical: true)
-                    // Rechts bleibt derselbe Rand wie auf der ganzen Seite.
-                    .frame(width: max(geo.size.width - Self.labelX - FormLayout.margin, 80), alignment: .leading)
-                    .offset(x: Self.labelX, y: rows[index] - 11)
-                    .accessibilityElement(children: .combine)
                 }
             }
         }
@@ -576,18 +576,39 @@ private struct ExampleFigure: View {
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
 
-    /// Waagerecht vom Körper bis zum Text. Vom Rumpf aus bleibt der Strich über dem Arm weg.
+    private func text(_ label: PaywallExample.Label, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 1) {
+            Text(BodyRegion.title(for: label.region)).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            if let exercise = label.lines.last {
+                Text(exercise).font(.subheadline).foregroundStyle(Ink.sub).lineLimit(2).minimumScaleFactor(0.7)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    private static func isTrunk(_ region: String) -> Bool {
+        [BodyRegion.chest, .back, .core].map(\.rawValue).contains(region)
+    }
+
+    /// Platz zwischen den beiden Rumpfseiten. `nil` = nicht am Rumpf oder zu schmal für Text.
+    private func trunkSpan(_ region: String, at y: CGFloat, place: FigurePlace) -> ClosedRange<CGFloat>? {
+        guard Self.isTrunk(region) else { return nil }
+        let body = Double((y - place.crownY) / place.height)
+        let found = LineGap.crossings(example.newest, from: body, count: 1).first ?? []
+        guard let right = found.filter({ $0 > 0 }).min(), let left = found.filter({ $0 < 0 }).max() else { return nil }
+        let start: CGFloat = max(place.axisX + left * place.height, 0) + 8
+        let end: CGFloat = place.axisX + right * place.height - 8
+        return end - start >= 76 ? start...end : nil
+    }
+
+    /// Waagerecht vom Körper bis zum Text. Zum Rumpf führt kein Strich: Er liefe quer über den Arm.
     private func addLine(to path: inout Path, region: String, from y: CGFloat, row: CGFloat, place: FigurePlace) {
+        guard !Self.isTrunk(region) else { return }
         let body = Double((y - place.crownY) / place.height)
         let edges = (LineGap.crossings(example.newest, from: body, count: 1).first ?? []).filter { $0 > 0 }.sorted().map { place.axisX + $0 * place.height }
-        guard let outside = edges.last else { return }
-        var start = outside
-        let isTrunk = [BodyRegion.chest, .back, .core].map(\.rawValue).contains(region)
-        if isTrunk, edges.count >= 3 {
-            path.move(to: CGPoint(x: edges[0], y: y))
-            path.addLine(to: CGPoint(x: edges[1] - 1, y: y))
-            start = outside + 1
-        }
+        guard let start = edges.last else { return }
         guard start < Self.lineEnd - 2 else { return }
         path.move(to: CGPoint(x: start, y: y))
         if abs(row - y) > 1 { path.addLine(to: CGPoint(x: max(start, Self.lineEnd - 16), y: y)) }

@@ -150,7 +150,7 @@
 "q.numbers.hide.sub" = "Tylko mięśnie i linia";
 "q.ready.title" = "Jak zrobić dobre pierwsze zdjęcie";
 "q.ready.sub" = "Najpierw Formwerk pokaże ci plan.";
-"q.ready.b1" = "Oprzyj iPhone'a na wysokości bioder i odejdź na 2–3 metry";
+"q.ready.b1" = "Oprzyj iPhone’a na wysokości bioder i odejdź na 2–3 metry";
 "q.ready.b2" = "Obcisły strój sportowy i światło z przodu";
 "q.ready.b3" = "Samowyzwalacz odlicza 10 sekund, potem robi zdjęcie";
 "q.finish" = "Pokaż mój plan";
@@ -237,7 +237,7 @@
 "compare.before" = "Przed";
 "compare.after" = "Po";
 "compare.slider" = "Suwak między przed i po";
-"compare.empty.title" = "Dwa zdjęcia tworzą porównanie";
+"compare.empty.title" = "Dwa zdjęcia tworzą porównanie.";
 "compare.empty.none" = "Masz starsze zdjęcia? Od razu zobaczysz zmiany.";
 "compare.empty.one" = "Jedno zdjęcie już jest. Dodaj starsze i porównaj od razu.";
 "compare.changed" = "Co się zmieniło";
@@ -309,14 +309,14 @@
 "profile.hide.footer" = "Ukrywa tkankę tłuszczową, wagę, wymiary i zmierzone różnice. Linia, mięśnie i priorytety zostają.";
 "profile.redo" = "Wypełnij ankietę ponownie";
 "profile.lock" = "Blokada Face ID lub kodem";
-"profile.backup" = "Dołącz do kopii iPhone'a";
-"profile.backup.off" = "Zdjęcia i historia nie trafiają do kopii iCloud ani komputera. Po zmianie iPhone'a lub usunięciu aplikacji przepadną.";
-"profile.backup.on" = "Zdjęcia i historia trafiają do kopii iPhone'a, a zależnie od ustawień także do iCloud.";
+"profile.backup" = "Dołącz do kopii iPhone’a";
+"profile.backup.off" = "Zdjęcia i historia nie trafiają do kopii iCloud ani komputera. Po zmianie iPhone’a lub usunięciu aplikacji przepadną.";
+"profile.backup.on" = "Zdjęcia i historia trafiają do kopii iPhone’a, a zależnie od ustawień także do iCloud.";
 "profile.rem.checkin" = "Przypomnij o następnym zdjęciu";
 "profile.rem.training" = "Trening o 18:00";
 "profile.rem.footer" = "Powiadomienia wysyła twój iPhone, nie serwer.";
 "profile.rem.planned" = "Zaplanowano: %@, 9:00.";
-"profile.rem.denied" = "Powiadomienia Formwerk są wyłączone. Włączysz je w Ustawieniach iPhone'a.";
+"profile.rem.denied" = "Powiadomienia Formwerk są wyłączone. Włączysz je w Ustawieniach iPhone’a.";
 "profile.language" = "Język";
 "profile.language.system" = "Jak iPhone";
 "rem.checkin" = "Dziś check-in. To samo światło i ta sama poza co ostatnio.";
@@ -428,6 +428,5 @@
 "me.more" = "Język, eksport, informacje prawne";
 "me.times" = "%d×";
 "example.person" = "Przykładowa osoba, stworzona przez AI.";
-"example.short" = "Zdjęcie przykładowe,\nbez pomiaru";
 "example.numbers" = "Liczby nie pochodzą z pomiaru tego zdjęcia.";
 "kern.error.notConfigured" = "Analiza nie jest teraz możliwa. Twoje zdjęcie nie zostało wysłane. Możesz zapisać je bez AI i mimo to porównywać.";
