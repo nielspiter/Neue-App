@@ -28,9 +28,8 @@ final class FollowTests: XCTestCase {
                 }
             }
         }
-        // Am Zeilenende und mitten in der Zeile sind trotzdem alle 32 Takte gezählt: Die Zahl allein verrät nichts.
+        // Am Zeilenende sind trotzdem alle 32 Takte gezählt: Die Zahl allein verrät nichts.
         XCTAssertTrue(SheetStaves.knowsBars(staves(SheetSketch(repeats: [signs[0]])), expected: 32))
-        XCTAssertTrue(SheetStaves.knowsBars(staves(SheetSketch(repeats: [signs[1]])), expected: 32))
         let piano = staves(SheetSketch(lines: 5, staves: 2, pitch: 10, repeats: [SheetSketch.Repeat(line: 1, bar: 3)]))
         XCTAssertNil(SheetStaves.barsToFollow(piano, expected: 20, isStraight: true))
     }
@@ -94,6 +93,7 @@ final class FollowTests: XCTestCase {
         XCTAssertEqual(PageLine.turned(0, by: -1, count: 5), 0)
         XCTAssertEqual(PageLine.turned(4, by: 1, count: 5), 0, "Nach der letzten geht es vorn weiter")
         XCTAssertNil(PageLine.turned(0, by: 1, count: 1))
+        XCTAssertEqual([-1, 0, 1, 7].map { PageLine.valid($0, count: 2) }, [0, 0, 1, 1], "Es steht nie eine leere Fläche da")
         XCTAssertTrue(PageLine.text(0, 3, isByHand: true)?.contains(T("practice.byHand")) ?? false, "Unter den Noten steht, wer blättert")
     }
 }

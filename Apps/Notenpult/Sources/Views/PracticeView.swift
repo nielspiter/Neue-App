@@ -182,16 +182,18 @@ struct PracticeView: View {
                          onTap: { Drehung.turn(landscape: true) })
         } else if !photos.isEmpty {
             VStack(spacing: 0) {
-                photoRoll(limit - unsureHeight(width))
+                photoRoll(width, limit - unsureHeight(width))
                 unsure(width)
             }
         }
     }
 
     /// Das eigene Foto, wie es ist: in voller Breite, rollend, mit zwei Fingern zu vergrößern.
-    private func photoRoll(_ height: CGFloat) -> some View {
-        PhotoRoll(photos: photos, start: photoStart)
-            .frame(height: max(80, height))
+    private func photoRoll(_ width: CGFloat, _ height: CGFloat) -> some View {
+        // Nie höher als das Foto selbst: Sonst endete es mitten in der Fläche, ohne runde Ecken.
+        let whole = PhotoRollView.frames(photos.map(\.size), width: width - 2 * Stil.margin).last?.maxY ?? height
+        return PhotoRoll(photos: photos, start: photoStart)
+            .frame(height: max(80, min(height, whole)))
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .pultMargins()
     }
@@ -274,13 +276,13 @@ struct PracticeView: View {
         if let pages {
             NoteRowsView(pictures: pictures, pages: pages, width: width, limit: limit, position: place, isByHand: place == nil, page: $page, onTurn: { isByHand = true })
         } else if !isSure {
-            photoRoll(limit)
-        } else if pictures.indices.contains(page) {
+            photoRoll(width, limit)
+        } else if !pictures.isEmpty {
             let count = pictures.count
             VStack(spacing: 0) {
-                notes(pictures[page], width, limit: count > 1 ? limit - NotePages.footer : limit) { turnPage(1) }
+                notes(pictures[sheetPage], width, limit: count > 1 ? limit - NotePages.footer : limit) { turnPage(1) }
                     .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { turnPage(step) } })
-                if count > 1 { PageLine(index: page, count: count, isByHand: true) }
+                if count > 1 { PageLine(index: sheetPage, count: count, isByHand: true) }
             }
         }
     }
@@ -437,14 +439,14 @@ struct PracticeView: View {
             titleRow(piece, section, size.width).padding(.top, Stil.underHead)
             if !isSure, !photos.isEmpty {
                 restingNotes(size.width, limit: size.height - above - below).padding(.top, small ? 8 : 12)
-            } else if pictures.indices.contains(page) {
-                notes(pictures[page], size.width, limit: size.height - above - below - dots) {
+            } else if !pictures.isEmpty {
+                notes(pictures[sheetPage], size.width, limit: size.height - above - below - dots) {
                     if pictures.count > 1 { turnPage(1) } else { Drehung.turn(landscape: true) }
                 }
                 .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { turnPage(step) } })
                 .padding(.top, small ? 8 : 12)
                 if pictures.count > 1 {
-                    Text(T("sheet.page.number", page + 1, pictures.count)).stil(.subheadline, .regular, Stil.muted).frame(height: 22, alignment: .bottom)
+                    Text(T("sheet.page.number", sheetPage + 1, pictures.count)).stil(.subheadline, .regular, Stil.muted).frame(height: 22, alignment: .bottom)
                 }
             }
             Spacer(minLength: 0)
@@ -467,11 +469,12 @@ struct PracticeView: View {
         }
     }
 
+    /// `page` zählt sonst Seiten aus Reihen; davon kann es mehr geben als Blätter. Ohne diese Grenze stünde dann gar keins da.
+    private var sheetPage: Int { PageLine.valid(page, count: pictures.count) }
+
     private func turnPage(_ step: Int) {
         guard pictures.count > 1 else { return }
-        let next = min(max(page + step, 0), pictures.count - 1)
-        // Nach der letzten Seite beginnt ein weiterer Tipp wieder vorn.
-        page = next == page && step > 0 ? 0 : next
+        page = PageLine.turned(sheetPage, by: step, count: pictures.count) ?? 0
     }
 
     // MARK: Querformat
@@ -512,8 +515,8 @@ struct PracticeView: View {
                     titleRow(piece, section, size.width)
                     if !isSure, !photos.isEmpty {
                         restingNotes(size.width, limit: 380).padding(.top, 12)
-                    } else if isWhole, pictures.indices.contains(page) {
-                        notes(pictures[page], size.width, limit: size.height * 0.6) { if pictures.count > 1 { turnPage(1) } else { Drehung.turn(landscape: true) } }
+                    } else if isWhole, !pictures.isEmpty {
+                        notes(pictures[sheetPage], size.width, limit: size.height * 0.6) { if pictures.count > 1 { turnPage(1) } else { Drehung.turn(landscape: true) } }
                             .padding(.top, 12)
                     } else if !isWhole, !pictures.isEmpty {
                         restingNotes(size.width, limit: 230).padding(.top, 12)

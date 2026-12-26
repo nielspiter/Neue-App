@@ -38,7 +38,7 @@ struct NoteRowsView: View {
 
     var body: some View {
         let windows = pages.windows
-        let turned: Int = min(max(page, 0), max(0, windows.count - 1))
+        let turned = PageLine.valid(page, count: windows.count)
         let index: Int = position.map { pages.window(ofBar: $0.bar) } ?? turned
         if windows.indices.contains(index) {
             let shown = windows[index]
@@ -87,6 +87,9 @@ struct PageLine: View {
         guard count > 1 else { return nil }
         return index + step >= count ? 0 : max(0, index + step)
     }
+
+    /// Eine Seite, die es gibt.
+    static func valid(_ index: Int, count: Int) -> Int { min(max(index, 0), max(0, count - 1)) }
 
     /// `nil` = Punkte.
     static func text(_ index: Int, _ count: Int, isByHand: Bool) -> String? {

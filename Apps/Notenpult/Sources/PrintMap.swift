@@ -341,38 +341,55 @@ struct PrintMap {
         return true
     }
 
-    /// Wiederholungszeichen: zwei Punkte über und unter der Mittellinie, daneben ein Strich über alle fünf Linien. Lieber einmal zu viel
-    /// (ein punktierter Akkord vor einem Taktstrich sieht ähnlich aus): Dann blättert der Spieler selbst.
+    /// Wiederholungszeichen: zwei gleiche Punkte genau übereinander, über und unter der Mittellinie, und daneben ein dicker Strich oder
+    /// zwei Striche über alle fünf Linien. Beides zusammen gibt es sonst nirgends in Noten.
     private func hasRepeat(_ span: ClosedRange<Int>, _ tops: [Slope], _ pitch: Double) -> Bool {
         let reach = Int((2.4 * pitch).rounded(.up)), half = max(0, Int(0.12 * pitch))
         for top in tops {
+            func middle(_ x: Int, _ space: Int) -> Int { Int((top.at(x) + (Double(space) + 0.5) * pitch).rounded()) }
             /// Druck in der Mitte eines Zwischenraums (0 = oberster).
             func share(_ x: Int, _ space: Int) -> Double {
-                let y = Int((top.at(x) + (Double(space) + 0.5) * pitch).rounded())
+                let y = middle(x, space)
                 return self.share((x - half)...(x + half), (y - half)...(y + half))
             }
-            /// Breite des Drucks an dieser Stelle.
-            func width(_ x: Int, _ space: Int) -> Double {
-                let y = Int((top.at(x) + (Double(space) + 0.5) * pitch).rounded())
+            /// Von wo bis wo der Punkt an dieser Stelle reicht; `nil` = zu schmal oder zu breit für einen.
+            func dot(_ x: Int, _ space: Int) -> ClosedRange<Int>? {
+                guard share(x, space) >= 0.7 else { return nil }
+                let y = middle(x, space)
                 var from = x, to = x
                 while from > x - reach, isDark(from - 1, y) { from -= 1 }
                 while to < x + reach, isDark(to + 1, y) { to += 1 }
-                return Double(to - from + 1)
+                return (0.2 * pitch...0.8 * pitch).contains(Double(to - from + 1)) ? from...to : nil
             }
-            func isDot(_ x: Int, _ space: Int) -> Bool {
-                guard share(x, space) >= 0.7 else { return false }
-                return (0.2 * pitch...0.8 * pitch).contains(width(x, space))
-            }
-            /// Ein Strich über alle fünf Linien.
+            /// Ein Strich über alle fünf Linien; er steht senkrecht auf ihnen, auch wenn das Blatt schief liegt.
             func isLine(_ x: Int) -> Bool {
                 let from = Int(top.at(x).rounded()), to = Int((top.at(x) + 4 * pitch).rounded())
                 guard from < to else { return false }
-                let missing = (from...to).filter { !isDark(x - 1, $0) && !isDark(x, $0) && !isDark(x + 1, $0) }.count
+                let missing = (from...to).filter { y in
+                    let column = x - Int((top.a * (Double(y) - top.at(x) - 2 * pitch)).rounded())
+                    return !isDark(column - 1, y) && !isDark(column, y) && !isDark(column + 1, y)
+                }.count
                 return Double(missing) <= 0.05 * Double(to - from + 1)
             }
-            for x in span where isDot(x, 1) && isDot(x, 2) && share(x, 0) <= 0.3 && share(x, 3) <= 0.3 {
-                let sides = [(x - reach)...(x - 1), (x + 1)...(x + reach)]
-                if sides.contains(where: { $0.contains(where: isLine) }) { return true }
+            /// Dick, oder zwei nebeneinander. Ein einzelner dünner Strich ist mit seinem Spielraum höchstens vier Punkte breit.
+            func isDouble(_ xs: ClosedRange<Int>) -> Bool {
+                var runs = 0, length = 0, longest = 0
+                for x in xs {
+                    if isLine(x) {
+                        length += 1
+                        if length == 1 { runs += 1 }
+                        longest = max(longest, length)
+                    } else {
+                        length = 0
+                    }
+                }
+                return runs >= 2 || Double(longest) >= 0.33 * pitch + 2
+            }
+            for x in span where share(x, 0) <= 0.3 && share(x, 3) <= 0.3 {
+                guard let above = dot(x, 1), let below = dot(x, 2) else { continue }
+                let shift = abs(above.lowerBound + above.upperBound - below.lowerBound - below.upperBound), wider = abs(above.count - below.count)
+                guard Double(shift) <= 0.4 * pitch, Double(wider) <= 0.25 * pitch else { continue }
+                if isDouble((below.lowerBound - reach)...(below.lowerBound - 1)) || isDouble((below.upperBound + 1)...(below.upperBound + reach)) { return true }
             }
         }
         return false
