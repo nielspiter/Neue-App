@@ -184,8 +184,6 @@ struct PageMark: Identifiable, Equatable {
         case peeled(CGFloat)
         /// Aufgedeckt, heller Textmarker.
         case known
-        /// Später dran: ebenfalls verdeckt, aber grau, damit Grün allein die gesuchte Stelle zeigt.
-        case resting
     }
 
     let id: String
@@ -199,8 +197,6 @@ struct StripShape: View, Animatable {
     var size: CGSize
     var peeled: CGFloat
     var lifted = false
-    /// Grau statt grün: heute noch offen, aber gerade nicht gefragt.
-    var resting = false
     @Environment(\.colorScheme) private var scheme
 
     var animatableData: CGFloat {
@@ -226,15 +222,15 @@ struct StripShape: View, Animatable {
     private func draw(in context: inout GraphicsContext, dark: Bool) {
         let isLifted = lifted && peeled <= 0.001
         // Die Rundung des hochstehenden Endes bleibt auf dem Streifen, sonst deckt sie den Doppelpunkt dahinter zu.
-        let edge = isLifted ? w - h * 0.1 : w * (1 - peeled)
+        let edge = isLifted ? w - h * 0.05 : w * (1 - peeled)
         let slant = h * 0.07
         let curls = lifted || peeled > 0.001
         let flat = quad(CGPoint(x: slant, y: 0), CGPoint(x: edge, y: 0), CGPoint(x: edge, y: h), CGPoint(x: 0, y: h))
         var under = context
         under.translateBy(x: 0, y: max(0.6, h * 0.035))
-        under.fill(flat, with: .color(Color(hex: resting ? 0x141822 : 0x0A3B20).opacity(0.22)))
-        let top = resting ? Color(hex: dark ? 0x4A505E : 0xD3D8E1) : Color(hex: dark ? 0x2BC673 : 0x1BB25F)
-        let bottom = resting ? Color(hex: dark ? 0x424856 : 0xC8CED9) : Color(hex: dark ? 0x1BA85A : 0x0F9A4A)
+        under.fill(flat, with: .color(Color(hex: 0x0A3B20).opacity(0.22)))
+        let top = Color(hex: dark ? 0x2BC673 : 0x1BB25F)
+        let bottom = Color(hex: dark ? 0x1BA85A : 0x0F9A4A)
         context.fill(flat, with: .linearGradient(Gradient(colors: [top, bottom]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
         var shine = Path()
         shine.move(to: CGPoint(x: slant, y: 0.5))
@@ -255,7 +251,7 @@ struct StripShape: View, Animatable {
         context.drawLayer { layer in
             layer.addFilter(.blur(radius: h * 0.09))
             layer.translateBy(x: -h * 0.05, y: h * 0.13)
-            layer.fill(shadow, with: .color(Color(hex: resting ? 0x141822 : 0x06331A).opacity(0.34)))
+            layer.fill(shadow, with: .color(Color(hex: 0x06331A).opacity(0.34)))
         }
         var fold = Path()
         fold.move(to: CGPoint(x: edge, y: 0))
@@ -264,10 +260,8 @@ struct StripShape: View, Animatable {
         fold.addLine(to: CGPoint(x: edge - flap, y: h + rise))
         fold.addLine(to: CGPoint(x: edge - flap + slant * 1.5, y: rise))
         fold.closeSubpath()
-        // Unterseite von der Kante bis zum Ende: am Streifen grün, am grauen Streifen grau.
-        let green: [UInt32] = dark ? [0x11713B, 0x7FE0AC, 0xA9EDC8, 0x8FE3B6] : [0x0A7A39, 0x8ADBB0, 0xC4F0D7, 0xA9E6C4]
-        let grey: [UInt32] = dark ? [0x2E333E, 0x7C8494, 0x8F97A7, 0x808898] : [0x9FA7B5, 0xE4E8EE, 0xF4F6F9, 0xE6EAF0]
-        let tones: [UInt32] = resting ? grey : green
+        // Unterseite von der Kante bis zum Ende.
+        let tones: [UInt32] = dark ? [0x11713B, 0x7FE0AC, 0xA9EDC8, 0x8FE3B6] : [0x0A7A39, 0x8ADBB0, 0xC4F0D7, 0xA9E6C4]
         let places: [CGFloat] = [0, min(0.3, h * 0.16 / flap), min(0.55, h * 0.42 / flap), 1]
         let stops: [Gradient.Stop] = zip(tones, places).map { tone, place in Gradient.Stop(color: Color(hex: tone), location: place) }
         context.fill(fold, with: .linearGradient(Gradient(stops: stops), startPoint: CGPoint(x: edge + h * 0.1, y: 0),
@@ -321,9 +315,14 @@ struct ScriptPage: View {
     }
 
     /// Etwas größer als die erkannten Wörter, damit nichts hervorschaut.
-    private func box(for rect: CGRect) -> CGRect {
-        let box = CGRect(x: rect.minX * width, y: rect.minY * height, width: rect.width * width, height: rect.height * height)
-        return box.insetBy(dx: -max(1, box.height * 0.05), dy: -box.height * 0.07)
+    private func box(for rect: CGRect) -> CGRect { Self.box(for: rect, page: CGSize(width: width, height: height)) }
+
+    /// Rechts endet der Streifen genau am Wort: Auf kleinen Seiten deckte schon ein Punkt mehr den Doppelpunkt dahinter zu.
+    static func box(for rect: CGRect, page: CGSize) -> CGRect {
+        let word = CGRect(x: rect.minX * page.width, y: rect.minY * page.height, width: rect.width * page.width, height: rect.height * page.height)
+        let left = max(1, word.height * 0.05)
+        let more = word.height * 0.07
+        return CGRect(x: word.minX - left, y: word.minY - more, width: word.width + left, height: word.height + 2 * more)
     }
 
     @ViewBuilder
@@ -335,7 +334,7 @@ struct ScriptPage: View {
             // Als Auflage, nicht im ZStack: Der Streifen zeichnet über seinen Rand hinaus und würde den Marker dort auf drei Zeilen aufziehen.
             // Immer dieselbe Ansicht, damit der Streifen vom Verdecken bis zum Abziehen durchgehend läuft.
             .overlay {
-                StripShape(size: box.size, peeled: share(mark.look), lifted: mark.look == .covered(lifted: true), resting: mark.look == .resting)
+                StripShape(size: box.size, peeled: share(mark.look), lifted: mark.look == .covered(lifted: true))
             }
         .overlay { if let onMark { touch(mark, isFirst: isFirst, action: onMark) } }
         .overlay { if mark.id == pullID { pull(box) } }
@@ -344,7 +343,7 @@ struct ScriptPage: View {
 
     private func share(_ look: PageMark.Look) -> CGFloat {
         switch look {
-        case .covered, .resting: return 0
+        case .covered: return 0
         case .peeled(let share): return share
         case .known: return 1
         }
@@ -352,7 +351,7 @@ struct ScriptPage: View {
 
     private func showsMarker(_ look: PageMark.Look) -> Bool {
         switch look {
-        case .covered, .resting: return false
+        case .covered: return false
         case .peeled, .known: return true
         }
     }
@@ -511,15 +510,17 @@ struct PageWindow: View {
     /// Gewünschte Höhe; gezeigt werden so viele ganze Zeilen, wie hineinpassen, mindestens drei.
     let target: CGFloat
     var zoom: CGFloat = 1.2
+    /// Rechtes Ende der längsten Stelle dieser Seite (`Deck.reach`): Bis dorthin bleibt Rand, damit kein Streifen an den Bildschirmrand stößt.
+    var reach: CGFloat = 0
     var pullID: String?
     var onPull: (CGFloat) -> Void = { _ in }
     var onPullEnd: (CGFloat) -> Void = { _ in }
 
     var body: some View {
         PageLoader(page: page, height: target, isEvened: true) { image in
-            WindowLayout(place: place, page: image.size, target: target, zoom: zoom) {
+            WindowLayout(place: place, page: image.size, target: target, zoom: zoom, reach: reach) {
                 GeometryReader { geo in
-                    let crop = Self.crop(place, page: image.size, view: geo.size.width, target: target, zoom: zoom)
+                    let crop = Self.crop(place, page: image.size, view: geo.size.width, target: target, zoom: zoom, reach: reach)
                     ScriptPage(image: image, marks: Self.inside(marks, crop), width: crop.page.width, pullID: pullID, onPull: onPull, onPullEnd: onPullEnd)
                         .offset(x: crop.page.minX, y: crop.page.minY)
                 }
@@ -539,8 +540,9 @@ struct PageWindow: View {
     }
 
     /// Lage der Seite (in Punkten): so groß, dass die Zeile die Breite füllt, aber höchstens `zoom`-fach, damit auch die Nachbarzeilen ganz bleiben.
-    static func place(_ focus: CGRect, page: CGSize, view: CGFloat, lineY: CGFloat, zoom: CGFloat = 1.2) -> CGRect {
-        let width = min(max((view - 44) / max(focus.width, 0.05), view * 1.06), view * zoom)
+    static func place(_ focus: CGRect, page: CGSize, view: CGFloat, lineY: CGFloat, zoom: CGFloat = 1.2, reach: CGFloat = 0) -> CGRect {
+        var width = min(max((view - 44) / max(focus.width, 0.05), view * 1.06), view * zoom)
+        if reach > focus.minX { width = min(width, max((view - 36) / (reach - focus.minX), view * 1.06)) }
         let height = width * page.height / max(page.width, 1)
         let x = min(0, max(view - width, 16 - focus.minX * width))
         return CGRect(x: x, y: lineY - focus.midY * height, width: width, height: height)
@@ -551,9 +553,9 @@ struct PageWindow: View {
 
     /// Lage der Seite und Höhe des Ausschnitts. Eine Zeile samt Abstand gilt als vier Drittel ihrer Worthöhe; unten zählt die unterste Stelle,
     /// weil Zeilen im Foto nach unten hin größer werden.
-    static func crop(_ place: Place, page: CGSize, view: CGFloat, target: CGFloat, zoom: CGFloat) -> (page: CGRect, height: CGFloat) {
+    static func crop(_ place: Place, page: CGSize, view: CGFloat, target: CGFloat, zoom: CGFloat, reach: CGFloat = 0) -> (page: CGRect, height: CGFloat) {
         let line = place.line
-        let sheet = Self.place(line, page: page, view: max(view, 100), lineY: 0, zoom: zoom)
+        let sheet = Self.place(line, page: page, view: max(view, 100), lineY: 0, zoom: zoom, reach: reach)
         let word = max(place.answer.first?.height ?? line.height, 0.005)
         let pitch = word * 4 / 3
         let gap = (pitch - word) / 2
@@ -581,11 +583,12 @@ private struct WindowLayout: Layout {
     let page: CGSize
     let target: CGFloat
     let zoom: CGFloat
+    let reach: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let offered = proposal.width ?? 353
         let width = offered.isFinite ? offered : 353
-        return CGSize(width: width, height: PageWindow.crop(place, page: page, view: width, target: target, zoom: zoom).height)
+        return CGSize(width: width, height: PageWindow.crop(place, page: page, view: width, target: target, zoom: zoom, reach: reach).height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -633,17 +636,6 @@ struct SourceLine: View {
 }
 
 extension View {
-    /// Ausgeschlossene Antwort: Ein grauer Streifen legt sich über den Text und lässt sich wieder abziehen.
-    func covered(by isCovered: Bool) -> some View {
-        overlay {
-            GeometryReader { geo in
-                StripShape(size: CGSize(width: geo.size.width + 8, height: geo.size.height + 4), peeled: isCovered ? 0 : 1, lifted: isCovered, resting: true)
-                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
-            }
-            .allowsHitTesting(false)
-        }
-    }
-
     /// Wisch zur Seite über eine Antwort; Rollen nach oben oder unten zählt nicht.
     func onSideSwipe(_ action: @escaping () -> Void) -> some View {
         simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
@@ -694,59 +686,67 @@ struct FoundPiece: View {
     }
 }
 
-/// Ergebnis einer Prüfung als Streifenreihe: grün = richtig, grau = nicht richtig. Die genaue Zahl steht immer als Text daneben.
+/// Ergebnis einer Prüfung als Reihe über die ganze Breite: heller Marker = gewusst, Kreuz = falsch. Die genaue Zahl steht immer als Text daneben.
 struct ResultStrips: View {
-    /// Je Streifen der grüne Anteil, 0…1.
+    /// Je Feld der gewusste Anteil, 0…1.
     let shares: [CGFloat]
     var height: CGFloat = 19
-    /// Höchstens so viele Streifen in einer Reihe.
+    /// Höchstens so viele Felder in einer Reihe.
     static let most = 10
     private static let gap: CGFloat = 5
 
-    /// Bis zehn Fragen je Frage ein Streifen; darüber steht jeder Streifen für ein Zehntel, der letzte grüne darf ein Teil sein.
+    /// Bis zehn Fragen je Frage ein Feld; darüber steht jedes Feld für ein Zehntel, das letzte gewusste darf ein Teil sein.
     static func shares(correct: Int, total: Int) -> [CGFloat] {
         guard total > 0 else { return [] }
         let count = min(total, most)
-        let green = CGFloat(correct) * CGFloat(count) / CGFloat(total)
-        return (0..<count).map { min(1, max(0, green - CGFloat($0))) }
+        let known = CGFloat(correct) * CGFloat(count) / CGFloat(total)
+        return (0..<count).map { min(1, max(0, known - CGFloat($0))) }
     }
 
     var body: some View {
         GeometryReader { geo in
             let count = CGFloat(max(shares.count, 1))
-            let width = max(1, min(66, (geo.size.width - (count - 1) * Self.gap) / count))
+            let width = max(1, (geo.size.width - (count - 1) * Self.gap) / count)
             HStack(spacing: Self.gap) {
-                ForEach(shares.indices, id: \.self) { i in strip(shares[i], width: width) }
+                ForEach(shares.indices, id: \.self) { i in field(shares[i], width: width) }
             }
         }
         .frame(height: height)
         .accessibilityHidden(true)
     }
 
-    private func strip(_ share: CGFloat, width: CGFloat) -> some View {
-        ZStack {
-            StripShape(size: CGSize(width: width, height: height), peeled: 0, resting: true).frame(width: width, height: height)
-            if share > 0 {
-                StripShape(size: CGSize(width: width, height: height), peeled: 0).frame(width: width, height: height)
-                    .mask(alignment: .leading) { Rectangle().frame(width: width * share, height: height * 1.4) }
+    private func field(_ share: CGFloat, width: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 3, style: .continuous)
+        return ZStack(alignment: .leading) {
+            shape.fill(Palette.card)
+            Rectangle().fill(Palette.marker).frame(width: width * share)
+            if share <= 0 {
+                Image(systemName: "xmark")
+                    .font(.system(size: height * 0.55, weight: .bold))
+                    .foregroundStyle(Palette.redText)
+                    .frame(width: width)
             }
         }
+        .frame(width: width, height: height)
+        .clipShape(shape)
+        .overlay { shape.stroke(Palette.line, lineWidth: share < 1 ? 1 : 0) }
     }
 }
 
-/// Kleiner Streifen für Listen: verdeckt, gewusst (heller Marker) oder falsch.
+/// Kleines Zeichen für Listen: verdeckt (grüner Streifen), gewusst (heller Marker) oder falsch (Kreuz).
 struct MiniStrip: View {
     enum Mark { case covered, known, wrong }
     let mark: Mark
     var width: CGFloat = 26
+    var height: CGFloat = 13
 
     var body: some View {
         Group {
             switch mark {
-            case .covered: StripShape(size: CGSize(width: width, height: 13), peeled: 0).frame(width: width, height: 13)
-            case .known: RoundedRectangle(cornerRadius: 2).fill(Palette.marker).frame(width: width, height: 13)
+            case .covered: StripShape(size: CGSize(width: width, height: height), peeled: 0).frame(width: width, height: height)
+            case .known: RoundedRectangle(cornerRadius: 2).fill(Palette.marker).frame(width: width, height: height)
             case .wrong:
-                Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.redText).frame(width: width, height: 13)
+                Image(systemName: "xmark").font(.system(size: height * 0.92, weight: .bold)).foregroundStyle(Palette.redText).frame(width: width, height: height)
             }
         }
         .accessibilityHidden(true)

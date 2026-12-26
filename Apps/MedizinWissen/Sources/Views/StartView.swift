@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Lernen“: aus der Skriptseite, auf der heute am längsten etwas offen ist, der Abschnitt mit den Streifen. Darunter alles Weitere.
+/// Start „Lernen“: aus der eigenen Skriptseite die Zeilen um die nächste Frage. Darunter alles Weitere.
 struct StartView: View {
     let onScan: () -> Void
     @Query(sort: \StudyCard.due) private var cards: [StudyCard]
@@ -59,20 +59,23 @@ struct StartView: View {
     // MARK: Heute
 
     private var today: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 6) {
-                    PageTitle(due.isEmpty ? T("today.none") : TN("today.title", due.count))
-                    Text(subtitle).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+        GeometryReader { geo in
+            ScrollView {
+                FoldStack(fold: geo.size.height) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        PageTitle(due.isEmpty ? T("today.none") : TN("today.title", due.count))
+                        // Größte Schrift: bleibt kleiner als der Titel.
+                        Text(subtitle).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    }
+                    .padding(.top, 12)
+                    if let shown {
+                        section(shown.deck, shown.page).padding(.top, 20)
+                    }
+                    more
                 }
-                .padding(.top, 12)
-                if let shown {
-                    section(shown.deck, shown.page).padding(.top, 20)
-                }
-                more.padding(.top, 28)
+                .padding(.horizontal, Palette.margin)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Palette.margin)
         }
         .topCover()
         .bottomArea {
@@ -86,12 +89,14 @@ struct StartView: View {
         }
     }
 
-    /// Nur der Abschnitt mit den Stellen von heute, groß und ohne Tisch. Ist noch keine Stelle gefunden, die ganze Seite.
+    /// Nur die Zeilen um die nächste Frage, so groß wie beim Lernen und ohne Tisch. Ist noch keine Stelle gefunden, die ganze Seite.
     @ViewBuilder
     private func section(_ deck: Deck, _ number: Int) -> some View {
-        let marks = deck.marks(page: number, now: now, next: due.first)
-        if let place = deck.section(page: number, now: now) {
-            PageWindow(page: deck.page(number), marks: marks, place: place, target: 180, zoom: typeSize.isAccessibilitySize ? 1.3 : 1.2)
+        let next = nextCard(deck, number)
+        let marks = deck.marks(page: number, now: now, next: next)
+        if let place = next?.place ?? deck.section(page: number, now: now) {
+            PageWindow(page: deck.page(number), marks: marks, place: place, target: 160, zoom: typeSize.isAccessibilitySize ? 1.3 : 1.27,
+                       reach: deck.reach(page: number))
                 .pageEdges()
                 .padding(.horizontal, -Palette.margin)
                 .accessibilityElement(children: .ignore)
@@ -99,6 +104,12 @@ struct StartView: View {
         } else {
             SheetView(page: deck.page(number), marks: marks, label: pageLabel(deck, number))
         }
+    }
+
+    /// Die nächste Frage auf dieser Seite; ist heute nichts offen, die, die als Nächstes wiederkommt.
+    private func nextCard(_ deck: Deck, _ number: Int) -> StudyCard? {
+        func isHere(_ card: StudyCard) -> Bool { card.page != nil && card.deck?.id == deck.id && card.sourcePhoto == number }
+        return due.first(where: isHere) ?? cards.filter(isHere).min { $0.due < $1.due }
     }
 
     /// Kurz, damit unter der Skriptseite noch die eigenen Skripte zu sehen sind: Minuten und Prüfung.
@@ -133,12 +144,18 @@ struct StartView: View {
 
     // MARK: Darunter
 
-    private var more: some View {
-        VStack(alignment: .leading, spacing: 32) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("start.decks")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
-                ForEach(decks.prefix(6)) { deck in deckRow(deck) }
+    /// Einzelne Zeilen, damit `FoldStack` keine davon am unteren Knopf anschneidet.
+    @ViewBuilder private var more: some View {
+        let shownDecks = Array(decks.prefix(6))
+        Group {
+            if let first = shownDecks.first {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("start.decks")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
+                    deckRow(first)
+                }
+                .padding(.top, 28)
             }
+            ForEach(shownDecks.dropFirst()) { deck in deckRow(deck) }
             if let focus = Repetition.focusSubject(cards) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("start.focus")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
@@ -146,6 +163,7 @@ struct StartView: View {
                     Button(T("start.focus.button")) { session = LearnSession(cards: Repetition.session(focus.cards, minutes: goal)) }
                         .buttonStyle(.pill)
                 }
+                .padding(.top, 32)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(weekText)
@@ -153,8 +171,11 @@ struct StartView: View {
             }
             .font(.footnote)
             .foregroundStyle(Palette.muted)
+            .padding(.top, 32)
+            .padding(.bottom, 16)
         }
         .fixedSize(horizontal: false, vertical: true)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private var weekText: String {
@@ -201,6 +222,45 @@ struct StartView: View {
                 Button(T("start.empty.button"), action: onScan).buttonStyle(.ink)
                 SampleButton()
             }
+        }
+    }
+}
+
+/// Stapelt Zeilen untereinander. Würde eine kurze Zeile am unteren Rand des Bildschirms angeschnitten, beginnt sie erst darunter.
+struct FoldStack: Layout {
+    /// Sichtbare Höhe ohne Rollen.
+    let fold: CGFloat
+
+    /// Oberkante jeder Zeile. Hohe Teile (Skriptseite, größte Schrift) bleiben an ihrem Platz, sonst entstünde eine große Lücke.
+    static func tops(_ heights: [CGFloat], fold: CGFloat) -> [CGFloat] {
+        var y: CGFloat = 0
+        return heights.map { height -> CGFloat in
+            let isCut = y < fold && y + height > fold
+            if isCut, height <= fold * 0.25 { y = fold }
+            let top = y
+            y += height
+            return top
+        }
+    }
+
+    private func heights(_ subviews: Subviews, width: CGFloat) -> [CGFloat] {
+        subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let offered = proposal.width ?? 353
+        let width = offered.isFinite ? offered : 353
+        let all = heights(subviews, width: width)
+        let end = (Self.tops(all, fold: fold).last ?? 0) + (all.last ?? 0)
+        return CGSize(width: width, height: end)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let all = heights(subviews, width: bounds.width)
+        let tops = Self.tops(all, fold: fold)
+        for (index, subview) in subviews.enumerated() {
+            let origin = CGPoint(x: bounds.minX, y: bounds.minY + tops[index])
+            subview.place(at: origin, proposal: ProposedViewSize(width: bounds.width, height: all[index]))
         }
     }
 }

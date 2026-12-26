@@ -200,17 +200,18 @@ struct ResultView: View {
         }
     }
 
+    private var targetName: String { decks.first { $0.id == targetID }?.title ?? T("result.target.new") }
+
     /// In welches Skript gespeichert wird; steht im Text, damit unten nur der eine Knopf bleibt.
     @ViewBuilder private var target: some View {
         if !decks.isEmpty {
             PairRow {
                 Text(T("result.target")).foregroundStyle(Palette.ink)
             } trailing: {
-                Picker(T("result.target"), selection: $targetID) {
+                ValueMenu(title: T("result.target"), value: targetName, selection: $targetID) {
                     Text(T("result.target.new")).tag(UUID?.none)
                     ForEach(decks) { Text($0.title).tag(UUID?.some($0.id)) }
                 }
-                .tint(Palette.muted)
             }
             .frame(minHeight: 44)
         }

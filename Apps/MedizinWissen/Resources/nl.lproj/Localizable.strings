@@ -89,7 +89,7 @@
 "learn.next.soon" = "komt zo terug";
 "learn.next.today" = "vandaag";
 "learn.next.tomorrow" = "morgen";
-"learn.pick" = "Tik op je antwoord. Veeg over een ander antwoord om het af te plakken.";
+"learn.pick" = "Tik op je antwoord. Veeg over een ander antwoord om het uit te sluiten.";
 "learn.progress" = "%d van %d";
 "learn.question" = "Casusvraag";
 "learn.reveal" = "Onthullen";
@@ -183,7 +183,7 @@
 "profile.trail" = "Wat je lastig vindt";
 "profile.trail.a11y" = "%@: %d van %d gekend";
 "profile.trail.empty" = "Nog geen antwoorden.";
-"profile.trail.footer" = "De laatste 6 antwoorden per vak, de oudste links. Groen = geweten, kruis = niet geweten.";
+"profile.trail.footer" = "De laatste 6 antwoorden per vak, de oudste links. Gemarkeerd = geweten, kruis = niet geweten.";
 "q.exam.3m" = "Over ongeveer 3 maanden";
 "q.exam.4w" = "Over ongeveer 4 weken";
 "q.exam.6m" = "Over ongeveer 6 maanden";
@@ -314,7 +314,7 @@
 "today.title.one" = "%d vraag voor vandaag.";
 "welcome.body" = "Fotografeer een pagina. De antwoorden worden afgeplakt, jij maakt ze weer vrij.";
 "welcome.title" = "Je dictaat overhoort je.";
-"learn.struck" = "afgeplakt";
+"learn.struck" = "uitgesloten";
 "practice.mode.free" = "Vrij";
 "q.line.level" = "Opleiding";
 "q.open" = "nog open";

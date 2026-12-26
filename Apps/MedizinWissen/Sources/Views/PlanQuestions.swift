@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Fragebogen als Seite aus dem eigenen Lernplan: Jede Frage ist eine verdeckte Stelle. Grün ist die gefragte, grau kommt noch,
+/// Fragebogen als Seite aus dem eigenen Lernplan: Jede Frage ist eine verdeckte Stelle. An der gefragten steht das Ende hoch,
 /// beantwortete stehen offen mit Marker da und lassen sich antippen, um sie zu ändern.
 struct PlanQuestions: View {
     let onFinish: (OnboardingAnswers) -> Void
@@ -62,11 +62,14 @@ struct PlanQuestions: View {
 
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("plan.title"))
-                .font(.system(.title3, design: .serif).weight(.semibold))
-                .foregroundStyle(Palette.ink)
-                .frame(minHeight: 44)
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 12) {
+                if index > 0 { backButton }
+                Text(T("plan.title"))
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .frame(minHeight: 44)
             ForEach(questions.indices, id: \.self) { i in line(i) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -74,9 +77,6 @@ struct PlanQuestions: View {
         .padding(.vertical, 12)
         .background(Palette.card)
         .pageEdges()
-        .overlay(alignment: .topTrailing) {
-            if index > 0 { backButton.padding(12) }
-        }
         .padding(.top, 8)
     }
 
@@ -91,13 +91,12 @@ struct PlanQuestions: View {
                     Color.clear
                         .frame(width: 160, height: stripHeight)
                         .overlay {
-                            StripShape(size: CGSize(width: 160, height: stripHeight), peeled: answer == nil ? 0 : 1, lifted: i == index && answer == nil,
-                                       resting: i != index)
+                            StripShape(size: CGSize(width: 160, height: stripHeight), peeled: answer == nil ? 0 : 1, lifted: i == index && answer == nil)
                         }
                 }
                 Spacer(minLength: 0)
             }
-            .font(.system(.title3, design: .serif))
+            .font(.title3)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(Palette.ink)

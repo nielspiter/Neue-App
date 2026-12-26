@@ -7,7 +7,7 @@ struct LearnSession: Identifiable {
     let cards: [StudyCard]
 }
 
-/// Lernen: die eigene Seite in voller Deckung, der einzige grüne Streifen verdeckt die gesuchte Antwort. Abziehen oder „Aufdecken“, dann nochmal / unsicher / sicher.
+/// Lernen: die eigene Seite in voller Deckung, der Streifen mit dem hochstehenden Ende verdeckt die gesuchte Antwort. Abziehen oder „Aufdecken“, dann nochmal / unsicher / sicher.
 /// Fallfrage: Antwort antippen, nach einem Fehler eine zweite Chance, danach Begründung und die Stelle im Skript.
 struct LearnView: View {
     let onClose: () -> Void
@@ -91,7 +91,7 @@ struct LearnView: View {
             // Nach dem Aufdecken ist der Knopfbereich etwas höher; der Ausschnitt soll dabei stehen bleiben.
             let room = height - (revealed ? 0 : 36)
             PageWindow(page: page, marks: marks(card, place), place: place,
-                       target: isLarge ? 96 : min(360, max(180, room * share(card))), zoom: isLarge ? 1.3 : 1.27,
+                       target: isLarge ? 96 : min(360, max(180, room * share(card))), zoom: isLarge ? 1.3 : 1.27, reach: card.deck?.reach(page: card.sourcePhoto) ?? 0,
                        pullID: revealed ? nil : card.id.uuidString,
                        onPull: { peeled = $0 },
                        onPullEnd: { share in
@@ -150,12 +150,12 @@ struct LearnView: View {
         return rest.isEmpty ? nil : rest
     }
 
-    /// Grün ist nur die gesuchte Stelle. Was heute noch drankommt, bleibt grau verdeckt, damit es nichts verrät; Gewusstes steht offen da.
+    /// Grün ist alles, was heute noch verdeckt ist; nur an der gesuchten Stelle steht das Ende hoch. Gewusstes steht offen da.
     private func marks(_ card: StudyCard, _ place: Place) -> [PageMark] {
         let others = (card.deck?.marks(page: card.sourcePhoto) ?? []).filter { mark in
             mark.look != .known && !Place(line: place.line, answer: mark.rects).overlaps(place)
         }
-        .map { PageMark(id: $0.id, rects: $0.rects, look: .resting) }
+        .map { PageMark(id: $0.id, rects: $0.rects, look: .covered(lifted: false)) }
         let look: PageMark.Look = peeled > 0 ? .peeled(peeled) : .covered(lifted: true)
         return others + [PageMark(id: card.id.uuidString, rects: place.answer, look: look)]
     }
@@ -202,24 +202,25 @@ struct LearnView: View {
         return second == card.correctIndex ? T("learn.right.second") : T("learn.wrong")
     }
 
-    /// Eine Antwort: antippen wählt, zur Seite wischen klebt einen Streifen darüber; antippen oder noch einmal wischen zieht ihn ab.
+    /// Eine Antwort: antippen wählt, zur Seite wischen streicht sie durch; antippen oder noch einmal wischen holt sie zurück.
     private func option(_ i: Int, _ card: StudyCard) -> some View {
         let isRight = revealed && i == card.correctIndex
         let isWrong = isWrongPick(i, card)
         let isStruck = struck.contains(i) && !revealed
         let isQuiet = (revealed && !isRight && !isWrong) || isStruck
-        return HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(LetterDot.name(i)).font(.body.weight(.semibold)).frame(minWidth: 20, alignment: .leading)
+        let isChosen = choice == i || second == i
+        return HStack(alignment: .firstTextBaseline, spacing: 12) {
+            LetterDot(letter: LetterDot.name(i), isSelected: isChosen, isStruck: isStruck)
             VStack(alignment: .leading, spacing: 3) {
                 Text(AttributedString.marked(card.options[i], isRight))
                     .fontWeight(isRight ? .semibold : .regular)
+                    .strikethrough(isStruck)
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(isRight ? Palette.ink : (isWrong ? Palette.redText : (isQuiet ? Palette.muted : Palette.ink)))
-                    .covered(by: isStruck)
                 if isWrong, i < card.wrongExplanations.count, !card.wrongExplanations[i].isEmpty {
                     Text(card.wrongExplanations[i].glued).font(.subheadline).foregroundStyle(Palette.redText).fixedSize(horizontal: false, vertical: true)
                 }
-                if isRight, choice == i || second == i {
+                if isRight, isChosen {
                     Text(T("learn.yours")).font(.footnote).foregroundStyle(Palette.muted)
                 }
             }
@@ -236,7 +237,7 @@ struct LearnView: View {
         .onSideSwipe { if !revealed, !isWrong { toggleStrike(i) } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(optionLabel(i, card, isRight: isRight, isWrong: isWrong))
-        .accessibilityAddTraits(choice == i || second == i ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { pick(i, card) }
         .accessibilityAction(named: Text(isStruck ? T("learn.unstrike", LetterDot.name(i)) : T("learn.strike", LetterDot.name(i)))) {
             if !revealed, !isWrong { toggleStrike(i) }
@@ -413,7 +414,7 @@ struct LearnView: View {
         if index >= queue.count { Haptics.success() }
     }
 
-    /// Nur für Bildschirmfotos: `-shotAt 2` springt, `-shotReveal YES` deckt auf, `-shotChoice right|wrong` antwortet, `-shotStrike YES` deckt zwei Antworten ab, `-shotDone YES` beendet.
+    /// Nur für Bildschirmfotos: `-shotAt 2` springt, `-shotReveal YES` deckt auf, `-shotChoice right|wrong` antwortet, `-shotStrike YES` streicht zwei Antworten durch, `-shotDone YES` beendet.
     private func prepareShot() {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "shotLearn"), index == 0 else { return }

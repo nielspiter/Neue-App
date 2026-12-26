@@ -261,6 +261,12 @@ extension Deck {
         let due = spots.filter { spot in spot.cards.contains { $0.due <= now } }
         return Place.section((due.isEmpty ? spots : due).map(\.place))
     }
+
+    /// Rechtes Ende der längsten Stelle dieser Seite, in Anteilen des Fotos. Gilt für alle ihre Karten, damit der Ausschnitt gleich groß bleibt.
+    func reach(page: Int) -> CGFloat {
+        let own = cards.filter { $0.sourcePhoto == page && $0.fromMaterial && !$0.isOwn }
+        return own.compactMap(\.place).flatMap(\.answer).map(\.maxX).max() ?? 0
+    }
 }
 
 /// Sucht die Stellen älterer Karten nach, die noch vor dieser Fassung gespeichert wurden.

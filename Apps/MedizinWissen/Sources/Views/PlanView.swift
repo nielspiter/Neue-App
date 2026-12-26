@@ -33,7 +33,7 @@ struct PlanView: View {
         .bogenHintergrund()
     }
 
-    /// Je Abschnitt ein Streifen pro Woche: grün ist diese Woche, grau kommt noch.
+    /// Je Abschnitt ein Balken pro Woche: dunkel ist diese Woche, blass kommt noch. Kein Grün, denn hier ist nichts verdeckt.
     private var phaseList: some View {
         let most = phases.map(\.weeks).max() ?? 1
         return VStack(alignment: .leading, spacing: 24) {
@@ -54,7 +54,7 @@ struct PlanView: View {
         .padding(.top, 4)
     }
 
-    /// Alle Streifen gleich breit, auch bei vielen Wochen in einer Reihe.
+    /// Alle Balken gleich breit, auch bei vielen Wochen in einer Reihe.
     private func weeks(_ count: Int, most: Int, isNow: Bool) -> some View {
         GeometryReader { geo in
             let gap: CGFloat = 4
@@ -62,12 +62,14 @@ struct PlanView: View {
             HStack(spacing: gap) {
                 ForEach(0..<count, id: \.self) { week in
                     let isThisWeek = isNow && week == 0
-                    StripShape(size: CGSize(width: width, height: 22), peeled: 0, lifted: isThisWeek, resting: !isThisWeek)
-                        .frame(width: width, height: 22)
+                    Capsule()
+                        .fill(isThisWeek ? Palette.ink : Palette.muted.opacity(0.3))
+                        .frame(width: width, height: 8)
                 }
             }
         }
-        .frame(height: 22)
+        .frame(height: 8)
+        .padding(.vertical, 4)
         .accessibilityHidden(true)
     }
 

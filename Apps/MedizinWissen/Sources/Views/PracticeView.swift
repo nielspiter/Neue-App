@@ -104,14 +104,14 @@ struct PracticeView: View {
             if let size {
                 if subjects.count > 1 {
                     ValueRow(title: T("practice.subject")) {
-                        Picker(T("practice.subject"), selection: $examSubject) { subjectOptions }.tint(Palette.muted)
+                        ValueMenu(title: T("practice.subject"), value: subjectName(examSubject), selection: $examSubject) { subjectOptions }
                     }
                 }
                 ValueRow(title: T("exam.count")) {
-                    Picker(T("exam.count"), selection: Binding(get: { size }, set: { examSize = $0 })) {
-                        ForEach(sizes, id: \.self) { Text(T("exam.count.value", $0, ExamMode.clock(ExamMode.seconds(for: $0)))).tag($0) }
+                    let choice = Binding<Int>(get: { size }, set: { examSize = $0 })
+                    ValueMenu(title: T("exam.count"), value: sizeName(size), selection: choice) {
+                        ForEach(sizes, id: \.self) { Text(sizeName($0)).tag($0) }
                     }
-                    .tint(Palette.muted)
                 }
                 if !core.purchases.hasAccess {
                     Text(freeUsed ? T("exam.premium") : T("exam.free")).font(.footnote).foregroundStyle(Palette.muted).padding(.top, 8)
@@ -122,6 +122,10 @@ struct PracticeView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
     }
+
+    private func subjectName(_ subject: String) -> String { subject.isEmpty ? T("practice.subject.all") : Subjects.title(subject) }
+
+    private func sizeName(_ count: Int) -> String { T("exam.count.value", count, ExamMode.clock(ExamMode.seconds(for: count))) }
 
     @ViewBuilder private var subjectOptions: some View {
         Text(T("practice.subject.all")).tag("")
@@ -144,10 +148,10 @@ struct PracticeView: View {
         let pages = Array(RoundPage.of(round).prefix(8))
         return VStack(alignment: .leading, spacing: 0) {
             if !typeSize.isAccessibilitySize, !pages.isEmpty { PageRow(pages: pages, height: 200).padding(.bottom, 10) }
-            ValueRow(title: T("practice.subject")) { subjectPicker.tint(Palette.muted) }
-            ValueRow(title: T("practice.deck")) { deckPicker.tint(Palette.muted) }
-            ValueRow(title: T("practice.state")) { statePicker.tint(Palette.muted) }
-            ValueRow(title: T("practice.kind")) { kindPicker.tint(Palette.muted) }
+            ValueRow(title: T("practice.subject")) { subjectPicker }
+            ValueRow(title: T("practice.deck")) { deckPicker }
+            ValueRow(title: T("practice.state")) { statePicker }
+            ValueRow(title: T("practice.kind")) { kindPicker }
             Text(picked.count > round.count ? T("practice.capped", picked.count, goal) : T("practice.footer"))
                 .font(.footnote)
                 .foregroundStyle(Palette.muted)
@@ -157,14 +161,13 @@ struct PracticeView: View {
     }
 
     private var subjectPicker: some View {
-        Picker(T("practice.subject"), selection: Binding(
-            get: { filter.subject },
-            set: { filter.subject = $0; filter.deckID = nil }
-        )) { subjectOptions }
+        let choice = Binding<String>(get: { filter.subject }, set: { filter.subject = $0; filter.deckID = nil })
+        return ValueMenu(title: T("practice.subject"), value: subjectName(filter.subject), selection: choice) { subjectOptions }
     }
 
     private var deckPicker: some View {
-        Picker(T("practice.deck"), selection: $filter.deckID) {
+        let name = decks.first { $0.id == filter.deckID }?.title ?? T("practice.deck.all")
+        return ValueMenu(title: T("practice.deck"), value: name, selection: $filter.deckID) {
             Text(T("practice.deck.all")).tag(UUID?.none)
             ForEach(decks.filter { filter.subject.isEmpty || $0.subject == filter.subject }) { deck in
                 Text(deck.title).tag(UUID?.some(deck.id))
@@ -173,13 +176,13 @@ struct PracticeView: View {
     }
 
     private var statePicker: some View {
-        Picker(T("practice.state"), selection: $filter.state) {
+        ValueMenu(title: T("practice.state"), value: name(filter.state), selection: $filter.state) {
             ForEach(PracticeFilter.State.allCases) { Text(name($0)).tag($0) }
         }
     }
 
     private var kindPicker: some View {
-        Picker(T("practice.kind"), selection: $filter.kind) {
+        ValueMenu(title: T("practice.kind"), value: name(filter.kind), selection: $filter.kind) {
             ForEach(PracticeFilter.Kind.allCases) { Text(name($0)).tag($0) }
         }
     }

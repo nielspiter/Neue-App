@@ -142,10 +142,10 @@ struct TintaPaywall: View {
     private var largePage: some View {
         closeButton
         PageTitle(T("paywall.headline"), size: 26).padding(.top, 8)
-        // Kleiner als der Rest: Beide Preise stehen ganz über dem festen Knopf.
-        plans.dynamicTypeSize(...DynamicTypeSize.accessibility3).padding(.top, 10)
+        // Kleiner als der Titel, größer als der Hinweis zur Abbuchung: Beide Preise stehen ganz über dem festen Knopf.
+        plans.dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, 10)
         finePrint.padding(.top, 14)
-        promises.padding(.top, 20)
+        promises.dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, 20)
         ExamplePages().frame(height: 226).padding(.top, 20)
         Text(T("paywall.sample")).font(.subheadline).foregroundStyle(Palette.muted).padding(.top, 10)
         VStack(alignment: .leading, spacing: 0) {
@@ -292,8 +292,10 @@ struct TintaPaywall: View {
     private var finePrint: some View {
         if let offer = selected {
             Text([offer.terms(now: CoreClock.now), reminderNote(offer)].compactMap { $0 }.joined(separator: " "))
-                .font(isLarge ? .subheadline : .footnote)
-                .foregroundStyle(Palette.muted)
+                .font(isLarge ? .body : .footnote)
+                // Größte Schrift: gut lesbar (28 pt), aber nicht größer als der Titel.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .foregroundStyle(isLarge ? Palette.ink : Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

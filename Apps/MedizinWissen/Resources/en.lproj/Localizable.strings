@@ -89,7 +89,7 @@
 "learn.next.soon" = "in this round";
 "learn.next.today" = "today";
 "learn.next.tomorrow" = "tomorrow";
-"learn.pick" = "Tap your answer. Swipe across another one to cover it.";
+"learn.pick" = "Tap your answer. Swipe across another one to rule it out.";
 "learn.progress" = "%d of %d";
 "learn.question" = "Case question";
 "learn.reveal" = "Uncover";
@@ -183,7 +183,7 @@
 "profile.trail" = "What you find hard";
 "profile.trail.a11y" = "%@: %d of %d known";
 "profile.trail.empty" = "No answers yet.";
-"profile.trail.footer" = "The last 6 answers per subject, oldest on the left. Green = known, cross = not known.";
+"profile.trail.footer" = "The last 6 answers per subject, oldest on the left. Highlighted = known, cross = not known.";
 "q.exam.3m" = "In about 3 months";
 "q.exam.4w" = "In about 4 weeks";
 "q.exam.6m" = "In about 6 months";
@@ -314,7 +314,7 @@
 "today.title.one" = "%d question for today.";
 "welcome.body" = "Photograph a page. The answers get covered, and you uncover them again.";
 "welcome.title" = "Your notes quiz you.";
-"learn.struck" = "covered";
+"learn.struck" = "ruled out";
 "practice.mode.free" = "Your pick";
 "q.line.level" = "Course";
 "q.open" = "still open";

@@ -89,7 +89,7 @@
 "learn.next.soon" = "nesta rodada";
 "learn.next.today" = "hoje";
 "learn.next.tomorrow" = "amanhã";
-"learn.pick" = "Toque na sua resposta. Deslize sobre outra para cobri-la.";
+"learn.pick" = "Toque na sua resposta. Deslize sobre outra para descartá-la.";
 "learn.progress" = "%d de %d";
 "learn.question" = "Caso clínico";
 "learn.reveal" = "Descobrir";
@@ -183,7 +183,7 @@
 "profile.trail" = "O que é difícil para você";
 "profile.trail.a11y" = "%@: %d de %d sabidas";
 "profile.trail.empty" = "Ainda sem respostas.";
-"profile.trail.footer" = "As últimas 6 respostas por matéria, a mais antiga à esquerda. Verde = sabia, X = não sabia.";
+"profile.trail.footer" = "As últimas 6 respostas por matéria, a mais antiga à esquerda. Destacado = sabia, X = não sabia.";
 "q.exam.3m" = "Em cerca de 3 meses";
 "q.exam.4w" = "Em cerca de 4 semanas";
 "q.exam.6m" = "Em cerca de 6 meses";
@@ -314,7 +314,7 @@
 "today.title.one" = "%d pergunta para hoje.";
 "welcome.body" = "Fotografe uma página. As respostas ficam cobertas e você descobre cada uma.";
 "welcome.title" = "Sua apostila faz as perguntas.";
-"learn.struck" = "coberta";
+"learn.struck" = "descartada";
 "practice.mode.free" = "Livre";
 "q.line.level" = "Curso";
 "q.open" = "em aberto";

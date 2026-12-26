@@ -89,7 +89,7 @@
 "learn.next.soon" = "kommt gleich";
 "learn.next.today" = "heute";
 "learn.next.tomorrow" = "morgen";
-"learn.pick" = "Tippe auf deine Antwort. Wische über eine andere, um sie abzudecken.";
+"learn.pick" = "Tippe auf deine Antwort. Wische über eine andere, um sie auszuschließen.";
 "learn.progress" = "%d von %d";
 "learn.question" = "Fallfrage";
 "learn.reveal" = "Aufdecken";
@@ -183,7 +183,7 @@
 "profile.trail" = "Was dir schwerfällt";
 "profile.trail.a11y" = "%@: %d von %d gewusst";
 "profile.trail.empty" = "Noch keine Antworten.";
-"profile.trail.footer" = "Die letzten 6 Antworten je Fach, die älteste links. Grün = gewusst, Kreuz = nicht gewusst.";
+"profile.trail.footer" = "Die letzten 6 Antworten je Fach, die älteste links. Hell markiert = gewusst, Kreuz = nicht gewusst.";
 "q.exam.3m" = "In etwa 3 Monaten";
 "q.exam.4w" = "In etwa 4 Wochen";
 "q.exam.6m" = "In etwa 6 Monaten";
@@ -314,7 +314,7 @@
 "today.title.one" = "%d Frage für heute.";
 "welcome.body" = "Fotografiere eine Seite. Die Antworten werden verdeckt, du deckst sie wieder auf.";
 "welcome.title" = "Dein Skript fragt dich ab.";
-"learn.struck" = "abgedeckt";
+"learn.struck" = "ausgeschlossen";
 "practice.mode.free" = "Frei";
 "q.line.level" = "Ausbildung";
 "q.open" = "noch offen";

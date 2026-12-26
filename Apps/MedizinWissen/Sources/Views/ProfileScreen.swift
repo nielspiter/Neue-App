@@ -29,6 +29,8 @@ struct ProfileScreen: View {
 
     private enum Page: String, Hashable { case plan, reminder, trail, settings }
 
+    private var languageName: String { language.isEmpty ? T("profile.language.system") : AppSprache.nativeName(language) }
+
     private var examLeft: Int? { hasExam ? Repetition.daysLeft(until: exam) : nil }
 
     var body: some View {
@@ -46,13 +48,12 @@ struct ProfileScreen: View {
                         link(.reminder, T("reminder.title"), reminderOn ? reminderTime.wrappedValue.local(date: .omitted, time: .shortened) : T("common.off"))
                         link(.trail, T("profile.trail"), hardest.map { Subjects.title($0) } ?? "")
                         ValueRow(title: T("profile.language")) {
-                            Picker(T("profile.language"), selection: $language) {
+                            ValueMenu(title: T("profile.language"), value: languageName, selection: $language) {
                                 Text(T("profile.language.system")).tag("")
                                 ForEach(AppSprache.supported, id: \.self) { code in
                                     Text(AppSprache.nativeName(code)).tag(code)
                                 }
                             }
-                            .tint(Palette.muted)
                         }
                         link(.settings, T("profile.settings"), "")
                     }
@@ -95,7 +96,8 @@ struct ProfileScreen: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Je Tag so viele Streifen, wie Stellen verdeckt werden; ab acht nur noch sieben Streifen und die Zahl.
+    /// Je Tag so viele Felder, wie Stellen verdeckt werden; ab acht nur noch sieben und die Zahl. Heute sind sie verdeckt (grün),
+    /// an den Tagen danach noch aufgedeckt (heller Marker), wie auf den Seiten selbst.
     private var days: some View {
         let counts = Spot.forecast(cards)
         return VStack(alignment: .leading, spacing: 0) {
@@ -122,9 +124,7 @@ struct ProfileScreen: View {
                 Spacer(minLength: 0)
             } else {
                 HStack(spacing: 5) {
-                    ForEach(0..<min(count, 7), id: \.self) { _ in
-                        StripShape(size: CGSize(width: 31, height: 19), peeled: 0).frame(width: 31, height: 19)
-                    }
+                    ForEach(0..<min(count, 7), id: \.self) { _ in MiniStrip(mark: i == 0 ? .covered : .known, width: 31, height: 19) }
                 }
                 Spacer(minLength: 8)
             }
@@ -179,7 +179,7 @@ struct ProfileScreen: View {
 
     private var planSection: some View {
         Section {
-            Toggle(T("profile.exam.toggle"), isOn: $hasExam).tint(Palette.strip)
+            Toggle(T("profile.exam.toggle"), isOn: $hasExam).tint(Palette.toggle)
             if hasExam {
                 DatePicker(T("profile.exam"), selection: $exam, in: examRange, displayedComponents: .date)
             }
@@ -194,7 +194,7 @@ struct ProfileScreen: View {
 
     private var reminderSection: some View {
         Section {
-            Toggle(T("reminder.toggle"), isOn: $reminderOn).tint(Palette.strip)
+            Toggle(T("reminder.toggle"), isOn: $reminderOn).tint(Palette.toggle)
                 .onChange(of: reminderOn) { _, isOn in reminderChanged(isOn) }
             if reminderOn {
                 DatePicker(T("reminder.time"), selection: reminderTime, displayedComponents: .hourAndMinute)

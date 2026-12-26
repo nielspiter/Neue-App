@@ -6,21 +6,22 @@ Leitbild AMBOSS (LEITBILD.md), Soll SOLL.md. Zweig claude/medizinwissen-leitbild
 
 ## Gestaltung und Aufbau (Meisterbau, 25.12.2026)
 Idee: Das eigene Skript fragt ab. Auf dem Foto der Seite liegt über jeder Antwort ein grüner Klebestreifen; abziehen deckt auf, darunter bleibt der Textmarker.
-Palette.swift: kühles Papier, Tinte für alle Handlungen, Grün nur für Streifen und Marker, Rot nur für „falsch“ und „bitte prüfen“.
+Palette.swift: kühles Papier, Tinte für alle Handlungen. Jede Auszeichnung hat auf allen Seiten genau eine Bedeutung (26.12.2026): sattes Grün = verdeckt,
+hochstehendes Ende = jetzt gefragt; heller Marker = gewusst oder aufgedeckt; rotes Kreuz = falsch; durchgestrichen und blass = ausgeschlossen. Rot sonst nur „bitte prüfen“.
 - ScriptPage.swift: Seite, Streifen, Ausschnitt in voller Deckung aus ganzen Zeilen (`PageWindow`, kein Schleier), Belegzeile unter Fallfragen (`SourceLine`),
   Dunkelmodus (das Blatt wird umgekehrt, der Tisch ringsum nur gedämpft). Ganze Seiten bleiben Fotos mit Tisch und Licht (`SheetView`,
   klein `PageTile`/`PageRow`), Ausschnitte sind ohne Tisch und mit aufgehelltem Papier (`PagePhoto.evened`). Eine Runde endet mit den aufgedeckten Antworten,
-  aus dem Skript ausgeschnitten, und ihrem nächsten Tag (`FoundPiece`); eine Prüfung mit der falschen Frage direkt unter dem Ergebnis. Lernplan: ein Streifen je Woche. Beim Lernen ist nur die gesuchte Stelle grün, andere heute offene sind grau verdeckt. Knopfbereiche unten sind deckend.
+  aus dem Skript ausgeschnitten, und ihrem nächsten Tag (`FoundPiece`); eine Prüfung mit der falschen Frage direkt unter dem Ergebnis. Lernplan: ein Balken je Woche in Tinte (diese Woche) und Grau. Beim Lernen sind alle heute offenen Stellen grün verdeckt, nur an der gesuchten steht das Ende hoch. Knopfbereiche unten sind deckend.
 - Places.swift: sucht auf dem iPhone die Wörter der Antwort in der zitierten Zeile (`SourceFinder.place`). Kein gemeinsames Wort = ganze Zeile, Zeile nicht gefunden = keine
   Stelle, die Frage steht dann allein. Geraten wird nie. Karten und Fallfragen unter denselben Wörtern teilen einen Streifen; gezählt werden Stellen (`Spot.count`).
   Ältere Skripte holen die Suche beim ersten Öffnen nach.
 - Menü: Lernen · Üben · Foto · Skripte · Ich (Leiste `.quiet`). Eigene Begrüßung (WelcomePage), danach eigener Fragebogen (PlanQuestions: der Lernplan als Seite,
-  jede Frage eine verdeckte Stelle; grün = gefragt, grau = kommt noch, Marker = beantwortet, antippbar) und Lernplan. Der Kern übernimmt ab dem Lernplan.
-- Lernen (StartView): von der Seite mit der ältesten offenen Stelle nur der Abschnitt mit den Streifen von heute (`Deck.section`). LearnView: Streifen ziehen oder „Aufdecken“, drei gleiche Knöpfe mit dem echten nächsten Termin;
-  Fallfrage mit zweitem Versuch, ausgeschlossene Antworten deckt ein grauer Streifen ab (`covered(by:)`, auch in der Prüfung auf Zeit).
+  jede Frage eine verdeckte Stelle; hochstehendes Ende = gefragt, Marker = beantwortet, antippbar) und Lernplan. Der Kern übernimmt ab dem Lernplan.
+- Lernen (StartView): von der Seite mit der ältesten offenen Stelle nur die Zeilen um die nächste Frage; die Skriptliste darunter wird am Knopf nicht angeschnitten (`FoldStack`). LearnView: Streifen ziehen oder „Aufdecken“, drei gleiche Knöpfe mit dem echten nächsten Termin;
+  Fallfrage mit zweitem Versuch, ausgeschlossene Antworten sind durchgestrichen und blass (auch in der Prüfung auf Zeit).
 - Neue Seite (ResultView): Streifen antippen prüft, Zeile antippen macht eine neue Karte; darunter alle Fragen als Liste.
-- Lernen = für heute ausgesucht, Üben = frei gewählt oder auf Zeit. Üben: Umschalter „Frei / Auf Zeit“, bei „Frei“ die Seiten der Runde und direkt darunter Fach, Skript, Lernstand und Art mit ihren Werten, unten ein Startknopf. Prüfungsergebnisse stehen als Streifenreihe (grün = richtig, grau = nicht richtig). Auf Zeit: 90 s je Fallfrage, ab 5 Fragen. Skripte: Vorschau der Seiten, Suche, Skript ohne Foto, Anki-Ausgabe.
-- Ich: Tage bis zur Prüfung, Streifen je Tag, Unterseiten für Tagesziel, Erinnerung, „Was dir schwerfällt“, Abo/Datenschutz/Hilfe.
+- Lernen = für heute ausgesucht, Üben = frei gewählt oder auf Zeit. Üben: Umschalter „Frei / Auf Zeit“, bei „Frei“ die Seiten der Runde und direkt darunter Fach, Skript, Lernstand und Art mit ihren Werten, unten ein Startknopf. Prüfungsergebnisse stehen als Reihe über die ganze Breite (Marker = richtig, Kreuz = nicht richtig). Auf Zeit: 90 s je Fallfrage, ab 5 Fragen. Skripte: Vorschau der Seiten, Suche, Skript ohne Foto, Anki-Ausgabe.
+- Ich: Tage bis zur Prüfung, Stellen je Tag (heute grün verdeckt, später heller Marker), Unterseiten für Tagesziel, Erinnerung, „Was dir schwerfällt“, Abo/Datenschutz/Hilfe.
 - Eigene Bezahlseite (TintaPaywall) über `\.paywallPage` im Kern. Gratis: 3 Auswertungen insgesamt und 1 Prüfung auf Zeit; Lernen und Üben immer gratis.
 Wiederholung: Repetition.swift, Abstände 0/1/3/7/14/30/60 Tage, vor der Prüfung verkürzt.
 Daten: Foto geht zur Auswertung an den Proxy (Rezept medizinwissen.ts, Patientenfelder werden vorher geschwärzt); Skripte, Fotos und Lernstand liegen auf dem Gerät (SwiftData).
@@ -28,7 +29,9 @@ Daten: Foto geht zur Auswertung an den Proxy (Rezept medizinwissen.ts, Patienten
 ## Beispielskripte (selbst geschrieben und gesetzt, immer als „Beispiel“ beschriftet)
 DemoStudy(.EN).json und Sample-*.json (Text, Karten, Lage jedes Worts, Ecken des Blatts), dazu je Sprache ein Foto Sample-<name>-DE/EN.jpg.
 Bilder und Lagen erzeugt `entwuerfe/skriptfotos` (seiten.js, dann foto.py): Der gesetzte Text liegt perspektivisch und mit dem Licht des Papiers auf dem Foto
-eines leeren Blatts. Foto des Blatts: Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026; Handschrift: Nothing You Could Do (OFL). Zeichnung auf der Bezahlseite (Sample-drawing.jpg): Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026. Wer Text ändert, muss beide Skripte neu
+eines leeren Blatts. Foto des Blatts: Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026; Handschrift: Nothing You Could Do und Caveat (beide OFL).
+Vier Sorten Blatt, damit man die Skripte sofort auseinanderhält: Diabetes gedruckt mit Serifen, Niere gedruckt ohne Serifen mit blauen Überschriften,
+Antidiabetika blaue Tinte auf Linien, Pankreas dunkle Tinte auf Karos. Zeichnung auf der Bezahlseite (Sample-drawing.jpg): Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026. Wer Text ändert, muss beide Skripte neu
 laufen lassen. Beispiele gibt es nur auf Deutsch und Englisch; in den anderen Sprachen steht das dabei. Fachangaben geprüft am 25.12.2026:
 - Diabetes-Kriterien (Nüchtern-Plasmaglukose ab 126 mg/dl = 7,0 mmol/l, HbA1c ab 6,5 % = 48 mmol/mol, oGTT ab 200 mg/dl, zwei auffällige Ergebnisse ohne eindeutige
   Beschwerden, Typen): American Diabetes Association, Standards of Care 2026, Abschnitt 2 (PMC12690183).

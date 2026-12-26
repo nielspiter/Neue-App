@@ -101,18 +101,30 @@ struct SourceSheet: View {
     }
 }
 
-/// Auswahlring mit dem Buchstaben einer Antwort (beim Schreiben einer Fallfrage und in der Prüfung).
+/// Buchstabe einer Antwort im Ring, überall gleich: beim Lernen, in der Prüfung, in der Auswertung und beim Schreiben einer Fallfrage.
 struct LetterDot: View {
     let letter: String
-    var isSelected = false
+    let isSelected: Bool
+    /// Ausgeschlossen: blass wie der durchgestrichene Text daneben.
+    let isStruck: Bool
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
+
+    init(letter: String, isSelected: Bool = false, isStruck: Bool = false) {
+        self.letter = letter
+        self.isSelected = isSelected
+        self.isStruck = isStruck
+    }
+
+    private var side: CGFloat { 28 * min(max(scale, 1), 1.6) }
 
     var body: some View {
         Text(letter)
-            .font(.system(size: 14, weight: .semibold))
+            .font(.system(size: side / 2, weight: .semibold))
             .foregroundStyle(isSelected ? Palette.onInk : Palette.ink)
-            .frame(width: 28, height: 28)
+            .frame(width: side, height: side)
             .background(isSelected ? Palette.ink : Palette.card, in: Circle())
             .overlay(Circle().stroke(isSelected ? Palette.ink : Palette.line, lineWidth: 1))
+            .opacity(isStruck ? 0.5 : 1)
             .accessibilityHidden(true)
     }
 
@@ -265,17 +277,20 @@ struct CardDetailSheet: View {
     }
 }
 
-/// Eine Antwort als Zeile: Buchstabe, Text, richtig mit Marker, falsch in Rot.
+/// Eine Antwort als Zeile: Buchstabe, Text, richtig mit Marker und Haken, falsch in Rot mit Kreuz.
 struct AnswerLine: View {
     let letter: String
     let text: String
     let mark: MiniStrip.Mark?
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(letter).font(.body.weight(.semibold)).frame(minWidth: 20, alignment: .leading)
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            LetterDot(letter: letter, isSelected: mark == .wrong)
             Text(AttributedString.marked(text, mark == .known))
                 .fontWeight(mark == .known ? .semibold : .regular)
+            Spacer(minLength: 0)
+            if mark == .known { Image(systemName: "checkmark").font(.body.weight(.semibold)) }
+            if mark == .wrong { Image(systemName: "xmark").font(.body.weight(.semibold)) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(mark == .known ? Palette.ink : (mark == .wrong ? Palette.redText : Palette.muted))

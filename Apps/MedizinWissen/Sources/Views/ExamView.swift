@@ -88,7 +88,7 @@ struct ExamView: View {
             VStack(spacing: 2) {
                 ForEach(card.options.indices, id: \.self) { i in option(i, card) }
             }
-            // Nur bei der ersten Frage und bis zur ersten Antwort: wie man eine Antwort abdeckt.
+            // Nur bei der ersten Frage und bis zur ersten Antwort: wie man eine Antwort ausschließt.
             if index == 0, answers.isEmpty, struck.isEmpty {
                 Text(T("learn.pick")).font(.footnote).foregroundStyle(Palette.muted)
             }
@@ -96,20 +96,19 @@ struct ExamView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Eine Antwort: antippen wählt, zur Seite wischen klebt einen Streifen darüber; antippen oder noch einmal wischen zieht ihn ab.
+    /// Eine Antwort: antippen wählt, zur Seite wischen streicht sie durch; antippen oder noch einmal wischen holt sie zurück.
     private func option(_ i: Int, _ card: StudyCard) -> some View {
         let isChosen = answers[index] == i
         let isStruck = struck[index]?.contains(i) ?? false
         let name = LetterDot.name(i)
         let spoken = "\(name): \(card.options[i])"
-        return HStack(alignment: .top, spacing: 12) {
-            LetterDot(letter: name, isSelected: isChosen)
+        return HStack(alignment: .firstTextBaseline, spacing: 12) {
+            LetterDot(letter: name, isSelected: isChosen, isStruck: isStruck)
             Text(card.options[i].glued)
                 .fontWeight(isChosen ? .semibold : .regular)
-                .foregroundStyle(Palette.ink)
+                .strikethrough(isStruck)
+                .foregroundStyle(isStruck ? Palette.muted : Palette.ink)
                 .multilineTextAlignment(.leading)
-                .covered(by: isStruck)
-                .padding(.top, 3)
             Spacer(minLength: 0)
         }
         .padding(.vertical, 9)
@@ -130,7 +129,7 @@ struct ExamView: View {
         answers[index] = answers[index] == i ? nil : i
     }
 
-    /// Eine abgedeckte Antwort ist nicht mehr gewählt.
+    /// Eine ausgeschlossene Antwort ist nicht mehr gewählt.
     private func toggleStrike(_ i: Int) {
         Haptics.tick()
         withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.3)) {
@@ -181,7 +180,7 @@ struct ExamView: View {
     }
 }
 
-/// Auswertung einer Prüfung: Zahl und Streifen, gleich darunter jede nicht richtige Frage mit Lösung und der Zeile im Skript, zuletzt der Stand je Fach.
+/// Auswertung einer Prüfung: Zahl und Ergebnisreihe, gleich darunter jede nicht richtige Frage mit Lösung und der Zeile im Skript, zuletzt der Stand je Fach.
 struct ExamResultView: View {
     let cards: [StudyCard]
     let answers: [Int: Int]
@@ -189,7 +188,7 @@ struct ExamResultView: View {
     let onClose: () -> Void
     @State private var source: StudyCard?
 
-    /// Bis zehn Fragen je Frage ein Streifen in ihrer Reihenfolge, darüber der Anteil.
+    /// Bis zehn Fragen je Frage ein Feld in ihrer Reihenfolge, darüber der Anteil.
     private var overview: [CGFloat] {
         guard cards.count > ResultStrips.most else { return cards.indices.map { answers[$0] == cards[$0].correctIndex ? 1 : 0 } }
         return ResultStrips.shares(correct: ExamMode.correct(cards, answers: answers), total: cards.count)
@@ -247,7 +246,7 @@ struct ExamResultView: View {
             if let choice, card.options.indices.contains(choice) {
                 line(card.options[choice], LetterDot.name(choice), .wrong)
                 if choice < card.wrongExplanations.count, !card.wrongExplanations[choice].isEmpty {
-                    Text(card.wrongExplanations[choice].glued).font(.subheadline).foregroundStyle(Palette.redText).padding(.leading, 28)
+                    Text(card.wrongExplanations[choice].glued).font(.subheadline).foregroundStyle(Palette.redText).padding(.leading, 40)
                 }
             } else {
                 Text(T("exam.unanswered")).foregroundStyle(Palette.redText)

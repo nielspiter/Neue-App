@@ -89,7 +89,7 @@
 "learn.next.soon" = "w tej rundzie";
 "learn.next.today" = "dziś";
 "learn.next.tomorrow" = "jutro";
-"learn.pick" = "Dotknij swojej odpowiedzi. Przesuń palcem po innej, aby ją zakryć.";
+"learn.pick" = "Dotknij swojej odpowiedzi. Przesuń palcem po innej, aby ją wykluczyć.";
 "learn.progress" = "%d z %d";
 "learn.question" = "Przypadek kliniczny";
 "learn.reveal" = "Odkryj";
@@ -183,7 +183,7 @@
 "profile.trail" = "Co sprawia Ci trudność";
 "profile.trail.a11y" = "%@: umiem %d z %d";
 "profile.trail.empty" = "Brak odpowiedzi.";
-"profile.trail.footer" = "Ostatnie 6 odpowiedzi z przedmiotu, najstarsza po lewej. Zielone = znane, krzyżyk = nieznane.";
+"profile.trail.footer" = "Ostatnie 6 odpowiedzi z przedmiotu, najstarsza po lewej. Zaznaczone = znane, krzyżyk = nieznane.";
 "q.exam.3m" = "Za około 3 miesiące";
 "q.exam.4w" = "Za około 4 tygodnie";
 "q.exam.6m" = "Za około 6 miesięcy";
@@ -314,7 +314,7 @@
 "today.title.one" = "%d pytanie na dziś.";
 "welcome.body" = "Sfotografuj stronę. Odpowiedzi zostaną zakryte, a Ty je odkryjesz.";
 "welcome.title" = "Twój skrypt Cię odpytuje.";
-"learn.struck" = "zakryta";
+"learn.struck" = "wykluczona";
 "practice.mode.free" = "Dowolnie";
 "q.line.level" = "Kierunek";
 "q.open" = "do uzupełnienia";

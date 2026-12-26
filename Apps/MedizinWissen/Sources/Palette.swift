@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Papier, Tinte und ein grüner Klebestreifen: Der Streifen verdeckt die Antwort auf der eigenen Skriptseite, darunter bleibt der
-/// Textmarker. Grün steht nur für die Streifen und den Marker, Rot nur für „falsch“ und „bitte prüfen“.
+/// Papier, Tinte und ein grüner Klebestreifen. Jede Auszeichnung hat genau eine Bedeutung, auf allen Seiten:
+/// sattes Grün = verdeckt (hochstehendes Ende = jetzt gefragt), heller Marker = gewusst oder aufgedeckt, rotes Kreuz = falsch,
+/// durchgestrichen und blass = ausgeschlossen. Rot steht sonst nur noch für „bitte prüfen“.
 enum Palette {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -13,8 +14,8 @@ enum Palette {
         })
     }
 
-    /// Grün des Klebestreifens.
-    static let strip = dynamic(0x12A150, 0x2BC673)
+    /// Eingeschalteter Schalter: Tinte, im Dunkelmodus Grau, damit der weiße Knopf sichtbar bleibt.
+    static let toggle = dynamic(0x14161B, 0x6F7686)
     /// Korrekturrot: nur für „falsch“ und „bitte prüfen“.
     static let red = dynamic(0xC5303A, 0xFF6B6F)
     /// Rot für Schrift (Kontrast ≥ 4,5:1 auf Karte und Seite, hell wie dunkel).
@@ -47,7 +48,7 @@ extension View {
 }
 
 /// Hauptknopf der App in Tinte (Schwarz, im Dunkelmodus Weiß): eine einzige Hauptfarbe für Handlungen;
-/// Grün bleibt den Streifen und dem Marker vorbehalten.
+/// Grün bleibt den verdeckten Stellen vorbehalten.
 struct InkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         InkButton(configuration: configuration)
@@ -170,6 +171,31 @@ struct ValueRow<Value: View>: View {
         .padding(.vertical, 4)
         .frame(minHeight: 50)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+}
+
+/// Auswahl am rechten Rand einer Zeile. Der Pfeil steht genau an der Kante; der Knopf von iOS ließe dort Luft.
+struct ValueMenu<Value: Hashable, Options: View>: View {
+    let title: String
+    let value: String
+    @Binding var selection: Value
+    @ViewBuilder let options: () -> Options
+
+    var body: some View {
+        Menu {
+            Picker(title, selection: $selection) { options() }
+        } label: {
+            HStack(spacing: 8) {
+                Text(value).multilineTextAlignment(.trailing)
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold))
+            }
+            .foregroundStyle(Palette.muted)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityValue(value)
     }
 }
 

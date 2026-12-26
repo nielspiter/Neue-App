@@ -266,6 +266,45 @@ final class MedizinWissenTests: XCTestCase {
         XCTAssertGreaterThan(place.answer[0].maxX, sign.minX + sign.width * 0.6)
     }
 
+    /// Auch auf dem kleinsten Vorschaubild endet der Streifen vor dem Doppelpunkt.
+    func testStripLeavesTheColonOnSmallPages() throws {
+        for language in ["de", "en"] {
+            let page = try XCTUnwrap(SampleDeck.page(language: language))
+            let line = try XCTUnwrap(page.lines.first { $0.text.contains("%:") })
+            let sign = try XCTUnwrap(line.words.first { $0.text == "%:" }).box
+            let places = try XCTUnwrap(SampleDeck.analysis(language: language)).cards.compactMap(\.place)
+            let place = try XCTUnwrap(places.first { $0.line == line.box })
+            for width in [140, 168, 393, 499] as [CGFloat] {
+                let size = CGSize(width: width, height: width * SampleDeck.photoSize.height / SampleDeck.photoSize.width)
+                let strip = ScriptPage.box(for: place.answer[0], page: size)
+                XCTAssertLessThan(strip.maxX, (sign.maxX - sign.width * 0.2) * width, "\(language) \(width)")
+                XCTAssertLessThan(strip.minX, place.answer[0].minX * width)
+            }
+        }
+    }
+
+    /// Kein Streifen kommt dem Bildschirmrand nah, auch nicht im längeren englischen Skript.
+    func testStripsKeepTheirMargin() throws {
+        for name in SampleDeck.names {
+            for language in ["de", "en"] {
+                let places = try XCTUnwrap(SampleDeck.analysis(name, language: language)).cards.compactMap(\.place)
+                let reach = places.flatMap(\.answer).map(\.maxX).max() ?? 0
+                for place in places {
+                    let crop = PageWindow.crop(place, page: SampleDeck.photoSize, view: 393, target: 353, zoom: 1.27, reach: reach)
+                    XCTAssertLessThanOrEqual(crop.page.minX + reach * crop.page.width, 393 - 16, "\(name) \(language)")
+                    XCTAssertGreaterThanOrEqual(crop.page.maxX, 392.9)
+                }
+            }
+        }
+    }
+
+    /// Unter der Skriptseite wird keine kurze Zeile angeschnitten; hohe Teile bleiben, wo sie sind.
+    func testFoldStackNeverCutsShortRows() {
+        XCTAssertEqual(FoldStack.tops([300, 100, 50, 50, 50], fold: 480), [0, 300, 400, 480, 530])
+        XCTAssertEqual(FoldStack.tops([300, 100, 80], fold: 480), [0, 300, 400])
+        XCTAssertEqual(FoldStack.tops([300, 300, 50], fold: 480), [0, 300, 600])
+    }
+
     /// Kein gemeinsames Wort: die ganze Zeile. Zeile nicht gefunden: keine Stelle, nie eine geratene.
     func testPlaceNeverGuesses() {
         let line = words("Glukagon hebt den Blutzucker")
@@ -349,7 +388,7 @@ final class MedizinWissenTests: XCTestCase {
             let page = try XCTUnwrap(SampleDeck.page(name, language: "de"))
             let lines = page.lines
             for place in try XCTUnwrap(SampleDeck.analysis(name, language: "de")).cards.compactMap(\.place) {
-                for (view, target, zoom) in [(393, 280, 1.2), (393, 330, 1.27), (393, 360, 1.27), (353, 84, 1.2), (393, 180, 1.3)] as [(CGFloat, CGFloat, CGFloat)] {
+                for (view, target, zoom) in [(393, 280, 1.2), (393, 330, 1.27), (393, 360, 1.27), (353, 84, 1.2), (393, 160, 1.27), (393, 180, 1.3)] as [(CGFloat, CGFloat, CGFloat)] {
                     let crop = PageWindow.crop(place, page: SampleDeck.photoSize, view: view, target: target, zoom: zoom)
                     let top = -crop.page.minY / crop.page.height, bottom = top + crop.height / crop.page.height
                     XCTAssertGreaterThanOrEqual(top, -0.001)
@@ -389,7 +428,7 @@ final class MedizinWissenTests: XCTestCase {
         XCTAssertEqual(image.size.height / image.size.width, SampleDeck.drawingRatio, accuracy: 0.01)
     }
 
-    /// Prüfungsergebnis als Streifenreihe: bis zehn Fragen je Frage einer, darüber Zehntel.
+    /// Prüfungsergebnis als Reihe: bis zehn Fragen je Frage ein Feld, darüber Zehntel.
     func testResultStrips() {
         XCTAssertEqual(ResultStrips.shares(correct: 4, total: 5), [1, 1, 1, 1, 0])
         XCTAssertEqual(ResultStrips.shares(correct: 15, total: 20), [1, 1, 1, 1, 1, 1, 1, 0.5, 0, 0])
