@@ -978,6 +978,7 @@
 "result.hint.short" = "Estimation IA d'après photos, pas une expertise";
 "vitrine.damaged" = "très abîmé";
 "vitrine.used" = "bon";
+"vitrine.fair" = "traces d’usure";
 "vitrine.very_good" = "très bon";
 "vitrine.photo.a11y" = "Photo de l’objet";
 "vitrine.spot" = "Sur la photo : %@";

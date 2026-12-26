@@ -978,6 +978,7 @@
 "result.hint.short" = "AI estimate from photos, not an appraisal";
 "vitrine.damaged" = "badly damaged";
 "vitrine.used" = "good";
+"vitrine.fair" = "shows wear";
 "vitrine.very_good" = "very good";
 "vitrine.photo.a11y" = "Photo of the piece";
 "vitrine.spot" = "In the photo: %@";

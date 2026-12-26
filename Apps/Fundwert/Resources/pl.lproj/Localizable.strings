@@ -978,6 +978,7 @@
 "result.hint.short" = "Wycena AI ze zdjęć, nie ekspertyza";
 "vitrine.damaged" = "mocno uszkodzony";
 "vitrine.used" = "dobry";
+"vitrine.fair" = "ślady używania";
 "vitrine.very_good" = "bardzo dobry";
 "vitrine.photo.a11y" = "Zdjęcie przedmiotu";
 "vitrine.spot" = "Na zdjęciu: %@";

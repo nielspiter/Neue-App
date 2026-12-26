@@ -978,6 +978,7 @@
 "result.hint.short" = "KI-Schätzung aus Fotos, kein Gutachten";
 "vitrine.damaged" = "stark beschädigt";
 "vitrine.used" = "gut";
+"vitrine.fair" = "gebraucht";
 "vitrine.very_good" = "sehr gut";
 "vitrine.photo.a11y" = "Foto des Stücks";
 "vitrine.spot" = "Auf dem Foto: %@";

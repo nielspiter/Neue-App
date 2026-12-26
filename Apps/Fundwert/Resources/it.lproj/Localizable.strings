@@ -978,6 +978,7 @@
 "result.hint.short" = "Stima IA da foto, non una perizia";
 "vitrine.damaged" = "molto danneggiato";
 "vitrine.used" = "buono";
+"vitrine.fair" = "segni d’uso";
 "vitrine.very_good" = "molto buono";
 "vitrine.photo.a11y" = "Foto del pezzo";
 "vitrine.spot" = "Nella foto: %@";

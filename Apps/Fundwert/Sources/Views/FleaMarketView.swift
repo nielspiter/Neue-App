@@ -94,7 +94,8 @@ extension Find {
     var standpreis: Double { paidPrice > 0 ? paidPrice : askingPrice }
 }
 
-/// Flohmarkt-Fund auf seinem Brett: blau der geschätzte Wert, schwarz der Preis am Stand. Darunter das Urteil.
+/// Flohmarkt-Fund auf seinem Brett: blau der geschätzte Wert, schwarz der Preis am Stand. Das Urteil steht bei den Preisen,
+/// damit zwischen Brett und Skala nichts liegt.
 struct FleaRow: View {
     let find: Find
     let skala: Preisskala?
@@ -103,17 +104,15 @@ struct FleaRow: View {
     private var currency: String { find.analysis?.value.normalized.currency ?? "EUR" }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Brettzeile(stueck: stueck, skala: skala, hoehe: 104, breite: 102, tiefe: 18, kante: 7,
-                       preis: skala?.currency == currency ? find.standpreis : nil) {
-                Text(stueck.wert.text)
-                    .font(stueck.wert.betrag ? InvFont.wert(20, relativeTo: .title3) : InvFont.text(15, relativeTo: .subheadline))
-                    .foregroundStyle(stueck.wert.betrag && !stueck.wert.unklar ? Inv.ink : Inv.blue).lineLimit(1)
-                Text(T(find.paidPrice > 0 ? "flea.paid" : "flea.asking", Money.format(find.standpreis, currency: currency)))
-                    .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).monospacedDigit().lineLimit(2)
-            }
+        Brettzeile(stueck: stueck, skala: skala, hoehe: 112, breite: 102, tiefe: 18, kante: 7,
+                   preis: skala?.currency == currency ? find.standpreis : nil) {
+            Text(stueck.wert.text)
+                .font(stueck.wert.betrag ? InvFont.wert(20, relativeTo: .title3) : InvFont.text(15, relativeTo: .subheadline))
+                .foregroundStyle(stueck.wert.betrag && !stueck.wert.unklar ? Inv.ink : Inv.blue).lineLimit(1)
+            Text(T(find.paidPrice > 0 ? "flea.paid" : "flea.asking", Money.format(find.standpreis, currency: currency)))
+                .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).monospacedDigit().lineLimit(1)
             if let call = Valuation.priceCall(for: find) {
-                StatusPunkt(text: T("flea.status.\(call.rawValue)"), color: call.color).multilineTextAlignment(.leading)
+                StatusPunkt(text: T("flea.status.\(call.rawValue)"), color: call.color)
             }
         }
         .contentShape(Rectangle())

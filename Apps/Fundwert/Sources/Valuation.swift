@@ -243,7 +243,7 @@ enum Valuation {
 
     /// Wort für einen Zustand. „Mit Gebrauchsspuren“ laut Foto heißt auch hier so und nicht „gut“.
     static func stufentitel(_ stage: String, _ condition: ObjectCondition) -> String {
-        stage == "used" && condition.grade == "fair" ? T("condition.fair") : T("vitrine.\(stage)")
+        stage == "used" && condition.grade == "fair" ? T("vitrine.fair") : T("vitrine.\(stage)")
     }
 
     /// Ende der Skala: fest für alle Zustände, die nächste runde Zahl über dem höchsten Betrag.

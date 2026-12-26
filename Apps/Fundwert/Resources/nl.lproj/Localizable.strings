@@ -978,6 +978,7 @@
 "result.hint.short" = "AI-schatting op foto, geen taxatie";
 "vitrine.damaged" = "zwaar beschadigd";
 "vitrine.used" = "goed";
+"vitrine.fair" = "gebruikssporen";
 "vitrine.very_good" = "zeer goed";
 "vitrine.photo.a11y" = "Foto van het stuk";
 "vitrine.spot" = "Op de foto: %@";

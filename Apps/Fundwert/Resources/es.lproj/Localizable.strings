@@ -978,6 +978,7 @@
 "result.hint.short" = "Estimación de IA por fotos, no una tasación";
 "vitrine.damaged" = "muy dañado";
 "vitrine.used" = "bueno";
+"vitrine.fair" = "con desgaste";
 "vitrine.very_good" = "muy bueno";
 "vitrine.photo.a11y" = "Foto de la pieza";
 "vitrine.spot" = "En la foto: %@";

@@ -5,6 +5,7 @@ import PhotoCore
 /// Die Sammlung: alle Stücke auf Brettern mit derselben Preisskala, darunter wie auf einem Kassenzettel die Summe. Möbel haben ihren eigenen Bereich.
 struct CollectionView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityVoiceOverEnabled) private var liestVor
     @Query(filter: #Predicate<Find> { $0.inCollection == true }, sort: \Find.createdAt, order: .reverse) private var finds: [Find]
     @Query(sort: \Piece.createdAt, order: .reverse) private var pieces: [Piece]
     /// `furniture` = Möbel, alles andere = Fundstücke (auch die früheren Werte „timeline“ und „category“).
@@ -20,6 +21,8 @@ struct CollectionView: View {
     @State private var sicherung: Sicherungswunsch?
     @State private var exportItem: BackupItem?
     @State private var exportFailed = false
+    /// Oberkante der festen Leiste mit der Skala (Bildschirm-Koordinaten); 0 = keine Leiste.
+    @State private var leiste: CGFloat = 0
     @State private var shotFind: Find?
     @State private var shotPiece: Piece?
     let onScan: () -> Void
@@ -49,7 +52,15 @@ struct CollectionView: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !gross { KnopfLeiste(linie: false) { fuss } }
+                if !gross {
+                    KnopfLeiste(linie: false) { fuss }
+                        .background {
+                            GeometryReader { geo in
+                                let oben = geo.frame(in: .global).minY
+                                Color.clear.onChange(of: oben, initial: true) { _, neu in leiste = neu }
+                            }
+                        }
+                }
             }
             .hauptseite()
             .sheet(item: $exportItem, onDismiss: Ablage.clear) { item in ShareSheet(items: [item.url]) }
@@ -135,11 +146,22 @@ struct CollectionView: View {
 
     private func stuecke(_ list: [Schaustueck]) -> some View {
         let skala = self.skala
+        let kante = gross || liestVor ? 0 : leiste
         return LazyVStack(alignment: .leading, spacing: gross ? 32 : 14) {
             ForEach(list) { stueck in
                 Offen(stueck: stueck) { Fundreihe(stueck: stueck, skala: skala, hoehe: gross ? 160 : 86) }
+                    // Ein Stück, dessen Brett noch hinter der Leiste liegt, wird erst sichtbar, wenn es fast ganz da ist:
+                    // Sonst stünde ein Rest davon ohne Brett über der Skala.
+                    .visualEffect { inhalt, geo in inhalt.opacity(Self.sichtbar(geo.frame(in: .global), bis: kante)) }
             }
         }
+    }
+
+    /// 0, solange weniger als drei Viertel einer Zeile über `kante` stehen, 1, sobald sie ganz da ist. `kante` 0 = immer sichtbar.
+    nonisolated static func sichtbar(_ zeile: CGRect, bis kante: CGFloat) -> Double {
+        guard kante > 0, zeile.height > 0 else { return 1 }
+        let teil = (kante - zeile.minY) / zeile.height
+        return Double(min(max((teil - 0.75) / 0.25, 0), 1))
     }
 
     /// Möbel mit eigener Rechnung je Stück: behalten, herrichten oder verkaufen.
