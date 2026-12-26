@@ -121,6 +121,8 @@ struct LightScene: View {
                                     .frame(height: 60)
                             }
                     }
+                    // Erst zusammen malen, dann durchscheinen lassen: Sonst deckt das Foto stärker als die Farbe darunter und es bleibt eine Kante.
+                    .compositingGroup()
                     .opacity(layer.opacity)
             }
         }
