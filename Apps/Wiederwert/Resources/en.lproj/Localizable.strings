@@ -1752,7 +1752,6 @@
 "pay.cta.plain" = "Start now";
 "core.settings.cancel.helpFree" = "You have no subscription right now and nothing is charged. Subscriptions are always started and cancelled directly with Apple: iPhone Settings, your name, Subscriptions.";
 "show.free.left" = "%d free left";
-"show.ask.soon" = "coming up";
 "show.ask.enter" = "Add now";
 "show.ask.why.one" = "%@ asks for this.";
 "show.ask.why.many" = "%@ ask for this.";
@@ -1762,3 +1761,11 @@
 "show.missing.names" = "Still missing: %@";
 "show.row.facts.all" = "All details";
 "show.market.prefs" = "Defaults";
+"missing.category.who.name" = "Who for";
+"missing.category.all" = "For everyone";
+"show.facts.check" = "still to check";
+"show.price.conflict" = "The text says %1$@, the price field %2$@.";
+"sold.soldOn.more" = "Other";
+"sold.stillOnline.ask" = "Where is it still online?";
+"sold.stillOnline.tap" = "Tap it and Etikami will remind you to delete it.";
+"bargain.scale.compare" = "Comparison %@";

@@ -27,6 +27,8 @@ struct SellPlanView: View {
     @State private var soldOn: Boerse.ID = .vinted
     /// WW-0256: vorgeschlagene Plattform für „Verkauft auf“ (`nil` = aus einer früheren Angabe des Nutzers).
     @State private var suggestedSoldOn: Boerse.ID?
+    /// „Andere“ angetippt: alle Börsen der App zur Wahl.
+    @State private var showsAllMarkets = false
     @State private var stillOnline: [Boerse.ID] = []
     /// WW-0258 (N-2, nur Vorschau „Nach dem Übergeben“): „Andere Börse / nicht angeben“ gewählt.
     @State private var soldOnUnspecified = false
@@ -450,14 +452,24 @@ struct SellPlanView: View {
         }
     }
 
-    /// „Verkauft auf“ und „Noch online auf“ als Auswahlknöpfe.
+    /// „Verkauft auf“ (die Börsen dieses Teils und des Profils, „Andere“ zeigt den Rest) und die Frage, wo es noch online ist.
     @ViewBuilder
     private var soldPlaces: some View {
         let style = SurfaceStyle.current
+        let offered: [Boerse.ID] = SoldElsewhere.offered(for: item, chosen: BoerseSetup.load().chosen)
+        let near = SoldElsewhere.near(offered, soldOn: soldOn, all: showsAllMarkets)
         VStack(alignment: .leading, spacing: 9) {
-            Text(T("sold.soldOn")).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color).accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T("sold.soldOn")).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                // Die Vorbelegung ist ein Vorschlag, keine Angabe des Nutzers (WW-0256).
+                if let suggestedSoldOn, soldOn == suggestedSoldOn, !soldOnOpen {
+                    Text(T("result.tag.suggested")).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
             ChipFlow {
-                ForEach(SoldElsewhere.all) { id in
+                ForEach(near) { id in
                     ChoiceChip(label: id.name, on: !soldOnOpen && soldOn == id) {
                         let old = soldOn
                         soldOnUnspecified = false
@@ -465,29 +477,32 @@ struct SellPlanView: View {
                         if old != id { soldOnChanged(from: old, to: id) }
                     }
                 }
+                if near.count < SoldElsewhere.all.count {
+                    ChoiceChip(label: T("sold.soldOn.more")) { WWMotion.change { showsAllMarkets = true } }
+                        .accessibilityIdentifier("soldOnMore")
+                }
                 if PreviewFlag.after.isOn {
                     ChoiceChip(label: T("sold.soldOn.other"), on: soldOnOpen) { soldOnSelection.wrappedValue = nil }
                 }
             }
-            if let suggestedSoldOn, soldOn == suggestedSoldOn, !soldOnOpen {
-                Text(T("sold.soldOn.suggested")).font(.footnote).foregroundStyle(style.secondaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
-        if !SaleHonest.hidesStillOnline(perPiece: ItemQuantity.sellsPerPiece(item), on: PreviewFlag.after.isOn) {
+        let others = offered.filter { soldOnOpen || $0 != soldOn }
+        if !others.isEmpty, !SaleHonest.hidesStillOnline(perPiece: ItemQuantity.sellsPerPiece(item), on: PreviewFlag.after.isOn) {
             VStack(alignment: .leading, spacing: 9) {
-                Text(T("sold.stillOnline")).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color).accessibilityAddTraits(.isHeader)
+                // Eine Frage: Ob es dort steht, sagt nur der Nutzer. Gewähltes trägt einen Haken.
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(T("sold.stillOnline.ask")).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color).accessibilityAddTraits(.isHeader)
+                    Text(T("sold.stillOnline.tap")).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                }
+                .fixedSize(horizontal: false, vertical: true)
                 ChipFlow {
-                    let offered: [Boerse.ID] = SoldElsewhere.offered(for: item, chosen: BoerseSetup.load().chosen)
-                    ForEach(offered.filter { soldOnOpen || $0 != soldOn }) { platform in
-                        ChoiceChip(label: platform.name, on: stillOnline.contains(platform)) {
+                    ForEach(others) { platform in
+                        ChoiceChip(label: platform.name, on: stillOnline.contains(platform), check: true) {
                             if stillOnline.contains(platform) { stillOnline.removeAll { $0 == platform } } else { stillOnline.append(platform) }
                         }
                         .accessibilityLabel(T("sold.stillOnline.a11y", platform.name))
                     }
                 }
-                Text(T("sold.stillOnline.hint")).font(.footnote).foregroundStyle(style.secondaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -904,6 +919,7 @@ struct SellPlanView: View {
             guard NewSurface.isOn else { return }
             soldOn = SoldElsewhere.suggested(for: item)
             soldOnUnspecified = false
+            showsAllMarkets = false
             suggestedSoldOn = SoldElsewhere.isSuggestion(item) ? soldOn : nil
             stillOnline = SoldElsewhere.prefill(of: item, soldOn: soldOn)
         }

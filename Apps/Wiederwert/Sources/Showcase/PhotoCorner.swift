@@ -76,6 +76,8 @@ struct PhotoCornerPlacement: Equatable {
     /// Lage des Ausschnitts (0 bis 1) und Vergrößerung gegenüber „füllt den Rahmen“.
     var focus: CGPoint
     var zoom: CGFloat
+    /// Ganzes Foto im Rahmen statt eines Ausschnitts: seine Lage; daneben bleibt ruhige Fläche.
+    var whole: CGRect? = nil
 }
 
 /// Reine Rechnung ohne Ansicht (testbar).
@@ -113,13 +115,14 @@ enum PhotoCornerRule {
         return (font.capHeight + (kind == .market ? 0.2 * size : 0)).rounded(.up)
     }
 
-    /// Platzbedarf der Angabe bei der größten Schrift, die in die Grenzen passt; `nil` = passt nicht.
-    static func cut(_ label: String, kind: PhotoCornerKind, frame: CGSize, note: String? = nil, editable: Bool = false) -> (size: CGSize, font: CGFloat)? {
+    /// Platzbedarf der Angabe bei der größten Schrift, die in die Grenzen passt; `nil` = passt nicht. `largest`: höchstens diese Schrift.
+    static func cut(_ label: String, kind: PhotoCornerKind, frame: CGSize, note: String? = nil, editable: Bool = false,
+                    largest: CGFloat = .infinity) -> (size: CGSize, font: CGFloat)? {
         let limit = CGSize(width: frame.width * kind.limit.width, height: frame.height * kind.limit.height)
         let pad = kind.padding
         let sizes = kind.sizes(width: frame.width + 24)
         let second = note.map { measure($0, size: noteSize, weight: .regular).width + (editable ? pencil : 0) } ?? 0
-        var font = sizes.upperBound
+        var font = min(sizes.upperBound, largest)
         while font >= sizes.lowerBound {
             let text = measure(label, size: font, weight: kind.weight).width
             // Die Ziffern sitzen auf der Unterkante des Fotos, mit zweiter Zeile diese.
@@ -129,6 +132,39 @@ enum PhotoCornerRule {
             font -= 1
         }
         return nil
+    }
+
+    /// Möbel und Geräte im Hochformat: Der Rahmen schnitte viel vom Teil weg, darum steht das Foto ganz darin.
+    static func showsWhole(photo: CGSize, frame: CGSize) -> Bool {
+        guard frame.width > 0, frame.height > 0, photo.width > 0, photo.height >= photo.width else { return false }
+        return frame.height * photo.width / photo.height <= frame.width * 0.92
+    }
+
+    /// Das ganze Foto im Rahmen, mittig, soweit es die Ecke nicht berührt. Lieber eine etwas kleinere Schrift als ein kleineres Foto; reicht
+    /// das nicht, wird das Foto kleiner und steht links von der Ecke oder über ihr, je nachdem, wo es größer bleibt.
+    static func whole(_ label: String?, kind: PhotoCornerKind, frame: CGSize, photo: CGSize, note: String? = nil, editable: Bool = false,
+                      largeType: Bool = false) -> PhotoCornerPlacement {
+        let full = CGSize(width: frame.height * photo.width / photo.height, height: frame.height)
+        func placed(_ scale: CGFloat, cut: CGSize?, font: CGFloat, above: Bool) -> PhotoCornerPlacement {
+            let size = CGSize(width: full.width * scale, height: full.height * scale)
+            let middle = (frame.width - size.width) / 2
+            let x = above ? middle : min(middle, frame.width - (cut.map { $0.width + room(kind) / 2 } ?? 0) - size.width)
+            let rect = CGRect(x: max(x, 0), y: above ? 0 : (frame.height - size.height) / 2, width: size.width, height: size.height)
+            return PhotoCornerPlacement(cut: cut, fontSize: font, focus: standard, zoom: 1, whole: rect)
+        }
+        let alone = placed(1, cut: nil, font: kind.belowSize, above: false)
+        guard let label, !label.isEmpty, !largeType else { return alone }
+        var best: (scale: CGFloat, place: PhotoCornerPlacement)?
+        var next = cut(label, kind: kind, frame: frame, note: note, editable: editable)
+        while let fit = next {
+            let beside = min((frame.width - fit.size.width - room(kind) / 2) / full.width, 1)
+            let above = min((frame.height - fit.size.height - room(kind) / 2) / full.height, frame.width / full.width)
+            if beside >= 0.999 { return placed(1, cut: fit.size, font: fit.font, above: false) }
+            let scale = max(beside, above)
+            if scale > (best?.scale ?? 0) { best = (scale, placed(scale, cut: fit.size, font: fit.font, above: above > beside)) }
+            next = cut(label, kind: kind, frame: frame, note: note, editable: editable, largest: fit.font - 1)
+        }
+        return best?.place ?? alone
     }
 
     static func place(_ label: String?, kind: PhotoCornerKind, frame: CGSize, photo: CGSize?, map: PhotoMap?, note: String? = nil,
@@ -224,6 +260,64 @@ struct PhotoCornerShape: Shape {
     }
 }
 
+/// Preisschild im Augenblick des Verkaufs: links abgeschrägte Ecken und ein Loch. Maße gegenüber der ausgesparten Ecke des Fotos.
+struct PriceTag: Shape {
+    static let left: CGFloat = 26, right: CGFloat = 6, below: CGFloat = 20
+    /// Neigung in Grad und wie weit es hinunterhängt.
+    static let tilt: Double = 7, drop: CGFloat = 14
+    /// Luft zum Bildschirmrand; das Foto lässt davon schon 12.
+    static let margin: CGFloat = 16, photoMargin: CGFloat = 12
+    static let hole = CGPoint(x: 15, y: 27), radius: CGFloat = 5
+
+    /// Verschiebung nach links, damit die gekippte rechte Kante den Rand nie erreicht (reine Rechnung, testbar).
+    static func shift(_ cut: CGSize) -> CGFloat {
+        let angle = CGFloat(tilt * .pi / 180)
+        return -(margin - photoMargin + right * cos(angle) + (cut.height + below) * sin(angle))
+    }
+
+    /// Wo der Faden am Foto hängt (knapp innerhalb der inneren Ecke), in den Maßen des gekippten Schilds.
+    static func knot(_ cut: CGSize) -> CGPoint {
+        let angle = CGFloat(tilt * .pi / 180)
+        let x = -5 - shift(cut) - cut.width, y = -7 - drop
+        return CGPoint(x: x * cos(angle) - y * sin(angle) + cut.width + left, y: x * sin(angle) + y * cos(angle))
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let slant: CGFloat = 14, round: CGFloat = 14
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + slant, y: rect.minY))
+        path.addArc(tangent1End: CGPoint(x: rect.maxX, y: rect.minY), tangent2End: CGPoint(x: rect.maxX, y: rect.maxY), radius: round)
+        path.addArc(tangent1End: CGPoint(x: rect.maxX, y: rect.maxY), tangent2End: CGPoint(x: rect.minX, y: rect.maxY), radius: round)
+        path.addLine(to: CGPoint(x: rect.minX + slant, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - slant))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + slant))
+        path.closeSubpath()
+        path.addPath(PriceTagHole().path(in: rect))
+        return path
+    }
+}
+
+/// Das Loch im Schild.
+struct PriceTagHole: Shape {
+    func path(in rect: CGRect) -> Path {
+        let side = PriceTag.radius * 2
+        return Path(ellipseIn: CGRect(x: rect.minX + PriceTag.hole.x - PriceTag.radius, y: rect.minY + PriceTag.hole.y - PriceTag.radius, width: side, height: side))
+    }
+}
+
+/// Der Faden vom Loch zur Ecke des Fotos, leicht durchhängend.
+struct PriceTagThread: Shape {
+    let end: CGPoint
+
+    func path(in rect: CGRect) -> Path {
+        let start = CGPoint(x: rect.minX + PriceTag.hole.x, y: rect.minY + PriceTag.hole.y), last = CGPoint(x: rect.minX + end.x, y: rect.minY + end.y)
+        var path = Path()
+        path.move(to: start)
+        path.addQuadCurve(to: last, control: CGPoint(x: start.x - 4, y: (start.y + last.y) / 2 - 6))
+        return path
+    }
+}
+
 /// Die Ecke als Eingabefeld: der Betrag wird direkt dort getippt, die ganze Ecke samt zweiter Zeile setzt den Cursor.
 struct CornerEntry {
     /// `TextField` mit Tastatur, Fokus und Name für VoiceOver; Schrift und Farbe kommen aus der Ecke.
@@ -269,8 +363,6 @@ struct PhotoCorner: View {
     var sold = false
     /// Angabe in Nebenschrift-Grau (z. B. „– €“, solange nichts erkannt ist).
     var quiet = false
-    /// Hochformat ganz zeigen, wenn ein Zuschnitt das Teil zerstört (Seite eines Möbelstücks); die Angabe steht dann rechts daneben.
-    var whole = false
     var onPhoto: (() -> Void)? = nil
     var onLabel: (() -> Void)? = nil
     /// Der Betrag wird in der Ecke selbst getippt.
@@ -299,38 +391,27 @@ struct PhotoCorner: View {
 
     var body: some View {
         let look = data == nil ? nil : self.look
-        Group {
-            if let look, !typeSize.isAccessibilitySize, whole || standsBeside(look) { beside(look) } else { filled(look) }
+        filled(look)
+            .task(id: data.map { ThumbCache.key($0, pixels: kind.points) }) {
+                guard let data else { loaded = nil; return }
+                loaded = await PhotoLook.load(for: data, points: kind.points)
+                onWeakness?(loaded?.weakness)
+            }
+    }
+
+    private func placement(_ look: PhotoLook?, frame: CGSize) -> PhotoCornerPlacement {
+        let large = typeSize.isAccessibilitySize
+        if shape.showsWhole, let size = look?.image.size, PhotoCornerRule.showsWhole(photo: size, frame: frame) {
+            return PhotoCornerRule.whole(label, kind: kind, frame: frame, photo: size, note: note, editable: editable, largeType: large)
         }
-        .task(id: data.map { ThumbCache.key($0, pixels: kind.points) }) {
-            guard let data else { loaded = nil; return }
-            loaded = await PhotoLook.load(for: data, points: kind.points)
-            onWeakness?(loaded?.weakness)
-        }
+        return PhotoCornerRule.place(label, kind: kind, frame: frame, photo: look?.image.size, map: look?.map, note: note, editable: editable,
+                                     whole: shape.showsWhole || entry != nil, largeType: large)
     }
-
-    /// Möbel und Geräte auf Start, Fahrplan und in der Liste: Schnitte der Rahmen viel vom Foto weg, steht es ganz da und der Preis daneben.
-    private func standsBeside(_ look: PhotoLook) -> Bool {
-        guard shape.showsWhole, kind == .hero || kind == .tile, entry == nil else { return false }
-        return Self.standsBeside(photo: look.image.size, frame: CGSize(width: outer.width, height: height ?? outer.height), label: label, kind: kind)
-    }
-
-    /// Reine Rechnung: ab einem Viertel weniger Breite als der Rahmen, und nur, wenn der Betrag daneben Platz hat.
-    static func standsBeside(photo: CGSize, frame: CGSize, label: String?, kind: PhotoCornerKind) -> Bool {
-        guard frame.width > 0, frame.height > 0, photo.width > 0, photo.height > 0 else { return false }
-        let width = frame.height * photo.width / photo.height
-        guard width <= frame.width * 0.75 else { return false }
-        guard let label else { return true }
-        return PhotoCornerRule.measure(label, size: smallestBeside, weight: kind.weight).width <= frame.width - width - 12 - kind.padding.trailing
-    }
-
-    static let smallestBeside: CGFloat = 17
 
     private func filled(_ look: PhotoLook?) -> some View {
         // Entschieden wird an der ganzen Fläche, sonst spränge die Angabe hin und her, wenn sie dem Foto Platz nimmt.
         let frame = CGSize(width: inner.width, height: height ?? outer.height)
-        let place = PhotoCornerRule.place(label, kind: kind, frame: frame, photo: look?.image.size, map: look?.map, note: note, editable: editable,
-                                          whole: shape.showsWhole || entry != nil, largeType: typeSize.isAccessibilitySize)
+        let place = placement(look, frame: frame)
         let outline = PhotoCornerShape(cut: place.cut ?? .zero, outer: kind.outerRadius, inner: kind.innerRadius)
         return VStack(alignment: .leading, spacing: 4) {
             Color.clear
@@ -359,15 +440,24 @@ struct PhotoCorner: View {
                 .frame(width: entry == nil ? cut.width : max(cut.width, 120), height: entry == nil ? cut.height : max(cut.height, 80), alignment: .bottomTrailing)
         )
         .background {
-            if raised {
-                // Das Schild ragt rundum über die Zahl hinaus, sonst schneidet seine Kante die Ziffern an.
-                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(SurfaceStyle.current.background.color)
-                    .shadow(color: .black.opacity(0.2 * lift), radius: 14, y: 10)
-                    .padding(EdgeInsets(top: 0, leading: -8, bottom: -20, trailing: -6))
-            }
+            if raised { tag(cut).opacity(min(1, lift * 2)) }
         }
-        .rotationEffect(.degrees(-7 * lift), anchor: .topTrailing)
-        .offset(y: 14 * lift)
+        .rotationEffect(.degrees(-PriceTag.tilt * Double(lift)), anchor: .topTrailing)
+        .offset(x: PriceTag.shift(cut) * lift, y: PriceTag.drop * lift)
+    }
+
+    /// Das Preisschild hinter der Zahl: Loch und kurzer Faden zur Ecke des Fotos.
+    private func tag(_ cut: CGSize) -> some View {
+        let style = SurfaceStyle.current
+        return ZStack {
+            PriceTag().fill(style.background.color, style: FillStyle(eoFill: true))
+                .shadow(color: .black.opacity(0.2 * lift), radius: 14, y: 10)
+            PriceTagHole().stroke(style.chipBorder.color, lineWidth: 1.5)
+            PriceTagThread(end: PriceTag.knot(cut)).stroke(style.accent.color, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+        }
+        // Das Schild ragt rundum über die Zahl hinaus, sonst schneidet seine Kante die Ziffern an.
+        .padding(EdgeInsets(top: 0, leading: -PriceTag.left, bottom: -PriceTag.below, trailing: -PriceTag.right))
+        .accessibilityHidden(true)
     }
 
     private func stack(_ label: String, size: CGFloat) -> some View {
@@ -441,10 +531,22 @@ struct PhotoCorner: View {
 
     // MARK: Foto
 
+    /// Lage des ganzen Fotos. Steht die Angabe darunter, ist der Rahmen niedriger, als für die Entscheidung gerechnet.
+    private func wholeRect(_ look: PhotoLook, place: PhotoCornerPlacement) -> CGRect? {
+        guard place.whole != nil, place.cut == nil, inner.width > 0, inner.height > 0 else { return place.whole }
+        return PhotoCornerRule.whole(nil, kind: kind, frame: inner, photo: look.image.size).whole
+    }
+
     @ViewBuilder
     private func picture(_ look: PhotoLook?, place: PhotoCornerPlacement) -> some View {
         let style = SurfaceStyle.current
-        if let look, inner.width > 0, inner.height > 0 {
+        if let look, let rect = wholeRect(look, place: place) {
+            // Ruhige Fläche in voller Breite, das Foto darin ganz.
+            style.secondaryButtonFill.color
+            Image(uiImage: look.image).resizable()
+                .frame(width: rect.width, height: rect.height)
+                .position(x: rect.midX, y: rect.midY)
+        } else if let look, inner.width > 0, inner.height > 0 {
             let size = PhotoCornerRule.scaled(frame: inner, photo: look.image.size, zoom: place.zoom)
             Image(uiImage: look.image).resizable()
                 .frame(width: size.width, height: size.height)
@@ -456,37 +558,6 @@ struct PhotoCorner: View {
                 Image(systemName: "photo").font(.title).foregroundStyle(style.secondaryText.color).accessibilityHidden(true)
             }
         }
-    }
-
-    /// Hochformat unbeschnitten, die Angabe rechts daneben auf der Unterkante des Fotos.
-    private func beside(_ look: PhotoLook) -> some View {
-        let outline = RoundedRectangle(cornerRadius: kind.outerRadius, style: .continuous)
-        let width = outer.height * look.image.size.width / max(look.image.size.height, 1)
-        let room = outer.width - width - 12 - kind.padding.trailing
-        return HStack(alignment: .bottom, spacing: 12) {
-            Color.clear
-                .frame(width: max(width, 1))
-                .frame(maxHeight: .infinity)
-                .overlay { Image(uiImage: look.image).resizable() }
-                .clipShape(outline)
-                .contentShape(outline)
-                .overlay { tapArea(PhotoCornerShape(outer: kind.outerRadius, inner: kind.innerRadius)) }
-            Spacer(minLength: 0)
-            if let label, outer.width > 0 {
-                button(stack(label, size: besideSize(label, room: room))).padding(.trailing, kind.padding.trailing)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: height ?? .infinity, alignment: .leading)
-        .frame(height: height)
-        .onSize { outer = $0 }
-    }
-
-    /// Schrift neben dem Foto: auf Kacheln wie in der Ecke, sonst 56, ab vier Ziffern 32, auf kleinen iPhones 44; nie breiter als der Platz.
-    private func besideSize(_ label: String, room: CGFloat) -> CGFloat {
-        var size: CGFloat = kind == .hero || kind == .tile ? kind.fontSizes.upperBound
-            : label.filter(\.isNumber).count >= 4 ? 32 : PhoneSize.isShort ? 44 : 56
-        while size > Self.smallestBeside, PhotoCornerRule.measure(label, size: size, weight: kind.weight).width > room { size -= 1 }
-        return size
     }
 
     @ViewBuilder

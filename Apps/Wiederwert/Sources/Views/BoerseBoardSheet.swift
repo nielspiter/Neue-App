@@ -10,6 +10,7 @@ struct BoerseBoardSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @Environment(\.dynamicTypeSize) private var typeSize
     let items: [ClosetItem]
 
     private enum Stage { case pick, board }
@@ -164,14 +165,17 @@ struct BoerseBoardSheet: View {
         let style = SurfaceStyle.current
         let there = boersen.filter { item.isAlreadyOn($0) }
         let doubtful = boersen.filter { !item.isAlreadyOn($0) && Video12Offer.mayBeOnline(item, on: $0) }
+        // Sehr große Schrift: Foto über dem Namen, der Text hat die ganze Breite.
+        let large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
         return VStack(alignment: .leading, spacing: 12) {
             // Ein Tipp auf das Teil schaltet alle seine Börsen an oder aus.
             Button {
                 Haptics.tick()
                 cells = BoerseBoard.toggledRow(cells, item: item, boersen: boersen)
             } label: {
-            HStack(spacing: 14) {
-                WareThumb(data: item.photo, side: 64, shape: ItemShape.of(item.analysis))
+            layout {
+                WareThumb(data: item.photo, side: large ? 96 : 64, shape: ItemShape.of(item.analysis))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Selling.safeTitle(of: item)).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
                         .accessibilityAddTraits(.isHeader)
@@ -192,8 +196,9 @@ struct BoerseBoardSheet: View {
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+                if !large { Spacer(minLength: 0) }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

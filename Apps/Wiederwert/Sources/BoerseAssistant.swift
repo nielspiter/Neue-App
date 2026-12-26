@@ -259,7 +259,9 @@ enum BoerseAssistant {
         if kind == nil, price != nil, let negotiable = setup.negotiable { kind = negotiable ? .negotiable : .fixed }
         let parcel = item.shippingSelection.size
         let backing = Selling.backing(analysis, confirmed: confirmed)
+        // Kennt die App für diese Börse keinen Pfad, steht dort in Worten, was über das Teil schon bekannt ist: Gefülltes fehlt nirgends.
         let category = BoerseCategory.path(analysis, confirmed: confirmed, platform: boerse.platform, surfaceOn: newSurface)
+            ?? (newSurface ? BoerseCategory.words(analysis, confirmed: confirmed, platform: boerse.platform).map { (path: $0, fromAI: false) } : nil)
         return BoerseItemFacts(
             title: title,
             description: text,
@@ -282,6 +284,14 @@ enum BoerseAssistant {
 /// der KI aus der Fassung für diese Börse (`ListingVariant.category`), nur mit neuer Oberfläche und immer als „Vorschlag der KI, bitte
 /// prüfen“ gekennzeichnet. Nie still übernommen: Die Kategorie wählt der Verkäufer bei der Börse selbst.
 enum BoerseCategory {
+    /// „Damen, Jeans“ für Börsen ohne eigenen Pfad, sobald Art und Bereich bekannt sind.
+    static func words(_ analysis: ResaleAnalysis, confirmed: Set<String>, platform: ListingPlatform?) -> String? {
+        if let platform, PlatformCategory.supports(platform) { return nil }
+        guard let kind = PlatformCategory.kind(analysis, confirmed: confirmed),
+              let audience = PlatformCategory.audience(analysis, confirmed: confirmed) else { return nil }
+        return MissingFlow.categoryText(kind, audience)
+    }
+
     static func path(_ analysis: ResaleAnalysis, confirmed: Set<String>, platform: ListingPlatform?,
                      surfaceOn: Bool) -> (path: String, fromAI: Bool)? {
         guard let platform else { return nil }

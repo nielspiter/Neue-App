@@ -1333,10 +1333,11 @@ struct StackItemView: View {
             onWorks: { confirmed = ItemFunction.set($0, in: confirmed) }, route: $route,
             menu: { showcaseMenu },
             head: {
+                let left = MissingFlow.open(item, deselected: deselected, showPrice: showPrice).map(\.field)
                 if item.stage.isSold {
                     Text(WareLine.soldText(item)).font(.subheadline).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
                 } else {
-                    MissingNamesLine(fields: openMissing)
+                    MissingNamesLine(fields: left, part: MissingFlow.categoryPart(item), quiet: firstTime)
                 }
             },
             markets: { if item.stage < .sold { showcaseMarkets(cells) } },
@@ -1351,7 +1352,7 @@ struct StackItemView: View {
             // Nur für Belegbilder (`-shotAlso YES`): eine weitere Börse ist schon angehakt.
             if UserDefaults.standard.bool(forKey: "shotAlso"), let first = newMarkets.first { also = [first] }
         }
-        .sheet(item: $publishing) { run in OfferPublishSheet(queue: run.cells, items: [item], opensFirst: run.opensFirst) }
+        .sheet(item: $publishing) { run in OfferPublishSheet(queue: run.cells, items: [item]) }
         .sheet(item: $completing, onDismiss: { confirmed = item.confirmedFacts }) { MissingSheet(items: [item], run: $0) }
         .fullScreenCover(isPresented: $showsRetake) {
             RetakeCamera { image in replaceMainPhoto(image) }.ignoresSafeArea()
@@ -1387,10 +1388,9 @@ struct StackItemView: View {
     private func showcaseRows(_ analysis: ResaleAnalysis, asks: [DraftAsk]) -> [DraftRow] {
         let known = Selling.requiredFacts(analysis).allSatisfy { item.confirmedFacts.contains($0.id) }
         let photos = max(item.scanPhotos.count, item.photo == nil ? 0 : 1)
-        // Was fehlt, steht genau einmal da: als Frage und Liste oder unter dem Namen. Dann ist diese Zeile nur der Weg zu allen Angaben.
-        let told = !asks.isEmpty || !openMissing.isEmpty
-        var rows = [DraftRow(route: .facts, title: T(told ? "show.row.facts.all" : "show.row.facts"),
-                             value: told ? "" : T(known ? "facts.complete" : "check.proofs.open"), open: !told && !known && item.stage < .listed)]
+        // Was fehlt, steht als Frage und Liste oder je Börse da; hier nur, ob vorhandene Angaben noch unbestätigt sind (Q3).
+        let told = !asks.isEmpty || !MissingFlow.open(item, deselected: deselected, showPrice: showPrice).isEmpty
+        var rows = [DraftRow.facts(told: told, confirmed: known, published: item.stage >= .listed)]
         if item.stage < .sold, !asks.contains(where: { $0.field == .shipping || $0.field == .parcelSize }) {
             rows.append(DraftRow(route: .shipping, title: T("boerse.field.shipping"),
                                  value: item.shippingSelection.size == .unset ? "" : item.shippingSelection.size.title, open: false))
@@ -1411,7 +1411,7 @@ struct StackItemView: View {
         } else {
             OfferRows(item: item, showPrice: showPrice, deselected: $deselected, lastLine: true,
                       onOnline: { markListed(item, on: $0, context: context) }, onNotOnline: { markNotOnline(item, on: $0, context: context) },
-                      onResume: { resume($0, opens: $1) })
+                      onResume: { publishing = PublishRun(cells: [$0]) })
                 .padding(.top, 11)
             if offerAction != .complete { alsoMarkets.padding(.top, 16).padding(.bottom, 12) }
         }
@@ -1449,18 +1449,10 @@ struct StackItemView: View {
     private var createMarkets: [Boerse.ID] {
         newMarkets.filter { firstTime ? checkedMarkets.contains($0) : also.contains($0) }
     }
-    /// Noch kein Inserat und noch nirgends online: Die Börsen sind mit der letzten Wahl vorbelegt.
-    private var firstTime: Bool { item.stage < .listed && Video12Offer.cells(items: [item]).isEmpty }
+    private var firstTime: Bool { MissingFlow.startsFresh(item) }
 
-    /// Verschiedene Angaben, die den angehakten Inseraten fehlen, und welche es nach dem Erstellen wären.
-    private var openMissing: [BoerseField] { MissingFlow.questions(openOffers, items: [item], showPrice: showPrice).map(\.field) }
-    private var createQuestions: [MissingQuestion] {
-        guard let analysis = item.analysis else { return [] }
-        let suggested = Video12Offer.suggestedPrice(of: item, showPrice: showPrice).map { PriceDecision(askingPrice: $0, origin: .chosen, kind: item.priceKind) }
-        return MissingFlow.questionsBefore(analysis, confirmed: item.confirmedFacts, shipping: item.shippingSelection,
-                                           decision: suggested ?? PriceDecision(askingPrice: item.askingPrice, origin: item.origin, kind: item.priceKind),
-                                           boersen: createMarkets, showPrice: showPrice)
-    }
+    /// Was den neuen Inseraten nach dem Anlegen fehlen würde.
+    private var createQuestions: [MissingQuestion] { MissingFlow.before(item, boersen: createMarkets, showPrice: showPrice) }
 
     /// Welche Knöpfe unten stehen (reine Regel, testbar): höchstens ein schwarzer und ein ruhiger.
     enum MainStep: Equatable {
@@ -1506,18 +1498,9 @@ struct StackItemView: View {
     }
 
     /// Angehakte, noch offene Inserate und was der Hauptknopf mit ihnen tut.
-    private var openOffers: [BoardCell] { OfferRows.chosen(item, deselected: deselected) }
+    private var openOffers: [BoardCell] { Video12Offer.openCells(item, deselected: deselected) }
     private var offerAction: OfferAction { OfferAction.of(openOffers, items: [item], showPrice: showPrice) }
     private func publishOffers() { publishing = PublishRun(cells: Video12Offer.publishOrder(openOffers)) }
-
-    /// „Noch nicht“ öffnet das Formular gleich und ohne Warnung (der Nutzer war gerade dort).
-    private func resume(_ cell: BoardCell, opens: Bool) {
-        if opens {
-            Video12Offer.notYet(item, on: cell.boerse)
-            try? context.save()
-        }
-        publishing = PublishRun(cells: [cell], opensFirst: opens)
-    }
 
     /// `first`: die Frage, die der Nutzer in der Liste angetippt hat.
     private func createOffers(_ boersen: [Boerse.ID], first: BoerseField? = nil) {

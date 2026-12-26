@@ -231,6 +231,11 @@ enum Video12Offer {
         }
     }
 
+    /// Angehakte, noch offene Inserate eines Teils.
+    static func openCells(_ item: ClosetItem, deselected: Set<BoardCell>) -> [BoardCell] {
+        cells(items: [item]).filter { !deselected.contains($0) && isOpen(item.listing(on: $0.boerse)?.status) }
+    }
+
     /// Prüfliste (Design-Abstimmung 14.12.2026, Platz 1 „erst was fehlt“): oben die Inserate, denen noch eine Angabe fehlt,
     /// darunter die fertigen; innerhalb beider Gruppen bleibt die gegebene Reihenfolge.
     static func checklist(_ cells: [BoardCell], needsWork: (BoardCell) -> Bool) -> (open: [BoardCell], ready: [BoardCell]) {

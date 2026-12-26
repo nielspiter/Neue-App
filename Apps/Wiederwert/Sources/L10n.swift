@@ -35,6 +35,12 @@ enum AppLanguage {
         return result
     }()
 
+    /// Text in einer bestimmten Sprache, unverändert; `nil`, wenn es ihn dort nicht gibt.
+    static func text(_ key: String, in code: String) -> String? {
+        guard let text = bundles[code]?.localizedString(forKey: key, value: "", table: nil), !text.isEmpty, text != key else { return nil }
+        return text
+    }
+
     /// Sprachpaket der gewählten Sprache; ohne Wahl das normale Paket (iOS wählt dann selbst).
     static var bundle: Bundle {
         guard let code = choice(), let bundle = bundles[code] else { return .main }

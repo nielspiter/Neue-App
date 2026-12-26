@@ -33,7 +33,7 @@ enum OfferMark: Equatable {
         case .ready: return T("show.offer.ready")
         case .incomplete: return T("show.offer.notready")
         case .off: return T("show.offer.skipped")
-        case .asks: return T("show.ask.online")
+        case .asks: return T("ww277.offer.state.handedOver")
         case .unsent: return T("show.publish.unsent")
         case .online: return T("ww277.offer.state.listed")
         case .notOnline: return T("show.offer.notonline")
@@ -42,7 +42,8 @@ enum OfferMark: Equatable {
 }
 
 /// Inserate eines Teils je Börse. Offene Zeilen öffnen die Angaben, langes Drücken (und die Bedienungshilfe) lässt eine Börse aus.
-/// Begonnene fragen „Schon online?“ mit „Noch nicht“ und „Ja“; bei „online“ nimmt „…“ es zurück.
+/// Begonnene haben eine Pille „Ist online“ (das sagt nur der Nutzer); ein Tipp auf die Zeile führt dort weiter, auch mit „Noch nicht“. Bei
+/// „online“ nimmt „…“ es zurück.
 struct OfferRows: View {
     let item: ClosetItem
     let showPrice: Bool
@@ -51,14 +52,9 @@ struct OfferRows: View {
     var lastLine = false
     let onOnline: (Boerse.ID) -> Void
     let onNotOnline: (Boerse.ID) -> Void
-    /// Begonnen, aber noch nicht online: dort weitermachen, `true` = gleich ins Formular.
-    let onResume: (BoardCell, Bool) -> Void
+    /// Begonnen, aber noch nicht online: dort weitermachen.
+    let onResume: (BoardCell) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
-
-    /// Angehakte, noch offene Inserate dieses Teils.
-    static func chosen(_ item: ClosetItem, deselected: Set<BoardCell>) -> [BoardCell] {
-        Video12Offer.cells(items: [item]).filter { !deselected.contains($0) && Video12Offer.isOpen(item.listing(on: $0.boerse)?.status) }
-    }
 
     var body: some View {
         let cells = Video12Offer.cells(items: [item])
@@ -102,25 +98,20 @@ struct OfferRows: View {
         }
     }
 
-    /// Name und Frage, rechts die Pillen; sehr große Schrift: Pillen unter der Frage. „Online“ setzt nur der Tipp des Nutzers.
+    /// Name und Stand, rechts eine Pille; sehr große Schrift: Pille darunter. „Online“ setzt nur der Tipp des Nutzers.
     private func begun(_ cell: BoardCell, mark: OfferMark) -> some View {
         let large = typeSize.isAccessibilitySize
         let name = Boerse.find(cell.boerse).name
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
         return layout {
-            label(cell, mark: mark, missing: [], arrow: false)
-            HStack(spacing: 8) {
-                if mark == .asks {
-                    QuietPill(label: T("online.no"), spoken: T("online.no") + ", " + name) { onResume(cell, true) }
-                        .accessibilityIdentifier("offerResume." + cell.boerse.rawValue)
-                    QuietPill(label: T("show.works.yes"), spoken: T("show.works.yes") + ", " + name) { onOnline(cell.boerse) }
-                        .accessibilityIdentifier("isOnline." + cell.boerse.rawValue)
-                } else {
-                    QuietPill(label: T("show.publish.continue.short"), spoken: T("show.publish.continue", name)) { onResume(cell, false) }
-                        .accessibilityIdentifier("offerResume." + cell.boerse.rawValue)
-                }
+            Button { onResume(cell) } label: { label(cell, mark: mark, missing: [], arrow: false, leads: true) }
+                .accessibilityHint(T("show.publish.continue", name))
+                .accessibilityIdentifier("offerResume." + cell.boerse.rawValue)
+            if mark == .asks {
+                QuietPill(label: T("show.publish.online.short"), spoken: T("ww277.offer.online", name)) { onOnline(cell.boerse) }
+                    .accessibilityIdentifier("isOnline." + cell.boerse.rawValue)
+                    .padding(.bottom, large ? 12 : 0)
             }
-            .padding(.bottom, large ? 12 : 0)
         }
     }
 
@@ -133,11 +124,15 @@ struct OfferRows: View {
         }
     }
 
-    private func label(_ cell: BoardCell, mark: OfferMark, missing: [BoerseField], arrow: Bool) -> some View {
+    /// `leads`: kleiner Pfeil gleich hinter dem Stand, weil rechts eine Pille steht.
+    private func label(_ cell: BoardCell, mark: OfferMark, missing: [BoerseField], arrow: Bool, leads: Bool = false) -> some View {
         let style = SurfaceStyle.current
         let name = Boerse.find(cell.boerse).name
-        // Die Zahl der fehlenden Angaben steht einmal je Teil darüber; VoiceOver sagt hier gleich, welche es sind.
-        let details = mark == .incomplete ? ": " + missing.map { BoerseAssistant.fieldName($0) }.joined(separator: ", ") : ""
+        // Die Zahl für das ganze Teil steht darüber; hier, was genau dieser Börse fehlt. Sehr große Schrift: nur wie viele.
+        let part = mark == .incomplete ? MissingFlow.categoryPart(item) : nil
+        let shown = mark != .incomplete ? mark.text
+            : typeSize.isAccessibilitySize ? MissingNamesLine.count(missing.count) : MissingNamesLine.text(missing, part: part, most: 2)
+        let spoken = mark == .incomplete ? MissingNamesLine.text(missing, part: part, all: true) : mark.text
         return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
                 // Der Name ist ein Wort: Er wächst nur so weit, dass er nicht getrennt wird.
@@ -148,9 +143,10 @@ struct OfferRows: View {
                     if let symbol = mark.symbol {
                         Image(systemName: symbol).font(.footnote.weight(.bold)).foregroundStyle(style.accentText.color)
                     }
-                    Text(mark.text).fontWeight(mark.isTask ? .medium : .regular)
+                    Text(shown).fontWeight(mark.isTask ? .medium : .regular)
                         .foregroundStyle(mark.isTask ? style.accentText.color : style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
+                    if leads { Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(style.secondaryText.color) }
                 }
                 .font(.subheadline)
             }
@@ -165,7 +161,7 @@ struct OfferRows: View {
         .frame(minHeight: 64)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(name + ", " + mark.text + details)
+        .accessibilityLabel(name + ", " + spoken)
     }
 }
 
@@ -209,8 +205,6 @@ struct AnywayButton: View {
 struct PublishRun: Identifiable {
     let id = UUID()
     let cells: [BoardCell]
-    /// Das erste Formular gleich öffnen („Noch nicht“ in einer Zeile).
-    var opensFirst = false
 }
 
 /// Eine Runde „Fehlendes ergänzen“ für die angehakten Inserate.
@@ -266,6 +260,10 @@ private struct MissingPage: View {
     @State private var choice: String?
     @State private var kind: PlatformCategory.Kind?
     @State private var audience: PlatformCategory.Audience?
+    /// „Für alle“ gewählt: bewusst ohne Bereich.
+    @State private var forAll = false
+    /// Nur diese Hälfte der Kategorie ist offen; „Ändern“ fragt wieder beides.
+    @State private var part: MissingFlow.CategoryPart?
     @State private var remember = true
     /// Vorbelegter Betrag; unverändert übernommen gilt er als gewählter Vorschlag.
     @State private var suggestion: Double?
@@ -278,6 +276,7 @@ private struct MissingPage: View {
         let typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         switch question.field {
         case .category:
+            if part == .who, audience == nil, !forAll { return nil }
             return kind.map { MissingAnswer.category($0, audience) }
         case .brand, .size:
             if choice == Self.without { return .without }
@@ -329,6 +328,8 @@ private struct MissingPage: View {
         .onAppear(perform: prefill)
     }
 
+    private var title: String { part?.question ?? BoerseAssistant.fieldName(question.field) }
+
     private var header: some View {
         let style = SurfaceStyle.current
         let names = question.boersen.map { Boerse.find($0).name }.joined(separator: ", ")
@@ -343,7 +344,7 @@ private struct MissingPage: View {
                     .accessibilityLabel(T("common.close"))
                     .accessibilityIdentifier("missingClose")
             }
-            Text(BoerseAssistant.fieldName(question.field)).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
+            Text(title).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 1)
@@ -432,14 +433,61 @@ private struct MissingPage: View {
 
     @ViewBuilder
     private var categoryChoice: some View {
-        group(T("missing.category.kind")) {
-            ForEach(PlatformCategory.Kind.allCases, id: \.self) { option in
-                ChoiceChip(label: PlatformCategory.kindTitle(option), on: kind == option) { kind = option }
+        switch part {
+        case .who:
+            ChipFlow { audienceChips }
+            known(BoerseAssistant.fieldName(.category), kind.map(PlatformCategory.kindTitle))
+        case .kind:
+            ChipFlow { kindChips }
+            known(T("missing.category.who"), audience.map(MissingFlow.audienceName))
+        case nil:
+            group(T("missing.category.kind")) { kindChips }
+            group(T("missing.category.who")) { audienceChips }
+        }
+    }
+
+    private var kindChips: some View {
+        ForEach(PlatformCategory.Kind.allCases, id: \.self) { option in
+            ChoiceChip(label: PlatformCategory.kindTitle(option), on: kind == option) { kind = option }
+        }
+    }
+
+    @ViewBuilder
+    private var audienceChips: some View {
+        ForEach(PlatformCategory.Audience.allCases, id: \.self) { option in
+            ChoiceChip(label: MissingFlow.audienceName(option), on: audience == option) {
+                audience = audience == option ? nil : option
+                forAll = false
             }
         }
-        group(T("missing.category.who")) {
-            ForEach(PlatformCategory.Audience.allCases, id: \.self) { option in
-                ChoiceChip(label: MissingFlow.audienceName(option), on: audience == option) { audience = audience == option ? nil : option }
+        if part == .who {
+            ChoiceChip(label: T("missing.category.all"), on: forAll) {
+                forAll.toggle()
+                audience = nil
+            }
+        }
+    }
+
+    /// Was schon feststeht, als Zeile; „Ändern“ öffnet wieder beide Fragen.
+    @ViewBuilder
+    private func known(_ title: String, _ value: String?) -> some View {
+        if let value {
+            let style = SurfaceStyle.current
+            VStack(spacing: 0) {
+                RowLine()
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                        Text(value).font(.body).foregroundStyle(style.primaryText.color)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
+                    Spacer(minLength: 0)
+                    QuietPill(label: T("result.ownPrice.change"), spoken: T("result.ownPrice.change") + ", " + title) { WWMotion.change { part = nil } }
+                        .accessibilityIdentifier("missingChange")
+                }
+                .padding(.vertical, 12)
+                RowLine()
             }
         }
     }
@@ -506,7 +554,8 @@ private struct MissingPage: View {
 
     /// Vorbelegt wird nur, was die App wirklich schon weiß oder als Vorschlag kennt; übernommen erst mit „Weiter“.
     private func prefill() {
-        Announce.sayAfterTransition(BoerseAssistant.fieldName(question.field))
+        if question.field == .category { part = MissingFlow.categoryPart(item) }
+        Announce.sayAfterTransition(title)
         guard let analysis = item.analysis else { return }
         switch question.field {
         case .category:

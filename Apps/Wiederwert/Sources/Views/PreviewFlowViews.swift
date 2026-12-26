@@ -169,7 +169,7 @@ struct AdReviewView: View {
             : BoerseDrafts.missing(shown, boerse: Boerse.find(id))
         Group {
         if NewSurface.isOn, only, onConfirmed == nil {
-            AdFieldList(boerse: Boerse.find(id), shown: shown, missing: missing, currency: item.analysis?.price.normalized.currency ?? "EUR") { field, value in
+            AdFieldList(boerse: Boerse.find(id), shown: shown, missing: missing, part: MissingFlow.categoryPart(item), currency: item.analysis?.price.normalized.currency ?? "EUR") { field, value in
                 editText = value
                 editAll = false
                 rememberAsDefault = true
@@ -310,7 +310,8 @@ struct AdReviewView: View {
                                         BoersePreferences.save(prefs, for: target)
                                     }
                                     let value = field == .location && rememberAsDefault && !BoerseSetup.cleanZip(editText).isEmpty
-                                        ? BoerseSetup.cleanZip(editText) : AdEdit.value(field, text: editText)
+                                        ? BoerseSetup.cleanZip(editText)
+                                        : BoerseDrafts.shared(AdEdit.value(field, text: editText), field: field, shown: shown)
                                     let changed = BoerseDrafts.overriding(item.draft(on: target), field: field, value: value,
                                                                           proposal: proposal(target))
                                     item.setDraft(changed, on: target, now: .now)
@@ -334,6 +335,8 @@ struct AdFieldList: View {
     let boerse: Boerse
     let shown: [BoerseStep]
     let missing: [BoerseField]
+    /// Kategorie: nur diese Hälfte ist offen.
+    var part: MissingFlow.CategoryPart? = nil
     var currency = "EUR"
     let onEdit: (BoerseField, String) -> Void
 
@@ -341,7 +344,7 @@ struct AdFieldList: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(missing) { field in
-                    row(BoerseAssistant.fieldName(field), value: T("show.field.missing"), open: true) { onEdit(field, "") }
+                    row(BoerseAssistant.fieldName(field), value: field == .category ? part?.question ?? T("show.field.missing") : T("show.field.missing"), open: true) { onEdit(field, "") }
                         .accessibilityIdentifier("adField." + field.rawValue)
                     RowLine()
                 }

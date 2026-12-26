@@ -62,6 +62,11 @@ enum SoldElsewhere {
         return all.filter { used.contains($0) }
     }
 
+    /// „Verkauft auf“ zur Wahl: erst die Börsen dieses Teils und des Profils und die gewählte, mit „Andere“ alle.
+    static func near(_ offered: [Boerse.ID], soldOn: Boerse.ID, all showsAll: Bool) -> [Boerse.ID] {
+        all.filter { showsAll || $0 == soldOn || offered.contains($0) }
+    }
+
     /// WW-0075: Börsen, bei denen das Teil im Einstell-Assistenten als „eingestellt“ abgehakt ist.
     static func listedPlatforms(of item: ClosetItem) -> [Boerse.ID] {
         let listed = Set(item.listedBoersen.map(\.rawValue))

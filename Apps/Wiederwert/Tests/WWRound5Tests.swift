@@ -306,7 +306,7 @@ final class WWRound5Tests: XCTestCase {
         XCTAssertEqual(line(.prepared, missing: 1), T("show.offer.notready"), "die Zahl steht einmal je Teil, nicht in jeder Zeile")
         XCTAssertEqual(line(nil, missing: 3), T("show.offer.notready"))
         XCTAssertEqual(line(.prepared, selected: false, missing: 3), T("show.offer.skipped"))
-        XCTAssertEqual(line(.handedOver, maybe: true), T("show.ask.online"), "Etikami weiß es nicht, also fragt es")
+        XCTAssertEqual(line(.handedOver, maybe: true), T(Video12Offer.stateKey(.handedOver)), "nur, was Etikami weiß; „Ist online“ sagt der Nutzer")
         XCTAssertEqual(line(.handedOver), T("show.publish.unsent"))
         XCTAssertEqual(line(.listed), T(Video12Offer.stateKey(.listed)))
         XCTAssertEqual(line(.prepared, maybe: true), T("show.offer.notonline"))

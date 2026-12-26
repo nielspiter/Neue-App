@@ -47,8 +47,14 @@ struct WareLine: Equatable {
     let open: Bool
 
     /// `begun`: Die Zeile steht in der Gruppe „Begonnen“; dort genügt die Börse.
+    @MainActor
     static func make(_ content: StackRowContent, item: ClosetItem, begun: Bool = false) -> WareLine {
         if item.stage.isSold { return WareLine(text: soldText(item), open: false) }
+        // Dieselbe Zahl wie am Teil, in den Inseraten und beim Ergänzen.
+        if content.isOpen {
+            let left = MissingCount.of(item)
+            if left > 0 { return WareLine(text: MissingNamesLine.count(left), open: true) }
+        }
         if content.isOpen, let analysis = item.analysis,
            case .size? = MissingField.of(analysis, facts: item.confirmedFacts, dimensions: nil) {
             return WareLine(text: T("show.line.size"), open: true)

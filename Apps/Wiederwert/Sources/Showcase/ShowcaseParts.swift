@@ -126,6 +126,8 @@ struct ButtonText: View {
 /// Höhe des großen Fotos bei Bedienungshilfen-Schrift: höchstens 190 pt, damit darunter Name und Auswahl ohne Scrollen stehen.
 enum LargePhoto {
     static let limit: CGFloat = 190
+    /// Über einer Liste, die ohne Rollen beginnen soll.
+    @MainActor static var list: CGFloat { PhoneSize.isShort ? 80 : 120 }
     static func height(in available: CGFloat) -> CGFloat { min(limit, max(120, available * 0.3)) }
 }
 
@@ -277,12 +279,20 @@ struct ChoiceChip: View {
     var on = false
     /// Füllt die Breite der Spalte (Größen in drei Spalten).
     var wide = false
+    /// Gewählt mit Haken, wo mehrere gelten können.
+    var check = false
     let action: () -> Void
+
+    private var words: Text {
+        guard check, on else { return Text(label) }
+        let mark = Text(Image(systemName: "checkmark")).font(.footnote.weight(.bold)).foregroundColor(SurfaceStyle.current.accentText.color)
+        return mark + Text(verbatim: " " + label)
+    }
 
     var body: some View {
         let style = SurfaceStyle.current
         Button(action: { Haptics.tick(); action() }) {
-            Text(label)
+            words
                 .font(.subheadline.weight(on ? .semibold : .medium))
                 .foregroundStyle(style.primaryText.color)
                 .lineLimit(wide ? 1 : nil)

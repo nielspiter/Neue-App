@@ -225,6 +225,12 @@ enum TaskShots {
                 PriceStep.apply(PriceDecision(askingPrice: TaskScene.ownPrice, origin: .own), to: item)
             }
             Video12Offer.create(on: item, boersen: stock == nil ? [.kleinanzeigen, .vinted] : [.kleinanzeigen, .vinted, .ebay], now: .now)
+            // `-shotConflict YES`: Bei Kleinanzeigen hat der Nutzer die Preiszeile selbst umgeschrieben.
+            if UserDefaults.standard.bool(forKey: "shotConflict") {
+                var own = BoerseDraft()
+                own.overrides[BoerseField.description.rawValue] = "Warmer Pullover, kaum getragen.\nPreis 25 € inkl. Versand"
+                item.setDraft(own, on: .kleinanzeigen, now: .now)
+            }
             // Zweites Inserat der Reihe: Das erste ist schon online (Haken nur bei wirklich Eingestelltem).
             if UserDefaults.standard.integer(forKey: "shotPosition") > 0 { item.recordListed(.kleinanzeigen, listed: true, now: .now) }
             // `-shotHanded YES`: Fenster von Vinted mit „Noch nicht“ geschlossen.
@@ -284,14 +290,23 @@ enum TaskShots {
         PriceEstimate(low: (value * 0.75).rounded(), typical: value, high: (value * 1.3).rounded())
     }
 
+    /// Neue Oberfläche: Jedes Beispielteil heißt auf allen Belegbildern gleich.
+    private static func nameSamples(context: ModelContext) {
+        guard UserDefaults.standard.bool(forKey: "seedDemo"), NewSurface.isOn else { return }
+        let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
+        // Reihenfolge des Beispielbestands: Pullover, Schuhe, Sneaker, Stiefel, Sakko.
+        guard all.count == 5 else { return }
+        for (item, name) in zip(all, ["Aran-Pullover", "Schnürschuhe", "Schwarze Sneaker", "Kroko-Stiefel", "Nadelstreifen-Sakko"]) {
+            StackItemEdit.applyTitle(name, to: item)
+        }
+        try? context.save()
+    }
+
     private static func fillStockIfRequested(context: ModelContext) {
         guard let stock else { return }
         UserDefaults.standard.set(true, forKey: taskShotDirtyKey)
         let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
-        // Reihenfolge des Beispielbestands: Pullover, Schuhe, Sneaker, Stiefel, Sakko.
         guard all.count == 5 else { return }
-        let names = ["Aran-Pullover", "Schnürschuhe", "Schwarze Sneaker", "Kroko-Stiefel", "Nadelstreifen-Sakko"]
-        for (item, name) in zip(all, names) { StackItemEdit.applyTitle(name, to: item) }
         func price(_ item: ClosetItem, _ value: Double) { PriceStep.apply(PriceDecision(askingPrice: value, origin: .own, kind: .negotiable), to: item) }
         func sized(_ item: ClosetItem, _ size: String) {
             if let analysis = item.analysis { item.analysisData = try? JSONEncoder().encode(PriceStep.withSize(analysis, size: size)) }
@@ -405,6 +420,7 @@ enum TaskShots {
     static func apply(context: ModelContext) {
         guard !didApply else { return }
         didApply = true
+        nameSamples(context: context)
         fillStockIfRequested(context: context)
         createOffersIfRequested(context: context)
         spreadSalesIfRequested(context: context)
@@ -417,6 +433,10 @@ enum TaskShots {
             listed.soldPrice = TaskScene.soldPrice
             listed.soldAt = .now
             listed.stage = .sold
+        }
+        // Neue Oberfläche: im Blatt „Für wie viel …“ bei zwei Börsen online, verkauft auf der einen, die andere bleibt zu löschen.
+        if scene.showsSoldSheet, NewSurface.isOn, let listed {
+            for id in [Boerse.ID.kleinanzeigen, .vinted] { listed.listedBoersenRaw = BoerseListed.setting(listed.listedBoersenRaw, id, listed: true) }
         }
         if scene.addsSharedItem, let scanned = demoAnalysis() {
             let demo: ResaleAnalysis = PriceStep.withSize(scanned, size: TaskScene.typedSize)

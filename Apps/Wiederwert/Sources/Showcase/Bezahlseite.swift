@@ -186,7 +186,8 @@ struct Bezahlseite: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
         } rest: {
-            EmptyView()
+            // Sehr große Schrift: Fest unten bleibt nur der Knopf, das Kleingedruckte rollt mit.
+            if large { smallPrint(plan).padding(.horizontal, 20).padding(.bottom, 16) }
         }
         .pageGround()
         .safeAreaInset(edge: .top, spacing: 0) { bar }
@@ -353,22 +354,31 @@ struct Bezahlseite: View {
                 .buttonStyle(SurfacePrimaryButtonStyle())
                 .disabled(plan == nil || buying)
                 .accessibilityIdentifier("buyPlan")
-                if let plan {
-                    Text(plan.terms(today: CoreClock.now))
-                        .font(.footnote).foregroundStyle(style.secondaryText.color)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 10)
-                }
-                HStack(spacing: 28) {
-                    link(T("pay.terms"), core.config.legal.terms)
-                    link(T("pay.privacy"), core.config.legal.privacy)
-                }
-                // Die Tippfläche reicht unter die Schrift; dort ist nur der Balken des iPhones.
-                .padding(.bottom, PhoneSize.hasHomeBar ? -13 : -12)
+                // Die Tippfläche der Links reicht unter die Schrift; dort ist nur der Balken des iPhones.
+                if !large { smallPrint(plan).padding(.bottom, PhoneSize.hasHomeBar ? -13 : -12) }
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    /// Erste Abbuchung, Verlängerung, Kündigung und die Links.
+    private func smallPrint(_ plan: PayPlan?) -> some View {
+        let side: HorizontalAlignment = large ? .leading : .center
+        return VStack(alignment: side, spacing: 0) {
+            if let plan {
+                Text(plan.terms(today: CoreClock.now))
+                    .font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                    .multilineTextAlignment(large ? .leading : .center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 10)
+            }
+            let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 28))
+            layout {
+                link(T("pay.terms"), core.config.legal.terms)
+                link(T("pay.privacy"), core.config.legal.privacy)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private func link(_ title: String, _ url: URL) -> some View {

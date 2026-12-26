@@ -1752,7 +1752,6 @@
 "pay.cta.plain" = "Começar agora";
 "core.settings.cancel.helpFree" = "De momento não tem nenhuma subscrição, por isso nada lhe é cobrado. As subscrições são sempre contratadas e canceladas diretamente na Apple: Definições do iPhone, o seu nome, Subscrições.";
 "show.free.left" = "grátis: %d";
-"show.ask.soon" = "já a seguir";
 "show.ask.enter" = "Indicar agora";
 "show.ask.why.one" = "%@ pede isto.";
 "show.ask.why.many" = "%@ pedem isto.";
@@ -1762,3 +1761,11 @@
 "show.missing.names" = "Falta: %@";
 "show.row.facts.all" = "Todos os dados";
 "show.market.prefs" = "Predefinições";
+"missing.category.who.name" = "Para quem";
+"missing.category.all" = "Para todos";
+"show.facts.check" = "por verificar";
+"show.price.conflict" = "O texto diz %1$@ e o campo do preço %2$@.";
+"sold.soldOn.more" = "Outra";
+"sold.stillOnline.ask" = "Onde ainda está online?";
+"sold.stillOnline.tap" = "Toca e a Etikami lembra-te de apagar.";
+"bargain.scale.compare" = "Comparação %@";

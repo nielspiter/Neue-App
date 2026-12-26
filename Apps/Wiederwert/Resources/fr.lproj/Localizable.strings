@@ -1752,7 +1752,6 @@
 "pay.cta.plain" = "Commencer";
 "core.settings.cancel.helpFree" = "Vous n'avez actuellement aucun abonnement, rien ne vous sera prélevé. Les abonnements se souscrivent et se résilient toujours directement auprès d'Apple : Réglages de l'iPhone, votre nom, Abonnements.";
 "show.free.left" = "gratuits : %d";
-"show.ask.soon" = "juste après";
 "show.ask.enter" = "Indiquer maintenant";
 "show.ask.why.one" = "%@ le demande.";
 "show.ask.why.many" = "%@ le demandent.";
@@ -1762,3 +1761,11 @@
 "show.missing.names" = "Il manque encore : %@";
 "show.row.facts.all" = "Toutes les informations";
 "show.market.prefs" = "Réglages par défaut";
+"missing.category.who.name" = "Pour qui";
+"missing.category.all" = "Pour tous";
+"show.facts.check" = "à vérifier";
+"show.price.conflict" = "Le texte indique %1$@, le champ prix %2$@.";
+"sold.soldOn.more" = "Autre";
+"sold.stillOnline.ask" = "Où est-il encore en ligne ?";
+"sold.stillOnline.tap" = "Touche pour qu’Etikami te rappelle de supprimer l’annonce.";
+"bargain.scale.compare" = "Comparaison %@";

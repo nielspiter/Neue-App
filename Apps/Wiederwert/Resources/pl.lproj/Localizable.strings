@@ -1752,7 +1752,6 @@
 "pay.cta.plain" = "Zaczynam";
 "core.settings.cancel.helpFree" = "Nie masz teraz subskrypcji, więc nic nie zostanie pobrane. Subskrypcje zawierasz i anulujesz zawsze bezpośrednio w Apple: Ustawienia iPhone'a, Twoje imię i nazwisko, Subskrypcje.";
 "show.free.left" = "darmowe: %d";
-"show.ask.soon" = "za chwilę";
 "show.ask.enter" = "Podaj teraz";
 "show.ask.why.one" = "Wymagane przez: %@.";
 "show.ask.why.many" = "Wymagane przez: %@.";
@@ -1762,3 +1761,11 @@
 "show.missing.names" = "Brakuje: %@";
 "show.row.facts.all" = "Wszystkie dane";
 "show.market.prefs" = "Ustawienia domyślne";
+"missing.category.who.name" = "Dla kogo";
+"missing.category.all" = "Dla wszystkich";
+"show.facts.check" = "do sprawdzenia";
+"show.price.conflict" = "W tekście jest %1$@, a w polu ceny %2$@.";
+"sold.soldOn.more" = "Inna";
+"sold.stillOnline.ask" = "Gdzie jest jeszcze w sieci?";
+"sold.stillOnline.tap" = "Dotknij, a Etikami przypomni o usunięciu.";
+"bargain.scale.compare" = "Porównanie %@";

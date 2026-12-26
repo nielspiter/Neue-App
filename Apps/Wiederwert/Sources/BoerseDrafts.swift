@@ -84,8 +84,9 @@ enum BoerseDrafts {
         var trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         var suggested = proposal.first { $0.field == field }?.value
         if field == .description {
-            // Zu sehen war die Zeile mit dem Preis dieser Börse; wer auf den Vorschlag zurückgeht, bringt die gemeinsame mit.
-            trimmed = PriceLine.masked(PriceLine.masked(trimmed, shown: applying(proposal, draft: draft)), shown: proposal)
+            // Die Zeile kann den Preis dieser Börse nennen, den gemeinsamen oder den einer anderen Börse (Text für alle übernommen).
+            let own = draft?.overrides[BoerseField.price.rawValue].flatMap { Selling.parsePrice($0) }
+            trimmed = PriceLine.masked(trimmed, prices: [own, PriceLine.amount(proposal)])
             suggested = suggested.map { PriceLine.masked($0, shown: proposal) }
         }
         if trimmed.isEmpty || trimmed == suggested {
@@ -94,6 +95,12 @@ enum BoerseDrafts {
             result.overrides[field.rawValue] = trimmed
         }
         return result
+    }
+
+    /// Eine Änderung für alle Börsen übernehmen: Aus einer Beschreibung kommt nicht der Preis der Börse mit, bei der sie getippt wurde (Q1).
+    /// `shown`: was dort gerade zu sehen war.
+    static func shared(_ value: String, field: BoerseField, shown: [BoerseStep]) -> String {
+        field == .description ? PriceLine.masked(value, shown: shown) : value
     }
 
     /// Als geprüft vermerken (mit den gerade gezeigten Werten).

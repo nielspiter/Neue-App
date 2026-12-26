@@ -130,6 +130,7 @@ privat-w01h-start-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -s
 privat-w01i-start-30-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 30 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-w01k-start-englisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -AppleLanguages (en) -AppleLocale en_US
 privat-w01l-start-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w01m-start-moebel-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Seite eines Teils aus der Startseite
 privat-w02-teil -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES
 privat-w02a-teil-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotStackItem YES
@@ -149,6 +150,7 @@ privat-w02o-teil-naechste-frage -shotStage 2 -seedDemo YES -newSurface YES -star
 privat-w02p-teil-boersen-offen -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotMarkets YES
 privat-w02q-teil-naechste-frage-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-w02r-teil-unten -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotDraftEnd YES
+privat-w02s-teil-moebel-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotStackItem YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Entwurf nach dem Foto
 privat-w03-entwurf-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-w03a-entwurf-ergebnis-angaben -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo facts
@@ -181,6 +183,9 @@ privat-w05p-warnung -shotStage 2 -seedDemo YES -newSurface YES -startTab home -s
 privat-w05q-tafel-teile -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotBoard pick
 privat-w05r-tafel-boersen -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotBoard markets
 privat-w05s-tafel-boersen-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotBoard markets -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w05t-preis-weicht-ab -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers publish -shotConflict YES
+privat-w05u-veroeffentlichen-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotOffers publish
+privat-w05v-fehlendes-ganze-kategorie -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock geraet -shotOffers missing
 privat-w06-fenster -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers window
 privat-w06a-fenster-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers window -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-w06b-uebergeben -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 30 -shotFilter ready
@@ -251,6 +256,8 @@ privat-w09r-dunkel-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -showP
 privat-w09s-dunkel-einnahmen-monate -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings -wiederwert.archive.earningsTab YES -shotSales YES -shotScrollTo months
 privat-w09t-dunkel-teil-begonnen -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers create -shotAsk YES -shotStackItem YES
 privat-w09u-dunkel-tafel-boersen -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotBoard markets
+privat-w09v-dunkel-start-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel
+privat-w09w-dunkel-teil-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotStackItem YES
 light
 # WW-0058: Store-Bilder der neuen Oberfläche vorbereiten (privat, nie nach docs/screenshots; Reihenfolge und Überschriften: STORE.md, Abschnitt „Store-Bilder für die neue Oberfläche“, Bild 1 bis 6).
 # Gleiche Schalter wie privat-w01 bis w06 (alle im Code vorhanden). Bild 7 (Einnahmen) ist schon privat-w16a-einnahmen. Eine Ansteuerung für Bild 7 mit Sparziel gibt es nicht, nichts gebaut.
@@ -294,6 +301,9 @@ privat-w12l-klein-fehlerseite -shotStage 2 -seedDemo YES -newSurface YES -shotSc
 privat-w12m-klein-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -showPaywall YES
 privat-w12n-klein-inserate-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers list -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-w12o-klein-teil-begonnen -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers create -shotAsk YES -shotStackItem YES
+privat-w12p-klein-start-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel
+privat-w12q-klein-teil-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotStackItem YES
+privat-w12r-klein-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet
 privat-w13-320-start -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotWidth 320
 privat-w13a-320-start-30 -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 30 -shotFilter ready -shotWidth 320
 privat-w13b-320-start-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotWidth 320 -AppleLanguages (pl) -AppleLocale pl_PL

@@ -576,7 +576,7 @@ struct ShowcaseVerdict: View {
     }
 }
 
-/// Skala wie auf der Preisseite: Band um den Vergleich, Marke beim verlangten Preis.
+/// Skala wie auf der Preisseite: Band um den Vergleich, Marken beim Vergleichspreis und beim verlangten Preis, dazwischen der Abstand.
 struct VerdictScale: View {
     let asking: Double
     let comparison: Double
@@ -585,7 +585,7 @@ struct VerdictScale: View {
     var body: some View {
         if let scale = ShowcaseVerdict.scale(asking: asking, comparison: comparison) {
             VStack(spacing: 4) {
-                PriceRuler(value: .constant(asking), scale: scale, currency: currency, fixed: true)
+                PriceRuler(value: .constant(asking), scale: scale, currency: currency, fixed: true, reference: comparison)
                 HStack {
                     Text(T("bargain.scale.low"))
                     Spacer(minLength: 12)

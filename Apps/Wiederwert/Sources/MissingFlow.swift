@@ -76,6 +76,50 @@ enum MissingAnswer: Equatable {
 }
 
 enum MissingFlow {
+    /// Die eine Zählung für Start, Teil, Inserate und „Fehlendes ergänzen“: was den angehakten Inseraten fehlt; gibt es noch keine, was ihnen
+    /// nach dem Anlegen fehlen würde (Börsen wie zuletzt gewählt).
+    static func open(_ item: ClosetItem, deselected: Set<BoardCell> = [], showPrice: Bool, defaults: UserDefaults = .standard) -> [MissingQuestion] {
+        if startsFresh(item) { return before(item, boersen: firstMarkets(item, defaults: defaults), showPrice: showPrice) }
+        return questions(Video12Offer.openCells(item, deselected: deselected), items: [item], showPrice: showPrice)
+    }
+
+    /// Noch kein Inserat und noch nirgends online: Die Börsen sind mit der letzten Wahl vorbelegt.
+    static func startsFresh(_ item: ClosetItem) -> Bool { item.stage < .listed && Video12Offer.cells(items: [item]).isEmpty }
+
+    static func firstMarkets(_ item: ClosetItem, defaults: UserDefaults = .standard) -> [Boerse.ID] {
+        let chosen = BoerseSetup.load(defaults: defaults).chosen
+        return Video12Offer.checked(chosen: chosen, stored: defaults.string(forKey: Video12Offer.checkedKey)).filter { !item.isAlreadyOn($0) }
+    }
+
+    /// Was in neuen Inseraten dieses Teils fehlen würde; der vorgeschlagene Preis gilt mit dem Anlegen.
+    static func before(_ item: ClosetItem, boersen: [Boerse.ID], showPrice: Bool) -> [MissingQuestion] {
+        guard let analysis = item.analysis else { return [] }
+        let suggested = Video12Offer.suggestedPrice(of: item, showPrice: showPrice).map { PriceDecision(askingPrice: $0, origin: .chosen, kind: item.priceKind) }
+        return questionsBefore(analysis, confirmed: item.confirmedFacts, shipping: item.shippingSelection,
+                               decision: suggested ?? PriceDecision(askingPrice: item.askingPrice, origin: item.origin, kind: item.priceKind),
+                               boersen: boersen, showPrice: showPrice)
+    }
+
+    /// Von der Kategorie ist nur noch eine Hälfte offen: für wen, oder was es ist. Nur danach wird gefragt.
+    enum CategoryPart: Equatable {
+        case who, kind
+
+        var question: String { T(self == .who ? "missing.category.who" : "missing.category.kind") }
+        /// In einer Aufzählung („Für wen, Marke, Größe“).
+        var name: String { self == .who ? T("missing.category.who.name") : BoerseAssistant.fieldName(.category) }
+    }
+
+    static func categoryPart(_ analysis: ResaleAnalysis?, confirmed: Set<String>) -> CategoryPart? {
+        guard let analysis else { return nil }
+        switch (PlatformCategory.kind(analysis, confirmed: confirmed), PlatformCategory.audience(analysis, confirmed: confirmed)) {
+        case (.some, nil): return .who
+        case (nil, .some): return .kind
+        default: return nil
+        }
+    }
+
+    static func categoryPart(_ item: ClosetItem) -> CategoryPart? { categoryPart(item.analysis, confirmed: item.confirmedFacts) }
+
     /// Alle offenen Fragen: Teil für Teil, je Angabe eine. Nach jeder Antwort neu gerechnet; `asked` sind die in dieser Runde schon
     /// gestellten, damit keine zweimal kommt (auch keine übersprungene).
     static func questions(_ cells: [BoardCell], items: [ClosetItem], showPrice: Bool, asked: Set<String> = []) -> [MissingQuestion] {
@@ -214,5 +258,38 @@ enum AdEdit {
     static func value(_ field: BoerseField, text: String, locale: Locale = .current) -> String {
         guard field == .price, let price = Selling.parsePrice(text, locale: locale) else { return text }
         return BoerseAssistant.priceCopyText(price)
+    }
+}
+
+/// Zahl der fehlenden Angaben für die Startseite, gemerkt, bis sich am Teil oder an den Einstellungen dazu etwas ändert: Beim Rollen durch
+/// viele Teile wird nichts doppelt gerechnet.
+@MainActor
+enum MissingCount {
+    private static var known: [UUID: (key: Int, count: Int)] = [:]
+
+    static func of(_ item: ClosetItem, defaults: UserDefaults = .standard) -> Int {
+        let showPrice = defaults.object(forKey: Selling.showPriceKey) as? Bool ?? true
+        let key = Self.key(item, showPrice: showPrice, defaults: defaults)
+        if let entry = known[item.id], entry.key == key { return entry.count }
+        let count = MissingFlow.open(item, showPrice: showPrice, defaults: defaults).count
+        known[item.id] = (key, count)
+        return count
+    }
+
+    /// Alles, wovon die Zahl abhängt.
+    private static func key(_ item: ClosetItem, showPrice: Bool, defaults: UserDefaults) -> Int {
+        var hasher = Hasher()
+        hasher.combine(ItemFingerprint(item, showPrice: showPrice))
+        hasher.combine(item.listingsData)
+        hasher.combine(item.listedBoersenRaw)
+        hasher.combine(item.priceKindRaw)
+        hasher.combine(item.parcelSize)
+        hasher.combine(item.shippingIncluded)
+        for name in [BoerseSetup.chosenKey, BoerseSetup.zipKey, BoerseSetup.negotiableKey, Selling.shippingKey, Video12Offer.checkedKey] {
+            hasher.combine(defaults.string(forKey: name))
+        }
+        hasher.combine(defaults.bool(forKey: BoerseSetup.doneKey))
+        for name in [BoersePreferences.key, BoersePreferences.ownKey] { hasher.combine(defaults.data(forKey: name)) }
+        return hasher.finalize()
     }
 }

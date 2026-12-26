@@ -44,6 +44,13 @@ struct DraftRow {
     let title: String
     let value: String
     let open: Bool
+
+    /// Der Weg zu allen Angaben. Hat der Nutzer sie noch nicht bestätigt, steht das da, auch neben offenen Fragen (Q3); ist das Teil schon
+    /// online, bleibt es beim Weg.
+    static func facts(told: Bool, confirmed: Bool, published: Bool) -> DraftRow {
+        let value = confirmed ? (told ? "" : T("facts.complete")) : published ? "" : T("show.facts.check")
+        return DraftRow(route: .facts, title: T(told ? "show.row.facts.all" : "show.row.facts"), value: value, open: !confirmed && !published)
+    }
 }
 
 /// Die Angabe in der Ecke: Betrag, was für einer es ist und ob ein Tipp ihn ändert.
@@ -168,7 +175,7 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
         FoldPage(range: photoRange, ownHeight: large) {
             PhotoCorner(data: photo, label: price?.amount, kind: .draft, height: large ? 150 : nil, shape: shape,
                         note: price?.note, editable: price?.editable ?? false, sold: price?.sold ?? false, quiet: price?.empty ?? false,
-                        whole: portrait, onPhoto: photos.isEmpty ? nil : { enlarged = true }, onLabel: { route = .price },
+                        onPhoto: photos.isEmpty ? nil : { enlarged = true }, onLabel: { route = .price },
                         spokenLabel: price?.spoken, onWeakness: { found in
                             weakness = found
                             portrait = PhotoCorner.isPortrait(photo, shape: shape) ?? false
@@ -221,7 +228,7 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
     private func row(_ entry: Entry) -> some View {
         switch entry {
         case .open(let ask):
-            Button { onAsk(ask.field) } label: { ShowcaseRow(title: ask.title, value: ask.value.isEmpty ? T("show.ask.soon") : ask.value) }
+            Button { onAsk(ask.field) } label: { ShowcaseRow(title: ask.title, value: ask.row, open: true) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("ask." + ask.field.rawValue)
         case .works(let value):
@@ -258,14 +265,12 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
     }
 
     private var floating: some View {
-        let onGround = portrait && !large
-        return HStack {
+        HStack {
             Button(action: onClose) { RoundIcon(systemImage: closes ? "xmark" : "chevron.left") }
                 .accessibilityLabel(T(closes ? "common.close" : "show.back"))
             Spacer()
-            SwiftUI.Menu { menu() } label: { RoundIcon(systemImage: "ellipsis", onPage: onGround) }
+            SwiftUI.Menu { menu() } label: { RoundIcon(systemImage: "ellipsis") }
                 .accessibilityLabel(T("result.more"))
-                .padding(.trailing, onGround ? -4 : 0)
         }
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -303,8 +308,8 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
             }
         case nil:
             if let ask = focusAsk {
-                question(ask.title, why: DraftAsk.why(ask.boersen)) {
-                    AnswerButton(text: ask.value.isEmpty ? T("show.ask.enter") : ask.value) { onAsk(ask.field) }
+                question(ask.part?.question ?? ask.title, why: DraftAsk.why(ask.boersen)) {
+                    AnswerButton(text: ask.value.isEmpty || ask.part != nil ? T("show.ask.enter") : ask.value) { onAsk(ask.field) }
                         .accessibilityIdentifier("ask." + ask.field.rawValue)
                 }
             }
@@ -354,11 +359,22 @@ struct DraftAsk: Equatable {
     let field: BoerseField
     let value: String
     let boersen: [Boerse.ID]
+    /// Kategorie: nur noch diese Hälfte ist offen.
+    var part: MissingFlow.CategoryPart? = nil
 
     var title: String { BoerseAssistant.fieldName(field) }
 
+    /// Wert in der Liste: die offene Hälfte, der Vorschlag mit diesem Wort oder „fehlt“, wie in den Angaben je Börse.
+    var row: String {
+        if let part { return part.question }
+        return value.isEmpty ? T("show.field.missing") : value + ", " + T("result.tag.suggested")
+    }
+
     static func list(_ questions: [MissingQuestion], analysis: ResaleAnalysis, confirmed: Set<String>) -> [DraftAsk] {
-        questions.map { DraftAsk(field: $0.field, value: known($0.field, analysis: analysis, confirmed: confirmed), boersen: $0.boersen) }
+        questions.map { question in
+            DraftAsk(field: question.field, value: known(question.field, analysis: analysis, confirmed: confirmed), boersen: question.boersen,
+                     part: question.field == .category ? MissingFlow.categoryPart(analysis, confirmed: confirmed) : nil)
+        }
     }
 
     /// Derselbe Vorschlag, mit dem die Frage nachher vorbelegt ist (`MissingPage.prefill`).
@@ -564,26 +580,30 @@ struct MarketChips: View {
     }
 }
 
-/// „Fehlt noch: Kategorie, Marke, Größe + 3“ in der Farbe offener Aufgaben, einmal je Teil; VoiceOver nennt alle.
+/// „Noch 6 Angaben“, einmal je Teil und überall dieselbe Zahl; welche, steht bei den Fragen und in der Zeile jeder Börse. VoiceOver nennt alle.
 struct MissingNamesLine: View {
     let fields: [BoerseField]
-    @Environment(\.dynamicTypeSize) private var typeSize
+    var part: MissingFlow.CategoryPart? = nil
+    /// Über einer Frage in der Farbe offener Aufgaben bleibt die Zahl grau.
+    var quiet = false
 
-    /// „Noch 6 Angaben“ über den Fragen, die eine nach der anderen kommen.
+    /// „Noch 6 Angaben“ auch auf der Startseite und über den Fragen, die eine nach der anderen kommen.
     static func count(_ count: Int) -> String { count == 1 ? T("missing.left.one") : T("missing.left.many", count) }
 
-    static func text(_ fields: [BoerseField], all: Bool = false, most: Int = 3) -> String {
-        let names = fields.map { BoerseAssistant.fieldName($0) }
+    /// „Fehlt noch: Für wen, Marke, Größe + 3“.
+    static func text(_ fields: [BoerseField], part: MissingFlow.CategoryPart? = nil, all: Bool = false, most: Int = 3) -> String {
+        let names = fields.map { field in field == .category ? part?.name ?? BoerseAssistant.fieldName(field) : BoerseAssistant.fieldName(field) }
         let shown = all ? names : Array(names.prefix(most))
         return T("show.missing.names", shown.joined(separator: ", ") + (names.count > shown.count ? " + \(names.count - shown.count)" : ""))
     }
 
     var body: some View {
         if !fields.isEmpty {
-            // Sehr große Schrift: ein Name und die Zahl der übrigen, sonst schiebt die Zeile alles aus dem Bild.
-            Text(Self.text(fields, most: typeSize.isAccessibilitySize ? 1 : 3)).font(.subheadline.weight(.medium)).foregroundStyle(SurfaceStyle.current.accentText.color)
+            Text(Self.count(fields.count)).font(quiet ? .subheadline : .subheadline.weight(.medium))
+                .foregroundStyle(quiet ? SurfaceStyle.current.secondaryText.color : SurfaceStyle.current.accentText.color)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel(Self.text(fields, all: true))
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                .accessibilityLabel(Self.count(fields.count) + ". " + Self.text(fields, part: part, all: true))
                 .accessibilityIdentifier("missingNames")
         }
     }

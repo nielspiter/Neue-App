@@ -704,10 +704,9 @@ struct ItemResultView: View {
     private var showcaseDraft: some View {
         let cells = savedItem.map { Video12Offer.cells(items: [$0]) } ?? []
         let asks = cells.isEmpty ? DraftAsk.list(createQuestions, analysis: current, confirmed: confirmed) : []
-        // Was fehlt, steht genau einmal da: als Frage und Liste oder unter dem Namen.
-        let told = !asks.isEmpty || !openMissing.isEmpty
-        var rows = [DraftRow(route: .facts, title: T(told ? "show.row.facts.all" : "show.row.facts"),
-                             value: told ? "" : T(requiredConfirmed ? "facts.complete" : "check.proofs.open"), open: !told && !requiredConfirmed)]
+        // Dieselbe Zählung wie auf Start und in den Inseraten: vor dem Anlegen die Fragen, danach, was den Inseraten fehlt.
+        let left = cells.isEmpty ? createQuestions.map(\.field) : openMissing
+        var rows = [DraftRow.facts(told: !asks.isEmpty || !openMissing.isEmpty, confirmed: requiredConfirmed, published: false)]
         if !asks.contains(where: { $0.field == .shipping || $0.field == .parcelSize }) {
             rows.append(DraftRow(route: .shipping, title: T("boerse.field.shipping"), value: shipping.size == .unset ? "" : shipping.size.title, open: false))
         }
@@ -740,7 +739,7 @@ struct ItemResultView: View {
             },
             onWorks: { confirmed = ItemFunction.set($0, in: confirmed) }, route: $route,
             menu: { showcaseMenu },
-            head: { MissingNamesLine(fields: openMissing) },
+            head: { MissingNamesLine(fields: left, part: MissingFlow.categoryPart(current, confirmed: confirmed), quiet: cells.isEmpty) },
             markets: { showcaseMarkets(cells) },
             notes: { showcaseNotes(cells) },
             destination: { showcaseSubpage($0) },
@@ -753,7 +752,7 @@ struct ItemResultView: View {
             showcaseExtras = await Task.detached { more.compactMap { $0.jpegData(compressionQuality: 0.85) } }.value
         }
         .sheet(item: $publishing) { run in
-            if let savedItem { OfferPublishSheet(queue: run.cells, items: [savedItem], opensFirst: run.opensFirst) }
+            if let savedItem { OfferPublishSheet(queue: run.cells, items: [savedItem]) }
         }
         .sheet(item: $completing, onDismiss: adoptSavedItem) { run in
             if let savedItem { MissingSheet(items: [savedItem], run: run) }
@@ -778,7 +777,7 @@ struct ItemResultView: View {
         } else if let savedItem {
             OfferRows(item: savedItem, showPrice: showPrice, deselected: $deselected, lastLine: true,
                       onOnline: { markListed(savedItem, on: $0, context: context) }, onNotOnline: { markNotOnline(savedItem, on: $0, context: context) },
-                      onResume: { resume(savedItem, $0, opens: $1) })
+                      onResume: { publishing = PublishRun(cells: [$0]) })
                 .padding(.top, 11)
             if offerAction != .complete { alsoMarkets.padding(.top, 16).padding(.bottom, 12) }
         }
@@ -791,15 +790,6 @@ struct ItemResultView: View {
                 if also.contains(id) { also.remove(id) } else { also.insert(id) }
             }
         }
-    }
-
-    /// „Noch nicht“ öffnet das Formular gleich und ohne Warnung (der Nutzer war gerade dort).
-    private func resume(_ item: ClosetItem, _ cell: BoardCell, opens: Bool) {
-        if opens {
-            Video12Offer.notYet(item, on: cell.boerse)
-            try? context.save()
-        }
-        publishing = PublishRun(cells: [cell], opensFirst: opens)
     }
 
     private var checkedMarkets: [Boerse.ID] {
@@ -865,7 +855,7 @@ struct ItemResultView: View {
     }
 
     /// Angehakte, noch offene Inserate und was der Hauptknopf mit ihnen tut.
-    private var openOffers: [BoardCell] { savedItem.map { OfferRows.chosen($0, deselected: deselected) } ?? [] }
+    private var openOffers: [BoardCell] { savedItem.map { Video12Offer.openCells($0, deselected: deselected) } ?? [] }
     private var offerAction: OfferAction { OfferAction.of(openOffers, items: [savedItem].compactMap { $0 }, showPrice: showPrice) }
     private func publishOffers() { publishing = PublishRun(cells: Video12Offer.publishOrder(openOffers)) }
 

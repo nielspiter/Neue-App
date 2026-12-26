@@ -1752,7 +1752,6 @@
 "pay.cta.plain" = "Nu starten";
 "core.settings.cancel.helpFree" = "Je hebt op dit moment geen abonnement, er wordt niets afgeschreven. Een abonnement neem je altijd rechtstreeks bij Apple af en zeg je daar ook op: iPhone-instellingen, je naam, Abonnementen.";
 "show.free.left" = "nog %d gratis";
-"show.ask.soon" = "zo meteen";
 "show.ask.enter" = "Nu invullen";
 "show.ask.why.one" = "%@ vraagt hierom.";
 "show.ask.why.many" = "%@ vragen hierom.";
@@ -1762,3 +1761,11 @@
 "show.missing.names" = "Ontbreekt nog: %@";
 "show.row.facts.all" = "Alle gegevens";
 "show.market.prefs" = "Standaardinstellingen";
+"missing.category.who.name" = "Voor wie";
+"missing.category.all" = "Voor iedereen";
+"show.facts.check" = "nog controleren";
+"show.price.conflict" = "In de tekst staat %1$@, in het prijsveld %2$@.";
+"sold.soldOn.more" = "Andere";
+"sold.stillOnline.ask" = "Waar staat het nog online?";
+"sold.stillOnline.tap" = "Tik erop, dan herinnert Etikami je aan het verwijderen.";
+"bargain.scale.compare" = "Vergelijking %@";

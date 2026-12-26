@@ -1752,7 +1752,6 @@
 "pay.cta.plain" = "Jetzt starten";
 "core.settings.cancel.helpFree" = "Du hast gerade kein Abo, dir wird nichts abgebucht. Abos schließt und kündigst du immer direkt bei Apple: iPhone-Einstellungen, dein Name, Abonnements.";
 "show.free.left" = "%d gratis übrig";
-"show.ask.soon" = "kommt gleich";
 "show.ask.enter" = "Jetzt angeben";
 "show.ask.why.one" = "%@ fragt danach.";
 "show.ask.why.many" = "%@ fragen danach.";
@@ -1762,3 +1761,11 @@
 "show.missing.names" = "Fehlt noch: %@";
 "show.row.facts.all" = "Alle Angaben";
 "show.market.prefs" = "Voreinstellungen";
+"missing.category.who.name" = "Für wen";
+"missing.category.all" = "Für alle";
+"show.facts.check" = "noch prüfen";
+"show.price.conflict" = "Im Text steht %1$@, im Preisfeld %2$@.";
+"sold.soldOn.more" = "Andere";
+"sold.stillOnline.ask" = "Wo ist es noch online?";
+"sold.stillOnline.tap" = "Antippen, dann erinnert dich Etikami ans Löschen.";
+"bargain.scale.compare" = "Vergleich %@";

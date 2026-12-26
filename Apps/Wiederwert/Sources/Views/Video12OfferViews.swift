@@ -302,7 +302,7 @@ struct OfferListSheet: View {
 
     var body: some View {
         let shown = self.shown
-        let chosen = shown.flatMap { OfferRows.chosen($0, deselected: deselected) }
+        let chosen = shown.flatMap { Video12Offer.openCells($0, deselected: deselected) }
         NavigationStack {
             content(shown, chosen: chosen)
                 .pageGround()
@@ -310,7 +310,7 @@ struct OfferListSheet: View {
                     if !shown.isEmpty { BottomArea { buttons(shown, chosen: chosen) } }
                 }
                 .pageBar(T("ww277.offer.list.title"), short: T("ww277.offer.check.count"), closes: true, sheet: true) { dismiss() }
-                .sheet(item: $publishing) { OfferPublishSheet(queue: $0.cells, items: items, opensFirst: $0.opensFirst) }
+                .sheet(item: $publishing) { OfferPublishSheet(queue: $0.cells, items: items) }
                 .sheet(item: $completing) { MissingSheet(items: items, run: $0) }
                 .task {
                     guard let shot = TaskShots.offers, shot != "list", publishing == nil else { return }
@@ -336,7 +336,7 @@ struct OfferListSheet: View {
                     }
                     ForEach(shown) { item in
                         VStack(alignment: .leading, spacing: 8) {
-                            OfferItemHeader(item: item, showPrice: showPrice, missing: missing(item, chosen: chosen))
+                            OfferItemHeader(item: item, showPrice: showPrice, missing: missing(item))
                             rows(item)
                         }
                     }
@@ -354,15 +354,16 @@ struct OfferListSheet: View {
         let large = typeSize.isAccessibilitySize
         return FoldPage(range: 104...400, ownHeight: large, top: 7) {
             PhotoCorner(data: item.showcasePhoto, label: row.priceOpen ? DraftPrice.open(currency: currency).amount : row.price, kind: .hero,
-                        height: large ? LargePhoto.limit : nil, shape: ItemShape.of(item.analysis), quiet: row.priceOpen,
+                        height: large ? LargePhoto.list : nil, shape: ItemShape.of(item.analysis), quiet: row.priceOpen,
                         spokenLabel: row.price.map { T("boerse.field.price") + " " + $0 })
                 .padding(.horizontal, 12)
         } fold: {
             VStack(alignment: .leading, spacing: 0) {
                 Text(row.title).font(.title2.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                     .accessibilityAddTraits(.isHeader)
-                MissingNamesLine(fields: missing(item, chosen: chosen)).padding(.top, 2)
+                MissingNamesLine(fields: missing(item), part: MissingFlow.categoryPart(item)).padding(.top, 2)
                 rows(item).padding(.top, 6)
             }
             .padding(.horizontal, 20)
@@ -373,15 +374,15 @@ struct OfferListSheet: View {
         }
     }
 
-    private func missing(_ item: ClosetItem, chosen: [BoardCell]) -> [BoerseField] {
-        MissingFlow.questions(chosen.filter { $0.itemID == item.id }, items: [item], showPrice: showPrice).map(\.field)
+    private func missing(_ item: ClosetItem) -> [BoerseField] {
+        MissingFlow.open(item, deselected: deselected, showPrice: showPrice).map(\.field)
     }
 
     private func rows(_ item: ClosetItem) -> some View {
         OfferRows(item: item, showPrice: showPrice, deselected: $deselected,
                   onOnline: { markListed(item, on: $0, context: context) },
                   onNotOnline: { markNotOnline(item, on: $0, context: context) },
-                  onResume: { cell, opens in publishing = PublishRun(cells: [cell], opensFirst: opens) })
+                  onResume: { publishing = PublishRun(cells: [$0]) })
     }
 
     @ViewBuilder
@@ -419,7 +420,7 @@ private struct OfferItemHeader: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text([content.title, content.priceOpen ? nil : content.price].compactMap { $0 }.joined(separator: ", "))
                     .font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
-                MissingNamesLine(fields: missing)
+                MissingNamesLine(fields: missing, part: MissingFlow.categoryPart(item))
             }
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -471,8 +472,6 @@ struct BarNames: Layout {
 struct OfferPublishSheet: View {
     let queue: [BoardCell]
     let items: [ClosetItem]
-    /// Gleich das Formular des ersten Inserats öffnen (der Nutzer hat gerade „Noch nicht“ gesagt).
-    var opensFirst = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @AppStorage(Selling.showPriceKey) private var showPrice = true
@@ -482,7 +481,6 @@ struct OfferPublishSheet: View {
     @State private var photoNotice: QuietNotice?
     @State private var working = false
     @State private var showsFields = false
-    @State private var openedFirst = false
     /// WW-0083: Fenster der Börse in der App.
     @State private var window: MarketWindowRequest?
     /// WW-0084: vor dem ersten Mal je Börse der ehrliche Hinweis, danach Warnung vor Doppelten und Tagesgrenze.
@@ -612,6 +610,7 @@ struct OfferPublishSheet: View {
             VStack(alignment: .leading, spacing: 5) {
                 titleRow(item: item, steps: way.steps)
                 missingPrice(item: item, steps: way.steps, done: way.status == .listed)
+                if way.status != .listed, let mismatch = PriceLine.mismatch(way.steps) { otherPrice(mismatch, item: item) }
                 state(boerse: boerse, way: way)
                 if way.direct {
                     Text(T("ww277.publish.ebay")).fixedSize(horizontal: false, vertical: true)
@@ -671,16 +670,9 @@ struct OfferPublishSheet: View {
         }
     }
 
-    /// Beim Erscheinen: „Noch nicht“ in einer Zeile führt gleich ins Formular; dazu die Wege der Belegbilder.
+    /// Nur für Belegbilder: gleich weiter zu dem, was das Bild zeigt.
     @MainActor
     private func onOpen(_ item: ClosetItem, boerse: Boerse, steps: [BoerseStep]) async {
-        if opensFirst, !openedFirst, position == 0 {
-            openedFirst = true
-            // Erst wenn das Blatt steht, sonst öffnet sich das Fenster nicht.
-            try? await Task.sleep(for: .milliseconds(600))
-            notYet(item, boerse: boerse, steps: steps)
-            return
-        }
         switch TaskShots.offers {
         case "fields": reviews = true
         case "handed": opened = .app
@@ -763,6 +755,21 @@ struct OfferPublishSheet: View {
             }
             .frame(minHeight: 44)
         }
+    }
+
+    /// Der Nutzer hat die Preiszeile selbst umgeschrieben, und sie nennt einen anderen Betrag als das Preisfeld: vor dem Formular sagen.
+    private func otherPrice(_ mismatch: PriceLine.Mismatch, item: ClosetItem) -> some View {
+        let currency = item.analysis?.price.normalized.currency ?? "EUR"
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            Text(T("show.price.conflict", Money.exact(mismatch.inText, currency: currency), Money.exact(mismatch.inField, currency: currency)))
+                .font(.subheadline.weight(.medium)).foregroundStyle(SurfaceStyle.current.accentText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("publishPriceConflict")
+            if !large { Spacer(minLength: 0) }
+            QuietPill(label: T("result.ownPrice.change")) { reviews = true }
+        }
+        .frame(minHeight: 44)
     }
 
     /// Ein Satz zum jetzigen Stand. Weiß Etikami nicht, ob die Anzeige dort steht, fragt es, statt etwas zu behaupten.

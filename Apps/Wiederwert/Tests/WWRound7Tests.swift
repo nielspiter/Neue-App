@@ -199,13 +199,13 @@ final class WWRound7Tests: XCTestCase {
 
     // MARK: Fotos
 
-    func testFurnitureIsShownWholeWithThePriceBeside() {
+    /// Möbel im Hochformat ganz zeigen; seit Runde 8 mit dem Preis in der Ecke (`WWRound8Tests`).
+    func testFurnitureIsShownWhole() {
         let chair = CGSize(width: 640, height: 960)
-        XCTAssertTrue(PhotoCorner.standsBeside(photo: chair, frame: CGSize(width: 369, height: 256), label: "25 €", kind: .hero))
-        XCTAssertTrue(PhotoCorner.standsBeside(photo: chair, frame: CGSize(width: 180, height: 158), label: "25 €", kind: .tile))
-        XCTAssertFalse(PhotoCorner.standsBeside(photo: chair, frame: CGSize(width: 180, height: 158), label: "1.250,50 €", kind: .tile), "kein Platz für den Betrag")
-        XCTAssertFalse(PhotoCorner.standsBeside(photo: CGSize(width: 960, height: 640), frame: CGSize(width: 369, height: 256), label: "25 €", kind: .hero))
-        XCTAssertFalse(PhotoCorner.standsBeside(photo: chair, frame: .zero, label: "25 €", kind: .hero))
+        XCTAssertTrue(PhotoCornerRule.showsWhole(photo: chair, frame: CGSize(width: 369, height: 256)))
+        XCTAssertTrue(PhotoCornerRule.showsWhole(photo: chair, frame: CGSize(width: 180, height: 158)))
+        XCTAssertFalse(PhotoCornerRule.showsWhole(photo: CGSize(width: 960, height: 640), frame: CGSize(width: 369, height: 256)))
+        XCTAssertFalse(PhotoCornerRule.showsWhole(photo: chair, frame: .zero))
     }
 
     func testTheCropStartsAboveTheWare() {
