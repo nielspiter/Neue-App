@@ -44,8 +44,8 @@ Tippst du ein anderes an, bleibt dieses. Der Rest wird nur vorgemerkt. „Alle b
 
 **Durchgang** – Einen Monat Foto für Foto durchgehen: nach links weg, nach rechts behalten. Gelöscht wird erst am Ende, gesammelt.
 
-**Ein Strich je Bild** – Unter der großen Zahl steht für jedes Bild, das weg kann, ein blauer Strich. Schwarz heißt: bleibt. Nach dem Löschen
-fallen die Striche heraus. Bei sehr vielen Bildern steht ein Strich für mehrere.
+**Auf einen Blick** – Unter der großen Zahl zeigt ein Balken nach Speicherplatz, woraus sich zusammensetzt, was weg kann. Nach dem Löschen
+verblasst der gelöschte Teil. In der Serienliste steht ein Strich für jedes Foto einer Serie.
 
 **Größe bei jedem Vorschlag** – Jeder Vorschlag zeigt seine Größe; geschätzte Werte tragen ein „ca.“. Nach dem Löschen siehst du, wie viele
 Bilder weg sind, was noch weg kann und wie viel Platz höchstens frei wird, sobald „Zuletzt gelöscht“ leer ist. Bis dahin, höchstens 30 Tage,
