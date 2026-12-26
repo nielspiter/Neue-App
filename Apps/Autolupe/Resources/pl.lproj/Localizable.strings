@@ -386,8 +386,8 @@
 "kind.other" = "Usterka";
 "tread.title" = "Opony: niski bieżnik";
 "tread.veryLow" = "Bieżnik wygląda na bardzo niski. Zmierz go przed jazdą.";
-"tread.low" = "Bieżnik wygląda na niski. Zmierz go.";
-"tread.fine" = "Bieżnik wygląda na wystarczający.";
+"tread.low" = "Bieżnik opon wygląda na niski. Zmierz go.";
+"tread.fine" = "Bieżnik opon wygląda na wystarczający.";
 "tread.measure" = "Zmierz go.";
 "tread.check" = "Zmierz.";
 "tread.how" = "Zmierz miernikiem bieżnika; wiele warsztatów zrobi to za darmo. Poniżej 1,6 mm jazda jest zabroniona.";

@@ -386,8 +386,8 @@
 "kind.other" = "Constat";
 "tread.title" = "Pneus : profil faible";
 "tread.veryLow" = "Le profil semble très faible. Mesurez-le avant de rouler.";
-"tread.low" = "Le profil semble faible. Mesurez-le.";
-"tread.fine" = "Le profil semble suffisant.";
+"tread.low" = "Le profil des pneus semble faible. Mesurez-le.";
+"tread.fine" = "Le profil des pneus semble suffisant.";
 "tread.measure" = "À mesurer.";
 "tread.check" = "À mesurer.";
 "tread.how" = "Pour mesurer : glissez une pièce de 1 euro dans le profil. Si le bord doré disparaît, il reste au moins 3 mm. Moins de 1,6 mm est interdit.";

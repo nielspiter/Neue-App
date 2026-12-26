@@ -386,8 +386,8 @@
 "kind.other" = "Fund";
 "tread.title" = "Reifen: wenig Profil";
 "tread.veryLow" = "Das Profil sieht sehr niedrig aus. Bitte vor der Fahrt nachmessen.";
-"tread.low" = "Das Profil sieht niedrig aus. Bitte nachmessen.";
-"tread.fine" = "Das Profil sieht ausreichend aus.";
+"tread.low" = "Das Reifenprofil sieht niedrig aus. Bitte nachmessen.";
+"tread.fine" = "Das Reifenprofil sieht ausreichend aus.";
 "tread.measure" = "Bitte nachmessen.";
 "tread.check" = "Nachmessen.";
 "tread.how" = "So misst du nach: 1-Euro-Münze ins Profil stecken. Verschwindet der goldene Rand, sind es mindestens 3 mm. Unter 1,6 mm ist verboten.";

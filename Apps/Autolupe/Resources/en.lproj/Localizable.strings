@@ -386,8 +386,8 @@
 "kind.other" = "Finding";
 "tread.title" = "Tyres: low tread";
 "tread.veryLow" = "The tread looks very low. Please measure it before driving.";
-"tread.low" = "The tread looks low. Please measure it.";
-"tread.fine" = "The tread looks sufficient.";
+"tread.low" = "The tyre tread looks low. Please measure it.";
+"tread.fine" = "The tyre tread looks sufficient.";
 "tread.measure" = "Please measure it.";
 "tread.check" = "Measure it.";
 "tread.how" = "To measure it, use a tread depth gauge; most tyre shops do it for free. Below 1.6 mm is illegal.";

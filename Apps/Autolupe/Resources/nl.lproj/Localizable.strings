@@ -386,8 +386,8 @@
 "kind.other" = "Bevinding";
 "tread.title" = "Banden: weinig profiel";
 "tread.veryLow" = "Het profiel lijkt erg laag. Meet het na voor je rijdt.";
-"tread.low" = "Het profiel lijkt laag. Meet het na.";
-"tread.fine" = "Het profiel lijkt voldoende.";
+"tread.low" = "Het bandenprofiel lijkt laag. Meet het na.";
+"tread.fine" = "Het bandenprofiel lijkt voldoende.";
 "tread.measure" = "Meet het na.";
 "tread.check" = "Nameten.";
 "tread.how" = "Zo meet je: steek een munt van 1 euro in het profiel. Verdwijnt de gouden rand, dan is het minstens 3 mm. Onder 1,6 mm is verboden.";

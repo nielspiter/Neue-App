@@ -386,8 +386,8 @@
 "kind.other" = "Rilievo";
 "tread.title" = "Pneumatici: poco battistrada";
 "tread.veryLow" = "Il battistrada sembra molto basso. Misuralo prima di guidare.";
-"tread.low" = "Il battistrada sembra basso. Misuralo.";
-"tread.fine" = "Il battistrada sembra sufficiente.";
+"tread.low" = "Il battistrada dei pneumatici sembra basso. Misuralo.";
+"tread.fine" = "Il battistrada dei pneumatici sembra sufficiente.";
 "tread.measure" = "Da misurare.";
 "tread.check" = "Da misurare.";
 "tread.how" = "Per misurare: infila una moneta da 1 euro nel battistrada. Se il bordo dorato sparisce, ci sono almeno 3 mm. Sotto 1,6 mm è vietato.";
