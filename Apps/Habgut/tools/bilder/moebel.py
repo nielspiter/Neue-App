@@ -21,12 +21,13 @@ def esstisch():
 def regal(seed=1):
     w,h,d=.8,1.75,.32; m=M('blass'); t=.03; random.seed(seed)
     for s in(-1,1): box('s',(t,d,h),(s*(w/2-t/2),0,h/2),m,.003)
-    for i in range(5): box('b',(w-2*t,d,t),(0,0,.06+i*(h-.075)/4),m,.002)
+    # Fuenf Faecher wie auf dem Beispielfoto.
+    for i in range(6): box('b',(w-2*t,d,t),(0,0,.06+i*(h-.075)/5),m,.002)
     box('r',(w,.01,h),(0,d/2,h/2),m,0)
-    for i in range(4):
-        z=.075+i*(h-.075)/4; x=-w/2+t+.01
+    for i in range(5):
+        z=.075+i*(h-.075)/5; x=-w/2+t+.01
         for j in range(8 if i%2 else 7):
-            a=random.uniform(.045,.085); b=random.uniform(.24,.34); box('bu',(a,.22,b),(x+a/2,-.02,z+b/2),M(random.choice(('tief','mittel','hell','tief'))),.004); x+=a+.004
+            a=random.uniform(.045,.08); b=random.uniform(.19,.27); box('bu',(a,.22,b),(x+a/2,-.02,z+b/2),M(random.choice(('tief','mittel','hell','tief'))),.004); x+=a+.004
             if x>w/2-.12: break
 def tv():
     """Haengt an der Wand; der Ursprung liegt auf dem Boden an der Wand."""
@@ -34,9 +35,15 @@ def tv():
     for o in D.objects:
         if o.type=='MESH': o.visible_shadow=False
 def lampe():
-    t=M('tief'); lathe('f',[(0,0),(.16,0),(.16,.025),(0,.03)],t,(0,0,0)); tube('s',(0,0,0),(0,0,1.45),.018,t); lathe('sch',[(.2,0),(.13,.3),(0,.3),(0,.28),(.12,.28),(.19,0)],M('hell',.9),(0,0,1.28)).visible_shadow=False
+    """Dreibein wie auf dem Beispielfoto."""
+    t=M('tief')
+    for i in range(3): a=i*2*math.pi/3+.4; tube('b',(0,0,1.32),(.27*math.cos(a),.27*math.sin(a),0),.017,t)
+    lathe('sch',[(.19,0),(.15,.3),(0,.3),(0,.28),(.14,.28),(.18,0)],M('hell',.9),(0,0,1.28)).visible_shadow=False
 def teppich():
-    m=M('hell',.95); box('t',(2.5,1.65,.02),(0,0,.01),m,.008); box('t2',(2.3,1.45,.006),(0,0,.021),M('blass',.95),.002)
+    """Eine Flaeche mit hellen Fransen an den kurzen Seiten."""
+    box('t',(2.4,1.65,.02),(0,0,.01),M('hell',.95),.008); f=M('blass',.95)
+    for s in(-1,1):
+        for i in range(42): box('f',(.055,.018,.006),(s*1.225,-.805+i*1.61/41,.006),f,0)
 def bett():
     m=M('mittel'); w,l=1.8,2.05; box('k',(w+.1,.08,1.0),(0,l/2+.04,.5),m,.02); box('r',(w+.06,l,.22),(0,0,.24),m,.02); cushion('ma',(w,l-.02,.24),M('blass',.9),(0,0,.42),(0,0,0),2,.05,0,.003,50,9)
     cushion('de',(w+.08,1.38,.16),M('mittel',.95),(0,-.31,.52),(0,0,0),6,.2,0,.012,80,8)

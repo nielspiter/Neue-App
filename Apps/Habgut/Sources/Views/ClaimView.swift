@@ -202,7 +202,7 @@ struct ClaimView: View {
         return layout {
             Text(T(totals.isApproximate ? "sum.about" : "sum.exact", T("n.things", totals.itemCount))).foregroundStyle(Tone.ink)
             if !big { Spacer(minLength: 0) }
-            Text(totals.all.isZero ? T("value.none") : totals.all.headline(approximate: totals.isApproximate))
+            Text(totals.all.isZero ? T("value.none") : totals.headline)
                 .fontWeight(.semibold).foregroundStyle(Tone.ink)
         }
         .font(.body)

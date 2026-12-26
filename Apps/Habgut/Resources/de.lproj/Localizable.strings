@@ -158,7 +158,7 @@
 "list.empty" = "Deine Liste ist noch leer. Fotografiere zu Hause den ersten Raum.";
 "item.new" = "Neue Sache";
 "item.unnamed" = "Noch ohne Namen";
-"item.check" = "Bitte prüfen";
+"item.check" = "prüfen";
 "item.hasreceipt" = "Beleg vorhanden";
 "missing.photo" = "Foto";
 "missing.date" = "Kaufdatum";
@@ -404,7 +404,9 @@
 "home.check.few" = "%d Werte sind noch unsicher";
 "search.open" = "Suchen";
 "search.close" = "Suche schließen";
-"check.upto" = "bis zu %@ %%";
+"check.low" = "untere Schätzung %@ %%";
+"check.high" = "obere Schätzung %@ %%";
+"home.room.done" = "erfasst";
 "check.share" = "%@ %%";
 "check.insured" = "%@ versichert";
 "check.report" = "Liste als PDF";
@@ -446,8 +448,8 @@
 "demo.item.3" = "Bücherregal, weiß, 5 Fächer";
 "demo.item.4" = "Bücher";
 "demo.item.5" = "Couchtisch, Holz";
-"demo.item.6" = "Stehlampe";
-"demo.item.7" = "Teppich, etwa 160 × 230 cm";
+"demo.item.6" = "Stehlampe, Schirm weiß";
+"demo.item.7" = "Teppich, blau, etwa 160 × 230 cm";
 "demo.reason.1" = "Stoffsofa mit Holzfüßen, typische Mittelklasse im Möbelhaus.";
 "demo.reason.2" = "Flacher Fernseher dieser Größe, Marke nicht erkennbar.";
 "demo.reason.3" = "Einfaches Regal aus beschichteter Spanplatte, häufige Bauart.";

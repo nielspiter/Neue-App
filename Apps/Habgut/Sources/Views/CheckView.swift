@@ -76,6 +76,8 @@ struct CheckView: View {
     private var reportButton: some View {
         Button { showReport = true } label: { ActionLabel(text: T("check.report"), symbol: "square.and.arrow.up") }
             .buttonStyle(MainButton())
+            // Eine leere Liste ergäbe ein leeres PDF.
+            .disabled(rooms.allSatisfy { $0.items.isEmpty })
             .accessibilityIdentifier("check.report")
     }
 
@@ -84,7 +86,7 @@ struct CheckView: View {
         let now = self.check
         return VStack(alignment: .leading, spacing: 0) {
             HeadNumber(above: now.totals.isApproximate ? T("check.head.about") : T("check.head"),
-                       number: now.totals.all.isZero ? Euro.euro(0) : now.totals.all.headline(approximate: now.totals.isApproximate))
+                       number: now.totals.all.isZero ? Euro.euro(0) : now.totals.headline)
             if insured > 0 {
                 ShareBar(low: now.share(now.totals.all.low), high: now.coverage).padding(.top, 20)
                 scale(now)
@@ -94,9 +96,9 @@ struct CheckView: View {
     }
 
     private func scale(_ now: SumComparison) -> some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
         return layout {
-            Text(T(now.totals.isApproximate ? "check.upto" : "check.share", now.percentText))
+            legend(now).padding(.top, big ? 6 : 12)
             if !big { Spacer(minLength: 0) }
             Button(action: enterSum) {
                 Text(T("check.insured", Euro.euro(insured))).fontWeight(.semibold).foregroundStyle(Tone.line)
@@ -108,6 +110,25 @@ struct CheckView: View {
             .accessibilityIdentifier("check.sum")
         }
         .font(.subheadline).foregroundStyle(Tone.mute)
+    }
+
+    /// Was die zwei Farben im Balken heißen.
+    @ViewBuilder private func legend(_ now: SumComparison) -> some View {
+        if now.totals.isApproximate {
+            VStack(alignment: .leading, spacing: 4) {
+                legendLine(Tone.line, T("check.low", now.lowPercentText))
+                legendLine(ShareBar.upper, T("check.high", now.percentText))
+            }
+        } else {
+            legendLine(Tone.line, T("check.share", now.percentText))
+        }
+    }
+
+    private func legendLine(_ color: Color, _ text: String) -> some View {
+        HStack(spacing: 8) {
+            Circle().fill(color).frame(width: 10, height: 10).accessibilityHidden(true)
+            Text(text)
+        }
     }
 
     private func enterSum() {
@@ -130,7 +151,7 @@ struct CheckView: View {
                     tint: Tone.hit) { showClaim = true }
                 .accessibilityIdentifier("check.claim")
             if !totals.valuables.isZero {
-                LineRow(title: T("check.valuables"), detail: T("check.valuables.d"), value: totals.valuables.compact(approximate: true), action: onValuables)
+                LineRow(title: T("check.valuables"), detail: T("check.valuables.d"), value: totals.valuables.compact(approximate: false), action: onValuables)
             }
             LineRow(title: T("files.title"), detail: lastBackup.map { T("export.last", $0.shortText) } ?? T("export.never")) { showFiles = true }
                 .accessibilityIdentifier("check.files")
@@ -262,8 +283,12 @@ struct FilesView: View {
 
 extension SumComparison {
     /// Anteil als Zahl; auch ein kleiner Anteil ist mehr als 0.
-    var percentText: String {
-        let percent = coverage * 100
+    var percentText: String { Self.percent(coverage) }
+    /// Dasselbe für die untere Grenze.
+    var lowPercentText: String { Self.percent(share(totals.all.low)) }
+
+    private static func percent(_ share: Double) -> String {
+        let percent = share * 100
         return percent > 0 && percent < 1 ? "1" : "\(Int(percent.rounded()))"
     }
 }

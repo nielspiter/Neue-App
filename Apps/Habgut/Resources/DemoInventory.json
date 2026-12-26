@@ -15,8 +15,8 @@
       "reason": "Stoffsofa mit Holzfüßen, typische Mittelklasse im Möbelhaus.",
       "valuable": false,
       "serial_hint": "",
-      "spot_x": 510,
-      "spot_y": 530,
+      "spot_x": 513,
+      "spot_y": 555,
       "shape": "sofa"
     },
     {
@@ -31,8 +31,8 @@
       "reason": "Flacher Fernseher dieser Größe, Marke nicht erkennbar.",
       "valuable": false,
       "serial_hint": "Typenschild hinten am Gerät, meist unten rechts",
-      "spot_x": 835,
-      "spot_y": 370,
+      "spot_x": 795,
+      "spot_y": 372,
       "shape": "tv"
     },
     {
@@ -47,8 +47,8 @@
       "reason": "Einfaches Regal aus beschichteter Spanplatte, häufige Bauart.",
       "valuable": false,
       "serial_hint": "",
-      "spot_x": 175,
-      "spot_y": 295,
+      "spot_x": 234,
+      "spot_y": 445,
       "shape": "shelf"
     },
     {
@@ -63,8 +63,8 @@
       "reason": "Etwa 60 Bücher sichtbar, Neupreis je Buch geschätzt.",
       "valuable": false,
       "serial_hint": "",
-      "spot_x": 280,
-      "spot_y": 580,
+      "spot_x": 158,
+      "spot_y": 544,
       "shape": "books"
     },
     {
@@ -79,12 +79,12 @@
       "reason": "Massiv wirkende Tischplatte, mittlere Preisklasse.",
       "valuable": false,
       "serial_hint": "",
-      "spot_x": 520,
-      "spot_y": 700,
+      "spot_x": 525,
+      "spot_y": 706,
       "shape": "table"
     },
     {
-      "name": "Stehlampe",
+      "name": "Stehlampe, Schirm weiß",
       "category": "decor",
       "brand_model": "",
       "quantity": 1,
@@ -95,12 +95,12 @@
       "reason": "Schlichte Stehlampe mit Stoffschirm.",
       "valuable": false,
       "serial_hint": "",
-      "spot_x": 710,
-      "spot_y": 480,
+      "spot_x": 706,
+      "spot_y": 484,
       "shape": "lamp"
     },
     {
-      "name": "Teppich, etwa 160 × 230 cm",
+      "name": "Teppich, blau, etwa 160 × 230 cm",
       "category": "textiles",
       "brand_model": "",
       "quantity": 1,
@@ -111,8 +111,8 @@
       "reason": "Kurzflor-Teppich, Material auf dem Foto nicht sicher erkennbar.",
       "valuable": false,
       "serial_hint": "",
-      "spot_x": 300,
-      "spot_y": 820,
+      "spot_x": 288,
+      "spot_y": 807,
       "shape": "rug"
     }
   ],

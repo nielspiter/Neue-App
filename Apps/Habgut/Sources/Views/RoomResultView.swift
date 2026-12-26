@@ -241,7 +241,7 @@ struct RoomResultView: View {
                 Button { withAnimation(.easeOut(duration: 0.2)) { expanded = expanded == index ? nil : index } } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(title(entry, index)).font(.callout).foregroundStyle(Tone.ink)
-                        Text(valueLine(entry, index)).font(.subheadline).foregroundStyle(Tone.mute)
+                        valueText(entry, index)
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -265,9 +265,22 @@ struct RoomResultView: View {
         }
     }
 
+    private func value(_ entry: DetectedItem) -> String {
+        entry.range.isZero ? T("value.none") : T("value.estimated", entry.range.headline(approximate: true))
+    }
+
+    private func isOpen(_ entry: DetectedItem, _ index: Int) -> Bool { entry.needsCheck(countConfirmed: counts[index] != nil) }
+
+    /// Wert, dahinter bei Bedarf derselbe Prüfstatus wie in der Liste.
+    private func valueText(_ entry: DetectedItem, _ index: Int) -> Text {
+        let price = Text(value(entry)).font(.subheadline).foregroundStyle(Tone.mute)
+        guard isOpen(entry, index) else { return price }
+        let dot = Text(verbatim: " · ").font(.subheadline).foregroundStyle(Tone.mute)
+        return price + dot + CheckTag.text
+    }
+
     private func valueLine(_ entry: DetectedItem, _ index: Int) -> String {
-        let value = entry.range.isZero ? T("value.none") : T("value.estimated", entry.range.headline(approximate: true))
-        return entry.needsCheck(countConfirmed: counts[index] != nil) ? T("result.check", value) : value
+        isOpen(entry, index) ? T("result.check", value(entry)) : value(entry)
     }
 
     private func title(_ entry: DetectedItem, _ index: Int) -> String {
@@ -324,7 +337,7 @@ struct RoomResultView: View {
             let entry = item(index)
             var picture = whole
             if let image = images.first, let x = entry.spotX, let y = entry.spotY, (0...1000).contains(x), (0...1000).contains(y) {
-                picture = Photo.crop(image, spotX: x, spotY: y) ?? whole
+                picture = Photo.crop(image, spotX: x, spotY: y, share: entry.photoShare) ?? whole
             }
             let new = Item(detected: entry, photo: picture)
             // Angesehene oder berichtigte Anzahl gilt als bestätigt.

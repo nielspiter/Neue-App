@@ -14,7 +14,7 @@ bleibt ihre rote Form zurück.
 - **Eine laute Stelle je Seite**, ein Hauptknopf unten, sonst Zeilen mit feinen Linien.
 - **Bewegung** nur mit Sinn: Möbel kommen nacheinander in den Raum, betroffene Sachen blenden zur roten Form.
 
-- **Ein Prüfstatus:** überall das Wort „prüfen“ (in der Liste ausgeschrieben „Bitte prüfen“), gezählt in Sachen aus `Item.needsCheck`, immer antippbar.
+- **Ein Prüfstatus:** überall das Wort „prüfen“, halbfett und dunkel (`CheckTag`), gezählt in Sachen aus `Item.needsCheck`, immer antippbar.
 - **Ein Raster:** `PageGrid` (Rand 20, oben 12), Titel `PageTitle`, Linien `Rule`.
 
 ## Farbe

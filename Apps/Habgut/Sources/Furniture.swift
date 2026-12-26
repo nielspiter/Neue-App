@@ -52,10 +52,10 @@ enum Furniture: String, CaseIterable {
         case .armchair: return Box(-0.56, -0.884, 1.22, 1.29)
         case .table: return Box(-0.675, -0.514, 1.405, 0.87)
         case .diningTable: return Box(-0.835, -1.244, 1.895, 2.065)
-        case .shelf: return Box(-0.415, -1.299, 1.29, 1.79)
+        case .shelf: return Box(-0.435, -1.299, 1.255, 1.755)
         case .tv: return Box(-0.655, -1.129, 1.31, 0.535)
-        case .lamp: return Box(-0.205, -1.159, 0.41, 1.305)
-        case .rug: return Box(-1.265, -0.629, 2.535, 1.26)
+        case .lamp: return Box(-0.25, -1.174, 0.585, 1.415)
+        case .rug: return Box(-1.26, -0.629, 2.52, 1.26)
         case .bed: return Box(-1.09, -1.489, 2.32, 2.39)
         case .wardrobe: return Box(-0.925, -1.484, 2.365, 2.105)
         case .desk: return Box(-0.755, -0.789, 1.735, 1.22)
@@ -78,7 +78,7 @@ enum Furniture: String, CaseIterable {
         case .diningTable: return Box(-0.805, -1.239, 1.61, 1.85)
         case .shelf: return Box(-0.405, -1.299, 0.81, 1.42)
         case .tv: return Box(-0.655, -1.124, 1.31, 0.53)
-        case .lamp: return Box(-0.205, -1.159, 0.41, 1.28)
+        case .lamp: return Box(-0.235, -1.174, 0.505, 1.385)
         case .rug: return Box(-1.255, -0.629, 2.51, 1.245)
         case .bed: return Box(-0.965, -1.484, 1.93, 2.155)
         case .wardrobe: return Box(-0.855, -1.479, 1.71, 1.685)
@@ -100,6 +100,18 @@ enum Furniture: String, CaseIterable {
         case .laptop: return 1.45
         case .jewelry: return 1.15
         default: return 1
+        }
+    }
+
+    /// Seite des Ausschnitts aus dem Raumfoto, als Anteil der kürzeren Fotoseite: eng um die Sache, Regal und Lampe ganz.
+    var photoShare: CGFloat {
+        switch self {
+        case .sofa, .bed, .wardrobe, .diningTable, .stove: return 0.46
+        case .desk, .rug: return 0.4
+        case .shelf, .table, .dresser: return 0.38
+        case .lamp, .armchair, .washer, .other: return 0.35
+        case .tv: return 0.28
+        case .laptop, .books, .jewelry: return 0.2
         }
     }
 

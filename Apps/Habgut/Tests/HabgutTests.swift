@@ -174,6 +174,57 @@ final class HabgutTests: XCTestCase {
         XCTAssertTrue(copy.isCountEstimated)
     }
 
+    /// Eine Raumsumme ist genau die Summe der Werte, die in den Zeilen darunter stehen: oben und unten, nie einseitig gerundet.
+    func testRoomSumMatchesTheRowsBelow() throws {
+        let items = try demo().items.map { Item(detected: $0, photo: nil) }
+        let low = items.reduce(0.0) { $0 + $1.shownRange.low }
+        let high = items.reduce(0.0) { $0 + $1.shownRange.high }
+        let totals = Totals(items: items)
+        XCTAssertEqual(totals.all, ValueRange(low: low, high: high))
+        XCTAssertEqual(totals.all, ValueRange(low: 2_540, high: 4_360))
+        XCTAssertTrue(totals.sumText.contains(Euro.number(2_540)), totals.sumText)
+        XCTAssertTrue(totals.sumText.contains(Euro.number(4_360)), totals.sumText)
+        XCTAssertTrue(totals.headline.contains(Euro.number(4_360)), totals.headline)
+        for item in items {
+            XCTAssertTrue(item.valueLine.contains(Euro.number(item.shownRange.high)), item.valueLine)
+        }
+        // Mit „etwa“ davor: beide Grenzen auf den nächsten Zehner, auch nach oben.
+        XCTAssertEqual(ValueRange(low: 2_109, high: 2_576).nearestTen, ValueRange(low: 2_110, high: 2_580))
+        // Ohne Schätzung bleibt alles genau.
+        let laptop = Item(name: "Laptop", category: .electronics)
+        laptop.ownNewValue = 1_199
+        XCTAssertEqual(Totals(items: [laptop]).headline, Euro.euro(1_199))
+        XCTAssertEqual(Totals(items: [laptop]).sumText, Euro.euro(1_199))
+    }
+
+    /// Das Modell zeigt die Farben des Beispielfotos, in jeder Sprache: blauer Teppich, weißer Lampenschirm, weiße Regale.
+    func testDemoRoomLooksLikeItsPhoto() throws {
+        let wanted: [(Int, PieceColor)] = [(1, .grey), (3, .white), (5, .wood), (6, .white), (7, .blue)]
+        let sample = try demo()
+        for code in AppLang.codes {
+            let bundle = AppLang.bundle(for: code)
+            for (number, color) in wanted {
+                let name = bundle.localizedString(forKey: "demo.item.\(number)", value: nil, table: nil)
+                let kind = try XCTUnwrap(sample.items[number - 1].shape.flatMap(Furniture.init(rawValue:)))
+                XCTAssertEqual(PieceColor.of(name, kind: kind), color, "\(code): \(name)")
+            }
+        }
+    }
+
+    /// Ein Bildausschnitt liegt eng um die Sache und wird nie größer gerechnet als im Foto.
+    func testCropStaysTightAndSharp() throws {
+        let size = CGSize(width: 1_000, height: 800)
+        let books = Photo.cropRect(size: size, spotX: 500, spotY: 500, share: Furniture.books.photoShare)
+        let shelf = Photo.cropRect(size: size, spotX: 500, spotY: 500, share: Furniture.shelf.photoShare)
+        XCTAssertLessThan(books.width, shelf.width)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let photo = UIGraphicsImageRenderer(size: size, format: format).image { $0.fill(CGRect(origin: .zero, size: size)) }
+        let data = try XCTUnwrap(Photo.crop(photo, spotX: 500, spotY: 500, share: Furniture.books.photoShare))
+        let cut = try XCTUnwrap(UIImage(data: data))
+        XCTAssertLessThanOrEqual(cut.size.width, books.width + 0.5)
+    }
+
     /// Messlatte Nr. 37, Muster Wiederwert: Nach dem Foto ist nur „sicher erkannt“ angehakt.
     /// „Recht sicher“ und „unsicher“ kommen nie ungefragt in die Liste und zählen bis dahin in keine Summe.
     func testBulkConfirmNeverTakesUnsureItemsIntoList() throws {

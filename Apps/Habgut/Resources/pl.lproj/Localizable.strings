@@ -158,7 +158,7 @@
 "list.empty" = "Lista jest jeszcze pusta. Zacznij od zdjęcia pokoju.";
 "item.new" = "Nowa rzecz";
 "item.unnamed" = "Jeszcze bez nazwy";
-"item.check" = "Do sprawdzenia";
+"item.check" = "do sprawdzenia";
 "item.hasreceipt" = "Jest paragon";
 "missing.photo" = "zdjęcie";
 "missing.date" = "data zakupu";
@@ -391,7 +391,7 @@
 "result.sub" = "Na listę trafi tylko to, co zaznaczysz.";
 "result.all" = "Wszystkie (%d)";
 "result.none" = "Żadne";
-"result.check" = "%@, sprawdź";
+"result.check" = "%@, do sprawdzenia";
 "result.save.all" = "Dodaj wszystkie (%d)";
 "result.save.all.one" = "Dodaj %d rzecz";
 "done.title" = "%@: jest już na liście.";
@@ -404,7 +404,9 @@
 "home.check.few" = "%d wartości są jeszcze niepewne";
 "search.open" = "Szukaj";
 "search.close" = "Zamknij wyszukiwanie";
-"check.upto" = "do %@%%";
+"check.low" = "dolny szacunek %@%%";
+"check.high" = "górny szacunek %@%%";
+"home.room.done" = "spis gotowy";
 "check.share" = "%@%%";
 "check.insured" = "ubezpieczone %@";
 "check.report" = "Lista jako PDF";
@@ -446,8 +448,8 @@
 "demo.item.3" = "Regał na książki, biały, 5 półek";
 "demo.item.4" = "Książki";
 "demo.item.5" = "Stolik kawowy, drewno";
-"demo.item.6" = "Lampa stojąca";
-"demo.item.7" = "Dywan, około 160 × 230 cm";
+"demo.item.6" = "Lampa stojąca, biały klosz";
+"demo.item.7" = "Dywan, niebieski, około 160 × 230 cm";
 "demo.reason.1" = "Sofa z tkaniny na drewnianych nogach, typowa średnia półka w sklepie meblowym.";
 "demo.reason.2" = "Płaski telewizor tej wielkości, marka nierozpoznawalna.";
 "demo.reason.3" = "Prosty regał z laminowanej płyty wiórowej, popularny model.";

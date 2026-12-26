@@ -44,6 +44,11 @@ struct ValueRange: Equatable {
         ValueRange(low: Self.round(low), high: max(Self.round(high), Self.round(low)))
     }
 
+    /// Für Summen mit „etwa“: beide Grenzen auf den nächsten Zehner, nie einseitig ab.
+    var nearestTen: ValueRange {
+        ValueRange(low: (low / 10).rounded() * 10, high: (high / 10).rounded() * 10)
+    }
+
     static func round(_ value: Double) -> Double {
         let step: Double
         switch abs(value) {
@@ -134,6 +139,10 @@ extension Item {
         let unit = unitRange
         return ValueRange(low: unit.low * Double(count), high: unit.high * Double(count))
     }
+
+    /// Die Spanne, wie sie in der Zeile steht: Geschätztes gerundet, Genaues genau. Summen addieren genau diese Werte,
+    /// damit jede Raumsumme zu den Zeilen darunter passt.
+    var shownRange: ValueRange { isValueApproximate ? totalRange.rounded : totalRange }
 
     /// Kaufpreis für alle Stücke zusammen, getrennt vom heutigen Wert; nil, wenn unbekannt.
     var purchaseTotal: Double? {
@@ -247,7 +256,7 @@ struct Totals: Equatable {
 
     init(items: [Item]) {
         for item in items {
-            let range = item.totalRange
+            let range = item.shownRange
             all = all + range
             itemCount += 1
             pieceCount += item.count
@@ -277,9 +286,25 @@ struct Totals: Equatable {
     /// Die Summe enthält Schätzungen: dann gerundet und mit „etwa“.
     var isApproximate: Bool { estimatedCount > 0 || countEstimated > 0 }
     /// Gesamtwert zum Anzeigen ("–", genau oder "etwa … bis … €").
-    var allText: String { all.isZero ? "–" : all.text(approximate: isApproximate) }
-    /// Teil der Summe aus KI-Schätzungen, gerundet.
-    var estimatedText: String { estimated.isZero ? Euro.euro(0) : estimated.text(approximate: true) }
+    var allText: String {
+        if all.isZero { return "–" }
+        return isApproximate ? Self.about(all) : all.text(approximate: false)
+    }
+    /// Große Zahl; steht „etwa“ schon darüber oder davor, auf den nächsten Zehner gerundet, sonst genau.
+    var headline: String {
+        let shown = isApproximate ? all.nearestTen : all
+        return shown.headline(approximate: false)
+    }
+    /// Summe ohne „etwa“ daneben (Liste, Grundriss): untere und obere Grenzen genau addiert, nichts gerundet.
+    var sumText: String { all.compact(approximate: false) }
+    /// Teil der Summe aus KI-Schätzungen, mit „etwa“.
+    var estimatedText: String { estimated.isZero ? Euro.euro(0) : Self.about(estimated) }
+
+    private static func about(_ range: ValueRange) -> String {
+        let near = range.nearestTen
+        if near.isExact { return T("approx.one", Euro.euro(near.high)) }
+        return T("approx.range", Euro.lower(near.low), Euro.euro(near.high))
+    }
 
     /// Satz für den Bericht, z. B. "Noch zu prüfen: 4 Sachen."; nil, wenn nichts offen ist. Warum, steht dort bei jeder Sache.
     var openNote: String? {

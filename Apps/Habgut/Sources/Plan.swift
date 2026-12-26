@@ -35,7 +35,7 @@ enum Tone {
         // Dunkles Weinrot: Das helle Rot gehört allein den roten Lücken.
         case .red: hex = 0x7F4448
         case .green: hex = 0x86A088
-        case .blue: hex = 0x6092D6
+        case .blue: hex = 0x5F86B4
         case .yellow: hex = 0xE2C36C
         case .orange: hex = 0xD5925C
         case .pink: hex = 0xDDB2B8
@@ -206,7 +206,7 @@ struct PlanRoom: Identifiable, Equatable {
     static func valueText(_ room: Room) -> String {
         let totals = room.totals
         if room.items.isEmpty { return T("room.empty") }
-        return totals.all.isZero ? T("value.none") : totals.all.compact(approximate: totals.isApproximate)
+        return totals.all.isZero ? T("value.none") : totals.sumText
     }
 }
 
@@ -331,6 +331,8 @@ struct RoomFrame: View {
     var metres: CGFloat = 5.2
     var focus: Set<String>?
     var isEmpty = false
+    /// Dasselbe Plus wie in jedem leeren Raum, auch über blassen Möbeln.
+    var showsPlus = false
     /// Antippen: das getroffene Stück oder nil.
     var onTap: ((RoomPiece?) -> Void)?
 
@@ -352,7 +354,7 @@ struct RoomFrame: View {
                     RoomModel(pieces: placed, scale: proxy.size.width / metres, isEmpty: isEmpty, wallHeight: Projection.frameWall, focus: focus)
                 }
             }
-            .overlay { if isEmpty { PlusMark() } }
+            .overlay { if isEmpty || showsPlus { PlusMark() } }
             .clipped()
             .padding(.top, PlanLayout.wall)
             .padding(.horizontal, PlanLayout.wall)
@@ -531,7 +533,7 @@ struct PressDim: ButtonStyle {
 struct PlanPicture: View {
     private let rooms = [
         PlanRoom(kind: .living, pieces: [.sofa, .tv, .shelf, .shelf, .table, .lamp, .rug],
-                 colors: [.sofa: .grey, .shelf: .white, .table: .wood]),
+                 colors: [.sofa: .grey, .shelf: .white, .table: .wood, .lamp: .white, .rug: .blue]),
         PlanRoom(kind: .kitchen, pieces: [.stove, .diningTable], colors: [:])
     ]
 
@@ -560,6 +562,19 @@ struct MainButton: ButtonStyle {
     }
 }
 
+/// Aussehen aller Knöpfe oben rechts, auch wenn dahinter ein Menü steckt.
+struct RoundIcon: View {
+    let symbol: String
+    var fill: Color = Tone.soft
+
+    var body: some View {
+        Image(systemName: symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(Tone.ink)
+            .frame(width: 44, height: 44)
+            .background(fill, in: Circle())
+            .contentShape(Circle())
+    }
+}
+
 /// Runder Knopf im Kopf einer Seite: Schließen, Suchen.
 struct RoundButton: View {
     let symbol: String
@@ -569,9 +584,7 @@ struct RoundButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(Tone.ink)
-                .frame(width: 44, height: 44)
-                .background(fill, in: Circle())
+            RoundIcon(symbol: symbol, fill: fill)
         }
         .buttonStyle(PressDim())
         .accessibilityLabel(label)

@@ -140,7 +140,7 @@ struct RoomsView: View {
                     Text(room.name).font(.title3.weight(.semibold)).foregroundStyle(Tone.ink)
                     if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     if !totals.all.isZero {
-                        Text(totals.all.compact(approximate: totals.isApproximate)).font(.subheadline).foregroundStyle(Tone.mute)
+                        Text(totals.sumText).font(.subheadline).foregroundStyle(Tone.mute)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -166,7 +166,7 @@ struct RoomsView: View {
         let sketch = PlanRoom(kind: .living, pieces: [.sofa, .tv, .shelf, .table, .lamp, .rug])
         if big { blankText.padding(.top, 12) }
         if big { scanButton.padding(.top, 20) }
-        RoomFrame(pieces: sketch.pieces, focus: []).padding(.top, big ? 24 : 18)
+        RoomFrame(pieces: sketch.pieces, focus: [], showsPlus: true, onTap: { _ in onScan(RoomSetup.firstEmpty(rooms)) }).padding(.top, big ? 24 : 18)
         if !big { blankText.padding(.top, 20) }
     }
 
@@ -220,7 +220,11 @@ struct RoomDetailView: View {
         let big = typeSize.isAccessibilitySize
         return List {
             VStack(alignment: .leading, spacing: 0) {
-                PageTitle(room.name).padding(.bottom, 8)
+                HStack(alignment: .top, spacing: 12) {
+                    PageTitle(room.name)
+                    moreMenu
+                }
+                .padding(.bottom, 8)
                 head(totals)
                 if big { scanButton(items.isEmpty).padding(.top, 16) }
                 RoomFrame(pieces: RoomPiece.list(items, in: room.kind), isEmpty: items.isEmpty, onTap: tapped)
@@ -255,7 +259,6 @@ struct RoomDetailView: View {
         .background(Tone.page.ignoresSafeArea())
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { moreMenu } }
         .photosPicker(isPresented: $showPicks, selection: $quickPicks, maxSelectionCount: 20, matching: .images)
         .onChange(of: quickPicks) { _, picks in addPhotos(picks) }
         .sheet(item: $editing) { item in ItemPager(items: room.sortedItems, start: item) }
@@ -299,15 +302,17 @@ struct RoomDetailView: View {
             }
             Button(T("roomdetail.delete"), role: .destructive) { confirmDelete = true }
         } label: {
-            Image(systemName: "ellipsis").frame(width: 44, height: 44)
-                .accessibilityLabel(T("rooms.more", room.name))
+            RoundIcon(symbol: "ellipsis").accessibilityLabel(T("rooms.more", room.name))
         }
+        // Eigener Stil: Sonst löste ein Tipp auf die Listenzeile das Menü aus.
+        .menuStyle(.button)
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder private func head(_ totals: Totals) -> some View {
         if totals.itemCount > 0 {
             HeadNumber(above: totals.isApproximate ? T("home.value.about") : T("home.value"),
-                       number: totals.all.isZero ? T("value.none") : totals.all.headline(approximate: totals.isApproximate),
+                       number: totals.all.isZero ? T("value.none") : totals.headline,
                        below: T("n.things", totals.itemCount))
         }
     }

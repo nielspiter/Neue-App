@@ -158,7 +158,7 @@
 "list.empty" = "Je lijst is nog leeg. Begin met een foto van een kamer.";
 "item.new" = "Nieuw ding";
 "item.unnamed" = "Nog geen naam";
-"item.check" = "Graag nakijken";
+"item.check" = "nakijken";
 "item.hasreceipt" = "Bon aanwezig";
 "missing.photo" = "foto";
 "missing.date" = "aankoopdatum";
@@ -404,7 +404,9 @@
 "home.check.few" = "%d waarden zijn nog onzeker";
 "search.open" = "Zoeken";
 "search.close" = "Zoeken sluiten";
-"check.upto" = "tot %@%%";
+"check.low" = "lage schatting %@%%";
+"check.high" = "hoge schatting %@%%";
+"home.room.done" = "vastgelegd";
 "check.share" = "%@%%";
 "check.insured" = "%@ verzekerd";
 "check.report" = "Lijst als pdf";
@@ -446,8 +448,8 @@
 "demo.item.3" = "Boekenkast, wit, 5 planken";
 "demo.item.4" = "Boeken";
 "demo.item.5" = "Salontafel, hout";
-"demo.item.6" = "Staande lamp";
-"demo.item.7" = "Vloerkleed, ongeveer 160 × 230 cm";
+"demo.item.6" = "Staande lamp, witte kap";
+"demo.item.7" = "Vloerkleed, blauw, ongeveer 160 × 230 cm";
 "demo.reason.1" = "Stoffen bank met houten poten, typische middenklasse uit de meubelzaak.";
 "demo.reason.2" = "Platte tv van dit formaat, merk niet herkenbaar.";
 "demo.reason.3" = "Eenvoudige kast van gecoat spaanplaat, gangbaar model.";

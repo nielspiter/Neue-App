@@ -15,16 +15,13 @@ struct RoomDoneView: View {
     @State private var item: Item?
 
     private var big: Bool { typeSize.isAccessibilitySize }
-    private var pieces: [PlacedPiece] {
-        RoomPlacement.place(RoomPiece.list(room.items, in: room.kind), width: PlanLayout.width(room.kind))
-    }
 
     var body: some View {
         GeometryReader { geo in
             let screen = geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    picture(top: geo.safeAreaInsets.top, height: screen * (big ? 0.36 : 0.48))
+                    picture(top: geo.safeAreaInsets.top, height: screen * (big ? 0.42 : 0.48), width: geo.size.width)
                     text
                 }
             }
@@ -50,7 +47,7 @@ struct RoomDoneView: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("done.title")
             HeadNumber(above: T(totals.isApproximate ? "sum.about" : "sum.exact", T("n.things", totals.itemCount)),
-                       number: totals.all.isZero ? T("value.none") : totals.all.headline(approximate: totals.isApproximate))
+                       number: totals.all.isZero ? T("value.none") : totals.headline)
                 .padding(.top, 14)
             if let missing = NextStep.receiptItems(room.items).first {
                 LineRow(title: T("done.receipt"), detail: missing.shortName) { item = missing }
@@ -85,10 +82,17 @@ struct RoomDoneView: View {
         }
     }
 
-    private func picture(top: CGFloat, height: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            Rectangle().fill(Tone.wall).frame(height: max(top, 20) + 48)
-            RoomStage(pieces: pieces, metres: PlanLayout.width(room.kind), wallHeight: 2.1, arrived: arrived)
+    /// Ist zu wenig Höhe da, wird der Raum breiter und alles darin kleiner; Teppich und Tisch bleiben ganz.
+    private func picture(top: CGFloat, height: CGFloat, width: CGFloat) -> some View {
+        let wall: CGFloat = 2.1
+        let strip = max(top, 20) + (big ? 40 : 48)
+        let free = max(height - strip, 120)
+        let needed = width * Projection.pictureHeight(wall: wall) / free
+        let metres = max(PlanLayout.width(room.kind), needed)
+        let pieces = RoomPlacement.place(RoomPiece.list(room.items, in: room.kind), width: metres)
+        return VStack(spacing: 0) {
+            Rectangle().fill(Tone.wall).frame(height: strip)
+            RoomStage(pieces: pieces, metres: metres, wallHeight: wall, arrived: arrived)
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, maxHeight: height, alignment: .top)

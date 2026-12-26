@@ -302,7 +302,14 @@ struct ItemThumb: View {
     }
 }
 
-/// Zeile eines Eintrags: Foto, Name, darunter der Wert, rechts „Bitte prüfen“ oder „Beleg da“.
+/// Der Prüfstatus, überall gleich: das Wort „prüfen“, halbfett und dunkel.
+struct CheckTag: View {
+    static var text: Text { Text(T("item.check")).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink) }
+
+    var body: some View { Self.text }
+}
+
+/// Zeile eines Eintrags: Foto, Name, darunter der Wert, rechts „prüfen“ oder „Beleg da“.
 struct ItemRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let item: Item
@@ -331,8 +338,7 @@ struct ItemRow: View {
 
     @ViewBuilder private var state: some View {
         if item.needsCheck {
-            Text(T("item.check"))
-                .font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
+            CheckTag()
         } else if item.hasReceipt {
             Text(T("item.receipt")).font(.subheadline).foregroundStyle(Tone.mute)
         }
@@ -349,6 +355,8 @@ extension Item {
 
 /// Balken für den Anteil an der Versicherungssumme: dunkel bis zur unteren, blass bis zur oberen Schätzung.
 struct ShareBar: View {
+    /// Farbe bis zur oberen Schätzung, auch in der Erklärung darunter.
+    static let upper = Tone.line.opacity(0.45)
     let low: Double
     let high: Double
 
@@ -356,7 +364,7 @@ struct ShareBar: View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 Rectangle().fill(Tone.wall)
-                Rectangle().fill(Tone.line.opacity(0.45)).frame(width: length(high, proxy.size.width))
+                Rectangle().fill(Self.upper).frame(width: length(high, proxy.size.width))
                 Rectangle().fill(Tone.line).frame(width: length(low, proxy.size.width))
             }
         }
@@ -381,16 +389,19 @@ enum Photo {
     }
 
     /// Ausschnitt um einen Gegenstand (Mitte in 0 bis 1000), quadratisch, ganz im Bild.
-    static func cropRect(size: CGSize, spotX: Int, spotY: Int) -> CGRect {
-        let side = min(size.width, size.height) * 0.46
+    static func cropRect(size: CGSize, spotX: Int, spotY: Int, share: CGFloat = 0.46) -> CGRect {
+        let side = min(size.width, size.height) * share
         let x = CGFloat(spotX) / 1000 * size.width - side / 2
         let y = CGFloat(spotY) / 1000 * size.height - side / 2
         return CGRect(x: min(max(x, 0), size.width - side), y: min(max(y, 0), size.height - side), width: side, height: side)
     }
 
-    static func crop(_ image: UIImage, spotX: Int, spotY: Int, side: CGFloat = 640) -> Data? {
+    static func crop(_ image: UIImage, spotX: Int, spotY: Int, share: CGFloat = 0.46, maxSide: CGFloat = 640) -> Data? {
         guard image.size.width > 0, image.size.height > 0 else { return nil }
-        let rect = cropRect(size: image.size, spotX: spotX, spotY: spotY)
+        let rect = cropRect(size: image.size, spotX: spotX, spotY: spotY, share: share)
+        // Nie größer als im Foto: Hochrechnen macht nur unscharf.
+        let side = min(maxSide, rect.width.rounded(.down))
+        guard side >= 1 else { return nil }
         let scale = side / rect.width
         let drawn = CGRect(x: -rect.minX * scale, y: -rect.minY * scale, width: image.size.width * scale, height: image.size.height * scale)
         return draw(size: CGSize(width: side, height: side)) { image.draw(in: drawn) }.jpegData(compressionQuality: 0.75)

@@ -195,7 +195,7 @@ enum ScreenshotSupport {
     /// Beispielbild für ein Stück: Ausschnitt aus dem gezeichneten Zimmer.
     private static func picture(_ entry: DetectedItem) -> Data? {
         guard let room = UIImage(named: "demo-scan") ?? file(), let x = entry.spotX, let y = entry.spotY else { return nil }
-        return Photo.crop(room, spotX: x, spotY: y)
+        return Photo.crop(room, spotX: x, spotY: y, share: entry.photoShare)
     }
 
     private static func file() -> UIImage? {

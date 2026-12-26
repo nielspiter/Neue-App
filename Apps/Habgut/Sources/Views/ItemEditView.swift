@@ -9,6 +9,7 @@ struct ItemEditView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var phase
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.displayScale) private var displayScale
     @Query(sort: \Room.createdAt) private var rooms: [Room]
     @Bindable var item: Item
 
@@ -90,9 +91,7 @@ struct ItemEditView: View {
     private var photoSection: some View {
         Section {
             if let data = item.photo, let image = UIImage(data: data) {
-                Color.clear.frame(height: typeSize.isAccessibilitySize ? 160 : 190)
-                    .overlay { Image(uiImage: image).resizable().scaledToFill() }
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                mainPhoto(image)
                     .formRow()
                     .listRowSeparator(.hidden)
                     .accessibilityLabel(T("edit.photo.a11y"))
@@ -105,6 +104,19 @@ struct ItemEditView: View {
             // Ohne Bild steht der Knopf gleich hier, sonst weiter unten bei den übrigen Fotos.
             if item.photo == nil { PhotosPicker(T("edit.photo.add"), selection: $photoPick, matching: .images).ruledRow() }
         }
+    }
+
+    /// Ein kleiner Ausschnitt bleibt klein und scharf, statt über die ganze Breite gezogen zu werden.
+    private func mainPhoto(_ image: UIImage) -> some View {
+        let height: CGFloat = typeSize.isAccessibilitySize ? 160 : 190
+        let sharp = image.size.width * image.scale / max(displayScale, 1) * 1.5
+        let fills = sharp >= UIScreen.main.bounds.width - 2 * PageGrid.side
+        let side = min(height, max(sharp, 96))
+        return Color.clear
+            .frame(width: fills ? nil : side, height: fills ? height : side)
+            .overlay { Image(uiImage: image).resizable().interpolation(.high).scaledToFill() }
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// In sehr großer Schrift wird ein langes Wort kleiner statt getrennt.

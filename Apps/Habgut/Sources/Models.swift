@@ -50,6 +50,8 @@ struct DetectedItem: Codable, Equatable, Hashable {
     }
 
     var kind: ItemCategory { ItemCategory(rawValue: category) ?? .other }
+    /// Wie eng der eigene Bildausschnitt um die Sache liegt.
+    var photoShare: CGFloat { shape.flatMap(Furniture.init(rawValue:))?.photoShare ?? 0.46 }
     var level: Certainty { Certainty(rawValue: confidence) ?? .low }
     var count: Int { max(quantity, 1) }
     /// Muss hier noch jemand hinsehen? Dieselbe Regel wie später in der Liste.

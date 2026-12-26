@@ -158,7 +158,7 @@
 "list.empty" = "Votre liste est encore vide. Commencez par photographier une pièce.";
 "item.new" = "Nouvel objet";
 "item.unnamed" = "Sans nom";
-"item.check" = "À vérifier";
+"item.check" = "à vérifier";
 "item.hasreceipt" = "Facture jointe";
 "missing.photo" = "photo";
 "missing.date" = "date d’achat";
@@ -404,7 +404,9 @@
 "home.check.few" = "%d valeurs sont encore incertaines";
 "search.open" = "Rechercher";
 "search.close" = "Fermer la recherche";
-"check.upto" = "jusqu’à %@ %%";
+"check.low" = "estimation basse %@ %%";
+"check.high" = "estimation haute %@ %%";
+"home.room.done" = "inventaire fait";
 "check.share" = "%@ %%";
 "check.insured" = "%@ assurés";
 "check.report" = "Liste en PDF";
@@ -446,8 +448,8 @@
 "demo.item.3" = "Bibliothèque, blanche, 5 tablettes";
 "demo.item.4" = "Livres";
 "demo.item.5" = "Table basse, bois";
-"demo.item.6" = "Lampadaire";
-"demo.item.7" = "Tapis, environ 160 × 230 cm";
+"demo.item.6" = "Lampadaire, abat-jour blanc";
+"demo.item.7" = "Tapis, bleu, environ 160 × 230 cm";
 "demo.reason.1" = "Canapé en tissu à pieds en bois, milieu de gamme en magasin de meubles.";
 "demo.reason.2" = "Téléviseur plat de cette taille, marque non reconnaissable.";
 "demo.reason.3" = "Étagère simple en aggloméré revêtu, modèle courant.";

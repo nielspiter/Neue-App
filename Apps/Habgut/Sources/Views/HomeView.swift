@@ -73,7 +73,7 @@ struct HomeView: View {
         } else {
             let filled = rooms.filter { !$0.items.isEmpty }.count
             HeadNumber(above: valueTitle(totals),
-                       number: totals.all.isZero ? T("value.none") : totals.all.headline(approximate: totals.isApproximate),
+                       number: totals.all.isZero ? T("value.none") : totals.headline,
                        below: big ? nil : T("home.things", T("n.things", totals.itemCount), "\(filled)", "\(rooms.count)"))
         }
     }
@@ -100,8 +100,17 @@ struct HomeView: View {
         ForEach(rooms) { room in
             Button { onOpen(room) } label: {
                 VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 12) {
+                        RoomFrame(pieces: RoomPiece.list(room.items, in: room.kind), isEmpty: room.items.isEmpty)
+                            .frame(width: 128)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Tone.mute)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(.bottom, 8)
                     Text(room.name).font(.title3.weight(.semibold)).foregroundStyle(Tone.ink)
                     Text(PlanRoom.valueText(room)).font(.title3).foregroundStyle(Tone.mute)
+                    if !room.items.isEmpty { roomState(room.totals.checkCount) }
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -113,6 +122,13 @@ struct HomeView: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .overlay(alignment: .bottom) { Rule() }
         }
+    }
+
+    /// Stand eines Raums in Worten; ein leerer Raum sagt es schon mit „noch leer“ und dem Plus.
+    private func roomState(_ open: Int) -> some View {
+        Text(open > 0 ? T("home.check", open) : T("home.room.done"))
+            .font(.subheadline.weight(open > 0 ? .semibold : .regular))
+            .foregroundStyle(open > 0 ? Tone.ink : Tone.mute)
     }
 
     @ViewBuilder private func rows(_ items: [Item], checkCount: Int) -> some View {

@@ -201,7 +201,7 @@ list.empty | Deine Liste ist noch leer. Fotografiere zu Hause den ersten Raum. |
 # Eine Sache
 item.new | Neue Sache | New item | Nouvel objet | Cosa nueva | Nuovo oggetto | Novo objeto | Nieuw ding | Nowa rzecz
 item.unnamed | Noch ohne Namen | No name yet | Sans nom | Aún sin nombre | Ancora senza nome | Ainda sem nome | Nog geen naam | Jeszcze bez nazwy
-item.check | prüfen | check | à vérifier | revisar | da controllare | verificar | nakijken | sprawdź
+item.check | prüfen | check | à vérifier | por revisar | da controllare | por verificar | nakijken | do sprawdzenia
 item.hasreceipt | Beleg vorhanden | Receipt on file | Facture jointe | Con recibo | Scontrino presente | Com recibo | Bon aanwezig | Jest paragon
 missing.photo | Foto | photo | photo | foto | foto | foto | foto | zdjęcie
 missing.date | Kaufdatum | purchase date | date d’achat | fecha de compra | data d’acquisto | data de compra | aankoopdatum | data zakupu
@@ -446,13 +446,13 @@ welcome.start | Räume auswählen | Choose rooms | Choisir les pièces | Elegir 
 # Summe (Modell der Wohnung)
 sum.about | %@, neu etwa | %@, about this new | %@, à neuf environ | %@, a nuevo unos | %@, a nuovo circa | %@, em novo cerca de | %@, nieuw ongeveer | %@, jako nowe około
 sum.exact | %@, neu | %@, new | %@, à neuf | %@, a nuevo | %@, a nuovo | %@, em novo | %@, nieuw | %@, jako nowe
-item.receipt | Beleg | Receipt | Facture | Recibo | Scontrino | Recibo | Bon | Paragon
+item.receipt | Beleg da | Receipt saved | Facture jointe | Recibo guardado | Scontrino salvato | Recibo guardado | Bon aanwezig | Paragon dodany
 
 # Ergebnis (Modell der Wohnung)
 result.sub | Nur was du anhakst, kommt in die Liste. | Only ticked items go on the list. | Seuls les objets cochés vont dans la liste. | Solo lo marcado entra en la lista. | Solo ciò che spunti va nell’elenco. | Só o que marcar entra na lista. | Alleen wat je aanvinkt komt op de lijst. | Na listę trafi tylko to, co zaznaczysz.
 result.all | Alle %d | All %d | Tout (%d) | Todo (%d) | Tutti (%d) | Tudo (%d) | Alle %d | Wszystkie (%d)
 result.none | Keine | None | Aucun | Ninguno | Nessuno | Nenhum | Geen | Żadne
-result.check | %@, prüfen | %@, check | %@, à vérifier | %@, revisar | %@, da controllare | %@, verificar | %@, nakijken | %@, sprawdź
+result.check | %@, prüfen | %@, check | %@, à vérifier | %@, por revisar | %@, da controllare | %@, por verificar | %@, nakijken | %@, do sprawdzenia
 result.save.all | Alle %d übernehmen | Add all %d | Ajouter les %d | Añadir los %d | Aggiungi tutti e %d | Adicionar os %d | Alle %d toevoegen | Dodaj wszystkie (%d)
 result.save.all.one | %d Sache übernehmen | Add %d item | Ajouter %d objet | Añadir %d cosa | Aggiungi %d oggetto | Adicionar %d objeto | %d ding toevoegen | Dodaj %d rzecz
 
@@ -471,7 +471,10 @@ search.open | Suchen | Search | Rechercher | Buscar | Cerca | Pesquisar | Zoeken
 search.close | Suche schließen | Close search | Fermer la recherche | Cerrar la búsqueda | Chiudi la ricerca | Fechar a pesquisa | Zoeken sluiten | Zamknij wyszukiwanie
 
 # Versicherung (Modell der Wohnung)
-check.upto | bis zu %@ %% | up to %@%% | jusqu’à %@ %% | hasta el %@ %% | fino al %@%% | até %@%% | tot %@%% | do %@%%
+# Erklärung der zwei Farben im Balken
+check.low | untere Schätzung %@ %% | low estimate %@%% | estimation basse %@ %% | estimación baja %@ %% | stima bassa %@%% | estimativa baixa %@%% | lage schatting %@%% | dolny szacunek %@%%
+check.high | obere Schätzung %@ %% | high estimate %@%% | estimation haute %@ %% | estimación alta %@ %% | stima alta %@%% | estimativa alta %@%% | hoge schatting %@%% | górny szacunek %@%%
+home.room.done | erfasst | recorded | inventaire fait | inventario hecho | inventario fatto | inventário feito | vastgelegd | spis gotowy
 check.share | %@ %% | %@%% | %@ %% | %@ %% | %@%% | %@%% | %@%% | %@%%
 check.insured | %@ versichert | %@ insured | %@ assurés | %@ asegurados | %@ assicurati | %@ segurados | %@ verzekerd | ubezpieczone %@
 check.report | Liste als PDF | List as PDF | Liste en PDF | Lista en PDF | Elenco in PDF | Lista em PDF | Lijst als pdf | Lista jako PDF
@@ -519,8 +522,8 @@ demo.item.2 | Fernseher, etwa 55 Zoll | TV, about 55 inches | Téléviseur, envi
 demo.item.3 | Bücherregal, weiß, 5 Fächer | Bookcase, white, 5 shelves | Bibliothèque, blanche, 5 tablettes | Estantería, blanca, 5 baldas | Libreria, bianca, 5 ripiani | Estante branca, 5 prateleiras | Boekenkast, wit, 5 planken | Regał na książki, biały, 5 półek
 demo.item.4 | Bücher | Books | Livres | Libros | Libri | Livros | Boeken | Książki
 demo.item.5 | Couchtisch, Holz | Coffee table, wood | Table basse, bois | Mesa de centro, madera | Tavolino, legno | Mesa de centro, madeira | Salontafel, hout | Stolik kawowy, drewno
-demo.item.6 | Stehlampe | Floor lamp | Lampadaire | Lámpara de pie | Lampada da terra | Candeeiro de pé | Staande lamp | Lampa stojąca
-demo.item.7 | Teppich, etwa 160 × 230 cm | Rug, about 160 × 230 cm | Tapis, environ 160 × 230 cm | Alfombra, unos 160 × 230 cm | Tappeto, circa 160 × 230 cm | Tapete, cerca de 160 × 230 cm | Vloerkleed, ongeveer 160 × 230 cm | Dywan, około 160 × 230 cm
+demo.item.6 | Stehlampe, Schirm weiß | Floor lamp, white shade | Lampadaire, abat-jour blanc | Lámpara de pie, pantalla blanca | Lampada da terra, paralume bianco | Candeeiro de pé, abajur branco | Staande lamp, witte kap | Lampa stojąca, biały klosz
+demo.item.7 | Teppich, blau, etwa 160 × 230 cm | Rug, blue, about 160 × 230 cm | Tapis, bleu, environ 160 × 230 cm | Alfombra, azul, unos 160 × 230 cm | Tappeto, blu, circa 160 × 230 cm | Tapete, azul, cerca de 160 × 230 cm | Vloerkleed, blauw, ongeveer 160 × 230 cm | Dywan, niebieski, około 160 × 230 cm
 demo.reason.1 | Stoffsofa mit Holzfüßen, typische Mittelklasse im Möbelhaus. | Fabric sofa with wooden legs, typical mid-range furniture store piece. | Canapé en tissu à pieds en bois, milieu de gamme en magasin de meubles. | Sofá de tela con patas de madera, gama media habitual en tiendas de muebles. | Divano in tessuto con piedi in legno, tipica fascia media dei mobilifici. | Sofá de tecido com pés de madeira, gama média habitual nas lojas de móveis. | Stoffen bank met houten poten, typische middenklasse uit de meubelzaak. | Sofa z tkaniny na drewnianych nogach, typowa średnia półka w sklepie meblowym.
 demo.reason.2 | Flacher Fernseher dieser Größe, Marke nicht erkennbar. | Flat TV of this size, brand not recognisable. | Téléviseur plat de cette taille, marque non reconnaissable. | Televisor plano de este tamaño, marca no reconocible. | Televisore piatto di queste dimensioni, marca non riconoscibile. | Televisor plano deste tamanho, marca não reconhecível. | Platte tv van dit formaat, merk niet herkenbaar. | Płaski telewizor tej wielkości, marka nierozpoznawalna.
 demo.reason.3 | Einfaches Regal aus beschichteter Spanplatte, häufige Bauart. | Simple shelf made of coated chipboard, a common design. | Étagère simple en aggloméré revêtu, modèle courant. | Estantería sencilla de aglomerado recubierto, diseño habitual. | Scaffale semplice in truciolare rivestito, modello comune. | Estante simples em aglomerado revestido, modelo comum. | Eenvoudige kast van gecoat spaanplaat, gangbaar model. | Prosty regał z laminowanej płyty wiórowej, popularny model.

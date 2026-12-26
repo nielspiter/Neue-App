@@ -71,7 +71,7 @@ enum Export {
         for section in sections {
             for item in section.items {
                 // Schätzungen gerundet, wie in der App (Messlatte Nr. 38).
-                let range = item.isValueApproximate ? item.totalRange.rounded : item.totalRange
+                let range = item.shownRange
                 let row: [String] = [
                     section.title, item.name, item.brandModel, item.serial, item.category.title,
                     item.isCountEstimated ? T("qty.about.cell", "\(item.count)") : "\(item.count)",

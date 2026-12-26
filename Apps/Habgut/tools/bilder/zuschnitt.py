@@ -19,6 +19,11 @@ for p in sorted(glob.glob(I+'/*.png')):
     a=stueck(p); s=lade(p.replace('.png','_schatten.png'))[...,3]
     s=np.asarray(Image.fromarray((s*255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.5))).astype(float)/255
     s=np.clip((s-.07)/.93,0,1)*.42
+    if n.startswith('regal'):
+        # Neben dem Regal begaenne der Schatten sonst mit einer harten Linie an der Wand: weich einblenden, weich auslaufen.
+        y0=2.244*ppm-.16*.743*ppm; ein=np.clip((np.arange(s.shape[0])-y0)/(.24*ppm),0,1); s=s*(ein*ein*(3-2*ein))[:,None]
+        s=np.asarray(Image.fromarray((s*255).astype('uint8')).filter(ImageFilter.GaussianBlur(5))).astype(float)/255
+        s=np.clip(s-.014,0,1)*1.04
     if n in('tv','tuer'): s=s*0
     al=a[...,3]; ges=al+s*(1-al); f=np.zeros_like(a); navy=np.array((18,44,86))/255
     f[...,:3]=np.where(ges[...,None]>0,(a[...,:3]*al[...,None]+navy*(s*(1-al))[...,None])/np.maximum(ges[...,None],1e-6),0); f[...,3]=ges
