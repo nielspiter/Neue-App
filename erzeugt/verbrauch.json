@@ -9271,5 +9271,142 @@
    "quality",
    "size"
   ]
+ },
+ "metriva-bad-ohne-kreuze-a": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1666,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 130
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3038
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "metriva-bad-ohne-kreuze-b": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1700,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 164
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3072
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "tintono-tal-licht": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 221,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 221
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1593
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "tintono-tal-nacht": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1643,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 107
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3015
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "tintono-tal-blau": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1652,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 116
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3024
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "tintono-tal-morgen": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1677,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 141
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3049
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
