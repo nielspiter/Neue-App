@@ -1167,7 +1167,7 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertTrue(SeatText.atPresent(.borderline, slot: slots[1]).hasPrefix(SeatText.hour(four)))
     }
 
-    /// Jeder Sitz trägt Namen und Zeile, Kirrung und Suhle ihren Namen; beim gewählten Sitz steht der Rest im Blatt.
+    /// Nah herangezoomt trägt jeder Sitz Namen und Zeile, Kirrung und Suhle ihren Namen; beim gewählten Sitz steht der Rest im Blatt.
     @MainActor
     func testEveryPlaceIsNamed() {
         let place = Coord(lat: 50.5, lon: 9.2)
@@ -1183,6 +1183,46 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(lines(bait), ["Kirrung"])
         let bare = NameLayout.Item(id: UUID(), isSeat: false, point: CGPoint(x: 100, y: 100), radius: 6, size: FacilityPin.size([]))
         XCTAssertTrue(NameLayout.spots([bare], short: [bare.id: .zero], in: CGRect(x: 0, y: 0, width: 390, height: 800)).isEmpty)
+    }
+
+    /// In der Übersicht ist nur die Empfehlung beschriftet. Ohne Empfehlung und nah herangezoomt sind es alle.
+    @MainActor
+    func testOnlyTheChoiceIsNamedInTheOverview() {
+        XCTAssertTrue(FacilityPin.isNamed(isChosen: true, hasChoice: true, near: false))
+        XCTAssertFalse(FacilityPin.isNamed(isChosen: false, hasChoice: true, near: false))
+        XCTAssertTrue(FacilityPin.isNamed(isChosen: false, hasChoice: true, near: true))
+        XCTAssertTrue(FacilityPin.isNamed(isChosen: false, hasChoice: false, near: false))
+        // Ein Sitz ohne Beschriftung kürzt die des empfohlenen nicht, sein Zeichen bleibt aber frei.
+        let chosen = NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: 200, y: 300), radius: 28, size: CGSize(width: 110, height: 23))
+        let other = NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: 200, y: 345), radius: 11, size: .zero)
+        let short = [chosen.id: CGSize(width: 60, height: 23), other.id: CGSize.zero]
+        let spots = NameLayout.spots([chosen, other], short: short, in: CGRect(x: 0, y: 0, width: 390, height: 800))
+        XCTAssertEqual(spots.count, 1)
+        XCTAssertEqual(spots[chosen.id]?.isShort, false)
+        XCTAssertLessThan(spots[chosen.id]?.offset.y ?? 0, 0, "weicht dem Zeichen nach oben aus")
+    }
+
+    /// „SW“ steht frei vor dem Windzeiger; ohne Zeiger bleibt jeder Buchstabe an seinem Platz.
+    func testWindPointerClearsTheLetter() {
+        let box = CGSize(width: 24, height: 18), pointer: CGFloat = 30
+        func far(_ pointer: CGFloat?, _ bearing: Double) -> CGFloat {
+            WindRing.letterDistance(radius: 112, width: 8, labelSize: 15, pointer: pointer, box: box, bearing: bearing)
+        }
+        XCTAssertEqual(far(nil, 225), 132.25, accuracy: 0.001)
+        XCTAssertEqual(far(pointer, 0), 132.25, accuracy: 0.5, "oben ist schon Platz")
+        XCTAssertGreaterThan(far(pointer, 225) - 12 * 0.707 - 112 - WindRing.overhang(pointer), 4)
+        XCTAssertLessThan(far(pointer, 225), 145)
+    }
+
+    /// Kleine Kartenbilder und solche mit feinen Namen werden größer geholt.
+    @MainActor
+    func testMapImageDetail() {
+        XCTAssertEqual(MapImages.detail(.standard, width: 96, hasFineNames: false), 3)
+        XCTAssertEqual(MapImages.detail(.imagery, width: 96, hasFineNames: false), 2)
+        XCTAssertEqual(MapImages.detail(.standard, width: 390, hasFineNames: false), 1)
+        XCTAssertEqual(MapImages.detail(.standard, width: 390, hasFineNames: true), 3)
+        let a = DemoData.boundary[0], b = DemoData.boundary[8], size = CGSize(width: 390, height: 400)
+        XCTAssertNotEqual(MapImages.key(a, b, size, dark: false), MapImages.key(a, b, size, dark: false, hasFineNames: true))
     }
 
     /// Eine Fahne endet vor dem nächsten Zeichen, behält ihre Richtung und verschwindet nie ganz.
@@ -1649,6 +1689,8 @@ final class JagdKarteTests: XCTestCase {
         }
         XCTAssertGreaterThan(MapTone.day.shown(1), 0.98)
         XCTAssertGreaterThan(MapTone.day.shown(0.93) - MapTone.day.shown(0.80), 0.16)
+        XCTAssertLessThan(MapTone.day.saturation, 1, "auf Übersichten keine grelle Karte")
+        XCTAssertGreaterThan(MapTone.day.saturation * MapTone.day.contrast, 1, "sonst lassen sich die Farben der Sitze nicht zurückrechnen")
         XCTAssertGreaterThan(MapTone.night.shown(0.35) - MapTone.night.shown(0.2), 0.2)
         XCTAssertEqual(MapTone.look(.standard, dark: false, isCalm: true), MapTone.Look(), "hinter Wind und Geruch bleibt die Karte blass")
         XCTAssertEqual(MapTone.look(.imagery, dark: true), MapTone.Look())

@@ -578,7 +578,7 @@ private struct TwoGrounds: View {
             if let plan = Placement(boundary, size: CGSize(width: g.size.width, height: g.size.height + Self.above)) {
                 let size = plan.size
                 ZStack(alignment: .topLeading) {
-                    MapImage(fit: plan.fit, size: size, isCalm: true)
+                    MapImage(fit: plan.fit, size: size, isCalm: true, hasFineNames: true)
                     LinearGradient(stops: [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0), location: 0.3),
                                            .init(color: AppRecipe.page.opacity(0), location: 0.72), .init(color: AppRecipe.page, location: 1)],
                                    startPoint: .top, endPoint: .bottom)

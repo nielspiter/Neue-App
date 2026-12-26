@@ -160,7 +160,7 @@ struct SeatScreen: View {
         .overlay(alignment: .top) {
             let drawn: [Gradient.Stop] = [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0.92), location: 0.72),
                                           .init(color: AppRecipe.page.opacity(0), location: 1)]
-            LinearGradient(stops: kind == .standard ? drawn : EdgeFade.photoHead, startPoint: .top, endPoint: .bottom)
+            LinearGradient(stops: kind == .standard ? drawn : HeadFade.stops, startPoint: .top, endPoint: .bottom)
                 .frame(height: kind == .standard ? fade : fade + 28)
         }
         .clipped()

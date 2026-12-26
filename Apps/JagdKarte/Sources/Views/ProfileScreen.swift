@@ -125,6 +125,7 @@ struct ProfileScreen: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("tab.log") + ", " + r.name)
+                MapCredit().padding(.top, 8)
                 emptyWins.padding(.top, 12)
             } else {
                 SeatWins(seats: seats.map { SeatMark($0) }, wins: wins) { openLog(r) }
@@ -134,7 +135,6 @@ struct ProfileScreen: View {
             if withoutWind > 0 {
                 Text(T("me.wins.noWind", withoutWind)).jk(13).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
             }
-            MapCredit().padding(.top, 8)
         }
     }
 
@@ -268,7 +268,9 @@ struct SeatWins: View {
     private func ringButton(_ seat: SeatMark, _ won: [WindWin]) -> some View {
         Button { step(1) } label: {
             ZStack {
-                SeatLens(center: seat.coord, radius: Self.ring - 12, fit: .unknown, fades: true)
+                // Ohne Kartenstück: Es sagte hier nichts, und Apples Flussnamen brachen darin ab („dder“).
+                Circle().fill(AppRecipe.soft).frame(width: 2 * Self.ring - 24, height: 2 * Self.ring - 24)
+                SeatPin(fit: .unknown, radius: 30)
                 WindRing(good: seat.goodWinds, wind: nil, radius: Self.ring, width: 12, labelSize: 15)
                 ForEach(won, id: \.wind) { win in
                     let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: Self.ring, bearing: win.wind.degrees)

@@ -22,13 +22,13 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
 ## Eigener Nutzen (Apple 4.3)
 - **„Beste Wahl heute“:** Karte mit der Geruchsfahne an jedem Sitz in der Farbe seines Urteils, darunter genau eine Empfehlung und das maßstäbliche Band des
   Büchsenlichts. Der empfohlene Sitz trägt den schwarzen Ring und in der Übersicht eine deutlich größere Fahne (`PlumeRoom.leading`, nah herangezoomt die echte Länge), die übrigen eine kürzere, blassere;
-  knappe und unpassende Sitze sind daneben kleiner, nur umrandet und in blasserer Schrift. Unter jedem anderen Sitz steht eine Zeile in derselben Richtung wie das Zeichen: beim Haken
-  „Passt bis 16 Uhr“, sonst „Passt ab 16 Uhr“ oder „Braucht N/NO“ (`SeatText.mapLine`, getestet). Anfangs stehen nur die Sitze da. Kirrung, Suhle und Co. (Zeichen und Name) und eigene Sichtungen erscheinen beim
+  knappe und unpassende Sitze sind daneben kleiner, nur umrandet und in blasserer Schrift. In der Übersicht ist nur der empfohlene Sitz beschriftet (`FacilityPin.isNamed`); Name und Grund der übrigen stehen nach dem Antippen, beim Hineinzoomen oder wenn es keine Empfehlung gibt. Dann steht unter jedem anderen Sitz eine Zeile in derselben Richtung wie das Zeichen: beim Haken
+  „Passt bis 16 Uhr“, sonst „Passt ab 16 Uhr“ oder „Braucht N/NO“ (`SeatText.mapLine`, getestet). Anfangs stehen nur die Sitze da. Kirrung, Suhle und Co. (als Zeichen, mit Namen erst nah) und eigene Sichtungen erscheinen beim
   Hineinzoomen oder über „Ebenen“ (`LayersSheet`); wer eine solche Einrichtung setzt, sieht sie ab dann. Sichtungen als blankes Trittsiegel (`TraceLayout`: neben Namen und Zeichen, höchstens 16 Punkte versetzt, dichte erst beim Hineinzoomen).
   Einstand und Wechsel kennt die App nicht als Eintrag (offene Idee).
   Dicht stehende Sitze: Zeichen rücken höchstens 16 Punkte zur Seite, eine Fahne endet vor dem nächsten Zeichen (`PlumeRoom`), Namen gehen vor Zeilen.
   Unter dem Lichtband steht der Wind nur dort, wo er dreht; darüber steht „Büchsenlicht bis 16:59“.
-  „Am längsten“ nur, wenn es genau einen solchen Sitz gibt. Kartengrund: Apple Standard in vollen Farben mit Gelände, ohne Schleier; `MapTone` verstärkt nur den Abstand von Wald, Feld, Wegen und Wasser (Höhenlinien liefert Apple nicht), nachts gedämpftes Waldgrün. Kräftig nur auf Übersichten; hinter Wind und Geruch (Sitz, Abschuss, Ansitz, Bezahlseite, „Ich“) die blasse Fassung (`isCalm`);
+  „Am längsten“ nur, wenn es genau einen solchen Sitz gibt. Kartengrund: Apple Standard mit Gelände, randlos; `MapTone` nimmt am Tag Farbe heraus und verstärkt die Helligkeitsstufen zwischen Wald, Feld, Wegen und Wasser (Höhenlinien liefert Apple nicht), damit Fahnen und Sitze die kräftigsten Farben sind; nachts gedämpftes Waldgrün. So auf Übersichten; hinter Wind und Geruch (Sitz, Abschuss, Ansitz, Bezahlseite, „Ich“) die blasse Fassung (`isCalm`);
   außerhalb des Reviers ein Schleier, auf Luftbildern ein dunkler, dort ist die ganze Kartenseite dunkel (`DarkPage`), weiße Schrift mit dunklem Schein. Karte, Luftbild und Luftbild mit Namen wählt man unter „Ebenen“ an Bildern vom eigenen Revier (auch beim Wählen einer Stelle, mit einem Tipp), beides Apple-Karten.
   Regel (`SeatOutlook.swift`, getestet): Der Sitz muss jetzt passen („knapp“ zählt nicht), dann gewinnt der, der am längsten passt, dann der nähere
   (nur bis 20 km), dann der Name. Aussagen über später nur mit lückenloser Apple-Vorhersage bis zum Lichtende; bei Handwind, ohne Netz oder mit
@@ -40,12 +40,12 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
   Läuft hier ein Ansitz: keine Rose, sondern die Fahne jetzt und gepunktet die nach dem Drehen; darunter „Du sitzt seit“ und die Dauer groß mit Lichtstreifen,
   Abschuss und Sichtung als Haupttasten, Beenden leise.
   Passt er erst später, steht „Passt ab 16 Uhr“ groß und „Jetzt knapp“ darunter.
-- **Ich:** ein großer Windkranz mit dem Kartenstück eines Sitzes, guten Winden und der Zahl der Erfolgstage je Wind (`Tally.wins`: Tage aus eigenen Einträgen
+- **Ich:** ein großer Windkranz um einen Sitz (ohne Karte), mit guten Winden und der Zahl der Erfolgstage je Wind (`Tally.wins`: Tage aus eigenen Einträgen
   mit Sitz und Wind, alle Jahre), darunter ein Ergebnissatz. Tippen oder die Pfeile zeigen den nächsten Sitz, der Satz öffnet die Strecke. Ohne Einträge
   steht dort, dass noch nichts da ist; Einträge ohne Wind werden gezählt genannt.
 - **Eintragen (Plus):** Kartenstück mit der Stelle, an die der Eintrag kommt (Sitz, Revier), darunter Abschuss und Sichtung groß, Einrichtung und Revier
   als ruhige Zeilen. Orte heißen wie Sitz oder Revier, Koordinaten stehen nur außerhalb.
-- **Größte Schrift:** Auch Kirrung, Suhle und Co. tragen auf der Karte ihr Zeichen und, wo Platz ist, ihren Namen.
+- **Größte Schrift:** Auch Kirrung, Suhle und Co. tragen auf der Karte ihr Zeichen und nah herangezoomt, wo Platz ist, ihren Namen.
 - **Ansitz** (`SittingLog.swift`, getestet): merkt sich nur auf dem iPhone Sitz und Beginn, zeigt „Ansitz seit 15:40“ auf Karte, Sitz und Ansitz. Das Plus
   übernimmt solange den Sitz, Beenden trägt den Ansitz unter Strecke › Ansitze ein (änderbar, löschbar, in der Sicherung). Höchstens einer läuft; ein Wechsel
   beendet den ersten. Nach 16 Stunden fragt die App nach dem Ende, statt es zu erfinden. Keine Ortung, keine Mitteilung.

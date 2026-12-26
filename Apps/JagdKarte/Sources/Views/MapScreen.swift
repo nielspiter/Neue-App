@@ -20,7 +20,7 @@ enum MapKind: String, CaseIterable, Identifiable {
     func style(relief: Bool) -> MapStyle {
         let ground: MapStyle.Elevation = relief ? .realistic : .flat
         switch self {
-        // Volle Farben: Wald, Feld und Wasser sind auf einen Blick zu unterscheiden. `MapTone` verstärkt ihren Abstand.
+        // Mit Wald, Feld, Wasser und Wegen. `MapTone` nimmt die Farbe zurück und verstärkt die Kanten.
         case .standard: return .standard(elevation: ground, emphasis: .automatic, pointsOfInterest: .excludingAll)
         case .hybrid: return .hybrid(elevation: ground, pointsOfInterest: .excludingAll)
         case .imagery: return .imagery(elevation: ground)
@@ -252,8 +252,8 @@ struct MapScreen: View {
             let look = MapTone.look(kind, dark: scheme == .dark)
             Map(position: $position, scope: scope) {
                 UserAnnotation()
-                // Nachts Waldgrün statt Apples Petrol, unter den Namen. Am Tag liegt nichts über der Karte.
-                if let shade { MapPolygon(shade).foregroundStyle(MapTone.nightTint).mapOverlayLevel(level: .aboveRoads) }
+                // Unter den Namen: nachts Waldgrün statt Apples Petrol, am Tag ein Hauch Weiß gegen das grelle Grün.
+                if let shade { MapPolygon(shade).foregroundStyle(scheme == .dark ? MapTone.nightTint : MapTone.dayTint).mapOverlayLevel(level: .aboveRoads) }
                 // Nachts liegt auch der Schleier unter den Namen: Flüsse und Orte wären sonst nicht zu lesen.
                 if let veil { MapPolygon(veil).foregroundStyle(veilColor).mapOverlayLevel(level: scheme == .dark ? .aboveRoads : .aboveLabels) }
                 ForEach(reviere) { r in
@@ -312,10 +312,6 @@ struct MapScreen: View {
             }
             .onGeometryChange(for: CGSize.self) { $0.size } action: { mapSize = $0 }
             .mapLook(look)
-            .overlay {
-                // Namen, die Apple am Bildrand abschneidet, laufen weich aus. Unten bleibt Apples Angabe frei.
-                if kind == .standard, !isAiming { EdgeFade().padding(.bottom, mapBottom + (big ? 74 : 40)) }
-            }
             .overlay {
                 if isAiming { Crosshair().allowsHitTesting(false) }
             }
@@ -414,9 +410,9 @@ struct MapScreen: View {
         }
     }
 
-    /// Dieselbe Fläche ohne Aussparung, für den Nachtton der Karte.
+    /// Dieselbe Fläche ohne Aussparung, für den Farbton der Karte.
     private var shade: MKPolygon? {
-        guard kind == .standard, scheme == .dark, !isAiming, let first = reviere.first(where: { $0.boundary.count >= 3 })?.boundary.first else { return nil }
+        guard kind == .standard, !isAiming, let first = reviere.first(where: { $0.boundary.count >= 3 })?.boundary.first else { return nil }
         let outer = Self.surroundings(first)
         return MKPolygon(coordinates: outer, count: outer.count)
     }
@@ -463,7 +459,8 @@ struct MapScreen: View {
         return ScentPlumeView.capped(CGVector(dx: to.x - from.x, dy: to.y - from.y))
     }
 
-    /// Fahnen und Beschriftungen dort, wo sie nichts verdecken und nicht auf der Grenze stehen. Hat ein Name keinen Platz, bleibt das Zeichen antippbar.
+    /// Fahnen und Beschriftungen dort, wo sie nichts verdecken und nicht auf der Grenze stehen. In der Übersicht ist nur
+    /// der empfohlene Sitz beschriftet. Hat ein Name keinen Platz, bleibt das Zeichen antippbar.
     private func marks(_ proxy: MapProxy, chosen: UUID?, day: WindTimeline) -> Marks {
         guard !drawing, mapSize.width > 0, span < 0.2 else { return Marks() }
         let facilities = shownFacilities
@@ -475,7 +472,8 @@ struct MapScreen: View {
             let isSeat = f.kind.isSeat, isChosen = f.id == chosen
             let outlook = day.outlook(good: f.goodWinds)
             let isQuiet = isSeat && FacilityPin.isQuiet(outlook.fit, isChosen: isChosen, hasChoice: chosen != nil)
-            let lines = FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, large: big)
+            let isNamed = FacilityPin.isNamed(isChosen: isChosen, hasChoice: chosen != nil, near: near)
+            let lines = isNamed ? FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, large: big) : []
             short[f.id] = FacilityPin.shortSize(lines, large: big)
             if isSeat { reaches[f.id] = plumeReach(f, from: p, proxy) }
             items.append(NameLayout.Item(id: f.id, isSeat: isSeat, point: p,
@@ -576,8 +574,8 @@ struct MapScreen: View {
             // Deckt bis unter die letzte Zeile, dann schnell aus, damit die Grenze oben klar bleibt.
             let drawn: [Gradient.Stop] = [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0.94), location: 0.86),
                                           .init(color: AppRecipe.page.opacity(0), location: 1)]
-            LinearGradient(stops: kind == .standard ? drawn : EdgeFade.photoHead, startPoint: .top, endPoint: .bottom)
-                .frame(height: headBottom / (kind == .standard ? 0.86 : EdgeFade.photoText))
+            LinearGradient(stops: kind == .standard ? drawn : HeadFade.stops, startPoint: .top, endPoint: .bottom)
+                .frame(height: headBottom / (kind == .standard ? 0.86 : HeadFade.text))
                 .ignoresSafeArea(edges: .top)
                 .allowsHitTesting(false)
         }

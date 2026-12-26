@@ -267,9 +267,9 @@ struct MapCredit: View {
     }
 }
 
-/// Zeichen einer Einrichtung auf der Karte. Jeder Sitz trägt seine Geruchsfahne in der Farbe seines Urteils und seinen Namen; der empfohlene
-/// dazu Hochsitz, Haken und schwarzen Ring. Unter jedem anderen Sitz steht eine Zeile, warum er jetzt passt oder nicht; passt er nicht, sind Zeichen und
-/// Schrift kleiner und blasser. Andere Einrichtungen (Kirrung, Suhle …) sind eine kleine helle Scheibe mit ihrem Zeichen und Namen, erst auf Wunsch.
+/// Zeichen einer Einrichtung auf der Karte. Jeder Sitz trägt seine Geruchsfahne in der Farbe seines Urteils; der empfohlene dazu Namen, Hochsitz,
+/// Haken und schwarzen Ring. Die übrigen sagen in der Übersicht nur mit ihrem Zeichen, ob sie passen; Name und Grund stehen nach dem Antippen oder
+/// Hineinzoomen da (`isNamed`). Andere Einrichtungen (Kirrung, Suhle …) sind eine kleine helle Scheibe mit ihrem Zeichen, erst auf Wunsch.
 /// Die Tippfläche ist größer als das Zeichen (Handschuhe).
 struct FacilityPin: View {
     let facility: Facility
@@ -280,7 +280,7 @@ struct FacilityPin: View {
     var isChosen = false
     /// Passt nicht, während ein anderer empfohlen wird: tritt zurück.
     var isQuiet = false
-    /// Lage der Beschriftung unter dem Zeichen, `nil` = kein Platz.
+    /// Lage der Beschriftung unter dem Zeichen, `nil` = keine oder kein Platz.
     var name: NameLayout.Spot?
     /// Geruchsfahne in Bildpunkten, `nil` = keine.
     var plume: ScentPlumeView?
@@ -304,6 +304,9 @@ struct FacilityPin: View {
 
     /// Knappe und unpassende Sitze treten zurück, aber nur neben einer Empfehlung. Passt keiner, bleiben alle gleich.
     static func isQuiet(_ fit: WindFit, isChosen: Bool, hasChoice: Bool) -> Bool { hasChoice && !isChosen && (fit == .borderline || fit == .bad) }
+
+    /// Wer beschriftet ist: In der Übersicht nur der empfohlene Sitz. Nah herangezoomt alle, ebenso, solange es keine Empfehlung gibt.
+    static func isNamed(isChosen: Bool, hasChoice: Bool, near: Bool) -> Bool { isChosen || near || !hasChoice }
 
     /// Eine Zeile der Beschriftung.
     struct Line: Equatable {
@@ -569,7 +572,9 @@ enum NameLayout {
     static func spots(_ items: [Item], short: [UUID: CGSize], in bounds: CGRect, avoiding borders: [[CGPoint]] = [], plumes: [[CGPoint]] = [],
                       strict: Bool = false) -> [UUID: Spot] {
         let full = place(items, in: bounds, avoiding: borders, plumes: plumes, strict: strict)
-        let tight = Set(items.filter { item in
+        // Wer keine Beschriftung haben soll, braucht auch keinen Platz dafür.
+        let named = items.filter { $0.size.width > 0 }
+        let tight = Set(named.filter { item in
             guard let spot = full[item.id] else { return true }
             let box = CGRect(x: item.point.x + spot.x - item.size.width / 2, y: item.point.y + spot.y - item.size.height / 2,
                              width: item.size.width, height: item.size.height)
@@ -587,11 +592,11 @@ enum NameLayout {
         }
         let some = shortened(tight)
         // Stehen die Sitze so dicht, dass einer ohne Namen bliebe, zählen die Namen mehr als die Zeilen darunter.
-        let seats = items.filter(\.isSeat).map(\.id)
+        let seats = named.filter(\.isSeat).map(\.id)
         guard seats.contains(where: { some[$0] == nil }) else { return some }
         let all = shortened(Set(items.map(\.id)))
-        func named(_ spots: [UUID: Spot]) -> Int { seats.filter { spots[$0] != nil }.count }
-        return named(all) > named(some) ? all : some
+        func count(_ spots: [UUID: Spot]) -> Int { seats.filter { spots[$0] != nil }.count }
+        return count(all) > count(some) ? all : some
     }
 
     /// Versatz der Namensmitte gegenüber dem Zeichen; fehlt der Eintrag, hat der Name keinen Platz.
@@ -671,32 +676,14 @@ enum NameLayout {
     }
 }
 
-/// Weicher Rand links und rechts auf der laufenden Karte: Dort schneidet Apple Orts- und Flussnamen ab. Nach unten läuft er vor Apples Angabe aus.
-/// Nicht auf der Sitzseite: Dort sah er wie ein Rahmen aus.
-struct EdgeFade: View {
-    /// Weicher Auslauf unter dem Kopf auf Luftbildern: Dort sähe die harte Kante der hellen Karte wie ein aufgeklebter Balken aus.
-    /// Bis `photoText` der Höhe steht Schrift darauf.
-    static let photoText: CGFloat = 0.74
-    static let photoHead: [Gradient.Stop] = [
+/// Weicher Auslauf unter dem Kopf auf Luftbildern: Dort sähe die harte Kante der hellen Karte wie ein aufgeklebter Balken aus.
+enum HeadFade {
+    /// Bis hierhin (Anteil der Höhe) steht Schrift darauf.
+    static let text: CGFloat = 0.74
+    static let stops: [Gradient.Stop] = [
         .init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0.93), location: 0.66), .init(color: AppRecipe.page.opacity(0.76), location: 0.76),
         .init(color: AppRecipe.page.opacity(0.42), location: 0.86), .init(color: AppRecipe.page.opacity(0.14), location: 0.94), .init(color: AppRecipe.page.opacity(0), location: 1)
     ]
-
-    var body: some View {
-        HStack(spacing: 0) {
-            LinearGradient(colors: [AppRecipe.page, AppRecipe.page.opacity(0)], startPoint: .leading, endPoint: .trailing).frame(width: 24)
-            Spacer(minLength: 0)
-            LinearGradient(colors: [AppRecipe.page.opacity(0), AppRecipe.page], startPoint: .leading, endPoint: .trailing).frame(width: 24)
-        }
-        .mask {
-            VStack(spacing: 0) {
-                Color.black
-                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 72)
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
 }
 
 /// Eigene Sichtung auf der laufenden Karte: das blanke Trittsiegel aus dem Einstieg, ohne Scheibe, damit sie nie wie ein Abschuss aussieht.

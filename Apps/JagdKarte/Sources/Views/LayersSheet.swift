@@ -90,13 +90,22 @@ struct LayersSheet: View {
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
+    private func outside(_ ground: Path, _ size: CGSize) -> Path {
+        var path = Path(CGRect(origin: .zero, size: size))
+        path.addPath(ground)
+        return path
+    }
+
     /// Dasselbe Stück Revier in jeder Kartenart; ohne Revier die Gegend des Beispiels.
     private func picture(_ kind: MapKind) -> some View {
         let size = Self.picture, mid = CGPoint(x: size.width / 2, y: size.height / 2)
         let fit = RevierFit(boundary, size: size, padding: 6) ?? RevierFit(around: DemoData.center, meters: 700, radius: size.height / 2, mid: mid)
+        let veil: Color = kind == .standard ? AppRecipe.page.opacity(0.82) : Color.black.opacity(0.45)
         return ZStack {
             MapImage(fit: fit, size: size, kind: kind)
             if boundary.count >= 3 {
+                // Wie auf der Karte tritt alles außerhalb zurück, dazu die Namen, die Apple am Bildrand abschneidet.
+                outside(fit.path(boundary), size).fill(veil, style: FillStyle(eoFill: true))
                 fit.path(boundary).stroke(kind == .standard ? AppRecipe.ink : .white, style: StrokeStyle(lineWidth: 1.8, lineJoin: .round))
             }
         }
