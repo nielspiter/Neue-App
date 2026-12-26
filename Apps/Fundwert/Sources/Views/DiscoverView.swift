@@ -55,7 +55,9 @@ struct DiscoverView: View {
         VStack(alignment: .leading, spacing: gross ? 32 : 18) {
             ForEach(Array(stuecke.enumerated()), id: \.element.id) { index, stueck in
                 Offen(stueck: stueck) {
-                    Fundreihe(stueck: stueck, skala: skala, hoehe: index == 0 ? hoehe : gross ? 176 : hoehe * 0.56, art: index == 0 ? .erste : .weitere)
+                    Fundreihe(stueck: stueck, skala: skala, hoehe: index == 0 ? (gross ? hoehe : hoehe - 14) : gross ? 176 : hoehe * 0.56, art: index == 0 ? .erste : .weitere)
+                        // Luft zur Überschrift: Ein hohes Stück reicht bis an seine Oberkante.
+                        .padding(.top, index == 0 && !gross ? 14 : 0)
                 }
                 if gross, index == 0 { knoepfe.padding(.top, -12) }
             }

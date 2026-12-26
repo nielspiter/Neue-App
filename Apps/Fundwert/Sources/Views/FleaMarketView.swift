@@ -7,17 +7,15 @@ struct FleaMarketView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(filter: #Predicate<Find> { $0.askingPrice > 0 }, sort: \Find.createdAt, order: .reverse) private var finds: [Find]
-    @Query(filter: #Predicate<Find> { $0.inCollection == true }) private var eigene: [Find]
-    @Query private var pieces: [Piece]
     @State private var priceText = ""
     @FocusState private var priceFocused: Bool
     let onCheck: (Double) -> Void
 
     private var price: Double { SoldItems.parse(priceText) }
 
-    /// Dieselbe Skala wie in der Sammlung, auf die auch der höchste verlangte Preis passt.
+    /// Eine Skala für alle Funde, auf die auch der höchste verlangte Preis passt.
     private var skala: Preisskala? {
-        guard let werte = Preisskala.gemeinsam(finds.map { Stueckwert.von($0) }, sammlung: Stueckwert.sammlung(eigene, pieces)) else { return nil }
+        guard let werte = Preisskala.gemeinsam(finds.map { Stueckwert.von($0) }) else { return nil }
         let preise = finds.filter { $0.analysis?.value.normalized.currency == werte.currency }.map(\.standpreis)
         return Preisskala(ende: Valuation.niceMax(max(werte.ende, preise.max() ?? 0)), currency: werte.currency)
     }

@@ -1068,7 +1068,6 @@
 
 /* Preisbrett (25.12.2026) */
 "vitrine.if" = "Prezzo per lo stato: %@";
-"vitrine.if.photo" = "Stato ipotetico: %@. Foto: oggi.";
 "vitrine.photo" = "come nella foto";
 "flea.sign" = "al banco";
 "flea.retake" = "Scatta un'altra foto";

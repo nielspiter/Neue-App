@@ -394,7 +394,7 @@ struct Preisskala: Equatable {
     var currency = ""
 
     /// Eine Skala für alle gezeigten Stücke, damit ihre Bretter vergleichbar sind; `nil`, wenn keines einen Betrag hat.
-    /// `sammlung` = alle Stücke des Besitzers: Mit ihnen steht dasselbe Stück auf Start, in der Sammlung und beim Flohmarkt auf derselben Skala.
+    /// `sammlung` = alle Stücke des Besitzers: Mit ihnen steht dasselbe Stück auf Start und in der Sammlung auf derselben Skala.
     static func gemeinsam(_ werte: [Stueckwert], sammlung: [Stueckwert] = []) -> Preisskala? {
         let gezeigt = werte.compactMap { $0.spanne?.normalized }.filter { $0.high > 0 }
         guard let currency = gezeigt.first?.currency else { return nil }

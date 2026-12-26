@@ -1068,7 +1068,6 @@
 
 /* Preisbrett (25.12.2026) */
 "vitrine.if" = "Preço para o estado: %@";
-"vitrine.if.photo" = "Estado suposto: %@. Foto: hoje.";
 "vitrine.photo" = "como na foto";
 "flea.sign" = "na banca";
 "flea.retake" = "Tirar outra foto";

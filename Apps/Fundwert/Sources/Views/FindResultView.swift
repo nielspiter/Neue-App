@@ -230,7 +230,7 @@ struct FindResultView: View {
     }
 
     private var risk: String { ["low", "medium", "high"].contains(analysis.reproductionRisk) ? analysis.reproductionRisk : "medium" }
-    private var riskColor: Color { risk == "low" ? Inv.good : risk == "high" ? Inv.bad : Inv.offen }
+    private var riskColor: Color { risk == "low" ? Inv.good : risk == "high" ? Inv.bad : Inv.warn }
 
     // MARK: Zeilen
 
@@ -379,9 +379,9 @@ struct Wertblock<Knopf: View>: View {
     /// Festes Leerzeichen vor dem Punkt: Er bleibt am Zeilenende und beginnt nie eine Zeile.
     private var schaeden: String { analysis.visibleSpots.map(\.label).filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ") }
 
-    /// Gilt der große Preis nicht für das Foto, steht dabei, für welchen Zustand er gilt und dass das Foto das Stück von heute zeigt.
+    /// Gilt der große Preis nicht für das Foto, steht dabei, für welchen Zustand er gilt.
     private var zeile: String {
-        if stage != eigene { return T("vitrine.if.photo", Valuation.stufentitel(stage, analysis.condition)) }
+        if stage != eigene { return T("vitrine.if", Valuation.stufentitel(stage, analysis.condition)) }
         return analysis.period.label.isEmpty ? T("era.unknown") : T("inv.result.period", analysis.period.label)
     }
 }
@@ -490,7 +490,7 @@ struct AuthenticityNote: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             CatalogHeading(T("auth.title"))
-            StatusPunkt(text: T("auth.risk.\(level)"), color: level == "low" ? Inv.good : level == "high" ? Inv.bad : Inv.offen)
+            StatusPunkt(text: T("auth.risk.\(level)"), color: level == "low" ? Inv.good : level == "high" ? Inv.bad : Inv.warn)
             ForEach(signals, id: \.self) { signal in
                 Text(signal).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
                     .fixedSize(horizontal: false, vertical: true)
