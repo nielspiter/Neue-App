@@ -182,7 +182,7 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        try? context.delete(model: KetoMeal.self)
+        try? context.deleteEach(KetoMeal.self)
         try? context.save()
         planStore.plan = nil
         badges.reset()
