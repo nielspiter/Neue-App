@@ -314,7 +314,7 @@ struct MurentoPaywall: View {
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(isLarge ? .body : .footnote)
+                .font(isLarge ? .body : .caption)
                 .foregroundStyle(Style.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
