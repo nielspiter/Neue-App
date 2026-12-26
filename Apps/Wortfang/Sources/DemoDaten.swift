@@ -21,7 +21,7 @@ struct BeispielSzenen: Decodable {
         /// Name je Sprache.
         let titel: [String: String]
         let woerter: [Wort]
-        /// Stellen im Foto ohne Schild (Kopf und Hals des Hundes, das Gericht), die wichtigste zuerst.
+        /// Stellen im Foto ohne Schild (Kopf, Anhänger und Hals des Hundes, das Gericht), die wichtigste zuerst.
         let frei: [[Double]]?
 
         var freieStellen: [CGRect] { SceneEntry.flaechen(frei) }

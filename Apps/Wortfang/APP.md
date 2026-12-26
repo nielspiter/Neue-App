@@ -7,14 +7,14 @@ Bundle-ID: `com.nielspiter.wortfang` · Proxy-ID: `wortfang` · Abos: `wortfang.
 Aufbau-Variante: Menü floating (eigene Fünfer-Leiste) · Fortschritt counter · Antworten tiles · Titel links · Bezahlseite eigene (`PictolexPaywall`) · Analyse rings.
 
 ## Aussehen (Meisterentwurf 25.12.2026)
-Das Wort hängt am Ding. Rotes leeres Schild = fehlt heute; weißes Schild = wird gelernt; Haken = sitzt; Fragezeichen am Schild = KI unsicher.
+Das Wort hängt am Ding. Rotes leeres Schild = fehlt heute; weißes Schild = wird gelernt; Haken = sitzt (in den kleinen Fotos ein Ring); Fragezeichen am Schild = KI unsicher.
 Rot heißt nur „fehlt heute“, nie „daneben“ und nie „heute“; Schwarz ist Bedienung. Ein Schild steht neben seinem Ding und verdeckt nie das gefragte (`Schilder.anordnen`, mit Tests).
 Es verdeckt auch kein anderes benanntes Ding, solange Platz ist (`Schilder.tabu`); in der Runde zeigt das Foto dafür notfalls mehr Umgebung (`Schilder.nahsicht`). Rote Linien haben eine weiße Kontur.
 Kleine Bilder zeigen das ganze Ding (`DingBild`); leere Flächen wie Himmel stehen nie vorn auf einem Stapel (`Bildkontrast`).
 Foto und genannte Zahl passen zusammen: Was nicht im Ausschnitt liegt, zählt „+1 außerhalb“ (`Bildfeld.passend`, `Aussenzahl`).
-Auf „Heute“ trägt jede Lücke ihr rotes Schild, bekannte Wörter stehen weiß daneben; ab der fünften Lücke bleibt nur der rote Punkt.
-Gesichter bleiben frei: in Beispielfotos nach `SceneEntry.frei` (Hundekopf, Gericht), in eigenen Fotos sucht das iPhone sie selbst (`Gesichter`, nichts davon wird gespeichert).
-Fäden laufen genau gerade oder mindestens 14 Grad schräg (`Schilder.begradigt`). Kleine Fotos unter „Fotos“: weiße Punkte wie in der Einzelansicht, rot = fehlt heute.
+Auf „Heute“ trägt jede Lücke ihr rotes Schild, bekannte Wörter stehen weiß daneben.
+Gesichter bleiben frei: in Beispielfotos nach `SceneEntry.frei` (Hundekopf und Anhänger, Gericht), in eigenen Fotos sucht das iPhone sie selbst (`Gesichter`, nichts davon wird gespeichert).
+Fäden laufen möglichst genau gerade oder mindestens 14 Grad schräg (`Schilder.begradigt`), aber nie dafür lang über andere Dinge.
 Der Abschluss zeigt je neu sitzendem Wort einen Ausschnitt aus seinem Foto, höchstens so nah, wie es scharf bleibt; das breite Feld bekommt das Foto mit den meisten Bildpunkten. Beispielbilder: Heute Hund, Runde Supermarkt, Tippen und größte Schrift Garten.
 Seiten: Heute · Fotos · Kamera · Wörter · Ich. Alle Zahlen (fehlt heute, Runde, Stufen, morgen) kommen aus `Tagesstand` in `Lernlogik.swift`.
 

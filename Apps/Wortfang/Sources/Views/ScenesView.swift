@@ -1,8 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fotos“: die eigenen Fotos in ihrem Format, zwei Spalten, mit einem Punkt an jedem Ding: weiß wie in der Einzelansicht, rot, was heute
-/// fehlt; daneben steht in Rot, wie viele das sind.
+/// „Fotos“: die eigenen Fotos in ihrem Format, zwei Spalten, mit einem Punkt an jedem Ding (rot = fehlt heute, Ring = sitzt).
 /// Das Startpaket steht daneben, nach Anlass gegliedert. Die Suche findet Fotos und Wörter in beiden.
 struct ScenesView: View {
     @Environment(WortSpeicher.self) private var store
@@ -113,7 +112,7 @@ struct ScenesView: View {
         let fehlen = stand.fehlen(in: scene)
         return NavigationLink(value: scene.id) {
             VStack(alignment: .leading, spacing: 7) {
-                SzenenFoto(bild: store.bild(for: scene), schilder: Schild.aus(scene.words) { stand.fehlt.contains($0.id) ? .leer : .wort }, punkt: 7.2, nurPunkte: true)
+                SzenenFoto(bild: store.bild(for: scene), schilder: Schild.aus(scene.words) { stand.zustand($0) }, punkt: 7.2, nurPunkte: true)
                     .aspectRatio(seite(scene), contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: Stil.radiusFoto, style: .continuous))
                 ViewThatFits(in: .horizontal) {

@@ -197,10 +197,11 @@ struct PictolexPaywall: View {
             Haptics.tick()
             gewaehlt = angebot.id
         } label: {
-            HStack(alignment: .center, spacing: 12) {
+            HStack(alignment: gross ? .top : .center, spacing: 12) {
                 Circle()
                     .strokeBorder(an ? Stil.tinte : Stil.rahmen, lineWidth: an ? 7 : 1.5)
                     .frame(width: 24, height: 24)
+                    .padding(.top, gross ? 10 : 0)
                 if gross {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).schrift(.textStark).foregroundStyle(Stil.tinte)

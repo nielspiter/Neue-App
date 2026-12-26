@@ -33,8 +33,6 @@ struct Schild: Identifiable, Equatable {
     let lage: CGPoint
     let umfang: CGSize
     var zustand: SchildZustand
-    /// Zu viele Schilder im Bild: Dieses Ding trägt nur seinen Punkt.
-    var nurPunkt = false
 
     /// Fläche des Dings im Foto, Anteile 0…1.
     var feld: CGRect { CGRect(x: lage.x - umfang.width / 2, y: lage.y - umfang.height / 2, width: umfang.width, height: umfang.height) }
@@ -98,7 +96,8 @@ enum Schilder {
         let x = min(max(punkt.x, platz.minX + 8), platz.maxX - 8)
         // Liegt der Punkt seitlich auf Höhe des Schilds, setzt der Faden an der Seite an, nie an der Kante unter dem Wort.
         let neben = (punkt.x < platz.minX || punkt.x > platz.maxX) && punkt.y >= platz.minY && punkt.y <= platz.maxY
-        let rand = neben ? min(platz.height / 2, 7) : 0
+        // Nur knapp über der Ecke: So läuft der Faden auch zu einem Ding ganz unten im Foto noch gerade.
+        let rand: CGFloat = neben ? min(platz.height / 2, 3) : 0
         return CGPoint(x: x, y: min(max(punkt.y, platz.minY + rand), platz.maxY - rand))
     }
 
@@ -126,23 +125,6 @@ enum Schilder {
             if feld.contains(CGPoint(x: linie.von.x + quer * t, y: linie.von.y + hoch * t)) { innen += 1 }
         }
         return CGFloat(innen) / 20 * hypot(quer, hoch)
-    }
-
-    /// Welche Punkte ein Schild bekommen, wenn es zu viele sind: der erste und dann immer der, der am weitesten von den gewählten entfernt liegt.
-    static func auswahl(_ punkte: [CGPoint], hoechstens: Int) -> Set<Int> {
-        guard punkte.count > hoechstens else { return Set(punkte.indices) }
-        var gewaehlt: [Int] = [0]
-        while gewaehlt.count < hoechstens {
-            var bester = 0
-            var weitester: CGFloat = -1
-            for i in punkte.indices where !gewaehlt.contains(i) {
-                let abstaende = gewaehlt.map { hypot(punkte[i].x - punkte[$0].x, punkte[i].y - punkte[$0].y) }
-                let naechster = abstaende.min() ?? 0
-                if naechster > weitester + 0.0001 { (bester, weitester) = (i, naechster) }
-            }
-            gewaehlt.append(bester)
-        }
-        return Set(gewaehlt)
     }
 
     /// Platz je Ding oder `nil` (nur Punkt). Mehrere Reihenfolgen werden probiert; die mit den kürzesten Fäden gewinnt.
@@ -211,7 +193,8 @@ enum Schilder {
                     for feld in andere { verdeckt += deckt(platz, feld) }
                     var kosten = hypot(linie.nach.x - punkt.x, linie.nach.y - punkt.y) + zuschlag + strafe + 90 * verdeckt
                     if schleift(linie, platz) { kosten += 70 }
-                    if schief(linie.von, linie.nach) { kosten += 190 }
+                    // Lieber leicht schief als ein langer Faden quer über Teller und Besteck.
+                    if schief(linie.von, linie.nach) { kosten += 60 }
                     // Möglichst kurz über ein Gesicht und nicht durch den Punkt eines anderen Dings.
                     for feld in sperre { kosten += weg(linie, durch: feld) }
                     if uebrige.contains(where: { kreuzt(linie, punktfelder[$0]) }) { kosten += 60 }
@@ -351,12 +334,11 @@ enum Bildfeld {
         return CGRect(x: x, y: y, width: b, height: h)
     }
 
-    /// Größter Zoom, bei dem das Foto auf dem iPhone (drei Bildpunkte je Punkt) noch scharf aussieht. `dichte`: So viele Bildpunkte des
-    /// Geräts darf ein Bildpunkt des Fotos höchstens füllen.
-    static func scharf(bild: CGSize, rahmen: CGSize, dichte: CGFloat = 1.25) -> CGFloat {
+    /// Größter Zoom, bei dem das Foto auf dem iPhone (drei Bildpunkte je Punkt) noch scharf aussieht.
+    static func scharf(bild: CGSize, rahmen: CGSize) -> CGFloat {
         guard bild.width > 0, bild.height > 0, rahmen.width > 0, rahmen.height > 0 else { return 1 }
         let fuellend = max(rahmen.width / bild.width, rahmen.height / bild.height)
-        return max(dichte / 3 / fuellend, 1)
+        return max(1.25 / 3 / fuellend, 1)
     }
 
     /// Sichtbare Teile von Flächen des Fotos (Anteile 0…1) im Rahmen; schmale Reste unter 4 Punkten zählen nicht.
@@ -480,8 +462,6 @@ struct SzenenFoto: View {
     var nachbarn: [CGRect] = []
     /// Nahaufnahme nur so groß, wie das Foto scharf bleibt.
     var scharf = false
-    /// Mit `scharf`: So viele Bildpunkte des Geräts darf ein Bildpunkt des Fotos füllen.
-    var dichte: CGFloat = 1.25
     /// Zählt Wörter, die nicht im Bild sind, damit Foto und genannte Zahl zusammenpassen.
     var aussen: Aussenzahl = .keine
     /// Mitzuzählende Wörter, die gar kein Ding im Foto haben.
@@ -547,7 +527,7 @@ struct SzenenFoto: View {
     /// Nahaufnahme eines einzelnen Worts: so nah wie möglich, ohne dass sein Schild ein anderes benanntes Ding verdeckt.
     private func nahsicht(_ rahmen: CGSize) -> Schilder.Nahsicht? {
         guard case .ding(let lage, let umfang) = ausschnitt, let bild, let schild = schilder.first, rahmen.width > 0, rahmen.height > 0 else { return nil }
-        let grenze: CGFloat = scharf ? Bildfeld.scharf(bild: bild.size, rahmen: rahmen, dichte: dichte) : 2.1
+        let grenze: CGFloat = scharf ? Bildfeld.scharf(bild: bild.size, rahmen: rahmen) : 2.1
         let schriften: [CGFloat] = schrift > 17 ? [schrift, 17] : [schrift]
         return Schilder.nahsicht(bild: bild.size, rahmen: rahmen, lage: lage, umfang: umfang, nachbarn: nachbarn, schriften: schriften,
                                  hoechstens: min(grenze, 2.1), gesperrt: frei) { schrift in
@@ -595,7 +575,7 @@ struct SzenenFoto: View {
 
     /// Breite nach dem fehlenden Wort: So lang wie das Wort ist auch die Lücke.
     private func groesse(_ schild: Schild, schrift: CGFloat) -> CGSize? {
-        guard !nurPunkte, !schild.nurPunkt else { return nil }
+        guard !nurPunkte else { return nil }
         let extra: CGFloat
         switch schild.zustand {
         case .punkt, .sitzt: return nil

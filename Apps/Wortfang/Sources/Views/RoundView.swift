@@ -447,10 +447,9 @@ struct AufgabenGeruest<Oben: View, Unten: View>: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if let bild, let lage = word.lage {
-                        // Kleine Fotos nur so nah, dass sie nicht verschwimmen.
                         SzenenFoto(bild: bild, schilder: Schild.aus([word]) { _ in zustand }, ausschnitt: .ding(lage, word.umfang),
                                    schrift: word.display.count > 18 ? 17 : 24, punkt: 12,
-                                   frei: store.frei(word: word), nachbarn: store.nachbarn(word: word), scharf: bild.size.width < 1200, dichte: 2, ansage: ansage)
+                                   frei: store.frei(word: word), nachbarn: store.nachbarn(word: word), ansage: ansage)
                             .frame(height: hoehe(geo.size.height))
                     }
                     inhalt

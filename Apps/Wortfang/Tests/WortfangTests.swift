@@ -1073,18 +1073,23 @@ final class WortfangTests: XCTestCase {
         }
     }
 
-    /// Erster Tag: Von sechs Lücken tragen vier ein Schild, die übrigen behalten ihren roten Punkt; bekannte Wörter bleiben, wie sie sind.
-    func testAtMostFourRedLabels() {
-        let umfang = CGSize(width: 0.1, height: 0.1)
-        func schild(_ x: CGFloat, _ zustand: SchildZustand) -> Schild {
-            Schild(id: UUID(), text: "wort", lage: CGPoint(x: x, y: 0.5), umfang: umfang, zustand: zustand)
+    /// Ergebnis: Das Schild der Gabel steht neben ihr, kein langer Faden quer über den Teller.
+    func testLabelsStayCloseInTheResult() throws {
+        let foto = try XCTUnwrap(try fotos("it").first { $0.id == "fruehstueck" })
+        let rahmen = CGSize(width: 402, height: 433)
+        let feld = Bildfeld.feld(bild: foto.bild, rahmen: rahmen)
+        var dinge: [Schilder.Ding] = []
+        for word in foto.words {
+            let lage = try XCTUnwrap(word.lage)
+            guard let teil = Bildfeld.sicht(lage, word.umfang, in: feld, rahmen: rahmen) else { continue }
+            let mass = SzenenFoto.mass(word.display.gesetzt, extra: 0, schrift: 16)
+            dinge.append(Schilder.Ding(punkt: teil.punkt, groesse: teil.groesse, schild: mass, gefragt: false))
         }
-        let sechs = [0.1, 0.15, 0.4, 0.45, 0.7, 0.9].map { schild($0, .leer) } + [schild(0.5, .wort)]
-        let teile = TodayView.hoechstensVier(sechs)
-        XCTAssertEqual(teile.count, 7)
-        XCTAssertEqual(teile.filter { $0.zustand == .leer && !$0.nurPunkt }.count, 4)
-        XCTAssertFalse(teile[6].nurPunkt)
-        XCTAssertFalse(TodayView.hoechstensVier(Array(sechs.prefix(4))).contains { $0.nurPunkt })
+        let plaetze = Schilder.anordnen(dinge, rahmen: rahmen)
+        for i in dinge.indices {
+            let ende = Schilder.ansatz(dinge[i].punkt, try XCTUnwrap(plaetze[i]))
+            XCTAssertLessThan(hypot(ende.x - dinge[i].punkt.x, ende.y - dinge[i].punkt.y), 130, "\(i)")
+        }
     }
 
     /// „Ich“: Die fünf Stapel zeigen fünf verschiedene Fotos.
