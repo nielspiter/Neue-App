@@ -31,7 +31,7 @@
 "core.settings.freeLeft.card" = "de %d páginas gratuitas por usar";
 "core.settings.getPremium.card" = "Ler mais páginas";
 "core.settings.privacy.body" = "Sem conta, sem nuvem. As fotos, a sua nota opcional, a língua de destino, a língua da app, o país e um identificador aleatório vão para o serviço de IA %@ apenas para análise. Nós não guardamos nada disso; o serviço pode conservar os pedidos por breves instantes. Os resultados e o histórico ficam apenas neste iPhone.";
-"credits.changes" = "As páginas de exemplo vêm de coleções públicas. Recortámos as imagens. A ortografia atual e as traduções são nossas.";
+"credits.changes" = "As páginas de exemplo vêm de coleções públicas. Recortámos as imagens e aumentámos o contraste da escrita esbatida. A ortografia atual e as traduções são nossas.";
 "credits.title" = "Créditos das imagens";
 "demo.aarau.role.fiertz" = "Companheiro de viagem";
 "demo.aarau.role.schmidlin" = "Visitante";
@@ -113,7 +113,7 @@
 "limit.title" = "%d páginas lidas este mês";
 "line.edit" = "Alterar linha";
 "line.edited" = "alterado à mão";
-"line.hint" = "As palavras incertas têm um sublinhado ponteado; toque nelas para ver as leituras possíveis. Mantenha uma linha premida para a alterar.";
+"line.hint" = "Toque numa linha para a ver em grande. As palavras incertas têm um sublinhado ponteado; toque nelas para ver as leituras possíveis. Mantenha uma linha premida para a alterar.";
 "line.move.below" = "Mover também as linhas abaixo";
 "line.move.down" = "Descer o recorte";
 "line.move.hint" = "Mova a foto até a linha ficar na moldura";
@@ -121,6 +121,8 @@
 "line.number" = "Linha %d";
 "line.of" = "Linha %1$d de %2$d";
 "line.of.page" = "Linha %1$d de %2$d, página %3$d";
+"lines.of" = "Linhas %1$d a %2$d de %3$d";
+"lines.of.page" = "Linhas %1$d a %2$d de %3$d, página %4$d";
 "line.reset" = "Repor a primeira leitura";
 "line.reset.confirm" = "As suas alterações nesta linha perdem-se.";
 "line.unclearWord" = "Não é claro onde esta palavra está na linha. Corrija aqui a linha.";
@@ -135,6 +137,7 @@
 "me.free" = "%d páginas grátis";
 "me.free.one" = "1 página grátis";
 "me.free.samples" = "Os exemplos não contam.";
+"me.keep" = "A sua pasta fica neste iPhone. As fotos vão para o serviço de IA apenas para serem lidas.";
 "me.legal" = "Informação legal";
 "me.offers" = "Ver ofertas";
 "me.pages.month" = "Páginas lidas este mês: %1$d de %2$d";

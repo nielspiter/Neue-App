@@ -83,10 +83,30 @@ extension View {
         background(Ink.desk.ignoresSafeArea())
     }
 
+    /// Bei sehr großer Schrift läuft der Text über einem festen Knopf weich aus, statt mitten in einer Zeile abgeschnitten zu werden.
+    func fadesContentAbove() -> some View { modifier(FadeAbove()) }
+
     /// Gerollter Inhalt verschwindet unter Uhr und Kopfleiste, statt dort durchzuscheinen.
     func keepsClockClear() -> some View {
         overlay(alignment: .top) {
             Color.clear.frame(height: 1).background(Ink.desk, ignoresSafeAreaEdges: .top).allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+}
+
+private struct FadeAbove: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Etwas mehr als eine Textzeile in größter Schrift.
+    private static let height: CGFloat = 60
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .top) {
+            if typeSize.isAccessibilitySize {
+                LinearGradient(stops: [.init(color: Ink.desk.opacity(0), location: 0), .init(color: Ink.desk.opacity(0.9), location: 0.5), .init(color: Ink.desk, location: 0.75)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: Self.height).offset(y: -Self.height)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
         }
     }
 }

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Mappe“: jede Seite mit einem Streifen aus ihrem Original. Ohne eigene Seiten stehen hier die Beispiele, als solche benannt.
+/// „Mappe“: jede Seite mit einem eigenen Ausschnitt aus ihrem Original. Ohne eigene Seiten stehen hier die Beispiele, als solche benannt.
 struct FolderView: View {
     @Query(sort: \SavedDocument.createdAt, order: .reverse) private var documents: [SavedDocument]
     let onScan: () -> Void
@@ -84,15 +84,15 @@ struct FolderView: View {
     }
 }
 
-/// Eine Seite in der Mappe: Streifen, Titel mit Jahr, erste Worte.
+/// Eine Seite in der Mappe: Ausschnitt vom Anfang, Titel mit Jahr, erste Worte.
 private struct FolderRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let source: PageSource
 
     var body: some View {
-        let line = source.firstLine
+        let line = source.openingLine
         VStack(alignment: .leading, spacing: 8) {
-            if let line { SourceBand(source: source, lines: [line]) }
+            CoverBand(source: source)
             VStack(alignment: .leading, spacing: 2) {
                 if typeSize.isAccessibilitySize {
                     title

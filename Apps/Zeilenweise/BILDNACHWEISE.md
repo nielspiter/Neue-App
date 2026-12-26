@@ -3,7 +3,7 @@
 Alle vier Bilder liegen in `Resources/` und stehen mit Urheber, Quelle und Lizenz auch in der App („Ich“, „Bildnachweise“). Bezogen am 24.12.2026 aus
 https://github.com/13fragments/kurrent-pages (Ordner `practice`, Commit `1755f9f`), das zu jedem Stück Herkunft und Lizenz nennt.
 
-**Änderungen:** auf den Textbereich zugeschnitten und verkleinert. Heutige Schreibweise, Übersetzungen, Titel und Worterklärungen sind von uns.
+**Änderungen:** auf den Textbereich zugeschnitten; beim Brief aus Aarau und schwach bei der Humboldt-Mitschrift die blasse Schrift rechnerisch kontrastreicher gemacht (nichts ergänzt). Heutige Schreibweise, Übersetzungen, Titel und Worterklärungen sind von uns.
 Bei CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) sind Namensnennung, Quelle, Lizenz und der Hinweis auf Änderungen Pflicht.
 
 | Datei | Stück | Quelle | Lizenz |

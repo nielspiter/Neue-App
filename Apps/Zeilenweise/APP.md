@@ -38,7 +38,8 @@ Hebt sich die Tinte nicht sauber ab (blass, Flecken, Hilfslinien), bleibt auch b
 Meisterentwurf (24.12.2026): Streifen aus dem Foto mit geraden Kanten über die volle Breite (`Sources/LineCut.swift`, `Sources/Views/Bands.swift`),
 darunter der Text. Geschnitten wird auf dem iPhone aus den Zeilenkoordinaten der Auswertung; fehlen sie, verteilt `LineGeometry.repaired` die
 Zeilen gleichmäßig oder setzt einzelne zwischen ihre Nachbarn. „Lesen“ zeigt höchstens drei Originalzeilen und darunter den ganzen Satz
-(`Sources/Passage.swift`). „Namen und Daten“ zeigt nur Angaben, die sich in einer Zeile wiederfinden (`Sources/Facts.swift`).
+(`Sources/Passage.swift`); hervorgehoben sind genau die Wörter, die darunter stehen. In der Lesung steht eine Zeile groß da, ein Tipp wechselt sie.
+Die Mappe zeigt je Seite einen höheren Ausschnitt vom Anfang. „Namen und Daten“ zeigt nur Angaben, die sich in einer Zeile wiederfinden (`Sources/Facts.swift`).
 Tinte freistellen („Nur Tinte zeigen“) und Wörter finden: `Sources/Ink.swift`. Eigener Einstieg `Sources/Views/ManuRoot.swift`, eigene Bezahlseite
 `Sources/Views/ManuPaywall.swift` (Preise und Testzeit immer von Apple).
 Zeile ändern und Originalfoto: `Sources/Views/LineEditView.swift`. Gelesene Seite in eine andere Sprache übersetzen: `Sources/LineTranslator.swift`,

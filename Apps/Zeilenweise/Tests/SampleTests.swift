@@ -82,10 +82,60 @@ final class SampleTests: XCTestCase {
         let first = Passage.find(at: lines[0], in: lines) { page.modern($0) }
         XCTAssertEqual(first.text, "Lieber Wilhelm, Mutter will fahren.")
         XCTAssertTrue(first.window.contains(lines[0]))
+        XCTAssertEqual(first.window.map(\.line), [1], "Nur Zeilen, die auch im Text stehen")
         // Die Überschrift „Conclusum“ gehört nicht zum Satz darunter.
         let minutes = try source("greifswald").page
         let second = Passage.find(at: minutes.reading.lines[1], in: minutes.reading.lines) { minutes.modern($0) }
         XCTAssertTrue(second.text.hasPrefix("Es sollen die Globen") && second.text.hasSuffix("werden."), second.text)
+    }
+
+    /// Hervorgehoben sind genau die Wörter, die darunter stehen, in jeder Sprache.
+    func testHighlightMatchesTheTextInEveryLanguage() async throws {
+        for code in AppLang.codes {
+            let letter = try XCTUnwrap(Samples.source("wilhelm", target: code))
+            let shown: ShownText = code == "de" ? .modern : .translation(code)
+            let lines = letter.page.reading.lines
+            let passage = Passage.find(at: lines[9], in: lines) { shown.text($0, in: letter.page) }
+            XCTAssertEqual(passage.window.map(\.line), [9, 10, 11], code)
+            let start = try XCTUnwrap(passage.start, code), end = try XCTUnwrap(passage.end, code)
+            XCTAssertEqual([start.line.line, end.line.line], [9, 11], code)
+            // „darauf rechnet Mutter auch.“ | „Aber …“ und „sagen, so bleib ich zu Haus;“ | „mache …“
+            XCTAssertEqual(Passage.words(before: start, in: lines), 4, code)
+            XCTAssertEqual(Passage.words(before: end, in: lines), 6, code)
+            XCTAssertEqual(CutStore.measured(start, in: letter), 0.673, code)
+            XCTAssertEqual(CutStore.measured(end, in: letter), 0.597, code)
+            // Dasselbe ohne Messwerte, wie bei einer eigenen Seite.
+            let own = PageSource(id: "own-\(code)", title: "", page: letter.page) { letter.images() }
+            let found = await CutStore.place(of: start, in: own)
+            XCTAssertEqual(try XCTUnwrap(found), 0.673, accuracy: 0.03, code)
+        }
+    }
+
+    func testMeasuredSentenceEndsBelongToTheirLines() throws {
+        for (id, rows) in Samples.sentenceEnds {
+            let lines = try source(id).page.reading.lines
+            for (row, ends) in rows {
+                let line = try XCTUnwrap(lines.first { $0.line == row })
+                let spot = Passage.Spot(line: line, number: ends.count, count: ends.count)
+                XCTAssertNotNil(Passage.words(before: spot, in: lines), "\(id) \(row)")
+            }
+        }
+    }
+
+    func testEveryCoverIsCut() async throws {
+        for id in Samples.ids {
+            let page = try source(id)
+            let made = await CutStore.cover(page)
+            XCTAssertEqual(try XCTUnwrap(made, id).aspect, PaperCut.coverAspect, accuracy: 0.1, id)
+        }
+    }
+
+    func testPlaceNamesAllLinesOfThePassage() throws {
+        try german {
+            let lines = try source("wilhelm").page.reading.lines
+            XCTAssertEqual(HomeView.place(of: Passage(text: "", line: lines[9], window: Array(lines[8...10])), in: lines), "Zeile 9 bis 11 von 14")
+            XCTAssertEqual(HomeView.place(of: Passage(text: "", line: lines[0], window: [lines[0]]), in: lines), "Zeile 1 von 14")
+        }
     }
 
     func testLongSentenceStartsAtItsBeginning() throws {

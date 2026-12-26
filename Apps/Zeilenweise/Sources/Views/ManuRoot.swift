@@ -150,6 +150,7 @@ struct TargetPage: View {
         .deskBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             button.padding(.horizontal, StyleMetrics.margin).padding(.vertical, 12).background(Ink.desk.ignoresSafeArea(edges: .bottom))
+                .fadesContentAbove()
         }
     }
 

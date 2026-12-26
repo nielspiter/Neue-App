@@ -31,7 +31,7 @@
 "core.settings.freeLeft.card" = "of %d free pages left";
 "core.settings.getPremium.card" = "Read more pages";
 "core.settings.privacy.body" = "No account, no cloud. Photos, your optional note, target language, app language, country and a random identifier go to the AI service %@ for analysis only. We store none of it; the service may keep requests briefly. Results and history are kept on this iPhone only.";
-"credits.changes" = "The example pages come from public collections. We cropped the images. Modern spelling and translations are ours.";
+"credits.changes" = "The example pages come from public collections. We cropped the images and increased the contrast of faded writing. Modern spelling and translations are ours.";
 "credits.title" = "Image credits";
 "demo.aarau.role.fiertz" = "Travel companion";
 "demo.aarau.role.schmidlin" = "Visitor";
@@ -113,7 +113,7 @@
 "limit.title" = "%d pages read this month";
 "line.edit" = "Edit line";
 "line.edited" = "edited by hand";
-"line.hint" = "Uncertain words have a dotted underline; tap one to see the possible readings. Touch and hold a line to edit it.";
+"line.hint" = "Tap a line to see it large. Uncertain words have a dotted underline; tap one to see the possible readings. Touch and hold a line to edit it.";
 "line.move.below" = "Also move the lines below";
 "line.move.down" = "Move strip down";
 "line.move.hint" = "Drag the photo until the line sits in the frame";
@@ -121,6 +121,8 @@
 "line.number" = "Line %d";
 "line.of" = "Line %1$d of %2$d";
 "line.of.page" = "Line %1$d of %2$d, page %3$d";
+"lines.of" = "Lines %1$d to %2$d of %3$d";
+"lines.of.page" = "Lines %1$d to %2$d of %3$d, page %4$d";
 "line.reset" = "Restore the first reading";
 "line.reset.confirm" = "Your changes to this line will be lost.";
 "line.unclearWord" = "It is not clear where this word stands in the line. Please correct the line here yourself.";
@@ -135,6 +137,7 @@
 "me.free" = "%d free pages left";
 "me.free.one" = "1 free page left";
 "me.free.samples" = "Examples don't count.";
+"me.keep" = "Your folder stays on this iPhone. Photos go to the AI service only to be read.";
 "me.legal" = "Legal";
 "me.offers" = "See offers";
 "me.pages.month" = "%1$d of %2$d pages read this month";

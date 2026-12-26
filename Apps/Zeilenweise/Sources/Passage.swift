@@ -8,6 +8,17 @@ struct Passage: Equatable {
     let line: ReadLine
     /// Höchstens drei Zeilen derselben Seite; die gemerkte ist immer dabei.
     let window: [ReadLine]
+    /// Beginnt oder endet der Text mitten in einer Zeile: hinter welchem Satzende. `nil` = die Zeile gehört ganz dazu.
+    var start: Spot? = nil
+    var end: Spot? = nil
+
+    /// Satzende in einer Zeile. Es steht in jeder Fassung an derselben Stelle der Reihe nach, auch in der Übersetzung.
+    struct Spot: Equatable {
+        let line: ReadLine
+        /// Das wievielte Satzende innerhalb der Zeile, ab 1, und wie viele es dort sind.
+        let number: Int
+        let count: Int
+    }
 
     /// Mehr steht nie auf einmal da.
     static let maxLines = 3
@@ -35,11 +46,28 @@ struct Passage: Equatable {
         // Ist der Satz zu lang, beginnt der Ausschnitt mit ihm, sonst eine Zeile vor der gemerkten.
         let startsHere = flow.sentences.contains { $0.lowerBound == spot.lowerBound }
         var window = part.map(rows) ?? (startsHere ? current : max(0, current - 1))...min(own.count - 1, current + 1)
-        while window.count < min(maxLines, own.count) {
+        // Nur Zeilen, die auch im Text stehen: Bild und Klartext zeigen dasselbe.
+        while part == nil, window.count < min(maxLines, own.count) {
             window = window.upperBound + 1 < own.count ? window.lowerBound...(window.upperBound + 1) : (window.lowerBound - 1)...window.upperBound
         }
         let shown = part ?? flow.lines[window.lowerBound].lowerBound..<flow.lines[window.upperBound].upperBound
-        return Passage(text: flow.text(shown), line: own[current], window: Array(own[window]))
+        func boundary(_ row: Int, _ place: Int?) -> Spot? {
+            let ends = flow.innerEnds(of: row)
+            guard let place, let index = ends.firstIndex(of: place) else { return nil }
+            return Spot(line: own[row], number: index + 1, count: ends.count)
+        }
+        let before = flow.sentences.last { $0.upperBound <= shown.lowerBound }?.upperBound
+        return Passage(text: flow.text(shown), line: own[current], window: Array(own[window]),
+                       start: boundary(window.lowerBound, before), end: boundary(window.upperBound, shown.upperBound))
+    }
+
+    /// Anzahl der Wörter der Abschrift vor diesem Satzende; `nil`, wenn die Abschrift die Zeile anders gliedert.
+    static func words(before spot: Spot, in lines: [ReadLine]) -> Int? {
+        let own = lines.filter { $0.page == spot.line.page }
+        guard let row = own.firstIndex(where: { $0.id == spot.line.id }) else { return nil }
+        let flow = Flow(own.map(\.original)), ends = flow.innerEnds(of: row)
+        guard ends.count == spot.count, ends.indices.contains(spot.number - 1) else { return nil }
+        return Words.tokens(String(flow.letters[flow.lines[row].lowerBound..<ends[spot.number - 1]])).count
     }
 
     /// Alle Zeilen einer Seite als ein Text, mit der Lage jeder Zeile und jedes Satzes (in Zeichen).
@@ -78,7 +106,13 @@ struct Passage: Equatable {
             if start < letters.count { sentences.append(start..<letters.count) }
         }
 
-        private static let short: Set<String> = ["prof", "geb", "gest", "verh", "sel", "seel", "bzw", "usw", "etc", "vgl", "hrn", "frl", "mad", "mons", "mlle", "mme", "sig"]
+        /// Satzenden innerhalb einer Zeile (nicht an ihrem Rand).
+        func innerEnds(of row: Int) -> [Int] {
+            let line = lines[row]
+            return sentences.map(\.upperBound).filter { $0 > line.lowerBound && $0 < line.upperBound }
+        }
+
+        private static let short: Set<String> = ["prof", "geb", "gest", "verh", "sel", "seel", "bzw", "usw", "etc", "vgl", "hrn", "frl", "mad", "mons", "mlle", "mme", "sig", "ca", "ao"]
 
         /// Endet hier ein Satz? Punkte nach Kürzeln („Dr.“, „H.“) und Zahlen („6.“) zählen nicht.
         private func ends(at index: Int) -> Bool {
@@ -86,7 +120,9 @@ struct Passage: Equatable {
             guard letters[index] == "." else { return true }
             let begin = letters[..<index].lastIndex { $0.isWhitespace }.map { $0 + 1 } ?? 0
             let word = String(letters[begin..<index]).trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-            guard word.count > 2, !word.allSatisfy(\.isNumber), !Self.short.contains(word.lowercased()) else { return false }
+            // Kurze Wörter in Kleinschreibung („ook op.“) beenden einen Satz, Kürzel („Dr.“, „st.“) nicht.
+            let isWord = word.count > 2 || (word.count == 2 && word == word.lowercased() && word.contains { "aeiouyäöü".contains($0) })
+            guard isWord, !word.allSatisfy(\.isNumber), !Self.short.contains(word.lowercased()) else { return false }
             return letters[(index + 1)...].first { !$0.isWhitespace }?.isLowercase != true
         }
 

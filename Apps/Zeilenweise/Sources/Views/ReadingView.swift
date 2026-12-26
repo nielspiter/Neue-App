@@ -192,6 +192,8 @@ struct ReadingView: View {
     @State private var asksConsent = false
     /// „Zeile ändern“ öffnet sich, weil die Stelle eines Worts nicht eindeutig ist.
     @State private var editsUnclearWord = false
+    /// Diese Zeile steht groß da, die übrigen klein und ruhig. Ein Tipp auf eine Zeile wechselt.
+    @State private var active: String?
     /// So viele Zeilen sind schon aufgedeckt (nur ein frisches Ergebnis legt sie nacheinander hin).
     @State private var laidOut: Int
 
@@ -205,6 +207,8 @@ struct ReadingView: View {
         _desk = State(initialValue: desk ?? ReadingDesk())
         _page = State(initialValue: page)
         _shown = State(initialValue: ShownText.first(for: page, chosen: document?.shownLanguage))
+        let start = document.flatMap { SavedDocument.current(in: reading.lines, page: $0.lastPage, line: $0.lastLine) }
+        _active = State(initialValue: (start ?? reading.lines.first)?.id)
         let isStill = onSave == nil || ScreenshotSupport.isShot || UIAccessibility.isReduceMotionEnabled || UIAccessibility.isVoiceOverRunning
         _laidOut = State(initialValue: isStill ? .max : 0)
     }
@@ -460,7 +464,8 @@ struct ReadingView: View {
                           words: page.openWords(line) + page.decidedWords(line), open: page.openWords(line),
                           isStale: layer == nil && now.translationIsStale, isEdited: now.isEdited,
                           cut: strips?.cut(of: line), ink: page.edits.showsInk ? strips?.ink(of: line) : nil,
-                          aspect: strips?.aspect(of: line, in: page) ?? 14, hasPhoto: strips?.hasPhoto(line) ?? true,
+                          aspect: strips?.aspect(of: line, in: page) ?? 14, hasPhoto: strips?.hasPhoto(line) ?? true, isActive: line.id == active,
+                          onSelect: { select(line) },
                           onWord: { open($0, in: line) }, onEdit: { edit(line) })
             .background {
                 GeometryReader { geo in
@@ -468,6 +473,13 @@ struct ReadingView: View {
                     Color.clear.preference(key: ScrollKey.self, value: ScrollSnapshot(frames: [LineFrame(id: line.id, top: frame.minY, bottom: frame.maxY)]))
                 }
             }
+    }
+
+    private func select(_ line: ReadLine) {
+        guard active != line.id else { return }
+        Haptics.tick()
+        active = line.id
+        if let target = document ?? saved { target.lastPage = line.page; target.lastLine = line.line }
     }
 
     private func edit(_ line: ReadLine) {
@@ -731,7 +743,7 @@ struct ReadingView: View {
     }
 }
 
-/// Eine Zeile: Streifen aus dem Foto, darunter in derselben Breite, was er heißt. Lange drücken: ändern.
+/// Eine Zeile: Streifen aus dem Foto, darunter, was er heißt. Antippen: groß zeigen. Lange drücken: ändern.
 struct ReadingRow: View {
     let line: ReadLine
     let text: String
@@ -745,25 +757,34 @@ struct ReadingRow: View {
     let ink: InkLine?
     let aspect: CGFloat
     let hasPhoto: Bool
+    /// Die Zeile, die gerade gelesen wird: voller Streifen und große Schrift.
+    let isActive: Bool
+    let onSelect: () -> Void
     let onWord: (UncertainWord) -> Void
     let onEdit: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if hasPhoto { PaperBand(cut: cut, aspect: aspect, ink: ink) }
+        VStack(alignment: .leading, spacing: isActive ? 10 : 5) {
+            if hasPhoto { PaperBand(cut: cut, aspect: aspect, ink: ink, scale: isActive ? 1 : 0.74).opacity(isActive ? 1 : 0.8) }
             VStack(alignment: .leading, spacing: 2) {
-                FittedLine(text: text, marks: marks, onWord: onWord)
+                if isActive {
+                    MarkedLineText(text: text, marks: marks, font: Typo.medium(26, .title1), onWord: onWord)
+                } else {
+                    FittedLine(text: text, marks: marks, color: Ink.muted, onWord: onWord)
+                }
                 if isStale { Text(T("translation.stale")).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
                 if isEdited { Text(T("line.edited")).font(Typo.tiny).foregroundStyle(Ink.muted) }
             }
             .padding(.horizontal, StyleMetrics.margin)
         }
-        .padding(.bottom, 16)
+        .padding(.bottom, isActive ? 24 : 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+        .onTapGesture(perform: onSelect)
         .onLongPressGesture(minimumDuration: 0.45, perform: onEdit)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
+        .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityAction(named: T("line.edit")) { onEdit() }
         .accessibilityActions {
             ForEach(Array(words.enumerated()), id: \.offset) { _, word in Button(T("word.a11y.open", word.text)) { onWord(word) } }

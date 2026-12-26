@@ -55,9 +55,9 @@ struct HomeView: View {
             }
             .padding(.horizontal, StyleMetrics.margin)
             if let passage {
-                SourceBand(source: source, lines: passage.window, current: passage.line).padding(.top, typeSize.isAccessibilitySize ? 14 : 22)
+                SourceBand(source: source, lines: passage.window, passage: passage).padding(.top, typeSize.isAccessibilitySize ? 14 : 22)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(Self.place(of: passage.line, in: lines)).font(Typo.small).foregroundStyle(Ink.muted)
+                    Text(Self.place(of: passage, in: lines)).font(Typo.small).foregroundStyle(Ink.muted)
                     Text(passage.text).font(Typo.passage).foregroundStyle(Ink.text).lineSpacing(1)
                         .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
                     Button { open(source) } label: { ForwardLabel(title: T("home.continue")) }.buttonStyle(.plain).padding(.top, 4)
@@ -77,7 +77,11 @@ struct HomeView: View {
             ForEach(lines.dropFirst(from).prefix(2)) { line in
                 VStack(alignment: .leading, spacing: 8) {
                     SourceBand(source: source, lines: [line])
-                    FittedLine(text: source.shown.text(line, in: source.page)).padding(.horizontal, StyleMetrics.margin)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("line.number", line.line)).font(Typo.tiny).foregroundStyle(Ink.muted)
+                        FittedLine(text: source.shown.text(line, in: source.page))
+                    }
+                    .padding(.horizontal, StyleMetrics.margin)
                 }
             }
         }
@@ -85,6 +89,14 @@ struct HomeView: View {
 
     private func open(_ source: PageSource) {
         if let document = source.saved { opened = document } else { sample = source }
+    }
+
+    /// „Zeile 9 bis 11 von 14“: alle Zeilen, aus denen der Satz stammt.
+    static func place(of passage: Passage, in lines: [ReadLine]) -> String {
+        guard let first = passage.window.first, let last = passage.window.last, first.id != last.id else { return place(of: passage.line, in: lines) }
+        let own = lines.filter { $0.page == first.page }
+        let count = max(own.count, own.map(\.line).max() ?? 1)
+        return (lines.map(\.page).max() ?? 1) > 1 ? T("lines.of.page", first.line, last.line, count, first.page) : T("lines.of", first.line, last.line, count)
     }
 
     /// „Zeile 10 von 14“, bei mehreren Seiten mit der Seite.

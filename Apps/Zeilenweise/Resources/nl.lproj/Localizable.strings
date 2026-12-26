@@ -31,7 +31,7 @@
 "core.settings.freeLeft.card" = "van %d gratis pagina's over";
 "core.settings.getPremium.card" = "Meer pagina's lezen";
 "core.settings.privacy.body" = "Geen account, geen cloud. Foto's, uw vrijwillige notitie, doeltaal, app-taal, land en een willekeurig kenmerk gaan alleen voor de analyse naar de AI-dienst %@. Wij bewaren daar niets van; de dienst kan verzoeken kort bewaren. Resultaten en geschiedenis staan alleen op deze iPhone.";
-"credits.changes" = "De voorbeeldpagina's komen uit openbare collecties. Wij hebben de beelden bijgesneden. De huidige spelling en de vertalingen zijn van ons.";
+"credits.changes" = "De voorbeeldpagina's komen uit openbare collecties. Wij hebben de beelden bijgesneden en het contrast van bleek schrift verhoogd. De huidige spelling en de vertalingen zijn van ons.";
 "credits.title" = "Beeldverantwoording";
 "demo.aarau.role.fiertz" = "Reisgenoot";
 "demo.aarau.role.schmidlin" = "Bezoeker";
@@ -113,7 +113,7 @@
 "limit.title" = "%d pagina's gelezen deze maand";
 "line.edit" = "Regel wijzigen";
 "line.edited" = "met de hand gewijzigd";
-"line.hint" = "Onzekere woorden hebben een stippellijn; tik erop voor de mogelijke lezingen. Houd een regel ingedrukt om die te wijzigen.";
+"line.hint" = "Tik op een regel om die groot te zien. Onzekere woorden hebben een stippellijn; tik erop voor de mogelijke lezingen. Houd een regel ingedrukt om die te wijzigen.";
 "line.move.below" = "Ook de regels eronder verplaatsen";
 "line.move.down" = "Uitsnede omlaag";
 "line.move.hint" = "Versleep de foto tot de regel in het kader staat";
@@ -121,6 +121,8 @@
 "line.number" = "Regel %d";
 "line.of" = "Regel %1$d van %2$d";
 "line.of.page" = "Regel %1$d van %2$d, pagina %3$d";
+"lines.of" = "Regel %1$d tot en met %2$d van %3$d";
+"lines.of.page" = "Regel %1$d tot en met %2$d van %3$d, pagina %4$d";
 "line.reset" = "Eerste lezing herstellen";
 "line.reset.confirm" = "Uw wijzigingen in deze regel gaan verloren.";
 "line.unclearWord" = "Het is niet duidelijk waar dit woord in de regel staat. Verbeter de regel hier zelf.";
@@ -135,6 +137,7 @@
 "me.free" = "%d pagina's gratis";
 "me.free.one" = "1 pagina gratis";
 "me.free.samples" = "Voorbeelden tellen niet mee.";
+"me.keep" = "Uw map blijft op deze iPhone. Foto's gaan alleen naar de AI-dienst om gelezen te worden.";
 "me.legal" = "Juridisch";
 "me.offers" = "Aanbiedingen bekijken";
 "me.pages.month" = "Deze maand %1$d van %2$d pagina's gelezen";

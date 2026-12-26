@@ -31,7 +31,7 @@
 "core.settings.freeLeft.card" = "von %d Gratis-Seiten frei";
 "core.settings.getPremium.card" = "Mehr Seiten lesen";
 "core.settings.privacy.body" = "Kein Konto, keine Cloud. Fotos, Ihr freiwilliger Hinweis, Zielsprache, App-Sprache, Land und eine zufällige Kennung gehen nur zur Auswertung an den KI-Dienst %@. Wir speichern nichts davon, der Dienst kann Anfragen kurz vorhalten. Ergebnisse und Verlauf liegen nur auf diesem iPhone.";
-"credits.changes" = "Die Beispielseiten stammen aus öffentlichen Sammlungen. Wir haben die Bilder zugeschnitten. Heutige Schreibweise und Übersetzungen sind von uns.";
+"credits.changes" = "Die Beispielseiten stammen aus öffentlichen Sammlungen. Wir haben die Bilder zugeschnitten und blasse Schrift kontrastreicher gemacht. Heutige Schreibweise und Übersetzungen sind von uns.";
 "credits.title" = "Bildnachweise";
 "demo.aarau.role.fiertz" = "Reisebegleiter";
 "demo.aarau.role.schmidlin" = "Besucher";
@@ -113,7 +113,7 @@
 "limit.title" = "%d Seiten in diesem Monat gelesen";
 "line.edit" = "Zeile ändern";
 "line.edited" = "von Hand geändert";
-"line.hint" = "Unsichere Wörter sind gepunktet unterstrichen, ein Tipp zeigt die Lesarten. Halten Sie eine Zeile gedrückt, um sie zu ändern.";
+"line.hint" = "Tippen Sie eine Zeile an, um sie groß zu sehen. Unsichere Wörter sind gepunktet unterstrichen, ein Tipp zeigt die Lesarten. Halten Sie eine Zeile gedrückt, um sie zu ändern.";
 "line.move.below" = "Auch die Zeilen darunter verschieben";
 "line.move.down" = "Ausschnitt nach unten";
 "line.move.hint" = "Foto verschieben, bis die Zeile im Rahmen liegt";
@@ -121,6 +121,8 @@
 "line.number" = "Zeile %d";
 "line.of" = "Zeile %1$d von %2$d";
 "line.of.page" = "Zeile %1$d von %2$d, Seite %3$d";
+"lines.of" = "Zeile %1$d bis %2$d von %3$d";
+"lines.of.page" = "Zeile %1$d bis %2$d von %3$d, Seite %4$d";
 "line.reset" = "Erste Lesung wiederherstellen";
 "line.reset.confirm" = "Ihre Änderungen an dieser Zeile gehen dabei verloren.";
 "line.unclearWord" = "Es ist nicht eindeutig, wo dieses Wort in der Zeile steht. Bitte berichtigen Sie die Zeile hier selbst.";
@@ -135,6 +137,7 @@
 "me.free" = "%d Seiten frei";
 "me.free.one" = "1 Seite frei";
 "me.free.samples" = "Beispiele zählen nicht mit.";
+"me.keep" = "Ihre Mappe bleibt auf diesem iPhone. Fotos gehen nur zum Lesen an den KI-Dienst.";
 "me.legal" = "Rechtliches";
 "me.offers" = "Angebote ansehen";
 "me.pages.month" = "%1$d von %2$d Seiten in diesem Monat gelesen";

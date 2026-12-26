@@ -14,7 +14,25 @@ enum PaperCut {
     static let maxWidth: CGFloat = 1400
 
     static func make(from page: UIImage, top: Double, bottom: Double) -> LineCut? {
-        guard let strip = LineGeometry.strip(of: page, top: top, bottom: bottom), let cg = strip.cgImage else { return nil }
+        guard let strip = LineGeometry.strip(of: page, top: top, bottom: bottom) else { return nil }
+        return small(strip)
+    }
+
+    /// Breite durch Höhe eines Ausschnitts in der Mappe.
+    static let coverAspect: CGFloat = 3.6
+
+    /// Freier Ausschnitt, `rect` als Anteil des Bilds.
+    static func make(from page: UIImage, rect: CGRect) -> LineCut? {
+        guard let cg = LineGeometry.upright(page).cgImage else { return nil }
+        let width = CGFloat(cg.width), height = CGFloat(cg.height)
+        let place = CGRect(x: rect.minX * width, y: rect.minY * height, width: rect.width * width, height: rect.height * height)
+            .integral.intersection(CGRect(x: 0, y: 0, width: width, height: height))
+        guard place.width >= 2, place.height >= 2, let part = cg.cropping(to: place) else { return nil }
+        return small(UIImage(cgImage: part, scale: 1, orientation: .up))
+    }
+
+    private static func small(_ strip: UIImage) -> LineCut? {
+        guard let cg = strip.cgImage else { return nil }
         let scale = min(1, maxWidth / CGFloat(cg.width))
         let size = CGSize(width: max(2, (CGFloat(cg.width) * scale).rounded()), height: max(2, (CGFloat(cg.height) * scale).rounded()))
         // Eigenes kleines Bild: So bleibt nicht für jede Zeile das ganze Foto im Speicher.
@@ -166,6 +184,31 @@ enum CutStore {
         else { return nil }
         cuts.setObject(Box(made), forKey: key(source, lines) as NSString)
         return made
+    }
+
+    /// Ausschnitt für die Mappe.
+    static func cover(_ source: PageSource) async -> LineCut? {
+        guard let page = photo(source, source.page.reading.lines.first?.page ?? 1) else { return nil }
+        let rect = source.cover(of: page.size)
+        let key = "\(source.id)|cover|\(rect.minY)" as NSString
+        if let known = cuts.object(forKey: key) { return known.value }
+        guard let made = await Task.detached(priority: .userInitiated, operation: { PaperCut.make(from: page, rect: rect) }).value else { return nil }
+        cuts.setObject(Box(made), forKey: key)
+        return made
+    }
+
+    /// Wo ein Satz innerhalb seiner Zeile endet (Anteil der Breite), bei den Beispielen gemessen.
+    static func measured(_ spot: Passage.Spot, in source: PageSource) -> CGFloat? {
+        guard let ends = Samples.sentenceEnds[source.sampleID]?[spot.line.line], ends.count == spot.count else { return nil }
+        return ends[spot.number - 1]
+    }
+
+    /// Dasselbe für eigene Seiten, aus den gefundenen Wörtern; `nil`, wenn es sich nicht sicher sagen lässt.
+    static func place(of spot: Passage.Spot, in source: PageSource) async -> CGFloat? {
+        if let known = measured(spot, in: source) { return known }
+        guard let word = Passage.words(before: spot, in: source.page.reading.lines), let found = await Self.ink(source, spot.line),
+              word > 0, word < found.words.count, found.width > 0 else { return nil }
+        return (found.words[word - 1].end + found.words[word].start) / 2 / found.width
     }
 
     /// Wortstellen einer Zeile; `nil`, wenn sich die Schrift nicht sauber abhebt.

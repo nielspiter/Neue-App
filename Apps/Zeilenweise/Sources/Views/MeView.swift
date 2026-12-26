@@ -23,9 +23,9 @@ struct MeView: View {
                     Text(T("tab.me")).font(Typo.screenTitle).foregroundStyle(Ink.text).padding(.bottom, 18)
                         .accessibilityAddTraits(.isHeader)
                     pages
-                    languages.padding(.top, 28)
-                    more.padding(.top, 36)
-                    deletion.padding(.top, 36)
+                    languages.padding(.top, 22)
+                    more.padding(.top, 18)
+                    deletion.padding(.top, 10)
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, StyleMetrics.margin)
@@ -160,6 +160,13 @@ struct MeView: View {
     // MARK: Löschen
 
     private var deletion: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            deleteButton
+            note(T("me.keep"))
+        }
+    }
+
+    private var deleteButton: some View {
         Button { asksToDelete = true } label: {
             Text(T("me.delete")).font(Typo.body).foregroundStyle(Ink.danger).frame(minHeight: 44).contentShape(Rectangle())
         }

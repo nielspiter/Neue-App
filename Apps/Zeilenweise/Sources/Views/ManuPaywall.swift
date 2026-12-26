@@ -33,7 +33,10 @@ struct ManuPaywall: View {
 
         var period: String { T(kind == .yearly ? "paywall.per.year" : kind == .monthly ? "paywall.per.month" : "paywall.once") }
 
-        /// „3,33 € im Monat“. Die Testzeit steht nur am Knopf, nicht noch einmal in jeder Zeile.
+        /// Testzeit dieses Abos. Sie kommt von Apple und kann für Jahr und Monat gelten.
+        var trial: String? { trialDays > 0 ? T("paywall.trial", trialDays) : nil }
+
+        /// „3,33 € im Monat“.
         var extra: String? { perMonth.map { T("paywall.inMonth", $0) } }
     }
 
@@ -199,6 +202,7 @@ struct ManuPaywall: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(offer.title).font(Typo.bold(20, .title3)).foregroundStyle(Ink.text)
                         Text(offer.amount).font(Typo.small).foregroundStyle(Ink.muted)
+                        if let trial = offer.trial { Text(trial).font(Typo.small).foregroundStyle(Ink.text) }
                     }
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: 8)

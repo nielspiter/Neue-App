@@ -9,21 +9,23 @@ struct PaperBand: View {
     let aspect: CGFloat
     /// Statt des Fotos nur die freigestellte Tinte.
     var ink: InkLine? = nil
-    /// Abgeblendete Teile, als Anteil der Höhe.
-    var dims: [ClosedRange<CGFloat>] = []
+    /// Abgeblendete Teile, als Anteil von Breite und Höhe des Fotos.
+    var dims: [CGRect] = []
+    /// Unter 1 steht das Foto kleiner links im Streifen, das Papier läuft rechts weiter: ruhige Zeilen beim Lesen.
+    var scale: CGFloat = 1
     var width: CGFloat = StyleMetrics.screenWidth
 
     static let inset: CGFloat = 10
     private static let fade: CGFloat = 14
 
-    private var photoWidth: CGFloat { max(1, width - 2 * Self.inset) }
+    private var photoWidth: CGFloat { max(1, (width - 2 * Self.inset) * scale) }
     private var height: CGFloat { max(20, (photoWidth / max(0.3, aspect)).rounded()) }
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .leading) {
             if let ink {
                 Image(uiImage: ink.image).renderingMode(.template).resizable().foregroundStyle(Ink.text)
-                    .frame(width: photoWidth, height: height)
+                    .frame(width: photoWidth, height: height).padding(.leading, Self.inset)
                 dimming(Ink.desk)
             } else {
                 let paper = cut?.paper ?? Ink.hair
@@ -31,6 +33,7 @@ struct PaperBand: View {
                 if let cut {
                     Image(uiImage: cut.image).resizable().frame(width: photoWidth, height: height)
                         .overlay { edges(paper) }
+                        .padding(.leading, Self.inset)
                     dimming(paper)
                     if scheme == .dark { Color.black.opacity(0.16) }
                 }
@@ -58,13 +61,20 @@ struct PaperBand: View {
         }
     }
 
+    /// Am Rand des Fotos reicht der Schleier darüber hinaus, damit dort keine helle Kante bleibt.
+    private func veil(_ part: CGRect) -> CGRect {
+        let left = part.minX <= 0 ? -20 : Self.inset + part.minX * photoWidth
+        let right = part.maxX >= 1 ? width + 20 : Self.inset + part.maxX * photoWidth
+        let top = part.minY <= 0 ? -10 : part.minY * height, bottom = part.maxY >= 1 ? height + 10 : part.maxY * height
+        return CGRect(x: left, y: top, width: max(0, right - left), height: max(0, bottom - top))
+    }
+
     private func dimming(_ paper: Color) -> some View {
-        ZStack(alignment: .top) {
+        ZStack(alignment: .topLeading) {
             Color.clear
             ForEach(dims.indices, id: \.self) { index in
-                paper.opacity(0.55)
-                    .frame(height: max(0, dims[index].upperBound - dims[index].lowerBound) * height)
-                    .offset(y: dims[index].lowerBound * height)
+                let part = veil(dims[index])
+                paper.opacity(0.68).frame(width: part.width, height: part.height).blur(radius: 2).offset(x: part.minX, y: part.minY)
             }
         }
         .frame(width: width, height: height)
@@ -76,28 +86,67 @@ struct SourceBand: View {
     let source: PageSource
     /// Zeilen derselben Seite, von oben nach unten.
     let lines: [ReadLine]
-    /// Nur diese Zeile bleibt kräftig, ihre Nachbarn sind abgeblendet.
-    var current: ReadLine? = nil
+    /// Nur die Wörter dieses Ausschnitts bleiben kräftig: genau die, die darunter stehen.
+    var passage: Passage? = nil
     @State private var loaded: (key: String, cut: LineCut)?
+    /// Gefundene Satzenden in der ersten und letzten Zeile (Anteil der Breite).
+    @State private var ends: (key: String, start: CGFloat?, end: CGFloat?)?
+
+    private func spotKey(_ key: String) -> String {
+        "\(key)|\(passage?.start.map { "\($0.line.id)-\($0.number)" } ?? "")|\(passage?.end.map { "\($0.line.id)-\($0.number)" } ?? "")"
+    }
 
     var body: some View {
         let key = CutStore.key(source, lines)
         let cut = loaded?.key == key ? loaded?.cut : CutStore.ready(source, lines)
-        PaperBand(cut: cut, aspect: cut?.aspect ?? 14 / CGFloat(max(1, lines.count)), dims: dims)
-            .task(id: key) {
+        PaperBand(cut: cut, aspect: cut?.aspect ?? 14 / CGFloat(max(1, lines.count)), dims: dims(spotKey(key)))
+            .task(id: spotKey(key)) {
                 guard let made = await CutStore.cut(source, lines), !Task.isCancelled else { return }
                 loaded = (key, made)
+                var start: CGFloat?, end: CGFloat?
+                if let spot = passage?.start { start = await CutStore.place(of: spot, in: source) }
+                if let spot = passage?.end { end = await CutStore.place(of: spot, in: source) }
+                guard !Task.isCancelled else { return }
+                ends = (spotKey(key), start, end)
             }
     }
 
-    private var dims: [ClosedRange<CGFloat>] {
-        guard let current, lines.count > 1 else { return [] }
-        let all = CutStore.place(lines, in: source.page), own = source.page.position(current)
+    /// Was vor dem ersten und nach dem letzten gezeigten Wort steht.
+    private func dims(_ key: String) -> [CGRect] {
+        guard let passage, let first = lines.first, let last = lines.last else { return [] }
+        let known = ends?.key == key ? ends : nil
+        let start = known?.start ?? passage.start.flatMap { CutStore.measured($0, in: source) }
+        let end = known?.end ?? passage.end.flatMap { CutStore.measured($0, in: source) }
+        let all = CutStore.place(lines, in: source.page)
         let margin = LineGeometry.margin(top: all.top, bottom: all.bottom)
         let from = max(0, all.top - margin), size = min(1, all.bottom + margin) - from
         guard size > 0 else { return [] }
-        let top = min(1, max(0, CGFloat((own.top - from) / size))), bottom = min(1, max(top, CGFloat((own.bottom - from) / size)))
-        return [0...top, bottom...1].filter { $0.upperBound - $0.lowerBound > 0.02 }
+        func share(_ value: Double) -> CGFloat { min(1, max(0, CGFloat((value - from) / size))) }
+        var out: [CGRect] = []
+        if let start {
+            let low = lines.count == 1 ? 1 : share(source.page.position(first).bottom)
+            out.append(CGRect(x: 0, y: 0, width: start, height: low))
+        }
+        if let end {
+            let high = lines.count == 1 ? 0 : share(source.page.position(last).top)
+            out.append(CGRect(x: end, y: high, width: 1 - end, height: 1 - high))
+        }
+        return out
+    }
+}
+
+/// Höherer Ausschnitt einer Seite für die Mappe: ihr Anfang, groß genug zum Wiedererkennen.
+struct CoverBand: View {
+    let source: PageSource
+    @State private var cut: LineCut?
+
+    var body: some View {
+        PaperBand(cut: cut, aspect: PaperCut.coverAspect)
+            .task(id: source.id) {
+                let made = await CutStore.cover(source)
+                guard !Task.isCancelled else { return }
+                cut = made
+            }
     }
 }
 

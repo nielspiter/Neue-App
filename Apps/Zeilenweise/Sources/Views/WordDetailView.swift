@@ -72,6 +72,7 @@ struct WordDetailView: View {
         .deskBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             takeButton.padding(.horizontal, StyleMetrics.margin).padding(.vertical, 12).background(Ink.desk.ignoresSafeArea(edges: .bottom))
+                .fadesContentAbove()
         }
     }
 

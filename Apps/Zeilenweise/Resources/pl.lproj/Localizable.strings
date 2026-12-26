@@ -31,7 +31,7 @@
 "core.settings.freeLeft.card" = "z %d bezpłatnych stron pozostało";
 "core.settings.getPremium.card" = "Czytaj więcej stron";
 "core.settings.privacy.body" = "Bez konta, bez chmury. Zdjęcia, dobrowolna wskazówka, język docelowy, język aplikacji, kraj i losowy identyfikator trafiają do usługi AI %@ wyłącznie w celu analizy. My niczego z tego nie zapisujemy; usługa może krótko przechowywać zapytania. Wyniki i historia są tylko na tym iPhonie.";
-"credits.changes" = "Przykładowe strony pochodzą ze zbiorów publicznych. Obrazy zostały przez nas przycięte. Dzisiejsza pisownia i tłumaczenia są naszego autorstwa.";
+"credits.changes" = "Przykładowe strony pochodzą ze zbiorów publicznych. Obrazy zostały przez nas przycięte, a kontrast bladego pisma zwiększony. Dzisiejsza pisownia i tłumaczenia są naszego autorstwa.";
 "credits.title" = "Źródła zdjęć";
 "demo.aarau.role.fiertz" = "Towarzysz podróży";
 "demo.aarau.role.schmidlin" = "Odwiedzający";
@@ -113,7 +113,7 @@
 "limit.title" = "Odczytane strony w tym miesiącu: %d";
 "line.edit" = "Zmień wiersz";
 "line.edited" = "zmienione ręcznie";
-"line.hint" = "Niepewne słowa są podkreślone kropkami; dotknięcie pokazuje możliwe odczyty. Przytrzymanie wiersza pozwala go zmienić.";
+"line.hint" = "Dotknięcie wiersza powiększa go. Niepewne słowa są podkreślone kropkami; dotknięcie pokazuje możliwe odczyty. Przytrzymanie wiersza pozwala go zmienić.";
 "line.move.below" = "Przesuń także wiersze poniżej";
 "line.move.down" = "Przesuń wycinek w dół";
 "line.move.hint" = "Przesuń zdjęcie, aż wiersz znajdzie się w ramce";
@@ -121,6 +121,8 @@
 "line.number" = "Wiersz %d";
 "line.of" = "Wiersz %1$d z %2$d";
 "line.of.page" = "Wiersz %1$d z %2$d, strona %3$d";
+"lines.of" = "Wiersze %1$d–%2$d z %3$d";
+"lines.of.page" = "Wiersze %1$d–%2$d z %3$d, strona %4$d";
 "line.reset" = "Przywróć pierwszy odczyt";
 "line.reset.confirm" = "Zmiany w tym wierszu zostaną utracone.";
 "line.unclearWord" = "Nie wiadomo na pewno, gdzie w wierszu znajduje się to słowo. Proszę poprawić wiersz tutaj.";
@@ -135,6 +137,7 @@
 "me.free" = "Bezpłatne strony: %d";
 "me.free.one" = "1 bezpłatna strona";
 "me.free.samples" = "Przykłady się nie liczą.";
+"me.keep" = "Teczka pozostaje na tym iPhonie. Zdjęcia trafiają do usługi AI tylko w celu odczytania.";
 "me.legal" = "Informacje prawne";
 "me.offers" = "Zobacz oferty";
 "me.pages.month" = "Strony odczytane w tym miesiącu: %1$d z %2$d";

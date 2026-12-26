@@ -8,6 +8,21 @@ enum Samples {
     /// Sprache der Übersetzung in den Dateien; andere Sprachen stehen in `DemoTranslations.json`.
     static let language = "en"
 
+    /// Satzenden innerhalb einer Zeile, am Beispielbild von Hand gemessen (Anteil der Bildbreite).
+    static let sentenceEnds: [String: [Int: [CGFloat]]] = [
+        "wilhelm": [1: [0.850], 7: [0.220], 9: [0.673], 10: [0.406], 11: [0.597], 14: [0.370]],
+        "aarau": [6: [0.229], 8: [0.440]],
+        "humboldt": [2: [0.245]]
+    ]
+
+    /// Ausschnitt für die Mappe (Anteil des Bilds): Anrede, Kopf oder Überschrift, die jeden Brief wiedererkennen lässt.
+    static let covers: [String: CGRect] = [
+        "wilhelm": CGRect(x: 0.03, y: 0.03, width: 0.56, height: 0.167),
+        "aarau": CGRect(x: 0.20, y: 0, width: 0.77, height: 0.277),
+        "humboldt": CGRect(x: 0.02, y: 0, width: 0.516, height: 1),
+        "greifswald": CGRect(x: 0.05, y: 0, width: 0.60, height: 0.587)
+    ]
+
     private static func file(_ id: String) -> String { id == "wilhelm" ? "DemoReading" : "Demo\(id.capitalized)" }
 
     static func imageName(_ id: String) -> String { "beispiel-\(id).jpg" }
@@ -125,7 +140,23 @@ struct PageSource: Identifiable {
     /// Titel in Quellenangaben: „Brief aus Aarau, Beispiel“.
     var sourceTitle: String { isSample ? "\(title), \(T("sample.label"))" : title }
 
-    /// Zeile, die eine Seite in der Mappe zeigt: die erste mit genug Wörtern, sonst die erste.
+    /// Zeile, mit der die Seite in der Mappe beginnt: die erste; besteht sie nur aus einer Überschrift, die danach.
+    var openingLine: ReadLine? {
+        let lines = page.reading.lines.filter { !$0.original.isEmpty }
+        guard let first = lines.first else { return page.reading.lines.first }
+        return Words.tokens(first.original).count > 1 ? first : lines.dropFirst().first ?? first
+    }
+
+    /// Ausschnitt für die Mappe: der Anfang der Seite, bei den Beispielen eigens gewählt.
+    func cover(of size: CGSize) -> CGRect {
+        if let own = Samples.covers[sampleID] { return own }
+        let width: CGFloat = 0.62
+        let high: CGFloat = min(1, width * size.width / PaperCut.coverAspect / max(1, size.height))
+        let top = CGFloat(page.reading.lines.first.map { page.position($0).top } ?? 0)
+        return CGRect(x: 0.02, y: min(1 - high, max(0, top - 0.01)), width: width, height: high)
+    }
+
+    /// Zeile, die Bildnachweise zeigen: die erste mit genug Wörtern, sonst die erste.
     var firstLine: ReadLine? {
         page.reading.lines.first { Words.tokens($0.original).count >= 6 } ?? page.reading.lines.first { !$0.original.isEmpty } ?? page.reading.lines.first
     }

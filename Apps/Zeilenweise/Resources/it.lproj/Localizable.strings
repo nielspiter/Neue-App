@@ -31,7 +31,7 @@
 "core.settings.freeLeft.card" = "di %d pagine gratuite rimaste";
 "core.settings.getPremium.card" = "Leggi altre pagine";
 "core.settings.privacy.body" = "Nessun account, nessun cloud. Le foto, la Sua nota facoltativa, la lingua di destinazione, la lingua dell'app, il Paese e un identificativo casuale vanno al servizio di IA %@ solo per l'analisi. Noi non salviamo nulla di tutto ciò; il servizio può conservare le richieste per breve tempo. Risultati e cronologia restano solo su questo iPhone.";
-"credits.changes" = "Le pagine di esempio provengono da raccolte pubbliche. Abbiamo ritagliato le immagini. La grafia attuale e le traduzioni sono nostre.";
+"credits.changes" = "Le pagine di esempio provengono da raccolte pubbliche. Abbiamo ritagliato le immagini e aumentato il contrasto della scrittura sbiadita. La grafia attuale e le traduzioni sono nostre.";
 "credits.title" = "Crediti delle immagini";
 "demo.aarau.role.fiertz" = "Compagno di viaggio";
 "demo.aarau.role.schmidlin" = "Visitatore";
@@ -113,7 +113,7 @@
 "limit.title" = "%d pagine lette questo mese";
 "line.edit" = "Modifica riga";
 "line.edited" = "modificato a mano";
-"line.hint" = "Le parole incerte hanno una sottolineatura punteggiata: le tocchi per vedere le letture possibili. Tenga premuta una riga per modificarla.";
+"line.hint" = "Tocchi una riga per vederla in grande. Le parole incerte hanno una sottolineatura punteggiata: le tocchi per vedere le letture possibili. Tenga premuta una riga per modificarla.";
 "line.move.below" = "Sposta anche le righe sotto";
 "line.move.down" = "Sposta il ritaglio in basso";
 "line.move.hint" = "Trascini la foto finché la riga è nella cornice";
@@ -121,6 +121,8 @@
 "line.number" = "Riga %d";
 "line.of" = "Riga %1$d di %2$d";
 "line.of.page" = "Riga %1$d di %2$d, pagina %3$d";
+"lines.of" = "Righe da %1$d a %2$d di %3$d";
+"lines.of.page" = "Righe da %1$d a %2$d di %3$d, pagina %4$d";
 "line.reset" = "Ripristina la prima lettura";
 "line.reset.confirm" = "Le Sue modifiche a questa riga andranno perse.";
 "line.unclearWord" = "Non è chiaro dove si trovi questa parola nella riga. Corregga qui la riga.";
@@ -135,6 +137,7 @@
 "me.free" = "%d pagine gratuite";
 "me.free.one" = "1 pagina gratuita";
 "me.free.samples" = "Gli esempi non contano.";
+"me.keep" = "La Sua cartella resta su questo iPhone. Le foto vanno al servizio di IA solo per essere lette.";
 "me.legal" = "Note legali";
 "me.offers" = "Vedi le offerte";
 "me.pages.month" = "Pagine lette questo mese: %1$d di %2$d";

@@ -78,6 +78,8 @@ struct LineEditView: View {
             }
             if page.reading.lines.drop(while: { $0.id != line.id }).dropFirst().contains(where: { $0.page == line.page }) {
                 Toggle(isOn: $movesBelow) { Text(T("line.move.below")).font(Typo.body).foregroundStyle(Ink.text) }.tint(Ink.accent)
+                    // Der Schalter zeichnet etwas breiter, als er sich meldet: Platz bis zum Seitenrand.
+                    .padding(.trailing, 6)
             }
         }
     }

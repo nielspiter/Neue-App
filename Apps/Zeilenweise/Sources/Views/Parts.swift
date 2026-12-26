@@ -54,6 +54,7 @@ struct MarkedLineText: View {
     let text: String
     var marks: [WordMark] = []
     let font: Font
+    var color: Color = Ink.text
     /// Alles in einer Zeile, auch wenn es zu breit wird (für `ViewThatFits`).
     var isSingle = false
     var onWord: ((UncertainWord) -> Void)? = nil
@@ -61,8 +62,8 @@ struct MarkedLineText: View {
     var body: some View {
         Text(attributed)
             .font(font)
-            .foregroundStyle(Ink.text)
-            .tint(Ink.text)
+            .foregroundStyle(color)
+            .tint(color)
             .lineLimit(isSingle ? 1 : nil)
             .fixedSize(horizontal: isSingle, vertical: true)
             .environment(\.openURL, OpenURLAction { url in
@@ -94,16 +95,17 @@ struct FittedLine: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let text: String
     var marks: [WordMark] = []
+    var color: Color = Ink.text
     var onWord: ((UncertainWord) -> Void)? = nil
 
     var body: some View {
         if typeSize.isAccessibilitySize {
-            MarkedLineText(text: text, marks: marks, font: Typo.body, onWord: onWord)
+            MarkedLineText(text: text, marks: marks, font: Typo.body, color: color, onWord: onWord)
         } else {
             ViewThatFits(in: .horizontal) {
-                MarkedLineText(text: text, marks: marks, font: Typo.body, isSingle: true, onWord: onWord)
-                MarkedLineText(text: text, marks: marks, font: Typo.sans(16), isSingle: true, onWord: onWord)
-                MarkedLineText(text: text, marks: marks, font: Typo.body, onWord: onWord)
+                MarkedLineText(text: text, marks: marks, font: Typo.body, color: color, isSingle: true, onWord: onWord)
+                MarkedLineText(text: text, marks: marks, font: Typo.sans(16), color: color, isSingle: true, onWord: onWord)
+                MarkedLineText(text: text, marks: marks, font: Typo.body, color: color, onWord: onWord)
             }
         }
     }
@@ -168,6 +170,7 @@ struct ScanBar: View {
         .padding(.horizontal, StyleMetrics.margin)
         .padding(.vertical, 8)
         .background(Ink.desk)
+        .fadesContentAbove()
     }
 }
 
