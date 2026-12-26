@@ -95,12 +95,14 @@ struct KickCounterView: View {
             .accessibilityLabel(T("kick.button"))
             .accessibilityHint(T("kick.button.hint"))
             VStack(alignment: .leading, spacing: 0) {
+                // Lange Titel brechen in zwei kleinere Zeilen um, statt abzureißen; die Zahl darunter bleibt an ihrem Platz.
                 Text(T("tool.kicks")).font(Pass.head(28, relativeTo: .title)).foregroundStyle(Pass.ink)
-                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .lineLimit(2).minimumScaleFactor(0.5)
+                    .frame(height: 46, alignment: .topLeading)
                     .accessibilityAddTraits(.isHeader)
-                count(size: 104 * part).padding(.top, -4)
+                count(size: 104 * part).padding(.top, -16)
             }
-            .padding(.leading, 166 * wide).padding(.trailing, 58).padding(.top, top + 3)
+            .padding(.leading, 166 * wide).padding(.trailing, 64).padding(.top, top + 3)
             .allowsHitTesting(false)
             if running != nil {
                 Button(T("kick.undo"), action: undo)
@@ -380,10 +382,11 @@ struct ContractionTimerView: View {
                 rings(apexY: start + 73 + 64.8 * 2.7, unitX: 3.2 * wide)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("tool.contractions")).font(Pass.head(28, relativeTo: .title)).foregroundStyle(Pass.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .lineLimit(2).minimumScaleFactor(0.5)
+                        .frame(height: 46, alignment: .topLeading)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.trailing, 58)
-                    clock
+                    clock.padding(.top, -12)
                 }
                 .padding(.leading, 166 * wide).padding(.trailing, 10).padding(.top, start + 3)
             }
