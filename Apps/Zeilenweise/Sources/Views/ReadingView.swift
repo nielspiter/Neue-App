@@ -192,7 +192,7 @@ struct ReadingView: View {
     @State private var asksConsent = false
     /// „Zeile ändern“ öffnet sich, weil die Stelle eines Worts nicht eindeutig ist.
     @State private var editsUnclearWord = false
-    /// Diese Zeile (oder ihr Satz) steht in voller Farbe da, die übrigen blass, alle gleich groß. Ein Tipp auf eine Zeile wechselt.
+    /// Diese Zeile (oder ihr Satz) steht in voller Farbe da, die übrigen etwas zurückgenommen, alle gleich groß. Ein Tipp auf eine Zeile wechselt.
     @State private var active: String?
     /// In der Übersetzung steht eine Zeile manchmal in zwei Sätzen: dieser Block wurde angetippt.
     @State private var activeBlock: Int?

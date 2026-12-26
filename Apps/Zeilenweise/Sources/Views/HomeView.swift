@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Lesen“: der Satz, an dem es weitergeht, groß und ganz, darüber seine Zeilen im Original. Beim ersten Besuch steht hier
-/// das mitgelieferte Beispiel, als solches benannt.
+/// „Lesen“: der Satz, an dem es weitergeht, groß und ganz, darüber seine Zeilen im Original. Darunter die nächsten zwei Zeilen als
+/// Vorgeschmack. Beim ersten Besuch steht hier das mitgelieferte Beispiel, als solches benannt.
 struct HomeView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \SavedDocument.lastOpened, order: .reverse) private var documents: [SavedDocument]
@@ -64,6 +64,26 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, StyleMetrics.margin)
                 .padding(.top, 18)
+                // In sehr großer Schrift füllt der Satz den Bildschirm; eine angeschnittene Zeile darunter hülfe niemandem.
+                if !typeSize.isAccessibilitySize { next(after: passage, in: source).padding(.top, 26) }
+            }
+        }
+    }
+
+    /// Die zwei Zeilen nach dem gezeigten Ausschnitt.
+    private func next(after passage: Passage, in source: PageSource) -> some View {
+        let lines = source.page.reading.lines.filter { $0.page == passage.line.page }
+        let from = (lines.firstIndex { $0.id == passage.window.last?.id } ?? lines.count - 1) + 1
+        return VStack(alignment: .leading, spacing: 16) {
+            ForEach(lines.dropFirst(from).prefix(2)) { line in
+                VStack(alignment: .leading, spacing: 8) {
+                    SourceBand(source: source, lines: [line])
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("line.number", line.line)).font(Typo.tiny).foregroundStyle(Ink.muted)
+                        FittedLine(text: source.shown.text(line, in: source.page))
+                    }
+                    .padding(.horizontal, StyleMetrics.margin)
+                }
             }
         }
     }

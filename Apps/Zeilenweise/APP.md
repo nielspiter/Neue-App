@@ -39,7 +39,7 @@ Hilfslinien) oder fehlt danach ein Teil der Wörter (`InkMask.isVisible`), steht
 Meisterentwurf (24.12.2026): Streifen aus dem Foto mit geraden Kanten über die volle Breite (`Sources/LineCut.swift`, `Sources/Views/Bands.swift`),
 darunter der Text. Geschnitten wird auf dem iPhone aus den Zeilenkoordinaten der Auswertung; fehlen sie, verteilt `LineGeometry.repaired` die
 Zeilen gleichmäßig oder setzt einzelne zwischen ihre Nachbarn. „Lesen“ zeigt höchstens drei Originalzeilen und darunter den ganzen Satz
-(`Sources/Passage.swift`); hervorgehoben sind genau die Wörter, die darunter stehen. In der Lesung steht eine Zeile (oder ihr Satz) in voller Farbe da, die übrigen blass; ein Tipp wechselt sie.
+(`Sources/Passage.swift`); hervorgehoben sind genau die Wörter, die darunter stehen. In der Lesung steht eine Zeile (oder ihr Satz) in voller Farbe da, die übrigen etwas zurückgenommen, aber gut lesbar; ein Tipp wechselt sie.
 Jeder Streifen richtet sich nach der Tinte: Ober- und Unterlängen ganz, Reste der Nachbarzeilen weich mit der Farbe des Papiers abgedeckt
 (`Sources/LineInk.swift`, gerechnet im Hintergrund, Ergebnis im Zwischenspeicher `CutStore`). Alle Zeilen stehen ganz und in derselben Größe da (26.12.2026: kein Wechsel mehr zwischen großer und kleiner Handschrift); wer mehr sehen will, tippt auf das Originalfoto. Heutige Schreibweise und Übersetzungen stehen satzweise: die Briefzeilen eines Satzes als ein Bild, darunter der ganze Satz (`Passage.blocks`, höchstens vier Zeilen). Teilen sich zwei Sätze eine Briefzeile, zeigt jeder Block sie ganz, die Wörter des anderen blass (`LineCut.beside`); antippen und ändern gilt weiter der einzelnen Briefzeile. Unsichere Wörter
 sind im Streifen und im Text markiert; antippen öffnet das Wort-Detail.

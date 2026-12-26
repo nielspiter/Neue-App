@@ -33,8 +33,10 @@ struct PaperBand: View {
     /// Die Handschrift beginnt und endet dort, wo auch der Text darunter steht.
     static let inset: CGFloat = StyleMetrics.margin
     private static let fade: CGFloat = 16
-    /// So viel nimmt eine blasse Stelle weg, wie die Nachbarwörter im Wort-Detail.
+    /// So viel nimmt eine Stelle weg, die nicht zum Text darunter gehört, wie die Nachbarwörter im Wort-Detail.
     private static let veil = 0.65
+    /// Zeilen, die gerade nicht gelesen werden, treten nur wenig zurück und bleiben gut lesbar.
+    private static let rest = 0.75
 
     static func photoWidth(_ width: CGFloat, zoom: CGFloat) -> CGFloat { max(1, width - 2 * inset) * zoom }
 
@@ -70,7 +72,7 @@ struct PaperBand: View {
     private var strip: some View {
         ZStack(alignment: .leading) {
             Color.clear
-            picture.opacity(isPale ? 1 - Self.veil : 1).padding(.leading, Self.inset)
+            picture.opacity(isPale ? Self.rest : 1).padding(.leading, Self.inset)
             erasers.compositingGroup().blendMode(.destinationOut)
         }
         .frame(width: stripWidth, height: height)
@@ -191,7 +193,7 @@ struct LineStrip: View {
     let onSpot: (UncertainWord) -> Void
 
     var body: some View {
-        let dims = isActive ? cut?.beside(span) ?? [] : []
+        let dims = cut?.beside(span) ?? []
         PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, dims: dims, part: cut?.row, isPale: !isActive, spots: spots, onSpot: onSpot)
     }
 }
@@ -217,7 +219,7 @@ struct SourceBand: View {
     /// Nur die Wörter dieses Ausschnitts bleiben kräftig: genau die, die darunter stehen.
     var passage: Passage? = nil
     var zoom: CGFloat = 1
-    /// Der ganze Streifen tritt zurück; dann ist kein Teil davon noch einmal blasser.
+    /// Der ganze Streifen tritt etwas zurück.
     var isPale = false
     /// Form, solange noch geschnitten wird.
     var estimate: CGFloat? = nil
@@ -239,7 +241,7 @@ struct SourceBand: View {
         let key = CutStore.key(source, lines)
         let cut = loaded?.key == key ? loaded?.cut : CutStore.ready(source, lines)
         let usual = estimate ?? 11 / CGFloat(max(1, lines.count))
-        PaperBand(cut: cut, aspect: cut?.aspect ?? usual, dims: isPale ? [] : dims(spotKey(key), cut), zoom: zoom, isPale: isPale)
+        PaperBand(cut: cut, aspect: cut?.aspect ?? usual, dims: dims(spotKey(key), cut), zoom: zoom, isPale: isPale)
             .overlay(alignment: .topLeading) {
                 if let cut, let onLine { touches(cut, onLine) }
             }
