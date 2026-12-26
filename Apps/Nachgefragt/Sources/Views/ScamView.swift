@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// „Betrug?“: Der Haken fragt, ob an einer Nachricht etwas faul ist. Ein Hauptknopf (Bildschirmfoto), die drei anderen Wege unter
-/// „Anders zeigen“ (von Anfang an offen), dazu die eine Regel, die immer gilt. Hilfe nach einem Klick steht fest unten.
+/// „Betrug?“: Der Haken fragt, ob an einer Nachricht etwas faul ist. Ein Hauptknopf (Bildschirmfoto), die drei anderen Wege hinter
+/// „Anders zeigen“, darüber die eine Regel, die immer gilt: Sie ist ohne Rollen ganz zu lesen. Hilfe nach einem Klick steht fest unten.
 /// Das Ergebnis zeigt `NoteScreen`.
 struct ScamView: View {
     @Environment(CoreServices.self) private var core
@@ -16,7 +16,7 @@ struct ScamView: View {
     @State private var speech = SpeechInput()
     @State private var showsText = false
     @State private var showsHowTo = false
-    @State private var showsWays = true
+    @State private var showsWays = ScreenshotSupport.showsWays
     /// Höhe der Statusleiste und Breite der Seite: danach richtet sich, wo die Schnur herkommt.
     @State private var topInset: CGFloat = 59
     @State private var pageWidth: CGFloat = 393
@@ -58,6 +58,8 @@ struct ScamView: View {
     private func page(_ photos: Binding<[UIImage]>) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             head
+            // Bei sehr großer Schrift zuerst der Knopf: Der Satz füllte sonst den ersten Bildschirm.
+            if !isLarge { advice.padding(.top, 18) }
             VStack(alignment: .leading, spacing: 14) {
                 if let message = asker.errorMessage { NoticeLine(text: message) }
                 SpeechStatusView(speech: speech)
@@ -69,7 +71,7 @@ struct ScamView: View {
                 }
             }
             .padding(.top, 18)
-            advice.padding(.top, 8)
+            if isLarge { advice.padding(.top, 8) }
             recentChecks
         }
         .padding(.horizontal, Look.gutter)
