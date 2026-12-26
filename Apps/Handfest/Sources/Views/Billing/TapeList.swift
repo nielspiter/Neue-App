@@ -412,6 +412,8 @@ struct TapeText: View {
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
+        // So hoch wie nötig: Sonst drückt eine volle Seite in größter Schrift den Betrag klein und kürzt die Zeilen.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var name: some View { Text(title).font(.app(.body, .medium)).foregroundStyle(Palette.ink) }
