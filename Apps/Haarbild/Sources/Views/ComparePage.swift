@@ -65,7 +65,7 @@ struct ComparePage: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     picture(pair, zone: zone, top: top)
-                        .frame(height: min(600, total * (isLarge ? 0.5 : 0.66)))
+                        .frame(height: min(600, total * (isLarge ? 0.5 : 0.6)))
                     SampleNote()
                     VStack(alignment: .leading, spacing: 0) {
                         Text(title(pair, zone)).sectionTitle()

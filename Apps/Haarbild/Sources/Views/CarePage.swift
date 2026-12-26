@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Pflege: oben die Woche je Schritt, darunter, was von Foto zu Foto abgehakt wurde, und der eigene Stand.
+/// Pflege: was zwischen den Fotos abgehakt wurde, die Schritte der Routine und der eigene Stand.
 struct CarePage: View {
     @Environment(PlanStore.self) private var planStore
     @Query private var logs: [CareLog]
@@ -13,8 +13,11 @@ struct CarePage: View {
         List {
             if let plan = planStore.plan {
                 Section {
+                    CareBand(plan: plan)
+                        .listRowInsets(EdgeInsets())
+                        .listRowSeparator(.hidden)
                     Text(T("profile.routine")).sectionTitle()
-                        .listRowInsets(EdgeInsets(top: 12, leading: Ink.margin, bottom: 6, trailing: Ink.margin))
+                        .listRowInsets(EdgeInsets(top: 24, leading: Ink.margin, bottom: 6, trailing: Ink.margin))
                         .listRowSeparator(.hidden)
                     ForEach(plan.routine) { item in
                         RoutineRow(item: item, done: logs.count(for: item.id, inWeekOf: CoreClock.now))
@@ -31,12 +34,6 @@ struct CarePage: View {
                     .listRowInsets(Self.rowInsets)
                 } footer: {
                     Text(T("profile.routine.footer")).font(.footnote).foregroundStyle(Ink.muted)
-                }
-                .listRowBackground(Ink.page)
-                Section {
-                    CareCount(plan: plan)
-                        .listRowInsets(EdgeInsets(top: 20, leading: Ink.margin, bottom: 16, trailing: Ink.margin))
-                        .listRowSeparator(.hidden)
                 }
                 .listRowBackground(Ink.page)
             }
@@ -71,49 +68,98 @@ private struct RoutineRow: View {
     }
 }
 
-/// Die letzten Termine als Zeilen, je mit der Zahl der Schritte seit dem Foto davor. Eine Wirkung wird damit nicht behauptet.
-/// Die Fotos selbst stehen auf „Heute“ und im Vergleich.
-struct CareCount: View {
+/// Die Fotos der letzten Termine, unter jedem die Zahl der Schritte seit dem Foto davor. So steht neben jedem Vergleich,
+/// was in dieser Zeit gemacht wurde. Eine Wirkung wird damit nicht behauptet.
+struct CareBand: View {
     let plan: HairPlan
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \HairCheck.date) private var checks: [HairCheck]
     @Query private var logs: [CareLog]
 
-    private struct Row: Identifiable {
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    /// Eine Spalte: Tag, Foto und Zahl.
+    private struct Column: Identifiable {
         let id: Int
         let day: String
         let count: String
+        let isNewest: Bool
     }
 
     private var places: [HairCheck] { HairMath.perPlace(checks.filter(\.countsForTrend), plan: plan) }
 
-    private func rows(_ all: [HairCheck], since: Int) -> [Row] {
-        var result: [Row] = []
-        let first = max(all.count - 3, 0)
-        for index in first..<all.count {
+    private func columns(_ all: [HairCheck], _ band: [HairCheck], now: Date) -> [Column] {
+        var result: [Column] = []
+        for (index, check) in band.enumerated() {
+            let position = all.count - band.count + index
             var count = T("care.strip.start")
-            if index > 0 {
-                count = T("profile.care.steps", HairMath.careCount(logs, from: all[index - 1].date, to: all[index].date))
+            if position > 0 {
+                count = T("profile.care.steps", HairMath.careCount(logs, from: all[position - 1].date, to: check.date))
             }
-            result.append(Row(id: index, day: all[index].date.dayMonth, count: count))
+            result.append(Column(id: index, day: check.date.shortDay, count: count, isNewest: index == band.count - 1))
         }
-        result.append(Row(id: all.count, day: T("tab.today"), count: T("care.strip.now", since)))
+        if let last = band.last {
+            let next = plan.nextCheck(after: HairMath.lastCheck(checks)?.date)
+            let day = HairMath.daysUntil(next, now: now) <= 0 ? now.shortDay : next.shortDay
+            result.append(Column(id: band.count, day: day, count: T("care.strip.now", sinceLast(last, now: now)), isNewest: false))
+        }
         return result
     }
 
+    private func sinceLast(_ check: HairCheck, now: Date) -> Int { HairMath.careCount(logs, from: check.date, to: now) }
+
     var body: some View {
+        let now = CoreClock.now
         let all = places
+        let band = Array(all.suffix(3))
         VStack(alignment: .leading, spacing: 0) {
-            if let last = all.last {
-                let since = HairMath.careCount(logs, from: last.date, to: CoreClock.now)
-                Text(T("care.since", since)).sectionTitle().padding(.bottom, 10)
-                ForEach(rows(all, since: since)) { row in
-                    PairRow(title: row.day, value: row.count)
+            if let last = band.last {
+                Text(T("care.since", sinceLast(last, now: now))).headline().padding(.horizontal, Ink.margin)
+                let shown = columns(all, band, now: now)
+                if isLarge {
+                    // Auch in größter Schrift steht über jeder Spalte ihr Tag, auch über dem leeren Platz.
+                    labels(shown, \.day, muted: true).padding(.top, 16)
+                    strip(band).padding(.top, 7)
+                    ForEach(shown) { column in
+                        PairRow(title: column.day, value: column.count, line: false).padding(.horizontal, Ink.margin).padding(.top, 10)
+                    }
+                } else {
+                    labels(shown, \.day, muted: true).padding(.top, 16)
+                    strip(band).padding(.top, 7)
+                    labels(shown, \.count, muted: false).padding(.top, 8)
                 }
+                SampleNote()
                 Text(T("care.strip.note")).font(.subheadline).foregroundStyle(Ink.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
+                    .padding(.horizontal, Ink.margin)
+                    .padding(.top, 12)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 8)
+    }
+
+    private func strip(_ band: [HairCheck]) -> some View {
+        let wanted = plan.focusZone
+        let zone: HairZone = band.contains { $0.zonePhoto(wanted) != nil } ? wanted : .hairline
+        let images: [UIImage?] = band.map { $0.zoneImage(zone) } + [nil]
+        return StripBand(images: images, zone: zone, height: 160)
+    }
+
+    private func labels(_ columns: [Column], _ text: KeyPath<Column, String>, muted: Bool) -> some View {
+        HStack(spacing: 2) {
+            ForEach(columns) { column in
+                Text(column[keyPath: text])
+                    .fontWeight(column.isNewest && muted ? .semibold : .regular)
+                    .foregroundStyle(muted && !column.isNewest ? Ink.muted : Ink.text)
+                    .padding(.trailing, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(.horizontal, Ink.margin)
+        .font(.subheadline)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }
