@@ -574,7 +574,7 @@ private struct MarkedVerse: View {
     private var color: Color? { mark.isHighlighted ? MarkColor.all[min(mark.colorIndex, MarkColor.all.count - 1)] : nil }
 
     var body: some View {
-        let text = Bible.textOrNote(mark.ref, in: translation)
+        let text = Bible.lines(Bible.textOrNote(mark.ref, in: translation), book: mark.book, in: translation)
         Text(text)
             .font(AppFont.scripture(17))
             .lineSpacing(17 * 0.13)

@@ -1,9 +1,10 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
-/// Entdecken: ein großer Vers zum Thema des Tages auf dem Foto dieses Themas, darunter die weiteren Themen, jedes mit einem ganzen kurzen
-/// Vers. Die Suche steht oben rechts.
+/// Entdecken: ein großer Vers zum Thema des Tages über dem Bild dieses Themas (Buchseiten als Landschaft), darunter die weiteren Themen,
+/// jedes mit einem Ausschnitt seines Bildes und einem ganzen kurzen Vers. Die Suche steht oben rechts.
 struct DiscoverView: View {
     @Environment(AppNav.self) private var nav
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
@@ -46,7 +47,8 @@ struct DiscoverView: View {
 
     // MARK: Thema des Tages
 
-    /// Der Vers des Themas groß auf dessen Foto. Die Stelle öffnet den Leser, alles andere die Seite des Themas mit allen Versen.
+    /// Oben im Dunkelblau des Bildes der Vers des Themas, unten frei das Buch. Die Stelle öffnet den Leser, alles andere die Seite des Themas
+    /// mit allen Versen.
     private func stage(_ topic: VerseTopic) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(topic.title)
@@ -54,24 +56,13 @@ struct DiscoverView: View {
                 .accessibilityLabel("\(T("discover.today")): \(topic.title)")
                 .accessibilityAddTraits(.isHeader)
             dayVerse(topic)
-            Spacer(minLength: 72)
-            Button { nav.discoverPath = [.topic(topic.id)] } label: {
-                HStack(spacing: 5) {
-                    Text(T("discover.allVerses"))
-                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
-                }
-                .font(.body.weight(.semibold))
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            // Hier liegt das Buch: Auf den hellen Seiten steht nie weiße Schrift.
+            Spacer(minLength: TopicPhoto.bookHeight)
         }
         .foregroundStyle(.white)
-        .shadow(color: .black.opacity(0.35), radius: 5)
         .padding(.horizontal, 22)
         .padding(.top, 20)
-        .padding(.bottom, 6)
-        .frame(maxWidth: .infinity, minHeight: 432, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .background { TopicPhoto(name: topic.photo) }
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .contentShape(Rectangle())
@@ -84,20 +75,49 @@ struct DiscoverView: View {
     private func dayVerse(_ topic: VerseTopic) -> some View {
         let bible = Bible.text(translation)
         if let ref = DailyTopic.verse(topic, text: { bible?.text($0) }), let text = bible?.text(ref) {
-            Text(Bible.quoted(AppRecipe.keepLastWordsTogether(Bible.quote(text))))
+            let shown = Bible.lines(Bible.quote(text), book: ref.book, in: translation)
+            Text(Bible.quoted(AppRecipe.keepLastWordsTogether(shown)))
                 .font(AppFont.scripture(28, relativeTo: .title))
                 .lineSpacing(1)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
-            Button { nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) } label: {
-                Text(ref.label.unbroken).font(.subheadline.weight(.semibold))
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    verseLink(ref)
+                    Spacer(minLength: 0)
+                    allVerses(topic)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    verseLink(ref)
+                    allVerses(topic)
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("action.read"))
+            .font(.subheadline.weight(.semibold))
         }
+    }
+
+    private func verseLink(_ ref: VerseRef) -> some View {
+        Button { nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) } label: {
+            Text(ref.label.unbroken)
+                .lineLimit(1)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("action.read"))
+    }
+
+    private func allVerses(_ topic: VerseTopic) -> some View {
+        Button { nav.discoverPath = [.topic(topic.id)] } label: {
+            HStack(spacing: 5) {
+                Text(T("discover.allVerses")).lineLimit(1)
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: Weitere Themen
@@ -114,45 +134,66 @@ struct DiscoverView: View {
         }
     }
 
-    /// Name des Themas und sein kürzester Vers, ganz.
+    /// Ausschnitt aus dem Bild des Themas, sein Name und sein kürzester Vers, ganz.
     private func row(_ topic: VerseTopic) -> some View {
         let bible = Bible.text(translation)
-        let verse = DailyTopic.shortest(topic) { bible?.text($0) }.flatMap { bible?.text($0) } ?? ""
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(topic.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
-            Text(AppRecipe.keepLastWordsTogether(Bible.quote(verse)))
-                .font(AppFont.scripture(17))
-                .lineSpacing(17 * 0.13)
-                .foregroundStyle(Palette.ink)
+        let ref = DailyTopic.shortest(topic) { bible?.text($0) }
+        let verse = ref.flatMap { bible?.text($0) } ?? ""
+        let shown = Bible.lines(Bible.quote(verse), book: ref?.book ?? "", in: translation)
+        return AdaptiveStack(alignment: .top, spacing: 14) {
+            TopicThumb(name: topic.photo)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(topic.title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                Text(AppRecipe.keepLastWordsTogether(shown))
+                    .font(AppFont.scripture(16))
+                    .lineSpacing(16 * 0.13)
+                    .foregroundStyle(Palette.muted)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, 14)
-        .padding(.bottom, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 14)
         .contentShape(Rectangle())
     }
 }
 
-/// Das Foto eines Themas als Bühne für weiße Schrift: oben und unten dunkelblau abgetönt, damit der Vers auf jedem Foto gut zu lesen ist.
-/// Reine Zierde, in beiden Erscheinungsbildern gleich.
+/// Das Bild eines Themas als Bühne für weiße Schrift. Oben ist es von selbst tiefblau, das Buch liegt im unteren Teil; es bleibt unten am
+/// Rand, auch wenn der Vers die Bühne höher macht. Reine Zierde, in beiden Erscheinungsbildern gleich.
 private struct TopicPhoto: View {
     let name: String
-    private static let shade = Color(red: 11 / 255, green: 20 / 255, blue: 64 / 255)
+    /// Farbe des Bildes am oberen Rand.
+    private static let shade = Color(red: 1 / 255, green: 12 / 255, blue: 72 / 255)
+
+    /// So hoch reicht das Buch auf allen acht Bildern vom unteren Rand, gerechnet auf die Breite der Bühne.
+    @MainActor static var bookHeight: CGFloat { min(UIScreen.main.bounds.width - 48, 520) * 0.64 }
 
     var body: some View {
         Self.shade
             .overlay(alignment: .bottom) {
-                if let photo = BookImage.load(name) { Image(uiImage: photo).resizable().scaledToFill() }
-            }
-            .overlay {
-                LinearGradient(stops: [.init(color: Self.shade.opacity(0.5), location: 0), .init(color: Self.shade.opacity(0.32), location: 0.5),
-                                       .init(color: Self.shade.opacity(0), location: 0.76), .init(color: Self.shade.opacity(0.62), location: 1)],
-                               startPoint: .top, endPoint: .bottom)
+                if let photo = BookImage.load(name) {
+                    Image(uiImage: photo).resizable().scaledToFit()
+                        // Ein hoher Vers macht die Bühne höher als das Bild: Dann läuft es oben weich in seine Farbe aus.
+                        .mask { LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.14)) }
+                }
             }
             .clipped()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+    }
+}
+
+/// Kleiner Ausschnitt desselben Bildes vor der Zeile eines Themas.
+private struct TopicThumb: View {
+    let name: String
+
+    var body: some View {
+        if let photo = BookImage.load(name + "-klein") {
+            Image(uiImage: photo).resizable().scaledToFill()
+                .frame(width: 72, height: 72)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .accessibilityHidden(true)
+        }
     }
 }
 
@@ -161,13 +202,17 @@ struct VerseTopic: Identifiable, Hashable {
     let id: String
     let refs: [VerseRef]
     var title: String { T("vtopic.\(id)") }
-    /// Foto der Bühne. Vier Fotos für acht Themen, an aufeinanderfolgenden Tagen nie dasselbe.
+    /// Bild des Themas, je Thema ein eigenes aus derselben Reihe; der Ausschnitt für die Liste heißt `<photo>-klein`.
     var photo: String {
         switch id {
-        case "fear", "love", "trust": return "bild-angst"
+        case "comfort": return "bild-trost"
+        case "fear": return "bild-angst"
         case "hope": return "bild-hoffnung"
+        case "peace": return "bild-frieden"
         case "thanks": return "bild-dank"
-        default: return "bild-trost"
+        case "love": return "bild-liebe"
+        case "forgive": return "bild-vergebung"
+        default: return "bild-vertrauen"
         }
     }
     /// Plätze der Bücher dieses Themas in der Bibel, je Buch einer.
@@ -203,15 +248,24 @@ struct TopicDetail: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(topic.bookNames())
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(topic.bookNames())
+                        .font(.subheadline)
+                        .foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: TopicPhoto.bookHeight)
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 16)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .background { TopicPhoto(name: topic.photo) }
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .padding(.top, 8)
+                .padding(.bottom, 8)
                 ForEach(topic.refs, id: \.self) { ref in
                     Button { nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) } label: {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(Bible.quote(Bible.text(translation)?.text(ref) ?? ""))
+                            Text(Bible.lines(Bible.quote(Bible.text(translation)?.text(ref) ?? ""), book: ref.book, in: translation))
                                 .font(AppFont.scripture(20, relativeTo: .title3)).foregroundStyle(Palette.ink)
                                 .lineSpacing(2)
                                 .multilineTextAlignment(.leading)

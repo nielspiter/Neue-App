@@ -214,6 +214,7 @@ struct BookPicture: View {
                 GeometryReader { geo in
                     let scale = geo.size.width / BookTips.size.width
                     ZStack(alignment: .topLeading) {
+                        GroundGlow(middle: 0.72, height: 0.72)
                         picture
                         if showsLabels { labels(scale) }
                         if let menu { menus(menu, scale: scale) }
@@ -293,6 +294,30 @@ struct BookPicture: View {
             .position(x: spot.x * scale, y: spot.y * scale + 20)
         }
     }
+}
+
+/// Dunkles Aussehen: ein schwacher Lichtfleck auf dem Boden unter dem Buch. Erst darauf ist der Schatten des Buchs zu sehen, der sonst im
+/// fast schwarzen Grund verschwindet. Die geschlossene Bibel bringt ihren Lichtfleck im Bild mit.
+struct GroundGlow: View {
+    /// Mitte und Höhe des Flecks als Anteil der Bildhöhe.
+    let middle: CGFloat
+    let height: CGFloat
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        if colorScheme == .dark {
+            GeometryReader { geo in
+                EllipticalGradient(stops: [.init(color: Self.light.opacity(0.34), location: 0), .init(color: Self.light.opacity(0.2), location: 0.5),
+                                           .init(color: Self.light.opacity(0), location: 1)], center: .center)
+                    .frame(width: geo.size.width, height: geo.size.height * height)
+                    .position(x: geo.size.width / 2, y: geo.size.height * middle)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private static let light = Color(red: 0.62, green: 0.68, blue: 0.95)
 }
 
 /// Ein fertiges Buchbild über die volle Breite (Begrüßung, Tag geschafft, Plus). Reine Zierde, der Text daneben sagt dasselbe.

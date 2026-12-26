@@ -190,4 +190,4 @@ Elberfelder 1905 unrevidiert (`deuelo`), Textbibel 1906 (`deutkw`), Menge 1939 (
 
 ## Bilder
 
-`Resources/Buch/bild-trost.webp`, `bild-angst.webp`, `bild-hoffnung.webp`, `bild-dank.webp` (Bühne auf „Entdecken“): Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026. Keine wirklichen Orte. Alle Buchbilder sind selbst gerechnet (siehe APP.md).
+`Resources/Buch/bild-*.webp` (acht Themenbilder auf „Entdecken“: Trost, Angst, Hoffnung, Frieden, Dank, Liebe, Vergebung, Vertrauen, dazu je ein Ausschnitt `-klein`): Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026. Alle übrigen Buchbilder sind selbst gerechnet (siehe APP.md).

@@ -444,6 +444,40 @@ enum Bible {
             .replacingOccurrences(of: #"[;,:]\s*$"#, with: "", options: .regularExpression)
     }
 
+    /// Bücher, die ganz oder zum Teil in Verszeilen gesetzt sind.
+    private static let poetry: Set<String> = ["JOB", "PSA", "PRO", "ECC", "SNG", "ISA", "JER", "LAM", "EZK", "HOS", "JOL", "AMO", "OBA", "JON",
+                                              "MIC", "NAM", "HAB", "ZEP", "HAG", "ZEC", "MAL"]
+
+    /// Anfänge einer Verszeile in der Segond 1910: Sie beginnt groß, auch mitten im Satz. Namen („Dieu“, „Éternel“, „Sion“) stehen nicht in
+    /// der Liste, sie sind immer groß.
+    private static let lineStart: NSRegularExpression? = {
+        let words = ["A", "À", "Afin", "Ainsi", "Alors", "Après", "Au", "Aucun", "Aucune", "Auprès", "Aussi", "Autant", "Autour", "Aux", "Avant", "Avec",
+                     "Car", "Ce", "Celle", "Celui", "Certainement", "Certes", "Ces", "Cet", "Cette", "Ceux", "Chacun", "Chaque", "Combien", "Comme",
+                     "Comment", "Contre", "Dans", "De", "Depuis", "Derrière", "Des", "Deux", "Devant", "Dès", "Dont", "Du", "Elle", "Elles", "En",
+                     "Entre", "Est", "Et", "Eux", "Fais", "Faites", "Heureux", "Il", "Ils", "Je", "Jusque", "La", "Le", "Les", "Leur", "Leurs", "Lorsque",
+                     "Lui", "Là", "Ma", "Maintenant", "Mais", "Malgré", "Me", "Mes", "Moi", "Mon", "Même", "Ne", "Ni", "Non", "Nos", "Notre", "Nous",
+                     "Nul", "Nulle", "On", "Ou", "Oui", "Où", "Par", "Parce", "Parmi", "Pas", "Pendant", "Personne", "Plus", "Plutôt", "Point", "Pour",
+                     "Pourquoi", "Près", "Puis", "Puisque", "Quand", "Que", "Quelle", "Qui", "Quiconque", "Sa", "Sans", "Se", "Selon", "Sera",
+                     "Seront", "Ses", "Si", "Soient", "Sois", "Son", "Sont", "Soudain", "Sous", "Sur", "Ta", "Tandis", "Tant", "Te", "Tel", "Telle", "Tes",
+                     "Toi", "Ton", "Tous", "Tout", "Toute", "Toutes", "Tu", "Un", "Une", "Vers", "Voici", "Voilà", "Vos", "Votre", "Vous",
+                     "Ayant", "Bien", "Célébrez", "Chantez", "Cherchez", "Donne", "Écoutez", "Garde", "Grand", "Jamais", "Louez", "Mets", "Ouvre", "Prends",
+                     "Prêtez", "Quoique", "Rends", "Revenez", "Reviens", "Sauve", "Semblable", "Semblables", "Seul", "Toujours", "Venez"]
+        let known: String = "(?:" + words.joined(separator: "|") + ")"
+        let elided: String = "(?:[CDJLMNST]|Qu|Jusqu|Lorsqu|Puisqu|Quoiqu)’"
+        let asking: String = #"\p{Lu}\p{Ll}+-(?:moi|toi|le|la|les|lui|leur|nous|vous)"#
+        let whole: String = #"(?![\p{L}-])"#
+        let pattern: String = #"(?<=[\p{L},;]) (?="# + "(?:\(known)|\(asking))\(whole)|\(elided))"
+        return try? NSRegularExpression(pattern: pattern)
+    }()
+
+    /// Verszeilen als Zeilen: In der Segond 1910 beginnt jede Zeile eines Psalms groß („… de la mort, Je ne crains aucun mal“). Im Fließtext
+    /// sieht das wie ein Fehler aus, deshalb steht dort ein Umbruch. Nur für die Anzeige: Kein Wort und kein Zeichen ändert sich, ein
+    /// Leerzeichen wird zum Zeilenwechsel.
+    static func lines(_ text: String, book: String, in translation: Translation) -> String {
+        guard translation == .segond1910, poetry.contains(book), let lineStart else { return text }
+        return lineStart.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "\n")
+    }
+
     /// Verstext in den Anführungszeichen der App-Sprache.
     static func quoted(_ text: String, language: String = AppLang.current) -> String {
         switch language {

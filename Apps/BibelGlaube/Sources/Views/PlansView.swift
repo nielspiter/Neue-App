@@ -29,6 +29,8 @@ struct PlansView: View {
         return rest.filter { $0.progress.isDue(now: nav.today) } + rest.filter { !$0.progress.isDue(now: nav.today) }
     }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Laufen weitere Pläne oder ist einer fertig, ist das Buch kleiner: Sie stehen dann schon im ersten Bild.
+    private var hasMore: Bool { !others.isEmpty || !finished.isEmpty }
 
     var body: some View {
         @Bindable var nav = nav
@@ -183,12 +185,12 @@ struct PlansView: View {
             Group {
                 if plan.length <= BookLeaf.most {
                     BookPicture(leaves: shortLeaves(plan, done: done, current: current, overdue: overdue), showsLabels: false)
-                        .frame(maxWidth: 320)
+                        .frame(maxWidth: hasMore ? 230 : 320)
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 8)
                 } else {
                     PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: done, current: current, overdue: Set(overdue)))
-                        .frame(maxWidth: 520)
+                        .frame(maxWidth: hasMore ? 264 : 520)
                         .frame(maxWidth: .infinity)
                         .padding(.top, isLarge ? 0 : -10)
                         .padding(.bottom, 2)
@@ -357,7 +359,8 @@ private struct NewPlansPage: View {
     }
 }
 
-/// Alle Pläne, die gerade nicht laufen und noch nicht fertig sind; je Tag ein Blatt. Oben eine Empfehlung für alle, die neu anfangen.
+/// Alle Pläne, die gerade nicht laufen und noch nicht fertig sind; jeder ein kleines Buch, so dick wie der Plan lang ist.
+/// Oben eine Empfehlung für alle, die neu anfangen.
 private struct PlanCatalogList: View {
     /// Noch läuft kein Plan: Die Empfehlung zeigt ihr Buch und beginnt mit einem Tipp.
     var isFirst = false
@@ -376,7 +379,7 @@ private struct PlanCatalogList: View {
         let starter = PlanCatalog.starter(known: known)
         VStack(alignment: .leading, spacing: 0) {
             if needsPlus {
-                // Gratis läuft ein Plan. Das steht hier, bevor jemand einen zweiten antippt.
+                // Gratis läuft ein Plan. Das steht hier einmal, bevor jemand einen zweiten antippt, nicht an jeder Zeile.
                 Text(T("plans.freeNote"))
                     .font(.subheadline)
                     .foregroundStyle(Palette.muted)
@@ -429,20 +432,21 @@ private struct PlanCatalogList: View {
 
     private func starterRow(_ plan: ReadingPlan) -> some View {
         Button { nav.plansPath.append(plan.id) } label: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 SectionLabel(T("plans.starter"))
                 HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(plan.title).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink).titleSize()
-                        Text(plan.detail).font(.body).foregroundStyle(Palette.muted)
-                        PlanLeaves(days: plan.length).padding(.top, 4)
+                    AdaptiveStack(spacing: 14) {
+                        PlanThumb(days: plan.length)
+                        Text(AppRecipe.keepLastWordsTogether(plan.title)).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink).titleSize()
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    if needsPlus { PlusTag() }
                     RowArrow()
                 }
+                Text(plan.detail).font(.body).foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.leading)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 8)
             .contentShape(Rectangle())
         }
@@ -453,22 +457,41 @@ private struct PlanCatalogList: View {
     private func row(_ plan: ReadingPlan) -> some View {
         Button { nav.plansPath.append(plan.id) } label: {
             HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 7) {
-                    Text(plan.title).font(.body).foregroundStyle(Palette.ink)
+                AdaptiveStack(spacing: 14) {
+                    PlanThumb(days: plan.length)
+                    Text(AppRecipe.keepLastWordsTogether(plan.title)).font(.body).foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    PlanLeaves(days: plan.length)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                if needsPlus { PlusTag() }
                 RowArrow()
             }
-            .padding(.top, 11)
-            .padding(.bottom, 12)
+            .padding(.vertical, 6)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .hairlineBelow()
+    }
+}
+
+/// Der Plan als kleines geschlossenes Buch: je länger der Plan, desto dicker. Reine Zierde, die Tage stehen im Namen.
+struct PlanThumb: View {
+    let days: Int
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// Je Planlänge liegt ein Bild bei (selbst gerechnet, 96 × 64 pt).
+    nonisolated static func name(_ days: Int) -> String { "plan-\(days)" }
+
+    var body: some View {
+        if let image = BookImage.load(Self.name(days), night: colorScheme == .dark) {
+            Image(uiImage: image)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 84, height: 56)
+                .accessibilityHidden(true)
+        }
     }
 }
 
@@ -739,7 +762,8 @@ struct DayDoneView: View {
     @ViewBuilder
     private var verse: some View {
         if let ref = takeaway, let text = Bible.text(translation)?.text(ref) {
-            Text(Bible.quoted(isLarge ? Bible.quote(text) : AppRecipe.keepLastWordsTogether(Bible.quote(text))))
+            let shown = Bible.lines(Bible.quote(text), book: ref.book, in: translation)
+            Text(Bible.quoted(isLarge ? shown : AppRecipe.keepLastWordsTogether(shown)))
                 .font(AppFont.scripture(fixed: WordFit.size(text, wanted: min(verseSize, 28), isScripture: true)))
                 .lineSpacing(3)
                 .foregroundStyle(Palette.ink)

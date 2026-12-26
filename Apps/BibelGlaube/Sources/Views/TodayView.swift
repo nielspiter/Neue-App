@@ -83,9 +83,10 @@ struct TodayView: View {
 
     private var dailyVerse: some View {
         let text = verseText
+        let shown = Bible.lines(text, book: verseRef.book, in: translation)
         let size = min(verseSize, 33) * (isLongVerse ? 0.85 : 1)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(isLarge ? text : AppRecipe.keepLastWordsTogether(text))
+            Text(isLarge ? shown : AppRecipe.keepLastWordsTogether(shown))
                 .font(AppFont.scripture(fixed: WordFit.size(text, wanted: size, isScripture: true)))
                 .lineSpacing(4)
                 .foregroundStyle(Palette.ink)

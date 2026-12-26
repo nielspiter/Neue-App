@@ -164,12 +164,13 @@ struct PlanBookPicture: View {
         let ready = PlanBook.known(leaves, night: night) ?? made
         ZStack {
             if let ready {
-                Image(uiImage: ready).resizable().id(madeKey).transition(.opacity)
+                Image(uiImage: ready).resizable().interpolation(.high).id(madeKey).transition(.opacity)
             } else if let white = BookImage.load("mappe-\(leaves.count)-weiss", night: night) {
-                Image(uiImage: white).resizable().transition(.opacity)
+                Image(uiImage: white).resizable().interpolation(.high).transition(.opacity)
             }
         }
         .aspectRatio(PlanBook.size.width / PlanBook.size.height, contentMode: .fit)
+        .background { GroundGlow(middle: 0.84, height: 0.5) }
         .accessibilityHidden(true)
         .task(id: key) {
             let wanted = leaves

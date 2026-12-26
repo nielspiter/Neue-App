@@ -74,18 +74,6 @@ struct LeafStrip: View {
     }
 }
 
-/// Die Tage eines Plans als kleine Blätter (Liste „Neuer Plan“): je Tag eines, höchstens so breit wie die Zeile.
-struct PlanLeaves: View {
-    let days: Int
-
-    var body: some View {
-        LeafStrip(count: days, filled: [], current: nil, height: 12, spacing: 2)
-            .frame(height: 17, alignment: .top)
-            .frame(maxWidth: CGFloat(days) * 8, alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
 /// Ein Blatt zum Abhaken: offen nur umrandet, heute kräftig blau umrandet, gelesen golden mit Haken.
 struct LeafMark: View {
     let done: Bool

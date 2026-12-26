@@ -530,6 +530,7 @@ struct ReaderView: View {
         if let mark, mark.isHighlighted { ground = MarkColor.all[min(mark.colorIndex, MarkColor.all.count - 1)] }
         if isSelected || (isActive && ground == nil) { ground = Palette.selection }
         let marker = ground
+        let lines = Bible.lines(text, book: ref.book, in: translation)
         let place = VerseRef(book: ref.book, chapter: ref.chapter, verse: number)
         let shown = Numbering.continuesPrevious(place, in: translation) ? "" : Numbering.shortLabel(place, in: translation)
         let layout: AnyLayout = stacksNumbers
@@ -537,12 +538,12 @@ struct ReaderView: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
         return layout {
             margin(shown, isSelected: isSelected || isActive, mark: mark)
-            Text(text)
+            Text(lines)
                 .font(AppFont.scripture(CGFloat(fontSize)))
                 .lineSpacing(CGFloat(fontSize) * 0.13)
                 .foregroundStyle(Palette.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background { if let marker { MarkerGround(text: text, fontSize: CGFloat(fontSize), color: marker) } }
+                .background { if let marker { MarkerGround(text: lines, fontSize: CGFloat(fontSize), color: marker) } }
         }
         .contentShape(Rectangle())
         .onTapGesture {
@@ -1016,7 +1017,7 @@ struct CompareView: View {
                 ForEach(rows, id: \.0) { translation, text in
                     VStack(alignment: .leading, spacing: 6) {
                         Text(translation.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
-                        Text(text)
+                        Text(Bible.lines(text, book: ref.book, in: translation))
                             .font(AppFont.scripture(18))
                             .lineSpacing(4)
                             .foregroundStyle(Palette.ink)

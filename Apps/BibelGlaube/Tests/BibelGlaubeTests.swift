@@ -273,6 +273,14 @@ final class BibelGlaubeTests: XCTestCase {
     func testQuoteDropsHebrewLetter() {
         XCTAssertEqual(Bible.quote("Gimel. Wentel uw weg op den HEERE;"), "Wentel uw weg op den HEERE")
         XCTAssertEqual(Bible.quote("Der HERR ist mein Hirte"), "Der HERR ist mein Hirte")
+        // Segond 1910: Verszeilen als Zeilen, nur in den Dichtungsbüchern, Namen brechen nicht um, kein Zeichen ändert sich.
+        let line = "Je me couche et je m’endors en paix, Car toi seul, ô Éternel! tu me donnes la sécurité, L’Éternel Dieu"
+        let shown = Bible.lines(line, book: "PSA", in: .segond1910)
+        XCTAssertEqual(shown, "Je me couche et je m’endors en paix,\nCar toi seul, ô Éternel! tu me donnes la sécurité,\nL’Éternel Dieu")
+        XCTAssertEqual(shown.replacingOccurrences(of: "\n", with: " "), line)
+        XCTAssertEqual(Bible.lines("vous serez à lui, Sauve-moi de Dieu", book: "ISA", in: .segond1910), "vous serez à lui,\nSauve-moi de Dieu")
+        XCTAssertEqual(Bible.lines(line, book: "JHN", in: .segond1910), line)
+        XCTAssertEqual(Bible.lines(line, book: "PSA", in: .luther1912), line)
     }
 
     /// Ein Psalm steht in der Einzahl, ein Bereich in der Mehrzahl; getippt gelten beide.
@@ -466,6 +474,11 @@ final class BibelGlaubeTests: XCTestCase {
             let night = try XCTUnwrap(BookImage.load(name, night: true), name)
             XCTAssertEqual(night.size, try XCTUnwrap(BookImage.file(name + "-dunkel")).size, name)
             XCTAssertEqual(night.size, try XCTUnwrap(BookImage.file(name)).size, name)
+        }
+        // Jeder Plan hat sein kleines Buch, 96 × 64 pt.
+        for plan in PlanCatalog.all {
+            let thumb = try XCTUnwrap(BookImage.file(PlanThumb.name(plan.length)), plan.id)
+            XCTAssertEqual(thumb.size, CGSize(width: 96, height: 64), plan.id)
         }
         let ground = try XCTUnwrap(BookImage.load(BookImage.ground(5)))
         XCTAssertEqual(ground.size.height, BookTips.size.height, accuracy: 1)
@@ -753,6 +766,7 @@ final class BibelGlaubeTests: XCTestCase {
             let short = try XCTUnwrap(DailyTopic.shortest(topic) { bible.text($0) }, topic.id)
             XCTAssertLessThanOrEqual(bible.text(short)?.count ?? .max, bible.text(ref)?.count ?? 0, topic.id)
             XCTAssertNotNil(BookImage.file(topic.photo), topic.photo)
+            XCTAssertNotNil(BookImage.file(topic.photo + "-klein"), topic.photo)
         }
         // Zwei Tage nacheinander nie dasselbe Foto, auch nicht vom letzten zum ersten Thema.
         for (one, next) in zip(VerseTopic.all, Array(VerseTopic.all.dropFirst()) + [VerseTopic.all[0]]) {
