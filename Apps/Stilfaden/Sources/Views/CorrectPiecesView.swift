@@ -46,7 +46,7 @@ struct CorrectPiecesView: View {
             .navigationTitle(T("correct.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() }.disabled(busy) }
+                ToolbarItem(placement: .cancellationAction) { CloseMark(label: T("common.cancel")) { dismiss() }.disabled(busy) }
             }
             .safeAreaInset(edge: .bottom) { actions }
             .interactiveDismissDisabled(busy)

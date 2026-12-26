@@ -47,7 +47,7 @@ struct WeekPlanView: View {
             .pageGround()
             .navigationTitle(T("week.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseMark { dismiss() } } }
             .onAppear(perform: load)
         }
         .presentationBackground(Tone.page)
@@ -207,7 +207,7 @@ struct TripView: View {
             .navigationTitle(T("trip.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CloseMark { dismiss() } }
                 ToolbarItem(placement: .primaryAction) {
                     ShareLink(item: shareText) { Image(systemName: "square.and.arrow.up") }
                         .accessibilityLabel(T("trip.share")).disabled(plan.days.isEmpty)
@@ -324,7 +324,7 @@ struct BuildOutfitView: View {
             .pageGround()
             .navigationTitle(T("build.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseMark { dismiss() } } }
             .onAppear(perform: load)
         }
         .presentationBackground(Tone.page)

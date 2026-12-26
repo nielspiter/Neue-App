@@ -66,8 +66,13 @@ struct TodayView: View {
                             head.padding(.horizontal, 24)
                             empty.padding(.horizontal, 24)
                         } else if big {
-                            head.padding(.horizontal, 24)
-                            bigOutfit
+                            // Bis zum ersten „Tauschen“ genau ein Bildschirm: Über dem Knopf stehen keine Reste der nächsten Zeile.
+                            VStack(alignment: .leading, spacing: 0) {
+                                head.padding(.horizontal, 24)
+                                bigOutfit(first: true)
+                            }
+                            .frame(minHeight: geo.size.height, alignment: .top)
+                            bigOutfit(first: false)
                         } else {
                             // Kopf und Figur füllen genau den Platz über den beiden Knöpfen.
                             VStack(alignment: .leading, spacing: 0) {
@@ -202,9 +207,11 @@ struct TodayView: View {
 
     /// Größte Schrift: die Teile nebeneinander, darunter jeder Name mit „Tauschen“.
     @ViewBuilder
-    private var bigOutfit: some View {
+    private func bigOutfit(first: Bool) -> some View {
         if list.indices.contains(page) {
-            OutfitRow(pieces: pieces(list[page]), owned: owned) { sheet = .swap($0.uid) }
+            OutfitRow(pieces: pieces(list[page]), owned: owned, first: first) { sheet = .swap($0.uid) }
+        }
+        if !first, list.indices.contains(page) {
             if list.count > 1 {
                 Button(T("today.next"), action: next).buttonStyle(.quietInk).padding(.horizontal, 24).padding(.top, 12)
             }
@@ -378,7 +385,8 @@ struct TodayView: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 12) {
             if !garments.isEmpty { WaitingThread() }
-            Text(T("today.empty.title")).font(Face.title).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
+            // Der Wochentag ist die eine Überschrift der Seite, darunter steht nur noch Text.
+            Text(T("today.empty.title")).font(Face.strong).foregroundStyle(Tone.ink)
             Text(garments.isEmpty ? T("today.empty.body") : T("today.empty.missing")).font(Face.body).foregroundStyle(Tone.muted)
             // Noch nichts da: Jedes angetippte Teil verlängert den Faden, daraus wird gleich die erste Kombi.
             if garments.isEmpty { GrowingThread().padding(.top, 8) }
@@ -391,7 +399,7 @@ struct TodayView: View {
             } else {
                 Button(T("today.empty.pick"), action: openCloset).buttonStyle(.ink).padding(.top, 8)
             }
-            Button(T("add.photo")) { start(.addPiece) }.buttonStyle(.quietInk)
+            Button { start(.addPiece) } label: { Text(T("add.photo")).frame(maxWidth: .infinity) }.buttonStyle(TextButtonStyle())
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -606,52 +614,72 @@ struct PieceLabel: View {
 struct OutfitRow: View {
     let pieces: [Garment]
     let owned: [GarmentCategory: Int]
+    /// Das Bild mit dem ersten Teil, sonst die übrigen Namen: Sie beginnen erst unter dem ersten Bildschirm.
+    let first: Bool
     let onSwap: (Garment) -> Void
 
     private var shown: [Garment] { BodyOrder.sorted(pieces) { $0.category } }
+    private var named: [Garment] { first ? Array(shown.prefix(1)) : Array(shown.dropFirst()) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            // Dieselben Verhältnisse wie an der Figur, damit die Hose nicht doppelt so groß wirkt wie das Oberteil.
-            GeometryReader { geo in
-                let items = Array(shown.prefix(StagePlan.maxPieces))
-                let sizes = items.map { StagePlan.frame($0.category, among: [])?.size ?? CGSize(width: 110, height: 110) }
-                let factor = min(geo.size.width / max(sizes.reduce(0) { $0 + $1.width }, 1), geo.size.height / max(sizes.map(\.height).max() ?? 1, 1))
+            if first { picture }
+            ForEach(named, id: \.uid) { garment in label(garment) }
+        }
+        .padding(.top, 12)
+    }
+
+    /// Dieselben Verhältnisse wie an der Figur, damit die Hose nicht doppelt so groß wirkt wie das Oberteil.
+    private var picture: some View {
+        GeometryReader { geo in
+            let items = Array(shown.prefix(StagePlan.maxPieces))
+            let sizes = items.map { StagePlan.frame($0.category, among: [])?.size ?? CGSize(width: 110, height: 110) }
+            let wide = max(sizes.reduce(0) { $0 + $1.width }, 1), high = max(sizes.map(\.height).max() ?? 1, 1)
+            let factor = min(geo.size.width / wide, geo.size.height / high)
+            ZStack {
                 HStack(alignment: .center, spacing: 0) {
                     ForEach(Array(items.enumerated()), id: \.element.uid) { index, garment in
                         GarmentPiece(garment: garment).frame(width: sizes[index].width * factor, height: sizes[index].height * factor)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .frame(height: 190)
-            .padding(.horizontal, 12)
-            .background {
-                ThreadLine(points: [CGPoint(x: -0.03, y: 0.35), CGPoint(x: 0.35, y: 0.3), CGPoint(x: 0.6, y: 0.62), CGPoint(x: 1.03, y: 0.78)],
-                           endsUpright: false, width: 3.6)
-            }
-            .accessibilityHidden(true)
-            ForEach(shown, id: \.uid) { garment in
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(garment.name).font(Face.body).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
-                    if garment.needsCheck { Text(T("unsure.badge")).font(Face.body).foregroundStyle(Tone.warn) }
-                    if (owned[garment.category] ?? 0) <= 1 {
-                        Text(OnlyOne.text(garment.category)).font(Face.body).foregroundStyle(Tone.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        Button { onSwap(garment) } label: {
-                            Text(T("today.swap")).font(Face.body).foregroundStyle(Tone.ink).lineLimit(1).minimumScaleFactor(0.6)
-                                .padding(.horizontal, 24).frame(minHeight: 56)
-                                .background(Tone.soft, in: Capsule()).contentShape(Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T("today.swap") + ", " + garment.name)
-                    }
-                }
-                .padding(.horizontal, 24)
+                Twine(line: ThreadPath(line: Self.thread(sizes.map { $0.width * factor }, in: geo.size)), width: 3.6, ends: .both)
             }
         }
-        .padding(.top, 12)
+        .frame(height: 190)
+        .padding(.horizontal, 12)
+        .accessibilityHidden(true)
+    }
+
+    /// Von Rand zu Rand durch jedes Teil, wie an der Figur mit sichtbaren Einstichen.
+    private static func thread(_ widths: [CGFloat], in size: CGSize) -> Path {
+        var left = (size.width - widths.reduce(0, +)) / 2
+        var spots: [CGPoint] = []
+        for width in widths {
+            spots.append(CGPoint(x: left + width / 2, y: size.height * 0.5))
+            left += width
+        }
+        return ThreadRow.path(spots, reach: widths.map { $0 * 0.18 }, left: -24, right: size.width + 24)
+    }
+
+    private func label(_ garment: Garment) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(garment.name).font(Face.body).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
+            if garment.needsCheck { Text(T("unsure.badge")).font(Face.body).foregroundStyle(Tone.warn) }
+            if (owned[garment.category] ?? 0) <= 1 {
+                Text(OnlyOne.text(garment.category)).font(Face.body).foregroundStyle(Tone.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Button { onSwap(garment) } label: {
+                    Text(T("today.swap")).font(Face.body).foregroundStyle(Tone.ink).lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.horizontal, 24).frame(minHeight: 56)
+                        .background(Tone.soft, in: Capsule()).contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("today.swap") + ", " + garment.name)
+            }
+        }
+        .padding(.horizontal, 24)
     }
 }
 
@@ -726,7 +754,7 @@ struct SwapSheet: View {
             .pageGround()
             .navigationTitle(garment?.name ?? "")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseMark { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
         .presentationBackground(Tone.page)

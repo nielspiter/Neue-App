@@ -196,7 +196,7 @@ struct CameraGate<Content: View>: View {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
             .buttonStyle(PillButtonStyle(fill: .white, ink: .black))
-            if closes { Button(T("common.close")) { dismiss() }.buttonStyle(TextButtonStyle(ink: .white)) }
+            if closes { CloseMark { dismiss() }.buttonStyle(TextButtonStyle(ink: .white)) }
         }
         .foregroundStyle(.white)
         .multilineTextAlignment(.center)

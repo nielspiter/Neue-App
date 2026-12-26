@@ -217,22 +217,25 @@ struct MonthCalendar: View {
 
     private func grid(_ plan: MonthPlan, days: [Int: [UUID]], column: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
-            Twine(line: ThreadPath(line: plan.thread(column: column, row: Self.rowHeight)), width: 2.6)
             ForEach(1...plan.count, id: \.self) { day in
                 cell(day, ids: days[day], isToday: day == today)
                     .frame(width: column, height: Self.rowHeight, alignment: .top)
                     .offset(x: CGFloat(plan.column(day)) * column, y: CGFloat(plan.row(day)) * Self.rowHeight)
             }
+            // Über den Kombis: Der Faden sticht in jede Hose ein und kommt dort wieder heraus.
+            Twine(line: ThreadPath(line: plan.thread(column: column, row: Self.rowHeight)), width: 2.6, ends: .both)
             if let today, plan.worn.contains(today) {
                 // Heute schon eingetragen: Die Nadel steckt am heutigen Tag; am rechten Rand zeigt sie nach links. Der Faden läuft bis ins Öhr.
                 let right = plan.column(today) >= 6
                 let middle = (CGFloat(plan.column(today)) + 0.5) * column, top = CGFloat(plan.row(today)) * Self.rowHeight
+                let start = CGPoint(x: middle, y: top + MonthPlan.threadLine)
+                let head = CGPoint(x: middle + (right ? -20 : 20), y: start.y + 1), angle: Double = right ? 186 : -6
                 Twine(line: ThreadPath(line: Path { path in
-                    path.move(to: CGPoint(x: middle, y: top + MonthPlan.threadLine))
-                    path.addLine(to: CGPoint(x: middle + (right ? -24 : 24), y: top + 55))
-                }), width: 2.6)
-                Needle(x: (CGFloat(plan.column(today)) + 0.5) * column + (right ? -20 : 20),
-                       y: CGFloat(plan.row(today)) * Self.rowHeight + 55, angle: right ? 186 : -6, length: 58, width: 3.8)
+                    path.move(to: start)
+                    path.addCurve(to: head, control1: CGPoint(x: middle + (right ? -7 : 7), y: start.y + 1),
+                                  control2: Needle.before(head, angle: angle, by: 7))
+                }), width: 2.6, ends: .start)
+                Needle(x: head.x, y: head.y, angle: angle, length: 58, width: 3.8)
             }
         }
     }
@@ -297,8 +300,8 @@ struct MonthPlan {
     func column(_ day: Int) -> Int { (leading + day - 1) % 7 }
     func row(_ day: Int) -> Int { (leading + day - 1) / 7 }
 
-    /// Höhe des Fadens im Feld eines Tages: an der Hüfte der Kombi.
-    static let threadLine: CGFloat = 53
+    /// Höhe des Fadens im Feld eines Tages: an der Hüfte der Hose, unter Hemdsaum und Manschetten.
+    static let threadLine: CGFloat = 55.5
 
     /// Der Faden läuft nur zwischen zwei getragenen Tagen derselben Woche.
     func isLinked(after day: Int) -> Bool { column(day) < 6 && worn.contains(day) && worn.contains(day + 1) && day < end }

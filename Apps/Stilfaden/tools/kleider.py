@@ -39,19 +39,19 @@ def untone(l):
     return np.where(l > 8, ((l + 16) / 116) ** 3, l / 903.3)
 
 
-def tint(text):
+def tint(text, floor=0.24):
     r, g, b = (int(text.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4))
-    lift = max(0.24 - (r + g + b) / 3, 0)
+    lift = max(floor - (r + g + b) / 3, 0)
     return min(r + lift, 1), min(g + lift, 1), min(b + lift, 1)
 
 
 THREAD = (0.72, 0.53, 0.32)
 
 
-def curve(text, denim=False):
+def curve(text, denim=False, floor=0.24):
     """256 Grauwerte → Farbe. Falten dunkler Stoffe heben sich durch Licht ab, die heller durch Schatten; Weiß bleibt weiß.
     Jeans: Abgeriebenes wird fast weiß statt nur heller, und die Werte über 250 sind die Ziernaht."""
-    colour = light(np.array(tint(text)))
+    colour = light(np.array(tint(text, floor)))
     y = max(float(colour @ [0.2126, 0.7152, 0.0722]), 0.0001)
     base = float(tone(y))
     dark = 1 - base / 100
@@ -71,9 +71,9 @@ def curve(text, denim=False):
     return np.round(out * 255).astype(np.uint8)
 
 
-def dyed(name, text):
+def dyed(name, text, floor=0.24):
     image = np.array(Image.open(OUT / f"stoff-{name}.png").convert("LA"))
-    return Image.fromarray(np.dstack([curve(text, name == "jeans")[image[..., 0]], image[..., 1]]), "RGBA")
+    return Image.fromarray(np.dstack([curve(text, name == "jeans", floor)[image[..., 0]], image[..., 1]]), "RGBA")
 
 
 # MARK: Bauen
@@ -276,7 +276,7 @@ def figure(pieces, scale, ground):
     """Eine Kombi, gelegt wie `OutfitFigure`. `pieces`: (Schnitt, Farbe) oder (teil-…, None)."""
     board = Image.new("RGBA", (int(207 * scale) + 40, int(612 * scale) + 8), (*ground, 255))
     kinds = [KIND[name] for name, _ in pieces]
-    images = [Image.open(OUT / f"teil-{n}.png").convert("RGBA") if c is None else dyed("coat-offen" if n == "coat" else n, c) for n, c in pieces]
+    images = [Image.open(OUT / f"teil-{n}.png").convert("RGBA") if c is None else dyed("coat-offen" if n == "coat" else n, c, 0.12 if ground[0] > 128 else 0.24) for n, c in pieces]
     hem, spots = 504, {}
     for kind, image in sorted(zip(kinds, images), key=lambda pair: pair[0] not in ("bottom", "dress")):
         x, y, w, h = place(kind, kinds, hem)

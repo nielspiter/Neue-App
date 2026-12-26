@@ -28,22 +28,23 @@ struct RootView: View {
     private var weather: Weather { Weather(rawValue: weatherRaw) ?? .mild }
 
     var body: some View {
+        // Alle vier Zeichen als Linie: Das iPhone füllt sonst nur die, die es gefüllt gibt.
         TabView(selection: $tab) {
             TodayView(start: start, openCloset: { tab = "closet" })
                 .quietTabBar()
-                .tabItem { Label(T("tab.today"), systemImage: "tshirt") }.tag("today")
+                .tabItem { Label(T("tab.today"), systemImage: "tshirt").environment(\.symbolVariants, .none) }.tag("today")
             ClosetView(filter: $closetFilter, start: start)
                 .quietTabBar()
-                .tabItem { Label(T("tab.closet"), systemImage: "hanger") }.tag("closet")
+                .tabItem { Label(T("tab.closet"), systemImage: "hanger").environment(\.symbolVariants, .none) }.tag("closet")
             BalanceView(start: start, openToday: { tab = "today" }, openResting: {
                 closetFilter = .resting
                 tab = "closet"
             })
                 .quietTabBar()
-                .tabItem { Label(T("tab.balance"), systemImage: "calendar") }.tag("balance")
+                .tabItem { Label(T("tab.balance"), systemImage: "calendar").environment(\.symbolVariants, .none) }.tag("balance")
             ProfileView(onDeleted: { tab = "today" })
                 .quietTabBar()
-                .tabItem { Label(T("tab.profile"), systemImage: "person") }.tag("profile")
+                .tabItem { Label(T("tab.profile"), systemImage: "person").environment(\.symbolVariants, .none) }.tag("profile")
         }
         .tint(Tone.ink)
         .badgeCelebration(store: badges)

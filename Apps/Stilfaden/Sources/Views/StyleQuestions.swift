@@ -124,13 +124,14 @@ struct StyleQuestions: View {
         let on = isOn(option)
         return VStack(spacing: 4) {
             OutfitFigure(pieces: StyleOutfit.pieces(question.id, option.id), height: height, showsShoes: question.id != "colors")
-                .frame(height: height, alignment: .top)
+                // Alle stehen auf derselben Linie, so ist jeder Name gleich weit unter seinem Bild, auch bei kurzen Hosen.
+                .frame(height: height, alignment: .bottom)
             Text(option.title).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 10).padding(.bottom, 8).padding(.horizontal, 4)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Tone.ink, lineWidth: on ? 2.5 : 0) }
+        .pickMark(on, corner: 16)
         .contentShape(Rectangle())
     }
 
@@ -230,7 +231,7 @@ struct ProgressThread: View, Animatable {
             // Rechts bleibt Platz für die Nadel und den Zähler.
             let left: CGFloat = startsAtEdge ? -10 : 68, room = max(geo.size.width - 68 - 160, 40)
             let end = 68 + room * min(max(share, 0), 1), wide = max(geo.size.width, 1)
-            ThreadLine(points: Self.points(from: left / wide, to: end / wide), endsUpright: false, width: 3)
+            ThreadLine(points: Self.points(from: left / wide, to: end / wide), endsUpright: false, width: 3, into: -8)
             Needle(x: end, y: geo.size.height * 0.5, angle: -8, length: 56, width: 4)
         }
         .accessibilityHidden(true)

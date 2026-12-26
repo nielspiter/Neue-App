@@ -384,9 +384,9 @@ private struct ShopAndHome: View {
             GeometryReader { geo in
                 let w = geo.size.width
                 ZStack(alignment: .topLeading) {
-                    Twine(line: ThreadPath(line: Self.thread(in: w)), width: 3.4)
                     picture("teil-tasche").liftedInDark().frame(width: 114, height: 156).offset(x: 0, y: 16)
                     picture("teil-kleid").frame(width: 85, height: 172).offset(x: w * 0.68, y: 0)
+                    Twine(line: ThreadPath(line: Self.thread(in: w)), width: 3.4, ends: .both)
                 }
             }
             // So klein, dass Preis, Knopf und Bedingungen ohne Rollen darunter passen.
@@ -419,11 +419,12 @@ private struct ShopAndHome: View {
         if let image = UIImage(named: name) { Image(uiImage: image).resizable().scaledToFit().accessibilityHidden(true) }
     }
 
-    /// Von der Tasche unten herum zum Saum des Kleids.
+    /// Aus der Tasche heraus, unten herum und in den Rock des Kleids hinein.
     private static func thread(in width: CGFloat) -> Path {
         var path = Path()
-        path.move(to: CGPoint(x: 101, y: 150))
-        path.addCurve(to: CGPoint(x: width * 0.77, y: 124), control1: CGPoint(x: 138, y: 202), control2: CGPoint(x: width * 0.65, y: 192))
+        let end = CGPoint(x: width * 0.68 + 24, y: 120)
+        path.move(to: CGPoint(x: 98, y: 146))
+        path.addCurve(to: end, control1: CGPoint(x: 142, y: 192), control2: CGPoint(x: end.x - 60, y: 156))
         return path
     }
 }

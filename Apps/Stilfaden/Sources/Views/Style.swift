@@ -17,6 +17,9 @@ enum Tone {
     /// Der rote Faden und seine helle Windung. Sonst nirgends benutzen.
     static let thread = dual(0xC81F22, 0xE03A38)
     static let threadLight = dual(0xF0504A, 0xFF7A70)
+    /// Rand und Spitze der Nadel: auf Weiß dunkel, auf dunklem Grund hell.
+    static let steelEdge = dual(0x4A4F58, 0x9AA0A9)
+    static let steelTip = dual(0x24272D, 0x7C828B)
     /// Nur für „Alles löschen“.
     static let danger = dual(0xB3261E, 0xFF8A80)
     /// Hinweise „bitte prüfen“ und Fehler.
@@ -100,6 +103,17 @@ enum Keyboard {
 }
 
 // MARK: - Tasten
+
+/// Schließen ist auf jeder Seite dasselbe X.
+struct CloseMark: View {
+    var label = T("common.close")
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { Image(systemName: "xmark").font(.system(size: 16, weight: .medium)) }
+            .accessibilityLabel(label)
+    }
+}
 
 /// Haupttaste: dunkel, 56 hoch. Ausgeschaltet bleibt die Schrift gut lesbar.
 struct InkButtonStyle: ButtonStyle {
@@ -225,6 +239,16 @@ struct WordChoice: View {
     }
 }
 
+extension View {
+    /// Ausgewählt heißt bei jedem Bild dasselbe: dunkler Rahmen und Haken oben rechts.
+    func pickMark(_ on: Bool, corner: CGFloat = 14) -> some View {
+        overlay { RoundedRectangle(cornerRadius: corner, style: .continuous).strokeBorder(Tone.ink, lineWidth: on ? 2.5 : 0) }
+            .overlay(alignment: .topTrailing) {
+                if on { Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(Tone.onInk, Tone.ink).padding(7) }
+            }
+    }
+}
+
 /// Oberste Zeile einer Hauptseite: großer Titel, rechts Platz für das Plus.
 struct PageHead<Trailing: View>: View {
     let title: String
@@ -254,20 +278,24 @@ enum Cloth {
 
     static func image(_ cut: GarmentCut) -> UIImage? { UIImage(named: "stoff-" + cut.rawValue) }
 
-    /// Farbe des Teils. Fast Schwarzes wird etwas angehoben, sonst verschwänden Nähte und auf dunklem Grund das ganze Teil.
-    static func tint(_ hex: String?) -> (red: Double, green: Double, blue: Double) {
+    /// So hell ist Schwarz mindestens: auf dunklem Grund angehoben, sonst verschwände das Teil; auf Weiß bleibt es wirklich schwarz.
+    static let floor = 0.24
+    static let floorOnWhite = 0.12
+
+    /// Farbe des Teils, fast Schwarzes auf `floor` angehoben.
+    static func tint(_ hex: String?, floor: Double = Cloth.floor) -> (red: Double, green: Double, blue: Double) {
         var text = (hex ?? "").trimmingCharacters(in: .whitespaces)
         if text.hasPrefix("#") { text.removeFirst() }
         let value = UInt32(text, radix: 16) ?? 0xD9DCE1
         let red = Double((value >> 16) & 0xFF) / 255, green = Double((value >> 8) & 0xFF) / 255, blue = Double(value & 0xFF) / 255
-        let lift = max(0.24 - (red + green + blue) / 3, 0)
+        let lift = max(floor - (red + green + blue) / 3, 0)
         return (min(red + lift, 1), min(green + lift, 1), min(blue + lift, 1))
     }
 
     /// 256 Grauwerte → je drei Farbwerte. Falten dunkler Stoffe heben sich durch Licht ab, die heller durch Schatten; Weiß bleibt weiß.
     /// Jeans: Abgeriebenes wird fast weiß statt nur heller, und die Werte über 250 sind die Ziernaht.
-    static func curve(_ hex: String?, denim: Bool = false) -> [UInt8] {
-        let tint = tint(hex)
+    static func curve(_ hex: String?, denim: Bool = false, floor: Double = Cloth.floor) -> [UInt8] {
+        let tint = tint(hex, floor: floor)
         let colour = [linear(tint.red), linear(tint.green), linear(tint.blue)]
         let light: Double = max(colour[0] * 0.2126 + colour[1] * 0.7152 + colour[2] * 0.0722, 0.0001)
         let base = tone(light), dark = 1 - base / 100, center = tone(linear(Double(middle) / 255))
@@ -298,9 +326,9 @@ enum Cloth {
     }
 
     /// Das Bild eines Schnitts in der Farbe des Teils, einmal gerechnet. `open`: der Mantel ohne Futter, damit man die Kombi darunter sieht.
-    static func dyed(_ cut: GarmentCut, _ hex: String?, open: Bool = false) -> UIImage? {
+    static func dyed(_ cut: GarmentCut, _ hex: String?, open: Bool = false, floor: Double = Cloth.floor) -> UIImage? {
         let name = cut.rawValue + (open && cut == .coat ? "-offen" : "")
-        let key = "\(name) \(hex ?? "")" as NSString
+        let key = "\(name) \(hex ?? "") \(floor)" as NSString
         if let hit = cache.object(forKey: key) { return hit }
         guard let source = UIImage(named: "stoff-" + name)?.cgImage, let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: source.width, height: source.height, bitsPerComponent: 8, bytesPerRow: source.width * 4,
@@ -311,7 +339,7 @@ enum Cloth {
         guard let data = context.data else { return nil }
         let count = source.width * source.height * 4
         let pixels = data.bindMemory(to: UInt8.self, capacity: count)
-        curve(hex, denim: cut == .jeans).withUnsafeBufferPointer { curve in
+        curve(hex, denim: cut == .jeans, floor: floor).withUnsafeBufferPointer { curve in
             var index = 0
             while index < count {
                 let alpha = Int(pixels[index + 3])
@@ -345,13 +373,14 @@ enum Cloth {
 
 /// Teil ohne eigenes Foto: derselbe Stoff-Satz wie überall, in der Farbe des Teils.
 struct GarmentFigure: View {
+    @Environment(\.colorScheme) private var scheme
     let cut: GarmentCut
     var hex: String?
     /// Der Mantel liegt offen über einer Kombi.
     var open = false
 
     var body: some View {
-        if let cloth = Cloth.dyed(cut, hex, open: open) {
+        if let cloth = Cloth.dyed(cut, hex, open: open, floor: scheme == .dark ? Cloth.floor : Cloth.floorOnWhite) {
             Image(uiImage: cloth).resizable().scaledToFit().accessibilityHidden(true)
         } else {
             outline
@@ -454,15 +483,7 @@ struct GarmentTile: View {
         GarmentPiece(garment: garment)
             .padding(selected ? 10 : 4)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay {
-                RoundedRectangle(cornerRadius: corner, style: .continuous).strokeBorder(Tone.ink, lineWidth: selected ? 2.5 : 0)
-            }
-            .overlay(alignment: .topTrailing) {
-                if selected {
-                    Image(systemName: "checkmark.circle.fill").font(.title3)
-                        .foregroundStyle(Tone.onInk, Tone.ink).padding(7)
-                }
-            }
+            .pickMark(selected, corner: corner)
             .contentShape(Rectangle())
             .accessibilityHidden(true)
     }

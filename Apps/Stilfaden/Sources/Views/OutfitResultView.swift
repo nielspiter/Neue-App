@@ -99,8 +99,8 @@ struct OutfitResultView: View {
     // MARK: Ergebnis
 
     private var content: some View {
-        GeometryReader { geo in page(screen: geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom, width: geo.size.width) }
-            .overlay(alignment: .top) { clockVeil }
+        GeometryReader { geo in page(geo.size, insets: geo.safeAreaInsets) }
+            .overlay(alignment: .top) { if isFitted { Color.clear.frame(height: 1).underClock() } else { clockVeil } }
             .overlay(alignment: .top) { topBar }
             .safeAreaInset(edge: .bottom) { actions }
     }
@@ -115,20 +115,37 @@ struct OutfitResultView: View {
     }
 
     /// Das Foto nimmt ein Drittel der Höhe, damit Rat und Tausch im ersten Bild stehen. Antippen zeigt es ganz.
-    private func page(screen: CGFloat, width: CGFloat) -> some View {
-        ScrollView {
+    private func page(_ size: CGSize, insets: EdgeInsets) -> some View {
+        let big = typeSize.isAccessibilitySize
+        let screen = size.height + insets.top + insets.bottom
+        let height = wholePhoto ? wholeHeight(width: size.width) : (screen / (big ? 4 : 3)).rounded()
+        return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                photo(height: wholePhoto ? wholeHeight(width: width) : (screen / (typeSize.isAccessibilitySize ? 4 : 3)).rounded())
                 VStack(alignment: .leading, spacing: 0) {
-                    if isDemo { Text(T("result.demo")).font(Face.smallStrong).foregroundStyle(Tone.warn).padding(.bottom, 10) }
-                    LookReport(analysis: shown, isPiece: isPiece, garments: garments)
+                    photo(height: height, top: insets.top)
+                    VStack(alignment: .leading, spacing: 0) {
+                        if isDemo { Text(T("result.demo")).font(Face.smallStrong).foregroundStyle(Tone.warn).padding(.bottom, 10) }
+                        LookLead(analysis: shown, isPiece: isPiece)
+                    }
+                    .padding(.horizontal, 24).padding(.top, 24)
+                }
+                // Größte Schrift: Der Rat füllt den ersten Bildschirm, sonst schaute vom Tausch nur ein Streifen Hosenbund hervor.
+                .frame(minHeight: big ? size.height + insets.top : 0, alignment: .top)
+                VStack(alignment: .leading, spacing: 0) {
+                    LookReport(analysis: shown, isPiece: isPiece, garments: garments, titled: false)
                     further
                 }
-                .padding(.horizontal, 24).padding(.top, 24).padding(.bottom, 24)
+                .padding(.horizontal, 24).padding(.bottom, 24)
             }
         }
         .ignoresSafeArea(edges: .top)
     }
+
+    /// Hochkant: Quer beschnitten bliebe vom Outfit nur die Hüfte, darum steht das Foto ganz zwischen den Knöpfen.
+    private var isTall: Bool { image.size.width < image.size.height * 1.2 }
+
+    /// Das hohe Foto steht gerade klein und ganz auf der Seite.
+    private var isFitted: Bool { isTall && !wholePhoto }
 
     private func wholeHeight(width: CGFloat) -> CGFloat {
         guard image.size.width > 0 else { return width }
@@ -163,8 +180,10 @@ struct OutfitResultView: View {
             FollowUpSection(isPiece: isPiece, questionsLeft: Corrections.maxQuestions - questions, ask: askFollowUp)
                 .padding(.top, 32)
         }
-        if mode == .buy {
+        if mode == .buy || isTall {
             Button { leave(.retake) } label: { TapRow(title: T("result.retake"), symbol: "camera") }.buttonStyle(.plain).padding(.top, 12)
+        }
+        if mode == .buy {
             Text(T("buy.footer", before.count)).font(Face.small).foregroundStyle(Tone.muted)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 28)
         }
@@ -172,9 +191,20 @@ struct OutfitResultView: View {
             .fixedSize(horizontal: false, vertical: true).padding(.top, mode == .buy ? 12 : 28)
     }
 
-    private func photo(height: CGFloat) -> some View {
+    @ViewBuilder
+    private func picture(top: CGFloat) -> some View {
+        if isFitted {
+            Image(uiImage: image).resizable().scaledToFit()
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .padding(.top, top + 6)
+        } else {
+            Image(uiImage: image).resizable().scaledToFill()
+        }
+    }
+
+    private func photo(height: CGFloat, top: CGFloat) -> some View {
         Color.clear.frame(height: height)
-            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .overlay { picture(top: top) }
             .clipped()
             .contentShape(Rectangle())
             .onTapGesture { withAnimation(.snappy) { wholePhoto.toggle() } }
@@ -185,7 +215,7 @@ struct OutfitResultView: View {
         HStack(spacing: 10) {
             closeButton
             Spacer(minLength: 0)
-            if mode != .buy {
+            if mode != .buy && !isTall {
                 Button(T("result.retake")) { leave(.retake) }.buttonStyle(PillButtonStyle(fill: barFill))
             }
             ShareLink(item: Image(uiImage: image), message: Text(ShareSummary.text(shown)),
@@ -200,7 +230,7 @@ struct OutfitResultView: View {
     }
 
     /// Auf dem Foto heben sich die Knöpfe in Seitenfarbe ab, auf der Seite selbst in ruhigem Grau.
-    private var barFill: Color { mode == .buy || !shown.isUsable ? Tone.soft : Tone.page }
+    private var barFill: Color { mode == .buy || !shown.isUsable || isFitted ? Tone.soft : Tone.page }
 
     private var closeButton: some View {
         Button { leave(.close) } label: {
@@ -397,11 +427,25 @@ enum SavePlan {
 
 // MARK: - Auswertung
 
+/// Der eine Rat, der oben steht: eine Änderung, sonst das Urteil.
+struct LookLead: View {
+    let analysis: OutfitAnalysis
+    let isPiece: Bool
+
+    var body: some View {
+        let tip = isPiece ? nil : analysis.improvements.first?.tip
+        Text(tip ?? analysis.rating.verdict).font(Face.title).tracking(-0.4).foregroundStyle(Tone.ink)
+            .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+    }
+}
+
 /// Die eigentliche Auswertung; auch im Verlauf wiederverwendet.
 struct LookReport: View {
     let analysis: OutfitAnalysis
     let isPiece: Bool
     let garments: [Garment]
+    /// Nach dem Foto steht der Rat schon darüber.
+    var titled = true
 
     /// Der eine Rat, der oben steht: eine Änderung, sonst das Urteil.
     private var lead: Improvement? { isPiece ? nil : analysis.improvements.first }
@@ -409,8 +453,7 @@ struct LookReport: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(lead?.tip ?? analysis.rating.verdict).font(Face.title).tracking(-0.4).foregroundStyle(Tone.ink)
-                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+            if titled { LookLead(analysis: analysis, isPiece: isPiece) }
             // Erst der Rat, dann sein Bild, dann die Begründung.
             if let lead { swap(lead) }
             Text(analysis.rating.summary).font(Face.body).foregroundStyle(Tone.muted)
@@ -455,14 +498,22 @@ struct LookReport: View {
                 }
                 swapPiece(GarmentPiece(garment: new), name: new.name, tilt: 3)
             }
-            .background {
-                ThreadLine(points: old == nil && detected == nil
-                    ? [CGPoint(x: -0.1, y: 0.5), CGPoint(x: 0.5, y: 0.4), CGPoint(x: 1.1, y: 0.5)]
-                    : [CGPoint(x: -0.1, y: 0.55), CGPoint(x: 0.25, y: 0.35), CGPoint(x: 0.5, y: 0.6), CGPoint(x: 0.75, y: 0.35), CGPoint(x: 1.1, y: 0.4)],
-                           endsUpright: false)
+            .overlay(alignment: .top) {
+                GeometryReader { geo in
+                    let count = old == nil && detected == nil ? 1 : 2
+                    Twine(line: ThreadPath(line: Self.thread(count, in: geo.size.width)), width: 3, ends: .both)
+                }
+                .frame(height: 128)
             }
             .padding(.top, 18)
         }
+    }
+
+    /// Durch beide Teile hindurch, in halber Höhe der Bilder.
+    private static func thread(_ count: Int, in width: CGFloat) -> Path {
+        let column = width / CGFloat(count)
+        let spots = (0..<count).map { CGPoint(x: column * (CGFloat($0) + 0.5), y: 50) }
+        return ThreadRow.path(spots, reach: spots.map { _ in 11 }, left: -40, right: width + 40)
     }
 
     private func swapPiece<Picture: View>(_ picture: Picture, name: String, tilt: Double) -> some View {
@@ -691,7 +742,10 @@ struct LookDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let data = look.photo, let image = UIImage(data: data) {
-                    Color.clear.frame(height: 400).overlay { Image(uiImage: image).resizable().scaledToFill() }.clipped()
+                    // Ganz, nicht beschnitten: Aus der Mitte gezeigt bliebe vom Outfit nur die Hüfte.
+                    Image(uiImage: image).resizable().scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .frame(maxWidth: .infinity, maxHeight: 400).padding(.top, 8)
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     if let analysis = look.analysis {

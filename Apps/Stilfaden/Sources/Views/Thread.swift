@@ -109,6 +109,8 @@ struct ThreadShape: Shape {
     /// Punkte als Anteil der Fläche (0 bis 1).
     let points: [CGPoint]
     var endsUpright = true
+    /// Grad der Nadel, in deren Öhr der Faden endet: Er läuft in ihrer Richtung ein und knickt am Kopf nicht.
+    var into: Double?
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
@@ -123,6 +125,7 @@ struct ThreadShape: Shape {
             let first = CGPoint(x: from.x + (to.x - before.x) / 5, y: from.y + (to.y - before.y) / 5)
             var second = CGPoint(x: to.x - (after.x - from.x) / 5, y: to.y - (after.y - from.y) / 5)
             if isLast && endsUpright { second = CGPoint(x: to.x, y: to.y - abs(to.y - from.y) * 0.55) }
+            if isLast, let into { second = Needle.before(to, angle: into, by: (to.x - from.x) * 0.35) }
             path.addCurve(to: to, control1: first, control2: second)
         }
         return path
@@ -134,8 +137,37 @@ struct ThreadLine: View {
     let points: [CGPoint]
     var endsUpright = true
     var width: CGFloat = 3
+    var into: Double?
 
-    var body: some View { Twine(line: ThreadShape(points: points, endsUpright: endsUpright), width: width) }
+    var body: some View { Twine(line: ThreadShape(points: points, endsUpright: endsUpright, into: into), width: width) }
+}
+
+/// Der Faden durch nebeneinander liegende Teile: In jedes sticht er links ein und kommt rechts wieder heraus, nie läuft er dahinter.
+enum ThreadRow {
+    /// `spots`: Mitten der Teile, `reach`: Abstand der Einstiche von der Mitte. `left` und `right` liegen außerhalb des Bildes.
+    static func path(_ spots: [CGPoint], reach: [CGFloat], left: CGFloat, right: CGFloat?) -> Path {
+        var path = Path()
+        guard let first = spots.first, let last = spots.last, spots.count == reach.count else { return path }
+        path.move(to: CGPoint(x: left, y: first.y + 10))
+        path.addSag(to: CGPoint(x: first.x - reach[0], y: first.y), by: -10)
+        for index in 1..<max(spots.count, 1) {
+            path.move(to: CGPoint(x: spots[index - 1].x + reach[index - 1], y: spots[index - 1].y))
+            path.addSag(to: CGPoint(x: spots[index].x - reach[index], y: spots[index].y), by: 16)
+        }
+        guard let right else { return path }
+        path.move(to: CGPoint(x: last.x + reach[reach.count - 1], y: last.y))
+        path.addSag(to: CGPoint(x: right, y: last.y - 6), by: 12)
+        return path
+    }
+}
+
+extension Path {
+    /// Weicher Bogen vom aktuellen Punkt, der um `depth` durchhängt.
+    fileprivate mutating func addSag(to end: CGPoint, by depth: CGFloat) {
+        let start = currentPoint ?? end
+        let third = (end.x - start.x) / 3
+        addCurve(to: end, control1: CGPoint(x: start.x + third, y: start.y + depth), control2: CGPoint(x: end.x - third, y: end.y + depth))
+    }
 }
 
 // MARK: - Nadel
@@ -157,14 +189,14 @@ struct NeedleShape: Shape {
         path.addCurve(to: at(0, 0), control1: at(w, 0.8), control2: at(0, 0.5))
         path.closeSubpath()
         path.move(to: at(0.6 * w, 0))
-        path.addCurve(to: at(3.6 * w, 0), control1: at(0.6 * w, -0.58), control2: at(3.6 * w, -0.58))
-        path.addCurve(to: at(0.6 * w, 0), control1: at(3.6 * w, 0.58), control2: at(0.6 * w, 0.58))
+        path.addCurve(to: at(3.6 * w, 0), control1: at(0.6 * w, -0.66), control2: at(3.6 * w, -0.66))
+        path.addCurve(to: at(0.6 * w, 0), control1: at(3.6 * w, 0.66), control2: at(0.6 * w, 0.66))
         path.closeSubpath()
         return path
     }
 }
 
-/// Der Faden an der Nadel: vorn über den Kopf bis ins Öhr, dort endet er.
+/// Der Faden an der Nadel, vorderer Teil: über den Kopf bis ins Öhr.
 private struct EyeThread: Shape {
     func path(in rect: CGRect) -> Path {
         let w = rect.height / 2
@@ -172,6 +204,22 @@ private struct EyeThread: Shape {
         var path = Path()
         path.move(to: eye)
         path.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
+        return path
+    }
+}
+
+/// Hinter der Nadel geht er durch das Öhr weiter, das lose Ende hängt darunter hervor.
+private struct EyeTail: Shape {
+    /// Die Nadel zeigt nach links und ist gedreht: „Unten“ liegt dann auf der anderen Seite.
+    let flipped: Bool
+
+    func path(in rect: CGRect) -> Path {
+        let w = rect.height / 2
+        let down: CGFloat = flipped ? -w : w
+        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * w, y: rect.midY + y * down) }
+        var path = Path()
+        path.move(to: at(NeedleShape.eye, 0))
+        path.addCurve(to: at(4.1, 2.5), control1: at(3.2, 0), control2: at(3.9, 0.9))
         return path
     }
 }
@@ -185,17 +233,33 @@ struct Needle: View {
     var length: CGFloat = 90
     var width: CGFloat = 5
 
+    /// Auf Weiß dunkler als auf dunklem Grund, sonst verschwindet der Stahl in der Seite.
     private static let steel = Gradient(stops: [
-        Gradient.Stop(color: Color(hex: 0x8C929B), location: 0), Gradient.Stop(color: Color(hex: 0xF4F6F8), location: 0.32),
-        Gradient.Stop(color: Color(hex: 0xB9BEC6), location: 0.6), Gradient.Stop(color: Color(hex: 0x666C75), location: 1)
+        Gradient.Stop(color: Tone.dual(0x5C626B, 0x8C929B), location: 0), Gradient.Stop(color: Tone.dual(0xD3D7DD, 0xF4F6F8), location: 0.34),
+        Gradient.Stop(color: Tone.dual(0x8A909A, 0xB9BEC6), location: 0.6), Gradient.Stop(color: Tone.dual(0x3E434B, 0x666C75), location: 1)
     ])
+    /// Zur Spitze hin wird der Stahl auf Weiß dunkel.
+    private static let point = Gradient(stops: [
+        Gradient.Stop(color: Tone.steelTip.opacity(0), location: 0.35), Gradient.Stop(color: Tone.steelTip.opacity(0.85), location: 1)
+    ])
+
+    /// Punkt auf der Verlängerung der Nadel vor ihrem Kopf.
+    static func before(_ head: CGPoint, angle: Double, by distance: CGFloat) -> CGPoint {
+        let turn = CGFloat(angle * Double.pi / 180)
+        return CGPoint(x: head.x - cos(turn) * distance, y: head.y - sin(turn) * distance)
+    }
 
     var body: some View {
         let height = width * 2
         let steel = LinearGradient(gradient: Self.steel, startPoint: .top, endPoint: .bottom)
+        let point = LinearGradient(gradient: Self.point, startPoint: .leading, endPoint: .trailing)
+        let holed = FillStyle(eoFill: true)
         ZStack {
-            NeedleShape().fill(steel, style: FillStyle(eoFill: true))
-            Twine(line: EyeThread(), width: width * 0.55)
+            Twine(line: EyeTail(flipped: abs(angle) > 90), width: width * 0.5)
+            NeedleShape().fill(steel, style: holed)
+            NeedleShape().fill(point, style: holed)
+            NeedleShape().stroke(Tone.steelEdge, lineWidth: 0.6)
+            Twine(line: EyeThread(), width: width * 0.5)
         }
         .frame(width: length + 3, height: height)
         .rotationEffect(.degrees(angle), anchor: UnitPoint(x: 0, y: 0.5))
@@ -213,7 +277,7 @@ struct WaitingThread: View {
         Color.clear.frame(height: 150)
             .overlay {
                 ThreadLine(points: [CGPoint(x: -0.1, y: 0.7), CGPoint(x: 0.2, y: 0.42), CGPoint(x: 0.42, y: 0.72), CGPoint(x: 0.62, y: 0.55)],
-                           endsUpright: false, width: 3.4)
+                           endsUpright: false, width: 3.4, into: -14)
             }
             .overlay(alignment: .topLeading) {
                 GeometryReader { geo in Needle(x: geo.size.width * 0.62, y: geo.size.height * 0.55) }
@@ -549,7 +613,8 @@ enum StagePlan {
         let narrow: CGFloat = kinds.contains(.dress) && !kinds.contains(.outerwear) ? 20 : 0
         path.addCurve(to: CGPoint(x: 42 + narrow, y: 108), control1: CGPoint(x: -15, y: 89), control2: CGPoint(x: 8, y: 95))
         path.move(to: CGPoint(x: 164 - narrow, y: 113))
-        path.addCurve(to: CGPoint(x: 156, y: 227), control1: CGPoint(x: 245, y: 108), control2: CGPoint(x: 253, y: 210))
+        // Unter der Manschette hindurch in die Hüfte der Hose, nie über den Ärmel.
+        path.addCurve(to: CGPoint(x: 150, y: 254), control1: CGPoint(x: 252, y: 108), control2: CGPoint(x: 270, y: 256))
         if kinds.contains(.dress) {
             path.move(to: CGPoint(x: 160, y: 333))
             path.addCurve(to: CGPoint(x: 150, y: 412), control1: CGPoint(x: 232, y: 326), control2: CGPoint(x: 240, y: 396))
@@ -572,11 +637,11 @@ enum StagePlan {
         guard kinds.contains(.shoes) else {
             let start = isDressOnly(kinds) ? CGPoint(x: 140, y: 414) : CGPoint(x: 137, y: hem - 26)
             path.move(to: start)
-            path.addCurve(to: needle, control1: CGPoint(x: start.x + 23, y: start.y + 39), control2: CGPoint(x: 212, y: needle.y + 24))
+            path.addCurve(to: needle, control1: CGPoint(x: start.x + 23, y: start.y + 39), control2: Needle.before(needle, angle: -14, by: 46))
             return path
         }
         path.move(to: CGPoint(x: 140, y: hem + 44))
-        path.addCurve(to: needle, control1: CGPoint(x: 158, y: hem + 90), control2: CGPoint(x: 221, y: hem + 104))
+        path.addCurve(to: needle, control1: CGPoint(x: 158, y: hem + 90), control2: Needle.before(needle, angle: -14, by: 38))
         return path
     }
 

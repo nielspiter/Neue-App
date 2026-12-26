@@ -643,7 +643,7 @@ struct ManualGarmentView: View {
             .pageGround()
             .navigationTitle(T("add.manual"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseMark(label: T("common.cancel")) { dismiss() } } }
         }
         .presentationBackground(Tone.page)
     }
@@ -718,12 +718,7 @@ struct StarterPicker: View {
                 GarmentFigure(cut: piece.cut, hex: piece.hex).padding(8)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
-                    .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Tone.ink, lineWidth: on ? 2.5 : 0) }
-                    .overlay(alignment: .topTrailing) {
-                        if on {
-                            Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(Tone.onInk, Tone.ink).padding(7)
-                        }
-                    }
+                    .pickMark(on)
                     .aspectRatio(0.86, contentMode: .fit)
                 Text(T(piece.key)).font(Face.small).foregroundStyle(Tone.ink).lineLimit(2, reservesSpace: true)
                     .minimumScaleFactor(0.8).multilineTextAlignment(.leading)
@@ -798,7 +793,7 @@ struct GrowingThread: View {
         } label: {
             VStack(spacing: 6) {
                 GarmentFigure(cut: piece.cut, hex: piece.hex).frame(width: 60, height: 84).padding(8)
-                    .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Tone.ink, lineWidth: on ? 2.5 : 0) }
+                    .pickMark(on)
                 Text(T(piece.key)).font(Face.small).foregroundStyle(Tone.ink).multilineTextAlignment(.center)
                     .lineLimit(2, reservesSpace: true)
             }
@@ -825,17 +820,45 @@ struct ThreadedPieces: View {
             let step = pieces.isEmpty ? 0 : min(56 * size, (wide - 24 - 100) / count)
             let end = pieces.isEmpty ? wide * 0.2 : 24 + step * count + 8
             ZStack(alignment: .topLeading) {
-                ThreadLine(points: Self.points(end: end / max(wide, 1)), endsUpright: false, width: size > 1 ? 3.6 : 3)
                 ForEach(Array(pieces.enumerated()), id: \.element.id) { index, piece in
                     GarmentFigure(cut: piece.cut, hex: piece.hex).frame(width: 50 * size, height: 54 * size)
                         .offset(x: 21 + step * CGFloat(index), y: 3 * size)
                         .transition(.opacity)
+                }
+                // Über den Teilen: Man sieht jeden Einstich.
+                if pieces.isEmpty {
+                    ThreadLine(points: Self.points(end: end / max(wide, 1)), endsUpright: false, width: thick, into: -8)
+                } else {
+                    Twine(line: ThreadPath(line: thread(step: step)), width: thick, ends: .both)
+                    Twine(line: ThreadPath(line: tail(step: step, end: end)), width: thick, ends: .start)
                 }
                 Needle(x: end, y: Self.height * size * 0.5, angle: -8, length: 66, width: size > 1 ? 5 : 4.4)
             }
         }
         .frame(height: Self.height * size)
         .accessibilityHidden(true)
+    }
+
+    private var thick: CGFloat { size > 1 ? 3.6 : 3 }
+    private func reach(_ step: CGFloat) -> CGFloat { min(8 * size, step * 0.2) }
+    private func middle(_ index: Int, step: CGFloat) -> CGPoint {
+        CGPoint(x: 21 + 25 * size + step * CGFloat(index), y: Self.height * size * 0.5)
+    }
+
+    /// Von links herein und durch jedes Teil.
+    private func thread(step: CGFloat) -> Path {
+        let spots = pieces.indices.map { middle($0, step: step) }
+        return ThreadRow.path(spots, reach: spots.map { _ in reach(step) }, left: -14, right: nil)
+    }
+
+    /// Aus dem letzten Teil bis ins Öhr.
+    private func tail(step: CGFloat, end: CGFloat) -> Path {
+        let last = middle(pieces.count - 1, step: step), needle = CGPoint(x: end, y: Self.height * size * 0.5)
+        let start = CGPoint(x: last.x + reach(step), y: last.y), long = max(end - start.x, 0)
+        var path = Path()
+        path.move(to: start)
+        path.addCurve(to: needle, control1: CGPoint(x: start.x + long * 0.3, y: start.y + 5), control2: Needle.before(needle, angle: -8, by: long * 0.35))
+        return path
     }
 
     /// Von links herein, leicht geschwungen, bis ins Öhr.

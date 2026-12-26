@@ -365,7 +365,7 @@ struct StarterPiece: Hashable, Identifiable {
     }
 
     static let all: [StarterPiece] = [
-        StarterPiece(key: "starter.jeans", category: .bottom, colorKey: "shade.navy", hex: "#1F2A44", formality: 2, warmth: .medium, occasions: [.casual, .date, .outdoor]),
+        StarterPiece(key: "starter.jeans", category: .bottom, colorKey: "shade.navy", hex: "#2F4670", formality: 2, warmth: .medium, occasions: [.casual, .date, .outdoor]),
         StarterPiece(key: "starter.chinos", category: .bottom, colorKey: "shade.beige", hex: "#D8C3A5", formality: 3, warmth: .medium, occasions: [.casual, .work, .date]),
         StarterPiece(key: "starter.black.trousers", category: .bottom, colorKey: "shade.black", hex: "#1B1B1D", formality: 4, warmth: .medium, occasions: [.work, .festive]),
         StarterPiece(key: "starter.white.tee", category: .top, colorKey: "shade.white", hex: "#F4F2EE", formality: 2, warmth: .light, occasions: [.casual, .sport, .outdoor]),
