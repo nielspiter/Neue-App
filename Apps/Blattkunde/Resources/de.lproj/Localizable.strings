@@ -41,7 +41,7 @@
 "core.consent.title" = "Kurz bevor wir die Pflanze ansehen";
 "core.consent.what.lead" = "Verschlüsselt, ohne Standort und Kameradaten.";
 "core.consent.what.title" = "Gesendet wird Ihr Foto";
-"core.consent.who.lead" = "Wir speichern es nicht. %@ kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.";
+"core.consent.who.lead" = "Wir speichern es nicht. %@ kann Anfragen kurz vorhalten, um Miss\U2060brauch zu erkennen.";
 "core.consent.who.title" = "An den KI-Dienst %@";
 "core.correction.footer" = "Tragen Sie ein, was Sie besser wissen. Danach wird dasselbe Foto mit Ihren Angaben neu ausgewertet. Das kostet keine weitere Auswertung.";
 "core.error.consentMissing" = "Ohne Ihre Zustimmung wird kein Foto verschickt. Stimmen Sie der Auswertung zu, dann geht es weiter.";
@@ -102,7 +102,7 @@
 "doc.compare" = "Alle Fotos";
 "doc.delete" = "Fall löschen";
 "doc.delete.confirm" = "Diesen Fall mit allen Kontrollfotos löschen?";
-"doc.disclaimer" = "Einschätzung, keine Garantie. Hat ein Kind oder Tier von der Pflanze gegessen: Giftnotruf oder Tierarzt.";
+"doc.disclaimer" = "Einschätzung, keine Garantie. Hat ein Kind oder Tier von der Pflanze gegessen: Gift\U2060not\U2060ruf oder Tierarzt.";
 "doc.followup" = "Kontrollfoto aufnehmen";
 "doc.healed" = "Wieder gesund · Fall schließen";
 "doc.intro" = "Fotos der kranken Stelle, der ganzen Pflanze und der Erde: Sie bekommen das eine, das jetzt hilft, und einen Termin zur Nachkontrolle.";
@@ -223,7 +223,7 @@
 "profile.mild" = "%d leicht giftige\nPflanzen im Garten";
 "profile.mild.few" = "%d leicht giftige\nPflanzen im Garten";
 "profile.mild.one" = "%d leicht giftige\nPflanze im Garten";
-"profile.note" = "Bestimmung ist eine Einschätzung. Bei Pilzen und Verdacht auf Vergiftung: Giftnotruf. Garten, Herbar und Fälle werden nur auf diesem iPhone gespeichert.";
+"profile.note" = "Bestimmung ist eine Einschätzung. Bei Pilzen und Verdacht auf Vergiftung: Gift\U2060not\U2060ruf. Garten, Herbar und Fälle werden nur auf diesem iPhone gespeichert.";
 "profile.reminders" = "An Gießen und Düngen erinnern";
 "profile.reminders.footer" = "Höchstens eine Mitteilung am Tag, für alle Pflanzen im Garten zusammen. Bleibt eine liegen, fragt die App an den zwei Tagen danach noch einmal.";
 "profile.reminders.header" = "Erinnerungen";
@@ -262,7 +262,7 @@
 "rem.recheck" = "Nachkontrolle: Wie geht es %@? Ein Foto zeigt, ob es hilft.";
 "rem.water" = "%@ braucht heute Wasser.";
 "rem.water.again" = "%@ wartet noch auf Wasser.";
-"result.disclaimer" = "Bestimmung ist eine Einschätzung. Nie nach dieser App essen. Keine Pilze. Bei Verdacht auf Vergiftung: Giftnotruf.";
+"result.disclaimer" = "Bestimmung ist eine Einschätzung. Nie nach dieser App essen. Keine Pilze. Bei Verdacht auf Vergiftung: Gift\U2060not\U2060ruf.";
 "result.family" = "Familie: %@";
 "result.features.a11y" = "Erkannt an: %@";
 "result.garden" = "In meinen Garten";
@@ -307,7 +307,7 @@
 "tab.garden" = "Garten";
 "tab.profile" = "Profil";
 "tab.start" = "Start";
-"tox.band.help" = "Im Zweifel Giftnotruf oder Tierarzt.";
+"tox.band.help" = "Im Zweifel Gift\U2060not\U2060ruf oder Tierarzt.";
 "tox.band.mild" = "leicht giftig für %@";
 "tox.band.title" = "giftig für %@";
 "tox.cat" = "Katze";

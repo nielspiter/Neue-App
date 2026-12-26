@@ -39,7 +39,7 @@ struct PlantResultView: View {
 
     var body: some View {
         ScrollViewReader { reader in
-            PhotoPage(headerHeight: 404, isScrolled: $isScrolled, firstBlock: isLarge ? 0 : 290) { top in
+            PhotoPage(headerHeight: isLarge ? 316 : 404, isScrolled: $isScrolled, firstBlock: isLarge ? 0 : 290) { top in
                 photo(top: top)
             } content: {
                 VStack(alignment: .leading, spacing: 0) {
@@ -118,8 +118,8 @@ struct PlantResultView: View {
             }
     }
 
-    /// Sehr große Schrift: Endet das erste Bild genau zwischen zwei Feldern, zeigt der Pfeil, dass es weitergeht. Er verdeckt nichts und
-    /// verschwindet beim Rollen.
+    /// Sehr große Schrift: Endet das erste Bild genau zwischen zwei Feldern, zeigt der Pfeil, dass es weitergeht. Das Foto ist dafür
+    /// niedriger, damit alle drei Gift-Felder über ihm Platz haben. Er verschwindet beim Rollen.
     private var moreBelow: some View {
         VStack(spacing: 0) {
             HairLine()
