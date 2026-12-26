@@ -161,12 +161,16 @@ struct KleinesBlatt<Inhalt: View>: View {
 struct FormFuss<Knopf: View>: View {
     @ViewBuilder let knopf: () -> Knopf
     @Environment(\.rand) private var rand
+    /// Über der Tastatur fehlt der Rand des iPhones: Der Knopf bekommt dort einen eigenen Abstand.
+    @State private var tastatur = false
 
     var body: some View {
         knopf()
-            .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, rand.unten(34, klein: 12))
+            .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, tastatur ? 12 : rand.unten(34, klein: 12))
             .background(Palette.sheet.ignoresSafeArea(edges: .bottom))
             .overlay(alignment: .top) { GaugeRule() }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in tastatur = true }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in tastatur = false }
     }
 }
 
@@ -430,6 +434,21 @@ struct ZiffernEingabe: UIViewRepresentable {
                     try? await Task.sleep(for: .milliseconds(150))
                 }
             }
+        }
+
+        override func becomeFirstResponder() -> Bool {
+            let da = super.becomeFirstResponder()
+            if da, ShotDemo.isShot { DispatchQueue.main.async { [weak self] in self?.stilleMarke() } }
+            return da
+        }
+
+        /// Auf Bildschirmfotos blinkt nichts: dieselbe Schreibmarke an derselben Stelle, nur ruhig.
+        private func stilleMarke() {
+            guard tintColor != .clear else { return }
+            let marke = UIView(frame: caretRect(for: endOfDocument).insetBy(dx: 0.5, dy: 0))
+            marke.backgroundColor = UIColor(Palette.accent)
+            tintColor = .clear
+            addSubview(marke)
         }
 
         override func textRect(forBounds bounds: CGRect) -> CGRect { bounds }
