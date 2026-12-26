@@ -282,7 +282,7 @@ struct BeispielZimmer: View {
         if let image = Beispielraum.image(after: selected + 1), changes.indices.contains(selected) {
             VStack(spacing: 0) {
                 RaumFoto(image: image, changes: changes, selected: selected, marks: .selected, height: height - 36, isUnderClock: true,
-                         keepsFree: [Beispielraum.pillow])
+                         keepsFree: Beispielraum.keepsFree(after: selected + 1))
                     .overlay(alignment: .topLeading) { sign }
                 Budgetstrecke(changes: changes, budget: Self.budget, selected: selected) { index in
                     withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { selected = index }

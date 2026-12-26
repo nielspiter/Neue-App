@@ -10,6 +10,12 @@ enum Beispielraum {
     /// Das orange Kissen: Darauf soll keine Nummer liegen. In Anteilen von Breite und Höhe, in allen sechs Bildern gleich.
     static let pillow = CGRect(x: 0.585, y: 0.515, width: 0.12, height: 0.12)
 
+    /// Die große Papierleuchte; es gibt sie ab dem vierten Schritt.
+    static let lamp = CGRect(x: 0.575, y: 0.155, width: 0.165, height: 0.215)
+
+    /// Was im Zimmer nach so vielen Schritten keine Nummer verdecken oder berühren soll.
+    static func keepsFree(after steps: Int) -> [CGRect] { steps >= 4 ? [pillow, lamp] : [pillow] }
+
     static func image(after steps: Int) -> UIImage? { names.indices.contains(steps) ? UIImage(named: names[steps]) : nil }
 }
 

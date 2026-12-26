@@ -59,12 +59,15 @@ struct SchrittMarke: View {
 
 /// Schritte auf einem Foto: ein Punkt genau an der Stelle, ein Strich und die Scheibe mit der Nummer daneben.
 /// Ist ein Schritt gewählt, hat nur er eine Nummer, dafür groß; die anderen sind Punkte, die man antippen kann.
+/// Mit `numbersAll` behalten alle ihre Nummer, die gewählte ist etwas größer: dort, wo darunter die Liste mit denselben Nummern steht.
 struct FotoMarken: View {
     let changes: [InteriorProposal.Change]
     var done: Set<Int> = []
     var selected: Int?
     /// Auch die Punkte der anderen Schritte fallen weg.
     var showsOnlySelected = false
+    /// Auch mit gewähltem Schritt behält jeder seine Nummer.
+    var numbersAll = false
     let image: CGSize
     let frame: CGSize
     var anchor = SpotMap.center
@@ -76,7 +79,7 @@ struct FotoMarken: View {
     /// Eine Nummer allein: groß, und die übrigen Schritte höchstens als Punkte.
     private var isSingle: Bool {
         if showsOnlySelected { return true }
-        guard let selected, changes.indices.contains(selected) else { return false }
+        guard !numbersAll, let selected, changes.indices.contains(selected) else { return false }
         return changes[selected].spot?.isVisible ?? false
     }
     private var size: CGFloat {
@@ -85,6 +88,9 @@ struct FotoMarken: View {
     }
     /// Abstand der Scheibe von ihrer Stelle. Allein steht sie weiter weg, damit das Möbel darunter frei bleibt.
     private var reach: CGFloat { size / 2 + (isSingle ? 48 : 18) }
+
+    /// Zwischen den anderen Nummern ist die gewählte etwas größer.
+    private func side(_ index: Int) -> CGFloat { !isSingle && selected == index ? size + 8 : size }
 
     private struct Place {
         let index: Int
@@ -159,7 +165,7 @@ struct FotoMarken: View {
     }
 
     private func disc(_ index: Int) -> some View {
-        button(index, SchrittMarke(number: index + 1, isDone: done.contains(index), isNow: selected == index, isAlone: isSingle, size: size))
+        button(index, SchrittMarke(number: index + 1, isDone: done.contains(index), isNow: selected == index, isAlone: isSingle, size: side(index)))
     }
 
     /// Weiß mit dunklem Rand, erledigt blau mit weißem Rand.
@@ -187,7 +193,8 @@ struct FotoMarken: View {
 
 /// Der Held der App: das eigene Zimmer, darin an der richtigen Stelle die Schritte.
 struct RaumFoto: View {
-    enum Marks { case none, selected, all }
+    /// `all`: ein gewählter Schritt trägt die Nummer, die übrigen sind Punkte. `numbered`: Jeder behält seine Nummer.
+    enum Marks { case none, selected, all, numbered }
 
     let image: UIImage
     var changes: [InteriorProposal.Change] = []
@@ -217,7 +224,7 @@ struct RaumFoto: View {
                     .allowsHitTesting(false)
                     .accessibilityLabel([T("result.photo"), tag ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
                 if marks != .none {
-                    FotoMarken(changes: changes, done: done, selected: selected, showsOnlySelected: marks == .selected,
+                    FotoMarken(changes: changes, done: done, selected: selected, showsOnlySelected: marks == .selected, numbersAll: marks == .numbered,
                                image: image.size, frame: geo.size, anchor: anchor,
                                blocked: blocked(geo.size) + things(area), onSelect: onSelect)
                 }

@@ -132,7 +132,8 @@ struct ProposalView: View {
     @ViewBuilder private func examplePicture(_ height: CGFloat) -> some View {
         if let selected, let image = Beispielraum.image(after: selected + 1) {
             RaumFoto(image: image, changes: proposal.changes, selected: selected,
-                     tag: T("example.after", selected + 1), height: height, isUnderClock: true, keepsFree: [Beispielraum.pillow], onSelect: select)
+                     tag: T("example.after", selected + 1), height: height, isUnderClock: true,
+                     keepsFree: Beispielraum.keepsFree(after: selected + 1), onSelect: select)
         } else {
             Vorhang(before: photo, after: Beispielraum.image(after: Beispielraum.last) ?? photo, height: height, share: 0.36, isUnderClock: true,
                     handleAt: 0.61, afterLabel: T("example.finished")) { _ in EmptyView() }

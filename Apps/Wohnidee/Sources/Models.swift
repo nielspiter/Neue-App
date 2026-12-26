@@ -58,11 +58,11 @@ struct InteriorProposal: Codable, Equatable {
         /// Kostet etwas, gehört also auf die Einkaufsliste.
         var isPurchase: Bool { high > 0 }
         var isBought: Bool { bought ?? false }
-        /// „Selbst machbar · 60 Min.“
+        /// „selbst machbar, ca. 60 Min.“; mit Komma, weil ein Trennpunkt beim Umbruch am Zeilenanfang stünde.
         var facts: String {
             var parts = [diy ? T("result.diy") : T("result.pro")]
             if minutes > 0 { parts.append(T("result.minutes", minutes).replacingOccurrences(of: " ", with: "\u{00A0}")) }
-            return parts.joined(separator: " · ")
+            return parts.joined(separator: ", ")
         }
         var symbol: String {
             switch kind {

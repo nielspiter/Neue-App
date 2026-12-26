@@ -42,9 +42,8 @@ struct StylePickerView: View {
             VStack(alignment: .leading, spacing: 0) {
                 chosen.padding(.horizontal, Grundriss.gutter)
                 reel.padding(.top, 14)
-                // Beim eigenen Vorbild zeigt nur die Reihe Beispielräume; in größter Schrift stieße das Schild im niedrigen Bild
-                // an den Schließen-Knopf. In beiden Fällen steht es hier.
-                if choice == .photo || isLarge {
+                // Beim eigenen Vorbild zeigt nur die Reihe Beispielräume; das Schild im großen Bild fehlt dann.
+                if choice == .photo {
                     Text(T("style.sample")).font(Grundriss.small).foregroundStyle(Grundriss.mute)
                         .padding(.horizontal, Grundriss.gutter)
                 }
@@ -146,8 +145,9 @@ struct StylePickerView: View {
             .clipped()
             .accessibilityHidden(true)
             .overlay(alignment: .top) { UhrSchleier() }
-            .overlay(alignment: .bottomLeading) {
-                if choice != .photo, !isLarge { FotoSchild(text: T("style.sample")).padding(.horizontal, Grundriss.gutter).padding(.bottom, 14) }
+            // In größter Schrift ist das Bild so niedrig, dass das Schild links an den Schließen-Knopf stieße.
+            .overlay(alignment: isLarge ? .bottomTrailing : .bottomLeading) {
+                if choice != .photo { FotoSchild(text: T("style.sample")).padding(.horizontal, Grundriss.gutter).padding(.bottom, 14) }
             }
             .overlay(alignment: .topLeading) {
                 RundKnopf(symbol: "xmark", label: coreText("common.close"), isOnPhoto: true) { dismiss() }

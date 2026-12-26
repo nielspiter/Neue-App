@@ -577,6 +577,26 @@ final class WohnideeTests: XCTestCase {
         }
     }
 
+    /// Die Stelle der Vorhänge liegt auf dem Stoff und nicht unter dem Schließen-Knopf; neben der Pflanze bleibt die Leuchte frei.
+    func testExampleSpotsKeepClearOfButtonAndLamp() throws {
+        let image = try XCTUnwrap(Beispielraum.image(after: Beispielraum.last)).size
+        let changes = try demo().changes
+        let curtain = try XCTUnwrap(changes.first { $0.kind == "textile" }?.spot), plant = try XCTUnwrap(changes.first { $0.kind == "plants" }?.spot)
+        for width in [375, 393, 440] as [CGFloat] {
+            let small = CGSize(width: width, height: 300)
+            let place = SpotMap.position(curtain, image: image, frame: small)
+            XCTAssertFalse(RaumFoto.controls(width).contains { $0.insetBy(dx: -7, dy: -7).contains(place) }, "\(width)")
+            let frame = CGSize(width: width, height: 336)
+            let anchor = SpotMap.anchor(showing: plant, image: image, frame: frame, inset: 44), area = SpotMap.fill(image, frame, anchor)
+            let things = Beispielraum.keepsFree(after: 5).map {
+                CGRect(x: area.minX + area.width * $0.minX, y: area.minY + area.height * $0.minY, width: area.width * $0.width, height: area.height * $0.height)
+            }
+            let disc = SpotMap.discs(for: [SpotMap.position(plant, image: image, frame: frame, anchor: anchor)], reach: 71, radius: 23, frame: frame,
+                                     blocked: RaumFoto.controls(width) + things, isBeside: true)[0]
+            XCTAssertFalse(things.contains { $0.intersects(CGRect(x: disc.x - 23, y: disc.y - 23, width: 46, height: 46)) }, "\(width)")
+        }
+    }
+
     func testOwnFontIsInstalled() {
         XCTAssertNotNil(UIFont(name: Grundriss.regularFont, size: 17))
         XCTAssertNotNil(UIFont(name: Grundriss.strongFont, size: 17))
