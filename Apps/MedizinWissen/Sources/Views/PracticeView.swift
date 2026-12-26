@@ -135,7 +135,7 @@ struct PracticeView: View {
     }
 
     private func start(_ size: Int) {
-        guard core.purchases.hasAccess || !isFreeTaken else {
+        guard core.purchases.hasAccess || !freeUsed else {
             core.isPaywallPresented = true
             return
         }
