@@ -5366,5 +5366,409 @@
    "quality",
    "size"
   ]
+ },
+ "tintono-abend": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 83,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 83
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1455
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "tintono-nacht": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1577,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 41
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2949
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "tintono-morgen": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1597,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 61
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2969
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-stufe-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 82,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 82
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1838
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-stufe-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1080,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 56
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2836
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-stufe-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1082,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 58
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2838
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-stufe-4": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1085,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 61
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2841
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-stufe-5": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1079,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 55
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2835
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-stufe-6": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1084,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 60
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2840
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-stufe-7": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1081,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 57
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2837
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-buch-trost": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 112,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 112
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1484
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-buch-angst": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 114,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 114
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1486
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-buch-hoffnung": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 110,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 110
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1482
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-buch-dank": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 108,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 108
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1480
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-buch-vergebung": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 111,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 111
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1483
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-buch-liebe": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 115,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 115
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1487
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-buch-frieden": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 112,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 112
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1484
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-buch-vertrauen": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 118,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 118
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1490
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
