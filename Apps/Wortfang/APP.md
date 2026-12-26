@@ -12,7 +12,7 @@ Rot heißt nur „fehlt heute“, nie „daneben“ und nie „heute“; Schwarz
 Es verdeckt auch kein anderes benanntes Ding, solange Platz ist (`Schilder.tabu`); in der Runde zeigt das Foto dafür notfalls mehr Umgebung (`Schilder.nahsicht`). Rote Linien haben eine weiße Kontur.
 Kleine Bilder zeigen das ganze Ding (`DingBild`); leere Flächen wie Himmel stehen nie vorn auf einem Stapel (`Bildkontrast`).
 Foto und genannte Zahl passen zusammen: Was nicht im Ausschnitt liegt, zählt „+1 außerhalb“ (`Bildfeld.passend`, `Aussenzahl`).
-Auf „Heute“ tragen höchstens drei Lücken ihr rotes Schild, die übrigen einen roten Punkt (`Bildkontrast.luecken`: klare Dinge zuerst, weit auseinander, leere Flächen zuletzt); bekannte Wörter stehen weiß daneben.
+Auf „Heute“ trägt jede Lücke ihr rotes Schild, damit Bild und Zahl („6 fehlen“) zusammenpassen; bekannte Wörter stehen weiß daneben.
 Das Schild ist auch Bedienung: Die Antworten der Runde sind dieselben weißen Schilder, das gewählte fliegt in die Lücke (`FliegendesSchild`; bei „Bewegung reduzieren“, VoiceOver und größter Schrift nur der Wechsel). Beim Tippen wird direkt ins rote Schild geschrieben (`SchreibSchild`), in größter Schrift in ein Feld darunter.
 Punkte in kleinen Fotos: rot = fehlt heute, voll = lernst du noch, Ring = sitzt; so steht es über den Fotos (`PunktLegende`).
 Die Lernsprache fragt `SprachFrageView` vor dem Fragebogen des Kerns; die Antwort liegt bei dessen Antworten.
