@@ -1,5 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um, "klein" wechselt auf das kleine iPhone).
-# Ein Foto je Bildschirm des Entwurfs H2 (24.12.2026), mit denselben Namen: 01 bis 47 und probe-01 bis probe-72. 48 bis 51 und probe-73 bis probe-78 kamen in Runde 5 dazu, 52 bis 54 in Runde 6.
+# Ein Foto je Bildschirm des Entwurfs H2 (24.12.2026), mit denselben Namen: 01 bis 47 und probe-01 bis probe-72. 48 bis 51 und probe-73 bis probe-78 kamen in Runde 5 dazu, 52 bis 54 in Runde 6, 55 und probe-79 in Runde 7.
 # Tag über -shotDate, Beispieldaten über -demo (Sources/Views/DemoData.swift), Sprache über -mr.language.
 01-begruessung -shotStage 0 -shotDate 2026-12-24
 02-einkommen -shotStage 0 -shotPage 1 -shotDate 2026-12-24
@@ -55,6 +55,7 @@
 52-monat-kommender-tag -shotStage 2 -seedDemo YES -shotPick 27 -shotDate 2026-12-24
 53-letzter-tag-wieder-im-plus -shotStage 2 -seedDemo YES -demo erholt -shotDate 2026-12-31
 54-tippen-gebucht -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -shotSaved YES -shotDate 2026-12-24
+55-vergleich-betraege-verborgen -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES -mr.hideAmounts YES -shotDate 2026-12-24
 # Größte Schrift
 probe-13-groesste-schrift-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
 probe-14-groesste-schrift-monat -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
@@ -135,6 +136,7 @@ probe-40-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotDate
 probe-76-klein-vergleich -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES -shotDate 2026-12-24
 probe-77-franzoesisch-klein-minus -shotStage 2 -seedDemo YES -demo minus -mr.language fr -AppleLocale fr_FR -shotDate 2026-12-24
 probe-78-klein-tippen-minus -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 900 -shotDate 2026-12-24
+probe-79-klein-tippen-letzter-tag -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -demo gehaltstag -shotDate 2026-12-24
 probe-58-franzoesisch-klein-tippen -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -mr.language fr -AppleLocale fr_FR -shotDate 2026-12-24
 probe-59-franzoesisch-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -mr.language fr -AppleLocale fr_FR -shotDate 2026-12-24
 probe-71-polnisch-klein-tippen -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -mr.language pl -AppleLocale pl_PL -shotDate 2026-12-24

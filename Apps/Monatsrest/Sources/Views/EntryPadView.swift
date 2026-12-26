@@ -78,8 +78,15 @@ struct EntryPadView: View {
     /// Bildschirmfotos: Notiz öffnen oder gebucht zeigen, sobald die Seite steht, wie beim Antippen.
     private func shot() async {
         let values = UserDefaults.standard
-        guard values.string(forKey: "shotNote") != nil || values.bool(forKey: "shotSaved") else { return }
+        let twice = values.bool(forKey: "shotTwice")
+        guard twice || values.string(forKey: "shotNote") != nil || values.bool(forKey: "shotSaved") else { return }
         try? await Task.sleep(nanoseconds: 1_200_000_000)
+        if twice {
+            // Nur im Test: zwei Finger lassen zwei Felder im selben Augenblick los.
+            save(.groceries)
+            save(.leisure)
+            return
+        }
         if values.bool(forKey: "shotSaved") { done = state(.groceries) } else { writesNote = true }
     }
     #endif
@@ -236,12 +243,7 @@ struct EntryPadView: View {
 
     // MARK: Kategorie
 
-    /// Zuletzt benutzte zuerst, dann Töpfe, dann die übrigen Kategorien.
-    private var categories: [Category] {
-        if income { return [.income, .other] }
-        let pots = store.pots.map(\.category)
-        return (store.recentCategories + pots + Category.spending).uniqued()
-    }
+    private var categories: [Category] { income ? [.income, .other] : store.padCategories }
 
     private static let gap: CGFloat = 8
     private var tileHeight: CGFloat { large ? 60 : MRGrid.isSmall ? 44 : 56 }
@@ -263,19 +265,24 @@ struct EntryPadView: View {
     private func tile(_ category: Category, _ width: CGFloat) -> some View {
         let level = income || large ? nil : store.pot(for: category).map { store.level($0) }
         return Button { save(category) } label: {
-            face(category.title, detail: level.map { $0.rest(store.currency) }, isDone: done?.category == category, width)
+            face(category.title, detail: level.map { $0.rest(store.currency) }, isOver: level?.isOver ?? false, isDone: done?.category == category, width)
         }
         .buttonStyle(.plain)
         .accessibilityHint(T(ready ? "pad.saveHint" : "pad.amountFirst"))
     }
 
-    /// Die übrigen Kategorien als Liste; ein Tipp darin bucht genauso.
+    /// Die übrigen Kategorien als Liste, mit dem Rest im Topf wie auf den Feldern; ein Tipp darin bucht genauso.
     private func moreTile(_ more: [Category], _ width: CGFloat) -> some View {
         let hit = done.flatMap { more.contains($0.category) ? $0.category : nil }
         return Menu {
-            ForEach(more, id: \.self) { category in Button(category.title) { save(category) } }
+            ForEach(more, id: \.self) { category in
+                Button { save(category) } label: {
+                    Text(category.title)
+                    if let rest = store.potRest(category) { Text(rest) }
+                }
+            }
         } label: {
-            face(hit?.title ?? T("pad.more"), detail: nil, isDone: hit != nil, opens: hit == nil, width)
+            face(hit?.title ?? T("pad.more"), detail: nil, isOver: false, isDone: hit != nil, opens: hit == nil, width)
         }
         .buttonStyle(.plain)
         .accessibilityHint(T(ready ? "pad.saveHint" : "pad.amountFirst"))
@@ -283,8 +290,8 @@ struct EntryPadView: View {
     }
 
     /// Ein Feld: Name und Rest im Topf. Ohne Betrag nur ein Rand, denn der Rest ist gerade vor dem Kauf die nützlichste Auskunft; mit
-    /// Betrag violett wie jeder Verweis; gebucht voll mit Haken.
-    private func face(_ name: String, detail: String?, isDone: Bool, opens: Bool = false, _ width: CGFloat) -> some View {
+    /// Betrag violett wie jeder Verweis; gebucht voll mit Haken. „zu viel …“ steht in Rot.
+    private func face(_ name: String, detail: String?, isOver: Bool, isDone: Bool, opens: Bool = false, _ width: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .circular)
         let color = isDone ? MR.onBtn : ready ? MR.ac : MR.ink
         return VStack(alignment: .leading, spacing: 0) {
@@ -298,7 +305,7 @@ struct EntryPadView: View {
             if isDone {
                 MRIcon(glyph: .check, size: 18, large: 24, lineWidth: 2.4)
             } else if let detail {
-                Text(detail).mr(.note).foregroundStyle(MR.sub).lineLimit(1).minimumScaleFactor(0.7)
+                Text(detail).mr(.note).foregroundStyle(isOver ? MR.over : MR.sub).lineLimit(1).minimumScaleFactor(0.7)
             }
         }
         .foregroundStyle(color)
@@ -311,6 +318,8 @@ struct EntryPadView: View {
     }
 
     private func save(_ category: Category) {
+        // Der zweite von zwei fast gleichzeitigen Tipps kommt noch an, bevor die Seite gesperrt ist: Er bucht nichts.
+        guard done == nil else { return }
         guard let value = amount, value > 0 else {
             Haptics.warning()
             missingAmount = true

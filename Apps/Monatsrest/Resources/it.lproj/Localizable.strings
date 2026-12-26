@@ -28,8 +28,12 @@
 "pad.after" = "Poi al giorno";
 "pad.daysLess" = "%ld giorni con %@ in meno";
 "pad.daysMore" = "%ld giorni con %@ in più";
-"pad.todayLess" = "Oggi %@ in meno";
-"pad.todayMore" = "Oggi %@ in più";
+"pad.nowLast" = "Resta";
+"pad.afterLast" = "Resta dopo";
+"pad.lastDay" = "oggi è l’ultimo giorno";
+"statement.foundShort" = "%ld nuovi, %ld da controllare";
+"paywall.b.receipts.short" = "%ld foto di scontrini al mese";
+"pay.freeLimits" = "Gratis: %ld buste e %ld foto di scontrini al mese.";
 "pad.left" = "restano %@";
 "pad.delete" = "Cancella";
 "scan.title" = "Fotografa lo scontrino";

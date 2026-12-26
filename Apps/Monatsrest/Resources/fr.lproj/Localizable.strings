@@ -28,8 +28,12 @@
 "pad.after" = "Ensuite par jour";
 "pad.daysLess" = "%ld jours à %@ de moins";
 "pad.daysMore" = "%ld jours à %@ de plus";
-"pad.todayLess" = "%@ de moins aujourd’hui";
-"pad.todayMore" = "%@ de plus aujourd’hui";
+"pad.nowLast" = "Reste";
+"pad.afterLast" = "Reste ensuite";
+"pad.lastDay" = "aujourd’hui, dernier jour";
+"statement.foundShort" = "%ld nouvelles, %ld à vérifier";
+"paywall.b.receipts.short" = "%ld photos de tickets par mois";
+"pay.freeLimits" = "Gratuit : %ld enveloppes et %ld photos de tickets par mois.";
 "pad.left" = "reste %@";
 "pad.delete" = "Effacer";
 "scan.title" = "Photographiez votre ticket";

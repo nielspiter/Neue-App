@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Vergleich mit dem Vormonat: Summe, Unterschied, beide Monate als steigende Linie und je Kategorie ein Balken. Fixkosten bleiben
+/// Vergleich mit dem Vormonat: Summe, Unterschied, beide Monate als steigende Linie und je Kategorie zwei dünne Striche in deren Farben. Fixkosten bleiben
 /// draußen. Gebaut wie „Monat“: über der großen Zahl, was sie bedeutet, darunter die zweite Zahl in Violett.
 struct ComparisonView: View {
     @Environment(BudgetStore.self) private var store
@@ -36,9 +36,11 @@ struct ComparisonView: View {
         let words = MRType.text.font(typeSize)
         if c.hasBefore, c.now != c.before, let range = text.range(of: amount) {
             let first = Text(verbatim: String(text[..<range.lowerBound])).font(words).foregroundStyle(MR.ink)
-            let number = Text(verbatim: amount).font(MRType.perDay.font(typeSize)).tracking(-0.25).foregroundStyle(MR.ac)
+            let shown = MRPrivacy.hidden ? MRInline.mask(words: .text, amount: .perDay, typeSize)
+                : Text(verbatim: amount).font(MRType.perDay.font(typeSize)).tracking(-0.25)
+            let number = shown.foregroundStyle(MR.ac)
             let last = Text(verbatim: String(text[range.upperBound...])).font(words).foregroundStyle(MR.ink)
-            (first + number + last).lineSpacing(typeSize.isAccessibilitySize ? 5 : 0).mrWrap().mrSentenceLine()
+            (first + number + last).lineSpacing(typeSize.isAccessibilitySize ? 5 : 0).mrWrap().accessibilityLabel(text).mrSentenceLine()
         } else {
             Text(text).mr(.text).foregroundStyle(MR.ink).mrWrap()
         }
@@ -79,7 +81,7 @@ struct ComparisonView: View {
     }
 
     private func rows(_ c: MonthComparison) -> some View {
-        let top = c.rows.map(\.now.double).max() ?? 1
+        let top = c.rows.map { max($0.now, $0.before).double }.max() ?? 1
         return VStack(alignment: .leading, spacing: 0) {
             // „Nach Kategorie  ausgegeben“: Auch hier steht bei den Zahlen, was sie bedeuten.
             MRSectionHead(title: T("compare.byCategory"), note: T("compare.spent")) { EmptyView() }
@@ -111,33 +113,66 @@ struct CompareGeometry {
     let size: CGSize
     /// Größe des Betrags am Abstand; `zero` = keiner.
     let label: CGSize
+    /// Wo der Betrag steht, ohne eine Linie oder die Grundlinie zu berühren.
+    let place: Place
+
+    enum Place {
+        /// Rechts unter beiden Linien: Dort steigen sie von ihm weg.
+        case below
+        /// Rechts unter der höheren grauen Linie, neben dem Abstand: Die eigene Linie endet hier.
+        case beside
+        /// Links über beiden Linien: Dort liegen sie tiefer.
+        case aboveLeft
+        /// Am Monatsanfang ist links kein Platz: bündig mit dem Punkt, über allem, was rechts davon noch steigt.
+        case aboveRight
+    }
 
     /// Vom Ende des Abstands bis zum Betrag: Der Punkt hat 7.
     private static let clear: CGFloat = 9
+    /// Luft zwischen Betrag und Grundlinie.
+    static let air: CGFloat = 4
+    private static let bottom = RampGeometry.inset
 
-    private var most: Double {
-        max(MonthComparison.Curve.spent(curve.now, after: curve.mark).double, (curve.before.last ?? 0).double, 1)
+    private let most: Double
+    private let top: CGFloat
+
+    init(curve: MonthComparison.Curve, size: CGSize, label: CGSize) {
+        self.curve = curve
+        self.size = size
+        self.label = label
+        let now = MonthComparison.Curve.spent(curve.now, after: curve.mark), before = MonthComparison.Curve.spent(curve.before, after: curve.mark)
+        let most = max(now.double, (curve.before.last ?? 0).double, 1)
+        let mark = Self.x(curve.mark, curve.days, size.width)
+        let limit = size.width - RampGeometry.margin
+        // Frei zwischen einem Stand und der Grundlinie, wenn die Linien das ganze Bild nutzen.
+        let whole = size.height - RampGeometry.inset - Self.bottom
+        let needed = label.height + Self.clear + Self.air
+        func fits(_ spent: Decimal) -> Bool { CGFloat(spent.double / most) * whole >= needed }
+        if label == .zero || (mark + 2 + label.width <= limit && fits(min(now, before))) {
+            place = .below
+        } else if now < before && mark + Self.clear + label.width <= limit && fits(before) {
+            place = .beside
+        } else if mark - label.width >= RampGeometry.margin {
+            place = .aboveLeft
+        } else {
+            place = .aboveRight
+        }
+        switch place {
+        case .below, .beside: top = RampGeometry.inset
+        case .aboveLeft: top = max(RampGeometry.inset, label.height + Self.clear)
+        case .aboveRight: top = max(RampGeometry.inset, label.height + 7 + Self.clear)
+        }
+        self.most = most
     }
 
-    /// Rechts unter steigenden Linien ist immer frei, links über ihnen ebenso.
-    var isLabelBelow: Bool { x(curve.mark) + 2 + label.width <= size.width - RampGeometry.margin }
-    private var room: CGFloat { max(RampGeometry.inset, label.height + Self.clear) }
-    private var top: CGFloat { isLabelBelow ? RampGeometry.inset : room }
-
-    /// Unter der tieferen Linie muss der Betrag noch ins Bild passen. Liegt sie hoch genug, bleibt es beim üblichen Rand.
-    private var bottom: CGFloat {
-        guard isLabelBelow, label.height > 0 else { return RampGeometry.inset }
-        let spent = min(MonthComparison.Curve.spent(curve.now, after: curve.mark), MonthComparison.Curve.spent(curve.before, after: curve.mark))
-        let share = min(CGFloat(spent.double / most), 0.99)
-        return max(RampGeometry.inset, (room - share * (size.height - top)) / (1 - share))
+    private static func x(_ day: Int, _ days: Int, _ width: CGFloat) -> CGFloat {
+        RampGeometry.margin + (width - 2 * RampGeometry.margin) * CGFloat(day) / CGFloat(max(days, 1))
     }
 
     /// Ende des Tages `day`; 0 = Monatsbeginn.
-    func x(_ day: Int) -> CGFloat {
-        RampGeometry.margin + (size.width - 2 * RampGeometry.margin) * CGFloat(day) / CGFloat(max(curve.days, 1))
-    }
+    func x(_ day: Int) -> CGFloat { Self.x(day, curve.days, size.width) }
 
-    func y(_ spent: Decimal) -> CGFloat { size.height - bottom - CGFloat(spent.double / most) * (size.height - top - bottom) }
+    func y(_ spent: Decimal) -> CGFloat { size.height - Self.bottom - CGFloat(spent.double / most) * (size.height - top - Self.bottom) }
 
     private func line(_ list: [Decimal], to last: Int) -> [CGPoint] {
         let start = [CGPoint(x: 0, y: y(0)), CGPoint(x: x(0), y: y(0))]
@@ -152,10 +187,17 @@ struct CompareGeometry {
 
     /// Mitte des Betrags am Abstand.
     var labelCenter: CGPoint {
-        if isLabelBelow {
-            return CGPoint(x: x(curve.mark) + 2 + label.width / 2, y: max(nowEnd.y, beforeEnd.y) + Self.clear + label.height / 2)
+        let mark = x(curve.mark), highest = min(nowEnd.y, beforeEnd.y)
+        switch place {
+        case .below: return CGPoint(x: mark + 2 + label.width / 2, y: max(nowEnd.y, beforeEnd.y) + Self.clear + label.height / 2)
+        case .beside: return CGPoint(x: mark + Self.clear + label.width / 2, y: beforeEnd.y + Self.clear + label.height / 2)
+        case .aboveLeft: return CGPoint(x: mark - label.width / 2, y: highest - Self.clear - label.height / 2)
+        case .aboveRight:
+            let left = max(RampGeometry.margin, min(mark - 7, size.width - RampGeometry.margin - label.width))
+            // Der Vormonat steigt weiter: Es zählt sein Stand an der rechten Kante des Betrags.
+            let next = before.first { $0.x >= left + label.width } ?? before.last ?? beforeEnd
+            return CGPoint(x: left + label.width / 2, y: min(highest - 7, next.y) - Self.clear - label.height / 2)
         }
-        return CGPoint(x: x(curve.mark) - label.width / 2, y: min(nowEnd.y, beforeEnd.y) - Self.clear - label.height / 2)
     }
 }
 
@@ -202,7 +244,8 @@ struct ComparisonChart: View {
     }
 }
 
-/// Name, der Unterschied in Worten und der Betrag, darunter ein Balken für diesen Monat.
+/// Name, der Unterschied in Worten und der Betrag, darunter zwei Striche in den Farben der Linien: dieser Monat, dann der Vormonat bis zum
+/// gleichen Tag. Keine Schiene und keine dicken Balken: Die heißen auf „Töpfe“, wie viel noch da ist.
 struct ComparisonRow: View {
     let row: MonthComparison.Row
     let top: Double
@@ -230,14 +273,21 @@ struct ComparisonRow: View {
             } value: {
                 Text(row.now.shown(currency)).mr(.amount).foregroundStyle(MR.ink).lineLimit(1).fixedSize()
             }
-            GeometryReader { geo in
-                Capsule().fill(MR.ac).frame(width: row.now > 0 ? max(4, geo.size.width * CGFloat(row.now.double / max(top, 1))) : 0)
+            VStack(spacing: 4) {
+                if row.now > 0 { bar(row.now, MR.ac) }
+                if hasBefore && row.before > 0 { bar(row.before, MR.bar) }
             }
-            .frame(height: 7)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([row.category.title + ": " + row.now.shown(currency), words].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(.isButton)
+    }
+
+    private func bar(_ amount: Decimal, _ color: Color) -> some View {
+        GeometryReader { geo in
+            Capsule().fill(color).frame(width: max(4, geo.size.width * CGFloat(amount.double / max(top, 1))))
+        }
+        .frame(height: 4)
     }
 }

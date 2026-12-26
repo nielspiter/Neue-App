@@ -272,22 +272,85 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(s.summary(adding: 900).perDay, 0)
     }
 
-    /// Wahrer Maßstab (K5): Der Punkt springt genau im Verhältnis des Betrags, kleine Beträge sind klein, große groß.
-    func testCurveShowsTheTrueSizeOfTheAmount() {
-        func jump(_ spent: Double) -> Double { SpendPreview(before: 874.32, after: 874.32 - spent, daysLeft: 8).jump(height: 152) }
-        XCTAssertEqual(jump(1), 0.17, accuracy: 0.01)
-        XCTAssertEqual(jump(23.4), 4.1, accuracy: 0.05)
-        XCTAssertEqual(jump(240), 41.7, accuracy: 0.05)
-        XCTAssertEqual(jump(60), 60 * jump(1), accuracy: 0.0001)
-        // Ins Minus: von oben nach unten durch das ganze Bild, null liegt darin.
-        let over = SpendPreview.range(100, -50)
-        XCTAssertEqual(over.top, 100)
-        XCTAssertEqual(over.bottom, -50)
+    /// Vorher und Nachher sind auf jedem iPhone vom ersten Cent an klar getrennt; ein größerer Betrag liegt immer weiter weg, und wer
+    /// alles ausgibt, landet genau auf null.
+    func testBeforeAndAfterAreAlwaysApart() {
+        // Höhen des Bildes ohne Rand: großes iPhone, kleines iPhone, das Mindeste.
+        for height in [92.0, 30, 20] {
+            let least = SpendPreview.minimumStep(height: height)
+            XCTAssertGreaterThanOrEqual(least, min(14, height * 0.6))
+            let cases: [(Double, Double)] = [(874.32, -1), (874.32, 1), (0, 1), (0, -1), (-50, -1), (-50, 1)]
+            for (before, sign) in cases {
+                var last = 0.0
+                for amount in [0.01, 1, 23.4, 49.99, 240, 874.32, 5000, 999_999] {
+                    let l = SpendPreview.levels(before: before, after: before + sign * amount, height: height)
+                    let apart = (l.new - l.old) * -sign
+                    XCTAssertGreaterThanOrEqual(apart, least - 0.001, "\(before), \(sign * amount), \(height)")
+                    for y in [l.old, l.zero, l.new] { XCTAssertTrue((-0.001...height + 0.001).contains(y), "\(before), \(sign * amount)") }
+                    // Über null ist über der Nulllinie, ein Minus darunter.
+                    for (value, y) in [(before, l.old), (before + sign * amount, l.new)] {
+                        if value > 0 { XCTAssertLessThanOrEqual(y, l.zero) }
+                        if value < 0 { XCTAssertGreaterThanOrEqual(y, l.zero) }
+                    }
+                    if before + sign * amount > 0, before >= 0 {
+                        XCTAssertGreaterThanOrEqual(apart, last)
+                        last = apart
+                    }
+                }
+            }
+            let all = SpendPreview.levels(before: 874.32, after: 0, height: height)
+            XCTAssertEqual(all.new, all.zero, accuracy: 0.001)
+            // Kein Betrag: beide Stände liegen aufeinander, auch bei null und im Minus.
+            for value in [874.32, 0, -50] {
+                let same = SpendPreview.levels(before: value, after: value, height: height, lift: 0)
+                XCTAssertEqual(same.old, same.new)
+            }
+        }
+        XCTAssertFalse(SpendPreview(before: 874.32, after: 874.32, daysLeft: 8).isChanged)
+        XCTAssertTrue(SpendPreview(before: 874.32, after: 874.31, daysLeft: 8).isChanged)
         XCTAssertEqual(SpendPreview.rest(-50, after: 4, of: 8), -50)
-        // Einnahme: Der neue Stand gibt den oberen Rand.
-        XCTAssertEqual(SpendPreview.range(100, 200).top, 200)
-        XCTAssertGreaterThan(SpendPreview.range(0, 0).top, SpendPreview.range(0, 0).bottom)
         XCTAssertEqual(SpendPreview.rest(874.32, after: 8, of: 8), 0, accuracy: 0.0001)
+    }
+
+    /// Gezeichnet bei 23,40 €: oben der blasse Ring, darunter mit Abstand der Punkt, und nach rechts führt nur eine Linie. Am letzten
+    /// Tag führt keine nach rechts, die Klammer steht unter dem Punkt am rechten Rand.
+    func testTypingDrawsOneLineToTheRight() throws {
+        let pale: UInt32 = 0xB9ACE8
+        let sizes: [(Double, Double)] = [(393, 112), (375, 50)]
+        for (width, height) in sizes {
+            let size = CGSize(width: width, height: height)
+            func curve(_ after: Double, _ days: Int) -> SpendCurve { SpendCurve(SpendPreview(before: 874.32, after: after, daysLeft: days), zeroText: "0,00 €") }
+            let l = SpendPreview.levels(before: 874.32, after: 850.92, height: height - 20)
+            let typed = try picture(curve(850.92, 8), size)
+            XCTAssertFalse(typed.rows(4, [pale]).isEmpty, "Die Linie bis heute wird blass")
+            XCTAssertTrue(typed.rows(4, [violet]).isEmpty)
+            XCTAssertTrue(typed.rows(27, [violet]).allSatisfy { $0 > Int(10 + l.old) + 6 }, "Der Ring ist nicht mehr violett")
+            for x in 45..<Int(width - 30) {
+                XCTAssertTrue(typed.rows(x, [pale]).filter { $0 < Int(10 + l.new) - 6 }.isEmpty, "Keine zweite Linie in Spalte \(x)")
+                let rows = typed.rows(x, [violet])
+                if let first = rows.first, let last = rows.last { XCTAssertLessThan(last - first, 10, "Spalte \(x)") }
+            }
+            let empty = try picture(curve(874.32, 8), size)
+            XCTAssertFalse(empty.rows(4, [violet]).isEmpty)
+            let last = try picture(curve(850.92, 1), size)
+            for x in 60..<Int(width - 40) { XCTAssertTrue(last.rows(x, [violet]).isEmpty, "Letzter Tag, Spalte \(x)") }
+            XCTAssertTrue(last.rows(Int(width) - 24, [violet]).contains { $0 > Int(height) - 14 }, "Klammer bis zur Nulllinie")
+        }
+    }
+
+    /// Am letzten Tag steht nirgends „pro Tag“.
+    func testLastDaySaysWhatIsLeft() {
+        let s = store(d(2026, 12, 31))
+        s.setMonthlyIncome(900)
+        let now = s.summary()
+        XCTAssertEqual(AfterLine.titleKey(now, isEmpty: true), "pad.nowLast")
+        XCTAssertEqual(AfterLine.titleKey(s.summary(adding: 23), isEmpty: false), "pad.afterLast")
+        XCTAssertEqual(s.summary(adding: 23).perDay, s.summary(adding: 23).rest)
+        XCTAssertEqual(AfterLine.titleKey(s.summary(adding: 1000), isEmpty: false), "pad.afterMinus")
+        XCTAssertNil(AfterLine.change(now, s.summary(adding: 1000), "EUR"))
+        s.now = { self.d(2026, 12, 30) }
+        XCTAssertEqual(AfterLine.titleKey(s.summary(), isEmpty: true), "pad.now")
+        XCTAssertEqual(AfterLine.titleKey(s.summary(adding: 23), isEmpty: false), "pad.after")
     }
 
     /// „Heute“ steht genau unter dem Punkt, aber nie über den Textrand hinaus; was zu nahe käme, entfällt.
@@ -561,11 +624,12 @@ final class WirkungTests: XCTestCase {
         let cases: [(CGFloat, CGSize)] = [(393, CGSize(width: 56, height: 20)), (375, CGSize(width: 78, height: 20)), (393, CGSize(width: 150, height: 36))]
         for (width, label) in cases {
             for mark in 1...31 {
-                for factor in [Decimal(1) / 2, Decimal(2)] {
+                for factor in [Decimal(0), Decimal(1) / 100, Decimal(1) / 2, Decimal(2), Decimal(50)] {
                     let curve = MonthComparison.Curve(now: (1...mark).map { Decimal($0 * $0) * factor }, before: (1...30).map { Decimal($0 * $0) }, days: 31, mark: mark)
                     let g = CompareGeometry(curve: curve, size: CGSize(width: width, height: 156), label: label)
                     let box = CGRect(x: g.labelCenter.x - label.width / 2, y: g.labelCenter.y - label.height / 2, width: label.width, height: label.height)
                     XCTAssertTrue(CGRect(x: 0, y: -0.01, width: width, height: 156.02).contains(box), "Tag \(mark)")
+                    XCTAssertLessThanOrEqual(box.maxY, g.y(0) - 3.9, "Tag \(mark): auf der Grundlinie")
                     for line in [g.now, g.before] {
                         for (a, b) in zip(line, line.dropFirst()) {
                             for k in 0...10 {
@@ -757,6 +821,49 @@ final class WirkungTests: XCTestCase {
         }
     }
 
+    /// Neu angefangen: Die eigenen Töpfe liegen vor nie benutzten Vorschlägen, und jede Kategorie hinter „Mehr“ nennt ihren Rest (K1).
+    func testPotsAreNeverHiddenWithoutTheirRest() throws {
+        UserDefaults.standard.set("de", forKey: MRLanguage.key)
+        let s = store(d(2026, 12, 24))
+        for category in [Category.clothing, .health, .kids] { s.setPot(category, limit: 60) }
+        XCTAssertEqual(Array(s.padCategories.prefix(3)), [.clothing, .health, .kids])
+        XCTAssertEqual(Set(s.padCategories), Set(Category.spending))
+        XCTAssertEqual(s.padCategories.count, Category.spending.count)
+        // Fünf andere sind häufiger: Der überzogene Topf liegt hinter „Mehr“ und sagt es dort.
+        for category in [Category.groceries, .eating_out, .drugstore, .transport, .fuel] {
+            s.add([Entry(amount: 1, category: category, date: d(2026, 12, 2)), Entry(amount: 1, category: category, date: d(2026, 12, 3))])
+        }
+        s.add(Entry(amount: 89, category: .kids, date: d(2026, 12, 4)))
+        let more = PadTiles.split(s.padCategories, columns: 3).more
+        XCTAssertTrue(more.contains(.kids))
+        XCTAssertEqual(s.potRest(.kids), "zu viel " + Decimal(29).money("EUR"))
+        XCTAssertEqual(s.potRest(.clothing), "noch " + Decimal(60).money("EUR"))
+        XCTAssertNil(s.potRest(.fuel))
+        // Gleich oft benutzt: Die Kategorie mit Topf kommt zuerst.
+        s.setPot(.transport, limit: 50)
+        XCTAssertEqual(s.padCategories.first, .transport)
+    }
+
+    /// Zwei Finger lassen zwei Felder im selben Augenblick los: Es wird einmal gebucht, und die Seite meldet sich einmal (K2).
+    func testTwoTapsAtOnceBookOnlyOnce() async throws {
+        let values = UserDefaults.standard
+        values.set("23,40", forKey: "shotAmount")
+        values.set(true, forKey: "shotTwice")
+        defer { for key in ["shotAmount", "shotTwice"] { values.removeObject(forKey: key) } }
+        let s = store(d(2026, 12, 24))
+        var saved: [Entry] = []
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: EntryPadView(onSaved: { saved.append($0) }).environment(s))
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        for _ in 0..<60 where saved.isEmpty { try await Task.sleep(nanoseconds: 250_000_000) }
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        XCTAssertEqual(saved.map(\.category), [.groceries])
+        XCTAssertEqual(s.entries.map(\.category), [.groceries])
+        XCTAssertEqual(s.entries.first?.amount, dec("23.40"))
+    }
+
     /// Jeder Name passt ohne Trennung in sein Feld, auf dem kleinen iPhone und bei größter Schrift auf mindestens 70 %.
     func testCategoryNamesFitTheirTiles() {
         for code in MRLanguage.codes where !code.isEmpty {
@@ -817,6 +924,57 @@ final class WirkungTests: XCTestCase {
         // Unter der steigenden Linie, wo der Vormonat läge, ist bis zur Nulllinie nichts gezeichnet.
         for x in 250..<350 { XCTAssertTrue(one.rows(x, [grey, 0x20232E]).filter { $0 > 100 }.allSatisfy { $0 > 142 }, "Spalte \(x)") }
     }
+
+    /// Bild 50: 60,60 € am 2. Dezember gegen 44,10 €. Der Betrag steht über dem Punkt, bündig mit ihm.
+    func testEarlyInTheMonthTheDifferenceStandsAboveThePoint() {
+        let before: [Decimal] = [44, 44, 44, 44, 105, 105, 142, 142, 142, 170, 170, 250, 250, 250, 308, 308, 349, 349, 373, 373, 413, 413, 413, 413, 413, 447, 447, 447, 447, 447]
+        let curve = MonthComparison.Curve(now: [38, 61], before: before, days: 31, mark: 2)
+        let g = CompareGeometry(curve: curve, size: CGSize(width: 393, height: 156), label: CGSize(width: 56, height: 20))
+        XCTAssertEqual(g.place, .aboveRight)
+        XCTAssertEqual(g.labelCenter.x - 28, g.nowEnd.x - 7, accuracy: 0.01)
+        XCTAssertLessThan(g.labelCenter.y + 10, g.nowEnd.y - 14)
+    }
+
+    /// Vergleich je Kategorie: zwei dünne Striche in den Farben der Linien, ohne Vormonat nur einer.
+    func testCategoryRowsDrawBothMonths() throws {
+        func row(_ now: Decimal, _ before: Decimal) throws -> Picture {
+            let view = ComparisonRow(row: MonthComparison.Row(category: .groceries, now: now, before: before), top: 100, currency: "EUR", hasBefore: true, isRunning: true)
+            return try picture(view, CGSize(width: 300, height: 70))
+        }
+        let both = try row(100, 50)
+        XCTAssertTrue((3...5).contains(both.rows(250, [violet]).count))
+        XCTAssertTrue((3...5).contains(both.rows(140, [grey]).count))
+        XCTAssertTrue(both.rows(200, [grey]).isEmpty, "Der Vormonat ist halb so lang")
+        XCTAssertLessThan(try XCTUnwrap(both.rows(140, [violet]).last), try XCTUnwrap(both.rows(140, [grey]).first))
+        XCTAssertTrue(try row(100, 0).rows(140, [grey]).isEmpty)
+        XCTAssertTrue(try row(0, 50).rows(140, [violet]).isEmpty)
+    }
+
+    /// Beträge verborgen: Die drei Punkte stehen ab 26 auf der Mitte der Ziffern, die Zeile ist genau so hoch wie mit Betrag.
+    func testHiddenAmountKeepsItsPlace() throws {
+        let values = UserDefaults.standard
+        let old = values.object(forKey: MRPrivacy.hideKey)
+        defer { values.set(old, forKey: MRPrivacy.hideKey) }
+        let size = CGSize(width: 345, height: 100), ink: UInt32 = 0x20232E
+        for amount in [dec("874.32"), dec("1234567.89")] {
+            values.set(false, forKey: MRPrivacy.hideKey)
+            let shown = BigAmount(amount, currency: "EUR")
+            values.set(true, forKey: MRPrivacy.hideKey)
+            let hidden = BigAmount(amount, currency: "EUR")
+            XCTAssertEqual(try height(shown), try height(hidden))
+            let a = try picture(shown, size), b = try picture(hidden, size)
+            let digits = (3..<150).flatMap { a.rows($0, [ink]) }, dots = (0..<345).filter { !b.rows($0, [ink]).isEmpty }
+            XCTAssertEqual(Double(try XCTUnwrap(dots.first)), 2, accuracy: 1)
+            XCTAssertLessThan(try XCTUnwrap(dots.last), 66, "Nur drei Punkte, kein Währungszeichen")
+            let rows = b.rows(8, [ink])
+            let middle = Double(try XCTUnwrap(rows.first) + XCTUnwrap(rows.last)) / 2
+            // Das Komma reicht unter die Ziffern: Gemessen wird an ihrer Oberkante und halben Höhe.
+            let digit = BigNumber(amount.plain, type: .big, symbol: "€", typeSize: .large, width: MRGrid.inner).size
+            XCTAssertEqual(middle, Double(try XCTUnwrap(digits.min())) + Double(MRFace.light.ui(digit).capHeight) / 2, accuracy: 2)
+        }
+    }
+
+    private func height(_ view: some View) throws -> Int { try XCTUnwrap(ImageRenderer(content: view.frame(width: 345)).cgImage).height }
 
     /// Die Einrichtung zeigt schon Gespeichertes von Anfang an und bietet Eingetragenes nicht noch einmal an.
     func testSetupStartsWithWhatIsStored() {
@@ -892,26 +1050,28 @@ final class WirkungTests: XCTestCase {
             if difference == 0 { XCTAssertNil(text) } else { XCTAssertEqual(text, "8 Tage je " + difference.money("EUR") + " weniger", "\(cents)") }
         }
         s.now = { self.d(2026, 12, 31) }
-        XCTAssertEqual(AfterLine.change(s.summary(), s.summary(adding: 5), "EUR"), "Heute " + Decimal(5).money("EUR") + " weniger")
+        XCTAssertEqual(AfterLine.change(s.summary(), s.summary(adding: 5), "EUR"), "heute ist der letzte Tag")
     }
 
-    /// Ins Minus getippt: Der Punkt liegt klar unter der Nulllinie, darüber bleibt der Maßstab überall gleich.
+    /// Ins Minus getippt: Der Punkt liegt klar unter der Nulllinie, der alte Stand darüber.
     func testTypingIntoTheRedIsClearlyBelowZero() {
         for height in [86.0, 152.0] {
             for after in [-0.5, -25.68, -120, -5000] {
-                func y(_ value: Double) -> Double { SpendPreview.y(value, before: 874.32, after: after, height: height) }
-                XCTAssertGreaterThanOrEqual(y(after) - y(0), SpendPreview.minusDepth - 0.001, "\(after)")
-                XCTAssertEqual(y(after), height, accuracy: 0.001)
-                XCTAssertEqual(y(874.32), 0, accuracy: 0.001)
-                XCTAssertEqual(y(774.32) - y(874.32), y(0) - y(100), accuracy: 0.001)
+                let l = SpendPreview.levels(before: 874.32, after: after, height: height)
+                XCTAssertGreaterThanOrEqual(l.new - l.zero, SpendPreview.minusDepth - 0.001, "\(after)")
+                XCTAssertEqual(l.new, height, accuracy: 0.001)
+                XCTAssertEqual(l.old, 0, accuracy: 0.001)
             }
         }
         // Kleines iPhone: Die Kurve ist niedriger, unter null bleibt Platz für die Beschriftung.
-        XCTAssertGreaterThanOrEqual(SpendPreview.y(-0.5, before: 874.32, after: -0.5, height: 46) - SpendPreview.y(0, before: 874.32, after: -0.5, height: 46), 20)
+        let small = SpendPreview.levels(before: 874.32, after: -0.5, height: 46)
+        XCTAssertGreaterThanOrEqual(small.new - small.zero, 20)
         // Großes Minus: wahrer Maßstab auf beiden Seiten.
-        XCTAssertEqual(SpendPreview.y(0, before: 100, after: -100, height: 152), 76, accuracy: 0.001)
+        XCTAssertEqual(SpendPreview.levels(before: 100, after: -100, height: 152).zero, 76, accuracy: 0.001)
         // Schon vorher im Minus.
-        XCTAssertLessThan(SpendPreview.y(-50, before: -50, after: -80, height: 152), SpendPreview.y(-80, before: -50, after: -80, height: 152))
+        let deeper = SpendPreview.levels(before: -50, after: -80, height: 152)
+        XCTAssertLessThan(deeper.old, deeper.new)
+        XCTAssertGreaterThan(deeper.old, deeper.zero)
     }
 
     // MARK: Töpfe
@@ -935,14 +1095,35 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(pot(60, 20).rest("EUR"), "noch " + Decimal(40).money("EUR"))
     }
 
-    /// Kein Balken füllt sich von rechts: Überzogen ist er leer, ein roter Strich steht am Anfang.
+    /// Jeder Balken füllt sich von links mit der Zahl, die rechts darüber steht: violett, was noch da ist, rot, was zu viel ist. Auch ein
+    /// kleiner Überzug ist deutlich zu sehen.
     func testOverspentBarIsDrawn() throws {
-        let p = try picture(PotBar(filled: 0, isOver: true), CGSize(width: 300, height: 24))
-        XCTAssertGreaterThanOrEqual(p.rows(1, [red]).count, 14)
-        for x in 5..<300 { XCTAssertTrue(p.rows(x, [red, violet]).isEmpty, "Spalte \(x)") }
-        let half = try picture(PotBar(filled: 0.5, isOver: false), CGSize(width: 300, height: 24))
+        let cases: [(Double, Int)] = [(0.5, 150), (0.01, 24), (1, 300)]
+        for (over, end) in cases {
+            let p = try picture(PotBar(filled: 0, over: over), CGSize(width: 300, height: 24))
+            for x in 6..<(end - 6) { XCTAssertTrue((9...11).contains(p.rows(x, [red]).count), "\(over), Spalte \(x)") }
+            for x in (end + 2)..<max(end + 2, 300) { XCTAssertTrue(p.rows(x, [red]).isEmpty, "\(over), Spalte \(x)") }
+            for x in 0..<300 { XCTAssertTrue(p.rows(x, [violet]).isEmpty, "\(over), Spalte \(x)") }
+        }
+        XCTAssertEqual(pot(60, 89).overShare, 29.0 / 60, accuracy: 0.001)
+        XCTAssertEqual(pot(60, 200).overShare, 1)
+        XCTAssertEqual(pot(0, 5).overShare, 1)
+        XCTAssertEqual(pot(60, 60).overShare, 0)
+        let half = try picture(PotBar(filled: 0.5, over: 0), CGSize(width: 300, height: 24))
         for x in 6..<144 { XCTAssertTrue((9...11).contains(half.rows(x, [violet]).count), "Spalte \(x)") }
         for x in 156..<300 { XCTAssertTrue(half.rows(x, [red, violet]).isEmpty, "Spalte \(x)") }
+    }
+
+    /// Überzogene Töpfe stehen oben, sonst bleibt die Reihenfolge, wie sie angelegt ist.
+    func testOverspentPotsComeFirst() {
+        let s = store(d(2026, 12, 14))
+        for category in [Category.groceries, .eating_out, .household, .leisure] { s.setPot(category, limit: 50) }
+        XCTAssertEqual(s.potsOverFirst.map(\.category), [.groceries, .eating_out, .household, .leisure])
+        s.add([Entry(amount: 60, category: .household, date: d(2026, 12, 3)), Entry(amount: 50, category: .eating_out, date: d(2026, 12, 3))])
+        XCTAssertEqual(s.potsOverFirst.map(\.category), [.household, .groceries, .eating_out, .leisure], "Genau aufgebraucht ist nicht überzogen")
+        s.add(Entry(amount: 70, category: .leisure, date: d(2026, 12, 4)))
+        XCTAssertEqual(s.potsOverFirst.map(\.category), [.household, .leisure, .groceries, .eating_out])
+        XCTAssertEqual(s.pots.map(\.category), [.groceries, .eating_out, .household, .leisure])
     }
 
     private func pot(_ limit: Decimal, _ spent: Decimal, left: Int = 16, of days: Int = 31) -> PotLevel {

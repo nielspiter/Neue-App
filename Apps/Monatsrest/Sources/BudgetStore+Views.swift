@@ -144,6 +144,15 @@ extension BudgetStore {
         data.pots.first { $0.category == category }
     }
 
+    /// „noch 38,65 €“ oder „zu viel 29,00 €“ im Topf dieser Kategorie; `nil` ohne Topf.
+    func potRest(_ category: Category) -> String? { pot(for: category).map { level($0).rest(currency) } }
+
+    /// Reihenfolge auf „Töpfe“: überzogene zuerst, sonst wie angelegt.
+    var potsOverFirst: [Pot] {
+        let over = data.pots.filter { remaining($0) < 0 }
+        return over + data.pots.filter { remaining($0) >= 0 }
+    }
+
     /// Stand eines Topfs heute.
     func level(_ pot: Pot) -> PotLevel {
         let m = currentMonth

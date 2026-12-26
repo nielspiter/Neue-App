@@ -158,11 +158,16 @@ struct StatementReviewView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     MRCloseHead(title: T("statement.title"), label: T("common.cancel")) { dismiss() }
-                    Text(summary.mrTied).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 4)
+                    Text(large ? shortSummary : summary.mrTied).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 4)
+                        .accessibilityLabel(summary)
                     if draft.hasNoNames {
                         Text(T("statement.noNames")).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.top, 8)
                     }
                     section(T(draft.doubtfulCount == 0 ? "statement.answered" : "statement.check"), draft.asked)
+                    // Größte Schrift: Der Hinweis rollt mit den Fragen, sonst nähme er ihnen den Platz.
+                    if large && draft.open > 0 {
+                        Text(T("statement.open", String(draft.open)).mrTied).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.vertical, 8)
+                    }
                     section(T("statement.new"), draft.fresh)
                     section(T("statement.known"), draft.known)
                 }
@@ -198,6 +203,11 @@ struct StatementReviewView: View {
             : T("statement.foundCheck", draft.newCount, draft.doubtfulCount, draft.knownCount)
     }
 
+    /// Größte Schrift: Der Rest steht im Hinweis unter den Fragen und in den Abschnitten.
+    private var shortSummary: String {
+        draft.doubtfulCount == 0 ? summary.mrTied : T("statement.foundShort", draft.newCount, draft.doubtfulCount)
+    }
+
     // MARK: Fuß
 
     private var foot: some View {
@@ -205,7 +215,7 @@ struct StatementReviewView: View {
         let nothing = count == 0 && draft.dayMoves.isEmpty && draft.paid.isEmpty
         let title = nothing ? T("statement.none") : count == 0 ? T("common.save") : T("statement.book", count)
         return MRFoot {
-            if draft.open > 0 { MRCenteredNote(text: T("statement.open", String(draft.open))).padding(.bottom, 10) }
+            if draft.open > 0 && !large { MRCenteredNote(text: T("statement.open", String(draft.open))).padding(.bottom, 10) }
             Button { onBook(draft) } label: { Text(title) }
                 .buttonStyle(MRButtonStyle())
                 .disabled(nothing)
@@ -228,7 +238,7 @@ struct StatementReviewView: View {
             check(s)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(s.title).mr(.text).foregroundStyle(quiet(s) ? MR.sub : MR.ink).lineLimit(large ? 3 : 2).mrWrap()
+                    Text(s.title).mr(.text).foregroundStyle(quiet(s) ? MR.sub : MR.ink).lineLimit(large ? 5 : 3).mrWrap()
                     if !large {
                         Spacer(minLength: 0)
                         amount(s)

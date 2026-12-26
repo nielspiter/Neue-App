@@ -153,13 +153,19 @@ struct Bezahlseite: View {
         }
     }
 
-    /// Größte Schrift: Preise zuerst, der Abbuchungssatz gleich darunter; fest bleibt nur der Knopf.
+    /// Größte Schrift: was man kauft in zwei kurzen Zeilen, dann die Preise, der Abbuchungssatz gleich darunter; fest bleibt nur der Knopf.
     private func largeContent(_ list: [Tarif], _ choice: Tarif?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("paywall.b.pots")).mr(.link).mrWrap()
+                Text(T("paywall.b.receipts.short", AppRecipe.premiumReceiptsPerMonth)).mr(.link).mrWrap()
+            }
+            .foregroundStyle(MR.ink)
+            .padding(.top, 8)
             tariffs(list, choice: choice).padding(.top, 16)
             if let choice { small(choice.terms()).padding(.top, 16) }
             reminder(choice).padding(.top, 12)
-            comparison.padding(.top, 16)
+            small(T("pay.freeLimits", AppRecipe.freePots, AppRecipe.freeReceiptsPerMonth)).padding(.top, 24)
             free
             links
         }
@@ -187,8 +193,7 @@ struct Bezahlseite: View {
     private var comparison: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(core.paywall.benefits) { benefit in
-                let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-                layout {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(benefit.text).mr(.text).foregroundStyle(MR.ink).mrWrap().frame(maxWidth: .infinity, alignment: .leading)
                     if let free = benefit.freeValue { Text(T("pay.freeValue", free)).mr(.note).foregroundStyle(MR.sub).lineLimit(1).fixedSize() }
                 }
@@ -244,13 +249,19 @@ struct Bezahlseite: View {
     private func footer(_ tarif: Tarif?) -> some View {
         MRFoot {
             Button { Task { await buy(tarif) } } label: {
-                if isBuying { ProgressView().tint(MR.onBtn) } else { Text(tarif?.button ?? T("pay.cta.start")) }
+                if isBuying { ProgressView().tint(MR.onBtn) } else { Text(buttonTitle(tarif)) }
             }
             .buttonStyle(MRButtonStyle())
             .disabled(tarif == nil || isBuying)
             .accessibilityIdentifier("buy")
             if let tarif, !large { MRCenteredNote(text: tarif.terms()).padding(.top, 8) }
         }
+    }
+
+    /// Größte Schrift: „7 Tage gratis“ passt in eine Zeile.
+    private func buttonTitle(_ tarif: Tarif?) -> String {
+        guard let tarif else { return T("pay.cta.start") }
+        return large && tarif.trialDays > 0 ? T("pay.trial", tarif.trialDays) : tarif.button
     }
 
     // MARK: Kauf

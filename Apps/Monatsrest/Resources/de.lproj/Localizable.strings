@@ -28,8 +28,12 @@
 "pad.after" = "Danach pro Tag";
 "pad.daysLess" = "%ld Tage je %@ weniger";
 "pad.daysMore" = "%ld Tage je %@ mehr";
-"pad.todayLess" = "Heute %@ weniger";
-"pad.todayMore" = "Heute %@ mehr";
+"pad.nowLast" = "Übrig";
+"pad.afterLast" = "Danach übrig";
+"pad.lastDay" = "heute ist der letzte Tag";
+"statement.foundShort" = "%ld neu, %ld zu prüfen";
+"paywall.b.receipts.short" = "%ld Bon-Fotos im Monat";
+"pay.freeLimits" = "Gratis sind %ld Töpfe und %ld Bon-Fotos im Monat.";
 "pad.left" = "noch %@";
 "pad.delete" = "Löschen";
 "scan.title" = "Kassenbon fotografieren";

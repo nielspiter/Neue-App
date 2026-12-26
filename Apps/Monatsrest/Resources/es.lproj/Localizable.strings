@@ -28,8 +28,12 @@
 "pad.after" = "Después al día";
 "pad.daysLess" = "%ld días con %@ menos";
 "pad.daysMore" = "%ld días con %@ más";
-"pad.todayLess" = "Hoy %@ menos";
-"pad.todayMore" = "Hoy %@ más";
+"pad.nowLast" = "Queda";
+"pad.afterLast" = "Queda después";
+"pad.lastDay" = "hoy es el último día";
+"statement.foundShort" = "%ld nuevos, %ld por revisar";
+"paywall.b.receipts.short" = "%ld fotos de tiques al mes";
+"pay.freeLimits" = "Gratis: %ld sobres y %ld fotos de tiques al mes.";
 "pad.left" = "quedan %@";
 "pad.delete" = "Borrar";
 "scan.title" = "Fotografía tu tique";

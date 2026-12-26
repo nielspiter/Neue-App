@@ -122,13 +122,28 @@ final class BudgetStore {
         MonthSummary.spendingByCategory(month: month ?? currentMonth, entries: data.entries)[category] ?? 0
     }
 
-    /// Zuletzt genutzte Kategorien (für die schnelle Eingabe, häufigste zuerst).
-    var recentCategories: [Category] {
+    /// Zuletzt genutzte Kategorien, häufigste zuerst. Bei Gleichstand die mit Topf, dann fest nach Namen, damit die Knöpfe nicht springen.
+    private var usedCategories: [Category] {
         var counts: [Category: Int] = [:]
         for e in data.entries.suffix(60) where !e.isIncome && e.fixedID == nil { counts[e.category, default: 0] += 1 }
-        // Bei Gleichstand fest nach Namen, damit die Knöpfe nicht springen.
-        let top = counts.sorted { ($0.value, $1.key.rawValue) > ($1.value, $0.key.rawValue) }.map(\.key)
-        return Array((top + [.groceries, .eating_out, .drugstore, .transport, .household, .leisure]).uniqued().prefix(8))
+        let pots = Set(data.pots.map(\.category))
+        return counts.sorted { a, b in
+            if a.value != b.value { return a.value > b.value }
+            if pots.contains(a.key) != pots.contains(b.key) { return pots.contains(a.key) }
+            return a.key.rawValue < b.key.rawValue
+        }
+        .map(\.key)
+    }
+
+    /// Häufige Kategorien für den Anfang.
+    private static let commonCategories: [Category] = [.groceries, .eating_out, .drugstore, .transport, .household, .leisure]
+
+    /// Vorschläge für den nächsten Topf: genutzte zuerst, dann häufige.
+    var recentCategories: [Category] { Array((usedCategories + Self.commonCategories).uniqued().prefix(8)) }
+
+    /// Reihenfolge beim Tippen: genutzte, dann alle mit Topf, erst danach nie benutzte Vorschläge und der Rest.
+    var padCategories: [Category] {
+        (Array(usedCategories.prefix(8)) + data.pots.map(\.category) + Self.commonCategories + Category.spending).uniqued()
     }
 
     // MARK: Ändern

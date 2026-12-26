@@ -28,8 +28,12 @@
 "pad.after" = "Potem dziennie";
 "pad.daysLess" = "%ld dni po %@ mniej";
 "pad.daysMore" = "%ld dni po %@ więcej";
-"pad.todayLess" = "Dziś %@ mniej";
-"pad.todayMore" = "Dziś %@ więcej";
+"pad.nowLast" = "Zostało";
+"pad.afterLast" = "Potem zostanie";
+"pad.lastDay" = "dziś jest ostatni dzień";
+"statement.foundShort" = "Nowe: %ld, do sprawdzenia: %ld";
+"paywall.b.receipts.short" = "%ld zdjęć paragonów miesięcznie";
+"pay.freeLimits" = "Za darmo: %ld koperty i %ld zdjęć paragonów miesięcznie.";
 "pad.left" = "zostało %@";
 "pad.delete" = "Usuń";
 "scan.title" = "Zrób zdjęcie paragonu";

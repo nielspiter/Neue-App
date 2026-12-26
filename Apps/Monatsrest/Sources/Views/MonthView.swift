@@ -141,13 +141,18 @@ struct MonthView: View {
     private func perDay(_ s: MonthSummary) -> some View {
         let words = MRType.text.font(typeSize)
         let line: Text
+        let spoken: String
         if s.daysLeft == 1 {
-            line = Text(T("month.lastDay")).font(words).foregroundStyle(MR.ink)
+            spoken = T("month.lastDay")
+            line = Text(spoken).font(words).foregroundStyle(MR.ink)
         } else {
-            let amount = Text(s.perDay.shown(store.currency)).font(MRType.perDay.font(typeSize)).tracking(-0.25).foregroundStyle(MR.ac)
-            line = amount + Text(verbatim: " " + T("month.perDayDays", s.daysLeft)).font(words).foregroundStyle(MR.ink)
+            let shown = s.perDay.shown(store.currency), rest = " " + T("month.perDayDays", s.daysLeft)
+            let amount = MRPrivacy.hidden ? MRInline.mask(words: .text, amount: .perDay, typeSize)
+                : Text(shown).font(MRType.perDay.font(typeSize)).tracking(-0.25)
+            spoken = shown + rest
+            line = amount.foregroundStyle(MR.ac) + Text(verbatim: rest).font(words).foregroundStyle(MR.ink)
         }
-        return line.lineSpacing(large ? 5 : 0).mrWrap().mrSentenceLine()
+        return line.lineSpacing(large ? 5 : 0).mrWrap().accessibilityLabel(spoken).mrSentenceLine()
     }
 
     /// Unter dem Stand eines gewählten Tages: was an ihm war. Bei einem kommenden, was noch abgebucht wird, sonst womit gerechnet ist.

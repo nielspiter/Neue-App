@@ -28,8 +28,12 @@
 "pad.after" = "Depois por dia";
 "pad.daysLess" = "%ld dias com %@ a menos";
 "pad.daysMore" = "%ld dias com %@ a mais";
-"pad.todayLess" = "Hoje %@ a menos";
-"pad.todayMore" = "Hoje %@ a mais";
+"pad.nowLast" = "Resta";
+"pad.afterLast" = "Resta depois";
+"pad.lastDay" = "hoje é o último dia";
+"statement.foundShort" = "%ld novos, %ld por verificar";
+"paywall.b.receipts.short" = "%ld fotos de talões por mês";
+"pay.freeLimits" = "Grátis: %ld envelopes e %ld fotos de talões por mês.";
 "pad.left" = "restam %@";
 "pad.delete" = "Apagar";
 "scan.title" = "Fotografe o talão";
