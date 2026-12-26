@@ -192,9 +192,9 @@ enum ScreenshotSupport {
         return all.first { $0.productName == name }
     }
 
-    /// Beispielbild aus `Resources/DemoPhotos` (Herkunft in LIZENZEN.md).
+    /// Freigestelltes Beispielbild aus `Resources/DemoPhotos` (Herkunft in LIZENZEN.md).
     static func photoData(_ name: String) -> Data? {
-        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
+        guard let url = Bundle.main.url(forResource: name, withExtension: "png") else { return nil }
         return try? Data(contentsOf: url)
     }
 }
@@ -235,14 +235,15 @@ enum DemoData {
         Rules.results(for: reading(key), overrides: [:], profile: profile)
     }
 
-    /// Foto der Beispiel-Zutatenliste in der App-Sprache und wo darauf „Gelatine“ steht (Anteile der Bildgröße, an den
-    /// Bildpunkten gemessen von `tools/make_demo_photos.py`).
-    static func labelPhoto(_ language: String = AppLanguageChoice.current) -> (image: UIImage, mark: CGRect)? {
+    /// Foto der Beispiel-Zutatenliste in der App-Sprache und wo darauf „Gelatine“ steht (Anteile der Bildgröße, dazu die
+    /// Neigung der Zeile in Grad, an den Bildpunkten gemessen von `tools/make_demo_photos.py`).
+    static func labelPhoto(_ language: String = AppLanguageChoice.current) -> (image: UIImage, mark: CGRect, angle: Double)? {
         let marks: [String: [Double]] = table("DemoMarks")
-        guard let mark = marks[language], mark.count == 4,
+        guard let mark = marks[language], mark.count == 5,
               let url = Bundle.main.url(forResource: "etikett-\(language)", withExtension: "jpg"),
               let data = try? Data(contentsOf: url), let image = UIImage(data: data) else { return nil }
-        return (image, CGRect(x: mark[0], y: mark[1], width: mark[2], height: mark[3]))
+        let place = CGRect(x: mark[0], y: mark[1], width: mark[2], height: mark[3])
+        return (image: image, mark: place, angle: mark[4])
     }
 
     private static func table<Content: Decodable>(_ name: String) -> [String: Content] {

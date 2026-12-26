@@ -65,6 +65,7 @@ struct IntroView: View {
                             .insetBy(dx: -height * 0.18, dy: -height * 0.16)
                         MarkerBand(verdict: main.worst)
                             .frame(width: word.width, height: word.height)
+                            .rotationEffect(.degrees(photo.angle))
                             .offset(x: word.minX, y: word.minY)
                             .compositingGroup()
                             .blendMode(.multiply)

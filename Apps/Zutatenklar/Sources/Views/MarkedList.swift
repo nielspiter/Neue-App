@@ -102,7 +102,35 @@ struct MarkedText<Detail: View>: View {
     /// In kleiner Schrift endet der Strich vor dem Zusatz: Rund um ein weißes Feld bliebe dort nur ein haarfeiner Farbrand.
     private var hasGap: Bool { size > 20 }
 
+    /// „strittig“ steht überall gelb angestrichen da, auch hinter einer Zutat ohne Strich (Aroma). Ist die Zutat rot, beginnt
+    /// für das Wort ein eigener Strich. Ein weißes Feld hat nur, was noch fehlt („woher?“).
+    private func disputedPiece(_ word: MarkedWord, _ field: String) -> some View {
+        let joins = word.marked && word.verdict == .unclear
+        let run = joins ? word.run : word.run + 500
+        return tappable(word, hidden: true) {
+            HStack(spacing: 0) {
+                Text(field)
+                    .font(.system(size: em * 0.82, weight: .medium))
+                    .foregroundStyle(ZKStyle.onMark)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .anchorPreference(key: StrokeAnchorKey.self, value: .bounds) {
+                        [StrokeAnchor(run: run, verdict: .unclear, bounds: $0)]
+                    }
+                if !word.tail.isEmpty { Text(word.tail).padding(.leading, em * 0.13) }
+            }
+        }
+    }
+
+    @ViewBuilder
     private func fieldPiece(_ word: MarkedWord, _ field: String) -> some View {
+        if field == T("mark.disputed") {
+            disputedPiece(word, field)
+        } else {
+            gapPiece(word, field)
+        }
+    }
+
+    private func gapPiece(_ word: MarkedWord, _ field: String) -> some View {
         let plain = word.marked && !hasGap
         return tappable(word, hidden: true) {
             HStack(spacing: 0) {
@@ -435,7 +463,12 @@ struct MarkerHero: View {
                     .foregroundStyle(ZKStyle.onMark)
                     .modifier(HeroStroke(verdict: verdict, font: font, progress: progress, animation: animation(number)))
             }
-            if let field {
+            if let field, field == T("mark.disputed") {
+                // „strittig“ überall gelb, wie in der Liste.
+                Text(field)
+                    .foregroundStyle(ZKStyle.onMark)
+                    .modifier(HeroStroke(verdict: .unclear, font: font, progress: progress, animation: animation(lines.count)))
+            } else if let field {
                 Text(field)
                     .foregroundStyle(ZKStyle.ink)
                     .padding(.horizontal, font * 0.12)

@@ -10,6 +10,7 @@ enum ZKStyle {
     static let onInk = dyn(0xFFFFFF, 0x111318)        // Schrift auf dem Hauptknopf
     static let page = dyn(0xFFFFFF, 0x0B0B0F)         // Seiten, Lücke im Strich
     static let soft = dyn(0xF3F4F7, 0x1A1B21)         // runde Kopfknöpfe, Erklärung, Suchfeld
+    static let tile = dyn(0xFFFFFF, 0x2A2C34)         // Grund hinter freigestellten Produktbildern
     static let paper = dyn(0xF3F4F7, 0x0B0B0F)        // Grund der Blätter mit Formular
     static let card = dyn(0xFFFFFF, 0x1A1B21)         // Bildkarte zum Teilen
     static let line = dyn(0xE9EBEF, 0x25272E)         // feine Linien

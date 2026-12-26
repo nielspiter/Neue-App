@@ -187,7 +187,7 @@ struct ProductThumb: View {
     var body: some View {
         Group {
             if let data, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
+                Image(uiImage: image).resizable().scaledToFill().background(ZKStyle.tile)
             } else {
                 ZStack {
                     ZKStyle.soft

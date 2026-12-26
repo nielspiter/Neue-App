@@ -160,7 +160,7 @@ struct CheckResultContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ResultVerdict(check: check, reading: reading, results: results, products: products, status: status, profile: profile,
-                              showsTapHint: !tapSeen && !big, onConfirm: confirmComplete, onAnswer: { editing = $0 })
+                              showsTapHint: !tapSeen && !big, onConfirm: confirmComplete)
                 // Größte Schrift: Die Knöpfe laufen mit, statt den halben Bildschirm zu verdecken.
                 if big {
                     bar.padding(.top, 20)
@@ -177,6 +177,9 @@ struct CheckResultContent: View {
                     }
                 }
                 .padding(.top, 16)
+                if check.waitsForAnswer {
+                    AskedNote(check: check, results: results, onAnswer: { editing = $0 }).padding(.top, 20)
+                }
                 remarks(reading: reading, results: results, products: products, status: status).padding(.top, 20)
                 footer(reading: reading).padding(.top, 24)
                 if isDemo { DemoPill().padding(.top, 16) }
@@ -497,8 +500,6 @@ struct ResultVerdict: View {
     let profile: DietProfile
     let showsTapHint: Bool
     let onConfirm: () -> Void
-    /// Antwort des Herstellers zu dieser Zutat eintragen.
-    let onAnswer: (IngredientResult) -> Void
 
     var body: some View {
         let headline = ResultWording.headline(results: results, status: status)
@@ -517,29 +518,33 @@ struct ResultVerdict: View {
             ForEach(extraNotes(status), id: \.self) { note in
                 Text(note).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).padding(.top, 8)
             }
-            if check.waitsForAnswer {
-                asked
-            } else if showsTapHint, results.contains(where: { $0.worst != .fits }) {
+            if showsTapHint, !check.waitsForAnswer, results.contains(where: { $0.worst != .fits }) {
                 Text(T("result.tap")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).padding(.top, 8)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    @ViewBuilder private var asked: some View {
-        if let date = check.askedMakerAt {
-            Text(HomeWording.asked(date)).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).padding(.top, 8)
+    /// Produkt und Profil in einer Zeile: Wird es eng, entfällt zuerst die Marke, dann wird die Schrift kleiner; erst zuletzt bricht
+    /// die Zeile um.
+    private var product: some View {
+        ViewThatFits(in: .horizontal) {
+            productLine(check.displayName, size: 17).lineLimit(1).fixedSize()
+            productLine(check.shortName, size: 17).lineLimit(1).fixedSize()
+            productLine(check.shortName, size: 15).lineLimit(1).fixedSize()
+            productLine(check.shortName, size: 17)
         }
-        if let item = HomeSpot.bigItem(results, only: .unclear) {
-            Button(T("shelf.waiting.enter")) { onAnswer(item) }
-                .buttonStyle(ZKBlockButtonStyle(kind: .soft, wide: false, height: 44))
-                .padding(.top, 12)
-        }
+        .foregroundStyle(ZKStyle.ink)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(check.displayName + ", " + checkedFor)
     }
 
-    private var product: some View {
-        (Text(check.displayName).fontWeight(.semibold) + Text(", " + T("result.for", profile.diets.map(\.title).joined(separator: ", "))))
-            .font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
+    private var checkedFor: String { T("result.for", profile.diets.map(\.title).joined(separator: ", ")) }
+
+    private func productLine(_ name: String, size: CGFloat) -> Text {
+        let title = Text(name).font(ZKStyle.text(size, weight: .semibold))
+        let rest = Text(", " + checkedFor).font(ZKStyle.text(size))
+        return title + rest
     }
 
     @ViewBuilder private var incomplete: some View {
@@ -579,6 +584,26 @@ struct ResultVerdict: View {
         return products.flatMap(\.notes).filter { note in
             if note == shown || (status == .incomplete && note == T("note.partial")) { return false }
             return seen.insert(note).inserted
+        }
+    }
+}
+
+/// Unter der Liste: wann der Hersteller gefragt wurde, und der Knopf für seine Antwort.
+struct AskedNote: View {
+    let check: Check
+    let results: [IngredientResult]
+    let onAnswer: (IngredientResult) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let date = check.askedMakerAt {
+                Text(HomeWording.asked(date)).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let item = HomeSpot.bigItem(results, only: .unclear) {
+                Button(T("shelf.waiting.enter")) { onAnswer(item) }
+                    .buttonStyle(ZKBlockButtonStyle(kind: .soft, wide: false, height: 44))
+            }
         }
     }
 }

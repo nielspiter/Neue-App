@@ -109,7 +109,8 @@ struct IngredientResult: Identifiable, Equatable {
     /// Nach dem Profil nichts Fragliches, aber die Auslegungen gehen auseinander (z. B. Aroma).
     var isHint: Bool { worst == .fits && disputed && !overridden }
 
-    /// Wort in der Lücke des Strichs: eigene Angabe, „strittig“ oder „woher?“. Bei `isHint` steht „strittig“ ohne Strich da.
+    /// Wort in der Lücke des Strichs: eigene Angabe, „strittig“ oder „woher?“. Bei `isHint` ist nur das Wort „strittig“ angestrichen,
+    /// die Zutat selbst nicht.
     var field: String? {
         if let ownSource, ownSource != .unknown { return ownSource.title }
         guard worst != .fits else { return isHint ? T("mark.disputed") : nil }
