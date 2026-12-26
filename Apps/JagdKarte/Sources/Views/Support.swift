@@ -267,9 +267,10 @@ struct MapCredit: View {
     }
 }
 
-/// Zeichen einer Einrichtung auf der Karte. Jeder Sitz trägt seine Geruchsfahne in der Farbe seines Urteils; der empfohlene dazu Namen, Hochsitz,
-/// Haken und schwarzen Ring. Die übrigen sagen in der Übersicht nur mit ihrem Zeichen, ob sie passen; Name und Grund stehen nach dem Antippen oder
-/// Hineinzoomen da (`isNamed`). Andere Einrichtungen (Kirrung, Suhle …) sind eine kleine helle Scheibe mit ihrem Zeichen, erst auf Wunsch.
+/// Zeichen einer Einrichtung auf der Karte. Jeder Sitz trägt seine Geruchsfahne in der Farbe seines Urteils und seinen Namen; der empfohlene
+/// dazu Hochsitz, Haken und schwarzen Ring. Unter jedem anderen Sitz steht eine Zeile, warum er jetzt passt oder nicht; passt er nicht, sind Zeichen
+/// und Schrift kleiner und blasser. Andere Einrichtungen (Kirrung, Suhle …) sind eine kleine helle Scheibe mit ihrem Zeichen, erst auf Wunsch; ihr
+/// Name kommt beim Hineinzoomen (`isNamed`).
 /// Die Tippfläche ist größer als das Zeichen (Handschuhe).
 struct FacilityPin: View {
     let facility: Facility
@@ -305,8 +306,8 @@ struct FacilityPin: View {
     /// Knappe und unpassende Sitze treten zurück, aber nur neben einer Empfehlung. Passt keiner, bleiben alle gleich.
     static func isQuiet(_ fit: WindFit, isChosen: Bool, hasChoice: Bool) -> Bool { hasChoice && !isChosen && (fit == .borderline || fit == .bad) }
 
-    /// Wer beschriftet ist: In der Übersicht nur der empfohlene Sitz. Nah herangezoomt alle, ebenso, solange es keine Empfehlung gibt.
-    static func isNamed(isChosen: Bool, hasChoice: Bool, near: Bool) -> Bool { isChosen || near || !hasChoice }
+    /// Wer beschriftet ist: Sitze immer, Kirrung, Suhle und Co. erst nah herangezoomt, sonst wird es um die Sitze eng.
+    static func isNamed(isSeat: Bool, near: Bool) -> Bool { isSeat || near }
 
     /// Eine Zeile der Beschriftung.
     struct Line: Equatable {
@@ -673,6 +674,32 @@ enum NameLayout {
             }
             return from <= to
         }
+    }
+}
+
+/// Schmaler weicher Auslauf links und rechts auf der laufenden Karte: Dort schneidet Apple Orts- und Flussnamen ab, abschalten lassen sie sich nicht.
+/// So schmal, dass er nicht wie ein Rahmen aussieht. Nach unten läuft er vor Apples Angabe aus.
+struct EdgeFade: View {
+    static let width: CGFloat = 14
+
+    var body: some View {
+        HStack(spacing: 0) {
+            side(from: .leading, to: .trailing)
+            Spacer(minLength: 0)
+            side(from: .trailing, to: .leading)
+        }
+        .mask {
+            VStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 72)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func side(from start: UnitPoint, to end: UnitPoint) -> some View {
+        LinearGradient(colors: [AppRecipe.page, AppRecipe.page.opacity(0)], startPoint: start, endPoint: end).frame(width: Self.width)
     }
 }
 

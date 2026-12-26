@@ -313,6 +313,10 @@ struct MapScreen: View {
             .onGeometryChange(for: CGSize.self) { $0.size } action: { mapSize = $0 }
             .mapLook(look)
             .overlay {
+                // Namen, die Apple am Bildrand abschneidet, laufen aus. Unten bleibt Apples Angabe frei.
+                if kind == .standard, !isAiming { EdgeFade().padding(.bottom, mapBottom + (big ? 74 : 40)) }
+            }
+            .overlay {
                 if isAiming { Crosshair().allowsHitTesting(false) }
             }
             .onTapGesture(coordinateSpace: .named(Self.space)) { point in
@@ -459,8 +463,8 @@ struct MapScreen: View {
         return ScentPlumeView.capped(CGVector(dx: to.x - from.x, dy: to.y - from.y))
     }
 
-    /// Fahnen und Beschriftungen dort, wo sie nichts verdecken und nicht auf der Grenze stehen. In der Übersicht ist nur
-    /// der empfohlene Sitz beschriftet. Hat ein Name keinen Platz, bleibt das Zeichen antippbar.
+    /// Fahnen und Beschriftungen dort, wo sie nichts verdecken und nicht auf der Grenze stehen. Sitze sind immer
+    /// beschriftet, Kirrung, Suhle und Co. erst nah herangezoomt. Hat ein Name keinen Platz, bleibt das Zeichen antippbar.
     private func marks(_ proxy: MapProxy, chosen: UUID?, day: WindTimeline) -> Marks {
         guard !drawing, mapSize.width > 0, span < 0.2 else { return Marks() }
         let facilities = shownFacilities
@@ -472,7 +476,7 @@ struct MapScreen: View {
             let isSeat = f.kind.isSeat, isChosen = f.id == chosen
             let outlook = day.outlook(good: f.goodWinds)
             let isQuiet = isSeat && FacilityPin.isQuiet(outlook.fit, isChosen: isChosen, hasChoice: chosen != nil)
-            let isNamed = FacilityPin.isNamed(isChosen: isChosen, hasChoice: chosen != nil, near: near)
+            let isNamed = FacilityPin.isNamed(isSeat: isSeat, near: near)
             let lines = isNamed ? FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, large: big) : []
             short[f.id] = FacilityPin.shortSize(lines, large: big)
             if isSeat { reaches[f.id] = plumeReach(f, from: p, proxy) }

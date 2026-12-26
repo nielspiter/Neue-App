@@ -1167,7 +1167,7 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertTrue(SeatText.atPresent(.borderline, slot: slots[1]).hasPrefix(SeatText.hour(four)))
     }
 
-    /// Nah herangezoomt trägt jeder Sitz Namen und Zeile, Kirrung und Suhle ihren Namen; beim gewählten Sitz steht der Rest im Blatt.
+    /// Jeder Sitz trägt Namen und Zeile, Kirrung und Suhle nah herangezoomt ihren Namen; beim gewählten Sitz steht der Rest im Blatt.
     @MainActor
     func testEveryPlaceIsNamed() {
         let place = Coord(lat: 50.5, lon: 9.2)
@@ -1185,16 +1185,16 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertTrue(NameLayout.spots([bare], short: [bare.id: .zero], in: CGRect(x: 0, y: 0, width: 390, height: 800)).isEmpty)
     }
 
-    /// In der Übersicht ist nur die Empfehlung beschriftet. Ohne Empfehlung und nah herangezoomt sind es alle.
+    /// Sitze sind immer beschriftet, Kirrung, Suhle und Co. erst nah herangezoomt.
     @MainActor
-    func testOnlyTheChoiceIsNamedInTheOverview() {
-        XCTAssertTrue(FacilityPin.isNamed(isChosen: true, hasChoice: true, near: false))
-        XCTAssertFalse(FacilityPin.isNamed(isChosen: false, hasChoice: true, near: false))
-        XCTAssertTrue(FacilityPin.isNamed(isChosen: false, hasChoice: true, near: true))
-        XCTAssertTrue(FacilityPin.isNamed(isChosen: false, hasChoice: false, near: false))
-        // Ein Sitz ohne Beschriftung kürzt die des empfohlenen nicht, sein Zeichen bleibt aber frei.
+    func testSeatsAreAlwaysNamedOthersOnlyNear() {
+        XCTAssertTrue(FacilityPin.isNamed(isSeat: true, near: false))
+        XCTAssertTrue(FacilityPin.isNamed(isSeat: true, near: true))
+        XCTAssertFalse(FacilityPin.isNamed(isSeat: false, near: false))
+        XCTAssertTrue(FacilityPin.isNamed(isSeat: false, near: true))
+        // Eine Kirrung ohne Beschriftung kürzt die des Sitzes nicht, ihr Zeichen bleibt aber frei.
         let chosen = NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: 200, y: 300), radius: 28, size: CGSize(width: 110, height: 23))
-        let other = NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: 200, y: 345), radius: 11, size: .zero)
+        let other = NameLayout.Item(id: UUID(), isSeat: false, point: CGPoint(x: 200, y: 345), radius: 11, size: .zero)
         let short = [chosen.id: CGSize(width: 60, height: 23), other.id: CGSize.zero]
         let spots = NameLayout.spots([chosen, other], short: short, in: CGRect(x: 0, y: 0, width: 390, height: 800))
         XCTAssertEqual(spots.count, 1)
