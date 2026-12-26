@@ -71,7 +71,7 @@ struct FoodView: View {
     /// Was passt, liegt ganz im Bauch; alles andere berührt ihn nicht.
     /// Mitte und Oberkante der Teller auf einer 393 breiten Seite, gezählt ab der Unterkante der Statusleiste.
     private static let insidePlaces = [Place(x: 66, y: 86), Place(x: 220, y: 220), Place(x: 66, y: 222), Place(x: 66, y: 358)]
-    private static let outsidePlaces = [Place(x: 318, y: 42), Place(x: 318, y: 410)]
+    private static let outsidePlaces = [Place(x: 311, y: 22), Place(x: 311, y: 392)]
     private static let plate: CGFloat = 80
 
     private func picture(width: CGFloat, top: CGFloat, scale: CGFloat) -> some View {
@@ -84,7 +84,15 @@ struct FoodView: View {
                 .clipped()
                 .accessibilityHidden(true)
             // Die Zahl der Prüfungen steht unten bei „Alle Prüfungen“.
-            heading.frame(maxWidth: 146 * wide, alignment: .leading).padding(.leading, 132 * wide).padding(.top, top + 1)
+            VStack(alignment: .leading, spacing: 2) {
+                heading
+                if !checks.isEmpty {
+                    Text(T("food.belly")).font(Pass.capped(13, relativeTo: .footnote, upTo: .extraLarge)).foregroundStyle(Pass.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(width: 120 * wide, alignment: .leading)
+            .padding(.leading, 146 * wide).padding(.top, top + 1)
             if checks.isEmpty {
                 emptyText.frame(width: 200 * wide, alignment: .leading)
                     .padding(.leading, 28).padding(.top, top + 230 * scale)
@@ -130,7 +138,10 @@ struct FoodView: View {
     /// Jedes Gericht gleich: runder Ausschnitt, darunter Name, Zeichen und Wort.
     private func dish(_ check: FoodCheck, at place: Place, wide: CGFloat, top: CGFloat, scale: CGFloat) -> some View {
         let isInside = check.verdict == .ok
-        let width: CGFloat = 126 * wide
+        // Der Text bleibt vom Seitenrand weg, links wie rechts.
+        let half: CGFloat = min(63, place.x - 12, 393 - Pass.side - place.x)
+        let width: CGFloat = 2 * half * wide
+        let why: String? = AnsweredReason.text(check)
         return Button { onOpenCheck(check) } label: {
             VStack(spacing: 0) {
                 PlatePhoto(image: check.photo.flatMap(UIImage.init(data:)), size: Self.plate)
@@ -141,13 +152,18 @@ struct FoodView: View {
                 VerdictLabel(verdict: check.verdict, onBelly: isInside)
                     .lineLimit(1).minimumScaleFactor(0.75)
                     .padding(.top, 2)
+                if let why {
+                    Text(why).font(Pass.caption).foregroundStyle(Pass.mute)
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                        .padding(.top, 1)
+                }
             }
             .frame(width: width)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(name(check) + ", " + check.verdict.title)
+        .accessibilityLabel([name(check), check.verdict.title, why ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityAddTraits(.isButton)
         .padding(.leading, max(place.x * wide - width / 2, 0))
         .padding(.top, top + place.y * scale)
@@ -184,6 +200,7 @@ struct FoodView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(name(check)).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
                 VerdictLabel(verdict: check.verdict)
+                if let why = AnsweredReason.text(check) { Text(why).font(Pass.caption).foregroundStyle(Pass.mute) }
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

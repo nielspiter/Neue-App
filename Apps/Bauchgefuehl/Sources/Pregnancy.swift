@@ -569,6 +569,24 @@ enum RiskName {
     }
 }
 
+/// Warum aus einer offenen Frage „Lieber nicht“ wurde, in wenigen Worten („Dotter nicht fest“). `nil`, wenn keine Antwort den Ausschlag gab.
+enum AnsweredReason {
+    static func text(_ check: FoodCheck) -> String? {
+        guard check.verdict == .avoid, let analysis = check.analysis else { return nil }
+        return text(analysis, answers: check.answers)
+    }
+
+    static func text(_ analysis: FoodCheckAnalysis, answers: SafetyRules.Answers) -> String? {
+        for item in SafetyRules.sortedItems(analysis, answers: answers) {
+            for question in SafetyRules.questions(item) {
+                guard let answer = answers[question.key], question.level(answer) == .avoid else { continue }
+                return question.entryID == "friedegg" ? T("food.yolk") : RiskName.text(item.risk)
+            }
+        }
+        return nil
+    }
+}
+
 // MARK: - Farben der Ampel
 
 extension Verdict {

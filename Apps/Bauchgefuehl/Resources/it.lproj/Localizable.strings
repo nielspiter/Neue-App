@@ -903,7 +903,7 @@
 "common.more" = "Altro";
 "food.all" = "Tutti i controlli";
 "home.week.hint" = "Mostra questa settimana";
-"week.explain" = "%@ è la settimana numero %d.";
+"week.explain" = "%@: %d settimane compiute, è in corso la %dª.";
 "week.previous" = "Settimana precedente";
 "week.next" = "Settimana successiva";
 "week.source.line" = "La linea della pancia è uno schema, non una misura della tua pancia.";
@@ -966,3 +966,5 @@
 "demo.s.curry.r" = "I ceci cotti in salsa calda vanno bene.";
 "demo.s.oats" = "Porridge";
 "demo.s.oats.r" = "I fiocchi d’avena cotti vanno bene.";
+"food.belly" = "Nella pancia: ciò che va bene.";
+"food.yolk" = "Tuorlo non sodo";

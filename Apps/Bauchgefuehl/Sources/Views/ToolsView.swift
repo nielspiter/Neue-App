@@ -2,12 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Werkzeuge: drei Gruppen in voller Breite, je Zeile Name und Stand.
+/// Werkzeuge: „Jetzt“ als vier große Tasten mit dem Stand von heute, der Rest als Liste.
 struct ToolsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
     @Environment(DayClock.self) private var day
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var owned: Set<Tool> = []
     @State private var path = ScreenshotSupport.startPath(in: Tool.allCases.filter { !FoodView.tools.contains($0) })
     let onScan: () -> Void
@@ -18,8 +19,9 @@ struct ToolsView: View {
         let tools: [Tool]
     }
 
+    static let nowID = "tools.group.now"
     static let groups: [ToolGroup] = [
-        ToolGroup(id: "tools.group.now", tools: [.kicks, .contractions, .caffeine, .supplement]),
+        ToolGroup(id: nowID, tools: [.kicks, .contractions, .caffeine, .supplement]),
         ToolGroup(id: "tools.group.health", tools: [.appointments, .care, .measure, .symptoms, .report]),
         ToolGroup(id: "tools.group.prepare", tools: [.bag, .plan, .names, .bump])
     ]
@@ -64,13 +66,22 @@ struct ToolsView: View {
                 Text(T(group.id)).font(Pass.body(14, bold: true, relativeTo: .footnote)).foregroundStyle(Pass.mute)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 20).padding(.bottom, 2)
-                ForEach(Self.ordered(group.tools, week: progress?.week)) { row($0) }
+                if group.id == Self.nowID { tiles(group.tools) } else { ForEach(group.tools) { row($0) } }
             }
             Text(T("tools.footer")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 20)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func tiles(_ tools: [Tool]) -> some View {
+        let count: Int = typeSize.isAccessibilitySize ? 1 : 2
+        let columns: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: count)
+        return LazyVGrid(columns: columns, spacing: 10) {
+            ForEach(Self.ordered(tools, week: progress?.week)) { ToolTile(tool: $0) }
+        }
+        .padding(.top, 4)
     }
 
     @ViewBuilder

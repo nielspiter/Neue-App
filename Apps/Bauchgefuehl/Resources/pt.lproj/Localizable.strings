@@ -903,7 +903,7 @@
 "common.more" = "Mais";
 "food.all" = "Todas as verificações";
 "home.week.hint" = "Mostra esta semana";
-"week.explain" = "%@ é a semana número %d.";
+"week.explain" = "%@: %d semanas completas, a %d.ª está a decorrer.";
 "week.previous" = "Semana anterior";
 "week.next" = "Semana seguinte";
 "week.source.line" = "A linha da barriga é um esquema, não uma medida da tua barriga.";
@@ -966,3 +966,5 @@
 "demo.s.curry.r" = "O grão-de-bico cozido em molho quente está bem.";
 "demo.s.oats" = "Papas de aveia";
 "demo.s.oats.r" = "Os flocos de aveia cozidos estão bem.";
+"food.belly" = "Na barriga: o que está bem.";
+"food.yolk" = "Gema não firme";

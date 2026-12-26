@@ -378,31 +378,33 @@ struct ContractionTimerView: View {
         } else {
             let start: CGFloat = top - Pass.bar
             let wide: CGFloat = width / 393
-            ZStack(alignment: .topLeading) {
-                rings(apexY: start + 73 + 64.8 * 2.7, unitX: 3.2 * wide)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T("tool.contractions")).font(Pass.head(28, relativeTo: .title)).foregroundStyle(Pass.ink)
-                        .lineLimit(2).minimumScaleFactor(0.5)
-                        .frame(height: 46, alignment: .topLeading)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.trailing, 58)
-                    clock.padding(.top, -12)
-                }
-                .padding(.leading, 166 * wide).padding(.trailing, 10).padding(.top, start + 3)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("tool.contractions")).font(Pass.head(28, relativeTo: .title)).foregroundStyle(Pass.ink)
+                    .lineLimit(2).minimumScaleFactor(0.5)
+                    .frame(height: 46, alignment: .topLeading)
+                    .accessibilityAddTraits(.isHeader)
+                clock.padding(.top, -12)
             }
-            .frame(width: width, height: start + 326, alignment: .topLeading)
+            // Unter der Leiste: Der Titel hält Abstand zum Menüknopf.
+            .padding(.leading, 166 * wide).padding(.trailing, Pass.side).padding(.top, top + 6)
+            .frame(width: width, alignment: .leading)
+            .frame(minHeight: start + 210, alignment: .topLeading)
+            // Halb so hoch wie auf den anderen Seiten: Hier ist die Uhr die Hauptsache.
+            .background { rings(apexY: start + 154, unitX: 1.6 * wide) }
             .clipped()
         }
     }
 
     private func rings(apexY: CGFloat, unitX: CGFloat) -> some View {
-        let line = BellyLine(girth: 0.944, apexY: apexY, unit: 2.7, unitX: unitX)
+        let line = BellyLine(girth: 0.944, apexY: apexY, unit: 1.35, unitX: unitX)
         return ZStack(alignment: .topLeading) {
             line.fill(Pass.belly)
             if running != nil {
                 ForEach(1..<4, id: \.self) { index in
-                    BellyLine(girth: 0.944 - CGFloat(index) * 0.19, apexY: apexY - CGFloat(index) * 1.5, unit: 2.7, unitX: unitX, isFilled: false)
-                        .stroke(Color.white.opacity(0.62 - Double(index) * 0.15), lineWidth: CGFloat(5 - index))
+                    let girth: CGFloat = 0.944 - CGFloat(index) * 0.19
+                    let ringY: CGFloat = apexY - CGFloat(index) * 0.77
+                    BellyLine(girth: girth, apexY: ringY, unit: 1.35, unitX: unitX, isFilled: false, contour: 0.944)
+                        .stroke(Color.white.opacity(0.62 - Double(index) * 0.15), lineWidth: 3 - CGFloat(index) * 0.5)
                 }
                 .clipShape(line)
             }
@@ -417,6 +419,8 @@ struct ContractionTimerView: View {
                     .font(Pass.number(76)).tracking(-2).monospacedDigit()
                     .foregroundStyle(Pass.ink)
                     .lineLimit(1).minimumScaleFactor(0.4)
+                    // Große Ziffern haben links Luft, die 1 am meisten: So stehen sie bündig unter dem Titel.
+                    .offset(x: clockText(timeline.date).hasPrefix("1") ? -9 : -4)
                 Text(running != nil ? T("ctr.during") : (done.isEmpty ? T("ctr.idle") : T("ctr.since")))
                     .font(Pass.body(17))
                     .foregroundStyle(Pass.mute)

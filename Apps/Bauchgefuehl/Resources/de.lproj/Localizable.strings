@@ -903,7 +903,7 @@
 "common.more" = "Mehr";
 "food.all" = "Alle Prüfungen";
 "home.week.hint" = "Zeigt diese Woche";
-"week.explain" = "%@ ist die %d. Schwangerschaftswoche.";
+"week.explain" = "%@: %d Wochen sind voll, die %d. läuft.";
 "week.previous" = "Vorige Woche";
 "week.next" = "Nächste Woche";
 "week.source.line" = "Die Bauchlinie ist ein Schema, kein Maß für deinen Bauch.";
@@ -966,3 +966,5 @@
 "demo.s.curry.r" = "Gekochte Kichererbsen in heißer Soße passen.";
 "demo.s.oats" = "Haferbrei";
 "demo.s.oats.r" = "Gekochte Haferflocken passen.";
+"food.belly" = "Im Bauch liegt, was passt.";
+"food.yolk" = "Dotter nicht fest";

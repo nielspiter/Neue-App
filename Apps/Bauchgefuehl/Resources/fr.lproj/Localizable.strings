@@ -903,7 +903,7 @@
 "common.more" = "Plus";
 "food.all" = "Toutes les vérifications";
 "home.week.hint" = "Affiche cette semaine";
-"week.explain" = "%@ correspond à la semaine numéro %d.";
+"week.explain" = "%@ : %d semaines révolues, la %de est en cours.";
 "week.previous" = "Semaine précédente";
 "week.next" = "Semaine suivante";
 "week.source.line" = "La ligne du ventre est un schéma, pas une mesure de ton ventre.";
@@ -966,3 +966,5 @@
 "demo.s.curry.r" = "Des pois chiches cuits dans une sauce chaude conviennent.";
 "demo.s.oats" = "Porridge";
 "demo.s.oats.r" = "Les flocons d’avoine cuits conviennent.";
+"food.belly" = "Dans le ventre : ce qui convient.";
+"food.yolk" = "Jaune pas ferme";

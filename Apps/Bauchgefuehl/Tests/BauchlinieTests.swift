@@ -43,6 +43,27 @@ final class BauchlinieTests: XCTestCase {
         }
     }
 
+    /// Beantwortet mit „nein“: „Essen“ zeigt den kurzen Grund neben „Lieber nicht“. Ohne Antwort steht keiner da.
+    func testAnsweredQuestionNamesItsReason() {
+        inEveryLanguage { code in
+            let toast = DemoCheck.toast()
+            let key: String = T("lex.friedegg")
+            XCTAssertEqual(AnsweredReason.text(toast, answers: [key: false]), T("food.yolk"), code)
+            XCTAssertNil(AnsweredReason.text(toast, answers: [key: true]), code)
+            XCTAssertNil(AnsweredReason.text(toast, answers: [:]), code)
+        }
+    }
+
+    /// Eine Linie mit Kontur beginnt und endet an ihr; gleiche Rundung ergibt keine Linie.
+    func testLineEndsAtTheContour() {
+        let rect = CGRect(x: 0, y: 0, width: 393, height: 600)
+        let line = BellyLine(girth: 1, apexY: 300, unit: 4, isFilled: false, contour: 0.5)
+        let whole = BellyLine(girth: 1, apexY: 300, unit: 4, isFilled: false)
+        XCTAssertFalse(line.path(in: rect).isEmpty)
+        XCTAssertLessThan(line.path(in: rect).boundingRect.height, whole.path(in: rect).boundingRect.height)
+        XCTAssertTrue(BellyLine(girth: 0.5, apexY: 300, unit: 4, isFilled: false, contour: 0.5).path(in: rect).isEmpty)
+    }
+
     func testOtherExamplesHaveTheVerdictTheyShow() {
         inEveryLanguage { code in
             for key in ["tofu", "falafel", "curry", "oats"] {

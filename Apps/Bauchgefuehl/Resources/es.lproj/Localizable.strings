@@ -903,7 +903,7 @@
 "common.more" = "Más";
 "food.all" = "Todas las revisiones";
 "home.week.hint" = "Muestra esta semana";
-"week.explain" = "%@ es la semana número %d.";
+"week.explain" = "%@: %d semanas cumplidas, va la número %d.";
 "week.previous" = "Semana anterior";
 "week.next" = "Semana siguiente";
 "week.source.line" = "La línea de la barriga es un esquema, no una medida de tu barriga.";
@@ -966,3 +966,5 @@
 "demo.s.curry.r" = "Los garbanzos cocidos en salsa caliente van bien.";
 "demo.s.oats" = "Gachas de avena";
 "demo.s.oats.r" = "Los copos de avena cocidos van bien.";
+"food.belly" = "En la barriga: lo que va bien.";
+"food.yolk" = "Yema sin cuajar";

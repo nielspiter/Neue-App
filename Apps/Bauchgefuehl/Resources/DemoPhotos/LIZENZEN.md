@@ -6,6 +6,7 @@ Im Beispiel-Modus als „Beispiel“ gekennzeichnet; nie als Foto einer Kundin a
 | Datei | Zu sehen |
 | --- | --- |
 | demo-fruehstueck.jpg | Toast mit Spiegelei, Tomate, grüner Paprika, Kräutern, daneben zwei Blüten |
+| demo-scan.jpg | derselbe Toast ganz auf dem Teller, auf eine graue Fläche gesetzt; Kamerabild im Beispiel-Modus |
 | demo-tofu.jpg | gebratener Tofu mit Brokkoli, Karotte, roter Paprika |
 | demo-curry.jpg | Kichererbsen-Curry mit Reis |
 | demo-falafel.jpg | Falafel auf Bulgur mit gerösteter Karotte |

@@ -262,8 +262,9 @@ struct TrinotaPaywall: View {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            HStack(spacing: 14) {
-                mark(isOn)
+            // Große Schrift: Der Kreis steht neben dem Namen des Abos, nicht zwischen den Zeilen.
+            HStack(alignment: isLarge ? .firstTextBaseline : .center, spacing: 14) {
+                mark(isOn).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 5 }
                 if isLarge {
                     VStack(alignment: .leading, spacing: 2) {
                         planName(offer)

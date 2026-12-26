@@ -903,7 +903,7 @@
 "common.more" = "Więcej";
 "food.all" = "Wszystkie sprawdzenia";
 "home.week.hint" = "Pokazuje ten tydzień";
-"week.explain" = "%@ to %d. tydzień ciąży.";
+"week.explain" = "%@: ukończone tygodnie: %d, trwa %d. tydzień.";
 "week.previous" = "Poprzedni tydzień";
 "week.next" = "Następny tydzień";
 "week.source.line" = "Linia brzucha to schemat, a nie miara twojego brzucha.";
@@ -966,3 +966,5 @@
 "demo.s.curry.r" = "Gotowana ciecierzyca w gorącym sosie jest w porządku.";
 "demo.s.oats" = "Owsianka";
 "demo.s.oats.r" = "Gotowane płatki owsiane są w porządku.";
+"food.belly" = "W brzuchu leży to, co w porządku.";
+"food.yolk" = "Żółtko nieścięte";

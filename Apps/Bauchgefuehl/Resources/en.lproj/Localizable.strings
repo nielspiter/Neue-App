@@ -903,7 +903,7 @@
 "common.more" = "More";
 "food.all" = "All checks";
 "home.week.hint" = "Shows this week";
-"week.explain" = "%@ is week number %d of pregnancy.";
+"week.explain" = "%@: %d weeks completed, week number %d is under way.";
 "week.previous" = "Previous week";
 "week.next" = "Next week";
 "week.source.line" = "The belly line is a diagram, not a measure of your belly.";
@@ -966,3 +966,5 @@
 "demo.s.curry.r" = "Cooked chickpeas in hot sauce are fine.";
 "demo.s.oats" = "Porridge";
 "demo.s.oats.r" = "Cooked oats are fine.";
+"food.belly" = "In the belly: what is fine.";
+"food.yolk" = "Yolk not firm";

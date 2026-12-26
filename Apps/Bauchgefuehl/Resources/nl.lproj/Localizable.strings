@@ -903,7 +903,7 @@
 "common.more" = "Meer";
 "food.all" = "Alle checks";
 "home.week.hint" = "Toont deze week";
-"week.explain" = "%@ is week nummer %d.";
+"week.explain" = "%@: %d weken voorbij, week nummer %d loopt.";
 "week.previous" = "Vorige week";
 "week.next" = "Volgende week";
 "week.source.line" = "De buiklijn is een schema, geen maat voor jouw buik.";
@@ -966,3 +966,5 @@
 "demo.s.curry.r" = "Gekookte kikkererwten in hete saus zijn prima.";
 "demo.s.oats" = "Havermout";
 "demo.s.oats.r" = "Gekookte havermout is prima.";
+"food.belly" = "In de buik ligt wat past.";
+"food.yolk" = "Dooier niet gestold";

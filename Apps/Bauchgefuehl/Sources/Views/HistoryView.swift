@@ -166,10 +166,12 @@ struct CheckDetailSheet: View {
                         Text(T("history.detail.week", check.week, check.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale))))
                             .font(Pass.caption)
                             .foregroundStyle(Pass.mute)
+                            .padding(.horizontal, Pass.side)
                     }
-                    BauchSourceNote()
+                    BauchSourceNote().padding(.horizontal, Pass.side)
                 }
-                .padding(20)
+                // Der Inhalt der Prüfung bringt seinen Rand mit: Der Bauch liegt am Seitenrand an.
+                .padding(.bottom, 20)
             }
             .passBackground()
             .toolbar {

@@ -93,8 +93,10 @@ struct HomeView: View {
                     continueHint.padding(.top, 14)
                     PassRule()
                 }
-                appointmentLink
-                PassRule()
+                if showsAppointment {
+                    appointmentLink
+                    PassRule()
+                }
                 urgentLink
                 scanButton.padding(.top, 12)
             }
@@ -131,7 +133,7 @@ struct HomeView: View {
                 }
             }
             .padding(.leading, width * 200 / 393)
-            .padding(.trailing, 8)
+            .padding(.trailing, Pass.side)
             .padding(.top, top + 2)
         }
         .frame(width: width, height: height)
@@ -170,6 +172,7 @@ struct HomeView: View {
             Text(text)
                 .font(Pass.head(20, relativeTo: .title3)).foregroundStyle(Pass.ink)
                 .multilineTextAlignment(.leading)
+                .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: 44, alignment: .topLeading)
                 .contentShape(Rectangle())
@@ -199,8 +202,10 @@ struct HomeView: View {
                 scanButton.padding(.top, 14)
                 urgentLink.padding(.top, 8)
                 PassRule()
-                appointmentLink
-                PassRule()
+                if showsAppointment {
+                    appointmentLink
+                    PassRule()
+                }
                 if let due, Pregnancy.asksHowToContinue(due: due, now: day.now) {
                     continueHint.padding(.vertical, 14)
                     PassRule()
@@ -256,8 +261,12 @@ struct HomeView: View {
             .buttonStyle(.plain)
     }
 
+    private var next: Appointment? { appointments.first { $0.date >= max(day.now, .now) } }
+    /// Solange der Geburtstermin fehlt, steht oben schon „Termin eintragen“; Arzttermine liegen unter „Werkzeuge“.
+    private var showsAppointment: Bool { due != nil || next != nil }
+
     private var appointmentLink: some View {
-        let next = appointments.first { $0.date >= max(day.now, .now) }
+        let next = self.next
         return NavigationLink(value: HomeRoute.tool(.appointments)) {
             PassRow(title: next?.title ?? T("home.next.none"),
                     detail: next.map { $0.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(AppLanguage.locale)) } ?? "",

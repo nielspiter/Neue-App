@@ -66,6 +66,16 @@ enum ToolStatus {
         }
     }
 
+    /// Stand für die großen Tasten: Sie sagen immer etwas über heute, auch „heute 0“.
+    static func today(_ tool: Tool, context: ModelContext, now: Date) -> String {
+        if tool == .contractions {
+            let count: Int = all(Contraction.self, context).filter { CalendarDay.calendar.isDate($0.start, inSameDayAs: now) }.count
+            return T("status.today", count)
+        }
+        let known: String = text(tool, context: context, now: now)
+        return known.isEmpty ? T("status.today", 0) : known
+    }
+
     /// „heute 7“, sonst „gestern 10“. Älteres sagt hier nichts mehr.
     static func kicks(_ sessions: [KickSession], now: Date, calendar: Calendar = CalendarDay.calendar) -> String {
         func sum(_ day: Date) -> Int { sessions.filter { calendar.isDate($0.start, inSameDayAs: day) }.reduce(0) { $0 + $1.count } }
@@ -100,6 +110,68 @@ struct ToolRow: View {
         PassRow(title: tool.title, value: locked ? T("tools.plus") : status, minHeight: 48, locked: locked)
             .onAppear { status = ToolStatus.text(tool, context: context, now: day.now) }
             .onChange(of: day.now) { _, now in status = ToolStatus.text(tool, context: context, now: now) }
+    }
+}
+
+/// Große Taste unter „Jetzt“: Name und Stand von heute, Koffein als Füllstand. Folsäure lässt sich gleich hier abhaken.
+struct ToolTile: View {
+    @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
+    @Environment(DayClock.self) private var day
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query private var caffeine: [CaffeineEntry]
+    let tool: Tool
+    @State private var status = ""
+    @State private var isTaken = false
+
+    private var height: CGFloat { typeSize.isAccessibilitySize ? 80 : 96 }
+
+    var body: some View {
+        NavigationLink(value: tool) { label }
+            .buttonStyle(.plain)
+            .overlay(alignment: .bottomTrailing) { if tool == .supplement { check } }
+            .onAppear(perform: refresh)
+            .onChange(of: day.now) { _, _ in refresh() }
+    }
+
+    private var label: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(tool.title).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+            if tool == .caffeine { CaffeineBar(today: Caffeine.total(caffeine, on: day.now)).accessibilityHidden(true) }
+            Text(status).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute).monospacedDigit()
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.75)
+                .padding(.trailing, tool == .supplement ? 36 : 0)
+        }
+        .multilineTextAlignment(.leading)
+        .padding(12)
+        .frame(maxWidth: .infinity, minHeight: height, alignment: .topLeading)
+        .background(Pass.field, in: RoundedRectangle(cornerRadius: Pass.corner, style: .continuous))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var check: some View {
+        Button {
+            SupplementLog.toggle(on: day.now)
+            Haptics.tick()
+            Achievements.evaluate(context: context, badges: badges)
+            refresh()
+        } label: {
+            Image(systemName: isTaken ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: 26)).foregroundStyle(Pass.ink)
+                .frame(width: 48, height: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isTaken ? T("home.supplement.done") : T("home.supplement.mark"))
+        .accessibilityAddTraits(isTaken ? .isSelected : [])
+    }
+
+    private func refresh() {
+        status = ToolStatus.today(tool, context: context, now: day.now)
+        isTaken = SupplementLog.isTaken(on: day.now)
     }
 }
 

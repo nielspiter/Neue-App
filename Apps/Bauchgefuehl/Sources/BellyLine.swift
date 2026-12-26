@@ -27,6 +27,8 @@ struct BellyLine: Shape {
     var kick: CGFloat = 0
     /// `true` = Fläche bis zum linken Rand, `false` = nur die Linie ab der Brust.
     var isFilled = true
+    /// Nur für Linien: Rundung der gefüllten Fläche. Die Linie beginnt und endet dort, wo sie auf deren Kontur trifft.
+    var contour: CGFloat?
 
     var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { AnimatablePair(girth, kick) }
@@ -87,6 +89,14 @@ struct BellyLine: Shape {
         return x
     }
 
+    /// Waagerechter Abstand zur Kontur der gefüllten Fläche auf dieser Höhe.
+    private func gap(atY y: CGFloat, to other: CGFloat) -> CGFloat {
+        let q: Double = Double((y - apexY) / unit) + Self.apexQ(Double(girth))
+        let own: Double = Self.reach(q, girth: Double(girth))
+        let base: Double = Self.reach(q, girth: Double(other))
+        return CGFloat(abs(own - base)) * (unitX ?? unit)
+    }
+
     var apex: CGPoint { CGPoint(x: x(atY: apexY), y: apexY) }
 
     func path(in rect: CGRect) -> Path {
@@ -101,6 +111,10 @@ struct BellyLine: Shape {
             y += spacing
         }
         points.append(CGPoint(x: x(atY: rect.maxY), y: rect.maxY))
+        if !isFilled, let contour {
+            points = points.filter { gap(atY: $0.y, to: contour) > 1 }
+            guard points.count > 1 else { return Path() }
+        }
 
         var path = Path()
         path.move(to: points[0])

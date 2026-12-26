@@ -70,7 +70,8 @@ struct WeekView: View {
     private func picture(width: CGFloat, top: CGFloat, visible: CGFloat) -> some View {
         let lift: CGFloat = top - 59
         let height: CGFloat = min(474 + lift, max(visible - textRoom, 300))
-        let unit: CGFloat = (height - 92 - lift) / 100
+        // Bis 106: Unten laufen alle Linien wieder in der Kontur zusammen, statt am Bildrand abzubrechen.
+        let unit: CGFloat = (height - 92 - lift) / 106
         let unitX: CGFloat = 3.82 * width / 393
         let apexY: CGFloat = 92 + lift + (62 + 3 * girth) * unit
         let line = BellyLine(girth: girth, apexY: apexY, unit: unit, unitX: unitX)
@@ -112,7 +113,7 @@ struct WeekView: View {
         ZStack(alignment: .topLeading) {
             ForEach(weeks, id: \.self) { week in
                 let share = Growing.share(week: Double(week))
-                BellyLine(girth: share, apexY: apexY + 3 * (share - girth) * unit, unit: unit, unitX: unitX, isFilled: false)
+                BellyLine(girth: share, apexY: apexY + 3 * (share - girth) * unit, unit: unit, unitX: unitX, isFilled: false, contour: girth)
                     .stroke(color, lineWidth: 1.8)
             }
         }
@@ -129,10 +130,10 @@ struct WeekView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// Heute: „23+4 ist die 24. Schwangerschaftswoche.“ Beim Blättern reicht das Drittel.
+    /// Heute: „23+4: 23 Wochen sind voll, die 24. läuft.“ Beim Blättern reicht das Drittel.
     private var caption: String {
         guard isCurrent, let progress else { return T("home.trimester.short", Pregnancy.trimester(week: shown)) }
-        return T("week.explain", "\(shown)+\(progress.day)", shown + 1)
+        return T("week.explain", "\(shown)+\(progress.day)", shown, shown + 1)
     }
 
     private var regulator: some View {

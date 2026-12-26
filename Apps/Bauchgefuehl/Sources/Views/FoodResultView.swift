@@ -50,7 +50,7 @@ struct FoodResultView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if showsResult {
                         CheckDetailContent(analysis: analysis, verdict: verdict, photo: shownPhoto, answers: $answers,
-                                           topInset: proxy.safeAreaInsets.top + 52)
+                                           topInset: proxy.safeAreaInsets.top + (isLarge ? 52 : 4))
                         more.padding(.horizontal, Pass.side).padding(.top, 24)
                     } else {
                         Group { if needsConfirmation { confirmCard } else { unusable } }
@@ -221,7 +221,7 @@ struct CheckDetailContent: View {
     var editable = true
     /// Platz über der Überschrift: Der Bauch reicht bis an den oberen Rand.
     var topInset: CGFloat = 16
-    /// „4 Zutaten passen“ ist eine Zeile in der Liste; antippen zeigt sie einzeln.
+    /// „4 Zutaten passen“ ist eine Zeile in der Liste mit allen Namen; antippen zeigt sie einzeln.
     @State private var showsFitting = false
 
     /// Reihenfolge einmal ohne Antworten festlegen, damit Zeilen beim Antworten nicht springen.
@@ -256,6 +256,7 @@ struct CheckDetailContent: View {
                     .font(Pass.body(14, relativeTo: .footnote))
                     .foregroundStyle(Pass.mute)
                 itemList
+                if !analysis.checkYourself.isEmpty { lines(T("result.check.title"), analysis.checkYourself) }
                 if !analysis.labelText.isEmpty { labelText }
                 if !analysis.makeItSafe.isEmpty { lines(T("result.safe.title"), analysis.makeItSafe) }
                 if !analysis.goodForYou.isEmpty, verdict != .avoid {
@@ -267,21 +268,13 @@ struct CheckDetailContent: View {
         }
     }
 
-    /// Was jetzt zu tun ist: der bessere Weg zur strengsten Zutat, dann was das Foto nicht zeigen kann.
+    /// Was jetzt zu tun ist: der bessere Weg zur strengsten Zutat. Was das Foto nicht zeigen kann, steht gleich unter den Zutaten.
     @ViewBuilder
     private var advice: some View {
         let safer: String = focus?.saferOption ?? ""
-        if !safer.isEmpty || !analysis.checkYourself.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                if !safer.isEmpty {
-                    Text(isMenu ? T("result.menu.ask", safer) : safer).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if !analysis.checkYourself.isEmpty {
-                    if !safer.isEmpty { PassRule() }
-                    lines(T("result.check.title"), analysis.checkYourself)
-                }
-            }
+        if !safer.isEmpty {
+            Text(isMenu ? T("result.menu.ask", safer) : safer).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -345,29 +338,23 @@ struct CheckDetailContent: View {
         }
     }
 
-    /// Unten im Kopf liegt der Teller: im Bauch, wenn alles passt, sonst außen an der Rundung. Dieselbe Sprache wie auf „Essen“.
-    private let plateRow: CGFloat = 186
-
+    /// Oben links der Teller neben den Tasten, darunter Urteil und Frage über die volle Breite. Der Bauch ist nur ein schmaler Rand.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 10) {
-                headline
-                riskLine
-                explanation
-            }
-            .padding(.leading, 172).padding(.trailing, Pass.side)
-            .padding(.top, topInset)
-            PlatePhoto(image: photo, size: verdict == .ok ? 156 : 170, ring: 4)
-                .padding(.leading, 24).padding(.trailing, 16)
-                .frame(maxWidth: .infinity, alignment: verdict == .ok ? .leading : .trailing)
-                .frame(height: plateRow)
-            .padding(.top, 8)
+        VStack(alignment: .leading, spacing: 10) {
+            PlatePhoto(image: photo, size: 84)
+            headline
+            riskLine
+            explanation
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Pass.side)
+        .padding(.top, topInset)
+        .padding(.bottom, 8)
         .background {
             GeometryReader { box in
-                // Die Rundung ist so hoch wie die Tellerreihe, sonst ragt der Bauch hinter die Antwortknöpfe.
-                BellyLine(girth: 0.53, apexY: box.size.height - plateRow / 2 - 4, unit: (plateRow / 2 + 4) * 0.03, unitX: 4.12)
+                let unit: CGFloat = box.size.height / 140
+                // Höchstens 12 breit: Der Text am Seitenrand bleibt frei.
+                BellyLine(girth: 0.53, apexY: box.size.height - 42 * unit, unit: unit, unitX: 0.19, neck: 3)
                     .fill(Pass.belly)
             }
             .clipped()
@@ -464,7 +451,7 @@ struct CheckDetailContent: View {
         }
     }
 
-    /// Eine Zeile sagt, wie viel passt; die Zutaten stehen einen Tipp tiefer.
+    /// Eine Zeile sagt, wie viel und was passt; die Gründe stehen einen Tipp tiefer.
     private var settledToggle: some View {
         // Auf einer Speisekarte sind es Gerichte, keine Zutaten.
         let title: String = isMenu ? "\(Verdict.ok.title): \(settled.count)" : T("result.fit", settled.count)
@@ -475,8 +462,14 @@ struct CheckDetailContent: View {
         } label: {
             HStack(alignment: .center, spacing: 12) {
                 VerdictDot(verdict: .ok, size: 18).accessibilityHidden(true)
-                Text(title).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
+                    if !showsFitting {
+                        Text(names).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute).accessibilityHidden(true)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Image(systemName: showsFitting ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Pass.mute).accessibilityHidden(true)
@@ -513,7 +506,8 @@ struct CheckDetailContent: View {
                     Text(risk).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(level.color)
                 }
                 if !why.isEmpty { Text(why).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink) }
-                if !item.saferOption.isEmpty {
+                // Der Rat zur strengsten Zutat steht schon oben.
+                if !item.saferOption.isEmpty, item != focus {
                     Text(isMenu ? T("result.menu.ask", item.saferOption) : item.saferOption)
                         .font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
                 }
