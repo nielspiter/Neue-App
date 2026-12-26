@@ -1623,5 +1623,137 @@
   "name": "blatt-brief",
   "prompt": "Realistic smartphone photograph from slightly above: one completely blank white A4 letter sheet that was folded twice in thirds (visible soft fold creases) lying on a light grey table next to an opened window envelope, natural daylight. The sheet fills almost the whole picture, all four corners visible. The sheet is entirely empty: no text, no logo.",
   "size": "1024x1536"
+ },
+ {
+  "name": "finmetra-mass-forelle",
+  "prompt": "Believable smartphone photograph straight from above: a freshly caught brown trout of about 52 cm on wet short grass at a river bank, lying on its side, wet natural skin, correct anatomy and fins, overcast daylight. Beside the fish, exactly parallel to its body from the tip of the mouth to the end of the tail fin, lies a plain yellow-white measuring tape stretched out straight, its zero end exactly level with the tip of the mouth and running past the tail; the fish lies completely free, nothing covers head or tail, with a clear margin all around. Tick marks are fine and regular, no brand name.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "finmetra-mass-forelle-klein",
+  "prompt": "Believable smartphone photograph straight from above: a small brown trout of about 23 cm on a wet dark landing mat, lying on its side, wet natural skin, correct anatomy and fins, overcast daylight. Beside the fish, exactly parallel to its body from the tip of the mouth to the end of the tail fin, lies a plain yellow-white measuring tape stretched out straight, its zero end exactly level with the tip of the mouth and running past the tail; the fish lies completely free, nothing covers head or tail, with a clear margin all around. Tick marks are fine and regular, no brand name.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "finmetra-mass-hecht",
+  "prompt": "Believable smartphone photograph straight from above: a northern pike of about 74 cm on a wet dark green unhooking mat, lying on its side, wet natural skin, correct anatomy and fins, overcast daylight. Beside the fish, exactly parallel to its body from the tip of the mouth to the end of the tail fin, lies a plain yellow-white measuring tape stretched out straight, its zero end exactly level with the tip of the mouth and running past the tail; the fish lies completely free, nothing covers head or tail, with a clear margin all around. Tick marks are fine and regular, no brand name.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "finmetra-mass-barsch",
+  "prompt": "Believable smartphone photograph straight from above: a European perch of about 34 cm on wet river pebbles, lying on its side, wet natural skin, correct anatomy and fins, overcast daylight. Beside the fish, exactly parallel to its body from the tip of the mouth to the end of the tail fin, lies a plain yellow-white measuring tape stretched out straight, its zero end exactly level with the tip of the mouth and running past the tail; the fish lies completely free, nothing covers head or tail, with a clear margin all around. Tick marks are fine and regular, no brand name.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "finmetra-fluss",
+  "prompt": "Believable landscape photograph of a clear mountain river with gravel banks and alders in the morning, calm cool light, wide angle. No people, no text.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "fuellung-spiegelei",
+  "prompt": "Food photograph straight from above (exactly 90 degrees): two fried eggs on wholegrain bread with a few cress leaves. The food completely fills the whole square picture edge to edge, no plate rim, no bowl, no table, no cutlery visible anywhere. Soft daylight from the upper left, real appetising food, nothing burnt. No text.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "fuellung-tofu",
+  "prompt": "Food photograph straight from above (exactly 90 degrees): golden fried tofu cubes with broccoli and rice. The food completely fills the whole square picture edge to edge, no plate rim, no bowl, no table, no cutlery visible anywhere. Soft daylight from the upper left, real appetising food, nothing burnt. No text.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "fuellung-haferbrei",
+  "prompt": "Food photograph straight from above (exactly 90 degrees): porridge with blueberries and sliced banana. The food completely fills the whole square picture edge to edge, no plate rim, no bowl, no table, no cutlery visible anywhere. Soft daylight from the upper left, real appetising food, nothing burnt. No text.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "fuellung-toast",
+  "prompt": "Food photograph straight from above (exactly 90 degrees): wholegrain toast with avocado. The food completely fills the whole square picture edge to edge, no plate rim, no bowl, no table, no cutlery visible anywhere. Soft daylight from the upper left, real appetising food, nothing burnt. No text.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "fuellung-curry",
+  "prompt": "Food photograph straight from above (exactly 90 degrees): chickpea curry with rice. The food completely fills the whole square picture edge to edge, no plate rim, no bowl, no table, no cutlery visible anywhere. Soft daylight from the upper left, real appetising food, nothing burnt. No text.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "fuellung-haehnchen",
+  "prompt": "Food photograph straight from above (exactly 90 degrees): grilled chicken breast slices with golden brown surface, potatoes and green beans. The food completely fills the whole square picture edge to edge, no plate rim, no bowl, no table, no cutlery visible anywhere. Soft daylight from the upper left, real appetising food, nothing burnt. No text.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "fuellung-lachs",
+  "prompt": "Food photograph straight from above (exactly 90 degrees): salmon fillet with rice and cucumber salad. The food completely fills the whole square picture edge to edge, no plate rim, no bowl, no table, no cutlery visible anywhere. Soft daylight from the upper left, real appetising food, nothing burnt. No text.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "muskel-glutes",
+  "prompt": "Professional anatomy illustration photograph for a strength training app, same style as in the picture. Male athlete seen from behind, cropped from lower back to mid thigh, wearing close fitting dark navy training shorts, sporty and neutral. The gluteus maximus is indicated on top of the shorts as an anatomical diagram overlay: both sides symmetrical, exact anatomical outline, fine diagonal muscle fibres, cobalt blue (#2F5BFF). Transparent background, soft even studio light, no text.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/muskel-quadriceps.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "metriva-bad-baustelle",
+  "prompt": "Believable smartphone photograph taken by a tradesperson: a small bathroom in the middle of renovation, half of the wall tiled in plain white tiles, bare plaster above, tile spacers, a bucket, a level leaning on the wall, dust on the floor, daylight. Slightly untidy, real. No people, no text.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "farbsaison-hemd-warm",
+  "prompt": "Exactly the same photograph of the same person, same face, hair, light and camera. Only change: the person wears a simple crew neck sweater of fine knitted wool with clearly visible knit texture and natural folds up to the neck, uniformly dyed in warm terracotta. Slight natural colour reflection of the garment on the chin and neck.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/farbsaison-portraet-1.png"
+  ]
+ },
+ {
+  "name": "farbsaison-hemd-kuehl",
+  "prompt": "Exactly the same photograph of the same person, same face, hair, light and camera. Only change: the person wears a simple crew neck sweater of fine knitted wool with clearly visible knit texture and natural folds up to the neck, uniformly dyed in cool raspberry red. Slight natural colour reflection of the garment on the chin and neck.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/farbsaison-portraet-1.png"
+  ]
+ },
+ {
+  "name": "straehne-hellblond",
+  "prompt": "Studio macro photograph straight from above of one smooth, softly waved lock of real natural light blonde human hair, lying vertically, running out of the picture at the top and bottom, about 60 percent of the picture width, clean edges with only few natural flyaway hairs. Soft daylight. Isolated on a transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "transparent": true
+ },
+ {
+  "name": "straehne-dunkelblond",
+  "prompt": "Studio macro photograph straight from above of one smooth, softly waved lock of real natural dark blonde human hair, lying vertically, running out of the picture at the top and bottom, about 60 percent of the picture width, clean edges with only few natural flyaway hairs. Soft daylight. Isolated on a transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "transparent": true
+ },
+ {
+  "name": "straehne-braun",
+  "prompt": "Studio macro photograph straight from above of one smooth, softly waved lock of real natural medium brown human hair, lying vertically, running out of the picture at the top and bottom, about 60 percent of the picture width, clean edges with only few natural flyaway hairs. Soft daylight. Isolated on a transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "transparent": true
+ },
+ {
+  "name": "straehne-dunkelbraun",
+  "prompt": "Studio macro photograph straight from above of one smooth, softly waved lock of real natural dark brown human hair, lying vertically, running out of the picture at the top and bottom, about 60 percent of the picture width, clean edges with only few natural flyaway hairs. Soft daylight. Isolated on a transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "transparent": true
+ },
+ {
+  "name": "straehne-schwarz",
+  "prompt": "Studio macro photograph straight from above of one smooth, softly waved lock of real natural black human hair, lying vertically, running out of the picture at the top and bottom, about 60 percent of the picture width, clean edges with only few natural flyaway hairs. Soft daylight. Isolated on a transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "transparent": true
+ },
+ {
+  "name": "straehne-rot",
+  "prompt": "Studio macro photograph straight from above of one smooth, softly waved lock of real natural copper red human hair, lying vertically, running out of the picture at the top and bottom, about 60 percent of the picture width, clean edges with only few natural flyaway hairs. Soft daylight. Isolated on a transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "transparent": true
+ },
+ {
+  "name": "straehne-grau",
+  "prompt": "Studio macro photograph straight from above of one smooth, softly waved lock of real natural silver grey human hair, lying vertically, running out of the picture at the top and bottom, about 60 percent of the picture width, clean edges with only few natural flyaway hairs. Soft daylight. Isolated on a transparent background, no shadow, no text.",
+  "size": "1024x1536",
+  "transparent": true
  }
 ]
