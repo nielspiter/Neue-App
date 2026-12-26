@@ -429,4 +429,6 @@
 "me.times" = "%d-mal";
 "example.person" = "Beispielperson, mit KI erzeugt.";
 "example.numbers" = "Die Zahlen sind nicht aus diesem Foto gemessen.";
+"example.shoulders.wider" = "Die Schultern sind breiter.";
+"example.shoulders.wider.by" = "Die Schultern sind %d\U00A0%% breiter.";
 "kern.error.notConfigured" = "Gerade ist keine Auswertung möglich. Dein Foto wurde nicht verschickt. Du kannst es ohne KI speichern und trotzdem vergleichen.";

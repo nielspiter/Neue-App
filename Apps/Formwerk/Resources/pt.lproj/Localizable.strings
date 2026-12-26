@@ -429,4 +429,6 @@
 "me.times" = "%d×";
 "example.person" = "Pessoa de exemplo, criada com IA.";
 "example.numbers" = "Os números não foram medidos nesta foto.";
+"example.shoulders.wider" = "Os ombros estão mais largos.";
+"example.shoulders.wider.by" = "Os ombros estão %d\U00A0%% mais largos.";
 "kern.error.notConfigured" = "De momento não é possível fazer a análise. A sua foto não foi enviada. Pode guardá-la sem IA e comparar na mesma.";

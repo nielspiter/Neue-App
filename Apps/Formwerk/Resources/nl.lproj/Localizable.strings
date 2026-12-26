@@ -429,4 +429,6 @@
 "me.times" = "%d×";
 "example.person" = "Voorbeeldpersoon, gemaakt met AI.";
 "example.numbers" = "De cijfers zijn niet uit deze foto gemeten.";
+"example.shoulders.wider" = "De schouders zijn breder.";
+"example.shoulders.wider.by" = "De schouders zijn %d\U00A0%% breder.";
 "kern.error.notConfigured" = "Analyse is op dit moment niet mogelijk. Je foto is niet verstuurd. Je kunt hem zonder AI bewaren en toch vergelijken.";

@@ -155,9 +155,12 @@ final class FeatureTests: XCTestCase {
         let comparison = OutlineComparison(before: old, after: ScreenshotSupport.liveOutline)
         XCTAssertEqual(comparison.shoulders?.percent, 2)
         XCTAssertEqual(comparison.waist?.percent, -3)
-        let sentence = try XCTUnwrap(comparison.shoulders?.exampleSentence)
-        XCTAssertTrue(sentence.hasPrefix(T("measure.shoulders")))
+        let sentence = try XCTUnwrap(comparison.shoulders?.exampleSentence())
+        // Ein ganzer Satz, aber nie „deine“: Gemessen wurde nicht der Nutzer.
+        XCTAssertEqual(sentence, T("example.shoulders.wider"))
+        XCTAssertNotEqual(sentence, T("result.shoulders.wider"))
         XCTAssertTrue(sentence.hasSuffix("."))
+        XCTAssertTrue(try XCTUnwrap(comparison.shoulders?.exampleSentence(numbered: true)).contains("2"))
     }
 
     func testFirstPageStandsOutsideOfTheQuestionnaire() {

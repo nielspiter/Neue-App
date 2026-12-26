@@ -296,7 +296,7 @@ struct CheckInResultView: View {
     private func sentence(_ story: LineStory) -> String {
         guard let comparison = story.comparison else { return T("result.line.first") }
         guard !hideNumbers, let change = comparison.shoulders else { return T("result.line.new") }
-        if ScreenshotSupport.showsExamples { return change.exampleSentence }
+        if ScreenshotSupport.showsExamples { return change.exampleSentence() }
         if change.isSame { return T("result.shoulders.same") }
         return change.percent > 0 ? T("result.shoulders.wider") : T("result.shoulders.narrower")
     }

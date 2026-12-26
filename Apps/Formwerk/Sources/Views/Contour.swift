@@ -248,7 +248,13 @@ struct GapFigure: View {
             if fillsBody { FigureShape(from: first, to: newest, place: place, part: part).fill(Ink.body) }
             if !first.isEmpty, showsFirst || !sides.isEmpty {
                 GapShape(from: first, to: newest, sides: sides.only(.wider), place: place, part: part).fill(gapColor)
-                FigureShape(to: first, place: place).stroke(oldColor, style: StrokeStyle(lineWidth: oldWidth, lineCap: .round, lineJoin: .round))
+                if fillsBody {
+                    FigureShape(to: first, place: place).stroke(oldColor, style: StrokeStyle(lineWidth: oldWidth, lineCap: .round, lineJoin: .round))
+                } else {
+                    // Auf dem Foto nur am Spalt: Eine verrutschte Ärmelkante stünde sonst als Haken neben der neuen Linie.
+                    GapShape(from: first, to: newest, sides: sides, place: place, part: part)
+                        .stroke(oldColor, style: StrokeStyle(lineWidth: oldWidth, lineCap: .round, lineJoin: .round))
+                }
                 HatchShape(from: first, to: newest, sides: sides.only(.narrower), place: place, least: leastGap, part: part)
                     .stroke(lineColor, lineWidth: Hatch.width)
             }

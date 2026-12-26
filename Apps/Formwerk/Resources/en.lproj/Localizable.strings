@@ -429,4 +429,6 @@
 "me.times" = "%d×";
 "example.person" = "Example person, made with AI.";
 "example.numbers" = "The numbers are not measured from this photo.";
+"example.shoulders.wider" = "The shoulders are wider.";
+"example.shoulders.wider.by" = "The shoulders are %d\U00A0%% wider.";
 "kern.error.notConfigured" = "Analysis isn’t possible right now. Your photo was not sent. You can save it without AI and still compare.";

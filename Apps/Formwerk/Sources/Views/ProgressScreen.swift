@@ -80,7 +80,7 @@ struct ProgressScreen: View {
     /// Eine Zahl steht nur bei den Schultern in der Überschrift, nie bei Taille, Gewicht oder Körperfett.
     private func headline(_ lines: HistoryLines) -> String {
         guard current == .shoulders, !hidesNumbers, let change = lines.latest?.shoulders else { return T("hist.title") }
-        if ScreenshotSupport.showsExamples { return change.exampleSentence }
+        if ScreenshotSupport.showsExamples { return change.exampleSentence(numbered: true) }
         if change.isSame { return T("hist.shoulders.same") }
         return change.percent > 0 ? T("hist.shoulders.wider", change.percent) : T("hist.shoulders.narrower", -change.percent)
     }

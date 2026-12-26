@@ -429,4 +429,6 @@
 "me.times" = "%d×";
 "example.person" = "Przykładowa osoba, stworzona przez AI.";
 "example.numbers" = "Liczby nie pochodzą z pomiaru tego zdjęcia.";
+"example.shoulders.wider" = "Barki są szersze.";
+"example.shoulders.wider.by" = "Barki są szersze o %d\U00A0%%.";
 "kern.error.notConfigured" = "Analiza nie jest teraz możliwa. Twoje zdjęcie nie zostało wysłane. Możesz zapisać je bez AI i mimo to porównywać.";
