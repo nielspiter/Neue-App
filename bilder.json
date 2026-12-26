@@ -2185,5 +2185,54 @@
    "erzeugt/murento-ecke-3.png"
   ],
   "size": "1024x1536"
+ },
+ {
+  "name": "pfote-hund",
+  "prompt": "Realistic high-end pet photography, natural soft daylight, crisp fur detail, true to life, no text, no collar, no illustration look. A healthy adult medium-sized short-haired dog with a rich chocolate-brown coat, slim build, sitting very upright and narrow, front legs straight and close together, body slightly turned to the right, head up, both ears visible, calm look. The complete dog from ear tips to all visible paws, paws fully visible on the ground, nothing cropped. Isolated on a fully transparent background, clean natural fur edge, no shadow, no grass.",
+  "size": "1024x1536",
+  "transparent": true
+ },
+ {
+  "name": "pfote-katze",
+  "prompt": "Realistic high-end pet photography, natural soft daylight, crisp fur detail, true to life, no text, no collar, no illustration look. A healthy adult tabby and white short-haired cat sitting very upright and narrow, front paws together, tail curled beside the body, body slightly turned to the right, both ears visible. The complete cat from ear tips to all paws, nothing cropped. Isolated on a fully transparent background, clean natural fur edge, no shadow.",
+  "size": "1024x1536",
+  "transparent": true
+ },
+ {
+  "name": "pfote-nah-pfote",
+  "prompt": "A realistic smartphone close-up of exactly the same dog as in the reference image, same chocolate-brown coat, plain light grey background, soft daylight, sharp. The underside of its front paw held gently by a hand: dark pads, the skin between the pads clearly reddened and slightly moist, no blood, no open wound.",
+  "images": [
+   "erzeugt/pfote-hund.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "pfote-nah-ohr",
+  "prompt": "A realistic smartphone close-up of exactly the same dog as in the reference image, same chocolate-brown coat, plain light grey background, soft daylight, sharp. Its head from the side with the ear flap in the centre, healthy ear.",
+  "images": [
+   "erzeugt/pfote-hund.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "pfote-nah-maul",
+  "prompt": "A realistic smartphone close-up of exactly the same dog as in the reference image, same chocolate-brown coat, plain light grey background, soft daylight, sharp. Its muzzle and lips from the side, mouth closed, healthy.",
+  "images": [
+   "erzeugt/pfote-hund.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "pfote-nah-auge",
+  "prompt": "A realistic smartphone close-up of exactly the same dog as in the reference image, same chocolate-brown coat, plain light grey background, soft daylight, sharp. Its eye in the centre of the picture, clear healthy brown eye.",
+  "images": [
+   "erzeugt/pfote-hund.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "rasen-schatten",
+  "prompt": "Realistic smartphone photograph, eye level looking down at a garden lawn beside a wooden fence. The fence throws a clearly visible hard shadow edge across the grass. In the shaded strip along the fence the grass is thin with patches of soft green moss and some bare soil; on the sunny side the lawn is dense and green. Natural daylight, sharp, no people, no text.",
+  "size": "1024x1536"
  }
 ]
