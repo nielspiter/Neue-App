@@ -53,11 +53,9 @@ struct CareCalendarView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header(book)
-                YearField(current: book.month, progress: CGFloat(book.agenda.progress), shares: shares, first: book.firstMonth, height: isLarge ? 150 : 194,
+                YearField(current: book.month, progress: CGFloat(book.agenda.progress), shares: shares, first: book.firstMonth, height: isLarge ? 150 : 212,
                           wide: 72, deck: isLarge ? 42 : 50,
                           selected: picked,
-                          // Bei größter Schrift steht der Stand groß beim Monat.
-                          note: isLarge ? nil : state,
                           onMonth: { month in
                               Haptics.tick()
                               lane = month
@@ -94,7 +92,7 @@ struct CareCalendarView: View {
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle(MonthName.long(month))
-                if isLarge { Text(state).font(.subheadline).foregroundStyle(Rasen.mute) }
+                Text(state).font(.subheadline).foregroundStyle(Rasen.mute)
             }
             .wholeLine()
             .accessibilityElement(children: .ignore)
@@ -366,8 +364,16 @@ struct CalculatorView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    amounts
-                    Hairline().padding(.top, 14)
+                    let parts = Calculator.parts(material, total: result.total)
+                    BigNumber(parts.value, parts.unit, size: 72)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(T("calc.total")) \(parts.value) \(parts.unit)")
+                    if result.warns { note(T("calc.warn.\(material.rawValue)"), color: Rasen.warn).padding(.bottom, 8) }
+                    stepper(T("calc.area"), "\(Calculator.number(area)) m²", value: $area, range: 5...20_000, step: area >= 500 ? 50 : 5)
+                    Hairline()
+                    stepper(T("calc.per"), "\(Int(perSquareMeter)) \(unit)", value: $perSquareMeter, range: material.range, step: material.step)
+                    note(T("calc.per.footer", Int(material.perSquareMeter), unit), color: Rasen.mute).padding(.bottom, 12)
+                    Hairline()
                     Text(T("calc.hint.\(material.rawValue)")).font(.body).foregroundStyle(Rasen.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 14)
@@ -386,30 +392,18 @@ struct CalculatorView: View {
         }
     }
 
-    /// Gleiche Bauform wie auf der Schritt-Seite: große Menge, darunter Fläche und Menge je m² mit Minus und Plus.
-    private var amounts: some View {
-        let parts = Calculator.parts(material, total: result.total)
-        let perText = material.isWater ? T("plan.per.water", Int(perSquareMeter)) : "\(Int(perSquareMeter)) g"
-        return VStack(alignment: .leading, spacing: 10) {
-            BigNumber(parts.value, parts.unit, size: 84)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(T("calc.total")) \(parts.value) \(parts.unit)")
-            AmountStepper(value: "\(Calculator.number(area)) m²", hint: T("calc.area"), label: T("calc.area")) { up in changeArea(up: up) }
-            AmountStepper(value: perText, hint: T("calc.per"), label: T("calc.per")) { up in changePer(up: up) }
-            if result.warns { note(T("calc.warn.\(material.rawValue)"), color: Rasen.warn) }
-            note(T("calc.per.footer", Int(material.perSquareMeter), unit), color: Rasen.mute)
-        }
-    }
-
-    private func changeArea(up: Bool) { area = max(StepPlan.changedArea(area, up: up), 5) }
-
-    private func changePer(up: Bool) {
-        let next = perSquareMeter + (up ? material.step : -material.step)
-        perSquareMeter = min(max(next, material.range.lowerBound), material.range.upperBound)
-    }
-
     private func note(_ text: String, color: Color) -> some View {
         Text(text).font(.footnote).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func stepper(_ title: String, _ text: String, value: Binding<Double>, range: ClosedRange<Double>, step: Double) -> some View {
+        Stepper(value: value, in: range, step: step) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).font(.subheadline).foregroundStyle(Rasen.mute)
+                Text(text).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Rasen.ink)
+            }
+        }
+        .padding(.vertical, 10)
     }
 }
 

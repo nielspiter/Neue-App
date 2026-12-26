@@ -378,7 +378,7 @@
 "advice.sun.if" = "Nur ab vier Sonnenstunden am Tag";
 "care.rake" = "Moos ausrechen";
 "care.loosen" = "Verdichteten Boden lockern";
-"calendar.legend.lanes" = "Jede Bahn ist ein Monat, gemäht heißt gemacht.";
+"calendar.legend.lanes" = "Gemäht ist gemacht.";
 "calendar.legend" = "Grau ist vorbei und nicht abgehakt.";
 "calendar.legend.start" = "Hell sind die Monate vor deinem Start.";
 "paywall.example.title" = "Moos und kahle Erde am Zaun";

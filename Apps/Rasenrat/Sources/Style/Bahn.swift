@@ -432,8 +432,6 @@ struct YearField: View {
     var showsMonths = true
     /// Angetippter Monat; sein Buchstabe ist hervorgehoben.
     var selected: Int?
-    /// Stand des angetippten Monats, steht direkt unter seiner Bahn („3 von 4 gemacht“).
-    var note: String?
     /// Tipp auf eine Bahn. Ohne Aktion ist das Feld ein Bild.
     var onMonth: ((Int) -> Void)?
     /// VoiceOver-Text je Monat.
@@ -443,7 +441,6 @@ struct YearField: View {
     private static let bleed: CGFloat = 16
     /// Abstand zu den Monatsnamen: Die Halme hängen unten über und dürfen kein Wort berühren.
     private var monthGap: CGFloat { (9 * blade).rounded(.up) }
-    private static let noteRoom: CGFloat = 20
 
     /// Der Mäher steht nie so weit oben, dass sein Griff in die Zeile darüber ragt (Griff 1,47 × Breite über der Mitte).
     private var shown: CGFloat {
@@ -453,7 +450,7 @@ struct YearField: View {
 
     private var roomBelow: CGFloat {
         guard showsMonths else { return 0 }
-        return 18 + monthGap + (note == nil ? 0 : Self.noteRoom)
+        return 18 + monthGap
     }
 
     var body: some View {
@@ -473,26 +470,10 @@ struct YearField: View {
                     if let onMonth { taps(lanes, onMonth) }
                 }
                 .frame(width: w, height: height + 8, alignment: .topLeading)
-                if showsMonths {
-                    VStack(spacing: 2) {
-                        months(lanes)
-                        if let note { noteLine(note, lanes) }
-                    }
-                }
+                if showsMonths { months(lanes) }
             }
         }
         .frame(height: height + 8 + roomBelow)
-    }
-
-    private func noteLine(_ text: String, _ lanes: [(x: CGFloat, width: CGFloat)]) -> some View {
-        let month = min(max(selected ?? current, 1), 12)
-        let lane = lanes[month - 1]
-        return CenteredUnder(center: lane.x + lane.width / 2) {
-            Text(text).font(.footnote.weight(.semibold)).foregroundStyle(Rasen.ink).lineLimit(1)
-        }
-        .frame(height: 18)
-        .dynamicTypeSize(...DynamicTypeSize.large)
-        .accessibilityHidden(true)
     }
 
     private var shape: GrassSpec.Shape {
@@ -530,24 +511,6 @@ struct YearField: View {
         .frame(height: 18)
         .dynamicTypeSize(...DynamicTypeSize.large)
         .accessibilityHidden(true)
-    }
-}
-
-/// Setzt einen kurzen Text mittig unter eine Stelle, ohne dass er am Rand übersteht.
-private struct CenteredUnder: Layout {
-    let center: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let own = subviews.first?.sizeThatFits(.unspecified) ?? .zero
-        return CGSize(width: proposal.width ?? own.width, height: own.height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard let text = subviews.first else { return }
-        let own = text.sizeThatFits(.unspecified)
-        let limit = max(bounds.width - own.width, 0)
-        let x = min(max(center - own.width / 2, 0), limit)
-        text.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY), proposal: .unspecified)
     }
 }
 
