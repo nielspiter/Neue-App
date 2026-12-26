@@ -41,6 +41,7 @@
 5-ausschuettungen-unten -shotStage 2 -seedDemo YES -startTab ausschuettungen -shotUnten YES
 5-ausschuettungen-ohne-plus -shotStage 2 -seedDemo YES -startTab ausschuettungen -shotUnten YES -shotOhnePlus YES
 5-ausschuettungen-oesterreich -shotStage 2 -seedDemo YES -startTab ausschuettungen -depot.land at
+5-ausschuettungen-oesterreich-unten -shotStage 2 -seedDemo YES -startTab ausschuettungen -depot.land at -shotUnten YES
 6-wissen -shotStage 2 -seedDemo YES -startTab wissen
 7-ich -shotStage 2 -seedDemo YES -startTab ich
 7-ich-unten -shotStage 2 -seedDemo YES -startTab ich -shotUnten YES
@@ -56,6 +57,7 @@
 3e-position-wert -shotStage 2 -seedDemo YES -shotOpen positionswert
 4b-ganzer-beleg -shotStage 2 -shotOpen pruefen-ganz
 4c-pruefen-nachfrage -shotStage 2 -shotOpen pruefen-nachfrage
+4c-pruefen-nachfrage-gebuehr -shotStage 2 -shotOpen pruefen-nachfrage -shotFeld gebuehren
 4c-pruefen-vor-steuern -shotStage 2 -shotOpen pruefen-vor-steuern
 4c-pruefen-dollar -shotStage 2 -shotOpen pruefen-dollar
 5-ausschuettungen-gerollt -shotStage 2 -seedDemo YES -startTab ausschuettungen -shotRollen 0.1

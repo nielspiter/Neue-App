@@ -648,6 +648,10 @@ struct Entwurf {
     var umrechnungUnsicher = false
     /// Gelesen, aber nicht bewiesen, und etwas spricht dagegen: Das Feld bleibt leer, statt einen Wert vorzuschlagen, der falsch sein kann.
     private(set) var zurueckgehalten: Set<PruefFeld> = []
+    /// Was in einem zurückgehaltenen Feld auf dem Beleg steht; unter null eine gutgeschriebene Steuer. Es zählt erst, wenn der Nutzer es bestätigt.
+    private var fraglicheWerte: [PruefFeld: Double] = [:]
+    /// Steuern, die wieder dastehen, weil die Summe mit der eingetragenen Gebühr aufgeht.
+    private var nachgetragen: Set<PruefFeld> = []
     /// Ein Tag, der auf dem Beleg steht, aber nicht sicher der gesuchte ist (Valuta, Briefdatum).
     private(set) var andererTag: Date?
     /// Eine schon gespeicherte Buchung wird korrigiert.
@@ -776,22 +780,49 @@ struct Entwurf {
     }
 
     private mutating func halteZurueck(_ e: ErkannteAbrechnung) {
-        zurueckgehalten = unsicher.filter { !bestaetigt.contains($0) && !Self.taugt($0, e) && !istLeer($0) }
-        for feld in zurueckgehalten where feld.istZahl { setzeVorgabe(feld, nil) { _ in "" } }
-        if zurueckgehalten.contains(.steuern) { steuerGutgeschrieben = false }
-        guard zurueckgehalten.contains(.datum) else { return }
+        let neu = unsicher.filter { !bestaetigt.contains($0) && !Self.taugt($0, e) && !istLeer($0) }
+        zurueckgehalten.formUnion(neu)
+        for feld in neu where feld.istZahl {
+            // Ein errechneter oder umgerechneter Betrag steht so nicht auf dem Beleg: Den zeigt die App nicht als gelesen.
+            let gedruckt = !e.fundstelle(feld).isEmpty && !e.umgerechnet.contains(feld) && (feld != .kurs || e.fremdwaehrung == nil)
+            fraglicheWerte[feld] = gedruckt ? vorgaben[feld].map { feld == .steuern && steuerGutgeschrieben ? -$0.wert : $0.wert } : nil
+            setzeVorgabe(feld, nil) { _ in "" }
+        }
+        if neu.contains(.steuern) { steuerGutgeschrieben = false }
+        guard neu.contains(.datum) else { return }
         andererTag = datum
         datum = nil
     }
 
     /// Passt ein zurückgehaltener Kurs (oder die Stückzahl) zu dem, was gerade eingetragen wurde, steht er wieder da: Jetzt ist er bewiesen.
     private mutating func holeZurueck(nach feld: PruefFeld) {
+        if feld == .gebuehren { holeSteuernZurueck() }
         guard let e = erkannt, feld == .stueck || feld == .kurs, let b = zahl(.betrag), !offenePruefung.contains(.betrag) else { return }
         if feld == .stueck, zurueckgehalten.contains(.kurs), istLeer(.kurs), DokumentLeser.ergibt(stueck: zahl(.stueck), kurs: e.kurs, betrag: b, genau: !e.summeBelegt) {
             setzeVorgabe(.kurs, e.kurs) { $0.feld(2...4) }
         } else if feld == .kurs, zurueckgehalten.contains(.stueck), istLeer(.stueck), DokumentLeser.ergibt(stueck: e.stueck, kurs: zahl(.kurs), betrag: b, genau: !e.summeBelegt) {
             setzeVorgabe(.stueck, e.stueck) { $0.genau }
         }
+    }
+
+    /// Geht die Summe des Belegs mit der eingetragenen Gebühr und den gelesenen Steuern auf, sind auch die Steuern bewiesen. Passt eine andere
+    /// Gebühr nicht mehr dazu, verschwinden sie wieder.
+    private mutating func holeSteuernZurueck() {
+        for feld in nachgetragen where !bestaetigt.contains(feld) { setzeFraglich(feld, nil) }
+        nachgetragen = []
+        var neu = self
+        for feld in [PruefFeld.steuern, .quellensteuer] where zurueckgehalten.contains(feld) && !bestaetigt.contains(feld) && istLeer(feld) {
+            guard let wert = fraglicheWerte[feld] else { return }
+            neu.setzeFraglich(feld, wert)
+            neu.nachgetragen.insert(feld)
+        }
+        if !neu.nachgetragen.isEmpty, neu.abgleich?.passt == true { self = neu }
+    }
+
+    /// Trägt einen zurückgehaltenen Wert ein oder nimmt ihn wieder heraus, bei der Steuer samt ihrer Richtung.
+    private mutating func setzeFraglich(_ feld: PruefFeld, _ wert: Double?) {
+        if feld == .steuern { steuerGutgeschrieben = (wert ?? 0) < 0 }
+        setzeVorgabe(feld, wert.map { abs($0) }) { feld == .stueck ? $0.genau : feld == .kurs ? $0.feld(2...4) : $0.feld() }
     }
 
     private static func offeneBetraege(_ e: ErkannteAbrechnung, _ art: BuchungsArt) -> Set<PruefFeld> {
@@ -839,8 +870,17 @@ struct Entwurf {
     var abgleich: DokumentLeser.Abgleich? {
         guard quelle == .dokument, var e = erkannt else { return nil }
         e.art = art
-        let steuer = (zahl(.steuern) ?? 0) * (steuerGutgeschrieben && kannGutschriftSein ? -1 : 1)
-        return DokumentLeser.abgleich(e, betrag: zahl(.betrag), gebuehren: zahl(.gebuehren) ?? 0, steuern: steuer, quellensteuer: zahl(.quellensteuer) ?? 0)
+        // Rechnet der Beleg nur bis zu einer Summe vor Steuern, zählt die eingetragene Steuer hier nicht mit.
+        return DokumentLeser.abgleich(e, betrag: zahl(.betrag), gebuehren: zahl(.gebuehren) ?? 0, steuern: e.steuerDanach ? e.steuern : eingetrageneSteuer,
+                                      quellensteuer: zahl(.quellensteuer) ?? 0)
+    }
+
+    private var eingetrageneSteuer: Double { (zahl(.steuern) ?? 0) * (steuerGutgeschrieben && kannGutschriftSein ? -1 : 1) }
+
+    /// Was mit der eingetragenen Steuer ankam, wenn der Beleg selbst nur die Summe davor nennt.
+    var nachSteuern: Double? {
+        guard let e = erkannt, e.steuerDanach, let a = abgleich, a.passt, abs(eingetrageneSteuer - e.steuern) >= 0.005 else { return nil }
+        return Rechner.runde(a.beleg + e.steuern - eingetrageneSteuer)
     }
 
     /// Gelesen ist nur die Valuta oder ein anderer Nebentag, gebraucht wird der Handelstag.
@@ -891,6 +931,33 @@ struct Entwurf {
         // Ein Abzug, der auf dem Beleg steht, aber nicht ins Feld kam, zählt nicht als null: Erst die Eingabe entscheidet.
         guard !vomAbgleich.isDisjoint(with: offen), !zurueckgehalten.contains(where: { $0.istGeld && offen.contains($0) && istLeer($0) }), abgleich?.passt == true else { return offen }
         return offen.filter { !vomAbgleich.contains($0) }
+    }
+
+    /// Immer nur eine Rückfrage steht offen: die angetippte, sonst die erste. Fragen allein bestätigt nichts.
+    func frage(_ angetippt: PruefFeld?) -> PruefFeld? {
+        let offen = offenePruefung
+        return angetippt.flatMap { offen.contains($0) ? $0 : nil } ?? offen.first
+    }
+
+    /// Ein gelesener, aber nicht bewiesener Wert, so geschrieben, wie er auf dem Beleg steht. Im Feld steht er erst nach der Bestätigung.
+    func fraglich(_ feld: PruefFeld) -> String? {
+        guard istLeer(feld), offenePruefung.contains(feld) else { return nil }
+        if feld == .datum { return andererTag?.local(date: .numeric, time: .omitted) }
+        guard let wert = fraglicheWerte[feld] else { return nil }
+        let text = feld == .stueck ? wert.eingabe : feld == .kurs ? wert.kursGenau : abs(wert).geldImmer
+        return wert < 0 ? "− " + text : text
+    }
+
+    /// „Stimmt so“: übernimmt den gelesenen Wert. Was fehlt, lässt sich nicht bestätigen.
+    mutating func bestaetige(_ feld: PruefFeld) {
+        guard offenePruefung.contains(feld) else { return }
+        if istLeer(feld) {
+            if feld == .datum, let andererTag { return waehle(datum: andererTag) }
+            guard let wert = fraglicheWerte[feld] else { return }
+            setzeFraglich(feld, wert)
+        }
+        bestaetigt.insert(feld)
+        holeZurueck(nach: feld)
     }
 
     /// Steht in diesem Feld nichts, was man bestätigen könnte?
@@ -985,6 +1052,9 @@ struct Entwurf {
         vomAbgleich = Self.nurVomAbgleich(e)
         if !bestaetigt.contains(.datum) { datum = e.datum }
         andererTag = nil
+        zurueckgehalten = []
+        fraglicheWerte = [:]
+        nachgetragen = []
         halteZurueck(e)
     }
 
@@ -1023,7 +1093,9 @@ struct Entwurf {
     }
 
     /// Beim Antippen verschwinden die Tausenderzeichen, danach stehen sie wieder da. An Wert und Bestätigung ändert das nichts.
+    /// Wer eine Erstattung ansagt und dann nichts einträgt, hat nichts gesagt.
     mutating func bearbeite(_ feld: PruefFeld, an: Bool) {
+        if feld == .steuern, !an, istLeer(.steuern), offenePruefung.contains(.steuern) { steuerGutgeschrieben = false }
         guard var v = vorgaben[feld], v.text == text(feld) else { return }
         v.text = an ? Eingabe.ungruppiert(v.gruppiert) : v.gruppiert
         vorgaben[feld] = v
@@ -1146,8 +1218,8 @@ struct Entwurf {
     /// Satz über „Speichern“, solange es noch nicht geht: zuerst, was fehlt, dann, was nur noch zu bestätigen ist.
     var wasFehlt: String? {
         func liste(_ felder: [PruefFeld]) -> String { felder.map { titel($0) }.joined(separator: ", ") }
-        let leer = offenePruefung.filter { istLeer($0) }
-        let fehlt = leer + fehlend.filter { !leer.contains($0) }
+        let leer = offenePruefung.filter { istLeer($0) && fraglich($0) == nil }
+        let fehlt = leer + fehlend.filter { !leer.contains($0) && fraglich($0) == nil }
         // Beides offen, Fehlendes und zu Prüfendes: Der Satz nennt alles, nicht nur das Leere.
         let alles = offenePruefung + fehlt.filter { !offenePruefung.contains($0) }
         if !fehlt.isEmpty { return T(alles.count > fehlt.count ? "open.left" : "capture.needed", liste(alles.count > fehlt.count ? alles : fehlt)) }
@@ -1237,8 +1309,8 @@ struct Entwurf {
     /// Woher das Band zum gewählten Feld kommt: die Zeilen, aus denen der Wert gelesen wurde, oder bei einem offenen, leeren Feld die Zeile, die es
     /// beschriftet und deren Wert nicht zu lesen war. Leer, wenn es keine eindeutige Stelle gibt: Dann verbindet kein Band.
     func bandStellen(_ feld: PruefFeld) -> [DokumentLeser.GeleseneZeile] {
-        // Ein Abzug oder Tag, der gelesen, aber nicht bewiesen ist: Die Zeile zeigt, wo er steht, auch wenn das Feld leer bleibt.
-        let gelesen = wieGelesen(feld) || (istLeer(feld) && zurueckgehalten.contains(feld) && [.datum, .gebuehren, .steuern, .quellensteuer].contains(feld))
+        // Gelesen, aber nicht bewiesen: Die Zeile zeigt, wo es steht, auch wenn das Feld leer bleibt.
+        let gelesen = wieGelesen(feld) || (istLeer(feld) && zurueckgehalten.contains(feld) && ([.datum, .gebuehren, .steuern, .quellensteuer].contains(feld) || fraglicheWerte[feld] != nil))
         if gelesen, !belegStellen(feld).isEmpty { return belegStellen(feld) }
         guard istLeer(feld), offenePruefung.contains(feld) else { return [] }
         return beschrifteteZeile(feld).map { [$0] } ?? []

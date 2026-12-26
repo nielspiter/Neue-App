@@ -153,7 +153,7 @@
 "payouts.last12" = "Letzte 12 Monate";
 "payouts.permonth" = "Im Schnitt pro Monat";
 "payouts.yoc" = "Ausschüttungen im Verhältnis zum Kaufwert";
-"payouts.figures.note" = "Vor Steuern, berechnet aus den erfassten Gutschriften. Keine Empfehlung.";
+"payouts.figures.note" = "Berechnet aus den erfassten Gutschriften. Keine Empfehlung.";
 "booking.corporate" = "Kapitalmaßnahme";
 "field.pieces.after" = "Stück danach";
 "field.price.optional" = "Kurs danach (falls bekannt)";
@@ -393,11 +393,17 @@
 "open.other" = "Anders eintragen";
 "open.change" = "Ändern";
 "open.refund" = "Erstattung eintragen";
+"open.compare" = "Nicht sicher gelesen. Bitte mit dem Beleg vergleichen.";
+"open.withheld" = "Es wurde Steuer abgezogen";
+"check.sum.before" = "Vor Steuern ergibt das %1$@, der Beleg nennt %2$@. Bitte prüfen.";
+"check.aftertax" = "Nach Steuern: %@";
+"payouts.net.full" = "ohne Abzug erhalten";
+"payouts.figures.before" = "Kennzahlen vor Steuern";
 "open.unproven" = "Nicht sicher gelesen";
 "open.taxletter" = "Die Summe ist vor Steuern. Die Steuer steht auf der Steuermitteilung.";
 "open.beforetax" = "Die Summe auf diesem Beleg ist vor Steuern.";
 "open.left" = "Noch offen: %@.";
-"check.date.hint" = "Gelesen: %1$@. Nicht sicher als „%2$@“.";
+"check.date.hint" = "Steht auf dem Beleg, aber nicht eindeutig als „%@“.";
 "check.sum.two" = "Mit Gebühren und Steuern ergibt das %1$@. Die beiden Gutschriften auf dem Beleg ergeben zusammen %2$@. Bitte prüfen.";
 "capture.foreign.rate" = "Beleg in %1$@. Umrechnung laut Beleg: %2$@.";
 "capture.foreign.unsure" = "Beleg in %1$@. Der Umrechnungskurs ist nicht sicher gelesen. Bitte die Beträge in %2$@ eintragen.";

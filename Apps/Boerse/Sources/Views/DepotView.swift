@@ -77,6 +77,7 @@ struct DepotView: View {
                             if let streifen { streifenBlatt(streifen).transition(.offset(y: 40).combined(with: .opacity)) }
                             stapel
                         }
+                        .padding(.trailing, bandlage?.platz ?? 0)
                         .backgroundPreferenceValue(Depotanker.self) { anker in
                             GeometryReader { geo in belegweg(anker, geo) }.accessibilityHidden(true)
                         }
@@ -209,6 +210,25 @@ struct DepotView: View {
 
     // MARK: Neuer Beleg
 
+    /// Solange das Band nach dem Speichern zu sehen ist, sind beide Blätter schmaler, wie auf dem Startplan. Es läuft ganz neben ihnen, und bis
+    /// zum Rand des Bildschirms bleiben mindestens 16.
+    struct Bandlage: Equatable {
+        /// So viel schmaler sind die Blätter.
+        var platz: CGFloat
+        /// Vom rechten Rand der Blätter bis zur Außenkante des Bands.
+        var aussen: CGFloat
+        var breite: CGFloat
+
+        static let weit = Bandlage(platz: 32, aussen: 32, breite: 14)
+        /// Schmales iPhone oder größte Schrift: Name und Betrag brauchen den Platz.
+        static let schmal = Bandlage(platz: 12, aussen: 16, breite: 10)
+    }
+
+    private var bandlage: Bandlage? {
+        guard streifen?.imDepotwert == true else { return nil }
+        return schriftgroesse.isAccessibilitySize || Geraet.breite < 350 ? .schmal : .weit
+    }
+
     private var jetzigerStand: Stand {
         Stand(wert: Rechner.depotwert(daten), belege: Self.quellen(positionen: positionen, buchungen: buchungen).belege)
     }
@@ -321,16 +341,16 @@ struct DepotView: View {
     private func belegweg(_ anker: [Depotstelle: Anchor<CGRect>], _ geo: GeometryProxy) -> some View {
         var band: Belegband?
         if bandDa, let zeile = anker[.zeile], let zahl = anker[.zahl], let blatt = anker[.blatt] {
-            band = Self.band(zeile: geo[zeile], position: anker[.position].map { geo[$0] }, zahl: geo[zahl], rand: geo[blatt].maxX)
+            band = Self.band(zeile: geo[zeile], position: anker[.position].map { geo[$0] }, zahl: geo[zahl], rand: geo[blatt].maxX, lage: bandlage ?? .weit)
         }
         return Blattband(blaetter: [Depotstelle.streifen, .blatt].compactMap { stelle in anker[stelle].map { geo[$0] } }, band: band, gezogen: bandZug)
     }
 
-    /// Vom Streifen im Seitenrand an der Summe vorbei zur geänderten Position. Gehört der Beleg zu keiner einzelnen Zeile (mehrere Papiere, alles
+    /// Vom Streifen neben den Blättern an der Summe vorbei zur geänderten Position. Gehört der Beleg zu keiner einzelnen Zeile (mehrere Papiere, alles
     /// verkauft), endet es unter der Summe.
-    static func band(zeile: CGRect, position: CGRect?, zahl: CGRect, rand: CGFloat) -> Belegband {
+    static func band(zeile: CGRect, position: CGRect?, zahl: CGRect, rand: CGFloat, lage: Bandlage) -> Belegband {
         let summe = Markerlage.rahmen(zeile: zahl.height, breite: zahl.width).offsetBy(dx: zahl.minX, dy: zahl.minY)
-        return .imRand(von: Markerlage.strich(zeile), nach: position.map(Markerlage.strich) ?? summe, rand: rand)
+        return .neben(von: Markerlage.strich(zeile), nach: position.map(Markerlage.strich) ?? summe, aussen: rand + lage.aussen, breite: lage.breite)
     }
 
     // MARK: Blatt und Stapel
@@ -418,7 +438,7 @@ struct DepotView: View {
     private func positionsListe(_ sortiert: [Position]) -> some View {
         let namen = Depotblatt.namen(positionen)
         let gesamt = Rechner.depotwert(daten)
-        let geaendert = streifen?.isin
+        let geaendert = streifen?.isin, breite = Geraet.breite - 2 * stil.rand - (bandlage?.platz ?? 0)
         // Die eben geänderte Position ist immer zu sehen, auch wenn sie sonst unter „weitere“ stünde.
         let sichtbar = sortiert.enumerated().filter { alleOffen || $0.offset < Self.hoechstens || $0.element.isin.uppercased() == geaendert }
         let rest = sortiert.count - sichtbar.count
@@ -426,7 +446,7 @@ struct DepotView: View {
             (name: namen[$0.element.isin.uppercased()] ?? $0.element.name, betrag: Self.zeilenWert($0.element, einzige: sortiert.count == 1))
         }
         // Passt irgendwo ein Wort nicht neben den Betrag, stehen in allen Zeilen die Beträge unter den Namen.
-        let unter = PositionsZeile.untereinander(zeilen, breite: Geraet.breite - 2 * stil.rand, mitStrich: sortiert.count > 1, massstab: massstab)
+        let unter = PositionsZeile.untereinander(zeilen, breite: breite, mitStrich: sortiert.count > 1, massstab: massstab)
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(sichtbar.enumerated()), id: \.element.element.persistentModelID) { i, eintrag in
                 let position = eintrag.element, neu = geaendert != nil && position.isin.uppercased() == geaendert
@@ -434,7 +454,7 @@ struct DepotView: View {
                     PositionView(position: position)
                 } label: {
                     PositionsZeile(name: zeilen[i].name, betrag: zeilen[i].betrag, prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0,
-                                   farbe: sortiert.count > 1 ? Self.farbe(eintrag.offset) : nil, betragUnten: unter, bestand: neu ? streifen?.rechnung : nil, geaendert: neu)
+                                   farbe: sortiert.count > 1 ? Self.farbe(eintrag.offset) : nil, betragUnten: unter, bestand: neu ? streifen?.rechnung : nil, geaendert: neu, breite: breite)
                 }
                 .buttonStyle(.plain)
             }
@@ -707,10 +727,14 @@ struct PositionsZeile: View {
     /// Gleich nach dem Speichern: „80 + 5 = 85 Stück“ unter dem Namen, und das Band endet an dieser Zeile.
     var bestand: String? = nil
     var geaendert = false
+    /// Breite des Blatts.
+    var breite = Geraet.breite - 2 * stil.rand
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     /// Auf sehr schmalen iPhones rückt der Pfeil näher, damit der Name in zwei Zeilen passt. `breite`: die des Blatts.
     static func pfeilAbstand(_ breite: CGFloat) -> CGFloat { breite < 330 ? 4 : 8 }
+    /// Zwischen Name und Betrag. Neben dem Band ist auf dem schmalsten iPhone sonst kein Platz für „Vanguard FTSE“.
+    static func luecke(_ breite: CGFloat) -> CGFloat { breite < 275 ? 4 : 8 }
 
     /// `true`, sobald in einer Zeile ein einzelnes Wort des Namens nicht neben den Betrag passt oder der Name dort mehr als zwei Zeilen
     /// bräuchte. `massstab`: Vergrößerung der Schrift.
@@ -718,7 +742,7 @@ struct PositionsZeile: View {
         let text = Stil.uiSchrift(.figtree, .regular, 16 * massstab), stark = Stil.uiSchrift(.figtree, .semibold, 16 * massstab)
         func weite(_ t: String, _ s: UIFont) -> CGFloat { (t as NSString).size(withAttributes: [.font: s]).width }
         // Ränder, Strich, Lücke, Abstand zum Pfeil und Pfeil.
-        let fest: CGFloat = 34 + (mitStrich ? 14 : 0) + 8 + pfeilAbstand(breite) + 12
+        let fest: CGFloat = 34 + (mitStrich ? 14 : 0) + luecke(breite) + pfeilAbstand(breite) + 12
         return zeilen.contains { zeile in
             // In der Zeile sind alle Ziffern gleich breit.
             let ziffern = String(zeile.betrag.map { $0.isNumber ? "0" : $0 })
@@ -743,13 +767,13 @@ struct PositionsZeile: View {
     var body: some View {
         // Bei großer Schrift steht der Betrag unter dem Namen, beide auf derselben Kante neben dem Strich.
         let gross = schriftgroesse.isAccessibilitySize
-        HStack(spacing: Self.pfeilAbstand(Geraet.breite - 2 * stil.rand)) {
+        HStack(spacing: Self.pfeilAbstand(breite)) {
             HStack(alignment: gross ? .top : .center, spacing: Bandstrich.abstand) {
                 if let farbe { Bandstrich(farbe: farbe).padding(.top, gross ? 1 : 0) }
                 if betragUnten || gross {
                     VStack(alignment: .leading, spacing: 2) { nameText; betragText }.frame(maxWidth: .infinity, alignment: .leading)
                 } else {
-                    HStack(spacing: 0) { nameText; Spacer(minLength: 8); betragText }
+                    HStack(spacing: 0) { nameText; Spacer(minLength: Self.luecke(breite)); betragText }
                 }
             }
             Pfeil()

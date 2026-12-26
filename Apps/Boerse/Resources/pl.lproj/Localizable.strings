@@ -153,7 +153,7 @@
 "payouts.last12" = "Ostatnie 12 miesięcy";
 "payouts.permonth" = "Średnio miesięcznie";
 "payouts.yoc" = "Stopa wypłat względem kosztu zakupu";
-"payouts.figures.note" = "Przed opodatkowaniem, na podstawie zapisanych wpływów. To nie jest rekomendacja.";
+"payouts.figures.note" = "Na podstawie zapisanych wpływów. To nie jest rekomendacja.";
 "booking.corporate" = "Zdarzenie korporacyjne";
 "field.pieces.after" = "Sztuk po zmianie";
 "field.price.optional" = "Kurs po zmianie (jeśli znany)";
@@ -393,11 +393,17 @@
 "open.other" = "Wpisz inną wartość";
 "open.change" = "Zmień";
 "open.refund" = "Wpisz zwrot";
+"open.compare" = "Odczyt niepewny. Proszę porównać z dokumentem.";
+"open.withheld" = "Podatek został potrącony";
+"check.sum.before" = "Przed podatkiem daje to %1$@, dokument podaje %2$@. Proszę sprawdzić.";
+"check.aftertax" = "Po podatku: %@";
+"payouts.net.full" = "otrzymano bez potrąceń";
+"payouts.figures.before" = "Wskaźniki przed podatkiem";
 "open.unproven" = "Odczyt niepewny";
 "open.taxletter" = "Suma jest przed podatkiem. Podatek podano w zawiadomieniu podatkowym (Steuermitteilung).";
 "open.beforetax" = "Suma w tym dokumencie jest przed podatkiem.";
 "open.left" = "Do uzupełnienia: %@.";
-"check.date.hint" = "Odczytano: %1$@. Niepewne jako „%2$@”.";
+"check.date.hint" = "Jest w dokumencie, ale nie jednoznacznie jako „%@”.";
 "check.sum.two" = "Z opłatami i podatkami daje to %1$@. Oba uznania w dokumencie dają razem %2$@. Proszę sprawdzić.";
 "capture.foreign.rate" = "Dokument w %1$@. Kurs według dokumentu: %2$@.";
 "capture.foreign.unsure" = "Dokument w %1$@. Kurs wymiany odczytano niepewnie. Wpisz kwoty w %2$@.";

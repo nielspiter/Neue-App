@@ -153,7 +153,7 @@
 "payouts.last12" = "Last 12 months";
 "payouts.permonth" = "Average per month";
 "payouts.yoc" = "Yield on cost";
-"payouts.figures.note" = "Before tax, based on recorded payments. Not a recommendation.";
+"payouts.figures.note" = "Based on recorded payments. Not a recommendation.";
 "booking.corporate" = "Corporate action";
 "field.pieces.after" = "Units after the change";
 "field.price.optional" = "Price afterwards (if known)";
@@ -393,11 +393,17 @@
 "open.other" = "Enter another value";
 "open.change" = "Change";
 "open.refund" = "Enter a refund";
+"open.compare" = "Not read with certainty. Please compare with the slip.";
+"open.withheld" = "Tax was deducted";
+"check.sum.before" = "Before tax this comes to %1$@, the slip states %2$@. Please check.";
+"check.aftertax" = "After tax: %@";
+"payouts.net.full" = "received in full";
+"payouts.figures.before" = "Key figures before tax";
 "open.unproven" = "Not read with certainty";
 "open.taxletter" = "The total is before tax. The tax is on the tax notice (Steuermitteilung).";
 "open.beforetax" = "The total on this slip is before tax.";
 "open.left" = "Still open: %@.";
-"check.date.hint" = "Read: %1$@. Not certain as “%2$@”.";
+"check.date.hint" = "On the slip, but not clearly as “%@”.";
 "check.sum.two" = "With fees and taxes this comes to %1$@. The two credits on the slip add up to %2$@. Please check.";
 "capture.foreign.rate" = "Document in %1$@. Exchange rate stated on it: %2$@.";
 "capture.foreign.unsure" = "Document in %1$@. The exchange rate was not read with certainty. Please enter the amounts in %2$@.";
