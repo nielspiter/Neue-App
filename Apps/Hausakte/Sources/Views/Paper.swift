@@ -450,7 +450,7 @@ struct PageMini: View {
     }
 }
 
-/// Vorschau eines Papiers im Querformat: sein Merkmal groß, also Passfoto, Firmenzeichen oder Titel (`PaperFeature`). Mit `quote` das Papier um die
+/// Vorschau eines Papiers im Querformat: sein Merkmal groß, also Passfoto oder farbiges Firmenzeichen (`PaperFeature`). Mit `quote` das Papier um die
 /// Fundstelle, sie selbst vergrößert in der Klammer („Fristen“).
 struct PaperPreview: View {
     let url: URL

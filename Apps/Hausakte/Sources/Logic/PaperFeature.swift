@@ -1,8 +1,8 @@
 import UIKit
 
 /// Das eine Merkmal, an dem man ein Papier auch klein erkennt: auf einer Karte das Passfoto mit den Angaben daneben, auf einem Brief das
-/// Firmenzeichen oder der größte Titel im Kopf. Gemessen wird nur am Bild, auf dem Gerät. Findet sich nichts Deutliches, bleibt der ganze
-/// Kopf (`PaperHead.cut`).
+/// farbige Firmenzeichen im Kopf. Gemessen wird nur am Bild, auf dem Gerät. Findet sich nichts Deutliches, etwa nur ein schwarzer Titel, bleibt
+/// der ganze Kopf (`PaperHead.cut`): Ein Titel allein auf grauer Fläche sieht nach Platzhalter aus.
 enum PaperFeature {
     /// Zusammenhängende Farbe, die sich vom Grund ihrer Zeilen abhebt (Papierpunkte, Grenzen eingeschlossen).
     private struct Blob {
@@ -154,6 +154,8 @@ enum PaperFeature {
         let whole = CGRect(x: 0, y: 0, width: page.width, height: page.height)
         guard let edge = page.cropping(to: strip.intersection(whole)),
               let tone = QuoteLocator.ground(of: UIImage(cgImage: edge)), tone.count == 3 else { return nil }
+        let mark = CGRect(x: area.minX * pixel, y: area.minY * pixel, width: area.width * pixel, height: area.height * pixel).integral
+        guard let cut = page.cropping(to: mark.intersection(whole)), isColored(cut) else { return nil }
         let ground = UIColor(red: tone[0], green: tone[1], blue: tone[2], alpha: 1)
         let side: CGFloat = 45, tallest: CGFloat = 104
         return picture(ground) { size in
@@ -161,6 +163,28 @@ enum PaperFeature {
             let target = CGRect(x: side, y: (size.height - area.height * scale) / 2, width: area.width * scale, height: area.height * scale)
             PaperHead.draw(page, x: area.minX * unit, width: area.width * unit, from: area.minY * unit, to: area.maxY * unit, in: target)
         }
+    }
+
+    /// Farbiges Firmenzeichen oder farbiges Band, kein schwarzer Titel auf Weiß.
+    static func isColored(_ image: CGImage) -> Bool {
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB) else { return false }
+        let cols = min(image.width, 200), rows = min(image.height, 60)
+        guard cols > 0, rows > 0 else { return false }
+        var pixels = [UInt8](repeating: 255, count: cols * rows * 4)
+        let drawn: Bool = pixels.withUnsafeMutableBytes { buffer in
+            guard let ctx = CGContext(data: buffer.baseAddress, width: cols, height: rows, bitsPerComponent: 8, bytesPerRow: cols * 4,
+                                      space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return false }
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: cols, height: rows))
+            return true
+        }
+        guard drawn else { return false }
+        var colored = 0
+        for i in stride(from: 0, to: pixels.count, by: 4) {
+            let high = max(pixels[i], pixels[i + 1], pixels[i + 2])
+            let low = min(pixels[i], pixels[i + 1], pixels[i + 2])
+            if high - low > 50 { colored += 1 }
+        }
+        return colored * 100 > cols * rows * 6
     }
 
     private static func picture(_ ground: UIColor, _ content: (CGSize) -> Void) -> UIImage {

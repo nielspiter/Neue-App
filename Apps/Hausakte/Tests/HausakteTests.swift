@@ -1770,9 +1770,29 @@ final class DeviceReviewTests: XCTestCase {
         XCTAssertNil(PaperFeature.title([UInt8](repeating: 255, count: 595 * 842), cols: 595, rows: 842))
         for paper in DemoPaper.Kind.allCases {
             let image = PaperFeature.cut(DemoPaper.scan(paper))
-            // Der Fahrzeugschein hat kein Foto; dort bleibt der ganze Kopf.
-            XCTAssertEqual(image?.size, paper == .registration ? nil : PaperHead.size, "\(paper)")
+            // Der Fahrzeugschein hat kein Foto; dort bleibt der ganze Kopf, ebenso bei einem Titel ohne Farbe.
+            if paper == .registration { XCTAssertNil(image) }
+            if paper == .passport || paper == .idCard { XCTAssertNotNil(image, "\(paper)") }
+            if let image { XCTAssertEqual(image.size, PaperHead.size, "\(paper)") }
         }
+    }
+
+    /// Ein schwarzer Titel ist kein Firmenzeichen, ein blauer Schriftzug schon.
+    func testOnlyColoredSignsStandAlone() throws {
+        func band(_ color: UIColor) throws -> CGImage {
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let size = CGSize(width: 200, height: 40)
+            let image = UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+                UIColor.white.setFill()
+                ctx.fill(CGRect(origin: .zero, size: size))
+                color.setFill()
+                ctx.fill(CGRect(x: 20, y: 10, width: 120, height: 20))
+            }
+            return try XCTUnwrap(image.cgImage)
+        }
+        XCTAssertFalse(PaperFeature.isColored(try band(.black)))
+        XCTAssertTrue(PaperFeature.isColored(try band(UIColor(red: 0.1, green: 0.3, blue: 0.8, alpha: 1))))
     }
 
     /// Ausweise in „Fristen“: Die Klammer steht rechts vom Passfoto und unter dem Vornamen, der leere Bogen bleibt draußen.

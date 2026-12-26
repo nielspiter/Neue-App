@@ -122,14 +122,9 @@ struct FilingView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 12)
             }
-            .scrollIndicatorsFlash(onAppear: isLarge)
-            // Auch bei sehr großer Schrift fest: Der eine Schritt ist immer zu sehen. Der Inhalt endet dann über dem Knopf, damit jede Zeile
-            // weiß, ob sie ganz hineinpasst (`wholeOnly`).
-            if isLarge, question == nil {
-                fileButton.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 4)
-            }
         }
-        .bottomButton(isPinned: question == nil && !isLarge) { fileButton }
+        // Auch bei sehr großer Schrift fest: Der eine Schritt ist immer zu sehen, der Rest rollt darüber.
+        .bottomButton(isPinned: question == nil) { fileButton }
         .background(Palette.paper.ignoresSafeArea())
         .task { await process() }
         .task { await nav.refreshReminders() }
@@ -283,7 +278,6 @@ struct FilingView: View {
             Button { editTitle = true } label: {
                 ValueRow(label: T("filing.paper"), value: title, minHeight: Self.rowHeight, labelWidth: Self.labelWidth, hasLine: false)
             }
-            .wholeOnly(isLarge)
             .accessibilityHint(T("filing.editTitle"))
             .accessibilityIdentifier("filingTitle")
             Menu {
@@ -306,10 +300,9 @@ struct FilingView: View {
                 ValueRow(label: T("filing.folder"), value: folder, hint: d.folderCertainty == .likely && !recognizing ? T("certainty.check") : nil,
                          minHeight: Self.rowHeight, labelWidth: Self.labelWidth)
             }
-            .wholeOnly(isLarge)
             .accessibilityIdentifier("filingFolder")
             if let dl = d.deadline {
-                remindRow(dl).wholeOnly(isLarge)
+                remindRow(dl)
             } else if recognizing, !touched.contains("deadline") {
                 ValueRow(label: T("filing.remind"), value: "…", minHeight: Self.rowHeight, labelWidth: Self.labelWidth).accessibilityHidden(true)
             }
