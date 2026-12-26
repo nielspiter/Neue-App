@@ -337,9 +337,9 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        try? context.delete(model: Plate.self)
-        try? context.delete(model: SupplementLog.self)
-        try? context.delete(model: ShoppingItem.self)
+        try? context.deleteEach(Plate.self)
+        try? context.deleteEach(SupplementLog.self)
+        try? context.deleteEach(ShoppingItem.self)
         try? context.save()
         PlatePhotos.clear()
         targetsStore.targets = nil

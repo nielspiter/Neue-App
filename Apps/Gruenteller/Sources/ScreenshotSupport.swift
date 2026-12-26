@@ -44,9 +44,9 @@ enum ScreenshotSupport {
         guard UserDefaults.standard.bool(forKey: "seedDemo"), !didSeed else { return }
         didSeed = true
         let stand = UserDefaults.standard.string(forKey: "seedStand") ?? ""
-        try? context.delete(model: Plate.self)
-        try? context.delete(model: SupplementLog.self)
-        try? context.delete(model: ShoppingItem.self)
+        try? context.deleteEach(Plate.self)
+        try? context.deleteEach(SupplementLog.self)
+        try? context.deleteEach(ShoppingItem.self)
         try? context.save()
         PlatePhotos.clear()
         badges.reset()
