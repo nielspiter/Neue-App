@@ -173,12 +173,12 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
     // MARK: Willkommen und Bezahlseite
 
     func testWelcomePlateFillsMealByMeal() throws {
-        let all = Z2PaywallHero.meals.count
+        let all = Z2PaywallHero.welcomeMeals.count
         let counts = WelcomeDemo.Step.allCases.map { WelcomeDemoView.count(at: $0, of: all) }
         XCTAssertEqual(counts, counts.sorted())
         XCTAssertEqual(counts.last, all)
         XCTAssertGreaterThan(counts.first ?? 0, 0, "nie ein leerer erster Eindruck")
-        let plate = try XCTUnwrap(Z2PaywallHero.examplePlate())
+        let plate = try XCTUnwrap(Z2PaywallHero.welcomePlate())
         XCTAssertEqual(WelcomeDemoView.shown(plate, at: WelcomeDemo.initialStep(reduceMotion: true)).segments.count, all,
                        "ohne Bewegung gleich der ganze Teller")
     }

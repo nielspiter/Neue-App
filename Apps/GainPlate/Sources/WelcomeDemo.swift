@@ -52,7 +52,7 @@ struct WelcomeDemoView: View {
         let side: CGFloat = fittedSide
             ?? Self.side(screen: UIScreen.main.bounds.size, isAccessibilitySize: typeSize.isAccessibilitySize)
         Group {
-            if let example = Z2PaywallHero.example {
+            if let example = Z2PaywallHero.welcome {
                 Z2PlateRing(plate: Self.shown(example.plate, at: current), side: side, photos: example.photos)
             }
         }

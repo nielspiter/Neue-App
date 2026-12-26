@@ -201,7 +201,10 @@ struct Z2WeekAverageRows: View {
     let onExplainBmi: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
-    static let plateSide: CGFloat = 300
+    /// So groß, dass der BMI darunter noch im ersten Blick steht.
+    static let plateSide: CGFloat = 208
+    /// Schriftgröße der Schilder.
+    static let tagSize: CGFloat = 11
 
     static func hasContent(eaten: Double?, balance: Z2ProgressBoard.Balance?, bmi: Double?) -> Bool {
         (eaten ?? 0) > 0 || balance != nil || bmi != nil
@@ -226,7 +229,7 @@ struct Z2WeekAverageRows: View {
             }
             if let eaten, eaten > 0 {
                 averageLine(eaten).padding(.top, 2)
-                if let plate { week(plate).padding(.top, style.spacing.m) }
+                if let plate { week(plate).padding(.top, style.spacing.s) }
             }
             if showsBalance, let balance {
                 let rest: (key: String, value: String) = Self.difference(balance, goal: goal)
@@ -237,7 +240,7 @@ struct Z2WeekAverageRows: View {
                 .padding(.top, style.spacing.m)
             }
             if let bmi {
-                bmiRow(bmi).padding(.top, (eaten ?? 0) > 0 || balance != nil ? style.spacing.xl : 0)
+                bmiRow(bmi).padding(.top, (eaten ?? 0) > 0 || balance != nil ? style.spacing.m : 0)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -270,7 +273,7 @@ struct Z2WeekAverageRows: View {
         return Z2Units.sentence(deviation < 0 ? "gp356.strip.kcal.under" : "gp356.strip.kcal.over", Z2Balance.energy(abs(deviation)))
     }
 
-    /// GP-0387: Name und Kalorien stehen auf den Stücken. Größte Schrift: Teller und darunter alle Zeilen.
+    /// GP-0387: Name und Kalorien stehen auf den Stücken, ein sehr langer Name daneben. Größte Schrift: Teller und darunter alle Zeilen.
     private func week(_ plate: Z2PlateDay) -> some View {
         let isLarge: Bool = typeSize.isAccessibilitySize
         let tags: [Z2WeekPlate.Tag] = isLarge ? [] : Z2WeekPlate.tags(plate, texts: tagTexts, side: Self.plateSide,
@@ -290,7 +293,6 @@ struct Z2WeekAverageRows: View {
                 .accessibilityHidden(tags.isEmpty)
             ForEach(parts.filter { !onPlate.contains($0.id) }) { partRow($0) }
         }
-        .padding(.bottom, style.spacing.s)
     }
 
     /// Die Schilder in der Reihenfolge des Tages.
@@ -299,14 +301,14 @@ struct Z2WeekAverageRows: View {
         return shown.map { T($0.kind.titleKey) + ": " + energyText($0) }.joined(separator: ", ")
     }
 
-    /// Text und Breite der Schilder (13 pt, wie `Z2PlateRing.width(of:)`).
+    /// Text und Breite der Schilder.
     private var tagTexts: [UUID: (title: String, value: String, width: CGFloat)] {
         var out: [UUID: (title: String, value: String, width: CGFloat)] = [:]
         for part in parts {
             let title: String = T(part.kind.titleKey)
             let value: String = energyText(part)
-            let wide: CGFloat = max(Z2PlateRing.width(of: title), Z2PlateRing.width(of: value))
-            out[part.id] = (title: title, value: value, width: wide.rounded(.up) + 20)
+            let wide: CGFloat = max(Z2PlateRing.width(of: title, size: Self.tagSize), Z2PlateRing.width(of: value, size: Self.tagSize))
+            out[part.id] = (title: title, value: value, width: wide.rounded(.up) + 8)
         }
         return out
     }
@@ -320,12 +322,11 @@ struct Z2WeekAverageRows: View {
             Text(verbatim: tag.title).fontWeight(.semibold).foregroundColor(style.primaryText.color)
             Text(verbatim: tag.value).monospacedDigit().foregroundColor(style.secondaryText.color)
         }
-        .font(.footnote)
-        .dynamicTypeSize(.large) // 13 pt, der Teller wächst nicht mit
+        .font(.system(size: Self.tagSize)) // fest, der Teller wächst nicht mit
         .lineLimit(1)
         .minimumScaleFactor(0.8)
         .frame(width: tag.frame.width, height: tag.frame.height)
-        .background(style.card.color, in: RoundedRectangle(cornerRadius: style.spacing.m, style: .continuous))
+        .background(style.card.color, in: RoundedRectangle(cornerRadius: style.spacing.s, style: .continuous))
     }
 
     private func partRow(_ part: Z2WeekPlate.Part) -> some View {

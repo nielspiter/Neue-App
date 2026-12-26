@@ -39,12 +39,23 @@ final class Z2Gp0387BezahlseiteTests: XCTestCase {
 
     /// Bezahlseite und Willkommen zeigen jedes Gericht mit denselben Kalorien wie „Heute“.
     func testExampleDayUsesTheSameCaloriesEverywhere() throws {
-        for meal in Z2PaywallHero.meals {
+        for meal in Z2PaywallHero.meals + Z2PaywallHero.welcomeMeals {
             XCTAssertTrue(ScreenshotSupport.plateDishes.values.contains { $0.photo == meal.photo && $0.kcal == meal.kcal }, meal.photo)
         }
         let plate = try XCTUnwrap(Z2PaywallHero.examplePlate())
         let lengths: [Double] = plate.segments.map(\.length)
         XCTAssertLessThan(lengths[2], lengths[4], "Curry (350) schmaler als Tofu (600)")
+    }
+
+    /// „Willkommen“ zeigt einen vollen Teller: Das letzte Stück endet am Anfang des ersten, der Rand ist grün.
+    func testWelcomePlateIsFullWithoutAGap() throws {
+        let day = try XCTUnwrap(Z2PaywallHero.welcomeDay())
+        XCTAssertEqual(day.plate.segments.count, 4)
+        XCTAssertEqual(day.photos.count, 4)
+        XCTAssertEqual(day.plate.eatenEnd, 1, accuracy: 0.0001)
+        XCTAssertEqual(day.plate.level, .inside)
+        let lengths: [Double] = day.plate.segments.map(\.length)
+        XCTAssertEqual(lengths[0] / lengths[2], 530.0 / 350.0, accuracy: 0.0001, "so breit wie die Kalorien")
     }
 
     func testFourTimesOfDayShowFourDishes() {
@@ -58,17 +69,44 @@ final class Z2Gp0387BezahlseiteTests: XCTestCase {
         XCTAssertEqual(Z2WeekPlate.parts(base + [curry], average: 2_800).last?.id, curry.id, "gibt es nur ein Gericht, bleibt es")
     }
 
-    func testTagsStayOnThePlateAndNeverTouch() throws {
+    private func week() throws -> (parts: [Z2WeekPlate.Part], plate: Z2PlateDay) {
         let kcal: [(TodayTimeGroups.Kind, Double)] = [(.breakfast, 590), (.lunch, 800), (.dinner, 870), (.snack, 610)]
         let parts = kcal.map { Z2WeekPlate.Part(id: UUID(), kind: $0.0, kcal: $0.1) }
-        let plate = try XCTUnwrap(Z2WeekPlate.plate(parts, goal: 3_000, low: 2_740, high: 3_000))
-        let texts = Dictionary(uniqueKeysWithValues: parts.map { ($0.id, (title: "Zwischendurch", value: "870 kcal", width: CGFloat(116))) })
+        return (parts, try XCTUnwrap(Z2WeekPlate.plate(parts, goal: 3_000, low: 2_740, high: 3_000)))
+    }
+
+    private func texts(_ parts: [Z2WeekPlate.Part], width: CGFloat) -> [UUID: (title: String, value: String, width: CGFloat)] {
+        Dictionary(uniqueKeysWithValues: parts.map { ($0.id, (title: "Mittag", value: "870 kcal", width: width)) })
+    }
+
+    /// Kurze Namen liegen ganz auf ihrem Stück, der grüne Rand bleibt frei.
+    func testTagsStayInsideTheirPieces() throws {
+        let (parts, plate) = try week()
         let side: CGFloat = Z2WeekAverageRows.plateSide
-        let tags = Z2WeekPlate.tags(plate, texts: texts, side: side, food: Z2PlateRing.foodRadius(side: side))
+        let food: CGFloat = Z2PlateRing.foodRadius(side: side)
+        let tags = Z2WeekPlate.tags(plate, texts: texts(parts, width: 56), side: side, food: food)
         XCTAssertEqual(tags.count, 4)
         for tag in tags {
-            XCTAssertTrue(CGRect(x: -17, y: 0, width: side + 34, height: side).contains(tag.frame))
+            let segment = try XCTUnwrap(plate.segments.first { $0.id == tag.id })
+            XCTAssertTrue(Z2WeekPlate.isInside(tag.frame, segment, side: side, food: food))
             XCTAssertFalse(tags.contains { $0.id != tag.id && $0.frame.intersects(tag.frame) })
+        }
+    }
+
+    /// Ein zu langer Name steht neben dem Teller, berührt das Porzellan nicht und bleibt im Seitenrand.
+    func testLongNamesStandBesideThePlate() throws {
+        let (parts, plate) = try week()
+        let side: CGFloat = Z2WeekAverageRows.plateSide
+        let food: CGFloat = Z2PlateRing.foodRadius(side: side)
+        var words = texts(parts, width: 56)
+        words[parts[3].id] = (title: "Zwischendurch", value: "610 kcal", width: 92)
+        let tags = Z2WeekPlate.tags(plate, texts: words, side: side, food: food)
+        XCTAssertEqual(tags.count, 4)
+        let frame = try XCTUnwrap(tags.first { $0.id == parts[3].id }).frame
+        XCTAssertGreaterThanOrEqual(frame.minX, -Z2WeekPlate.tagReach)
+        XCTAssertLessThan(frame.maxX, side / 2, "links wie sein Stück")
+        for corner in [CGPoint(x: frame.maxX, y: frame.minY), CGPoint(x: frame.maxX, y: frame.maxY)] {
+            XCTAssertGreaterThanOrEqual(hypot(corner.x - side / 2, corner.y - side / 2), side / 2)
         }
     }
 

@@ -65,34 +65,99 @@ enum Z2WeekPlate {
         var frame: CGRect
     }
 
-    static let tagHeight: CGFloat = 40
-    /// So weit darf ein Schild seitlich über den Teller ragen (auch auf schmalen iPhones im Seitenrand).
-    static let tagOverhang: CGFloat = 16
+    static let tagHeight: CGFloat = 28
+    /// Luft zwischen einem Schild neben dem Teller und dem Porzellan.
+    static let tagGap: CGFloat = 4
+    /// So weit darf ein Schild neben dem Teller über dessen Kante hinausreichen (Seitenrand auf schmalen iPhones).
+    static let tagReach: CGFloat = 76
 
-    /// Ein Schild je Stück, Mitte auf der Winkelhalbierenden. Stieße es an ein anderes, rückt es nach außen. Ist ein Stück schmaler
-    /// als 30° oder findet sich kein Platz, fehlt es; seine Tageszeit steht dann unter dem Teller.
-    /// `texts`: Name, Wert und Breite des Schilds zu jedem Teil.
+    /// Ein Schild je Stück, ganz innerhalb des Stücks, damit der grüne Rand frei bleibt. Ist der Name dafür zu lang, steht das Schild
+    /// neben dem Teller auf Höhe seines Stücks. Ist ein Stück schmaler als 30° oder findet sich kein Platz, fehlt es; seine Tageszeit
+    /// steht dann unter dem Teller. `texts`: Name, Wert und Breite des Schilds zu jedem Teil.
     static func tags(_ plate: Z2PlateDay, texts: [UUID: (title: String, value: String, width: CGFloat)], side: CGFloat,
                      food: CGFloat) -> [Tag] {
         var out: [Tag] = []
         for segment in plate.segments.sorted(by: { $0.length > $1.length }) where segment.length * 360 >= 30 {
             guard let text = texts[segment.id] else { continue }
             let taken: [CGRect] = out.map { $0.frame.insetBy(dx: -3, dy: -3) }
-            let places: [CGRect] = [0.68, 0.78, 0.88, 0.98].map { (share: CGFloat) -> CGRect in
-                tagFrame(turn: segment.middle, distance: food * share, width: text.width, side: side)
-            }
-            guard let frame = places.first(where: { place in !taken.contains { $0.intersects(place) } }) else { continue }
+            let inner: CGRect? = innerFrame(segment, width: text.width, side: side, food: food)
+            let found: CGRect? = inner ?? outerFrame(segment, width: text.width, side: side, taken: taken)
+            guard let frame = found else { continue }
             out.append(Tag(id: segment.id, title: text.title, value: text.value, frame: frame))
         }
         return out
     }
 
-    private static func tagFrame(turn: Double, distance: CGFloat, width: CGFloat, side: CGFloat) -> CGRect {
+    /// Liegt das Schild ganz auf dem Stück? Alle Ecken im Winkel des Stücks und zwei Punkt vom Rand der Essfläche entfernt.
+    static func isInside(_ frame: CGRect, _ segment: Z2PlateDay.Segment, side: CGFloat, food: CGFloat) -> Bool {
+        let middle: CGFloat = side / 2
+        if frame.contains(CGPoint(x: middle, y: middle)) { return false }
+        for x in [frame.minX, frame.maxX] {
+            for y in [frame.minY, frame.maxY] {
+                let dx: Double = Double(x - middle)
+                let dy: Double = Double(middle - y)
+                if hypot(dx, dy) > Double(food) - 2 { return false }
+                let turn: Double = atan2(dx, dy) / (2 * .pi)
+                let full: Double = turn < 0 ? turn + 1 : turn
+                if full < segment.start || full > segment.end { return false }
+            }
+        }
+        return true
+    }
+
+    /// Der Platz auf dem Stück, der seiner Mitte am nächsten liegt.
+    private static func innerFrame(_ segment: Z2PlateDay.Segment, width: CGFloat, side: CGFloat, food: CGFloat) -> CGRect? {
+        let wanted: CGPoint = place(turn: segment.middle, distance: food * 0.62, side: side)
+        var best: CGRect? = nil
+        var least: CGFloat = .infinity
+        for step in 0...24 {
+            let turn: Double = segment.start + segment.length * Double(step) / 24
+            for ring in 0...12 {
+                let share: CGFloat = 0.35 + CGFloat(ring) * 0.04
+                let center: CGPoint = place(turn: turn, distance: food * share, side: side)
+                let away: CGFloat = hypot(center.x - wanted.x, center.y - wanted.y)
+                guard away < least else { continue }
+                let frame: CGRect = tagFrame(center: center, width: width)
+                guard isInside(frame, segment, side: side, food: food) else { continue }
+                best = frame
+                least = away
+            }
+        }
+        return best
+    }
+
+    /// Neben dem Teller, links oder rechts, wo das Stück liegt: so nah wie möglich, ohne das Porzellan zu berühren.
+    private static func outerFrame(_ segment: Z2PlateDay.Segment, width: CGFloat, side: CGFloat, taken: [CGRect]) -> CGRect? {
+        let middle: CGFloat = side / 2
+        let radius: CGFloat = middle + tagGap
+        let half: CGFloat = tagHeight / 2
+        let isRight: Bool = sin(segment.middle * 2 * .pi) >= 0
+        var best: CGRect? = nil
+        var least: Double = .infinity
+        for step in 0...24 {
+            let turn: Double = segment.start + segment.length * Double(step) / 24
+            let away: Double = abs(turn - segment.middle)
+            guard away < least, (sin(turn * 2 * .pi) >= 0) == isRight else { continue }
+            let centerY: CGFloat = place(turn: turn, distance: radius, side: side).y
+            guard centerY - half >= 0, centerY + half <= side else { continue }
+            let near: CGFloat = max(abs(centerY - middle) - half, 0)
+            let reach: CGFloat = near < radius ? (radius * radius - near * near).squareRoot() : 0
+            let left: CGFloat = isRight ? middle + reach : middle - reach - width
+            let frame = CGRect(x: left, y: centerY - half, width: width, height: tagHeight)
+            guard frame.minX >= -tagReach, frame.maxX <= side + tagReach else { continue }
+            guard !taken.contains(where: { $0.intersects(frame) }) else { continue }
+            best = frame
+            least = away
+        }
+        return best
+    }
+
+    private static func place(turn: Double, distance: CGFloat, side: CGFloat) -> CGPoint {
         let angle: Double = turn * 2 * .pi
-        let centerX: CGFloat = side / 2 + CGFloat(sin(angle)) * distance
-        let centerY: CGFloat = side / 2 - CGFloat(cos(angle)) * distance
-        let last: CGFloat = max(side + tagOverhang - width, -tagOverhang)
-        let left: CGFloat = min(max(centerX - width / 2, -tagOverhang), last)
-        return CGRect(x: left, y: centerY - tagHeight / 2, width: width, height: tagHeight)
+        return CGPoint(x: side / 2 + CGFloat(sin(angle)) * distance, y: side / 2 - CGFloat(cos(angle)) * distance)
+    }
+
+    private static func tagFrame(center: CGPoint, width: CGFloat) -> CGRect {
+        CGRect(x: center.x - width / 2, y: center.y - tagHeight / 2, width: width, height: tagHeight)
     }
 }

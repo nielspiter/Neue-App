@@ -37,6 +37,7 @@ final class Z2Gp0373TellerTests: XCTestCase {
             .appendingPathComponent("Resources/DemoPhotos/LIZENZEN.md")
         let lines = try String(contentsOf: url, encoding: .utf8).components(separatedBy: "\n")
         let names: [String] = ScreenshotSupport.plateDishes.values.map(\.photo) + Z2PaywallHero.meals.map(\.photo)
+            + Z2PaywallHero.welcomeMeals.map(\.photo)
         for name in Set(names) {
             XCTAssertTrue(name.hasPrefix("essen-"), name)
             let line = try XCTUnwrap(lines.first { $0.hasPrefix("| \(name).jpg") }, name)

@@ -629,9 +629,11 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Bezahlseite:** `Z2PaywallPage` ersetzt die Seite des Kerns (`Z2PaywallDoor`, nur „Kreide und Kobalt“): Farben der App hell und dunkel,
   zwei große Preiskarten, der Test als Weg von oben nach unten, ein Absatz Pflichtangaben, voller Preis auf dem Knopf. Der Kern öffnet
   seine eigene Seite nur noch aus der alten Oberfläche und nach dem ersten Ergebnis ohne Zugang.
-- **Fortschritt, „Diese Woche im Schnitt“:** Teller 300, Name und Kalorien stehen auf den Stücken (`Z2WeekPlate.tags`); sehr schmale Stücke
+- **Fortschritt, „Diese Woche im Schnitt“:** Teller 208, damit der BMI im ersten Blick steht. Name und Kalorien stehen ganz auf
+  den Stücken, der Rand bleibt frei; ein zu langer Name steht neben dem Teller (`Z2WeekPlate.tags`); sehr schmale Stücke
   und die größte Schrift bekommen Zeilen darunter. Jede Tageszeit zeigt ein anderes Gericht, solange es eines gibt.
-- **Beispieltag:** Willkommen, Zustimmung und Bezahlseite zeigen den Tag von „Heute“ (530, 370, 350, 940, 600 kcal, zusammen 2.790).
+- **Beispieltag:** Zustimmung und Bezahlseite zeigen den Tag von „Heute“ (530, 370, 350, 940, 600 kcal, zusammen 2.790). Willkommen zeigt
+  einen vollen Teller ohne Lücke aus vier Gerichten mit denselben Kalorien (530, 940, 350, 600; `Z2PaywallHero.welcomePlate`).
 - **Dunkel:** Die Kante herausgezogener Stücke ist blaugrau statt fast weiß. **Fotoknopf:** neun Punkt Luft zum Text darüber.
 - **Zustimmung:** dunkelblaue Schrift, gerollter Text läuft oben weich aus (`z2ConsentLook`).
 - **Beispielbilder:** `demo-scan.jpg` und `demo-teller.jpg` neu, mit sauberem Rand der Schale.

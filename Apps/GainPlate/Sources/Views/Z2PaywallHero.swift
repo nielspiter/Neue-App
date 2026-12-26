@@ -14,6 +14,8 @@ struct Z2PaywallHero: View {
     /// Einmal geladen und einmal gerechnet, damit ein Neuzeichnen weder Bild noch Teller neu aufbaut.
     static let example: (plate: Z2PlateDay, photos: [UUID: UIImage])? = exampleDay()
     static let photo: UIImage? = examplePhoto()
+    /// Der volle Teller auf „Willkommen“.
+    static let welcome: (plate: Z2PlateDay, photos: [UUID: UIImage])? = welcomeDay()
 
     /// Das Foto, mit dem die App das Schätzen zeigt (Bezahlseite, Fotolauf).
     static func examplePhoto(main: Bundle = .main) -> UIImage? {
@@ -26,23 +28,43 @@ struct Z2PaywallHero: View {
     static let meals: [(kcal: Double, photo: String)] = [(530, "essen-oats"), (370, "essen-eggs"), (350, "essen-curry"),
                                                          (940, "essen-salmon"), (600, "essen-tofu")]
 
+    /// „Willkommen“: vier Gerichte mit denselben Kalorien wie überall. Sie füllen den Teller ganz, ohne Lücke bis zum Rand des Bereichs.
+    static let welcomeMeals: [(kcal: Double, photo: String)] = [(530, "essen-oats"), (940, "essen-salmon"), (350, "essen-curry"),
+                                                                (600, "essen-tofu")]
+
+    /// Der Zielbereich endet genau dort, wo dieser Beispieltag endet: Der Teller ist voll, der Rand grün.
+    static func welcomePlate() -> Z2PlateDay? {
+        let eaten: Double = total(welcomeMeals)
+        return plate(welcomeMeals, low: eaten - 260, high: eaten)
+    }
+
+    static func welcomeDay(main: Bundle = .main) -> (plate: Z2PlateDay, photos: [UUID: UIImage])? {
+        welcomePlate().map { (plate: $0, photos: pictures(of: $0, meals: welcomeMeals, main: main)) }
+    }
+
     /// Ein ganzer Tag im Zielbereich (2.790 von 2.740 bis 3.000 kcal): Der Rand ist grün.
-    static func examplePlate() -> Z2PlateDay? {
+    static func examplePlate() -> Z2PlateDay? { plate(meals, low: 2_740, high: 3_000) }
+
+    private static func total(_ meals: [(kcal: Double, photo: String)]) -> Double { meals.reduce(0) { $0 + $1.kcal } }
+
+    private static func plate(_ meals: [(kcal: Double, photo: String)], low: Double, high: Double) -> Z2PlateDay? {
         let portions: [Z2PlateDay.Portion] = meals.map { meal in
             Z2PlateDay.Portion(id: UUID(), name: "", kcal: meal.kcal, protein: 0)
         }
-        let eaten: Double = meals.reduce(0) { $0 + $1.kcal }
-        return Z2PlateDay.make(portions: portions, shownEaten: eaten, goal: 3_000, low: 2_740, high: 3_000)
+        return Z2PlateDay.make(portions: portions, shownEaten: total(meals), goal: high, low: low, high: high)
     }
 
     static func exampleDay(main: Bundle = .main) -> (plate: Z2PlateDay, photos: [UUID: UIImage])? {
-        guard let plate = examplePlate() else { return nil }
+        examplePlate().map { (plate: $0, photos: pictures(of: $0, meals: meals, main: main)) }
+    }
+
+    private static func pictures(of plate: Z2PlateDay, meals: [(kcal: Double, photo: String)], main: Bundle) -> [UUID: UIImage] {
         var photos: [UUID: UIImage] = [:]
         for (segment, meal) in zip(plate.segments, meals) {
             guard let path = main.path(forResource: meal.photo, ofType: "jpg"), let image = UIImage(contentsOfFile: path) else { continue }
             photos[segment.id] = image
         }
-        return (plate, photos)
+        return photos
     }
 
     var body: some View {
