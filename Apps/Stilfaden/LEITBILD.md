@@ -7,6 +7,7 @@ Vor dem Tragen wartet die Nadel, danach hat jedes Teil einen Stich mehr. Das kan
 - **Heute:** eine Kombi, angeordnet wie am Körper, der Faden läuft durch alle Teile. Daneben Name und „Tauschen“.
 - **Getragen:** jedes Teil mit seiner Naht, der neue Stich steht kräftig am Ende.
 - **Vor dem Kauf:** das Teil aus dem Laden, von dem Fäden zu den Kombis mit den eigenen Sachen führen.
+- **Genäht:** Der verbindende Faden bleibt durchgehend; wo er in ein Teil geht oder herauskommt, sitzt ein kleiner Einstich mit Schatten.
 - **Bilanz:** der Monat als Faden, an jedem eingetragenen Tag hängt die getragene Kombi.
 - **Ich:** alle Stiche zusammen.
 

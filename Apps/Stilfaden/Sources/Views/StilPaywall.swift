@@ -91,7 +91,9 @@ struct StilPaywall: View {
                 if big { bigPage } else { standardPage }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 24).padding(.top, 3).padding(.bottom, 8)
+            .padding(.horizontal, 24).padding(.top, 3)
+            // Bei großer Schrift läuft die Seite über dem festen Knopf weich aus: Das letzte Stück soll ganz darüber stehen können.
+            .padding(.bottom, big ? 36 : 8)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -154,7 +156,8 @@ struct StilPaywall: View {
         }
         // Beide Abos stehen ohne Rollen im ersten Bild, darum wachsen sie nicht bis zur allergrößten Schrift.
         plans.padding(.top, 10).dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        finePrint.padding(.top, 14)
+        // Der Hinweis zur Verlängerung ist nie größer als die Preise.
+        finePrint.padding(.top, 14).dynamicTypeSize(...DynamicTypeSize.accessibility2)
         ShopAndHome().padding(.top, 24)
         example.padding(.top, 14)
         VStack(alignment: .leading, spacing: 0) {
@@ -281,7 +284,7 @@ struct StilPaywall: View {
     private var finePrint: some View {
         if let offer = selected {
             Text([big ? T("paywall.renew") : offer.terms(now: CoreClock.now), reminderNote(offer), T("paywall.free")].compactMap { $0 }.joined(separator: " "))
-                .font(big ? .body : .footnote).foregroundStyle(Tone.muted)
+                .font(big ? .subheadline : .footnote).foregroundStyle(Tone.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -381,9 +384,9 @@ private struct ShopAndHome: View {
             GeometryReader { geo in
                 let w = geo.size.width
                 ZStack(alignment: .topLeading) {
-                    Twine(line: ThreadPath(line: Self.thread(in: w)), width: 3.4)
                     picture("teil-tasche").liftedInDark().frame(width: 114, height: 156).offset(x: 0, y: 16)
                     picture("teil-kleid").frame(width: 85, height: 172).offset(x: w * 0.68, y: 0)
+                    Twine(line: ThreadPath(line: Self.thread(in: w)), width: 3.4, ends: .both)
                 }
             }
             // So klein, dass Preis, Knopf und Bedingungen ohne Rollen darunter passen.

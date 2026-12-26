@@ -553,7 +553,9 @@ struct BuyReport: View {
             }
             newPiece.padding(.top, 14)
             if !branches.isEmpty {
-                BuyThreads(count: big ? 1 : branches.count).frame(height: 84).padding(.top, -10).padding(.bottom, -6)
+                BuyThreads(count: big ? 1 : branches.count).frame(height: 84).padding(.top, -10).padding(.bottom, -12)
+                    // Über den Kombis, damit man den Einstich in der Schulter sieht.
+                    .zIndex(1)
                 let layout = big ? AnyLayout(VStackLayout(spacing: 24)) : AnyLayout(HStackLayout(alignment: .top, spacing: BuyThreads.gap))
                 layout { ForEach(branches) { branch($0) } }
                 if more > 0 {
@@ -642,32 +644,35 @@ struct BuyReport: View {
     }
 }
 
-/// Fäden von einem Punkt oben zu einer bis drei Spalten unten.
+/// Fäden vom Teil oben, jeder aus seinem eigenen Einstich, zu einer bis drei Spalten unten.
 struct BuyThreads: View {
     /// Abstand der Spalten darunter.
     static let gap: CGFloat = 8
+    /// Abstand der Einstiche oben, damit die Fäden nicht zu einem Fleck zusammenlaufen.
+    static let spread: CGFloat = 20
     let count: Int
 
     var body: some View {
         GeometryReader { geo in
-            Twine(line: ThreadPath(line: Self.path(count, in: geo.size)), width: 3.4)
+            Twine(line: ThreadPath(line: Self.path(count, in: geo.size)), width: 3.4, ends: .both)
         }
         .accessibilityHidden(true)
     }
 
     static func path(_ count: Int, in size: CGSize) -> Path {
         var path = Path()
-        let start = CGPoint(x: size.width / 2, y: 0), h = size.height
+        let h = size.height, first = size.width / 2 - spread * CGFloat(max(count, 1) - 1) / 2
         let column = (size.width - gap * CGFloat(max(count, 1) - 1)) / CGFloat(max(count, 1))
         for index in 0..<max(count, 0) {
-            // Der Faden endet links neben dem Hals auf der Schulter: In der Mitte wäre sein Ende im offenen Kragen zu sehen.
+            let start = CGPoint(x: first + spread * CGFloat(index), y: 0)
+            // Der Faden endet links neben dem Hals auf der Schulter: In der Mitte stäche er in den offenen Kragen.
             let end = CGPoint(x: column * (CGFloat(index) + 0.5) + gap * CGFloat(index) - 13, y: h)
             let side = end.x - start.x
             path.move(to: start)
             if abs(side) < 20 {
                 path.addCurve(to: end, control1: CGPoint(x: start.x + 6, y: h * 0.38), control2: CGPoint(x: end.x, y: h * 0.6))
             } else {
-                path.addCurve(to: end, control1: CGPoint(x: start.x - side * 0.05, y: h * 0.72), control2: CGPoint(x: end.x, y: h * 0.28))
+                path.addCurve(to: end, control1: CGPoint(x: start.x + side * 0.04, y: h * 0.66), control2: CGPoint(x: end.x, y: h * 0.3))
             }
         }
         return path

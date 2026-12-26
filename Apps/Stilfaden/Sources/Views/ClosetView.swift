@@ -110,17 +110,17 @@ struct ClosetView: View {
         let items = shown
         if typeSize >= .xxxLarge {
             LazyVGrid(columns: ClosetGrid.columns(typeSize), alignment: .leading, spacing: 28) {
-                ForEach(items) { cell($0, height: 150) }
+                ForEach(items) { cell($0, height: 200) }
             }
         } else {
             let small = items.count <= 6
             VStack(spacing: 26) {
                 LazyVGrid(columns: ClosetGrid.equal(2, spacing: 17), alignment: .leading, spacing: 24) {
-                    ForEach(items.prefix(small ? 6 : 4)) { cell($0, height: small ? 108 : 124) }
+                    ForEach(items.prefix(small ? 6 : 4)) { cell($0, height: 176) }
                 }
                 if !small {
                     LazyVGrid(columns: ClosetGrid.equal(3, spacing: 15), alignment: .leading, spacing: 24) {
-                        ForEach(items.dropFirst(4)) { cell($0, height: 92) }
+                        ForEach(items.dropFirst(4)) { cell($0, height: 140) }
                     }
                 }
             }
@@ -193,8 +193,7 @@ struct ClosetItem: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Bild, Name und Naht stehen auf einer Kante.
-            GarmentPiece(garment: garment).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading).frame(height: height)
+            EvenPiece(garment: garment).frame(maxWidth: .infinity).frame(height: height)
             Text(garment.name).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
                 .lineLimit(3).multilineTextAlignment(.leading).padding(.top, 8)
             if garment.needsCheck {
@@ -685,7 +684,8 @@ struct StarterPicker: View {
             if !typeSize.isAccessibilitySize && !picked.isEmpty { ThreadedPieces(pieces: picked) }
             Text(count == 0 ? T("starter.outfits.none") : T("starter.outfits", count)).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
                 .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24)
-            Button(T("starter.add", picked.count), action: add).buttonStyle(.ink).disabled(picked.isEmpty).padding(.horizontal, 24)
+            // Ohne Auswahl gibt es nichts zu übernehmen, also auch keinen Knopf.
+            if !picked.isEmpty { Button(T("starter.add", picked.count), action: add).buttonStyle(.ink).padding(.horizontal, 24) }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .frame(maxWidth: .infinity, alignment: .leading)

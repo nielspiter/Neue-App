@@ -78,9 +78,9 @@ struct WelcomeView: View {
             // Die Zeichnung ist 393 breit gedacht; schmaler oder breiter bleibt sie in der Mitte.
             let shift = (geo.size.width - 393 * factor) / 2
             ZStack(alignment: .topLeading) {
-                Twine(line: ThreadPath(line: Self.arcs(from: -shift / factor - 20).fitted(factor, x: shift)), width: 4, drawn: drawn)
                 OutfitFigure(pieces: pieces, height: 430 * factor, showsShoes: false).offset(x: shift + 110 * factor)
-                Twine(line: ThreadPath(line: Self.tail().fitted(factor, x: shift)), width: 4, drawn: drawn)
+                Twine(line: ThreadPath(line: Self.arcs(from: -shift / factor - 20).fitted(factor, x: shift)), width: 4, drawn: drawn, ends: .both)
+                Twine(line: ThreadPath(line: Self.tail().fitted(factor, x: shift)), width: 4, drawn: drawn, ends: .start)
                 Needle(x: shift + 267 * factor, y: 396 * factor, angle: -10, length: 100 * factor, width: 5.5)
             }
         }
@@ -88,7 +88,7 @@ struct WelcomeView: View {
         .accessibilityHidden(true)
     }
 
-    /// Bögen hinter der Kombi, von links hereinkommend. Maße einer 393 breiten Seite.
+    /// Bögen durch die Kombi, von links hereinkommend. Maße einer 393 breiten Seite.
     private static func arcs(from left: CGFloat) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: left, y: 116))

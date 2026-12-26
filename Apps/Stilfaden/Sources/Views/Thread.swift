@@ -10,15 +10,69 @@ struct ThreadPath: Shape {
     func path(in rect: CGRect) -> Path { line }
 }
 
-/// Gezwirnter Faden: weicher Schatten, Grundstrich, darüber helle kurze Striche als Windung.
+/// Welche Enden eines Fadens im Stoff stecken. Enden im Öhr oder am Bildrand gehören nicht dazu.
+struct ThreadEnds: OptionSet {
+    let rawValue: Int
+    static let start = ThreadEnds(rawValue: 1)
+    static let finish = ThreadEnds(rawValue: 2)
+    static let both: ThreadEnds = [.start, .finish]
+}
+
+extension Path {
+    /// Punkte, an denen der Faden aus dem Stoff kommt (Anfang) oder hineingeht (Ende), für jedes Teilstück.
+    func pierces(_ ends: ThreadEnds) -> [CGPoint] {
+        var spots: [CGPoint] = []
+        var last: CGPoint?
+        func finish() {
+            if let last, ends.contains(.finish) { spots.append(last) }
+            last = nil
+        }
+        forEach { element in
+            switch element {
+            case .move(let to):
+                finish()
+                if ends.contains(.start) { spots.append(to) }
+                last = to
+            case .line(let to): last = to
+            case .quadCurve(let to, _): last = to
+            case .curve(let to, _, _): last = to
+            case .closeSubpath: break
+            }
+        }
+        finish()
+        return spots
+    }
+}
+
+/// Kleine Ovale an den Einstichen eines Fadens.
+private struct PierceShape<Line: Shape>: Shape {
+    let line: Line
+    let ends: ThreadEnds
+    let size: CGSize
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for spot in line.path(in: rect).pierces(ends) {
+            let corner = CGPoint(x: spot.x - size.width / 2, y: spot.y - size.height / 2)
+            path.addEllipse(in: CGRect(origin: corner, size: size))
+        }
+        return path
+    }
+}
+
+/// Gezwirnter Faden: weicher Schatten, Grundstrich, darüber helle kurze Striche als Windung. Wo er im Stoff steckt, sitzt ein
+/// kleines Loch mit Schatten. Der Faden bleibt dazwischen durchgehend: Einzelne Stiche gehören nur den Tragetagen.
 struct Twine<Line: Shape>: View {
     let line: Line
     var width: CGFloat = 3
     /// Läuft von 0 bis 1, wenn der Faden gezogen wird.
     var drawn: CGFloat = 1
+    /// Enden, die sichtbar im Stoff stecken.
+    var ends: ThreadEnds = []
 
     var body: some View {
         ZStack {
+            if !ends.isEmpty { holes }
             line.trim(from: 0, to: drawn)
                 .stroke(Tone.thread, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
                 .shadow(color: Color.black.opacity(0.2), radius: 1.4, x: width * 0.35, y: width * 0.75)
@@ -26,9 +80,27 @@ struct Twine<Line: Shape>: View {
                 .stroke(Tone.threadLight, style: StrokeStyle(lineWidth: width * 0.62, lineCap: .butt, lineJoin: .round,
                                                              dash: [width * 0.75, width * 0.7]))
                 .offset(x: -width * 0.1, y: -width * 0.12)
+            if !ends.isEmpty { dips }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    /// Unter dem Faden: das Loch und sein weicher Schatten.
+    private var holes: some View {
+        let shade = CGSize(width: width * 1.9, height: width * 1.6), hole = CGSize(width: width * 1.44, height: width * 1.24)
+        return ZStack {
+            PierceShape(line: line, ends: ends, size: shade).fill(Color.black.opacity(0.22)).blur(radius: 1).offset(y: width * 0.25)
+            PierceShape(line: line, ends: ends, size: hole).fill(Color.black.opacity(0.72))
+        }
+        .opacity(Double(drawn))
+    }
+
+    /// Über dem Faden: Seine Spitze liegt schon im Schatten des Lochs.
+    private var dips: some View {
+        PierceShape(line: line, ends: ends, size: CGSize(width: width, height: width))
+            .fill(Color(hex: 0x5A0B0D).opacity(0.55))
+            .opacity(Double(drawn))
     }
 }
 
@@ -207,15 +279,24 @@ struct StitchField: View {
     private func path(_ range: Range<Int>, perRow: Int) -> Path {
         var path = Path()
         for index in range {
-            let x = CGFloat(index % perRow) * pitch + width / 2
+            let x = CGFloat(index % perRow) * pitch + width / 2 + pitch * 0.06
             let y = CGFloat(index / perRow) * row + row / 2
             path.move(to: CGPoint(x: x, y: y + 0.55))
-            path.addLine(to: CGPoint(x: x + pitch * 0.62, y: y - 0.55))
+            path.addLine(to: CGPoint(x: x + pitch * 0.5, y: y - 0.55))
         }
         return path
     }
 
+    /// Je Stich: Ein- und Ausstich, ein leiser Schatten darunter, dann der Faden.
     private func sew(_ path: Path, width: CGFloat, in context: GraphicsContext) {
+        var holes = Path()
+        for spot in path.pierces(.both) {
+            let corner = CGPoint(x: spot.x - width * 0.72, y: spot.y - width * 0.45)
+            holes.addEllipse(in: CGRect(origin: corner, size: CGSize(width: width * 1.44, height: width * 1.2)))
+        }
+        context.fill(holes, with: .color(Color.black.opacity(0.4)))
+        context.stroke(path.offsetBy(dx: 0, dy: width * 0.45), with: .color(Color.black.opacity(0.16)),
+                       style: StrokeStyle(lineWidth: width, lineCap: .round))
         context.stroke(path, with: .color(Tone.thread), style: StrokeStyle(lineWidth: width, lineCap: .round))
         context.stroke(path.offsetBy(dx: 0, dy: -width * 0.18), with: .color(Tone.threadLight),
                        style: StrokeStyle(lineWidth: width * 0.35, lineCap: .round))
@@ -460,7 +541,7 @@ enum StagePlan {
         return tops
     }
 
-    /// Fadenbögen hinter der Figur.
+    /// Fadenbögen durch die Figur, jedes Ende liegt auf einem Teil.
     static func arcs(_ kinds: [GarmentCategory], hem: CGFloat = StagePlan.hem) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: -52, y: 108))

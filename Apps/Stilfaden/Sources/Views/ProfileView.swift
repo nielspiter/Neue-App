@@ -126,7 +126,7 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 0) {
             StitchField(count: total, pitch: 11.5, row: 13, width: 3, most: 30, limit: 180).accessibilityHidden(true)
             GeometryReader { geo in
-                Twine(line: ThreadPath(line: Self.looseEnd(in: geo.size.width)), width: 2.6)
+                Twine(line: ThreadPath(line: Self.looseEnd(in: geo.size.width)), width: 2.6, ends: .start)
                 Needle(x: geo.size.width - 52, y: 12, angle: 180, length: 64, width: 4)
             }
             .frame(height: 24)

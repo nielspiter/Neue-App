@@ -288,6 +288,57 @@ final class RundeTests: XCTestCase {
         }
     }
 
+    /// Vor dem Kauf: Jeder Faden hat oben seinen eigenen Einstich, und alle haben zwei Enden im Stoff.
+    func testBuyThreadsStartApart() {
+        let path = BuyThreads.path(3, in: CGSize(width: 345, height: 84))
+        let starts = path.pierces(.start).map(\.x)
+        XCTAssertEqual(starts.count, 3)
+        for (left, right) in zip(starts, starts.dropFirst()) { XCTAssertEqual(right - left, BuyThreads.spread, accuracy: 0.01) }
+        XCTAssertEqual(path.pierces(.both).count, 6)
+        XCTAssertEqual(BuyThreads.path(1, in: CGSize(width: 345, height: 84)).pierces(.start), [CGPoint(x: 172.5, y: 0)])
+    }
+
+    /// Bilanz: Die Nadel von heute bleibt auch auf schmalen iPhones im Feld von heute.
+    func testTodaysNeedleStaysInItsDay() {
+        let half: CGFloat = 327 / 7 / 2
+        let turn = MonthPlan.needleAngle * .pi / 180
+        let tipX = MonthPlan.needleEye.x + MonthPlan.needleLength * CGFloat(cos(turn))
+        let tipY = MonthPlan.needleEye.y + MonthPlan.needleLength * CGFloat(sin(turn))
+        XCTAssertLessThan(tipX, half)
+        XCTAssertLessThan(MonthPlan.needleThread.boundingRect.maxX, half)
+        XCTAssertLessThan(tipY, MonthCalendar.rowHeight)
+    }
+
+    /// Schrank: gleich viel sichtbare Fläche und mittig, auch wenn das Foto einen durchsichtigen Rand hat.
+    func testClosetPiecesLookEqual() {
+        let field = CGSize(width: 164, height: 176)
+        let jumper = PieceOutline(box: CGRect(x: 0, y: 0, width: 1, height: 1), fill: 0.75).frame(of: CGSize(width: 668, height: 720), in: field)
+        let loose = PieceOutline(box: CGRect(x: 0.5, y: 0.25, width: 0.5, height: 0.5), fill: 0.75)
+            .frame(of: CGSize(width: 1336, height: 1440), in: field)
+        XCTAssertEqual(loose.width * 0.5, jumper.width, accuracy: 0.01)
+        XCTAssertEqual(loose.minX + loose.width * 0.75, field.width / 2, accuracy: 0.01)
+        XCTAssertEqual(loose.midY, field.height / 2, accuracy: 0.01)
+        let jeans = PieceOutline(box: CGRect(x: 0, y: 0, width: 1, height: 1), fill: 0.77).frame(of: CGSize(width: 287, height: 720), in: field)
+        XCTAssertEqual(jeans.height, field.height, accuracy: 0.01)
+        XCTAssertEqual(jeans.midX, field.width / 2, accuracy: 0.01)
+    }
+
+    func testOutlineIgnoresClearMargin() {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 96, height: 96), format: format).image { context in
+            UIColor.black.setFill()
+            context.fill(CGRect(x: 48, y: 12, width: 24, height: 48))
+        }
+        let outline = PieceOutline.measure(image)
+        XCTAssertEqual(outline.box.minX, 0.5, accuracy: 0.02)
+        XCTAssertEqual(outline.box.minY, 0.125, accuracy: 0.02)
+        XCTAssertEqual(outline.box.width, 0.25, accuracy: 0.03)
+        XCTAssertEqual(outline.box.height, 0.5, accuracy: 0.03)
+        XCTAssertEqual(outline.fill, 1, accuracy: 0.05)
+    }
+
     func testStitchMath() {
         XCTAssertEqual(StitchMath.perRow(width: 164, pitch: 8), 20)
         XCTAssertEqual(StitchMath.perRow(width: 345, pitch: 11.5, most: 30), 30)

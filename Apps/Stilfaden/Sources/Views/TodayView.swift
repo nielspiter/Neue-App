@@ -439,7 +439,7 @@ enum OnlyOne {
     }
 }
 
-/// Eine Kombi wie angezogen: links die Figur aus den eigenen Fotos, dahinter der Faden, rechts die Namen.
+/// Eine Kombi wie angezogen: links die Figur aus den eigenen Fotos, durch sie der Faden, rechts die Namen.
 struct OutfitStage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let pieces: [Garment]
@@ -479,7 +479,9 @@ struct OutfitStage: View {
             let tops = StagePlan.labels(kinds, height: tall * scale.factor, hem: hem)
             ZStack(alignment: .topLeading) {
                 Color.clear
-                Twine(line: ThreadPath(line: StagePlan.arcs(kinds, hem: hem).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn)
+                Twine(line: ThreadPath(line: StagePlan.arcs(kinds, hem: hem).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn, ends: .both)
+                    // Vor der Kombi: Man sieht, wo der Faden in den Stoff geht und wieder herauskommt.
+                    .zIndex(19)
                 ForEach(items, id: \.uid) { garment in
                     if let frame = StagePlan.frame(garment.category, among: kinds, hem: hem) {
                         let lift = garment.category == .shoes ? StagePlan.shoeLift(kinds, hem: hem, drawn: garment.photo == nil) : 0
@@ -487,7 +489,7 @@ struct OutfitStage: View {
                             .zIndex(Double(1 + StagePlan.layer(garment.category, drawn: garment.photo == nil)))
                     }
                 }
-                Twine(line: ThreadPath(line: StagePlan.tail(kinds, hem: hem).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn).zIndex(20)
+                Twine(line: ThreadPath(line: StagePlan.tail(kinds, hem: hem).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn, ends: .start).zIndex(20)
                 Needle(x: scale.x + needle.x * scale.factor, y: needle.y * scale.factor, length: 92 * scale.factor / 0.924)
                     .zIndex(20)
                 ForEach(Array(items.enumerated()), id: \.element.uid) { index, garment in
