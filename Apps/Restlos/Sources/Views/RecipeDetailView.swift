@@ -98,7 +98,7 @@ struct RecipeDetailView: View {
                 .padding(.top, 14)
 
                 heading(T("recipe.youHave"))
-                ForEach(Array(idea.uses.enumerated()), id: \.offset) { index, use in useRow(idea, index: index, use: use) }
+                ForEach(RecipeOrder.usesByDays(idea, pantry.map(\.faellig)), id: \.index) { use in useRow(idea, use) }
                 Text(T("recipe.basics")).font(.subheadline).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 12)
                 if !idea.missing.isEmpty { missing(idea) }
 
@@ -107,7 +107,7 @@ struct RecipeDetailView: View {
                     ForEach(Array(idea.steps.enumerated()), id: \.offset) { index, text in
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
                             Text("\(index + 1)").fontWeight(.semibold).monospacedDigit().foregroundStyle(Kante.grau)
-                            Text(text)
+                            Text(Kante.gebunden(text))
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -169,11 +169,10 @@ struct RecipeDetailView: View {
         if !expired.isEmpty { Warnung(text: T("recipe.expiredMeat", expired.map(\.name).joined(separator: ", "))) }
     }
 
-    private func useRow(_ idea: RecipeIdea, index: Int, use: String) -> some View {
-        let days = pantry.first { Pantry.matches(use, $0.name) }?.daysLeft()
-        let isUrgent = (days ?? 99) <= 2
-        return FachZeile(name: use, rechts: days.map(Tage.kurz) ?? "", menge: idea.amount(ofUse: index) ?? "",
-                         brett: Kante.brettDicke(tage: days ?? 99), betont: isUrgent, rot: (days ?? 99) <= 0)
+    private func useRow(_ idea: RecipeIdea, _ use: RecipeOrder.Use) -> some View {
+        let days = use.days ?? 99
+        return FachZeile(name: use.name, rechts: use.days.map(Tage.kurz) ?? "", menge: idea.amount(ofUse: use.index) ?? "",
+                         betont: days <= 2, rot: days <= 0)
             .accessibilityElement(children: .combine)
     }
 
@@ -181,8 +180,8 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             heading(T("recipe.toBuy"))
             ForEach(idea.missing, id: \.self) { name in
-                HohlWort(name: name, groesse: 38).padding(.horizontal, Kante.rand).padding(.top, 14)
-                Brett()
+                HohlWort(name: name, groesse: 28).padding(.horizontal, Kante.rand).padding(.top, 14).padding(.bottom, 6)
+                Brett(dicke: 1)
             }
             Button { addMissing(idea) } label: {
                 Label(T(addedToList ? "recipe.onList" : "recipe.addToList"), systemImage: addedToList ? "checkmark" : "bag")
@@ -214,7 +213,7 @@ struct RecipeDetailView: View {
     }
 
     private func cooking(_ idea: RecipeIdea) -> some View {
-        let text = idea.steps.indices.contains(step) ? idea.steps[step] : ""
+        let text = idea.steps.indices.contains(step) ? Kante.gebunden(idea.steps[step]) : ""
         let isLast = step >= idea.steps.count - 1
         let platz = Kante.breite - 2 * Kante.rand
         // Ein langer Schritt bleibt auch in größter Schrift möglichst ganz im Bild.
@@ -240,7 +239,7 @@ struct RecipeDetailView: View {
                 timer(Pantry.timerMinutes(in: text)).padding(.top, 24)
                 if !isLast {
                     Text(T("recipe.after")).foregroundStyle(Kante.grau).padding(.top, 36)
-                    Text(idea.steps[step + 1]).font(.title3).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
+                    Text(Kante.gebunden(idea.steps[step + 1])).font(.title3).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
                 }
                 if step == 0 {
                     Text(T("recipe.screenOn")).font(.subheadline).foregroundStyle(Kante.grau)

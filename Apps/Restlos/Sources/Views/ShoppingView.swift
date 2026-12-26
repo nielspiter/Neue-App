@@ -2,9 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Einkauf: Was fehlt, steht groß als Umriss. Gekauftes wird klein und durchgestrichen, es ist erledigt.
+/// Einkauf: Was fehlt, hat einen leeren Kreis und steht oben. Gekauftes ist abgehakt und durchgestrichen.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \ShoppingItem.addedAt) private var items: [ShoppingItem]
     @State private var showAdd = false
 
@@ -88,16 +89,13 @@ struct ShoppingView: View {
 
     private func openRow(_ item: ShoppingItem) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 14) {
-                Haken(an: false)
-                HohlWort(name: item.name)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, Kante.rand)
-            .padding(.top, 18)
-            Brett(dicke: 6)
+            FachZeile(name: item.name, rechts: "", haken: false)
             if let recipe = item.fromRecipe {
-                Text(T("shopping.for", recipe)).foregroundStyle(Kante.grau).padding(.leading, 60).padding(.trailing, Kante.rand).padding(.top, 8)
+                Text(T("shopping.for", recipe)).font(.subheadline).foregroundStyle(Kante.grau)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, typeSize.isAccessibilitySize ? Kante.rand : 58)
+                    .padding(.trailing, Kante.rand)
+                    .padding(.vertical, 6)
             }
         }
         .contentShape(Rectangle())

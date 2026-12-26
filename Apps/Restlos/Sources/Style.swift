@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Farben und Maße der App. Eine Regel: Rot heißt fällig oder verloren, sonst nichts.
-/// Graues Brett = Fach im Kühlschrank, schwarzes Brett = Rezept oder geschafft, hohles Wort = fehlt noch.
+/// Farben und Maße der App. Eine Regel: Rot heißt „heute“ (oder schon drüber), sonst nichts.
+/// Groß und fett ist nur das fälligste Lebensmittel. Graues Brett = Fach im Kühlschrank oder Weggeworfenes, schwarzes Brett = Rezept oder geschafft, hohles Wort = fehlt noch.
 enum Kante {
     static let grund = paar(0xFFFFFF, 0x0B0B0F)
     static let tinte = paar(0x101217, 0xF4F5F8)
@@ -24,11 +24,9 @@ enum Kante {
     /// Breite des roten Bereichs. Bei sehr großer Schrift schmaler, damit die Wörter Platz haben.
     static func rotBreite(gross: Bool) -> CGFloat { gross ? 64 : 109 }
 
-    /// Je dringender, desto kräftiger das Brett: heute 8, morgen 5, übermorgen 3, danach haarfein.
+    /// Nur was heute weg muss, steht auf einem breiten Brett; alles andere auf einer feinen Linie.
     static func brettDicke(tage: Int) -> CGFloat {
-        if tage <= 0 { return 8 }
-        if tage == 1 { return 5 }
-        return tage == 2 ? 3 : 1
+        tage <= 0 ? 8 : 1
     }
 
     /// Bildschirmbreite (die App läuft nur hochkant auf dem iPhone).
@@ -93,11 +91,16 @@ enum Kante {
         }
     }
 
-    /// Breite des Rots in der Bilanz: Anteil des Weggeworfenen, höchstens 40 Prozent, ohne Verlust kein Rot.
-    static func bilanzRot(gegessen: Int, weggeworfen: Int, breite: CGFloat) -> CGFloat {
+    /// Breite des Graus auf dem Brett der Bilanz: Anteil des Weggeworfenen, höchstens 40 Prozent, ohne Verlust kein Grau.
+    static func bilanzGrau(gegessen: Int, weggeworfen: Int, breite: CGFloat) -> CGFloat {
         guard weggeworfen > 0 else { return 0 }
         let anteil = CGFloat(weggeworfen) / CGFloat(gegessen + weggeworfen)
         return min(max(breite * anteil, 44), breite * 0.4)
+    }
+
+    /// Hält Zahl und Wort zusammen („4 Minuten“, „200 g“), damit die Zeile nicht dazwischen umbricht.
+    static func gebunden(_ text: String) -> String {
+        text.replacingOccurrences(of: "([0-9½¼¾]) (?=\\p{L})", with: "$1\u{00A0}", options: .regularExpression)
     }
 
     /// Rot auf dem Brett beim Kochen: so breit wie der Anteil der offenen Schritte, wird mit jedem Schritt kürzer.

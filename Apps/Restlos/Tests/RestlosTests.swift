@@ -203,18 +203,33 @@ final class RestlosTests: XCTestCase {
         XCTAssertLessThanOrEqual(700 * long.groesse / 92 + long.abstand, 264.5)
     }
 
-    func testRedShowsShareThrownAway() {
-        XCTAssertEqual(Kante.bilanzRot(gegessen: 6, weggeworfen: 0, breite: 393), 0)
-        XCTAssertEqual(Kante.bilanzRot(gegessen: 6, weggeworfen: 1, breite: 392), 56, accuracy: 0.01)
-        XCTAssertEqual(Kante.bilanzRot(gegessen: 0, weggeworfen: 3, breite: 390), 156, accuracy: 0.01)
+    func testGreyShowsShareThrownAway() {
+        XCTAssertEqual(Kante.bilanzGrau(gegessen: 6, weggeworfen: 0, breite: 393), 0)
+        XCTAssertEqual(Kante.bilanzGrau(gegessen: 6, weggeworfen: 1, breite: 392), 56, accuracy: 0.01)
+        XCTAssertEqual(Kante.bilanzGrau(gegessen: 0, weggeworfen: 3, breite: 390), 156, accuracy: 0.01)
         XCTAssertEqual(Kante.kochRot(offen: 5, alle: 5), 109)
         XCTAssertEqual(Kante.kochRot(offen: 0, alle: 5), 0)
         XCTAssertEqual(Kante.kochRot(offen: 1, alle: 0), 0)
         XCTAssertEqual(Kante.kochRot(offen: 2, alle: 5, breite: 390), 156, accuracy: 0.01)
     }
 
-    func testShelfIsThickerTheMoreUrgent() {
-        XCTAssertEqual([-1, 0, 1, 2, 3, 14].map { Kante.brettDicke(tage: $0) }, [8, 8, 5, 3, 1, 1])
+    func testOnlyDueShelfIsThick() {
+        XCTAssertEqual([-1, 0, 1, 2, 3, 14].map { Kante.brettDicke(tage: $0) }, [8, 8, 1, 1, 1, 1])
+    }
+
+    func testRecipeIngredientsSortedByDays() {
+        let dish = idea("Pfanne", uses: ["Salz", "Zucchini", "Cherrytomaten", "Reis"])
+        let sorted = RecipeOrder.usesByDays(dish, [Faellig(name: "Reis vom Vortag", days: 0), Faellig(name: "Cherrytomaten", days: 2),
+                                                   Faellig(name: "Zucchini", days: 3)])
+        XCTAssertEqual(sorted.map(\.name), ["Reis", "Cherrytomaten", "Zucchini", "Salz"])
+        // Der Platz in `uses` bleibt erhalten, damit die Menge zur Zutat passt.
+        XCTAssertEqual(sorted.map(\.index), [3, 2, 1, 0])
+        XCTAssertEqual(sorted.map(\.days), [0, 2, 3, nil])
+    }
+
+    func testNumberStaysWithItsWord() {
+        XCTAssertEqual(Kante.gebunden("2 Eier in etwas Öl 4 Minuten braten"), "2\u{00A0}Eier in etwas Öl 4\u{00A0}Minuten braten")
+        XCTAssertEqual(Kante.gebunden("Schritt 1, dann weiter"), "Schritt 1, dann weiter")
     }
 
     /// Ein Beispielbild erscheint nur, wenn es zur Gerichtsart passt, und jede Datei ist in der App.

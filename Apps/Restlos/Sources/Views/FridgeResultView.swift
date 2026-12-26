@@ -154,7 +154,8 @@ struct FridgeResultView: View {
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 FachZeile(name: item.isUnsure ? item.name + "?" : item.name, rechts: Tage.kurz(item.useWithinDays), haken: isOn, gedimmt: !isOn,
-                          brett: Kante.brettDicke(tage: item.useWithinDays),
+                          brett: item == sorted.first ? Kante.brettDicke(tage: item.useWithinDays) : 1,
+                          haupt: item == sorted.first ? 28 : nil,
                           rot: isOn && item.useWithinDays <= 0)
                 if item.isUnsure {
                     Text(T("result.unsure.hint")).font(.subheadline).foregroundStyle(Kante.grau)
@@ -324,52 +325,55 @@ struct FridgeResultView: View {
         }
     }
 
-    /// Rot steht nur neben einem Wort, das heute weg muss.
+    /// Rot steht nur hinter dem Wort, das heute weg muss, und nur so hoch wie dessen Zeile.
     private func head(word: Faellig?) -> some View {
         let isDue = (word?.days ?? 1) <= 0
-        let rot = Kante.rotBreite(gross: isLarge)
+        let rot = Kante.rotBreite(gross: false)
         return VStack(alignment: .leading, spacing: 0) {
             closeButton
             Titel(text: word.map { Rettung.satz($0.name) } ?? T("result.recipes.title"))
-                .padding(.leading, Kante.rand)
-                .padding(.trailing, isDue ? rot + 8 : Kante.rand)
+                .padding(.horizontal, Kante.rand)
                 .padding(.top, 16)
             if let word {
-                if isDue {
-                    let platz = Kante.breite - Kante.rand - rot
-                    KippWort(name: word.name, groesse: isLarge ? Kante.passend(word.name, bigWord, platz: platz) : bigWord, kante: rot,
-                             hoechsterUeberstand: 95, grad: 0, zeilen: isLarge ? 3 : 1, ganzerBuchstabe: isLarge)
-                        .padding(.top, 34)
+                if isDue, !isLarge {
+                    KippWort(name: word.name, groesse: bigWord, kante: rot, hoechsterUeberstand: 95, grad: 0)
+                        .padding(.vertical, 8)
+                        .background(alignment: .trailing) { Kante.rot.frame(width: rot).accessibilityHidden(true) }
+                        .padding(.top, 14)
                 } else {
                     Text(word.name)
                         .font(.system(size: Kante.passend(word.name, bigWord, platz: Kante.breite - 2 * Kante.rand), weight: .semibold))
                         .tracking(-0.025 * bigWord)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, Kante.rand)
-                        .padding(.top, 34)
+                        .padding(.top, 22)
+                        .padding(.bottom, 10)
+                    if isDue {
+                        Text(Tage.kurz(word.days)).font(.title3.weight(.semibold)).foregroundStyle(Color.white)
+                            .padding(.horizontal, 12).padding(.vertical, 4).background(Kante.rot)
+                            .padding(.leading, Kante.rand)
+                            .padding(.bottom, 16)
+                    }
                 }
             } else {
                 Color.clear.frame(height: 20)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(alignment: .trailing) {
-            if isDue { Kante.rot.frame(width: rot).accessibilityHidden(true) }
-        }
     }
 
-    /// Laut ist hier nur das Rot über dem Foto; es endet mit dem fälligen Wort. Darum ein schmales Brett und kein Rot am Foto.
+    /// Laut ist hier nur das Rot über dem Foto. Das Foto bleibt so flach, dass auch das zweite Gericht ganz auf die Seite passt.
     private func hero(_ idea: RecipeIdea, namesRescued: Bool) -> some View {
         Button { opened = saved(idea) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 // Größte Schrift: Der Name des Gerichts braucht den Platz im ersten Bild.
                 if !isLarge, let datei = Beispielbild.datei(idea) {
-                    GerichtFoto(datei: datei, hoehe: 210)
+                    GerichtFoto(datei: datei, hoehe: 150)
                 }
                 Brett(farbe: Kante.tinte)
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(idea.title).wort(30, relativeTo: .title)
+                        Text(idea.title).wort(28, relativeTo: .title)
                         Text(RecipeOrder.line(idea, things, namesRescued: namesRescued)).foregroundStyle(Kante.grau)
                         warnings(idea)
                     }
@@ -392,23 +396,23 @@ struct FridgeResultView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if !isLarge, let datei = Beispielbild.datei(idea) {
                     HStack(alignment: .bottom, spacing: 12) {
-                        Text(idea.title).wort(24).multilineTextAlignment(.leading)
+                        Text(idea.title).wort(22, weight: .regular).multilineTextAlignment(.leading)
                             .padding(.leading, Kante.rand)
                             .padding(.bottom, 4)
                         Spacer(minLength: 0)
-                        GerichtFoto(datei: datei, hoehe: 112, klein: true).frame(width: 150)
+                        GerichtFoto(datei: datei, hoehe: 96, klein: true).frame(width: 150)
                     }
-                    .padding(.top, 20)
+                    .padding(.top, 24)
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(idea.title).wort(24).multilineTextAlignment(.leading)
+                        Text(idea.title).wort(22, weight: .regular).multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
                         chevron
                     }
                     .padding(.horizontal, Kante.rand)
                     .padding(.top, 20)
                 }
-                Brett(farbe: Kante.tinte)
+                Brett(dicke: 1, farbe: Kante.tinte)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(RecipeOrder.line(idea, things)).font(.subheadline).foregroundStyle(Kante.grau)
                     warnings(idea)

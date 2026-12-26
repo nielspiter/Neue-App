@@ -33,7 +33,8 @@ struct FridgeView: View {
                     ForEach(due) { item in dueRow(item, isFirst: item.persistentModelID == due.first?.persistentModelID) }
                 }
                 .background(alignment: .trailing) {
-                    if !due.isEmpty { Kante.rot.frame(width: rot).accessibilityHidden(true) }
+                    // Größte Schrift: Der Name braucht die ganze Breite, das Rot steht als „heute“ darunter.
+                    if !due.isEmpty, !isLarge { Kante.rot.frame(width: rot).accessibilityHidden(true) }
                 }
                 ForEach(later) { item in row(item) }
                 if items.isEmpty { empty } else { ending }
@@ -96,7 +97,8 @@ struct FridgeView: View {
     private func row(_ item: PantryItem) -> some View {
         Button { editing = item } label: {
             VStack(alignment: .leading, spacing: 0) {
-                FachZeile(name: item.name, rechts: Tage.kurz(item.daysLeft()), brett: Kante.brettDicke(tage: item.daysLeft()))
+                FachZeile(name: item.name, rechts: Tage.kurz(item.daysLeft()),
+                          haupt: item.persistentModelID == items.first?.persistentModelID ? 34 : nil)
                 if item.category == "meat_fish" {
                     Warnung(text: T("pantry.meatWarn")).padding(.horizontal, Kante.rand).padding(.top, 6)
                 }
@@ -236,42 +238,49 @@ struct FridgeView: View {
     @MainActor private static var didOpen = false
 }
 
-/// Fällige Zeile. Das Erste kippt groß über die Kante, weitere kippen in der Größe der Liste.
+/// Fällige Zeile. Das Erste kippt groß und fett über die Kante, weitere kippen in der Größe der Liste.
 private struct FaelligZeile: View {
     let item: PantryItem
     let isFirst: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .largeTitle) private var gross: CGFloat = 41
-    @ScaledMetric(relativeTo: .title2) private var klein: CGFloat = 27
+    @ScaledMetric(relativeTo: .title2) private var klein: CGFloat = 21
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var rot: CGFloat { Kante.rotBreite(gross: isLarge) }
+    private var rot: CGFloat { Kante.rotBreite(gross: false) }
     private var tage: String { Tage.kurz(item.daysLeft()) }
 
     var body: some View {
-        let ueber: CGFloat = isFirst ? 95 : 64
-        let platz = Kante.breite - Kante.rand - rot
-        let size = Kante.passend(item.name, isFirst ? gross : klein, platz: isLarge ? platz : .infinity)
+        if isLarge { gerade } else { gekippt }
+    }
+
+    /// Größte Schrift: Das Wort steht gerade und ganz im Seitenrand.
+    private var gerade: some View {
         VStack(alignment: .leading, spacing: 0) {
-            KippWort(name: item.name, groesse: size, kante: rot, hoechsterUeberstand: ueber, grad: isLarge ? 7 : (isFirst ? 8 : 6), zeilen: isLarge ? 3 : 1,
-                     ganzerBuchstabe: isLarge)
-                .padding(.top, isFirst ? 32 : 18)
-            Brett(dicke: Kante.brettDicke(tage: item.daysLeft()) * (isLarge ? 1.75 : 1)).padding(.trailing, rot)
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                VStack(alignment: .leading, spacing: 4) {
-                    if isLarge { Text(tage).font(.title3.weight(.semibold)) }
-                    if item.category == "meat_fish" { Warnung(text: T("pantry.meatWarn")) }
-                }
-                .padding(.leading, Kante.rand)
-                Spacer(minLength: 8)
-                if !isLarge {
-                    Text(tage).font(.body.weight(.semibold)).foregroundStyle(Color.white)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        .padding(.horizontal, 6)
-                        .frame(width: rot)
-                }
+            FachZeile(name: item.name, rechts: tage, brett: isFirst ? 8 : 1, haupt: isFirst ? 41 : nil, rot: true)
+            if item.category == "meat_fish" {
+                Warnung(text: T("pantry.meatWarn")).padding(.horizontal, Kante.rand).padding(.top, 8)
             }
-            .padding(.top, isLarge ? 8 : 20)
+        }
+        .padding(.bottom, 14)
+        .contentShape(Rectangle())
+    }
+
+    private var gekippt: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            KippWort(name: item.name, groesse: isFirst ? gross : klein, kante: rot, hoechsterUeberstand: isFirst ? 95 : 64, grad: isFirst ? 8 : 6,
+                     weight: isFirst ? .semibold : .regular)
+                .padding(.top, isFirst ? 32 : 18)
+            Brett(dicke: isFirst ? 8 : 1).padding(.trailing, rot)
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                if item.category == "meat_fish" { Warnung(text: T("pantry.meatWarn")).padding(.leading, Kante.rand) }
+                Spacer(minLength: 8)
+                Text(tage).font(.body.weight(.semibold)).foregroundStyle(Color.white)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .padding(.horizontal, 6)
+                    .frame(width: rot)
+            }
+            .padding(.top, 20)
             .padding(.bottom, 14)
         }
         .contentShape(Rectangle())
@@ -297,7 +306,7 @@ private struct ItemActions: ViewModifier {
             .contextMenu {
                 Button { PantryActions.mark(item, used: true, context: context) } label: { Label(T("pantry.used"), systemImage: "checkmark") }
                 Button { PantryActions.extend(item, context: context) } label: { Label(T("pantry.extend"), systemImage: "calendar.badge.plus") }
-                Button(role: .destructive) { PantryActions.mark(item, used: false, context: context) } label: { Label(T("pantry.wasted"), systemImage: "trash") }
+                Button { PantryActions.mark(item, used: false, context: context) } label: { Label(T("pantry.wasted"), systemImage: "trash") }
             }
     }
 

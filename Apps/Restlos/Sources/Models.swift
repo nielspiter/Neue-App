@@ -367,6 +367,24 @@ enum RecipeOrder {
         used(idea, things).filter { $0.days <= 2 }
     }
 
+    /// Eine Zutat des Rezepts mit ihrem Platz in `uses` (dort hängt die Menge) und ihren Tagen, falls sie im Kühlschrank ist.
+    struct Use: Equatable {
+        let index: Int
+        let name: String
+        let days: Int?
+    }
+
+    /// Zutaten eines Rezepts nach Frist, das Fälligste zuerst; ohne Frist zuletzt, sonst wie geliefert.
+    static func usesByDays(_ idea: RecipeIdea, _ things: [Faellig]) -> [Use] {
+        idea.uses.enumerated().map { index, name in
+            Use(index: index, name: name, days: things.filter { Pantry.matches(name, $0.name) }.map(\.days).min())
+        }
+        .sorted { a, b in
+            let daysA = a.days ?? Int.max, daysB = b.days ?? Int.max
+            return daysA == daysB ? a.index < b.index : daysA < daysB
+        }
+    }
+
     /// Fälligste Zutat zuerst, dann „alles da“ vor „fehlt“, sonst wie geliefert.
     static func sorted(_ ideas: [RecipeIdea], _ things: [Faellig]) -> [RecipeIdea] {
         ideas.enumerated().sorted { a, b in

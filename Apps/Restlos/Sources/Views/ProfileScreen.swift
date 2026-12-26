@@ -92,6 +92,9 @@ struct ProfileScreen: View {
             // Knöpfe im Dunkeln weiß: Der Schalter braucht dann eine graue Fläche, sonst verschwindet sein Kreis.
             .tint(Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.5, alpha: 1) : UIColor(red: 0.063, green: 0.071, blue: 0.09, alpha: 1) }))
             .onChange(of: reminder) { _, on in setReminder(on) }
+            // Der Schalter endet mit dem letzten Buchstaben von „Ändern“.
+            .padding(.trailing, 2)
+            .linieImRand()
         } header: {
             Text(T("profile.kitchen")).listRowInsets(EdgeInsets(top: 0, leading: Kante.rand, bottom: 0, trailing: Kante.rand))
         }
@@ -115,6 +118,7 @@ struct ProfileScreen: View {
         .pickerStyle(.menu)
         .tint(Kante.grau)
         .frame(minHeight: 44)
+        .linieImRand()
     }
 
     private static let allergyIDs = ["gluten", "lactose", "nuts", "eggs", "fish"]
@@ -144,6 +148,7 @@ struct ProfileScreen: View {
             .contentShape(Rectangle())
         }
         .menuActionDismissBehavior(.disabled)
+        .linieImRand()
     }
 
     private func setReminder(_ on: Bool) {
@@ -168,6 +173,8 @@ struct ProfileScreen: View {
                 Label(T("export.button"), systemImage: "square.and.arrow.up").frame(minHeight: 44)
             }
             .disabled(pantryItems.isEmpty && savedRecipes.isEmpty)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .linieImRand()
         } footer: {
             Text(T("export.footer")).listRowInsets(EdgeInsets(top: 8, leading: Kante.rand, bottom: 8, trailing: Kante.rand))
         }
@@ -184,6 +191,13 @@ struct ProfileScreen: View {
         reminder = false
         staples = ""
         Reminders.cancel(["restlos.evening", PantryReminder.id, "restlos.timer"])
+    }
+}
+
+private extension View {
+    /// Die Trennlinie der Liste endet am Seitenrand; sonst läuft sie ein paar Punkte darüber hinaus.
+    func linieImRand() -> some View {
+        alignmentGuide(.listRowSeparatorTrailing) { $0[HorizontalAlignment.trailing] }
     }
 }
 

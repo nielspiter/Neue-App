@@ -20,6 +20,8 @@ struct ItemPage: View {
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var days: Int { item.daysLeft() }
     private var rot: CGFloat { Kante.rotBreite(gross: isLarge) }
+    /// Rot ist nur „heute“ (oder schon drüber). Davor ist die Kante grau.
+    private var isDue: Bool { days <= 0 }
 
     var body: some View {
         ScrollView {
@@ -57,7 +59,7 @@ struct ItemPage: View {
         }
         .overlay(alignment: .bottomTrailing) {
             if !isLarge {
-                Text(Tage.kurz(days)).font(.body.weight(.semibold)).foregroundStyle(Color.white)
+                Text(Tage.kurz(days)).font(.body.weight(.semibold)).foregroundStyle(isDue ? Color.white : Kante.tinte)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .padding(.horizontal, 6)
                     .frame(width: rot)
@@ -65,14 +67,14 @@ struct ItemPage: View {
                     .accessibilityHidden(true)
             }
         }
-        .background(alignment: .trailing) { Kante.rot.frame(width: rot) }
+        .background(alignment: .trailing) { (isDue ? Kante.rot : Kante.flaeche).frame(width: rot) }
         .accessibilityElement(children: .contain)
     }
 
     @ViewBuilder
     private var word: some View {
         let room = Kante.breite - rot - Kante.rand
-        if days <= 0 {
+        if isDue {
             let size = Kante.passend(item.name, 60, platz: room)
             KippWort(name: item.name, groesse: size, kante: rot, hoechsterUeberstand: 80, zeilen: isLarge ? 3 : 1, ganzerBuchstabe: isLarge)
                 .accessibilityAddTraits(.isHeader)

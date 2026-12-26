@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bilanz der Woche: Gegessenes gestapelt, Weggeworfenes darunter im Rot. Das Brett dazwischen zeigt den Anteil.
+/// Bilanz der Woche: Gegessenes gestapelt, Weggeworfenes darunter im Grau. Das Brett dazwischen zeigt den Anteil.
+/// Laut ist nur die Überschrift mit den Zahlen.
 struct BalanceView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
@@ -10,7 +11,7 @@ struct BalanceView: View {
     @Query private var pantry: [PantryItem]
     let onScan: () -> Void
     @State private var showBadges = false
-    @ScaledMetric(relativeTo: .largeTitle) private var wordSize: CGFloat = 43
+    @ScaledMetric(relativeTo: .title2) private var wordSize: CGFloat = 24
 
     private var balance: Pantry.Balance { Pantry.balanceThisWeek(pantry) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -74,8 +75,8 @@ struct BalanceView: View {
         let eaten = self.eaten
         let platz = Kante.breite - 2 * Kante.rand
         // Ohne Gegessenes gibt es kein Schwarz auf dem Brett.
-        let rot = eaten.isEmpty ? Kante.breite
-            : Kante.bilanzRot(gegessen: balance.usedCount, weggeworfen: balance.wastedCount, breite: Kante.breite)
+        let grau = eaten.isEmpty ? Kante.breite
+            : Kante.bilanzGrau(gegessen: balance.usedCount, weggeworfen: balance.wastedCount, breite: Kante.breite)
         return VStack(alignment: .leading, spacing: 0) {
             if eaten.isEmpty {
                 Text(T("balance.empty")).foregroundStyle(Kante.grau)
@@ -86,14 +87,14 @@ struct BalanceView: View {
             ForEach(Array(eaten.enumerated()), id: \.element.persistentModelID) { index, item in
                 let size = Kante.passend(item.name, wordSize, platz: platz)
                 Text(item.name)
-                    .font(.system(size: size, weight: .semibold)).tracking(-0.025 * size)
+                    .font(.system(size: size)).tracking(-0.025 * size)
                     .lineLimit(isLarge ? 3 : 1)
                     .minimumScaleFactor(0.55)
                     .padding(.horizontal, Kante.rand)
-                    .padding(.top, 2)
-                if index < eaten.count - 1 { Brett(dicke: 2) }
+                    .padding(.vertical, 7)
+                if index < eaten.count - 1 { Linie() }
             }
-            Brett(dicke: 12, farbe: Kante.tinte).overlay(alignment: .trailing) { Kante.rot.frame(width: rot) }.accessibilityHidden(true)
+            Brett(dicke: 12, farbe: Kante.tinte).overlay(alignment: .trailing) { Kante.brett.frame(width: grau) }.accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 20)
@@ -109,21 +110,20 @@ struct BalanceView: View {
                 let size = Kante.passend(item.name, wordSize, platz: platz)
                 layout {
                     Text(item.name)
-                        .font(.system(size: size, weight: .semibold)).tracking(-0.025 * size)
+                        .font(.system(size: size)).tracking(-0.025 * size)
                         .lineLimit(isLarge ? 3 : 1)
                         .minimumScaleFactor(0.55)
                     if index == 0 {
                         if !isLarge { Spacer(minLength: 0) }
-                        Text(T("pantry.wasted")).font(.body.weight(.semibold)).fixedSize(horizontal: !isLarge, vertical: true)
+                        Text(T("pantry.wasted")).font(.subheadline).foregroundStyle(Kante.grau).fixedSize(horizontal: !isLarge, vertical: true)
                     }
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, 7)
             }
         }
-        .foregroundStyle(Color.white)
         .padding(.horizontal, Kante.rand)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Kante.rot)
+        .background(Kante.flaeche)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("balance.wasted.spoken", wasted.map(\.name).joined(separator: ", ")))
     }

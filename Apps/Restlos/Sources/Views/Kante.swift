@@ -40,6 +40,7 @@ struct KippWort: View {
     var hoechsterUeberstand: CGFloat = 95
     var grad: Double = 8
     var zeilen = 1
+    var weight: Font.Weight = .semibold
     /// Größte Schrift: Im Rot steht genau der letzte Buchstabe, nie ein halber.
     var ganzerBuchstabe = false
 
@@ -73,7 +74,7 @@ struct KippWort: View {
 
     private var wort: some View {
         Text(anzeige)
-            .font(.system(size: groesse, weight: .semibold))
+            .font(.system(size: groesse, weight: weight))
             .tracking(-0.025 * groesse)
             .lineLimit(zeilen)
             .minimumScaleFactor(zeilen == 1 ? 0.45 : 0.8)
@@ -92,7 +93,7 @@ struct KippWort: View {
     }
 }
 
-/// Zeile im Kühlschrank: Wort links, Tage rechts, darunter das Brett. Bei großer Schrift stehen die Tage unter dem Brett.
+/// Zeile im Kühlschrank: Wort links, Tage rechts, darunter eine feine Linie. Nur mit `haupt` ist das Wort groß und fett. Bei großer Schrift stehen die Tage unter dem Brett.
 struct FachZeile: View {
     let name: String
     /// Rechts stehen immer die Tage (oder der Zustand), Mengen klein hinter dem Namen.
@@ -100,7 +101,9 @@ struct FachZeile: View {
     var menge = ""
     var haken: Bool?
     var gedimmt = false
-    var brett: CGFloat = 4
+    var brett: CGFloat = 1
+    /// Größe des Worts, wenn es das fälligste Lebensmittel der Seite ist.
+    var haupt: CGFloat?
     var betont = false
     /// Muss heute weg: Die Tage stehen weiß im Rot.
     var rot = false
@@ -108,7 +111,7 @@ struct FachZeile: View {
     var brettFarbe: Color = Kante.brett
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .title2) private var groesse: CGFloat = 27
+    @ScaledMetric(relativeTo: .title2) private var faktor: CGFloat = 1
 
     private static let rotBreite: CGFloat = 84
 
@@ -117,7 +120,7 @@ struct FachZeile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                if let haken { Haken(an: haken) }
+                if let haken { Haken(an: haken, neben: haupt ?? 21) }
                 wort
                 if !isLarge {
                     if !menge.isEmpty { mengeText.lineLimit(1) }
@@ -128,6 +131,8 @@ struct FachZeile: View {
             .padding(.leading, Kante.rand)
             .padding(.trailing, rot && !isLarge ? 0 : Kante.rand)
             .padding(.top, isLarge ? 18 : 12)
+            // Luft für Unterlängen: Ein „g“ stieße sonst an das Brett.
+            .padding(.bottom, isLarge ? 10 : 8)
             Brett(dicke: isLarge ? brett * 1.75 : brett, farbe: brettFarbe).padding(.trailing, rot && !isLarge ? Self.rotBreite : 0)
             if isLarge {
                 if !menge.isEmpty { mengeText.padding(.horizontal, Kante.rand).padding(.top, 6) }
@@ -148,9 +153,9 @@ struct FachZeile: View {
 
     private var wort: some View {
         let platz = Kante.breite - 2 * Kante.rand - (haken == nil ? 0 : 44)
-        let size = Kante.passend(name, groesse, platz: platz)
+        let size = Kante.passend(name, (haupt ?? 21) * faktor, platz: platz)
         return Text(name)
-            .font(.system(size: size, weight: .semibold))
+            .font(.system(size: size, weight: haupt == nil ? .regular : .semibold))
             .tracking(-0.025 * size)
             .strikethrough(gestrichen)
             .foregroundStyle(gedimmt ? Kante.grau : Kante.tinte)
@@ -174,7 +179,7 @@ struct FachZeile: View {
 
     private var tage: some View {
         Text(rechts)
-            .font(isLarge ? .title3 : .subheadline.weight(betont ? .semibold : .regular))
+            .font(isLarge ? .title3 : .subheadline)
             .foregroundStyle(betont ? Kante.tinte : Kante.grau)
             .fixedSize(horizontal: !isLarge, vertical: true)
     }
@@ -183,6 +188,8 @@ struct FachZeile: View {
 /// Runder Haken: gefüllt = ja.
 struct Haken: View {
     let an: Bool
+    /// Schriftgröße des Worts daneben.
+    var neben: CGFloat = 21
     @ScaledMetric(relativeTo: .title2) private var groesse: CGFloat = 26
 
     var body: some View {
@@ -193,7 +200,7 @@ struct Haken: View {
         }
         .frame(width: groesse, height: groesse)
         // Der Kreis hat keine Grundlinie: So sitzt er mittig neben dem Wort.
-        .alignmentGuide(.firstTextBaseline) { $0[.bottom] - groesse * 0.14 }
+        .alignmentGuide(.firstTextBaseline) { _ in groesse / 2 + 0.352 * neben * groesse / 26 }
         .accessibilityHidden(true)
     }
 }
