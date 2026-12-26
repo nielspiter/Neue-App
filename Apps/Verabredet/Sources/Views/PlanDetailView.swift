@@ -26,9 +26,6 @@ struct PlanDetailView: View {
     private var plus: Bool { core.purchases.hasAccess }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
-    private static let space = "plan"
-    private static let picture: CGFloat = 252
-
     var body: some View {
         Group {
             if let plan = dating.plan(planID) {
@@ -64,7 +61,8 @@ struct PlanDetailView: View {
     private func content(_ plan: DatePlan) -> some View {
         let owner = dating.person(plan.ownerID)
         let mine = dating.isMine(plan)
-        let canApply = !mine && dating.myApplication(for: plan.id) == nil && plan.status == .open && plan.start > nav.now
+        let application = mine ? nil : dating.myApplication(for: plan.id)
+        let canApply = !mine && application == nil && plan.status == .open && plan.start > nav.now
         let writes = canApply && rulesAccepted && !dating.paused
         return VStack(spacing: 0) {
             ScrollView {
@@ -72,8 +70,10 @@ struct PlanDetailView: View {
                     if !isLarge { picture(plan) }
                     VStack(alignment: .leading, spacing: 0) {
                         header(plan)
-                        if let owner, !mine { personBlock(owner).padding(.top, 20) }
-                        middle(plan, owner: owner, canApply: canApply)
+                        // Nach dem Anfragen zählt zuerst der Stand, dann die Person.
+                        if let application { appliedBlock(application, plan: plan, owner: owner) }
+                        if let owner, !mine { personBlock(owner).padding(.top, application == nil ? 20 : 28) }
+                        if application == nil { middle(plan, canApply: canApply) }
                         if writes, isLarge, let owner {
                             VStack(alignment: .leading, spacing: 14) { sendBlock(plan, owner: owner) }.padding(.top, 34)
                         }
@@ -82,27 +82,30 @@ struct PlanDetailView: View {
                 }
                 .padding(.bottom, 24)
             }
-            .coordinateSpace(name: Self.space)
+            .coordinateSpace(name: HeadPicture.space)
             .scrollDismissesKeyboard(.interactively)
             .scrollForScreenshots()
             // Das Bild reicht bis hinter Uhr und Batterie; bei sehr großer Schrift gibt es keins.
             .ignoresSafeArea(.container, edges: isLarge ? [] : .top)
             .modifier(ClearPictureTop())
-            if writes, !isLarge, let owner {
-                BottomArea { sendBlock(plan, owner: owner) }
+            if !isLarge {
+                if writes, let owner {
+                    BottomArea { sendBlock(plan, owner: owner) }
+                } else if let application, application.status == .accepted || isWaiting(application, plan) {
+                    BottomArea { appliedButtons(application, plan: plan, owner: owner) }
+                }
             }
         }
+        .clearHomeBar(isLarge)
         .safetyDialog(isPresented: $showSafety, person: owner) { dismiss() }
     }
 
-    /// Was zwischen der Person und dem Rand steht: eigener Plan, eigene Anfrage, Pause oder die Hausregeln.
+    /// Was zwischen der Person und dem Rand steht: eigener Plan, Pause oder die Hausregeln.
     @ViewBuilder
-    private func middle(_ plan: DatePlan, owner: Person?, canApply: Bool) -> some View {
+    private func middle(_ plan: DatePlan, canApply: Bool) -> some View {
         if dating.isMine(plan) {
             Txt(T("plan.mine"), .body, Palette.sub).padding(.top, 16)
             Pill(T("plan.mine.open"), .second) { nav.weekPath = []; nav.tab = .mine }.padding(.top, 14)
-        } else if let application = dating.myApplication(for: plan.id) {
-            appliedBlock(application, plan: plan, owner: owner)
         } else if !canApply {
             Txt(T("plan.closed"), .body, Palette.sub).padding(.top, 20)
         } else if dating.paused {
@@ -112,18 +115,11 @@ struct PlanDetailView: View {
         }
     }
 
-    /// Das Bild über die ganze Breite. Meldet, wann es unter den Knöpfen weggerollt ist.
+    /// Das Bild über die ganze Breite.
     private func picture(_ plan: DatePlan) -> some View {
-        let state = dating.state(of: plan, now: nav.now)
         let seats = dating.seats(for: plan)
-        return BleedPicture(motif: .of(plan.what), light: .of(plan.start), left: seats.left, right: seats.right, state: state, crop: .head,
-                            height: Self.picture, circle: 120, full: state == .agreed)
-            .background {
-                GeometryReader { geo in
-                    let gone = geo.frame(in: .named(Self.space)).minY < 124 - Self.picture
-                    Color.clear.onChange(of: gone, initial: true) { _, new in covered = new }
-                }
-            }
+        return HeadPicture(motif: .of(plan.what), light: .of(plan.start), left: seats.left, right: seats.right,
+                           state: dating.state(of: plan, now: nav.now), covered: $covered)
     }
 
     private func header(_ plan: DatePlan) -> some View {
@@ -265,28 +261,37 @@ struct PlanDetailView: View {
     // MARK: Schon angefragt
 
     private func appliedBlock(_ application: PlanApplication, plan: DatePlan, owner: Person?) -> some View {
-        let waiting = application.status == .pending && plan.start > nav.now
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             Heading(T("apply.yours"))
             Txt(T("quote", application.sentence)).padding(.top, 8)
             Txt(statusText(application, plan: plan, owner: owner), .note, Palette.sub).padding(.top, 8)
             Txt(T("apply.sent.kicker", application.sentAt.shortDayTime), .foot, Palette.sub).padding(.top, 4)
-            VStack(spacing: 10) {
-                if application.status == .accepted {
-                    Pill(T("apply.toMeeting")) { nav.showMeeting(of: plan, in: dating) }
-                }
-                if waiting {
-                    if owner?.isSample == true {
-                        Pill(T("sample.acceptance")) { showSampleAcceptance(application) }
-                            .accessibilityIdentifier("sampleAcceptance")
-                    }
-                    Pill(T("apply.withdraw"), .second) { withdrawing = application }
-                }
+            if isLarge {
+                VStack(spacing: 10) { appliedButtons(application, plan: plan, owner: owner) }.padding(.top, 18)
             }
-            .padding(.top, 18)
             if let error { Txt(error, .note, Palette.warn, weight: .medium).padding(.top, 10) }
         }
-        .padding(.top, 28)
+        .padding(.top, 24)
+    }
+
+    private func isWaiting(_ application: PlanApplication, _ plan: DatePlan) -> Bool {
+        application.status == .pending && plan.start > nav.now
+    }
+
+    /// Stehen fest am unteren Rand, bei sehr großer Schrift unter dem Stand der Anfrage.
+    @ViewBuilder
+    private func appliedButtons(_ application: PlanApplication, plan: DatePlan, owner: Person?) -> some View {
+        if application.status == .accepted {
+            Pill(T("apply.toMeeting")) { nav.showMeeting(of: plan, in: dating) }
+        }
+        if isWaiting(application, plan) {
+            let sample = owner?.isSample == true
+            if sample {
+                Pill(T("sample.acceptance")) { showSampleAcceptance(application) }
+                    .accessibilityIdentifier("sampleAcceptance")
+            }
+            Pill(T("apply.withdraw"), sample && !isLarge ? .plain : .second, height: sample && !isLarge ? 44 : 54) { withdrawing = application }
+        }
     }
 
     private func statusText(_ a: PlanApplication, plan: DatePlan, owner: Person?) -> String {

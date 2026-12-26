@@ -328,7 +328,7 @@ enum Welcome {
 enum PageFit {
     /// So viel darf das Bild flacher werden, damit eine fast ganz sichtbare Zeile noch passt.
     static let shrink: CGFloat = 24
-    /// So viel darf es höchstens wachsen (das Bild ist von sich aus 186 hoch).
+    /// So viel darf es höchstens wachsen (das Bild ist von sich aus 168 hoch).
     static let grow: CGFloat = 80
 
     /// - Parameters:

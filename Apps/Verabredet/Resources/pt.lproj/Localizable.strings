@@ -506,7 +506,7 @@
 "week.with" = "com %@";
 "welcome.foot" = "Pré-visualização: todas as pessoas e planos são exemplos.";
 "welcome.kicker" = "PlanDuo, encontros que começam com um plano";
-"welcome.lead" = "A Mara vai ao café no domingo. A segunda cadeira ainda está livre.";
+"welcome.lead" = "A Mara vai ao café no sábado. A segunda cadeira ainda está livre.";
 "welcome.title" = "Primeiro o plano,\ndepois a pessoa.";
 
 /* Texte des Kerns (Bezahlseite, Zustimmung, Einstellungen) in der Fassung dieser App: `CoreWording` */

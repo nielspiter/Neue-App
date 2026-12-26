@@ -669,6 +669,15 @@ extension View {
         }
     }
 
+    /// Seiten bei sehr großer Schrift ohne festen Fuß: Der Text endet an einer Linie über dem Balken am unteren Rand, nie darunter.
+    func clearHomeBar(_ on: Bool) -> some View {
+        overlay(alignment: .bottom) {
+            if on {
+                Hair().background(Palette.paper, ignoresSafeAreaEdges: .bottom).allowsHitTesting(false)
+            }
+        }
+    }
+
     /// Geschobene Seite: oben links der Pfeil, rechts höchstens ein Knopf, beide gebaut wie auf den Reitern. Der Titel steht im Inhalt.
     func pushedPage() -> some View { pushedPage { EmptyView() } }
 
@@ -801,6 +810,7 @@ struct FootPage<Content: View, Foot: View>: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollForScreenshots()
+            .clearHomeBar(typeSize.isAccessibilitySize)
             if !typeSize.isAccessibilitySize { BottomArea { foot } }
         }
     }

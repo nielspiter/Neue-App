@@ -102,34 +102,50 @@ enum PlaceCrop: CaseIterable {
     func window(_ motif: PlaceMotif) -> CGRect {
         switch self {
         case .tall: return Self.tallWindow(motif)
-        case .head: return CGRect(x: 0, y: 160, width: 1_200, height: 770)
-        case .wide: return CGRect(x: 0, y: motif == .market ? 200 : 230, width: 1_200, height: 640)
+        // Oben bleibt Himmel für Zurück und Menü frei. Nur die Bühne beginnt unter ihren Scheinwerfern.
+        case .head: return CGRect(x: 0, y: motif == .stage ? 177 : 0, width: 1_200, height: 840)
+        case .wide: return CGRect(x: 0, y: Self.wideTop(motif), width: 1_200, height: 640)
         case .small: return CGRect(x: 300, y: Self.smallTop(motif), width: 900, height: 580)
         case .strip: return Self.stripWindow(motif)
         }
     }
 
+    private static func wideTop(_ motif: PlaceMotif) -> CGFloat {
+        switch motif {
+        case .market: return 300
+        case .cafe: return 280
+        case .museum, .street: return 260
+        case .ice: return 250
+        case .reading, .stage, .water, .dinner, .park: return 230
+        }
+    }
+
+    /// Rechts oben bleibt die Fläche hinter „Schließen“ frei (Zusage).
     private static func tallWindow(_ motif: PlaceMotif) -> CGRect {
         switch motif {
         case .reading: return CGRect(x: 465, y: 190, width: 735, height: 735)
-        case .ice: return CGRect(x: 450, y: 130, width: 750, height: 770)
-        case .market: return CGRect(x: 390, y: 30, width: 810, height: 845)
-        case .museum: return CGRect(x: 410, y: 160, width: 790, height: 820)
+        case .ice: return CGRect(x: 450, y: 140, width: 750, height: 770)
+        case .market: return CGRect(x: 390, y: 100, width: 810, height: 845)
+        case .museum: return CGRect(x: 410, y: 100, width: 790, height: 820)
         case .water: return CGRect(x: 410, y: 110, width: 790, height: 820)
-        case .park: return CGRect(x: 390, y: 160, width: 790, height: 820)
-        case .cafe: return CGRect(x: 448, y: 170, width: 752, height: 842)
+        case .park: return CGRect(x: 390, y: 120, width: 790, height: 820)
+        case .cafe: return CGRect(x: 448, y: 220, width: 752, height: 800)
         case .dinner: return CGRect(x: 410, y: 150, width: 790, height: 820)
         case .stage: return CGRect(x: 390, y: 200, width: 790, height: 820)
-        case .street: return CGRect(x: 410, y: 190, width: 790, height: 820)
+        case .street: return CGRect(x: 410, y: 120, width: 790, height: 820)
         }
     }
 
     private static func smallTop(_ motif: PlaceMotif) -> CGFloat {
         switch motif {
         case .stage: return 300
-        case .dinner, .cafe: return 240
+        case .market: return 320
+        case .cafe: return 290
+        case .ice: return 270
+        case .museum, .street: return 250
+        case .dinner: return 240
         case .reading: return 230
-        case .ice, .market, .museum, .water, .park, .street: return 220
+        case .water, .park: return 220
         }
     }
 
@@ -138,9 +154,9 @@ enum PlaceCrop: CaseIterable {
         func strip(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat) -> CGRect { CGRect(x: x, y: y, width: width, height: width * 1.82) }
         switch motif {
         case .reading: return strip(595, 260, 290)
-        case .ice: return strip(570, 220, 290)
-        case .market: return strip(575, 210, 290)
-        case .museum: return strip(478, 20, 474)
+        case .ice: return strip(570, 270, 290)
+        case .market: return strip(575, 310, 290)
+        case .museum: return strip(478, 50, 474)
         case .park: return strip(495, 260, 290)
         case .stage, .water, .cafe, .dinner, .street:
             let tall = tallWindow(motif)
@@ -156,7 +172,9 @@ enum PlaceCrop: CaseIterable {
         let size = CGSize(width: drawing.width * scale, height: drawing.height * scale)
         // Im breiten Bild stehen die zwei Dinge rechts: Wird der Rahmen höher, fällt links Kulisse weg, nie der freie Platz.
         let x = self == .wide ? frame.width - size.width : min(0, max(frame.width - size.width, frame.width / 2 - target.midX * scale))
-        let y = min(0, max(frame.height - size.height, frame.height / 2 - target.midY * scale))
+        // Der Kopf hängt an seiner Oberkante: Die freie Fläche für die Knöpfe bleibt auf jedem Gerät.
+        let wanted = self == .head ? -target.minY * scale : frame.height / 2 - target.midY * scale
+        let y = min(0, max(frame.height - size.height, wanted))
         return CGRect(origin: CGPoint(x: x, y: y), size: size)
     }
 }

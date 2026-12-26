@@ -93,17 +93,28 @@ struct SeatCircle: View {
 
     var body: some View {
         ZStack {
-            Circle().fill(Palette.paper)
+            Circle().fill(Palette.paper).scaleEffect(underPhoto)
             // Ein Zweig für alle Stände: Nur so ist es für SwiftUI derselbe Kreis, der sich bei der Zusage von unten füllt.
             Rectangle()
                 .fill(Palette.accent.opacity(state == .applied ? 0.26 : 1))
                 .frame(height: size * fill)
                 .frame(height: size, alignment: .bottom)
                 .clipShape(Circle())
-            Circle().strokeBorder(Palette.accent, style: stroke)
+                .scaleEffect(underPhoto)
+            Circle().strokeBorder(Palette.accent, style: stroke).scaleEffect(underPhoto)
             content
         }
         .frame(width: size, height: size)
+    }
+
+    /// Unter einem Porträt etwas kleiner: Sonst schaut am Rand eine feine dunkle Linie hervor.
+    private var underPhoto: CGFloat {
+        guard state == .agreed else { return 1 }
+        switch seat {
+        case .person: return 0.96
+        case .me: return dating?.myPhoto.flatMap(PhotoStore.load) == nil ? 1 : 0.96
+        case .nobody: return 1
+        }
     }
 
     private var fill: CGFloat {

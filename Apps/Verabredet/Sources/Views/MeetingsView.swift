@@ -172,7 +172,7 @@ struct MeetingDetail: View {
         let parts = PlanText.parts(plan?.what ?? "")
         // Auch nach dem Treffen bleiben beide Kreise voll; nur eine Absage nimmt den zweiten weg.
         DuoPicture(motif: .of(plan?.what ?? ""), light: .of(meeting.start), left: partner.map(Seat.person) ?? .nobody, right: .me,
-                   state: meeting.status == .agreed ? .agreed : .closed, height: 196, time: meeting.start.timeText)
+                   state: meeting.status == .agreed ? .agreed : .closed, height: 180, time: meeting.start.timeText)
             .padding(.top, 6)
         Txt(parts.title, .plan).padding(.top, 14).accessibilityAddTraits(.isHeader)
         if let rest = parts.rest { Txt(rest, .note, Palette.sub).padding(.top, 1) }
@@ -262,12 +262,18 @@ struct MeetingDetail: View {
 
 // MARK: Gespräch
 
-/// Das Gespräch zu einem Treffen, auf eigener Seite: oben um wen und was es geht, Blasen, unten das Feld.
+/// Das Gespräch zu einem Treffen, auf eigener Seite: oben das Ortsbild mit beiden Personen und dem Termin, dann die Blasen, unten das
+/// Feld. Bei sehr großer Schrift ein Kopf ohne Bild.
 struct ChatView: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
     let meetingID: UUID
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showSafety = false
+    /// Das Bild ist weggerollt: Hinter den Knöpfen steht wieder der Seitengrund.
+    @State private var covered = false
+
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         Group {
@@ -277,9 +283,9 @@ struct ChatView: View {
                 Color.clear
             }
         }
-        .pushedPage {
+        .pushedPage(overPicture: !big && meeting != nil, covered: covered) {
             if let partner = meeting.flatMap({ dating.person($0.partnerID) }) {
-                MoreMenu {
+                MoreMenu(onPicture: !big && !covered) {
                     Button(T("safety.report.person", partner.firstName), systemImage: "flag", role: .destructive) { showSafety = true }
                 }
             }
@@ -295,18 +301,21 @@ struct ChatView: View {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        head(meeting, partner: partner)
-                        ForEach(Array(meeting.messages.enumerated()), id: \.element.id) { index, message in
-                            if showsStamp(meeting.messages, index) { stamp(message, partner: partner) }
-                            bubble(message, partner: partner)
+                        if !big { picture(meeting, partner: partner) }
+                        VStack(alignment: .leading, spacing: 0) {
+                            if big { head(meeting, partner: partner) } else { facts(meeting, partner: partner) }
+                            thread(meeting, partner: partner)
+                            ending(meeting, partner: partner, open: open)
+                            Color.clear.frame(height: 1).id("chatEnd")
                         }
-                        ending(meeting, partner: partner, open: open)
-                        Color.clear.frame(height: 1).id("chatEnd")
+                        .padding(.horizontal, Palette.margin)
                     }
-                    .padding(.horizontal, Palette.margin)
                     .padding(.bottom, 12)
                 }
+                .coordinateSpace(name: HeadPicture.space)
                 .scrollDismissesKeyboard(.interactively)
+                .ignoresSafeArea(.container, edges: big ? [] : .top)
+                .modifier(ClearPictureTop())
                 if open {
                     ChatBar(meeting: meeting) {
                         // Beim Schreiben und nach dem Senden steht die letzte Nachricht über dem Feld.
@@ -314,9 +323,37 @@ struct ChatView: View {
                     }
                 }
             }
-            .onAppear { proxy.scrollTo("chatEnd", anchor: .bottom) }
+            // Ein kurzes Gespräch öffnet mit Bild und Termin, ein längeres bei der letzten Nachricht.
+            .onAppear { if big || meeting.messages.count > 3 { proxy.scrollTo("chatEnd", anchor: .bottom) } }
         }
         .safetyDialog(isPresented: $showSafety, person: partner) { nav.meetPath = [] }
+    }
+
+    private func thread(_ meeting: Meeting, partner: Person?) -> some View {
+        ForEach(Array(meeting.messages.enumerated()), id: \.element.id) { index, message in
+            if showsStamp(meeting.messages, index) { stamp(message, partner: partner) }
+            bubble(message, partner: partner)
+        }
+    }
+
+    private func picture(_ meeting: Meeting, partner: Person?) -> some View {
+        HeadPicture(motif: .of(dating.plan(meeting.planID)?.what ?? ""), light: .of(meeting.start),
+                    left: partner.map(Seat.person) ?? .nobody, right: .me, state: meeting.status == .agreed ? .agreed : .closed,
+                    covered: $covered)
+    }
+
+    /// „Samstag mit Mara“, darunter was, wann und wo.
+    private func facts(_ meeting: Meeting, partner: Person?) -> some View {
+        let plan = dating.plan(meeting.planID)
+        let what = plan.map { PlanText.title($0.what) }
+        return VStack(alignment: .leading, spacing: 0) {
+            Txt(MeetingText.title(meeting, name: partner?.firstName ?? "", now: nav.now), .title).accessibilityAddTraits(.isHeader)
+            Txt([what, meeting.start.timeText].compactMap { $0 }.joined(separator: ", ")).padding(.top, 3)
+            if let plan { PairLine(first: plan.district, second: Durations.text(plan.durationMinutes)).padding(.top, 1) }
+            if partner?.isSample == true { SampleMark().padding(.top, 7) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 14)
     }
 
     private func head(_ meeting: Meeting, partner: Person?) -> some View {

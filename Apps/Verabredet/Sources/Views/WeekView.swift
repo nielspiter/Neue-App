@@ -12,7 +12,7 @@ struct WeekView: View {
     @State private var viewport: CGFloat = 0
 
     /// Höhe des ersten Bilds ohne Anpassung.
-    private static let picture: CGFloat = 186
+    private static let picture: CGFloat = 168
 
     /// Um so viel wird das Bild des ersten Plans höher (oder flacher), damit über der Leiste eine ganze Zeile endet. Gerechnet wird mit
     /// den Kanten ohne diese Anpassung, deshalb kann sich das Messen nicht selbst anstoßen.
@@ -291,14 +291,14 @@ struct DayBar: View {
 
 // MARK: Pläne
 
-/// Der nächste Plan: Ortsbild mit den zwei Kreisen, daneben die Uhrzeit, darunter Titel, Person und ein Knopf.
+/// Der nächste Plan: Ortsbild, darunter die zwei Kreise, daneben die Uhrzeit, darunter Titel, Person und ein Knopf.
 struct LeadPlan: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
     let plan: DatePlan
     /// Höhe des Ortsbilds.
-    var picture: CGFloat = 186
+    var picture: CGFloat = 168
 
     var body: some View {
         let state = dating.state(of: plan, now: nav.now)

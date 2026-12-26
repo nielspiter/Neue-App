@@ -59,6 +59,30 @@ struct BleedPicture: View {
     }
 }
 
+/// Kopf der Plan-Seite und des Gesprächs: Ortsbild mit freier Fläche oben für die runden Knöpfe. Meldet, wann es unter ihnen
+/// weggerollt ist. Die Bildlaufansicht darum trägt den Koordinatenraum `HeadPicture.space`.
+struct HeadPicture: View {
+    static let space = "headPicture"
+    let motif: PlaceMotif
+    let light: DayLight
+    let left: Seat
+    let right: Seat
+    let state: PlanState
+    @Binding var covered: Bool
+
+    var body: some View {
+        let height = min(300, Typo.screenWidth * 0.7)
+        BleedPicture(motif: motif, light: light, left: left, right: right, state: state, crop: .head, height: height, circle: 96,
+                     full: state == .agreed)
+            .background {
+                GeometryReader { geo in
+                    let gone = geo.frame(in: .named(Self.space)).minY < 124 - height
+                    Color.clear.onChange(of: gone, initial: true) { _, new in covered = new }
+                }
+            }
+    }
+}
+
 /// Das Bild steht scharf bis zum Rand: iOS 26 legt sonst einen Schleier unter die Uhr.
 struct ClearPictureTop: ViewModifier {
     func body(content: Content) -> some View {
@@ -66,7 +90,8 @@ struct ClearPictureTop: ViewModifier {
     }
 }
 
-/// Ortsbild mit den zwei Kreisen auf der Unterkante, rechts daneben die Uhrzeit. Bei sehr großer Schrift nur die Kreise, groß.
+/// Ortsbild, darunter die zwei Kreise und rechts die Uhrzeit: Im Bild bleiben beide Dinge ganz zu sehen.
+/// Bei sehr großer Schrift nur die Kreise, groß.
 struct DuoPicture: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let motif: PlaceMotif
@@ -74,8 +99,8 @@ struct DuoPicture: View {
     let left: Seat
     let right: Seat
     let state: PlanState
-    var height: CGFloat = 186
-    var circle: CGFloat = 96
+    var height: CGFloat = 168
+    var circle: CGFloat = 72
     var spoken = true
     /// „19:30“
     var time: String?
@@ -95,25 +120,21 @@ struct DuoPicture: View {
     }
 
     private var picture: some View {
-        ZStack(alignment: .topLeading) {
+        VStack(alignment: .leading, spacing: 11) {
             PlaceScene(motif: motif, light: light, full: state == .agreed)
                 .frame(height: height)
                 .clipShape(RoundedRectangle(cornerRadius: Palette.pictureRadius, style: .continuous))
-            DuoCircles(left: left, right: right, state: state, size: circle, spoken: spoken)
-                .padding(.leading, 14)
-                .padding(.top, height - circle * 0.58)
-        }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .overlay(alignment: .bottomTrailing) {
-            if let time {
-                Text(time).font(Typo.inter(40, .light).monospacedDigit()).tracking(-1.4)
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize()
-                    // Die Ziffern stehen auf Höhe der Unterkante der Kreise.
-                    .frame(height: circle * 0.42 - 2, alignment: .top)
-                    .offset(y: 4)
+            HStack(alignment: .center, spacing: 12) {
+                DuoCircles(left: left, right: right, state: state, size: circle, spoken: spoken).padding(.leading, 3)
+                Spacer(minLength: 0)
+                if let time {
+                    Text(time).font(Typo.inter(40, .light).monospacedDigit()).tracking(-1.4)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize()
+                }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -157,7 +178,7 @@ struct RowFaces: View {
     }
 }
 
-/// Zeile eines Plans: links klein der Ort mit dem Gesicht der anderen Person, rechts Zeit und Stand, Titel und wer dabei ist. Bei sehr
+/// Zeile eines Plans: links klein der Ort, rechts Zeit und Stand, Titel und wer dabei ist, das Gesicht gleich neben dem Namen. Bei sehr
 /// großer Schrift stehen die Gesichter ohne Bild über dem Text.
 struct DuoRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -180,7 +201,16 @@ struct DuoRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 timeLine
                 Txt(title, .body, weight: .semibold, inset: big ? 40 : 168)
-                Txt(line, .note, Palette.sub, inset: big ? 40 : 168)
+                if big {
+                    Txt(line, .note, Palette.sub)
+                } else {
+                    HStack(alignment: .center, spacing: 9) {
+                        RowFaces(front: front, second: second, size: 32)
+                        Txt(line, .note, Palette.sub, inset: 236)
+                    }
+                    .padding(.leading, 2)
+                    .padding(.top, 5)
+                }
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -195,9 +225,6 @@ struct DuoRow: View {
         PlaceScene(motif: motif, light: light, crop: .small, full: second == .seat(.agreed))
             .frame(width: 112, height: 72)
             .clipShape(RoundedRectangle(cornerRadius: Palette.smallPictureRadius, style: .continuous))
-            // Das Gesicht ragt 5 unter das Bild.
-            .padding(.bottom, 5)
-            .overlay(alignment: .bottomLeading) { RowFaces(front: front, second: second).padding(.leading, 5) }
     }
 
     @ViewBuilder

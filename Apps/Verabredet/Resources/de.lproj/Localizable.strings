@@ -506,7 +506,7 @@
 "week.with" = "mit %@";
 "welcome.foot" = "Vorschau: Alle Personen und Pläne sind Beispiele.";
 "welcome.kicker" = "PlanDuo, die Partnersuche mit Verabredung";
-"welcome.lead" = "Mara geht am Sonntag ins Café. Der zweite Stuhl ist noch frei.";
+"welcome.lead" = "Mara geht am Samstag ins Café. Der zweite Stuhl ist noch frei.";
 "welcome.title" = "Erst der Plan,\ndann die Person.";
 
 /* Texte des Kerns (Bezahlseite, Zustimmung, Einstellungen) in der Fassung dieser App: `CoreWording` */

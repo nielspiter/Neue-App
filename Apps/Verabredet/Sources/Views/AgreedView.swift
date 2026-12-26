@@ -45,7 +45,7 @@ struct AgreedView: View {
                     BleedPicture(motif: .of(dating.plan(meeting.planID)?.what ?? ""), light: .of(meeting.start),
                                  left: partner(meeting).map(Seat.person) ?? .nobody, right: .me, state: state, crop: .tall,
                                  // Auf kleinen Geräten flacher, damit der Name ohne Blättern dasteht.
-                                 height: min(386, Typo.screenHeight * 0.45), circle: 170, full: state == .agreed, spoken: false)
+                                 height: min(412, Typo.screenHeight * 0.49), circle: 160, full: state == .agreed, spoken: false)
                     text(meeting).padding(.horizontal, Palette.margin).padding(.top, 20)
                 }
                 .padding(.bottom, 18)

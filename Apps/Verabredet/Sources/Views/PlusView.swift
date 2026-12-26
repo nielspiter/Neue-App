@@ -101,6 +101,7 @@ struct PlusView: View {
                     .padding(.bottom, 24)
                 }
                 .scrollForScreenshots()
+                .clearHomeBar(true)
             } else {
                 // Vorteile, Preise, Bedingungen: ein Stück ohne festen Fuß, damit nie eine Zeile halb verdeckt ist. Wird es in einer
                 // Sprache zu lang, macht erst das Bild Platz; reicht auch das nicht, rollt alles gemeinsam.

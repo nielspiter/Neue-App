@@ -1263,7 +1263,7 @@ final class PlaceTests: XCTestCase {
     func testEveryCropFillsItsFrame() {
         for width in [320, 393, 440] as [CGFloat] {
             let frames: [PlaceCrop: [CGSize]] = [
-                .tall: [CGSize(width: width, height: 424), CGSize(width: width, height: 300)], .head: [CGSize(width: width, height: 252)],
+                .tall: [CGSize(width: width, height: 424), CGSize(width: width, height: 300)], .head: [CGSize(width: width, height: min(300, width * 0.7))],
                 .wide: [CGSize(width: width - 40, height: 162), CGSize(width: width - 40, height: 266)],
                 .small: [CGSize(width: 112, height: 72), CGSize(width: 104, height: 76)],
                 .strip: [CGSize(width: (width - 64) / 5, height: 120)]
@@ -1296,6 +1296,18 @@ final class PlaceTests: XCTestCase {
                     // Der linke Rand liegt höchstens dort, wo der hohe Ausschnitt mit beiden Dingen beginnt.
                     XCTAssertLessThanOrEqual(-place.minX / scale, 395, "\(motif) \(frame)")
                 }
+            }
+        }
+    }
+
+    /// Zurück und Menü liegen im Kopf auf Himmel: Das Bild hängt an der Oberkante seines Fensters.
+    func testTheHeadKeepsItsSkyForTheButtons() {
+        for width in [375, 393, 440] as [CGFloat] {
+            let frame = CGSize(width: width, height: min(300, width * 0.7))
+            for motif in PlaceMotif.allCases {
+                let place = PlaceCrop.head.placed(motif, in: frame)
+                let scale = place.width / PlaceCrop.drawing.width
+                XCTAssertEqual(-place.minY / scale, PlaceCrop.head.window(motif).minY, accuracy: 0.5, "\(motif) \(width)")
             }
         }
     }
