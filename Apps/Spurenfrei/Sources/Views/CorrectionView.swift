@@ -45,7 +45,7 @@ struct CorrectionView: View {
                 } footer: {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("correct.whole.footer"))
-                        if analysis.isForeignLabel(appLanguage: AllergenAnalysis.appLanguage) {
+                        if analysis.correctionNeedsCare(appLanguage: AllergenAnalysis.appLanguage) {
                             Text(T("correct.foreign.footer"))
                         }
                     }

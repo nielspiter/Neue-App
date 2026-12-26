@@ -30,3 +30,18 @@ test("allergy: Allergenprofil wird nicht verlangt, Schema hat die 14 Allergene",
   assert.equal(props.findings.items.properties.allergen.enum.length, 14);
   assert.doesNotMatch(recipe.system("de"), /user's allergens are/);
 });
+
+test("allergy: jede Zutat und der Spuren-Satz haben eine englische Fassung fürs Abgleichen (Pflichtfelder)", () => {
+  const schema = recipe.schema as any;
+  const item = schema.properties.ingredients.items;
+  assert.deepEqual(item.required, ["text", "translation", "match_en"]);
+  assert.equal(item.additionalProperties, false);
+  assert.equal(item.properties.match_en.type, "string");
+  assert.ok(schema.required.includes("traces_en"));
+  assert.equal(schema.properties.traces_en.type, "string");
+  for (const language of ["it", "pl", "ja"]) {
+    const system = recipe.system(language);
+    assert.match(system, /match_en: ALWAYS the same ingredient in plain English/);
+    assert.match(system, /traces_en: the same sentence in plain English/);
+  }
+});

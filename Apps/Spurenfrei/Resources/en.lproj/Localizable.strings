@@ -60,7 +60,7 @@
 "common.close" = "Close";
 "common.delete" = "Delete";
 
-"correct.foreign.footer" = "The label is in another language. Spurenfrei can’t translate changed lines: if it finds nothing in them, the result is “unclear”, not “nothing found”. Read these lines yourself.";
+"correct.foreign.footer" = "The label is in another language than the translation, or in one whose hidden allergen names Spurenfrei doesn’t fully know. Spurenfrei can’t translate changed lines: if it finds nothing in them, the result is “unclear”, not “nothing found”. Read these lines yourself.";
 "correct.ingredients" = "Ingredients, one per line";
 "correct.ingredients.footer" = "Fix misread words or add missing ingredients. Spurenfrei then checks again without a new photo.";
 "correct.photo" = "Compare with your photo.";
@@ -156,7 +156,7 @@
 "plan.step2" = "Compare the read text";
 "plan.step2.d" = "Spurenfrei shows what it read and why a match counts. If something is wrong, you correct it.";
 "plan.step3" = "Card for restaurants";
-"plan.step3.d" = "Your allergy card in nine languages is ready, offline and without a subscription.";
+"plan.step3.d" = "Your allergy card in ten languages is ready, offline and without a subscription.";
 "plan.sub" = "This is how Spurenfrei checks for you. You can change everything later in your profile.";
 "plan.title" = "Your protection plan";
 "plan.traces" = "“May contain traces” is shown separately; you decide.";
@@ -188,7 +188,7 @@
 "q.severity.sub" = "This decides how strictly Spurenfrei treats “may contain traces”.";
 "q.severity.title" = "How strongly do you react?";
 "q.welcome.b1" = "Matches and “may contain traces” shown separately";
-"q.welcome.b2" = "3 free checks; allergy card in nine languages, always without a subscription";
+"q.welcome.b2" = "3 free checks; allergy card in ten languages, always without a subscription";
 "q.welcome.b3" = "The photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your allergy profile is never sent.";
 "q.welcome.sub" = "Photograph an ingredient list or a menu. Spurenfrei shows where your allergens are and why.";
 "q.welcome.title" = "Keep your allergens in view";
@@ -330,3 +330,6 @@
 "verdict.unclear.sub" = "Something might contain your allergens. Read the pack carefully.";
 "verdict.unclear.unreadable" = "The ingredient list wasn’t fully readable. Please check yourself or take a new photo.";
 "verdict.unclear.untranslated" = "Spurenfrei can’t reliably check corrected lines in another language.";
+"delete.message" = "Your allergy profile, other people, all checks with photos, the card settings and your consent to the AI analysis will be deleted from this iPhone. Your subscription stays active.";
+"next.unmatched" = "Check this label again: Spurenfrei is missing the version it matches against for this language. Until then, read the ingredients yourself.";
+"verdict.unclear.unmatched" = "Some lines lack the matching version for this language, so Spurenfrei gives no all-clear.";

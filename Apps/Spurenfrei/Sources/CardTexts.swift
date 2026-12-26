@@ -28,7 +28,7 @@ struct CardLanguage: Identifiable, Equatable {
         find(Locale.current.language.languageCode?.identifier ?? "en") ?? english
     }
 
-    static let all: [CardLanguage] = [german, english, french, spanish, italian, portuguese, dutch, turkish, greek]
+    static let all: [CardLanguage] = [german, english, french, spanish, italian, portuguese, dutch, polish, turkish, greek]
 
     static let german = CardLanguage(
         code: "de", name: "Deutsch", title: "Allergie-Karte",
@@ -132,6 +132,21 @@ struct CardLanguage: Identifiable, Equatable {
             .milk: "Melk en zuivel (ook lactose)", .nuts: "Noten (amandelen, hazelnoten, walnoten, cashewnoten …)",
             .celery: "Selderij", .mustard: "Mosterd", .sesame: "Sesamzaad", .sulphites: "Zwaveldioxide en sulfiet",
             .lupin: "Lupine", .molluscs: "Weekdieren (mosselen, inktvis, slakken)"
+        ]
+    )
+
+    static let polish = CardLanguage(
+        code: "pl", name: "Polski", title: "Karta alergii",
+        intro: "Mam alergię pokarmową. Mój posiłek nie może zawierać:",
+        severe: "Nawet najmniejsze ilości lub śladowe ilości mogą być dla mnie niebezpieczne. Proszę używać czystych naczyń i powierzchni.",
+        ask: "Proszę mi powiedzieć, które dania mogę zjeść bez tych składników. Bardzo dziękuję!",
+        custom: "Także:",
+        names: [
+            .gluten: "Gluten (pszenica, żyto, jęczmień, owies)", .crustaceans: "Skorupiaki (krewetki, kraby, homary)",
+            .eggs: "Jaja", .fish: "Ryby", .peanuts: "Orzeszki ziemne (arachidowe)", .soy: "Soja",
+            .milk: "Mleko i produkty mleczne (także laktoza)", .nuts: "Orzechy (migdały, orzechy laskowe, włoskie, nerkowce …)",
+            .celery: "Seler", .mustard: "Gorczyca (musztarda)", .sesame: "Sezam", .sulphites: "Dwutlenek siarki i siarczyny",
+            .lupin: "Łubin", .molluscs: "Mięczaki (małże, kałamarnice, ślimaki)"
         ]
     )
 

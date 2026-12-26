@@ -49,11 +49,37 @@ struct AllergenAnalysis: Codable, Equatable {
     /// Nach einer Berichtigung: geänderte Zeilen eines fremdsprachigen Etiketts, für die es keine Übersetzung gibt.
     /// Solange es sie gibt, heißt das Urteil nie "nichts gefunden" (die App versteht diese Zeilen nicht sicher).
     var untranslated: [String]?
+    /// Der Spuren-Satz auf Englisch, nur fürs Abgleichen (fehlt in älteren Prüfungen).
+    var tracesEN: String?
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", kind, product, listReadable = "list_readable", labelLanguage = "label_language"
         case ingredients, findings, tracesOriginal = "traces_original", tracesStatement = "traces_statement"
-        case dishes, note, tip, claims, untranslated
+        case dishes, note, tip, claims, untranslated, tracesEN = "traces_en"
+    }
+
+    /// Höchstzahl der Zutaten, die die App abgleicht. Mehr gelesene Zutaten werden abgeschnitten, die Liste gilt dann
+    /// nur als teilweise gelesen.
+    static let maxIngredients = 80
+
+    /// Sprachen, die der Abgleich auf dem iPhone selbst mit allen Decknamen kennt. Für alle anderen braucht jede Zutat
+    /// ihre englische Fassung (`Ingredient.matchEN`), sonst gibt es kein "nichts gefunden".
+    static let matchedLanguages: Set<String> = ["de", "en"]
+
+    /// Sprache des Etiketts als zweistelliger Code ("" = unbekannt).
+    var labelCode: String { String(labelLanguage.trimmingCharacters(in: .whitespaces).prefix(2)).lowercased() }
+
+    /// Etikett in einer Sprache, die der Abgleich nicht selbst kennt (unbekannte Sprache zählt dazu).
+    var needsMatchText: Bool { !AllergenAnalysis.matchedLanguages.contains(labelCode) }
+
+    /// Zeilen eines solchen Etiketts ohne englische Fassung (ältere Prüfungen, berichtigte Zeilen, Fehler der KI).
+    /// Gibt es welche, heißt das Urteil nie "nichts gefunden".
+    var linesWithoutMatchText: [String] {
+        guard needsMatchText else { return [] }
+        func empty(_ text: String?) -> Bool { (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        var lines = ingredients.filter { empty($0.matchEN) }.map(\.text)
+        if !empty(tracesOriginal) && empty(tracesEN) { lines.append(tracesOriginal) }
+        return lines
     }
 
     /// Brauchbar = Lebensmittel erkannt. Sonst kostet das Foto keine Gratis-Analyse.
@@ -71,7 +97,10 @@ struct AllergenAnalysis: Codable, Equatable {
             best[finding.allergen] = finding
         }
         copy.findings = Allergen.allCases.compactMap { best[$0] }
-        copy.ingredients = Array(ingredients.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }.prefix(80))
+        let filled = ingredients.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
+        copy.ingredients = Array(filled.prefix(AllergenAnalysis.maxIngredients))
+        // Abgeschnitten: Der Rest der Liste wurde nicht abgeglichen, also nie "ganz gelesen".
+        if filled.count > AllergenAnalysis.maxIngredients && copy.listReadable == .full { copy.listReadable = .partial }
         copy.dishes = Array(dishes.filter { !$0.name.isEmpty }.prefix(12))
         copy.labelLanguage = labelLanguage.lowercased()
         return copy
@@ -84,15 +113,21 @@ struct AllergenAnalysis: Codable, Equatable {
     /// Gelesener Text, eine Zutat pro Zeile (zum Berichtigen).
     var ingredientText: String { ingredients.map(\.text).joined(separator: "\n") }
 
-    /// Sprache, in die der Dienst übersetzt (die Sprache der App), als zweistelliger Code.
+    /// Sprache, in die der Dienst übersetzt, als zweistelliger Code. Der Kern schickt die erste Sprache des Geräts
+    /// (`AppLanguage.current`), nicht die Sprache der App: Auf einem japanischen iPhone kommt die Übersetzung auf Japanisch.
     static var appLanguage: String {
-        String((Bundle.main.preferredLocalizations.first ?? "de").prefix(2)).lowercased()
+        String(AppLanguage.current.prefix(2)).lowercased()
     }
 
-    /// Etikett in einer anderen Sprache als die App (dann braucht jede Zeile eine Übersetzung).
+    /// Etikett in einer anderen Sprache als die Übersetzung (dann braucht jede Zeile eine Übersetzung).
     func isForeignLabel(appLanguage: String) -> Bool {
-        let code = labelLanguage.prefix(2).lowercased()
-        return !code.isEmpty && code != appLanguage.prefix(2).lowercased()
+        !labelCode.isEmpty && labelCode != appLanguage.prefix(2).lowercased()
+    }
+
+    /// Verliert eine geänderte Zeile beim Berichtigen ihre Prüfbarkeit? Ja bei fremder Sprache und bei jeder Sprache,
+    /// die der Abgleich nicht selbst kennt (auch wenn App und Etikett beide Italienisch sind).
+    func correctionNeedsCare(appLanguage: String) -> Bool {
+        isForeignLabel(appLanguage: appLanguage) || (!labelCode.isEmpty && needsMatchText)
     }
 
     /// Nach einer Berichtigung: neue Zutaten aus dem Text, danach prüft das iPhone neu.
@@ -103,25 +138,28 @@ struct AllergenAnalysis: Codable, Equatable {
     ///   bleibt dann "unklar" statt "nichts gefunden" (Beispiel: "latte scremato" würde sonst nicht als Milch erkannt).
     func corrected(text: String, traces: String, checkedWhole: Bool, appLanguage: String = AllergenAnalysis.appLanguage) -> AllergenAnalysis {
         var copy = self
-        let old = Dictionary(ingredients.map { ($0.text, $0.translation) }, uniquingKeysWith: { a, _ in a })
-        let foreign = isForeignLabel(appLanguage: appLanguage)
+        let old = Dictionary(ingredients.map { ($0.text, $0) }, uniquingKeysWith: { a, _ in a })
+        let foreign = correctionNeedsCare(appLanguage: appLanguage)
         var lost: [String] = self.untranslated ?? []
         copy.ingredients = text.split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
             .map { (line: String) -> Ingredient in
-                if let translation = old[line] { return Ingredient(text: line, translation: translation) }
+                // Unveränderte Zeile: Übersetzung und englische Fassung bleiben.
+                if let kept = old[line] { return kept }
                 if foreign && !lost.contains(line) { lost.append(line) }
                 return Ingredient(text: line, translation: "")
             }
-        let lines = Set(copy.ingredients.map(\.text))
-        lost = lost.filter { lines.contains($0) }
-        copy.untranslated = lost.isEmpty ? nil : lost
         let newTraces = traces.trimmingCharacters(in: .whitespacesAndNewlines)
         if newTraces != tracesStatement {
             copy.tracesOriginal = ""
             copy.tracesStatement = newTraces
+            copy.tracesEN = nil
+            if foreign && !newTraces.isEmpty && !lost.contains(newTraces) { lost.append(newTraces) }
         }
+        let lines = Set(copy.ingredients.map(\.text))
+        lost = lost.filter { lines.contains($0) || (!copy.tracesStatement.isEmpty && $0 == copy.tracesStatement) }
+        copy.untranslated = lost.isEmpty ? nil : lost
         if checkedWhole {
             copy.listReadable = .full
         } else if copy.listReadable == .none && !copy.ingredients.isEmpty {
@@ -140,6 +178,13 @@ struct ProductInfo: Codable, Equatable {
 struct Ingredient: Codable, Equatable, Hashable {
     var text: String
     var translation: String
+    /// Dieselbe Zutat auf Englisch, nur fürs Abgleichen (Prüfrunde 26.12., Lauf 2). Fehlt in älteren Prüfungen und in
+    /// berichtigten Zeilen.
+    var matchEN: String? = nil
+
+    enum CodingKeys: String, CodingKey {
+        case text, translation, matchEN = "match_en"
+    }
 
     /// Übersetzung nur zeigen, wenn sie sich vom Original unterscheidet.
     var shownTranslation: String? {
@@ -191,6 +236,9 @@ struct Verdict: Equatable {
     let kind: CheckKind
     /// Berichtigte Zeilen eines fremdsprachigen Etiketts ohne Übersetzung (dann nie "nichts gefunden").
     var untranslated: [String] = []
+    /// Zeilen eines Etiketts in einer Sprache, die der Abgleich nicht selbst kennt, ohne englische Fassung
+    /// (dann nie "nichts gefunden").
+    var unmatched: [String] = []
     /// Noch keine Allergene gewählt: dann gibt es auch kein "keine deiner Allergene gefunden".
     var profileEmpty = false
 
@@ -244,7 +292,7 @@ enum AllergenCheck {
     /// Befund für einen eigenen Eintrag (nur im gelesenen Text, die KI kennt das Profil nicht).
     static func detectCustom(_ entry: String, in analysis: AllergenAnalysis) -> Detection? {
         guard let match = Detector.matchCustom(entry, in: analysis) else { return nil }
-        let reason = match.status == .traces ? T("reason.traces", entry) : T("reason.custom", match.source)
+        let reason = match.status == .traces ? T("reason.traces", AllergyProfile.displayName(entry)) : T("reason.custom", match.source)
         return Detection(status: match.status, reason: reason, fromText: true)
     }
 
@@ -257,7 +305,8 @@ enum AllergenCheck {
         }
         for entry in profile.custom {
             if let d = detectCustom(entry, in: analysis) {
-                hits.append(Hit(key: "custom:" + Matching.key(entry), title: entry, status: d.status, reason: d.reason, allergen: nil, fromText: true))
+                hits.append(Hit(key: "custom:" + Matching.key(entry), title: AllergyProfile.displayName(entry), status: d.status,
+                                reason: d.reason, allergen: nil, fromText: true))
             }
         }
         if analysis.kind == .menu {
@@ -285,11 +334,14 @@ enum AllergenCheck {
         // Berichtigte fremdsprachige Zeilen ohne Übersetzung versteht der Abgleich nicht sicher.
         let untranslated = analysis.untranslated ?? []
         if level == .nothingFound && !untranslated.isEmpty { level = .unclear }
+        // Etikett in einer Sprache, die der Abgleich nicht selbst kennt, ohne englische Fassung: keine Entwarnung.
+        let unmatched = analysis.kind == .label ? analysis.linesWithoutMatchText.filter { !untranslated.contains($0) } : []
+        if level == .nothingFound && !unmatched.isEmpty { level = .unclear }
         // Ohne gewählte Allergene gibt es nichts, wonach gesucht wurde: keine Entwarnung.
         if level == .nothingFound && profile.isEmpty { level = .unclear }
         return Verdict(level: level, hits: hits, tracesMatter: profile.severity.tracesMatter,
                        readable: analysis.listReadable, kind: analysis.kind,
-                       untranslated: untranslated, profileEmpty: profile.isEmpty)
+                       untranslated: untranslated, unmatched: unmatched, profileEmpty: profile.isEmpty)
     }
 
     /// Weitere Allergene im Produkt, die nicht im eigenen Profil stehen (z. B. wenn man für andere einkauft).
@@ -312,6 +364,7 @@ enum AllergenCheck {
         let fromText = profile.allergens.filter { Detector.find($0, in: dish.name + " " + dish.note)?.sure == true }
         let allergens = Allergen.allCases.filter { fromAI.contains($0) || fromText.contains($0) }
         return allergens.map(\.title) + profile.custom.filter { Detector.findCustom($0, in: dish.name + " " + dish.note) }
+            .map { AllergyProfile.displayName($0) }
     }
 
     /// Ein Hauptschritt, der sagt, was jetzt zu tun ist.
@@ -329,6 +382,7 @@ enum AllergenCheck {
                 if verdict.hits.isEmpty && !verdict.untranslated.isEmpty {
                     return T("next.untranslated", verdict.untranslated.prefix(2).joined(separator: ", "))
                 }
+                if verdict.hits.isEmpty && !verdict.unmatched.isEmpty { return T("next.unmatched") }
                 if verdict.readable != .full { return T("next.retake") }
                 return verdict.hits.isEmpty ? T("next.retake") : T("next.check", names)
             }
@@ -443,7 +497,7 @@ enum ShelfInsights {
         for entry in custom {
             let before = AllergenCheck.detectCustom(entry, in: old)?.status, after = AllergenCheck.detectCustom(entry, in: new)?.status
             if before != after {
-                out.append(RecipeChange(key: "custom:" + Matching.key(entry), title: entry, before: before, after: after))
+                out.append(RecipeChange(key: "custom:" + Matching.key(entry), title: AllergyProfile.displayName(entry), before: before, after: after))
             }
         }
         return out.sorted { $0.isWorse && !$1.isWorse }

@@ -55,7 +55,9 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: true
+        showsMedicalDisclaimer: true,
+        // Rückfrage bei „Alle Daten löschen“ nennt, was hier wirklich gelöscht wird (Prüfrunde 26.12., P7).
+        texts: ["settings.delete.message": T("delete.message")]
     )
 
     static let paywall = PaywallContent(

@@ -60,7 +60,7 @@
 "common.close" = "Cerrar";
 "common.delete" = "Eliminar";
 
-"correct.foreign.footer" = "La etiqueta está en otro idioma. Spurenfrei no puede traducir las líneas cambiadas: si no encuentra nada en ellas, el resultado es “dudoso”, no “nada encontrado”. Lee esas líneas tú mismo.";
+"correct.foreign.footer" = "La etiqueta está en otro idioma distinto de la traducción o en uno cuyos nombres ocultos de alérgenos Spurenfrei no conoce del todo. Spurenfrei no puede traducir las líneas cambiadas: si no encuentra nada en ellas, el resultado es “dudoso”, no “nada encontrado”. Lee esas líneas tú mismo.";
 "correct.ingredients" = "Ingredientes, uno por línea";
 "correct.ingredients.footer" = "Corrige palabras mal leídas o añade ingredientes que faltan. Spurenfrei vuelve a revisar sin una foto nueva.";
 "correct.photo" = "Compara con tu foto.";
@@ -156,7 +156,7 @@
 "plan.step2" = "Compara el texto leído";
 "plan.step2.d" = "Spurenfrei muestra lo que leyó y por qué cuenta una coincidencia. Si algo está mal, lo corriges.";
 "plan.step3" = "Tarjeta para restaurantes";
-"plan.step3.d" = "Tu tarjeta de alergias en nueve idiomas está lista, sin conexión y sin suscripción.";
+"plan.step3.d" = "Tu tarjeta de alergias en diez idiomas está lista, sin conexión y sin suscripción.";
 "plan.sub" = "Así revisa Spurenfrei por ti. Puedes cambiarlo todo más tarde en tu perfil.";
 "plan.title" = "Tu plan de protección";
 "plan.traces" = "“Puede contener trazas” se muestra aparte; tú decides.";
@@ -188,7 +188,7 @@
 "q.severity.sub" = "Esto decide con qué rigor trata Spurenfrei “puede contener trazas”.";
 "q.severity.title" = "¿Con qué intensidad reaccionas?";
 "q.welcome.b1" = "Coincidencias y “puede contener trazas” por separado";
-"q.welcome.b2" = "3 revisiones gratis; tarjeta de alergias en nueve idiomas, siempre sin suscripción";
+"q.welcome.b2" = "3 revisiones gratis; tarjeta de alergias en diez idiomas, siempre sin suscripción";
 "q.welcome.b3" = "La foto se envía para el análisis, no la guardamos ni se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. Tu perfil de alergias nunca se envía.";
 "q.welcome.sub" = "Fotografía una lista de ingredientes o una carta. Spurenfrei muestra dónde están tus alérgenos y por qué.";
 "q.welcome.title" = "Ten tus alérgenos a la vista";
@@ -330,3 +330,6 @@
 "verdict.unclear.sub" = "Algo podría contener tus alérgenos. Lee el envase con atención.";
 "verdict.unclear.unreadable" = "La lista de ingredientes no se leía entera. Revísala tú mismo o haz una foto nueva.";
 "verdict.unclear.untranslated" = "Spurenfrei no puede revisar con seguridad líneas corregidas en otro idioma.";
+"delete.message" = "Tu perfil de alergias, las demás personas, todas las comprobaciones con fotos, los ajustes de la tarjeta y tu consentimiento al análisis con IA se borrarán de este iPhone. Tu suscripción sigue activa.";
+"next.unmatched" = "Vuelve a comprobar esta etiqueta: a Spurenfrei le falta la versión con la que compara en este idioma. Mientras tanto, lee tú mismo los ingredientes.";
+"verdict.unclear.unmatched" = "A algunas líneas les falta la versión de comparación para este idioma, por eso Spurenfrei no da luz verde.";

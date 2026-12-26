@@ -60,7 +60,7 @@
 "common.close" = "Schließen";
 "common.delete" = "Löschen";
 
-"correct.foreign.footer" = "Das Etikett ist in einer anderen Sprache. Geänderte Zeilen kann Spurenfrei nicht übersetzen: Findet es darin nichts, heißt das Ergebnis „unklar“, nicht „nichts gefunden“. Lies diese Zeilen selbst.";
+"correct.foreign.footer" = "Das Etikett ist in einer anderen Sprache als die Übersetzung oder in einer, deren Decknamen Spurenfrei nicht alle kennt. Geänderte Zeilen kann Spurenfrei nicht übersetzen: Findet es darin nichts, heißt das Ergebnis „unklar“, nicht „nichts gefunden“. Lies diese Zeilen selbst.";
 "correct.ingredients" = "Zutaten, eine pro Zeile";
 "correct.ingredients.footer" = "Ändere falsch gelesene Wörter oder ergänze fehlende Zutaten. Danach prüft Spurenfrei neu, ohne neues Foto.";
 "correct.photo" = "Vergleiche mit deinem Foto.";
@@ -156,7 +156,7 @@
 "plan.step2" = "Gelesenen Text vergleichen";
 "plan.step2.d" = "Spurenfrei zeigt, was gelesen wurde und warum ein Treffer zählt. Stimmt etwas nicht, berichtigst du es.";
 "plan.step3" = "Karte fürs Restaurant";
-"plan.step3.d" = "Deine Allergie-Karte in neun Sprachen ist schon fertig, ohne Internet und ohne Abo.";
+"plan.step3.d" = "Deine Allergie-Karte in zehn Sprachen ist schon fertig, ohne Internet und ohne Abo.";
 "plan.sub" = "So prüft Spurenfrei für dich. Du kannst alles später im Profil ändern.";
 "plan.title" = "Dein Schutzplan";
 "plan.traces" = "„Kann Spuren enthalten“ zeigen wir getrennt, du entscheidest selbst.";
@@ -188,7 +188,7 @@
 "q.severity.sub" = "Danach richtet sich, wie streng Spurenfrei „Spuren von“ bewertet.";
 "q.severity.title" = "Wie stark reagierst du?";
 "q.welcome.b1" = "Treffer und „Spuren von“ getrennt markiert";
-"q.welcome.b2" = "3 Prüfungen gratis, Allergie-Karte in neun Sprachen immer ohne Abo";
+"q.welcome.b2" = "3 Prüfungen gratis, Allergie-Karte in zehn Sprachen immer ohne Abo";
 "q.welcome.b3" = "Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Dein Allergenprofil wird nie verschickt.";
 "q.welcome.sub" = "Fotografiere eine Zutatenliste oder Speisekarte. Spurenfrei zeigt dir, wo deine Allergene stehen und warum.";
 "q.welcome.title" = "Deine Allergene im Blick";
@@ -330,3 +330,6 @@
 "verdict.unclear.sub" = "Etwas könnte deine Allergene enthalten. Lies die Packung genau.";
 "verdict.unclear.unreadable" = "Die Zutatenliste war nicht vollständig lesbar. Bitte selbst prüfen oder neu fotografieren.";
 "verdict.unclear.untranslated" = "Berichtigte Zeilen in einer anderen Sprache kann Spurenfrei nicht sicher prüfen.";
+"delete.message" = "Dein Allergieprofil, weitere Personen, alle Prüfungen mit Fotos, die Karten-Einstellungen und deine Zustimmung zur KI-Auswertung werden von diesem iPhone gelöscht. Dein Abo bleibt bestehen.";
+"next.unmatched" = "Dieses Etikett noch einmal prüfen: Für seine Sprache fehlt die Fassung, mit der Spurenfrei abgleicht. Bis dahin die Zutaten selbst lesen.";
+"verdict.unclear.unmatched" = "Für diese Sprache fehlt die Abgleich-Fassung einiger Zeilen. Spurenfrei gibt darum keine Entwarnung.";

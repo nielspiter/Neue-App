@@ -51,7 +51,7 @@ struct ShieldView: View {
 
     /// "Für mich ohne …" als Satz. Mit mehreren Personen öffnet ein Tipp auf den Satz die Auswahl.
     static func sentence(for person: Person) -> String {
-        let names = person.profile.allergens.map(\.title) + person.profile.custom
+        let names = person.profile.allergens.map(\.title) + person.profile.customTitles
         let who = person.isMe ? T("home.sentence.me") : person.name
         if names.isEmpty { return T("home.sentence.empty", who) }
         return T("home.sentence", who, names.formatted(.list(type: .and)))

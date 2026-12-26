@@ -66,7 +66,7 @@ struct AllergyCardScreen: View {
             ForEach(profile.allergens) { allergen in
                 Text(allergen.title).font(theme.font(.title3, weight: .semibold)).foregroundStyle(Palette.ink)
             }
-            ForEach(profile.custom, id: \.self) { entry in
+            ForEach(profile.customTitles, id: \.self) { entry in
                 Text(entry).font(theme.font(.title3, weight: .semibold)).foregroundStyle(Palette.ink)
             }
             if profile.severity.tracesMatter {
@@ -132,7 +132,7 @@ struct CardContent: Equatable {
         intro = language.intro
         allergens = profile.allergens.map { language.label(for: $0) }
         customTitle = profile.custom.isEmpty ? nil : language.custom
-        custom = profile.custom
+        custom = profile.custom.map { AllergyProfile.displayName($0, language: language.code) }
         severe = profile.severity.tracesMatter ? language.severe : nil
         ask = language.ask
     }

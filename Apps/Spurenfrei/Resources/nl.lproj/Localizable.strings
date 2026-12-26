@@ -60,7 +60,7 @@
 "common.close" = "Sluiten";
 "common.delete" = "Verwijderen";
 
-"correct.foreign.footer" = "Het etiket is in een andere taal. Spurenfrei kan gewijzigde regels niet vertalen: vindt het er niets in, dan is het resultaat ‘onduidelijk’, niet ‘niets gevonden’. Lees deze regels zelf.";
+"correct.foreign.footer" = "Het etiket is in een andere taal dan de vertaling, of in een taal waarvan Spurenfrei niet alle verborgen allergeennamen kent. Spurenfrei kan gewijzigde regels niet vertalen: vindt het er niets in, dan is het resultaat ‘onduidelijk’, niet ‘niets gevonden’. Lees deze regels zelf.";
 "correct.ingredients" = "Ingrediënten, één per regel";
 "correct.ingredients.footer" = "Verbeter verkeerd gelezen woorden of voeg ontbrekende ingrediënten toe. Spurenfrei controleert daarna opnieuw, zonder nieuwe foto.";
 "correct.photo" = "Vergelijk met je foto.";
@@ -156,7 +156,7 @@
 "plan.step2" = "Vergelijk de gelezen tekst";
 "plan.step2.d" = "Spurenfrei laat zien wat het heeft gelezen en waarom een treffer telt. Klopt er iets niet, dan verbeter je het.";
 "plan.step3" = "Kaart voor restaurants";
-"plan.step3.d" = "Je allergiekaart in negen talen staat klaar, offline en zonder abonnement.";
+"plan.step3.d" = "Je allergiekaart in tien talen staat klaar, offline en zonder abonnement.";
 "plan.sub" = "Zo controleert Spurenfrei voor jou. Je kunt alles later in je profiel wijzigen.";
 "plan.title" = "Jouw beschermingsplan";
 "plan.traces" = "‘Kan sporen bevatten’ staat apart; jij beslist.";
@@ -188,7 +188,7 @@
 "q.severity.sub" = "Dit bepaalt hoe streng Spurenfrei omgaat met ‘kan sporen bevatten’.";
 "q.severity.title" = "Hoe sterk reageer je?";
 "q.welcome.b1" = "Treffers en ‘kan sporen bevatten’ apart weergegeven";
-"q.welcome.b2" = "3 gratis controles; allergiekaart in negen talen, altijd zonder abonnement";
+"q.welcome.b2" = "3 gratis controles; allergiekaart in tien talen, altijd zonder abonnement";
 "q.welcome.b3" = "De foto wordt voor de analyse verstuurd, niet door ons bewaard en niet gebruikt om te trainen; de AI-dienst kan verzoeken kort bewaren. Je allergieprofiel wordt nooit verstuurd.";
 "q.welcome.sub" = "Fotografeer een ingrediëntenlijst of een menukaart. Spurenfrei laat zien waar je allergenen zitten en waarom.";
 "q.welcome.title" = "Houd je allergenen in beeld";
@@ -330,3 +330,6 @@
 "verdict.unclear.sub" = "Iets kan je allergenen bevatten. Lees de verpakking goed.";
 "verdict.unclear.unreadable" = "De ingrediëntenlijst was niet helemaal leesbaar. Controleer zelf of maak een nieuwe foto.";
 "verdict.unclear.untranslated" = "Spurenfrei kan verbeterde regels in een andere taal niet betrouwbaar controleren.";
+"delete.message" = "Je allergieprofiel, andere personen, alle controles met foto’s, de kaartinstellingen en je toestemming voor de AI-analyse worden van deze iPhone verwijderd. Je abonnement blijft actief.";
+"next.unmatched" = "Controleer dit etiket opnieuw: Spurenfrei mist voor deze taal de versie waarmee het vergelijkt. Lees tot dan de ingrediënten zelf.";
+"verdict.unclear.unmatched" = "Voor sommige regels ontbreekt de vergelijkingsversie in deze taal. Daarom geeft Spurenfrei geen groen licht.";

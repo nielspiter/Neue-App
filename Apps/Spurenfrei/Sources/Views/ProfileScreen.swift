@@ -10,6 +10,7 @@ struct ProfileScreen: View {
     @AppStorage(Household.extrasKey) private var extrasData = Data()
     @AppStorage(Household.activeKey) private var activeID = Person.meID
     @AppStorage(RecheckReminder.enabledKey) private var reminderOn = false
+    @AppStorage(RecheckReminder.pausedKey) private var reminderPaused = false
     @State private var reminderDenied = false
     @Environment(\.scenePhase) private var scenePhase
     @Query private var checks: [Check]
@@ -74,19 +75,20 @@ struct ProfileScreen: View {
     }
 
     /// Mitteilungen später in den iPhone-Einstellungen verboten: Schalter aus und Hinweis zeigen, statt "an" zu behaupten.
+    /// Der Wunsch bleibt gemerkt: Erlaubt man Mitteilungen wieder, ist die Erinnerung von selbst wieder an.
     @MainActor
     private func syncReminderPermission() async {
         let state = await RecheckReminder.permission()
-        let shown = RecheckReminder.displayedState(enabled: reminderOn, permission: state)
-        if reminderOn != shown.on {
-            reminderOn = shown.on
-            RecheckReminder.reschedule(checks: checks)
-        }
-        reminderDenied = shown.denied
+        let next = RecheckReminder.synced(enabled: reminderOn, paused: reminderPaused, permission: state)
+        let changed = next.enabled != reminderOn
+        reminderOn = next.enabled
+        reminderPaused = next.paused
+        if changed { RecheckReminder.reschedule(checks: checks) }
+        reminderDenied = next.denied
     }
 
     private func summary(_ profile: AllergyProfile) -> String {
-        let names = profile.allergens.map(\.title) + profile.custom
+        let names = profile.allergens.map(\.title) + profile.customTitles
         return names.isEmpty ? T("profile.person.none") : names.joined(separator: ", ")
     }
 
@@ -110,6 +112,7 @@ struct ProfileScreen: View {
 
     private func setReminder(_ on: Bool) {
         reminderDenied = false
+        reminderPaused = false
         guard on else {
             reminderOn = false
             RecheckReminder.reschedule(checks: checks)
@@ -119,6 +122,8 @@ struct ProfileScreen: View {
             let allowed = await RecheckReminder.requestPermission()
             reminderOn = allowed
             reminderDenied = !allowed
+            // Verboten: Wunsch merken, damit der Schalter nach einer späteren Erlaubnis von selbst an ist.
+            reminderPaused = !allowed
             RecheckReminder.reschedule(checks: checks)
         }
     }
@@ -129,7 +134,7 @@ struct ProfileScreen: View {
         try? context.save()
         badges.reset()
         for key in [Keys.cardShown, Keys.cardLanguage, Household.extrasKey, Household.activeKey, RecheckReminder.enabledKey,
-                    RecheckReminder.announcedKey] {
+                    RecheckReminder.announcedKey, RecheckReminder.pausedKey] {
             UserDefaults.standard.removeObject(forKey: key)
         }
     }
@@ -173,13 +178,13 @@ struct PersonEditor: View {
             }
             Section {
                 ForEach(profile.custom, id: \.self) { entry in
-                    Label(entry, systemImage: "plus.circle.fill")
+                    Label(AllergyProfile.displayName(entry), systemImage: "plus.circle.fill")
                 }
                 .onDelete { offsets in profile.custom.remove(atOffsets: offsets) }
                 if profile.custom.count < AllergyProfile.maxCustom {
                     ForEach(IntoleranceGroup.all.filter { group in !profile.custom.contains { IntoleranceGroup.group(for: $0)?.id == group.id } }) { group in
                         Button {
-                            profile.custom = AllergyProfile.cleanedCustom(profile.custom + [group.title])
+                            profile.custom = AllergyProfile.cleanedCustom(profile.custom + [group.storageKey])
                             Haptics.tick()
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {

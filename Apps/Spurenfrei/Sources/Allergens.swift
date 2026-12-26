@@ -94,10 +94,22 @@ struct AllergyProfile: Equatable, Codable {
 
     static let maxCustom = 12
 
+    enum CodingKeys: String, CodingKey {
+        case allergens, custom, severity
+    }
+
     init(allergens: [Allergen], custom: [String] = [], severity: Severity = .allergy) {
         self.allergens = allergens
         self.custom = custom
         self.severity = severity
+    }
+
+    /// Gespeicherte Profile weiterer Personen: Gruppen mit altem Titel ("Lattosio") werden dabei auf die Kennung umgestellt.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        allergens = try container.decodeIfPresent([Allergen].self, forKey: .allergens) ?? []
+        custom = AllergyProfile.cleanedCustom(try container.decodeIfPresent([String].self, forKey: .custom) ?? [])
+        severity = try container.decodeIfPresent(Severity.self, forKey: .severity) ?? .allergy
     }
 
     init(answers: OnboardingAnswers) {
@@ -136,15 +148,27 @@ struct AllergyProfile: Equatable, Codable {
         answers["custom"] = (try? JSONEncoder().encode(list)).flatMap { String(data: $0, encoding: .utf8) }
     }
 
+    /// So wird ein eigener Eintrag gezeigt: Gruppen mit ihrem Titel in der Sprache der App (oder der Karte), sonst wie eingegeben.
+    static func displayName(_ entry: String, language: String? = nil) -> String {
+        guard let group = IntoleranceGroup.group(for: entry) else { return entry }
+        return language.map { group.localizedTitle(language: $0) } ?? group.title
+    }
+
+    /// Eigene Einträge, wie sie gezeigt werden.
+    var customTitles: [String] { custom.map { AllergyProfile.displayName($0) } }
+
     var isEmpty: Bool { allergens.isEmpty && custom.isEmpty }
     var count: Int { allergens.count + custom.count }
 
     /// Eigene Einträge ohne Leerzeichen am Rand, ohne Dopplungen (auch nicht zu Hauptallergenen), höchstens 12.
+    /// Fertige Gruppen werden als Kennung gespeichert (`group:lactose`), auch wenn sie noch mit Titel in irgendeiner
+    /// der acht Sprachen gespeichert waren (Prüfrunde 26.12., Lauf 2, F2).
     static func cleanedCustom(_ list: [String]) -> [String] {
         var seen = Set<String>()
         var out: [String] = []
         for entry in list {
-            let trimmed = String(entry.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+            let raw = String(entry.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+            let trimmed = IntoleranceGroup.group(for: raw)?.storageKey ?? raw
             let key = Matching.key(trimmed)
             guard !key.isEmpty, !seen.contains(key) else { continue }
             seen.insert(key)
@@ -158,7 +182,7 @@ struct AllergyProfile: Equatable, Codable {
     var context: [String: String] {
         var context: [String: String] = ["severity": severity.promptValue]
         if !allergens.isEmpty { context["allergens"] = allergens.map(\.promptValue).joined(separator: ", ") }
-        if !custom.isEmpty { context["custom"] = custom.joined(separator: "; ") }
+        if !custom.isEmpty { context["custom"] = customTitles.joined(separator: "; ") }
         return context
     }
 

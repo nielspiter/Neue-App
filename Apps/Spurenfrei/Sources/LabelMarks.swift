@@ -44,7 +44,7 @@ struct LabelMarking: Equatable {
         let sentence = translated && !analysis.tracesStatement.isEmpty ? analysis.tracesStatement : original
         var traceWords: [MarkedWord] = []
         if !sentence.isEmpty {
-            let full = analysis.tracesOriginal + " | " + analysis.tracesStatement
+            let full = Detector.traces(of: analysis)
             let checks = personalChecks(in: full, profile: profile, traces: true)
             let parts = sentence.split(separator: " ").map(String.init)
             var statuses = parts.map { word in strongest(checks.compactMap { $0(word) }) }

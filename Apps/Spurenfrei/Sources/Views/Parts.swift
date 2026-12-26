@@ -67,6 +67,8 @@ struct VerdictStyle {
                     subtitle = T("report.noProfile")
                 } else if verdict.hits.isEmpty && !verdict.untranslated.isEmpty {
                     subtitle = T("verdict.unclear.untranslated")
+                } else if verdict.hits.isEmpty && !verdict.unmatched.isEmpty {
+                    subtitle = T("verdict.unclear.unmatched")
                 } else {
                     subtitle = verdict.readable == .full ? T("verdict.unclear.sub") : T("verdict.unclear.unreadable")
                 }

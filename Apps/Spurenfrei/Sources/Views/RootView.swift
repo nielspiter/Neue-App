@@ -113,13 +113,17 @@ enum ScreenshotSupport {
         ]
         let translations = ["Basilico (45 %)": "Basilikum (45 %)", "Olio di girasole": "Sonnenblumenöl",
                             "Formaggio Grana Padano": "Käse Grana Padano", "Pinoli": "Pinienkerne", "Sale": "Salz"]
+        // Englische Fassung fürs Abgleichen, wie sie der Dienst für fremdsprachige Etiketten liefert.
+        let english = ["Basilico (45 %)": "basil (45 %)", "Olio di girasole": "sunflower oil",
+                       "Formaggio Grana Padano": "Grana Padano cheese", "Pinoli": "pine nuts", "Sale": "salt"]
         for sample in samples {
             var analysis = demo
             analysis.product = ProductInfo(name: sample.0, brand: sample.1)
             analysis.kind = sample.5
             analysis.labelLanguage = sample.6
             if sample.2 != 0 {
-                analysis.ingredients = sample.3.map { Ingredient(text: $0, translation: translations[$0] ?? "") }
+                analysis.ingredients = sample.3.map { Ingredient(text: $0, translation: translations[$0] ?? "", matchEN: english[$0]) }
+                analysis.tracesEN = sample.6 == "it" ? "May contain traces of tree nuts." : nil
                 analysis.tracesOriginal = sample.4
                 analysis.tracesStatement = sample.4.isEmpty ? "" : (sample.6 == "it" ? "Kann Spuren von Schalenfrüchten enthalten." : sample.4)
                 analysis.listReadable = sample.5 == .dish ? .partial : .full

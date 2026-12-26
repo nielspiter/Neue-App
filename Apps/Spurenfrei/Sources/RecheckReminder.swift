@@ -9,6 +9,8 @@ enum RecheckReminder {
     static let enabledKey = "spurenfrei.recheckReminder"
     /// Schon geplante oder gemeldete Prüfungen: Kennung der Prüfung -> Zeitpunkt der Mitteilung.
     static let announcedKey = "spurenfrei.recheck.announced"
+    /// Eingeschaltet, aber iOS verbietet Mitteilungen: Der Wunsch bleibt gemerkt, bis sie wieder erlaubt sind.
+    static let pausedKey = "spurenfrei.recheck.paused"
     static let idPrefix = "spurenfrei.recheck."
     /// iOS erlaubt höchstens 64 geplante Mitteilungen je App; wir bleiben weit darunter.
     static let maxPlanned = 20
@@ -104,6 +106,18 @@ enum RecheckReminder {
         case .allowed: return (enabled, false)
         case .denied: return (false, true)
         case .notAsked: return (false, false)
+        }
+    }
+
+    /// Schalter nach einer Prüfung der Erlaubnis (beim Öffnen und bei Rückkehr in die App). Verbietet iOS Mitteilungen,
+    /// geht der Schalter aus und der Wunsch wird gemerkt (`paused`); erlaubt man sie später, ist er von selbst wieder an.
+    /// Wer den Schalter selbst ausschaltet, löscht den Wunsch (`paused` = false).
+    static func synced(enabled: Bool, paused: Bool, permission: Permission) -> (enabled: Bool, paused: Bool, denied: Bool) {
+        let wanted = enabled || paused
+        switch permission {
+        case .allowed: return (wanted, false, false)
+        case .denied: return (false, wanted, true)
+        case .notAsked: return (false, wanted, false)
         }
     }
 

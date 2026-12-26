@@ -27,7 +27,7 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 - Zutatenliste Zeile für Zeile mit Buchstaben der gefundenen Allergene, Markierung der eigenen Allergene und Übersetzung bei fremder Sprache.
 - Gerichte und Speisekarten: Gerichte mit den eigenen Allergenen zuerst, der Rest mit „bitte nachfragen“.
 - Weitere Allergene im Produkt (für andere einkaufen oder kochen), aufklappbar.
-- Allergie-Karte in neun Sprachen (DE, EN, FR, ES, IT, PT, NL, TR, EL), fest in der App, also ohne Internet;
+- Allergie-Karte in zehn Sprachen (DE, EN, FR, ES, IT, PT, NL, PL, TR, EL), fest in der App, also ohne Internet;
   Vollbild mit heller Anzeige, englische Zeile als Rückfall. Bei schwerer Allergie mit Satz zu Spuren und sauberen Geräten.
 - Rezeptur-Wächter: Wird ein Produkt erneut geprüft, zeigt Spurenfrei, ob sich die Allergene geändert haben.
   Produkte, die älter als drei Monate geprüft sind, erscheinen unter „Erneut prüfen“.
@@ -64,7 +64,6 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
   „so kündigst du“ im Profil (A6).
 - Fundstelle im Foto: in der App gelöst (Texterkennung des iPhones, Sheet „Stelle im Foto“); im Kern wäre sie für alle Apps nutzbar.
 - Analyse-Moment hell (weißer Grund statt Schwarz mit Unschärfe), Prüfrunde 26.12. D3.
-- Rückfrage bei „Alle Daten löschen“ je App einstellbar; für Spurenfrei: „Allergieprofil, Personen, Prüfungen, Fotos und KI-Zustimmung werden gelöscht.“ (Prüfrunde 26.12. P7).
 
 ## Datenblatt (was das iPhone verlässt)
 
@@ -74,7 +73,7 @@ Tippen auf „Prüfen“:
 | Feld | Wann | An wen | Zweck |
 | --- | --- | --- | --- |
 | Foto(s), verkleinert, ohne Standort- und Kameradaten (bis zu 3) | je Prüfung | Vermittler (Cloudflare Workers), dann KI-Dienst (derzeit OpenAI) | Text lesen |
-| Sprache der App (z. B. „de“) | je Prüfung | wie oben | Übersetzung und Texte in deiner Sprache |
+| Erste Sprache des iPhones (z. B. „de“; aus den iPhone-Einstellungen, kann von der Sprache der App abweichen) | je Prüfung | wie oben | Übersetzung und Texte in deiner Sprache; zusätzlich liefert der Dienst je Zutat eine englische Fassung, gegen die die App abgleicht |
 | Land/Region (aus den iPhone-Einstellungen) | je Prüfung | wie oben | Speisekarten-Kennzeichnung (z. B. Buchstaben A–R) |
 | Gewählte Art: `label`, `dish` oder `menu` (Zutatenliste, Gericht, Speisekarte) | je Prüfung | wie oben | Hinweis an die KI, was das Foto zeigen soll |
 | Geräte-Kennung `X-Device-Id` (zufällig, vom Kern erzeugt, kein Name, keine Apple-ID) | je Prüfung | nur Vermittler | Missbrauchsschutz und Tagesgrenze |
