@@ -42,7 +42,7 @@ struct PlacesView: View {
     }
 
     @ViewBuilder private var list: some View {
-        Seitentitel(titel: T("tab.places"), satz: T(visits.contains { $0.beispielbild(profile) != nil } ? "places.legend.pictures" : "places.legend")).padding(.bottom, 14)
+        Seitentitel(titel: T("tab.places"), satz: T("places.legend")).padding(.bottom, 14)
         if let first = places.first {
             NavigationLink { PlaceDetailView(placeKey: first.key) } label: {
                 TischMitTellern(place: first, visits: visits(of: first), profile: profile)
@@ -65,6 +65,11 @@ struct PlacesView: View {
                 Haarlinie()
             }
         }
+        if visits.contains(where: { $0.beispielbild(profile) != nil }) {
+            Text(T("bild.hinweis")).font(.footnote).foregroundStyle(Farbe.neben)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
+        }
     }
 
     /// Ein einziger Besuch ohne Wahl öffnet gleich den Besuch („Was hattest du?“), sonst das Restaurant.
@@ -79,7 +84,7 @@ struct PlacesView: View {
     }
 }
 
-/// Das letzte Restaurant: je gewähltem Gericht ein Teller mit seinem Namen, höchstens zwei.
+/// Das letzte Restaurant: oben sein Name, darunter je gewähltem Gericht ein Teller mit seinem Namen, höchstens zwei.
 private struct TischMitTellern: View {
     let place: PlaceSummary
     let visits: [Visit]
@@ -93,8 +98,7 @@ private struct TischMitTellern: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            if !dishes.isEmpty { plates }
+        VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(place.name).font(.title3.weight(.semibold)).foregroundStyle(Farbe.tinte)
@@ -106,6 +110,7 @@ private struct TischMitTellern: View {
                 Spacer(minLength: 0)
                 Pfeil()
             }
+            if !dishes.isEmpty { plates }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -116,6 +121,7 @@ private struct TischMitTellern: View {
             ForEach(dishes.prefix(2)) { visit in
                 VStack(spacing: 12) {
                     Speiseteller(bild: visit.beispielbild(profile), durchmesser: 150, worte: [visit.plateName])
+                        .overlay(alignment: .bottom) { if visit.beispielbild(profile) != nil { Bildschild() } }
                     // Ohne Bild steht der Name schon auf dem Teller.
                     if visit.beispielbild(profile) != nil {
                         Text(visit.plateName).font(.subheadline.weight(.semibold)).foregroundStyle(Farbe.tinte)
@@ -127,7 +133,7 @@ private struct TischMitTellern: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .padding(.top, 6)
+        .padding(.bottom, 6)
     }
 }
 

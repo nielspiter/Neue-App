@@ -26,7 +26,7 @@
         "Dressing extra",
         "Brotkorb lieber weglassen"
       ],
-      "order_phrase": "L'insalata con uova, per favore, con il condimento a parte.",
+      "order_phrase": "L’insalata con uova, per favore, con il condimento a parte.",
       "order_phrase_translation": "Den Salat mit Ei bitte, das Dressing extra.",
       "watch_out": [],
       "certainty": "medium",
@@ -124,7 +124,7 @@
     "Insalata con uova",
     "Spaghetti al ragù",
     "Lasagne al forno",
-    "Penne all'arrabbiata",
+    "Penne all’arrabbiata",
     "Risotto ai funghi",
     "Pollo alla griglia",
     "Fritto misto",
@@ -132,7 +132,7 @@
     "Tiramisù",
     "Panna cotta"
   ],
-  "allergy_question": "Ho un'allergia alla frutta a guscio. Ce n'è in questo piatto?",
+  "allergy_question": "Ho un’allergia alla frutta a guscio. Ce n’è in questo piatto?",
   "allergy_question_translation": "Ich habe eine Nussallergie. Sind Nüsse in diesem Gericht?",
   "tip": "In italienischen Restaurants sind Vorspeisen oft groß genug für ein leichtes Hauptgericht.",
   "document_type": "menu",
@@ -158,7 +158,7 @@
       "fit": "poor"
     },
     {
-      "name": "Penne all'arrabbiata",
+      "name": "Penne all’arrabbiata",
       "fit": "ok"
     },
     {

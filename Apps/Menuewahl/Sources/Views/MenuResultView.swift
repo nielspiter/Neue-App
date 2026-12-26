@@ -88,31 +88,43 @@ struct MenuResultView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     if !isLarge {
                         Text(T(selectedRank == 1 ? "result.bestToday" : "result.alternative")).font(.body).foregroundStyle(Farbe.neben)
                     }
                     title(selected?.dish ?? "")
-                    // In größter Schrift stünde der Preis sonst erst unter dem Teller.
-                    if isLarge, let selected, let preis = MenuInsights.priceText(selected.price, currency: analysis.currency) {
-                        Text(preis).font(.body.weight(.medium)).monospacedDigit().foregroundStyle(Farbe.tinte)
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 SchliessenKnopf { onDone(visit?.chosenRank != nil) }
             }
-            // Allergien stehen über allen Gerichten, im selben Satz wie das Lob.
-            if let selected, !profile.allergies.isEmpty {
-                Warnzeile(text: selected.verdict(asking: profile.allergies))
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            if let selected {
+                Group {
+                    printedLine(selected)
+                    // Allergien stehen über allen Gerichten, im selben Satz wie das Lob, und noch einmal über dem Knopf.
+                    if profile.allergies.isEmpty {
+                        Text(MenuInsights.fitWord(selected.fitScore)).font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
+                    } else {
+                        Warnzeile(text: selected.verdict(asking: profile.allergies))
+                    }
+                }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
         }
         .padding(.horizontal, rand)
         .padding(.top, 8)
-        .padding(.bottom, 16)
+        .padding(.bottom, 14)
+    }
+
+    /// Direkt unter dem Titel: der Name, wie er auf der Karte steht, und der Preis.
+    @ViewBuilder private func printedLine(_ dish: TopDish) -> some View {
+        let preis = MenuInsights.priceText(dish.price, currency: analysis.currency)
+        if dish.showsOriginal {
+            Speisezeile(name: dish.originalName, wert: preis)
+        } else if let preis {
+            Text(preis).font(.body.weight(.medium)).monospacedDigit().foregroundStyle(Farbe.tinte)
+        }
     }
 
     /// Titel neben dem Schließen-Knopf; bei größter Schrift so klein, dass kein Wort bricht und der Teller im Bild bleibt.
@@ -129,7 +141,7 @@ struct MenuResultView: View {
 
     /// Der Teller mit einem Beispielbild zur Art des Gerichts; ohne passendes Bild mit den Zutaten aus dem Namen.
     private func table(_ dish: TopDish) -> some View {
-        let durchmesser: CGFloat = isLarge ? 200 : 236
+        let durchmesser: CGFloat = 200
         let bild = dish.beispielbild(profile)
         return Tischtuch()
             .frame(height: durchmesser + 28)
@@ -147,11 +159,11 @@ struct MenuResultView: View {
             .accessibilityLabel(bild.map { T("bild.a11y", $0.zutaten) } ?? dish.lesbareZutaten.joined(separator: ", "))
     }
 
-    /// Name wie gedruckt und Preis, darunter die Eigenschaften; der Rest einen Tipp tiefer. Was oft drin ist, aber nicht auf der Karte steht, bleibt sichtbar.
+    /// Die Eigenschaften in einer Zeile, der Rest einen Tipp tiefer. Was oft drin ist, aber nicht auf der Karte steht, bleibt sichtbar.
     private func reason(_ dish: TopDish) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Button { withAnimation(.easeInOut(duration: 0.2)) { showsMore.toggle() } } label: {
-                printedLine(dish)
+                traitsLine(dish)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .contentShape(Rectangle())
             }
@@ -163,26 +175,17 @@ struct MenuResultView: View {
             }
         }
         .padding(.horizontal, rand)
-        .padding(.top, 8)
-        .padding(.bottom, 4)
+        .padding(.top, 4)
     }
 
-    private func printedLine(_ dish: TopDish) -> some View {
-        let price = isLarge ? nil : MenuInsights.priceText(dish.price, currency: analysis.currency)
-        // Das Lob steht mit der Allergie schon oben, sonst gehört es hierher.
-        let satz = profile.allergies.isEmpty ? dish.summary : dish.traits
-        return VStack(alignment: .leading, spacing: 2) {
-            // Der Pfeil steht in der zweiten Zeile, damit alle Preise der Seite in einer Spalte stehen.
-            Speisezeile(name: dish.showsOriginal ? dish.originalName : satz, wert: price)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(dish.showsOriginal ? satz : T(showsMore ? "dish.less" : "dish.more")).font(.body).foregroundStyle(Farbe.neben)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Pfeil(symbol: showsMore ? "chevron.up" : "chevron.down")
-            }
+    private func traitsLine(_ dish: TopDish) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(dish.traits).font(.body).foregroundStyle(Farbe.neben)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Pfeil(symbol: showsMore ? "chevron.up" : "chevron.down")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Nur Alternativen haben ein Bild: Dann steht der Hinweis bei ihnen, sonst trägt ihn der große Teller.
@@ -263,7 +266,23 @@ struct MenuResultView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Die Nachfrage zur Allergie steht fest über dem Knopf, auch wenn man rollt.
     private var orderBar: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !profile.allergies.isEmpty {
+                Warnzeile(text: T("result.ask", Restriction.list(profile.allergies)))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
+            orderButton
+        }
+        .padding(.horizontal, rand)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Farbe.grund.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Haarlinie() }
+    }
+
+    private var orderButton: some View {
         Button {
             if let selected { order(selected) }
         } label: {
@@ -275,10 +294,6 @@ struct MenuResultView: View {
         .buttonStyle(.primary)
         .accessibilityLabel(T("result.sentence"))
         .accessibilityIdentifier("result.order")
-        .padding(.horizontal, rand)
-        .padding(.vertical, 12)
-        .background(Farbe.grund.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Haarlinie() }
     }
 
     // MARK: Nichts Brauchbares

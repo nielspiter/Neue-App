@@ -477,10 +477,30 @@ final class MenuewahlTests: XCTestCase {
         let ohneMilch = DinerProfile(goal: .balanced, restrictions: [.lactose])
         XCTAssertNil(bild("Blattsalat mit Ei", profil: ohneMilch))
         XCTAssertNil(bild("Gegrilltes Hähnchen mit Reis", profil: ohneMilch))
-        XCTAssertNotNil(bild("Hähnchen-Bowl", profil: ohneMilch))
+        XCTAssertNotNil(bild("Hähnchen mit Avocado", profil: ohneMilch))
         XCTAssertNotNil(bild("Spiegeleier"))
         let champignons = Beispielbild.spiegeleier.zutaten.components(separatedBy: ", ")[1]
         XCTAssertNil(bild("Spiegeleier", profil: DinerProfile(goal: .balanced, restrictions: [], dislikes: [champignons])))
+    }
+
+    /// Eine Bowl kommt in einer Schale, alle Bilder zeigen flache Teller: Dann bleiben die Worte der Karte.
+    @MainActor
+    func testNoFlatPlateForBowls() throws {
+        for name in ["Falafel-Bowl", "Falafel bowl", "Hähnchen-Bowl mit Avocado", "Chicken avocado bowl", "Curry-Bowl mit Kichererbsen", "Reis-Bowl mit Ei"] {
+            XCTAssertNil(bild(name), name)
+        }
+        for name in ["Huhn mit Avocado", "Chicken & avocado", "Pollo con aguacate"] { XCTAssertEqual(bild(name), .haehnchenAvocado, name) }
+        for name in ["Hähnchen-Avocado-Wrap", "Salat mit Hähnchen und Avocado"] { XCTAssertNil(bild(name), name) }
+        for sample in ScreenshotSupport.samples(trattoria: try demo().cleaned) {
+            XCTAssertFalse(sample.analysis.top.contains { $0.dish.lowercased().contains("bowl") })
+        }
+    }
+
+    /// Die Zeile über dem Knopf nennt jede eingestellte Allergie.
+    func testAskLineNamesEveryAllergy() {
+        let text = T("result.ask", Restriction.list([.nuts, .egg]))
+        XCTAssertTrue(text.contains(Restriction.nuts.short))
+        XCTAssertTrue(text.contains(Restriction.egg.short))
     }
 
     /// Teller, Besteck und Tuch sind Bilder; fehlt eines, wäre der Tisch leer.

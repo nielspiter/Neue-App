@@ -8,7 +8,7 @@ light
 01-einstieg -shotStage 0
 01b-frage-ziel -shotStage 0 -shotQuestion 0
 01c-frage-achten -shotStage 0 -shotQuestion 1
-02-am-tisch -shotStage 2 -seedDemo YES -seedBefore YES
+02-am-tisch -shotStage 2 -seedDemo YES
 02b-zustimmung -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotConsent YES
 03-ergebnis -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES
 03b-ergebnis-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES
@@ -18,8 +18,8 @@ light
 09-ich -shotStage 2 -seedDemo YES -startTab profile
 10-bilanz -shotStage 2 -seedDemo YES -startTab record
 # Größte Schrift, die iOS anbietet.
-07-am-tisch-grosse-schrift -shotStage 2 -seedDemo YES -seedBefore YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-07b-grosse-schrift-gerollt -shotStage 2 -seedDemo YES -seedBefore YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-am-tisch-grosse-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07b-grosse-schrift-gerollt -shotStage 2 -seedDemo YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g1-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g3-ergebnis-gross -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g4-bestellen-gross -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -28,7 +28,7 @@ g6-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredCon
 g9-ich-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g10-bilanz-gross -shotStage 2 -seedDemo YES -startTab record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-08-am-tisch-dunkel -shotStage 2 -seedDemo YES -seedBefore YES
+08-am-tisch-dunkel -shotStage 2 -seedDemo YES
 d1-einstieg-dunkel -shotStage 0
 d3-ergebnis-dunkel -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES
 d4-bestellen-dunkel -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES

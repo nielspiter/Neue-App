@@ -6,7 +6,7 @@ import PhotoCore
 enum Beispielbild: String, CaseIterable {
     case falafel
     case hackfleisch = "ragu"
-    case haehnchenBowl = "chicken-bowl"
+    case haehnchenAvocado = "chicken-avocado"
     case haehnchen = "chicken"
     case salatMitEi = "kale-egg"
     case reisMitEi = "fried-rice"
@@ -31,7 +31,7 @@ enum Beispielbild: String, CaseIterable {
         switch self {
         case .falafel: return [["falafel"]]
         case .hackfleisch: return [["spaghetti", "spaghettis", "espaguetis"], ["ragu", "bolognese", "bolognaise", "bolonesa", "hackfleisch", "hacksosse", "hacksauce", "meat sauce"]]
-        case .haehnchenBowl: return [["bowl", "bowls"], Self.huhn]
+        case .haehnchenAvocado: return [["avocado", "aguacate"], Self.huhn]
         case .haehnchen:
             return [Self.huhn, ["gegrillt", "grillhahnchen", "brathahnchen", "gebraten", "schenkel", "grill", "griglia", "roast", "arrosto", "forno", "coscia",
                                 "roti", "cuisse", "asado", "plancha", "brasa", "muslo"]]
@@ -47,20 +47,23 @@ enum Beispielbild: String, CaseIterable {
     /// Steht eines davon im Namen, sieht das Gericht anders aus als das Foto.
     private var ausschluss: [String] {
         switch self {
-        case .falafel: return Self.imBrot
+        case .falafel: return Self.imBrot + Self.schale
         case .hackfleisch: return [Self.ohneFleisch, Self.andereFleisch].flatMap { $0 }
-        case .haehnchenBowl: return [Self.ohneFleisch, Self.nudeln, Self.suppe].flatMap { $0 }
+        case .haehnchenAvocado: return [Self.ohneFleisch, Self.imBrot, Self.nudeln, Self.suppe, Self.kartoffel, Self.schale, Self.andereAvocado].flatMap { $0 }
         case .haehnchen: return [Self.ohneFleisch, Self.imBrot, Self.nudeln, Self.suppe, Self.kartoffel, Self.andereHaehnchen].flatMap { $0 }
-        case .salatMitEi: return [Self.huhn, Self.imBrot, Self.nudeln, Self.kartoffel, Self.schinken, Self.andereSalate].flatMap { $0 }
-        case .reisMitEi: return [Self.huhn, Self.suppe, ["vegan", "sushi", "nigiri", "maki", "salat", "salad", "curry"]].flatMap { $0 }
-        case .spiegeleier: return [Self.imBrot, Self.nudeln, Self.kartoffel, Self.schinken, Self.andereEier].flatMap { $0 }
-        case .curry: return [Self.huhn, Self.suppe, Self.andereFleisch, ["lamm", "lamb", "rind", "beef", "wurst"]].flatMap { $0 }
+        case .salatMitEi: return [Self.huhn, Self.imBrot, Self.nudeln, Self.kartoffel, Self.schinken, Self.schale, Self.andereSalate].flatMap { $0 }
+        case .reisMitEi: return [Self.huhn, Self.suppe, Self.schale, ["vegan", "sushi", "nigiri", "maki", "salat", "salad", "curry"]].flatMap { $0 }
+        case .spiegeleier: return [Self.imBrot, Self.nudeln, Self.kartoffel, Self.schinken, Self.schale, Self.andereEier].flatMap { $0 }
+        case .curry: return [Self.huhn, Self.suppe, Self.schale, Self.andereFleisch, ["lamm", "lamb", "rind", "beef", "wurst"]].flatMap { $0 }
         case .bruschetta: return [Self.huhn, Self.schinken, Self.andereFleisch, Self.andereBruschetta].flatMap { $0 }
         case .halloumi:
             return [Self.huhn, Self.ei, Self.imBrot, Self.nudeln, Self.kartoffel, Self.schinken, Self.andereFleisch, Self.andereHalloumi].flatMap { $0 }
         }
     }
 
+    /// Eine Bowl kommt in einer Schale; alle Bilder zeigen flache Teller.
+    private static let schale = ["bowl", "bowls", "schussel"]
+    private static let andereAvocado = ["salat", "salad", "insalata", "ensalada", "curry", "pizza", "sushi", "roll", "schnitzel", "tostada", "quesadilla"]
     private static let nudeln = ["nudel", "noodle", "pasta", "ramen"]
     private static let suppe = ["suppe", "soup", "zuppa", "sopa"]
     private static let kartoffel = ["kartoffel", "potato", "patat", "pommes", "fries", "chips", "frites", "pure"]
@@ -84,7 +87,7 @@ enum Beispielbild: String, CaseIterable {
         switch self {
         case .falafel, .curry, .bruschetta, .halloumi: return []
         case .hackfleisch: return ["meat"]
-        case .haehnchenBowl, .haehnchen: return ["poultry"]
+        case .haehnchenAvocado, .haehnchen: return ["poultry"]
         case .salatMitEi, .reisMitEi, .spiegeleier: return ["egg"]
         }
     }
@@ -101,7 +104,7 @@ enum Beispielbild: String, CaseIterable {
         // Grobes Salz auf dem Brot lässt sich für Käse halten.
         case .bruschetta: return ["gluten", "dairy"]
         case .halloumi: return ["dairy"]
-        case .haehnchenBowl, .spiegeleier, .curry: return tierisches
+        case .haehnchenAvocado, .spiegeleier, .curry: return tierisches
         }
     }
 
@@ -211,10 +214,12 @@ struct Speiseteller: View {
     }
 }
 
-/// „Beispielbild“, dunkel auf dem Foto, damit es niemand für ein Foto aus dem Restaurant hält.
+/// „Beispielbild“, dunkel auf dem Foto, damit es niemand für ein Foto aus dem Restaurant hält. Auf allen Seiten dasselbe Schild.
 struct Bildschild: View {
+    var text = T("bild.schild")
+
     var body: some View {
-        Text(T("bild.schild"))
+        Text(text)
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 10)

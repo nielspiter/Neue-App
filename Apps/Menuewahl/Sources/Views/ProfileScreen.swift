@@ -50,7 +50,7 @@ struct ProfileScreen: View {
             if !profile.dislikes.isEmpty { Text(T("profile.rather", profile.dislikes.joined(separator: ", "))).font(.title3) }
         }
         .multilineTextAlignment(.center)
-        .foregroundStyle(Farbe.tinte)
+        .foregroundStyle(Farbe.schwarz)
         .fixedSize(horizontal: false, vertical: true)
         .padding(22)
         .frame(maxWidth: .infinity, minHeight: 172)

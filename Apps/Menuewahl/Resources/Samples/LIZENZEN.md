@@ -15,7 +15,7 @@ Es sind keine Fotos echter Restaurants oder Kunden.
 | dish-fried-rice.jpg | Gebratener Reis mit Gemüse und Spiegelei | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
 | dish-curry.jpg | Kichererbsen-Curry mit Reis | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
 | dish-falafel.jpg | Falafel mit Rotkohl, Reis, heller Soße, Sesam | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
-| dish-chicken-bowl.jpg | Hähnchen, roter Reis, Mais, Avocado, Tomaten, Rotkohl | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
+| dish-chicken-avocado.jpg | Hähnchen, roter Reis, Mais, Avocado, Tomaten, Rotkohl | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
 | dish-fried-eggs.jpg | Zwei Spiegeleier mit Champignons | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
 | dish-bruschetta.jpg | Drei Bruschette mit Tomaten, Oliven, Basilikum | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
 | dish-halloumi.jpg | Gegrillter Halloumi auf Tomaten-Gurken-Salat | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |

@@ -18,7 +18,7 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 
 ## Eigener Nutzen
 - Hauptseite: Teller nach Hunger wählen (wenig, normal, großer Hunger), dann ein Knopf zur Kamera. Bis zu drei Seiten pro Karte.
-- Ergebnis: das beste Gericht auf einem großen Teller (Beispielbild oder Zutaten aus dem Namen), darunter Name wie gedruckt und Preis, die übrigen Vorschläge als kurze Zeilen, die man auf
+- Ergebnis: das beste Gericht auf einem großen Teller (Beispielbild oder Zutaten aus dem Namen), darüber Name wie gedruckt, Preis, Lob und Allergie, darunter die übrigen Vorschläge als kurze Zeilen, die man auf
   den Teller holt. Der Pfeil öffnet Begründung, Bestell-Tipps, Kalorien als Spanne und wie sicher die Schätzung ist. Hauptknopf
   „Satz zum Bestellen zeigen“. „Lieber nicht“ mit Grund, Foto und alle gelesenen Gerichte liegen unter „Alle Gerichte ansehen“.
 - „Mag ich nicht“ und Allergien prüft das iPhone nach (`MenuAnalysis.respecting`): erkannte Bestandteile (`contains`), vom Dienst
@@ -48,7 +48,7 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 ## Bilder von Speisen (Stand 26.12.2026)
 Zehn Beispielbilder (`Resources/Samples/dish-*.jpg`, mit KI erzeugt, Nachweis in `LIZENZEN.md`), eine Serie auf demselben weißen Teller; leerer Teller und Besteck gehören dazu. Sie stehen für die Art des Gerichts, nie
 für das Restaurant: überall als „Beispielbild“ gekennzeichnet. `Sources/Beispielbild.swift` ordnet sie über Stichwörter im Namen zu (DE, EN, IT,
-FR, ES), prüft die erkannten Bestandteile und zeigt nichts, was jemand meidet. Ohne passendes Bild bleibt der Teller mit den Zutaten aus dem Namen.
+FR, ES), prüft die erkannten Bestandteile und zeigt nichts, was jemand meidet. Eine „Bowl“ bekommt kein Bild, weil alle Bilder flache Teller zeigen. Ohne passendes Bild bleibt der Teller mit den Zutaten aus dem Namen.
 Es fehlen noch Bilder für häufige Gerichte: gegrillter Fisch, Gemüsesuppe, Pizza, Steak, Schnitzel, Risotto, Burger.
 
 ## Wünsche an den Kern

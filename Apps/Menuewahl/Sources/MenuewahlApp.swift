@@ -89,7 +89,7 @@ struct AppRoot: View {
                 .font(.headline)
                 .foregroundStyle(Farbe.tinte)
                 .frame(width: 44, height: 44)
-                .background(Farbe.flaeche, in: Circle())
+                .knopfkreis()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("common.back"))

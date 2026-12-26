@@ -110,15 +110,17 @@ struct TableView: View {
     private var largePage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                // Titel und Teller bleiben so klein, dass alle drei Stufen ohne Rollen zu sehen sind.
                 Seitentitel(titel: T("table.scan.title"))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.horizontal, 20)
                     .padding(.vertical, 8)
                 Tischtuch()
-                    .frame(height: 290)
+                    .frame(height: 168)
                     .overlay {
-                        Teller(durchmesser: 262) {
+                        Teller(durchmesser: 132, gewaehlt: true) {
                             Text(hunger.shortTitle)
-                                .font(.system(size: 44, weight: .semibold))
+                                .font(.system(size: 28, weight: .semibold))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.5)
                         }
@@ -126,14 +128,15 @@ struct TableView: View {
                     .clipped()
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("table.hunger")).font(.body.weight(.semibold)).padding(.vertical, 12)
+                    Text(T("table.hunger")).font(.body.weight(.semibold)).padding(.vertical, 8)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .accessibilityAddTraits(.isHeader)
                     ForEach(Hunger.allCases) { stufe in
                         Haarlinie()
                         hungerRow(stufe)
                     }
-                    Haarlinie()
-                    rows
+                    // Kein Strich danach: Er läge dicht über dem der Knopfleiste. Der Abstand trennt genug.
+                    rows.padding(.top, 24)
                 }
                 .foregroundStyle(Farbe.tinte)
                 .padding(.horizontal, 20)
@@ -160,7 +163,7 @@ struct TableView: View {
                 if stufe == hunger { Image(systemName: "checkmark").fontWeight(.semibold).accessibilityHidden(true) }
             }
             .font(.body)
-            .padding(.vertical, 12)
+            .padding(.vertical, 8)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

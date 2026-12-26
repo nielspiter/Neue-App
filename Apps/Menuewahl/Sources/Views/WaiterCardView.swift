@@ -110,7 +110,7 @@ struct WaiterCardView: View {
         }
         .foregroundStyle(Farbe.schwarz)
         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .tischkarte(.white)
+        .tischkarte()
         .accessibilityElement(children: .contain)
         // Die Karte bleibt auch in der dunklen Ansicht weiß, damit die Bedienung sie gut lesen kann.
         .environment(\.colorScheme, .light)
@@ -179,17 +179,20 @@ struct WaiterCardView: View {
 
     private var buttons: some View {
         VStack(spacing: 10) {
+            // Beide Knöpfe sind immer gleich hoch.
             if isLarge {
                 // Der Platz gehört der Karte: „Drehen“ steht hier nur als Zeichen (VoiceOver nennt es).
                 HStack(spacing: 10) {
                     speakButton
                     turnButton.frame(width: 84)
                 }
+                .fixedSize(horizontal: false, vertical: true)
             } else {
                 HStack(spacing: 10) {
                     speakButton
                     turnButton.frame(width: 130)
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
             if !isLarge { Text(T("waiter.saved")).font(.subheadline).foregroundStyle(Farbe.neben) }
         }
@@ -220,6 +223,7 @@ struct WaiterCardView: View {
                     .accessibilityHidden(true)
                 if !isLarge { Text(T("waiter.turn")).lineLimit(1).minimumScaleFactor(0.5) }
             }
+            .frame(minHeight: 56, maxHeight: .infinity)
         }
         .buttonStyle(.secondary)
         .accessibilityLabel(T("waiter.turn"))

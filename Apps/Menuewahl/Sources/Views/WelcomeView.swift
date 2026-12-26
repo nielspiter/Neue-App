@@ -9,13 +9,18 @@ struct WelcomeView: View {
     var body: some View {
         GeometryReader { geo in
             let ganz = geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
-            let hoehe = schriftgrad.isAccessibilitySize ? 250 : min(520, ganz * 0.6)
+            let voll = schriftgrad.isAccessibilitySize ? 250 : min(520, ganz * 0.6)
+            let faktor = voll / 520
+            // Das Tuch beginnt unter der Statusleiste: Oben fällt nur leeres Tuch weg, höchstens bis kurz vor die Karte.
+            let versatz = min(geo.safeAreaInsets.top, 60 * faktor)
+            let hoehe = voll - versatz
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Tischtuch()
                         .overlay(alignment: .top) {
                             Beispieltisch(seite: .einstieg)
-                                .scaleEffect(hoehe / 520, anchor: .top)
+                                .scaleEffect(faktor, anchor: .top)
+                                .offset(y: -versatz)
                                 .frame(height: hoehe, alignment: .top)
                         }
                         .frame(height: hoehe)
@@ -24,7 +29,6 @@ struct WelcomeView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .ignoresSafeArea(edges: .top)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button(T("common.next"), action: onNext)

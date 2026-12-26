@@ -38,7 +38,7 @@ struct RecordView: View {
                         NavigationLink { BadgesView() } label: {
                             Zeile(titel: T("record.badges"), wert: T("record.of", badges.unlocked.count, badges.all.count))
                         }
-                        Text(recent.contains { $0.beispielbild(profile) != nil } ? T("record.note") + " " + T("record.pictures") : T("record.note"))
+                        Text(hatBilder(recent) ? T("record.note") + " " + T("bild.hinweis") : T("record.note"))
                             .font(.footnote)
                             .foregroundStyle(Farbe.neben)
                             .fixedSize(horizontal: false, vertical: true)
@@ -54,6 +54,8 @@ struct RecordView: View {
             .onAppear { profile = DinerProfile(answers: OnboardingStore.load()) }
         }
     }
+
+    private func hatBilder(_ recent: [Visit]) -> Bool { recent.contains { $0.beispielbild(profile) != nil } }
 
     /// Fünf Teller, wie in der Liste darunter das Neueste zuerst; noch freie Plätze sind leer gedeckt.
     private func plates(_ recent: [Visit]) -> some View {
@@ -71,6 +73,7 @@ struct RecordView: View {
             }
         }
         .frame(height: 172)
+        .overlay(alignment: .bottom) { if hatBilder(recent) { Bildschild().padding(.bottom, 12) } }
         .accessibilityHidden(true)
     }
 
@@ -90,7 +93,7 @@ struct RecordView: View {
     private func line(_ visit: Visit) -> some View {
         Speisezeile(name: visit.plateName, zusatz: Self.shortDay(visit.date), wert: MenuInsights.fitWord(visit.chosenFit).lowercasedFirst,
                     leise: visit.chosenFit < MenuInsights.goodFit)
-            // In der allergrößten Schrift bräche „Falafel-Bowl“ mitten im Wort.
+            // In der allergrößten Schrift bräche ein langer Name mitten im Wort.
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 

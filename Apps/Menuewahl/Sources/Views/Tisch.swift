@@ -12,9 +12,7 @@ enum Farbe {
     static let flaeche = dynamisch(0xF4F5F8, 0x1D1E24)
     /// Eingeschalteter Schalter: Der weiße Knopf darauf muss auch im Dunkeln zu sehen sein.
     static let schalter = dynamisch(0x14151A, 0x7C818D)
-    /// Karte auf dem Tuch, im Dunkeln deutlich heller als das Tuch (0x1F2026).
-    static let karte = dynamisch(0xFFFFFF, 0x34363F)
-    /// Karten, die jemand anderem gezeigt werden, bleiben auch im Dunkeln weiß.
+    /// Schrift auf den Karten; sie sind auf jeder Seite weiß, auch im Dunkeln.
     static let schwarz = Color(hex: 0x14151A)
     static let grauAufWeiss = Color(hex: 0x626875)
     static let schatten = Color(hex: 0x14161E)
@@ -46,10 +44,10 @@ extension View {
     }
 
     /// Weiße Karte mit kleiner Ecke und weichem Schatten.
-    func tischkarte(_ farbe: Color = Farbe.karte) -> some View {
+    func tischkarte() -> some View {
         background {
             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(farbe)
+                .fill(.white)
                 .shadow(color: Farbe.schatten.opacity(0.18), radius: 1, y: 1)
                 .shadow(color: Farbe.schatten.opacity(0.24), radius: 15, y: 11)
         }
@@ -405,10 +403,25 @@ struct SchliessenKnopf: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Farbe.tinte)
                 .frame(width: 44, height: 44)
-                .background(Farbe.flaeche, in: Circle())
+                .knopfkreis()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("common.close"))
+    }
+}
+
+extension View {
+    /// Runde Fläche für Schließen und Zurück, dieselbe wie beim Zurück-Knopf des Systems (ab iOS 26 aus Glas).
+    @ViewBuilder func knopfkreis() -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            contentShape(Circle()).glassEffect(.regular.interactive(), in: Circle())
+        } else {
+            background(Farbe.flaeche, in: Circle())
+        }
+        #else
+        background(Farbe.flaeche, in: Circle())
+        #endif
     }
 }
 
@@ -462,20 +475,21 @@ struct Beispieltisch: View {
             switch seite {
             case .einstieg:
                 bild(breite: 212).offset(x: 22, y: 76)
-                Speiseteller(bild: .salatMitEi, durchmesser: 250).offset(x: 129, y: 106)
-                satz("L'insalata, per favore.", T("welcome.example"), groesse: 25)
+                Speiseteller(bild: .bruschetta, durchmesser: 250).offset(x: 129, y: 106)
+                satz("La bruschetta, per favore.", T("welcome.example"), groesse: 25)
                     .frame(width: 312, height: 112, alignment: .leading)
-                    .tischkarte(.white)
+                    .tischkarte()
                     .offset(x: 40, y: 384)
-                schild.offset(x: 300, y: 76)
+                Bildschild(text: T("example.label")).offset(x: 300, y: 76)
             case .bezahlen:
-                bild(breite: 138).offset(x: 24, y: 20)
-                Speiseteller(bild: .salatMitEi, durchmesser: 164).offset(x: 192, y: 16)
-                satz("L'insalata, per favore.", T("paywall.example"), groesse: 21)
+                // Die Karte endet hinter dem Satz, damit darunter kein angeschnittener Preis hervorschaut.
+                bild(breite: 120).offset(x: 34, y: 14)
+                Speiseteller(bild: .hackfleisch, durchmesser: 164).offset(x: 192, y: 16)
+                satz("Gli spaghetti, per favore.", T("paywall.example"), groesse: 21)
                     .frame(width: 270, height: 80, alignment: .leading)
-                    .tischkarte(.white)
+                    .tischkarte()
                     .offset(x: 99, y: 138)
-                schild.offset(x: 304, y: 12)
+                Bildschild(text: T("example.label")).offset(x: 304, y: 12)
             }
         }
         .frame(width: 393, height: seite == .einstieg ? 520 : 232)
@@ -497,19 +511,10 @@ struct Beispieltisch: View {
 
     private func satz(_ italienisch: String, _ deutsch: String, groesse: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: italienisch).font(.system(size: groesse, weight: .semibold)).tracking(-0.4).foregroundStyle(Farbe.schwarz)
+            Text(verbatim: italienisch).font(.system(size: groesse, weight: .semibold)).tracking(-0.4).foregroundStyle(Farbe.schwarz).lineLimit(1)
             Text(deutsch).font(.system(size: 16)).foregroundStyle(Farbe.grauAufWeiss)
         }
         .minimumScaleFactor(0.8)
         .padding(.horizontal, 22)
-    }
-
-    private var schild: some View {
-        Text(T("example.label"))
-            .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(Farbe.schwarz)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .background { Capsule().fill(.white).shadow(color: Farbe.schatten.opacity(0.28), radius: 4, y: 2) }
     }
 }

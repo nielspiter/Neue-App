@@ -129,9 +129,9 @@ enum ScreenshotSupport {
     static func samples(trattoria: MenuAnalysis) -> [Sample] {
         [
             Sample(analysis: trattoria, daysAgo: 0, rank: 1),
-            Sample(analysis: menu("Levante Küche", "demo.cuisine.levant", [("demo.falafel", "Falafel bowl", 13.5, 82, 480, 640)]), daysAgo: 3, rank: 1, liked: true),
-            Sample(analysis: menu("Café am Markt", "demo.cuisine.cafe", [("demo.chickenbowl", "Chicken bowl", 14.9, 88, 440, 580)]), daysAgo: 7, rank: 1),
-            Sample(analysis: trattoria, daysAgo: 20, rank: 2, liked: true),
+            Sample(analysis: menu("Levante Küche", "demo.cuisine.levant", [("demo.falafel", "Falafel with rice", 13.5, 82, 480, 640)]), daysAgo: 3, rank: 1, liked: true),
+            Sample(analysis: menu("Café am Markt", "demo.cuisine.cafe", [("demo.chicken", "Chicken & avocado", 14.9, 88, 440, 580)]), daysAgo: 7, rank: 1),
+            Sample(analysis: trattoria, daysAgo: 20, rank: 3, liked: true),
             Sample(analysis: menu("Saigon Kitchen", "demo.cuisine.vietnamese", [("demo.friedrice", "Cơm chiên trứng", 11.9, 61, 720, 950)]), daysAgo: 27, rank: 1),
             Sample(analysis: menu("Burger Werk", "demo.cuisine.burger", [
                 ("demo.chickenburger", "Chicken Burger", 12.9, 72, 560, 740), ("demo.veggieburger", "Veggie Burger", 11.9, 66, 540, 720)

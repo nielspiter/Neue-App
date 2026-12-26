@@ -180,9 +180,9 @@
 "example.label" = "Beispiel";
 "example.a11y" = "Beispiel: Aus dem Foto einer italienischen Speisekarte wird ein fertiger Satz zum Bestellen.";
 
-"welcome.example" = "Den Salat, bitte.";
+"welcome.example" = "Die Bruschetta, bitte.";
 
-"paywall.example" = "Den Salat, bitte.";
+"paywall.example" = "Die Spaghetti, bitte.";
 "paywall.sub.open" = "Drei Speisekarten sind gratis. Mit Premium geht es ohne Grenze weiter.";
 "paywall.year" = "Jährlich";
 "paywall.month" = "Monatlich";
@@ -292,16 +292,15 @@
 "demo.cuisine.burger" = "Burger";
 
 /* Beispielbilder von Speisen */
-"places.legend.pictures" = "Das hattest du zuletzt (Beispielbilder).";
-"record.pictures" = "Die Bilder sind Beispiele, nicht dein Teller.";
+"result.ask" = "%@ unklar: bitte fragen";
 "result.verdict" = "%1$@, aber erst fragen: %2$@ bei allen Gerichten unklar";
 "result.verdict.weak" = "%1$@. Vor dem Bestellen fragen: %2$@ bei allen Gerichten unklar";
 "bild.schild" = "Beispielbild";
-"bild.hinweis" = "Bilder sind Beispiele, keine Fotos aus diesem Restaurant.";
+"bild.hinweis" = "Bilder sind Beispiele, keine Fotos aus dem Restaurant.";
 "bild.a11y" = "Beispielbild, kein Foto aus diesem Restaurant: %@";
 "bild.falafel" = "Falafel, Rotkohl, Reis, Zwiebeln, Sesam, helle Soße";
 "bild.ragu" = "Spaghetti, Hackfleischsoße mit Tomaten, Käse";
-"bild.chicken-bowl" = "Hähnchen, roter Reis, Mais, Avocado, Tomaten, Rotkohl";
+"bild.chicken-avocado" = "Hähnchen, roter Reis, Mais, Avocado, Tomaten, Rotkohl";
 "bild.chicken" = "Hähnchen, Grünkohl, Tomaten, Feta, Zwiebeln, Kürbiskerne, Reis";
 "bild.kale-egg" = "Grünkohl, Ei, Tomaten, Feta, Zwiebeln, Kürbiskerne";
 "bild.fried-rice" = "gebratener Reis, Spiegelei, Erbsen, Karotten, Mais, Paprika";
@@ -309,8 +308,8 @@
 "bild.curry" = "Kichererbsen, Tomaten, Koriander, Reis";
 "bild.bruschetta" = "Brot, Tomaten, Oliven, Basilikum";
 "bild.halloumi" = "Halloumi, Tomaten, Gurke, Zwiebeln, Petersilie";
-"demo.falafel" = "Falafel-Bowl";
-"demo.chickenbowl" = "Hähnchen-Bowl";
+"demo.falafel" = "Falafel mit Reis";
+"demo.chicken" = "Huhn mit Avocado";
 "demo.friedrice" = "Reis mit Spiegelei";
 "demo.cuisine.levant" = "Levantinisch";
 "demo.cuisine.cafe" = "Café";

@@ -180,9 +180,9 @@
 "example.label" = "Example";
 "example.a11y" = "Example: a photo of an Italian menu becomes a ready sentence to order with.";
 
-"welcome.example" = "The salad, please.";
+"welcome.example" = "The bruschetta, please.";
 
-"paywall.example" = "The salad, please.";
+"paywall.example" = "The spaghetti, please.";
 "paywall.sub.open" = "Three menus are free. Premium has no limit.";
 "paywall.year" = "Yearly";
 "paywall.month" = "Monthly";
@@ -292,16 +292,15 @@
 "demo.cuisine.burger" = "Burgers";
 
 /* Beispielbilder von Speisen */
-"places.legend.pictures" = "What you had last (example pictures).";
-"record.pictures" = "The pictures are examples, not your plate.";
+"result.ask" = "%@ unclear: please ask";
 "result.verdict" = "%1$@, but ask first: %2$@ unclear for all dishes";
 "result.verdict.weak" = "%1$@. Ask before ordering: %2$@ unclear for all dishes";
 "bild.schild" = "Example picture";
-"bild.hinweis" = "Pictures are examples, not photos from this restaurant.";
+"bild.hinweis" = "Pictures are examples, not photos from the restaurant.";
 "bild.a11y" = "Example picture, not a photo from this restaurant: %@";
 "bild.falafel" = "falafel, red cabbage, rice, onions, sesame, light sauce";
 "bild.ragu" = "spaghetti, meat sauce with tomatoes, cheese";
-"bild.chicken-bowl" = "chicken, red rice, corn, avocado, tomatoes, red cabbage";
+"bild.chicken-avocado" = "chicken, red rice, corn, avocado, tomatoes, red cabbage";
 "bild.chicken" = "chicken, kale, tomatoes, feta, onions, pumpkin seeds, rice";
 "bild.kale-egg" = "kale, egg, tomatoes, feta, onions, pumpkin seeds";
 "bild.fried-rice" = "fried rice, fried egg, peas, carrots, corn, peppers";
@@ -309,8 +308,8 @@
 "bild.curry" = "chickpeas, tomatoes, coriander, rice";
 "bild.bruschetta" = "bread, tomatoes, olives, basil";
 "bild.halloumi" = "halloumi, tomatoes, cucumber, onions, parsley";
-"demo.falafel" = "Falafel bowl";
-"demo.chickenbowl" = "Chicken bowl";
+"demo.falafel" = "Falafel with rice";
+"demo.chicken" = "Chicken & avocado";
 "demo.friedrice" = "Egg fried rice";
 "demo.cuisine.levant" = "Levantine";
 "demo.cuisine.cafe" = "Café";
