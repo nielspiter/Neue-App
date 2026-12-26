@@ -25,6 +25,10 @@ enum SamplePerson: Int, CaseIterable, Identifiable {
         }
     }
 
+    /// Scheitel, Anteil der Bildhöhe. Nur bei der ersten Person: Sie allein steht groß in Ergebnis, Anprobe und Tücher-Test, und ihr
+    /// Pullover berührt die Seiten des Bildes nicht.
+    var crown: CGFloat? { self == .one ? 0.195 : nil }
+
     /// Mitte des Halsausschnitts, Anteil der Bildhöhe: Darunter ist in der Bildmitte nur noch Stoff.
     var collar: CGFloat {
         switch self {
@@ -43,10 +47,15 @@ struct SampleFace: View {
     let size: CGSize
     /// Kante zwischen zwei Farben, Anteil der Breite; `nil` = zwei Hälften ohne Naht.
     var split: CGFloat? = nil
+    /// Luft über dem Scheitel, wenn das Gesicht so groß wie möglich sein soll.
+    var headroom: CGFloat? = nil
 
     var body: some View {
-        let frame = DrapeLayout.sample(person, view: size).imageFrame
+        let frame = DrapeLayout.sample(person, view: size, headroom: headroom).imageFrame
         ZStack(alignment: .topLeading) {
+            // Ist das Bild schmaler als die Fläche, läuft sein Hintergrund an beiden Seiten weiter.
+            if frame.minX > 0 { side(frame, at: frame.minX - frame.width * Self.stretch + 1) }
+            if frame.maxX < size.width { side(frame, at: frame.maxX - 1) }
             placed(person.photo, frame)
             cloth
                 .overlay(alignment: .topLeading) { placed(person.folds, frame) }
@@ -56,6 +65,17 @@ struct SampleFace: View {
         .clipped()
         .animation(.easeInOut(duration: 0.2), value: colors)
         .accessibilityHidden(true)
+    }
+
+    private static let stretch: CGFloat = 8
+
+    /// Dasselbe Bild gespiegelt und so breit gezogen, dass nur sein äußerster Rand zu sehen ist: reiner Hintergrund ohne Kante.
+    private func side(_ frame: CGRect, at x: CGFloat) -> some View {
+        Image(person.photo)
+            .resizable()
+            .frame(width: frame.width * Self.stretch, height: frame.height)
+            .scaleEffect(x: -1, y: 1)
+            .offset(x: x, y: frame.minY)
     }
 
     private func placed(_ name: String, _ frame: CGRect) -> some View {
@@ -84,14 +104,22 @@ struct SampleFace: View {
 
 /// Kennzeichnet ein mitgeliefertes Bild; ein eigenes Foto trägt das Schild nie.
 struct SampleTag: View {
+    /// Neben einem Kopf: schmal, lange Wörter in zwei Zeilen, damit das Schild das Haar nicht berührt.
+    var isNarrow = false
+
     var body: some View {
         Text(T("common.example"))
             .font(Face.fixed(13, .medium))
             .foregroundStyle(Color(hex: 0x16161A))
-            .lineLimit(1)
+            .lineLimit(isNarrow ? 2 : 1)
+            .minimumScaleFactor(0.8)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: isNarrow ? 86 : nil)
             .padding(.horizontal, 9)
-            .frame(height: 25)
-            .background(Color.white.opacity(0.88), in: Capsule())
+            .padding(.vertical, 4)
+            .frame(minHeight: 25)
+            .fixedSize(horizontal: false, vertical: true)
+            .background(Color.white.opacity(0.88), in: RoundedRectangle(cornerRadius: 12.5, style: .continuous))
     }
 }
 

@@ -569,9 +569,7 @@ final class FarbsaisonTests: XCTestCase {
         let sizes = [CGSize(width: 393, height: 394), CGSize(width: 393, height: 440), CGSize(width: 195, height: 490),
                      CGSize(width: 168, height: 240), CGSize(width: 94, height: 170), CGSize(width: 94, height: 110)]
         for person in SamplePerson.allCases {
-            // Niedrig und breit steht nur die erste Person da: Ergebnis und Anprobe bei großer Schrift.
-            let wide = person == .one ? [CGSize(width: 393, height: 319), CGSize(width: 393, height: 340)] : []
-            for size in sizes + wide {
+            for size in sizes {
                 let frame = DrapeLayout.sample(person, view: size).imageFrame
                 XCTAssertEqual(frame.width / frame.height, 2.0 / 3.0, accuracy: 0.001)
                 XCTAssertLessThanOrEqual(frame.minX, 0.01)
@@ -583,10 +581,26 @@ final class FarbsaisonTests: XCTestCase {
                 XCTAssertLessThan(frame.minY + person.collar * frame.height, size.height * 0.86, "\(person) \(size)")
             }
         }
-        // Auf Ergebnis und Anprobe ist der ganze Kopf mit Haar zu sehen (Scheitel bei 0,20 der Bildhöhe).
-        for height in [394.0, 400, 440] {
+        // Auf Ergebnis und Anprobe ist der ganze Kopf mit Haar zu sehen (Scheitel bei 0,20 der Bildhöhe), auch niedrig und breit bei großer
+        // Schrift. Dort darf das Bild schmaler sein als die Fläche; der angesetzte Rand zeigt nur Hintergrund (Pullover ab 3 Prozent).
+        for height in [300.0, 319, 340, 350, 365, 394, 400, 440] {
             let frame = DrapeLayout.sample(.one, view: CGSize(width: 393, height: height)).imageFrame
-            XCTAssertGreaterThan(frame.minY + 0.20 * frame.height, 8)
+            XCTAssertEqual(frame.width / frame.height, 2.0 / 3.0, accuracy: 0.001)
+            XCTAssertGreaterThan(frame.minY + 0.20 * frame.height, 8, "\(height)")
+            XCTAssertLessThanOrEqual(frame.minY, 0.01)
+            XCTAssertGreaterThanOrEqual(frame.maxY, height - 0.01)
+            XCTAssertLessThan(frame.minY + SamplePerson.one.collar * frame.height, height * 0.86, "\(height)")
+            XCTAssertLessThan(max(frame.minX, 393 - frame.maxX), frame.width * 8 * 0.03, "\(height)")
+        }
+        // Tücher-Test: Das Gesicht ist deutlich größer als sonst in dieser Fläche, der Scheitel bleibt ganz.
+        for view in [CGSize(width: 194, height: 432), CGSize(width: 200, height: 462)] {
+            let usual = DrapeLayout.sample(.one, view: view).imageFrame, large = DrapeLayout.sample(.one, view: view, headroom: 12).imageFrame
+            XCTAssertGreaterThan(large.height, usual.height * 1.15)
+            XCTAssertGreaterThan(large.minY + 0.195 * large.height, 8)
+            XCTAssertLessThan(large.minY + 0.195 * large.height, 20)
+            XCTAssertLessThanOrEqual(large.minX, 0.01)
+            XCTAssertGreaterThanOrEqual(large.maxX, view.width - 0.01)
+            XCTAssertGreaterThanOrEqual(large.maxY, view.height - 0.01)
         }
         XCTAssertEqual(Set(SampleFaces.row).count, 4)
         XCTAssertEqual(SampleFaces.types.map(\.season), Season.allCases)
@@ -603,6 +617,12 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertEqual(ClothSplit.tapped(at: 0.2, split: 0.5), ClothSplit.most)
         XCTAssertEqual(ClothSplit.tapped(at: 0.8, split: 0.5), ClothSplit.least)
         XCTAssertEqual(ClothSplit.tapped(at: 0.2, split: ClothSplit.most), 0.5)
+        // Anfassen allein bewegt nichts, Ziehen verschiebt um genau den Weg des Fingers.
+        XCTAssertEqual(ClothSplit.dragged(from: 0.5, by: 0, width: 400), 0.5)
+        XCTAssertEqual(ClothSplit.dragged(from: 0.5, by: 100, width: 400), 0.75)
+        XCTAssertEqual(ClothSplit.dragged(from: 0.5, by: 900, width: 400), ClothSplit.most)
+        XCTAssertTrue(ClothSplit.isAcross(CGSize(width: -6, height: 3)))
+        XCTAssertFalse(ClothSplit.isAcross(CGSize(width: 2, height: -6)))
         XCTAssertEqual(ClothSplit.start(1, of: 2, split: nil, width: 200), 100)
         XCTAssertEqual(ClothSplit.start(1, of: 2, split: 0.25, width: 200), 50)
         XCTAssertEqual(ClothSplit.start(0, of: 2, split: 0.25, width: 200), 0)

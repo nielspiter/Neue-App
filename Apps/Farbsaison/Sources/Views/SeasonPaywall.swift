@@ -114,16 +114,16 @@ struct SeasonPaywall: View {
     private func page(height: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .top, spacing: 12) {
-                    Text(T("paywall.headline")).heroText().padding(.top, 3)
-                    Spacer(minLength: 0)
-                    CloseButton(disc: Ink.second, action: onClose)
-                }
                 if typeSize.isAccessibilitySize {
-                    // Bei sehr großer Schrift zuerst Preis und Knopf.
-                    purchase.padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    // Bei sehr großer Schrift zuerst Preis und Knopf. Sie füllen das erste Bild, damit die Farbstreifen nicht unten hervorschauen.
+                    VStack(alignment: .leading, spacing: 0) {
+                        header
+                        purchase.padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    }
+                    .frame(minHeight: height, alignment: .top)
                     reasons(height: 150).padding(.top, 28)
                 } else {
+                    header
                     reasons(height: min(178, max(112, height - 580))).padding(.top, 20)
                     Rectangle().fill(Ink.line).frame(height: 0.5).padding(.top, 16)
                     purchase.padding(.top, 4)
@@ -137,6 +137,14 @@ struct SeasonPaywall: View {
         // Unter dem Home-Balken steht nichts, auch nicht beim Scrollen.
         .overlay(alignment: .bottom) {
             Color.clear.frame(height: 1).background(Ink.ground, ignoresSafeAreaEdges: .bottom)
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(T("paywall.headline")).heroText().padding(.top, 3)
+            Spacer(minLength: 0)
+            CloseButton(disc: Ink.second, action: onClose)
         }
     }
 

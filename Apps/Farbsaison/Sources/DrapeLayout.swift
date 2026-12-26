@@ -47,8 +47,27 @@ struct DrapeLayout: Equatable {
     static let fallbackTop: CGFloat = 0.70
 
     /// Ein mitgeliefertes Bild: Es füllt die Fläche auch unten, denn sein Tuch endet am Bildrand.
-    static func sample(_ person: SamplePerson, view: CGSize) -> DrapeLayout {
-        DrapeLayout(image: SamplePerson.imageSize, view: view, face: person.face, collar: person.collar)
+    /// `headroom`: So viel Luft bleibt über dem Scheitel, das Gesicht wird dafür so groß wie möglich (Tücher-Test).
+    /// Ohne diesen Wert gilt: In einer niedrigen, breiten Fläche schnitte die volle Breite den Scheitel ab. Dann wird das Bild schmaler,
+    /// und `SampleFace` setzt den einfarbigen Hintergrund an den Seiten fort.
+    static func sample(_ person: SamplePerson, view: CGSize, headroom: CGFloat? = nil) -> DrapeLayout {
+        let usual = DrapeLayout(image: SamplePerson.imageSize, view: view, face: person.face, collar: person.collar)
+        guard let crown = person.crown, view.width > 0, view.height > 0 else { return usual }
+        let isCut = usual.imageFrame.minY + crown * usual.imageFrame.height < 8
+        guard isCut || headroom != nil else { return usual }
+        let air = headroom ?? 10
+        // Scheitel bei `air`, Halsausschnitt so tief, dass darunter noch genug Stoff für den Farbnamen liegt.
+        var height = max(1, (view.height * (headroom == nil ? 0.80 : 0.83) - air) / (person.collar - crown))
+        // In einer schmalen Fläche passt das Gesicht von Ohr zu Ohr hinein.
+        height = min(height, view.width * 3.75)
+        let size = CGSize(width: height * SamplePerson.imageSize.width / SamplePerson.imageSize.height, height: height)
+        let x = view.width / 2 - person.face.chin.x * size.width
+        let y = max(view.height - height, min(0, air - crown * height))
+        var layout = usual
+        layout.imageFrame = CGRect(x: x, y: y, width: size.width, height: height)
+        layout.clothTop = y + person.face.chin.y * height + view.height * 0.015
+        layout.clothCenter = 0.5
+        return layout
     }
 
     /// `collar`: nur bei mitgelieferten Bildern, Mitte des Halsausschnitts als Anteil der Bildhöhe.

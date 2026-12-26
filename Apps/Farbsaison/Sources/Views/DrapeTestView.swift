@@ -134,7 +134,8 @@ struct DrapeTestView: View {
 
     /// Jedes der beiden Gesichter ist ein Knopf.
     private func stage(_ pair: ClothPair, size: CGSize) -> some View {
-        FaceTwice(photo: photo, face: face, colors: pair.cloths, size: size)
+        // Das Schild steht in der Zeile darüber, so füllen die Gesichter die Fläche.
+        FaceTwice(photo: photo, face: face, colors: pair.cloths, size: size, tagTop: nil, headroom: 12)
             .overlay {
                 HStack(spacing: 2) {
                     ForEach(0..<2, id: \.self) { side($0) }
@@ -167,7 +168,7 @@ struct DrapeTestView: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    /// Zurück und Stand.
+    /// Zurück, Stand und bei einem Beispielbild dessen Schild.
     private var progress: some View {
         HStack(spacing: 6) {
             if test.index > 0 {
@@ -180,6 +181,7 @@ struct DrapeTestView: View {
                 .accessibilityLabel(T("test.back"))
             }
             Text(T("test.progress", test.index + 1, DrapeTest.pairs.count)).monospacedDigit()
+            if photo == nil { SampleTag().padding(.leading, 6) }
         }
         .font(Face.font(15, .medium, relativeTo: .subheadline))
         .foregroundStyle(Ink.text)

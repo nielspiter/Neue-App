@@ -202,8 +202,9 @@ struct DrapeView: View {
                 name(current).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(.leading, Ink.margin)
-        .padding(.trailing, 12)
+        // Der Pullover im Beispielbild reicht nicht bis zum Rand: Der Name steht weiter innen auf dem Stoff.
+        .padding(.leading, photo == nil ? 46 : Ink.margin)
+        .padding(.trailing, photo == nil ? 38 : 12)
         .padding(.bottom, 14)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }

@@ -71,6 +71,8 @@ struct DrapeStage: View {
     var tagTop: CGFloat? = 14
     /// Kante zwischen `other` (links) und `color` (rechts), Anteil der Breite; `nil` = zwei Hälften ohne Naht.
     var split: CGFloat? = nil
+    /// Nur Beispielbild: Luft über dem Scheitel, wenn das Gesicht so groß wie möglich sein soll.
+    var headroom: CGFloat? = nil
     let label: String
 
     var body: some View {
@@ -86,8 +88,8 @@ struct DrapeStage: View {
                     .offset(x: layout.imageFrame.minX, y: layout.imageFrame.minY)
                 cloth(size: clothSize, center: layout.clothCenter).offset(y: clothTop)
             } else {
-                SampleFace(colors: cloths, size: size, split: split)
-                if let tagTop { SampleTag().padding(.leading, Ink.margin).padding(.top, tagTop) }
+                SampleFace(colors: cloths, size: size, split: split, headroom: headroom)
+                if let tagTop { SampleTag(isNarrow: size.width > 300).padding(.leading, Ink.margin).padding(.top, tagTop) }
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -136,13 +138,16 @@ struct FaceTwice: View {
     let colors: [UInt32]
     let size: CGSize
     var gap: CGFloat = 2
-    var tagTop: CGFloat = 14
+    /// `nil`, wenn das Schild schon daneben steht.
+    var tagTop: CGFloat? = 14
+    var headroom: CGFloat? = nil
 
     var body: some View {
         let half = CGSize(width: max(1, (size.width - gap) / 2), height: size.height)
         HStack(spacing: gap) {
             ForEach(Array(colors.prefix(2).enumerated()), id: \.offset) { index, color in
-                DrapeStage(photo: photo, face: face, size: half, color: color, tagTop: index == 0 ? tagTop : nil, label: "")
+                DrapeStage(photo: photo, face: face, size: half, color: color, tagTop: index == 0 ? tagTop : nil,
+                           headroom: headroom, label: "")
             }
         }
         .accessibilityHidden(true)
@@ -162,6 +167,12 @@ enum ClothSplit {
         if let split, count == 2 { return index == 0 ? 0 : width * split }
         return width * CGFloat(index) / CGFloat(max(count, 1))
     }
+
+    /// Neue Stellung beim Ziehen: Die Kante behält ihren Abstand zum Finger, sie springt nicht unter ihn.
+    static func dragged(from start: CGFloat, by distance: CGFloat, width: CGFloat) -> CGFloat { clamped(start + distance / max(width, 1)) }
+
+    /// Mehr zur Seite als nach oben oder unten; sonst will man rollen.
+    static func isAcross(_ move: CGSize) -> Bool { abs(move.width) > abs(move.height) }
 
     static func clamped(_ value: CGFloat) -> CGFloat { min(most, max(least, value)) }
 
@@ -196,9 +207,15 @@ struct FaceSlider: View {
     let right: Side
     let size: CGSize
     let label: String
+    /// Solange die Kante gezogen wird, rollt die Seite nicht mit.
+    @Binding var isSliding: Bool
     @State private var split = ClothSplit.middle
-
-    private static let space = "farbsaison.slider"
+    /// Kante beim Beginn des Ziehens; `nil` = es wird nicht gezogen.
+    @State private var dragStart: CGFloat?
+    /// Der Finger wischt senkrecht: Dieser Zug gehört der Seite.
+    @State private var isScrolling = false
+    /// Fällt auch dann zurück, wenn das Rollen den Zug abbricht.
+    @GestureState private var isTouched = false
 
     var body: some View {
         DrapeStage(photo: photo, face: face, size: size, color: right.color.hex, other: left.color.hex, split: split, label: "")
@@ -209,7 +226,6 @@ struct FaceSlider: View {
             }
             .clipShape(SwatchShape())
             .overlay(alignment: .topLeading) { grip }
-            .coordinateSpace(.named(Self.space))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label)
             .accessibilityValue(spoken)
@@ -247,11 +263,33 @@ struct FaceSlider: View {
             .shadow(color: .black.opacity(0.3), radius: 4, y: 1)
             .frame(width: 60, height: 60)
             .contentShape(Rectangle())
-            .highPriorityGesture(
-                DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
-                    .onChanged { split = ClothSplit.clamped($0.location.x / max(size.width, 1)) }
+            // Der Griff wandert mit, darum wird im ganzen Bildschirm gemessen.
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 5, coordinateSpace: .global)
+                    .updating($isTouched) { _, touched, _ in touched = true }
+                    .onChanged(drag)
             )
+            .onChange(of: isTouched) { _, touched in
+                guard !touched else { return }
+                dragStart = nil
+                isScrolling = false
+                isSliding = false
+            }
             .offset(x: size.width * split - 30, y: size.height - 74)
+    }
+
+    private func drag(_ value: DragGesture.Value) {
+        if dragStart == nil, !isScrolling {
+            if ClothSplit.isAcross(value.translation) {
+                // Der Weg bis zum Erkennen zählt nicht mit, sonst ruckte die Kante beim Anfassen.
+                dragStart = split - value.translation.width / max(size.width, 1)
+                isSliding = true
+            } else {
+                isScrolling = true
+            }
+        }
+        guard let start = dragStart else { return }
+        split = ClothSplit.dragged(from: start, by: value.translation.width, width: size.width)
     }
 
     // MARK: Name und Urteil
@@ -271,7 +309,7 @@ struct FaceSlider: View {
     private func name(_ side: Side, alignment: HorizontalAlignment) -> some View {
         let isLarge = typeSize.isAccessibilitySize
         // Weit genug innen, dass der Name auf dem Stoff steht und nicht neben der Schulter.
-        let inset: CGFloat = isLarge ? 48 : 40
+        let inset: CGFloat = isLarge ? 68 : 40
         return VStack(alignment: alignment, spacing: 0) {
             Text(side.color.name).font(Face.fixed(isLarge ? 24 : 20, .semibold))
             Text(side.word).font(Face.fixed(isLarge ? 22 : 17))

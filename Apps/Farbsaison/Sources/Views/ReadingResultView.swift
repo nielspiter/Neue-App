@@ -30,6 +30,8 @@ struct ReadingResultView: View {
     @State private var showCorrection = false
     @State private var face: FaceSpot?
     @State private var shown: NamedColor?
+    /// Der Schieber wird gerade gezogen.
+    @State private var isSliding = false
     @AppStorage(FavoriteColors.key) private var favorites = ""
 
     private var result: ColorAnalysis { stored ?? analysis }
@@ -107,6 +109,7 @@ struct ReadingResultView: View {
             .padding(.horizontal, Ink.margin)
             .padding(.bottom, Ink.gap)
         }
+        .scrollDisabled(isSliding)
         .clockGuard()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomBar(showsLine: false) { Button(T("reading.done")) { onDone(.palette) }.buttonStyle(InkButtonStyle()) }
@@ -166,7 +169,7 @@ struct ReadingResultView: View {
         return FaceSlider(photo: portrait, face: face,
                           left: FaceSlider.Side(color: pair.own, word: T("items.fit")),
                           right: FaceSlider.Side(color: pair.avoid, word: T("pair.avoid")),
-                          size: size, label: portrait == nil ? T("common.example") : T("reading.selfie"))
+                          size: size, label: portrait == nil ? T("common.example") : T("reading.selfie"), isSliding: $isSliding)
     }
 
     private var allColors: some View {
