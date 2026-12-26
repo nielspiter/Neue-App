@@ -20,6 +20,8 @@ struct NoteScreen: View {
     /// Das Urteil ist das größte Wort der App (62 pt bei Werkseinstellung).
     @ScaledMetric(relativeTo: .largeTitle) private var verdictSize: CGFloat = 52.7
     @ScaledMetric(relativeTo: .body) private var playSide: CGFloat = 44
+    /// Platz unter „Darum“ bis zur festen Zeile: Abstand, erste Textzeile und der weiche Auslauf (30 pt).
+    @ScaledMetric(relativeTo: .title3) private var reasonsLine: CGFloat = 66
     @State private var showsMore = false
     @State private var confirmsDelete = false
     @State private var showsReport = false
@@ -34,8 +36,8 @@ struct NoteScreen: View {
     var body: some View {
         ZStack {
             if let zettel = store.note(id: noteID) {
-                PageScroll(pinned: { BackButton() }) { _ in
-                    content(zettel)
+                PageScroll(pinned: { BackButton() }) { height in
+                    content(zettel, pageHeight: height)
                         .padding(.horizontal, Look.gutter)
                         .padding(.bottom, Look.gap * 2)
                 }
@@ -88,10 +90,10 @@ struct NoteScreen: View {
     /// Das Stück, das gerade vorgelesen wird.
     private var current: String? { reader.currentPart ?? ScreenshotSupport.readPart }
 
-    private func content(_ zettel: Zettel) -> some View {
+    private func content(_ zettel: Zettel, pageHeight: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: Look.gap) {
             if zettel.mode == .scam {
-                verdictPart(zettel)
+                verdictPart(zettel, pageHeight: pageHeight)
             } else {
                 answerPart(zettel)
             }
@@ -153,7 +155,7 @@ struct NoteScreen: View {
     // MARK: Ergebnis des Betrugs-Checks
 
     @ViewBuilder
-    private func verdictPart(_ zettel: Zettel) -> some View {
+    private func verdictPart(_ zettel: Zettel, pageHeight: CGFloat) -> some View {
         let note = zettel.note
         HookedCard(verdict: note.verdict, caption: ScamWords.caption(note.verdict, source: zettel.source), message: cardText(zettel))
         VStack(alignment: .leading, spacing: 6) {
@@ -180,7 +182,7 @@ struct NoteScreen: View {
         .accessibilityAddTraits(.isHeader)
         alerts(note)
         advicePart(zettel)
-        reasons(note)
+        reasons(note, pageHeight: pageHeight)
         furtherAdvice(note)
         carefulBox(note)
         if !note.unsure.isEmpty { NoticeLine(text: note.unsure) }
@@ -230,10 +232,16 @@ struct NoteScreen: View {
     }
 
     @ViewBuilder
-    private func reasons(_ note: HelperNote) -> some View {
+    private func reasons(_ note: HelperNote, pageHeight: CGFloat) -> some View {
+        let lowest = pageHeight - reasonsLine
         if !note.shortAnswer.isEmpty || !note.shownReasons.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 heading(T("scam.reasons"))
+                    // Nie allein über der festen Zeile: Das Wort erscheint erst, wenn auch die erste Zeile darunter zu sehen ist.
+                    .visualEffect { view, place in
+                        let bottom = place.frame(in: .named("page")).maxY
+                        return view.opacity(bottom <= lowest ? 1 : 0)
+                    }
                 if !note.shortAnswer.isEmpty {
                     Text(answerText(note)).font(Look.lead).foregroundStyle(Look.ink)
                 }

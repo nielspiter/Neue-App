@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// „Betrug?“: Der Haken fragt, ob an einer Nachricht etwas faul ist. Ein Hauptknopf (Bildschirmfoto), die drei anderen Wege hinter
-/// „Anders zeigen“, dazu die eine Regel, die immer gilt. Hilfe nach einem Klick steht fest unten. Das Ergebnis zeigt `NoteScreen`.
+/// „Betrug?“: Der Haken fragt, ob an einer Nachricht etwas faul ist. Ein Hauptknopf (Bildschirmfoto), die drei anderen Wege unter
+/// „Anders zeigen“ (von Anfang an offen), dazu die eine Regel, die immer gilt. Hilfe nach einem Klick steht fest unten.
+/// Das Ergebnis zeigt `NoteScreen`.
 struct ScamView: View {
     @Environment(CoreServices.self) private var core
     @Environment(NoteStore.self) private var store
@@ -15,7 +16,7 @@ struct ScamView: View {
     @State private var speech = SpeechInput()
     @State private var showsText = false
     @State private var showsHowTo = false
-    @State private var showsWays = ScreenshotSupport.showsWays
+    @State private var showsWays = true
     /// Höhe der Statusleiste und Breite der Seite: danach richtet sich, wo die Schnur herkommt.
     @State private var topInset: CGFloat = 59
     @State private var pageWidth: CGFloat = 393
@@ -287,6 +288,16 @@ enum Aftermath: String, CaseIterable {
 
     var title: String { T(self == .all ? "after.title" : "after.\(rawValue)") }
 
+    var symbol: String {
+        switch self {
+        case .money: return "creditcard"
+        case .password: return "key"
+        case .program: return "arrow.down.circle"
+        case .click: return "hand.tap"
+        case .all: return "list.number"
+        }
+    }
+
     /// Schlüssel der Schritte. Bei PIN und Fernzugriff ist oft auch das Konto in Gefahr, darum steht dort der Schritt mit der Bank dabei.
     var steps: [String] {
         switch self {
@@ -319,6 +330,7 @@ enum Aftermath: String, CaseIterable {
 /// App: funktioniert ohne Internet, ohne KI und kostet keine Frage. „Alle Schritte zeigen“ steht auf beiden Seiten.
 struct AftermathSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(Prefs.trustedName) private var trustedName = ""
     @AppStorage(Prefs.trustedPhone) private var trustedPhone = ""
@@ -359,18 +371,22 @@ struct AftermathSheet: View {
         Text(T("after.intro"))
             .font(Look.lead)
             .foregroundStyle(Look.ink)
-        VStack(spacing: 0) {
+        VStack(spacing: 10) {
             ForEach(Aftermath.answers, id: \.self) { answer in
                 Button { choose(answer) } label: { answerLabel(answer) }.buttonStyle(.plain)
             }
         }
-        .coordinateSpace(.named(CordColumn.space))
+        .padding(.top, 4)
         allSteps
     }
 
+    /// Vier gleichwertige Karten: An einer Schnur sähen sie wie eine feste Reihenfolge aus.
     private func answerLabel(_ answer: Aftermath) -> some View {
-        HStack(spacing: 12) {
-            CordBead()
+        HStack(spacing: 14) {
+            // Bei sehr großer Schrift gehört die Breite dem Wort.
+            if !typeSize.isAccessibilitySize {
+                Image(systemName: answer.symbol).font(Look.sectionTitle).frame(minWidth: 36).accessibilityHidden(true)
+            }
             Text(answer.title)
                 .font(Look.rowTitle)
                 .multilineTextAlignment(.leading)
@@ -379,16 +395,15 @@ struct AftermathSheet: View {
             Image(systemName: "chevron.right").smallText().foregroundStyle(Look.mute).accessibilityHidden(true)
         }
         .foregroundStyle(Look.ink)
+        .padding(.horizontal, 18)
         .padding(.vertical, 12)
-        .frame(minHeight: 72)
-        .background(alignment: .leading) {
-            CordColumn(startsHere: answer == Aftermath.answers.first, endsHere: answer == Aftermath.answers.last)
-        }
+        .frame(minHeight: 78)
+        .background(Look.card, in: RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
         .contentShape(Rectangle())
     }
 
     private var allSteps: some View {
-        ActionRow(symbol: "list.number", title: T("after.all"), showsLine: false) { choose(.all) }
+        ActionRow(symbol: Aftermath.all.symbol, title: T("after.all"), showsLine: false) { choose(.all) }
     }
 
     // MARK: Hilfe

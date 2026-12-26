@@ -544,18 +544,6 @@ struct HookOnCord: View {
     }
 }
 
-/// Perle an der Schnur vor einer Antwort zum Antippen.
-struct CordBead: View {
-    var body: some View {
-        Canvas { context, size in
-            CordInk.bead(at: CGPoint(x: CordColumn.center, y: size.height / 2), radius: 12, fill: .green, in: context)
-        }
-        .frame(width: CordColumn.center * 2, height: 26)
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
-    }
-}
-
 /// Der Haken allein. Die Öse sitzt bei x = 12 × `scale`.
 struct HookPicture: View {
     var scale: CGFloat = 1

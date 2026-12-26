@@ -98,8 +98,6 @@ enum ScreenshotSupport {
     static var showsAftermath: Bool { UserDefaults.standard.bool(forKey: "shotAftermath") }
     /// `-shotHappened money|password|program|click|all`: das Hilfeblatt gleich mit dieser Antwort.
     static var aftermath: Aftermath? { UserDefaults.standard.string(forKey: "shotHappened").flatMap(Aftermath.init(rawValue:)) }
-    /// `-shotWays YES`: auf „Betrug?“ die Wege hinter „Anders zeigen“ offen.
-    static var showsWays: Bool { UserDefaults.standard.bool(forKey: "shotWays") }
     static var showsCrisis: Bool { UserDefaults.standard.bool(forKey: "shotCrisis") }
     /// `-shotPart step.1`: dieses Stück der Antwort als „wird gerade vorgelesen“ markieren.
     static var readPart: String? { UserDefaults.standard.string(forKey: "shotPart") }
