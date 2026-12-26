@@ -236,3 +236,48 @@ H1 bis H6 sind an den gemeldeten Stellen behoben, keine Funktion ist verloren ge
 Echte Börsen-Seiten, Anmeldung, Foto-Annahme, Kauf, VoiceOver, die Menüs „Weitermachen“ und „Doch nicht online“. Oberflächen-Tests liefen nicht.
 
 ## Design Runde 6 (Mittel 9/9/9/8/8)
+
+
+# Wiederwert – Funktionsprüfung Runde 7, 26.12. (zweite)
+Stand f8fd39be4, verglichen mit 8a9f4d134, Kern unverändert. Pfade ab `Apps/Wiederwert/Sources/`. Geprüft am Quelltext, mit Nachbau, Testlauf und Fotos, nicht am Gerät.
+
+## Urteil: NICHT BESTANDEN
+P1 bis P5 sind an den gemeldeten Stellen behoben, keine Funktion ist verloren gegangen. Offen ist ein mittlerer Punkt (Q1): Wird ein eigener Text auf alle Börsen übernommen, können Text und Preisfeld wieder verschiedene Preise nennen. Kein schwerer Punkt, zwei kleine.
+
+## 1 Punkte der letzten Runde
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| P1 Cent im Text | behoben, auch in „Preise anpassen“ | `PriceKind.swift:40-41`, `Views/BulkPriceSheet.swift:86-88` |
+| P2 eigener Preis und Preisart je Börse | behoben, solange der Text nur bei einer Börse geändert wird; Rest siehe Q1 | `PriceLine.swift:36-62`, `BoerseDrafts.swift:49-67` |
+| P3 Verkauf eintragen, abbrechen | behoben: Der Stand ändert sich erst mit „Verkauft“; „laut deiner Angabe“ ist zurück | `Views/StackView.swift:1539-1541`, `Views/SellPlanView.swift:1062-1082` |
+| P4 nach dem Kauf weiter | behoben, Fälle siehe Abschnitt 3 | `Views/RootView.swift:253-271, 391-406, 512-527` |
+| P5 Fehlermeldung | behoben | `Video12.swift:435-437`, `Views/Video12OfferViews.swift:772-774` |
+
+## 2 Offene Punkte
+**Q1 MITTEL, Rest von P2: „Für diese Sache auf allen Börsen übernehmen“ verteilt eine feste Preiszeile.** Der Schalter steht beim Ändern der Beschreibung unter „Angaben“, sobald es zwei Inserate gibt (`Views/PreviewFlowViews.swift:280-317`). Gespeichert wird je Zielbörse. `BoerseDrafts.overriding` (`BoerseDrafts.swift:86-90`) erkennt dort nur die Zeile, die diese Zielbörse gerade selbst zeigt, nicht die der Börse, aus der der Text kommt (`PriceLine.masked`, `PriceLine.swift:50-53`). Dann bleibt der Betrag als fester Text stehen.
+- Ablauf A (neu in dieser Runde): Teil 30 €, bei Vinted eigener Preis 28 €. Dort die Beschreibung ergänzen, Schalter an, speichern. eBay und Kleinanzeigen haben im Preisfeld 30, im Text „Preis: 28 €“. Vorher blieb der Text dort bei 30.
+- Ablauf B (ohne eigenen Preis): Teil 30 € verhandelbar. Beschreibung bei Kleinanzeigen ergänzen, Schalter an. Vinted und eBay bekommen „Preis: 30 € VB“ als festen Text. Danach den Preis auf 25 € senken: Preisfeld 25, Text „30 € VB“. Umgekehrt (von Vinted nach Kleinanzeigen) genauso.
+- Der Nutzer bekommt keinen Hinweis; der Text ist in der Liste nach vier Zeilen abgeschnitten. Nachbau: mit Preisart sind nach dem Senken in jeder Richtung zwischen Kleinanzeigen und den anderen Börsen Inserate betroffen.
+- **Lösung:** Den Text einmal mit den gezeigten Feldern der Ausgangsbörse in den Platzhalter umwandeln und diese Fassung an alle Ziele geben. Sicherer: jede Zeile erkennen, die genau dem Muster von Etikami entspricht („Preis: Betrag“, wahlweise mit Festpreis oder VB), gleich welcher Betrag und in allen acht Sprachen. Das löst Q2 mit. Test: beide Abläufe über alle Börsenpaare und Preisarten, danach Preis senken.
+
+**Q2 KLEIN: Vor diesem Stand gespeicherte eigene Texte.** Die alte Zeile zieht mit, solange sie genau dem gemeinsamen Preis entspricht (30 € bleibt richtig, auch mit eigenem Preis je Börse). Wird der gemeinsame Preis später geändert, bleibt „Preis: 30 €“ neben Preisfeld 25; bei alten Cent-Beträgen bleibt „12 €“ neben 12,50. Die App warnt bei zwei verschiedenen Preisen nicht. Es trifft nur, wer schon einen eigenen Text gespeichert und das Teil noch offen hat: laut `APP.md` nur Tester, im App Store ist diese Oberfläche aus. Darum klein. · **Lösung:** wie Q1; dazu vor dem Öffnen des Formulars ein Hinweis, wenn eine Preiszeile im Text vom Preisfeld abweicht (hilft auch bei selbst umgeschriebenen Zeilen).
+
+**Q3 KLEIN: Der Zustand ist geschätzt, und der Hinweis „noch zu prüfen“ steht jetzt seltener da.** Der von der KI geschätzte Zustand geht ohne Bestätigung in Text und Feld (`Selling.swift:364`, `BoerseAssistant.swift:122-126`), das war schon vorher so. Neu: Solange noch irgendeine Frage offen ist, verschwindet an der Zeile „Angaben“ der Hinweis, dass Angaben unbestätigt sind (`Views/ItemResultView.swift:708-710`, `Views/StackView.swift:1391-1393`). Wer eine Frage überspringt und trotzdem veröffentlicht, sieht ihn gar nicht mehr. Der Zustand steht unter dem Namen und in „Angaben“, darum klein. · **Lösung:** den Hinweis auch neben offenen Fragen zeigen, oder den Zustand als vorbelegte Frage stellen.
+
+## 3 Geprüft und in Ordnung
+- **Preis und Preisart, eine Börse:** Nachbau mit 1728 Fällen (6 Beträge von 0,50 bis 1299, ohne Art, Festpreis, VB, zu verschenken, 4 Börsen-Arten, eigener Preis, eigener Text, später gesenkt): keine Abweichung, kein Platzhalter sichtbar. Preis senken und „Preise anpassen“ ändern den gemeinsamen Preis; Texte dieses Stands ziehen mit. Eine Börse mit eigenem Preis behält ihn, in Feld und Text gleich. Zu verschenken: kein Betrag, bei Kleinanzeigen die Zeile dazu. Auktion gibt es in der App nicht.
+- **Vorschläge:** Kategorie, Paketgröße und Preis sind vorbelegt, Kategorie und Paketgröße gelten erst mit „Weiter“ auf ihrer Seite. Der vorgeschlagene Preis gilt wie bisher mit dem Anlegen, sichtbar als „Vorschlag“. Marke und Größe werden nie vorbelegt; ins Inserat kommen sie nur mit Fundstelle oder Bestätigung. Die KI-Kategorie für eBay wird nicht ins Formular eingetragen.
+- **Nichts verloren:** Größe, andere Größe, ohne Größe, Funktion, Maße, Versand, Paket, Marke, Kategorie, Postleitzahl, Börsenwahl, Fotos, Angaben und Hinweise sind erreichbar. „Andere Größe“ gibt es jetzt auch bei Schuhen als Wort.
+- **„Weiter“ ohne Größe:** Die Größe wird danach gefragt, wenn Vinted oder eBay dabei ist; „Ohne Größe“ wird gemerkt und nicht noch einmal gefragt. Nur mit Kleinanzeigen kommt keine Frage (dort kein Größenfeld), nachtragen geht unter „Alle Angaben“.
+- **Nach dem Kauf:** Kauf und Wiederherstellen öffnen das gewählte Teil oder die ganze Folge. Abbruch öffnet nichts, die Fotos bleiben, die Vorlage ist geleert. Teil inzwischen weg: Kamera. App zwischendurch beendet: Fotos bleiben gespeichert, der Nutzer tippt das Teil neu an.
+- **Verkauf:** Abbrechen ändert nichts. Zurücknehmen löscht Erlös und Datum (Einnahmen stimmen wieder); ein nie eingestelltes Teil geht auf den Stand davor zurück, ein eingestelltes auf „online“.
+- **Gespeicherte Daten:** kein Feld am Datenmodell geändert, alte Inserate lesbar. Keine neue Anzeige hängt an einer laufenden Bewegung.
+- **`released = false`** unverändert (`NewSurface.swift:9`). Kern, Proxy und qa-Dateien ohne Änderung.
+- **Tests:** 1224 → 1237, 13 neue, keiner entfernt. Geänderte Erwartungen folgen neuen Texten und Maßen; eine wurde strenger (gleiche Fragen in gleicher Reihenfolge). Kein Test prüft das Übernehmen auf alle Börsen, darum fiel Q1 nicht auf.
+- **Lauf 51922075271** selbst gelesen: grün im ersten Anlauf, 1237 Tests, 0 Fehler, 1 übersprungen; Kern-Tests grün. App-Ordner (96a00ac2b) und Packages (34d4f25b5) gleich f8fd39be4. `check_strings.py` selbst ausgeführt: Übersetzungen OK.
+
+## 4 Nur am Gerät
+Echte Börsen-Seiten, Kauf und Wiederherstellen, VoiceOver, Schließen und Öffnen der Blätter nacheinander. Oberflächen-Tests liefen nicht.
+
+## Design Runde 7 (Mittel 9/9/9/8/8)
+
