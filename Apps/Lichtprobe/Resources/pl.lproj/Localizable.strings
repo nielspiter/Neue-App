@@ -48,6 +48,8 @@
 "ergebnis.gesichert" = "Zapisano";
 "ergebnis.halten" = "Przytrzymaj: oryginał";
 "ergebnis.keinRecht" = "Brak dostępu do zapisu. Zezwól na niego w Ustawieniach › Gradino › Zdjęcia.";
+"ergebnis.nachher" = "Po";
+"ergebnis.vorher" = "Przed";
 "ergebnis.naechstes" = "Następne zdjęcie";
 "ergebnis.original" = "Gradino zapisuje kopię. Twój oryginał zostaje bez zmian.";
 "ergebnis.sichern" = "Zapisz w Zdjęciach";
@@ -148,7 +150,7 @@
 "satz.gesichtImSchatten" = "Osoba w cieniu";
 "satz.gesichtImSchatten.horizont" = "Osoba w cieniu, krzywy horyzont";
 "satz.gut" = "Wszystko dobrze";
-"satz.gut.offen" = "Dobrze: %1$d z %2$d punktów";
+"satz.gut.offen" = "Nie znaleziono błędów";
 "satz.hell" = "Za jasne";
 "satz.hell.horizont" = "Za jasne i krzywe";
 "satz.horizont" = "Horyzont jest krzywy";

@@ -21,7 +21,7 @@ struct StartSeite: View {
     private var gezeigt: [UIImage] { bilder.isEmpty && letztes == nil ? Bildwerk.startStreifen : bilder }
     private var gross: Bool { schrift.isAccessibilitySize }
     /// Bei großer Schrift ist das Bild niedriger: Dann bleibt der Horizont im Bild, nicht der Boden davor.
-    private var lage: CGFloat { gross ? 0.25 : 0.5 }
+    private var lage: CGFloat { gross ? 0.4 : 0.5 }
 
     var body: some View {
         FotoSeite(bild: CGSize(width: 3, height: 4), oberRand: FotoMass.oberRand([gezeigt.first, gezeigt.last]), art: .start) { platz in

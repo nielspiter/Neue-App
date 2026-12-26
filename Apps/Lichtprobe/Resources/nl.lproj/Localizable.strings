@@ -48,6 +48,8 @@
 "ergebnis.gesichert" = "Bewaard";
 "ergebnis.halten" = "Vasthouden: origineel";
 "ergebnis.keinRecht" = "Geen toegang om te bewaren. Sta het toe in Instellingen › Gradino › Foto's.";
+"ergebnis.nachher" = "Na";
+"ergebnis.vorher" = "Voor";
 "ergebnis.naechstes" = "Volgende foto";
 "ergebnis.original" = "Gradino bewaart een kopie. Je origineel blijft zoals het was.";
 "ergebnis.sichern" = "Bewaren in Foto's";
@@ -148,7 +150,7 @@
 "satz.gesichtImSchatten" = "Persoon in de schaduw";
 "satz.gesichtImSchatten.horizont" = "Persoon in de schaduw, horizon scheef";
 "satz.gut" = "Alles goed";
-"satz.gut.offen" = "%1$d van %2$d punten goed";
+"satz.gut.offen" = "Geen fout gevonden";
 "satz.hell" = "Te licht";
 "satz.hell.horizont" = "Te licht en scheef";
 "satz.horizont" = "De horizon staat scheef";

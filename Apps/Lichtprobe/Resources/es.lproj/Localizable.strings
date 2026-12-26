@@ -48,6 +48,8 @@
 "ergebnis.gesichert" = "Guardada";
 "ergebnis.halten" = "Mantén para ver el original";
 "ergebnis.keinRecht" = "Sin acceso para guardar. Permítelo en Ajustes › Gradino › Fotos.";
+"ergebnis.nachher" = "Después";
+"ergebnis.vorher" = "Antes";
 "ergebnis.naechstes" = "Siguiente foto";
 "ergebnis.original" = "Gradino guarda una copia. Tu original queda como estaba.";
 "ergebnis.sichern" = "Guardar en Fotos";
@@ -148,7 +150,7 @@
 "satz.gesichtImSchatten" = "Persona en sombra";
 "satz.gesichtImSchatten.horizont" = "Persona en sombra, horizonte torcido";
 "satz.gut" = "Todo bien";
-"satz.gut.offen" = "%1$d de %2$d puntos en orden";
+"satz.gut.offen" = "Ningún fallo encontrado";
 "satz.hell" = "Demasiado clara";
 "satz.hell.horizont" = "Demasiado clara y torcida";
 "satz.horizont" = "El horizonte está torcido";

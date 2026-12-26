@@ -48,6 +48,8 @@
 "ergebnis.gesichert" = "Salvata";
 "ergebnis.halten" = "Tieni premuto: originale";
 "ergebnis.keinRecht" = "Nessun accesso per salvare. Consentilo in Impostazioni › Gradino › Foto.";
+"ergebnis.nachher" = "Dopo";
+"ergebnis.vorher" = "Prima";
 "ergebnis.naechstes" = "Prossima foto";
 "ergebnis.original" = "Gradino salva una copia. Il tuo originale resta com'era.";
 "ergebnis.sichern" = "Salva in Foto";
@@ -148,7 +150,7 @@
 "satz.gesichtImSchatten" = "Persona in ombra";
 "satz.gesichtImSchatten.horizont" = "Persona in ombra, orizzonte storto";
 "satz.gut" = "Tutto a posto";
-"satz.gut.offen" = "%1$d punti su %2$d a posto";
+"satz.gut.offen" = "Nessun difetto trovato";
 "satz.hell" = "Troppo chiara";
 "satz.hell.horizont" = "Troppo chiara e storta";
 "satz.horizont" = "L’orizzonte è storto";

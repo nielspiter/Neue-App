@@ -48,6 +48,8 @@
 "ergebnis.gesichert" = "Guardada";
 "ergebnis.halten" = "Mantém para ver o original";
 "ergebnis.keinRecht" = "Sem acesso para guardar. Permite em Definições › Gradino › Fotografias.";
+"ergebnis.nachher" = "Depois";
+"ergebnis.vorher" = "Antes";
 "ergebnis.naechstes" = "Foto seguinte";
 "ergebnis.original" = "A Gradino guarda uma cópia. O teu original fica como estava.";
 "ergebnis.sichern" = "Guardar em Fotografias";
@@ -148,7 +150,7 @@
 "satz.gesichtImSchatten" = "Pessoa na sombra";
 "satz.gesichtImSchatten.horizont" = "Pessoa na sombra, horizonte torto";
 "satz.gut" = "Está tudo bem";
-"satz.gut.offen" = "%1$d de %2$d pontos em ordem";
+"satz.gut.offen" = "Nenhum defeito encontrado";
 "satz.hell" = "Demasiado clara";
 "satz.hell.horizont" = "Demasiado clara e torta";
 "satz.horizont" = "O horizonte está torto";

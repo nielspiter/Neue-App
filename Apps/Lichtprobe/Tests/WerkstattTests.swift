@@ -233,9 +233,9 @@ final class WerkstattTests: XCTestCase {
         var m = Messung(licht: .ausgewogen, farbe: .neutral, horizont: Horizont(grad: 0, lage: 0.4, abschnitte: Array(repeating: true, count: 16)), kantenbreite: 0.2)
         XCTAssertEqual(BefundText.satzOhneBefund(m), T("satz.gut"))
         m.horizont = nil
-        XCTAssertEqual(BefundText.satzOhneBefund(m), T("satz.gut.offen", 3, 4))
-        XCTAssertNotEqual(T("satz.gut.offen", 3, 4), T("satz.gut"))
-        XCTAssertTrue(T("satz.gut.offen", 3, 4).contains("3"))
+        XCTAssertEqual(BefundText.satzOhneBefund(m), T("satz.gut.offen"))
+        XCTAssertNotEqual(T("satz.gut.offen"), "satz.gut.offen")
+        XCTAssertNotEqual(T("satz.gut.offen"), T("satz.gut"))
     }
 
     /// Kleine Paare im Archiv behalten die Form ihres Fotos.

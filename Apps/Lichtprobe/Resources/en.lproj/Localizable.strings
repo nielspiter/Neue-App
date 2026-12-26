@@ -48,6 +48,8 @@
 "ergebnis.gesichert" = "Saved";
 "ergebnis.halten" = "Hold for the original";
 "ergebnis.keinRecht" = "No access to save. Allow it in Settings › Gradino › Photos.";
+"ergebnis.nachher" = "After";
+"ergebnis.vorher" = "Before";
 "ergebnis.naechstes" = "Next photo";
 "ergebnis.original" = "Gradino saves a copy. Your original stays as it was.";
 "ergebnis.sichern" = "Save to Photos";
@@ -148,7 +150,7 @@
 "satz.gesichtImSchatten" = "Person in shadow";
 "satz.gesichtImSchatten.horizont" = "Person in shadow, horizon tilted";
 "satz.gut" = "All good";
-"satz.gut.offen" = "%1$d of %2$d checks fine";
+"satz.gut.offen" = "No problem found";
 "satz.hell" = "Too bright";
 "satz.hell.horizont" = "Too bright and tilted";
 "satz.horizont" = "The horizon is tilted";

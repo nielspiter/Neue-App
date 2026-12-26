@@ -392,8 +392,9 @@ struct BefundZeile: View {
     private var gross: Bool { schrift.isAccessibilitySize }
 
     private var zeile: some View {
-        HStack(spacing: gross ? 12 : 14) {
-            zeichen.frame(width: 28)
+        HStack(spacing: 14) {
+            // Bei sehr großer Schrift gehört die Breite dem Text: So stehen Wort und Wert in einer Zeile, bündig untereinander.
+            if !gross { zeichen.frame(width: 28) }
             VStack(alignment: .leading, spacing: 1) {
                 if gross {
                     ViewThatFits(in: .horizontal) {
@@ -414,6 +415,7 @@ struct BefundZeile: View {
                     Text(grenze).schrift(.neben).foregroundStyle(Farbe.leise).fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .frame(maxWidth: gross ? .infinity : nil, alignment: .leading) // auch umgebrochen bündig, Pfeile untereinander
             if !gross {
                 Spacer(minLength: 8)
                 wert

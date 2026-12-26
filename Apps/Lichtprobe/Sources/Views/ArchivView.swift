@@ -65,8 +65,8 @@ struct ArchivView: View {
     /// Über jeder Hälfte des Beispiels steht, was sie zeigt.
     private var spalten: some View {
         HStack(spacing: 3) {
-            Text(T("streifen.original")).frame(maxWidth: .infinity, alignment: .leading)
-            Text(T("streifen.mitte")).frame(maxWidth: .infinity, alignment: .leading)
+            Text(T("ergebnis.vorher")).frame(maxWidth: .infinity, alignment: .leading)
+            Text(T("ergebnis.nachher")).frame(maxWidth: .infinity, alignment: .leading)
         }
         .schrift(.neben)
         .foregroundStyle(Farbe.leise)
@@ -121,17 +121,17 @@ struct ArchivZeile: View {
             if schrift.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) { titel(.textStark); tag }
-                    ganz(vorher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("streifen.original")).padding(10) }
+                    ganz(vorher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.vorher")).padding(10) }
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    ganz(nachher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("streifen.mitte")).padding(10) }
+                    ganz(nachher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.nachher")).padding(10) }
                         .overlay(alignment: .topTrailing) { if let mass { FotoMarke(text: mass).padding(10) } }
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
             } else if neuestes {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 3) {
-                        ganz(vorher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("streifen.original")).padding(10) }
-                        ganz(nachher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("streifen.mitte")).padding(10) }
+                        ganz(vorher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.vorher")).padding(10) }
+                        ganz(nachher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.nachher")).padding(10) }
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -215,14 +215,14 @@ struct ArchivAnsicht: View {
         FotoSeite(bild: vorher?.size ?? CGSize(width: 4, height: 3), oberRand: FotoMass.oberRand([vorher, nachher]), zurueck: schliessen) { platz in
             if let vorher, let nachher {
                 VergleichFoto(original: vorher, vorschlag: nachher, kante: $kante, unterUhr: platz.randlos,
-                              marken: (links: T("streifen.original"), rechts: T("streifen.mitte")))
+                              marken: (links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")))
             } else {
                 Farbe.flaeche
             }
         } inhalt: {
             VStack(alignment: .leading, spacing: 0) {
                 if schrift.isAccessibilitySize {
-                    WortPaar(links: T("streifen.original"), rechts: T("streifen.mitte")).padding(.top, -8).padding(.bottom, 10)
+                    WortPaar(links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")).padding(.top, -8).padding(.bottom, 10)
                 }
                 Satz(BefundText.archivTitel(abzug.arten))
                 // Wie in der Liste: was an diesem Foto wirklich geändert wurde.

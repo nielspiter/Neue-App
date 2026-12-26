@@ -48,6 +48,8 @@
 "ergebnis.gesichert" = "Enregistrée";
 "ergebnis.halten" = "Maintiens pour l’original";
 "ergebnis.keinRecht" = "Pas d'accès pour enregistrer. Autorise-le dans Réglages › Gradino › Photos.";
+"ergebnis.nachher" = "Après";
+"ergebnis.vorher" = "Avant";
 "ergebnis.naechstes" = "Photo suivante";
 "ergebnis.original" = "Gradino enregistre une copie. Ton original reste tel quel.";
 "ergebnis.sichern" = "Enregistrer dans Photos";
@@ -148,7 +150,7 @@
 "satz.gesichtImSchatten" = "Personne dans l’ombre";
 "satz.gesichtImSchatten.horizont" = "Personne dans l’ombre, horizon penché";
 "satz.gut" = "Tout va bien";
-"satz.gut.offen" = "%1$d points sur %2$d en ordre";
+"satz.gut.offen" = "Aucun défaut trouvé";
 "satz.hell" = "Trop claire";
 "satz.hell.horizont" = "Trop claire et penchée";
 "satz.horizont" = "L’horizon est penché";

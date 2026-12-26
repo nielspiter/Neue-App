@@ -48,6 +48,8 @@
 "ergebnis.gesichert" = "Gesichert";
 "ergebnis.halten" = "Halten zeigt das Original";
 "ergebnis.keinRecht" = "Kein Zugriff zum Sichern. Erlaube es in Einstellungen › Gradino › Fotos.";
+"ergebnis.nachher" = "Nachher";
+"ergebnis.vorher" = "Vorher";
 "ergebnis.naechstes" = "Nächstes Foto";
 "ergebnis.original" = "Gradino sichert eine Kopie. Dein Original bleibt, wie es war.";
 "ergebnis.sichern" = "In Fotos sichern";
@@ -148,7 +150,7 @@
 "satz.gesichtImSchatten" = "Person im Schatten";
 "satz.gesichtImSchatten.horizont" = "Person im Schatten, Horizont schief";
 "satz.gut" = "Alles gut";
-"satz.gut.offen" = "%1$d von %2$d Punkten gut";
+"satz.gut.offen" = "Kein Fehler gefunden";
 "satz.hell" = "Zu hell";
 "satz.hell.horizont" = "Zu hell und schief";
 "satz.horizont" = "Der Horizont ist schief";

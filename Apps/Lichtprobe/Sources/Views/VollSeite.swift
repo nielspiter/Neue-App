@@ -105,8 +105,8 @@ struct SerieVorherNachher: View {
                         .offset(x: CGFloat(i) * feld - Self.fuge / 2, y: Self.fugenAb)
                 }
                 Rectangle().fill(Farbe.grund).frame(height: Self.fuge).offset(y: oben - Self.fuge / 2)
-                marke("streifen.original", feld, oben)
-                marke("streifen.mitte", feld, geo.size.height)
+                marke("ergebnis.vorher", feld, oben)
+                marke("ergebnis.nachher", feld, geo.size.height)
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             .clipped()
@@ -251,8 +251,8 @@ struct VollSeite: View {
     private var kleinesPaar: some View {
         let paar = eigenes ?? Bildwerk.fertigesPaar("markt")
         return HStack(spacing: 2) {
-            haelfte(paar?.vorher, "streifen.original")
-            haelfte(paar?.nachher, "streifen.mitte")
+            haelfte(paar?.vorher, "ergebnis.vorher")
+            haelfte(paar?.nachher, "ergebnis.nachher")
         }
         .frame(height: 92)
         .overlay(alignment: .topLeading) { if eigenes == nil { FotoMarke(text: T("archiv.beispiel"), schmal: true).padding(8) } }

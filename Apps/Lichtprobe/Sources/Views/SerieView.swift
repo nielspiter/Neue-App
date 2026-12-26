@@ -105,7 +105,7 @@ final class Serie {
             let liste: [(name: String, licht: Double)] = [
                 ("katze-verwackelt", 0), ("hell", 0), ("fruehstueck-verwackelt", 0),
                 ("meer", 0), ("rose", -2), ("strasse", -2), ("kueche", -2), ("markt", -2),
-                ("schildkroete", 0), ("kaefer", 0), ("blueten", 0), ("see", 0)
+                ("hund", 0), ("kaefer", 0), ("blueten", 0), ("see", 0)
             ]
             return liste.compactMap { b in
                 SerienBild.pruefen(Bildwerk.beispiel(b.name, licht: b.licht, kante: 640), mitFarbe: false)
