@@ -987,6 +987,7 @@ final class SpurenfreiTests: XCTestCase {
     }
 
     /// D11: Produkte nach Marke und Name gruppiert, neueste Prüfung vorn; Gerichte bleiben einzeln.
+    @MainActor
     func testShelfGroupsByBrandAndName() throws {
         let analysis = try demo()
         let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
