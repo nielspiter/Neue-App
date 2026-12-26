@@ -9629,5 +9629,143 @@
    "quality",
    "size"
   ]
+ },
+ "valtago-karte-ecke-neu": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1200,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 176
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2956
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-karte-ecke-sehr-gut": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1248,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 224
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 3004
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-karte-ecke-gut": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1212,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 188
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2968
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-karte-ecke-leicht-bespielt": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1200,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 176
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2956
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-karte-ecke-bespielt": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1204,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 180
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2960
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-karte-ecke-stark-bespielt": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1200,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 176
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2956
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
