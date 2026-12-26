@@ -491,6 +491,18 @@ final class PruefstandTests: XCTestCase {
             // Danach lange ohne Netz: Preis und Knopf bleiben beim selben Shop.
             for l in w.links { _ = await WatchService.apply(.failure(.network), link: l.id, to: w, center: center, now: start.addingTimeInterval(18 * 86_400)) }
             stimmt("ohne Netz")
+            // Der günstigere Shop antwortet anders als bisher, in jeder Reihenfolge der Antworten.
+            for s in Seite.allCases where s != .lesbar {
+                let paar = wache(2)
+                await pruefe(paar, [.lesbar, .lesbar], preis: 74, center)
+                _ = await WatchService.apply(.success(.init(price: 70, currency: "EUR")), link: paar.links[0].id, to: paar, center: center)
+                XCTAssertEqual(paar.shopName, "shop0.example")
+                await pruefe(paar, [s, .lesbar], reihe: reihe, preis: 74, center)
+                let was = "\(s.rawValue) \(reihe)", bleibt = [Seite.gesperrt, .keinPreis, .ohneNetz].contains(s)
+                XCTAssertEqual(paar.current, bleibt ? 70 : 74, was)
+                XCTAssertEqual(paar.shopName, bleibt ? "shop0.example" : "shop1.example", was)
+                XCTAssertEqual(paar.rankedLinks.first?.displayShop, paar.shopName, was)
+            }
         }
     }
 
