@@ -2,14 +2,14 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Sammlung: Ordnerseiten zum Blättern (Sets nach Nummern, fehlende Nummern sichtbar), Liste zum Suchen, Münzen als Tablett.
+/// Sammlung: Ordnerseiten zum Blättern (Sets nach Nummern, fehlende Nummern sichtbar) oder „Nur meine“ ohne Lücken, Liste zum Suchen, Münzen als Tablett.
 struct BinderView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \CollectedCard.createdAt, order: .reverse) private var cards: [CollectedCard]
     @Query(sort: \CollectedCoin.createdAt, order: .reverse) private var coins: [CollectedCoin]
     let onScan: () -> Void
 
-    enum Layout: String { case pages, list, coins }
+    enum Layout: String { case pages, mine, list, coins }
     enum Sort: String, CaseIterable { case newest, value, name }
 
     @AppStorage("kartenwert.binderLayout") private var layoutRaw = Layout.pages.rawValue
@@ -44,7 +44,8 @@ struct BinderView: View {
                     VStack(spacing: 0) {
                         bar
                         switch layout {
-                        case .pages: BinderBook(cards: cards, sheetID: $sheetID)
+                        case .pages: BinderBook(cards: cards, sheetID: $sheetID) { layoutRaw = Layout.mine.rawValue }
+                        case .mine: OwnCards(cards: cards) { layoutRaw = Layout.pages.rawValue }
                         case .list: list
                         case .coins: coinTray
                         }
@@ -297,12 +298,14 @@ struct BinderBook: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let cards: [CollectedCard]
     @Binding var sheetID: String?
+    /// Wechsel zu „Nur meine“.
+    let onOwn: () -> Void
 
     private static let rowGap: CGFloat = 9, captionGap: CGFloat = 5, stripHeight: CGFloat = 52
     /// Luft über und unter dem Streifen.
     private static let stripTop: CGFloat = 16, stripBottom: CGFloat = 12
     /// Kopf mit Set-Namen samt Abstand nach oben und unten.
-    private static let headTop: CGFloat = 10, headBottom: CGFloat = 12, headline: CGFloat = 44
+    private static let headTop: CGFloat = 6, headBottom: CGFloat = 12, headline: CGFloat = 52
 
     var body: some View {
         let sheets = BinderPages.sheets(cards.map { BinderEntry(id: $0.id, game: $0.game, set: $0.setName, number: $0.number) })
@@ -345,20 +348,23 @@ struct BinderBook: View {
         min(max((width - 2 * KWStyle.side - 3 * pocket) / 2, 13), 44)
     }
 
-    @ViewBuilder
     private func header(_ sheets: [BinderSheet], index: Int) -> some View {
         let sheet = sheets[index]
         let starts = Self.firstSheets(sheets)
-        if starts.count > 1 {
-            Menu {
-                ForEach(starts) { start in
-                    Button(Self.title(start)) { sheetID = start.id }
-                }
-            } label: { headline(sheet, isMenu: true) }
-                .buttonStyle(.plain)
-        } else {
-            headline(sheet, isMenu: false).accessibilityAddTraits(.isHeader)
+        return BinderHead(isOwn: false, onToggle: onOwn) {
+            if starts.count > 1 {
+                Menu {
+                    ForEach(starts) { start in
+                        Button(Self.title(start)) { sheetID = start.id }
+                    }
+                } label: { SetTitle(sheet: sheet, cards: cards, isMenu: true) }
+                    .buttonStyle(.plain)
+            } else {
+                SetTitle(sheet: sheet, cards: cards).accessibilityAddTraits(.isHeader)
+            }
         }
+        .frame(minHeight: Self.headline)
+        .padding(.horizontal, KWStyle.side)
     }
 
     /// Erste Seite jedes Sets, in der Reihenfolge des Ordners.
@@ -367,38 +373,32 @@ struct BinderBook: View {
         return sheets.filter { seen.insert($0.game + "|" + $0.set.lowercased()).inserted }
     }
 
-    private static func title(_ sheet: BinderSheet) -> String { sheet.set.isEmpty ? T("binder.noSet") : sheet.set }
+    static func title(_ sheet: BinderSheet) -> String { sheet.set.isEmpty ? T("binder.noSet") : sheet.set }
 
-    private func headline(_ sheet: BinderSheet, isMenu: Bool) -> some View {
-        let arrow = Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.down")).font(.system(size: 17, weight: .semibold))
-        let name = Text(Self.title(sheet)).font(KWStyle.head(32, relativeTo: .largeTitle))
-        let title = isMenu ? name + arrow : name
-        let place = sheet.pageInSet.map { "\n" + T("binder.page", $0.page, $0.count) } ?? ""
-        let count = Text(progress(sheet) + place).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).monospacedDigit()
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 12) {
-                title.fixedSize()
-                Spacer(minLength: 0)
-                count.multilineTextAlignment(.trailing).fixedSize()
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                title.multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                count
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .foregroundStyle(KWStyle.fg)
-        .frame(minHeight: Self.headline)
-        .padding(.horizontal, KWStyle.side)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    private func progress(_ sheet: BinderSheet) -> String {
+    static func progress(_ sheet: BinderSheet, cards: [CollectedCard]) -> String {
         if let total = sheet.total { return T("binder.progress", sheet.owned, total) }
         let set = sheet.set.lowercased()
         let same = cards.filter { $0.game == sheet.game && $0.setName.trimmingCharacters(in: .whitespaces).lowercased() == set }
         return TN("count.cards", same.count)
+    }
+
+    /// Ein Set in „Nur meine“: seine erste Ordnerseite und alle eigenen Karten.
+    struct OwnSet: Identifiable {
+        let first: BinderSheet
+        let ids: [UUID]
+        var id: String { first.id }
+    }
+
+    /// Jedes Set mit seinen eigenen Karten in der Reihenfolge des Ordners, ohne die Lücken.
+    static func ownSets(_ sheets: [BinderSheet]) -> [OwnSet] {
+        firstSheets(sheets).map { first in
+            let same = sheets.filter { $0.game == first.game && $0.set.lowercased() == first.set.lowercased() }
+            let ids = same.flatMap(\.pockets).compactMap { pocket -> UUID? in
+                if case .card(let id) = pocket { return id }
+                return nil
+            }
+            return OwnSet(first: first, ids: ids)
+        }
     }
 
     // MARK: Seiten
@@ -541,19 +541,7 @@ struct BinderBook: View {
         switch pocket {
         case .card(let id):
             if let card = byID[id] {
-                NavigationLink { CardDetailView(card: card) } label: {
-                    VStack(alignment: .leading, spacing: Self.captionGap) {
-                        FilledPocket(card: card, width: width)
-                        Text(Self.caption(card))
-                            .font(.system(size: Self.captionSize, weight: .medium)).monospacedDigit()
-                            .foregroundStyle(card.priceBasis.isProven ? KWStyle.fg : KWStyle.mute)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .frame(height: Self.captionHeight)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .buttonStyle(.plain)
+                PocketCard(card: card, width: width, gap: Self.captionGap)
             } else {
                 PocketFrame().frame(height: height)
             }
@@ -570,6 +558,141 @@ struct BinderBook: View {
     static func caption(_ card: CollectedCard) -> String {
         let price = Valuation.priceText(card.priceBasis, currency: card.currencyCode)
         return card.pieces > 1 && card.priceBasis.isProven ? "\(card.pieces)\u{00A0}×\u{00A0}" + price : price
+    }
+}
+
+/// Karte in der Tasche mit ihrem Preis darunter; antippen öffnet sie.
+private struct PocketCard: View {
+    let card: CollectedCard
+    let width: CGFloat
+    let gap: CGFloat
+
+    var body: some View {
+        NavigationLink { CardDetailView(card: card) } label: {
+            VStack(alignment: .leading, spacing: gap) {
+                FilledPocket(card: card, width: width)
+                Text(BinderBook.caption(card))
+                    .font(.system(size: BinderBook.captionSize, weight: .medium)).monospacedDigit()
+                    .foregroundStyle(card.priceBasis.isProven ? KWStyle.fg : KWStyle.mute)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(height: BinderBook.captionHeight)
+                    .accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Name des Sets, darunter klein, wie viele Karten davon da sind. `isMenu`: Antippen wechselt das Set.
+private struct SetTitle: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let sheet: BinderSheet
+    let cards: [CollectedCard]
+    var isMenu = false
+
+    var body: some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let arrow = Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.down")).font(.system(size: 17, weight: .semibold))
+        let name = Text(BinderBook.title(sheet)).font(KWStyle.head(28, relativeTo: .largeTitle))
+        VStack(alignment: .leading, spacing: 0) {
+            (isMenu ? name + arrow : name)
+                .lineLimit(isLarge ? nil : 1)
+                .minimumScaleFactor(0.6)
+            Text(BinderBook.progress(sheet, cards: cards))
+                .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).monospacedDigit()
+        }
+        .foregroundStyle(KWStyle.fg)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Kopf der Sammlung: links das Set, rechts der Schalter „Nur meine“, schwarz, solange er an ist. In sehr großer Schrift untereinander.
+private struct BinderHead<Title: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let isOwn: Bool
+    let onToggle: () -> Void
+    @ViewBuilder let title: Title
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            title
+            Button {
+                Haptics.tick()
+                onToggle()
+            } label: {
+                Text(T("binder.mine"))
+                    .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+                    .foregroundStyle(isOwn ? KWStyle.onFg : KWStyle.fg)
+                    .lineLimit(1)
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 44)
+                    .background(isOwn ? KWStyle.fg : KWStyle.soft, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .fixedSize()
+            .accessibilityAddTraits(isOwn ? .isSelected : [])
+        }
+    }
+}
+
+/// „Nur meine“: alle eigenen Karten groß und ohne Lücken, Set für Set in derselben Reihenfolge wie im Ordner.
+struct OwnCards: View {
+    let cards: [CollectedCard]
+    /// Zurück zu den Ordnerseiten.
+    let onPages: () -> Void
+
+    private static let gap: CGFloat = 25
+
+    /// Zwei Karten nebeneinander, auf breiten Bildschirmen mehr.
+    static func columns(_ available: CGFloat) -> (count: Int, width: CGFloat) {
+        let count = max(Int((available + gap) / (190 + gap)), 2)
+        return (count, max((available - gap * CGFloat(count - 1)) / CGFloat(count), 40))
+    }
+
+    var body: some View {
+        let sheets = BinderPages.sheets(cards.map { BinderEntry(id: $0.id, game: $0.game, set: $0.setName, number: $0.number) })
+        let byID = Dictionary(cards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let sets = BinderBook.ownSets(sheets)
+        GeometryReader { proxy in
+            let columns = Self.columns(proxy.size.width - 2 * KWStyle.side)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 28) {
+                    ForEach(sets) { set in
+                        VStack(alignment: .leading, spacing: 12) {
+                            if set.id == sets.first?.id {
+                                BinderHead(isOwn: true, onToggle: onPages) { title(set.first) }.frame(minHeight: 52)
+                            } else {
+                                title(set.first)
+                            }
+                            grid(set.ids.compactMap { byID[$0] }, columns: columns)
+                        }
+                    }
+                }
+                .padding(.horizontal, KWStyle.side)
+                .padding(.top, 6)
+                .padding(.bottom, 24)
+            }
+            .kwFade()
+        }
+        .foregroundStyle(KWStyle.fg)
+    }
+
+    private func title(_ sheet: BinderSheet) -> some View {
+        SetTitle(sheet: sheet, cards: cards).accessibilityAddTraits(.isHeader)
+    }
+
+    private func grid(_ shown: [CollectedCard], columns: (count: Int, width: CGFloat)) -> some View {
+        let items = Array(repeating: GridItem(.fixed(columns.width), spacing: Self.gap, alignment: .top), count: columns.count)
+        return LazyVGrid(columns: items, alignment: .leading, spacing: 14) {
+            ForEach(shown) { PocketCard(card: $0, width: columns.width, gap: 7) }
+        }
     }
 }
 

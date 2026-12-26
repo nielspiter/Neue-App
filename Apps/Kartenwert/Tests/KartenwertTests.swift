@@ -377,7 +377,7 @@ final class KartenwertTests: XCTestCase {
         analysis.card.language = "Deutsch"
         XCTAssertEqual(Valuation.languageCaveat(analysis.card), T("live.caveat.language"))
         analysis.condition.grade = "played"
-        XCTAssertFalse(analysis.condition.isLikeNew, "Dann steht beim Preis, dass er für gut erhaltene Karten gilt")
+        XCTAssertFalse(analysis.condition.isLikeNew, "Dann steht in der Erklärung zum Preis, dass die Karte Spuren hat")
     }
 
     func testOtherCardsOnThePhotoNeedAName() throws {

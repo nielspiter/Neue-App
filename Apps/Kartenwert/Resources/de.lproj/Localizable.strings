@@ -308,7 +308,7 @@
 "listing.title" = "Karte verkaufen";
 
 /* live */
-"live.caveat.condition" = "Der Marktpreis gilt für gut erhaltene Karten. Deine hat sichtbare Spuren.";
+"live.caveat.condition" = "Der Marktpreis ist nicht nach Zustand getrennt. Deine Karte hat sichtbare Spuren.";
 "live.caveat.language" = "Die Datenbank trennt nicht nach Sprache. Deine Ausgabe kann mehr oder weniger kosten.";
 "live.loading" = "Marktpreis wird abgerufen …";
 "live.proof" = "Preis bei %@ nachsehen";
@@ -388,7 +388,7 @@
 "price.unknown.yugioh" = "Von dieser Karte gibt es mehrere Ausgaben, die Datenbank nennt aber nur einen gemeinsamen Preis. Den zeigen wir nicht.";
 "price.market" = "Marktpreis %@";
 "price.market.word" = "Marktpreis";
-"price.market.single" = "Gilt für gut erhaltene Karten";
+"price.market.single" = "Ein Preis je Ausgabe, nicht je Zustand";
 
 /* profile */
 "profile.gradingCost" = "Kosten für Grading";
@@ -547,7 +547,7 @@
 "value.trade.title" = "Zum Verkaufen vorgemerkt";
 "value.where.sub" = "Je größer das Bild, desto mehr wert";
 "value.paidLine" = "%1$@ bezahlt, heute %2$@";
-"price.range.condition" = "Der Zustand ist nicht eingerechnet.";
+"price.range.condition" = "Was Karten im selben Zustand bringen, siehst du an echten Verkäufen.";
 "price.each" = "je %@";
 "price.how" = "So entsteht der Preis";
 "price.sum" = "zusammen %@";
@@ -585,11 +585,11 @@
 "paywall.noTrial" = "ohne Gratistage";
 "paywall.remind" = "Auf Wunsch Erinnerung an Tag %d.";
 "paywall.renews" = "Verlängert sich automatisch, jederzeit kündbar.";
-"price.market.wellKept" = "Marktpreis für gut erhaltene Karten";
+"price.noCondition" = "Dafür nennt die Quelle keinen eigenen Preis.";
 "cond.look" = "Ecken und Kanten ansehen";
 "value.paid.more" = "Mehr wert als bezahlt";
 "value.paid.less" = "Weniger wert als bezahlt";
-"history.since" = "%1$@ seit %2$@";
+"history.title" = "Marktpreise seit %@";
 "history.up" = "Im Preis gestiegen";
 "history.down" = "Im Preis gefallen";
 "history.moved" = "Im Preis verändert";
@@ -597,6 +597,10 @@
 "history.pieces" = "für %1$d von %2$d Stück";
 "cond.yours" = "Deine Karte: %@";
 "choose.read" = "Wir lesen %@. Stimmt das?";
-"history.without.one" = "%d Stück ohne Verlauf";
-"history.without.few" = "%d Stück ohne Verlauf";
-"history.without.other" = "%d Stück ohne Verlauf";
+"history.with.one" = "Mit %d Stück ohne Verlauf";
+"history.with.few" = "Mit %d Stück ohne Verlauf";
+"history.with.other" = "Mit %d Stück ohne Verlauf";
+"price.source" = "Marktpreis: %@";
+"binder.mine" = "Nur meine";
+"grade.pick" = "Welche Ecke sieht aus wie deine?";
+"grade.examples" = "Vergleichsbilder: Beispiele, mit KI erzeugt.";

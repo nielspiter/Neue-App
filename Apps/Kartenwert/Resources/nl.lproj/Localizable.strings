@@ -308,7 +308,7 @@
 "listing.title" = "Kaart verkopen";
 
 /* live */
-"live.caveat.condition" = "De marktprijs geldt voor goed bewaarde kaarten. Die van jou heeft zichtbare sporen.";
+"live.caveat.condition" = "De marktprijs maakt geen onderscheid naar staat. Jouw kaart heeft zichtbare sporen.";
 "live.caveat.language" = "De database maakt geen onderscheid per taal. Jouw editie kan meer of minder kosten.";
 "live.loading" = "Marktprijs wordt opgehaald …";
 "live.proof" = "Prijs bekijken op %@";
@@ -388,7 +388,7 @@
 "price.unknown.yugioh" = "Deze kaart heeft meerdere edities, maar de database geeft één gezamenlijke prijs. Die tonen we niet.";
 "price.market" = "Marktprijs %@";
 "price.market.word" = "marktprijs";
-"price.market.single" = "Voor goed bewaarde kaarten";
+"price.market.single" = "Eén prijs per editie, niet per staat";
 
 /* profile */
 "profile.gradingCost" = "Kosten voor graden";
@@ -547,7 +547,7 @@
 "value.trade.title" = "Te koop gemarkeerd";
 "value.where.sub" = "Hoe groter de foto, hoe meer waard";
 "value.paidLine" = "%1$@ betaald, nu %2$@";
-"price.range.condition" = "De staat is niet meegerekend.";
+"price.range.condition" = "Echte verkopen laten zien wat kaarten in dezelfde staat opbrengen.";
 "price.each" = "%@ per stuk";
 "price.how" = "Zo ontstaat de prijs";
 "price.sum" = "samen %@";
@@ -585,11 +585,11 @@
 "paywall.noTrial" = "zonder gratis dagen";
 "paywall.remind" = "Als je wilt een herinnering op dag %d.";
 "paywall.renews" = "Wordt automatisch verlengd, altijd opzegbaar.";
-"price.market.wellKept" = "Marktprijs voor goed bewaarde kaarten";
+"price.noCondition" = "De bron geeft daarvoor geen aparte prijs.";
 "cond.look" = "Hoeken en randen bekijken";
 "value.paid.more" = "Meer waard dan betaald";
 "value.paid.less" = "Minder waard dan betaald";
-"history.since" = "%1$@ sinds %2$@";
+"history.title" = "Marktprijzen sinds %@";
 "history.up" = "In prijs gestegen";
 "history.down" = "In prijs gedaald";
 "history.moved" = "In prijs veranderd";
@@ -597,6 +597,10 @@
 "history.pieces" = "voor %1$d van %2$d stuks";
 "cond.yours" = "Jouw kaart: %@";
 "choose.read" = "We lezen %@. Klopt dat?";
-"history.without.one" = "%d stuk zonder verloop";
-"history.without.few" = "%d stuks zonder verloop";
-"history.without.other" = "%d stuks zonder verloop";
+"history.with.one" = "Met %d stuk zonder verloop";
+"history.with.few" = "Met %d stuks zonder verloop";
+"history.with.other" = "Met %d stuks zonder verloop";
+"price.source" = "Marktprijs: %@";
+"binder.mine" = "Alleen de mijne";
+"grade.pick" = "Welke hoek lijkt op die van jou?";
+"grade.examples" = "Vergelijkingsfoto’s: voorbeelden, gemaakt met AI.";

@@ -308,7 +308,7 @@
 "listing.title" = "Vendre la carte";
 
 /* live */
-"live.caveat.condition" = "Le prix du marché vaut pour des cartes bien conservées. La tienne montre des traces.";
+"live.caveat.condition" = "Le prix du marché ne distingue pas les états. Ta carte montre des traces visibles.";
 "live.caveat.language" = "La base de données ne distingue pas les langues. Ton édition peut coûter plus ou moins.";
 "live.loading" = "Recherche du prix du marché …";
 "live.proof" = "Vérifier le prix sur %@";
@@ -388,7 +388,7 @@
 "price.unknown.yugioh" = "Cette carte existe en plusieurs éditions, mais la base ne donne qu’un prix commun. Nous ne l’affichons pas.";
 "price.market" = "Prix du marché %@";
 "price.market.word" = "prix du marché";
-"price.market.single" = "Pour des cartes bien conservées";
+"price.market.single" = "Un prix par édition, pas par état";
 
 /* profile */
 "profile.gradingCost" = "Coût de la gradation";
@@ -547,7 +547,7 @@
 "value.trade.title" = "À vendre";
 "value.where.sub" = "Plus l’image est grande, plus la valeur est élevée";
 "value.paidLine" = "%1$@ payés, %2$@ aujourd’hui";
-"price.range.condition" = "L’état n’est pas pris en compte.";
+"price.range.condition" = "Les ventes réelles montrent ce que valent des cartes dans le même état.";
 "price.each" = "%@ l’une";
 "price.how" = "D’où vient le prix";
 "price.sum" = "%@ au total";
@@ -585,11 +585,11 @@
 "paywall.noTrial" = "sans jours gratuits";
 "paywall.remind" = "Rappel au jour %d si tu veux.";
 "paywall.renews" = "Renouvellement automatique, résiliable à tout moment.";
-"price.market.wellKept" = "Prix du marché pour des cartes bien conservées";
+"price.noCondition" = "La source ne donne pas de prix propre à cet état.";
 "cond.look" = "Voir les coins et les bords";
 "value.paid.more" = "Valent plus que le prix payé";
 "value.paid.less" = "Valent moins que le prix payé";
-"history.since" = "%1$@ depuis %2$@";
+"history.title" = "Prix du marché depuis %@";
 "history.up" = "En hausse";
 "history.down" = "En baisse";
 "history.moved" = "Prix en mouvement";
@@ -597,6 +597,10 @@
 "history.pieces" = "pour %1$d pièces sur %2$d";
 "cond.yours" = "État de ta carte : %@";
 "choose.read" = "Nous lisons %@. C’est bien ça ?";
-"history.without.one" = "%d pièce sans historique";
-"history.without.few" = "%d pièces sans historique";
-"history.without.other" = "%d pièces sans historique";
+"history.with.one" = "Avec %d pièce sans historique";
+"history.with.few" = "Avec %d pièces sans historique";
+"history.with.other" = "Avec %d pièces sans historique";
+"price.source" = "Prix du marché : %@";
+"binder.mine" = "Mes cartes";
+"grade.pick" = "Quel coin ressemble au tien ?";
+"grade.examples" = "Images de comparaison : exemples créés par IA.";

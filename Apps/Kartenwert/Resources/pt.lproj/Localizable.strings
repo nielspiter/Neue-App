@@ -308,7 +308,7 @@
 "listing.title" = "Vender a carta";
 
 /* live */
-"live.caveat.condition" = "O preço de mercado é para cartas bem conservadas. A tua tem marcas visíveis.";
+"live.caveat.condition" = "O preço de mercado não distingue o estado. A tua carta tem marcas visíveis.";
 "live.caveat.language" = "A base de dados não separa por idioma. A tua edição pode custar mais ou menos.";
 "live.loading" = "A obter o preço de mercado …";
 "live.proof" = "Ver o preço em %@";
@@ -388,7 +388,7 @@
 "price.unknown.yugioh" = "Esta carta tem várias edições, mas a base de dados só dá um preço comum. Não o mostramos.";
 "price.market" = "Preço de mercado %@";
 "price.market.word" = "preço de mercado";
-"price.market.single" = "Para cartas bem conservadas";
+"price.market.single" = "Um preço por edição, não por estado";
 
 /* profile */
 "profile.gradingCost" = "Custo do grading";
@@ -547,7 +547,7 @@
 "value.trade.title" = "Para vender";
 "value.where.sub" = "Quanto maior a imagem, mais vale";
 "value.paidLine" = "%1$@ pagos, hoje %2$@";
-"price.range.condition" = "O estado não está incluído.";
+"price.range.condition" = "As vendas reais mostram quanto valem cartas no mesmo estado.";
 "price.each" = "%@ cada";
 "price.how" = "Como se forma o preço";
 "price.sum" = "%@ no total";
@@ -585,11 +585,11 @@
 "paywall.noTrial" = "sem dias grátis";
 "paywall.remind" = "Se quiseres, lembrete no dia %d.";
 "paywall.renews" = "Renova-se automaticamente, cancela quando quiseres.";
-"price.market.wellKept" = "Preço de mercado para cartas bem conservadas";
+"price.noCondition" = "A fonte não dá um preço próprio para esse estado.";
 "cond.look" = "Ver cantos e bordas";
 "value.paid.more" = "Valem mais do que pagaste";
 "value.paid.less" = "Valem menos do que pagaste";
-"history.since" = "%1$@ desde %2$@";
+"history.title" = "Preços de mercado desde %@";
 "history.up" = "Subiram de preço";
 "history.down" = "Desceram de preço";
 "history.moved" = "Mudaram de preço";
@@ -597,6 +597,10 @@
 "history.pieces" = "para %1$d de %2$d peças";
 "cond.yours" = "Estado da tua carta: %@";
 "choose.read" = "Lemos %@. Está certo?";
-"history.without.one" = "%d peça sem histórico";
-"history.without.few" = "%d peças sem histórico";
-"history.without.other" = "%d peças sem histórico";
+"history.with.one" = "Com %d peça sem histórico";
+"history.with.few" = "Com %d peças sem histórico";
+"history.with.other" = "Com %d peças sem histórico";
+"price.source" = "Preço de mercado: %@";
+"binder.mine" = "Só as minhas";
+"grade.pick" = "Que canto se parece com o teu?";
+"grade.examples" = "Imagens de comparação: exemplos criados com IA.";

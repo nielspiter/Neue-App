@@ -21,7 +21,8 @@ Verkaufen oder Grading lohnt.
 1. **Marktpreis:** genau die Zahl der Datenbank, mit Quelle, Datum und Link. Nur für Magic (Scryfall), Pokémon (TCGdex) und
    Yu-Gi-Oh! (YGOPRODeck), nur in Euro und nur, wenn Name, Nummer, Set und Ausführung zusammenpassen. Im Zweifel kein Preis.
    Nennt die Datenbank mehrere Durchschnitte (TCGdex: gestern, 7 und 30 Tage), steht dort die Spanne daraus und der Marktpreis darin.
-   Die Skala heißt darum „Letzte 30 Tage“. Nennt sie nur einen Wert, steht nur dieser da; die App rechnet nie selbst eine Spanne.
+   Zu welchem Zustand der Preis gehört, sagt keine der drei Datenbanken; die App behauptet darum nichts und verweist auf verkaufte Karten.
+   Die Skala heißt „Letzte 30 Tage“. Nennt sie nur einen Wert, steht nur dieser da; die App rechnet nie selbst eine Spanne.
 2. **Eigener Preis:** vom Nutzer eingetragen, mit Datum. Er geht vor.
 3. Sonst **„Preis unbekannt“**. Ist die Ausgabe nicht bestätigt: „offen“.
 
@@ -32,9 +33,9 @@ Stücke einen Preis haben. Fremde Währungen werden nicht umgerechnet und nicht 
 ## Eigener Nutzen
 - **Ausgabe klären:** Bei unsicherer Erkennung eine Frage nach einem sichtbaren Merkmal (Ja, Nein, Weiß nicht) oder eine Liste mit den
   aufgedruckten Nummern. Alles lässt sich von Hand ändern.
-- **Karte unter der Lupe:** Ecken und Kanten des eigenen Fotos stark vergrößert, dazu der Befund in einem Satz und der änderbare Zustand; die Zentrierung misst der Nutzer mit vier Linien selbst
+- **Karte unter der Lupe:** Ecken und Kanten des eigenen Fotos stark vergrößert, dazu der Befund in einem Satz und der Zustand, änderbar im Vergleich der eigenen Ecke mit vier Beispielbildern; die Zentrierung misst der Nutzer mit vier Linien selbst
   (z. B. 56:44). Gemessen wird nur auf dem iPhone.
-- **Ordner:** je Set nach Nummern, neun Taschen je Seite, Lücken sichtbar; dazu Liste mit Suche und ein Münztablett.
+- **Ordner:** je Set nach Nummern, neun Taschen je Seite, Lücken sichtbar, oder „Nur meine“ groß und ohne Lücken; dazu Liste mit Suche und ein Münztablett.
 - **Wert:** wie sich die Marktpreise derselben Karten seit Beginn des Verlaufs entwickelt haben und welcher Betrag nicht darin steckt;
   darunter je eine Zeile zu Zuwachs seit dem Kauf (nur Stücke mit Preis und Kaufpreis), Verkaufsliste und Abzeichen.
 - **Lohnt sich Grading?** Gerechnet aus dem Preis der Karte, dem selbst gefundenen Preis mit Note und den eigenen Kosten.

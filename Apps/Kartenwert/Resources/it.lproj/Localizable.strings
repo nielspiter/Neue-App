@@ -308,7 +308,7 @@
 "listing.title" = "Vendi la carta";
 
 /* live */
-"live.caveat.condition" = "Il prezzo di mercato vale per carte ben conservate. La tua ha segni visibili.";
+"live.caveat.condition" = "Il prezzo di mercato non distingue lo stato. La tua carta ha segni visibili.";
 "live.caveat.language" = "Il database non distingue le lingue. La tua edizione può costare di più o di meno.";
 "live.loading" = "Recupero del prezzo di mercato …";
 "live.proof" = "Verifica il prezzo su %@";
@@ -388,7 +388,7 @@
 "price.unknown.yugioh" = "Questa carta ha più edizioni, ma il database dà un solo prezzo comune. Non lo mostriamo.";
 "price.market" = "Prezzo di mercato %@";
 "price.market.word" = "prezzo di mercato";
-"price.market.single" = "Per carte ben conservate";
+"price.market.single" = "Un prezzo per edizione, non per stato";
 
 /* profile */
 "profile.gradingCost" = "Costo della gradazione";
@@ -547,7 +547,7 @@
 "value.trade.title" = "In vendita";
 "value.where.sub" = "Più grande è l’immagine, più vale";
 "value.paidLine" = "%1$@ pagati, oggi %2$@";
-"price.range.condition" = "Lo stato non è incluso.";
+"price.range.condition" = "Le vendite reali mostrano quanto si paga per carte nello stesso stato.";
 "price.each" = "%@ l’una";
 "price.how" = "Come nasce il prezzo";
 "price.sum" = "%@ in totale";
@@ -585,11 +585,11 @@
 "paywall.noTrial" = "senza giorni gratis";
 "paywall.remind" = "Se vuoi, promemoria il giorno %d.";
 "paywall.renews" = "Si rinnova in automatico, disdici quando vuoi.";
-"price.market.wellKept" = "Prezzo di mercato per carte ben conservate";
+"price.noCondition" = "Per questo stato la fonte non dà un prezzo a parte.";
 "cond.look" = "Guarda angoli e bordi";
 "value.paid.more" = "Valgono più di quanto pagato";
 "value.paid.less" = "Valgono meno di quanto pagato";
-"history.since" = "%1$@ da %2$@";
+"history.title" = "Prezzi di mercato da %@";
 "history.up" = "Prezzo in aumento";
 "history.down" = "Prezzo in calo";
 "history.moved" = "Prezzo cambiato";
@@ -597,6 +597,10 @@
 "history.pieces" = "per %1$d pezzi su %2$d";
 "cond.yours" = "Condizione della tua carta: %@";
 "choose.read" = "Leggiamo %@. È giusto?";
-"history.without.one" = "%d pezzo senza storico";
-"history.without.few" = "%d pezzi senza storico";
-"history.without.other" = "%d pezzi senza storico";
+"history.with.one" = "Con %d pezzo senza storico";
+"history.with.few" = "Con %d pezzi senza storico";
+"history.with.other" = "Con %d pezzi senza storico";
+"price.source" = "Prezzo di mercato: %@";
+"binder.mine" = "Solo le mie";
+"grade.pick" = "Quale angolo somiglia al tuo?";
+"grade.examples" = "Immagini di confronto: esempi creati con l’IA.";

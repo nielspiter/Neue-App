@@ -190,7 +190,7 @@ struct CardResultView: View {
                          showsFront: showsFront, onPicture: { inspected = .surface })
         }
         PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis), condition: analysis.condition,
+                   unknownText: UnknownPrice.text(analysis), condition: analysis.condition, soldURL: Valuation.soldItemsURL(analysis),
                    onCondition: { inspected = InspectionPart.weakest(analysis.condition) })
             // Sehr große Schrift: Die Zahl hält Abstand vom Schatten der Karte.
             .padding(.top, typeSize.isAccessibilitySize ? 24 : basis.isProven ? 0 : 12)
@@ -221,7 +221,8 @@ struct CardResultView: View {
             }
             KWHairline()
             PriceNotes(basis: basis, currency: currency, quantity: quantity, languageCaveat: Valuation.languageCaveat(analysis.card))
-            if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url).padding(.vertical, -10) }
+            // Mit Marktpreis steht der Weg zu den Verkäufen schon beim Preis.
+            if !basis.isProven, let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url).padding(.vertical, -10) }
             Stepper(value: $quantity, in: 1...99) {
                 Text(T("result.quantity", quantity)).font(KWStyle.body(17)).monospacedDigit()
             }

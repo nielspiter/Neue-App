@@ -200,8 +200,7 @@ struct EditionPage: View {
                     }
                     .padding(.vertical, 2)
                 } else {
-                    EditionCards(options: shown, photo: photo, numberSpot: numberSpot,
-                                 recognized: options.first?.imprint ?? "", selected: $selected)
+                    EditionCards(options: shown, photo: photo, numberSpot: numberSpot, selected: $selected)
                         .padding(.vertical, 6)
                 }
             }
@@ -357,15 +356,13 @@ struct NumberCloseUp: View {
     }
 }
 
-/// Die möglichen Ausgaben als Karten nebeneinander, darunter groß das Merkmal, das sie unterscheidet. Es gibt nur das eigene Foto: Die
-/// erkannte Ausgabe zeigt es ganz, mit ihrer echten Nummer; auf den anderen liegt dort ein leerer Streifen, statt die falsche zu zeigen.
+/// Die möglichen Ausgaben als ganze Karten nebeneinander. Es gibt nur das eigene Foto: Darum trägt jede ein weißes Schild mit ihrem
+/// Merkmal genau dort, wo auf dem Foto die Nummer steht. So zeigt keine Karte eine falsche Nummer, und keine hat ein Loch.
 struct EditionCards: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let options: [EditionOption]
     let photo: UIImage?
     var numberSpot: CGRect?
-    /// Gelesene Nummer.
-    var recognized = ""
     @Binding var selected: Int?
 
     var body: some View {
@@ -375,7 +372,7 @@ struct EditionCards: View {
             ForEach(Array(stride(from: 0, to: options.count, by: perRow)), id: \.self) { start in
                 HStack(alignment: .top, spacing: 14) {
                     ForEach(start..<min(start + perRow, options.count), id: \.self) { index in
-                        card(options[index], mark: marks[index], width: options.count > 2 ? 92 : 146)
+                        card(options[index], mark: marks[index], width: options.count > 2 ? 92 : 156)
                     }
                 }
             }
@@ -404,12 +401,11 @@ struct EditionCards: View {
             selected = option.id
         } label: {
             VStack(spacing: 0) {
-                picture(option, width: width)
+                picture(option, mark: shownMark, width: width)
                     .padding(7)
                     .kwPicked(isOn, radius: width * 0.05 + 7)
                     .padding(-7)
-                    .padding(.bottom, 16)
-                markText(shownMark, isOn: isOn)
+                    .padding(.bottom, 18)
                 Text(words)
                     .font(KWStyle.body(15, weight: isOn ? .medium : .regular, relativeTo: .subheadline))
                     .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
@@ -425,47 +421,57 @@ struct EditionCards: View {
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
-    /// Nummern groß, damit man sie mit einem Blick vergleicht; Wörter („Reverse Holo“) in Textgröße.
-    private func markText(_ mark: String, isOn: Bool) -> some View {
-        let isNumber = mark.contains { $0.isNumber } && mark.count <= 9
-        return Text(mark.isEmpty ? " " : mark)
-            .font(isNumber ? Font.system(size: 38, weight: isOn ? .regular : .light).monospacedDigit() : KWStyle.body(17, weight: .semibold))
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
-    }
-
     /// Set und Ausführung; der Name nur, wenn die Ausgaben verschieden heißen. Was schon auf der Karte steht, folgt nicht noch einmal.
     static func caption(_ option: EditionOption, mark: String, showsTitle: Bool) -> String {
         [showsTitle ? option.title : "", option.detail, option.hint].filter { !$0.isEmpty && $0 != mark }.joined(separator: ", ")
     }
 
-    @ViewBuilder
-    private func picture(_ option: EditionOption, width: CGFloat) -> some View {
+    private func picture(_ option: EditionOption, mark: String, width: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: width * 0.05, style: .continuous)
         let isShiny = CardFinish.of(option.hint) != .normal
-        let height = width / cardAspect
-        CardFace(image: photo, name: option.title, width: width)
-            .overlay(alignment: .top) {
-                if let blank = blankPart(option) {
-                    KWStyle.off.frame(width: width, height: height * (blank.upperBound - blank.lowerBound)).offset(y: blank.lowerBound * height)
-                }
-            }
+        let size = CGSize(width: width, height: width / cardAspect)
+        let place = Self.badge(over: onCard, mark: mark, card: size)
+        return CardFace(image: photo, name: option.title, width: width)
             .overlay { if isShiny, !reduceMotion { HoloShine() } }
             .clipShape(shape)
+            .overlay(alignment: .topLeading) {
+                if !mark.isEmpty { badge(mark, size: place.size).offset(x: place.minX, y: place.minY) }
+            }
             .background { shape.fill(KWStyle.bg).kwShade(0.5) }
     }
 
-    /// Welcher Teil des Fotos leer bleibt, von oben (0) bis unten (1): nur bei anderen Ausgaben, deren Nummer nicht die gelesene ist.
-    private func blankPart(_ option: EditionOption) -> ClosedRange<CGFloat>? {
-        // Die erste Ausgabe (0) ist die erkannte; nur sie steht so auf dem Foto.
-        guard option.id != 0, option.imprint != recognized, let photo, let numberSpot, Self.isCardShaped(photo.size) else { return nil }
-        return Self.strip(over: numberSpot)
+    /// Weißes Schild wie „2×“ auf dem Start. Es liegt auf einem Foto und bleibt darum auch im dunklen Aussehen weiß.
+    private func badge(_ mark: String, size: CGSize) -> some View {
+        Text(mark)
+            .font(.system(size: size.height * 0.76, weight: .semibold)).monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+            .foregroundStyle(Color(uiColor: KWStyle.uiColor(0x111317)))
+            .padding(.horizontal, 5)
+            .frame(width: size.width, height: size.height)
+            .background(.white, in: RoundedRectangle(cornerRadius: size.height * 0.28, style: .continuous))
+            .shadow(color: .black.opacity(0.28), radius: 2.5, y: 1)
+            .accessibilityHidden(true)
     }
 
-    /// Streifen über der Nummer; liegt sie nah am oberen oder unteren Rand, reicht er bis dorthin.
-    static func strip(over spot: CGRect) -> ClosedRange<CGFloat> {
-        let top = min(max(spot.minY - 0.012, 0), 1), bottom = max(min(max(spot.maxY + 0.012, 0), 1), top)
-        return (top < 0.12 ? 0 : top)...(bottom > 0.88 ? 1 : bottom)
+    /// Wo die Nummer auf dem Kartenbild liegt; `nil`, wenn das Foto nicht genau die Karte zeigt.
+    private var onCard: CGRect? {
+        guard let photo, let numberSpot, Self.isCardShaped(photo.size) else { return nil }
+        return numberSpot
+    }
+
+    /// Lage des Schilds auf der Karte: Es verdeckt die gedruckte Nummer ganz und bleibt innerhalb der Karte. Ohne bekannte Stelle unten links.
+    static func badge(over spot: CGRect?, mark: String, card: CGSize) -> CGRect {
+        let inset = card.width * 0.025
+        let wanted: CGFloat = mark.count <= 3 ? 0.29 : mark.count <= 7 ? 0.52 : 0.95
+        let spot = spot ?? CGRect(x: 0, y: 1, width: 0, height: 0)
+        let width = min(max(card.width * wanted, spot.width * card.width + 8), card.width - 2 * inset)
+        let height = max(card.width * 0.175, spot.height * card.height + 6)
+        // Nur wenn die Nummer selbst am Rand steht, rückt das Schild bis dorthin.
+        let left = min(inset, max(spot.minX * card.width - 2, 0)), bottom = max(card.height - inset, min(spot.maxY * card.height + 2, card.height))
+        let x = min(max(spot.midX * card.width - width / 2, left), max(card.width - inset, min(spot.maxX * card.width + 2, card.width)) - width)
+        let y = min(max(spot.midY * card.height - height / 2, 0), bottom - height)
+        return CGRect(x: x, y: y, width: width, height: height)
     }
 
     /// Nur auf einem Foto, das genau die Karte zeigt, liegt die Nummer im Kartenbild an derselben Stelle.

@@ -308,7 +308,7 @@
 "listing.title" = "Sprzedaj kartę";
 
 /* live */
-"live.caveat.condition" = "Cena rynkowa dotyczy kart dobrze zachowanych. Twoja ma widoczne ślady.";
+"live.caveat.condition" = "Cena rynkowa nie rozróżnia stanu. Twoja karta ma widoczne ślady.";
 "live.caveat.language" = "Baza nie rozróżnia języków. Twoje wydanie może kosztować więcej lub mniej.";
 "live.loading" = "Pobieranie ceny rynkowej …";
 "live.proof" = "Sprawdź cenę w %@";
@@ -388,7 +388,7 @@
 "price.unknown.yugioh" = "Ta karta ma kilka wydań, a baza podaje tylko jedną wspólną cenę. Nie pokazujemy jej.";
 "price.market" = "Cena rynkowa %@";
 "price.market.word" = "cena rynkowa";
-"price.market.single" = "Dla dobrze zachowanych kart";
+"price.market.single" = "Jedna cena na wydanie, nie na stan";
 
 /* profile */
 "profile.gradingCost" = "Koszt gradingu";
@@ -547,7 +547,7 @@
 "value.trade.title" = "Na sprzedaż";
 "value.where.sub" = "Im większe zdjęcie, tym większa wartość";
 "value.paidLine" = "Zapłacono %1$@, dziś %2$@";
-"price.range.condition" = "Stan nie jest uwzględniony.";
+"price.range.condition" = "Prawdziwe sprzedaże pokazują, ile kosztują karty w tym samym stanie.";
 "price.each" = "%@ za szt.";
 "price.how" = "Skąd bierze się cena";
 "price.sum" = "razem %@";
@@ -585,11 +585,11 @@
 "paywall.noTrial" = "bez darmowych dni";
 "paywall.remind" = "Na życzenie przypomnienie w dniu %d.";
 "paywall.renews" = "Odnawia się automatycznie, możesz anulować w każdej chwili.";
-"price.market.wellKept" = "Cena rynkowa dobrze zachowanych kart";
+"price.noCondition" = "Źródło nie podaje osobnej ceny dla tego stanu.";
 "cond.look" = "Zobacz rogi i krawędzie";
 "value.paid.more" = "Warte więcej niż zapłacono";
 "value.paid.less" = "Warte mniej niż zapłacono";
-"history.since" = "%1$@ od: %2$@";
+"history.title" = "Ceny rynkowe od: %@";
 "history.up" = "Cena wzrosła";
 "history.down" = "Cena spadła";
 "history.moved" = "Cena się zmieniła";
@@ -597,6 +597,10 @@
 "history.pieces" = "sztuki: %1$d z %2$d";
 "cond.yours" = "Stan twojej karty: %@";
 "choose.read" = "Odczytujemy %@. Zgadza się?";
-"history.without.one" = "%d sztuka bez historii";
-"history.without.few" = "%d sztuki bez historii";
-"history.without.other" = "%d sztuk bez historii";
+"history.with.one" = "Razem z %d sztuką bez historii";
+"history.with.few" = "Razem z %d sztukami bez historii";
+"history.with.other" = "Razem z %d sztukami bez historii";
+"price.source" = "Cena rynkowa: %@";
+"binder.mine" = "Tylko moje";
+"grade.pick" = "Który róg wygląda jak twój?";
+"grade.examples" = "Zdjęcia porównawcze: przykłady stworzone przez AI.";

@@ -245,7 +245,7 @@ final class InspectionTests: XCTestCase {
         XCTAssertTrue(large.contains(T("cond.byPhoto")) && large.contains(InspectionPart.sentence(condition)), large)
         for code in AppLang.codes {
             let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
-            let meaning = bundle.localizedString(forKey: "price.market.wellKept", value: "", table: nil)
+            let meaning = bundle.localizedString(forKey: "price.noCondition", value: "", table: nil)
             XCTAssertEqual(meaning.first?.isUppercase, true, "\(code): Die Zeile beginnt groß")
             for key in ["cond.byPhoto.scores", "cond.byYou.scores"] {
                 XCTAssertTrue(bundle.localizedString(forKey: key, value: "", table: nil).contains("10"), "\(code) \(key)")
@@ -440,13 +440,22 @@ final class InspectionTests: XCTestCase {
         }
     }
 
-    /// Der leere Streifen verdeckt die gelesene Nummer ganz und lässt den größten Teil der Karte stehen.
-    func testBlankStripCoversTheNumber() {
-        for spot in [ScreenshotSupport.openNumberSpot, CGRect(x: 0.75, y: 0.9, width: 0.2, height: 0.03),
-                     CGRect(x: 0.4, y: 0.02, width: 0.05, height: 0.03), CGRect(x: 0.4, y: 0.6, width: 0.05, height: 0.03)] {
-            let strip = EditionCards.strip(over: spot)
-            XCTAssertTrue(strip.lowerBound <= spot.minY && strip.upperBound >= spot.maxY)
-            XCTAssertLessThan(strip.upperBound - strip.lowerBound, 0.2)
+    /// Das Schild mit der Nummer verdeckt die gedruckte ganz, liegt auf der Karte und lässt den größten Teil des Bildes frei.
+    func testBadgeCoversThePrintedNumber() {
+        for width in [CGFloat(92), 156] {
+            let card = CGSize(width: width, height: width / cardAspect)
+            for spot in [ScreenshotSupport.openNumberSpot, CGRect(x: 0.75, y: 0.9, width: 0.2, height: 0.03), CGRect(x: 0.4, y: 0.02, width: 0.05, height: 0.03),
+                         CGRect(x: 0.4, y: 0.6, width: 0.05, height: 0.03), CGRect(x: 0.01, y: 0.95, width: 0.1, height: 0.04)] {
+                for mark in ["72", "110/180", "Reverse Holo"] {
+                    let place = EditionCards.badge(over: spot, mark: mark, card: card).insetBy(dx: -0.01, dy: -0.01)
+                    let printed = CGRect(x: spot.minX * card.width, y: spot.minY * card.height, width: spot.width * card.width, height: spot.height * card.height)
+                    XCTAssertTrue(place.contains(printed), "\(mark) \(spot)")
+                    XCTAssertTrue(CGRect(origin: .zero, size: card).insetBy(dx: -0.02, dy: -0.02).contains(place), "\(mark) \(spot)")
+                    XCTAssertLessThan(place.height, card.height * 0.2)
+                }
+            }
+            let unknown = EditionCards.badge(over: nil, mark: "72", card: card)
+            XCTAssertTrue(unknown.minX < card.width * 0.1 && unknown.maxY > card.height * 0.9, "Ohne bekannte Stelle unten links")
         }
     }
 
@@ -457,6 +466,36 @@ final class InspectionTests: XCTestCase {
             XCTAssertEqual(steps.first ?? 1, 0.1, accuracy: 0.001)
             for index in 1...current { XCTAssertGreaterThan(steps[index], steps[index - 1]) }
             XCTAssertTrue(steps[current...].allSatisfy { $0 == 1 })
+        }
+    }
+
+    /// Jede Stufe steht genau einmal bei einem Beispielbild, in ihrer Reihenfolge, und jedes Bild ist da.
+    func testEveryGradeHasAnExampleCorner() {
+        XCTAssertEqual(GradePage.groups.flatMap(\.grades), CardCondition.grades)
+        for group in GradePage.groups { XCTAssertNotNil(ScreenshotSupport.photo(group.photo), group.photo) }
+        for grade in CardCondition.grades {
+            let help = GradePage.help(grade)
+            XCTAssertFalse(help.isEmpty || help.contains(":"), help)
+            XCTAssertEqual(help.first?.isUppercase, true, help)
+        }
+    }
+
+    /// Die Linie bleibt groß, bis auch kleine Karten nicht mehr passen.
+    func testLineStaysTheMainThing() {
+        XCTAssertGreaterThan(ValueHistoryChart.lineHeight(cardWidth: 78), 180)
+        XCTAssertLessThan(ValueHistoryChart.lineHeight(cardWidth: 72), 150)
+    }
+
+    /// Zum Preis steht nirgends, für welchen Zustand er gilt: Keine der Datenbanken sagt das. In keiner Sprache steht noch „gut erhalten“.
+    func testPriceNeverClaimsACondition() throws {
+        let old = ["gut erhalten", "well-kept", "bien conservad", "bien conservé", "ben conservat", "goed bewaard", "dobrze zachowan", "bem conservad"]
+        for code in AppLang.codes {
+            let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
+            for key in ["price.noCondition", "price.market.single", "live.caveat.condition", "price.range.condition"] {
+                let text = bundle.localizedString(forKey: key, value: "", table: nil)
+                XCTAssertFalse(text.isEmpty, "\(code) \(key)")
+                XCTAssertFalse(old.contains { text.lowercased().contains($0) }, "\(code) \(key): \(text)")
+            }
         }
     }
 

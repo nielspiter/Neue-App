@@ -292,11 +292,15 @@ struct InspectionPage<Tools: View>: View {
         }
         .onAppear {
             if ScreenshotSupport.showsMeasure { showMeasure = true }
+            if ScreenshotSupport.showsGrades { showEdit = true }
         }
         .fullScreenCover(isPresented: $showMeasure) {
             if let image { CenteringSheet(image: image, guides: guides ?? .start, onSave: onMeasure) }
         }
-        .sheet(isPresented: $showEdit) { CardEditSheet(analysis: analysis) { onEdit($0) } }
+        .sheet(isPresented: $showEdit) {
+            // Hier geht es nur um den Zustand; die übrigen Angaben ändert das Menü der Karte.
+            GradeSheet(grade: condition.safeGrade, corner: ownCorner) { onEdit(analysis.with(facts: analysis.card, grade: $0)) }
+        }
     }
 
     /// Zustand insgesamt, wer ihn bestimmt hat, und der Weg, ihn zu ändern.
@@ -315,7 +319,7 @@ struct InspectionPage<Tools: View>: View {
             Button(T("fix.short")) { showEdit = true }
                 .buttonStyle(.kwPill)
                 .fixedSize()
-                .accessibilityLabel(T("fix.title"))
+                .accessibilityLabel(T("fix.short") + ", " + line)
         }
     }
 
@@ -325,11 +329,20 @@ struct InspectionPage<Tools: View>: View {
         }
     }
 
+    private var cornerImages: [UIImage] { corners.count == 4 ? corners : image?.cgImage.map { CardCutout.corners($0) } ?? [] }
+
+    /// Die auffälligste Ecke des eigenen Fotos zum Vergleichen mit den Beispielen.
+    private var ownCorner: GradePage.Corner? {
+        guard isCut else { return nil }
+        let images = cornerImages, index = CornerPick.first(images)
+        return images.indices.contains(index) ? GradePage.Corner(image: images[index], index: index) : nil
+    }
+
     @ViewBuilder
     private var picture: some View {
         switch part {
         case .corners where isCut && image != nil:
-            CornerLoupe(images: corners.count == 4 ? corners : image?.cgImage.map { CardCutout.corners($0) } ?? [])
+            CornerLoupe(images: cornerImages)
         case .edges where isCut && image != nil:
             if let image { EdgeStrips(image: image) }
         case .centering:
@@ -388,7 +401,6 @@ struct CornerLoupe: View {
     @State private var isZoomed = false
 
     private static let keys = ["inspect.corner.tl", "inspect.corner.tr", "inspect.corner.bl", "inspect.corner.br"]
-    private static let places: [Alignment] = [.topLeading, .topTrailing, .bottomLeading, .bottomTrailing]
 
     var body: some View {
         if images.count == 4 {
@@ -456,18 +468,27 @@ struct CornerLoupe: View {
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
-    /// Füllt die Fläche und bleibt an der Kartenecke angelegt.
-    private func crop(_ index: Int, zoom: CGFloat) -> some View {
+    private func crop(_ index: Int, zoom: CGFloat) -> some View { CornerCrop(image: images[index], corner: index, zoom: zoom) }
+}
+
+/// Foto einer Kartenecke: füllt die Fläche und bleibt an der Ecke angelegt (0 oben links, 1 oben rechts, 2 unten links, 3 unten rechts).
+struct CornerCrop: View {
+    let image: UIImage
+    let corner: Int
+    var zoom: CGFloat = 1
+
+    private static let places: [Alignment] = [.topLeading, .topTrailing, .bottomLeading, .bottomTrailing]
+
+    var body: some View {
         Color.clear.overlay {
             GeometryReader { proxy in
-                let image = images[index]
                 let ratio = image.size.width / max(image.size.height, 1)
                 let width = max(proxy.size.width, proxy.size.height * ratio) * zoom
                 Image(uiImage: image)
                     .resizable()
                     .interpolation(.high)
                     .frame(width: width, height: width / max(ratio, 0.01))
-                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: Self.places[index])
+                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: Self.places[min(max(corner, 0), 3)])
             }
         }
     }

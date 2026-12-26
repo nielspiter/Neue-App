@@ -17,6 +17,8 @@ enum ScreenshotSupport {
     /// Offene Nahansicht (`-shotInspect corners`) oder offene Messung (`-shotMeasure YES`).
     static var inspectionPart: InspectionPart? { UserDefaults.standard.string(forKey: "shotInspect").flatMap { InspectionPart(rawValue: $0) } }
     static var showsMeasure: Bool { isOn("shotMeasure") }
+    /// Nahansicht mit offener Wahl des Zustands (`-shotGrades YES`).
+    static var showsGrades: Bool { isOn("shotGrades") }
     static var isShotScan: Bool { isOn("shotScan") }
 
     private static func isOn(_ key: String) -> Bool { UserDefaults.standard.bool(forKey: key) }

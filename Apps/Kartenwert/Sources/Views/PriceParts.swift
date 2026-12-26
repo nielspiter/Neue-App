@@ -15,8 +15,10 @@ struct PriceBlock: View {
     var unknownText = T("price.unknown.detail")
     /// Schriftgröße des Betrags.
     var size: CGFloat = 84
-    /// Zustand der eigenen Karte: steht im Ergebnis gleich unter dem Zustand, für den der Marktpreis gilt.
+    /// Zustand der eigenen Karte: steht gleich unter dem Betrag, zusammen damit, dass die Quelle dafür keinen eigenen Preis nennt.
     var condition: CardCondition?
+    /// Verkaufte Karten zum Vergleichen; steht unter dem Satz zum Zustand.
+    var soldURL: URL?
     /// Der Weg zur Nahansicht, wenn `condition` gesetzt ist.
     var onCondition: () -> Void = {}
     @State private var showsSource = false
@@ -35,7 +37,8 @@ struct PriceBlock: View {
                     if let condition {
                         // In sehr großer Schrift eigene Blöcke: Skala und Text kleben sonst aneinander.
                         meaning(condition).padding(.top, typeSize.isAccessibilitySize ? 16 : 6)
-                        source(quote).padding(.top, typeSize.isAccessibilitySize ? 20 : 0)
+                        if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL).padding(.top, typeSize.isAccessibilitySize ? 12 : 2) }
+                        source(quote).padding(.top, typeSize.isAccessibilitySize ? 12 : -4)
                     } else {
                         sourceLine(quote)
                     }
@@ -88,7 +91,7 @@ struct PriceBlock: View {
         }
     }
 
-    /// Woraus die Spanne besteht und dass der Zustand der eigenen Karte nicht eingerechnet ist.
+    /// Woraus die Spanne besteht und dass die Quelle nicht nach Zustand trennt. Keine der drei Datenbanken nennt einen Zustand zu ihrem Preis.
     static func note(_ basis: Valuation.PriceBasis, isWorn: Bool) -> String? {
         guard case .market(_, let quote) = basis else { return nil }
         guard quote.range != nil else { return T(isWorn ? "live.caveat.condition" : "price.market.single") }
@@ -102,20 +105,18 @@ struct PriceBlock: View {
             .foregroundStyle(isQuiet ? KWStyle.mute : KWStyle.fg)
     }
 
-    /// „Marktpreis für gut erhaltene Karten“ und „Deine Karte: fast neu“; antippen zeigt die Karte von Nahem. Hat sie Spuren, steht da,
-    /// dass der Preis für andere Karten gilt. Wie viel Spuren kosten, nennt keine Quelle, darum steht hier kein Abzug.
+    /// „Deine Karte: fast neu“ und „Dafür nennt die Quelle keinen eigenen Preis.“; antippen zeigt die Karte von Nahem. Wie viel der
+    /// Zustand ausmacht, nennt keine Quelle, darum steht hier kein Abzug und keine Behauptung, für welche Karten der Preis gilt.
     private func meaning(_ condition: CardCondition) -> some View {
         let isLarge = typeSize.isAccessibilitySize
-        let market = T(condition.isLikeNew ? "price.market.wellKept" : "live.caveat.condition"), own = T("cond.yours", condition.word)
+        let own = T("cond.yours", condition.word), market = T("price.noCondition")
         return Button(action: onCondition) {
             VStack(alignment: .leading, spacing: isLarge ? 6 : 1) {
-                Text(market)
-                    .font(isLarge ? .system(size: large(market)) : KWStyle.body(17, relativeTo: .body))
-                    .lineLimit(isLarge ? nil : condition.isLikeNew ? 1 : 2)
-                    .minimumScaleFactor(isLarge ? 1 : 0.8)
                 // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
                 (Text(own) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")))
                     .font(isLarge ? .system(size: large(own), weight: .semibold) : KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+                Text(market)
+                    .font(isLarge ? .system(size: large(market)) : KWStyle.body(17, relativeTo: .body))
             }
             .foregroundStyle(KWStyle.fg)
             .multilineTextAlignment(.leading)
@@ -124,7 +125,7 @@ struct PriceBlock: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(market + ". " + own)
+        .accessibilityLabel(own + ". " + market)
         .accessibilityHint(T("cond.look"))
     }
 
@@ -133,12 +134,13 @@ struct PriceBlock: View {
         KWStyle.fitted(text, size: min(KWStyle.scaled(17, .body), 30), width: KWStyle.narrowest - 40)
     }
 
-    /// Klein darunter Quelle und Stand, in einer Zeile; antippen erklärt den Preis.
+    /// Klein darunter „Marktpreis“, Quelle und Stand, in einer Zeile; antippen erklärt den Preis.
     private func source(_ quote: LiveQuote) -> some View {
         let isLarge = typeSize.isAccessibilitySize
+        let text = T("price.source", quote.stamp)
         return Button { showsSource = true } label: {
-            (Text(quote.stamp) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).fontWeight(.semibold))
-                .font(KWStyle.body(13, relativeTo: .footnote, fitting: quote.stamp, width: KWStyle.narrowest - 40))
+            (Text(text) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).fontWeight(.semibold))
+                .font(KWStyle.body(13, relativeTo: .footnote, fitting: text, width: KWStyle.narrowest - 40))
                 .foregroundStyle(KWStyle.mute)
                 .lineLimit(isLarge ? nil : 1)
                 .minimumScaleFactor(isLarge ? 1 : 0.8)
@@ -147,13 +149,13 @@ struct PriceBlock: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(quote.stamp)
+        .accessibilityLabel(text)
         .accessibilityHint(T("price.how"))
     }
 
     /// Zwei Zeilen: was der Marktpreis bedeutet, darunter Quelle und Stand.
     private func sourceLine(_ quote: LiveQuote) -> some View {
-        let meaning = T("price.market.wellKept")
+        let meaning = T("price.market.single")
         return Button { showsSource = true } label: {
             VStack(alignment: .leading, spacing: 0) {
                 Text(meaning)
@@ -473,8 +475,8 @@ func signedMoney(_ value: Double, currency: String) -> String {
     (value < 0 ? "−" : "+") + valueText(abs(value), currency: currency)
 }
 
-/// Kopf der Wertseite: was die Sammlung wert ist, wie viel davon seit dem Anfang der Linie dazukam, die Linie und groß die Karten, deren
-/// Preis sich bewegt hat, jede mit ihrem Zuwachs. Die Beträge ergeben zusammen die Summe: Linie heute und Stücke ohne Verlauf.
+/// Kopf der Wertseite: groß, was seit dem Anfang der Linie dazukam, die Linie, die Summe der ganzen Sammlung und die Karten, deren
+/// Preis sich bewegt hat, jede mit ihrem Zuwachs. Die Summe allein steht schon auf dem Start.
 struct ValueHistoryChart: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let summary: Valuation.Summary
@@ -489,8 +491,8 @@ struct ValueHistoryChart: View {
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
-            ValueHeadline(summary: summary, rise: rise, scope: scope)
-            HistoryLine(points: points, isLarge: isLarge)
+            headline
+            HistoryLine(points: points, isLarge: isLarge, least: isLarge ? 180 : Self.lineHeight(cardWidth: cardWidth))
                 .padding(.top, 12)
                 .accessibilityHint(Self.names(steady))
             restRow
@@ -504,10 +506,33 @@ struct ValueHistoryChart: View {
         }
     }
 
-    /// „+17 € seit Juli“
+    /// „Marktpreise seit Juli“, groß „+17 €“, darunter für wie viele Stücke das gilt.
+    private var headline: some View {
+        let title = T("history.title", Self.monthLabel(points.first?.date ?? .now))
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: title))
+            BigNumber(text: rise, size: 64)
+            if !scope.isEmpty { quiet(scope) }
+            // Stücke ohne Preis stehen weder in der Linie noch in der Summe.
+            if summary.pricedCount < summary.pieceCount {
+                quiet(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func quiet(_ text: String) -> some View {
+        Text(text).font(KWStyle.body(15, relativeTo: .subheadline, fitting: text)).foregroundStyle(KWStyle.mute)
+    }
+
+    /// Die Linie ist die Hauptsache der Seite. Erst wenn auch die kleinsten Karten nicht mehr passen (niedriges iPhone), wird sie flacher.
+    static func lineHeight(cardWidth: CGFloat) -> CGFloat { cardWidth > 72 ? 196 : 138 }
+
+    /// „+17 €“
     private var rise: String {
-        let change = shownAmount(points.last?.value ?? 0) - shownAmount(points.first?.value ?? 0)
-        return T("history.since", signedMoney(change, currency: "EUR"), Self.monthLabel(points.first?.date ?? .now))
+        signedMoney(shownAmount(points.last?.value ?? 0) - shownAmount(points.first?.value ?? 0), currency: "EUR")
     }
 
     /// Stücke, aus denen die Linie besteht.
@@ -524,16 +549,16 @@ struct ValueHistoryChart: View {
         return count > 0 && value > 0 ? (count, value) : nil
     }
 
-    /// „2 Stück ohne Verlauf  64 €“; der Betrag steht rechts wie der letzte Wert der Linie.
+    /// „Mit 2 Stück ohne Verlauf  229 €“: die Summe vom Start, rechts unter dem letzten Wert der Linie.
     @ViewBuilder
     private var restRow: some View {
         if summary.currency == "EUR", let rest = Self.rest(summary: summary, included: included, last: points.last?.value ?? 0) {
             // In sehr großer Schrift höchstens 26, damit beides nebeneinander passt.
             let size = min(KWStyle.scaled(15, .subheadline), 26)
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(TN("history.without", rest.count)).font(.system(size: size)).foregroundStyle(KWStyle.mute)
+                Text(TN("history.with", rest.count)).font(.system(size: size)).foregroundStyle(KWStyle.mute)
                 Spacer(minLength: 0)
-                Text(valueText(rest.value)).font(.system(size: size, weight: .semibold)).monospacedDigit().fixedSize()
+                Text(valueText(shownAmount(summary.value))).font(.system(size: size, weight: .semibold)).monospacedDigit().fixedSize()
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 8)
@@ -600,7 +625,9 @@ struct ValueHistoryChart: View {
         let isLarge = typeSize.isAccessibilitySize
         let size = ValueSize.width(move.now, isCoin: false, highest: highest, largest: largest)
         let layout = isLarge ? AnyLayout(HStackLayout(alignment: .center, spacing: 18)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 9))
-        let name = isLarge ? Self.names([move.card]) : move.card.name, room = KWStyle.narrowest - Self.largeWidth - 18
+        // Trägt das kleine Bild kein Schild mit der Anzahl, steht sie vor dem Namen.
+        let hasMark = ValueSize.behind(move.card.pieces, isCoin: false, width: size) > 0
+        let name = isLarge || !hasMark ? Self.names([move.card]) : move.card.name, room = KWStyle.narrowest - Self.largeWidth - 18
         return layout {
             CardStack(photo: move.card.photo, name: move.card.name, count: move.card.pieces, width: size)
                 .padding(.top, ValueSize.step * CGFloat(ValueSize.behind(move.card.pieces, isCoin: false, width: size)))
@@ -660,13 +687,14 @@ struct ValueHistoryChart: View {
 struct HistoryLine: View {
     let points: [Valuation.MonthValue]
     let isLarge: Bool
+    /// Mindesthöhe; was auf der Seite übrig ist, kommt dazu.
+    let least: CGFloat
 
     /// Platz links und rechts, damit auch der erste und letzte Monatsname mittig unter seinem Punkt passt.
     static let inset: CGFloat = 16
     private static let plotTop: CGFloat = 18
     /// Unter der Linie ist Platz für den Monat und für einen Betrag, der unter seinem Punkt steht.
     private var foot: CGFloat { isLarge ? 52 : 40 }
-    private var least: CGFloat { isLarge ? 180 : 138 }
 
     var body: some View {
         GeometryReader { proxy in

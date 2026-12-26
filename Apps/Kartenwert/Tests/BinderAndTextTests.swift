@@ -70,6 +70,20 @@ final class BinderAndTextTests: XCTestCase {
         XCTAssertEqual(BinderBook.firstSheets(sheets).count, 2, "Zwei Sets zur Auswahl")
     }
 
+    /// „Nur meine“ zeigt jede eigene Karte genau einmal, Set für Set, ohne Lücken.
+    func testOnlyMineShowsEveryCardWithoutGaps() {
+        let cards = [entry("112/180"), entry("1/180"), entry("5/20", set: "Anderes"), entry("LOB-EN005")]
+        let sheets = BinderPages.sheets(cards), sets = BinderBook.ownSets(sheets)
+        XCTAssertEqual(sets.count, BinderBook.firstSheets(sheets).count)
+        XCTAssertEqual(sets.flatMap(\.ids).count, cards.count)
+        XCTAssertEqual(Set(sets.flatMap(\.ids)), Set(cards.map(\.id)))
+        for available in [CGFloat(335), 353, 780] {
+            let columns = OwnCards.columns(available)
+            XCTAssertGreaterThanOrEqual(columns.count, 2)
+            XCTAssertLessThanOrEqual(columns.width * CGFloat(columns.count) + 25 * CGFloat(columns.count - 1), available + 0.01)
+        }
+    }
+
     /// 180 Nummern stecken auf 20 Seiten; Nummer 112 liegt auf Seite 13.
     func testPageInTheSet() throws {
         let page = try XCTUnwrap(BinderPages.sheets([entry("112/180")]).first?.pageInSet)
