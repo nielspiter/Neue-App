@@ -53,7 +53,6 @@ struct TableView: View {
                 rows.padding(.horizontal, 24).padding(.vertical, luft ? 10 : 4)
             }
         }
-        .weicheUnterkante()
     }
 
     /// Mitte und Größe je Teller auf 393 pt Breite.

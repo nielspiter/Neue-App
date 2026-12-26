@@ -148,7 +148,8 @@ struct MenuResultView: View {
 
     /// Der Teller mit einem Beispielbild zur Art des Gerichts; ohne passendes Bild mit den Zutaten aus dem Namen.
     private func table(_ dish: TopDish) -> some View {
-        let durchmesser: CGFloat = 232
+        // Klein genug, dass darunter auch der Weg zu allen Gerichten ganz zu sehen ist.
+        let durchmesser: CGFloat = isLarge ? 232 : 200
         let bild = dish.beispielbild(profile)
         return Tischtuch()
             .frame(height: durchmesser + 20)

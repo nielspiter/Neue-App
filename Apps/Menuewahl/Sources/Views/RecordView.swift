@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bilanz: die letzten fünf gewählten Gerichte auf dem gedeckten Tisch, ein Tipp öffnet den Besuch; ein Haken heißt „passte gut“.
+/// Bilanz: die letzten fünf gewählten Gerichte auf dem gedeckten Tisch, ein Tipp öffnet den Besuch, darunter dieselben als Zeilen; ein Haken heißt „passte gut“.
 struct RecordView: View {
     @Environment(BadgeStore.self) private var badges
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
@@ -26,6 +26,12 @@ struct RecordView: View {
                         if recent.isEmpty {
                             Text(T("record.fit.empty")).font(.body).foregroundStyle(Farbe.tinte).padding(.bottom, 16)
                             Button(T("scan.button"), action: onScan).buttonStyle(.primary).padding(.bottom, 16)
+                        } else {
+                            // VoiceOver liest dasselbe schon auf den Tellern.
+                            ForEach(recent) { line($0) }
+                                .padding(.vertical, 7)
+                                .accessibilityHidden(true)
+                            Spacer().frame(height: 8)
                         }
                         NavigationLink { PathView(onScan: onScan) } label: {
                             Zeile(titel: T("path.good"), wert: T("record.of", min(good, 10), 10))
@@ -94,6 +100,13 @@ struct RecordView: View {
                 .accessibilityLabel(Self.plateLabel(visit))
         }
         .buttonStyle(.plain)
+    }
+
+    private func line(_ visit: Visit) -> some View {
+        Speisezeile(name: visit.plateName, zusatz: Self.shortDay(visit.date), wert: MenuInsights.fitWord(visit.chosenFit).lowercasedFirst,
+                    leise: visit.chosenFit < MenuInsights.goodFit)
+            // In der allergrößten Schrift bräche ein langer Name mitten im Wort.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
     private static func plateLabel(_ visit: Visit) -> String {
