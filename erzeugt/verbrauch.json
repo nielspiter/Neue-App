@@ -9408,5 +9408,226 @@
    "quality",
    "size"
   ]
+ },
+ "lucevia-licht-trost": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 225,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 225
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1597
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-licht-angst": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 210,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 210
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1582
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-licht-hoffnung": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 206,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 206
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1578
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-licht-frieden": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 207,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 207
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1579
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-licht-dank": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 213,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 213
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1585
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-licht-liebe": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 213,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 213
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1585
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-licht-vergebung": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 214,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 214
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1586
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-licht-vertrauen": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 210,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 210
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1582
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-karte-spieler": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 233,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 233
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1605
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-muenze-alt": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1205,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 181
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2961
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
