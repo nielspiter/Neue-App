@@ -295,6 +295,16 @@ extension Furniture {
         }
     }
 
+    /// Farbe des Stücks auf dem Beispielfoto, wenn es dazu eine eigene Ebene gibt (`m-sofa-beispiel`: Kissen, Bücher, Tischholz).
+    var sampleColor: PieceColor? {
+        switch self {
+        case .sofa: return .grey
+        case .shelf: return .white
+        case .table: return .wood
+        default: return nil
+        }
+    }
+
     /// Holzfüße machen aus einem Stoffsofa kein Holzsofa.
     fileprivate var canBeWood: Bool {
         switch self {
@@ -317,6 +327,8 @@ struct RoomPiece: Identifiable, Equatable {
     var isHit = false
     /// Farbe laut Bezeichnung; nil nur in Bildern ohne echte Sachen (Begrüßung, leere Liste), dort bleibt alles blau.
     var color: PieceColor?
+    /// Stück aus dem mitgelieferten Beispiel: Kissen und Bücher wie auf dem Beispielfoto. Bei eigenen Sachen rät Habgut sie nicht.
+    var isSample = false
 
     static let limit = 7
 
@@ -330,6 +342,7 @@ struct RoomPiece: Identifiable, Equatable {
         let hasShelf = items.contains { Furniture.of($0, in: room) == .shelf }
         var out: [RoomPiece] = []
         var guessed: Set<String> = []
+        let sampleReasons = DemoInventory.reasons
         for item in ordered {
             let kind = Furniture.of(item, in: room)
             let isHit = hit.contains(item.id)
@@ -337,11 +350,13 @@ struct RoomPiece: Identifiable, Equatable {
             if kind == .books, hasShelf, !isHit { continue }
             // Geratene Formen nur einmal: Aus zehn Möbeln ohne Angabe werden nicht zehn Sofas.
             if item.shape == nil, !guessed.insert("\(kind.rawValue)-\(isHit)").inserted { continue }
+            let color = PieceColor.of(item.name, kind: kind)
+            let isSample = color == kind.sampleColor && sampleReasons.contains(item.aiReason)
             let copies = kind.showsPair ? min(item.count, 2) : 1
             for copy in 0..<copies {
                 guard out.count < limit else { return out }
                 out.append(RoomPiece(id: "\(item.id.uuidString)-\(copy)", kind: kind, spotX: item.spotX, copy: copy, copies: copies, isHit: isHit,
-                                     color: PieceColor.of(item.name, kind: kind)))
+                                     color: color, isSample: isSample))
             }
         }
         return out

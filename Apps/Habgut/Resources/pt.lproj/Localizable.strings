@@ -158,7 +158,11 @@
 "list.empty" = "A sua lista ainda está vazia. Comece por fotografar uma divisão.";
 "item.new" = "Novo objeto";
 "item.unnamed" = "Ainda sem nome";
-"item.check" = "por verificar";
+"ask.name" = "O que é?";
+"ask.count" = "Quantidade certa?";
+"ask.size" = "Tamanho certo?";
+"ask.price" = "Valor certo?";
+"ask.value" = "Quanto custa novo?";
 "item.hasreceipt" = "Com recibo";
 "missing.photo" = "foto";
 "missing.date" = "data de compra";
@@ -186,6 +190,7 @@
 "edit.value.all.few" = "pelas %d peças";
 "edit.unsure" = "Por verificar: a IA só estimou o valor de forma aproximada. É melhor indicar o seu.";
 "edit.own" = "Em novo hoje, por peça";
+"edit.own.enter" = "Indicar o seu valor";
 "edit.qty" = "Quantidade: %@";
 "edit.qty.about" = "Quantidade: cerca de %@, contada na foto";
 "edit.value.footer" = "Em geral, segura-se o preço em novo de hoje, não o que pagou. O seu valor substitui a estimativa.";
@@ -391,7 +396,6 @@
 "result.sub" = "Só o que marcar entra na lista.";
 "result.all" = "Tudo (%d)";
 "result.none" = "Nenhum";
-"result.check" = "%@, por verificar";
 "result.save.all" = "Adicionar os %d";
 "result.save.all.one" = "Adicionar %d objeto";
 "done.title" = "%@: já está na lista.";
@@ -406,7 +410,6 @@
 "search.close" = "Fechar a pesquisa";
 "check.low" = "estimativa baixa %@%%";
 "check.high" = "estimativa alta %@%%";
-"home.room.done" = "inventário feito";
 "check.share" = "%@%%";
 "check.insured" = "%@ segurados";
 "check.report" = "Lista em PDF";

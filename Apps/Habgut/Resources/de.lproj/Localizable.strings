@@ -158,7 +158,11 @@
 "list.empty" = "Deine Liste ist noch leer. Fotografiere zu Hause den ersten Raum.";
 "item.new" = "Neue Sache";
 "item.unnamed" = "Noch ohne Namen";
-"item.check" = "prüfen";
+"ask.name" = "Was ist das?";
+"ask.count" = "Anzahl stimmt?";
+"ask.size" = "Größe stimmt?";
+"ask.price" = "Wert stimmt?";
+"ask.value" = "Was kostet es neu?";
 "item.hasreceipt" = "Beleg vorhanden";
 "missing.photo" = "Foto";
 "missing.date" = "Kaufdatum";
@@ -186,6 +190,7 @@
 "edit.value.all.few" = "zusammen für %d Stück";
 "edit.unsure" = "Bitte prüfen: Die KI hat den Wert nur grob geschätzt. Trag am besten selbst einen ein.";
 "edit.own" = "Heute neu, je Stück";
+"edit.own.enter" = "Eigenen Wert eintragen";
 "edit.qty" = "Anzahl: %@";
 "edit.qty.about" = "Anzahl: etwa %@, auf dem Foto gezählt";
 "edit.value.footer" = "Versichert ist meist, was die Sache heute neu kostet, nicht der alte Kaufpreis. Dein eigener Wert ersetzt die Schätzung.";
@@ -391,7 +396,6 @@
 "result.sub" = "Nur was du anhakst, kommt in die Liste.";
 "result.all" = "Alle %d";
 "result.none" = "Keine";
-"result.check" = "%@, prüfen";
 "result.save.all" = "Alle %d übernehmen";
 "result.save.all.one" = "%d Sache übernehmen";
 "done.title" = "%@ ist erfasst.";
@@ -406,7 +410,6 @@
 "search.close" = "Suche schließen";
 "check.low" = "untere Schätzung %@ %%";
 "check.high" = "obere Schätzung %@ %%";
-"home.room.done" = "erfasst";
 "check.share" = "%@ %%";
 "check.insured" = "%@ versichert";
 "check.report" = "Liste als PDF";

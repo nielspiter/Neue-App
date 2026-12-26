@@ -58,6 +58,10 @@ struct DetectedItem: Codable, Equatable, Hashable {
     func needsCheck(countConfirmed: Bool) -> Bool {
         CheckStatus.isNeeded(name: name, hasValue: !range.isZero, isUnsure: level == .low, isCountOpen: count > 1 && !countConfirmed)
     }
+    /// Die Frage dazu, wie später in der Liste.
+    func checkQuestion(countConfirmed: Bool) -> String? {
+        CheckStatus.question(name: name, hasValue: !range.isZero, isUnsure: level == .low, isCountOpen: count > 1 && !countConfirmed)
+    }
     /// Spanne für alle Stücke zusammen.
     var range: ValueRange {
         ValueRange(low: min(newValueLow, newValueHigh) * Double(count), high: max(newValueLow, newValueHigh) * Double(count))

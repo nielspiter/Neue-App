@@ -158,7 +158,11 @@
 "list.empty" = "Lista jest jeszcze pusta. Zacznij od zdjęcia pokoju.";
 "item.new" = "Nowa rzecz";
 "item.unnamed" = "Jeszcze bez nazwy";
-"item.check" = "do sprawdzenia";
+"ask.name" = "Co to jest?";
+"ask.count" = "Liczba się zgadza?";
+"ask.size" = "Rozmiar się zgadza?";
+"ask.price" = "Wartość się zgadza?";
+"ask.value" = "Ile kosztuje nowe?";
 "item.hasreceipt" = "Jest paragon";
 "missing.photo" = "zdjęcie";
 "missing.date" = "data zakupu";
@@ -186,6 +190,7 @@
 "edit.value.all.few" = "razem za %d sztuki";
 "edit.unsure" = "Sprawdź: AI oszacowała wartość tylko z grubsza. Najlepiej wpisz ją samodzielnie.";
 "edit.own" = "Dziś jako nowe, za sztukę";
+"edit.own.enter" = "Wpisz własną wartość";
 "edit.qty" = "Liczba: %@";
 "edit.qty.about" = "Liczba: około %@, policzona na zdjęciu";
 "edit.value.footer" = "Zwykle ubezpieczona jest dzisiejsza cena nowej rzeczy, a nie dawna cena zakupu. Twoja wartość zastępuje szacunek.";
@@ -391,7 +396,6 @@
 "result.sub" = "Na listę trafi tylko to, co zaznaczysz.";
 "result.all" = "Wszystkie (%d)";
 "result.none" = "Żadne";
-"result.check" = "%@, do sprawdzenia";
 "result.save.all" = "Dodaj wszystkie (%d)";
 "result.save.all.one" = "Dodaj %d rzecz";
 "done.title" = "%@: jest już na liście.";
@@ -406,7 +410,6 @@
 "search.close" = "Zamknij wyszukiwanie";
 "check.low" = "dolny szacunek %@%%";
 "check.high" = "górny szacunek %@%%";
-"home.room.done" = "spis gotowy";
 "check.share" = "%@%%";
 "check.insured" = "ubezpieczone %@";
 "check.report" = "Lista jako PDF";

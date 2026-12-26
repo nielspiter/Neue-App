@@ -269,18 +269,16 @@ struct RoomResultView: View {
         entry.range.isZero ? T("value.none") : T("value.estimated", entry.range.headline(approximate: true))
     }
 
-    private func isOpen(_ entry: DetectedItem, _ index: Int) -> Bool { entry.needsCheck(countConfirmed: counts[index] != nil) }
+    private func openQuestion(_ entry: DetectedItem, _ index: Int) -> String? { entry.checkQuestion(countConfirmed: counts[index] != nil) }
 
-    /// Wert, dahinter bei Bedarf derselbe Prüfstatus wie in der Liste.
+    /// Wert, dahinter bei Bedarf dieselbe Frage wie in der Liste.
     private func valueText(_ entry: DetectedItem, _ index: Int) -> Text {
-        let price = Text(value(entry)).font(.subheadline).foregroundStyle(Tone.mute)
-        guard isOpen(entry, index) else { return price }
-        let dot = Text(verbatim: " · ").font(.subheadline).foregroundStyle(Tone.mute)
-        return price + dot + CheckTag.text
+        CheckTag.line(value(entry), openQuestion(entry, index))
     }
 
     private func valueLine(_ entry: DetectedItem, _ index: Int) -> String {
-        isOpen(entry, index) ? T("result.check", value(entry)) : value(entry)
+        guard let question = openQuestion(entry, index) else { return value(entry) }
+        return "\(value(entry)), \(question)"
     }
 
     private func title(_ entry: DetectedItem, _ index: Int) -> String {
@@ -337,7 +335,7 @@ struct RoomResultView: View {
             let entry = item(index)
             var picture = whole
             if let image = images.first, let x = entry.spotX, let y = entry.spotY, (0...1000).contains(x), (0...1000).contains(y) {
-                picture = Photo.crop(image, spotX: x, spotY: y, share: entry.photoShare) ?? whole
+                picture = Photo.crop(image, spotX: x, spotY: y, share: entry.photoShare, wide: true) ?? whole
             }
             let new = Item(detected: entry, photo: picture)
             // Angesehene oder berichtigte Anzahl gilt als bestätigt.

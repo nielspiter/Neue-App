@@ -201,7 +201,11 @@ list.empty | Deine Liste ist noch leer. Fotografiere zu Hause den ersten Raum. |
 # Eine Sache
 item.new | Neue Sache | New item | Nouvel objet | Cosa nueva | Nuovo oggetto | Novo objeto | Nieuw ding | Nowa rzecz
 item.unnamed | Noch ohne Namen | No name yet | Sans nom | Aún sin nombre | Ancora senza nome | Ainda sem nome | Nog geen naam | Jeszcze bez nazwy
-item.check | prüfen | check | à vérifier | por revisar | da controllare | por verificar | nakijken | do sprawdzenia
+ask.name | Was ist das? | What is it? | Qu’est-ce que c’est ? | ¿Qué es? | Che cos’è? | O que é? | Wat is het? | Co to jest?
+ask.count | Anzahl stimmt? | Count right? | Nombre juste ? | ¿Cantidad correcta? | Numero giusto? | Quantidade certa? | Aantal juist? | Liczba się zgadza?
+ask.size | Größe stimmt? | Size right? | Taille juste ? | ¿Tamaño correcto? | Misura giusta? | Tamanho certo? | Maat juist? | Rozmiar się zgadza?
+ask.price | Wert stimmt? | Value right? | Valeur juste ? | ¿Valor correcto? | Valore giusto? | Valor certo? | Waarde juist? | Wartość się zgadza?
+ask.value | Was kostet es neu? | What does it cost new? | Quel prix à neuf ? | ¿Cuánto cuesta nuevo? | Quanto costa nuovo? | Quanto custa novo? | Wat kost het nieuw? | Ile kosztuje nowe?
 item.hasreceipt | Beleg vorhanden | Receipt on file | Facture jointe | Con recibo | Scontrino presente | Com recibo | Bon aanwezig | Jest paragon
 missing.photo | Foto | photo | photo | foto | foto | foto | foto | zdjęcie
 missing.date | Kaufdatum | purchase date | date d’achat | fecha de compra | data d’acquisto | data de compra | aankoopdatum | data zakupu
@@ -229,6 +233,7 @@ edit.value.all | zusammen für %d Stück | for all %d pieces | pour les %d pièc
 edit.value.all.few | zusammen für %d Stück | for all %d pieces | pour les %d pièces | por las %d piezas | per tutti i %d pezzi | pelas %d peças | samen voor %d stuks | razem za %d sztuki
 edit.unsure | Bitte prüfen: Die KI hat den Wert nur grob geschätzt. Trag am besten selbst einen ein. | Please check: this is only a rough AI estimate. It’s best to enter a value yourself. | À vérifier : l’IA n’a estimé la valeur qu’approximativement. Mieux vaut la saisir vous-même. | Por revisar: la IA solo ha estimado el valor a grandes rasgos. Mejor pon tú uno. | Da controllare: l’IA ha stimato il valore solo in modo approssimativo. Meglio inserirne uno tuo. | Por verificar: a IA só estimou o valor de forma aproximada. É melhor indicar o seu. | Nakijken: de AI heeft de waarde maar ruw geschat. Vul liever zelf een waarde in. | Sprawdź: AI oszacowała wartość tylko z grubsza. Najlepiej wpisz ją samodzielnie.
 edit.own | Heute neu, je Stück | New today, per piece | À neuf aujourd’hui, l’unité | Nuevo hoy, por pieza | Nuovo oggi, al pezzo | Em novo hoje, por peça | Nieuw vandaag, per stuk | Dziś jako nowe, za sztukę
+edit.own.enter | Eigenen Wert eintragen | Enter your own value | Saisir votre valeur | Anotar tu valor | Inserisci il tuo valore | Indicar o seu valor | Eigen waarde invullen | Wpisz własną wartość
 edit.qty | Anzahl: %@ | Quantity: %@ | Nombre : %@ | Cantidad: %@ | Quantità: %@ | Quantidade: %@ | Aantal: %@ | Liczba: %@
 edit.qty.about | Anzahl: etwa %@, auf dem Foto gezählt | Quantity: about %@, counted in the photo | Nombre : environ %@, compté sur la photo | Cantidad: unas %@, contadas en la foto | Quantità: circa %@, contati nella foto | Quantidade: cerca de %@, contada na foto | Aantal: ongeveer %@, op de foto geteld | Liczba: około %@, policzona na zdjęciu
 edit.value.footer | Versichert ist meist, was die Sache heute neu kostet, nicht der alte Kaufpreis. Dein eigener Wert ersetzt die Schätzung. | Most policies cover what it costs new today, not what you once paid. Your own value replaces the estimate. | Le plus souvent, c’est le prix à neuf d’aujourd’hui qui est assuré, pas l’ancien prix d’achat. Votre valeur remplace l’estimation. | Lo habitual es asegurar lo que cuesta nuevo hoy, no lo que pagaste. Tu valor sustituye la estimación. | Spesso è assicurato il prezzo a nuovo di oggi, non quello pagato allora. Il tuo valore sostituisce la stima. | Em geral, segura-se o preço em novo de hoje, não o que pagou. O seu valor substitui a estimativa. | Meestal is verzekerd wat het vandaag nieuw kost, niet wat je ooit betaalde. Je eigen waarde vervangt de schatting. | Zwykle ubezpieczona jest dzisiejsza cena nowej rzeczy, a nie dawna cena zakupu. Twoja wartość zastępuje szacunek.
@@ -452,7 +457,6 @@ item.receipt | Beleg da | Receipt saved | Facture jointe | Recibo guardado | Sco
 result.sub | Nur was du anhakst, kommt in die Liste. | Only ticked items go on the list. | Seuls les objets cochés vont dans la liste. | Solo lo marcado entra en la lista. | Solo ciò che spunti va nell’elenco. | Só o que marcar entra na lista. | Alleen wat je aanvinkt komt op de lijst. | Na listę trafi tylko to, co zaznaczysz.
 result.all | Alle %d | All %d | Tout (%d) | Todo (%d) | Tutti (%d) | Tudo (%d) | Alle %d | Wszystkie (%d)
 result.none | Keine | None | Aucun | Ninguno | Nessuno | Nenhum | Geen | Żadne
-result.check | %@, prüfen | %@, check | %@, à vérifier | %@, por revisar | %@, da controllare | %@, por verificar | %@, nakijken | %@, do sprawdzenia
 result.save.all | Alle %d übernehmen | Add all %d | Ajouter les %d | Añadir los %d | Aggiungi tutti e %d | Adicionar os %d | Alle %d toevoegen | Dodaj wszystkie (%d)
 result.save.all.one | %d Sache übernehmen | Add %d item | Ajouter %d objet | Añadir %d cosa | Aggiungi %d oggetto | Adicionar %d objeto | %d ding toevoegen | Dodaj %d rzecz
 
@@ -474,7 +478,6 @@ search.close | Suche schließen | Close search | Fermer la recherche | Cerrar la
 # Erklärung der zwei Farben im Balken
 check.low | untere Schätzung %@ %% | low estimate %@%% | estimation basse %@ %% | estimación baja %@ %% | stima bassa %@%% | estimativa baixa %@%% | lage schatting %@%% | dolny szacunek %@%%
 check.high | obere Schätzung %@ %% | high estimate %@%% | estimation haute %@ %% | estimación alta %@ %% | stima alta %@%% | estimativa alta %@%% | hoge schatting %@%% | górny szacunek %@%%
-home.room.done | erfasst | recorded | inventaire fait | inventario hecho | inventario fatto | inventário feito | vastgelegd | spis gotowy
 check.share | %@ %% | %@%% | %@ %% | %@ %% | %@%% | %@%% | %@%% | %@%%
 check.insured | %@ versichert | %@ insured | %@ assurés | %@ asegurados | %@ assicurati | %@ segurados | %@ verzekerd | ubezpieczone %@
 check.report | Liste als PDF | List as PDF | Liste en PDF | Lista en PDF | Elenco in PDF | Lista em PDF | Lijst als pdf | Lista jako PDF

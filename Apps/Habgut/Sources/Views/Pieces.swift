@@ -302,14 +302,22 @@ struct ItemThumb: View {
     }
 }
 
-/// Der Prüfstatus, überall gleich: das Wort „prüfen“, halbfett und dunkel.
-struct CheckTag: View {
-    static var text: Text { Text(T("item.check")).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink) }
+/// Der Prüfstatus, überall gleich: die offene Frage („Anzahl stimmt?“), halbfett und dunkel.
+enum CheckTag {
+    static func text(_ question: String) -> Text {
+        Text(question).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
+    }
 
-    var body: some View { Self.text }
+    /// Wert, dahinter bei Bedarf die Frage.
+    static func line(_ value: String, _ question: String?) -> Text {
+        let price = Text(value).font(.subheadline).foregroundStyle(Tone.mute)
+        guard let question else { return price }
+        let dot = Text(verbatim: " · ").font(.subheadline).foregroundStyle(Tone.mute)
+        return price + dot + text(question)
+    }
 }
 
-/// Zeile eines Eintrags: Foto, Name, darunter der Wert, rechts „prüfen“ oder „Beleg da“.
+/// Zeile eines Eintrags: Foto, Name, darunter der Wert und die offene Frage, rechts „Beleg da“.
 struct ItemRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let item: Item
@@ -323,7 +331,7 @@ struct ItemRow: View {
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.titleWithCount(item.displayName)).font(.body).foregroundStyle(Tone.ink)
-                Text(item.valueLine).font(.subheadline).foregroundStyle(Tone.mute)
+                CheckTag.line(item.valueLine, big ? nil : item.checkQuestion)
                 if big { state }
             }
             .multilineTextAlignment(.leading)
@@ -337,8 +345,9 @@ struct ItemRow: View {
     }
 
     @ViewBuilder private var state: some View {
-        if item.needsCheck {
-            CheckTag()
+        if let question = item.checkQuestion {
+            // Neben Name und Wert steht sie schon in der Zeile darüber.
+            if typeSize.isAccessibilitySize { CheckTag.text(question) }
         } else if item.hasReceipt {
             Text(T("item.receipt")).font(.subheadline).foregroundStyle(Tone.mute)
         }
@@ -396,15 +405,26 @@ enum Photo {
         return CGRect(x: min(max(x, 0), size.width - side), y: min(max(y, 0), size.height - side), width: side, height: side)
     }
 
-    static func crop(_ image: UIImage, spotX: Int, spotY: Int, share: CGFloat = 0.46, maxSide: CGFloat = 640) -> Data? {
+    /// Derselbe Ausschnitt quer, für das große Bild der Sache. Er wächst links und rechts gleich weit, damit die Sache in der Mitte
+    /// bleibt: In der Liste zeigt das Quadrat in der Mitte genau dasselbe wie vorher.
+    static func wideRect(size: CGSize, spotX: Int, spotY: Int, share: CGFloat = 0.46) -> CGRect {
+        let square = cropRect(size: size, spotX: spotX, spotY: spotY, share: share)
+        let room = min(square.minX, size.width - square.maxX)
+        let extra = min(max(room, 0), square.width * 0.55)
+        return square.insetBy(dx: -extra, dy: 0)
+    }
+
+    static func crop(_ image: UIImage, spotX: Int, spotY: Int, share: CGFloat = 0.46, maxSide: CGFloat = 640, wide: Bool = false) -> Data? {
         guard image.size.width > 0, image.size.height > 0 else { return nil }
-        let rect = cropRect(size: image.size, spotX: spotX, spotY: spotY, share: share)
+        let rect = wide ? wideRect(size: image.size, spotX: spotX, spotY: spotY, share: share)
+            : cropRect(size: image.size, spotX: spotX, spotY: spotY, share: share)
         // Nie größer als im Foto: Hochrechnen macht nur unscharf.
-        let side = min(maxSide, rect.width.rounded(.down))
+        let side = min(maxSide, rect.height.rounded(.down))
         guard side >= 1 else { return nil }
-        let scale = side / rect.width
+        let scale = side / rect.height
+        let target = CGSize(width: (rect.width * scale).rounded(.down), height: side)
         let drawn = CGRect(x: -rect.minX * scale, y: -rect.minY * scale, width: image.size.width * scale, height: image.size.height * scale)
-        return draw(size: CGSize(width: side, height: side)) { image.draw(in: drawn) }.jpegData(compressionQuality: 0.75)
+        return draw(size: target) { image.draw(in: drawn) }.jpegData(compressionQuality: 0.75)
     }
 
     /// Lage eines Punkts, wenn das Foto die Fläche ganz füllt und übersteht; nil, wenn der Punkt abgeschnitten ist.

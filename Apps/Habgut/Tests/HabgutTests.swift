@@ -223,6 +223,11 @@ final class HabgutTests: XCTestCase {
         let data = try XCTUnwrap(Photo.crop(photo, spotX: 500, spotY: 500, share: Furniture.books.photoShare))
         let cut = try XCTUnwrap(UIImage(data: data))
         XCTAssertLessThanOrEqual(cut.size.width, books.width + 0.5)
+        // Quer bleibt die Sache in der Mitte und der Ausschnitt im Bild.
+        let wide = Photo.wideRect(size: size, spotX: 300, spotY: 500, share: Furniture.books.photoShare)
+        XCTAssertGreaterThan(wide.width, wide.height)
+        XCTAssertEqual(wide.midX, 300, accuracy: 0.5)
+        XCTAssertTrue(CGRect(origin: .zero, size: size).contains(wide))
     }
 
     /// Messlatte Nr. 37, Muster Wiederwert: Nach dem Foto ist nur „sicher erkannt“ angehakt.
@@ -952,6 +957,38 @@ final class HabgutTests: XCTestCase {
         XCTAssertEqual(ItemSearch.results(items, query: "", filter: .check).count, count)
         XCTAssertEqual(sample.items.filter { $0.needsCheck(countConfirmed: false) }.count, count)
         XCTAssertEqual(Totals(items: items).openNote, T("open.note", T("n.things", count)))
+    }
+
+    /// Statt „prüfen“ steht die konkrete Frage da, und nur dort, wo etwas offen ist.
+    func testCheckAsksAConcreteQuestion() throws {
+        let sample = try demo()
+        for entry in sample.items {
+            XCTAssertEqual(entry.checkQuestion(countConfirmed: false) != nil, entry.needsCheck(countConfirmed: false), entry.name)
+            let item = Item(detected: entry, photo: nil)
+            XCTAssertEqual(item.checkQuestion, entry.checkQuestion(countConfirmed: false), entry.name)
+        }
+        XCTAssertEqual(CheckStatus.question(name: "Bücher", hasValue: true, isUnsure: true, isCountOpen: true), T("ask.count"))
+        XCTAssertEqual(CheckStatus.question(name: "Teppich, 160 × 230 cm", hasValue: true, isUnsure: true, isCountOpen: false), T("ask.size"))
+        XCTAssertEqual(CheckStatus.question(name: "Ring", hasValue: true, isUnsure: true, isCountOpen: false), T("ask.price"))
+        XCTAssertEqual(CheckStatus.question(name: "Ring", hasValue: false, isUnsure: false, isCountOpen: false), T("ask.value"))
+    }
+
+    /// Kissen und Bücher in den Farben des Beispielfotos trägt nur das Beispiel, nie eine eigene Sache.
+    func testSampleColorsStayWithTheSample() {
+        let own = Item(name: "Sofa, Stoff grau", category: .furniture)
+        own.shapeRaw = "sofa"
+        XCTAssertEqual(RoomPiece.list([own], in: .living).first?.isSample, false)
+        own.aiReason = T("demo.reason.1")
+        XCTAssertEqual(RoomPiece.list([own], in: .living).first?.isSample, true)
+        for name in ["m-sofa", "m-regal", "m-regal2", "m-tisch"] { XCTAssertNotNil(UIImage(named: "\(name)-beispiel"), name) }
+    }
+
+    /// Bei großer Schrift stehen höchstens zwei Räume nebeneinander.
+    func testLargePlanKeepsRoomsWide() {
+        let all = RoomKind.allCases
+        XCTAssertTrue(PlanLayout.rows(all.map(PlanLayout.weight), most: 2).allSatisfy { $0.count <= 2 })
+        let plan = PlanLayout.drawing(all, width: 353, large: true)
+        XCTAssertTrue(plan.rooms.allSatisfy { $0.width > 100 })
     }
 
     /// Die Form der KI ist freiwillig, übersteht die Sicherung und verschwindet, wenn der Nutzer die Art ändert.

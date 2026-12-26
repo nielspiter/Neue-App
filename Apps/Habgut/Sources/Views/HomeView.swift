@@ -29,15 +29,12 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 head(totals)
-                FloorPlanView(rooms: rooms.map { PlanRoom(room: $0) }, labels: !big) { id in
+                FloorPlanView(rooms: rooms.map { PlanRoom(room: $0) }, large: big) { id in
                     if let room = rooms.first(where: { $0.id == id }) { onOpen(room) }
                 }
                 .padding(.top, 18)
-                if big {
-                    scanButton.padding(.top, 20)
-                    roomRows.padding(.top, 14)
-                }
-                rows(all, checkCount: totals.checkCount).padding(.top, big ? 0 : 14)
+                if big { scanButton.padding(.top, 20) }
+                rows(all, checkCount: totals.checkCount).padding(.top, 14)
                 Button(T("rooms.edit")) { editRooms = true }
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Tone.line)
                     .frame(minHeight: 44)
@@ -93,42 +90,6 @@ struct HomeView: View {
         // Sonst bräche „fotografieren“ mitten im Wort.
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityIdentifier("home.scan")
-    }
-
-    /// Bei sehr großer Schrift stehen Name und Wert nicht unter den kleinen Räumen, sondern hier.
-    private var roomRows: some View {
-        ForEach(rooms) { room in
-            Button { onOpen(room) } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 12) {
-                        RoomFrame(pieces: RoomPiece.list(room.items, in: room.kind), isEmpty: room.items.isEmpty)
-                            .frame(width: 128)
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Tone.mute)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.bottom, 8)
-                    Text(room.name).font(.title3.weight(.semibold)).foregroundStyle(Tone.ink)
-                    Text(PlanRoom.valueText(room)).font(.title3).foregroundStyle(Tone.mute)
-                    if !room.items.isEmpty { roomState(room.totals.checkCount) }
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 14)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(PressDim())
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            .overlay(alignment: .bottom) { Rule() }
-        }
-    }
-
-    /// Stand eines Raums in Worten; ein leerer Raum sagt es schon mit „noch leer“ und dem Plus.
-    private func roomState(_ open: Int) -> some View {
-        Text(open > 0 ? T("home.check", open) : T("home.room.done"))
-            .font(.subheadline.weight(open > 0 ? .semibold : .regular))
-            .foregroundStyle(open > 0 ? Tone.ink : Tone.mute)
     }
 
     @ViewBuilder private func rows(_ items: [Item], checkCount: Int) -> some View {

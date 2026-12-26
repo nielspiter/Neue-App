@@ -17,6 +17,8 @@ enum Tone {
     static let floor = pair(0xF0F4F9, 0x182230)
     static let emptyWall = pair(0xF7F9FB, 0x111821)
     static let emptyFloor = pair(0xF2F5F9, 0x141C26)
+    /// Mauern im Grundriss: etwas leichter als das Blau der Knöpfe.
+    static let mauer = pair(0x5479AC, 0x6F95C8)
     static let edge = pair(0xC6D3E4, 0x31445B)
     static let hit = pair(0xC22F25, 0xFF9A8F)
     static let hitSoft = pair(0xF9CFCA, 0x4A2422)
@@ -72,10 +74,12 @@ enum Projection {
 /// Rechnet aus Räumen einen Grundriss: zwei bis drei Räume je Reihe, große Räume breiter.
 enum PlanLayout {
     /// Mauerstärke in Punkt.
-    static let wall: CGFloat = 4
+    static let wall: CGFloat = 3
     static let rowGap: CGFloat = 10
     /// Platz unter jedem Raum für Name und Wert.
     static let label: CGFloat = 44
+    /// Dasselbe bei sehr großer Schrift.
+    static let largeLabel: CGFloat = 66
 
     /// Breite eines Raums in Metern.
     static func width(_ kind: RoomKind) -> CGFloat {
@@ -102,13 +106,13 @@ enum PlanLayout {
         }
     }
 
-    /// Verteilt die Räume auf Reihen (Nummern der Räume je Reihe).
-    static func rows(_ weights: [Double]) -> [[Int]] {
+    /// Verteilt die Räume auf Reihen (Nummern der Räume je Reihe), höchstens `most` nebeneinander.
+    static func rows(_ weights: [Double], most: Int = 3) -> [[Int]] {
         var out: [[Int]] = []
         var row: [Int] = []
         var sum = 0.0
         for (index, weight) in weights.enumerated() {
-            if row.count >= 3 || (row.count == 2 && sum + weight > 2.7) {
+            if row.count >= most || (row.count == 2 && sum + weight > 2.7) {
                 out.append(row)
                 row = []
                 sum = 0
@@ -138,16 +142,18 @@ enum PlanLayout {
         var height: CGFloat = 0
     }
 
-    static func drawing(_ kinds: [RoomKind], width: CGFloat, labels: Bool = true) -> Drawing {
+    static func drawing(_ kinds: [RoomKind], width: CGFloat, labels: Bool = true, large: Bool = false) -> Drawing {
         var out = Drawing()
         guard !kinds.isEmpty, width > 60 else { return out }
         out.rooms = [CGRect](repeating: .zero, count: kinds.count)
         out.cells = out.rooms
         out.scales = [CGFloat](repeating: 1, count: kinds.count)
-        let foot = labels ? label : 0
+        let named = large ? largeLabel : label
+        let foot = labels ? named : 0
         let gap = labels ? rowGap : 0
         var y: CGFloat = 0
-        for row in rows(kinds.map(weight)) {
+        // Große Namen brauchen breite Räume.
+        for row in rows(kinds.map(weight), most: large ? 2 : 3) {
             let metres = row.reduce(CGFloat(0)) { $0 + self.width(kinds[$1]) }
             let free = width - wall * CGFloat(row.count + 1)
             // Ein einzelner Raum wird breiter statt riesig.
@@ -198,7 +204,9 @@ struct PlanRoom: Identifiable, Equatable {
         self.name = name
         self.value = value
         self.pieces = pieces.enumerated().map { piece in
-            RoomPiece(id: "\(kind.rawValue)-\(piece.offset)", kind: piece.element, color: colors.map { $0[piece.element] ?? .neutral })
+            let color = colors.map { $0[piece.element] ?? PieceColor.neutral }
+            let isSample = color != nil && color == piece.element.sampleColor
+            return RoomPiece(id: "\(kind.rawValue)-\(piece.offset)", kind: piece.element, color: color, isSample: isSample)
         }
         isEmpty = pieces.isEmpty
     }
@@ -239,7 +247,9 @@ struct PieceView: View {
     /// Bezug, Holz oder Lack in der erkannten Farbe, genau über dem Stück; der Bodenschatten bleibt.
     @ViewBuilder private func tint(_ kind: Furniture, _ size: CGFloat) -> some View {
         if let color = placed.piece.color, kind.takesColor {
-            ColorLayer(asset: kind.asset(copy: placed.piece.copy), color: color)
+            let asset = kind.asset(copy: placed.piece.copy)
+            ColorLayer(asset: asset, color: color)
+                .overlay { if placed.piece.isSample { Image("\(asset)-beispiel").resizable().interpolation(.high) } }
                 .frame(width: kind.body.width * size, height: kind.body.height * size)
                 .offset(x: (kind.body.left - kind.picture.left) * size, y: (kind.body.top - kind.picture.top) * size)
         }
@@ -357,7 +367,7 @@ struct RoomFrame: View {
             .padding(.top, PlanLayout.wall)
             .padding(.horizontal, PlanLayout.wall)
             // Der Rand ist die Mauer: oben und seitlich, vorn offen wie im Grundriss.
-            .background(Tone.line)
+            .background(Tone.mauer)
             .accessibilityHidden(true)
     }
 
@@ -377,20 +387,22 @@ struct RoomFrame: View {
 /// Die Wohnung als Modell. Erfasste Räume haben Möbel, leere ein Plus.
 struct FloorPlanView: View {
     let rooms: [PlanRoom]
-    /// Name und Wert unter jedem Raum; bei sehr großer Schrift stehen sie stattdessen als Zeilen unter dem Plan.
+    /// Name und Wert unter jedem Raum.
     var labels = true
+    /// Große Namen und Werte, dafür höchstens zwei Räume nebeneinander.
+    var large = false
     /// Leere Räume laden zum Fotografieren ein (nicht in der Schadensakte und nicht in reinen Bildern).
     var showsPlus = true
     var isPicture = false
     var onTap: (UUID) -> Void = { _ in }
 
     var body: some View {
-        PlanStack(kinds: rooms.map(\.kind), labels: labels) {
+        PlanStack(kinds: rooms.map(\.kind), labels: labels, large: large) {
             ForEach(rooms) { room in
                 if isPicture { cell(room) } else { button(room) }
             }
         }
-        .overlay { Walls(kinds: rooms.map(\.kind), labels: labels).allowsHitTesting(false).accessibilityHidden(true) }
+        .overlay { Walls(kinds: rooms.map(\.kind), labels: labels, large: large).allowsHitTesting(false).accessibilityHidden(true) }
     }
 
     private func button(_ room: PlanRoom) -> some View {
@@ -421,15 +433,17 @@ struct FloorPlanView: View {
     }
 
     private func label(_ room: PlanRoom) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+        let height = large ? PlanLayout.largeLabel : PlanLayout.label
+        let biggest: DynamicTypeSize = large ? .accessibility1 : .xLarge
+        return VStack(alignment: .leading, spacing: 1) {
             Text(room.name).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
             Text(room.value).font(.footnote).foregroundStyle(room.isHit ? Tone.hit : Tone.mute)
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .minimumScaleFactor(large ? 0.5 : 0.7)
+        .dynamicTypeSize(...biggest)
         .padding(.trailing, 6)
-        .frame(maxWidth: .infinity, minHeight: PlanLayout.label, maxHeight: PlanLayout.label, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .leading)
     }
 }
 
@@ -437,14 +451,15 @@ struct FloorPlanView: View {
 struct PlanStack: Layout {
     let kinds: [RoomKind]
     let labels: Bool
+    let large: Bool
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = min(proposal.width ?? 353, 4_000)
-        return CGSize(width: width, height: PlanLayout.drawing(kinds, width: width, labels: labels).height)
+        return CGSize(width: width, height: PlanLayout.drawing(kinds, width: width, labels: labels, large: large).height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let drawing = PlanLayout.drawing(kinds, width: bounds.width, labels: labels)
+        let drawing = PlanLayout.drawing(kinds, width: bounds.width, labels: labels, large: large)
         for (index, view) in subviews.enumerated() where drawing.cells.indices.contains(index) {
             let cell = drawing.cells[index]
             view.place(at: CGPoint(x: bounds.minX + cell.minX, y: bounds.minY + cell.minY), anchor: .topLeading,
@@ -457,10 +472,11 @@ struct PlanStack: Layout {
 private struct Walls: View {
     let kinds: [RoomKind]
     let labels: Bool
+    let large: Bool
 
     var body: some View {
         Canvas { context, size in
-            let drawing = PlanLayout.drawing(kinds, width: size.width, labels: labels)
+            let drawing = PlanLayout.drawing(kinds, width: size.width, labels: labels, large: large)
             var path = Path()
             let wall = PlanLayout.wall
             for row in drawing.rows {
@@ -470,7 +486,7 @@ private struct Walls: View {
             for room in drawing.rooms {
                 path.addRect(CGRect(x: room.maxX, y: room.minY - wall, width: wall, height: room.height + wall))
             }
-            context.fill(path, with: .color(Tone.line))
+            context.fill(path, with: .color(Tone.mauer))
         }
     }
 }
@@ -537,6 +553,24 @@ struct PlanPicture: View {
 
     var body: some View {
         FloorPlanView(rooms: rooms, labels: false, showsPlus: false, isPicture: true).accessibilityHidden(true)
+    }
+}
+
+/// Der Grundriss ganz klein neben einem Text. Groß gezeichnet und verkleinert, damit auch die Mauern fein werden.
+struct SmallPlan: View {
+    let rooms: [PlanRoom]
+    private static let drawn: CGFloat = 208
+    private static let width: CGFloat = 96
+    private static let height: CGFloat = 84
+
+    var body: some View {
+        let full = PlanLayout.drawing(rooms.map(\.kind), width: Self.drawn, labels: false).height
+        let factor = min(Self.width / Self.drawn, Self.height / max(full, 1))
+        FloorPlanView(rooms: rooms, labels: false, showsPlus: false, isPicture: true)
+            .frame(width: Self.drawn, height: full)
+            .scaleEffect(factor, anchor: .topLeading)
+            .frame(width: Self.drawn * factor, height: full * factor, alignment: .topLeading)
+            .accessibilityHidden(true)
     }
 }
 

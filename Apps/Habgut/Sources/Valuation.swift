@@ -112,6 +112,20 @@ enum CheckStatus {
     static func isNeeded(name: String, hasValue: Bool, isUnsure: Bool, isCountOpen: Bool) -> Bool {
         !hasValue || isUnsure || isCountOpen || name.isEmpty
     }
+
+    /// Was genau zu prüfen ist, als Frage; nil, wenn nichts offen ist.
+    static func question(name: String, hasValue: Bool, isUnsure: Bool, isCountOpen: Bool) -> String? {
+        if name.isEmpty { return T("ask.name") }
+        if isCountOpen { return T("ask.count") }
+        if !hasValue { return T("ask.value") }
+        guard isUnsure else { return nil }
+        return namesSize(name) ? T("ask.size") : T("ask.price")
+    }
+
+    /// Steht eine Größe in der Bezeichnung („160 × 230 cm“)? Dann hängt der Wert an ihr.
+    private static func namesSize(_ name: String) -> Bool {
+        name.range(of: #"\d\s*(×|x|cm\b)"#, options: .regularExpression) != nil
+    }
 }
 
 extension Item {
@@ -172,6 +186,10 @@ extension Item {
     /// Hier sollte der Nutzer noch einmal hinschauen: kein Wert, unsichere Schätzung, gezählte Menge oder kein Name.
     var needsCheck: Bool {
         CheckStatus.isNeeded(name: name, hasValue: valueSource != .none, isUnsure: isUnsureEstimate, isCountOpen: isCountEstimated)
+    }
+    /// Die Frage dazu, z. B. „Anzahl stimmt?“.
+    var checkQuestion: String? {
+        CheckStatus.question(name: name, hasValue: valueSource != .none, isUnsure: isUnsureEstimate, isCountOpen: isCountEstimated)
     }
     /// Name für Listen, auch wenn noch keiner eingetragen ist.
     var displayName: String { name.trimmingCharacters(in: .whitespaces).isEmpty ? T("item.unnamed") : name }

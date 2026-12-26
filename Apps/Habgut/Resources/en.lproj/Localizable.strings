@@ -158,7 +158,11 @@
 "list.empty" = "Your list is still empty. Start by photographing a room.";
 "item.new" = "New item";
 "item.unnamed" = "No name yet";
-"item.check" = "check";
+"ask.name" = "What is it?";
+"ask.count" = "Count right?";
+"ask.size" = "Size right?";
+"ask.price" = "Value right?";
+"ask.value" = "What does it cost new?";
 "item.hasreceipt" = "Receipt on file";
 "missing.photo" = "photo";
 "missing.date" = "purchase date";
@@ -186,6 +190,7 @@
 "edit.value.all.few" = "for all %d pieces";
 "edit.unsure" = "Please check: this is only a rough AI estimate. It’s best to enter a value yourself.";
 "edit.own" = "New today, per piece";
+"edit.own.enter" = "Enter your own value";
 "edit.qty" = "Quantity: %@";
 "edit.qty.about" = "Quantity: about %@, counted in the photo";
 "edit.value.footer" = "Most policies cover what it costs new today, not what you once paid. Your own value replaces the estimate.";
@@ -391,7 +396,6 @@
 "result.sub" = "Only ticked items go on the list.";
 "result.all" = "All %d";
 "result.none" = "None";
-"result.check" = "%@, check";
 "result.save.all" = "Add all %d";
 "result.save.all.one" = "Add %d item";
 "done.title" = "%@ is on your list.";
@@ -406,7 +410,6 @@
 "search.close" = "Close search";
 "check.low" = "low estimate %@%%";
 "check.high" = "high estimate %@%%";
-"home.room.done" = "recorded";
 "check.share" = "%@%%";
 "check.insured" = "%@ insured";
 "check.report" = "List as PDF";

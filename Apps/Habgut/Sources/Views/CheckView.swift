@@ -63,7 +63,7 @@ struct CheckView: View {
             VStack(alignment: .leading, spacing: 0) {
                 head
                 if big { reportButton.padding(.top, 20) }
-                rows.padding(.top, 24)
+                rows.padding(.top, big ? 24 : 12)
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, PageGrid.side)
@@ -88,10 +88,16 @@ struct CheckView: View {
             HeadNumber(above: now.totals.isApproximate ? T("check.head.about") : T("check.head"),
                        number: now.totals.all.isZero ? Euro.euro(0) : now.totals.headline)
             if insured > 0 {
-                ShareBar(low: now.share(now.totals.all.low), high: now.coverage).padding(.top, 20)
+                ShareBar(low: now.share(now.totals.all.low), high: now.coverage).padding(.top, big ? 20 : 14)
                 scale(now)
             }
-            Text(T("check.noverdict")).font(.subheadline).foregroundStyle(Tone.mute).padding(.top, insured > 0 ? 14 : 16)
+            HStack(alignment: .center, spacing: 14) {
+                Text(T("check.noverdict")).font(.subheadline).foregroundStyle(Tone.mute)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                // Worum es bei der Zahl geht: die eigene Wohnung. Bei sehr großer Schrift braucht der Satz die ganze Breite.
+                if !big, !rooms.isEmpty { SmallPlan(rooms: rooms.map { PlanRoom(room: $0) }) }
+            }
+            .padding(.top, big ? 14 : 10)
         }
     }
 

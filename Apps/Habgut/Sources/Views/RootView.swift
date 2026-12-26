@@ -195,7 +195,7 @@ enum ScreenshotSupport {
     /// Beispielbild für ein Stück: Ausschnitt aus dem gezeichneten Zimmer.
     private static func picture(_ entry: DetectedItem) -> Data? {
         guard let room = UIImage(named: "demo-scan") ?? file(), let x = entry.spotX, let y = entry.spotY else { return nil }
-        return Photo.crop(room, spotX: x, spotY: y, share: entry.photoShare)
+        return Photo.crop(room, spotX: x, spotY: y, share: entry.photoShare, wide: true)
     }
 
     private static func file() -> UIImage? {
@@ -290,6 +290,9 @@ enum ScreenshotSupport {
 /// Die mitgelieferte Beispiel-Auswertung in der gewählten Sprache (Vorführ-Betrieb und Bildschirmfotos).
 /// Zahlen und Orte stehen in `DemoInventory.json`, Namen und Begründungen in den Sprachdateien (`demo.item.1` und so weiter).
 enum DemoInventory {
+    /// Begründungen der Beispiel-Sachen; daran sind sie in der Liste zu erkennen.
+    static var reasons: Set<String> { Set((1...7).map { T("demo.reason.\($0)") }) }
+
     static func raw() -> InventoryAnalysis? {
         guard let url = Bundle.main.url(forResource: "DemoInventory", withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }

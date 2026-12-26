@@ -9,7 +9,6 @@ struct ItemEditView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var phase
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.displayScale) private var displayScale
     @Query(sort: \Room.createdAt) private var rooms: [Room]
     @Bindable var item: Item
 
@@ -22,6 +21,7 @@ struct ItemEditView: View {
     @State private var hasWarranty = false
     @State private var price = ""
     @State private var ownValue = ""
+    @FocusState private var typingOwn: Bool
     @State private var showReceipt = false
     @State private var loaded = false
     @State private var deleted = false
@@ -90,12 +90,6 @@ struct ItemEditView: View {
 
     private var photoSection: some View {
         Section {
-            if let data = item.photo, let image = UIImage(data: data) {
-                mainPhoto(image)
-                    .formRow()
-                    .listRowSeparator(.hidden)
-                    .accessibilityLabel(T("edit.photo.a11y"))
-            }
             TextField(T("edit.name"), text: $item.name, axis: .vertical)
                 .font(nameFont)
                 .accessibilityIdentifier("item.name")
@@ -103,20 +97,23 @@ struct ItemEditView: View {
                 .listRowSeparator(.hidden)
             // Ohne Bild steht der Knopf gleich hier, sonst weiter unten bei den übrigen Fotos.
             if item.photo == nil { PhotosPicker(T("edit.photo.add"), selection: $photoPick, matching: .images).ruledRow() }
+        } header: {
+            // Im Kopf der Gruppe, nicht als Zeile: Eine Zeile bekäme die runden Ecken der Gruppe.
+            if let data = item.photo, let image = UIImage(data: data) {
+                mainPhoto(image)
+                    .listRowInsets(EdgeInsets())
+                    .accessibilityLabel(T("edit.photo.a11y"))
+            }
         }
     }
 
-    /// Ein kleiner Ausschnitt bleibt klein und scharf in der Mitte einer ruhigen Fläche über die ganze Breite.
+    /// Randlos über die ganze Breite; der Ausschnitt liegt schon eng um die Sache (`Photo.wideRect`).
     private func mainPhoto(_ image: UIImage) -> some View {
-        let height: CGFloat = typeSize.isAccessibilitySize ? 160 : 190
-        let sharp = image.size.width * image.scale / max(displayScale, 1) * 1.5
-        let fills = sharp >= UIScreen.main.bounds.width - 2 * PageGrid.side
-        let side = min(height, max(sharp, 96))
-        return Color.clear
-            .frame(height: fills ? height : side)
-            .overlay { Image(uiImage: image).resizable().interpolation(.high).scaledToFill().frame(width: fills ? nil : side).clipped() }
-            .background(Tone.wall)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: typeSize.isAccessibilitySize ? 160 : 190)
+            .overlay { Image(uiImage: image).resizable().interpolation(.high).scaledToFill() }
+            .clipped()
     }
 
     /// In sehr großer Schrift wird ein langes Wort kleiner statt getrennt.
@@ -219,7 +216,7 @@ struct ItemEditView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 4)
-                euroField(T("edit.own"), text: $ownValue).accessibilityIdentifier("item.own")
+                ownField
                 Stepper(item.isCountEstimated ? T("edit.qty.about", "\(item.count)") : T("edit.qty", "\(item.count)"), value: count, in: 1...999)
                 if item.isCountEstimated {
                     Button(T("qty.confirm")) { item.quantityConfirmed = true }
@@ -231,6 +228,16 @@ struct ItemEditView: View {
         } footer: {
             footer(T("edit.value.footer"))
         }
+    }
+
+    /// Solange nichts eingetragen ist, sagt die Zeile, was man hier tun kann, statt „0 €“ zu behaupten.
+    private var ownField: some View {
+        let isAsking = ownValue.isEmpty && !typingOwn
+        let title = isAsking ? T("edit.own.enter") : T("edit.own")
+        return euroField(title, text: $ownValue, isAsking: isAsking, focus: $typingOwn)
+            .contentShape(Rectangle())
+            .onTapGesture { typingOwn = true }
+            .accessibilityIdentifier("item.own")
     }
 
     private var count: Binding<Int> {
@@ -420,9 +427,11 @@ struct ItemEditView: View {
             .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 4, trailing: 20))
     }
 
-    @ViewBuilder private func euroField(_ title: String, text: Binding<String>) -> some View {
+    @ViewBuilder private func euroField(_ title: String, text: Binding<String>, isAsking: Bool = false,
+                                        focus: FocusState<Bool>.Binding? = nil) -> some View {
         let field = HStack(spacing: 6) {
-            TextField("0", text: text)
+            TextField(isAsking ? "" : "0", text: text)
+                .modifier(OptionalFocus(focus: focus))
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                 .accessibilityLabel(title)
@@ -430,12 +439,12 @@ struct ItemEditView: View {
         }
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title)
+                Text(title).foregroundStyle(isAsking ? Tone.line : Tone.ink)
                 field
             }
         } else {
             HStack {
-                Text(title)
+                Text(title).foregroundStyle(isAsking ? Tone.line : Tone.ink)
                 Spacer(minLength: 12)
                 field.frame(maxWidth: 130)
             }
@@ -597,6 +606,15 @@ extension Item {
         let noPictures = photo == nil && receipt == nil && extraPhotos.isEmpty
         let noValue = aiHigh == 0 && (purchasePrice ?? 0) == 0 && (ownNewValue ?? 0) == 0
         return noText && noPictures && noValue && purchaseDate == nil && warrantyUntil == nil
+    }
+}
+
+/// Hängt ein Feld an eine Eingabemarke, wenn es eine gibt.
+private struct OptionalFocus: ViewModifier {
+    let focus: FocusState<Bool>.Binding?
+
+    func body(content: Content) -> some View {
+        if let focus { content.focused(focus) } else { content }
     }
 }
 

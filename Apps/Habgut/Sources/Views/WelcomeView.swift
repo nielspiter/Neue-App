@@ -12,13 +12,13 @@ struct WelcomeView: View {
 
     /// Fest aufgestellt wie im Entwurf; das Zimmer ist etwas enger als im Grundriss. Das Sofa lässt beide Regale frei.
     private static let pieces: [PlacedPiece] = [
-        PlacedPiece(piece: RoomPiece(id: "tv", kind: .tv, isHit: true), x: 3.72, depth: 0),
-        PlacedPiece(piece: RoomPiece(id: "rug", kind: .rug), x: 2.58, depth: 2.42),
-        PlacedPiece(piece: RoomPiece(id: "shelf-1", kind: .shelf), x: 0.42, depth: 0.18),
-        PlacedPiece(piece: RoomPiece(id: "shelf-2", kind: .shelf, copy: 1), x: 1.24, depth: 0.18),
-        PlacedPiece(piece: RoomPiece(id: "sofa", kind: .sofa), x: 2.64, depth: 0.62),
-        PlacedPiece(piece: RoomPiece(id: "lamp", kind: .lamp), x: 4.0, depth: 1),
-        PlacedPiece(piece: RoomPiece(id: "table", kind: .table), x: 2.58, depth: 2.3)
+        PlacedPiece(piece: RoomPiece(id: "tv", kind: .tv, isHit: true), x: 3.95, depth: 0),
+        PlacedPiece(piece: RoomPiece(id: "rug", kind: .rug), x: 2.8, depth: 2.42),
+        PlacedPiece(piece: RoomPiece(id: "shelf-1", kind: .shelf), x: 0.6, depth: 0.18),
+        PlacedPiece(piece: RoomPiece(id: "shelf-2", kind: .shelf, copy: 1), x: 1.42, depth: 0.18),
+        PlacedPiece(piece: RoomPiece(id: "sofa", kind: .sofa), x: 2.88, depth: 0.62),
+        PlacedPiece(piece: RoomPiece(id: "lamp", kind: .lamp), x: 4.2, depth: 1),
+        PlacedPiece(piece: RoomPiece(id: "table", kind: .table), x: 2.8, depth: 2.3)
     ]
 
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -63,7 +63,7 @@ struct WelcomeView: View {
     private func picture(top: CGFloat, height: CGFloat) -> some View {
         VStack(spacing: 0) {
             Rectangle().fill(Tone.wall).frame(height: max(top, 20) + 8)
-            RoomStage(pieces: Self.pieces, metres: 4.5, wallHeight: 2.4, depth: 3.85, missingWord: T("welcome.gone"))
+            RoomStage(pieces: Self.pieces, metres: 4.75, wallHeight: 2.4, depth: 4.1, missingWord: T("welcome.gone"))
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, maxHeight: height, alignment: .top)

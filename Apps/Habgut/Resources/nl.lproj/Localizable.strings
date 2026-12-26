@@ -158,7 +158,11 @@
 "list.empty" = "Je lijst is nog leeg. Begin met een foto van een kamer.";
 "item.new" = "Nieuw ding";
 "item.unnamed" = "Nog geen naam";
-"item.check" = "nakijken";
+"ask.name" = "Wat is het?";
+"ask.count" = "Aantal juist?";
+"ask.size" = "Maat juist?";
+"ask.price" = "Waarde juist?";
+"ask.value" = "Wat kost het nieuw?";
 "item.hasreceipt" = "Bon aanwezig";
 "missing.photo" = "foto";
 "missing.date" = "aankoopdatum";
@@ -186,6 +190,7 @@
 "edit.value.all.few" = "samen voor %d stuks";
 "edit.unsure" = "Nakijken: de AI heeft de waarde maar ruw geschat. Vul liever zelf een waarde in.";
 "edit.own" = "Nieuw vandaag, per stuk";
+"edit.own.enter" = "Eigen waarde invullen";
 "edit.qty" = "Aantal: %@";
 "edit.qty.about" = "Aantal: ongeveer %@, op de foto geteld";
 "edit.value.footer" = "Meestal is verzekerd wat het vandaag nieuw kost, niet wat je ooit betaalde. Je eigen waarde vervangt de schatting.";
@@ -391,7 +396,6 @@
 "result.sub" = "Alleen wat je aanvinkt komt op de lijst.";
 "result.all" = "Alle %d";
 "result.none" = "Geen";
-"result.check" = "%@, nakijken";
 "result.save.all" = "Alle %d toevoegen";
 "result.save.all.one" = "%d ding toevoegen";
 "done.title" = "%@ staat op de lijst.";
@@ -406,7 +410,6 @@
 "search.close" = "Zoeken sluiten";
 "check.low" = "lage schatting %@%%";
 "check.high" = "hoge schatting %@%%";
-"home.room.done" = "vastgelegd";
 "check.share" = "%@%%";
 "check.insured" = "%@ verzekerd";
 "check.report" = "Lijst als pdf";

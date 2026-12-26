@@ -18,7 +18,11 @@ struct PlanView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(T("plan.sub")).font(.body).foregroundStyle(Tone.mute).padding(.top, 6)
                 if big {
-                    ForEach(kinds) { Text($0.title).font(.body).foregroundStyle(Tone.ink).padding(.top, 12) }
+                    VStack(spacing: 0) {
+                        ForEach(kinds) { kind in LineRow(title: kind.title, symbol: "plus", action: begin) }
+                        Rule()
+                    }
+                    .padding(.top, 16)
                 } else {
                     let rooms = kinds.map { PlanRoom(kind: $0, name: $0.title, value: T("room.empty")) }
                     FloorPlanView(rooms: rooms) { _ in begin() }.padding(.top, 24)

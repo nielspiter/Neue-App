@@ -92,6 +92,8 @@ struct HabgutPaywall: View {
                 .padding(.bottom, 4)
             }
             .scrollBounceBehavior(.basedOnSize)
+            // Größte Schrift: Der Kaufknopf bleibt sichtbar, Preise und Bedingungen rollen darüber.
+            .bottomAction(isShown: big && choice != nil) { buy.dynamicTypeSize(...DynamicTypeSize.accessibility2) }
         }
         .background(Tone.page.ignoresSafeArea())
         .tint(Tone.line)
@@ -117,10 +119,9 @@ struct HabgutPaywall: View {
         links.padding(.top, 2)
     }
 
-    /// Größte Schrift: Preis und Knopf zuerst, das Bild am Ende.
+    /// Größte Schrift: Preise und Bedingungen zuerst, das Bild am Ende; der Knopf steht fest unten.
     @ViewBuilder private var bigPage: some View {
         plans.padding(.top, 12)
-        buy.padding(.top, 16)
         fineprint.padding(.top, 16)
         benefit.padding(.top, 24)
         links.padding(.top, 12)
@@ -182,15 +183,18 @@ struct HabgutPaywall: View {
 
     private func row(_ offer: Offer) -> some View {
         let isOn = offer.id == choice?.id
+        let ring: CGFloat = big ? 40 : 24
+        let chosenLine: CGFloat = big ? 12 : 7.5
+        let openLine: CGFloat = big ? 2.5 : 1.5
         return Button {
             Haptics.tick()
             chosen = offer.id
         } label: {
             HStack(alignment: big ? .top : .center, spacing: 12) {
                 Circle()
-                    .strokeBorder(isOn ? Tone.line : Tone.quiet, lineWidth: isOn ? 7.5 : 1.5)
-                    .frame(width: 24, height: 24)
-                    .padding(.top, big ? 10 : 0)
+                    .strokeBorder(isOn ? Tone.line : Tone.quiet, lineWidth: isOn ? chosenLine : openLine)
+                    .frame(width: ring, height: ring)
+                    .padding(.top, big ? 8 : 0)
                 if big { bigPrice(offer) } else { price(offer, isOn) }
             }
             .foregroundStyle(Tone.ink)
