@@ -205,6 +205,14 @@ final class BandTests: XCTestCase {
         XCTAssertEqual(boxed.boundingRect.maxY, 90, accuracy: 0.01, "Nichts läuft am Kästchen vorbei")
     }
 
+    /// Unter dem ersten kurzen Absatz läuft der Faden gerade hinab, sonst beginnt er in der Mitte seines Absatzes.
+    func testThreadHasNoKinkAtTheEdge() {
+        let near = ThreadPath.start(5)
+        let straight = ThreadPath.path(from: CGPoint(x: near, y: 13), turn: 30, to: 150)
+        XCTAssertEqual(straight.boundingRect.width, 0, accuracy: 0.01)
+        XCTAssertEqual(ThreadPath.start(120), 120, accuracy: 0.01)
+    }
+
     /// In der Zusammenfassung zeichnet der Kopf den Anfang des Fadens, das Ende läuft genauso ins Kästchen.
     func testThreadTailEndsInTheBox() throws {
         let end = try XCTUnwrap(ThreadPath.tail(from: -2, to: 150, box: CGPoint(x: 22, y: 60)).currentPoint)

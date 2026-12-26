@@ -93,6 +93,10 @@ enum ThreadPath {
     /// Mitte der Linie am linken Rand.
     private static let left: CGFloat = 1.5
 
+    /// Wo der Faden unter einem Absatz beginnt: in dessen Mitte. Liegt sie fast schon am linken Rand, läuft er gleich dort gerade hinab;
+    /// ein Schwung über wenige Punkte sähe aus wie ein Knick.
+    static func start(_ middle: CGFloat) -> CGFloat { middle - left < 9 ? left : middle }
+
     /// Vom Punkt senkrecht nach unten, bei `turn` im Bogen nach links bis zum Rand, dann senkrecht am Text entlang.
     /// Mit `box` biegt er am Ende nach rechts in die Mitte des Kästchens.
     static func path(from dot: CGPoint, turn: CGFloat, to bottom: CGFloat, box: CGPoint? = nil) -> Path {

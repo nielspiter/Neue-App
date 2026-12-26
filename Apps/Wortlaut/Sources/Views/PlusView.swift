@@ -168,9 +168,6 @@ struct PlusView: View {
                 .padding(.top, 4)
                 // Passt nicht alles, lässt sich der obere Teil blättern.
                 ViewThatFits(in: .vertical) {
-                    page(showsSample: true, size: 34, gap: 14, lane: 14, air: 32)
-                    page(showsSample: true, size: 32, gap: 14, lane: 14, air: 26)
-                    page(showsSample: true, size: 30, gap: 13, lane: 12, air: 20)
                     page(showsSample: true, size: 28, gap: 13)
                     page(showsSample: true, size: 26)
                     page(showsSample: true)
@@ -209,12 +206,12 @@ struct PlusView: View {
     private var titleText: String { canSummarize ? T("plus.title.todo") : T("plus.title") }
 
     /// Ein Beispiel, nicht mehr: mit Zusammenfassung eine Aufgabe, ohne sie ein markierter Satz. `size` macht den Satz auf großen Geräten größer, `isTight` stellt alles enger, `isSmall`
-    /// macht es kleiner, die Häkchen (`gap`) rücken erst zuletzt zusammen. `air` = Abstand zu den Preisen.
+    /// macht es kleiner, die Häkchen (`gap`) rücken erst zuletzt zusammen.
     private func page(showsSample: Bool, isTight: Bool = false, isSmall: Bool = false, size: CGFloat = 24,
-                      gap: CGFloat = 11, lane: CGFloat = 10, air: CGFloat = 14) -> some View {
+                      gap: CGFloat = 11) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if showsSample {
-                example(size: isSmall ? 20 : size, lane: lane)
+                example(size: isSmall ? 20 : size, lane: 10)
                     .padding(.top, isTight ? 8 : 18)
                 // Was übrig ist, verteilt sich: Über dem Zeitstrahl soll kein Loch stehen.
                 Color.clear.frame(minHeight: 0, idealHeight: 0, maxHeight: 24)
@@ -223,7 +220,7 @@ struct PlusView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppRecipe.margin)
-        .padding(.bottom, isTight ? 4 : air)
+        .padding(.bottom, isTight ? 4 : 14)
     }
 
     /// Bei großer Schrift: erst, was man bekommt, dann die Preise. Betrag und Tag stehen trotzdem immer unten am Knopf.
@@ -321,15 +318,11 @@ struct PlusView: View {
 
     // MARK: Was man bekommt
 
-    /// Was auf diesem iPhone wirklich geht, in zwei Zeilen. Ohne Apple Intelligence fehlt die Zusammenfassung; dann stehen die übrigen Vorteile mit
-    /// Zahlen da. Bei großer Schrift rollt die Seite, dort steht auch das Teilen.
+    /// Was auf diesem iPhone wirklich geht. Ohne Apple Intelligence fehlt die Zusammenfassung; dann stehen die übrigen Vorteile mit Zahlen da.
     private var advantages: [String] {
         // Bei großer Schrift einzeln: Kurze Zeilen brechen besser um.
-        if canSummarize {
-            return scrollsAll ? [T("plus.f.ai"), T("plus.f.talks"), T("plus.f.more")] : [T("plus.f.ai"), T("plus.f.all")]
-        }
-        let counted = [T("plus.f.talks.week", Allowance.freePerWeek), T("plus.f.folders", FoldersView.freeFolders)]
-        return scrollsAll ? counted + [T("plus.f.files")] : counted
+        if canSummarize { return [T("plus.f.ai")] + (scrollsAll ? [T("plus.f.talks"), T("plus.f.more")] : [T("plus.f.all"), T("plus.f.files")]) }
+        return [T("plus.f.talks.week", Allowance.freePerWeek), T("plus.f.folders", FoldersView.freeFolders), T("plus.f.files")]
     }
 
     /// Warum es hier keine Zusammenfassung gibt: Dem Modell fehlt nur die Sprache, oder es gibt keines.
@@ -525,7 +518,7 @@ struct PlusView: View {
     private var buyBar: some View {
         VStack(spacing: 0) {
             if !scrollsAll {
-                chargeLine.padding(.bottom, 16)
+                chargeLine.padding(.bottom, 12)
                 planList.padding(.bottom, 12)
             }
             Button { Task { await buy() } } label: {

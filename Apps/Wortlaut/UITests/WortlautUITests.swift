@@ -65,17 +65,17 @@ final class WortlautUITests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Englisch")).firstMatch.exists)
     }
 
-    /// „Wer spricht?“ fragt nach einem Satz; Liste und Mehrfachauswahl liegen dahinter, der Pfeil führt zurück.
-    func testSpeakerStepLeadsToTheListAndBack() {
+    /// „Wer spricht?“ beginnt mit der Liste; Mehrfachauswahl und Namen liegen darin, der Pfeil führt zurück.
+    func testSpeakerSheetStartsWithTheList() {
         launch(["-seedDemo", "YES", "-openFirst", "YES", "-demoNaming", "YES", "-shotSheet", "speaker"])
-        let list = app.buttons["speaker.list"]
-        XCTAssertTrue(list.waitForExistence(timeout: 20))
+        let many = app.buttons["speaker.many"]
+        XCTAssertTrue(many.waitForExistence(timeout: 20))
         XCTAssertTrue(app.buttons["speaker.skip"].exists)
-        XCTAssertFalse(app.buttons["speaker.many"].exists)
-        list.tap()
-        XCTAssertTrue(app.buttons["speaker.many"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["speaker.new"].exists)
+        many.tap()
+        XCTAssertTrue(app.buttons["speaker.single"].waitForExistence(timeout: 5))
         app.buttons["speaker.back"].tap()
-        XCTAssertTrue(list.waitForExistence(timeout: 5))
+        XCTAssertTrue(many.waitForExistence(timeout: 5))
     }
 
     func testDeleteAllAsksAndDeletes() {
