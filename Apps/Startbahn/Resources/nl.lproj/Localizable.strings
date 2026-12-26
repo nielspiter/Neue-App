@@ -92,6 +92,7 @@
 "log.all" = "Alle jaren";
 "log.change" = "Jaar";
 "log.summary" = "%d vluchten · %@ in de lucht";
+"log.summary.one" = "%d vlucht · %@ in de lucht";
 "log.earth" = "Eén keer rond de aarde";
 "log.earthLeft" = "nog %@ km";
 "log.earthDone" = "gehaald +%@ km";

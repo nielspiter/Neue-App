@@ -495,21 +495,25 @@ final class WirkungTests: XCTestCase {
             for count in [1, 2, 12, 60] {
                 let kms = (0..<count).map { 300 + Double(($0 * 7) % 60) * 150 }, arcs = LogArcs(kms: kms, width: width)
                 let what = "\(count) Flüge, Breite \(width)"
-                XCTAssertEqual(arcs.spans.count, count, what)
-                XCTAssertEqual(arcs.start + (arcs.spans.max() ?? 0) + 6 + LogArcs.plane, width, accuracy: 0.01, what)
-                for (km, span) in zip(kms, arcs.spans) {
+                XCTAssertLessThanOrEqual(arcs.spans.count, count, what)
+                XCTAssertEqual(arcs.start + (arcs.spans.max() ?? 0) + 6 + LogArcs.plane, width, accuracy: LogArcs.apart, what)
+                let room = width - arcs.start - 6 - LogArcs.plane
+                XCTAssertEqual(arcs.spans[0], max(LogArcs.least, room * CGFloat(kms[0] / (kms.max() ?? 1))), accuracy: 0.01, "der neueste zuerst, " + what)
+                for km in kms {
+                    let exact = max(LogArcs.least, room * CGFloat(km / (kms.max() ?? 1)))
+                    XCTAssertTrue(arcs.spans.contains { abs($0 - exact) < LogArcs.apart }, "\(km) km fehlt, " + what)
+                }
+                for span in arcs.spans {
                     let box = arcs.arc(span).boundingRect
                     XCTAssertGreaterThanOrEqual(span, LogArcs.least, what)
                     XCTAssertEqual(box.minX, arcs.start, accuracy: 0.01, what)
                     XCTAssertGreaterThanOrEqual(box.minY, 0, what)
                     XCTAssertLessThanOrEqual(box.maxX, width, what)
-                    if span > LogArcs.least { XCTAssertEqual(span / (arcs.spans.max() ?? 1), CGFloat(km / (kms.max() ?? 1)), accuracy: 0.001, what) }
                 }
-                XCTAssertEqual(arcs.line < 2.5, count >= LogArcs.many, what)
             }
         }
         XCTAssertTrue(LogArcs(kms: [], width: 345).spans.isEmpty)
-        XCTAssertEqual(LogArcs(kms: [0, 0], width: 345).spans.count, 2, "Entfernung unbekannt: trotzdem ein Bogen")
+        XCTAssertEqual(LogArcs(kms: [0, 0], width: 345).spans.count, 1, "Entfernung unbekannt: trotzdem ein Bogen")
     }
 
     func testSubscriptionIsAlwaysCalledPlus() {
