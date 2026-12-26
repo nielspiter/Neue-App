@@ -27,7 +27,7 @@ struct ExpiredView: View {
                 StrokeBar(marks: (sure + check).map { selected.contains($0.id) ? .goes : .open }).padding(.top, 10)
                 if !sure.isEmpty {
                     SectionHead(title: T("expired.sureHead"), value: Fmt.size(sure.map(\.item))).padding(.top, 14)
-                    // So niedrig, dass auch unter der ersten Reihe „Zum Prüfen“ die Namen über dem Knopf stehen (iPhone 17e).
+                    // Hoch genug, dass Flug, Name und Nummer im Vorschaubild ganz zu lesen sind.
                     grid(sure, height: 112).padding(.top, 10)
                 }
                 if !check.isEmpty {
