@@ -5,7 +5,7 @@
 "alarm.discard.title" = "Tus cambios aún no están guardados.";
 "alarm.keep" = "Seguir editando";
 "alarm.set" = "Poner la alarma: %@";
-"bed.ask.sub" = "Basta con una hora aproximada. Ayer no tocaste «Anotar la noche».";
+"bed.ask.sub" = "Basta con una hora aproximada. Ayer no tocaste «Me acuesto».";
 "bed.ask.title" = "¿Cuándo te acostaste?";
 "common.cancel" = "Cancelar";
 "common.done" = "Listo";
@@ -26,7 +26,7 @@
 "diary.add.text" = "Añadir";
 "diary.bed.missing" = "Falta la hora de acostarte";
 "diary.day.missing" = "Sin entrada, toca para añadirla";
-"diary.empty.body" = "Pon la alarma por la noche y toca «Anotar la noche» al acostarte.";
+"diary.empty.body" = "Pon la alarma por la noche y toca «Me acuesto» al acostarte.";
 "diary.empty.go" = "Ir a Noche";
 "diary.empty.title" = "Tu primera noche empieza hoy";
 "diary.foot" = "Fecha al levantarte · tus propios datos";
@@ -40,7 +40,7 @@
 "evening.note" = "Anotar el día";
 "evening.one" = "Hoy: %@";
 "evening.sub" = "Elige lo que se aplica a hoy. Ayuda a comparar después. También puedes saltártelo.";
-"evening.tip" = "Al acostarte, toca «Anotar la noche». Pon el iPhone a cargar y bloquéalo, deja Tintono abierto.";
+"evening.tip" = "Al acostarte, toca «Me acuesto». Pon el iPhone a cargar y bloquéalo, deja Tintono abierto.";
 "evening.title" = "¿Qué tal tu tarde-noche?";
 "facts.allow" = "Permitir alarma de reserva";
 "facts.also" = "También suena si";
@@ -48,7 +48,7 @@
 "facts.closed.missing" = "Falta el permiso para ello.";
 "facts.closed.notification" = "Entonces solo llegan notificaciones con sonido. Si el iPhone está en silencio, tampoco suenan.";
 "facts.closed.system" = "Entonces suena la alarma de reserva, fuerte desde el principio: %@.";
-"facts.forgot" = "no tocaste «Anotar la noche»";
+"facts.forgot" = "no tocaste «Me acuesto»";
 "facts.loud" = "fuerte";
 "facts.not" = "No suena si";
 "facts.off" = "el iPhone está apagado o sin batería";
@@ -75,7 +75,8 @@
 "home.day.tomorrow" = "Mañana, %@";
 "home.free" = "Noche sin alarma";
 "home.last.add" = "Anotar anoche";
-"home.sun.night" = "Opcional, al acostarte";
+"home.sun.anyway" = "La alarma suena también sin esto.";
+"home.sun.night" = "Guarda tu hora de dormir";
 "home.sun.sub" = "Poner la alarma";
 "home.unset" = "Aún sin poner";
 "home.without" = "Esta noche sin alarma";
@@ -173,7 +174,7 @@
 "pdf.filename" = "Registro de sueño";
 "pdf.footer" = "Tintono no ofrece ningún diagnóstico.";
 "pdf.nights" = "Noches";
-"pdf.note" = "Todos los datos proceden de las anotaciones personales; no se ha medido nada. «En cama» va de «Anotar la noche» hasta levantarse. «Sueño» es ese tiempo menos el estimado para dormirse; el tiempo despierto por la noche no se resta. «–» significa: sin indicar.";
+"pdf.note" = "Todos los datos proceden de las anotaciones personales; no se ha medido nada. «En cama» va de «Me acuesto» hasta levantarse. «Sueño» es ese tiempo menos el estimado para dormirse; el tiempo despierto por la noche no se resta. «–» significa: sin indicar.";
 "pdf.subtitle" = "Creado con Tintono el %@";
 "pdf.title" = "Registro de sueño";
 "plan.bed" = "Acostarse hacia las";
@@ -246,7 +247,7 @@
 "q.wake.title" = "¿A qué hora quieres levantarte?";
 "ramp.handle" = "Inicio del sonido suave";
 "reminder.at" = "a las %@";
-"reminder.body" = "Hora de ir desconectando. Pon la alarma y toca «Anotar la noche» al acostarte.";
+"reminder.body" = "Hora de ir desconectando. Pon la alarma y toca «Me acuesto» al acostarte.";
 "reminder.denied" = "Las notificaciones están desactivadas para Tintono. Permitirlas en Ajustes";
 "reminder.offer" = "Ha cambiado la hora de despertar o el sueño que necesitas. ¿Mover el recordatorio a las %@?";
 "reminder.offer.keep" = "Dejar la hora";
@@ -263,7 +264,7 @@
 "settings.sound" = "Sonido de alarma";
 "settings.sound.hint" = "Elige el sonido y reproduce una muestra";
 "settings.vibrate" = "Vibrar";
-"sleep.button" = "Anotar la noche";
+"sleep.button" = "Me acuesto";
 "sound.bells" = "Campanas matutinas";
 "sound.bowl" = "Cuenco tibetano";
 "sound.wood" = "Marimba";
@@ -291,10 +292,13 @@
 "trend.group.early" = "Antes de medianoche";
 "trend.group.late" = "Después de medianoche";
 "trend.inbed" = "En la cama, de media";
+"trend.inbed.short" = "En la cama";
 "trend.locked.button" = "Ver Tintono Plus";
 "trend.locked.title" = "30 días con Tintono Plus";
 "trend.locked.title.all" = "Todos los meses con Tintono Plus";
 "trend.locked.yours" = "Soles grises: entradas anteriores de tu diario (%d).";
+"trend.mean" = "Media, %@";
+"trend.night" = "Noche %@";
 "trend.note.better" = "%@: mejores mañanas.";
 "trend.note.worse" = "%@: peores mañanas.";
 "trend.say.early" = "En la cama antes de medianoche: mejores mañanas.";

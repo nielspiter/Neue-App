@@ -4,8 +4,8 @@ import Combine
 import PhotoCore
 
 /// Verlauf: ein Satz aus den eigenen Einträgen, darunter als Beleg zwei große Durchschnittssonnen, vor und nach Mitternacht (alle Monate:
-/// je Monat eine). Bei 7 Tagen folgt jede Nacht als kleine Sonne; angetippt nennt sie Gefühl und Uhrzeit. Dann die mittlere Nacht und der
-/// Vergleich der Abende. Mit Plus steht über 30 Tagen und allen Monaten zuerst der Vergleich, den die Bezahlseite verspricht.
+/// je Monat eine). Bei 7 Tagen folgt jede Nacht als kleine Sonne; darunter steht die angetippte Nacht. Dann, mit eigener Überschrift, der
+/// Schnitt und der Vergleich der Abende. Mit Plus steht über 30 Tagen und allen Monaten zuerst der Vergleich, den die Bezahlseite verspricht.
 struct TrendView: View {
     var onNight: () -> Void = {}
 
@@ -140,7 +140,7 @@ struct TrendView: View {
             suns(facts).padding(.top, 20)
             if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .all ? 20 : 12) }
             if range == .week { week(facts).padding(.top, 24) }
-            values(facts).padding(.top, range == .week ? 8 : 30)
+            values(facts).padding(.top, 30)
             comparison(without: lead?.note)
         }
     }
@@ -183,8 +183,9 @@ struct TrendView: View {
         if let shown = WeekSuns.shown(items, selected: selectedNight) {
             VStack(spacing: 0) {
                 WeekSuns(items: items, selected: shown.id) { selectedNight = $0 }
-                ListRow(title: Feeling.title(Int(shown.feeling.rounded())), bold: true, arrow: false, line: false) {
-                    Text(PlanOverview.bedTitle + " " + shown.detail).font(Typo.text(17)).monospacedDigit()
+                ListRow(title: T("trend.night", shown.label), height: 48, bold: true, arrow: false, line: false) {
+                    Text(Feeling.title(Int(shown.feeling.rounded())) + ", " + T("plan.short.bed") + " " + shown.detail)
+                        .font(Typo.text(17)).monospacedDigit().foregroundStyle(Palette.ink)
                 }
                 // Jede Sonne liest beides schon vor.
                 .accessibilityHidden(true)
@@ -235,7 +236,9 @@ struct TrendView: View {
     }
 
     private func values(_ facts: [NightFacts]) -> some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
+            // Trennt den Schnitt von der einzelnen Nacht darüber.
+            if range != .all { PageTitle(T("trend.mean", range.title), size: 21).padding(.bottom, 4) }
             // Die Monatssonnen zeigen nicht, was die Überschrift sagt: Hier steht der Beleg.
             if range == .all {
                 ForEach(SunGroup.make(facts)) { group in
@@ -251,7 +254,7 @@ struct TrendView: View {
     }
 
     /// Zeit im Bett, Zubettgehzeit und Gefühl als eine gezeichnete Nacht. Bei 7 und 30 Tagen steht sie unter der Leiste
-    /// angeschnitten, bei sehr großer Schrift ist sie zu breit: dann als Zeilen.
+    /// angeschnitten, bei sehr großer Schrift ist sie zu breit: dann als Zeilen. Das Gefühl zeigen bei 7 und 30 Tagen schon die großen Sonnen.
     @ViewBuilder private func averageNight(_ facts: [NightFacts]) -> some View {
         let length = SleepMath.averageInBed(facts).map { SleepMath.durationText($0) }
         let regular = SleepMath.bedtimeRegularity(facts)
@@ -262,14 +265,14 @@ struct TrendView: View {
             AverageNight(bed: bed, spread: spread, length: length, feeling: feeling)
                 .padding(.top, 24)
         } else {
-            if let length { valueRow(T("trend.inbed"), length) }
+            if let length { valueRow(T(range == .all ? "trend.inbed" : "trend.inbed.short"), length, line: range == .all) }
             if let bed { valueRow(T("trend.bedtime"), bed, detail: spread) }
-            if let feeling { valueRow(T("trend.feeling"), Feeling.title(Int(feeling.rounded())), sun: feeling.rounded()) }
+            if range == .all, let feeling { valueRow(T("trend.feeling"), Feeling.title(Int(feeling.rounded())), sun: feeling.rounded()) }
         }
     }
 
-    private func valueRow(_ title: String, _ value: String, detail: String? = nil, sun: Double? = nil) -> some View {
-        ListRow(title: title, arrow: false) {
+    private func valueRow(_ title: String, _ value: String, detail: String? = nil, sun: Double? = nil, line: Bool = true) -> some View {
+        ListRow(title: title, arrow: false, line: line) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 if let detail { Text(detail).font(Typo.text(15)).foregroundStyle(Palette.muted) }
                 Text(value).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
@@ -286,16 +289,16 @@ struct TrendView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Leer: sieben Tage, über denen noch keine Sonne steht, und der Weg zur ersten Nacht. Kein Beispiel: Es widerspräche dem Satz darüber.
+    /// Leer: eine graue Woche zeigt, was hier stehen wird, und heißt auch Beispiel.
     private var empty: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let example = SunGroup.items(PlusPreview.example(days: 7, step: 1, now: today), paleBefore: .distantFuture)
+        return VStack(alignment: .leading, spacing: 0) {
             PageTitle(T("trend.empty"), size: 28)
             footnote(T("trend.empty.sub")).padding(.top, 6)
-            if range == .week {
-                WeekSuns(items: WeekSuns.emptyWeek(now: today), selected: nil, isEmpty: true)
-                    .accessibilityHidden(true)
-                    .padding(.top, 60)
-            }
+            SunRows(items: example)
+                .accessibilityHidden(true)
+                .padding(.top, 20)
+            footnote(T("preview.example")).padding(.top, 16)
             InlineAction { nightButton.padding(.top, 24) }
         }
     }

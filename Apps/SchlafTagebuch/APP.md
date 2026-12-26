@@ -1,6 +1,6 @@
 # Tintono (Ordner `SchlafTagebuch`)
 
-**Zweck:** Schlaf-Tagebuch mit sanftem Wecker: abends „Nacht eintragen“, morgens weckt ein eigener Glockenton, der im
+**Zweck:** Schlaf-Tagebuch mit sanftem Wecker: abends „Jetzt hinlegen“, morgens weckt ein eigener Glockenton, der im
 gewählten Fenster langsam lauter wird; danach in wenigen Sekunden eintragen, wie man geschlafen hat. Verlauf und ein
 Schlafprotokoll als PDF für den Arzttermin.
 
@@ -15,8 +15,8 @@ Schlafprotokoll als PDF für den Arzttermin.
 | Gratis | Wecker, Tagebuch, Morgen-Eintrag, Verlauf der letzten 7 Tage, alle Nächte als Tabelle (CSV) |
 | Plus | Verlauf 30 Tage und alle Monate, Abend-Notizen im Vergleich, Schlafprotokoll als PDF |
 | Leitbild | Sleep Cycle (`LEITBILD.md`), Menü Nacht · Tagebuch · Verlauf · Ich |
-| Aussehen | Projektstandard: Weiß/Schwarz als einheitlicher Grund, Flächen `#F3F5F8`, ein Akzent: frisches Bernstein `#F59E1B`, nur für Sonne, Ringe und den Haken „gestellt“, nie als Schrift; Hauptknöpfe Tinte `#191C23`, überall SF Pro. Ein Zeichen: **die Sonne auf dem Horizont**. Abends ist sie der Knopf: erst „Wecker stellen“, gestellt „Nacht eintragen“, danach geht sie unter. Ringe = der Ton, nur beim Wecker (mehr Ringe = lauter, die Sonne bleibt dann gleich hoch): auf der Startseite grau, solange nichts gestellt ist, dann Bernstein, je vier Minuten sanfter Anstieg einer; morgens kommen sie dazu, wenn es klingt. Höhe der Sonne = nur, wie gut man geschlafen hat; dasselbe Wort steht überall gleich hoch. Von 20 bis 6 Uhr von selbst dunkel (Schalter unter „Ich“ › „Einstellungen“) |
-| Aufbau | Eigener Einstieg (Begrüßung → Weckzeit → Schlafbedarf → Plan → App), eigene Text-Menüleiste, eigene Bezahlseite (`PlusScreen`) mit echter Vorschau, Nebenwege der Startseite als Wort mit Pfeil unter dem Horizont, auf „So klingelt der Wecker“ der Ton als fünf dicker werdende Bögen auf ihrer Uhrzeit (dieselbe Zeichnung wie auf der Weckzeit-Seite), unter „Ich“ der Schlafplan groß, das Protokoll mit 14 Nächten als Sonnen, darunter eine Liste; Verlauf 7 Tage: zwei große Durchschnittssonnen, darunter jede Nacht als kleine Sonne, Gefühl und Uhrzeit beim Antippen; Abends dunkel, Sprache, Daten unter „Einstellungen“ |
+| Aussehen | Projektstandard: Weiß/Schwarz als einheitlicher Grund, Flächen `#F3F5F8`, ein Akzent: frisches Bernstein `#F59E1B`, nur für Sonne, Ringe und den Haken „gestellt“, nie als Schrift; Hauptknöpfe Tinte `#191C23`, überall SF Pro. Ein Zeichen: **die Sonne auf dem Horizont**. Abends ist sie der Knopf: erst „Wecker stellen“, gestellt „Jetzt hinlegen“, danach geht sie unter. Abends steht sie tief und gedämpft, morgens beim Klingeln hoch und hell. Ringe = der Ton, nur beim Wecker (mehr Ringe = lauter): auf der Startseite grau, solange nichts gestellt ist, dann Bernstein, je vier Minuten sanfter Anstieg einer; morgens kommen sie dazu, wenn es klingt. Ohne Ringe zeigt die Höhe der Sonne, wie gut man geschlafen hat; dasselbe Wort steht überall gleich hoch. Von 20 bis 6 Uhr von selbst dunkel (Schalter unter „Ich“ › „Einstellungen“) |
+| Aufbau | Eigener Einstieg (Begrüßung → Weckzeit → Schlafbedarf → Plan → App), eigene Text-Menüleiste, eigene Bezahlseite (`PlusScreen`) mit echter Vorschau, Nebenwege der Startseite als Wort mit Pfeil unter dem Horizont, auf „So klingelt der Wecker“ der Ton als fünf Sonnen mit immer mehr Ringen, je auf ihrer Uhrzeit, unter „Ich“ der Schlafplan groß, das Protokoll mit 14 Nächten als Sonnen (fehlende Tage als Lücke), darunter eine Liste; Verlauf 7 Tage: zwei große Durchschnittssonnen, darunter jede Nacht als kleine Sonne, die angetippte als „Nacht Fr/Sa“, davon getrennt „Schnitt, 7 Tage“; Abends dunkel, Sprache, Daten unter „Einstellungen“ |
 
 ## Eigener Nutzen (Apple 4.3)
 - Sanfter Wecker ohne Messung: Ton beginnt im Fenster (0 bis 40 Min, am Griff unter der Uhrzeit einstellbar) leise und wird bis zur Weckzeit voll laut; Schlummern endet nie vor der gestellten Weckzeit;
@@ -27,11 +27,11 @@ Schlafprotokoll als PDF für den Arzttermin.
 - Schlafprotokoll der letzten 14 Nächte als PDF zum Teilen (Arzttermin).
 
 ## Besonderheiten und Restrisiko
-- Zwei Schritte: Abends den Wecker stellen (Sonne oder „Wecker auf 7:00 stellen“ auf der Weckzeit-Seite), beim Hinlegen „Nacht eintragen“. Der
-  Wecker läuft samt Ersatzwecker ab dem Stellen; die Bettzeit zählt erst ab „Nacht eintragen“. Wer das vergisst, wird trotzdem geweckt
+- Zwei Schritte: Abends den Wecker stellen (Sonne oder „Wecker auf 7:00 stellen“ auf der Weckzeit-Seite), im Bett „Jetzt hinlegen“. Der
+  Wecker läuft samt Ersatzwecker ab dem Stellen; die Bettzeit zählt erst ab „Jetzt hinlegen“. Wer das vergisst, wird trotzdem geweckt
   und morgens nach der Bettzeit gefragt; bis zur Antwort zählt die Nacht in Verlauf, Protokoll und Tabelle nicht mit
   (`Night.bedtimeIsOpen`). Direkt nach dem Stellen nimmt die Sonne eine Sekunde keinen Tipp an, sonst begänne ein Doppeltipp die Nacht.
-- „Noch nicht im Bett“ auf dem Nachtbildschirm nimmt „Nacht eintragen“ zurück, der Wecker bleibt gestellt. „Ändern“ geht vor und nach „Nacht eintragen“. Eine Auswahl von
+- „Noch nicht im Bett“ auf dem Nachtbildschirm nimmt „Jetzt hinlegen“ zurück, der Wecker bleibt gestellt. „Ändern“ geht vor und nach „Jetzt hinlegen“. Eine Auswahl von
   Wochentagen gibt es bewusst nicht, solange die App nicht verlässlich von selbst klingeln kann.
 - „Nacht ohne Wecker“ gilt nur für die eine Nacht. Im Morgen-Eintrag ist nichts vorausgewählt.
 - Kein Medizinprodukt: misst nichts, keine Schlafphasen, kein Wert, keine Diagnose. Hinweis „bei anhaltenden Schlafproblemen
@@ -52,6 +52,6 @@ Nichts verlässt das iPhone. Mitteilungen und Ersatzwecker werden nur lokal gepl
 
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Inhaber).
-- Zuerst am echten iPhone prüfen: Um 18 Uhr stellen, den Abend über Video, Anruf, Kamera und Spiel benutzen, sperren, nie „Nacht eintragen“ tippen. Übersteht
+- Zuerst am echten iPhone prüfen: Um 18 Uhr stellen, den Abend über Video, Anruf, Kamera und Spiel benutzen, sperren, nie „Jetzt hinlegen“ tippen. Übersteht
   der stille Ton das nicht, weckt nur der Ersatzwecker eine Minute später (vor iOS 26 nur Mitteilungen). Akkuverbrauch mitmessen.
 - Wecker am echten iPhone prüfen: über Nacht gesperrt, beendet, stumm, Anruf in der Nacht, Schlummern im leisen Vorlauf (6:42) und am Ersatzwecker, „Ändern“ nach dem Stellen.

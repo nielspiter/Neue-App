@@ -5,7 +5,7 @@
 "alarm.discard.title" = "Vos modifications ne sont pas encore enregistrées.";
 "alarm.keep" = "Continuer";
 "alarm.set" = "Régler le réveil sur %@";
-"bed.ask.sub" = "Une heure approximative suffit. Hier, vous n’avez pas touché « Noter la nuit ».";
+"bed.ask.sub" = "Une heure approximative suffit. Hier, vous n’avez pas touché « Je me couche ».";
 "bed.ask.title" = "À quelle heure étiez-vous au lit ?";
 "common.cancel" = "Annuler";
 "common.done" = "Terminé";
@@ -26,7 +26,7 @@
 "diary.add.text" = "Ajouter";
 "diary.bed.missing" = "Heure du coucher manquante";
 "diary.day.missing" = "Aucune entrée, touchez pour en ajouter une";
-"diary.empty.body" = "Le soir, réglez le réveil, puis touchez « Noter la nuit » au coucher.";
+"diary.empty.body" = "Le soir, réglez le réveil, puis touchez « Je me couche » au coucher.";
 "diary.empty.go" = "Aller à Nuit";
 "diary.empty.title" = "Votre première nuit commence ce soir";
 "diary.foot" = "Date du lever · vos propres saisies";
@@ -40,7 +40,7 @@
 "evening.note" = "Noter la soirée";
 "evening.one" = "Soirée : %@";
 "evening.sub" = "Choisissez ce qui s’applique à aujourd’hui. Cela servira aux comparaisons. Vous pouvez aussi passer.";
-"evening.tip" = "Au coucher, touchez « Noter la nuit ». Branchez et verrouillez l’iPhone, laissez Tintono ouvert.";
+"evening.tip" = "Au coucher, touchez « Je me couche ». Branchez et verrouillez l’iPhone, laissez Tintono ouvert.";
 "evening.title" = "Comment était votre soirée ?";
 "facts.allow" = "Autoriser le réveil de secours";
 "facts.also" = "Il sonne aussi si";
@@ -48,7 +48,7 @@
 "facts.closed.missing" = "L’autorisation nécessaire manque.";
 "facts.closed.notification" = "Seules des notifications sonores arrivent alors. Si l’iPhone est en silencieux, elles restent muettes.";
 "facts.closed.system" = "Le réveil de secours sonne alors à %@, fort dès le début.";
-"facts.forgot" = "vous n’avez pas touché « Noter la nuit »";
+"facts.forgot" = "vous n’avez pas touché « Je me couche »";
 "facts.loud" = "fort";
 "facts.not" = "Il ne sonne pas si";
 "facts.off" = "l’iPhone est éteint ou déchargé";
@@ -75,7 +75,8 @@
 "home.day.tomorrow" = "Demain, %@";
 "home.free" = "Nuit sans réveil";
 "home.last.add" = "Noter la nuit dernière";
-"home.sun.night" = "Facultatif, au coucher";
+"home.sun.anyway" = "Le réveil sonne aussi sans cela.";
+"home.sun.night" = "Note l’heure du coucher";
 "home.sun.sub" = "Régler le réveil";
 "home.unset" = "Pas encore réglé";
 "home.without" = "Sans réveil cette nuit";
@@ -173,7 +174,7 @@
 "pdf.filename" = "Relevé du sommeil";
 "pdf.footer" = "Tintono ne pose aucun diagnostic.";
 "pdf.nights" = "Nuits";
-"pdf.note" = "Toutes les données proviennent des saisies personnelles ; rien n’a été mesuré. « Au lit » va de « Noter la nuit » au lever. « Sommeil » est ce temps moins l’endormissement estimé ; les éveils nocturnes ne sont pas déduits. « – » signifie : non indiqué.";
+"pdf.note" = "Toutes les données proviennent des saisies personnelles ; rien n’a été mesuré. « Au lit » va de « Je me couche » au lever. « Sommeil » est ce temps moins l’endormissement estimé ; les éveils nocturnes ne sont pas déduits. « – » signifie : non indiqué.";
 "pdf.subtitle" = "Créé avec Tintono le %@";
 "pdf.title" = "Relevé du sommeil";
 "plan.bed" = "Se coucher vers";
@@ -246,7 +247,7 @@
 "q.wake.title" = "À quelle heure voulez-vous vous lever ?";
 "ramp.handle" = "Début du son doux";
 "reminder.at" = "à %@";
-"reminder.body" = "C’est l’heure de décompresser. Réglez le réveil et touchez « Noter la nuit » au coucher.";
+"reminder.body" = "C’est l’heure de décompresser. Réglez le réveil et touchez « Je me couche » au coucher.";
 "reminder.denied" = "Les notifications sont désactivées pour Tintono. Les autoriser dans Réglages";
 "reminder.offer" = "L’heure de réveil ou le besoin de sommeil a changé. Déplacer le rappel à %@ ?";
 "reminder.offer.keep" = "Garder l’heure";
@@ -263,7 +264,7 @@
 "settings.sound" = "Sonnerie";
 "settings.sound.hint" = "Choisit la sonnerie et en joue un extrait";
 "settings.vibrate" = "Vibrer";
-"sleep.button" = "Noter la nuit";
+"sleep.button" = "Je me couche";
 "sound.bells" = "Cloches du matin";
 "sound.bowl" = "Bol chantant";
 "sound.wood" = "Marimba";
@@ -291,10 +292,13 @@
 "trend.group.early" = "Avant minuit";
 "trend.group.late" = "Après minuit";
 "trend.inbed" = "Au lit, en moyenne";
+"trend.inbed.short" = "Au lit";
 "trend.locked.button" = "Découvrir Tintono Plus";
 "trend.locked.title" = "30 jours avec Tintono Plus";
 "trend.locked.title.all" = "Tous les mois avec Tintono Plus";
 "trend.locked.yours" = "Soleils gris : entrées plus anciennes de votre journal (%d).";
+"trend.mean" = "Moyenne, %@";
+"trend.night" = "Nuit %@";
 "trend.note.better" = "%@ : le matin allait mieux.";
 "trend.note.worse" = "%@ : le matin allait moins bien.";
 "trend.say.early" = "Au lit avant minuit : le matin allait mieux.";

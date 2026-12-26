@@ -5,7 +5,7 @@
 "alarm.discard.title" = "Je wijzigingen zijn nog niet bewaard.";
 "alarm.keep" = "Verder bewerken";
 "alarm.set" = "Wekker op %@ zetten";
-"bed.ask.sub" = "Ongeveer is genoeg. Je hebt gisteren niet op “Nacht invullen” getikt.";
+"bed.ask.sub" = "Ongeveer is genoeg. Je hebt gisteren niet op “Nu naar bed” getikt.";
 "bed.ask.title" = "Wanneer ging je naar bed?";
 "common.cancel" = "Annuleer";
 "common.done" = "Klaar";
@@ -26,7 +26,7 @@
 "diary.add.text" = "Toevoegen";
 "diary.bed.missing" = "Bedtijd ontbreekt";
 "diary.day.missing" = "Geen nacht ingevuld, tik om toe te voegen";
-"diary.empty.body" = "Zet ’s avonds de wekker en tik bij het slapengaan op “Nacht invullen”.";
+"diary.empty.body" = "Zet ’s avonds de wekker en tik bij het slapengaan op “Nu naar bed”.";
 "diary.empty.go" = "Naar Nacht";
 "diary.empty.title" = "Je eerste nacht begint vanavond";
 "diary.foot" = "Datum van opstaan · eigen invoer";
@@ -40,7 +40,7 @@
 "evening.note" = "Avond noteren";
 "evening.one" = "Avond: %@";
 "evening.sub" = "Kies wat er vandaag was. Dat helpt later bij het vergelijken. Je kunt dit ook overslaan.";
-"evening.tip" = "Tik bij het slapengaan op “Nacht invullen”. Leg je iPhone aan de lader en vergrendel hem, laat Tintono open.";
+"evening.tip" = "Tik bij het slapengaan op “Nu naar bed”. Leg je iPhone aan de lader en vergrendel hem, laat Tintono open.";
 "evening.title" = "Hoe was je avond?";
 "facts.allow" = "Reservewekker toestaan";
 "facts.also" = "Hij gaat ook af als";
@@ -48,7 +48,7 @@
 "facts.closed.missing" = "Daarvoor ontbreekt de toestemming.";
 "facts.closed.notification" = "Dan krijg je alleen meldingen met geluid. Staat je iPhone stil, dan blijven die ook stil.";
 "facts.closed.system" = "Dan gaat de reservewekker om %@ af, meteen luid.";
-"facts.forgot" = "je niet op “Nacht invullen” hebt getikt";
+"facts.forgot" = "je niet op “Nu naar bed” hebt getikt";
 "facts.loud" = "luid";
 "facts.not" = "Hij gaat niet af als";
 "facts.off" = "je iPhone uit is of een lege batterij heeft";
@@ -75,7 +75,8 @@
 "home.day.tomorrow" = "Morgen, %@";
 "home.free" = "Nacht zonder wekker";
 "home.last.add" = "Vorige nacht invullen";
-"home.sun.night" = "Optioneel, bij het slapen";
+"home.sun.anyway" = "De wekker gaat ook zonder dit af.";
+"home.sun.night" = "Onthoudt je bedtijd";
 "home.sun.sub" = "Wekker zetten";
 "home.unset" = "Nog niet gezet";
 "home.without" = "Vannacht geen wekker";
@@ -173,7 +174,7 @@
 "pdf.filename" = "Slaaplog";
 "pdf.footer" = "Tintono stelt geen diagnose.";
 "pdf.nights" = "Nachten";
-"pdf.note" = "Alle gegevens komen uit de eigen invoer; er is niets gemeten. “In bed” is de tijd van “Nacht invullen” tot opstaan. “Slaap” is die tijd min de geschatte inslaaptijd; wakkere tijd in de nacht is niet afgetrokken. “–” betekent: niet ingevuld.";
+"pdf.note" = "Alle gegevens komen uit de eigen invoer; er is niets gemeten. “In bed” is de tijd van “Nu naar bed” tot opstaan. “Slaap” is die tijd min de geschatte inslaaptijd; wakkere tijd in de nacht is niet afgetrokken. “–” betekent: niet ingevuld.";
 "pdf.subtitle" = "Gemaakt met Tintono op %@";
 "pdf.title" = "Slaaplog";
 "plan.bed" = "Naar bed rond";
@@ -246,7 +247,7 @@
 "q.wake.title" = "Hoe laat wil je opstaan?";
 "ramp.handle" = "Begin van het zachte geluid";
 "reminder.at" = "om %@";
-"reminder.body" = "Tijd om tot rust te komen. Zet de wekker en tik bij het slapengaan op “Nacht invullen”.";
+"reminder.body" = "Tijd om tot rust te komen. Zet de wekker en tik bij het slapengaan op “Nu naar bed”.";
 "reminder.denied" = "Meldingen staan uit voor Tintono. Sta ze toe in Instellingen";
 "reminder.offer" = "Je wektijd of slaapbehoefte is veranderd. Herinnering verplaatsen naar %@?";
 "reminder.offer.keep" = "Tijd zo laten";
@@ -263,7 +264,7 @@
 "settings.sound" = "Wekgeluid";
 "settings.sound.hint" = "Kiest het geluid en speelt het kort af";
 "settings.vibrate" = "Trillen";
-"sleep.button" = "Nacht invullen";
+"sleep.button" = "Nu naar bed";
 "sound.bells" = "Ochtendklokken";
 "sound.bowl" = "Klankschaal";
 "sound.wood" = "Marimba";
@@ -291,10 +292,13 @@
 "trend.group.early" = "Voor middernacht";
 "trend.group.late" = "Na middernacht";
 "trend.inbed" = "In bed, gemiddeld";
+"trend.inbed.short" = "In bed";
 "trend.locked.button" = "Bekijk Tintono Plus";
 "trend.locked.title" = "30 dagen met Tintono Plus";
 "trend.locked.title.all" = "Alle maanden met Tintono Plus";
 "trend.locked.yours" = "Grijze zonnen: oudere nachten uit je dagboek (%d).";
+"trend.mean" = "Gemiddeld, %@";
+"trend.night" = "Nacht %@";
 "trend.note.better" = "%@: ’s ochtends ging het beter.";
 "trend.note.worse" = "%@: ’s ochtends ging het slechter.";
 "trend.say.early" = "Voor middernacht in bed: ’s ochtends ging het beter.";

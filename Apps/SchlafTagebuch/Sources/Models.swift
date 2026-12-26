@@ -78,7 +78,7 @@ final class Night {
     /// Rohwert: 0 = keine Angabe (so auch in alten Einträgen, dort war 0 die Vorgabe), -1 = kein Mal wach, sonst die Anzahl.
     var wakeups: Int = 0
     var memo: String = ""
-    /// „Nacht eintragen“ war vergessen: `bedtime` ist nur ein Vorschlag. Mit Vorgabewert, damit alte Einträge ohne Eingriff lesbar bleiben.
+    /// „Jetzt hinlegen“ war vergessen: `bedtime` ist nur ein Vorschlag. Mit Vorgabewert, damit alte Einträge ohne Eingriff lesbar bleiben.
     var bedtimeIsOpen: Bool = false
 
     init(bedtime: Date, alarmTime: Date? = nil, windowMinutes: Int = 0, notes: [EveningNote] = []) {
@@ -105,7 +105,7 @@ final class Night {
         set { wakeups = newValue.map { $0 > 0 ? $0 : -1 } ?? 0 }
     }
 
-    /// Schlafzeit grob: von „Nacht eintragen“ bis „Aufgestanden“, minus geschätzte Einschlafdauer. Ohne diese Angabe `nil`.
+    /// Schlafzeit grob: von „Jetzt hinlegen“ bis „Aufgestanden“, minus geschätzte Einschlafdauer. Ohne diese Angabe `nil`.
     var duration: TimeInterval? { facts.duration }
 
     /// Zeit im Bett ohne Abzug.

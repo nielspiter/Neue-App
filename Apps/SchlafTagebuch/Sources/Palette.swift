@@ -18,6 +18,10 @@ enum Palette {
     /// Verlauf der Sonne von oben nach unten.
     static let sunTop = Color(hex: 0xFFB234)
     static let sunBottom = Color(hex: 0xEC860C)
+    /// Abendsonne der Startseite: gedämpft, rötlicher, zum Horizont hin dunkler. Dunkle Schrift darauf bleibt gut lesbar.
+    static let eveningTop = Color(hex: 0xF0A046)
+    static let eveningMiddle = Color(hex: 0xE0822E)
+    static let eveningBottom = Color(hex: 0xC25E1C)
     static let onAccent = dynamic(0x191C23, 0x191C23)
     static let ground = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Blätter, die über einer Seite liegen: im Dunkeln eine Stufe heller, damit ihre Kante zu sehen ist.
@@ -79,13 +83,13 @@ enum Metrics {
     /// Tonringe der Startseite: enger als beim Klingeln, damit alle fünf auf den Bildschirm passen.
     static func homeRingScale(radius: CGFloat) -> CGFloat { radius / 160 }
 
-    /// Radius der Sonne auf der Startseite: Um sie stehen die Tonringe, der äußerste beim 1,68-Fachen.
+    /// Radius der Abendsonne auf der Startseite: Um sie stehen die Tonringe, der äußerste beim 1,68-Fachen.
     static func homeSunRadius(width: CGFloat, above: CGFloat) -> CGFloat {
-        min(112, (width / 2 - 6) / 1.68, max(80, (above - 296) / 2.45))
+        min(112, (width / 2 - 6) / 1.68, max(80, (above - 316) / 1.94))
     }
 
     /// Höhe des Bildes der Startseite samt Ringen.
-    static func homeSceneHeight(radius: CGFloat) -> CGFloat { radius * 2.46 }
+    static func homeSceneHeight(radius: CGFloat) -> CGFloat { radius * 1.94 }
 }
 
 /// Systemschrift SF Pro, überall dieselbe. Wächst mit der eingestellten Schriftgröße (gedeckelt, damit große Uhrzeiten und
@@ -254,9 +258,8 @@ extension View {
         return safeAreaInset(edge: .bottom, spacing: 0) { FixedAction(content: content, staysFixed: staysFixed) }
     }
 
-    /// Unterer Rand einer Rollfläche: Zeilen laufen weich aus, statt an Leiste oder Knopf durchgeschnitten zu werden. Bei sehr großer Schrift
-    /// bliebe davon ein blasser halber Buchstabe stehen: Dort endet die Fläche klar an der Leiste, außer auf Seiten, deren erstes Bild
-    /// genau aufgeht (`onlyBig`). Der Inhalt braucht unten `Metrics.softEdge` Abstand, damit die letzte Zeile ganz zu lesen ist.
+    /// Unterer Rand einer Rollfläche: Zeilen laufen weich aus, statt an Leiste oder Knopf durchgeschnitten zu werden. Seiten, die nur
+    /// bei sehr großer Schrift rollen, brauchen ihn nur dort (`onlyBig`). Der Inhalt braucht unten `Metrics.softEdge` Abstand, damit die letzte Zeile ganz zu lesen ist.
     func softBottom(onlyBig: Bool = false) -> some View { modifier(SoftBottom(onlyBig: onlyBig)) }
 
     /// Deckt den Streifen unter Uhr und Statusleiste: Beim Scrollen läuft kein Text dahinter durch.
@@ -306,7 +309,7 @@ struct SoftBottom: ViewModifier {
     func body(content: Content) -> some View {
         let isBig = typeSize.isAccessibilitySize
         content.overlay(alignment: .bottom) {
-            if isBig == onlyBig {
+            if isBig || !onlyBig {
                 LinearGradient(colors: [pageGround.opacity(0), pageGround], startPoint: .top, endPoint: .bottom)
                     .frame(height: Metrics.softEdge(isBig: isBig))
                     .allowsHitTesting(false)

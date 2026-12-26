@@ -77,7 +77,7 @@ Einmalkauf 4,99–7,99 $.
 | Leitbild | Nachtbuch | jetzt / später / nie |
 | --- | --- | --- |
 | Menü Schlafen · Tagebuch · Statistik · Profil | Nacht · Tagebuch · [Gute Nacht] · Verlauf · Ich | jetzt |
-| Weckzeit + Weckfenster | Weckzeit + sanftes Fenster (0 bis 40 Min), Ton wird langsam lauter; jeden Abend mit der Sonne oder „Wecker auf 7:00 stellen“ gestellt, danach änderbar; „Nacht eintragen“ ist ein eigener Tipp beim Hinlegen | jetzt |
+| Weckzeit + Weckfenster | Weckzeit + sanftes Fenster (0 bis 40 Min), Ton wird langsam lauter; jeden Abend mit der Sonne oder „Wecker auf 7:00 stellen“ gestellt, danach änderbar; „Jetzt hinlegen“ ist ein eigener Tipp beim Hinlegen | jetzt |
 | Wecken im leichtesten Schlaf (Mikrofon) | ohne Messung: sanft ansteigend im Fenster, ehrlich so benannt | Messung: später, nach Frage |
 | Schlafnotizen abends | Abend-Notizen (Kaffee, Alkohol, Sport, Stress, spät gegessen, Bildschirm) | jetzt |
 | Morgenansicht mit Qualität in % | Morgen-Eintrag: eigenes Gefühl 1–5, Einschlafdauer, Wachphasen, Stimmung; Zeiten aus Start/Stopp | jetzt |
@@ -104,12 +104,12 @@ Fenster 10/15/20/30/45 Min; Preis iOS DE **39,99 €/Jahr** mit 7 Tagen Test (Vi
 | Befund aus den Videos | Nachtbuch | Folge |
 | --- | --- | --- |
 | Drei Weck-Arten: Fenster, feste Zeit, nur Analyse | Fenster 0 bis 40 Min (0 = feste Zeit), „Nacht ohne Wecker“ für eine Nacht | schon da |
-| Notizen nach „Start“, nachträglich ergänzbar | Abend-Notizen vor „Nacht eintragen“, im Morgen-Eintrag „Gestern Abend“ änderbar | schon da |
+| Notizen nach „Start“, nachträglich ergänzbar | Abend-Notizen vor „Jetzt hinlegen“, im Morgen-Eintrag „Gestern Abend“ änderbar | schon da |
 | Stimmung morgens per 3 Gesichtern (nur Video 6) | Gefühl 1–5 in fünf Wörtern, die Sonne darüber zeigt die Wahl, nichts vorausgewählt | schon da, feiner |
 | Qualitäts-% wird als undurchsichtig kritisiert (Video 5, 14:08) | keine Zahl, nur eigenes Gefühl + Dauer + Regelmäßigkeit | Vorsprung, im Store-Text nennen |
 | Hoher Akkuverbrauch durch Messung (Video 3, 4) | keine Messung, stiller Ton nur zum Wachhalten | Vorsprung, im Store-Text nennen |
 | Partner/Ventilator verfälschen Messung (Video 5, 6) | misst nichts | Vorsprung |
 | Kein Video zeigt Export für den Arzt | Schlafprotokoll als PDF | Vorsprung bestätigt |
 | Langzeittrends hinter Abo (Frust) | 7 Tage Verlauf gratis, 30 Tage + Vergleich + PDF mit Plus | so lassen |
-| Bis zu 8 Tipps zum Ablegen des Handys | Zwei Tipps: Wecker stellen, „Nacht eintragen“. Eigene Zeile „App nicht schließen, nur sperren.“, darunter laden und Ersatzwecker | reicht, weil nichts gemessen wird |
+| Bis zu 8 Tipps zum Ablegen des Handys | Zwei Tipps: Wecker stellen, „Jetzt hinlegen“. Eigene Zeile „App nicht schließen, nur sperren.“, darunter laden und Ersatzwecker | reicht, weil nichts gemessen wird |
 | Apple-Watch-Vibration (Video 5) | – | später (eigene Uhr-App nötig) |

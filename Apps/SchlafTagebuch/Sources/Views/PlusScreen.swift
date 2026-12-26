@@ -461,9 +461,11 @@ struct PaywallSuns: View {
 
     var body: some View {
         let words = self.words, heights = self.heights
+        // In einer flachen Sonne stieße das Wort an den Rand: Dann steht es bei beiden darüber, nie einmal drin und einmal draußen.
+        let isAbove = Self.wordsStandAbove(heights)
         VStack(spacing: 10) {
             HStack(alignment: .bottom, spacing: 0) {
-                ForEach(sides.indices, id: \.self) { index in sun(heights[index], words[index]) }
+                ForEach(sides.indices, id: \.self) { index in sun(heights[index], words[index], isAbove: isAbove) }
             }
             .overlay(alignment: .bottom) { Rectangle().fill(Palette.skyline).frame(height: 2).padding(.horizontal, -Metrics.side) }
             HStack(alignment: .top, spacing: 0) {
@@ -478,15 +480,15 @@ struct PaywallSuns: View {
         sides.indices.map { sides[$0].caption + ": " + words[$0] }.joined(separator: ". ")
     }
 
-    /// In einer flachen Sonne stieße das Wort an den Rand: Dort steht es darüber, gleich groß.
-    private static let flat = 0.4
+    static func wordsStandAbove(_ heights: [Double]) -> Bool { heights.contains { SunShape.visible($0) < 0.4 } }
 
-    @ViewBuilder private func sun(_ height: Double, _ word: String) -> some View {
+    @ViewBuilder private func sun(_ height: Double, _ word: String, isAbove: Bool) -> some View {
         let visible = SunShape.visible(height)
         let size: CGFloat = radius > 54 ? 30 : 22
         Group {
-            if visible < Self.flat {
-                VStack(spacing: 4) {
+            if isAbove {
+                // Die ganz aufgegangene Sonne schwebt leicht: Das Wort rückt mit.
+                VStack(spacing: visible > 0.995 ? 4 + radius * 0.16 : 4) {
                     Text(word).font(.system(size: size, weight: .semibold)).foregroundStyle(Palette.ink)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .padding(.horizontal, 4)

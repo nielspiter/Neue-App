@@ -5,7 +5,7 @@
 "alarm.discard.title" = "Your changes aren’t saved yet.";
 "alarm.keep" = "Keep editing";
 "alarm.set" = "Set alarm for %@";
-"bed.ask.sub" = "A rough time is fine. You didn’t tap “Log the night” yesterday.";
+"bed.ask.sub" = "A rough time is fine. You didn’t tap “Going to bed” yesterday.";
 "bed.ask.title" = "When did you go to bed?";
 "common.cancel" = "Cancel";
 "common.done" = "Done";
@@ -26,7 +26,7 @@
 "diary.add.text" = "Add night";
 "diary.bed.missing" = "Bedtime missing";
 "diary.day.missing" = "No entry, tap to add one";
-"diary.empty.body" = "Set the alarm in the evening and tap “Log the night” when you lie down.";
+"diary.empty.body" = "Set the alarm in the evening and tap “Going to bed” when you lie down.";
 "diary.empty.go" = "Go to Night";
 "diary.empty.title" = "Your first night starts this evening";
 "diary.foot" = "Date you got up · your own entries";
@@ -40,7 +40,7 @@
 "evening.note" = "Note your evening";
 "evening.one" = "Evening: %@";
 "evening.sub" = "Pick what applied today. It helps with comparisons later. You can also skip this.";
-"evening.tip" = "Tap “Log the night” when you lie down. Charge and lock your iPhone, leave Tintono open.";
+"evening.tip" = "Tap “Going to bed” when you lie down. Charge and lock your iPhone, leave Tintono open.";
 "evening.title" = "How was your evening?";
 "facts.allow" = "Allow backup alarm";
 "facts.also" = "It also rings if";
@@ -48,7 +48,7 @@
 "facts.closed.missing" = "Permission for this is missing.";
 "facts.closed.notification" = "Then you only get notifications with sound. If your iPhone is silent, they stay silent too.";
 "facts.closed.system" = "Then the backup alarm rings at %@, at full volume.";
-"facts.forgot" = "you didn’t tap “Log the night”";
+"facts.forgot" = "you didn’t tap “Going to bed”";
 "facts.loud" = "loud";
 "facts.not" = "It doesn’t ring if";
 "facts.off" = "your iPhone is off or out of battery";
@@ -75,7 +75,8 @@
 "home.day.tomorrow" = "Tomorrow, %@";
 "home.free" = "Night without alarm";
 "home.last.add" = "Log last night";
-"home.sun.night" = "Optional, at bedtime";
+"home.sun.anyway" = "The alarm rings without this too.";
+"home.sun.night" = "Saves your bedtime";
 "home.sun.sub" = "Set the alarm";
 "home.unset" = "Not set yet";
 "home.without" = "No alarm tonight";
@@ -173,7 +174,7 @@
 "pdf.filename" = "Sleep log";
 "pdf.footer" = "Tintono does not provide a diagnosis.";
 "pdf.nights" = "Nights";
-"pdf.note" = "All data comes from the user’s own entries; nothing was measured. “In bed” is the time from “Log the night” to getting up. “Sleep” is that time minus the estimated time to fall asleep; time awake at night is not subtracted. “–” means: not entered.";
+"pdf.note" = "All data comes from the user’s own entries; nothing was measured. “In bed” is the time from “Going to bed” to getting up. “Sleep” is that time minus the estimated time to fall asleep; time awake at night is not subtracted. “–” means: not entered.";
 "pdf.subtitle" = "Created with Tintono on %@";
 "pdf.title" = "Sleep log";
 "plan.bed" = "Go to bed around";
@@ -246,7 +247,7 @@
 "q.wake.title" = "When do you want to get up?";
 "ramp.handle" = "Start of the quiet sound";
 "reminder.at" = "at %@";
-"reminder.body" = "Time to wind down. Set the alarm and tap “Log the night” when you lie down.";
+"reminder.body" = "Time to wind down. Set the alarm and tap “Going to bed” when you lie down.";
 "reminder.denied" = "Notifications are off for Tintono. Allow them in Settings";
 "reminder.offer" = "Your wake-up time or sleep need has changed. Move the reminder to %@?";
 "reminder.offer.keep" = "Keep the time";
@@ -263,7 +264,7 @@
 "settings.sound" = "Alarm sound";
 "settings.sound.hint" = "Selects the sound and plays a short sample";
 "settings.vibrate" = "Vibrate";
-"sleep.button" = "Log the night";
+"sleep.button" = "Going to bed";
 "sound.bells" = "Morning bells";
 "sound.bowl" = "Singing bowl";
 "sound.wood" = "Marimba";
@@ -291,10 +292,13 @@
 "trend.group.early" = "Before midnight";
 "trend.group.late" = "After midnight";
 "trend.inbed" = "In bed, on average";
+"trend.inbed.short" = "In bed";
 "trend.locked.button" = "See Tintono Plus";
 "trend.locked.title" = "30 days with Tintono Plus";
 "trend.locked.title.all" = "All months with Tintono Plus";
 "trend.locked.yours" = "Grey suns: older entries from your diary (%d).";
+"trend.mean" = "Average, %@";
+"trend.night" = "Night %@";
 "trend.note.better" = "%@: mornings felt better.";
 "trend.note.worse" = "%@: mornings felt worse.";
 "trend.say.early" = "In bed before midnight: mornings felt better.";

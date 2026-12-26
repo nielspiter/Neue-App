@@ -41,7 +41,7 @@ struct DiaryView: View {
                     .scrollBounceBehavior(.basedOnSize)
                     .bottomAction { emptyActions }
             } else {
-                ScrollView { filled(finished) }
+                ScrollView { filled(finished) }.softBottom()
             }
         }
         .nachtBackground()
@@ -117,7 +117,7 @@ struct DiaryView: View {
         }
         .padding(.horizontal, Metrics.side)
         .padding(.top, 8)
-        .padding(.bottom, 28)
+        .padding(.bottom, Metrics.softEdge(isBig: isBig))
     }
 
     private func row(_ night: Night, axis: ClosedRange<Double>) -> some View {

@@ -172,7 +172,7 @@ final class WeckerTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Night>()), 0)
 
         // „Wecker auf 6:15 stellen“.
-        XCTAssertNil(NightStart.begin(in: context, engine: engine, defaults: defaults), "Ohne gestellten Wecker kein „Nacht eintragen“")
+        XCTAssertNil(NightStart.begin(in: context, engine: engine, defaults: defaults), "Ohne gestellten Wecker kein „Jetzt hinlegen“")
         let now = Date.now
         XCTAssertTrue(NightStart.set(engine: engine, defaults: defaults, now: now))
         XCTAssertTrue(engine.isSet)
@@ -182,7 +182,7 @@ final class WeckerTests: XCTestCase {
         XCTAssertEqual(parts.hour, 6)
         XCTAssertEqual(parts.minute, 15)
         XCTAssertFalse(NightStart.set(engine: engine, defaults: defaults, now: now), "Doppelter Tipp")
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Night>()), 0, "Die Nacht beginnt erst mit „Nacht eintragen“")
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Night>()), 0, "Die Nacht beginnt erst mit „Jetzt hinlegen“")
         engine.stop()
     }
 

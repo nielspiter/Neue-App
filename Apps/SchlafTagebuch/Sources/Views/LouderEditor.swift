@@ -51,7 +51,7 @@ struct LouderGeometry: Equatable {
     }
 }
 
-/// Der Ton als Bild, auf der Weckzeit-Seite und auf „So klingelt der Wecker“ gleich: Bögen, die zur Sonne hin dicker, also lauter werden,
+/// Der Ton als Bild auf der Weckzeit-Seite: Bögen, die zur Sonne hin dicker, also lauter werden,
 /// auf einer Linie. Die Linie liegt mittig auf dem unteren Rand.
 struct ToneArcs: View {
     let arcs: [LouderGeometry.Arc]

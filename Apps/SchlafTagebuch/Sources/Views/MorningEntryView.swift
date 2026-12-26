@@ -15,7 +15,7 @@ struct MorningDraft: Identifiable, Equatable {
     var wakeups: Int?
     var memo = ""
     var notes: Set<EveningNote> = []
-    /// „Nacht eintragen“ war vergessen: Vor dem Eintrag fragt die App nach der Bettzeit.
+    /// „Jetzt hinlegen“ war vergessen: Vor dem Eintrag fragt die App nach der Bettzeit.
     var asksBedtime = false
     /// Gerade aufgestanden: Hier wird nicht gelöscht, nur eingetragen.
     var isFresh = false
@@ -121,10 +121,11 @@ struct MorningEntryView: View {
     private var entry: some View {
         GeometryReader { proxy in
             ScrollView {
-                if isBig { page(height: proxy.size.height).steadyIndicator(height: proxy.size.height) } else { page(height: 0) }
+                if isBig { page.steadyIndicator(height: proxy.size.height) } else { page }
             }
+            .softBottom(onlyBig: true)
             .shotScroll()
-            // Sehr große Schrift: Der eigene Rollbalken bleibt stehen und zeigt, dass es weitergeht.
+            // Sehr große Schrift: Die angeschnittene nächste Zeile und der stehende Rollbalken zeigen, dass es weitergeht.
             .scrollIndicators(isBig ? .hidden : .automatic)
             .coordinateSpace(name: SteadyIndicator.space)
         }
@@ -155,21 +156,16 @@ struct MorningEntryView: View {
         .interactiveDismissDisabled(isChanged)
     }
 
-    /// `height` = sichtbare Höhe bei sehr großer Schrift: Die Frage mit ihren fünf Wörtern füllt dann das erste Bild, damit der Knopf unten
-    /// keine Zeile durchschneidet.
-    private func page(height: CGFloat) -> some View {
+    private var page: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                question.padding(.top, 14)
-                if usesList {
-                    feelingList.padding(.top, 12)
-                } else {
-                    sun.padding(.top, 12)
-                    feelingBar.padding(.top, 20)
-                }
+            header
+            question.padding(.top, 14)
+            if usesList {
+                feelingList.padding(.top, 12)
+            } else {
+                sun.padding(.top, 12)
+                feelingBar.padding(.top, 20)
             }
-            .frame(minHeight: max(0, height - 12), alignment: .top)
             rows.padding(.top, usesList ? 24 : 14)
             if !isNew, !draft.isFresh { deleteButton.padding(.top, 20) }
         }
