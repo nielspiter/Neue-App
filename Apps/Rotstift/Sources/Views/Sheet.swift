@@ -187,8 +187,9 @@ enum SheetCrop {
         let from = min(max(left, 0), 0.4)
         let end = (fitting ?? [mark]).filter { $0.page == mark.page }.map(\.xEnd).max() ?? mark.xEnd
         let width = min(max(end + air, from + 0.35), 1) - from
-        let y = min(max(mark.y - height * 0.5, 0), 1 - height)
-        return CGRect(x: from, y: y, width: width, height: height)
+        // Etwas mehr Luft oben als unten: Hohe Ziffern ragen über die Zeile, ihre Spitzen bleiben ganz.
+        let y = min(max(mark.y - height * 0.56, 0), 1 - height * 1.06)
+        return CGRect(x: from, y: y, width: width, height: height * 1.06)
     }
 
     /// Stellen in den Ausschnitt umrechnen; was außerhalb liegt, fällt weg.
