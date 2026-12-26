@@ -523,12 +523,12 @@ final class RandTests: XCTestCase {
     func testConsentSheetCoversNameAndClass() {
         XCTAssertNotNil(ExampleWork.named)
         for bar in RedactedHead.bars { XCTAssertTrue(RedactedHead.area.contains(bar)) }
-        // Gemessen an demo-name.jpg: oberste und unterste Tinte beider Zeilen; die Aufgabe darunter beginnt bei 0,2844.
-        let ink = [(0.1669, 0.2188), (0.2225, 0.2750)]
+        // Gemessen an demo-name.jpg: oberste und unterste Tinte beider Zeilen; die Aufgabe darunter beginnt bei 0,2938.
+        let ink = [(0.1793, 0.2180), (0.2344, 0.2738)]
         for (bar, line) in zip(RedactedHead.bars, ink) {
             XCTAssertLessThan(Double(bar.minY), line.0 - 0.0015)
             XCTAssertGreaterThan(Double(bar.maxY), line.1 + 0.0015)
-            XCTAssertLessThan(Double(bar.maxY), 0.2844)
+            XCTAssertLessThan(Double(bar.maxY), 0.2938)
         }
         XCTAssertFalse(Date(timeIntervalSince1970: 1_794_182_400).longDay.contains(" "), "Datum bricht nicht um")
     }
@@ -593,6 +593,65 @@ final class RandTests: XCTestCase {
         XCTAssertEqual(WordFinder.onePerLine(marks).count, 3, "ein Zeichen je Zeile mit Fehlern")
         XCTAssertTrue(WordFinder.marks(lines: [], review: review, page: 0).isEmpty, "nichts erkannt, nichts markiert")
         XCTAssertEqual(WordFinder.wholeWords("go", in: "good go").count, 1)
+    }
+
+    // MARK: Ausschnitte
+
+    func testLinesAreNeverEnlargedUntilTheyAreSoft() {
+        XCTAssertEqual(SheetCrop.sharpWidth(pixels: 1920), 0.35, accuracy: 0.0001)
+        XCTAssertGreaterThan(SheetCrop.sharpWidth(pixels: 960), 0.5, "kleines Foto: mehr vom Blatt statt weicher Schrift")
+        XCTAssertEqual(SheetCrop.sharpWidth(pixels: 100), 1, accuracy: 0.0001)
+        let area = CGRect(x: 0.4, y: 0.1, width: 0.3, height: 0.06)
+        XCTAssertEqual(Double(SheetCrop.sharpPoints(area: area, pixels: 1000)), 200, accuracy: 0.01)
+    }
+
+    /// Reste von Nachbarzeichen verschwinden, die eigene Schrift bleibt.
+    func testNeighbourInkIsCoveredAndOwnInkIsNot() throws {
+        let width = 60, height = 40
+        var pixels = [UInt8](repeating: 250, count: width * height)
+        func ink(_ columns: Range<Int>, _ rows: Range<Int>) {
+            for y in rows { for x in columns { pixels[y * width + x] = 40 } }
+        }
+        ink(30..<33, 0..<5)     // Fuß der Klammer aus der Zeile darüber
+        ink(0..<4, 18..<20)     // halbes Gleichheitszeichen
+        ink(20..<24, 10..<30)   // eigene Ziffer
+        ink(40..<43, 0..<30)    // eigene Ziffer, die oben anstößt
+        let mask = try XCTUnwrap(StrayInk.mask(pixels: pixels, width: width, height: height, answerLeft: 12))
+        XCTAssertTrue(mask[2 * width + 31])
+        XCTAssertTrue(mask[18 * width + 1])
+        XCTAssertFalse(mask[20 * width + 21])
+        XCTAssertFalse(mask[1 * width + 41])
+        let whole = try XCTUnwrap(StrayInk.mask(pixels: pixels, width: width, height: height, answerLeft: nil))
+        XCTAssertFalse(whole[18 * width + 1], "ganze Zeile: links steht nichts Fremdes")
+        XCTAssertNil(StrayInk.mask(pixels: [UInt8](repeating: 250, count: 100), width: 10, height: 10, answerLeft: nil))
+    }
+
+    func testFreeTextShowsOnlyTheWrittenPart() throws {
+        let width = InkEdge.width, height = 320
+        var pixels = [UInt8](repeating: 250, count: width * height)
+        for y in 0..<height { pixels[y * width + 16] = 120 }
+        for y in 60..<110 { for x in 30..<60 { pixels[y * width + x] = 60 } }
+        let area = try XCTUnwrap(InkEdge.block(pixels: pixels))
+        XCTAssertEqual(Double(area.minY), 60.0 / 320 - 0.018, accuracy: 0.001)
+        XCTAssertLessThan(Double(area.maxY), 0.4)
+        XCTAssertNil(InkEdge.block(pixels: [UInt8](repeating: 250, count: width * height)), "leeres Papier")
+    }
+
+    @MainActor
+    func testTextShowsOneSignPerMistake() {
+        let marks = [mark(0, y: 0.2), mark(1, y: 0.2), mark(2, y: 0.26)]
+        let lines = WordFinder.onePerLine(marks)
+        XCTAssertEqual(lines.map { SheetPage.signCount($0, among: marks) }, [2, 1])
+        XCTAssertLessThanOrEqual(SheetPage.groupSize(count: 2, wanted: 26) * 2 + 2, Raster.margin)
+    }
+
+    /// Das Beispielblatt und seine Auswertung gehören zusammen.
+    @MainActor
+    func testExampleSheetMatchesItsQuestion() throws {
+        let example = try XCTUnwrap(PayExample.shown(nil))
+        XCTAssertTrue(ExampleWork.marks.contains { $0.task == example.task })
+        XCTAssertEqual(ExampleWork.marks.count, 6)
+        XCTAssertEqual(ExampleWork.marks.filter { $0.kind == .cross }.count, 2)
     }
 
     private func load(_ name: String) throws -> CorrectionAnalysis {

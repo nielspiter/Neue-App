@@ -380,7 +380,7 @@ struct PayExample: Equatable {
     /// Steht das eigene Blatt oben, gehört auch das Beispiel dazu; ohne eigene Arbeit gilt das Beispielblatt.
     @MainActor
     static func shown(_ own: CorrectionAnalysis?) -> PayExample? {
-        own == nil ? PayExample(ScreenshotSupport.demo()) : PayExample(own)
+        own == nil ? PayExample(ExampleWork.analysis) : PayExample(own)
     }
 }
 

@@ -233,13 +233,15 @@ struct MarginGlyph: View {
         case .partly:
             partly
         case .open:
+            // Gestrichelt wie der Rahmen auf dem Foto: nicht sicher gelesen.
             Circle().strokeBorder(Color.ink, style: StrokeStyle(lineWidth: 1.6, dash: [3.4, 3.1]))
-                .overlay { symbol("pencil.line", 12, .medium).foregroundStyle(Color.ink) }
+                .overlay { symbol("questionmark", 13, .semibold).foregroundStyle(Color.ink) }
         case .practise:
+            // Der Stift heißt nur eins: üben.
             symbol("pencil", 17, .regular).foregroundStyle(Color.ink)
         case .stepDone:
-            Circle().fill(Color.ink)
-                .overlay { symbol("checkmark", 12, .semibold).foregroundStyle(Color.onInk) }
+            // Derselbe Haken wie bei „stimmt“, nur leiser: erledigt.
+            symbol("checkmark", 14, .medium).foregroundStyle(Color.subtleText)
         case .notGraded:
             symbol("minus", 14, .medium).foregroundStyle(Color.subtleText)
         case .label(let text, let current):
@@ -255,7 +257,6 @@ struct MarginGlyph: View {
             .overlay(alignment: .leading) { Rectangle().fill(Color.marker).frame(width: size / 2) }
             .clipShape(Circle())
             .overlay { Circle().strokeBorder(Color.ink, lineWidth: 1.5) }
-            .overlay { symbol("checkmark", 11, .semibold).foregroundStyle(Color.ink) }
     }
 
     private func symbol(_ name: String, _ points: CGFloat, _ weight: Font.Weight) -> some View {
@@ -431,7 +432,7 @@ private struct FlowTitle<Lead: View, Trail: View>: View {
 
     var body: some View {
         if typeSize.isLarge {
-            VStack(alignment: .leading, spacing: 4) { lead; trailing }
+            VStack(alignment: .leading, spacing: 14) { lead; trailing }
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             HStack(alignment: .firstTextBaseline, spacing: 12) {

@@ -142,6 +142,21 @@ enum SheetCrop {
         return min(max(gaps[gaps.count / 2], 0.03), 0.1)
     }
 
+    /// Bildpunkte des Fotos je Punkt auf dem Bildschirm: Stärker wird keine Zeile vergrößert, sonst wirkt sie weicher als
+    /// das übrige Blatt.
+    static let sharpPixels = 1.5
+
+    /// So viel von der Breite der Seite zeigt eine Zeile mindestens, damit sie scharf bleibt (341 Punkte neben dem Zeichen).
+    static func sharpWidth(pixels: Int) -> Double {
+        guard pixels > 0 else { return 0.35 }
+        return min(max(341 * sharpPixels / Double(pixels), 0.35), 1)
+    }
+
+    /// So breit darf ein Ausschnitt höchstens stehen (in Punkten), damit er scharf bleibt.
+    static func sharpPoints(area: CGRect, pixels: Int) -> CGFloat {
+        CGFloat(Double(area.width) * Double(pixels) / sharpPixels)
+    }
+
     /// Alle Antworten einer Seite, oben und unten je eine halbe Zeile Luft, rechts `air` Platz neben der längsten.
     /// Ohne Stellen die obere Hälfte der Seite in voller Breite.
     static func area(of marks: [PhotoMark], left: Double = 0, air: Double = 0.035) -> CGRect {
@@ -180,13 +195,13 @@ enum SheetCrop {
     /// Streifen mit genau einer Antwortzeile. Die Breite richtet sich nach `fitting`, damit mehrere Streifen einer Seite
     /// gleich groß geschrieben sind. `air`: rechts so viel Platz wie am Seitenrand, auch neben Marker und Strich.
     static func line(of mark: PhotoMark, among marks: [PhotoMark], left: Double = 0, fitting: [PhotoMark]? = nil,
-                     air: Double = 0.045) -> CGRect {
+                     air: Double = 0.045, minWidth: Double = 0.35) -> CGRect {
         let page = marks.filter { $0.page == mark.page }
         let near = page.filter { $0.task != mark.task }.map { abs($0.y - mark.y) }.filter { $0 > 0.012 }.min()
         let height = min(max(near ?? rowGap(page), 0.035), 0.1)
         let from = min(max(left, 0), 0.4)
         let end = (fitting ?? [mark]).filter { $0.page == mark.page }.map(\.xEnd).max() ?? mark.xEnd
-        let width = min(max(end + air, from + 0.35), 1) - from
+        let width = min(max(end + air, from + minWidth), 1) - from
         // Etwas mehr Luft oben als unten: Hohe Ziffern ragen über die Zeile, ihre Spitzen bleiben ganz.
         let y = min(max(mark.y - height * 0.56, 0), 1 - height * 1.06)
         return CGRect(x: from, y: y, width: width, height: height * 1.06)
@@ -255,6 +270,11 @@ enum SheetImages {
         cache.countLimit = 24
         return cache
     }()
+    private static let blockCache: NSCache<UIImage, NSValue> = {
+        let cache = NSCache<UIImage, NSValue>()
+        cache.countLimit = 24
+        return cache
+    }()
     private static let edgeCache: NSCache<UIImage, NSNumber> = {
         let cache = NSCache<UIImage, NSNumber>()
         cache.countLimit = 48
@@ -271,14 +291,14 @@ enum SheetImages {
     /// Ohne Farbverwaltung: `NightPaper` rechnet mit den Farbwerten, wie sie auf dem Bildschirm stehen.
     private static let plainContext = CIContext(options: [.workingColorSpace: NSNull()])
 
-    /// Alle Seiten einer Arbeit (oder nur die Vorschau bei älteren).
+    /// Alle Seiten einer Arbeit (oder nur die Vorschau bei älteren), in der Auflösung, in der sie gespeichert sind.
     static func all(of correction: Correction) -> [UIImage] {
-        load(correction, name: "all", side: 1600, firstOnly: false)
+        load(correction, name: "all", side: 2560, firstOnly: false)
     }
 
-    /// Erste Seite, klein genug für Listen.
+    /// Erste Seite für Listen, groß genug, dass auch ein Ausschnitt daraus scharf ist.
     static func cover(of correction: Correction) -> UIImage? {
-        load(correction, name: "cover", side: 1000, firstOnly: true).first
+        load(correction, name: "cover", side: 1600, firstOnly: true).first
     }
 
     static func clear() {
@@ -286,6 +306,8 @@ enum SheetImages {
         brightCache.removeAllObjects()
         nightCache.removeAllObjects()
         edgeCache.removeAllObjects()
+        blockCache.removeAllObjects()
+        StrayInk.clear()
         wordCache.removeAllObjects()
     }
 
@@ -347,6 +369,14 @@ enum SheetImages {
         return edge
     }
 
+    /// Freier Text ohne Stellen: nur der beschriebene Teil der Seite; ist keiner zu finden, die obere Hälfte.
+    static func textArea(_ image: UIImage) -> CGRect {
+        if let hit = blockCache.object(forKey: image) { return hit.cgRectValue }
+        let found = InkEdge.block(of: image) ?? CGRect(x: 0, y: 0, width: 1, height: 0.5)
+        blockCache.setObject(NSValue(cgRect: found), forKey: image)
+        return found
+    }
+
     /// Ganzes Blatt: etwas mehr Papier links, wie auf einem echten Foto; einzelne Zeilen beginnen direkt an der Schrift.
     static func sheetLeft(_ image: UIImage, marks: [PhotoMark]) -> Double { max(leftEdge(image, marks: marks) - 0.025, 0) }
 
@@ -399,6 +429,38 @@ enum InkEdge {
     static let width = 240
 
     static func left(of image: UIImage, from top: Double, to bottom: Double) -> Double? {
+        guard let small = gray(image) else { return nil }
+        let height = small.count / width
+        let first = min(max(Int(top * Double(height)), 0), height - 1)
+        let last = min(max(Int(bottom * Double(height)), first + 1), height)
+        return column(pixels: small, rows: first..<last).map { Double($0) / Double(width) }
+    }
+
+    /// Der beschriebene Teil der Seite mit etwas Luft; `nil`, wenn kaum etwas geschrieben ist.
+    static func block(of image: UIImage) -> CGRect? {
+        gray(image).flatMap { block(pixels: $0) }
+    }
+
+    /// Zeilen mit mindestens vier dunklen Punkten sind beschrieben; die Randlinie (ein Punkt je Zeile) zählt nicht.
+    static func block(pixels: [UInt8]) -> CGRect? {
+        let height = pixels.count / width
+        guard height > 10 else { return nil }
+        let sorted = pixels.sorted()
+        let limit = Double(sorted[Int(Double(sorted.count - 1) * 0.8)]) * 0.78
+        // Ganz am Seitenrand liegen oft Schatten oder der Tisch.
+        let columns = (width / 50)..<(width - width / 50)
+        let written = (height / 50..<(height - height / 50)).filter { y in
+            let dark = columns.filter { Double(pixels[y * width + $0]) < limit }.count
+            return dark >= 4 && dark < width * 6 / 10
+        }
+        guard written.count >= 3, let top = written.first, let bottom = written.last else { return nil }
+        let y0 = max(Double(top) / Double(height) - 0.018, 0)
+        let y1 = min(max(Double(bottom) / Double(height) + 0.022, y0 + 0.12), 1)
+        return CGRect(x: 0.045, y: y0, width: 0.955, height: y1 - y0)
+    }
+
+    /// Graues, auf 240 Punkte Breite verkleinertes Bild.
+    private static func gray(_ image: UIImage) -> [UInt8]? {
         guard let source = image.cgImage, source.width > 0, image.imageOrientation == .up else { return nil }
         let height = max(1, width * source.height / source.width)
         var pixels = [UInt8](repeating: 255, count: width * height)
@@ -410,10 +472,7 @@ enum InkEdge {
             context.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
             return true
         }
-        guard drawn else { return nil }
-        let first = min(max(Int(top * Double(height)), 0), height - 1)
-        let last = min(max(Int(bottom * Double(height)), first + 1), height)
-        return column(pixels: pixels, rows: first..<last).map { Double($0) / Double(width) }
+        return drawn ? pixels : nil
     }
 
     /// Erste Spalte mit mindestens zwei deutlich dunkleren Punkten als das Papier.
@@ -426,6 +485,144 @@ enum InkEdge {
             if dark >= 2 { return x }
         }
         return nil
+    }
+}
+
+/// Reste von Nachbarzeichen in einer ausgeschnittenen Zeile (der Fuß einer Klammer von oben, das halbe „=“ links). Sie werden
+/// nur in der Anzeige mit Papier zugedeckt; die eigene Schrift der Zeile bleibt unberührt.
+enum StrayInk {
+    /// Zusammenhängende dunkle Punkte.
+    struct Blob: Equatable {
+        var minX: Int
+        var maxX: Int
+        var minY: Int
+        var maxY: Int
+        var points: [Int]
+    }
+
+    private final class Cover { let image: UIImage?; init(_ image: UIImage?) { self.image = image } }
+    private final class Covers { var byArea: [String: Cover] = [:] }
+    private static let cache: NSCache<UIImage, Covers> = {
+        let cache = NSCache<UIImage, Covers>()
+        cache.countLimit = 24
+        return cache
+    }()
+
+    static func clear() { cache.removeAllObjects() }
+
+    /// Maske für den Ausschnitt `area`; `nil`, wenn nichts Fremdes hineinragt. `answerLeft`: linker Rand der Antwort (Anteil der
+    /// Seite), wenn die Rechnung davor nicht mit ins Bild gehört.
+    static func cover(_ image: UIImage, area: CGRect, answerLeft: Double?) -> UIImage? {
+        let key = "\(area.minX)-\(area.minY)-\(area.width)-\(area.height)-\(answerLeft ?? -1)"
+        let known = cache.object(forKey: image) ?? Covers()
+        if let hit = known.byArea[key] { return hit.image }
+        let made = make(image, area: area, answerLeft: answerLeft)
+        known.byArea[key] = Cover(made)
+        cache.setObject(known, forKey: image)
+        return made
+    }
+
+    private static func make(_ image: UIImage, area: CGRect, answerLeft: Double?) -> UIImage? {
+        guard let source = image.cgImage, image.imageOrientation == .up, area.width > 0 else { return nil }
+        let full = CGSize(width: source.width, height: source.height)
+        let cut = CGRect(x: area.minX * full.width, y: area.minY * full.height,
+                         width: area.width * full.width, height: area.height * full.height).integral
+        guard let part = source.cropping(to: cut), part.width > 10, part.height > 10 else { return nil }
+        let width = min(part.width, 600)
+        let height = max(width * part.height / part.width, 1)
+        var pixels = [UInt8](repeating: 255, count: width * height)
+        let drawn: Bool = pixels.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                          bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+                                          bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+            context.interpolationQuality = .medium
+            context.draw(part, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn else { return nil }
+        let left = answerLeft.map { Int(($0 - Double(area.minX)) / Double(area.width) * Double(width)) }
+        guard let covered = mask(pixels: pixels, width: width, height: height, answerLeft: left) else { return nil }
+        return picture(covered, width: width, height: height)
+    }
+
+    /// Wo Papier über die Reste kommt, mit drei Punkten Rand für den weichen Saum; `nil` ohne Reste.
+    static func mask(pixels: [UInt8], width: Int, height: Int, answerLeft: Int?) -> [Bool]? {
+        guard !pixels.isEmpty, pixels.count == width * height else { return nil }
+        let paper = Double(pixels.sorted()[Int(Double(pixels.count - 1) * 0.9)])
+        let dark = pixels.map { Double($0) < paper * 0.78 }
+        let foreign = blobs(dark, width: width, height: height).filter {
+            isStray($0, height: height, answerLeft: answerLeft)
+        }
+        guard !foreign.isEmpty else { return nil }
+        var own = dark
+        for blob in foreign { for point in blob.points { own[point] = false } }
+        var result = [Bool](repeating: false, count: pixels.count)
+        for blob in foreign {
+            for point in blob.points {
+                let x = point % width
+                let y = point / width
+                for row in max(y - 3, 0)...min(y + 3, height - 1) {
+                    for column in max(x - 3, 0)...min(x + 3, width - 1) where !own[row * width + column] {
+                        result[row * width + column] = true
+                    }
+                }
+            }
+        }
+        return result
+    }
+
+    /// Fremd ist, was von oben oder unten nur ein kurzes Stück hereinragt, und links Angeschnittenes, das vor der Antwort endet.
+    static func isStray(_ blob: Blob, height: Int, answerLeft: Int?) -> Bool {
+        if blob.minY <= 1 && Double(blob.maxY) < Double(height) * 0.3 { return true }
+        if blob.maxY >= height - 2 && Double(blob.minY) > Double(height) * 0.72 { return true }
+        guard let answerLeft else { return false }
+        return blob.minX <= 1 && blob.maxX <= answerLeft
+    }
+
+    static func blobs(_ dark: [Bool], width: Int, height: Int) -> [Blob] {
+        var seen = [Bool](repeating: false, count: dark.count)
+        var result: [Blob] = []
+        for start in dark.indices where dark[start] && !seen[start] {
+            seen[start] = true
+            var points = [start]
+            var next = 0
+            var blob = Blob(minX: start % width, maxX: start % width, minY: start / width, maxY: start / width, points: [])
+            while next < points.count {
+                let x = points[next] % width
+                let y = points[next] / width
+                next += 1
+                blob.minX = min(blob.minX, x)
+                blob.maxX = max(blob.maxX, x)
+                blob.minY = min(blob.minY, y)
+                blob.maxY = max(blob.maxY, y)
+                for row in max(y - 1, 0)...min(y + 1, height - 1) {
+                    for column in max(x - 1, 0)...min(x + 1, width - 1) {
+                        let point = row * width + column
+                        if dark[point] && !seen[point] {
+                            seen[point] = true
+                            points.append(point)
+                        }
+                    }
+                }
+            }
+            blob.points = points
+            result.append(blob)
+        }
+        return result
+    }
+
+    private static func picture(_ mask: [Bool], width: Int, height: Int) -> UIImage? {
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        for index in mask.indices where mask[index] {
+            for channel in 0..<4 { bytes[index * 4 + channel] = 255 }
+        }
+        let made: CGImage? = bytes.withUnsafeMutableBytes { buffer in
+            let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                    bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            return context?.makeImage()
+        }
+        return made.map { UIImage(cgImage: $0) }
     }
 }
 
@@ -455,6 +652,8 @@ struct SheetPage: View {
     var showsSigns = true
     /// Einzelne Zeile: Reste der Nachbarzeilen oben und unten ganz abdecken, links weich beginnen.
     var fades = false
+    /// Nahaufnahme: linker Rand der Antwort (Anteil der Seite); Reste der Rechnung davor werden abgedeckt.
+    var answerLeft: Double?
     /// Geklärt: frühere Antwort durchgestrichen, richtige Lösung daneben, Zeichen Haken. Leere Lösung = nur der Strich.
     var solved: [Int: String] = [:]
     /// Wie weit der Abschluss schon gezeichnet ist (nur mit `solved`).
@@ -497,6 +696,11 @@ struct SheetPage: View {
                           height: size.height / max(area.height, 0.01))
         return ZStack(alignment: .topLeading) {
             SheetPicture(image: image, area: area, page: page)
+            if fades, let cover = StrayInk.cover(image, area: area, answerLeft: answerLeft) {
+                Image(uiImage: cover).renderingMode(.template).resizable()
+                    .foregroundStyle(Color.ground)
+                    .frame(width: size.width, height: size.height)
+            }
             fade
             ForEach(shownMarks) { mark in marker(mark, page: page, size: size) }
         }
@@ -562,7 +766,7 @@ struct SheetPage: View {
         let glyph = PhotoMarkLayout.size(spacing: spacing, wanted: signSize)
         let row = min(max(spacing, 44), 64)
         return ForEach(placed) { item in
-            sign(item.mark, glyph: glyph)
+            signGroup(item.mark, glyph: glyph)
                 .position(x: Raster.margin / 2, y: item.y)
             if let onMarkTap {
                 Button { Haptics.tick(); onMarkTap(item.mark.task) } label: {
@@ -572,6 +776,25 @@ struct SheetPage: View {
                 .position(x: size.width / 2, y: item.y)
                 .accessibilityHidden(true)
             }
+        }
+    }
+
+    /// Mehrere Fehler in einer Zeile (freie Texte): je Fehler ein Zeichen, so stimmt ihre Zahl mit der im Text überein.
+    static func signCount(_ mark: PhotoMark, among marks: [PhotoMark]) -> Int {
+        max(marks.filter { $0.y >= mark.y && $0.y - mark.y < WordFinder.sameLine }.count, 1)
+    }
+
+    /// Nebeneinander nur so groß, dass alle in den Rand passen.
+    static func groupSize(count: Int, wanted: CGFloat) -> CGFloat {
+        let room = (Raster.margin - 6) / CGFloat(max(count, 1)) - 2
+        return min(wanted, room)
+    }
+
+    private func signGroup(_ mark: PhotoMark, glyph: CGFloat) -> some View {
+        let count = signMarks == nil ? 1 : SheetPage.signCount(mark, among: marks)
+        let size = SheetPage.groupSize(count: count, wanted: glyph)
+        return HStack(spacing: 2) {
+            ForEach(0..<count, id: \.self) { _ in sign(mark, glyph: size) }
         }
     }
 
@@ -589,10 +812,12 @@ struct SheetPage: View {
 private struct StrikeLine: View {
     let rect: CGRect
     var drawn = true
+    /// Kleine Vorschau: Der Strich ist so fein, dass die Schrift darunter lesbar bleibt.
+    var fine = false
 
     var body: some View {
-        Capsule().fill(Color.ink)
-            .frame(width: max(rect.width, 1), height: max(rect.height * 0.046, 1.4))
+        Capsule().fill(Color.ink.opacity(fine ? 0.55 : 1))
+            .frame(width: max(rect.width, 1), height: fine ? 0.8 : max(rect.height * 0.046, 1.4))
             .scaleEffect(x: drawn ? 1 : 0, anchor: .leading)
             .rotationEffect(.radians(-Double(atan2(rect.height * 0.2, max(rect.width, 1)))))
             .offset(x: rect.minX, y: rect.midY)
@@ -733,7 +958,8 @@ struct SheetLine: View {
             let left = SheetImages.leftEdge(image, marks: marks)
             SheetPage(image: image, marks: [mark],
                       area: SheetCrop.line(of: mark, among: marks, left: left, fitting: fitting,
-                                           air: SheetCrop.lineAir(solved ? answer : "")),
+                                           air: SheetCrop.lineAir(solved ? answer : ""),
+                                           minWidth: SheetCrop.sharpWidth(pixels: image.pixelWidth)),
                       showsSigns: !solved, fades: true, solved: solved ? [mark.task: answer] : [:], solveStep: solveStep,
                       answerScale: 0.92)
         }
@@ -821,9 +1047,14 @@ struct SolvedLines: View {
 
     @ViewBuilder private func closeUp(_ mark: PhotoMark, answer: String) -> some View {
         if source.images.indices.contains(mark.page) {
+            let image = source.images[mark.page]
             let area = SheetCrop.closeUp(of: mark, among: source.marks(onPage: mark.page), width: closeWidth)
-            SheetPage(image: source.images[mark.page], marks: [mark], area: area, showsSigns: false, fades: true,
+            let widest = Raster.margin + SheetCrop.sharpPoints(area: area, pixels: image.pixelWidth)
+            SheetPage(image: image, marks: [mark], area: area, showsSigns: false, fades: true, answerLeft: 2 * mark.x - mark.xEnd,
                       solved: [mark.task: answer], solveStep: step, answerScale: 0.92)
+                // Ein kleines Foto steht lieber kleiner da als weich.
+                .frame(maxWidth: widest)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 // Ohne Zeichen am Rand: Die Schrift beginnt am normalen Seitenrand.
                 .padding(.leading, Raster.side - Raster.margin)
         }
@@ -848,6 +1079,7 @@ struct SheetPhotoStrip: View {
 
     private func area(_ index: Int) -> CGRect {
         let marks = source.marks(onPage: index)
+        if marks.isEmpty { return SheetImages.textArea(source.images[index]) }
         return SheetCrop.area(of: marks, left: SheetImages.sheetLeft(source.images[index], marks: marks), air: max(air, SheetCrop.solvedAir(solved)))
     }
 
@@ -917,6 +1149,9 @@ struct SheetPhotoStrip: View {
 /// Findet die Fehlerwörter eines freien Textes auf dem Foto, mit der Texterkennung des iPhones und ohne Netz. Markiert wird nur,
 /// was eindeutig ist: Kommt ein Wort in der Zeile mehrmals vor oder wird es nicht erkannt, bleibt das Foto dort ohne Farbe.
 enum WordFinder {
+    /// Näher beieinander gehören Stellen zur selben Zeile.
+    static let sameLine = 0.022
+
     /// Eine erkannte Zeile; `box` liefert die Lage eines Teils (Anteil 0…1, Ursprung oben links).
     struct Line {
         let text: String
@@ -990,10 +1225,15 @@ enum WordFinder {
     /// Mehrere Fehler in einer Zeile teilen sich ein Zeichen am Rand.
     static func onePerLine(_ marks: [PhotoMark]) -> [PhotoMark] {
         marks.sorted { $0.y < $1.y }.reduce(into: []) { result, mark in
-            if let last = result.last, mark.y - last.y < 0.022 { return }
+            if let last = result.last, mark.y - last.y < sameLine { return }
             result.append(mark)
         }
     }
+}
+
+extension UIImage {
+    /// Breite in Bildpunkten.
+    var pixelWidth: Int { cgImage?.width ?? Int(size.width * scale) }
 }
 
 // MARK: - Vorschau in der Mappe
@@ -1019,7 +1259,11 @@ struct SheetThumb: View {
         guard !marks.isEmpty else { return CGRect(x: 0.045, y: 0.13, width: 0.95, height: 0.3) }
         let all = SheetCrop.area(of: marks, left: left, air: air)
         let part = SheetCrop.area(of: SheetCrop.rows(6, of: marks), left: left, air: air)
-        return CGRect(x: all.minX, y: part.minY, width: all.width, height: part.height)
+        // Luft über der ersten und unter der letzten Zeile, damit die Schrift nicht am Rahmen klebt.
+        let space = CGFloat(SheetCrop.rowGap(marks) * 0.4)
+        let top = max(part.minY - space, 0)
+        let bottom = min(part.maxY + space, 1)
+        return CGRect(x: all.minX, y: top, width: all.width, height: bottom - top)
     }
 
     /// Derselbe Ausschnitt, erweitert auf das Seitenverhältnis des Rahmens: mehr Papier rechts und unten, oben nur wenig.
@@ -1096,7 +1340,7 @@ struct SheetThumb: View {
             let rect = CGRect(x: (part.minX - area.minX) * page.width, y: (part.minY - area.minY) * page.height,
                               width: part.width * page.width, height: part.height * page.height)
             if isSolved {
-                StrikeLine(rect: rect)
+                StrikeLine(rect: rect, fine: true)
             } else if mark.kind == .question {
                 RoundedRectangle(cornerRadius: 3, style: .continuous)
                     .strokeBorder(Color.ink, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
@@ -1114,15 +1358,17 @@ struct SheetThumb: View {
 /// Mitgeliefertes Beispielblatt (künstliche Heftseite, Herkunft in BEISPIELFOTOS.md), immer als „Beispiel“ gekennzeichnet.
 @MainActor
 enum ExampleWork {
-    static let image: UIImage? = Bundle.main.url(forResource: "demo-rechnen", withExtension: "jpg")
+    static let image: UIImage? = Bundle.main.url(forResource: "demo-reihe", withExtension: "jpg")
         .flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
+    /// Die Auswertung zu genau diesem Blatt.
+    static var analysis: CorrectionAnalysis? { ScreenshotSupport.load("DemoReihe") }
     /// Auf dem Beispiel ist alles sicher gelesen: Es erklärt nur Gelb und Haken.
     static let marks: [PhotoMark] = {
-        guard var analysis = ScreenshotSupport.demo() else { return [] }
+        guard var analysis = analysis else { return [] }
         for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: false) }
         return PhotoMark.from(analysis.tasks, pageCount: 1)
     }()
-    /// Bild der Begrüßung: dasselbe Blatt mit einem Textmarker.
+    /// Bild der Begrüßung: ein eigenes Blatt in Bleistift, zwei Fehler gelb.
     static let welcome: UIImage? = Bundle.main.url(forResource: "einstieg", withExtension: "jpg")
         .flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
     /// Beispielblatt mit erfundenem Namen im Kopf, für die Vorschau des Schwärzens.
@@ -1143,7 +1389,9 @@ struct SheetRows: View {
         let left = SheetImages.leftEdge(image, marks: marks)
         Group {
             if let one {
-                SheetPage(image: image, marks: [one], area: SheetCrop.line(of: one, among: marks, left: left), fades: true)
+                SheetPage(image: image, marks: [one],
+                          area: SheetCrop.line(of: one, among: marks, left: left, minWidth: SheetCrop.sharpWidth(pixels: image.pixelWidth)),
+                          fades: true)
             } else {
                 let rows = SheetCrop.rows(count, of: marks)
                 SheetPage(image: image, marks: rows,
@@ -1187,11 +1435,11 @@ struct ExampleWithNote: View {
 struct RedactedHead: View {
     @Environment(\.plainMargin) private var plain
 
-    static let area = CGRect(x: 0.078, y: 0.152, width: 0.56, height: 0.186)
-    /// Zeile mit dem Namen, Zeile mit der Klasse (Anteil der Seite). Die Schrift reicht auf dem Blatt von 0,1669 bis 0,2188 und
-    /// von 0,2225 bis 0,2750; die Balken gehen auf jeder Seite darüber hinaus und stoßen aneinander, damit nichts herausschaut.
-    static let bars = [CGRect(x: 0.0893, y: 0.161, width: 0.486, height: 0.0596),
-                       CGRect(x: 0.0893, y: 0.2206, width: 0.284, height: 0.0594)]
+    static let area = CGRect(x: 0.078, y: 0.16, width: 0.7, height: 0.24)
+    /// Zeile mit dem Namen, Zeile mit der Klasse (Anteil der Seite). Die Schrift reicht auf dem Blatt von 0,1793 bis 0,2180 und
+    /// von 0,2344 bis 0,2738; die Balken gehen auf jeder Seite darüber hinaus, damit nichts herausschaut, dazwischen bleibt Papier.
+    static let bars = [CGRect(x: 0.0935, y: 0.1752, width: 0.392, height: 0.047),
+                       CGRect(x: 0.0935, y: 0.2302, width: 0.238, height: 0.0478)]
 
     var body: some View {
         if let image = ExampleWork.named {
@@ -1230,12 +1478,14 @@ struct RedactedHead: View {
     }
 }
 
-/// Bild der Zustimmung: das geschwärzte Beispielblatt (der Kern legt 24 Punkte Rand darum).
+/// Bild der Zustimmung: das geschwärzte Beispielblatt. Der Kern legt 24 Punkte Rand darum; Blatt und Bildunterschrift beginnen
+/// genau dort, bündig mit dem Titel.
 struct ConsentHero: View {
     var body: some View {
         RedactedHead()
             .environment(\.plainMargin, true)
-            .padding(.horizontal, -24)
+            .padding(.leading, -Raster.side)
+            .padding(.trailing, -24)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

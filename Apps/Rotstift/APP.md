@@ -14,11 +14,11 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 | Abos | `rotstift.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `rotstift.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Korrekturen (unlesbare Fotos zählen nicht) |
 | Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Antworten als Zeilen, linksbündig, direkt zur Kamera, eigene Bezahlseite (`PremiumPage`), Analyse als Liste zum Abhaken, Hochformat-Rahmen, Nachbereitung als „Der Weg zur Aufgabe“ |
-| Aussehen | „Textmarker statt Rotstift“: das fotografierte Blatt im Mittelpunkt. Gelb heißt „Hier wartet eine Frage“, durchgestrichen „war falsch, ist geklärt“ (bei Rechnungen steht die richtige Lösung daneben oder darunter), Haken „stimmt“, gestrichelt „nicht sicher gelesen“. Die App zeichnet keine Randlinie; sie steht nur im Foto des Kindes. Hauptknopf schwarze Kapsel, Nebenweg graue Kapsel. Selbst herausgefunden: Die richtige Lösung steht groß im Heft neben der durchgestrichenen, darunter bei kleinen Malaufgaben ein Punktfeld (7 · 8 ist 8 · 8 ohne eine Reihe). Die schwarze Fläche gibt es nur einmal, wenn eine Arbeit ganz geschafft ist |
+| Aussehen | „Textmarker statt Rotstift“: das fotografierte Blatt im Mittelpunkt. Gelb heißt „Hier wartet eine Frage“, durchgestrichen „war falsch, ist geklärt“ (bei Rechnungen steht die richtige Lösung daneben oder darunter), Haken „stimmt“ (derselbe Haken in Grau: erledigt), gestrichelt „nicht sicher gelesen“, Stift nur „üben“. Die App zeichnet keine Randlinie; sie steht nur im Foto des Kindes. Hauptknopf schwarze Kapsel, Nebenweg graue Kapsel. Selbst herausgefunden: Die richtige Lösung steht groß im Heft neben der durchgestrichenen, darunter bei kleinen Malaufgaben ein Punktfeld (7 · 8 ist 8 · 8 ohne eine Reihe). Die schwarze Fläche gibt es nur einmal, wenn eine Arbeit ganz geschafft ist |
 
 ## Eigener Nutzen
 - Bis zu vier Seiten pro Arbeit.
-- Aufgabe für Aufgabe: Zeichen neben dem Blatt (Haken, halber Haken, gelbes Fragezeichen, gestrichelter Stift), Fehlerstelle mit dem Textmarker, Punkte und Antwort.
+- Aufgabe für Aufgabe: Zeichen neben dem Blatt (Haken, halbe gelbe Scheibe, gelbes Fragezeichen, gestricheltes Fragezeichen; in freien Texten so viele wie Fehler in der Zeile), Fehlerstelle mit dem Textmarker, Punkte und Antwort.
 - Unsicher gelesene Stelle („124 oder 144?“) als eigener Schritt (`ReadingFlow`), vor jeder Denkfrage. Bei der Denkfrage ist „Antwort prüfen“ erst mit einer Eingabe aktiv; die Lösung steht nie von selbst da.
 - Umschalter **„Eltern / Kind“**. Eltern: Notenvorschlag mit Schlüssel, Punkte, Fehlerart, Lösung mit dem Zusatz „Nur für Eltern“.
   Kind: eine Denkfrage, danach ein Tipp, keine Note und keine Lösung.

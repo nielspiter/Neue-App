@@ -24,8 +24,8 @@ struct SuccessPanel: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
-            Circle().fill(Color.ink).frame(width: 48, height: 48)
-                .overlay { Image(systemName: "checkmark").font(.system(size: 22, weight: .semibold)).foregroundStyle(Color.onInk) }
+            // Derselbe Haken wie überall, nur groß.
+            Image(systemName: "checkmark").font(.system(size: 30, weight: .medium)).foregroundStyle(Color.ink)
                 .scaleEffect(visible ? 1 : 0.4)
             Text(title).sized(27, .bold).foregroundStyle(Color.ink).wraps()
         }

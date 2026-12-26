@@ -75,7 +75,7 @@ struct HomeView: View {
 
     // MARK: Noch nichts korrigiert
 
-    /// Vor dem ersten Foto: dasselbe Beispielblatt wie in der Begrüßung, ein Satz und was mit dem Foto geschieht.
+    /// Vor dem ersten Foto: ein Beispielblatt, ein Satz und was mit dem Foto geschieht.
     private var firstTime: some View {
         VStack(alignment: .leading, spacing: 0) {
             ExampleWithNote()
