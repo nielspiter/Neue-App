@@ -426,3 +426,6 @@
 "me.goal" = "Goal and questionnaire";
 "me.more" = "Language, export, legal";
 "me.times" = "%d×";
+"example.person" = "Example person, made with AI.";
+"example.short" = "Example";
+"kern.error.notConfigured" = "Analysis isn't possible right now. Your photo was not sent. You can save it without AI and still compare.";

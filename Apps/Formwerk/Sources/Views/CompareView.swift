@@ -100,6 +100,7 @@ struct CompareView: View {
                 .id("\(before.id)\(after.id)")
             } else {
                 viewer(before, after, height: height)
+                if mode != .line, ScreenshotSupport.showsExamples { ExampleNote() }
             }
             // Wählbar ist jedes Foto; auf der Zeitleiste stecken die Menüs in den beiden Daten.
             if !hasTimeline || isLarge { pickers(before, after) }
@@ -205,7 +206,7 @@ struct CompareView: View {
                 slider(before, after).aspectRatio(AlignedPhoto.aspect, contentMode: .fit)
             } else {
                 // Foto und Daten füllen die Seite genau; die nächste Überschrift beginnt erst beim Scrollen.
-                slider(before, after).frame(height: min(max(height - 150, 300), 600))
+                slider(before, after).frame(height: min(max(height - (ScreenshotSupport.showsExamples ? 176 : 150), 300), 600))
             }
         case .pair:
             HStack(spacing: 6) {
@@ -631,6 +632,7 @@ struct CheckInDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 photos
+                if ScreenshotSupport.showsExamples { ExampleNote() }
                 if let analysis = checkIn.analysis { details(analysis) } else {
                     Text(T("compare.withoutAI.d")).font(.body).foregroundStyle(Ink.sub)
                 }

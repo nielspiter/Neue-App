@@ -26,7 +26,7 @@ struct FormwerkApp: App {
         FormLanguage.applyToCore()
         _planStore = State(initialValue: store)
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall,
-                                                 demoResult: AppRecipe.demoResult))
+                                                 demoResult: AppRecipe.trialResult))
     }
 
     var body: some Scene {

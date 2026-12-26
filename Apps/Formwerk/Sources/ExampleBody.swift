@@ -2,7 +2,7 @@ import CoreGraphics
 import SwiftUI
 import UIKit
 
-/// Von Hand gezeichnete Körperlinie: Vorlage im leeren Zustand und Beispiel für Bildschirmfotos und Tests.
+/// Von Hand gezeichnete Körperlinie: Vorlage im leeren Zustand, Beispiel auf der Bezahlseite und für Tests.
 /// Kein Foto und kein echter Mensch. Zahlen paarweise (x, y) in Körperhöhen, 0 = Körpermitte bzw. Scheitel.
 enum ExampleBody {
     /// Kleine, bekannte Abweichungen der Beispiel-Linie.
@@ -113,51 +113,6 @@ enum ExampleBody {
         return share * share * (3 - 2 * share)
     }
 
-    // MARK: Kleidung im gezeichneten Beispiel
-
-    /// Trägerhemd; `place` rechnet Körper-Maße in Punkte um. Vom Körper abgeschnitten wird beim Zeichnen.
-    static func shirt(_ place: (CGPoint) -> CGPoint, bottom: CGFloat = 0.6) -> Path {
-        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { place(CGPoint(x: x, y: y)) }
-        var path = Path()
-        path.move(to: at(-0.074, 0.13))
-        path.addCurve(to: at(-0.105, 0.262), control1: at(-0.072, 0.2), control2: at(-0.082, 0.235))
-        path.addLine(to: at(-0.125, bottom))
-        path.addLine(to: at(0.125, bottom))
-        path.addLine(to: at(0.105, 0.258))
-        path.addCurve(to: at(0.074, 0.13), control1: at(0.082, 0.235), control2: at(0.072, 0.2))
-        path.addLine(to: at(0.043, 0.13))
-        path.addCurve(to: at(0, 0.214), control1: at(0.042, 0.2), control2: at(0.024, 0.214))
-        path.addCurve(to: at(-0.043, 0.13), control1: at(-0.024, 0.214), control2: at(-0.042, 0.2))
-        path.closeSubpath()
-        return path
-    }
-
-    /// Kurze Hose, Haare und Schuhe für das Beispielfoto.
-    private static func shorts(_ place: (CGPoint) -> CGPoint) -> Path {
-        polygon([(-0.112, 0.462), (0.115, 0.462), (0.115, 0.662), (0, 0.655), (-0.115, 0.662)], place)
-    }
-
-    private static func shoes(_ place: (CGPoint) -> CGPoint) -> Path {
-        polygon([(-0.12, 0.955), (0.12, 0.955), (0.12, 1.01), (-0.12, 1.01)], place)
-    }
-
-    private static func hair(_ place: (CGPoint) -> CGPoint) -> Path {
-        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { place(CGPoint(x: x, y: y)) }
-        var path = Path()
-        path.addLines([at(-0.08, -0.02), at(0.07, -0.02), at(0.06, 0.052), at(0.034, 0.046)])
-        path.addCurve(to: at(-0.042, 0.05), control1: at(0.03, 0.026), control2: at(-0.02, 0.018))
-        path.addLine(to: at(-0.07, 0.052))
-        path.closeSubpath()
-        return path
-    }
-
-    private static func polygon(_ corners: [(CGFloat, CGFloat)], _ place: (CGPoint) -> CGPoint) -> Path {
-        var path = Path()
-        path.addLines(corners.map { place(CGPoint(x: $0.0, y: $0.1)) })
-        path.closeSubpath()
-        return path
-    }
-
     /// Rechte Hälfte. Schulter und Taille ändern sich weich um ihre Mitte herum, alles andere bleibt gleich.
     private static func side(_ variation: Variation) -> [CGPoint] {
         var points: [CGPoint] = []
@@ -246,34 +201,7 @@ enum ExampleBody {
     /// Linie, die im leeren Zustand gestrichelt steht („Hier entsteht deine Linie“).
     static let template: BodyOutline? = BodyOutline.trace(mask())
 
-    /// Gezeichnetes Beispiel-Bild statt eines Körperfotos: Figur in Sportkleidung in einem leeren Raum, kein Gesicht, kein echter Mensch.
-    static func picture(_ variation: Variation = Variation(), size: CGSize = CGSize(width: 900, height: 1200), scale: Double = 0.86, center: Double = 0.5) -> UIImage {
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        format.opaque = true
-        return UIGraphicsImageRenderer(size: size, format: format).image { context in
-            drawRoom(in: context, size: size)
-            let body = path(in: size, variation: variation, scale: scale, center: center)
-            let height: CGFloat = size.height * CGFloat(scale)
-            let place = FigurePlace(height: height, axisX: size.width * CGFloat(center), crownY: (size.height - height) / 2)
-            func paint(_ shape: CGPath, _ red: CGFloat, _ green: CGFloat, _ blue: CGFloat) {
-                UIColor(red: red, green: green, blue: blue, alpha: 1).setFill()
-                context.cgContext.addPath(shape)
-                context.cgContext.fillPath()
-            }
-            context.cgContext.saveGState()
-            paint(body, 0.79, 0.60, 0.49)
-            context.cgContext.addPath(body)
-            context.cgContext.clip()
-            paint(shorts(place.point).cgPath, 0.17, 0.19, 0.24)
-            paint(shirt(place.point, bottom: 0.47).cgPath, 0.37, 0.43, 0.53)
-            paint(hair(place.point).cgPath, 0.23, 0.18, 0.16)
-            paint(shoes(place.point).cgPath, 0.96, 0.96, 0.97)
-            context.cgContext.restoreGState()
-        }
-    }
-
-    /// Derselbe Raum ohne Figur: steht in Bildschirmfotos anstelle des Kamerabilds.
+    /// Leerer, gezeichneter Raum: steht in Bildschirmfotos anstelle des Kamerabilds.
     static func room(size: CGSize = CGSize(width: 900, height: 1200)) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1

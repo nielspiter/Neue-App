@@ -529,8 +529,17 @@ private struct ExampleFigure: View {
     private var place: FigurePlace {
         let isUpper = labels.allSatisfy { PaywallExample.height(of: $0.region) < 0.45 }
         let scale = height / 292
-        return isUpper ? FigurePlace(height: 860 * scale, axisX: 92, crownY: -122 * scale)
-            : FigurePlace(height: 504 * scale, axisX: 124, crownY: -52 * scale)
+        guard isUpper else { return FigurePlace(height: 504 * scale, axisX: 124, crownY: -52 * scale) }
+        let tall: CGFloat = 860 * scale
+        // Bei breiter Figur rückt sie nach links, damit der Arm nicht unter die Beschriftung gerät.
+        let axis: CGFloat = min(92, Self.lineEnd - 8 - reach * tall)
+        return FigurePlace(height: tall, axisX: axis, crownY: -122 * scale)
+    }
+
+    /// Wie weit die Figur auf Höhe der Beschriftungen nach rechts reicht, in Körperhöhen.
+    private var reach: CGFloat {
+        let rows = LineGap.crossings(example.newest, from: 0.2, count: 45)
+        return rows.compactMap { $0.max() }.max() ?? 0
     }
 
     var body: some View {

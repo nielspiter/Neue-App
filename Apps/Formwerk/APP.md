@@ -14,7 +14,7 @@
 | Aufbau | eigene flache Menüleiste mit 4 Plätzen, Knopf für die Kamera im Inhalt, „Plan, dann App“ |
 | Farben | Weiß und Schwarz `#0E1116`, Knöpfe schwarz (dunkel hell). Blau `#3D3DF5` (dunkel `#7C7CFF`) nur für „breiter als auf dem ersten Foto“, nie für Knöpfe; schmaler ist schraffiert |
 | Bildmotiv | Eine große Körperlinie je Seite, der Spalt zeigt die Veränderung seit dem ersten Foto (blau: breiter, schraffiert: schmaler). Einzelheiten: `LEITBILD.md` |
-| Symbol | `icon_motif.py` zeichnet das App-Symbol. Alle Beispiel-Figuren in der App zeichnet `ExampleBody.swift` |
+| Symbol | `icon_motif.py` zeichnet das App-Symbol. Gezeichnete Figuren: `ExampleBody.swift`, Beispielfotos: `ExamplePerson.swift` |
 
 ## Eigener Nutzen
 - **Körperlinie:** Außenlinie des Körpers, auf dem iPhone mit Apples Personen-Erkennung (Vision) berechnet (`Outline.swift`,
@@ -59,8 +59,8 @@
 - Rechtliche Prüfung der Einwilligung (Körperfotos, DSGVO Art. 9) und Markenrecherche zum Namen.
 
 ## Fotos vor dem Store
-Der Einstieg zeigt zwei mit KI erzeugte Beispielpersonen (siehe `BILDNACHWEISE.md`), so beschriftet. Alle übrigen Figuren und der Raum in den
-Bildschirmfotos sind gezeichnet. Für den Store fehlen:
+Der Einstieg zeigt zwei mit KI erzeugte Beispielpersonen (siehe `BILDNACHWEISE.md`), so beschriftet. Die Beispiel-Check-ins
+zeigen dieselbe erzeugte Person an zwei Tagen. Der leere Raum der Kamera-Seite ist gezeichnet. Für den Store fehlen:
 - leerer, heller Raum mit freier Wand, vom angelehnten iPhone aus aufgenommen (Kamera-Seite)
 - dieselbe erwachsene Person (30 oder älter) zweimal von vorn, 6 bis 12 Wochen Abstand, eng anliegende Sportkleidung, mit schriftlicher
   Freigabe (Ergebnis und Vergleich)

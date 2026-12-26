@@ -329,7 +329,8 @@ struct ProgressScreen: View {
             if isDone, let start = lines.lines.first(where: { $0.isStart })?.story { return .figure(start.newest) }
             return tape(checkIns.count, 1)
         case "compare_ready":
-            if isDone, let story = lines.lines.last(where: { $0.story != nil && !$0.isStart })?.story { return .shoulder(story) }
+            // Das zweite Foto, dessen Datum daneben steht, nicht das neueste: So sagen Bild, Datum und Zeitachse dasselbe.
+            if isDone, lines.lines.count > 1, let story = lines.lines[1].story { return .shoulder(story) }
             return tape(checkIns.count, 2)
         case "checkins_4": return tape(checkIns.count, 4)
         case "workouts_10": return tape(workouts.count, 10)

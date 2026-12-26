@@ -325,6 +325,7 @@ struct CheckInCamera: View {
                     }
                     if images.count < 3 { addShot }
                 }
+                if ScreenshotSupport.showsReview { ExampleNote() }
                 checkResult
                 Text(T("camera.private")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
                 Button(T("camera.analyze"), action: onAnalyze)

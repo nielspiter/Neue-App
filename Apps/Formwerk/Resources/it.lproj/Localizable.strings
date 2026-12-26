@@ -426,3 +426,6 @@
 "me.goal" = "Obiettivo e questionario";
 "me.more" = "Lingua, esportazione, note legali";
 "me.times" = "%d×";
+"example.person" = "Persona di esempio, creata con l’IA.";
+"example.short" = "Esempio";
+"kern.error.notConfigured" = "Al momento l’analisi non è possibile. La tua foto non è stata inviata. Puoi salvarla senza IA e confrontarla comunque.";

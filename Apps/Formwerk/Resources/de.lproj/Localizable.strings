@@ -426,3 +426,6 @@
 "me.goal" = "Ziel und Fragebogen";
 "me.more" = "Sprache, Export, Rechtliches";
 "me.times" = "%d-mal";
+"example.person" = "Beispielperson, mit KI erzeugt.";
+"example.short" = "Beispiel";
+"kern.error.notConfigured" = "Gerade ist keine Auswertung möglich. Dein Foto wurde nicht verschickt. Du kannst es ohne KI speichern und trotzdem vergleichen.";

@@ -2,8 +2,8 @@
  "usable": true,
  "issue": "none",
  "body_fat": {
-  "low": 16,
-  "high": 20
+  "low": 25,
+  "high": 29
  },
  "confidence": "medium",
  "summary": "Ejemplo: buena base y piernas fuertes. Ahora conviene trabajar hombros y abdomen.",

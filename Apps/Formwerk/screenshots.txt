@@ -1,6 +1,6 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 # Leere Seiten zuerst; ab „1c-plan“ liegen Beispieldaten im Verlauf. Die Zeilen 01 bis 10 heißen wie die Bilder des Entwurfs.
-# Statt Körperfotos steht eine gezeichnete, neutrale Fläche im Bild.
+# Die Körperfotos zeigen eine mit KI erzeugte Beispielperson, so beschriftet.
 light
 01-einstieg -shotStage 0
 01b-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

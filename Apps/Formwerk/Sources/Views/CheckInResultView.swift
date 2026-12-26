@@ -248,6 +248,12 @@ struct CheckInResultView: View {
     @ViewBuilder
     private func headline(_ story: LineStory?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            // Nur im Prüfbetrieb ohne eingerichteten Dienst. Direkt über der Zahl, sonst hielte man sie für echt.
+            if isDemo {
+                Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Ink.text)
+                    .frame(maxWidth: textWidth(210), alignment: .leading)
+                    .padding(.bottom, 4)
+            }
             if !outlineReady {
                 ProgressView()
             } else if let story {
@@ -309,7 +315,7 @@ struct CheckInResultView: View {
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                Text(showsPhoto ? T("compare.mode.line") : T("home.photo")).font(.footnote).foregroundStyle(Ink.sub)
+                Text(tileTitle).font(.footnote).foregroundStyle(Ink.sub)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
@@ -319,7 +325,19 @@ struct CheckInResultView: View {
         .accessibilityLabel(showsPhoto ? T("result.show.line") : T("result.show.photo"))
     }
 
+    private var tileTitle: String {
+        if showsPhoto { return T("compare.mode.line") }
+        return ScreenshotSupport.opensAnalysis ? T("example.short") : T("home.photo")
+    }
+
     private var photos: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            photoRow
+            if ScreenshotSupport.opensAnalysis { ExampleNote().padding(.horizontal, FormLayout.margin) }
+        }
+    }
+
+    private var photoRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
                 PhotoWithContour(image: images[0], outline: outline).frame(width: 262, height: 349)
@@ -495,8 +513,6 @@ struct CheckInResultView: View {
 
     private var footnotes: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // Nur ohne eingerichteten Dienst (Testfassung). Bleibt stehen, solange das Ergebnis ein Beispiel ist: Sonst hielte man es für echt.
-            if isDemo { Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Ink.text) }
             Text(T("result.estimate")).font(.footnote).foregroundStyle(Ink.sub)
         }
         .fixedSize(horizontal: false, vertical: true)

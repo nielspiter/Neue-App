@@ -34,9 +34,19 @@ enum AppRecipe {
 
     static let freeScans = 2
 
-    /// Beispiel-Ergebnis, solange die Auswertung nicht eingerichtet ist (je Sprache eine Datei).
+    /// Beispiel-Ergebnis (je Sprache eine Datei), für den Prüfbetrieb und das gezeichnete Beispiel der Bezahlseite.
     static var demoResult: Data? {
         FormLanguage.bundle.url(forResource: "DemoCheckIn", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+    }
+
+    /// Beispiel-Ergebnis anstelle einer Auswertung: nur im Prüfbetrieb. Eine ausgelieferte Fassung ohne erreichbaren Dienst sagt ehrlich,
+    /// dass gerade keine Auswertung möglich ist (`kern.error.notConfigured`), und zeigt nie fremde Zahlen.
+    static var trialResult: Data? {
+        #if DEBUG
+        return demoResult
+        #else
+        return nil
+        #endif
     }
 
     static let config = AppConfig(
@@ -79,7 +89,8 @@ enum AppRecipe {
             "settings.privacy.title": T("kern.privacy.title"),
             "settings.privacy.body": T("kern.privacy.body"),
             "settings.delete.message": T("kern.delete.message"),
-            "settings.language": T("kern.language")
+            "settings.language": T("kern.language"),
+            "error.notConfigured": T("kern.error.notConfigured")
         ]
     }
 

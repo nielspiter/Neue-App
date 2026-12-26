@@ -12,7 +12,7 @@ final class PrivacyTests: XCTestCase {
         return ModelContext(try ModelContainer(for: FormStore.schema, configurations: [configuration]))
     }
 
-    private var picture: UIImage { ExampleBody.picture(size: CGSize(width: 300, height: 400)) }
+    private var picture: UIImage { ExampleBody.room(size: CGSize(width: 300, height: 400)) }
 
     func testPhotoFolderIsOutsideOfBackup() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("vault-\(UUID().uuidString)", isDirectory: true)

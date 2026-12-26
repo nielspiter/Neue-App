@@ -426,3 +426,6 @@
 "me.goal" = "Doel en vragenlijst";
 "me.more" = "Taal, export, juridisch";
 "me.times" = "%d×";
+"example.person" = "Voorbeeldpersoon, gemaakt met AI.";
+"example.short" = "Voorbeeld";
+"kern.error.notConfigured" = "Analyse is op dit moment niet mogelijk. Je foto is niet verstuurd. Je kunt hem zonder AI bewaren en toch vergelijken.";

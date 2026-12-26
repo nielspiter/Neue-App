@@ -124,6 +124,22 @@ final class FeatureTests: XCTestCase {
         }
     }
 
+    /// Beispiel-Check-ins: Die Linien gehören zu den Fotos, und die Zahlen stimmen mit dem überein, was zu sehen ist.
+    func testExampleCheckInsMatchTheirPhotos() throws {
+        for shot in ExampleCheckIn.allCases {
+            let picture = try XCTUnwrap(shot.picture, shot.rawValue)
+            let aspect = Double(picture.image.size.width / picture.image.size.height)
+            XCTAssertEqual(aspect, 0.75, accuracy: 0.001)
+            XCTAssertEqual(picture.outline.aspect, aspect, accuracy: 0.001)
+            XCTAssertEqual(picture.outline.points.count, BodyOutline.pointCount)
+            XCTAssertTrue(AlignmentIssue.inSinglePhoto(picture.outline).isEmpty)
+        }
+        let comparison = OutlineComparison(before: ExampleCheckIn.first.picture?.outline, after: ExampleCheckIn.now.picture?.outline)
+        XCTAssertTrue(comparison.isComparable)
+        XCTAssertEqual(comparison.shoulders?.percent, 0)
+        XCTAssertEqual(comparison.waist?.percent, -3)
+    }
+
     func testFirstPageStandsOutsideOfTheQuestionnaire() {
         // Die erste Seite gehört der App (`WelcomeView`); der Fragebogen beginnt mit dem Ziel.
         XCTAssertEqual(AppRecipe.questions.first?.id, "goal")

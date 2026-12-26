@@ -54,6 +54,8 @@ struct CheckInFlow: View {
             config: AppRecipe.scanConfig(plan: planStore.plan, previous: previous),
             presetImages: images,
             countsAsScan: { $0.isUsable },
+            // Keine Auswertung möglich: Das Foto lässt sich trotzdem behalten.
+            fallback: ScanFallback(title: T("camera.saveOnly")) { _ in Task { await saveOnly() } },
             // Die App hat eine eigene Kamera: „Neues Foto“ führt dorthin, nicht in die des Kerns.
             onPresetRetake: retake,
             // Zustimmung abgelehnt, Bezahlseite geschlossen oder Fehler: zurück zu den Fotos.

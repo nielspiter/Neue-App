@@ -287,7 +287,7 @@ struct AlignedPhoto: View {
     /// Ausschnitt in Körperhöhen: 0,12 bis 0,56 hoch und so breit, dass beide Arme hineinpassen.
     static let top: CGFloat = 0.12
     static let tall: CGFloat = 0.44
-    static let wide: CGFloat = 0.36
+    static let wide: CGFloat = 0.38
     static let aspect: CGFloat = wide / tall
 
     /// Lage der Körperlinie in einer Fläche der Größe `size`.

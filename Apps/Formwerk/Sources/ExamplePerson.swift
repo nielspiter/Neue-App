@@ -1,4 +1,4 @@
-import UIKit
+import SwiftUI
 
 /// Zwei Beispielpersonen für den Einstieg. Die Fotos sind mit KI erzeugt, diese Menschen gibt es nicht (siehe BILDNACHWEISE.md).
 /// Die Linien sind aus genau diesen Fotos vermessen, in denselben Maßen wie `BodyOutline`.
@@ -11,13 +11,34 @@ enum ExamplePerson: String, CaseIterable {
     /// Einmal geladen, in fester Reihenfolge.
     static let pictures: [(image: UIImage, outline: BodyOutline)] = allCases.compactMap(\.picture)
 
-    var picture: (image: UIImage, outline: BodyOutline)? {
-        guard let image = data("jpg").flatMap({ UIImage(data: $0) }),
-              let outline = data("json").flatMap({ try? JSONDecoder().decode(BodyOutline.self, from: $0) }) else { return nil }
+    var picture: (image: UIImage, outline: BodyOutline)? { ExampleFile.load(rawValue) }
+}
+
+/// Dieselbe Beispielperson am ersten Tag und heute, für die Beispiel-Check-ins der Bildschirmfotos. Ebenfalls mit KI erzeugt.
+/// Schultern und Taille sind an der echten Kante im Foto gemessen; die gezeichnete Linie läuft drei Bildpunkte weiter außen.
+enum ExampleCheckIn: String, CaseIterable {
+    case first = "beispiel-anfang", now = "beispiel-heute"
+
+    var picture: (image: UIImage, outline: BodyOutline)? { ExampleFile.load(rawValue) }
+}
+
+/// Foto und zugehörige Linie aus dem Ordner `Beispielpersonen`.
+private enum ExampleFile {
+    static func load(_ name: String) -> (image: UIImage, outline: BodyOutline)? {
+        guard let picture = data(name, "jpg"), let image = UIImage(data: picture) else { return nil }
+        guard let line = data(name, "json") else { return nil }
+        guard let outline = try? JSONDecoder().decode(BodyOutline.self, from: line) else { return nil }
         return (image: image, outline: outline)
     }
 
-    private func data(_ type: String) -> Data? {
-        Bundle.main.url(forResource: rawValue, withExtension: type).flatMap { try? Data(contentsOf: $0) }
+    private static func data(_ name: String, _ type: String) -> Data? {
+        Bundle.main.url(forResource: name, withExtension: type).flatMap { try? Data(contentsOf: $0) }
+    }
+}
+
+/// Steht unter jedem Beispielfoto, wie auf dem Einstieg.
+struct ExampleNote: View {
+    var body: some View {
+        Text(T("example.person")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
     }
 }

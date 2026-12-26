@@ -20,12 +20,14 @@ enum ScreenshotSupport {
     /// Stand des Punkts auf der Zeitleiste im Vergleich, 0 bis 1 (`-shotTimeline 0.5`).
     static var timeline: Double? { UserDefaults.standard.string(forKey: "shotTimeline").flatMap(Double.init) }
 
-    /// Neutrale Fläche statt eines Körperfotos, dazu die passende Linie.
-    private static let today = ExampleBody.Variation(shoulders: 0.0052)
+    /// Im Verlauf liegen die Fotos der Beispielperson (`-seedDemo YES`): Dann steht „Beispielperson“ darunter.
+    static var showsExamples: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
+
     /// Leerer Raum anstelle des Kamerabilds.
     static let room: UIImage = ExampleBody.room()
-    static let livePicture: UIImage = ExampleBody.picture(today)
-    static let liveOutline: BodyOutline? = BodyOutline.trace(ExampleBody.mask(variation: today))
+    /// Das „gerade gemachte“ Foto: die Beispielperson heute, dazu ihre Linie.
+    static let livePicture: UIImage = ExampleCheckIn.now.picture?.image ?? room
+    static let liveOutline: BodyOutline? = ExampleCheckIn.now.picture?.outline
 
     /// `-shotScrollEnd YES`: ans Ende der Seite scrollen (letzte Zeilen im Profil).
     @MainActor
@@ -57,35 +59,36 @@ enum ScreenshotSupport {
         let existing = (try? context.fetchCount(FetchDescriptor<CheckIn>())) ?? 0
         // Die Beispieltexte liegen im Verlauf: Bei einer anderen Sprache, einer neuen Fassung der Beispiele oder an einem
         // anderen Tag neu anlegen, statt alte Einträge stehen zu lassen.
-        let mark = "v3 \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
+        let mark = "v4 \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
         let seeded = UserDefaults.standard.string(forKey: "formwerk.seed")
         guard existing != 3 || seeded != mark else { return }
         CheckInStore.deleteEverything(in: context)
         UserDefaults.standard.set(mark, forKey: "formwerk.seed")
         let calendar = Calendar.current
         let start = calendar.date(byAdding: .day, value: -44, to: .now) ?? .now
-        let year = calendar.component(.year, from: .now) - 29
+        let year = calendar.component(.year, from: .now) - 45
         planStore.plan = BodyPlan.make(
             from: OnboardingAnswers(values: [
-                "goal": "recomp", "sex": "male", "birthYear": String(year), "height": "181", "weight": "84.2",
+                "goal": "recomp", "sex": "male", "birthYear": String(year), "height": "181", "weight": "92.4",
                 "experience": "intermediate", "trainingDays": "4", "focusWish": "shoulders,back",
                 "rhythm": "2", "bodyFeel": "good", "numbers": "show"
             ]),
             now: start
         )
-        // Drei Fotos wie im Entwurf: Schultern erst gleich, dann +3 %, Taille −6 %. Das zweite ohne KI gespeichert.
+        // Drei Fotos derselben Person: das zweite gleicht dem ersten und ist ohne KI gespeichert, beim dritten ist die Taille 3 % schmaler.
+        // Die Schultern sind auf den Fotos 1,8 % breiter, das liegt unter der Messgrenze und heißt überall „gleich“.
         struct Step {
             let days: Int
-            let line: ExampleBody.Variation
+            let photo: ExampleCheckIn
             let weight: Double
             var low = 0.0, high = 0.0
             /// Schultern, Brust, Arme, Rumpf, Beine. Leer = ohne KI.
             var scores: [Double] = []
         }
         let steps = [
-            Step(days: -44, line: .init(waist: 0.0055), weight: 84.2, low: 19, high: 23, scores: [2.5, 5, 4.5, 2.5, 6.5]),
-            Step(days: -30, line: .init(shoulders: 0.002, waist: 0.003), weight: 0),
-            Step(days: -2, line: today, weight: 81.1, low: 16, high: 20, scores: [3.5, 6.5, 6, 3.5, 7.5])
+            Step(days: -44, photo: .first, weight: 92.4, low: 26, high: 30, scores: [3.5, 6.5, 6, 2.5, 7.5]),
+            Step(days: -30, photo: .first, weight: 0),
+            Step(days: -2, photo: .now, weight: 90.6, low: 25, high: 29, scores: [3.5, 6.5, 6, 3.5, 7.5])
         ]
         for step in steps {
             let regions = zip(["shoulders", "chest", "arms", "core", "legs"], step.scores).map { RegionRating(region: $0, score: $1, comment: "") }
@@ -104,11 +107,11 @@ enum ScreenshotSupport {
                 wellbeingFlag: false, note: ""
             )
             let date = calendar.date(byAdding: .day, value: step.days, to: .now) ?? .now
-            let outline = BodyOutline.trace(ExampleBody.mask(variation: step.line))
-            try? CheckInStore.add(images: [ExampleBody.picture(step.line)], date: date, outline: outline, analysis: analysis,
+            guard let picture = step.photo.picture else { continue }
+            try? CheckInStore.add(images: [picture.image], date: date, outline: picture.outline, analysis: analysis,
                                   weightKg: step.weight, in: context)
         }
-        for (day, waist) in [(-43, 90.0), (-29, 87.5), (-2, 85.0)] {
+        for (day, waist) in [(-43, 101.0), (-29, 100.5), (-2, 98.0)] {
             context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: day, to: .now) ?? .now, waistCm: waist))
         }
         for day in [-1, -3, -5, -8, -9, -11, -12, -15] {
