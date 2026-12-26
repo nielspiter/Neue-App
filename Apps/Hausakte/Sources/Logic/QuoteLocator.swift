@@ -395,6 +395,9 @@ enum PageThumbs {
 
 /// Ausschnitt einer Seite um die Fundstelle, so groß, dass das Datum auch in der kleinen Vorschau zu lesen ist.
 enum PaperSpot {
+    /// Platz neben der Zeile für eine Seite der Klammer, als Anteil der Breite: Ihre Arme enden vor dem ersten und nach dem letzten Zeichen.
+    private static let airShare: CGFloat = 0.08
+
     /// In Papierpunkten, im Verhältnis `PaperHead.ratio` und ganz auf der Seite. Passt die Stelle nicht hinein, zählt ihr Ende, denn dort
     /// steht das Datum. Oben und unten liegt der Rand möglichst zwischen zwei Zeilen.
     static func area(_ sheet: SheetGeometry, rows: Int) -> CGRect {
@@ -403,11 +406,11 @@ enum PaperSpot {
         let row = line.height / CGFloat(max(rows, 1))
         let close = min(max(190, row * 12, line.height * 1.5 / ratio), min(420, most))
         // Die ganze Zeile samt Klammer, solange sie dabei lesbar bleibt.
-        let whole = line.width + 36
+        let whole = max(line.width + 36, line.width / (1 - 2 * airShare))
         let base = whole <= min(440, most) ? max(close, whole) : close
         func cut(_ wide: CGFloat) -> CGRect {
             let high = wide * ratio
-            let x = line.width + 24 <= wide ? line.midX - wide / 2 : line.maxX + 12 - wide
+            let x = line.width <= wide * (1 - 2 * airShare) + 0.5 ? line.midX - wide / 2 : line.maxX + wide * airShare - wide
             return CGRect(x: min(max(0, x), SheetGeometry.width - wide), y: min(max(0, line.midY - high / 2), sheet.height - high),
                           width: wide, height: high)
         }
@@ -428,7 +431,7 @@ enum PaperSpot {
         let pixels = CGRect(x: area.minX * unit, y: area.minY * unit, width: area.width * unit, height: area.height * unit).integral
         guard area.width > 0, let part = cg.cropping(to: pixels) else { return nil }
         let size = CGSize(width: 480, height: (480 * PaperHead.ratio).rounded()), scale = size.width / area.width
-        let mark = found.sheet.line.insetBy(dx: -5, dy: -4).offsetBy(dx: -area.minX, dy: -area.minY)
+        let mark = found.sheet.line.insetBy(dx: -32 / scale, dy: -4).offsetBy(dx: -area.minX, dy: -area.minY)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
