@@ -423,15 +423,22 @@ struct StueckAufBrett: View {
         }
     }
 
-    /// Weicher Schatten unter jedem einzelnen Fuß.
+    /// Schatten unter jedem einzelnen Fuß: schmal und dunkel, wo er aufsteht, darum herum weich und schwach. Beide sind so breit wie der Fuß, nicht pauschal breiter.
     private func schatten(_ bild: FreiesFoto, _ size: CGSize) -> some View {
-        ZStack {
+        let staerke = scheme == .dark ? 1.5 : 1
+        return ZStack {
             ForEach(bild.fuesse.indices, id: \.self) { index in
                 let fuss = bild.fuesse[index]
-                Ellipse().fill(Color(hex: 0x061C3A).opacity(scheme == .dark ? 0.7 : 0.45))
-                    .frame(width: size.width * fuss.breite + size.height * 0.05, height: max(size.height * (fuss.breite < 0.12 ? 0.032 : 0.045), 3))
-                    .blur(radius: max(1.2, size.height * 0.009))
-                    .position(x: size.width * fuss.x + size.height * 0.012, y: size.height * fuss.y)
+                let breite = size.width * fuss.breite
+                let hoehe = max(min(breite * 0.3, size.height * 0.045), 3)
+                Ellipse().fill(Color(hex: 0x061C3A).opacity(0.26 * staerke))
+                    .frame(width: breite * 1.25, height: hoehe * 1.5)
+                    .blur(radius: max(1.5, hoehe * 0.32))
+                    .position(x: size.width * fuss.x + breite * 0.08, y: size.height * fuss.y - hoehe * 0.1)
+                Ellipse().fill(Color(hex: 0x061C3A).opacity(0.5 * staerke))
+                    .frame(width: breite * 0.96, height: hoehe)
+                    .blur(radius: max(0.8, hoehe * 0.12))
+                    .position(x: size.width * fuss.x, y: size.height * fuss.y - hoehe * 0.28)
             }
         }
     }

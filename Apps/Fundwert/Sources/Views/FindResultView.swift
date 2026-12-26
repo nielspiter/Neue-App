@@ -376,7 +376,7 @@ struct Wertblock<Knopf: View>: View {
     }
 
     /// Was auf dem Foto beschädigt ist, in Worten.
-    private var schaeden: String { analysis.visibleSpots.map(\.label).filter { !$0.isEmpty }.joined(separator: ", ") }
+    private var schaeden: String { analysis.visibleSpots.map(\.label).filter { !$0.isEmpty }.joined(separator: " · ") }
 
     /// Gilt der große Preis nicht für das Foto, steht dabei, für welchen Zustand er gilt.
     private var zeile: String {
