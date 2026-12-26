@@ -161,10 +161,10 @@ struct FocusCrop: Equatable {
     let size: CGSize
     let offset: CGPoint
 
-    /// So weit darf vergrößert werden, damit das Foto scharf bleibt: höchstens zwei Punkte des Bildschirms je Bildpunkt, nie über 2,5-fach.
+    /// So weit darf vergrößert werden, damit das Foto scharf bleibt: höchstens drei Punkte des Bildschirms je Bildpunkt, nie über 2,5-fach.
     static func nearest(pixels: CGFloat, width: CGFloat, display: CGFloat) -> CGFloat {
         let screen = max(width * display, 1)
-        return min(2.5, max(1, 2 * pixels / screen))
+        return min(2.5, max(1, 3 * pixels / screen))
     }
 
     init(photo: CGSize, box: PhotoBox, frame: CGSize, nearest: CGFloat = 2.5) {

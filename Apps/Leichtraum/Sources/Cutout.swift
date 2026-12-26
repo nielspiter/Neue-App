@@ -156,7 +156,7 @@ struct LabelGrid {
     }
 
     /// Ab hier gilt ein Ding als ganz zu sehen. Darunter ist es halb verdeckt oder zerfranst und bleibt ein rechteckiger Fotoausschnitt.
-    static let wholeThing = 0.7
+    static let wholeThing = 0.68
 
     /// Fläche der Dinge geteilt durch die Fläche ihrer straff umspannten Form. Ein Stoffstück, das unter anderem hervorschaut,
     /// zerfällt in Zipfel und liegt unter `wholeThing`.

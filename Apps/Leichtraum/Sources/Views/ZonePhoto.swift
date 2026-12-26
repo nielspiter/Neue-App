@@ -121,6 +121,8 @@ struct ItemThumb: View {
     let kind: String
     let side: CGFloat
     var cutout: UIImage?
+    /// Ecken des Fotoausschnitts. Neben eckigen Fotos 0.
+    let corner: CGFloat
 
     var body: some View {
         Group {
@@ -133,7 +135,7 @@ struct ItemThumb: View {
                     .frame(width: crop.size.width, height: crop.size.height)
                     .offset(x: crop.offset.x, y: crop.offset.y)
                     .frame(width: side, height: side, alignment: .topLeading)
-                    .clipShape(RoundedRectangle(cornerRadius: side * 0.12, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: side * corner, style: .continuous))
                     .photoTone(scheme)
             } else {
                 Image(systemName: AppRecipe.spaceSymbol(kind)).font(.system(size: 18)).foregroundStyle(Style.mute)
@@ -146,8 +148,9 @@ struct ItemThumb: View {
         .accessibilityHidden(true)
     }
 
-    init(image: UIImage?, box: PhotoBox?, kind: String = "other", side: CGFloat = 56, cutout: UIImage? = nil) {
+    init(image: UIImage?, box: PhotoBox?, kind: String = "other", side: CGFloat = 56, cutout: UIImage? = nil, corner: CGFloat = 0.12) {
         self.image = image
+        self.corner = corner
         self.box = box
         self.kind = kind
         self.side = side
