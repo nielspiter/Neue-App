@@ -18,25 +18,20 @@ struct FindDetailView: View {
     var onDone: (() -> Void)?
     var onAgain: (() -> Void)?
 
+    /// Frisch heimgetragen etwas kleiner: So stehen „Vorlesen“ und die ersten Sätze ganz über den zwei Knöpfen.
+    private var stickerSize: CGFloat { isNew ? 140 : 190 }
+
+    /// Alles über dem Namen: Kopfzeile 8, Wiese 44, Kammer mit Fund (Ränder 50 und Boden), Abstand 20, Rand 30.
+    private func fold(in height: CGFloat) -> CGFloat? {
+        guard isNew else { return nil }
+        let above = 152 + stickerSize + DenFloor.height
+        return height - above - FoldStack.fade
+    }
+
     var body: some View {
-        BurrowPage(header: { Color.clear.frame(height: 8) }, content: {
-            VStack(spacing: 20) {
-                stage
-                VStack(alignment: .leading, spacing: 28) {
-                    head
-                    if let analysis = find.analysis { details(analysis) }
-                    if !isNew {
-                        Button(T("detail.delete")) { showDeleteGate = true }.buttonStyle(QuietButtonStyle())
-                    }
-                }
-                .padding(.horizontal, 30)
-                .padding(.top, 36)
-                .padding(.bottom, 24)
-                .frame(maxWidth: .infinity)
-                .chamber(seed: 8)
-                .overlay(alignment: .top) { Tunnel(gap: 28).offset(y: -34) }
-            }
-        })
+        GeometryReader { area in
+            page(fold: fold(in: area.size.height))
+        }
         .topBar(.burrowSky)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if isNew { newButtons }
@@ -64,11 +59,31 @@ struct FindDetailView: View {
         }
     }
 
+    private func page(fold: CGFloat?) -> some View {
+        BurrowPage(header: { Color.clear.frame(height: 8) }, content: {
+            VStack(spacing: 20) {
+                stage
+                FoldStack(fold: fold, spacing: isNew ? 20 : 28) {
+                    head
+                    if let analysis = find.analysis { details(analysis) }
+                    if !isNew {
+                        Button(T("detail.delete")) { showDeleteGate = true }.buttonStyle(QuietButtonStyle())
+                    }
+                }
+                .padding(.horizontal, 30)
+                .padding(.top, isNew ? 30 : 36)
+                .padding(.bottom, 24)
+                .frame(maxWidth: .infinity)
+                .chamber(seed: 8)
+                .overlay(alignment: .top) { Tunnel(gap: 28).offset(y: -34) }
+            }
+        })
+    }
+
     /// Der Fund in seiner Kammer, durch den Gang mit der Wiese verbunden.
     private var stage: some View {
         let landed = stuck || !isNew
-        // Frisch heimgetragen etwas kleiner: So steht „Vorlesen“ ganz über den zwei Knöpfen.
-        return FindSticker(find: find, size: isNew ? 140 : 190, standing: true)
+        return FindSticker(find: find, size: stickerSize, standing: true)
             .scaleEffect(landed || reduceMotion ? 1 : 0.4)
             .offset(y: landed || reduceMotion ? 0 : -210)
             .opacity(landed ? 1 : 0)
@@ -110,7 +125,16 @@ struct FindDetailView: View {
     @ViewBuilder private func details(_ analysis: FindAnalysis) -> some View {
         let language = analysis.textLanguage
         if let note = analysis.safetyText { SafetyLine(level: analysis.effectiveSafety, text: note) }
-        if !analysis.explanation.isEmpty {
+        if isNew, !analysis.explanation.isEmpty {
+            // Frisch gefunden: Vorlesen zuerst, dann Satz für Satz.
+            ReadCapsule(reader: reader, parts: readParts(analysis))
+            ForEach(analysis.explanation, id: \.self) { sentence in
+                Text(sentence)
+                    .font(.fox(.title3, .medium))
+                    .foregroundStyle(Color.foxInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else if !analysis.explanation.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 Text(analysis.explanation.joined(separator: " "))
                     .font(.fox(.title3, .medium))
@@ -181,7 +205,8 @@ struct FindDetailView: View {
                 Spacer()
                 SpeakerButton { reader.toggle(([item.question] + item.options).map { .init($0, language: language) }) }
             }
-            AnswerArea(options: item.options, correct: item.correct, language: language, pick: picks[index], inRoom: true) { choice in
+            AnswerArea(options: item.options, correct: item.correct, language: language, pick: picks[index], inRoom: true,
+                       onRead: { reader.speak([.init($0, language: language)]) }) { choice in
                 picks[index] = choice
                 let right = choice == item.correct
                 find.quizAsked += 1
@@ -237,6 +262,8 @@ private struct DeleteFindView: View {
 }
 
 struct SpeakerButton: View {
+    /// Was vorgelesen wird, für VoiceOver.
+    var subject = ""
     let action: () -> Void
 
     var body: some View {
@@ -248,7 +275,7 @@ struct SpeakerButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(T("read.start"))
+        .accessibilityLabel(subject.isEmpty ? T("read.start") : T("read.start") + ": " + subject)
     }
 }
 

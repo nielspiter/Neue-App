@@ -111,10 +111,7 @@ struct HomeView: View {
     @ViewBuilder private var buttons: some View {
         let big = typeSize.isAccessibilitySize
         Button { onDiscover(nil) } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "camera")
-                Text(big ? T("home.go.short") : T("home.go")).lineLimit(2).minimumScaleFactor(0.7)
-            }
+            PhotoLabel(text: big ? T("home.go.short") : T("home.go"))
         }
         .buttonStyle(FoxButtonStyle())
         .accessibilityLabel(T("home.go"))
@@ -184,11 +181,13 @@ struct BurrowScene: View {
             }
             HStack(spacing: 6) {
                 ForEach(finds) { find in
-                    FindSticker(find: find, size: bigFinds ? min(72, 120 * k) : 64 * k)
+                    FindSticker(find: find, size: bigFinds ? min(72, 120 * k) : 66 * k, standing: true, tall: bigFinds ? min(84, 130 * k) : 84 * k)
                         .accessibilityElement()
                         .accessibilityLabel(caption ? find.name : T("home.recent") + ": " + find.name)
                 }
             }
+            .padding(.bottom, DenFloor.height)
+            .overlay(alignment: .bottom) { if !finds.isEmpty { DenFloor() } }
         }
         .frame(width: max(60, entrance - 62 * k - 12 - 34), height: 150 * k, alignment: .topLeading)
         .offset(x: 34, y: 232 * k)
@@ -197,7 +196,7 @@ struct BurrowScene: View {
     /// Die Lösung der Aufgabe liegt auf der Wiese neben dem Eingang.
     private func found(_ find: Find) -> some View {
         let x = width * 0.2
-        return FindSticker(find: find, size: 84 * k)
+        return FindSticker(find: find, size: 84 * k, standing: true)
             .accessibilityElement()
             .accessibilityLabel(find.name)
             .offset(x: x - 42 * k, y: hill.height(at: x, width: width) - 78 * k)

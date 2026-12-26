@@ -47,7 +47,7 @@ struct AlbumView: View {
                         .font(.fox(.title3, .bold))
                         .foregroundStyle(Color.foxInk)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button(T("home.go"), action: onDiscover).buttonStyle(FoxButtonStyle())
+                    Button(action: onDiscover) { PhotoLabel(text: T("home.go")) }.buttonStyle(FoxButtonStyle())
                 }
                 .padding(.horizontal, 30)
                 .padding(.top, 32)
@@ -271,7 +271,7 @@ struct Room: View {
     let seed: Int
 
     /// Höhe der Funde über dem Boden. Nebeneinander liegende Kammern haben denselben Boden.
-    private var stage: CGFloat { isLow ? 40 : 90 }
+    private var stage: CGFloat { isLow ? 40 : 112 }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -324,7 +324,7 @@ struct Room: View {
     private func shelf(_ row: [Find], perRow: Int, hasThing: Bool) -> some View {
         HStack(alignment: .top, spacing: 4) {
             if hasThing {
-                DenDrawing(parts: DenArt.parts(for: theme), width: isWide ? 44 : perRow == 1 ? 38 : 24)
+                DenDrawing(parts: DenArt.parts(for: theme), width: isWide ? 38 : perRow == 1 ? 38 : 24)
                     .frame(height: stage, alignment: .bottom)
             }
             ForEach(row) { find in
@@ -337,7 +337,7 @@ struct Room: View {
 
     private func cell(_ find: Find, perRow: Int) -> some View {
         VStack(spacing: 10) {
-            FindSticker(find: find, size: isWide ? 90 : perRow == 1 ? 84 : 62, standing: true)
+            FindSticker(find: find, size: perRow == 1 ? 112 : 104, standing: true, tall: stage)
                 .frame(height: stage, alignment: .bottom)
             Text(find.name)
                 .font(.fox(.callout, .bold))

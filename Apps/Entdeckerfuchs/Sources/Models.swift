@@ -295,9 +295,9 @@ enum AgeBand: String, CaseIterable, Identifiable {
     var title: String { T("age.\(word)") }
     var symbol: String {
         switch self {
-        case .small: return "teddybear.fill"
-        case .middle: return "backpack.fill"
-        case .big: return "binoculars.fill"
+        case .small: return "teddybear"
+        case .middle: return "backpack"
+        case .big: return "binoculars"
         }
     }
 }
@@ -320,14 +320,14 @@ enum Interest: String, CaseIterable, Identifiable {
     }
     var symbol: String {
         switch self {
-        case .animals: return "tortoise.fill"
+        case .animals: return "tortoise"
         case .plants: return "camera.macro"
-        case .vehicles: return "truck.box.fill"
-        case .sky: return "cloud.sun.fill"
-        case .rocks: return "diamond.fill"
-        case .tech: return "lightbulb.fill"
+        case .vehicles: return "truck.box"
+        case .sky: return "cloud.sun"
+        case .rocks: return "diamond"
+        case .tech: return "lightbulb"
         case .food: return "fork.knife"
-        case .buildings: return "building.2.fill"
+        case .buildings: return "building.2"
         }
     }
 }

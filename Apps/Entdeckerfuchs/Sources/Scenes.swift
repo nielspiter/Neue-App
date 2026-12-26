@@ -333,6 +333,51 @@ struct EarthFooter<Content: View>: View {
     }
 }
 
+/// Blöcke untereinander wie in einem `VStack`. Was beim Öffnen an der Knopfleiste angeschnitten wäre, rutscht ganz darunter:
+/// Über den Knöpfen steht nie eine halbe Zeile. Ein Block, der höher ist als der Platz selbst, bleibt, wo er ist.
+struct FoldStack: Layout {
+    /// Bis hierhin (von der eigenen Oberkante) ist beim Öffnen alles zu sehen; `nil` = kein Umbruch.
+    var fold: CGFloat?
+    var spacing: CGFloat = 16
+
+    /// Höhe des weichen Rands über der Knopfleiste.
+    static let fade: CGFloat = 24
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions().width
+        return CGSize(width: width, height: arrange(width: width, subviews: subviews).height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let tops = arrange(width: bounds.width, subviews: subviews).tops
+        let offer = ProposedViewSize(width: bounds.width, height: nil)
+        for (index, top) in tops.enumerated() {
+            let point = CGPoint(x: bounds.minX, y: bounds.minY + top)
+            subviews[index].place(at: point, anchor: .topLeading, proposal: offer)
+        }
+    }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> (tops: [CGFloat], height: CGFloat) {
+        let offer = ProposedViewSize(width: width, height: nil)
+        let heights = subviews.map { $0.sizeThatFits(offer).height }
+        let tops = Self.tops(heights: heights, spacing: spacing, fold: fold)
+        guard let top = tops.last, let height = heights.last else { return ([], 0) }
+        return (tops, top + height)
+    }
+
+    /// Oberkante jedes Blocks.
+    static func tops(heights: [CGFloat], spacing: CGFloat, fold: CGFloat?) -> [CGFloat] {
+        var tops: [CGFloat] = []
+        var y: CGFloat = 0
+        for height in heights {
+            if let fold, y < fold, y + height > fold, height <= fold { y = fold + fade }
+            tops.append(y)
+            y += height + spacing
+        }
+        return tops
+    }
+}
+
 /// Bühne auf der Wiese: `content` steht mit den Füßen auf dem Gras.
 struct HillStage<Content: View>: View {
     let height: CGFloat

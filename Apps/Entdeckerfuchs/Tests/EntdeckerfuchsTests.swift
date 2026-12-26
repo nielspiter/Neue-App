@@ -680,6 +680,13 @@ final class EntdeckerfuchsTests: XCTestCase {
         }
     }
 
+    /// Über der Knopfleiste steht beim Öffnen nie ein halber Block.
+    func testNoBlockIsCutAtTheButtons() {
+        XCTAssertEqual(FoldStack.tops(heights: [100, 100, 50], spacing: 10, fold: 250), [0, 110, 274], "Der dritte Block rutscht ganz darunter")
+        XCTAssertEqual(FoldStack.tops(heights: [100, 100, 50], spacing: 10, fold: nil), [0, 110, 220])
+        XCTAssertEqual(FoldStack.tops(heights: [40, 400], spacing: 10, fold: 250), [0, 50], "Zu hoch für jede Seite: bleibt")
+    }
+
     @MainActor
     func testWeekTitleKnowsOneAndNone() {
         XCTAssertEqual(ParentsView.weekTitle(0), T("parents.week.count.none"))

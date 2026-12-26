@@ -70,9 +70,8 @@ Nicht übertragen: Name, genaues Alter, Ort, Funde im Bau, Quizergebnisse, Erlau
 - In App Store Connect bei beiden Abos **Familienfreigabe** einschalten (gilt dann für die ganze Familie).
 
 ## Fotos vor dem Store
-Alle Beispielfotos sind gemeinfrei oder unter Unsplash-Lizenz (`Resources/DemoPhotos/LIZENZEN.md`). Für die Store-Bilder besser ersetzen:
+Alle Beispielfotos sind gemeinfrei, unter Unsplash-Lizenz oder mit KI erzeugt (Taschenuhr, Stuhl; `Resources/DemoPhotos/LIZENZEN.md`). Für die Store-Bilder besser ersetzen:
 - **Bagger oder Spielzeugauto:** seitlich, freigestellt; zeigt, dass die App nicht nur Natur kann.
-- **Pusteblume** mit Stiel (jetzt nur die Kugel).
 
 ## Wünsche an den Kern
 - `ScanFlowView`: Prüfschritt vor dem Senden (`beforeUpload: (UIImage) async -> Bool`), z. B. Gesichter-Sperre, damit

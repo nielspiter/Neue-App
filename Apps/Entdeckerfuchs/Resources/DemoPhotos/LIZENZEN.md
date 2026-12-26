@@ -1,6 +1,6 @@
 # Beispielfotos Entdeckerfuchs: Herkunft und Lizenz
 
-Gemeinfreie Fotos (CC0 oder Public Domain) und Fotos unter Unsplash-Lizenz sowie ein mit KI erzeugtes Beispielbild (Taschenuhr), einzeln angesehen: keine Marken, keine erkennbaren fremden Gesichter.
+Gemeinfreie Fotos (CC0 oder Public Domain) und Fotos unter Unsplash-Lizenz sowie zwei mit KI erzeugte Beispielbilder (Taschenuhr, Stuhl), einzeln angesehen: keine Marken, keine erkennbaren fremden Gesichter.
 
 | Datei | Lizenz | Urheber | Quelle |
 | --- | --- | --- | --- |
@@ -11,9 +11,9 @@ Von Hand freigestellte Ausschnitte (für Begrüßung, Bezahlseite und Beispiel-B
 
 | Datei | Lizenz | Urheber | Quelle |
 | --- | --- | --- | --- |
-| cut-ladybird.png | Unsplash-Lizenz | Justin Lauria | https://images.unsplash.com/photo-1611049742877-bd705839ad6d |
-| cut-dandelion.png | CC0 | W.carter | aus demo-pusteblume.jpg |
+| cut-ladybird.png | CC0 | Michel Bosma michelbosma | derselbe Käfer, aus demo-kaefer.jpg |
+| cut-dandelion.png | CC0 | W.carter | Kopf und Stiel aus demo-pusteblume.jpg, der Stiel stammt von einer Blume daneben |
 | cut-cat.png | Unsplash-Lizenz | Ayako | https://images.unsplash.com/photo-1640384974326-3e72680e0fb3 |
-| cut-chair.png | CC0 | Antonio Borrillo | https://commons.wikimedia.org/wiki/File:Chair.JPG |
+| cut-chair.png | Beispielbild | mit KI erzeugt (OpenAI), Dezember 2026 | kein Foto eines echten Gegenstands |
 | cut-watch.png | Beispielbild | mit KI erzeugt (OpenAI), Dezember 2026 | kein Foto eines echten Gegenstands |
 | cut-perch.png | CC0 | Jebulon | https://commons.wikimedia.org/wiki/File:Perche_commune_perca_fluviatilis_Alfort.jpg |

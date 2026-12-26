@@ -250,6 +250,10 @@ struct StickerImage: View {
     var tilt: Double = 0
     /// Wo das Motiv in seinem quadratischen Feld liegt, z. B. unten auf dem Gras.
     var alignment: Alignment = .center
+    /// Steht auf dem Boden: Unter ihm liegt ein flacher Schatten.
+    var grounded = false
+    /// Eigene Höhe des Feldes. Dann ist `size` nur die größte Breite, und schmale Dinge dürfen höher sein als breit.
+    var tall: CGFloat?
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -258,10 +262,29 @@ struct StickerImage: View {
         Image(uiImage: image)
             .resizable()
             .scaledToFit()
-            .frame(width: size, height: size, alignment: alignment)
+            .background { if grounded { GroundShadow(night: night) } }
+            .frame(minWidth: tall == nil ? size : nil, maxWidth: size, alignment: alignment)
+            .frame(height: tall ?? size, alignment: alignment)
             .rotationEffect(.degrees(tilt))
             .shadow(color: glow, radius: max(3, size * 0.05), x: 0, y: night ? 0 : max(2, size * 0.04))
             .accessibilityHidden(true)
+    }
+}
+
+/// Flacher Schatten am Fuß eines Fundes, so breit wie das Motiv selbst.
+private struct GroundShadow: View {
+    let night: Bool
+
+    var body: some View {
+        GeometryReader { place in
+            let width = place.size.width * 0.86
+            let height = max(4, min(place.size.width, place.size.height) * 0.09)
+            Ellipse()
+                .fill(Color(uiColor: UIColor(rgb: night ? 0x05070F : 0x1B1F3B)).opacity(night ? 0.55 : 0.3))
+                .frame(width: width, height: height)
+                .blur(radius: height * 0.3)
+                .position(x: place.size.width / 2, y: place.size.height - height * 0.15)
+        }
     }
 }
 
@@ -270,9 +293,12 @@ struct FindSticker: View {
     var size: CGFloat = 104
     /// Steht gerade auf dem Boden der Kammer, statt schief zu liegen.
     var standing = false
+    /// Höhe des Feldes, wenn sie von der Breite abweicht.
+    var tall: CGFloat?
 
     var body: some View {
         let tilt = standing ? 0 : StickerMaker.tilt(seed: find.stickerSeed)
-        StickerImage(image: StickerCache.image(for: find), size: size, tilt: tilt, alignment: standing ? .bottom : .center)
+        StickerImage(image: StickerCache.image(for: find), size: size, tilt: tilt, alignment: standing ? .bottom : .center,
+                     grounded: standing, tall: tall)
     }
 }

@@ -21,6 +21,8 @@ struct RootView: View {
             case .quiz: return "questionmark.circle"
             }
         }
+        /// Gewählt = ausgefüllt, sonst Umriss.
+        func icon(active: Bool) -> String { active ? symbol + ".fill" : symbol }
     }
 
     /// Was gerade über dem Hauptbereich liegt.
@@ -181,7 +183,7 @@ struct FoxTabBar: View {
         if tab == .album {
             BurrowIcon(filled: active).frame(width: 28, height: 28)
         } else {
-            Image(systemName: tab.symbol).font(.system(size: 25, weight: .semibold))
+            Image(systemName: tab.icon(active: active)).font(.system(size: 25, weight: .semibold))
         }
     }
 }

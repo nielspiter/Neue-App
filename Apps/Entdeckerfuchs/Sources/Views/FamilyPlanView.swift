@@ -69,13 +69,15 @@ struct FamilyPlanView: View {
         VStack(spacing: 0) {
             Group {
                 if big {
-                    rolling { offerPage(k: 1, big: true) }
+                    GeometryReader { area in
+                        rolling { bigPage(fold: area.size.height - FoldStack.fade) }
+                    }
                 } else {
                     // Lange Sprachen: Erst wird die Wiese niedriger, damit alle Bedingungen über dem Knopf stehen.
                     ViewThatFits(in: .vertical) {
-                        offerPage(k: 1, big: false)
-                        offerPage(k: 0.7, big: false)
-                        rolling { offerPage(k: 0.7, big: false) }
+                        offerPage(k: 1)
+                        offerPage(k: 0.7)
+                        rolling { offerPage(k: 0.7) }
                     }
                 }
             }
@@ -113,19 +115,41 @@ struct FamilyPlanView: View {
     }
 
     /// Alles über dem Kaufknopf. `k` staucht Überschrift und Wiese.
-    private func offerPage(k: CGFloat, big: Bool) -> some View {
+    private func offerPage(k: CGFloat) -> some View {
         VStack(spacing: 0) {
             title(compact: k < 1)
-            scene(big: big, k: k)
+            scene(big: false, k: k)
             VStack(spacing: 14) {
                 plansRoom
                 fine
-                if big { linkRow }
             }
             .padding(.horizontal, 12)
             .padding(.bottom, 20)
             .background(Color.earth)
         }
+        .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -300) }
+    }
+
+    /// Sehr große Schrift: Alles rollt, über dem Knopf stehen nur ganze Absätze.
+    private func bigPage(fold: CGFloat) -> some View {
+        FoldStack(fold: fold, spacing: 14) {
+            VStack(spacing: 0) {
+                title(compact: false)
+                scene(big: true, k: 1)
+            }
+            plansRoom.padding(.horizontal, 12)
+            Group {
+                freeLine
+                ForEach(selected.map(fineParts) ?? [], id: \.self) { part in
+                    // Nicht größer als die Überschrift: So stehen die Bedingungen möglichst schon beim Öffnen da.
+                    fineText(part).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                }
+            }
+            .foregroundStyle(Color.foxInk)
+            .padding(.horizontal, 42)
+            linkRow.frame(maxWidth: .infinity)
+        }
+        .padding(.bottom, 20)
         .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -300) }
     }
 
@@ -167,27 +191,33 @@ struct FamilyPlanView: View {
     /// Ein Fund auf der Wiese; `drop` folgt dem Hang nach unten.
     @ViewBuilder private func find(_ name: String, size: CGFloat, tilt: Double, drop: CGFloat) -> some View {
         if let image = HeroStickers.image(name) {
-            StickerImage(image: image, size: size, tilt: tilt, alignment: .bottom).offset(y: drop)
+            StickerImage(image: image, size: size, tilt: tilt, alignment: .bottom, grounded: true).offset(y: drop)
         }
     }
 
     /// Was ohne Abo bleibt, darunter Abbuchung, Verlängerung, Kündigung und Erinnerung zum gewählten Abo.
     private var fine: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("paywall.inside", AppRecipe.freePerDay))
-                .font(.fox(.headline, .heavy))
-                .fixedSize(horizontal: false, vertical: true)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            if let offer = selected {
-                Text(finePrint(offer))
-                    .font(.fox(.footnote, .semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            freeLine
+            if let offer = selected { fineText(fineParts(offer).joined(separator: " ")) }
         }
         .foregroundStyle(Color.foxInk)
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 30)
+    }
+
+    private var freeLine: some View {
+        Text(T("paywall.inside", AppRecipe.freePerDay))
+            .font(.fox(.headline, .heavy))
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private func fineText(_ text: String) -> some View {
+        Text(text)
+            .font(.fox(.footnote, .semibold))
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Auswahl
@@ -335,16 +365,17 @@ struct FamilyPlanView: View {
         .disabled(busy)
     }
 
-    private func finePrint(_ offer: Offer) -> String {
-        var text = showsSamples ? C("paywall.fine.sample") + " " : ""
+    /// Abbuchung, Verlängerung, Kündigung und Erinnerung, je Teil ein Absatz.
+    private func fineParts(_ offer: Offer) -> [String] {
+        var parts = showsSamples ? [C("paywall.fine.sample")] : []
         if offer.trialDays > 0 {
             let first = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: .now) ?? .now
-            text += C("paywall.fine.trialDate", offer.trialDays, first.shown(.long), offer.price, offer.period)
+            parts.append(C("paywall.fine.trialDate", offer.trialDays, first.shown(.long), offer.price, offer.period))
         } else {
-            text += C("paywall.fine.plain", offer.price, offer.period)
+            parts.append(C("paywall.fine.plain", offer.price, offer.period))
         }
-        if let reminder = reminderText(offer) { text += " " + reminder }
-        return text
+        if let reminder = reminderText(offer) { parts.append(reminder) }
+        return parts
     }
 
     /// Die Erinnerung wird nur zugesagt, wenn sie auch kommen kann.

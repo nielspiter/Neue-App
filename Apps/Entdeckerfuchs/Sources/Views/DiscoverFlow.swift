@@ -118,14 +118,14 @@ struct DiscoverFlow: View {
     private var intro: some View {
         MessagePage(title: T("intro.title"), pose: .sniff, stand: 0.32, top: { closeRow }, extra: {
             VStack(alignment: .leading, spacing: 14) {
-                rule("camera.fill", T("intro.rule.things"))
-                rule("person.fill.xmark", T("intro.rule.people"))
-                rule("hand.raised.fill", T("intro.rule.touch"))
+                rule("camera", T("intro.rule.things"))
+                rule("person.crop.circle.badge.xmark", T("intro.rule.people"))
+                rule("hand.raised", T("intro.rule.touch"))
             }
             .padding(.top, 4)
         }, buttons: {
             if hasCamera {
-                Button(T("intro.camera"), action: openCamera).buttonStyle(FoxButtonStyle())
+                Button(action: openCamera) { PhotoLabel(text: T("intro.camera")) }.buttonStyle(FoxButtonStyle())
                 PhotosPicker(selection: $pickerItem, matching: .images) { Text(T("intro.library")) }
                     .buttonStyle(QuietButtonStyle(onScene: true))
             } else {
@@ -304,7 +304,8 @@ struct ThinkingView: View {
         GeometryReader { proxy in
             let height = proxy.size.height
             let ground = height * (typeSize.isAccessibilitySize ? 0.5 : 0.69)
-            let fox = min(240, ground * 0.4)
+            // So niedrig, dass die Ohren unter der Bildmitte bleiben: Dort sitzt das fotografierte Ding.
+            let fox = min(200, ground * 0.32)
             ZStack(alignment: .top) {
                 // Breite fest: Ein Querformat-Foto darf die Seite nicht auseinanderziehen.
                 Color.earth

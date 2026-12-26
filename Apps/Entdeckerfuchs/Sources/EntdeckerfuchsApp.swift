@@ -53,8 +53,8 @@ struct EntdeckerfuchsApp: App {
                             plan: { _, next in ParentSetupView(onContinue: next) },
                             main: { RootView() }
                         )
-                        // Leise Texte der Fragen sind auf der Erde sonst zu blass.
-                        .foregroundStyle(asking ? Color.foxInk : Color.primary, asking ? Color.foxQuiet : Color.secondary)
+                        // Leise Texte der Fragen sind auf der hellblauen Erde sonst zu blass: dort überall die volle Schriftfarbe.
+                        .foregroundStyle(asking ? Color.foxInk : Color.primary, asking ? Color.foxInk : Color.secondary)
                     }
                 }
             }

@@ -56,37 +56,9 @@ struct FindResultView: View {
     }
 
     private var result: some View {
-        let big = typeSize.isAccessibilitySize
-        return ScrollView {
-            VStack(spacing: 0) {
-                // Große Schrift: niedrige Bühne, damit der Schutzsatz ohne Scrollen ganz zu lesen ist,
-                // aber hoch genug, dass Fuchs und Fund unter dem Schild und dem Schließen-Knopf stehen.
-                stage(height: big ? 160 : 300)
-                VStack(alignment: .leading, spacing: 16) {
-                    // Bei sehr großer Schrift steht der Schutz vor dem Namen: Er muss ohne Rollen ganz zu sehen sein.
-                    if big { safety }
-                    title
-                    if !big { safety }
-                    if asksFirst { question } else { explanation }
-                    actions
-                    Text(T("result.ai"))
-                        .font(.fox(.footnote, .semibold))
-                        .foregroundStyle(Color.foxQuiet)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 30)
-                // Das Zeichen vor dem Schutzsatz bleibt frei von der runden Ecke der Kammer.
-                .padding(.top, big ? 34 : 28)
-                .padding(.bottom, 26)
-                .chamber(seed: 6)
-                .padding(.horizontal, 12)
-            }
-            .padding(.bottom, 24)
-            .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -400) }
+        GeometryReader { area in
+            resultPage(height: area.size.height)
         }
-        .scrollIndicators(.hidden)
-        .background(Color.earth)
         .topBar(.burrowSky)
         .overlay(alignment: .topTrailing) {
             CloseButton { onDone(false) }.padding(.trailing, 20).padding(.top, 2)
@@ -118,6 +90,44 @@ struct FindResultView: View {
                 onReask?(hint)
             }, onRename: { name in rename(to: name) })
         }
+    }
+
+    /// - Parameter height: Platz über der Knopfleiste.
+    private func resultPage(height: CGFloat) -> some View {
+        let big = typeSize.isAccessibilitySize
+        let stageHeight: CGFloat = big ? 160 : 300
+        // Das Zeichen vor dem Schutzsatz bleibt frei von der runden Ecke der Kammer.
+        let top: CGFloat = big ? 34 : 28
+        let fold = height - stageHeight - top - FoldStack.fade
+        return ScrollView {
+            VStack(spacing: 0) {
+                // Große Schrift: niedrige Bühne, damit der Schutzsatz ohne Scrollen ganz zu lesen ist,
+                // aber hoch genug, dass Fuchs und Fund unter dem Schild und dem Schließen-Knopf stehen.
+                stage(height: stageHeight)
+                FoldStack(fold: fold, spacing: 16) {
+                    // Bei sehr großer Schrift steht der Schutz vor dem Namen: Er muss ohne Rollen ganz zu sehen sein.
+                    if big { safety }
+                    title
+                    if !big { safety }
+                    if asksFirst { question } else { explanation }
+                    actions
+                    Text(T("result.ai"))
+                        .font(.fox(.footnote, .semibold))
+                        .foregroundStyle(Color.foxQuiet)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 30)
+                .padding(.top, top)
+                .padding(.bottom, 26)
+                .chamber(seed: 6)
+                .padding(.horizontal, 12)
+            }
+            .padding(.bottom, 24)
+            .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -400) }
+        }
+        .scrollIndicators(.hidden)
+        .background(Color.earth)
     }
 
     private var readParts: [ReadAloud.Part] {
@@ -160,7 +170,7 @@ struct FindResultView: View {
                     .zIndex(1)
                 Group {
                     if let sticker {
-                        StickerImage(image: sticker.image, size: find, tilt: 4, alignment: .bottom)
+                        StickerImage(image: sticker.image, size: find, alignment: .bottom, grounded: true)
                             .transition(.opacity)
                     } else {
                         Image(uiImage: image)
@@ -188,6 +198,7 @@ struct FindResultView: View {
             Text(analysis.certainty.lead(name: analysis.name, displayName: analysis.displayName))
                 .font(.fox(.callout, .bold))
                 .foregroundStyle(Color.foxQuiet)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .fixedSize(horizontal: false, vertical: true)
             // Bricht nie mitten im Wort um: Erst wird der Name kleiner, dann nimmt er eine zweite Zeile.
             Text(analysis.name)
@@ -228,8 +239,11 @@ struct FindResultView: View {
     }
 
     @ViewBuilder private var explanation: some View {
-        if !analysis.explanation.isEmpty {
-            Text(analysis.explanation.prefix(2).joined(separator: " "))
+        // Sehr große Schrift: jeder Satz für sich, damit nur ganze Sätze über dem Knopf stehen.
+        let sentences = Array(analysis.explanation.prefix(2))
+        let blocks = typeSize.isAccessibilitySize || sentences.isEmpty ? sentences : [sentences.joined(separator: " ")]
+        ForEach(blocks, id: \.self) { block in
+            Text(block)
                 .font(.system(size: textSize, weight: .semibold, design: .rounded))
                 .lineSpacing(2)
                 .foregroundStyle(Color.foxInk)

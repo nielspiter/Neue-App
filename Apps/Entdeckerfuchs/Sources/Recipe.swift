@@ -112,8 +112,8 @@ enum AppRecipe {
             OnboardingQuestion(
                 id: "read", title: T("q.read.title"), subtitle: T("q.read.sub"),
                 kind: .choice([
-                    OnboardingOption("auto", title: T("q.read.auto"), subtitle: T("q.read.auto.sub"), systemImage: "speaker.wave.3.fill"),
-                    OnboardingOption("button", title: T("q.read.button"), subtitle: T("q.read.button.sub"), systemImage: "hand.tap.fill")
+                    OnboardingOption("auto", title: T("q.read.auto"), subtitle: T("q.read.auto.sub"), systemImage: "speaker.wave.2"),
+                    OnboardingOption("button", title: T("q.read.button"), subtitle: T("q.read.button.sub"), systemImage: "hand.tap")
                 ])
             )
         ]

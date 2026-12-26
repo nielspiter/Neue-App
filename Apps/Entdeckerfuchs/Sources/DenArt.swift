@@ -35,7 +35,8 @@ enum DenArt {
     }
 
     static let size = CGSize(width: 64, height: 64)
-    static let bedSize = CGSize(width: 200, height: 34)
+    /// Die Blätter reichen von 6 bis 207: Das Feld ist so breit, dass links und rechts keines angeschnitten wird.
+    static let bedSize = CGSize(width: 213, height: 34)
 
     static func parts(for theme: FindCategory) -> [Part] {
         switch theme {
@@ -208,7 +209,7 @@ struct FoxBed: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            DenDrawing(parts: DenArt.bed, box: DenArt.bedSize, width: width * 1.4)
+            DenDrawing(parts: DenArt.bed, box: DenArt.bedSize, width: width * 1.49)
             FoxView(pose: .curl, width: width)
                 .padding(.bottom, width * 0.07)
         }

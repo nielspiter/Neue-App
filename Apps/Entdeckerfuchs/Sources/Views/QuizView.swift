@@ -23,7 +23,7 @@ struct QuizView: View {
         Group {
             if items.isEmpty {
                 MessagePage(title: T("quiz.empty.title"), message: T("quiz.empty.body"), mood: .calm, top: { PageHeader(onParents: onParents) }, extra: { EmptyView() }, buttons: {
-                    Button(T("home.go"), action: onDiscover).buttonStyle(FoxButtonStyle())
+                    Button(action: onDiscover) { PhotoLabel(text: T("home.go")) }.buttonStyle(FoxButtonStyle())
                 })
             } else if index < items.count {
                 question(items[index])
@@ -77,7 +77,8 @@ struct QuizView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             ask(item)
                             AnswerArea(options: item.options, correct: item.correct, language: item.language, pick: pick,
-                                       prize: find.map { StickerCache.image(for: $0) }) { choice in
+                                       prize: find.map { StickerCache.image(for: $0) },
+                                       onRead: { reader.speak([.init($0, language: item.language)]) }) { choice in
                                 answer(item, choice: choice)
                             }
                         }
@@ -225,6 +226,7 @@ struct QuizView: View {
 /// Nach der Antwort liegt der Fund in der richtigen Kammer.
 /// Falsch ist nicht schlimm: Die richtige Antwort bekommt den Haken.
 struct AnswerArea: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let options: [String]
     let correct: Int
     let language: String
@@ -233,13 +235,18 @@ struct AnswerArea: View {
     var inRoom = false
     /// Der Fund, um den es geht.
     var prize: UIImage?
+    /// Liest eine Antwort vor, ohne sie zu wählen: So spielen auch Kinder mit, die noch nicht lesen.
+    let onRead: (String) -> Void
     let onPick: (Int) -> Void
 
     var body: some View {
         if let colors = KidColor.all(options, language: language) {
             HStack(alignment: .top, spacing: 12) {
                 ForEach(options.indices, id: \.self) { index in
-                    button(index) { swatch(colors[index], title: options[index], index: index) }
+                    VStack(spacing: 0) {
+                        button(index) { swatch(colors[index], title: options[index], index: index) }
+                        speaker(index)
+                    }
                 }
             }
             .frame(maxWidth: .infinity)
@@ -247,12 +254,17 @@ struct AnswerArea: View {
             VStack(spacing: inRoom ? 12 : Self.gap) {
                 ForEach(options.indices, id: \.self) { index in
                     button(index) { wide(options[index], index: index) }
+                        .overlay(alignment: .leading) { speaker(index).padding(.leading, 8) }
                 }
             }
         }
     }
 
     private static let gap: CGFloat = 18
+
+    private func speaker(_ index: Int) -> some View {
+        SpeakerButton(subject: options[index]) { onRead(options[index]) }
+    }
 
     private func button(_ index: Int, @ViewBuilder label: () -> some View) -> some View {
         Button {
@@ -301,13 +313,18 @@ struct AnswerArea: View {
             Text(title)
                 .font(.fox(.title3, .heavy))
                 .multilineTextAlignment(.center)
+                // Ein einzelnes Wort bricht neben dem Lautsprecher nie um, es wird kleiner.
+                .lineLimit(title.contains(" ") ? nil : 1)
+                .minimumScaleFactor(0.5)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
             if pick != nil, index == correct, let prize { StickerImage(image: prize, size: 42, tilt: 4).transition(.scale) }
             if let mark = mark(index) { Image(systemName: mark).font(.fox(.title3, .heavy)) }
         }
         .foregroundStyle(Color.foxInk)
-        .padding(.horizontal, 20)
+        // Links liegt der Lautsprecher. Solange rechts nichts steht, bleibt dort gleich viel Platz, damit das Wort mittig sitzt.
+        .padding(.leading, 56)
+        .padding(.trailing, pick == nil && !typeSize.isAccessibilitySize ? 56 : 18)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: 58)
         .opacity(isFaded(index) ? 0.45 : 1)

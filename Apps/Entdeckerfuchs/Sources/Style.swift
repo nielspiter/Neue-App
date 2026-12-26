@@ -93,6 +93,18 @@ struct QuietButtonStyle: ButtonStyle {
     }
 }
 
+/// Beschriftung jedes Knopfs, der ein Foto macht: immer Kamera und Text.
+struct PhotoLabel: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "camera").accessibilityHidden(true)
+            Text(text).lineLimit(2).minimumScaleFactor(0.7)
+        }
+    }
+}
+
 /// Runder Schließen-Knopf (44 Punkt).
 struct CloseButton: View {
     let action: () -> Void
