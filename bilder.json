@@ -3063,5 +3063,21 @@
   "prompt": "True to nature photograph for a fishing guide: one complete wild European brown trout (Salmo trutta fario). A wild European brown trout (Salmo trutta), olive-brown back shading to buttery yellow-brown flanks and a cream belly. Its black spots are simple smooth ROUND and slightly oval blots of clearly different sizes, soft edged, irregularly scattered, some touching each other, denser on the back, sparse towards the belly and none in rows; only seven to nine small round brick-red dots, each in a plain faint pale ring, sit loosely among them. The spots are never star shaped, never flower shaped, never regular. The lateral line is only a barely visible fine crease in skin colour, no coloured line on the flank. Small olive adipose fin with a dull reddish edge, square cut tail. Slimy wet skin with soft irregular sky reflections, tiny scales, no debris. Strict side view, head to the left, body straight and horizontal, fins naturally spread, correct number and position of fins, closed mouth; snout tip and tail end both fully visible, fish filling about 90 percent of the picture width. Soft daylight from above, no hard reflections. Isolated on a transparent background, no shadow, no text.",
   "size": "1536x1024",
   "transparent": true
+ },
+ {
+  "name": "fang-foto-forelle-3c",
+  "prompt": "Keep exactly the same photo: same trout with the same spots, same hand and olive sleeve, same grass, stones, leaf, same blank yellow tape, same light. Only change: the camera was held higher, so everything is about 14 percent smaller in the frame and more of the same wet grass is visible all around. The whole fish now spans from 7 percent (closed mouth tip) to 86 percent (tail end) of the picture width, with clear empty grass to the right of the tail. The yellow tape is still COMPLETELY BLANK (no numbers, no letters, no tick marks, no lines) and still runs beyond the left and the right picture edge, about a finger's width below the lowest fins, not covered by anything. Spots stay round, irregular and natural. Real unretouched smartphone photo from straight above, no text.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/fang-foto-forelle-3a.png"
+  ]
+ },
+ {
+  "name": "fang-foto-forelle-3d",
+  "prompt": "Keep exactly the same photo: same trout with the same spots, same hand and olive sleeve, same grass, stones, leaf, same blank yellow tape, same light. Only change: the camera was held higher, so everything is about 14 percent smaller in the frame and more of the same wet grass is visible all around. The whole fish now spans from 7 percent (closed mouth tip) to 86 percent (tail end) of the picture width, with clear empty grass to the right of the tail. The yellow tape is still COMPLETELY BLANK (no numbers, no letters, no tick marks, no lines) and still runs beyond the left and the right picture edge, about a finger's width below the lowest fins, not covered by anything. Spots stay round, irregular and natural. Real unretouched smartphone photo from straight above, no text.",
+  "size": "1536x1024",
+  "images": [
+   "erzeugt/fang-foto-forelle-3a.png"
+  ]
  }
 ]
