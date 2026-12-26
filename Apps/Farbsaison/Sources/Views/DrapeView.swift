@@ -173,6 +173,13 @@ struct DrapeView: View {
         DrapeStage(photo: photo, face: face, size: size, color: current.hex, other: pinned?.hex,
                    tagTop: top + 8,
                    label: photo == nil ? "\(T("common.example")). \(T("drape.none", current.name))" : T("drape.a11y", current.name))
+            .overlay(alignment: .top) {
+                // Schleier unter Uhr und Akku: Auf dunklem Haar wären sie sonst kaum zu lesen.
+                LinearGradient(stops: [.init(color: Ink.ground.opacity(0.85), location: 0), .init(color: Ink.ground.opacity(0.7), location: 0.6),
+                                       .init(color: Ink.ground.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: top + 14)
+                    .allowsHitTesting(false)
+            }
             .overlay(alignment: .topTrailing) {
                 if photo != nil { photoMenu.padding(.top, 56) }
             }
