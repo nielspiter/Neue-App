@@ -144,16 +144,13 @@ struct PracticeView: View {
 
     // MARK: Eigene Runde
 
-    /// Zuerst die Seiten, die drankommen; sie ändern sich mit der Auswahl darunter.
+    /// Zuerst die Skripte als Fotos, antippen wählt eines aus; alles andere steckt in einer Zeile.
     private var free: some View {
         let round = sessionCards
-        let pages = Array(RoundPage.of(round).prefix(8))
+        let shown = typeSize.isAccessibilitySize ? [] : choices
         return VStack(alignment: .leading, spacing: 0) {
-            if !typeSize.isAccessibilitySize, !pages.isEmpty { PageRow(pages: pages, height: 200).padding(.bottom, 10) }
-            ValueRow(title: T("practice.subject")) { subjectPicker }
-            ValueRow(title: T("practice.deck")) { deckPicker }
-            ValueRow(title: T("practice.state")) { statePicker }
-            ValueRow(title: T("practice.kind")) { kindPicker }
+            if !shown.isEmpty { deckRow(shown).padding(.bottom, 6) }
+            ValueRow(title: T("practice.filter")) { filterMenu }
             Text(picked.count > round.count ? T("practice.capped", picked.count, goal) : T("practice.footer"))
                 .font(.footnote)
                 .foregroundStyle(Palette.muted)
@@ -162,14 +159,126 @@ struct PracticeView: View {
         }
     }
 
+    /// Ein Skript zum Antippen: Foto mit den Stellen, die zur Auswahl passen.
+    private struct Choice: Identifiable {
+        let deck: Deck
+        let item: RoundPage?
+        var id: UUID { deck.id }
+    }
+
+    /// Skripte mit passenden Karten, das früheste zuerst; das gewählte bleibt immer dabei.
+    private var choices: [Choice] {
+        var wide = filter
+        wide.deckID = nil
+        var order: [UUID] = []
+        var groups: [UUID: [StudyCard]] = [:]
+        for card in wide.pick(from: cards).sorted(by: { $0.due < $1.due }) {
+            guard let id = card.deck?.id else { continue }
+            if groups[id] == nil { order.append(id) }
+            groups[id, default: []].append(card)
+        }
+        if let id = filter.deckID, groups[id] == nil { order.append(id) }
+        return order.compactMap { id -> Choice? in
+            guard let deck = decks.first(where: { $0.id == id }) else { return nil }
+            return Choice(deck: deck, item: RoundPage.of(groups[id] ?? []).first)
+        }
+    }
+
+    private func deckRow(_ shown: [Choice]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(alignment: .top, spacing: 12) {
+                ForEach(shown) { choice in deckTile(choice) }
+            }
+            .padding(.horizontal, Palette.margin)
+        }
+        .frame(height: 246)
+        .padding(.horizontal, -Palette.margin)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    /// Antippen wählt das Skript, noch einmal antippen nimmt wieder alle.
+    private func deckTile(_ choice: Choice) -> some View {
+        let isOn = filter.deckID == choice.deck.id
+        return Button {
+            Haptics.tick()
+            filter.deckID = isOn ? nil : choice.deck.id
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                preview(choice)
+                    .frame(width: 140, height: 200)
+                    .overlay { RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Palette.ink, lineWidth: isOn ? 2.5 : 0) }
+                    .overlay(alignment: .bottomTrailing) { check(isOn).padding(8) }
+                Text(choice.deck.title)
+                    .font(.caption.weight(isOn ? .semibold : .regular))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+            }
+            .frame(width: 140, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("practice.deck") + ": " + choice.deck.title)
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { filter.deckID = isOn ? nil : choice.deck.id }
+    }
+
+    @ViewBuilder
+    private func preview(_ choice: Choice) -> some View {
+        if let item = choice.item {
+            PageTile(page: item.page, marks: item.marks)
+        } else {
+            DeckPreview(deck: choice.deck)
+        }
+    }
+
+    private func check(_ isOn: Bool) -> some View {
+        ZStack {
+            Circle().fill(isOn ? Palette.ink : Palette.card)
+            Circle().stroke(isOn ? Palette.ink : Palette.muted, lineWidth: 1.5)
+            if isOn { Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.onInk) }
+        }
+        .frame(width: 24, height: 24)
+    }
+
+    /// Fach, Skript, Lernstand und Art in einem Menü; die Zeile nennt nur, was eingeschränkt ist.
+    private var filterMenu: some View {
+        Menu {
+            subjectPicker.pickerStyle(.menu)
+            deckPicker.pickerStyle(.menu)
+            statePicker.pickerStyle(.menu)
+            kindPicker.pickerStyle(.menu)
+        } label: {
+            HStack(spacing: 8) {
+                Text(filterText).multilineTextAlignment(.trailing)
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold))
+            }
+            .foregroundStyle(Palette.muted)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("practice.filter"))
+        .accessibilityValue(filterText)
+    }
+
+    private var filterText: String {
+        var parts: [String] = []
+        if !filter.subject.isEmpty { parts.append(Subjects.title(filter.subject)) }
+        if let deck = decks.first(where: { $0.id == filter.deckID }) { parts.append(deck.title) }
+        if filter.state != .all { parts.append(name(filter.state)) }
+        if filter.kind != .all { parts.append(name(filter.kind)) }
+        return parts.isEmpty ? T("practice.state.all") : parts.joined(separator: " · ")
+    }
+
     private var subjectPicker: some View {
         let choice = Binding<String>(get: { filter.subject }, set: { filter.subject = $0; filter.deckID = nil })
-        return ValueMenu(title: T("practice.subject"), value: subjectName(filter.subject), selection: choice) { subjectOptions }
+        return Picker(T("practice.subject"), selection: choice) { subjectOptions }
     }
 
     private var deckPicker: some View {
-        let name = decks.first { $0.id == filter.deckID }?.title ?? T("practice.deck.all")
-        return ValueMenu(title: T("practice.deck"), value: name, selection: $filter.deckID) {
+        Picker(T("practice.deck"), selection: $filter.deckID) {
             Text(T("practice.deck.all")).tag(UUID?.none)
             ForEach(decks.filter { filter.subject.isEmpty || $0.subject == filter.subject }) { deck in
                 Text(deck.title).tag(UUID?.some(deck.id))
@@ -178,13 +287,13 @@ struct PracticeView: View {
     }
 
     private var statePicker: some View {
-        ValueMenu(title: T("practice.state"), value: name(filter.state), selection: $filter.state) {
+        Picker(T("practice.state"), selection: $filter.state) {
             ForEach(PracticeFilter.State.allCases) { Text(name($0)).tag($0) }
         }
     }
 
     private var kindPicker: some View {
-        ValueMenu(title: T("practice.kind"), value: name(filter.kind), selection: $filter.kind) {
+        Picker(T("practice.kind"), selection: $filter.kind) {
             ForEach(PracticeFilter.Kind.allCases) { Text(name($0)).tag($0) }
         }
     }

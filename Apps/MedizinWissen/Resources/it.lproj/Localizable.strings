@@ -318,3 +318,7 @@
 "practice.mode.free" = "Libero";
 "q.line.level" = "Studi";
 "q.open" = "da completare";
+"exam.covered" = "Soluzione, coperta fino alla consegna";
+"practice.filter" = "Selezione";
+"learn.done.dates" = "Prossimo ripasso";
+"learn.done.dates.why" = "Ciò che era incerto di solito torna prima.";

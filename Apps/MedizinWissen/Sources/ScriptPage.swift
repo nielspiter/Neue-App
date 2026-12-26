@@ -522,9 +522,10 @@ struct PageWindow: View {
 
     var body: some View {
         PageLoader(page: page, height: target, isEvened: true) { image in
-            WindowLayout(place: place, page: image.size, target: target, zoom: zoom, reach: reach) {
+            let strips = marks.flatMap(\.rects)
+            WindowLayout(place: place, page: image.size, target: target, zoom: zoom, reach: reach, strips: strips) {
                 GeometryReader { geo in
-                    let crop = Self.crop(place, page: image.size, view: geo.size.width, target: target, zoom: zoom, reach: reach)
+                    let crop = Self.crop(place, page: image.size, view: geo.size.width, target: target, zoom: zoom, reach: reach, strips: strips)
                     ScriptPage(image: image, marks: Self.inside(marks, crop), width: crop.page.width, pullID: pullID, onPull: onPull, onPullEnd: onPullEnd)
                         .offset(x: crop.page.minX, y: crop.page.minY)
                 }
@@ -556,8 +557,10 @@ struct PageWindow: View {
     private static let most: CGFloat = 6
 
     /// Lage der Seite und Höhe des Ausschnitts. Eine Zeile samt Abstand gilt als vier Drittel ihrer Worthöhe; unten zählt die unterste Stelle,
-    /// weil Zeilen im Foto nach unten hin größer werden.
-    static func crop(_ place: Place, page: CGSize, view: CGFloat, target: CGFloat, zoom: CGFloat, reach: CGFloat = 0) -> (page: CGRect, height: CGFloat) {
+    /// weil Zeilen im Foto nach unten hin größer werden. `strips` sind alle Streifen und Marker der Seite: In der äußersten Zeile soll keiner
+    /// liegen, sonst wirkt er abgeschnitten.
+    static func crop(_ place: Place, page: CGSize, view: CGFloat, target: CGFloat, zoom: CGFloat, reach: CGFloat = 0,
+                     strips: [CGRect] = []) -> (page: CGRect, height: CGFloat) {
         let line = place.line
         let sheet = Self.place(line, page: page, view: max(view, 100), lineY: 0, zoom: zoom, reach: reach)
         let word = max(place.answer.first?.height ?? line.height, 0.005)
@@ -573,11 +576,42 @@ struct PageWindow: View {
         let roomBelow = min(most, max(0, ((1 - line.maxY - lastGap) / lastPitch).rounded(.down) - 1))
         // Fehlen auf einer Seite Zeilen, rückt die andere nach: Der Ausschnitt bleibt von Karte zu Karte gleich hoch.
         var above = min((rest / 2).rounded(.down), roomAbove)
-        let below = min(rest - above, roomBelow)
+        var below = min(rest - above, roomBelow)
         above = min(rest - below, roomAbove)
+        if !strips.isEmpty {
+            below = settled(below, room: roomBelow) { count in
+                isClear(line.maxY + lastGap + count * lastPitch, isTop: false, strips: strips)
+            }
+            above = min(max(above, rest - below), roomAbove)
+            above = settled(above, room: roomAbove) { count in
+                isClear(line.minY - gap - count * pitch, isTop: true, strips: strips)
+            }
+        }
         let top = line.minY - gap - above * pitch
         let bottom = line.maxY + lastGap + below * lastPitch
         return (CGRect(x: sheet.minX, y: -top * sheet.height, width: sheet.width, height: sheet.height), (bottom - top) * sheet.height)
+    }
+}
+
+extension PageWindow {
+    /// Zahl der Nachbarzeilen, bei der die Kante frei ist: lieber bis zu drei weniger als eine mehr. Geht es nicht, bleibt die Zahl.
+    static func settled(_ count: CGFloat, room: CGFloat, isClear: (CGFloat) -> Bool) -> CGFloat {
+        let steps: [CGFloat] = [0, -1, -2, -3, 1]
+        for step in steps {
+            let wanted = count + step
+            if wanted >= 1, wanted <= room, isClear(wanted) { return wanted }
+        }
+        return count
+    }
+
+    /// Hat jeder sichtbare Streifen Abstand zur Kante? Unten etwas mehr als oben. Streifen jenseits der Kante dürfen nur nicht hineinragen.
+    static func isClear(_ edge: CGFloat, isTop: Bool, strips: [CGRect]) -> Bool {
+        strips.allSatisfy { strip in
+            let isInside = isTop ? strip.midY > edge : strip.midY < edge
+            let share: CGFloat = isInside ? (isTop ? 0.2 : 0.3) : 0.05
+            let margin = strip.height * share
+            return edge <= strip.minY - margin || edge >= strip.maxY + margin
+        }
     }
 }
 
@@ -588,11 +622,13 @@ private struct WindowLayout: Layout {
     let target: CGFloat
     let zoom: CGFloat
     let reach: CGFloat
+    let strips: [CGRect]
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let offered = proposal.width ?? 353
         let width = offered.isFinite ? offered : 353
-        return CGSize(width: width, height: PageWindow.crop(place, page: page, view: width, target: target, zoom: zoom, reach: reach).height)
+        let crop = PageWindow.crop(place, page: page, view: width, target: target, zoom: zoom, reach: reach, strips: strips)
+        return CGSize(width: width, height: crop.height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -667,6 +703,62 @@ struct SourceLine: View {
                 .clipShape(shape)
                 .overlay(shape.stroke(Palette.line, lineWidth: 1))
         }
+    }
+}
+
+/// Die richtige Antwort einer Fallfrage unter ihrem Streifen: darunter steht nur der Buchstabe, damit Länge und Lage nichts verraten.
+/// Beim Lernen steht das Ende hoch und lässt sich abziehen oder antippen; in der Prüfung (ohne `onOpen`) bleibt der Streifen bis zum Abgeben liegen.
+struct SolutionStrip: View {
+    let title: String
+    var letter = ""
+    var peeled: CGFloat = 0
+    var onPull: (CGFloat) -> Void = { _ in }
+    var onPullEnd: (CGFloat) -> Void = { _ in }
+    var onOpen: (() -> Void)?
+
+    private static let size = CGSize(width: 112, height: 30)
+
+    var body: some View {
+        PairRow {
+            Text(title).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+        } trailing: {
+            strip
+        }
+        .frame(minHeight: 46)
+        .contentShape(Rectangle())
+        .onTapGesture { onOpen?() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(onOpen == nil ? [] : .isButton)
+        .accessibilityHint(onOpen == nil ? "" : T("learn.reveal"))
+        .accessibilityAction { onOpen?() }
+    }
+
+    private var strip: some View {
+        ZStack(alignment: .leading) {
+            RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Palette.marker)
+            Text(letter).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink).padding(.leading, 10)
+        }
+        .opacity(peeled > 0 ? 1 : 0)
+        .frame(width: Self.size.width, height: Self.size.height)
+        .overlay { StripShape(size: Self.size, peeled: peeled, lifted: onOpen != nil) }
+        .overlay { if onOpen != nil { pull } }
+    }
+
+    private var pull: some View {
+        Color.clear
+            .frame(minHeight: 46)
+            .contentShape(Rectangle())
+            .onTapGesture { onOpen?() }
+            .gesture(
+                DragGesture(minimumDistance: 12)
+                    .onChanged { onPull(share($0)) }
+                    .onEnded { onPullEnd(share($0)) }
+            )
+    }
+
+    private func share(_ value: DragGesture.Value) -> CGFloat {
+        min(1, max(0, -value.translation.width / Self.size.width))
     }
 }
 

@@ -88,6 +88,8 @@ struct ExamView: View {
             VStack(spacing: 2) {
                 ForEach(card.options.indices, id: \.self) { i in option(i, card) }
             }
+            // Lösungen gibt es erst am Ende: Der Streifen bleibt liegen und lässt sich hier nicht abziehen.
+            SolutionStrip(title: T("exam.covered"))
             // Nur bei der ersten Frage und bis zur ersten Antwort: wie man eine Antwort ausschließt.
             if index == 0, answers.isEmpty, struck.isEmpty {
                 Text(T("learn.pick")).font(.footnote).foregroundStyle(Palette.muted)
@@ -243,20 +245,22 @@ struct ExamResultView: View {
         VStack(alignment: .leading, spacing: 10) {
             if !card.vignette.isEmpty { Text(card.vignette.glued).foregroundStyle(Palette.ink) }
             Text(card.front.glued).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
-            if let choice, card.options.indices.contains(choice) {
-                line(card.options[choice], LetterDot.name(choice), .wrong)
-                if choice < card.wrongExplanations.count, !card.wrongExplanations[choice].isEmpty {
-                    Text(card.wrongExplanations[choice].glued).font(.subheadline).foregroundStyle(Palette.redText).padding(.leading, 40)
-                }
-            } else {
-                Text(T("exam.unanswered")).foregroundStyle(Palette.redText)
-            }
-            if card.options.indices.contains(card.correctIndex) {
-                line(card.options[card.correctIndex], LetterDot.name(card.correctIndex), .known)
-            }
+            let shown = card.options.indices.filter { $0 == choice || $0 == card.correctIndex }
+            if choice == nil { Text(T("exam.unanswered")).foregroundStyle(Palette.redText) }
+            // Eigene und richtige Antwort in der Reihenfolge der Frage, A vor B.
+            ForEach(shown, id: \.self) { i in answerLine(i, card) }
             SourceLine(card: card) { source = card }
             Text(card.back.glued).foregroundStyle(Palette.ink)
             SourceNote(card: card, showsQuote: card.place == nil) { source = card }
+        }
+    }
+
+    @ViewBuilder
+    private func answerLine(_ i: Int, _ card: StudyCard) -> some View {
+        let isRight = i == card.correctIndex
+        line(card.options[i], LetterDot.name(i), isRight ? .known : .wrong)
+        if !isRight, i < card.wrongExplanations.count, !card.wrongExplanations[i].isEmpty {
+            Text(card.wrongExplanations[i].glued).font(.subheadline).foregroundStyle(Palette.redText).padding(.leading, 40)
         }
     }
 

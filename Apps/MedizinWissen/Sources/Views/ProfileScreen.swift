@@ -34,33 +34,36 @@ struct ProfileScreen: View {
     private var examLeft: Int? { hasExam ? Repetition.daysLeft(until: exam) : nil }
 
     var body: some View {
-        GeometryReader { stack(bottom: $0.safeAreaInsets.bottom) }
+        GeometryReader { stack(bottom: $0.safeAreaInsets.bottom, fold: $0.size.height) }
     }
 
-    private func stack(bottom: CGFloat) -> some View {
+    private func stack(bottom: CGFloat, fold: CGFloat) -> some View {
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    headline.padding(.top, 12)
-                    if !cards.isEmpty { days.padding(.top, 26) }
-                    VStack(spacing: 0) {
-                        link(.plan, T("profile.plan"), T("minutes.value", minutes))
-                        link(.reminder, T("reminder.title"), reminderOn ? reminderTime.wrappedValue.local(date: .omitted, time: .shortened) : T("common.off"))
-                        link(.trail, T("profile.trail"), hardest.map { Subjects.title($0) } ?? "")
-                        ValueRow(title: T("profile.language")) {
-                            ValueMenu(title: T("profile.language"), value: languageName, selection: $language) {
-                                Text(T("profile.language.system")).tag("")
-                                ForEach(AppSprache.supported, id: \.self) { code in
-                                    Text(AppSprache.nativeName(code)).tag(code)
+                // Schnitte die Menüleiste den Hinweis unten durch, beginnt er erst darunter.
+                FoldStack(fold: fold) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        headline.padding(.top, 12)
+                        if !cards.isEmpty { days.padding(.top, 20) }
+                        VStack(spacing: 0) {
+                            link(.plan, T("profile.plan"), T("minutes.value", minutes))
+                            link(.reminder, T("reminder.title"), reminderOn ? reminderTime.wrappedValue.local(date: .omitted, time: .shortened) : T("common.off"))
+                            link(.trail, T("profile.trail"), hardest.map { Subjects.title($0) } ?? "")
+                            ValueRow(title: T("profile.language")) {
+                                ValueMenu(title: T("profile.language"), value: languageName, selection: $language) {
+                                    Text(T("profile.language.system")).tag("")
+                                    ForEach(AppSprache.supported, id: \.self) { code in
+                                        Text(AppSprache.nativeName(code)).tag(code)
+                                    }
                                 }
                             }
+                            link(.settings, T("profile.settings"), "")
                         }
-                        link(.settings, T("profile.settings"), "")
+                        .padding(.top, 16)
                     }
-                    .padding(.top, 26)
                     Text(T("profile.language.footer")).font(.footnote).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 14)
+                        .padding(.top, 10)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Palette.margin)
@@ -132,7 +135,7 @@ struct ProfileScreen: View {
                 Text("\(count)").monospacedDigit().foregroundStyle(i == 0 ? Palette.ink : Palette.muted)
             }
         }
-        .frame(minHeight: 35)
+        .frame(minHeight: 33)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(date.local(.dateTime.weekday(.wide)) + ": " + (count == 0 ? T("profile.day.none") : TN("decks.due", count)))
     }

@@ -318,3 +318,7 @@
 "practice.mode.free" = "Your pick";
 "q.line.level" = "Course";
 "q.open" = "still open";
+"exam.covered" = "Solution, covered until you submit";
+"practice.filter" = "Selection";
+"learn.done.dates" = "Next review";
+"learn.done.dates.why" = "What you were unsure about usually comes back sooner.";

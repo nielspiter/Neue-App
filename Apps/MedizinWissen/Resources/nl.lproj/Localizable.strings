@@ -318,3 +318,7 @@
 "practice.mode.free" = "Vrij";
 "q.line.level" = "Opleiding";
 "q.open" = "nog open";
+"exam.covered" = "Oplossing, bedekt tot je inlevert";
+"practice.filter" = "Selectie";
+"learn.done.dates" = "Volgende herhaling";
+"learn.done.dates.why" = "Waar je over twijfelde, komt meestal eerder terug.";

@@ -20,6 +20,8 @@ struct LearnView: View {
     @State private var revealed = false
     /// Wie weit der Streifen schon abgezogen ist, 0…1.
     @State private var peeled: CGFloat = 0
+    /// Fallfrage: Der Streifen über der richtigen Antwort löst sich gerade.
+    @State private var isUncovering = false
     /// Fallfrage: erste und (nach einem Fehler) zweite Wahl; ausgeschlossene Antworten.
     @State private var choice: Int?
     @State private var second: Int?
@@ -217,8 +219,10 @@ struct LearnView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(shownOptions(card), id: \.self) { i in option(i, card) }
                 }
+                if !revealed { solution(card) }
                 if revealed {
-                    Text(verdict(card)).font(.title3.weight(.semibold)).foregroundStyle(solvedAtFirst(card) ? Palette.ink : Palette.redText)
+                    Text(verdict(card)).font(.title3.weight(.semibold))
+                        .foregroundStyle(solvedAtFirst(card) || choice == nil ? Palette.ink : Palette.redText)
                     strip(card, onShown: onStrip)
                     Text(card.back.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     SourceNote(card: card, showsQuote: card.place == nil) { showSource = true }
@@ -229,9 +233,52 @@ struct LearnView: View {
         .padding(.top, 14)
     }
 
+    /// Die richtige Antwort unter dem Streifen. Wer ihn ohne Antwort abzieht, hat die Frage nicht gewusst, wie „Aufdecken“ und „Nochmal“ bei einer Karteikarte.
+    private func solution(_ card: StudyCard) -> some View {
+        SolutionStrip(
+            title: T("exam.right"),
+            letter: LetterDot.name(card.correctIndex),
+            peeled: peeled,
+            onPull: { if !isUncovering { peeled = $0 } },
+            onPullEnd: { share in
+                if share >= 0.4 {
+                    openSolution()
+                } else if !isUncovering {
+                    withAnimation(.easeOut(duration: 0.2)) { peeled = 0 }
+                }
+            },
+            onOpen: openSolution
+        )
+    }
+
+    private func openSolution() {
+        guard !revealed, !isUncovering else { return }
+        Haptics.tap()
+        uncover()
+    }
+
+    /// Zuerst löst sich der Streifen über der richtigen Antwort, dann folgt die Stelle im Skript.
+    private func uncover() {
+        guard !revealed, !isUncovering else { return }
+        if reduceMotion {
+            withAnimation(.easeOut(duration: 0.2)) { revealed = true }
+            return
+        }
+        isUncovering = true
+        let turn = index
+        withAnimation(.easeInOut(duration: 0.4)) { peeled = 1 }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(650))
+            guard index == turn, isUncovering else { return }
+            isUncovering = false
+            withAnimation(.easeOut(duration: 0.2)) { revealed = true }
+        }
+    }
+
     private func solvedAtFirst(_ card: StudyCard) -> Bool { choice == card.correctIndex }
 
     private func verdict(_ card: StudyCard) -> String {
+        if choice == nil { return T("exam.unanswered") }
         if choice == card.correctIndex { return T("learn.right") }
         return second == card.correctIndex ? T("learn.right.second") : T("learn.wrong")
     }
@@ -294,9 +341,10 @@ struct LearnView: View {
     @ViewBuilder
     private func controls(_ card: StudyCard) -> some View {
         if card.isQuestion {
-            if revealed {
+            if revealed || isUncovering {
                 Button(T("learn.next")) { answer(Repetition.answer(first: choice ?? -1, second: second, of: card), card) }
                     .buttonStyle(.ink)
+                    .disabled(!revealed)
             } else if choice != nil {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("learn.wrong")).font(.title3.weight(.semibold)).foregroundStyle(Palette.redText)
@@ -366,8 +414,12 @@ struct LearnView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 PageTitle(T(dueLeft == 0 ? "learn.done.title" : "learn.done.round")).padding(.top, 20)
-                Text(T("learn.done.body", known.count, seen.count)).foregroundStyle(Palette.ink)
-                Text(nextLine).foregroundStyle(Palette.ink)
+                summary
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("learn.done.dates")).font(.headline).foregroundStyle(Palette.ink)
+                    Text(T("learn.done.dates.why")).font(.subheadline).foregroundStyle(Palette.muted)
+                }
+                .padding(.top, 14)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(spots.enumerated()), id: \.element.id) { index, spot in
                         if let page = spot.cards[0].page {
@@ -378,7 +430,6 @@ struct LearnView: View {
                         foundRow([card]) { Text(AttributedString.marked(SourceFinder.firstSentence(card.back))).foregroundStyle(Palette.ink) }
                     }
                 }
-                .padding(.top, 14)
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -389,12 +440,37 @@ struct LearnView: View {
         .bottomArea { Button(T("common.done"), action: onClose).buttonStyle(.ink) }
     }
 
+    /// Die Skriptseite der Runde mit allen aufgedeckten Stellen, daneben das Ergebnis; mehrere Seiten stehen darunter in einer Reihe.
+    @ViewBuilder private var summary: some View {
+        let pages: [RoundPage] = isLarge ? [] : RoundPage.of(round, look: { _ in .known })
+        if pages.count == 1, let item = pages.first {
+            HStack(alignment: .top, spacing: 18) {
+                PageTile(page: item.page, marks: item.marks)
+                    .frame(width: 154, height: 220)
+                    .accessibilityHidden(true)
+                resultText.padding(.top, 4)
+            }
+            .padding(.top, 6)
+        } else {
+            resultText
+            if !pages.isEmpty { PageRow(pages: Array(pages.prefix(8)), height: 200).padding(.top, 6) }
+        }
+    }
+
+    private var resultText: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("learn.done.body", known.count, seen.count))
+            Text(nextLine)
+        }
+        .foregroundStyle(Palette.ink)
+    }
+
     private func foundRow<Piece: View>(_ cards: [StudyCard], @ViewBuilder piece: @escaping () -> Piece) -> some View {
         let next = NextDay.short(cards.map(\.due).min() ?? .now)
         return PairRow(leading: piece) {
             Text(next).font(.subheadline).foregroundStyle(Palette.muted).fixedSize()
         }
-        .padding(.vertical, 18)
+        .padding(.vertical, 13)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(SourceFinder.firstSentence(cards[0].back)), \(next)")
@@ -413,20 +489,17 @@ struct LearnView: View {
 
     /// Zweistufig: Ist die erste Wahl falsch, bleibt die Lösung verdeckt und es gibt eine zweite Chance.
     private func pick(_ i: Int, _ card: StudyCard) {
-        guard !revealed, !isWrongPick(i, card), !struck.contains(i) else { return }
+        guard !revealed, !isUncovering, !isWrongPick(i, card), !struck.contains(i) else { return }
         Haptics.tick()
+        let isLast = choice != nil || i == card.correctIndex
         withAnimation(.easeOut(duration: 0.2)) {
-            if choice == nil {
-                choice = i
-                if i == card.correctIndex { revealed = true }
-            } else {
-                second = i
-                revealed = true
-            }
+            if choice == nil { choice = i } else { second = i }
         }
+        if isLast { uncover() }
     }
 
     private func toggleStrike(_ i: Int) {
+        guard !isUncovering else { return }
         Haptics.tick()
         withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.3)) {
             if struck.contains(i) { struck.remove(i) } else { struck.insert(i) }
@@ -442,6 +515,7 @@ struct LearnView: View {
         if answer == .again, queue.filter({ $0.id == card.id }).count < 3 { queue.append(card) }
         revealed = false
         peeled = 0
+        isUncovering = false
         choice = nil
         second = nil
         struck = []

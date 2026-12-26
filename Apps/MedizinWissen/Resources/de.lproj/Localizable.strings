@@ -318,3 +318,7 @@
 "practice.mode.free" = "Frei";
 "q.line.level" = "Ausbildung";
 "q.open" = "noch offen";
+"exam.covered" = "Lösung, verdeckt bis zum Abgeben";
+"practice.filter" = "Auswahl";
+"learn.done.dates" = "Nächste Wiederholung";
+"learn.done.dates.why" = "Was unsicher war, kommt meist früher wieder.";

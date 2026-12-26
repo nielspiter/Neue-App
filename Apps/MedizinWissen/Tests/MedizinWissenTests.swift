@@ -428,6 +428,40 @@ final class MedizinWissenTests: XCTestCase {
         }
     }
 
+    /// In der äußersten Zeile liegt kein Streifen: Jeder sichtbare hat Abstand zur Kante, und sie trifft weiter keine Zeile.
+    func testPageWindowKeepsStripsOffTheEdge() throws {
+        for name in SampleDeck.names {
+            for language in ["de", "en"] {
+                let lines = try XCTUnwrap(SampleDeck.page(name, language: language)).lines
+                let places = try XCTUnwrap(SampleDeck.analysis(name, language: language)).cards.compactMap(\.place)
+                let strips = places.flatMap(\.answer)
+                let reach = strips.map(\.maxX).max() ?? 0
+                for place in places {
+                    for target in [140, 215, 300, 353] as [CGFloat] {
+                        let crop = PageWindow.crop(place, page: SampleDeck.photoSize, view: 393, target: target, zoom: 1.27, reach: reach, strips: strips)
+                        let top = -crop.page.minY / crop.page.height
+                        let bottom = top + crop.height / crop.page.height
+                        XCTAssertLessThan(top, place.line.minY)
+                        XCTAssertGreaterThan(bottom, place.line.maxY)
+                        XCTAssertTrue(PageWindow.isClear(top, isTop: true, strips: strips), "\(name) \(language) \(target) oben")
+                        XCTAssertTrue(PageWindow.isClear(bottom, isTop: false, strips: strips), "\(name) \(language) \(target) unten")
+                        for line in lines {
+                            for edge in [top, bottom] { XCTAssertFalse(edge > line.box.minY && edge < line.box.maxY, "\(name): \(line.text)") }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Unter den kleinen Seiten stehen alle Namen gleich groß und kurz genug.
+    func testTileTitles() {
+        XCTAssertEqual(TileTitle.short("Internal medicine notes: diabetes"), "Diabetes")
+        XCTAssertEqual(TileTitle.short("Niere"), "Niere")
+        XCTAssertEqual(TileTitle.short("Pankreas: Lage"), "Pankreas: Lage")
+        XCTAssertLessThan(TileTitle.size(["Elektrophysiologie"], width: 79), TileTitle.size(["Niere"], width: 79))
+    }
+
     /// Lernkarte: Der große Ausschnitt zeigt keinen Tisch und schneidet auch rechts keine Zeile ab.
     func testLearnWindowIsLargeAndClean() throws {
         for name in SampleDeck.names {

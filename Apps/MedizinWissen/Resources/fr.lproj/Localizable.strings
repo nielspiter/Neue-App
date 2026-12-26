@@ -318,3 +318,7 @@
 "practice.mode.free" = "Au choix";
 "q.line.level" = "Formation";
 "q.open" = "à compléter";
+"exam.covered" = "Solution, cachée jusqu'à la remise";
+"practice.filter" = "Sélection";
+"learn.done.dates" = "Prochaine révision";
+"learn.done.dates.why" = "Ce qui était hésitant revient en général plus tôt.";

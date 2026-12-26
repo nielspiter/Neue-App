@@ -318,3 +318,7 @@
 "practice.mode.free" = "Dowolnie";
 "q.line.level" = "Kierunek";
 "q.open" = "do uzupełnienia";
+"exam.covered" = "Rozwiązanie zakryte do oddania testu";
+"practice.filter" = "Wybór";
+"learn.done.dates" = "Następna powtórka";
+"learn.done.dates.why" = "To, co było niepewne, zwykle wraca wcześniej.";

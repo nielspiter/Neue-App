@@ -318,3 +318,7 @@
 "practice.mode.free" = "Libre";
 "q.line.level" = "Estudios";
 "q.open" = "pendiente";
+"exam.covered" = "Solución, tapada hasta entregar";
+"practice.filter" = "Selección";
+"learn.done.dates" = "Próximo repaso";
+"learn.done.dates.why" = "Lo dudoso suele volver antes.";

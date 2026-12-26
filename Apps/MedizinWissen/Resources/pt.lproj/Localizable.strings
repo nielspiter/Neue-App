@@ -318,3 +318,7 @@
 "practice.mode.free" = "Livre";
 "q.line.level" = "Curso";
 "q.open" = "em aberto";
+"exam.covered" = "Solução, coberta até você entregar";
+"practice.filter" = "Seleção";
+"learn.done.dates" = "Próxima revisão";
+"learn.done.dates.why" = "O que ficou inseguro costuma voltar antes.";

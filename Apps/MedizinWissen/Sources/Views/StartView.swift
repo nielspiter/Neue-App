@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
 /// Start „Lernen“: aus der eigenen Skriptseite die Zeilen um die nächste Frage. Darunter alles Weitere.
@@ -72,7 +73,7 @@ struct StartView: View {
                     if let shown {
                         section(shown.deck, shown.page).padding(.top, 20)
                     }
-                    more
+                    more(width: geo.size.width)
                 }
                 .padding(.horizontal, Palette.margin)
             }
@@ -145,7 +146,8 @@ struct StartView: View {
     // MARK: Darunter
 
     /// Einzelne Teile, damit `FoldStack` keine davon am unteren Knopf anschneidet.
-    @ViewBuilder private var more: some View {
+    @ViewBuilder
+    private func more(width: CGFloat) -> some View {
         let shownDecks = Array(decks.prefix(6))
         Group {
             if typeSize.isAccessibilitySize {
@@ -160,7 +162,7 @@ struct StartView: View {
             } else if !shownDecks.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     deckTitle
-                    deckTiles(shownDecks)
+                    deckTiles(shownDecks, width: width - 2 * Palette.margin)
                 }
                 .padding(.top, 28)
             }
@@ -205,11 +207,13 @@ struct StartView: View {
     private static let tileGap: CGFloat = 12
 
     /// Kleine Seiten der eigenen Skripte, vier passen genau nebeneinander; weitere liegen rechts daneben.
-    private func deckTiles(_ shown: [Deck]) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+    private func deckTiles(_ shown: [Deck], width: CGFloat) -> some View {
+        let tile = (width - 3 * Self.tileGap) / 4
+        let size = TileTitle.size(shown.map(\.title), width: tile)
+        return ScrollView(.horizontal, showsIndicators: false) {
             HStack(alignment: .top, spacing: Self.tileGap) {
                 ForEach(shown) { deck in
-                    deckTile(deck)
+                    deckTile(deck, titleSize: size)
                         .containerRelativeFrame(.horizontal, count: 4, span: 1, spacing: Self.tileGap)
                 }
             }
@@ -217,7 +221,7 @@ struct StartView: View {
         .scrollClipDisabled()
     }
 
-    private func deckTile(_ deck: Deck) -> some View {
+    private func deckTile(_ deck: Deck, titleSize: CGFloat) -> some View {
         let deckDue = Repetition.dueCards(deck.cards, now: now)
         let status = DeckStatus.text(deck, due: deckDue, now: now)
         return Button { learn(deck, due: deckDue) } label: {
@@ -225,12 +229,10 @@ struct StartView: View {
                 DeckPreview(deck: deck, textSize: 7)
                     .aspectRatio(1 / PageTile.ratio, contentMode: .fit)
                     .padding(.bottom, 7)
-                // Ein einzelnes langes Wort wird kleiner statt zerteilt.
-                Text(deck.title)
-                    .fontWeight(.semibold)
+                Text(TileTitle.short(deck.title))
+                    .font(.system(size: titleSize, weight: .semibold))
                     .foregroundStyle(Palette.ink)
-                    .lineLimit(deck.title.contains(" ") ? 2 : 1)
-                    .minimumScaleFactor(0.75)
+                    .lineLimit(3)
                 Text(status)
                     .foregroundStyle(deckDue.isEmpty ? Palette.muted : Palette.ink)
                     .lineLimit(2)
@@ -286,6 +288,27 @@ struct StartView: View {
                 SampleButton()
             }
         }
+    }
+}
+
+/// Namen unter den kleinen Seiten: alle gleich groß, so dass auch das längste Wort ganz in die Breite passt.
+enum TileTitle {
+    /// „Internal medicine notes: diabetes“ steht unter der kleinen Seite als „Diabetes“; der volle Name steht unter „Skripte“.
+    static func short(_ title: String) -> String {
+        guard title.count > 22, let colon = title.range(of: ": ", options: .backwards) else { return title }
+        let rest = title[colon.upperBound...]
+        guard let first = rest.first else { return title }
+        return first.uppercased() + String(rest.dropFirst())
+    }
+
+    static func size(_ titles: [String], width: CGFloat) -> CGFloat {
+        let base = min(UIFont.preferredFont(forTextStyle: .caption1).pointSize, 14)
+        let font = UIFont.systemFont(ofSize: base, weight: .semibold)
+        let words = titles.flatMap { short($0).split(separator: " ") }
+        let widest = words.map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        guard widest > 0, width > 0 else { return base }
+        let fitting = base * (width - 1) / widest
+        return min(base, max(base * 0.75, fitting))
     }
 }
 

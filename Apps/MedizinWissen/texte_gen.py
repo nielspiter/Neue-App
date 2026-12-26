@@ -499,6 +499,10 @@ for _k in ("demo.deck2","demo.deck3","exam.result","learn.done.button","learn.pi
            "result.preview","result.save.n","result.save.n.one","result.tab.cards","result.tab.questions","scan.short","start.deck.a11y","start.done","start.due","start.due.a11y",
            "start.due.a11y.one","start.exam.past","start.minutes","start.next","start.pulse","start.pulse.a11y","start.pulse.today","start.pulse.week","start.title"): S.pop(_k)
 
+S["exam.covered"] = ("Lösung, verdeckt bis zum Abgeben","Solution, covered until you submit","Solution, cachée jusqu'à la remise","Solución, tapada hasta entregar","Soluzione, coperta fino alla consegna","Solução, coberta até você entregar","Oplossing, bedekt tot je inlevert","Rozwiązanie zakryte do oddania testu")
+S["practice.filter"] = ("Auswahl","Selection","Sélection","Selección","Selezione","Seleção","Selectie","Wybór")
+S["learn.done.dates"] = ("Nächste Wiederholung","Next review","Prochaine révision","Próximo repaso","Prossimo ripasso","Próxima revisão","Volgende herhaling","Następna powtórka")
+S["learn.done.dates.why"] = ("Was unsicher war, kommt meist früher wieder.","What you were unsure about usually comes back sooner.","Ce qui était hésitant revient en général plus tôt.","Lo dudoso suele volver antes.","Ciò che era incerto di solito torna prima.","O que ficou inseguro costuma voltar antes.","Waar je over twijfelde, komt meestal eerder terug.","To, co było niepewne, zwykle wraca wcześniej.")
 
 LANGS = ["de","en","fr","es","it","pt","nl","pl"]
 import pathlib, sys

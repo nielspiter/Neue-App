@@ -79,7 +79,7 @@ struct TintaPaywall: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if isLarge { largePage } else { page(picture: geo.size.height > 740 ? 250 : 226) }
+                    if isLarge { largePage(fold: geo.size.height - 8) } else { page(picture: geo.size.height > 740 ? 250 : 226) }
                 }
                 // Füllt den Bildschirm: Freier Platz liegt über den Preisen statt unter den Verweisen.
                 .frame(maxWidth: .infinity, minHeight: max(geo.size.height - 16, 0), alignment: .topLeading)
@@ -138,22 +138,29 @@ struct TintaPaywall: View {
     }
 
     /// Größte Schrift: Preise zuerst, das Bild darunter; der Knopf steht fest unten.
-    @ViewBuilder
-    private var largePage: some View {
-        closeButton
-        PageTitle(T("paywall.headline"), size: 26).padding(.top, 8)
-        // Kleiner als der Titel, größer als der Hinweis zur Abbuchung: Beide Preise stehen ganz über dem festen Knopf.
-        plans.dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, 10)
-        finePrint.padding(.top, 14)
-        promises.dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, 20)
-        ExamplePages().frame(height: 226).padding(.top, 20)
-        Text(T("paywall.sample")).font(.subheadline).foregroundStyle(Palette.muted).padding(.top, 10)
-        VStack(alignment: .leading, spacing: 0) {
-            restoreLink()
-            termsLink()
-            privacyLink()
+    private func largePage(fold: CGFloat) -> some View {
+        // Was der feste Knopf durchschneiden würde, beginnt erst darunter.
+        FoldStack(fold: fold) {
+            VStack(alignment: .leading, spacing: 0) {
+                closeButton
+                PageTitle(T("paywall.headline"), size: 26).padding(.top, 4)
+                // So groß wie der Hinweis zur Abbuchung: Beide Preise und der ganze Hinweis stehen über dem festen Knopf.
+                plans.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 4)
+                finePrint.padding(.top, 8).padding(.bottom, 8)
+            }
+            promises.dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, 12)
+            VStack(alignment: .leading, spacing: 10) {
+                ExamplePages().frame(height: 226)
+                Text(T("paywall.sample")).font(.subheadline).foregroundStyle(Palette.muted)
+            }
+            .padding(.top, 20)
+            VStack(alignment: .leading, spacing: 0) {
+                restoreLink()
+                termsLink()
+                privacyLink()
+            }
+            .padding(.top, 12)
         }
-        .padding(.top, 12)
     }
 
     private var closeButton: some View {
