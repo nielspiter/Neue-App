@@ -1,8 +1,40 @@
 import SwiftUI
 import PhotoCore
 
+/// Farben mit Bedeutung (Prüfrunde 26.12., D1): Rot heißt Treffer, Gelb heißt Spuren oder unsicher, Blaugrau heißt
+/// "kein Treffer". Nie Grün, nie eine Entwarnung in Farbe. Alles andere ist Schrift auf Weiß.
+enum Palette {
+    static let red = Color(hex: 0xC81E2C)
+    static let yellow = Color(hex: 0xF2B705)
+    static let blueGrey = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x9A / 255, green: 0xA8 / 255, blue: 0xBC / 255, alpha: 1)
+        : UIColor(red: 0x44 / 255, green: 0x54 / 255, blue: 0x6A / 255, alpha: 1) })
+    /// Gelb als Schrift auf Weiß wäre unlesbar: dafür ein dunkles Bernstein (über 4,5:1), dunkel das echte Gelb.
+    static let amberInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0xF2 / 255, green: 0xB7 / 255, blue: 0x05 / 255, alpha: 1)
+        : UIColor(red: 0x80 / 255, green: 0x5A / 255, blue: 0x00 / 255, alpha: 1) })
+    /// Rot als Schrift: dunkel etwas heller, damit es auf Schwarz lesbar bleibt.
+    static let redInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0xFF / 255, green: 0x6B / 255, blue: 0x75 / 255, alpha: 1)
+        : UIColor(red: 0xC8 / 255, green: 0x1E / 255, blue: 0x2C / 255, alpha: 1) })
+    /// Schrift fast schwarz (dunkel fast weiß).
+    static let ink = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0xF2 / 255, green: 0xF2 / 255, blue: 0xF5 / 255, alpha: 1)
+        : UIColor(red: 0x15 / 255, green: 0x15 / 255, blue: 0x1B / 255, alpha: 1) })
+    /// Nicht markierter Rest der Zutatenliste.
+    static let rest = Color(hex: 0x8A8F9A)
+    /// Sehr helles kühles Grau für Flächen (Sucher, Lücken).
+    static let surface = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x1C / 255, green: 0x1D / 255, blue: 0x22 / 255, alpha: 1)
+        : UIColor(red: 0xF6 / 255, green: 0xF7 / 255, blue: 0xF9 / 255, alpha: 1) })
+    static let line = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x2C / 255, green: 0x2D / 255, blue: 0x33 / 255, alpha: 1)
+        : UIColor(red: 0xEC / 255, green: 0xED / 255, blue: 0xF0 / 255, alpha: 1) })
+}
+
 /// Farbe, Symbol und Worte je Urteil. Bewusst ohne grünes Häkchen: "nichts gefunden" ist kein "sicher".
 struct VerdictStyle {
+    /// Farbe der Überschrift (Schrift auf Weiß).
     let color: Color
     let symbol: String
     let title: String
@@ -11,77 +43,90 @@ struct VerdictStyle {
     init(_ verdict: Verdict, theme: Theme) {
         switch verdict.level {
         case .contains:
-            color = Color(red: 0.80, green: 0.16, blue: 0.20)
+            color = Palette.redInk
             symbol = "xmark.octagon.fill"
             title = T("verdict.contains")
             subtitle = T("verdict.contains.sub")
         case .traces:
-            color = Color(red: 0.88, green: 0.42, blue: 0.08)
+            color = verdict.tracesMatter ? Palette.redInk : Palette.amberInk
             symbol = "exclamationmark.triangle.fill"
-            title = T("verdict.traces")
+            title = verdict.tracesMatter ? T("verdict.traces.avoid") : T("verdict.traces")
             subtitle = verdict.tracesMatter ? T("verdict.traces.severe") : T("verdict.traces.sub")
         case .unclear:
-            color = Color(red: 0.72, green: 0.52, blue: 0.0)
+            color = Palette.amberInk
             symbol = "questionmark.diamond.fill"
-            title = verdict.hits.isEmpty ? T("verdict.unclear.empty") : T("verdict.unclear")
+            if verdict.hits.isEmpty && verdict.profileEmpty {
+                title = T("verdict.noProfile")
+            } else {
+                title = verdict.hits.isEmpty ? T("verdict.unclear.empty") : T("verdict.unclear")
+            }
             switch verdict.kind {
             case .dish, .menu: subtitle = T("verdict.unclear.ask")
-            default: subtitle = verdict.readable == .full ? T("verdict.unclear.sub") : T("verdict.unclear.unreadable")
+            default:
+                if verdict.hits.isEmpty && verdict.profileEmpty {
+                    subtitle = T("report.noProfile")
+                } else if verdict.hits.isEmpty && !verdict.untranslated.isEmpty {
+                    subtitle = T("verdict.unclear.untranslated")
+                } else {
+                    subtitle = verdict.readable == .full ? T("verdict.unclear.sub") : T("verdict.unclear.unreadable")
+                }
             }
         case .nothingFound:
-            color = theme.accent
+            color = Palette.blueGrey
             symbol = "magnifyingglass.circle.fill"
             title = T("verdict.none")
             subtitle = T("verdict.none.sub")
         }
     }
+
+    /// Kurze Zeile unter der Überschrift: "Kiwi, Schalenfrüchte · Spuren: Erdnüsse, Sesam". Ohne Treffer der Untertitel.
+    static func summary(_ verdict: Verdict) -> String {
+        var parts: [String] = []
+        let contains = verdict.contains.map(\.title)
+        if !contains.isEmpty { parts.append(contains.joined(separator: ", ")) }
+        let traces = verdict.traces.map(\.title)
+        if !traces.isEmpty { parts.append(T("summary.traces", traces.joined(separator: ", "))) }
+        let possible = verdict.possible.map(\.title)
+        if !possible.isEmpty { parts.append(T("summary.possible", possible.joined(separator: ", "))) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// Überschrift mit Person: "Nicht für dich" / "Nicht für Mia". Andere Urteile wie in Listen.
+    static func headline(_ verdict: Verdict, personName: String?, theme: Theme) -> String {
+        if verdict.avoid { return T("verdict.notfor", personName ?? T("person.you")) }
+        return VerdictStyle(verdict, theme: theme).title
+    }
 }
 
-/// Großes farbiges Band oben im Ergebnis.
-struct VerdictBanner: View {
+/// Kopf des Ergebnisses: "Nicht für dich" groß, darunter in einer Zeile, was getroffen wurde. Keine Kästen,
+/// keine Pillen; die Treffer selbst stehen markiert in der Zutatenliste darunter.
+struct VerdictHeader: View {
     @Environment(\.theme) private var theme
     let verdict: Verdict
+    let personName: String?
     let productName: String
     let brand: String
 
     var body: some View {
         let style = VerdictStyle(verdict, theme: theme)
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top, spacing: 14) {
-                Image(systemName: style.symbol)
-                    .font(.system(size: 44, weight: .semibold))
-                    .symbolRenderingMode(.hierarchical)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(style.title).font(theme.heading(.title2))
-                    Text(style.subtitle).font(theme.font(.subheadline)).opacity(0.9)
-                }
-            }
-            if !verdict.hits.isEmpty {
-                FlowLayout(spacing: 6) {
-                    ForEach(verdict.hits) { hit in
-                        HStack(spacing: 5) {
-                            if let allergen = hit.allergen { Text(allergen.letter).font(.caption2.weight(.heavy)) }
-                            Text(hit.title).font(theme.font(.footnote, weight: .semibold))
-                            Text("· " + hit.status.title).font(theme.font(.caption)).opacity(0.85)
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(Color.white.opacity(0.22)))
-                    }
-                }
-            }
+        let summary = VerdictStyle.summary(verdict)
+        VStack(alignment: .leading, spacing: 8) {
             if !productName.isEmpty {
-                Divider().overlay(Color.white.opacity(0.4))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(productName).font(theme.font(.headline, weight: .semibold))
-                    if !brand.isEmpty { Text(brand).font(theme.font(.subheadline)).opacity(0.85) }
-                }
+                Text([brand, productName].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(theme.font(.subheadline, weight: .medium))
+                    .foregroundStyle(Color.readableSecondary)
+                    .lineLimit(2)
             }
+            Text(VerdictStyle.headline(verdict, personName: personName, theme: theme))
+                .font(.largeTitle.bold())
+                .foregroundStyle(style.color)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(summary.isEmpty ? style.subtitle : summary)
+                .font(theme.font(.body, weight: summary.isEmpty ? .regular : .semibold))
+                .foregroundStyle(summary.isEmpty ? Color.readableSecondary : Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundStyle(.white)
-        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: theme.cornerRadius + 6, style: .continuous).fill(style.color.gradient))
         .accessibilityElement(children: .combine)
     }
 }
@@ -104,11 +149,26 @@ struct AllergenLetter: View {
 
 /// Farbe je Befund.
 extension FindingStatus {
+    /// Fläche (Balken im Etikett, Punkte): Rot für "enthält", Gelb für Spuren und "möglich".
     var color: Color {
         switch self {
-        case .contains: return Color(red: 0.80, green: 0.16, blue: 0.20)
-        case .traces: return Color(red: 0.88, green: 0.42, blue: 0.08)
-        case .possible: return Color(red: 0.72, green: 0.52, blue: 0.0)
+        case .contains: return Palette.red
+        case .traces: return Palette.yellow
+        case .possible: return Palette.yellow.opacity(0.45)
+        }
+    }
+    /// Schrift auf der Fläche.
+    var onColor: Color {
+        switch self {
+        case .contains: return .white
+        case .traces, .possible: return Color(hex: 0x15151B)
+        }
+    }
+    /// Schrift oder Symbol auf Weiß.
+    var ink: Color {
+        switch self {
+        case .contains: return Palette.redInk
+        case .traces, .possible: return Palette.amberInk
         }
     }
     var symbol: String {
@@ -120,7 +180,7 @@ extension FindingStatus {
     }
 }
 
-/// Kleiner Punkt in der Farbe des Urteils (Listen).
+/// Kleines Zeichen in der Farbe des Urteils (Listen).
 struct VerdictDot: View {
     @Environment(\.theme) private var theme
     let verdict: Verdict
@@ -150,12 +210,12 @@ struct PersonPicker: View {
                             Haptics.tick()
                             activeID = person.id
                         } label: {
-                            Label(person.name, systemImage: person.isMe ? "person.fill" : "person.2.fill")
+                            Text(person.name)
                                 .font(theme.font(.subheadline, weight: .semibold))
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
-                                .foregroundStyle(selected ? theme.onAccent : .primary)
-                                .background(Capsule().fill(selected ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(theme.accent.opacity(0.1))))
+                                .foregroundStyle(selected ? theme.onAccent : Palette.ink)
+                                .background(Capsule().fill(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Palette.surface)))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("person.for", person.name))
@@ -183,5 +243,91 @@ struct FavoriteButton: View {
             Image(systemName: on ? "star.fill" : "star")
         }
         .accessibilityLabel(on ? T("favorite.remove") : T("favorite.add"))
+    }
+}
+
+/// Vier Ecken eines Suchers (Start "Prüfen").
+struct ViewfinderCorners: Shape {
+    var length: CGFloat = 28
+    var radius: CGFloat = 14
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let l = min(length, rect.width / 3, rect.height / 3)
+        let r = min(radius, l)
+        // oben links
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY + l))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + r))
+        path.addQuadCurve(to: CGPoint(x: rect.minX + r, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX + l, y: rect.minY))
+        // oben rechts
+        path.move(to: CGPoint(x: rect.maxX - l, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - r, y: rect.minY))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + r), control: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + l))
+        // unten rechts
+        path.move(to: CGPoint(x: rect.maxX, y: rect.maxY - l))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX - r, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.maxX - l, y: rect.maxY))
+        // unten links
+        path.move(to: CGPoint(x: rect.minX + l, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX + r, y: rect.maxY))
+        path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.maxY - r), control: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - l))
+        return path
+    }
+}
+
+/// Schraffur für nicht gelesene Stellen der Zutatenliste.
+struct Hatching: View {
+    var body: some View {
+        Canvas { context, size in
+            var path = Path()
+            var x: CGFloat = -size.height
+            while x < size.width {
+                path.move(to: CGPoint(x: x, y: size.height))
+                path.addLine(to: CGPoint(x: x + size.height, y: 0))
+                x += 6
+            }
+            context.stroke(path, with: .color(Palette.rest.opacity(0.7)), lineWidth: 1)
+        }
+    }
+}
+
+/// Fließtext aus Wörtern: wie `FlowLayout`, aber mit eigenem Zeilenabstand und ohne Abstand zwischen Wörtern
+/// (jedes Wort trägt sein Leerzeichen selbst, so schließen markierte Wörter derselben Zutat zu einem Balken).
+struct WordFlow: Layout {
+    var lineSpacing: CGFloat = 4
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 360
+        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(ProposedViewSize(width: width, height: nil))
+            if x + size.width > width, x > 0 {
+                x = 0
+                y += rowHeight + lineSpacing
+                rowHeight = 0
+            }
+            x += size.width
+            rowHeight = max(rowHeight, size.height)
+        }
+        return CGSize(width: width, height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
+            if x + size.width > bounds.maxX, x > bounds.minX {
+                x = bounds.minX
+                y += rowHeight + lineSpacing
+                rowHeight = 0
+            }
+            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width
+            rowHeight = max(rowHeight, size.height)
+        }
     }
 }

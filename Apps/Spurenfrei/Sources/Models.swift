@@ -46,11 +46,14 @@ struct AllergenAnalysis: Codable, Equatable {
     var tip: String
     /// Angaben des Herstellers wie "glutenfrei" oder "laktosefrei" (nur Information, ändert kein Urteil).
     var claims: [String]?
+    /// Nach einer Berichtigung: geänderte Zeilen eines fremdsprachigen Etiketts, für die es keine Übersetzung gibt.
+    /// Solange es sie gibt, heißt das Urteil nie "nichts gefunden" (die App versteht diese Zeilen nicht sicher).
+    var untranslated: [String]?
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", kind, product, listReadable = "list_readable", labelLanguage = "label_language"
         case ingredients, findings, tracesOriginal = "traces_original", tracesStatement = "traces_statement"
-        case dishes, note, tip, claims
+        case dishes, note, tip, claims, untranslated
     }
 
     /// Brauchbar = Lebensmittel erkannt. Sonst kostet das Foto keine Gratis-Analyse.
@@ -81,22 +84,50 @@ struct AllergenAnalysis: Codable, Equatable {
     /// Gelesener Text, eine Zutat pro Zeile (zum Berichtigen).
     var ingredientText: String { ingredients.map(\.text).joined(separator: "\n") }
 
-    /// Nach einer Berichtigung: neue Zutaten aus dem Text, die Liste gilt dann als vollständig gelesen.
-    func corrected(text: String, traces: String) -> AllergenAnalysis {
+    /// Sprache, in die der Dienst übersetzt (die Sprache der App), als zweistelliger Code.
+    static var appLanguage: String {
+        String((Bundle.main.preferredLocalizations.first ?? "de").prefix(2)).lowercased()
+    }
+
+    /// Etikett in einer anderen Sprache als die App (dann braucht jede Zeile eine Übersetzung).
+    func isForeignLabel(appLanguage: String) -> Bool {
+        let code = labelLanguage.prefix(2).lowercased()
+        return !code.isEmpty && code != appLanguage.prefix(2).lowercased()
+    }
+
+    /// Nach einer Berichtigung: neue Zutaten aus dem Text, danach prüft das iPhone neu.
+    /// - Die Liste gilt nur dann als ganz gelesen, wenn der Nutzer das ausdrücklich bestätigt (`checkedWhole`).
+    ///   Sonst bleibt der Lesestand, wie er war: Eine teilweise gelesene Liste wird durch Tippen nicht vollständig.
+    /// - Die Vermutungen der KI bleiben erhalten; ohne Beleg im Text zählen sie bei Packungen ohnehin nur als "möglich".
+    /// - Geänderte Zeilen eines fremdsprachigen Etiketts haben keine Übersetzung mehr: Sie werden vermerkt, das Urteil
+    ///   bleibt dann "unklar" statt "nichts gefunden" (Beispiel: "latte scremato" würde sonst nicht als Milch erkannt).
+    func corrected(text: String, traces: String, checkedWhole: Bool, appLanguage: String = AllergenAnalysis.appLanguage) -> AllergenAnalysis {
         var copy = self
         let old = Dictionary(ingredients.map { ($0.text, $0.translation) }, uniquingKeysWith: { a, _ in a })
+        let foreign = isForeignLabel(appLanguage: appLanguage)
+        var lost: [String] = self.untranslated ?? []
         copy.ingredients = text.split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
-            .map { Ingredient(text: $0, translation: old[$0] ?? "") }
-        if traces.trimmingCharacters(in: .whitespaces) != tracesStatement {
+            .map { (line: String) -> Ingredient in
+                if let translation = old[line] { return Ingredient(text: line, translation: translation) }
+                if foreign && !lost.contains(line) { lost.append(line) }
+                return Ingredient(text: line, translation: "")
+            }
+        let lines = Set(copy.ingredients.map(\.text))
+        lost = lost.filter { lines.contains($0) }
+        copy.untranslated = lost.isEmpty ? nil : lost
+        let newTraces = traces.trimmingCharacters(in: .whitespacesAndNewlines)
+        if newTraces != tracesStatement {
             copy.tracesOriginal = ""
-            copy.tracesStatement = traces.trimmingCharacters(in: .whitespacesAndNewlines)
+            copy.tracesStatement = newTraces
         }
-        copy.listReadable = .full
+        if checkedWhole {
+            copy.listReadable = .full
+        } else if copy.listReadable == .none && !copy.ingredients.isEmpty {
+            copy.listReadable = .partial
+        }
         if copy.kind == .other { copy.kind = .label }
-        // Die KI-Vermutungen passen nicht mehr zum berichtigten Text: nur noch der Abgleich zählt.
-        copy.findings = []
         return copy
     }
 }
@@ -158,6 +189,10 @@ struct Verdict: Equatable {
     let tracesMatter: Bool
     let readable: Readability
     let kind: CheckKind
+    /// Berichtigte Zeilen eines fremdsprachigen Etiketts ohne Übersetzung (dann nie "nichts gefunden").
+    var untranslated: [String] = []
+    /// Noch keine Allergene gewählt: dann gibt es auch kein "keine deiner Allergene gefunden".
+    var profileEmpty = false
 
     var contains: [Hit] { hits.filter { $0.status == .contains } }
     var traces: [Hit] { hits.filter { $0.status == .traces } }
@@ -247,8 +282,14 @@ enum AllergenCheck {
         }
         // Gerichte und Speisekarten: Zutaten sind nie vollständig sichtbar, also nie "nichts gefunden".
         if level == .nothingFound && analysis.kind != .label { level = .unclear }
+        // Berichtigte fremdsprachige Zeilen ohne Übersetzung versteht der Abgleich nicht sicher.
+        let untranslated = analysis.untranslated ?? []
+        if level == .nothingFound && !untranslated.isEmpty { level = .unclear }
+        // Ohne gewählte Allergene gibt es nichts, wonach gesucht wurde: keine Entwarnung.
+        if level == .nothingFound && profile.isEmpty { level = .unclear }
         return Verdict(level: level, hits: hits, tracesMatter: profile.severity.tracesMatter,
-                       readable: analysis.listReadable, kind: analysis.kind)
+                       readable: analysis.listReadable, kind: analysis.kind,
+                       untranslated: untranslated, profileEmpty: profile.isEmpty)
     }
 
     /// Weitere Allergene im Produkt, die nicht im eigenen Profil stehen (z. B. wenn man für andere einkauft).
@@ -283,7 +324,13 @@ enum AllergenCheck {
         case .unclear:
             switch verdict.kind {
             case .dish, .menu: return verdict.hits.isEmpty ? T("next.ask.general") : T("next.ask", names)
-            default: return verdict.readable == .full ? T("next.check", names) : T("next.retake")
+            default:
+                if verdict.hits.isEmpty && verdict.profileEmpty { return T("next.profile") }
+                if verdict.hits.isEmpty && !verdict.untranslated.isEmpty {
+                    return T("next.untranslated", verdict.untranslated.prefix(2).joined(separator: ", "))
+                }
+                if verdict.readable != .full { return T("next.retake") }
+                return verdict.hits.isEmpty ? T("next.retake") : T("next.check", names)
             }
         case .nothingFound: return T("next.none")
         }

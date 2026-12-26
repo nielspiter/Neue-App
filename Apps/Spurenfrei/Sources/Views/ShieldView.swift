@@ -2,15 +2,16 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start "Prüfen": das eigene Schutzprofil, der Knopf zum Prüfen, was ansteht und die letzten Prüfungen.
+/// Start "Prüfen" (Prüfrunde 26.12., D1): ein großer Satz, für wen geprüft wird und ohne was ("Für mich ohne Erdnüsse,
+/// Sesam und Kiwi", die Person ist antippbar), darunter der Sucher "Zutatenliste fotografieren" und zwei Textverweise
+/// für Speisekarte und Gericht. Jede der drei Arten öffnet ihren eigenen Ablauf (die Art geht als Hinweis an die KI).
 struct ShieldView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
     @Query(sort: \Check.date, order: .reverse) private var checks: [Check]
-    @AppStorage(Keys.cardShown) private var cardShown = false
-    let onScan: () -> Void
-    let onShowCard: () -> Void
+    let onScan: (CheckKind) -> Void
     let onShowShelf: () -> Void
+    let onShowProfile: () -> Void
 
     @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
     @AppStorage(Household.extrasKey) private var extrasData = Data()
@@ -24,206 +25,233 @@ struct ShieldView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    PersonPicker(people: people, activeID: $activeID)
-                    shieldCard
-                    scanCard
-                    if !due.isEmpty { recheckCard }
-                    if let last = checks.first { lastCheck(last) }
-                    if !startSteps.allSatisfy({ $0.state == .done }) {
-                        SectionHeader(T("home.start"))
-                        RoadmapView(steps: startSteps)
+                VStack(alignment: .leading, spacing: 24) {
+                    sentence
+                    viewfinder
+                    modeLinks
+                    if !core.purchases.hasAccess {
+                        Text(T("home.free", core.gate.freeScansLeft))
+                            .font(theme.font(.footnote))
+                            .foregroundStyle(Color.readableSecondary)
                     }
-                    if profile.severity == .severe { emergencyCard }
+                    if !due.isEmpty || checks.first != nil { quietLines }
+                    if profile.severity == .severe { emergencyLine }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 110) // Platz für die schwebende Menüleiste
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle(T("home.title"))
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 
-    // MARK: Schutzprofil
+    // MARK: Satz
 
-    private var shieldCard: some View {
-        Card(padding: 20) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Label(person.isMe ? T("home.profile") : T("home.profile.for", person.name), systemImage: "checkmark.shield.fill")
-                        .font(theme.font(.headline, weight: .semibold))
-                        .foregroundStyle(theme.accent)
-                    Spacer()
-                    InfoPill(profile.severity.title, systemImage: profile.severity.symbol,
-                             tint: profile.severity == .severe ? FindingStatus.contains.color : .secondary)
-                }
-                if profile.isEmpty {
-                    Text(T("home.profile.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                } else {
-                    FlowLayout(spacing: 8) {
-                        ForEach(profile.allergens) { allergen in
-                            HStack(spacing: 6) {
-                                AllergenLetter(allergen: allergen, tint: theme.accent)
-                                Text(allergen.title).font(theme.font(.subheadline, weight: .semibold))
-                            }
-                            .padding(.trailing, 10)
-                            .padding(3)
-                            .background(Capsule().fill(theme.accent.opacity(0.1)))
-                        }
-                        ForEach(profile.custom, id: \.self) { entry in
-                            Label(entry, systemImage: "plus.circle.fill")
-                                .font(theme.font(.subheadline, weight: .semibold))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(Capsule().fill(theme.accentSecondary.opacity(0.18)))
+    /// "Für mich ohne …" als Satz. Mit mehreren Personen öffnet ein Tipp auf den Satz die Auswahl.
+    static func sentence(for person: Person) -> String {
+        let names = person.profile.allergens.map(\.title) + person.profile.custom
+        let who = person.isMe ? T("home.sentence.me") : person.name
+        if names.isEmpty { return T("home.sentence.empty", who) }
+        return T("home.sentence", who, names.formatted(.list(type: .and)))
+    }
+
+    @ViewBuilder
+    private var sentence: some View {
+        let text = Text(ShieldView.sentence(for: person))
+            .font(.largeTitle.bold())
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        if people.count > 1 {
+            Menu {
+                ForEach(people) { candidate in
+                    Button {
+                        Haptics.tick()
+                        activeID = candidate.id
+                    } label: {
+                        if candidate.id == person.id {
+                            Label(candidate.name, systemImage: "checkmark")
+                        } else {
+                            Text(candidate.name)
                         }
                     }
                 }
-                Text(T("home.profile.change")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            } label: {
+                VStack(alignment: .leading, spacing: 6) {
+                    text.multilineTextAlignment(.leading)
+                    Label(T("home.sentence.switch"), systemImage: "chevron.down")
+                        .font(theme.font(.footnote, weight: .semibold))
+                        .foregroundStyle(theme.accent)
+                }
             }
+            .accessibilityHint(T("home.sentence.switch"))
+        } else if profile.isEmpty {
+            Button(action: onShowProfile) {
+                VStack(alignment: .leading, spacing: 6) {
+                    text.multilineTextAlignment(.leading)
+                    Text(T("home.sentence.choose"))
+                        .font(theme.font(.footnote, weight: .semibold))
+                        .foregroundStyle(theme.accent)
+                }
+            }
+            .buttonStyle(.plain)
+        } else {
+            text
         }
     }
 
-    // MARK: Prüfen
+    // MARK: Sucher
 
-    private var scanCard: some View {
-        Card(padding: 20) {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("home.scan.title")).font(theme.heading(.title2))
-                    Text(T("home.scan.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                }
-                // Die drei Arten öffnen die Kamera; der große Knopf zum Prüfen ist der schwebende Knopf unten,
-                // damit es keinen doppelten Hauptknopf gibt.
-                HStack(spacing: 10) {
-                    mode("list.bullet.rectangle.portrait.fill", T("home.mode.label"))
-                    mode("fork.knife", T("home.mode.dish"))
-                    mode("menucard.fill", T("home.mode.menu"))
-                }
-                if !core.purchases.hasAccess {
-                    InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
+    private var viewfinder: some View {
+        Button {
+            Haptics.tap()
+            onScan(.label)
+        } label: {
+            ZStack {
+                RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.surface)
+                ViewfinderCorners(length: 30, radius: 16)
+                    .stroke(Palette.ink, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .padding(14)
+                VStack(spacing: 12) {
+                    Image(systemName: "text.viewfinder")
+                        .font(.system(size: 34, weight: .regular))
+                        .foregroundStyle(theme.accent)
+                    Text(T("home.scan.label"))
+                        .font(theme.font(.title3, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
+                    Text(T("home.scan.sub"))
+                        .font(theme.font(.footnote))
+                        .foregroundStyle(Color.readableSecondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 28)
                 }
             }
-        }
-    }
-
-    private func mode(_ symbol: String, _ title: String) -> some View {
-        Button(action: onScan) {
-        VStack(spacing: 6) {
-            Image(systemName: symbol).font(.title3).foregroundStyle(theme.accent)
-            Text(title).font(theme.font(.caption, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(theme.accent.opacity(0.07)))
-        .contentShape(Rectangle())
+            .frame(height: 220)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
 
-    // MARK: Erneut prüfen
+    private var modeLinks: some View {
+        HStack(spacing: 22) {
+            Button(T("home.mode.menu")) { onScan(.menu) }
+            Button(T("home.mode.dish")) { onScan(.dish) }
+            Spacer(minLength: 0)
+        }
+        .font(theme.font(.body, weight: .semibold))
+        .tint(theme.accent)
+    }
 
-    private var recheckCard: some View {
-        Button(action: onShowShelf) {
-            Card {
-                HStack(spacing: 14) {
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                        .font(.title2)
-                        .foregroundStyle(FindingStatus.traces.color)
-                        .frame(width: 40)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(due.count == 1 ? T("home.recheck.title.one") : T("home.recheck.title", due.count)).font(theme.font(.headline, weight: .semibold))
-                        Text(T("home.recheck.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
+    // MARK: Ruhige Zeilen
+
+    private var quietLines: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !due.isEmpty {
+                Button(action: onShowShelf) {
+                    lineRow(symbol: "arrow.triangle.2.circlepath",
+                            title: due.count == 1 ? T("home.recheck.title.one") : T("home.recheck.title", due.count),
+                            detail: T("home.recheck.sub"))
                 }
+                .buttonStyle(.plain)
+                Divider()
+            }
+            if let last = checks.first {
+                NavigationLink { CheckDetailView(check: last) } label: { CheckRow(check: last, profile: profile) }
+                    .buttonStyle(.plain)
+                Divider()
+                Button(T("home.last.all"), action: onShowShelf)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .tint(theme.accent)
+                    .padding(.top, 12)
             }
         }
-        .buttonStyle(.plain)
     }
 
-    // MARK: Zuletzt
-
-    private func lastCheck(_ check: Check) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("home.last"))
-            NavigationLink { CheckDetailView(check: check) } label: { CheckRow(check: check, profile: profile) }
-                .buttonStyle(.plain)
-            Button(T("home.last.all"), action: onShowShelf)
-                .font(theme.font(.subheadline, weight: .semibold))
+    private func lineRow(symbol: String, title: String, detail: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol)
+                .font(.title3)
+                .foregroundStyle(Palette.amberInk)
+                .frame(width: 32)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(theme.font(.body, weight: .semibold)).foregroundStyle(Palette.ink)
+                Text(detail).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
+            }
+            Spacer()
+            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Color.readableSecondary)
         }
-    }
-
-    // MARK: Erste Schritte (Fahrplan)
-
-    private var startSteps: [RoadmapStep] {
-        let hasCheck = !checks.isEmpty
-        let rechecked = ShelfInsights.recheckedProducts(checks) > 0
-        let raw: [(String, String, String, Bool, String?, (() -> Void)?)] = [
-            ("profile", T("step.profile"), T("step.profile.d"), !profile.isEmpty, nil, nil),
-            ("check", T("step.check"), T("step.check.d"), hasCheck, T("scan.button"), onScan),
-            ("card", T("step.card"), T("step.card.d"), cardShown, T("step.card.action"), onShowCard),
-            ("recheck", T("step.recheck"), T("step.recheck.d"), rechecked, T("step.recheck.action"), onShowShelf)
-        ]
-        let firstOpen = raw.firstIndex { !$0.3 }
-        return raw.enumerated().map { index, step in
-            let state: RoadmapStep.Status = step.3 ? .done : (index == firstOpen ? .current : .upcoming)
-            return RoadmapStep(id: step.0, title: step.1, detail: step.2, state: state,
-                               actionTitle: state == .current ? step.4 : nil, action: state == .current ? step.5 : nil)
-        }
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
     }
 
     // MARK: Notfall
 
-    private var emergencyCard: some View {
+    private var emergencyLine: some View {
         Label {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(T("home.emergency.title")).font(theme.font(.subheadline, weight: .semibold))
-                Text(T("home.emergency.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("home.emergency.body")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
             }
         } icon: {
-            Image(systemName: "cross.case.fill").foregroundStyle(FindingStatus.contains.color)
+            Image(systemName: "cross.case").foregroundStyle(Palette.ink)
         }
-        .padding(.top, 4)
     }
 }
 
-/// Zeile für eine Prüfung.
+/// Zeile für eine Prüfung (Prüfrunde 26.12., D4): Packungsfoto 56 pt, Name, Treffer als rotes Wort, bei alten
+/// Prüfungen der Hinweis "Erneut prüfen" in derselben Zeile.
 struct CheckRow: View {
     @Environment(\.theme) private var theme
     let check: Check
     let profile: AllergyProfile
 
     var body: some View {
-        Card(padding: 12) {
-            HStack(spacing: 14) {
-                Group {
-                    if let data = check.photo, let image = UIImage(data: data) {
-                        Image(uiImage: image).resizable().scaledToFill()
-                    } else {
-                        ZStack { theme.accent.opacity(0.12); Image(systemName: symbol).foregroundStyle(theme.accent) }
-                    }
+        HStack(spacing: 14) {
+            Group {
+                if let data = check.photo, let image = UIImage(data: data) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    ZStack { Palette.surface; Image(systemName: symbol).foregroundStyle(Color.readableSecondary) }
                 }
-                .frame(width: 48, height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(check.displayName).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
-                    if let verdict {
-                        Text(summary(verdict)).font(theme.font(.subheadline)).foregroundStyle(.secondary).lineLimit(2)
-                    }
-                    Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.tertiary)
-                }
-                Spacer()
-                if let verdict { VerdictDot(verdict: verdict) }
             }
+            .frame(width: 56, height: 56)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(check.displayName)
+                    .font(theme.font(.body, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+                if let verdict {
+                    let line = CheckRow.line(verdict, theme: theme)
+                    Text(line.text)
+                        .font(theme.font(.subheadline, weight: line.marked ? .semibold : .regular))
+                        .foregroundStyle(line.color)
+                        .lineLimit(1)
+                }
+                if isDue {
+                    Text(T("shelf.row.recheck"))
+                        .font(theme.font(.caption, weight: .semibold))
+                        .foregroundStyle(Palette.amberInk)
+                }
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Color.readableSecondary)
         }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
     private var verdict: Verdict? {
         check.analysis.map { AllergenCheck.verdict(for: $0, profile: profile) }
+    }
+
+    private var isDue: Bool {
+        check.kind == .label && !check.productName.isEmpty && ShelfInsights.daysSince(check.date) >= ShelfInsights.recheckDays
     }
 
     private var symbol: String {
@@ -234,8 +262,20 @@ struct CheckRow: View {
         }
     }
 
-    private func summary(_ verdict: Verdict) -> String {
-        if verdict.hits.isEmpty { return VerdictStyle(verdict, theme: theme).title }
-        return verdict.hits.prefix(3).map(\.title).joined(separator: ", ")
+    /// Was in der Zeile unter dem Namen steht: Treffer rot, nur Spuren bernstein, sonst das Urteil in seiner Farbe.
+    static func line(_ verdict: Verdict, theme: Theme) -> (text: String, color: Color, marked: Bool) {
+        if !verdict.contains.isEmpty {
+            return (verdict.contains.prefix(3).map(\.title).joined(separator: ", "), Palette.redInk, true)
+        }
+        if !verdict.traces.isEmpty {
+            let names = verdict.traces.prefix(3).map(\.title).joined(separator: ", ")
+            return (T("summary.traces", names), verdict.tracesMatter ? Palette.redInk : Palette.amberInk, true)
+        }
+        let style = VerdictStyle(verdict, theme: theme)
+        if verdict.level == .nothingFound { return (T("verdict.none.short"), Palette.blueGrey, false) }
+        if !verdict.possible.isEmpty {
+            return (T("summary.possible", verdict.possible.prefix(3).map(\.title).joined(separator: ", ")), Palette.amberInk, true)
+        }
+        return (style.title, style.color, false)
     }
 }

@@ -58,6 +58,58 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertFalse(Detector.findCustom("Kiwi", in: "Erdbeere"))
     }
 
+    /// Prüfrunde 26.12., P2: Fehlalarme an Alltagszutaten, jeweils mit Gegenprobe (echte Allergene bleiben Treffer).
+    func testEverydayFalseAlarms() {
+        // Gluten: Grieß aus Mais, Reis, Hirse ist glutenfrei; Emmentaler ist Käse; Maltit ist ein Zuckeraustauschstoff.
+        XCTAssertNil(Detector.find(.gluten, in: "Maisgrieß"))
+        XCTAssertNil(Detector.find(.gluten, in: "Reisgrieß"))
+        XCTAssertNil(Detector.find(.gluten, in: "Hirsegrieß"))
+        XCTAssertNil(Detector.find(.gluten, in: "Maisgriess"))
+        XCTAssertNil(Detector.find(.gluten, in: "Emmentaler (Milch)"))
+        XCTAssertNil(Detector.find(.gluten, in: "Süßungsmittel: Maltit"))
+        XCTAssertNil(Detector.find(.gluten, in: "sweetener: maltitol"))
+        XCTAssertEqual(Detector.find(.gluten, in: "Hartweizengriess")?.sure, true)
+        XCTAssertEqual(Detector.find(.gluten, in: "Maisgrieß, Weizengrieß")?.sure, true)
+        XCTAssertEqual(Detector.find(.gluten, in: "Emmer-Vollkornmehl")?.sure, true)
+        XCTAssertEqual(Detector.find(.gluten, in: "Gerstenmalzextrakt")?.sure, true)
+        // Weichtiere: Austernpilze und Zimtschnecken sind keine Weichtiere; Austernsoße und Weinbergschnecken schon.
+        XCTAssertNil(Detector.find(.molluscs, in: "Austernpilze (12 %)"))
+        XCTAssertNil(Detector.find(.molluscs, in: "oyster mushrooms"))
+        XCTAssertNil(Detector.find(.molluscs, in: "Zimtschnecke"))
+        XCTAssertEqual(Detector.find(.molluscs, in: "Austernsoße")?.sure, true)
+        XCTAssertEqual(Detector.find(.molluscs, in: "oyster sauce")?.sure, true)
+        XCTAssertEqual(Detector.find(.molluscs, in: "Weinbergschnecken")?.sure, true)
+        // Milch: pflanzliche Zutaten und Leberkäse; Gegenproben Butter, Buttermilch, Bergkäse, Magermilchpulver.
+        XCTAssertNil(Detector.find(.milk, in: "Kokosnussmilch"))
+        XCTAssertNil(Detector.find(.milk, in: "Butterbohnen"))
+        XCTAssertNil(Detector.find(.milk, in: "butter beans"))
+        XCTAssertNil(Detector.find(.milk, in: "Leberkäse"))
+        XCTAssertNil(Detector.find(.milk, in: "Kokossahne"))
+        XCTAssertNil(Detector.find(.milk, in: "Sojajoghurt"))
+        XCTAssertEqual(Detector.find(.milk, in: "Butterbohnen, Butter")?.sure, true)
+        XCTAssertEqual(Detector.find(.milk, in: "Buttermilch")?.sure, true)
+        XCTAssertEqual(Detector.find(.milk, in: "Bergkäse")?.sure, true)
+        XCTAssertEqual(Detector.find(.milk, in: "Magermilchpulver")?.sure, true)
+        XCTAssertEqual(Detector.find(.milk, in: "Kokosmilch, Vollmilch")?.sure, true)
+        XCTAssertEqual(Detector.find(.milk, in: "Milcheiweiss")?.sure, true)
+        // Schalenfrüchte: Kokosnuss und Erdmandeln (Tigernüsse) sind keine; Mandeln schon.
+        XCTAssertNil(Detector.find(.nuts, in: "Kokosnussmilch"))
+        XCTAssertNil(Detector.find(.nuts, in: "Erdmandelflocken"))
+        XCTAssertNil(Detector.find(.nuts, in: "tiger nuts"))
+        XCTAssertEqual(Detector.find(.nuts, in: "Erdmandeln, Mandeln")?.sure, true)
+        XCTAssertEqual(Detector.find(.nuts, in: "Nussschnecke")?.sure, true)
+        // Eier: Schweizer Schreibung "Eiweiss" ist wie "Eiweiß" nur "möglich"; Milch- und Sojaeiweiss sind keine Eier.
+        XCTAssertEqual(Detector.find(.eggs, in: "Eiweiss")?.sure, false)
+        XCTAssertEqual(Detector.find(.eggs, in: "Eiweiß")?.sure, false)
+        XCTAssertNil(Detector.find(.eggs, in: "Milcheiweiss"))
+        XCTAssertNil(Detector.find(.eggs, in: "Sojaeiweiss"))
+        XCTAssertEqual(Detector.find(.eggs, in: "Hühnereiweiss")?.sure, true)
+        XCTAssertEqual(Detector.find(.eggs, in: "Volleipulver")?.sure, true)
+        // Fisch: Lachsschinken ist Schweinefleisch; Räucherlachs ist Fisch.
+        XCTAssertNil(Detector.find(.fish, in: "Lachsschinken"))
+        XCTAssertEqual(Detector.find(.fish, in: "Räucherlachs")?.sure, true)
+    }
+
     func testAIGuessIsOnlyPossibleOnLabels() throws {
         var analysis = try demo()
         analysis.findings.append(Finding(allergen: .celery, status: .contains, evidence: "Gewürze"))
@@ -73,18 +125,62 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(verdict.level, .unclear)
     }
 
+    /// Prüfrunde 26.12., P1: Berichtigen prüft neu, macht aus "teilweise gelesen" aber nur dann "ganz gelesen",
+    /// wenn der Nutzer es bestätigt. Die Vermutungen der KI bleiben als "möglich" erhalten.
     func testCorrectionChecksAgainOffline() throws {
         var analysis = try demo()
         analysis.listReadable = .partial
-        let corrected = analysis.corrected(text: "Zucker\n  Erdnüsse  \n\nKakao", traces: "")
+        let corrected = analysis.corrected(text: "Zucker\n  Erdnüsse  \n\nKakao", traces: "", checkedWhole: false, appLanguage: "de")
         XCTAssertEqual(corrected.ingredients.map(\.text), ["Zucker", "Erdnüsse", "Kakao"])
-        XCTAssertEqual(corrected.listReadable, .full)
-        XCTAssertTrue(corrected.findings.isEmpty)
+        // Ohne Bestätigung bleibt die Liste teilweise gelesen: keine Entwarnung.
+        XCTAssertEqual(corrected.listReadable, .partial)
+        XCTAssertEqual(AllergenCheck.verdict(for: corrected, profile: AllergyProfile(allergens: [.fish])).level, .unclear)
         XCTAssertEqual(AllergenCheck.detect(.peanuts, in: corrected)?.status, .contains)
-        XCTAssertNil(AllergenCheck.detect(.nuts, in: corrected))
-        XCTAssertNil(AllergenCheck.detect(.sesame, in: corrected))
-        let fish = AllergenCheck.verdict(for: corrected, profile: AllergyProfile(allergens: [.fish]))
-        XCTAssertEqual(fish.level, .nothingFound)
+        // Haselnüsse sind aus dem Text verschwunden, die KI hatte sie gesehen: bleibt "möglich", nicht "nicht gefunden".
+        XCTAssertEqual(AllergenCheck.detect(.nuts, in: corrected)?.status, .possible)
+        XCTAssertEqual(AllergenCheck.detect(.nuts, in: corrected)?.fromText, false)
+        XCTAssertEqual(corrected.findings, analysis.findings)
+        // Mit Bestätigung "ganze Liste geprüft" gilt sie als ganz gelesen; nur dann ist "nichts gefunden" möglich.
+        let confirmed = analysis.corrected(text: "Zucker\nErdnüsse\nKakao", traces: "", checkedWhole: true, appLanguage: "de")
+        XCTAssertEqual(confirmed.listReadable, .full)
+        XCTAssertEqual(AllergenCheck.verdict(for: confirmed, profile: AllergyProfile(allergens: [.fish])).level, .nothingFound)
+        XCTAssertEqual(AllergenCheck.verdict(for: confirmed, profile: AllergyProfile(allergens: [.nuts])).level, .unclear)
+    }
+
+    /// P1 Abnahme: italienisches, nur teilweise gelesenes Etikett; eine Zeile wird auf "latte scremato in polvere"
+    /// berichtigt. Mit Milch-Profil darf das Urteil nie "nichts gefunden" sein, auch nicht mit Bestätigung.
+    func testItalianCorrectionNeverClearsMilk() {
+        let analysis = AllergenAnalysis(
+            isFood: true, kind: .label, product: ProductInfo(name: "Biscotti", brand: ""), listReadable: .partial,
+            labelLanguage: "it",
+            ingredients: [Ingredient(text: "Farina di riso", translation: "Reismehl"),
+                          Ingredient(text: "Zucchero", translation: "Zucker"),
+                          Ingredient(text: "latte scr…", translation: "")],
+            findings: [], tracesOriginal: "", tracesStatement: "", dishes: [], note: "", tip: "")
+        let milk = AllergyProfile(allergens: [.milk])
+        let text = "Farina di riso\nZucchero\nlatte scremato in polvere"
+        let partial = analysis.corrected(text: text, traces: "", checkedWhole: false, appLanguage: "de")
+        XCTAssertNotEqual(AllergenCheck.verdict(for: partial, profile: milk).level, .nothingFound)
+        let whole = analysis.corrected(text: text, traces: "", checkedWhole: true, appLanguage: "de")
+        XCTAssertEqual(whole.untranslated, ["latte scremato in polvere"])
+        let verdict = AllergenCheck.verdict(for: whole, profile: milk)
+        XCTAssertEqual(verdict.level, .unclear)
+        XCTAssertEqual(verdict.untranslated, ["latte scremato in polvere"])
+        XCTAssertTrue(AllergenCheck.nextStep(verdict, personName: nil).contains("latte scremato"))
+        // Unveränderte Zeilen behalten ihre Übersetzung.
+        XCTAssertEqual(whole.ingredients[0].translation, "Reismehl")
+        // Ein deutsches Etikett hat keine fehlenden Übersetzungen.
+        var german = analysis
+        german.labelLanguage = "de"
+        XCTAssertNil(german.corrected(text: "Reismehl\nZucker", traces: "", checkedWhole: true, appLanguage: "de").untranslated)
+    }
+
+    /// P1: Ohne gewählte Allergene gibt es nie "keine deiner Allergene gefunden".
+    func testEmptyProfileNeverNothingFound() throws {
+        let verdict = AllergenCheck.verdict(for: try demo(), profile: AllergyProfile(allergens: []))
+        XCTAssertEqual(verdict.level, .unclear)
+        XCTAssertTrue(verdict.profileEmpty)
+        XCTAssertEqual(AllergenCheck.nextStep(verdict, personName: nil), T("next.profile"))
     }
 
     func testVerdictContainsWithCustom() throws {
@@ -164,11 +260,12 @@ final class SpurenfreiTests: XCTestCase {
         let old = try demo()
         var new = old
         XCTAssertTrue(ShelfInsights.changes(from: old, to: new, custom: ["Kiwi"]).isEmpty)
-        new = old.corrected(text: "Haferflocken\nHaselnüsse\nSojalecithin\nZucker", traces: old.tracesStatement)
+        new = old.corrected(text: "Haferflocken\nHaselnüsse\nSojalecithin\nZucker", traces: old.tracesStatement, checkedWhole: true)
         let changes = ShelfInsights.changes(from: old, to: new, custom: ["Kiwi"])
         XCTAssertTrue(changes[0].isWorse)
         XCTAssertEqual(changes[0].key, "soy")
-        XCTAssertTrue(changes.contains { $0.key == "milk" && $0.after == nil })
+        // Milch steht nicht mehr im Text; die KI hatte sie gesehen, also nur noch "möglich" (nie still verschwunden).
+        XCTAssertTrue(changes.contains { $0.key == "milk" && $0.before == .contains && $0.after == .possible })
         XCTAssertTrue(changes.contains { $0.key.hasPrefix("custom:") && $0.before == .contains && $0.after == nil })
         XCTAssertFalse(changes.contains { $0.key == "nuts" })
     }
@@ -316,5 +413,155 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(plans.count, 1)
         XCTAssertEqual(ShelfInsights.daysSince(now, now: plans[0].date), 90, accuracy: 1)
         XCTAssertTrue(RecheckReminder.plans(for: [], now: now).isEmpty)
+    }
+
+    /// P6: Eine schon gemeldete Prüfung wird nicht erneut geplant; eine geplante behält ihren Zeitpunkt.
+    @MainActor
+    func testReminderAnnouncesOnlyOnce() throws {
+        let analysis = try demo()
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let now = Date.now
+        var copy = analysis
+        copy.product.name = "Sesam-Cracker"
+        let old = Check(analysis: copy, photo: nil)
+        container.mainContext.insert(old)
+        old.date = now.addingTimeInterval(-100 * 86_400)
+        let key = RecheckReminder.announceKey(for: old)
+        // Erstes Öffnen: Mitteilung morgen, wird gemerkt.
+        let first = RecheckReminder.plans(for: [old], now: now)
+        XCTAssertEqual(first.count, 1)
+        XCTAssertEqual(first[0].keys, [key])
+        let stored = RecheckReminder.updatedAnnounced([:], plans: first, checks: [old])
+        XCTAssertEqual(stored[key], first[0].date)
+        // Noch am selben Tag erneut geöffnet: derselbe Zeitpunkt, nicht verschoben.
+        let again = RecheckReminder.plans(for: [old], now: now.addingTimeInterval(3_600), announced: stored)
+        XCTAssertEqual(again.map(\.date), first.map(\.date))
+        // Nach der Mitteilung geöffnet: nichts mehr geplant (keine tägliche Wiederholung).
+        let later = first[0].date.addingTimeInterval(3_600)
+        XCTAssertTrue(RecheckReminder.plans(for: [old], now: later, announced: stored).isEmpty)
+        // Neue Prüfung desselben Produkts: neue Kennung, wird wieder in 90 Tagen gemeldet.
+        let fresh = Check(analysis: copy, photo: nil)
+        container.mainContext.insert(fresh)
+        fresh.date = later
+        let next = RecheckReminder.plans(for: [old, fresh], now: later, announced: stored)
+        XCTAssertEqual(next.count, 1)
+        XCTAssertEqual(next[0].keys, [RecheckReminder.announceKey(for: fresh)])
+        // Die alte Kennung fällt aus der Merkliste, sobald es eine neuere Prüfung gibt.
+        XCTAssertNil(RecheckReminder.updatedAnnounced(stored, plans: next, checks: [old, fresh])[key])
+    }
+
+    /// P6: Der Schalter zeigt nie "an", wenn iOS Mitteilungen verbietet.
+    func testReminderSwitchFollowsPermission() {
+        XCTAssertEqual(RecheckReminder.displayedState(enabled: true, permission: .allowed).on, true)
+        XCTAssertEqual(RecheckReminder.displayedState(enabled: true, permission: .denied).on, false)
+        XCTAssertEqual(RecheckReminder.displayedState(enabled: true, permission: .denied).denied, true)
+        XCTAssertEqual(RecheckReminder.displayedState(enabled: true, permission: .notAsked).on, false)
+        XCTAssertEqual(RecheckReminder.displayedState(enabled: false, permission: .allowed).on, false)
+    }
+
+    /// P3: "Fehler melden" hat einen ausgefüllten Text (Produkt, Urteil, gelesener Text) und ohne Adresse keinen Mail-Link.
+    func testMistakeReportText() throws {
+        let analysis = try demo()
+        let verdict = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.nuts]))
+        let body = MistakeReport.body(analysis: analysis, verdict: verdict, verdictTitle: "X",
+                                      productName: "Knusper-Müsli Beere", brand: "Hofgold")
+        XCTAssertTrue(body.contains("Knusper-Müsli Beere"))
+        XCTAssertTrue(body.contains("Hofgold"))
+        XCTAssertTrue(body.contains(Allergen.nuts.title))
+        XCTAssertTrue(body.contains("Süßmolkenpulver"))
+        XCTAssertTrue(body.contains("Kann Spuren von Erdnüssen und Sesam enthalten."))
+        XCTAssertTrue(body.contains(AllergenTable.stand))
+        XCTAssertNil(MistakeReport.mailURL(address: nil, subject: "s", body: body))
+        XCTAssertNil(MistakeReport.mailURL(address: "[Support-E-Mail eintragen]", subject: "s", body: body))
+        let url = try XCTUnwrap(MistakeReport.mailURL(address: "hilfe@example.org", subject: "Betreff", body: body))
+        XCTAssertEqual(url.scheme, "mailto")
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        XCTAssertEqual(items.first { $0.name == "body" }?.value, body)
+    }
+
+    /// P4/P5: Die gewählte Art geht mit, ein Freitextfeld gibt es nicht mehr.
+    func testScanModeIsSent() {
+        XCTAssertEqual(AppRecipe.scanContext(mode: .dish)["mode"], "dish")
+        XCTAssertEqual(AppRecipe.scanContext(mode: .menu)["mode"], "menu")
+        XCTAssertEqual(AppRecipe.scanContext(mode: .label)["mode"], "label")
+        XCTAssertEqual(AppRecipe.scanConfig(mode: .dish).context()["mode"], "dish")
+        XCTAssertEqual(AppRecipe.scanConfig(mode: .menu).context(), ["mode": "menu"])
+        XCTAssertNil(AppRecipe.scanConfig(mode: .label).descriptionPrompt)
+        XCTAssertTrue(AppRecipe.scanConfig(mode: .label).sendsFineDetail)
+        XCTAssertNotEqual(AppRecipe.scanConfig(mode: .dish).title, AppRecipe.scanConfig(mode: .label).title)
+    }
+
+    /// D4: "Meiden" folgt dem Urteil: Spuren nur bei schwerer Allergie.
+    func testShelfAvoidFilterFollowsVerdict() throws {
+        let analysis = try demo()
+        let mild = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.peanuts], severity: .allergy))
+        let severe = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.peanuts], severity: .severe))
+        let contains = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.nuts]))
+        let none = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.fish]))
+        XCTAssertFalse(ShelfFilter.avoid.includes(mild))
+        XCTAssertTrue(ShelfFilter.avoid.includes(severe))
+        XCTAssertTrue(ShelfFilter.avoid.includes(contains))
+        XCTAssertTrue(ShelfFilter.nothing.includes(none))
+        XCTAssertFalse(ShelfFilter.nothing.includes(mild))
+        XCTAssertEqual(ShelfFilter.allCases.count, 3)
+    }
+
+    /// D2: Das angestrichene Etikett markiert genau die Wörter der eigenen Treffer, Spuren gelb, Rest unmarkiert.
+    func testLabelMarking() throws {
+        let analysis = try demo()
+        let profile = AllergyProfile(allergens: [.nuts, .peanuts, .soy], custom: ["Kiwi"])
+        let marking = LabelMarking.make(analysis, profile: profile, translated: false)
+        func word(_ term: String) -> MarkedWord? { marking.ingredients.first { $0.term == term } }
+        XCTAssertEqual(word("Haselnüsse")?.status, FindingStatus.contains)
+        XCTAssertEqual(word("Kiwi")?.status, FindingStatus.contains)
+        XCTAssertNotNil(word("Erdbeere"))
+        XCTAssertNil(word("Erdbeere")?.status)
+        XCTAssertNotNil(word("Zucker"))
+        XCTAssertNil(word("Zucker")?.status)
+        XCTAssertEqual(word("Lecithine")?.status, FindingStatus.possible)
+        XCTAssertEqual(marking.ingredients.filter { $0.status == .contains }.count, 2)
+        XCTAssertEqual(marking.traces.first { $0.term == "Erdnüssen" }?.status, .traces)
+        XCTAssertNil(marking.traces.first { $0.term == "Sesam" }?.status)
+        // Fließtext: Komma nach jeder Zutat außer der letzten.
+        XCTAssertTrue(marking.ingredients.first { $0.term == "Zucker" }?.text.hasSuffix(", ") ?? false)
+        XCTAssertEqual(marking.ingredients.last?.text, "Speisesalz ")
+        // "milk" in "coconut milk" ist kein Treffer, auch nicht als einzelnes Wort.
+        var coconut = analysis
+        coconut.ingredients = [Ingredient(text: "coconut milk", translation: ""), Ingredient(text: "whole milk powder", translation: "")]
+        let milk = LabelMarking.make(coconut, profile: AllergyProfile(allergens: [.milk]), translated: false)
+        XCTAssertEqual(milk.ingredients.map(\.status), [nil, nil, .contains, nil, nil])
+        // Treffer nur über die Übersetzung: die ganze Zutat wird markiert.
+        var italian = analysis
+        italian.ingredients = [Ingredient(text: "Latte scremato", translation: "Magermilch")]
+        italian.tracesOriginal = ""
+        italian.tracesStatement = ""
+        let it = LabelMarking.make(italian, profile: AllergyProfile(allergens: [.milk]), translated: false)
+        XCTAssertEqual(it.ingredients.map(\.status), [.contains, .contains])
+        XCTAssertTrue(it.traces.isEmpty)
+    }
+
+    /// D1: Der Start-Satz nennt Person und Allergene.
+    func testStartSentence() {
+        let me = Person(id: Person.meID, name: "Ich", profile: AllergyProfile(allergens: [.peanuts, .sesame], custom: ["Kiwi"]))
+        let sentence = ShieldView.sentence(for: me)
+        XCTAssertTrue(sentence.contains(Allergen.peanuts.title))
+        XCTAssertTrue(sentence.contains("Kiwi"))
+        let mia = Person(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.milk]))
+        XCTAssertTrue(ShieldView.sentence(for: mia).contains("Mia"))
+        let empty = Person(id: "x", name: "Leo", profile: AllergyProfile(allergens: []))
+        XCTAssertEqual(ShieldView.sentence(for: empty), T("home.sentence.empty", "Leo"))
+    }
+
+    /// D5: Die Vollbild-Karte zeigt nur die Zielsprache, den Spuren-Satz nur bei schwerer Allergie.
+    func testCardContentOnlyTargetLanguage() {
+        let profile = AllergyProfile(allergens: [.peanuts, .milk], custom: ["Kiwi"], severity: .severe)
+        let spanish = CardContent(profile: profile, language: .spanish)
+        XCTAssertEqual(spanish.allergens, [CardLanguage.spanish.label(for: .peanuts), CardLanguage.spanish.label(for: .milk)])
+        XCTAssertEqual(spanish.severe, CardLanguage.spanish.severe)
+        XCTAssertEqual(spanish.customTitle, CardLanguage.spanish.custom)
+        XCTAssertFalse(spanish.allergens.contains(CardLanguage.english.label(for: .peanuts)))
+        let mild = CardContent(profile: AllergyProfile(allergens: [.peanuts], severity: .allergy), language: .french)
+        XCTAssertNil(mild.severe)
+        XCTAssertNil(mild.customTitle)
     }
 }

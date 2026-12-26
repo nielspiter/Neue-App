@@ -1,4 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# Jeder Name sagt, was das Bild zeigt (Prüfrunde 26.12., D3).
 1-begruessung -shotStage 0
 1-fragebogen-allergene -shotStage 0 -shotQuestion 1
 1-fragebogen-staerke -shotStage 0 -shotQuestion 2
@@ -7,8 +8,10 @@
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 3-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 3-ergebnis-zutaten -shotStage 2 -seedDemo YES -shotScan YES -shotIngredients YES
+3-ergebnis-stelle-im-foto -shotStage 2 -seedDemo YES -shotScan YES -shotSpot YES
 4-produkte -shotStage 2 -seedDemo YES -startTab shelf
 5-karte -shotStage 2 -seedDemo YES -startTab card
+5-karte-vollbild -shotStage 2 -seedDemo YES -startTab card -shotCardFull YES
 6-profil -shotStage 2 -seedDemo YES -startTab profile
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark

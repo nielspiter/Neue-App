@@ -5,31 +5,35 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "allergy"
 
-    /// Pflaume und Pfirsich: ruhig und schützend, bewusst kein "Ampel-Grün", damit nichts nach "sicher" aussieht.
+    /// Grundstil (Prüfrunde 26.12., D1): Weiß, Schrift fast schwarz, eine flache Aktionsfarbe Violett. Farbe heißt
+    /// sonst nur Urteil (Rot = Treffer, Gelb = Spuren, Blaugrau = kein Treffer; nie Grün). Kein Verlauf.
+    static let violet = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x9E / 255, green: 0x82 / 255, blue: 0xEC / 255, alpha: 1)
+        : UIColor(red: 0x5B / 255, green: 0x2B / 255, blue: 0xB5 / 255, alpha: 1) })
+
     static let theme = Theme(
-        // Im dunklen Modus heller, damit Beschriftungen in der Pflaumenfarbe lesbar bleiben.
-        accent: Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-            ? UIColor(red: 0xB0 / 255, green: 0x6C / 255, blue: 0xC8 / 255, alpha: 1)
-            : UIColor(red: 0x7A / 255, green: 0x2E / 255, blue: 0x8E / 255, alpha: 1) }),
-        accentSecondary: Color(hex: 0xFF8A65),
+        accent: violet,
+        accentSecondary: violet,
         onAccent: .white,
         fontDesign: .default,
-        cornerRadius: 18,
+        cornerRadius: 16,
         scanSymbol: "text.viewfinder",
-        surface: .filled,
+        surface: .outlined,
         buttonShape: .capsule,
-        buttonFill: .gradient,
-        backdrop: .grouped,
-        headingWeight: .semibold,
+        buttonFill: .solid,
+        backdrop: .plain,
+        headingWeight: .bold,
         layout: LayoutVariants(
-            shell: .floating,
+            // Flache Leiste mit Namen; die Kamera öffnet der Sucher auf „Prüfen“, kein Zusatzknopf.
+            shell: .classic,
             onboardingProgress: .counter,
             onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .planThenPaywall,
             paywall: .spotlight,
-            discovery: .checklist,
-            captureFrame: .none,
+            // Foto der Packung, darüber wandert eine feine Linie Zeile für Zeile.
+            discovery: .beam,
+            captureFrame: .corners,
             roadmap: .timeline
         )
     )
@@ -66,17 +70,46 @@ enum AppRecipe {
         symbol: "checkmark.shield.fill"
     )
 
+    /// Angaben, die mit dem Foto an den Dienst gehen: nur die gewählte Art (Zutatenliste, Gericht, Speisekarte).
     /// Das Allergenprofil wird nicht mitgeschickt: Die KI liest nur den Text, der Abgleich läuft auf dem iPhone.
-    static func scanConfig() -> ScanFlowConfig {
-        ScanFlowConfig(
-            title: T("scan.title"),
-            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
-            analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
-            descriptionPrompt: T("scan.describe"),
-            extraShots: [
-                ExtraShot(title: T("scan.extra.back"), hint: T("scan.extra.back.hint")),
-                ExtraShot(title: T("scan.extra.more"), hint: T("scan.extra.more.hint"))
-            ]
+    static func scanContext(mode: CheckKind) -> [String: String] {
+        switch mode {
+        case .dish: return ["mode": "dish"]
+        case .menu: return ["mode": "menu"]
+        default: return ["mode": "label"]
+        }
+    }
+
+    /// Ablauf je Art: eigener Titel, eigene Tipps und die Art als Hinweis an die KI. Kein Freitextfeld (es würde
+    /// gesendet, aber nicht genutzt). Kleingedrucktes wird schärfer hochgeladen.
+    static func scanConfig(mode: CheckKind = .label) -> ScanFlowConfig {
+        let tips: [String]
+        let title: String
+        let steps: [String]
+        switch mode {
+        case .dish:
+            title = T("scan.title.dish")
+            tips = [T("scan.tip.dish.1"), T("scan.tip.dish.2")]
+            steps = [T("scan.step.dish.1"), T("scan.step.dish.2"), T("scan.step.4")]
+        case .menu:
+            title = T("scan.title.menu")
+            tips = [T("scan.tip.menu.1"), T("scan.tip.menu.2")]
+            steps = [T("scan.step.menu.1"), T("scan.step.2"), T("scan.step.4")]
+        default:
+            title = T("scan.title")
+            tips = [T("scan.tip.1"), T("scan.tip.2")]
+            steps = [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")]
+        }
+        let extras: [ExtraShot] = mode == .menu
+            ? [ExtraShot(title: T("scan.extra.more"), hint: T("scan.extra.more.hint"))]
+            : [ExtraShot(title: T("scan.extra.back"), hint: T("scan.extra.back.hint"))]
+        return ScanFlowConfig(
+            title: title,
+            tips: tips,
+            analyzingSteps: steps,
+            extraShots: extras,
+            sendsFineDetail: mode != .dish,
+            context: { scanContext(mode: mode) }
         )
     }
 

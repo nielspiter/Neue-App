@@ -8,7 +8,7 @@ import PhotoCore
 /// Quelle der 14 Allergene: Verordnung (EU) Nr. 1169/2011, Anhang II. Decknamen: eigene Zusammenstellung aus
 /// üblichen Zutatenbezeichnungen (Deutsch und Englisch), Stand siehe `AllergenTable.stand`. Ohne Gewähr.
 enum AllergenTable {
-    static let stand = "28.11.2026"
+    static let stand = "26.12.2026"
 
     struct Entry {
         /// Treffer irgendwo im Wort (deutsche Zusammensetzungen wie "Vollmilchpulver").
@@ -26,11 +26,14 @@ enum AllergenTable {
     static let entries: [Allergen: Entry] = [
         .gluten: Entry(
             anywhere: ["weizen", "roggen", "gerste", "hafer", "dinkel", "kamut", "emmer", "einkorn", "grünkern", "triticale",
-                       "gluten", "grieß", "couscous", "bulgur", "malz", "seitan", "paniermehl", "semmelbrösel"],
+                       "gluten", "grieß", "griess", "couscous", "bulgur", "malz", "seitan", "paniermehl", "semmelbrösel"],
             wordStart: ["wheat", "rye", "barley", "oats", "oatmeal", "oat flour", "oat flakes", "spelt", "semolina", "malt",
                         "durum", "farro", "bulgur", "couscous", "breadcrumb"],
             exact: ["oat"],
-            excluded: ["buchweizen", "buckwheat", "glutenfrei", "gluten free", "maltodextrin", "maltose", "malzzucker frei"]
+            // Grieß aus Mais, Reis oder Hirse ist glutenfrei; Emmentaler ist Käse, kein Emmer; Maltit ist ein Zuckeraustauschstoff.
+            excluded: ["buchweizen", "buckwheat", "glutenfrei", "gluten free", "maltodextrin", "maltose", "malzzucker frei",
+                       "maisgrieß", "maisgriess", "reisgrieß", "reisgriess", "hirsegrieß", "hirsegriess",
+                       "emmentaler", "emmental", "maltitol", "maltit"]
         ),
         .crustaceans: Entry(
             anywhere: ["garnele", "krabbe", "krebs", "hummer", "languste", "scampi", "shrimp", "crevette", "flusskrebs", "krill"],
@@ -41,15 +44,18 @@ enum AllergenTable {
             wordStart: ["egg", "albumen", "ovalbumin", "lysozyme", "mayonnaise"],
             exact: ["ei"],
             // "Eiweiß" allein kann Hühnereiweiß oder allgemein Protein heißen.
-            unsure: ["eiweiß"],
+            // Schweizer Schreibung mit ss.
+            unsure: ["eiweiß", "eiweiss"],
             excluded: ["milcheiweiß", "molkeneiweiß", "sojaeiweiß", "weizeneiweiß", "erbseneiweiß", "pflanzeneiweiß",
-                       "reiseiweiß", "eggplant"]
+                       "reiseiweiß", "milcheiweiss", "molkeneiweiss", "sojaeiweiss", "weizeneiweiss", "erbseneiweiss",
+                       "pflanzeneiweiss", "reiseiweiss", "eggplant"]
         ),
         .fish: Entry(
             anywhere: ["fisch", "lachs", "thunfisch", "sardelle", "sardine", "kabeljau", "dorsch", "hering", "makrele",
                        "forelle", "seelachs", "anchovis", "surimi", "fischsoße", "fischsauce"],
             wordStart: ["fish", "salmon", "tuna", "anchov", "sardine", "cod", "haddock", "mackerel", "herring", "trout", "pollock"],
-            excluded: ["tintenfisch", "fischfrei"]
+            // Lachsschinken ist Schweinefleisch.
+            excluded: ["tintenfisch", "fischfrei", "lachsschinken"]
         ),
         .peanuts: Entry(
             anywhere: ["erdnuss", "erdnüsse", "arachis"],
@@ -69,7 +75,10 @@ enum AllergenTable {
             excluded: ["kokosmilch", "mandelmilch", "hafermilch", "sojamilch", "reismilch", "milchsäure", "kakaobutter",
                        "erdnussbutter", "sheabutter", "coconut milk", "almond milk", "oat milk", "soy milk", "rice milk",
                        "cocoa butter", "peanut butter", "shea butter", "cream of tartar", "bean curd", "butternut", "laktosefrei", "lactose free",
-                       "milchfrei", "milk free", "dairy free"]
+                       "milchfrei", "milk free", "dairy free",
+                       // Pflanzliche Zutaten mit Milch-Wörtern im Namen; Leber- und Fleischkäse ist Brät, kein Käse.
+                       "kokosnussmilch", "kokossahne", "hafersahne", "sojasahne", "sojajoghurt", "kokosjoghurt",
+                       "butterbohne", "butter bean", "coconut cream", "leberkäse", "fleischkäse"]
         ),
         .nuts: Entry(
             anywhere: ["haselnuss", "walnuss", "mandel", "cashew", "pekannuss", "paranuss", "pistazie", "macadamia", "nougat",
@@ -77,8 +86,9 @@ enum AllergenTable {
             wordStart: ["almond", "hazelnut", "walnut", "cashew", "pecan", "brazil nut", "pistachio", "macadamia", "tree nut",
                         "praline", "marzipan", "nougat", "gianduja"],
             exact: ["nut", "nuts"],
+            // Erdmandeln (Tigernüsse) sind Knollen, keine Schalenfrüchte.
             excluded: ["erdnuss", "erdnüsse", "muskatnuss", "kokosnuss", "nussfrei", "peanut", "coconut", "nutmeg", "doughnut",
-                       "butternut"]
+                       "butternut", "erdmandel", "tiger nut", "tigernuss", "tigernüsse"]
         ),
         .celery: Entry(
             anywhere: ["sellerie"],
@@ -103,7 +113,10 @@ enum AllergenTable {
         ),
         .molluscs: Entry(
             anywhere: ["muschel", "auster", "tintenfisch", "kalmar", "calamari", "oktopus", "krake", "schnecke", "sepia"],
-            wordStart: ["mussel", "oyster", "squid", "octopus", "clam", "scallop", "snail", "cuttlefish", "calamari", "mollusc"]
+            wordStart: ["mussel", "oyster", "squid", "octopus", "clam", "scallop", "snail", "cuttlefish", "calamari", "mollusc"],
+            // Austernpilze sind Pilze; Zimt- und Nussschnecken sind Gebäck. Austernsoße bleibt ein Treffer.
+            excluded: ["austernpilz", "oyster mushroom", "zimtschnecke", "nussschnecke", "rosinenschnecke", "puddingschnecke",
+                       "mohnschnecke"]
         )
     ]
 }

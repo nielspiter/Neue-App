@@ -11,6 +11,7 @@ struct ProfileScreen: View {
     @AppStorage(Household.activeKey) private var activeID = Person.meID
     @AppStorage(RecheckReminder.enabledKey) private var reminderOn = false
     @State private var reminderDenied = false
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var checks: [Check]
 
     private var people: [Person] { Household.people(answersData: answersData, extrasData: extrasData) }
@@ -66,6 +67,22 @@ struct ProfileScreen: View {
             }
             .navigationTitle(T("tab.profile"))
         }
+        .task { await syncReminderPermission() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await syncReminderPermission() } }
+        }
+    }
+
+    /// Mitteilungen später in den iPhone-Einstellungen verboten: Schalter aus und Hinweis zeigen, statt "an" zu behaupten.
+    @MainActor
+    private func syncReminderPermission() async {
+        let state = await RecheckReminder.permission()
+        let shown = RecheckReminder.displayedState(enabled: reminderOn, permission: state)
+        if reminderOn != shown.on {
+            reminderOn = shown.on
+            RecheckReminder.reschedule(checks: checks)
+        }
+        reminderDenied = shown.denied
     }
 
     private func summary(_ profile: AllergyProfile) -> String {
@@ -111,7 +128,8 @@ struct ProfileScreen: View {
         try? context.delete(model: Check.self)
         try? context.save()
         badges.reset()
-        for key in [Keys.cardShown, Keys.cardLanguage, Household.extrasKey, Household.activeKey, RecheckReminder.enabledKey] {
+        for key in [Keys.cardShown, Keys.cardLanguage, Household.extrasKey, Household.activeKey, RecheckReminder.enabledKey,
+                    RecheckReminder.announcedKey] {
             UserDefaults.standard.removeObject(forKey: key)
         }
     }

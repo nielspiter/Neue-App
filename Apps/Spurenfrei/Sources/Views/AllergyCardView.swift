@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Tab "Karte": Allergie-Karte zum Zeigen im Restaurant, in der Landessprache, funktioniert ohne Internet.
+/// Tab "Karte" (Prüfrunde 26.12., D5): Sprache wählen, sehen, was auf der Karte steht (in der eigenen Sprache),
+/// "Vorzeigen" öffnet die Karte im Vollbild, nur in der Zielsprache, hell, ohne Leiste. Funktioniert ohne Internet.
 struct AllergyCardScreen: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -21,56 +22,61 @@ struct AllergyCardScreen: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(T("card.intro")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 22) {
+                    Text(T("card.intro")).font(theme.font(.subheadline)).foregroundStyle(Color.readableSecondary)
                     PersonPicker(people: people, activeID: $activeID)
-                    languagePicker
                     if profile.isEmpty {
                         EmptyStateView(systemImage: "person.text.rectangle", title: T("card.empty.title"), message: T("card.empty.body"))
                     } else {
-                        AllergyCard(profile: profile, name: person.isMe ? nil : person.name, language: language, large: false)
-                            .onTapGesture { show() }
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(T("card.language")).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(Color.readableSecondary)
+                            CardLanguagePicker(code: $languageCode, dark: false)
+                        }
+                        preview
                         Button(action: show) { Label(T("card.show"), systemImage: "arrow.up.left.and.arrow.down.right") }
                             .buttonStyle(.primary)
                         if !profile.custom.isEmpty {
-                            Label(T("card.custom.hint"), systemImage: "info.circle")
-                                .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            Text(T("card.custom.hint"))
+                                .font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
                         }
                     }
                     MedicalDisclaimer(text: T("card.disclaimer"))
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 110) // Platz für die schwebende Menüleiste
+                .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle(T("tab.card"))
         }
         .fullScreenCover(isPresented: $fullScreen) {
-            FullCardView(profile: profile, name: person.isMe ? nil : person.name, language: language) { fullScreen = false }
+            FullCardView(profile: profile, name: person.isMe ? nil : person.name, languageCode: $languageCode) { fullScreen = false }
+        }
+        .onAppear {
+            // Nur für Bildschirmfotos: `-shotCardFull YES` öffnet gleich das Vollbild.
+            if UserDefaults.standard.bool(forKey: "shotCardFull") && !profile.isEmpty {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { fullScreen = true }
+            }
         }
     }
 
-    private var languagePicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(CardLanguage.all) { lang in
-                    let selected = lang.code == language.code
-                    Button {
-                        Haptics.tick()
-                        languageCode = lang.code
-                    } label: {
-                        Text(lang.name)
-                            .font(theme.font(.subheadline, weight: .semibold))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .foregroundStyle(selected ? theme.onAccent : .primary)
-                            .background(Capsule().fill(selected ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(theme.accent.opacity(0.1))))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                }
+    /// Was auf der Karte steht, in der Sprache der App (damit man weiß, was man zeigt).
+    private var preview: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("card.preview", language.name)).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(Color.readableSecondary)
+            ForEach(profile.allergens) { allergen in
+                Text(allergen.title).font(theme.font(.title3, weight: .semibold)).foregroundStyle(Palette.ink)
+            }
+            ForEach(profile.custom, id: \.self) { entry in
+                Text(entry).font(theme.font(.title3, weight: .semibold)).foregroundStyle(Palette.ink)
+            }
+            if profile.severity.tracesMatter {
+                Text(T("card.preview.severe")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(Palette.redInk)
             }
         }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     private func show() {
@@ -79,99 +85,124 @@ struct AllergyCardScreen: View {
     }
 }
 
-/// Die Karte selbst: immer hell mit dunkler Schrift, damit das Personal sie gut lesen kann.
-struct AllergyCard: View {
+/// Sprachen der Karte als Reihe zum Antippen.
+struct CardLanguagePicker: View {
     @Environment(\.theme) private var theme
-    let profile: AllergyProfile
-    /// Name, wenn die Karte nicht für einen selbst ist (z. B. für das Kind).
-    let name: String?
-    let language: CardLanguage
-    let large: Bool
+    @Binding var code: String
+    /// Auf dem Vollbild (immer hell) mit schwarzer Schrift.
+    let dark: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: large ? 18 : 12) {
-            HStack(spacing: 10) {
-                Image(systemName: "exclamationmark.shield.fill").font(large ? .largeTitle : .title2)
-                Text(language.title).font(.system(large ? .title : .title3, weight: .bold))
-            }
-            .foregroundStyle(theme.accent)
-            if let name { Text(name).font(.system(large ? .largeTitle : .title2, weight: .heavy)) }
-            Text(language.intro).font(.system(large ? .title3 : .body, weight: .semibold))
-            VStack(alignment: .leading, spacing: large ? 12 : 8) {
-                ForEach(profile.allergens) { allergen in
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        AllergenLetter(allergen: allergen, tint: Color(red: 0.80, green: 0.16, blue: 0.20))
-                        Text(language.label(for: allergen)).font(.system(large ? .title2 : .body, weight: .bold))
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(CardLanguage.all) { lang in
+                    let selected = lang.code == (CardLanguage.find(code) ?? .english).code
+                    Button {
+                        Haptics.tick()
+                        code = lang.code
+                    } label: {
+                        Text(lang.name)
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .foregroundStyle(selected ? Color.white : (dark ? Color.black : Palette.ink))
+                            .background(Capsule().fill(selected ? AnyShapeStyle(theme.accent)
+                                                                 : AnyShapeStyle(dark ? Color.black.opacity(0.06) : Palette.surface)))
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
                 }
-                if !profile.custom.isEmpty {
-                    Text(language.custom).font(.system(large ? .body : .subheadline, weight: .semibold)).padding(.top, 4)
-                    ForEach(profile.custom, id: \.self) { entry in
-                        Text("• " + entry).font(.system(large ? .title2 : .body, weight: .bold))
-                    }
-                }
-            }
-            if profile.severity.tracesMatter {
-                Text(language.severe)
-                    .font(.system(large ? .title3 : .subheadline, weight: .bold))
-                    .foregroundStyle(Color(red: 0.70, green: 0.10, blue: 0.14))
-            }
-            Text(language.ask).font(.system(large ? .title3 : .subheadline))
-            if language.code != "en" {
-                Divider()
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(CardLanguage.english.intro).font(.system(.footnote, weight: .semibold))
-                    Text(profile.allergens.map { CardLanguage.english.label(for: $0) }.joined(separator: " · "))
-                        .font(.system(.footnote))
-                    if profile.severity.tracesMatter { Text(CardLanguage.english.severe).font(.system(.footnote)) }
-                }
-                .foregroundStyle(Color.black.opacity(0.6))
             }
         }
-        .foregroundStyle(Color.black.opacity(0.88))
-        .padding(large ? 28 : 20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: theme.cornerRadius + 4, style: .continuous)
-                .fill(Color.white)
-                .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.cornerRadius + 4, style: .continuous)
-                .strokeBorder(theme.accent.opacity(0.35), lineWidth: 2)
-        )
-        .environment(\.colorScheme, .light)
-        .accessibilityElement(children: .combine)
     }
 }
 
-/// Vollbild zum Hinüberreichen. Stellt den Bildschirm hell und lässt ihn nicht ausgehen, solange die Karte offen ist.
+/// Zeilen der Karte in einer Sprache (getestet): nur die Zielsprache, kein Mischtext.
+struct CardContent: Equatable {
+    let title: String
+    let intro: String
+    let allergens: [String]
+    let customTitle: String?
+    let custom: [String]
+    let severe: String?
+    let ask: String
+
+    init(profile: AllergyProfile, language: CardLanguage) {
+        title = language.title
+        intro = language.intro
+        allergens = profile.allergens.map { language.label(for: $0) }
+        customTitle = profile.custom.isEmpty ? nil : language.custom
+        custom = profile.custom
+        severe = profile.severity.tracesMatter ? language.severe : nil
+        ask = language.ask
+    }
+}
+
+/// Vollbild zum Hinüberreichen: weiß, Allergene groß untereinander, ein roter Satz zu Spuren, Sprache unten umschaltbar.
+/// Stellt den Bildschirm hell und lässt ihn nicht ausgehen, solange die Karte offen ist.
 struct FullCardView: View {
     let profile: AllergyProfile
     let name: String?
-    let language: CardLanguage
+    @Binding var languageCode: String
     let onClose: () -> Void
 
     @State private var savedBrightness: CGFloat?
 
+    private var language: CardLanguage { CardLanguage.find(languageCode) ?? .english }
+
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            Color(white: 0.95).ignoresSafeArea()
+        let content = CardContent(profile: profile, language: language)
+        VStack(spacing: 0) {
+            HStack {
+                Text(content.title)
+                    .font(.system(.headline, weight: .semibold))
+                    .foregroundStyle(Color.black.opacity(0.55))
+                Spacer()
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .font(.headline)
+                        .foregroundStyle(.black)
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(Color.black.opacity(0.06)))
+                }
+                .accessibilityLabel(T("common.close"))
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
             ScrollView {
-                AllergyCard(profile: profile, name: name, language: language, large: true)
-                    .padding(20)
-                    .padding(.top, 44)
+                VStack(alignment: .leading, spacing: 18) {
+                    if let name { Text(name).font(.system(.title, weight: .bold)) }
+                    Text(content.intro).font(.system(.title3, weight: .regular))
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(content.allergens, id: \.self) { line in
+                            Text(line).font(.system(size: 34, weight: .bold)).fixedSize(horizontal: false, vertical: true)
+                        }
+                        if let customTitle = content.customTitle {
+                            Text(customTitle).font(.system(.title3, weight: .semibold)).padding(.top, 6)
+                            ForEach(content.custom, id: \.self) { entry in
+                                Text(entry).font(.system(size: 34, weight: .bold))
+                            }
+                        }
+                    }
+                    if let severe = content.severe {
+                        Text(severe)
+                            .font(.system(.title3, weight: .bold))
+                            .foregroundStyle(Palette.red)
+                    }
+                    Text(content.ask).font(.system(.title3))
+                }
+                .foregroundStyle(Color(hex: 0x15151B))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
             }
-            Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .font(.headline)
-                    .foregroundStyle(.black)
-                    .padding(12)
-                    .background(Circle().fill(Color.black.opacity(0.08)))
-            }
-            .padding(16)
-            .accessibilityLabel(T("common.close"))
+            Divider()
+            CardLanguagePicker(code: $languageCode, dark: true)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
         }
+        .background(Color.white.ignoresSafeArea())
+        .environment(\.colorScheme, .light)
         .onAppear {
             Haptics.tap()
             UIApplication.shared.isIdleTimerDisabled = true

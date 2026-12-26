@@ -20,6 +20,14 @@ export const ALLERGENS = [
 
 const status = oneOf("contains", "traces", "possible");
 
+/** Was der Nutzer in der App gewählt hat (Zutatenliste, Gericht, Speisekarte). Nur ein Hinweis: Zeigt das Foto etwas
+ *  anderes, gilt das Foto. Unbekannte Werte werden ignoriert. */
+export const MODES: Record<string, string> = {
+  label: 'The user chose "ingredient list": expect a packaged food label (kind "label"). Read every ingredient exactly.',
+  dish: 'The user chose "dish": expect a plate of food (kind "dish"). Report likely allergens as "possible" and give a tip with questions for the staff.',
+  menu: 'The user chose "menu": expect a restaurant menu (kind "menu"). List the dishes and use the menu\'s own allergen codes.',
+};
+
 /** Allergie-Check: Zutatenliste, Gericht oder Speisekarte fotografieren, eigene Allergene finden. */
 export const recipe: AnalysisRecipe = {
   id: "allergy",
@@ -82,6 +90,8 @@ Rules:
 - Never give medical advice. Write all text except evidence, ingredient text and traces_original in ${languageName(language)}.`,
   userText: (ctx) => {
     const lines = ["Read the ingredient list (or describe the dish or menu) and report the allergens you see."];
+    const mode = MODES[ctx.mode ?? ""];
+    if (mode) lines.push(mode);
     if (ctx.region) lines.push(`Region: ${ctx.region}.`);
     return lines.join("\n");
   },

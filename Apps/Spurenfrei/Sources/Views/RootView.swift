@@ -8,16 +8,18 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "check"
     @State private var showScan = false
+    /// Gewählte Art: Zutatenliste, Gericht oder Speisekarte. Geht als Hinweis an die KI (Datenblatt in APP.md).
+    @State private var scanMode: CheckKind = .label
     @Query private var checks: [Check]
 
     var body: some View {
         TabShell(
             tabs: [
                 ShellTab(id: "check", title: T("tab.check"), systemImage: "checkmark.shield") {
-                    ShieldView(onScan: { showScan = true }, onShowCard: { tab = "card" }, onShowShelf: { tab = "shelf" })
+                    ShieldView(onScan: { scan($0) }, onShowShelf: { tab = "shelf" }, onShowProfile: { tab = "profile" })
                 },
                 ShellTab(id: "shelf", title: T("tab.shelf"), systemImage: "square.stack.3d.up") {
-                    ShelfView(onScan: { showScan = true })
+                    ShelfView(onScan: { scan(.label) })
                 },
                 ShellTab(id: "card", title: T("tab.card"), systemImage: "person.text.rectangle") {
                     AllergyCardScreen()
@@ -28,7 +30,9 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
-            onScan: { showScan = true }
+            // Flache Leiste ohne Zusatzknopf: Die Kamera öffnet der Sucher auf „Prüfen“ (D1).
+            hidesScanButtonOn: ["check", "shelf", "card", "profile"],
+            onScan: { scan(.label) }
         )
         .badgeCelebration(store: badges)
         .onAppear {
@@ -37,7 +41,7 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<AllergenAnalysis, CheckResultView>(
-                config: AppRecipe.scanConfig(),
+                config: AppRecipe.scanConfig(mode: scanMode),
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in
@@ -57,8 +61,13 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            showScan = true
+            scan(.label)
         }
+    }
+
+    private func scan(_ mode: CheckKind) {
+        scanMode = mode
+        showScan = true
     }
 }
 

@@ -13,8 +13,9 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 | Proxy-ID | `allergy` (`proxy/src/recipes/allergy.ts`) |
 | Abos | `spurenfrei.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis), `spurenfrei.premium.monthly` (4,99 €); bewusst kein Wochenabo (Messlatte A4) |
 | Gratis | 3 Prüfungen; Allergie-Karte, Produktliste und Rezeptur-Vergleich immer gratis |
-| Aufbau | Menü schwebend, Fragebogen mit Zähler, Zeilen, Titel links, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse als Checkliste, ohne Kamerarahmen, Fahrplan als Zeitleiste, Karten gefüllt, Knöpfe Kapsel mit Verlauf, Hintergrund gruppiert, Schrift Standard/halbfett |
-| Farben | Pflaume `#7A2E8E`, Pfirsich `#FF8A65` (bewusst kein Ampel-Grün: nichts soll nach „sicher“ aussehen) |
+| Aufbau | Flache Leiste mit Namen ohne Kamera-Zusatzknopf (Kamera über den Sucher auf „Prüfen“), Fragebogen mit Zähler, Zeilen, Titel links, Bezahlseite „Spotlight“, Analyse mit Scan-Linie über dem Foto, Kamerarahmen mit vier Ecken, Fahrplan als Zeitleiste, Karten mit feiner Linie, Knöpfe Kapsel einfarbig, Hintergrund Weiß, Schrift SF Pro, Titel fett (Stand Prüfrunde 26.12.) |
+| Farben | Aktion Violett `#5B2BB5` flach; sonst Farbe nur als Urteil: Rot `#C81E2C` = Treffer, Gelb `#F2B705` mit schwarzer Schrift = Spuren/unsicher, Blaugrau `#44546A` = kein Treffer. Nie Grün, kein Verlauf |
+| Markenzeichen | „Angestrichenes Etikett“: die gelesene Zutatenliste als Fließtext, Treffer auf rotem Balken, Spuren auf gelbem, Rest grau, nicht gelesene Stellen schraffiert; Tippen auf einen Balken zeigt die Stelle im Foto (Texterkennung auf dem iPhone) |
 
 ## Eigener Nutzen
 - Eigenes Allergenprofil: die 14 EU-Hauptallergene mit Beispielen und den Buchstaben A bis R (wie auf vielen
@@ -32,7 +33,8 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
   Produkte, die älter als drei Monate geprüft sind, erscheinen unter „Erneut prüfen“.
 - Mehrere Personen (ich plus bis zu fünf, z. B. Kind oder Partner), jede mit eigenem Profil und eigener Allergie-Karte;
   jede Prüfung wird für alle ausgewertet, oben wählt man, für wen man schaut.
-- Merkliste „passt für mich“ (Stern), „Fehler melden“ und Hinweis auf Hersteller/Allergie-Praxis bei roten oder unklaren Ergebnissen.
+- Merkliste „passt für mich“ (Stern), „Fehler melden“ (Text mit Produkt, Urteil und gelesenem Text, ohne Foto; solange keine Support-Adresse eingetragen ist, über das Teilen-Menü, z. B. an den Hersteller) und Hinweis auf Hersteller/Allergie-Praxis bei roten oder unklaren Ergebnissen.
+- Drei Arten auf dem Start: Zutatenliste (Sucher), Speisekarte, Gericht erfragen; jede mit eigenem Ablauf, die Art geht als Hinweis an die KI.
 - Produktliste mit Suche und Filter (Alle, Meiden, Ohne Treffer, Merkliste); alte Prüfungen werden mit dem aktuellen Profil
   neu bewertet, ohne neues Foto.
 
@@ -47,7 +49,8 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
   (Zutaten, Spuren-Satz, Übersetzung), der Abgleich läuft auf dem Gerät mit einer Allergen- und Decknamen-Liste
   (`Sources/Detector.swift`, Stand im Ergebnis sichtbar). KI-Vermutungen ohne Beleg im Text zählen bei Packungen
   höchstens als „möglich“.
-- Gelesenen Text berichtigen: falsch gelesene Zutaten ändern, Spurenfrei prüft ohne neues Foto neu.
+- Gelesenen Text berichtigen: falsch gelesene Zutaten ändern, Spurenfrei prüft ohne neues Foto neu. Als „ganz gelesen“ gilt die Liste danach nur mit dem Häkchen „Ich habe die ganze Liste mit der Packung verglichen“; Vermutungen der KI bleiben als „möglich“. Geänderte Zeilen eines fremdsprachigen Etiketts haben keine Übersetzung: dann nie „nichts gefunden“.
+- Ohne gewählte Allergene nie „Keine deiner Allergene gefunden“.
 
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Niels).
@@ -59,7 +62,9 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 - Ein Texteingabe-Schritt im Fragebogen (für eigene Allergene schon beim Einstieg).
 - Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (Messlatte A21), Abbuchungstag als Datum auf der Bezahlseite (A3),
   „so kündigst du“ im Profil (A6).
-- Fundstelle im Foto markieren (braucht Textpositionen, z. B. über die Texterkennung des iPhones im Kern).
+- Fundstelle im Foto: in der App gelöst (Texterkennung des iPhones, Sheet „Stelle im Foto“); im Kern wäre sie für alle Apps nutzbar.
+- Analyse-Moment hell (weißer Grund statt Schwarz mit Unschärfe), Prüfrunde 26.12. D3.
+- Rückfrage bei „Alle Daten löschen“ je App einstellbar; für Spurenfrei: „Allergieprofil, Personen, Prüfungen, Fotos und KI-Zustimmung werden gelöscht.“ (Prüfrunde 26.12. P7).
 
 ## Datenblatt (was das iPhone verlässt)
 
@@ -71,8 +76,10 @@ Tippen auf „Prüfen“:
 | Foto(s), verkleinert, ohne Standort- und Kameradaten (bis zu 3) | je Prüfung | Vermittler (Cloudflare Workers), dann KI-Dienst (derzeit OpenAI) | Text lesen |
 | Sprache der App (z. B. „de“) | je Prüfung | wie oben | Übersetzung und Texte in deiner Sprache |
 | Land/Region (aus den iPhone-Einstellungen) | je Prüfung | wie oben | Speisekarten-Kennzeichnung (z. B. Buchstaben A–R) |
+| Gewählte Art: `label`, `dish` oder `menu` (Zutatenliste, Gericht, Speisekarte) | je Prüfung | wie oben | Hinweis an die KI, was das Foto zeigen soll |
+| Geräte-Kennung `X-Device-Id` (zufällig, vom Kern erzeugt, kein Name, keine Apple-ID) | je Prüfung | nur Vermittler | Missbrauchsschutz und Tagesgrenze |
 
-Nicht übertragen: Allergenprofil, eigene Einträge, Stärke der Reaktion, Personen, Verlauf, Merkliste. Das Profil würde das
+Nicht übertragen: Allergenprofil, eigene Einträge, Stärke der Reaktion, Personen, Verlauf, Merkliste, Freitext (es gibt kein Beschreibungsfeld mehr). Die Texterkennung für „Stelle im Foto“ läuft nur auf dem iPhone. Das Profil würde das
 Urteil färben und ist Gesundheitsangabe; der Abgleich läuft auf dem Gerät. Am gebauten Stand noch zu prüfen: kein Aufruf
 vor der Zustimmung und nach Ablehnung, keine Fotos in Fehlerprotokollen des Vermittlers.
 

@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Gelesenen Text berichtigen: eine Zutat pro Zeile, dazu der Spuren-Satz. Danach prüft das iPhone neu,
-/// ohne neues Foto und ohne KI.
+/// ohne neues Foto und ohne KI. Die Liste gilt nur als ganz gelesen, wenn der Nutzer das ausdrücklich bestätigt.
 struct CorrectionView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
@@ -12,6 +12,7 @@ struct CorrectionView: View {
 
     @State private var text = ""
     @State private var traces = ""
+    @State private var checkedWhole = false
 
     var body: some View {
         NavigationStack {
@@ -39,6 +40,16 @@ struct CorrectionView: View {
                 Section(T("correct.traces")) {
                     TextField(T("correct.traces.placeholder"), text: $traces, axis: .vertical)
                 }
+                Section {
+                    Toggle(T("correct.whole"), isOn: $checkedWhole)
+                } footer: {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(T("correct.whole.footer"))
+                        if analysis.isForeignLabel(appLanguage: AllergenAnalysis.appLanguage) {
+                            Text(T("correct.foreign.footer"))
+                        }
+                    }
+                }
             }
             .navigationTitle(T("correct.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -48,7 +59,7 @@ struct CorrectionView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("correct.save")) {
-                        onSave(analysis.corrected(text: text, traces: traces))
+                        onSave(analysis.corrected(text: text, traces: traces, checkedWhole: checkedWhole))
                         Haptics.success()
                         dismiss()
                     }
@@ -58,6 +69,7 @@ struct CorrectionView: View {
             .onAppear {
                 text = analysis.ingredientText
                 traces = analysis.tracesStatement
+                checkedWhole = false
             }
         }
     }

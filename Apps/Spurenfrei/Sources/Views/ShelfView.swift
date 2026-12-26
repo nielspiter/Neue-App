@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// "Produkte": alle Prüfungen, filterbar, mit Hinweis auf Produkte, die man erneut prüfen sollte.
+/// "Produkte" (Prüfrunde 26.12., D4): gleich die Liste, ohne Kennzahlen davor. Filter Alle / Meiden / Ohne Treffer,
+/// die Merkliste über den Stern oben. Alte Prüfungen tragen den Hinweis "Erneut prüfen" in ihrer eigenen Zeile.
 struct ShelfView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -14,13 +15,8 @@ struct ShelfView: View {
     private var person: Person { Household.active(people, id: activeID) }
     let onScan: () -> Void
 
-    enum Filter: String, CaseIterable, Identifiable {
-        case all, avoid, nothing, saved
-        var id: String { rawValue }
-        var title: String { T("shelf.filter.\(rawValue)") }
-    }
-
-    @State private var filter: Filter = .all
+    @State private var filter: ShelfFilter = .all
+    @State private var savedOnly = false
     @State private var search = ""
 
     private var profile: AllergyProfile { person.profile }
@@ -30,15 +26,9 @@ struct ShelfView: View {
         let key = Matching.key(search)
         return checks.filter { check in
             if !key.isEmpty && !Matching.key(check.brand + " " + check.displayName).contains(key) { return false }
-            if filter == .saved { return check.isFavorite(for: person.id) }
+            if savedOnly && !check.isFavorite(for: person.id) { return false }
             guard let analysis = check.analysis else { return filter == .all }
-            let verdict = AllergenCheck.verdict(for: analysis, profile: profile)
-            switch filter {
-            case .all: return true
-            case .avoid: return verdict.level >= .traces
-            case .nothing: return verdict.level == .nothingFound
-            case .saved: return check.isFavorite(for: person.id)
-            }
+            return filter.includes(AllergenCheck.verdict(for: analysis, profile: profile))
         }
     }
 
@@ -56,6 +46,16 @@ struct ShelfView: View {
             .navigationTitle(T("tab.shelf"))
             .toolbar {
                 if !checks.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            Haptics.tick()
+                            savedOnly.toggle()
+                        } label: {
+                            Image(systemName: savedOnly ? "star.fill" : "star")
+                        }
+                        .accessibilityLabel(T("shelf.filter.saved"))
+                        .accessibilityAddTraits(savedOnly ? .isSelected : [])
+                    }
                     ToolbarItem(placement: .primaryAction) {
                         ShareLink(item: exportText) {
                             Label(T("shelf.export"), systemImage: "square.and.arrow.up")
@@ -90,29 +90,19 @@ struct ShelfView: View {
 
     private var list: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            LazyVStack(alignment: .leading, spacing: 0) {
                 PersonPicker(people: people, activeID: $activeID)
-                stats
-                let due = ShelfInsights.dueForRecheck(checks)
-                if !due.isEmpty && search.isEmpty && filter == .all {
-                    SectionHeader(T("shelf.recheck"), trailing: "\(due.count)")
-                    Text(T("shelf.recheck.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    ForEach(due) { check in
-                        HStack(spacing: 10) {
-                            NavigationLink { CheckDetailView(check: check) } label: { CheckRow(check: check, profile: profile) }
-                                .buttonStyle(.plain)
-                        }
-                    }
-                    Button(action: onScan) { Label(T("shelf.recheck.action"), systemImage: "arrow.triangle.2.circlepath") }
-                        .buttonStyle(.secondary)
-                }
+                    .padding(.bottom, 10)
                 Picker(T("shelf.filter"), selection: $filter) {
-                    ForEach(Filter.allCases) { Text($0.title).tag($0) }
+                    ForEach(ShelfFilter.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                .padding(.top, 6)
+                .padding(.bottom, 6)
                 if shown.isEmpty {
-                    Text(T("shelf.noMatch")).font(theme.font(.subheadline)).foregroundStyle(.secondary).padding(.vertical, 20)
+                    Text(savedOnly ? T("shelf.noSaved") : T("shelf.noMatch"))
+                        .font(theme.font(.subheadline))
+                        .foregroundStyle(Color.readableSecondary)
+                        .padding(.vertical, 20)
                 }
                 ForEach(shown) { check in
                     NavigationLink { CheckDetailView(check: check) } label: { CheckRow(check: check, profile: profile) }
@@ -120,22 +110,12 @@ struct ShelfView: View {
                         .contextMenu {
                             Button(role: .destructive) { delete(check) } label: { Label(T("common.delete"), systemImage: "trash") }
                         }
+                    Divider().padding(.leading, 70)
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 110) // Platz für die schwebende Menüleiste
         }
         .searchable(text: $search, prompt: T("shelf.search"))
-    }
-
-    private var stats: some View {
-        let profile = profile
-        let verdicts = checks.compactMap { $0.analysis.map { AllergenCheck.verdict(for: $0, profile: profile) } }
-        return HStack(spacing: 10) {
-            StatTile(value: "\(checks.count)", label: T("shelf.stat.checks"), systemImage: "text.viewfinder")
-            StatTile(value: "\(verdicts.filter { $0.level >= .traces }.count)", label: T("shelf.stat.avoid"), systemImage: "xmark.octagon")
-            StatTile(value: "\(ShelfInsights.recheckedProducts(checks))", label: T("shelf.stat.rechecked"), systemImage: "arrow.triangle.2.circlepath")
-        }
     }
 
     private func delete(_ check: Check) {
@@ -179,11 +159,11 @@ struct CheckDetailView: View {
                     if ShelfInsights.daysSince(check.date) >= ShelfInsights.recheckDays && check.kind == .label {
                         Label(T("detail.old"), systemImage: "clock.arrow.circlepath")
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(FindingStatus.traces.color)
+                            .foregroundStyle(Palette.amberInk)
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 110) // Platz für die schwebende Menüleiste
+                .padding(.bottom, 24)
             }
         }
         .screenBackground()
@@ -212,6 +192,21 @@ struct CheckDetailView: View {
                 try? context.save()
                 dismiss()
             }
+        }
+    }
+}
+
+/// Filter der Produktliste. "Meiden" folgt dem Urteil: Spuren zählen nur bei schwerer Allergie.
+enum ShelfFilter: String, CaseIterable, Identifiable {
+    case all, avoid, nothing
+    var id: String { rawValue }
+    var title: String { T("shelf.filter.\(rawValue)") }
+
+    func includes(_ verdict: Verdict) -> Bool {
+        switch self {
+        case .all: return true
+        case .avoid: return verdict.avoid
+        case .nothing: return verdict.level == .nothingFound
         }
     }
 }

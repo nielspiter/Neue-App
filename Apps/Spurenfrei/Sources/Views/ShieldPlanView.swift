@@ -37,23 +37,17 @@ struct ShieldPlanView: View {
 
                 Card(padding: 18) {
                     VStack(alignment: .leading, spacing: 12) {
-                        Label(T("plan.watch"), systemImage: "checkmark.shield.fill")
-                            .font(theme.font(.headline, weight: .semibold))
-                            .foregroundStyle(theme.accent)
+                        Text(T("plan.watch"))
+                            .font(theme.font(.footnote, weight: .semibold))
+                            .foregroundStyle(Color.readableSecondary)
                         if profile.allergens.isEmpty {
                             Text(T("plan.watch.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                         } else {
-                            FlowLayout(spacing: 8) {
-                                ForEach(profile.allergens) { allergen in
-                                    HStack(spacing: 6) {
-                                        AllergenLetter(allergen: allergen, tint: theme.accent)
-                                        Text(allergen.title).font(theme.font(.subheadline, weight: .semibold))
-                                    }
-                                    .padding(.trailing, 10)
-                                    .padding(3)
-                                    .background(Capsule().fill(theme.accent.opacity(0.1)))
-                                }
-                            }
+                            // Allergene als Text, nicht als Pillen (Prüfrunde 26.12., D1).
+                            Text(profile.allergens.map(\.title).formatted(.list(type: .and)))
+                                .font(theme.font(.title3, weight: .semibold))
+                                .foregroundStyle(Palette.ink)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         Divider()
                         Label(profile.severity.tracesMatter ? T("plan.traces.severe") : T("plan.traces"),
