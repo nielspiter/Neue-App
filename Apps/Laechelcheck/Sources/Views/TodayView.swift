@@ -111,11 +111,11 @@ private struct ComparisonToday: View {
                 Haptics.tap()
                 onScan()
             } label: {
-                CameraLabel(T("scan.button"))
+                CameraLabel(T(isLarge && isPhotoDue && !isTaskInTitle ? "scan.button.today" : "scan.button"))
             }
             .buttonStyle(PillStyle(isPhotoDue ? .main : .soft))
-            // Größte Schrift: Der Termin steht unter dem Knopf, damit der im ersten Bild bleibt.
-            if isLarge, !isTaskInTitle { due }
+            // Größte Schrift: „Heute“ steht schon im Knopf; nur ein späterer Termin braucht noch eine Zeile darunter.
+            if isLarge, !isPhotoDue, !isTaskInTitle { due }
         }
         .frame(maxWidth: .infinity)
     }

@@ -10,6 +10,7 @@
 "a11y.expanded" = "aufgeklappt";
 "a11y.collapsed" = "zugeklappt";
 "scan.button" = "Foto machen";
+"scan.button.today" = "Heute: Foto machen";
 "scan.title" = "Dein erstes Foto";
 "scan.title.again" = "Wie letztes Mal";
 "scan.tip.1" = "Stell dich mit dem Gesicht zum Fenster, Tageslicht von vorn, Blitz aus.";

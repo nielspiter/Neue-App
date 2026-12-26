@@ -318,19 +318,17 @@ extension SmileCheck {
     }
 }
 
-/// Umriss eines lächelnden Mundes, zum Ausrichten über dem laufenden Bild. Runde Mundwinkel, unten so weit wie die Unterlippe:
-/// Die Linie liegt um die Lippen, nicht auf ihnen.
+/// Umriss eines lächelnden Mundes, zum Ausrichten über dem laufenden Bild: spitze Mundwinkel und Lippenbogen wie beim Lächeln.
+/// Die Seite legt ihn mit etwas Luft um die Lippen (`CapturePage.outline`).
 struct MouthOutline: Shape {
     func path(in rect: CGRect) -> Path {
         func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height) }
         var path = Path()
-        path.move(to: point(0, 0.17))
-        path.addCurve(to: point(0.10, 0.09), control1: point(0, 0.08), control2: point(0.04, 0.09))
-        path.addCurve(to: point(0.5, 0.02), control1: point(0.25, 0.07), control2: point(0.36, 0))
-        path.addCurve(to: point(0.90, 0.09), control1: point(0.64, 0), control2: point(0.75, 0.07))
-        path.addCurve(to: point(1, 0.17), control1: point(0.96, 0.09), control2: point(1, 0.08))
-        path.addCurve(to: point(0.5, 1), control1: point(0.96, 0.60), control2: point(0.74, 1))
-        path.addCurve(to: point(0, 0.17), control1: point(0.26, 1), control2: point(0.04, 0.60))
+        path.move(to: point(0, 0.14))
+        path.addCurve(to: point(0.5, 0.04), control1: point(0.2, 0.1), control2: point(0.38, -0.05))
+        path.addCurve(to: point(1, 0.14), control1: point(0.62, -0.05), control2: point(0.8, 0.1))
+        path.addCurve(to: point(0.5, 1), control1: point(0.88, 0.62), control2: point(0.7, 1))
+        path.addCurve(to: point(0, 0.14), control1: point(0.3, 1), control2: point(0.12, 0.62))
         path.closeSubpath()
         return path
     }

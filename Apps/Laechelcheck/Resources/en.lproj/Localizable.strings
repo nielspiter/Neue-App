@@ -10,6 +10,7 @@
 "a11y.expanded" = "expanded";
 "a11y.collapsed" = "collapsed";
 "scan.button" = "Take photo";
+"scan.button.today" = "Today: take photo";
 "scan.title" = "Your first photo";
 "scan.title.again" = "Like last time";
 "scan.tip.1" = "Face a window so daylight comes from the front. Flash off.";
