@@ -861,3 +861,166 @@ Gesehen: 57 Einzelbilder (normal, dunkel, kleines iPhone k und s, größte Schri
 - Stört: Die Ringe sind das Beste an der App, aber in der Einzelansicht lässt sich nicht erkennen, welcher Ring welcher Lauf ist.
 - Lösung: Tipp auf eine Zeile oder Ziehen über die Ringe wählt einen Lauf. Sein Ring wird 3 pt #111318, die übrigen treten auf #D9DFE4 zurück, die Bestzeit bleibt grün. Die untere Beschriftung wechselt von „zuletzt +36 s“ auf Datum und Abstand, z. B. „3. Dez. +1:20“, ihre Linie endet am gewählten Ring. Zeile halbfett; beim Ringwechsel leichter Tastimpuls. Ohne Auswahl bleibt alles wie jetzt.
 - Abnahme: Neues Bild mit gewähltem 3. Dezember: genau ein hervorgehobener dritter Ring, Beschriftung „3. Dez. +1:20“, passende Zeile halbfett.
+
+
+# Hausrunde – Funktionsprüfung Runde 10, 26.12. (dritte)
+**Urteil: nicht bestanden, zwei mittlere Punkte (X1, X2), beide in dieser Runde neu entstanden.** W1 ist im Ziel behoben, W2 und W3 sind behoben, keine Funktion ist verloren.
+**Stand:** 2f85816a2 gegen 796ca082b, Kopf 226c16124 nur Fotos. Pfade ab `Apps/Hausrunde/Sources/`. Gerechnet mit dem echten Swift unter Linux: RouteMath, RouteBook, RouteFit, RingMath ganz, dazu `gap`, `headStart`, `bestDistance` aus dem Recorder wörtlich (`arbeit/Hausrunde/`: bau.py mit ziel, unterwegs, loesung, ring, offen, luecke). GPS-Streuung nachgestellt, nichts am Gerät gesehen.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| W1 Kilometer 1 im Ziel | behoben, bekannter Rest bei versetztem Start | `Track/RouteBook.swift:135-201`, Zahlen unten |
+| W1 unterwegs | **neuer Fehler, X1** | `Track/Recorder.swift:112-131` |
+| W2 Bestzeit mit fehlendem Stück | behoben, Rest X4 | `Library.swift:8-27,187-203`, `Views/SummaryView.swift:185,327-333`, `Views/TodayView.swift:361` |
+| W3 Referenz mit spätem GPS | behoben | `Track/RouteFit.swift:150-174`; echter Code und Testfälle für drei Formen gelesen |
+
+## Mittel
+**X1 Kurz vor dem Ziel springt „vor/hinter deiner Bestzeit“ um 5 bis 16 s** · `RouteBook.swift:195-199`, aufgerufen aus `Recorder.swift:119`. `headStart` vergleicht auch die Ziele beider Läufe. Unterwegs ist das „Ziel“ von heute aber nur der aktuelle Ort. Auf den ersten und letzten rund 115 m eines Rundwegs (hin und zurück ebenso, dort vor allem am Ende) hält die Regel den Lauf für woanders gestartet.
+- **Ablauf:** 5,2-km-Rundweg, heute 12 s im Stehen auf GPS gewartet, sonst gleich schnell. Die Anzeige steht richtig auf „12 s hinter“, springt 115 m vor dem Ziel auf „3 s **vor** deiner Bestzeit“, bleibt rund 23 s so und endet im Ziel bei +12.
+- **Gleich gelaufen, richtig wäre 0** (GPS heute/Bestzeit, größter Fehler am Ende): 5/5 s: 7 s; 8/8 s: 10 s; 12/12 s: 16 s; 0/5 s: 5 s; 0/12 s: 13 s; Dauer 14 bis 35 s. Am Anfang bis 13 s für 13 bis 23 s.
+- **Neu:** Im alten Stand war die Anzeige bei gleichem Verzug (5/5, 8/8, 12/12) und beim Warten (12/0) die ganze Zeit richtig.
+- **Dazu versetzter Start:** Beide 5 s spät und 30 m weiter gestartet: den ganzen Lauf 7 s „vor“, 12/12 bei 60 m 16 s, im Ziel 0. Alt: 0. Das Ziel sagt in solchen Fällen meist „Ohne Vergleich“, unterwegs wird `isSure` nicht gelesen.
+- **Warum mittel:** falsche große Zahl ohne Hinweis, auf dem Schlussstück sogar mit falschem Vorzeichen, schon bei 5 s Verzug. Auch auf dem Sperrbildschirm (`LiveRun.swift:44`).
+- **Lösung (nachgerechnet):** Unterwegs den Zielvergleich weglassen und den Suchweg nicht durch ein Drittel des heutigen Wegs begrenzen (`length / 3` nur im Ziel). Ergebnis bei gleichem Start: überall 0, am Anfang, in der Mitte und am Ende. Passt der Versatz nicht zum Weg vor dem ersten Ort (`isSure` falsch), unterwegs nur nach Strecke vergleichen wie bisher.
+- **Abnahme:** Test über `Recorder.gap` an jedem Punkt vom Start bis ins Ziel, nicht nur bei 3 km (`testUnterwegsZaehltDerSelbeOrt` prüft eine Stelle und nicht den Recorder).
+
+**X2 Offene Strecke im Linksbogen: Ring ohne Farben, genannter Kilometer an der falschen Stelle** · `Views/RingMath.swift:182-200,233`. Farben liegen nur auf der Ringseite links der Laufrichtung. Biegt der Weg links herum fast zum Start zurück (Ziel mehr als 150 m entfernt, sonst gilt er als Rundweg), liegt links innen, und innen gibt es keinen Ring.
+- **Ablauf:** Rechteck 1.500 × 1.200 m links herum, Ziel 300 m vor der Haustür. Ring mit Wertung: 0 %. Der Satz sagt „Am meisten verloren: Kilometer 3“, dick markiert ist ein kurzes Stück bei Kilometer 1, 276 pt daneben. So bei 5 von 6 Kilometern. „schneller“ und „langsamer“ stehen in der Farberklärung, sind aber nicht im Bild.
+- **Wie oft:** bei dieser Form für jedes Ziel von 160 bis 800 m neben dem Start (320 pt: bis 1.200 m), bei 3.000 × 1.500 m durchgehend bis 1.200 m, auch bei einem U mit 400 m zwischen den Schenkeln. Rechts herum richtig (82 bis 94 % des Rings gefärbt, 0 falsch). Gerade, L und Halbrunde richtig. In 1.195 Bildern wilder Zufallsformen 93-mal falsche Stelle.
+- **Neu:** Vorher lagen die Farben auf der Strecke selbst, also immer richtig. Tafel, Satz und Kilometer-Zeichnung stimmen. Der Test nimmt nur eine Treppenform und zählt Stücke, prüft aber nicht, wo sie liegen.
+- **Lösung:** Je Strecke die Seite nehmen, auf der mehr Kilometer Platz haben (der gespiegelte Fall zeigt: rechts passt alles). Hat danach ein Kilometer kein eigenes Stück, die Farben wie bisher auf die Strecke legen, nie an eine Ersatzstelle.
+- **Abnahme:** Test mit Fast-Runde und U in beiden Richtungen: Mitte des Stücks liegt am genannten Kilometer.
+
+## Klein
+- **X3 „Das GPS kam zu spät“ schon bei 2 s** · `RouteBook.swift:193-194`. Liegt der erste Ort 25 m daneben (angenommen, klingt in 8 s ab), steht bei 2 s Verzug auf beiden Seiten in 25 % (4 m Streuung) und 36 % (8 m) der ganz normalen Läufe „Ohne Vergleich: Kilometer 1“. Der mögliche Fehler ist dort nur 2 bis 5 s. Lösung: erst ab etwa 5 s Verzug als unsicher werten, darunter nach Strecke vergleichen. Am Gerät klären, wie genau der erste Ort ist.
+- **X4 Bild zum Teilen bleibt alt** · `SummaryView.swift:266,659`. Wird nur einmal erzeugt. Nach „Nicht als Bestzeit werten“ steht im geteilten Bild bis zum nächsten Öffnen noch der Abstand zur früheren Bestzeit. Lösung: neu erzeugen, wenn sich `ownWhole` ändert. (Beim Knopf „Doch als ganze Runde werten“ alt.)
+- **X5 Rundweg mit tiefer Bucht: zwei dicke Stücke statt einem** (alt) · `RingMath.swift:192`. 72 von 1.636 Zufallsbildern, hin und zurück 67 von 2.336; beide Stücke liegen am richtigen Kilometer.
+
+## Besonders geprüft
+- **Kilometer 1 im Ziel, gleicher Start** (gestanden, gelaufen, gegangen; heute, Bestzeit, beide; 3 bis 12 s Verzug; 3 Formen, je 75 Läufe): Bei 4 m Streuung nennt der Satz km 1 falsch in 1 bis 11 % (ohne Verzug 7 %), bei 8 m in 9 bis 23 % (ohne Verzug 15 %). Bleibt also im Bereich der Streuung. „Ohne Vergleich“: 0 % (4 m), 0 bis 12 % (8 m).
+- **Versetzter Start und spätes GPS, Rundweg, 4 m Streuung:** 15 m: Satz falsch in 18 bis 43 %, Fehler meist 4, höchstens 8 s. 30 m: 53 bis 70 % „Ohne Vergleich“, 10 bis 28 % falscher Satz, Mittel 4 bis 7, höchstens 12 s. Ab 45 m immer „Ohne Vergleich“. Der bekannte Rest beginnt also schon bei 15 m, verlangt aber beides zugleich, ab etwa 4 s Verzug. Gesamtzeit und Bestzeit stimmen. Bleibt klein.
+- **Bestzeit mit fehlendem Stück:** Satz und Knopf richtig, zurück mit „Doch als ganze Runde werten“. Wirkt über `Library.fit` auf Heute, Runden, eine Runde, Auswertung und Vergleich unterwegs; keine falsche Frage nach neuer Runde. Bestleistungen (5 und 10 km) hängen zu Recht nicht daran.
+- **Alte Daten:** Speicherform und Regelnummer unverändert; `ownWhole = false` schrieb der geprüfte Stand nie.
+- **Seitenbaustein `hrPage`:** Abdeckung nur im Bereich der Uhr, nimmt keine Tipper an; Zurück-Knopf frei (7f). Knöpfe auf den gesehenen Bildern erreichbar. 9b und 9d zeigen das Seitenende von „Ich“ nicht ganz, das ist die Aufnahme, am Gerät einmal ansehen.
+- **Knöpfe:** eigene Liste beider Stände, alle vorhanden; neu nur „Nicht als Bestzeit werten“. **Bewegung:** nichts Neues hängt am Einblenden; der Name „km 1“ erscheint erst am fertigen Ring. **Rechenzeit unterwegs:** 2 ms bei 7.500 Punkten.
+
+## Tests
+139 → 149, 10 neu, keiner entfernt. Geänderte Erwartungen (Wartezeit, offene Strecke, Listenringe) passen zur neuen Regel; Lücken siehe X1 und X2.
+Lauf 51968411742 selbst gelesen: grün im ersten Anlauf, 149 Tests, 0 Fehler (Prüfstand afd4628bb). `Packages` und App-Ordner gleich dem Programmstand bis auf `screenshots.txt`; Kern-Tests übersprungen, Kern unverändert. `check_strings.py`: Übersetzungen OK.
+
+## Design Runde 10 (Mittel 9/9/9/9/8)
+
+### Prüfer 1
+Gesehen: Blatt, beide Vergleichsblätter, 49 Einzelbilder (hell, dunkel, kleines iPhone k/s, größte Schrift, Polnisch).
+
+| Kriterium | Note | Begründung |
+|---|---|---|
+| leicht/modern | 9 | Weiß, Linien statt Karten, ein schwarzer Hauptknopf, eine Akzentfarbe. |
+| menschlich statt KI | 9 | Gezeichnete Runde, echte Sätze („Zwei Drittel davon verlierst du auf Kilometer 6“), keine Symbolkästchen. |
+| eigenständig | 9 | Ringe je Lauf und Lupe mit Du/Bestzeit hat keine andere App des Hauses. |
+| Klarheit | 9 | Heute und Aufzeichnen sind in 2 Sekunden verstanden. |
+| Handwerk | 8 | `7f-eine-runde-unten-dunkel`: beim Blättern nur noch Datum und Zeit, kein Rundenname, kein Jahr als Halt. `s17b-gespeichert-groesste-schrift`: der neue Ring ist nicht zu sehen. `6c-gespeichert`: der genannte Kilometer 6 ist am Ring nicht beschriftet. |
+
+#### Aufgaben nach Wirkung
+**Hausrunde-D1 (Markenzeichen) · `7b-eine-runde`** – Die Ringe sind nur ein Bild, die Liste darunter hat keine Verbindung dazu.
+Lösung: Tippen auf eine Zeile hebt genau den Ring dieses Laufs hervor: 4 pt, #0F1218 (dunkel #F2F4F7), übrige Ringe 1 pt mit 35 % Deckkraft, Bestzeit bleibt #B8E600. Die untere Beschriftung wechselt von „zuletzt +36 s“ auf „10. Dez. +57 s“, ihre Linie zeigt auf den gewählten Ring. Gewählte Zeile: Datum halbfett, 8-pt-Punkt #0F1218 links vom Wert. Umgekehrt wählt Fingerziehen quer über die Ringe die Läufe durch, mit leichtem Tick. Bei gebündelten Ringen (60 Läufe) wird der gewählte Lauf als eigener Ring an seiner Stelle gezeigt. Einzelheiten des Laufs öffnen per Tippen auf die Beschriftung.
+Abnahme: Neues Bild mit gewähltem 10. Dezember: ein kräftiger Ring innen, Beschriftung „10. Dez. +57 s“, Zeile markiert.
+
+**Hausrunde-D2 · `7f-eine-runde-unten-dunkel`** – Nach dem Blättern fehlt der Rundenname; Dutzende gleiche Zeilen ohne Gliederung.
+Lösung: Sobald der große Titel weg ist, „Seerunde“ 17 pt halbfett mittig auf Höhe des Zurück-Knopfs, darunter 1-pt-Linie. Zeilen nach Jahr gliedern: „2026“ 17 pt halbfett links, rechts „48 Läufe“ 15 pt grau, 24 pt Abstand davor. Jahreszahl in den Zeilen weglassen („19. Feb.“).
+Abnahme: Im geblätterten Bild stehen „Seerunde“ oben und die Zwischenzeile „2025“; keine Zeile wiederholt das Jahr.
+
+**Hausrunde-D3 · `6c-gespeichert`, `24b-gespeichert-dunkel`, `6l-bestzeit-mit-luecke`** – Der Satz nennt Kilometer 6, am Ring steht nichts; bei `6h-offene-strecke` steht dagegen „km 1“. Hellgrüne Bestzeit und grüne Doppellinie „schneller“ liegen direkt aneinander.
+Lösung: Am dicken roten Stück außen „km 6“ 15 pt halbfett #C8372D (dunkel #FF6B6B), 8 pt Abstand. Zwischen äußerstem Ring und Bestzeit-Ring mindestens 6 pt Luft.
+Abnahme: „km 6“ steht am roten Stück; zwischen Grün und Hellgrün ist auf ganzer Länge ein weißer Streifen zu sehen.
+
+**Hausrunde-D4 · `s17b-gespeichert-groesste-schrift`** – Text und Knopf füllen den Schirm, vom neuen Ring und davon, dass es weitergeht, sieht man nichts.
+Lösung: Satz kürzen auf „Am meisten verloren: km 6“ und auf höchstens 28 pt begrenzen (2 Zeilen). „Seerunde · 24. Dez.“ in einer Zeile links neben die Symbole, höchstens 20 pt. Darunter den Ring mit mindestens 150 pt Höhe.
+Abnahme: Zeit, Abstand, Satz und vollständiger Ring stehen ohne Blättern über „Fertig“.
+
+**Hausrunde-D5 · `s4-heute`, `k4-heute`** – Auf kleinen iPhones endet Heute mit rund 75 pt Leere; dass darunter weitere Runden kommen, ist nicht erkennbar.
+Lösung: Ringbild auf diesen Geräten 24 pt niedriger, Abstand vor „Weitere Runden“ wie auf dem großen iPhone (24 pt). Überschrift und erste Zeile müssen in die Leere rücken; die Zeile darf angeschnitten sein.
+Abnahme: „Weitere Runden“ und mindestens die halbe Zeile „Arbeitsweg“ sind ohne Blättern sichtbar.
+
+**Hausrunde-D6 · `8b-verlauf-monat`** – Zwei Balken, darunter der halbe Schirm leer; der einzige Bereich ohne eigenes Gesicht.
+Lösung: Unter jedem Monat die gelaufenen Hausrunden als kleine Ringbilder (44 pt, 12 pt Abstand) mit Anzahl darunter („4×“, 13 pt grau); so viele Ringe wie Läufe in diesem Monat. Balken von 8 auf 4 pt. Monat ohne Hausrunde: keine Bilderzeile.
+Abnahme: Unter Dezember stehen drei Ringbilder mit Anzahl, deren Summe 11 ergibt; unter November Summe 3.
+
+### Prüfer 2
+Gesehen: Blatt, beide Vergleichsblätter und gut 50 Einzelbilder (normal, klein „k“, schmal „s“, dunkel, größte Schrift, EU-Sprachen).
+Nicht gewertet: Bei den „s“-Bildern ist die Statusleiste rechts abgeschnitten; das halte ich für einen Aufnahmefehler.
+
+| Merkmal | Note | Begründung |
+|---|---|---|
+| leicht/modern | 9 | Weißer Grund, Haarlinien statt Karten, ein schwarzer Hauptknopf, Grün fast nur für die Bestzeit. |
+| menschlich statt KI | 9 | Strecke als Zeichnung, Lupe mit zwei Punkten, klare Sätze („Zwei Drittel davon verlierst du auf Kilometer 6“). |
+| eigenständig | 9 | Die Jahresringe um die eigene Strecke hat keine andere App auf den Vergleichsblättern; sie tragen vom Einstieg bis zur Auswertung. |
+| Klarheit | 9 | „Lauf starten“ und „10 s hinter deiner Bestzeit“ versteht man sofort, auch dunkel und in größter Schrift. |
+| Handwerk | 8 | Rundenname abgeschnitten (s7c); genannter Kilometer nach dem Speichern nicht markiert (k6l, 6k, k24b); 60 Läufe sehen aus wie rund ein Dutzend (k30). |
+
+#### Aufgaben nach Wirkung
+
+**Hausrunde-D1 – Ringe, die wirklich mitwachsen (Markenzeichen)** · k30-heute-60-laeufe, k7c-runden-lange-namen
+- Stört: Der Einstieg verspricht „Jeder Lauf legt einen Ring“. Bei 60 Läufen sind nur rund ein Dutzend Linien da; ab dort wächst das Bild nicht mehr sichtbar.
+- Lösung: Wie beim Baum bündeln. Je volle 10 Läufe ein Zehnerring, 1,5 pt, #6B7280 (dunkel #9CA3AF); die Läufe danach als Einzelringe, 0,75 pt, #B6BEC8 (dunkel #4B5563). Ab 100 Läufen je volle 100 ein Ring mit 2,5 pt. Bestzeit (grün, 3 pt) und letzter Lauf (schwarz, 3 pt) ersetzen ihre Linie an der richtigen Stelle. Bandbreite bleibt etwa 46 pt, Abstand mindestens 2,5 pt. In den kleinen Bildern der Rundenliste nur Zehnerringe, Bestzeit und letzten Lauf zeigen (unter 10 Läufen wie heute). Beim 10., 20., 30. … Lauf verschmelzen nach dem Speichern zehn feine Ringe zu einem; Zeile darunter: „Zehn Läufe, ein Ring“.
+- Abnahme: Auf k30 lassen sich die Zehnerringe zählen; 6, 14 und 60 Läufe sind auf einen Blick verschieden.
+
+**Hausrunde-D2 – Genannten Kilometer auch am Ring zeigen** · k6l, 6k-ohne-vergleich, k24b-gespeichert-dunkel, k32
+- Stört: Der Satz nennt „Kilometer 6“, am Ring steht aber keine Zahl. Vor dem Speichern (6-auswertung) und auf dem Arbeitsweg (k6h) ist sie da.
+- Lösung: An die Mitte des dicken roten Abschnitts außen „km 6“ setzen, 15 pt halbfett, #C8352D (dunkel #FF6B6B), 8 pt Abstand zur Linie. Reicht der Platz unten nicht, Ringbild um 20 pt verkleinern. Andere Kilometer bleiben ohne Zahl.
+- Abnahme: Auf allen vier Bildern steht „km 6“ am dicken roten Stück, ohne Titel oder Linie zu berühren.
+
+**Hausrunde-D3 – Rundennamen nie abschneiden** · s7c-runden-lange-namen
+- Stört: „Große Seerunde über den Kirchber…“ endet mitten im Wort, „Rheinuferpro-menade“ wird getrennt.
+- Lösung: Auf Breiten unter 375 pt das Ringbild von etwa 80 auf 60 pt verkleinern und den Abstand zum Text auf 10 pt setzen. Name bis zu vier Zeilen, 17 pt; passt ein einzelnes Wort nicht, Schrift bis 15 pt verkleinern statt trennen. Zeile wächst mit.
+- Abnahme: Auf s7c stehen alle drei Namen vollständig, ohne „…“; „Rheinuferpromenade“ steht in einer Zeile.
+
+**Hausrunde-D4 – Lange Laufliste lesbar machen** · 7f-eine-runde-unten-dunkel, 7b-eine-runde
+- Stört: Weit unten stehen nur noch Datum und Zeit. Man sieht weder, welche Runde es ist, noch ob ein Lauf gut war.
+- Lösung: Beim Scrollen neben dem Zurück-Knopf „Seerunde“ mittig zeigen (17 pt halbfett). Liste nach Monat gliedern („Februar 2026“, 15 pt halbfett, 24 pt Abstand davor), Zeilen nur noch „Do. 19.“. Links neben der Zeit den Abstand zur Bestzeit in 15 pt, #5F6672 (dunkel #9CA3AF), z. B. „+2:26“; nicht rot, damit die Liste ruhig bleibt.
+- Abnahme: Auf 7f sind Rundenname, Monat und je Zeile der Abstand zu sehen.
+
+**Hausrunde-D5 – Verlauf in größter Schrift kürzen** · s26-verlauf-groesste-schrift
+- Stört: Untertitel (drei Zeilen) und Woche/Monat/Jahr als drei volle Zeilen füllen den Schirm; die Kilometer sind an der Menüleiste angeschnitten. „Runden“ löst das schon besser (s18: „Alle“ mit Pfeil).
+- Lösung: Dieselbe Auswahl wie auf s18 nehmen: eine Zeile „Woche“ mit Pfeil nach unten, mindestens 44 pt hoch. Untertitel in größter Schrift auf „18 Einheiten“ kürzen.
+- Abnahme: Auf s26 sind „KW 52“ und „31,9 km“ ohne Scrollen vollständig zu lesen.
+
+### Prüfer 3
+Gesehen: rund 70 Einzelbilder (Ablauf, dunkel, kleine iPhones k und s, größte Schrift, sechs Sprachen), danach das Blatt und start-1/start-2.
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- **Leicht/modern 9:** Weißer Grund, feine Linien statt Karten, ein Hauptknopf. Dunkel gleichwertig (11, 12, 24b).
+- **Menschlich 9:** Echte Sätze („Zwei Drittel davon verlierst du auf Kilometer 6“), keine Symbolkästchen, kein Verlauf.
+- **Eigenständig 9:** Ringe um die eigene Runde und die Lupe mit zwei Punkten hat keine andere App des Hauses. Nicht 10: Der Monatsverlauf (8b) zeigt nur Standardbalken.
+- **Klarheit 9:** Start, Abstand und Ergebnis sind in 2 Sekunden erfasst. Einzelne Sonderfälle siehe D1.
+- **Handwerk 8:** Schwarz bedeutet laut Legende „gleich“, steht aber auch dort, wo gar nicht verglichen wurde (6k, 6h). Auf dem schmalen iPhone ist die Legende halb verblasst (s6g), ein Rundenname abgeschnitten (s7c), ein Knopfpaar ungleich hoch (s29).
+
+#### Aufgaben nach Wirkung
+
+**Hausrunde-D1 · 6k-ohne-vergleich, 6h-offene-strecke, 6j (dunkel), s6k, s6h**
+Stört: In 6k steht „Ohne Vergleich: Kilometer 1“, der Ring zeichnet Kilometer 1 aber schwarz, also „gleich“. In 6h ist die ganze Rückseite des Rings schwarz, obwohl dort keine Messung liegt.
+Lösung: Nicht verglichene Abschnitte im äußeren Ring als graue Punktlinie (2 pt, Abstand 5 pt, hell #8A929E, dunkel #7C8492). Bei offener Strecke die Rückseite samt Endbögen als durchgehende Linie 1 pt in #B4BCC6, dunkel #4A505A. In 6k fünfter Legendeneintrag „ohne Vergleich“; passt er nicht in die Zeile, Legende zweizeilig.
+Abnahme: In 6k ist Kilometer 1 grau gepunktet und steht in der Legende; in 6h ist nur die gemessene Seite schwarz, rot oder grün.
+
+**Hausrunde-D2 · 8b-verlauf-monat (Markenzeichen)**
+Stört: Zwei schwarze Balken, darunter mehr als die halbe Seite leer. Der schönste Gedanke der App fehlt gerade in der Rückschau.
+Lösung: Je Monat unter der Kilometerzahl statt des Balkens eine Reihe der gelaufenen Hausrunden in echter Form, je 88 pt breit, 16 pt Abstand, mit genau so vielen Ringen wie Läufen in diesem Monat. Grün #B8E600 nur, wenn die Bestzeit in diesem Monat fiel. Darunter Name und „4×“ in 13 pt #5F6672. Höchstens drei Formen, danach „+2“. Textzeile bleibt, Balken fällt weg.
+Abnahme: Dezember und November sind an Form und Ringzahl zu unterscheiden, kein Balken mehr auf der Seite.
+
+**Hausrunde-D3 · s6g-nicht-gespeichert**
+Stört: Die Legende verschwindet halb im Weiß über der Fehlermeldung und wirkt wie ein Darstellungsfehler; die Meldung selbst ist schwarz und fällt kaum auf.
+Lösung: Wie in s17c die Meldung nach oben, direkt unter die Symbolzeile: „Noch nicht gespeichert.“ 17 pt halbfett #C8352D, Rest 15 pt #111318. Unten bleibt nur der Knopf. In allen Schriftgrößen gleich.
+Abnahme: Legende voll deckend und ganz lesbar, Meldung über der Zeit 40:19.
+
+**Hausrunde-D4 · s7c-runden-lange-namen**
+Stört: „Große Seerunde über den Kirchber…“ ist mitten im Wort abgeschnitten.
+Lösung: Bei Bildschirmbreite unter 350 pt die Ringform von 82 auf 64 pt verkleinern und Namen über drei Zeilen auf 15 pt setzen; Zeile darf auf vier Zeilen wachsen.
+Abnahme: Der volle Name ist ohne Auslassungspunkte zu lesen.
+
+**Hausrunde-D5 · s29-neue-runde**
+Stört: „Ja, eigene Runde“ bricht um und ist höher als „Nein, Ausnahme“; das Paar wirkt schief.
+Lösung: Beide Knöpfe immer gleich hoch; passt eine Beschriftung nicht in eine Zeile, beide untereinander, je 44 pt hoch, volle Breite, 8 pt Abstand.
+Abnahme: Beide Knöpfe gleich hoch und einzeilig.
