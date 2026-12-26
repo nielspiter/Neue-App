@@ -66,6 +66,12 @@ enum DemoPet {
         return photoLook("demo-katze-fenster", PetAnchors(aspect: 1040.0 / 780, subject: .full, head: head, points: points))
     }
 
+    /// Der Kopf mit Luft rundum, für den kleinen runden Ausschnitt; `roundFace` ergibt genau das ganze Bild.
+    static func portraitLook() -> PetLook? {
+        let head = PhotoBox(x: 0.1, y: 0.1, width: 0.8, height: 0.8)
+        return photoLook("demo-hund-kopf", PetAnchors(aspect: 1, subject: .full, head: head, points: [:]))
+    }
+
     private static func photoLook(_ name: String, _ anchors: PetAnchors) -> PetLook? {
         image(name).map { PetLook(image: $0, isCutout: false, anchors: anchors) }
     }

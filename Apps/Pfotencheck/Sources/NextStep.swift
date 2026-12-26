@@ -15,7 +15,7 @@ enum NextStep: Equatable {
         let open = checks.filter(\.isOpen)
         let urgent = open.filter { $0.urgency >= .today && !$0.vetVisited }.max { $0.urgency < $1.urgency }
         if let urgent { return .vet(urgent.id) }
-        // Vorsicht geht vor: Ein Kontrollfoto ersetzt den Anruf nicht. Es steht auf Start gleich daneben.
+        // Vorsicht geht vor: Ein Kontrollfoto ersetzt den Anruf nicht. Es steht auf Start klein darunter.
         if let soon = open.first(where: { $0.urgency == .soon && !$0.vetVisited }) { return .appointment(soon.id) }
         if let due = open.first(where: { $0.isFollowUpDue(now: now) }) { return .followUp(due.id) }
         return .look(suggestedArea(checks, concerns: concerns, species: species))

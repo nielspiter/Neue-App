@@ -16,6 +16,8 @@ struct PetQuestions: View {
     @State private var cat = DemoPet.catLook()
     @State private var dogFace = DemoPet.sofaLook()
     @State private var catFace = DemoPet.windowLook()
+    /// Auf dem Sofafoto reicht der Kopf bis an den Bildrand; im kleinen Kreis steht deshalb das Porträt.
+    @State private var dogPortrait = DemoPet.portraitLook()
 
     enum Step: Int, CaseIterable { case species, age, concerns, checkup }
 
@@ -159,7 +161,7 @@ struct PetQuestions: View {
         title(T("q.age.title"))
         if look != nil {
             HStack(spacing: 18) {
-                ExampleFace(look: species == .cat ? catFace : dogFace)
+                ExampleFace(look: species == .cat ? catFace : dogPortrait)
                     .frame(width: 124, height: 124)
                     .clipShape(Circle().inset(by: 2))
                     .overlay { SpotRing(color: Palette.action, diameter: 119, width: 5) }

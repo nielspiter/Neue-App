@@ -236,38 +236,19 @@ struct AlarmButtonStyle: ButtonStyle {
     }
 }
 
-/// Zwei gleich große Knöpfe nebeneinander: gefüllt der empfohlene Weg, mit blauem Rand der andere.
-struct PairButtonStyle: ButtonStyle {
-    let filled: Bool
-    @Environment(\.theme) private var theme
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(AppFont.strong)
-            .multilineTextAlignment(.center)
-            .foregroundStyle(filled ? theme.onAccent : Palette.action)
-            .padding(.vertical, 8)
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 62, maxHeight: .infinity)
-            .background(filled ? Palette.action : Palette.page, in: shape)
-            .overlay { shape.strokeBorder(Palette.action, lineWidth: 2) }
-            .contentShape(shape)
-            .opacity(configuration.isPressed ? 0.8 : 1)
-    }
-
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 28, style: .continuous) }
-}
-
 /// Zweiter Knopf: helle Fläche, dunkle Schrift.
 struct SoftButtonStyle: ButtonStyle {
+    /// Klein und in einer Reihe gleich hoch.
+    var isSmall = false
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(AppFont.strong)
+            .font(isSmall ? AppFont.text(.subheadline, .semibold) : AppFont.strong)
             .multilineTextAlignment(.center)
             .foregroundStyle(Palette.ink)
             .padding(.vertical, 8)
             .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 50)
+            .frame(maxWidth: .infinity, minHeight: isSmall ? 44 : 50, maxHeight: isSmall ? .infinity : nil)
             .background(Palette.field, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
@@ -304,7 +285,26 @@ struct QuietButtonStyle: ButtonStyle {
     }
 }
 
+/// Bei großer Schrift bricht eine Zeile nur zwischen Wörtern um („Tierarzt“, nie „Tier-arzt“); für lange Wörter wird die Schrift etwas kleiner.
+enum WholeWords {
+    /// Größte Schrift, bei der das längste Wort in eine Zeile passt. `nil`: passt nie, dann darf getrennt werden.
+    static func limit(_ text: String, isTitle: Bool) -> DynamicTypeSize? {
+        let longest: Int = text.split(whereSeparator: \.isWhitespace).map(\.count).max() ?? 0
+        let steps: [(letters: Int, size: DynamicTypeSize)] = isTitle
+            ? [(11, .accessibility3), (13, .accessibility2), (15, .accessibility1)]
+            : [(11, .accessibility5), (13, .accessibility4), (15, .accessibility3), (18, .accessibility2), (21, .accessibility1)]
+        return steps.first { longest <= $0.letters }?.size
+    }
+}
+
 extension View {
+    func wholeWords(_ text: String, isTitle: Bool = false) -> some View {
+        let limit = WholeWords.limit(text, isTitle: isTitle)
+        let fallback: DynamicTypeSize = isTitle ? .accessibility3 : .accessibility5
+        return typesettingLanguage(Locale.Language(identifier: "und"), isEnabled: limit != nil)
+            .dynamicTypeSize(...(limit ?? fallback))
+    }
+
     /// Seite der App; unter der Uhr liegt immer eine undurchsichtige Fläche.
     func paper(top: Color = Palette.page) -> some View {
         background(Palette.page.ignoresSafeArea())

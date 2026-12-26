@@ -84,33 +84,73 @@ struct HomeView: View {
         let step = NextStep.of(mine, concerns: concerns, species: pet.species)
         let now = moment(pet, checks: mine, step: step)
         return GeometryReader { geo in
-            // Ein langer Titel (Französisch) braucht zwei Zeilen: Dann ist das Bild niedriger, und beide Knöpfe bleiben über der Leiste.
-            let textRoom: CGFloat = now.title.count > 28 ? 330 : 270
-            let room: CGFloat = now.isPair ? textRoom + 12 : textRoom
-            let tall = min(441, max(250, geo.size.height - room))
-            let tagged = tagFits(pet, now: now, size: CGSize(width: geo.size.width, height: isLarge ? 216 : tall))
-            // Passt das Schild nicht ins Bild, steht die Dringlichkeit als eigene Zeile im Text und braucht dort Platz.
-            let height: CGFloat = isLarge ? 216 : now.check == nil || now.saysUrgency || tagged ? tall : max(250, tall - 56)
-            let size = CGSize(width: geo.size.width, height: height)
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    picture(pet, groups: groups, now: now, tagged: tagged, size: size)
-                        .frame(height: height)
-                        .background(StageBackdrop())
-                        .clipped()
-                        .overlay(alignment: .top) {
-                            PetHeader(pet: pet, pets: pets, onSelect: { selectedRaw = $0.id.uuidString }, onAdd: { sheet = .addPet })
-                                .padding(.top, 8)
-                        }
-                    words(pet, now: now, tagged: tagged)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 20)
-                        .padding(.bottom, 24)
+                if now.isPair && !isLarge {
+                    appointmentPage(pet, groups: groups, now: now, height: geo.size.height)
+                } else {
+                    usualPage(pet, groups: groups, now: now, available: geo.size)
                 }
             }
         }
         .paper(top: Palette.stage)
         .bottomAction(when: isLarge && now.isPinned) { mainAction(now) }
+    }
+
+    private func usualPage(_ pet: Pet, groups: [SpotGroup], now: Moment, available: CGSize) -> some View {
+        // Ein langer Titel (Französisch) braucht zwei Zeilen: Dann ist das Bild niedriger, und beide Knöpfe bleiben über der Leiste.
+        let room: CGFloat = now.title.count > 28 ? 330 : 270
+        let tall: CGFloat = min(441, max(250, available.height - room))
+        let tagged = tagFits(pet, now: now, size: CGSize(width: available.width, height: isLarge ? 216 : tall))
+        // Passt das Schild nicht ins Bild, steht die Dringlichkeit als eigene Zeile im Text und braucht dort Platz.
+        let fits: Bool = now.check == nil || now.saysUrgency || tagged
+        let height: CGFloat = isLarge ? 216 : (fits ? tall : max(250, tall - 56))
+        let size = CGSize(width: available.width, height: height)
+        return VStack(alignment: .leading, spacing: 0) {
+            field(pet, picture(pet, groups: groups, now: now, tagged: tagged, size: size).frame(height: height))
+            words(pet, now: now, tagged: tagged)
+                .padding(.horizontal, 24)
+                .padding(.top, 20)
+                .padding(.bottom, 24)
+        }
+    }
+
+    /// Ein Termin steht aus: Bild, Titel, Satz, Anruf und zwei kleine Knöpfe füllen genau den Platz über der Leiste. Alles Weitere folgt beim Rollen.
+    private func appointmentPage(_ pet: Pet, groups: [SpotGroup], now: Moment, height: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                field(pet, GeometryReader { space in
+                    if space.size.height > 100 { picture(pet, groups: groups, now: now, tagged: false, size: space.size) }
+                })
+                .frame(minHeight: 250, maxHeight: .infinity)
+                VStack(alignment: .leading, spacing: 16) {
+                    heading(now, tagged: false)
+                    mainAction(now)
+                    smallActions(now)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 20)
+            }
+            .frame(minHeight: height)
+            VStack(alignment: .leading, spacing: 16) {
+                freeLeft
+                secondary(pet)
+                due(pet)
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+        }
+    }
+
+    /// Das Feld hinter dem Tier mit dem Knopf für das andere Tier.
+    private func field<Picture: View>(_ pet: Pet, _ picture: Picture) -> some View {
+        picture
+            .background(StageBackdrop())
+            .clipped()
+            .overlay(alignment: .top) {
+                PetHeader(pet: pet, pets: pets, onSelect: { selectedRaw = $0.id.uuidString }, onAdd: { sheet = .addPet })
+                    .padding(.top, 8)
+            }
     }
 
     /// Was gerade zählt: Titel, ein Satz, ein Knopf.
@@ -127,7 +167,7 @@ struct HomeView: View {
 
         /// Beim Notfall stehen zwei Knöpfe im Text; festgehalten würden sie bei großer Schrift alles verdecken.
         var isPinned: Bool { if case .emergency = action { return false } else { return true } }
-        /// Anruf und Kontrollfoto nebeneinander; die Wörter brauchen dort zwei Zeilen.
+        /// Ein Termin steht aus: der Anruf gefüllt, darunter Kontrollfoto und „War beim Tierarzt“ klein in einer Reihe.
         var isPair: Bool { if case .appointment = action { return true } else { return false } }
     }
 
@@ -144,8 +184,7 @@ struct HomeView: View {
             }
         case .appointment(let id):
             if let check = checks.first(where: { $0.id == id }) {
-                return Moment(title: check.urgency.title, line: line(check), detail: appointmentDetail(check), check: check, saysUrgency: true,
-                              action: .appointment(check), asksVet: true)
+                return Moment(title: check.urgency.title, line: line(check), check: check, saysUrgency: true, action: .appointment(check))
             }
         case .look(let area):
             return look(area, pet: pet, checks: checks)
@@ -170,11 +209,6 @@ struct HomeView: View {
     /// „Gerötete Stelle an der Lefze, vor 3 Tagen.“
     private func line(_ check: HealthCheck) -> String {
         T("home.from", check.headline.trimmingCharacters(in: CharacterSet(charactersIn: " .!")), Dates.ago(check.date))
-    }
-
-    private func appointmentDetail(_ check: HealthCheck) -> String {
-        guard let date = check.followUpDate, !check.followUpDone else { return check.urgency.advice }
-        return check.urgency.advice + " " + T("plan.follow", Dates.weekday(date)) + "."
     }
 
     // MARK: Bild
@@ -297,29 +331,9 @@ struct HomeView: View {
 
     private func words(_ pet: Pet, now: Moment, tagged: Bool) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text(now.title).font(AppFont.title).foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                if let check = now.check, !now.saysUrgency, !tagged {
-                    // Bei größter Schrift muss das Urteil ganz über dem festen Knopf stehen.
-                    DotLine(level: check.urgency, text: check.urgency.title)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                }
-                if let check = now.check {
-                    Button { path.append(check) } label: { lineText(now.line).contentShape(Rectangle()) }
-                        .buttonStyle(.plain)
-                        .accessibilityHint(T("home.open.hint"))
-                } else {
-                    lineText(now.line)
-                }
-                if !now.detail.isEmpty {
-                    Text(now.detail).font(AppFont.small).foregroundStyle(Palette.muted)
-                }
-            }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
+            heading(now, tagged: tagged)
             if !isLarge || !now.isPinned { mainAction(now) }
+            smallActions(now)
             if now.asksVet, let check = now.check {
                 Button(T("next.vet.done")) { markVet(check) }.buttonStyle(SoftButtonStyle())
             }
@@ -329,10 +343,37 @@ struct HomeView: View {
         }
     }
 
+    private func heading(_ now: Moment, tagged: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(now.title).font(AppFont.title).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+                .wholeWords(now.title, isTitle: true)
+            if let check = now.check, !now.saysUrgency, !tagged {
+                // Bei größter Schrift muss das Urteil ganz über dem festen Knopf stehen.
+                DotLine(level: check.urgency, text: check.urgency.title)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            }
+            if let check = now.check {
+                Button { path.append(check) } label: { lineText(now.line).contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("home.open.hint"))
+            } else {
+                lineText(now.line)
+            }
+            if !now.detail.isEmpty {
+                Text(now.detail).font(AppFont.small).foregroundStyle(Palette.muted)
+                    .wholeWords(now.detail)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
     private func lineText(_ text: String) -> some View {
         Text(text).font(AppFont.body).foregroundStyle(Palette.muted)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .wholeWords(text)
     }
 
     @ViewBuilder
@@ -340,8 +381,8 @@ struct HomeView: View {
         switch now.action {
         case .emergency:
             EmergencyActions()
-        case .appointment(let check):
-            callOrPhoto(check)
+        case .appointment:
+            callButton
         case .vet:
             if let url = Contact.phoneURL(vetPhone) {
                 Button { openURL(url) } label: { label(T("emergency.callVet"), "phone") }.buttonStyle(.primary)
@@ -360,26 +401,31 @@ struct HomeView: View {
         }
     }
 
-    /// Solange der empfohlene Termin aussteht: Der Anruf ist der gefüllte Knopf, das Kontrollfoto steht gleich groß daneben.
-    private func callOrPhoto(_ check: HealthCheck) -> some View {
-        let layout = isLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-        return layout {
-            Button { callPractice() } label: {
-                pairLabel(Contact.phoneURL(vetPhone) == nil ? T("vet.find") : T("result.call"))
-            }
-            .buttonStyle(PairButtonStyle(filled: true))
-            .accessibilityIdentifier("home.call")
-            Button { onCheck(SetupRequest(followUp: check)) } label: { pairLabel(T("plan.follow.action")) }
-                .buttonStyle(PairButtonStyle(filled: false))
-                .accessibilityIdentifier("home.followUp")
+    /// Solange der empfohlene Termin aussteht, ist der Anruf die einzige gefüllte Aktion.
+    private var callButton: some View {
+        Button { callPractice() } label: {
+            label(Contact.phoneURL(vetPhone) == nil ? T("vet.find") : T("result.call"), "phone")
         }
-        .fixedSize(horizontal: false, vertical: true)
-        // Beide Knöpfe stehen bei großer Schrift unten fest und dürfen die Seite nicht verdecken.
+        .buttonStyle(.primary)
+        .accessibilityIdentifier("home.call")
+        // Der Knopf steht bei großer Schrift unten fest und darf die Seite nicht verdecken.
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    private func pairLabel(_ title: String) -> some View {
-        Text(title).lineLimit(3).minimumScaleFactor(0.8)
+    /// Kontrollfoto und „War beim Tierarzt“: klein und grau in einer Reihe, bei großer Schrift untereinander.
+    @ViewBuilder
+    private func smallActions(_ now: Moment) -> some View {
+        if case .appointment(let check) = now.action {
+            let layout = isLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            layout {
+                Button(T("plan.follow.action")) { onCheck(SetupRequest(followUp: check)) }
+                    .accessibilityIdentifier("home.followUp")
+                Button(T("next.vet.done")) { markVet(check) }
+                    .accessibilityIdentifier("home.vetDone")
+            }
+            .buttonStyle(SoftButtonStyle(isSmall: true))
+            .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private func callPractice() {

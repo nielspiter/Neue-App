@@ -484,7 +484,7 @@
 "paywall.reminder" = "Nous vous le rappelons le jour %d.";
 "paywall.reminder.ask" = "Si vous le souhaitez, nous vous le rappelons le jour %d.";
 "paywall.example.dog" = "Exemple : Bello, patte";
-"paywall.example.cat" = "Exemple : Mia, œil";
+"paywall.example.eye" = "Exemple : Bello, œil";
 "demo.h.ear" = "Propre à l’intérieur, rien d’anormal";
 "demo.h.paw2" = "Presque guéri, mais encore un peu rouge";
 "demo.paw2.seen" = "La peau entre les coussinets n’est plus que légèrement rouge.";

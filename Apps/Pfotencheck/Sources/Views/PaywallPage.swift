@@ -360,37 +360,31 @@ struct PaywallPage: View {
     }
 }
 
-/// Zwei Tiere, zwei Dringlichkeiten, auf gewöhnlichen Handyfotos. Immer als Beispiel beschriftet.
+/// Zwei Stellen, zwei Dringlichkeiten. Immer als Beispiel beschriftet.
 private struct PaywallExamples: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var dog = DemoPet.image("demo-garten")
-    @State private var cat = DemoPet.image("demo-katze-fenster")
+    @State private var paw = DemoPet.image("demo-pfote")
+    @State private var eye = DemoPet.image("demo-auge")
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 24)) : AnyLayout(HStackLayout(alignment: .top, spacing: 17))
         layout {
-            example(dog, .soon, T("paywall.example.dog"))
-            example(cat, .watch, T("paywall.example.cat"))
+            example(paw, .soon, T("paywall.example.dog"))
+            example(eye, .watch, T("paywall.example.eye"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func example(_ image: UIImage?, _ level: Urgency, _ title: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Palette.field.frame(height: typeSize.isAccessibilitySize ? 240 : 150)
-                .overlay {
-                    if let image { Image(uiImage: image).resizable().scaledToFill() }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .accessibilityHidden(true)
-                .padding(.bottom, 8)
+        VStack(spacing: 3) {
+            SpotPhoto(image: image, color: level.color, diameter: 154, width: 5).padding(.bottom, 10)
             Text(title).font(AppFont.small).foregroundStyle(Palette.muted)
-            DotLine(level: level, text: level.title, font: AppFont.text(.subheadline, .semibold))
+            Text(level.title).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.ink)
         }
-        .multilineTextAlignment(.leading)
+        .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: typeSize.isAccessibilitySize ? nil : .infinity)
         .accessibilityElement(children: .combine)
     }
 }

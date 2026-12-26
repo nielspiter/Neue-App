@@ -367,8 +367,8 @@ final class PfotencheckTests: XCTestCase {
     }
 
     func testExamplePicturesLoad() throws {
-        for name in ["demo-hund", "demo-katze", "demo-lefze", "demo-ohr", "demo-pfote", "demo-pfote-ganz", "demo-pfote-kontrolle", "demo-auge-katze",
-                     "demo-sofa", "demo-garten", "demo-katze-fenster"] {
+        for name in ["demo-hund", "demo-katze", "demo-lefze", "demo-ohr", "demo-pfote", "demo-pfote-ganz", "demo-pfote-kontrolle", "demo-auge", "demo-auge-katze",
+                     "demo-hund-kopf", "demo-sofa", "demo-garten", "demo-katze-fenster"] {
             XCTAssertNotNil(DemoPet.image(name), name)
         }
         for (name, anchors) in [("demo-hund-frei", DemoPet.dogAnchors), ("demo-katze-frei", DemoPet.catAnchors)] {
@@ -377,7 +377,7 @@ final class PfotencheckTests: XCTestCase {
         }
         XCTAssertEqual(DemoPet.dogLook()?.isCutout, true)
         XCTAssertEqual(DemoPet.catLook()?.isCutout, true)
-        for look in [try XCTUnwrap(DemoPet.sofaLook()), try XCTUnwrap(DemoPet.windowLook())] {
+        for look in [try XCTUnwrap(DemoPet.sofaLook()), try XCTUnwrap(DemoPet.windowLook()), try XCTUnwrap(DemoPet.portraitLook())] {
             XCTAssertFalse(look.isCutout)
             XCTAssertEqual(Double(look.image.size.width / look.image.size.height), look.anchors.aspect, accuracy: 0.01)
         }
@@ -399,6 +399,25 @@ final class PfotencheckTests: XCTestCase {
                 XCTAssertLessThan(hypot(place.x - 78, place.y - 78), 73)
             }
         }
+    }
+
+    /// Kleiner Kreis bei der Altersfrage: Ohren und Scheitel liegen ganz innerhalb des Rings (Innenrand 54 von 62).
+    func testPortraitHeadIsWholeInTheSmallCircle() throws {
+        let look = try XCTUnwrap(DemoPet.portraitLook())
+        let stage = PhotoStage.cover(CGRect(x: 0, y: 0, width: 124, height: 124), box: look.anchors.roundFace, aspect: look.anchors.aspect)
+        let tips = [PhotoPoint(x: 86.0 / 600, y: 195.0 / 600), PhotoPoint(x: 516.0 / 600, y: 195.0 / 600), PhotoPoint(x: 300.0 / 600, y: 143.0 / 600)]
+        for tip in tips {
+            let place = stage.place(tip)
+            XCTAssertLessThan(hypot(place.x - 62, place.y - 62), 54)
+        }
+    }
+
+    /// Große Schrift trennt „Tierarzt“ und „abgeheilt“ nicht; lange Wörter bekommen etwas kleinere Schrift.
+    func testLargeTypeKeepsWordsWhole() {
+        XCTAssertEqual(WholeWords.limit("In den nächsten Tagen zum Tierarzt", isTitle: true), .accessibility3)
+        XCTAssertEqual(WholeWords.limit("Fast abgeheilt, aber noch leicht gerötet, vor 2 Tagen.", isTitle: false), .accessibility5)
+        XCTAssertEqual(WholeWords.limit("Do weterynarza w najbliższych dniach", isTitle: true), .accessibility2)
+        XCTAssertNil(WholeWords.limit("Zahnfleischentzündungen", isTitle: false), "passt nie in eine Zeile: Trennen ist besser als Abschneiden")
     }
 
     /// Große Schrift: Der Kopf beginnt unter dem Knopf für das andere Tier und bleibt ganz im Feld.
@@ -480,9 +499,15 @@ final class PfotencheckTests: XCTestCase {
     }
 
     func testRecordCountsSpots() throws {
+        let pet = try bello()
         let entries = [try check(.eye, .watch), try check(.ear, .watch, daysAgo: 1), try check(.paw, .watch, daysAgo: 2), try check(.mouth, .soon, daysAgo: 3)]
         entries.prefix(3).forEach { $0.followUpDone = true }
         let groups = SpotGroup.make(entries)
+        let shown = SpotGroup.onPicture(groups, pet: pet)
+        XCTAssertEqual(shown.count, 3)
+        XCTAssertTrue(shown.contains { $0.latest.area == .mouth }, "die offene Stelle ist immer dabei")
+        let heights = shown.compactMap { pet.photoPoint($0.relevant)?.y }
+        XCTAssertEqual(heights, heights.sorted(), "von oben nach unten, damit sich keine Linien kreuzen")
         inLanguage("de") {
             XCTAssertEqual(SpotGroup.summary(groups), "1 Stelle offen, 3 erledigt")
             XCTAssertEqual(SpotGroup.summary(groups.filter { !$0.isOpen }), "3 Stellen, alle erledigt")
@@ -498,6 +523,16 @@ final class PfotencheckTests: XCTestCase {
         entries[2].followUpDone = true
         XCTAssertEqual(SpotGroup.lead(SpotGroup.make(entries))?.latest.area, .eye, "nichts offen: die neueste")
         XCTAssertNil(SpotGroup.lead([]))
+    }
+
+    func testOnlyOpenSpotsSpeakInTheRecord() throws {
+        let pet = try bello()
+        let entries = [try check(.eye, .watch), try check(.ear, .watch, daysAgo: 1), try check(.mouth, .soon, daysAgo: 3)]
+        entries.prefix(2).forEach { $0.followUpDone = true }
+        XCTAssertEqual(SpotGroup.speaking(SpotGroup.make(entries), pet: pet).map { $0.latest.area }, [.mouth])
+        entries[2].vetVisited = true
+        entries[2].followUpDone = true
+        XCTAssertEqual(SpotGroup.speaking(SpotGroup.make(entries), pet: pet).map { $0.latest.area }, [.eye], "nichts offen: die neueste")
     }
 
     func testFirstAndFollowUpPhotoStandSideBySide() throws {

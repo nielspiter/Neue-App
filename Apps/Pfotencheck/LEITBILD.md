@@ -5,9 +5,9 @@ Wer die App öffnet, sieht sein Tier, die Stelle und einen nächsten Schritt.
 
 **Bausteine**
 - Das Tier freigestellt auf ruhiger Fläche; auf Start der Kopf groß (liegt die Stelle weiter unten, das ganze Tier), an der Körperkarte das ganze Tier. Ohne Ausschnitt: das Foto mit runden Ecken.
-- Freigestellt nur, wo Marken am Tier hängen. Profil, Tierwahl, Einstieg und Bezahlseite zeigen gewöhnliche Handyfotos.
-- Akte: erstes Foto und Kontrollfoto derselben Stelle nebeneinander, mit Datum.
-- Steht ein empfohlener Termin aus, ist der Anruf der gefüllte Knopf, das Kontrollfoto steht gleich groß daneben.
+- Freigestellt nur, wo Marken am Tier hängen. Profil, Tierwahl und Einstieg zeigen gewöhnliche Handyfotos, die Bezahlseite Pfote und Auge als runde Nahaufnahmen.
+- Akte: oben die Körperkarte, darunter erstes Foto und Kontrollfoto derselben Stelle nebeneinander, mit Datum.
+- Steht ein empfohlener Termin aus, ist der Anruf der einzige gefüllte Knopf; Kontrollfoto und „War beim Tierarzt“ stehen klein und grau darunter.
 - Ring: Farbe mit weißem Rand innen und außen. Runde Fotos tragen denselben Ring. Eine Linie verbindet nur, was zusammengehört.
 - Ein Titel, ein Satz, ein gefüllter Knopf je Seite. Weitere Knöpfe auf hellgrauer Fläche oder als Text.
 - Schrift: Systemschrift, Titel halbfett. Rand 24.
