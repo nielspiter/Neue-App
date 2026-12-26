@@ -222,7 +222,7 @@ struct WatchDetailView: View {
             }
             .accessibilityLabel(link.displayShop)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, big ? 12 : 4)
         .frame(minHeight: Screen.isSmall ? 48 : 52)
         .overlay(alignment: .top) { GaugeRule() }
     }
@@ -289,12 +289,12 @@ struct WatchDetailView: View {
 
     @ViewBuilder private var kaufTeil: some View {
         Pruefzeile(watches: [watch]).padding(.top, 4)
-        KaufBetrag(watch: watch, now: now).padding(.top, 8)
+        KaufBetrag(watch: watch, now: now).padding(.top, big ? 24 : 8)
         KaufBild(watch: watch, now: now, hoch: Screen.isSmall ? 196 : 280)
             // Ziel für das gerollte Bildschirmfoto: der Knopf steht dann unter der Kopfleiste.
             .background(alignment: .bottom) { Color.clear.frame(width: 1, height: 47).id("gerollt") }
         if Claim.lohnt(watch, now: now) {
-            ClaimButton(watch: watch).padding(.top, 16)
+            ClaimButton(watch: watch).padding(.top, big ? 24 : 16)
             ClaimHint(watch: watch).padding(.top, 8)
         }
         if let url = watch.shopURL {
@@ -315,7 +315,7 @@ struct WatchDetailView: View {
                 FlexGap()
                 Handlung(title: T("detail.manual")) { showManual = true }.accessibilityIdentifier("addPrice")
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: 44).padding(.bottom, big ? 12 : 0)
             // Gleicht der tiefste Preis dem heutigen, sagt die Zeile nichts Neues.
             if let stats = watch.stats, stats.count >= 2, let current = watch.current, stats.lowest < current - 0.004 {
                 Text(T("stats.lowest", (stats.lowest + watch.aufschlag).money(watch.currency)))
@@ -522,6 +522,7 @@ struct MarkRow: View {
     var onDelete: (() -> Void)? = nil
     @State private var offset: CGFloat = 0
     @State private var base: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Breite der Fläche „Löschen“ hinter der Zeile.
     private static let reveal: CGFloat = 104
 
@@ -531,6 +532,7 @@ struct MarkRow: View {
             FlexGap()
             Text(total.money(currency)).schrift(.neben, .medium).foregroundStyle(Palette.ink)
         }
+        .padding(.vertical, typeSize.isAccessibilitySize ? 12 : 0)
         .frame(minHeight: 48)
         .background(Palette.paper)
         .contentShape(Rectangle())
@@ -595,6 +597,7 @@ struct VariantChoice: Identifiable {
 /// „Welche Ausführung?“ – die Seite nennt mehrere Preise, der Link sagt nicht, welche gemeint ist. Tippen wählt.
 struct VariantSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     let variants: [PriceParser.Variant]
     let pick: (PriceParser.Variant) -> Void
 
@@ -624,7 +627,7 @@ struct VariantSheet: View {
             FlexGap()
             Text(v.price.money(v.currency ?? "EUR")).schrift(.text, .medium).foregroundStyle(Palette.ink).fixedSize()
         }
-        .padding(.vertical, 4).frame(minHeight: 52)
+        .padding(.vertical, typeSize.isAccessibilitySize ? 12 : 4).frame(minHeight: 52)
         .overlay(alignment: .top) { GaugeRule() }
         .contentShape(Rectangle())
     }
@@ -659,6 +662,7 @@ struct ManualPriceSheet: View {
     @State private var text: String
     @State private var currency: String
     @FocusState private var tippt: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(watch: Watch) {
         self.watch = watch
@@ -670,11 +674,18 @@ struct ManualPriceSheet: View {
         KleinesBlatt(titel: T("detail.manual")) {
             Text(T("add.price")).schrift(.neben).foregroundStyle(Palette.muted).padding(.top, 16)
             PreisFeld(titel: T("add.price"), text: $text, currency: $currency, fest: !watch.canChangeCurrency, tippt: $tippt)
-            Text(T("manual.hint")).schrift(.neben).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            // Bei sehr großer Schrift steht der Knopf vor dem Hinweis, sonst läge er unter der Tastatur.
+            let big = typeSize.isAccessibilitySize
+            if !big { hinweis.padding(.top, 8) }
             BlockButton(title: T("action.save"), action: save).disabled(PriceParser.number(text) == nil)
                 .padding(.top, 16).accessibilityIdentifier("savePrice")
+            if big { hinweis.padding(.top, 24) }
         }
         .task { await Fokus.halte($tippt) }
+    }
+
+    private var hinweis: some View {
+        Text(T("manual.hint")).schrift(.neben).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
     }
 
     private func save() {

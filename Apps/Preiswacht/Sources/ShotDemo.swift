@@ -47,13 +47,13 @@ enum ShotDemo {
     private static var saved: Bool { an("shotSaved") }
 
     /// Wartet, bis das gewünschte Fenster oder Blatt ganz offen ist, höchstens zehn Sekunden. So entsteht kein Foto davor oder mittendrin.
-    static func warteAufFenster(_ passt: ([UIViewController]) -> Bool) async {
+    static func warteAufFenster(ganzOffen: Bool = true, _ passt: ([UIViewController]) -> Bool) async {
         for _ in 0..<100 {
             let offen = offeneFenster
-            if passt(offen), offen.last?.isBeingPresented == false { break }
+            if passt(offen), !ganzOffen || offen.last?.isBeingPresented == false { break }
             try? await Task.sleep(for: .milliseconds(100))
         }
-        try? await Task.sleep(for: .milliseconds(600))
+        if ganzOffen { try? await Task.sleep(for: .milliseconds(600)) }
     }
 
     /// Alles, was gerade übereinander liegt, von unten nach oben.

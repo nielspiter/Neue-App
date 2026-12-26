@@ -139,7 +139,7 @@ struct WatchListView: View {
         }
         if let url = top.shopURL {
             BlockButton(title: top.shopButton, oneLine: true) { openURL(url) }
-                .padding(.top, big ? 16 : 12)
+                .padding(.top, big ? 24 : 12)
                 .accessibilityIdentifier("hitShop")
         }
         if big {

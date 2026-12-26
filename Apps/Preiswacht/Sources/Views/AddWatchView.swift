@@ -38,12 +38,14 @@ struct AddWatchView: View {
 
     /// Wohin der volle Knopf unter dem Formular führt. Ohne brauchbaren Link bewacht die App nichts, also holt er zuerst den Link.
     enum Abschluss: Equatable {
-        case linkFehlt, holen, anlegen
+        case linkFehlt, holen, anlegen, merken
 
         /// `geholt`: die Adresse, von der das Formular stammt. Steht jetzt eine andere im Feld, erst deren Preis zeigen.
-        static func von(link: String, geholt: String, hatEntwurf: Bool) -> Abschluss {
+        /// `lesbar`: Von dieser Seite kam ein Preis. Sonst kann die App ihn auch später nicht prüfen, also verspricht der Knopf es nicht.
+        static func von(link: String, geholt: String, hatEntwurf: Bool, lesbar: Bool = true) -> Abschluss {
             guard let adresse = PriceRules.normalizedURL(link)?.absoluteString else { return .linkFehlt }
-            return hatEntwurf && !geholt.isEmpty && adresse != geholt ? .holen : .anlegen
+            guard hatEntwurf, !geholt.isEmpty else { return .anlegen }
+            return adresse != geholt ? .holen : lesbar ? .anlegen : .merken
         }
     }
 
@@ -116,8 +118,8 @@ struct AddWatchView: View {
     @FocusState private var priceFocused: Bool
     /// Linkzeile im Formular.
     @FocusState private var zeileFocused: Bool
-    /// Auf dem Foto der Zustimmung bleibt alles leer, bis ihr Blatt ganz offen ist.
-    @State private var wartetAufsFoto = ShotDemo.form == "zustimmung"
+    /// Auf Fotos bleibt alles leer, bis das Blatt der Zustimmung oder die Tastatur kommt.
+    @State private var wartetAufsFoto = ["zustimmung", "link-fehler", "link-tippen"].contains(ShotDemo.form ?? "")
     /// Höhe von Titel, Reitern und Meldung: Das Schild bekommt den Rest.
     @State private var kopfHoch: CGFloat = 0
 
@@ -127,7 +129,9 @@ struct AddWatchView: View {
     private var zeigtFeld: Bool { way == .link && !hasDraft && !working && (linkOffen || !link.isEmpty) }
     /// Die eingetippte Adresse in der Form, in der sie geholt und gespeichert wird.
     private var adresse: String? { PriceRules.normalizedURL(link)?.absoluteString }
-    private var abschluss: Abschluss { .von(link: link, geholt: filled.url, hatEntwurf: hasDraft) }
+    private var abschluss: Abschluss { .von(link: link, geholt: filled.url, hatEntwurf: hasDraft, lesbar: lesbar) }
+    /// Die geholte Seite nannte einen Preis für genau diese Ausführung. Ohne Netz ist es offen, dann versucht es die App später.
+    private var lesbar: Bool { offline || (fetchedAt != nil && !fromOnly && varianten.isEmpty) }
     private var zeigtMeldung: Bool { !message.isEmpty || !varianten.isEmpty }
 
     var body: some View {
@@ -142,6 +146,7 @@ struct AddWatchView: View {
             // Der Hinweis galt der vorigen Eingabe.
             .onChange(of: link) { _, _ in if !hasDraft, !working { message = "" } }
             .onChange(of: linkFocused) { _, an in
+                if an { wartetAufsFoto = false }
                 // Tastatur geschlossen, Feld leer: Das Schild kommt zurück.
                 guard !an, !linkBleibt, !working, link.trimmingCharacters(in: .whitespaces).isEmpty else { return }
                 linkOffen = false
@@ -356,6 +361,8 @@ struct AddWatchView: View {
             // Preis bekannt: den Wunschpreis gleich an der Goldlinie ziehen. Sonst eine einfache Zeile.
             if let base = totalToday { wunsch(base) }
             zeilen.padding(.top, totalToday == nil ? 12 : 0)
+            // Bei sehr großer Schrift nähmen zwei Knöpfe im Fuß dem Formular den Platz.
+            if big, abschluss == .linkFehlt, !working { nurMerken.padding(.top, 16) }
         }
     }
 
@@ -423,19 +430,23 @@ struct AddWatchView: View {
                 BlockButton(title: T("add.fetch")) { Task { await fetchLink() } }.accessibilityIdentifier("saveWatch")
             case .anlegen:
                 BlockButton(title: T("add.save"), action: save).disabled(!canSave).accessibilityIdentifier("saveWatch")
+            case .merken:
+                BlockButton(title: T("add.keepOnly"), action: save).disabled(!canSave).accessibilityIdentifier("saveWatch")
             case .linkFehlt:
-                VStack(spacing: big ? 4 : 0) {
+                VStack(spacing: 0) {
                     if zeileFocused, canPaste {
                         PasteBar(onText: linkEinsetzen).accessibilityIdentifier("pasteLink")
                     } else {
                         BlockButton(title: T("add.linkWatch"), action: linkVerlangen).accessibilityIdentifier("addLinkRow")
                     }
                     // Beim Eintippen braucht das Formular den Platz.
-                    if !zeileFocused { TextKnopf(title: T("add.keepOnly"), action: save).disabled(!canSave).accessibilityIdentifier("keepOnly") }
+                    if !zeileFocused, !big { nurMerken }
                 }
             }
         }
     }
+
+    private var nurMerken: some View { TextKnopf(title: T("add.keepOnly"), action: save).disabled(!canSave).accessibilityIdentifier("keepOnly") }
 
     /// Schreibmarke in die Linkzeile. Steht dort etwas, das kein Link ist, sagt die Meldung es.
     private func linkVerlangen() {
@@ -670,6 +681,7 @@ struct AddWatchView: View {
             ausgefuellt()
             if !preis { price = "" }
             link = "shop-a.example/p/1"
+            fetchedAt = preis ? now : nil
             filled = PageFill(url: "https://shop-a.example/p/1", title: title, shop: shop, price: price)
         }
         switch form {
@@ -691,17 +703,19 @@ struct AddWatchView: View {
             spaeter {
                 showConsent = true
                 Task {
-                    // Zwei Blätter übereinander: dieses und die Zustimmung.
-                    await ShotDemo.warteAufFenster { $0.count >= 2 }
+                    // Zwei Blätter übereinander: dieses und die Zustimmung. Schon wenn sie hochfährt, erscheint die Seite dahinter.
+                    await ShotDemo.warteAufFenster(ganzOffen: false) { $0.count >= 2 }
                     wartetAufsFoto = false
                 }
             }
         case "link": way = .link
         case "link-tippen":
+            zeigeSpaetestens()
             way = .link
             link = "shop-a.example/p/1"
             spaeter(tippeLink)
         case "link-fehler":
+            zeigeSpaetestens()
             way = .link
             spaeter(noLink)
         case "link-laedt", "ausfuehrung":
@@ -723,11 +737,20 @@ struct AddWatchView: View {
             way = .photo
         case "ausfuehrung-offen":
             geholt(preis: false)
+            fetchedAt = now
             varianten = Self.beispielVarianten
         case "hand":
             way = .hand
             ausgefuellt()
         default: break
+        }
+    }
+
+    /// Kommt die Tastatur nicht, zeigt das Foto die Seite trotzdem.
+    private func zeigeSpaetestens() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(8))
+            wartetAufsFoto = false
         }
     }
 
