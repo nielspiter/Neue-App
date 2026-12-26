@@ -591,7 +591,8 @@
 "measure.add.offer" = "Do oferty";
 "send.to" = "dla %@";
 "send.toEmail" = "Do %@";
-"paywall.line.free" = "Bez subskrypcji: łącznie 3 dokumenty i 3 zdjęcia.";
+"paywall.line.free" = "Bez subskrypcji: łącznie 3 dokumenty i 3 propozycje ze zdjęć.";
+"paywall.perMonth.saves" = "%1$@ mies., taniej o %2$@";
 "pay.confirm" = "%1$@: zapłacono %2$@?";
 "pay.confirm.today" = "Dziś zapłacono całość";
 "pay.confirm.other" = "Inna kwota lub inny dzień";

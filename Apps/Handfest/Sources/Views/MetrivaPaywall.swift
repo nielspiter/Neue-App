@@ -311,7 +311,7 @@ struct MetrivaPaywall: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(coreText(offer.isYearly ? "plan.yearly" : "plan.monthly")).font(.app(.body, isOn ? .semibold : .regular))
                 if let perMonth = offer.perMonth {
-                    Text(T("paywall.perMonth", perMonth.unbroken))
+                    Text(offer.saving.map { T("paywall.perMonth.saves", perMonth.unbroken, $0.unbroken) } ?? T("paywall.perMonth", perMonth.unbroken))
                         .font(.app(.subheadline))
                         .foregroundStyle(Palette.muted)
                 }
@@ -496,6 +496,15 @@ private struct BilledSample: View {
     var statusBar: CGFloat = 0
     /// Höhe unterhalb der Statusleiste.
     let height: CGFloat
+    @Environment(\.colorScheme) private var scheme
+
+    /// Grund hinter Uhr und „Metriva Plus“. Dunkel fast deckend bis unter den Namen: Die helle Schrift steht dort auf dem hellen Fenster.
+    private var shade: LinearGradient {
+        let isDark = scheme == .dark
+        return LinearGradient(stops: [.init(color: Palette.canvas.opacity(isDark ? 0.94 : 0.85), location: 0),
+                                      .init(color: Palette.canvas.opacity(isDark ? 0.88 : 0.6), location: isDark ? 0.8 : 0.6),
+                                      .init(color: Palette.canvas.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+    }
 
     var body: some View {
         MeasuredPhoto()
@@ -503,9 +512,7 @@ private struct BilledSample: View {
             .frame(height: height + statusBar)
             .overlay(alignment: .top) {
                 if statusBar > 0 {
-                    LinearGradient(stops: [.init(color: Palette.canvas.opacity(0.85), location: 0), .init(color: Palette.canvas.opacity(0.6), location: 0.6),
-                                           .init(color: Palette.canvas.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
-                        .frame(height: statusBar + 62)
+                    shade.frame(height: statusBar + 62)
                 }
             }
             .overlay(alignment: .bottom) { position.padding(.horizontal, 20).padding(.bottom, 10) }

@@ -591,7 +591,8 @@
 "measure.add.offer" = "Ajouter au devis";
 "send.to" = "à %@";
 "send.toEmail" = "À %@";
-"paywall.line.free" = "Sans abonnement : 3 documents, 3 photos au total.";
+"paywall.line.free" = "Sans abonnement : 3 documents et 3 suggestions photo au total.";
+"paywall.perMonth.saves" = "%1$@ par mois, économie %2$@";
 "pay.confirm" = "%1$@ : %2$@ payés ?";
 "pay.confirm.today" = "Tout payé aujourd’hui";
 "pay.confirm.other" = "Autre montant ou autre jour";

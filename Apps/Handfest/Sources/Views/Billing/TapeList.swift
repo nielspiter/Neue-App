@@ -100,7 +100,8 @@ struct TapeList<Row: View, Now: View>: View {
             now()
                 .padding(.leading, textX)
                 .padding(.trailing, Tape.margin)
-                .padding(.top, continuesBlock ? 11 : (isLarge ? 44 : 13))
+                // Unter dem bezahlten Block braucht „Noch offen“ Luft zur grünen Kante.
+                .padding(.top, continuesBlock ? 20 : (isLarge ? 44 : 13))
                 .padding(.bottom, continuesBlock ? 11 : 16)
         } else if !stop.entries.isEmpty || isLarge {
             Color.clear.frame(height: isLarge ? 44 : 32)

@@ -304,9 +304,18 @@ private struct PaidBlock: View {
             }
             amount(72)
             numberLine
-            // Ohne Haken: Beim Rollen bliebe sein Kreis sonst als schwarzer Rest unter der Uhr stehen; „bezahlt“ steht in Worten da.
+            // „bezahlt,“ und die Tage je in einer Zeile, der Haken steht neben der ersten. Ohne Kreis: Beim Rollen bliebe er sonst als
+            // schwarzer Rest unter der Uhr stehen.
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("status.paid") + ",").font(.app(.body, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                HStack(spacing: 8) {
+                    Text(T("status.paid") + ",").font(.app(.body, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                    Spacer(minLength: 0)
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 44, weight: .bold))
+                        .foregroundStyle(Palette.onLime)
+                        .opacity(isChecked ? 1 : 0)
+                        .accessibilityHidden(true)
+                }
                 Text(span.text).font(.app(.body)).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, 8)
