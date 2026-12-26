@@ -10427,5 +10427,33 @@
  "formwerk2-tag60b": {
   "ok": false,
   "fehler": "Versuche verbraucht"
+ },
+ "haar-ansatz-mitte": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "haar-oberkopf-mitte": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "haar-wirbel-mitte": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "laechel-tag-4": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "laechel-tag-5": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "formwerk3-tag1": {
+  "ok": false,
+  "fehler": "Versuche verbraucht"
+ },
+ "formwerk3-tag90": {
+  "ok": false,
+  "fehler": "Ausgangsbild fehlt: erzeugt/formwerk3-tag1.png"
  }
 }
