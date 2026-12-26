@@ -34,6 +34,7 @@ struct HairPaywall: View {
     @Query(sort: \HairCheck.date) private var checks: [HairCheck]
     @State private var selectedID: String?
     @State private var isBuying = false
+    @ScaledMetric(relativeTo: .footnote) private var linkSize: CGFloat = 13
     @State private var isRestoring = false
     @State private var notice: PurchaseNotice?
     @State private var promise: Reminders.Promise = .none
@@ -116,12 +117,18 @@ struct HairPaywall: View {
             plans.padding(.top, 8)
             finePrint.padding(.top, 8)
             buyButton.padding(.top, 14)
-            HStack(spacing: 8) {
-                restoreLink
-                Spacer(minLength: 0)
-                termsLink
-                Spacer(minLength: 0)
-                privacyLink
+            // Alle drei Verweise gleich groß: so groß, wie sie zusammen in die Zeile passen.
+            ViewThatFits(in: .horizontal) {
+                linkRow(1)
+                linkRow(0.92)
+                linkRow(0.85)
+                linkRow(0.77)
+                VStack(alignment: .leading, spacing: 0) {
+                    restoreLink
+                    termsLink
+                    privacyLink
+                }
+                .font(.footnote)
             }
             .padding(.top, 2)
         }
@@ -319,6 +326,17 @@ struct HairPaywall: View {
         }
     }
 
+    private func linkRow(_ share: CGFloat) -> some View {
+        HStack(spacing: 8) {
+            restoreLink.fixedSize()
+            Spacer(minLength: 0)
+            termsLink.fixedSize()
+            Spacer(minLength: 0)
+            privacyLink.fixedSize()
+        }
+        .font(.system(size: linkSize * share))
+    }
+
     private var restoreLink: some View { link(CoreText.current("paywall.restore")) { restore() } }
     private var termsLink: some View { link(CoreText.current("paywall.terms")) { openURL(core.config.legal.terms) } }
     private var privacyLink: some View { link(CoreText.current("paywall.privacy")) { openURL(core.config.legal.privacy) } }
@@ -326,7 +344,8 @@ struct HairPaywall: View {
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(isLarge ? .body : .footnote)
+                // Ohne eigene Schrift gilt die der Zeile, siehe `linkRow`.
+                .font(isLarge ? .body : nil)
                 .foregroundStyle(Ink.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
