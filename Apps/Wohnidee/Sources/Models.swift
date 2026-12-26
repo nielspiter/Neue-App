@@ -61,7 +61,7 @@ struct InteriorProposal: Codable, Equatable {
         /// „Selbst machbar · 60 Min.“
         var facts: String {
             var parts = [diy ? T("result.diy") : T("result.pro")]
-            if minutes > 0 { parts.append(T("result.minutes", minutes)) }
+            if minutes > 0 { parts.append(T("result.minutes", minutes).replacingOccurrences(of: " ", with: "\u{00A0}")) }
             return parts.joined(separator: " · ")
         }
         var symbol: String {

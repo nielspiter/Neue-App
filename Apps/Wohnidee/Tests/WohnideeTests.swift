@@ -185,16 +185,22 @@ final class WohnideeTests: XCTestCase {
         XCTAssertNil(WallPaint.preview(of: wall(), draft: PaintDraft(hex: "#FFFFFF", name: "")))
     }
 
+    /// Bild der App oder eines der gerechneten Prüfbilder aus `Tests/Bilder`.
+    private func picture(_ name: String) throws -> UIImage {
+        if let url = Bundle(for: Self.self).url(forResource: name, withExtension: "jpg") { return try XCTUnwrap(UIImage(contentsOfFile: url.path), name) }
+        return try XCTUnwrap(UIImage(named: name), name)
+    }
+
     /// Deckkraft an Stellen eines Beispielbilds, in Anteilen von Breite und Höhe.
     private func coverage(_ name: String, _ taps: [PaintPoint], tolerance: Double = WallPaint.defaultTolerance) throws -> (at: (Double, Double) -> Int, share: Double) {
-        let pixels = try XCTUnwrap(UIImage(named: name).flatMap { PixelImage($0) }, name)
+        let pixels = try XCTUnwrap(PixelImage(try picture(name)), name)
         let mask = WallPaint.mask(in: pixels, points: taps, tolerance: tolerance)
         let share = Double(mask.filter { $0 > 127 }.count) / Double(max(mask.count, 1))
         return ({ x, y in Int(mask[Int(y * Double(pixels.height)) * pixels.width + Int(x * Double(pixels.width))]) }, share)
     }
 
     func testWhiteWallDoesNotSpillOntoCeilingAndSideWalls() throws {
-        let result = try coverage("DemoBedroom", [PaintPoint(x: 0.4, y: 0.25)])
+        let result = try coverage("Schlafzimmer-gerechnet", [PaintPoint(x: 0.4, y: 0.25)])
         for (x, y) in [(0.4, 0.25), (0.3, 0.4), (0.6, 0.3), (0.7, 0.4), (0.75, 0.3)] {
             XCTAssertGreaterThan(result.at(x, y), 200, "Wand \(x) \(y)")
         }
@@ -208,7 +214,7 @@ final class WohnideeTests: XCTestCase {
 
     func testColouredWallIsCoveredUpToTheFurniture() throws {
         let taps = [PaintPoint(x: 0.30, y: 0.30), PaintPoint(x: 0.24, y: 0.62), PaintPoint(x: 0.735, y: 0.60)]
-        let result = try coverage("DemoBefore", taps)
+        let result = try coverage("Wohnzimmer-gerechnet", taps)
         // Auch dicht neben Bild, Sofa und Kommode bleibt nichts von der alten Farbe.
         for (x, y) in [(0.25, 0.22), (0.3, 0.5), (0.6, 0.3), (0.85, 0.3), (0.42, 0.37), (0.495, 0.37), (0.22, 0.62), (0.735, 0.6)] {
             XCTAssertGreaterThan(result.at(x, y), 200, "Wand \(x) \(y)")
@@ -223,7 +229,7 @@ final class WohnideeTests: XCTestCase {
     /// Dinge vor einer farbigen Wand behalten ihre Farbe, und zwischen Sofa und Kommode bleibt kein Rest der alten.
     func testThingsInFrontOfAColouredWallKeepTheirColour() throws {
         // Ein einziger Tipp genügt, wie im Vorschlag.
-        let result = try coverage("DemoBefore", [PaintPoint(x: 0.56, y: 0.33)])
+        let result = try coverage("Wohnzimmer-gerechnet", [PaintPoint(x: 0.56, y: 0.33)])
         for (x, y) in [(0.735, 0.6), (0.755, 0.6), (0.22, 0.62), (0.85, 0.3)] {
             XCTAssertGreaterThan(result.at(x, y), 200, "Wand \(x) \(y)")
         }
@@ -232,8 +238,24 @@ final class WohnideeTests: XCTestCase {
             XCTAssertLessThan(result.at(x, y), 50, "Gegenstand \(x) \(y)")
         }
         // Die blaue Decke auf dem Bett gehört nicht zur weißen Wand.
-        let bed = try coverage("DemoBedroom", [PaintPoint(x: 0.4, y: 0.25)])
+        let bed = try coverage("Schlafzimmer-gerechnet", [PaintPoint(x: 0.4, y: 0.25)])
         XCTAssertLessThan(bed.at(0.35, 0.62), 50)
+    }
+
+    /// Fotografiertes Zimmer mit Holzboden, Korb und Decke, alle gelblich wie die Wand: Gefärbt wird trotzdem nur die Wand.
+    func testPhotographedRoomKeepsFloorAndBasket() throws {
+        for taps in [[PaintPoint(x: 0.52, y: 0.36)], [PaintPoint(x: 0.30, y: 0.30), PaintPoint(x: 0.24, y: 0.62), PaintPoint(x: 0.735, y: 0.60)]] {
+            let result = try coverage("DemoBefore", taps)
+            for (x, y) in [(0.25, 0.22), (0.3, 0.5), (0.6, 0.3), (0.85, 0.3), (0.22, 0.62), (0.735, 0.6)] {
+                XCTAssertGreaterThan(result.at(x, y), 200, "Wand \(x) \(y)")
+            }
+            // Decke, beide Seitenwände, Sofa, Bild, Kommode, Holzboden links, Korb.
+            for (x, y) in [(0.5, 0.12), (0.15, 0.4), (0.93, 0.45), (0.5, 0.6), (0.455, 0.37), (0.83, 0.65), (0.1, 0.78), (0.18, 0.76), (0.29, 0.69)] {
+                XCTAssertLessThan(result.at(x, y), 50, "Daneben \(x) \(y)")
+            }
+            XCTAssertGreaterThan(result.share, 0.22)
+            XCTAssertLessThan(result.share, 0.29)
+        }
     }
 
     /// Der Regler zeigt den gefärbten Anteil am Foto.
@@ -297,7 +319,7 @@ final class WohnideeTests: XCTestCase {
         let photo = try XCTUnwrap(UIImage(named: "DemoBefore"))
         XCTAssertNotNil(WallPaint.automatic(for: proposal, photo: photo))
         // Weiße Wand: Der Nutzer tippt selbst, statt eine unsaubere Fläche zu sehen.
-        XCTAssertNil(WallPaint.automatic(for: proposal, photo: try XCTUnwrap(UIImage(named: "DemoBedroom"))))
+        XCTAssertNil(WallPaint.automatic(for: proposal, photo: try picture("Schlafzimmer-gerechnet")))
         proposal.changes[0].spot = PhotoSpot(x: -1, y: -1)
         XCTAssertNil(proposal.wallDraft)
         proposal.changes.removeFirst()
@@ -306,7 +328,7 @@ final class WohnideeTests: XCTestCase {
 
     func testKeepingAPlaceDoesNotRemoveTheWall() throws {
         let taps = [PaintPoint(x: 0.4, y: 0.25), PaintPoint(x: 0.49, y: 0.22, keeps: true)]
-        let result = try coverage("DemoBedroom", taps)
+        let result = try coverage("Schlafzimmer-gerechnet", taps)
         XCTAssertLessThan(result.at(0.49, 0.22), 50)
         XCTAssertGreaterThan(result.at(0.3, 0.4), 200)
         XCTAssertGreaterThan(result.at(0.7, 0.4), 200)
@@ -435,20 +457,26 @@ final class WohnideeTests: XCTestCase {
 
     func testEveryStyleHasItsOwnPicture() {
         for style in Style.allCases { XCTAssertNotNil(UIImage(named: style.imageName), style.rawValue) }
-        for name in ["DemoBefore", "DemoProgress"] { XCTAssertNotNil(UIImage(named: name), name) }
-        XCTAssertNotNil(UIImage(named: "DemoBedroom"))
-        XCTAssertNotNil(UIImage(named: "DemoRoom"))
+        for name in Beispielraum.names + ["DemoBedroom", "DemoKitchen", "DemoBalcony", "DemoBalconyDone"] { XCTAssertNotNil(UIImage(named: name), name) }
+    }
+
+    /// Je Schritt ein Bild, alle im selben Ausschnitt, damit beim Umschalten nichts springt.
+    func testExampleRoomHasOnePictureForEveryStep() throws {
+        XCTAssertEqual(Beispielraum.last, try demo().changes.count)
+        let first = try XCTUnwrap(Beispielraum.image(after: 0))
+        for step in 0...Beispielraum.last { XCTAssertEqual(Beispielraum.image(after: step)?.size, first.size, "\(step)") }
+        XCTAssertNil(Beispielraum.image(after: Beispielraum.last + 1))
+        XCTAssertEqual(first.size.width / first.size.height, 4.0 / 3, accuracy: 0.01)
     }
 
     /// Der Schattenstreifen rechts neben dem Bild gehört zur Wand, das Bild selbst nicht.
     func testShadowBesideAPictureIsPainted() throws {
-        let wall = try coverage("DemoBefore", [PaintPoint(x: 0.52, y: 0.36)])
+        let wall = try coverage("Wohnzimmer-gerechnet", [PaintPoint(x: 0.52, y: 0.36)])
         XCTAssertGreaterThan(wall.at(0.4875, 0.37), 127)
         XCTAssertLessThan(wall.at(0.44, 0.37), 60)
     }
 
     func testExamplePiecesMatchTheStepsInEveryLanguage() throws {
-        for piece in Musterstueck.allCases { XCTAssertNotNil(UIImage(named: piece.imageName), piece.rawValue) }
         for language in AppLanguage.all.map(\.code) {
             let name = language == "de" ? "DemoProposal" : "DemoProposal-\(language)"
             let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "json"), language)
@@ -473,17 +501,17 @@ final class WohnideeTests: XCTestCase {
         XCTAssertNil(piece("Runder Couchtisch", "furniture", room: nil))
     }
 
-    func testExamplePieceSitsOnItsSpotAndTheNumberStaysFree() {
-        let frame = CGSize(width: 393, height: 336)
-        let area = SpotMap.fill(CGSize(width: 1200, height: 900), frame, SpotMap.center)
-        let point = SpotMap.position(PhotoSpot(x: 48, y: 72), image: CGSize(width: 1200, height: 900), frame: frame)
-        let rect = Musterstueck.tisch.rect(at: point, area: area)
-        XCTAssertTrue(rect.contains(point))
-        XCTAssertEqual(rect.width, area.width * 0.216, accuracy: 0.5)
-        let blocked = [CGRect(x: rect.maxX - 30, y: rect.minY - 20, width: 60, height: 40)]
-        let disc = SpotMap.corner(of: rect, radius: 14, frame: frame, blocked: blocked)
-        XCTAssertFalse(blocked[0].contains(disc))
-        XCTAssertTrue(CGRect(origin: .zero, size: frame).contains(disc))
+    /// Der kleine Ausschnitt liegt ganz im Bild und zeigt die Stelle, an der sein Schritt passiert.
+    func testExamplePieceShowsItsPlaceInTheFinishedRoom() throws {
+        let image = try XCTUnwrap(Beispielraum.image(after: Beispielraum.last)).size
+        for change in try demo().changes {
+            guard let piece = Musterstueck.passend(zu: change, room: "living") else { continue }
+            let half = piece.crop.side * image.height / 2
+            let area = CGRect(x: piece.crop.x * image.width - half, y: piece.crop.y * image.height - half, width: half * 2, height: half * 2)
+            XCTAssertTrue(CGRect(origin: .zero, size: image).contains(area), piece.rawValue)
+            let spot = try XCTUnwrap(change.spot)
+            XCTAssertTrue(area.contains(CGPoint(x: CGFloat(spot.x) / 100 * image.width, y: CGFloat(spot.y) / 100 * image.height)), piece.rawValue)
+        }
     }
 
     func testOwnFontIsInstalled() {

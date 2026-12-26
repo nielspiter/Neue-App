@@ -1,7 +1,8 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). 01 bis 12 heißen wie im Entwurf.
 # -seedDemo YES (zwei Beispielräume), -seedDone YES (fertiger Raum), -seedEmpty YES (kein Raum): alle drei löschen vorher, was da ist.
-# -shotStep 3 tippt im Vorschlag den dritten Schritt an.
-# -shotPick YES öffnet die Auswahl vor der Kamera, -shotStart ansehen|bezahlt ein Blatt der Startseite.
+# -shotStep 3 tippt im Vorschlag (auch im Beispiel) den dritten Schritt an.
+# -shotPick YES öffnet die Auswahl vor der Kamera, -shotStart ansehen|bezahlt ein Blatt der Startseite,
+# -shotStart beispiel (mit -seedEmpty YES) den Beispiel-Vorschlag, in dem sich das Zimmer mit jedem Schritt ändert.
 light
 # Leere Zustände zuerst
 01-einstieg -shotStage 0
@@ -11,8 +12,10 @@ light
 # Hauptzustand
 02-start -shotStage 2 -seedDemo YES
 04-vorschlag -shotStage 2 -seedEmpty YES -shotScan YES
-37-vorschlag-tisch -shotStage 2 -seedEmpty YES -shotScan YES -shotStep 3
-38-vorschlag-pflanze -shotStage 2 -seedEmpty YES -shotScan YES -shotStep 5
+37-beispiel-tisch -shotStage 2 -seedEmpty YES -shotStart beispiel -shotStep 3
+38-beispiel-pflanze -shotStage 2 -seedEmpty YES -shotStart beispiel -shotStep 5
+40-vorschlag-angetippt -shotStage 2 -seedEmpty YES -shotScan YES -shotStep 3
+41-beispiel -shotStage 2 -seedEmpty YES -shotStart beispiel
 05-raeume -shotStage 2 -seedDemo YES -startTab rooms
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 08-farbe-testen -shotStage 2 -seedDemo YES -shotOpen farbe

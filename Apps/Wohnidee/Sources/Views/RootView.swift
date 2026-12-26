@@ -194,7 +194,7 @@ struct RootView: View {
         if let room = all.max(by: { $0.lastWorkedAt < $1.lastWorkedAt }) { open(room) }
     }
 
-    /// Automatische Store-Bildschirmfotos (`-shotScan YES`): ein eigenes, selbst gerechnetes Beispiel-Wohnzimmer statt des
+    /// Automatische Store-Bildschirmfotos (`-shotScan YES`): ein Beispiel-Wohnzimmer (mit KI erzeugt, im Store als Beispiel beschriften) statt des
     /// leeren Simulator-Kamerabilds, ohne Demo-Etikett (die echte App zeigt das Foto des Nutzers und kein Etikett).
     private static var isScreenshotRun: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
 

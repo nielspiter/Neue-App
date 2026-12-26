@@ -100,7 +100,7 @@ private struct BeispielWand: View {
     let showsNote: Bool
 
     var body: some View {
-        let image = UIImage(named: "DemoProgress") ?? UIImage()
+        let image = UIImage(named: "DemoStep1") ?? UIImage()
         RaumFoto(image: image, marks: .none, tag: T("ideas.example.label"), height: height, isUnderClock: true)
             .overlay {
                 if showsNote { GeometryReader { geo in note(image: image.size, frame: geo.size) } }

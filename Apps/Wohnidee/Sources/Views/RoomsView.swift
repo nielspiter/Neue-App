@@ -218,7 +218,8 @@ struct RoomDetailView: View {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(spacing: 0) {
                     RoomHero(room: room, selected: room.nextIndex) { viewing = StepTarget(room: room, index: $0) }
-                    Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: room.nextIndex) {
+                    Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: room.nextIndex,
+                                  numbersSelectedOnly: true) {
                         viewing = StepTarget(room: room, index: $0)
                     }
                 }

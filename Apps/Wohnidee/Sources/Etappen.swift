@@ -47,17 +47,6 @@ enum SpotMap {
         return isFree(place(isUp)) || !isFree(place(!isUp)) ? place(isUp) : place(!isUp)
     }
 
-    /// Mitte der Nummer an einer Ecke des Beispielstücks: die erste freie, zuerst rechts oben.
-    static func corner(of rect: CGRect, radius: CGFloat, frame: CGSize, blocked: [CGRect] = []) -> CGPoint {
-        let corners = [CGPoint(x: rect.maxX - 4, y: rect.minY + 4), CGPoint(x: rect.maxX - 4, y: rect.maxY - 4),
-                       CGPoint(x: rect.minX + 4, y: rect.minY + 4), CGPoint(x: rect.minX + 4, y: rect.maxY - 4)]
-        let free = corners.first { center in
-            let area = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
-            return CGRect(origin: .zero, size: frame).contains(area) && !blocked.contains { $0.intersects(area) }
-        }
-        return free ?? corners[1]
-    }
-
     static func position(_ spot: PhotoSpot, image: CGSize, frame: CGSize, anchor: CGPoint = SpotMap.center) -> CGPoint {
         let area = fill(image, frame, anchor)
         return CGPoint(x: area.minX + area.width * CGFloat(spot.x) / 100, y: area.minY + area.height * CGFloat(spot.y) / 100)

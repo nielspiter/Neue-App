@@ -41,9 +41,9 @@ struct EinstiegView: View {
     // MARK: Drei Etappen
 
     private static let band: CGFloat = 14
-    /// Schnitte zwischen den drei Streifen, in Anteilen der Breite.
-    private static let cuts: [CGFloat] = [0, 0.234, 0.478, 1]
-    private static let stages: [(image: String, done: Int)] = [("DemoBefore", 0), ("DemoProgress", 1), ("DemoRoom", 5)]
+    /// Schnitte zwischen den drei Streifen, in Anteilen der Breite: Der neue Tisch liegt ganz im zweiten, Lampe und Pflanze im dritten.
+    private static let cuts: [CGFloat] = [0, 0.234, 0.58, 1]
+    private static let stages: [(image: String, done: Int)] = [("DemoBefore", 0), ("DemoStep3", 3), ("DemoRoom", 5)]
 
     private func label(_ index: Int) -> String {
         switch index {

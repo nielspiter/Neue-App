@@ -349,9 +349,9 @@ private struct BeispielSchritte: View {
 
     static var changes: [InteriorProposal.Change] {
         let steps: [(String, Int, Int, PhotoSpot)] = [
-            (T("paywall.demo.1"), 50, 120, PhotoSpot(x: 8, y: 43)),
-            (T("paywall.demo.2"), 40, 90, PhotoSpot(x: 53, y: 46)),
-            (T("paywall.demo.3"), 60, 140, PhotoSpot(x: 73, y: 61))
+            (T("paywall.demo.1"), 60, 140, PhotoSpot(x: 15, y: 47)),
+            (T("paywall.demo.2"), 30, 70, PhotoSpot(x: 55, y: 42)),
+            (T("paywall.demo.3"), 20, 50, PhotoSpot(x: 73, y: 76))
         ]
         return steps.map { title, low, high, spot in
             InteriorProposal.Change(title: title, kind: "decor", detail: "", diy: true, priceMin: low, priceMax: high, minutes: 0, spot: spot)
@@ -359,7 +359,7 @@ private struct BeispielSchritte: View {
     }
 
     var body: some View {
-        let image = UIImage(named: "DemoBedroom") ?? UIImage()
+        let image = UIImage(named: "DemoKitchen") ?? UIImage()
         let changes = Self.changes
         // Auf kleinen iPhones ist das Bild zu kurz für Schilder: Dann stehen nur die Nummern darin.
         let hasLabels = height >= 236
@@ -372,7 +372,7 @@ private struct BeispielSchritte: View {
 
     private func labels(_ changes: [InteriorProposal.Change], image: CGSize, frame: CGSize) -> some View {
         // Oberkante der drei Schilder: das erste unter seiner Stelle, die beiden anderen darüber.
-        let tops: [CGFloat] = [frame.height * 0.58, max(frame.height * 0.242, 62), frame.height * 0.412]
+        let tops: [CGFloat] = [frame.height * 0.58, max(frame.height * 0.2, 62), frame.height * 0.412]
         // Der Strich der ersten Stelle endet im Schild, nicht an seiner runden Ecke.
         let first = SpotMap.position(changes[0].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame).x
         return ZStack(alignment: .topLeading) {

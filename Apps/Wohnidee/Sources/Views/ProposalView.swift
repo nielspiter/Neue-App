@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Ergebnis: das eigene Foto groß, jeder Schritt an seiner Stelle, darunter der Vorschlag mit ehrlicher Summe als Spanne.
-/// Was von der KI kommt, ist so beschriftet; im Foto selbst ändert die KI nichts, Beispielstücke liegen freigestellt darauf.
+/// Was von der KI kommt, ist so beschriftet; im Foto selbst ändert die KI nichts.
 struct ProposalView: View {
     let photo: UIImage
     let proposal: InteriorProposal
@@ -15,6 +15,8 @@ struct ProposalView: View {
     /// Dieselben Fotos mit einer Korrektur neu auswerten; `nil`, wenn das nicht mehr geht.
     var onCorrect: (([String: String]) -> Void)?
     let onSave: (SavedRoom) -> Void
+    /// Nur im Beispiel vor dem ersten Foto: Der Hauptknopf führt zur Kamera statt zum Sichern, und das Zimmer ändert sich mit jedem Schritt.
+    var onFirstPhoto: (() -> Void)?
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var paint: PaintDraft?
@@ -27,6 +29,7 @@ struct ProposalView: View {
     @State private var selected: Int?
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var isExample: Bool { onFirstPhoto != nil }
 
     var body: some View {
         if proposal.isUsable {
@@ -35,22 +38,20 @@ struct ProposalView: View {
                     .overlay(alignment: .top) { controls }
             } content: {
                 VStack(alignment: .leading, spacing: 0) {
-                    Budgetstrecke(changes: proposal.changes, budget: request.budget, selected: selected, onSelect: select)
+                    Budgetstrecke(changes: proposal.changes, budget: request.budget, selected: selected,
+                                  numbersSelectedOnly: true, onSelect: select)
                     VStack(alignment: .leading, spacing: 28) {
                         VStack(alignment: .leading, spacing: 14) {
                             intro
                             steps
                         }
                         VorschlagRest(proposal: proposal)
-                        VStack(spacing: 8) {
-                            Button(preview == nil ? T("paint.open") : T("paint.change")) { paints = true }
-                                .buttonStyle(.grundrissQuiet)
-                                .accessibilityIdentifier("result.paint")
-                            Button(T("result.retake"), action: onRetake).buttonStyle(.grundrissLink)
-                        }
+                        if !isExample { ownRoom }
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(T("result.tap")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                                .fixedSize(horizontal: false, vertical: true)
+                            if !isExample {
+                                Text(T("result.tap")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                             VorschlagHinweise(proposal: proposal)
                         }
                     }
@@ -60,10 +61,16 @@ struct ProposalView: View {
                 }
             }
             .festerFuss {
-                Button(T("result.save")) { save() }
-                    .buttonStyle(.grundriss)
-                    .disabled(saved)
-                    .accessibilityIdentifier("result.save")
+                if let onFirstPhoto {
+                    Button(action: onFirstPhoto) { Label(T("ideas.first.photo"), systemImage: "camera") }
+                        .buttonStyle(.grundriss)
+                        .accessibilityIdentifier("example.photo")
+                } else {
+                    Button(T("result.save")) { save() }
+                        .buttonStyle(.grundriss)
+                        .disabled(saved)
+                        .accessibilityIdentifier("result.save")
+                }
             }
             .grundrissScreen()
             .task {
@@ -97,24 +104,39 @@ struct ProposalView: View {
     }
 
     /// Mit Farbprobe: links das Zimmer heute, rechts dieselbe Wand in der vorgeschlagenen Farbe. Die Nummern zeigen, wo die Schritte
-    /// passieren. Ein angetippter Schritt stellt ein Beispielstück an seine Stelle; was davon Farbprobe und was Beispiel ist, steht darauf.
+    /// passieren. Ist ein Schritt angetippt, steht nur noch seine Nummer groß im Foto, und die Farbprobe füllt es ganz.
     @ViewBuilder private func picture(_ height: CGFloat) -> some View {
-        if let preview {
+        if isExample {
+            examplePicture(height)
+        } else if showsSelected {
+            RaumFoto(image: preview ?? photo, changes: proposal.changes, selected: selected, marks: .selected,
+                     tag: preview == nil ? nil : T("paint.wall.only"), height: height, isUnderClock: true, onSelect: select)
+        } else if let preview {
             Vorhang(before: photo, after: preview, height: height, share: Self.curtain, isUnderClock: true, handleAt: Self.handle,
-                    afterLabel: piece == nil ? T("paint.wall.only") : T("piece.tag"), showsBeforeLabel: false) { frame in
-                FotoMarken(changes: proposal.changes, selected: selected, piece: piece, image: photo.size, frame: frame,
+                    afterLabel: T("paint.wall.only"), showsBeforeLabel: false) { frame in
+                FotoMarken(changes: proposal.changes, image: photo.size, frame: frame,
                            blocked: RaumFoto.controls(frame.width) + [grip(frame), sign(frame)], onSelect: select)
             }
         } else {
-            RaumFoto(image: photo, changes: proposal.changes, selected: selected, tag: piece == nil ? nil : T("piece.label"), height: height,
-                     isUnderClock: true, piece: piece, onSelect: select)
+            RaumFoto(image: photo, changes: proposal.changes, height: height, isUnderClock: true, onSelect: select)
         }
     }
 
-    /// Beispielstück zum angetippten Schritt, wenn es eines gibt und seine Stelle im Foto liegt.
-    private var piece: Musterstueck? {
-        guard let selected, proposal.changes.indices.contains(selected), proposal.changes[selected].spot?.isVisible ?? false else { return nil }
-        return Musterstueck.passend(zu: proposal.changes[selected], room: proposal.room.kind)
+    /// Das Beispielzimmer: vorher und fertig, oder so weit, wie es nach dem angetippten Schritt ist.
+    @ViewBuilder private func examplePicture(_ height: CGFloat) -> some View {
+        if let selected, let image = Beispielraum.image(after: selected + 1) {
+            RaumFoto(image: image, changes: proposal.changes, selected: selected, marks: .selected,
+                     tag: T("example.after", selected + 1), height: height, isUnderClock: true, onSelect: select)
+        } else {
+            Vorhang(before: photo, after: Beispielraum.image(after: Beispielraum.last) ?? photo, height: height, share: 0.36, isUnderClock: true,
+                    handleAt: 0.61, afterLabel: T("example.finished")) { _ in EmptyView() }
+        }
+    }
+
+    /// Der angetippte Schritt liegt im Foto; ohne Stelle bleiben alle Nummern stehen.
+    private var showsSelected: Bool {
+        guard let selected, proposal.changes.indices.contains(selected) else { return false }
+        return proposal.changes[selected].spot?.isVisible ?? false
     }
 
     private static let curtain = 0.31
@@ -133,7 +155,7 @@ struct ProposalView: View {
 
     private var controls: some View {
         HStack {
-            RundKnopf(symbol: "xmark", label: coreText("common.close"), isOnPhoto: true) { confirmsLeave = true }
+            RundKnopf(symbol: "xmark", label: coreText("common.close"), isOnPhoto: true) { if isExample { onClose() } else { confirmsLeave = true } }
                 .accessibilityIdentifier("result.close")
             Spacer(minLength: 0)
             if onCorrect != nil {
@@ -146,7 +168,7 @@ struct ProposalView: View {
 
     /// Die vorgeschlagene Wandfarbe gleich im eigenen Foto zeigen. Rechnet auf dem iPhone; geht es nicht sicher, bleibt das Foto, wie es ist.
     private func showColour() async {
-        guard !triedColour, paint == nil else { return }
+        guard !isExample, !triedColour, paint == nil else { return }
         triedColour = true
         let proposal = proposal
         let photo = photo
@@ -158,25 +180,28 @@ struct ProposalView: View {
 
     private func select(_ index: Int) { selected = selected == index ? nil : index }
 
-    /// Wohin die Schritte führen, von wem der Vorschlag kommt und was alles zusammen kostet; rechts ein kleines Bild des Stils.
-    private var intro: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(proposalTitle(steps: proposal.changes.count, style: request.style))
-                    .font(isLarge ? Grundriss.heading : Grundriss.name).tracking(-0.4).accessibilityAddTraits(.isHeader)
-                Text(isDemo ? T("result.demo") : (proposal.totalMax > 0 ? T("result.ai.sum", proposal.totalText) : T("result.ai")))
-                    .font(Grundriss.note).foregroundStyle(Grundriss.mute)
-            }
-            .minimumScaleFactor(0.8)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if !isLarge, let style = request.style {
-                Color.clear.frame(width: 60, height: 60)
-                    .overlay { Image(style.imageName).resizable().scaledToFill() }
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .accessibilityHidden(true)
-            }
+    /// Nur beim eigenen Foto: andere Wandfarben probieren oder neu fotografieren.
+    private var ownRoom: some View {
+        VStack(spacing: 8) {
+            Button(preview == nil ? T("paint.open") : T("paint.change")) { paints = true }
+                .buttonStyle(.grundrissQuiet)
+                .accessibilityIdentifier("result.paint")
+            Button(T("result.retake"), action: onRetake).buttonStyle(.grundrissLink)
         }
+    }
+
+    /// Wohin die Schritte führen, von wem der Vorschlag kommt und was alles zusammen kostet. Kein Bild des Stils: Es zeigte ein
+    /// anderes Zimmer, als die Schritte ergeben.
+    private var intro: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(proposalTitle(steps: proposal.changes.count, style: request.style))
+                .font(isLarge ? Grundriss.heading : Grundriss.name).tracking(-0.4).accessibilityAddTraits(.isHeader)
+            Text(isDemo ? T("result.demo") : (proposal.totalMax > 0 ? T("result.ai.sum", proposal.totalText) : T("result.ai")))
+                .font(Grundriss.note).foregroundStyle(Grundriss.mute)
+        }
+        .minimumScaleFactor(0.8)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Alle Schritte als Zeilen; Antippen zeigt Beschreibung und Dauer.
@@ -185,13 +210,19 @@ struct ProposalView: View {
             ForEach(proposal.changes.indices, id: \.self) { index in
                 Button { select(index) } label: {
                     VorschlagZeile(change: proposal.changes[index], number: index + 1, isOpen: selected == index,
-                                   hasPiece: selected == index && piece != nil)
+                                   piece: piece(index))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected == index ? .isSelected : [])
                 if index < proposal.changes.count - 1 { Hairline().padding(.leading, isLarge ? 0 : 38) }
             }
         }
+    }
+
+    /// Ausschnitt aus dem Beispielzimmer zum aufgeklappten Schritt; im Beispiel selbst zeigt ihn schon das große Bild.
+    private func piece(_ index: Int) -> Musterstueck? {
+        guard !isExample, !isLarge, selected == index else { return nil }
+        return Musterstueck.passend(zu: proposal.changes[index], room: proposal.room.kind)
     }
 
     /// Kein Raum erkannt: Grund in einem Satz, ein Knopf für ein neues Foto.
@@ -233,8 +264,8 @@ private struct VorschlagZeile: View {
     let change: InteriorProposal.Change
     let number: Int
     let isOpen: Bool
-    /// Im Foto steht gerade ein Beispielstück zu diesem Schritt.
-    var hasPiece = false
+    /// Beispiel für das gesuchte Stück, neben der Beschreibung.
+    var piece: Musterstueck?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -251,14 +282,17 @@ private struct VorschlagZeile: View {
                 }
             }
             if isOpen {
-                VStack(alignment: .leading, spacing: 2) {
-                    if !change.detail.isEmpty { Text(change.detail) }
-                    Text(change.facts)
-                    if hasPiece { Text(T("piece.note")) }
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if !change.detail.isEmpty { Text(change.detail) }
+                        Text(change.facts)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if let piece { MusterKarte(piece: piece) }
                 }
                 .font(Grundriss.note)
                 .foregroundStyle(Grundriss.mute)
-                .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, typeSize.isAccessibilitySize ? 0 : 38)
             }
         }

@@ -3,7 +3,6 @@ import numpy as np, glob, os
 from PIL import Image, ImageFilter
 import sys
 R,O=sys.argv[1].rstrip('/')+'/',sys.argv[2].rstrip('/')+'/'
-NAMEN=dict(vorher='DemoBefore',nachher='DemoRoom',zwischenstand='DemoProgress',bett='DemoBedroom')
 def load(p): return np.asarray(Image.open(p).convert('RGB')).astype(np.float32)/255
 lin=lambda x: np.where(x<=.04045,x/12.92,((x+.055)/1.055)**2.4); gam=lambda x: np.where(x<=.0031308,x*12.92,1.055*np.clip(x,0,None)**(1/2.4)-.055)
 def tone(a):
@@ -17,6 +16,4 @@ if __name__=='__main__':
     # python post.py <Ordner mit gerechneten PNG> <Zielordner>; die JPG kommen danach in Resources/Assets.xcassets.
     for p in sorted(glob.glob(R+'*.png')):
         n=os.path.basename(p)[:-4]
-        if n in('maske','bettmaske','vorher_weiss'): continue
-        if n in NAMEN: finish(load(p),NAMEN[n],w=1200)
-        else: finish(load(p),'Stil-'+n,86)
+        finish(load(p),'Stil-'+n,86)

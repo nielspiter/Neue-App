@@ -21,6 +21,11 @@ struct IdeasView: View {
     @State private var picked: Int?
     @State private var viewing: StepTarget?
     @State private var paying: StepTarget?
+    /// Erster Start: der ganze Beispiel-Vorschlag, und ob es danach zur Kamera geht.
+    @State private var showsExample = false
+    @State private var wantsPhoto = false
+    /// Welcher Schritt des Beispielzimmers beim ersten Start gezeigt wird.
+    @State private var exampleStep = 2
 
     /// Zuletzt bearbeiteter offener Raum, sonst der zuletzt fertig gewordene.
     static func current(_ rooms: [SavedRoom]) -> SavedRoom? {
@@ -57,6 +62,7 @@ struct IdeasView: View {
         .sheet(item: $paying) { target in
             BezahltBlatt(target: target) { if let index = target.index { toggle(target.room, index) } }
         }
+        .fullScreenCover(isPresented: $showsExample, onDismiss: startAfterExample) { example }
         .task { await openForShot() }
     }
 
@@ -85,23 +91,7 @@ struct IdeasView: View {
 
     /// Name des Raums als Pille auf dem Foto; öffnet den Raum.
     private func roomPill(_ room: SavedRoom) -> some View {
-        Button { onOpen(room) } label: {
-            HStack(spacing: 8) {
-                Text(room.name).font(Grundriss.strong).lineLimit(1).minimumScaleFactor(0.6)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
-            }
-            .foregroundStyle(Color(hex: Grundriss.inkHex))
-            .padding(.horizontal, 16)
-            .frame(minHeight: PremiumMetrics.tapTarget)
-            .background(Capsule().fill(Color.white).shadow(color: .black.opacity(0.16), radius: 6, y: 1))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .padding(.horizontal, Grundriss.gutter)
-        .modifier(UnterUhr())
-        .accessibilityHint(T("ideas.open"))
-        .accessibilityIdentifier("ideas.active")
+        FotoPille(title: room.name, hint: T("ideas.open"), id: "ideas.active") { onOpen(room) }
     }
 
     private func pick(_ index: Int) {
@@ -203,9 +193,10 @@ struct IdeasView: View {
 
     private var firstStart: some View {
         FotoSeite(height: isLarge ? .fixed(300) : .fills(least: 230, most: 520)) { height in
-            BeispielZimmer(height: height)
+            BeispielZimmer(height: height, selected: $exampleStep) { showsExample = true }
         } content: {
             VStack(alignment: .leading, spacing: 8) {
+                exampleLine.padding(.bottom, 14)
                 GrundrissTitle(title: T("ideas.first.title"))
                 Text(T("ideas.first.d")).font(Grundriss.body).fixedSize(horizontal: false, vertical: true)
                 Button(T("manual.open"), action: onManual)
@@ -213,7 +204,7 @@ struct IdeasView: View {
                     .accessibilityIdentifier("manual.open")
             }
             .padding(.horizontal, Grundriss.gutter)
-            .padding(.top, 24)
+            .padding(.top, 10)
         }
         .festerFuss {
             Button(action: onNew) { Label(T("ideas.first.photo"), systemImage: "camera") }
@@ -222,10 +213,45 @@ struct IdeasView: View {
         }
     }
 
-    /// Nur für Bildschirmfotos (`-shotStart ansehen|bezahlt`): öffnet das Blatt zum nächsten Schritt.
+    /// Name und Preis des Schritts, den das Beispielzimmer gerade zeigt.
+    @ViewBuilder private var exampleLine: some View {
+        let changes = DemoProposal.proposal?.changes ?? []
+        if changes.indices.contains(exampleStep) {
+            AdaptiveRow(alignment: .firstTextBaseline, spacing: 12) {
+                Text(changes[exampleStep].title).font(isLarge ? Grundriss.smallStrong : Grundriss.noteStrong).foregroundStyle(Grundriss.ink)
+                    .lineLimit(isLarge ? 3 : 1).minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(changes[exampleStep].priceText).font(isLarge ? Grundriss.small : Grundriss.note).foregroundStyle(Grundriss.mute).lineLimit(1).fixedSize()
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Der Beispiel-Vorschlag, wie er nach dem ersten Foto aussieht; hier ändert sich das Zimmer mit jedem Schritt.
+    @ViewBuilder private var example: some View {
+        if let proposal = DemoProposal.proposal {
+            ProposalView(photo: Beispielraum.image(after: 0) ?? UIImage(), proposal: proposal, isDemo: true,
+                         request: ScanRequest(style: .japandi, budget: BeispielZimmer.budget),
+                         onRetake: {}, onClose: { showsExample = false }, onSave: { _ in },
+                         onFirstPhoto: {
+                             wantsPhoto = true
+                             showsExample = false
+                         })
+        }
+    }
+
+    /// Erst wenn das Beispiel ganz geschlossen ist, kann sich die Auswahl vor der Kamera öffnen.
+    private func startAfterExample() {
+        guard wantsPhoto else { return }
+        wantsPhoto = false
+        onNew()
+    }
+
+    /// Nur für Bildschirmfotos (`-shotStart ansehen|bezahlt|beispiel`): öffnet das Blatt zum nächsten Schritt oder das Beispiel.
     private func openForShot() async {
         guard let shot = UserDefaults.standard.string(forKey: "shotStart") else { return }
         try? await Task.sleep(for: .milliseconds(1200))
+        if shot == "beispiel" { showsExample = true }
         guard let room = Self.current(rooms), let index = room.nextIndex else { return }
         switch shot {
         case "ansehen": viewing = StepTarget(room: room, index: index)
@@ -242,19 +268,57 @@ struct UnterUhr: ViewModifier {
     func body(content: Content) -> some View { content.padding(.top, clock + 3) }
 }
 
-/// Beispielzimmer mit allen Schritten und Kosten für den ersten Start, immer als Beispiel beschriftet.
+/// Beispielzimmer für den ersten Start, immer als Beispiel beschriftet: Ein Feld der Strecke antippen zeigt das Zimmer nach diesem
+/// Schritt, darunter steht, was er kostet. Das Schild oben öffnet den ganzen Beispiel-Vorschlag.
 struct BeispielZimmer: View {
     var height: CGFloat = 270
+    @Binding var selected: Int
+    let onOpen: () -> Void
     static let budget = 800
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if let image = UIImage(named: "DemoBefore") {
-            let changes = DemoProposal.proposal?.changes ?? []
+        let changes = DemoProposal.proposal?.changes ?? []
+        if let image = Beispielraum.image(after: selected + 1), changes.indices.contains(selected) {
             VStack(spacing: 0) {
-                RaumFoto(image: image, changes: changes, tag: T("ideas.example.label"), height: height - 36, isUnderClock: true)
-                Budgetstrecke(changes: changes, budget: Self.budget)
+                RaumFoto(image: image, changes: changes, selected: selected, marks: .selected, height: height - 36, isUnderClock: true)
+                    .overlay(alignment: .topLeading) { sign }
+                Budgetstrecke(changes: changes, budget: Self.budget, selected: selected) { index in
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { selected = index }
+                }
             }
         }
+    }
+
+    /// Wie der Name des Raums auf Start, hier mit „Beispiel“.
+    private var sign: some View { FotoPille(title: T("ideas.example.label"), hint: T("example.open"), id: "ideas.example", action: onOpen) }
+}
+
+/// Weiße Pille auf dem Foto, unter der Uhr: Name des Raums mit Pfeil, öffnet ihn.
+struct FotoPille: View {
+    let title: String
+    let hint: String
+    let id: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Text(title).font(Grundriss.strong).lineLimit(1).minimumScaleFactor(0.6)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
+            }
+            .foregroundStyle(Color(hex: Grundriss.inkHex))
+            .padding(.horizontal, 16)
+            .frame(minHeight: PremiumMetrics.tapTarget)
+            .background(Capsule().fill(Color.white).shadow(color: .black.opacity(0.16), radius: 6, y: 1))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, Grundriss.gutter)
+        .modifier(UnterUhr())
+        .accessibilityHint(hint)
+        .accessibilityIdentifier(id)
     }
 }
 

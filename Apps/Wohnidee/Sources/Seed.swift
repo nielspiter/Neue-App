@@ -32,24 +32,37 @@ enum Seed {
 
         let bedroom = SavedRoom.manual(name: T("demo.room.2"), kind: "bedroom", budget: 500, photo: photo("DemoBedroom"))
         let steps: [(String, String, String, Int, Int, PhotoSpot)] = [
-            (T("demo.bed.1"), T("demo.bed.1.d"), "textile", 50, 120, PhotoSpot(x: 8, y: 43)),
-            (T("demo.bed.2"), T("demo.bed.2.d"), "light", 40, 90, PhotoSpot(x: 53, y: 46)),
-            (T("demo.bed.3"), T("demo.bed.3.d"), "furniture", 60, 140, PhotoSpot(x: 73, y: 61))
+            (T("demo.bed.1"), T("demo.bed.1.d"), "textile", 50, 120, PhotoSpot(x: 32, y: 30)),
+            (T("demo.bed.2"), T("demo.bed.2.d"), "decor", 30, 60, PhotoSpot(x: 74, y: 23)),
+            (T("demo.bed.3"), T("demo.bed.3.d"), "light", 40, 90, PhotoSpot(x: 92, y: 48))
         ]
-        for (title, detail, kind, low, high, spot) in steps {
-            bedroom.addStep(InteriorProposal.Change(title: title, kind: kind, detail: detail, diy: true, priceMin: low, priceMax: high, minutes: 60, spot: spot))
-        }
+        add(steps, to: bedroom)
         bedroom.createdAt = Date().addingTimeInterval(-86_400 * 3)
         bedroom.editedAt = Date().addingTimeInterval(-86_400 * 2)
         return [living, bedroom]
     }
 
-    /// Fertiger Raum mit Vorher und Nachher.
+    /// Fertiger Balkon mit Vorher und Nachher.
     static func finished() -> [SavedRoom] {
-        guard let room = livingRoom(done: [0, 1, 2, 3, 4]) else { return [] }
-        room.afterPhoto = photo("DemoRoom")
+        let room = SavedRoom.manual(name: RoomKind.title("balcony"), kind: "balcony", budget: 400, photo: photo("DemoBalcony"))
+        add([
+            (T("demo.balcony.1"), "", "floor", 80, 140, PhotoSpot(x: 50, y: 86)),
+            (T("demo.balcony.2"), "", "furniture", 60, 120, PhotoSpot(x: 44, y: 59)),
+            (T("demo.balcony.3"), "", "plants", 40, 80, PhotoSpot(x: 32, y: 40)),
+            (T("demo.balcony.4"), "", "light", 15, 30, PhotoSpot(x: 60, y: 47))
+        ], to: room)
+        for index in 0..<room.stepCount { room.recordPrice((room.proposal?.changes[index].high ?? 0) - 5, at: index) }
+        room.done = Set(0..<room.stepCount)
+        room.createdAt = Date().addingTimeInterval(-86_400 * 12)
+        room.afterPhoto = photo("DemoBalconyDone")
         room.finishedAt = Date()
         return [room]
+    }
+
+    private static func add(_ steps: [(String, String, String, Int, Int, PhotoSpot)], to room: SavedRoom) {
+        for (title, detail, kind, low, high, spot) in steps {
+            room.addStep(InteriorProposal.Change(title: title, kind: kind, detail: detail, diy: true, priceMin: low, priceMax: high, minutes: 60, spot: spot))
+        }
     }
 
     /// Wohnzimmer aus dem Beispiel-Vorschlag; Erledigtes ist gekauft und bezahlt.

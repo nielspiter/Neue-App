@@ -1,41 +1,29 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
-/// Freigestellte Beispielstücke aus dem eigenen Beispielzimmer (`marke/szenen/freisteller.py`). Sie zeigen, was für ein Stück ein Schritt
-/// meint. Die KI liefert kein Bild: Darum erscheint ein Stück nur, wenn der Schritt es eindeutig nennt, und immer als Beispiel beschriftet.
+/// Das Beispielzimmer nach jedem Schritt des Beispiel-Vorschlags: 0 = vorher, 5 = fertig. Alle Bilder haben denselben Ausschnitt.
+/// Mit KI erzeugte Beispielbilder, darum überall als Beispiel beschriftet und nie im Foto des Nutzers.
+enum Beispielraum {
+    static let names = ["DemoBefore", "DemoStep1", "DemoProgress", "DemoStep3", "DemoStep4", "DemoRoom"]
+    static var last: Int { names.count - 1 }
+
+    static func image(after steps: Int) -> UIImage? { names.indices.contains(steps) ? UIImage(named: names[steps]) : nil }
+}
+
+/// Zeigt an einem Ausschnitt aus dem fertigen Beispielzimmer, was für ein Stück ein Schritt meint. Die KI liefert kein Bild: Darum
+/// erscheint er nur, wenn der Schritt das Stück eindeutig nennt, neben dem Text und immer als Beispiel beschriftet.
 enum Musterstueck: String, CaseIterable {
-    case vorhang = "Vorhang"
-    case tisch = "Tisch"
-    case leuchte = "Leuchte"
-    case pflanze = "Pflanze"
+    case vorhang, tisch, leuchte, pflanze
 
-    var imageName: String { "Muster-\(rawValue)" }
-
-    /// Größe in Anteilen der langen Seite des Fotos, wie im Beispielzimmer. Im fremden Zimmer ist sie nur ungefähr richtig.
-    private var share: CGSize {
+    /// Quadratischer Ausschnitt aus dem fertigen Beispielzimmer: Mitte in Anteilen von Breite und Höhe, Seite in Anteilen der Höhe.
+    var crop: (x: CGFloat, y: CGFloat, side: CGFloat) {
         switch self {
-        case .vorhang: return CGSize(width: 0.081, height: 0.423)
-        case .tisch: return CGSize(width: 0.216, height: 0.163)
-        case .leuchte: return CGSize(width: 0.138, height: 0.153)
-        case .pflanze: return CGSize(width: 0.142, height: 0.354)
+        case .vorhang: return (0.125, 0.47, 0.32)
+        case .tisch: return (0.465, 0.775, 0.38)
+        case .leuchte: return (0.657, 0.25, 0.32)
+        case .pflanze: return (0.833, 0.53, 0.44)
         }
-    }
-
-    /// Punkt des Stücks, der auf der Stelle des Schritts liegt: beim Tisch die Platte, sonst etwa die Mitte.
-    private var grip: CGPoint {
-        switch self {
-        case .vorhang: return CGPoint(x: 0.46, y: 0.52)
-        case .tisch: return CGPoint(x: 0.5, y: 0.19)
-        case .leuchte: return CGPoint(x: 0.46, y: 0.45)
-        case .pflanze: return CGPoint(x: 0.62, y: 0.58)
-        }
-    }
-
-    /// Lage des Stücks auf dem Bildschirm; `area` ist das ganze Foto (`SpotMap.fill`), `point` die Stelle des Schritts.
-    func rect(at point: CGPoint, area: CGRect) -> CGRect {
-        let side = max(area.width, area.height)
-        let size = CGSize(width: side * share.width, height: side * share.height)
-        return CGRect(x: point.x - size.width * grip.x, y: point.y - size.height * grip.y, width: size.width, height: size.height)
     }
 
     // MARK: Welches Stück passt
@@ -73,20 +61,26 @@ enum Musterstueck: String, CaseIterable {
                                  "scur", "donker", "ciemn", "nussbaum", "walnut", "noyer", "nogal", "noce", "nogueira", "noten", "orzech", "stange"]
 }
 
-/// Das Beispielstück auf einer ruhigen Fläche, für die Stelle neben dem Titel.
+/// Der Ausschnitt mit seinem Schild, für die Stelle neben dem Titel.
 struct MusterKarte: View {
     let piece: Musterstueck
+    private static let side: CGFloat = 104
 
     var body: some View {
+        let crop = piece.crop
+        let image = Beispielraum.image(after: Beispielraum.last) ?? UIImage()
+        let height = Self.side / crop.side
+        let width = height * image.size.width / max(image.size.height, 1)
         VStack(spacing: 3) {
-            Image(piece.imageName).resizable().scaledToFit()
-                .padding(8)
-                .frame(width: 92, height: 92)
-                .background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(Grundriss.card))
+            Image(uiImage: image).resizable()
+                .frame(width: width, height: height)
+                .offset(x: Self.side / 2 - width * crop.x, y: Self.side / 2 - height * crop.y)
+                .frame(width: Self.side, height: Self.side, alignment: .topLeading)
+                .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
             Text(T("ideas.example.label")).font(Grundriss.small).foregroundStyle(Grundriss.mute)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .frame(width: 92)
+                .frame(width: Self.side)
         }
         .accessibilityHidden(true)
     }

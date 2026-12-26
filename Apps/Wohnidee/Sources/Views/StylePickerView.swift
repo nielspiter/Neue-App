@@ -36,7 +36,7 @@ struct StylePickerView: View {
     private var missesItem: Bool { tool == .swap && swapItem.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        FotoSeite(height: isLarge ? .fixed(150) : .fills(least: 170, most: 420)) { height in
+        FotoSeite(height: isLarge ? .fixed(200) : .fills(least: 170, most: 420)) { height in
             picture(height)
         } content: {
             VStack(alignment: .leading, spacing: 0) {
@@ -198,7 +198,7 @@ struct StylePickerView: View {
         return Button { choose(.style(item)) } label: {
             VStack(spacing: 9) {
                 Color.clear
-                    .frame(width: width, height: isLarge ? 110 : 88)
+                    .frame(width: width, height: isLarge ? 76 : 88)
                     .overlay { Image(item.imageName).resizable().scaledToFill() }
                     .clipShape(shape)
                     .overlay { if isOn { shape.inset(by: -3.5).stroke(Grundriss.ink, lineWidth: 3) } }

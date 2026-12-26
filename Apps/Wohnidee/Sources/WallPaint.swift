@@ -379,6 +379,8 @@ struct WallField: Sendable {
         let dark = lights[lights.count / 2] * 0.22
         let strength = b0 * b0 + r0 * r0
         let isColoured = strength > Self.colouredFrom
+        // Bei blassen Wänden schwankt der Farbton durch das Bildrauschen stärker.
+        let slack = 0.02 / strength.squareRoot()
         var fits = [Bool](repeating: false, count: count)
         var joins = [Bool](repeating: false, count: count)
         for index in 0..<count where !excluded[index] {
@@ -388,8 +390,9 @@ struct WallField: Sendable {
                 let r = sharpRed[index] / y
                 let along = (b * b0 + r * r0) / strength
                 let across = abs(b * r0 - r * b0) / strength
-                fits[index] = along > 0.5 && along < 3 && across < 0.3 && sharpLight[index] > dark
-                joins[index] = fits[index] && along > 0.72 && across < 0.28 && sharpLight[index] > dark * 1.2
+                // `across` im Verhältnis zu `along` ist der Farbton: Holzboden und Korb sind orange, nicht gelb wie die Wand.
+                fits[index] = along > 0.5 && along < 3 && across < max(0.2 * along, slack) && sharpLight[index] > dark
+                joins[index] = fits[index] && along > 0.72 && across < max(0.17 * along, slack) && sharpLight[index] > dark * 1.2
             } else {
                 let y = max(light[index], 20)
                 let db = blue[index] / y - b0
@@ -433,8 +436,8 @@ struct WallField: Sendable {
         for index in 0..<count { mark[index] = area[index] ? Self.paint : Self.other }
     }
 
-    /// Gegenstände in fast derselben Farbe (Korbrand, Buchrücken, Decke) zurücknehmen: Sie sind deutlich dunkler oder satter als die
-    /// Wand direkt daneben und liegen am Rand der Fläche. Schatten mitten auf der Wand bleiben gefärbt.
+    /// Gegenstände in fast derselben Farbe (Korbrand, Buchrücken, Decke) zurücknehmen: Sie sind deutlich dunkler, satter oder blasser
+    /// als die Wand direkt daneben und liegen am Rand der Fläche. Schatten mitten auf der Wand bleiben gefärbt.
     private func removeLeaks(from area: inout [Bool], blue toneBlue: Float, red toneRed: Float) {
         let count = width * height
         let radius = max(6, max(width, height) / 42)
@@ -457,7 +460,8 @@ struct WallField: Sendable {
         for index in 0..<count where area[index] {
             let isDarker = sharpLight[index] * inside[index] < 0.62 * lights[index]
             let isRicher = tone[index] * inside[index] > 1.45 * tones[index]
-            odd[index] = isDarker || isRicher
+            let isPaler = tone[index] * inside[index] < 0.72 * tones[index]
+            odd[index] = isDarker || isRicher || isPaler
         }
         let before = area
         let hanging = enclosed(by: before)
