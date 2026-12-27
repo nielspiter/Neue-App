@@ -19,7 +19,7 @@ struct SheetCut: Equatable {
         guard let slope = print.slope(), let box = print.box(slope) else { return nil }
         let size = CGSize(width: map.width, height: map.height)
         // Etwas Luft um den Druck; liegt das Blatt am Bildrand, weniger. Der Ausschnitt reicht nie über das Foto hinaus.
-        for share in [0.03, 0.02, 0.01, 0.004] {
+        for share in [0.02, 0.01, 0.004] {
             let air = CGFloat(share) * size.width
             let cut = SheetCut(slope: slope, frame: box.insetBy(dx: -air, dy: -air), map: size)
             if cut.isInside {
