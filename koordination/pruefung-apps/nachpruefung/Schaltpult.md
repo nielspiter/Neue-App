@@ -1392,3 +1392,63 @@ Alle drei Prüfer: leicht 9, menschlich 9, eigenständig 9, **Klarheit 8, Handwe
 
 **Wartet auf Fotos (Lauf 52125748985):** Pause auf Pult und Tastatur-Seite, auch 320 pt, größte Schrift und dunkel (34a, 34b, 84a, 84b, 13b, 86f, 86g, 92d); Stumm in „Große Tasten“ samt Raumname; die vier Ergebnisse zum Typenschild und die Markenwahl (30n bis 30t); Abstände auf 320 pt; Kaufknopf bei größter Schrift; Linie beim Halten; Foto 03. Hinweis: In `screenshots.txt` gibt es die Nummer 92d zweimal, mit verschiedenen Namen.
 **Nur am Gerät:** wie schnell echte Fernseher den Sender nennen (Y1, Z4), ob die Pause in den einzelnen Apps wirkt, die Antworten des echten Dienstes (Z1, Z2).
+
+# Schaltpult (Zapuno) – Lauf 16, 27.12., Funktion
+**Urteil: NICHT BESTANDEN, ein mittlerer Punkt (A1: „Passt nicht zu Zapuno“ ohne Beleg, wenn die alte Fernbedienung fotografiert ist). Dazu 2 kleine (A2, A3).** Alle acht Abläufe Z1 bis Z8 sind so behoben, wie sie gemeldet waren. A1 ist kein neuer Fehler aus Lauf 16, sondern der Teil der Regel „nur mit Beleg“, der bei „Passt nicht“ noch fehlt.
+
+**Stand:** 9ec2935df, verglichen mit 318be945a. Kern und Proxy seit ca524f3bb unverändert. Geprüft am Quelltext, dazu zwei eigene Nachbauten in Python: das Urteil zum Typenschild (alle 873.600 Kombinationen der möglichen Antworten, auch leere und unbekannte) und der Senderwechsel nach den Regeln von Lauf 14, 15 und 16. Nichts lief auf einem Gerät. Pfade ab `Apps/Schaltpult/`.
+**Lauf 52128942113 selbst gelesen:** grün, geprüfter Commit 95e753e0d, 236 Tests, 0 Fehler, 1 übersprungen (der Name steht wieder nicht im Protokoll, nur dessen Ende ist erhalten). `Apps/Schaltpult` hat dort dieselbe Git-Kennung wie 9ec2935df (44033674b). Abweichend sind vier Dateien für die Abläufe. Kern-Tests liefen nicht mit. `check_strings.py`: „Übersetzungen OK“.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Z1 Philips, Hisense | gemeldeter Ablauf bestanden, Regel nicht ganz: A1 | `Sources/TV/Guide.swift`, `isNewSaphi`, `guessed`, `verdict`. Philips ohne Android von 2013, ohne Jahr oder mit geratenem Jahr: „Noch nicht sicher“ mit Suche nach Philips. Ab 2016 nur mit Modellcode oder gedrucktem Datum „Passt nicht“. Hisense: „Noch nicht sicher“, Suche nach allem. Test `testUrteilNurWennGelesen` |
+| Z2 „Passt“ nur mit Modell | bestanden, Rest A3 | `verdict`, `isKnown`. Im Nachbau kein einziges „Passt“ ohne Modell, von der Fernbedienung, ohne „likely“ oder unter 0,6. Derselbe Test |
+| Z3 Pause | bestanden | `Sources/TV/Store.swift`, `settle(after:tuning:)`: „Start“ beendet, einzelne Ziffern nicht, Lieblingssender schon. Test `testPauseSolangeEineAppLaeuft` |
+| Z4 Name hinkt nach | gemeldeter Ablauf bestanden, Rest A2 | `Sources/TV/StationTrail.swift`. Zahlen unten. Test `testLangsamerFernseherHinktNieEinenSenderNach` |
+| Z5 Hinweis ohne Verbindung | bestanden, Bild wartet | `Sources/Views/TafelView.swift`, `takesPlace` und `hintInstead`: nach dem Antippen 4 s auch statt „Prüfen“ und „Koppeln“. Test `testHinweisAuchOhneVerbindung` prüft die Auswahl, nicht die Ansicht |
+| Z6 widersprüchlicher Satz | bestanden | `searchesAll`, `LabelResultView.unsureKey`: Panasonic, TCL, Hisense ab 0,6 bekommen „Ob er passt, zeigt die Suche“ und den Suchknopf ohne feste Marke. Ohne lesbare Marke bleibt „Marke selbst wählen“ |
+| Z7 LG mit geschlossener Leitung | bestanden | `askLeaving` fragt nur bei `isReady()`. Ist die Leitung tot, aber noch nicht als zu bemerkt, kostet die Frage höchstens das Anklopfen, das die Taste sonst selbst machte. Test `testFrageBautKeineLeitungAuf` |
+| Z8 Test dazu | bestanden | Derselbe Test nimmt eine Leitung, die sich nicht abbrechen lässt, und verlangt genau einen Aufbau |
+
+**Z4 in Zahlen** (je 20.000 Zufallsfolgen mit 8 Tasten, Abstand 0,4 bis 12 s, Verzögerung 0,1 bis 6 s, Antwortzeit 0,03 bis 0,4 s; gezählt sind Folgen mit einem falschen Paar oder falsch gemerkten Sender):
+
+| Ablauf | Lauf 14 | Lauf 15 | Lauf 16 |
+|---|---|---|---|
+| nur „Sender vor“ | 9.606 | 9.834 | **0** |
+| vor und zurück | 8.872 | 8.992 | **0** |
+| vor und zurück, erster Sender unbekannt | 8.719 | 8.913 | **0** |
+| Verzögerung schwankt um bis zu 1 s | 9.582 | 9.588 | 212 |
+| dazwischen Lieblingssender | 7.985 | 8.807 | 3.941 |
+| dazwischen eine andere Taste (OK) | 6.738 | 7.077 | 1.402 |
+| dazwischen alte Fernbedienung | 8.824 | 7.550 | 3.844 |
+
+Erkauft ist das nicht mit fehlenden Namen: Druck alle 3, 5 oder 10 s, Verzögerung bis 1,5 s, gleich viele richtige Paare wie Lauf 15; ab 2 s höchstens vereinzelt eines weniger.
+
+## Offen
+- **A1 (mittel) „Passt nicht zu Zapuno“ nach einem Foto der alten Fernbedienung, ohne Modell oder gegen die eigene Auskunft.** Beleg: `Sources/TV/Guide.swift`, `verdict`: Die Zeilen für `foreign` und `wifi_control == "unlikely"` stehen vor `isKnown`. Darunter sagt der Kommentar selbst, auf der alten Fernbedienung stehe nicht, welcher Fernseher es ist. Das gilt bisher nur für „Passt“.
+  Ablauf: Die App rät selbst dazu („kommen Sie nicht dran, fotografieren Sie die alte Fernbedienung“, `label.tip`). Foto einer einfachen LG-Fernbedienung ohne Smart-Taste. Meldet der Dienst `remote`, `lg`, `none` (oder `netcast`, oder „unlikely“) mit 0,8, steht groß „Passt nicht zu Zapuno“, darunter „Diesen Fernseher kann Zapuno nicht über das WLAN steuern“, und es gibt keine Suche. Dieselbe Fernbedienung gibt es aber für verschiedene Reihen: Die [Anleitung eines Nachbaus der AKB75375608](https://manuals.plus/asin/B07T887QL4.pdf) nennt LK- und UK-Geräte.
+  Ebenso falsch ohne Beleg: Marke ohne Modell mit `none`; steuerbares System mit „unlikely“ (z. B. `tizen`); `none` mit „likely“. Bei solchen Widersprüchen steht heute immer „Passt nicht“.
+  Mittel, weil die Folge dieselbe ist wie bei Z1: eine falsche feste Aussage, die vom Suchen abhält. Anders als bei Z1 schreibt keine Regel des Dienstes diese Antwort vor; wie oft sie kommt, ist ungeprüft.
+  Lösung: „Passt nicht“ nur mit Modell vom Schild oder aus dem Menü (`isKnown`) und ohne Widerspruch zwischen System und Steuerung, sonst „Noch nicht sicher“. Dazu `searchBrand` anpassen: Es schließt `netcast`, `fire_tv` und `none` immer aus, dann fehlte die Suche. Im unsicheren Fall nach der gelesenen Marke suchen, sonst nach allem.
+  Test: `found = "remote"` mit `none`, `netcast` und „unlikely“ ergibt `.unsure` und eine Suche; ebenso `model = ""` mit `none`, `tizen` mit „unlikely“ und `none` mit „likely“. Schild mit Modell und `netcast` bleibt `.no`. Heute rot. Achtung: `LoeschenTests` verlangt für das Muster `webos` mit „unlikely“ noch `.no`; das ist genau so ein Widerspruch und muss mit.
+- **A2 (klein, Rest von Z4, schon in Lauf 14 und 15) Langsamer Fernseher: falscher Name nach Lieblingssender, Ziffern oder OK.** Beleg: `Sources/TV/Store.swift`, `loseStation`: Jede andere Taste setzt `StationTrail()` ganz zurück. Dass eben umgeschaltet wurde und der Fernseher es noch nicht nennt, ist damit vergessen.
+  Ablauf (nachgerechnet): ARD läuft, Lieblingssender KiKA, 1 s später „Sender vor“. Ab 1,1 s Verzögerung steht „ARD → KiKA“ da, es läuft schon der nächste. Bis 1,5 s wird es nach einer Sekunde berichtigt, von 1,8 bis 2,5 s bleibt es stehen. Allgemein: falsch, sobald die Verzögerung länger ist als der Abstand. Ebenso „Sender vor“, OK, nach 3 s wieder „Sender vor“, ab 3 s Verzögerung. Zurück und wieder in die App (`pause`) vergisst ebenso.
+  Klein, weil nur bei langsamen Geräten und zügigem Weiterschalten, und das Umschalten selbst stimmt.
+  Lösung: Andere Tasten nicht vergessen lassen, sondern als offenen Druck in die Regel geben (offenes Fenster verlängern, gemerkten Namen löschen). Nur ein anderer Fernseher setzt ganz zurück. Nachgerechnet: falsche Paare bei Lieblingssendern 4.373 → 0, bei OK 1.225 → 0. Preis: In diesen gemischten Folgen, wo Lieblingssender oder OK dazwischenkommen, erscheinen rund halb so viele richtige Paare; reines Zappen ist nicht betroffen.
+  Test: `zappen` in `ErlaubnisTests` um Lieblingssender und OK in den Zufallsfolgen erweitern. Heute rot.
+- **A3 (klein) „Passt zu Zapuno“ bei Samsung von vor 2016.** Beleg: `Guide.swift`, `verdict` beachtet das Jahr bei `tizen` nicht; `SamsungClient` spricht nur Anschluss 8002.
+  Ablauf: Schild eines Samsung von 2015 (J-Reihe). Meldet der Dienst `tizen`, „likely“, 2015, steht „Passt“ und darunter „Baujahr 2015“. Geräte der Reihen H und J sprechen ein anderes, verschlüsseltes Verfahren ([Zusatz für Home Assistant](https://github.com/sermayoral/ha-samsungtv-encrypted), [samsungctl](https://github.com/Ape/samsungctl/issues/22)). Klein, weil der Dienst `tizen` laut Vorgabe erst ab 2016 nennen soll. Am Gerät ungeprüft.
+  Lösung: `tizen` mit bekanntem Jahr vor 2016 heißt „Noch nicht sicher“ mit Suche nach Samsung. Test: Jahr 2015 ergibt `.unsure`, 2016 und 0 ergeben `.yes`.
+
+**Kein Mangel, nur benannt:** Schaltet jemand mit der alten Fernbedienung um und drückt in Zapuno, bevor der Fernseher das nennt (1 s später, Verzögerung 1,1 bis 2,5 s), steht weiter „ARD → RTL“ da. Zapuno kann den fremden Druck nicht wissen. Gegenüber Lauf 14 viel seltener, gegenüber Lauf 15 gleich.
+
+## Wurden Tests abgeschwächt? Nein
+- 233 → 236: 3 neue, keiner entfernt.
+- **`LoeschenTests.swift` (bisher Zeile 264): zu Recht berichtigt.** `saphi` und `vidaa` stehen nicht mehr in der Liste „immer Passt nicht“, weil der Dienst sie nur aus der Marke schließt. Dafür sind Philips 2013, 2015, ohne Jahr, geraten, 2016 und 2019 sowie Hisense einzeln geprüft: strenger als vorher. Ebenso richtig: „nur Marke“ ist jetzt `.unsure`. Offen bleibt dort nur die Erwartung zu „unlikely“ (A1).
+- `testPauseSolangeEineAppLaeuft` prüft mehr (Start, PIN, Lieblingssender). Die Zufallsfolgen im neuen Sendertest haben nur „Sender vor“ und höchstens 5 s Verzögerung; darum fällt A2 nicht auf.
+
+## Verlorene Funktionen
+Keine gefunden. „Prüfen“ und „Koppeln“ weichen auf dem kleinen iPhone nur für 4 s nach dem Antippen. Ziffern lassen „Pause“ jetzt stehen, auch wenn jemand die App mit der alten Fernbedienung verlassen hat; „Ziffern“ bleibt über „Tastatur“ erreichbar. Gespeicherte Daten: kein neues Feld. Die doppelte Fotonummer 92d ist behoben (92e).
+
+**Wartet auf Fotos (Lauf 52134543583):** Hinweis auf dem kleinen iPhone ohne Verbindung (84c); Pause dunkel (92e); die vier Ergebnisse zum Typenschild. Für „Noch nicht sicher“ bei sicher gelesener Marke (Panasonic, Hisense) gibt es kein Foto: Das Muster `unsure` hat Sicherheit 0,5 und kein Modell.
+**Nur am Gerät:** Verzögerung echter Fernseher (A2), Antworten des echten Dienstes (A1, A3), Zeit bis „Keine Verbindung“ beim LG (Z7).
