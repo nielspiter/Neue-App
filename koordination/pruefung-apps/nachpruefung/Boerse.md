@@ -993,3 +993,49 @@ Programmstand `55469c333` gegen `89369d147` (Lauf 12). Pfade ab `Apps/Boerse/Sou
 - Größte Schrift: Frage und Antworttasten beim Öffnen ganz zu sehen, Fuß rollt mit.
 - Zwei Tasten nebeneinander in allen 8 Sprachen; Belegausschnitt im Dunkeln lesbar; Rechnung und Summenzeile ohne Umbruch mitten in einer Zahl.
 - Nur am iPhone: Kamera, echte Fotos, Bewegungen, VoiceOver, Kauf.
+
+# Boerse (Belego) – Lauf 14, 27.12., Funktion
+Programmstand `688833bc2` gegen `55469c333` (Lauf 13). Pfade ab `Apps/Boerse/Sources/`, V = `Views/`, L = `DokumentLeser.swift`. Leser, Zahleneingabe und Prüfseite (`Entwurf`) unverändert unter Linux übersetzt und an 2.882 öffentlichen Musterbelegen ausgeführt; am iPhone nichts bedient.
+
+**Urteil: NICHT BESTANDEN, nur wegen K1** (0 schwer, 1 mittel, 1 klein). J1 bis J4 sind behoben, kein gelesener Betrag ist schlechter geworden. K1 ist älter als diese Runde: In Lauf 13 kamen dieselben Beträge heraus, der Fehler wurde dort übersehen.
+
+## Offene Punkte
+**K1, mittel, alt: Es wird mit einem Kurs umgerechnet, der zu einem anderen Währungspaar gehört.**
+- Ablauf Schweiz: Land Schweiz eingestellt, Dividendenbeleg einer deutschen Bank mit „EUR/USD 1,09095“, „Bruttobetrag EUR 15,67“, „Quellensteuer EUR 2,36“. Einen Franken-Kurs nennt der Beleg nicht. Die App teilt die Euro durch den Dollarkurs und zeigt 14,36 CHF und 2,16 CHF. Gefragt wird nur nach dem Betrag, mit „Nicht sicher gelesen. Bitte mit dem Beleg vergleichen.“ Dass umgerechnet wurde, steht nirgends (hier lebt J1 weiter). „Stimmt so“ speichert 14,36, ohne Warnung. Wer den Betrag berichtigt, behält die falsche Quellensteuer.
+- Ablauf Deutschland: Swissquote-Beleg „13.52 USD“, „Wechselkurs USD / CHF : 0.94242“. Die App zeigt 14,35 € und sagt „Umgerechnet: 13,52 USD ÷ 0,94242 = 14,35 €. Bitte 13,52 USD und den Kurs 0,94242 mit dem Beleg vergleichen.“ Beides steht so da, also bestätigt man eine falsche Zahl. Der neue Satz macht den Fehler glaubwürdiger.
+- Häufigkeit: Land Schweiz 151 der 2.882 Musterbelege, fast alle von deutschen Banken (Baader, flatex, DKB, comdirect, Targobank). Bei `targobank/Dividende09` fehlt sogar die Frage nach dem Betrag, und die App behauptet „1 CHF = 1,3324 USD“; auf dem Beleg steht „USD zu EUR“. Land Deutschland 6 Belege (alle Swissquote).
+- Ursache: L`:476` sucht den Kurs nur für die erste fremde Währung, L`:515` wendet ihn mit `{ _ in kursDevise }` auf jede an. `Devisenkurs.swift:47-54` nimmt jede Zeile mit „Devisen“ oder „Wechselkurs“, auch wenn sie ein anderes Paar nennt.
+- **Lösung:** Nennt die Zeile zwei Währungen und ist die Heimatwährung nicht dabei, gilt der Kurs nicht. In der `Umrechnung` nur dann einen Kurs liefern, wenn der Code gleich `gedruckt.fremd` ist, sonst `nil`. Dann bleiben die Felder leer, und es kommt der vorhandene Satz „Beleg in EUR ohne Umrechnungskurs. Bitte die Beträge in CHF eintragen.“ Belege ohne Währungspaar in der Kurszeile weiter wie bisher.
+- **Test:** beide Belege von oben: `heim: "CHF"` mit EUR/USD-Kurs und `heim: "EUR"` mit USD/CHF-Kurs. Betrag, Kurs, Quellensteuer leer, `brauchtUmrechnung` wahr, `gedruckterKurs` nil. Gegenprobe: dieselben Belege mit passender Heimatwährung wie heute (15,67 € und 12,74 CHF).
+
+**K2, klein, neu: Die Warnung vor Dollar-Beträgen verlangt den genauen Cent.** Steht der Bruttobetrag da, wird aber nicht als solcher erkannt, vergleicht die App mit Stück × Betrag je Stück. `FlatExDegiroDividende09`: gedruckt 231,71 CHF, gerechnet 231,72. Wer 231,71 als Euro einträgt (richtig 241,98), bekommt keine Warnung. Ebenso zwei comdirect-Käufe, bei denen das Feld leer ist (`KaufMitSteuerbehandlung07`, `08`). Klein, weil Rückfrage oder Hinweis die Fremdwährung vorher nennt. V`ErfassenView.swift:929-935`. **Lösung:** „Bruttoausschüttung“ als Bruttobetrag kennen und beim gerechneten Betrag 0,5 Promille, mindestens 2 Cent Abstand zulassen. **Test:** 117,82 × 1,9667 CHF, eingetragen 231,71: Warnung.
+
+## Offene Punkte aus Lauf 13
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| J1 Umrechnung ohne Hinweis | bestanden für Land Deutschland und Österreich; für die Schweiz Rest in K1 | V`PruefBlatt.swift:280`, `:679-682`, V`ErfassenView.swift:895-920`; `testConvertedAmountSaysWhereItComesFrom`, `testForeignNumberIsNotTakenForEuros`. In Euro nennt jeder umgerechnete, offene Betrag aus Kauf, Verkauf und Ausschüttung seine Herkunft. flatex 25,50, Baader 3,75 und Schoellerbank 293.616,00 warnen jetzt. 244,80 aus Lauf 13 war mein Schreibfehler, auf dem Beleg steht 244,72; das warnt |
+| J2 Abzüge passen nicht zur Summe | bestanden | L`:1235`, V`ErfassenView.swift:883-891`, `:1011`; `testSettlementCostsAreFees`, `testQuestionNamesTheContradiction`, `testSuggestionAndReadValueNeverContradict`. Zwei verschiedene Zahlen in Zeile und Taste: 12 Käufe vorher, jetzt 0. Die Rückfrage widerspricht nie einer Rechnung, die aufgeht |
+| J3 „Keine Steuern“ bei 0,00 | bestanden | V`ErfassenView.swift:1081`; Quirin und VBank wirken jetzt; `testNoTaxConfirmsAZeroThatIsAlreadyThere` |
+| J4 falscher Satz | bestanden | V`ErfassenView.swift:880`, V`PruefBlatt.swift:667`; `testSentenceMatchesWhatWasCounted` |
+
+## Beträge, Kurs, Rückfragen, Rechnung bis zur Summe
+- **Alt gegen neu:** In Euro genau die 5 genannten Belege anders, in Franken 3 davon. Von Hand nachgerechnet:
+  - `dkb/Verkauf06`: 10,00 + 0,06 + 1,55 + 1,67 = 13,28 Gebühren, 20,70 Steuern, 2.085,00 − 13,28 − 20,70 = 2.051,02. Richtig, keine Frage mehr.
+  - `dab/Verkauf02`: 13,11 USD ÷ 1,162765 = 11,27, 4.476,39 − 11,27 = 4.465,12, dazu 90,09 Steuer zurück = 4.555,21. Richtig.
+  - `dab/Verkauf03`: 36,32 USD ÷ 1,162905 = 31,23, 4.478,44 − 31,23 = 4.447,21, dazu 98,08 = 4.545,29. Richtig.
+  - `traderepublic/ipo01`: Gebühr 1,00, 129,32 + 1,00 = 130,32. Richtig; Art und Tag werden weiter gefragt. Im Land Schweiz werden daraus 0,01 CHF (K1).
+  - `postbank/Kauf01`: zwei Abrechnungen in einer Datei, 59,61 mischt beide. Das Feld bleibt leer und wird gefragt, wie vorher.
+- **Kursrichtung:** 773 angezeigte Umrechnungen nachgerechnet, alle stimmen (einmal 1 Cent durch die gekürzt gezeigte Stückzahl). Rechnung und genannter Kurs widersprechen sich nie in der Richtung.
+- **Warnungen bei richtigen Belegen:** keine beim Öffnen und keine, wenn der gelesene richtige Wert neu getippt wird, in 13 Kombinationen aus Sprache und Region mit Euro und Franken. Rund 2.200 gedruckte Heimatbeträge ins Betragsfeld getippt: keine falsche Warnung.
+- **Rückfragen, hin und zurück:** 8 Sprachen, de_CH, de_AT, fr_CH und Mischungen (23 Kombinationen): rund 20.500 fertige Buchungen gespeichert und wieder geöffnet, 0 Abweichungen. „Stimmt so“ übernahm rund 5.500-mal genau den gelesenen Wert, kein anderes Feld änderte sich.
+- **Rechnung bis zur Summe:** 8.096-mal gebildet, endet immer mit der Summe des Belegs.
+- **Verlorene Funktionen:** keine.
+- **Warnung über „Speichern“ (nur Quelltext, kein Foto, kein Test der Anzeige):** V`PruefBlatt.swift:788-795`. Normale Schrift: Sie steht im festen Fuß direkt über der Taste, ohne Zeilengrenze, Schrift dort begrenzt; auf 320 Punkten rechnerisch höchstens rund vier Zeilen. Während getippt wird, ist der ganze Fuß samt Taste weg. Größte Schriften: Fuß und Warnung rollen am Seitenende mit, der Text endet direkt über der Taste. Fehlt noch etwas, steht sie unter der Rechnung (`:672`). Es gibt keinen Weg zu „Speichern“, bei dem sie fehlt.
+
+## Tests und Lauf
+- CI 52151779747 selbst gelesen: grün, **230 Tests, 0 Fehler** (vorher 221; keiner entfallen, 9 neu). Das Protokoll zeigt nur das Ende mit rund 50 Testnamen; die neuen stehen nicht einzeln darin, aber 230 ist genau die Zahl der Tests im Quelltext. `Apps/Boerse` (`0b44a21ab`) und `Packages` (`c7631cc2e`) auf `44a4cbf6b` gleich dem Programmstand. Kern-Tests übersprungen, Kern unverändert.
+- **Test mit „19,90“ nicht abgeschwächt:** Nur die Schreibweise der Eingabe folgt jetzt dem Gerät (`22a706f02`), alle Erwartungen sind gleich (4.406,10 und derselbe Satz). Alte Testdateien sind unverändert.
+- `Resources/PrivacyInfo.xcprivacy`: C617.1 (Dateizeit) steht drin, dazu CA92.1.
+- Texte: 8 Sprachen je 432, `check_strings.py` „Übersetzungen OK“.
+- Fotos (`e1b6e10e9`): `4c-pruefen-dollar-offen` zeigt Rechnung und Kurs vollständig; auf dem 320er iPhone steht „10.914,00 €“ nach dem Speichern neben „Vanguard FTSE“.
+- Nur am iPhone: Kamera, echte Fotos, Bewegungen, VoiceOver, Kauf, die Warnung über „Speichern“ im Bild.
