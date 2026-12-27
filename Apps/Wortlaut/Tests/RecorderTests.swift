@@ -50,6 +50,7 @@ final class FakeSession: SpeechSession, @unchecked Sendable {
     let send: @Sendable (RecognitionUpdate) -> Void
     private let lock = NSLock()
     private var received: AVAudioFramePosition = 0
+    private var ended = false
     /// Antwort auf `endAudio` (Endergebnis); `nil` = es kommt keins.
     private let onEnd: (@Sendable (FakeSession) -> Void)?
     var seconds: Double { lock.withLock { Double(received) / AudioTap.sampleRate } }
@@ -61,7 +62,12 @@ final class FakeSession: SpeechSession, @unchecked Sendable {
     }
 
     func append(_ buffer: AVAudioPCMBuffer) { lock.withLock { received += AVAudioFramePosition(buffer.frameLength) } }
-    func endAudio() { onEnd?(self) }
+    /// Die Erkennung wurde um ihr Endergebnis gebeten.
+    var isEnded: Bool { lock.withLock { ended } }
+    func endAudio() {
+        lock.withLock { ended = true }
+        onEnd?(self)
+    }
     func cancel() {}
 
     func say(_ text: String, at start: Double = 0, kind: RecognitionUpdate.Kind = .partial) {
@@ -271,13 +277,18 @@ final class RecorderTests: XCTestCase {
 
     /// Wechselt die Erkennung gerade, als „Stopp“ kommt, fehlt der Ton seit dem Wechsel nicht.
     func testWordsDuringAHandoverAreNotLostAtStop() async {
-        let recorder = recorder { $0.rotateAfter = 0.5; $0.rotateLatest = 1; $0.final = 0.3 }
+        let recorder = recorder { $0.rotateAfter = 0.5; $0.rotateLatest = 1.5; $0.final = 2 }
+        // Die erste Erkennung antwortet nicht mehr; jede spätere mit Ton nennt den Abschied. So ist gleich, ob „Stopp“ noch in den
+        // Wechsel fällt oder der Rechner so langsam ist, dass die nächste Erkennung schon läuft.
+        speech.onEnd = { session in
+            if session.offset > 0, session.seconds > 0.5 { session.say("Auf Wiedersehen", kind: .final) }
+        }
         await recorder.start()
+        let first = speech.sessions[0]
         input.play(2)
-        speech.sessions[0].say("Guten Morgen")
-        await wait("Wechsel") { recorder.elapsed >= 2 }
+        first.say("Guten Morgen")
+        await wait("Wechsel") { first.isEnded && (text(recorder.segments) + recorder.liveText).contains("Guten Morgen") }
         input.play(1)
-        speech.onEnd = { session in session.say("Auf Wiedersehen", kind: .final) }
         await recorder.stop()
         XCTAssertEqual(text(recorder.segments), "Guten Morgen Auf Wiedersehen")
     }
