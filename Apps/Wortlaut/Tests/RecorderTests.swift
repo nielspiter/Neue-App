@@ -36,8 +36,9 @@ final class FakeInput: AudioInput {
         let frames = AVAudioFrameCount(seconds * sampleRate)
         let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
         buffer.frameLength = frames
+        let step: Float = 2 * Float.pi * 440 / Float(sampleRate)
         for channel in 0..<Int(channels) {
-            for frame in 0..<Int(frames) { buffer.floatChannelData![channel][frame] = loudness * sin(Float(frame) * 2 * .pi * 440 / Float(sampleRate)) }
+            for frame in 0..<Int(frames) { buffer.floatChannelData![channel][frame] = loudness * sin(Float(frame) * step) }
         }
         return buffer
     }

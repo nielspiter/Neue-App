@@ -122,13 +122,21 @@ final class ReviewTests: XCTestCase {
         XCTAssertEqual(transcript([("Wir sehen ein", 50), ("Wir sehen uns", 50), ("Wir sehen uns im Mai", 50)], isLive: false), "Wir sehen uns im Mai")
     }
 
+    /// Wörter mit echten Zeiten, alle 0,3 Sekunden eines.
+    private func spoken(_ text: String, from start: Double) -> [Word] {
+        text.split(separator: " ").enumerated().map { (index, part) -> Word in
+            let begin: Double = start + Double(index) * 0.3
+            return Word(text: String(part), start: begin, end: begin + 0.25)
+        }
+    }
+
     /// Ein fertiger Satz mit Zeiten, gleich danach der nächste mit demselben ersten Wort: Der fertige bleibt stehen.
     func testFinishedSentenceSurvivesTheSameFirstWord() {
         let first = "Nehmen Sie morgens eine halbe Tablette.", second = "Nehmen Sie abends keine"
         var assembler = TranscriptAssembler()
         assembler.beginTask()
         assembler.update(untimed("Nehmen Sie morgens eine halbe Tablette"), now: 3)
-        assembler.update(first.split(separator: " ").enumerated().map { Word(text: String($1), start: 1 + Double($0) * 0.3, end: 1.25 + Double($0) * 0.3) }, now: 3.4)
+        assembler.update(spoken(first, from: 1), now: 3.4)
         var now = 3.8
         for count in 1...4 {
             assembler.update(untimed(second.split(separator: " ").prefix(count).joined(separator: " ")), now: now)
@@ -145,8 +153,7 @@ final class ReviewTests: XCTestCase {
             var assembler = TranscriptAssembler()
             assembler.beginTask()
             assembler.update(untimed("Wir sehen ein"), now: 2)
-            let words = text.split(separator: " ").enumerated().map { Word(text: String($1), start: start + Double($0) * 0.3, end: start + Double($0) * 0.3 + 0.25) }
-            assembler.update(words, now: 5)
+            assembler.update(spoken(text, from: start), now: 5)
             assembler.commitPending()
             return assembler.segments.map(\.text).joined(separator: " ")
         }

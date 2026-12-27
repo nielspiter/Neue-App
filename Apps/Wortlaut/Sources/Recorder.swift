@@ -126,7 +126,12 @@ final class Recorder {
         recorder.isDemo = true
         recorder.phase = .recording
         recorder.elapsed = 374
-        recorder.levels = (0..<40).map { Float(0.2 + 0.7 * abs(sin(Double($0) * 0.9) * cos(Double($0) * 0.23))) }
+        // In Schritten: Als eine Zeile ist es dem Übersetzer auf langsamen Macs zu viel.
+        recorder.levels = (0..<40).map { (index: Int) -> Float in
+            let step = Double(index)
+            let wave: Double = sin(step * 0.9) * cos(step * 0.23)
+            return Float(0.2 + 0.7 * abs(wave))
+        }
         let spoken = DemoData.appointment().filter { $0.start < 374 }
         recorder.segments = spoken.dropLast().map { Segment(start: $0.start, end: $0.end, text: $0.text) }
         // Der letzte Satz entsteht gerade.

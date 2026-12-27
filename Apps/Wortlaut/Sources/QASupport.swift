@@ -40,7 +40,8 @@ final class QAInput: AudioInput {
             let frames = AVAudioFrameCount(AudioTap.sampleRate / 10)
             guard let buffer = AVAudioPCMBuffer(pcmFormat: AudioTap.format, frameCapacity: frames), let data = buffer.floatChannelData else { return }
             buffer.frameLength = frames
-            for frame in 0..<Int(frames) { data[0][frame] = 0.02 * sin(Float(frame) * 2 * .pi * 220 / Float(AudioTap.sampleRate)) }
+            let step: Float = 2 * Float.pi * 220 / Float(AudioTap.sampleRate)
+            for frame in 0..<Int(frames) { data[0][frame] = 0.02 * sin(Float(frame) * step) }
             handler(buffer)
         }
     }
