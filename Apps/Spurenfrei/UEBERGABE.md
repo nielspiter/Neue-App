@@ -215,3 +215,31 @@ Grundlage: Design-Nachprüfung Lauf 1 (Bilder 8c2b807ae), Aufgaben D6–D11 und 
   führende Strang.
 - Am Gerät ungeprüft: Wortverbinder verhindert die Trennung wirklich; Symbole `frying.pan.fill`/`fossil.shell.fill` (Test prüft);
   Lage des roten Rahmens in „Stelle im Foto“ bei halber Höhe; Abnahme per Pixel (0 Pixel #F2B705 in 3-ergebnis) erst mit neuen Bildern.
+
+## Prüfrunde 27.12., Lauf 3 (Design)
+
+Grundlage: Design-Nachprüfung Lauf 2 (Bilder b6c37b099, Noten 7 · 7 · 8 · 7 · 6). Umgesetzt D12–D16 und „Zusätzlich“; D17 liegt im Kern.
+
+- **D12 Prüfbericht:** `MarkedWord` hat `lead` (Satzzeichen davor), `text` (nur das Wort) und `tail` (Satzzeichen, Komma,
+  Leerzeichen); `MarkedWord.split`, `full` = Fließtext wie vorher. Balken nur ums Wort, 3 pt Innenabstand, Ecke 3 pt
+  (`MarkFill.cornerRadius`), Rest unmarkiert daneben. Test `testMarkedWordKeepsPunctuationOutsideTheBar`; `testLabelMarking`
+  prüft das Komma jetzt im `tail` (Fließtext unverändert).
+- **D13 Begrüßung:** `welcome_label.py` Grund #F6F7F9 (Palette.surface, vorher #FBFAF6), „Zutaten“ statt „ZUTATEN“, Balken wie D12
+  (3 pt, runde Ecke 3 pt); Bild neu erzeugt.
+- **D14 Begründungen:** `reason.contains` = „%1$@ zählt zu %2$@“ (Zutat ohne Prozentklammer, `AllergenCheck.shownName`; Allergen
+  mit Anzeigenamen), `reason.traces` = „Kann Spuren enthalten: %@“ (Anzeigename; DE bewusst mit Doppelpunkt statt „Spuren von %@
+  angegeben“, sonst „Spuren von Erdnüsse“), EN „May contain traces of %@“, `reason.unsure` ohne Anführungszeichen, alle 8 Sprachen.
+  Test `testReasonsUseDisplayNames`.
+- **D15 Prüfen-Start:** Leistentitel weg (`.toolbar(.hidden, for: .navigationBar)`, oben 16 pt), Gratis-Zähler im Sucher unter dem
+  Untertitel (Sucher `minHeight` 220), Notfall vor den ruhigen Zeilen, „Alle Prüfungen“ nur ohne Erneut-Zeile → höchstens 6 Gruppen.
+  Symbol der Erneut-Zeile in Tinte (`ShieldView.recheckSymbolColor`); der Hinweis in der Produktzeile bleibt rot/bernstein
+  (`recheckTint`). Test `testRecheckSymbolIsInk`.
+- **D16 Schutzplan:** `plan.sub`, `plan.watch.empty`, `plan.footer` in `Color.readableSecondary` statt `.secondary`.
+- **Zusätzlich:** Karte „Gleiche Allergene wie am …“ steht unter den Begründungen und nur bei einer früheren Prüfung an einem
+  anderen Tag (`CheckReport.showsSameCard`, Test `testSameCardOnlyForEarlierDay`); „Rezeptur geändert“ bleibt oben. Ergebnis-Leiste
+  mit Hintergrund (`.toolbarBackground(.visible, for: .navigationBar)`).
+
+### Offen
+- D17 (Kern): Zustimmung, Profil-Grund, Bezahlseite, Onboarding-Preisfuß, Knopf auf Stärke-Seite.
+- Am Gerät/in neuen Bildern ungeprüft: ≥ 4 px Weiß zwischen Balken und Folgewort, keine angeschnittene Zeile y 790–812 auf dem Start,
+  Zurück-Knopf aus dem Start in den Verlauf trotz ausgeblendeter Leiste.

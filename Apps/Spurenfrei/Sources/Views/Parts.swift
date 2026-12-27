@@ -219,12 +219,15 @@ extension FindingStatus {
 struct MarkFill: View {
     let tone: MarkTone
 
+    /// D12: Ecke 3 pt.
+    static let cornerRadius: CGFloat = 3
+
     var body: some View {
-        Rectangle()
+        RoundedRectangle(cornerRadius: MarkFill.cornerRadius, style: .continuous)
             .fill(tone.fill)
             .overlay {
                 if tone.dashed {
-                    Rectangle()
+                    RoundedRectangle(cornerRadius: MarkFill.cornerRadius, style: .continuous)
                         .inset(by: 1.5)
                         .stroke(Color.white, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
                 }

@@ -208,11 +208,11 @@
 
 "reason.ai.dish" = "Zichtbaar of meestal aanwezig: %@";
 "reason.ai.label" = "Niet gevonden in de gelezen tekst, maar vermoed door de AI: %@";
-"reason.contains" = "‘%1$@’ hoort bij %2$@ (ingrediënt: %3$@)";
+"reason.contains" = "%1$@ valt onder %2$@";
 "reason.custom" = "Staat in het ingrediënt: %@";
 "reason.menu" = "Waarschijnlijk in: %@";
-"reason.traces" = "In de sporenvermelding: ‘%@’";
-"reason.unsure" = "‘%1$@’ kan van %2$@ komen; de herkomst staat er niet bij";
+"reason.traces" = "Kan sporen bevatten van %@";
+"reason.unsure" = "%1$@ kan van %2$@ komen; de herkomst staat er niet bij";
 
 "reminder.body.many" = "%d producten zijn ouder dan drie maanden. Fotografeer hun ingrediëntenlijsten opnieuw.";
 "reminder.body.one" = "Je hebt ‘%@’ drie maanden geleden gecontroleerd. Recepten veranderen: fotografeer de ingrediëntenlijst opnieuw.";

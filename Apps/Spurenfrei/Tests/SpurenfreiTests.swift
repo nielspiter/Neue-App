@@ -530,9 +530,12 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(marking.ingredients.filter { $0.status == .contains }.count, 2)
         XCTAssertEqual(marking.traces.first { $0.term == "Erdnüssen" }?.status, .traces)
         XCTAssertNil(marking.traces.first { $0.term == "Sesam" }?.status)
-        // Fließtext: Komma nach jeder Zutat außer der letzten.
-        XCTAssertTrue(marking.ingredients.first { $0.term == "Zucker" }?.text.hasSuffix(", ") ?? false)
-        XCTAssertEqual(marking.ingredients.last?.text, "Speisesalz ")
+        // Fließtext: Komma nach jeder Zutat außer der letzten. Seit D12 (Design Lauf 2) steht es im Rest (tail),
+        // nicht mehr im Wort; der Fließtext (full) ist derselbe wie vorher.
+        XCTAssertEqual(marking.ingredients.first { $0.term == "Zucker" }?.tail, ", ")
+        XCTAssertEqual(marking.ingredients.first { $0.term == "Zucker" }?.full, "Zucker, ")
+        XCTAssertEqual(marking.ingredients.last?.text, "Speisesalz")
+        XCTAssertEqual(marking.ingredients.last?.full, "Speisesalz ")
         // "milk" in "coconut milk" ist kein Treffer, auch nicht als einzelnes Wort.
         var coconut = analysis
         coconut.ingredients = [Ingredient(text: "coconut milk", translation: ""), Ingredient(text: "whole milk powder", translation: "")]
@@ -1237,11 +1240,81 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(legacy.formatVersion, Check.currentFormat)
     }
 
-    /// G10: "Erneut prüfen" auf dem Start ist bei schwerer Allergie rot wie die Spuren, sonst bernstein.
+    /// G10: Der Hinweis "Erneut prüfen" in einer Produktzeile ist bei schwerer Allergie rot wie die Spuren, sonst bernstein.
     @MainActor
     func testRecheckToneFollowsSeverity() {
         XCTAssertEqual(ShieldView.recheckTint(.severe), Palette.redInk)
         XCTAssertEqual(ShieldView.recheckTint(.allergy), Palette.amberInk)
         XCTAssertEqual(ShieldView.recheckTint(.intolerance), Palette.amberInk)
+    }
+
+    // MARK: Prüfrunde 27.12., Lauf 3 (Design)
+
+    /// D12: Der Balken umfasst nur das Wort. Komma, Klammer, Punkt und Leerzeichen stehen im unmarkierten Rest.
+    @MainActor
+    func testMarkedWordKeepsPunctuationOutsideTheBar() throws {
+        let analysis = try demo()
+        let marking = LabelMarking.make(analysis, profile: AllergyProfile(allergens: [.nuts, .peanuts], custom: ["Kiwi"]),
+                                        translated: false)
+        let punctuation = CharacterSet.punctuationCharacters.union(.whitespaces)
+        for word in (marking.ingredients + marking.traces) where word.status != nil {
+            XCTAssertFalse(word.text.unicodeScalars.contains { punctuation.contains($0) }, "Satzzeichen im Balken: \(word.text)")
+            XCTAssertFalse(word.tail.isEmpty, "Ohne Abstand zum Folgewort: \(word.text)")
+        }
+        let kiwi = try XCTUnwrap(marking.ingredients.first { $0.term == "Kiwi" })
+        XCTAssertEqual(kiwi.text, "Kiwi")
+        XCTAssertEqual(kiwi.tail, ", ")
+        let hazel = try XCTUnwrap(marking.ingredients.first { $0.term == "Haselnüsse" })
+        XCTAssertEqual(hazel.text, "Haselnüsse")
+        XCTAssertEqual(hazel.tail, " ")
+        let peanuts = try XCTUnwrap(marking.traces.first { $0.term == "Erdnüssen" })
+        XCTAssertEqual(peanuts.text, "Erdnüssen")
+        // Klammer davor bleibt ebenfalls draußen.
+        XCTAssertEqual(MarkedWord.split("(Erdbeere,").lead, "(")
+        XCTAssertEqual(MarkedWord.split("(Erdbeere,").core, "Erdbeere")
+        XCTAssertEqual(MarkedWord.split("(Erdbeere,").trail, ",")
+        XCTAssertEqual(MarkedWord.split("%)").core, "%)")
+        // Der Fließtext insgesamt bleibt Zeichen für Zeichen gleich.
+        XCTAssertEqual(marking.traces.map(\.full).joined(), analysis.tracesOriginal + " ")
+        XCTAssertEqual(MarkFill.cornerRadius, 3)
+    }
+
+    /// D14: Begründungen nennen die Zutat und das Allergen mit Anzeigenamen, ohne Wortstamm in Anführungszeichen
+    /// und ohne Prozentklammer ("Haselnüsse zählt zu Schalenfrüchte (Nüsse)").
+    func testReasonsUseDisplayNames() throws {
+        let analysis = try demo()
+        let nuts = try XCTUnwrap(AllergenCheck.detect(.nuts, in: analysis))
+        XCTAssertEqual(nuts.reason, T("reason.contains", "Haselnüsse", Allergen.nuts.title))
+        let peanuts = try XCTUnwrap(AllergenCheck.detect(.peanuts, in: analysis))
+        XCTAssertEqual(peanuts.status, .traces)
+        XCTAssertEqual(peanuts.reason, T("reason.traces", Allergen.peanuts.title))
+        for reason in [nuts.reason, peanuts.reason] {
+            for quote in ["„", "“", "”", "\"", "«", "‘", "’"] {
+                XCTAssertFalse(reason.contains(quote), "Anführungszeichen in: \(reason)")
+            }
+            XCTAssertFalse(reason.contains("%"), "Prozentangabe in: \(reason)")
+            XCTAssertFalse(reason.contains("haselnuss"), "Wortstamm in: \(reason)")
+            XCTAssertFalse(reason.contains("erdnuss"), "Wortstamm in: \(reason)")
+        }
+        XCTAssertEqual(AllergenCheck.shownName("Haselnüsse (8 %)"), "Haselnüsse")
+        XCTAssertEqual(AllergenCheck.shownName("Haferflocken 52%"), "Haferflocken")
+        XCTAssertEqual(AllergenCheck.shownName("Fruchtmischung (Erdbeere, Kiwi)"), "Fruchtmischung (Erdbeere, Kiwi)")
+    }
+
+    /// D15: Das Symbol der Erneut-prüfen-Zeile auf dem Start ist Tinte, Farbe heißt nur Urteil.
+    @MainActor
+    func testRecheckSymbolIsInk() {
+        XCTAssertEqual(ShieldView.recheckSymbolColor, Palette.ink)
+        XCTAssertNotEqual(ShieldView.recheckSymbolColor, Palette.amberInk)
+        XCTAssertNotEqual(ShieldView.recheckSymbolColor, Palette.redInk)
+    }
+
+    /// Zusätzlich: "Gleiche Allergene wie bei deiner Prüfung am …" nur bei einer früheren Prüfung an einem anderen Tag.
+    @MainActor
+    func testSameCardOnlyForEarlierDay() {
+        let now = Date()
+        XCTAssertFalse(CheckReport.showsSameCard(previousDate: nil, now: now))
+        XCTAssertFalse(CheckReport.showsSameCard(previousDate: now.addingTimeInterval(-60), now: now))
+        XCTAssertTrue(CheckReport.showsSameCard(previousDate: now.addingTimeInterval(-3 * 86_400), now: now))
     }
 }

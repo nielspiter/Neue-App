@@ -32,8 +32,11 @@ struct CheckReport: View {
         VStack(alignment: .leading, spacing: 22) {
             VerdictHeader(verdict: verdict, personName: personName, productName: productName, brand: brand)
             if showsNextStep { nextStepLine }
-            if let changes { changeCard(changes) }
+            // Geänderte Rezeptur ist eine Warnung und steht oben. "Gleiche Allergene wie am …" steht unter den
+            // Begründungen und nur, wenn die frühere Prüfung an einem anderen Tag war (Design-Prüfung Lauf 2).
+            if let changes, !changes.isEmpty { changeCard(changes) }
             if analysis.kind == .label || !analysis.ingredients.isEmpty { labelSection.id(CheckReport.ingredientsID) }
+            if let changes, changes.isEmpty, CheckReport.showsSameCard(previousDate: previousDate) { changeCard(changes) }
             if !photos.isEmpty && analysis.ingredients.isEmpty { photoStrip }
             if analysis.kind == .menu && !analysis.dishes.isEmpty { dishesSection }
             if let claims = analysis.claims, !claims.isEmpty { claimsLine(claims) }
@@ -119,29 +122,41 @@ struct CheckReport: View {
         }
     }
 
+    /// D12: Der Balken umfasst nur das Wort (3 pt Innenabstand, Ecke 3 pt); Satzzeichen und Leerzeichen stehen
+    /// unmarkiert daneben, damit der Balken nicht am Folgewort klebt.
     @ViewBuilder
     private func wordView(_ word: MarkedWord) -> some View {
         if let status = word.status {
             let tone = status.tone(tracesMatter: profile.severity.tracesMatter)
-            Button {
-                if let photo = photos.first { spot = SpotRequest(image: photo, term: word.term) }
-            } label: {
-                Text(word.text)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(tone.onFill)
-                    .padding(.vertical, 3)
-                    .padding(.horizontal, 1)
-                    .background(MarkFill(tone: tone))
+            HStack(spacing: 0) {
+                if !word.lead.isEmpty { plainText(word.lead) }
+                Button {
+                    if let photo = photos.first { spot = SpotRequest(image: photo, term: word.term) }
+                } label: {
+                    Text(word.text)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(tone.onFill)
+                        .padding(.vertical, 3)
+                        .padding(.horizontal, 3)
+                        .background(MarkFill(tone: tone))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("report.mark.a11y", word.term, status.title))
+                .accessibilityHint(photos.isEmpty ? "" : T("report.mark.hint"))
+                plainText(word.tail)
+                    .padding(.leading, 1)
+                    .accessibilityHidden(true)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("report.mark.a11y", word.term, status.title))
-            .accessibilityHint(photos.isEmpty ? "" : T("report.mark.hint"))
         } else {
-            Text(word.text)
-                .font(.title3)
-                .foregroundStyle(Palette.rest)
-                .padding(.vertical, 3)
+            plainText(word.full)
         }
+    }
+
+    private func plainText(_ text: String) -> some View {
+        Text(text)
+            .font(.title3)
+            .foregroundStyle(Palette.rest)
+            .padding(.vertical, 3)
     }
 
     /// Nicht gelesene Stelle als schraffierte Lücke im Text.
@@ -220,6 +235,13 @@ struct CheckReport: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    /// "Gleiche Allergene wie bei deiner Prüfung am …" nur, wenn diese Prüfung an einem anderen Tag war als heute
+    /// (am selben Tag wirkt die Karte leer: "wie am heute").
+    static func showsSameCard(previousDate: Date?, now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        guard let previousDate else { return false }
+        return !calendar.isDate(previousDate, inSameDayAs: now)
     }
 
     private var previousText: String {

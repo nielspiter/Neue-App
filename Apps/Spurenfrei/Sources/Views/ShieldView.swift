@@ -27,25 +27,23 @@ struct ShieldView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
+                // Design-Prüfung D15: höchstens sechs Gruppen (Satz, Sucher mit Gratis-Zähler, Arten, Notfall,
+                // erneut prüfen oder "Alle Prüfungen", letzte Prüfung); Notfall vor den ruhigen Zeilen.
                 VStack(alignment: .leading, spacing: 24) {
                     sentence
                     viewfinder
                     modeLinks
-                    if !core.purchases.hasAccess {
-                        Text(T("home.free", core.gate.freeScansLeft))
-                            .font(theme.font(.footnote))
-                            .foregroundStyle(Color.readableSecondary)
-                    }
-                    if !due.isEmpty || checks.first != nil { quietLines }
                     if profile.severity == .severe { emergencyLine }
+                    if !due.isEmpty || checks.first != nil { quietLines }
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 8)
+                .padding(.top, 16)
                 .padding(.bottom, 24)
             }
             .screenBackground()
+            // Kein Leistentitel "Prüfen" (D15): der Satz ist die Überschrift. Der Titel bleibt für den Zurück-Knopf.
             .navigationTitle(T("home.title"))
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 
@@ -147,9 +145,18 @@ struct ShieldView: View {
                         .foregroundStyle(Color.readableSecondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 28)
+                    if !core.purchases.hasAccess {
+                        // Gratis-Zähler im Sucher unter dem Untertitel (D15), statt als eigene Zeile.
+                        Text(T("home.free", core.gate.freeScansLeft))
+                            .font(theme.font(.footnote))
+                            .foregroundStyle(Color.readableSecondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 28)
+                    }
                 }
+                .padding(.vertical, 28)
             }
-            .frame(height: 220)
+            .frame(minHeight: 220)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -183,11 +190,14 @@ struct ShieldView: View {
             if let last = checks.first {
                 NavigationLink { CheckDetailView(check: last) } label: { CheckRow(check: last, profile: profile) }
                     .buttonStyle(.plain)
-                Divider()
-                Button(T("home.last.all"), action: onShowShelf)
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .tint(theme.accent)
-                    .padding(.top, 12)
+                // "Alle Prüfungen" nur, wenn die Erneut-Zeile nicht schon in den Verlauf führt (D15: ≤ 6 Gruppen).
+                if due.isEmpty {
+                    Divider()
+                    Button(T("home.last.all"), action: onShowShelf)
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .tint(theme.accent)
+                        .padding(.top, 12)
+                }
             }
         }
     }
@@ -197,16 +207,20 @@ struct ShieldView: View {
         count == 1 ? T("home.recheck.sub.one") : T("home.recheck.sub")
     }
 
-    /// Farbe von "Erneut prüfen": bei schwerer Allergie rot wie die Spuren, sonst bernstein (D6, Lauf 3 G10).
+    /// Farbe des Hinweises "Erneut prüfen" in einer Produktzeile: bei schwerer Allergie rot wie die Spuren, sonst
+    /// bernstein (D6, Lauf 3 G10).
     static func recheckTint(_ severity: Severity) -> Color {
         severity.tracesMatter ? Palette.redInk : Palette.amberInk
     }
+
+    /// Symbol der Erneut-prüfen-Zeile auf dem Start: Tinte, denn Farbe heißt in Spurenfrei nur Urteil (D15).
+    static let recheckSymbolColor: Color = Palette.ink
 
     private func lineRow(symbol: String, title: String, detail: String) -> some View {
         HStack(spacing: 14) {
             Image(systemName: symbol)
                 .font(.title3)
-                .foregroundStyle(ShieldView.recheckTint(profile.severity))
+                .foregroundStyle(ShieldView.recheckSymbolColor)
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(theme.font(.body, weight: .semibold)).foregroundStyle(Palette.ink)
@@ -278,7 +292,7 @@ struct CheckRow: View {
                 if isDue {
                     Text(T("shelf.row.recheck"))
                         .font(theme.font(.caption, weight: .semibold))
-                        .foregroundStyle(profile.severity.tracesMatter ? Palette.redInk : Palette.amberInk)
+                        .foregroundStyle(ShieldView.recheckTint(profile.severity))
                 }
             }
             Spacer(minLength: 0)

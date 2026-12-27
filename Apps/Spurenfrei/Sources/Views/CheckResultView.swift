@@ -46,6 +46,8 @@ struct CheckResultView: View {
             .screenBackground()
             .navigationTitle(T("result.title"))
             .navigationBarTitleDisplayMode(.inline)
+            // Leiste mit Hintergrund, damit gescrollter Text nicht unter der Uhr durchscheint (Design-Prüfung Lauf 2).
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close"), action: onDone)

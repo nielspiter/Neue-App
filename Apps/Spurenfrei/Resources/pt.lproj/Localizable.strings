@@ -208,11 +208,11 @@
 
 "reason.ai.dish" = "Visível ou habitual: %@";
 "reason.ai.label" = "Não encontrado no texto lido, mas suspeito pela IA: %@";
-"reason.contains" = "“%1$@” pertence a %2$@ (ingrediente: %3$@)";
+"reason.contains" = "%1$@ conta como %2$@";
 "reason.custom" = "Consta do ingrediente: %@";
 "reason.menu" = "Provavelmente em: %@";
-"reason.traces" = "No aviso de vestígios: “%@”";
-"reason.unsure" = "“%1$@” pode vir de %2$@; a origem não é indicada";
+"reason.traces" = "Pode conter vestígios de %@";
+"reason.unsure" = "%1$@ pode vir de %2$@; a origem não é indicada";
 
 "reminder.body.many" = "%d produtos têm mais de três meses. Fotografa de novo as listas de ingredientes.";
 "reminder.body.one" = "Verificaste “%@” há três meses. As receitas mudam: fotografa de novo a lista de ingredientes.";

@@ -3,12 +3,31 @@ import Foundation
 /// Ein Wort der gelesenen Zutatenliste mit seiner Markierung (Markenzeichen "angestrichenes Etikett").
 struct MarkedWord: Identifiable, Equatable {
     let id: Int
-    /// Das Wort, wie es gezeigt wird, mit Komma und Leerzeichen dahinter.
+    /// Satzzeichen vor dem Wort (z. B. "("), steht nie im Balken.
+    var lead: String = ""
+    /// Das Wort, wie es gezeigt wird, ohne Satzzeichen und Leerzeichen. Nur das steht im Balken (D12).
     let text: String
+    /// Was nach dem Wort folgt (Satzzeichen, Komma, Leerzeichen), steht nie im Balken.
+    var tail: String = " "
     /// `nil` = nicht markiert (Rest der Liste).
     let status: FindingStatus?
     /// Wonach im Foto gesucht wird, wenn man auf den Balken tippt (Wort im Original, ohne Satzzeichen).
     let term: String
+
+    /// Wort, wie es im Fließtext steht (Satzzeichen davor, Wort, Rest dahinter).
+    var full: String { lead + text + tail }
+
+    /// Teilt ein Wort in Satzzeichen davor, Kern und Satzzeichen dahinter ("(Milch)," → "(", "Milch", "),").
+    /// Besteht das Wort nur aus Satzzeichen, bleibt es ganz im Kern.
+    static func split(_ word: String) -> (lead: String, core: String, trail: String) {
+        let marks = CharacterSet.punctuationCharacters.union(.symbols).union(.whitespaces)
+        func isMark(_ c: Character) -> Bool { c.unicodeScalars.allSatisfy { marks.contains($0) } }
+        guard word.contains(where: { !isMark($0) }) else { return ("", word, "") }
+        let lead = String(word.prefix(while: isMark))
+        let rest = word.dropFirst(lead.count)
+        let trailCount = rest.reversed().prefix(while: isMark).count
+        return (lead, String(rest.dropLast(trailCount)), String(rest.suffix(trailCount)))
+    }
 }
 
 /// Die Zutatenliste als Fließtext, Wort für Wort markiert: Treffer der eigenen Allergene rot ("enthält"),
@@ -36,7 +55,9 @@ struct LabelMarking: Equatable {
                 let last = n == parts.count - 1
                 let tail = last && index < count - 1 ? ", " : " "
                 let term = translated && ingredient.shownTranslation != nil ? ingredient.text : clean(word)
-                words.append(MarkedWord(id: id, text: word + tail, status: statuses[n], term: term))
+                let piece = MarkedWord.split(word)
+                words.append(MarkedWord(id: id, lead: piece.lead, text: piece.core, tail: piece.trail + tail,
+                                        status: statuses[n], term: term))
                 id += 1
             }
         }
@@ -52,7 +73,9 @@ struct LabelMarking: Equatable {
                 statuses = parts.map { _ -> FindingStatus? in whole }
             }
             for (n, word) in parts.enumerated() {
-                traceWords.append(MarkedWord(id: id, text: word + " ", status: statuses[n], term: clean(word)))
+                let piece = MarkedWord.split(word)
+                traceWords.append(MarkedWord(id: id, lead: piece.lead, text: piece.core, tail: piece.trail + " ",
+                                             status: statuses[n], term: clean(word)))
                 id += 1
             }
         }

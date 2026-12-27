@@ -208,11 +208,11 @@
 
 "reason.ai.dish" = "Visible or typically included: %@";
 "reason.ai.label" = "Not found in the read text, but suspected by the AI: %@";
-"reason.contains" = "“%1$@” belongs to %2$@ (ingredient: %3$@)";
+"reason.contains" = "%1$@ counts as %2$@";
 "reason.custom" = "Listed in the ingredient: %@";
 "reason.menu" = "Likely in: %@";
-"reason.traces" = "In the traces note: “%@”";
-"reason.unsure" = "“%1$@” can come from %2$@; the source isn’t stated";
+"reason.traces" = "May contain traces of %@";
+"reason.unsure" = "%1$@ can come from %2$@; the source isn’t stated";
 
 "reminder.body.many" = "%d products are older than three months. Photograph their ingredient lists again.";
 "reminder.body.one" = "You checked “%@” three months ago. Recipes change: photograph the ingredient list again.";

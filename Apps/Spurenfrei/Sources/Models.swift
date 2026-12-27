@@ -298,9 +298,10 @@ enum AllergenCheck {
         if analysis.kind == .label || !analysis.ingredients.isEmpty, let match = Detector.match(allergen, in: analysis) {
             let reason: String
             switch match.status {
-            case .contains: reason = T("reason.contains", match.term, allergen.title, match.source)
-            case .traces: reason = T("reason.traces", match.term)
-            case .possible: reason = T("reason.unsure", match.term, allergen.title)
+            // D14: Anzeigenamen statt des gefundenen Wortstamms ("Haselnüsse zählt zu Schalenfrüchte (Nüsse)").
+            case .contains: reason = T("reason.contains", shownName(match.source), allergen.title)
+            case .traces: reason = T("reason.traces", allergen.title)
+            case .possible: reason = T("reason.unsure", shownName(match.source), allergen.title)
             }
             return Detection(status: match.status, reason: reason, fromText: true)
         }
@@ -316,10 +317,18 @@ enum AllergenCheck {
         }
     }
 
+    /// Zutat, wie sie in einer Begründung steht: ohne Prozentangabe ("Haselnüsse (8 %)" → "Haselnüsse").
+    static func shownName(_ ingredient: String) -> String {
+        let cleaned = ingredient.replacingOccurrences(of: "\\s*\\(?\\s*\\d+(?:[.,]\\d+)?\\s*%\\s*\\)?", with: "",
+                                                      options: .regularExpression)
+            .trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: ",;:")))
+        return cleaned.isEmpty ? ingredient : cleaned
+    }
+
     /// Befund für einen eigenen Eintrag (nur im gelesenen Text, die KI kennt das Profil nicht).
     static func detectCustom(_ entry: String, in analysis: AllergenAnalysis) -> Detection? {
         guard let match = Detector.matchCustom(entry, in: analysis) else { return nil }
-        let reason = match.status == .traces ? T("reason.traces", AllergyProfile.displayName(entry)) : T("reason.custom", match.source)
+        let reason = match.status == .traces ? T("reason.traces", AllergyProfile.displayName(entry)) : T("reason.custom", shownName(match.source))
         return Detection(status: match.status, reason: reason, fromText: true)
     }
 

@@ -62,7 +62,8 @@ struct ShieldPlanView: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("plan.title")).font(theme.font(.largeTitle, weight: .bold))
-                    Text(T("plan.sub")).font(theme.font(.body)).foregroundStyle(.secondary)
+                    // D16: lesbares Grau (≥ 4,5:1) statt .secondary.
+                    Text(T("plan.sub")).font(theme.font(.body)).foregroundStyle(Color.readableSecondary)
                 }
                 .padding(.top, 24)
 
@@ -72,7 +73,7 @@ struct ShieldPlanView: View {
                             .font(theme.font(.footnote, weight: .semibold))
                             .foregroundStyle(Color.readableSecondary)
                         if profile.allergens.isEmpty {
-                            Text(T("plan.watch.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            Text(T("plan.watch.empty")).font(theme.font(.subheadline)).foregroundStyle(Color.readableSecondary)
                         } else {
                             // Allergene als Text, nicht als Pillen (Prüfrunde 26.12., D1).
                             Text(profile.allergens.map(\.title).formatted(.list(type: .and)))
@@ -90,7 +91,7 @@ struct ShieldPlanView: View {
                 SectionHeader(T("plan.how"))
                 stepRows
 
-                Text(T("plan.footer")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("plan.footer")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
 
                 Button(action: onContinue) {
                     Text(T("plan.continue")).frame(maxWidth: .infinity)
