@@ -128,7 +128,7 @@ struct AlarmPage: View {
 
     /// Erst speichern und stellen, dann schließen: Der Wecker läuft schon, bevor die Seite weg ist.
     private func setAlarm() {
-        // Der Wecker für den Mittagsschlaf soll morgen nicht als gewohnte Weckzeit dastehen.
+        // Ein Wecker für ein Schläfchen soll morgen nicht als gewohnte Weckzeit dastehen.
         draft.save(keepsTime: !draft.isForNap(now: ShotClock.now()))
         onSet(draft)
         dismiss()

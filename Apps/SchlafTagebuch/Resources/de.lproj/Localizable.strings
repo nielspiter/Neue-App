@@ -5,7 +5,7 @@
 "alarm.discard.title" = "Ihre Änderungen sind noch nicht gespeichert.";
 "alarm.keep" = "Weiter bearbeiten";
 "alarm.set" = "Wecker auf %@ stellen";
-"bed.ask.nap.sub" = "Ungefähr genügt. Das sieht nach einem Mittagsschlaf aus. Sie können ihn auch weglassen.";
+"bed.ask.nap.sub" = "Ungefähr genügt. Das sieht nach einem Schläfchen aus. Sie können es auch weglassen.";
 "bed.ask.sub" = "Ungefähr genügt. Sie haben gestern nicht auf „Bettzeit merken“ getippt.";
 "bed.ask.title" = "Wann waren Sie im Bett?";
 "common.cancel" = "Abbrechen";
@@ -29,6 +29,7 @@
 "diary.add.text" = "Nachtragen";
 "diary.bed.missing" = "Bettzeit fehlt";
 "diary.day.missing" = "Kein Eintrag, tippen zum Nachtragen";
+"diary.deletefailed" = "Das Löschen hat nicht geklappt, es ist noch alles da. Bitte versuchen Sie es noch einmal.";
 "diary.empty.body" = "Stellen Sie abends den Wecker und tippen Sie im Bett auf „Bettzeit merken“.";
 "diary.empty.go" = "Zur Nacht";
 "diary.empty.title" = "Ihre erste Nacht beginnt heute Abend";
@@ -38,6 +39,7 @@
 "diary.month.all" = "Ganzer Monat";
 "diary.month.before" = "Voriger Monat";
 "diary.month.less" = "Zwei Wochen";
+"diary.savefailed" = "Das Tagebuch konnte gerade nicht gesichert werden. Vielleicht ist der Speicher des iPhones voll. Ein gestellter Wecker läuft weiter.";
 "diary.wake.missing" = "Aufstehzeit fehlt";
 "duration.hm" = "%d h %02d";
 "evening.count" = "Abend: %d notiert";
@@ -96,7 +98,7 @@
 "intro.welcome" = "Weckt Sie leise und wird langsam lauter.";
 "intro.welcome.sub" = "Sanfter Wecker und Schlaftagebuch";
 "intro.window.sub" = "Ziehen Sie am Griff: So lange wird der Ton lauter.";
-"kind.nap" = "Mittagsschlaf";
+"kind.nap" = "Schläfchen";
 "kind.nap.sub" = "Zählt nicht in Schnitt, Vergleich und Protokoll.";
 "kind.night" = "Nacht";
 "language.system" = "Wie das iPhone";
@@ -110,6 +112,7 @@
 "morning.asleep" = "Einschlafen";
 "morning.choose" = "Tippen Sie unten, wie es war.";
 "morning.decline" = "Nicht eintragen";
+"morning.decline.confirm" = "Nicht ins Tagebuch eintragen? Der Vorschlag verschwindet dann.";
 "morning.delete" = "Nacht löschen";
 "morning.delete.confirm" = "Diese Nacht aus dem Tagebuch löschen?";
 "morning.evening" = "Gestern Abend";
@@ -121,6 +124,7 @@
 "morning.memo.placeholder" = "z. B. laut draußen";
 "morning.optional" = "in Minuten, freiwillig";
 "morning.overlap" = "Für diese Zeit gibt es schon einen Eintrag.";
+"morning.overlap.leave" = "Was Sie hier eingegeben haben, ist noch nicht gespeichert und geht dabei verloren.";
 "morning.overlap.open" = "Vorhandenen Eintrag öffnen";
 "morning.save" = "Eintrag speichern";
 "morning.savefailed" = "Der Eintrag konnte nicht gesichert werden. Vielleicht ist der Speicher des iPhones voll. Bitte versuchen Sie es noch einmal.";
@@ -130,8 +134,8 @@
 "morning.toolong" = "Zwischen Zubettgehen und Aufstehen liegen mehr als 24 Stunden. Bitte prüfen Sie die Zeiten.";
 "morning.wakeups" = "Nachts wach";
 "morning.wakeups.open" = "keine Angabe";
-"nap.delete" = "Mittagsschlaf löschen";
-"nap.delete.confirm" = "Diesen Mittagsschlaf aus dem Tagebuch löschen?";
+"nap.delete" = "Schläfchen löschen";
+"nap.delete.confirm" = "Dieses Schläfchen aus dem Tagebuch löschen?";
 "night.alarm.at" = "Wecker um %@";
 "night.awake" = "Ich bin wach";
 "night.backup.notification" = "Falls die App ausgeht, kommt um %@ nur eine Mitteilung.";
@@ -192,7 +196,7 @@
 "pdf.filename" = "Schlafprotokoll";
 "pdf.footer" = "Tintono stellt keine Diagnose.";
 "pdf.nights" = "Nächte";
-"pdf.note" = "Alle Angaben stammen aus den eigenen Einträgen; es wurde nichts gemessen. „Im Bett“ ist die Zeit von „Bettzeit merken“ bis zum Aufstehen. „Schlaf“ ist diese Zeit abzüglich der geschätzten Einschlafdauer; nächtliche Wachzeiten sind nicht abgezogen. „–“ bedeutet: keine Angabe. Mittagsschlaf ist nicht enthalten. Uhrzeiten gelten für den Ort, an dem geschlafen wurde.";
+"pdf.note" = "Alle Angaben stammen aus den eigenen Einträgen; es wurde nichts gemessen. „Im Bett“ ist die Zeit von „Bettzeit merken“ bis zum Aufstehen. „Schlaf“ ist diese Zeit abzüglich der geschätzten Einschlafdauer; nächtliche Wachzeiten sind nicht abgezogen. „–“ bedeutet: keine Angabe. Schläfchen sind nicht enthalten. Uhrzeiten gelten für den Ort, an dem geschlafen wurde.";
 "pdf.subtitle" = "Erstellt mit Tintono am %@";
 "pdf.title" = "Schlafprotokoll";
 "plan.bed" = "Ins Bett gegen";
@@ -310,6 +314,8 @@
 "trend.group.late" = "Nach Mitternacht";
 "trend.inbed" = "Im Bett, im Schnitt";
 "trend.inbed.short" = "Im Bett";
+"trend.left" = "Nicht mitgezählt";
+"trend.left.open" = "Zeit fehlt";
 "trend.locked.button" = "Tintono Plus ansehen";
 "trend.locked.title" = "30 Tage mit Tintono Plus";
 "trend.locked.title.all" = "Alle Monate mit Tintono Plus";
@@ -338,3 +344,5 @@
 "window.none" = "Sofort laut";
 "window.off.short" = "aus";
 "window.quiet" = "%@ leise";
+"zone.now" = "Uhrzeiten gelten für %@.";
+"zone.use" = "Auf %@ umstellen";

@@ -24,12 +24,19 @@ struct MorningDraft: Identifiable, Equatable {
     /// Die Uhrzeiten gelten dort, wo geschlafen wurde.
     var bedZone = TimeZone.current
     var wakeZone = TimeZone.current
+    /// Kopien aus der Nacht: Sie kann schon gelöscht sein, während das Blatt noch schließt.
+    private(set) var nightID: UUID?
+    private(set) var alarm: Date?
+    private(set) var isUnrated = false
     /// Gerade aufgestanden: Hier wird nicht gelöscht, nur eingetragen.
     var isFresh = false
 
     init(night: Night, isFresh: Bool = false) {
         self.night = night
         self.isFresh = isFresh
+        nightID = night.id
+        alarm = night.alarmTime
+        isUnrated = night.feeling == 0
         bed = night.bedtime
         wake = night.wakeTime ?? .now
         feeling = night.feeling
@@ -49,12 +56,39 @@ struct MorningDraft: Identifiable, Equatable {
         self.wake = wake
     }
 
-    private var suggested: SleepKind { .suggested(bed: bed, wake: wake, calendar: Calendar.current.moved(to: bedZone)) }
+    /// `nights`: alle Einträge des Tagebuchs. Ob es ein Schläfchen ist, hängt davon ab, was sonst an dem Tag steht.
+    func isNap(among nights: [Night]) -> Bool {
+        let near = nights.filter { $0.id != nightID && abs($0.bedtime.timeIntervalSince(bed)) < 3 * 24 * 3600 }.map(\.facts)
+        let own = NightFacts(bedtime: bed, wakeTime: wake, feeling: feeling, bedZone: bedZone, wakeZone: wakeZone, chosenKind: kind, alarm: alarm)
+        return SleepDays.naps(near + [own]).last ?? false
+    }
 
-    var isNap: Bool { (kind ?? suggested) == .nap }
+    /// Merkt sich nur, was vom Vorschlag abweicht: So stimmt die Art auch, wenn die Zeiten danach geändert werden.
+    mutating func choose(_ new: SleepKind, among nights: [Night]) {
+        kind = nil
+        if isNap(among: nights) != (new == .nap) { kind = new }
+    }
 
-    /// Merkt sich nur, was von den Zeiten abweicht: So stimmt die Art auch, wenn die Zeiten danach geändert werden.
-    mutating func choose(_ new: SleepKind) { kind = new == suggested ? nil : new }
+    /// Kürzer als vier Stunden: Die Art lässt sich immer umstellen.
+    var isShort: Bool { wake.timeIntervalSince(bed) < SleepDays.long }
+
+    /// Die Zeitzone, in der die Uhrzeiten zu lesen sind, falls hier gerade eine andere gilt.
+    func foreignZone(_ here: TimeZone = .current) -> TimeZone? {
+        if bedZone.secondsFromGMT(for: bed) != here.secondsFromGMT(for: bed) { return bedZone }
+        return wakeZone.secondsFromGMT(for: wake) != here.secondsFromGMT(for: wake) ? wakeZone : nil
+    }
+
+    /// Der Eintrag gehört hierher, nicht an den Ort, der dabeisteht. Die Nacht selbst verschiebt sich nicht, nur wie man sie liest.
+    mutating func use(_ zone: TimeZone) {
+        bedZone = zone
+        wakeZone = zone
+    }
+
+    /// Nur neue oder geänderte Zeiten werden geprüft: Gefühl und Notiz alter Einträge lassen sich immer ändern.
+    private var hasNewTimes: Bool {
+        guard let night else { return true }
+        return night.isOpen || isUnrated || bed != night.bedtime || wake != night.wakeTime
+    }
 
     /// Was gegen das Speichern spricht.
     enum Problem: Equatable {
@@ -68,6 +102,7 @@ struct MorningDraft: Identifiable, Equatable {
 
     @MainActor
     func problem(in context: ModelContext) -> Problem? {
+        guard hasNewTimes else { return nil }
         if wake.timeIntervalSince(bed) > Self.longest { return .tooLong }
         let finished = FetchDescriptor<Night>(predicate: #Predicate { $0.wakeTime != nil }, sortBy: [SortDescriptor(\.bedtime, order: .reverse)])
         let others = ((try? context.fetch(finished)) ?? []).filter { $0.id != night?.id }
@@ -100,11 +135,12 @@ struct MorningDraft: Identifiable, Equatable {
 
     /// Speichert oder meldet den Fehler. Dann steht das Tagebuch wieder da wie vorher, und der nächste Versuch legt nichts doppelt an.
     @MainActor
-    func store(in context: ModelContext, commit: (ModelContext) throws -> Void = { try $0.save() }) throws -> Night {
+    func store(in context: ModelContext, commit: ((ModelContext) throws -> Void)? = nil) throws -> Night {
         let before = night.map { ($0, MorningDraft(night: $0), $0.wakeTime, $0.wakeZoneID) }
         let target = write(in: context) { _ in }
         do {
-            try commit(context)
+            try (commit ?? DiaryStore.commit)(context)
+            DiaryStore.shared.hasFailed = false
             return target
         } catch {
             if let (night, old, wakeTime, wakeZoneID) = before {
@@ -160,6 +196,10 @@ struct MorningEntryView: View {
     @State private var original: MorningDraft?
     @State private var problem: MorningDraft.Problem?
     @State private var saveFailed = false
+    @State private var deleteFailed = false
+    @State private var confirmDecline = false
+    @State private var confirmOpen: Night?
+    @Query private var nights: [Night]
 
     enum Extra: String, Identifiable {
         case latency, wakeups, evening, memo
@@ -168,21 +208,32 @@ struct MorningEntryView: View {
 
     private var isNew: Bool { draft.night == nil }
     /// „Später“ nur, solange das Gefühl noch fehlt; beim Ändern alter Nächte heißt es „Abbrechen“.
-    private var isOpen: Bool { draft.night?.feeling == 0 }
+    private var isOpen: Bool { draft.isUnrated }
     private var isChanged: Bool { original.map { $0 != draft } ?? false }
     /// Fünf Wörter nebeneinander passen nur bis zu einer mittleren Schrift.
     private var usesList: Bool { typeSize >= .xxLarge }
 
     private func clock(_ date: Date, _ zone: TimeZone) -> String { date.local(date: .omitted, time: .shortened, zone: zone) }
 
+    private var isNap: Bool { draft.isNap(among: nights) }
+
     var body: some View {
+        Group { pages }
+            .alert(T("diary.deletefailed"), isPresented: $deleteFailed) { Button(T("common.done"), role: .cancel) {} }
+            .confirmationDialog(T("morning.decline.confirm"), isPresented: $confirmDecline, titleVisibility: .visible) {
+                Button(T("morning.decline"), role: .destructive, action: decline)
+                Button(T("common.cancel"), role: .cancel) {}
+            }
+    }
+
+    @ViewBuilder private var pages: some View {
         if draft.asksBedtime {
-            TimeQuestion(asks: .bed, draft: draft, onLater: { dismiss() }, onDecline: decline) { bed in
+            TimeQuestion(asks: .bed, draft: draft, isNap: isNap, onLater: { dismiss() }, onDecline: { confirmDecline = true }) { bed in
                 draft.bed = bed
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { draft.asksBedtime = false }
             }
         } else if draft.asksWake {
-            TimeQuestion(asks: .wake, draft: draft, onLater: { dismiss() }) { wake in
+            TimeQuestion(asks: .wake, draft: draft, isNap: isNap, onLater: { dismiss() }) { wake in
                 draft.wake = wake
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { draft.asksWake = false }
             }
@@ -193,8 +244,13 @@ struct MorningEntryView: View {
 
     /// „Nicht eintragen“: Der Vorschlag verschwindet, das Tagebuch bleibt, wie es war.
     private func decline() {
-        if let night = draft.night { NightStart.decline(night, in: context) }
-        dismiss()
+        guard let night = draft.night else { return dismiss() }
+        if NightStart.decline(night, in: context) { dismiss() } else { deleteFailed = true }
+    }
+
+    private func delete() {
+        guard let night = draft.night else { return dismiss() }
+        if DiaryStore.remove([night], in: context) { dismiss() } else { deleteFailed = true }
     }
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
@@ -215,12 +271,15 @@ struct MorningEntryView: View {
         .nachtSheet()
         .alert(T("morning.savefailed"), isPresented: $saveFailed) { Button(T("common.done"), role: .cancel) {} }
         .onChange(of: draft) { _, _ in problem = nil }
-        .confirmationDialog(T(draft.isNap ? "nap.delete.confirm" : "morning.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T(draft.isNap ? "nap.delete" : "morning.delete"), role: .destructive) {
-                if let night = draft.night { context.delete(night) }
-                try? context.save()
-                dismiss()
+        .confirmationDialog(T(isNap ? "nap.delete.confirm" : "morning.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T(isNap ? "nap.delete" : "morning.delete"), role: .destructive) {
+                delete()
             }
+        }
+        .confirmationDialog(T("morning.overlap.leave"), isPresented: Binding(get: { confirmOpen != nil }, set: { if !$0 { confirmOpen = nil } }),
+                            titleVisibility: .visible, presenting: confirmOpen) { other in
+            Button(T("morning.overlap.open"), role: .destructive) { open(other) }
+            Button(T("alarm.keep"), role: .cancel) {}
         }
         .sheet(item: $extra) { item in
             switch item {
@@ -234,6 +293,9 @@ struct MorningEntryView: View {
             guard original == nil else { return }
             original = draft
             if isNew { editTimes = true }
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "shotOpen") == "overlap" { problem = draft.problem(in: context) }
+            #endif
         }
         // Mit begonnenem Eintrag schließt ein Wischen nicht versehentlich.
         .interactiveDismissDisabled(isChanged)
@@ -259,7 +321,7 @@ struct MorningEntryView: View {
 
     private var deleteButton: some View {
         Button { confirmDelete = true } label: {
-            Text(T(draft.isNap ? "nap.delete" : "morning.delete")).font(Typo.text(16)).foregroundStyle(Palette.danger)
+            Text(T(isNap ? "nap.delete" : "morning.delete")).font(Typo.text(16)).foregroundStyle(Palette.danger)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -300,7 +362,7 @@ struct MorningEntryView: View {
                 Text(problem.text).font(Typo.text(16, bold: true)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 if case let .overlap(other) = problem {
-                    Button(T("morning.overlap.open")) { open(other) }.buttonStyle(QuietButtonStyle())
+                    Button(T("morning.overlap.open")) { if isChanged { confirmOpen = other } else { open(other) } }.buttonStyle(QuietButtonStyle())
                 }
             }
             saveButton
@@ -476,11 +538,11 @@ struct MorningEntryView: View {
         .buttonStyle(.plain)
     }
 
-    /// Nur, wo die Frage auftaucht: bei einem kurzen Schlaf am Tag, bei selbst gewählter Art und beim Ändern der Zeiten.
-    private var showsKind: Bool { draft.isNap || draft.kind != nil || editTimes }
+    /// Bei jedem kurzen Schlaf, bei selbst gewählter Art und beim Ändern der Zeiten.
+    private var showsKind: Bool { draft.isShort || isNap || draft.kind != nil || editTimes }
 
     private var kindRow: some View {
-        Toggle(isOn: Binding(get: { draft.isNap }, set: { draft.choose($0 ? .nap : .night) })) {
+        Toggle(isOn: Binding(get: { isNap }, set: { draft.choose($0 ? .nap : .night, among: nights) })) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("kind.nap")).font(Typo.text(17)).foregroundStyle(Palette.ink)
                 Text(T("kind.nap.sub")).font(Typo.text(15)).foregroundStyle(Palette.muted)
@@ -501,10 +563,27 @@ struct MorningEntryView: View {
                 .environment(\.timeZone, draft.bedZone)
             DatePicker(T("morning.times.wake"), selection: $draft.wake, in: draft.bed...max(draft.bed, ShotClock.now()), displayedComponents: [.date, .hourAndMinute])
                 .environment(\.timeZone, draft.wakeZone)
+            if let zone = draft.foreignZone() { zoneRow(zone) }
         }
         .font(Typo.text(16))
         .tint(Palette.ink)
         .nachtCard(padding: 12)
+    }
+
+    /// Anderswo geschlafen: für welchen Ort die Uhrzeiten gelten. Stimmt er nicht, etwa bei alten Einträgen, genügt ein Tipp.
+    private func zoneRow(_ zone: TimeZone) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(T("zone.now", Self.city(zone))).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("zone.use", Self.city(.current))) { draft.use(.current) }.buttonStyle(QuietButtonStyle())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 6)
+    }
+
+    /// „America/New_York“ → „New York“.
+    static func city(_ zone: TimeZone) -> String {
+        (zone.identifier.split(separator: "/").last.map(String.init) ?? zone.identifier).replacingOccurrences(of: "_", with: " ")
     }
 
     private var noteText: String {
@@ -519,6 +598,7 @@ struct TimeQuestion: View {
 
     let asks: Asks
     let draft: MorningDraft
+    let isNap: Bool
     let onLater: () -> Void
     /// „Nicht eintragen“; `nil` = steht nicht da.
     let onDecline: (() -> Void)?
@@ -527,9 +607,10 @@ struct TimeQuestion: View {
     @State private var minute: Int
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(asks: Asks, draft: MorningDraft, onLater: @escaping () -> Void, onDecline: (() -> Void)? = nil, onNext: @escaping (Date) -> Void) {
+    init(asks: Asks, draft: MorningDraft, isNap: Bool = false, onLater: @escaping () -> Void, onDecline: (() -> Void)? = nil, onNext: @escaping (Date) -> Void) {
         self.asks = asks
         self.draft = draft
+        self.isNap = isNap
         self.onLater = onLater
         self.onDecline = onDecline
         self.onNext = onNext
@@ -559,7 +640,7 @@ struct TimeQuestion: View {
     private var title: String { T(asks == .bed ? "bed.ask.title" : "wake.ask.title") }
     private var detail: String {
         guard asks == .bed else { return T("wake.ask.sub") }
-        return T(draft.isNap ? "bed.ask.nap.sub" : "bed.ask.sub")
+        return T(isNap ? "bed.ask.nap.sub" : "bed.ask.sub")
     }
 
     private func clock(_ date: Date, _ zone: TimeZone) -> String { date.local(date: .omitted, time: .shortened, zone: zone) }

@@ -64,17 +64,65 @@ enum Feeling {
     }
 }
 
-/// Nacht oder Mittagsschlaf. Ein Mittagsschlaf steht im Tagebuch, zählt aber nie in Schnitt, Vergleich und Protokoll.
+/// Hauptschlaf oder Schläfchen. Ein Schläfchen steht im Tagebuch, zählt aber nie in Schnitt, Vergleich und Protokoll.
 enum SleepKind: Int, Sendable {
+    /// `night` ist der Hauptschlaf des Tages, bei Schichtarbeit auch mittags.
     case night = 1, nap = 2
+}
 
-    /// Beginnt der Schlaf zwischen 9 und 18 Uhr und dauert er weniger als vier Stunden, ist es ein Mittagsschlaf.
-    static let napHours = 9..<18
-    static let napLimit: TimeInterval = 4 * 3600
+/// Was von den Einträgen eines Tages der Hauptschlaf ist. Eine feste Uhrzeit taugt dafür nicht: Es zählt, was sonst an dem Tag steht.
+enum SleepDays {
+    /// Ab vier Stunden ist es immer der Hauptschlaf.
+    static let long: TimeInterval = 4 * 3600
+    /// Der einzige Schlaf des Tages ist der Hauptschlaf. Nur ein ganz kurzer am hellen Tag nicht: Dann fehlt eher der Eintrag der Nacht.
+    static let short: TimeInterval = 2 * 3600
 
-    /// Was die Zeiten nahelegen. Im Eintrag lässt es sich ändern, etwa bei Schichtarbeit.
-    static func suggested(bed: Date, wake: Date, calendar: Calendar = .current) -> SleepKind {
-        napHours.contains(calendar.component(.hour, from: bed)) && wake.timeIntervalSince(bed) < napLimit ? .nap : .night
+    /// Je Eintrag: Ist es ein Schläfchen? Selbst Gewähltes gilt immer. Sonst: neben einem langen (oder selbst gewählten) Hauptschlaf ist jeder
+    /// kurze ein Schläfchen; ohne langen ist der längste der Hauptschlaf. Immer mit allen Einträgen aufrufen.
+    static func naps(_ all: [NightFacts], calendar: Calendar = .current) -> [Bool] {
+        var result = all.map { $0.chosenKind == .nap }
+        let days = Dictionary(grouping: all.indices.filter { all[$0].wakeTime != nil && !result[$0] }) { day(all[$0], calendar) }
+        for indices in days.values {
+            let open = indices.filter { all[$0].chosenKind == nil && all[$0].length < long }
+            guard let longest = open.max(by: { (all[$0].length, all[$1].bedtime) < (all[$1].length, all[$0].bedtime) }) else { continue }
+            let isAlone = open.count == indices.count
+            for index in open { result[index] = !isAlone || index != longest || isTiny(all[index], calendar) }
+        }
+        return result
+    }
+
+    /// Hauptschläfe: alles ohne die Schläfchen.
+    static func main(_ all: [NightFacts]) -> [NightFacts] { zip(all, naps(all)).filter { !$0.1 }.map(\.0) }
+
+    /// Der Tag, zu dem ein Schlaf gehört: der des Aufstehens. Wer nach 20 Uhr einnickt und noch am Abend aufwacht, gehört zur kommenden Nacht.
+    private static func day(_ night: NightFacts, _ calendar: Calendar) -> Date {
+        let day = night.wakeDay(calendar), bed = night.bedCalendar(calendar)
+        guard let wake = night.wakeTime, bed.component(.hour, from: night.bedtime) >= 20, bed.isDate(night.bedtime, inSameDayAs: wake) else { return day }
+        return calendar.date(byAdding: .day, value: 1, to: day) ?? day
+    }
+
+    /// Unter zwei Stunden, nach 6 Uhr begonnen und am selben Tag vorbei.
+    private static func isTiny(_ night: NightFacts, _ calendar: Calendar) -> Bool {
+        let bed = night.bedCalendar(calendar)
+        guard let wake = night.wakeTime, night.length < short else { return false }
+        return bed.component(.hour, from: night.bedtime) >= 6 && bed.isDate(night.bedtime, inSameDayAs: wake)
+    }
+}
+
+extension Array where Element == Night {
+    /// Die Schläfchen unter diesen Einträgen. Nur mit allen Einträgen richtig, nie mit einer Auswahl.
+    var napIDs: Set<UUID> { Set(zip(self, SleepDays.naps(map(\.facts))).filter { $0.1 }.map { $0.0.id }) }
+
+    /// Was in Schnitt, Vergleich und Protokoll zählt: bestätigte Hauptschläfe.
+    var counted: [Night] {
+        let naps = napIDs
+        return filter { $0.isUsable && !naps.contains($0.id) }
+    }
+
+    /// Tage, die schon einen Hauptschlaf haben.
+    func mainDays(_ calendar: Calendar = .current) -> [Date] {
+        let naps = napIDs
+        return filter { $0.wakeTime != nil && !naps.contains($0.id) }.map { $0.facts.wakeDay(calendar) }
     }
 }
 
@@ -96,7 +144,7 @@ final class Night {
     var bedtimeIsOpen: Bool = false
     /// Die App war beim Aufstehen nicht offen: `wakeTime` ist nur ein Vorschlag.
     var wakeTimeIsOpen: Bool = false
-    /// Selbst gewählte Art (`SleepKind`); 0 = nicht gewählt, dann gilt, was die Zeiten nahelegen.
+    /// Selbst gewählte Art (`SleepKind`); 0 = nicht gewählt, dann gilt `SleepDays`.
     var kindRaw: Int = 0
     /// Zeitzonen beim Zubettgehen und Aufstehen. Leer in alten Einträgen, bis `NightZones.adopt` sie festhält.
     var bedZoneID: String = ""
@@ -140,10 +188,8 @@ final class Night {
         set { kindRaw = newValue?.rawValue ?? 0 }
     }
 
-    var isNap: Bool { facts.isNap }
-
-    /// Aufgestanden, beide Zeiten bestätigt und kein Mittagsschlaf. Nur solche Nächte zählen in Verlauf und Protokoll.
-    var isUsable: Bool { wakeTime != nil && !isOpen && !isNap }
+    /// Aufgestanden und beide Zeiten bestätigt. Ob der Eintrag auch zählt, hängt von den anderen ab: `counted`.
+    var isUsable: Bool { wakeTime != nil && !isOpen }
 
     /// Aufgestanden; hält auch fest, in welcher Zeitzone. `isGuess` = die App vermutet die Zeit nur.
     func getUp(at wake: Date, isGuess: Bool = false, zone: TimeZone = .current) {
@@ -159,7 +205,7 @@ final class Night {
     var facts: NightFacts {
         NightFacts(bedtime: bedtime, wakeTime: wakeTime, feeling: feeling, latencyMinutes: latency.rawValue,
                    wakeups: wakeupCount, notes: Set(notes), bedZone: Self.zone(bedZoneID),
-                   wakeZone: Self.zone(wakeZoneID), chosenKind: chosenKind)
+                   wakeZone: Self.zone(wakeZoneID), chosenKind: chosenKind, alarm: alarmTime)
     }
 }
 
@@ -178,10 +224,15 @@ struct NightFacts: Equatable, Sendable {
     var wakeZone: TimeZone?
     var chosenKind: SleepKind?
 
-    /// Mittagsschlaf: selbst gewählt, sonst nach den Zeiten.
-    var isNap: Bool {
-        guard let wakeTime else { return chosenKind == .nap }
-        return (chosenKind ?? .suggested(bed: bedtime, wake: wakeTime, calendar: bedCalendar(.current))) == .nap
+    /// Gestellte Weckzeit, falls es eine gab.
+    var alarm: Date?
+
+    /// Länge für die Art des Schlafs. Kurz nach dem Wecker zählt die Weckzeit: Schlummern macht aus einem Schläfchen keine Nacht.
+    var length: TimeInterval {
+        guard let wakeTime else { return 0 }
+        var end = wakeTime
+        if let alarm, alarm > bedtime, wakeTime > alarm, wakeTime.timeIntervalSince(alarm) <= 3600 { end = alarm }
+        return max(0, end.timeIntervalSince(bedtime))
     }
 
     /// Kalender am Ort des Zubettgehens und des Aufstehens: 23 Uhr in Tokio bleibt überall 23 Uhr.

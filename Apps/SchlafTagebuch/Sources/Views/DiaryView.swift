@@ -52,7 +52,7 @@ struct DiaryView: View {
     }
 
     private var addButton: some View {
-        Button { onEdit(.missed(existing: finished.filter { !$0.isNap }.map { $0.facts.wakeDay(.current) })) } label: { PillLabel(text: T("diary.add.text")).fixedSize() }
+        Button { onEdit(.missed(existing: finished.mainDays())) } label: { PillLabel(text: T("diary.add.text")).fixedSize() }
             .buttonStyle(.plain)
             .accessibilityLabel(T("diary.add"))
     }
@@ -84,7 +84,8 @@ struct DiaryView: View {
     // MARK: Gefüllt
 
     private func filled(_ finished: [Night]) -> some View {
-        let axis = NightLine.axis(BedSpan.nights(finished.filter(\.isUsable).map(\.facts), short: true))
+        let axis = NightLine.axis(BedSpan.nights(finished.counted.map(\.facts), short: true))
+        let naps = finished.napIDs
         let groups = months(finished)
         let current = Calendar.current.dateInterval(of: .month, for: .now)?.start
         return LazyVStack(alignment: .leading, spacing: 0) {
@@ -108,7 +109,7 @@ struct DiaryView: View {
                 } else {
                     Color.clear.frame(height: 22)
                 }
-                ForEach(group.nights) { night in row(night, axis: axis) }
+                ForEach(group.nights) { night in row(night, isNap: naps.contains(night.id), axis: axis) }
             }
             Hairline()
             Text(T("diary.foot")).font(Typo.text(14)).foregroundStyle(Palette.muted)
@@ -120,36 +121,36 @@ struct DiaryView: View {
         .padding(.bottom, Metrics.softEdge(isBig: isBig))
     }
 
-    private func row(_ night: Night, axis: ClosedRange<Double>) -> some View {
+    private func row(_ night: Night, isNap: Bool, axis: ClosedRange<Double>) -> some View {
         Button { onEdit(MorningDraft(night: night)) } label: {
             Group {
-                if isBig { bigRow(night) } else { lineRow(night, axis: axis) }
+                if isBig { bigRow(night, isNap: isNap) } else { lineRow(night, isNap: isNap, axis: axis) }
             }
             .contentShape(Rectangle())
             .overlay(alignment: .top) { Hairline() }
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken(night))
+        .accessibilityLabel(spoken(night, isNap: isNap))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onEdit(MorningDraft(night: night)) }
     }
 
-    private func lineRow(_ night: Night, axis: ClosedRange<Double>) -> some View {
+    private func lineRow(_ night: Night, isNap: Bool, axis: ClosedRange<Double>) -> some View {
         let day = night.facts.wakeDay(.current)
         let span = BedSpan.nights([night.facts], short: true).first
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 0) {
                 // „Fr/Sa“ wie im Verlauf: Abend und Morgen dieser Nacht. Die Zahl ist der Tag des Aufstehens.
-                Text(BedSpan.nightDays(night.facts)).font(Typo.scaled(14, weight: .regular, limit: 18)).foregroundStyle(Palette.muted)
+                Text(BedSpan.nightDays(night.facts, isNap: isNap)).font(Typo.scaled(14, weight: .regular, limit: 18)).foregroundStyle(Palette.muted)
                 Text(day.local(.dateTime.day(.defaultDigits))).font(Typo.scaled(24, weight: .regular, limit: 30)).monospacedDigit()
             }
             .lineLimit(1).minimumScaleFactor(0.6)
             .frame(width: 48, alignment: .leading)
             VStack(alignment: .leading, spacing: 6) {
                 // Ohne Bettzeit keine Linie: Sie zeigte eine Nacht, die niemand eingetragen hat.
-                if night.isNap {
-                    // Kein Strich auf der Achse der Nächte: Ein Mittagsschlaf ist keine Nacht.
+                if isNap {
+                    // Kein Strich auf der Achse der Nächte: Ein Schläfchen ist keine Nacht.
                     Text(T("kind.nap")).font(Typo.scaled(17, weight: .semibold, limit: 24))
                         .fixedSize(horizontal: false, vertical: true)
                 } else if let span, !night.isOpen {
@@ -159,9 +160,9 @@ struct DiaryView: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     // Beginnt genau unter der Zeitachse; rechts ohne Rand, damit eine Notiz in die Zeile passt.
-                    .padding(.leading, night.isOpen || night.isNap ? 0 : 5)
+                    .padding(.leading, night.isOpen || isNap ? 0 : 5)
             }
-            if night.isNap { Spacer(minLength: 0) }
+            if isNap { Spacer(minLength: 0) }
             if night.isOpen {
                 Spacer(minLength: 0)
                 RowArrow()
@@ -184,12 +185,12 @@ struct DiaryView: View {
         .frame(minHeight: 104)
     }
 
-    private func bigRow(_ night: Night) -> some View {
+    private func bigRow(_ night: Night, isNap: Bool) -> some View {
         let day = night.facts.wakeDay(.current)
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(BedSpan.nightDays(night.facts) + ", " + day.local(.dateTime.day().month(.abbreviated))).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
-                if night.isNap { Text(T("kind.nap")).font(Typo.text(16)).foregroundStyle(Palette.ink) }
+                Text(BedSpan.nightDays(night.facts, isNap: isNap) + ", " + day.local(.dateTime.day().month(.abbreviated))).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
+                if isNap { Text(T("kind.nap")).font(Typo.text(16)).foregroundStyle(Palette.ink) }
                 Text(duration(night) + ", " + Feeling.title(night.feeling)).font(Typo.text(16)).foregroundStyle(Palette.ink)
                 Text(detail(night)).font(Typo.text(15)).foregroundStyle(Palette.muted)
             }
@@ -213,9 +214,9 @@ struct DiaryView: View {
         return [from + "–" + to, notes].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    private func spoken(_ night: Night) -> String {
+    private func spoken(_ night: Night, isNap: Bool) -> String {
         let day = night.facts.wakeDay(.current).local(.dateTime.weekday(.wide).day().month(.wide))
-        let kind = night.isNap ? [T("kind.nap")] : []
+        let kind = isNap ? [T("kind.nap")] : []
         return ([day] + kind + [Feeling.title(night.feeling), duration(night), detail(night)]).joined(separator: ", ")
     }
 }
@@ -244,10 +245,11 @@ struct DiaryCalendar: View {
         return [Date?](repeating: nil, count: lead) + days
     }
 
-    /// Nacht je Tag des Aufstehens. Liegen zwei auf einem Tag, zählt die spätere. Mittagsschlaf steht nur in der Liste, er verdeckte sonst die Nacht.
+    /// Nacht je Tag des Aufstehens. Liegen zwei auf einem Tag, zählt die spätere. Schläfchen stehen nur in der Liste, sie verdeckten sonst die Nacht.
     static func byDay(_ nights: [Night], calendar: Calendar) -> [Date: Night] {
         var result: [Date: Night] = [:]
-        for night in nights.sorted(by: { $0.bedtime < $1.bedtime }) where night.wakeTime != nil && !night.isNap {
+        let naps = nights.napIDs
+        for night in nights.sorted(by: { $0.bedtime < $1.bedtime }) where night.wakeTime != nil && !naps.contains(night.id) {
             result[night.facts.wakeDay(calendar)] = night
         }
         return result

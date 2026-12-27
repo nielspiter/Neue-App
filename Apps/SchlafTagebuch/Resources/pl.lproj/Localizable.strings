@@ -29,6 +29,7 @@
 "diary.add.text" = "Dodaj";
 "diary.bed.missing" = "Brak pory położenia się";
 "diary.day.missing" = "Brak wpisu, stuknij, aby dodać";
+"diary.deletefailed" = "Nie udało się usunąć, wszystko nadal jest na miejscu. Spróbuj ponownie.";
 "diary.empty.body" = "Wieczorem ustaw budzik, a gdy się kładziesz, stuknij „Zapisz porę snu”.";
 "diary.empty.go" = "Przejdź do Noc";
 "diary.empty.title" = "Twoja pierwsza noc zaczyna się dziś";
@@ -38,6 +39,7 @@
 "diary.month.all" = "Cały miesiąc";
 "diary.month.before" = "Poprzedni miesiąc";
 "diary.month.less" = "Dwa tygodnie";
+"diary.savefailed" = "Nie udało się teraz zapisać dziennika. Być może pamięć iPhone’a jest pełna. Ustawiony budzik działa dalej.";
 "diary.wake.missing" = "Brak pory wstania";
 "duration.hm" = "%d godz. %02d";
 "evening.count" = "Wieczór: wpisy: %d";
@@ -110,6 +112,7 @@
 "morning.asleep" = "Zasypianie";
 "morning.choose" = "Stuknij poniżej, jak było.";
 "morning.decline" = "Nie zapisuj";
+"morning.decline.confirm" = "Nie zapisywać w dzienniku? Propozycja zniknie.";
 "morning.delete" = "Usuń noc";
 "morning.delete.confirm" = "Usunąć tę noc z dziennika?";
 "morning.evening" = "Wczorajszy wieczór";
@@ -121,6 +124,7 @@
 "morning.memo.placeholder" = "np. hałas na zewnątrz";
 "morning.optional" = "w minutach, opcjonalnie";
 "morning.overlap" = "Dla tego czasu istnieje już wpis.";
+"morning.overlap.leave" = "To, co tu wpisano, nie jest jeszcze zapisane i przepadnie.";
 "morning.overlap.open" = "Otwórz istniejący wpis";
 "morning.save" = "Zapisz wpis";
 "morning.savefailed" = "Nie udało się zapisać wpisu. Być może pamięć iPhone’a jest pełna. Spróbuj ponownie.";
@@ -310,6 +314,8 @@
 "trend.group.late" = "Po północy";
 "trend.inbed" = "W łóżku, średnio";
 "trend.inbed.short" = "W łóżku";
+"trend.left" = "Nie wliczono";
+"trend.left.open" = "brak godziny";
 "trend.locked.button" = "Zobacz Tintono Plus";
 "trend.locked.title" = "30 dni z Tintono Plus";
 "trend.locked.title.all" = "Wszystkie miesiące z Tintono Plus";
@@ -338,3 +344,5 @@
 "window.none" = "Od razu głośno";
 "window.off.short" = "wył.";
 "window.quiet" = "%@ cicho";
+"zone.now" = "Godziny dla strefy: %@.";
+"zone.use" = "Przełącz na: %@";

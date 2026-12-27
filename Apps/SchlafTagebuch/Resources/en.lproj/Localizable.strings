@@ -29,6 +29,7 @@
 "diary.add.text" = "Add night";
 "diary.bed.missing" = "Bedtime missing";
 "diary.day.missing" = "No entry, tap to add one";
+"diary.deletefailed" = "Deleting didn’t work; everything is still there. Please try again.";
 "diary.empty.body" = "Set the alarm in the evening and tap “Save bedtime” when you lie down.";
 "diary.empty.go" = "Go to Night";
 "diary.empty.title" = "Your first night starts this evening";
@@ -38,6 +39,7 @@
 "diary.month.all" = "Whole month";
 "diary.month.before" = "Previous month";
 "diary.month.less" = "Two weeks";
+"diary.savefailed" = "The diary couldn’t be saved just now. Your iPhone storage may be full. An alarm that is set keeps running.";
 "diary.wake.missing" = "Wake-up time missing";
 "duration.hm" = "%d h %02d";
 "evening.count" = "Evening: %d noted";
@@ -110,6 +112,7 @@
 "morning.asleep" = "Falling asleep";
 "morning.choose" = "Tap below how it was.";
 "morning.decline" = "Don’t add it";
+"morning.decline.confirm" = "Leave this out of your diary? The suggestion will be gone.";
 "morning.delete" = "Delete night";
 "morning.delete.confirm" = "Delete this night from your diary?";
 "morning.evening" = "Last evening";
@@ -121,6 +124,7 @@
 "morning.memo.placeholder" = "e.g. noisy outside";
 "morning.optional" = "in minutes, optional";
 "morning.overlap" = "There is already an entry for this time.";
+"morning.overlap.leave" = "What you entered here isn’t saved yet and will be lost.";
 "morning.overlap.open" = "Open existing entry";
 "morning.save" = "Save entry";
 "morning.savefailed" = "The entry couldn’t be saved. Your iPhone storage may be full. Please try again.";
@@ -310,6 +314,8 @@
 "trend.group.late" = "After midnight";
 "trend.inbed" = "In bed, on average";
 "trend.inbed.short" = "In bed";
+"trend.left" = "Not counted";
+"trend.left.open" = "time missing";
 "trend.locked.button" = "See Tintono Plus";
 "trend.locked.title" = "30 days with Tintono Plus";
 "trend.locked.title.all" = "All months with Tintono Plus";
@@ -338,3 +344,5 @@
 "window.none" = "Loud at once";
 "window.off.short" = "off";
 "window.quiet" = "%@ quiet";
+"zone.now" = "Times are for %@.";
+"zone.use" = "Switch to %@";

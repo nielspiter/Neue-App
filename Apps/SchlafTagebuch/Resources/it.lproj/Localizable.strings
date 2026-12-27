@@ -29,6 +29,7 @@
 "diary.add.text" = "Aggiungi";
 "diary.bed.missing" = "Manca l’ora in cui sei andato/a a letto";
 "diary.day.missing" = "Nessuna voce, tocca per aggiungerla";
+"diary.deletefailed" = "Eliminazione non riuscita: è ancora tutto lì. Riprova.";
 "diary.empty.body" = "La sera imposta la sveglia e tocca “Segna l’ora di dormire” quando ti corichi.";
 "diary.empty.go" = "Vai a Notte";
 "diary.empty.title" = "La tua prima notte inizia stasera";
@@ -38,6 +39,7 @@
 "diary.month.all" = "Mese intero";
 "diary.month.before" = "Mese precedente";
 "diary.month.less" = "Due settimane";
+"diary.savefailed" = "Impossibile salvare il diario in questo momento. Forse la memoria dell’iPhone è piena. Una sveglia impostata resta attiva.";
 "diary.wake.missing" = "Manca l’ora in cui ti sei alzato/a";
 "duration.hm" = "%d h %02d";
 "evening.count" = "Serata: %d annotati";
@@ -110,6 +112,7 @@
 "morning.asleep" = "Addormentarsi";
 "morning.choose" = "Tocca qui sotto com’è andata.";
 "morning.decline" = "Non annotare";
+"morning.decline.confirm" = "Non annotare nel diario? La proposta sparirà.";
 "morning.delete" = "Elimina notte";
 "morning.delete.confirm" = "Eliminare questa notte dal diario?";
 "morning.evening" = "Ieri sera";
@@ -121,6 +124,7 @@
 "morning.memo.placeholder" = "es. rumore fuori";
 "morning.optional" = "in minuti, facoltativo";
 "morning.overlap" = "Esiste già un’annotazione per questo orario.";
+"morning.overlap.leave" = "Ciò che hai inserito qui non è ancora salvato e andrà perso.";
 "morning.overlap.open" = "Apri l’annotazione esistente";
 "morning.save" = "Salva";
 "morning.savefailed" = "Impossibile salvare l’annotazione. Forse la memoria dell’iPhone è piena. Riprova.";
@@ -310,6 +314,8 @@
 "trend.group.late" = "Dopo mezzanotte";
 "trend.inbed" = "A letto, in media";
 "trend.inbed.short" = "A letto";
+"trend.left" = "Non contati";
+"trend.left.open" = "orario mancante";
 "trend.locked.button" = "Scopri Tintono Plus";
 "trend.locked.title" = "30 giorni con Tintono Plus";
 "trend.locked.title.all" = "Tutti i mesi con Tintono Plus";
@@ -338,3 +344,5 @@
 "window.none" = "Subito forte";
 "window.off.short" = "off";
 "window.quiet" = "%@ piano";
+"zone.now" = "Orari validi per %@.";
+"zone.use" = "Passa a %@";

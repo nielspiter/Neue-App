@@ -33,9 +33,12 @@ Schlafprotokoll als PDF für den Arzttermin.
   (`Night.bedtimeIsOpen`). Genauso die Aufstehzeit, wenn die App sie nur vermutet (`Night.wakeTimeIsOpen`). Direkt nach dem Stellen nimmt die Sonne eine Sekunde keinen Tipp an, sonst begänne ein Doppeltipp die Nacht.
 - „Noch nicht im Bett“ auf dem Nachtbildschirm nimmt „Bettzeit merken“ zurück, der Wecker bleibt gestellt. „Ändern“ geht vor und nach „Bettzeit merken“. Eine Auswahl von
   Wochentagen gibt es bewusst nicht, solange die App nicht verlässlich von selbst klingeln kann.
-- Mittagsschlaf (`SleepKind`): Schlaf, der zwischen 9 und 18 Uhr beginnt und kürzer als vier Stunden ist. Steht im Tagebuch und in der Tabelle, nie in
-  Schnitt, Vergleich, Kalender und PDF. Ein Wecker am Tag ergibt nur einen Vorschlag („Nicht eintragen“); im Eintrag umstellbar.
-- Jede Nacht behält ihre Zeitzone (`bedZoneID`, `wakeZoneID`). Alte Einträge bekommen beim ersten Start die des iPhones (`NightZones.adopt`).
+- Schläfchen (`SleepDays`): Schlaf unter vier Stunden neben einem längeren am selben Tag, egal zu welcher Uhrzeit. Der längste oder einzige Schlaf des
+  Tages ist der Hauptschlaf, auch mittags (Schichtarbeit); nur unter zwei Stunden am hellen Tag bleibt es ein Schläfchen. Steht im Tagebuch und in der
+  Tabelle, nie in Schnitt, Vergleich, Kalender und PDF; der Verlauf nennt die Zahl („Nicht mitgezählt“). Nur ein Vorschlag, im Eintrag umstellbar.
+- Ein Wecker in weniger als vier Stunden wird nie zur gewohnten Weckzeit.
+- Jede Nacht behält ihre Zeitzone (`bedZoneID`, `wakeZoneID`). Alte Einträge bekommen beim ersten Start die des iPhones (`NightZones.adopt`); war man da gerade
+  verreist, stellt ein Tipp im Eintrag sie um.
 - Die App sieht nicht, wenn das iPhone nach dem Stellen leiser gestellt wird; das steht unter „So klingelt der Wecker“.
 - „Nacht ohne Wecker“ gilt nur für die eine Nacht. Im Morgen-Eintrag ist nichts vorausgewählt.
 - Kein Medizinprodukt: misst nichts, keine Schlafphasen, kein Wert, keine Diagnose. Hinweis „bei anhaltenden Schlafproblemen

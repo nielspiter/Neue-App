@@ -40,7 +40,7 @@ struct BedSpan: Identifiable, Equatable {
     }
 
     /// „Fr/Sa“: der Abend und der Morgen einer Nacht. Wer nach Mitternacht ins Bett geht, meint trotzdem die Nacht von Freitag auf Samstag.
-    static func nightDays(_ night: NightFacts, calendar: Calendar = .current) -> String {
+    static func nightDays(_ night: NightFacts, isNap: Bool = false, calendar: Calendar = .current) -> String {
         let wake = night.wakeTime ?? night.bedtime
         let calendar = night.wakeCalendar(calendar)
         let before = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: wake)) ?? wake
@@ -52,8 +52,8 @@ struct BedSpan: Identifiable, Equatable {
             // Sieben Nächte nebeneinander: „sob/niedz“ und „domingo/segunda“ wären dort abgeschnitten. „nd“ ist die übliche polnische Kürzung.
             return word == "niedz" ? "nd" : String(word.prefix(3))
         }
-        // Ein Mittagsschlaf liegt an einem einzigen Tag.
-        return night.isNap ? short(wake) : short(before) + "/" + short(wake)
+        // Ein Schläfchen liegt an einem einzigen Tag.
+        return isNap ? short(wake) : short(before) + "/" + short(wake)
     }
 
     /// Je Monat die mittlere Zubettgeh- und Aufstehzeit.

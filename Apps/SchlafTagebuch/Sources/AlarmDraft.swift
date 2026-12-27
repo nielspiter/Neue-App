@@ -42,9 +42,9 @@ struct AlarmDraft: Equatable {
         defaults.set(vibrate, forKey: AlarmSettings.vibrateKey)
     }
 
-    /// Tagsüber für höchstens vier Stunden gestellt: ein Wecker für den Mittagsschlaf. Er soll nicht zur neuen Weckzeit für morgens werden.
+    /// In weniger als vier Stunden: meist ein Schläfchen, egal zu welcher Uhrzeit. Er soll nicht zur gewohnten Weckzeit werden.
     func isForNap(now: Date, calendar: Calendar = .current) -> Bool {
-        SleepKind.suggested(bed: now, wake: alarm(after: now, calendar: calendar), calendar: calendar) == .nap
+        alarm(after: now, calendar: calendar).timeIntervalSince(now) < SleepDays.long
     }
 
     var minutesOfDay: Int { hour * 60 + minute }
@@ -77,13 +77,29 @@ enum NightStart {
         if let set = NightState.load()?.setAt, now >= set, now.timeIntervalSince(set) < tapLock { return nil }
         guard engine.beginNight(now: now) else { return nil }
         return insert(Night(bedtime: now, alarmTime: engine.goal, windowMinutes: engine.currentWindow,
-                            notes: evening(defaults, bed: now, wake: engine.goal)), into: context)
+                            notes: EveningDraft.take(defaults, now: now)), into: context)
     }
 
-    /// Abend-Notizen gehören zur Nacht: Ein Mittagsschlaf lässt sie liegen.
-    private static func evening(_ defaults: UserDefaults, bed: Date, wake: Date?, calendar: Calendar = .current) -> [EveningNote] {
-        if let wake, SleepKind.suggested(bed: bed, wake: wake, calendar: calendar) == .nap { return [] }
-        return EveningDraft.take(defaults, now: bed)
+    /// Aufgestanden aus einer begonnenen Nacht. Erst jetzt steht fest, ob es ein Schläfchen war: Dann warten die Abend-Notizen auf die Nacht.
+    static func getUp(_ night: Night, at wake: Date, isGuess: Bool, in context: ModelContext, defaults: UserDefaults = .standard) {
+        night.getUp(at: wake, isGuess: isGuess)
+        if isNap(night, in: context) {
+            putBack(night.notes, writtenAt: night.bedtime, defaults: defaults)
+            night.notes = []
+        }
+        DiaryStore.save(context)
+    }
+
+    /// Schläfchen neben den Einträgen, die schon im Tagebuch stehen.
+    static func isNap(_ night: Night, in context: ModelContext) -> Bool {
+        let others = ((try? context.fetch(FetchDescriptor<Night>())) ?? []).filter { $0.id != night.id }
+        return SleepDays.naps(others.map(\.facts) + [night.facts]).last ?? false
+    }
+
+    /// Notizen zurück auf den Zettel für den Abend. Sie gelten so lange, wie sie ohne diesen Eintrag gegolten hätten; ein neuer Zettel geht vor.
+    private static func putBack(_ notes: [EveningNote], writtenAt date: Date, defaults: UserDefaults) {
+        guard !notes.isEmpty, EveningDraft.notes(from: defaults.string(forKey: AlarmSettings.eveningKey) ?? "").isEmpty else { return }
+        defaults.set(EveningDraft.encode(Set(notes), now: date), forKey: AlarmSettings.eveningKey)
     }
 
     /// „Nacht ohne Wecker“: nur, wenn keiner gestellt ist.
@@ -97,15 +113,17 @@ enum NightStart {
     /// „Noch nicht im Bett“: Die Nacht verschwindet, der Wecker bleibt, die Notizen warten wieder auf den Abend.
     static func backToSet(_ night: Night, in context: ModelContext, engine: AlarmEngine, defaults: UserDefaults = .standard, now: Date = .now) {
         guard engine.hasNight, !engine.hasRung else { return }
-        let notes = Set(night.notes)
-        if !notes.isEmpty { defaults.set(EveningDraft.encode(notes, now: now), forKey: AlarmSettings.eveningKey) }
-        context.delete(night)
-        try? context.save()
+        let notes = night.notes
+        guard DiaryStore.remove([night], in: context) else {
+            DiaryStore.shared.hasFailed = true
+            return
+        }
+        putBack(notes, writtenAt: now, defaults: defaults)
         engine.backToSet()
     }
 
     /// Aufgestanden, ohne dass „Gute Nacht“ getippt war: Die Nacht kommt ins Tagebuch, ihre Bettzeit ist nur ein Vorschlag und offen.
-    /// Tagsüber gestellt ist es ein Mittagsschlaf, ebenfalls nur als Vorschlag. `isGuess`: Niemand hat „Aufstehen“ getippt, auch die Aufstehzeit
+    /// Auch ein Schläfchen ist nur ein Vorschlag. `isGuess`: Niemand hat „Aufstehen“ getippt, auch die Aufstehzeit
     /// ist dann nur vermutet. `nil` = es war nichts gestellt oder die Nacht hatte begonnen.
     @discardableResult
     static func wake(in context: ModelContext, engine: AlarmEngine, defaults: UserDefaults = .standard, now: Date = .now,
@@ -117,20 +135,19 @@ enum NightStart {
         engine.stop()
         let need = defaults.object(forKey: SleepPlan.needKey) == nil ? 450 : defaults.integer(forKey: SleepPlan.needKey)
         let bed = suggestedBedtime(setAt: state.setAt, goal: goal, wake: wake, need: need, calendar: calendar)
-        let isNap = SleepKind.suggested(bed: bed, wake: wake, calendar: calendar) == .nap
-        let night = Night(bedtime: bed, alarmTime: goal, windowMinutes: state.window,
-                          notes: isNap ? [] : EveningDraft.take(defaults, now: wake))
+        let night = Night(bedtime: bed, alarmTime: goal, windowMinutes: state.window)
         night.bedZoneID = calendar.timeZone.identifier
         night.getUp(at: wake, isGuess: state.stoppedAt == nil && (isGuess || wake != now), zone: calendar.timeZone)
         night.bedtimeIsOpen = true
+        if !isNap(night, in: context) { night.notes = EveningDraft.take(defaults, now: wake) }
         return insert(night, into: context)
     }
 
-    /// Wer zwischen 20 und 4 Uhr stellt oder tagsüber für höchstens vier Stunden, legt sich meist gerade hin. Sonst gilt der Schlafplan, gelegt auf die Nacht vor dem Aufstehen.
+    /// Wer zwischen 20 und 4 Uhr stellt oder ab 6 Uhr für weniger als vier Stunden, legt sich meist gerade hin. Sonst gilt der Schlafplan, gelegt auf die Nacht vor dem Aufstehen.
     static func suggestedBedtime(setAt: Date?, goal: Date, wake: Date, need: Int, calendar: Calendar = .current) -> Date {
         if let setAt, setAt < wake, wake.timeIntervalSince(setAt) < 14 * 3600 {
             let hour = calendar.component(.hour, from: setAt)
-            if hour >= 20 || hour < 4 || SleepKind.suggested(bed: setAt, wake: goal, calendar: calendar) == .nap { return setAt }
+            if hour >= 20 || hour < 4 || (hour >= 6 && goal.timeIntervalSince(setAt) < SleepDays.long) { return setAt }
         }
         let minutes = SleepPlan.bedtime(wakeMinutes: SleepMath.minutesOfDay(goal, calendar: calendar), needMinutes: need)
         return AlarmPlan.lastTime(hour: minutes / 60, minute: minutes % 60, before: wake, calendar: calendar)
@@ -152,19 +169,22 @@ enum NightStart {
         guard let night else { return }
         night.alarmTime = alarm
         night.windowMinutes = draft.window
-        try? context.save()
+        DiaryStore.save(context)
     }
 
-    /// „Nicht eintragen“: Der Vorschlag wird nie Teil des Tagebuchs.
-    static func decline(_ night: Night, in context: ModelContext) {
-        context.delete(night)
-        try? context.save()
+    /// „Nicht eintragen“, nach der Rückfrage: Der Vorschlag verschwindet, die Abend-Notizen nicht. `false` = misslungen, alles steht noch da.
+    @discardableResult
+    static func decline(_ night: Night, in context: ModelContext, defaults: UserDefaults = .standard) -> Bool {
+        let notes = night.notes, bed = night.bedtime
+        guard DiaryStore.remove([night], in: context) else { return false }
+        putBack(notes, writtenAt: bed, defaults: defaults)
+        return true
     }
 
     private static func insert(_ night: Night, into context: ModelContext) -> Night {
         if night.bedZoneID.isEmpty { night.bedZoneID = TimeZone.current.identifier }
         context.insert(night)
-        try? context.save()
+        DiaryStore.save(context)
         return night
     }
 }

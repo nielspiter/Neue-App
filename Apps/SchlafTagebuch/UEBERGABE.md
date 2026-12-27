@@ -4,8 +4,12 @@ Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-th
 Rahmen: Schlaf-Tagebuch, sanfter Wecker, Verlauf; keine Meditations-Inhalte, keine Diagnose (kein Medizinprodukt),
 Daten bleiben auf dem Gerät. Zweig `claude/schlaf-leitbild` (vom Sammelzweig `claude/project-thread-hebc7k`), Commits nur `[skip ci]`.
 
+## Stand 27.12.2026, Lauf 2: Mängel M1–M6
+- Schläfchen oder Hauptschlaf nach den anderen Einträgen des Tages (`SleepDays`, immer mit allen Einträgen aufrufen: `[Night].counted`, `napIDs`).
+- Sichern und Löschen außerhalb des Eintrags nur über `DiaryStore`; es meldet, wenn es misslingt.
+
 ## Stand 27.12.2026: Funktion nach der Nachprüfung (N1–N4, K1–K11)
-- Mittagsschlaf als eigene Art, offene Aufstehzeit, Zeitzone je Nacht (`Models.swift`), Frage nach beiden Zeiten (`TimeQuestion`), Überschneidungen und
+- Schläfchen als eigene Art, offene Aufstehzeit, Zeitzone je Nacht (`Models.swift`), Frage nach beiden Zeiten (`TimeQuestion`), Überschneidungen und
   Speicherfehler werden gemeldet (`MorningDraft.problem`, `store`). Tests: `Tests/FunktionTests.swift`.
 
 ## Stand 25.12.2026: Meisterentwurf gebaut (gilt vor allem Älteren unten)
