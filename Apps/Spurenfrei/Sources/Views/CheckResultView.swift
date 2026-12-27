@@ -137,6 +137,7 @@ struct CheckResultView: View {
     }
 
     /// Wird das Ergebnis gespeichert? Echte Auswertungen immer, das Beispiel nur für die Bildschirmfotos.
+    @MainActor
     static func savesResult(isDemo: Bool, screenshots: Bool = ScreenshotSupport.isActive) -> Bool {
         !isDemo || screenshots
     }
