@@ -68,3 +68,122 @@ Lauf 50979594191: 35 Tests, 0 Fehler; 31 davon einzeln in tests.txt belegt.
 - Vorgegeben statt gemessen: Horizont 2,5° in 3, 5, 7, 10, 11; Schieflagen und Unschärfe der Serie in 6 und 12; Archiv-Einträge in 7 und 7b.
 - Ohne Bild: „Zu hell“, Gesicht, Farbe und Unschärfe im Einzelfoto, Großansicht der Serie, „Nichts zu richten“, Profil ab „Hilfe“, Löschfrage, Bezahlseite ohne Apple-Antwort.
 - Nur am Gerät: Fotos-Erlaubnis ablehnen, echtes HDR/Live/RAW, 50 Fotos mit 48 Megapixeln (Speicher), Kauf.
+
+# 27.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Geprüft wurde der Quelltext; dazu liefen die Messregeln der App (`Raster.swift`, `Horizont.swift`, Regelteil von `Befund.swift`) unverändert auf Linux mit Fotos.
+
+| Stand | Commit | Tests |
+|---|---|---|
+| vor dem Umbau, letzter geprüfter Stand | 39e97ae7a (22.12.) | 35, CI 50979594191 grün |
+| Umbau beginnt | 9d8db4973 (25.12.) | – |
+| letzter Stand mit grünen Tests laut Commit-Text | b6e73b784 (26.12. 05:59) | „89 Tests grün“, von hier aus nicht nachgesehen |
+| heute | 1f3b043f7 (26.12. 14:53) | 91 im Quelltext; Lauf 52141512632 noch offen (siehe 3) |
+
+Pfade ohne Zusatz liegen unter `Apps/Lichtprobe/`, Ansichten unter `Sources/Views/`.
+
+**Urteil: noch nicht bestanden.** Keine Hauptfunktion ging beim Umbau verloren, Originalfotos sind sicher, kein schwerer Mangel gefunden. Offen sind drei mittlere Punkte (N1–N3), elf kleine und der Mac-Lauf auf dem heutigen Stand.
+
+## 1. Funktionen vorher und heute
+
+| Funktion | Heute | Ergebnis, Beleg |
+|---|---|---|
+| Fragebogen beim ersten Start | entfernt, Start zeigt gleich die App | absichtlich (`APP.md`, Umbau 9d8db4973); die Antwort wurde nie genutzt. „Einführung neu zeigen“ ist noch da (ProfileScreen:135) |
+| Foto-Knopf in der Menüleiste | „Foto prüfen“ auf Start und im leeren Archiv | absichtlich verschoben (RootView:7) |
+| Rest der Gratis-Fotos | Start erst ab 2 übrigen, immer im Profil | verschoben (ProfileScreen:72–73) |
+| Prüfen, Richten, anderes Foto, Beispielfoto, Original durch Halten | da, dazu Vergleichslinie | erhalten (BefundSeite) |
+| Probestreifen | Original, zwei Stufen um den Vorschlag, Doppeltes; Umschalter statt „Weiter“ | umgebaut. **Weggefallen:** Feinregler in die Gegenrichtung (z. B. ein zu hell gemeldetes Foto heller machen) |
+| Liste der gerichteten Punkte im Ergebnis | ein Satz und ein Verweis zum Ändern | gekürzt; Farbe ist dort über den Umschalter erreichbar, der Verweis nennt sie nicht (BefundSeite:282) |
+| Sichern, Teilen | da; Teilen jetzt ohne Aufnahmeort, Datei wird danach gelöscht | erhalten, verbessert |
+| Archiv | da, dazu Teilen und Löschen im großen Bild | erhalten; Zeile zeigt nur noch den Tag, nicht die Uhrzeit |
+| Serie (Farbe, Ansehen, Weglassen, Trotzdem sichern, Neue Serie) | da; „Sichern“ steht jetzt vor „Ansehen“ | erhalten; „ansehen“ schon ab 3° statt über 6° (SerieView:39) |
+| Profil, Käufe wiederherstellen, Abo verwalten, Sprache, Archiv löschen, Hilfe | da | erhalten (ProfileScreen:66–137) |
+| Bezahlseite | eigene Seite `VollSeite` | erhalten |
+
+`VERLAUF.md` endet am 15.12.; der Umbau ist nur in Commit-Texten und `APP.md` festgehalten.
+
+## 2. Neue Mängel
+
+**Schwer:** keine gefunden.
+
+**N1 (mittel) · Beim Laden aus iCloud gibt es keinen Weg zurück.**
+- Ablauf: Foto wählen, das nur in iCloud liegt, langsames Netz. Es steht nur „prüft“ da, ohne Zurück-Knopf und ohne Menüleiste, bis das Foto da ist oder iOS aufgibt.
+- Ursache: LichtView:30 blendet die Menüleiste aus, sobald gearbeitet wird; `laedt` (LichtView:47–56) hat keinen Knopf. Erst `prueft` (Zeile 35) hat einen. Vor dem Umbau blieb die Menüleiste sichtbar.
+- Lösung: Abbrechen-Knopf in `laedt`, der `pruefung.schliessen()` aufruft. Ein spät eintreffendes Foto wird schon richtig verworfen (Werkstatt:515).
+- Test: `laden` mit angehaltenem Laden starten, `schliessen()` aufrufen, Laden freigeben: `hatFoto` und `arbeitet` sind falsch, Rückgabe falsch (kein Gratis-Foto gezählt). Dazu ein Bedien-Test auf den Knopf.
+
+**N2 (mittel) · Schiefer Horizont wird meist nicht erkannt und lässt sich nicht von Hand richten.**
+- Nachgerechnet: fünf Weitblick-Fotos des Prüfsatzes (Meer, Regenbogen, Gletscher, Wolken, Schiffsdeck), je um ±2,5° und ±4° gedreht: nur das Meerfoto wird erkannt (4 von 20 Fassungen, dort auf 0,1° genau). `docs/messung.md` nennt selbst nur 6 bis 9 von 26.
+- Ursache: strenge Regel gegen Fehlalarme; Drehen steht aber nur zur Wahl, wenn ein Horizont-Befund da ist (BefundSeite:289–295, SerieView:594–597). „Selbst einstellen“ öffnet nur die Helligkeit (BefundSeite:217).
+- Ehrlich ist die Anzeige: Der Horizont steht dann als „nicht zu beurteilen“ da.
+- Lösung: Horizont im Umschalter immer anbieten, ohne Befund mit Original in der Mitte (Fassungen in beide Richtungen). Die Erkennungsregel nicht lockern.
+- Test: `punkte` ohne Befund enthält Horizont; Stufen ohne Vorschlag reichen in beide Richtungen; gewählter Winkel kommt in der gesicherten Datei an.
+
+**N3 (mittel, alle Apps) · Datenschutz-Datei nennt einen genutzten Grund nicht.**
+- Ablauf: Hochladen zu Apple. Apple verlangt für das Lesen von Datei-Zeiten einen Grund; ohne ihn droht Beanstandung oder Ablehnung.
+- Ursache: Der Kern liest Datei-Zeiten (`Packages/PhotoCore/Sources/PhotoCore/AI/ResultCache.swift`:40, 62, 65). `Resources/PrivacyInfo.xcprivacy` nennt nur UserDefaults (CA92.1), der Kern bringt keine eigene Datei mit. Lichtprobe nutzt den Zwischenspeicher nicht zum Auswerten, der Code ist trotzdem eingebaut.
+- Lösung: `NSPrivacyAccessedAPICategoryFileTimestamp` mit C617.1 ergänzen, am besten einmal im Kern.
+- Test: Skript in der CI, das bei Datei-Zeiten im Quelltext von App oder Kern den Eintrag verlangt.
+
+| Nr. | Klein | Beleg | Lösung | Test |
+|---|---|---|---|---|
+| K1 | „Trotzdem sichern“ bei einem Foto ohne Korrektur oder „Original“ im Streifen übernommen: Es entsteht eine unveränderte zweite Kopie in Fotos | SerieView:49, 553–557, 618–622 | Korrektur null: nicht sichern, als „gut“ führen | `lage` bei Entscheidung „sichern“ ohne Korrektur |
+| K2 | „Farbe mitrichten“ nach dem Sichern macht gesicherte Fotos wieder ungesichert, nächstes Sichern legt zweite Kopien an | SerieView:145–164 | Gesicherte auslassen | `farbeUmstellen` mit gesichertem Foto |
+| K3 | Während des Sicherns der Serie steht „Prüfe 1 von 5 …“ (schon vorher so) | SerieView:287 | Eigener Text „Sichere …“ in 8 Sprachen | Kopfzeile je Zustand |
+| K4 | Prüfen und Sichern einer Serie (bis 50 Fotos) lässt sich nicht abbrechen; „Neue Serie“ verwirft Ungesichertes ohne Frage | SerieView:118–142, 294, 311 | Abbrechen; Rückfrage, wenn `zuSichern` nicht leer ist | Abbruch nach dem zweiten Foto |
+| K5 | Leeres Archiv verspricht „jedes Foto davor und danach“; Serienfotos und Fotos ohne Korrektur kommen nie hinein (schon vorher so) | `archiv.leer.text`; SerieView `sichern` | Text eingrenzen oder Serie eintragen | Serie sichern, Einträge zählen |
+| K6 | Gewählte Helligkeit geht verloren, wenn man danach die Farbzeile öffnet und übernimmt: Es gilt wieder der Vorschlag | BefundSeite:26, 37, 185 | Gewählte Stufe in die Korrektur übernehmen, bevor der Streifen öffnet | Stufe 4, dann Farbe: Helligkeit bleibt |
+| K7 | Zurück ohne Sichern lässt den Archiv-Eintrag stehen, obwohl nichts gesichert wurde | BefundSeite:149–160, 244 | Eintrag erst beim Sichern oder Teilen, oder beim Zurück löschen | Richten, zurück: kein Eintrag |
+| K8 | Klappt das Teilen nicht, steht „Das Sichern hat nicht geklappt“ da | BefundSeite:312 | Eigener Text | Fehlerfall Teilen |
+| K9 | „Abo verwalten“ erscheint auch nach dem Einmalkauf und führt ins Leere | ProfileScreen:68–70 | Bei `hasLifetime` ausblenden, außer ein Abo läuft noch | Profil mit Einmalkauf |
+| K10 | Store-Texte veraltet: „in Blendenstufen“ und „Kein Regler“, die App hat Wörter und einen Schieber | `docs/store-texte.md`:35, 41, 75, 81, 275, 343 | Alle Sprachen angleichen | Wortprüfung beim Abgleich |
+| K11 | Datenschutzseite sagt nicht, dass das Archiv in der iCloud-Sicherung des iPhones liegen kann; englische Fassung ist deutlich kürzer; 6 der 8 Sprachen fehlen | `docs/lichtprobe/privacy.html` | Satz ergänzen, Englisch angleichen | Lesen |
+
+Geprüft und in Ordnung:
+- **Originale:** Gradino legt nur neue Kopien an und fragt nur nach dem Recht zum Hinzufügen (Werkstatt:334–348). Überschreiben oder Löschen eines Originals ist im Code nicht vorhanden. Was der Kopie fehlt (Live, HDR), steht vor dem Sichern da (BefundSeite:268–270, SerieView:137–140).
+- **Gratis-Grenze:** Ein Foto zählt erst nach gelungener Prüfung; Ladefehler, Abbruch und Beispielfoto zählen nicht (RootView:66–70).
+- **Bezahlseite:** Betrag, Laufzeit, Verlängerung, Kündigung, Bedingungen, Datenschutz und Wiederherstellen stehen da. Ohne Preise von Apple gibt es keinen Kauf-Knopf mit erfundenem Preis; Beispielpreise nur in Bildschirmfotos.
+- **Archiv löschen:** löscht alle Einträge und die Teilen-Dateien (ProfileScreen:54–57). Sprache und Wochen-Zähler bleiben, das passt zum Namen der Zeile.
+- **Texte:** 270 Einträge je Sprache in 8 Sprachen, gleiche Schlüssel und gleiche Platzhalter, `scripts/check_strings.py` ohne Fehler für Lichtprobe. Alle App-Texte im Code sind vorhanden, `InfoPlist.strings` ebenso in 8 Sprachen.
+
+## 3. Übersetzungsfehler und Tests
+
+- **Übersetzungsfehler:** beim Lesen keiner gefunden. Alle Dateien in `Sources` und `Tests` bestehen die reine Schreibprüfung (Swift 6.0.3, Linux); die Messdateien ließen sich übersetzen. Typfehler in den Ansichten kann nur der Mac finden.
+- **Mac-Lauf 52141512632** (Zweig `claude/pruef-lichtprobe1`, 796498ce7; gegenüber 1f3b043f7 nur `ci.yml`, `screenshots.yml` und `aktive_apps.txt` anders): **Lauf offen.** Texte und Vermittler grün, „App bauen (Lichtprobe)“ wartet noch auf einen Mac, Kern-Tests übersprungen.
+- **Umfang:** 35 → 91 Tests (letzter laut Text grüner Stand: 90 Testfunktionen im Quelltext).
+- **Entfernt:** `testHorizontNurMitMehrheit` (altes Verfahren gibt es nicht mehr), `testZuDunkelInHalbenStufen` und die beiden alten Richt-Tests; ersetzt durch strengere Wirkungs-Tests (`testWeg…`). Erlaubte falsche Horizonte sanken von 6 auf 1. Nicht abgeschwächt.
+- **Schwachstellen:** `testHdrBleibtErhalten` überspringt sich, wenn der Simulator HDR nicht liest; ein grüner Lauf beweist HDR also nicht. `testBeispielfotosHabenIhrenBefund` lässt beim Regenbogen die Farbe außer Acht.
+- **Nicht abgedeckt:** alle Bedien-Abläufe, Abbrechen beim Laden (N1), Archiv-Einträge aus der Befund-Seite (K6, K7), Prüfen und Sichern der Serie (K1–K4), Datenschutz-Datei (N3).
+- **24 Bilder in `docs/screenshots`:** zuletzt geändert zwischen 18.12. und 23.12. 00:42 (08c25f9f5), also alle **vor dem Umbau**. Sie zeigen die heutige App nicht; die heutige Liste hat 26 andere Namen.
+
+## 4. Offene Punkte aus Lauf 1
+
+Nachgerechnet mit 29 Projektfotos, 27 Prüffotos (JPG) und 75 Bildern aus anderen Apps. Verkleinert wurde mit einem anderen Programm als in der App, kleine Abweichungen sind möglich. Teils sind es dieselben Fotos, an denen geeicht wurde; unabhängig sind nur Bilder, die nicht zum Eichen dienten.
+
+| Punkt | Ergebnis heute | Beleg |
+|---|---|---|
+| 1 Hell/Dunkel schlägt bei guten Fotos an | **behoben** | 0 von 29 und 0 von 27. Fremde Bilder: 2 von 75, eine gezeichnete Sammelkarte („zu hell“) und ein tatsächlich dunkles Wandfoto. |
+| Gegenprobe: Fehler noch erkannt? | ja, mit Lücke | Zwei Stufen zu dunkel: 122 von 131 erkannt. Zwei Stufen zu hell: 68 von 131, also bleibt etwa die Hälfte unbemerkt (`docs/messung.md` nennt ein Drittel). |
+| 2 Horizont schlägt bei guten Fotos an | **behoben, mit Preis** | 0 von 29 und 0 von 27. Fremde Bilder: 2 von 75, dieselbe Fliesenfuge in zwei Fassungen, sichtbar schräg. Preis siehe N2. |
+| 3 HDR und Live gehen still verloren | im Code behoben | Verluste stehen vor dem Sichern da; echtes HDR nur am Gerät prüfbar |
+| 4 Teilen gab den Aufnahmeort weiter | behoben | eigene Datei ohne Ort, danach gelöscht; Test vorhanden |
+| 5 Farbe und Gesicht: Richten half nicht | Farbe behoben, Gesicht nicht nachgerechnet | Nach dem Ausgleich blieb bei keinem der 21 Farb-Befunde ein Farbstich gemeldet, bei hell/dunkel nur 1 von 246 (vereinfachte Nachrechnung). Gesicht: `testWegGesichtImSchatten`, nur auf dem Mac |
+| 6 „Unauffällig“, obwohl nicht beurteilt | behoben | offene Punkte werden genannt (BefundSeite:194–198) |
+| 7 Sprachwechsel verlor Texte oder Serie | im Code behoben | Zustand liegt in `LichtprobeApp`; am Gerät ansehen |
+| 8 Fragebogen versprach zu viel | erledigt | Fragebogen entfernt |
+| 9 Beispielpreise | behoben | nur in Bildschirmfotos |
+| 10 Hilfe und Anzeige widersprachen sich | behoben | dafür Store-Texte veraltet (K10) |
+| Name, Anschrift, E-Mail auf Hilfe- und Datenschutzseite | **offen, nur der Inhaber** | Platzhalter stehen noch da; vor dem Einreichen nötig |
+
+## 5. Funde für alle Apps
+
+- **C617.1 fehlt:** 28 von 29 Apps auf diesem Zweig (nur GainPlate hat den Eintrag), siehe N3. Derselbe Fund wie bei JagdKarte; einmal im Kern lösen.
+- **Kein Zurück beim Laden aus iCloud:** jede App prüfen, die Fotos selbst lädt und dabei die Menüleiste ausblendet.
+- **Bildschirmfotos im Repo können einen alten Stand zeigen:** Commit neben den Bildern festhalten.
+
+## 6. Nicht prüfbar
+
+- Laufende App: Es gibt keinen Mac und kein Bild des heutigen Stands. Alle Abläufe sind aus dem Code gelesen.
+- Erkennung von Gesicht und Schärfe (Apple-Bausteine), die zwei HEIC-Prüffotos, echtes HDR, Live und RAW.
+- 50 Fotos mit 48 Megapixeln (Speicher), abgelehnte Fotos-Erlaubnis, echter Kauf und Wiederherstellen.
+- Sprachgefühl der 8 Sprachen: nur Vollständigkeit, Platzhalter und eine Stichprobe von 18 Texten geprüft.
