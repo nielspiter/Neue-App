@@ -1024,3 +1024,53 @@ Abnahme: Der volle Name ist ohne Auslassungspunkte zu lesen.
 Stört: „Ja, eigene Runde“ bricht um und ist höher als „Nein, Ausnahme“; das Paar wirkt schief.
 Lösung: Beide Knöpfe immer gleich hoch; passt eine Beschriftung nicht in eine Zeile, beide untereinander, je 44 pt hoch, volle Breite, 8 pt Abstand.
 Abnahme: Beide Knöpfe gleich hoch und einzeilig.
+
+# Lauf 11, 27.12., Funktion
+**Urteil: bestanden, kleine Nacharbeit (Y1, Y2).** X1 bis X5 sind behoben, kein schwerer oder mittlerer Mangel, keine Funktion verloren.
+**Stand:** d63ea7afb gegen 226c16124, Pfade ab `Apps/Hausrunde/Sources/`. Gerechnet mit dem echten Swift unter Linux (RouteMath, RouteBook, RouteFit, Rival, RingMath unverändert übernommen, Orte im Sekundentakt durch den 3-m- und den 60-m/s-Filter). GPS-Fehler sind nachgestellt, nichts am Gerät gesehen.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| X1 Abstand springt vor dem Ziel | bestanden | `Track/Rival.swift`, `Track/Recorder.swift:114-141`; Tests `testAbstandAnJedemPunktImAufzeichner`, `testSpaetesGPSUnterwegs`, `testVersetzterStartUnterwegs`. Nachgerechnet: gleich gelaufen überall 0, Rundweg um bis zu 150 m versetzt höchstens 0,6 s daneben. Rest bei schlechtem GPS: Y1, Y2 |
+| X2 Ring ohne Farben, falsche Stelle | bestanden | `Views/RingMath.swift:180-280`; 12.128 eigene Zufallsbilder (Rundweg, Fast-Runde, offen, hin und zurück, beide Richtungen, zwei Größen): 0-mal falsche Stelle, 0-mal kein Stück |
+| X3 „GPS kam zu spät“ schon bei 2 s | bestanden | `Track/RouteBook.swift:182,196`; `testWenigeSekundenSindKeinSpaetesGPS` |
+| X4 Bild zum Teilen bleibt alt | bestanden (Test und Quelltext) | `Views/SummaryView.swift:267`, `Views/ShareCard.swift:42`; `testBildZumTeilenZiehtMit` prüft das Bild, nicht die Ansicht |
+| X5 zwei dicke Stücke | bestanden | dieselben 12.128 Bilder: 0-mal zwei Stücke |
+
+## Der rote Test (Lauf 52006930410)
+**Der Test wurde berichtigt, die App nicht geändert, und das ist richtig so.** `Sources/Track` ist im roten Stand und in d63ea7afb gleich. Rot war nur eine von zwei Prüfungen: Von A nach B, 12 s zurück, sollte das Bestzeit-Ich bis ins Ziel 40 m voraus sein. Auf den letzten 40 m geht das nicht, dort steht es schon im Ziel (gemessen 30, 24, 18, 12, 6, 0 m). Der große Abstand in Sekunden war auch dort richtig. Der neue Sollwert ist „40 m, höchstens der Rest des Wegs“. Sonst wurde der Test strenger: erlaubte Abweichung 4 statt 6 m, und die Grenze bei 4.000 m ist weg, er prüft jetzt bis ins Ziel.
+
+## Neue Mängel
+**Y1 (klein) Ungenauer erster Ort auf dem Rundweg: fester Fehler für den ganzen Lauf** · `Track/Rival.swift:114-126`. Der Startort steht nach 50 m fest. Nur 10 m Abweichung sind erlaubt, und der erste Ort zählt voll.
+- **Ablauf:** Gleich gelaufen, der erste Ort liegt 25 m weiter vorn, nach wenigen Sekunden stimmt das GPS. Angezeigt werden vom Start bis ins Ziel 6 s „hinter“, die Auswertung sagt 0. 25 m weiter hinten: 7 s „vor“. Kommt das GPS erst nach 7 s, steht den ganzen Lauf „Ohne Abstand“, obwohl die Auswertung vergleicht.
+- **Wie oft** (angenommen: Fehler klingt in 4 s ab, beide Läufe betroffen, je 300 Läufe; GPS nach 1 bis 3 s): erster Ort auf 10 m genau: 0 bis 1 % ab 5 s falsch. 20 m: 10 bis 11 %. 30 m: 18 bis 20 %. „Ohne Abstand“ bei GPS nach 7 s: 3, 18 und 30 %.
+- **Warum klein:** Die alte Rechnung nach Strecke lag in denselben Fällen mehr als doppelt so oft falsch. Hin und zurück und A nach B sind nicht betroffen.
+- **Lösung:** Den Startort zusätzlich aus dem Weg nach den ersten 8 s zurückrechnen; passt eine der beiden Rechnungen zur Haustür, gilt die Haustür. Probe: bei 20 m Genauigkeit 7 statt 10 bis 11 %, „Ohne Abstand“ 8 statt 18 %. Besser, wenn der Aufzeichner die Genauigkeit jedes Orts mitgibt und Orte über 15 m den Startort nicht festlegen (nicht gerechnet).
+- **Test:** Rundweg, erster Ort 25 m vor und hinter der Haustür, in 4 s abklingend, GPS nach 1, 3 und 7 s: an jedem Punkt höchstens 3 s, nie „Ohne Abstand“.
+
+**Y2 (klein) Ein GPS-Ausreißer lässt die Zahl doch springen** · `Track/Rival.swift:100-107`. Jeder gemessene Meter schiebt voll nach vorn, auch der Weg zum Ausreißer und zurück. Zurückgezogen wird höchstens um ein Viertel je Schritt. Der Satz oben in der Datei („die Zahl springt nie“) stimmt so nicht.
+- **Ablauf:** Gleich gelaufen, ein einziger Ort liegt 20 m neben dem Weg: bis 11 s „vor“, größter Sprung 6 s, 26 s lang mehr als 5 s falsch. 30 m: 17 s, Sprung 9 s, 52 s lang. 55 m für 4 s: 32 s, Sprung 16 s, 2 Minuten lang. Danach und im Ziel wieder richtig.
+- **Warum klein:** Früher blieb derselbe Fehler bis ins Ziel. Wandert das GPS langsam (3 bis 5 m Streuung), liegt der größte Fehler im Mittel bei 4 bis 6 s. Wie oft solche Ausreißer am iPhone vorkommen, ist offen; bei der Probefahrt mitzählen. Kommen sie häufig vor, ist der Punkt mittel.
+- **Lösung (nachgerechnet):** Je Schritt höchstens den Weg zählen, den die Bestzeit hier in doppeltem Tempo geschafft hätte. 20 und 30 m: 2 bis 5 s statt 10 bis 17 s; 55 m: 2 bis 9 s statt 32 s. Gleich, versetzt und doppelt so schnell gelaufen: unverändert.
+- **Test:** Ein Ort 30 m quer, alle drei Formen: Sprung unter 4 s, größter Fehler unter 5 s. `testGPSFehlerSpringtUnterwegsNicht` kennt nur langsames Wandern.
+
+## Besonders geprüft
+- **Runde andersherum:** gleich gelaufen 0 von Anfang bis Ziel, auch A nach B und Stiel mit Schleife. **Ziel, offene Strecke:** letzte Zahl gleich Auswertung. **Laufbahn, Acht, enge Serpentinen:** richtig.
+- **Pause:** 30 bis 150 m ohne Aufzeichnung weitergegangen: Zahl läuft in kleinen Schritten zum richtigen Wert. Bei 300 m findet sie die Stelle nicht mehr und zählt nur noch den Weg (0 statt −90 s). Wie früher; die Auswertung sagt dann „kürzere Runde“, darum kein Mangel.
+- **Umweg** von 30 bis 70 m hin und zurück bei laufender Uhr: Abstand danach richtig.
+- **Bestzeit nur bei ganzer Runde:** `Library.swift` und `RouteFit.swift` unverändert, `Library.best` verlangt weiter `.whole`. 90 m in einer Pause ausgelassen oder 96 m später gestartet: „kürzer“, keine Bestzeit.
+- **Kein Verlust:** `RunDraft.swift`, `RootView.swift` und `Library.swift` unverändert. Sicherung alle 10 s oder 50 m (über 2.000 Punkte alle 30 s), nach dem Beenden bis „Speichern“ oder „Verwerfen“, beim Öffnen und vor jedem neuen Start wird nachgefragt. Beim Fortsetzen baut `Recorder.swift:175-181` den Vergleich aus den gesicherten Orten neu auf; dafür gibt es keinen eigenen Test. Echter Absturz und leerer Akku nur am Gerät prüfbar.
+- **Neues in Runde 11 und 12** (Ring antippen, Jahre, Abstand je Zeile, Monatsringe, „ohne Vergleich“): im Quelltext bis zur Wirkung verfolgt, Tests in `Runde12Tests` und `Runde13Tests`, kein Fehler gefunden. Alle früheren Knöpfe vorhanden.
+
+## Tests
+149 → 171, 22 neu, keiner entfernt, keiner abgeschwächt. Zwei alte Tests rechnen jetzt mit `Rival` statt mit der entfernten Funktion, Sollwerte gleich; eine Gegenprobe in `Runde11Tests.swift:117` prüft nur noch die Testdaten.
+Lauf 52125711435 selbst gelesen: Prüfstand 71fc9d5d7, 171 Tests, 0 Fehler, „TEST SUCCEEDED“. App-Ordner gleich d63ea7afb bis auf `screenshots.txt`; außerdem weichen Bau- und Fotoskripte ab, nicht die App. `Packages` seit 226c16124 unverändert, Kern-Tests übersprungen. `check_strings.py`: Übersetzungen OK.
+
+## Wartet auf Fotos (Lauf 52129890971)
+- `5f-aufzeichnen-ohne-abstand`: Satz „Ohne Abstand“, Zeit und Runde ganz zu sehen, auch auf dem kleinen iPhone.
+- `7g-ein-ring-gewaehlt`: gewählter Ring, Beschriftung und Zeile gehören zum selben Lauf.
+- Fehlerhinweis beim Speichern oben, „km 6“ am Ring, Legende mit „ohne Vergleich“, Monatsringe, Name der Runde beim Blättern.
+
+## Nur am Gerät
+- Senkrecht blättern, wenn der Finger auf den Ringen von „Eine Runde“ beginnt (`Rings.swift:418`, gleiche Bauart wie die Zeichnung in der Auswertung; kein Test deckt es ab).
+- Genauigkeit des ersten Orts und Häufigkeit von Ausreißern (Y1, Y2), Sperrbildschirm, 30 Minuten gesperrt.
