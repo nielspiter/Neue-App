@@ -398,3 +398,70 @@ Versprochen im SOLL, nie gebaut, im Ladentext ausdrücklich nicht behauptet: Liv
 - Ob die heutige Oberfläche übersetzt wird und die 168 Tests laufen: braucht einen Mac-Lauf für `e051eb036`.
 - Kauf, Gratis-Tage und Wiederherstellen mit echtem Apple-Testkonto.
 - Platzhalter für Name, Anschrift und E-Mail auf Datenschutz- und Hilfeseite sind weiter offen (Inhaber).
+
+# Lauf 1, 27.12., Funktion
+
+Frischer Prüfer, nichts gebaut. Stand `21e0ac1ae`, verglichen mit `e051eb036`. Nur Funktion, keine Design-Noten. **Prüfung am Quelltext: Der Prüflauf 52172221000 wartet noch auf einen Mac, das Urteil gilt erst, wenn er grün ist.** Pfade ohne Ordner liegen unter `Apps/Wortlaut/Sources/` oder `Sources/Views/`.
+
+**Urteil: bestanden unter Vorbehalt.** N1, N2, N4 und K1 bis K6 sind behoben. N3 ist im beschriebenen Ablauf behoben, ein schmaler Rest bleibt (R1). Kein neuer schwerer oder mittlerer Mangel belegt, sechs kleine (R1 bis R6). R1 noch vor dem ersten Test am iPhone beheben: Dort könnte still ein Satz fehlen, und die Änderung ist eine Zeile.
+
+**Wie geprüft:** alle Änderungen gelesen. Unter Linux die echten Dateien Edits, TranscriptWork, SummaryWork, Summary, Models, Gaps, Assembler und Transcript übersetzt; Apples Datenablage, Oberfläche, Erkennung und Sprachmodell waren dabei nachgebaut. Aufnahme, Ansichten und Kauf nur gelesen.
+
+## 1. Die Mängel der letzten Prüfung
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 „Wer spricht?“ überschreibt Text | **bestanden** | Das Blatt meldet nur Namen je Absatz (SpeakerPicker `apply`, `undo`), gesetzt wird auf den jetzigen Text (Edits:54-60, TranscriptView `change`). 6000 Zufallsfolgen zu je höchstens 60 Schritten: kein Text überschrieben, nichts Gelöschtes zurück, nach App-Ende alles Gesicherte da. Vier Folgen schlugen an: zwei sind R4, zwei waren ein Irrtum der Probe selbst (richtige, aber andere Meldung). Gegenprobe mit dem alten Verhalten: 356 von 1000 Folgen scheitern |
+| N2 erfundene Aufgaben | **bestanden** | Nur „TODO:“ macht eine Aufgabe (Summary `SummaryLine.parse`), die Anweisung verlangt es, keine Mindestzahl mehr. Alle Beispiele der letzten Prüfung nachgerechnet, 8 Sprachen. Fehlt das Zeichen, bleibt die Zeile als Punkt stehen. Reste R2, R3 |
+| N3 ähnlicher Satz ersetzt den vorigen | **bestanden im beschriebenen Ablauf**, Rest R1 | Assembler:134-181. Beide Beispiele bleiben ganz, mit richtiger Zeitmarke. Zufallsprobe Wort für Wort mit 1,7 s Abstand: kein Satz ab zwei Wörtern verloren |
+| N4 Satz zum Vorlesen | **bestanden** | Alle 8 Sprachen fragen natürlich nach Aufnahme und Mitschrift; `testConsentPhraseAsksForRecordingAndTranscript` |
+| K1 Korrektur beim Neuerstellen | **bestanden** | Blatt bleibt mit dem Text offen und bietet Kopieren an, Vermerk erst nach Erfolg (Edits:62-70, TranscriptView `EditSegmentView`) |
+| K2 Zusammenfassung beim Verlassen | **bestanden** | SummaryWork läuft weiter und prüft vor dem Sichern auf Abbruch und Löschen; mitgerechnet in den Zufallsfolgen. Rest R5 |
+| K3 Modell lehnt ab | **bestanden** | eigener Satz, 8 Sprachen; `testDeclinedSummaryLeavesAMessage` |
+| K4 Rest-Ton bei „Stopp“ nach Pause | **bestanden im Code** | Recorder `transcribeRest`, AudioTap `hasBacklog`. Folge: „Stopp“ kann im seltensten Fall gut 6 statt 3 Sekunden dauern |
+| K5 Datenblatt | **bestanden** | `data.stored.text` in 8 Sprachen, privacy.html deutsch und englisch |
+| K6 Vermerk „von Hand korrigiert“ | **bestanden**, Rest R4 | TranscriptWork:69-73, `testKeptCorrectionKeepsItsNote` |
+
+## 2. Neue Mängel und Reste
+
+| Nr. | Schwere, Häufigkeit | Ablauf und Ursache | Lösung und Test |
+|---|---|---|---|
+| R1 | klein, solange kein iPhone es zeigt; sonst mittel. War alt auch so | Der nächste Satz beginnt mit demselben Wort, und zwischen zwei Meldungen der Erkennung liegt **weniger als 1 Sekunde**: „Nehmen Sie morgens eine halbe Tablette.“, dann „Nehmen Sie abends keine“ ergibt „Nehmen / Sie abends keine“. Der erste Satz fehlt ohne Hinweis. Die Sekunde zählt ab der letzten Meldung, nicht ab dem letzten Wort: Kommt der fertige Satz mit Satzzeichen spät, ist sie schnell unterschritten. Ursache Assembler:157-159 | Hat der alte Satz echte Zeiten, ist er abgeschlossen; schrumpft die Meldung dann auf die Hälfte, ist es ein neuer: `silence == nil \|\| oldLast.end > oldFirst.start \|\| …`. Ausprobiert: Beispiel richtig, alle 21 gerechneten Tests grün. Test: fertiger Satz mit Zeiten, 0,4 s später „Nehmen“, dann wachsend |
+| R2 | klein, selten | „TODO: Es wurden keine Aufgaben vereinbart“, „TODO: No tasks were agreed“, „TODO: Rien“, „Nada“, „Niente“, „Niets“, „Nie ma zadań“, „Não há tarefas“ werden Aufgaben mit Kästchen; die Liste kennt nur wenige feste Formen (Summary `nothing`) | Liste ergänzen und Zeilen verwerfen, die mit „keine“, „no tasks“ usw. beginnen und das Wort für Aufgabe enthalten. Test: diese Zeilen |
+| R3 | klein, selten | Weicht das Modell ab, steht das Kennzeichen sichtbar da und das Kästchen fehlt: „TODO : Termin“, „- [ ] TODO: Termin“, „TODO 1: Termin“, neu begonnene Nummer „1. TODO: Termin“. Eine ganz fett gesetzte kurze Zeile („**Eisen zu niedrig**“) gilt als Überschrift und verschwindet (Summary `isBoldHeading`). „1. Mai ist frei“ als erste Zeile verliert die Zahl | Nummer und Kästchen vor „TODO“ immer abstreifen, „TODO :“ zulassen; fette Zeile nur weglassen, wenn darunter Punkte folgen. Test: diese Zeilen |
+| R4 | klein, sehr selten | Bleibt irgendein Absatz stehen, gilt die neue Fassung als von Hand korrigiert, auch wenn der korrigierte ersetzt wurde. Nach mehrfachem Neuerstellen (gefunden: 4-mal) verdrängen solche Fassungen die mit der echten Korrektur, und das Menü zeigt „von Hand korrigiert“ falsch an. Durch K6 entstanden (2 von 6000 Folgen, ohne K6-Änderung keine) | Vermerk nur, wenn ein stehen gebliebener Absatz wirklich korrigiert war (Kennungen der korrigierten Absätze merken). Test: Korrektur, 4-mal neu erstellen mit einem stummen Stück, Korrektur noch zurückholbar |
+| R5 | klein, nur am Gerät messbar | Die Zusammenfassung läuft jetzt auch weiter, wenn eine Aufnahme beginnt; das Neuerstellen hält dagegen an (RootView:83 kennt nur TranscriptWork). Beides rechnet auf demselben iPhone, die Mitschrift könnte stocken. Der Ton ist nicht gefährdet. Hängt das Modell, gibt es keinen Abbruch, und jedes andere Gespräch meldet „Gerade wird ein anderes Gespräch zusammengefasst“ bis zum Neustart | Bei Beginn der Aufnahme anhalten und danach neu beginnen oder melden; Zeitgrenze. Test: Aufnahme öffnen während `job != nil` |
+| R6 | klein, Häufigkeit zeigt nur das iPhone | Denkpause ab 1 s mitten in einem kurzen Satz und danach ein berichtigtes Wort: „Wir sehen ein“, „Wir sehen uns im Mai“ steht doppelt da. Ebenso „zwanzig Euro“ und „20 €“. Kein Verlust, gewollt nach „im Zweifel beide“. Vorher wurde ersetzt | so lassen, am iPhone zählen. Wird es häufig, das letzte Wort des alten Satzes von der Zählung ausnehmen |
+
+## 3. Abwägung zu N3: Was ist am echten iPhone wahrscheinlicher?
+
+- **iPhones ab iOS 26 mit geladenem Sprachpaket** sind gar nicht betroffen: Die neue Erkennung meldet fertige Stücke mit Zeiten, die Regel ist dort aus (Speech `needsRotation = false`).
+- **Ältere iPhones und solche ohne Sprachpaket:** Neue Sätze wachsen üblicherweise Wort für Wort. Dann ist die Regel sicher, auch bei „Nehmen Sie morgens / abends eine halbe Tablette“. Käme so ein Satz ab fünf Wörtern **am Stück** nach der Pause, ersetzte er den vorigen noch; das ist unwahrscheinlich.
+- Doppelte Sätze nach Denkpausen (R6) sind wahrscheinlicher als verlorene. Das ist die richtige Seite: Doppeltes sieht man und streicht es.
+- **Nur am iPhone feststellbar:** wann genau die Erkennung nach einer Pause neu beginnt, ob vorher noch ein fertiger Satz mit Satzzeichen kommt (R1), wie oft sie nach Pausen noch Wörter berichtigt (R6), und dasselbe beim Neuerstellen aus der Datei.
+
+## 4. Übrige Schwerpunkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Aufnahme geht nie verloren | bestanden im Code | Am Schreiben der Tondatei und an der Rettung ist nichts geändert; „Stopp“ schließt erst das Mikrofon, dann wartet es auf Text, der Absturzschutz bleibt bis zum Sichern |
+| Löschen während Hintergrundarbeit | bestanden | Rescue `Removal` meldet es jetzt auch der Zusammenfassung; Zufallsfolgen, `testSummaryIgnoresADeletedConversation` |
+| Schranken der Gratisfassung | unverändert | FreePlan: 2 Ordner, Text und Ton frei, PDF, Untertitel und Zusammenfassung nur mit Abo; 3 Gespräche je Woche unberührt |
+| Einwilligung vor der ersten Aufnahme | unverändert | RootView `ConsentNote.asks`, gleiche Bedingung wie vorher |
+| Ältere gespeicherte Zusammenfassungen | lesbar | Alle Sätze bleiben; frühere Aufgaben ohne Kennzeichen stehen unter „Besprochen“, ihr Haken ist nicht mehr zu sehen. Betrifft nur Testgeräte, solange die App nicht im Laden ist |
+| Zusammenfassung bei Lücken | bestanden | Hinweis auf der Seite und im PDF, das Modell erfährt es |
+| Verlorene Funktionen | keine gefunden | |
+
+## 5. Übersetzung und Tests
+
+- `check_strings.py`: „Übersetzungen OK“; 372 Texte in jeder der 8 Sprachen. Für Fonotinta nur die bekannten Hinweise auf Texte, die der Code zusammengesetzt aufruft. Der Weg „Vorherige Abschrift zurückholen“ heißt in allen 8 Sprachen wie im Menü.
+- **Abgeschwächt oder entfernt? Nein.** App-Tests 162 → 185, Oberflächen-Tests 6 → 10, dazu die gemeinsame Kauf-Prüfung. Drei Tests wurden angepasst, weil Aufgaben jetzt ein Kennzeichen haben und eine vierte Fehlermeldung dazukam; jeder prüft mindestens so viel wie vorher.
+- **Unter Linux gerechnet:** 21 Tests (18 aus `AssemblerTests.swift`, 3 aus `ReviewTests`), alle grün. Zwei aus `AssemblerTests.swift` ausgelassen, weil sie Apples Bausteine brauchen.
+- **Scheitern die neuen ohne die Änderung?** Gerechnet für N3: `testShortAnswersSurviveARestart` und `testTimesOfTheFinalResultDecide` scheitern am alten Stand, `testCorrectionsAreStillReplaced` ist beide Male grün (Schutz gegen Übertreiben). Für N1 zeigt es die Gegenprobe oben. Übrige nur gelesen: Sie prüfen Wirkung, die es vorher nicht gab; `EditsTests` selbst lief hier nicht.
+- **Lücke in den Tests:** Kein Test öffnet das Blatt „Wer spricht?“ in der laufenden App, während neu erstellt wird. Ob es schließt und danach die Meldung kommt, ist nur gelesen.
+
+## 6. Wartet auf Fotos, Mac oder iPhone
+
+- **Fotos:** Zusammenfassung mit Aufgaben, Punkten und dem Hinweis auf fehlende Teile; der längere Satz zum Vorlesen in allen Sprachen und bei großer Schrift; Meldung im Korrektur-Blatt mit zwei langen Knöpfen; Datenblatt mit längerer Zeile; PDF mit Aufgabenliste.
+- **Mac:** ob alles übersetzt und alle Tests grün sind, vor allem Aufnahme (K4), Oberfläche und Kauf-Prüfung.
+- **iPhone:** Abschnitt 3; ob Apples Modell „TODO:“ in allen Sprachen zuverlässig schreibt; Zusammenfassung während einer Aufnahme (R5); 60 Minuten bei gesperrtem Bildschirm, Anruf, Bluetooth; Kauf mit Apple-Testkonto.
