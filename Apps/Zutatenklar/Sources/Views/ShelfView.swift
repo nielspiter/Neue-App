@@ -448,8 +448,15 @@ struct ShoppingLine: View {
         .padding(.vertical, 12)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(([check.displayName, status.word] + flagged.map(\.listLabel) + [TraceLine.short(check.reading)].compactMap { $0 }).joined(separator: ", "))
+        .accessibilityLabel(spoken(status, flagged))
         .accessibilityAddTraits(check.listDone ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func spoken(_ status: CheckStatus, _ flagged: [IngredientResult]) -> String {
+        var parts = [check.displayName, status.word]
+        parts += flagged.map(\.listLabel)
+        if let traces = TraceLine.short(check.reading) { parts.append(traces) }
+        return parts.joined(separator: ", ")
     }
 
     private var name: some View {

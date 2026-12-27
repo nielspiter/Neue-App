@@ -287,11 +287,15 @@ struct CheckResultContent: View {
         } message: {
             Text(T("save.failed.d"))
         }
-        .alert(T("edit.lost"), isPresented: Binding(get: { !lostOverrides.isEmpty && !editText }, set: { if !$0 { lostOverrides = [] } })) {
+        .alert(T("edit.lost"), isPresented: showsLost) {
             Button(T("common.done"), role: .cancel) {}
         } message: {
             Text(T("edit.lost.d", lostOverrides.joined(separator: ", ")))
         }
+    }
+
+    private var showsLost: Binding<Bool> {
+        Binding(get: { !lostOverrides.isEmpty && !editText }, set: { if !$0 { lostOverrides = [] } })
     }
 
     /// Ohne Verbindung zur Auswertung: Das Beispiel ist oben als Beispiel benannt.

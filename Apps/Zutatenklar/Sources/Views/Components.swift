@@ -128,7 +128,9 @@ struct CheckLine: View {
         if check.waitsForAnswer { parts.append(T("shelf.asked")) }
         if check.makerAnswered { parts.append(T("shelf.answered")) }
         if check.onShelf { parts.append(T("shelf.kept")) }
-        return (parts + results.filter { $0.worst != .fits }.map(\.listLabel) + [TraceLine.short(check.reading)].compactMap { $0 }).joined(separator: ", ")
+        parts += results.filter { $0.worst != .fits }.map(\.listLabel)
+        if let traces = TraceLine.short(check.reading) { parts.append(traces) }
+        return parts.joined(separator: ", ")
     }
 }
 
