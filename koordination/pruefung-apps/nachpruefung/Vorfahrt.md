@@ -66,3 +66,105 @@ Alle 253 Fragen auf Deutsch gelesen und mit Englisch verglichen: gleiche Kennung
 Unsicher: g19 (Kinder unter 8 dürfen auch baulich getrennte Radwege nutzen, StVO § 2 Abs. 5; Antwort sagt „müssen auf dem Gehweg“); b15 (Fundstelle FZV § 13 Abs. 6 nicht nachgeschlagen).
 ## Offen, kein Mangel der Programmierung
 Datenschutz- und Hilfeseite (docs/vorfahrt) haben noch Platzhalter für Name, Anschrift, E-Mail: vor Einreichen durch den Inhaber. Unsicher: Ist die Lernstand-Datei beim Start nur vorübergehend nicht lesbar, beginnt Store.swift:75 leer und überschreibt sie beim nächsten Speichern; besser „Datei fehlt“ und „nicht lesbar“ trennen.
+
+
+# 27.12., Funktion nach Umbau
+Frischer Prüfer, nichts gebaut. Geprüft am Quelltext, dazu die Rechenteile (Prüfung, Lernkasten, Speicher, Tagesplan) unter Linux übersetzt und mit der echten Fragensammlung durchgespielt. Kein Mac, kein Gerät. Pfade ohne Zusatz liegen unter `Apps/Vorfahrt/Sources`.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| letzte Nachprüfung | 11e3e6f (24.12.) | Abschnitt oben |
+| nach Umbau | 64887d96e, Zweig `claude/fuehrerschein-leitbild` | Quelltext |
+| Prüflauf zu diesem Stand | **keiner** | spätere Commits tragen „[skip ci]“, die letzten drei nennen sich selbst „ungetestet“ |
+| jüngster Prüflauf des Zweigs | 51664899765 (24.12., 32bf0c7ab) | **Baufehler** im Kern (`PaywallView.swift`, ab Zeile 236, Font statt TextStyle); kein Test lief |
+| letzter grüner Lauf | 51011476877 (22.12.) | vor den Korrekturen V1–V15 und vor dem Umbau |
+
+**Urteil: noch nicht bestanden.** Kein schwerer Mangel gefunden. Fragen, Prüfungsregeln, Speichern und Fehlerliste halten am Quelltext. Es fehlen drei mittlere Korrekturen (N1–N3) und ein grüner Bau mit Tests.
+
+## 1. Funktionen vorher und heute
+| Funktion | Heute | Beleg |
+|---|---|---|
+| Tagesetappe, Lernkasten, Wiederholung | bestanden | `Logic/Leitner.swift`, `Logic/Store.swift:127–161` |
+| Übungsprüfung, Ersterwerb und Erweiterung | bestanden, Auswahl siehe N3 | `Logic/Exam.swift:16–60` |
+| Ergebnis: eigene Antwort, richtige Antwort, Begründung | bestanden, Begründung je Antwort neu | `Views/ExamViews.swift:541–573` |
+| **Thema je Fehler im Ergebnis** | **verloren** (K1) | früher ExamViews:443 |
+| **„Prüfungsreife (Schätzung)“** | **ersetzt durch „Chance zu bestehen“** (N1) | `Views/ExamViews.swift:129` |
+| Prüfungsreife und Vorschau auf Wiederholungen/neue Themen auf „Heute“ | entfallen; Prüfungsreife steht unter „Prüfung“ | entfernte Texte `today.review`, `today.newTopic` |
+| Anzeige der übrigen Gratis-Prüfungen | entfallen | entfernter Text `exam.freeLeft` |
+| Themen, Suche, Merken, Zahlenfragen | bestanden | `Views/TopicsView.swift` |
+| Schilder-Übersicht und Schild-Kamera | bestanden bis auf K4 | `Views/SignsView.swift` |
+| Neu: Schild des Tages, Tagesziel, Wochenbild, Bilanz nach der Etappe, eigene Bezahlseite | bestanden | Quelltext |
+
+## 2. Neue Mängel
+Kein schwerer.
+
+**N1 (mittel) „Chance zu bestehen etwa X bis Y %“ steht ohne Einschränkung da.**
+- Häufigkeit: alle, ab der ersten Übungsprüfung, bei jedem Öffnen von „Prüfung“.
+- Ablauf: Unter dem Urteil steht die Bestehens-Chance. „Schätzung aus Ihren Antworten, keine Garantie“ erscheint erst nach Tippen auf „So rechnen wir“ (`ExamViews.swift:87–104, 129`).
+- Warum: SOLL (Nachtrag 15.12.) und UEBERGABE legen fest: keine „Bestehens-Chance“, nur „Prüfungsreife (Schätzung)“. Gerechnet wird allein mit 253 eigenen Fragen, nie an der echten Prüfung geeicht. Nachgerechnet: Wer gratis übt und alles richtig beantwortet, liest nach 14 Tagen „94 bis 100 %“ und hat erst 105 von 253 Fragen gesehen.
+- Lösung: „Prüfungsreife (Schätzung): X bis Y %“, den Satz „keine Garantie“ und die Zahl gesehener Fragen immer sichtbar, 8 Sprachen.
+- Test: kein Text in 8 Sprachen nennt eine Chance zu bestehen; der Hinweis ist ohne Aufklappen sichtbar.
+
+**N2 (mittel, vor dem Einreichen) C617.1 fehlt in `Resources/PrivacyInfo.xcprivacy`.**
+- Der Kern liest Dateidaten (`Packages/PhotoCore/Sources/PhotoCore/AI/ResultCache.swift:40–41, 62–65`), gemeldet ist nur CA92.1. Für Nutzer unsichtbar, Apple kann das Hochladen beanstanden.
+- Lösung: NSPrivacyAccessedAPICategoryFileTimestamp mit C617.1 ergänzen. Test: beide Gründe stehen in der Datei.
+
+**N3 (mittel, schon vor dem Umbau da) In jeder Übungsprüfung stehen dieselben drei Fragen.**
+- Häufigkeit: jede Prüfung, ab der zweiten zu merken.
+- Ablauf: 200 Prüfungen mit dem echten Code gezogen: u06, u09 und u13 in allen 200; v10, v11, v13, v33, v51 in 116 bis 130.
+- Ursache: Die 10 Fragen Zusatzstoff werden reihum aus nur vier Themen genommen (`Exam.swift:42–53`). Umwelt hat dort 3 Fragen, Verhalten 5, Bedienung 20, Technik 17.
+- Folge: 3 bis 6 von 30 Fragen sind bald auswendig bekannt, Ergebnis und Schätzung werden zu gut.
+- Lösung: höchstens eine Umwelt- und zwei Verhaltensfragen je Prüfung oder nach Zahl der Fragen gewichten; besser mehr Fragen in diesen zwei Themen.
+- Test: 200 Prüfungen, keine Frage in mehr als der Hälfte.
+
+| Nr. | Schwere | Mangel | Lösung und Test |
+|---|---|---|---|
+| K1 | klein | Thema je Fehler im Ergebnis fehlt; die Ladentexte EN, IT, PL versprechen es | Thema wieder in die Zeile; Test auf den Text |
+| K2 | klein | Ungefährer Termin aus dem Fragebogen („in etwa 2 Wochen“) gilt als echter Termin. Ist er vorbei, schaltet die App die Erinnerung still für immer ab (`Views/RootView.swift:126–129`), auch wenn man danach einen neuen Termin einträgt | Wunschzeit behalten, nur pausieren; beim geschätzten Termin nachfragen. Test: Termin vorbei, neuer Termin, Erinnerung wieder geplant |
+| K3 | klein | Prüfung angefangen, App beendet: „Heute“ sagt nichts davon, während die Zeit läuft; nur „Prüfung“ zeigt es (war früher auch so) | Zeile „Angefangene Prüfung, noch x Minuten“ auf „Heute“ |
+| K4 | klein | Mehrere Schilder auf einem Foto: gezeigt wird nur das erste, ohne Hinweis (`SignsView.swift:180, 214`) | alle zeigen oder „weitere Schilder erkannt“ |
+| K5 | klein | Dieselben Fragen am selben Tag mehrfach richtig heben die Trefferquote (`Store.swift:152–161`), obwohl die Karte zu Recht nicht aufrückt | je Frage und Tag nur die erste Antwort in die Quote |
+| K6 | klein, selten | Etappe abends geöffnet, morgens beantwortet: zählt für gestern, verbraucht aber die Gratis-Fragen von heute (nachgestellt: noch 7 von 15 frei) | Verbrauch dem Starttag zurechnen |
+| K7 | klein | „Fragen am Tag“ wirkt nach der ersten Antwort erst morgen, und gratis bleiben 25/40 bei 15; beides wird nicht gesagt | ein Satz unter der Auswahl |
+| K8 | klein | Gratis-Prüfung lässt sich durch Verwerfen beliebig oft neu beginnen | Start zählen |
+| K9 | klein | 82 von 253 Erklärungen ohne Fundstelle, auch bei Rechtsfragen (z. B. p02–p05, s01–s07, b01, b02, v50, v51, b33, e06); keine Frage nennt einen Stand, der Ladentext verspricht Verweise auf die Vorschriften | Fundstellen nachtragen, einen gemeinsamen Stand der Sammlung zeigen |
+| K10 | klein | Speichern bei vollem Gerät scheitert ohne Meldung (`Store.save`) | einmaliger Hinweis |
+| K11 | klein, ab Frühjahr 2027 wichtiger | Liegt der eingetragene Termin nach dem 1.7.2027, steht der Hinweis auf neue Regeln nur unter „So rechnen wir“ | bei solchem Termin offen zeigen |
+
+## Schwerpunkte im Einzelnen
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Lösungen richtig | bestanden | alle 253 deutschen Fragen samt neuen Begründungen gelesen, keine falsche Lösung gefunden; Englisch: gleiche Kennungen, Punkte, richtige Antworten und Zahlen (Skript), Begründungen nur in Stichprobe gelesen |
+| Quelle und Stand je Frage | teilweise | K9 |
+| Keine amtlichen Fragen behauptet | bestanden | „eigene Übungsfragen, keine amtlichen“ (`exam.own`), Willkommen, Themen, Ladentexte, Hilfe. Ob einzelne Fragen dem amtlichen Katalog im Wortlaut gleichen, ist ohne den Katalog nicht prüfbar |
+| Regeln Klasse B | bestanden | 30 Fragen (20+10), höchstens 10 Punkte; Erweiterung 20 (10+10), höchstens 6; zwei falsche 5er = durchgefallen. FeV Anlage 7 nur über Suchergebnis abgeglichen, die amtliche Seite war gesperrt |
+| Prüfungszeit | bestanden | 45/30 Minuten stehen als eigene Übungszeit da |
+| Andere Länder und Klassen | bestanden | nur Deutschland, Klasse B, und so gesagt. Einen Fragenkatalog für Österreich gibt es nicht |
+| Reform | bestanden bis auf K11 | „sollen gelten“ ist richtig vorsichtig; ob der Bundesrat am 18.12.2026 endgültig zugestimmt hat, ließ sich nicht sicher belegen |
+| App-Ende mitten in der Prüfung | bestanden | nachgestellt: 12 Antworten nach Neustart da, Zeit läuft weiter; abgelaufene Prüfung wird gewertet und zählt für den Starttag |
+| Nichts geht verloren | bestanden | nachgestellt: 30 Tage mit täglichem Neustart, 445 Antworten gegeben und 445 gezählt, 30 Tage Serie; beschädigte Datei bleibt als Kopie erhalten; gesperrte Datei wird nicht überschrieben (`Store.swift:81–109`, nur gelesen) |
+| Tageswechsel | bestanden | `RootView.swift:54, 81, 113–123`; Rest K6 |
+| Keine Bestehensgarantie | teilweise | keine Garantie versprochen, aber N1 |
+| Schilder und Bilder passen | bestanden | jede Schildfrage hat eine Zeichnung, 9 Kreuzungsbilder stimmen mit der Lösung; Aussehen erst auf Fotos |
+| Gratis-Grenzen | bestanden bis auf K6, K8 | 15 Fragen am Tag, 1 Prüfung am Tag, 3 Schildfotos |
+| Kauf | bestanden am Quelltext | Einmalkauf, Preis nur von Apple, wartend/abgebrochen/nicht erreichbar getrennt, Wiederherstellen vorhanden |
+| Eigenes Foto zeigt nie ein Beispiel | bestanden | `Recipe.swift:70` (kein Beispielergebnis), Fehler wird gezeigt |
+| Datenblatt | bestanden | nennt Gespeichertes und Gesendetes. Offen: Platzhalter für Name, Anschrift, E-Mail (Inhaber) |
+
+## 3. Übersetzung und Tests
+- `scripts/check_strings.py`: OK, 8 Sprachen, je 351 Texte.
+- Tests: vorher 39, heute 73. Keiner entfernt. Einige Prüfzeilen wurden an neues Verhalten angepasst; eine echte Abschwächung habe ich nicht gefunden. Neu u. a. Etappe über Mitternacht, zwei 5er, Prüfung zählt für ihren Start.
+- **Keiner der neuen Tests ist auf GitHub gelaufen.** Es fehlen Tests zu N1, N2, N3 und K2.
+
+## 4. Offene Punkte der letzten Nachprüfung
+| Punkt | Stand (am Quelltext) |
+|---|---|
+| V1–V8, V10–V12, V14 | behoben. V11: der Fragebogen lädt nach dem Löschen neu (`CoreServices.swift:164`) |
+| V9 | behoben, Rest siehe K5 |
+| V13 | behoben, auch b12 auf Englisch; g19 ebenfalls angepasst |
+| V15 | teilweise: Umfang jetzt mit „Gerechnet ohne Fehler“; Ladentext zum Thema offen (K1) |
+
+## Nicht prüfbar
+Bau und Tests dieses Stands, Kauf bei Apple, Mitteilungen auf dem Gerät, Schild-Kamera mit echter Auswertung, amtliche Gesetzestexte (Seiten gesperrt), Wortgleichheit mit dem amtlichen Fragenkatalog.
+**Wartet auf Fotos:** Schilder, Kreuzungsbilder, große Schrift, Bezahlseite in 8 Sprachen (letzter erfolgreicher Fotolauf 18.12., vor dem Umbau).
+**Zum Vorgehen:** Der zweite Linux-Lauf wurde bei nur 2 GB freiem Speicher gestartet (Regel: 6 GB); er lief durch, danach waren wieder 14 GB frei. Einmal wurde `awk` zum Lesen benutzt.
