@@ -116,3 +116,88 @@ Weiter nicht gebaut und im Store-Text nicht behauptet: Apple Health (APP.md „R
 - Zustellung der Mitteilungen, echter Kauf, Übernahme alter Daten in die neue Datenbankfassung, Datei-Auswahl: nur am Gerät.
 - Wartet auf Fotos: alle Bildschirme nach dem Umbau, auch in größter Schrift.
 - Vor dem Einreichen weiter beim Inhaber: Ja zu den fruchtbaren Tagen, Marke, Anschrift in der Datenschutzerklärung.
+
+# 28.12., Funktion nach Lauf 1
+
+Frischer Prüfer, nichts gebaut. Geprüft: `a4a53b37c` (Zweig `claude/zyklus-leitbild`) gegen `95b4ee1aa`. Nur Funktion, keine Design-Noten. Spätere Commits (nur Fotofälle) gehören nicht dazu. Pfade liegen unter `Apps/Zyklus/Sources/` oder `Sources/Views/`.
+
+**Urteil: noch nicht bestanden.** Kein schwerer Mangel, keine Funktion verloren. N3, N4 und die Sperre sind behoben, N1 und N2 im Kern auch. Es bleiben zwei mittlere Mängel, beide durch Lauf 1 entstanden: Dauerhaft lange Zyklen fallen aus der Rechnung (M1), und aus „nur der Beginn ist bekannt“ wird im Arztbericht zu leicht „1 Tag“ (M2).
+
+## Belege
+- **Xcode:** kein Ergebnis. GitHub-Lauf 52190067927: Übersetzungen und Proxy grün, „App bauen (Zyklus)“ noch ohne Ergebnis. Fotolauf 52190226694 wurde abgebrochen, keine Fotos.
+- **Linux:** Rechen- und Tagebuchteil übersetzt (Datenbank durch einfache Liste ersetzt), 108 Tests, 0 Fehler. Dazu eigene Rechnungen: 1.500 zufällige Eingabefolgen im Tagebuch, 5.000 zufällige Vorausschauen, 144.000 Zufallsreihen für das fruchtbare Fenster, 24.000 Reihen mit langen Zyklen.
+- **Übersetzungsfehler:** Alle geänderten Ansichten gelesen, nichts gefunden. Regel und Steuerung der Sperre (`LockRule`, `AppLock`) mit nachgebildeten iOS-Teilen übersetzt und durchgespielt: fehlerfrei. Das ersetzt keinen Bau.
+- **Tests:** Vorhandene unverändert, 26 neue, nichts abgeschwächt. `check_strings.py`: Übersetzungen OK (8 Sprachen). C617.1 und CA92.1 vorhanden. Weiter kein Netzaufruf, Datenschutzseite nennt die Sperre.
+
+## Gemeldete Punkte
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| N1 | Eintragen behoben, **Rest M2** | Öffnen trägt nichts ein (CycleStore:35); `continueOpenPeriod` ruft nur noch ein Test auf. Zufallsfolgen: 0 Tage anders als eingegeben, kein verwaister Ende-Vermerk. Alte Einträge bleiben. Erststart: K11 |
+| N2 | vergessene Periode behoben (28, 28, 28, 28, 56 ergibt 28), **lange Zyklen nicht, M1** | CycleMath:309-323 |
+| N3 | behoben, Rest K12, K13 | Fenster enthält alle eigenen gerechneten Eisprünge ab mehr als 2 Tagen Schwankung; „Heute“, Kalender und Erinnerung nutzen dieselben Tage (5.000 Fälle, davon 2.185 mit Fenster, 0 Abweichungen). Überfällig: keine fruchtbaren Tage |
+| N4 | behoben, Rest K14 | Pille, Sex, Tests, Ausfluss weder in Mustern noch im PDF; Vorschau und PDF aus demselben Inhalt (Report:94) |
+| K1 | behoben am Quelltext, siehe unten | Lock.swift |
+| K2 | behoben für gezählte Zyklen, Rest in M1 | HistoryView:206 |
+| K3, K4, K5 | behoben | Tests; Chile nachgerechnet: 5 von 5 Tagen |
+| K6 | behoben | ReminderPlan:78 (zwei Tage vor dem frühesten Tag), :126 (angezeigte entfernt) |
+| K7 | behoben | Tabelle bekommt alle Zeilen (HistoryView:67), Store-Text angepasst |
+| K8 | behoben | deutsches Datum gelesen, ungelesene Zeilen genannt |
+| K9 | behoben | alle Schreibwege melden Fehler, Blatt bleibt offen |
+| K10 | behoben | ZyklusApp:21 |
+
+**Fenster, nächster Eisprung im genannten Zeitraum** (Eisprung fest 14 Tage vor der Periode; die Schwankung dieser 14 Tage käme dazu):
+
+| Zyklen | ohne eigene | 1 | 2 | 3 | 6 | Breite bei 6 |
+|---|---|---|---|---|---|---|
+| regelmäßig (28 ±1) | 93 % | 85 % | 92 % | 91 % | 95 % | 8,6 Tage |
+| mittel (30 ±3,5) | 59 % | 48 % | 70 % | 81 % | 91 % | 15,8 Tage |
+| stark (32 ±6) | 43 % | 31 % | 60 % | 71 % | 87 % | 21,7 Tage |
+
+**Verhütung:** nirgends „sicher“ oder „unfruchtbar“; beim breiten Fenster steht ausdrücklich „Auch an anderen Tagen kannst du schwanger werden“ (8 Sprachen).
+
+**Sperre:** durchgespielt: Schalter nur nach gelungener Abfrage an und aus; Neustart gesperrt; Abbruch zeigt den Knopf, keine Abfrage-Schleife; ohne Code am iPhone lässt sie sich nicht einschalten, und fällt der Code später weg, öffnet die App (kein Aussperren). Abdeckung beim Wechseln der Apps auch ohne Sperre, als eigenes Fenster über Blättern. Mitteilungen anfangs neutral.
+
+## Mängel
+
+### M1, mittel: Dauerhaft lange Zyklen gelten als „Periode fehlt“ und fallen heraus (neu durch N2)
+- **Ablauf:** Zwei Jahre lang etwa 28 Tage, dann werden die Zyklen lang (Wechseljahre, PCO-Syndrom, nach dem Absetzen der Pille). Nachgerechnet, solange die Person nichts bestätigt:
+
+| Zyklen | „Verlauf“ nennt | Mittel | Rat zur Ärztin im Verlauf |
+|---|---|---|---|
+| 12-mal 28, dann 6-mal 50 | keine Länge | 28 | keiner |
+| 6-mal 28, dann 50, 52, 51 | „28 Tage“ | 28, fruchtbar Tag 10 bis 16 | keiner |
+| 24-mal 28, dann 62, 30, 65, 70, 33, 68 | „30–33 Tage“ | 29 | keiner |
+| 62, 65, 70 | keine Länge | 28 (Angabe aus dem Fragebogen) | keiner |
+
+- **Folge:** Ein auffälliger Verlauf wirkt normal, und der Rat zur Ärztin fehlt genau dort. Mit Kinderwunsch sind die fruchtbaren Tage falsch. Vor Lauf 1 zählten 50 Tage mit, das Mittel stimmte nach sechs Zyklen.
+- **Milderung:** An jedem Stiel steht „vielleicht fehlt hier eine Periode“. „Der Abstand stimmt“ behebt es, aber nur je Zyklus einzeln; danach kommen Mittel und Rat richtig. Im PDF stehen die Längen mit Sternchen.
+- **Häufigkeit:** jede Nutzerin, deren Zyklen sich dauerhaft auf über 45 Tage verlängern, in jedem Zyklus. Bei von Anfang an langen Zyklen selten: bei 45 ±12 Tagen fehlte der Rat in 61 von 3.995 auffälligen Reihen.
+- **Ursache:** Verglichen wird mit dem mittleren Wert aller Zyklen, auch jahrealter (CycleMath:317-320); über 60 Tage gilt immer als Lücke (:315). Der Rat sieht nur gezählte Zyklen (HistoryView:82-83).
+- **Lösung:** Nur mit den Nachbarn vergleichen (etwa die sechs letzten). Sind zwei der letzten drei Abstände über 45 Tage, nicht mehr als Lücke werten oder einmal für alle fragen. Rat zur Ärztin aus allen Längen ohne positiven Test, bei unbestätigten mit „Fehlt kein Eintrag, sprich mit deiner Frauenärztin“.
+- **Test:** die vier Reihen oben: Mittel nahe an den letzten Zyklen, Rat vorhanden; [28, 28, 28, 28, 56] bleibt bei 28.
+
+### M2, mittel: Aus „nur der Beginn ist eingetragen“ wird im Arztbericht „1 Tag“ (Rest von N1)
+- **Ablauf A:** Vier Monate nur „Periode hat heute begonnen“ getippt. Der Bericht zeigt richtig „–“. Dann im Kalender eine alte Periode nachtragen und speichern: Alle vier stehen mit „1“ im Bericht, Durchschnitt 1,5 Tage. Danach fragt die App auch bei der nächsten Periode nicht mehr nach weiteren Tagen.
+- **Ablauf B:** Beginn am 1. getippt, App erst am 5. wieder geöffnet. Frage: „Hattest du auch in dieser Zeit deine Periode: 2.–5.?“ Dauerte sie bis zum 3., ist „Ja“ falsch, und „Nein, sie war vorbei“ macht daraus eine Periode von 1 Tag.
+- **Ablauf C:** Am zweiten Tag, vor der Antwort, im Kalender etwas Altes ändern: Die laufende Periode gilt als beendet, die Frage verschwindet.
+- **Folge:** falsche Dauer und falscher Durchschnitt in „Verlauf“ und Arztbericht, ohne Hinweis.
+- **Häufigkeit:** B, sobald die App ein paar Tage nicht geöffnet wird. A bei allen, die nur den Beginn tippen; der neue Knopf „Periode nachtragen“ führt genau in diesen Kalender.
+- **Ursache:** Der Kalender beendet beim Speichern alle Perioden, auch unveränderte (CalendarView:435); „Nein“ setzt das Ende auf den letzten eingetragenen Tag, auch wenn nach mehreren Tagen gefragt wurde (TodayView:164-168). Das Einlesen einer Sicherung macht dasselbe (Diary:380, vom Bauer genannt).
+- **Lösung:** Im Kalender nur Perioden beenden, deren Tage geändert wurden, und nicht die, die gestern noch lief. Bei mehreren Tagen nach dem letzten Tag fragen statt Ja oder Nein. Beim Einlesen einzelne Tage als „nur Beginn“ lassen.
+- **Test:** vier Beginne, `saveEdit` mit einer alten Periode: Dauer bleibt „–“, Frage bei der nächsten Periode bleibt. Beginn am 1., Antwort „bis zum 3.“ ergibt drei Tage.
+
+### Kleine Mängel
+
+| Nr. | Mangel | Lösung |
+|---|---|---|
+| K11 | Beim Erststart werden ab dem gewählten Tag die Tage aus dem Fragebogen eingetragen und stehen als Dauer im Arztbericht. Das Band zeigt sie vorher, der erklärende Satz (`first.footer`) fehlt aber gerade dort (PlanView:21); unter „Heute“ steht er | Satz auch beim Erststart zeigen, oder nur den Beginn eintragen und fragen |
+| K12 | Mit keinem oder einem eigenen Zyklus bleibt das Fenster bei sieben Tagen, die Periode zeigt die App dann aber mit ±3 Tagen. Trefferquote bei schwankenden Zyklen 31 bis 59 %. „Noch wenige Zyklen“ steht nur hinter dem Info-Zeichen | auch das Fenster um 3 Tage erweitern, solange es keine zwei Zyklen gibt |
+| K13 | Bei starker Schwankung überschneiden sich fruchtbare Tage und mögliche Anfänge der Periode. Der Kalender zeigt dort nur den Umriss der Periode (Estimates:105-110): Bei 24 bis 40 Tagen fehlt das Blau am 25. bis 28.12. Beim Antippen des Tages steht beides da | beide Zeichen übereinander |
+| K14 | Die Spalte heißt jetzt „Häufigste Beschwerden“, gezählt werden aber auch ruhig, fröhlich und voller Energie (Models:165, 212) | diese drei ausnehmen oder wieder „Merkmale“ |
+| K15 | Periode heute beendet, danach den Vortag des Beginns nachgetragen: Der Ende-Vermerk geht verloren, morgen fragt die App wieder (Diary:322) | nur wieder öffnen, wenn der heutige Tag neu dazukommt |
+
+## Nicht prüfbar
+- Bau, 14 der 122 Tests (Oberfläche, Kern, echte Datenbank, darunter `testOpeningTheAppLogsNothing`): erst mit dem GitHub-Lauf.
+- Nur am Gerät: Face ID, Abdeckung in der App-Übersicht, Dateischutz bei gesperrtem iPhone, Zustellung der Mitteilungen, voller Speicher.
+- Wartet auf Fotos: Frage nach offenen Tagen, breites Fenster, Verlauf mit Lücke, Seite nach einer Schwangerschaft, Berichtsvorschau, Sperre.
