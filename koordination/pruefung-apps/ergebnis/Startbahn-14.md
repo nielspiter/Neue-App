@@ -1,5 +1,5 @@
 # Startbahn (Avinota) – Bau Runde 14, 27.12.
-Zweig `claude/flugtracker-leitbild`: Programmstand `425a86c38`, FOTOSATZ. Vorher `dad480e2e`. Kern unverändert, Aussehen nicht umgebaut, Beispieldaten und Eingabe von Hand unverändert benannt. Pfade ab `Apps/Startbahn/Sources/`.
+Zweig `claude/flugtracker-leitbild`: Programmstand `425a86c38`, (kein eigener Fotosatz, siehe Lauf 15). Vorher `dad480e2e`. Kern unverändert, Aussehen nicht umgebaut, Beispieldaten und Eingabe von Hand unverändert benannt. Pfade ab `Apps/Startbahn/Sources/`.
 
 **Ursache U1:** Zwei Fragen hingen an einer Angabe. `isCancelled` („ist der Flug annulliert?“) wurde auch dort gefragt, wo „sitze ich darin?“ gemeint ist. Dafür gibt es `isGrounded` (annulliert **oder** nicht mitgenommen); das gilt jetzt an allen diesen Stellen.
 
@@ -45,6 +45,6 @@ Seine Rechnung mit eigenem Übersetzungslauf, 77.389 Reisen, gleiche Startzahlen
 - Rest im Logbuch, angesehen: ein neuer Anschluss ist eingetragen, der alte wäre nach den Zeiten aber noch erreichbar gewesen; „Nicht geflogen“ lässt sich dort antworten. „Verneint“ und „zu niedrig“ bei zwei Störungen sind unverändert.
 
 ## Läufe
-LAEUFE
+CI 52117372896 grün, 182 Tests; Fotolauf 52117734058 ohne Bilder abgebrochen
 
 **Nicht geprüft:** echtes iPhone, Bedienung, VoiceOver, Kauf, Mitteilungen; dass ein geöffnetes Ändern-Blatt den Merker aus U6 behält, steht nur im Quelltext. Neue Texte ES, FR, IT, NL, PL, PT nicht von Muttersprachlern gelesen. Rechte-Texte nicht juristisch geprüft; ob in U4 Geld zusteht, ist offen, darum nur die Frage.
