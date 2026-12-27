@@ -12,11 +12,24 @@ struct AliasLookupView: View {
     }
 
     private func unsure(of allergen: Allergen) -> [String] {
-        Self.pretty(AllergenTable.entries[allergen]?.unsure ?? [])
+        Self.unsureNames(AllergenTable.entries[allergen] ?? AllergenTable.Entry())
     }
 
     private func notCounted(of allergen: Allergen) -> [String] {
-        Self.pretty(AllergenTable.entries[allergen]?.excluded ?? [])
+        Self.notCountedNames(AllergenTable.entries[allergen] ?? AllergenTable.Entry())
+    }
+
+    /// Lauf 13 (Z4): „möglich“ samt `unsureDespite` („Buchweizennudel“).
+    static func unsureNames(_ entry: AllergenTable.Entry) -> [String] {
+        pretty(entry.unsure + entry.unsureDespite)
+    }
+
+    /// Lauf 13 (Z4): „zählt nicht“ ohne die Wörter, die „möglich trotz Ausnahme“ sind („Buchweizennudel“ steht unter
+    /// „möglich“; „Buchweizen“ allein zählt weiter nicht).
+    static func notCountedNames(_ entry: AllergenTable.Entry) -> [String] {
+        let despite = Set(entry.unsureDespite.map { Detector.normalize($0) })
+        let kept: [String] = entry.excluded.filter { !despite.contains(Detector.normalize($0)) }
+        return pretty(kept)
     }
 
     /// Ohne Dopplungen, mit großem Anfangsbuchstaben, sortiert.

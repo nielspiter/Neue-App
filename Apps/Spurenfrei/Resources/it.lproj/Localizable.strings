@@ -423,3 +423,5 @@
 "plan.preview" = "Esempio · Ecco come appare un rapporto";
 "plan.preview.before" = "Zucchero, ";
 "plan.preview.after" = ", sale";
+"shelf.row.older" = "Ricetta precedente – ricontrollata il %@";
+"detail.older" = "Ricetta precedente: il %@ è stata controllata la stessa marca con lo stesso nome e altri ingredienti. Questo risultato vale solo per la confezione di allora.";

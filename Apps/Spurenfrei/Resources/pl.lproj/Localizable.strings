@@ -423,3 +423,5 @@
 "plan.preview" = "Przykład · Tak wygląda raport";
 "plan.preview.before" = "Cukier, ";
 "plan.preview.after" = ", sól";
+"shelf.row.older" = "Starsza receptura – ponownie sprawdzona %@";
+"detail.older" = "Starsza receptura: %@ sprawdzono tę samą markę o tej samej nazwie z innymi składnikami. Ten wynik dotyczy tylko ówczesnego opakowania.";

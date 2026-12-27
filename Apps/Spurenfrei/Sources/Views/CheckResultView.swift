@@ -109,12 +109,8 @@ struct CheckResultView: View {
             }
         }
         .onAppear(perform: save)
-        // Lauf 12 (Y8): gespeichert wird, für wen zuletzt gelesen wurde (der Vermerk im Verlauf nennt diese Person).
-        .onChange(of: activeID) { _, _ in
-            guard let check else { return }
-            check.noteReadFor(person)
-            try? context.save()
-        }
+        // Lauf 13 (Z6): Für wen gelesen wurde, steht nur beim Sichern fest (`save`). Vorher überschrieb ein
+        // Personenwechsel auf dieser Seite den Vermerk; der Verlauf nannte dann die zuletzt angetippte Person.
         .sheet(isPresented: $correcting) {
             CorrectionView(photo: images.first, analysis: current) { new in
                 corrected = new
@@ -210,6 +206,8 @@ struct CheckResultView: View {
         guard check == nil, analysis.isUsable, CheckResultView.savesResult(isDemo: isDemo) else { return }
         let new = Check(analysis: analysis, photo: images.first.flatMap { CheckPhoto.storedJPEG($0) })
         new.noteReadFor(person)
+        // Lauf 13 (Z3): Packungsfarbe der Vorschau einmal beim Sichern (aus dem gespeicherten 1600-px-Foto).
+        new.packColorRGB = PackColor.rgb(photoData: new.photo)
         context.insert(new)
         try? context.save()
         check = new
@@ -218,6 +216,10 @@ struct CheckResultView: View {
         if AllergenCheck.verdict(for: current, profile: profile).level == .nothingFound { core.notePositiveMoment() }
         Achievements.evaluate(checks: all, badges: badges)
     }
+
+    /// Lauf 13 (Z6): Der Vermerk „für wen gelesen“ wird nur beim Sichern gesetzt, ein Personenwechsel danach ändert
+    /// ihn nicht mehr (getestet).
+    static let notesReadForOnlyOnSave = true
 
     /// Wird das Ergebnis gespeichert? Echte Auswertungen immer, das Beispiel nur für die Bildschirmfotos.
     static func savesResult(isDemo: Bool, screenshots: Bool) -> Bool {

@@ -423,3 +423,5 @@
 "plan.preview" = "Exemplo · Assim é um relatório";
 "plan.preview.before" = "Açúcar, ";
 "plan.preview.after" = ", sal";
+"shelf.row.older" = "Receita anterior – verificada de novo em %@";
+"detail.older" = "Receita anterior: em %@ a mesma marca com o mesmo nome foi verificada com outros ingredientes. Este resultado só vale para a embalagem de então.";

@@ -104,6 +104,39 @@ enum PhotoSpot {
         return nil
     }
 
+    /// Lauf 13 (Z2): längste Seite des gezeigten Fotos in Pixeln. Das 12-MP-Kamerafoto wurde vorher bei jedem
+    /// Neuzeichnen und jedem Pinch auf dem Hauptthread aufrecht gezeichnet und zugeschnitten.
+    static let displayMaxSide: CGFloat = 2048
+
+    /// Lauf 13 (Z2): Zielgröße in Pixeln, längste Seite höchstens `maxSide`; kleinere Fotos bleiben, wie sie sind.
+    static func targetPixels(_ pixels: CGSize, maxSide: CGFloat) -> CGSize {
+        let longest = max(pixels.width, pixels.height)
+        guard longest > maxSide, longest > 0 else { return pixels }
+        let factor = maxSide / longest
+        return CGSize(width: (pixels.width * factor).rounded(), height: (pixels.height * factor).rounded())
+    }
+
+    /// Lauf 13 (Z2): Foto in einem Zug aufrecht und verkleinert (Maßstab 1, Größe in Pixeln). Koordinaten als Anteil
+    /// des Bildes bleiben gleich, die Texterkennung arbeitet auf demselben Bild.
+    static func prepared(_ image: UIImage, maxSide: CGFloat) -> UIImage {
+        let pixels = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
+        let target = targetPixels(pixels, maxSide: maxSide)
+        guard image.imageOrientation != .up || target != pixels else { return image }
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: target, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: target))
+        }
+    }
+
+    /// Lauf 13 (Z2): `prepared` abseits des Hauptthreads.
+    static func preparedInBackground(_ image: UIImage) async -> UIImage {
+        let side = displayMaxSide
+        return await Task.detached(priority: .userInitiated) { () -> UIImage in
+            PhotoSpot.prepared(image, maxSide: side)
+        }.value
+    }
+
     /// Foto aufrecht zeichnen, damit die Koordinaten der Texterkennung zum gezeigten Bild passen.
     static func normalized(_ image: UIImage) -> UIImage {
         guard image.imageOrientation != .up else { return image }
@@ -124,6 +157,9 @@ struct PhotoSpotView: View {
 
     @State private var match: PhotoSpot.Match?
     @State private var searching = true
+    /// Lauf 13 (Z2): einmal in `.task` berechnet (aufrecht, höchstens 2048 px), nicht bei jedem Neuzeichnen.
+    @State private var upright: UIImage?
+    @State private var zoomed: UIImage?
     /// Lauf 12 (L10): Pinch-Zoom auf dem ganzen Foto (1- bis 4-fach).
     @State private var zoom: CGFloat = 1
     @GestureState private var pinch: CGFloat = 1
@@ -138,10 +174,9 @@ struct PhotoSpotView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    let upright = PhotoSpot.normalized(image)
                     // Lauf 12 (L10): die Fundstelle zuerst und 2- bis 3-fach vergrößert, randlos mit sauberem Rahmen
                     // (vorher klein unter dem Foto, mit 8 pt grauer Fläche und halben Nachbarzeilen).
-                    if let spot, let zoomed = PhotoSpotView.crop(upright, to: PhotoSpot.zoomRect(line: spot, word: match?.word)) {
+                    if let zoomed {
                         Image(uiImage: zoomed)
                             .resizable()
                             .interpolation(.high)
@@ -175,6 +210,43 @@ struct PhotoSpotView: View {
                     }
                     .font(theme.font(.subheadline))
                     .foregroundStyle(Color.readableSecondary)
+                    if let upright {
+                        photo(upright)
+                    } else {
+                        ProgressView()
+                            .frame(maxWidth: .infinity, minHeight: 120)
+                    }
+                }
+                .padding(20)
+            }
+            .linenBackground()
+            .navigationTitle(term)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.close")) { dismiss() }
+                }
+            }
+        }
+        // Halbe Höhe zuerst (Nebenbei, Lauf 2): Das Foto füllt das Blatt, statt unten eine leere Fläche zu lassen.
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .task {
+            // Lauf 13 (Z2): aufrecht und verkleinert abseits des Hauptthreads, Texterkennung auf demselben Bild,
+            // Ausschnitt einmal danach.
+            let ready = await PhotoSpot.preparedInBackground(image)
+            upright = ready
+            let found = await PhotoSpot.find(term, in: ready)
+            match = found
+            if let found {
+                zoomed = PhotoSpotView.crop(ready, to: PhotoSpot.zoomRect(line: found.rect, word: found.word))
+            }
+            searching = false
+        }
+    }
+
+    /// Das ganze Foto mit Rahmen um die Fundstelle und Pinch-Zoom.
+    private func photo(_ upright: UIImage) -> some View {
                     Image(uiImage: upright)
                         .resizable()
                         .scaledToFit()
@@ -205,25 +277,6 @@ struct PhotoSpotView: View {
                         )
                         .onTapGesture(count: 2) { zoom = zoom > 1 ? 1 : PhotoSpotView.doubleTapZoom }
                         .accessibilityLabel(T("spot.photo.a11y", term))
-                }
-                .padding(20)
-            }
-            .linenBackground()
-            .navigationTitle(term)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.close")) { dismiss() }
-                }
-            }
-        }
-        // Halbe Höhe zuerst (Nebenbei, Lauf 2): Das Foto füllt das Blatt, statt unten eine leere Fläche zu lassen.
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-        .task {
-            match = await PhotoSpot.find(term, in: image)
-            searching = false
-        }
     }
 
     /// Lauf 12 (L10): Zoom des ganzen Fotos zwischen 1- und 4-fach; Doppeltippen 2,5-fach.

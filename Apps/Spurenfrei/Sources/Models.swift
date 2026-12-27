@@ -569,8 +569,13 @@ final class Check {
     var formatVersion: Int? = nil
     /// Lauf 12 (Y8): Für wen die Prüfung gelesen wurde (Kennung und Name der damals gewählten Person). Leer bei
     /// Prüfungen aus älteren Fassungen; dann nennt der Vermerk keinen Namen.
-    var readForID: String = ""
-    var readForName: String = ""
+    /// Lauf 13 (Daten): optional mit Standard nil wie `formatVersion` (sicherere Umstellung älterer Datenbanken);
+    /// gelesen wird immer mit `?? ""`.
+    var readForID: String? = nil
+    var readForName: String? = nil
+    /// Lauf 13 (Z3): mittlere Packungsfarbe der Vorschau als 0xRRGGBB, beim Sichern berechnet (`PackColor`).
+    /// nil = noch nicht berechnet (ältere Prüfungen, die Zeile rechnet einmal nach), -1 = kein Foto.
+    var packColorRGB: Int? = nil
 
     /// Seit Lauf 3 bekommt jede neue Prüfung diesen Stand.
     static let currentFormat = 3
@@ -721,23 +726,29 @@ enum ShelfInsights {
     }
 
     /// Wie `latestPerProduct`, mit fester Kennung der Zeile (für Mitteilungen: zwei Sorten dürfen sich nicht ersetzen).
-    /// Lauf 12 (Y6): Bei gelesener Marke erinnert nur die Zeile mit der neuesten Prüfung von Marke und Name; eine ältere
-    /// Zeile derselben Ware (vorher als „andere Sorte“ weiter fällig) wird nicht mehr gemeldet.
+    /// Lauf 13 (Z7): Jede Zeile erinnert. Lauf 12 (Y6) meldete bei gleicher Marke und gleichem Namen nur die Zeile mit der
+    /// neuesten Prüfung; zwei echte Sorten (weniger als die Hälfte gleicher Zutaten, also zwei Zeilen) mit gleichem
+    /// gelesenem Namen verloren so die Erinnerung der älteren. Die ältere Zeile trägt stattdessen den Hinweis „Ältere
+    /// Rezeptur – am … neu geprüft“ (`recheckedLater`, Z1) und zeigt kein ruhiges Urteil.
     static func latestPerVariant(_ checks: [Check]) -> [(id: String, check: Check)] {
         let labels = checks.filter { $0.kind == .label && !Matching.key($0.productName).isEmpty }
-        var newest: [String: Date] = [:]
-        for check in labels where check.hasBrand {
-            let key = check.productKey
-            if let known = newest[key], known >= check.date { continue }
-            newest[key] = check.date
-        }
-        return ShelfGroup.make(labels).filter { group in
-            let latest = group.latest
-            guard latest.hasBrand, let date = newest[latest.productKey] else { return true }
-            return latest.date >= date
-        }.map { group -> (id: String, check: Check) in
+        return ShelfGroup.make(labels).map { group -> (id: String, check: Check) in
             (id: group.id.storageID ?? group.latest.productKey, check: group.latest)
         }
+    }
+
+    /// Lauf 13 (Z1): Wurde dieselbe Ware (gleiche Marke, gleicher Name) später in einer anderen Zeile geprüft
+    /// (weniger als die Hälfte gleicher Zutaten)? Dann das Datum der neuesten solchen Prüfung, sonst `nil`.
+    /// Ohne Marke `nil` (gleicher Name allein kann ein anderer Hersteller sein, Y5).
+    static func recheckedLater(_ check: Check, in checks: [Check]) -> Date? {
+        guard check.kind == .label, check.hasBrand, !Matching.key(check.productName).isEmpty else { return nil }
+        let row: [Check] = ShelfGroup.group(of: check, in: checks)?.checks ?? [check]
+        let key = check.productKey
+        let newer: [Date] = checks.filter { other in
+            other.kind == .label && other.hasBrand && other.productKey == key && other.date > check.date
+                && !row.contains { $0 === other }
+        }.map(\.date)
+        return newer.max()
     }
 
     static func daysSince(_ date: Date, now: Date = .now) -> Int {

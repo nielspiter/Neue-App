@@ -498,6 +498,24 @@ struct CheckRow: View {
     var showsBadge = false
     /// Lauf 12 (Y6): „Erneut prüfen“ von außen (Produktliste: nur Zeilen, die wirklich erinnert werden). nil = nach Alter.
     var due: Bool? = nil
+    /// Lauf 13 (Z1): Dieselbe Ware wurde am … in einer anderen Zeile neu geprüft (andere Zutaten). Dann steht
+    /// „Ältere Rezeptur – am … neu geprüft“ in Bernstein statt „Sorte mit …“, und ohne Treffer kein ruhiges Urteil.
+    var recheckedLater: Date? = nil
+
+    /// Lauf 13 (Z1): Zeichen und Farbe des Hinweises „Ältere Rezeptur“.
+    static let olderSymbol = "clock.arrow.circlepath"
+    static let olderColor: Color = Palette.amberInk
+
+    /// Lauf 13 (Z1): Ohne Treffer zeigt eine ältere Rezeptur kein Urteil („Kein Treffer“ wäre veraltet und beruhigend);
+    /// Treffer bleiben stehen (sie warnen).
+    static func hidesVerdict(_ verdict: Verdict, recheckedLater: Date?) -> Bool {
+        recheckedLater != nil && verdict.hits.isEmpty
+    }
+
+    /// Lauf 13 (Z1): Abzeichen der Zeile; ohne Treffer bei einer älteren Rezeptur die Uhr in Bernstein.
+    static func badge(_ verdict: Verdict, recheckedLater: Date?, theme: Theme) -> (symbol: String, color: Color) {
+        hidesVerdict(verdict, recheckedLater: recheckedLater) ? (olderSymbol, olderColor) : badge(verdict, theme: theme)
+    }
 
     var body: some View {
         HStack(spacing: 14) {
@@ -508,7 +526,7 @@ struct CheckRow: View {
             .overlay(RoundedRectangle(cornerRadius: thumbSize * 0.22, style: .continuous).strokeBorder(Palette.line, lineWidth: 1))
             .overlay(alignment: .bottomTrailing) {
                 if showsBadge, let verdict {
-                    let badge = CheckRow.badge(verdict, theme: theme)
+                    let badge = CheckRow.badge(verdict, recheckedLater: recheckedLater, theme: theme)
                     // Lauf 12 (L14): kleiner (20 pt, Zeichen 11 pt) mit hellem 2-pt-Ring, liegt nicht mehr wie ein
                     // Knopf auf dem Vorschaubild.
                     Image(systemName: badge.symbol)
@@ -527,7 +545,17 @@ struct CheckRow: View {
                     .font(theme.font(.body, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
-                if let variantNote {
+                if let recheckedLater {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Image(systemName: CheckRow.olderSymbol)
+                            .font(.system(size: 12, weight: .semibold))
+                            .accessibilityHidden(true)
+                        Text(ShelfGroup.olderRecipeNote(recheckedLater))
+                            .font(theme.font(.caption, weight: .semibold))
+                            .lineLimit(2)
+                    }
+                    .foregroundStyle(CheckRow.olderColor)
+                } else if let variantNote {
                     Text(variantNote)
                         .font(theme.font(.caption))
                         .foregroundStyle(Color.readableSecondary)
@@ -539,7 +567,7 @@ struct CheckRow: View {
                         .foregroundStyle(Color.readableSecondary)
                         .lineLimit(1)
                 }
-                if let verdict {
+                if let verdict, !CheckRow.hidesVerdict(verdict, recheckedLater: recheckedLater) {
                     let line = CheckRow.line(verdict, theme: theme)
                     // Lauf 7 (D52): Symbol vor der Zeile, damit enthalten, Spuren und möglich auch bei gleichem Rot
                     // unterscheidbar sind (Kreuz, Dreieck, Fragezeichen).
@@ -588,10 +616,11 @@ struct CheckRow: View {
 
     /// Lauf 12 (L14): Vorschau als Packungsfarbe mit Markenbuchstabe (das verkleinerte Foto war unlesbar). Die Farbe
     /// ist der Mittelwert des Fotos; ohne Foto Leinen mit dem Zeichen der Art.
+    /// Lauf 13 (Z3): Die Farbe wird beim Sichern berechnet und gespeichert (`Check.packColorRGB`); vorher wurde
+    /// das Foto bei jedem Neuzeichnen jeder Zeile neu geladen und gezeichnet. Ältere Prüfungen rechnen einmal nach.
     @ViewBuilder
     private var thumbnail: some View {
-        let photo = check.photo.flatMap { UIImage(data: $0) }
-        let color = photo.flatMap { CheckRow.packColor($0) }
+        let color = PackColor.color(rgb: check.packColorRGB)
         ZStack {
             if let color {
                 Color(uiColor: color)
@@ -610,6 +639,15 @@ struct CheckRow: View {
                     .accessibilityHidden(true)
             }
         }
+        .task(id: check.packColorRGB == nil) {
+            // Lauf 13 (Z3): ältere Prüfung ohne gespeicherte Farbe: einmal abseits des Hauptthreads nachrechnen.
+            guard check.packColorRGB == nil else { return }
+            let data = check.photo
+            let rgb = await Task.detached(priority: .utility) { () -> Int in
+                PackColor.rgb(photoData: data)
+            }.value
+            check.packColorRGB = rgb
+        }
     }
 
     /// Lauf 12 (L14): Buchstabe groß im Vorschaubild (Anteil der Kantenlänge).
@@ -622,27 +660,14 @@ struct CheckRow: View {
         return String(first).uppercased()
     }
 
-    /// Lauf 12 (L14): mittlere Farbe des Fotos (1 × 1 Pixel gezeichnet).
+    /// Lauf 12 (L14): mittlere Farbe des Fotos (1 × 1 Pixel gezeichnet). Lauf 13 (Z3): Rechnung in `PackColor`.
     static func packColor(_ image: UIImage) -> UIColor? {
-        guard let cgImage = image.cgImage else { return nil }
-        var pixel: [UInt8] = [0, 0, 0, 0]
-        let drawn: Bool = pixel.withUnsafeMutableBytes { buffer -> Bool in
-            guard let context = CGContext(data: buffer.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
-                                          space: CGColorSpaceCreateDeviceRGB(),
-                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
-            context.interpolationQuality = .medium
-            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: 1, height: 1))
-            return true
-        }
-        guard drawn else { return nil }
-        return UIColor(red: CGFloat(pixel[0]) / 255, green: CGFloat(pixel[1]) / 255, blue: CGFloat(pixel[2]) / 255, alpha: 1)
+        PackColor.average(image)
     }
 
     /// Lauf 12 (L14): Helligkeit (0 dunkel … 1 hell) für die Schriftfarbe auf der Packungsfarbe.
     static func luminance(_ color: UIColor) -> CGFloat {
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-        guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return 1 }
-        return 0.299 * red + 0.587 * green + 0.114 * blue
+        PackColor.luminance(color)
     }
 
     /// Lauf 12 (L14): Weiß auf dunkler, Tinte auf heller Packungsfarbe; ohne Foto Tinte.
@@ -728,4 +753,54 @@ struct CheckRow: View {
     static let badgeSize: CGFloat = 20
     static let badgeSymbolSize: CGFloat = 12
     static let badgeRing: CGFloat = 2
+}
+
+/// Lauf 13 (Z3): Packungsfarbe der Vorschau, außerhalb der Ansicht (läuft auch abseits des Hauptthreads).
+/// Gespeichert als 0xRRGGBB in `Check.packColorRGB`; `missing` = kein Foto oder nicht lesbar.
+enum PackColor {
+    static let missing = -1
+
+    /// Mittlere Farbe des Fotos (1 × 1 Pixel gezeichnet).
+    static func average(_ image: UIImage) -> UIColor? {
+        guard let cgImage = image.cgImage else { return nil }
+        var pixel: [UInt8] = [0, 0, 0, 0]
+        let drawn: Bool = pixel.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.interpolationQuality = .medium
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            return true
+        }
+        guard drawn else { return nil }
+        return UIColor(red: CGFloat(pixel[0]) / 255, green: CGFloat(pixel[1]) / 255, blue: CGFloat(pixel[2]) / 255, alpha: 1)
+    }
+
+    /// Helligkeit (0 dunkel … 1 hell).
+    static func luminance(_ color: UIColor) -> CGFloat {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return 1 }
+        return 0.299 * red + 0.587 * green + 0.114 * blue
+    }
+
+    /// Farbe als 0xRRGGBB.
+    static func rgb(_ color: UIColor) -> Int {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return missing }
+        func byte(_ value: CGFloat) -> Int { Int((min(max(value, 0), 1) * 255).rounded()) }
+        return (byte(red) << 16) | (byte(green) << 8) | byte(blue)
+    }
+
+    /// Gespeicherte Farbe einer Prüfung aus dem Foto (`missing` ohne Foto).
+    static func rgb(photoData: Data?) -> Int {
+        guard let data = photoData, let image = UIImage(data: data), let color = average(image) else { return missing }
+        return rgb(color)
+    }
+
+    /// Gespeicherter Wert zurück als Farbe (`nil` = noch nicht berechnet oder kein Foto).
+    static func color(rgb: Int?) -> UIColor? {
+        guard let rgb, rgb >= 0, rgb <= 0xFFFFFF else { return nil }
+        return UIColor(red: CGFloat((rgb >> 16) & 0xFF) / 255, green: CGFloat((rgb >> 8) & 0xFF) / 255,
+                       blue: CGFloat(rgb & 0xFF) / 255, alpha: 1)
+    }
 }

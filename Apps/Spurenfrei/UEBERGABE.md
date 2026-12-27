@@ -913,3 +913,54 @@ Grundlage: Nachprüfung Lauf 10/11 Funktion (Y1–Y8, Aufräumen L11, Randfälle
 - Höhe des oberen Bon-Teils bei „Kein Treffer“ mit Querverweis ist geschätzt: im Bild `3-ergebnis-mia-kein-treffer`
   prüfen, ob der Garantie-Kasten ohne Scrollen sichtbar bleibt.
 - Start zeigt weiter keine fälligen Produkte (H5 ruhig gelassen); der Weg dorthin ist das Antippen der Erinnerung.
+
+## Prüfrunde 27.12., Lauf 13
+
+Grundlage: Nachprüfung Lauf 12 Funktion (Z1–Z7, Daten; Stand fa6a5160f, CI 192 Tests grün). Kern unverändert. Swift
+nicht gebaut (kein Mac, keine CI angestoßen).
+
+- **Z1 Ältere Rezeptur nie ruhig:** Gibt es bei gleicher Marke und gleichem Namen eine neuere Prüfung in einer anderen
+  Zeile (< 50 % gleiche Zutaten), trägt die alte Zeile „Ältere Rezeptur – am … neu geprüft“ in Bernstein mit Uhr statt
+  „Sorte mit …“ (`ShelfGroup.recheckedLater`, `CheckRow.recheckedLater`). Ohne Treffer kein Urteil und kein Lupen-Abzeichen
+  (Uhr in Bernstein, `CheckRow.hidesVerdict`); Treffer bleiben stehen. Nie unter „Ohne Treffer“. Detail: Bernstein-Hinweis
+  über dem Beleg („gilt nur für die Packung von damals“, `ShelfInsights.recheckedLater`). Ohne Marke kein Hinweis (Y5).
+- **Z2 Stelle im Foto:** Foto einmal in `.task` abseits des Hauptthreads aufrecht und auf höchstens 2048 px verkleinert
+  (`PhotoSpot.prepared`, `preparedInBackground`, `@State upright`); Texterkennung und Ausschnitt auf diesem Bild, der
+  Ausschnitt einmal nach dem Fund (`@State zoomed`). Vorher bei jedem Neuzeichnen/Pinch das 12-MP-Foto. Die Kamera im
+  Kern liefert weiter 12 MP (Kern-Liste).
+- **Z3 Packungsfarbe gespeichert:** `Check.packColorRGB: Int?` (Standard nil), beim Sichern aus dem 1600-px-Foto
+  berechnet (`PackColor`, kein View-Typ); ältere Prüfungen rechnen einmal in der Zeile nach (`.task`, abseits des
+  Hauptthreads) und speichern. -1 = kein Foto.
+- **Z4 Buchweizennudeln/Soba → Gluten „möglich“:** neue Felder `Entry.unsureDespite` („möglich“ trotz Ausnahme, gesucht
+  ohne die Ausnahmen, die im Wort stecken) und `Entry.unsureExact` („möglich“ nur als ganzes Wort). Buchweizennudeln,
+  Buchweizen-Nudeln, buckwheat noodles, Soba → möglich; ausdrücklich glutenfreie Buchweizennudeln/Soba, Buchweizen(mehl),
+  „sobald“, polnisch „sobą“ ohne Befund. Nachschlagen zeigt „Buchweizennudel“ unter „möglich“.
+- **Z5 Sellerie „möglich“:** Suppengemüse, Hühner-, Fleisch-, Rinderbrühe, Mirepoix, chicken/beef stock/broth.
+- **Nachbau Z4/Z5:** `scratchpad/py27` (Kopie py25, Nachbau um die zwei Felder ergänzt, alt = Stand fa6a5160f): 7120
+  Proben (py7b…py23 + `py27/probe27`), 0 verloren, 0 schwächer, 27 neu (alle gewollt; Fehlalarme „sobald“, „Kasoba“,
+  „sobar“, „przed sobą“ im ersten Entwurf erkannt und beseitigt). Gegenprobe: „glutenfreie Buchweizen-Nudeln“ bleibt
+  „möglich“ (eine Ausnahme dafür hätte „Glutenfreie Buchweizen Nudeln“ von sicher auf nichts gesenkt).
+- **Z6:** Der Vermerk „gelesen für“ wird nur beim Sichern gesetzt; der Personenwechsel im Ergebnis überschreibt ihn nicht
+  mehr (`CheckResultView.notesReadForOnlyOnSave`).
+- **Z7 Jede Sorten-Zeile erinnert:** `latestPerVariant` ohne den Y6-Filter (Lauf 12 erinnerte nur die neueste Zeile von
+  Marke + Name). Die ältere Zeile zeigt dafür Z1.
+- **Daten:** `Check.readForID/readForName` jetzt `String?` (Standard nil, wie `formatVersion`); gelesen mit `?? ""`.
+- **Texte:** neu `shelf.row.older`, `detail.older` (8 Sprachen). `check_strings.py`: OK.
+- **Tests:** neu 8 `testLauf13…` (Z1–Z7, Daten). Gewollt geändert (mit Kommentar): `testVariantsStaySeparateEverywhere`
+  und `testLauf12Y6…` (Z7: jede Zeile erinnert), `testLauf12Y8…` (Daten: `?? ""`), `testLauf12EdgeCases` (Z5: Hühnerbrühe
+  „möglich“), zwei Gegenproben-Listen ohne „Buchweizennudeln“/„buckwheat noodles“ (Z4).
+
+### Kompilier-Risiken (Lauf 13, nur in der CI prüfbar)
+- `Task.detached` mit `UIImage` als Ergebnis (`PhotoSpot.preparedInBackground`) – wie im Kern (`PhotoStudio`), Swift 5.
+- `UIGraphicsImageRenderer`/`UIImage.draw` abseits des Hauptthreads.
+- `.task(id:)` in `CheckRow.thumbnail` schreibt `check.packColorRGB` (SwiftData-Modell auf dem Hauptthread).
+- SwiftData: Typwechsel `readForID/readForName` `String` → `String?` und neues Feld `packColorRGB` (leichte Umstellung).
+- Neue Memberwise-Parameter in `AllergenTable.Entry` (Reihenfolge `unsure` vor `excluded` vor `unsureDespite`, `unsureExact`).
+
+### Bis fertig fehlt nur noch (Inhaber/Steuerung/Kern)
+- **Inhaber:** Support-Adresse (P3); Name der App (P8); Ja zur Einreichung nach Messlatte 3.1 Nr. 11.
+- **Steuerung:** Proxy veröffentlichen (P4); CI-Lauf für Lauf 13 und Bildschirmfotos; Fach-Gegenlesen der Decknamen
+  (inkl. Z4/Z5); Messlauf KI-Lesequalität; Freigabe nach Messlatte 3.1 Nr. 11.
+- **Kern:** L1 (`Theme.Backdrop`), L4/L7 (Fragebogen), L8/H7 (`TabShell`), L11/L12/H10/H11 (Bezahlseite), L13/H9
+  (Profil), H6, F8–F12; Kamera liefert 12 MP auf den Hauptthread (Z2-Rest, `Camera.swift`).
+- **App-seitig:** nichts Freigabe-Blockierendes offen.

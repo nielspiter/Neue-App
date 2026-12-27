@@ -423,3 +423,5 @@
 "plan.preview" = "Beispiel · So sieht ein Prüfbericht aus";
 "plan.preview.before" = "Zucker, ";
 "plan.preview.after" = ", Salz";
+"shelf.row.older" = "Ältere Rezeptur – am %@ neu geprüft";
+"detail.older" = "Ältere Rezeptur: Am %@ wurde dieselbe Marke mit gleichem Namen und anderen Zutaten geprüft. Dieses Ergebnis gilt nur für die Packung von damals.";

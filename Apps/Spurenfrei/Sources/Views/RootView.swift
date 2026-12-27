@@ -175,6 +175,7 @@ enum ScreenshotSupport {
             check.isFavorite = sample.0 == "Hafer-Kekse"
             // Lauf 12 (Y8): Beispielprüfungen gelten als für „Ich“ gelesen.
             check.readForID = Person.meID
+            check.packColorRGB = PackColor.rgb(photoData: check.photo)
             check.date = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
             context.insert(check)
         }

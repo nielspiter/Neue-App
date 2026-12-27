@@ -27,11 +27,14 @@ struct ShelfView: View {
         let profile = profile
         let key = Matching.key(search)
         let personID = person.id
-        return ShelfGroup.make(checks).filter { group in
+        let groups = ShelfGroup.make(checks)
+        return groups.filter { group in
             let check = group.latest
             if !key.isEmpty && !Matching.key(check.brand + " " + check.displayName).contains(key) { return false }
             if savedOnly && !group.checks.contains(where: { $0.isFavorite(for: personID) }) { return false }
             guard let analysis = check.analysis else { return filter == .all }
+            // Lauf 13 (Z1): eine ältere Rezeptur steht nie unter „Ohne Treffer“.
+            if filter == .nothing && ShelfGroup.recheckedLater(group, among: groups) != nil { return false }
             return filter.includes(AllergenCheck.verdict(for: analysis, profile: profile))
         }
     }
@@ -209,10 +212,12 @@ struct ShelfView: View {
                     NavigationLink { CheckDetailView(check: group.latest, onScan: onScan) } label: {
                         // Lauf 7 (D52): Vorschaubild 56 statt 44 pt (war unscharf) mit Urteils-Abzeichen.
                         // Lauf 12 (Y6): „Erneut prüfen“ nur, wenn die Zeile wirklich erinnert wird.
+                        // Lauf 13 (Z1): ältere Zeile derselben Ware mit „Ältere Rezeptur – am … neu geprüft“.
                         CheckRow(check: group.latest, profile: profile, thumbSize: ShelfView.thumbSize,
                                  timesChecked: group.count,
                                  variantNote: ShelfGroup.variantNote(group, among: allGroups), showsBadge: true,
-                                 due: dueIDs.contains(ObjectIdentifier(group.latest)))
+                                 due: dueIDs.contains(ObjectIdentifier(group.latest)),
+                                 recheckedLater: ShelfGroup.recheckedLater(group, among: allGroups))
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
@@ -422,6 +427,23 @@ struct ShelfGroup: Identifiable {
         return T("shelf.row.variant", names.prefix(2).joined(separator: ", "))
     }
 
+    /// Lauf 13 (Z1): Wie `ShelfInsights.recheckedLater`, für die fertigen Zeilen der Liste (ohne erneutes Gruppieren):
+    /// Datum der neuesten Prüfung gleicher Marke und gleichen Namens in einer anderen, neueren Zeile.
+    static func recheckedLater(_ group: ShelfGroup, among groups: [ShelfGroup]) -> Date? {
+        let check = group.latest
+        guard check.kind == .label, check.hasBrand, !Matching.key(check.productName).isEmpty else { return nil }
+        let dates: [Date] = groups.filter { other in
+            other.id != group.id && other.latest.kind == .label && other.latest.hasBrand
+                && other.latest.productKey == check.productKey && other.latest.date > check.date
+        }.map(\.latest.date)
+        return dates.max()
+    }
+
+    /// Lauf 13 (Z1): Unterzeile einer älteren Zeile: „Ältere Rezeptur – am … neu geprüft“.
+    static func olderRecipeNote(_ date: Date) -> String {
+        T("shelf.row.older", date.formatted(date: .abbreviated, time: .omitted))
+    }
+
     /// Zutaten einer Prüfung in Abgleich-Schreibung, ohne Prozentangaben.
     static func ingredientKeys(_ check: Check) -> Set<String> {
         guard let analysis = check.analysis else { return [] }
@@ -477,6 +499,13 @@ struct CheckDetailView: View {
                 let previous = ShelfInsights.previous(of: check, in: all)
                 VStack(alignment: .leading, spacing: 18) {
                     PersonPicker(people: people, activeID: $activeID)
+                    // Lauf 13 (Z1): dieselbe Ware wurde später mit anderen Zutaten geprüft: Hinweis vor dem Urteil.
+                    if let later = ShelfInsights.recheckedLater(check, in: all) {
+                        Label(CheckDetailView.olderRecipeText(later), systemImage: CheckRow.olderSymbol)
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .foregroundStyle(CheckRow.olderColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     CheckReport(
                         analysis: analysis, profile: person.profile,
                         productName: check.productName, brand: check.brand,
@@ -491,7 +520,7 @@ struct CheckDetailView: View {
                         others: people.filter { $0.id != person.id }.map { CrossCheck.make(person: $0, analysis: analysis, theme: theme) },
                         onSwitchPerson: { id in activeID = id },
                         // Lauf 12 (Y8): der Vermerk nennt die damals gewählte Person, nicht die jetzt gewählte.
-                        readFor: ReadFor.make(storedID: check.readForID, storedName: check.readForName,
+                        readFor: ReadFor.make(storedID: check.readForID ?? "", storedName: check.readForName ?? "",
                                               active: person, people: people)
                     )
                     if ShelfInsights.daysSince(check.date) >= ShelfInsights.recheckDays && check.kind == .label {
@@ -552,6 +581,11 @@ struct CheckDetailView: View {
     /// Weitere Prüfungen desselben Produkts und derselben Sorte (wie in der Produktliste gruppiert, Lauf 5, K6).
     private var olderChecks: [Check] {
         ShelfGroup.others(of: check, in: all)
+    }
+
+    /// Lauf 13 (Z1): Hinweis im Detail einer älteren Rezeptur.
+    static func olderRecipeText(_ date: Date) -> String {
+        T("detail.older", date.formatted(date: .abbreviated, time: .omitted))
     }
 
     /// Text der Rückfrage: sagt, ob ältere Prüfungen bleiben.

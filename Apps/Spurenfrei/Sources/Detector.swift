@@ -35,10 +35,17 @@ enum AllergenTable {
         /// Gilt trotz Ausnahme, innerhalb einer Zutat bis zum nächsten Komma oder zur nächsten Klammer: In
         /// "Kokosmilchschokolade" deckt die Ausnahme "Kokosmilch" die Milchschokolade nicht ab (Lauf 3, G2).
         var overrides: [String] = []
+        /// Lauf 13 (Z4): "möglich", obwohl eine Ausnahme das Wort sonst entfernt ("Buchweizennudeln" sind oft mit
+        /// Weizen gemischt). Gesucht wird ohne die Ausnahmen, die in einem dieser Wörter stecken ("buchweizen",
+        /// "buchweizennudel"); längere Ausnahmen wie "glutenfreie Buchweizennudeln" gelten weiter.
+        var unsureDespite: [String] = []
+        /// Lauf 13 (Z4): "möglich" nur als ganzes Wort ("Soba", nicht "sobald").
+        var unsureExact: [String] = []
 
         func adding(_ other: Entry) -> Entry {
             Entry(anywhere: anywhere + other.anywhere, wordStart: wordStart + other.wordStart, exact: exact + other.exact,
-                  unsure: unsure + other.unsure, excluded: excluded + other.excluded, overrides: overrides + other.overrides)
+                  unsure: unsure + other.unsure, excluded: excluded + other.excluded, overrides: overrides + other.overrides,
+                  unsureDespite: unsureDespite + other.unsureDespite, unsureExact: unsureExact + other.unsureExact)
         }
     }
 
@@ -93,6 +100,10 @@ enum AllergenTable {
             // Reihenfolge zählt: "glutenfreies Brot" muss vor "glutenfrei" entfernt werden, "Buchweizennudeln" vor "Buchweizen".
             excluded: ["rice noodle", "glass noodle", "cellophane noodle", "mung bean noodle", "bean noodle", "konjac noodle",
                        "shirataki noodle", "kelp noodle", "zucchini noodle", "vegetable noodle", "sweet potato noodle",
+                       // Lauf 13 (Z4): ausdrücklich glutenfreie Buchweizennudeln und Soba bleiben ohne Befund (vor
+                       // "glutenfrei"); sonst sind Buchweizennudeln und Soba "möglich" (`unsureDespite`, `unsure`).
+                       "glutenfreie buchweizennudel", "glutenfreien buchweizennudel", "gluten free buckwheat noodle",
+                       "glutenfreie soba", "glutenfreien soba", "gluten free soba",
                        "buckwheat noodle", "tofu noodle", "gluten free noodle",
                        // Lauf 12 (Randfall): Ramen aus Reis, Konjak oder ausdrücklich glutenfrei (vor "glutenfrei").
                        "rice ramen", "reis ramen", "reisramen", "konjac ramen", "konjak ramen", "shirataki ramen",
@@ -134,7 +145,12 @@ enum AllergenTable {
                        "quinoa pasta", "konjac pasta", "gluten free pasta", "gluten free cookie", "gluten free biscuit",
                        "gluten free cracker", "gluten free pastry", "gluten free dough", "rice cracker", "corn cracker",
                        // Lauf 9 (T8): Ginger Ale ist Limonade; polnisch "ale może", "ale nie" … heißt "aber".
-                       "ginger ale", "ale moze", "ale moga", "ale nie", "ale bez", "ale tez", "ale takze", "ale rowniez"]
+                       "ginger ale", "ale moze", "ale moga", "ale nie", "ale bez", "ale tez", "ale takze", "ale rowniez",
+                       // Lauf 13 (Z4): polnisch "sobą" ("mit sich") ist kein Soba.
+                       "ze soba", "przed soba", "miedzy soba", "za soba", "pod soba", "nad soba"],
+            unsureDespite: ["buchweizennudel", "buchweizen nudel", "buckwheat noodle"],
+            // Lauf 13 (Z4): Soba sind meist Buchweizen mit Weizenmehl; nur als ganzes Wort.
+            unsureExact: ["soba"]
         ),
         .crustaceans: Entry(
             anywhere: ["garnele", "krabbe", "krebs", "hummer", "languste", "scampi", "shrimp", "crevette", "flusskrebs", "krill",
@@ -333,7 +349,10 @@ enum AllergenTable {
             wordStart: ["celery", "celeriac"],
             // Lauf 12 (Randfall): Gemüsebrühe und Suppengrün enthalten meist Sellerie, ohne dass er dasteht: "möglich".
             unsure: ["gemüsebrüh", "gemüsefond", "gemüsebouillon", "suppengrün", "vegetable stock", "vegetable broth",
-                     "vegetable bouillon"]
+                     "vegetable bouillon",
+                     // Lauf 13 (Z5): Suppengemüse, Fleisch- und Hühnerbrühe, Mirepoix enthalten meist Sellerie.
+                     "suppengemüse", "hühnerbrüh", "fleischbrüh", "rinderbrüh", "mirepoix", "chicken stock",
+                     "chicken broth", "beef stock", "beef broth"]
         ),
         .mustard: Entry(
             anywhere: ["senf"],
@@ -739,6 +758,10 @@ enum Detector {
         let overrides: [Term]
         /// Ausnahmen in Abgleich-Schreibung.
         let excluded: [String]
+        /// Lauf 13 (Z4): "möglich" trotz Ausnahme, und die Ausnahmen, die dafür weiter gelten.
+        let unsureDespite: [Term]
+        let despiteExcluded: [String]
+        let unsureExact: [Term]
 
         init(_ entry: AllergenTable.Entry) {
             func terms(_ list: [String]) -> [Term] {
@@ -749,7 +772,12 @@ enum Detector {
             exact = terms(entry.exact)
             unsure = terms(entry.unsure)
             overrides = terms(entry.overrides)
-            excluded = Detector.keys(entry.excluded)
+            let excludedKeys: [String] = Detector.keys(entry.excluded)
+            excluded = excludedKeys
+            let despite: [Term] = terms(entry.unsureDespite)
+            unsureDespite = despite
+            despiteExcluded = excludedKeys.filter { ex in !despite.contains { $0.key.contains(ex) } }
+            unsureExact = terms(entry.unsureExact)
         }
     }
 
@@ -1161,6 +1189,13 @@ enum Detector {
         }
         for hay in hays {
             if let term = entry.unsure.first(where: { hay.contains($0.key) }) { return (term.shown, false) }
+            if let term = entry.unsureExact.first(where: { hay.contains(" " + $0.key + " ") }) { return (term.shown, false) }
+        }
+        // Lauf 13 (Z4): "Buchweizennudeln" fallen sonst unter die Ausnahme "Buchweizen".
+        if !entry.unsureDespite.isEmpty {
+            for hay in haystacks(text, excluded: entry.despiteExcluded) {
+                if let term = entry.unsureDespite.first(where: { hay.contains($0.key) }) { return (term.shown, false) }
+            }
         }
         return nil
     }
