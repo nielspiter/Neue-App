@@ -988,11 +988,10 @@ private actor SofortLeitung: TVLine {
 
 final class KopplungTests: XCTestCase {
     /// S2: Einmal Schweigen kann Aufwachen sein, erst das zweite Mal heißt „neu koppeln“.
+    /// Die Leitung ist nachgebaut und schweigt: Über eine echte zählte ein stockender Mac beim zweiten Mal als „nicht erreichbar“ (27.12.).
     func testSamsungSchweigtErstNurLangsam() async throws {
-        let tv = try FakeTV(.socket { _ in [] })
-        let port = try await tv.start()
-        defer { tv.stop() }
-        let c = SamsungClient(device: TVDevice(name: "t", brand: .samsung, host: "localhost"), base: "ws://localhost:\(port)", secret: { _ in "alt" })
+        let tv = SofortLeitung { _ in [] }
+        let c = SamsungClient(device: TVDevice(name: "t", brand: .samsung, host: "192.0.2.1"), secret: { _ in "alt" }, line: { _ in tv })
         var fehler: [TVError] = []
         for _ in 0..<2 { do { try await c.send(.ok) } catch { fehler.append(error as? TVError ?? .notReachable) } }
         XCTAssertEqual(fehler, [.timeout, .needsPairing])
