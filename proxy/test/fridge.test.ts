@@ -56,6 +56,27 @@ test("fridge: Grundvorrat und fällige Dinge werden genannt", () => {
   assert.match(text, /Use these first, they spoil soon: Spinat/);
 });
 
+// Prüfrunde 27.12., Lauf 9 (W4): Hafer zählt als Gluten (wie in der App), Hafermilch ist nicht harmlos für Gluten,
+// Garnelenpaste steckt in Thai-Currypaste.
+test("fridge: Lauf 9 – Hafer ist Gluten, Hafermilch nur für Laktose harmlos", () => {
+  const text = recipe.system("de");
+  assert.match(text, /"gluten" \([^)]*oats/);
+  assert.match(text, /oat milk is not "lactose" but it is "gluten"/);
+  assert.doesNotMatch(text, /Plant alternatives \(oat milk/);
+});
+
+test("fridge: Lauf 9 – Garnelenpaste und Thai-Currypaste zählen als Fisch, auch vegetarisch", () => {
+  const text = recipe.system("de");
+  assert.match(text, /"fish" \(fish and seafood, also fish sauce, shrimp paste/);
+  assert.match(text, /Thai curry paste \(red, green, yellow\)/);
+  assert.match(text, /Diet "vegetarian": [^\n]*shrimp paste/);
+  assert.match(recipe.userText({ diet: "vegetarian" }, "de"), /shrimp paste/);
+});
+
+test("fridge: Lauf 9 – Fertiggerichte mit Milch werden genannt", () => {
+  assert.match(recipe.system("de"), /"lactose" \([^)]*hollandaise, mashed potatoes/);
+});
+
 test("fridge: mehrere Fotos, jede Zutat nur einmal", () => {
   assert.match(recipe.system("de"), /one to three/);
   assert.match(recipe.system("de"), /list every ingredient only once/);
