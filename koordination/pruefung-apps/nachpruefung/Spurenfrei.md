@@ -105,3 +105,12 @@ D27 Produkte: ShelfView.swift:52 .inline → .large; Marke vor Unterzeile, wenn 
 D28 Profil/Karte: ProfileScreen.swift:33 person.fill für jede Person; Fußtexte profile.people.footer, reminder.footer, lookup.link.footer je ≤ 60 Zeichen, 8 Sprachen; AllergyCardView.swift:54 .padding(.bottom, 24→40). Kern: violetter Abo-Block, graues Formular.
 D29 Fragebogen-Stärke Hinweis auf eine Zeile kürzen (App-Text, falls von der App gesetzt). Kern: Farbe 3,8:1, Rand 24 vs 20 pt, Zustimmung (Kreise, zwei Kapseln).
 Weitere Beobachtung des Prüfers: Violett #5B2BB5 wirkt wie KI-Standardfarbton; SF Default-Schrift; ohne Anstreichungen kaum wiedererkennbar.
+
+# Spurenfrei Design-Nachprüfung Lauf 5 (frischer Prüfer, Bilder aus Stand 819c26997, neuer Entwurf „Beleg“)
+Noten vorher (Lauf 4): 8 · 7 · 7 · 7 · 7 → nachher: leicht/modern 7 · menschlich 7,5 · eigenständig 8 · Klarheit 7 · Handwerk 6,5.
+D30 Rangfolge Markierung (3-ergebnis-mia): Spur voll gelb (#F2B705, 1,82:1) lauter als „enthält“ (rosa 1,35:1). Parts.swift :271 .yellow ohne Fläche, :279 Unterstrich #B88400 2 pt gestrichelt, :296 dashed auch für .yellow, Schrift amberInk #805A00 semibold; .paleYellow (:272) gepunktet ohne Fläche; nur „enthält“ Fläche #FBD5D8 + durchgezogen #C4161C. Abnahme: hinter „Erdnüssen“ kein #F0B400, „Süßmolkenpulver“ einziges hinterlegtes Wort. (Zusätzlich: kein Leerraum vor Komma/Klammer hinter markiertem Wort – „Kiwi ,“.)
+D31 Prüfen: Sucher-Slot hell (Parts.swift:44 slot 0x1D242C → 0xE9EDF1, dunkel 0x2A3038), Eckwinkel Petrol #0E5A6E (ShieldView.swift:160); lineRow-Unterzeilen lineLimit(1) (:273ff); detail(severity:) (:211-217) Speisekarte/Gericht ohne Unterzeile; Notfall-Text „Rettungsdienst 112“. Abnahme: dunkle Fläche ≤ 4 %, Zeilen ≤ 4×56 pt.
+D32 Produkte: recheckTint (ShieldView.swift:266-270, :447) → Palette.secondaryInk #5E6370 mit arrow.triangle.2.circlepath 11 pt. Abnahme: rote Zeilen = Produkte mit Treffer.
+D33 Ränder: ShelfView.swift:50 eigener Titel (largeTitle bold, padding AppLayout.edge) wie AllergyCardView.swift:29. Abnahme: Titelkante gleich ±1 px.
+D34 Karte: card.custom.hint (AllergyCardView.swift:47-50) nur bei unübersetzten eigenen Einträgen, eine Zeile; MedicalDisclaimer (:53) in die Vollbild-Karte; unten 24 pt über der Leiste. Abnahme: höchstens eine graue Zeile, nichts unter der Leiste.
+Kern (D35): gesperrter Weiter-Knopf 2,18:1; Zustimmung Kästchen/Kreise; CoreSettingsView sparkles, Textkante, Reihenfolge; Paywall größte Schrift; Rand 24/16/20.
