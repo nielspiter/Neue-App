@@ -37,7 +37,7 @@ private final class Geraet: TVClient, @unchecked Sendable {
     var keys: [TVKey] = []
     /// Was er auf die Frage nach dem Sender nacheinander sagt; der letzte Eintrag gilt weiter.
     var sender: [String?] = []
-    /// Nennt nach jedem „Sender vor“ sofort den nächsten aus dieser Liste; leer: es gilt `sender`.
+    /// Nennt nach jedem Umschalten sofort den nächsten aus dieser Liste; leer: es gilt `sender`.
     var programm: [String] = []
     /// So lange braucht er für die Antwort auf die Frage nach dem Sender.
     var bedenkzeit: Double = 0
@@ -46,7 +46,7 @@ private final class Geraet: TVClient, @unchecked Sendable {
     func send(_ key: TVKey) async throws {
         if !erreichbar { throw TVError.notReachable }
         keys.append(key)
-        if key == .channelUp && programm.count > 1 { programm.removeFirst() }
+        if [.channelUp, .channelDown].contains(key) && programm.count > 1 { programm.removeFirst() }
     }
     func type(_ text: String) async throws {}
     func launch(_ id: String) async throws { if !erreichbar { throw TVError.notReachable } }
@@ -517,8 +517,10 @@ final class SenderwechselTests: XCTestCase {
     }
 
     func testZeigtGemeldeteSender() async throws {
-        // Beim Öffnen und unmittelbar vor dem Umschalten nennt er den alten, danach den neuen.
-        let (s, g) = await pult(.philips, ["ARD", "ARD", "ZDF"])
+        // Er nennt immer den, der läuft, egal wie oft gefragt wird. Eine Liste einzelner Antworten verschöbe sich um eine, wenn beim zweiten
+        // Druck noch eine Nachfrage vom ersten unterwegs ist.
+        let (s, g) = await pult(.philips, ["ARD"])
+        g.programm = ["ARD", "ZDF", "ARD"]
         XCTAssertEqual(s.station, "ARD")
         s.press(.channelUp)
         try await warte { await s.echo == .station(from: "ARD", to: "ZDF", up: true) }
@@ -526,7 +528,6 @@ final class SenderwechselTests: XCTestCase {
         XCTAssertEqual(s.shown, "ZDF")
         XCTAssertEqual(s.said, "ZDF", "VoiceOver nennt den Sender")
         XCTAssertEqual(s.station, "ZDF")
-        g.sender = ["ZDF", "ARD"]
         s.press(.channelDown)
         try await warte { await s.echo == .station(from: "ZDF", to: "ARD", up: false) }
         XCTAssertEqual(g.keys, [.channelUp, .channelDown], "gefragt, nichts zusätzlich gesendet")
@@ -625,7 +626,7 @@ final class SenderwechselTests: XCTestCase {
         XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)), "„ARD → ZDF“ wäre falsch, es läuft 3sat")
         XCTAssertNotEqual(s.said, "ZDF")
         // Danach in Ruhe: wieder mit beiden Namen.
-        g.sender = ["3sat", "KiKA"]
+        g.programm = ["3sat", "KiKA"]
         s.press(.channelUp, now: start.addingTimeInterval(9))
         try await warte { await s.echo == .station(from: "3sat", to: "KiKA", up: true) }
     }
