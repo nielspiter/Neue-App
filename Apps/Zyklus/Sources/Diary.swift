@@ -406,17 +406,39 @@ enum DemoData {
         case late
         /// Kinderwunsch, zwei Tage vor den fruchtbaren Tagen.
         case conceive
+        /// Vor drei Tagen begonnen, seit zwei Tagen nichts eingetragen: Die App fragt.
+        case open
+        /// Kinderwunsch mit stark schwankenden Zyklen: breite fruchtbare Tage.
+        case wide
+        /// Ein Abstand von 57 Tagen, in dem vermutlich eine Periode fehlt.
+        case gap
+        /// Positiver Test vor langer Zeit, seither keine Periode.
+        case pregnancy
 
         /// So viele Tage ist der Beginn der letzten Periode her.
         var daysAgo: Int {
             switch self {
-            case .usual, .empty: return 23
+            case .usual, .empty, .gap: return 23
             case .start: return 0
             case .period: return 2
             case .late: return 33
-            case .conceive: return 8
+            case .conceive, .wide: return 8
+            case .open: return 3
+            case .pregnancy: return 310
             }
         }
+
+        /// Längen der abgeschlossenen Zyklen, neueste zuerst.
+        var lengths: [Int] {
+            switch self {
+            case .wide: return [31, 26, 40, 28, 35, 24]
+            case .gap: return [57, 29, 28, 30, 29]
+            default: return [29, 29, 28, 30, 29]
+            }
+        }
+
+        /// So viele Tage der letzten Periode sind eingetragen.
+        var loggedDays: Int { self == .open ? 2 : daysAgo + 1 }
     }
 
     static var isRequested: Bool {
@@ -435,7 +457,7 @@ enum DemoData {
     static func seed(_ example: Case, context: ModelContext, store: CycleStore) {
         Diary.deleteAll(in: context)
         var settings = CycleSettings()
-        settings.goal = example == .conceive ? .conceive : .track
+        settings.goal = example == .conceive || example == .wide ? .conceive : .track
         store.settings = settings
         store.plan = ReminderPlan(periodSoon: example != .empty)
         guard example != .empty else { return }
@@ -447,8 +469,6 @@ enum DemoData {
         if example == .start { Diary.remember(Diary.startPeriod(on: .now, in: context)) }
     }
 
-    /// Längen der abgeschlossenen Zyklen, neueste zuerst.
-    static let lengths = [29, 29, 28, 30, 29]
     private static let flows: [Flow] = [.medium, .heavy, .heavy, .light, .light]
     /// Beschwerden vor der Periode, je Zyklus (neueste zuerst): Tage vorher.
     private static let before: [[Int: Set<Symptom>]] = [
@@ -459,10 +479,10 @@ enum DemoData {
     static func samples(_ example: Case = .usual, today: Date = .now) -> [DayLog] {
         var start = CycleMath.add(-example.daysAgo, to: today)
         var starts = [start]
-        for l in lengths { start = CycleMath.add(-l, to: start); starts.append(start) }
+        for l in example.lengths { start = CycleMath.add(-l, to: start); starts.append(start) }
         var result: [DayLog] = []
         for (i, s) in starts.enumerated() {
-            for (k, flow) in flows.enumerated() where i > 0 || k <= example.daysAgo {
+            for (k, flow) in flows.enumerated() where i > 0 || k < example.loggedDays {
                 let symptoms: Set<Symptom> = k == 0 ? [.cramps, .tired] : k == 1 ? [.cramps] : []
                 result.append(DayLog(day: CycleMath.add(k, to: s), isPeriod: true, flow: flow, symptoms: symptoms))
             }
@@ -471,7 +491,9 @@ enum DemoData {
                 result.append(DayLog(day: CycleMath.add(-days, to: s), symptoms: symptoms))
             }
         }
-        if example.daysAgo >= 23 {
+        if example == .pregnancy {
+            result.append(DayLog(day: CycleMath.add(34 - example.daysAgo, to: today), symptoms: [.testPositive]))
+        } else if example.daysAgo >= 23 {
             result.append(DayLog(day: CycleMath.add(-9, to: today), symptoms: [.eggWhite, .libidoHigh]))
             result.append(DayLog(day: CycleMath.add(-1, to: today), symptoms: [.irritable, .cravings, .tired]))
         }

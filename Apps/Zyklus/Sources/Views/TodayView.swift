@@ -51,6 +51,12 @@ struct TodayView: View {
             chosenDay = nil
             ended = nil
         }
+        .onAppear {
+            #if DEBUG
+            // Bildschirmfotos: die Erklärung hinter dem Info-Zeichen.
+            if DemoData.isRequested, UserDefaults.standard.string(forKey: "shotOpen") == "reason" { showReason = true }
+            #endif
+        }
         .sheet(isPresented: $pickFirst) { FirstPeriodPicker() }
         .sheet(isPresented: $showReason) {
             ReasonSheet(lines: reasonLines(forecast), missing: forecast.missing)

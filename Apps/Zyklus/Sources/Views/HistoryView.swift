@@ -71,6 +71,12 @@ struct HistoryView: View {
             .sheet(isPresented: $pickFirst) { FirstPeriodPicker() }
         }
         .tint(Palette.ink)
+        .onAppear {
+            #if DEBUG
+            // Bildschirmfotos: der Bericht mit seiner Vorschau.
+            if DemoData.isRequested, UserDefaults.standard.string(forKey: "shotOpen") == "report" { showReport = true }
+            #endif
+        }
         .onChange(of: path, initial: true) { _, path in
             if path.isEmpty { store.deepTabs.remove("history") } else { store.deepTabs.insert("history") }
         }

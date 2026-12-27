@@ -43,3 +43,19 @@ dark
 D-eintragen -shotStage 2 -seedDemo YES -shotOpen entry -shotDraft YES
 D-kalender -shotStage 2 -seedDemo YES -startTab calendar
 D-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# Neue Ansichten seit der Nachprüfung (28.12.)
+light
+30-offene-tage -shotStage 2 -seedDemo YES -seedCase open
+31-fruchtbar-breit -shotStage 2 -seedDemo YES -seedCase wide
+32-fruchtbar-breit-kalender -shotStage 2 -seedDemo YES -seedCase wide -startTab calendar
+33-fruchtbar-breit-erklaerung -shotStage 2 -seedDemo YES -seedCase wide -shotOpen reason
+34-verlauf-luecke -shotStage 2 -seedDemo YES -seedCase gap -startTab history
+35-verlauf-luecke-unten -shotStage 2 -seedDemo YES -seedCase gap -startTab history -shotScroll end
+36-luecke-erklaerung -shotStage 2 -seedDemo YES -seedCase gap -shotOpen reason
+37-nach-schwangerschaft -shotStage 2 -seedDemo YES -seedCase pregnancy
+38-berichtsvorschau -shotStage 2 -seedDemo YES -seedCase gap -startTab history -shotOpen report
+39-berichtsvorschau-unten -shotStage 2 -seedDemo YES -seedCase gap -startTab history -shotOpen report -shotScroll end
+G-offene-tage -shotStage 2 -seedDemo YES -seedCase open -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-verlauf-luecke-unten -shotStage 2 -seedDemo YES -seedCase gap -startTab history -shotScroll end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-nach-schwangerschaft -shotStage 2 -seedDemo YES -seedCase pregnancy -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-berichtsvorschau -shotStage 2 -seedDemo YES -seedCase gap -startTab history -shotOpen report -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

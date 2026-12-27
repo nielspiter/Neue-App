@@ -139,6 +139,20 @@ final class NachpruefungTagebuchTests: XCTestCase {
         XCTAssertFalse(Diary.endedFlag(d(12, 1)))
     }
 
+    /// Beispieldaten der Bildschirmfotos: Jeder neue Fall zeigt den Stand, für den er da ist.
+    func testDemoCasesOfTheNewPages() {
+        let today = d(12, 25)
+        func forecast(_ example: DemoData.Case) -> Forecast {
+            CycleMath.forecast(periods: Diary.periodSpans(DemoData.samples(example, today: today)), today: today)
+        }
+        XCTAssertEqual(Diary.suggestedDays(DemoData.samples(.open, today: today), today: today, usualPeriod: 5), [d(12, 24), d(12, 25)])
+        XCTAssertEqual(forecast(.wide).fertile.map(CycleMath.isWide), true)
+        XCTAssertEqual(forecast(.wide).fertile?.contains(today), true)
+        XCTAssertEqual(forecast(.gap).missing?.length, 57)
+        XCTAssertTrue(forecast(.pregnancy).awaitsPeriod)
+        for example in [DemoData.Case.usual, .conceive, .late] { XCTAssertNil(forecast(example).missing) }
+    }
+
     // MARK: K3
 
     /// Wird der auslösende Test gelöscht, endet die Pause.
