@@ -21,9 +21,9 @@ enum Guide {
             Bundle.main.url(forResource: "DemoLabel", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
                 .flatMap { try? JSONDecoder().decode(LabelResult.self, from: $0) }
         }
-        /// Nichts zu lesen (Bildschirmfoto und Tests).
+        /// Nichts zu lesen, aber mit einem Grund, wie ihn der Dienst liefert (Bildschirmfoto und Tests).
         static let blank = LabelResult(found: "tv_label", brand: "unknown", model: "", year: 0, year_basis: "unknown", platform: "unknown",
-                                       wifi_control: "unknown", confidence: 0.1, reasons: [], retake: "closer")
+                                       wifi_control: "unknown", confidence: 0.2, reasons: ["Die Schrift auf dem Schild ist unscharf."], retake: "closer")
         static let exampleReasons = ["label.ex.1", "label.ex.2", "label.ex.3"]
 
         /// Marke, die Schaltpult steuern kann (nil = nicht unterstützt).
@@ -48,18 +48,43 @@ enum Guide {
             found != "other" && confidence >= 0.35 && !(brandName + model).trimmingCharacters(in: .whitespaces).isEmpty
         }
 
-        /// Ehrliche Aussage: geht / geht vielleicht / geht nicht / nicht erkannt.
+        /// Systeme, die Zapuno steuert.
+        private static let fitting = ["tizen", "webos", "roku_os", "google_tv", "android_tv"]
+        /// Systeme, die es sicher nicht steuert. Philips mit Saphi verlangt eine Kopplung, die Zapuno noch nicht kann.
+        private static let foreign = ["netcast", "saphi", "vidaa", "fire_tv", "none"]
+
+        /// Passt er zu Zapuno? Beides wird nur gesagt, wenn System und Steuerung im WLAN feststehen; sonst heißt es „Noch nicht sicher“.
         var verdict: Verdict {
             guard isRead else { return .unread }
-            guard let b = tvBrand, b.supported else { return wifi_control == "unlikely" ? .no : .notYet }
-            // Philips mit Saphi verlangt eine Kopplung, die Zapuno noch nicht kann.
-            if platform == "saphi" { return .notYet }
-            if wifi_control == "unlikely" || platform == "netcast" { return .no }
-            return confidence >= 0.6 ? .yes : .unsure
+            guard confidence >= 0.6 else { return .unsure }
+            if Self.foreign.contains(platform) || wifi_control == "unlikely" { return .no }
+            let isProven = Self.fitting.contains(platform) && wifi_control == "likely" && tvBrand?.supported == true
+            return isProven ? .yes : .unsure
+        }
+
+        /// Marke, nach der zu suchen sich lohnt.
+        var searchBrand: TVBrand? {
+            guard verdict == .yes || verdict == .unsure, !Self.foreign.contains(platform), let b = tvBrand, b.supported else { return nil }
+            return b
+        }
+
+        /// „Nicht erkannt“: warum, und was beim nächsten Foto hilft.
+        var unreadKey: String {
+            if found == "other" { return "label.unread.other" }
+            return switch retake {
+            case "less_glare": "label.unread.less_glare"
+            case "whole_label": "label.unread.whole_label"
+            case "other_side": "label.unread.other_side"
+            default: "label.unread.closer"
+            }
         }
     }
 
-    enum Verdict: String { case yes, unsure, notYet, no, unread }
+    enum Verdict: String, CaseIterable {
+        case yes, unsure, no, unread
+        /// Die erste Zeile des Ergebnisses.
+        var titleKey: String { self == .unread ? "label.verdict.unread" : "label.fit.\(rawValue)" }
+    }
 
     /// Schritt-Schlüssel je Marke, bei der am Fernseher erst etwas eingestellt werden muss (≤ 4).
     static func steps(for brand: TVBrand) -> [String] {

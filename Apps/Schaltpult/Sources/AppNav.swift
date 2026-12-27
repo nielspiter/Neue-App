@@ -53,6 +53,15 @@ final class AppNav {
     /// Eben zum ersten Mal verbundener Fernseher: Sein Zeichen wird einmal zum Pult (`Arrival`).
     var arrival: UUID?
 
+    /// Auf dem Pult stehen die Ziffern statt des Rings.
+    var showsDigits = ShotArgs.has("digits")
+
+    /// Solange eine App läuft, liegt an der Stelle der Ziffern „Pause“: Die Tastatur-Seite führt dann hierher.
+    func openDigits() {
+        showsDigits = true
+        home()
+    }
+
     /// Marke aus Begrüßung oder Typenschild-Foto: Die Suche prüft sie zuerst.
     var expectedBrand: TVBrand?
 }

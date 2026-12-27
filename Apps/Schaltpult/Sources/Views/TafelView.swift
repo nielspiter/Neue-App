@@ -72,7 +72,7 @@ struct TafelView: View {
     }
 }
 
-/// Titel, „Sender ändern“, Fernseher und daneben (kleines iPhone: darunter) der Gerätename bzw. der nächste Schritt.
+/// Titel, „Sender ändern“, Fernseher und daneben (kleines iPhone: darunter) „Stumm“ bzw. der nächste Schritt.
 private struct TafelHead: View {
     @Environment(TVStore.self) private var store
     let layout: TafelLayout
@@ -85,13 +85,20 @@ private struct TafelHead: View {
     private var lockWidth: CGFloat { TafelEdit.room(layout) }
     private var askedHow: Bool { howTo.isShown }
     private var hasLock: Bool { !layout.circles.isEmpty && !isEmpty }
-    private var offersSound: Bool { store.offersUnmute && !askedHow }
 
     private var hint: String? {
         if isEmpty { return T("tafel.emptyHint") }
         guard hasLock else { return nil }
         if unlocked { return T("tafel.unlocked") }
-        return askedHow ? T("tafel.lock.why") : nil
+        // Derselbe Name, der auf der Taste steht.
+        return askedHow ? T("tafel.lock.why", TafelEdit.word(size: lockSize, width: lockWidth)) : nil
+    }
+
+    /// Kleines iPhone: Der Hinweis steht nur beim Ändern der Sender an der Stelle von „Stumm“, und nie statt „Ton einschalten“, außer
+    /// jemand hat eben danach gefragt. Die leeren Kreise sagen selbst, was ein Tipp tut.
+    private var hintInstead: String? {
+        guard layout.hint == nil, !isEmpty, askedHow || !store.offersUnmute else { return nil }
+        return hint
     }
 
     var body: some View {
@@ -102,12 +109,36 @@ private struct TafelHead: View {
         }
         TVFace(size: layout.tv.size, echo: layout.small ? 24 : 30, mark: layout.small ? 22 : 28, showsNote: layout.small)
             .position(x: layout.tv.midX, y: layout.tv.midY)
-        if let band = layout.band {
-            under.frame(width: band.width, height: band.height).position(x: band.midX, y: band.midY)
+        if let box = layout.caption {
+            caption.frame(width: box.width, height: box.height, alignment: .bottomLeading).position(x: box.midX, y: box.midY)
+        }
+        // Immer derselbe Platz: Beim Umschalten verschiebt sich nichts.
+        Group {
+            if store.link != .ready { StageSide(centered: true) } else if let hintInstead {
+                Text(hintInstead).font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+            } else { TafelMute(size: layout.mute.size, large: layout.large) }
+        }
+        .frame(width: layout.mute.width, height: layout.mute.height)
+        .position(x: layout.mute.midX, y: layout.mute.midY)
+        if let box = layout.hint, let hint {
+            Text(hint).font(.system(size: Self.hintSize(hint, layout), weight: .medium)).foregroundStyle(Palette.ink).lineLimit(1)
+                .frame(width: box.width, height: box.height).position(x: box.midX, y: box.midY)
+        }
+    }
+
+    static func hintSize(_ text: String, _ layout: TafelLayout) -> CGFloat {
+        Fit.size([text], in: layout.width - 32, layout.large ? 20 : 17, least: 0.5, weight: .medium)
+    }
+
+    /// Klein, welcher Fernseher es ist; ein kurzer Fehler geht vor.
+    @ViewBuilder private var caption: some View {
+        let base: CGFloat = layout.large ? 20 : 15
+        if let note = store.note {
+            Text(T(note.messageKey)).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.leading).lineLimit(2).minimumScaleFactor(0.7)
         } else {
-            let x = layout.tv.maxX + 20, w = layout.width - 24 - x
-            StageSide(hint: hint, offersSound: offersSound, saysTurnOn: false).frame(width: w, height: layout.tv.height, alignment: .leading)
-                .position(x: x + w / 2, y: layout.tv.midY)
+            Text(store.current?.name ?? "").font(.system(size: base, weight: .medium)).foregroundStyle(Palette.sub).lineLimit(1).minimumScaleFactor(0.7)
         }
     }
 
@@ -123,16 +154,36 @@ private struct TafelHead: View {
             .position(x: 24 + width / 2, y: layout.headY)
     }
 
-    @ViewBuilder private var under: some View {
-        if store.link != .ready || offersSound { StageSide(offersSound: offersSound, centered: true) } else if let hint {
-            Text(hint).font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
-        // Sonst der Name wie auf großen iPhones, damit unter dem Kopf kein Loch bleibt. Ein Fehler steht schon im Fernseher.
-        } else if store.note == nil { StageSide(centered: true, saysTurnOn: false) }
+}
+
+/// „Stumm“ auf der Tafel. „Ton einschalten“ steht an derselben Stelle, genauso groß.
+struct TafelMute: View {
+    @Environment(TVStore.self) private var store
+    let size: CGSize
+    let large: Bool
+
+    /// Rand 12 je Seite, Zeichen 26, Abstand 8.
+    static func points(_ word: String, in width: CGFloat, large: Bool) -> CGFloat { Fit.size([word], in: width - 58, large ? 24 : 18, least: 0.6) }
+
+    var body: some View {
+        let muted = store.offersUnmute
+        let word = T(muted ? store.unmuteKey : "key.mute"), symbol = muted ? "speaker.wave.2" : "speaker.slash"
+        Button { store.press(.mute) } label: {
+            HStack(spacing: 8) {
+                Image(systemName: symbol).font(.system(size: 20, weight: .medium)).frame(width: 26)
+                Text(word).font(.system(size: Self.points(word, in: size.width, large: large), weight: .semibold)).lineLimit(1)
+            }
+            .foregroundStyle(muted ? Palette.onSound : (store.isLit ? Palette.ink : Palette.sub))
+            .frame(width: size.width, height: size.height)
+            .background { if muted { Capsule().fill(Palette.sound) } else { Capsule().strokeBorder(Palette.rim, lineWidth: 1) } }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressShrink())
+        .modifier(MuteWords(word: word, symbol: symbol))
     }
 }
 
-/// „Schloss 2 Sekunden halten …“: steht nach dem letzten Antippen volle 4 s da, auch wenn jemand mehrmals tippt.
+/// Wie es geht: steht nach dem letzten Antippen volle 4 s da, auch wenn jemand mehrmals tippt.
 @MainActor
 @Observable
 final class LockHint {
@@ -156,20 +207,29 @@ struct TafelEdit: View {
     @Binding var unlocked: Bool
     let howTo: LockHint
     @State private var holding = false
+    static let seconds = 2.0
 
     static func room(_ layout: TafelLayout) -> CGFloat { layout.small ? layout.width - layout.tv.maxX - 24 - 12 : (layout.large ? 110 : 140) }
 
     /// „Sender ändern“, wo es ganz passt; sonst nur „Ändern“.
     static func title(_ full: String, short: String, size: CGFloat, width: CGFloat) -> String { Fit.width(full, size) <= width ? full : short }
 
+    /// Was gerade auf der Taste steht. Der Hinweis nennt denselben Namen.
+    static func word(size: CGFloat, width: CGFloat) -> String { title(T("tafel.edit"), short: T("tafel.edit.short"), size: size, width: width) }
+
     var body: some View {
-        let edit = Self.title(T("tafel.edit"), short: T("tafel.edit.short"), size: size, width: width)
-        let word = unlocked ? T("common.done") : (holding || howTo.isShown ? T("tafel.lock.how") : edit)
+        let word = unlocked ? T("common.done") : Self.word(size: size, width: width)
         Text(word).font(.system(size: Fit.size([word], in: width, size, least: 0.65), weight: .semibold)).lineLimit(1)
             .foregroundStyle(Palette.blue)
+            // Beim Halten läuft eine Linie unter dem Wort von links nach rechts: Ist sie da, ist es offen.
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(Palette.blue).frame(height: 2).scaleEffect(x: holding && !unlocked ? 1 : 0, anchor: .leading)
+                    .animation(holding ? .linear(duration: Self.seconds) : .easeOut(duration: 0.15), value: holding)
+                    .offset(y: 4)
+            }
             .frame(width: width, height: 44, alignment: .trailing)
             .contentShape(Rectangle())
-            .onLongPressGesture(minimumDuration: 2, pressing: { holding = $0 }) {
+            .onLongPressGesture(minimumDuration: Self.seconds, pressing: { holding = $0 }) {
                 guard !unlocked else { return }
                 unlocked = true
                 UINotificationFeedbackGenerator().notificationOccurred(.success)

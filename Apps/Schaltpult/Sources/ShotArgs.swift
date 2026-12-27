@@ -4,7 +4,7 @@ import Foundation
 /// Nur für automatische Bildschirmfotos in der CI (Apps/Schaltpult/screenshots.txt):
 /// `-seedDemo YES` legt Beispiel-Fernseher an, `-startPage devices,me` öffnet Seiten der Reihe nach,
 /// `-shotState digits|off|pair|muted|two|long|ard|arrow|unlocked|empty|found|none|foundlist|roku|noprice|allow|code|fail|psk|address|ask|bad|open`
-/// zeigt Zustände, die sonst einen echten Fernseher brauchen (auch `louder`, `half`, `full` (Lautstärke 18, 50, 100), `noallow`, `nokey`, `notv`, `typed`, `more`; ausgeschaltet: `line`, `dot`, `dark`; `asked`: Schloss angetippt; `unsaid`: verrät die Lautstärke nicht, „Stumm“ gesendet; Kamera: `far`, `sent` die Blätter, `reading`, `weak`, `offline`, `unread` die Seiten danach, `loading` ein Bild aus der Mediathek lädt; `stopped`: Suche abgebrochen; `flow` der echte Ablauf mit dem Beispielfoto; `arrive30`, `arrive70`: das Zeichen wird zum Pult; `zap`: mitten im Umschalten von ARD zu ZDF; `noaccess`, `maybeaccess`: iOS verbietet das lokale Netzwerk, sicher oder vermutlich; `noproof`: nichts gefunden, und die Erlaubnis ist nicht bewiesen; `demo`: der Beispiel-Fernseher; `launched`: eben eine App geöffnet). Mehrere mit Komma.
+/// zeigt Zustände, die sonst einen echten Fernseher brauchen (auch `louder`, `half`, `full` (Lautstärke 18, 50, 100), `noallow`, `nokey`, `notv`, `typed`, `more`; ausgeschaltet: `line`, `dot`, `dark`; `asked`: Schloss angetippt; `unsaid`: verrät die Lautstärke nicht, „Stumm“ gesendet; Kamera: `far`, `sent` die Blätter, `reading`, `weak`, `offline`, `unread`, `fits`, `unsure`, `nofit` die Seiten danach, `pick` die Wahl der Marke, `loading` ein Bild aus der Mediathek lädt; `stopped`: Suche abgebrochen; `flow` der echte Ablauf mit dem Beispielfoto; `arrive30`, `arrive70`: das Zeichen wird zum Pult; `zap`: mitten im Umschalten von ARD zu ZDF; `noaccess`, `maybeaccess`: iOS verbietet das lokale Netzwerk, sicher oder vermutlich; `noproof`: nichts gefunden, und die Erlaubnis ist nicht bewiesen; `demo`: der Beispiel-Fernseher; `launched`: eben eine App geöffnet; `long`: „ARD Mediathek“ läuft; `app`, `paused`: eine App läuft oder steht). Mehrere mit Komma.
 /// `-shotSmall YES` zeigt die Maße des kleinen iPhones, `-shotFrame 320x568` jede andere Größe. Es wird nie etwas gesucht oder gesendet.
 enum ShotArgs {
     #if DEBUG
@@ -47,7 +47,7 @@ enum ShotArgs {
     static func client(for d: TVDevice) -> TVClient { isActive ? DemoClient(device: d, muted: has("muted"), tells: !has("unsaid"), level: level) : TVClients.make(for: d) }
 
     /// Seiten nach dem Foto vom Typenschild.
-    static var labelPage: String? { ["reading", "weak", "offline", "unread"].first { has($0) } }
+    static var labelPage: String? { ["reading", "weak", "offline", "unread", "fits", "unsure", "nofit"].first { has($0) } }
 
     static var link: (Bool?, Bool) { (!has("off"), has("pair")) }
 
@@ -86,6 +86,8 @@ enum ShotArgs {
         if has("ard") { store.show(.text("ARD"), .channel) }
         if has("zap") { store.show(.station(from: "ARD", to: "ZDF", up: true), .channel) }
         if has("long") { store.show(.text("ARD Mediathek"), .steer) }
+        if has("long") || has("launched") || has("app") { store.shotApp(.playing) }
+        if has("paused") { store.shotApp(.paused) }
         if has("arrow") { store.show(.arrow(.left), .steer) }
         if has("louder") || has("half") || has("full") { store.show(.volume(TVVolume(level: level, max: 100)), .tone) }
         if has("launched") { store.show(.text("Netflix"), .steer) }

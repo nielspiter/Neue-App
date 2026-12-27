@@ -89,10 +89,6 @@
 "label.step2" = "Modell und Jahr bestimmen";
 "label.step3" = "Steuerung im WLAN prüfen";
 "label.title" = "Typenschild in den Rahmen";
-"label.verdict.no" = "Geht nicht";
-"label.verdict.notYet" = "Noch nicht";
-"label.verdict.unsure" = "Wahrscheinlich";
-"label.verdict.yes" = "Geht";
 "label.why" = "Woran erkannt";
 "paywall.b.devices" = "Fernseher";
 "paywall.b.label" = "Typenschild-Prüfungen";
@@ -191,7 +187,6 @@
 "tv.allow" = "Zulassen";
 "tv.accept" = "Akzeptieren";
 "devices.repair" = "Neu koppeln";
-"tafel.lock.how" = "2 s halten";
 "pult.volume.short" = "Ton";
 "pult.channel" = "Sender";
 "pult.digits" = "Ziffern";
@@ -263,7 +258,6 @@
 "a11y.pending" = "Noch nicht geprüft";
 "key.powerOn" = "Ein";
 "tafel.title" = "Große Tasten";
-"key.power.short" = "Ein / Aus";
 "check.try" = "„Start“ testen";
 "check.allow.try" = "Noch nicht geprüft. „Start“ testen: Dann öffnet der Fernseher seine Startseite.";
 "devices.manual.example" = "z. B. %@";
@@ -274,11 +268,10 @@
 "q.brand.google" = "z. B. viele Geräte von TCL und Xiaomi";
 "tafel.turnOn" = "Bitte am Fernseher einschalten";
 "tafel.emptyHint" = "Kreis antippen und Sender eintragen";
-"tafel.lock.why" = "„Ändern“ 2 Sekunden gedrückt halten";
+"tafel.lock.why" = "„%@“ 2 Sekunden gedrückt halten";
 "label.tip" = "Das Schild ist hinten am Fernseher; kommen Sie nicht dran, fotografieren Sie die alte Fernbedienung.";
 "search.title" = "Fernseher wird gesucht";
 "search.sub" = "Bitte schalten Sie ihn ein.";
-"kb.title" = "Tippen und Wischen";
 "key.sound" = "Ton ein / aus";
 "check.unsure" = "Die Verbindung steht. Ob der Fernseher an ist, verrät er nicht.";
 "cam.far" = "Schild nicht erreichbar?";
@@ -321,3 +314,17 @@
 "plus.buy.year.price" = "Für %@ pro Jahr";
 "label.verdict.unread" = "Nicht erkannt";
 "label.year" = "Baujahr %@";
+"tv.turnOn.short" = "Am Fernseher einschalten";
+"label.fit.yes" = "Passt zu Zapuno";
+"label.fit.no" = "Passt nicht zu Zapuno";
+"label.fit.unsure" = "Noch nicht sicher";
+"label.fit.no.sub" = "Diesen Fernseher kann Zapuno nicht über das WLAN steuern.";
+"label.fit.unsure.sub" = "Ob er passt, zeigt die Suche. Fernseher einschalten, dann suchen.";
+"label.fit.unsure.pick" = "Die Marke ist nicht sicher zu lesen.";
+"label.pickBrand" = "Marke selbst wählen";
+"label.seen" = "Was zu sehen war";
+"label.unread.closer" = "Die Schrift ist nicht zu lesen. Gehen Sie näher heran.";
+"label.unread.less_glare" = "Das Schild spiegelt. Halten Sie das iPhone etwas schräg.";
+"label.unread.whole_label" = "Das Schild ist nicht ganz im Bild. Fotografieren Sie es ganz.";
+"label.unread.other_side" = "Auf dieser Seite fehlen die Angaben. Fotografieren Sie die andere.";
+"label.unread.other" = "Auf dem Foto ist kein Typenschild zu erkennen. Es ist hinten am Fernseher.";

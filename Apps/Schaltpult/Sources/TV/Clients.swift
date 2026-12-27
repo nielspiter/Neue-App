@@ -544,6 +544,8 @@ final class LGClient: TVClient {
 
     private func ready() async throws -> any TVLine {
         if let s = socket, await s.alive() { return s }
+        // Inzwischen abgebrochen: nicht noch eine Leitung aufbauen, auf die niemand mehr wartet.
+        if Task.isCancelled { throw TVError.timeout }
         try await connect()
         guard let s = socket else { throw TVError.notReachable }
         return s

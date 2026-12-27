@@ -69,12 +69,12 @@ struct TVFace: View {
         }
     }
 
-    private var leave: AnyTransition { still ? .identity : .asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.3))) }
+    private var leave: AnyTransition { still ? .identity : .asymmetric(insertion: .identity, removal: .soft(.easeOut(duration: 0.3))) }
 
     /// Beim Umschalten steht der Schirm schon in seiner Farbe: Nur die Namen bewegen sich.
     private func arrive(_ e: TVStore.Echo) -> AnyTransition {
         if case .station = e, !still { return .identity }
-        return .asymmetric(insertion: .opacity.animation(.easeOut(duration: still ? 0.2 : 0.15)), removal: .identity)
+        return .asymmetric(insertion: .soft(.easeOut(duration: still ? 0.2 : 0.15)), removal: .identity)
     }
 
     private var words: String {
@@ -107,7 +107,7 @@ struct TVFace: View {
         } else if restsMuted {
             Image(systemName: "speaker.slash").font(.system(size: echo, weight: .semibold)).foregroundStyle(Palette.onMute)
         } else {
-            RestMark(height: mark).transition(.opacity.animation(.easeIn(duration: 0.3)))
+            RestMark(height: mark).transition(.soft(.easeIn(duration: 0.3)))
         }
     }
 

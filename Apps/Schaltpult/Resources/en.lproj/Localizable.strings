@@ -89,10 +89,6 @@
 "label.step2" = "Finding model and year";
 "label.step3" = "Checking Wi-Fi control";
 "label.title" = "Fit the label in the frame";
-"label.verdict.no" = "Won't work";
-"label.verdict.notYet" = "Not yet";
-"label.verdict.unsure" = "Probably";
-"label.verdict.yes" = "Works";
 "label.why" = "How we know";
 "paywall.b.devices" = "TVs";
 "paywall.b.label" = "Label checks";
@@ -191,7 +187,6 @@
 "tv.allow" = "Allow";
 "tv.accept" = "Accept";
 "devices.repair" = "Pair again";
-"tafel.lock.how" = "Hold 2 s";
 "pult.volume.short" = "Volume";
 "pult.channel" = "Channel";
 "pult.digits" = "Numbers";
@@ -263,7 +258,6 @@
 "a11y.pending" = "Not checked yet";
 "key.powerOn" = "On";
 "tafel.title" = "Big buttons";
-"key.power.short" = "On / Off";
 "check.try" = "Test “Home”";
 "check.allow.try" = "Not checked yet. Test “Home”: the TV then opens its home screen.";
 "devices.manual.example" = "e.g. %@";
@@ -274,11 +268,10 @@
 "q.brand.google" = "e.g. many TVs from TCL and Xiaomi";
 "tafel.turnOn" = "Please turn it on at the TV";
 "tafel.emptyHint" = "Tap a circle to add a channel";
-"tafel.lock.why" = "Press and hold “Edit” for 2 seconds";
+"tafel.lock.why" = "Press and hold “%@” for 2 seconds";
 "label.tip" = "The label is on the back of the TV; if you can’t reach it, photograph the old remote instead.";
 "search.title" = "Looking for your TV";
 "search.sub" = "Please turn it on.";
-"kb.title" = "Type and swipe";
 "key.sound" = "Sound on / off";
 "check.unsure" = "The connection works. The TV does not say whether it is on.";
 "cam.far" = "Can’t reach the label?";
@@ -321,3 +314,17 @@
 "plus.buy.year.price" = "Buy for %@ per year";
 "label.verdict.unread" = "Not recognized";
 "label.year" = "Model year %@";
+"tv.turnOn.short" = "Turn on at the TV";
+"label.fit.yes" = "Works with Zapuno";
+"label.fit.no" = "Doesn’t work with Zapuno";
+"label.fit.unsure" = "Not sure yet";
+"label.fit.no.sub" = "Zapuno can’t control this TV over Wi-Fi.";
+"label.fit.unsure.sub" = "The search will show whether it works. Turn on the TV, then search.";
+"label.fit.unsure.pick" = "The brand can’t be read for certain.";
+"label.pickBrand" = "Choose the brand myself";
+"label.seen" = "What was visible";
+"label.unread.closer" = "The text can’t be read. Move closer.";
+"label.unread.less_glare" = "The label reflects light. Tilt the iPhone a little.";
+"label.unread.whole_label" = "The label isn’t fully in the picture. Take a photo of all of it.";
+"label.unread.other_side" = "The details aren’t on this side. Take a photo of the other one.";
+"label.unread.other" = "There is no rating label in the photo. It is on the back of the TV.";

@@ -47,8 +47,8 @@ leer() {
 BANNER_CHECK="$RUNNER_TEMP/banner_check"
 [ -x "$BANNER_CHECK" ] || swiftc -O "$ROOT/scripts/banner_check.swift" -o "$BANNER_CHECK" 2>/dev/null || BANNER_CHECK=""
 
-# Wartet, bis die Ansicht ruhig steht: mindestens 2 s, dann drei gleiche, nicht leere Bilder in Folge
-# (alle ~0,4 s geprüft), höchstens $1 Sekunden. Spart je Foto meist 3–6 s gegenüber festen Wartezeiten.
+# Wartet, bis die Ansicht ruhig steht: mindestens 2 s, dann vier gleiche, nicht leere Bilder in Folge
+# (alle ~0,4 s geprüft), höchstens $1 Sekunden. Steht sie dann noch nicht, sagt das Protokoll es: Das Foto kann mitten in einer Bewegung sein. Spart je Foto meist 3–6 s gegenüber festen Wartezeiten.
 RUHIG_TMP=$(mktemp -t ruhig).png
 ruhig() {
   local max=$1 prev="" same=0 start=$SECONDS h
@@ -56,11 +56,12 @@ ruhig() {
   while [ $((SECONDS - start)) -lt "$max" ]; do
     if xcrun simctl io "$SIM" screenshot "$RUHIG_TMP" >/dev/null 2>&1 && [ "$(wc -c < "$RUHIG_TMP")" -ge 60000 ]; then
       h=$(md5 -q "$RUHIG_TMP" 2>/dev/null || md5sum "$RUHIG_TMP" | cut -d' ' -f1)
-      if [ "$h" = "$prev" ]; then same=$((same + 1)); [ "$same" -ge 2 ] && return 0; else same=0; fi
+      if [ "$h" = "$prev" ]; then same=$((same + 1)); [ "$same" -ge 3 ] && return 0; else same=0; fi
       prev=$h
     fi
     sleep 0.4
   done
+  echo "::warning::$APP-${name:-?}: Ansicht nach $max s noch nicht ruhig, Foto kann mitten in einer Bewegung sein"
 }
 
 shot() {
@@ -69,9 +70,9 @@ shot() {
   local alt; alt=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data 2>/dev/null || true)
   [ -n "$alt" ] && rm -f "$alt/tmp/shot-result-ready"
   xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null
-  # Warten, bis die Ansicht steht (statt fest 7 s, höchstens 8 s). Analyse-Fotos behalten die feste Zeit (11 s),
+  # Warten, bis die Ansicht steht (statt fest 7 s, höchstens 15 s). Analyse-Fotos behalten die feste Zeit (11 s),
   # weil der Analyse-Moment selbst kurz stillstehen kann.
-  case " $* " in *" -shotScan "*) sleep 11 ;; *) ruhig 8 ;; esac
+  case " $* " in *" -shotScan "*) sleep 11 ;; *) ruhig 15 ;; esac
   # Fotos mit Analyse (-shotScan): nicht auf Zeit vertrauen, sondern auf das Kennzeichen der App warten
   # (Datei `shot-result-ready`, legt der Kern an, sobald das Ergebnis zu sehen ist). Fotos, die absichtlich
   # vor dem Ergebnis anhalten (Zustimmung, Bestätigen, Schwärzen), warten nur die übliche Zeit.

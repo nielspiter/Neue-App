@@ -120,8 +120,14 @@ struct FullView: View {
 
     // MARK: Fuß
 
+    /// Größte Schrift auf niedrigen iPhones: Unter dem Knopf steht nichts mehr, er hält 12 pt Abstand zum Rand.
+    private var endsLow: Bool { large && Screen.isLow }
+    /// Der ganze Fuß bleibt dort 74 pt hoch.
+    static func foot(narrow: Bool, endsLow: Bool) -> (button: CGFloat, below: CGFloat) { (narrow || endsLow ? 52 : 60, endsLow ? 12 : 4) }
+
     private var footer: some View {
-        VStack(spacing: 8) {
+        let foot = Self.foot(narrow: narrow, endsLow: endsLow)
+        return VStack(spacing: 8) {
             // Größte Schrift: Die Antwort des App Store steht am Knopf, sonst läge sie außerhalb des Bilds.
             if large, let note {
                 Text(note).font(.system(size: card.free, weight: .semibold)).foregroundStyle(Palette.ink)
@@ -130,13 +136,13 @@ struct FullView: View {
             if selected == nil && !purchases.isLoading {
                 MainButton(title: T("plus.retry")) { Task { await purchases.reloadProducts() } }
             } else {
-                MainButton(title: buyTitle, height: narrow ? 52 : 60, most: large ? card.buy : nil) { Task { await buy() } }.disabled(isBusy || selected == nil)
+                MainButton(title: buyTitle, height: foot.button, most: large ? card.buy : nil) { Task { await buy() } }.disabled(isBusy || selected == nil)
             }
             if !large { small }
         }
         .frame(maxWidth: 480)
         // Dieselbe Kante wie die Preise darüber.
-        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 4)
+        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, foot.below)
         .frame(maxWidth: .infinity)
         .background(Palette.bg)
     }

@@ -170,6 +170,11 @@ struct SoftBottom: ViewModifier {
     }
 }
 
+extension AnyTransition {
+    /// Weich ein- und ausblenden; in Bildschirmfotos gar nicht.
+    static func soft(_ animation: Animation) -> AnyTransition { ShotArgs.isActive ? .identity : .opacity.animation(animation) }
+}
+
 extension View {
     func softBottom(_ on: Bool = true) -> some View { modifier(SoftBottom(on: on)) }
     /// Grund über die ganze Fläche.
@@ -179,6 +184,13 @@ extension View {
 /// Bildschirmfotos kleiner iPhones (`-shotSmall YES`, `-shotFrame 320x568`): die App als Ausschnitt auf dem großen Bildschirm.
 struct SmallShot: ViewModifier {
     func body(content: Content) -> some View {
+        sized(content).transaction { t in
+            // Ein langsamer Mac fotografierte sonst mitten im Einblenden: In Bildschirmfotos steht jede Bewegung sofort an ihrem Ende.
+            if ShotArgs.isActive { t.animation = nil; t.disablesAnimations = true }
+        }
+    }
+
+    @ViewBuilder private func sized(_ content: Content) -> some View {
         if let frame = ShotArgs.frame {
             content.safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: frame.height > 680 ? 44 : 20) }
                 .frame(width: frame.width, height: frame.height).clipped().border(Color.gray)

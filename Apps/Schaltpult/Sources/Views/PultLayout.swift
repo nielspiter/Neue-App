@@ -26,6 +26,7 @@ struct PultLayout: Equatable {
     let rowY: CGFloat
     let digits: CGRect
     let colorsY: CGFloat
+    let colorFace: CGFloat
 
     init(size: CGSize, safeTop: CGFloat, large: Bool) {
         // iPad und sehr breite Fenster: 393 breit, mittig.
@@ -42,31 +43,35 @@ struct PultLayout: Equatable {
         headY = safeTop + 22
 
         let x: CGFloat, ys: [CGFloat], middle: CGFloat
+        // Zwischen „Ein / Aus“ und den Säulen, zwischen Säulen und Ziffern und unter den Ziffern liegen überall mindestens 8 pt.
         if small && size.height - safeTop < 600 {
             // 320 × 568: Alles rückt zusammen, die Säulen nehmen auf, was übrig ist.
             let more = size.height - 568
-            pillarTop = safeTop + 48
-            pillarHeight = (large ? 186 : 192) + more
+            pillarTop = safeTop + 52
+            pillarHeight = 185 + more
             ring = large ? 92 : 100
             ok = 44
-            middle = (large ? 371 : 376) + more
+            middle = (large ? 373 : 376) + more
             x = large ? 44 : 40
-            ys = large ? [287 + more, 455 + more] : [294 + more, 457 + more]
+            ys = large ? [289 + more, 457 + more] : [295 + more, 457 + more]
             // Zwei Zeilen Wort enden 12 pt über dem Rand, und über der Reihe bleibt Luft bis zu „Zurück“ und „Start“.
             rowY = 526 + more
-            digits = CGRect(x: 16, y: (large ? 257 : 263) + more, width: width - 32, height: 182)
-            colorsY = (large ? 445 : 449) + more
+            digits = CGRect(x: 16, y: 265 + more, width: width - 32, height: 182)
+            // Sichtbar sind die Farbtasten 36 pt hoch, antippen lassen sich 44.
+            colorFace = 36
+            colorsY = 451 + more
         } else {
             // Alles hängt am unteren Rand: Auf höheren Geräten wächst nur der Platz unter der Kopfzeile.
             let drop = size.height - (small ? 667 : 852)
             let top: CGFloat = (small ? (large ? 64 : 68) : 112) + drop
             let full: CGFloat = small ? (large ? 196 : 214) : 300
             // Zu wenig Höhe: erst die Luft über der unteren Reihe nehmen, dann die Säulen kürzen.
-            let missing = max(0, safeTop + (small ? 48 : 53) - top)
-            let lift = min(small ? 6 : 10, missing)
+            let missing = max(0, safeTop + (small ? 52 : 53) - top)
+            let lift = min(small ? 4 : 10, missing)
             let down = drop + lift
             pillarTop = top + missing
             pillarHeight = full - (missing - lift)
+            colorFace = Self.colorHeight
             if small {
                 ring = large ? (narrow ? 92 : 100) : (narrow ? 104 : 118)
                 ok = large ? 44 : (narrow ? 46 : 48)
@@ -100,7 +105,7 @@ struct PultLayout: Equatable {
 
     /// Stumm: Unterkante bündig mit den Säulen.
     var mute: CGRect {
-        let h: CGFloat = small ? 56 : 64, w = min(108, gap - 8)
+        let h: CGFloat = small ? 56 : 64, w = min(108, gap - 16)
         return CGRect(x: (width - w) / 2, y: pillarTop + pillarHeight - h, width: w, height: h)
     }
     var tv: CGRect {
@@ -126,12 +131,17 @@ struct TafelLayout: Equatable {
     let headY: CGFloat
     /// Fernseher oben links (kleines iPhone: zwischen Titel und Schloss).
     let tv: CGRect
-    /// Kleines iPhone: Band unter dem Kopf für „Prüfen“ oder den Hinweis. Sonst steht beides neben dem Fernseher.
-    let band: CGRect?
+    /// „Stumm“ und an derselben Stelle „Ton einschalten“, „Prüfen“ oder „Koppeln“: neben dem Fernseher, auf dem kleinen iPhone als Band
+    /// darunter.
+    let mute: CGRect
+    /// Über „Stumm“ steht klein, welcher Fernseher es ist. Auf dem kleinen iPhone ist dafür kein Platz.
+    let caption: CGRect?
     let volume: CGRect
     let channel: CGRect
     /// Lieblingssender; leer, wenn die Marke keine Sendernummern annimmt.
     let circles: [CGRect]
+    /// Hinweis zu den Lieblingssendern, gleich unter ihnen. nil: kleines iPhone, dort steht er kurz an der Stelle von „Stumm“.
+    let hint: CGRect?
     let power: CGRect
     let backY: CGFloat
     let backHeight: CGFloat
@@ -146,14 +156,15 @@ struct TafelLayout: Equatable {
         let side: CGFloat, rowY: CGFloat, powerGap: CGFloat, powerHeight: CGFloat
         if size.height < 750 {
             let tiny = size.height - safeTop < 600
-            let h: CGFloat = tiny ? 98 : (large ? 118 : 100)
+            let h: CGFloat = tiny ? 97 : (large ? 118 : 100)
             headY = safeTop + 30
             tv = CGRect(x: width / 2 - 44, y: safeTop + 2, width: 88, height: 56)
-            band = CGRect(x: 16, y: safeTop + 74, width: w, height: 44)
+            mute = CGRect(x: 16, y: safeTop + 74, width: w, height: 44)
+            caption = nil
             volume = CGRect(x: 16, y: safeTop + 128, width: w, height: h)
-            channel = CGRect(x: 16, y: safeTop + 128 + h + (tiny ? 6 : 8), width: w, height: h)
+            channel = CGRect(x: 16, y: safeTop + 128 + h + 8, width: w, height: h)
             side = tiny ? 88 : min(96, (w - 16) / 3)
-            rowY = channel.maxY + (tiny ? 6 : 10)
+            rowY = channel.maxY + (tiny ? 8 : 10)
             powerGap = tiny ? 12 : 16
             powerHeight = tiny ? 52 : (large ? 64 : 68)
             backHeight = tiny ? 44 : 48
@@ -167,7 +178,10 @@ struct TafelLayout: Equatable {
             let h: CGFloat = large ? 148 : 132
             headY = safeTop + 24
             tv = CGRect(x: 24, y: title + (first - drop + down - title - high) / 2, width: 112, height: 72)
-            band = nil
+            let x = tv.maxX + 20
+            // Unterkante auf der Höhe der Füßchen.
+            mute = CGRect(x: x, y: tv.maxY + 7 - 56, width: width - 24 - x, height: 56)
+            caption = CGRect(x: x, y: mute.minY - 40, width: mute.width, height: 36)
             volume = CGRect(x: 16, y: (large ? 210 : 214) + down, width: w, height: h)
             channel = CGRect(x: 16, y: (large ? 366 : 356) + down, width: w, height: h)
             side = min(large ? 112 : 115, (w - 16) / 3)
@@ -178,6 +192,7 @@ struct TafelLayout: Equatable {
             backY = (large ? 798 : 796) + drop
         }
         circles = favourites ? (0..<3).map { CGRect(x: 16 + (w - side) / 2 * CGFloat($0), y: rowY, width: side, height: side) } : []
+        hint = favourites && size.height >= 750 ? CGRect(x: 16, y: rowY + side + 2, width: w, height: 24) : nil
         power = CGRect(x: 16, y: (favourites ? rowY + side : channel.maxY) + powerGap, width: w, height: powerHeight)
     }
 }

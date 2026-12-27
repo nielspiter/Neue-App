@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 import Vision
 
-/// Typenschild fotografieren: Zustimmung, eigene Kamera, Auswertung im Kern, Ergebnis in einem Wort mit dem nächsten Schritt.
+/// Typenschild fotografieren: Zustimmung, eigene Kamera, Auswertung im Kern, Ergebnis (passt er zu Zapuno?) mit dem nächsten Schritt.
 /// Der Kern bekommt das fertige Foto (`presetImages`) und gibt die laufende Auswertung zurück (`handOff`): Zustimmung, Versand und
 /// Gratis-Zählung bleiben ganz bei ihm.
 struct LabelScanView: View {
@@ -273,14 +273,25 @@ struct ShotLabelPage: View {
     let page: String
     let close: () -> Void
 
+    /// Muster je Urteil, damit jedes einmal zu sehen ist.
+    static func result(_ page: String) -> Guide.LabelResult {
+        guard page != "unread", var r = Guide.LabelResult.example else { return .blank }
+        switch page {
+        case "unsure": r.model = ""; r.year = 0; r.confidence = 0.5; r.retake = "closer"; r.reasons = [T("label.ex.1")]
+        case "nofit": r.model = "42LM660S"; r.year = 2012; r.platform = "netcast"; r.wifi_control = "unlikely"; r.reasons = [T("label.ex.1")]
+        default: r.reasons = Guide.LabelResult.exampleReasons.map { T($0) }
+        }
+        return r
+    }
+
     var body: some View {
         let image = Self.photo
         switch page {
         case "reading": LabelReadingView(image: image, onCancel: close)
-        case "unread":
-            // Unscharf wie ein wirklich unlesbares Schild.
-            LabelResultView(image: image.preparingThumbnail(of: CGSize(width: 30, height: 20)) ?? image, result: Guide.LabelResult.blank, isDemo: false,
-                            onRetake: close, onSearch: { _ in close() }, onDone: close)
+        case "fits", "unsure", "nofit", "unread":
+            // Unscharf wie ein wirklich unlesbares Schild; auch wo das Muster nicht zum mitgelieferten Foto passt.
+            let blurred = image.preparingThumbnail(of: CGSize(width: 30, height: 20)) ?? image
+            LabelResultView(image: page == "fits" ? image : blurred, result: Self.result(page), isDemo: false, onRetake: close, onSearch: { _ in close() }, onDone: close)
         case "weak": LabelProblemView(image: image, title: PhotoIssue.tooDark.title, text: PhotoIssue.tooDark.tip, main: (CoreText.current("failure.retake"), close), other: (CoreText.current("quality.anyway"), close), onClose: close)
         default: LabelProblemView(image: image, title: CoreText.current("failure.title"), text: AnalysisError.offline.errorDescription ?? "", main: (CoreText.current("common.retry"), close), other: (CoreText.current("failure.retake"), close), onClose: close)
         }
@@ -392,7 +403,7 @@ struct LabelPhoto: View {
     nonisolated static func plain(_ s: String) -> String { s.uppercased().filter { $0.isLetter || $0.isNumber } }
 }
 
-/// Ergebnis: ein Wort als Urteil, das Gerät, ein nächster Schritt. Gründe und Einstellungen klappen auf.
+/// Ergebnis: zuerst, ob der Fernseher zu Zapuno passt, dann das Gerät und ein nächster Schritt. Gründe und Einstellungen klappen auf.
 struct LabelResultView: View {
     let image: UIImage?
     let result: Guide.LabelResult
@@ -404,23 +415,26 @@ struct LabelResultView: View {
     @Environment(\.dynamicTypeSize) private var size
     @State private var showsWhy = ShotArgs.has("open")
     @State private var showsSteps = false
+    @State private var picksBrand = ShotArgs.has("pick")
 
+    private var verdict: Guide.Verdict { result.verdict }
     /// Marke, nach der sich zu suchen lohnt.
-    private var brand: TVBrand? { result.verdict == .yes || result.verdict == .unsure ? result.tvBrand : nil }
-    private var steps: [String] { result.verdict == .no || result.verdict == .unread ? [] : result.tvBrand.map(Guide.steps) ?? [] }
+    private var brand: TVBrand? { result.searchBrand }
+    private var steps: [String] { brand.map(Guide.steps) ?? [] }
+    /// Ohne Marke geht es nur mit einem neuen Foto oder der eigenen Auswahl weiter; dann schließt das Kreuz oben.
+    private var asksBrand: Bool { !isDemo && verdict != .no && brand == nil }
 
     var body: some View {
+        if picksBrand { BrandPick(onBack: { picksBrand = false }, onChoice: onSearch) } else { page }
+    }
+
+    private var page: some View {
         VStack(spacing: 0) {
+            if asksBrand { HStack { CloseButton(action: onDone); Spacer(minLength: 0) }.padding(.leading, 14).padding(.top, 4) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if let image { LabelPhoto(image: image, model: result.model).padding(.bottom, 24) }
-                    if isDemo { example } else { verdict }
-                    if result.verdict == .unread {
-                        Text(CoreText.current("failure.notCounted")).font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 10)
-                    } else if !isDemo {
-                        Text(device).font(StyleFont.text(20, .semibold)).foregroundStyle(Palette.ink).padding(.top, 10)
-                    }
-                    if brand != nil && !isDemo { Text(T("label.ready")).font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 10) }
+                    if isDemo { example } else { answer }
                     VStack(alignment: .leading, spacing: 0) { folds }.padding(.top, 20)
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -428,29 +442,55 @@ struct LabelResultView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .softBottom()
-            VStack(spacing: 4) {
-                if isDemo {
-                    MainButton(title: T("label.find")) { onSearch(nil) }
-                } else if let brand {
-                    MainButton(title: T("label.find")) { onSearch(brand) }
-                    if result.retake != "none" { TextButton(title: retakeTitle, action: onRetake) }
-                } else {
-                    MainButton(title: retakeTitle, action: onRetake)
-                }
-                TextButton(title: T("common.done"), action: onDone)
-            }
-            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 12)
+            VStack(spacing: 4) { buttons }
+                .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 12)
         }
         .pageBackground()
     }
 
+    @ViewBuilder private var buttons: some View {
+        if isDemo {
+            MainButton(title: T("label.find")) { onSearch(nil) }
+            TextButton(title: T("common.done"), action: onDone)
+        } else if verdict == .no {
+            MainButton(title: T("common.done"), action: onDone)
+            TextButton(title: CoreText.current("failure.retake"), action: onRetake)
+        } else if let brand {
+            MainButton(title: T("label.find")) { onSearch(brand) }
+            if result.retake != "none" || verdict == .unsure { TextButton(title: retakeTitle, action: onRetake) }
+            TextButton(title: T("common.done"), action: onDone)
+        } else {
+            MainButton(title: CoreText.current("failure.retake"), action: onRetake)
+            TextButton(title: T("label.pickBrand")) { picksBrand = true }
+        }
+    }
+
+    /// Das Urteil, darunter Modell und Baujahr, und was es heißt.
+    @ViewBuilder private var answer: some View {
+        headline
+        if verdict == .unread {
+            Text(T(result.unreadKey)).font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 10)
+            Text(CoreText.current("failure.notCounted")).font(StyleFont.text(13)).foregroundStyle(Palette.sub).padding(.top, 10)
+        } else {
+            VStack(alignment: .leading, spacing: 2) {
+                if !model.isEmpty { Text(model).font(StyleFont.text(20, .semibold)).foregroundStyle(Palette.ink) }
+                if result.year > 0 { Text(T("label.year", String(result.year))).font(StyleFont.text(16)).foregroundStyle(Palette.sub) }
+            }
+            .padding(.top, 10)
+            Text(T(meaning)).font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 10)
+        }
+    }
+
+    private var meaning: String {
+        switch verdict {
+        case .yes: "label.ready"
+        case .no: "label.fit.no.sub"
+        default: brand == nil ? "label.fit.unsure.pick" : "label.fit.unsure.sub"
+        }
+    }
+
     /// „LG OLED65C36LC“
     private var model: String { [result.brandName, result.model].filter { !$0.isEmpty }.joined(separator: " ") }
-
-    /// „LG OLED65C36LC · 2023“
-    private var device: String {
-        dotted([model, result.year > 0 ? String(result.year) : ""], large: size.isAccessibilitySize)
-    }
 
     /// Das Modell ist der größte Text; darüber steht in Blau, dass es ein Beispiel ist.
     private var example: some View {
@@ -473,31 +513,36 @@ struct LabelResultView: View {
         return one >= 0.9 * base ? one : Fit.size(name.split(separator: " ").map(String.init), in: room, base, least: 0.5)
     }
 
-    /// Das Urteil in einem Wort, immer in Textfarbe; Haken, Kreis oder Kreuz sagt dasselbe.
-    private var verdict: some View {
-        let v: (key: String, symbol: String, color: Color) = switch result.verdict {
-        case .yes: ("label.verdict.yes", "checkmark", Palette.blue)
-        case .unsure: ("label.verdict.unsure", "circle", Palette.rim)
-        case .notYet: ("label.verdict.notYet", "circle", Palette.rim)
-        case .no: ("label.verdict.no", "xmark", Palette.bad)
-        case .unread: ("label.verdict.unread", "questionmark", Palette.rim)
+    /// „Passt zu Zapuno“, immer in Textfarbe; Haken oder Kreuz sagt dasselbe. Ist es offen, steht kein Zeichen da.
+    private var headline: some View {
+        let mark: (symbol: String, color: Color)? = switch verdict {
+        case .yes: (symbol: "checkmark", color: Palette.blue)
+        case .no: (symbol: "xmark", color: Palette.bad)
+        case .unsure, .unread: nil
         }
-        // Bei größter Schrift reißt auch „Prawdopodobnie“ nicht mitten im Wort.
-        let points = Fit.size(T(v.key).split(separator: " ").map(String.init), in: min(Screen.size.width, 480) - 48 - 46, StyleFont.titlePoints(34), least: 0.5)
+        let points = Self.headlinePoints(T(verdict.titleKey), StyleFont.titlePoints(28), screen: Screen.size.width, marked: mark != nil)
         return HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Image(systemName: v.symbol).font(.system(size: 28, weight: .bold)).foregroundStyle(v.color).accessibilityHidden(true)
-            Text(T(v.key)).font(.system(size: points, weight: .semibold)).foregroundStyle(Palette.ink)
+            if let mark { Image(systemName: mark.symbol).font(.system(size: 26, weight: .bold)).foregroundStyle(mark.color).accessibilityHidden(true) }
+            Text(T(verdict.titleKey)).font(.system(size: points, weight: .semibold)).foregroundStyle(Palette.ink)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
+
+    /// Bei größter Schrift darf das Urteil umbrechen, aber kein Wort reißen.
+    static func headlinePoints(_ text: String, _ base: CGFloat, screen: CGFloat, marked: Bool) -> CGFloat {
+        Fit.size(text.split(separator: " ").map(String.init), in: min(screen, 480) - 48 - (marked ? 46 : 0), base, least: 0.5)
+    }
+
+    /// Überschrift der Gründe. Wo nichts erkannt ist, heißt es nicht „Woran erkannt“, und es steht keine Sicherheitsstufe dabei.
+    static func whyKey(_ verdict: Guide.Verdict) -> String { verdict == .unread ? "label.seen" : "label.why" }
 
     @ViewBuilder private var folds: some View {
         // Die Gründe des Beispiels sind mitgeliefert und stehen in jeder Sprache da.
         let reasons = isDemo ? Guide.LabelResult.exampleReasons.map { T($0) } : result.reasons
         if !reasons.isEmpty || !steps.isEmpty { Rectangle().fill(Palette.line).frame(height: 1) }
         if !reasons.isEmpty {
-            FoldRow(title: T("label.why"), value: isDemo ? nil : T(Guide.confidenceKey(result.confidence)), isOpen: $showsWhy) {
+            FoldRow(title: T(isDemo ? "label.why" : Self.whyKey(verdict)), value: isDemo || verdict == .unread ? nil : T(Guide.confidenceKey(result.confidence)), isOpen: $showsWhy) {
                 ForEach(reasons, id: \.self) { Text($0) }
             }
         }
@@ -516,6 +561,32 @@ struct LabelResultView: View {
         case "other_side": T("label.retake.other_side")
         default: T("label.retake.other")
         }
+    }
+}
+
+/// „Marke selbst wählen“: dieselben Marken wie in der Begrüßung. Danach sucht Zapuno im WLAN, diese Marke zuerst.
+struct BrandPick: View {
+    let onBack: () -> Void
+    let onChoice: (TVBrand?) -> Void
+    static let brands: [TVBrand] = [.samsung, .lg, .roku, .sony, .philips]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack { CloseButton(symbol: "chevron.left", label: "common.back", action: onBack); Spacer(minLength: 0) }.padding(.leading, 14).padding(.top, 4)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("q.brand.title")).font(StyleFont.title()).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader).padding(.top, 8).padding(.bottom, 12)
+                    ForEach(Self.brands) { b in RowButton(title: b.name) { onChoice(b) } }
+                    RowButton(title: "Google TV") { onChoice(.androidTV) }
+                    RowButton(title: T("q.brand.unknown"), line: false) { onChoice(nil) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 24).padding(.bottom, SoftBottom.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .softBottom()
+        }
+        .pageBackground()
     }
 }
 

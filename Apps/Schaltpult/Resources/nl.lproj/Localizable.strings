@@ -89,10 +89,6 @@
 "label.step2" = "Model en jaar zoeken";
 "label.step3" = "Bediening via wifi controleren";
 "label.title" = "Typeplaatje in het kader";
-"label.verdict.no" = "Werkt niet";
-"label.verdict.notYet" = "Nog niet";
-"label.verdict.unsure" = "Waarschijnlijk";
-"label.verdict.yes" = "Werkt";
 "label.why" = "Hoe we dat weten";
 "paywall.b.devices" = "Tv's";
 "paywall.b.label" = "Stickercontroles";
@@ -191,7 +187,6 @@
 "tv.allow" = "Toestaan";
 "tv.accept" = "Accepteren";
 "devices.repair" = "Opnieuw koppelen";
-"tafel.lock.how" = "Houd 2 s";
 "pult.volume.short" = "Volume";
 "pult.channel" = "Zender";
 "pult.digits" = "Cijfers";
@@ -263,7 +258,6 @@
 "a11y.pending" = "Nog niet gecontroleerd";
 "key.powerOn" = "Aan";
 "tafel.title" = "Grote toetsen";
-"key.power.short" = "Aan / Uit";
 "check.try" = "‘Start’ testen";
 "check.allow.try" = "Nog niet gecontroleerd. Test ‘Start’: de tv opent dan het startscherm.";
 "devices.manual.example" = "bijv. %@";
@@ -274,11 +268,10 @@
 "q.brand.google" = "bijv. veel tv’s van TCL en Xiaomi";
 "tafel.turnOn" = "Zet hem alstublieft aan op de tv";
 "tafel.emptyHint" = "Tik op een cirkel om een zender toe te voegen";
-"tafel.lock.why" = "Houd ‘Wijzigen’ 2 seconden ingedrukt";
+"tafel.lock.why" = "Houd ‘%@’ 2 seconden ingedrukt";
 "label.tip" = "Het plaatje zit achter op de tv; kunt u er niet bij, fotografeer dan de oude afstandsbediening.";
 "search.title" = "We zoeken uw tv";
 "search.sub" = "Zet hem alstublieft aan.";
-"kb.title" = "Typen en vegen";
 "key.sound" = "Geluid aan / uit";
 "check.unsure" = "De verbinding werkt. De tv zegt niet of hij aanstaat.";
 "cam.far" = "Kunt u er niet bij?";
@@ -321,3 +314,17 @@
 "plus.buy.year.price" = "Voor %@ per jaar";
 "label.verdict.unread" = "Niet herkend";
 "label.year" = "Bouwjaar %@";
+"tv.turnOn.short" = "Aanzetten op de tv";
+"label.fit.yes" = "Werkt met Zapuno";
+"label.fit.no" = "Werkt niet met Zapuno";
+"label.fit.unsure" = "Nog niet zeker";
+"label.fit.no.sub" = "Zapuno kan deze tv niet via wifi bedienen.";
+"label.fit.unsure.sub" = "De zoekactie laat zien of het werkt. Zet de tv aan en zoek dan.";
+"label.fit.unsure.pick" = "Het merk is niet zeker te lezen.";
+"label.pickBrand" = "Zelf het merk kiezen";
+"label.seen" = "Wat er te zien was";
+"label.unread.closer" = "De tekst is niet te lezen. Ga dichterbij.";
+"label.unread.less_glare" = "Het label spiegelt. Houd de iPhone iets schuin.";
+"label.unread.whole_label" = "Het label staat er niet helemaal op. Maak een foto van het hele label.";
+"label.unread.other_side" = "De gegevens staan niet op deze kant. Maak een foto van de andere.";
+"label.unread.other" = "Op de foto is geen typeplaatje te zien. Het zit achter op de tv.";

@@ -84,6 +84,8 @@ struct SymbolKey: View {
     /// SF-Zeichen; „123“ steht als Text.
     let symbol: String
     let word: String
+    /// Für VoiceOver, wenn das Wort auf der Taste gekürzt ist.
+    var spoken: String?
     var wordSize: CGFloat = 15
     var symbolSize: CGFloat = 23
     var bold = false
@@ -111,7 +113,7 @@ struct SymbolKey: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressHalo())
-        .accessibilityLabel(word)
+        .accessibilityLabel(spoken ?? word)
         .accessibilityShowsLargeContentViewer {
             if symbol == "123" { Text(word) } else { Label(word, systemImage: symbol) }
         }

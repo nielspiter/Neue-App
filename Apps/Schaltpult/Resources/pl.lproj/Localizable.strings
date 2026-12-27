@@ -89,10 +89,6 @@
 "label.step2" = "Szukanie modelu i roku";
 "label.step3" = "Sprawdzanie sterowania przez Wi-Fi";
 "label.title" = "Tabliczka w ramce";
-"label.verdict.no" = "Nie zadziała";
-"label.verdict.notYet" = "Jeszcze nie";
-"label.verdict.unsure" = "Prawdopodobnie";
-"label.verdict.yes" = "Działa";
 "label.why" = "Skąd to wiemy";
 "paywall.b.devices" = "Telewizory";
 "paywall.b.label" = "Sprawdzanie naklejek";
@@ -191,7 +187,6 @@
 "tv.allow" = "Zezwól";
 "tv.accept" = "Akceptuj";
 "devices.repair" = "Sparuj ponownie";
-"tafel.lock.how" = "Trzymaj 2 s";
 "pult.volume.short" = "Głośność";
 "pult.channel" = "Kanał";
 "pult.digits" = "Cyfry";
@@ -263,7 +258,6 @@
 "a11y.pending" = "Jeszcze niesprawdzone";
 "key.powerOn" = "Wł.";
 "tafel.title" = "Duże klawisze";
-"key.power.short" = "Wł. / Wył.";
 "check.try" = "Przetestuj „Start”";
 "check.allow.try" = "Jeszcze nie sprawdzono. Proszę przetestować „Start”: telewizor otworzy ekran główny.";
 "devices.manual.example" = "np. %@";
@@ -274,11 +268,10 @@
 "q.brand.google" = "np. wiele modeli TCL i Xiaomi";
 "tafel.turnOn" = "Proszę włączyć na telewizorze";
 "tafel.emptyHint" = "Dotknij kółka, aby dodać kanał";
-"tafel.lock.why" = "Proszę przytrzymać „Zmień” przez 2 sekundy";
+"tafel.lock.why" = "Proszę przytrzymać „%@” przez 2 sekundy";
 "label.tip" = "Tabliczka jest z tyłu telewizora; jeśli nie da się do niej dostać, sfotografuj starego pilota.";
 "search.title" = "Szukamy telewizora";
 "search.sub" = "Proszę go włączyć.";
-"kb.title" = "Pisanie i gesty";
 "key.sound" = "Dźwięk wł. / wył.";
 "check.unsure" = "Połączenie działa. Telewizor nie podaje, czy jest włączony.";
 "cam.far" = "Nie widać tabliczki?";
@@ -321,3 +314,17 @@
 "plus.buy.year.price" = "Za %@ rocznie";
 "label.verdict.unread" = "Nie rozpoznano";
 "label.year" = "Rocznik %@";
+"tv.turnOn.short" = "Włączyć na telewizorze";
+"label.fit.yes" = "Działa z Zapuno";
+"label.fit.no" = "Nie działa z Zapuno";
+"label.fit.unsure" = "Jeszcze nie wiadomo";
+"label.fit.no.sub" = "Zapuno nie może sterować tym telewizorem przez Wi-Fi.";
+"label.fit.unsure.sub" = "Pokaże to wyszukiwanie. Proszę włączyć telewizor i wyszukać.";
+"label.fit.unsure.pick" = "Marki nie da się odczytać z pewnością.";
+"label.pickBrand" = "Wybrać markę samodzielnie";
+"label.seen" = "Co było widać";
+"label.unread.closer" = "Nie da się odczytać napisów. Proszę podejść bliżej.";
+"label.unread.less_glare" = "Etykieta odbija światło. Proszę lekko pochylić iPhone’a.";
+"label.unread.whole_label" = "Etykieta nie jest cała na zdjęciu. Proszę sfotografować całą.";
+"label.unread.other_side" = "Na tej stronie nie ma danych. Proszę sfotografować drugą.";
+"label.unread.other" = "Na zdjęciu nie widać tabliczki. Jest z tyłu telewizora.";

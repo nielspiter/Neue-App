@@ -83,6 +83,13 @@ final class MasseTests: XCTestCase {
             pruefe(fest + zip(["Quelle", "Ziffern", "Zurück", "Start"], l.corners.map(ecke)), breite: l.width, hoehe: h, oben: top, was)
             let farben = CGRect(x: 16, y: l.colorsY, width: l.width - 32, height: PultLayout.colorHeight)
             pruefe(fest + [("Zahlen", l.digits), ("Farben", farben)], breite: l.width, hoehe: h, oben: top, was)
+            // E5: Zwischen zwei Tasten liegen überall mindestens 8 pt; die Farbtasten sind dafür nur so hoch, wie man sie sieht.
+            let gelb = l.colorsY + (PultLayout.colorHeight - l.colorFace) / 2
+            for (name, luft) in [("Kopf und Säulen", l.pillarTop - kopf.maxY), ("Säulen und Ziffern", l.digits.minY - l.channel.maxY), ("Ziffern und Farben", gelb - l.digits.maxY),
+                                 ("Sender und Stumm", l.mute.minX - l.channel.maxX), ("Stumm und Ton", l.volume.minX - l.mute.maxX)] as [(String, CGFloat)] {
+                XCTAssertGreaterThanOrEqual(luft, 7.99, "\(was) \(name)")
+            }
+            XCTAssertGreaterThanOrEqual(l.colorFace, 36, was)
             // Vier Reihen, dazwischen drei Linien zu 2 pt.
             XCTAssertGreaterThanOrEqual((l.digits.height - 6) / 4, 44, was)
             // Die Ecktasten liegen neben dem runden Ring, nicht auf ihm.
@@ -104,7 +111,20 @@ final class MasseTests: XCTestCase {
             let schloss = CGRect(x: l.width - 24 - 44, y: l.headY - 22, width: 44, height: 44)
             let tv = CGRect(x: l.tv.minX, y: l.tv.minY, width: l.tv.width, height: l.tv.height * 1.1)
             var felder = [("Schloss", schloss), ("Fernseher", tv), ("Ton", l.volume), ("Sender", l.channel), ("Aus", l.power), ("Zurück", zurueck)]
-            if let band = l.band { felder.append(("Prüfen", band)) }
+            // E2: „Stumm“ hat immer seinen Platz, für „Ton einschalten“ denselben.
+            felder.append(("Stumm", l.mute))
+            XCTAssertEqual(l.mute.height, l.small ? 44 : 56)
+            XCTAssertEqual(l.caption == nil, l.small)
+            if let name = l.caption { XCTAssertTrue(name.maxY <= l.mute.minY && name.minX >= l.tv.maxX + 8, "Tafel \(w)x\(h)") }
+            if let hinweis = l.hint, let kreis = l.circles.first { XCTAssertTrue(hinweis.minY >= kreis.maxY && hinweis.maxY <= l.power.minY, "Tafel \(w)x\(h)") }
+            // E5: von oben nach unten mindestens 8 pt zwischen zwei Tasten.
+            var folge: [CGRect] = [l.mute, l.volume, l.channel]
+            if let kreis = l.circles.first { folge.append(kreis) }
+            folge.append(l.power)
+            for (a, b) in zip(folge, folge.dropFirst()) {
+                XCTAssertGreaterThanOrEqual(b.minY - a.maxY, 7.99, "Tafel \(w)x\(h) \(large)")
+            }
+            XCTAssertGreaterThanOrEqual(l.circles.count > 1 ? l.circles[1].minX - l.circles[0].maxX : 8, 7.99)
             XCTAssertEqual(l.circles.count, favourites ? 3 : 0)
             pruefe(felder + l.circles.enumerated().map { ("Kreis \($0)", $1) }, breite: l.width, hoehe: h, oben: top, "Tafel \(w)x\(h) \(large)")
             // „Aus“ klebt nicht unter den Sendern.
@@ -116,13 +136,21 @@ final class MasseTests: XCTestCase {
     @MainActor
     func testKapselUndName() {
         for (w, _, _) in schirme where w < 500 { for large in [false, true] {
-            let k = PowerKey(large: large)
-            for (voll, kurz) in [("Ein / Aus", "Ein / Aus"), ("Encender / Apagar", "On / Off"), ("Ligar / Desligar", "On / Off"), ("Marche / Arrêt", "On / Off"), ("Accendi / Spegni", "On / Off"), ("Wł. / Wył.", "Wł. / Wył."), ("Encender", "Encender")] {
-                let breite = k.width(full: voll, short: kurz)
+            // „Ein / Aus“ steht immer da, auch neben einem langen Namen.
+            for kurz in ["Ein / Aus", "On / Off", "Aan / Uit", "Wł. / Wył.", "Encender"] {
+                XCTAssertTrue(PowerKey.keepsWord(kurz, large: large, room: 0), "\(kurz) \(large)")
+                let breite = PowerKey(large: large).width(kurz)
                 XCTAssertGreaterThanOrEqual(breite, 80)
-                XCTAssertGreaterThanOrEqual(w - 2 * (w < 360 ? 16 : 24) - breite - 8, 110, "\(w) \(large) \(voll)")
+                XCTAssertGreaterThanOrEqual(w - 2 * (w < 360 ? 16 : 24) - breite - 8, 110, "\(w) \(large) \(kurz)")
             }
-            XCTAssertEqual(k.word(full: "Encender / Apagar", short: "On / Off"), "On / Off", "nie zwei Zeilen")
+            // Lange Wörter nur, wo der Name daneben ganz zu lesen ist; sonst das Zeichen in 44 pt.
+            let platz: CGFloat = w - 2 * (w < 360 ? 16 : 24) - 8, name: CGFloat = Fit.width("Wohnzimmer", large ? 28 : 20) + 24
+            for lang in ["Encender / Apagar", "Marche / Arrêt"] {
+                let ganz = PowerKey.keepsWord(lang, large: large, room: platz - name), breite = PowerKey(large: large, hasWord: ganz).width(lang)
+                XCTAssertGreaterThanOrEqual(breite, 44)
+                XCTAssertGreaterThanOrEqual(platz - breite, name, "\(w) \(large) \(lang)")
+                XCTAssertFalse(PowerKey.keepsWord(lang, large: large, room: 100))
+            }
         } }
     }
 
@@ -290,11 +318,18 @@ final class WortTests: XCTestCase {
             let saeule = 108 - PillarMetrics.air
             for k in ["pult.channel", "pult.volume.short"] { passt([k], saeule, 17, .semibold, 0.85); passt([k], saeule, 26, .semibold, 0.5) }
             passt(["key.mute"], 62, 16, .semibold, 0.7)
+            // E1: „Pause“ und „Abspielen“ stehen an der Stelle von „Ziffern“.
+            for (breite, groesse, gewicht) in [(72, 15, .medium), (88, 15, .medium), (80, 19, .semibold), (96, 19, .semibold)] as [(CGFloat, CGFloat, UIFont.Weight)] {
+                for k in ["key.pause", "kb.play"] {
+                    passt([k], breite, groesse, gewicht, 0.6)
+                    XCTAssertGreaterThanOrEqual(Fit.size([t(k)], in: breite, groesse, least: 0.6, weight: gewicht), 12.5, "\(code) \(k)")
+                }
+            }
             // „Ton einschalten“ und „Ton ein / aus“: zwei Zeilen in der Kapsel, nie drei, nie abgeschnitten.
             for k in ["key.unmute", "key.sound"] {
                 let zeilen = EchoText(t(k), size: 15).lines
                 XCTAssertEqual(zeilen.count, 2, "\(code) \(zeilen)")
-                for (breite, groesse) in [(108, 15), (108, 19), (107, 15), (107, 19)] as [(CGFloat, CGFloat)] {
+                for (breite, groesse) in [(108, 15), (108, 19), (99, 15), (99, 19)] as [(CGFloat, CGFloat)] {
                     let s = Fit.size(zeilen, in: breite - MuteKey.air, groesse, least: 0.6)
                     XCTAssertGreaterThanOrEqual(s, 12, code)
                     for w in zeilen { XCTAssertLessThanOrEqual(Fit.width(w, s), breite - MuteKey.air + 0.5, "\(code) „\(w)“") }
@@ -302,9 +337,9 @@ final class WortTests: XCTestCase {
             }
             // Farbtasten: Wort unter dem Punkt, mit Luft an beiden Seiten.
             for w in [CGFloat(361), 343, 288] { passt(["key.red", "key.green", "key.yellow", "key.blue"], ColorKeys.room(w), 19, .semibold, 0.55) }
-            // Kopf: Das Wort eines Umschalters nennt immer beide Richtungen.
-            XCTAssertTrue(t("key.power.short").contains("/"), code)
-            XCTAssertLessThanOrEqual(Fit.width(t("key.power.short"), 19), 100, code)
+            // Kopf: Das Wort eines Umschalters nennt immer beide Richtungen, in der eigenen Sprache.
+            XCTAssertTrue(t("tafel.power").contains("/"), code)
+            if code != "en" { for k in ["tafel.power", "key.sound"] { XCTAssertFalse(t(k).lowercased().contains("off"), "\(code) „\(t(k))“") } }
             // Die Suche bei größter Schrift: Kein Wort ist breiter als seine Zeile neben Zeichen und Pfeil.
             for wort in t("devices.manual").split(separator: " ").map(String.init) + t("devices.label").split(separator: " ").map(String.init) {
                 XCTAssertLessThanOrEqual(Fit.width(wort, 17 * 2.2, .medium), 393 - 48 - 26 - 28 - 14, "\(code) „\(wort)“")
@@ -314,7 +349,7 @@ final class WortTests: XCTestCase {
             // 320 pt breit, normale und größte Schrift.
             passt(ecken + ["key.info"], 72, 15, .medium); passt(ecken + ["key.info"], 80, 19, .semibold)
             for k in ["pult.channel", "pult.volume.short"] { passt([k], 86 - PillarMetrics.air, 26, .semibold, 0.5) }
-            passt(["key.mute"], 61, 16, .semibold, 0.7)
+            passt(["key.mute"], 53, 16, .semibold, 0.7)
             for k in ["pult.pair", "check.open"] { passt([k], 74, 17, .semibold, 0.5); passt([k], 74, 24, .semibold, 0.5) }
             for (scheibe, groesse) in [(CGFloat(60), CGFloat(34)), (108, 24)] { passt(["key.ok"], scheibe - 14, groesse, .semibold, 0.5) }
             // Titel der Tafel: auf kleinen iPhones zweizeilig neben dem Fernseher, sonst eine Zeile.
@@ -387,13 +422,17 @@ final class WortTests: XCTestCase {
     }
 
     /// Runde 10, 5: Ausgeschaltet gehört der Platz von „Stumm“ dem Satz. Er passt in jeder Sprache und auf jedem iPhone ganz zwischen
-    /// Füßchen und Unterkante der Säulen, höchstens dreizeilig, ohne ein Wort zu trennen.
+    /// Füßchen und Unterkante der Säulen, höchstens dreizeilig, ohne ein Wort zu trennen. E5: Auf 320 pt und bei größter Schrift
+    /// ein kürzerer Satz in höchstens zwei Zeilen.
     func testEinschaltSatzPasst() throws {
         for code in AppLang.codes {
-            let s = try texte(code).localizedString(forKey: "tv.turnOn", value: "FEHLT", table: nil)
-            XCTAssertNotEqual(s, "FEHLT", code)
+            let b = try texte(code)
             for (w, h, top) in Self.schirme { for large in [false, true] {
                 let l = PultLayout(size: CGSize(width: w, height: h), safeTop: top, large: large), was = "\(code) \(w)x\(h) \(large)"
+                let eng = large || w < 360, zeilen: CGFloat = eng ? 2 : 3
+                XCTAssertEqual(PultMiddle.isTight(l), eng, was)
+                let s = b.localizedString(forKey: eng ? "tv.turnOn.short" : "tv.turnOn", value: "FEHLT", table: nil)
+                XCTAssertNotEqual(s, "FEHLT", code)
                 let punkte = PultMiddle.turnOnSize(s, l), font = UIFont.systemFont(ofSize: punkte, weight: .semibold)
                 XCTAssertGreaterThanOrEqual(punkte, 13, was)
                 XCTAssertGreaterThanOrEqual(l.say.minY, l.tv.maxY + 0.1 * l.tv.height + 12, was)
@@ -401,7 +440,7 @@ final class WortTests: XCTestCase {
                 XCTAssertTrue(l.say.minX > l.channel.maxX && l.say.maxX < l.volume.minX, was)
                 let box = CGSize(width: l.say.width - 4, height: 500)
                 let hoch = (s as NSString).boundingRect(with: box, options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
-                XCTAssertLessThanOrEqual(hoch, min(l.say.height, 3 * font.lineHeight) + 1, was)
+                XCTAssertLessThanOrEqual(hoch, min(l.say.height, zeilen * font.lineHeight) + 1, was)
                 for wort in s.split(separator: " ").map(String.init) { XCTAssertLessThanOrEqual(Fit.width(wort, punkte), l.say.width - 3.5, "\(was) „\(wort)“") }
             } }
         }
@@ -446,8 +485,10 @@ final class WortTests: XCTestCase {
             let b = try texte(code)
             let t = { (k: String) in b.localizedString(forKey: k, value: "FEHLT", table: nil) }
             for w in [CGFloat(320), 375, 393, 440] {
-                XCTAssertLessThanOrEqual(Fit.width(t("kb.title"), 23), w - 90, "\(code) \(w)")
-                for wort in t("kb.title").split(separator: " ").map(String.init) { XCTAssertLessThanOrEqual(Fit.width(wort, 44), w - 90, "\(code) „\(wort)“") }
+                XCTAssertLessThanOrEqual(Fit.width(t("key.keyboard"), 23), w - 90, "\(code) \(w)")
+                // Auf 320 pt wächst der Titel nur bis 28.
+                XCTAssertLessThanOrEqual(Fit.width(t("key.keyboard"), w < 360 ? 28 : 44), w - 90, "\(code) \(w)")
+                XCTAssertGreaterThanOrEqual(PageHead.single(t("key.keyboard"), 44, screen: w), w < 360 ? 28 : 44, "\(code) \(w): eine Zeile in voller Größe")
                 for large in [false, true] {
                     let look = KeyboardView.placeholder(t("kb.placeholder"), screen: w, large: large), was = "\(code) \(w) \(large) \(look)"
                     let platz = w - 48 - 72 - 36 - 26 - 8, font = UIFont.systemFont(ofSize: look.size, weight: .medium)
@@ -462,6 +503,16 @@ final class WortTests: XCTestCase {
         for hoch in stride(from: CGFloat(235), through: 640, by: 5) {
             let rand = KeyboardView.arrowEdge(hoch)
             XCTAssertGreaterThanOrEqual(hoch / 2 - rand - 16, 36, "\(hoch)")
+        }
+    }
+
+    /// E5: Größte Schrift auf niedrigen iPhones: Unter dem Kaufknopf bleiben mindestens 12 pt, und der Fuß wird nicht höher.
+    func testKaufknopfHaeltAbstand() {
+        for schmal in [false, true] {
+            let fuss = FullView.foot(narrow: schmal, endsLow: true)
+            XCTAssertGreaterThanOrEqual(fuss.below, 12)
+            XCTAssertGreaterThanOrEqual(fuss.button, 44)
+            XCTAssertLessThanOrEqual(10 + fuss.button + fuss.below, 74)
         }
     }
 
@@ -505,23 +556,28 @@ final class WortTests: XCTestCase {
         }
     }
 
-    /// Runde 9, D2: „Ton einschalten“ passt in jeder Sprache neben und unter den Fernseher, die Hinweise in höchstens drei Zeilen.
+    /// E2: „Stumm“, „Ton einschalten“ und „Ton ein / aus“ passen in jeder Sprache an dieselbe Stelle neben oder unter dem Fernseher.
+    /// Kleines iPhone: Dort steht beim Ändern der Sender auch der Hinweis, in höchstens zwei Zeilen.
     func testTonUndHinweiseAufDerTafel() throws {
         for code in AppLang.codes {
             let b = try texte(code)
             let t = { (k: String) in b.localizedString(forKey: k, value: "FEHLT", table: nil) }
             for (w, h, top) in [(320, 568, 20), (320, 693, 44), (375, 667, 20), (375, 812, 50), (393, 852, 59), (440, 956, 62)] as [(CGFloat, CGFloat, CGFloat)] { for large in [false, true] {
                 let l = TafelLayout(size: CGSize(width: w, height: h), safeTop: top, large: large), was = "\(code) \(w)x\(h) \(large)"
-                let platz = l.band?.width ?? l.width - 24 - l.tv.maxX - 20
-                XCTAssertGreaterThanOrEqual(l.band?.height ?? 56, 44, was)
-                // `StageSide`: links und rechts 12 pt, höchstens auf 70 % verkleinert.
-                for k in ["key.unmute", "key.sound"] { XCTAssertLessThanOrEqual(Fit.width(t(k), (large ? 24 : 18) * 0.7), platz - 24, was) }
-                for k in ["tafel.emptyHint", "tafel.lock.why", "tafel.unlocked"] {
-                    XCTAssertNotEqual(t(k), "FEHLT", code)
-                    let zeilen: CGFloat = l.band == nil ? (large ? 4 : 3) : 2
-                    let font = UIFont.systemFont(ofSize: l.band == nil ? (large ? 20 : 17) * 0.75 : 17 * 0.7, weight: .medium)
-                    let hoch = (t(k) as NSString).boundingRect(with: CGSize(width: platz, height: 500), options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
-                    XCTAssertLessThanOrEqual(hoch, min(zeilen * font.lineHeight, l.band?.height ?? 72) + 1, "\(was) \(k)")
+                XCTAssertGreaterThanOrEqual(l.mute.height, 44, was)
+                for k in ["key.mute", "key.unmute", "key.sound"] {
+                    let punkte = TafelMute.points(t(k), in: l.mute.width, large: large)
+                    XCTAssertGreaterThanOrEqual(punkte, 15, "\(was) \(k)")
+                    // Rand 12 je Seite, Zeichen 26, Abstand 8.
+                    XCTAssertLessThanOrEqual(Fit.width(t(k), punkte) + 58, l.mute.width + 0.5, "\(was) \(k)")
+                }
+                for k in ["tafel.emptyHint", "tafel.lock.why", "tafel.unlocked"] { XCTAssertNotEqual(t(k), "FEHLT", code) }
+                guard l.hint == nil else { continue }
+                let wort = TafelEdit.title(t("tafel.edit"), short: t("tafel.edit.short"), size: large ? 19 : 17, width: TafelEdit.room(l))
+                for s in [String(format: t("tafel.lock.why"), wort), t("tafel.unlocked")] {
+                    let font = UIFont.systemFont(ofSize: 17 * 0.7, weight: .medium)
+                    let hoch = (s as NSString).boundingRect(with: CGSize(width: l.mute.width, height: 500), options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
+                    XCTAssertLessThanOrEqual(hoch, min(2 * font.lineHeight, l.mute.height) + 1, "\(was) „\(s)“")
                 }
             } }
         }

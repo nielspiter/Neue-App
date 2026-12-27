@@ -89,10 +89,6 @@
 "label.step2" = "Buscando modelo y año";
 "label.step3" = "Comprobando el control por wifi";
 "label.title" = "La etiqueta en el marco";
-"label.verdict.no" = "No funciona";
-"label.verdict.notYet" = "Aún no";
-"label.verdict.unsure" = "Probablemente";
-"label.verdict.yes" = "Funciona";
 "label.why" = "Cómo lo sabemos";
 "paywall.b.devices" = "Televisores";
 "paywall.b.label" = "Comprobaciones de etiqueta";
@@ -191,7 +187,6 @@
 "tv.allow" = "Permitir";
 "tv.accept" = "Aceptar";
 "devices.repair" = "Vincular de nuevo";
-"tafel.lock.how" = "Mantener 2 s";
 "pult.volume.short" = "Volumen";
 "pult.channel" = "Canal";
 "pult.digits" = "Números";
@@ -263,7 +258,6 @@
 "a11y.pending" = "Aún sin comprobar";
 "key.powerOn" = "Encender";
 "tafel.title" = "Teclas grandes";
-"key.power.short" = "On / Off";
 "check.try" = "Probar «Inicio»";
 "check.allow.try" = "Aún sin comprobar. Pruebe «Inicio»: el televisor abrirá su pantalla de inicio.";
 "devices.manual.example" = "p. ej., %@";
@@ -274,11 +268,10 @@
 "q.brand.google" = "p. ej., muchos TCL y Xiaomi";
 "tafel.turnOn" = "Por favor, enciéndalo en el televisor";
 "tafel.emptyHint" = "Toque un círculo para añadir un canal";
-"tafel.lock.why" = "Mantenga pulsado «Cambiar» 2 segundos";
+"tafel.lock.why" = "Mantenga pulsado «%@» 2 segundos";
 "label.tip" = "La etiqueta está detrás del televisor; si no llega a ella, fotografíe el mando antiguo.";
 "search.title" = "Buscando el televisor";
 "search.sub" = "Enciéndalo, por favor.";
-"kb.title" = "Escribir y deslizar";
 "key.sound" = "Sonido sí / no";
 "check.unsure" = "La conexión funciona. El televisor no indica si está encendido.";
 "cam.far" = "¿No llega a la etiqueta?";
@@ -321,3 +314,17 @@
 "plus.buy.year.price" = "Por %@ al año";
 "label.verdict.unread" = "No reconocido";
 "label.year" = "Año %@";
+"tv.turnOn.short" = "Encender en la tele";
+"label.fit.yes" = "Funciona con Zapuno";
+"label.fit.no" = "No funciona con Zapuno";
+"label.fit.unsure" = "Aún no es seguro";
+"label.fit.no.sub" = "Zapuno no puede controlar este televisor por wifi.";
+"label.fit.unsure.sub" = "La búsqueda mostrará si funciona. Encienda el televisor y busque.";
+"label.fit.unsure.pick" = "La marca no se lee con seguridad.";
+"label.pickBrand" = "Elegir la marca";
+"label.seen" = "Lo que se veía";
+"label.unread.closer" = "El texto no se lee. Acérquese más.";
+"label.unread.less_glare" = "La etiqueta refleja la luz. Incline un poco el iPhone.";
+"label.unread.whole_label" = "La etiqueta no sale entera. Fotografíela completa.";
+"label.unread.other_side" = "Los datos no están en este lado. Fotografíe el otro.";
+"label.unread.other" = "En la foto no se ve ninguna etiqueta. Está detrás del televisor.";

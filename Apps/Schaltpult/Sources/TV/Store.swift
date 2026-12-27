@@ -127,7 +127,7 @@ final class TVStore {
 
     /// Was nur für den bisher gewählten Fernseher galt.
     private func forget() {
-        volume = nil; lastError = nil; note = nil; echo = nil; reachable = nil; unpaired = false; owed = 0; sentMute = false; loseStation()
+        volume = nil; lastError = nil; note = nil; echo = nil; reachable = nil; unpaired = false; owed = 0; sentMute = false; loseStation(); runs(nil)
         offWatch?.cancel(); offWatch = nil
     }
 
@@ -176,7 +176,10 @@ final class TVStore {
         var p = power(of: d)
         let r = work(&p)
         if powers[d.id] != p { powers[d.id] = p }
-        if p.isOff { wentOff.insert(d.id) }
+        if p.isOff {
+            wentOff.insert(d.id)
+            if d.id == currentID { runs(nil) }
+        }
         return r
     }
     /// War zuletzt aus und hat sich seitdem nicht gemeldet. Verschwindet er danach ganz aus dem WLAN, fragt Zapuno trotzdem weiter.
@@ -361,6 +364,8 @@ final class TVStore {
                 return
             }
             var wasOff = false
+            // Der laufende Sender, unmittelbar bevor er wechselt: Gemerkt ist vielleicht keiner, oder jemand nahm die alte Fernbedienung.
+            let leaving = zaps && !isQuick ? await askLeaving(d) : nil
             let trace = KeyTrace()
             let failure = await KeyAge.$trace.withValue(trace, operation: {
                 await KeyAge.$until.withValue(until, operation: {
@@ -405,6 +410,7 @@ final class TVStore {
             case .volumeUp, .volumeDown, .power: sentMute = false
             default: break
             }
+            settle(after: key)
             if key == .power {
                 if isOff { volume = nil; watchOff() }
                 if wasOff { announce(T("tv.turnOn")); return }
@@ -432,7 +438,7 @@ final class TVStore {
             } else {
                 // „Sender vor“ steht, bis der Fernseher den neuen Namen sicher genannt hat.
                 show(Self.mirror(of: key, brand: d.brand, now: echo), key.tint, lasting: zaps && d.brand.tellsStation ? 2.8 : nil)
-                if zaps { follow(d, up: key == .channelUp, isQuick: isQuick) }
+                if zaps { follow(d, up: key == .channelUp, isQuick: isQuick, leaving: leaving) }
             }
         }
         running[me] = task
@@ -454,19 +460,33 @@ final class TVStore {
     /// So lange nach der letzten Nachfrage kommt noch eine einzige: Auch ein sehr langsamer Fernseher ist dann beim neuen Sender.
     @ObservationIgnored var zapLate: Double = 6
     @ObservationIgnored var stationLife: Double = 30
+    /// So lange wartet „Sender vor“ höchstens auf den Namen des laufenden Senders.
+    @ObservationIgnored var zapAsk: Double = 0.3
 
     private func keep(station name: String?) { named = name.map { ($0, Date()) } }
     private func loseStation() { zap?.cancel(); named = nil; left = nil }
 
+    /// Fragt vor dem Umschalten nach dem laufenden Sender. Antwortet er nicht gleich, geht die Taste ohne Namen hinaus.
+    private func askLeaving(_ d: TVDevice) async -> String? {
+        guard d.brand.tellsStation, !ShotArgs.isActive, isLit, d.id == current?.id else { return nil }
+        let c = client(for: d)
+        // Die Frage ist zu Ende, bevor die Taste folgt: Beide zugleich bauten sich gegenseitig die Leitung ab.
+        return try? await withTimeout(seconds: zapAsk) { try await c.station() }
+    }
+
     /// Umgeschaltet: viermal nachfragen. Beide Namen erscheinen erst, wenn er den neuen zweimal hintereinander nennt; kommt danach noch ein
     /// anderer, wird es berichtigt. Schweigt er, bleibt es bei „Sender vor“, ebenso beim schnellen Durchschalten.
-    /// Ist der alte Sender nicht bekannt, kann der genannte noch der alte sein: Er wird weder gezeigt noch gemerkt. Nennt er in dieser Runde
-    /// nur einen einzigen Namen, zählt der erst nach der vierten Antwort. Zuletzt wird in Ruhe einmal nachgesehen, ohne etwas zu zeigen.
-    private func follow(_ d: TVDevice, up: Bool, isQuick: Bool) {
+    /// Ist der alte Sender nicht bekannt, kann der genannte noch der alte sein: Er wird weder gezeigt noch gemerkt. Ist der alte nur gemerkt
+    /// und nicht eben erst genannt (`leaving`), zählt ein einziger neuer Name erst nach der vierten Antwort. Beim schnellen Durchschalten kann
+    /// er zu einem Sender dazwischen gehören: Gemerkt wird nur, wenn er in dieser Runde gewechselt hat.
+    /// Zuletzt wird in Ruhe einmal nachgesehen, ohne etwas zu zeigen.
+    private func follow(_ d: TVDevice, up: Bool, isQuick: Bool, leaving: String?) {
         zap?.cancel()
         guard d.brand.tellsStation, !ShotArgs.isActive else { return }
-        let old = station ?? (isQuick ? left : nil)
-        left = old
+        // Nennt er immer noch den Sender vor dem letzten Druck, und der neue wurde nie sicher: Dann hinkt er nach, und der Name gilt nicht.
+        let lags = named == nil && leaving != nil && leaving == left, fresh = lags ? nil : leaving
+        let old = fresh ?? station ?? (isQuick ? left : nil)
+        left = lags ? leaving : old
         named = nil
         let first = echoes
         zap = Task {
@@ -483,7 +503,8 @@ final class TVStore {
                 // Was er selbst eben noch nannte, geht dem Gemerkten vor.
                 let other = heard.last(where: { $0 != now })
                 // Immer noch der alte: Vielleicht braucht er länger. Bleibt es dabei, ist der neue unbekannt.
-                guard let from = other ?? old, from != now, other != nil || i == 3 else { continue }
+                let isSure = other != nil || (!isQuick && (fresh != nil || i == 3))
+                guard let from = other ?? old, from != now, isSure else { continue }
                 keep(station: now)
                 if !isQuick, echoes == shown, echo != .station(from: from, to: now, up: up) {
                     show(.station(from: from, to: now, up: up), .channel, saying: now)
@@ -506,6 +527,39 @@ final class TVStore {
         queue = Task { _ = await ask.value }
         return await ask.value
     }
+
+    /// Eine App, die Zapuno gestartet hat, und was zuletzt gesendet wurde: „Pause“ oder „Abspielen“.
+    enum Playback: Equatable { case playing, paused }
+    /// nil: Fernsehbild, oder Zapuno weiß es nicht. Was mit der alten Fernbedienung gestartet wurde, erfährt es nicht. Nach vier Stunden
+    /// läuft wahrscheinlich längst etwas anderes.
+    var playback: Playback? { app.flatMap { Date().timeIntervalSince($0.at) < 4 * 3600 ? $0.state : nil } }
+    private var app: (state: Playback, at: Date)?
+
+    private func runs(_ state: Playback?) {
+        if state != nil || app != nil { app = state.map { ($0, Date()) } }
+    }
+
+    /// Was eine angekommene Taste an der laufenden App ändert. Alles, was zum Fernsehbild führt, beendet sie.
+    private func settle(after key: TVKey) {
+        guard playback != nil else { return }
+        switch key {
+        case .channelUp, .channelDown, .source, .power: runs(nil)
+        case _ where TVKey.digits.contains(key): runs(nil)
+        case .pause: runs(.paused)
+        // Wo eine Taste beides tut, weiß Zapuno nicht, ob der Film gerade steht.
+        case .play: runs(.playing)
+        default: break
+        }
+    }
+
+    /// Die Taste oben rechts beim Steuern, solange eine App läuft. Wo die Marke nur einen Befehl für beides hat, ist es immer derselbe.
+    var pauseKey: TVKey? {
+        guard isLit, let playback, let brand = current?.brand else { return nil }
+        return brand.playToggles || playback == .paused ? .play : .pause
+    }
+
+    /// Nur für Bildschirmfotos.
+    func shotApp(_ state: Playback) { if ShotArgs.isActive { runs(state) } }
 
     /// So viele Wiederholungen warten höchstens.
     private static let crowd = 3
@@ -624,6 +678,7 @@ final class TVStore {
         defaults.set(app.id, forKey: Self.lastAppKey(d))
         guard d.id == current?.id else { return false }
         loseStation()
+        runs(.playing)
         if isOff {
             await askPower(d)
             guard d.id == current?.id else { return false }
@@ -762,9 +817,6 @@ final class TVStore {
         case .off, .atTV: T("key.power")
         }
     }
-    /// Dasselbe kurz, für den Kopf des Pults. Nie nur „Aus“, wo der Befehl auch einschalten kann.
-    var powerWord: String { power.kind == .toggles ? T("key.power.short") : powerTitle }
-
     /// Zählt gegen den Gratis-Platz? Der Beispiel-Fernseher nicht.
     var realDevices: Int { devices.filter { $0.brand != .demo }.count }
 

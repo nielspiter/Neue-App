@@ -1,7 +1,7 @@
 import SwiftUI
 import Accessibility
 
-/// Tippen und Wischen (Taste „Tastatur“): Schreibzeile oben, darunter die Wischfläche in Steuern-Blau und die Ton-Säule an ihrem gewohnten Rand.
+/// Tastatur: Schreibzeile oben, darunter die Wischfläche in Steuern-Blau und die Ton-Säule an ihrem gewohnten Rand.
 struct KeyboardView: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -17,9 +17,10 @@ struct KeyboardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PageHead(title: T("kb.title"), oneLine: true) { nav.close(.keyboard) }
+            PageHead(title: T("key.keyboard"), oneLine: true) { nav.close(.keyboard) }
             VStack(alignment: .leading, spacing: 10) {
                 if canType { line } else { Text(T("kb.notSupported")).foregroundStyle(Palette.ink) }
+                if store.pauseKey != nil { moved }
                 message
             }
             .font(StyleFont.text(15))
@@ -46,6 +47,26 @@ struct KeyboardView: View {
         let screen = Screen.size
         return screen.height - PultLayout(size: screen, safeTop: 0, large: size.isAccessibilitySize).rowY
     }
+
+    /// Solange eine App läuft, liegt auf dem Pult „Pause“ an der Stelle von „Ziffern“ (Roku: „Info“). Dann ist die Taste hier.
+    private var moved: some View {
+        let digits = store.current?.brand.hasDigits != false
+        return Button { if digits { nav.openDigits() } else { store.press(.info) } } label: {
+            HStack(spacing: Self.gap) {
+                Group { if digits { Text(verbatim: "123").font(.system(size: 17, weight: .semibold)) } else { Image(systemName: "info.circle").font(.system(size: 20, weight: .medium)) } }
+                    .frame(minWidth: Self.icon + 8)
+                Text(T(digits ? "pult.digits" : "key.info")).font(.system(size: size.isAccessibilitySize ? 22 : 17, weight: .semibold)).lineLimit(1)
+            }
+            .foregroundStyle(Palette.blue)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressShrink())
+        .accessibilityLabel(T(digits ? "pult.digits" : "key.info"))
+    }
+
+    /// Wenig Platz und noch eine Taste darüber: Dann weicht der Hinweis, wie man bei Google TV schreibt.
+    private var showsTip: Bool { store.current?.brand == .androidTV && !(store.pauseKey != nil && (Screen.isLow || size.isAccessibilitySize)) }
 
     private var line: some View {
         let look = Self.placeholder(T("kb.placeholder"), screen: Screen.size.width, large: size.isAccessibilitySize)
@@ -104,7 +125,7 @@ struct KeyboardView: View {
         else if store.needsTurnOn { Text(T("tv.turnOn")).fontWeight(.semibold).foregroundStyle(Palette.ink) }
         else if sent { Text(T("kb.sent")).foregroundStyle(Palette.sub) }
         else if store.link != .ready { FaultLine(text: store.sentence(store.link == .silent ? .notReachable : .needsPairing)) }
-        else if store.current?.brand == .androidTV { Text(T("kb.atvHint")).foregroundStyle(Palette.sub) }
+        else if showsTip { Text(T("kb.atvHint")).foregroundStyle(Palette.sub) }
     }
 
     /// Dieselbe Breite wie auf dem Pult.
@@ -200,10 +221,12 @@ struct KeyColumns {
     static let gap: CGFloat = 10
 
     /// Welche Tasten nebeneinander stehen: alle in einer Reihe, sonst in zweien (dann die ersten drei oben). Bei größter Schrift gehen
-    /// fast volle Größe, sonst 13 pt vor der einen Reihe.
+    /// fast volle Größe, sonst 13 pt vor der einen Reihe. Auf 320 pt breiten iPhones stehen fünf Tasten immer in zweien: Sonst klebten sie
+    /// aneinander.
     static func rows(_ words: [String], in width: CGFloat, _ base: CGFloat, weight: UIFont.Weight, large: Bool) -> [[Int]] {
         let all = Array(words.indices)
-        guard words.count > 3, KeyColumns(words, in: width, base, weight: weight).size < (large ? base * 0.9 : 13) else { return [all] }
+        let isTight = width < 330 && words.count > 4
+        guard words.count > 3, isTight || KeyColumns(words, in: width, base, weight: weight).size < (large ? base * 0.9 : 13) else { return [all] }
         return [Array(all.prefix(3)), Array(all.dropFirst(3))]
     }
 

@@ -17,6 +17,9 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
 - Hintergrund: `TVStore.pause()/resume()`; vor jedem Senden prüft `KeyAge.check()`, ob die Taste noch gewollt ist.
 - Der Fernseher antwortet in der Farbe der Taste (`TVStore.Tint`); dunkel tragen nur Kontur und Zeichen Farbe (`GlowEdge`).
 - 320 pt breite iPhones (Anzeigezoom) haben eigene Maße in `PultLayout`/`TafelLayout`; Fotos dafür mit `-shotFrame 320x568`.
+- Hat Zapuno eine App gestartet (`TVStore.playback`), liegt auf dem Pult an der Stelle von „Ziffern“ bzw. „Info“ die Taste „Pause“ oder „Abspielen“
+  (`pauseKey`); „Ziffern“ und „Info“ stehen dann auf der Tastatur-Seite. Sender, Quelle, Aus oder ein anderer Fernseher beenden das.
+- Typenschild: „Passt zu Zapuno“ nur, wenn Marke, System und Steuerung im WLAN feststehen (`Guide.LabelResult.verdict`).
 - Bildschirmfoto-Argumente: `Sources/ShotArgs.swift`. Das frühere App-Symbol liegt in `store/altes-symbol/`.
 
 ## Erledigt

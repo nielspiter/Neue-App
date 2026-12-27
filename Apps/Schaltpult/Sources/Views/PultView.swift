@@ -3,21 +3,24 @@ import SwiftUI
 /// Das Pult ist die App: Sender links, Ton rechts, Steuern unten, dazwischen der gezeichnete Fernseher.
 /// Alles steht fest an seinem Platz (`PultLayout`); in keinem Zustand verschiebt sich etwas.
 struct PultView: View {
+    @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var size
-    @State private var digits = ShotArgs.has("digits")
 
     var body: some View {
+        @Bindable var nav = nav
         GeometryReader { geo in
             let inset = geo.safeAreaInsets
             let screen = CGSize(width: geo.size.width, height: geo.size.height + inset.top + inset.bottom)
             let layout = PultLayout(size: screen, safeTop: inset.top, large: size.isAccessibilitySize)
-            PultCanvas(layout: layout, digits: $digits)
+            PultCanvas(layout: layout, digits: $nav.showsDigits)
                 .modifier(Arrival(layout: layout))
                 .frame(width: layout.width, height: layout.height)
                 .frame(width: geo.size.width)
                 .offset(y: -inset.top)
         }
         .pageBackground()
+        // Weg ist das Pult nur, wenn es keinen Fernseher mehr gibt: Der nächste beginnt wieder mit dem Ring.
+        .onDisappear { nav.showsDigits = ShotArgs.has("digits") }
     }
 }
 
@@ -60,11 +63,17 @@ private struct PultHead: View {
 
     /// 320 pt: Name und Taste rücken an den Rand der Säulen.
     private var edge: CGFloat { layout.width < 360 ? 16 : 24 }
-    private var key: PowerKey { PowerKey(large: layout.large) }
-    private var powerWidth: CGFloat { key.width(full: store.powerTitle, short: store.powerWord) }
-    private var nameWidth: CGFloat { layout.width - 2 * edge - powerWidth - 8 }
+    /// Platz für Name und Taste zusammen.
+    private var room: CGFloat { layout.width - 2 * edge - 8 }
+    private var nameBase: CGFloat { layout.large ? (layout.small ? 24 : 28) : 20 }
+    private var key: PowerKey {
+        let name: CGFloat = Fit.width(store.current?.name ?? "", nameBase) + 24
+        return PowerKey(large: layout.large, hasWord: PowerKey.keepsWord(store.powerTitle, large: layout.large, room: room - name))
+    }
+    private var powerWidth: CGFloat { key.width(store.powerTitle) }
+    private var nameWidth: CGFloat { room - powerWidth }
     private var nameSize: CGFloat {
-        let base: CGFloat = layout.large ? (layout.small ? 24 : 28) : 20
+        let base = nameBase
         return Fit.size([store.current?.name ?? ""], in: nameWidth - 24, base, least: (layout.width < 360 ? 16 : 20) / base)
     }
 
@@ -106,27 +115,35 @@ private struct PultHead: View {
 struct PowerKey: View {
     @Environment(TVStore.self) private var store
     let large: Bool
+    /// Sonst nur das rote Zeichen; VoiceOver und langes Drücken nennen es ganz.
+    var hasWord = true
 
-    private var weight: UIFont.Weight { large ? .semibold : .medium }
-    private var size: CGFloat { large ? 19 : 17 }
+    private var weight: UIFont.Weight { Self.weight(large) }
+    private var size: CGFloat { Self.size(large) }
+    private static func weight(_ large: Bool) -> UIFont.Weight { large ? .semibold : .medium }
+    private static func size(_ large: Bool) -> CGFloat { large ? 19 : 17 }
 
-    /// „Ein / Aus“, wo es kurz genug ist; für „Encender / Apagar“ steht „On / Off“, und VoiceOver sagt es ganz.
-    func word(full: String, short: String) -> String {
-        Fit.width(full, size, weight) <= 88 ? full : short
+    /// Rand 28, Zeichen 22, Abstand 6, Umriss 2.
+    static func full(_ word: String, large: Bool) -> CGFloat { max(80, ceil(Fit.width(word, size(large), weight(large))) + 58) }
+
+    /// „Ein / Aus“ steht immer da. „Encender / Apagar“ nur, wenn der Name des Fernsehers daneben ganz zu lesen ist.
+    static func keepsWord(_ word: String, large: Bool, room: CGFloat) -> Bool {
+        let wide = full(word, large: large)
+        return wide <= 160 || wide <= room
     }
 
-    func width(full: String, short: String) -> CGFloat {
-        max(80, ceil(Fit.width(word(full: full, short: short), size, weight)) + 2 + 28 + 6 + 22)
-    }
+    func width(_ word: String) -> CGFloat { hasWord ? Self.full(word, large: large) : 44 }
 
     var body: some View {
-        let title = store.powerTitle, short = store.powerWord
+        let title = store.powerTitle
         Button { store.press(.power) } label: {
             HStack(spacing: 6) {
                 Image(systemName: "power").font(.system(size: 18, weight: .semibold)).foregroundStyle(store.isLit ? Palette.bad : Palette.sub).frame(width: 22)
-                Text(word(full: title, short: short)).font(.system(size: size, weight: large ? .semibold : .medium)).foregroundStyle(store.isLit ? Palette.ink : Palette.sub).lineLimit(1).fixedSize()
+                if hasWord {
+                    Text(title).font(.system(size: size, weight: large ? .semibold : .medium)).foregroundStyle(store.isLit ? Palette.ink : Palette.sub).lineLimit(1).fixedSize()
+                }
             }
-            .frame(width: width(full: title, short: short), height: 44)
+            .frame(width: width(title), height: 44)
             .background(Capsule().strokeBorder(Palette.rim, lineWidth: 1))
             .contentShape(Capsule())
         }
@@ -173,12 +190,15 @@ struct PultMiddle: View {
 
     static func turnOnSize(_ text: String, _ layout: PultLayout) -> CGFloat {
         let room = CGSize(width: layout.say.width - 4, height: layout.say.height)
-        return Fit.block(text, in: room, layout.large ? 21 : 17, lines: 3)
+        return Fit.block(text, in: room, layout.large ? 21 : 17, lines: isTight(layout) ? 2 : 3)
     }
+
+    /// 320 pt und größte Schrift: ein kürzerer Satz in höchstens zwei Zeilen.
+    static func isTight(_ layout: PultLayout) -> Bool { layout.large || layout.width < 360 }
 
     /// VoiceOver hört ihn schon beim Fernseher.
     private var turnOn: some View {
-        let text = T("tv.turnOn"), box = layout.say
+        let text = T(Self.isTight(layout) ? "tv.turnOn.short" : "tv.turnOn"), box = layout.say
         return Text(text).font(.system(size: Self.turnOnSize(text, layout), weight: .semibold)).foregroundStyle(Palette.say)
             .multilineTextAlignment(.center).minimumScaleFactor(0.8)
             .frame(width: box.width, height: box.height, alignment: .top)
@@ -204,11 +224,7 @@ struct MuteKey: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(PressShrink())
-        // „Ein“ oder „aus“ sagt VoiceOver nur, wenn der Fernseher es meldet; sonst liest es die Aufschrift.
-        .accessibilityLabel(store.volume == nil ? word : T("key.mute"))
-        .accessibilityValue(store.volume.map { T($0.muted ? "a11y.on" : "a11y.off") } ?? "")
-        .accessibilityAddTraits(store.volume == nil ? [] : .isToggle)
-        .accessibilityShowsLargeContentViewer { Label(word, systemImage: symbol) }
+        .modifier(MuteWords(word: word, symbol: symbol))
     }
 
     private func mute(_ word: String) -> some View {
@@ -231,6 +247,22 @@ struct MuteKey: View {
     static let air: CGFloat = 20
 }
 
+/// Was VoiceOver und langes Drücken zu „Stumm“ sagen, auf Pult und Tafel. „Ein“ oder „aus“ nur, wenn der Fernseher es meldet; sonst die
+/// Aufschrift.
+struct MuteWords: ViewModifier {
+    @Environment(TVStore.self) private var store
+    let word: String
+    let symbol: String
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityLabel(store.volume == nil ? word : T("key.mute"))
+            .accessibilityValue(store.volume.map { T($0.muted ? "a11y.on" : "a11y.off") } ?? "")
+            .accessibilityAddTraits(store.volume == nil ? [] : .isToggle)
+            .accessibilityShowsLargeContentViewer { Label(word, systemImage: symbol) }
+    }
+}
+
 /// Steuern: Ring mit OK in der Mitte, vier Tasten frei in den Ecken.
 private struct SteerPad: View {
     @Environment(TVStore.self) private var store
@@ -243,19 +275,34 @@ private struct SteerPad: View {
         ZStack {
             SteerRing(layout: layout).position(layout.ringMid)
             corner(0, "arrow.right.square", store.current?.brand.word(.source) ?? "", 14) { store.press(.source) }
-            // Roku: keine Ziffern; dort liegt an derselben Stelle „Info“ (die Taste mit dem Stern).
-            if hasDigits { corner(1, "123", T("pult.digits"), 13) { digits = true } } else {
-                corner(1, "info.circle", T("key.info"), 13) { store.press(.info) }
+            Group {
+                if let key = store.pauseKey { pause(key) }
+                // Roku: keine Ziffern; dort liegt an derselben Stelle „Info“ (die Taste mit dem Stern).
+                else if hasDigits { corner(1, "123", T("pult.digits"), 13) { digits = true } } else {
+                    corner(1, "info.circle", T("key.info"), 13) { store.press(.info) }
+                }
             }
+            .transition(.opacity)
             corner(2, "arrow.uturn.backward", T("key.back"), 6) { store.press(.back) }
             corner(3, "house", T("key.home"), 5) { store.press(.home) }
         }
+        .animation(.easeInOut(duration: 0.2), value: store.pauseKey)
     }
 
-    private func corner(_ i: Int, _ symbol: String, _ word: String, _ order: Double, action: @escaping () -> Void) -> some View {
+    /// Solange eine App läuft: „Pause“, danach „Abspielen“. Ziffern und „Info“ sind dann auf der Tastatur-Seite.
+    private func pause(_ key: TVKey) -> some View {
+        let toggles = store.current?.brand.playToggles == true
+        // Ein Befehl für beides: Das Zeichen zeigt beides, das Wort bleibt kurz, VoiceOver sagt es ganz.
+        let word = T(toggles || key == .pause ? "key.pause" : "kb.play")
+        return corner(1, toggles ? "playpause" : (key == .pause ? "pause" : "play"), word, 13, spoken: store.current?.brand.word(key)) { store.press(key) }
+    }
+
+    private func corner(_ i: Int, _ symbol: String, _ word: String, _ order: Double, spoken: String? = nil, action: @escaping () -> Void) -> some View {
         let words = [store.current?.brand.word(.source) ?? "", T(hasDigits ? "pult.digits" : "key.info"), T("key.back"), T("key.home")]
-        let font = Fit.size(words, in: 2 * layout.corners[0].x - 8, layout.large ? 19 : 15, weight: layout.large ? .semibold : .medium)
-        return SymbolKey(symbol: symbol, word: word, wordSize: font, bold: layout.large, color: store.isLit ? Palette.ink : Palette.sub,
+        let room = 2 * layout.corners[0].x - 8, base: CGFloat = layout.large ? 19 : 15, weight: UIFont.Weight = layout.large ? .semibold : .medium
+        // „Abspielen“ ist länger als die vier festen Wörter: Es wird für sich kleiner, die anderen bleiben, wie sie sind.
+        let font = min(Fit.size(words, in: room, base, weight: weight), Fit.size([word], in: room, base, least: 0.6, weight: weight))
+        return SymbolKey(symbol: symbol, word: word, spoken: spoken, wordSize: font, bold: layout.large, color: store.isLit ? Palette.ink : Palette.sub,
                          size: layout.cornerSize, action: action)
             .position(layout.corners[i])
             .accessibilitySortPriority(order)
@@ -372,7 +419,7 @@ private struct DigitPad: View {
                 .clipShape(RoundedRectangle(cornerRadius: 40, style: .circular))
                 .position(x: layout.digits.midX, y: layout.digits.midY)
             if store.current?.brand.hasColors != false {
-                ColorKeys(width: layout.digits.width, large: layout.large)
+                ColorKeys(width: layout.digits.width, large: layout.large, face: layout.colorFace)
                     .position(x: layout.width / 2, y: layout.colorsY + PultLayout.colorHeight / 2)
             }
         }
@@ -426,14 +473,16 @@ private struct DigitPad: View {
 
 /// Farbtasten für Videotext und Mediatheken: neutral, mit Punkt und Wort, damit niemand Gelb mit der Ton-Säule verwechselt.
 struct ColorKeys: View {
-    static let gap: CGFloat = 4
+    static let gap: CGFloat = 8
     static func one(_ width: CGFloat) -> CGFloat { (width - 3 * gap) / 4 }
-    /// Platz für das Wort: 10 pt Luft je Seite, auf 320 pt breiten iPhones 6.
-    static func room(_ width: CGFloat) -> CGFloat { one(width) - (width < 320 ? 12 : 20) }
+    /// Platz für das Wort: 8 pt Luft je Seite, auf 320 pt breiten iPhones 4.
+    static func room(_ width: CGFloat) -> CGFloat { one(width) - (width < 320 ? 8 : 16) }
 
     @Environment(TVStore.self) private var store
     let width: CGFloat
     let large: Bool
+    /// Höhe der sichtbaren Kapsel; antippen lässt sich immer die ganze Zeile von 44 pt.
+    var face: CGFloat = PultLayout.colorHeight
 
     var body: some View {
         let one = Self.one(width), room = Self.room(width), words = TVKey.colors.map(\.word)
@@ -449,8 +498,9 @@ struct ColorKeys: View {
                         Circle().fill(color(key)).frame(width: beside ? 12 : 9, height: beside ? 12 : 9)
                         Text(key.word).font(.system(size: font, weight: large ? .semibold : .medium)).foregroundStyle(Palette.ink).lineLimit(1)
                     }
-                    .frame(width: one, height: PultLayout.colorHeight)
+                    .frame(width: one, height: face)
                     .background(Palette.neutral, in: Capsule())
+                    .frame(height: PultLayout.colorHeight)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressShrink())

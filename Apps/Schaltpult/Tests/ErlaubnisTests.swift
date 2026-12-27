@@ -37,14 +37,24 @@ private final class Geraet: TVClient, @unchecked Sendable {
     var keys: [TVKey] = []
     /// Was er auf die Frage nach dem Sender nacheinander sagt; der letzte Eintrag gilt weiter.
     var sender: [String?] = []
+    /// Nennt nach jedem „Sender vor“ sofort den nächsten aus dieser Liste; leer: es gilt `sender`.
+    var programm: [String] = []
+    /// So lange braucht er für die Antwort auf die Frage nach dem Sender.
+    var bedenkzeit: Double = 0
     init(_ device: TVDevice) { self.device = device }
     func connect(anew: Bool) async throws { if !erreichbar { throw TVError.notReachable } }
     func send(_ key: TVKey) async throws {
         if !erreichbar { throw TVError.notReachable }
         keys.append(key)
+        if key == .channelUp && programm.count > 1 { programm.removeFirst() }
     }
     func type(_ text: String) async throws {}
-    func station() async throws -> String? { sender.count > 1 ? sender.removeFirst() : sender.first ?? nil }
+    func launch(_ id: String) async throws { if !erreichbar { throw TVError.notReachable } }
+    func station() async throws -> String? {
+        if bedenkzeit > 0 { try await Task.sleep(nanoseconds: UInt64(bedenkzeit * 1_000_000_000)) }
+        if let jetzt = programm.first { return jetzt }
+        return sender.count > 1 ? sender.removeFirst() : sender.first ?? nil
+    }
     func disconnect() {}
 }
 
@@ -473,7 +483,7 @@ final class SenderwechselTests: XCTestCase {
     }
 
     func testZeigtGemeldeteSender() async throws {
-        // Erst nennt er noch den alten, dann den neuen.
+        // Beim Öffnen und unmittelbar vor dem Umschalten nennt er den alten, danach den neuen.
         let (s, g) = await pult(.philips, ["ARD", "ARD", "ZDF"])
         XCTAssertEqual(s.station, "ARD")
         s.press(.channelUp)
@@ -482,10 +492,49 @@ final class SenderwechselTests: XCTestCase {
         XCTAssertEqual(s.shown, "ZDF")
         XCTAssertEqual(s.said, "ZDF", "VoiceOver nennt den Sender")
         XCTAssertEqual(s.station, "ZDF")
-        g.sender = ["ARD"]
+        g.sender = ["ZDF", "ARD"]
         s.press(.channelDown)
         try await warte { await s.echo == .station(from: "ZDF", to: "ARD", up: false) }
         XCTAssertEqual(g.keys, [.channelUp, .channelDown], "gefragt, nichts zusätzlich gesendet")
+    }
+
+    /// E1: Solange eine App läuft, die Zapuno gestartet hat, liegt beim Steuern „Pause“, danach „Abspielen“. Nur Befehle, die die Marke hat.
+    func testPauseSolangeEineAppLaeuft() async throws {
+        for brand in [TVBrand.samsung, .lg, .roku, .sony, .philips, .androidTV] {
+            let (s, g) = await pult(brand, [nil])
+            XCTAssertNil(s.pauseKey, "\(brand): Fernsehbild")
+            let an = await s.launch(TVApp(id: "1", name: "Mediathek"))
+            XCTAssertTrue(an, "\(brand)")
+            XCTAssertEqual(s.playback, .playing, "\(brand)")
+            // Wo es nur einen Befehl für beides gibt, ist es immer derselbe.
+            let erste: TVKey = brand.playToggles ? .play : .pause
+            XCTAssertEqual(s.pauseKey, erste, "\(brand)")
+            s.press(erste)
+            try await warte { await g.keys.count == 1 }
+            try await warte { await s.pauseKey == .play }
+            s.press(.play)
+            try await warte { await g.keys.count == 2 }
+            try await warte { await s.playback == .playing }
+            XCTAssertEqual(g.keys, [erste, .play], "\(brand)")
+            XCTAssertEqual(s.pauseKey, erste, "\(brand)")
+            // Zurück zum Fernsehbild: wieder Ziffern bzw. „Info“.
+            s.press(.source)
+            try await warte { await s.pauseKey == nil }
+            XCTAssertNil(s.playback, "\(brand)")
+            s.pause()
+        }
+        // Umschalten oder ein anderer Fernseher beendet sie auch.
+        let (s, _) = await pult(.samsung, [nil])
+        _ = await s.launch(TVApp(id: "1", name: "Mediathek"))
+        s.press(.channelUp)
+        try await warte { await s.pauseKey == nil }
+        _ = await s.launch(TVApp(id: "1", name: "Mediathek"))
+        XCTAssertNotNil(s.pauseKey)
+        let zweiter = TVDevice(name: "Bad", brand: .samsung, host: "192.0.2.2")
+        s.add(zweiter)
+        s.select(zweiter.id)
+        XCTAssertNil(s.pauseKey)
+        s.pause()
     }
 
     func testNichtsErfinden() async throws {
@@ -528,14 +577,14 @@ final class SenderwechselTests: XCTestCase {
         XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)), "„ARD → ZDF“ wäre falsch, es läuft 3sat")
         XCTAssertNotEqual(s.said, "ZDF")
         // Danach in Ruhe: wieder mit beiden Namen.
-        g.sender = ["KiKA"]
+        g.sender = ["3sat", "KiKA"]
         s.press(.channelUp, now: start.addingTimeInterval(9))
         try await warte { await s.echo == .station(from: "3sat", to: "KiKA", up: true) }
     }
 
     /// W2: Ein langsamer Fernseher nennt erst noch den alten Sender. Nennt er bis zuletzt keinen anderen, ist der neue unbekannt.
     func testLangsamerFernseher() async throws {
-        let (s, _) = await pult(.philips, ["ARD", "ARD", "ARD", "ZDF"])
+        let (s, _) = await pult(.philips, ["ARD", "ARD", "ARD", "ARD", "ZDF"])
         s.press(.channelUp)
         try await warte { await s.echo == .station(from: "ARD", to: "ZDF", up: true) }
         let (t, g) = await pult(.philips, ["ARD"])
@@ -544,7 +593,7 @@ final class SenderwechselTests: XCTestCase {
         try await Task.sleep(nanoseconds: 600_000_000)
         XCTAssertNil(t.station, "sonst stünde beim nächsten Druck der Sender davor da")
         // Ein einzelner Name genügt nicht: Er muss ihn zweimal nennen.
-        g.sender = ["ZDF", "3sat", "KiKA", "arte"]
+        g.sender = ["ARD", "ZDF", "3sat", "KiKA", "arte"]
         t.press(.channelUp)
         try await Task.sleep(nanoseconds: 700_000_000)
         XCTAssertEqual(t.echo, .text(TVBrand.philips.word(.channelUp)))
@@ -554,13 +603,13 @@ final class SenderwechselTests: XCTestCase {
     /// W2: Zwischendurch hat jemand mit der alten Fernbedienung auf RTL geschaltet.
     func testMitDerAltenFernbedienungUmgeschaltet() async throws {
         let (s, g) = await pult(.philips, ["ARD"])
-        g.sender = ["RTL", "SAT.1"]
+        g.sender = ["RTL", "RTL", "SAT.1"]
         s.press(.channelUp)
         try await warte { await s.echo == .station(from: "RTL", to: "SAT.1", up: true) }
         XCTAssertEqual(s.said, "SAT.1")
         // Er nennt RTL sogar zweimal, bevor er umschaltet: Das wird berichtigt.
         let (t, h) = await pult(.philips, ["ARD"])
-        h.sender = ["RTL", "RTL", "SAT.1"]
+        h.sender = ["RTL", "RTL", "RTL", "SAT.1"]
         t.press(.channelUp)
         try await warte { await t.echo == .station(from: "RTL", to: "SAT.1", up: true) }
         XCTAssertEqual(t.station, "SAT.1")
@@ -588,20 +637,85 @@ final class SenderwechselTests: XCTestCase {
             XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)), "nie „ARD → ZDF“, es läuft schon 3sat")
         }
         s.zapLate = 0.3
-        g.sender = ["ZDF", "ZDF", "ZDF", "ZDF", "3sat"]
+        g.sender = ["ZDF", "ZDF", "ZDF", "ZDF", "ZDF", "3sat"]
         s.press(.channelUp)
         try await warte { await s.station == "3sat" }
         XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)), "nur gemerkt")
-        g.sender = ["KiKA"]
+        g.sender = ["3sat", "KiKA"]
         s.press(.channelUp)
         try await warte { await s.echo == .station(from: "3sat", to: "KiKA", up: true) }
+    }
+
+    /// Y1: Kein Name ist mehr gemerkt, der Fernseher nennt den neuen Sender sofort, und das späte Nachsehen käme nach dem nächsten Druck.
+    /// Trotzdem stehen beide Namen da: Zapuno fragt vor dem Umschalten nach dem laufenden.
+    func testNamenBeimGewoehnlichenZappen() async throws {
+        let (s, g) = await pult(.philips, [nil])
+        XCTAssertNil(s.station)
+        s.zapLate = 5
+        g.programm = ["ARD", "ZDF", "3sat", "KiKA"]
+        for _ in 0..<2 {
+            s.press(.channelUp)
+            try await Task.sleep(nanoseconds: 700_000_000)
+        }
+        s.press(.channelUp)
+        try await warte { await s.echo == .station(from: "3sat", to: "KiKA", up: true) }
+        XCTAssertEqual(s.said, "KiKA")
+        XCTAssertEqual(g.keys, [.channelUp, .channelUp, .channelUp], "gefragt, nichts zusätzlich gesendet")
+    }
+
+    /// Y1: Antwortet er nicht gleich, wartet die Taste höchstens 0,3 s. Dann gilt wieder die strenge Regel.
+    func testTasteWartetNichtAufDenNamen() async throws {
+        let (s, g) = await pult(.philips, ["ARD"])
+        XCTAssertEqual(s.zapAsk, 0.3)
+        g.bedenkzeit = 5
+        let start = ContinuousClock.now
+        s.press(.channelUp)
+        for _ in 0..<400 where g.keys.isEmpty { try await Task.sleep(nanoseconds: 5_000_000) }
+        let dauer = ContinuousClock.now - start
+        XCTAssertEqual(g.keys, [.channelUp])
+        XCTAssertLessThan(dauer, .seconds(2), "und nicht erst nach seiner Antwort")
+        try await warte { await s.echo == .text(TVBrand.philips.word(.channelUp)) }
+        s.pause()
+    }
+
+    /// Y2 a: ARD ist gemerkt, zweimal schnell gedrückt, und der langsame Fernseher nennt nur den Sender dazwischen. Er wird nicht gemerkt;
+    /// erst das späte Nachsehen kennt den richtigen.
+    func testSchnellesZappenMerktKeinenZwischensender() async throws {
+        let (s, g) = await pult(.philips, ["ARD"])
+        s.zapRush = 2.5
+        s.zapLate = 1.5
+        let start = Date()
+        s.press(.channelUp, now: start)
+        try await warte { await s.echo != nil }
+        g.sender = ["ZDF"]
+        s.press(.channelUp, now: start.addingTimeInterval(0.6))
+        for _ in 0..<16 {
+            try await Task.sleep(nanoseconds: 50_000_000)
+            XCTAssertNil(s.station, "ZDF kann der Sender dazwischen sein")
+        }
+        g.sender = ["3sat"]
+        try await warte { await s.station == "3sat" }
+        XCTAssertEqual(s.echo ?? .text(TVBrand.philips.word(.channelUp)), .text(TVBrand.philips.word(.channelUp)), "nur gemerkt")
+    }
+
+    /// Y2 b: ARD ist gemerkt, mit der alten Fernbedienung läuft RTL, und der Fernseher braucht für den neuen Namen länger als alle Nachfragen.
+    /// „ARD → RTL“ steht nie da.
+    func testAlteFernbedienungUndSehrLangsam() async throws {
+        let (s, g) = await pult(.philips, ["ARD"])
+        s.zapLate = 5
+        g.sender = ["RTL"]
+        s.press(.channelUp)
+        try await warte { await s.echo != nil }
+        try await Task.sleep(nanoseconds: 700_000_000)
+        XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)))
+        XCTAssertNil(s.station)
     }
 
     /// X1: Gemerkt ist ARD, mit der alten Fernbedienung läuft RTL, und der Fernseher schaltet langsam um. „ARD → RTL“ steht nie da.
     func testLangsamNachDerAltenFernbedienung() async throws {
         let (s, g) = await pult(.philips, ["ARD"])
         s.zapLate = 0.3
-        g.sender = ["RTL", "RTL", "RTL", "SAT.1"]
+        g.sender = ["RTL", "RTL", "RTL", "RTL", "RTL", "SAT.1"]
         s.press(.channelUp)
         try await warte { await s.station == "SAT.1" }
         XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)))
@@ -610,7 +724,7 @@ final class SenderwechselTests: XCTestCase {
 
     /// Eine andere Taste geht vor: Die späte Meldung überdeckt ihre Antwort nicht.
     func testAndereTasteGehtVor() async throws {
-        let (s, _) = await pult(.philips, ["ARD", "ZDF"])
+        let (s, _) = await pult(.philips, ["ARD", "ARD", "ZDF"])
         s.zapPause = 0.3
         s.press(.channelUp)
         try await warte { await s.echo != nil }
@@ -747,7 +861,15 @@ final class Runde12MasseTests: XCTestCase {
                 let platz = TafelEdit.room(l), size: CGFloat = large ? 19 : 17
                 let wort = TafelEdit.title(t("tafel.edit"), short: t("tafel.edit.short"), size: size, width: platz)
                 XCTAssertLessThanOrEqual(Fit.width(wort, size), platz + 0.5, "\(code) \(w) „\(wort)“")
-                for k in ["common.done", "tafel.lock.how"] { XCTAssertLessThanOrEqual(Fit.width(t(k), Fit.size([t(k)], in: platz, size, least: 0.65)), platz + 0.5, "\(code) \(k)") }
+                XCTAssertLessThanOrEqual(Fit.width(t("common.done"), Fit.size([t("common.done")], in: platz, size, least: 0.65)), platz + 0.5, code)
+                // E4: Der Hinweis nennt genau das Wort, das auf der Taste steht. Er passt unter die Sender bzw. ins Band, nie kleiner als 13 pt.
+                let satz = String(format: t("tafel.lock.why"), wort)
+                XCTAssertTrue(satz.contains(wort) && satz.contains("2"), "\(code) „\(satz)“")
+                if let feld = l.hint { for s in [satz, t("tafel.emptyHint"), t("tafel.unlocked")] {
+                    let punkte = Fit.size([s], in: feld.width, large ? 20 : 17, least: 0.5, weight: .medium)
+                    XCTAssertGreaterThanOrEqual(punkte, 13, "\(code) \(w) „\(s)“")
+                    XCTAssertLessThanOrEqual(punkte * 1.2, feld.height + 0.1, code)
+                } }
             } }
         }
     }
@@ -1010,8 +1132,8 @@ final class Runde14MasseTests: XCTestCase {
         for code in AppLang.codes {
             let t = try texte(code)
             for (w, h, top) in schirme { for large in [false, true] {
-                let was = "\(code) \(w)x\(h) \(large)", titel = PageHead.single(t("kb.title"), 44, screen: w)
-                XCTAssertLessThanOrEqual(Fit.width(t("kb.title"), titel), w - 90 + 0.5, was)
+                let was = "\(code) \(w)x\(h) \(large)", titel = PageHead.single(t("key.keyboard"), 44, screen: w)
+                XCTAssertLessThanOrEqual(Fit.width(t("key.keyboard"), titel), w - 90 + 0.5, was)
                 XCTAssertGreaterThanOrEqual(titel, 22.5, was)
                 let mitte = h - PultLayout(size: CGSize(width: w, height: h), safeTop: 0, large: large).rowY
                 for keys in [["key.back", "key.home", "key.mute", "kb.play", "key.pause"], ["key.back", "key.home", "key.mute", "key.play"]] {
@@ -1030,6 +1152,10 @@ final class Runde14MasseTests: XCTestCase {
                     }
                     // Kopf 48, Schreibzeile höchstens 92, 8 pt Luft.
                     XCTAssertGreaterThanOrEqual(h - top - 48 - 92 - 8 - hoch, 210, was)
+                    // E1: Läuft eine App, steht darüber noch „Ziffern“ oder „Info“ (44 und 10 Abstand). Die Wischfläche behält 160.
+                    XCTAssertGreaterThanOrEqual(h - top - 48 - 92 - 8 - hoch - 54, 160, was)
+                    // E5: Auf 320 pt stehen fünf Tasten in zwei Reihen.
+                    if w == 320, keys.count > 4 { XCTAssertEqual(rows.map(\.count), [3, 2], was) }
                 }
             } }
         }

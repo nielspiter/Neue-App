@@ -252,18 +252,66 @@ final class SchildAblaufTests: XCTestCase {
         }
         let unsicher = mit { $0.confidence = 0.5 }, nurModell = mit { $0.brand = "other"; $0.platform = "unknown" }, nurMarke = mit { $0.model = "" }
         XCTAssertEqual(unsicher.verdict, .unsure)
-        XCTAssertEqual(nurModell.verdict, .notYet)
+        XCTAssertEqual(nurModell.verdict, .unsure, "ohne Marke weiß Zapuno nicht, ob er passt")
+        XCTAssertNil(nurModell.searchBrand)
         XCTAssertEqual(nurModell.brandName, "", "nie „Other“ als Marke")
         XCTAssertEqual(nurMarke.verdict, .yes)
+        // E3: „Passt“ nur, wenn System und Steuerung im WLAN feststehen; „Passt nicht“ nur, wenn das sicher ist.
+        for r in [mit { $0.wifi_control = "maybe" }, mit { $0.wifi_control = "unknown" }, mit { $0.platform = "unknown" }, mit { $0.confidence = 0.59 }] {
+            XCTAssertEqual(r.verdict, .unsure)
+            XCTAssertEqual(r.searchBrand, .lg, "suchen lohnt sich trotzdem")
+        }
+        for system in ["netcast", "saphi", "vidaa", "fire_tv", "none"] {
+            XCTAssertEqual(mit { $0.platform = system }.verdict, .no, system)
+            let offen = mit { $0.platform = system; $0.confidence = 0.5 }
+            XCTAssertEqual(offen.verdict, .unsure, system)
+            XCTAssertNil(offen.searchBrand, system)
+        }
+        XCTAssertEqual(mit { $0.wifi_control = "unlikely" }.verdict, .no)
+        for (seite, urteil) in [("fits", .yes), ("unsure", .unsure), ("nofit", .no), ("unread", .unread)] as [(String, Guide.Verdict)] {
+            XCTAssertEqual(ShotLabelPage.result(seite).verdict, urteil, seite)
+        }
         for r in [unsicher, nurModell, nurMarke] { XCTAssertTrue(r.isRead) }
         for code in AppLang.codes {
             let b = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
             let t = { (k: String) in b.localizedString(forKey: k, value: "FEHLT", table: nil) }
-            XCTAssertNotEqual(t("label.verdict.unread"), "FEHLT", code)
-            XCTAssertNotEqual(t("label.verdict.unread"), t("label.verdict.unsure"), code)
+            let titel = Guide.Verdict.allCases.map { t($0.titleKey) }
+            XCTAssertFalse(titel.contains("FEHLT"), code)
+            XCTAssertEqual(Set(titel).count, titel.count, code)
+            for v in [Guide.Verdict.yes, .no] { XCTAssertTrue(t(v.titleKey).contains("Zapuno"), code) }
+            // Kein Wort reißt, auch auf 320 pt und bei größter Schrift.
+            for (s, v) in zip(titel, Guide.Verdict.allCases) { for w in [CGFloat(320), 375, 440] { for groesse in [CGFloat(28), 44] {
+                let marke = v == .yes || v == .no, punkte = LabelResultView.headlinePoints(s, groesse, screen: w, marked: marke)
+                XCTAssertGreaterThanOrEqual(punkte, 24, "\(code) \(w) „\(s)“")
+                for wort in s.split(separator: " ").map(String.init) { XCTAssertLessThanOrEqual(Fit.width(wort, punkte), w - 48 - (marke ? 46 : 0) + 0.5, "\(code) „\(wort)“") }
+            } } }
             XCTAssertTrue(t("label.year").contains("%@"), code)
         }
         XCTAssertNotEqual(CoreText.current("failure.notCounted"), "failure.notCounted")
+    }
+
+    /// Y3: Nichts erkannt, aber der Dienst nennt einen Grund: Der heißt nicht „Woran erkannt“. Dafür steht da, warum es nicht ging.
+    func testNichtErkanntSagtNichtWoran() throws {
+        let gut = try XCTUnwrap(Guide.LabelResult.example)
+        var r = gut
+        r.confidence = 0.2; r.reasons = ["Die Schrift ist unscharf."]
+        XCTAssertEqual(r.verdict, .unread)
+        XCTAssertEqual(LabelResultView.whyKey(r.verdict), "label.seen")
+        XCTAssertEqual(LabelResultView.whyKey(gut.verdict), "label.why")
+        XCTAssertFalse(Guide.LabelResult.blank.reasons.isEmpty, "das Muster zeigt den echten Fall")
+        XCTAssertNil(r.searchBrand)
+        var saetze: Set<String> = []
+        for wieder in ["none", "closer", "less_glare", "whole_label", "other_side"] { r.retake = wieder; saetze.insert(r.unreadKey) }
+        r.found = "other"
+        saetze.insert(r.unreadKey)
+        XCTAssertEqual(saetze.count, 5)
+        for code in AppLang.codes {
+            let b = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
+            let t = { (k: String) in b.localizedString(forKey: k, value: "FEHLT", table: nil) }
+            for k in saetze.union(["label.seen", "label.pickBrand", "label.fit.no.sub", "label.fit.unsure.sub", "label.fit.unsure.pick"]) { XCTAssertNotEqual(t(k), "FEHLT", "\(code) \(k)") }
+            XCTAssertNotEqual(t("label.seen"), t("label.why"), code)
+        }
+        XCTAssertEqual(BrandPick.brands, TVBrand.allCases.filter { $0 != .androidTV && $0 != .demo }, "Google TV steht als eigene Zeile darunter")
     }
 
     func testGescheitertKostetNichts() async throws {
