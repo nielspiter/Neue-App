@@ -62,6 +62,8 @@ enum TVBrand: String, Codable, CaseIterable, Identifiable {
     var playToggles: Bool { [.roku, .philips, .androidTV, .demo].contains(self) }
     /// Nennt er auf Nachfrage den laufenden Sender?
     var tellsStation: Bool { [.lg, .sony, .philips, .demo].contains(self) }
+    /// Meldet er seine Lautstärke? Dann hält die Ton-Säule den Platz für den Pegel immer frei.
+    var tellsVolume: Bool { [.lg, .sony, .philips, .demo].contains(self) }
     /// Farbtasten gibt es überall außer bei Roku.
     var hasColors: Bool { self != .roku }
     /// Nimmt die Marke Ziffern als Sendernummer an? Roku kennt sie nur als Buchstaben für Textfelder:

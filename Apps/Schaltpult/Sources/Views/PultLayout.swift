@@ -46,15 +46,16 @@ struct PultLayout: Equatable {
             // 320 × 568: Alles rückt zusammen, die Säulen nehmen auf, was übrig ist.
             let more = size.height - 568
             pillarTop = safeTop + 48
-            pillarHeight = 196 + more
+            pillarHeight = (large ? 186 : 192) + more
             ring = large ? 92 : 100
             ok = 44
-            middle = 384 + more
+            middle = (large ? 371 : 376) + more
             x = large ? 44 : 40
-            ys = [300 + more, 469 + more]
-            rowY = (large ? 534 : 535) + more
-            digits = CGRect(x: 16, y: 268 + more, width: width - 32, height: 182)
-            colorsY = (large ? 456 : 460) + more
+            ys = large ? [287 + more, 455 + more] : [294 + more, 457 + more]
+            // Zwei Zeilen Wort enden 12 pt über dem Rand, und über der Reihe bleibt Luft bis zu „Zurück“ und „Start“.
+            rowY = 526 + more
+            digits = CGRect(x: 16, y: (large ? 257 : 263) + more, width: width - 32, height: 182)
+            colorsY = (large ? 445 : 449) + more
         } else {
             // Alles hängt am unteren Rand: Auf höheren Geräten wächst nur der Platz unter der Kopfzeile.
             let drop = size.height - (small ? 667 : 852)
@@ -72,7 +73,7 @@ struct PultLayout: Equatable {
                 middle = (large ? 440 : 421) + down
                 x = large ? (narrow ? 44 : 56) : (narrow ? 40 : 44)
                 ys = large ? [302 + down, 538 + down] : [326 + down, 516 + down]
-                rowY = (large ? 622 : 630) + drop
+                rowY = (large ? 620 : 625) + drop
                 digits = CGRect(x: 16, y: 298 + down, width: width - 32, height: 216)
                 colorsY = 522 + down
             } else {
@@ -111,8 +112,8 @@ struct PultLayout: Equatable {
         let top = tv.maxY + 0.1 * tv.height + (small ? 12 : 20)
         return CGRect(x: (width - gap + 14) / 2, y: top, width: gap - 14, height: pillarTop + pillarHeight - top)
     }
-    /// Zeichen und bis zu zwei Zeilen Wort; auf 320 × 568 reicht die Reihe bis an den unteren Rand.
-    var rowHeight: CGFloat { large ? (rowY + 38 > height ? 64 : 76) : 60 }
+    /// Zeichen und bis zu zwei Zeilen Wort; auf 320 × 568 etwas niedriger.
+    var rowHeight: CGFloat { large && rowY + 44 <= height ? 76 : 60 }
     static let colorHeight: CGFloat = 44
 }
 

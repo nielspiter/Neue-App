@@ -431,7 +431,7 @@ final class TVStore {
                 if d.id == current?.id { show(volume.map { Echo.volume($0) } ?? Echo.text(d.brand.word(key)), .tone) }
             } else {
                 // „Sender vor“ steht, bis der Fernseher den neuen Namen sicher genannt hat.
-                show(Self.mirror(of: key, brand: d.brand, now: echo), key.tint, lasting: zaps && d.brand.tellsStation ? 2.2 : nil)
+                show(Self.mirror(of: key, brand: d.brand, now: echo), key.tint, lasting: zaps && d.brand.tellsStation ? 2.8 : nil)
                 if zaps { follow(d, up: key == .channelUp, isQuick: isQuick) }
             }
         }
@@ -451,6 +451,8 @@ final class TVStore {
     @ObservationIgnored var zapPause: Double = 0.45
     /// Dichter als das wird durchgeschaltet: Welchen der Sender er gerade nennt, ist dann nicht sicher.
     @ObservationIgnored var zapRush: Double = 2.5
+    /// So lange nach der letzten Nachfrage kommt noch eine einzige: Auch ein sehr langsamer Fernseher ist dann beim neuen Sender.
+    @ObservationIgnored var zapLate: Double = 6
     @ObservationIgnored var stationLife: Double = 30
 
     private func keep(station name: String?) { named = name.map { ($0, Date()) } }
@@ -458,6 +460,8 @@ final class TVStore {
 
     /// Umgeschaltet: viermal nachfragen. Beide Namen erscheinen erst, wenn er den neuen zweimal hintereinander nennt; kommt danach noch ein
     /// anderer, wird es berichtigt. Schweigt er, bleibt es bei „Sender vor“, ebenso beim schnellen Durchschalten.
+    /// Ist der alte Sender nicht bekannt, kann der genannte noch der alte sein: Er wird weder gezeigt noch gemerkt. Nennt er in dieser Runde
+    /// nur einen einzigen Namen, zählt der erst nach der vierten Antwort. Zuletzt wird in Ruhe einmal nachgesehen, ohne etwas zu zeigen.
     private func follow(_ d: TVDevice, up: Bool, isQuick: Bool) {
         zap?.cancel()
         guard d.brand.tellsStation, !ShotArgs.isActive else { return }
@@ -467,7 +471,7 @@ final class TVStore {
         let first = echoes
         zap = Task {
             var heard: [String] = [], shown = first
-            for _ in 0..<4 {
+            for i in 0..<4 {
                 try? await Task.sleep(for: .seconds(zapPause))
                 guard !Task.isCancelled, !isPaused, isLit else { return }
                 // Es wird noch gedrückt: Tasten gehen vor.
@@ -477,15 +481,18 @@ final class TVStore {
                 heard.append(now)
                 guard before == now else { named = nil; continue }
                 // Was er selbst eben noch nannte, geht dem Gemerkten vor.
-                let from = heard.last(where: { $0 != now }) ?? old
+                let other = heard.last(where: { $0 != now })
                 // Immer noch der alte: Vielleicht braucht er länger. Bleibt es dabei, ist der neue unbekannt.
-                guard from != now else { continue }
+                guard let from = other ?? old, from != now, other != nil || i == 3 else { continue }
                 keep(station: now)
-                if let from, !isQuick, echoes == shown, echo != .station(from: from, to: now, up: up) {
+                if !isQuick, echoes == shown, echo != .station(from: from, to: now, up: up) {
                     show(.station(from: from, to: now, up: up), .channel, saying: now)
                     shown = echoes
                 }
             }
+            try? await Task.sleep(for: .seconds(zapLate))
+            guard !Task.isCancelled, !isPaused, isLit, pending == 0, let now = await askStation(d), !Task.isCancelled, d.id == current?.id else { return }
+            keep(station: now)
         }
     }
 

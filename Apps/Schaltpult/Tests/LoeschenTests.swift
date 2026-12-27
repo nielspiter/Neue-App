@@ -161,9 +161,11 @@ final class SchildAblaufTests: XCTestCase {
     private final class Dienst: URLProtocol {
         static let adresse = URL(string: "https://dienst.invalid")!
         static var antwort = Data()
+        static var fragen = 0
         override class func canInit(with request: URLRequest) -> Bool { request.url?.host == adresse.host }
         override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
         override func startLoading() {
+            Self.fragen += 1
             guard let url = request.url, let r = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil) else { return }
             client?.urlProtocol(self, didReceive: r, cacheStoragePolicy: .notAllowed)
             client?.urlProtocol(self, didLoad: Self.antwort)
@@ -204,6 +206,52 @@ final class SchildAblaufTests: XCTestCase {
         XCTAssertEqual(core.gate.freeScansLeft, vorher - 1, "und nicht noch einmal")
     }
 
+    /// X2: Der Dienst antwortet, konnte aber nichts lesen: Das heißt „Nicht erkannt“ und kostet keine Gratis-Prüfung.
+    func testUnlesbaresSchildKostetNichts() async throws {
+        Dienst.antwort = Data("{\"result\":".utf8) + (try JSONEncoder().encode(Guide.LabelResult.blank)) + Data("}".utf8)
+        Dienst.fragen = 0
+        URLProtocol.registerClass(Dienst.self)
+        let (window, core) = try seite(beispiel: nil, dienst: Dienst.adresse)
+        defer { window.isHidden = true; core.withdrawAIConsent(); URLProtocol.unregisterClass(Dienst.self) }
+        let vorher = core.gate.freeScansLeft
+        try XCTSkipIf(vorher == 0, "In diesem Simulator sind die Gratis-Prüfungen schon verbraucht")
+        for _ in 0..<200 where Dienst.fragen == 0 { try await Task.sleep(nanoseconds: 100_000_000) }
+        XCTAssertGreaterThan(Dienst.fragen, 0, "wirklich ausgewertet")
+        try await Task.sleep(nanoseconds: 2_000_000_000)
+        XCTAssertEqual(core.gate.freeScansLeft, vorher)
+    }
+
+    /// X2: „Wahrscheinlich“ steht nur da, wo Marke oder Modell wirklich gelesen ist; genau dann zählt das Foto.
+    func testUrteilNurWennGelesen() throws {
+        let gut = try XCTUnwrap(Guide.LabelResult.example)
+        XCTAssertTrue(gut.isRead)
+        XCTAssertEqual(gut.verdict, .yes)
+        func mit(_ aendern: (inout Guide.LabelResult) -> Void) -> Guide.LabelResult { var r = gut; aendern(&r); return r }
+        let nichts: [Guide.LabelResult] = [
+            .blank, mit { $0.found = "other" }, mit { $0.confidence = 0.34 },
+            // Sicher, aber ohne Marke und Modell.
+            mit { $0.brand = "unknown"; $0.model = ""; $0.platform = "unknown" }, mit { $0.brand = "other"; $0.model = " "; $0.platform = "none" }
+        ]
+        for r in nichts {
+            XCTAssertFalse(r.isRead)
+            XCTAssertEqual(r.verdict, .unread)
+        }
+        let unsicher = mit { $0.confidence = 0.5 }, nurModell = mit { $0.brand = "other"; $0.platform = "unknown" }, nurMarke = mit { $0.model = "" }
+        XCTAssertEqual(unsicher.verdict, .unsure)
+        XCTAssertEqual(nurModell.verdict, .notYet)
+        XCTAssertEqual(nurModell.brandName, "", "nie „Other“ als Marke")
+        XCTAssertEqual(nurMarke.verdict, .yes)
+        for r in [unsicher, nurModell, nurMarke] { XCTAssertTrue(r.isRead) }
+        for code in AppLang.codes {
+            let b = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
+            let t = { (k: String) in b.localizedString(forKey: k, value: "FEHLT", table: nil) }
+            XCTAssertNotEqual(t("label.verdict.unread"), "FEHLT", code)
+            XCTAssertNotEqual(t("label.verdict.unread"), t("label.verdict.unsure"), code)
+            XCTAssertTrue(t("label.year").contains("%@"), code)
+        }
+        XCTAssertNotEqual(CoreText.current("failure.notCounted"), "failure.notCounted")
+    }
+
     func testGescheitertKostetNichts() async throws {
         let (window, core) = try seite(beispiel: nil, dienst: nil)
         defer { window.isHidden = true; core.withdrawAIConsent() }
@@ -226,7 +274,7 @@ final class SchildAblaufTests: XCTestCase {
         XCTAssertEqual(Guide.LabelResult.example?.model, "OLED65C36LC")
         for code in AppLang.codes {
             let b = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
-            for k in ["label.off.title", "label.off", "label.example", "label.example.sub", "me.demo", "devices.demo.name"] + Guide.LabelResult.exampleReasons {
+            for k in ["label.off.title", "label.off", "label.example", "me.demo", "devices.demo.name"] + Guide.LabelResult.exampleReasons {
                 let s = b.localizedString(forKey: k, value: "FEHLT", table: nil)
                 XCTAssertNotEqual(s, "FEHLT", "\(code) \(k)")
                 for werkstatt in ["eingerichtet", "set up", "configur", "ingesteld", "skonfigur"] { XCTAssertFalse(s.contains(werkstatt), "\(code) \(k)") }

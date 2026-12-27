@@ -89,7 +89,6 @@
 "label.step2" = "Ricerca di modello e anno";
 "label.step3" = "Verifica del controllo via Wi-Fi";
 "label.title" = "L’etichetta nel riquadro";
-"label.unknown" = "non leggibile";
 "label.verdict.no" = "Non funziona";
 "label.verdict.notYet" = "Non ancora";
 "label.verdict.unsure" = "Probabilmente";
@@ -314,7 +313,11 @@
 "label.off.title" = "Al momento non è possibile";
 "label.off" = "Al momento Zapuno non può leggere la Sua foto. Non è stata inviata.";
 "label.example" = "Vedi un esempio";
-"label.example.sub" = "Ecco come appare un risultato.";
 "label.ex.1" = "Sull’etichetta c’è scritto «LG».";
 "label.ex.2" = "«OLED65C36LC» si legge per intero.";
 "label.ex.3" = "C3 nel nome del modello indica il 2023.";
+"plus.free.short" = "Un televisore resta gratis.";
+"plus.buy.once.price" = "Acquista a %@";
+"plus.buy.year.price" = "A %@ all’anno";
+"label.verdict.unread" = "Non riconosciuto";
+"label.year" = "Anno %@";

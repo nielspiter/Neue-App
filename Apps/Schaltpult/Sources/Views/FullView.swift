@@ -42,16 +42,20 @@ struct FullView: View {
                             .accessibilityAddTraits(.isHeader).padding(.top, tight ? 0 : 14)
                     }
                     // Bei sehr großer Schrift zählt zuerst der Preis; was dazukommt, steht dann darunter.
-                    if large { VStack(spacing: 0) { prices }.padding(.top, 8) }
-                    VStack(alignment: .leading, spacing: narrow ? 6 : 12) {
+                    if large {
+                        freeShort.padding(.top, 4)
+                        VStack(spacing: 0) { prices }.padding(.top, 8)
+                    }
+                    VStack(alignment: .leading, spacing: narrow ? 6 : (large ? PriceCard.between : 12)) {
                         benefit("plus.b1")
                         benefit("plus.b2")
                     }
                     .font(large ? .system(size: card.benefit) : StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, large ? PriceCard.below : (tight ? 8 : 16))
                     if tight && !narrow { free.padding(.top, 10) }
                     if !large { VStack(alignment: .leading, spacing: 0) { prices }.padding(.top, tight ? 14 : 24) }
+                    // Größte Schrift: „Wiederherstellen“ gleich darunter, damit es ohne Rollen zu erkennen ist.
+                    if large { legal.padding(.top, PriceCard.toRestore) }
                     if !tight || narrow { free.padding(.top, narrow ? 28 : 24) }
-                    if large { small.padding(.top, 24) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 480)
@@ -89,6 +93,12 @@ struct FullView: View {
 
     private var free: some View { Text(T("plus.free")).font(StyleFont.text(15)).foregroundStyle(Palette.sub) }
 
+    /// Größte Schrift: „Ein Fernseher bleibt gratis.“ in einer Zeile; der ganze Satz steht weiter unten.
+    private var freeShort: some View {
+        let words = T("plus.free.short"), points = Fit.size([words], in: min(Screen.size.width, 480) - 48, card.free, least: 0.7)
+        return Text(words).font(.system(size: points, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+    }
+
     // MARK: Preise
 
     @ViewBuilder private var prices: some View {
@@ -112,16 +122,15 @@ struct FullView: View {
 
     private var footer: some View {
         VStack(spacing: 8) {
-            if large, let selected {
-                // Der Preis mit seinem Zeitraum bleibt immer neben dem Kaufknopf stehen.
-                let line = selected.price + " " + T(isOnce ? "plus.per.once" : "plus.per.year")
-                Text(line).font(.system(size: Fit.size([line], in: Screen.size.width - 32, card.total, least: 0.6), weight: .semibold))
-                    .foregroundStyle(Palette.ink).lineLimit(1)
+            // Größte Schrift: Die Antwort des App Store steht am Knopf, sonst läge sie außerhalb des Bilds.
+            if large, let note {
+                Text(note).font(.system(size: card.free, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             if selected == nil && !purchases.isLoading {
                 MainButton(title: T("plus.retry")) { Task { await purchases.reloadProducts() } }
             } else {
-                MainButton(title: buyTitle, height: narrow ? 52 : 60) { Task { await buy() } }.disabled(isBusy || selected == nil)
+                MainButton(title: buyTitle, height: narrow ? 52 : 60, most: large ? card.buy : nil) { Task { await buy() } }.disabled(isBusy || selected == nil)
             }
             if !large { small }
         }
@@ -134,20 +143,20 @@ struct FullView: View {
 
     private var buyTitle: String {
         if isBusy { return T("plus.loading.buy") }
-        return T(large ? "plus.buy.short" : (isOnce ? "plus.buy.once" : "plus.buy.year"))
+        guard large else { return T(isOnce ? "plus.buy.once" : "plus.buy.year") }
+        // Größte Schrift: Der Preis steht im Knopf, dafür bleibt darüber Platz für alles, was man dafür bekommt.
+        return selected.map { T(isOnce ? "plus.buy.once.price" : "plus.buy.year.price", $0.price) } ?? T("plus.buy.short")
     }
 
     private var small: some View {
         VStack(spacing: 4) {
             if let note { Text(note).font(StyleFont.text(15, .semibold)).foregroundStyle(Palette.ink) }
-            if let selected {
-                Text(T(isOnce ? "plus.fine.once" : "plus.fine.year", selected.price)).font(StyleFont.text(13)).foregroundStyle(Palette.sub)
-            }
+            fine
             // In einer Zeile; passt es nicht (große Schrift, lange Sprache), untereinander.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 24) { links }
-                HStack(spacing: 10) { links }
-                VStack(spacing: 0) { links }
+                HStack(spacing: 24) { restore; terms }
+                HStack(spacing: 10) { restore; terms }
+                VStack(spacing: 0) { restore; terms }
             }
         }
         .multilineTextAlignment(.center)
@@ -155,15 +164,38 @@ struct FullView: View {
         .frame(maxWidth: .infinity)
     }
 
-    @ViewBuilder private var links: some View {
+    /// Dasselbe bei größter Schrift, untereinander.
+    private var legal: some View {
+        VStack(spacing: 0) {
+            restore
+            fine.padding(.vertical, 4)
+            terms
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder private var fine: some View {
+        if let selected {
+            Text(T(isOnce ? "plus.fine.once" : "plus.fine.year", selected.price)).font(.system(size: smallPoints)).foregroundStyle(Palette.sub)
+        }
+    }
+
+    private var smallPoints: CGFloat { large ? min(StyleFont.points(13), card.small) : StyleFont.points(13) }
+
+    private var restore: some View {
         link(T("plus.restore")) { Task { note = T(await purchases.restore() ? "plus.restore.ok" : "plus.restore.none") } }
+    }
+
+    @ViewBuilder private var terms: some View {
         link(T("plus.terms")) { openURL(core.config.legal.terms) }
         link(T("plus.privacy")) { openURL(core.config.legal.privacy) }
     }
 
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(StyleFont.text(13)).foregroundStyle(Palette.sub).lineLimit(1).frame(minHeight: 44).contentShape(Rectangle())
+            Text(title).font(.system(size: smallPoints)).foregroundStyle(Palette.sub).lineLimit(1).frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -191,28 +223,41 @@ struct PriceCard {
     let period: CGFloat
     /// „Kein Abo“, „Jederzeit kündbar“: bei größter Schrift in einer eigenen Zeile unter dem Zeitraum.
     let note: CGFloat
-    /// Was dazukommt, und die Preiszeile über dem Knopf.
+    /// Was dazukommt.
     let benefit: CGFloat
-    let total: CGFloat
+    /// Größte Schrift: der Satz unter dem Titel, die Aufschrift des Knopfs, Wiederherstellen und Bedingungen.
+    let free: CGFloat
+    let buy: CGFloat
+    let small: CGFloat
     let radius: CGFloat
     let edge: CGFloat
     let mark: CGFloat
+    /// Der Zeitraum steht neben dem Betrag statt darunter.
+    let isShort: Bool
 
-    /// Größte Schrift: Beide Preise stehen mit Zeitraum und Bedingung ganz da und darunter ganz, was man zuerst dafür bekommt. Auf kleinen
-    /// Bildschirmen (320 pt breit oder unter 600 hoch) wird es dafür knapper.
+    /// Größte Schrift: Beide Preise stehen mit Zeitraum und Bedingung ganz da und darunter ganz, was man dafür bekommt. Auf kleinen
+    /// Bildschirmen (320 pt breit oder unter 750 hoch) wird es dafür knapper.
     init(_ screen: CGSize, large: Bool) {
+        isShort = large && (screen.height < 750 || screen.width < 360)
         if !large {
-            height = screen.width < 360 ? 84 : 104; price = 32; period = 20; note = 15; benefit = 17; total = 17
+            height = screen.width < 360 ? 84 : 104; price = 32; period = 20; note = 15; benefit = 17; free = 15; buy = 17; small = 13
             radius = 52; edge = PriceSide.edge(screen.width); mark = 21
-        } else if screen.height < 600 || screen.width < 360 {
-            height = 92; price = 28; period = 18; note = 18; benefit = 24; total = 26; radius = 44; edge = 26; mark = 26
+        } else if isShort {
+            height = 76; price = 26; period = 18; note = 18; benefit = 21; free = 20; buy = 24; small = 21; radius = 38; edge = 24; mark = 24
         } else {
-            height = 132; price = 40; period = 26; note = 24; benefit = 28; total = 34; radius = 60; edge = 32; mark = 32
+            height = 132; price = 40; period = 26; note = 24; benefit = 28; free = 26; buy = 32; small = 26; radius = 60; edge = 32; mark = 32
         }
     }
 
-    /// Zwischen den Preisen und dem ersten Vorteil, größte Schrift.
-    static let below: CGFloat = 16
+    /// Größte Schrift: zwischen den Preisen und dem ersten Vorteil, zwischen den Vorteilen, bis „Wiederherstellen“.
+    static let below: CGFloat = 14, between: CGFloat = 10, toRestore: CGFloat = 6
+
+    /// Steht der Zeitraum neben diesem Betrag? Nur, wo er dafür höchstens ein Fünftel kleiner wird. Dazu seine Größe.
+    func periodLook(_ price: String, _ period: String, screen: CGFloat) -> (beside: Bool, size: CGFloat) {
+        let rest = room(screen) - Fit.width(price, self.price) - 8, size = Fit.size([period], in: rest, self.period, least: 0.1, weight: .medium)
+        if isShort && size >= 0.8 * self.period { return (true, size) }
+        return (false, Fit.size([period], in: room(screen), self.period, least: 0.5, weight: .medium))
+    }
 
     /// Platz für die Zeilen neben dem Haken.
     func room(_ screen: CGFloat) -> CGFloat { min(screen, 480) - 32 - 2 * edge - mark - 10 }
@@ -290,11 +335,15 @@ private struct PricePill: View {
         let large = size.isAccessibilitySize, card = PriceCard(Screen.size, large: large)
         let room = card.room(Screen.size.width), below = card.noteLines(side, screen: Screen.size.width), shape = RoundedRectangle(cornerRadius: card.radius, style: .circular)
         let look = PriceSide.fit(side, in: PriceSide.room(price, period, screen: Screen.size.width), StyleFont.points(15))
+        let span = card.periodLook(price, period, screen: Screen.size.width)
+        let line = span.beside ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
         Button(action: action) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(price).font(.system(size: large ? Fit.size([price], in: room, card.price, least: 0.5) : card.price, weight: .semibold)).monospacedDigit()
-                    Text(period).font(.system(size: large ? Fit.size([period], in: room, card.period, least: 0.5) : card.period, weight: .medium))
+                    line {
+                        Text(price).font(.system(size: large ? Fit.size([price], in: room, card.price, least: 0.5) : card.price, weight: .semibold)).monospacedDigit()
+                        Text(period).font(.system(size: large ? span.size : card.period, weight: .medium))
+                    }
                     if large { Text(below.lines.joined(separator: "\n")).font(.system(size: below.size)) }
                 }
                 .foregroundStyle(Palette.ink)
@@ -306,7 +355,7 @@ private struct PricePill: View {
                     if !large { Text(look.lines.joined(separator: "\n")).font(.system(size: look.size)).foregroundStyle(Palette.sub).multilineTextAlignment(.trailing).fixedSize() }
                 }
             }
-            .padding(.horizontal, card.edge).padding(.vertical, large ? 8 : 0)
+            .padding(.horizontal, card.edge).padding(.vertical, large ? 6 : 0)
             .frame(maxWidth: .infinity, minHeight: card.height)
             .background(on ? Palette.steer : Palette.bg, in: shape)
             .overlay(shape.strokeBorder(on ? Palette.blue : Palette.rim, lineWidth: on ? 2.5 : 1.5))

@@ -89,7 +89,6 @@
 "label.step2" = "Model en jaar zoeken";
 "label.step3" = "Bediening via wifi controleren";
 "label.title" = "Typeplaatje in het kader";
-"label.unknown" = "niet leesbaar";
 "label.verdict.no" = "Werkt niet";
 "label.verdict.notYet" = "Nog niet";
 "label.verdict.unsure" = "Waarschijnlijk";
@@ -314,7 +313,11 @@
 "label.off.title" = "Nu niet mogelijk";
 "label.off" = "Zapuno kan uw foto op dit moment niet lezen. De foto is niet verstuurd.";
 "label.example" = "Voorbeeld bekijken";
-"label.example.sub" = "Zo ziet een resultaat eruit.";
 "label.ex.1" = "Op de sticker staat ‘LG’.";
 "label.ex.2" = "‘OLED65C36LC’ is volledig leesbaar.";
 "label.ex.3" = "C3 in de modelnaam staat voor 2023.";
+"plus.free.short" = "Eén tv blijft gratis.";
+"plus.buy.once.price" = "Kopen voor %@";
+"plus.buy.year.price" = "Voor %@ per jaar";
+"label.verdict.unread" = "Niet herkend";
+"label.year" = "Bouwjaar %@";

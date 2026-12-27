@@ -89,7 +89,6 @@
 "label.step2" = "Modell und Jahr bestimmen";
 "label.step3" = "Steuerung im WLAN prüfen";
 "label.title" = "Typenschild in den Rahmen";
-"label.unknown" = "nicht lesbar";
 "label.verdict.no" = "Geht nicht";
 "label.verdict.notYet" = "Noch nicht";
 "label.verdict.unsure" = "Wahrscheinlich";
@@ -314,7 +313,11 @@
 "label.off.title" = "Zurzeit nicht möglich";
 "label.off" = "Zapuno kann Ihr Foto gerade nicht auswerten. Es wurde nicht verschickt.";
 "label.example" = "Beispiel ansehen";
-"label.example.sub" = "So sieht ein Ergebnis aus.";
 "label.ex.1" = "Auf dem Schild steht „LG“.";
 "label.ex.2" = "„OLED65C36LC“ ist ganz lesbar.";
 "label.ex.3" = "C3 im Modellnamen steht für 2023.";
+"plus.free.short" = "Ein Fernseher bleibt gratis.";
+"plus.buy.once.price" = "Für %@ kaufen";
+"plus.buy.year.price" = "Für %@ pro Jahr";
+"label.verdict.unread" = "Nicht erkannt";
+"label.year" = "Baujahr %@";

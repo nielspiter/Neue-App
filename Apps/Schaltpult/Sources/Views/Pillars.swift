@@ -55,8 +55,10 @@ struct VolumePillar: View {
     private var ready: Bool { store.isLit }
     /// Stumm: Die letzte Zahl bleibt durchgestrichen stehen.
     private var level: Int? { ready ? store.volume?.level : nil }
-    /// Zeichen, Zahl und Wort stehen mitten in dem Platz, den der Pegel übrig lässt; ohne Pegel mitten in der Säule.
-    private var aside: CGFloat { level == nil ? 0 : PillarMetrics.aside(size) }
+    /// Zeichen, Zahl und Wort stehen mitten in dem Platz, den der Pegel übrig lässt. Der bleibt auch frei, wenn der Fernseher aus ist oder
+    /// nicht antwortet: So springen Plus und Minus nicht. Wo die Marke nie etwas meldet, stehen sie mitten in der Säule.
+    private var sparesGauge: Bool { Self.sparesGauge(store.current?.brand, level: level) }
+    nonisolated static func sparesGauge(_ brand: TVBrand?, level: Int?) -> Bool { level != nil || brand?.tellsVolume == true }
 
     var body: some View {
         ZStack {
@@ -70,8 +72,7 @@ struct VolumePillar: View {
                     .offset(y: size.height / 4 + shift)
                 middle
             }
-            .offset(x: -aside)
-            .animation(still ? nil : .easeOut(duration: 0.2), value: level == nil)
+            .offset(x: sparesGauge ? -PillarMetrics.aside(size) : 0)
         }
         .foregroundStyle(ready ? Palette.onTone : Palette.sub)
         .frame(width: size.width, height: size.height)
@@ -106,7 +107,7 @@ struct VolumePillar: View {
 
     private var middle: some View {
         let word = T("pult.volume.short")
-        let room = level == nil ? size.width - PillarMetrics.air : PillarMetrics.room(size)
+        let room = sparesGauge ? PillarMetrics.room(size) : size.width - PillarMetrics.air
         let font = Fit.size([word], in: room, PillarMetrics.word(size.height, large: large), least: 0.5)
         return VStack(spacing: 0) {
             // Sehr niedrig (Tastatur offen): nur eins von beiden.
@@ -184,9 +185,12 @@ enum PillarMetrics {
     /// Zahl und Wort passen zwischen Plus und Minus; nur bei offener iPhone-Tastatur ist die Säule niedriger.
     static func holdsNumberAndWord(_ height: CGFloat) -> Bool { height >= 185 }
     static func symbol(_ large: Bool) -> CGFloat { large ? 32 : 28 }
-    /// Abstand des Zeichens von der Mitte seiner Hälfte, nach außen: Es sitzt 66 pt vom Rand (niedrige Säule: 50 oder 44 pt, bei offener
+    /// Abstand des Zeichens von der Mitte seiner Hälfte, nach außen: Es sitzt 66 pt vom Rand (niedrige Säule: 50, 44 oder 40 pt, bei offener
     /// iPhone-Tastatur 34), bei Sender und Ton gleich.
-    static func shift(_ height: CGFloat) -> CGFloat { height / 4 - (height < 185 ? 34 : (height < 200 ? 44 : (height < 250 ? 50 : 66))) }
+    static func shift(_ height: CGFloat) -> CGFloat {
+        let steps: [(below: CGFloat, edge: CGFloat)] = [(185, 34), (195, 40), (200, 44), (250, 50)]
+        return height / 4 - (steps.first { height < $0.below }?.edge ?? 66)
+    }
 
     /// Der Pegel: ein schmaler Streifen am geraden Stück des Außenrands. Auf 320 pt breiten iPhones ist er noch schmaler.
     static func gauge(_ size: CGSize) -> CGRect {

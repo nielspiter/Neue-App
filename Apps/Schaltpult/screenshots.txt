@@ -67,6 +67,7 @@
 30g-kamera-verboten -shotStage 2 -seedDemo YES -startPage label -shotCamera denied
 30h-typenschild-liest -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState reading
 30i-foto-zu-dunkel -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState weak
+30n-schild-nicht-erkannt -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState unread
 30j-ohne-internet -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState offline
 30k-kamera-fr -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -AppleLanguages (fr) -AppleLocale fr_FR
 30l-kamera-laedt -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState loading

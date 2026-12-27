@@ -500,8 +500,9 @@ final class SenderwechselTests: XCTestCase {
         // Marken ohne Auskunft werden nicht gefragt.
         let (r, _) = await pult(.roku, ["ARD", "ZDF"])
         XCTAssertNil(r.station)
-        // War vorher keiner bekannt, wird der neue nur gemerkt.
+        // War vorher keiner bekannt, wird der neue nur gemerkt, und erst, wenn der Fernseher sicher umgeschaltet hat.
         let (t, g) = await pult(.philips, [nil])
+        t.zapLate = 0.2
         g.sender = ["ZDF"]
         t.press(.channelUp)
         try await warte { await t.station == "ZDF" }
@@ -574,6 +575,39 @@ final class SenderwechselTests: XCTestCase {
         XCTAssertEqual(t.echo, .text(TVBrand.philips.word(.channelUp)))
     }
 
+    /// X1: Der alte Sender ist nicht bekannt, und der Fernseher braucht länger als vier Nachfragen. „ARD“ kann noch der alte sein: Er wird
+    /// weder gezeigt noch gemerkt, auch nicht beim nächsten Druck. Später wird in Ruhe einmal nachgesehen.
+    func testUnbekannterAlterSender() async throws {
+        let (s, g) = await pult(.philips, [nil])
+        XCTAssertEqual(s.zapLate, 6)
+        for sender in ["ARD", "ZDF"] {
+            g.sender = [sender]
+            s.press(.channelUp)
+            try await Task.sleep(nanoseconds: 700_000_000)
+            XCTAssertNil(s.station)
+            XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)), "nie „ARD → ZDF“, es läuft schon 3sat")
+        }
+        s.zapLate = 0.3
+        g.sender = ["ZDF", "ZDF", "ZDF", "ZDF", "3sat"]
+        s.press(.channelUp)
+        try await warte { await s.station == "3sat" }
+        XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)), "nur gemerkt")
+        g.sender = ["KiKA"]
+        s.press(.channelUp)
+        try await warte { await s.echo == .station(from: "3sat", to: "KiKA", up: true) }
+    }
+
+    /// X1: Gemerkt ist ARD, mit der alten Fernbedienung läuft RTL, und der Fernseher schaltet langsam um. „ARD → RTL“ steht nie da.
+    func testLangsamNachDerAltenFernbedienung() async throws {
+        let (s, g) = await pult(.philips, ["ARD"])
+        s.zapLate = 0.3
+        g.sender = ["RTL", "RTL", "RTL", "SAT.1"]
+        s.press(.channelUp)
+        try await warte { await s.station == "SAT.1" }
+        XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)))
+        XCTAssertNotEqual(s.said, "RTL")
+    }
+
     /// Eine andere Taste geht vor: Die späte Meldung überdeckt ihre Antwort nicht.
     func testAndereTasteGehtVor() async throws {
         let (s, _) = await pult(.philips, ["ARD", "ZDF"])
@@ -640,31 +674,48 @@ final class Runde12MasseTests: XCTestCase {
         return { b.localizedString(forKey: $0, value: "FEHLT", table: nil) }
     }
 
-    private let schirme: [(CGFloat, CGFloat, CGFloat)] = [(320, 568, 20), (320, 693, 44), (375, 667, 20), (375, 812, 50), (393, 852, 59), (402, 874, 62), (440, 956, 62)]
+    private let schirme: [(CGFloat, CGFloat, CGFloat)] = [(320, 568, 20), (320, 693, 44), (375, 667, 20), (375, 812, 50), (393, 852, 59), (402, 874, 62), (430, 932, 59), (440, 956, 62)]
 
-    /// 3: In größter Schrift stehen ohne Rollen beide Preise mit Zeitraum und Bedingung („Kein Abo“) da und darunter der ganze erste Vorteil,
-    /// in jeder Sprache und auf jedem iPhone.
-    func testPreiseBedingungenUndDerErsteVorteil() throws {
+    /// Größte Schrift, ohne Rollen, in jeder Sprache und auf jedem iPhone: „Ein Fernseher bleibt gratis.“, beide Preise mit Zeitraum und
+    /// Bedingung („Kein Abo“, „Jederzeit kündbar“), beide Vorteile ganz, und „Wiederherstellen“ ist zu erkennen.
+    func testPreiseBedingungenUndBeideVorteile() throws {
         for code in AppLang.codes {
             let t = try texte(code)
             for (w, h, top) in schirme {
-                let k = PriceCard(CGSize(width: w, height: h), large: true), was = "\(code) \(w)x\(h)"
+                let k = PriceCard(CGSize(width: w, height: h), large: true), was = "\(code) \(w)x\(h)", platz = min(w, 480) - 48
                 var hoch: CGFloat = 0
                 for (preis, zeit, satz) in [("19,99 €", "plus.per.once", "plus.once.note"), ("4,99 €", "plus.per.year", "plus.year.note")] {
-                    let note = k.noteLines(t(satz), screen: w), zeitraum = Fit.size([t(zeit)], in: k.room(w), k.period, least: 0.5)
-                    XCTAssertLessThanOrEqual(Fit.width(preis, k.price), k.room(w), was)
+                    let note = k.noteLines(t(satz), screen: w), zeitraum = k.periodLook(preis, t(zeit), screen: w)
+                    XCTAssertEqual(zeitraum.beside, k.isShort, was)
+                    let breit: CGFloat = Fit.width(preis, k.price) + (zeitraum.beside ? 8 + Fit.width(t(zeit), zeitraum.size, .medium) : 0)
+                    XCTAssertLessThanOrEqual(breit, k.room(w) + 0.5, was)
+                    XCTAssertGreaterThanOrEqual(zeitraum.size, 14, was)
                     XCTAssertGreaterThanOrEqual(note.size, 13.5, was)
                     for z in note.lines { XCTAssertLessThanOrEqual(Fit.width(z, note.size, .regular), k.room(w) + 0.5, "\(was) „\(z)“") }
-                    let text: CGFloat = k.price + zeitraum + CGFloat(note.lines.count) * note.size
-                    hoch += max(k.height, 16 + 1.2 * text)
+                    let text: CGFloat = k.price + (zeitraum.beside ? 0 : zeitraum.size) + CGFloat(note.lines.count) * note.size
+                    hoch += max(k.height, 12 + 1.2 * text)
                 }
-                let font = UIFont.systemFont(ofSize: k.benefit)
-                let vorteil = (t("plus.b1") as NSString).boundingRect(with: CGSize(width: min(w, 480) - 48 - 32, height: 900), options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
-                // Kreuz und Titel in einer Zeile; unten Preiszeile und Knopf mit ihren Rändern.
-                let luft: CGFloat = 56 + PriceCard.gap(large: true) + PriceCard.below, bis: CGFloat = luft + hoch + vorteil
-                let fuss: CGFloat = 96 + 1.2 * k.total, unten: CGFloat = h > 680 ? 34 : 0
-                let frei: CGFloat = h - top - unten - fuss - SoftBottom.height
-                XCTAssertLessThanOrEqual(bis, frei, was)
+                let gratis = Fit.size([t("plus.free.short")], in: platz, k.free, least: 0.7)
+                XCTAssertNotEqual(t("plus.free.short"), "FEHLT", code)
+                XCTAssertLessThanOrEqual(Fit.width(t("plus.free.short"), gratis), platz + 0.5, was)
+                func hoehe(_ key: String) -> CGFloat {
+                    (t(key) as NSString).boundingRect(with: CGSize(width: platz - 32, height: 900), options: [.usesLineFragmentOrigin], attributes: [.font: UIFont.systemFont(ofSize: k.benefit)], context: nil).height
+                }
+                // Kreuz und Titel in einer Zeile, darunter der Gratis-Satz; unten der Knopf mit seinen Rändern.
+                let kopf: CGFloat = 52 + 1.2 * gratis + 8, preise: CGFloat = hoch + PriceCard.gap(large: true) + PriceCard.below
+                let vorteile: CGFloat = kopf + preise + hoehe("plus.b1") + PriceCard.between + hoehe("plus.b2")
+                let unten: CGFloat = h > 680 ? 34 : 0, frei: CGFloat = h - top - unten - 74
+                XCTAssertLessThanOrEqual(vorteile, frei - SoftBottom.height, was)
+                // Die Zeile „Wiederherstellen“ ist 44 pt hoch: Ihre Schrift endet, bevor sie ganz ausgeblendet ist.
+                let schrift: CGFloat = vorteile + PriceCard.toRestore + 22 + 0.4 * k.small
+                XCTAssertLessThanOrEqual(schrift, frei - 0.3 * SoftBottom.height, "\(was): Wiederherstellen")
+                // Der Knopf nennt den Preis in einer Zeile.
+                for (key, preis) in [("plus.buy.once.price", "19,99 €"), ("plus.buy.year.price", "4,99 €")] {
+                    let satz = String(format: t(key), preis), punkte = Fit.size([satz], in: MainButton.room(w), k.buy, least: 0.6)
+                    XCTAssertTrue(satz.contains(preis), was)
+                    XCTAssertLessThanOrEqual(Fit.width(satz, punkte), MainButton.room(w) + 0.5, "\(was) „\(satz)“")
+                    XCTAssertGreaterThanOrEqual(punkte, 18, was)
+                }
                 let titel = Fit.size([t("paywall.headline")], in: FullView.headlineRoom(w), 44, least: 0.5)
                 XCTAssertLessThanOrEqual(Fit.width(t("paywall.headline"), titel), FullView.headlineRoom(w) + 0.5, was)
                 XCTAssertGreaterThanOrEqual(titel, k.benefit, "\(was): der Titel ist größer als der Text")
@@ -673,7 +724,7 @@ final class Runde12MasseTests: XCTestCase {
         for (w, h, _) in schirme { for large in [false, true] {
             let k = PriceCard(CGSize(width: w, height: h), large: large)
             XCTAssertGreaterThanOrEqual(k.height / 2, k.radius - 10)
-            XCTAssertGreaterThanOrEqual(k.height, 84)
+            XCTAssertGreaterThanOrEqual(k.height, k.isShort ? 76 : 84)
         } }
     }
 
@@ -772,7 +823,7 @@ final class Runde13MasseTests: XCTestCase {
         return { b.localizedString(forKey: $0, value: "FEHLT", table: nil) }
     }
 
-    private let schirme: [(CGFloat, CGFloat, CGFloat)] = [(320, 568, 20), (320, 693, 44), (375, 667, 20), (375, 812, 50), (393, 852, 59), (402, 874, 62), (440, 956, 62)]
+    private let schirme: [(CGFloat, CGFloat, CGFloat)] = [(320, 568, 20), (320, 693, 44), (375, 667, 20), (375, 812, 50), (393, 852, 59), (402, 874, 62), (430, 932, 59), (440, 956, 62)]
 
     private func hoehe(_ s: String, _ breite: CGFloat, _ punkte: CGFloat, _ gewicht: UIFont.Weight) -> CGFloat {
         (s as NSString).boundingRect(with: CGSize(width: breite, height: 2000), options: [.usesLineFragmentOrigin], attributes: [.font: UIFont.systemFont(ofSize: punkte, weight: gewicht)], context: nil).height
@@ -792,6 +843,11 @@ final class Runde13MasseTests: XCTestCase {
                     XCTAssertLessThanOrEqual(look.height, l.rowHeight + 0.1, was)
                     for z in worte.flatMap(look.lines) { XCTAssertLessThanOrEqual(Fit.width(z, look.size, large ? .semibold : .medium), room + 0.5, "\(was) „\(z)“") }
                     for wort in worte { XCTAssertLessThanOrEqual(look.lines(wort).count, 2, "\(was) „\(wort)“") }
+                    // Runde 14: unter dem letzten Wort mindestens 12 pt bis zum Rand, über dem Zeichen mindestens 12 pt bis „Zurück“ und „Start“.
+                    XCTAssertGreaterThanOrEqual(h - l.rowY - look.height / 2, 11.9, "\(was): Rand")
+                    let ecke: CGFloat = 30 + 1.2 * (large ? 19 : 15), reihe: CGFloat = l.rowY - look.height / 2
+                    XCTAssertGreaterThanOrEqual(reihe - l.corners[2].y - ecke / 2, 12, "\(was): zwei Gruppen")
+                    XCTAssertTrue(worte.map(look.lines).contains { $0.joined(separator: " ") == t(keys[1]) }, "das ganze Wort")
                 }
             } }
         }
@@ -857,18 +913,35 @@ final class Runde13MasseTests: XCTestCase {
         }
     }
 
-    /// 4: Größte Schrift: Fernseher, Name und eine Zeile Angaben; Marke und Jahr ganz, die Modellnummer im Menü.
-    func testGeraetInHoechstensDreiZeilen() {
+    /// Größte Schrift: Name neben dem Fernseher und deutlich größer als die Angaben. Zwei Geräte, „Fernseher hinzufügen“ mit ganzem Text
+    /// und „Ich“ stehen ohne Rollen da, in jeder Sprache und auf jedem iPhone.
+    func testZweiGeraeteUndHinzufuegenOhneRollen() throws {
         let d = TVDevice(name: "Wohnzimmer", brand: .lg, host: "192.0.2.1", model: "OLED65C36LC", year: 2023)
         XCTAssertEqual(d.brief, ["LG", "2023"])
         XCTAssertEqual(d.details, ["LG", "OLED65C36LC", "2023"], "bei normaler Schrift wie bisher")
-        for (w, narrow) in [(CGFloat(320), true), (375, false), (402, false)] {
-            let room = DeviceLineMetrics.room(w, narrow: narrow, large: true)
-            for zeile in ["Samsung · 2022", "Philips · 2019", "LG · 2023"] { XCTAssertLessThanOrEqual(Fit.width(zeile, 30 * 0.8, .regular), room, "\(zeile) \(w)") }
-            for name in ["Wohnzimmer", "Schlafzimmer"] { XCTAssertLessThanOrEqual(Fit.width(name, narrow ? 26 : 34), room, "\(name) \(w)") }
+        for (w, h, top) in schirme {
+            let narrow = w < 360, platz = DeviceLineMetrics.room(w, narrow: narrow, large: true), was = "\(w)x\(h)"
+            let zeile = Fit.size(["Samsung · 2022", "Philips · 2019", "LG · 2023"], in: platz, DeviceLineMetrics.briefPoints(narrow: narrow), least: 0.5, weight: .regular)
+            XCTAssertGreaterThanOrEqual(zeile, 18, was)
+            var name: CGFloat = 0
+            for wort in ["Wohnzimmer", "Schlafzimmer"] {
+                name = Fit.size([wort], in: platz, DeviceLineMetrics.namePoints(narrow: narrow), least: 0.6)
+                XCTAssertGreaterThanOrEqual(name, 1.2 * zeile, "\(was) \(wort)")
+            }
+            // Rand 14 oben und unten; Haken und Punkte 66, Name und Angaben.
+            let geraet: CGFloat = max(92, 28 + 1.2 * name + 4 + 1.2 * zeile, 28 + ListTV.size.height + 5)
+            XCTAssertLessThanOrEqual(geraet, 112, was)
+            for code in AppLang.codes {
+                let t = try texte(code), punkte = DeviceLineMetrics.addPoints(narrow: narrow)
+                let links: CGFloat = narrow ? 14 : 20, luecke: CGFloat = narrow ? 12 : 16
+                let breit: CGFloat = w - 32 - links - DeviceLineMetrics.scale(narrow: narrow, large: true) * 64 - 2 * luecke
+                for wort in t("devices.add").split(separator: " ").map(String.init) { XCTAssertLessThanOrEqual(Fit.width(wort, punkte), breit, "\(code) „\(wort)“") }
+                let neu: CGFloat = max(80, 28 + hoehe(t("devices.add"), breit, punkte, .semibold))
+                // Kopf mit Titel in 44 pt, 12 pt Luft, zwei Lücken; unten die Zeile „Ich“ und das Ausblenden.
+                let bis: CGFloat = 57 + 12 + 2 * geraet + 16 + neu
+                XCTAssertLessThanOrEqual(bis, h - top - (h > 680 ? 34 : 0) - 58 - SoftBottom.height, "\(code) \(was)")
+            }
         }
-        // Rand, Fernseher mit Füßchen, Abstand, Name, Angaben, Rand.
-        XCTAssertLessThanOrEqual(20 + 48 + 5 + 6 + 1.2 * 34 + 4 + 1.2 * 30 + 20, 190)
     }
 
     /// 4 und 6: Im Feld auf „Ich“ ist der Titel die größte Zeile, und die Gratis-Fotos sind ohne Vorwissen zu verstehen.
@@ -889,5 +962,100 @@ final class Runde13MasseTests: XCTestCase {
         XCTAssertEqual(MeView.photosLeft(2, of: 3), T("me.free.left", 2))
         XCTAssertEqual(MeView.photosLeft(1, of: 3), T("me.free.one"))
         XCTAssertEqual(MeView.photosLeft(0, of: 3), T("me.free.none"))
+    }
+}
+
+/// Runde 14: die letzten Stellen auf 320 pt und bei größter Schrift, gerechnet in allen Sprachen.
+@MainActor
+final class Runde14MasseTests: XCTestCase {
+    private func texte(_ code: String) throws -> (String) -> String {
+        let b = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
+        return { b.localizedString(forKey: $0, value: "FEHLT", table: nil) }
+    }
+
+    private let schirme: [(CGFloat, CGFloat, CGFloat)] = [(320, 568, 20), (320, 693, 44), (375, 667, 20), (375, 812, 50), (393, 852, 59), (402, 874, 62), (430, 932, 59), (440, 956, 62)]
+
+    private func hoehe(_ s: String, _ breite: CGFloat, _ punkte: CGFloat, _ gewicht: UIFont.Weight) -> CGFloat {
+        (s as NSString).boundingRect(with: CGSize(width: breite, height: 2000), options: [.usesLineFragmentOrigin], attributes: [.font: UIFont.systemFont(ofSize: punkte, weight: gewicht)], context: nil).height
+    }
+
+    /// 85f: Größte Schrift: Titel, Hauptknopf und „Einstellungen öffnen“ sind einzeilig, und alles bis dorthin steht ohne Rollen da.
+    func testHinweisSamtKnopfOhneRollen() throws {
+        // Aus dem Kern, `capture.openSettings`.
+        let oeffnen = ["de": "Einstellungen öffnen", "en": "Open Settings", "fr": "Ouvrir les Réglages", "es": "Abrir Ajustes", "it": "Apri Impostazioni", "pt": "Abrir Definições", "nl": "Instellingen openen", "pl": "Otwórz Ustawienia"]
+        for code in AppLang.codes {
+            let t = try texte(code), weg = try XCTUnwrap(oeffnen[code])
+            for (w, h, top) in schirme {
+                let narrow = w < 360, platz = min(w, 480) - 48, most = SearchView.buttonPoints(narrow: narrow), satz = SearchView.howPoints(narrow: narrow)
+                let was = "\(code) \(w)x\(h)"
+                for ende in ["devices.none.title", "search.stopped", "search.access"] {
+                    let titel = SearchView.titlePoints(t(ende), 44, screen: w)
+                    XCTAssertLessThanOrEqual(Fit.width(t(ende), titel), platz, was)
+                    XCTAssertGreaterThanOrEqual(titel, 24, was)
+                    let knopf = Fit.size([t("devices.search.again")], in: MainButton.room(w), most, least: 0.6)
+                    XCTAssertLessThanOrEqual(Fit.width(t("devices.search.again"), knopf), MainButton.room(w) + 0.5, was)
+                    let link = Fit.size([weg], in: platz, most, least: 0.6)
+                    XCTAssertLessThanOrEqual(Fit.width(weg, link), platz + 0.5, was)
+                    let oben: CGFloat = 4 + 1.2 * titel + 12 + hoehe(t("devices.none"), platz, satz, .medium)
+                    let mitte: CGFloat = (narrow ? 16 : 24) + max(60, 28 + 1.2 * knopf) + 8
+                    let rat: CGFloat = (narrow ? 8 : 16) + hoehe(t("search.hint"), platz, satz, .medium) + 8 + max(48, 1.2 * link)
+                    XCTAssertLessThanOrEqual(oben + mitte + rat, h - top - (h > 680 ? 34 : 0) - 48 - SoftBottom.height, was)
+                }
+            }
+        }
+    }
+
+    /// 86c, 86e: Der Titel steht in einer Zeile, und unter der letzten Reihe bleibt Luft. Die Wischfläche wird dabei nicht kleiner als bisher.
+    func testTippenUndWischenMitLuft() throws {
+        for code in AppLang.codes {
+            let t = try texte(code)
+            for (w, h, top) in schirme { for large in [false, true] {
+                let was = "\(code) \(w)x\(h) \(large)", titel = PageHead.single(t("kb.title"), 44, screen: w)
+                XCTAssertLessThanOrEqual(Fit.width(t("kb.title"), titel), w - 90 + 0.5, was)
+                XCTAssertGreaterThanOrEqual(titel, 22.5, was)
+                let mitte = h - PultLayout(size: CGSize(width: w, height: h), safeTop: 0, large: large).rowY
+                for keys in [["key.back", "key.home", "key.mute", "kb.play", "key.pause"], ["key.back", "key.home", "key.mute", "key.play"]] {
+                    let worte = keys.map(t), breit = min(w, 440) - 16, base: CGFloat = large ? 19 : 16, art: UIFont.Weight = large ? .semibold : .medium
+                    let rows = KeyColumns.rows(worte, in: breit, base, weight: art, large: large)
+                    var hoch: CGFloat = 0
+                    for (i, row) in rows.enumerated() {
+                        let k = rows.count == 1 ? KeyColumns(worte, in: breit, base, weight: art) : KeyColumns.thirds(worte, in: breit, base, weight: art)
+                        let zwei = zip(row, k.widths).contains { Fit.width(worte[$0], k.size, art) > $1 - 2 }
+                        // Rand 6, Zeichen 29, Abstand 4, Wort.
+                        let inhalt: CGFloat = 39 + (zwei ? 2 : 1) * 1.2 * k.size, unten = KeyRow.below(middle: mitte, two: zwei, rows: rows.count)
+                        hoch += KeyRow.height(two: zwei) + (i > 0 ? 4 : 0)
+                        guard i == rows.count - 1 else { continue }
+                        hoch += unten
+                        XCTAssertGreaterThanOrEqual(unten + KeyRow.height(two: zwei) - inhalt, rows.count > 1 ? 19 : 9, was)
+                    }
+                    // Kopf 48, Schreibzeile höchstens 92, 8 pt Luft.
+                    XCTAssertGreaterThanOrEqual(h - top - 48 - 92 - 8 - hoch, 210, was)
+                }
+            } }
+        }
+    }
+
+    /// 11, 31: Das Modell ist der größte Text und reißt nicht; „Beispiel“ steht klein darüber.
+    func testModellIstDerGroessteText() {
+        for (w, _, _) in schirme {
+            let normal = LabelResultView.modelPoints("LG OLED65C36LC", 32, screen: w), gross = LabelResultView.modelPoints("LG OLED65C36LC", 44, screen: w)
+            XCTAssertLessThanOrEqual(Fit.width("LG OLED65C36LC", normal), min(w, 480) - 48 + 0.5, "\(w): eine Zeile")
+            XCTAssertGreaterThanOrEqual(normal, 28)
+            XCTAssertLessThanOrEqual(Fit.width("OLED65C36LC", gross), min(w, 480) - 48 + 0.5)
+            // Fließtext wächst bis 2,2 mal 17 pt.
+            XCTAssertGreaterThan(gross, 17 * 2.2)
+            XCTAssertGreaterThan(gross, 1.3 * LabelResultView.exampleSmall)
+        }
+    }
+
+    /// 22c, 06: Plus und Minus stehen immer auf derselben Achse: mit Lautstärke, stumm, ausgeschaltet und ohne Verbindung.
+    func testPlusUndMinusSpringenNicht() {
+        for b in TVBrand.allCases {
+            let aus = VolumePillar.sparesGauge(b, level: nil)
+            XCTAssertEqual(aus, b.tellsVolume, b.rawValue)
+            // Wo eine Lautstärke gemeldet wird, ändert Ausschalten nichts.
+            if b.tellsVolume { XCTAssertEqual(aus, VolumePillar.sparesGauge(b, level: 18), b.rawValue) }
+        }
+        XCTAssertEqual(TVBrand.allCases.filter(\.tellsVolume), [.lg, .sony, .philips, .demo])
     }
 }

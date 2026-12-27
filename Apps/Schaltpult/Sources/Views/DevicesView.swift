@@ -29,7 +29,7 @@ struct DevicesView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .softBottom()
-            RowButton(symbol: "person", title: T("tab.me"), line: false) { nav.open(.me) }
+            RowButton(symbol: "person", title: T("tab.me"), line: false, most: DeviceLineMetrics.addPoints(narrow: Screen.isNarrow)) { nav.open(.me) }
                 .padding(.horizontal, 24)
         }
         .pageBackground()
@@ -65,10 +65,11 @@ struct DevicesView: View {
 
     private var add: some View {
         Button { nav.open(.search); connector.search() } label: {
-            // Größte Schriften: daneben, damit die Zeile auch unter zwei Fernsehern noch ganz zu lesen ist.
-            DeviceLine(picture: AddTV(), beside: !Screen.isNarrow) {
-                Text(T("devices.add")).font(StyleFont.text(17, .semibold)).foregroundStyle(Palette.blue)
+            DeviceLine(picture: AddTV()) {
+                Text(T("devices.add")).font(.system(size: min(StyleFont.points(17), DeviceLineMetrics.addPoints(narrow: Screen.isNarrow)), weight: .semibold))
+                    .foregroundStyle(Palette.blue)
             }
+            .padding(.trailing, size.isAccessibilitySize ? DeviceLineMetrics.gap : 0)
             .frame(minHeight: 80)
             .contentShape(Rectangle())
         }
@@ -83,19 +84,15 @@ struct DevicesView: View {
                     DeviceLine(picture: ListTV(face: store.listFace(of: d))) { DeviceWords(device: d, all: store.devices) }
                     if !large { check(on) }
                 }
-                .frame(minHeight: 104)
+                .frame(minHeight: large ? 92 : 104)
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressShrink())
             .accessibilityValue(on ? store.spokenState ?? "" : "")
             .accessibilityAddTraits(on ? .isSelected : [])
-            if !large { menu(d).padding(.trailing, DeviceLineMetrics.edge) }
-        }
-        // Größte Schrift: Haken und Punkte stehen neben dem Fernseher, die Wörter haben die ganze Breite.
-        .overlay(alignment: .topTrailing) {
-            if large {
-                HStack(spacing: 4) { check(on); menu(d) }
-                    .frame(height: ListTV.size.height).padding(.top, DeviceLineMetrics.largeEdge).padding(.trailing, DeviceLineMetrics.edge)
+            // Größte Schrift: der Haken über den Punkten, damit der Name daneben groß bleibt.
+            if large { VStack(spacing: 0) { check(on); menu(d) }.padding(.trailing, DeviceLineMetrics.largeEdge(narrow: Screen.isNarrow)) } else {
+                menu(d).padding(.trailing, DeviceLineMetrics.edge)
             }
         }
     }

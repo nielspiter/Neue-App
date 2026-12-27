@@ -91,7 +91,7 @@ enum StyleFont {
     static func titlePoints(_ size: CGFloat = 32) -> CGFloat { min(scaled(size, .title1), 44) }
     /// Gerätename und Kaufzustand: bis 34, damit „Wohnzimmer“ neben Haken und Menü ganz zu lesen ist.
     static var name: Font { .system(size: namePoints, weight: .semibold) }
-    static var namePoints: CGFloat { min(scaled(26, .title1), Screen.isNarrow ? 26 : 34) }
+    static var namePoints: CGFloat { min(scaled(26, .title1), DeviceLineMetrics.namePoints(narrow: Screen.isNarrow)) }
     /// Fließtext, Zeilen, Namen. Höchstens gut doppelt so groß, damit „Wiederherstellen“ nicht mitten im Wort bricht.
     static func text(_ size: CGFloat = 17, _ weight: Font.Weight = .regular) -> Font { .system(size: points(size), weight: weight) }
     static func points(_ size: CGFloat) -> CGFloat { min(scaled(size, .body), size * 2.2) }

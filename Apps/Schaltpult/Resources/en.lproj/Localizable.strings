@@ -89,7 +89,6 @@
 "label.step2" = "Finding model and year";
 "label.step3" = "Checking Wi-Fi control";
 "label.title" = "Fit the label in the frame";
-"label.unknown" = "not readable";
 "label.verdict.no" = "Won't work";
 "label.verdict.notYet" = "Not yet";
 "label.verdict.unsure" = "Probably";
@@ -314,7 +313,11 @@
 "label.off.title" = "Not possible right now";
 "label.off" = "Zapuno cannot read your photo at the moment. It was not sent.";
 "label.example" = "See an example";
-"label.example.sub" = "This is what a result looks like.";
 "label.ex.1" = "The label says “LG”.";
 "label.ex.2" = "“OLED65C36LC” is fully readable.";
 "label.ex.3" = "C3 in the model name stands for 2023.";
+"plus.free.short" = "One TV stays free.";
+"plus.buy.once.price" = "Buy for %@";
+"plus.buy.year.price" = "Buy for %@ per year";
+"label.verdict.unread" = "Not recognized";
+"label.year" = "Model year %@";

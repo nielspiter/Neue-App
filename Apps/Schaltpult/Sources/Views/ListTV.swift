@@ -113,37 +113,41 @@ struct AddTV: View {
 enum DeviceLineMetrics {
     static let edge: CGFloat = 10
     static let check: CGFloat = 22
-    /// Größte Schrift: So weit bleibt alles vom Rand der Karte.
-    static let largeEdge: CGFloat = 20
     static var lead: CGFloat { Screen.isNarrow ? 14 : 20 }
     static var gap: CGFloat { Screen.isNarrow ? 12 : 16 }
 
-    /// Breite für Name und Angaben. `large`: Der Fernseher steht darüber, Haken und Punkte neben ihm.
+    /// Größte Schrift: Haken und Punkte stehen übereinander, auf 320 pt ist auch der Fernseher kleiner.
+    static func largeEdge(narrow: Bool) -> CGFloat { narrow ? 4 : 10 }
+    static func scale(narrow: Bool, large: Bool) -> CGFloat { narrow && large ? 0.8125 : 1 }
+    /// Höchstens so groß werden Name, Angaben und „Fernseher hinzufügen“.
+    static func namePoints(narrow: Bool) -> CGFloat { narrow ? 26 : 34 }
+    static func briefPoints(narrow: Bool) -> CGFloat { narrow ? 19 : 23 }
+    static func addPoints(narrow: Bool) -> CGFloat { narrow ? 24 : 30 }
+
+    /// Breite für Name und Angaben.
     static func room(_ screen: CGFloat, narrow: Bool, large: Bool) -> CGFloat {
-        if large { return screen - 32 - 2 * largeEdge }
         let lead: CGFloat = narrow ? 14 : 20, gap: CGFloat = narrow ? 12 : 16
-        return screen - 32 - lead - ListTV.size.width - gap - check - 44 - edge
+        let right: CGFloat = large ? largeEdge(narrow: narrow) : check + edge
+        return screen - 32 - lead - scale(narrow: narrow, large: large) * ListTV.size.width - gap - 44 - right
     }
 }
 
-/// Fernseher links, Worte daneben; bei den größten Schriften darunter (`beside`: auch dann daneben).
+/// Fernseher links, Worte daneben.
 struct DeviceLine<Picture: View, Words: View>: View {
     @Environment(\.dynamicTypeSize) private var size
     let picture: Picture
-    var beside = false
     @ViewBuilder let words: () -> Words
 
     var body: some View {
-        let large = size.isAccessibilitySize
-        let layout = large && !beside ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: DeviceLineMetrics.gap))
-        layout {
+        let scale = DeviceLineMetrics.scale(narrow: Screen.isNarrow, large: size.isAccessibilitySize)
+        HStack(spacing: DeviceLineMetrics.gap) {
             // Die Beine reichen unter die Fläche.
-            picture.padding(.bottom, 5)
+            picture.scaleEffect(scale).frame(width: scale * ListTV.size.width, height: scale * ListTV.size.height).padding(.bottom, 5)
             words().multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, large ? DeviceLineMetrics.largeEdge : DeviceLineMetrics.lead).padding(.trailing, large ? DeviceLineMetrics.largeEdge : 0)
-        .padding(.vertical, large ? DeviceLineMetrics.largeEdge : 14)
+        .padding(.leading, DeviceLineMetrics.lead)
+        .padding(.vertical, 14)
     }
 }
 
@@ -161,7 +165,7 @@ struct DeviceWords: View {
             Text(device.name).font(.system(size: name, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(large ? 2 : nil)
             if large {
                 let lines = all.map { dotted($0.brief, large: false) }
-                Text(dotted(device.brief, large: false)).font(.system(size: Fit.size(lines, in: room, min(StyleFont.points(15), 30), least: 0.5, weight: .regular)))
+                Text(dotted(device.brief, large: false)).font(.system(size: Fit.size(lines, in: room, min(StyleFont.points(15), DeviceLineMetrics.briefPoints(narrow: Screen.isNarrow)), least: 0.5, weight: .regular)))
                     .foregroundStyle(Palette.sub).lineLimit(1)
             } else {
                 let look = DetailLines.fit(all.map(\.details), in: room, StyleFont.points(15))

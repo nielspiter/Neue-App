@@ -95,25 +95,27 @@ struct SearchView: View {
     /// dorthin unter „Nochmal suchen“.
     @ViewBuilder private var nothing: some View {
         let large = textSize.isAccessibilitySize, blocked = connector.isBlocked, hints = connector.hintsAccess
-        let look = SearchMetrics(height: Screen.size.height, large: large, hints: hints)
+        let look = SearchMetrics(height: Screen.size.height, large: large, hints: hints), narrow = large && Screen.isNarrow
+        // Größte Schrift: Knöpfe und Titel einzeilig, damit der Weg in die Einstellungen ganz im Bild steht.
+        let most: CGFloat? = large ? Self.buttonPoints(narrow: Screen.isNarrow) : nil
         // Auf 320 pt und bei größter Schrift geht der Text dem Bild vor.
         if (large && (blocked || hints)) || (hints && Screen.isNarrow) { Color.clear.frame(height: 4) } else { picture(look, still: true) }
         if large && (blocked || hints) {
-            headline(ended, nil, 17, look)
-            how(blocked ? (store.access.verdict == .denied ? "search.access.how" : "search.hint") : "devices.none").padding(.top, 12)
-        } else { headline(ended, T(blocked ? store.access.key(or: "devices.none") : "devices.none"), 17, look) }
+            headline(ended, nil, 17, look, oneLine: true)
+            how(blocked ? (store.access.verdict == .denied ? "search.access.how" : "search.hint") : "devices.none").padding(.top, narrow ? 8 : 12)
+        } else { headline(ended, T(blocked ? store.access.key(or: "devices.none") : "devices.none"), 17, look, oneLine: true) }
         if blocked {
-            SettingsButton { connector.mayTap() }.padding(.top, look.tight ? 16 : 24)
-            TextButton(title: T("devices.search.again"), action: again).padding(.top, large ? 12 : 0).padding(.bottom, 8)
+            SettingsButton(most: most) { connector.mayTap() }.padding(.top, look.tight || narrow ? 16 : 24)
+            TextButton(title: T("devices.search.again"), most: most, action: again).padding(.top, large ? 12 : 0).padding(.bottom, 8)
         } else {
-            MainButton(title: T("devices.search.again"), action: again).padding(.top, look.tight ? 16 : 24).padding(.bottom, 8)
+            MainButton(title: T("devices.search.again"), most: most, action: again).padding(.top, look.tight || narrow ? 16 : 24).padding(.bottom, 8)
         }
         if hints {
-            if large { how("search.hint").padding(.top, 16) } else {
+            if large { how("search.hint").padding(.top, narrow ? 8 : 16) } else {
                 Text(T("search.hint")).font(StyleFont.text(15, .medium)).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
             }
-            SettingsButton(quiet: true) { connector.leavesForSettings() }.padding(.top, large ? 8 : 0)
+            SettingsButton(quiet: true, most: most) { connector.leavesForSettings() }.padding(.top, large ? 8 : 0)
         }
     }
 
@@ -125,6 +127,13 @@ struct SearchView: View {
     /// Größte Schrift: So steht die ganze Anleitung samt Knopf auch auf 320 × 568 ohne Rollen da.
     static func howPoints(narrow: Bool) -> CGFloat { narrow ? 24 : 32 }
 
+    /// Knöpfe ohne Treffer und bei größter Schrift, höchstens.
+    static func buttonPoints(narrow: Bool) -> CGFloat { narrow ? 24 : 37 }
+    /// Titel ohne Treffer bei größter Schrift, immer in einer Zeile.
+    static func titlePoints(_ title: String, _ base: CGFloat, screen: CGFloat) -> CGFloat {
+        Fit.size([title], in: min(screen, 480) - 50, min(base, screen < 360 ? 30 : 40), least: 0.6)
+    }
+
     private func again() { if connector.mayTap() { connector.search() } }
 
     private func picture(_ look: SearchMetrics, still: Bool) -> some View {
@@ -134,10 +143,10 @@ struct SearchView: View {
     }
 
     /// `subPoints`: Größe des Satzes darunter; bei sehr großer Schrift ist er immer gleich groß.
-    private func headline(_ title: String, _ sub: String?, _ subPoints: CGFloat, _ look: SearchMetrics) -> some View {
+    private func headline(_ title: String, _ sub: String?, _ subPoints: CGFloat, _ look: SearchMetrics, oneLine: Bool = false) -> some View {
         // Bei normaler Schrift bleibt der Titel in einer Zeile.
         let base = StyleFont.titlePoints(look.tight ? 26 : 32), room = min(Screen.size.width, 480) - 50
-        let points = look.large ? min(base, 40) : Fit.size([title], in: room, base)
+        let points = look.large ? (oneLine ? Self.titlePoints(title, base, screen: Screen.size.width) : min(base, 40)) : Fit.size([title], in: room, base)
         return VStack(spacing: 8) {
             Text(title).font(.system(size: points, weight: .semibold)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
             if let sub { Text(sub).font(StyleFont.text(look.large ? 17 : subPoints, .medium)).foregroundStyle(Palette.ink) }

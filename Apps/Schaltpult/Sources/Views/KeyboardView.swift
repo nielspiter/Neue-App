@@ -17,7 +17,7 @@ struct KeyboardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PageHead(title: T("kb.title")) { nav.close(.keyboard) }
+            PageHead(title: T("kb.title"), oneLine: true) { nav.close(.keyboard) }
             VStack(alignment: .leading, spacing: 10) {
                 if canType { line } else { Text(T("kb.notSupported")).foregroundStyle(Palette.ink) }
                 message
@@ -230,6 +230,16 @@ struct KeyColumns {
     }
 }
 
+/// Höhe einer Reihe und die Luft unter der letzten: Kein Wort klebt am Rand des iPhones.
+enum KeyRow {
+    /// `two`: Ein Wort steht in zwei Zeilen.
+    static func height(two: Bool) -> CGFloat { two ? 86 : 60 }
+    /// Mitte wie die untere Reihe des Pults; bei zwei Reihen oder zwei Zeilen rückt sie höher, wenn es sonst eng würde.
+    static func below(middle: CGFloat, two: Bool, rows: Int) -> CGFloat {
+        max(rows > 1 ? 22 : (two ? 14 : 8), middle - (height(two: two) - 32))
+    }
+}
+
 /// Zurück, Start, Stumm und Abspielen. Wo die Marke zwei getrennte Befehle hat, stehen Abspielen und Pause als zwei Tasten da:
 /// Zapuno weiß nicht, was gerade läuft, und behauptet es auch nicht.
 private struct KeyboardKeys: View {
@@ -252,14 +262,14 @@ private struct KeyboardKeys: View {
         // Zwei Reihen: alle Spalten gleich breit, die untere steht mittig.
         let looks = rows.count == 1 ? [KeyColumns(words, in: width, base, weight: weight)] : rows.map { _ in KeyColumns.thirds(words, in: width, base, weight: weight) }
         VStack(spacing: 4) {
-            ForEach(rows.indices, id: \.self) { r in row(rows[r].map { list[$0] }, rows[r].map { words[$0] }, looks[r], weight, isLast: r == rows.count - 1) }
+            ForEach(rows.indices, id: \.self) { r in row(rows[r].map { list[$0] }, rows[r].map { words[$0] }, looks[r], weight, rows: rows.count, isLast: r == rows.count - 1) }
         }
     }
 
-    private func row(_ keys: [(TVKey, String)], _ words: [String], _ look: KeyColumns, _ weight: UIFont.Weight, isLast: Bool) -> some View {
+    private func row(_ keys: [(TVKey, String)], _ words: [String], _ look: KeyColumns, _ weight: UIFont.Weight, rows: Int, isLast: Bool) -> some View {
         let two = words.indices.contains { Fit.width(words[$0], look.size, weight) > look.widths[$0] - 2 }
         // Zeichen und erste Zeile stehen mittig auf der Höhe der unteren Reihe des Pults; eine zweite Zeile braucht Platz darunter.
-        let height: CGFloat = two ? 82 : 60, below = max(two && middle >= 50 ? 14 : 4, middle - (height - 32))
+        let height = KeyRow.height(two: two), below = KeyRow.below(middle: middle, two: two, rows: rows)
         return HStack(alignment: .top, spacing: 0) {
             ForEach(keys.indices, id: \.self) { i in
                 SymbolKey(symbol: keys[i].1, word: words[i], wordSize: look.size, symbolSize: 26, bold: weight == .semibold, color: store.isLit ? Palette.ink : Palette.sub, lines: 2, size: CGSize(width: look.widths[i], height: height)) {

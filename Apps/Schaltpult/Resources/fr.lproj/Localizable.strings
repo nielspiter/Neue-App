@@ -89,7 +89,6 @@
 "label.step2" = "Recherche du modèle et de l'année";
 "label.step3" = "Vérification de la commande par Wi-Fi";
 "label.title" = "L’étiquette dans le cadre";
-"label.unknown" = "illisible";
 "label.verdict.no" = "Incompatible";
 "label.verdict.notYet" = "Pas encore";
 "label.verdict.unsure" = "Probablement";
@@ -314,7 +313,11 @@
 "label.off.title" = "Impossible pour le moment";
 "label.off" = "Zapuno ne peut pas lire votre photo pour le moment. Elle n’a pas été envoyée.";
 "label.example" = "Voir un exemple";
-"label.example.sub" = "Voici à quoi ressemble un résultat.";
 "label.ex.1" = "L’étiquette indique « LG ».";
 "label.ex.2" = "« OLED65C36LC » est entièrement lisible.";
 "label.ex.3" = "C3 dans le nom du modèle correspond à 2023.";
+"plus.free.short" = "Un téléviseur reste gratuit.";
+"plus.buy.once.price" = "Acheter pour %@";
+"plus.buy.year.price" = "Pour %@ par an";
+"label.verdict.unread" = "Non reconnu";
+"label.year" = "Année %@";

@@ -21,6 +21,9 @@ enum Guide {
             Bundle.main.url(forResource: "DemoLabel", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
                 .flatMap { try? JSONDecoder().decode(LabelResult.self, from: $0) }
         }
+        /// Nichts zu lesen (Bildschirmfoto und Tests).
+        static let blank = LabelResult(found: "tv_label", brand: "unknown", model: "", year: 0, year_basis: "unknown", platform: "unknown",
+                                       wifi_control: "unknown", confidence: 0.1, reasons: [], retake: "closer")
         static let exampleReasons = ["label.ex.1", "label.ex.2", "label.ex.3"]
 
         /// Marke, die Schaltpult steuern kann (nil = nicht unterstützt).
@@ -37,9 +40,17 @@ enum Guide {
             }
         }
 
-        /// Ehrliche Aussage: geht / geht vielleicht / geht nicht.
+        /// Marke, wie sie auf dem Schild steht; leer, wenn sie nicht zu lesen oder nicht in der Liste ist.
+        var brandName: String { tvBrand?.name ?? (["", "unknown", "other"].contains(brand) ? "" : brand.capitalized) }
+
+        /// Hat der Dienst einen Fernseher erkannt und Marke oder Modell sicher genug gelesen? Nur das zählt als Gratis-Prüfung.
+        var isRead: Bool {
+            found != "other" && confidence >= 0.35 && !(brandName + model).trimmingCharacters(in: .whitespaces).isEmpty
+        }
+
+        /// Ehrliche Aussage: geht / geht vielleicht / geht nicht / nicht erkannt.
         var verdict: Verdict {
-            if found == "other" || confidence < 0.35 { return .unsure }
+            guard isRead else { return .unread }
             guard let b = tvBrand, b.supported else { return wifi_control == "unlikely" ? .no : .notYet }
             // Philips mit Saphi verlangt eine Kopplung, die Zapuno noch nicht kann.
             if platform == "saphi" { return .notYet }
@@ -48,7 +59,7 @@ enum Guide {
         }
     }
 
-    enum Verdict: String { case yes, unsure, notYet, no }
+    enum Verdict: String { case yes, unsure, notYet, no, unread }
 
     /// Schritt-Schlüssel je Marke, bei der am Fernseher erst etwas eingestellt werden muss (≤ 4).
     static func steps(for brand: TVBrand) -> [String] {

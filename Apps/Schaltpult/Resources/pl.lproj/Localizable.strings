@@ -89,7 +89,6 @@
 "label.step2" = "Szukanie modelu i roku";
 "label.step3" = "Sprawdzanie sterowania przez Wi-Fi";
 "label.title" = "Tabliczka w ramce";
-"label.unknown" = "nieczytelne";
 "label.verdict.no" = "Nie zadziała";
 "label.verdict.notYet" = "Jeszcze nie";
 "label.verdict.unsure" = "Prawdopodobnie";
@@ -314,7 +313,11 @@
 "label.off.title" = "Teraz niemożliwe";
 "label.off" = "Zapuno nie może teraz odczytać tego zdjęcia. Nie zostało wysłane.";
 "label.example" = "Zobacz przykład";
-"label.example.sub" = "Tak wygląda wynik.";
 "label.ex.1" = "Na tabliczce jest napis „LG”.";
 "label.ex.2" = "„OLED65C36LC” jest w pełni czytelne.";
 "label.ex.3" = "C3 w nazwie modelu oznacza rok 2023.";
+"plus.free.short" = "Jeden telewizor zostaje bezpłatny.";
+"plus.buy.once.price" = "Kup za %@";
+"plus.buy.year.price" = "Za %@ rocznie";
+"label.verdict.unread" = "Nie rozpoznano";
+"label.year" = "Rocznik %@";

@@ -124,13 +124,19 @@ struct MainButton: View {
     @Environment(\.dynamicTypeSize) private var size
     let title: String
     var height: CGFloat = 60
+    /// Größte Schrift: einzeilig, höchstens so groß.
+    var most: CGFloat?
     let action: () -> Void
 
+    /// Auf 320 pt breiten iPhones bleiben zwischen Seitenrand und Knopfrand 232 pt.
+    static func room(_ screen: CGFloat) -> CGFloat { min(screen, 480) - 88 }
+
     var body: some View {
-        // Auf 320 pt breiten iPhones bleiben zwischen Seitenrand und Knopfrand 232 pt.
-        let words = Fit.name(title, StyleFont.points(17), in: min(Screen.size.width, 480) - 88)
+        let room = Self.room(Screen.size.width), full = StyleFont.points(17)
+        let points = most.map { Fit.size([title], in: room, min(full, $0), least: 0.6) } ?? full
+        let words = Fit.name(title, points, in: room)
         Button(action: action) {
-            Text(words).font(StyleFont.text(17, .semibold))
+            Text(words).font(.system(size: points, weight: .semibold))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 20).padding(.vertical, size.isAccessibilitySize ? 14 : 8)
@@ -147,12 +153,13 @@ struct MainButton: View {
 struct SettingsButton: View {
     @Environment(\.openURL) private var openURL
     var quiet = false
+    var most: CGFloat?
     /// Darf der Tipp gerade zählen?
     var allows: () -> Bool = { true }
 
     var body: some View {
         let title = CoreText.current("capture.openSettings")
-        if quiet { TextButton(title: title, action: open) } else { MainButton(title: title, action: open) }
+        if quiet { TextButton(title: title, most: most, action: open) } else { MainButton(title: title, most: most, action: open) }
     }
 
     private func open() {
@@ -163,11 +170,14 @@ struct SettingsButton: View {
 /// Zweiter Weg: nur blauer Text.
 struct TextButton: View {
     let title: String
+    /// Größte Schrift: einzeilig, höchstens so groß.
+    var most: CGFloat?
     let action: () -> Void
 
     var body: some View {
+        let full = StyleFont.points(17), points = most.map { Fit.size([title], in: min(Screen.size.width, 480) - 48, min(full, $0), least: 0.6) } ?? full
         Button(action: action) {
-            Text(title).font(StyleFont.text(17, .semibold)).foregroundStyle(Palette.blue)
+            Text(title).font(.system(size: points, weight: .semibold)).foregroundStyle(Palette.blue)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .contentShape(Rectangle())
@@ -186,10 +196,12 @@ struct RowButton: View {
     var height: CGFloat = 56
     var arrow = true
     var line = true
+    /// Größer wird das Wort nie.
+    var most = CGFloat.infinity
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { RowFace(symbol: symbol, title: title, value: value, weight: weight, color: color, height: height, arrow: arrow, line: line) }
+        Button(action: action) { RowFace(symbol: symbol, title: title, value: value, weight: weight, color: color, height: height, arrow: arrow, line: line, most: most) }
             .buttonStyle(PressShrink())
     }
 }
@@ -204,6 +216,7 @@ struct RowFace: View {
     var height: CGFloat = 56
     var arrow = true
     var line = true
+    var most = CGFloat.infinity
 
     /// Größte Schrift auf 320 pt: Ein langes Wort („Typenschild“) macht die Zeile etwas kleiner, statt mitten im Wort zu reißen.
     static func points(_ title: String, _ base: CGFloat, screen: CGFloat, symbol: Bool, arrow: Bool) -> CGFloat {
@@ -212,7 +225,7 @@ struct RowFace: View {
     }
 
     var body: some View {
-        let points = Self.points(title, StyleFont.points(17), screen: Screen.size.width, symbol: symbol != nil, arrow: arrow)
+        let points = Self.points(title, min(StyleFont.points(17), most), screen: Screen.size.width, symbol: symbol != nil, arrow: arrow)
         // Große Schrift: Der Wert steht unter dem Wort, sonst bliebe für beide zu wenig Platz.
         let stack = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
         HStack(spacing: 14) {
@@ -254,13 +267,20 @@ struct CloseButton: View {
 struct PageHead: View {
     @Environment(\.dynamicTypeSize) private var size
     let title: String
+    /// Auch bei größter Schrift in einer Zeile: für Seiten, die den Platz darunter brauchen.
+    var oneLine = false
     let onClose: () -> Void
+
+    private static func room(_ screen: CGFloat) -> CGFloat { screen - 48 - 44 + 10 - 8 }
+    static func single(_ title: String, _ base: CGFloat, screen: CGFloat) -> CGFloat {
+        Fit.size([title], in: room(screen), min(base, screen < 360 ? 28 : 44), least: 0.5)
+    }
 
     /// Bei normaler Schrift bleibt der Titel in einer Zeile; nur wo er auch in 24 pt nicht passt, bricht er um.
     private var points: CGFloat {
         let base = StyleFont.titlePoints()
-        guard !size.isAccessibilitySize else { return base }
-        let one = Fit.size([title], in: Screen.size.width - 48 - 44 + 10 - 8, base, least: 0.1)
+        guard !size.isAccessibilitySize else { return oneLine ? Self.single(title, base, screen: Screen.size.width) : base }
+        let one = Fit.size([title], in: Self.room(Screen.size.width), base, least: 0.1)
         return one >= 23 ? one : base
     }
 
@@ -268,7 +288,7 @@ struct PageHead: View {
         HStack(alignment: .top, spacing: 8) {
             Text(title).font(.system(size: points, weight: .semibold)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: oneLine && size.isAccessibilitySize ? 44 : nil, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
             CloseButton(action: onClose).padding(.trailing, -10)
         }

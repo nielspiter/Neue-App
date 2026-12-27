@@ -70,7 +70,7 @@ struct LabelScanView: View {
         ScanFlowView<Guide.LabelResult, LabelResultView>(
             config: AppRecipe.labelScan,
             presetImages: image.map { [$0] } ?? [],
-            countsAsScan: { $0.found != "other" },
+            countsAsScan: { $0.isRead },
             handOff: { step = .reading($0) },
             onClose: {}
         ) { scan in
@@ -277,6 +277,10 @@ struct ShotLabelPage: View {
         let image = Self.photo
         switch page {
         case "reading": LabelReadingView(image: image, onCancel: close)
+        case "unread":
+            // Unscharf wie ein wirklich unlesbares Schild.
+            LabelResultView(image: image.preparingThumbnail(of: CGSize(width: 30, height: 20)) ?? image, result: Guide.LabelResult.blank, isDemo: false,
+                            onRetake: close, onSearch: { _ in close() }, onDone: close)
         case "weak": LabelProblemView(image: image, title: PhotoIssue.tooDark.title, text: PhotoIssue.tooDark.tip, main: (CoreText.current("failure.retake"), close), other: (CoreText.current("quality.anyway"), close), onClose: close)
         default: LabelProblemView(image: image, title: CoreText.current("failure.title"), text: AnalysisError.offline.errorDescription ?? "", main: (CoreText.current("common.retry"), close), other: (CoreText.current("failure.retake"), close), onClose: close)
         }
@@ -403,7 +407,7 @@ struct LabelResultView: View {
 
     /// Marke, nach der sich zu suchen lohnt.
     private var brand: TVBrand? { result.verdict == .yes || result.verdict == .unsure ? result.tvBrand : nil }
-    private var steps: [String] { result.verdict == .no ? [] : result.tvBrand.map(Guide.steps) ?? [] }
+    private var steps: [String] { result.verdict == .no || result.verdict == .unread ? [] : result.tvBrand.map(Guide.steps) ?? [] }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -411,7 +415,11 @@ struct LabelResultView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if let image { LabelPhoto(image: image, model: result.model).padding(.bottom, 24) }
                     if isDemo { example } else { verdict }
-                    Text(device).font(StyleFont.text(20, .semibold)).foregroundStyle(Palette.ink).padding(.top, 10)
+                    if result.verdict == .unread {
+                        Text(CoreText.current("failure.notCounted")).font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 10)
+                    } else if !isDemo {
+                        Text(device).font(StyleFont.text(20, .semibold)).foregroundStyle(Palette.ink).padding(.top, 10)
+                    }
                     if brand != nil && !isDemo { Text(T("label.ready")).font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 10) }
                     VStack(alignment: .leading, spacing: 0) { folds }.padding(.top, 20)
                 }
@@ -436,19 +444,33 @@ struct LabelResultView: View {
         .pageBackground()
     }
 
-    /// „LG OLED65C36LC · 2023“; was nicht zu lesen war, steht auch so da.
+    /// „LG OLED65C36LC“
+    private var model: String { [result.brandName, result.model].filter { !$0.isEmpty }.joined(separator: " ") }
+
+    /// „LG OLED65C36LC · 2023“
     private var device: String {
-        let name = result.tvBrand?.name ?? (result.brand == "unknown" ? "" : result.brand.capitalized)
-        let full = [name, result.model].filter { !$0.isEmpty }.joined(separator: " ")
-        return dotted([full.isEmpty ? T("label.unknown") : full, result.year > 0 ? String(result.year) : ""], large: size.isAccessibilitySize)
+        dotted([model, result.year > 0 ? String(result.year) : ""], large: size.isAccessibilitySize)
     }
 
+    /// Das Modell ist der größte Text; darüber steht in Blau, dass es ein Beispiel ist.
     private var example: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T("devices.demo.name")).font(StyleFont.title(34)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-            Text(T("label.example.sub")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
+        let small = min(StyleFont.points(17), Self.exampleSmall)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(T("devices.demo.name")).font(.system(size: small, weight: .semibold)).foregroundStyle(Palette.blue)
+            Text(model).font(.system(size: Self.modelPoints(model, StyleFont.titlePoints(), screen: Screen.size.width), weight: .semibold)).foregroundStyle(Palette.ink)
+            if result.year > 0 { Text(T("label.year", String(result.year))).font(.system(size: small)).foregroundStyle(Palette.sub) }
         }
-        .padding(.bottom, 6)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    /// „Beispiel“ und Baujahr wachsen höchstens bis hier.
+    static let exampleSmall: CGFloat = 28
+
+    /// In einer Zeile, wo sie höchstens ein Zehntel kleiner wird; sonst bricht sie zwischen Marke und Modell um.
+    static func modelPoints(_ name: String, _ base: CGFloat, screen: CGFloat) -> CGFloat {
+        let room = min(screen, 480) - 48, one = Fit.size([name], in: room, base, least: 0.1)
+        return one >= 0.9 * base ? one : Fit.size(name.split(separator: " ").map(String.init), in: room, base, least: 0.5)
     }
 
     /// Das Urteil in einem Wort, immer in Textfarbe; Haken, Kreis oder Kreuz sagt dasselbe.
@@ -458,19 +480,22 @@ struct LabelResultView: View {
         case .unsure: ("label.verdict.unsure", "circle", Palette.rim)
         case .notYet: ("label.verdict.notYet", "circle", Palette.rim)
         case .no: ("label.verdict.no", "xmark", Palette.bad)
+        case .unread: ("label.verdict.unread", "questionmark", Palette.rim)
         }
+        // Bei größter Schrift reißt auch „Prawdopodobnie“ nicht mitten im Wort.
+        let points = Fit.size(T(v.key).split(separator: " ").map(String.init), in: min(Screen.size.width, 480) - 48 - 46, StyleFont.titlePoints(34), least: 0.5)
         return HStack(alignment: .firstTextBaseline, spacing: 14) {
             Image(systemName: v.symbol).font(.system(size: 28, weight: .bold)).foregroundStyle(v.color).accessibilityHidden(true)
-            Text(T(v.key)).font(StyleFont.title(34)).foregroundStyle(Palette.ink)
+            Text(T(v.key)).font(.system(size: points, weight: .semibold)).foregroundStyle(Palette.ink)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
 
     @ViewBuilder private var folds: some View {
-        Rectangle().fill(Palette.line).frame(height: 1)
         // Die Gründe des Beispiels sind mitgeliefert und stehen in jeder Sprache da.
         let reasons = isDemo ? Guide.LabelResult.exampleReasons.map { T($0) } : result.reasons
+        if !reasons.isEmpty || !steps.isEmpty { Rectangle().fill(Palette.line).frame(height: 1) }
         if !reasons.isEmpty {
             FoldRow(title: T("label.why"), value: isDemo ? nil : T(Guide.confidenceKey(result.confidence)), isOpen: $showsWhy) {
                 ForEach(reasons, id: \.self) { Text($0) }
