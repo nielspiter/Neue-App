@@ -495,8 +495,7 @@
 "check.advice.building" = "Il tunnel si sta aprendo in questo momento.";
 "common.done" = "Fine";
 "setup.done.on" = "La tua casa è connessa.";
-"setup.done.ready" = "La tua casa è configurata.";
-"setup.done.trying" = "Homevia si sta connettendo per la prima volta …";
+"setup.done.trying" = "È la prima volta, ci vuole un attimo.";
 "setup.done.notyet" = "La prima connessione non è ancora riuscita. Con il tuo Wi-Fi di casa alcuni router non la permettono. Riprova con i dati mobili.";
 "setup.remind" = "Ricordamelo a casa";
 "setup.remind.on" = "Promemoria: %@";
@@ -509,3 +508,9 @@
 "setup.done.nonet" = "Al momento non c’è rete. Riprova appena sei online.";
 "setup.done.brake" = "Il blocco ferma Internet finché il tunnel non è attivo.";
 "setup.done.ended" = "La connessione è riuscita. Ora il tunnel è di nuovo disconnesso.";
+"setup.done.auth" = "Accesso rifiutato";
+"setup.done.stored" = "Salvato, non ancora connesso";
+"setup.done.over" = "Di nuovo disconnesso";
+"setup.done.later" = "Più tardi";
+"setup.done.background" = "Continua in background";
+"check.state.building" = "Apertura del tunnel …";

@@ -34,8 +34,10 @@ struct EinrichtenAnsicht: View {
     @State private var erledigt: Set<String> = []
     /// Kennwort oder Schlüssel im Klartext. Verdeckt sich wieder, sobald man die Seite oder die App verlässt.
     @State private var klartext = Klartext<Feld>()
-    /// Neu angelegt und von iOS angenommen: Name und wie die erste Verbindung ausgeht.
-    @State private var fertigName = ""
+    /// Neu angelegt und von iOS angenommen.
+    @State private var fertigID: UUID?
+    /// Die erste Verbindung scheiterte, und der Zugang wird gerade geprüft: Es ist schon gespeichert und wird geändert, nicht noch einmal angelegt.
+    @State private var nachbessern: HomeTunnel?
     /// Wie das Anlegen ausging: Lief schon ein Tunnel, lässt Homevia ihn in Ruhe und behauptet über das neue Zuhause nichts.
     @State private var angelegt = TunnelBedienung.Angelegt.probiert
     // WireGuard
@@ -45,10 +47,14 @@ struct EinrichtenAnsicht: View {
     @State private var wgKonfig: WireGuardKonfig?
     @State private var wgName = ""
     @FocusState private var feld: Feld?
+    @ScaledMetric(relativeTo: .body) private var faktor: CGFloat = 1
+    private let vorhanden: HomeTunnel?
     /// Gesetzt = vorhandenes Zuhause ändern statt neu anlegen.
-    var bearbeiten: HomeTunnel?
+    private var bearbeiten: HomeTunnel? { vorhanden ?? nachbessern }
     /// Aufklärung (VPNDatenHinweisSeite) einmal vor der ersten Einrichtung.
     @AppStorage(VPNDatenHinweisSpeicher.schluessel) private var hinweisGesehen = false
+
+    init(bearbeiten: HomeTunnel? = nil) { vorhanden = bearbeiten }
 
     private var gross: Bool { schrift.isAccessibilitySize }
     private var istFritz: Bool { eingabe.art == .fritzIPSec }
@@ -61,7 +67,8 @@ struct EinrichtenAnsicht: View {
                 }
             }
             if seite == .fertig {
-                FertigSeite(name: fertigName, schritte: eingabe.art == .fritzIPSec || wgKonfig == nil ? 4 : 2, angelegt: angelegt) { schliessen() }
+                FertigSeite(zuhauseID: fertigID, schritte: eingabe.art == .fritzIPSec || wgKonfig == nil ? 4 : 2, angelegt: angelegt,
+                            zugangPruefen: zugangPruefen) { schliessen() }
             } else if !hinweisGesehen && bearbeiten == nil {
                 VPNDatenHinweisSeite { hinweisGesehen = true }
             } else {
@@ -160,6 +167,14 @@ struct EinrichtenAnsicht: View {
         case .einlesen: return bearbeiten == nil ? .frage : .gelesen
         case .gelesen: return bearbeiten == nil ? .einlesen : nil
         }
+    }
+
+    /// Nach „Anmeldung abgelehnt“: direkt zu den Angaben, so wie sie eingegeben wurden.
+    private func zugangPruefen() {
+        guard let home = daten.zuhause.first(where: { $0.id == fertigID }) else { return schliessen() }
+        nachbessern = home
+        fehlerAnzeigen = false
+        wechseln(home.art == .wireGuard ? .gelesen : .zugang)
     }
 
     private func wechseln(_ ziel: Seite) {
@@ -354,9 +369,10 @@ struct EinrichtenAnsicht: View {
             geheimeZeile(.kennwort, T("setup.access.password"), $eingabe.kennwort) { feld = istFritz ? .geheimnis : .gruppe }
             fehlerText(fuer: [.kennwortFehlt])
             if istFritz {
-                // Derselbe Name wie beim Vorbereiten; bei sehr großer Schrift steht beides in einem Text.
-                geheimeZeile(.geheimnis, T(gross ? "setup.access.secret" : "setup.secret.name"), unter: gross ? nil : T("setup.term.secret"),
-                             $eingabe.geheimnis) { feld = .gruppe }
+                // Derselbe Name wie beim Vorbereiten. Der Schlüssel ist lang: Er steht unter seinem Namen in voller Breite.
+                let hoch = gross || Self.schluesselGestapelt(eng: engeZeilen, offen: klartext.offen.contains(.geheimnis))
+                geheimeZeile(.geheimnis, T(hoch ? "setup.access.secret" : "setup.secret.name"), unter: hoch ? nil : T("setup.term.secret"),
+                             $eingabe.geheimnis, gestapelt: hoch) { feld = .gruppe }
                 fehlerText(fuer: [.geheimnisFehlt])
                 EingabeZeile(name: T("setup.access.group"), aktiv: feld == .gruppe, eng: engeZeilen, anteil: anteil, zusatz: gruppeEigen || eingabe.konto.isEmpty ? nil : T("setup.group.same")) {
                     TextField("anna", text: gruppe)
@@ -398,24 +414,29 @@ struct EinrichtenAnsicht: View {
     private var anteil: CGFloat { istFritz ? 0.42 : 0.38 }
 
     /// Kennwort oder Schlüssel, mit einem Auge zum Nachlesen: Ein langer Schlüssel lässt sich sonst nicht prüfen.
-    private func geheimeZeile(_ f: Feld, _ name: String, unter: String? = nil, _ text: Binding<String>, _ weiter: @escaping () -> Void) -> some View {
-        let offen = klartext.offen.contains(f)
+    private func geheimeZeile(_ f: Feld, _ name: String, unter: String? = nil, _ text: Binding<String>, gestapelt fest: Bool = false,
+                              _ weiter: @escaping () -> Void) -> some View {
+        let offen = klartext.offen.contains(f), rolle = HTRolle.zeile.schrift(platz, gross: gross, faktor: faktor).punkt
+        let halbe = Self.wertBreite(platz, anteil: anteil), ganze = Self.wertBreite(platz, anteil: nil)
+        // Ein sichtbares Kennwort rückt nur dann unter seinen Namen, wenn es daneben nicht in eine Zeile passt.
+        let gestapelt = fest || (offen && Self.festeBreite(text.wrappedValue, punkt: rolle) > halbe)
+        let weite = gestapelt || gross ? ganze : halbe
         // 320 breit mit Tastatur: Der Name braucht dort schon zwei Zeilen, der zweite Name wartet, bis sie zu ist.
         return EingabeZeile(name: name, aktiv: feld == f, eng: engeZeilen, anteil: anteil, unter: engeZeilen && platz.schmal ? nil : unter,
-                            auge: AugeKnopf(offen: offen, name: name) { aufdecken(f) }) {
+                            gestapelt: gestapelt, auge: AugeKnopf(offen: offen, name: name) { aufdecken(f) }) {
             Group {
                 if offen {
                     // Feste Zeichenbreite: l, 1 und I sind zu unterscheiden. Bis drei Zeilen, damit nichts abgeschnitten ist.
                     TextField("", text: Self.einzeilig(text, eingabe: weiter), axis: .vertical)
                         .lineLimit(1...3)
-                        .fontDesign(.monospaced)
+                        .font(.system(size: Self.klartextPunkt(rolle, zeichen: text.wrappedValue.count, weite: weite), weight: .medium, design: .monospaced))
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .background { OhneErsetzung(aktiv: feld == f) }
                 } else {
-                    // Kleinere Punkte: Auch ein Schlüssel mit 16 Zeichen passt ohne „…“ in die Zeile.
+                    // Kleinere Punkte: Auch ein langer Schlüssel passt ohne „…“ in die Zeile.
                     SecureField("", text: text)
-                        .font(.system(size: gross ? (platz.klein ? 25 : 28) : (platz.schmal ? 11 : 13), weight: .medium))
+                        .font(.system(size: Self.punkteGroesse(gross ? (platz.klein ? 25 : 28) : 13, zeichen: text.wrappedValue.count, weite: weite), weight: .medium))
                 }
             }
             .submitLabel(.next)
@@ -424,6 +445,35 @@ struct EinrichtenAnsicht: View {
             .accessibilityLabel(unter.map { name + ", " + $0 } ?? name)
         }
         .id(Self.kennung(f))
+    }
+
+    /// Der Schlüssel steht unter seinem Namen, sichtbar oder nicht: Beim Aufdecken springt nichts. Nur auf dem kleinen iPhone bleibt er mit
+    /// offener Tastatur daneben, solange er verdeckt ist, damit alle vier Zeilen und der Knopf zu sehen sind.
+    static func schluesselGestapelt(eng: Bool, offen: Bool) -> Bool { !eng || offen }
+
+    /// Platz für den Wert neben dem Auge, auf dem schmalsten iPhone der Klasse. `anteil`: Breite des Worts links; nil: Der Wert steht darunter.
+    static func wertBreite(_ platz: HTPlatz, anteil: CGFloat?) -> CGFloat {
+        let zeile: CGFloat = (platz.schmal ? 320 : 375) - 2 * HTStyle.Mass.rand
+        let links = anteil.map { (zeile * $0).rounded() + 12 } ?? 0
+        // 4 Luft: So eng rechnet auch iOS nicht.
+        return zeile - links - HTStyle.Mass.minZiel - 4
+    }
+
+    static func festeBreite(_ text: String, punkt: CGFloat) -> CGFloat {
+        (text as NSString).size(withAttributes: [.font: UIFont.monospacedSystemFont(ofSize: punkt, weight: .medium)]).width
+    }
+
+    /// Schriftgröße des sichtbaren Werts: 16 Zeichen stehen auf jeder Breite und bei jeder Schriftgröße in einer Zeile. Längere werden bis 17
+    /// kleiner, dann brechen sie am Zeilenende um.
+    static func klartextPunkt(_ rolle: CGFloat, zeichen: Int, weite: CGFloat) -> CGFloat {
+        let passt = weite / festeBreite(String(repeating: "0", count: max(1, zeichen)), punkt: 1)
+        return min(rolle, max(17, passt))
+    }
+
+    /// Größe der Punkte, wenn der Wert verdeckt ist.
+    static func punkteGroesse(_ hoechstens: CGFloat, zeichen: Int, weite: CGFloat) -> CGFloat {
+        let einer = HTMessung.breite("•", punkt: 100, gewicht: .medium) / 100
+        return min(hoechstens, max(5, weite * 0.92 / (einer * CGFloat(max(1, zeichen)))))
     }
 
     private func aufdecken(_ f: Feld) {
@@ -706,14 +756,15 @@ struct EinrichtenAnsicht: View {
             HeimErinnerung.loeschen()
             guard neu.art != .abgelehnt else { return await fertigGebaut() }
             angelegt = neu.art
-            fertigName = neu.home.name
+            fertigID = neu.home.id
             wechseln(.fertig)
         } catch {
             speicherFehler = T("setup.error.keychain")
         }
     }
 
-    private var tunnelLaeuft: Bool { tunnel.zustand == .verbunden || tunnel.zustand == .verbindet }
+    /// Dann bleibt der bisherige Tunnel, und iOS wird nichts gefragt.
+    private var tunnelLaeuft: Bool { tunnel.stehtEiner }
 
     /// Dann verbindet Homevia nach dem Einrichten nicht von selbst.
     private var pausiert: Bool { plus.hatPlus && daten.autoSchutz.aktiv && tunnel.autoPausiert }
@@ -747,7 +798,8 @@ struct EinrichtenAnsicht: View {
         }
     }
 
-    /// Nur für Belegbilder: `-seedDemo YES -demoSchritt anleitung | 1 | 2 | 3 | server | wg | gelesen | fertig`, `-demoTastatur YES`, `-demoSichtbar YES`.
+    /// Nur für Belegbilder: `-seedDemo YES -demoSchritt anleitung | 1 | 2 | 3 | server | wg | gelesen | fertig |
+    /// gespeichert | pausiert | getrennt`, `-demoTastatur YES`, `-demoSichtbar YES`.
     private func demoSeite(_ schritt: String) {
         let name = T("demo.home1")
         if ["1", "2", "3"].contains(schritt) {
@@ -773,9 +825,9 @@ struct EinrichtenAnsicht: View {
             wgKonfig = try? WireGuardKonfig.lesen(text).get()
             wgName = name
             seite = .gelesen
-        case "fertig", "gespeichert":
-            fertigName = name
+        case "fertig", "gespeichert", "pausiert", "getrennt":
             if schritt == "gespeichert" { angelegt = .gespeichert }
+            if schritt == "pausiert" { angelegt = .pausiert }
             seite = .fertig
         default: break
         }
@@ -797,6 +849,14 @@ struct EinrichtenAnsicht: View {
         defer { speichert = false }
         do {
             guard let home = try aendern() else { return }
+            if vorhanden == nil {
+                let neu = await TunnelBedienung.nachgebessert(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil, tunnel: tunnel)
+                guard neu.art != .abgelehnt else { return schliessen() }
+                angelegt = neu.art
+                nachbessern = nil
+                wechseln(.fertig)
+                return
+            }
             await TunnelBedienung.geaendert(home, zugangNeu: zugangNeu, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil, tunnel: tunnel)
             schliessen()
         } catch {
@@ -976,6 +1036,8 @@ private struct EingabeZeile<Inhalt: View>: View {
     var zusatz: String?
     /// Zweiter Name darunter, klein.
     var unter: String?
+    /// Der Wert steht unter dem Wort, in voller Breite bis zum Auge.
+    var gestapelt = false
     var auge: AugeKnopf?
     @ViewBuilder let inhalt: Inhalt
     @Environment(\.htPlatz) private var platz
@@ -995,7 +1057,9 @@ private struct EingabeZeile<Inhalt: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 8)
             } else {
-                ZeilenRaster(anteil: anteil) {
+                // Dieselben Felder in beiden Anordnungen: Beim Wechsel bleibt offen, wo man gerade schreibt.
+                let reihe = gestapelt ? AnyLayout(VStackLayout(alignment: .leading, spacing: 1)) : AnyLayout(ZeilenRaster(anteil: anteil))
+                reihe {
                     VStack(alignment: .leading, spacing: 0) {
                         wort
                         if let unter {
@@ -1011,6 +1075,7 @@ private struct EingabeZeile<Inhalt: View>: View {
                         auge
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, eng ? 4 : (platz.klein ? 6 : 8))
                 .frame(minHeight: eng ? 44 : (platz.klein ? 48 : 54))
             }
@@ -1023,7 +1088,7 @@ private struct EingabeZeile<Inhalt: View>: View {
 
     private var wort: some View {
         Text(name.fest)
-            .ht(platz.schmal || schrift.isAccessibilitySize ? .zusatz : .liste, HTStyle.Farbe.leise)
+            .ht(platz.schmal || gestapelt || schrift.isAccessibilitySize ? .zusatz : .liste, HTStyle.Farbe.leise)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityHidden(true)
     }

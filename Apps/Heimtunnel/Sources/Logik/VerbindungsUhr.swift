@@ -26,13 +26,16 @@ struct VerbindungsUhr: Codable, Equatable {
         var wlan: String?
         var zuhauseID: UUID?
         var vonHand: Bool?
+
+        /// Derselbe Tunnel: iOS nennt denselben Beginn.
+        func begann(_ seit: Date) -> Bool { abs(beginn.timeIntervalSince(seit)) < 2 }
     }
 
     private(set) var offen: Offen?
 
     /// iOS meldet „verbunden seit“. Gibt die vorige Verbindung zurück, falls iOS inzwischen neu verbunden hat (Ende unbekannt).
     mutating func verbunden(seit: Date, zuhauseID: UUID?) -> (neu: Bool, vorige: VerbindungsEnde?) {
-        if let o = offen, abs(o.beginn.timeIntervalSince(seit)) < 2 { return (false, nil) }
+        if let o = offen, o.begann(seit) { return (false, nil) }
         let vorige = offen.map { Self.ende($0, dauer: nil) }
         offen = Offen(beginn: seit, wlan: nil, zuhauseID: zuhauseID, vonHand: nil)
         return (true, vorige)

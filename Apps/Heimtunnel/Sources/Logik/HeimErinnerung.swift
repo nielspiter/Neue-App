@@ -88,7 +88,8 @@ struct ErsterVersuch: Equatable {
 
     mutating func zustand(_ alt: TunnelZustand, _ neu: TunnelZustand) {
         if neu == .verbunden { stand = true }
-        if neu == .verbunden || neu == .verbindet { grund = nil }
+        // Probiert der Auto-Schutz es nach einem Fehler weiter, bleibt der Grund stehen: Sonst wechselten Titel und Knopf unter dem Finger.
+        if neu == .verbunden || (neu == .verbindet && !vorbei) { grund = nil }
         if alt == .verbindet || alt == .verbunden, neu != .verbunden, neu != .verbindet { vorbei = true }
     }
 
@@ -98,21 +99,40 @@ struct ErsterVersuch: Equatable {
 
     func licht(_ z: TunnelZustand, _ angelegt: TunnelBedienung.Angelegt) -> ErstesLicht {
         if angelegt == .pausiert, z != .verbunden, z != .verbindet { return .pausiert }
+        if angelegt != .gespeichert, z == .verbindet, vorbei, !stand, grund != nil { return .nichtJetzt }
         return ErstesLicht.von(z, fehler: grund != nil, liefSchon: angelegt == .gespeichert, vorbei: vorbei, stand: stand)
     }
 
     /// Hängt vom Netz ab; alles andere (Kennwort, Angaben) stimmt in jedem Netz.
     private static let netzbedingt: Set<String> = ["error.net.none", "error.server.noanswer", "error.server.notfound", "error.connection.failed"]
 
-    /// Warum es nicht ging. Der Satz über das eigene WLAN nur, wenn der Router im WLAN nicht antwortet; ein falsches Kennwort heißt immer so.
+    private static func ohneNetz(_ key: String, _ netz: NetzArt?) -> Bool {
+        key == "error.net.none" || (netz == .keines && netzbedingt.contains(key))
+    }
+
+    /// Überschrift, wenn es nicht ging: nennt den Fehler, so weit er feststeht.
+    static func titelKey(_ grund: String?, netz: NetzArt?) -> String {
+        let key = grund ?? "error.connection.failed"
+        if ohneNetz(key, netz) { return "schutz.keinNetz" }
+        return key == "error.auth" ? "setup.done.auth" : StartAnsicht.fehlerTexte(key).titel
+    }
+
+    /// Liegt es an den Angaben, hilft kein zweiter Versuch, sondern der Blick darauf.
+    static func liegtAmZugang(_ grund: String?, netz: NetzArt?) -> Bool {
+        let key = grund ?? "error.connection.failed"
+        guard !ohneNetz(key, netz) else { return false }
+        return TunnelController.bleibendeFehler.contains(key) || key == "error.server.notfound" || key == "error.config.invalid"
+    }
+
+    /// Warum es nicht ging, ohne die Überschrift zu wiederholen. Der Satz über das eigene WLAN nur, wenn der Router im WLAN nicht antwortet; ein falsches Kennwort heißt immer so.
     static func warum(_ grund: String?, netz: NetzArt?, wireGuard: Bool, haelt: Bool) -> String {
         let key = grund ?? "error.connection.failed"
         let satz: String
-        if key == "error.net.none" || (netz == .keines && netzbedingt.contains(key)) {
+        if ohneNetz(key, netz) {
             satz = T("setup.done.nonet")
         } else if key == "error.server.noanswer" {
             let t = StartAnsicht.fehlerTexte(key, wireGuard: wireGuard)
-            satz = netz == .wlan ? T("setup.done.notyet") : T(t.titel) + ". " + T(t.satz)
+            satz = netz == .wlan ? T("setup.done.notyet") : T(t.satz)
         } else {
             satz = T(key)
         }
@@ -147,7 +167,38 @@ enum ErstesLicht: Equatable, CaseIterable {
         }
     }
 
-    var titelKey: String { self == .steht ? "setup.done.on" : "setup.done.ready" }
+    /// Solange der Tunnel nicht steht, sagt der Titel das auch. Nach einem Fehler nennt ihn genauer `ErsterVersuch.titelKey`.
+    var titelKey: String {
+        switch self {
+        case .versucht: return "start.state.connecting"
+        case .steht: return "setup.done.on"
+        case .nichtJetzt: return "start.fail.title"
+        case .nurEingerichtet, .pausiert: return "setup.done.stored"
+        case .wiederGetrennt: return "setup.done.over"
+        }
+    }
+
+    /// Hauptknopf und das Wort darunter. „Fertig“ gibt es nur, wenn der Tunnel steht.
+    func knoepfe(liegtAmZugang: Bool = false) -> (haupt: String?, neben: String?) {
+        switch self {
+        case .steht: return ("common.done", nil)
+        case .versucht: return (nil, "setup.done.background")
+        case .nichtJetzt: return (liegtAmZugang ? "start.fail.access" : "start.button.retry", "setup.done.later")
+        case .nurEingerichtet: return ("common.close", nil)
+        case .wiederGetrennt, .pausiert: return ("start.button.on", "setup.done.later")
+        }
+    }
+
+    /// Dieselbe Zeichnung wie auf „Unterwegs“. nil: nur gespeichert, dann fehlt der Baustelle das letzte Stück bis zum Haus.
+    func bild(haelt: Bool) -> RoehrenArt? {
+        switch self {
+        case .versucht: return .baut
+        case .steht: return .steht
+        case .nichtJetzt: return RoehrenArt.von(.aus, fehler: true, bremse: haelt)
+        case .wiederGetrennt: return RoehrenArt.von(.aus, fehler: false, bremse: haelt)
+        case .nurEingerichtet, .pausiert: return nil
+        }
+    }
 
     var satzKey: String? {
         switch self {

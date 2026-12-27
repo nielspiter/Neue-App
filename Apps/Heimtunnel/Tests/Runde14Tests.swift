@@ -1,0 +1,380 @@
+import XCTest
+import SwiftUI
+import NetworkExtension
+@testable import Heimtunnel
+
+/// Runde 13: Funktionsprüfung N1 bis N5 und Gestaltung E1 bis E4.
+@MainActor
+final class Runde14Tests: XCTestCase {
+    /// Statt iOS, mit allem, was dort gespeichert ist: Name, Regeln und die Adresse des Zugangs.
+    private final class IOSVPN: VPNKonfiguration {
+        var name: String?
+        var adresse: String?
+        var auto = false
+        var regeln: [NEOnDemandRule] = []
+        var lehntAb = false
+        var behaelt = false
+        var gestartet = 0
+        /// Wohin der laufende Tunnel führt.
+        private(set) var tunnelAdresse: String?
+        private(set) var status = NEVPNStatus.disconnected
+        private(set) var seit: Date?
+
+        var isEnabled = false
+        var isOnDemandEnabled = false
+        var onDemandRules: [NEOnDemandRule]?
+        var protocolConfiguration: NEVPNProtocol?
+        var localizedDescription: String?
+        var connection: NEVPNConnection { NEVPNManager.shared().connection }
+        var iosZustand: NEVPNStatus { status }
+        var iosSeit: Date? { seit }
+
+        init(_ home: HomeTunnel? = nil) {
+            name = home.map { KonfigName.text(fuer: $0) }
+            adresse = home?.serverAdresse
+        }
+
+        func setzen(_ neu: NEVPNStatus, seit neuSeit: Date? = nil) {
+            status = neu
+            seit = neuSeit
+            tunnelAdresse = neu == .disconnected ? nil : adresse
+            NotificationCenter.default.post(name: .NEVPNStatusDidChange, object: nil)
+        }
+
+        func starten() throws {
+            gestartet += 1
+            // Wie iOS: Läuft schon einer, ändert ein Start nichts.
+            if status == .disconnected { setzen(.connected, seit: Date()) }
+        }
+
+        func beenden() { setzen(.disconnected) }
+
+        func vonIOSLaden() async throws {
+            try? await Task.sleep(nanoseconds: 2_000_000)
+            isEnabled = name != nil
+            isOnDemandEnabled = auto
+            onDemandRules = regeln
+            localizedDescription = name
+            let p = NEVPNProtocolIPSec()
+            p.serverAddress = adresse
+            protocolConfiguration = p
+        }
+
+        private func ablehnen() -> NSError {
+            NSError(domain: Fehlertexte.vpnDomain, code: 5, userInfo: [NSLocalizedDescriptionKey: "permission denied"])
+        }
+
+        func anIOSGeben() async throws {
+            if lehntAb { throw ablehnen() }
+            auto = isOnDemandEnabled
+            regeln = onDemandRules ?? []
+            name = localizedDescription
+            adresse = protocolConfiguration?.serverAddress
+        }
+
+        func ausIOSEntfernen() async throws {
+            if behaelt { throw ablehnen() }
+            name = nil
+            adresse = nil
+            auto = false
+            regeln = []
+        }
+    }
+
+    private let wien = HomeTunnel(name: "Wien", art: .fritzIPSec, serverAdresse: "a.myfritz.net", konto: "x", gruppe: "x")
+    private let hof = HomeTunnel(name: "Hof", art: .ikev2, serverAdresse: "b.example.org", konto: "y", gruppe: "")
+    private let auto = AutoSchutzEinstellungen(aktiv: true, vertrauteWLANs: ["Daheim"])
+
+    override func setUp() {
+        super.setUp()
+        aufraeumen()
+        VerbindungsProtokoll.testAblage = [:]
+    }
+
+    override func tearDown() {
+        aufraeumen()
+        VerbindungsProtokoll.testAblage = nil
+        super.tearDown()
+    }
+
+    private func aufraeumen() {
+        VerbindungsUhr.loeschen()
+        AnmeldeAusnahme.loeschen()
+        for key in [AutoPause.speicherSchluessel, TunnelController.zugangSchluessel, AppLanguageChoice.storageKey] { UserDefaults.standard.removeObject(forKey: key) }
+    }
+
+    private func neueDaten(_ homes: [HomeTunnel]) -> AppDaten {
+        let daten = AppDaten(ablage: Ablage(ordner: FileManager.default.temporaryDirectory.appendingPathComponent("ht-\(UUID().uuidString)")))
+        for home in homes { daten.aufnehmen(home) }
+        daten.aktiveID = homes.first?.id
+        return daten
+    }
+
+    private func neuerTunnel(_ vpn: IOSVPN) async -> TunnelController {
+        let tunnel = TunnelController(eigenesVPN: vpn, wireGuard: { nil })
+        await tunnel.laden()
+        await ruhe()
+        return tunnel
+    }
+
+    private func ruhe() async { try? await Task.sleep(nanoseconds: 200_000_000) }
+
+    // MARK: N1
+
+    /// Die App war zu, inzwischen wurde in iOS gewechselt: Die Uhr kennt noch den alten Tunnel.
+    func testDieUhrGiltNurFuerDenselbenTunnel() async {
+        let beginn = Date(timeIntervalSinceNow: -3_600)
+        for (seit, ziel) in [(Date(timeIntervalSinceNow: -600), hof.id), (beginn, wien.id)] {
+            var uhr = VerbindungsUhr()
+            _ = uhr.verbunden(seit: beginn, zuhauseID: wien.id)
+            uhr.sichern()
+            let vpn = IOSVPN(hof)
+            vpn.setzen(.reasserting, seit: seit)
+            let tunnel = await neuerTunnel(vpn)
+            XCTAssertTrue(tunnel.unterbrochen)
+            XCTAssertEqual(tunnel.laufendeID, ziel)
+            vpn.setzen(.connected, seit: seit)
+            await ruhe()
+            XCTAssertEqual(tunnel.zustand, .verbunden)
+            XCTAssertEqual(tunnel.laufendeID, ziel)
+        }
+    }
+
+    // MARK: N2
+
+    func testLoeschenInDerPauseLaesstDiePauseStehen() async throws {
+        let ende = Date(timeIntervalSinceNow: 1_800)
+        UserDefaults.standard.set(ende, forKey: AutoPause.speicherSchluessel)
+        let daten = neueDaten([wien, hof]), vpn = IOSVPN(wien)
+        vpn.regeln = AutoSchutzRegeln.regeln(auto)
+        let tunnel = await neuerTunnel(vpn)
+        XCTAssertTrue(tunnel.autoPausiert)
+        // iOS lehnt ab: Alles bleibt, wie es war, und der Fehler steht da.
+        vpn.behaelt = true
+        await tunnel.ersetzen(durch: hof, autoSchutz: auto)
+        XCTAssertEqual(KonfigName.id(aus: vpn.name), wien.id)
+        XCTAssertTrue(tunnel.autoPausiert)
+        XCTAssertNotNil(tunnel.fehlerKey)
+        vpn.behaelt = false
+
+        await TunnelBedienung.loeschen(wien, daten: daten, tunnel: tunnel, autoSchutz: auto)
+        await ruhe()
+        XCTAssertEqual(KonfigName.id(aus: vpn.name), hof.id)
+        XCTAssertFalse(vpn.regeln.isEmpty)
+        XCTAssertFalse(vpn.auto, "iOS verbindet in der Pause nicht")
+        XCTAssertTrue(tunnel.autoPausiert)
+        XCTAssertEqual(try XCTUnwrap(tunnel.pauseBis).timeIntervalSince(ende), 0, accuracy: 1)
+        XCTAssertEqual(vpn.gestartet, 0)
+        XCTAssertNil(tunnel.fehlerKey)
+    }
+
+    // MARK: N3
+
+    func testDerFehlerBleibtBeiSeinemZuhause() async {
+        let daten = neueDaten([wien, hof]), tunnel = await neuerTunnel(IOSVPN(wien)), plus = PlusStore()
+        tunnel.fehlerMelden("error.auth")
+        XCTAssertEqual(tunnel.fehlerKey, "error.auth")
+        await TunnelBedienung.zielWaehlen(wien, daten: daten, tunnel: tunnel, plus: plus)
+        XCTAssertEqual(tunnel.fehlerKey, "error.auth", "dasselbe noch einmal gewählt")
+        await TunnelBedienung.zielWaehlen(hof, daten: daten, tunnel: tunnel, plus: plus)
+        XCTAssertNil(tunnel.fehlerKey)
+        tunnel.fehlerMelden("error.auth")
+        await TunnelBedienung.loeschen(hof, daten: daten, tunnel: tunnel, autoSchutz: nil)
+        XCTAssertNil(tunnel.fehlerKey)
+        XCTAssertEqual(tunnel.eingerichteteID, wien.id)
+        tunnel.fehlerMelden("error.auth")
+        await TunnelBedienung.loeschen(wien, daten: daten, tunnel: tunnel, autoSchutz: nil)
+        await ruhe()
+        XCTAssertNil(tunnel.fehlerKey)
+        XCTAssertNil(tunnel.eingerichteteID)
+    }
+
+    // MARK: N4
+
+    /// Der Auto-Schutz probiert es alle paar Sekunden: Das ist kein Tunnel, der bleiben müsste.
+    func testEinBlosserVersuchHaeltDasNeueZuhauseNichtAuf() async {
+        let daten = neueDaten([wien]), vpn = IOSVPN(wien)
+        vpn.setzen(.connecting)
+        let tunnel = await neuerTunnel(vpn)
+        tunnel.fehlerKey = "error.server.noanswer"
+        XCTAssertEqual(tunnel.zustand, .verbindet)
+        XCTAssertFalse(tunnel.stehtEiner)
+        let neu = await TunnelBedienung.neuesZuhause(daten: daten, tunnel: tunnel, autoSchutz: nil) {
+            daten.aufnehmen(hof)
+            return hof
+        }
+        XCTAssertEqual(neu.art, .probiert)
+        await neu.versuch?.value
+        await ruhe()
+        XCTAssertEqual(KonfigName.id(aus: vpn.name), hof.id)
+        XCTAssertEqual(vpn.tunnelAdresse, hof.serverAdresse)
+        XCTAssertEqual(tunnel.laufendeID, hof.id)
+        // Stellt iOS einen wieder her, bleibt er.
+        vpn.setzen(.reasserting, seit: Date())
+        await ruhe()
+        XCTAssertTrue(tunnel.stehtEiner)
+        let belegt = await tunnel.uebernehmenWennFrei(wien, autoSchutz: nil)
+        XCTAssertEqual(belegt, .belegt)
+    }
+
+    // MARK: N5
+
+    func testAbgelehnterZugangWirdVorDemVerbindenNachgeschrieben() async {
+        let vpn = IOSVPN(wien)
+        vpn.setzen(.connected, seit: Date(timeIntervalSinceNow: -300))
+        let vorher = await neuerTunnel(vpn)
+        XCTAssertEqual(vorher.laufendeID, wien.id)
+        var neu = wien
+        neu.serverAdresse = "neu.myfritz.net"
+        vpn.lehntAb = true
+        await TunnelBedienung.geaendert(neu, zugangNeu: true, autoSchutz: nil, tunnel: vorher)
+        XCTAssertEqual(vpn.adresse, "a.myfritz.net")
+        XCTAssertEqual(vpn.gestartet, 0, "der stehende Tunnel bleibt")
+        XCTAssertNotNil(vorher.fehlerKey)
+        // Auch nach einem Neustart der App weiß sie es noch.
+        let tunnel = await neuerTunnel(vpn)
+        XCTAssertEqual(tunnel.zugangOffen, wien.id)
+        vpn.lehntAb = false
+        await TunnelBedienung.verbinden(neu, autoSchutz: nil, tunnel: tunnel)
+        await ruhe()
+        XCTAssertEqual(vpn.adresse, "neu.myfritz.net")
+        XCTAssertEqual(vpn.tunnelAdresse, "neu.myfritz.net")
+        XCTAssertNil(tunnel.zugangOffen)
+        XCTAssertNil(tunnel.fehlerKey)
+    }
+
+    // MARK: E1
+
+    /// „Fertig“, das ganze Rohr und „verbunden“ gibt es nur, wenn der Tunnel steht.
+    func testAbschlussSagtNurWasStimmt() {
+        for l in ErstesLicht.allCases {
+            for zugang in [false, true] {
+                let k = l.knoepfe(liegtAmZugang: zugang)
+                XCTAssertEqual(k.haupt == "common.done", l == .steht, "\(l)")
+                XCTAssertNotEqual(k.neben, "common.done")
+                XCTAssertTrue(k.haupt != nil || k.neben != nil)
+            }
+            for haelt in [false, true] { XCTAssertEqual(l.bild(haelt: haelt) == .steht, l == .steht, "\(l)") }
+        }
+        XCTAssertEqual(ErstesLicht.versucht.bild(haelt: false), .baut)
+        XCTAssertEqual(ErstesLicht.nichtJetzt.bild(haelt: false), .fehler)
+        XCTAssertEqual(ErstesLicht.nichtJetzt.bild(haelt: true), .hotel)
+        XCTAssertEqual(ErstesLicht.wiederGetrennt.bild(haelt: true), .gesperrt)
+
+        XCTAssertEqual(ErsterVersuch.titelKey("error.auth", netz: .wlan), "setup.done.auth")
+        XCTAssertEqual(ErsterVersuch.titelKey("error.server.noanswer", netz: .wlan), "start.fail.noanswer")
+        XCTAssertEqual(ErsterVersuch.titelKey("error.server.noanswer", netz: .keines), "schutz.keinNetz")
+        XCTAssertEqual(ErsterVersuch.titelKey(nil, netz: .wlan), "start.fail.title")
+        XCTAssertTrue(ErsterVersuch.liegtAmZugang("error.auth", netz: .wlan))
+        XCTAssertFalse(ErsterVersuch.liegtAmZugang("error.server.noanswer", netz: .wlan))
+        XCTAssertFalse(ErsterVersuch.liegtAmZugang("error.server.notfound", netz: .keines))
+        for sprache in AppLanguageChoice.supported {
+            UserDefaults.standard.set(sprache, forKey: AppLanguageChoice.storageKey)
+            for key in ["auth", "stored", "over", "later", "background", "trying"] { XCTAssertNotEqual(T("setup.done." + key), "setup.done." + key, sprache) }
+            XCTAssertFalse(T("setup.done.trying").contains("…"), sprache)
+        }
+    }
+
+    /// Probiert der Auto-Schutz es weiter, bleibt der Grund stehen, bis der Tunnel steht oder jemand selbst neu beginnt.
+    func testDerGrundWechseltNichtUnterDemFinger() {
+        var v = ErsterVersuch()
+        v.zustand(.aus, .verbindet)
+        XCTAssertEqual(v.licht(.verbindet, .probiert), .versucht)
+        v.zustand(.verbindet, .aus)
+        v.fehler("error.auth")
+        v.zustand(.aus, .verbindet)
+        XCTAssertEqual(v.licht(.verbindet, .probiert), .nichtJetzt)
+        XCTAssertEqual(v.grund, "error.auth")
+        v.zustand(.verbindet, .verbunden)
+        XCTAssertEqual(v.licht(.verbunden, .probiert), .steht)
+    }
+
+    /// „Zugang prüfen“ ändert das gespeicherte Zuhause und probiert es gleich mit den neuen Angaben.
+    func testNachgebesserterZugangWirdGleichProbiert() async {
+        let vpn = IOSVPN(wien), tunnel = await neuerTunnel(vpn)
+        tunnel.fehlerMelden("error.auth")
+        var neu = wien
+        neu.serverAdresse = "neu.myfritz.net"
+        let (art, versuch) = await TunnelBedienung.nachgebessert(neu, autoSchutz: nil, tunnel: tunnel)
+        XCTAssertEqual(art, .probiert)
+        await versuch?.value
+        await ruhe()
+        XCTAssertEqual(vpn.tunnelAdresse, "neu.myfritz.net")
+        XCTAssertEqual(tunnel.laufendeID, wien.id)
+        XCTAssertNil(tunnel.fehlerKey)
+    }
+
+    // MARK: E2
+
+    func testWLANPruefungNenntDenVersuch() {
+        XCTAssertNil(WLANAnsicht.status(.aus))
+        XCTAssertNil(WLANAnsicht.status(.verbunden))
+        XCTAssertNil(WLANAnsicht.status(.aus, fehlerKey: "error.server.noanswer", hatZuhause: false))
+        XCTAssertNil(WLANAnsicht.status(.aus, fehlerKey: "error.net.none"))
+        let baut = WLANAnsicht.status(.verbindet), fehler = WLANAnsicht.status(.aus, fehlerKey: "error.server.noanswer")
+        XCTAssertEqual(baut?.key, "check.state.building")
+        XCTAssertEqual(baut?.rot, false)
+        XCTAssertEqual(fehler?.key, "start.fail.noanswer")
+        XCTAssertEqual(fehler?.rot, true)
+        XCTAssertEqual(WLANAnsicht.status(.aus, fehlerKey: "error.auth")?.key, "setup.done.auth")
+        for sprache in AppLanguageChoice.supported {
+            UserDefaults.standard.set(sprache, forKey: AppLanguageChoice.storageKey)
+            XCTAssertNotEqual(T("check.state.building"), "check.state.building")
+            XCTAssertTrue(WLANAnsicht.ersetztRat(T("check.advice.bank")))
+            XCTAssertFalse(WLANAnsicht.ersetztRat(T("check.advice.portal")))
+        }
+    }
+
+    // MARK: E3
+
+    /// 16 Zeichen stehen auf allen drei Breiten und bei jeder Schriftgröße in einer Zeile, verdeckt ohne „…“.
+    func testSchluesselPasstInEineZeile() {
+        let geraete: [(HTPlatz, CGFloat)] = [(HTPlatz(klein: true, schmal: true), 320), (HTPlatz(klein: true), 375), (HTPlatz(), 390)]
+        for (platz, breite) in geraete {
+            let weite = EinrichtenAnsicht.wertBreite(platz, anteil: nil)
+            XCTAssertLessThanOrEqual(weite, breite - 2 * HTStyle.Mass.rand - HTStyle.Mass.minZiel)
+            for (gross, faktor) in [(false, 1), (false, 1.35), (true, 1)] as [(Bool, CGFloat)] {
+                let rolle = HTRolle.zeile.schrift(platz, gross: gross, faktor: faktor).punkt
+                let punkt = EinrichtenAnsicht.klartextPunkt(rolle, zeichen: 16, weite: weite)
+                XCTAssertGreaterThanOrEqual(punkt, min(rolle, 17))
+                XCTAssertLessThanOrEqual(EinrichtenAnsicht.festeBreite("Beispiel27Muster", punkt: punkt), weite + 0.5, "\(breite) \(gross)")
+            }
+            // Verdeckt, auch neben dem Wort (offene Tastatur).
+            for platzImFeld in [weite, EinrichtenAnsicht.wertBreite(platz, anteil: 0.42)] {
+                for zeichen in [16, 24] {
+                    let punkt = EinrichtenAnsicht.punkteGroesse(28, zeichen: zeichen, weite: platzImFeld)
+                    XCTAssertLessThan(HTMessung.breite(String(repeating: "•", count: zeichen), punkt: punkt, gewicht: .medium), platzImFeld)
+                }
+            }
+        }
+        XCTAssertTrue(EinrichtenAnsicht.schluesselGestapelt(eng: false, offen: false))
+        XCTAssertTrue(EinrichtenAnsicht.schluesselGestapelt(eng: false, offen: true), "beim Aufdecken springt nichts")
+        XCTAssertTrue(EinrichtenAnsicht.schluesselGestapelt(eng: true, offen: true))
+    }
+
+    // MARK: E4
+
+    func testAntwortTastenSindTasten() {
+        for key in ["lost.ask.yes", "lost.ask.no", "pause.end"] {
+            let schmal = UIHostingController(rootView: Button(T(key)) {}.buttonStyle(HTAntwortKnopf(breit: false))).sizeThatFits(in: CGSize(width: 280, height: 400))
+            XCTAssertGreaterThanOrEqual(schmal.height, 44)
+            XCTAssertLessThan(schmal.width, 240)
+            let breit = UIHostingController(rootView: Button(T(key)) {}.buttonStyle(HTAntwortKnopf())).sizeThatFits(in: CGSize(width: 136, height: 400))
+            XCTAssertEqual(breit.width, 136, accuracy: 1)
+        }
+    }
+
+    // MARK: Belegbilder
+
+    /// Wechselt der Simulator beim Start das Netz, bleibt auf dem Bild, was der Schalter sagt.
+    func testBelegbilderUebergehenDenNetzwechsel() {
+        let werte = UserDefaults.standard, vorher = ["seedDemo", "demoZustand"].map { ($0, werte.object(forKey: $0)) }
+        defer { vorher.forEach { werte.set($0.1, forKey: $0.0) } }
+        werte.set(true, forKey: "seedDemo")
+        werte.set("fehler", forKey: "demoZustand")
+        let tunnel = TunnelController(eigenesVPN: IOSVPN(), wireGuard: { nil })
+        XCTAssertEqual(tunnel.fehlerKey, "error.server.noanswer")
+        tunnel.netzGewechselt()
+        XCTAssertEqual(tunnel.fehlerKey, "error.server.noanswer")
+    }
+}

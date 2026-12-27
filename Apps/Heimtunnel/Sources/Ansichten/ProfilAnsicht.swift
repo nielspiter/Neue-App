@@ -66,7 +66,8 @@ struct ProfilAnsicht: View {
                         Task { await TunnelBedienung.regelnSchreiben(daten.autoSchutz, zuhause: daten.zuhause, tunnel: tunnel) }
                     }
                 }
-                satz(T("profile.auto.one"), HTStyle.Farbe.leise)
+                // In der Pause startet nichts von selbst: Dann steht nur da, was gerade gilt.
+                if !pausiert { satz(T("profile.auto.one"), HTStyle.Farbe.leise) }
                 if pausiert {
                     pause
                 } else {
@@ -109,19 +110,15 @@ struct ProfilAnsicht: View {
             }
             .accessibilityElement(children: .combine)
             .padding(.top, 6)
-            Button {
+            Button(T("pause.end")) {
                 Task {
                     await tunnel.pauseBeenden(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
                     pauseFehler = tunnel.autoPausiert ? tunnel.fehlerKey : nil
                 }
-            } label: {
-                Text(T("pause.end").fest)
-                    .ht(.zeileStark, HTStyle.Farbe.text)
-                    .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .padding(.bottom, 2)
+            .buttonStyle(HTAntwortKnopf(breit: false))
+            .padding(.top, 8)
+            .padding(.bottom, 14)
             if let pauseFehler {
                 Text(T(pauseFehler).fest)
                     .ht(.zusatz, HTStyle.Farbe.schlecht)

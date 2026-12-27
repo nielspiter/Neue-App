@@ -495,8 +495,7 @@
 "check.advice.building" = "O túnel está a ser aberto neste momento.";
 "common.done" = "Concluído";
 "setup.done.on" = "A tua casa está ligada.";
-"setup.done.ready" = "A tua casa está configurada.";
-"setup.done.trying" = "O Homevia está a ligar-se pela primeira vez …";
+"setup.done.trying" = "É a primeira vez, demora um momento.";
 "setup.done.notyet" = "A primeira ligação ainda não foi estabelecida. No teu próprio Wi-Fi, alguns routers não a permitem. Tenta de novo com dados móveis.";
 "setup.remind" = "Lembrar-me em casa";
 "setup.remind.on" = "Lembrete: %@";
@@ -509,3 +508,9 @@
 "setup.done.nonet" = "Neste momento não há rede. Tenta de novo quando estiveres online.";
 "setup.done.brake" = "O corte bloqueia a Internet até o túnel estar ativo.";
 "setup.done.ended" = "A ligação funcionou. O túnel está agora novamente desligado.";
+"setup.done.auth" = "Início de sessão recusado";
+"setup.done.stored" = "Guardado, ainda sem ligação";
+"setup.done.over" = "Desligado novamente";
+"setup.done.later" = "Mais tarde";
+"setup.done.background" = "Continuar em segundo plano";
+"check.state.building" = "A abrir o túnel …";

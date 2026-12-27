@@ -495,8 +495,7 @@
 "check.advice.building" = "Der Tunnel wird gerade aufgebaut.";
 "common.done" = "Fertig";
 "setup.done.on" = "Dein Zuhause ist verbunden.";
-"setup.done.ready" = "Dein Zuhause ist eingerichtet.";
-"setup.done.trying" = "Homevia verbindet sich gerade zum ersten Mal …";
+"setup.done.trying" = "Zum ersten Mal, das dauert kurz.";
 "setup.done.notyet" = "Die erste Verbindung kam noch nicht zustande. Im eigenen WLAN geht das bei manchen Routern nicht. Probier es noch einmal im Mobilfunk.";
 "setup.remind" = "Zu Hause daran erinnern";
 "setup.remind.on" = "Erinnerung: %@";
@@ -509,3 +508,9 @@
 "setup.done.nonet" = "Gerade ist kein Netz da. Probier es noch einmal, sobald du online bist.";
 "setup.done.brake" = "Die Notbremse hält das Internet an, bis der Tunnel steht.";
 "setup.done.ended" = "Die Verbindung hat geklappt. Der Tunnel ist jetzt wieder getrennt.";
+"setup.done.auth" = "Anmeldung abgelehnt";
+"setup.done.stored" = "Gespeichert, noch nicht verbunden";
+"setup.done.over" = "Wieder getrennt";
+"setup.done.later" = "Später";
+"setup.done.background" = "Im Hintergrund weiter";
+"check.state.building" = "Tunnel wird aufgebaut …";

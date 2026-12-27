@@ -40,6 +40,9 @@ k4i2-erste-verbindung -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -
 k4i3-noch-nicht -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand fehler
 k4i4-falsches-kennwort -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand kennwort
 k4i5-nur-gespeichert -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gespeichert -demoVerbunden YES
+k4i6-pausiert -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt pausiert -demoZustand pause -plus YES
+k4i7-wieder-getrennt -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt getrennt
+k4i8-grund-notbremse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand hotel -plus YES
 k5-tagebuch -seedDemo YES -plus YES -startTab diary
 k5b-tagebuch-ende -seedDemo YES -plus YES -startTab diary -demoEnde YES
 k5c-tagebuch-leer -seedDemo YES -plus YES -startTab diary -demoLeer YES
@@ -74,6 +77,7 @@ k10s-was-steht-zuhause-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHi
 k10t-lange-namen-groesste-schrift -seedDemo YES -plus YES -demoLang YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 k10u-zuhause-verbunden-groesste-schrift -seedDemo YES -plus YES -demoVerbunden YES -startTab homes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 k10v-erstes-licht-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10w-falsches-kennwort-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand kennwort -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 k11-pl-start -seedDemo YES -plus YES -appLanguage pl
 k11b-pl-pruefung -seedDemo YES -plus YES -startTab check -appLanguage pl
 k11c-pl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage pl
@@ -98,6 +102,11 @@ x4d3-zugang-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -d
 x4e2-name-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3 -demoTastatur YES -demoBreite 320
 x4g2-wireguard-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen -demoTastatur YES -demoBreite 320
 x4i-erstes-licht -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES -demoBreite 320
+x4i2-erste-verbindung -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand verbindet -demoBreite 320
+x4i4-falsches-kennwort -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand kennwort -demoBreite 320
+x4i8-grund-notbremse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand hotel -plus YES -demoBreite 320
+x2b-wlan-pruefung-gescheitert -seedDemo YES -plus YES -startTab check -demoZustand fehler -demoBreite 320
+x10q-zugang-sichtbar-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoSichtbar YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -demoBreite 320
 x6d-pause -seedDemo YES -plus YES -startTab profile -demoZustand pause -demoBreite 320
 dark
 k8-start-dunkel -seedDemo YES -plus YES

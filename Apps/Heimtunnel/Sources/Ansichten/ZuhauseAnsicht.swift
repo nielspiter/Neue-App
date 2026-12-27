@@ -28,7 +28,7 @@ struct ZuhauseAnsicht: View {
                     }
                     if !weitere.isEmpty {
                         weitereListe
-                            .padding(.top, gross ? 44 : (platz.klein ? 24 : 32))
+                            .padding(.top, gross ? 44 : (platz.schmal ? 12 : (platz.klein ? 24 : 32)))
                     }
                     if !plus.hatPlus {
                         Text(T("homes.footer.free").fest)
@@ -101,7 +101,7 @@ struct ZuhauseAnsicht: View {
     private func istNutzbar(_ home: HomeTunnel) -> Bool { plus.freischaltung.nutzbar(daten.zuhause).contains(home) }
 
     /// Der Blick durch den Tunnel ist der Blickfang der Seite; bei sehr großer Schrift geht der Text vor.
-    private var blickHoehe: CGFloat { platz.schmal ? 88 : (gross || platz.klein ? 112 : 160) }
+    private var blickHoehe: CGFloat { platz.schmal ? 78 : (gross || platz.klein ? 112 : 160) }
 
     // MARK: Standard-Ziel
 

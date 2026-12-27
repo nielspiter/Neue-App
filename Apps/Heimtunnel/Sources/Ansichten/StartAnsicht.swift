@@ -524,28 +524,22 @@ struct StartAnsicht: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 3)
             }
-            HStack(spacing: 24) {
+            HStack(spacing: HTStyle.Mass.eng) {
                 bescheidKnopf("lost.ask.yes", true)
                     .accessibilityHint(Text(T("lost.ask.text")))
                 bescheidKnopf("lost.ask.no", false)
             }
-            .padding(.vertical, platz.klein ? 2 : 4)
+            .padding(.top, platz.klein ? 8 : 10)
+            .padding(.bottom, platz.klein ? 10 : 14)
             // Linie und Luft: „Trennen“ gehört nicht zur Frage, und ein Tipp neben „Nein“ beendet nicht den Schutz.
             Haarlinie()
-                .padding(.bottom, 16)
+                .padding(.bottom, platz.klein ? 12 : 16)
         }
     }
 
     private func bescheidKnopf(_ key: String, _ ja: Bool) -> some View {
-        Button { Task { await tunnel.bescheidSetzen(ja) } } label: {
-            Text(T(key))
-                .ht(.antwort, HTStyle.Farbe.text)
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minWidth: HTStyle.Mass.minZiel, minHeight: gross ? 52 : HTStyle.Mass.minZiel, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+        Button(T(key)) { Task { await tunnel.bescheidSetzen(ja) } }
+            .buttonStyle(HTAntwortKnopf())
     }
 
     // MARK: Auto-Schutz
