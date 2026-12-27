@@ -323,6 +323,38 @@ final class NoteRowsTests: XCTestCase {
         }
     }
 
+    /// Eine dreistellige Zahl, deren letzte Ziffer unten neben der Spitze des Schlüssels steht, wird ganz gefunden, ohne die Spitze
+    /// mitzunehmen; berührt sie den Schlüssel, bleibt sie stehen. Tiefe Noten der Zeile darüber gehören nicht dazu.
+    func testNumbersBesideTheClefAreFoundWhole() throws {
+        func line(clef: CGFloat, low: Bool = false) throws -> StaffLine {
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(size: CGSize(width: 1200, height: 400), format: format).image { context in
+                UIColor.white.setFill()
+                context.fill(CGRect(x: 0, y: 0, width: 1200, height: 400))
+                UIColor.black.setFill()
+                for i in 0..<5 { context.fill(CGRect(x: 60, y: 200 + 15 * CGFloat(i), width: 1080, height: 2)) }
+                for x in [CGFloat(60), 420, 780, 1138] { context.fill(CGRect(x: x, y: 200, width: 2, height: 62)) }
+                // Drei Ziffern als Balken, 22 hoch; die Spitze des Schlüssels ragt 4 hinein.
+                for x in [CGFloat(38), 56, 74] { context.fill(CGRect(x: x, y: 155, width: 10, height: 22)) }
+                context.fill(CGRect(x: clef, y: 173, width: 6, height: 80))
+                // Hängt nur über den Kopf der Zeile, nicht an der Zahl.
+                if low { context.fill(CGRect(x: 92, y: 134, width: 14, height: 12)) }
+            }
+            return try XCTUnwrap(SheetPicture(image).staves.lines.first)
+        }
+        for low in [false, true] {
+            let number = try XCTUnwrap(line(clef: 90, low: low).number, "tiefe Note darüber: \(low)")
+            XCTAssertLessThanOrEqual(number.left * 1200, 38)
+            XCTAssertGreaterThan(number.left * 1200, 26, "höchstens ein halber Linienabstand mehr")
+            XCTAssertGreaterThanOrEqual(number.right * 1200, 83.5, "alle drei Ziffern")
+            XCTAssertLessThanOrEqual(number.right * 1200, 90.5, "ohne den Schlüssel")
+            XCTAssertEqual(number.top * 400, 153, accuracy: 2)
+            XCTAssertLessThanOrEqual(number.bottom * 400, 181)
+        }
+        XCTAssertNil(try line(clef: 82).number, "berührt: Alles bleibt, wo es ist")
+    }
+
     /// Eine Klammer lässt sich nicht verschieben: Dann rücken die anderen Reihen ein, und die Linien stehen trotzdem untereinander.
     func testBracketsKeepTheirPlace() {
         func line(_ overhang: Double) -> StaffLine {
