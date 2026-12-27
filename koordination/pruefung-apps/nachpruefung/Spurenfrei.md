@@ -236,3 +236,18 @@ Verbesserungen am Sieger:
 7 Dunkel: Bon #312B25 auf #1E1A17 mit 0,5-pt-Haarlinie #FFFFFF1A; Hauptknopf einheitlich (Petrol hell #4FA3AF mit #0F2226 oder in beiden Modi Sand) – kein Hellcyan.
 8 Zackenrand als eine Shape (Zahn 8×5 pt, oben/unten), Schatten y 1 r 2 6 %; für alle Bons und die Karte; Uhrzeit = echte Prüfzeit.
 Bauanleitung Sieger: entwuerfe2/D.md; Bilder D-1…D-5.png; Gesichter common.js face().
+
+# Spurenfrei Nachprüfung Lauf 9 · Funktion (frischer Prüfer, Stand 645fd37b1 „Küchenbeleg“, CI 52090540463: 157 Tests grün)
+Bestanden: P1, P2, P5–P7, T1–T8, K3-Rest2, R9-Rest; Entwurfswahl 2: Übernahmen 1–3, Punkte 1, 3–8; F2–F7, F13, F15 (Code). Teilweise: F1. Kern: Punkt 2 (Menüleiste inaktiv). Inhaber: P3 (Support-Adresse), P4 (Proxy veröffentlichen), P8 (Name).
+Keine Funktion durch „Küchenbeleg“ verloren. Sicherheit bestanden: „Kein Treffer“ nie grün, immer „keine Garantie“, „Gesucht“ aus echten Suchwörtern, Stempel ohne Haken, Farbe nur nach Stärke; -shotNoHit nur mit Startschaltern im Demo-Bau, echter Nutzer sieht nie ein Beispiel mit „Kein Treffer“.
+Nachbau py18: 142/142 T-Fälle, 60 Alltagsproben 0 falsche Entwarnungen.
+V1 „Durchatmen.“ + frohes Gesicht bei „Kein Treffer“ (Parts.swift:310, verdict.none.breathe) → bei schwerer Allergie weg bzw. sachlich („Nichts gefunden.“); allgemein: Erleichterung nicht vor dem Garantie-Hinweis.
+V2 „möglich“ sieht aus wie Spur, Legende nennt gestrichelt nur „Spur“ (Parts.swift:626-627, :846) → Legende „Spur oder möglich“ (bon.legend.trace) oder eigene Form.
+V3 Start bei schwerer Allergie: 3 Kacheln nebeneinander, ≈60 pt Text, „Speisekarte“/„Notfall-Karte zeigen“ brechen/abgeschnitten (ShieldView.swift:403-408, :431, :437) → Notfall-Kachel volle Zeile über den beiden anderen.
+V4 „Gesucht“ höchstens 9 Wörter, spätere Allergene fehlen, andere Sprachen englisch (CheckReport.swift:194-215, :207) → zuerst jeden Allergen-Namen, dann Beispiele; fremde App-Sprache nur Namen.
+V5 HitChip lineLimit 1 schneidet Ergebnis bei großer Schrift (Parts.swift:479-484) → Umbruch oder Ergebnis vorne.
+V6 Querverweis bei „Kein Treffer“ nur für Personen mit Treffern (CheckReport.swift:284) → auch „unklar“ mit 0 Treffern zeigen.
+V7 Stelle im Foto beim fremdsprachigen Spuren-Satz sucht übersetztes Wort (LabelMarks.swift:65, :78) → Originalwort wie :57.
+F1-Rest Legende bricht in fr/pl um (≈311/313 pt) → kürzer oder zweizeilig sauber.
+Notfall: 112 nur bei schwerer Allergie sichtbar; Karte ohne 112 (CardTexts) → Notfallzeile „Notfall in der EU: 112“ auch auf der Allergiekarte für alle (Entscheidung Chat: sicherere Wahl, kein Inhaber-Punkt).
+Aufräumen: ungenutzt lastReceipt/receiptStub (ShieldView.swift:565-600), home.emergency.body.
