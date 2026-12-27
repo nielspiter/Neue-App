@@ -151,3 +151,134 @@ Einzelne Namen der 65 Kern-Tests stehen nicht im Protokoll; ihr Ergebnis folgt n
 - Echte Preise und Kauf. Fehler 2–4 und 15–16 stammen aus dem Quelltext, nicht aus einem Lauf.
 
 **Urteil: noch nicht einreichen.** Zuerst 1–5 (falsches Löschen), 7 (Apple) und 8–13 (Aussagen).
+
+# 27.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Ganz gelesen und zum Teil nachgerechnet: Die App-Logik ohne Oberfläche (Erkennung, Löschschutz, Speicher, Vorschläge) lief hier unter Linux mit nachgebauter Mediathek. Kein iPhone, kein Mac.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Letzter nachgeprüfter Stand (Lauf 2) | `933b70cbf` (22.12.) | Bericht oben; 95 Tests im Quelltext |
+| Fehler 4.1 bis 4.8 bearbeitet | `bb1769548` (22.12.), `20b780aed` (24.12.) | Commit-Texte |
+| Neue Gestaltung | ab `9e2e30db4` (25.12.) | Commit-Text |
+| Letzter Stand mit grünen Tests laut Commit-Text | `72ba5af0f` (26.12., 07:25) | „163 Tests grün“ |
+| Heute | `54dc3ead4` (26.12., 17:41) | elf Commits seitdem, noch ohne grünen Mac-Lauf; 173 Tests im Quelltext |
+
+Pfade ohne Ordner liegen unter `Apps/Lichtung/Sources/`, `Engine/` oder `Views/`. „alt“ = `933b70cbf`.
+
+**Urteil: noch nicht bestanden.** Keine Hauptfunktion ist verloren, kein schwerer Fehler gefunden. Alle im Lauf 2 genannten Ticket-Sätze sind behoben. Offen sind drei mittlere Mängel (N1 bis N3) und der Mac-Lauf 52142493676. Bis er grün ist, gilt der heutige Stand als ungetestet.
+
+## 1. Funktionen vorher und heute
+
+`VERLAUF` endet am 19.12.; was absichtlich entfiel, steht deshalb nur in Commit-Texten und `UEBERGABE.md`.
+
+| Funktion vor dem Umbau | Heute | Ergebnis, Beleg |
+|---|---|---|
+| Reiter „Abgelaufen“ im Menü | verschoben: nur noch über den Start; Menü ist Start, Serien, Durchgang, Ich | bestanden, StartView:143-145, RootView |
+| Weg zu den Duplikaten im Reiter „Serien“ | verschoben: nur noch über den Start | bestanden |
+| Eine einzelne Serie sofort löschen | verändert: vormerken, am Ende gesammelt löschen; „Alle löschen“ steht am Listenende | bestanden, SeriesViews:45-49, `markSeries` LibraryStore:215 |
+| Bestes Bild selbst wählen, „Alle behalten“ | da, dazu Zurücknehmen | bestanden, LibraryStore:238-246; Rest N1 |
+| Abgelaufen: „Alle sicheren wählen“ und „Keine wählen“ | weg; Sichere sind vorgewählt, einzeln abwählen geht | klein, bei vielen Tickets mehr Tippen |
+| Abgelaufen: nach Art geordnet (Reise, Pakete …), Titelzeile aus dem Bild | weg; zwei Gruppen „sicher“ und „zum Prüfen“, Art steht am Bild, Titelzeile nur vorgelesen | bestanden, ExpiredView |
+| Duplikate löschen | da, neu: einzelne Kopien verschonen | bestanden; Rest K1 |
+| Große Videos wählen, abspielen, löschen | da; Länge am Bild, Schärfe (4K) nur vorgelesen | bestanden, AreaViews:138-141 |
+| Alte Screenshots, „Weitere lesen“, Ungelesene ausgelassen | da | bestanden; Rest N3 |
+| Durchgang: Monat wählen, wischen, Stapel, Zurücknehmen | da; „Durchgang: Monat, N offen“ steht nicht mehr auf dem Start | bestanden; Rest N1 |
+| Gelöscht: Beleg mit einzelnen Posten je Bereich und Datum | weg; Balken je Bereich, Monatsbalken jetzt unter „Ich“ | klein, einzelne frühere Löschungen sind nicht mehr nachzulesen |
+| Von wie viel Speicher, Stand der Durchsicht | verschoben hinter das „i“ auf dem Start | bestanden |
+| „Behaltenes wieder vorschlagen“ | verschoben unter „Abo, Datenschutz und Hilfe“, jetzt mit Rückfrage | bestanden, MeView:201 |
+| Abo verwalten, Wiederherstellen, Datenschutz, Hilfe, Bedingungen, Sprache, Monats-Erinnerung, Daten löschen | da, auf eigener Seite | bestanden, MeView |
+| Gratis-Grenze 150 im Monat, „nur die ersten N löschen“ | da | bestanden, `FreeAllowance`, MeView:338-417 |
+
+Neu seit dem Umbau: „Doch behalten“ im Stapel, Kopien verschonen, Zurücknehmen bei Serien, Wechsel um Mitternacht, Schutz für Serienaufnahmen der Kamera, eigene Begrüßung und Bezahlseite, Bereich im Balken antippen, Ergebnis als Bild teilen.
+
+## 2. Neue Mängel
+
+### N1, mittel: Gerettetes Bild wird durch „Zurücknehmen“ still wieder vorgemerkt
+- **Ablauf:** Durchgang: Bild X „Weg“, Bild Y „Weg“, Stapel öffnen, X groß ansehen, „Doch behalten“, zurück, Pfeil „Zurücknehmen“. Erwartet: Y ist wieder offen, X bleibt behalten. Tatsächlich: X ist wieder vorgemerkt, das „Behalten“ ist vergessen. Nachgerechnet mit dem echten Code: vorgemerkt danach `x`, behalten leer; „Löschen“ entfernt X. Auch nach den Serien möglich, wo der Pfeil direkt auf der Stapelseite steht.
+- **Ursache:** „Zurücknehmen“ stellt einen ganzen früheren Stand her (LibraryStore:209-235). „Doch behalten“ (PassView:50, SeriesViews:397) ändert die früheren Stände nicht. Alt gab es „Doch behalten“ nicht. Milderung: X steht sichtbar im Stapel, iOS fragt noch einmal, 30 Tage zurückholbar.
+- **Lösung:** eigener Weg `rescue(id)` für „Doch behalten“, der das Bild auch in allen gemerkten Ständen (`passHistory`) als behalten einträgt. Nicht in `keep` selbst, sonst ließe sich ein normales „Behalten“ nicht mehr zurücknehmen.
+- **Test:** X und Y mit `decideInPass` vormerken, X retten, `undoPass`: X nicht vorgemerkt und behalten, Y offen. Dasselbe nach `markSeries`.
+
+### N2, mittel: Ticket mit Hin- und Rückstrecke gilt als „sicher vorbei“
+- **Ablauf:** Screenshot „Zugticket / Wien nach Graz / Abfahrt 18.10.2026 08:12 / Platz 61 / Graz nach Wien“. Zwei Tage nach der Hinfahrt ist er vorgewählt, obwohl die Rückfahrt offen sein kann.
+- **Ursache:** Bekannte Orte werden beliebig oft gestrichen (SureRule:41-60, 99-103, 157-161); zwei Strecken fallen nicht auf. Nachgerechnet „sicher = ja“ auch für „Paris à Lyon … Lyon à Paris“, „Amsterdam naar Parijs … Parijs naar Amsterdam“, „VIE BER … BER VIE“ (Bordkarte) und „VIE BER … BER JFK“ (Weiterflug). Steht „Rückfahrt“, „return“ oder ein zweites Datum dabei, bleibt es richtig bei „zum Prüfen“.
+- **Lösung:** „sicher“ nur bei höchstens einer Strecke: höchstens zwei verschiedene Orte, und keiner kommt nach dem Ziel noch einmal vor. Sonst „zum Prüfen“.
+- **Test:** diese Sätze in `GegenbeispieleTests.tricky`; die 17 klaren Tickets müssen sicher bleiben.
+
+### N3, mittel: „ohne Datum in der Zukunft“ stimmt bei „12/27“ nicht (Rest von 4.2)
+- **Ablauf:** Über ein Jahr alter Screenshot „gültig bis 12/27“, „VALID THRU 12/27“, „EXP 09/28“, „bis 12.27“, „valable jusqu’au 12/27“ oder „läuft ab 04.31“. Er steht unter „Alte Screenshots“, zählt zur großen Zahl, und „Alle wählen“ nimmt ihn mit. Darüber steht „ohne Datum in der Zukunft“ (`old.detail`).
+- **Ursache:** Monat mit zweistelligem Jahr liest `furthestDay` nicht (ExpiryParser:431-455); nur vierstellige Jahre und volle Daten. „gültig bis Dez 27“ wird sogar als 27. Dezember gelesen und landet unter „Abgelaufen, zum Prüfen“. Ein Gutschein mit „12/27“ ebenso. Vorgewählt ist nichts davon.
+- **Lösung:** Monat/Jahr zweistellig (`12/27`, `12-27`, `12.27`, „Dez 27“, „Dezember ’27“) als mögliches Monatsende mitzählen, wenn es nach der Aufnahme liegt. Im Zweifel nicht vorschlagen.
+- **Test:** diese Sätze in `testFutureDateIsNeverAnOldScreenshot`, mit Gegenprobe „Seite 12/27“ (darf ruhig ausgelassen werden).
+
+### Kleine Mängel
+
+| Nr. | Ablauf und Ursache | Lösung und Test |
+|---|---|---|
+| K1 | Verschonte Kopien (AreaViews:151) und abgewählte „sichere“ Tickets (ExpiredView:9-10, 58-63) werden nicht gemerkt: Seite verlassen, wiederkommen, alles ist wieder vorgewählt | Auswahl im Speicher der App halten; Test: verschonen, Seite neu öffnen, Kopie bleibt |
+| K2 | Nirgends steht, dass Löschen bei iCloud-Fotos auf allen Geräten wirkt (Suche in 8 Sprachen: leer); gesagt wird nur, dass es kaum Platz spart (`expired.hint`) | einen Halbsatz in `expired.hint` ergänzen |
+| K3 | Nach dem Kauf aus dem Grenz-Blatt bleibt es offen und bietet weiter „nur die ersten N löschen“ und den Kauf an (MeView:338-417); war alt auch so | bei aktivem Abo schließen und die gemerkte Auswahl anbieten; Test mit `hasAccess` |
+| K4 | Hilfeseite beschreibt blaue Striche (support.html:9, 16), englischer Ladentext „blue line“ (STORE.md:76); die App ist seit 25./26.12. rot. „Ein Strich je Bild unter der großen Zahl“ stimmt auch nicht mehr, dort ist jetzt ein Balken | Texte anpassen; Testwort „Blau“ in `testWebPagesMatchTheApp` verbieten |
+| K5 | „Alle Daten löschen“ entfernt geplante, aber nicht schon angezeigte Mitteilungen (LibraryStore:673-675) | auch zugestellte Mitteilungen entfernen |
+| K6 | Kommt während des Durchgangs ein neues Bild in die Mediathek, kann es unter dem Finger nach vorn rutschen; es würde nur vorgemerkt (Quelltext, am Gerät ansehen) | Reihenfolge beim Öffnen festhalten |
+| K7 | Beim Löschen einer Kopie gehen ihre Alben und Beschriftung verloren, die App sagt es nicht | Kopie mit Album bevorzugt behalten oder Hinweis |
+| K8 | Kamera-Erlaubnistext vorhanden, obwohl die App keine Kamera nutzt; nötig wegen des gemeinsamen Kerns (project.yml) | nur Hinweis |
+
+### Löschwege im Einzelnen
+
+| Weg | Ergebnis | Beleg |
+|---|---|---|
+| Eine Prüfung vor jedem Löschen, gegen die echte Mediathek | bestanden | DeletionGuard:41-73; Tests hier nachgerechnet |
+| Serie, Kopien: ein Bild bleibt immer | bestanden | ebenda, `testBestInStackThenSeriesThenStackLeavesOnePhoto`, Zufallsabläufe |
+| Alles auf einmal, Teil bis zur Gratis-Grenze | bestanden | `testUndoAfterPartialDeletion` |
+| Abbrechen in der iOS-Rückfrage | bestanden, nichts gezählt, kein Fehler | DeletionGuard:76-79 |
+| Zurücknehmen nach dem Löschen | bestanden | LibraryStore:231-235; Lücke vor dem Löschen: N1 |
+| Favoriten, auch nachträglich gesetzt | bestanden | DeletionGuard:49-64 |
+| Mediathek ändert sich währenddessen | bestanden, „Nichts gelöscht“ und neue Vorschläge | `libraryChanged`, UI-Test |
+| Geteilte Alben | bestanden, kommen nicht vor | PhotoSource:103 |
+| Begrenzter Zugriff | bestanden, nur Freigegebenes | Quelltext; am Gerät offen |
+| iCloud | bestanden, kein Herunterladen, Größe dann „ca.“ | PhotoSource; Rest K2 |
+| Angezeigte Größe und Summe | bestanden: jedes Bild zählt einmal, gezählt wird nur wirklich Gelöschtes, „frei“ erst nach „Zuletzt gelöscht“ | DeletionGuard:118-130, `balance.free` |
+
+## 3. Übersetzungsfehler und Tests
+
+- **Swift-Code:** im Vergleich `72ba5af0f` zu heute kein Übersetzungsfehler gefunden. Die Logik ohne Oberfläche ließ sich unter Linux übersetzen; eine lange, seit dem grünen Stand unveränderte Zeile (DemoLibrary:216) musste dafür geteilt werden. Die Oberfläche übersetzt nur der Mac.
+- **Tests unter Linux:** 155 der 170 App-Tests ohne Bedienung ließen sich rechnen, 151 grün. Die vier übrigen scheitern nur an der Umgebung (Zahlenformat unter Linux, Texte des Kerns, zwei Tests mit festem Dateipfad; diese beiden von Hand geprüft und erfüllt). Dabei sind auch die geänderten Tests zu Balken, Start und Beispielbildern grün. Nicht rechenbar: Schrift, Texterkennung, Bezahlseite, Bildladen.
+- **Texte:** 325 Texte in jeder der 8 Sprachen, gleiche Platzhalter, kein fester Textschlüssel ohne Text; `check_strings.py` meldet OK.
+- **Etwas abgeschwächt?** Tests stiegen von 95 auf 173. Entfallen ist die Forderung, dass alle abgelaufenen Beispiele „sicher“ heißen; das folgt aus der strengeren Regel. Umbenannt: Balken-Summe, Löschzeilen, Gigabyte mit zwei Stellen. Keine Sicherheitsprüfung entfernt.
+- **Mac-Lauf 52142493676** (`claude/pruef-lichtung1`, App-Code gleich `54dc3ead4`): **Lauf offen.** „Übersetzungen und Proxy“ grün, der App-Bau wartete noch auf einen Rechner, Kern-Tests übersprungen.
+- **Bilder in docs/screenshots:** `bfbfbc396` und `48780a96b` (22./23.12.), also vor der neuen Gestaltung. Sie belegen den heutigen Stand nicht.
+- **Nicht durch Tests abgedeckt:** N1, N2, N3, K1, K3, K5, K6.
+
+## 4. Offene Punkte der letzten Nachprüfung
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| 4.1 gültige Tickets „sicher“ | im Kern bestanden, Rest N2 | Regel umgedreht: Bleibt ein Wort unverstanden, ist es nicht sicher. Alle acht Sätze aus Lauf 2 nachgerechnet: keiner mehr sicher; dazu rund 60 Gegenbeispiele in 8 Sprachen und rund 20 eigene. Vorbei erst nach einem vollen Tag Abstand |
+| 4.2 Datum in der Zukunft | teilweise | genannte Sätze bestanden; Monat/Jahr zweistellig offen (N3) |
+| 4.3 Zurücknehmen nach dem Löschen | bestanden | LibraryStore:231-235, `testUndoAfterKeepOneBringsNothingBack` |
+| 4.4 Favorit löschbar | bestanden | DeletionGuard:62-64, `testNewFavoriteLeavesTheStack` |
+| 4.5 Durchgang ohne Zugriff | bestanden im Code | PassView:22-26; Bild nicht geprüft |
+| 4.6 Daten löschen während der Durchsicht | bestanden | `testResetDuringScanStartsANewOne` |
+| 4.7 Webseiten | bestanden, Rest K4 | Merker wird gelöscht (LibraryStore:722-725) |
+| 4.8 Schrift und Rückfrage | bestanden im Code | `testLinkContrast` (Mac), MeView:201 |
+| Fehler 13 Kontaktdaten | **offen, braucht Inhaber** | Name, Anschrift, E-Mail in privacy.html und support.html sind Platzhalter |
+| P1 mit 20 echten Screenshots | offen | liegen nicht vor |
+| Serienaufnahmen der Kamera | bestanden | Models:43, `testBurstsAreNeverSuggested` |
+| Französisch Mo und Go | bestanden | ByteFormat:15-16, `testFrenchUnits` |
+
+## 5. Funde für alle Apps
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Datenschutz-Datei | nicht bestanden, klein | Der Kern liest Dateizeiten (`PhotoCore/AI/ResultCache.swift`:40-41, 62-65), gemeldet ist nur CA92.1. Eintrag C617.1 fehlt in den Dateien aller Apps. Diese App selbst liest nur Dateigrößen |
+| Private iOS-Felder | bestanden | Suche leer, `testNoPrivateInterfaces` |
+| Alles löschen | bestanden, Rest K5 | LibraryStore:710-732; Rückfrage nennt, was bleibt |
+| Bezahlseite | bestanden | Preis, Verlängerung, Kündigung bis 24 Stunden vorher, Wiederherstellen, Bedingungen, Datenschutz; Preise nur von Apple, Erinnerung zwei Tage vor Ende und nur, wenn erlaubt |
+| Muster „Doch behalten“ und „Zurücknehmen“ | prüfen | Wo eine App ganze frühere Stände zurückholt, droht derselbe Fehler wie N1 |
+| Bezahlseite nach dem Kauf | prüfen | Grenz-Blatt darunter muss sich schließen (K3) |
+
+## 7. Nicht prüfbar
+
+Bau und Mac-Tests des heutigen Stands (Lauf offen), Texterkennung mit echten Screenshots, iCloud „Speicher optimieren“, geteilte Mediathek, begrenzter Zugriff am Gerät, Tempo bei großer Mediathek, Kauf und Wiederherstellen, Mitteilungen, Bilder des heutigen Stands (gibt es noch nicht).
