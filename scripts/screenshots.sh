@@ -20,6 +20,11 @@ if [ -z "$APP_PATH" ]; then
   APP_PATH="$RUNNER_TEMP/dd-$APP/Build/Products/Debug-iphonesimulator/$APP.app"
 fi
 xcrun simctl bootstatus "$SIM" -b >/dev/null
+for bereich in com.apple.keyboard.preferences com.apple.Preferences com.apple.InputModePreferences -g; do
+  for k in DidShowContinuousPathIntroduction DidShowGestureKeyboardIntroduction KeyboardDidShowProductivityTutorial DidShowOneHandedKeyboardIntroduction; do
+    xcrun simctl spawn "$SIM" defaults write "$bereich" "$k" -bool true || true
+  done
+done
 xcrun simctl install "$SIM" "$APP_PATH"
 xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
 
