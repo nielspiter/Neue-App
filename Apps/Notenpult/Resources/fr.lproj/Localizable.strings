@@ -380,3 +380,4 @@
 "pieces.addPhoto" = "Ajouter une photo de la partition";
 "click.on" = "activé";
 "click.off" = "désactivé";
+"sheet.shows" = "Affiché : %@";

@@ -199,6 +199,58 @@ final class JoinedSectionsTests: XCTestCase {
         XCTAssertEqual(piece.sections[0].toBar, 7)
     }
 
+    /// Liefert die Auswertung einen Abschnitt in einem anderen, wird er beim Anlegen entwirrt: Jeder Takt liegt in genau einem, und „−“
+    /// springt nicht mehr.
+    func testNestedSectionsAreUntangled() throws {
+        func read(_ list: [(Int, Int)]) throws -> Piece {
+            var analysis = try SheetMusicFixture.analysis()
+            analysis.totalBars = 16
+            analysis.sections = list.enumerated().map { i, bars in
+                .init(fromBar: bars.0, toBar: bars.1, label: "", difficulty: 2, startBpm: 50, tip: "", page: 1, yTop: 10 + 20 * i, yBottom: 28 + 20 * i)
+            }
+            return Piece.from(analysis)
+        }
+        for list in [[(1, 8), (5, 6), (9, 16)], [(1, 16), (5, 6), (9, 12)], [(1, 8), (1, 3), (9, 16)], [(1, 8), (1, 8), (9, 16)], [(1, 8), (1, 10), (3, 4), (11, 16)]] {
+            let piece = try read(list)
+            for bar in 1...16 { XCTAssertEqual(piece.sections.filter { $0.contains(bar: bar) }.count, 1, "\(list), Takt \(bar)") }
+            XCTAssertTrue(piece.sections.allSatisfy { $0.fromBar <= $0.toBar })
+        }
+        var piece = try read([(1, 8), (5, 6), (9, 16)])
+        XCTAssertEqual(piece.sections.map(\.barsText), [T("section.bars", 1, 4), T("section.bars", 5, 8), T("section.bars", 9, 16)])
+        XCTAssertEqual(piece.sections[1].area, PhotoArea(page: 1, top: 10, bottom: 28), "Der größere Ausschnitt zeigt auch Takt 7 und 8")
+        XCTAssertFalse(follows(piece, 0))
+        XCTAssertFalse(follows(piece, 1))
+        var edited = piece.sections[0]
+        edited.toBar -= 1
+        piece.apply(edited)
+        XCTAssertEqual(piece.sections.map(\.barsText), [T("section.bars", 1, 3), T("section.bars", 4, 8), T("section.bars", 9, 16)])
+        XCTAssertEqual(try read([(1, 8), (8, 16)]).sections.map(\.barsText), [T("section.bars", 1, 8), T("section.bars", 8, 16)], "Ein geteilter Takt an der Grenze ist echt")
+    }
+
+    /// Stehen andere Takte da, als der Abschnitt hat, sagt es die Seite, und nur dann.
+    func testOtherBarsAreNamed() {
+        var piece = self.piece()
+        XCTAssertNil(piece.sections[1].shownText)
+        piece.split(piece.sections[0].id, after: 4)
+        XCTAssertNil(piece.sections[1].shownText, "Ohne Ausschnitt ist nichts zu sehen")
+        piece.mergeWithNext(piece.sections[1].id)
+        XCTAssertEqual(piece.sections[1].shownText, T("sheet.shows", T("section.bars", 9, 16)))
+        piece.sections[1].mark(area(1))
+        XCTAssertNil(piece.sections[1].shownText, "Neu markiert")
+        piece.setEnd(piece.sections[1].id, bar: 12)
+        XCTAssertEqual(piece.sections[1].shownText, T("sheet.shows", T("section.bars", 5, 16)))
+    }
+
+    /// Quer sagt die Leiste beides: dass Zeilen nicht erkannt sind und dass kein Metronom klickt.
+    func testLandscapeNamesBoth() throws {
+        let both = try XCTUnwrap(PracticeLandscape.restingText(T("sheet.unsure"), isClickless: true))
+        XCTAssertTrue(both.contains(T("sheet.unsure")))
+        XCTAssertTrue(both.contains(T("practice.noClick")))
+        XCTAssertEqual(PracticeLandscape.restingText(nil, isClickless: true), T("practice.noClick"))
+        XCTAssertEqual(PracticeLandscape.restingText(T("sheet.unsure"), isClickless: false), T("sheet.unsure"))
+        XCTAssertNil(PracticeLandscape.restingText(nil, isClickless: false))
+    }
+
     /// Ohne eigenen Ausschnitt behält der verbundene Abschnitt den des nächsten, und die Noten laufen nicht mit, weil vorn Takte fehlen.
     func testJoiningKeepsTheOnlyArea() throws {
         for reloads in [false, true] {

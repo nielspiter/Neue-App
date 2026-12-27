@@ -639,6 +639,9 @@ struct PultPage<Head: View, Content: View>: View {
                     guard showsEnd else { return }
                     try? await Task.sleep(nanoseconds: 700_000_000)
                     proxy.scrollTo("content", anchor: .bottom)
+                    // Auf einem langsamen Mac stand der Inhalt beim ersten Mal manchmal noch nicht.
+                    try? await Task.sleep(nanoseconds: 500_000_000)
+                    proxy.scrollTo("content", anchor: .bottom)
                 }
             }
         }

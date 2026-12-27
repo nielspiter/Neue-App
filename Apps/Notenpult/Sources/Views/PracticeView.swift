@@ -187,12 +187,16 @@ struct PracticeView: View {
     private func restingNotes(_ width: CGFloat, limit: CGFloat) -> some View {
         if isSure {
             // Im Rollenden der größten Schrift ist wenig Platz; dort blättert man lieber, als dass die Noten winzig werden.
-            NoteRowsView(pictures: pictures, pages: notePages(width, limit: limit, keepsBars: !large), width: width, limit: limit, position: nil, place: $shown,
-                         onTap: { Drehung.turn(landscape: true) })
+            let text = shownText, room: CGFloat = text == nil || large ? limit : limit - noteHeight(width, text)
+            VStack(spacing: 0) {
+                NoteRowsView(pictures: pictures, pages: notePages(width, limit: room, keepsBars: !large), width: width, limit: room, position: nil, place: $shown,
+                             onTap: { Drehung.turn(landscape: true) })
+                if let text { sheetNote(width, text) }
+            }
         } else if !sheets.isEmpty {
             VStack(spacing: 0) {
-                roll(width, limit - unsureHeight(width))
-                unsure(width)
+                roll(width, limit - noteHeight(width))
+                sheetNote(width)
             }
         } else if isReading {
             ProgressView().tint(Stil.accent).frame(maxWidth: .infinity).frame(height: max(80, limit))
@@ -210,20 +214,25 @@ struct PracticeView: View {
         return roll.frame(height: end ?? room)
     }
 
+    /// Stehen andere Takte da, als der Abschnitt hat, sagt es die Seite.
+    private var shownText: String? { isWhole ? nil : section?.shownText }
+
     /// Passen Satz und „Takte markieren“ nebeneinander?
-    private func unsureFits(_ width: CGFloat) -> Bool {
+    private func noteFits(_ width: CGFloat, _ text: String) -> Bool {
         guard !large, !isWhole else { return false }
-        return TextFit.width(T("sheet.unsure"), 15, weight: .regular) + 12 + TextFit.width(T("sheet.mark"), 15, weight: .semibold) <= width - 2 * Stil.margin
+        return TextFit.width(text, 15, weight: .regular) + 12 + TextFit.width(T("sheet.mark"), 15, weight: .semibold) <= width - 2 * Stil.margin
     }
 
-    private func unsureHeight(_ width: CGFloat) -> CGFloat { isWhole ? 32 : unsureFits(width) ? 44 : large ? 120 : 80 }
+    private func noteHeight(_ width: CGFloat, _ text: String? = nil) -> CGFloat {
+        isWhole ? 32 : noteFits(width, text ?? T("sheet.unsure")) ? 44 : large ? 120 : 80
+    }
 
-    /// Ehrlich sagen, dass die Zeilen nicht erkannt sind, und rechts daneben den Ausweg zeigen.
-    private func unsure(_ width: CGFloat) -> some View {
-        let fits = unsureFits(width)
+    /// Ehrlich sagen, dass die Zeilen nicht erkannt oder andere Takte zu sehen sind, und rechts daneben den Ausweg zeigen.
+    private func sheetNote(_ width: CGFloat, _ note: String? = nil) -> some View {
+        let text = note ?? T("sheet.unsure"), fits = noteFits(width, text)
         let row = fits ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
         return row {
-            Text(T("sheet.unsure")).stil(.subheadline, .regular, Stil.muted).multilineTextAlignment(.leading).accessibilityIdentifier("unsure")
+            Text(text).stil(.subheadline, .regular, Stil.muted).multilineTextAlignment(.leading).accessibilityIdentifier(note == nil ? "unsure" : "shows")
             if !isWhole {
                 if fits { Spacer(minLength: 0) }
                 Button(T("sheet.mark")) { sheetAim = .mark }.buttonStyle(PultLinkStyle(style: .subheadline, weight: .semibold)).accessibilityIdentifier("markBars")
@@ -243,7 +252,7 @@ struct PracticeView: View {
         let over: CGFloat = small ? 4 : 6
         let beats: CGFloat = air - over + (isSilent ? 0 : large ? 112 : small ? 74 : 84)
         let limit = size.height - 44 - top - over - beats - air - button - 14
-        let resting: CGFloat = (large ? 380 : PracticeMeasures(height: size.height, isSmall: small).limit(title: titleHeight(piece, section, size.width))) - unsureHeight(size.width)
+        let resting: CGFloat = (large ? 380 : PracticeMeasures(height: size.height, isSmall: small).limit(title: titleHeight(piece, section, size.width))) - noteHeight(size.width)
         let bars = barsToFollow(piece, section)
         // Ganz durchspielen, ohne dass die Noten mitlaufen: Dann bleibt das Blatt ganz, so muss niemand mitten im Stück tippen.
         let pages = isSure && (!isWhole || bars != nil) ? notePages(size.width, limit: limit) : nil
@@ -515,9 +524,7 @@ struct PracticeView: View {
         if metronome.hasFailed { return T("metronome.failed") }
         if isPlaying || hasPlayed { return nil }
         if isFresh, let feedback { return TextFit.oneLine(feedback, 17, width: 300) }
-        if !isSure { return T("sheet.unsure") }
-        // Der Schalter selbst steht nur hochkant.
-        return startsSilent ? T("practice.noClick") : nil
+        return PracticeLandscape.restingText(isSure ? shownText : T("sheet.unsure"), isClickless: startsSilent)
     }
 
     // MARK: Größte Schrift
@@ -764,12 +771,15 @@ struct PracticeView: View {
             isClickOff.toggle()
             Haptics.tick()
         } label: {
-            Image(systemName: "metronome").font(.system(size: 22, weight: .regular)).foregroundStyle(isClickOff ? Stil.muted : Stil.accent)
+            // Das Pendel im Zeichen liegt selbst schräg: Darum ist „an“ gefüllt auf blauem Grund, und „aus“ kreuzt der Strich das Pendel.
+            Image(systemName: isClickOff ? "metronome" : "metronome.fill").font(.system(size: 20, weight: .regular)).foregroundStyle(isClickOff ? Stil.muted : Stil.accent)
                 .overlay {
                     if isClickOff {
-                        Capsule().fill(Stil.muted).frame(width: 2, height: 30).padding(2).background(Stil.paper, in: Capsule()).rotationEffect(.degrees(-45))
+                        Capsule().fill(Stil.muted).frame(width: 2, height: 30).padding(2).background(Stil.paper, in: Capsule()).rotationEffect(.degrees(45))
                     }
                 }
+                .frame(width: 40, height: 40)
+                .background(isClickOff ? Color.clear : Stil.tint, in: Circle())
                 .frame(width: 44, height: 44, alignment: .trailing)
                 .contentShape(Rectangle())
         }
@@ -1125,6 +1135,11 @@ struct PracticeView: View {
         case "clickLater": DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { click(3) }
         case "silent": isSilent = true
         case "clickOff": isClickOff = true
+        // Vier Takte kürzer als sein Ausschnitt.
+        case "shows":
+            var short = piece
+            short.setEnd(section.id, bar: section.toBar - 4)
+            store.update(short)
         case "stopped": question.open()
         case "again": done(false)
         case "againStopped":

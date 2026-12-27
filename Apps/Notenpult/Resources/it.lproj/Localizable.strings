@@ -380,3 +380,4 @@
 "pieces.addPhoto" = "Aggiungi una foto dello spartito";
 "click.on" = "attivo";
 "click.off" = "non attivo";
+"sheet.shows" = "Visibili: %@";

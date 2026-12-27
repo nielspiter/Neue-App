@@ -380,3 +380,4 @@
 "pieces.addPhoto" = "Foto van de noten toevoegen";
 "click.on" = "aan";
 "click.off" = "uit";
+"sheet.shows" = "Te zien: %@";

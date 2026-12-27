@@ -380,3 +380,4 @@
 "pieces.addPhoto" = "Add a photo of the music";
 "click.on" = "on";
 "click.off" = "off";
+"sheet.shows" = "Shown: %@";

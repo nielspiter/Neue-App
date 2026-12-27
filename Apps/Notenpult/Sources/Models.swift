@@ -191,6 +191,12 @@ struct PieceSection: Codable, Identifiable, Equatable {
         return bars[0]...bars[1]
     }
 
+    /// „Zu sehen: Takte 9–16“, wenn das nicht die Takte dieses Abschnitts sind; `nil` = es sind genau seine, oder man weiß es nicht.
+    var shownText: String? {
+        guard area != nil, !showsItsBars, let bars = shownBars else { return nil }
+        return T("sheet.shows", Self.text(bars.lowerBound, bars.upperBound))
+    }
+
     /// Neu markiert: Der Ausschnitt gilt für die Takte, die der Abschnitt jetzt hat.
     mutating func mark(_ new: PhotoArea?) {
         area = new
@@ -234,7 +240,19 @@ struct PieceSection: Codable, Identifiable, Equatable {
     var bars: Int { max(1, toBar - fromBar + 1) }
 
     /// „Takte 9–16“.
-    var barsText: String { fromBar == toBar ? T("section.bar", fromBar) : T("section.bars", fromBar, toBar) }
+    var barsText: String { Self.text(fromBar, toBar) }
+
+    private static func text(_ from: Int, _ to: Int) -> String { from == to ? T("section.bar", from) : T("section.bars", from, to) }
+
+    /// Umschließt dieser Abschnitt den nächsten (1–8 und 5–6), endet er davor, und der nächste übernimmt den Rest (1–4 und 5–8). Zu sehen
+    /// ist dort dann der größere Ausschnitt. Beginnen beide am selben Takt, gibt es keine Grenze: Dann wird nichts geteilt.
+    fileprivate mutating func hand(over next: inout PieceSection) {
+        guard next.fromBar > fromBar, next.toBar < toBar else { return }
+        let whole = self
+        setBars(fromBar, next.fromBar - 1)
+        next.setBars(next.fromBar, whole.toBar)
+        if whole.area != nil { next.takeArea(of: whole) }
+    }
 
     /// „Thema · Takte 1–8“, ohne Namen nur die Takte.
     var title: String {
@@ -462,7 +480,9 @@ struct Piece: Codable, Identifiable, Equatable {
         if suggestions.isEmpty, analysis.totalBars > 0 {
             suggestions = Meter.autoSections(totalBars: analysis.totalBars)
         }
-        let sections = suggestions.sorted { $0.fromBar < $1.fromBar }.map { suggestion -> PieceSection in
+        // Beginnen zwei am selben Takt, gilt der kürzere zuerst, der längere beginnt danach; steht einer doppelt da, zählt er einmal.
+        suggestions.sort { ($0.fromBar, $0.toBar) < ($1.fromBar, $1.toBar) }
+        var sections = suggestions.map { suggestion -> PieceSection in
             let start = suggestion.startBpm > 0
                 ? min(TempoLadder.clamp(suggestion.startBpm), target)
                 : TempoLadder.clamp(Int((Double(target) * 0.6).rounded()))
@@ -472,6 +492,7 @@ struct Piece: Codable, Identifiable, Equatable {
                 state: SectionState(currentBpm: start), area: suggestion.area
             )
         }
+        sections = Self.untangled(sections)
         let bars = max(analysis.totalBars, sections.map(\.toBar).max() ?? 0)
         return Piece(
             title: analysis.title, composer: analysis.composer, instrument: analysis.instrument, key: analysis.key,
@@ -482,6 +503,25 @@ struct Piece: Codable, Identifiable, Equatable {
             tempoUnit: TempoUnit(rawValue: analysis.tempoUnit).flatMap { Meter.clicks(analysis.timeSignature, unit: $0) == nil ? nil : $0 },
             isStraight: analysis.isStraight
         )
+    }
+
+    /// Kein gelesener Abschnitt liegt in einem anderen: Sonst spränge sein Ende beim ersten Tipp auf „−“, und Takte gehörten zu keinem mehr.
+    /// Teilen sich zwei Nachbarn nur die Takte an der Grenze (1–8 und 8–16), bleibt das, wie es gelesen ist.
+    private static func untangled(_ sections: [PieceSection]) -> [PieceSection] {
+        var out: [PieceSection] = []
+        for section in sections {
+            var next = section
+            if var last = out.last {
+                if next.fromBar <= last.fromBar {
+                    guard next.toBar > last.toBar else { continue }
+                    next.setBars(last.toBar + 1, next.toBar)
+                }
+                last.hand(over: &next)
+                out[out.count - 1] = last
+            }
+            out.append(next)
+        }
+        return out
     }
 
     /// Tempo eines Abschnitts von Hand: Liegt es unter dem Start, beginnt die Leiter dort.

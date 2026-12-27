@@ -7,6 +7,7 @@ struct PiecesView: View {
     @Environment(\.nav) private var nav
     /// Stück ohne Noten, zu dem ein Foto kommen soll.
     @State private var adding: PhotoTarget?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private struct PhotoTarget: Identifiable { let id: UUID }
 
@@ -59,7 +60,9 @@ struct PiecesView: View {
             .buttonStyle(PultLinkStyle(style: .subheadline))
             .accessibilityHint(piece.displayTitle)
             .accessibilityIdentifier("addPhoto")
-            .padding(.vertical, 2)
+            // Mehrzeilig braucht der Text Luft zum Band darunter.
+            .padding(.top, 2)
+            .padding(.bottom, typeSize >= .xxLarge ? 14 : 2)
             Button { nav.open(piece) } label: { PieceRow(piece: piece, part: .band) }
                 .buttonStyle(.plain)
                 .accessibilityHidden(true)

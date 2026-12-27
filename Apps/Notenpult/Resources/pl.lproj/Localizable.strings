@@ -380,3 +380,4 @@
 "pieces.addPhoto" = "Dodaj zdjęcie nut";
 "click.on" = "włączony";
 "click.off" = "wyłączony";
+"sheet.shows" = "Widoczne: %@";

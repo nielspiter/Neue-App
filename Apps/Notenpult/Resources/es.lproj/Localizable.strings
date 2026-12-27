@@ -380,3 +380,4 @@
 "pieces.addPhoto" = "Añadir foto de la partitura";
 "click.on" = "activado";
 "click.off" = "desactivado";
+"sheet.shows" = "A la vista: %@";

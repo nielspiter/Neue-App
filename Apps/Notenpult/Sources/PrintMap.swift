@@ -248,10 +248,11 @@ struct PrintMap {
         var beside = 0
         for y in floor..<rows.upperBound { for x in first..<left where isDark(x, y) { beside += 1 } }
         guard Double(beside) < pitch else { return nil }
+        // Nur bis zur ersten leeren Bildzeile: Was erst darunter kommt, ist nicht mehr die Zahl, sondern die Spitze des Schlüssels.
+        func hasInk(_ y: Int, _ last: Int) -> Bool { (first...last).contains { isDark($0, y) } }
         func reach(_ last: Int) -> ClosedRange<Int>? {
-            let dark = (rows.lowerBound..<floor).filter { y in (first...last).contains { isDark($0, y) } }
-            guard let from = dark.first, let to = dark.last else { return nil }
-            return from...to
+            guard let from = (rows.lowerBound..<floor).first(where: { hasInk($0, last) }) else { return nil }
+            return from...((from..<floor).first { !hasInk($0, last) } ?? floor) - 1
         }
         let gap = Int(0.7 * pitch), widest = Int(6 * pitch)
         var last = left - 1
@@ -265,7 +266,8 @@ struct PrintMap {
             }
             height = reach(last) ?? height
         }
-        guard last - first < widest, (0.7 * pitch...3.5 * pitch).contains(Double(height.count)) else { return nil }
+        // Reicht sie bis an die Zeile, berührt sie den Schlüssel: Dann bleibt alles, wo es ist.
+        guard height.upperBound < floor - 1, last - first < widest, (0.7 * pitch...3.5 * pitch).contains(Double(height.count)) else { return nil }
         // Was an der neuen Stelle darunter liegt, meist die Spitze des Schlüssels.
         var below = Int(top)
         for x in left...(left + last - first + 1) {
@@ -275,10 +277,11 @@ struct PrintMap {
             }
         }
         let lift = max(0, Double(height.upperBound) + 0.3 * pitch - Double(below))
-        // Zwei Punkte Zugabe: der weiche Rand der Ziffern.
+        // Zwei Punkte Zugabe: der weiche Rand der Ziffern. Der Schlüssel darunter bleibt ganz.
+        let bottom = (height.upperBound + 1...height.upperBound + 3).first { hasInk($0, last + 2) } ?? height.upperBound + 3
         let w = Double(width), h = Double(self.height)
         return BarNumber(left: Double(max(0, first - 2)) / w, right: Double(last + 3) / w, top: Double(max(0, height.lowerBound - 2)) / h,
-                         bottom: Double(height.upperBound + 3) / h, lift: lift / h)
+                         bottom: Double(bottom) / h, lift: lift / h)
     }
 
     /// Häufigster Abstand von einem dunklen Anfang zum nächsten darunter.

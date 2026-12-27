@@ -130,6 +130,13 @@ struct PracticeLandscape: View {
 
     // MARK: Leiste
 
+    /// Vor dem Spielen anstelle der Taktlinie: was zu den Noten zu sagen ist, und dass „Start“ ohne Klick beginnt; der Schalter dafür steht
+    /// nur hochkant. Eines verdrängt nie das andere.
+    static func restingText(_ sheet: String?, isClickless: Bool) -> String? {
+        let lines = [sheet, isClickless ? T("practice.noClick") : nil].compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
     private var shrink: some View {
         Button(action: onClose) {
             Image(systemName: "arrow.down.right.and.arrow.up.left").font(.system(size: 17, weight: .medium)).foregroundStyle(Stil.accent)

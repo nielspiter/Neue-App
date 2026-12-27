@@ -285,6 +285,44 @@ final class NoteRowsTests: XCTestCase {
         }
     }
 
+    /// Dreistellige Taktzahlen stehen über dem Schlüssel: Seine Spitze gehört nicht dazu und bleibt an ihm.
+    func testLongNumbersLeaveTheClefWhole() throws {
+        for size in [1.2, 1.5] {
+            var found = 0
+            for (index, picture) in try sections().enumerated() {
+                let old = picture.staves.lines, points = picture.size
+                func box(_ line: StaffLine) -> CGRect? {
+                    line.number.map { CGRect(x: $0.left * points.width, y: $0.top * points.height, width: ($0.right - $0.left) * points.width, height: ($0.bottom - $0.top) * points.height) }
+                }
+                let format = UIGraphicsImageRendererFormat()
+                format.scale = 1
+                let image = UIGraphicsImageRenderer(size: points, format: format).image { context in
+                    picture.photo.draw(in: CGRect(origin: .zero, size: points))
+                    for (i, line) in old.enumerated() {
+                        guard let box = box(line) else { continue }
+                        UIColor.white.setFill()
+                        context.fill(box.insetBy(dx: -1, dy: -1))
+                        // Mittig über dem Zeilenanfang, so hoch über der Zeile wie die alte Zahl.
+                        let height: CGFloat = CGFloat(size * line.pitch) * points.width, font = UIFont.systemFont(ofSize: height / 0.705)
+                        let text = NSAttributedString(string: "\(101 + 8 * index + 4 * i)", attributes: [.font: font, .foregroundColor: UIColor.black])
+                        text.draw(at: CGPoint(x: CGFloat(line.left) * points.width - text.size().width / 2, y: box.maxY - 3 - font.ascender))
+                    }
+                }
+                let new = SheetPicture(image).staves.lines
+                XCTAssertEqual(new.count, old.count)
+                for (was, line) in zip(old, new) {
+                    guard let before = box(was) else { continue }
+                    let number = try XCTUnwrap(box(line), "Abschnitt \(index), Größe \(size)"), pitch = CGFloat(line.pitch) * points.width
+                    XCTAssertGreaterThan(number.width, 1.8 * pitch, "alle drei Ziffern")
+                    XCTAssertLessThan(number.height, (CGFloat(size) + 0.6) * pitch, "nur so hoch wie eine Ziffer")
+                    XCTAssertLessThan(number.maxY, before.maxY + 0.3 * pitch, "über der Spitze des Schlüssels")
+                    found += 1
+                }
+            }
+            XCTAssertEqual(found, 7)
+        }
+    }
+
     /// Eine Klammer lässt sich nicht verschieben: Dann rücken die anderen Reihen ein, und die Linien stehen trotzdem untereinander.
     func testBracketsKeepTheirPlace() {
         func line(_ overhang: Double) -> StaffLine {

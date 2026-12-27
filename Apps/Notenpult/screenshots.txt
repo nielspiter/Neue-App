@@ -28,7 +28,7 @@
 22b-ueben-note-huepft -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clean -shotHop 3.5
 23-ueben-letzter-takt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clickLast
 23b-ueben-ohne-metronom -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice silent
-23c-ueben-metronom-aus -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clickOff
+23d-ueben-metronom-aus -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clickOff
 23c-ueben-klickt-spaeter -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clickLater
 24-ueben-urteil-im-ziel -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice target
 25-durchspielen -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean
@@ -49,6 +49,8 @@
 31d-ueben-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted
 31f-ueben-noten-nicht-erkannt-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted -shotPractice click3
 31e-quer-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted -shotLandscape YES
+31f-quer-nicht-erkannt-metronom-aus -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted -shotPractice clickOff -shotLandscape YES
+31g-ueben-andere-takte -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice shows
 32-aufnahmen -shotStage 2 -seedDemo YES -shotOpen practice -shotTool takes -core.devUnlock YES
 33-aufnahmen-ohne-plus -shotStage 2 -seedDemo YES -shotOpen practice -shotTool takes
 34-tipps -shotStage 2 -seedDemo YES -shotOpen practice -shotTool tips
