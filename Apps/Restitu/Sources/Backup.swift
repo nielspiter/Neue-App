@@ -41,6 +41,16 @@ struct CaseRecord: Codable, Equatable {
     var iban: String?
     var letterText: String?
     var reminderText: String?
+    var input: String?
+    var changedAt: Date?
+    var companyAddress: String?
+    var letterLang: String?
+    var letterStamp: String?
+    var reminderStamp: String?
+    var letterDay: Date?
+    var reminderDay: Date?
+    var shared: String?
+    var oldLetters: String?
 
     init(_ c: CaseFile) {
         uuid = c.uuid; createdAt = c.createdAt; kind = c.kindRaw; stage = c.stageRaw
@@ -52,6 +62,9 @@ struct CaseRecord: Codable, Equatable {
         registeredAt = c.registeredAt; notes = c.notes; disruption = c.disruptionRaw; delayMinutes = c.delayMinutes
         ticketPrice = c.ticketPrice; ticketKind = c.ticketKindRaw; persons = c.persons; coTravellers = c.coTravellers; iban = c.iban
         letterText = c.letterText; reminderText = c.reminderText
+        input = c.inputRaw; changedAt = c.changedAt; companyAddress = c.companyAddress; letterLang = c.letterLang
+        letterStamp = c.letterStamp; reminderStamp = c.reminderStamp; letterDay = c.letterDay; reminderDay = c.reminderDay
+        shared = c.sharedRaw; oldLetters = c.oldLettersRaw
     }
 
     func makeCase() -> CaseFile {
@@ -71,6 +84,9 @@ struct CaseRecord: Codable, Equatable {
         c.ticketPrice = ticketPrice ?? 0; c.ticketKindRaw = ticketKind ?? ""
         c.persons = min(max(persons ?? 1, 1), 9); c.coTravellers = coTravellers ?? ""; c.iban = iban ?? ""
         c.letterText = letterText ?? ""; c.reminderText = reminderText ?? ""
+        c.inputRaw = input ?? ""; c.changedAt = changedAt; c.companyAddress = companyAddress ?? ""; c.letterLang = letterLang ?? ""
+        c.letterStamp = letterStamp ?? ""; c.reminderStamp = reminderStamp ?? ""; c.letterDay = letterDay; c.reminderDay = reminderDay
+        c.sharedRaw = shared ?? ""; c.oldLettersRaw = oldLetters ?? ""
         return c
     }
 }

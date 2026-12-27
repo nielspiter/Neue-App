@@ -52,7 +52,7 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan) { _, want in
             if want { core.wantsImmediateScan = false; nav.tab = .check }
         }
-        .onChange(of: cases.map { "\($0.stageRaw)\($0.sentAt?.description ?? "")\($0.remindedAt?.description ?? "")\($0.travelDay)" }) { _, _ in replan() }
+        .onChange(of: cases.map { "\($0.stageRaw)\($0.sentAt?.description ?? "")\($0.remindedAt?.description ?? "")\($0.travelDay)\($0.changedAt?.description ?? "")" }) { _, _ in replan() }
         // Neue Liste: Anmeldefristen vorbereiteter Klagen können sich geändert haben.
         .onChange(of: catalog.updated) { _, _ in replan() }
         // Klagen-Akten haben eine Frist aus der Liste: Darum die Liste einmal je Start nachladen, wenn es solche Akten gibt.
@@ -229,7 +229,7 @@ enum DemoData {
         // „early“ zeigt eine Frist mit 20 Tagen ohne Klage daneben; bei „claim“ endet die Anmeldung zuerst und steht oben.
         var all = state == "early" ? [lh, db, fr] : [lh, fw, db, fr]
         let input = newCheck(now: now)
-        if draft, let result = input.assess(now: now) { all.append(input.makeCase(result)) }
+        if draft, let result = input.assess(now: now) { all.append(input.makeCase(result, now: now)) }
         for c in all {
             c.notes = mark
             context.insert(c)

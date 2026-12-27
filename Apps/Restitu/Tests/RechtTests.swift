@@ -197,7 +197,9 @@ final class RechtTests: XCTestCase {
         XCTAssertEqual(old.high, 400); XCTAssertEqual(old.sourceKey, "src.eu261")
         input.date = day(2027, 10, 23)
         let new = try XCTUnwrap(input.assess(now: day(2027, 11, 1), calendar: cal))
-        XCTAssertEqual(new.high, 200); XCTAssertEqual(new.sourceKey, "src.eu2026")
+        // Die Einzelwerte des neuen Rechts sind nicht am Verordnungstext geprüft: kein Betrag, der als geltend erscheint.
+        XCTAssertEqual(new.high, 0); XCTAssertFalse(new.canClaim); XCTAssertEqual(new.sourceKey, "src.eu2026")
+        XCTAssertEqual(new.reasonKeys, ["why.flight.newLaw"])
         XCTAssertEqual(flight(.delay, delay: 180, law: .eu2026).verdict, .unlikely, "neu: mehr als drei Stunden")
     }
 
@@ -263,6 +265,7 @@ final class RechtTests: XCTestCase {
     func testBusOverbookingAndOpenAnswers() throws {
         var input = CheckInput()
         input.mode = .bus; input.ticketPrice = 40; input.disruption = .deniedBoarding
+        input.fromCountry = "DE"; input.toCountry = "CZ"
         XCTAssertEqual(input.missing, [.busLong, .choice])
         input.busLong = .yes; input.choiceOffered = .no
         XCTAssertEqual(input.assess()?.low, 20)
@@ -275,6 +278,7 @@ final class RechtTests: XCTestCase {
 
     func testLateGroundClaimStaysOpen() {
         var input = CheckInput()
+        input.fromCountry = "DE"; input.toCountry = "DE"
         input.mode = .rail; input.ticketPrice = 80; input.delayMinutes = 130; input.date = day(2026, 6, 1)
         XCTAssertEqual(input.assess(now: day(2026, 12, 24), calendar: cal)?.reasonKeys.first, "why.ground.late")
     }
@@ -771,7 +775,7 @@ final class RechtTests: XCTestCase {
                 XCTAssertTrue(rows[0].amount.contains("250"), lang)
                 XCTAssertTrue(rows[2].amount.contains("600") && rows[2].note.contains("400") && rows[2].note.count > 8, "\(lang): \(rows[2])")
                 XCTAssertTrue(rows[0].note.isEmpty && rows[1].note.isEmpty, lang)
-                for (date, part) in [(now, "300"), (day(2027, 11, 1), "4")] {
+                for (date, part) in [(now, "300"), (day(2027, 11, 1), "2026/2202")] {
                     let note = CheckView.reductionNote(on: date)
                     XCTAssertTrue(note.contains(part) && CheckView.exceptions(.flight, on: date).contains(note), "\(lang): \(note)")
                 }

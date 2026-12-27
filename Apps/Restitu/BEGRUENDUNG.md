@@ -39,20 +39,21 @@ Grundstile `…/v2/bilder/grundstil-1..5.png`, umschaltbare Vorschau `…/v2/aus
 - **Annahmen:** Flughafen-Entfernung per Großkreis reicht für die 1.500/3.500-km-Grenzen; „außergewöhnliche Umstände“ kann die App nicht wissen und sagt das.
 - **Alternativen:** V2 Bescheid mit Rechenweg (`2-2.jpg`, 90 Punkte, unsere ursprüngliche Empfehlung – besser für Erfahrene), V3 Rechen-Lineale (`2-3.jpg`, anschaulicher,
   aber mehr Platz); Marktführer `2-1.jpg`.
-- **Vorbereitet:** Rechenregeln getrennt von der Ansicht (`Rules.swift`, 37 Testfälle) – jede Darstellung nutzt dieselbe `Assessment`.
+- **Seit 27.12.2026:** Länder werden bei Bahn und Bus gefragt, nie angenommen. Ohne geprüfte Regel steht „Dafür haben wir keine geprüfte Regel.“ statt eines Betrags.
+- **Vorbereitet:** Rechenregeln getrennt von der Ansicht (`Rules.swift`) – jede Darstellung nutzt dieselbe `Assessment`.
 
 ## 3 Verfahren (Sammelklagen) – `Restitu-4-verfahren.jpg`
 - **Ziel:** sehen, ob eine laufende Verbandsklage mich betrifft und ob die Anmeldung offen ist.
 - **Warum so (V2 „Register nach Klage-Art“):** 87 Punkte, Blindtest-1-Wahl. Klagen nach Art (Abhilfe / Musterfeststellung), Stand der Anmeldung (offen, bald, beendet),
   Land-Filter (Astra-Einwand), Plaketten grau, Blau nur für „betrifft Sie“ (Auflage 2). 7 Klagen mit Quelle; „Angaben prüfen“, bis sie mit dem BfJ-Register abgeglichen sind.
-- **Annahmen:** Katalog in der App (keine Datenübertragung), Pflege per App-Update.
+- **Stand 27.12.2026:** Katalog in der App, dazu lädt sie die öffentliche Liste nach (nur Abruf, keine Nutzerdaten); neue Klagen brauchen kein App-Update.
 - **Alternativen:** V3 Drei Fragen zuerst (`3-3.jpg`, besser für Neulinge), V4 Mini-Fristfaden je Verfahren (`3-4.jpg`, besser bei vielen offenen Anmeldefristen); Marktführer `3-1.jpg`.
 - **Vorbereitet:** Katalog als Datei `Resources/verfahren.json` – neue Klagen ohne Code.
 
 ## 4 Fall (Akte) und Brief – `Restitu-6-fall.jpg`, `Restitu-6b-brief.jpg`
 - **Ziel:** wissen, wo der Fall steht, und mit einem Tipp den nächsten Schritt tun (Brief, Erinnerung, Schlichtung, „Geld ist da“).
 - **Warum so (V2 „Fristfaden über dem eigenen Brief“; Fristfaden inzwischen ersetzt durch die „Kehre“: eine Bahn, die wendet, verstrichene Tage dunkel, offene hell, „heute“ und Fristende beschriftet):** 94 Punkte, höchster Wert. Markenzeichen ist jetzt die Kehre (früher Fristfaden: Geschickt → Frist 1 → Erinnerung → Frist 2).
-  Brief als eigener Vollbildschirm mit feiner Unterstreichung der zu prüfenden Felder (Auflage 2), IBAN nur als Platzhalter (wird nie gespeichert, Astra-Einwand).
+  Brief als eigener Vollbildschirm mit feiner Unterstreichung der zu prüfenden Felder (Auflage 2), IBAN freiwillig und nur auf dem iPhone gespeichert (Stand 27.12.2026).
   Ein breiter Hauptknopf + Textlink „Geld ist da“ (Auflage 3). Schlichtung: Schlichtungsstelle Reise & Verkehr (früher söp, Name 2024 geändert, Link angepasst).
 - **Alternativen:** V3 Amtsformular Feld für Feld (`4-3.jpg`, besser für die BfJ-Anmeldung), V4 Ein Schritt pro Seite (`4-4.jpg`, besser für Ungeübte); Marktführer `4-1.jpg`.
 - **Vorbereitet:** Brieftext getrennt (`LetterBuilder` in `Claims.swift`), Feldliste für Feld-für-Feld-Kopieren schon vorhanden (`LetterBuilder.fields`).

@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import VisionKit
+import AVFoundation
 import PhotoCore
 
 /// „Prüfen“: ein Beispiel je Verkehrsmittel, was möglich ist, dann scannen oder eintippen.
@@ -16,6 +17,7 @@ struct CheckView: View {
     @State private var scanning = false
     @State private var hasInput = false
     @State private var noCamera = false
+    @State private var cameraDenied = false
     /// Nach dem Scan geht das Eingabefeld erst auf, wenn die Kamera zu ist.
     @State private var editAfterScan = false
     @State private var fromScan = false
@@ -98,6 +100,16 @@ struct CheckView: View {
         } message: {
             Text(T("check.noCamera.sub"))
         }
+        // Die Kamera kann, darf aber nicht: Der Weg führt über die iOS-Einstellungen.
+        .alert(T("check.cameraOff"), isPresented: $cameraDenied) {
+            Button(T("check.cameraOff.open")) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            }
+            Button(T("check.manual")) { editing = true }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("check.cameraOff.sub"))
+        }
         .onAppear(perform: shotDemo)
     }
 
@@ -164,10 +176,10 @@ struct CheckView: View {
         }
     }
 
-    /// Die mögliche Kürzung: heute auf 300 € bei über 3.500 km und 3 bis 4 Stunden (Art. 7 Abs. 2 VO 261/2004), nach neuem
-    /// Recht die Regel, die `FlightRules` dann rechnet.
+    /// Die mögliche Kürzung: heute auf 300 € bei über 3.500 km und 3 bis 4 Stunden (Art. 7 Abs. 2 VO 261/2004). Für das neue
+    /// Recht steht da, dass seine Werte noch nicht geprüft sind.
     static func reductionNote(on day: Date) -> String {
-        T(FlightLaw.on(DayKey.string(day)) == .eu2026 ? "why.flight.half2026" : "check.note.flight.half")
+        T(FlightLaw.on(DayKey.string(day)).isConfirmed ? "check.note.flight.half" : "why.flight.newLaw")
     }
 
     /// Beim Flug ist „Bordkarte scannen“ der Hauptknopf und „Angaben eintippen“ der Textlink; Bahn und Fernbus haben keinen
@@ -192,7 +204,15 @@ struct CheckView: View {
 
     private func startScan() {
         notAPass = false
-        if PassScanner.isAvailable { scanning = true } else { noCamera = true }
+        switch PassScanner.access {
+        case .ready: scanning = true
+        case .unsupported: noCamera = true
+        case .denied: cameraDenied = true
+        case .ask:
+            Task {
+                if await AVCaptureDevice.requestAccess(for: .video) { scanning = true } else { cameraDenied = true }
+            }
+        }
     }
 
     // MARK: Ergebnis
@@ -223,12 +243,15 @@ struct CheckView: View {
                 }
                 if r.verdict == .uncertain { verdictText(r).padding(.top, 12) }
             } else {
-                header(T("verdict.\(r.verdict.rawValue)"), Typo.title)
+                header(Self.headline(r), Typo.title)
             }
             // Größte Schrift: Betrag und Hauptknopf stehen im ersten Bild, die Gründe folgen darunter.
             if big, r.canClaim { footer(r).padding(.top, 20) } else { reasoning(r).padding(.top, 20) }
         }
     }
+
+    /// Überschrift ohne Betrag. Wo es keine geprüfte Regel gibt, steht genau das da und kein Urteil.
+    static func headline(_ r: Assessment) -> String { T(r.hasNoRule ? "verdict.noRule" : "verdict.\(r.verdict.rawValue)") }
 
     private func basis(_ r: Assessment) -> some View {
         Text(T(r.sourceKey) + (input.mode == .flight ? ", " + T("check.perPerson") : ""))
@@ -318,7 +341,7 @@ struct CheckView: View {
         }
         // Bricht die Strecke um, steht der Pfeil vor dem Ziel.
         let route = [place(input.from), place(input.to)].filter { !$0.isEmpty }.joined(separator: " →\u{00A0}")
-        if input.disruption != .delay { return (route, T("disruption.\(input.disruption.rawValue)")) }
+        if input.disruption != .delay { return (route, CheckInput.label(input.disruption, input.mode)) }
         // Beim Fernbus zählt die Abfahrt, nicht die Ankunft: keine Verspätung am Ziel behaupten.
         guard input.mode != .bus, let m = input.delayMinutes, m > 0 else { return (route, "") }
         return (route, T("check.late", LetterBuilder.duration(m).replacingOccurrences(of: " ", with: "\u{00A0}")))
@@ -337,13 +360,15 @@ struct CheckView: View {
     /// „EW 7582“, „ICE 597“ oder leer.
     static func reference(_ input: CheckInput) -> String {
         let code = input.mode == .flight ? Carriers.code(for: input.carrier) : ""
-        let number = input.flightNumber.trimmingCharacters(in: .whitespaces)
+        let raw = input.flightNumber.trimmingCharacters(in: .whitespaces)
+        let number = input.mode == .flight ? Carriers.number(raw, carrier: input.carrier) : raw
         return [code.count <= 3 ? code : "", number].filter { !$0.isEmpty }.joined(separator: "\u{00A0}")
     }
 
     /// Quelle mit Sicherheit und, was ein Portal behielte.
     private func notes(_ r: Assessment) -> [String] {
-        [T("check.source", T(r.sourceKey), T(r.certaintyKey))] + (r.canClaim ? [T("check.create.note", Commission.saved(on: r.high).money())] : [])
+        // Ohne geprüfte Regel gibt es keine Quelle und keine Sicherheit zu nennen.
+        r.hasNoRule ? [] : [T("check.source", T(r.sourceKey), T(r.certaintyKey))] + (r.canClaim ? [T("check.create.note", Commission.saved(on: r.high).money())] : [])
     }
 
     private func smallPrint(_ r: Assessment) -> some View {
@@ -374,12 +399,7 @@ struct CheckView: View {
     private var missingBlock: some View {
         VStack(alignment: .leading, spacing: 14) {
             header(T("check.missing"), Typo.title)
-            RowStack(items: input.missing) { need in
-                Text(T("check.need.\(need.rawValue)")).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 12)
-            }
+            NeedList(needs: input.missing)
             MainButton(title: T("check.complete")) { editing = true }
                 .accessibilityIdentifier("completeButton")
         }
@@ -387,7 +407,7 @@ struct CheckView: View {
     }
 
     private func create(_ r: Assessment) {
-        guard Ledger.canAdd(openCount: cases.filter(\.isOpen).count, hasAccess: core.purchases.hasAccess) else {
+        guard Ledger.canAdd(openCount: Ledger.occupied(cases), hasAccess: core.purchases.hasAccess) else {
             core.isPaywallPresented = true
             return
         }
@@ -399,6 +419,34 @@ struct CheckView: View {
         reset()
         nav.tab = .files
         nav.openCase = c
+    }
+}
+
+/// Was für ein Ergebnis noch fehlt, einzeln genannt.
+struct NeedList: View {
+    let needs: [CheckInput.Need]
+
+    var body: some View {
+        RowStack(items: needs) { need in
+            Text(T("check.need.\(need.rawValue)")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 12)
+        }
+    }
+}
+
+extension CheckInput {
+    /// Name des Vorfalls. Beim Fernbus sagt er, was das Gesetz verlangt: überbucht.
+    static func label(_ d: Disruption, _ mode: TransportMode) -> String {
+        T(mode == .bus && d == .deniedBoarding ? "disruption.bus.overbooked" : "disruption.\(d.rawValue)")
+    }
+
+    /// Neuer Vorfall. Nur ein Ausfall kann in der Zukunft liegen: Sonst gilt wieder die offene Auswahl des Scans oder heute.
+    mutating func choose(_ d: Disruption, passDays: [String], now: Date = .now) {
+        disruption = d
+        guard d != .cancellation, isAhead(now: now) else { return }
+        if passDays.isEmpty { date = now } else { yearChoices = passDays }
     }
 }
 
@@ -519,9 +567,9 @@ enum EditorStep: Equatable {
     /// Welcher Schritt nach einer fehlenden Angabe fragt.
     static func of(_ need: CheckInput.Need) -> EditorStep {
         switch need {
-        case .from, .to, .distance, .departsEU, .arrivesEU, .busLong: return .route
-        case .delay, .notice, .reroute, .rerouteTimes, .choice: return .what
-        case .carrierEU, .price: return .details
+        case .from, .to, .distance, .departsEU, .arrivesEU, .busLong, .fromCountry, .toCountry: return .route
+        case .delay, .notice, .reroute, .rerouteTimes, .choice, .year: return .what
+        case .carrierEU, .price, .future: return .details
         }
     }
 
@@ -548,8 +596,13 @@ struct CheckEditor: View {
     @State private var draft: CheckInput
     @State private var steps: [EditorStep]
     @State private var index: Int
+    /// Mögliche Tage laut Bordkarte; die Auswahl bleibt nach dem Bestätigen stehen, damit man sie ändern kann.
+    @State private var passDays: [String]
+    /// Zum Ändern einer Akte: Gesichert wird erst, wenn nichts mehr fehlt.
+    private let mustBeComplete: Bool
 
-    init(input: Binding<CheckInput>, hasInput: Binding<Bool>, afterScan: Bool = false) {
+    init(input: Binding<CheckInput>, hasInput: Binding<Bool>, afterScan: Bool = false, mustBeComplete: Bool = false) {
+        self.mustBeComplete = mustBeComplete
         _input = input
         _hasInput = hasInput
         let draft = Self.start(input.wrappedValue)
@@ -558,6 +611,7 @@ struct CheckEditor: View {
         let shot = UserDefaults.standard.integer(forKey: "shotStep")
         let first = EditorStep.start(draft, steps: steps, hasInput: hasInput.wrappedValue, afterScan: afterScan)
         _draft = State(initialValue: draft)
+        _passDays = State(initialValue: draft.yearChoices)
         _steps = State(initialValue: steps)
         _index = State(initialValue: shot > 0 ? min(shot, steps.count) - 1 : first)
     }
@@ -670,7 +724,7 @@ struct CheckEditor: View {
             let ends = [input.from, input.to].map { $0.trimmingCharacters(in: .whitespaces) }
             return ends.map { input.mode == .flight ? $0.uppercased() : $0 }.joined(separator: " → ")
         case .what:
-            guard input.disruption == .delay, let minutes = input.delayMinutes else { return T("disruption.\(input.disruption.rawValue)") }
+            guard input.disruption == .delay, let minutes = input.delayMinutes else { return CheckInput.label(input.disruption, input.mode) }
             return LetterBuilder.duration(minutes)
         case .details:
             let ref = CheckView.reference(input)
@@ -681,14 +735,23 @@ struct CheckEditor: View {
     /// Der eine Hauptknopf: „Weiter“, am Ende „Anspruch prüfen“.
     private var forward: some View {
         let isLast = index == steps.count - 1
-        let isBlocked = steps[index] == .route && !Self.hasRoute(draft)
+        let noRoute = steps[index] == .route && !Self.hasRoute(draft)
+        let needs = mustBeComplete && isLast ? draft.missing : []
+        let isBlocked = noRoute || !needs.isEmpty
         return VStack(spacing: 10) {
-            if isBlocked {
+            if !needs.isEmpty {
+                Text(T("check.missing") + ": " + needs.map { T("check.need.\($0.rawValue)") }.joined(separator: ", "))
+                    .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("editorMissing")
+            }
+            if noRoute {
                 Text(T("check.step.missing")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            MainButton(title: T(isLast ? "check.submit" : "common.next")) {
+            MainButton(title: T(!isLast ? "common.next" : mustBeComplete ? "common.save" : "check.submit")) {
                 guard isLast else { index += 1; return }
                 input = draft
                 hasInput = true
@@ -719,10 +782,23 @@ struct CheckEditor: View {
                 flightQuestions
             } else {
                 LabeledField(title: T("check.f.fromPlace"), text: $draft.from, hint: "Hamburg", isBoxed: true)
+                countryRow("check.f.fromCountry", $draft.fromCountry)
                 LabeledField(title: T("check.f.toPlace"), text: $draft.to, hint: "Köln", isBoxed: true)
+                countryRow("check.f.toCountry", $draft.toCountry)
+                if draft.hasNoRule {
+                    Text(T("why.ground.noRule")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("noRule")
+                }
                 if draft.mode == .bus { AnswerPicker(title: T("check.f.busLong"), answer: $draft.busLong) }
             }
         }
+    }
+
+    /// Das Land wird gefragt, nie angenommen: Davon hängt ab, welches Recht gilt.
+    private func countryRow(_ key: String, _ code: Binding<String?>) -> some View {
+        ChoiceRow(title: T(key), selection: code, options: openOptions(Countries.choices.map(\.code)) { Countries.name($0) },
+                  isOpen: code.wrappedValue == nil)
     }
 
     /// Wie auf der Bordkarte: Start und Ziel an den beiden Enden eines Pfeils, darunter eine Linie. Jede Hälfte öffnet ihre Auswahl.
@@ -845,6 +921,9 @@ struct CheckEditor: View {
         VStack(alignment: .leading, spacing: 10) {
             RowStack(items: CheckInput.disruptions(for: draft.mode)) { disruptionRow($0) }
                 .fieldBox()
+            yearRow
+            // Bei einem Ausfall hängt die nächste Frage vom Reisetag ab; er darf noch kommen.
+            if draft.disruption == .cancellation, draft.yearChoices.isEmpty { dateField }
             if draft.asksDelay {
                 DurationField(title: T(draft.mode == .bus ? "check.f.departureDelay" : "check.f.delay"), minutes: $draft.delayMinutes, isLarge: true)
                     .padding(.top, 8)
@@ -854,9 +933,12 @@ struct CheckEditor: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if draft.mode == .flight, draft.disruption == .cancellation {
-                ChoiceRow(title: T("check.f.notice"), selection: $draft.notice,
-                          options: openOptions(Notice.allCases) { T("notice.\($0.rawValue)") },
-                          isOpen: draft.notice == nil)
+                let choices = draft.noticeChoices()
+                let known = Binding(get: { draft.knownNotice() }, set: { draft.notice = $0 })
+                // Mindestens 14 Tage bis zum Flug: Dann steht die Antwort fest.
+                ChoiceRow(title: T("check.f.notice"), selection: known,
+                          options: openOptions(choices) { T("notice.\($0.rawValue)") }.filter { choices.count > 1 || $0.0 != nil },
+                          isOpen: known.wrappedValue == nil)
             }
             if draft.asksReroute {
                 AnswerPicker(title: T("check.f.reroute"), answer: $draft.rerouteOffered)
@@ -875,12 +957,35 @@ struct CheckEditor: View {
         }
     }
 
+    /// Nach einem Scan mit unklarem Jahr: die möglichen Tage mit Jahr, einer muss bestätigt werden.
+    @ViewBuilder private var yearRow: some View {
+        let days = passDays.filter { day in DayKey.date(day).map { $0 <= draft.latestDay() } ?? false }
+        let current = DayKey.string(draft.date)
+        if !draft.yearChoices.isEmpty || days.contains(current) {
+            let choice = Binding<String?>(get: { draft.yearChoices.isEmpty ? current : nil }, set: { day in
+                guard let day, let date = DayKey.date(day) else { return }
+                draft.date = date
+                draft.yearChoices = []
+            })
+            ChoiceRow(title: T("check.f.year"), selection: choice, options: openOptions(days) { DayKey.date($0)?.dayMonthYear ?? $0 },
+                      isOpen: choice.wrappedValue == nil)
+        }
+    }
+
+    private var dateField: some View {
+        // Ein nicht mehr wählbarer Tag wird nie still durch einen anderen ersetzt: `CheckInput.choose` setzt ihn sichtbar neu.
+        DatePicker(selection: $draft.date, in: ...draft.latestDay(), displayedComponents: .date) {
+            Text(T("check.f.date")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+        }
+        .editorField()
+    }
+
     private func disruptionRow(_ value: Disruption) -> some View {
         let on = draft.disruption == value
-        return Button { Haptics.tick(); draft.disruption = value } label: {
+        return Button { Haptics.tick(); draft.choose(value, passDays: passDays) } label: {
             HStack(spacing: 14) {
                 RadioMark(isOn: on)
-                Text(T("disruption.\(value.rawValue)")).font(Typo.text(17, on ? .medium : .regular)).foregroundStyle(Palette.ink)
+                Text(CheckInput.label(value, draft.mode)).font(Typo.text(17, on ? .medium : .regular)).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -895,7 +1000,7 @@ struct CheckEditor: View {
 
     private var hint: String? {
         if draft.mode == .flight, draft.disruption == .delay { return T("check.f.delay.hint") }
-        if draft.mode == .rail, draft.disruption == .cancellation { return T("check.f.delay.rail") }
+        if draft.mode == .rail, draft.disruption == .cancellation, draft.asksDelay { return T("check.f.delay.rail") }
         return nil
     }
 
@@ -911,10 +1016,7 @@ struct CheckEditor: View {
             LabeledField(title: T(isFlight ? "check.f.number" : "check.f.train"), text: $draft.flightNumber, hint: number, isBoxed: true)
                 .keyboardType(isFlight ? .numbersAndPunctuation : .default)
             // Eigenes Feld: Neben der Flugnummer säße der Datumsknopf immer auf einer anderen Höhe.
-            DatePicker(selection: $draft.date, in: ...Date.now, displayedComponents: .date) {
-                Text(T("check.f.date")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
-            }
-            .editorField()
+            if draft.disruption != .cancellation, draft.yearChoices.isEmpty { dateField }
             if draft.needsCarrierQuestion { AnswerPicker(title: T("check.f.carrierEU"), answer: $draft.carrierEU) }
             if draft.mode == .rail {
                 ChoiceRow(title: T("check.f.ticket"), selection: $draft.ticket, options: TicketKind.allCases.map { ($0, T("ticket.\($0.rawValue)")) })
@@ -1172,8 +1274,21 @@ struct PassScanner: UIViewControllerRepresentable {
     let onFound: (String) -> Void
     let onCancel: () -> Void
 
-    @MainActor static var isAvailable: Bool {
-        DataScannerViewController.isSupported && DataScannerViewController.isAvailable
+    enum Access: Equatable { case ready, ask, denied, unsupported }
+
+    /// Ob gescannt werden kann, noch gefragt werden muss, verboten ist oder das Gerät es gar nicht kann.
+    static func access(supported: Bool, available: Bool, camera: AVAuthorizationStatus) -> Access {
+        guard supported else { return .unsupported }
+        switch camera {
+        case .notDetermined: return .ask
+        case .denied, .restricted: return .denied
+        default: return available ? .ready : .unsupported
+        }
+    }
+
+    @MainActor static var access: Access {
+        access(supported: DataScannerViewController.isSupported, available: DataScannerViewController.isAvailable,
+               camera: AVCaptureDevice.authorizationStatus(for: .video))
     }
 
     func makeUIViewController(context: Context) -> UINavigationController {

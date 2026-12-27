@@ -8,7 +8,6 @@ import PhotoCore
 @MainActor
 struct ProceedingsView: View {
     @Environment(AppNav.self) private var nav
-    @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Query private var cases: [CaseFile]
     @State private var store = CatalogStore.shared
@@ -116,11 +115,8 @@ struct ProceedingsView: View {
     }
 
     /// „Schon angemeldet“: Tag wählen; beim Sichern entsteht die Akte.
+    /// Eine angemeldete Klage belegt den Gratis-Platz nicht (`Ledger.occupied`), darum gibt es hier keine Bezahlseite.
     private func alreadyRegistered(_ p: Proceeding) {
-        guard Ledger.canAdd(openCount: cases.filter(\.isOpen).count, hasAccess: core.purchases.hasAccess) else {
-            core.isPaywallPresented = true
-            return
-        }
         registering = ProceedingDetail.newCase(p)
     }
 
@@ -312,7 +308,7 @@ struct ProceedingDetail: View {
             nav.openCase = existing
             return
         }
-        guard Ledger.canAdd(openCount: cases.filter(\.isOpen).count, hasAccess: core.purchases.hasAccess) else {
+        guard Ledger.canAdd(openCount: Ledger.occupied(cases), hasAccess: core.purchases.hasAccess) else {
             // Die Bezahlseite erscheint an der Wurzel der App: erst dieses Blatt schließen, sonst zeigt iOS sie nicht.
             dismiss()
             Task {

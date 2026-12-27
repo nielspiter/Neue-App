@@ -10,8 +10,12 @@ enum AppLang {
     /// Gewählte Sprache ("" = wie das iPhone).
     static var choice: String { UserDefaults.standard.string(forKey: key) ?? "" }
 
+    /// Sprache des Briefs, solange einer geschrieben wird (`LetterBuilder.parts`); sonst nil.
+    @TaskLocal static var letter: String?
+
     /// Wirksame Sprache: Wahl des Nutzers, sonst die erste passende iPhone-Sprache, sonst Englisch.
     static var current: String {
+        if let letter, codes.contains(letter) { return letter }
         let chosen = choice
         if codes.contains(chosen) { return chosen }
         for pref in Locale.preferredLanguages {
@@ -23,7 +27,7 @@ enum AppLang {
 
     /// Für Zahlen und Datum (z. B. „Montag“ / „lundi“).
     static var locale: Locale {
-        choice.isEmpty ? .autoupdatingCurrent : Locale(identifier: current)
+        choice.isEmpty && letter == nil ? .autoupdatingCurrent : Locale(identifier: current)
     }
 
     /// Name der Sprache in ihrer eigenen Sprache, z. B. „Français“.

@@ -67,6 +67,24 @@ final class CaseFile {
     /// Wortlaut, wie er verschickt wurde.
     var letterText: String = ""
     var reminderText: String = ""
+    // Seit 27.12.2026, alle mit Vorgabe:
+    /// Alle Antworten der Prüfung (JSON von `CheckInput`), damit jede Änderung neu gerechnet werden kann. Leer bei älteren Akten.
+    var inputRaw: String = ""
+    /// Tag der letzten Änderung an Reise oder Vorfall.
+    var changedAt: Date?
+    /// Anschrift des Unternehmens, wenn der Nutzer sie einträgt.
+    var companyAddress: String = ""
+    /// Sprache des Briefs ("" = wie die App).
+    var letterLang: String = ""
+    /// Angaben, auf denen der verschickte Brief beruht (`claimStamp`), und das Datum, das im Brief steht.
+    var letterStamp: String = ""
+    var reminderStamp: String = ""
+    var letterDay: Date?
+    var reminderDay: Date?
+    /// Geteilter oder kopierter, noch nicht als gesendet bestätigter Brief (JSON von `SharedLetter`).
+    var sharedRaw: String = ""
+    /// Frühere, durch einen neuen Brief ersetzte Schreiben (JSON von `[SentLetter]`), die ältesten zuerst.
+    var oldLettersRaw: String = ""
 
     init(kind: CaseKind, counterparty: String, reference: String = "", createdAt: Date = .now) {
         self.kindRaw = kind.rawValue
@@ -239,7 +257,8 @@ final class CaseFile {
         }
         switch stage {
         case .draft: return nil
-        case .waitingFirst, .registered: return .draft
+        case .waitingFirst: return oldLetters.last.flatMap { Deadlines.Stage(rawValue: $0.stage) } ?? .draft
+        case .registered: return .draft
         case .waitingSecond: return .waitingFirst
         case .conciliation: return rejectedAt != nil ? .rejected : remindedAt != nil ? .waitingSecond : sentAt != nil ? .waitingFirst : .draft
         case .rejected, .paid: return stage == .paid && rejectedAt != nil && conciliationAt == nil ? .rejected : open()
@@ -251,7 +270,10 @@ final class CaseFile {
         guard let previous = previousStage else { return }
         switch stage {
         case .draft: return
-        case .waitingFirst: sentAt = nil
+        case .waitingFirst:
+            // War es ein neuer Brief nach geänderten Angaben, gilt wieder der Stand davor.
+            if restoreOldLetter() { return }
+            sentAt = nil
         case .registered: registeredAt = nil; sentAt = nil
         case .waitingSecond: remindedAt = nil
         case .conciliation: conciliationAt = nil
@@ -266,6 +288,8 @@ final class CaseFile {
 enum CaseAction: String, Equatable {
     case letter, markSent, remind, markReminded, paid, rejected, conciliation, conciliationLink, conciliationAbroad
     case openRegister, markRegistered, proceedingEnded
+    /// Der verschickte Brief passt nicht mehr zu den Angaben: neuen Brief schreiben.
+    case letterAgain
 }
 
 enum CaseFlow {
@@ -293,8 +317,17 @@ enum CaseFlow {
             }
         }
         let overdue = isOverdue(c, now: now)
+        // Ein überholter Brief wird nicht angemahnt, sondern durch einen neuen ersetzt.
+        if c.stage == .waitingFirst, c.letterIsOutdated { return (c.hasNoClaim ? [] : [.letterAgain]) + [.paid, .rejected] }
+        if c.letterIsOutdated, !c.hasNoClaim, [.waitingSecond, .conciliation, .rejected].contains(c.stage) {
+            return [.letterAgain] + settled(c, overdue: overdue, now: now)
+        }
+        return settled(c, overdue: overdue, now: now)
+    }
+
+    private static func settled(_ c: CaseFile, overdue: Bool, now: Date) -> [CaseAction] {
         switch c.stage {
-        case .draft: return [.letter, .markSent]
+        case .draft: return c.hasNoClaim ? [] : [.letter, .markSent]
         // Auch nach Fristende kann das Geld noch kommen oder eine Absage: Akte bleibt abschließbar.
         case .waitingFirst: return overdue ? [.remind, .markReminded, .paid, .rejected] : [.paid, .rejected]
         case .waitingSecond: return overdue && canConciliate(c, now: now) ? [.conciliation, link(c), .paid, .rejected] : [.paid, .rejected]
@@ -310,6 +343,11 @@ enum CaseFlow {
 enum Ledger {
     /// Prüfen ist immer gratis; ohne Plus ist eine offene Akte frei.
     static let freeOpenCases = 1
+
+    /// Akten, die den Gratis-Platz belegen: offene, ohne angemeldete Klagen. Dort ist nichts mehr zu tun, und sie laufen oft Jahre.
+    static func occupied(_ cases: [CaseFile]) -> Int {
+        cases.filter { $0.isOpen && !($0.kind == .proceeding && $0.stage == .registered) }.count
+    }
 
     static func canAdd(openCount: Int, hasAccess: Bool) -> Bool {
         hasAccess || openCount < freeOpenCases
@@ -349,5 +387,158 @@ enum Ledger {
     /// Offene Akten mit laufender Frist, die früheste zuerst.
     static func byDeadline(_ cases: [CaseFile]) -> [CaseFile] {
         cases.filter { $0.activeDeadline != nil }.sorted { ($0.activeDeadline ?? .distantFuture) < ($1.activeDeadline ?? .distantFuture) }
+    }
+}
+
+// MARK: - Ändern, neu rechnen, Belege (27.12.2026)
+
+/// Ein verschicktes Schreiben mit seinem Stand, bevor ein neues es ersetzt hat. Bleibt unverändert als Beleg.
+struct SentLetter: Codable, Equatable {
+    var stage: String
+    var sentAt: Date?
+    var remindedAt: Date?
+    var conciliationAt: Date?
+    var rejectedAt: Date?
+    var letterText: String
+    var reminderText: String
+    var letterStamp: String
+    var reminderStamp: String
+    var letterDay: Date?
+    var reminderDay: Date?
+}
+
+/// Der Wortlaut, der die App verlassen hat, mit dem Tag, der darin steht.
+struct SharedLetter: Codable, Equatable {
+    var text: String
+    var day: Date
+    var stamp: String
+    var isReminder: Bool
+}
+
+enum Pack {
+    static func string<T: Encodable>(_ value: T) -> String {
+        (try? JSONEncoder().encode(value)).map { String(decoding: $0, as: UTF8.self) } ?? ""
+    }
+
+    static func value<T: Decodable>(_ type: T.Type, _ raw: String) -> T? {
+        raw.isEmpty ? nil : try? JSONDecoder().decode(type, from: Data(raw.utf8))
+    }
+}
+
+extension CaseFile {
+    /// Gerechnet, aber ohne Betrag, den man fordern kann (Akten ohne Prüfung zählen nicht dazu).
+    var hasNoClaim: Bool { !reasonKeys.isEmpty && (amountHigh <= 0 || reasonKeys.contains("why.rail.collect")) }
+
+    var oldLetters: [SentLetter] {
+        get { Pack.value([SentLetter].self, oldLettersRaw) ?? [] }
+        set { oldLettersRaw = newValue.isEmpty ? "" : Pack.string(newValue) }
+    }
+
+    /// Antwort beim Bus auf „Wahl zwischen Weiterfahrt und Erstattung?“; nil, wenn sie in einer älteren Akte nicht mehr feststeht.
+    var choiceOffered: Answer? { storedInput().choiceOffered }
+
+    /// Alles, was im Brief als Tatsache oder Forderung steht. Anschrift und IBAN ändern den Anspruch nicht und fehlen hier mit Absicht.
+    var claimStamp: String {
+        var parts = [counterparty, reference, origin, destination, via, travel.map { DayKey.string($0) } ?? "", disruption?.rawValue ?? "",
+                     delayMinutes.map { String($0) } ?? "", String(ticketPrice), ticketKind.rawValue, String(claimAmount), sourceKey,
+                     passengerName, bookingCode, String(persons), persons > 1 ? coTravellers : ""]
+        if kind == .bus { parts.append(choiceOffered?.rawValue ?? "") }
+        return parts.joined(separator: "|")
+    }
+
+    /// Der verschickte Brief nennt andere Angaben als die Akte jetzt.
+    var letterIsOutdated: Bool { kind != .proceeding && stage != .draft && !letterStamp.isEmpty && letterStamp != claimStamp }
+    var reminderIsOutdated: Bool { kind != .proceeding && stage != .draft && !reminderStamp.isEmpty && reminderStamp != claimStamp }
+
+    /// Vor jeder Änderung: Bei Briefen älterer Fassungen festhalten, worauf sie beruhen.
+    func keepStamps() {
+        if letterStamp.isEmpty, !letterText.isEmpty { letterStamp = claimStamp }
+        if reminderStamp.isEmpty, !reminderText.isEmpty { reminderStamp = claimStamp }
+    }
+
+    /// Neue Angaben zu Reise oder Vorfall: Betrag, Gründe, Frist und Brief folgen daraus. Fehlt eine Angabe, ändert sich nichts.
+    @discardableResult
+    func update(from input: CheckInput, now: Date = .now) -> Bool {
+        guard let result = input.assess(now: now) else { return false }
+        keepStamps()
+        input.fill(self, result, now: now)
+        changedAt = now
+        return true
+    }
+
+    /// Die Antworten der Prüfung zum Ändern. Ältere Akten: soweit sie aus den Feldern und Gründen sicher hervorgehen; der Rest wird gefragt.
+    func storedInput() -> CheckInput {
+        var i = Pack.value(CheckInput.self, inputRaw) ?? rebuiltInput()
+        if let travel { i.date = travel }
+        i.passengerName = passengerName
+        i.bookingCode = bookingCode
+        return i
+    }
+
+    private func rebuiltInput() -> CheckInput {
+        var i = CheckInput()
+        i.mode = kind == .rail ? .rail : kind == .bus ? .bus : .flight
+        i.carrier = counterparty
+        i.flightNumber = reference
+        // „LH 1172“ bei „Lufthansa“: Kürzel und Nummer wieder trennen.
+        let words = reference.split(separator: " ", maxSplits: 1).map(String.init)
+        if kind == .flight, words.count == 2, Carriers.name(words[0]) == counterparty { i.carrier = words[0]; i.flightNumber = words[1] }
+        i.from = origin; i.to = destination; i.via = via
+        if let disruption { i.disruption = disruption }
+        i.delayMinutes = delayMinutes
+        i.ticketPrice = ticketPrice; i.ticket = ticketKind
+        let keys = Set(reasonKeys)
+        if keys.contains("why.flight.notice14") { i.notice = .days14 }
+        if keys.contains("why.flight.cancelUnknownNotice") { i.notice = .unknown }
+        if keys.contains("why.flight.rerouteUnknown") { i.rerouteOffered = .unknown }
+        if keys.contains("why.cause.airline") { i.cause = .airlineFault }
+        if keys.contains("why.cause.extraordinary") || keys.contains("why.rail.forceMajeure") { i.cause = .extraordinary }
+        if kind == .bus, keys.contains("why.bus.50") {
+            i.busLong = keys.contains("why.bus.distanceUnknown") ? .unknown : .yes
+            i.choiceOffered = keys.contains("why.bus.choiceUnknown") ? .unknown : .no
+        }
+        return i
+    }
+
+    // MARK: Verschickte Briefe
+
+    var shared: SharedLetter? { Pack.value(SharedLetter.self, sharedRaw) }
+
+    /// Der Brief wurde geteilt oder kopiert: Genau dieser Wortlaut gilt später als verschickt.
+    func rememberShared(_ text: String, reminder: Bool, day: Date) {
+        sharedRaw = Pack.string(SharedLetter(text: text, day: day, stamp: claimStamp, isReminder: reminder))
+    }
+
+    /// Hält Wortlaut, Briefdatum und Grundlage des verschickten Schreibens fest.
+    func keepSentText(reminder: Bool, day: Date) {
+        let handed = shared.flatMap { $0.isReminder == reminder ? $0 : nil }
+        let text = handed?.text ?? LetterBuilder.full(self, reminder: reminder, now: day)
+        let written = handed?.day ?? day, stamp = handed?.stamp ?? claimStamp
+        if reminder {
+            reminderText = text; reminderDay = written; reminderStamp = stamp
+        } else {
+            // Ein neuer Brief ersetzt den verschickten; der alte bleibt als Beleg liegen.
+            if stage != .draft { archiveLetter() }
+            letterText = text; letterDay = written; letterStamp = stamp
+        }
+        sharedRaw = ""
+    }
+
+    private func archiveLetter() {
+        oldLetters.append(SentLetter(stage: stageRaw, sentAt: sentAt, remindedAt: remindedAt, conciliationAt: conciliationAt, rejectedAt: rejectedAt,
+                                     letterText: letterText, reminderText: reminderText, letterStamp: letterStamp, reminderStamp: reminderStamp,
+                                     letterDay: letterDay, reminderDay: reminderDay))
+        remindedAt = nil; conciliationAt = nil; rejectedAt = nil
+        reminderText = ""; reminderStamp = ""; reminderDay = nil
+    }
+
+    private func restoreOldLetter() -> Bool {
+        guard let old = oldLetters.popLast() else { return false }
+        stageRaw = old.stage
+        sentAt = old.sentAt; remindedAt = old.remindedAt; conciliationAt = old.conciliationAt; rejectedAt = old.rejectedAt
+        letterText = old.letterText; reminderText = old.reminderText
+        letterStamp = old.letterStamp; reminderStamp = old.reminderStamp
+        letterDay = old.letterDay; reminderDay = old.reminderDay
+        return true
     }
 }

@@ -114,7 +114,17 @@ struct CaseDetailView: View {
         let answers = actions.filter { $0 == .paid || $0 == .rejected }
         if file.stage != .paid {
             VStack(alignment: .leading, spacing: 14) {
-                if !showsOnlyQuestion {
+                if file.stage != .draft, file.letterIsOutdated {
+                    Text(file.hasNoClaim ? T("case.step.noClaim") : T("case.step.outdated", file.counterparty))
+                        .font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("letterOutdated")
+                }
+                if file.stage == .draft, file.hasNoClaim {
+                    Text(stepText).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("noClaim")
+                } else if !showsOnlyQuestion {
                     // Ohne laufende Frist sagt der Verlauf nicht, wer am Zug ist.
                     if file.activeDeadline == nil { TurnLine(party: file.counterparty, yours: TurnLine.isYours(file, now: today)) }
                     Text(stepText).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
@@ -192,7 +202,7 @@ struct CaseDetailView: View {
     private var nextIfSilent: String? {
         guard !CaseFlow.isOverdue(file, now: today) else { return nil }
         switch file.stage {
-        case .waitingFirst: return T("case.ifSilent", T("deadlines.remind"))
+        case .waitingFirst: return file.letterIsOutdated ? nil : T("case.ifSilent", T("deadlines.remind"))
         case .waitingSecond: return T("case.ifSilent", T(file.isGerman ? "case.tl.body" : "case.tl.body.abroad"))
         default: return nil
         }
@@ -211,6 +221,7 @@ struct CaseDetailView: View {
     private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
             Hairline()
+            ForEach(Array(file.oldLetters.enumerated()), id: \.offset) { _, old in oldLetterRows(old) }
             if file.stage != .draft, !file.letterText.isEmpty { letterRow(.sentFirst, "case.yourLetter") }
             if file.stage != .draft, !file.reminderText.isEmpty { letterRow(.sentReminder, "letter.title.reminder") }
             if !file.reasonKeys.isEmpty {
@@ -236,15 +247,29 @@ struct CaseDetailView: View {
 
     @ViewBuilder private func letterRow(_ mode: LetterMode, _ key: String) -> some View {
         let day = mode == .sentReminder ? file.remindedAt : file.sentAt
-        Button { letter = mode } label: { LinkRow(title: T(key), value: day?.dayMonth ?? "") }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier(mode.rawValue)
+        let isOutdated = mode == .sentReminder ? file.reminderIsOutdated : file.letterIsOutdated
+        Button { letter = mode } label: {
+            LinkRow(title: T(key), value: [day?.dayMonth ?? "", isOutdated ? T("letter.outdated.short") : ""].filter { !$0.isEmpty }.joined(separator: ", "))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(mode.rawValue)
         Hairline()
+    }
+
+    /// Durch einen neuen Brief ersetzte Schreiben: unverändert nachzulesen.
+    @ViewBuilder private func oldLetterRows(_ old: SentLetter) -> some View {
+        ForEach([(old.letterText, old.sentAt, "case.oldLetter"), (old.reminderText, old.remindedAt, "case.oldReminder")]
+            .filter { !$0.0.isEmpty }, id: \.2) { text, day, key in
+            NavigationLink { OldLetterPage(title: T(key), text: text, day: day) } label: { LinkRow(title: T(key), value: day?.dayMonth ?? "") }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(key)
+            Hairline()
+        }
     }
 
     private func perform(_ a: CaseAction) {
         switch a {
-        case .letter: letter = .first
+        case .letter, .letterAgain: letter = .first
         case .remind: letter = .reminder
         // Jeder Schritt mit wählbarem Tag und Bestätigung; nichts passiert mit einem einzigen Tipp.
         case .markSent, .markReminded, .rejected, .conciliation: dating = a
@@ -274,6 +299,7 @@ struct CaseDetailView: View {
 
     private var stepText: String {
         switch file.stage {
+        case .draft where file.hasNoClaim: return T("case.step.noClaim")
         case .draft: return T(LetterBuilder.gaps(file).isEmpty ? "case.step.draft" : "case.step.gaps")
         case .waitingFirst, .waitingSecond:
             guard let d = file.activeDeadline else { return "" }
@@ -419,6 +445,31 @@ struct TrackPiece: Shape {
             ])
             path.closeSubpath()
         }
+    }
+}
+
+/// Ein ersetzter Brief, Wort für Wort wie verschickt.
+struct OldLetterPage: View {
+    let title: String
+    let text: String
+    let day: Date?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text([day.map { T("letter.sentOn", $0.longDay) + "." } ?? "", T("letter.outdated")].filter { !$0.isEmpty }.joined(separator: " "))
+                    .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                Text(text).font(Typo.text(15)).foregroundStyle(Palette.ink).lineSpacing(3).textSelection(.enabled)
+                    .accessibilityIdentifier("oldLetterText")
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+        }
+        .background(Palette.paper)
+        .statusBarShield(Palette.paper)
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -635,6 +686,8 @@ struct StepDateSheet: View {
     private var earliest: Date {
         let previous: Date?
         switch action {
+        // Ein neuer Brief nach geänderten Angaben geht nicht vor dem alten heraus.
+        case .markSent: previous = file.stage == .draft ? nil : file.sentAt
         case .markReminded: previous = file.sentAt
         case .conciliation, .rejected: previous = file.remindedAt ?? file.sentAt
         default: previous = nil
@@ -688,23 +741,32 @@ struct StepDateSheet: View {
     static func apply(_ action: CaseAction, to file: CaseFile, on day: Date) {
         switch action {
         case .markSent:
-            file.letterText = LetterBuilder.full(file, now: day)
+            file.keepSentText(reminder: false, day: day)
             file.markSent(day)
         case .markReminded:
-            file.reminderText = LetterBuilder.full(file, reminder: true, now: day)
+            file.keepSentText(reminder: true, day: day)
             file.markReminded(day)
         case .conciliation: file.markConciliation(day)
         case .rejected, .proceedingEnded: file.markRejected(day)
         case .markRegistered: file.markRegistered(day)
-        case .letter, .remind, .paid, .conciliationLink, .conciliationAbroad, .openRegister: break
+        case .letter, .letterAgain, .remind, .paid, .conciliationLink, .conciliationAbroad, .openRegister: break
         }
     }
 }
 
-/// Eigene Angaben für den Brief: Name, Anschrift, IBAN, Mitreisende, dazu Buchung und Reise.
+/// Eigene Angaben für den Brief: Name, Anschrift, IBAN, Mitreisende, Buchung. Reise und Vorfall gehen durch dieselben Schritte wie
+/// beim Prüfen; danach sind Betrag, Gründe, Frist und Brief neu gerechnet.
 struct DetailsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var file: CaseFile
+    @State private var trip = CheckInput()
+    @State private var editingTrip = false
+    @State private var hasTrip = true
+
+    private var tripText: String {
+        let route = [file.origin, file.destination].filter { !$0.isEmpty }.joined(separator: " → ")
+        return [file.reference.isEmpty ? file.counterparty : file.reference, route, file.travel?.dayMonthYear ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
 
     var body: some View {
         NavigationStack {
@@ -728,21 +790,35 @@ struct DetailsSheet: View {
                     }
                 }
                 Section {
-                    LabeledField(title: T("check.f.company"), text: $file.counterparty)
-                    LabeledField(title: T(file.kind == .flight ? "check.f.number" : "check.f.train"), text: $file.reference)
-                    LabeledField(title: T("letter.f.booking"), text: $file.bookingCode).textInputAutocapitalization(.characters)
-                    LabeledField(title: T(file.kind == .flight ? "check.f.from" : "check.f.fromPlace"), text: $file.origin)
-                    LabeledField(title: T(file.kind == .flight ? "check.f.to" : "check.f.toPlace"), text: $file.destination)
-                    DatePicker(T("check.f.date"), selection: Binding(get: { file.travel ?? .now }, set: { file.travel = $0 }), in: ...Date.now, displayedComponents: .date)
-                    if file.disruption == nil {
-                        Picker(T("check.f.what"), selection: $file.disruptionRaw) {
-                            Text(T("check.choose")).tag("")
-                            ForEach(CheckInput.disruptions(for: file.kind == .rail ? .rail : file.kind == .bus ? .bus : .flight), id: \.self) {
-                                Text(T("disruption.\($0.rawValue)")).tag($0.rawValue)
+                    Button { trip = file.storedInput(); editingTrip = true } label: {
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T("details.trip")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+                                Text(tripText).font(Typo.text(17)).foregroundStyle(Palette.ink)
                             }
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                            Chevron()
                         }
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("editTrip")
+                    LabeledField(title: T("letter.f.booking"), text: $file.bookingCode).textInputAutocapitalization(.characters)
+                } footer: {
+                    Text(T("details.trip.note"))
                 }
+                Section {
+                    LabeledField(title: T("details.companyAddress"), text: $file.companyAddress, lines: true)
+                } footer: {
+                    Text(T("details.companyAddress.note"))
+                }
+            }
+            // Vor der ersten Änderung festhalten, worauf ein schon verschickter Brief beruht.
+            .onAppear { file.keepStamps() }
+            .sheet(isPresented: $editingTrip) {
+                CheckEditor(input: Binding(get: { trip }, set: { trip = $0; file.update(from: $0) }), hasInput: $hasTrip, mustBeComplete: true)
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(T("details.title"))

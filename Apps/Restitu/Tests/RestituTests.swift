@@ -32,9 +32,9 @@ final class RestituTests: XCTestCase {
         XCTAssertEqual(p.dayOfYear, 318)
     }
 
-    func testBoardingPassDateIsNotInFuture() throws {
+    func testBoardingPassDateIsTheNearestDay() throws {
         let p = try XCTUnwrap(BoardingPassParser.parse(samplePass))
-        // Tag 318 = 14. Nov. (2026); am 10. Jan. 2027 ist das jüngste passende Datum im Vorjahr.
+        // Tag 318 = 14. Nov. (2026); am 10. Jan. 2027 liegt der Tag im Vorjahr am nächsten.
         let d = try XCTUnwrap(p.date(now: date(2027, 1, 10), calendar: cal))
         XCTAssertEqual(cal.component(.year, from: d), 2026)
         XCTAssertEqual(cal.component(.month, from: d), 11)
@@ -83,6 +83,7 @@ final class RestituTests: XCTestCase {
     func testRailCheckNeedsPrice() {
         var input = CheckInput()
         input.mode = .rail
+        input.fromCountry = "DE"; input.toCountry = "DE"
         input.delayMinutes = 130
         XCTAssertNil(input.assess())
         input.ticketPrice = 89.90

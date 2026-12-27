@@ -21,15 +21,24 @@ struct BoardingPass: Equatable {
     /// „LH 1172“.
     var flight: String { "\(carrier) \(flightNumber)" }
 
-    /// Datum aus dem Tag im Jahr: das jüngste passende Datum, das nicht in der Zukunft liegt.
-    func date(now: Date = .now, calendar: Calendar = .current) -> Date? {
+    /// Mögliche Reisetage: Die Bordkarte nennt nur den Tag im Jahr, nie das Jahr. Voriges, dieses und nächstes Jahr, der nächstliegende zuerst.
+    func dates(now: Date = .now, calendar: Calendar = .current) -> [Date] {
         let year = calendar.component(.year, from: now)
-        for y in [year, year - 1] {
+        return [year, year - 1, year + 1].compactMap { y -> Date? in
             guard let jan1 = calendar.date(from: DateComponents(year: y, month: 1, day: 1)),
-                  let d = calendar.date(byAdding: .day, value: dayOfYear - 1, to: jan1) else { continue }
-            if d <= now, calendar.component(.year, from: d) == y { return d }
+                  let d = calendar.date(byAdding: .day, value: dayOfYear - 1, to: jan1), calendar.component(.year, from: d) == y else { return nil }
+            return d
         }
-        return nil
+        .sorted { abs($0.timeIntervalSince(now)) < abs($1.timeIntervalSince(now)) }
+    }
+
+    /// Der nächstliegende Tag, auch wenn er noch kommt.
+    func date(now: Date = .now, calendar: Calendar = .current) -> Date? { dates(now: now, calendar: calendar).first }
+
+    /// Muss das Jahr bestätigt werden? Ja, wenn der nächstliegende Tag in einem anderen Jahr liegt oder mehr als 60 Tage entfernt ist.
+    func yearIsOpen(now: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard let d = date(now: now, calendar: calendar) else { return false }
+        return calendar.component(.year, from: d) != calendar.component(.year, from: now) || abs(d.timeIntervalSince(now)) > 60 * 86_400
     }
 }
 
@@ -117,6 +126,14 @@ enum Carriers {
     /// Sicher EU? Nimmt den Code („LH“) oder den eingetippten Namen („Lufthansa“).
     static func isEU(_ raw: String) -> Bool { scope(raw) == true }
 
+    /// Flugnummer ohne das Kürzel der Gesellschaft: „LH1172“ und „LH 1172“ werden bei Lufthansa zu „1172“.
+    static func number(_ raw: String, carrier: String) -> String {
+        let text = raw.trimmingCharacters(in: .whitespaces), sign = code(for: carrier)
+        guard sign.count == 2 || sign.count == 3, text.uppercased().hasPrefix(sign) else { return text }
+        let rest = text.dropFirst(sign.count).trimmingCharacters(in: .whitespaces)
+        return rest.first?.isNumber == true ? rest : text
+    }
+
     static func isGerman(_ raw: String) -> Bool { germanCodes.contains(code(for: raw)) }
 
     /// Code zu Code oder bekanntem Namen (Groß-/Kleinschreibung und Akzente egal); sonst der Text in Großbuchstaben.
@@ -164,7 +181,7 @@ enum Carriers {
 
 /// Eingaben des Bildschirms „Prüfen“ in einer Form, die sich prüfen und testen lässt.
 /// Antworten sind anfangs leer (nil): Was fehlt, steht in `missing`; vorher gibt es kein Ergebnis.
-struct CheckInput: Equatable {
+struct CheckInput: Equatable, Codable {
     var mode: TransportMode = .flight
     var carrier = ""
     var flightNumber = ""
@@ -174,6 +191,11 @@ struct CheckInput: Equatable {
     /// Umsteigen über … (nur zur Anzeige und im Brief).
     var via = ""
     var date: Date = .now
+    /// Nach dem Scan mit unklarem Jahr: die möglichen Tage („JJJJ-MM-TT“), bis der Nutzer einen bestätigt. Sonst leer.
+    var yearChoices: [String] = []
+    /// Bahn und Fernbus: Land von Abfahrt und Ankunft (ISO 3166, `Countries.elsewhere` = anderes Land); nil = noch nicht gewählt.
+    var fromCountry: String?
+    var toCountry: String?
     var disruption: Disruption = .delay
     var delayMinutes: Int?
     var notice: Notice?
@@ -200,7 +222,41 @@ struct CheckInput: Equatable {
     /// Was für ein Ergebnis noch fehlt (Textschlüssel `check.need.<name>`).
     enum Need: String, CaseIterable {
         case from, to, distance, departsEU, arrivesEU, carrierEU, delay, notice, reroute, rerouteTimes, price, busLong, choice
+        case fromCountry, toCountry, year, future
     }
+
+    /// Liegt der Reisetag noch vor uns? Eintragen lässt sich das nur bei einem Ausfall, der schon angekündigt ist.
+    func isAhead(now: Date = .now, calendar: Calendar = .current) -> Bool {
+        DayKey.string(date, calendar: calendar) > DayKey.string(now, calendar: calendar)
+    }
+
+    /// Spätester wählbarer Reisetag: heute, bei einem angekündigten Ausfall bis zu 13 Monate voraus.
+    func latestDay(now: Date = .now, calendar: Calendar = .current) -> Date {
+        guard disruption == .cancellation else { return now }
+        return calendar.date(byAdding: .month, value: 13, to: now) ?? now
+    }
+
+    /// Welche Antworten auf „Wann erfahren?“ noch möglich sind: Wer es heute schon weiß, hat es nicht erst später erfahren.
+    func noticeChoices(now: Date = .now, calendar: Calendar = .current) -> [Notice] {
+        let days = isAhead(now: now, calendar: calendar) ? Deadlines.daysLeft(until: date, now: now, calendar: calendar) : 0
+        return days >= 14 ? [.days14] : days >= 7 ? [.days7to13, .days14, .unknown] : Notice.allCases
+    }
+
+    /// Die Antwort, soweit sie zum Reisetag passt; bei mindestens 14 Tagen bis zum Flug steht sie schon fest.
+    func knownNotice(now: Date = .now, calendar: Calendar = .current) -> Notice? {
+        let choices = noticeChoices(now: now, calendar: calendar)
+        if choices.count == 1 { return choices[0] }
+        return notice.flatMap { choices.contains($0) ? $0 : nil }
+    }
+
+    /// Bahn und Fernbus: beide Länder genannt, aber dafür gibt es keine geprüfte Regel.
+    var hasNoRule: Bool {
+        guard mode != .flight, let fromCountry, let toCountry else { return false }
+        return !Countries.hasRule(mode, from: fromCountry, to: toCountry)
+    }
+
+    /// Zeitkarten: Die festen Beträge sind nur für Deutschland belegt.
+    private var hasNoSeasonRate: Bool { mode == .rail && ticket == .season && !(fromCountry == "DE" && toCountry == "DE") }
 
     /// Flug: Entfernung aus den Flughäfen (Großkreis), sonst Angabe des Nutzers.
     var flightDistance: Double? {
@@ -219,15 +275,21 @@ struct CheckInput: Equatable {
     }
 
     /// Ersatzflug fragen: bei Ausfall mit weniger als 14 Tagen (oder unbekannt) und bei Nichtbeförderung.
-    var asksReroute: Bool {
-        mode == .flight && (disruption == .deniedBoarding || (disruption == .cancellation && notice != nil && notice != .days14))
+    var asksReroute: Bool { asksReroute() }
+
+    func asksReroute(now: Date = .now, calendar: Calendar = .current) -> Bool {
+        let notice = knownNotice(now: now, calendar: calendar)
+        return mode == .flight && (disruption == .deniedBoarding || (disruption == .cancellation && notice != nil && notice != .days14))
     }
 
     /// Zählt eine Verspätung für die Rechnung?
-    var asksDelay: Bool {
+    var asksDelay: Bool { asksDelay() }
+
+    func asksDelay(now: Date = .now, calendar: Calendar = .current) -> Bool {
         switch mode {
         case .flight: return disruption == .delay
-        case .rail: return true
+        // Vor der Reise steht noch nicht fest, wann man ankommt.
+        case .rail: return !(disruption == .cancellation && isAhead(now: now, calendar: calendar))
         case .bus: return disruption == .delay
         }
     }
@@ -240,8 +302,17 @@ struct CheckInput: Equatable {
     /// Fragt die App nach der Ursache? Nicht bei Nichtbeförderung (C-22/11) und nicht beim Fernbus (dort ohne Einfluss).
     var asksCause: Bool { mode == .rail || (mode == .flight && disruption != .deniedBoarding) }
 
-    var missing: [Need] {
+    var missing: [Need] { missing() }
+
+    func missing(now: Date = .now, calendar: Calendar = .current) -> [Need] {
         var out: [Need] = []
+        let asksDelay = asksDelay(now: now, calendar: calendar), asksReroute = asksReroute(now: now, calendar: calendar)
+        if mode != .flight {
+            if fromCountry == nil { out.append(.fromCountry) }
+            if toCountry == nil { out.append(.toCountry) }
+            // Ohne geprüfte Regel ändern die übrigen Antworten nichts.
+            if hasNoRule { return out }
+        }
         switch mode {
         case .flight:
             let a = Airports.find(from), b = Airports.find(to)
@@ -254,25 +325,27 @@ struct CheckInput: Equatable {
                 if needsCarrierQuestion, carrierEU == nil, out.isEmpty { out.append(.carrierEU) }
             }
             if asksDelay, delayMinutes == nil { out.append(.delay) }
-            if disruption == .cancellation, notice == nil { out.append(.notice) }
+            if disruption == .cancellation, knownNotice(now: now, calendar: calendar) == nil { out.append(.notice) }
             if asksReroute {
                 if rerouteOffered == nil { out.append(.reroute) }
                 else if rerouteOffered == .yes, rerouteLater == nil || (disruption == .cancellation && rerouteEarlier == nil) { out.append(.rerouteTimes) }
             }
         case .rail:
             if ticket != .season, ticketPrice <= 0 { out.append(.price) }
-            if delayMinutes == nil { out.append(.delay) }
+            if asksDelay, delayMinutes == nil { out.append(.delay) }
         case .bus:
             if ticketPrice <= 0 { out.append(.price) }
             if busLong == nil { out.append(.busLong) }
             if asksDelay, delayMinutes == nil { out.append(.delay) }
             if choiceOffered == nil { out.append(.choice) }
         }
+        if !yearChoices.isEmpty { out.append(.year) }
+        else if disruption != .cancellation, isAhead(now: now, calendar: calendar) { out.append(.future) }
         return out
     }
 
-    private var reroute: Reroute {
-        guard asksReroute else { return .notOffered }
+    private func reroute(now: Date, calendar: Calendar) -> Reroute {
+        guard asksReroute(now: now, calendar: calendar) else { return .notOffered }
         switch rerouteOffered {
         case .no: return .notOffered
         case .yes: return .offered(earlier: rerouteEarlier ?? 0, later: rerouteLater ?? 0)
@@ -281,17 +354,25 @@ struct CheckInput: Equatable {
     }
 
     func assess(now: Date = .now, calendar: Calendar = .current) -> Assessment? {
-        guard missing.isEmpty else { return nil }
+        guard missing(now: now, calendar: calendar).isEmpty else { return nil }
+        func open(_ key: String, _ source: String) -> Assessment {
+            Assessment(verdict: .uncertain, certainty: .low, low: 0, high: 0, sourceKey: source, reasonKeys: [key], distanceKm: nil)
+        }
+        if hasNoRule { return open("why.ground.noRule", "") }
+        if hasNoSeasonRate { return open("why.rail.seasonAbroad", RailRules.source) }
+        if mode == .rail, disruption == .cancellation, isAhead(now: now, calendar: calendar) { return open("why.rail.advance", RailRules.source) }
         let day = DayKey.string(date, calendar: calendar)
         switch mode {
         case .flight:
             guard let km = flightDistance else { return nil }
             let law = FlightLaw.on(day)
+            // Neues Recht, dessen Einzelwerte nicht am Verordnungstext geprüft sind: kein Betrag, der als geltend erscheint.
+            if !law.isConfirmed { return open("why.flight.newLaw", law.sourceKey) }
             var r = FlightRules.assess(FlightCase(
                 distanceKm: km, departsInScope: departsInScope, arrivesInScope: arrivesInScope, carrierInScope: carrierInScope,
                 disruption: disruption, arrivalDelayMinutes: delayMinutes ?? 0,
-                noticeDays: disruption == .cancellation ? notice?.days : nil,
-                cause: cause, reroute: reroute, law: law))
+                noticeDays: disruption == .cancellation ? knownNotice(now: now, calendar: calendar)?.days : nil,
+                cause: cause, reroute: reroute(now: now, calendar: calendar), law: law))
             // Verjährt oder zu spät: nicht verschweigen, aber auch nicht „kein Anspruch“ sagen (hängt vom Recht des Landes ab).
             let limit = law == .eu2026 ? Deadlines.newFlightLimit(travel: date, calendar: calendar) : Deadlines.limitation(travel: date, calendar: calendar)
             if r.high > 0, Deadlines.daysLeft(until: limit, now: now, calendar: calendar) < 0 {
@@ -300,7 +381,8 @@ struct CheckInput: Equatable {
             return r
         case .rail:
             var r = RailRules.assess(RailCase(ticketPrice: ticketPrice, arrivalDelayMinutes: delayMinutes ?? 0, forceMajeure: cause == .extraordinary,
-                                              ticket: ticket, seasonRate: seasonRate, cancelled: disruption == .cancellation))
+                                              ticket: ticket, seasonRate: seasonRate, cancelled: disruption == .cancellation,
+                                              exemptionPossible: !(fromCountry == "DE" && toCountry == "DE")))
             markLateGround(&r, now: now, calendar: calendar)
             return r
         case .bus:
@@ -319,27 +401,36 @@ struct CheckInput: Equatable {
     }
 
     /// Neue Akte aus Eingabe und Ergebnis.
-    func makeCase(_ a: Assessment) -> CaseFile {
-        let kind: CaseKind = mode == .flight ? .flight : mode == .rail ? .rail : .bus
-        let party = mode == .flight ? Carriers.name(carrier) : carrier.trimmingCharacters(in: .whitespaces)
+    func makeCase(_ a: Assessment, now: Date = .now) -> CaseFile {
+        let c = CaseFile(kind: mode == .flight ? .flight : mode == .rail ? .rail : .bus, counterparty: "")
+        c.passengerName = passengerName
+        c.bookingCode = bookingCode
+        fill(c, a, now: now)
+        return c
+    }
+
+    /// Schreibt Reise, Vorfall und Ergebnis in die Akte (beim Anlegen und nach jeder Änderung). Eigene Angaben wie Name und Anschrift bleiben.
+    func fill(_ c: CaseFile, _ a: Assessment, now: Date = .now) {
         let code = carrier.trimmingCharacters(in: .whitespaces)
-        let ref = mode == .flight ? (code.count <= 3 ? "\(code.uppercased()) \(flightNumber)" : flightNumber).trimmingCharacters(in: .whitespaces) : flightNumber
-        let c = CaseFile(kind: kind, counterparty: party, reference: ref)
+        let number = mode == .flight ? Carriers.number(flightNumber, carrier: carrier) : flightNumber
+        c.counterparty = mode == .flight ? Carriers.name(carrier) : code
+        c.reference = mode == .flight && code.count <= 3 ? "\(code.uppercased()) \(number)".trimmingCharacters(in: .whitespaces) : flightNumber
         c.origin = mode == .flight ? from.uppercased() : from
         c.destination = mode == .flight ? to.uppercased() : to
         c.via = mode == .flight ? via.uppercased() : ""
         c.travel = date
-        c.passengerName = passengerName
-        c.bookingCode = bookingCode
         c.amountLow = a.low
         c.amountHigh = a.high
         c.reasonKeys = a.reasonKeys
         c.sourceKey = a.sourceKey
         c.disruptionRaw = disruption.rawValue
-        c.delayMinutes = asksDelay ? delayMinutes : nil
+        c.delayMinutes = asksDelay(now: now) ? delayMinutes : nil
         c.ticketPrice = mode == .flight || ticket == .season && mode == .rail ? 0 : ticketPrice
         c.ticketKindRaw = mode == .rail ? ticket.rawValue : ""
-        return c
+        // Was heute aus dem Reisetag folgt (mindestens 14 Tage vorher erfahren), gilt auch später noch.
+        var kept = self
+        if mode == .flight, disruption == .cancellation { kept.notice = knownNotice(now: now) }
+        c.inputRaw = Pack.string(kept)
     }
 
     mutating func apply(_ pass: BoardingPass, now: Date = .now) {
@@ -353,6 +444,8 @@ struct CheckInput: Equatable {
         passengerName = pass.passengerName
         bookingCode = pass.bookingCode
         if let d = pass.date(now: now) { date = d }
+        // Unklares Jahr: zeigen und bestätigen lassen, nie still festlegen.
+        if pass.yearIsOpen(now: now) { yearChoices = pass.dates(now: now).map { DayKey.string($0) } }
     }
 }
 
@@ -603,9 +696,11 @@ final class CatalogStore {
     private(set) var isLoading = false
     private var didRefresh = false
     private let cacheURL: URL?
+    private let download: () async -> Data?
 
-    init(bundle: Bundle = .main, cacheURL: URL? = CatalogStore.defaultCacheURL) {
+    init(bundle: Bundle = .main, cacheURL: URL? = CatalogStore.defaultCacheURL, download: @escaping () async -> Data? = CatalogStore.fetch) {
         self.cacheURL = cacheURL
+        self.download = download
         let cached = cacheURL.flatMap { try? Data(contentsOf: $0) }.flatMap(ProceedingCatalog.snapshot)
         if let best = ProceedingCatalog.newer(ProceedingCatalog.loadSnapshot(bundle: bundle), cached) { apply(best) }
     }
@@ -624,17 +719,14 @@ final class CatalogStore {
         Dictionary(proceedings.compactMap { p in p.registrationUntil.map { (p.id, $0) } }, uniquingKeysWith: { first, _ in first })
     }
 
-    /// Einmal je App-Start nachladen.
+    /// Einmal je App-Start nachladen. Ohne Netz gilt der Versuch nicht: Beim nächsten Öffnen lädt die App noch einmal.
     func refreshIfNeeded() async {
-        guard !didRefresh else { return }
-        didRefresh = true
-        await refresh()
+        guard !didRefresh, !isLoading else { return }
+        didRefresh = await refresh()
     }
 
-    /// Lädt die öffentliche Datei (kein Konto, keine Kennung, keine Cookies). Nur ein neuerer Stand ersetzt den alten.
-    func refresh() async {
-        isLoading = true
-        defer { isLoading = false }
+    /// Die öffentliche Datei (kein Konto, keine Kennung, keine Cookies); nil ohne brauchbare Antwort.
+    nonisolated static func fetch() async -> Data? {
         let config = URLSessionConfiguration.ephemeral
         config.httpShouldSetCookies = false
         config.httpCookieAcceptPolicy = .never
@@ -643,17 +735,25 @@ final class CatalogStore {
         defer { session.finishTasksAndInvalidate() }
         var request = URLRequest(url: ProceedingCatalog.remoteURL, cachePolicy: .reloadIgnoringLocalCacheData)
         request.httpMethod = "GET"
-        guard let result = try? await session.data(for: request) else { return }
-        let (data, response) = result
-        guard (response as? HTTPURLResponse)?.statusCode == 200, data.count < 1_000_000,
-              let fresh = ProceedingCatalog.snapshot(data) else { return }
+        guard let (data, response) = try? await session.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200, data.count < 1_000_000 else { return nil }
+        return data
+    }
+
+    /// Lädt die Liste; nur ein neuerer Stand ersetzt den alten. Gibt zurück, ob eine lesbare Liste kam.
+    @discardableResult
+    func refresh() async -> Bool {
+        isLoading = true
+        defer { isLoading = false }
+        guard let data = await download(), let fresh = ProceedingCatalog.snapshot(data) else { return false }
         let current = ProceedingSnapshot(updated: updated, proceedings: proceedings)
-        guard ProceedingCatalog.newer(current, fresh) == fresh, fresh != current else { return }
+        guard ProceedingCatalog.newer(current, fresh) == fresh, fresh != current else { return true }
         apply(fresh)
         if let cacheURL {
             try? FileManager.default.createDirectory(at: cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? data.write(to: cacheURL, options: .atomic)
         }
+        return true
     }
 
     private func apply(_ snapshot: ProceedingSnapshot) {
@@ -764,6 +864,7 @@ enum RegistrationFields {
         switch a {
         case .letter: return T("case.letter")
         case .markSent: return T("case.markSent")
+        case .letterAgain: return T("case.letterAgain")
         case .remind: return T("deadlines.remind")
         case .markReminded: return T("case.markReminded")
         case .paid: return T("deadlines.paid")
@@ -799,7 +900,7 @@ enum LetterBuilder {
     }
 
     /// Was im Brief noch fehlt (Textschlüssel `letter.gap.<name>`). Erst ohne Lücken lässt er sich teilen.
-    enum Gap: String, CaseIterable { case name, address, company, number, date, route, what, companions, iban }
+    enum Gap: String, CaseIterable { case name, address, company, number, date, route, what, companions, iban, claim }
 
     static func gaps(_ c: CaseFile) -> [Gap] {
         guard c.kind != .proceeding else { return [] }
@@ -811,10 +912,12 @@ enum LetterBuilder {
         if c.kind == .flight, !c.reference.contains(where: \.isNumber) { out.append(.number) }
         if c.travel == nil { out.append(.date) }
         if empty(c.origin) || empty(c.destination) { out.append(.route) }
-        if c.disruption == nil { out.append(.what) }
+        // Eine Verspätung ohne Dauer kann der Brief nicht behaupten (ältere Akten: mindestens 3 Stunden, wenn die Prüfung das ergab).
+        if c.disruption == nil || (c.disruption == .delay && c.delayMinutes == nil && !c.reasonKeys.contains("why.flight.over3h")) { out.append(.what) }
         if c.persons > 1, empty(c.coTravellers) { out.append(.companions) }
         // Ohne IBAN geht der Brief auch; eine falsche darf nicht hinein.
         if !empty(c.iban), !IBAN.isValid(c.iban) { out.append(.iban) }
+        if c.hasNoClaim { out.append(.claim) }
         return out
     }
 
@@ -861,10 +964,16 @@ enum LetterBuilder {
         }
     }
 
+    /// In der Sprache des Briefs; sie kann von der App abweichen.
     static func parts(_ c: CaseFile, reminder: Bool = false, now: Date = .now) -> Parts {
+        guard !c.letterLang.isEmpty else { return write(c, reminder: reminder, now: now) }
+        return AppLang.$letter.withValue(c.letterLang) { write(c, reminder: reminder, now: now) }
+    }
+
+    private static func write(_ c: CaseFile, reminder: Bool, now: Date) -> Parts {
         let name = c.passengerName.trimmingCharacters(in: .whitespacesAndNewlines)
         return Parts(sender: ([name] + addressLines(c.address)).filter { !$0.isEmpty },
-                     recipient: c.counterparty,
+                     recipient: ([c.counterparty] + addressLines(c.companyAddress)).filter { !$0.isEmpty }.joined(separator: "\n"),
                      placeAndDate: [place(c.address), now.longDay].filter { !$0.isEmpty }.joined(separator: ", "),
                      subject: subject(c),
                      reference: c.bookingCode.isEmpty ? "" : T("letter.f.booking") + " " + c.bookingCode,
@@ -876,7 +985,7 @@ enum LetterBuilder {
     /// Der verschickte Brief als Blatt; nil, wenn der gespeicherte Wortlaut anders ist (ältere Fassung, andere Sprache,
     /// später geänderte Angaben). Dann gilt allein der gespeicherte Text.
     static func sentParts(_ c: CaseFile, reminder: Bool) -> Parts? {
-        guard c.kind != .proceeding, let day = reminder ? c.remindedAt : c.sentAt else { return nil }
+        guard c.kind != .proceeding, let day = reminder ? c.reminderDay ?? c.remindedAt : c.letterDay ?? c.sentAt else { return nil }
         let rebuilt = parts(c, reminder: reminder, now: day)
         return rebuilt.text == (reminder ? c.reminderText : c.letterText) ? rebuilt : nil
     }
@@ -911,7 +1020,8 @@ enum LetterBuilder {
         let src = T(c.sourceKey.isEmpty ? (c.kind == .flight ? "src.eu261" : c.kind == .bus ? "src.bus181" : "src.rail2021") : c.sourceKey)
         switch c.kind {
         case .flight:
-            var facts = T("letter.flight.facts", c.reference, date, Airports.label(c.origin), Airports.label(c.destination))
+            // „Ich war Fluggast“ stimmt nur, wenn man geflogen ist.
+            var facts = T(flightWhatKey(c) == "letter.flight.what.delay" ? "letter.flight.facts" : "letter.flight.booked", c.reference, date, Airports.label(c.origin), Airports.label(c.destination))
             if !c.via.isEmpty { facts += " " + T("letter.flight.via", c.via) }
             if let m = c.delayMinutes, m > 0, flightWhatKey(c) == "letter.flight.what.delay" {
                 facts += " " + T("letter.flight.what.delayTime", duration(m))
@@ -945,15 +1055,19 @@ enum LetterBuilder {
 
     /// Was bei Bahn oder Bus passiert ist. Beim Bus zählen Abfahrt, Ausfall und Überbuchung, nicht die Ankunft.
     static func groundWhat(_ c: CaseFile) -> String {
-        let time = duration(c.delayMinutes ?? 0)
+        let time = c.delayMinutes.flatMap { $0 > 0 ? duration($0) : nil }
+        // Nur wer „Nein“ geantwortet hat, behauptet das auch. „Weiß ich nicht“ bleibt aus dem Brief.
+        let noChoice = c.kind == .bus && c.choiceOffered == .no ? T("letter.bus.noChoice") : ""
+        var what: [String] = []
         switch (c.kind, c.disruption) {
-        case (.bus, .delay?): return T("letter.bus.what.delay", time) + " " + T("letter.bus.noChoice")
-        case (.bus, .cancellation?): return T("letter.bus.what.cancel") + " " + T("letter.bus.noChoice")
-        case (.bus, .deniedBoarding?): return T("letter.bus.what.denied") + " " + T("letter.bus.noChoice")
-        case (_, .cancellation?): return T("letter.rail.what.cancel", time)
-        case (_, .delay?): return T("letter.rail.what.delay", time)
-        default: return ""
+        case (.bus, .delay?): what = [time.map { T("letter.bus.what.delay", $0) } ?? "", noChoice]
+        case (.bus, .cancellation?): what = [T("letter.bus.what.cancel"), noChoice]
+        case (.bus, .deniedBoarding?): what = [T("letter.bus.what.denied"), noChoice]
+        case (_, .cancellation?): what = [T("letter.rail.what.cancel"), time.map { T("letter.rail.what.delay", $0) } ?? ""]
+        case (_, .delay?): what = [time.map { T("letter.rail.what.delay", $0) } ?? ""]
+        default: break
         }
+        return what.filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     /// Was beim Flug passiert ist: aus der Akte, bei älteren Akten aus den Gründen der Prüfung.

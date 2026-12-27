@@ -1,14 +1,14 @@
 # Restitu: Angaben „App-Datenschutz“ in App Store Connect (Vorschlag)
 
-Stand 24.12.2026 · Entwurf, nicht eingereicht · Grundlage: Code (`Sources/`), `Resources/PrivacyInfo.xcprivacy`.
+Stand 27.12.2026 · Entwurf, nicht eingereicht · Grundlage: Code (`Sources/`), `Resources/PrivacyInfo.xcprivacy`.
 Einziger Netzwerkaufruf der App: `CatalogStore.refresh()` in `Sources/Claims.swift` lädt die öffentliche Klagen-Liste
 `https://nielspiter.github.io/Neue-App/restitu/verfahren.json`
-(einfacher Abruf ohne Zusatzangaben, ohne Cookies, ohne Kennung; beim Öffnen von „Sammelklagen“ oder beim Start, wenn eine Klagen-Akte offen ist; einmal je App-Start). Sonst nur Links, die Safari öffnet.
+(einfacher Abruf ohne Zusatzangaben, ohne Cookies, ohne Kennung; beim Öffnen von „Sammelklagen“ oder beim Start, wenn eine Klagen-Akte offen ist; einmal je App-Start, nach einem Fehlschlag beim nächsten Öffnen noch einmal). Sonst nur Links, die Safari öffnet.
 
 ## Was das iPhone verlässt
 Keine Nutzerdaten. Kein Proxy, keine KI, kein Konto, kein Analyse-Werkzeug. Beim Herunterladen der Klagen-Liste sieht GitHub wie bei jedem
 Seitenabruf die IP-Adresse; Restitu sendet dabei nichts über den Nutzer und erhebt nichts. Bordkarte: Strichcode-Erkennung auf dem Gerät (VisionKit), kein Foto gespeichert.
-Name, Anschrift und IBAN für den Brief liegen nur auf dem iPhone. Briefe verschickt der Nutzer selbst (Teilen-Menü/Mail).
+Name, Anschrift, IBAN und die Anschrift des Unternehmens für den Brief liegen nur auf dem iPhone. Briefe verschickt der Nutzer selbst (Teilen-Menü/Mail).
 Die Sicherung (Datei mit allen Akten) entsteht nur auf Wunsch; den Speicherort wählt der Nutzer im Dateien-Dialog. Links (BfJ-Register, Schlichtungsstelle, Quellen) öffnen nur Safari.
 
 ## Vorgeschlagene Antworten

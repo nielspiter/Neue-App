@@ -77,6 +77,7 @@ enum ReasonKind: Equatable {
         "why.flight.half2026", "why.flight.rerouteHalf", "why.flight.rerouteClose", "why.flight.rerouteUnknown", "why.flight.deniedTerms",
         "why.flight.cancelUnknownNotice", "why.flight.expired", "why.flight.expired9", "why.cause.extraordinary", "why.cause.unknown",
         "why.rail.under60", "why.rail.min4", "why.rail.forceMajeure", "why.rail.collect", "why.rail.season20", "why.rail.refund",
+        "why.flight.newLaw", "why.ground.noRule", "why.rail.national", "why.rail.seasonAbroad", "why.rail.advance",
         "why.bus.under250", "why.bus.distanceUnknown", "why.bus.under120", "why.bus.choiceOffered", "why.bus.choiceUnknown", "why.ground.late"
     ]
 
@@ -99,6 +100,8 @@ struct Assessment: Equatable {
     var isFixed: Bool { low == high }
     /// Lohnt ein Brief? Nicht bei 0 € und nicht, solange kleine Zeitkarten-Beträge erst gesammelt werden müssen.
     var canClaim: Bool { high > 0 && !reasonKeys.contains("why.rail.collect") }
+    /// Dafür gibt es keine Regel, die wir an einer Quelle geprüft haben: kein Betrag, aber auch kein „kein Anspruch“.
+    var hasNoRule: Bool { reasonKeys.contains { ["why.ground.noRule", "why.rail.seasonAbroad", "why.flight.newLaw", "why.flight.outOfScope"].contains($0) } }
     /// Satz zur Sicherheit; bei „eher nicht“ nie „Voraussetzungen erfüllt“.
     var certaintyKey: String { verdict == .unlikely ? "certainty.notMet" : "certainty.\(certainty.rawValue)" }
 }
@@ -185,8 +188,12 @@ enum Airports {
 enum FlightLaw: Equatable {
     /// VO (EG) 261/2004.
     case eu2004
-    /// VO (EU) 2026/2202, für Flüge ab dem 23.10.2027 (Geltungstag nach ÖAMTC und Fachpresse, geprüft 24.12.2026).
+    /// VO (EU) 2026/2202, für Flüge ab dem 23.10.2027 (Geltungstag laut EFTA, efta.int/eea-lex/32026R2202, geprüft 27.12.2026).
     case eu2026
+
+    /// Sind Beträge und Fristen am Verordnungstext geprüft? Beim neuen Recht nicht: Die Halbierung bis 4 Stunden und die 9 Monate
+    /// stehen bisher nur in der Fachpresse. Solange nennt die App dafür keinen Betrag (`CheckInput.assess`).
+    var isConfirmed: Bool { self == .eu2004 }
 
     static let newFrom = "2027-10-23"
 
@@ -355,6 +362,42 @@ struct RailCase: Equatable {
     var ticket: TicketKind = .single
     var seasonRate: SeasonRate = .local2
     var cancelled: Bool = false
+    /// Nicht nur innerhalb Deutschlands: Einige EU-Staaten nehmen Stadt-, Vorort- und Regionalzüge aus (Art. 2 VO 2021/782).
+    var exemptionPossible: Bool = false
+}
+
+/// Für welche Länder Bahn- und Busregeln belegt sind (N2). Für alle übrigen nennt die App keinen Betrag.
+/// - Bahn: VO (EU) 2021/782 gilt in der Union. Norwegen, die Schweiz und das Vereinigte Königreich sind hier nicht belegt.
+/// - Fernbus: VO (EU) 181/2011 Art. 2 Abs. 1: Abfahrt oder Ankunft in einem Mitgliedstaat (gesetze.legal/eu/vo_eu_2011_181/2).
+/// Stand 27.12.2026.
+enum Countries {
+    static let eu: Set<String> = [
+        "AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT",
+        "RO", "SE", "SI", "SK"
+    ]
+    static let others = ["AL", "BA", "CH", "GB", "LI", "MD", "ME", "MK", "NO", "RS", "TR", "UA"]
+    /// Ein Land, das nicht in der Auswahl steht.
+    static let elsewhere = "XX"
+
+    static func hasRule(_ mode: TransportMode, from: String, to: String) -> Bool {
+        switch mode {
+        case .flight: return true
+        case .rail: return eu.contains(from) && eu.contains(to)
+        case .bus: return eu.contains(from) || eu.contains(to)
+        }
+    }
+
+    static func name(_ code: String) -> String {
+        code == elsewhere ? T("country.other") : Locale(identifier: AppLang.current).localizedString(forRegionCode: code) ?? code
+    }
+
+    /// Zur Auswahl, nach Namen sortiert; „anderes Land“ am Ende.
+    static var choices: [(code: String, name: String)] {
+        let locale = Locale(identifier: AppLang.current)
+        return (Array(eu) + others).map { (code: $0, name: name($0)) }
+            .sorted { $0.name.compare($1.name, options: .caseInsensitive, locale: locale) == .orderedAscending }
+            + [(code: elsewhere, name: name(elsewhere))]
+    }
 }
 
 enum RailRules {
@@ -371,13 +414,17 @@ enum RailRules {
     static func assess(_ r: RailCase) -> Assessment {
         func result(_ v: Verdict, _ c: Certainty, _ low: Double, _ high: Double, _ reasons: [String]) -> Assessment {
             // Wer wegen des Ausfalls nicht gefahren ist, bekommt den Fahrpreis zurück (Art. 18): immer dazusagen.
-            Assessment(verdict: v, certainty: c, low: low, high: high, sourceKey: source,
-                       reasonKeys: reasons + (r.cancelled && r.ticket != .season ? ["why.rail.refund"] : []), distanceKm: nil)
+            // Bei einer möglichen Ausnahme des Landes bleibt ein offener Punkt.
+            Assessment(verdict: v, certainty: r.exemptionPossible && high > 0 && c == .high ? .medium : c, low: low, high: high, sourceKey: source,
+                       reasonKeys: reasons + (r.exemptionPossible && high > 0 ? ["why.rail.national"] : [])
+                           + (r.cancelled && r.ticket != .season ? ["why.rail.refund"] : []), distanceKm: nil)
         }
         if r.ticket == .season {
             guard r.arrivalDelayMinutes >= 60 else { return result(.uncertain, .low, 0, 0, ["why.rail.season20"]) }
             let amount = r.seasonRate.amount
-            if r.forceMajeure { return result(.uncertain, .low, 0, amount, ["why.rail.season", "why.rail.forceMajeure"]) }
+            if r.forceMajeure {
+                return result(.uncertain, .low, 0, amount, ["why.rail.season", "why.rail.forceMajeure"] + (amount < minimumPayout ? ["why.rail.collect"] : []))
+            }
             if amount < minimumPayout { return result(.likely, .medium, amount, amount, ["why.rail.season", "why.rail.collect"]) }
             return result(.likely, .high, amount, amount, ["why.rail.season"])
         }
@@ -489,7 +536,8 @@ enum Deadlines {
         calendar.date(byAdding: .month, value: 3, to: calendar.startOfDay(for: travel)) ?? travel
     }
 
-    /// Neues Fluggastrecht: Forderung binnen 9 Monaten ab dem Abflug (VO 2026/2202, neuer Art. 7 Abs. 9).
+    /// Neues Fluggastrecht: 9 Monate ab dem Abflug (laut Fachpresse, neuer Art. 7 Abs. 9 VO 2026/2202). Nicht am Verordnungstext
+    /// geprüft; die App nennt den Tag deshalb nur als vorsichtigen Rat.
     static func newFlightLimit(travel: Date, calendar: Calendar = .current) -> Date {
         calendar.date(byAdding: .month, value: 9, to: calendar.startOfDay(for: travel)) ?? travel
     }

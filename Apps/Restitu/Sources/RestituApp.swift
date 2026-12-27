@@ -104,6 +104,10 @@ enum ReminderPlanner {
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
         guard mine == run else { return }
         center.removePendingNotificationRequests(withIdentifiers: pending)
+        // Schon gezeigte Mitteilungen, die sich erledigt haben (Geld ist da, Akte gelöscht, nächster Schritt), auch wegnehmen.
+        let shown = await center.deliveredNotifications().map(\.request.identifier)
+        guard mine == run else { return }
+        center.removeDeliveredNotifications(withIdentifiers: settled(shown, plans: wanted))
         guard UserDefaults.standard.object(forKey: Prefs.remindersKey) as? Bool ?? true else { return }
         guard await Reminders.isAuthorized() else { return }
         for plan in wanted where plan.date > .now {
@@ -157,6 +161,12 @@ enum ReminderPlanner {
     /// Nur Mitteilungen dieser App-Funktion, nicht die des Kerns (Ende des Gratis-Tests).
     static func own(_ ids: [String]) -> [String] { ids.filter { $0.hasPrefix(prefix) } }
 
+    /// Gezeigte Mitteilungen, zu denen es keinen fälligen Plan mehr gibt.
+    static func settled(_ shown: [String], plans: [Plan], now: Date = .now) -> [String] {
+        let due = Set(plans.filter { $0.date <= now }.map(\.id))
+        return own(shown).filter { !due.contains($0) }
+    }
+
     struct Plan: Equatable {
         let id: String
         let date: Date
@@ -172,7 +182,8 @@ enum ReminderPlanner {
             return calendar.date(bySettingHour: hour, minute: 0, second: 0, of: d) ?? d
         }
         var out: [Plan] = []
-        for c in cases where c.isOpen {
+        // Nach einer Absage läuft die Verjährung beim Flug weiter: Diese Erinnerung bleibt, bis die Akte erledigt oder gelöscht ist.
+        for c in cases where c.isOpen || (c.kind == .flight && c.stage == .rejected) {
             let key = c.uuid.uuidString
             if c.kind == .proceeding {
                 guard c.stage == .draft, let last = deadlines[c.proceedingID].flatMap({ DayKey.date($0, calendar: calendar) }) else { continue }
@@ -192,7 +203,11 @@ enum ReminderPlanner {
             }
             // Ein Brief hält die Verjährung nicht an: beim Flug für jede offene Akte. Bahn und Bus: Der Antrag wahrt die Frist.
             if let limit = c.limit(calendar: calendar), c.kind == .flight || c.stage == .draft {
-                out.append(Plan(id: prefix + "lim." + key, date: at(limit.remindAt, hour: 10), title: c.title,
+                // Lag der Tag beim Anlegen oder Ändern schon zurück, am Morgen danach erinnern, solange die Frist noch läuft.
+                let usual = at(limit.remindAt, hour: 10), known = c.changedAt ?? c.createdAt
+                let day = usual > known ? usual : at(known, hour: 10, offset: 1)
+                guard calendar.startOfDay(for: day) <= calendar.startOfDay(for: limit.date) else { continue }
+                out.append(Plan(id: prefix + "lim." + key, date: day, title: c.title,
                                 body: T("remind.limit.\(limit.kind.rawValue)", limit.date.longDay)))
             }
         }
