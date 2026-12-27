@@ -87,6 +87,9 @@ struct RootView: View {
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
+    /// Läuft die App für Bildschirmfotos (Startargument `-seedDemo YES`)?
+    static var isActive: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
+
     /// Selbst erzeugte Beispielfotos (Etikett bzw. Teller), damit Verlauf und Bericht echt aussehen.
     static func samplePhoto(_ name: String) -> Data? {
         let files = ["Knusper-Müsli Beere": "sample-muesli", "Hafer-Kekse": "sample-kekse", "Pad Thai": "sample-padthai",

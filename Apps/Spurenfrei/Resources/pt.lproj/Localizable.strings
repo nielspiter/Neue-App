@@ -210,6 +210,7 @@
 "reason.ai.label" = "Não encontrado no texto lido, mas suspeito pela IA: %@";
 "reason.contains" = "%1$@ conta como %2$@";
 "reason.custom" = "Consta do ingrediente: %@";
+"reason.custom.possible" = "Talvez no ingrediente (dentro de uma palavra): %@";
 "reason.menu" = "Provavelmente em: %@";
 "reason.traces" = "Pode conter vestígios de %@";
 "reason.unsure" = "%1$@ pode vir de %2$@; a origem não é indicada";

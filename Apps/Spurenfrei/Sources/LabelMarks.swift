@@ -97,7 +97,10 @@ struct LabelMarking: Equatable {
         }
         for entry in profile.custom where Detector.findCustom(entry, in: full) {
             out.append({ (word: String) -> FindingStatus? in
-                Detector.findCustom(entry, in: word) ? (traces ? .traces : .contains) : nil
+                // Lauf 4 (N1): Treffer nur als Wortteil bleiben "möglich" (hellgelb).
+                guard let level = Detector.customStatus(entry, in: word) else { return nil }
+                if level == .possible { return .possible }
+                return traces ? .traces : .contains
             })
         }
         return out

@@ -210,6 +210,7 @@
 "reason.ai.label" = "Nicht im gelesenen Text gefunden, aber von der KI vermutet: %@";
 "reason.contains" = "%1$@ zählt zu %2$@";
 "reason.custom" = "Steht in der Zutat: %@";
+"reason.custom.possible" = "Steckt vielleicht in der Zutat (als Wortteil): %@";
 "reason.menu" = "Wahrscheinlich in: %@";
 "reason.traces" = "Kann Spuren enthalten: %@";
 "reason.unsure" = "%1$@ kann aus %2$@ stammen, die Herkunft steht nicht da";

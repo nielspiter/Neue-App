@@ -210,6 +210,7 @@
 "reason.ai.label" = "Nie ma w odczytanym tekście, ale AI to podejrzewa: %@";
 "reason.contains" = "%1$@ należy do grupy: %2$@";
 "reason.custom" = "Występuje w składniku: %@";
+"reason.custom.possible" = "Możliwe w składniku (jako część słowa): %@";
 "reason.menu" = "Prawdopodobnie w: %@";
 "reason.traces" = "Może zawierać śladowe ilości: %@";
 "reason.unsure" = "%1$@ może pochodzić z: %2$@; pochodzenie nie jest podane";

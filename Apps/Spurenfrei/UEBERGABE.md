@@ -243,3 +243,52 @@ Grundlage: Design-Nachprüfung Lauf 2 (Bilder b6c37b099, Noten 7 · 7 · 8 · 7 
 - D17 (Kern): Zustimmung, Profil-Grund, Bezahlseite, Onboarding-Preisfuß, Knopf auf Stärke-Seite.
 - Am Gerät/in neuen Bildern ungeprüft: ≥ 4 px Weiß zwischen Balken und Folgewort, keine angeschnittene Zeile y 790–812 auf dem Start,
   Zurück-Knopf aus dem Start in den Verlauf trotz ausgeblendeter Leiste.
+
+## Prüfrunde 27.12., Lauf 4 (Funktion)
+
+Grundlage: Funktions-Nachprüfung Lauf 3 (Stand 4a7e72284, N1–N12). Alle Punkte umgesetzt; Regeln vorher im Python-Nachbau
+geprüft (546 Erwartungen der Swift-Tests grün, de/en 624 Treffer-Fälle: 17 statt 51 verpasst, davon 5 bewusst „möglich“;
+fremd 530: 12 statt 45 verpasst; Alltag 1255 Zutaten: 1 neuer Treffer „Gnocchi aus Kartoffeln“ (Gnocchi enthalten fast immer
+Weizenmehl, gewollt); eigene Einträge 170 × 1328 Alltagswörter und 175 fremdsprachige Einträge × 1283 fremde Wörter: 0 neue
+Fehlalarme als „enthält“, 17 neue „möglich“, alle geprüft).
+
+- **N2 Laktose:** `IntoleranceGroup.allergen = .milk`: Die Gruppe zählt jeden sicheren Milch-Treffer mit (Käse, Frischkäse,
+  Butter, Mozzarella, fremdsprachige Wörter). Ghee/Butterschmalz zählen mit (lieber Treffer). Galaktose ausgenommen.
+  Test `testLactoseGroupIncludesCheeseAndButter`.
+- **N1 eigene Einträge:** `Detector.customStatus` (enthält/möglich/nichts). Grundform mit 4 Buchstaben mitten in einer
+  Zusammensetzung (mind. 3 Buchstaben davor) = „möglich“, mit 3 Buchstaben nur mit mind. 3 Buchstaben davor und danach
+  („Grünteeextrakt“, nicht „Kreuzkümmel“ für „Mel“). `customStem` versucht die nächste Endung („Rüben“ → „rube“) und kürzt
+  „-körner“ → „korn“. Fehlfreunde in `customClashes` (Ente/Pigmente, al dente; Mango/Mangold; Honig/Honigmelone; Corn/acorn;
+  Rice/licorice, price; Lime/sublime; Gin/ginger, virgin; Ham/hamburger; Malz/Schmalz; Kohl/Kohlensäure; Oat/coating; …).
+  Neue Begründung `reason.custom.possible` (8 Sprachen), Markierung „möglich“ im Etikett. Test `testCustomShortStemsInsideWords`.
+- **N3 gleichlautend:** `AllergenAnalysis.sameInEnglish`/`isSameInEnglish`: „water“, „chocolate“, „dextrose“, „paprika“ …
+  gelten als übersetzt. Nicht darin: Wörter, hinter denen ein Allergen stecken kann (pasta, pesto, hummus, curry, wasabi).
+  Test `testSameSpellingCountsAsTranslated`.
+- **N5 Fehlalarme:** `Detector.withoutNegations` (nach den Ausnahmen): Wörter auf „-frei…“, „… free“ (nicht „free range/run/
+  from“), „non …“. Eier: „freier“; Erdnuss: „arachidon“; Milch: „galactos“; Gluten: „maltol“. „non-dairy creamer“ bleibt
+  über „creamer“ Milch (oft Caseinat). Test `testFreeWordsAndLookalikesAreNoHits`.
+- **N4 Decknamen:** Milch (Gorgonzola … Béchamel), Ei (Spiegelei, Eiprotein, ovoalbumina, maionese/mayonesa/majonez), Gluten
+  (Panko, Teigwaren, Nudeln mit Ausnahmen Reis-/Glas-/Hülsenfrucht-/Gemüsenudeln, Spätzle, Gnocchi, Brezel, Lebkuchen, „beer“
+  als ganzes Wort, Paniermehl fr/es/it/nl/pl), Fisch (Hecht, Aal/Rogen ganzes Wort, Saibling, Steinbutt, Seeteufel, Brasse,
+  Katsuobushi), Soja (Natto, Yuba), Nüsse (Marzipan/Nougat it/es/nl/pl/fr), Erdnuss (aardnoten, masło orzechowe).
+  „grano de“ auf spanische Wendungen eingeengt (italienisch „grano del/dell'…“ ist wieder Weizen). **Offen:** pt „polvo“
+  (spanisch „en polvo“ = Pulver, Test `testForeignWordListFalseAlarms`), it „besciamella“ (Tests nutzen es als unbekanntes Wort).
+  Test `testHiddenNamesRound4`.
+- **N6:** `Detector.overrideSections` prüft die Milchschokolade auch ohne Bindestriche. Test `testHyphenatedMilkChocolate`.
+- **N7:** `PrivacyInfo.xcprivacy` nennt `NSPrivacyCollectedDataTypeDeviceID` (nicht verknüpft, kein Tracking, App-Funktion).
+  Test `testPrivacyManifestDeclaresDeviceID`.
+- **N8:** `Check.deleteAll(in:)` löscht jede Prüfung einzeln (Foto vorher auf nil). Test `testDeleteAllRemovesEveryCheck`.
+- **N9:** Beispiel-Ergebnis: `AllergenAnalysis.isExample` (nicht gespeichert) → nie „nichts gefunden“; gespeichert wird es nur
+  mit `-seedDemo YES` (Bildschirmfotos unverändert). Test `testExampleResultNeverClears`.
+- **N10:** `migratedLegacy`: ältere Prüfung mit ≥ 80 Zutaten gilt als teilweise gelesen, auch mit KI-Befund.
+  Test `testLegacyLongListsArePartial`.
+- **N11:** `CardLanguage.groups` (10 Kartensprachen) und `introIntolerance` („Lebensmittelunverträglichkeit“ statt „-allergie“);
+  nl `group.histamine` = „Histamine (aanwijzing)“ (alter Titel bleibt erkannt). Test `testCardGroupTitlesAndIntoleranceIntro`;
+  `testGroupsStoredByIDInAllLanguages` erwartete für Türkisch den Titel der App-Sprache – das war der Fehler, jetzt „Laktoz“.
+- **N12:** `ShelfGroup.make`: gleiche Marke und gleicher Name, aber weniger als die Hälfte gleicher Zutaten → eigene Zeile
+  (`Key.variant`); eine geänderte Rezeptur mit überwiegend gleichen Zutaten bleibt eine Zeile. Test
+  `testShelfSplitsVariantsWithOtherIngredients`. „Rezeptur geändert?“ und die Erinnerung vergleichen weiter nur Marke und Name.
+
+### Offen
+- pt „polvo“, it „besciamella“ (siehe N4); weitere fremde Lücken laut Nachbau: kwark, helado, mout, choco, raki, sola.
+- Kompiliert nur in der CI: `NSRegularExpression` mit Lookahead (ICU), `CheckResultView.savesResult` (View-Static, Test @MainActor).

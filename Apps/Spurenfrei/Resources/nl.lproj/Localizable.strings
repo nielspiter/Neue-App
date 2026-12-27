@@ -89,7 +89,7 @@
 "group.fructose.ex" = "Vruchtensuiker, honing, agavesiroop, invertsuiker, sorbitol";
 "group.glutamate" = "Glutamaat";
 "group.glutamate.ex" = "Glutamaat, E620 tot E625, gistextract";
-"group.histamine" = "Histamine (hint)";
+"group.histamine" = "Histamine (aanwijzing)";
 "group.histamine.ex" = "Gistextract, rode wijn, zuurkool, salami, belegen kaas, tomatenpuree";
 "group.lactose" = "Lactose";
 "group.lactose.ex" = "Melk, wei, room, yoghurt, melksuiker";
@@ -210,6 +210,7 @@
 "reason.ai.label" = "Niet gevonden in de gelezen tekst, maar vermoed door de AI: %@";
 "reason.contains" = "%1$@ valt onder %2$@";
 "reason.custom" = "Staat in het ingrediënt: %@";
+"reason.custom.possible" = "Mogelijk in het ingrediënt (in een woord): %@";
 "reason.menu" = "Waarschijnlijk in: %@";
 "reason.traces" = "Kan sporen bevatten van %@";
 "reason.unsure" = "%1$@ kan van %2$@ komen; de herkomst staat er niet bij";

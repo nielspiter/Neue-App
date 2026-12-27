@@ -152,9 +152,13 @@ struct AllergyProfile: Equatable, Codable {
     }
 
     /// So wird ein eigener Eintrag gezeigt: Gruppen mit ihrem Titel in der Sprache der App (oder der Karte), sonst wie eingegeben.
+    /// Für die Karte kommen die Titel aus `CardLanguage.groups`, damit auch Türkisch und Griechisch (keine Sprachen der
+    /// App) nicht auf die Sprache der App zurückfallen (Lauf 4, N11).
     static func displayName(_ entry: String, language: String? = nil) -> String {
         guard let group = IntoleranceGroup.group(for: entry) else { return entry }
-        return language.map { group.localizedTitle(language: $0) } ?? group.title
+        guard let code = language else { return group.title }
+        if let card = CardLanguage.find(code), let title = card.groups[group.id] { return title }
+        return group.localizedTitle(language: code)
     }
 
     /// Eigene Einträge, wie sie gezeigt werden.

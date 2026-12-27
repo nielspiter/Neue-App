@@ -124,8 +124,7 @@ struct ProfileScreen: View {
 
     private func deleteAll() {
         RecheckReminder.removeAll()
-        try? context.delete(model: Check.self)
-        try? context.save()
+        try? Check.deleteAll(in: context)
         badges.reset()
         for key in [Keys.cardShown, Keys.cardLanguage, Household.extrasKey, Household.activeKey, RecheckReminder.enabledKey,
                     RecheckReminder.announcedKey, RecheckReminder.pausedKey] {

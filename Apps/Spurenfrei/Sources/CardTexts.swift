@@ -8,14 +8,22 @@ struct CardLanguage: Identifiable, Equatable {
     let name: String
     let title: String
     let intro: String
+    /// Einleitung bei Unverträglichkeit: keine "Lebensmittelallergie" (Lauf 4, N11).
+    let introIntolerance: String
     let severe: String
     let ask: String
     let custom: String
     let names: [Allergen: String]
+    /// Titel der fertigen Gruppen (Laktose, Fruktose …) in dieser Sprache, nach Kennung (Lauf 4, N11: vorher fielen
+    /// Türkisch und Griechisch auf die Sprache der App zurück).
+    let groups: [String: String]
 
     var id: String { code }
 
     func label(for allergen: Allergen) -> String { names[allergen] ?? allergen.title }
+
+    /// Einleitung passend zur Stärke der Reaktion.
+    func introduction(for severity: Severity) -> String { severity == .intolerance ? introIntolerance : intro }
 
     static func == (lhs: CardLanguage, rhs: CardLanguage) -> Bool { lhs.code == rhs.code }
 
@@ -33,6 +41,7 @@ struct CardLanguage: Identifiable, Equatable {
     static let german = CardLanguage(
         code: "de", name: "Deutsch", title: "Allergie-Karte",
         intro: "Ich habe eine Lebensmittelallergie. Mein Essen darf Folgendes nicht enthalten:",
+        introIntolerance: "Ich habe eine Lebensmittelunverträglichkeit. Mein Essen darf Folgendes nicht enthalten:",
         severe: "Schon kleinste Mengen oder Spuren können für mich gefährlich sein. Bitte verwenden Sie saubere Geräte und Arbeitsflächen.",
         ask: "Bitte sagen Sie mir, welche Gerichte ich ohne diese Zutaten essen kann. Vielen Dank!",
         custom: "Außerdem:",
@@ -42,12 +51,15 @@ struct CardLanguage: Identifiable, Equatable {
             .milk: "Milch und Milchprodukte (auch Laktose)", .nuts: "Nüsse (Mandeln, Haselnüsse, Walnüsse, Cashews …)",
             .celery: "Sellerie", .mustard: "Senf", .sesame: "Sesam", .sulphites: "Schwefeldioxid und Sulfite",
             .lupin: "Lupinen", .molluscs: "Weichtiere (Muscheln, Tintenfisch, Schnecken)"
-        ]
+        ],
+        groups: ["lactose": "Laktose", "fructose": "Fruktose", "sorbitol": "Sorbit", "histamine": "Histamin",
+                 "glutamate": "Glutamat"]
     )
 
     static let english = CardLanguage(
         code: "en", name: "English", title: "Allergy card",
         intro: "I have a food allergy. My meal must not contain:",
+        introIntolerance: "I have a food intolerance. My meal must not contain:",
         severe: "Even tiny amounts or traces can be dangerous for me. Please use clean utensils and surfaces.",
         ask: "Please tell me which dishes I can eat without these ingredients. Thank you very much!",
         custom: "Also:",
@@ -57,12 +69,15 @@ struct CardLanguage: Identifiable, Equatable {
             .milk: "Milk and dairy (including lactose)", .nuts: "Tree nuts (almonds, hazelnuts, walnuts, cashews …)",
             .celery: "Celery", .mustard: "Mustard", .sesame: "Sesame", .sulphites: "Sulphur dioxide and sulphites",
             .lupin: "Lupin", .molluscs: "Molluscs (mussels, squid, snails)"
-        ]
+        ],
+        groups: ["lactose": "Lactose", "fructose": "Fructose", "sorbitol": "Sorbitol", "histamine": "Histamine",
+                 "glutamate": "Glutamate (MSG)"]
     )
 
     static let french = CardLanguage(
         code: "fr", name: "Français", title: "Carte d’allergie",
         intro: "J’ai une allergie alimentaire. Mon repas ne doit pas contenir :",
+        introIntolerance: "J’ai une intolérance alimentaire. Mon repas ne doit pas contenir :",
         severe: "Même de très petites quantités ou des traces peuvent être dangereuses pour moi. Merci d’utiliser des ustensiles et des surfaces propres.",
         ask: "Pourriez-vous me dire quels plats je peux manger sans ces ingrédients ? Merci beaucoup !",
         custom: "Et aussi :",
@@ -72,12 +87,15 @@ struct CardLanguage: Identifiable, Equatable {
             .milk: "Lait et produits laitiers (y compris le lactose)", .nuts: "Fruits à coque (amandes, noisettes, noix, noix de cajou …)",
             .celery: "Céleri", .mustard: "Moutarde", .sesame: "Sésame", .sulphites: "Anhydride sulfureux et sulfites",
             .lupin: "Lupin", .molluscs: "Mollusques (moules, calamars, escargots)"
-        ]
+        ],
+        groups: ["lactose": "Lactose", "fructose": "Fructose", "sorbitol": "Sorbitol", "histamine": "Histamine",
+                 "glutamate": "Glutamate"]
     )
 
     static let spanish = CardLanguage(
         code: "es", name: "Español", title: "Tarjeta de alergias",
         intro: "Tengo una alergia alimentaria. Mi comida no debe contener:",
+        introIntolerance: "Tengo una intolerancia alimentaria. Mi comida no debe contener:",
         severe: "Incluso cantidades mínimas o trazas pueden ser peligrosas para mí. Por favor, utilice utensilios y superficies limpios.",
         ask: "¿Podría decirme qué platos puedo comer sin estos ingredientes? ¡Muchas gracias!",
         custom: "Además:",
@@ -87,12 +105,15 @@ struct CardLanguage: Identifiable, Equatable {
             .milk: "Leche y lácteos (incluida la lactosa)", .nuts: "Frutos de cáscara (almendras, avellanas, nueces, anacardos …)",
             .celery: "Apio", .mustard: "Mostaza", .sesame: "Sésamo", .sulphites: "Dióxido de azufre y sulfitos",
             .lupin: "Altramuces", .molluscs: "Moluscos (mejillones, calamares, caracoles)"
-        ]
+        ],
+        groups: ["lactose": "Lactosa", "fructose": "Fructosa", "sorbitol": "Sorbitol", "histamine": "Histamina",
+                 "glutamate": "Glutamato"]
     )
 
     static let italian = CardLanguage(
         code: "it", name: "Italiano", title: "Scheda allergie",
         intro: "Ho un’allergia alimentare. Il mio pasto non deve contenere:",
+        introIntolerance: "Ho un’intolleranza alimentare. Il mio pasto non deve contenere:",
         severe: "Anche quantità minime o tracce possono essere pericolose per me. Per favore usate utensili e superfici puliti.",
         ask: "Potete dirmi quali piatti posso mangiare senza questi ingredienti? Grazie mille!",
         custom: "Inoltre:",
@@ -102,12 +123,15 @@ struct CardLanguage: Identifiable, Equatable {
             .milk: "Latte e latticini (incluso il lattosio)", .nuts: "Frutta a guscio (mandorle, nocciole, noci, anacardi …)",
             .celery: "Sedano", .mustard: "Senape", .sesame: "Sesamo", .sulphites: "Anidride solforosa e solfiti",
             .lupin: "Lupini", .molluscs: "Molluschi (cozze, calamari, lumache)"
-        ]
+        ],
+        groups: ["lactose": "Lattosio", "fructose": "Fruttosio", "sorbitol": "Sorbitolo", "histamine": "Istamina",
+                 "glutamate": "Glutammato"]
     )
 
     static let portuguese = CardLanguage(
         code: "pt", name: "Português", title: "Cartão de alergias",
         intro: "Tenho uma alergia alimentar. A minha refeição não pode conter:",
+        introIntolerance: "Tenho uma intolerância alimentar. A minha refeição não pode conter:",
         severe: "Mesmo quantidades mínimas ou vestígios podem ser perigosos para mim. Por favor, use utensílios e superfícies limpos.",
         ask: "Pode dizer-me que pratos posso comer sem estes ingredientes? Agradeço muito!",
         custom: "Também:",
@@ -117,12 +141,15 @@ struct CardLanguage: Identifiable, Equatable {
             .milk: "Leite e laticínios (incluindo lactose)", .nuts: "Frutos de casca rija (amêndoas, avelãs, nozes, cajus …)",
             .celery: "Aipo", .mustard: "Mostarda", .sesame: "Sésamo", .sulphites: "Dióxido de enxofre e sulfitos",
             .lupin: "Tremoço", .molluscs: "Moluscos (mexilhões, lulas, caracóis)"
-        ]
+        ],
+        groups: ["lactose": "Lactose", "fructose": "Frutose", "sorbitol": "Sorbitol", "histamine": "Histamina",
+                 "glutamate": "Glutamato"]
     )
 
     static let dutch = CardLanguage(
         code: "nl", name: "Nederlands", title: "Allergiekaart",
         intro: "Ik heb een voedselallergie. Mijn maaltijd mag het volgende niet bevatten:",
+        introIntolerance: "Ik heb een voedselintolerantie. Mijn maaltijd mag het volgende niet bevatten:",
         severe: "Zelfs kleine hoeveelheden of sporen kunnen gevaarlijk voor mij zijn. Gebruik alstublieft schoon keukengerei en schone werkvlakken.",
         ask: "Kunt u mij zeggen welke gerechten ik zonder deze ingrediënten kan eten? Hartelijk dank!",
         custom: "Ook:",
@@ -132,12 +159,15 @@ struct CardLanguage: Identifiable, Equatable {
             .milk: "Melk en zuivel (ook lactose)", .nuts: "Noten (amandelen, hazelnoten, walnoten, cashewnoten …)",
             .celery: "Selderij", .mustard: "Mosterd", .sesame: "Sesamzaad", .sulphites: "Zwaveldioxide en sulfiet",
             .lupin: "Lupine", .molluscs: "Weekdieren (mosselen, inktvis, slakken)"
-        ]
+        ],
+        groups: ["lactose": "Lactose", "fructose": "Fructose", "sorbitol": "Sorbitol", "histamine": "Histamine",
+                 "glutamate": "Glutamaat"]
     )
 
     static let polish = CardLanguage(
         code: "pl", name: "Polski", title: "Karta alergii",
         intro: "Mam alergię pokarmową. Mój posiłek nie może zawierać:",
+        introIntolerance: "Mam nietolerancję pokarmową. Mój posiłek nie może zawierać:",
         severe: "Nawet najmniejsze ilości lub śladowe ilości mogą być dla mnie niebezpieczne. Proszę używać czystych naczyń i powierzchni.",
         ask: "Proszę mi powiedzieć, które dania mogę zjeść bez tych składników. Bardzo dziękuję!",
         custom: "Także:",
@@ -147,12 +177,15 @@ struct CardLanguage: Identifiable, Equatable {
             .milk: "Mleko i produkty mleczne (także laktoza)", .nuts: "Orzechy (migdały, orzechy laskowe, włoskie, nerkowce …)",
             .celery: "Seler", .mustard: "Gorczyca (musztarda)", .sesame: "Sezam", .sulphites: "Dwutlenek siarki i siarczyny",
             .lupin: "Łubin", .molluscs: "Mięczaki (małże, kałamarnice, ślimaki)"
-        ]
+        ],
+        groups: ["lactose": "Laktoza", "fructose": "Fruktoza", "sorbitol": "Sorbitol", "histamine": "Histamina",
+                 "glutamate": "Glutaminian sodu"]
     )
 
     static let turkish = CardLanguage(
         code: "tr", name: "Türkçe", title: "Alerji kartı",
         intro: "Gıda alerjim var. Yemeğimde şunlar bulunmamalı:",
+        introIntolerance: "Gıda intoleransım var. Yemeğimde şunlar bulunmamalı:",
         severe: "Çok küçük miktarlar veya eser miktarlar bile benim için tehlikeli olabilir. Lütfen temiz mutfak aletleri ve tezgâhlar kullanın.",
         ask: "Bu malzemeler olmadan hangi yemekleri yiyebileceğimi söyler misiniz? Çok teşekkür ederim!",
         custom: "Ayrıca:",
@@ -162,12 +195,15 @@ struct CardLanguage: Identifiable, Equatable {
             .milk: "Süt ve süt ürünleri (laktoz dahil)", .nuts: "Sert kabuklu yemişler (badem, fındık, ceviz, kaju …)",
             .celery: "Kereviz", .mustard: "Hardal", .sesame: "Susam", .sulphites: "Kükürt dioksit ve sülfitler",
             .lupin: "Acı bakla (lupin)", .molluscs: "Yumuşakçalar (midye, kalamar, salyangoz)"
-        ]
+        ],
+        groups: ["lactose": "Laktoz", "fructose": "Fruktoz", "sorbitol": "Sorbitol", "histamine": "Histamin",
+                 "glutamate": "Glutamat (MSG)"]
     )
 
     static let greek = CardLanguage(
         code: "el", name: "Ελληνικά", title: "Κάρτα αλλεργιών",
         intro: "Έχω τροφική αλλεργία. Το φαγητό μου δεν πρέπει να περιέχει:",
+        introIntolerance: "Έχω τροφική δυσανεξία. Το φαγητό μου δεν πρέπει να περιέχει:",
         severe: "Ακόμη και ελάχιστες ποσότητες ή ίχνη μπορεί να είναι επικίνδυνα για μένα. Παρακαλώ χρησιμοποιήστε καθαρά σκεύη και επιφάνειες.",
         ask: "Μπορείτε να μου πείτε ποια πιάτα μπορώ να φάω χωρίς αυτά τα συστατικά; Ευχαριστώ πολύ!",
         custom: "Επίσης:",
@@ -177,6 +213,8 @@ struct CardLanguage: Identifiable, Equatable {
             .milk: "Γάλα και γαλακτοκομικά (και λακτόζη)", .nuts: "Ξηροί καρποί (αμύγδαλα, φουντούκια, καρύδια, κάσιους …)",
             .celery: "Σέλινο", .mustard: "Μουστάρδα", .sesame: "Σουσάμι", .sulphites: "Διοξείδιο του θείου και θειώδη",
             .lupin: "Λούπινο", .molluscs: "Μαλάκια (μύδια, καλαμάρια, σαλιγκάρια)"
-        ]
+        ],
+        groups: ["lactose": "Λακτόζη", "fructose": "Φρουκτόζη", "sorbitol": "Σορβιτόλη", "histamine": "Ισταμίνη",
+                 "glutamate": "Γλουταμινικό νάτριο"]
     )
 }

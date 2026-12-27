@@ -20,8 +20,13 @@ struct CheckResultView: View {
     @State private var corrected: AllergenAnalysis?
     @State private var correcting = false
 
-    /// Gelesener Stand: berichtigt, sonst so wie von der KI gelesen.
-    private var current: AllergenAnalysis { corrected ?? analysis }
+    /// Gelesener Stand: berichtigt, sonst so wie von der KI gelesen. Das Beispiel-Ergebnis (Fassung ohne Dienst-Adresse)
+    /// ist als Beispiel vermerkt und zeigt deshalb nie "nichts gefunden" (Lauf 4, N9).
+    private var current: AllergenAnalysis {
+        var shown = corrected ?? analysis
+        if isDemo { shown.isExample = true }
+        return shown
+    }
     @State private var previous: Check?
     @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
     @AppStorage(Household.extrasKey) private var extrasData = Data()
@@ -119,14 +124,20 @@ struct CheckResultView: View {
     }
 
     private func save() {
-        guard check == nil, analysis.isUsable else { return }
+        // Das Beispiel-Ergebnis wird nie als echte Prüfung gespeichert, außer für die Bildschirmfotos (Lauf 4, N9).
+        guard check == nil, analysis.isUsable, CheckResultView.savesResult(isDemo: isDemo) else { return }
         let new = Check(analysis: analysis, photo: images.first.flatMap { ImagePrep.thumbnailJPEG($0) })
         context.insert(new)
         try? context.save()
         check = new
         let all = (try? context.fetch(FetchDescriptor<Check>())) ?? []
         previous = ShelfInsights.previous(of: new, in: all)
-        if AllergenCheck.verdict(for: analysis, profile: profile).level == .nothingFound { core.notePositiveMoment() }
+        if AllergenCheck.verdict(for: current, profile: profile).level == .nothingFound { core.notePositiveMoment() }
         Achievements.evaluate(checks: all, badges: badges)
+    }
+
+    /// Wird das Ergebnis gespeichert? Echte Auswertungen immer, das Beispiel nur für die Bildschirmfotos.
+    static func savesResult(isDemo: Bool, screenshots: Bool = ScreenshotSupport.isActive) -> Bool {
+        !isDemo || screenshots
     }
 }

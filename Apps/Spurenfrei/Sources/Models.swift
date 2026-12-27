@@ -51,6 +51,9 @@ struct AllergenAnalysis: Codable, Equatable {
     var untranslated: [String]?
     /// Der Spuren-Satz auf Englisch, nur fürs Abgleichen (fehlt in älteren Prüfungen).
     var tracesEN: String?
+    /// Beispiel-Ergebnis statt einer echten Auswertung (Fassung ohne Dienst-Adresse): nie "nichts gefunden", denn das
+    /// Beispiel gehört nicht zum eigenen Foto (Lauf 4, N9). Wird nicht gespeichert.
+    var isExample: Bool? = nil
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", kind, product, listReadable = "list_readable", labelLanguage = "label_language"
@@ -76,12 +79,14 @@ struct AllergenAnalysis: Codable, Equatable {
     /// Gibt es welche, heißt das Urteil nie "nichts gefunden".
     /// Eine englische Fassung, die nur den fremden Text wiederholt ("besciamella" → "besciamella"), zählt wie keine
     /// (Prüfrunde 26.12., Lauf 3, G5). Ausgenommen sind E-Nummern, die in allen Sprachen gleich heißen.
+    /// Ebenfalls ausgenommen sind Zutaten, die auf Englisch genauso heißen (`isSameInEnglish`, Lauf 4, N3).
     var linesWithoutMatchText: [String] {
         guard needsMatchText else { return [] }
         func missing(_ english: String?, for original: String) -> Bool {
             let key = Matching.key(english ?? "")
             if key.isEmpty { return true }
             return key == Matching.key(original) && !AllergenAnalysis.isENumber(original)
+                && !AllergenAnalysis.isSameInEnglish(original)
         }
         var lines = ingredients.filter { missing($0.matchEN, for: $0.text) }.map(\.text)
         if !Matching.key(tracesOriginal).isEmpty && missing(tracesEN, for: tracesOriginal) { lines.append(tracesOriginal) }
@@ -95,6 +100,29 @@ struct AllergenAnalysis: Codable, Equatable {
         let rest = compact.dropFirst()
         let digits = rest.prefix(while: { $0.isNumber })
         return digits.count == 3 && rest.dropFirst(3).allSatisfy { $0.isLetter }
+    }
+
+    /// Zutaten, die auf Englisch genauso geschrieben werden wie in anderen Sprachen ("water" auf Niederländisch,
+    /// "chocolate" auf Spanisch, "dextrose" auf Französisch, "paprika" auf Polnisch). Wiederholt die englische Fassung
+    /// eine solche Zutat, ist sie trotzdem übersetzt; vorher blieb fast jedes niederländische Etikett dauerhaft "unklar"
+    /// (Lauf 4, N3). Nur Wörter, hinter denen sich kein Allergen verbirgt, das der Abgleich nicht selbst kennt
+    /// (also nicht "pasta", "pesto", "hummus", "curry", "wasabi").
+    static let sameInEnglish: Set<String> = [
+        "water", "chocolate", "cacao", "caramel", "dextrose", "glucose", "fructose", "sucrose", "maltose", "lactose",
+        "sorbitol", "xylitol", "mannitol", "maltitol", "erythritol", "isomalt", "sucralose", "aspartame", "stevia",
+        "gelatine", "agar", "taurine", "inositol", "aroma", "aromas", "paprika", "chili", "oregano", "ginseng", "guarana",
+        "banana", "bananas", "mango", "papaya", "kiwi", "avocado", "melon", "orange", "olive", "olives", "cranberry",
+        "cranberries", "quinoa", "tapioca", "polenta", "chia", "goji", "acai", "matcha", "spirulina", "chlorella", "nori",
+        "cola", "tofu", "tempeh", "miso", "tahini", "couscous", "bulgur", "mozzarella", "ricotta", "mascarpone",
+        "gorgonzola", "parmesan", "gouda", "feta", "brie", "camembert", "cheddar", "yoghurt", "yogurt", "kefir", "skyr"
+    ]
+
+    /// Besteht die Zutat nur aus solchen Wörtern (Zahlen und Prozentangaben zählen nicht)?
+    static func isSameInEnglish(_ text: String) -> Bool {
+        let words: [String] = Matching.key(text).split(separator: " ").map { String($0) }
+        let content = words.filter { word in !word.allSatisfy { $0.isNumber } }
+        guard !content.isEmpty else { return false }
+        return content.allSatisfy { sameInEnglish.contains($0) }
     }
 
     /// Brauchbar = Lebensmittel erkannt. Sonst kostet das Foto keine Gratis-Analyse.
@@ -189,8 +217,12 @@ struct AllergenAnalysis: Codable, Equatable {
     /// eine Zeile ohne Übersetzung blieb. Eine solche Prüfung ist nicht mehr von einer unberichtigten zu unterscheiden:
     /// Jede ältere, ganz gelesene Packung ohne KI-Befund gilt deshalb nur als teilweise gelesen, also "unklar" statt
     /// "nichts gefunden". Treffer bleiben, wie sie sind.
+    /// Lauf 4 (N10): Ältere Fassungen schnitten lange Listen bei 80 Zutaten ab, ohne sie als teilweise gelesen zu
+    /// vermerken. Eine ältere Prüfung mit 80 oder mehr Zutaten gilt deshalb immer als teilweise gelesen, auch mit KI-Befund.
     var migratedLegacy: AllergenAnalysis {
-        guard kind == .label, listReadable == .full, findings.isEmpty, untranslated == nil else { return self }
+        guard kind == .label, listReadable == .full else { return self }
+        let cut = ingredients.count >= AllergenAnalysis.maxIngredients
+        guard cut || (findings.isEmpty && untranslated == nil) else { return self }
         var copy = self
         copy.listReadable = .partial
         return copy
@@ -328,7 +360,13 @@ enum AllergenCheck {
     /// Befund für einen eigenen Eintrag (nur im gelesenen Text, die KI kennt das Profil nicht).
     static func detectCustom(_ entry: String, in analysis: AllergenAnalysis) -> Detection? {
         guard let match = Detector.matchCustom(entry, in: analysis) else { return nil }
-        let reason = match.status == .traces ? T("reason.traces", AllergyProfile.displayName(entry)) : T("reason.custom", shownName(match.source))
+        let reason: String
+        switch match.status {
+        case .traces: reason = T("reason.traces", AllergyProfile.displayName(entry))
+        // Lauf 4 (N1): Grundform nur als Wortteil gefunden.
+        case .possible: reason = T("reason.custom.possible", shownName(match.source))
+        case .contains: reason = T("reason.custom", shownName(match.source))
+        }
         return Detection(status: match.status, reason: reason, fromText: true)
     }
 
@@ -375,6 +413,8 @@ enum AllergenCheck {
         if level == .nothingFound && !unmatched.isEmpty { level = .unclear }
         // Ohne gewählte Allergene gibt es nichts, wonach gesucht wurde: keine Entwarnung.
         if level == .nothingFound && profile.isEmpty { level = .unclear }
+        // Beispiel-Ergebnis zum eigenen Foto: keine Entwarnung (Lauf 4, N9).
+        if level == .nothingFound && analysis.isExample == true { level = .unclear }
         return Verdict(level: level, hits: hits, tracesMatter: profile.severity.tracesMatter,
                        readable: analysis.listReadable, kind: analysis.kind,
                        untranslated: untranslated, unmatched: unmatched, profileEmpty: profile.isEmpty)
@@ -498,6 +538,20 @@ final class Check {
     }
 
     var productKey: String { ShelfInsights.productKey(name: productName, brand: brand) }
+
+    /// "Alle Daten löschen": jede Prüfung einzeln, damit SwiftData auch die außerhalb gespeicherten Fotos
+    /// (`externalStorage`) sicher mitlöscht (Lauf 4, N8; `delete(model:)` löscht in einem Zug an der Datenbank vorbei).
+    /// Gibt die Zahl der gelöschten Prüfungen zurück.
+    @discardableResult
+    static func deleteAll(in context: ModelContext) throws -> Int {
+        let all = try context.fetch(FetchDescriptor<Check>())
+        for check in all {
+            check.photo = nil
+            context.delete(check)
+        }
+        try context.save()
+        return all.count
+    }
 }
 
 // MARK: - Auswertungen über alle Prüfungen (reine Rechenlogik, getestet)

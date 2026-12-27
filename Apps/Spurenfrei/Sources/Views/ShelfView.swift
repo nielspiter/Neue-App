@@ -143,10 +143,13 @@ struct ShelfView: View {
 
 /// Eine Zeile der Produktliste (D11): alle Prüfungen desselben Produkts, neueste zuerst. Gruppiert wird nach Marke
 /// und Name wie beim Vergleich "Rezeptur geändert?" (nur Etiketten mit Namen); Gerichte, Speisekarten und Etiketten
-/// ohne Namen bleiben einzeln.
+/// ohne Namen bleiben einzeln. Lauf 4 (N12): Gleiche Marke und gleicher Name mit deutlich anderer Zutatenliste (andere
+/// Sorte, z. B. "Müsli" Beere und Schoko mit gleich gelesenem Namen) wird eine eigene Zeile, damit sich die Sorten
+/// nicht verdecken. Eine geänderte Rezeptur mit überwiegend gleichen Zutaten bleibt in derselben Zeile.
 struct ShelfGroup: Identifiable {
     enum Key: Hashable {
         case product(String)
+        case variant(String, Int)
         case single(ObjectIdentifier)
     }
 
@@ -169,9 +172,26 @@ struct ShelfGroup: Identifiable {
     static func make(_ checks: [Check]) -> [ShelfGroup] {
         var order: [Key] = []
         var buckets: [Key: [Check]] = [:]
+        /// Je Produkt die Sorten: Schlüssel und Zutaten der zuletzt einsortierten (ältesten) Prüfung.
+        var variants: [String: [(key: Key, ingredients: Set<String>)]] = [:]
         for check in checks.sorted(by: { $0.date > $1.date }) {
             let grouped = check.kind == .label && !Matching.key(check.productName).isEmpty
-            let key: Key = grouped ? .product(check.productKey) : .single(ObjectIdentifier(check))
+            let key: Key
+            if grouped {
+                let product = check.productKey
+                let ingredients = ingredientKeys(check)
+                var known = variants[product] ?? []
+                if let index = known.firstIndex(where: { sameRecipe($0.ingredients, ingredients) }) {
+                    key = known[index].key
+                    if !ingredients.isEmpty { known[index].ingredients = ingredients }
+                } else {
+                    key = known.isEmpty ? .product(product) : .variant(product, known.count)
+                    known.append((key: key, ingredients: ingredients))
+                }
+                variants[product] = known
+            } else {
+                key = .single(ObjectIdentifier(check))
+            }
             if buckets[key] == nil { order.append(key) }
             buckets[key, default: []].append(check)
         }
@@ -179,6 +199,22 @@ struct ShelfGroup: Identifiable {
             guard let list = buckets[key], !list.isEmpty else { return nil }
             return ShelfGroup(id: key, checks: list)
         }
+    }
+
+    /// Zutaten einer Prüfung in Abgleich-Schreibung, ohne Prozentangaben.
+    static func ingredientKeys(_ check: Check) -> Set<String> {
+        guard let analysis = check.analysis else { return [] }
+        let keys: [String] = analysis.ingredients.map { Matching.key(AllergenCheck.shownName($0.text)) }
+        return Set(keys.filter { !$0.isEmpty })
+    }
+
+    /// Dieselbe Sorte? Mindestens die Hälfte aller Zutaten beider Listen ist gleich. Ohne gelesene Zutaten zählt nur
+    /// Marke und Name.
+    static func sameRecipe(_ a: Set<String>, _ b: Set<String>) -> Bool {
+        guard !a.isEmpty, !b.isEmpty else { return true }
+        let shared = a.intersection(b).count
+        let all = a.union(b).count
+        return Double(shared) * 2 >= Double(all)
     }
 }
 

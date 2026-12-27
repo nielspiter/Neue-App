@@ -210,6 +210,7 @@
 "reason.ai.label" = "Pas trouvé dans le texte lu, mais soupçonné par l’IA : %@";
 "reason.contains" = "%1$@ compte parmi %2$@";
 "reason.custom" = "Présent dans l’ingrédient : %@";
+"reason.custom.possible" = "Peut-être dans l’ingrédient (dans un mot) : %@";
 "reason.menu" = "Probablement dans : %@";
 "reason.traces" = "Peut contenir des traces de %@";
 "reason.unsure" = "%1$@ peut provenir de %2$@ ; l’origine n’est pas indiquée";

@@ -129,7 +129,7 @@ struct CardContent: Equatable {
 
     init(profile: AllergyProfile, language: CardLanguage) {
         title = language.title
-        intro = language.intro
+        intro = language.introduction(for: profile.severity)
         allergens = profile.allergens.map { language.label(for: $0) }
         customTitle = profile.custom.isEmpty ? nil : language.custom
         custom = profile.custom.map { AllergyProfile.displayName($0, language: language.code) }
