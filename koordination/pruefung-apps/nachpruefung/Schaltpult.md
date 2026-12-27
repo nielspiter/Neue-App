@@ -1334,3 +1334,61 @@ Alle drei Prüfer: leicht 9, menschlich 9, eigenständig 9, **Klarheit 8, Handwe
 - Dazu klein: „On / Off“ in Französisch und Spanisch übersetzen (B-D6).
 
 **Nicht gebaut (je nur ein Prüfer):** „Aus“ zu „Ausschalten“, kürzere Tonleiste, „Pult“ überall „Fernbedienung“, Fundmoment mit einem Knopf, Wörter statt „i“ und Strichen.
+
+# Schaltpult (Zapuno) – Lauf 15, 27.12., Funktion
+**Urteil: NICHT BESTANDEN, ein mittlerer Punkt (Z1: „Passt nicht zu Zapuno“ ohne Beleg). Dazu 7 kleine (Z2–Z8).** Y1, Y2 und Y3 sind in den gemeldeten Abläufen behoben. E1, E2, E4, E5 und E6 wirken; E3 ist nur zur Hälfte erfüllt.
+
+**Stand:** 318be945a, verglichen mit ca524f3bb. Kern, Proxy und `project.yml` unverändert. Geprüft am Quelltext, dazu ein Nachbau des Senderwechsels in Python (alt gegen neu; Fernseher nennt den neuen Sender nach 0,1 bis 4 s, Antwortzeit 0,05 / 0,2 / 0,5 s). Nichts lief auf einem Gerät. Pfade ab `Apps/Schaltpult/`.
+**Lauf 52120149211 selbst gelesen:** grün, geprüfter Commit a3d613e43, 233 Tests, 0 Fehler, 1 übersprungen (Name steht wieder nicht im Protokoll). `Apps/Schaltpult` hat dort dieselbe Git-Kennung wie 318be945a (2456bb8e5). Abweichend sind nur vier Dateien für die Abläufe. Kern-Tests liefen nicht mit (Kern unverändert). `check_strings.py`: „Übersetzungen OK“.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Y1 Namen beim gewöhnlichen Zappen | bestanden | `Sources/TV/Store.swift`, `askLeaving` und `follow`: fragt vor dem Senden. Nachgerechnet, Druck alle 5 s, kein Name gemerkt, Fernseher in 0,1 bis 0,5 s fertig: vorher nie ein Name, jetzt bei jedem Druck nach 1,2 bis 1,6 s. Test `testNamenBeimGewoehnlichenZappen`. Gilt nur, wenn er in 0,3 s antwortet; sonst bleibt es bei „Sender vor“ |
+| Y2 a) schnelles Zappen | bestanden | `follow`, `isSure`: im schnellen Durchschalten zählt nur ein gehörter Wechsel. Zwei schnelle Drücke, nach 4 s noch einer: bis 3,5 s Verzögerung nichts Falsches. Test `testSchnellesZappenMerktKeinenZwischensender` |
+| Y2 b) alte Fernbedienung | bestanden | Alte Fernbedienung 5 s vorher: bei bis zu 0,2 s Antwortzeit und 4 s Verzögerung kein falsches Paar (vorher ab 2,4 s). Test `testAlteFernbedienungUndSehrLangsam`. Neuer Rest bei sehr langsamen Geräten: Z4 |
+| Y3 „Woran erkannt“ | bestanden | `Sources/Views/LabelScanView.swift`, `whyKey` und `folds`: „Was zu sehen war“, keine Sicherheitsstufe. Muster `blank` hat jetzt einen Grund. Test `testNichtErkanntSagtNichtWoran` |
+| E1 Pause | bestanden, Rest Z3 | `Store.swift`, `pauseKey`; `Models.swift:62`; `Keymaps.swift`. Befehle: Samsung `KEY_PAUSE`/`KEY_PLAY`, LG `PAUSE`/`PLAY` getrennt; Roku `Play` und Google TV 85 schalten um, dort steht das Doppelzeichen. Test `testPauseSolangeEineAppLaeuft`. Sony und Philips können in Zapuno keine App starten: Pause dort nur auf der Seite „Tastatur“ |
+| E1 „Ziffern“, „Info“ | weiter erreichbar | `Sources/Views/KeyboardView.swift`, `moved`: öffnet die Ziffern samt Farbtasten auf dem Pult, bei Roku sendet es „Info“. Kein Test drückt die Taste |
+| E2 Stumm | bestanden, Rest Z5 | `Sources/Views/TafelView.swift`, `TafelMute`: gleicher Platz und gleiche Größe wie „Ton einschalten“. Raumname klein darüber, auf dem kleinen iPhone nur noch auf dem Pult. Test `testTonUndHinweiseAufDerTafel` |
+| E3 Typenschild | **nicht bestanden** | „Passt“ verlangt System, Steuerung „likely“ und Sicherheit ab 0,6 (`Sources/TV/Guide.swift`, `verdict`). „Passt nicht“ steht auch ohne Beleg da: Z1. Weitere Reste Z2, Z6. „Nicht erkannt“ mit Grund, „Neues Foto“ und „Marke selbst wählen“ ist richtig verdrahtet |
+| E4 gleicher Name | bestanden | `TafelEdit.word` liefert Taste und Hinweis; beim Halten bleibt das Wort, eine Linie läuft. Maß-Test in 8 Sprachen |
+| E5 Abstände | gerechnet bestanden, wartet auf Fotos | 8 pt, 44-pt-Tippfelder, höchstens zwei Zeilen, 12 pt unter dem Kaufknopf: `testKaufknopfHaeltAbstand`, `testEinschaltSatzPasst`, Maß-Tests |
+| E6 „Tastatur“ | bestanden | Seite und Knopf nehmen `key.keyboard` |
+| „On / Off“ | bestanden | Französisch, Spanisch, Italienisch, Portugiesisch übersetzt. Neben langen Namen steht dort nur das Ein/Aus-Zeichen, VoiceOver nennt es ganz |
+
+## Offen
+- **Z1 (mittel) „Passt nicht zu Zapuno“ für Fernseher, die Zapuno steuert.** Beleg: `Sources/TV/Guide.swift:54` (`foreign` enthält `saphi` und `vidaa`), `proxy/src/recipes/schaltpult.ts` („Philips non-Android = saphi, Hisense = vidaa unless Android/Google is printed“).
+  Ablauf Philips: Schild eines Philips ohne Android von etwa 2013. Der Dienst soll dafür „saphi“ melden. Ab 0,6 Sicherheit steht groß „Passt nicht zu Zapuno“, darunter „Diesen Fernseher kann Zapuno nicht über das WLAN steuern“, und es gibt nur „Fertig“ und „Neues Foto“, keine Suche. Genau solche Philips steuert `PhilipsClient` (Anschluss 1925, ohne Kopplung), und die App sagt selbst, erst „andere Philips ab etwa 2016“ gingen nicht (`guide.philips.2`).
+  Ablauf Hisense: In den USA laufen A6H und U8H mit Google TV ([Rtings A6H](https://www.rtings.com/tv/reviews/hisense/a6h-a6-a65h), [U8H](https://www.rtings.com/tv/reviews/hisense/u8-u8h)). Steht das nicht auf dem Schild, soll der Dienst „vidaa“ melden: wieder „Passt nicht“.
+  Bis Lauf 14 stand dort „Noch nicht“, auch ohne Suche; neu ist die feste Aussage. Mittel, weil sie falsch ist und vom Suchen abhält. Was der Dienst wirklich antwortet, ist ungeprüft.
+  Lösung: „saphi“ heißt nur mit Baujahr ab 2016 „Passt nicht“, sonst „Noch nicht sicher“ mit Suche nach Philips. „vidaa“ heißt „Noch nicht sicher“ mit Suche ohne feste Marke. Der Auftrag „nur wenn belegt“ gilt für beide Richtungen.
+  Test: Sicherheit 0,9 mit `saphi` und Jahr 2013 oder 0 ergibt `.unsure` und `searchBrand == .philips`; Jahr 2019 ergibt `.no`; `vidaa` ergibt `.unsure`. Heute rot. `LoeschenTests.swift:264` verlangt bisher das Gegenteil und muss mit.
+- **Z2 (klein) „Passt zu Zapuno“ auch ohne lesbares Modell.** Beleg: `Guide.swift`, `verdict` prüft `model` nicht; `LoeschenTests` verlangt für „nur Marke“ sogar `.yes`.
+  Ablauf: Die App rät, notfalls die alte Fernbedienung zu fotografieren. Darauf steht „LG“, aber kein Modell. Rät der Dienst „webos, likely, 0,8“, steht „Passt“ da, auch bei einem LG ohne Internet.
+  Lösung: „Passt“ nur mit Modell vom Schild oder aus dem Menü (`found` nicht `remote`), sonst „Noch nicht sicher“ mit Suche. Test: `model = ""` und `found = "remote"` ergeben je `.unsure` mit `searchBrand == .lg`.
+- **Z3 (klein, neu) „Pause“ bleibt, wenn die App verlassen ist, und verschwindet, obwohl sie läuft.** Beleg: `Store.swift`, `settle(after:)`: „Start“ fällt unter `default`, jede Ziffer beendet.
+  a) App öffnen, „Start“ drücken, mit dem Ring zum Fernsehbild: „Pause“ liegt bis zu vier Stunden an der Stelle von „Ziffern“. Der Weg über „Tastatur“ bleibt. b) App öffnen, Profil-PIN mit den Ziffern eingeben: „Pause“ ist weg, obwohl der Film gleich läuft.
+  Lösung: „Start“ beendet die laufende App. Ziffern beenden sie nur bei einem Lieblingssender (`tune`). Test: nach `launch` ergibt `.home` `pauseKey == nil`; `.digit1` lässt „Pause“ stehen, `tune` nicht.
+- **Z4 (klein, neu) Sehr langsamer Fernseher, zügig weitergeschaltet: Name hinkt einen Sender nach.** Beleg: `Store.swift`, `follow`: `lags` erkennt das Nachhinken nur, wenn er noch den Sender vor dem letzten Druck nennt.
+  Ablauf (nachgerechnet): 3 s Verzögerung, Druck alle 3 s. Ab dem dritten Druck steht „ZDF → 3sat“ da, es läuft KiKA. Lauf 14 zeigte hier nichts; dort begann der Fehler erst bei rund 4 s. Ebenso bei 2,7 s und Druck alle 2,6 s. Bei bis zu 2,4 s kein Fehler. Dazu: alte Fernbedienung 1 s vor dem Druck und 1,5 bis 3 s Verzögerung zeigt „ARD → RTL“, bei 1,5 s nach einer Sekunde berichtigt.
+  Lösung: Wurde der neue Sender in der letzten Runde nicht sicher, gilt die Antwort vor dem Druck nicht als frisch, bis das späte Nachsehen einen Namen hat. Eine Runde mit nur einem Druck und schnellem Fernseher ist davon nicht betroffen, sonst käme Y1 zurück.
+  Test: Fernseher, der jeden Wechsel erst nach dem nächsten Druck nennt, vier Drücke im Abstand knapp über `zapRush`: nie ein Paar im Fernseher.
+- **Z5 (klein, neu) Kleines iPhone ohne Verbindung: Tipp auf „Ändern“ bleibt ohne Antwort.** Beleg: `TafelView.swift`, `TafelHead`: Bei `link != .ready` steht „Prüfen“ oder „Koppeln“ auf dem einzigen Platz des Hinweises. Bis Lauf 14 stand „2 s halten“ auf der Taste selbst.
+  Lösung: Nach dem Antippen den Hinweis 4 s auch dort zeigen. Test: `askedHow` und `link == .silent` auf 320 × 568 ergibt den Hinweis (Auswahl dafür in eine prüfbare Funktion legen).
+- **Z6 (klein, neu) „Die Marke ist nicht sicher zu lesen“, obwohl sie darüber steht.** Beleg: `LabelScanView.swift`, `meaning`: hängt nur an `brand == nil`. Ablauf: Panasonic, Sicherheit 0,9, System unbekannt. Groß „Panasonic TX-55…“, darunter dieser Satz; „Marke selbst wählen“ kennt Panasonic nicht.
+  Lösung: Ist eine Marke gelesen, „Ob er passt, zeigt die Suche“ und Suche ohne feste Marke. Test: Panasonic ergibt nicht `label.fit.unsure.pick`.
+- **Z7 (klein, neu) LG mit geschlossener Leitung: „Sender vor“ braucht länger als die versprochenen 0,3 s.** Beleg: `Sources/TV/TVSocket.swift`, `start(within: 2.5)` lässt sich nicht abbrechen; `withTimeout` wartet auf das Ende der Arbeit. Ablauf: LG mit der alten Fernbedienung ausgeschaltet, dann „Sender vor“: erst 2,5 s für die Frage, dann 2,5 s für die Taste, also rund 5 statt 2,5 s bis „Keine Verbindung“, in der ersten Hälfte ohne Warte-Anzeige.
+  Lösung: Vor dem Umschalten nur fragen, wenn die Leitung schon offen ist. Test: LG mit geschlossener Leitung, deren Aufbau 1 s dauert: genau ein Aufbau je Druck.
+- **Z8 (klein) `testTasteWartetNichtAufDenNamen` prüft unter 2 s, nicht 0,3 s**, und nur an einem Nachbau, der sich sofort abbrechen lässt. Darum fällt Z7 nicht auf. Lösung: der Test aus Z7.
+
+## Wurden Tests abgeschwächt? Nein
+- 226 → 233: 7 neue, keiner entfernt. Die Tests zum Senderwechsel bekamen eine Antwort mehr in die Liste, weil Zapuno jetzt einmal vorher fragt; die Erwartungen blieben gleich.
+- Geänderte Werte folgen dem Umbau: Rand neben den Wörtern der Farbtasten 8 statt 10 pt (320 pt: 4 statt 6), dafür 8 statt 4 pt zwischen den Tasten; „Stumm“ 99 statt 107 pt breit. Neu geprüft sind 8 pt Abstand auf Pult und Tafel und der Satz in zwei statt drei Zeilen.
+- Zwei Tests schreiben ein falsches Soll fest: `saphi`/`vidaa` immer `.no` (Z1), „nur Marke“ `.yes` (Z2).
+
+## Verlorene Funktionen
+- Der Hinweis „Kreis antippen und Sender eintragen“ fehlt auf dem kleinen iPhone. Die leeren Kreise sind weiter Tasten, VoiceOver nennt sie.
+- „2 s halten“ auf der Taste: Z5. Sonst nichts gefunden: Ziffern, Farbtasten, Info, Quelle, Fehlertexte, Prüfen, Koppeln, Wiederherstellen und Bedingungen sind verdrahtet. Gespeicherte Daten: kein neues Feld.
+
+**Wartet auf Fotos (Lauf 52125748985):** Pause auf Pult und Tastatur-Seite, auch 320 pt, größte Schrift und dunkel (34a, 34b, 84a, 84b, 13b, 86f, 86g, 92d); Stumm in „Große Tasten“ samt Raumname; die vier Ergebnisse zum Typenschild und die Markenwahl (30n bis 30t); Abstände auf 320 pt; Kaufknopf bei größter Schrift; Linie beim Halten; Foto 03. Hinweis: In `screenshots.txt` gibt es die Nummer 92d zweimal, mit verschiedenen Namen.
+**Nur am Gerät:** wie schnell echte Fernseher den Sender nennen (Y1, Z4), ob die Pause in den einzelnen Apps wirkt, die Antworten des echten Dienstes (Z1, Z2).
