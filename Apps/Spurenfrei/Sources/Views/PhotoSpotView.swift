@@ -61,15 +61,31 @@ struct PhotoSpotView: View {
                             GeometryReader { proxy in
                                 if let spot {
                                     let w = proxy.size.width, h = proxy.size.height
+                                    // Lauf 9 (Mangel F13): Rahmen nur 4 pt um die Zeile (vorher 12/10, schnitt
+                                    // Nachbarzeilen), der Rest des Fotos abgedunkelt.
+                                    let box = PhotoSpotView.frameRect(spot, in: proxy.size)
+                                    PhotoSpotView.shade(around: box, in: proxy.size)
+                                        .fill(Color.black.opacity(PhotoSpotView.shadeOpacity), style: FillStyle(eoFill: true))
                                     RoundedRectangle(cornerRadius: 4, style: .continuous)
                                         .stroke(Palette.red, lineWidth: 3)
-                                        .frame(width: spot.width * w + 12, height: spot.height * h + 10)
+                                        .frame(width: box.width, height: box.height)
                                         .position(x: spot.midX * w, y: spot.midY * h)
                                 }
                             }
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .accessibilityLabel(T("spot.photo.a11y", term))
+                    // Lauf 9 (F13): die gefundene Zeile vergrößert darunter.
+                    if let spot, let zoom = PhotoSpotView.crop(upright, to: spot) {
+                        Image(uiImage: zoom)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: .infinity)
+                            .padding(8)
+                            .background(Palette.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.red, lineWidth: 2))
+                            .accessibilityHidden(true)
+                    }
                     Group {
                         if searching {
                             Label(T("spot.searching"), systemImage: "text.magnifyingglass")
@@ -84,7 +100,7 @@ struct PhotoSpotView: View {
                 }
                 .padding(20)
             }
-            .screenBackground()
+            .linenBackground()
             .navigationTitle(term)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -100,5 +116,34 @@ struct PhotoSpotView: View {
             spot = await PhotoSpot.locate(term, in: image)
             searching = false
         }
+    }
+
+    /// Lauf 9 (F13): 4 pt Innenabstand um die gefundene Zeile.
+    static let framePadding: CGFloat = 4
+    static let shadeOpacity: Double = 0.45
+
+    /// Rahmen um die Zeile in Punkten der Anzeige.
+    static func frameRect(_ spot: CGRect, in size: CGSize) -> CGRect {
+        CGRect(x: spot.minX * size.width, y: spot.minY * size.height,
+               width: spot.width * size.width, height: spot.height * size.height)
+            .insetBy(dx: -framePadding, dy: -framePadding)
+    }
+
+    /// Fläche außerhalb des Rahmens (mit gerader/ungerader Füllregel füllen).
+    static func shade(around box: CGRect, in size: CGSize) -> Path {
+        var path = Path(CGRect(origin: .zero, size: size))
+        path.addRoundedRect(in: box, cornerSize: CGSize(width: 4, height: 4))
+        return path
+    }
+
+    /// Ausschnitt des Fotos um die Zeile (etwas Rand), für die Vergrößerung.
+    static func crop(_ image: UIImage, to spot: CGRect) -> UIImage? {
+        guard let cgImage = image.cgImage else { return nil }
+        let width = CGFloat(cgImage.width), height = CGFloat(cgImage.height)
+        let rect = CGRect(x: spot.minX * width, y: spot.minY * height, width: spot.width * width, height: spot.height * height)
+            .insetBy(dx: -0.04 * width, dy: -spot.height * height * 0.6)
+            .intersection(CGRect(x: 0, y: 0, width: width, height: height))
+        guard !rect.isNull, rect.width > 1, rect.height > 1, let cropped = cgImage.cropping(to: rect.integral) else { return nil }
+        return UIImage(cgImage: cropped, scale: image.scale, orientation: .up)
     }
 }

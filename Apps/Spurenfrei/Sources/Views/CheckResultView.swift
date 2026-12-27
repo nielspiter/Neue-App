@@ -25,7 +25,38 @@ struct CheckResultView: View {
     private var current: AllergenAnalysis {
         var shown = corrected ?? analysis
         if isDemo { shown.isExample = true }
+        // Nur für Bildschirmfotos (`-shotNoHit YES`): ein Etikett ohne Milch, Ei und Erdnüsse, damit das Bild
+        // „Kein Treffer“ für Mia zeigt (Lauf 9). Im App Store wirkungslos (nur mit `-seedDemo YES`).
+        if isDemo && CheckResultView.showsNoHitSample { shown = CheckResultView.noHitSample(from: shown) }
         return shown
+    }
+
+    /// Zeitpunkt, an dem das Ergebnis erschien (bis die Prüfung gespeichert ist).
+    @State private var openedAt = Date()
+
+    /// Lauf 9: Bildschirmfoto „Kein Treffer“ (Mia) aus dem Beispiel-Etikett.
+    static var showsNoHitSample: Bool {
+        UserDefaults.standard.bool(forKey: "shotNoHit") && UserDefaults.standard.bool(forKey: "seedDemo")
+    }
+
+    static func noHitSample(from base: AllergenAnalysis) -> AllergenAnalysis {
+        var sample = base
+        sample.product = ProductInfo(name: "Hafer-Kekse", brand: "Backstube Nord")
+        // Für Mia (Milch, Ei, Erdnüsse) kein Treffer; für „Ich“ (Nüsse, Sesam) schon – so zeigt das Bild auch den
+        // Querverweis „Für dich: Nicht für dich“.
+        let lines: [String] = ["Haferflocken (48 %)", "Weizenmehl", "Zucker", "Haselnüsse (6 %)", "Kokosfett",
+                               "Backtriebmittel: Natron", "Salz"]
+        sample.ingredients = lines.map { Ingredient(text: $0, translation: "") }
+        sample.tracesStatement = "Kann Spuren von Sesam enthalten."
+        sample.tracesOriginal = "Kann Spuren von Sesam enthalten."
+        sample.tracesEN = nil
+        sample.findings = []
+        sample.listReadable = .full
+        sample.note = ""
+        // Das Beispiel zeigt sonst nie „Kein Treffer“ (Lauf 4, N9); dieses Bild soll genau das zeigen. Nur mit
+        // `-seedDemo YES -shotNoHit YES`, also nie bei echten Nutzern.
+        sample.isExample = nil
+        return sample
     }
     @State private var previous: Check?
     @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
@@ -48,7 +79,7 @@ struct CheckResultView: View {
                                    actionTitle: T("result.retake"), action: onRetake)
                 }
             }
-            .screenBackground()
+            .linenBackground()
             .navigationTitle(T("result.title"))
             .navigationBarTitleDisplayMode(.inline)
             // Leiste mit Hintergrund, damit gescrollter Text nicht unter der Uhr durchscheint (Design-Prüfung Lauf 2).
@@ -90,7 +121,11 @@ struct CheckResultView: View {
                     previousDate: previous?.date,
                     personName: person.isMe ? nil : person.name,
                     onCorrect: current.kind == .label ? { correcting = true } : nil,
-                    printSlot: true
+                    // Verbesserung 8: Uhrzeit im Kopf und Datum im Stempel = echte Prüfzeit.
+                    date: check?.date ?? openedAt,
+                    printSlot: true,
+                    others: people.filter { $0.id != person.id }.map { CrossCheck.make(person: $0, analysis: current, theme: theme) },
+                    onSwitchPerson: { id in activeID = id }
                 )
                 if isDemo { DemoPill() }
             }
@@ -143,8 +178,9 @@ struct CheckResultView: View {
         }
     }
 
-    /// Grund der Kopf- und der Knopfleiste: derselbe wie die Seite (kühlgrau, dunkel schwarz).
-    static let barBackground = Color(uiColor: .systemGroupedBackground)
+    /// Grund der Kopf- und der Knopfleiste: derselbe wie die Seite (Lauf 9: Leinen, dunkel #1E1A17). Deckend, damit
+    /// zwischen Beleg und Fertig-Knopf kein Text durchscheint (Mangel F3).
+    static let barBackground: Color = Palette.linen
     /// Lauf 7 (D46): Höhe des Verlaufs über dem Knopf.
     static let fadeHeight: CGFloat = 24
     /// D24: Abstand unter dem letzten Inhalt (vorher 24).

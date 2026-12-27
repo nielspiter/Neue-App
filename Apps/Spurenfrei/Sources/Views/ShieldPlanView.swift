@@ -126,9 +126,9 @@ struct ShieldPlanView: View {
             .padding(.horizontal, ShieldPlanView.edge)
             .padding(.top, 10)
             .padding(.bottom, ShieldPlanView.buttonBottomInset)
-            .background(Color(uiColor: .systemGroupedBackground))
+            .background(Palette.linen)
         }
-        .screenBackground()
+        .linenBackground()
     }
 
     /// Unterer Innenabstand des Knopfs innerhalb der sicheren Fläche: mit dem Home-Balken (34 pt) zusammen mehr als

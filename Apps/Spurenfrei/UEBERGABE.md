@@ -669,3 +669,76 @@ self-raising, Corn bei cornichons, Kip bei kipper).
 - T3 zeigt den allgemeinen Text „next.unmatched“ / „verdict.unclear.unmatched“ (fehlende Abgleich-Fassung), keinen eigenen
   Text für fehlende Übersetzung bei eigenen Einträgen.
 - Synonym-Gruppen nur für 7 häufige Einträge; andere Einträge bleiben bei der „unklar“-Regel ohne Übersetzung.
+
+## Prüfrunde 27.12., Lauf 9 Design Küchenbeleg
+
+Grundlage: zweite Entwurfswahl (Stillstand L5–L8 ≈ 7,2; blind D 42,5 · E 38,5 · F 38) – Sieger D „Küchenbeleg“ mit den
+Übernahmen (1)–(3) und Verbesserungen 1–8, dazu offene Mängel F1–F15 aus der Design-Nachprüfung Lauf 8. Kern unverändert.
+Nicht kompiliert (kein Mac, CI nicht angestoßen). Neue Tests `testLauf9Design…` (6).
+
+- **Farben (`PaletteValues`):** Leinen #F3ECE2 / dunkel #1E1A17 (`linen`, `.linenBackground()` für alle app-eigenen Seiten),
+  Papier #FFFCF6 / #312B25 (dunkel 0,5-pt-Haarlinie #FFFFFF1A), Tinte #2B2420 / #F3EBE0, Text 2 #685B51 / #BFB1A2, Mono
+  #5E584F / #B5AC9F (6,9:1 bzw. 6,2:1 auf Papier), Trennlinie #E3D8C8 / #4A423A. Meiden: Linie #B3141F / #FF8A80, Fläche
+  #F7CFCF / #4A2220, Schrift #8E1823 / #FFB4AC. Vorsicht: Linie #C08410 / #F0B550, Schrift #9A6200 / #F2B84B. Kein Treffer:
+  Schiefer #4C5B6B / #AFBDCB, Stempel #4A6378 / #9DB3CB. Tönung oberer Bon-Teil (Übernahme 1): meiden #FCE8E8 / #3A1E1E,
+  Vorsicht #FFF1D6 / #3E2F14, kein Treffer #E6ECF2 / #262D35 – nie Grün (getestet). Akzent hell Petrol #1F5A66 (Weiß 7,7:1),
+  dunkel Sand #E9CFA6 mit #1B1714 (11,8:1) statt Hellcyan (F15).
+- **Zackenrand (Verbesserung 8):** eine Form `ReceiptShape(top:bottom:)`, Zahn 8 × 5 pt; `ReceiptPaper` mit Schatten y 1,
+  r 2, 6 %; für Prüfbericht, Start-Bon, Bon-Abriss und Karte. `PrintSlotShade` bleibt im Code, wird nicht mehr gezeigt.
+- **Prüfbericht (`CheckReport`):** zwei Bon-Teile. Oben getönt nach Stärke (`VerdictTone`): Mono-Kopf „Hofgold ·
+  Knusper-Müsli Beere“ + echte Prüfzeit (heute nur Uhrzeit), Stopp-Achteck + Urteil 36 pt heavy in Rot (meiden) bzw.
+  Bernstein (Vorsicht), Begründung, dann **„4 Treffer“ 15 pt + „8 Zutaten gelesen“ und Chips** (`HitSummary`, `HitChip`:
+  enthalten Fläche #F7CFCF + 2-pt-Kante + fett + Achteck; Spur ohne Fläche, 1,5 pt gestrichelt in Stärkefarbe) – direkt unter
+  dem Urteil, ohne Scrollen (F2). Unten auf Papier: Mono-Kopf „ZUTATENLISTE“, Liste (enthalten 2,5 pt durchgezogen, Spur
+  1,5 pt gestrichelt halbfett, auch rot), Legende in **einer** Zeile (Fläche/gestrichelt neutral, Punkte rot = meiden,
+  bernstein = Vorsicht; F1), nur noch die Abgleich-Zeilen mit Begründung (Deckname, Klammer, KI), Fuß, Berichtigen.
+- **„Kein Treffer“:** „Durchatmen.“ in Schiefer, „Kein Treffer für Mia“ (`verdict.none.short.for`) in Tinte, rechts
+  `NoHitStamp` (88 pt, −8°, 85 %, Ring + Text auf der Kreisbahn mit einzeln gedrehten Buchstaben „FÜR MIA GELESEN · 27.12. ·“
+  + frohes Gesicht, **ohne Haken**); „Nichts von Milch, Eier und Erdnüsse gefunden – weder als Zutat noch als Spur.“;
+  „Gesucht: Milch, Butter, Sahne, …“ aus `AllergenTable.entries` (deutsch `anywhere`, sonst zuerst `wordStart`; je Allergen
+  Name + 3 Wörter, höchstens 9, dann „…“; `CheckReport.searchedWords`); Kasten auf Papier mit Info-Zeichen und zuerst „Das ist
+  keine Garantie …“ (`promiseLines` unverändert). Liste ohne Markierung mit 3-pt-Schieferleiste links. Querverweis je
+  weiterer Person mit Treffern: „Für dich: Nicht für dich · 4 Treffer“ mit besorgtem Gesicht, Tippen wechselt die Person
+  (`CrossCheck`, auch im Verlauf).
+- **Gesichter:** `face_art.py` (nur Python-Standardbibliothek, Muster `Apps/Restlos/warm_art.py`) schreibt 6 Vektor-PDFs
+  nach `Resources/Assets.xcassets/Faces` (`face_ich_/face_mia_` × `ok/sorry/happy`, „preserves-vector-representation“).
+  Eigene Person = „ich“, jede weitere Person = „mia“-Figur. Brauen bei „besorgt“ innen hochgezogen (im Entwurf wirkten sie
+  böse). `FaceView`, `FaceArt`.
+- **Personen:** Umschalter im Ergebnis/Verlauf/Karte als Kapsel mit Gesicht 28 pt (gewählt Tinte gefüllt). Start mit mehreren
+  Personen: „Für wen prüfen wir?“ + Kapseln 60 pt (Gesicht 44, Name, „Erdnüsse (schwer) +3“ und roter 6-pt-Punkt bei schwerer
+  Allergie, Verbesserung 6), „+“ gestrichelt → Profil.
+- **Start (F4):** Bon „NEUER BELEG · FÜR: ICH“ mit Leinen-Sucher, Petrol-Ecken, gezeichnetem Zettel (eine Zeile rot), „Halte die
+  Zutatenliste ins Bild. / Ich lese jede Zeile für dich mit.“, einziger Hauptknopf; Guthaben in Mono darunter; Nebenaktionen
+  Speisekarte und Gericht als Kacheln (bei schwerer Allergie dazu Notfall-Karte mit „112“, `ShieldView.visibleRows`);
+  „Erneut prüfen“ als Zeile; „ZULETZT“ als eine Kachel mit Urteilszeichen.
+- **Karte:** Vorschau als Bon (Zackenrand, Papier #FFFCF6 auch dunkel, 1-pt-Rand, flacher Warnkasten, F6), Gesicht + Name;
+  Sprach-Kapseln gewählt in Tinte; rechts Ausblendkante (F7); **„Teilen“** 52 pt Kapsel unter „Vorzeigen“ (Übernahme 3,
+  `AllergyCardScreen.shareText`, nur Kartensprache, `card.share`).
+- **Stelle im Foto (F13):** Rahmen 4 pt um die Zeile, Rest des Fotos 45 % abgedunkelt, die Zeile vergrößert darunter.
+- **Fertig-Leiste (F3):** deckend in Leinen (`CheckResultView.barBackground`).
+- **Bildschirmfoto neu:** `3-ergebnis-mia-kein-treffer` (`-shotNoHit YES`, nur mit `-seedDemo YES`): Beispiel-Etikett
+  „Hafer-Kekse“ ohne Milch/Ei/Erdnuss, mit Haselnüssen und Sesam-Spur → für Mia „Kein Treffer“, Querverweis für „Ich“.
+  `isExample` dafür aus (sonst nie „Kein Treffer“, N9).
+- **Texte:** 26 neue Schlüssel in 8 Sprachen (`verdict.none.breathe/.short.for/.reason`, `bon.searched`, `bon.hits.*`,
+  `bon.read.done`, `bon.list.*`, `bon.legend.filled/dashed/avoid/caution`, `stamp.*`, `cross.*`, `home.who/new/for`,
+  `home.person.severe/add`, `home.scan.lead/promise`, `home.last.short`, `card.share`). Alte Legenden-Schlüssel unbenutzt.
+- **Geänderte Tests (gewolltes neues Aussehen, mit Kommentar):** `testReportIsDenser` (2,5/1,5 pt), `testStartLinesShareOneColumn`
+  (zwei Nebenaktionen), `testCardPreviewIsWhiteCard` (#FFFCF6/#E3D8C8), `testAccentIsPetrolInBothModes` (#1F5A66/#E9CFA6),
+  `testSafetyColorsBeleg` (neue Werte), `testVerdictHeadlineColors` und `testLauf7Design…Legend` (Urteil Rot / „Kein Treffer“
+  Tinte, 4 Legenden-Einträge), `testReceiptHeadAndPromiseBox` (Zahn 8 × 5, Urteil 36), `testLauf6StartShelfCardLayout`
+  (Sucher #F3ECE2), `testLauf7DesignPlanCardShelfWelcomeProfile` (Kartenpapier).
+
+### Offen / Kern-Wünsche (Lauf 9 Design)
+- Kern-Seiten (Fragebogen, Bezahlseite, Zustimmung, Kern-Teil des Profils, Analyse-Moment) bleiben kühlgrau: `Theme.Backdrop`
+  kennt keine eigene Farbe (Kern-Wunsch: `.color(Color)`).
+- Menüleiste: inaktiv #6B655C 11 pt und gefülltes Symbol für aktiv (Verbesserung 2) nur im Kern (`TabShell`); aktiv folgt dem
+  Akzent (Petrol/Sand, getestet ≥ 4,5:1 auf System-Grund).
+- Ergebnis-Kopf als Leiste „Schließen · Ich/Mia · Teilen“ (Entwurf D) nicht umgesetzt: Systemleiste mit Schließen und Stern
+  bleibt, der Umschalter steht darüber im Inhalt; „Teilen“ im Ergebnis fehlt (Export im Tab Produkte).
+- „Aus Fotos“ (Entwurf D) nicht auf dem Start: Bildwahl gehört zum Kern-Ablauf (`ScanFlowView`).
+- Kein Begrüßungsname („Guten Morgen, Jana“): die App kennt keinen Namen.
+- F5 Produkte: Spur/möglich bei schwerer Allergie bleibt rot (Sicherheitsregel); Unterscheidung über Symbol.
+- F8–F12, F14: Kern (Bezahlseite größte Schrift, Rechtszeile doppelt, Profil-Einrückungen, Fragebogen-Liste/Stärke,
+  Schließen-X). Begrüßungsbild `welcome_label` und App-Symbol noch im kühlen Ton (neu zeichnen).
+- Stempel-Text auf der Kreisbahn: Buchstaben gleichmäßig über 360° verteilt; bei sehr langen Namen eng. Bei
+  Bedienungshilfen-Schriftgrößen entfällt der Stempel (Platz für das Urteil).

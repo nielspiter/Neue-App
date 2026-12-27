@@ -16,41 +16,55 @@ enum PaletteValues {
         return UIColor { $0.userInterfaceStyle == .dark ? darkColor : lightColor }
     }
 
-    /// Treffer-Rot (Punkte, Buchstaben, Linie): #C4161C (Wahl 27.12., Punkt 1 und 3), dunkel #FF6B6B.
-    static let hitLine = dynamic(0xC4161C, 0xFF6B6B)
-    /// Rosa Fläche unter einem enthaltenen Allergen (Punkt 3): hell #FBD5D8, dunkel #5A1A1F.
-    static let hitFill = dynamic(0xFBD5D8, 0x5A1A1F)
-    /// Rot als Schrift: hell #C4161C (5,9:1 auf Weiß), dunkel #FF6B75.
-    static let redInk = dynamic(0xC4161C, 0xFF6B75)
-    /// „Kein Treffer“ (Punkt 1): Blaugrau #5B6B7D (5,5:1 auf Weiß), dunkel #9AA8BC. Nie Grün.
-    static let blueGrey = dynamic(0x5B6B7D, 0x9AA8BC)
-    /// Schrift fast schwarz #111418 (Punkt 1), dunkel fast weiß.
-    static let ink = dynamic(0x111418, 0xF2F2F5)
-    /// Gelb als Schrift auf Weiß wäre unlesbar: dafür ein dunkles Bernstein (über 4,5:1), dunkel das echte Gelb.
-    static let amberInk = dynamic(0x805A00, 0xF2B705)
-    /// Nicht markierter Rest der Zutatenliste: hell #6B7080 (4,9:1 auf Weiß), dunkel #8A8F9A (6,5:1 auf Schwarz).
-    static let rest = dynamic(0x6B7080, 0x8A8F9A)
-    /// Erklärender Text in eigenen Zeilen (Schutzplan): hell #5E6370, dunkel #A3A8B3.
-    static let secondaryInk = dynamic(0x5E6370, 0xA3A8B3)
-    /// Monoschrift im Beleg-Kopf, Abgleich und Fuß (Punkt 2): #6B7785 (4,6:1 auf Weiß), dunkel #9AA4B1.
-    static let mono = dynamic(0x6B7785, 0x9AA4B1)
-    /// Papier des Belegs (Punkt 4): Weiß, dunkel ein helleres Grau als der schwarze Grund.
-    static let paper = dynamic(0xFFFFFF, 0x1C1F24)
-    /// Punktlinie zwischen den Beleg-Abschnitten und in den Abgleich-Zeilen.
-    static let dots = dynamic(0xC3CAD2, 0x3A4048)
-    /// Rand des geraden „Kein Versprechen“-Kastens (Punkt 5): #8A97A6.
-    static let promise = dynamic(0x8A97A6, 0x6E7A88)
+    // Lauf 9, Design „Küchenbeleg“ (zweite Entwurfswahl 27.12., Sieger D): warmes Leinen statt Kühlgrau, Papier
+    // #FFFCF6, dunkel Bon #312B25 auf #1E1A17. Farbe heißt weiter nur Stärke: Rot = meiden, Bernstein = Vorsicht,
+    // Schiefer = kein Treffer (nie Grün). Alle Textpaare ≥ 4,5:1 (getestet in `testLauf9Design…`).
+
+    /// Treffer-Rot (Linie, Symbol, Urteil „Nicht für …“): hell #B3141F (6,8:1 auf Papier, Verbesserung 3), dunkel #FF8A80.
+    static let hitLine = dynamic(0xB3141F, 0xFF8A80)
+    /// Fläche unter einem enthaltenen Allergen (Chip und Liste, Verbesserung 3): hell #F7CFCF, dunkel #4A2220.
+    static let hitFill = dynamic(0xF7CFCF, 0x4A2220)
+    /// Rot als Schrift (Chips, Karte): hell #8E1823 (8,9:1 auf Papier), dunkel #FFB4AC.
+    static let redInk = dynamic(0x8E1823, 0xFFB4AC)
+    /// „Kein Treffer“: Schiefer #4C5B6B (6,8:1 auf Papier), dunkel #AFBDCB. Nie Grün.
+    static let blueGrey = dynamic(0x4C5B6B, 0xAFBDCB)
+    /// Schrift: warmes Fast-Schwarz #2B2420, dunkel #F3EBE0.
+    static let ink = dynamic(0x2B2420, 0xF3EBE0)
+    /// Vorsicht als Schrift: hell #9A6200 (5,0:1 auf Papier, Verbesserung 3), dunkel #F2B84B.
+    static let amberInk = dynamic(0x9A6200, 0xF2B84B)
+    /// Nicht markierter Rest, Schraffur: hell #685B51, dunkel #BFB1A2.
+    static let rest = dynamic(0x685B51, 0xBFB1A2)
+    /// Zweite Textfarbe (Begründung, Unterzeilen): hell #685B51 (6,4:1 auf Papier), dunkel #BFB1A2 (6,7:1).
+    static let secondaryInk = dynamic(0x685B51, 0xBFB1A2)
+    /// Monoschrift-Kopfzeilen (Verbesserung 1): #5E584F (6,9:1 auf Papier), dunkel #B5AC9F.
+    static let mono = dynamic(0x5E584F, 0xB5AC9F)
+    /// Papier des Belegs: #FFFCF6, dunkel #312B25 (Verbesserung 7).
+    static let paper = dynamic(0xFFFCF6, 0x312B25)
+    /// Leinen-Grund aller app-eigenen Seiten: #F3ECE2, dunkel #1E1A17.
+    static let linen = dynamic(0xF3ECE2, 0x1E1A17)
+    /// Gestrichelte Trennlinie im Beleg (1,5 pt): #E3D8C8, dunkel #4A423A.
+    static let dots = dynamic(0xE3D8C8, 0x4A423A)
+    /// Stempel und Rand des Garantie-Kastens bei „Kein Treffer“ (Verbesserung 4): Schiefer #4A6378, dunkel #9DB3CB.
+    static let promise = dynamic(0x4A6378, 0x9DB3CB)
     /// Druckschlitz über dem frisch gedruckten Beleg.
-    static let slot = dynamic(0x1D242C, 0x2A3038)
-    /// Lauf 6 (D31): Grund des Suchers auf dem Start hell (vorher derselbe dunkle Ton wie der Druckschlitz).
-    static let viewfinder = dynamic(0xE9EDF1, 0x2A3038)
-    /// Lauf 6 (D30): Unterstrich einer Spur ohne schwere Allergie: Bernstein #B88400 (dunkel das echte Gelb).
-    static let traceLine = dynamic(0xB88400, 0xF2B705)
-    /// Petrol der Sucher-Ecken (D31): hell #0E5A6E, dunkel heller, damit es auf #2A3038 sichtbar bleibt.
-    static let petrol = dynamic(0x0E5A6E, 0x5FB8CC)
-    /// Helles kühles Grau für Flächen auf dem Papier (Lücken, Vorschaubilder).
-    static let surface = dynamic(0xEEF1F4, 0x23262C)
-    static let line = dynamic(0xECEDF0, 0x2C2D33)
+    static let slot = dynamic(0x2B2420, 0x3A332C)
+    /// Grund des Suchers auf dem Start: Leinen auf Papier (Lauf 9, vorher kühles #E9EDF1).
+    static let viewfinder = dynamic(0xF3ECE2, 0x3A332C)
+    /// Unterstrich und Rand einer Spur ohne schwere Allergie: Bernstein #C08410, dunkel #F0B550.
+    static let traceLine = dynamic(0xC08410, 0xF0B550)
+    /// Akzent der Sucher-Ecken: Petrol #1F5A66 (Verbesserung 2), dunkel Sand #E9CFA6 (kein Hellcyan, Verbesserung 7).
+    static let petrol = dynamic(0x1F5A66, 0xE9CFA6)
+    /// Warme Fläche auf dem Papier (Lücken, Vorschaubilder).
+    static let surface = dynamic(0xF3ECE2, 0x3A332C)
+    static let line = dynamic(0xE3D8C8, 0x4A423A)
+    /// Übernahme (1): oberer Bon-Teil bis zur Trennlinie getönt nach Stärke. Meiden #FCE8E8 (dunkel #3A1E1E),
+    /// Vorsicht #FFF1D6 (dunkel #3E2F14), kein Treffer Schiefer #E6ECF2 (dunkel #262D35), nie Grün.
+    static let tintAvoid = dynamic(0xFCE8E8, 0x3A1E1E)
+    static let tintCaution = dynamic(0xFFF1D6, 0x3E2F14)
+    static let tintClear = dynamic(0xE6ECF2, 0x262D35)
+    /// Verbesserung 7: dunkel eine 0,5-pt-Haarlinie #FFFFFF1A um den Bon, hell keine.
+    static let hairline = UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(white: 1, alpha: 0.1) : UIColor(white: 1, alpha: 0) }
     /// Lauf 7 (D45): Innenschatten oben im Beleg statt des schwarzen Druckschlitzes. Hell 12 % Schwarz, dunkel 55 %,
     /// damit er auch auf dem dunklen Papier (#1C1F24) sichtbar bleibt.
     static let slotShade = UIColor { $0.userInterfaceStyle == .dark
@@ -85,6 +99,21 @@ enum Palette {
     static let surface = Color(uiColor: PaletteValues.surface)
     static let line = Color(uiColor: PaletteValues.line)
     static let slotShade = Color(uiColor: PaletteValues.slotShade)
+    /// Lauf 9 (Küchenbeleg): Leinen-Grund, Tönungen des oberen Bon-Teils, Stempel, Haarlinie.
+    static let linen = Color(uiColor: PaletteValues.linen)
+    static let tintAvoid = Color(uiColor: PaletteValues.tintAvoid)
+    static let tintCaution = Color(uiColor: PaletteValues.tintCaution)
+    static let tintClear = Color(uiColor: PaletteValues.tintClear)
+    static let stamp = Color(uiColor: PaletteValues.promise)
+    static let hairline = Color(uiColor: PaletteValues.hairline)
+}
+
+/// Lauf 9 (Küchenbeleg): Leinen-Grund für alle app-eigenen Seiten. Der Kern kennt nur Grau, Weiß oder Verlauf
+/// (`Theme.Backdrop`), darum bleiben Kern-Seiten (Fragebogen, Bezahlseite, Profil-Teil des Kerns) kühlgrau.
+extension View {
+    func linenBackground() -> some View {
+        background(Palette.linen.ignoresSafeArea())
+    }
 }
 
 /// Schrift des Belegs (Punkt 2): SF Mono nur für Kopf, Abgleich und Fuß (12 pt), alles andere SF Pro.
@@ -92,10 +121,16 @@ enum ReceiptFont {
     static let monoSize: CGFloat = 12
     /// Ergebnis-Wörter rechts in den Abgleich-Zeilen (Punkt 3): mindestens 13 pt halbfett.
     static let resultSize: CGFloat = 13
-    /// Urteil (Punkt 1): 40 pt heavy, wächst mit der Schriftgröße wie .largeTitle.
-    static let verdictSize: CGFloat = 40
-    /// Zeichen vor dem Urteil (Punkt 1): 28 pt.
-    static let verdictSymbolSize: CGFloat = 28
+    /// Urteil: Lauf 9 (Küchenbeleg) 36 pt heavy (vorher 40), wächst mit der Schriftgröße wie .largeTitle.
+    static let verdictSize: CGFloat = 36
+    /// Zeichen vor dem Urteil: Stopp-Achteck rund 38 pt breit (Schrift 32 pt).
+    static let verdictSymbolSize: CGFloat = 32
+    /// Lauf 9 (Verbesserung 1): Laufweite der Mono-Kopfzeilen +0,5.
+    static let monoTracking: CGFloat = 0.5
+    /// Lauf 9 (Übernahme 2): „4 Treffer“ 15 pt halbfett über den Chips.
+    static let summarySize: CGFloat = 15
+    /// Lauf 9 (Verbesserung 5): „Gesucht: …“ 13 pt in Mono-Farbe.
+    static let searchedSize: CGFloat = 13
     /// Lauf 7 (D44): Begründung unter einer Abgleich-Zeile und Legende in SF Pro 14 pt (vorher SF Mono 12 pt grau,
     /// rund 3,3:1). Monoschrift nur noch für Kopf und Leitlinien („Kiwi ······ enthalten“).
     static let detailSize: CGFloat = 14
@@ -209,62 +244,109 @@ struct VerdictStyle {
     }
 }
 
-/// Kopf des Ergebnisses (Lauf 5, Wahl Punkt 1): das Urteil zuerst, 40 pt heavy in Tinte, davor das Zeichen in der
-/// Farbe des Urteils (Rot nur bei Treffer). "Kein Treffer" in Blaugrau, ohne Zeichen, nie Grün. Die Treffer selbst
-/// stehen einmal markiert im Text und einmal als Abgleich-Zeile; eine Zusammenfassung darunter gibt es nur, wenn
-/// keine Zutatenliste gezeigt wird (Gericht, Speisekarte).
+/// Stärke eines Urteils (Lauf 9, Küchenbeleg): bestimmt Tönung des oberen Bon-Teils und Farbe des Urteils.
+/// Farbe nur nach Stärke: Rot = meiden, Bernstein = Vorsicht, Schiefer = kein Treffer (nie Grün), sonst neutral.
+enum VerdictTone: Equatable {
+    case avoid, caution, clear, neutral
+
+    static func of(_ verdict: Verdict) -> VerdictTone {
+        switch verdict.level {
+        case .contains: return .avoid
+        case .traces: return verdict.tracesMatter ? .avoid : .caution
+        case .unclear:
+            if verdict.hits.isEmpty { return verdict.profileEmpty ? .neutral : .caution }
+            return verdict.tracesMatter ? .avoid : .caution
+        case .nothingFound: return .clear
+        }
+    }
+
+    /// Übernahme (1): Fläche des oberen Bon-Teils bis zur Trennlinie.
+    var tint: Color {
+        switch self {
+        case .avoid: return Palette.tintAvoid
+        case .caution: return Palette.tintCaution
+        case .clear: return Palette.tintClear
+        case .neutral: return Palette.paper
+        }
+    }
+
+    /// Schrift des Urteils: Rot bei meiden, Bernstein bei Vorsicht, Tinte bei „Kein Treffer“ (Entwurf D: Kein Treffer
+    /// in Text-Farbe, beruhigt nicht über Farbe) und neutral.
+    var headline: Color {
+        switch self {
+        case .avoid: return Palette.hitLine
+        case .caution: return Palette.amberInk
+        case .clear, .neutral: return Palette.ink
+        }
+    }
+
+    /// Zeichen vor dem Urteil.
+    var symbolColor: Color {
+        switch self {
+        case .avoid: return Palette.hitLine
+        case .caution: return Palette.amberInk
+        case .clear, .neutral: return Palette.secondaryInk
+        }
+    }
+}
+
+/// Kopf des Ergebnisses (Lauf 9, Küchenbeleg): Stopp-Achteck + Urteil 36 pt heavy in der Farbe der Stärke.
+/// „Kein Treffer“: kleine Zeile „Durchatmen.“ in Schiefer, Urteil in Tinte, rechts der Stempel ohne Haken.
 struct VerdictHeader: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var verdictSize: CGFloat = ReceiptFont.verdictSize
     @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = ReceiptFont.verdictSymbolSize
     let verdict: Verdict
     let personName: String?
-    let productName: String
-    let brand: String
-    /// Zusammenfassung unter dem Urteil zeigen (nur ohne markierte Zutatenliste).
-    var showsSummary = true
+    /// Prüfzeit für den Stempel.
+    var date = Date()
 
     var body: some View {
-        let style = VerdictStyle(verdict, theme: theme)
-        let summary = VerdictStyle.summary(verdict)
-        VStack(alignment: .leading, spacing: 8) {
-            if !productName.isEmpty {
-                Text([brand, productName].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(theme.font(.subheadline, weight: .medium))
-                    .foregroundStyle(Palette.secondaryInk)
-                    .lineLimit(2)
-            }
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                if let symbol = VerdictHeader.symbol(for: verdict) {
-                    Image(systemName: symbol)
-                        .font(.system(size: symbolSize, weight: .bold))
-                        .foregroundStyle(style.color)
-                        .accessibilityHidden(true)
+        let tone = VerdictTone.of(verdict)
+        HStack(alignment: .center, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                if verdict.level == .nothingFound {
+                    Text(T("verdict.none.breathe"))
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .foregroundStyle(Palette.blueGrey)
                 }
-                Text(VerdictStyle.headline(verdict, personName: personName, theme: theme))
-                    .font(.system(size: verdictSize, weight: .heavy))
-                    .kerning(-0.8)
-                    .foregroundStyle(VerdictHeader.headlineColor(for: verdict))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+                HStack(alignment: .center, spacing: 12) {
+                    if let symbol = VerdictHeader.symbol(for: verdict) {
+                        Image(systemName: symbol)
+                            .font(.system(size: symbolSize, weight: .bold))
+                            .foregroundStyle(tone.symbolColor)
+                            .accessibilityHidden(true)
+                    }
+                    Text(VerdictHeader.title(verdict, personName: personName, theme: theme))
+                        .font(.system(size: verdictSize, weight: .heavy))
+                        .kerning(-1)
+                        .foregroundStyle(tone.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                }
             }
-            if showsSummary {
-                Text(summary.isEmpty ? VerdictStyle.subtitle(verdict, personName: personName, theme: theme) : summary)
-                    .font(theme.font(.body, weight: summary.isEmpty ? .regular : .semibold))
-                    .foregroundStyle(summary.isEmpty ? Palette.secondaryInk : Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if verdict.level == .nothingFound && !dynamicTypeSize.isAccessibilitySize {
+                NoHitStamp(personName: personName, date: date)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
-    /// Schrift des Urteils: Tinte, "Kein Treffer" Blaugrau (Punkt 1). Farbe trägt das Zeichen davor.
-    static func headlineColor(for verdict: Verdict) -> Color {
-        verdict.level == .nothingFound ? Palette.blueGrey : Palette.ink
+    /// Lauf 9: „Kein Treffer für Mia“ / „Kein Treffer für dich“ (kurz, damit es neben dem Stempel in zwei Zeilen
+    /// passt); alle anderen Urteile wie bisher („Nicht für dich“).
+    static func title(_ verdict: Verdict, personName: String?, theme: Theme) -> String {
+        if verdict.level == .nothingFound { return T("verdict.none.short.for", personName ?? T("person.you")) }
+        return VerdictStyle.headline(verdict, personName: personName, theme: theme)
     }
 
-    /// Zeichen vor dem Urteil; "Kein Treffer" ohne Zeichen (neutral, kein Häkchen).
+    /// Schrift des Urteils nach Stärke (Lauf 9): meiden Rot, Vorsicht Bernstein, „Kein Treffer“ Tinte, nie Grün.
+    static func headlineColor(for verdict: Verdict) -> Color {
+        VerdictTone.of(verdict).headline
+    }
+
+    /// Zeichen vor dem Urteil; "Kein Treffer" ohne Zeichen (neutral, kein Häkchen, dafür der Stempel).
     static func symbol(for verdict: Verdict) -> String? {
         switch verdict.level {
         case .nothingFound: return nil
@@ -272,6 +354,185 @@ struct VerdictHeader: View {
         case .traces: return verdict.tracesMatter ? "xmark.octagon.fill" : "exclamationmark.triangle.fill"
         case .unclear: return "questionmark.diamond.fill"
         }
+    }
+}
+
+/// Gezeichnete Gesichter (Vektor-PDF aus `face_art.py`): die eigene Person und jede weitere Person, je drei Stimmungen.
+enum FaceArt {
+    enum Mood: String { case ok, sorry, happy }
+
+    /// Bildname, z. B. "face_ich_sorry". Die eigene Person bekommt „ich“, jede weitere Person „mia“.
+    static func name(isMe: Bool, mood: Mood) -> String {
+        "face_" + (isMe ? "ich" : "mia") + "_" + mood.rawValue
+    }
+
+    static let names: [String] = [Mood.ok, .sorry, .happy].flatMap { mood -> [String] in
+        [name(isMe: true, mood: mood), name(isMe: false, mood: mood)]
+    }
+}
+
+/// Rundes Gesicht einer Person.
+struct FaceView: View {
+    let isMe: Bool
+    var mood: FaceArt.Mood = .ok
+    var size: CGFloat = 28
+
+    var body: some View {
+        Image(FaceArt.name(isMe: isMe, mood: mood))
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .clipShape(Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+/// Stempel der Erleichterung bei „Kein Treffer“ (Verbesserung 4): Schiefer, 85 %, 88 pt, −8° gedreht, Ring mit Text
+/// auf der Kreisbahn (Buchstaben einzeln gedreht) und froher Figur. Bewusst ohne Haken: kein Prüfsiegel.
+struct NoHitStamp: View {
+    let personName: String?
+    let date: Date
+
+    static let size: CGFloat = 88
+    static let rotation: Double = -8
+    static let opacity: Double = 0.85
+    static let color: Color = Palette.stamp
+    /// Woraus der Stempel besteht (getestet: kein Haken, kein Siegel-Symbol).
+    static let parts: [String] = ["ring", "text", "face"]
+
+    /// Text auf der Kreisbahn: "FÜR MIA GELESEN · 27.12. ·".
+    static func ringText(personName: String?, date: Date) -> String {
+        let who = personName.map { T("stamp.for", $0) } ?? T("stamp.me")
+        let day = date.formatted(.dateTime.day(.twoDigits).month(.twoDigits))
+        return (who + " · " + day + " · ").uppercased()
+    }
+
+    var body: some View {
+        let size = NoHitStamp.size
+        let characters = Array(NoHitStamp.ringText(personName: personName, date: date))
+        let step = 360.0 / Double(max(characters.count, 1))
+        ZStack {
+            Circle().strokeBorder(NoHitStamp.color, lineWidth: 2.5)
+            Circle().stroke(NoHitStamp.color, lineWidth: 1.5)
+                .frame(width: size * 0.56, height: size * 0.56)
+            FaceView(isMe: personName == nil, mood: .happy, size: size * 0.5)
+            ForEach(Array(characters.enumerated()), id: \.offset) { index, character in
+                Text(String(character))
+                    .font(.system(size: 8.5, weight: .bold, design: .monospaced))
+                    .foregroundStyle(NoHitStamp.color)
+                    .offset(y: -size * 0.385)
+                    .rotationEffect(.degrees(Double(index) * step))
+            }
+        }
+        .frame(width: size, height: size)
+        .rotationEffect(.degrees(NoHitStamp.rotation))
+        .opacity(NoHitStamp.opacity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(personName.map { T("stamp.for", $0) } ?? T("stamp.me"))
+    }
+}
+
+/// Treffer-Chip unter dem Urteil (Verbesserung 3). Enthalten: Fläche #F7CFCF, 2-pt-Unterkante Rot, fett, Achteck.
+/// Spur/möglich: ohne Fläche, 1,5 pt gestrichelter Rand (4/3) in der Farbe der Stärke. „Enthalten“ ist so immer
+/// lauter als „Spur“.
+struct HitChip: View {
+    @ScaledMetric(relativeTo: .subheadline) private var textSize: CGFloat = 14
+    let hit: Hit
+    let tracesMatter: Bool
+
+    static let height: CGFloat = 32
+    static let corner: CGFloat = 9
+    static let underline: CGFloat = 2
+    static let dashWidth: CGFloat = 1.5
+    static let dash: [CGFloat] = [4, 3]
+    static let symbolSize: CGFloat = 12
+
+    /// Aussehen je Befund (getestet).
+    struct Style: Equatable {
+        let fill: Color
+        let line: Color
+        let text: Color
+        let dashed: Bool
+        let weight: Font.Weight
+        let symbol: String?
+    }
+
+    static func style(_ status: FindingStatus, tracesMatter: Bool) -> Style {
+        let tone = status.tone(tracesMatter: tracesMatter)
+        if status == .contains {
+            return Style(fill: Palette.hitFill, line: Palette.hitLine, text: Palette.redInk, dashed: false,
+                         weight: .bold, symbol: "xmark.octagon.fill")
+        }
+        return Style(fill: Color.clear, line: tone.underline ?? Palette.traceLine, text: tone.ink, dashed: true,
+                     weight: .semibold, symbol: nil)
+    }
+
+    var body: some View {
+        let style = HitChip.style(hit.status, tracesMatter: tracesMatter)
+        let shape = RoundedRectangle(cornerRadius: HitChip.corner, style: .continuous)
+        HStack(spacing: 5) {
+            if let symbol = style.symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: HitChip.symbolSize, weight: .bold))
+                    .foregroundStyle(style.line)
+                    .accessibilityHidden(true)
+            }
+            Text(hit.title).font(.system(size: textSize, weight: style.weight))
+            Text(CheckReport.statusWord(hit.status, tracesMatter: tracesMatter)).font(.system(size: textSize))
+        }
+        .foregroundStyle(style.text)
+        .lineLimit(1)
+        .padding(.horizontal, 10)
+        .frame(minHeight: HitChip.height)
+        .background(shape.fill(style.fill))
+        .overlay(alignment: .bottom) {
+            if !style.dashed {
+                Rectangle().fill(style.line).frame(height: HitChip.underline)
+            }
+        }
+        .clipShape(shape)
+        .overlay {
+            if style.dashed {
+                shape.strokeBorder(style.line, style: StrokeStyle(lineWidth: HitChip.dashWidth, dash: HitChip.dash))
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Treffer-Zusammenfassung direkt unter dem Urteil (Übernahme 2): „4 Treffer“ 15 pt halbfett, rechts
+/// „8 Zutaten gelesen“, darunter die Chips. Ohne Scrollen sichtbar (Mangel F2).
+struct HitSummary: View {
+    @ScaledMetric(relativeTo: .subheadline) private var size: CGFloat = ReceiptFont.summarySize
+    let verdict: Verdict
+    /// Rechts oben, z. B. „8 Zutaten gelesen“ (leer = nichts).
+    let readLine: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(HitSummary.countLine(verdict.hits.count))
+                    .font(.system(size: size, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                Spacer(minLength: 8)
+                if !readLine.isEmpty {
+                    Text(readLine)
+                        .font(.system(size: size - 2))
+                        .foregroundStyle(Palette.secondaryInk)
+                        .lineLimit(1)
+                }
+            }
+            FlowLayout(spacing: 6) {
+                ForEach(verdict.hits) { hit in
+                    HitChip(hit: hit, tracesMatter: verdict.tracesMatter)
+                }
+            }
+        }
+    }
+
+    /// „1 Treffer“ / „4 Treffer“.
+    static func countLine(_ count: Int) -> String {
+        count == 1 ? T("bon.hits.one") : T("bon.hits.many", count)
     }
 }
 
@@ -322,10 +583,11 @@ enum MarkTone: Equatable {
         }
     }
     /// Schriftstärke: fett bei Rot, halbfett bei Spur und "möglich" (leiser als "enthält").
+    /// Lauf 9 (Küchenbeleg): nur „enthält“ fett; jede Spur halbfett, auch die rote bei schwerer Allergie.
     var weight: Font.Weight {
         switch self {
-        case .red, .redDashed: return .bold
-        case .yellow, .paleYellow: return .semibold
+        case .red: return .bold
+        case .redDashed, .yellow, .paleYellow: return .semibold
         }
     }
     /// Strichmuster des Unterstrichs: `nil` = durchgezogen (steht drin); gestrichelt 4/3 bei Spur und "möglich".
@@ -388,9 +650,10 @@ struct MarkFill: View {
 
     /// D12: Ecke 3 pt.
     static let cornerRadius: CGFloat = 3
-    /// Punkt 3: Unterstrich 2 pt, durchgezogen und gestrichelt gleich stark (vorher 1,25-pt-Innenlinie im Balken).
-    static let underlineWidth: CGFloat = 2
-    static let dashLineWidth: CGFloat = 2
+    /// Lauf 9 (Verbesserung 3): enthalten 2,5 pt durchgezogen, Spur nur 1,5 pt gestrichelt – „enthalten“ deutlich
+    /// stärker als „Spur“ (vorher beide 2 pt).
+    static let underlineWidth: CGFloat = 2.5
+    static let dashLineWidth: CGFloat = 1.5
     static let dashPattern: [CGFloat] = MarkTone.dashPattern
     static let dotPattern: [CGFloat] = MarkTone.dotPattern
 
@@ -436,43 +699,67 @@ struct DottedRule: View {
     }
 }
 
-/// Papier des Belegs (Wahl Punkt 5): gerade Oberkante, unten eine Zackenkante (6 pt Schritt, 4 pt hoch), die mit
-/// dem Inhalt mitwächst. Als Hintergrund oder Maske einsetzen.
+/// Zackenrand des Belegs (Lauf 9, Verbesserung 8): eine Form für alle Bons und die Karte. Zahn 8 pt breit, 5 pt
+/// tief, wahlweise oben und/oder unten; die Zacken wachsen mit der Breite mit. Als Hintergrund oder Maske einsetzen.
 struct ReceiptShape: Shape {
-    static let toothWidth: CGFloat = 6
-    static let toothHeight: CGFloat = 4
+    static let toothWidth: CGFloat = 8
+    static let toothHeight: CGFloat = 5
+    var top = true
+    var bottom = true
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        let bottom = rect.maxY - ReceiptShape.toothHeight
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: bottom))
-        var x = rect.maxX
-        var down = true
-        while x > rect.minX {
-            let next = max(rect.minX, x - ReceiptShape.toothWidth / 2)
-            path.addLine(to: CGPoint(x: next, y: down ? rect.maxY : bottom))
-            down.toggle()
-            x = next
+        let upper = top ? rect.minY + ReceiptShape.toothHeight : rect.minY
+        let lower = bottom ? rect.maxY - ReceiptShape.toothHeight : rect.maxY
+        let count = max(1, Int((rect.width / ReceiptShape.toothWidth).rounded()))
+        let step = rect.width / CGFloat(count)
+        path.move(to: CGPoint(x: rect.minX, y: upper))
+        if top {
+            for index in 0..<count {
+                let x = rect.minX + CGFloat(index) * step
+                path.addLine(to: CGPoint(x: x + step / 2, y: rect.minY))
+                path.addLine(to: CGPoint(x: x + step, y: upper))
+            }
+        } else {
+            path.addLine(to: CGPoint(x: rect.maxX, y: upper))
         }
-        path.addLine(to: CGPoint(x: rect.minX, y: bottom))
+        path.addLine(to: CGPoint(x: rect.maxX, y: lower))
+        if bottom {
+            for index in 0..<count {
+                let x = rect.maxX - CGFloat(index) * step
+                path.addLine(to: CGPoint(x: x - step / 2, y: rect.maxY))
+                path.addLine(to: CGPoint(x: x - step, y: lower))
+            }
+        } else {
+            path.addLine(to: CGPoint(x: rect.minX, y: lower))
+        }
         path.closeSubpath()
         return path
     }
 }
 
-/// Weißes Papier mit feinem Schatten (Punkt 4: 1 pt, Blur 3, 6 %) und Zackenkante unten.
+/// Papier mit Zackenrand oben und unten, Schatten y 1, Radius 2, 6 % (Verbesserung 8), dunkel mit Haarlinie.
 struct ReceiptPaper: ViewModifier {
+    var fill: Color = Palette.paper
+    var top = true
+    var bottom = true
+
     func body(content: Content) -> some View {
         content
-            .padding(.bottom, ReceiptShape.toothHeight)
+            .padding(.top, top ? ReceiptShape.toothHeight : 0)
+            .padding(.bottom, bottom ? ReceiptShape.toothHeight : 0)
             .background(
-                ReceiptShape()
-                    .fill(Palette.paper)
-                    .shadow(color: Color.black.opacity(0.06), radius: 3, x: 0, y: 1)
+                ReceiptShape(top: top, bottom: bottom)
+                    .fill(fill)
+                    .shadow(color: Color.black.opacity(ReceiptPaper.shadowOpacity), radius: ReceiptPaper.shadowRadius,
+                            x: 0, y: ReceiptPaper.shadowY)
             )
+            .overlay(ReceiptShape(top: top, bottom: bottom).stroke(Palette.hairline, lineWidth: 0.5))
     }
+
+    static let shadowOpacity: Double = 0.06
+    static let shadowRadius: CGFloat = 2
+    static let shadowY: CGFloat = 1
 }
 
 /// Lauf 7 (D45): statt des schwarzen Druckschlitzes, der links und rechts über den Beleg hinausstand und dunkel
@@ -494,6 +781,10 @@ struct PrintSlotShade: View {
 extension View {
     /// Inhalt als Beleg auf weißem Papier mit Zackenkante unten.
     func receiptPaper() -> some View { modifier(ReceiptPaper()) }
+    /// Lauf 9: Teilstück eines Belegs (z. B. der getönte obere Teil nur mit Zacken oben).
+    func receiptPaper(fill: Color, top: Bool, bottom: Bool) -> some View {
+        modifier(ReceiptPaper(fill: fill, top: top, bottom: bottom))
+    }
 }
 
 /// Abgleich-Zeile des Belegs: links was (SF Mono 12), Punktlinie, rechts das Ergebnis (≥ 13 pt halbfett, Punkt 3).
@@ -536,48 +827,57 @@ struct ReceiptLine: View {
 /// Lauf 7 (D43): eine Legende für alle Personen, direkt unter der Zutatenliste. Zwei Codes: Fläche = steht drin,
 /// gestrichelt = Spur oder möglich. Die Farbe sagt nur die Stärke der Allergie (Rot = meiden, Gelb = Vorsicht);
 /// darum ist das gestrichelte Muster in der Legende neutral grau gezeichnet.
+/// Lauf 9 (Mangel F1, Entwurf D): eine Zeile – Form neutral (Fläche = steht drin, gestrichelt = Spur), Farbe als
+/// Punkte (Rot = meiden, Bernstein = Vorsicht). Bricht bei großer Schrift um.
 struct ReceiptLegend: View {
-    @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = ReceiptFont.detailSize
+    @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = 12.5
 
-    /// Texte der Legende, für jede Person dieselben (vorher je nach Stärke „gelb = Spur“ oder „gestrichelt = Spur“).
-    static let keys: [String] = ["bon.legend.contains", "bon.legend.trace", "bon.legend.color"]
-    static let sampleWidth: CGFloat = 24
-    static let sampleHeight: CGFloat = 14
+    /// Texte der Legende, für jede Person dieselben.
+    static let keys: [String] = ["bon.legend.filled", "bon.legend.dashed", "bon.legend.avoid", "bon.legend.caution"]
+    static let sampleWidth: CGFloat = 18
+    static let sampleHeight: CGFloat = 10
+    static let dotSize: CGFloat = 9
+    /// Farbpunkte: Rot = meiden, Bernstein = Vorsicht.
+    static let dotColors: [Color] = [Palette.hitLine, Palette.traceLine]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            FlowLayout(spacing: 14) {
-                item(filled: true, text: T("bon.legend.contains"))
-                item(filled: false, text: T("bon.legend.trace"))
-            }
-            Text(T("bon.legend.color"))
-                .fixedSize(horizontal: false, vertical: true)
+        FlowLayout(spacing: 12) {
+            item(sample(filled: true), text: T("bon.legend.filled"))
+            item(sample(filled: false), text: T("bon.legend.dashed"))
+            item(dot(Palette.hitLine), text: T("bon.legend.avoid"))
+            item(dot(Palette.traceLine), text: T("bon.legend.caution"))
         }
-        .font(.system(size: size))
+        .font(.system(size: size, weight: .medium))
         .foregroundStyle(ReceiptFont.detailColor)
         .accessibilityElement(children: .combine)
     }
 
-    private func item(filled: Bool, text: String) -> some View {
-        HStack(spacing: 6) {
-            sample(filled: filled)
-            Text(text)
+    private func item<Sample: View>(_ sample: Sample, text: String) -> some View {
+        HStack(spacing: 5) {
+            sample
+            Text(text).lineLimit(1)
         }
+    }
+
+    private func dot(_ color: Color) -> some View {
+        Circle().fill(color)
+            .frame(width: ReceiptLegend.dotSize, height: ReceiptLegend.dotSize)
+            .accessibilityHidden(true)
     }
 
     private func sample(filled: Bool) -> some View {
         ZStack(alignment: .bottom) {
-            RoundedRectangle(cornerRadius: MarkFill.cornerRadius, style: .continuous)
-                .fill(filled ? Palette.hitFill : Color.clear)
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                .fill(filled ? Palette.tintClear : Color.clear)
             if filled {
                 Rectangle()
-                    .fill(Palette.hitLine)
-                    .frame(height: MarkFill.underlineWidth)
+                    .fill(ReceiptFont.detailColor)
+                    .frame(height: 3)
             } else {
                 UnderlineShape()
                     .stroke(ReceiptFont.detailColor,
-                            style: StrokeStyle(lineWidth: MarkFill.dashLineWidth, dash: MarkTone.dashPattern))
-                    .frame(height: MarkFill.dashLineWidth)
+                            style: StrokeStyle(lineWidth: 2, dash: MarkTone.dashPattern))
+                    .frame(height: 2)
             }
         }
         .frame(width: ReceiptLegend.sampleWidth, height: ReceiptLegend.sampleHeight)
@@ -593,28 +893,40 @@ struct PersonPicker: View {
     let people: [Person]
     @Binding var activeID: String
 
+    /// Lauf 9 (Küchenbeleg): Umschalter als Kapsel auf Papier, je Person Gesicht 28 pt + Name; gewählt = Tinte gefüllt.
+    static let faceSize: CGFloat = 28
+
     var body: some View {
         if people.count > 1 {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: 4) {
                     ForEach(people) { person in
                         let selected = person.id == Household.active(people, id: activeID).id
                         Button {
                             Haptics.tick()
                             activeID = person.id
                         } label: {
-                            Text(person.name)
-                                .font(theme.font(.subheadline, weight: .semibold))
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 8)
-                                .foregroundStyle(selected ? theme.onAccent : Palette.ink)
-                                .background(Capsule().fill(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Palette.paper)))
+                            HStack(spacing: 6) {
+                                FaceView(isMe: person.isMe, size: PersonPicker.faceSize)
+                                Text(person.name)
+                                    .font(theme.font(.subheadline, weight: .semibold))
+                                    .lineLimit(1)
+                            }
+                            .padding(.leading, 4)
+                            .padding(.trailing, 12)
+                            .frame(minHeight: 34)
+                            .foregroundStyle(selected ? Palette.paper : Palette.secondaryInk)
+                            .background(Capsule().fill(selected ? Palette.ink : Color.clear))
+                            .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("person.for", person.name))
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
+                .padding(3)
+                .background(Capsule().fill(Palette.paper))
+                .overlay(Capsule().strokeBorder(Palette.dots, lineWidth: 1))
             }
         }
     }

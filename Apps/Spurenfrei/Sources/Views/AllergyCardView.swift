@@ -45,6 +45,19 @@ struct AllergyCardScreen: View {
                         preview
                         Button(action: show) { Label(T("card.show"), systemImage: "arrow.up.left.and.arrow.down.right") }
                             .buttonStyle(.primary)
+                        // Übernahme (3): „Teilen“ unter der Karte, 52 pt hoch, Kapsel, so breit wie „Vorzeigen“.
+                        // Geteilt wird der Kartentext in der gewählten Sprache (nur auf Wunsch, nichts automatisch).
+                        ShareLink(item: AllergyCardScreen.shareText(profile: profile, language: language,
+                                                                     name: person.isMe ? nil : person.name)) {
+                            Label(T("card.share"), systemImage: "square.and.arrow.up")
+                                .font(theme.font(.body, weight: .semibold))
+                                .foregroundStyle(Palette.ink)
+                                .frame(maxWidth: .infinity, minHeight: AllergyCardScreen.shareHeight)
+                                .background(Capsule().fill(Palette.paper))
+                                .overlay(Capsule().strokeBorder(Palette.dots, lineWidth: 1))
+                                .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
                         // Lauf 6 (D34): nur bei eigenen Einträgen, die auf der Karte unübersetzt bleiben, eine Zeile.
                         // Der Hinweis zur Haftung steht jetzt auf der Vollbild-Karte.
                         if AllergyCardScreen.showsCustomHint(profile: profile, languageCode: language.code,
@@ -61,7 +74,7 @@ struct AllergyCardScreen: View {
                 // D28 (Lauf 4): Luft über der Menüleiste (vorher 24).
                 .padding(.bottom, AllergyCardScreen.bottomPadding)
             }
-            .screenBackground()
+            .linenBackground()
             .navigationTitle(T("tab.card"))
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -79,19 +92,21 @@ struct AllergyCardScreen: View {
     /// D20 (Lauf 4): Die Vorschau ist ein echtes Kärtchen, immer weiß (auch dunkel), leicht schräg mit Schatten.
     /// Inhalt in der Sprache der App (damit man weiß, was man zeigt), oben "Allergie-Karte · Deutsch".
     enum PreviewStyle {
-        static let background = Color(hex: 0xFFFFFF)
-        /// Lauf 7 (D50): Im dunklen Modus blendet Reinweiß; die Karte bleibt hell, aber #EDEDED.
-        static let backgroundDark = Color(hex: 0xEDEDED)
-        static let border = Color(hex: 0xECEDF0)
-        static let label = Color(hex: 0x5E6370)
-        /// Lauf 5 (Beleg): Tinte #111418 und Treffer-Rot #C4161C wie im Prüfbericht.
-        static let ink = Color(hex: 0x111418)
-        static let red = Color(hex: 0xC4161C)
-        /// Lauf 7 (D50): Nummern 01–04 lesbar: 13 pt, #5E6370 (6,0:1 auf Weiß; vorher 10–12 pt #8E97A2, 2,9:1).
-        static let number = Color(hex: 0x5E6370)
+        /// Lauf 9 (Küchenbeleg): Papier #FFFCF6 mit Zackenrand oben und unten wie der Prüfbericht.
+        static let background = Color(hex: 0xFFFCF6)
+        /// Lauf 9 (Mangel F6): auch dunkel helles Papier mit 1-pt-Rand, ohne Leuchtschatten (vorher #EDEDED).
+        static let backgroundDark = Color(hex: 0xFFFCF6)
+        static let border = Color(hex: 0xE3D8C8)
+        static let label = Color(hex: 0x5E584F)
+        /// Lauf 9: Tinte #2B2420 und Treffer-Rot #B3141F (Schrift #8E1823) wie im Prüfbericht.
+        static let ink = Color(hex: 0x2B2420)
+        static let red = Color(hex: 0x8E1823)
+        static let dot = Color(hex: 0xB3141F)
+        /// Lauf 7 (D50): Nummern 01–04 lesbar: 13 pt (Lauf 9: #5E584F, 6,9:1 auf dem Papier).
+        static let number = Color(hex: 0x5E584F)
         static let numberSize: CGFloat = 13
-        /// Lauf 7 (D50): Warnfeld zu Spuren mit Symbol, zartrosa Fläche, Schrift Rot.
-        static let warningFill = Color(hex: 0xFDECEC)
+        /// Lauf 7 (D50): Warnfeld zu Spuren mit Symbol, zartrosa Fläche, Schrift Rot; Lauf 9 (F6): flach, ohne Schatten.
+        static let warningFill = Color(hex: 0xFCE8E8)
         static let warningSymbol = "exclamationmark.triangle.fill"
         static let cornerRadius: CGFloat = 20
         static let padding: CGFloat = 20
@@ -109,6 +124,25 @@ struct AllergyCardScreen: View {
     static func previewTerm(_ allergen: Allergen, appLanguage: String) -> String {
         guard let language = CardLanguage.find(appLanguage) else { return allergen.shortTitle }
         return CardLanguage.split(language.label(for: allergen)).head
+    }
+
+    /// Übernahme (3): Höhe des Teilen-Knopfs.
+    static let shareHeight: CGFloat = 52
+
+    /// Text der Karte zum Teilen, nur in der Kartensprache (wie das Vollbild).
+    static func shareText(profile: AllergyProfile, language: CardLanguage, name: String?) -> String {
+        let content = CardContent(profile: profile, language: language)
+        var lines: [String] = [content.title]
+        if let name { lines.append(name) }
+        lines.append(content.intro)
+        lines += content.allergens.map { "• " + $0 }
+        if let customTitle = content.customTitle {
+            lines.append(customTitle)
+            lines += content.custom.map { "• " + $0 }
+        }
+        if let severe = content.severe { lines.append(severe) }
+        lines.append(content.ask)
+        return lines.joined(separator: "\n")
     }
 
     /// Untertitel unter "Karte": "Zum Vorzeigen · 12 Sprachen".
@@ -136,14 +170,25 @@ struct AllergyCardScreen: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private var preview: some View {
-        let shape = RoundedRectangle(cornerRadius: PreviewStyle.cornerRadius, style: .continuous)
+        let shape = ReceiptShape()
         let appLanguage = AllergenAnalysis.appLanguage
         let terms: [String] = profile.allergens.map { AllergyCardScreen.previewTerm($0, appLanguage: appLanguage) }
         let lines: [String] = terms + profile.customTitles
         return VStack(alignment: .leading, spacing: 8) {
-            Text(T("card.preview", language.name))
-                .font(.system(size: previewLabelSize, weight: .semibold, design: .monospaced))
-                .foregroundStyle(PreviewStyle.label)
+            // Lauf 9 (Entwurf D, Bild 4): Gesicht und Name über der Karte.
+            HStack(spacing: 12) {
+                FaceView(isMe: person.isMe, size: 44)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("card.preview", language.name).uppercased())
+                        .font(.system(size: previewLabelSize, weight: .semibold, design: .monospaced))
+                        .tracking(ReceiptFont.monoTracking)
+                        .foregroundStyle(PreviewStyle.label)
+                    Text(person.isMe ? T("person.me") : person.name)
+                        .font(.system(.headline, weight: .bold))
+                        .foregroundStyle(PreviewStyle.ink)
+                }
+            }
+            .padding(.bottom, 4)
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(verbatim: AllergyCardScreen.number(index))
@@ -173,12 +218,14 @@ struct AllergyCardScreen: View {
             }
         }
         .padding(PreviewStyle.padding)
+        .padding(.vertical, ReceiptShape.toothHeight)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Farbe vor `.environment(\.colorScheme, .light)` gewählt: Die Karte bleibt hell, dunkel aber #EDEDED.
-        .background(PreviewStyle.paper(dark: colorScheme == .dark), in: shape)
-        .overlay(shape.strokeBorder(PreviewStyle.border, lineWidth: 1))
-        .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.4 : 0.10), radius: PreviewStyle.shadowRadius,
-                x: 0, y: PreviewStyle.shadowY)
+        // Lauf 9: Beleg mit Zackenrand oben und unten (eine Form für alle Bons), flacher Schatten wie der Prüfbericht,
+        // dunkel mit 1-pt-Rand statt Leuchtschatten (F6).
+        .background(shape.fill(PreviewStyle.paper(dark: colorScheme == .dark)))
+        .overlay(shape.stroke(PreviewStyle.border, lineWidth: colorScheme == .dark ? 1 : 0.5))
+        .shadow(color: Color.black.opacity(ReceiptPaper.shadowOpacity), radius: ReceiptPaper.shadowRadius,
+                x: 0, y: ReceiptPaper.shadowY)
         .rotationEffect(.degrees(PreviewStyle.rotation))
         .padding(.vertical, 6)
         .environment(\.colorScheme, .light)
@@ -211,17 +258,34 @@ struct CardLanguagePicker: View {
                             .font(theme.font(.subheadline, weight: .semibold))
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
-                            // Lauf 5 (Beleg): Kapseln wie im Entwurf, gewählt in der Aktionsfarbe, sonst Papier auf Grau.
-                            .foregroundStyle(selected ? theme.onAccent : (dark ? Color.black : Palette.ink))
-                            .background(Capsule().fill(selected ? AnyShapeStyle(theme.accent)
-                                                                 : AnyShapeStyle(dark ? Color.black.opacity(0.06) : Palette.paper)))
+                            // Lauf 9 (Küchenbeleg, Bild D-4): gewählt dunkel gefüllt (Tinte), sonst Papier mit Linie.
+                            .foregroundStyle(selected ? CardLanguagePicker.selectedText(dark: dark)
+                                                      : (dark ? Color.black : Palette.ink))
+                            .background(Capsule().fill(selected ? CardLanguagePicker.selectedFill(dark: dark)
+                                                                : (dark ? Color.black.opacity(0.06) : Palette.paper)))
+                            .overlay(Capsule().strokeBorder(selected || dark ? Color.clear : Palette.dots, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
+            .padding(.trailing, CardLanguagePicker.fadeWidth)
         }
+        // Lauf 9 (Mangel F7): rechts eine Ausblendkante, damit sichtbar ist, dass weitere Sprachen folgen.
+        .mask(
+            HStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [Color.black, Color.black.opacity(0)], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: CardLanguagePicker.fadeWidth)
+            }
+        )
     }
+
+    static let fadeWidth: CGFloat = 24
+
+    /// Gewählte Sprache: auf der Seite Tinte mit Papier-Schrift, auf dem (immer hellen) Vollbild Schwarz mit Weiß.
+    static func selectedFill(dark: Bool) -> Color { dark ? Color.black : Palette.ink }
+    static func selectedText(dark: Bool) -> Color { dark ? Color.white : Palette.paper }
 }
 
 /// Zeilen der Karte in einer Sprache (getestet): nur die Zielsprache, kein Mischtext.

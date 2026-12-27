@@ -31,17 +31,33 @@ struct ShieldView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    sentence
-                    scanCard
+                // Lauf 9 (Küchenbeleg, Bild D-1; Mangel F4): Personen als Kapseln mit Gesicht, ein Beleg mit dem
+                // einzigen Hauptknopf, darunter höchstens zwei Nebenaktionen (bei schwerer Allergie dazu die
+                // Notfall-Karte) und „Zuletzt“ als eine Zeile.
+                VStack(alignment: .leading, spacing: 16) {
+                    if people.count > 1 {
+                        personHeader
+                    } else {
+                        sentence.padding(.horizontal, AppLayout.edge - ShieldView.paperEdge)
+                    }
+                    VStack(spacing: 12) {
+                        scanCard
+                        if !core.purchases.hasAccess {
+                            Text(T("home.free", core.gate.freeScansLeft).uppercased())
+                                .font(.system(size: monoSize, weight: .medium, design: .monospaced))
+                                .tracking(ReceiptFont.monoTracking)
+                                .foregroundStyle(Palette.mono)
+                                .multilineTextAlignment(.center)
+                        }
+                    }
                     rows
-                    if let last = checks.first { lastReceipt(last) }
+                    if let last = checks.first { lastTile(last) }
                 }
-                .padding(.horizontal, AppLayout.edge)
-                .padding(.top, 16)
+                .padding(.horizontal, ShieldView.paperEdge)
+                .padding(.top, 12)
                 .padding(.bottom, 24)
             }
-            .screenBackground()
+            .linenBackground()
             // Kein Leistentitel "Prüfen" (D15): der Satz ist die Überschrift. Der Titel bleibt für den Zurück-Knopf.
             .navigationTitle(T("home.title"))
             .toolbar(.hidden, for: .navigationBar)
@@ -148,6 +164,87 @@ struct ShieldView: View {
         }
     }
 
+    /// Lauf 9: Papier 16 pt vom Rand (Entwurf D), Text im Papier 20 pt.
+    static let paperEdge: CGFloat = 16
+    /// Lauf 9: Kapsel je Person 60 pt hoch, Gesicht 44 pt; gewählt = 2-pt-Rand in Tinte.
+    static let personHeight: CGFloat = 60
+    static let personFace: CGFloat = 44
+
+    /// Verbesserung 6: Unterzeile der Person mit Stärke, z. B. "Erdnüsse (schwer) +3" oder "Milch".
+    static func personLine(_ person: Person) -> String {
+        let names = chips(for: person)
+        guard let first = names.first else { return T("home.sentence.choose") }
+        let head = person.profile.severity.tracesMatter ? T("home.person.severe", first) : first
+        return names.count > 1 ? head + " +\(names.count - 1)" : head
+    }
+
+    /// Lauf 9 (Entwurf D, Bild 1): "Für wen prüfen wir?" und je Person eine Kapsel mit Gesicht, Name und Allergenen;
+    /// "+" führt ins Profil (dort werden Personen angelegt).
+    private var personHeader: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(T("home.who"))
+                .font(.system(size: sentenceSize, weight: .bold))
+                .kerning(-0.6)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, AppLayout.edge - ShieldView.paperEdge)
+                .accessibilityAddTraits(.isHeader)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(people) { candidate in personCapsule(candidate) }
+                    Button(action: onShowProfile) {
+                        Image(systemName: "plus")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Palette.secondaryInk)
+                            .frame(width: 48, height: 48)
+                            .overlay(Circle().strokeBorder(Palette.secondaryInk,
+                                                           style: StrokeStyle(lineWidth: 2, dash: [4, 3])))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("home.person.add"))
+                }
+                .padding(2)
+            }
+        }
+    }
+
+    private func personCapsule(_ candidate: Person) -> some View {
+        let selected = candidate.id == person.id
+        return Button {
+            Haptics.tick()
+            activeID = candidate.id
+        } label: {
+            HStack(spacing: 10) {
+                FaceView(isMe: candidate.isMe, size: ShieldView.personFace)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(candidate.name)
+                        .font(theme.font(.body, weight: .bold))
+                        .foregroundStyle(Palette.ink)
+                    HStack(spacing: 4) {
+                        // Verbesserung 6: roter 6-pt-Punkt bei schwerer Allergie (Farbe = Stärke).
+                        if candidate.profile.severity.tracesMatter {
+                            Circle().fill(Palette.hitLine).frame(width: 6, height: 6).accessibilityHidden(true)
+                        }
+                        Text(ShieldView.personLine(candidate))
+                            .font(theme.font(.footnote, weight: .medium))
+                            .foregroundStyle(Palette.secondaryInk)
+                    }
+                }
+                .lineLimit(1)
+            }
+            .padding(.leading, 8)
+            .padding(.trailing, 16)
+            .frame(height: ShieldView.personHeight)
+            .background(Capsule().fill(Palette.paper))
+            .overlay(Capsule().strokeBorder(selected ? Palette.ink : Palette.dots, lineWidth: selected ? 2 : 1))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(ShieldView.sentence(for: candidate))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     /// Chip eines Allergens: Papier mit feinem Rand, Tinte. Bewusst ohne Rot: Farbe heißt in Spurenfrei nur Urteil.
     private func allergenChip(_ name: String) -> some View {
         Text(name)
@@ -168,24 +265,40 @@ struct ShieldView: View {
     /// Ecke der weißen Karte und des Suchers.
     static let cardCorner: CGFloat = 20
 
-    /// D26 aufgegangen: eine gefüllte Fläche in der Aktionsfarbe (der Hauptknopf), kein Untertitel mehr, drei Elemente.
+    /// Lauf 9 (Entwurf D, Bild 1): „Neuer Beleg“ als Bon mit Zackenrand unten. Kopfzeile in Mono, gezeichnete
+    /// Packung mit Sucher-Ecken, zwei Sätze, der einzige Hauptknopf. Das Guthaben steht darunter auf dem Leinen.
     private var scanCard: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 14) {
+            HStack {
+                Text(T("home.new").uppercased())
+                Spacer(minLength: 8)
+                Text(T("home.for", person.isMe ? T("person.me") : person.name).uppercased())
+                    .lineLimit(1)
+            }
+            .font(.system(size: monoSize, weight: .medium, design: .monospaced))
+            .tracking(ReceiptFont.monoTracking)
+            .foregroundStyle(Palette.mono)
             Button(action: scanLabel) { viewfinder }
                 .buttonStyle(.plain)
                 .accessibilityHidden(true)
+            VStack(spacing: 2) {
+                Text(T("home.scan.lead"))
+                    .font(theme.font(.callout, weight: .medium))
+                    .foregroundStyle(Palette.ink)
+                Text(T("home.scan.promise"))
+                    .font(theme.font(.callout))
+                    .foregroundStyle(Palette.secondaryInk)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             Button(action: scanLabel) { Label(T("home.scan.label"), systemImage: "camera") }
                 .buttonStyle(.primary)
-            if !core.purchases.hasAccess {
-                Text(T("home.free", core.gate.freeScansLeft))
-                    .font(.system(size: monoSize, design: .monospaced))
-                    .foregroundStyle(Palette.mono)
-                    .multilineTextAlignment(.center)
-            }
         }
-        .padding(12)
+        .padding(.horizontal, AppLayout.edge)
+        .padding(.top, 18)
+        .padding(.bottom, 22)
         .frame(maxWidth: .infinity)
-        .background(Palette.paper, in: RoundedRectangle(cornerRadius: ShieldView.cardCorner, style: .continuous))
+        .receiptPaper(fill: Palette.paper, top: false, bottom: true)
     }
 
     private func scanLabel() {
@@ -212,18 +325,24 @@ struct ShieldView: View {
     /// Breiten der grauen Zeilen auf dem gezeichneten Zettel.
     static let sketchWidths: [CGFloat] = [150, 170, 140, 160, 96]
 
+    /// Lauf 9 (Entwurf D): eine Zeile der gezeichneten Zutatenliste ist rot angestrichen (Treffer).
+    static let sketchRedLine = 3
+
     private var labelSketch: some View {
         VStack(alignment: .leading, spacing: 9) {
-            ForEach(Array(ShieldView.sketchWidths.enumerated()), id: \.offset) { _, width in
-                Capsule().fill(Color(hex: 0xB7BEC7)).frame(width: width, height: 5)
+            ForEach(Array(ShieldView.sketchWidths.enumerated()), id: \.offset) { index, width in
+                Capsule()
+                    // Der Zettel bleibt auch dunkel hell, darum feste Farben.
+                    .fill(index == ShieldView.sketchRedLine ? Color(hex: 0xB3141F) : Color(hex: 0x685B51).opacity(0.5))
+                    .frame(width: width * (index == ShieldView.sketchRedLine ? 0.5 : 0.8), height: 4)
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, 20)
-        .padding(.bottom, 18)
-        .padding(.bottom, ReceiptShape.toothHeight)
-        .background(ReceiptShape().fill(Color.white))
-        .rotationEffect(.degrees(-3))
+        .padding(.vertical, 16)
+        .frame(width: 168, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 2).fill(Color(hex: 0xFFF6E6)))
+        .overlay(RoundedRectangle(cornerRadius: 2).stroke(Color(hex: 0x2B2420), lineWidth: 1.5))
+        .rotationEffect(.degrees(-4))
     }
 
     // MARK: Zeilen unter der Karte
@@ -259,22 +378,30 @@ struct ShieldView: View {
         }
     }
 
-    /// Reihenfolge der Startzeilen: die Notfall-Karte immer oben (Punkt 6), dann die beiden anderen Arten.
-    static let startRows: [StartRow] = [.card, .menu, .dish]
+    /// Reihenfolge der Nebenaktionen. Lauf 9 (Mangel F4, Entwurf D): höchstens zwei (Speisekarte, Gericht); die
+    /// Notfall-Karte steht im Tab „Karte“ und bei schwerer Allergie zusätzlich vorn (dann mit „Notfall: 112“).
+    static let startRows: [StartRow] = [.menu, .dish]
+
+    static func visibleRows(severity: Severity) -> [StartRow] {
+        let base: [StartRow] = ShieldView.startRows
+        return severity == .severe ? [StartRow.card] + base : base
+    }
     /// Mindesthöhe jeder Zeile (Punkt 6: ≥ 56 pt statt drei 112-pt-Kacheln).
     static let rowMinHeight: CGFloat = 56
     /// Breite der Symbolspalte in der Liste (Lauf 5: Zeilen ohne Packungsfoto, darum 32 statt 56).
     static let symbolColumn: CGFloat = 32
 
+    /// Lauf 9 (Entwurf D): Nebenaktionen als Kacheln nebeneinander (Papier, Ecke 14, 1-pt-Linie), darunter bei
+    /// Bedarf „erneut prüfen“ als eine Zeile.
+    static let tileCorner: CGFloat = 14
+
     private var rows: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(ShieldView.startRows) { row in
-                Button { open(row) } label: {
-                    lineRow(symbol: row.symbol, title: row.title, detail: row.detail(severity: profile.severity))
-                }
-                .buttonStyle(.plain)
-                if row != ShieldView.startRows.last || !due.isEmpty {
-                    Divider().padding(.leading, ShieldView.symbolColumn + 26)
+        let tileShape = RoundedRectangle(cornerRadius: ShieldView.tileCorner, style: .continuous)
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                ForEach(ShieldView.visibleRows(severity: profile.severity)) { row in
+                    Button { open(row) } label: { tile(row) }
+                        .buttonStyle(.plain)
                 }
             }
             if !due.isEmpty {
@@ -284,9 +411,41 @@ struct ShieldView: View {
                             detail: ShieldView.recheckDetail(count: due.count))
                 }
                 .buttonStyle(.plain)
+                .background(Palette.paper, in: tileShape)
+                .overlay(tileShape.strokeBorder(Palette.dots, lineWidth: 1))
             }
         }
-        .background(Palette.paper, in: RoundedRectangle(cornerRadius: ShieldView.cardCorner, style: .continuous))
+    }
+
+    private func tile(_ row: StartRow) -> some View {
+        let shape = RoundedRectangle(cornerRadius: ShieldView.tileCorner, style: .continuous)
+        return HStack(alignment: .center, spacing: 9) {
+            Image(systemName: row.symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(theme.accent)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(row.title)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                if row == .card, let detail = row.detail(severity: profile.severity) {
+                    Text(detail)
+                        .font(theme.font(.caption, weight: .medium))
+                        .foregroundStyle(Palette.secondaryInk)
+                        .lineLimit(2)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: ShieldView.rowMinHeight, alignment: .leading)
+        .background(Palette.paper, in: shape)
+        .overlay(shape.strokeBorder(Palette.dots, lineWidth: 1))
+        .contentShape(shape)
+        .accessibilityElement(children: .combine)
     }
 
     private func open(_ row: StartRow) {
@@ -342,6 +501,65 @@ struct ShieldView: View {
     }
 
     // MARK: Letzter Beleg
+
+    /// Lauf 9 (Entwurf D, Mangel F4): „Zuletzt“ als eine Kachel mit Urteilszeichen, Name und Urteil; führt zum Beleg.
+    /// „Alle Produkte“ rechts daneben als Verweis.
+    private func lastTile(_ last: Check) -> some View {
+        let shape = RoundedRectangle(cornerRadius: ShieldView.tileCorner, style: .continuous)
+        let verdict = last.analysis.map { AllergenCheck.verdict(for: $0, profile: profile) }
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("home.last.short").uppercased())
+                    .font(.system(size: monoSize, weight: .medium, design: .monospaced))
+                    .tracking(ReceiptFont.monoTracking)
+                    .foregroundStyle(Palette.mono)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button(T("home.last.all"), action: onShowShelf)
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .tint(theme.accent)
+            }
+            .padding(.horizontal, AppLayout.edge - ShieldView.paperEdge)
+            NavigationLink { CheckDetailView(check: last) } label: {
+                HStack(spacing: 10) {
+                    if let verdict, let symbol = VerdictHeader.symbol(for: verdict) {
+                        Image(systemName: symbol)
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(VerdictTone.of(verdict).symbolColor)
+                            .accessibilityHidden(true)
+                    } else {
+                        Image(systemName: "magnifyingglass")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(Palette.blueGrey)
+                            .accessibilityHidden(true)
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(last.displayName)
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .foregroundStyle(Palette.ink)
+                            .lineLimit(1)
+                        if let verdict {
+                            let line = CheckRow.line(verdict, theme: theme)
+                            Text(last.date.formatted(.relative(presentation: .named)) + " · " + line.text)
+                                .font(theme.font(.caption, weight: .medium))
+                                .foregroundStyle(Palette.secondaryInk)
+                                .lineLimit(1)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Palette.secondaryInk)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, 14)
+                .frame(maxWidth: .infinity, minHeight: ShieldView.rowMinHeight, alignment: .leading)
+                .background(Palette.paper, in: shape)
+                .overlay(shape.strokeBorder(Palette.dots, lineWidth: 1))
+                .contentShape(shape)
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+        }
+    }
 
     /// "Letzter Beleg" als Bon-Abriss: Name, wann, und bis zu drei markierte Stellen aus der Zutatenliste.
     private func lastReceipt(_ last: Check) -> some View {

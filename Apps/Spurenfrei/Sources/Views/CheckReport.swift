@@ -23,8 +23,13 @@ struct CheckReport: View {
     var onCorrect: (() -> Void)? = nil
     /// Zeitpunkt der Prüfung für den Beleg-Kopf.
     var date: Date? = nil
-    /// Lauf 7 (D45): Innenschatten oben im Beleg (frisch gedruckt, direkt nach dem Foto).
+    /// Lauf 7 (D45): Innenschatten oben im Beleg (frisch gedruckt, direkt nach dem Foto). Seit Lauf 9 ohne Wirkung:
+    /// der Zackenrand oben zeigt den frischen Bon.
     var printSlot = false
+    /// Lauf 9: Urteil derselben Liste für die anderen Personen (Querverweis bei „Kein Treffer“).
+    var others: [CrossCheck] = []
+    /// Lauf 9: Person wechseln (Querverweis antippen); nil = nur anzeigen.
+    var onSwitchPerson: ((String) -> Void)? = nil
     @ScaledMetric(relativeTo: .footnote) private var footSize: CGFloat = ReceiptFont.footSize
 
     @State private var showOthers = false
@@ -78,24 +83,80 @@ struct CheckReport: View {
 
     // MARK: Beleg
 
+    /// Lauf 9 (Küchenbeleg): zwei Teile eines Bons. Oben, bis zur gestrichelten Trennlinie, getönt nach Stärke
+    /// (Übernahme 1): Kopf, Urteil, Begründung, Treffer-Zusammenfassung mit Chips (ohne Scrollen sichtbar, F2) bzw.
+    /// bei „Kein Treffer“ „Gesucht: …“ und der Kasten „Das ist keine Garantie …“. Unten auf Papier: Zutatenliste,
+    /// Legende in einer Zeile, Begründungen, Querverweis auf andere Personen, Fuß. Zackenrand oben und unten
+    /// (Verbesserung 8) statt des Innenschattens (`printSlot` bleibt nur als Parameter).
     private var receipt: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        let tone = VerdictTone.of(verdict)
+        return VStack(alignment: .leading, spacing: 0) {
+            topPart
+                .padding(.horizontal, CheckReport.paperPadding)
+                .padding(.top, 10)
+                .padding(.bottom, 18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .receiptPaper(fill: tone.tint, top: true, bottom: false)
+            bottomPart
+                .padding(.horizontal, CheckReport.paperPadding)
+                .padding(.bottom, CheckReport.paperPadding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .receiptPaper(fill: Palette.paper, top: false, bottom: true)
+        }
+    }
+
+    private var topPart: some View {
+        VStack(alignment: .leading, spacing: 12) {
             receiptHead
-            DottedRule()
-            VerdictHeader(verdict: verdict, personName: personName, productName: productName, brand: brand,
-                          showsSummary: !showsLabel)
+            VerdictHeader(verdict: verdict, personName: personName, date: date ?? Date())
+            if let reason = CheckReport.reason(verdict, profile: profile, personName: personName, theme: theme) {
+                Text(reason)
+                    .font(theme.font(.body))
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if CheckReport.showsSummary(verdict) {
+                HitSummary(verdict: verdict, readLine: CheckReport.readDone(analysis))
+            }
+            if verdict.level == .nothingFound {
+                searchedLine
+                guaranteeBox
+            }
             if showsNextStep { nextStepLine }
             if CheckReport.showsIncompleteHint(verdict: verdict, analysis: analysis) { incompleteLine }
+        }
+    }
+
+    private var bottomPart: some View {
+        let reasons = CheckReport.rows(verdict: verdict, analysis: analysis, profile: profile).filter { $0.detail != nil }
+        return VStack(alignment: .leading, spacing: 14) {
+            DashedRule()
             if showsLabel {
-                DottedRule()
-                labelSection.id(CheckReport.ingredientsID)
-                // Lauf 7 (D43): eine Legende für alle, direkt unter der Zutatenliste (vorher im Fuß, je Person anders).
-                if CheckReport.showsLegend(analysis) { ReceiptLegend() }
+                VStack(alignment: .leading, spacing: 8) {
+                    listHead
+                    if verdict.level == .nothingFound {
+                        // Entwurf D: ohne Markierung, links eine 3-pt-Leiste in Schiefer.
+                        labelSection
+                            .padding(.leading, 12)
+                            .overlay(alignment: .leading) {
+                                Rectangle().fill(Palette.tintClear).frame(width: 3).accessibilityHidden(true)
+                            }
+                    } else {
+                        labelSection
+                    }
+                }
+                .id(CheckReport.ingredientsID)
+                if CheckReport.showsLegend(analysis) && verdict.level != .nothingFound { ReceiptLegend() }
             }
-            DottedRule()
-            matchLines
-            if verdict.level == .nothingFound { promiseBox }
-            DottedRule()
+            if !reasons.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(reasons) { row in
+                        ReceiptLine(label: row.label, value: row.value, valueColor: row.color, detail: row.detail)
+                    }
+                }
+            }
+            crossCheckRows
+            DashedRule()
             receiptFoot
             if let onCorrect {
                 Button(action: onCorrect) { Label(T("report.correct"), systemImage: "pencil.line") }
@@ -103,13 +164,152 @@ struct CheckReport: View {
                     .tint(theme.accent)
             }
         }
-        .padding(.horizontal, CheckReport.paperPadding)
-        .padding(.top, 22)
-        .padding(.bottom, CheckReport.paperPadding)
+    }
+
+    /// Lauf 9: Treffer-Zusammenfassung, sobald es Treffer gibt (vorher nur ohne Zutatenliste).
+    static func showsSummary(_ verdict: Verdict) -> Bool { !verdict.hits.isEmpty }
+
+    /// Lauf 9: Satz unter dem Urteil. Mit Treffern die Unterzeile mit Namen ("Laut Zutatenliste nicht für Mia
+    /// geeignet."), bei „Kein Treffer“ "Nichts von Milch gefunden – weder als Zutat noch als Spur.".
+    static func reason(_ verdict: Verdict, profile: AllergyProfile, personName: String?, theme: Theme) -> String? {
+        if verdict.level == .nothingFound {
+            let names = profile.allergens.map(\.shortTitle) + profile.customTitles
+            return names.isEmpty ? nil : T("verdict.none.reason", names.formatted(.list(type: .and)))
+        }
+        // "Unklar" erklärt der nächste Schritt darunter schon.
+        if verdict.level == .unclear && verdict.kind != .label { return nil }
+        return VerdictStyle.subtitle(verdict, personName: personName, theme: theme)
+    }
+
+    /// Rechts über den Chips: "8 Zutaten gelesen" (bzw. "Gelesen: teilweise"); ohne Zutatenliste leer.
+    static func readDone(_ analysis: AllergenAnalysis) -> String {
+        guard analysis.kind == .label || !analysis.ingredients.isEmpty else { return "" }
+        if analysis.listReadable == .full { return T("bon.read.done", analysis.ingredients.count) }
+        return T("bon.read") + ": " + readValue(analysis)
+    }
+
+    /// Verbesserung 5: tatsächliche Suchwörter des Abgleichs (`AllergenTable.entries`), je Allergen der Name und die
+    /// ersten Wörter der Liste, eigene Einträge mit ihrem Namen. Deutsch: Wörter, die im Wort gefunden werden;
+    /// andere Sprachen: zuerst die englischen Wortanfänge.
+    static func searchedWords(profile: AllergyProfile, german: Bool, perAllergen: Int = 3) -> [String] {
+        var out: [String] = []
+        var seen = Set<String>()
+        func add(_ word: String) {
+            let trimmed = word.trimmingCharacters(in: .whitespaces)
+            let key = trimmed.lowercased()
+            guard !trimmed.isEmpty, !seen.contains(key) else { return }
+            seen.insert(key)
+            out.append(String(trimmed.prefix(1)).uppercased() + String(trimmed.dropFirst()))
+        }
+        for allergen in profile.allergens {
+            add(allergen.shortTitle)
+            let entry = AllergenTable.entries[allergen] ?? AllergenTable.Entry()
+            let pool: [String] = german ? entry.anywhere + entry.exact : entry.wordStart + entry.exact + entry.anywhere
+            for word in pool.prefix(perAllergen) { add(word) }
+        }
+        for title in profile.customTitles { add(title) }
+        return out
+    }
+
+    /// Höchstens so viele Suchwörter in der Zeile, danach "…".
+    static let searchedLimit = 9
+
+    /// "Milch, Butter, Sahne, Rahm, Eier …".
+    static func searchedText(profile: AllergyProfile, german: Bool) -> String {
+        let words = searchedWords(profile: profile, german: german)
+        let shown = words.prefix(searchedLimit).joined(separator: ", ")
+        return words.count > searchedLimit ? shown + " …" : shown
+    }
+
+    @ScaledMetric(relativeTo: .footnote) private var searchedSize: CGFloat = ReceiptFont.searchedSize
+
+    private var searchedLine: some View {
+        let german = AllergenAnalysis.appLanguage.lowercased().hasPrefix("de")
+        return Text(T("bon.searched", CheckReport.searchedText(profile: profile, german: german)))
+            .font(.system(size: searchedSize))
+            .foregroundStyle(Palette.mono)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Kasten bei „Kein Treffer“: Papier auf der Schiefer-Tönung, Info-Zeichen, zuerst "Das ist keine Garantie …".
+    private var guaranteeBox: some View {
+        let shape = RoundedRectangle(cornerRadius: CheckReport.promiseCorner, style: .continuous)
+        return HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "info.circle")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.blueGrey)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(Array(CheckReport.promiseLines.enumerated()), id: \.offset) { index, line in
+                    Text(line)
+                        .font(theme.font(.subheadline, weight: index == 0 ? .semibold : .regular))
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(CheckReport.promisePadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .receiptPaper()
-        .overlay(alignment: .top) {
-            if printSlot { PrintSlotShade() }
+        .background(Palette.paper, in: shape)
+        .overlay(shape.strokeBorder(Palette.promise.opacity(0.35), lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Mono-Kopf über der Liste: "ZUTATENLISTE" bzw. "ZUTATENLISTE · NACH MILCH DURCHSUCHT"; rechts der Sprachwechsel.
+    private var listHead: some View {
+        let hasTranslation = analysis.ingredients.contains { $0.shownTranslation != nil }
+        let names = profile.allergens.map(\.shortTitle) + profile.customTitles
+        let title = verdict.level == .nothingFound && !names.isEmpty
+            ? T("bon.list.searched", names.formatted(.list(type: .and))) : T("bon.list.head")
+        return HStack(alignment: .firstTextBaseline) {
+            Text(title.uppercased())
+                .font(.system(size: monoSize, weight: .medium, design: .monospaced))
+                .tracking(ReceiptFont.monoTracking)
+                .foregroundStyle(Palette.mono)
+            Spacer(minLength: 8)
+            if hasTranslation {
+                Button(showTranslations ? T("report.original") : T("report.translate")) {
+                    showTranslations.toggle()
+                }
+                .font(theme.font(.footnote, weight: .semibold))
+                .tint(theme.accent)
+            }
+        }
+    }
+
+    /// Lauf 9 (Entwurf D, Bild 3): bei „Kein Treffer“ je weitere Person mit Treffern eine Zeile
+    /// "Für dich: Nicht für dich · 4 Treffer" mit besorgtem Gesicht; Tippen wechselt die Person.
+    @ViewBuilder
+    private var crossCheckRows: some View {
+        let flagged = verdict.level == .nothingFound ? others.filter { $0.hitCount > 0 } : []
+        if !flagged.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(flagged) { other in
+                    Button {
+                        onSwitchPerson?(other.id)
+                    } label: {
+                        HStack(spacing: 10) {
+                            FaceView(isMe: other.isMe, mood: .sorry, size: 26)
+                            (Text(other.title + ": ").foregroundColor(Palette.ink)
+                                + Text(other.headline).foregroundColor(other.color)
+                                + Text(" · " + HitSummary.countLine(other.hitCount)).foregroundColor(Palette.ink))
+                                .font(theme.font(.subheadline, weight: .semibold))
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 4)
+                            if onSwitchPerson != nil {
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(Palette.secondaryInk)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(onSwitchPerson == nil)
+                    .accessibilityElement(children: .combine)
+                }
+            }
         }
     }
 
@@ -118,25 +318,32 @@ struct CheckReport: View {
         !analysis.ingredients.isEmpty
     }
 
-    /// Kopf in Monoschrift: "Spurenfrei · Prüfbeleg", darunter Datum · Uhrzeit · für wen. Rechts der Sprachwechsel.
+    /// Lauf 9: Kopf in Monoschrift (12 pt medium, +0,5): "Hofgold · Knusper-Müsli Beere" links, rechts die echte
+    /// Prüfzeit (heute nur Uhrzeit, sonst Datum und Uhrzeit). Ohne Produktnamen "Spurenfrei · Prüfbeleg".
     private var receiptHead: some View {
-        let hasTranslation = analysis.ingredients.contains { $0.shownTranslation != nil }
-        return VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("bon.head"))
-                Spacer(minLength: 8)
-                if hasTranslation {
-                    Button(showTranslations ? T("report.original") : T("report.translate")) {
-                        showTranslations.toggle()
-                    }
-                    .font(theme.font(.footnote, weight: .semibold))
-                    .tint(theme.accent)
-                }
-            }
-            Text(CheckReport.headLine(date: date ?? Date(), personName: personName))
+        HStack(alignment: .firstTextBaseline) {
+            Text(CheckReport.headTitle(productName: productName, brand: brand))
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            Text(CheckReport.headTime(date ?? Date()))
+                .lineLimit(1)
+                .fixedSize()
         }
-        .font(.system(size: monoSize, design: .monospaced))
+        .font(.system(size: monoSize, weight: .medium, design: .monospaced))
         .foregroundStyle(Palette.mono)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(CheckReport.headLine(date: date ?? Date(), personName: personName))
+    }
+
+    static func headTitle(productName: String, brand: String) -> String {
+        let parts = [brand, productName].filter { !$0.isEmpty }
+        return parts.isEmpty ? T("bon.head") : parts.joined(separator: " · ")
+    }
+
+    static func headTime(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+        calendar.isDate(date, inSameDayAs: now)
+            ? date.formatted(date: .omitted, time: .shortened)
+            : date.formatted(date: .numeric, time: .shortened)
     }
 
     /// "27.12.26, 09:41 · für mich" bzw. "… · für Mia".
@@ -253,15 +460,7 @@ struct CheckReport: View {
             .accessibilityLabel(T("report.gap.a11y"))
     }
 
-    // MARK: Abgleich-Zeilen
-
-    private var matchLines: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(CheckReport.rows(verdict: verdict, analysis: analysis, profile: profile)) { row in
-                ReceiptLine(label: row.label, value: row.value, valueColor: row.color, detail: row.detail)
-            }
-        }
-    }
+    // MARK: Abgleich-Zeilen (Lauf 9: im Beleg nur noch die Zeilen mit Begründung, die Chips zeigen den Rest)
 
     /// Eine Abgleich-Zeile: links was, rechts das Ergebnis in der Farbe des Befunds.
     struct Row: Identifiable, Equatable {
@@ -330,26 +529,6 @@ struct CheckReport: View {
         if let allergen = hit.allergen { names += [allergen.title, allergen.shortTitle] }
         let keys = names.map { Detector.normalize($0) }.filter { !$0.isEmpty }
         return keys.contains { $0 == ingredient || Detector.foldedUmlauts($0) == Detector.foldedUmlauts(ingredient) }
-    }
-
-    /// "Kein Versprechen" (Wahl Punkt 5): gerader Kasten, 1 pt gestrichelt #8A97A6, Ecke 12, innen 16.
-    private var promiseBox: some View {
-        let shape = RoundedRectangle(cornerRadius: CheckReport.promiseCorner, style: .continuous)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(T("bon.promise.title"))
-                .font(theme.font(.headline, weight: .bold))
-                .foregroundStyle(Palette.blueGrey)
-            ForEach(Array(CheckReport.promiseLines.enumerated()), id: \.offset) { index, line in
-                Text(line)
-                    .font(theme.font(.subheadline, weight: index == 0 ? .semibold : .regular))
-                    .foregroundStyle(index == 0 ? Palette.ink : Palette.blueGrey)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(CheckReport.promisePadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(shape.strokeBorder(Palette.promise, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-        .accessibilityElement(children: .combine)
     }
 
     /// Lauf 6 (M3): Der Warnsatz "Das ist keine Garantie …" steht im Beleg wieder sichtbar, zuerst und in Tinte.
@@ -554,6 +733,39 @@ struct CheckReport: View {
                 Text(T("report.share.hint")).font(theme.font(.caption)).foregroundStyle(Color.readableSecondary)
             }
         }
+    }
+}
+
+/// Lauf 9: Urteil einer anderen Person für dieselbe Liste ("Für dich: Nicht für dich · 4 Treffer").
+struct CrossCheck: Identifiable {
+    let id: String
+    let isMe: Bool
+    /// "Für dich" / "Für Mia".
+    let title: String
+    /// "Nicht für dich" usw.
+    let headline: String
+    let hitCount: Int
+    /// Farbe des Urteils nach Stärke.
+    let color: Color
+
+    static func make(person: Person, analysis: AllergenAnalysis, theme: Theme) -> CrossCheck {
+        let verdict = AllergenCheck.verdict(for: analysis, profile: person.profile)
+        let name: String? = person.isMe ? nil : person.name
+        return CrossCheck(id: person.id, isMe: person.isMe,
+                          title: person.isMe ? T("cross.for.me") : T("cross.for", person.name),
+                          headline: VerdictStyle.headline(verdict, personName: name, theme: theme),
+                          hitCount: verdict.hits.count,
+                          color: VerdictTone.of(verdict).headline)
+    }
+}
+
+/// Lauf 9: gestrichelte Trennlinie des Belegs (1,5 pt, Strich 5 / Lücke 4, #E3D8C8).
+struct DashedRule: View {
+    var body: some View {
+        UnderlineShape()
+            .stroke(Palette.dots, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+            .frame(height: 1.5)
+            .accessibilityHidden(true)
     }
 }
 

@@ -49,7 +49,7 @@ struct ShelfView: View {
                     list
                 }
             }
-            .screenBackground()
+            .linenBackground()
             .navigationTitle(T("tab.shelf"))
             // Lauf 7 (D52): keine Systemleiste mehr über dem Titel. Reihenfolge von oben: Titel (Filter, Stern, Export
             // rechts daneben) → Suche → Personen-Chips. Vorher standen die Werkzeuge über der Suche und der Titel
@@ -338,6 +338,7 @@ struct ShelfGroup: Identifiable {
 struct CheckDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
     @Query private var all: [Check]
     @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
     @AppStorage(Household.extrasKey) private var extrasData = Data()
@@ -364,7 +365,10 @@ struct CheckDetailView: View {
                         personName: person.isMe ? nil : person.name,
                         onCorrect: analysis.kind == .label ? { correcting = true } : nil,
                         // Datum steht im Beleg-Kopf (Lauf 5), nicht mehr als eigene Zeile darunter.
-                        date: check.date
+                        date: check.date,
+                        // Lauf 9: Querverweis auf die anderen Personen wie direkt nach dem Foto.
+                        others: people.filter { $0.id != person.id }.map { CrossCheck.make(person: $0, analysis: analysis, theme: theme) },
+                        onSwitchPerson: { id in activeID = id }
                     )
                     if ShelfInsights.daysSince(check.date) >= ShelfInsights.recheckDays && check.kind == .label {
                         Label(T("detail.old"), systemImage: "clock.arrow.circlepath")
@@ -377,7 +381,7 @@ struct CheckDetailView: View {
                 .padding(.bottom, 24)
             }
         }
-        .screenBackground()
+        .linenBackground()
         .navigationTitle(check.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
