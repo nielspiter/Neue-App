@@ -569,3 +569,48 @@ Nicht kompiliert (kein Mac, CI nicht angestoßen). Neue Tests heißen `testLauf7
 - D55: 60 px über dem Titel und Abschnitts-Aufbau `CoreSettingsView`: Kern.
 - D46: Unter iOS 26 kann der Kanten-Effekt der Leiste trotz deckendem Hintergrund weich bleiben (`scrollEdgeEffectStyle`
   ist iOS 26, nicht genutzt). Bildschirmfotos prüfen.
+
+## Prüfrunde 27.12., Lauf 8
+
+Grundlage: Funktions-Nachprüfung Lauf 7 (Stand 8f43efcd6, CI grün, 130 Tests), Aufgaben R1–R10, K3-Rest2. Kern unverändert.
+Nicht kompiliert (kein Mac, CI nicht angestoßen). Neue Tests heißen `testLauf8…` (12); bestehende Tests unverändert.
+
+Falsche Entwarnungen:
+- **R1 Beeren mit Ergänzungsstrich:** `compoundHeads` + „beeren/beere/kirschen/kirsche“; „Erd-“ vor diesen Grundwörtern
+  ist Erdbeere (`berryHeads`), sonst weiter Erdnuss („Erd- und Schalenfrüchte“). Fehlalarm Erdnüsse bei „Erd- und Himbeeren“ weg.
+- **R4 Erdnusskerne:** Steht vor dem Grundwort „nuss“, bekommen Nuss-Wortteile (`nutPrefixes`: Erd, Hasel, Wal, Pekan,
+  Para, Baum, Macadamia, Cashew) „nuss“ + Grundwort („Haselnusskerne“), andere nur das Grundwort („Pinienkerne“,
+  „Kakaobutter“). „pekan“ als Schalenfrucht.
+- **R5 Zweifel:** „-freiheit“ in Verneinung und Aufhebung; aufgehoben werden auch „sin/sans/senza/sem/bez …“, „…vrij“,
+  „bez…“ („bezglutenowy“). Zweifel-Wörter der anderen Sprachen (no, non, ne, não, niet, geen) nur bei einer Zusicherung
+  (garant…, gegarandeerd, gwarant…).
+- **R2 eigene Einträge mit Grundwort:** `customCompoundBase` trennt frucht/fruit/kerne/nuss/samen/beere ab (Rest ≥ 4);
+  Wortteil gefunden = „möglich“ (ab 5 Buchstaben am Wortanfang oder Wortende, mit 4 nur als Wortende mit Endung).
+  Fehlfreunde `customBaseClashes` (Johannisbrot, Traubenzucker, Sternanis, „para“, Brot, bread, Eier, grape).
+- **R3:** `Detector.match/matchCustom(…, tracesMatter:)`: unsicherer Zutaten-Fund geht sicherem Spuren-Fund vor
+  („möglich“ statt „Spuren“); bei schwerer Allergie bleibt „Spuren“ (= meiden). `AllergenCheck.detect/detectCustom`
+  reichen die Stärke aus `verdict` durch.
+- **R6 Wortlücken:** Brioche, Donut, sourdough, flatbread, shortbread, gingerbread, breadstick, Grissini, Tagliatelle,
+  Fusilli, penne/naan (ganz), wholemeal/plain flour, self raising; Leerdammer, Maasdam, Limburger; Worcestersauce/-soße.
+  „pasta d“ ersetzt durch „pasta d a/e/i/o“ („pasta dough“ bleibt Gluten).
+- **R9 verpasst:** Formen „uva/uve“ (3 Buchstaben nur -a→-e), „-cia/-ce“, „-gia/-ge“, nl „-f/-ven“, pl „-ko/-ek/-ka“,
+  „-ew/-wi“: Druif/druiven, Arancia/arance, Jabłko/jabłek, Marchew/marchwi jetzt „enthält“.
+
+Fehlalarme:
+- **R7:** „melk“ nur am Wortanfang, niederländische Zusammensetzungen einzeln (magermelk, volmelk, karnemelk, melkpoeder …).
+- **R8:** Ausnahmen gibier, lieu d'abattage/de naissance/d'élevage/de transformation/de vente, roe deer, „dorada“ als
+  „golden“ (Rosinen, Leinsamen, Kartoffeln …), Bohnenquark/Sojaquark (Milch), polnische Pasten, „puede/pode/debe/deve ser“,
+  Tamarillo, Eierfrucht, Eierpflaume, Butterbirne. Halwa nur „möglich“ (Halva bleibt sicher).
+- **R9:** `customClashes` „mela“ (melanzane, melagrana, melassa), „ail“ (ailes), „ajo“ (ajonjolí), „pesca“ (pescado …).
+- **R10:** Zusicherung + Zweifel hebt Verneinungen nur auf, wenn der Zweifel höchstens drei Wörter davor oder zwei danach
+  steht (`doubtedGuarantee`); „Guaranteed gluten free and not from concentrate“ bleibt ohne Gluten.
+- **K3-Rest2:** Unterzeile ohne gewählte Allergene nennt die Person (`report.noProfile.for`, 8 Sprachen).
+
+Nachbau `py12/det.py` (aus `py10/det.py`, an Lauf 8 angepasst, mit `match`/`matchCustom`): alle Lauf-8-Proben 173/173;
+Test-Erwartungen aus `SpurenfreiTests.swift` alt und neu gleich (keine neue Abweichung). Vergleich alt/neu über 3517 Texte
+aus py7b/py10: 72 geändert – 28 Fehlalarme weg, 35 neue gewollte Treffer, 3 × Halwa „möglich“ statt sicher, Rest nur
+anderes Fundwort (gleiches Allergen); kein echter Treffer verloren. Alltagszutaten in 8 Sprachen (1196): 26 Treffer vorher, 26 nachher. Eigene Einträge 173 × 3517: 76
+Änderungen, alle gewollt oder „möglich“.
+
+### Offen (Lauf 8)
+- Zweifel über ein Komma hinweg („Nie gwarantujemy, że produkt jest bezglutenowy“) wirkt weiter nur im eigenen Abschnitt.

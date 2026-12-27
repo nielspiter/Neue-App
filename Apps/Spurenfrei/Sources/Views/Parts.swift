@@ -181,7 +181,9 @@ struct VerdictStyle {
         guard let name = personName, !name.isEmpty else { return plain }
         let named: [(String, String)] = [("verdict.unclear.sub", "verdict.unclear.sub.for"),
                                          ("verdict.contains.sub", "verdict.contains.sub.for"),
-                                         ("verdict.traces.sub", "verdict.traces.sub.for")]
+                                         ("verdict.traces.sub", "verdict.traces.sub.for"),
+                                         // Lauf 8 (K3-Rest2): "Für Mia sind noch keine Allergene gewählt …".
+                                         ("report.noProfile", "report.noProfile.for")]
         for (key, personKey) in named where plain == T(key) { return T(personKey, name) }
         return plain
     }

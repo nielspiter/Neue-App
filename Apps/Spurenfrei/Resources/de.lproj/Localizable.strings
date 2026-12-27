@@ -240,6 +240,7 @@
 "report.mark.hint" = "Zeigt die Stelle im Foto.";
 "report.matching" = "Abgleich auf deinem iPhone mit der Allergen- und Decknamen-Liste (EU-Verordnung 1169/2011, Stand %@). Dein Profil wird nicht verschickt.";
 "report.noProfile" = "Du hast noch keine Allergene gewählt. Lege sie im Profil fest, dann markiert Spurenfrei deine Treffer.";
+"report.noProfile.for" = "Für %@ sind noch keine Allergene gewählt. Lege sie im Profil fest, dann markiert Spurenfrei die Treffer.";
 "report.original" = "Original";
 "report.others" = "Weitere Allergene im Produkt (%d)";
 "report.others.hint" = "Nicht in deinem Profil. Praktisch, wenn du für andere einkaufst oder kochst.";

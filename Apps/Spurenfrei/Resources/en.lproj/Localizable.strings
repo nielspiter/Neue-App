@@ -240,6 +240,7 @@
 "report.mark.hint" = "Shows the place in the photo.";
 "report.matching" = "Matched on your iPhone against the allergen and alias list (EU Regulation 1169/2011, as of %@). Your profile is not sent.";
 "report.noProfile" = "You haven’t chosen any allergens yet. Set them in your profile and Spurenfrei will mark your matches.";
+"report.noProfile.for" = "No allergens chosen for %@ yet. Set them in the profile and Spurenfrei will mark the matches.";
 "report.original" = "Original";
 "report.others" = "Other allergens in this product (%d)";
 "report.others.hint" = "Not in your profile. Useful when you shop or cook for others.";

@@ -240,6 +240,7 @@
 "report.mark.hint" = "Pokazuje miejsce na zdjęciu.";
 "report.matching" = "Porównano na twoim iPhonie z listą alergenów i ukrytych nazw (rozporządzenie UE 1169/2011, stan na %@). Twój profil nie jest wysyłany.";
 "report.noProfile" = "Nie wybrano jeszcze alergenów. Wybierz je w profilu, a Spurenfrei zaznaczy trafienia.";
+"report.noProfile.for" = "Dla %@ nie wybrano jeszcze alergenów. Wybierz je w profilu, a Spurenfrei zaznaczy trafienia.";
 "report.original" = "Oryginał";
 "report.others" = "Inne alergeny w tym produkcie (%d)";
 "report.others.hint" = "Nie ma ich w twoim profilu. Przydatne, gdy robisz zakupy lub gotujesz dla innych.";

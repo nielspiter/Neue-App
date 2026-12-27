@@ -240,6 +240,7 @@
 "report.mark.hint" = "Toont de plek op de foto.";
 "report.matching" = "Op je iPhone vergeleken met de lijst van allergenen en verborgen namen (EU-verordening 1169/2011, stand %@). Je profiel wordt niet verstuurd.";
 "report.noProfile" = "Je hebt nog geen allergenen gekozen. Kies ze in je profiel, dan markeert Spurenfrei je treffers.";
+"report.noProfile.for" = "Nog geen allergenen gekozen voor %@. Kies ze in het profiel, dan markeert Spurenfrei de treffers.";
 "report.original" = "Origineel";
 "report.others" = "Andere allergenen in dit product (%d)";
 "report.others.hint" = "Niet in je profiel. Handig als je voor anderen boodschappen doet of kookt.";

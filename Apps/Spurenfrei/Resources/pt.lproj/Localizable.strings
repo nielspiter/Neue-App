@@ -240,6 +240,7 @@
 "report.mark.hint" = "Mostra o sítio na foto.";
 "report.matching" = "Comparado no teu iPhone com a lista de alergénios e nomes escondidos (Regulamento UE 1169/2011, atualizada a %@). O teu perfil não é enviado.";
 "report.noProfile" = "Ainda não escolheste alergénios. Escolhe-os no perfil e o Spurenfrei marca as tuas correspondências.";
+"report.noProfile.for" = "Ainda sem alergénios escolhidos para %@. Escolhe-os no perfil e o Spurenfrei marca as correspondências.";
 "report.original" = "Original";
 "report.others" = "Outros alergénios neste produto (%d)";
 "report.others.hint" = "Não estão no teu perfil. Útil quando compras ou cozinhas para outros.";

@@ -340,8 +340,10 @@ struct OtherFinding: Identifiable {
 enum AllergenCheck {
     /// Befund für ein Hauptallergen. Der Text-Abgleich auf dem Gerät hat Vorrang. Findet er nichts, gilt die
     /// Vermutung der KI (bei Packungen höchstens als "möglich", weil sie im Text nicht belegt ist).
-    static func detect(_ allergen: Allergen, in analysis: AllergenAnalysis) -> Detection? {
-        if analysis.kind == .label || !analysis.ingredients.isEmpty, let match = Detector.match(allergen, in: analysis) {
+    /// Lauf 8 (R3): `tracesMatter` (schwere Allergie) lässt einen sicheren Spuren-Fund vor einem möglichen Zutaten-Fund stehen.
+    static func detect(_ allergen: Allergen, in analysis: AllergenAnalysis, tracesMatter: Bool = false) -> Detection? {
+        if analysis.kind == .label || !analysis.ingredients.isEmpty,
+           let match = Detector.match(allergen, in: analysis, tracesMatter: tracesMatter) {
             let reason: String
             switch match.status {
             // D14: Anzeigenamen statt des gefundenen Wortstamms ("Haselnüsse zählt zu Schalenfrüchte (Nüsse)").
@@ -372,8 +374,8 @@ enum AllergenCheck {
     }
 
     /// Befund für einen eigenen Eintrag (nur im gelesenen Text, die KI kennt das Profil nicht).
-    static func detectCustom(_ entry: String, in analysis: AllergenAnalysis) -> Detection? {
-        guard let match = Detector.matchCustom(entry, in: analysis) else { return nil }
+    static func detectCustom(_ entry: String, in analysis: AllergenAnalysis, tracesMatter: Bool = false) -> Detection? {
+        guard let match = Detector.matchCustom(entry, in: analysis, tracesMatter: tracesMatter) else { return nil }
         let reason: String
         switch match.status {
         case .traces: reason = T("reason.traces", AllergyProfile.displayName(entry))
@@ -401,14 +403,14 @@ enum AllergenCheck {
     static func verdict(for analysis: AllergenAnalysis, profile: AllergyProfile) -> Verdict {
         let tracesMatter = profile.severity.tracesMatter
         var hits: [Hit] = profile.allergens.compactMap { allergen in
-            detect(allergen, in: analysis).map { found -> Hit in
+            detect(allergen, in: analysis, tracesMatter: tracesMatter).map { found -> Hit in
                 let d = tracesOverruledByAI(found, allergen: allergen, in: analysis, tracesMatter: tracesMatter)
                 return Hit(key: allergen.rawValue, title: allergen.title, status: d.status, reason: d.reason, allergen: allergen,
                            fromText: d.fromText, source: d.source, term: d.term)
             }
         }
         for entry in profile.custom {
-            if let d = detectCustom(entry, in: analysis) {
+            if let d = detectCustom(entry, in: analysis, tracesMatter: tracesMatter) {
                 hits.append(Hit(key: "custom:" + Matching.key(entry), title: AllergyProfile.displayName(entry), status: d.status,
                                 reason: d.reason, allergen: nil, fromText: true, source: d.source, term: d.term))
             }
