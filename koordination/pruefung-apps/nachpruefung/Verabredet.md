@@ -165,3 +165,75 @@ Unverändert wie oben: echte Mitglieder, Anfragen und Mitteilungen, Konto und Ko
 - Ob der heutige Stand baut und die Tests besteht (kein Prüflauf, kein Mac-Lauf gestartet).
 - Mitteilungen, Kamera, Mediathek, Teilen, VoiceOver und Uhrzeitwechsel am Gerät; die echte Foto-KI; Kauf und Wiederherstellen.
 - **Wartet auf Fotos:** Lesbarkeit der Beispiel-Hinweise über den neuen Bildern, größte Schrift, lange Texte auf Französisch und Polnisch. Die letzten Foto-Läufe betreffen den alten Stand und sind gescheitert oder abgebrochen.
+
+---
+
+# 27.12., Funktion nach Lauf 1
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Geprüft am Quelltext und mit eigener Rechnung unter Linux, nicht am Gerät.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Heute | `ee1e0619a` (Zweig `claude/partnersuche-leitbild`, jüngster Stand) | eigener Arbeitsbaum |
+| Vorher | `7963165761` (Abschnitt oben) | ein Commit dazwischen, 38 Dateien, `git diff` |
+| Prüflauf | **Auf GitHub keiner fertig:** Testlauf 52180526310 abgebrochen, Fotolauf 52183833702 wartet (beide auf `900c2752b`: gleiche App und gleicher Kern, nur Prüf-Einstellungen anders) | `gh run view` |
+
+Laut Koordination liefen alle Tests auf dem Mac des Inhabers grün. Das Protokoll lag mir nicht vor.
+Eigene Rechnung unter Linux mit den echten Dateien der App (Regeln, Speicherung, Texte): 23 von 24 neuen Tests grün. Nur der Test zur iCloud-Sicherung scheitert dort, weil Linux dieses Merkmal nicht kennt.
+
+**Urteil: BESTANDEN, gilt erst mit grünem GitHub-Prüflauf.** Nichts Schweres, nichts Mittleres, acht kleine Punkte. N1 bis N13 sind im Kern behoben, bei N2, N3, N5, N8 und N10 bleiben kleine Reste. Keine Funktion ging verloren.
+**R1 und R2 sind neu durch diesen Lauf entstanden und sollten im nächsten zuerst drankommen.** R3, R4 und R7 sind vor dem Server oder der Foto-KI Pflicht.
+
+## 1. N1 bis N13
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Datenschutz-Datei | bestanden | CA92.1 und C617.1, `testPrivacyFileNamesBothReasons` |
+| N2 Zeitzone der Stadt | bestanden, Rest R6 | Anzeige, Auswahl, Rad, Teilen und Erinnerung rechnen mit `City.calendar`. Nachgerechnet: 15:00 in Wien bleibt in London, New York und Tokio 15:00, in London auch am 27./28.3. und 30./31.10.2027. Die Rückmeldung steht auf 17:00 Wiener Zeit |
+| N3 Nachname, Nummer, Adresse | bestanden mit R1 bis R3 | Rückfrage bei „Anna Müller“, der Satz „nie ein Nachname“ ist weg |
+| N4 Melden | bestanden | Drei Tipps im Soll, in Vorstellung und Store-Texten; an Plan, Anfrage, Treffen und Gespräch erreichbar |
+| N5 Alterssperre | bestanden, Rest R4 | siehe Abschnitt 2 |
+| N6 „zurückgezogen“ | bestanden | `DuoCircles.swift:39-40`, 8 Sprachen |
+| N7 nicht verglichene Fotos | bestanden | steht bei „Ich“, im Ergebnis und in der Vorschau. Ist auf einem Foto eine andere Person, gibt es kein Zeichen (`Models.swift:262-264`) |
+| N8 „Neues Foto“ | bestanden, Rest R7 | eigene Fehlerseite (`CheckViews.swift:41-112`); Kern meldet jeden Auswertungs-Fehler an sie |
+| N9 Foto-Rat ohne KI | bestanden | vorher angesagt, nur gezeichnete Musterfotos, nichts wird gespeichert |
+| N10 iCloud-Sicherung | bestanden, Rest R7 | Merkmal nach jedem Schreiben neu; auch der Bestand bekommt es beim ersten Start nach dem Update (`DatingService.swift:295`) |
+| N11 Texte außerhalb | bestanden bis auf Inhaber-Angaben | FR und PT siezen im Store-Text. Name, Anschrift und E-Mail fehlen weiter |
+| N12 Speichern scheitert | bestanden | Hinweis in Woche, Anfragen, Treffen und „Ich“, „Noch einmal“ geht |
+| N13 gleiche Zeit | bestanden | Hinweis vor Anfrage, Beispiel-Zusage und eigener Zusage. Direkt danach oder nach Absage kein Hinweis. Beim Vorschlagen selbst keiner, bewusst so |
+
+## 2. Schwerpunkte
+
+| Frage | Ergebnis |
+|---|---|
+| Geburtstag heute / morgen | offen ab 0:00 Uhr / zu, auch um 23:59 Uhr |
+| 29. Februar 2008 | am 28.2.2026 noch zu, am 1.3.2026 offen |
+| Jeder Weg in den Hauptbereich | Es gibt nur einen (`VerabredetApp.swift:48`), die Sperre steht davor. „Begrüßung neu starten“ und ein anderes Jahr umgehen ein gesichertes Datum nicht |
+| Jeder Weg zur Foto-Prüfung | Prüfung und Foto-Rat verlangen Datum, 18 und Vornamen, vor dem Öffnen und noch einmal vor dem Senden (`ProfileView.swift:226, 264, 284`). Ein Ergebnis für unter 18 wird verworfen |
+| Bestehende Nutzer nach dem Update | Wer im Grenzjahr ist und kein Datum hat, wird gefragt. Wer eines hat, merkt nichts |
+| Uhr des iPhones vorgestellt | Die Sperre öffnet sich. Ohne Server nicht zu verhindern, kein Mangel; gehört zur Altersprüfung mit dem Server |
+| „echt“ ohne Beleg | keine Stelle gefunden. Beispiel-Personen tragen „Beispiel“ und nie „echt“; das Muster-Ergebnis ist als Beispiel bezeichnet |
+| Datenblatt | stimmt mit dem Verhalten überein, Ausnahme R7 |
+
+## 3. Mängel (alle klein)
+
+| ID | Befund, Häufigkeit und Beleg | Lösung | Test |
+|---|---|---|---|
+| R1 | **Fehlalarm der Adress-Erkennung bei normalen Plänen (neu).** „Stadtwanderweg 7“, „Hauptallee 10 Kilometer“, „Karlsplatz 10 bis 12 Uhr“, „Karlsplatz 14-16 Uhr“, „Karlsplatz 7 pm“, „Museumplein 18 uur“, „Plaza Mayor 18 horas“ gelten als „genaue Adresse“, „Frühstück 09.30 - 11.30“ als Kontakt. Der Plan geht so nicht hinaus. Trifft eigene Texte, nicht die Vorschläge der App. Der Text bleibt stehen, Umformulieren hilft (`Rules.swift`, `noHouseNumber`, `streetPatterns`, `hasContact`) | „bis“, „-“, „pm/am“, „uur“, „horas“, „ore“, „Kilometer“, „Runden“, „Stationen“ nach der Zahl erlauben; „Wanderweg“, „Radweg“, „Kreuzweg“, „durchweg“, „Umweg“ ausnehmen; Uhrzeiten mit Punkt vor der Nummernsuche entfernen | diese Sätze als erlaubt in `testStreetAddressesAreStoppedBeforeAnAgreementOnly` |
+| R2 | **Ein schon gespeicherter Satz verschwindet still (neu).** Steht im Steckbrief von früher „Sonntags die Hauptallee 10 Kilometer“, löscht ihn das nächste Foto-Hinzufügen, -Löschen oder -Umstellen ohne Hinweis. Nachgerechnet: zwei von drei Sätzen weg (`DatingService.saveProfile`). Nur nach dem Update und nur bei solchen Sätzen; die App ist noch nicht öffentlich | unveränderte Sätze nie anfassen, nur geänderte prüfen | alter Stand mit solchem Satz, Foto dazu, Satz bleibt |
+| R3 | **Häufige Adressformen gehen durch:** „Neubaugasse 12/3/7“ (in Wien üblich, mit Tür also die genaueste), „Neubaugasse Nr. 12“, „Neubaugasse, 12“, „mariahilfer straße 45“, „Mariahilferstr 45“, „Graben 21“. Die App verspricht keine vollständige Erkennung, heute sieht es niemand. Vor dem Server Pflicht | Schrägstrich mit Tür, „Nr.“, Komma, Kleinschreibung und „str“ ohne Punkt aufnehmen | dieselben Beispiele als angehalten |
+| R4 | **Alterssperre, zwei Ränder.** (a) Wer am Anfang ein älteres Jahr nennt und im Steckbrief sein echtes Datum unter 18 einträgt, liest „erst ab 18“, die App bleibt aber offen und nimmt gleich danach ein erwachsenes Datum an (`ProfileView.swift`, `birthAllowsSaving`). (b) Wer sich auf der neuen Seite vertippt und bestätigt, ist ausgesperrt; nur Löschen der App hilft, dabei geht alles verloren, und die Seite nennt keinen Kontakt. Beides selten | (a) nach Rückfrage sichern, dann greift die Sperre; (b) Link zur Hilfe | Datum unter 18 im Steckbrief bestätigt: Sperre zu |
+| R5 | **Alte Geburtsdaten stehen auf 0:00 Uhr.** Nur neue Daten bekommen 12 Uhr. Reist jemand westwärts, gilt der Geburtstag einen Tag früher (nachgerechnet: Wien nach London, 18 schon am Vortag). Mit dem Kalender „Japanisch“ gilt jeder als minderjährig. Beides sehr selten | Bestand einmal auf 12 Uhr setzen; Alter immer im gregorianischen Kalender rechnen | 0:00-Datum, London; japanischer Kalender |
+| R6 | **Reste der Zeitzone, nur auf Reisen:** Die freien Anfragen je Woche und der Tageswechsel folgen der Uhr des iPhones, die Tagesleiste der Stadt. Sonntag 20 Uhr in New York zeigt die Leiste schon die neue Woche, der Zähler noch die alte. Erinnerungen von vor dem Update behalten die alte Zeitzone | `Quota` mit `cityCalendar`; geplante Erinnerungen einmal neu schreiben | Montag 2 Uhr Wien von New York aus |
+| R7 | **Reste rund um die Foto-KI, erst wenn sie verbunden ist:** „Abbrechen“ während der Auswertung öffnet weiter die Kamera des Kerns; ein Bild dort wird umsonst gesendet, das Ergebnis verworfen (vom Bauer gemeldet, Kern). Nach „Alle Daten löschen“ legt der Kern den Ordner der Ergebnisse neu an; bis zur nächsten Rückkehr in die App fehlt die Ausnahme von der Sicherung (`CoreServices.resetOnboarding`) | Kern: Abbrechen ruft die App; `excludeResults()` nach dem Löschen und nach jeder Prüfung | Abbrechen; löschen, prüfen, Merkmal lesen |
+| R8 | **Falscher Rat bei fehlendem Steckbrief:** Scheitert eine Zusage oder Nachricht am Alter oder am fehlenden Vornamen, steht nur der allgemeine Fehlertext da, nicht was fehlt (`RequestsView.swift:294`, `MeetingsView.swift:507`). Kaum erreichbar, etwa wenn der Vorname nachträglich geleert wurde | wie beim Plan „Bearbeiten“ öffnen | Vorname leeren, zusagen |
+
+## 4. Tests, Sprachen, Datenschutz
+- **Alte Tests nicht angefasst:** `VerabredetTests.swift` unverändert (109), dazu 24 neue in `FunktionTests.swift`. Nichts abgeschwächt oder entfernt.
+- **Schwach belegt:** N8 prüft nur die Regel, nicht die Bedienung; N4 und N11 haben keinen Test. In den Beispielsätzen zu N3 fehlen die Fälle aus R1 und R3.
+- **Sprachen:** `scripts/check_strings.py` in Ordnung, 8 Sprachen vollständig, die neuen Texte sind inhaltlich gleich.
+- **Was das iPhone verlässt:** durch diesen Lauf nichts Neues. Kern und Vermittlungs-Dienst unverändert.
+
+## 5. Nicht prüfbar
+- Mitteilung in fremder Zeitzone, iCloud-Sicherung, Kamera und Rad am Gerät; echte Foto-KI; Kauf.
+- **Wartet auf Fotos** (52183833702): neue Seite `01c-geburtsdatum`, „Ortszeit in …“, Hinweise bei großer Schrift, lange Texte auf Französisch und Polnisch.
