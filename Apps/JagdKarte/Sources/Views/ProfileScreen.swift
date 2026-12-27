@@ -107,14 +107,22 @@ struct ProfileScreen: View {
         }
     }
 
+    /// Dieselbe Regel wie auf Karte und Ansitz: Ein Sitz ohne Revier zählt mit, statt samt Erfolgen zu fehlen.
+    static func seats(of revier: Revier, in facilities: [Facility], known: [Revier]) -> [Facility] {
+        facilities.filter { $0.kind.isSeat && $0.belongs(to: revier, known: known) }
+    }
+
     private func ground(_ r: Revier) -> some View {
-        let seats = facilities.filter { $0.revierID == r.id && $0.kind.isSeat }
+        let seats = Self.seats(of: r, in: facilities, known: reviere)
         let ids = Set(seats.map(\.id))
         let here = harvests.filter { entry in entry.facilityID.map { ids.contains($0) } ?? false }
         let entries = here.map { (seat: $0.facilityID, wind: $0.wind, date: $0.date) }
         let wins: [[WindWin]] = seats.map { Tally.wins(entries, at: $0.id) }
         return VStack(alignment: .leading, spacing: 0) {
             nameMenu(r)
+            Text(r.summary(facilities, known: reviere)).jk(15).foregroundStyle(AppRecipe.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 8)
             if seats.isEmpty {
                 Button { openLog(r) } label: {
                     RevierCutout(boundary: r.boundary)
@@ -438,7 +446,7 @@ private struct DataView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ShareLink(item: BackupFile(text: Backup.json(reviere: reviere, facilities: facilities, harvests: harvests, sightings: sightings, sittings: sittings.finished), name: backupName),
+                ShareLink(item: BackupFile(text: Backup.json(reviere: reviere, facilities: facilities, harvests: harvests, sightings: sightings, sittings: sittings.all), name: backupName),
                           preview: SharePreview(T("me.backup.name"))) {
                     JKRow(title: T("me.backup"), symbol: "square.and.arrow.up")
                 }
@@ -513,18 +521,15 @@ private struct DataView: View {
 
 /// „Rechnung und Recht“: woher Licht, Mond, Nachtzeit und Jagdjahr kommen und was die App nicht weiß.
 struct AboutView: View {
+    /// Absätze in dieser Reihenfolge; je Schlüssel gibt es den Text und mit „.t“ die Überschrift.
+    nonisolated static let topics = ["about.scent", "about.light", "about.night", "about.seasons", "about.year", "about.map", "about.offline"]
     /// Amtliche Fassung des Bundesjagdgesetzes.
     private static let law = URL(string: "https://www.gesetze-im-internet.de/bjagdg/")!
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                paragraph("about.light")
-                paragraph("about.night")
-                paragraph("about.seasons")
-                paragraph("about.year")
-                paragraph("about.map")
-                paragraph("about.offline")
+                ForEach(Self.topics, id: \.self) { paragraph($0) }
                 Link(T("about.law"), destination: Self.law)
                     .jk(16, .semibold).underline()
                     .foregroundStyle(AppRecipe.ink)

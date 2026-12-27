@@ -398,7 +398,6 @@
  "demo.wallow": "L’Insoglio",
  "demo.new": "Il Faggio",
  "demo.revier2": "Valle degli Ontani",
- "wind.now": "Vento ora",
  "wind.at": "Vento alle %@",
  "plan.hint": "Tocca l’anello. Le postazioni verdi vanno bene, le arancioni sono al limite, le rosse no.",
  "plan.fit": "Postazioni adatte: %1$d su %2$d.",
@@ -466,6 +465,11 @@
  "me.wins.at": "Finora successo con vento da %@.",
  "me.wins.most": "Più successi con vento da %@.",
  "me.wins.none": "ancora nessun successo con vento annotato",
- "me.wins.empty": "Ancora vuoto: quando annoti un abbattimento con postazione e vento, qui compare un punto.",
- "me.wins.noWind": "Senza vento annotato: %d"
+ "me.wins.empty": "Ancora vuoto: quando annoti un abbattimento con postazione e vento, l’anello di quella postazione mostra il numero di giorni di successo.",
+ "me.wins.noWind": "Senza vento annotato: %d",
+ "seat.today": "Mostra oggi",
+ "me.facilities": "Strutture: %d",
+ "draw.redrawn": "Nuovo confine salvato",
+ "about.scent.t": "Odore e vento",
+ "about.scent": "La scia alla postazione mostra dove il vento porta il tuo odore. La sua lunghezza è un’immagine, non una misura: l’app non sa a che distanza la selvaggina ti sente. «Al limite» vuol dire che il vento viene da una direzione accanto ai tuoi venti buoni. L’app non conosce terreno, bosco e vortici."
 }

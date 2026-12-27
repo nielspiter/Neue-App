@@ -398,7 +398,6 @@
  "demo.wallow": "Babrzysko",
  "demo.new": "Pod Bukiem",
  "demo.revier2": "Olszyna",
- "wind.now": "Wiatr teraz",
  "wind.at": "Wiatr o %@",
  "plan.hint": "Dotknij pierścienia. Zielone ambony pasują, pomarańczowe są na granicy, czerwone nie pasują.",
  "plan.fit": "Pasujące ambony: %1$d z %2$d.",
@@ -466,6 +465,11 @@
  "me.wins.at": "Dotychczasowe sukcesy, kierunek wiatru: %@.",
  "me.wins.most": "Najwięcej sukcesów, kierunek wiatru: %@.",
  "me.wins.none": "jeszcze bez sukcesu z zapisanym wiatrem",
- "me.wins.empty": "Jeszcze pusto: gdy zapiszesz odstrzał z amboną i wiatrem, pojawi się przy niej punkt.",
- "me.wins.noWind": "Bez zapisanego wiatru: %d"
+ "me.wins.empty": "Jeszcze pusto: gdy zapiszesz odstrzał z amboną i wiatrem, pierścień tej ambony pokaże liczbę udanych dni.",
+ "me.wins.noWind": "Bez zapisanego wiatru: %d",
+ "seat.today": "Pokaż dziś",
+ "me.facilities": "Urządzenia: %d",
+ "draw.redrawn": "Nowa granica zapisana",
+ "about.scent.t": "Zapach i wiatr",
+ "about.scent": "Smuga przy ambonie pokazuje, dokąd wiatr niesie twój zapach. Jej długość to obraz, a nie pomiar: aplikacja nie wie, z jakiej odległości zwierzyna cię wyczuje. „Na granicy” znaczy, że wiatr wieje z kierunku tuż obok twoich dobrych wiatrów. Aplikacja nie zna ukształtowania terenu, lasu ani zawirowań."
 }

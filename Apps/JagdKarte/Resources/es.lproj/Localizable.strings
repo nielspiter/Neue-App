@@ -201,7 +201,6 @@
 "q.welcome.title" = "¿Qué puesto encaja con el viento de hoy?";
 "q.welcome.sub" = "El mapa de tu coto muestra hacia dónde va tu olor.";
 "q.finish" = "Continuar";
-"wind.now" = "Viento ahora";
 "wind.at" = "Viento a las %@";
 "plan.title" = "Gira el viento";
 "plan.hint" = "Toca el anillo. Los puestos verdes van bien, los naranjas van justos, los rojos no sirven.";
@@ -269,6 +268,8 @@
 "sit.moonset" = "Puesta de la luna";
 "sit.footer.short" = "Las horas son orientativas. Mandan la visibilidad en el lugar y la normativa local.";
 "about.title" = "Cómo calcula la app";
+"about.scent.t" = "Olor y viento";
+"about.scent" = "La estela del puesto muestra hacia dónde lleva el viento tu olor. Su longitud es una imagen, no una medición: la app no sabe a qué distancia te huele la caza. «Justo» significa que el viento viene de una dirección contigua a tus vientos buenos. La app no conoce el relieve, el bosque ni los remolinos.";
 "about.light.t" = "Luz de tiro";
 "about.light" = "La app usa el crepúsculo civil: desde que el sol está 6 grados bajo el horizonte por la mañana hasta el mismo punto por la tarde. El bosque, la niebla y las nubes quitan luz. Entonces hay que parar antes.";
 "about.night.t" = "Hora nocturna";
@@ -406,7 +407,7 @@
 "me.wins.at" = "Éxito hasta ahora con viento del %@.";
 "me.wins.most" = "Más éxitos con viento del %@.";
 "me.wins.none" = "aún sin éxito con viento anotado";
-"me.wins.empty" = "Aún vacío: cuando anotes una captura con puesto y viento, aparecerá un punto en ese puesto.";
+"me.wins.empty" = "Aún vacío: cuando anotes una captura con puesto y viento, el anillo de ese puesto mostrará el número de días con éxito.";
 "me.wins.noWind" = "Sin viento anotado: %d";
 "pay.perYear" = "al año";
 "pay.perMonth.short" = "al mes";
@@ -465,3 +466,6 @@
 "log.sittings" = "Esperas";
 "log.sittings.empty" = "Abre un puesto en el mapa y toca «Empezar la espera». Al terminarla, aparece aquí.";
 "log.sittings.open" = "Ir al mapa";
+"seat.today" = "Ver hoy";
+"me.facilities" = "Instalaciones: %d";
+"draw.redrawn" = "Nuevo límite guardado";

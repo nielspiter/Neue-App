@@ -398,7 +398,6 @@
  "demo.wallow": "O Charco",
  "demo.new": "A Faia",
  "demo.revier2": "Vale dos Amieiros",
- "wind.now": "Vento agora",
  "wind.at": "Vento às %@",
  "plan.hint": "Toca no anel. Os postos verdes servem, os laranja estão no limite, os vermelhos não servem.",
  "plan.fit": "Postos que servem: %1$d de %2$d.",
@@ -466,6 +465,11 @@
  "me.wins.at": "Êxito até agora com vento de %@.",
  "me.wins.most": "Mais êxitos com vento de %@.",
  "me.wins.none": "ainda sem êxito com vento registado",
- "me.wins.empty": "Ainda vazio: quando registares um abate com posto e vento, aparece aqui um ponto.",
- "me.wins.noWind": "Sem vento registado: %d"
+ "me.wins.empty": "Ainda vazio: quando registares um abate com posto e vento, o anel desse posto mostra o número de dias com êxito.",
+ "me.wins.noWind": "Sem vento registado: %d",
+ "seat.today": "Ver hoje",
+ "me.facilities": "Instalações: %d",
+ "draw.redrawn": "Novo limite guardado",
+ "about.scent.t": "Cheiro e vento",
+ "about.scent": "O rasto no posto mostra para onde o vento leva o teu cheiro. O comprimento é uma imagem, não uma medição: a app não sabe a que distância a caça te cheira. «À justa» quer dizer que o vento vem de uma direção ao lado dos teus ventos bons. A app não conhece o relevo, a mata nem os redemoinhos."
 }

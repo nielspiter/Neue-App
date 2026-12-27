@@ -398,7 +398,6 @@
  "demo.wallow": "La Souille",
  "demo.new": "Le Hêtre",
  "demo.revier2": "Le Vallon des Aulnes",
- "wind.now": "Vent actuel",
  "wind.at": "Vent à %@",
  "plan.hint": "Touche l’anneau. Les postes verts sont bons, les orange sont limites, les rouges ne vont pas.",
  "plan.fit": "Bons postes : %1$d sur %2$d.",
@@ -466,6 +465,11 @@
  "me.wins.at": "Réussites jusqu’ici par vent de secteur %@.",
  "me.wins.most": "Le plus de réussites par vent de secteur %@.",
  "me.wins.none": "pas encore de réussite avec vent noté",
- "me.wins.empty": "Encore vide : dès que tu notes un prélèvement avec poste et vent, un point apparaît à ce poste.",
- "me.wins.noWind": "Sans vent noté : %d"
+ "me.wins.empty": "Encore vide : dès que tu notes un prélèvement avec poste et vent, le cercle de ce poste indique le nombre de jours de réussite.",
+ "me.wins.noWind": "Sans vent noté : %d",
+ "seat.today": "Voir aujourd’hui",
+ "me.facilities": "Installations : %d",
+ "draw.redrawn": "Nouvelle limite enregistrée",
+ "about.scent.t": "Odeur et vent",
+ "about.scent": "Le panache au poste montre où le vent emporte ton odeur. Sa longueur est une image, pas une mesure : l’app ne sait pas à quelle distance le gibier te sent. « Limite » veut dire que le vent vient d’une direction voisine de tes bons vents. L’app ne connaît ni le relief, ni la forêt, ni les tourbillons."
 }

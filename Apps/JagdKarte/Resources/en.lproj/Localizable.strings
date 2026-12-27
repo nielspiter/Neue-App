@@ -201,7 +201,6 @@
 "q.welcome.title" = "Which stand suits today’s wind?";
 "q.welcome.sub" = "The map of your ground shows where your scent drifts.";
 "q.finish" = "Continue";
-"wind.now" = "Wind now";
 "wind.at" = "Wind at %@";
 "plan.title" = "Turn the wind";
 "plan.hint" = "Tap the ring. Green stands work, orange ones are borderline, red ones don’t work.";
@@ -269,6 +268,8 @@
 "sit.moonset" = "Moonset";
 "sit.footer.short" = "All times are guide values. What counts is visibility on site and your local law.";
 "about.title" = "How the app calculates";
+"about.scent.t" = "Scent and wind";
+"about.scent" = "The plume at a stand shows where the wind carries your scent. Its length is a picture, not a measurement: the app does not know how far game can smell you. “Borderline” means the wind comes from one direction beside your good winds. The app does not know terrain, woods or eddies.";
 "about.light.t" = "Shooting light";
 "about.light" = "The app uses civil twilight: from the moment the sun is 6 degrees below the horizon in the morning until the same point in the evening. Woods, fog and clouds take light away. Then you have to stop earlier.";
 "about.night.t" = "Night time";
@@ -406,7 +407,7 @@
 "me.wins.at" = "Success so far with wind from the %@.";
 "me.wins.most" = "Most success with wind from the %@.";
 "me.wins.none" = "no success with wind yet";
-"me.wins.empty" = "Still empty: once you log a harvest with a stand and wind, a dot appears at that stand.";
+"me.wins.empty" = "Still empty: once you log a harvest with a stand and wind, the ring of that stand shows the number of successful days.";
 "me.wins.noWind" = "Without wind noted: %d";
 "pay.perYear" = "per year";
 "pay.perMonth.short" = "per month";
@@ -465,3 +466,6 @@
 "log.sittings" = "Sittings";
 "log.sittings.empty" = "Open a stand on the map and tap “Start sitting”. Once you end it, it appears here.";
 "log.sittings.open" = "To the map";
+"seat.today" = "Show today";
+"me.facilities" = "Facilities: %d";
+"draw.redrawn" = "New boundary saved";

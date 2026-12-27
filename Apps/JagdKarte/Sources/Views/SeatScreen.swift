@@ -11,6 +11,8 @@ struct SeatScreen: View {
     let timeline: WindTimeline
     /// Gewählte Stunde der Karte, `nil` = jetzt.
     let hour: Date?
+    /// Ein anderer Tag als heute, im Ansitz gewählt; `nil` = heute. Dann gilt alles hier für diesen Tag und kein Ansitz beginnt.
+    let otherDay: Date?
     let near: Coord?
     let onEntry: (EntryKind, Coord?, UUID?) -> Void
     let onMove: () -> Void
@@ -180,6 +182,7 @@ struct SeatScreen: View {
     /// Beim laufenden Ansitz sagt nur das Bild, wohin der Wind dreht; vorgelesen steht es darum dabei.
     private var spokenPicture: String {
         guard let slot else { return seat.kind.title }
+        if otherDay != nil { return windLine + ", " + outlook.fit.title }
         let now = WindText.spoken(slot.direction, slot.strength) + ", " + outlook.fit.title
         guard isRunningHere, let turn else { return now }
         return now + ", " + SeatText.hour(turn.date) + ": " + WindText.spoken(turn.direction, turn.strength) + ", " + seat.fit(turn.direction).title
@@ -236,7 +239,7 @@ struct SeatScreen: View {
     }
 
     @ViewBuilder private var weatherCredit: some View {
-        if isSeat, wind.fromForecast, slot != nil { WeatherCredit() }
+        if isSeat, otherDay != nil || wind.fromForecast, slot != nil { WeatherCredit() }
     }
 
     /// Rose, Entfernungen und Zeichen, alle um denselben Mittelpunkt.
@@ -338,11 +341,7 @@ struct SeatScreen: View {
         .padding(.horizontal, 20)
     }
 
-    private var windLine: String {
-        guard let slot else { return T("sit.reason.noWind") }
-        let value = T("map.wind", SeatText.wind(slot.direction, slot.strength))
-        return slot.isNow ? value : SeatText.hour(slot.date) + ", " + value
-    }
+    private var windLine: String { SeatText.windLine(slot, day: otherDay) }
 
     // MARK: Blatt
 
@@ -481,7 +480,7 @@ struct SeatScreen: View {
 
     // MARK: Ansitz und Einträge
 
-    private var isRunningHere: Bool { sittings.running?.seatID == seat.id }
+    private var isRunningHere: Bool { otherDay == nil && sittings.running?.seatID == seat.id }
 
     private func showLog() {
         focus.logPart = .sittings
@@ -502,14 +501,18 @@ struct SeatScreen: View {
         }
     }
 
-    /// „Ansitz beginnen“; läuft anderswo einer, steht darüber wo.
-    private var beginPart: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if let running = sittings.running {
-                Text(T("sitting.elsewhere", running.seatName, running.startText())).jk(15).foregroundStyle(AppRecipe.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+    /// „Ansitz beginnen“; läuft anderswo einer, steht darüber wo. An einem anderen Tag führt der Knopf zurück zu heute.
+    @ViewBuilder private var beginPart: some View {
+        if otherDay != nil {
+            Button(T("seat.today")) { Haptics.tap(); focus.open(seat.id) }.buttonStyle(.jkPrimary)
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                if let running = sittings.running {
+                    Text(T("sitting.elsewhere", running.seatName, running.startText())).jk(15).foregroundStyle(AppRecipe.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button(T(sittings.running == nil ? "sitting.begin" : "sitting.switch"), action: toggleSitting).buttonStyle(.jkPrimary)
             }
-            Button(T(sittings.running == nil ? "sitting.begin" : "sitting.switch"), action: toggleSitting).buttonStyle(.jkPrimary)
         }
     }
 
@@ -533,7 +536,7 @@ struct SeatScreen: View {
 
     /// Der bessere Sitz mit Rose, Name und Urteil statt eines schwarzen Knopfs: Man sieht vor dem Tippen, wohin es geht.
     private func betterRow(_ better: Facility) -> some View {
-        Button { Haptics.tap(); focus.seatID = better.id } label: {
+        Button { Haptics.tap(); focus.open(better.id, on: otherDay) } label: {
             HStack(spacing: 14) {
                 if !big {
                     ZStack {

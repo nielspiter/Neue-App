@@ -64,7 +64,7 @@ final class WindStore {
             updatedAt = ScreenshotSupport.now
             if defaults.bool(forKey: "shotForecast") {
                 fromForecast = true
-                hourly = DemoData.hours(after: ScreenshotSupport.now, calendar: calendar)
+                hourly = DemoData.hours(after: ScreenshotSupport.now, calendar: calendar) + DemoData.tomorrow(after: ScreenshotSupport.now, calendar: calendar)
             }
             return
         }
@@ -221,6 +221,14 @@ final class WindStore {
     /// Wind von jetzt bis zum Ende des Büchsenlichts (Regel siehe `WindTimeline`).
     func timeline(now: Date, dusk: Date?) -> WindTimeline {
         WindTimeline.make(now: now, current: wind(at: now, now: now), isForecast: fromForecast, hourly: hourly, dusk: dusk, calendar: calendar)
+    }
+
+    /// Wind für einen gewählten Tag. Heute: von jetzt bis zum Lichtende. An anderen Tagen nur der Apple-Stundenwert zum Lichtende, nie der heutige Handwert.
+    func timeline(on day: Date, now: Date, place: Coord?) -> WindTimeline {
+        let dusk = place.flatMap { Astro.day(day, lat: $0.lat, lon: $0.lon, calendar: calendar).civilDusk }
+        if calendar.isDate(day, inSameDayAs: now) { return timeline(now: now, dusk: dusk) }
+        guard let h = wind(at: dusk ?? day, now: now) else { return WindTimeline() }
+        return WindTimeline(slots: [WindSlot(date: h.date, isNow: false, direction: h.direction, strength: h.strength)], lightEnd: nil)
     }
 
     /// Ist der jetzige Wert älter als eine Stunde? Dann steht seine Uhrzeit dabei statt „jetzt“.

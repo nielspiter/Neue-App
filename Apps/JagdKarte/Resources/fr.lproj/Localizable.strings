@@ -201,7 +201,6 @@
 "q.welcome.title" = "Quel poste convient au vent du jour ?";
 "q.welcome.sub" = "La carte de ton territoire montre où va ton odeur.";
 "q.finish" = "Continuer";
-"wind.now" = "Vent actuel";
 "wind.at" = "Vent à %@";
 "plan.title" = "Fais tourner le vent";
 "plan.hint" = "Touche l’anneau. Les postes verts sont bons, les orange sont limites, les rouges ne vont pas.";
@@ -269,6 +268,8 @@
 "sit.moonset" = "Coucher de lune";
 "sit.footer.short" = "Les heures sont indicatives. Seuls comptent la visibilité sur place et le droit local.";
 "about.title" = "Comment l’app calcule";
+"about.scent.t" = "Odeur et vent";
+"about.scent" = "Le panache au poste montre où le vent emporte ton odeur. Sa longueur est une image, pas une mesure : l’app ne sait pas à quelle distance le gibier te sent. « Limite » veut dire que le vent vient d’une direction voisine de tes bons vents. L’app ne connaît ni le relief, ni la forêt, ni les tourbillons.";
 "about.light.t" = "Lumière de tir";
 "about.light" = "L’app utilise le crépuscule civil : du moment où le soleil est à 6 degrés sous l’horizon le matin jusqu’au même point le soir. Forêt, brouillard et nuages prennent de la lumière. Il faut alors arrêter plus tôt.";
 "about.night.t" = "Heure de nuit";
@@ -406,7 +407,7 @@
 "me.wins.at" = "Réussites jusqu’ici par vent de secteur %@.";
 "me.wins.most" = "Le plus de réussites par vent de secteur %@.";
 "me.wins.none" = "pas encore de réussite avec vent noté";
-"me.wins.empty" = "Encore vide : dès que tu notes un prélèvement avec poste et vent, un point apparaît à ce poste.";
+"me.wins.empty" = "Encore vide : dès que tu notes un prélèvement avec poste et vent, le cercle de ce poste indique le nombre de jours de réussite.";
 "me.wins.noWind" = "Sans vent noté : %d";
 "pay.perYear" = "par an";
 "pay.perMonth.short" = "par mois";
@@ -465,3 +466,6 @@
 "log.sittings" = "Affûts";
 "log.sittings.empty" = "Ouvre un poste sur la carte et touche « Commencer l’affût ». Une fois terminé, il apparaît ici.";
 "log.sittings.open" = "Vers la carte";
+"seat.today" = "Voir aujourd’hui";
+"me.facilities" = "Installations : %d";
+"draw.redrawn" = "Nouvelle limite enregistrée";

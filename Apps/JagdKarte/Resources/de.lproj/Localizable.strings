@@ -201,7 +201,6 @@
 "q.welcome.title" = "Welcher Sitz passt heute zum Wind?";
 "q.welcome.sub" = "Auf der Karte deines Reviers siehst du, wohin dein Geruch zieht.";
 "q.finish" = "Weiter";
-"wind.now" = "Wind jetzt";
 "wind.at" = "Wind um %@";
 "plan.title" = "Dreh den Wind";
 "plan.hint" = "Tippe auf den Ring. Grüne Sitze passen, orange sind knapp, rote passen nicht.";
@@ -269,6 +268,8 @@
 "sit.moonset" = "Monduntergang";
 "sit.footer.short" = "Alle Zeiten sind Richtwerte. Es zählen die Sicht vor Ort und das Recht deines Landes.";
 "about.title" = "So rechnet die App";
+"about.scent.t" = "Geruch und Wind";
+"about.scent" = "Die Fahne am Sitz zeigt, wohin der Wind deinen Geruch trägt. Ihre Länge ist ein Bild, keine Messung: Wie weit Wild dich wittert, weiß die App nicht. „Knapp“ heißt: Der Wind kommt eine Richtung neben deinen guten Winden. Gelände, Wald und Wirbel kennt die App nicht.";
 "about.light.t" = "Büchsenlicht";
 "about.light" = "Die App nimmt die bürgerliche Dämmerung: von dem Moment, in dem die Sonne morgens 6 Grad unter dem Horizont steht, bis zum selben Stand am Abend. Wald, Nebel und Wolken kosten Licht. Dann ist früher Schluss.";
 "about.night.t" = "Nachtzeit";
@@ -406,7 +407,7 @@
 "me.wins.at" = "Bisher Erfolg bei Wind aus %@.";
 "me.wins.most" = "Am häufigsten Erfolg bei Wind aus %@.";
 "me.wins.none" = "noch kein Erfolg mit Wind";
-"me.wins.empty" = "Noch leer: Trägst du einen Abschuss mit Sitz und Wind ein, steht hier bei diesem Sitz ein Punkt.";
+"me.wins.empty" = "Noch leer: Trägst du einen Abschuss mit Sitz und Wind ein, steht am Kranz dieses Sitzes die Zahl der Tage mit Erfolg.";
 "me.wins.noWind" = "Ohne Windangabe: %d";
 "pay.perYear" = "pro Jahr";
 "pay.perMonth.short" = "pro Monat";
@@ -465,3 +466,6 @@
 "log.sittings" = "Ansitze";
 "log.sittings.empty" = "Öffne auf der Karte einen Sitz und tippe auf „Ansitz beginnen“. Nach dem Beenden steht er hier.";
 "log.sittings.open" = "Zur Karte";
+"seat.today" = "Heute zeigen";
+"me.facilities" = "Einrichtungen: %d";
+"draw.redrawn" = "Neue Grenze gesichert";

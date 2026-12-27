@@ -261,6 +261,13 @@ enum SeatText {
         return T(fit == .borderline ? "seat.now.tight" : "seat.now.bad")
     }
 
+    /// Zeile unter dem Namen auf der Sitzseite: „Wind SW 3 Bft“, zu einer gewählten Stunde „16 Uhr, Wind …“, an einem anderen Tag mit dem Tag davor.
+    static func windLine(_ slot: WindSlot?, day: Date?) -> String {
+        guard let slot else { return day.map { $0.shortDay + ": " + T("sit.wind.unknownDay") } ?? T("sit.reason.noWind") }
+        let value = T("map.wind", wind(slot.direction, slot.strength))
+        return [day?.shortDay, slot.isNow ? nil : hour(slot.date), value].compactMap { $0 }.joined(separator: ", ")
+    }
+
     /// Der eine Satz im Sitzblatt. `turn`: erste Stunde mit einer anderen Windrichtung; passt sie auch, steht das dabei.
     /// `tellsWhen` = false, wenn „Passt ab“ schon als Überschrift dasteht.
     static func advice(_ outlook: SeatOutlook, good: [WindDir], wind: WindDir?, turn: WindSlot? = nil, tellsWhen: Bool = true) -> String {

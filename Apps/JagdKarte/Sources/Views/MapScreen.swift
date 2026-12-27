@@ -52,7 +52,7 @@ struct MapScreen: View {
     @AppStorage("map.kind") private var kindRaw = MapKind.standard.rawValue
     @AppStorage("map.facilities") private var showSeats = true
     /// Kirrung, Suhle, Kamera … erst auf Wunsch oder beim Hineinzoomen: Die Karte beantwortet zuerst, wohin man heute geht.
-    @AppStorage("map.others.on") private var showOthers = false
+    @AppStorage(OthersLayer.key) private var showOthers = false
     // Abschüsse nur auf Wunsch oder beim Hineinzoomen.
     @AppStorage("map.harvests.on") private var showHarvests = false
     /// Eigene Sichtungen als Trittsiegel: Sie zeigen, welches Wild wo steht und ob der Geruch dorthin zieht. Auf Wunsch unter „Ebenen“
@@ -77,6 +77,8 @@ struct MapScreen: View {
     @State private var mapSize: CGSize = .zero
     /// Gesetzt: die Grenze dieses Reviers wird neu gezeichnet.
     @State private var redrawing: Revier?
+    /// Gesetzt nach dem Neuzeichnen: die neue Größe. Die Namensfrage, die sie beim ersten Zeichnen nennt, kommt dann nicht.
+    @State private var newSize: String?
     @State private var locationDenied = false
     /// Gewählte Stunde auf dem Lichtband, `nil` = jetzt.
     @State private var hour: Date?
@@ -106,9 +108,10 @@ struct MapScreen: View {
     private var lineColor: Color { kind == .standard ? AppRecipe.ink : .white }
     /// Auf Luftbildern immer die Nachtfarben: weiße Schrift mit dunklem Schein ist über Wald und Feld klar zu lesen.
     private var markScheme: ColorScheme { kind == .standard ? scheme : .dark }
-    private var shownFacilities: [Facility] {
-        guard showSeats || showOthers else { return [] }
-        return facilities.filter { $0.kind.isSeat ? showSeats : showOthers || near }
+    private var shownFacilities: [Facility] { Self.shown(facilities, seats: showSeats, others: showOthers, near: near) }
+    /// Sitze nach ihrem Schalter; Kirrung, Kamera und Co. nach ihrem oder aus der Nähe immer, unabhängig von den Sitzen.
+    static func shown(_ facilities: [Facility], seats: Bool, others: Bool, near: Bool) -> [Facility] {
+        facilities.filter { $0.kind.isSeat ? seats : others || near }
     }
     private var openSeat: Facility? { facilities.first { $0.id == focus.seatID } }
 
@@ -123,6 +126,9 @@ struct MapScreen: View {
     private var dusk: Date? { place.flatMap { Astro.day(now, lat: $0.lat, lon: $0.lon).civilDusk } }
     /// Wind von jetzt bis zum Lichtende.
     private var timeline: WindTimeline { wind.timeline(now: now, dusk: dusk) }
+    /// Tag des Sitzblatts, wenn er im Ansitz gewählt wurde und nicht heute ist.
+    private var seatDay: Date? { focus.seatDay.flatMap { Calendar.current.isDate($0, inSameDayAs: now) ? nil : $0 } }
+    private var seatTimeline: WindTimeline { seatDay.map { wind.timeline(on: $0, now: now, place: place) } ?? timeline }
     /// Der Wind, den Kopf, Fahnen und Farben zeigen: jetzt oder zur gewählten Stunde.
     private var slot: WindSlot? { timeline.starting(at: hour).now }
 
@@ -195,6 +201,9 @@ struct MapScreen: View {
                 sittings.begin(seatID: f.id, name: f.name, revierID: f.revierID, at: ScreenshotSupport.now.addingTimeInterval(-95 * 60))
                 focus.seatID = f.id
             }
+            if ScreenshotSupport.open == "seatTomorrow", focus.seatID == nil, let f = facilities.first(where: { $0.name == DemoData.bestSeat }) {
+                focus.open(f.id, on: ScreenshotSupport.now.addingTimeInterval(86_400))
+            }
             if ScreenshotSupport.open == "wind" { showWind = true }
             if ScreenshotSupport.open == "layers" { showLayers = true }
         }
@@ -214,13 +223,18 @@ struct MapScreen: View {
             if !drawing, moving == nil { header.accessibilityHidden(openSeat != nil) }
             footer.accessibilityHidden(openSeat != nil)
             if let seat = openSeat {
-                SeatScreen(seat: seat, timeline: timeline, hour: hour, near: location.last, onEntry: onEntry,
+                SeatScreen(seat: seat, timeline: seatTimeline, hour: seatDay == nil ? hour : nil, otherDay: seatDay, near: location.last, onEntry: onEntry,
                            onMove: { focus.seatID = nil; moving = seat; aim(at: seat.coord, span: 0.008) }, onEdit: { editing = seat })
                     .transition(.opacity)
             }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: focus.seatID)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: showsExample)
+        .alert(T("draw.redrawn"), isPresented: Binding(get: { newSize != nil }, set: { if !$0 { newSize = nil } }), presenting: newSize) { _ in
+            Button(T("common.done"), role: .cancel) {}
+        } message: { size in
+            Text(size)
+        }
         // Werden Kopf oder Blatt höher oder niedriger, passt sich der Ausschnitt an, solange niemand die Karte selbst bewegt hat.
         .onChange(of: cardHeight) { _, _ in reframe() }
         .onChange(of: headBottom) { _, _ in reframe() }
@@ -1038,8 +1052,7 @@ struct MapScreen: View {
             askName = true
             return
         }
-        r.boundary = draft
-        RevierAssign.apply(r, known: reviere, facilities: facilities, harvests: harvests, sightings: sightings)
+        newSize = RevierAssign.redraw(r, to: draft, known: reviere, facilities: facilities, harvests: harvests, sightings: sightings)
         try? context.save()
         drawing = false
         draft = []

@@ -1,4 +1,4 @@
-# VentoMap (Arbeitsname Jagd-Karte): Store-Paket (Entwurf, Stand 14.12.2026)
+# VentoMap (Arbeitsname Jagd-Karte): Store-Paket (Entwurf, Stand 27.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
 Grundlage: App-Stand auf `claude/jagdkarte-leitbild` (14.12.2026: `Sources/`, `strings_gen.py`, `i18n/<sprache>.json`),
@@ -26,9 +26,9 @@ Regeln für diesen Text:
   für Österreich und die Schweiz gelten eigene Regeln (Prüfung 22.12.). Eine Bundesland-Auswahl gibt es erst mit geprüften Jagdzeiten.
 - Stichwörter: höchstens 100 Zeichen, kommagetrennt ohne Leerzeichen nach Kommas, keine Wörter aus Name oder Untertitel doppelt.
 
-Längen sind am 14.12.2026 mit Python (`len()`) nachgezählt: Name und Untertitel höchstens 30, Werbetext höchstens 170,
+Längen sind am 14.12.2026 (Beschreibungen am 27.12.2026) mit Python (`len()`) nachgezählt: Name und Untertitel höchstens 30, Werbetext höchstens 170,
 Stichwörter höchstens 100. Die Zahl in Klammern ist die gezählte Länge.
-Beschreibungen: 2.484 (EN) bis 2.792 (FR) Zeichen, davon rund 130 für die beiden Pflicht-Links (Grenze bei Apple: 4.000).
+Beschreibungen: 2.719 (Português (Portugal)) bis 3.015 (Français) Zeichen, davon rund 130 für die beiden Pflicht-Links (Grenze bei Apple: 4.000).
 
 ## Botschaften gegen die Ärgernisse im Markt (ohne Konkurrenten zu nennen)
 
@@ -36,7 +36,7 @@ Beschreibungen: 2.484 (EN) bis 2.792 (FR) Zeichen, davon rund 130 für die beide
 | --- | --- | --- |
 | Gratis-Stufe zu knapp (wenige Markierungen, wenige Stück Strecke im Jahr) | „Gratis: 1 Revier, 8 Einrichtungen, Strecke und Sichtungen unbegrenzt.“ | `freeReviere = 1`, `freeFacilities = 8`; Strecke und Sichtungen ohne Grenze im Code |
 | Konto und Cloud-Zwang, Daten auf fremden Servern | „Kein Konto. Deine Reviere, Sitze und Strecke bleiben auf deinem iPhone.“ | SwiftData lokal, keine Analyse-Dienste, `PrivacyInfo.xcprivacy` ohne gesammelte Daten |
-| Wind nur als Kompass, man rechnet selbst | „Welcher Sitz passt heute? Grün, gelb oder rot auf der Karte, mit Begründung.“ | `WindFit` je Sitz aus guten Windrichtungen und dem Wind des Tages (von Hand gesetzt) |
+| Wind nur als Kompass, man rechnet selbst | „Welcher Sitz passt heute? Grün, orange oder rot auf der Karte, mit Begründung.“ | `WindFit` je Sitz aus guten Windrichtungen und dem Wind (von Hand oder auf Wunsch aus Apple Wetter) |
 | Wichtiges erst im teuren Abo | „Welcher Sitz passt heute?, Büchsenlicht und Mond sind gratis.“ | nur Reviere über 1, Einrichtungen über 8, Strecke je Sitz und CSV sind gesperrt |
 | „Offline-Karten“-Versprechen, die dann nicht tragen | „Das Kartenbild braucht Netz. Deine Einträge gehen immer auch ohne Netz.“ | MapKit lädt keine Kartenpakete; Einträge liegen lokal |
 | Wochenabo, Bezahlseite vor dem Nutzen | „Kein Wochenabo. Erst das Revier, dann die Bezahlseite.“ | Einstieg `planThenMain`, nur Jahres- und Monatsabo |
@@ -57,13 +57,13 @@ DIE KARTE
 • Revier zeichnen: Ecken der Grenze antippen, die App nennt die Fläche in Hektar.
 • 13 Arten von Einrichtungen, vom Hochsitz und der Kanzel über Kirrung und Wildkamera bis zum Rettungspunkt.
 • Langer Druck auf die Karte: Abschuss, Sichtung oder Einrichtung genau dort eintragen.
-• Tipp auf einen Sitz: wohin dein Geruch beim heutigen Wind zieht, Entfernungsringe 100–300 m, letzte Erlegung und Sichtung.
+• Tipp auf einen Sitz: wohin dein Geruch beim heutigen Wind zieht und der jüngste Eintrag von dort. Entfernungsringe 100–300 m auf Wunsch.
 
 WELCHER SITZ PASST HEUTE?
-Für jeden Sitz wählst du die guten Windrichtungen, den Wind des Tages setzt du von Hand. Die Karte zeigt jeden Sitz grün, gelb oder rot, mit Begründung. Auf Wunsch kommt der Wind aus Apple Wetter, auch für die nächsten Tage (dazu geht nur die gerundete Reviermitte an Apple).
+Für jeden Sitz wählst du die guten Windrichtungen, den Wind stellst du von Hand ein oder holst ihn auf Wunsch aus Apple Wetter, auch für die nächsten Tage (dazu geht nur die gerundete Reviermitte an Apple). Die Karte zeigt jeden Sitz grün, orange oder rot, mit Begründung.
 
 ANSITZ HEUTE
-Sonnenauf- und -untergang, Büchsenlicht als Richtwert (bürgerliche Dämmerung), Nachtzeit nach § 19 BJagdG als Hinweis und die Mondphase. Auf dem iPhone gerechnet, auch ohne Netz. Maßgeblich sind Sicht und Landesrecht.
+Sonnenauf- und -untergang, Büchsenlicht als Richtwert (bürgerliche Dämmerung), Nachtzeit nach § 19 BJagdG als Hinweis und die Mondphase. Auf dem iPhone gerechnet, auch ohne Netz. Maßgeblich sind Sicht und Landesrecht. Mit „Ansitz beginnen“ merkt sich die App Sitz, Beginn und Ende.
 
 STRECKE UND SICHTUNGEN
 • Abschuss mit wenigen Tipps: Wildart, Geschlecht, Altersklasse, Gewicht, Jagdart, Sitz, Foto und Notiz.
@@ -75,7 +75,7 @@ GUT ZU WISSEN
 • Kein Konto, keine Analyse-Dienste, keine KI. Alle Einträge, Fotos und dein Standort bleiben nur auf diesem iPhone. Sicherung als Datei.
 • Das Kartenbild kommt von Apple-Karten und braucht Netz. Deine Einträge gehen immer auch ohne Netz.
 • Keine Flurstücke, keine Eigentümer- oder Katasterdaten.
-• 8 Sprachen, wählbar unter Ich → Sprache. Rechtsangaben (Nachtzeit, Jagdjahr) nach deutschem Bundesjagdgesetz; in Österreich und der Schweiz gelten eigene Regeln.
+• 8 Sprachen, wählbar unter Ich → Aussehen und Sprache. Rechtsangaben (Nachtzeit, Jagdjahr) nach deutschem Bundesjagdgesetz; in Österreich und der Schweiz gelten eigene Regeln.
 
 PREMIUM
 • Gratis ohne Ablauf: 1 Revier, 8 Einrichtungen, Strecke und Sichtungen unbegrenzt, „Welcher Sitz passt heute?“, Büchsenlicht und Mond.
@@ -105,13 +105,13 @@ THE MAP
 • Draw your hunting ground: tap the boundary corners and the app shows the area in hectares.
 • 13 facility types, from high seat and enclosed stand to bait site, trail camera and rescue point.
 • Long-press the map to add a harvest, sighting or facility exactly there.
-• Tap a stand: where your scent drifts in today's wind, rings at 100–300 m, last harvest and sighting.
+• Tap a stand: where your scent drifts in today's wind and the latest entry from there. Distance rings at 100–300 m if you like.
 
 WHICH STAND FITS TODAY?
-For each stand you choose the good wind directions; you set today's wind by hand. The map shows every stand in green, yellow or red, with the reason. If you like, the wind comes from Apple Weather, also for the coming days (only the rounded centre of your ground is sent to Apple).
+For each stand you choose the good wind directions; you set the wind by hand or, if you like, get it from Apple Weather, also for the coming days (only the rounded centre of your ground is sent to Apple). The map shows every stand in green, orange or red, with the reason.
 
 HUNT TODAY
-Sunrise and sunset, shooting light as a guide (civil twilight), night time under German hunting law (§ 19 BJagdG) as a note, and the moon phase. Calculated on your iPhone, even offline. Visibility and local law decide.
+Sunrise and sunset, shooting light as a guide (civil twilight), night time under German hunting law (§ 19 BJagdG) as a note, and the moon phase. Calculated on your iPhone, even offline. Visibility and local law decide. With "Start sitting" the app keeps the stand, start and end.
 
 HARVESTS AND SIGHTINGS
 • Log a harvest in a few taps: species, sex, age class, weight, hunt type, stand, photo and note.
@@ -123,7 +123,7 @@ GOOD TO KNOW
 • No account, no analytics, no AI. All entries, photos and your location stay on this iPhone only. Backup as a file.
 • Map imagery comes from Apple Maps and needs a connection. Your entries always work offline.
 • No land parcels, no owner or land registry data.
-• 8 languages, chosen under Me → Language. Legal times (night time, hunting year) follow German federal hunting law; Austria and Switzerland have their own rules.
+• 8 languages, chosen under Me → Appearance and language. Legal times (night time, hunting year) follow German federal hunting law; Austria and Switzerland have their own rules.
 
 PREMIUM
 • Free with no expiry: 1 hunting ground, 8 facilities, unlimited harvests and sightings, "Which stand fits today?", shooting light and moon.
@@ -153,13 +153,13 @@ LA CARTE
 • Dessiner le territoire : touche les angles de la limite, l'app indique la surface en hectares.
 • 13 types d'installations, du mirador et du mirador fermé à l'agrainage, la caméra de chasse et le point de secours.
 • Appui long sur la carte : prélèvement, observation ou installation à cet endroit précis.
-• Touche un poste : où part ton odeur avec le vent du jour, cercles 100–300 m, dernier prélèvement et dernière observation.
+• Touche un poste : où part ton odeur avec le vent du jour et la dernière entrée de ce poste. Cercles 100–300 m si tu le souhaites.
 
 QUEL POSTE CONVIENT AUJOURD'HUI ?
-Pour chaque poste, tu choisis les bonnes directions du vent ; le vent du jour, tu le règles à la main. La carte montre chaque poste en vert, jaune ou rouge, avec la raison. Si tu le souhaites, le vent vient de Météo Apple, aussi pour les jours suivants (seul le centre arrondi du territoire est envoyé à Apple).
+Pour chaque poste, tu choisis les bonnes directions du vent ; le vent, tu le règles à la main ou, si tu le souhaites, il vient de Météo Apple, aussi pour les jours suivants (seul le centre arrondi du territoire est envoyé à Apple). La carte montre chaque poste en vert, orange ou rouge, avec la raison.
 
 AFFÛT DU JOUR
-Lever et coucher du soleil, lumière de tir indicative (crépuscule civil), nuit selon le § 19 BJagdG (loi allemande) à titre indicatif et phase de lune. Calculé sur l'iPhone, même hors ligne. La visibilité et le droit local font foi.
+Lever et coucher du soleil, lumière de tir indicative (crépuscule civil), nuit selon le § 19 BJagdG (loi allemande) à titre indicatif et phase de lune. Calculé sur l'iPhone, même hors ligne. La visibilité et le droit local font foi. Avec « Commencer l'affût », l'app retient le poste, le début et la fin.
 
 TABLEAU ET OBSERVATIONS
 • Prélèvement en quelques touches : espèce, sexe, classe d'âge, poids, mode de chasse, poste, photo et note.
@@ -171,7 +171,7 @@ BON À SAVOIR
 • Pas de compte, pas de services d'analyse, pas d'IA. Entrées, photos et position restent uniquement sur cet iPhone. Sauvegarde dans un fichier.
 • Le fond de carte vient d'Apple Plans et nécessite une connexion. Tes entrées fonctionnent toujours hors ligne.
 • Pas de parcelles, pas de données de propriétaires ni de cadastre.
-• 8 langues, au choix sous Moi → Langue. Heure de nuit et année de chasse selon la loi fédérale allemande ; l’Autriche et la Suisse ont leurs propres règles.
+• 8 langues, au choix sous Moi → Apparence et langue. Heure de nuit et année de chasse selon la loi fédérale allemande ; l’Autriche et la Suisse ont leurs propres règles.
 
 PREMIUM
 • Gratuit sans limite de durée : 1 territoire, 8 installations, tableau et observations illimités, « Quel poste convient aujourd'hui ? », lumière de tir et lune.
@@ -201,13 +201,13 @@ EL MAPA
 • Dibujar el coto: toca las esquinas del límite y la app indica la superficie en hectáreas.
 • 13 tipos de instalaciones, desde torreta y torreta cerrada hasta cebadero, cámara de fototrampeo y punto de rescate.
 • Pulsación larga en el mapa: captura, avistamiento o instalación justo en ese punto.
-• Toca un puesto: hacia dónde va tu olor con el viento de hoy, anillos de 100–300 m, última captura y último avistamiento.
+• Toca un puesto: hacia dónde va tu olor con el viento de hoy y la última entrada de ese puesto. Anillos de 100–300 m si quieres.
 
 ¿QUÉ PUESTO ENCAJA HOY?
-Para cada puesto eliges los vientos favorables; el viento del día lo fijas a mano. El mapa muestra cada puesto en verde, amarillo o rojo, con el motivo. Si quieres, el viento llega de El Tiempo de Apple, también para los próximos días (solo se envía a Apple el centro redondeado del coto).
+Para cada puesto eliges los vientos favorables; el viento lo fijas a mano o, si quieres, llega de El Tiempo de Apple, también para los próximos días (solo se envía a Apple el centro redondeado del coto). El mapa muestra cada puesto en verde, naranja o rojo, con el motivo.
 
 ESPERA DE HOY
-Salida y puesta del sol, luz de tiro orientativa (crepúsculo civil), noche según el § 19 BJagdG (ley alemana) como aviso y fase lunar. Calculado en el iPhone, también sin conexión. Mandan la visibilidad y la normativa local.
+Salida y puesta del sol, luz de tiro orientativa (crepúsculo civil), noche según el § 19 BJagdG (ley alemana) como aviso y fase lunar. Calculado en el iPhone, también sin conexión. Mandan la visibilidad y la normativa local. Con «Empezar la espera» la app guarda puesto, inicio y fin.
 
 CAPTURAS Y AVISTAMIENTOS
 • Captura en pocos toques: especie, sexo, clase de edad, peso, modalidad, puesto, foto y nota.
@@ -219,7 +219,7 @@ CONVIENE SABER
 • Sin cuenta, sin servicios de análisis, sin IA. Entradas, fotos y ubicación se quedan solo en este iPhone. Copia de seguridad en un archivo.
 • La imagen del mapa viene de Mapas de Apple y necesita conexión. Tus entradas funcionan siempre sin conexión.
 • Sin parcelas catastrales ni datos de propietarios.
-• 8 idiomas, a elegir en Yo → Idioma. Hora nocturna y año cinegético según la ley federal alemana de caza; Austria y Suiza tienen sus propias normas.
+• 8 idiomas, a elegir en Yo → Aspecto e idioma. Hora nocturna y año cinegético según la ley federal alemana de caza; Austria y Suiza tienen sus propias normas.
 
 PREMIUM
 • Gratis y sin caducidad: 1 coto, 8 instalaciones, capturas y avistamientos ilimitados, «¿Qué puesto encaja hoy?», luz de tiro y luna.
@@ -249,13 +249,13 @@ LA MAPPA
 • Disegna la riserva: tocca gli angoli del confine e l'app indica la superficie in ettari.
 • 13 tipi di strutture, dall'altana e l'altana chiusa alla pasturazione, la fototrappola e il punto di soccorso.
 • Pressione lunga sulla mappa: abbattimento, avvistamento o struttura proprio in quel punto.
-• Tocca una postazione: dove va il tuo odore con il vento di oggi, cerchi 100–300 m, ultimo abbattimento e avvistamento.
+• Tocca una postazione: dove va il tuo odore con il vento di oggi e l'ultima voce di quella postazione. Cerchi 100–300 m se vuoi.
 
 QUALE POSTAZIONE VA BENE OGGI?
-Per ogni postazione scegli i venti favorevoli; il vento del giorno lo imposti a mano. La mappa mostra ogni postazione in verde, giallo o rosso, con il motivo. Se vuoi, il vento arriva da Meteo Apple, anche per i giorni successivi (ad Apple va solo il centro arrotondato della riserva).
+Per ogni postazione scegli i venti favorevoli; il vento lo imposti a mano o, se vuoi, arriva da Meteo Apple, anche per i giorni successivi (ad Apple va solo il centro arrotondato della riserva). La mappa mostra ogni postazione in verde, arancione o rosso, con il motivo.
 
 ASPETTO DI OGGI
-Alba e tramonto, luce di tiro indicativa (crepuscolo civile), notte secondo il § 19 BJagdG (legge tedesca) come indicazione e fase lunare. Calcolato sull'iPhone, anche offline. Contano la visibilità e la legge locale.
+Alba e tramonto, luce di tiro indicativa (crepuscolo civile), notte secondo il § 19 BJagdG (legge tedesca) come indicazione e fase lunare. Calcolato sull'iPhone, anche offline. Contano la visibilità e la legge locale. Con «Inizia l'aspetto» l'app ricorda postazione, inizio e fine.
 
 CARNIERE E AVVISTAMENTI
 • Abbattimento in pochi tocchi: specie, sesso, classe d'età, peso, tipo di caccia, postazione, foto e nota.
@@ -267,7 +267,7 @@ BUONO A SAPERSI
 • Nessun account, nessun servizio di analisi, nessuna IA. Voci, foto e posizione restano solo su questo iPhone. Backup in un file.
 • L'immagine della mappa viene da Mappe di Apple e richiede la rete. Le tue voci funzionano sempre anche offline.
 • Nessuna particella catastale, nessun dato sui proprietari.
-• 8 lingue, a scelta in Io → Lingua. Ora notturna e anno venatorio secondo la legge federale tedesca; Austria e Svizzera hanno regole proprie.
+• 8 lingue, a scelta in Io → Aspetto e lingua. Ora notturna e anno venatorio secondo la legge federale tedesca; Austria e Svizzera hanno regole proprie.
 
 PREMIUM
 • Gratis e senza scadenza: 1 riserva, 8 strutture, carniere e avvistamenti illimitati, «Quale postazione va bene oggi?», luce di tiro e luna.
@@ -297,13 +297,13 @@ O MAPA
 • Desenhar zona de caça: toca nos cantos do limite e a app indica a área em hectares.
 • 13 tipos de instalações, da torre de caça e do posto coberto à ceva, à foto-armadilha e ao ponto de resgate.
 • Toque longo no mapa: abate, avistamento ou instalação exatamente nesse sítio.
-• Toca num posto: para onde vai o teu cheiro com o vento de hoje, anéis de 100–300 m, último abate e avistamento.
+• Toca num posto: para onde vai o teu cheiro com o vento de hoje e o último registo desse posto. Anéis de 100–300 m se quiseres.
 
 QUE POSTO SERVE HOJE?
-Para cada posto escolhes as direções de vento boas; o vento do dia defines à mão. O mapa mostra cada posto a verde, amarelo ou vermelho, com o motivo. Se quiseres, o vento vem do Tempo da Apple, também para os próximos dias (só o centro arredondado da zona vai para a Apple).
+Para cada posto escolhes as direções de vento boas; o vento defines à mão ou, se quiseres, vem do Tempo da Apple, também para os próximos dias (só o centro arredondado da zona vai para a Apple). O mapa mostra cada posto a verde, laranja ou vermelho, com o motivo.
 
 ESPERA HOJE
-Nascer e pôr do sol, luz de tiro indicativa (crepúsculo civil), noite segundo o § 19 BJagdG (lei alemã) como nota e fase da lua. Calculado no iPhone, também sem rede. Decidem a visibilidade e a lei local.
+Nascer e pôr do sol, luz de tiro indicativa (crepúsculo civil), noite segundo o § 19 BJagdG (lei alemã) como nota e fase da lua. Calculado no iPhone, também sem rede. Decidem a visibilidade e a lei local. Com «Começar a espera» a app guarda posto, início e fim.
 
 ABATES E AVISTAMENTOS
 • Abate em poucos toques: espécie, sexo, classe de idade, peso, modalidade, posto, foto e nota.
@@ -315,7 +315,7 @@ BOM SABER
 • Sem conta, sem serviços de análise, sem IA. Registos, fotos e localização ficam só neste iPhone. Cópia num ficheiro.
 • A imagem do mapa vem do Mapas da Apple e precisa de rede. Os teus registos funcionam sempre sem rede.
 • Sem parcelas cadastrais nem dados de proprietários.
-• 8 idiomas, à escolha em Eu → Idioma. Hora noturna e ano cinegético segundo a lei federal alemã da caça; a Áustria e a Suíça têm regras próprias.
+• 8 idiomas, à escolha em Eu → Aspeto e idioma. Hora noturna e ano cinegético segundo a lei federal alemã da caça; a Áustria e a Suíça têm regras próprias.
 
 PREMIUM
 • Grátis e sem prazo: 1 zona de caça, 8 instalações, abates e avistamentos ilimitados, «Que posto serve hoje?», luz de tiro e lua.
@@ -345,13 +345,13 @@ DE KAART
 • Jachtveld tekenen: tik de hoeken van de grens aan, de app toont de oppervlakte in hectare.
 • 13 soorten voorzieningen, van hoogzit en kansel tot lokplaats, wildcamera en reddingspunt.
 • Lang drukken op de kaart: afschot, waarneming of voorziening precies daar invoeren.
-• Tik op een hoogzit: waar je geur bij de wind van vandaag heen trekt, ringen 100–300 m, laatste afschot en waarneming.
+• Tik op een hoogzit: waar je geur bij de wind van vandaag heen trekt en de laatste invoer van daar. Ringen 100–300 m als je wilt.
 
 WELKE HOOGZIT PAST VANDAAG?
-Per hoogzit kies je de goede windrichtingen; de wind van vandaag stel je met de hand in. De kaart toont elke hoogzit groen, geel of rood, met de reden. Als je wilt, komt de wind van Apple Weer, ook voor de komende dagen (alleen het afgeronde midden van je jachtveld gaat naar Apple).
+Per hoogzit kies je de goede windrichtingen; de wind stel je met de hand in of komt, als je wilt, van Apple Weer, ook voor de komende dagen (alleen het afgeronde midden van je jachtveld gaat naar Apple). De kaart toont elke hoogzit groen, oranje of rood, met de reden.
 
 AANZIT VANDAAG
-Zonsopgang en zonsondergang, schietlicht als richtwaarde (burgerlijke schemering), nachttijd volgens § 19 BJagdG (Duitse jachtwet) als hint en de maanfase. Berekend op je iPhone, ook zonder internet. Doorslaggevend zijn zicht en de plaatselijke wet.
+Zonsopgang en zonsondergang, schietlicht als richtwaarde (burgerlijke schemering), nachttijd volgens § 19 BJagdG (Duitse jachtwet) als hint en de maanfase. Berekend op je iPhone, ook zonder internet. Doorslaggevend zijn zicht en de plaatselijke wet. Met ‘Aanzit beginnen’ onthoudt de app zitplaats, begin en einde.
 
 AFSCHOT EN WAARNEMINGEN
 • Afschot in een paar tikken: wildsoort, geslacht, leeftijdsklasse, gewicht, jachtvorm, hoogzit, foto en notitie.
@@ -363,7 +363,7 @@ GOED OM TE WETEN
 • Geen account, geen analysediensten, geen AI. Invoer, foto's en locatie blijven alleen op deze iPhone. Back-up als bestand.
 • Het kaartbeeld komt van Apple Kaarten en heeft internet nodig. Je invoer werkt altijd ook zonder internet.
 • Geen kadastrale percelen, geen eigenaarsgegevens.
-• 8 talen, te kiezen onder Ik → Taal. Nachttijd en jachtjaar volgens de Duitse federale jachtwet; Oostenrijk en Zwitserland hebben eigen regels.
+• 8 talen, te kiezen onder Ik → Weergave en taal. Nachttijd en jachtjaar volgens de Duitse federale jachtwet; Oostenrijk en Zwitserland hebben eigen regels.
 
 PREMIUM
 • Gratis zonder einddatum: 1 jachtveld, 8 voorzieningen, onbeperkt afschot en waarnemingen, ‘Welke hoogzit past vandaag?’, schietlicht en maan.
@@ -393,13 +393,13 @@ MAPA
 • Narysuj łowisko: stuknij narożniki granicy, a aplikacja poda powierzchnię w hektarach.
 • 13 rodzajów urządzeń, od ambony i ambony zakrytej po nęcisko, fotopułapkę i punkt ratunkowy.
 • Długie przytrzymanie na mapie: odstrzał, obserwacja lub urządzenie dokładnie w tym miejscu.
-• Stuknij ambonę: dokąd idzie twój zapach przy dzisiejszym wietrze, pierścienie 100–300 m, ostatni odstrzał i obserwacja.
+• Stuknij ambonę: dokąd idzie twój zapach przy dzisiejszym wietrze, i ostatni wpis z tego miejsca. Pierścienie 100–300 m na życzenie.
 
 KTÓRA AMBONA PASUJE DZIŚ?
-Dla każdej ambony wybierasz dobre kierunki wiatru; dzisiejszy wiatr ustawiasz ręcznie. Mapa pokazuje każdą ambonę na zielono, żółto lub czerwono, z uzasadnieniem. Na życzenie wiatr pochodzi z Pogody Apple, także na kolejne dni (do Apple trafia tylko zaokrąglony środek łowiska).
+Dla każdej ambony wybierasz dobre kierunki wiatru; wiatr ustawiasz ręcznie albo na życzenie pochodzi z Pogody Apple, także na kolejne dni (do Apple trafia tylko zaokrąglony środek łowiska). Mapa pokazuje każdą ambonę na zielono, pomarańczowo lub czerwono, z uzasadnieniem.
 
 ZASIADKA DZIŚ
-Wschód i zachód słońca, światło do strzału orientacyjnie (zmierzch cywilny), pora nocna wg § 19 BJagdG (niemieckie prawo łowieckie) jako wskazówka i faza księżyca. Liczone na iPhonie, także bez sieci. Decydują widoczność i prawo lokalne.
+Wschód i zachód słońca, światło do strzału orientacyjnie (zmierzch cywilny), pora nocna wg § 19 BJagdG (niemieckie prawo łowieckie) jako wskazówka i faza księżyca. Liczone na iPhonie, także bez sieci. Decydują widoczność i prawo lokalne. Po „Zacznij zasiadkę” aplikacja zapamiętuje ambonę, początek i koniec.
 
 POKOT I OBSERWACJE
 • Odstrzał w kilku stuknięciach: gatunek, płeć, klasa wieku, masa, sposób polowania, ambona, zdjęcie i notatka.
@@ -411,7 +411,7 @@ DOBRZE WIEDZIEĆ
 • Bez konta, bez usług analitycznych, bez AI. Wpisy, zdjęcia i lokalizacja zostają tylko na tym iPhonie. Kopia zapasowa w pliku.
 • Obraz mapy pochodzi z Map Apple i wymaga sieci. Twoje wpisy działają zawsze także bez sieci.
 • Bez działek ewidencyjnych, bez danych właścicieli.
-• 8 języków do wyboru w Ja → Język. Pora nocna i rok łowiecki według niemieckiej federalnej ustawy łowieckiej; Austria i Szwajcaria mają własne przepisy.
+• 8 języków do wyboru w Ja → Wygląd i język. Pora nocna i rok łowiecki według niemieckiej federalnej ustawy łowieckiej; Austria i Szwajcaria mają własne przepisy.
 
 PREMIUM
 • Za darmo bez limitu czasu: 1 łowisko, 8 urządzeń, nieograniczony pokot i obserwacje, „Która ambona pasuje dziś?”, światło do strzału i księżyc.
@@ -427,13 +427,13 @@ PREMIUM
 
 ## Store-Bilder (Reihenfolge, nur echte Bildschirme der App, je Sprache aus `screenshots.txt`)
 
-1. Karte mit Revier und Sitzen in Grün/Gelb/Rot (`3-karte`). Überschrift: „Welcher Sitz passt heute zum Wind?“
-2. Sitz-Karte mit Witterung, Ringen und „Abschuss hier“ (`3-karte-sitz`). „Jeder Sitz auf einen Blick“
-3. Ansitz heute mit Büchsenlicht, Nachtzeit und Mond (`6-ansitz`). „Büchsenlicht und Mond, auf dem iPhone gerechnet“
-4. Abschuss eintragen (`4-abschuss`). „Abschuss in wenigen Tipps“
-5. Strecke nach Jagdjahr (`5-strecke`). „Strecke und Streckenliste je Jagdjahr“
-6. Ich mit Revieren, Sicherung und Sprache (`7-ich`). „Kein Konto. Deine Daten bleiben auf dem iPhone.“
-7. Dunkel: Karte (`9-karte-dunkel`). „Auch für den frühen Ansitz“
+1. Karte mit Revier und Sitzen in Grün/Orange/Rot (`02-karte`). Überschrift: „Welcher Sitz passt heute zum Wind?“
+2. Sitzseite mit Windkranz, Geruchsfahne und „Ansitz beginnen“ (`03-sitz`). „Jeder Sitz auf einen Blick“
+3. Ansitz heute mit Büchsenlicht, Nachtzeit und Mond (`17-ansitz`). „Büchsenlicht und Mond, auf dem iPhone gerechnet“
+4. Abschuss eintragen (`04-abschuss`). „Abschuss in wenigen Tipps“
+5. Strecke nach Jagdjahr (`05-strecke`). „Strecke und Streckenliste je Jagdjahr“
+6. Ich mit Revier, Größe und Wind bei Erfolgen (`18-ich`). „Kein Konto. Deine Daten bleiben auf dem iPhone.“
+7. Dunkel: Karte (`08-karte-dunkel`). „Auch für den frühen Ansitz“
 
 ## Hinweise für die Apple-Prüfung (Entwurf)
 
@@ -455,6 +455,6 @@ PREMIUM
   je Markt). Klären, ob die Store-Einträge außerhalb von DE/AT/CH überhaupt veröffentlicht werden sollen, da die App für die Jagd in
   Deutschland gebaut ist (Rechtsangaben nach deutschem Bundesjagdgesetz; AT/CH haben eigene Regeln).
 - Name und Anschrift in `docs/jagdkarte/privacy.html`, Support-Adresse in `support.html` (Inhaber); Datenschutz-Link vorher prüfen.
-- Später, erst nach Bau und Bildschirmfotos bewerben: Wind-Vorhersage (WeatherKit), geprüfte Jagdzeiten je Land, Heatmap nach
+- Später, erst nach Bau und Bildschirmfotos bewerben: geprüfte Jagdzeiten je Land, Heatmap nach
   Tageszeit, Webversion mit iCloud-Abgleich.
 - App-Eintrag in App Store Connect fehlt noch (Frage an den Inhaber, `UEBERGABE.md`).

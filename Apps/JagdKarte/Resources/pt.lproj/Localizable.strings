@@ -201,7 +201,6 @@
 "q.welcome.title" = "Que posto serve para o vento de hoje?";
 "q.welcome.sub" = "O mapa da tua zona de caça mostra para onde vai o teu cheiro.";
 "q.finish" = "Continuar";
-"wind.now" = "Vento agora";
 "wind.at" = "Vento às %@";
 "plan.title" = "Roda o vento";
 "plan.hint" = "Toca no anel. Os postos verdes servem, os laranja estão no limite, os vermelhos não servem.";
@@ -269,6 +268,8 @@
 "sit.moonset" = "Pôr da lua";
 "sit.footer.short" = "As horas são indicativas. Contam a visibilidade no local e a lei local.";
 "about.title" = "Como a app calcula";
+"about.scent.t" = "Cheiro e vento";
+"about.scent" = "O rasto no posto mostra para onde o vento leva o teu cheiro. O comprimento é uma imagem, não uma medição: a app não sabe a que distância a caça te cheira. «À justa» quer dizer que o vento vem de uma direção ao lado dos teus ventos bons. A app não conhece o relevo, a mata nem os redemoinhos.";
 "about.light.t" = "Luz de tiro";
 "about.light" = "A app usa o crepúsculo civil: desde que o sol está 6 graus abaixo do horizonte de manhã até ao mesmo ponto à tarde. Floresta, nevoeiro e nuvens tiram luz. Nesse caso é preciso parar mais cedo.";
 "about.night.t" = "Hora noturna";
@@ -406,7 +407,7 @@
 "me.wins.at" = "Êxito até agora com vento de %@.";
 "me.wins.most" = "Mais êxitos com vento de %@.";
 "me.wins.none" = "ainda sem êxito com vento registado";
-"me.wins.empty" = "Ainda vazio: quando registares um abate com posto e vento, aparece aqui um ponto.";
+"me.wins.empty" = "Ainda vazio: quando registares um abate com posto e vento, o anel desse posto mostra o número de dias com êxito.";
 "me.wins.noWind" = "Sem vento registado: %d";
 "pay.perYear" = "por ano";
 "pay.perMonth.short" = "por mês";
@@ -465,3 +466,6 @@
 "log.sittings" = "Esperas";
 "log.sittings.empty" = "Abre um posto no mapa e toca em “Começar a espera”. Quando a terminares, aparece aqui.";
 "log.sittings.open" = "Ir para o mapa";
+"seat.today" = "Ver hoje";
+"me.facilities" = "Instalações: %d";
+"draw.redrawn" = "Novo limite guardado";

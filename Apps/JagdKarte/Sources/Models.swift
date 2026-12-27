@@ -24,6 +24,15 @@ final class Revier {
 
     var hectares: Double { Geo.hectares(boundary) }
 
+    /// „Etwa 312 ha“; `nil` ohne gezeichnete Grenze.
+    var sizeText: String? { boundary.count >= 3 ? T("draw.name.message", hectares.whole) : nil }
+
+    /// Zeile unter dem Namen: „Etwa 312 ha, Einrichtungen: 6“.
+    func summary(_ facilities: [Facility], known: [Revier]) -> String {
+        let count = facilities.filter { $0.belongs(to: self, known: known) }.count
+        return [sizeText, T("me.facilities", count)].compactMap { $0 }.joined(separator: ", ")
+    }
+
     var center: Coord? {
         let b = boundary
         guard !b.isEmpty else { return nil }
@@ -146,6 +155,16 @@ final class Sighting {
     var coord: Coord { get { Coord(lat: lat, lon: lon) } set { lat = newValue.lat; lon = newValue.lon } }
 }
 
+/// Kirrung, Suhle, Kamera und Co. sind in der Übersicht anfangs ausgeblendet. Wer eine setzt, umwandelt oder einliest, will sie sehen.
+enum OthersLayer {
+    static let key = "map.others.on"
+
+    /// `was`: Art vor dem Ändern. War sie schon kein Sitz, bleibt der Schalter, wie der Nutzer ihn gestellt hat.
+    static func reveal(_ kind: FacilityKind, was old: FacilityKind? = nil, defaults: UserDefaults = .standard) {
+        if !kind.isSeat, old?.isSeat ?? true { defaults.set(true, forKey: key) }
+    }
+}
+
 /// Ordnet Einrichtungen und Einträge nach dem Zeichnen einer Grenze dem Revier zu, in dem sie liegen.
 enum RevierAssign {
     /// Alles innerhalb der Grenze gehört zu `revier`, außer es liegt schon in einem anderen bestehenden Revier.
@@ -156,6 +175,13 @@ enum RevierAssign {
         for f in facilities where isFree(f.revierID) && Geo.contains(boundary, f.coord) { f.revierID = revier.id }
         for h in harvests where isFree(h.revierID) && Geo.contains(boundary, h.coord) { h.revierID = revier.id }
         for s in sightings where isFree(s.revierID) && Geo.contains(boundary, s.coord) { s.revierID = revier.id }
+    }
+
+    /// Übernimmt eine neu gezeichnete Grenze und gibt die neue Größe zurück.
+    static func redraw(_ revier: Revier, to boundary: [Coord], known: [Revier], facilities: [Facility], harvests: [Harvest], sightings: [Sighting]) -> String? {
+        revier.boundary = boundary
+        apply(revier, known: known, facilities: facilities, harvests: harvests, sightings: sightings)
+        return revier.sizeText
     }
 }
 

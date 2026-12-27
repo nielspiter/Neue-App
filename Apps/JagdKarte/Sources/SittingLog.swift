@@ -109,14 +109,24 @@ final class SittingLog {
         save()
     }
 
-    /// Aus einer Sicherung: nur beendete, die noch nicht da sind. Gibt die Zahl der neuen zurück.
-    func merge(_ items: [Sitting]) -> Int {
+    /// Für die Sicherung: der laufende zuerst, dann die beendeten.
+    var all: [Sitting] { (running.map { [$0] } ?? []) + finished }
+
+    /// Aus einer Sicherung: was noch nicht da ist. Einer ohne Ende läuft hier weiter, wenn nicht schon einer läuft. Gibt die Zahl der neuen zurück.
+    func merge(_ items: [Sitting], now: Date = ScreenshotSupport.now) -> Int {
         var known = Set(finished.map(\.id))
-        if let running { known.insert(running.id) }
         var added = 0
-        for item in items {
-            guard let end = item.end, end >= item.start, known.insert(item.id).inserted else { continue }
-            insert(item)
+        for item in items where !known.contains(item.id) {
+            if let end = item.end {
+                guard end >= item.start else { continue }
+                // Hier läuft er noch, in der Sicherung ist er schon beendet.
+                if running?.id == item.id { running = nil }
+                insert(item)
+                known.insert(item.id)
+            } else {
+                guard running == nil, item.start <= now else { continue }
+                running = item
+            }
             added += 1
         }
         if added > 0 { save() }

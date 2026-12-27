@@ -117,7 +117,6 @@ S = {
  "q.welcome.title": ("Welcher Sitz passt heute zum Wind?", "Which stand suits today’s wind?"),
  "q.welcome.sub": ("Auf der Karte deines Reviers siehst du, wohin dein Geruch zieht.", "The map of your ground shows where your scent drifts."),
  "q.finish": ("Weiter", "Continue"),
- "wind.now": ("Wind jetzt", "Wind now"),
  "wind.at": ("Wind um %@", "Wind at %@"),
  "plan.title": ("Dreh den Wind", "Turn the wind"),
  "plan.hint": ("Tippe auf den Ring. Grüne Sitze passen, orange sind knapp, rote passen nicht.", "Tap the ring. Green stands work, orange ones are borderline, red ones don’t work."),
@@ -186,6 +185,8 @@ S = {
  "sit.moonset": ("Monduntergang", "Moonset"),
  "sit.footer.short": ("Alle Zeiten sind Richtwerte. Es zählen die Sicht vor Ort und das Recht deines Landes.", "All times are guide values. What counts is visibility on site and your local law."),
  "about.title": ("So rechnet die App", "How the app calculates"),
+ "about.scent.t": ("Geruch und Wind", "Scent and wind"),
+ "about.scent": ("Die Fahne am Sitz zeigt, wohin der Wind deinen Geruch trägt. Ihre Länge ist ein Bild, keine Messung: Wie weit Wild dich wittert, weiß die App nicht. „Knapp“ heißt: Der Wind kommt eine Richtung neben deinen guten Winden. Gelände, Wald und Wirbel kennt die App nicht.", "The plume at a stand shows where the wind carries your scent. Its length is a picture, not a measurement: the app does not know how far game can smell you. “Borderline” means the wind comes from one direction beside your good winds. The app does not know terrain, woods or eddies."),
  "about.light.t": ("Büchsenlicht", "Shooting light"),
  "about.light": ("Die App nimmt die bürgerliche Dämmerung: von dem Moment, in dem die Sonne morgens 6 Grad unter dem Horizont steht, bis zum selben Stand am Abend. Wald, Nebel und Wolken kosten Licht. Dann ist früher Schluss.", "The app uses civil twilight: from the moment the sun is 6 degrees below the horizon in the morning until the same point in the evening. Woods, fog and clouds take light away. Then you have to stop earlier."),
  "about.night.t": ("Nachtzeit", "Night time"),
@@ -330,7 +331,7 @@ S = {
  "me.wins.at": ("Bisher Erfolg bei Wind aus %@.", "Success so far with wind from the %@."),
  "me.wins.most": ("Am häufigsten Erfolg bei Wind aus %@.", "Most success with wind from the %@."),
  "me.wins.none": ("noch kein Erfolg mit Wind", "no success with wind yet"),
- "me.wins.empty": ("Noch leer: Trägst du einen Abschuss mit Sitz und Wind ein, steht hier bei diesem Sitz ein Punkt.", "Still empty: once you log a harvest with a stand and wind, a dot appears at that stand."),
+ "me.wins.empty": ("Noch leer: Trägst du einen Abschuss mit Sitz und Wind ein, steht am Kranz dieses Sitzes die Zahl der Tage mit Erfolg.", "Still empty: once you log a harvest with a stand and wind, the ring of that stand shows the number of successful days."),
  "me.wins.noWind": ("Ohne Windangabe: %d", "Without wind noted: %d"),
  "pay.perYear": ("pro Jahr", "per year"),
  "pay.perMonth.short": ("pro Monat", "per month"),
@@ -390,6 +391,9 @@ S = {
  "log.sittings": ("Ansitze", "Sittings"),
  "log.sittings.empty": ("Öffne auf der Karte einen Sitz und tippe auf „Ansitz beginnen“. Nach dem Beenden steht er hier.", "Open a stand on the map and tap “Start sitting”. Once you end it, it appears here."),
  "log.sittings.open": ("Zur Karte", "To the map"),
+ "seat.today": ("Heute zeigen", "Show today"),
+ "me.facilities": ("Einrichtungen: %d", "Facilities: %d"),
+ "draw.redrawn": ("Neue Grenze gesichert", "New boundary saved"),
 }
 
 PLIST = {

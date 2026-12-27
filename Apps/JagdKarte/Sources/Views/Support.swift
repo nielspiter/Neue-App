@@ -13,7 +13,7 @@ enum ScreenshotSupport {
     }
     /// `-seedDemo YES` legt das Beispiel-Revier an und ersetzt dabei alte Beispieldaten.
     static var seedDemo: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
-    /// `-shotOpen layers|menu|harvest|harvestFilled|sighting|facility|facilityFilled|seat|seatBest|seatRunning|draw|wind|about|data|editHarvest|logSightings|logSittings`
+    /// `-shotOpen layers|menu|harvest|harvestFilled|sighting|facility|facilityFilled|seat|seatBest|seatRunning|seatTomorrow|draw|wind|about|data|editHarvest|logSightings|logSittings`
     static var open: String? { UserDefaults.standard.string(forKey: "shotOpen") }
     /// `-shotHour last`: letzte volle Stunde vor dem Lichtende gewählt.
     static var lastHour: Bool { UserDefaults.standard.string(forKey: "shotHour") == "last" }
@@ -90,6 +90,14 @@ enum DemoData {
             if date == last { return WindStore.HourWind(date: date, direction: .w, strength: 4) }
             return WindStore.HourWind(date: date, direction: .sw, strength: last.timeIntervalSince(date) <= 3600 ? 4 : 3)
         }
+    }
+
+    /// Dazu der Wert zum Lichtende von morgen: Nordost 2.
+    static func tomorrow(after now: Date, calendar: Calendar = .current) -> [WindStore.HourWind] {
+        guard let day = calendar.date(byAdding: .day, value: 1, to: now),
+              let dusk = Astro.day(day, lat: center.lat, lon: center.lon, calendar: calendar).civilDusk,
+              let hour = calendar.dateInterval(of: .hour, for: dusk)?.start else { return [] }
+        return [WindStore.HourWind(date: hour, direction: .ne, strength: 2)]
     }
 
     @MainActor

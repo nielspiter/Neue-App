@@ -201,7 +201,6 @@
 "q.welcome.title" = "Welke hoogzit past bij de wind van vandaag?";
 "q.welcome.sub" = "Op de kaart van je jachtveld zie je waar je geur heen trekt.";
 "q.finish" = "Verder";
-"wind.now" = "Wind nu";
 "wind.at" = "Wind om %@";
 "plan.title" = "Draai de wind";
 "plan.hint" = "Tik op de ring. Groene zitplaatsen passen, oranje is krap, rood past niet.";
@@ -269,6 +268,8 @@
 "sit.moonset" = "Maansondergang";
 "sit.footer.short" = "Alle tijden zijn richtwaarden. Het zicht ter plaatse en de lokale wet tellen.";
 "about.title" = "Zo rekent de app";
+"about.scent.t" = "Geur en wind";
+"about.scent" = "De pluim bij een zitplaats laat zien waarheen de wind je geur draagt. De lengte is een beeld, geen meting: de app weet niet op welke afstand wild je ruikt. ‘Krap’ betekent dat de wind één richting naast je goede winden zit. Terrein, bos en wervelingen kent de app niet.";
 "about.light.t" = "Schietlicht";
 "about.light" = "De app gebruikt de burgerlijke schemering: vanaf het moment dat de zon ’s ochtends 6 graden onder de horizon staat tot hetzelfde punt ’s avonds. Bos, mist en wolken kosten licht. Dan moet je eerder stoppen.";
 "about.night.t" = "Nachttijd";
@@ -406,7 +407,7 @@
 "me.wins.at" = "Tot nu toe succes bij wind uit het %@.";
 "me.wins.most" = "Vaakst succes bij wind uit het %@.";
 "me.wins.none" = "nog geen succes met wind";
-"me.wins.empty" = "Nog leeg: noteer je een afschot met hoogzit en wind, dan verschijnt daar een punt.";
+"me.wins.empty" = "Nog leeg: noteer je een afschot met zitplaats en wind, dan toont de ring van die zitplaats het aantal dagen met succes.";
 "me.wins.noWind" = "Zonder wind genoteerd: %d";
 "pay.perYear" = "per jaar";
 "pay.perMonth.short" = "per maand";
@@ -465,3 +466,6 @@
 "log.sittings" = "Aanzitten";
 "log.sittings.empty" = "Open een hoogzit op de kaart en tik op ‘Aanzit beginnen’. Na het beëindigen staat hij hier.";
 "log.sittings.open" = "Naar de kaart";
+"seat.today" = "Vandaag tonen";
+"me.facilities" = "Voorzieningen: %d";
+"draw.redrawn" = "Nieuwe grens bewaard";

@@ -31,12 +31,7 @@ struct SitView: View {
     private var day: Astro.Day? { place.map { Astro.day(date, lat: $0.lat, lon: $0.lon) } }
     private var isToday: Bool { Calendar.current.isDate(date, inSameDayAs: ScreenshotSupport.now) }
 
-    /// Heute: Wind von jetzt bis zum Lichtende. An anderen Tagen nur der Apple-Stundenwert zum Lichtende, nie der heutige Handwert.
-    private var timeline: WindTimeline {
-        if isToday { return wind.timeline(now: date, dusk: day?.civilDusk) }
-        guard let h = wind.wind(at: day?.civilDusk ?? date, now: ScreenshotSupport.now) else { return WindTimeline() }
-        return WindTimeline(slots: [WindSlot(date: h.date, isNow: false, direction: h.direction, strength: h.strength)], lightEnd: nil)
-    }
+    private var timeline: WindTimeline { wind.timeline(on: date, now: isToday ? date : ScreenshotSupport.now, place: place) }
 
     /// Nur Sitze des gewählten Reviers: Wind und Licht oben gelten für dieses.
     private var seats: [Facility] {
@@ -100,8 +95,7 @@ struct SitView: View {
     /// Zum Sitz auf der Karte. Wurde er inzwischen gelöscht, lässt sich der Ansitz hier beenden.
     private func open(_ running: Sitting) {
         guard facilities.contains(where: { $0.id == running.seatID }) else { editingSitting = running; return }
-        focus.seatID = running.seatID
-        focus.tab = "map"
+        focus.open(running.seatID)
     }
 
     // MARK: Kopf
@@ -166,8 +160,7 @@ struct SitView: View {
             Haptics.success()
             sittings.begin(seatID: seat.id, name: seat.name, revierID: seat.revierID, at: ScreenshotSupport.now)
             // Gleich zum laufenden Ansitz: Dort trägt man ein und beendet ihn.
-            focus.seatID = seat.id
-            focus.tab = "map"
+            focus.open(seat.id)
         }
         .buttonStyle(.jkPrimary)
         .accessibilityLabel(T("sitting.begin") + ", " + seat.name)
@@ -201,8 +194,8 @@ struct SitView: View {
             }
             ForEach(seats) { f in
                 SeatPlanRow(name: f.name, good: f.goodWinds, timeline: timeline, isBest: f.id == best?.id) {
-                    focus.seatID = f.id
-                    focus.tab = "map"
+                    // Mit dem gewählten Tag: Die Sitzseite zeigt denselben Wind wie diese Zeile.
+                    focus.open(f.id, on: isToday ? nil : date)
                 }
                 // Direkt unter dem besten Sitz: So ist klar, welcher gemeint ist.
                 if f.id == start?.id { beginButton(f).padding(.top, 2).padding(.bottom, 10) }

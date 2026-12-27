@@ -201,7 +201,6 @@
 "q.welcome.title" = "Quale postazione è giusta per il vento di oggi?";
 "q.welcome.sub" = "La mappa della tua riserva mostra dove va il tuo odore.";
 "q.finish" = "Continua";
-"wind.now" = "Vento ora";
 "wind.at" = "Vento alle %@";
 "plan.title" = "Gira il vento";
 "plan.hint" = "Tocca l’anello. Le postazioni verdi vanno bene, le arancioni sono al limite, le rosse no.";
@@ -269,6 +268,8 @@
 "sit.moonset" = "Tramonta la luna";
 "sit.footer.short" = "Gli orari sono indicativi. Contano la visibilità sul posto e la legge locale.";
 "about.title" = "Come calcola l’app";
+"about.scent.t" = "Odore e vento";
+"about.scent" = "La scia alla postazione mostra dove il vento porta il tuo odore. La sua lunghezza è un’immagine, non una misura: l’app non sa a che distanza la selvaggina ti sente. «Al limite» vuol dire che il vento viene da una direzione accanto ai tuoi venti buoni. L’app non conosce terreno, bosco e vortici.";
 "about.light.t" = "Luce di tiro";
 "about.light" = "L’app usa il crepuscolo civile: da quando il sole è 6 gradi sotto l’orizzonte al mattino fino allo stesso punto la sera. Bosco, nebbia e nuvole tolgono luce. Allora bisogna smettere prima.";
 "about.night.t" = "Ora notturna";
@@ -406,7 +407,7 @@
 "me.wins.at" = "Finora successo con vento da %@.";
 "me.wins.most" = "Più successi con vento da %@.";
 "me.wins.none" = "ancora nessun successo con vento annotato";
-"me.wins.empty" = "Ancora vuoto: quando annoti un abbattimento con postazione e vento, qui compare un punto.";
+"me.wins.empty" = "Ancora vuoto: quando annoti un abbattimento con postazione e vento, l’anello di quella postazione mostra il numero di giorni di successo.";
 "me.wins.noWind" = "Senza vento annotato: %d";
 "pay.perYear" = "all’anno";
 "pay.perMonth.short" = "al mese";
@@ -465,3 +466,6 @@
 "log.sittings" = "Aspetti";
 "log.sittings.empty" = "Apri una postazione sulla mappa e tocca “Inizia l’aspetto”. Quando lo termini, compare qui.";
 "log.sittings.open" = "Alla mappa";
+"seat.today" = "Mostra oggi";
+"me.facilities" = "Strutture: %d";
+"draw.redrawn" = "Nuovo confine salvato";

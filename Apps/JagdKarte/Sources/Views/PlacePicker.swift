@@ -12,8 +12,10 @@ enum LogPart: CaseIterable { case harvests, sightings, sittings }
 final class MapFocus {
     var tab = ScreenshotSupport.startTab
     var center: Coord?
-    /// Offenes Sitzblatt auf der Karte.
-    var seatID: UUID?
+    /// Offenes Sitzblatt auf der Karte. Ein anderer Sitz zeigt zuerst immer heute.
+    var seatID: UUID? { didSet { if seatID != oldValue { seatDay = nil } } }
+    /// Tag, für den das Sitzblatt gilt (im Ansitz gewählt); `nil` = heute.
+    private(set) var seatDay: Date?
     /// Was die Strecke zeigt.
     var logPart = LogPart.harvests
     /// Zeichnen oder Verschieben auf der Karte.
@@ -23,6 +25,18 @@ final class MapFocus {
 
     /// Sitzblatt, Zeichnen und Verschieben haben ihren eigenen Hauptknopf: die ganze Leiste tritt zurück.
     var hidesBar: Bool { tab == "map" && (seatID != nil || isEditingMap) }
+
+    /// Öffnet einen Sitz auf der Karte, für heute oder den gewählten Tag.
+    func open(_ id: UUID, on day: Date? = nil) {
+        seatID = id
+        seatDay = day
+        tab = "map"
+    }
+
+    /// Schließt das Sitzblatt, wenn es diese Einrichtung zeigt. Vor dem Löschen nötig: Es läse sonst weiter einen gelöschten Eintrag.
+    func closeSeat(_ id: UUID) {
+        if seatID == id { seatID = nil }
+    }
 }
 
 /// Ort auf der Karte wählen: Karte verschieben, bis das Fadenkreuz auf der Stelle liegt, dann „Ort übernehmen“.

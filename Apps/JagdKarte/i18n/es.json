@@ -398,7 +398,6 @@
  "demo.wallow": "La Baña",
  "demo.new": "El Haya",
  "demo.revier2": "La Aliseda",
- "wind.now": "Viento ahora",
  "wind.at": "Viento a las %@",
  "plan.hint": "Toca el anillo. Los puestos verdes van bien, los naranjas van justos, los rojos no sirven.",
  "plan.fit": "Puestos adecuados: %1$d de %2$d.",
@@ -466,6 +465,11 @@
  "me.wins.at": "Éxito hasta ahora con viento del %@.",
  "me.wins.most": "Más éxitos con viento del %@.",
  "me.wins.none": "aún sin éxito con viento anotado",
- "me.wins.empty": "Aún vacío: cuando anotes una captura con puesto y viento, aparecerá un punto en ese puesto.",
- "me.wins.noWind": "Sin viento anotado: %d"
+ "me.wins.empty": "Aún vacío: cuando anotes una captura con puesto y viento, el anillo de ese puesto mostrará el número de días con éxito.",
+ "me.wins.noWind": "Sin viento anotado: %d",
+ "seat.today": "Ver hoy",
+ "me.facilities": "Instalaciones: %d",
+ "draw.redrawn": "Nuevo límite guardado",
+ "about.scent.t": "Olor y viento",
+ "about.scent": "La estela del puesto muestra hacia dónde lleva el viento tu olor. Su longitud es una imagen, no una medición: la app no sabe a qué distancia te huele la caza. «Justo» significa que el viento viene de una dirección contigua a tus vientos buenos. La app no conoce el relieve, el bosque ni los remolinos."
 }

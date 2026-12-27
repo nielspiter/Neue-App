@@ -201,7 +201,6 @@
 "q.welcome.title" = "Która ambona pasuje do dzisiejszego wiatru?";
 "q.welcome.sub" = "Na mapie łowiska widzisz, dokąd niesie się twój zapach.";
 "q.finish" = "Dalej";
-"wind.now" = "Wiatr teraz";
 "wind.at" = "Wiatr o %@";
 "plan.title" = "Obróć wiatr";
 "plan.hint" = "Dotknij pierścienia. Zielone ambony pasują, pomarańczowe są na granicy, czerwone nie pasują.";
@@ -269,6 +268,8 @@
 "sit.moonset" = "Zachód Księżyca";
 "sit.footer.short" = "Wszystkie godziny są orientacyjne. Decydują widoczność na miejscu i prawo lokalne.";
 "about.title" = "Jak liczy aplikacja";
+"about.scent.t" = "Zapach i wiatr";
+"about.scent" = "Smuga przy ambonie pokazuje, dokąd wiatr niesie twój zapach. Jej długość to obraz, a nie pomiar: aplikacja nie wie, z jakiej odległości zwierzyna cię wyczuje. „Na granicy” znaczy, że wiatr wieje z kierunku tuż obok twoich dobrych wiatrów. Aplikacja nie zna ukształtowania terenu, lasu ani zawirowań.";
 "about.light.t" = "Światło strzeleckie";
 "about.light" = "Aplikacja używa zmierzchu cywilnego: od chwili, gdy rano słońce jest 6 stopni pod horyzontem, do tego samego położenia wieczorem. Las, mgła i chmury zabierają światło. Wtedy trzeba skończyć wcześniej.";
 "about.night.t" = "Pora nocna";
@@ -406,7 +407,7 @@
 "me.wins.at" = "Dotychczasowe sukcesy, kierunek wiatru: %@.";
 "me.wins.most" = "Najwięcej sukcesów, kierunek wiatru: %@.";
 "me.wins.none" = "jeszcze bez sukcesu z zapisanym wiatrem";
-"me.wins.empty" = "Jeszcze pusto: gdy zapiszesz odstrzał z amboną i wiatrem, pojawi się przy niej punkt.";
+"me.wins.empty" = "Jeszcze pusto: gdy zapiszesz odstrzał z amboną i wiatrem, pierścień tej ambony pokaże liczbę udanych dni.";
 "me.wins.noWind" = "Bez zapisanego wiatru: %d";
 "pay.perYear" = "rocznie";
 "pay.perMonth.short" = "miesięcznie";
@@ -465,3 +466,6 @@
 "log.sittings" = "Zasiadki";
 "log.sittings.empty" = "Otwórz ambonę na mapie i dotknij „Zacznij zasiadkę”. Po zakończeniu pojawi się tutaj.";
 "log.sittings.open" = "Do mapy";
+"seat.today" = "Pokaż dziś";
+"me.facilities" = "Urządzenia: %d";
+"draw.redrawn" = "Nowa granica zapisana";

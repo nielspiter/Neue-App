@@ -807,10 +807,6 @@
   "de": "Weiter",
   "en": "Continue"
  },
- "wind.now": {
-  "de": "Wind jetzt",
-  "en": "Wind now"
- },
  "wind.at": {
   "de": "Wind um %@",
   "en": "Wind at %@"
@@ -1078,6 +1074,14 @@
  "about.title": {
   "de": "So rechnet die App",
   "en": "How the app calculates"
+ },
+ "about.scent.t": {
+  "de": "Geruch und Wind",
+  "en": "Scent and wind"
+ },
+ "about.scent": {
+  "de": "Die Fahne am Sitz zeigt, wohin der Wind deinen Geruch trägt. Ihre Länge ist ein Bild, keine Messung: Wie weit Wild dich wittert, weiß die App nicht. „Knapp“ heißt: Der Wind kommt eine Richtung neben deinen guten Winden. Gelände, Wald und Wirbel kennt die App nicht.",
+  "en": "The plume at a stand shows where the wind carries your scent. Its length is a picture, not a measurement: the app does not know how far game can smell you. “Borderline” means the wind comes from one direction beside your good winds. The app does not know terrain, woods or eddies."
  },
  "about.light.t": {
   "de": "Büchsenlicht",
@@ -1628,8 +1632,8 @@
   "en": "no success with wind yet"
  },
  "me.wins.empty": {
-  "de": "Noch leer: Trägst du einen Abschuss mit Sitz und Wind ein, steht hier bei diesem Sitz ein Punkt.",
-  "en": "Still empty: once you log a harvest with a stand and wind, a dot appears at that stand."
+  "de": "Noch leer: Trägst du einen Abschuss mit Sitz und Wind ein, steht am Kranz dieses Sitzes die Zahl der Tage mit Erfolg.",
+  "en": "Still empty: once you log a harvest with a stand and wind, the ring of that stand shows the number of successful days."
  },
  "me.wins.noWind": {
   "de": "Ohne Windangabe: %d",
@@ -1862,6 +1866,18 @@
  "log.sittings.open": {
   "de": "Zur Karte",
   "en": "To the map"
+ },
+ "seat.today": {
+  "de": "Heute zeigen",
+  "en": "Show today"
+ },
+ "me.facilities": {
+  "de": "Einrichtungen: %d",
+  "en": "Facilities: %d"
+ },
+ "draw.redrawn": {
+  "de": "Neue Grenze gesichert",
+  "en": "New boundary saved"
  },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",

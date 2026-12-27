@@ -40,14 +40,15 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
   Läuft hier ein Ansitz: keine Rose, sondern die Fahne jetzt und gepunktet die nach dem Drehen; darunter „Du sitzt seit“ und die Dauer groß mit Lichtstreifen,
   Abschuss und Sichtung als Haupttasten, Beenden leise.
   Passt er erst später, steht „Passt ab 16 Uhr“ groß und „Jetzt knapp“ darunter.
-- **Ich:** ein großer Windkranz um einen Sitz (ohne Karte), mit guten Winden und der Zahl der Erfolgstage je Wind (`Tally.wins`: Tage aus eigenen Einträgen
+  Aus dem Ansitz für einen anderen Tag geöffnet (`MapFocus.seatDay`), zeigt die Seite dessen Wind und nennt den Tag; statt „Ansitz beginnen“ steht dort „Heute zeigen“.
+- **Ich:** unter dem Namen des Reviers Größe und Zahl der Einrichtungen (`Revier.summary`; nach dem Neuzeichnen meldet die Karte die neue Größe), dann ein großer Windkranz um einen Sitz (ohne Karte), mit guten Winden und der Zahl der Erfolgstage je Wind (`Tally.wins`: Tage aus eigenen Einträgen
   mit Sitz und Wind, alle Jahre), darunter ein Ergebnissatz. Tippen oder die Pfeile zeigen den nächsten Sitz, der Satz öffnet die Strecke. Ohne Einträge
   steht dort, dass noch nichts da ist; Einträge ohne Wind werden gezählt genannt.
 - **Eintragen (Plus):** Kartenstück mit der Stelle, an die der Eintrag kommt (Sitz, Revier), darunter Abschuss und Sichtung groß, Einrichtung und Revier
   als ruhige Zeilen. Orte heißen wie Sitz oder Revier, Koordinaten stehen nur außerhalb.
 - **Größte Schrift:** Auch Kirrung, Suhle und Co. tragen auf der Karte ihr Zeichen und nah herangezoomt, wo Platz ist, ihren Namen.
 - **Ansitz** (`SittingLog.swift`, getestet): merkt sich nur auf dem iPhone Sitz und Beginn, zeigt „Ansitz seit 15:40“ auf Karte, Sitz und Ansitz. Das Plus
-  übernimmt solange den Sitz, Beenden trägt den Ansitz unter Strecke › Ansitze ein (änderbar, löschbar, in der Sicherung). Höchstens einer läuft; ein Wechsel
+  übernimmt solange den Sitz, Beenden trägt den Ansitz unter Strecke › Ansitze ein (änderbar, löschbar, in der Sicherung; auch der laufende). Höchstens einer läuft; ein Wechsel
   beendet den ersten. Nach 16 Stunden fragt die App nach dem Ende, statt es zu erfinden. Keine Ortung, keine Mitteilung.
 - **Strecke nach Jagdjahr** mit weidmännischen Namen (Rehbock, Ricke, Überläufer …), Trittsiegel am Ort im Revierbild (nur Reh, Schwarzwild,
   Fuchs, Dachs, Feldhase; Rotwild trägt ein Geweih statt eines Siegels; alle anderen ein neutraler Punkt, bis eine Jägerin oder ein Jäger die Form bestätigt), Streckenliste als Vorlage.
@@ -55,13 +56,14 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
 
 ## Datenblatt
 Nichts wird an eigene Server gesendet. Standort nur auf dem Gerät. Kartenbild von Apple-Karten (Apple lädt Ausschnitte).
-Keine KI, keine Analyse-Dienste, kein Konto. `PrivacyInfo.xcprivacy`: keine gesammelten Daten.
+Keine KI, keine Analyse-Dienste, kein Konto. `PrivacyInfo.xcprivacy`: keine gesammelten Daten; Gründe CA92.1 (Einstellungen) und C617.1 (Dateizeiten, liest der Kern).
 Wind aus Apple Wetter (WeatherKit, Schalter „Wind aus Apple Wetter“, Vorgabe aus): nur dann geht der auf ~1 km gerundete Ort des Reviers an Apple;
 Apple-Wetter-Hinweis (Logo + „Datenquellen“) steht auf Karte, Sitzseite, Ansitz und Windwahl beim Wert; Apples Kartenhinweis bleibt frei, unter Ausschnitten steht „Kartenbild: Apple Karten“. In App Store Connect als „Standort (ungefähr), nicht verknüpft, App-Funktion“ angeben.
 
 ## Besonderheiten
 - Keine Flurstücke, Eigentümer oder Katasterdaten (Rahmen der Steuerung 14.12.2026).
 - Ohne Netz: Zeile „Kein Netz, Wind von 9:41“ auf der Karte (`NetState.swift`), fehlende Kartenbilder kommen nach.
+- Die Länge der Geruchsfahne ist ein Bild, keine Messung; das steht unter „So rechnet die App“ (`about.scent`).
 - Keine Offline-Kartenpakete (MapKit bietet das nicht); ehrlich auf Bezahlseite und Hilfe.
 - Jagdzeiten erst mit geprüfter Tabelle (Quelle, Fassung, Prüfdatum je Land), bis dahin nicht angezeigt.
 - Streckenliste ist eine Vorlage, keine Meldung an Behörden.

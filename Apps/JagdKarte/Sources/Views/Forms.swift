@@ -28,11 +28,10 @@ extension ModelContext {
     }
 }
 
-/// Zeitpunkt eines Eintrags: nie in der Zukunft (höchstens bis Mitternacht heute).
+/// Zeitpunkt eines Eintrags: nie in der Zukunft.
 func entryDates(calendar: Calendar = .current, now: Date = ScreenshotSupport.now) -> ClosedRange<Date> {
     let start = calendar.date(from: DateComponents(year: 1950, month: 1, day: 1)) ?? .distantPast
-    let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
-    return start...end.addingTimeInterval(-1)
+    return start...max(start, now)
 }
 
 /// Wildart wählen: Kreise mit Trittsiegel für die drei zuletzt genutzten Arten, „Mehr“ öffnet die ganze Liste.
@@ -959,6 +958,7 @@ struct FacilityForm: View {
     let facility: Facility?
     let start: Coord?
     @Environment(\.dismiss) private var dismiss
+    @Environment(MapFocus.self) private var focus
     @Environment(\.modelContext) private var context
     @Environment(LocationProvider.self) private var location
     @Query(sort: \Revier.created) private var reviere: [Revier]
@@ -1006,8 +1006,7 @@ struct FacilityForm: View {
         }
         .confirmationDialog(T("form.delete.named", facility?.name ?? T("entry.facility")), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("common.delete"), role: .destructive) {
-                dismiss()
-                if let facility { context.deleteAfterDismiss(facility) }
+                if let facility { Self.delete(facility, focus: focus, context: context) { dismiss() } }
             }
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
@@ -1017,6 +1016,13 @@ struct FacilityForm: View {
         .sheet(isPresented: $showNote) { NoteSheet(note: $note) }
         .sheet(isPresented: $showCheck) { checkSheet }
         .onAppear(perform: load)
+    }
+
+    /// Erst das Sitzblatt darunter schließen, dann das Formular, dann löschen: Beide lesen die Einrichtung, solange sie zu sehen sind.
+    static func delete(_ facility: Facility, focus: MapFocus, context: ModelContext, dismiss: () -> Void) {
+        focus.closeSeat(facility.id)
+        dismiss()
+        context.deleteAfterDismiss(facility)
     }
 
     /// Der Name ist der Titel und gleich das Textfeld.
@@ -1129,6 +1135,7 @@ struct FacilityForm: View {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         if let f = facility {
             f.name = trimmed
+            OthersLayer.reveal(kind, was: f.kind)
             f.kind = kind
             f.goodWinds = kind.isSeat ? winds : []
             f.note = note
@@ -1140,8 +1147,7 @@ struct FacilityForm: View {
             f.note = note
             f.lastCheck = checked ? lastCheck : nil
             context.insert(f)
-            // Kirrung, Suhle und Co. sind anfangs ausgeblendet: Wer eine setzt, will sie sehen.
-            if !kind.isSeat { UserDefaults.standard.set(true, forKey: "map.others.on") }
+            OthersLayer.reveal(kind)
         }
         try? context.save()
         dismiss()

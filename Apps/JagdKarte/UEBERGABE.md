@@ -9,7 +9,11 @@ Wild-Sichtungen; keine Flurstücke/Katasterdaten. Daten bleiben auf dem Gerät.
 Arbeitszweig `claude/jagdkarte-leitbild` (von `claude/project-thread-hebc7k`). Commits nur `[skip ci]`; kein Prüflauf ohne Ja.
 Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 
-## Aktuell (22.12.2026, Prüfauftrag „ALLE APPS PRÜFEN“ Nr. 9 – fertig)
+## Aktuell (27.12.2026, Nachprüfung „Funktion nach Umbau“)
+- N1 bis N13 umgesetzt, dazu: kein Eintrag in der Zukunft, Wischen in der Strecke fragt vor dem Löschen. Tests im Abschnitt „Nachprüfung 27.12.“.
+- Offen: Name, Anschrift und Support-Adresse (Inhaber), Jagdzeiten (erst mit geprüfter Tabelle), Löschen einer Einrichtung und Apple Wetter am Gerät.
+
+## Stand (22.12.2026, Prüfauftrag „ALLE APPS PRÜFEN“ Nr. 9 – fertig)
 - Umgesetzt: P1–P4, P6, P7 (Funktion) und D1–D17 (drei Design-Blindprüfungen), drei Nachprüfungen durch frische Prüfer;
   Berichte auf cznay1 `koordination/pruefung-apps/JagdKarte*.md` und `design/JagdKarte*.md`. CI 50958651921 grün (15 Tests), Fotos aktuell.
 - Kern 22.12. (8 Sprachen) übernommen. Kern-Befunde Bezahlseite/Begrüßung an Steuerung gemeldet.

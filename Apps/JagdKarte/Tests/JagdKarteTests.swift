@@ -596,7 +596,8 @@ final class JagdKarteTests: XCTestCase {
         let now = date(2026, 12, 22, 9)
         let range = entryDates(calendar: berlin, now: now)
         XCTAssertTrue(range.contains(now))
-        XCTAssertTrue(range.contains(at(2026, 12, 22, 23, 59)))
+        // Nachprüfung 27.12.: auch nicht später am selben Tag.
+        XCTAssertFalse(range.contains(at(2026, 12, 22, 9, 1)))
         XCTAssertFalse(range.contains(at(2026, 12, 23, 0, 0)))
         XCTAssertTrue(range.contains(date(1980, 1, 1)))
     }
@@ -741,7 +742,7 @@ final class JagdKarteTests: XCTestCase {
         for s in Species.allCases { keys.append("species.\(s.rawValue)") }
         for f in FacilityKind.allCases { keys.append("facility.\(f.rawValue)") }
         for e in EntryKind.allCases { keys += ["entry.\(e.rawValue)", "entry.\(e.rawValue).d"] }
-        for a in ["light", "night", "seasons", "year", "map"] { keys += ["about.\(a)", "about.\(a).t"] }
+        for topic in AboutView.topics { keys += [topic, topic + ".t"] }
         keys += ["plan.title", "plan.hint", "plan.fit", "plan.next", "log.first.harvest", "log.first.sighting"]
         for key in keys { XCTAssertNotNil(table[key], key) }
     }
@@ -1723,6 +1724,178 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertTrue(SeatPin.markLeads(.sw))
         XCTAssertFalse(SeatPin.markLeads(.se))
         XCTAssertTrue(SeatPin.markLeads(nil))
+    }
+
+    // MARK: Nachprüfung 27.12. (N1 bis N12)
+
+    /// N1: Vor dem Löschen schließt das Sitzblatt darunter, sonst liest es einen gelöschten Eintrag.
+    @MainActor
+    func testDeletingFacilityClosesItsSeatFirst() async throws {
+        let box = try memoryContainer()
+        let context = box.mainContext, focus = MapFocus()
+        let gone = Facility(name: "Alt", kind: .highSeat, at: Coord(lat: 50, lon: 9)), stays = Facility(name: "Neu", kind: .highSeat, at: Coord(lat: 50, lon: 9))
+        context.insert(gone); context.insert(stays)
+        try context.save()
+        let id = gone.id
+        focus.seatID = id
+        var openAtDismiss: UUID? = id
+        FacilityForm.delete(gone, focus: focus, context: context) { openAtDismiss = focus.seatID }
+        XCTAssertNil(openAtDismiss, "Sitzblatt ist zu, bevor das Formular schließt")
+        XCTAssertNil(focus.seatID)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Facility>()), 2, "gelöscht wird erst nach dem Ausblenden")
+        var tries = 0
+        while try context.fetchCount(FetchDescriptor<Facility>()) == 2, tries < 50 {
+            tries += 1
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Facility>()).map(\.name), ["Neu"])
+        // Ein anderes offenes Sitzblatt bleibt.
+        focus.seatID = stays.id
+        focus.closeSeat(id)
+        XCTAssertEqual(focus.seatID, stays.id)
+        withExtendedLifetime(box) {}
+    }
+
+    /// N2: Größe und Zahl der Einrichtungen stehen unter „Ich“; nach dem Neuzeichnen gilt die neue Größe.
+    func testGroundNamesItsSize() throws {
+        let r = Revier(name: "Eichwald", boundary: square(50, 9)), other = Revier(name: "Nachbar", boundary: square(51, 9))
+        let mine = Facility(name: "Sitz", kind: .highSeat, at: Coord(lat: 50.005, lon: 9.005), revierID: r.id)
+        let bait = Facility(name: "Kirrung", kind: .bait, at: Coord(lat: 50.005, lon: 9.005), revierID: r.id)
+        let foreign = Facility(name: "Fremd", kind: .highSeat, at: Coord(lat: 51.005, lon: 9.005), revierID: other.id)
+        let before = Geo.hectares(square(50, 9)).whole
+        XCTAssertEqual(r.summary([mine, bait, foreign], known: [r, other]), T("draw.name.message", before) + ", " + T("me.facilities", 2))
+        let half = [Coord(lat: 50, lon: 9), Coord(lat: 50.005, lon: 9), Coord(lat: 50.005, lon: 9.01), Coord(lat: 50, lon: 9.01)]
+        let size = try XCTUnwrap(RevierAssign.redraw(r, to: half, known: [r, other], facilities: [mine, bait, foreign], harvests: [], sightings: []))
+        XCTAssertEqual(r.boundary, half)
+        XCTAssertTrue(size.contains(Geo.hectares(half).whole))
+        XCTAssertNotEqual(before, Geo.hectares(half).whole)
+        XCTAssertTrue(r.summary([], known: [r]).hasPrefix(size))
+        XCTAssertEqual(Revier(name: "Ohne Grenze").summary([], known: []), T("me.facilities", 0))
+    }
+
+    /// N3: Der Kern liest Änderungszeiten seiner Dateien; die Datenschutz-Datei nennt beide Gründe.
+    func testPrivacyFileNamesBothReasons() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let list = try XCTUnwrap(NSDictionary(contentsOf: url)?["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        let reasons = Dictionary(uniqueKeysWithValues: list.map { ($0["NSPrivacyAccessedAPIType"] as? String ?? "", $0["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? []) })
+        XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1"])
+        XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryFileTimestamp"], ["C617.1"])
+    }
+
+    /// N4: „So rechnet die App“ sagt in jeder Sprache, dass die Länge der Fahne keine Messung ist und was „knapp“ heißt.
+    @MainActor
+    func testScentLengthIsExplained() throws {
+        XCTAssertTrue(AboutView.topics.contains("about.scent"))
+        let words = ["de": "keine Messung", "en": "not a measurement", "fr": "pas une mesure", "es": "no una medición", "it": "non una misura",
+                     "pt": "não uma medição", "nl": "geen meting", "pl": "nie pomiar"]
+        for code in LanguageChoice.codes {
+            let table = try strings(code), text = try XCTUnwrap(table["about.scent"], code)
+            let denial = try XCTUnwrap(words[code], code), tight = try XCTUnwrap(table["fit.borderline"], code)
+            XCTAssertTrue(text.contains(denial), code)
+            XCTAssertTrue(text.localizedCaseInsensitiveContains(tight), code)
+        }
+    }
+
+    /// N8: Kirrung und Co. sind nach dem Umwandeln und dem Einlesen zu sehen, aus der Nähe auch bei ausgeschalteten Sitzen.
+    @MainActor
+    func testOtherFacilitiesBecomeVisible() throws {
+        let d = windDefaults(), here = Coord(lat: 50, lon: 9)
+        OthersLayer.reveal(.highSeat, defaults: d)
+        OthersLayer.reveal(.camera, was: .bait, defaults: d)
+        XCTAssertNil(d.object(forKey: OthersLayer.key), "ein bewusst ausgeschalteter Schalter bleibt aus")
+        OthersLayer.reveal(.bait, was: .highSeat, defaults: d)
+        XCTAssertTrue(d.bool(forKey: OthersLayer.key))
+
+        let seat = Facility(name: "Sitz", kind: .highSeat, at: here), bait = Facility(name: "Kirrung", kind: .bait, at: here)
+        let box = try memoryContainer(), fresh = windDefaults()
+        let seatOnly = Backup.json(reviere: [], facilities: [seat], harvests: [], sightings: [])
+        XCTAssertEqual(try Backup.restore(Data(seatOnly.utf8), into: box.mainContext, defaults: fresh), 1)
+        XCTAssertFalse(fresh.bool(forKey: OthersLayer.key))
+        let both = Backup.json(reviere: [], facilities: [seat, bait], harvests: [], sightings: [])
+        XCTAssertEqual(try Backup.restore(Data(both.utf8), into: box.mainContext, defaults: fresh), 1)
+        XCTAssertTrue(fresh.bool(forKey: OthersLayer.key))
+
+        XCTAssertEqual(MapScreen.shown([seat, bait], seats: false, others: false, near: true).map(\.name), ["Kirrung"])
+        XCTAssertTrue(MapScreen.shown([seat, bait], seats: false, others: false, near: false).isEmpty)
+        XCTAssertEqual(MapScreen.shown([seat, bait], seats: true, others: false, near: false).map(\.name), ["Sitz"])
+        withExtendedLifetime(box) {}
+    }
+
+    /// N9: Für morgen gewählt, zeigt der Sitz den Wind von morgen und nennt den Tag. Danach gilt wieder heute.
+    @MainActor
+    func testSeatShowsTheChosenDay() {
+        let now = date(2026, 12, 22, 9), tomorrow = date(2026, 12, 23, 9), place = Coord(lat: 50.5, lon: 9.25)
+        let w = WindStore(defaults: windDefaults(), now: now, calendar: berlin)
+        w.set(direction: .sw, now: now)
+        XCTAssertNil(w.timeline(on: tomorrow, now: now, place: place).now, "nie der heutige Handwert")
+        w.setHourly([.init(date: date(2026, 12, 23, 17), direction: .ne, strength: 2)])
+        let slot = w.timeline(on: tomorrow, now: now, place: place).now
+        XCTAssertEqual(slot?.direction, .ne)
+        XCTAssertEqual(slot?.isNow, false)
+        XCTAssertEqual(w.timeline(on: now, now: now, place: place).now?.direction, .sw)
+        XCTAssertTrue(SeatText.windLine(slot, day: tomorrow).hasPrefix(tomorrow.shortDay))
+        XCTAssertTrue(SeatText.windLine(slot, day: tomorrow).contains(WindDir.ne.title))
+        XCTAssertEqual(SeatText.windLine(nil, day: tomorrow), tomorrow.shortDay + ": " + T("sit.wind.unknownDay"))
+        XCTAssertEqual(SeatText.windLine(nil, day: nil), T("sit.reason.noWind"))
+
+        let focus = MapFocus(), one = UUID(), two = UUID()
+        focus.tab = "sit"
+        focus.open(one, on: tomorrow)
+        XCTAssertEqual(focus.tab, "map")
+        XCTAssertEqual(focus.seatDay, tomorrow)
+        focus.seatID = two
+        XCTAssertNil(focus.seatDay, "ein anderer Sitz auf der Karte gilt für heute")
+        focus.open(two, on: tomorrow)
+        focus.open(two)
+        XCTAssertNil(focus.seatDay, "„Heute zeigen“")
+        focus.open(two, on: tomorrow)
+        focus.seatID = nil
+        XCTAssertNil(focus.seatDay)
+    }
+
+    /// N10: Die Zeile der Strecke nennt die Jagdart, wenn es kein Ansitz war.
+    @MainActor
+    func testLogRowNamesTheHunt() {
+        let when = date(2026, 11, 28, 11)
+        XCTAssertEqual(LogView.detail(seat: nil, hunt: .drive, date: when), HuntType.drive.title + ", " + when.clock)
+        XCTAssertEqual(LogView.detail(seat: "Eiche", hunt: .stalk, date: when), "Eiche, " + HuntType.stalk.title + ", " + when.clock)
+        XCTAssertEqual(LogView.detail(seat: "Eiche", hunt: .stand, date: when), "Eiche, " + when.clock)
+    }
+
+    /// N11: Auch der laufende Ansitz steht in der Sicherung und läuft nach dem Einlesen weiter.
+    @MainActor
+    func testBackupKeepsTheRunningSitting() throws {
+        let (log, _) = try emptyLog()
+        let start = at(2026, 12, 20, 15, 40), later = start.addingTimeInterval(3600)
+        log.begin(seatID: UUID(), name: "Alt", revierID: nil, at: start.addingTimeInterval(-86_400))
+        log.begin(seatID: UUID(), name: "Eichenkanzel", revierID: nil, at: start)
+        XCTAssertEqual(log.all.map(\.seatName), ["Eichenkanzel", "Alt"])
+        let json = Backup.json(reviere: [], facilities: [], harvests: [], sightings: [], sittings: log.all)
+        let (other, store) = try emptyLog(#function + ".2")
+        let box = try memoryContainer()
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext, log: other), 2)
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext, log: other), 0)
+        XCTAssertEqual(other.running, log.running)
+        XCTAssertEqual(SittingLog(defaults: store, keeps: true).running, log.running)
+        // Inzwischen auf dem alten iPhone beendet: Die neuere Sicherung beendet ihn auch hier, statt ihn doppelt zu führen.
+        log.finish(at: later)
+        XCTAssertEqual(other.merge(log.all, now: later), 1)
+        XCTAssertNil(other.running)
+        XCTAssertEqual(other.finished, log.finished)
+        // Läuft hier schon ein anderer, bleibt er.
+        other.begin(seatID: UUID(), name: "Hier", revierID: nil, at: later)
+        XCTAssertEqual(other.merge([Sitting(seatID: UUID(), seatName: "Fremd", start: start)], now: later), 0)
+        XCTAssertEqual(other.running?.seatName, "Hier")
+        withExtendedLifetime(box) {}
+    }
+
+    /// N12: Ein Sitz außerhalb der Grenze fehlt unter „Ich“ nicht mehr, ein Sitz des Nachbarreviers steht nicht dabei.
+    @MainActor
+    func testSeatOutsideTheBoundaryCounts() {
+        let one = Revier(name: "Eins", boundary: square(50, 9)), two = Revier(name: "Zwei", boundary: square(51, 9))
+        let outside = Facility(name: "Draußen", kind: .highSeat, at: Coord(lat: 50.02, lon: 9)), bait = Facility(name: "Kirrung", kind: .bait, at: Coord(lat: 50.02, lon: 9))
+        let foreign = Facility(name: "Fremd", kind: .highSeat, at: Coord(lat: 51.005, lon: 9.005), revierID: two.id)
+        XCTAssertEqual(ProfileScreen.seats(of: one, in: [outside, bait, foreign], known: [one, two]).map(\.name), ["Draußen"])
     }
 
     func testDemoNamesAreTranslated() {

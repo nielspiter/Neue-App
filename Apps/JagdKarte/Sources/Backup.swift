@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 enum Backup {
     struct Payload: Codable {
         /// 2 (22.12.): letzte Kontrolle, Wind beim Abschuss, Revier je Eintrag. 3 (24.12.): eigene Kennung je Abschuss und Sichtung.
-        /// 4 (25.12.): beendete Ansitze. Ältere Fassungen laden weiter.
+        /// 4 (25.12.): Ansitze, seit 27.12. auch der laufende (ohne Ende). Ältere Fassungen laden weiter.
         var version = 4
         var reviere: [R]
         var facilities: [F]
@@ -69,7 +69,7 @@ enum Backup {
 
     /// Liest eine Sicherung ein; schon Vorhandenes wird übersprungen. Gibt die Zahl neu angelegter Einträge zurück.
     @MainActor
-    static func restore(_ data: Data, into context: ModelContext, log: SittingLog? = nil) throws -> Int {
+    static func restore(_ data: Data, into context: ModelContext, log: SittingLog? = nil, defaults: UserDefaults = .standard) throws -> Int {
         let dec = JSONDecoder()
         dec.dateDecodingStrategy = .iso8601
         let p = try dec.decode(Payload.self, from: data)
@@ -78,6 +78,7 @@ enum Backup {
         let harvests = try context.fetch(FetchDescriptor<Harvest>()).map { (id: $0.id, key: key($0.speciesRaw, $0.date, $0.lat, $0.lon)) }
         let sightings = try context.fetch(FetchDescriptor<Sighting>()).map { (id: $0.id, key: key($0.speciesRaw, $0.date, $0.lat, $0.lon)) }
         var added = 0
+        var newKinds: [FacilityKind] = []
         for r in p.reviere where !reviere.contains(r.id) {
             let n = Revier(name: r.name, boundary: r.boundary.filter(\.isValid))
             n.id = r.id
@@ -92,6 +93,7 @@ enum Backup {
             n.lastCheck = f.lastCheck
             if let c = f.created { n.created = c }
             context.insert(n); added += 1
+            newKinds.append(n.kind)
         }
         let validHarvests = p.harvests.filter { Coord(lat: $0.lat, lon: $0.lon).isValid }
         for h in newItems(validHarvests, id: { $0.id }, key: { key($0.species, $0.date, $0.lat, $0.lon) }, existing: harvests) {
@@ -116,6 +118,7 @@ enum Backup {
             context.insert(n); added += 1
         }
         try context.save()
+        newKinds.forEach { OthersLayer.reveal($0, defaults: defaults) }
         added += log?.merge(p.sittings ?? []) ?? 0
         return added
     }
@@ -129,7 +132,7 @@ enum Backup {
 /// „Alle Daten löschen“: Einträge samt Fotos und die Einstellungen dieser App. Das Abo liegt bei Apple und bleibt.
 enum Wipe {
     /// Eigene Einstellungen der App (Wind räumt `WindStore.reset` selbst auf).
-    static let settingKeys = ["map.kind", "map.facilities", "map.others.on", "map.harvests.on", "map.sightings.on", "map.revier", "map.rings", LanguageChoice.storageKey, DuskMode.storageKey]
+    static let settingKeys = ["map.kind", "map.facilities", OthersLayer.key, "map.harvests.on", "map.sightings.on", "map.revier", "map.rings", LanguageChoice.storageKey, DuskMode.storageKey]
 
     @MainActor
     static func entries(in context: ModelContext) throws {

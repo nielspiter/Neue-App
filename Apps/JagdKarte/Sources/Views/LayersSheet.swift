@@ -13,7 +13,7 @@ struct LayersSheet: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage("map.kind") private var kindRaw = MapKind.standard.rawValue
     @AppStorage("map.facilities") private var showSeats = true
-    @AppStorage("map.others.on") private var showOthers = false
+    @AppStorage(OthersLayer.key) private var showOthers = false
     @AppStorage("map.harvests.on") private var showHarvests = false
     @AppStorage("map.sightings.on") private var showSightings = false
 

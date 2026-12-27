@@ -22,6 +22,8 @@ struct LogView: View {
     @State private var editingHarvest: Harvest?
     @State private var editingSighting: Sighting?
     @State private var editingSitting: Sitting?
+    /// Nach dem Wischen wird gefragt: Ein gelöschter Eintrag kommt nicht zurück.
+    @State private var asksDelete: DeleteRequest?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var showSightings: Bool { focus.logPart == .sightings }
@@ -96,6 +98,11 @@ struct LogView: View {
             .fullScreenCover(item: $editingSighting) { s in SightingForm(start: nil, facilityID: nil, editing: s) }
             .sheet(item: $editingSitting) { item in
                 SittingSheet(sitting: item) { sittings.correct(item.id, start: $0, end: $1) } onDelete: { sittings.remove(item.id) }
+            }
+            .confirmationDialog(T("form.delete.named", asksDelete?.name ?? ""), isPresented: Binding(get: { asksDelete != nil }, set: { if !$0 { asksDelete = nil } }),
+                                titleVisibility: .visible, presenting: asksDelete) { request in
+                Button(T("common.delete"), role: .destructive, action: request.action)
+                Button(T("common.cancel"), role: .cancel) {}
             }
             // Beispieldaten kommen erst nach dem ersten Zeichnen an.
             .onChange(of: harvests.count, initial: true) { _, _ in
@@ -349,25 +356,25 @@ struct LogView: View {
     private var harvestRows: some View {
         ForEach(yearHarvests) { h in
             Button { editingHarvest = h } label: {
-                LogRow(date: h.date, title: h.entryTitle, detail: detail(h.facilityID, h.date), weight: h.weightKg.map { T("form.kg", WeightInput.text($0)) },
+                LogRow(date: h.date, title: h.entryTitle, detail: Self.detail(seat: seatName(h.facilityID), hunt: h.hunt, date: h.date), weight: h.weightKg.map { T("form.kg", WeightInput.text($0)) },
                        wind: h.wind, hasPhoto: h.photo != nil)
             }
             .buttonStyle(.plain)
             .ruled()
             .logRow()
-            .swipeActions(allowsFullSwipe: false) { deleteButton(h) }
+            .swipeActions(allowsFullSwipe: false) { deleteButton(h.entryTitle) { remove(h) } }
         }
     }
 
     private var sightingRows: some View {
         ForEach(yearSightings) { s in
             Button { editingSighting = s } label: {
-                LogRow(date: s.date, title: T("log.sighting.title", s.count, s.species.title), detail: detail(s.facilityID, s.date))
+                LogRow(date: s.date, title: T("log.sighting.title", s.count, s.species.title), detail: Self.detail(seat: seatName(s.facilityID), date: s.date))
             }
             .buttonStyle(.plain)
             .ruled()
             .logRow()
-            .swipeActions(allowsFullSwipe: false) { deleteButton(s) }
+            .swipeActions(allowsFullSwipe: false) { deleteButton(T("log.sighting.title", s.count, s.species.title)) { remove(s) } }
         }
     }
 
@@ -393,9 +400,7 @@ struct LogView: View {
             .buttonStyle(.plain)
             .ruled()
             .logRow()
-            .swipeActions(allowsFullSwipe: false) {
-                Button(role: .destructive) { sittings.remove(s.id) } label: { Label(T("common.delete"), systemImage: "trash") }
-            }
+            .swipeActions(allowsFullSwipe: false) { deleteButton(s.seatName + ", " + s.start.shortDay) { sittings.remove(s.id) } }
         }
     }
 
@@ -410,18 +415,19 @@ struct LogView: View {
         }
     }
 
-    /// „Eichenkanzel, 16:31“, ohne Sitz nur die Uhrzeit.
-    private func detail(_ seat: UUID?, _ date: Date) -> String {
-        [seatName(seat), date.clock].compactMap { $0 }.joined(separator: ", ")
+    /// „Eichenkanzel, 16:31“, ohne Sitz nur die Uhrzeit. Die Jagdart steht nur dabei, wenn es kein Ansitz war: „Drückjagd, 11:20“.
+    static func detail(seat: String?, hunt: HuntType = .stand, date: Date) -> String {
+        [seat, hunt == .stand ? nil : hunt.title, date.clock].compactMap { $0 }.joined(separator: ", ")
     }
 
-    private func deleteButton(_ item: some PersistentModel) -> some View {
-        Button(role: .destructive) {
-            context.delete(item)
-            try? context.save()
-        } label: {
-            Label(T("common.delete"), systemImage: "trash")
-        }
+    /// Ohne `role: .destructive`: Die Liste nähme die Zeile sonst schon vor der Antwort weg.
+    private func deleteButton(_ name: String, action: @escaping () -> Void) -> some View {
+        Button { asksDelete = DeleteRequest(name: name, action: action) } label: { Label(T("common.delete"), systemImage: "trash") }.tint(AppRecipe.bad)
+    }
+
+    private func remove(_ item: some PersistentModel) {
+        context.delete(item)
+        try? context.save()
     }
 
     private func seatName(_ id: UUID?) -> String? {
@@ -450,6 +456,12 @@ struct LogView: View {
         lines.append(T("log.share.note"))
         return lines.joined(separator: "\n")
     }
+}
+
+/// Was nach dem Wischen gelöscht werden soll.
+private struct DeleteRequest {
+    let name: String
+    let action: () -> Void
 }
 
 private extension View {
