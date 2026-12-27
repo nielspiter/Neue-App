@@ -376,3 +376,70 @@ M1 je Stelle:
 ## 5. Nicht prüfbar
 
 Bau und Tests dieses Stands, O1 am Gerät, Apple Wetter mit echtem Zugang, echtes Verhalten ohne Netz, dazu weiter N1 am Gerät.
+
+
+# 27.12., Funktion nach O1–O5
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten.
+
+| Was | Beleg |
+|---|---|
+| Geprüfter Stand | `642ec01d0` (`claude/jagdkarte-leitbild`), verglichen mit `1321dbb3b` (32 Dateien, ein Commit) |
+| Prüflauf | **Keiner auf GitHub.** Lauf 52178353910 (`85b7268ab`, App gleich) wurde abgebrochen, der Fotolauf 52184211437 wartet. Die 147 grünen Tests auf dem Mac sind eine Angabe des Hauptstrangs, das Protokoll lag nicht vor |
+| Tests | 140 → 147, sieben neue. Keine alte Testzeile geändert oder entfernt |
+| Eigene Rechnung | Windregeln, Uhr, Reiterwechsel, Angebot und Texte unter Linux übersetzt: 31 Tests der App laufen durch. Dazu 20.000 zufällige Einträge und 20.000 zufällige Bedienschritte. Fünf absichtlich eingebaute Fehler: Die Tests schlagen jedes Mal an |
+| Nur gelesen | die Ansichten selbst, die Rückkehr in die App |
+
+Pfade ohne Ordner liegen unter `Apps/JagdKarte/Sources/` oder `Apps/JagdKarte/Sources/Views/`.
+
+**Urteil: noch nicht bestanden, wegen P1 (mittel).** O1 bis O5 sind im Code behoben, M1 bis M3 gelten weiter. P1 ist neu durch O2. Kein schwerer Fehler. Auch danach gilt das Urteil erst mit grünem Prüflauf.
+
+## 1. O1 bis O5, M1 bis M3
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| O1 Reiterwechsel, Sitz öffnen | bestanden im Code | Karte, Sitzseite, „Ansitz“ und Windwahl lesen eine Uhr; sie wird gestellt, bevor die neue Seite gezeichnet wird (PlacePicker:14-24, MapScreen:88, SitView:31). 20.000 Schritte: 0 Abweichungen. `testSeatAndListShareOneClock` |
+| O1 Rückkehr in die App | bestanden im Code, kein Test | RootView:81-88, dazu alle 30 Sekunden |
+| O1 Mitternacht | bestanden im Code | Ein im Ansitz vorab gewählter Tag wird zu heute (SitView:83, MapScreen:132) |
+| O1 gewählte Stunde | bestanden | Eine vergangene Stunde gilt nie weiter (AppClock `upcoming`). `testClockAgesHandWindAndChosenHour` |
+| O2 nie still weg | bestanden | „ohne Windangabe“ steht da, Wind unter „Ort, Zeit, Wind“ wählbar; 18:00 Handwind, 21:05 Abschuss: „Wind SW 3 Bft von 18:00 übernehmen?“ (Forms:534-538, 577-593) |
+| O2 nie still alt übernommen | bestanden | Zufallsrechnung: kein Wert über 3 Stunden, ab einer Stunde immer mit Uhrzeit. Das Angebot selbst: P1 |
+| O2 Bearbeiten | bestanden | Der gespeicherte Wind bleibt, auch bei geänderter Zeit; der Wind von jetzt kommt nie von selbst hinein (Forms:748, 801; EntryWind `automatic`). `testEntryWindCanBeChosen` |
+| O3 Springen mit Netz | bestanden | 45 Minuten (WindStore `measuredFor`). `testMeasuredWindDoesNotFlicker` |
+| O4 Windwahl nach Mitternacht | bestanden | WindStore `choice`, MapScreen:1179-1181. `testPickerForgetsYesterday` |
+| O5 Stand mit Tag | bestanden | eigene Texte in 8 Sprachen gelesen, SeatOutlook `loaded`. `testStampWithDayHasItsOwnText` |
+| M1, M2 | gelten weiter | ihre Tests laufen in der eigenen Rechnung durch |
+| M3 | gilt weiter | Sicherung und Ansitz-Liste unverändert |
+
+## 2. Neue Mängel
+
+### P1, mittel, neu durch O2: Zu einem Abschuss von einem anderen Tag bietet das Formular den heutigen Apple-Wind an
+- **Ablauf:** Apple Wetter ist an, heute 16:40 geladen. Man öffnet einen Abschuss vom 3. Oktober ohne Wind oder trägt einen von gestern nach. Unter Ort und Zeit steht der Knopf „Wind SW 3 Bft von 16:40 übernehmen?“. Nachgerechnet für gestern 7:00 und den 3. Oktober 18:00.
+- **Folge:** Der Tag fehlt, darum liest es sich wie der Wind jenes Tages. Nach dem Tipp steht „3. Okt., 18:00 … Wind SW 3 Bft, Stand 16:40“, und der falsche Wind zählt unter „Wind bei deinen Erfolgen“.
+- **Ursache:** Für Apple-Werte prüft `isValid` nur, ob sie zu alt sind, nicht, ob der Eintrag lange davor liegt (WindStore `isValid`, `offer`). Handwind ist richtig: nur vom selben Tag.
+- **Häufigkeit:** bei eingeschaltetem Apple Wetter bei jedem Nachtragen von früheren Tagen und jedem Bearbeiten eines alten Eintrags ohne Wind. Ab Werk ist Apple Wetter aus, und es braucht einen Tipp.
+- **Lösung:** Nur anbieten, wenn der Wind vom selben Tag wie der Abschuss stammt oder höchstens einige Stunden neben ihm liegt.
+- **Test:** Apple-Wind 20.12., 16:40; Abschuss 19.12., 7:00 und 3.10., 18:00, neu und beim Bearbeiten: kein Angebot. Abschuss 20.12., 21:05 mit Handwind von 18:00: weiter ein Angebot.
+
+### Kleiner Mangel
+
+| Nr. | Ablauf und Beleg | Lösung | Test |
+|---|---|---|---|
+| P2 | Nachtansitz: Handwind um 22:00 gewählt, Abschuss um 0:20. Es steht „ohne Windangabe“, ein Angebot fehlt, obwohl der Wind erst gut zwei Stunden alt ist; vor Mitternacht wäre er von selbst eingetragen. Ebenso ein Abschuss von 23:50, der um 0:20 eingetragen wird, sobald der Handwind weggeräumt ist (WindStore `isValid`, `revalidate`). Klein, weil sichtbar und von Hand wählbar | Handwind für das Angebot einige Stunden über Mitternacht behalten | Handwind 22:00, Eintrag 0:20: Angebot mit 22:00 |
+
+## 3. Weiteres
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Verlorene Funktionen | keine | |
+| Sprachen | bestanden | 487 Texte je Sprache, gleiche Schlüssel und Platzhalter; `scripts/check_strings.py`: „Übersetzungen OK“ |
+| Datenschutz | bestanden | CA92.1 und C617.1 vorhanden; es verlässt nichts Neues das Gerät, `APP.md` nachgezogen |
+
+## 4. Wartet auf Fotos
+
+- 48-abschuss-wind-angebot (neu), 43 und 45 bis 47.
+- Zeile unter dem Ort mit „ohne Windangabe“ oder Wind samt Stand, und der Knopf „… übernehmen?“, auf schmalen iPhones, in langen Sprachen und größter Schrift.
+
+## 5. Nicht prüfbar
+
+O1 als Bedienung am Gerät, Rückkehr in die App, Apple Wetter mit echtem Zugang, echtes Verhalten ohne Netz, N1 am Gerät, das Protokoll des Mac-Laufs.
