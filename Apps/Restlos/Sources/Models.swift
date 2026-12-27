@@ -199,10 +199,19 @@ enum Pantry {
     ].map(FoodWords.normalized))
 
     /// Alle Wörter eines Namens; Bindestrich-Teile einzeln („Bio-Eier“ → bio, eier; „Feta-Käse“ → feta, kase).
+    /// Bewusst als Schleife mit festen Typen: Die frühere Kette `flatMap { $0 }.flatMap { $0.split(separator: "-").map(String.init) }`
+    /// wählte in Swift das alte `flatMap` und `String(describing:)`; dann war jeder Abschnitt ein einziges Wort
+    /// („["reis", "vom", "vortag"]“), Füllwörter und Mehrzahl zählten nicht mehr (CI 52036221521, 25 rote Prüfungen).
     static func words(_ name: String) -> [String] {
-        FoodWords.segments(name).flatMap { $0 }
-            .flatMap { $0.split(separator: "-").map(String.init) }
-            .filter { !$0.isEmpty }
+        var result: [String] = []
+        for segment: [String] in FoodWords.segments(name) {
+            for word: String in segment {
+                for piece: Substring in word.split(separator: Character("-")) where !piece.isEmpty {
+                    result.append(String(piece))
+                }
+            }
+        }
+        return result
     }
 
     /// Wörter, die einen Namen ausmachen (ohne Füllwörter).
@@ -243,7 +252,8 @@ enum Pantry {
         var result: [String] = []
         for piece in name.split(whereSeparator: { $0 == "&" || $0 == "+" }) {
             var current: [String] = []
-            for word in FoodWords.segments(String(piece)).flatMap({ $0 }) {
+            let pieceWords: [String] = FoodWords.segments(String(piece)).reduce(into: []) { $0.append(contentsOf: $1) }
+            for word in pieceWords {
                 if conjunctions.contains(word) {
                     if !current.isEmpty { result.append(current.joined(separator: " ")) }
                     current = []
