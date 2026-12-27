@@ -6,6 +6,7 @@ light
 00d-leer-filter -shotStage 2 -seedDemo YES -shotNoMatch YES
 01-einstieg -shotStage 0
 01b-frage-wen -shotStage 0 -shotQuestion 2
+01c-geburtsdatum -shotStage 2 -shotEmpty YES -shotAgeDoor YES
 02-woche -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES
 02b-woche-unten -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotScrollEnd YES
 02c-kreise-erklaert -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotCircles YES

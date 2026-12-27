@@ -14,6 +14,12 @@ struct CheckJob: Identifiable {
     /// Alle Profilfotos in der Reihenfolge des Steckbriefs (nur für die Echtheits-Prüfung).
     var profilePhotos: [String] = []
 
+    /// Profilfotos, die nicht mitgehen (es sind höchstens drei): Für sie sagt das Ergebnis nichts.
+    var unsentNumbers: [Int] { profilePhotos.indices.filter { !photoFiles.contains(profilePhotos[$0]) }.map { $0 + 1 } }
+
+    /// Ohne genaues Geburtsdatum und unter 18 gibt es keinen Auftrag, also geht auch kein Foto hinaus.
+    func allowed(for me: MyProfile, now: Date) -> CheckJob? { me.isReady(now: now) ? self : nil }
+
     /// So geht es an die Foto-KI: Selfie zuerst.
     var images: [UIImage] { (selfie.map { [$0] } ?? []) + photos }
 
@@ -29,6 +35,79 @@ struct CheckJob: Identifiable {
         if isDemo { return output.usable && output.verification.isConfirmed ? .valid : .notConfirmed }
         return Verification.make(from: output, isDemo: false, checked: photoFiles, allPhotos: profilePhotos, now: now)?
             .standing(at: now, photoFiles: profilePhotos) ?? .notConfirmed
+    }
+}
+
+/// Was nach einem gescheiterten Versuch angeboten wird. Die Kamera des Kerns gehört nie dazu: Sie macht ein einzelnes Bild ohne die
+/// Profilfotos, und das passt nicht zum Auftrag.
+enum CheckRetry: Equatable {
+    /// Dieselben Bilder noch einmal.
+    case again
+    /// Eigene Selfie-Kamera, danach wieder mit allen Profilfotos.
+    case newSelfie
+
+    static func choices(for error: AnalysisError, mode: AppRecipe.CheckMode) -> [CheckRetry] {
+        (error == .notConfigured ? [] : [.again]) + (mode == .verify ? [.newSelfie] : [])
+    }
+}
+
+/// Eine Prüfung mit der Foto-KI im Ablauf des Kerns. Scheitert sie, steht hier die eigene Seite statt der des Kerns, deren „Neues Foto“ in
+/// eine Sackgasse führt.
+struct CheckRun: View {
+    let job: CheckJob
+    let onNewSelfie: () -> Void
+    let onClose: () -> Void
+    let result: (_ output: CheckOutput, _ isDemo: Bool, _ belongs: Bool, _ restart: @escaping () -> Void) -> CheckResultView
+    @State private var failure: AnalysisError?
+    @State private var attempt = 0
+
+    var body: some View {
+        if let failure {
+            CheckFailedView(mode: job.mode, error: failure, onAgain: restart, onNewSelfie: onNewSelfie, onClose: onClose)
+        } else {
+            ScanFlowView<CheckOutput, CheckResultView>(
+                config: AppRecipe.checkConfig(job.mode, photoCount: job.photoFiles.count),
+                presetImages: job.images,
+                onFailure: { info in
+                    if case .analysis(let error) = info.reason { failure = error }
+                },
+                onClose: onClose
+            ) { scan in
+                result(scan.output, scan.isDemo, scan.isDemo || job.matches(scan.images), restart)
+            }
+            .id(attempt)
+        }
+    }
+
+    private func restart() {
+        failure = nil
+        attempt += 1
+    }
+}
+
+/// Die Prüfung ist gescheitert: warum, dass der Versuch nicht zählt, und was jetzt geht.
+struct CheckFailedView: View {
+    let mode: AppRecipe.CheckMode
+    let error: AnalysisError
+    let onAgain: () -> Void
+    let onNewSelfie: () -> Void
+    let onClose: () -> Void
+
+    var body: some View {
+        let choices = CheckRetry.choices(for: error, mode: mode)
+        VStack(spacing: 0) {
+            SheetTop(title: mode == .verify ? T("verify.title") : T("advice.title"), onClose: onClose)
+            FootPage {
+                Txt(C("failure.title"), .title).padding(.top, 8).accessibilityAddTraits(.isHeader)
+                Txt(error.errorDescription ?? "").padding(.top, 8)
+                Txt(C("failure.notCounted"), .note, Palette.sub).padding(.top, 8)
+            } foot: {
+                if choices.contains(.again) { Pill(C("common.retry"), action: onAgain) }
+                if choices.contains(.newSelfie) { Pill(T("verify.newSelfie"), .second, action: onNewSelfie) }
+                if choices.isEmpty { Pill(C("common.close"), action: onClose) }
+            }
+        }
+        .paperBackground()
     }
 }
 
@@ -223,6 +302,8 @@ struct CheckResultView: View {
     let belongsToJob: Bool
     let onResult: (CheckOutput) -> Void
     let onNewSelfie: () -> Void
+    /// Dieselbe Prüfung mit den richtigen Bildern noch einmal.
+    let onRestart: () -> Void
     let onClose: () -> Void
     @State private var saved = false
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -248,7 +329,10 @@ struct CheckResultView: View {
                     advice
                 }
             } foot: {
-                if belongsToJob, job.mode == .verify, !confirmed, betterPhoto == nil, !isDemo {
+                if !belongsToJob {
+                    Pill(T("check.restart.action"), action: onRestart)
+                    Pill(T("common.done"), .second, action: onClose)
+                } else if job.mode == .verify, !confirmed, betterPhoto == nil, !isDemo {
                     Pill(T("verify.newSelfie"), action: onNewSelfie)
                     Pill(T("common.done"), .second, action: onClose)
                 } else {
@@ -284,6 +368,7 @@ struct CheckResultView: View {
                     CheckLine(symbol: item.isSame ? "checkmark" : (item.isDifferent ? "xmark" : "person.2"),
                               text: T("verify.photo", item.photo) + ": " + item.reason)
                 }
+                if let note = Verification.note(uncompared: job.unsentNumbers) { CheckLine(symbol: "minus", text: note) }
                 CheckLine(symbol: check.strongFilter ? "exclamationmark.triangle" : "sun.max", text: lightText(check))
                 CheckLine(symbol: "gauge.with.dots.needle.50percent", text: T("verify.level.a11y", check.confidence.title))
                 if !check.retakeTip.isEmpty { CheckLine(symbol: "lightbulb", text: check.retakeTip) }
@@ -330,6 +415,7 @@ struct CheckResultView: View {
         VStack(alignment: .leading, spacing: 6) {
             Mark(text: T("common.sample"))
             FootLine(text: T("check.demo"))
+            FootLine(text: T("check.demo.photos"))
         }
         .padding(.top, 12)
     }

@@ -18,6 +18,7 @@ struct MeetingsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         Color.clear.frame(height: 0).id("top")
+                        SaveNotice()
                         if let current {
                             MeetingDetail(meeting: current).id(current.id)
                             others(meetings.filter { $0.id != current.id }) { id in
@@ -57,8 +58,10 @@ struct MeetingsView: View {
         let plan = dating.plan(meeting.planID)
         let person = dating.person(meeting.partnerID)
         let status = MeetingText.status(meeting, now: nav.now)
-        return DuoRow(motif: .of(plan?.what ?? ""), light: .of(meeting.start), front: person.map(Seat.person) ?? .nobody,
-                      second: .seat(meeting.status == .agreed ? .agreed : .closed), when: PlanText.when(meeting.start, now: nav.now),
+        let calendar = dating.calendar(of: meeting)
+        return DuoRow(motif: .of(plan?.what ?? ""), light: .of(meeting.start, calendar: calendar), front: person.map(Seat.person) ?? .nobody,
+                      second: .seat(meeting.status == .agreed ? .agreed : .closed),
+                      when: PlanText.when(meeting.start, now: nav.now, calendar: calendar),
                       status: status, title: plan.map { PlanText.title($0.what) } ?? T("tab.meetings"),
                       line: person.map { T("week.with", $0.nameAge) } ?? "")
     }
@@ -71,15 +74,16 @@ enum MeetingText {
     }
 
     /// „Samstag mit Mara“, weiter weg oder vorbei „30. Jan. mit Mara“
-    static func title(_ meeting: Meeting, name: String, now: Date, calendar: Calendar = .current) -> String {
-        let day = PlanText.isThisWeek(meeting.start, now: now, calendar: calendar) ? meeting.start.weekdayStart : meeting.start.dayMonth
+    static func title(_ meeting: Meeting, name: String, now: Date, calendar: Calendar) -> String {
+        let local = meeting.start.at(calendar)
+        let day = PlanText.isThisWeek(meeting.start, now: now, calendar: calendar) ? local.weekdayStart : local.dayMonth
         return T("meeting.title", day, name)
     }
 
     /// „gestern 18:24“, älter „Mo., 11. Jan., 18:24“
     static func stamp(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
         calendar.isDate(date, inSameDayAs: now) || calendar.isDate(date, inSameDayAs: calendar.date(byAdding: .day, value: -1, to: now) ?? now)
-            ? date.relativeDay(to: now, calendar: calendar) + " " + date.timeText : date.shortDayTime
+            ? date.at(calendar).relativeDay(to: now) + " " + date.at(calendar).timeText : date.at(calendar).shortDayTime
     }
 }
 
@@ -119,7 +123,7 @@ struct MeetingDetail: View {
     var body: some View {
         let partner = self.partner
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(text: MeetingText.title(meeting, name: partner?.firstName ?? "", now: nav.now)) {
+            PageTitle(text: MeetingText.title(meeting, name: partner?.firstName ?? "", now: nav.now, calendar: dating.calendar(of: meeting))) {
                 if let partner { menu(partner) }
             }
             facts(partner)
@@ -171,8 +175,8 @@ struct MeetingDetail: View {
     private func facts(_ partner: Person?) -> some View {
         let parts = PlanText.parts(plan?.what ?? "")
         // Auch nach dem Treffen bleiben beide Kreise voll; nur eine Absage nimmt den zweiten weg.
-        DuoPicture(motif: .of(plan?.what ?? ""), light: .of(meeting.start), left: partner.map(Seat.person) ?? .nobody, right: .me,
-                   state: meeting.status == .agreed ? .agreed : .closed, height: 186, time: meeting.start.timeText, onPicture: true)
+        DuoPicture(motif: .of(plan?.what ?? ""), light: .of(meeting.start, calendar: dating.calendar(of: meeting)), left: partner.map(Seat.person) ?? .nobody, right: .me,
+                   state: meeting.status == .agreed ? .agreed : .closed, height: 186, time: dating.local(meeting).timeText, onPicture: true)
             .padding(.top, 6)
         Txt(parts.title, .plan).padding(.top, 14).accessibilityAddTraits(.isHeader)
         if let plan {
@@ -183,6 +187,7 @@ struct MeetingDetail: View {
             } else {
                 whereLine(plan, rest: parts.rest).padding(.top, 1)
             }
+            if let note = Cities.city(plan.cityID).timeNote(at: meeting.start) { Txt(note, .note, Palette.sub).padding(.top, 1) }
         }
         if meeting.status == .cancelled || meeting.start <= nav.now {
             Txt(MeetingText.status(meeting, now: nav.now), .note, weight: .semibold).padding(.top, 6)
@@ -235,7 +240,7 @@ struct MeetingDetail: View {
         }
         .buttonStyle(.plain)
         if CheckIn.shouldSchedule(meeting, now: nav.now) {
-            SwitchRow(title: T("meeting.checkin", CheckIn.date(for: meeting).timeText), icon: "bell",
+            SwitchRow(title: T("meeting.checkin", CheckIn.date(for: meeting).at(dating.calendar(of: meeting)).timeText), icon: "bell",
                       isOn: Binding(get: { checkIn }, set: { setCheckIn($0) }))
                 .disabled(checkInBusy)
         }
@@ -259,7 +264,7 @@ struct MeetingDetail: View {
         checkInBusy = true
         checkIn = on
         Task { @MainActor in
-            let outcome = await Companion.set(on, for: meeting)
+            let outcome = await Companion.set(on, for: meeting, calendar: dating.calendar(of: meeting))
             checkIn = outcome == .on
             checkInNote = outcome == .denied || outcome == .tooLate ? outcome : nil
             checkInBusy = false
@@ -344,7 +349,7 @@ struct ChatView: View {
     }
 
     private func picture(_ meeting: Meeting, partner: Person?) -> some View {
-        HeadPicture(motif: .of(dating.plan(meeting.planID)?.what ?? ""), light: .of(meeting.start),
+        HeadPicture(motif: .of(dating.plan(meeting.planID)?.what ?? ""), light: .of(meeting.start, calendar: dating.calendar(of: meeting)),
                     left: partner.map(Seat.person) ?? .nobody, right: .me, state: meeting.status == .agreed ? .agreed : .closed,
                     covered: $covered)
     }
@@ -354,8 +359,9 @@ struct ChatView: View {
         let plan = dating.plan(meeting.planID)
         let what = plan.map { PlanText.title($0.what) }
         return VStack(alignment: .leading, spacing: 0) {
-            Txt(MeetingText.title(meeting, name: partner?.firstName ?? "", now: nav.now), .title).accessibilityAddTraits(.isHeader)
-            Txt([what, meeting.start.timeText].compactMap { $0 }.joined(separator: ", ")).padding(.top, 3)
+            Txt(MeetingText.title(meeting, name: partner?.firstName ?? "", now: nav.now, calendar: dating.calendar(of: meeting)), .title)
+                .accessibilityAddTraits(.isHeader)
+            Txt([what, dating.local(meeting).timeText].compactMap { $0 }.joined(separator: ", ")).padding(.top, 3)
             if let plan { PairLine(first: plan.district, second: Durations.text(plan.durationMinutes)).padding(.top, 1) }
             if partner?.isSample == true { SampleMark().padding(.top, 7) }
         }
@@ -365,7 +371,7 @@ struct ChatView: View {
 
     private func head(_ meeting: Meeting, partner: Person?) -> some View {
         let plan = dating.plan(meeting.planID)
-        let when = PlanText.when(meeting.start, now: nav.now)
+        let when = PlanText.when(meeting.start, now: nav.now, calendar: dating.calendar(of: meeting))
         return HStack(alignment: .center, spacing: 14) {
             DuoCircles(left: partner.map(Seat.person) ?? .nobody, right: .me, state: meeting.status == .agreed ? .agreed : .closed, size: 64)
             VStack(alignment: .leading, spacing: 1) {
@@ -415,7 +421,7 @@ struct ChatView: View {
                 }
                 .padding(.top, 6)
             }
-            FootLine(text: T("chat.note", ChatRule.hours(meeting), ChatRule.closesAt(meeting).shortDayTime)).padding(.top, 18)
+            FootLine(text: T("chat.note", ChatRule.hours(meeting), ChatRule.closesAt(meeting).at(dating.calendar(of: meeting)).shortDayTime)).padding(.top, 18)
         } else {
             Txt(meeting.status == .cancelled ? T("chat.closed.cancelled") : T("chat.closed.body", ChatRule.hours(meeting)), .note, Palette.sub)
                 .padding(.top, 18)

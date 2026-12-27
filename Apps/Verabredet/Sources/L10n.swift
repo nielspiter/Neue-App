@@ -114,9 +114,10 @@ enum CoreWording {
 
 /// Datumsangaben in der gewählten Sprache. Uhrzeiten immer 24-Stunden („15:00“), wie im Programmheft.
 enum Dates {
-    static func formatter(_ template: String, fixed: Bool = false) -> DateFormatter {
+    static func formatter(_ template: String, fixed: Bool = false, zone: TimeZone = .current) -> DateFormatter {
         let f = DateFormatter()
         f.locale = AppLang.locale
+        f.timeZone = zone
         if fixed { f.dateFormat = template } else { f.setLocalizedDateFormatFromTemplate(template) }
         return f
     }
@@ -129,49 +130,82 @@ extension Dates {
     }
 
     /// „22.–29. Dez.“, je Sprache richtig geschrieben.
-    static func range(from: Date, to: Date) -> String {
+    static func range(from: Date, to: Date, zone: TimeZone = .current) -> String {
         let f = DateIntervalFormatter()
         f.locale = AppLang.locale
+        f.timeZone = zone
         f.dateTemplate = "dMMM"
         return f.string(from: from, to: to)
     }
 }
 
-extension Date {
+/// Ein Zeitpunkt mit dem Kalender, in dem er gilt. Termine gelten in der Zeitzone ihrer Stadt (`City.calendar`): Ein Treffen um
+/// 15:00 in Wien heißt überall 15:00, auch wenn das iPhone gerade in London ist.
+struct LocalDate {
+    let date: Date
+    let calendar: Calendar
+
+    private func text(_ template: String, fixed: Bool = false) -> String {
+        Dates.formatter(template, fixed: fixed, zone: calendar.timeZone).string(from: date)
+    }
+
     /// „15:00“
-    var timeText: String { Dates.formatter("HH:mm", fixed: true).string(from: self) }
+    var timeText: String { text("HH:mm", fixed: true) }
     /// „Sa“ (kurzer Wochentag für die Randspalte).
     var weekdayShort: String {
-        let s = Dates.formatter("EEEEEE", fixed: true).string(from: self)
+        let s = text("EEEEEE", fixed: true)
         return s.prefix(1).uppercased() + s.dropFirst()
     }
     /// „19“, ohne Punkt (Tagesleiste).
-    var dayPlain: String { "\(Calendar.current.component(.day, from: self))" }
+    var dayPlain: String { "\(calendar.component(.day, from: date))" }
     /// „Samstag, 19. Dezember“
-    var longDay: String { Dates.glued(Dates.formatter("EEEEdMMMM").string(from: self)) }
+    var longDay: String { Dates.glued(text("EEEEdMMMM")) }
     /// „Sa., 19. Dez.“
-    var shortDay: String { Dates.glued(Dates.formatter("EEEdMMM").string(from: self)) }
+    var shortDay: String { Dates.glued(text("EEEdMMM")) }
     /// „Sa., 19. Dez., 15:00“
     var shortDayTime: String { "\(shortDay), \(timeText)" }
     /// „14.12.2026“
-    var numericDay: String { Dates.formatter("ddMMyyyy").string(from: self) }
+    var numericDay: String { text("ddMMyyyy") }
     /// „Samstag“, am Anfang einer Zeile immer groß.
     var weekdayStart: String { weekdayLong.prefix(1).uppercased() + weekdayLong.dropFirst() }
     /// „heute“, „morgen“, „in 2 Tagen“, „gestern“
-    func relativeDay(to now: Date, calendar: Calendar = .current) -> String {
+    func relativeDay(to now: Date) -> String {
         let f = RelativeDateTimeFormatter()
         f.locale = AppLang.locale
         f.unitsStyle = .full
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: self)).day ?? 0
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
         f.dateTimeStyle = abs(days) <= 1 ? .named : .numeric
         return f.localizedString(from: DateComponents(day: days))
     }
     /// „Januar“
-    var monthLong: String { Dates.formatter("LLLL", fixed: true).string(from: self) }
+    var monthLong: String { text("LLLL", fixed: true) }
     /// „30. Januar“
-    var dayAndMonth: String { Dates.glued(Dates.formatter("dMMMM").string(from: self)) }
+    var dayAndMonth: String { Dates.glued(text("dMMMM")) }
     /// „Samstag“
-    var weekdayLong: String { Dates.formatter("EEEE").string(from: self) }
+    var weekdayLong: String { text("EEEE") }
     /// „19. Dez.“
-    var dayMonth: String { Dates.glued(Dates.formatter("dMMM").string(from: self)) }
+    var dayMonth: String { Dates.glued(text("dMMM")) }
+}
+
+extension Date {
+    /// In einem bestimmten Kalender, für Termine immer im Kalender ihrer Stadt.
+    func at(_ calendar: Calendar) -> LocalDate { LocalDate(date: self, calendar: calendar) }
+
+    /// In der Zeitzone des iPhones: nur für das, was auf diesem iPhone geschah (Nachricht geschickt, Foto geprüft), und für den Geburtstag.
+    private var here: LocalDate { at(.current) }
+    var timeText: String { here.timeText }
+    var longDay: String { here.longDay }
+    var shortDay: String { here.shortDay }
+    var shortDayTime: String { here.shortDayTime }
+    var numericDay: String { here.numericDay }
+    var dayAndMonth: String { here.dayAndMonth }
+    var dayMonth: String { here.dayMonth }
+    var monthLong: String { here.monthLong }
+    func relativeDay(to now: Date) -> String { here.relativeDay(to: now) }
+}
+
+extension DatePlan {
+    /// Kalender der Stadt, in der das Treffen stattfindet.
+    var calendar: Calendar { Cities.city(cityID).calendar }
+    var local: LocalDate { start.at(calendar) }
 }

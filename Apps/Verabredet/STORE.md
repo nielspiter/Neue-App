@@ -55,7 +55,7 @@ TREFFEN-BEGLEITER
 Teilen Sie Zeit und Stadtteil mit einer Vertrauensperson und lassen Sie sich zwei Stunden nach Beginn erinnern, Bescheid zu geben.
 
 SICHER UND FAIR
-Melden und Blockieren mit zwei Tipps. Nur ab 18. Keine Werbung, kein Kauf von Sichtbarkeit. Für die Prüfung gehen Selfie und bis zu drei Profilfotos an einen KI-Dienst. Wir speichern sie nicht; der KI-Dienst kann Anfragen kurz vorhalten.
+Melden und Blockieren mit drei Tipps, an jeder Person. Nur ab 18. Keine Werbung, kein Kauf von Sichtbarkeit. Für die Prüfung gehen Selfie und bis zu drei Profilfotos an einen KI-Dienst. Wir speichern sie nicht; der KI-Dienst kann Anfragen kurz vorhalten.
 
 Gratis: 1 eigener Plan und 2 Anfragen pro Woche, Echtheits-Prüfung immer. {Name} Plus (Monat oder Jahr): 3 Pläne gleichzeitig, 5 Anfragen pro Woche, Foto-Rat jederzeit. Kein Wochenabo. Kündbar in den iPhone-Einstellungen.
 
@@ -87,13 +87,13 @@ CHAT ONLY WITH A DATE
 A conversation opens only once a meeting is agreed and closes 48 hours later unless you both extend it.
 
 AUTHENTICITY CHECK AND PHOTO ADVICE
-A selfie is compared with your profile photos and checked for strong filters. The result shows what was compared and how confident the check is. Photo advice tells you whether light and framing work – without rating your looks.
+A selfie is compared with your first three profile photos and checked for strong filters. The result shows what was compared and how confident the check is. Photo advice tells you whether light and framing work – without rating your looks.
 
 MEETING COMPANION
 Share time and district with someone you trust and get a reminder two hours in to check in.
 
 SAFE AND FAIR
-Report and block in two taps. 18+ only. No ads, no buying visibility. For the check, your selfie and up to three profile photos go to an AI service. We don't store them; the AI service may keep requests briefly.
+Report and block in three taps, on every person. 18+ only. No ads, no buying visibility. For the check, your selfie and up to three profile photos go to an AI service. We don't store them; the AI service may keep requests briefly.
 
 Free: 1 plan of your own and 2 requests per week, authenticity check always. {Name} Plus (monthly or yearly): 3 plans at once, 5 requests per week, photo advice any time. No weekly subscription. Cancel in iPhone Settings.
 
@@ -101,7 +101,7 @@ Free: 1 plan of your own and 2 requests per week, authenticity check always. {Na
 
 **Untertitel (25):** Des sorties, pas de swipe
 
-**Werbetext (149):** Propose une vraie sortie – brocante samedi, lecture jeudi. Qui veut venir le demande en une phrase. On ne discute qu’une fois le rendez-vous accepté.
+**Werbetext (150):** Proposez une vraie sortie – brocante samedi, lecture jeudi. Qui veut venir le demande en une phrase. On ne discute qu’une fois le rendez-vous accepté.
 
 **Stichwörter (78):** rencontre,dating,célibataires,sortie,rendez-vous,couple,week-end,sérieux,ville
 
@@ -109,10 +109,10 @@ Free: 1 plan of your own and 2 requests per week, authenticity check always. {Na
 {Name} inverse la rencontre : d’abord le plan, ensuite la personne.
 
 LA SEMAINE EN UN COUP D’ŒIL
-Au lieu d’une pile de visages, tu vois les plans de la semaine dans ta ville, par jour : heure, activité, quartier.
+Au lieu d’une pile de visages, vous voyez les plans de la semaine dans votre ville, par jour : heure, activité, quartier.
 
 PROPOSER SUR UNE PAGE
-Quoi, quand, quel quartier – tout est présélectionné. Les autres voient ton idée, l’heure et le quartier. L’app ne demande jamais ta position.
+Quoi, quand, quel quartier – tout est présélectionné. Les autres voient votre idée, l’heure et le quartier. L’app ne demande jamais votre position.
 
 DEMANDER EN UNE PHRASE
 Une phrase, 200 caractères au plus. Quelques demandes par semaine gardent l’ambiance calme et honnête.
@@ -121,10 +121,10 @@ DISCUTER SEULEMENT AVEC UN RENDEZ-VOUS
 La conversation s’ouvre quand la sortie est acceptée et se ferme 48 heures après.
 
 VÉRIFICATION PAR SELFIE ET CONSEILS PHOTO
-Un selfie est comparé à tes photos de profil. Les conseils photo parlent de lumière et de cadrage – jamais de ton apparence.
+Un selfie est comparé à vos trois premières photos de profil. Les conseils photo parlent de lumière et de cadrage – jamais de votre apparence.
 
 SÛR ET ÉQUITABLE
-Signaler et bloquer en deux gestes. 18 ans et plus. Pas de pub, pas de visibilité achetée. Pour la vérification, le selfie et jusqu’à trois photos sont envoyés à un service d’IA. Nous ne les conservons pas ; le service d’IA peut garder brièvement les requêtes.
+Signaler et bloquer en trois gestes, pour chaque personne. 18 ans et plus. Pas de pub, pas de visibilité achetée. Pour la vérification, le selfie et jusqu’à trois photos sont envoyés à un service d’IA. Nous ne les conservons pas ; le service d’IA peut garder brièvement les requêtes.
 
 Gratuit : 1 plan et 2 demandes par semaine. {Name} Plus (mois ou année) : 3 plans, 5 demandes, conseils photo illimités. Pas d’abonnement hebdomadaire.
 
@@ -152,10 +152,10 @@ CHAT SOLO CON CITA
 La conversación se abre cuando se acepta el plan y se cierra 48 horas después.
 
 COMPROBACIÓN CON SELFIE Y CONSEJO DE FOTOS
-Un selfie se compara con tus fotos de perfil. El consejo habla de luz y encuadre, nunca de tu aspecto.
+Un selfie se compara con tus tres primeras fotos de perfil. El consejo habla de luz y encuadre, nunca de tu aspecto.
 
 SEGURO Y JUSTO
-Denunciar y bloquear en dos toques. Solo mayores de 18. Sin anuncios, sin comprar visibilidad. Para la comprobación, el selfie y hasta tres fotos van a un servicio de IA. Nosotros no las guardamos; el servicio de IA puede conservar las solicitudes un tiempo breve.
+Denunciar y bloquear en tres toques, en cada persona. Solo mayores de 18. Sin anuncios, sin comprar visibilidad. Para la comprobación, el selfie y hasta tres fotos van a un servicio de IA. Nosotros no las guardamos; el servicio de IA puede conservar las solicitudes un tiempo breve.
 
 Gratis: 1 plan y 2 solicitudes por semana. {Name} Plus (mes o año): 3 planes, 5 solicitudes, consejo de fotos siempre. Sin suscripción semanal.
 
@@ -183,10 +183,10 @@ CHAT SOLO CON APPUNTAMENTO
 La conversazione si apre quando l’incontro è accettato e si chiude 48 ore dopo.
 
 VERIFICA CON SELFIE E CONSIGLI FOTO
-Un selfie viene confrontato con le foto del profilo. I consigli parlano di luce e inquadratura, mai del tuo aspetto.
+Un selfie viene confrontato con le tue prime tre foto del profilo. I consigli parlano di luce e inquadratura, mai del tuo aspetto.
 
 SICURO ED EQUO
-Segnala e blocca in due tocchi. Solo maggiorenni. Niente pubblicità, nessuna visibilità a pagamento. Per la verifica, il selfie e fino a tre foto vanno a un servizio di IA. Noi non le salviamo; il servizio di IA può conservare le richieste per breve tempo.
+Segnala e blocca in tre tocchi, per ogni persona. Solo maggiorenni. Niente pubblicità, nessuna visibilità a pagamento. Per la verifica, il selfie e fino a tre foto vanno a un servizio di IA. Noi non le salviamo; il servizio di IA può conservare le richieste per breve tempo.
 
 Gratis: 1 piano e 2 richieste a settimana. {Name} Plus (mese o anno): 3 piani, 5 richieste, consigli foto sempre. Nessun abbonamento settimanale.
 
@@ -194,7 +194,7 @@ Gratis: 1 piano e 2 richieste a settimana. {Name} Plus (mese o anno): 3 piani, 5
 
 **Untertitel (29):** Encontros reais, sem deslizar
 
-**Werbetext (136):** Propõe um encontro real: feira no sábado, leitura na quinta. Quem quiser vir pede com uma frase. Só se conversa com encontro confirmado.
+**Werbetext (138):** Proponha um encontro real: feira no sábado, leitura na quinta. Quem quiser vir pede com uma frase. Só se conversa com encontro confirmado.
 
 **Stichwörter (74):** encontros,solteiros,namoro,conhecer,casal,plano,fim de semana,sério,cidade
 
@@ -202,10 +202,10 @@ Gratis: 1 piano e 2 richieste a settimana. {Name} Plus (mese o anno): 3 piani, 5
 {Name} vira os encontros ao contrário: primeiro o plano, depois a pessoa.
 
 A SEMANA NUMA PÁGINA
-Em vez de uma pilha de caras vês os planos da semana na tua cidade, por dia: hora, atividade, bairro.
+Em vez de uma pilha de caras vê os planos da semana na sua cidade, por dia: hora, atividade, bairro.
 
 PROPOR NUMA PÁGINA
-O quê, quando, bairro: tudo já vem selecionado. Os outros veem a tua ideia, a hora e o bairro. A app nunca pede a tua localização.
+O quê, quando, bairro: tudo já vem selecionado. Os outros veem a sua ideia, a hora e o bairro. A app nunca pede a sua localização.
 
 PEDIR COM UMA FRASE
 Uma frase, no máximo 200 caracteres. Poucos pedidos por semana mantêm tudo calmo e honesto.
@@ -214,10 +214,10 @@ CONVERSA SÓ COM ENCONTRO
 A conversa abre quando o encontro é aceite e fecha 48 horas depois.
 
 VERIFICAÇÃO POR SELFIE E CONSELHO DE FOTOS
-Uma selfie é comparada com as fotos do perfil. O conselho fala de luz e enquadramento, nunca da tua aparência.
+Uma selfie é comparada com as três primeiras fotos do perfil. O conselho fala de luz e enquadramento, nunca da sua aparência.
 
 SEGURO E JUSTO
-Denunciar e bloquear em dois toques. Só maiores de 18. Sem anúncios, sem comprar visibilidade. Para a verificação, a selfie e até três fotos vão para um serviço de IA. Nós não as guardamos; o serviço de IA pode manter os pedidos por pouco tempo.
+Denunciar e bloquear em três toques, em cada pessoa. Só maiores de 18. Sem anúncios, sem comprar visibilidade. Para a verificação, a selfie e até três fotos vão para um serviço de IA. Nós não as guardamos; o serviço de IA pode manter os pedidos por pouco tempo.
 
 Grátis: 1 plano e 2 pedidos por semana. {Name} Plus (mês ou ano): 3 planos, 5 pedidos, conselho de fotos sempre. Sem assinatura semanal.
 
@@ -245,10 +245,10 @@ CHATTEN ALLEEN MET AFSPRAAK
 Het gesprek opent pas als de afspraak is geaccepteerd en sluit 48 uur later.
 
 ECHTHEIDSCHECK MET SELFIE EN FOTOTIPS
-Een selfie wordt vergeleken met je profielfoto’s. De tips gaan over licht en uitsnede, nooit over je uiterlijk.
+Een selfie wordt vergeleken met je eerste drie profielfoto’s. De tips gaan over licht en uitsnede, nooit over je uiterlijk.
 
 VEILIG EN EERLIJK
-Melden en blokkeren in twee tikken. Alleen 18+. Geen advertenties, geen gekochte zichtbaarheid. Voor de check gaan de selfie en tot drie foto’s naar een AI-dienst. Wij bewaren ze niet; de AI-dienst kan verzoeken kort bewaren.
+Melden en blokkeren in drie tikken, bij iedere persoon. Alleen 18+. Geen advertenties, geen gekochte zichtbaarheid. Voor de check gaan de selfie en tot drie foto’s naar een AI-dienst. Wij bewaren ze niet; de AI-dienst kan verzoeken kort bewaren.
 
 Gratis: 1 plan en 2 aanvragen per week. {Name} Plus (maand of jaar): 3 plannen, 5 aanvragen, fototips altijd. Geen weekabonnement.
 
@@ -276,10 +276,10 @@ CZAT TYLKO Z TERMINEM
 Rozmowa otwiera się po przyjęciu spotkania i zamyka 48 godzin później.
 
 WERYFIKACJA SELFIE I PORADY DO ZDJĘĆ
-Selfie porównujemy ze zdjęciami profilu. Porady dotyczą światła i kadru, nigdy wyglądu.
+Selfie porównujemy z trzema pierwszymi zdjęciami profilu. Porady dotyczą światła i kadru, nigdy wyglądu.
 
 BEZPIECZNIE I UCZCIWIE
-Zgłaszanie i blokowanie w dwóch dotknięciach. Tylko 18+. Bez reklam, bez kupowania widoczności. Do weryfikacji selfie i do trzech zdjęć trafiają do usługi AI. My ich nie zapisujemy; usługa AI może krótko przechowywać zapytania.
+Zgłaszanie i blokowanie w trzech dotknięciach, przy każdej osobie. Tylko 18+. Bez reklam, bez kupowania widoczności. Do weryfikacji selfie i do trzech zdjęć trafiają do usługi AI. My ich nie zapisujemy; usługa AI może krótko przechowywać zapytania.
 
 Za darmo: 1 plan i 2 prośby tygodniowo. {Name} Plus (miesiąc lub rok): 3 plany, 5 próśb, porady zawsze. Bez subskrypcji tygodniowej.
 

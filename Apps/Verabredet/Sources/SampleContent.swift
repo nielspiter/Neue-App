@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// Beispielinhalte des Beispiel-Dienstes: echte Orte in Wien und Berlin, erfundene Personen und Pläne. Jede Person trägt
 /// die Marke „Beispiel“ und nie das Zeichen „echt“ (es wurde ja niemand geprüft); mit dem Server entfallen sie.
@@ -71,7 +72,7 @@ enum SampleContent {
     ]
 
     /// Nächster Termin an diesem Wochentag, der noch in der Zukunft liegt (heute bis in sieben Tagen).
-    static func next(weekday: Int, hour: Int, minute: Int, after now: Date, calendar: Calendar = .current) -> Date {
+    static func next(weekday: Int, hour: Int, minute: Int, after now: Date, calendar: Calendar) -> Date {
         let base = calendar.startOfDay(for: now)
         for offset in 0...7 {
             guard let day = calendar.date(byAdding: .day, value: offset, to: base), calendar.component(.weekday, from: day) == weekday,
@@ -108,7 +109,7 @@ enum SampleContent {
     static func addWeek(into s: inout SampleDatingService.Snapshot, cityID: String, now: Date) {
         for seed in week where seed.city == cityID {
             s.plans.append(DatePlan(id: UUID(), ownerID: seed.owner, what: T("plan.sample.\(key(of: seed.owner) ?? "")"),
-                                    start: next(weekday: seed.weekday, hour: seed.hour, minute: seed.minute, after: now),
+                                    start: next(weekday: seed.weekday, hour: seed.hour, minute: seed.minute, after: now, calendar: Cities.city(seed.city).calendar),
                                     cityID: seed.city, district: seed.district, durationMinutes: seed.minutes,
                                     createdAt: now, status: .open))
         }
@@ -140,14 +141,21 @@ enum SampleContent {
         return fitting.prefix(2).map { id in (id, T("ask.\(key(of: id) ?? "")")) }
     }
 
-    #if DEBUG
-    /// Gezeichnete Bilder derselben erfundenen Person für Bildschirmfotos: Selfie, Gesicht und unterwegs.
+    /// Gezeichnete Bilder derselben erfundenen Person: Selfie, Gesicht und unterwegs. Das Beispiel-Ergebnis der Foto-KI steht immer neben
+    /// ihnen, nie neben den eigenen Fotos.
     static let selfieName = "foto-beispiel-selfie"
     static let photoNames = ["foto-beispiel-gesicht", "foto-beispiel-unterwegs"]
 
-    /// Heute auf allen Bildschirmfotos: Donnerstag, 28. Januar 2027, 9:41 Uhr.
+    /// Auftrag für das Beispiel-Ergebnis, solange die Foto-KI nicht verbunden ist: nur Musterfotos.
+    static func checkJob(_ mode: AppRecipe.CheckMode) -> CheckJob {
+        CheckJob(mode: mode, selfie: mode == .verify ? UIImage(named: selfieName) : nil, photos: photoNames.compactMap { UIImage(named: $0) },
+                 photoFiles: photoNames)
+    }
+
+    #if DEBUG
+    /// Heute auf allen Bildschirmfotos: Donnerstag, 28. Januar 2027, 9:41 Uhr in Wien.
     static var screenshotNow: Date {
-        Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 28, hour: 9, minute: 41)) ?? .now
+        Cities.vienna.calendar.date(from: DateComponents(year: 2027, month: 1, day: 28, hour: 9, minute: 41)) ?? .now
     }
 
     /// Voller Beispiel-Stand für Bildschirmfotos: eigener Plan am Sonntag mit zwei Anfragen, Treffen mit Gespräch.
@@ -166,7 +174,7 @@ enum SampleContent {
                                                   sentAt: now.addingTimeInterval(-14 * 3_600), status: .pending))
         }
         let mine = DatePlan(id: UUID(), ownerID: meID, what: T("demo.plan"),
-                            start: next(weekday: 1, hour: 14, minute: 0, after: now), cityID: "wien", district: "Leopoldstadt",
+                            start: next(weekday: 1, hour: 14, minute: 0, after: now, calendar: Cities.vienna.calendar), cityID: "wien", district: "Leopoldstadt",
                             durationMinutes: 90, createdAt: now.addingTimeInterval(-86_400), status: .open)
         s.plans.append(mine)
         for (person, sentence) in applicants(cityID: "wien", seeking: .everyone) {
@@ -181,7 +189,7 @@ enum SampleContent {
         s.plans[i].status = .agreed
         s.applications.append(PlanApplication(id: UUID(), planID: s.plans[i].id, applicantID: meID, sentence: T("demo.ask.mara"),
                                               sentAt: now.addingTimeInterval(-3 * 86_400), status: .accepted))
-        let yesterday = Calendar.current.startOfDay(for: now).addingTimeInterval(-5 * 3_600 - 36 * 60)
+        let yesterday = Cities.vienna.calendar.startOfDay(for: now).addingTimeInterval(-5 * 3_600 - 36 * 60)
         s.meetings.append(Meeting(id: UUID(), planID: s.plans[i].id, partnerID: mara, start: s.plans[i].start, status: .agreed,
                                   cancelledAt: nil, extensionByMe: false, extensionByPartner: false, messages: [
                                     ChatMessage(id: UUID(), fromMe: false, text: T("demo.msg.1"), sentAt: yesterday),

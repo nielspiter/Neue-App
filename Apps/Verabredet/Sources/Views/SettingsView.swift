@@ -330,7 +330,8 @@ struct CancelView: View {
 struct DataSheetView: View {
     var body: some View {
         SettingPage(title: T("me.datasheet")) {
-            block(T("sheet.local.title"), [T("sheet.local.1"), T("sheet.local.2"), T("sheet.local.3"), T("sheet.local.4")])
+            block(T("sheet.local.title"), [T("sheet.local.1"), T("sheet.local.2"), T("sheet.local.3"), T("sheet.local.4"),
+                                          T("sheet.local.5")])
             block(T("sheet.ai.title"), [T("sheet.ai.1"), T("sheet.ai.2"), T("sheet.ai.4"), T("sheet.ai.3")])
             block(T("sheet.server.title"), [T("sheet.server.1"), T("sheet.server.2")])
             block(T("sheet.never.title"), [T("sheet.never.1"), T("sheet.never.2"), T("sheet.never.3")])

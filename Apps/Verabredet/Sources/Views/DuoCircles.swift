@@ -13,6 +13,11 @@ enum PlanState: Equatable {
     case agreed
     /// Vergeben, zurückgezogen, abgesagt oder vorbei: Es gibt keinen zweiten Platz mehr, nur die andere Person steht da.
     case closed
+    /// Eigene Anfrage zurückgezogen: gezeichnet wie `closed`, aber der Plan ist damit nicht vergeben.
+    case withdrawn
+
+    /// Gibt es neben der anderen Person noch einen Platz?
+    var hasSeat: Bool { self != .closed && self != .withdrawn }
 
     var a11yKey: String {
         switch self {
@@ -20,6 +25,7 @@ enum PlanState: Equatable {
         case .applied: return "state.applied"
         case .agreed: return "state.agreed"
         case .closed: return "state.closed"
+        case .withdrawn: return "state.withdrawn"
         }
     }
 
@@ -30,7 +36,8 @@ enum PlanState: Equatable {
         case .none: return .free
         case .pending: return .applied
         case .accepted: return .agreed
-        case .declined, .withdrawn: return .closed
+        case .declined: return .closed
+        case .withdrawn: return .withdrawn
         }
     }
 }
@@ -119,7 +126,7 @@ struct SeatCircle: View {
 
     private var fill: CGFloat {
         switch state {
-        case .free, .closed: return 0
+        case .free, .closed, .withdrawn: return 0
         case .applied: return Self.appliedFill
         case .agreed: return 1
         }
@@ -183,12 +190,12 @@ struct DuoCircles: View {
     static func overlap(_ state: PlanState) -> CGFloat { state == .agreed ? 0.20 : 0.14 }
 
     /// Breite beider Kreise zusammen. Ist der Plan vergeben, steht nur noch einer da.
-    static func width(_ size: CGFloat, state: PlanState) -> CGFloat { state == .closed ? size : size * (2 - overlap(state)) }
+    static func width(_ size: CGFloat, state: PlanState) -> CGFloat { state.hasSeat ? size * (2 - overlap(state)) : size }
 
     var body: some View {
         HStack(spacing: -size * Self.overlap(state)) {
             ringed { front }.zIndex(1)
-            if state != .closed { ringed { SeatCircle(seat: right, state: state, size: size) } }
+            if state.hasSeat { ringed { SeatCircle(seat: right, state: state, size: size) } }
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.5), value: state)
         .accessibilityElement(children: .ignore)

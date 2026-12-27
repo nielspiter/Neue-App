@@ -115,7 +115,7 @@ struct PlanDetailView: View {
     /// Das Bild über die ganze Breite.
     private func picture(_ plan: DatePlan) -> some View {
         let seats = dating.seats(for: plan)
-        return HeadPicture(motif: .of(plan.what), light: .of(plan.start), left: seats.left, right: seats.right,
+        return HeadPicture(motif: .of(plan.what), light: .of(plan.start, calendar: plan.calendar), left: seats.left, right: seats.right,
                            state: dating.state(of: plan, now: nav.now), covered: $covered)
     }
 
@@ -132,15 +132,16 @@ struct PlanDetailView: View {
             if let rest = parts.rest { Txt(rest, .note, Palette.sub).padding(.top, 2) }
             if isLarge {
                 // Jede Angabe für sich: So steht nie ein „·“ allein am Ende einer Zeile.
-                Txt(plan.start.weekdayStart).padding(.top, 10)
-                Txt(plan.start.dayAndMonth)
-                Txt(plan.start.timeText)
+                Txt(plan.local.weekdayStart).padding(.top, 10)
+                Txt(plan.local.dayAndMonth)
+                Txt(plan.local.timeText)
                 Txt(plan.district, .note, Palette.sub).padding(.top, 8)
                 Txt(Durations.text(plan.durationMinutes), .note, Palette.sub).padding(.top, 2)
             } else {
-                Txt(plan.start.longDay + ", " + plan.start.timeText).padding(.top, 4)
+                Txt(plan.local.longDay + ", " + plan.local.timeText).padding(.top, 4)
                 PairLine(first: plan.district, second: Durations.text(plan.durationMinutes)).padding(.top, 1)
             }
+            if let note = Cities.city(plan.cityID).timeNote(at: plan.start) { Txt(note, .note, Palette.sub).padding(.top, 1) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -186,6 +187,7 @@ struct PlanDetailView: View {
         let ready = ApplicationText.isValid(text)
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
+                clashNote(plan)
                 if text.isEmpty { starters } else { Txt(T("apply.label", owner.firstName), .note, weight: .semibold) }
                 sentenceField(owner)
                 if text.count > ApplicationText.limit / 2 {
@@ -200,6 +202,14 @@ struct PlanDetailView: View {
                 .accessibilityIdentifier("applyButton")
                 .padding(.top, 14)
             FootLine(text: ready ? P("apply.left", left) : T("apply.first"), centered: !isLarge).padding(.top, 9)
+        }
+    }
+
+    /// Vor der Anfrage und vor der Zusage: Zu dieser Zeit steht schon ein anderes Treffen.
+    @ViewBuilder
+    private func clashNote(_ plan: DatePlan) -> some View {
+        if let note = dating.clashNote(for: plan, now: nav.now) {
+            Txt(note, .note, weight: .medium).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -283,6 +293,7 @@ struct PlanDetailView: View {
         }
         if isWaiting(application, plan) {
             let sample = owner?.isSample == true
+            clashNote(plan)
             if sample {
                 Pill(T("sample.acceptance")) { showSampleAcceptance(application) }
                     .accessibilityIdentifier("sampleAcceptance")
@@ -345,7 +356,7 @@ struct PlanDetailView: View {
     }
 }
 
-/// Melden oder Blockieren in höchstens zwei Tipps (Apple 1.2): Tipp 1 öffnet die Auswahl, Tipp 2 ist der Grund
+/// Melden oder Blockieren in höchstens drei Tipps (Apple 1.2): Menü, „melden oder blockieren“, dann der Grund
 /// (Melden blendet die Person zugleich aus) oder „Nur blockieren“. Geplante Erinnerungen dieser Treffen fallen mit weg.
 struct SafetyDialog: ViewModifier {
     @Environment(ActiveDatingService.self) private var dating

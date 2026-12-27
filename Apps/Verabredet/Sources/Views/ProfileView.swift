@@ -23,7 +23,12 @@ struct ProfileView: View {
     @State private var pendingSelfie = false
     @State private var showPaywall = false
     @State private var showPreview = false
-    @State private var showEdit = false
+    /// „Bearbeiten“ offen, und warum: selbst getippt oder weil für die Foto-Prüfung noch etwas fehlt.
+    private enum EditReason: Identifiable {
+        case own, check
+        var id: Self { self }
+    }
+    @State private var editing: EditReason?
     @State private var message: String?
 
     private var me: MyProfile { dating.me }
@@ -35,8 +40,9 @@ struct ProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     PageTitle(text: T("me.edit.title")) {
-                        RoundButton(symbol: "pencil", label: T("me.edit")) { showEdit = true }
+                        RoundButton(symbol: "pencil", label: T("me.edit")) { editing = .own }
                     }
+                    SaveNotice()
                     ProfilePhotos(pickerItems: $pickerItems, onFirst: movePhoto, onDelete: deletePhoto).padding(.top, 14)
                     missingHints
                     MyText(profile: me).padding(.top, 22)
@@ -63,9 +69,9 @@ struct ProfileView: View {
         .tint(Palette.ink)
         .onAppear(perform: load)
         .onChange(of: pickerItems) { _, items in addPhotos(items) }
-        .sheet(isPresented: $showEdit) {
+        .sheet(item: $editing) { reason in
             // Nur die Felder der Seite übernehmen: Fotos können währenddessen fertig geladen sein.
-            ProfileEditView(profile: dating.me) { dating.saveBasics($0) }
+            ProfileEditView(profile: dating.me, hint: reason == .check ? T("edit.needed.check") : nil) { dating.saveBasics($0) }
         }
         .sheet(isPresented: $showPreview) { ProfilePreview(profile: dating.me) }
         .modifier(CheckFlow(showIntro: $showIntro, showSelfie: $showSelfie, asking: $asking, job: $job, isDemo: core.analysis.isDemo,
@@ -92,7 +98,7 @@ struct ProfileView: View {
     private var missingHints: some View {
         let missing = me.missing(now: nav.now).filter { $0 != "profile.missing.photos" }
         if !missing.isEmpty {
-            Button { showEdit = true } label: {
+            Button { editing = .own } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(missing, id: \.self) { key in ListRow(title: T(key), color: Palette.accent) }
                 }
@@ -131,6 +137,7 @@ struct ProfileView: View {
         guard let check = me.verification, !check.isDemo else { return nil }
         switch check.standing(at: nav.now, photoFiles: me.photoFiles) {
         case .valid: return T("verified.short.date", check.checkedAt.dayMonth) + ", " + T("me.verified.until", check.validUntil.numericDay)
+            + (check.uncomparedNote(photoFiles: me.photoFiles).map { "\n" + $0 } ?? "")
         case .moveToFront(let number): return T("verify.first.body", number)
         case .notConfirmed: return T("me.verify.not")
         case .outdated: return T("me.verify.renew")
@@ -140,6 +147,10 @@ struct ProfileView: View {
     /// Foto-Rat: rechts, was in diesem Monat noch frei ist, darunter der erste gespeicherte Rat.
     private var adviceRow: some View {
         let left = Quota.adviceLeft(used: dating.adviceUses, now: nav.now, plus: plus)
+        if core.analysis.isDemo {
+            // Vor dem Tipp sagen, dass es nur ein Beispiel mit Musterfotos gibt.
+            return row(T("advice.title"), value: T("common.sample"), detail: T("advice.demo"), icon: "camera") { startAdvice(left: left) }
+        }
         var detail: String?
         if let first = me.advice.first(where: { $0.kind != "ok" }), let index = me.photoFiles.firstIndex(of: first.photoFile) {
             detail = T("advice.box.title", index + 1) + " " + first.advice + " " + first.because
@@ -157,13 +168,12 @@ struct ProfileView: View {
             core.wantsImmediateScan = false
             #if DEBUG
             // Gezeichnete Bilder statt Fotos: So bleibt erkennbar, dass hier niemand Echtes geprüft wird.
-            let photos = SampleContent.photoNames.compactMap { UIImage(named: $0) }
-            let example = CheckJob(mode: .verify, selfie: UIImage(named: SampleContent.selfieName), photos: photos, photoFiles: photos.isEmpty ? [] : ["1", "2"])
+            let example = SampleContent.checkJob(.verify)
             if UserDefaults.standard.bool(forKey: "shotConsent") { asking = example } else { job = example }
             #endif
         }
         #if DEBUG
-        if UserDefaults.standard.bool(forKey: "shotEdit") { showEdit = true }
+        if UserDefaults.standard.bool(forKey: "shotEdit") { editing = .own }
         if UserDefaults.standard.bool(forKey: "shotPreview") { showPreview = true }
         if UserDefaults.standard.bool(forKey: "shotVerifyIntro") { showIntro = true }
         #endif
@@ -203,8 +213,17 @@ struct ProfileView: View {
         dating.saveProfile(profile)
     }
 
+    /// Vor Echtheits-Prüfung und Foto-Rat dieselbe Bedingung wie vor einem Plan: genaues Geburtsdatum, heute 18. Sonst öffnet sich
+    /// „Bearbeiten“, und kein Foto wird vorbereitet.
+    private func mayCheck() -> Bool {
+        if me.isReady(now: nav.now) { return true }
+        editing = .check
+        return false
+    }
+
     private func startVerify() {
         message = nil
+        guard mayCheck() else { return }
         guard !me.photoFiles.isEmpty else {
             message = T("me.verify.needPhoto")
             return
@@ -218,8 +237,7 @@ struct ProfileView: View {
         guard introDone else { return }
         introDone = false
         if core.analysis.isDemo {
-            let set = loadPhotos(limit: 3)
-            job = CheckJob(mode: .verify, photos: set.map(\.image), photoFiles: set.map(\.file), profilePhotos: me.photoFiles)
+            begin(SampleContent.checkJob(.verify))
         } else {
             showSelfie = true
         }
@@ -243,6 +261,11 @@ struct ProfileView: View {
 
     private func startAdvice(left: Int?) {
         message = nil
+        guard mayCheck() else { return }
+        if core.analysis.isDemo {
+            begin(SampleContent.checkJob(.advice))
+            return
+        }
         let set = loadPhotos(limit: 4)
         guard !set.isEmpty else {
             message = T("advice.needPhoto")
@@ -257,7 +280,11 @@ struct ProfileView: View {
     }
 
     /// Ohne Zustimmung verlässt kein Bild das iPhone: Erst fragt die App mit genau diesen Bildern. Die Beispiel-Prüfung sendet nichts.
-    private func begin(_ next: CheckJob) {
+    private func begin(_ wanted: CheckJob) {
+        guard let next = wanted.allowed(for: me, now: nav.now) else {
+            editing = .check
+            return
+        }
         if core.analysis.isDemo || core.hasAIConsent { job = next } else { asking = next }
     }
 
@@ -273,24 +300,23 @@ struct ProfileView: View {
             // Foto-KI noch nicht verbunden: gleich das Beispiel zeigen, ohne eine Prüfung vorzuspielen.
             result(job, output: DemoCheck.output, isDemo: true, belongs: true)
         } else {
-            ScanFlowView<CheckOutput, CheckResultView>(
-                config: AppRecipe.checkConfig(job.mode, photoCount: job.photoFiles.count),
-                presetImages: job.images,
-                onClose: { self.job = nil }
-            ) { scan in
-                result(job, output: scan.output, isDemo: scan.isDemo, belongs: scan.isDemo || job.matches(scan.images))
+            CheckRun(job: job, onNewSelfie: newSelfie, onClose: { self.job = nil }) { output, isDemo, belongs, restart in
+                result(job, output: output, isDemo: isDemo, belongs: belongs, onRestart: restart)
             }
             .environment(core)
         }
     }
 
-    private func result(_ job: CheckJob, output: CheckOutput, isDemo: Bool, belongs: Bool) -> CheckResultView {
+    /// Erst schließen, dann öffnet sich die eigene Selfie-Kamera.
+    private func newSelfie() {
+        job = nil
+        pendingSelfie = true
+    }
+
+    private func result(_ job: CheckJob, output: CheckOutput, isDemo: Bool, belongs: Bool, onRestart: @escaping () -> Void = {}) -> CheckResultView {
         CheckResultView(job: job, output: output, isDemo: isDemo, belongsToJob: belongs, onResult: { output in
             save(output, demo: isDemo, job: job)
-        }, onNewSelfie: {
-            self.job = nil
-            pendingSelfie = true
-        }, onClose: { self.job = nil })
+        }, onNewSelfie: newSelfie, onRestart: onRestart, onClose: { self.job = nil })
     }
 
     /// Ein Beispiel-Ergebnis ändert nichts: kein Zeichen „echt“, kein Rat am Foto, kein verbrauchter Foto-Rat.
@@ -464,6 +490,8 @@ struct ProfileEditView: View {
     @State private var confirmedBirth: Date?
     /// Rückfrage zum Geburtsdatum.
     @State private var question: String?
+    /// Vorname, nach dem gerade gefragt wird, weil dahinter ein Nachname stehen könnte.
+    @State private var askingName: String?
 
     init(profile: MyProfile, hint: String? = nil, onSave: @escaping (MyProfile) -> Void) {
         _profile = State(initialValue: profile)
@@ -531,6 +559,12 @@ struct ProfileEditView: View {
             Button(T("edit.birth.askNo"), role: .cancel) {}
         } message: {
             Text(question ?? "")
+        }
+        .alert(T("edit.name.ask.title"), isPresented: Binding(get: { askingName != nil }, set: { if !$0 { askingName = nil } })) {
+            Button(T("edit.name.askYes")) { save(birthConfirmed: true, nameConfirmed: true) }
+            Button(T("edit.name.askNo"), role: .cancel) {}
+        } message: {
+            Text(T("edit.name.ask", askingName ?? ""))
         }
     }
 
@@ -600,7 +634,7 @@ struct ProfileEditView: View {
         }
     }
 
-    private func save(birthConfirmed: Bool = false) {
+    private func save(birthConfirmed: Bool = false, nameConfirmed: Bool = false) {
         error = nil
         guard birthAllowsSaving(confirmed: birthConfirmed) else { return }
         var clean = profile
@@ -608,13 +642,18 @@ struct ProfileEditView: View {
         clean.job = String(profile.job.trimmingCharacters(in: .whitespaces).prefix(40))
         clean.sentences = profile.sentences.map { $0.trimmingCharacters(in: .whitespaces) }
         if hint != nil, !clean.isReady() {
-            error = T("edit.needed")
+            error = hint
             return
         }
         // Der Steckbrief ist für andere gedacht, also keine Kontaktdaten und keine Beleidigungen.
         let texts = [clean.firstName, clean.job] + clean.sentences
         if let problem = texts.lazy.compactMap({ TextGuard.problem(in: $0) }).first {
             error = T(problem.messageKey)
+            return
+        }
+        // Bevor andere ihn sehen: Steht im Feld für den Vornamen vielleicht auch ein Nachname?
+        if !nameConfirmed, clean.firstName != original.firstName, NameGuard.mayHoldLastName(clean.firstName) {
+            askingName = clean.firstName
             return
         }
         onSave(clean)
@@ -656,7 +695,10 @@ struct ProfilePreview: View {
                     }
                     Txt(profile.displayName, .title).padding(.top, 20).accessibilityAddTraits(.isHeader)
                     Txt(profile.about, .note, Palette.sub).padding(.top, 3)
-                    if let check = profile.verification, profile.isVerified() { VerifiedMark(date: check.checkedAt).padding(.top, 8) }
+                    if let check = profile.verification, profile.isVerified() {
+                        VerifiedMark(date: check.checkedAt).padding(.top, 8)
+                        if let note = check.uncomparedNote(photoFiles: profile.photoFiles) { FootLine(text: note).padding(.top, 2) }
+                    }
                     if !profile.paragraph.isEmpty { Txt(profile.paragraph).padding(.top, 14) }
                     FootLine(text: T("preview.note")).padding(.top, 26)
                 }

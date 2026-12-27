@@ -37,14 +37,17 @@ struct ProposeView: View {
     private var left: Int { dating.plansLeft(plus: plus, now: nav.now) }
     private var chosenDistrict: String { district.isEmpty ? (city.districts.first ?? "") : district }
     private var what: String { Self.title(suggestion: T(suggestion), custom: custom, usesOwn: ownOpen) }
-    private var start: Date { picked ?? Self.firstChoice(Self.quickSlots(now: nav.now)) }
+    /// Alle Zeiten auf dieser Seite gelten in der Stadt des Plans, auch auf Reisen.
+    private var calendar: Calendar { city.calendar }
+    private var slots: [Date] { Self.quickSlots(now: nav.now, calendar: calendar) }
+    private var start: Date { picked ?? Self.firstChoice(slots, calendar: calendar) }
 
     /// Was veröffentlicht wird: der eigene Text, sobald das Feld offen ist, sonst der gewählte Vorschlag.
     static func title(suggestion: String, custom: String, usesOwn: Bool) -> String {
         usesOwn ? custom.trimmingCharacters(in: .whitespacesAndNewlines) : suggestion
     }
 
-    static func next(weekday: Int, hour: Int, minute: Int, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func next(weekday: Int, hour: Int, minute: Int, now: Date = .now, calendar: Calendar) -> Date {
         let base = calendar.startOfDay(for: now)
         for offset in 1...7 {
             if let day = calendar.date(byAdding: .day, value: offset, to: base), calendar.component(.weekday, from: day) == weekday,
@@ -54,14 +57,14 @@ struct ProposeView: View {
     }
 
     /// Drei schnelle Zeiten (Fr 18:00, Sa 11:30, Sa 15:00), zeitlich sortiert.
-    static func quickSlots(now: Date = .now, calendar: Calendar = .current) -> [Date] {
+    static func quickSlots(now: Date = .now, calendar: Calendar) -> [Date] {
         [next(weekday: 6, hour: 18, minute: 0, now: now, calendar: calendar),
          next(weekday: 7, hour: 11, minute: 30, now: now, calendar: calendar),
          next(weekday: 7, hour: 15, minute: 0, now: now, calendar: calendar)].sorted()
     }
 
     /// Vorausgewählt ist eine Zeit bei Tageslicht: Zum ersten Treffen mit Unbekannten schlägt die App nie von sich aus den Abend vor.
-    static func firstChoice(_ slots: [Date], calendar: Calendar = .current) -> Date {
+    static func firstChoice(_ slots: [Date], calendar: Calendar) -> Date {
         slots.first { DayLight.of($0, calendar: calendar) == .day } ?? slots.first ?? .now
     }
 
@@ -98,7 +101,7 @@ struct ProposeView: View {
     /// `-shotSunday YES`: der Plan aus dem Entwurf (Sonntag 14:00, Leopoldstadt).
     private func prepareScreenshot() {
         guard UserDefaults.standard.bool(forKey: "shotSunday") else { return }
-        picked = Self.next(weekday: 1, hour: 14, minute: 0, now: nav.now)
+        picked = Self.next(weekday: 1, hour: 14, minute: 0, now: nav.now, calendar: calendar)
         otherTime = true
         district = city.districts.contains("Leopoldstadt") ? "Leopoldstadt" : ""
     }
@@ -129,8 +132,8 @@ struct ProposeView: View {
     /// Der Satz, den andere lesen: feste Vorlage je Sprache, Zeit und Ort in Jade.
     private var sentence: some View {
         let shown = what.isEmpty ? T("propose.gap.what") : what
-        let day = PlanText.isThisWeek(start, now: nav.now) ? start.weekdayLong : start.longDay
-        let segments = ProposalSentence.segments(template: T("propose.sentence"), what: shown, day: day, time: start.timeText,
+        let day = PlanText.isThisWeek(start, now: nav.now, calendar: calendar) ? start.at(calendar).weekdayLong : start.at(calendar).longDay
+        let segments = ProposalSentence.segments(template: T("propose.sentence"), what: shown, day: day, time: start.at(calendar).timeText,
                                                  district: chosenDistrict, duration: Durations.long(minutes))
         let plain = segments.map(\.text).joined()
         let points = Typo.fitting(plain, size: TextRole.title.points(typeSize), width: Typo.screenWidth - 40)
@@ -196,8 +199,8 @@ struct ProposeView: View {
         VStack(alignment: .leading, spacing: 12) {
             Heading(T("propose.when.kicker"))
             ChipRow {
-                ForEach(Self.quickSlots(now: nav.now), id: \.self) { slot in
-                    Chip(title: slot.weekdayShort + " " + slot.timeText, selected: !otherTime && start == slot) {
+                ForEach(slots, id: \.self) { slot in
+                    Chip(title: slot.at(calendar).weekdayShort + " " + slot.at(calendar).timeText, selected: !otherTime && start == slot) {
                         picked = slot
                         otherTime = false
                         wheelOpen = false
@@ -205,7 +208,7 @@ struct ProposeView: View {
                         Haptics.tick()
                     }
                 }
-                Chip(title: otherTime ? start.weekdayShort + " " + start.timeText : T("propose.when.other"), selected: otherTime,
+                Chip(title: otherTime ? start.at(calendar).weekdayShort + " " + start.at(calendar).timeText : T("propose.when.other"), selected: otherTime,
                      symbol: "chevron.up.chevron.down") {
                     focused = false
                     withAnimation(.easeInOut(duration: 0.2)) {
@@ -221,8 +224,11 @@ struct ProposeView: View {
                     .datePickerStyle(.wheel)
                     .labelsHidden()
                     .environment(\.locale, AppLang.locale)
+                    .environment(\.calendar, calendar)
+                    .environment(\.timeZone, calendar.timeZone)
                     .frame(maxWidth: .infinity)
             }
+            if let note = city.timeNote(at: start) { Txt(note, .note, Palette.sub) }
         }
     }
 

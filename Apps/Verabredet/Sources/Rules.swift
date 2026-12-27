@@ -80,12 +80,41 @@ enum ChatRule {
     }
 }
 
-/// Altersgrenze 18+ (SOLL.md P9). Der Kern prüft beim Start das Geburtsjahr, der Steckbrief das genaue Geburtsdatum.
+/// Altersgrenze 18+ (SOLL.md P9). Der Kern prüft beim Start das Geburtsjahr. Reicht das
+/// nicht sicher, fragt die App sofort nach dem genauen Datum (`door`), spätestens im Steckbrief vor Plan, Anfrage und Foto-Prüfung.
 enum AgeRule {
     static let minimum = 18
 
     static func age(birthDate: Date, now: Date, calendar: Calendar = .current) -> Int {
-        calendar.dateComponents([.year], from: birthDate, to: now).year ?? 0
+        // Tag für Tag verglichen, nie nur nach dem Jahr. Wer am 29. Februar geboren ist, wird in Jahren ohne diesen Tag am 1. März
+        // älter: `dateComponents([.year], from:to:)` zählt dort schon am 28. Februar ein Jahr dazu.
+        let birth = calendar.dateComponents([.year, .month, .day], from: birthDate)
+        let today = calendar.dateComponents([.year, .month, .day], from: now)
+        guard let bornIn = birth.year, let year = today.year else { return 0 }
+        let hadBirthday = (today.month ?? 0, today.day ?? 0) >= (birth.month ?? 0, birth.day ?? 0)
+        return year - bornIn - (hadBirthday ? 0 : 1)
+    }
+
+    /// Ein Geburtstag ist ein Tag, kein Zeitpunkt. Gespeichert wird 12 Uhr mittags: So bleibt es derselbe Tag, wenn das iPhone
+    /// später in einer anderen Zeitzone ist.
+    static func fixedDay(_ date: Date, calendar: Calendar = .current) -> Date {
+        calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
+    }
+
+    /// Was vor der App steht. Das Jahr aus dem Fragebogen reicht nur, wenn jemand damit sicher 18 ist. Im Jahr des 18. Geburtstags
+    /// zählt allein das genaue Datum.
+    enum Door: Equatable {
+        case open
+        /// Erst nach dem genauen Geburtsdatum fragen.
+        case askDate
+        /// Noch keine 18: zu bis zum Geburtstag.
+        case locked
+    }
+
+    static func door(toldYear: Int?, birthDate: Date?, now: Date, calendar: Calendar = .current) -> Door {
+        if let birthDate { return isAdult(birthDate: birthDate, now: now, calendar: calendar) ? .open : .locked }
+        guard let toldYear else { return .open }
+        return toldYear >= calendar.component(.year, from: now) - minimum ? .askDate : .open
     }
 
     static func isAdult(birthDate: Date, now: Date, calendar: Calendar = .current) -> Bool {
@@ -159,13 +188,14 @@ enum ApplicationText {
 /// keine groben Beleidigungen. Bewusst eng, damit Alltagssätze (Uhrzeit, Datum, Hausnummer) nie hängen bleiben.
 enum TextGuard {
     enum Problem: String {
-        case contact, offensive
+        case contact, address, offensive
         var messageKey: String { "guard.\(rawValue)" }
     }
 
     /// - Parameter allowsContact: `true` im Gespräch zu einem zugesagten Treffen.
     static func problem(in text: String, allowsContact: Bool = false) -> Problem? {
         if !allowsContact, hasContact(text) { return .contact }
+        if !allowsContact, hasStreetAddress(text) { return .address }
         return isOffensive(text) ? .offensive : nil
     }
 
@@ -188,9 +218,29 @@ enum TextGuard {
         guard let regex = try? NSRegularExpression(pattern: #"\+?\d[\d \-/().]{6,}\d"#) else { return false }
         let ns = rest as NSString
         return regex.matches(in: rest, range: NSRange(location: 0, length: ns.length)).contains { match in
-            ns.substring(with: match.range).filter(\.isNumber).count >= 9
+            let number = ns.substring(with: match.range)
+            let digits = number.filter(\.isNumber).count
+            // Mit Vorwahl („01 234567“, „+43 1 …“) reichen sieben Ziffern.
+            return digits >= 9 || (digits >= 7 && (number.hasPrefix("0") || number.hasPrefix("+")))
         }
     }
+
+    /// Keine Hausnummer, sondern Uhrzeit, Datum, Strecke oder Anzahl: „Rathausplatz 18 Uhr“, „Donauufer 5 km“.
+    private static let noHouseNumber = #"(?![\d:]|[.,/]\d|\s*(?i:uhr|h|km|m|min\p{L}*|std|stunden?|euro|eur|€|%|personen|leute|personas|persone|pessoas|personnes|people|minut\p{L}*|godz\p{L}*)(?!\p{L}))"#
+
+    /// Straße mit Hausnummer („Neubaugasse 12“, „12 rue Mouffetard“, „ul. Długa 5“) und Postleitzahl mit Stadt. Ein Ort ohne Nummer
+    /// („Café am Karlsplatz“) ist erlaubt. Bewusst eng: Nicht jede Adresse wird erkannt, deshalb verspricht die App das auch nicht.
+    private static let streetPatterns: [String] = [
+        #"(?i:(?<![\p{L}])[\p{L}-]{2,}(?:straße|strasse|str\.|gasse|allee|weg|gürtel|ufer|damm|kai|straat|laan|gracht|kade|plein))\s*\d{1,4}"# + noHouseNumber,
+        #"(?i:(?<![\p{L}])[\p{L}-]{2,}(?<!sitz)(?<!steh)(?<!park)(?<!stell)(?<!tennis)(?<!sport)(?<!spiel)platz)\s+\d{1,4}"# + noHouseNumber,
+        #"\p{Lu}\p{L}+er\s+(?:Straße|Strasse|Str\.|Gasse|Allee|Platz|Weg|Ring|Ufer|Damm|Hauptstraße)\s+\d{1,4}"# + noHouseNumber,
+        #"(?<!\p{L})(?i:rue|avenue|av\.|boulevard|bd|calle|c/|avenida|avda\.|plaza|paseo|via|viale|piazza|corso|rua|travessa|praça|ul\.|ulica|al\.|aleja|plac|pl\.)\s+(?:(?:de|du|des|del|della|dei|degli|di|da|do|dos|das|la|le|les|los|las|e|y)\s+|l['’])*\p{Lu}[\p{L}.'’-]*(?:\s+(?:de|du|des|del|della|dei|di|da|do|dos|das|la|le|e|y|\p{Lu}[\p{L}.'’-]*))*,?\s+(?:n[.º°]*\s*)?\d{1,4}"# + noHouseNumber,
+        #"(?<![\d:.,/])\d{1,4}(?:\s?(?:bis|ter))?,?\s+(?i:rue|avenue|boulevard)\s+\p{L}"#,
+        #"(?<![\d:.,/])\d{1,4}[a-z]?\s+(?:\p{Lu}[\p{L}'’]+\s+){1,3}(?:Street|St\.|Road|Rd\.?|Avenue|Ave\.?|Lane|Drive|Square)(?!\p{L})"#,
+        #"(?<!\d)(?:1[0-2]\d0\s+(?i:wien|vienna|vienne|viena|wenen|wiedeń)|1\d{4}\s+(?i:berlin|berlino|berlim|berlín|berlijn))(?!\p{L})"#
+    ]
+
+    static func hasStreetAddress(_ text: String) -> Bool { streetPatterns.contains { matches($0, text) } }
 
     private static func matches(_ pattern: String, _ text: String) -> Bool {
         text.range(of: pattern, options: .regularExpression) != nil
@@ -209,6 +259,41 @@ enum TextGuard {
         "puta", "gilipollas", "puttana", "stronzo", "stronza", "vadia",
         "kankerhoer", "klootzak", "kurwa", "dziwka", "suka"
     ]
+}
+
+/// Vorname im Steckbrief: Steht dahinter noch ein Wort, das kein üblicher zweiter Vorname ist, fragt die App vor dem Sichern nach.
+/// Sicher erkennen lässt sich ein Nachname nicht („Müller“ allein, seltene Vornamen), deshalb entscheidet am Ende die Person.
+enum NameGuard {
+    static func mayHoldLastName(_ text: String) -> Bool {
+        let words = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en"))
+            .split(whereSeparator: \.isWhitespace).map(String.init)
+        return words.dropFirst().contains { word in
+            // „Anna M.“ nennt keinen Nachnamen.
+            if word.filter(\.isLetter).count <= 1 { return false }
+            return !word.split(separator: "-").allSatisfy { secondNames.contains(String($0)) }
+        }
+    }
+
+    /// Häufige zweite Vornamen der acht Sprachen, ohne Akzente.
+    private static let secondNames: Set<String> = Set("""
+    alex alexander alexandra alice amelie ana andre andrea andreas angel angela angelo anita anja ann anna anne antoine anton antonia
+    antonio arthur astrid beatriz ben benjamin bernd birgit camille carla carlo carlos carmen carolina caroline catarina catherine
+    cecile cecilia charlotte chiara christian christina christine christoph clara claire claude claudia cristina daniel daniela david
+    diana dominik dorothea eduardo elena elisa elisabeth elise elizabeth ella emil emilia emily emma erik erika ernst esther eva eve
+    felix fernando filipa filipe florian francesca francesco francisca francisco franz fred frederik friedrich gabriel gabriela
+    georg gerd grace greta guillermo hannah hans heinrich helena helene henri henry hermann ignacio ines inga ingrid irene isabel
+    isabella isabelle ivan jacques jakob james jan jane jean jeanne jesus joanna joao joaquim joel johann johanna johannes john jonas
+    jorge jose josef josefa josefine joseph josephine juan julia julian juliane julie julius jurgen kai karin karl katarina katharina
+    katarzyna kim klara klaus konrad krzysztof lara laura lea lena leo leon leonie leonor lilli lily lina lisa lou louis louisa louise
+    luca lucas lucia lucie luis luisa luise luiz lukas luke luz madeleine magdalena maja malgorzata manuel manuela marc marcel marco
+    margarete margarida margarita marguerite maria marianne marie marina mario marisa mark marlene marta martha martin martina mary
+    mateusz matthias max maximilian mercedes mia michael michaela michel miguel mila monika moritz nadine nicolas nicole nina noah
+    nora olga oliver olivia oskar otto pablo patricia paul paula pauline paulina paulo pedro peter petra philipp philippe pia pierre
+    pilar piotr rafael raquel renate ricardo rita robert roberto rosa rosalie rose rosario ruth sabine samuel sandra sara sarah
+    sebastian silvia simon simone sofia sofie sonja sophia sophie stefan stephan susanne sylvie teresa theo theres theresa therese
+    theresia thomas tim tobias ulrich ulrike ursula uwe valentin valentina vera veronica veronika victor victoria viktor viktoria
+    walter werner wilhelm william wolfgang yvonne zoe zofia
+    """.split(whereSeparator: \.isWhitespace).map(String.init))
 }
 
 /// Satzbaukasten „Vorschlagen“: feste Vorlage je Sprache mit fünf Platzhaltern, damit die Satzstellung in 8 Sprachen stimmt.
@@ -272,31 +357,36 @@ enum PlanText {
     static func title(_ what: String) -> String { parts(what).title }
 
     /// Heute bis in sechs Tagen: Der Wochentag allein ist eindeutig.
-    static func isThisWeek(_ date: Date, now: Date, calendar: Calendar = .current) -> Bool {
+    static func isThisWeek(_ date: Date, now: Date, calendar: Calendar) -> Bool {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
         return (0...6).contains(days)
     }
 
     /// „Freitag“ in den nächsten sechs Tagen, danach „Fr., 5. Feb.“
-    static func day(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
-        isThisWeek(date, now: now, calendar: calendar) ? date.weekdayStart : date.shortDay
+    static func day(_ date: Date, now: Date, calendar: Calendar) -> String {
+        let local = date.at(calendar)
+        return isThisWeek(date, now: now, calendar: calendar) ? local.weekdayStart : local.shortDay
     }
 }
 
 extension PlanText {
-    /// „Freitag, 18:00“
-    static func when(_ date: Date, now: Date) -> String { day(date, now: now) + ", " + date.timeText }
+    /// „Freitag, 18:00“, in der Zeitzone der Stadt.
+    static func when(_ date: Date, now: Date, calendar: Calendar) -> String {
+        day(date, now: now, calendar: calendar) + ", " + date.at(calendar).timeText
+    }
+
+    static func when(_ plan: DatePlan, now: Date) -> String { when(plan.start, now: now, calendar: plan.calendar) }
 }
 
 /// Eine Woche der Tagesleiste (Montag bis Sonntag).
 enum DayStrip {
-    static func days(containing date: Date, calendar: Calendar = Quota.calendar) -> [Date] {
+    static func days(containing date: Date, calendar: Calendar) -> [Date] {
         let start = Quota.week(containing: date, calendar: calendar).start
         return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
     }
 
     /// Diese Woche, und die nächste, sobald dort ein Plan steht.
-    static func weeks(now: Date, plans: [Date], calendar: Calendar = Quota.calendar) -> [[Date]] {
+    static func weeks(now: Date, plans: [Date], calendar: Calendar) -> [[Date]] {
         let this = days(containing: now, calendar: calendar)
         let end = Quota.week(containing: now, calendar: calendar).end
         guard plans.contains(where: { $0 >= end }) else { return [this] }
@@ -357,6 +447,20 @@ enum CheckIn {
     static func shouldSchedule(_ meeting: Meeting, now: Date) -> Bool {
         meeting.status == .agreed && date(for: meeting) > now
     }
+
+    /// Zeitpunkt der Erinnerung mit der Zeitzone der Stadt. Ohne sie meint das iPhone seine eigene Uhr: In Wien geplant, käme die
+    /// Mitteilung in London eine Stunde zu spät.
+    static func components(for meeting: Meeting, calendar: Calendar) -> DateComponents {
+        var parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date(for: meeting))
+        parts.calendar = calendar
+        parts.timeZone = calendar.timeZone
+        return parts
+    }
+}
+
+/// Zwei zugesagte Treffen zur gleichen Zeit: Davor warnt die App, entscheiden darf man selbst.
+enum Overlap {
+    static func overlaps(_ a: DateInterval, _ b: DateInterval) -> Bool { a.start < b.end && b.start < a.end }
 }
 
 /// „Begrüßung neu starten“ zeigt die heutigen Werte, nicht die Antworten vom ersten Tag: Ändert man Stadt, Absicht, „Wen“ oder

@@ -15,6 +15,14 @@ struct VerabredetApp: App {
     @AppStorage(AppLang.key) private var language = ""
 
     init() {
+        #if DEBUG
+        // Bildschirmfotos entstehen auf Rechnern in anderen Zeitzonen: Dort gilt die Uhr der Beispiel-Stadt.
+        if UserDefaults.standard.bool(forKey: "seedDemo") || UserDefaults.standard.bool(forKey: "shotEmpty") {
+            setenv("TZ", Cities.vienna.zoneID, 1)
+            NSTimeZone.resetSystemTimeZone()
+        }
+        #endif
+        LocalOnly.excludeResults()
         _core = State(initialValue: Self.makeCore())
     }
 
@@ -37,7 +45,7 @@ struct VerabredetApp: App {
                         dating.applyOnboarding(cityID: answers["city"], intent: answers["intent"], seeking: answers["seeking"])
                     },
                     plan: { _, next in Color.clear.onAppear(perform: next) },
-                    main: { RootView() }
+                    main: { AgeDoor { RootView() } }
                 )
             }
             .environment(core)
@@ -49,13 +57,14 @@ struct VerabredetApp: App {
             .onChange(of: language) { _, _ in
                 core = Self.makeCore()
                 dating.refresh(now: nav.now)
-                Companion.followLanguage(dating.meetings)
+                Companion.followLanguage(dating.meetings, calendar: dating.calendar(of:))
             }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
                 dayMayHaveChanged()
+                LocalOnly.excludeResults()
                 core.paywall = AppRecipe.paywall
-                Companion.followLanguage(dating.meetings)
+                Companion.followLanguage(dating.meetings, calendar: dating.calendar(of:))
             }
             .onReceive(Self.dayChanges) { _ in dayMayHaveChanged() }
         }
@@ -169,13 +178,34 @@ final class AppNav {
     }
 }
 
-/// Eigene Profilfotos: JPEG-Dateien in „Application Support/Profilfotos“ (nur dieses iPhone).
+/// Was nur auf diesem iPhone liegen soll, geht auch nicht in die iCloud-Sicherung.
+enum LocalOnly {
+    static func exclude(_ url: URL) {
+        var url = url
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? url.setResourceValues(values)
+    }
+
+    /// Ergebnisse der Foto-KI, die der Kern je Foto merkt.
+    static func excludeResults() {
+        guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return }
+        let folder = base.appendingPathComponent("PhotoCoreResults", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        exclude(folder)
+    }
+}
+
+/// Eigene Profilfotos: JPEG-Dateien in „Application Support/Profilfotos“ (nur dieses iPhone, ohne iCloud-Sicherung).
 enum PhotoStore {
     static var folder: URL {
         let base = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                  appropriateFor: nil, create: true)) ?? FileManager.default.temporaryDirectory
         let dir = base.appendingPathComponent("Profilfotos", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        if !FileManager.default.fileExists(atPath: dir.path) {
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        }
+        LocalOnly.exclude(dir)
         return dir
     }
 
@@ -249,19 +279,28 @@ enum Companion {
     }
 
     @MainActor
-    static func set(_ on: Bool, for meeting: Meeting) async -> Outcome {
+    static func set(_ on: Bool, for meeting: Meeting, calendar: Calendar) async -> Outcome {
         forget([meeting])
         guard on else { return .off }
         guard CheckIn.shouldSchedule(meeting, now: .now) else { return .tooLate }
         let result = outcome(wantsOn: true, meeting: meeting, now: .now, allowed: await Reminders.requestPermission())
         guard result == .on else { return result }
-        // Ohne Namen: Die Mitteilung steht auf dem Sperrbildschirm.
-        await Reminders.scheduleOnce(id: CheckIn.id(for: meeting), at: CheckIn.date(for: meeting),
-                                     title: T("checkin.title"), body: T("checkin.body"))
+        await schedule(meeting, calendar: calendar)
         guard await isScheduled(meeting) else { return .denied }
         ids.append(meeting.id.uuidString)
         UserDefaults.standard.set(AppLang.current, forKey: Prefs.checkInLanguageKey)
         return .on
+    }
+
+    /// Plant die Mitteilung in der Zeitzone der Stadt (der Kern kennt nur die des iPhones). Ohne Namen: Sie steht auf dem Sperrbildschirm.
+    private static func schedule(_ meeting: Meeting, calendar: Calendar) async {
+        guard CheckIn.date(for: meeting) > .now else { return }
+        let content = UNMutableNotificationContent()
+        content.title = T("checkin.title")
+        content.body = T("checkin.body")
+        content.sound = .default
+        let trigger = UNCalendarNotificationTrigger(dateMatching: CheckIn.components(for: meeting, calendar: calendar), repeats: false)
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: CheckIn.id(for: meeting), content: content, trigger: trigger))
     }
 
     /// Reine Regel (getestet): welche Treffen eine schon geplante Erinnerung haben, die neu geschrieben werden muss.
@@ -272,7 +311,7 @@ enum Companion {
 
     /// Nach einem Sprachwechsel: Geplante Erinnerungen bekommen den Text der neuen Sprache (gleiche Kennung ersetzt die alte).
     @MainActor
-    static func followLanguage(_ meetings: [Meeting]) {
+    static func followLanguage(_ meetings: [Meeting], calendar: @escaping @MainActor (Meeting) -> Calendar) {
         let language = AppLang.current
         let saved = UserDefaults.standard.string(forKey: Prefs.checkInLanguageKey)
         guard saved != language else { return }
@@ -282,8 +321,7 @@ enum Companion {
             let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
             let scheduled = Set(pending.map(\.identifier))
             for meeting in toRewrite(meetings, scheduled: scheduled, savedLanguage: saved, language: language, now: .now) {
-                await Reminders.scheduleOnce(id: CheckIn.id(for: meeting), at: CheckIn.date(for: meeting),
-                                             title: T("checkin.title"), body: T("checkin.body"))
+                await schedule(meeting, calendar: calendar(meeting))
             }
         }
     }
@@ -309,8 +347,10 @@ enum Companion {
     static func shareText(meeting: Meeting, plan: DatePlan?, partner: Person?) -> String {
         let name = partner.map { "\($0.firstName) (\($0.age))" } ?? "–"
         let what = plan?.what ?? ""
+        let calendar = plan?.calendar ?? .current
         let place = plan.map { "\($0.district), \(Cities.city($0.cityID).name)" } ?? ""
-        let text = T("share.text", name, meeting.start.shortDayTime, what, place, CheckIn.date(for: meeting).timeText)
+        let text = T("share.text", name, meeting.start.at(calendar).shortDayTime, what, place,
+                     CheckIn.date(for: meeting).at(calendar).timeText)
         return partner?.isSample == true ? T("share.sample") + " " + text : text
     }
 }
@@ -322,11 +362,11 @@ enum DemoCheck {
             mode: "verify", usable: true,
             verification: .init(status: "confirmed", confidence: .high, compared: [
                 .init(photo: 1, match: "same_person", reason: T("demo.reason.same")),
-                .init(photo: 2, match: "not_compared", reason: T("demo.reason.group"))
+                .init(photo: 2, match: "not_compared", reason: T("demo.reason.small"))
             ], strongFilter: false, lightOk: true, retakeTip: ""),
             photoAdvice: [
                 .init(photo: 1, kind: "ok", advice: T("demo.advice.ok"), because: T("demo.advice.ok.why")),
-                .init(photo: 2, kind: "group", advice: T("demo.advice.group"), because: T("demo.advice.group.why"))
+                .init(photo: 2, kind: "other", advice: T("demo.advice.small"), because: T("demo.advice.small.why"))
             ],
             note: ""
         )

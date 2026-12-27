@@ -19,6 +19,7 @@
 "advice.step2" = "Comprobando si se te reconoce …";
 "advice.tip1" = "Se están mirando tus fotos de perfil.";
 "advice.title" = "Consejo de fotos";
+"advice.demo" = "La IA de fotos aún no está conectada. Verás un ejemplo con fotos de muestra, no con las tuyas.";
 "app.name" = "PlanDuo";
 "apply.count.a11y" = "%1$d de %2$d caracteres";
 "apply.error" = "Escribe una frase completa de 200 caracteres como máximo.";
@@ -74,8 +75,10 @@
 "chat.write" = "Escribir a %@";
 "chat.you" = "Tú";
 "check.demo" = "La IA de fotos aún no está conectada en esta versión. No se ha comprobado, enviado ni guardado nada.";
-"check.restart.body" = "Esta foto se analizó sin tus fotos de perfil. El resultado no cuenta y no se guarda. Cierra esta página y empieza de nuevo.";
+"check.restart.body" = "Esta foto se analizó sin tus fotos de perfil. El resultado no cuenta y no se guarda.";
 "check.restart.title" = "Empieza de nuevo";
+"check.demo.photos" = "Lo que ves son fotos de muestra dibujadas, no las tuyas.";
+"check.restart.action" = "Comprobar de nuevo";
 "checkin.body" = "¿Todo bien en tu cita? Avisa a tu persona de confianza.";
 "checkin.title" = "Aviso rápido";
 "circle.you" = "Tú";
@@ -117,8 +120,8 @@
 "demo.1" = "Los domingos cocino para demasiada gente.";
 "demo.2" = "Me encanta pasear por mercados y librerías de viejo.";
 "demo.3" = "Busco algo serio, pero sin prisa.";
-"demo.advice.group" = "Haz una foto en la que salgas sin nadie más.";
-"demo.advice.group.why" = "En la foto de grupo no está claro quién eres.";
+"demo.advice.small" = "Recorta la foto más de cerca.";
+"demo.advice.small.why" = "La cara ocupa solo una pequeña parte de la imagen.";
 "demo.advice.ok" = "Buena primera foto.";
 "demo.advice.ok.why" = "Cara despejada, luz natural, fondo tranquilo.";
 "demo.ask.mara" = "Estoy casi todos los sábados en el Naschmarkt y te enseño encantado el puesto de las cámaras antiguas.";
@@ -127,7 +130,7 @@
 "demo.msg.1" = "¿Junto a las cámaras antiguas? Llevaré un gorro verde.";
 "demo.msg.2" = "¡Perfecto! Estaré allí desde las 10:50.";
 "demo.plan" = "Paseo por el Donaukanal";
-"demo.reason.group" = "Foto de grupo, no está claro quién es.";
+"demo.reason.small" = "Aquí la cara es demasiado pequeña para una comparación fiable.";
 "demo.reason.same" = "Coinciden la forma de la cara, los ojos y el nacimiento del pelo.";
 "duration.hours" = "%d h";
 "duration.long.few" = "%d horas";
@@ -149,8 +152,13 @@
 "edit.job" = "Profesión";
 "edit.job.placeholder" = "opcional";
 "edit.name" = "Nombre";
-"edit.name.footer" = "Solo se ve el nombre, nunca el apellido.";
+"edit.name.footer" = "Solo el nombre, por favor. Así aparece en tus planes y solicitudes.";
 "edit.needed" = "Para planes y solicitudes hacen falta tu nombre y tu fecha de nacimiento. Después sigues donde estabas, tu texto se conserva.";
+"edit.name.ask.title" = "¿Solo el nombre?";
+"edit.name.ask" = "Los demás verían «%@» tal cual. Si incluye un apellido, es mejor quitarlo.";
+"edit.name.askYes" = "Es mi nombre";
+"edit.name.askNo" = "Cambiar";
+"edit.needed.check" = "Para la verificación y el consejo de fotos hacen falta tu nombre y tu fecha de nacimiento. Ambos son solo para mayores de 18 años.";
 "filter.active" = "Filtro: %d";
 "filter.age" = "Edad";
 "filter.age.from" = "desde";
@@ -175,6 +183,7 @@
 "filter.title" = "Filtro";
 "guard.contact" = "Sin teléfonos, correos, direcciones web ni nombres de usuario, por favor. Así te proteges; podéis intercambiarlos en la conversación después del sí.";
 "guard.offensive" = "Sin insultos, por favor. Cambia el texto para continuar.";
+"guard.address" = "Parece una dirección exacta. No la pongas aquí; el punto de encuentro lo acordáis en la conversación después del sí.";
 "intent.line.open" = "sin prisa por definirlo";
 "intent.line.serious" = "busca algo serio";
 "intent.open" = "abierto";
@@ -207,7 +216,7 @@
 "me.settings" = "Ajustes";
 "me.verified.until" = "válido hasta el %@";
 "me.verify.again" = "Verificar de nuevo";
-"me.verify.intro" = "La IA de fotos compara tu selfie con tus fotos de perfil. Si coincide, aparece «verificado» junto a tu nombre.";
+"me.verify.intro" = "La IA de fotos compara tu selfie con tus tres primeras fotos de perfil. Si coincide, aparece «verificado» junto a tu nombre. La app indica las fotos que no se han comparado.";
 "me.verify.needPhoto" = "Añade primero al menos una foto de perfil para que la verificación pueda comparar.";
 "me.verify.not" = "No confirmado. Puede deberse a la luz o al encuadre. Inténtalo con un selfie nuevo.";
 "me.verify.renew" = "Tus fotos han cambiado o la verificación ha caducado. Verifica de nuevo.";
@@ -452,10 +461,12 @@
 "sheet.server.1" = "Aún no hay servidor. Antes de que perfil, fotos, planes y mensajes lleguen a otros, la app te preguntará expresamente.";
 "sheet.server.2" = "Solo entonces habrá miembros reales y alguien que revise las denuncias.";
 "sheet.server.title" = "Más adelante (aún no activo)";
+"sheet.local.5" = "La app excluye estos datos y fotos de la copia de seguridad de iCloud; por eso, en un iPhone nuevo empiezas de cero. Solo tus respuestas del inicio (por ejemplo, el año de nacimiento) y los ajustes pueden estar en tu propia copia.";
 "state.agreed" = "confirmada";
 "state.applied" = "solicitado";
 "state.closed" = "ya no está libre";
 "state.free" = "sitio libre";
+"state.withdrawn" = "solicitud retirada";
 "tab.badge.a11y.few" = "%2$@, %1$d nuevas";
 "tab.badge.a11y.one" = "%2$@, %1$d nueva";
 "tab.badge.a11y.other" = "%2$@, %1$d nuevas";
@@ -466,6 +477,7 @@
 "tab.propose" = "Proponer";
 "verified.short" = "verificado";
 "verified.short.date" = "verificado %@";
+"verified.uncompared" = "Sin comparar: foto %@";
 "verify.camera.denied" = "La app necesita la cámara para la selfie. Permítelo en Ajustes.";
 "verify.filter.no" = "Sin filtro fuerte, buena luz.";
 "verify.filter.yes" = "Un filtro o efecto fuerte cambia la cara. Haz un selfie sin filtro.";
@@ -575,3 +587,9 @@
 "core.trial.reminder.detail" = "Te avisaremos con una notificación de que la prueba termina pronto.";
 "core.trial.reminder.detail.ask" = "Si permites las notificaciones, te avisaremos de que la prueba termina pronto.";
 "core.trust.nextStep" = "Tu siguiente paso";
+"time.city" = "Hora local de %@";
+"clash.note" = "A esa hora ya tienes una cita: %1$@ con %2$@, %3$@.";
+"save.failed" = "No se ha podido guardar, quizá el iPhone esté lleno. Si no, tus últimos cambios se perderán al cerrar la app.";
+"age.door.title" = "¿Cuándo naciste exactamente?";
+"age.door.body" = "La app es solo para mayores de 18 años. Con tu año de nacimiento cuenta el día exacto.";
+"age.locked.body" = "La app se abrirá el día que cumplas 18 años. Tu fecha de nacimiento está solo en este iPhone; si borras la app, desaparece.";

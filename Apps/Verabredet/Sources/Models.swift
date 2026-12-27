@@ -143,6 +143,8 @@ struct DatePlan: Codable, Identifiable, Hashable {
     var durationMinutes: Int
     var createdAt: Date
     var status: PlanStatus
+
+    var time: DateInterval { DateInterval(start: start, duration: TimeInterval(max(0, durationMinutes) * 60)) }
 }
 
 enum ApplicationStatus: String, Codable, Hashable {
@@ -230,6 +232,21 @@ struct Verification: Codable, Equatable {
         let good = matched ?? []
         if good.contains(first) { return .valid }
         return photoFiles.firstIndex(where: good.contains).map { Standing.moveToFront($0 + 1) } ?? .outdated
+    }
+
+    /// Welche Fotos (Nummer ab 1) wirklich verglichen und bestätigt sind. Verglichen werden höchstens drei; für die anderen gilt „echt“ nicht.
+    func comparedNumbers(in photoFiles: [String]) -> [Int] {
+        photoFiles.indices.filter { (matched ?? []).contains(photoFiles[$0]) }.map { $0 + 1 }
+    }
+
+    /// „Nicht verglichen: Foto 4, 5“; `nil`, wenn „echt“ für alle gilt.
+    func uncomparedNote(photoFiles: [String]) -> String? { 
+        let compared = comparedNumbers(in: photoFiles)
+        return Self.note(uncompared: photoFiles.indices.map { $0 + 1 }.filter { !compared.contains($0) })
+    }
+
+    static func note(uncompared numbers: [Int]) -> String? {
+        numbers.isEmpty ? nil : T("verified.uncompared", numbers.map(String.init).joined(separator: ", "))
     }
 
     static func until(from now: Date, calendar: Calendar = .current) -> Date {

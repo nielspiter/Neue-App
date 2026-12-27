@@ -48,7 +48,7 @@ Risiko bleibt hoch → Hürde H1.
 | P4 | Annehmen/Ablehnen; Chat nur bei angenommenem Treffen, Ablauf 48 Std. nach Termin | Test Chat-Regel |
 | P5 | Profil: 2–6 Fotos, Vorname, Alter (ab 18, Geburtsdatum), Stadt, 3 Sätze „So bin ich“, Absicht (ernst/offen) | Bildschirmfoto |
 | P6 | Echtheits-Prüfung per Selfie (Foto-KI über Proxy, Rezept `verabredet`) | Test mit Beispielbildern |
-| P7 | Melden, Blockieren, Treffen absagen – je höchstens 2 Tipps | Zählung |
+| P7 | Melden, Blockieren, Treffen absagen – je höchstens 3 Tipps (Menü, Eintrag, Grund oder Bestätigung) | Zählung |
 | P8 | Ehrliche Bezahlseite: Monat + Jahr, kein Wochenabo, keine Bezahlung für Sichtbarkeit („Boost“) | Bildschirmfoto |
 | P9 | Altersgrenze 18+, Altersangabe beim Start (Kern-Schutz) | Test |
 | P10 | 8 Sprachen mit Sprachauswahl im Profil (DE, EN, FR, ES, IT, PT, NL, PL) | check_strings |

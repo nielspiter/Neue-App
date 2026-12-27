@@ -64,7 +64,7 @@ enum PlaceMotif: String, CaseIterable {
 enum DayLight: String, CaseIterable {
     case day, dusk, night
 
-    static func of(_ date: Date, calendar: Calendar = .current) -> DayLight {
+    static func of(_ date: Date, calendar: Calendar) -> DayLight {
         switch calendar.component(.hour, from: date) {
         case 6..<16: return .day
         case 16..<19: return .dusk

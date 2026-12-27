@@ -19,6 +19,7 @@
 "advice.step2" = "Herkenbaarheid controleren …";
 "advice.tip1" = "Je profielfoto's worden bekeken.";
 "advice.title" = "Fotoadvies";
+"advice.demo" = "De foto-AI is nog niet verbonden. Je ziet een voorbeeld met voorbeeldfoto’s, niet met die van jou.";
 "app.name" = "PlanDuo";
 "apply.count.a11y" = "%1$d van %2$d tekens";
 "apply.error" = "Schrijf één hele zin van hoogstens 200 tekens.";
@@ -74,8 +75,10 @@
 "chat.write" = "%@ schrijven";
 "chat.you" = "Jij";
 "check.demo" = "De foto-AI is in deze versie nog niet verbonden. Er is niets gecontroleerd, verstuurd of bewaard.";
-"check.restart.body" = "Deze foto is zonder je profielfoto’s beoordeeld. Het resultaat telt niet en wordt niet bewaard. Sluit deze pagina en begin opnieuw.";
+"check.restart.body" = "Deze foto is zonder je profielfoto’s beoordeeld. Het resultaat telt niet en wordt niet bewaard.";
 "check.restart.title" = "Begin opnieuw";
+"check.demo.photos" = "Je ziet getekende voorbeeldfoto’s, niet die van jou.";
+"check.restart.action" = "Opnieuw controleren";
 "checkin.body" = "Alles goed bij je afspraak? Laat het je vertrouwenspersoon even weten.";
 "checkin.title" = "Even laten weten";
 "circle.you" = "Jij";
@@ -117,8 +120,8 @@
 "demo.1" = "Op zondag kook ik voor te veel mensen.";
 "demo.2" = "Het liefst struin ik over markten en door antiquariaten.";
 "demo.3" = "Ik zoek iets serieus, maar zonder haast.";
-"demo.advice.group" = "Maak een foto van alleen jezelf.";
-"demo.advice.group.why" = "Op de groepsfoto is niet duidelijk wie jij bent.";
+"demo.advice.small" = "Snijd de foto krapper bij.";
+"demo.advice.small.why" = "Het gezicht neemt maar een klein deel van de foto in.";
 "demo.advice.ok" = "Goede eerste foto.";
 "demo.advice.ok.why" = "Gezicht vrij, daglicht, rustige achtergrond.";
 "demo.ask.mara" = "Ik ben bijna elke zaterdag op de Naschmarkt en laat je graag de kraam met oude camera’s zien.";
@@ -127,7 +130,7 @@
 "demo.msg.1" = "Bij de oude camera’s? Ik draag een groene muts.";
 "demo.msg.2" = "Prima! Ik ben er vanaf 10:50.";
 "demo.plan" = "Wandelen langs het Donaukanal";
-"demo.reason.group" = "Groepsfoto, niet duidelijk wie bedoeld is.";
+"demo.reason.small" = "Het gezicht is hier te klein voor een betrouwbare vergelijking.";
 "demo.reason.same" = "Gezichtsvorm, ogen en haarlijn komen overeen.";
 "duration.hours" = "%d uur";
 "duration.long.few" = "%d uur";
@@ -149,8 +152,13 @@
 "edit.job" = "Beroep";
 "edit.job.placeholder" = "optioneel";
 "edit.name" = "Voornaam";
-"edit.name.footer" = "Alleen je voornaam is zichtbaar, nooit een achternaam.";
+"edit.name.footer" = "Alleen je voornaam, graag. Zo staat die bij je plannen en verzoeken.";
 "edit.needed" = "Voor plannen en verzoeken zijn je voornaam en geboortedatum nodig. Daarna ga je verder, je tekst blijft staan.";
+"edit.name.ask.title" = "Alleen de voornaam?";
+"edit.name.ask" = "Anderen zouden ‘%@’ precies zo zien. Staat er een achternaam bij, laat die dan liever weg.";
+"edit.name.askYes" = "Dit is mijn voornaam";
+"edit.name.askNo" = "Wijzigen";
+"edit.needed.check" = "Voor de echtheidscheck en fototips zijn je voornaam en geboortedatum nodig. Beide zijn pas vanaf 18 jaar.";
 "filter.active" = "Filter: %d";
 "filter.age" = "Leeftijd";
 "filter.age.from" = "van";
@@ -175,6 +183,7 @@
 "filter.title" = "Filter";
 "guard.contact" = "Graag zonder telefoonnummer, e-mail, webadres of gebruikersnaam. Dat beschermt je; na een ja kunnen jullie ze in het gesprek uitwisselen.";
 "guard.offensive" = "Graag zonder beledigingen. Pas de tekst aan om verder te gaan.";
+"guard.address" = "Dit lijkt op een precies adres. Laat het hier weg; de ontmoetingsplek spreken jullie na een ja in het gesprek af.";
 "intent.line.open" = "laat het nog open";
 "intent.line.serious" = "zoekt iets serieus";
 "intent.open" = "open";
@@ -207,7 +216,7 @@
 "me.settings" = "Instellingen";
 "me.verified.until" = "geldig tot %@";
 "me.verify.again" = "Opnieuw checken";
-"me.verify.intro" = "De foto-AI vergelijkt je selfie met je profielfoto’s. Klopt het, dan staat “echt” naast je naam.";
+"me.verify.intro" = "De foto-AI vergelijkt je selfie met je eerste drie profielfoto’s. Klopt het, dan staat “echt” naast je naam. De app noemt de foto’s die niet zijn vergeleken.";
 "me.verify.needPhoto" = "Voeg eerst minstens één profielfoto toe, zodat de check kan vergelijken.";
 "me.verify.not" = "Niet bevestigd. Dat kan aan licht of uitsnede liggen. Probeer het met een nieuwe selfie.";
 "me.verify.renew" = "Je foto’s zijn veranderd of de check is verlopen. Check opnieuw.";
@@ -452,10 +461,12 @@
 "sheet.server.1" = "Er is nog geen server. Voordat profiel, foto’s, plannen en berichten anderen bereiken, vraagt de app je uitdrukkelijk om toestemming.";
 "sheet.server.2" = "Pas dan zijn er echte leden en iemand die meldingen beoordeelt.";
 "sheet.server.title" = "Later (nog niet actief)";
+"sheet.local.5" = "De app houdt deze gegevens en foto’s buiten de iCloud-reservekopie. Op een nieuwe iPhone begin je dus opnieuw. Alleen je antwoorden van het begin (zoals je geboortejaar) en instellingen kunnen in je eigen reservekopie staan.";
 "state.agreed" = "toegezegd";
 "state.applied" = "aangevraagd";
 "state.closed" = "niet meer vrij";
 "state.free" = "plek vrij";
+"state.withdrawn" = "ingetrokken";
 "tab.badge.a11y.few" = "%2$@, %1$d nieuw";
 "tab.badge.a11y.one" = "%2$@, %1$d nieuw";
 "tab.badge.a11y.other" = "%2$@, %1$d nieuw";
@@ -466,6 +477,7 @@
 "tab.propose" = "Voorstellen";
 "verified.short" = "echt";
 "verified.short.date" = "echt gecheckt %@";
+"verified.uncompared" = "Niet vergeleken: foto %@";
 "verify.camera.denied" = "De app heeft de camera nodig voor de selfie. Sta dit toe in Instellingen.";
 "verify.filter.no" = "Geen sterk filter, goed licht.";
 "verify.filter.yes" = "Een sterk filter of effect verandert het gezicht. Maak een selfie zonder filter.";
@@ -575,3 +587,9 @@
 "core.trial.reminder.detail" = "We herinneren je met een melding eraan dat de proefperiode bijna afloopt.";
 "core.trial.reminder.detail.ask" = "Als je meldingen toestaat, herinneren we je eraan dat de proefperiode bijna afloopt.";
 "core.trust.nextStep" = "Je volgende stap";
+"time.city" = "Lokale tijd in %@";
+"clash.note" = "Op dit tijdstip staat al een afspraak: %1$@ met %2$@, %3$@.";
+"save.failed" = "Opslaan is niet gelukt, misschien is de iPhone vol. Anders gaan je laatste wijzigingen verloren als de app sluit.";
+"age.door.title" = "Wanneer ben je precies geboren?";
+"age.door.body" = "De app is pas vanaf 18 jaar. Bij jouw geboortejaar telt de precieze dag.";
+"age.locked.body" = "De app gaat open op je 18e verjaardag. Je geboortedatum staat alleen op deze iPhone; verwijder je de app, dan is die weg.";

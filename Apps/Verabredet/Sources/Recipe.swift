@@ -193,15 +193,31 @@ enum Palette {
 struct City: Identifiable, Hashable {
     let id: String
     let name: String
+    /// Kennung der Zeitzone: Alle Termine dieser Stadt gelten in ihr.
+    let zoneID: String
     let districts: [String]
+
+    var timeZone: TimeZone { TimeZone(identifier: zoneID) ?? .current }
+
+    /// Woche ab Montag, in der Zeitzone der Stadt.
+    var calendar: Calendar {
+        var cal = Quota.calendar
+        cal.timeZone = timeZone
+        return cal
+    }
+
+    /// „Ortszeit in Wien“, wenn die Uhr des iPhones zu diesem Zeitpunkt anders geht; sonst nichts.
+    func timeNote(at date: Date, device: TimeZone = .current) -> String? {
+        timeZone.secondsFromGMT(for: date) == device.secondsFromGMT(for: date) ? nil : T("time.city", name)
+    }
 }
 
 enum Cities {
-    static let vienna = City(id: "wien", name: "Wien", districts: [
+    static let vienna = City(id: "wien", name: "Wien", zoneID: "Europe/Vienna", districts: [
         "Innere Stadt", "Leopoldstadt", "Landstraße", "Wieden", "Margareten", "Mariahilf", "Neubau",
         "Josefstadt", "Alsergrund", "Favoriten", "Ottakring", "Währing", "Döbling"
     ])
-    static let berlin = City(id: "berlin", name: "Berlin", districts: [
+    static let berlin = City(id: "berlin", name: "Berlin", zoneID: "Europe/Berlin", districts: [
         "Mitte", "Kreuzberg", "Neukölln", "Prenzlauer Berg", "Friedrichshain", "Schöneberg",
         "Charlottenburg", "Wedding", "Moabit"
     ])

@@ -1,20 +1,20 @@
 # PlanDuo – Vorstellung (Ordner Verabredet, Projekt „partnersuche“)
 
-Stand 18.12.2026 · Testversion fertig gebaut und geprüft (Bau + Tests grün, mit Beispiel-Personen auf dem Gerät, noch ohne Server); der Upload zu TestFlight lief bis zum letzten Schritt und wartet nur auf den App-Eintrag bei Apple · Begründung je Bildschirm mit Alternativen: `BEGRUENDUNG.md` ·
+Texte vom 27.12.2026 · Testversion mit Beispiel-Personen auf dem Gerät, noch ohne Server; der Upload zu TestFlight lief bis zum letzten Schritt und wartet nur auf den App-Eintrag bei Apple · Begründung je Bildschirm mit Alternativen: `BEGRUENDUNG.md` ·
 Entscheidungsweg: `koordination/entscheidungen/partnersuche.md` (Zweig `claude/project-thread-cznay1`) · Bildschirmfotos: `docs/screenshots/Verabredet-*.jpg`.
 
 ## Was die App kann
 - **Erst der Plan, dann die Person:** Statt Fotos zu wischen, hängt man ein echtes Treffen aus – „Flohmarkt, danach Kaffee · Samstag 15:00 · Wieden“.
-  Andere bewerben sich mit **genau einem Satz**. Kein Kartenstapel, kein „Match“-Feuerwerk.
-- **Wochenblatt** als Start: alle Pläne der Woche in der eigenen Stadt nach Tag und Uhrzeit, dazu groß die eigenen freien Bewerbungen.
+  Andere fragen mit **genau einem Satz** an. Kein Kartenstapel, kein „Match“-Feuerwerk.
+- **Die Woche** als Start: alle Pläne der Woche in der eigenen Stadt nach Tag und Uhrzeit.
 - **Vorschlagen auf einer Seite**, alles schon vorausgewählt – im besten Fall ein Tipp.
-- **Meine Pläne:** Bewerbungen nacheinander lesen, eine annehmen; die anderen sind damit abgelehnt.
-- **Gespräch erst mit Zusage**, nur Text, schließt 48 Stunden nach dem Treffen. Genauer Ort erst nach der Zusage.
-- **Treffen-Begleiter:** Ort und Zeit mit einer Vertrauensperson teilen, Erinnerung 2 Stunden nach Beginn „Ist alles gut?“.
-- **Echtheits-Prüfung per Selfie** („Echt geprüft“ mit Datum, nie „Fake“) und **ehrlicher Foto-Rat** fürs eigene Profil (bewertet nie Aussehen oder Körper).
-- **Schutz:** ab 18, Hausregeln vor dem ersten Plan, Melden/Blockieren/Absagen in höchstens 2 Tipps, Pausieren statt Löschen.
-- **Ehrliche Bezahlung:** gratis 1 Plan und 2 Bewerbungen pro Woche; Plus 9,99 €/Monat oder 59,99 €/Jahr für 3 Pläne und 5 Bewerbungen.
-  Gleicher Preis für jedes Alter, kein Wochenabo, und niemand kann sich im Wochenblatt nach oben kaufen.
+- **Anfragen:** Anfragen lesen, eine annehmen; die anderen bekommen damit eine Absage.
+- **Gespräch erst mit Zusage**, nur Text, schließt 48 Stunden nach dem Treffen. Im Plan steht nur der Stadtteil; den Treffpunkt klärt man nach der Zusage im Gespräch.
+- **Treffen-Begleiter:** Zeit und Stadtteil mit einer Vertrauensperson teilen, Erinnerung 2 Stunden nach Beginn „Ist alles gut?“.
+- **Echtheits-Prüfung per Selfie** („echt“ mit Datum, mit Angabe der nicht verglichenen Fotos, nie „Fake“) und **ehrlicher Foto-Rat** fürs eigene Profil (bewertet nie Aussehen oder Körper).
+- **Schutz:** ab 18, Hausregeln vor dem ersten Plan, Melden/Blockieren/Absagen in höchstens 3 Tipps, Pausieren statt Löschen.
+- **Ehrliche Bezahlung:** gratis 1 Plan und 2 Anfragen pro Woche; Plus (noch nicht zu kaufen, geplant 9,99 €/Monat oder 59,99 €/Jahr) für 3 Pläne und 5 Anfragen.
+  Gleicher Preis für jedes Alter, kein Wochenabo, und niemand kann sich in der Woche nach oben kaufen.
 - **8 Sprachen** (DE, EN, FR, ES, IT, PT, NL, PL) mit Sprachwahl im Profil, hell und dunkel.
 
 ## Wichtigste Entscheidungen (alle umkehrbar, Alternativen in `BEGRUENDUNG.md`)

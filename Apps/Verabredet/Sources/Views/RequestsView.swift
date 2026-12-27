@@ -24,6 +24,7 @@ struct RequestsView: View {
                 }
                 // Einmal für die ganze Seite, wie in der Woche.
                 if showsSamples(plans, sent) { Txt(T("week.samples"), .foot, Palette.sub) }
+                SaveNotice()
                 PausedBanner()
                 if plans.isEmpty, sent.isEmpty {
                     NoRequests()
@@ -131,7 +132,7 @@ struct RequestsView: View {
     private func sentRow(_ application: PlanApplication, plan: DatePlan) -> some View {
         Button { nav.open(planID: plan.id) } label: {
             DuoRow(plan: plan, front: dating.person(plan.ownerID).map(Seat.person) ?? .nobody,
-                   second: .seat(dating.state(of: plan, now: nav.now)), when: PlanText.when(plan.start, now: nav.now),
+                   second: .seat(dating.state(of: plan, now: nav.now)), when: PlanText.when(plan, now: nav.now),
                    line: status(application, plan: plan))
         }
         .buttonStyle(.plain)
@@ -191,7 +192,7 @@ private struct OwnPlanBlock: View {
     private var planRow: some View {
         HStack(alignment: .center, spacing: 14) {
             if !big {
-                PlaceScene(motif: .of(plan.what), light: .of(plan.start), crop: .small, full: plan.status == .agreed)
+                PlaceScene(motif: .of(plan.what), light: .of(plan.start, calendar: plan.calendar), crop: .small, full: plan.status == .agreed)
                     .frame(width: 104, height: 76)
                     .clipShape(RoundedRectangle(cornerRadius: Palette.smallPictureRadius, style: .continuous))
                     .opacity(past ? 0.55 : 1)
@@ -199,9 +200,9 @@ private struct OwnPlanBlock: View {
             VStack(alignment: .leading, spacing: 1) {
                 if big {
                     Txt(T("mine.yours"), .note, Palette.sub)
-                    Txt(PlanText.when(plan.start, now: nav.now), .note, Palette.sub)
+                    Txt(PlanText.when(plan, now: nav.now), .note, Palette.sub)
                 } else {
-                    Txt(T("mine.yours") + ", " + PlanText.when(plan.start, now: nav.now), .note, Palette.sub)
+                    Txt(T("mine.yours") + ", " + PlanText.when(plan, now: nav.now), .note, Palette.sub)
                 }
                 Txt(PlanText.title(plan.what), .body, weight: .semibold, inset: big ? 40 : 158)
                 if past {
@@ -275,13 +276,15 @@ private struct OwnPlanBlock: View {
         }
     }
 
-    /// Warten noch andere, bekommt mindestens eine Person eine Absage: Dann fragt die App nach. Sonst zählt der Tipp sofort.
+    /// Warten noch andere, bekommt mindestens eine Person eine Absage, und steht zu dieser Zeit schon ein Treffen, wären es zwei: Dann fragt
+    /// die App nach. Sonst zählt der Tipp sofort.
     private func answerYes(_ application: PlanApplication) {
         let waiting = dating.waitingApplicants(for: plan.id)
         let others = waiting.filter { $0.id != application.applicantID }
-        guard !others.isEmpty, let person = dating.person(application.applicantID) else { return accept(application.id) }
+        let clash = dating.clashNote(for: plan, now: nav.now)
+        guard !others.isEmpty || clash != nil, let person = dating.person(application.applicantID) else { return accept(application.id) }
         Haptics.tap()
-        asking = ConfirmYes.Question(applicationID: application.id, name: person.firstName, others: others.map(\.firstName))
+        asking = ConfirmYes.Question(applicationID: application.id, name: person.firstName, others: others.map(\.firstName), clash: clash)
     }
 
     private func accept(_ applicationID: UUID) {
@@ -294,17 +297,21 @@ private struct OwnPlanBlock: View {
     }
 }
 
-/// Rückfrage vor einer Zusage, die anderen absagt: Sie nennt, wer eine Absage bekommt, und dass es dabei bleibt.
+/// Rückfrage vor einer Zusage, die anderen absagt oder zu einem anderen Treffen dazukommt: Sie nennt, wer eine Absage bekommt, dass es
+/// dabei bleibt und was zu dieser Zeit schon feststeht.
 struct ConfirmYes: View {
     struct Question: Identifiable, Equatable {
         let applicationID: UUID
         let name: String
         let others: [String]
+        /// Schon zugesagtes Treffen zur gleichen Zeit.
+        var clash: String?
         var id: UUID { applicationID }
 
         /// „Lukas bekommt dann eine Absage. Das lässt sich nicht zurücknehmen.“
         var text: String {
-            others.count == 1 ? T("confirm.yes.named", others[0]) : T("confirm.yes.many", others.count)
+            let noes = others.isEmpty ? nil : others.count == 1 ? T("confirm.yes.named", others[0]) : T("confirm.yes.many", others.count)
+            return [clash, noes].compactMap { $0 }.joined(separator: " ")
         }
     }
 

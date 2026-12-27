@@ -100,6 +100,30 @@ extension DatingService {
 
     func meeting(for planID: UUID) -> Meeting? { meetings.last { $0.planID == planID } }
 
+    /// Kalender der eigenen Stadt: Woche, schnelle Zeiten und Auswahl beim Vorschlagen.
+    var cityCalendar: Calendar { Cities.city(me.cityID).calendar }
+
+    /// Ein Treffen gilt in der Zeitzone der Stadt seines Plans.
+    func calendar(of meeting: Meeting) -> Calendar { plan(meeting.planID)?.calendar ?? cityCalendar }
+
+    func local(_ meeting: Meeting) -> LocalDate { meeting.start.at(calendar(of: meeting)) }
+
+    /// Schon zugesagtes Treffen, das in die Zeit dieses Plans fällt.
+    func clash(with plan: DatePlan) -> Meeting? {
+        meetings.first { other in
+            guard other.status == .agreed, other.planID != plan.id, !blocked.contains(other.partnerID) else { return false }
+            let length = self.plan(other.planID)?.durationMinutes ?? 120
+            return Overlap.overlaps(plan.time, DateInterval(start: other.start, duration: TimeInterval(length * 60)))
+        }
+    }
+
+    /// „Zu dieser Zeit steht schon ein Treffen: Flohmarkt mit Mara, Samstag, 11:00.“
+    func clashNote(for plan: DatePlan, now: Date) -> String? {
+        guard let other = clash(with: plan) else { return nil }
+        return T("clash.note", self.plan(other.planID).map { PlanText.title($0.what) } ?? "", person(other.partnerID)?.firstName ?? "",
+                 PlanText.when(other.start, now: now, calendar: calendar(of: other)))
+    }
+
     func state(of plan: DatePlan) -> PlanState { state(of: plan, now: .now) }
 
     /// Stand eines Plans für die zwei Kreise. Nach dem Termin ist kein Platz mehr frei.
@@ -244,6 +268,8 @@ final class SampleDatingService: DatingService {
     var paused: Bool { snapshot.paused }
     /// `true`, wenn die gespeicherten Daten nicht lesbar waren und beiseitegelegt wurden (Hinweis im Profil).
     private(set) var recoveredFromDamage = false
+    /// Das letzte Speichern ist gescheitert, etwa weil das iPhone voll ist (`SaveNotice`).
+    private(set) var saveFailed = false
 
     /// - Parameter storeURL: `nil` = nur im Speicher (Tests).
     init(storeURL: URL?, now: Date = .now) {
@@ -259,6 +285,7 @@ final class SampleDatingService: DatingService {
                 let backup = Self.backupURL(for: storeURL)
                 try? FileManager.default.removeItem(at: backup)
                 try? FileManager.default.moveItem(at: storeURL, to: backup)
+                LocalOnly.exclude(backup)
             }
         }
         SampleContent.prepare(&initial, meID: me, now: now)
@@ -287,9 +314,19 @@ final class SampleDatingService: DatingService {
     }
 
     fileprivate func save() {
-        guard let storeURL, let data = try? JSONEncoder().encode(snapshot) else { return }
-        try? data.write(to: storeURL, options: .atomic)
+        guard let storeURL else { return }
+        var failed = false
+        do {
+            try JSONEncoder().encode(snapshot).write(to: storeURL, options: .atomic)
+            // Nach jedem Schreiben neu: Die Datei wird dabei ersetzt.
+            LocalOnly.exclude(storeURL)
+        } catch {
+            failed = true
+        }
+        if saveFailed != failed { saveFailed = failed }
     }
+
+    func saveAgain() { save() }
 
     func person(_ id: UUID) -> Person? { snapshot.people.first { $0.id == id } }
     func plan(_ id: UUID) -> DatePlan? { snapshot.plans.first { $0.id == id } }
@@ -307,6 +344,11 @@ final class SampleDatingService: DatingService {
     /// Vorname und Volljährigkeit sind Pflicht, bevor etwas ausgehängt oder geschickt wird.
     private func requireReady(now: Date) throws {
         guard !snapshot.paused else { throw DatingError.paused }
+        try requireAdult(now: now)
+    }
+
+    /// Genaues Geburtsdatum und 18 am heutigen Tag, auch für Zusage und Gespräch.
+    private func requireAdult(now: Date) throws {
         if let birth = snapshot.me.birthDate, !AgeRule.isAdult(birthDate: birth, now: now) { throw DatingError.notAdult }
         guard snapshot.me.isReady(now: now) else { throw DatingError.profileIncomplete }
     }
@@ -375,6 +417,7 @@ final class SampleDatingService: DatingService {
               let p = snapshot.plans.firstIndex(where: { $0.id == snapshot.applications[i].planID }) else { throw DatingError.notFound }
         guard snapshot.plans[p].ownerID == meID, snapshot.applications[i].status == .pending else { throw DatingError.notFound }
         guard snapshot.plans[p].status == .open, snapshot.plans[p].start > now else { throw DatingError.planClosed }
+        try requireAdult(now: now)
         snapshot.applications[i].status = .accepted
         // Ein Plan, ein Treffen: alle anderen offenen Anfragen sind damit abgelehnt.
         for j in snapshot.applications.indices where j != i && snapshot.applications[j].planID == snapshot.plans[p].id
@@ -402,6 +445,7 @@ final class SampleDatingService: DatingService {
         guard !clean.isEmpty else { return }
         guard let i = snapshot.meetings.firstIndex(where: { $0.id == meetingID }) else { throw DatingError.notFound }
         guard ChatRule.isOpen(snapshot.meetings[i], now: now) else { throw DatingError.chatClosed }
+        try requireAdult(now: now)
         if let problem = TextGuard.problem(in: clean, allowsContact: true) { throw DatingError.textBlocked(problem) }
         snapshot.meetings[i].messages.append(ChatMessage(id: UUID(), fromMe: true, text: String(clean.prefix(1_000)), sentAt: now))
         save()
@@ -451,13 +495,17 @@ final class SampleDatingService: DatingService {
         save()
     }
 
-    /// Sätze mit Kontaktdaten oder Beleidigungen werden nie gesichert: Es bleibt der letzte passende Stand.
+    /// Vorname, Beruf und Sätze mit Kontaktdaten, Adresse oder Beleidigungen werden nie gesichert: Es bleibt der letzte passende Stand.
     func saveProfile(_ profile: MyProfile) {
         let old = snapshot.me.sentences
         var new = profile
         for i in new.sentences.indices where TextGuard.problem(in: new.sentences[i]) != nil {
             new.sentences[i] = old.indices.contains(i) && TextGuard.problem(in: old[i]) == nil ? old[i] : ""
         }
+        if TextGuard.problem(in: new.firstName) != nil { new.firstName = snapshot.me.firstName }
+        if TextGuard.problem(in: new.job) != nil { new.job = snapshot.me.job }
+        // Nur ein neues Datum anfassen: Sonst könnte es auf Reisen Tag um Tag wandern.
+        if new.birthDate != snapshot.me.birthDate { new.birthDate = new.birthDate.map { AgeRule.fixedDay($0) } }
         snapshot.me = new
         save()
     }
@@ -473,6 +521,7 @@ final class SampleDatingService: DatingService {
     /// Echtes Ergebnis der Foto-KI merken. Unbrauchbare Fotos kosten keinen Foto-Rat, und ein unbrauchbares Selfie sagt nichts
     /// über die Person: Dann bleibt eine frühere Prüfung, wie sie war.
     func record(_ output: CheckOutput, mode: AppRecipe.CheckMode, checked: [String], now: Date) {
+        guard snapshot.me.isReady(now: now) else { return }
         switch mode {
         case .verify:
             guard output.canCompare || snapshot.me.verification == nil else { return }
@@ -537,6 +586,7 @@ extension SampleDatingService {
               let p = snapshot.plans.firstIndex(where: { $0.id == snapshot.applications[i].planID }),
               person(snapshot.plans[p].ownerID)?.isSample == true else { throw DatingError.notFound }
         guard snapshot.plans[p].status == .open, snapshot.plans[p].start > now else { throw DatingError.planClosed }
+        try requireAdult(now: now)
         snapshot.applications[i].status = .accepted
         snapshot.plans[p].status = .agreed
         let meeting = Meeting(id: UUID(), planID: snapshot.plans[p].id, partnerID: snapshot.plans[p].ownerID,

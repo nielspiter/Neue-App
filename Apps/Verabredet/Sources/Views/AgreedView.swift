@@ -42,7 +42,7 @@ struct AgreedView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    BleedPicture(motif: .of(dating.plan(meeting.planID)?.what ?? ""), light: .of(meeting.start),
+                    BleedPicture(motif: .of(dating.plan(meeting.planID)?.what ?? ""), light: .of(meeting.start, calendar: dating.calendar(of: meeting)),
                                  left: partner(meeting).map(Seat.person) ?? .nobody, right: .me, state: state, crop: .tall,
                                  // Auf kleinen Geräten flacher, damit der Name ohne Blättern dasteht.
                                  height: min(412, Typo.screenHeight * 0.49), circle: 160, full: state == .agreed, spoken: false)
@@ -79,7 +79,8 @@ struct AgreedView: View {
     }
 
     private func headline(_ meeting: Meeting) -> some View {
-        Txt(MeetingText.title(meeting, name: partner(meeting)?.firstName ?? "", now: nav.now), .hero)
+        Txt(MeetingText.title(meeting, name: partner(meeting)?.firstName ?? "", now: nav.now,
+                              calendar: dating.calendar(of: meeting)), .hero)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -88,7 +89,7 @@ struct AgreedView: View {
         let what = plan.map { PlanText.title($0.what) }
         return VStack(alignment: .leading, spacing: 0) {
             headline(meeting)
-            Txt([what, meeting.start.timeText].compactMap { $0 }.joined(separator: ", "), .lead).padding(.top, 5)
+            Txt([what, dating.local(meeting).timeText].compactMap { $0 }.joined(separator: ", "), .lead).padding(.top, 5)
             if let plan { PairLine(first: plan.district, second: Durations.text(plan.durationMinutes)).padding(.top, 2) }
             Txt(T("safety.first"), .note).padding(.top, 13)
         }
@@ -102,7 +103,7 @@ struct AgreedView: View {
         return VStack(alignment: .leading, spacing: 0) {
             headline(meeting)
             if let plan { Txt(PlanText.title(plan.what), .lead).padding(.top, 10) }
-            Txt(meeting.start.timeText, .lead).padding(.top, 4)
+            Txt(dating.local(meeting).timeText, .lead).padding(.top, 4)
             write(meeting).padding(.top, 16)
             Txt(T("safety.first"), .note).padding(.top, 18)
             if let plan {

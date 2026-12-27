@@ -47,6 +47,7 @@ struct WeekView: View {
                             withAnimation { proxy.scrollTo(id, anchor: .top) }
                         }
                         if dating.recoveredFromDamage { DamageNotice().padding(.top, 14) }
+                        SaveNotice()
                         PausedBanner()
                         content(plans, own: own)
                     }
@@ -186,9 +187,11 @@ struct DayBar: View {
     let onDay: (UUID) -> Void
 
     private var all: [DatePlan] { (plans + own).sorted { $0.start < $1.start } }
+    /// Tage der Stadt, deren Woche hier steht.
+    private var calendar: Calendar { dating.cityCalendar }
 
     var body: some View {
-        let weeks = DayStrip.weeks(now: nav.now, plans: all.map(\.start))
+        let weeks = DayStrip.weeks(now: nav.now, plans: all.map(\.start), calendar: calendar)
         Group {
             if typeSize.isAccessibilitySize {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -224,17 +227,17 @@ struct DayBar: View {
         }
     }
 
-    private func isPast(_ day: Date) -> Bool { day < Calendar.current.startOfDay(for: nav.now) }
+    private func isPast(_ day: Date) -> Bool { day < calendar.startOfDay(for: nav.now) }
 
-    private func onSameDay(_ day: Date) -> [DatePlan] { all.filter { Calendar.current.isDate($0.start, inSameDayAs: day) } }
+    private func onSameDay(_ day: Date) -> [DatePlan] { all.filter { calendar.isDate($0.start, inSameDayAs: day) } }
 
     private func cell(_ day: Date) -> some View {
         let here = onSameDay(day)
-        let today = Calendar.current.isDate(day, inSameDayAs: nav.now)
+        let today = calendar.isDate(day, inSameDayAs: nav.now)
         return dayButton(day, here) {
             VStack(spacing: 0) {
-                Txt(day.weekdayShort, .foot, today ? Palette.ink : Palette.sub)
-                Txt(day.dayPlain, .day, isPast(day) ? Palette.sub : Palette.ink, weight: today ? .semibold : .regular)
+                Txt(day.at(calendar).weekdayShort, .foot, today ? Palette.ink : Palette.sub)
+                Txt(day.at(calendar).dayPlain, .day, isPast(day) ? Palette.sub : Palette.ink, weight: today ? .semibold : .regular)
                     .padding(.bottom, 5)
                 if !all.isEmpty { marks(here).frame(height: 18) }
             }
@@ -248,9 +251,10 @@ struct DayBar: View {
     /// „Do 28“ bei sehr großer Schrift.
     private func chip(_ day: Date) -> some View {
         let here = onSameDay(day)
-        let today = Calendar.current.isDate(day, inSameDayAs: nav.now)
+        let today = calendar.isDate(day, inSameDayAs: nav.now)
         return dayButton(day, here) {
-            Txt(day.weekdayShort + "\u{00A0}" + day.dayPlain, .foot, here.isEmpty ? Palette.sub : Palette.ink, weight: today ? .semibold : .regular)
+            Txt(day.at(calendar).weekdayShort + "\u{00A0}" + day.at(calendar).dayPlain, .foot,
+                here.isEmpty ? Palette.sub : Palette.ink, weight: today ? .semibold : .regular)
                 .padding(.horizontal, 18)
                 .frame(minHeight: 56)
                 .background(today ? Palette.soft : Palette.card, in: Capsule())
@@ -308,9 +312,9 @@ struct DayBar: View {
 
     /// „Samstag, 30. Januar, 2 Pläne, Ihr Plan“
     private func spoken(_ day: Date, _ here: [DatePlan]) -> String {
-        guard !here.isEmpty else { return day.longDay }
+        guard !here.isEmpty else { return day.at(calendar).longDay }
         let mine = here.contains { dating.isMine($0) } ? ", " + T("mine.yours") : ""
-        return day.longDay + ", " + P("plans.count", here.count) + mine
+        return day.at(calendar).longDay + ", " + P("plans.count", here.count) + mine
     }
 }
 
@@ -341,8 +345,8 @@ struct LeadPlan: View {
                     HStack(alignment: .center, spacing: 14) {
                         DuoCircles(left: seats.left, right: seats.right, state: state, size: 96)
                         VStack(alignment: .leading, spacing: 0) {
-                            Txt(plan.start.relativeDay(to: nav.now), .body, inset: inset)
-                            Txt(plan.start.timeText, .time, inset: inset)
+                            Txt(plan.local.relativeDay(to: nav.now), .body, inset: inset)
+                            Txt(plan.local.timeText, .time, inset: inset)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -373,8 +377,8 @@ struct LeadPlan: View {
         return VStack(alignment: .leading, spacing: 0) {
             Button { nav.open(planID: plan.id) } label: {
                 VStack(alignment: .leading, spacing: 0) {
-                    DuoPicture(motif: .of(plan.what), light: .of(plan.start), left: seats.left, right: seats.right, state: state, height: picture,
-                               time: plan.start.timeText, onPicture: true)
+                    DuoPicture(motif: .of(plan.what), light: .of(plan.start, calendar: plan.calendar), left: seats.left, right: seats.right, state: state, height: picture,
+                               time: plan.local.timeText, onPicture: true)
                     Txt(PlanText.title(plan.what), .plan).padding(.top, 14)
                     PairLine(first: withWhom, second: plan.district).padding(.top, 1)
                 }
@@ -392,7 +396,7 @@ struct LeadPlan: View {
 
     /// „heute mit Jonas, 36“
     private var withWhom: String {
-        let day = plan.start.relativeDay(to: nav.now)
+        let day = plan.local.relativeDay(to: nav.now)
         return dating.person(plan.ownerID).map { T("meeting.title", day, $0.nameAge) } ?? day
     }
 
@@ -406,7 +410,7 @@ struct LeadPlan: View {
             Pill(T("week.seeRequest"), .second, height: 48) { nav.open(planID: plan.id) }
         case .agreed:
             Pill(T("apply.toMeeting"), .second, height: 48) { nav.showMeeting(of: plan, in: dating) }
-        case .closed:
+        case .closed, .withdrawn:
             EmptyView()
         }
     }
@@ -422,7 +426,7 @@ struct PlanRow: View {
         let state = dating.state(of: plan, now: nav.now)
         let owner = dating.person(plan.ownerID)
         Button { nav.open(planID: plan.id) } label: {
-            DuoRow(plan: plan, front: owner.map(Seat.person) ?? .nobody, second: .seat(state), when: PlanText.when(plan.start, now: nav.now),
+            DuoRow(plan: plan, front: owner.map(Seat.person) ?? .nobody, second: .seat(state), when: PlanText.when(plan, now: nav.now),
                    status: state == .free ? nil : T(state.a11yKey), line: owner.map { T("week.with", $0.nameAge) } ?? plan.district)
         }
         .buttonStyle(.plain)
@@ -444,7 +448,7 @@ struct OwnRow: View {
             if partner != nil { nav.showMeeting(of: plan, in: dating) } else { nav.tab = .mine }
         } label: {
             DuoRow(plan: plan, front: (partner ?? waiting.first).map(Seat.person) ?? .nobody, second: second(waiting, agreed: partner != nil),
-                   when: PlanText.when(plan.start, now: nav.now), status: T("mine.yours"),
+                   when: PlanText.when(plan, now: nav.now), status: T("mine.yours"),
                    line: partner.map { T("week.with", $0.nameAge) } ?? Joining.line(waiting))
         }
         .buttonStyle(.plain)

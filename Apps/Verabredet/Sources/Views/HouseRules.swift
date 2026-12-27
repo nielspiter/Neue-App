@@ -52,6 +52,18 @@ struct DamageNotice: View {
     }
 }
 
+/// Speichern ist gescheitert: sagen, was das heißt, und noch einmal versuchen lassen. Verschwindet, sobald es wieder klappt.
+struct SaveNotice: View {
+    @Environment(ActiveDatingService.self) private var dating
+
+    var body: some View {
+        if dating.saveFailed {
+            NoticeCard(symbol: "exclamationmark.triangle", text: T("save.failed"), action: C("common.retry")) { dating.saveAgain() }
+                .padding(.top, 14)
+        }
+    }
+}
+
 /// Hinweis auf zarter Fläche mit einer Aktion.
 struct NoticeCard: View {
     let symbol: String

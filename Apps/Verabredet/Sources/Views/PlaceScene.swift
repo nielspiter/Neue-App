@@ -181,7 +181,7 @@ struct RowFaces: View {
         HStack(alignment: .bottom, spacing: -size * 0.2) {
             ringed { face }.zIndex(1)
             switch second {
-            case .seat(.closed), .none: EmptyView()
+            case .seat(.closed), .seat(.withdrawn), .none: EmptyView()
             case .seat(let state): ringed { SeatCircle(seat: .me, state: state, size: size * 0.64, wordy: false) }
             case .person(let person): ringed { Portrait(person: person, size: size) }
             }
@@ -274,7 +274,7 @@ struct DuoRow: View {
 extension DuoRow {
     /// Zeile zu einem Plan.
     init(plan: DatePlan, front: Seat, second: RowSecond, when: String, status: String? = nil, line: String) {
-        self.init(motif: .of(plan.what), light: .of(plan.start), front: front, second: second, when: when, status: status,
+        self.init(motif: .of(plan.what), light: .of(plan.start, calendar: plan.calendar), front: front, second: second, when: when, status: status,
                   title: PlanText.title(plan.what), line: line)
     }
 }
