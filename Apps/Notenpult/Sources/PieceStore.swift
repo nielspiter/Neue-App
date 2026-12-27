@@ -87,7 +87,7 @@ final class PieceStore {
         loaded = .ok
         pieces = snapshot.pieces
         sessions = snapshot.sessions
-        takes = snapshot.takes
+        takes = snapshot.takes.map(withBars)
         selectedPieceID = snapshot.selectedPieceID
     }
 
@@ -222,8 +222,17 @@ final class PieceStore {
     // MARK: Aufnahmen
 
     func addTake(_ take: Take) {
-        takes.insert(take, at: 0)
+        takes.insert(withBars(take), at: 0)
         save()
+    }
+
+    /// Die Takte, die sein Abschnitt jetzt hat, an der Aufnahme merken: Danach darf er sich ändern oder mit einem anderen verbunden werden.
+    /// Aufnahmen aus älteren Fassungen bekommen sie beim Laden.
+    private func withBars(_ take: Take) -> Take {
+        guard take.bars == nil, let section = piece(take.pieceID)?.section(take.sectionID) else { return take }
+        var out = take
+        out.bars = [section.fromBar, section.toBar]
+        return out
     }
 
     /// Dateien ohne Eintrag entfernen (App während einer Aufnahme beendet).

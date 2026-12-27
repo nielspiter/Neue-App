@@ -221,8 +221,10 @@ struct PrintMap {
         // Ganz am Anfang und am Ende steht kein innerer Taktstrich.
         let first: Double = left + 1.5 * pitch, last: Double = right - 1.2 * pitch
         let inner = bars(band.span, tops, pitch).filter { $0 > first && $0 < last }
+        let over = overhang(rows, band.span.lowerBound, pitch)
+        let number = tops.first.flatMap { self.number(rows, left: band.span.lowerBound, over: Int(over), top: $0.at(band.span.lowerBound), pitch) }
         return StaffLine(pitch: pitch / w, left: left / w, right: right / w, bars: inner.map { $0 / w },
-                         free: self.free(band.span, tops, pitch).map { $0 / w }, ink: self.ink(rows), overhang: overhang(rows, band.span.lowerBound, pitch) / w,
+                         free: self.free(band.span, tops, pitch).map { $0 / w }, ink: self.ink(rows), overhang: number == nil ? over / w : 0, number: number,
                          hasRepeat: hasRepeat(band.span, tops, pitch))
     }
 
@@ -235,6 +237,48 @@ struct PrintMap {
             if Double(count) >= pitch { return Double(left - x) }
         }
         return 0
+    }
+
+    /// Steht vor den Linien nur eine Taktzahl, ganz über der obersten Linie? Dann ihr Kasten samt dem Teil, der schon über der Zeile steht.
+    /// `nil` = nichts da, oder es ist etwas anderes und bleibt, wo es ist.
+    private func number(_ rows: Range<Int>, left: Int, over: Int, top: Double, _ pitch: Double) -> BarNumber? {
+        let first = left - over, floor = Int(top - 0.3 * pitch)
+        guard over > 0, first >= 0, floor > rows.lowerBound else { return nil }
+        // Vor den Linien selbst darf nichts stehen, sonst ist es eine Klammer.
+        var beside = 0
+        for y in floor..<rows.upperBound { for x in first..<left where isDark(x, y) { beside += 1 } }
+        guard Double(beside) < pitch else { return nil }
+        func reach(_ last: Int) -> ClosedRange<Int>? {
+            let dark = (rows.lowerBound..<floor).filter { y in (first...last).contains { isDark($0, y) } }
+            guard let from = dark.first, let to = dark.last else { return nil }
+            return from...to
+        }
+        let gap = Int(0.7 * pitch), widest = Int(6 * pitch)
+        var last = left - 1
+        guard var height = reach(last) else { return nil }
+        for _ in 0..<2 {
+            last = left - 1
+            var x = left
+            while x - last <= gap, x - first <= widest {
+                if height.contains(where: { isDark(x, $0) }) { last = x }
+                x += 1
+            }
+            height = reach(last) ?? height
+        }
+        guard last - first < widest, (0.7 * pitch...3.5 * pitch).contains(Double(height.count)) else { return nil }
+        // Was an der neuen Stelle darunter liegt, meist die Spitze des Schlüssels.
+        var below = Int(top)
+        for x in left...(left + last - first + 1) {
+            for y in height.lowerBound..<max(height.lowerBound, below) where isDark(x, y) && !(x <= last && y <= height.upperBound) {
+                below = y
+                break
+            }
+        }
+        let lift = max(0, Double(height.upperBound) + 0.3 * pitch - Double(below))
+        // Zwei Punkte Zugabe: der weiche Rand der Ziffern.
+        let w = Double(width), h = Double(self.height)
+        return BarNumber(left: Double(max(0, first - 2)) / w, right: Double(last + 3) / w, top: Double(max(0, height.lowerBound - 2)) / h,
+                         bottom: Double(height.upperBound + 3) / h, lift: lift / h)
     }
 
     /// Häufigster Abstand von einem dunklen Anfang zum nächsten darunter.

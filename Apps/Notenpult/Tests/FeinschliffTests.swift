@@ -308,6 +308,36 @@ final class PlainSheetTests: XCTestCase {
         }
     }
 
+    /// Nicht erkannte Zeilen: Die Fläche endet in einer weißen Lücke. Gibt es keine, blendet sie unten weich aus.
+    func testRollNeverCutsALineInHalf() throws {
+        let gaps: [ClosedRange<CGFloat>] = [0...10, 60...80, 130...150, 200...220]
+        XCTAssertEqual(SheetRoll.end(gaps, top: 0, height: 180, total: 260), 140)
+        XCTAssertEqual(SheetRoll.end(gaps, top: 5, height: 130, total: 260), 130, "schon in der Lücke")
+        XCTAssertEqual(SheetRoll.end(gaps, top: 0, height: 260, total: 260), 260, "alles zu sehen")
+        XCTAssertNil(SheetRoll.end([], top: 0, height: 180, total: 260))
+        XCTAssertNil(SheetRoll.end([0...10], top: 0, height: 180, total: 260), "nie nur ein schmaler Rest")
+
+        let piece = DemoContent.etude(now: Date(), practiced: true), photo = try XCTUnwrap(DemoContent.hardPhoto("tilted")), sheet = PlainSheet(photo)
+        XCTAssertGreaterThanOrEqual(sheet.gaps.count, 7, "Zwischen acht Zeilen liegen sieben Lücken")
+        let roll = SheetRoll(sheets: [sheet], start: sheet.start(try XCTUnwrap(piece.sections[1].area).top), place: RollPlace())
+        for height in stride(from: CGFloat(180), through: 340, by: 20) { XCTAssertNotNil(roll.end(375, height: height), "\(height)") }
+
+        func view(_ endsInGap: Bool, _ place: RollPlace) -> PhotoRollView {
+            let view = PhotoRollView(zoom: 5)
+            view.frame = CGRect(x: 0, y: 0, width: 345, height: 200)
+            view.endsInGap = endsInGap
+            view.show([photo], start: 0, place: place)
+            view.layoutIfNeeded()
+            return view
+        }
+        XCTAssertTrue(view(false, RollPlace()).isFading)
+        XCTAssertNotNil(view(false, RollPlace()).layer.mask)
+        XCTAssertNil(view(true, RollPlace()).layer.mask)
+        let place = RollPlace()
+        place.isMoved = true
+        XCTAssertTrue(view(true, place).isFading, "Nach eigenem Rollen steht unten wieder irgendetwas")
+    }
+
     /// Beim Start wird die Fläche höher: Oben bleibt derselbe Takt stehen, auch nahe am Ende des Blatts und nach eigenem Rollen.
     func testRollKeepsItsPlaceOnStart() throws {
         let photo = try XCTUnwrap(DemoContent.photo)

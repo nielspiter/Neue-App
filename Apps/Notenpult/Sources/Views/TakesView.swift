@@ -10,6 +10,8 @@ struct TakesSheet: View {
     @Environment(Metronome.self) private var metronome
     let name: String
     let takes: [Take]
+    /// Die Takte, um die es hier geht; `nil` = ganzes Stück.
+    var bars: [Int]? = nil
     @State private var showPaywall = false
 
     var body: some View {
@@ -35,7 +37,7 @@ struct TakesSheet: View {
     }
 
     private func row(_ take: Take) -> some View {
-        TakeRow(take: take, url: store.takesFolder.appendingPathComponent(take.fileName), isPlaying: recorder.playingID == take.id) {
+        TakeRow(take: take, isOther: take.bars != nil && take.bars != bars, url: store.takesFolder.appendingPathComponent(take.fileName), isPlaying: recorder.playingID == take.id) {
             metronome.stop()
             recorder.play(take, in: store.takesFolder)
         } onDelete: {
@@ -57,21 +59,27 @@ struct TakesSheet: View {
     }
 }
 
-/// Früher gegen heute: die älteste und die neueste Aufnahme.
+/// Früher gegen heute: die neueste Aufnahme und die älteste derselben Takte. Gibt es zur neuesten keine, zählt die nächste.
 struct TakePair: Equatable {
     let earlier: Take
     let latest: Take
 
     init?(_ takes: [Take]) {
         let sorted = takes.sorted { $0.date < $1.date }
-        guard sorted.count > 1, let first = sorted.first, let last = sorted.last else { return nil }
-        earlier = first
-        latest = last
+        for last in sorted.reversed() {
+            guard let first = sorted.first(where: { $0.bars == last.bars }), first.id != last.id else { continue }
+            earlier = first
+            latest = last
+            return
+        }
+        return nil
     }
 }
 
 struct TakeRow: View {
     let take: Take
+    /// Zu hören sind andere Takte, als der Abschnitt jetzt hat: Dann stehen sie dabei.
+    var isOther = false
     let url: URL
     let isPlaying: Bool
     let onPlay: () -> Void
@@ -85,6 +93,7 @@ struct TakeRow: View {
                     Image(systemName: isPlaying ? "stop.fill" : "play.fill").font(.system(size: 18)).foregroundStyle(Stil.accent).frame(width: 24)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(T("takes.meta", take.bpm, Self.clock(take.seconds), take.date.local(.dateTime.day().month(.abbreviated)))).stil()
+                        if isOther, let text = Self.barsText(take) { Text(text).stil(.subheadline, .regular, Stil.muted) }
                         WaveBars(levels: wave, color: isPlaying ? Stil.accent : Stil.ink).frame(maxWidth: 220).frame(height: 22)
                     }
                 }
@@ -103,6 +112,12 @@ struct TakeRow: View {
             let file = url
             wave = await Task.detached(priority: .utility) { TakeWave.bars(file) }.value
         }
+    }
+
+    /// „Takte 9–16“.
+    static func barsText(_ take: Take) -> String? {
+        guard let bars = take.bars, bars.count == 2 else { return nil }
+        return bars[0] == bars[1] ? T("section.bar", bars[0]) : T("section.bars", bars[0], bars[1])
     }
 
     static func clock(_ seconds: Double) -> String {

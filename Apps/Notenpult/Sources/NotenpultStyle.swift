@@ -20,6 +20,8 @@ struct NotenpultStyle {
     let accent = Color.np(0x2563EB, 0x7BA3FF)
     let accentFill = Color.np(0x2563EB, 0x3B74F0)
     let onAccent = Color.np(0xFFFFFF, 0xFFFFFF)
+    /// Nur für „Alles löschen“: Das lässt sich nicht zurückholen.
+    let danger = Color.np(0xC81E1E, 0xDC2626)
     /// Zarte Fläche in der Akzentfarbe.
     let tint = Color.np(0xEAF1FF, 0x1A2744)
 
@@ -156,7 +158,7 @@ extension Color {
 
 /// Großer Knopf: Pille ohne Schatten und Verlauf.
 struct PultButtonStyle: ButtonStyle {
-    enum Kind { case primary, secondary, recording }
+    enum Kind { case primary, secondary, recording, danger }
     var kind: Kind = .primary
     /// Zwei Zeilen: Wort und was danach gilt.
     var isTall = false
@@ -170,9 +172,17 @@ struct PultButtonStyle: ButtonStyle {
 
     private var ink: Color {
         switch kind {
-        case .primary: return Stil.onAccent
+        case .primary, .danger: return Stil.onAccent
         case .secondary: return Stil.ink
         case .recording: return Stil.accent
+        }
+    }
+
+    private var ground: Color {
+        switch kind {
+        case .primary: return Stil.accentFill
+        case .danger: return Stil.danger
+        case .secondary, .recording: return Stil.paperShade
         }
     }
 
@@ -184,7 +194,7 @@ struct PultButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: height)
             .padding(.horizontal, 6)
             .foregroundStyle(ink)
-            .background(kind == .primary ? Stil.accentFill : Stil.paperShade, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
+            .background(ground, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.4)
             .contentShape(Rectangle())
     }
@@ -453,12 +463,13 @@ struct RoundButton: View {
     let symbol: String
     let label: String
     var size: CGFloat = 44
+    var symbolSize: CGFloat?
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: size * 0.34, weight: .regular))
+                .font(.system(size: symbolSize ?? size * 0.34, weight: .regular))
                 .foregroundStyle(Stil.ink)
                 .frame(width: size, height: size)
                 .background(Stil.paperShade, in: Circle())
@@ -549,7 +560,6 @@ struct ChipFlow: Layout {
 struct SheetHead: View {
     var symbol = "xmark"
     var action: String?
-    var weight: Font.Weight = .medium
     var enabled = true
     let onClose: () -> Void
     var onAction: () -> Void = {}
@@ -567,7 +577,7 @@ struct SheetHead: View {
             Spacer(minLength: 8)
             if let action {
                 Button(action: onAction) {
-                    Text(action).font(Stil.text(.body, weight: weight)).foregroundStyle(enabled ? Stil.accent : Stil.muted)
+                    Text(action).font(Stil.text(.body, weight: .medium)).foregroundStyle(enabled ? Stil.accent : Stil.muted)
                         .lineLimit(1)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())

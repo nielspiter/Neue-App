@@ -52,8 +52,9 @@ struct PultView: View {
                 .scrollBounceBehavior(.basedOnSize)
             }
             // Bei sehr großer Schrift steht der Hauptknopf fest über der Menüleiste, sonst wäre er erst nach dem Rollen zu sehen.
+                // Die Linie sagt, dass darunter noch etwas kommt.
             if large, let piece = store.todayPiece, let section = focus(piece) {
-                mainButton(piece, section).pultMargins().padding(.vertical, 10)
+                mainButton(piece, section).pultMargins().padding(.vertical, 10).pultFooter()
             }
         }
         .pultBackground()

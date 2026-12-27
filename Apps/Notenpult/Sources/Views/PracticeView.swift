@@ -60,6 +60,8 @@ struct PracticeView: View {
     @State private var question = CleanQuestion()
     /// Der Spieler hat beim Mitlaufen selbst geblättert: Bis „Stopp“ blättert nur noch er.
     @State private var isByHand = false
+    /// Der Schalter neben dem Tempo: „Start“ beginnt dann ohne Klick. Er bleibt, solange die Seite offen ist.
+    @State private var isClickOff = false
     /// Es wird ohne Metronom gespielt, bis „Stopp“.
     @State private var isSilent = false
     /// Wann die App nach hinten ging, während etwas klickte oder aufnahm.
@@ -70,6 +72,8 @@ struct PracticeView: View {
 
     private var isPlaying: Bool { metronome.isRunning || isSilent }
     private var hasPlayed: Bool { question.isOpen }
+    /// Den Schalter gibt es bei einem Abschnitt in normaler Schrift; bei großer steht „Ohne Metronom“ als eigener Knopf unter „Start“.
+    private var startsSilent: Bool { isClickOff && !isWhole && !large }
     private var large: Bool { typeSize >= .xxLarge }
     private var small: Bool { Stil.isSmall }
     private var piece: Piece? { store.piece(target.pieceID) }
@@ -199,31 +203,34 @@ struct PracticeView: View {
 
     /// Das ganze Blatt: in voller Breite, rollend, mit zwei Fingern zu vergrößern. Beim Start bleibt derselbe Ausschnitt stehen.
     private func roll(_ width: CGFloat, _ height: CGFloat, resting: CGFloat? = nil) -> some View {
-        let roll = sheetRoll(resting: resting)
-        // Nie höher als alle Blätter zusammen: Dann steht der Satz gleich darunter.
-        return roll.frame(height: max(80, min(height, roll.height(width))))
+        var roll = sheetRoll(resting: resting ?? height)
+        // Nie höher als alle Blätter zusammen, und lieber etwas niedriger als mit einer halben Notenzeile: Dann steht der Satz gleich darunter.
+        let room: CGFloat = max(80, min(height, roll.height(width))), end = roll.end(width, height: room)
+        roll.endsInGap = end != nil
+        return roll.frame(height: end ?? room)
     }
 
     /// Passen Satz und „Takte markieren“ nebeneinander?
     private func unsureFits(_ width: CGFloat) -> Bool {
         guard !large, !isWhole else { return false }
-        return TextFit.width(T("sheet.unsure"), 15, weight: .regular) + 12 + TextFit.width(T("sheet.mark"), 15) + 2 * PultPillStyle.inset <= width - 2 * Stil.margin
+        return TextFit.width(T("sheet.unsure"), 15, weight: .regular) + 12 + TextFit.width(T("sheet.mark"), 15, weight: .semibold) <= width - 2 * Stil.margin
     }
 
-    private func unsureHeight(_ width: CGFloat) -> CGFloat { isWhole ? 32 : unsureFits(width) ? 52 : large ? 120 : 80 }
+    private func unsureHeight(_ width: CGFloat) -> CGFloat { isWhole ? 32 : unsureFits(width) ? 44 : large ? 120 : 80 }
 
-    /// Ehrlich sagen, dass die Zeilen nicht erkannt sind, und den Ausweg zeigen.
+    /// Ehrlich sagen, dass die Zeilen nicht erkannt sind, und rechts daneben den Ausweg zeigen.
     private func unsure(_ width: CGFloat) -> some View {
         let fits = unsureFits(width)
-        let row = fits ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 8))
+        let row = fits ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
         return row {
-            Text(T("sheet.unsure")).stil(.subheadline, .regular, Stil.muted).multilineTextAlignment(.center).accessibilityIdentifier("unsure")
+            Text(T("sheet.unsure")).stil(.subheadline, .regular, Stil.muted).multilineTextAlignment(.leading).accessibilityIdentifier("unsure")
             if !isWhole {
-                Button(T("sheet.mark")) { sheetAim = .mark }.buttonStyle(PultPillStyle()).accessibilityIdentifier("markBars")
+                if fits { Spacer(minLength: 0) }
+                Button(T("sheet.mark")) { sheetAim = .mark }.buttonStyle(PultLinkStyle(style: .subheadline, weight: .semibold)).accessibilityIdentifier("markBars")
             }
         }
-        .padding(.top, 8)
-        .frame(maxWidth: .infinity)
+        .padding(.top, fits ? 0 : 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .pultMargins()
     }
 
@@ -337,26 +344,28 @@ struct PracticeView: View {
             if hasNotes {
                 restingNotes(size.width, limit: limit).padding(.top, m.top)
                 Spacer(minLength: 0)
-                HStack(spacing: 12) {
-                    // Solange die Frage offen ist, gilt sie dem gespielten Tempo.
-                    if !hasPlayed { stepper(-1, piece, section) }
-                    figure(bpm(section), PracticeMeasures.figure).frame(minWidth: hasPlayed ? nil : 78)
-                    if !hasPlayed { stepper(1, piece, section) }
-                    Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted).lineLimit(1)
-                    Spacer(minLength: 0)
+                tempoRow(piece, section).pultMargins().padding(.top, m.air)
+                if hasProblem, !hasPlayed {
+                    // Ein Hinweis zu Ton oder Mikrofon steht kurz anstelle der Treppe: So springt nichts.
+                    problem.frame(maxWidth: .infinity).frame(height: m.stairs).pultMargins()
+                } else {
+                    LadderStaff(ladder: piece.ladder(for: section), state: section.state, noteHeight: PracticeMeasures.note).frame(height: m.stairs).pultMargins()
                 }
-                .frame(height: PracticeMeasures.row)
-                .pultMargins()
-                .padding(.top, m.air)
-                LadderStaff(ladder: piece.ladder(for: section), state: section.state, noteHeight: PracticeMeasures.note).frame(height: m.stairs).pultMargins()
             } else {
                 tempo(piece, section, number: 112).padding(.top, small ? 14 : 31)
                 Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted).frame(height: 22, alignment: .bottom)
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .bottomTrailing) { if !hasPlayed { clickSwitch } }
+                    .pultMargins()
                 LadderStaff(ladder: piece.ladder(for: section), state: section.state, noteHeight: small ? 46 : 52)
                     .frame(maxHeight: .infinity)
                     .padding(.top, 4)
                     .pultMargins()
-                if !hasPlayed, mine.isEmpty { intro.pultMargins().padding(.top, 12) }
+                if hasProblem, !hasPlayed {
+                    problem.pultMargins().padding(.top, 12)
+                } else if !hasPlayed, mine.isEmpty {
+                    intro.pultMargins().padding(.top, 12)
+                }
             }
             Group {
                 if hasPlayed { verdict(piece, section) } else { ready(piece, section) }
@@ -366,22 +375,35 @@ struct PracticeView: View {
         }
     }
 
+    /// Tempo in einer Zeile: langsamer, Zahl, schneller und rechts der Schalter für das Metronom.
+    private func tempoRow(_ piece: Piece, _ section: PieceSection) -> some View {
+        HStack(spacing: 8) {
+            // Solange die Frage offen ist, gilt sie dem gespielten Tempo.
+            if !hasPlayed { stepper(-1, piece, section) }
+            figure(bpm(section), PracticeMeasures.figure).frame(minWidth: hasPlayed ? nil : 78)
+            if !hasPlayed { stepper(1, piece, section) }
+            // Auf sehr schmalen iPhones ist dafür kein Platz; der Vorlesetext der Zahl nennt die Einheit immer.
+            ViewThatFits(in: .horizontal) {
+                Text(T("metronome.unit")).stil(.footnote, .regular, Stil.muted).lineLimit(1)
+                Color.clear.frame(width: 0, height: 1)
+            }
+            .layoutPriority(1)
+            Spacer(minLength: hasPlayed ? 0 : 44)
+        }
+        .overlay(alignment: .trailing) { if !hasPlayed { clickSwitch } }
+        .frame(height: PracticeMeasures.row)
+    }
+
     private var intro: some View {
         Text(T("practice.intro")).stil(.subheadline, .regular, Stil.muted)
             .multilineTextAlignment(.center)
             .accessibilityIdentifier("practiceLine")
     }
 
-    /// Vor dem Spielen: aufnehmen, starten oder ohne Metronom; darunter die Werkzeuge.
+    /// Vor dem Spielen: aufnehmen oder starten; darunter die Werkzeuge.
     private func ready(_ piece: Piece, _ section: PieceSection) -> some View {
         VStack(spacing: 0) {
-            playButtons(piece, section).pultMargins()
-            Group {
-                if hasProblem { problem } else { withoutClick }
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 44)
-            .pultMargins()
+            playButtons(piece, section).pultMargins().padding(.bottom, 16)
             toolBar(piece, section)
         }
     }
@@ -390,14 +412,10 @@ struct PracticeView: View {
     private func verdict(_ piece: Piece, _ section: PieceSection) -> some View {
         VStack(spacing: 0) {
             if hasProblem { problem } else { QuestionLine() }
-            ButtonRow() { verdictButtons(piece, section) }.padding(.top, small ? 12 : 16)
-            Group {
-                if recorder.recordingStarted != nil { recordLink } else { skipLink }
-            }
-            .padding(.top, small ? 4 : 8)
+            ButtonRow() { verdictButtons(piece, section) }.padding(.top, small ? 8 : 12)
+            if recorder.recordingStarted != nil { recordLink } else { skipLink }
         }
         .pultMargins()
-        .padding(.bottom, small ? 6 : 10)
     }
 
     /// Zurück, ohne zu urteilen: Der Übe-Stand bleibt, wie er war.
@@ -497,7 +515,9 @@ struct PracticeView: View {
         if metronome.hasFailed { return T("metronome.failed") }
         if isPlaying || hasPlayed { return nil }
         if isFresh, let feedback { return TextFit.oneLine(feedback, 17, width: 300) }
-        return isSure ? nil : T("sheet.unsure")
+        if !isSure { return T("sheet.unsure") }
+        // Der Schalter selbst steht nur hochkant.
+        return startsSilent ? T("practice.noClick") : nil
     }
 
     // MARK: Größte Schrift
@@ -722,11 +742,41 @@ struct PracticeView: View {
 
     // MARK: Knöpfe
 
+    /// Nur ein breiter Knopf: „Start“. „Aufnehmen“ steht rund daneben; läuft eine Aufnahme, braucht ihre Zeit den halben Platz.
+    @ViewBuilder
     private func playButtons(_ piece: Piece, _ section: PieceSection) -> some View {
-        ButtonRow() {
-            recordButton(piece, section)
-            startButton
+        if recorder.recordingStarted != nil {
+            ButtonRow() {
+                recordButton(piece, section)
+                startButton
+            }
+        } else {
+            HStack(spacing: 12) {
+                RoundButton(symbol: "mic", label: T("practice.record"), size: Stil.buttonHeight, symbolSize: 22) { record(piece, section) }.accessibilityIdentifier("record")
+                startButton
+            }
         }
+    }
+
+    /// Metronom an oder aus; es gilt ab dem nächsten „Start“.
+    private var clickSwitch: some View {
+        Button {
+            isClickOff.toggle()
+            Haptics.tick()
+        } label: {
+            Image(systemName: "metronome").font(.system(size: 22, weight: .regular)).foregroundStyle(isClickOff ? Stil.muted : Stil.accent)
+                .overlay {
+                    if isClickOff {
+                        Capsule().fill(Stil.muted).frame(width: 2, height: 30).padding(2).background(Stil.paper, in: Capsule()).rotationEffect(.degrees(-45))
+                    }
+                }
+                .frame(width: 44, height: 44, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("tool.metronome"))
+        .accessibilityValue(T(isClickOff ? "click.off" : "click.on"))
+        .accessibilityIdentifier("clickSwitch")
     }
 
     private var startButton: some View {
@@ -758,16 +808,16 @@ struct PracticeView: View {
     }
 
     private var withoutClick: some View {
-        Button(T("practice.noClick")) {
-            recorder.clearProblem()
-            feedback = nil
-            shown = NotePlace()
-            isByHand = false
-            question.begin(asks: !isWhole)
-            isSilent = true
-        }
-        .buttonStyle(.pultLink)
-        .accessibilityIdentifier("noClick")
+        Button(T("practice.noClick"), action: playSilent).buttonStyle(.pultLink).accessibilityIdentifier("noClick")
+    }
+
+    private func playSilent() {
+        recorder.clearProblem()
+        feedback = nil
+        shown = NotePlace()
+        isByHand = false
+        question.begin(asks: !isWhole)
+        isSilent = true
     }
 
     // MARK: Hinweise und Urteil
@@ -866,7 +916,7 @@ struct PracticeView: View {
             let name = isWhole ? piece.allBarsText : section.titleInText
             switch tool {
             case .tips: TipsSheet(section: section, spots: piece.spots(in: section))
-            case .takes: TakesSheet(name: name, takes: takes(piece, section))
+            case .takes: TakesSheet(name: name, takes: takes(piece, section), bars: isWhole ? nil : [section.fromBar, section.toBar])
             case .tune: TunerSheet()
             case .note: NoteSheet(note: $note)
             }
@@ -985,6 +1035,7 @@ struct PracticeView: View {
             shown = NotePlace()
             return
         }
+        if startsSilent { return playSilent() }
         recorder.clearProblem()
         feedback = nil
         metronome.start()
@@ -1073,6 +1124,7 @@ struct PracticeView: View {
         // Erst wenn die Seite steht: Auch dann muss die Note auf dem richtigen Schlag stehen.
         case "clickLater": DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { click(3) }
         case "silent": isSilent = true
+        case "clickOff": isClickOff = true
         case "stopped": question.open()
         case "again": done(false)
         case "againStopped":
@@ -1128,10 +1180,11 @@ struct PracticeMeasures {
     /// Unter der Treppe immer frei: „Start 64“ klebt nicht an den Knöpfen.
     static let gap: CGFloat = 16
 
-    var top: CGFloat { isSmall ? 6 : 8 }
-    var air: CGFloat { isSmall ? 4 : 10 }
-    /// Frage oder Knöpfe samt Werkzeugen.
-    var block: CGFloat { isSmall ? 156 : 166 }
+    /// Luft über und unter den Noten.
+    var top: CGFloat { isSmall ? 12 : 16 }
+    var air: CGFloat { isSmall ? 20 : 24 }
+    /// Frage oder Knöpfe samt Werkzeugen. Beides ist gleich hoch: Nach dem Urteil steht die Treppe noch da, wo die Note gerade hüpft.
+    var block: CGFloat { isSmall ? 134 : 142 }
     /// Auf niedrigen iPhones flacher, sonst passte dort eine Notenreihe weniger.
     var stairs: CGFloat { height < 750 ? 74 : 86 }
 

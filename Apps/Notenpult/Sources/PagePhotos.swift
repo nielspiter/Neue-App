@@ -48,13 +48,16 @@ extension PieceStore {
 
     func addPages(_ pages: [PreparedPage], to pieceID: UUID) {
         guard var piece = self.piece(pieceID) else { return }
-        // Seiten, deren Datei fehlt, halten keinen Platz besetzt.
+        // Seiten, deren Datei fehlt, halten keinen Platz besetzt. Mit ihnen geht das Foto vor dem Richten, sonst bliebe es für immer liegen.
+        var gone: [String] = []
         for (i, name) in (piece.photoFiles ?? []).enumerated().reversed() where !FileManager.default.fileExists(atPath: pagesFolder.appendingPathComponent(name).path) {
             piece.removePage(i)
+            gone.append(name)
         }
         let old = piece.photoFiles ?? []
         let new = pages.prefix(max(0, Self.maximumPages - old.count)).compactMap { writePage($0, pieceID) }
         guard !new.isEmpty else { return }
+        for name in gone { removeFiles(name) }
         piece.photoFiles = old + new
         // Auf der neuen Seite kann stehen, dass zurückgesprungen wird.
         piece.isStraight = nil

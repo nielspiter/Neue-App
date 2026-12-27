@@ -162,10 +162,7 @@ struct PieceEditor: View {
     }
 
     private func apply(_ edited: PieceSection) {
-        guard let index = piece.sections.firstIndex(where: { $0.id == edited.id }) else { return }
-        piece.sections[index].label = edited.label
-        piece.setCurrent(edited.state.currentBpm, sectionID: edited.id)
-        piece.setEnd(edited.id, bar: edited.toBar)
+        piece.apply(edited)
         bars = "\(piece.totalBars)"
     }
 
@@ -226,6 +223,8 @@ struct SectionSheet: View {
                 PultField(title: T("section.name"), text: $section.label).padding(.bottom, 8)
                 StepRow(title: T("section.end"), value: "\(section.toBar)") { delta in
                     let highest = max(section.fromBar, lastBar.map { $0 - 1 } ?? 2000)
+                    // Umschließt er den nächsten Abschnitt, macht „+“ ihn nicht kürzer.
+                    if delta > 0, section.toBar >= highest { return }
                     section.toBar = min(max(section.toBar + delta, section.fromBar), highest)
                 }
                 Hairline()

@@ -1,5 +1,16 @@
 import Foundation
 
+/// Taktzahl schräg über dem Zeilenanfang, als Anteil der Bildbreite und Bildhöhe. Sie ragt links vor die Notenlinien; beim Üben rückt sie
+/// über den Zeilenanfang, damit alle Zeilen an derselben Kante beginnen.
+struct BarNumber: Equatable {
+    let left: Double
+    let right: Double
+    let top: Double
+    let bottom: Double
+    /// So viel höher muss sie an der neuen Stelle stehen, damit sie den Schlüssel nicht berührt.
+    let lift: Double
+}
+
 /// Eine Notenzeile genauer gelesen: Linienabstand, Taktstriche, leere Stellen. Alles als Anteil der Bildbreite, senkrecht der Bildhöhe.
 struct StaffLine: Equatable {
     /// Abstand zweier Notenlinien.
@@ -12,8 +23,9 @@ struct StaffLine: Equatable {
     let free: [Double]
     /// Je Spalte (gleich breite Streifen über die ganze Bildbreite), wie weit der Druck nach oben und unten reicht.
     let ink: [ClosedRange<Double>?]
-    /// Wie weit Taktzahl und Klammer links vor die Notenlinien ragen.
+    /// Wie weit etwas links vor die Notenlinien ragt, das dort bleiben muss: eine Klammer. Eine Taktzahl zählt nicht mit (`number`).
     var overhang = 0.0
+    var number: BarNumber? = nil
     /// Irgendwo steht ein Wiederholungszeichen.
     var hasRepeat = false
 

@@ -180,8 +180,80 @@ final class JoinedSectionsTests: XCTestCase {
         moved.sections[0].fromBar = 6
         moved.setEnd(moved.sections[0].id, bar: 8)
         XCTAssertTrue(moved.sections.allSatisfy { $0.fromBar <= $0.toBar })
-        piece.mergeWithNext(piece.sections[0].id)
-        XCTAssertEqual(piece.sections[0].toBar, 8)
+        var direct = piece
+        direct.mergeWithNext(direct.sections[0].id)
+        XCTAssertEqual(direct.sections[0].toBar, 8)
+
+        // Der Weg der App: Das Blatt des Abschnitts sichert erst, mit unverändertem Ende, und verbindet dann.
+        var edited = piece.sections[0]
+        edited.label = "Thema"
+        piece.apply(edited)
+        XCTAssertEqual(piece.sections[0].label, "Thema")
+        XCTAssertEqual(piece.sections[0].barsText, T("section.bars", 1, 8), "Umbenennen kürzt nichts")
+        piece.mergeWithNext(edited.id)
+        XCTAssertEqual(piece.sections[0].barsText, T("section.bars", 1, 8))
+
+        // Ein geändertes Ende gilt.
+        edited.toBar = 7
+        piece.apply(edited)
+        XCTAssertEqual(piece.sections[0].toBar, 7)
+    }
+
+    /// Ohne eigenen Ausschnitt behält der verbundene Abschnitt den des nächsten, und die Noten laufen nicht mit, weil vorn Takte fehlen.
+    func testJoiningKeepsTheOnlyArea() throws {
+        for reloads in [false, true] {
+            var piece = self.piece()
+            piece.split(piece.sections[0].id, after: 4)
+            let half = piece.sections[1].id
+            XCTAssertNil(piece.sections[1].area)
+            piece.mergeWithNext(half)
+            if reloads { piece = try reloaded(piece) }
+            XCTAssertEqual(piece.sections[1].barsText, T("section.bars", 5, 16))
+            XCTAssertEqual(piece.sections[1].area, area(1))
+            XCTAssertFalse(piece.sections[1].showsItsBars)
+            XCTAssertFalse(follows(piece, 1))
+        }
+    }
+
+    /// „Früher gegen heute“ vergleicht nur Aufnahmen derselben Takte; nach dem Verbinden sind noch beide da.
+    func testOnlyTheSameBarsAreCompared() throws {
+        let store = PieceStore(folder: folder)
+        var piece = self.piece()
+        store.add(piece)
+        let ids = piece.sections.map(\.id), start = Date(timeIntervalSince1970: 1_000_000)
+        func add(_ day: Double, _ id: UUID, _ bpm: Int) {
+            store.addTake(Take(date: start.addingTimeInterval(day * 86_400), pieceID: piece.id, sectionID: id, bpm: bpm, fileName: "\(bpm).m4a", seconds: 5))
+        }
+        add(0, ids[0], 60)
+        add(1, ids[1], 61)
+        piece.mergeWithNext(ids[0])
+        store.update(piece)
+        var list = PieceStore(folder: folder).takeList(pieceID: piece.id, sectionID: ids[0])
+        XCTAssertEqual(list.map(\.bars), [[9, 16], [1, 8]])
+        XCTAssertEqual(list.map { TakeRow.barsText($0) }, [T("section.bars", 9, 16), T("section.bars", 1, 8)])
+        XCTAssertNil(TakePair(list), "Takte 1–8 gegen 9–16 ist kein Vergleich")
+        add(2, ids[0], 70)
+        XCTAssertNil(TakePair(store.takeList(pieceID: piece.id, sectionID: ids[0])))
+        add(3, ids[0], 71)
+        list = store.takeList(pieceID: piece.id, sectionID: ids[0])
+        XCTAssertEqual(list.count, 4)
+        XCTAssertEqual(TakePair(list)?.earlier.bpm, 70)
+        XCTAssertEqual(TakePair(list)?.latest.bpm, 71)
+    }
+
+    /// Aufnahmen aus einer älteren Fassung haben keine Takte dabei: Sie bekommen die ihres Abschnitts, bevor er sich ändert.
+    func testOlderTakesLearnTheirBars() throws {
+        let store = PieceStore(folder: folder), piece = self.piece()
+        store.add(piece)
+        store.addTake(Take(date: Date(), pieceID: piece.id, sectionID: piece.sections[1].id, bpm: 60, fileName: "alt.m4a", seconds: 5))
+        var file = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: store.fileURL)) as? [String: Any])
+        var takes = try XCTUnwrap(file["takes"] as? [[String: Any]])
+        XCTAssertNotNil(takes[0].removeValue(forKey: "bars"))
+        file["takes"] = takes
+        try JSONSerialization.data(withJSONObject: file).write(to: store.fileURL)
+        let again = PieceStore(folder: folder)
+        XCTAssertEqual(again.loaded, .ok)
+        XCTAssertEqual(again.takes.map(\.bars), [[9, 16]])
     }
 
     /// Aufnahmen eines verbundenen oder weggefallenen Abschnitts bleiben zu finden.
@@ -284,6 +356,22 @@ final class MissingPageTests: XCTestCase {
         XCTAssertEqual(store.storedPages(of: piece).map { shape($0.photo) }, [60, 70, 80, 90])
         XCTAssertEqual(piece.photoFiles?.count, 4)
         XCTAssertEqual(piece.sections.map { $0.area?.pageIndex }, [nil, 0, 1])
+    }
+
+    /// Das Foto vor dem Richten geht mit der fehlenden Seite: Nach dem Löschen des Stücks liegt nichts mehr da.
+    func testNothingStaysBehindOfAMissingPage() throws {
+        let store = PieceStore(folder: folder)
+        var piece = Piece.manual(title: "Test", bars: 8, timeSignature: "4/4", target: 80)
+        store.attachPhotos([blankPage(50)], originals: [blankPage(55)], to: &piece)
+        store.add(piece)
+        let names = { try FileManager.default.contentsOfDirectory(atPath: store.pagesFolder.path) }
+        XCTAssertEqual(try names().count, 2)
+        try FileManager.default.removeItem(at: store.pagesFolder.appendingPathComponent(try XCTUnwrap(piece.photoFiles?.first)))
+        XCTAssertEqual(try names().filter { $0.hasSuffix("-original.jpg") }.count, 1)
+        store.addPages([blankPage(60)], to: piece.id)
+        XCTAssertEqual(store.piece(piece.id)?.photoFiles?.count, 1)
+        store.delete(piece.id)
+        XCTAssertEqual(try names(), [])
     }
 
     /// Ließ sich eine von zwei Seiten nicht speichern, zeigt kein Abschnitt auf die falsche.

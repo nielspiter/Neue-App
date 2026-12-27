@@ -155,20 +155,47 @@ private struct NoteRowView: View {
     let position: PlayPosition?
 
     /// Bildschirmstelle einer Spalte des Blatts.
-    private func x(_ share: Double) -> CGFloat { NoteRows.margin + CGFloat(share - row.start) * row.image.width }
+    private func x(_ share: Double) -> CGFloat { NoteRows.margin + row.inset + CGFloat(share - row.start) * row.image.width }
+    /// Bildschirmstelle einer Zeile des Blatts.
+    private func y(_ share: Double) -> CGFloat { CGFloat(share - row.range.lowerBound) * row.image.height }
 
     var body: some View {
         // Der Strich am Ende gehört dazu.
-        let left = NoteRows.margin - 1, right = min(width, x(row.to) + 0.15 * row.pitch)
+        let left = x(row.start) - 1, right = min(width, x(row.to) + 0.15 * row.pitch)
+        Color.clear
+            .frame(width: width, height: row.height)
+            .overlay(alignment: .topLeading) { page(dx: x(0), dy: y(0)) }
+            .mask(alignment: .topLeading) {
+                // Ohne die Taktzahl an ihrer alten Stelle.
+                Path { path in
+                    let all = CGRect(x: left, y: 0, width: max(0, right - left), height: row.height)
+                    path.addRect(all)
+                    if let hole = row.number.map({ box($0).intersection(all) }), !hole.isNull { path.addRect(hole) }
+                }
+                .fill(style: FillStyle(eoFill: true))
+            }
+            .overlay(alignment: .topLeading) {
+                if let number = row.number {
+                    let old = box(number), new = CGRect(x: x(row.from), y: old.minY - CGFloat(number.lift) * row.image.height, width: old.width, height: old.height)
+                    page(dx: x(0) + new.minX - old.minX, dy: y(0) + new.minY - old.minY)
+                        .mask(alignment: .topLeading) { Path(new).fill() }
+                }
+            }
+            .overlay(alignment: .topLeading) { mark }
+    }
+
+    /// Wo die Taktzahl auf dem Blatt steht.
+    private func box(_ number: BarNumber) -> CGRect {
+        CGRect(x: x(number.left), y: y(number.top), width: x(number.right) - x(number.left), height: y(number.bottom) - y(number.top))
+    }
+
+    /// Das ganze Blatt, verschoben; zu sehen ist davon nur, was die Maske lässt.
+    private func page(dx: CGFloat, dy: CGFloat) -> some View {
         Color.clear
             .frame(width: width, height: row.height)
             .overlay(alignment: .topLeading) {
-                SheetImage(picture: picture)
-                    .frame(width: row.image.width, height: row.image.height)
-                    .offset(x: x(0), y: -CGFloat(row.range.lowerBound) * row.image.height)
+                SheetImage(picture: picture).frame(width: row.image.width, height: row.image.height).offset(x: dx, y: dy)
             }
-            .mask(alignment: .topLeading) { Rectangle().frame(width: max(0, right - left)).offset(x: left) }
-            .overlay(alignment: .topLeading) { mark }
     }
 
     @ViewBuilder

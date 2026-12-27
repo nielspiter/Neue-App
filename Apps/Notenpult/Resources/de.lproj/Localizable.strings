@@ -331,7 +331,9 @@
 "tuner.tooHigh" = "zu hoch";
 "tuner.tooLow" = "zu tief";
 "sheet.page.remove.message" = "Die Seite wird aus NotaVolta gelöscht, samt Original. Fotos in deiner Mediathek, Abschnitte und Übe-Stand bleiben.";
-"delete.message" = "Stücke, Fotos, Aufnahmen, Tagebuch, die tägliche Erinnerung und alle Einstellungen samt Sprache werden von diesem iPhone gelöscht. Es bleiben: eine zufällige Kennung zum Schutz vor Missbrauch, der Stand deiner Gratis-Auswertung, die Erinnerung an einen laufenden Gratis-Test und dein Abo.";
+"delete.message" = "Gelöscht werden: Stücke, Fotos, Aufnahmen, Tagebuch, die tägliche Erinnerung und alle Einstellungen.";
+"delete.keeps" = "Es bleiben: dein Abo, die Erinnerung an einen laufenden Gratis-Test, der Stand deiner Gratis-Auswertung und eine zufällige Kennung gegen Missbrauch.";
+"delete.cancel" = "Abbrechen";
 "ladder.start" = "Start %d";
 "practice.record" = "Aufnehmen";
 "practice.recording" = "Aufnahme %@";
@@ -345,7 +347,6 @@
 "practice.tips.sub" = "Vorschlag zu %@";
 "practice.note.sub" = "Kommt mit dieser Übe-Einheit ins Tagebuch.";
 "tempo.value" = "Tempo %d";
-"piece.sections.tap" = "Zum Üben antippen";
 "result.read" = "Gelesen: %@";
 "result.start" = "Starttempo";
 "result.hard" = "vermutlich schwer, langsamer beginnen";
@@ -376,3 +377,6 @@
 "practice.byHand" = "Du blätterst mit einem Tipp";
 "sheet.mark" = "Takte markieren";
 "setup.next" = "Weiter";
+"pieces.addPhoto" = "Foto der Noten hinzufügen";
+"click.on" = "an";
+"click.off" = "aus";

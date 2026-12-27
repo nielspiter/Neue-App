@@ -331,7 +331,9 @@
 "tuner.tooHigh" = "demasiado alto";
 "tuner.tooLow" = "demasiado baixo";
 "sheet.page.remove.message" = "A página e o original são apagados do NotaVolta. As fotos da sua fototeca, as secções e o progresso ficam.";
-"delete.message" = "Peças, fotos, gravações, diário, o lembrete diário e todas as definições, incluindo o idioma, serão apagados deste iPhone. Ficam: um identificador aleatório contra abusos, o estado da sua análise gratuita, o lembrete de um teste gratuito em curso e a sua subscrição.";
+"delete.message" = "Serão apagados: peças, fotos, gravações, diário, o lembrete diário e todas as definições.";
+"delete.keeps" = "Ficam: a sua subscrição, o lembrete de um teste gratuito em curso, o estado da sua análise gratuita e um identificador aleatório contra abusos.";
+"delete.cancel" = "Cancelar";
 "ladder.start" = "Início %d";
 "practice.record" = "Gravar";
 "practice.recording" = "Gravação %@";
@@ -345,7 +347,6 @@
 "practice.tips.sub" = "Sugestão para %@";
 "practice.note.sub" = "Fica no diário com esta sessão.";
 "tempo.value" = "Tempo %d";
-"piece.sections.tap" = "Toque para praticar";
 "result.read" = "Lido: %@";
 "result.start" = "Tempo inicial";
 "result.hard" = "talvez difícil, comece mais lento";
@@ -376,3 +377,6 @@
 "practice.byHand" = "Toque nas notas para virar";
 "sheet.mark" = "Marcar compassos";
 "setup.next" = "Avançar";
+"pieces.addPhoto" = "Adicionar foto da partitura";
+"click.on" = "ligado";
+"click.off" = "desligado";

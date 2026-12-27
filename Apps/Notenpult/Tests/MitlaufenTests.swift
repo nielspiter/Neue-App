@@ -260,11 +260,11 @@ final class QuietPracticeTests: XCTestCase {
         XCTAssertNotEqual(T("setup.skip"), T("setup.next"))
     }
 
-    /// Taktzahlen stehen links vor den Notenlinien und zählen zur Reihe: Auch sie halten den Rand.
+    /// Taktzahlen stehen links vor den Notenlinien; beim Üben rücken sie über den Zeilenanfang: Auch sie halten den Rand.
     func testBarNumbersKeepTheirDistance() throws {
         let ready = SheetStraightener.prepare([try XCTUnwrap(DemoContent.photo)], piece: DemoContent.etude(now: Date(), practiced: true))
         let picture = SheetPicture(try XCTUnwrap(SectionCrop.crop(ready.photos[0], try XCTUnwrap(ready.piece.sections[1].area))))
-        XCTAssertGreaterThanOrEqual(NoteRows.margin, 12)
+        XCTAssertGreaterThanOrEqual(NoteRows.margin, 16)
         for width in [CGFloat(375), 393] {
             for row in NoteRows.rows([(picture.staves, picture.size)], width: width) {
                 let line = try XCTUnwrap(picture.staves.lines.first { row.from >= $0.left - 0.001 && ($0.reach(row.from, row.to)?.lowerBound ?? 1) >= row.range.lowerBound })
@@ -272,7 +272,12 @@ final class QuietPracticeTests: XCTestCase {
                 XCTAssertLessThanOrEqual(CGFloat(row.to - row.start) * row.image.width, width - 2 * NoteRows.margin + 0.5)
             }
         }
-        XCTAssertTrue(picture.staves.lines.contains { $0.overhang > 0 }, "„9“ und „13“ ragen vor die Linien")
+        for line in picture.staves.lines {
+            let number = try XCTUnwrap(line.number, "„9“ und „13“ ragen vor die Linien")
+            XCTAssertLessThan(number.left, line.left)
+            XCTAssertGreaterThan(number.right, number.left)
+            XCTAssertEqual(line.overhang, 0, "Eine Taktzahl schiebt die Zeile nicht ein")
+        }
     }
 
     /// Schatten mit harter Kante: Danach ist nicht mehr Grau im Bild als ohne Schatten.

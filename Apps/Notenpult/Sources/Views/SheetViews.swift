@@ -442,15 +442,40 @@ struct SheetRoll: View {
     let place: RollPlace
     /// Höhe der Fläche vor dem Spielen: Danach richtet sich, wo es beginnt, auch wenn gleich die höhere Fläche beim Spielen kommt.
     var resting: CGFloat?
+    /// Die Fläche endet in einer weißen Lücke (`end`): Solange nicht gerollt wird, muss unten nichts ausblenden.
+    var endsInGap = false
     @Environment(\.colorScheme) private var scheme
 
     private var margin: CGFloat { sheets.allSatisfy(\.isPrint) ? NoteRows.margin : 0 }
 
     /// Höhe aller Blätter zusammen bei dieser Bildbreite.
-    func height(_ width: CGFloat) -> CGFloat { PhotoRollView.frames(sheets.map(\.light.size), width: width - 2 * margin).last?.maxY ?? 0 }
+    func height(_ width: CGFloat) -> CGFloat { frames(width).last?.maxY ?? 0 }
+
+    private func frames(_ width: CGFloat) -> [CGRect] { PhotoRollView.frames(sheets.map(\.light.size), width: width - 2 * margin) }
+
+    /// Höhe, bei der am Anfang nur ganze Notenzeilen zu sehen sind, höchstens `height`; `nil` = keine Lücke zu finden.
+    func end(_ width: CGFloat, height: CGFloat) -> CGFloat? {
+        let frames = self.frames(width), total = frames.last?.maxY ?? 0
+        var gaps: [ClosedRange<CGFloat>] = []
+        for (sheet, frame) in zip(sheets, frames) {
+            for gap in sheet.gaps {
+                let from: CGFloat = frame.minY + CGFloat(gap.lowerBound) * frame.height, to: CGFloat = frame.minY + CGFloat(gap.upperBound) * frame.height
+                gaps.append(from...max(from, to))
+            }
+        }
+        return Self.end(gaps, top: PhotoRollView.top(start, first: frames.first?.height ?? 0, total: total, resting: resting ?? height), height: height, total: total)
+    }
+
+    static func end(_ gaps: [ClosedRange<CGFloat>], top: CGFloat, height: CGFloat, total: CGFloat) -> CGFloat? {
+        let bottom = top + height
+        guard bottom < total - 1 else { return height }
+        guard let gap = gaps.last(where: { $0.lowerBound + 2 <= bottom }) else { return nil }
+        let end = min(bottom, gap.lowerBound + min(12, (gap.upperBound - gap.lowerBound) / 2)) - top
+        return end >= height / 2 ? end : nil
+    }
 
     var body: some View {
-        PhotoRoll(photos: sheets.map { scheme == .dark ? $0.dark : $0.light }, start: start, place: place, resting: resting).padding(.horizontal, margin)
+        PhotoRoll(photos: sheets.map { scheme == .dark ? $0.dark : $0.light }, start: start, place: place, resting: resting, endsInGap: endsInGap).padding(.horizontal, margin)
     }
 }
 
@@ -460,11 +485,13 @@ private struct PhotoRoll: UIViewRepresentable {
     let start: Double
     let place: RollPlace
     let resting: CGFloat?
+    let endsInGap: Bool
 
     func makeUIView(context: Context) -> PhotoRollView { PhotoRollView(zoom: 5) }
 
     func updateUIView(_ view: PhotoRollView, context: Context) {
         view.accessibilityIdentifier = "photoRoll"
+        view.endsInGap = endsInGap
         view.show(photos, start: start, place: place, resting: resting)
     }
 }
@@ -477,6 +504,12 @@ final class PhotoRollView: UIScrollView, UIScrollViewDelegate {
     private var resting: CGFloat?
     private var laidOut = CGSize.zero
     private var isPlacing = false
+    /// Blendet unten weich aus, was noch weitergeht: So steht nie eine hart durchgeschnittene Notenzeile da.
+    private let veil = CAGradientLayer()
+    static let fade: CGFloat = 32
+    var endsInGap = false {
+        didSet { if endsInGap != oldValue { setNeedsLayout() } }
+    }
 
     init(zoom: CGFloat) {
         super.init(frame: .zero)
@@ -525,6 +558,7 @@ final class PhotoRollView: UIScrollView, UIScrollViewDelegate {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        defer { drawVeil() }
         guard !pictures.isEmpty, bounds.width > 0, bounds.height > 0, bounds.size != laidOut else { return }
         laidOut = bounds.size
         isPlacing = true
@@ -535,15 +569,35 @@ final class PhotoRollView: UIScrollView, UIScrollViewDelegate {
         sheet.frame = CGRect(x: 0, y: 0, width: bounds.width, height: frames.last?.maxY ?? 0)
         contentSize = sheet.frame.size
         if place.top == nil {
-            // Etwas Luft über dem Abschnitt.
-            let wanted: CGFloat = CGFloat(start) * (frames.first?.height ?? 0) - 12
-            place.top = min(max(0, wanted), max(0, contentSize.height - min(bounds.height, resting ?? bounds.height))) / max(contentSize.height, 1)
+            place.top = Self.top(start, first: frames.first?.height ?? 0, total: contentSize.height, resting: resting ?? bounds.height) / max(contentSize.height, 1)
         }
         if place.zoom > 1 { setZoomScale(place.zoom, animated: false) }
         let top: CGFloat = (place.top ?? 0) * contentSize.height
         // Wird die Fläche höher, etwa beim Start, bleibt oben derselbe Takt stehen; notfalls ist unten etwas frei.
         contentInset.bottom = max(0, top + bounds.height - contentSize.height)
         contentOffset = CGPoint(x: place.left * contentSize.width, y: top)
+    }
+
+    /// Wo es beginnt: etwas Luft über dem Abschnitt, und nie so tief, dass unten Platz leer bliebe.
+    static func top(_ start: Double, first: CGFloat, total: CGFloat, resting: CGFloat) -> CGFloat {
+        min(max(0, CGFloat(start) * first - 12), max(0, total - resting))
+    }
+
+    /// Geht es unten weiter? Nicht, wenn die Fläche von selbst in einer weißen Lücke endet.
+    var isFading: Bool { contentOffset.y + bounds.height < contentSize.height - 1 && (!endsInGap || place.isMoved) }
+
+    private func drawVeil() {
+        guard isFading, bounds.height > 0 else {
+            layer.mask = nil
+            return
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        veil.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
+        veil.locations = [0, NSNumber(value: Double(1 - min(0.5, Self.fade / bounds.height))), 1]
+        veil.frame = bounds
+        layer.mask = veil
+        CATransaction.commit()
     }
 
     /// Nur was der Spieler selbst bewegt, wird gemerkt.

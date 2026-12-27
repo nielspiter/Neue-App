@@ -331,7 +331,9 @@
 "tuner.tooHigh" = "za wysoko";
 "tuner.tooLow" = "za nisko";
 "sheet.page.remove.message" = "Strona i jej oryginał zostaną usunięte z NotaVolta. Zdjęcia w Twojej bibliotece, fragmenty i postępy pozostaną.";
-"delete.message" = "Utwory, zdjęcia, nagrania, dziennik, codzienne przypomnienie i wszystkie ustawienia, także język, zostaną usunięte z tego iPhone’a. Zostają: losowy identyfikator chroniący przed nadużyciami, stan darmowej analizy, przypomnienie o trwającym bezpłatnym okresie próbnym i subskrypcja.";
+"delete.message" = "Usunięte zostaną: utwory, zdjęcia, nagrania, dziennik, codzienne przypomnienie i wszystkie ustawienia.";
+"delete.keeps" = "Zostają: subskrypcja, przypomnienie o trwającym bezpłatnym okresie próbnym, stan darmowej analizy i losowy identyfikator chroniący przed nadużyciami.";
+"delete.cancel" = "Anuluj";
 "ladder.start" = "Start %d";
 "practice.record" = "Nagraj";
 "practice.recording" = "Nagranie %@";
@@ -345,7 +347,6 @@
 "practice.tips.sub" = "Propozycja: %@";
 "practice.note.sub" = "Trafi do dziennika z tą sesją.";
 "tempo.value" = "Tempo %d";
-"piece.sections.tap" = "Dotknij, aby ćwiczyć";
 "result.read" = "Odczytano: %@";
 "result.start" = "Tempo startowe";
 "result.hard" = "zapewne trudne, zacznij wolniej";
@@ -376,3 +377,6 @@
 "practice.byHand" = "Dotknij nut, by przewinąć";
 "sheet.mark" = "Zaznacz takty";
 "setup.next" = "Dalej";
+"pieces.addPhoto" = "Dodaj zdjęcie nut";
+"click.on" = "włączony";
+"click.off" = "wyłączony";

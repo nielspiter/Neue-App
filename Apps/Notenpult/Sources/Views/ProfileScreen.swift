@@ -22,6 +22,7 @@ struct ProfileScreen: View {
     @State private var paywall = false
     @State private var manage = false
     @State private var confirmDelete = false
+    @State private var deletes = false
     @State private var message: String?
     @State private var versionTaps = 0
 
@@ -42,10 +43,12 @@ struct ProfileScreen: View {
         .pultBackground()
         .fullScreenCover(isPresented: $paywall) { Bezahlseite { paywall = false } }
         .manageSubscriptionsSheet(isPresented: $manage)
-        .confirmationDialog(T("delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("delete.confirm"), role: .destructive, action: deleteAll)
-        } message: {
-            Text(T("delete.message"))
+        // Erst wenn das Blatt zu ist: Danach beginnt die App von vorn.
+        .sheet(isPresented: $confirmDelete, onDismiss: { if deletes { deleteAll() } }) {
+            DeleteSheet {
+                deletes = $0
+                confirmDelete = false
+            }
         }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button(T("common.done"), role: .cancel) {}
@@ -229,6 +232,50 @@ struct ProfileScreen: View {
         DataEraser.erase(store, tuner: tuner)
         dismiss()
         core.resetOnboarding()
+    }
+}
+
+/// Rückfrage vor dem Löschen: was geht, was bleibt. Beide Knöpfe stehen fest darunter, auch wenn der Text bei großer Schrift rollt.
+struct DeleteSheet: View {
+    /// `true` = wirklich löschen.
+    let onAnswer: (Bool) -> Void
+    @State private var text: CGFloat = 220
+    @State private var buttons: CGFloat = 140
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    PultTitle(T("delete.title"))
+                    Text(T("delete.message")).stil()
+                    Text(T("delete.keeps")).stil(.subheadline, .regular, Stil.muted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .pultMargins()
+                .padding(.top, 28)
+                .padding(.bottom, 20)
+                .background(GeometryReader { geo in
+                    Color.clear.onAppear { text = geo.size.height }.onChange(of: geo.size.height) { _, new in text = new }
+                })
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            VStack(spacing: 12) {
+                Button(T("delete.confirm")) { onAnswer(true) }.buttonStyle(PultButtonStyle(kind: .danger)).accessibilityIdentifier("confirmDelete")
+                Button(T("delete.cancel")) { onAnswer(false) }.buttonStyle(.pultSecondary).accessibilityIdentifier("cancelDelete")
+            }
+            .pultLargeLabel()
+            .pultMargins()
+            .padding(.bottom, 12)
+            .background(GeometryReader { geo in
+                Color.clear.onAppear { buttons = geo.size.height }.onChange(of: geo.size.height) { _, new in buttons = new }
+            })
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .background(Stil.sheet.ignoresSafeArea())
+        .presentationDetents([.height(text + buttons)])
+        .presentationDragIndicator(.hidden)
+        .presentationCornerRadius(28)
+        .presentationBackground(Stil.sheet)
     }
 }
 

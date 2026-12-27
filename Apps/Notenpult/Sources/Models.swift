@@ -206,8 +206,15 @@ struct PieceSection: Codable, Identifiable, Equatable {
 
     /// Der Ausschnitt des folgenden Abschnitts kommt dazu, wenn er auf derselben Seite liegt. Beide zusammen zeigen alles vom kleinsten bis
     /// zum größten Takt, wenn sie sich überlappen oder aneinanderstoßen. Fehlt dazwischen etwas, ist es unbekannt, und das bleibt es.
+    /// Hat nur der folgende einen, gilt dieser weiter, mit den Takten, die er zeigt.
     fileprivate mutating func joinArea(of next: PieceSection) {
-        guard let a = area, let b = next.area, a.pageIndex == b.pageIndex else { return }
+        guard let b = next.area else { return }
+        guard let a = area else {
+            area = b
+            areaBars = next.shownBars.map { [$0.lowerBound, $0.upperBound] } ?? []
+            return
+        }
+        guard a.pageIndex == b.pageIndex else { return }
         let mine = shownBars, other = next.shownBars
         area = PhotoArea(pageIndex: a.pageIndex, top: min(a.top, b.top), bottom: max(a.bottom, b.bottom))
         if let mine, let other, other.lowerBound <= mine.upperBound + 1, mine.lowerBound <= other.upperBound + 1 {
@@ -488,6 +495,15 @@ struct Piece: Codable, Identifiable, Equatable {
 
     // MARK: Abschnitte von Hand
 
+    /// „Sichern“ im Blatt eines Abschnitts: Name, Tempo und letzter Takt. Das Ende gilt nur, wenn es dort geändert wurde: Umschließt ein
+    /// gelesener Abschnitt den nächsten, würde er sonst schon beim Umbenennen kürzer.
+    mutating func apply(_ edited: PieceSection) {
+        guard let index = sections.firstIndex(where: { $0.id == edited.id }) else { return }
+        sections[index].label = edited.label
+        setCurrent(edited.state.currentBpm, sectionID: edited.id)
+        if edited.toBar != sections[index].toBar { setEnd(edited.id, bar: edited.toBar) }
+    }
+
     /// Neues Stück ohne Foto: Abschnitte zu acht Takten, Start bei 60 % des Zieltempos.
     static func manual(title: String, composer: String = "", bars: Int, timeSignature: String, target: Int, instrument: String = "",
                        now: Date = Date()) -> Piece {
@@ -727,4 +743,6 @@ struct Take: Codable, Identifiable, Equatable {
     var bpm: Int
     var fileName: String
     var seconds: Double
+    /// Erster und letzter Takt, der zu hören ist; `nil` beim ganzen Stück. Der Abschnitt kann später andere Grenzen bekommen.
+    var bars: [Int]? = nil
 }

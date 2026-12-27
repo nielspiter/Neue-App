@@ -7,6 +7,8 @@ struct PlainSheet {
     let dark: UIImage
     /// Druckseite auf dem Grund der App; sonst ist es das Foto selbst.
     let isPrint: Bool
+    /// Weiße Lücken zwischen den Notenzeilen einer Druckseite, als Anteil der Höhe; leer = keine sichere.
+    let gaps: [ClosedRange<Double>]
     private let cut: SheetCut?
 
     init(_ photo: UIImage) {
@@ -14,6 +16,7 @@ struct PlainSheet {
         let sheet = cut.map { Self.draw(photo, $0) } ?? photo
         let page = SheetPaper.page(sheet)
         isPrint = page != nil
+        gaps = page.map { Self.gaps($0.light) } ?? []
         light = page?.light ?? sheet
         dark = page?.dark ?? SheetPaper.dimmed(sheet) ?? sheet
     }
@@ -22,8 +25,26 @@ struct PlainSheet {
     init(waiting photo: UIImage) {
         cut = nil
         isPrint = false
+        gaps = []
         light = photo
         dark = SheetPaper.dimmed(photo) ?? photo
+    }
+
+    /// Streifen über die ganze Breite, in denen nichts gedruckt ist.
+    private static func gaps(_ page: UIImage) -> [ClosedRange<Double>] {
+        guard let map = page.cgImage.flatMap({ GrayMap($0, width: 1200) }) else { return [] }
+        let some = map.width / 300, least = map.width / 90
+        var out: [ClosedRange<Double>] = [], from: Int?
+        for y in 0...map.height {
+            let isEmpty = y < map.height && map.pixels[(y * map.width)..<((y + 1) * map.width)].reduce(0) { $0 + ($1 < 170 ? 1 : 0) } <= some
+            if isEmpty {
+                if from == nil { from = y }
+            } else if let start = from {
+                if y - start >= least { out.append(Double(start) / Double(map.height)...Double(y) / Double(map.height)) }
+                from = nil
+            }
+        }
+        return out
     }
 
     static func waiting(_ photos: [UIImage]) async -> [PlainSheet] {

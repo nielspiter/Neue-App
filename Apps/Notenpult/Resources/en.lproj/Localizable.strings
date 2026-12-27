@@ -331,7 +331,9 @@
 "tuner.tooHigh" = "too sharp";
 "tuner.tooLow" = "too flat";
 "sheet.page.remove.message" = "The page and its original are deleted from NotaVolta. Photos in your library, sections and progress stay.";
-"delete.message" = "Pieces, photos, recordings, diary, the daily reminder and all settings including the language will be deleted from this iPhone. What stays: a random ID that prevents abuse, how much of your free analysis is used, the reminder about a running free trial and your subscription.";
+"delete.message" = "This deletes your pieces, photos, recordings, diary, the daily reminder and all settings.";
+"delete.keeps" = "What stays: your subscription, the reminder about a running free trial, how much of your free analysis is used and a random ID that prevents abuse.";
+"delete.cancel" = "Cancel";
 "ladder.start" = "Start %d";
 "practice.record" = "Record";
 "practice.recording" = "Recording %@";
@@ -345,7 +347,6 @@
 "practice.tips.sub" = "Suggestion for %@";
 "practice.note.sub" = "Saved to your diary with this session.";
 "tempo.value" = "Tempo %d";
-"piece.sections.tap" = "Tap to practise";
 "result.read" = "Read: %@";
 "result.start" = "Start tempo";
 "result.hard" = "probably hard, start slower";
@@ -376,3 +377,6 @@
 "practice.byHand" = "Tap the notes to turn";
 "sheet.mark" = "Mark bars";
 "setup.next" = "Next";
+"pieces.addPhoto" = "Add a photo of the music";
+"click.on" = "on";
+"click.off" = "off";

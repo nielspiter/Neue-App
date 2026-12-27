@@ -261,6 +261,48 @@ final class NoteRowsTests: XCTestCase {
         }
     }
 
+    /// Bildschirmstelle, an der die Notenlinien einer Reihe beginnen.
+    private func edge(_ row: NoteRow) -> CGFloat { NoteRows.margin + row.inset + CGFloat(row.from - row.start) * row.image.width }
+
+    /// Alle Notenlinien beginnen am Rand und liegen gleich weit auseinander; die Taktzahl steht darüber, nie im Rand und nie auf den Linien.
+    func testRowsShareTheirLeftEdge() throws {
+        for (index, picture) in try sections().enumerated() {
+            for width in [CGFloat(375), 393, 440] {
+                let rows = NoteRows.rows([(picture.staves, picture.size)], width: width)
+                for row in rows {
+                    XCTAssertEqual(edge(row), NoteRows.margin, accuracy: 0.01)
+                    XCTAssertEqual(row.pitch, rows[0].pitch, accuracy: 0.01)
+                    XCTAssertLessThanOrEqual(edge(row) + CGFloat(row.to - row.from) * row.image.width, width - NoteRows.margin + 0.5)
+                }
+                let numbers = rows.compactMap(\.number)
+                XCTAssertEqual(numbers.count, index == 0 ? 1 : 2, "Abschnitt \(index)")
+                for row in rows {
+                    guard let number = row.number else { continue }
+                    XCTAssertGreaterThanOrEqual(number.top - number.lift, row.range.lowerBound - 0.0001, "nicht abgeschnitten")
+                    XCTAssertLessThan(CGFloat(number.lift) * row.image.height, row.pitch, "Sie bleibt nah an ihrer Zeile")
+                }
+            }
+        }
+    }
+
+    /// Eine Klammer lässt sich nicht verschieben: Dann rücken die anderen Reihen ein, und die Linien stehen trotzdem untereinander.
+    func testBracketsKeepTheirPlace() {
+        func line(_ overhang: Double) -> StaffLine {
+            var line = StaffLine(pitch: 0.01, left: 0.1, right: 0.9, bars: [0.3, 0.5, 0.7], free: [], ink: [ClosedRange<Double>?](repeating: 0.4...0.6, count: 120))
+            line.overhang = overhang
+            return line
+        }
+        let staves = SheetStaves(systems: [0...0.5, 0.5...1], left: 0.1, right: 0.9, lines: [line(0.02), line(0)])
+        let rows = NoteRows.rows([(staves, CGSize(width: 1000, height: 400))], width: 393)
+        XCTAssertGreaterThan(rows.count, 2)
+        for row in rows {
+            XCTAssertEqual(edge(row), edge(rows[0]), accuracy: 0.01)
+            XCTAssertGreaterThanOrEqual(NoteRows.margin + row.inset, NoteRows.margin - 0.01)
+            XCTAssertGreaterThanOrEqual(row.pitch, 9)
+        }
+        XCTAssertGreaterThan(edge(rows[0]), NoteRows.margin)
+    }
+
     /// Das Beispiel: zwei Takte je Reihe, und beim Spielen stehen alle acht Takte ohne Blättern da, auch auf dem kleinen iPhone.
     func testEightBarsFitWhilePlaying() throws {
         for picture in try sections() {

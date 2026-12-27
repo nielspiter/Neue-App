@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Stücke: je Stück Name, Stand, die erste Notenzeile des eigenen Blatts und das Band; ohne Noten stattdessen „Foto hinzufügen“.
+/// Stücke: je Stück Name, Stand, die erste Notenzeile des eigenen Blatts und das Band; ohne Noten steht an ihrer Stelle, dass man ein Foto davon hinzufügen kann.
 struct PiecesView: View {
     @Environment(PieceStore.self) private var store
     @Environment(\.nav) private var nav
@@ -17,21 +17,12 @@ struct PiecesView: View {
                     PultTitle(T("pieces.title")).padding(.top, 5).padding(.bottom, 4)
                     if store.pieces.isEmpty { Text(T("pieces.empty")).stil(.body, .regular, Stil.muted) }
                     ForEach(store.pieces) { piece in
-                        Button { nav.open(piece) } label: { PieceRow(piece: piece) }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("piece")
                         if (piece.photoFiles ?? []).isEmpty {
-                            Button { adding = PhotoTarget(id: piece.id) } label: {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "camera").accessibilityHidden(true)
-                                    Text(T("sheet.add")).multilineTextAlignment(.leading)
-                                }
-                            }
-                            .buttonStyle(.pultLink)
-                            .accessibilityHint(piece.displayTitle)
-                            .accessibilityIdentifier("addPhoto")
-                            .padding(.top, -8)
-                            .padding(.bottom, 8)
+                            withoutNotes(piece)
+                        } else {
+                            Button { nav.open(piece) } label: { PieceRow(piece: piece) }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("piece")
                         }
                         if piece.id != store.pieces.last?.id { Hairline() }
                     }
@@ -51,27 +42,54 @@ struct PiecesView: View {
         .pultBackground()
         .fullScreenCover(item: $adding) { SheetViewer(pieceID: $0.id, sectionID: nil) }
     }
+
+    /// Derselbe Aufbau wie mit Noten: Name, Zeile, an der Stelle der Noten der Weg zum Foto, Band. Darüber und darunter öffnet ein Tipp
+    /// das Stück.
+    private func withoutNotes(_ piece: Piece) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { nav.open(piece) } label: { PieceRow(piece: piece, part: .head) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("piece")
+            Button { adding = PhotoTarget(id: piece.id) } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "photo").accessibilityHidden(true)
+                    Text(T("pieces.addPhoto")).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .buttonStyle(PultLinkStyle(style: .subheadline))
+            .accessibilityHint(piece.displayTitle)
+            .accessibilityIdentifier("addPhoto")
+            .padding(.vertical, 2)
+            Button { nav.open(piece) } label: { PieceRow(piece: piece, part: .band) }
+                .buttonStyle(.plain)
+                .accessibilityHidden(true)
+        }
+    }
 }
 
 private struct PieceRow: View {
+    enum Part { case all, head, band }
     @Environment(\.dynamicTypeSize) private var typeSize
     let piece: Piece
+    var part = Part.all
     private var large: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Text(piece.headline).stil(.title3, .medium).dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                Spacer(minLength: 0)
-                Pfeil(art: .next)
+            if part != .band {
+                HStack(spacing: 8) {
+                    Text(piece.headline).stil(.title3, .medium).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    Spacer(minLength: 0)
+                    Pfeil(art: .next)
+                }
+                Text(line).stil(.subheadline, .regular, Stil.muted).padding(.top, 2)
             }
-            Text(line).stil(.subheadline, .regular, Stil.muted).padding(.top, 2)
-            if large || (piece.photoFiles ?? []).isEmpty { Color.clear.frame(height: 12) } else { FirstStaff(piece: piece).padding(.top, 17).padding(.bottom, 14) }
-            SectionBand(piece: piece, selected: piece.nextSection?.id, showsBars: false)
+            if part == .all { if large { Color.clear.frame(height: 12) } else { FirstStaff(piece: piece).padding(.top, 17).padding(.bottom, 14) } }
+            if part != .head { SectionBand(piece: piece, selected: piece.nextSection?.id, showsBars: false) }
         }
         .multilineTextAlignment(.leading)
-        .padding(.top, 16)
-        .padding(.bottom, 20)
+        .padding(.top, part == .band ? 0 : 16)
+        .padding(.bottom, part == .head ? 0 : 20)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -136,12 +154,15 @@ struct PieceDetailView: View {
     @State private var hasNoPages = false
 
     var body: some View {
-        PultPage(showsEnd: UserDefaults.standard.bool(forKey: "shotScroll")) {
-            SheetHead(action: T("piece.edit"), onClose: { dismiss() }) {
-                if let piece = store.piece(pieceID) { nav.edit(piece) }
+        VStack(spacing: 0) {
+            PultPage(showsEnd: UserDefaults.standard.bool(forKey: "shotScroll")) {
+                SheetHead(action: T("piece.edit"), onClose: { dismiss() }) {
+                    if let piece = store.piece(pieceID) { nav.edit(piece) }
+                }
+            } content: {
+                if let piece = store.piece(pieceID) { content(piece) }
             }
-        } content: {
-            if let piece = store.piece(pieceID) { content(piece) }
+            if let piece = store.piece(pieceID), let section = piece.nextSection ?? piece.sections.first { mainButton(piece, section) }
         }
         .pultBackground()
         .task(id: store.piece(pieceID)?.photoFiles) { await loadPages() }
@@ -161,6 +182,21 @@ struct PieceDetailView: View {
         } message: {
             Text(T("piece.delete.message"))
         }
+    }
+
+    /// Was als Nächstes dran ist, wie auf dem Pult: der heutige Abschnitt oder, ist alles sauber, das ganze Stück. Die anderen Abschnitte
+    /// öffnet ein Tipp auf ihre Klammer am Blatt oder ihre Zeile.
+    private func mainButton(_ piece: Piece, _ section: PieceSection) -> some View {
+        Button { nav.practice(PracticeTarget(pieceID: piece.id, sectionID: section.id, isWhole: piece.isDone)) } label: {
+            Text(piece.isDone ? T("pult.playAll") : PultView.practiceTitle(section)).lineLimit(1)
+        }
+        .buttonStyle(.pult)
+        .pultLargeLabel()
+        .accessibilityIdentifier("practice")
+        .pultMargins()
+        .padding(.top, 12)
+        .padding(.bottom, Stil.isSmall ? 12 : 4)
+        .pultFooter()
     }
 
     private func loadPages() async {
@@ -198,7 +234,7 @@ struct PieceDetailView: View {
                     .padding(.top, 20)
                     .padding(.bottom, 16)
             }
-            TitleBlock(title: T("piece.sections"), sub: T("piece.sections.tap"), style: .title2)
+            PultTitle(T("piece.sections"), style: .title2)
             ForEach(piece.sections) { section in
                 Button { nav.practice(PracticeTarget(pieceID: piece.id, sectionID: section.id)) } label: { sectionRow(piece, section) }
                     .buttonStyle(.plain)

@@ -331,7 +331,9 @@
 "tuner.tooHigh" = "te hoog";
 "tuner.tooLow" = "te laag";
 "sheet.page.remove.message" = "De pagina en het origineel worden uit NotaVolta verwijderd. Foto’s in je bibliotheek, delen en voortgang blijven.";
-"delete.message" = "Stukken, foto’s, opnames, dagboek, de dagelijkse herinnering en alle instellingen, ook de taal, worden van deze iPhone verwijderd. Wat blijft: een willekeurig kenmerk tegen misbruik, de stand van je gratis analyse, de herinnering aan een lopende gratis proefperiode en je abonnement.";
+"delete.message" = "Verwijderd worden: stukken, foto’s, opnames, dagboek, de dagelijkse herinnering en alle instellingen.";
+"delete.keeps" = "Wat blijft: je abonnement, de herinnering aan een lopende gratis proefperiode, de stand van je gratis analyse en een willekeurig kenmerk tegen misbruik.";
+"delete.cancel" = "Annuleren";
 "ladder.start" = "Start %d";
 "practice.record" = "Opnemen";
 "practice.recording" = "Opname %@";
@@ -345,7 +347,6 @@
 "practice.tips.sub" = "Voorstel voor %@";
 "practice.note.sub" = "Komt met deze sessie in het dagboek.";
 "tempo.value" = "Tempo %d";
-"piece.sections.tap" = "Tik om te oefenen";
 "result.read" = "Gelezen: %@";
 "result.start" = "Starttempo";
 "result.hard" = "vermoedelijk lastig, begin langzamer";
@@ -376,3 +377,6 @@
 "practice.byHand" = "Tik op de noten om te bladeren";
 "sheet.mark" = "Maten markeren";
 "setup.next" = "Verder";
+"pieces.addPhoto" = "Foto van de noten toevoegen";
+"click.on" = "aan";
+"click.off" = "uit";

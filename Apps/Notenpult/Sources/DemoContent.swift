@@ -140,7 +140,7 @@ enum DemoContent {
             let name = "demo\(entry.bpm).wav"
             guard (try? DemoSound.wav(seconds: entry.seconds, bpm: entry.bpm).write(to: folder.appendingPathComponent(name))) != nil else { return nil }
             return Take(date: moment(entry.day, hour: 18, now, calendar), pieceID: piece.id, sectionID: piece.sections[1].id, bpm: entry.bpm,
-                        fileName: name, seconds: entry.seconds)
+                        fileName: name, seconds: entry.seconds, bars: [piece.sections[1].fromBar, piece.sections[1].toBar])
         }
     }
 

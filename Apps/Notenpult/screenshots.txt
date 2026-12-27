@@ -28,6 +28,7 @@
 22b-ueben-note-huepft -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clean -shotHop 3.5
 23-ueben-letzter-takt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clickLast
 23b-ueben-ohne-metronom -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice silent
+23c-ueben-metronom-aus -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clickOff
 23c-ueben-klickt-spaeter -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clickLater
 24-ueben-urteil-im-ziel -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice target
 25-durchspielen -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean

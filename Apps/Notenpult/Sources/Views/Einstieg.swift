@@ -10,12 +10,14 @@ struct Einstieg: View {
     @AppStorage(Instrument.key) private var instrument = ""
     @AppStorage(AppRecipe.levelKey) private var level = ""
     @AppStorage(AppRecipe.minutesKey) private var minutes = 20
+    /// Die Seite ist länger als der Platz über dem Knopf: Dann trennt ihn eine feine Linie.
+    @State private var isLong = false
     @State private var page = min(2, max(0, UserDefaults.standard.integer(forKey: "shotPage")))
 
     var body: some View {
         VStack(spacing: 0) {
             if page > 0 {
-                SheetHead(symbol: "chevron.left", action: page == 1 ? Self.forward(instrument) : nil, weight: instrument.isEmpty ? .regular : .medium, onClose: { go(page - 1) }) { go(2) }
+                SheetHead(symbol: "chevron.left", onClose: { go(page - 1) })
             }
             GeometryReader { geo in
                 ScrollView {
@@ -30,33 +32,43 @@ struct Einstieg: View {
                     .padding(.top, page == 0 ? 0 : Stil.underHead)
                     .padding(.bottom, page == 0 ? 0 : 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(GeometryReader { inner in
+                        let long = inner.size.height > geo.size.height + 1
+                        Color.clear.onAppear { isLong = long }.onChange(of: long) { _, now in isLong = now }
+                    })
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
-            // Beim Instrument führt der Tipp auf die Zeile weiter; ein Knopf darunter sähe aus wie die Antwort.
-            if page != 1 {
-                Button(T(page == 0 ? "setup.begin" : "setup.done")) {
-                    if page == 0 {
-                        go(1)
-                    } else {
-                        Haptics.success()
-                        onDone()
-                    }
-                }
-                .buttonStyle(.pult)
+            mainButton
+                .buttonStyle(PultButtonStyle(kind: skips ? .secondary : .primary))
                 .pultLargeLabel()
                 .accessibilityIdentifier("continue")
                 .pultMargins()
                 .padding(.top, 12)
                 .padding(.bottom, Stil.isSmall ? 12 : 4)
-            }
+                .overlay(alignment: .top) { Hairline().opacity(page > 0 && isLong ? 1 : 0) }
         }
         .pultBackground()
     }
 
     private var large: Bool { typeSize.isAccessibilitySize }
 
-    /// Oben rechts beim Instrument: „Überspringen“ nur, solange nichts gewählt ist.
+    /// Noch kein Instrument gewählt: Der Knopf ist dann nur der leise Ausweg, die Antwort sind die Zeilen darüber.
+    private var skips: Bool { page == 1 && instrument.isEmpty }
+
+    /// Auf allen drei Seiten an derselben Stelle.
+    private var mainButton: some View {
+        Button(page == 0 ? T("setup.begin") : page == 1 ? Self.forward(instrument) : T("setup.done")) {
+            if page < 2 {
+                go(page + 1)
+            } else {
+                Haptics.success()
+                onDone()
+            }
+        }
+    }
+
+    /// Beim Instrument: „Überspringen“ nur, solange nichts gewählt ist.
     static func forward(_ instrument: String) -> String { T(instrument.isEmpty ? "setup.skip" : "setup.next") }
 
     private func go(_ new: Int) {
@@ -84,7 +96,7 @@ struct Einstieg: View {
         VStack(alignment: .leading, spacing: 0) {
             PultTitle(T("q.instrument.title")).padding(.bottom, Stil.isSmall ? 4 : 12)
             ForEach(Instrument.allCases) { item in
-                choice(item.title, isOn: instrument == item.rawValue, height: Stil.isSmall ? 47 : 55) {
+                choice(item.title, isOn: instrument == item.rawValue, height: 48) {
                     instrument = item.rawValue
                     Haptics.tick()
                     go(2)

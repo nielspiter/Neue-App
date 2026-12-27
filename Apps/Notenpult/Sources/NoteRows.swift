@@ -13,8 +13,13 @@ struct NoteRow: Equatable {
     let pieces: [Piece]
     /// Senkrechter Bereich auf der Seite (0 bis 1), knapp um den Druck dieser Takte.
     let range: ClosedRange<Double>
-    /// Linke Kante des Ausschnitts: am Zeilenanfang samt Taktzahl und Klammer davor, sonst der Taktstrich.
+    /// Linke Kante des Ausschnitts: am Zeilenanfang samt einer Klammer davor, sonst der Taktstrich.
     let start: Double
+    /// Einzug dieser Kante in Punkten: Steht irgendwo eine Klammer, rücken die Reihen ohne Klammer so weit ein. So beginnen die Notenlinien
+    /// aller Reihen an derselben Stelle.
+    let inset: CGFloat
+    /// Taktzahl, die über den Zeilenanfang rückt.
+    let number: BarNumber?
     /// Größe des ganzen Bildes; davon ist nur dieser Ausschnitt zu sehen.
     let image: CGSize
     /// Abstand der Notenlinien in Punkten.
@@ -26,72 +31,74 @@ struct NoteRow: Equatable {
     func contains(_ bar: Int) -> Bool { pieces.contains { $0.bar == bar } }
 }
 
-/// Bricht Notenzeilen so um, dass die Linien rund 9 Punkte auseinanderliegen: an Taktstrichen, in sehr langen Takten an einer
-/// Stelle ohne Noten. Ohne Ansicht, damit es prüfbar ist.
+/// Bricht Notenzeilen so um, dass die Linien rund 9 Punkte auseinanderliegen, in allen Reihen gleich weit: an Taktstrichen, in sehr
+/// langen Takten an einer Stelle ohne Noten. Ohne Ansicht, damit es prüfbar ist.
 enum NoteRows {
     /// Aus gut einer Armlänge (60 cm) lesbar.
     static let least: CGFloat = 9
     /// Auf dem schmalen iPhone eine Spur weniger: So passen weiter zwei Takte in die Reihe, und die Taktzahl klebt nicht am Rand.
     static func least(_ width: CGFloat) -> CGFloat { width < 380 ? 8.6 : least }
-    /// Steht nur ein Takt in der Reihe, bleibt rechts lieber Platz, als dass er riesig wird und weniger Reihen passen.
+    /// Steht in jeder Reihe nur ein Takt, bleibt rechts lieber Platz, als dass er riesig wird und weniger Reihen passen.
     private static func most(_ count: Int, _ least: CGFloat) -> CGFloat { (count == 1 ? 10.5 : 13) * least / Self.least }
     /// Rand links und rechts, auch für die Taktzahlen; er ist schmaler als der für Text, denn hier zählt jeder Punkt.
-    static let margin: CGFloat = 12
+    static let margin: CGFloat = 16
     /// Luft zwischen zwei Reihen; darin liegt auch der Strich unter dem laufenden Takt.
     static let gap: CGFloat = 6
 
     static func rows(_ pages: [(staves: SheetStaves, size: CGSize)], width: CGFloat, least wanted: CGFloat? = nil) -> [NoteRow] {
         let least: CGFloat = wanted ?? Self.least(width)
         let room = max(1, width - 2 * margin)
-        var drafts: [(row: Draft, scale: CGFloat)] = []
+        // Die breiteste Klammer, in Linienabständen: So viel bleibt vor jeder Reihe frei.
+        let lead: Double = pages.flatMap(\.staves.lines).map { $0.overhang / max($0.pitch, 0.0001) }.max() ?? 0
+        var drafts: [Draft] = []
         var bar = 0
         for (index, page) in pages.enumerated() {
             for line in page.staves.lines {
-                let widest = Double(room * CGFloat(line.pitch) / least)
-                let lead = line.overhang
-                for group in groups(pieces(line, first: bar, widest: widest, lead: lead), widest: widest, lead: lead) {
-                    let draft = Draft(picture: index, line: line, pieces: group, lead: lead, size: page.size)
-                    drafts.append((draft, room / CGFloat(max(0.01, draft.length))))
+                let widest: Double = max(1, Double(room / least) - lead) * line.pitch
+                for group in groups(pieces(line, first: bar, widest: widest), widest: widest) {
+                    drafts.append(Draft(picture: index, line: line, pieces: group, size: page.size))
                 }
                 bar += line.barCount
             }
         }
-        // Alle Reihen etwa gleich groß; kurze füllen die Breite nur, solange sie nicht auffallen.
-        let common = drafts.map { $0.scale * CGFloat($0.row.line.pitch) }.min() ?? least
-        return drafts.map { entry -> NoteRow in
-            let draft = entry.row, own: CGFloat = entry.scale * CGFloat(draft.line.pitch)
-            let pitch: CGFloat = min(own, 1.1 * common, most(draft.pieces.count, least))
-            return draft.row(imageWidth: pitch / CGFloat(draft.line.pitch), pitch: pitch)
-        }
+        // Alle Reihen gleich groß, die längste füllt die Breite; kurze bleiben kurz.
+        let longest = drafts.map(\.length).max() ?? 1
+        let pitch: CGFloat = min(room / CGFloat(max(1, longest + lead)), most(drafts.map(\.pieces.count).max() ?? 1, least))
+        return drafts.map { $0.row(pitch: pitch, lead: lead) }
     }
 
     private struct Draft {
         let picture: Int
         let line: StaffLine
         let pieces: [NoteRow.Piece]
-        let lead: Double
         let size: CGSize
         private var from: Double { pieces.first?.from ?? line.left }
         private var to: Double { pieces.last?.to ?? line.right }
-        private var start: Double { from <= line.left ? max(0, from - lead) : from }
-        var length: Double { to - start }
+        private var isFirst: Bool { from <= line.left }
+        private var start: Double { isFirst ? max(0, from - line.overhang) : from }
+        /// Länge der Notenlinien in Linienabständen.
+        var length: Double { (to - from) / max(line.pitch, 0.0001) }
 
-        func row(imageWidth: CGFloat, pitch: CGFloat) -> NoteRow {
+        func row(pitch: CGFloat, lead: Double) -> NoteRow {
+            let imageWidth: CGFloat = pitch / CGFloat(max(line.pitch, 0.0001)), number = isFirst ? line.number : nil
             let ratio = Double(size.height / max(size.width, 1))
             let ink: ClosedRange<Double> = line.reach(start, to) ?? 0...1
             let air: Double = 0.3 * line.pitch / max(ratio, 0.001)
-            let top: Double = max(0, ink.lowerBound - air), bottom: Double = min(1, ink.upperBound + air)
+            // Eine höher gerückte Taktzahl darf über den Rand des Bildes hinaus: Dort ist nur Grund.
+            let above: Double = number.map { $0.top - $0.lift } ?? 1
+            let top: Double = min(max(0, ink.lowerBound - air), above), bottom: Double = min(1, ink.upperBound + air)
             return NoteRow(picture: picture, pieces: pieces, range: top...bottom, start: start,
+                           inset: CGFloat(lead) * pitch - CGFloat(from - start) * imageWidth, number: number,
                            image: CGSize(width: imageWidth, height: imageWidth * CGFloat(ratio)), pitch: pitch)
         }
     }
 
     /// Die Takte einer Zeile; ein zu breiter ist an leeren Stellen geteilt.
-    private static func pieces(_ line: StaffLine, first: Int, widest: Double, lead: Double) -> [NoteRow.Piece] {
+    private static func pieces(_ line: StaffLine, first: Int, widest: Double) -> [NoteRow.Piece] {
         let edges = line.edges
         var out: [NoteRow.Piece] = []
         for (index, (from, to)) in zip(edges, edges.dropFirst()).enumerated() {
-            let share: Double = (to - from + (index == 0 ? lead : 0)) / max(widest, 0.001)
+            let share: Double = (to - from) / max(widest, 0.001)
             let count = Int((share - 0.001).rounded(.up))
             var start = from
             if count > 1 {
@@ -112,10 +119,9 @@ enum NoteRows {
     }
 
     /// So wenige Reihen wie möglich, und diese möglichst gleich breit.
-    private static func groups(_ pieces: [NoteRow.Piece], widest: Double, lead: Double) -> [[NoteRow.Piece]] {
-        let left = pieces.first?.from ?? 0
-        /// Breite von einem Stück bis zum Ende eines anderen, am Zeilenanfang samt Taktzahl.
-        func width(_ a: NoteRow.Piece, _ b: NoteRow.Piece) -> Double { b.to - a.from + (a.from <= left ? lead : 0) }
+    private static func groups(_ pieces: [NoteRow.Piece], widest: Double) -> [[NoteRow.Piece]] {
+        /// Breite von einem Stück bis zum Ende eines anderen.
+        func width(_ a: NoteRow.Piece, _ b: NoteRow.Piece) -> Double { b.to - a.from }
         func fill(_ limit: Double) -> [[NoteRow.Piece]] {
             var out: [[NoteRow.Piece]] = []
             for piece in pieces {
