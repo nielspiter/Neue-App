@@ -1053,3 +1053,46 @@ Ziel (überall 9) nicht erreicht. Einzelberichte mit Maßen: `ergebnis/Preiswach
 - Dazu klein: Zustimmungszeile in „Ich“ mit mehr Abstand (A, C).
 
 **Nicht gebaut:** Produktbilder je Zeile (nur B; Bildrechte und Datenblatt ungeklärt), Rand-Knopf beim ersten Preis (nur C), „+“ im Reiter Gekauft (nur A).
+
+# Lauf 14, 27.12., Funktion
+`6a009569a` gegen `a6ccc7872` (Lauf 13) · Pfade ab `Apps/Preiswacht/`, V = `Sources/Views/`. Quelltext, Tests und Protokoll gelesen; die Lage der Beschriftung in einem Nachbau durchgerechnet. Nichts am Gerät bedient, keine neuen Fotos gesehen.
+
+**Urteil: BESTANDEN. Nichts Schweres, nichts Mittleres, drei kleine Punkte (X1–X3).** W1 bis W5 sind behoben, E1 bis E5 wirken und sind ehrlich, soweit ohne Fotos prüfbar.
+
+## Offene Punkte aus Lauf 13
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| W1 Prüfzeile | bestanden | `Pruefstand.zeile` wertet `wartetAufWahl` selbst aus (`Sources/Pruefstand.swift:100`), damit gilt es auf Wache, Einzelseite und Gekauft. Dort steht jetzt „Ohne gewählte Ausführung prüft LimitBell den Preis nicht.“ Während der Prüfung bleibt „Wird geprüft …“, nach der Wahl steht wieder „Prüft beim Öffnen“. Test `testNoCheckLineWithoutAVariant` mit und ohne Plus und Hintergrund |
+| W2 Vorschlag | bestanden | `Eingabe.sichereWunsch` (`Sources/Eingabe.swift:141-146`), benutzt vom Blatt und von der Goldlinie (V`AddWatchView.swift:350-357`). Ein eigener Betrag bleibt, auch 1 € daneben. Test `testSavedSuggestionFollowsTheVariant` |
+| W3 Währung | bestanden, Rest X2 | Karte und Zeile nehmen denselben Satz `Claim.waehrung` (V`BoughtView.swift`, `KaufBetrag` und `KaufZeile`), auch vorgelesen. Test `testEveryPurchaseNamesTheForeignCurrency` prüft Satz und Vorlesetext; die Zeile selbst ist nur gelesen |
+| W4 Foto ohne Dienst | bestanden | Dreifach gesperrt: vor Kamera und Mediathek (V`AddWatchView.swift:249`), beim Lesen noch vor Zähler und Bezahlseite (`:460`), im Aufruf selbst (`Auslesen.lies`, `:693`). Alle vier Wege zu Kamera und Mediathek laufen über `ask`, jedes Bild über `read`; einen anderen Aufruf der Auswertung gibt es in der App nicht. Gezählt wird nur noch an einer Stelle, nach einem lesbaren Preis (`:695`). Das Formular bleibt, wie es war. Meldung in 8 Sprachen: nicht möglich, nichts verschickt. Test `testPhotoWithoutServiceIsNeverAnExample` läuft mit echtem Kern ohne Adresse: Fehler statt Beispiel, Zähler gleich. Die Sperren in der Oberfläche sind gelesen, nicht getestet |
+| W5 Versand | bestanden, Rest X3 | `Watch.nimmVersand` (`Sources/Models.swift:262`) nennt den Grund und ändert nichts, Fenster in `VersandFrage` (V`Hinweise.swift`). 0 heißt frei, leer löscht. Test `testUnreadableShippingIsExplained`. Dass das zweite Fenster aufgeht: nur am iPhone |
+
+## Auftrag E1–E5
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| E1 Treppe | bestanden, Rest X1 | Anfang: erster Preis samt Versand mit seinem Tag, Linie: „Ihr Preis 75 €“ (V`WatchListView.swift`, `anfangText`, `zielText`). **Ein Messpunkt:** Preis und Tag stimmen. **Erste Messung gelöscht:** Die nächste rückt nach, weil beides aus `steps.first` kommt; kein eigener Test. **Fremde Währung:** immer Zahl und Kürzel der Wache, nie die des Shops; beginnt sie in neuer Währung neu, fehlt das Bild bis zum ersten Preis. Ohne Wunschpreis fehlt nur dessen Beschriftung. Lage nachgebaut: 400.000 zufällige Verläufe in vier Bildgrößen, **0 Berührungen** mit Stufe, Linie, Rand oder anderer Schrift. Die Versandzeile steht weiter auf der Einzelseite und wird vorgelesen |
+| E2 Bezahlseite | bestanden | Alle Pflichtangaben da: Preis und Laufzeit je Abo, im Fuß Tag und Betrag der ersten Abbuchung, „Verlängert sich automatisch. Jederzeit kündbar, spätestens 24 Stunden vor Ablauf.“, Wiederherstellen, Bedingungen, Datenschutz (V`Bezahlseite.swift`, `fuss`). Die drei Verweise stehen jetzt fest im Fuß, auch wenn keine Preise laden; nur bei sehr großer Schrift muss man dafür rollen. Der Gratis-Test steht genau einmal: am Knopf oder, wenn das Monatsabo gewählt ist, am Jahresabo. „3“ und „5“ kommen aus den Regeln selbst. Weg ist der Satz „Prüfung beim Öffnen und werbefrei: immer gratis“, keine Pflichtangabe |
+| E3 Einstieg | bestanden | „Bescheid, wenn Ihr Preis da ist.“, direkt darunter „LimitBell prüft beim Öffnen, mit Plus auch im Hintergrund.“ Verspricht der Gratis-Fassung nichts zu viel, in allen 8 Sprachen gelesen. Kosten einmal am Knopf |
+| E4 Unveränderter Kauf | bestanden | `Claim.nurFrist` (V`BoughtView.swift`): Ohne Bewegung nur Fristbalken mit Kauftag und Ende. Gab es Bewegung, bleibt die Treppe, auch zurück auf dem alten Preis. Der bezahlte Preis bleibt in jeder Schriftgröße lesbar. Test `testUnchangedPurchaseShowsOnlyTheDeadline` |
+| E5 Wunschpreis-Blatt | bestanden, Tastatur wartet auf Fotos | Überall derselbe Kopf mit „Abbrechen“, Name und Preis immer dabei. „Freiwillig“ statt „0 = frei“; 0 gilt weiter als frei. „Preis eintragen“ sieht grau aus, solange kein Preis steht, und führt beim Antippen ins Feld |
+| Zustimmungszeile | wartet auf Fotos | Zeilen haben oben und unten 10 pt mehr Rand (V`Stil.swift`, `Zeile`) |
+
+## Neue Aufgaben
+| ID | Schwere | Befund, Beleg, Ablauf | Lösung | Test |
+|---|---|---|---|---|
+| X1 | klein, Ursache alt, als Zahl am Bild neu | **Der Startpreis ändert sich rückwirkend, wenn der Versand wechselt.** `steps` rechnet zu jeder alten Messung den Versand von heute (V`Treppen.swift:264-266`), und eine Prüfung übernimmt den Versand des günstigsten Shops (`Sources/WatchService.swift`, `settle`). Ablauf: Start 89 € + 4,90 €, das Bild nennt „93,90 € · 18. Nov.“. Später ist ein zweiter Shop mit 80 € ohne Versand am günstigsten: Jetzt steht dort „89 € · 18. Nov.“. Umgekehrt erscheint ein Preis, den es nie gab. Dieselben falschen Zahlen stehen im Preisverlauf und in „… weniger als am 18. Nov.“ | Versand je Messung mitspeichern (freiwilliges Feld in `PriceMark`, alte Daten bleiben lesbar) und damit rechnen; fehlt er, der heutige | Shop mit 4,90 € Versand, dann günstigerer ohne: `anfangText` bleibt 93,90 € |
+| X2 | klein, neu in der Zeile | **„Shop rechnet in CHF“ bleibt auch nach Ende der Rückgabe rot stehen**, obwohl es dann nichts mehr zu vergleichen gibt. `Claim.waehrung` fragt nicht nach der Frist, `Claim.stoerung` daneben schon. Die Karte tat das vorher auch, die Zeilen erst seit W3 | In `Claim.waehrung` nach der Frist `nil` | Abgelaufener Kauf mit `suggestedCurrency`: kein Satz, weder sichtbar noch vorgelesen |
+| X3 | klein, alt | **Beim Anlegen verschwindet unlesbarer Versand weiter stumm.** „abc“ im Feld Versand wird beim Sichern zu „nicht angegeben“ (`Sources/Eingabe.swift:293`), ebenso ein unlesbarer Wunschpreis im Feld ohne Preis. Dasselbe Muster wie W5, fast nur beim Einfügen | Sichern sperren oder „Dieser Betrag ist nicht lesbar.“ zeigen | Formular mit Versand „abc“ nennt einen Grund |
+
+**Vor dem Hochladen, kein App-Fehler:** `testflight.yml` warnt bei fehlender Adresse des Auswertungsdienstes weiter nur. Dann zeigt die App zwar kein Beispiel mehr, verkauft mit Plus aber „Beliebig viele Fotos“, die nicht gehen. Adresse vorher prüfen.
+Gut zu wissen: Der Tag am Bild steht ohne Jahr, wie überall in der App. Nach mehr als zwölf Monaten ist er mehrdeutig.
+
+## Verlorene Funktionen, Tests und Lauf
+- Alle Kennungen von Knöpfen und Feldern alt gegen neu gleich, keine Funktion verloren. Speicherfelder unverändert. 271 Texte in jeder der 8 Sprachen, keiner fehlt, Platzhalter gleich, keine verwaisten Verweise.
+- CI 52120299249 selbst gelesen: grün, Commit `778357953`, **152 Tests, 0 Fehler**. `Apps`, `Packages` und `proxy` sind dort und in `6a009569a` gleich; `Packages` und `proxy` auch gegenüber Lauf 13. Kern-Tests übersprungen, Kern unverändert. Das Protokoll nennt nur einen Teil der Tests mit Namen; dass die neuen dabei waren, folgt aus der Zahl (152 im Quelltext, 152 gelaufen).
+- 144 → 152: acht neue Tests, keiner entfernt. **Nach dem roten Lauf 52117557793 nichts abgeschwächt:** Ursache war ein Übersetzungsfehler (`CoreServices` unbekannt), behoben mit einer Zeile `import PhotoCore`, sonst nichts geändert.
+- `testPaywallMatchesBehaviour` wurde mit E2 umgeschrieben: Spaltenwerte und Gratis-Satz entfallen mit der Tabelle, dafür prüft er die Zahlen 3 und 5 im Satz und gegen die Regeln. Neu in allen Sprachen geprüft: 24-Stunden-Frist, Betrag und Zeitraum. Keine Abschwächung.
+
+**Wartet auf Fotos (Lauf 52124570013, noch in der Warteschlange):** beschriftete Treppe normal, klein, dunkel, größte Schrift und teurer geworden (66) · Bezahlseite auf dem kleinen iPhone ohne Rollen, Verweise in einer Zeile, größte Schrift · Fristbalken allein · Hinweis über der Tastatur (probe-55) · Wunschpreis-Blatt mit Name und Preis auf dem kleinen iPhone · Abstand der Zustimmungszeile · Kauf wartet auf Ausführung (64), fremde Währung (65) · keine leeren Seiten.
+**Nur am iPhone:** zweites Fenster nach unlesbarem Versand, echtes Foto mit und ohne Dienst, Tastatur, VoiceOver, echte Shops, Mitteilungen, Kauf und Wiederherstellen.
