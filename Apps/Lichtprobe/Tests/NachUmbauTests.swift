@@ -29,7 +29,9 @@ final class NachUmbauTests: XCTestCase {
 
     @MainActor
     private func warteBis(_ was: String, _ bedingung: () -> Bool) async {
-        for _ in 0..<500 where !bedingung() { try? await Task.sleep(for: .milliseconds(10)) }
+        // Ein Foto zu messen dauert auf einem langsamen Prüfrechner mehrere Sekunden.
+        let ende = Date.now.addingTimeInterval(180)
+        while !bedingung(), Date.now < ende { try? await Task.sleep(for: .milliseconds(20)) }
         XCTAssertTrue(bedingung(), was)
     }
 
