@@ -151,7 +151,7 @@ struct WelcomeView: View {
                 .padding(.horizontal, AppRecipe.margin)
                 .padding(.top, 8)
                 .padding(.bottom, ScreenEdge.gap(46))
-        } else if !core.purchases.hasAccess {
+        } else if !core.purchases.hasPlus {
             Text(priceHint).font(.footnote).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)

@@ -1,3 +1,6 @@
+import Foundation
+import PhotoCore
+
 /// Was ohne Fonotinta Plus geht. Die Zahl der Gespräche je Woche regelt `Allowance`.
 enum FreePlan {
     /// So viele Ordner sind gratis.
@@ -15,4 +18,15 @@ enum FreePlan {
     static func allowsFolder(existing: Int, hasAccess: Bool) -> Bool { hasAccess || existing < folders }
 
     static func allowsSummary(hasAccess: Bool) -> Bool { hasAccess }
+}
+
+extension Purchases {
+    /// Ist Fonotinta Plus offen? Überall in der App statt `hasAccess` fragen.
+    /// Startargument (nur Debug, für Bedientests): `-qaPlan free` zeigt die Gratisfassung auch dann, wenn im Simulator noch ein Testkauf liegt.
+    var hasPlus: Bool {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "qaPlan") == "free" { return false }
+        #endif
+        return hasAccess
+    }
 }

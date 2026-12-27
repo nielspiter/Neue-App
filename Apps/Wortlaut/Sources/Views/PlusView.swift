@@ -185,7 +185,7 @@ struct PlusView: View {
         .background(P.paper.ignoresSafeArea())
         .task { await purchases.loadProducts() }
         .task { if showsSamples { reminder = .sure } else { reminder = await Self.reminderPromise() } }
-        .onChange(of: purchases.hasAccess) { _, hasAccess in if hasAccess { onClose() } }
+        .onChange(of: purchases.hasPlus) { _, hasAccess in if hasAccess { onClose() } }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button(T("common.ok")) {}
         }
