@@ -73,6 +73,12 @@ struct Pruefstand: Equatable {
     /// Nur diese Wachen heißen „bewacht“: Die App liest den Preis selbst und kann ihn mit dem Wunschpreis vergleichen.
     static func prueftSelbst(_ watch: Watch) -> Bool { stoerung(watch) == nil && watch.suggestedCurrency == nil }
 
+    /// Alle Shops warten noch auf die Wahl der Ausführung: Bis dahin prüft die App keinen Preis und verspricht es auch nicht.
+    static func wartetAufWahl(_ watches: [Watch]) -> Bool {
+        let mitLink = watches.filter(hatLink)
+        return !mitLink.isEmpty && mitLink.allSatisfy { stoerung($0) == .ausfuehrung }
+    }
+
     /// Wann zuletzt wirklich ein Preis von einer Shop-Seite gelesen wurde. Daten aus älteren Fassungen kennen nur `lastCheck`.
     static func gelesen(_ watch: Watch) -> Date? {
         if let zeit = watch.links.compactMap(\.readAt).max() { return zeit }

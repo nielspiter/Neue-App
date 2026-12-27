@@ -6,6 +6,7 @@ import PhotoCore
 /// „Gekauft“: oben groß der Kauf, bei dem Geld zurückzuholen ist, darunter die anderen als Zeilen.
 struct BoughtView: View {
     @Environment(\.modelContext) private var context
+    @Environment(AppNav.self) private var nav
     @Environment(\.jetzt) private var now
     @Environment(\.rand) private var rand
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -31,7 +32,7 @@ struct BoughtView: View {
                 if let w = all.first(where: { $0.uuid == id }) { WatchDetailView(watch: w) }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showAdd) { BoughtSheet(watch: nil) }
+            .sheet(isPresented: $showAdd) { BoughtSheet(watch: nil).onAppear { nav.fotoBereit = true } }
             .modifier(Mitteilungsstand(aus: $notificationsOff))
             .modifier(Behebung(linkFuer: $linkFuer, preisFuer: $preisFuer))
             .task { await oeffneFuersFoto() }
@@ -42,7 +43,7 @@ struct BoughtView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Titel(Claim.titel(erster, now: now))
-                Pruefzeile(watches: bought).padding(.top, 4)
+                if !Pruefstand.wartetAufWahl(bought) { Pruefzeile(watches: bought).padding(.top, 4) }
                 if Claim.erinnerungFaelltAus(bought, mitteilungenAus: notificationsOff, now: now) {
                     MitteilungenAus(text: T("bought.notif.off")).padding(.top, 12)
                 }

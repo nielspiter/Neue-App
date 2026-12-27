@@ -6,6 +6,7 @@ import UIKit
 /// Eine Wache: Preis, Treppe mit Goldlinie zum Ziehen, Shops, Preisverlauf, Angaben. Nach dem Kauf stehen oben Betrag, Frist und Erstattung.
 struct WatchDetailView: View {
     @Environment(\.modelContext) private var context
+    @Environment(AppNav.self) private var nav
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -47,7 +48,7 @@ struct WatchDetailView: View {
             undoStrip
         }
         .task(id: deleted?.mark.id) { await closeUndo() }
-        .task { await oeffneFuersFoto() }
+        .task(id: wartetAufsFoto) { await oeffneFuersFoto() }
         .opacity(wartetAufsFoto ? 0 : 1)
         .onChange(of: watch.isPurchased) { _, _ in deleted = nil }
         .alert(T("add.shipping"), isPresented: $fragtVersand) {
@@ -456,7 +457,7 @@ struct WatchDetailView: View {
     }
 
     private func oeffneFuersFoto() async {
-        guard let blatt = ShotDemo.sheet else { return }
+        guard wartetAufsFoto, let blatt = ShotDemo.sheet else { return nav.fotoBereit = true }
         // Ein Blatt, das schon während des Seitenwechsels aufgehen soll, verschluckt iOS.
         try? await Task.sleep(for: .milliseconds(2500))
         switch blatt {
