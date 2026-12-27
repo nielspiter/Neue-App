@@ -1406,7 +1406,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertFalse(AllergenAnalysis.isSameInEnglish("besciamella"))
         XCTAssertFalse(AllergenAnalysis.isSameInEnglish("50 %"))
         let pasta = label("it", [Ingredient(text: "pasta", translation: "", matchEN: "pasta")])
-        XCTAssertEqual(AllergenCheck.verdict(for: pasta, profile: AllergyProfile(allergens: [.gluten])).level, .unclear)
+        // Seit Lauf 7 (Q7) ist "pasta" selbst ein Gluten-Wort: strenger als "unklar", also "enthält".
+        XCTAssertEqual(AllergenCheck.verdict(for: pasta, profile: AllergyProfile(allergens: [.gluten])).level, .contains)
         let copied = label("it", [Ingredient(text: "besciamella", translation: "", matchEN: "besciamella")])
         XCTAssertEqual(AllergenCheck.verdict(for: copied, profile: milk).level, .unclear)
     }
