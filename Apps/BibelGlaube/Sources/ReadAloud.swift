@@ -39,7 +39,11 @@ final class ReadAloud {
     /// iOS hat den Ton weggenommen (Anruf, Wecker, Kopfhörer gezogen): beim Weiterhören den Vers von vorn sprechen.
     @ObservationIgnored private var wasInterrupted = false
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
-    /// Kapitel ganz vorgelesen.
+    /// Wie viele Verse vom Anfang an ohne Lücke zu Ende gesprochen sind.
+    @ObservationIgnored private var heardFromStart = 0
+    /// Beim Ende des Kapitels: Waren alle Verse zu hören? Nicht, wenn das Vorlesen mittendrin begann oder Verse übersprungen wurden.
+    @ObservationIgnored private(set) var heardWhole = false
+    /// Das Vorlesen ist am letzten Vers angekommen.
     @ObservationIgnored var onChapterEnd: ((ChapterRef) -> Void)?
 
     init(engine: SpeechEngine? = nil) {
@@ -60,6 +64,8 @@ final class ReadAloud {
         self.language = language
         self.rate = rate
         index = lines.firstIndex { $0.0 == verse } ?? 0
+        heardFromStart = 0
+        heardWhole = false
         listenForInterruptions()
         speakCurrent()
     }
@@ -143,10 +149,12 @@ final class ReadAloud {
 
     private func advance() {
         guard state != .idle, let ref = chapter else { return }
+        if index == heardFromStart { heardFromStart += 1 }
         if index + 1 < lines.count {
             index += 1
             speakCurrent()
         } else {
+            heardWhole = heardFromStart == lines.count
             stop()
             onChapterEnd?(ref)
         }

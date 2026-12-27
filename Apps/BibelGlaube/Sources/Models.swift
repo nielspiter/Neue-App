@@ -94,6 +94,12 @@ final class PlanEnrollment {
         if progress.isFinished { finishedAt = CoreClock.now }
     }
 
+    /// Kapitel, mit dem ein Plan-Tag beginnt: das erste offene, auch an einem halb gelesenen Tag; ist alles gelesen, das erste.
+    static func entry(_ plan: ReadingPlan, day: Int, _ enrollment: PlanEnrollment?) -> ChapterRef? {
+        let chapters = plan.days[safe: day]?.chapters ?? []
+        return chapters.first { enrollment?.isPartDone(day: day, $0) != true } ?? chapters.first
+    }
+
     /// Nimmt einen abgehakten Tag zurück (falsch getippt); der Plan läuft damit weiter.
     func reopen(day: Int) {
         completedDays.removeAll { $0 == day }
@@ -219,12 +225,18 @@ final class ReadingDay {
 final class ReadChapter {
     var book: String = ""
     var chapter: Int = 0
+    /// Zuletzt gelesen, gleich ob frei oder im Plan.
     var readAt: Date = Date.now
+    /// Nur durch einen Haken im Plan eingetragen: Wird der Haken zurückgenommen, verschwindet auch der Eintrag.
+    var onlyTicked: Bool = false
+    /// Tag, an dem das Kapitel vor einem Haken im Plan schon gelesen war; kommt zurück, wenn der Haken zurückgenommen wird.
+    var readBeforeTick: Date?
 
-    init(_ ref: ChapterRef, readAt: Date = CoreClock.now) {
+    init(_ ref: ChapterRef, readAt: Date = CoreClock.now, onlyTicked: Bool = false) {
         book = ref.book
         chapter = ref.chapter
         self.readAt = readAt
+        self.onlyTicked = onlyTicked
     }
 
     var ref: ChapterRef { ChapterRef(book: book, chapter: chapter) }
@@ -233,19 +245,50 @@ final class ReadChapter {
 /// Alles, was beim Lesen gespeichert wird, an einer Stelle: Kapitel, Lesetag, Speichern.
 @MainActor
 enum ReadingLog {
-    /// Kapitel gelesen: zählt für das Regal und macht den Tag zum Lesetag.
-    static func read(_ refs: [ChapterRef], in context: ModelContext, now: Date = CoreClock.now, zone: TimeZone = .current) {
-        let known = Set(((try? context.fetch(FetchDescriptor<ReadChapter>())) ?? []).map(\.ref))
-        for ref in refs where !known.contains(ref) { context.insert(ReadChapter(ref, readAt: now)) }
+    /// Kapitel gelesen: zählt für das Regal und macht den Tag zum Lesetag. Nochmals gelesen erneuert das Datum.
+    /// `ticked`: nur im Plan abgehakt. Das lässt sich mit `untick` zurücknehmen, ohne frei Gelesenes zu verlieren.
+    static func read(_ refs: [ChapterRef], ticked: Bool = false, in context: ModelContext, now: Date = CoreClock.now, zone: TimeZone = .current) {
+        let known = Dictionary(((try? context.fetch(FetchDescriptor<ReadChapter>())) ?? []).map { ($0.ref, $0) }, uniquingKeysWith: { a, _ in a })
+        for ref in refs {
+            guard let item = known[ref] else {
+                context.insert(ReadChapter(ref, readAt: now, onlyTicked: ticked))
+                continue
+            }
+            if !ticked {
+                item.onlyTicked = false
+                item.readBeforeTick = nil
+            } else if !item.onlyTicked && item.readBeforeTick == nil {
+                item.readBeforeTick = item.readAt
+            }
+            item.readAt = now
+        }
         ReadingDay.markToday(in: context, now: now, zone: zone)
         try? context.save()
     }
 
-    /// Haken zurückgenommen: Das Kapitel gilt wieder als ungelesen. Der Lesetag bleibt.
-    static func unread(_ refs: [ChapterRef], in context: ModelContext) {
-        let gone = Set(refs)
+    /// Haken im Plan zurückgenommen (der Plan selbst weiß es schon): Das Kapitel gilt wieder als ungelesen, außer es wurde auch
+    /// unabhängig davon gelesen oder ist in einem anderen Durchgang abgehakt. Der Lesetag bleibt.
+    static func untick(_ refs: [ChapterRef], in context: ModelContext) {
+        let elsewhere = ((try? context.fetch(FetchDescriptor<PlanEnrollment>())) ?? []).reduce(into: Set<ChapterRef>()) { $0.formUnion($1.readChapters) }
+        let gone = Set(refs).subtracting(elsewhere)
         for item in (try? context.fetch(FetchDescriptor<ReadChapter>())) ?? [] where gone.contains(item.ref) {
-            context.delete(item)
+            if item.onlyTicked {
+                context.delete(item)
+            } else if let before = item.readBeforeTick {
+                item.readAt = before
+                item.readBeforeTick = nil
+            }
+        }
+        try? context.save()
+    }
+
+    /// Plan beendet: Sein Fortschritt geht, die gelesenen Kapitel bleiben gelesen und hängen an keinem Haken mehr.
+    static func stop(_ enrollment: PlanEnrollment, in context: ModelContext) {
+        let read = enrollment.readChapters
+        context.delete(enrollment)
+        for item in (try? context.fetch(FetchDescriptor<ReadChapter>())) ?? [] where read.contains(item.ref) {
+            item.onlyTicked = false
+            item.readBeforeTick = nil
         }
         try? context.save()
     }

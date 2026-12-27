@@ -1002,6 +1002,123 @@ final class RefParserTests: XCTestCase {
         d.set("it", forKey: AppLang.key)
         XCTAssertEqual(RefParser.parse("Giov 3")?.chapter, ChapterRef(book: "JHN", chapter: 3))
     }
+
+    /// Führt eine Prüfung in jeder der acht Sprachen aus.
+    private func inEveryLanguage(_ check: (String) -> Void) {
+        let d = UserDefaults.standard
+        let before = d.string(forKey: AppLang.key)
+        defer { d.set(before, forKey: AppLang.key) }
+        for language in AppLang.codes {
+            d.set(language, forKey: AppLang.key)
+            check(language)
+        }
+    }
+
+    /// Was die App selbst auf ihre Blätter druckt, versteht sie auch: 66 Kürzel und Namen in 8 Sprachen. Nur italienisch „Gn“ ist wirklich
+    /// mehrdeutig (Jona nach der CEI, früher Genesis).
+    func testEveryPrintedShortNameFindsItsBook() {
+        inEveryLanguage { language in
+            for book in Bible.books {
+                let found = RefParser.books(for: book.shortName).map(\.code)
+                XCTAssertEqual(found.first, book.code, "\(language) \(book.shortName)")
+                XCTAssertEqual(found.count, language == "it" && book.code == "JON" ? 2 : 1, "\(language) \(book.shortName) \(found)")
+                for name in [book.name, book.placeName] {
+                    XCTAssertEqual(RefParser.books(for: name).map(\.code), [book.code], "\(language) \(name)")
+                }
+            }
+        }
+    }
+
+    /// Je Sprache zwei gängige Reihen, in der Reihenfolge der Bibel: Jede Kurzform führt zu genau diesem Buch.
+    func testCommonAbbreviationsInEveryLanguage() {
+        let common: [String: [String]] = [
+            "de": [
+                // Loccumer Richtlinien
+                "Gen Ex Lev Num Dtn Jos Ri Rut 1Sam 2Sam 1Kön 2Kön 1Chr 2Chr Esra Neh Est Ijob Ps Spr Koh Hld Jes Jer Klgl Ez Dan Hos Joel Am Obd Jona Mi Nah Hab Zef Hag Sach Mal Mt Mk Lk Joh Apg Röm 1Kor 2Kor Gal Eph Phil Kol 1Thess 2Thess 1Tim 2Tim Tit Phlm Hebr Jak 1Petr 2Petr 1Joh 2Joh 3Joh Jud Offb",
+                // Lutherbibel und Elberfelder
+                "1.Mose 2.Mose 3.Mose 4.Mose 5.Mose Jos Ri Rt 1.Sam 2.Sam 1.Kön 2.Kön 1.Chr 2.Chr Esr Neh Esth Hi Ps Spr Pred Hhld Jes Jer Klag Hes Dan Hos Joel Amos Ob Jon Mich Nah Hab Zeph Hag Sach Mal Matth Mark Luk Joh Apostelg Röm 1.Kor 2.Kor Gal Eph Phil Kol 1.Thess 2.Thess 1.Tim 2.Tim Tit Philem Hebr Jak 1.Petr 2.Petr 1.Joh 2.Joh 3.Joh Jud Offenb"
+            ],
+            "en": [
+                "Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev",
+                "Gn Ex Lv Nm Dt Jos Jgs Ru 1Sm 2Sm 1Kings 2Kings 1Chron 2Chron Ezr Neh Est Jb Psalm Prv Eccles Sg Is Jer Lam Ezk Dn Hos Jl Am Ob Jon Mi Na Hb Zep Hg Zec Mal Mt Mk Lk Jn Act Rom 1Co 2Co Gal Ephes Php Col 1Th 2Th 1Tm 2Tm Ti Philem Heb Jam 1Pt 2Pt 1Jn 2Jn 3Jn Jd Rv"
+            ],
+            "fr": [
+                "Gn Ex Lv Nb Dt Jos Jg Rt 1S 2S 1R 2R 1Ch 2Ch Esd Ne Est Jb Ps Pr Qo Ct Is Jr Lm Ez Dn Os Jl Am Ab Jon Mi Na Ha So Ag Za Ml Mt Mc Lc Jn Ac Rm 1Co 2Co Ga Ep Ph Col 1Th 2Th 1Tm 2Tm Tt Phm He Jc 1P 2P 1Jn 2Jn 3Jn Jude Ap",
+                "Gen Exo Lév Nom Deut Jos Jug Ruth 1Sam 2Sam 1Rois 2Rois 1Chr 2Chr Esd Néh Esth Job Ps Prov Eccl Cant Ésa Jér Lam Ézé Dan Os Joël Am Abd Jon Mich Nah Hab Soph Agg Zach Mal Matt Marc Luc Jean Act Rom 1Cor 2Cor Gal Éph Phil Col 1Thess 2Thess 1Tim 2Tim Tit Philém Héb Jacq 1Pi 2Pi 1Jean 2Jean 3Jean Jude Apoc"
+            ],
+            "es": [
+                "Gn Ex Lv Nm Dt Jos Jc Rt 1S 2S 1R 2R 1Cro 2Cro Esd Ne Est Jb Sal Pr Qo Ct Is Jr Lm Ez Dn Os Jl Am Ab Jon Mi Na Ha So Ag Za Ml Mt Mc Lc Jn Hch Rm 1Co 2Co Ga Ef Flp Col 1Ts 2Ts 1Tm 2Tm Tt Flm Hb St 1P 2P 1Jn 2Jn 3Jn Judas Ap",
+                "Gén Éxo Lev Núm Deut Jos Jue Rut 1Sam 2Sam 1Rey 2Rey 1Crón 2Crón Esd Neh Est Job Sal Prov Ecl Cant Isa Jer Lam Eze Dan Ose Joel Amós Abd Jon Miq Nah Hab Sof Hag Zac Mal Mat Mar Luc Juan Hech Rom 1Cor 2Cor Gál Efe Fil Col 1Tes 2Tes 1Tim 2Tim Tit Film Heb Stg 1Ped 2Ped 1Juan 2Juan 3Juan Jud Apoc"
+            ],
+            "it": [
+                "Gen Es Lv Nm Dt Gs Gdc Rt 1Sam 2Sam 1Re 2Re 1Cr 2Cr Esd Ne Est Gb Sal Pr Qo Ct Is Ger Lam Ez Dn Os Gl Am Abd Giona Mi Na Ab Sof Ag Zc Ml Mt Mc Lc Gv At Rm 1Cor 2Cor Gal Ef Fil Col 1Ts 2Ts 1Tm 2Tm Tt Fm Eb Gc 1Pt 2Pt 1Gv 2Gv 3Gv Gd Ap",
+                "Ge Eso Le Nu De Gios Giudici Ru 1Sa 2Sa 1R 2R 1Cron 2Cron Esdra Nee Ester Giob Sl Prov Ec Cant Isa Gr Lam Eze Da Osea Gioe Amos Abdia Gion Mic Naum Abac So Agg Za Mal Matt Mar Lu Giov Att Ro 1Co 2Co Ga Efe Fl Col 1Te 2Te 1Ti 2Ti Tito Flm Ebr Giac 1P 2P 1Giov 2Giov 3Giov Giuda Apoc"
+            ],
+            "pt": [
+                "Gn Ex Lv Nm Dt Js Jz Rt 1Sm 2Sm 1Rs 2Rs 1Cr 2Cr Esd Ne Est Jó Sl Pr Ecl Ct Is Jr Lm Ez Dn Os Jl Am Ab Jn Mq Na Hab Sf Ag Zc Ml Mt Mc Lc Jo At Rm 1Cor 2Cor Gl Ef Fl Cl 1Ts 2Ts 1Tm 2Tm Tt Fm Hb Tg 1Pd 2Pd 1Jo 2Jo 3Jo Jd Ap",
+                "Gên Êx Lev Núm Deut Jos Juí Rute 1Sam 2Sam 1Reis 2Reis 1Crôn 2Crôn Ed Nee Et Jó Sal Pv Ec Cantares Isa Jer Lam Eze Dan Os Joel Amós Ob Jon Miq Naum Hc Sof Ageu Zac Mal Mat Mar Luc João Atos Rom 1Co 2Co Gál Efé Fp Col 1Tes 2Tes 1Tim 2Tim Tito Filemom Heb Tiago 1Pe 2Pe 1João 2João 3João Judas Apoc"
+            ],
+            "nl": [
+                "Gen Ex Lev Num Deut Joz Re Ruth 1Sam 2Sam 1Kon 2Kon 1Kron 2Kron Ezra Neh Est Job Ps Spr Pred Hoogl Jes Jer Klaagl Ez Dan Hos Joël Am Ob Jona Mi Nah Hab Sef Hag Zach Mal Mat Marc Luc Joh Hand Rom 1Kor 2Kor Gal Ef Fil Kol 1Tess 2Tess 1Tim 2Tim Tit Filem Heb Jak 1Petr 2Petr 1Joh 2Joh 3Joh Jud Op",
+                "Gn Ex Lv Nm Dt Joz Richt Rt 1Sa 2Sa 1Kon 2Kon 1Kr 2Kr Ezr Neh Esth Job Ps Spr Pr Hgl Jes Jr Klg Ezech Dn Hos Jl Amos Obad Jona Micha Na Hab Zef Hag Zach Mal Mt Mk Lk Joh Hnd Rm 1Korinthe 2Korinthe Gal Efez Filip Kol 1Thess 2Thess 1Tim 2Tim Tit Flm Hebr Jak 1Pt 2Pt 1Joh 2Joh 3Joh Judas Openb"
+            ],
+            "pl": [
+                "Rdz Wj Kpł Lb Pwt Joz Sdz Rt 1Sm 2Sm 1Krl 2Krl 1Krn 2Krn Ezd Ne Est Hi Ps Prz Koh Pnp Iz Jr Lm Ez Dn Oz Jl Am Ab Jon Mi Na Ha So Ag Za Ml Mt Mk Łk J Dz Rz 1Kor 2Kor Ga Ef Flp Kol 1Tes 2Tes 1Tm 2Tm Tt Flm Hbr Jk 1P 2P 1J 2J 3J Jud Ap",
+                "1Mojż 2Mojż 3Mojż 4Mojż 5Mojż Joz Sędz Rut 1Sam 2Sam 1Król 2Król 1Kron 2Kron Ezdr Neh Estera Job Psalm Przyp Kazn Pieśń Izaj Jer Treny Ezech Dan Oz Joel Amos Abd Jonasz Mich Nah Hab Sof Agg Zach Mal Mat Marek Łuk Jan Dzieje Rzym 1Kor 2Kor Gal Efez Filip Kol 1Tes 2Tes 1Tym 2Tym Tyt Filem Hebr Jak 1Piotr 2Piotr 1Jan 2Jan 3Jan Juda Obj"
+            ],
+        ]
+        inEveryLanguage { language in
+            let rows = common[language] ?? []
+            XCTAssertEqual(rows.count, 2, language)
+            for row in rows {
+                let forms = row.split(separator: " ").map(String.init)
+                XCTAssertEqual(forms.count, 66, language)
+                for (form, book) in zip(forms, Bible.books) {
+                    XCTAssertEqual(RefParser.books(for: form).map(\.code), [book.code], "\(language) \(form)")
+                }
+            }
+        }
+    }
+
+    /// Dieselbe Kurzform, je Sprache ein anderes Buch.
+    func testSameShortFormMeansAnotherBook() {
+        let expected: [(String, String, String, Int)] = [
+            ("de", "Ez 3,1", "EZK", 3), ("de", "Klgl 3,22", "LAM", 3), ("de", "Dtn 6,4", "DEU", 6), ("de", "Phlm 1", "PHM", 1),
+            ("de", "Jn 2,1", "JHN", 2), ("de", "II Sam 3", "2SA", 3), ("de", "1. Kön 3,5", "1KI", 3), ("de", "Genesis 1,1", "GEN", 1),
+            ("fr", "Mc 4,3", "MRK", 4), ("fr", "Jn 2,1", "JHN", 2), ("fr", "Ésaïe 40", "ISA", 40), ("fr", "Es 40", "ISA", 40),
+            ("es", "Lc 15:1", "LUK", 15), ("es", "Jc 4", "JDG", 4), ("fr", "Jc 4", "JAS", 4),
+            ("it", "Mc 4,3", "MRK", 4), ("it", "Gn 40", "GEN", 40), ("it", "Ab 2", "HAB", 2), ("fr", "Ab 1", "OBA", 1),
+            ("pt", "Jn 2:1", "JON", 2), ("pt", "Jd 1:3", "JUD", 1), ("pt", "Jo 3:16", "JHN", 3), ("pt", "Jó 3:16", "JOB", 3),
+            ("pt", "Sl 23:1", "PSA", 23), ("pl", "J 3,16", "JHN", 3), ("pl", "Łk 15,1", "LUK", 15), ("pl", "Lk 15,1", "LUK", 15),
+            ("nl", "Re 4", "JDG", 4), ("en", "Re 4", "REV", 4), ("en", "1 K 3", "1KI", 3),
+        ]
+        let d = UserDefaults.standard
+        let before = d.string(forKey: AppLang.key)
+        defer { d.set(before, forKey: AppLang.key) }
+        for (language, typed, book, chapter) in expected {
+            d.set(language, forKey: AppLang.key)
+            let hits = RefParser.options(typed, translation: .standard).map(\.chapter)
+            XCTAssertEqual(hits, [ChapterRef(book: book, chapter: chapter)], "\(language) \(typed)")
+        }
+    }
+
+    /// Wirklich mehrdeutig: Die App rät nicht, sondern bietet jede Stelle an, die es gibt.
+    func testAmbiguousFormsOfferEveryBook() {
+        let expected: [(String, String, [String])] = [
+            ("it", "Gn 2", ["JON", "GEN"]), ("it", "Gio 1", ["JOS", "JOB", "JOL", "JON", "JHN"]), ("fr", "Je 3", ["JER", "JHN"]),
+            ("de", "Jo 3", ["JOS", "JOB", "JOL", "JON", "JHN"]), ("de", "Jo 40", ["JOB"]), ("nl", "1 Ko 3", ["1KI", "1CO"]), ("en", "Jud 1", ["JDG", "JUD"]),
+            ("en", "Ez 3", ["EZR", "EZK"]), ("en", "Mc 4", ["MIC", "MRK"]), ("de", "Ho 3", ["SNG", "HOS"]),
+        ]
+        let d = UserDefaults.standard
+        let before = d.string(forKey: AppLang.key)
+        defer { d.set(before, forKey: AppLang.key) }
+        for (language, typed, books) in expected {
+            d.set(language, forKey: AppLang.key)
+            let hits = RefParser.options(typed, translation: .standard)
+            XCTAssertEqual(hits.map(\.chapter.book), books, "\(language) \(typed)")
+            XCTAssertEqual(RefParser.existing(typed, translation: .standard) == nil, books.count > 1, "\(language) \(typed)")
+        }
+    }
 }
 
 /// Wirkung auf dem Speicher: Datei anlegen, schließen, neu öffnen.
@@ -1188,6 +1305,144 @@ final class StorageTests: XCTestCase {
         XCTAssertNil(plan.finishedAt)
         XCTAssertEqual(plan.progress.currentDay, 3)
         XCTAssertFalse(plan.isPartDone(day: 3, ChapterRef(book: "PSA", chapter: 23)))
+    }
+
+    /// Haken zurück löscht nur, was dieser Haken eingetragen hat: Frei Gelesenes bleibt gelesen, mit seinem alten Datum.
+    func testUntickKeepsWhatWasReadFreely() throws {
+        let c = try open()
+        let plan = PlanEnrollment(planID: "psalmen30")
+        c.insert(plan)
+        func psalm(_ n: Int) -> ChapterRef { ChapterRef(book: "PSA", chapter: n) }
+        func stored() throws -> [Int: Date] {
+            Dictionary(try c.fetch(FetchDescriptor<ReadChapter>()).map { ($0.chapter, $0.readAt) }, uniquingKeysWith: { a, _ in a })
+        }
+        let monday = Date(timeIntervalSince1970: 1_797_000_000)
+        let tuesday = monday.addingTimeInterval(86_400), friday = monday.addingTimeInterval(4 * 86_400)
+        // Psalm 1 frei gelesen, danach 1 bis 3 abgehakt, Psalm 3 später noch einmal frei gelesen.
+        ReadingLog.read([psalm(1)], in: c, now: monday)
+        for n in 1...3 {
+            plan.togglePart(day: 0, psalm(n))
+            ReadingLog.read([psalm(n)], ticked: true, in: c, now: tuesday)
+        }
+        ReadingLog.read([psalm(3)], in: c, now: friday)
+        for n in 1...3 { plan.togglePart(day: 0, psalm(n)) }
+        ReadingLog.untick([psalm(1), psalm(2), psalm(3)], in: c)
+        XCTAssertEqual(try stored(), [1: monday, 3: friday])
+        XCTAssertTrue(plan.doneParts.isEmpty)
+    }
+
+    /// Dasselbe Kapitel in zwei Plänen: Ein zurückgenommener Haken nimmt dem anderen nichts weg. Ein beendeter Plan lässt Gelesenes stehen,
+    /// auch wenn man den Plan neu beginnt, abhakt und den Haken zurücknimmt.
+    func testUntickRespectsOtherPlansAndStoppedPlans() throws {
+        let c = try open()
+        let psalm = ChapterRef(book: "PSA", chapter: 23)
+        func tick(_ id: String) throws -> (PlanEnrollment, Int) {
+            let plan = PlanEnrollment(planID: id)
+            c.insert(plan)
+            let day = try XCTUnwrap(plan.plan?.days.first { $0.chapters.contains(psalm) }).index
+            plan.markPart(day: day, psalm)
+            ReadingLog.read([psalm], ticked: true, in: c)
+            return (plan, day)
+        }
+        func isRead() throws -> Bool { try c.fetch(FetchDescriptor<ReadChapter>()).contains { $0.ref == psalm } }
+        let (first, firstDay) = try tick("anfang5")
+        let (second, _) = try tick("psalmen30")
+        first.togglePart(day: firstDay, psalm)
+        ReadingLog.untick([psalm], in: c)
+        XCTAssertTrue(try isRead(), "im zweiten Plan noch abgehakt")
+        ReadingLog.stop(second, in: c)
+        XCTAssertEqual(try c.fetch(FetchDescriptor<PlanEnrollment>()).map(\.planID), ["anfang5"])
+        let (again, day) = try tick("psalmen30")
+        again.togglePart(day: day, psalm)
+        ReadingLog.untick([psalm], in: c)
+        XCTAssertTrue(try isRead(), "im beendeten Durchgang gelesen")
+    }
+
+    /// Nochmals gelesen: „zuletzt gelesen“ zieht nach.
+    func testReadingAgainRenewsDate() throws {
+        let c = try open()
+        let monday = Date(timeIntervalSince1970: 1_797_000_000), friday = monday.addingTimeInterval(4 * 86_400)
+        ReadingLog.read([ChapterRef(book: "MRK", chapter: 1)], in: c, now: monday)
+        ReadingLog.read([ChapterRef(book: "LUK", chapter: 1)], in: c, now: monday.addingTimeInterval(86_400))
+        ReadingLog.read([ChapterRef(book: "MRK", chapter: 1)], in: c, now: friday)
+        let chapters = try c.fetch(FetchDescriptor<ReadChapter>())
+        XCTAssertEqual(chapters.count, 2)
+        let dates = ReadingLog.lastRead(chapters: chapters, enrollments: [])
+        XCTAssertEqual(dates["MRK"], friday)
+        XCTAssertEqual(Shelf.recent(dates, read: Set(chapters.map(\.ref))).map(\.code), ["MRK", "LUK"])
+    }
+
+    /// Ein halb gelesener Tag geht beim ersten offenen Kapitel weiter, ein fertiger beginnt vorn.
+    func testDayOpensAtFirstOpenChapter() throws {
+        let c = try open()
+        let enrollment = PlanEnrollment(planID: "psalmen30")
+        c.insert(enrollment)
+        let plan = try XCTUnwrap(enrollment.plan)
+        func entry() -> Int? { PlanEnrollment.entry(plan, day: 0, enrollment)?.chapter }
+        XCTAssertEqual(entry(), 1)
+        for n in [1, 2, 4] { enrollment.markPart(day: 0, ChapterRef(book: "PSA", chapter: n)) }
+        XCTAssertEqual(entry(), 3)
+        enrollment.complete(day: 0)
+        XCTAssertEqual(entry(), 1)
+        XCTAssertEqual(PlanEnrollment.entry(plan, day: 1, nil)?.chapter, 6)
+        XCTAssertNil(PlanEnrollment.entry(plan, day: 99, enrollment))
+    }
+
+    /// Geänderter Text wird erkannt (dann fragt das Kreuz nach), und ein angefangener Entwurf übersteht das Beenden der App.
+    func testNoteIsNotLostSilently() throws {
+        XCTAssertTrue(NoteEditor.isChanged("Neu", from: nil))
+        XCTAssertTrue(NoteEditor.isChanged("", from: "Merken"))
+        XCTAssertTrue(NoteEditor.isChanged("Merken!", from: "Merken"))
+        XCTAssertFalse(NoteEditor.isChanged("Merken\n", from: "Merken"))
+        XCTAssertFalse(NoteEditor.isChanged(" ", from: nil))
+        let suite = "bibel.draft.\(UUID().uuidString)"
+        let d = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { d.removePersistentDomain(forName: suite) }
+        let one = VerseRef(book: "JHN", chapter: 3, verse: 16), two = VerseRef(book: "JHN", chapter: 3, verse: 17)
+        NoteDraft.keep("angefangen", for: one, defaults: d)
+        NoteDraft.keep("anders", for: two, defaults: d)
+        XCTAssertEqual(NoteDraft.load(one, defaults: d), "angefangen")
+        NoteDraft.keep(nil, for: one, defaults: d)
+        XCTAssertNil(NoteDraft.load(one, defaults: d))
+        XCTAssertEqual(NoteDraft.load(two, defaults: d), "anders")
+        AppReset.deleteEverything(in: try open(), defaults: d)
+        XCTAssertNil(NoteDraft.load(two, defaults: d))
+    }
+
+    /// Eine Notiz gehört zu genau einem Vers; bei mehreren gewählten gibt es sie nicht.
+    func testNoteNeedsOneVerse() {
+        let chapter = ChapterRef(book: "PSA", chapter: 23)
+        XCTAssertEqual(ReaderView.noteVerse([4], in: chapter), VerseRef(book: "PSA", chapter: 23, verse: 4))
+        XCTAssertNil(ReaderView.noteVerse([4, 5], in: chapter))
+        XCTAssertNil(ReaderView.noteVerse([], in: chapter))
+    }
+
+    /// Pflichtangaben für Apple: Einstellungen und Datei-Zeitstempel (der Kern liest sie in `ResultCache`).
+    func testPrivacyManifestNamesBothReasons() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let plist = try XCTUnwrap(try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        let entries = try XCTUnwrap(plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        let reasons = Dictionary(uniqueKeysWithValues: entries.compactMap { entry -> (String, [String])? in
+            guard let type = entry["NSPrivacyAccessedAPIType"] as? String else { return nil }
+            return (type, entry["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [])
+        })
+        XCTAssertEqual(reasons, ["NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1"], "NSPrivacyAccessedAPICategoryFileTimestamp": ["C617.1"]])
+    }
+
+    /// Die Hilfeseiten nennen die Knöpfe so, wie sie in der App heißen.
+    func testHelpPagesNameRealButtons() throws {
+        let docs = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("docs/bibelglaube")
+        let d = UserDefaults.standard
+        let before = d.string(forKey: AppLang.key)
+        defer { d.set(before, forKey: AppLang.key) }
+        for (language, file, old) in [("de", "support.html", ["Aufholen", "Plan verschieben", "Nachlesen", "Ganzer Plan"]),
+                                      ("en", "support-en.html", ["Catch up", "Move plan", "Read missed days", "Whole plan"])] {
+            d.set(language, forKey: AppLang.key)
+            let page = try String(contentsOf: docs.appendingPathComponent(file), encoding: .utf8)
+            for key in ["plans.continueToday", "plan.days"] { XCTAssertTrue(page.contains(T(key)), "\(file) \(T(key))") }
+            for word in old { XCTAssertFalse(page.contains(word), "\(file) \(word)") }
+        }
     }
 
     /// Am fertigen Tag ein Kapitel zurücknehmen öffnet nur dieses; die übrigen bleiben gelesen.
@@ -1515,6 +1770,27 @@ final class ReadAloudTests: XCTestCase {
         XCTAssertEqual(speech.spoken, ["eins", "zwei", "drei"])
         XCTAssertEqual(ended, chapter)
         XCTAssertEqual(audio.state, .idle)
+    }
+
+    /// Als gehört zählt ein Kapitel nur, wenn jeder Vers zu hören war.
+    func testOnlyWholeChapterCountsAsHeard() {
+        func listen(from verse: Int? = nil, _ steps: (ReadAloud, FakeSpeech) -> Void) -> Bool {
+            let speech = FakeSpeech()
+            let audio = ReadAloud(engine: speech)
+            var ended = false
+            audio.onChapterEnd = { _ in ended = true }
+            audio.start(chapter, lines: [(1, "eins"), (2, "zwei"), (3, "drei")], from: verse, language: "de-DE", rate: 1)
+            steps(audio, speech)
+            for _ in 0..<5 where !ended { speech.onFinished?() }
+            XCTAssertTrue(ended)
+            return audio.heardWhole
+        }
+        XCTAssertTrue(listen { _, _ in })
+        XCTAssertTrue(listen(from: 1) { _, _ in })
+        XCTAssertFalse(listen(from: 2) { _, _ in }, "mittendrin begonnen")
+        XCTAssertFalse(listen { audio, _ in audio.skip(1) }, "Vers 1 übersprungen")
+        XCTAssertTrue(listen(from: 2) { audio, _ in audio.skip(-1) }, "zurück an den Anfang und alles gehört")
+        XCTAssertTrue(listen { audio, speech in speech.onFinished?(); audio.setRate(1.2) }, "Tempo ändern überspringt nichts")
     }
 
     func testStartAtVerseSkipAndRate() {

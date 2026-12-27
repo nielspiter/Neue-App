@@ -1760,6 +1760,21 @@
   "en": "The plan ends %d day later. What you have read stays gold."
  },
  {
+  "key": "picker.which",
+  "de": "Welche Stelle meinst du?",
+  "en": "Which passage do you mean?"
+ },
+ {
+  "key": "note.unsaved",
+  "de": "Änderungen an der Notiz sichern?",
+  "en": "Save the changes to this note?"
+ },
+ {
+  "key": "note.discard",
+  "de": "Änderungen verwerfen",
+  "en": "Discard changes"
+ },
+ {
   "key": "plans.starter",
   "de": "Neu in der Bibel? Fang hier an",
   "en": "New to the Bible? Start here"

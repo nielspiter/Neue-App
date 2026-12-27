@@ -350,6 +350,9 @@
 "plans.continueHint" = "Tag %d ist dann heute dran";
 "plans.backlog" = "Der Plan endet %d Tage später. Gelesenes bleibt golden.";
 "plans.backlog1" = "Der Plan endet %d Tag später. Gelesenes bleibt golden.";
+"picker.which" = "Welche Stelle meinst du?";
+"note.unsaved" = "Änderungen an der Notiz sichern?";
+"note.discard" = "Änderungen verwerfen";
 "plans.starter" = "Neu in der Bibel? Fang hier an";
 "book.GEN" = "1. Mose";
 "book.EXO" = "2. Mose";

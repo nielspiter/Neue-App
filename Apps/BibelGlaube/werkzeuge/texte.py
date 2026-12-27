@@ -352,6 +352,10 @@ X = [
  ("plans.continueHint", "Tag %d ist dann heute dran", "Day %d moves to today"),
  ("plans.backlog", "Der Plan endet %d Tage später. Gelesenes bleibt golden.", "The plan ends %d days later. What you have read stays gold."),
  ("plans.backlog1", "Der Plan endet %d Tag später. Gelesenes bleibt golden.", "The plan ends %d day later. What you have read stays gold."),
+ # Mehrdeutige Kurzform, geänderte Notiz (27.12.2026)
+ ("picker.which", "Welche Stelle meinst du?", "Which passage do you mean?"),
+ ("note.unsaved", "Änderungen an der Notiz sichern?", "Save the changes to this note?"),
+ ("note.discard", "Änderungen verwerfen", "Discard changes"),
  ("plans.starter", "Neu in der Bibel? Fang hier an", "New to the Bible? Start here"),
 ]
 

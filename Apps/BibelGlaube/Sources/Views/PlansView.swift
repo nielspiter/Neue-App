@@ -283,10 +283,7 @@ struct PlansView: View {
     }
 
     private func open(_ plan: ReadingPlan, day: Int) {
-        guard let chapters = plan.days[safe: day]?.chapters else { return }
-        // Ein angefangener Tag geht beim ersten offenen Kapitel weiter.
-        let running = active.first { $0.planID == plan.id }
-        guard let next = chapters.first(where: { running?.isPartDone(day: day, $0) != true }) ?? chapters.first else { return }
+        guard let next = PlanEnrollment.entry(plan, day: day, active.first { $0.planID == plan.id }) else { return }
         nav.open(next, plan: .init(planID: plan.id, day: day))
     }
 }
@@ -552,8 +549,7 @@ struct PlanDetailView: View {
         .plusPage($showPlus)
         .confirmationDialog(T("plan.stop.confirm"), isPresented: $confirmStop, titleVisibility: .visible) {
             Button(T("plan.stop"), role: .destructive) {
-                if let e = enrollment, e.finishedAt == nil { context.delete(e) }
-                try? context.save()
+                if let e = enrollment, e.finishedAt == nil { ReadingLog.stop(e, in: context) }
             }
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
@@ -620,10 +616,10 @@ struct PlanDetailView: View {
         Haptics.tick()
         if done {
             e.reopen(day: day.index)
-            ReadingLog.unread(day.chapters, in: context)
+            ReadingLog.untick(day.chapters, in: context)
         } else {
             e.complete(day: day.index)
-            ReadingLog.read(day.chapters, in: context)
+            ReadingLog.read(day.chapters, ticked: true, in: context)
             Achievements.evaluate(context: context, badges: badges)
         }
         try? context.save()
@@ -640,8 +636,8 @@ struct PlanDetailView: View {
     }
 
     private func open(_ day: Int) {
-        guard let first = plan.days[day].chapters.first else { return }
-        nav.open(first, plan: .init(planID: plan.id, day: day))
+        guard let next = PlanEnrollment.entry(plan, day: day, enrollment) else { return }
+        nav.open(next, plan: .init(planID: plan.id, day: day))
     }
 }
 

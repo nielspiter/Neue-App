@@ -350,6 +350,9 @@
 "plans.continueHint" = "El día %d pasa a hoy";
 "plans.backlog" = "El plan termina %d días más tarde. Lo que has leído sigue dorado.";
 "plans.backlog1" = "El plan termina %d día más tarde. Lo que has leído sigue dorado.";
+"picker.which" = "¿Qué pasaje buscas?";
+"note.unsaved" = "¿Guardar los cambios de la nota?";
+"note.discard" = "Descartar los cambios";
 "plans.starter" = "¿Primera vez con la Biblia? Empieza aquí";
 "book.GEN" = "Génesis";
 "book.EXO" = "Éxodo";

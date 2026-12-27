@@ -417,5 +417,8 @@
  "plans.openCount1": "%d giorno da recuperare",
  "plans.continueToday": "Riprendi il piano da oggi",
  "plans.continueHint": "Il giorno %d passa a oggi",
- "plans.starter": "Prima volta con la Bibbia? Inizia qui"
+ "plans.starter": "Prima volta con la Bibbia? Inizia qui",
+ "picker.which": "Quale passo intendi?",
+ "note.unsaved": "Salvare le modifiche alla nota?",
+ "note.discard": "Scarta le modifiche"
 }

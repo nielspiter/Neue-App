@@ -411,7 +411,7 @@ struct ReaderView: View {
     private func markPart(_ ctx: AppNav.PlanContext) {
         guard let enrollment = activeEnrollment(ctx) else { return }
         let dayDone = enrollment.markPart(day: ctx.day, ref)
-        ReadingLog.read([ref], in: context)
+        ReadingLog.read([ref], ticked: true, in: context)
         Achievements.evaluate(context: context, badges: badges)
         guard dayDone else { return }
         Haptics.success()
@@ -423,6 +423,8 @@ struct ReaderView: View {
     // MARK: Gelesen ohne Plan
 
     private func noteReadIfDone() {
+        // Beim Vorlesen rollt der Text von selbst ans Ende: Dann zählt, was zu hören war (`heard`).
+        guard audio.state == .idle else { return }
         guard endSeen == ref, stayedIn == ref else { return }
         markRead()
     }
@@ -440,13 +442,16 @@ struct ReaderView: View {
         audio.start(ref, lines: lines, from: nav.focusVerse, language: translation.speechLanguage, rate: speechRate)
     }
 
-    /// Kapitel zu Ende gehört: zählt als gelesen; weiter mit dem nächsten Kapitel des Plan-Tags oder des Buchs.
+    /// Kapitel zu Ende gehört: zählt als gelesen, wenn es ganz zu hören war; weiter mit dem nächsten Kapitel des Plan-Tags oder des Buchs.
     private func heard(_ chapter: ChapterRef) {
-        ReadingLog.read([chapter], in: context)
-        Achievements.evaluate(context: context, badges: badges)
+        let isWhole = audio.heardWhole
+        if isWhole {
+            ReadingLog.read([chapter], in: context)
+            Achievements.evaluate(context: context, badges: badges)
+        }
         if let ctx = nav.planContext {
             let next = PlanCatalog.plan(ctx.planID)?.days[safe: ctx.day]?.chapters.drop { $0 != chapter }.dropFirst().first
-            markPart(ctx)
+            if isWhole { markPart(ctx) }
             // Tag geschafft: Die Feier steht im Bild, nicht weiterlesen.
             guard let next, finished == nil else { return }
             nav.open(next, plan: ctx)
@@ -764,6 +769,9 @@ struct ReaderView: View {
     private var actions: some View {
         // Die Gratis-Grenze steht schon am Knopf, nicht erst nach dem Tippen.
         action("pencil", needsPlusForNote ? "\(T("action.note")) · Plus" : T("action.note")) { openNote() }
+            // Eine Notiz gehört zu einem Vers, wie „Vergleichen“.
+            .disabled(noteVerse == nil)
+            .opacity(noteVerse == nil ? 0.4 : 1)
         action("bookmark", T("action.bookmark")) { toggleBookmark() }
         action(copied ? "checkmark" : "doc.on.doc", T("action.copy")) { copySelection() }
         action("rectangle.split.1x2", T("action.compare")) { compareTarget = selectedRefs.first }
@@ -851,12 +859,19 @@ struct ReaderView: View {
 
     /// Eine neue Notiz ginge über die Gratis-Grenze; vorhandene dürfen immer weiter bearbeitet werden.
     private var needsPlusForNote: Bool {
-        guard let first = selectedRefs.first, !(marks.first { $0.ref == first }?.hasNote ?? false) else { return false }
+        guard let first = noteVerse, !(marks.first { $0.ref == first }?.hasNote ?? false) else { return false }
         return FreeLimits.isReached(marks.filter(\.hasNote).count, FreeLimits.notes, hasAccess: core.purchases.hasAccess)
     }
 
+    /// Vers, an den die Notiz käme: nur bei genau einem gewählten, sonst hinge sie ungefragt am ersten.
+    static func noteVerse(_ selected: Set<Int>, in chapter: ChapterRef) -> VerseRef? {
+        guard selected.count == 1, let verse = selected.first else { return nil }
+        return VerseRef(book: chapter.book, chapter: chapter.chapter, verse: verse)
+    }
+    private var noteVerse: VerseRef? { ReaderView.noteVerse(selected, in: ref) }
+
     private func openNote() {
-        guard let first = selectedRefs.first else { return }
+        guard let first = noteVerse else { return }
         if needsPlusForNote {
             showPlus = true
             return
@@ -940,6 +955,22 @@ enum RecentChapters {
     }
 }
 
+/// Angefangene Notizen: Beendet iOS die App im Hintergrund, steht der ungesicherte Text beim nächsten Öffnen der Notiz wieder da.
+enum NoteDraft {
+    static let key = "bibel.noteDrafts"
+
+    static func load(_ ref: VerseRef, defaults: UserDefaults = .standard) -> String? {
+        (defaults.dictionary(forKey: key) as? [String: String])?[ref.id]
+    }
+
+    /// `nil` vergisst den Entwurf (gesichert oder verworfen).
+    static func keep(_ text: String?, for ref: VerseRef, defaults: UserDefaults = .standard) {
+        var all = (defaults.dictionary(forKey: key) as? [String: String]) ?? [:]
+        all[ref.id] = text
+        if all.isEmpty { defaults.removeObject(forKey: key) } else { defaults.set(all, forKey: key) }
+    }
+}
+
 /// Notiz zu einem Vers.
 struct NoteEditor: View {
     let ref: VerseRef
@@ -948,7 +979,9 @@ struct NoteEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(BadgeStore.self) private var badges
     @Query private var marks: [VerseMark]
+    @Environment(\.scenePhase) private var scenePhase
     @State private var draft = ""
+    @State private var askBeforeClosing = false
     @FocusState private var focused: Bool
 
     private var existing: VerseMark? { marks.first { $0.ref == ref } }
@@ -972,22 +1005,34 @@ struct NoteEditor: View {
             .scrollEdges()
             .padding(24)
         }
-        .sheetPage(ref.label) { dismiss() }
+        .sheetPage(ref.label) { if isChanged { askBeforeClosing = true } else { dismiss() } }
         .bottomAction {
             Button(action: save) { Text(T("common.save")).frame(maxWidth: .infinity, minHeight: 56) }
                 .buttonStyle(.ink)
         }
         .tint(Palette.accent)
         .onAppear {
-            draft = existing?.note ?? ""
+            draft = NoteDraft.load(ref) ?? existing?.note ?? ""
             focused = true
         }
-        // Geänderte Notiz: Herunterwischen verwirft nichts, dafür gibt es das Kreuz und „Sichern“.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { NoteDraft.keep(isChanged ? draft : nil, for: ref) }
+        }
+        // Zu heißt hier immer: gesichert, bewusst verworfen oder unverändert.
+        .onDisappear { NoteDraft.keep(nil, for: ref) }
+        // Geänderte Notiz: Herunterwischen verwirft nichts, das Kreuz fragt nach.
         .interactiveDismissDisabled(isChanged)
+        .confirmationDialog(T("note.unsaved"), isPresented: $askBeforeClosing, titleVisibility: .visible) {
+            Button(T("common.save"), action: save)
+            Button(T("note.discard"), role: .destructive) { dismiss() }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
     }
 
-    private var isChanged: Bool {
-        draft.trimmingCharacters(in: .whitespacesAndNewlines) != (existing?.note ?? "")
+    private var isChanged: Bool { NoteEditor.isChanged(draft, from: existing?.note) }
+
+    static func isChanged(_ draft: String, from note: String?) -> Bool {
+        draft.trimmingCharacters(in: .whitespacesAndNewlines) != (note ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func save() {

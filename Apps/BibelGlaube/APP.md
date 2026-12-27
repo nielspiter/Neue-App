@@ -31,7 +31,10 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 - Gebete liegen unter „Ich“.
 - Unterseiten: eigener Kopf (`subPage`), Wischen vom Rand bleibt über `SwipeBack` erhalten, im Leser über eine eigene Geste.
 - Vorlesen: Stimme des iPhones, ohne Internet; geht auf Pause, wenn die App in den Hintergrund geht (kein Hintergrund-Ton angemeldet).
-- Lesetag und gelesenes Kapitel: letztes Kapitelende gesehen und mindestens 15 Sekunden geöffnet, ganz gehört, im Plan abgehakt oder Vers markiert.
+- Lesetag und gelesenes Kapitel: letztes Kapitelende gesehen und mindestens 15 Sekunden geöffnet, ganz gehört (ab Vers 1, ohne Sprung), im Plan abgehakt oder Vers markiert.
+- Haken zurücknehmen löscht nur, was dieser Haken eingetragen hat (`ReadChapter.onlyTicked`, `ReadingLog.untick`): Frei Gelesenes, in einem anderen Plan Abgehaktes und Kapitel eines beendeten Plans bleiben. Nochmals gelesen erneuert das Datum.
+- Stelle eintippen: Kurzformen je Sprache in `BookAbbreviations` (die eigene Sprache zuerst, dann Deutsch/Englisch, dann die übrigen). Ist eine Form wirklich mehrdeutig (italienisch „Gn“: Jona oder Genesis), rät die App nicht, sondern bietet alle Stellen an, die es gibt.
+- Notiz: nur bei genau einem gewählten Vers. Geänderten Text verwirft das Kreuz nur nach Rückfrage; beendet iOS die App im Hintergrund, steht der Entwurf beim nächsten Öffnen der Notiz wieder da (`NoteDraft`).
 - Aufbau-Variante: eigene Menüleiste mit fünf Reitern ohne Kamera-Knopf (Leitbild-Menü); Einstieg `planThenMain`; Bezahlseite, Einstellungen und Begrüßung als eigene Seiten (Gründe unten).
   Noch keine Zeile in `docs/VARIANTEN.md` (bitte beim Kern-Strang eintragen lassen).
 - Daten: nur auf dem iPhone (SwiftData). Kein Teilen über iCloud (Inhaber 13.12.). Teilen eines Verses nur über das Teilen-Menü von iOS.

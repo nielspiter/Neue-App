@@ -17,6 +17,8 @@ struct BookPickerView: View {
     @State private var book: String
     @State private var typed = ""
     @State private var typedFailed = false
+    /// Mehrere Bücher können gemeint sein (italienisch „Gn“): alle zur Wahl statt eines geratenen.
+    @State private var typedChoices: [VerseRef] = []
     @State private var showSearch = false
 
     init(current: ChapterRef, onPick: @escaping (ChapterRef, Int?) -> Void) {
@@ -46,7 +48,10 @@ struct BookPickerView: View {
                     .autocorrectionDisabled()
                     .submitLabel(.go)
                     .onSubmit(goToTyped)
-                    .onChange(of: typed) { _, _ in typedFailed = false }
+                    .onChange(of: typed) { _, _ in
+                        typedFailed = false
+                        typedChoices = []
+                    }
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 48)
@@ -60,29 +65,14 @@ struct BookPickerView: View {
             }
 
             let recent = RecentChapters.load()
-            if !recent.isEmpty {
-                Text(T("picker.recent"))
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
-                    .padding(.horizontal, 24).padding(.top, 12)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(recent, id: \.self) { r in
-                            Button { pick(r) } label: {
-                                Text(r.label)
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(Palette.ink)
-                                    .padding(.horizontal, 12)
-                                    .frame(minHeight: 36)
-                                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.line, lineWidth: 1))
-                                    .frame(minHeight: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.horizontal, 24)
+            if !typedChoices.isEmpty {
+                placeRow(T("picker.which"), typedChoices) { choice in
+                    // Vers 0: nur ein Kapitel getippt.
+                    let chapter = ChapterRef(book: choice.book, chapter: choice.chapter)
+                    placeButton(choice.verse > 0 ? choice.label : chapter.label) { pick(chapter, verse: choice.verse > 0 ? choice.verse : nil) }
                 }
-                .accessibilityLabel(T("picker.recent"))
+            } else if !recent.isEmpty {
+                placeRow(T("picker.recent"), recent) { r in placeButton(r.label) { pick(r) } }
             }
 
             HStack(spacing: 22) {
@@ -102,6 +92,34 @@ struct BookPickerView: View {
         .paperBackground()
         .tint(Palette.accent)
         .sheet(isPresented: $showSearch) { SearchSheet { dismiss() } }
+    }
+
+    /// Überschrift und darunter Stellen nebeneinander: zuletzt gelesen oder, was mit der getippten Stelle gemeint sein kann.
+    private func placeRow<Place: Hashable, Item: View>(_ title: String, _ places: [Place], @ViewBuilder item: @escaping (Place) -> Item) -> some View {
+        Group {
+            Text(title)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                .padding(.horizontal, 24).padding(.top, 12)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) { ForEach(places, id: \.self) { item($0) } }
+                    .padding(.horizontal, 24)
+            }
+            .accessibilityLabel(title)
+        }
+    }
+
+    private func placeButton(_ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.ink)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 36)
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.line, lineWidth: 1))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// Bücher links, Kapitel rechts (normale Schriftgrößen).
@@ -241,7 +259,14 @@ struct BookPickerView: View {
     }
 
     private func goToTyped() {
-        if let hit = RefParser.existing(typed) { pick(hit.chapter, verse: hit.verse) } else { typedFailed = true }
+        let hits = RefParser.options(typed)
+        if hits.count > 1 {
+            typedChoices = hits.map { VerseRef(book: $0.chapter.book, chapter: $0.chapter.chapter, verse: $0.verse ?? 0) }
+        } else if let hit = hits.first {
+            pick(hit.chapter, verse: hit.verse)
+        } else {
+            typedFailed = true
+        }
     }
 
     private func pick(_ ref: ChapterRef, verse: Int? = nil) {
@@ -294,13 +319,15 @@ struct SearchContent: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 field.padding(.top, 8)
                 // Wer eine Stelle statt eines Wortes tippt („Joh 3,16“), kommt direkt hin.
-                if let place = typedPlace {
+                // Ist die Kurzform mehrdeutig, steht jede mögliche Stelle da.
+                let places = typedPlaces
+                ForEach(places) { place in
                     Button { onOpen(place) } label: { LineRow(title: T("search.open", place.label)) }
                         .buttonStyle(.plain)
                         .hairlineBelow()
                         .padding(.top, 8)
                 }
-                if !searched.isEmpty && !(typedPlace != nil && result.hits.isEmpty) {
+                if !searched.isEmpty && !(!places.isEmpty && result.hits.isEmpty) {
                     SectionLabel(countText).padding(.top, 20).padding(.bottom, 4)
                     ForEach(result.hits.indices, id: \.self) { i in hitRow(result.hits[i]) }
                 }
@@ -354,9 +381,9 @@ struct SearchContent: View {
         .hairlineBelow()
     }
 
-    private var typedPlace: VerseRef? {
-        guard query.rangeOfCharacter(from: .decimalDigits) != nil, let hit = RefParser.existing(query) else { return nil }
-        return VerseRef(book: hit.chapter.book, chapter: hit.chapter.chapter, verse: hit.verse ?? 1)
+    private var typedPlaces: [VerseRef] {
+        guard query.rangeOfCharacter(from: .decimalDigits) != nil else { return [] }
+        return RefParser.options(query).map { VerseRef(book: $0.chapter.book, chapter: $0.chapter.chapter, verse: $0.verse ?? 1) }
     }
 
     /// Ehrliche Anzahl: auch, wenn nur die ersten Treffer gezeigt werden.

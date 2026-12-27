@@ -350,6 +350,9 @@
 "plans.continueHint" = "Dag %d is dan vandaag aan de beurt";
 "plans.backlog" = "Het plan eindigt %d dagen later. Wat je hebt gelezen, blijft goud.";
 "plans.backlog1" = "Het plan eindigt %d dag later. Wat je hebt gelezen, blijft goud.";
+"picker.which" = "Welk gedeelte bedoel je?";
+"note.unsaved" = "Wijzigingen in de notitie opslaan?";
+"note.discard" = "Wijzigingen niet opslaan";
 "plans.starter" = "Nieuw met de Bijbel? Begin hier";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";

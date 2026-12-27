@@ -350,6 +350,9 @@
 "plans.continueHint" = "Le jour %d passe à aujourd’hui";
 "plans.backlog" = "Le plan se termine %d jours plus tard. Ce que tu as lu reste doré.";
 "plans.backlog1" = "Le plan se termine %d jour plus tard. Ce que tu as lu reste doré.";
+"picker.which" = "Quel passage cherches-tu ?";
+"note.unsaved" = "Enregistrer les modifications de la note ?";
+"note.discard" = "Abandonner les modifications";
 "plans.starter" = "Première fois avec la Bible ? Commence ici";
 "book.GEN" = "Genèse";
 "book.EXO" = "Exode";

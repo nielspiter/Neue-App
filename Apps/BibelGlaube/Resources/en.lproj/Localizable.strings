@@ -350,6 +350,9 @@
 "plans.continueHint" = "Day %d moves to today";
 "plans.backlog" = "The plan ends %d days later. What you have read stays gold.";
 "plans.backlog1" = "The plan ends %d day later. What you have read stays gold.";
+"picker.which" = "Which passage do you mean?";
+"note.unsaved" = "Save the changes to this note?";
+"note.discard" = "Discard changes";
 "plans.starter" = "New to the Bible? Start here";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";

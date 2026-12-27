@@ -350,6 +350,9 @@
 "plans.continueHint" = "Dzień %d wypadnie dzisiaj";
 "plans.backlog" = "Plan skończy się %d dni później. To, co przeczytane, pozostanie złote.";
 "plans.backlog1" = "Plan skończy się %d dzień później. To, co przeczytane, pozostanie złote.";
+"picker.which" = "O który fragment ci chodzi?";
+"note.unsaved" = "Zapisać zmiany w notatce?";
+"note.discard" = "Odrzuć zmiany";
 "plans.starter" = "Pierwszy raz z Biblią? Zacznij tutaj";
 "book.GEN" = "Rodzaju";
 "book.EXO" = "Wyjścia";

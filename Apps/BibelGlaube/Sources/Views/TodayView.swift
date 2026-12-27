@@ -185,7 +185,7 @@ struct TodayView: View {
         let day = step.day.index
         let wasDone = step.enrollment.isPartDone(day: day, chapter)
         let dayDone = step.enrollment.togglePart(day: day, chapter)
-        if wasDone { ReadingLog.unread([chapter], in: context) } else { ReadingLog.read([chapter], in: context) }
+        if wasDone { ReadingLog.untick([chapter], in: context) } else { ReadingLog.read([chapter], ticked: true, in: context) }
         Achievements.evaluate(context: context, badges: badges)
         guard dayDone else { return }
         Haptics.success()

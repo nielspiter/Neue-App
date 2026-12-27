@@ -417,5 +417,8 @@
  "plans.openCount1": "Zaległe dni: %d",
  "plans.continueToday": "Kontynuuj plan od dziś",
  "plans.continueHint": "Dzień %d wypadnie dzisiaj",
- "plans.starter": "Pierwszy raz z Biblią? Zacznij tutaj"
+ "plans.starter": "Pierwszy raz z Biblią? Zacznij tutaj",
+ "picker.which": "O który fragment ci chodzi?",
+ "note.unsaved": "Zapisać zmiany w notatce?",
+ "note.discard": "Odrzuć zmiany"
 }
