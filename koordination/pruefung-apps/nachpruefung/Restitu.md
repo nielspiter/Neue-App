@@ -140,3 +140,127 @@ Bau, Tests, Gerät, echter Kauf, Register des Bundesamts für Justiz, Erreichbar
 - Fristen je Land: https://www.flight-delayed.com/en/statute-of-limitations (Portal, keine amtliche Quelle)
 - Neues Recht: https://www.oeamtc.at/mitgliedschaft/leistungen/rechtsberatung/neue-eu-fluggastrechte-ab-23-oktober-2027-87343293 · https://www.fluege.de/travel-insights/information/eu-fluggastrechte-reform-2026/
 - M4a (Art. 5 und 7) sowie die Einordnung von QS, JU und RK stammen aus Fachwissen, nicht aus einer hier geöffneten Quelle.
+
+---
+
+# 27.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Quelltext der App gelesen; `Rules.swift` (Beträge und Fristen) unverändert unter Linux übersetzt und mit 27 eigenen Fällen gerechnet. Kein iPhone, kein Mac.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Letzter grüner Prüflauf bei GitHub | `221c9642e` (22.12.) | Lauf 51043144215, vor den Korrekturen M1 bis M28 und vor dem Umbau |
+| Laut Commit-Text „auf dem Mac geprüft, Tests grün“ | `867a7c88e` | kein Lauf dazu bei GitHub |
+| Heute | `08c9223ce` | Commit-Text „ungetestet“, kein Lauf bei GitHub; 149 Tests im Quelltext, hier nicht ausgeführt |
+
+Pfade ohne Ordner liegen unter `Apps/Restitu/Sources/` oder `Sources/Views/`. „Alt“ = `862a6baad`.
+
+**Urteil: noch nicht bestanden.** Kein schwerer Mangel. Beträge und Fristen für Flug, Bahn und Bus stimmen in den gerechneten Fällen, keine Hauptfunktion ist verloren, und fast alle Mängel vom 24.12. sind behoben. Offen sind sechs mittlere Mängel (N1 bis N6), und der heutige Stand ist ungetestet.
+
+## 1. Funktionen vorher und heute
+
+| Funktion vor dem Umbau | Heute | Ergebnis, Beleg |
+|---|---|---|
+| Bordkarte lesen oder eintippen; Flug, Bahn, Bus | da, jetzt in Schritten | bestanden, CheckView; Rest N1 |
+| Ergebnis mit Betrag, Gründen, Quelle, Sicherheit | da, Gründe zusätzlich in Kurzform | bestanden, `testEveryReasonHasAShortForm` vorhanden |
+| Brief und Erinnerung, kopieren, teilen, gesendeten Wortlaut ansehen | da, dazu Frage „Haben Sie den Brief gesendet?“ | bestanden, LetterView; Reste N3, N4 |
+| Schritte zurücknehmen, Tag wählen | da | bestanden, StepDateSheet, `testEveryStepCanBeUndone` |
+| Akten, Jahresauswahl, zurückgeholter Betrag | da | bestanden, FilesView:63-91 |
+| Treppenkurve übers Jahr | weg, Summe bleibt | klein, ohne Folgen |
+| Frage im Einstieg „Worum geht es Ihnen vor allem?“ | weg | klein, ohne Folgen |
+| Sammelklagen, Akte dazu, Weg ins Register | da | bestanden, ProceedingsView; Rest K1 |
+| Sicherung, Alles löschen, Sprache, Abo, Datenblatt, Hilfe | da | bestanden, ProfileView; Reste K8, K9 |
+
+**Tests:** 72 beim Lauf 6, heute 149. Entfernt wurden nur Prüfungen für Teile, die es nicht mehr gibt (Treppenkurve, altes Fristband, alte Textzeilen). Keine Rechen- oder Fristprüfung wurde abgeschwächt.
+
+## 2. Versprochenes und Regeln
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Flug: 250/400/600 €, 3 Stunden, 14 Tage, Kürzung bei Ersatzflug, EU-Flüge höchstens 400 € | bestanden | nachgerechnet, 13 Fälle; Rules:219-330 |
+| Flug: neues Recht ab 23.10.2027 | Starttag bestanden, Einzelwerte nicht belegt | Starttag und Fundstelle durch Suche bestätigt; „9 Monate“ und „halber Betrag bis 4 Stunden“ nur in Fachpresse, Berichte uneinheitlich, Verordnungstext hier gesperrt |
+| Bahn: 25 %/50 %, unter 4 € nichts, Hin- und Rückfahrt halb, Zeitkarten-Pauschalen, höhere Gewalt | bestanden | nachgerechnet, 9 Fälle; 4 € und die Pauschalen 1,50/2,25/5/7,50 € durch Suche bestätigt, 10/15 € (BahnCard 100) nicht; Ausnahme K2 |
+| Bus: über 120 Minuten, ab 250 km, 50 % | bestanden | nachgerechnet, 4 Fälle; Brief siehe N4 |
+| Schiff | fehlt, wird nirgends versprochen | Suche in Quelltext, Texten und Ladentext ohne Treffer |
+| Verjährung, 3 Monate, Schlichtung nach 2 Monaten, Jahreswechsel, Zeitumstellung | bestanden | 27.12.2026 → 31.12.2029; 1.1.2027 → 31.12.2030; Brief 24.12. → ab 25.2.2027; Tage über beide Umstellungen richtig |
+| Erinnerungen | teilweise | N5, K3, K4 |
+| Sammelklagen echt, mit Aktenzeichen, Frist, Stand | bestanden | `pruefe_verfahren.py`: 7 Klagen, Stand 24.12.2026. Durch Suche bestätigt: HanseWerk bis 7.1.2027, Urteil 18.2.2027; Vodafone I-12 VKl 1/23, Termin 3.11.2027; 1&1 noch ohne Register. Aktenzeichen der übrigen nicht am Register geprüft |
+| Abgelaufene Klagen gekennzeichnet | bestanden | geschlossen nach dem letzten Tag, Berliner Zeit; Hinweis bei Stand älter als 30 Tage |
+| Keine Rechtsberatung vorgetäuscht | bestanden | Hinweis in App und Ladentext |
+| Fälle und Belege gehen nicht verloren | bestanden, soweit lesbar | Akten bleiben nach Abo-Ende offen; Sicherung mit Rückweg (`testBackupRoundTrip`); Belege speichert die App nicht und verspricht es nicht |
+| Was das Gerät verlässt | bestanden | keine KI; einziger Abruf ist die Klagen-Liste, ohne Angaben über den Nutzer; steht im Datenblatt, Rest K8 |
+| Gratis eine offene Akte, Plus unbegrenzt, 7 Tage nur im Jahresabo | bestanden | Sperre an allen drei Stellen (CheckView:390, ProceedingsView:120 und 315); echter Kauf nicht geprüft |
+| 8 Sprachen | bestanden | `check_strings.py` ohne Fehler |
+| Datenschutz-Datei | nicht bestanden | N6 |
+
+**Frühere Mängel:** M1 bis M14, M16, M17, M19, M20 und M23 bis M26 behoben, M15 nach Quelltext behoben. M18 (neues Flugrecht) eingebaut, Einzelwerte offen, siehe oben. M28 (Name, Anschrift, E-Mail in `docs/restitu/privacy.html`) offen, Sache des Inhabers. M21, M22 und M27 nicht einzeln nachgeprüft.
+
+## 3. Mängel, mittel
+
+### N1: Vorab abgesagter Flug lässt sich nicht eintragen
+- **Ablauf:** Der Flug nächste Woche wird heute gestrichen. Das Datum geht nur bis heute (CheckView:914, CaseDetailView:736). Eine Bordkarte für einen kommenden Tag bekommt still das Datum vom Vorjahr (Claims:27, `BoardingPass.date`).
+- **Folge:** falscher Reisetag in Brief und Fristen, oder warten bis zum Flugtag. **Häufigkeit:** gelegentlich, bei jeder Absage im Voraus.
+- **Lösung:** bei Ausfall Tage in der Zukunft erlauben; bei der Bordkarte den nächstliegenden Tag nehmen.
+- **Test:** Bordkarte Tag 3, heute 27.12.2026 → 3.1.2027; Ausfall in 7 Tagen lässt sich anlegen.
+
+### N2: Bahn und Bus ohne Hinweis auf das Land
+- **Ablauf:** Fahrt in Großbritannien oder der Schweiz eingeben. Die App fragt nicht nach dem Land und nennt trotzdem die EU-Regel als erfüllt (RailRules, `check.sentence.rail`). Auch die Ausnahmen einzelner EU-Staaten für Nah- und Regionalzüge fehlen.
+- **Folge:** ein Anspruch wird genannt, den es so nicht gibt. **Häufigkeit:** in Deutschland selten, bei Nutzern im Ausland häufig (8 Sprachen).
+- **Lösung:** fragen „Fahrt in der EU?“; bei Nein kein Betrag; Hinweis auf Ausnahmen im Nahverkehr.
+- **Test:** außerhalb der EU → kein Betrag, kein Brief.
+
+### N3: Angaben in der Akte ändern, Betrag bleibt alt
+- **Ablauf:** In der Akte Start, Ziel, Datum oder Unternehmen ändern (CaseDetailView:705-755). Betrag und Gründe werden nicht neu berechnet. Verspätung und Ticketpreis lassen sich dort gar nicht ändern.
+- **Folge:** Der Brief kann einen Betrag fordern, der nicht zur Strecke passt. **Häufigkeit:** gelegentlich, nach Tippfehlern.
+- **Lösung:** nach einer Änderung neu prüfen und den neuen Betrag zeigen, oder diese Felder nur über „Prüfen“ ändern.
+- **Test:** Ziel von 1.200 auf 2.000 km ändern → 400 statt 250 €.
+
+### N4: Bus-Brief behauptet etwas, das der Nutzer nicht gesagt hat
+- **Ablauf:** Auf die Frage nach der Wahl zwischen Weiterfahrt und Erstattung „Weiß ich nicht“ antworten. Der Brief schreibt trotzdem „Eine Wahl … wurde mir nicht angeboten“ (`LetterBuilder.groundWhat`); die Antwort wird nicht in der Akte gespeichert.
+- **Folge:** möglicherweise falsche Aussage unter dem Namen des Nutzers. **Häufigkeit:** gelegentlich, nur Bus.
+- **Lösung:** Antwort speichern; bei „Weiß ich nicht“ den Satz weglassen.
+- **Test:** Antwort offen → Satz fehlt, in allen 8 Sprachen.
+
+### N5: Abgelehnte Fälle verlieren die Erinnerung an die Verjährung
+- **Ablauf:** Akte auf „Abgelehnt“ setzen. Der Plan nimmt nur offene Akten (RestituApp, `plans`: `where c.isOpen`), „abgelehnt“ zählt nicht dazu (Models, `isOpen`).
+- **Folge:** Gerade nach einer Ablehnung fehlt die Warnung, obwohl der Ladentext sie vor der Verjährung verspricht. Trägt der Nutzer danach die Schlichtung ein, kommt sie wieder. **Häufigkeit:** häufig, Ablehnungen sind üblich.
+- **Lösung:** beim Flug auch für abgelehnte Akten planen, bis der Nutzer sie abschließt.
+- **Test:** abgelehnte Flug-Akte → Erinnerung `restitu.lim.` ist geplant.
+
+### N6: Datenschutz-Datei unvollständig
+- **Ablauf:** `Resources/PrivacyInfo.xcprivacy` nennt nur CA92.1. Der gemeinsame Kern liest Dateizeitstempel (`ResultCache.swift:40` und `:65`), C617.1 fehlt. Bei JagdKarte als N3 mittel gewertet.
+- **Folge:** Rückfrage oder Ablehnung beim Hochladen möglich. **Häufigkeit:** betrifft jede Einreichung, nicht den Alltag.
+- **Lösung:** Dateizeitstempel mit C617.1 ergänzen. **Test:** wie `testPrivacyFileNamesBothReasons` bei JagdKarte.
+
+## 4. Mängel, klein
+
+| Nr. | Mangel | Häufigkeit | Lösung und Test |
+|---|---|---|---|
+| K1 | Klage zur My BahnCard (vzbv gegen DB Fernverkehr, OLG Frankfurt) fehlt; Register noch nicht offen, keine Frist läuft | einmalig | wie 1&1 als „noch nicht möglich“ aufnehmen; Prüfskript |
+| K2 | Zeitkarte unter 4 € mit höherer Gewalt: Brief über 1,50 € möglich, sonst richtig gesperrt (nachgerechnet, Rules, Zweig `season`) | selten | Sammel-Hinweis auch hier; Test `canClaim == false` |
+| K3 | Schon gezeigte Mitteilung bleibt stehen, wenn das Geld da ist oder die Akte gelöscht wird (`ReminderPlanner.refresh` entfernt nur geplante) | gelegentlich | gezeigte mit entfernen; Test auf die Kennungen |
+| K4 | Liegt der Erinnerungstag schon zurück (Bahn/Bus weniger als 14 Tage vor Ende, Flug Ausland nach 300 Tagen), kommt keine Erinnerung | gelegentlich | dann am nächsten Morgen erinnern; Test Reise vor 80 Tagen |
+| K5 | Kamera verboten: Text sagt „Dieses Gerät kann keinen Strichcode lesen“, kein Weg in die Einstellungen | selten | eigener Text mit Knopf; Test je Zustand |
+| K6 | Kürzel „LH“ und Nummer „LH1172“ ergeben „LH LH1172“ im Brief (`makeCase`) | gelegentlich | doppeltes Kürzel streichen; Test |
+| K7 | Klagen-Liste wird je App-Start nur einmal geladen; ohne Netz gilt der Versuch als erledigt (`didRefresh`) | selten | erst nach Erfolg merken; Test mit Fehlschlag |
+| K8 | Datenblatt sagt, die Liste lade beim Öffnen von „Sammelklagen“; bei einer Klagen-Akte lädt sie schon beim Start (RootView:59) | selten | Satz ergänzen |
+| K9 | Briefsprache ist immer die App-Sprache, ohne Hinweis bei ausländischen Unternehmen; Empfänger nur mit Namen, ohne Anschrift | gelegentlich | Sprache im Brief wählbar; Hinweis auf Kontaktseite |
+| K10 | Wird der Brief an einem späteren Tag als gesendet bestätigt, speichert die App den Wortlaut mit diesem Tag statt mit dem wirklich geteilten Datum | selten | geteilten Wortlaut speichern; Test |
+| K11 | Eine angemeldete Klage belegt den einzigen Gratis-Platz oft jahrelang | gelegentlich | angemeldete Klagen nicht mitzählen (Entscheidung nötig) |
+| K12 | `VORSTELLUNG.md` und `BEGRUENDUNG.md` beschreiben den alten Aufbau | – | Unterlagen nachziehen |
+
+Nie gebaut, im Ladentext nicht versprochen: Foto-Prüfung, Beleg-Mappe als PDF, automatische Flugdaten.
+
+## 5. Nicht prüfbar
+- Bau und Tests der App: kein Prüflauf zu `08c9223ce`, hier kein Mac.
+- **Wartet auf Fotos:** alle Bildschirme nach dem Umbau.
+- iPhone: echte Bordkarte, Mitteilungen, echter Kauf, Wiederherstellen.
+- Verordnungstext 2026/2202, Verbandsklageregister, veröffentlichte Klagen-Liste, Datenschutz- und Hilfeseite (hier gesperrt).
+- Übersetzungen durch Muttersprachler.
+
+## 6. Quellen (Suche am 27.12.2026, Seiten selbst nicht geöffnet)
+- HanseWerk: https://www.vzbv.de/pressemitteilungen/sammelklage-gegen-hansewerk-letzte-chance-zur-anmeldung · Vodafone: https://www.notebookcheck.com/Vodafone-Sammelklage-Gerichtstermin-steht-endlich-fest-Kunden-koennen-noch-mitmachen.1482711.0.html
+- 1&1: https://www.vzbv.de/pressemitteilungen/verbraucherzentrale-startet-sammelklage-gegen-11 · My BahnCard: https://www.verbraucherzentrale.de/node/128069
+- Neues Flugrecht: https://www.efta.int/eea-lex/32026R2202 · https://www.fluege.de/travel-insights/information/eu-fluggastrechte-reform-2026/
+- Bahn: https://www.verbraucherzentrale.de/en/node/12080 · https://www.bahn.de/faq/entschaedigung-zeitkarten · Ausnahmen der Staaten: https://transport.ec.europa.eu/transport-themes/passenger-rights/rail_en
+- Dass die EU-Bahnregel in Großbritannien und der Schweiz nicht gilt (N2), stammt aus Fachwissen, nicht aus einer geöffneten Quelle.
