@@ -41,6 +41,8 @@ private final class Geraet: TVClient, @unchecked Sendable {
     var programm: [String] = []
     /// So lange braucht er für die Antwort auf die Frage nach dem Sender.
     var bedenkzeit: Double = 0
+    /// So oft wurde er nach dem Sender gefragt.
+    var gefragt = 0
     init(_ device: TVDevice) { self.device = device }
     func connect(anew: Bool) async throws { if !erreichbar { throw TVError.notReachable } }
     func send(_ key: TVKey) async throws {
@@ -51,6 +53,7 @@ private final class Geraet: TVClient, @unchecked Sendable {
     func type(_ text: String) async throws {}
     func launch(_ id: String) async throws { if !erreichbar { throw TVError.notReachable } }
     func station() async throws -> String? {
+        gefragt += 1
         if bedenkzeit > 0 { try await Task.sleep(nanoseconds: UInt64(bedenkzeit * 1_000_000_000)) }
         if let jetzt = programm.first { return jetzt }
         return sender.count > 1 ? sender.removeFirst() : sender.first ?? nil
@@ -69,6 +72,9 @@ private func warte(_ bedingung: @escaping () async -> Bool, file: StaticString =
     }
     XCTFail("Bedingung nicht erfüllt", file: file, line: line)
 }
+
+/// So oft fragt ein Umschalten nach dem Sender: einmal vorher, viermal danach.
+private let runde = 5
 
 /// Was über die nachgebauten Leitungen ging.
 private actor Leitungsbuch {
@@ -511,9 +517,18 @@ final class SenderwechselTests: XCTestCase {
         s.isOpen = { _ in true }
         s.zapPause = 0.05
         s.zapRush = 0
+        // Ein stockender Mac verpasste die 0,3 s, und der alte Sender fehlte. Die Frist selbst prüft `testTasteWartetNichtAufDenNamen`.
+        s.zapAsk = 60
         s.add(d)
         await s.probe()
         return (s, g)
+    }
+
+    /// Es blieb bei „Sender vor“. Die Anzeige verschwindet nach 2,8 s von selbst; das zuletzt Gesagte bleibt und verriete einen Namen.
+    private func nurGesendet(_ s: TVStore, _ warum: String = "", line: UInt = #line) {
+        let wort = TVBrand.philips.word(.channelUp)
+        XCTAssertEqual(s.echo ?? .text(wort), .text(wort), warum, line: line)
+        XCTAssertEqual(s.said, T("a11y.sent", wort), warum, line: line)
     }
 
     func testZeigtGemeldeteSender() async throws {
@@ -593,7 +608,7 @@ final class SenderwechselTests: XCTestCase {
             s.press(.channelUp)
             try await warte { await s.echo == .text(TVBrand.philips.word(.channelUp)) }
             try await Task.sleep(nanoseconds: 500_000_000)
-            XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)))
+            nurGesendet(s)
         }
         // Marken ohne Auskunft werden nicht gefragt.
         let (r, _) = await pult(.roku, ["ARD", "ZDF"])
@@ -604,7 +619,7 @@ final class SenderwechselTests: XCTestCase {
         g.sender = ["ZDF"]
         t.press(.channelUp)
         try await warte { await t.station == "ZDF" }
-        XCTAssertEqual(t.echo, .text(TVBrand.philips.word(.channelUp)))
+        nurGesendet(t)
         // Nach Ziffern, Apps oder einer Pause kann er gewechselt haben.
         t.press(.digit1)
         try await warte { await t.station == nil }
@@ -617,13 +632,15 @@ final class SenderwechselTests: XCTestCase {
     func testSchnellesZappen() async throws {
         let (s, g) = await pult(.philips, ["ARD"])
         s.zapRush = 2.5
+        // Stockt der Mac, klärt erst das späte Nachsehen, was läuft.
+        s.zapLate = 1.5
         let start = Date()
         s.press(.channelUp, now: start)
         try await warte { await s.echo != nil }
         g.sender = ["ZDF", "ZDF", "3sat"]
         s.press(.channelUp, now: start.addingTimeInterval(0.6))
         try await warte { await s.station == "3sat" }
-        XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)), "„ARD → ZDF“ wäre falsch, es läuft 3sat")
+        nurGesendet(s, "„ARD → ZDF“ wäre falsch, es läuft 3sat")
         XCTAssertNotEqual(s.said, "ZDF")
         // Danach in Ruhe: wieder mit beiden Namen.
         g.programm = ["3sat", "KiKA"]
@@ -637,15 +654,18 @@ final class SenderwechselTests: XCTestCase {
         s.press(.channelUp)
         try await warte { await s.echo == .station(from: "ARD", to: "ZDF", up: true) }
         let (t, g) = await pult(.philips, ["ARD"])
+        var bisher = g.gefragt
         t.press(.channelUp)
-        try await warte { await t.echo != nil }
-        try await Task.sleep(nanoseconds: 600_000_000)
+        try await warte { [bisher] in g.gefragt >= bisher + runde }
+        try await Task.sleep(nanoseconds: 100_000_000)
         XCTAssertNil(t.station, "sonst stünde beim nächsten Druck der Sender davor da")
         // Ein einzelner Name genügt nicht: Er muss ihn zweimal nennen.
         g.sender = ["ARD", "ZDF", "3sat", "KiKA", "arte"]
+        bisher = g.gefragt
         t.press(.channelUp)
-        try await Task.sleep(nanoseconds: 700_000_000)
-        XCTAssertEqual(t.echo, .text(TVBrand.philips.word(.channelUp)))
+        try await warte { [bisher] in g.gefragt >= bisher + runde }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        nurGesendet(t)
         XCTAssertNil(t.station)
     }
 
@@ -668,9 +688,11 @@ final class SenderwechselTests: XCTestCase {
         try await Task.sleep(nanoseconds: 100_000_000)
         XCTAssertNil(t.station)
         h.sender = ["VOX"]
+        let bisher = h.gefragt
         t.press(.channelUp)
-        try await Task.sleep(nanoseconds: 600_000_000)
-        XCTAssertEqual(t.echo, .text(TVBrand.philips.word(.channelUp)))
+        try await warte { h.gefragt >= bisher + runde }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        nurGesendet(t)
     }
 
     /// X1: Der alte Sender ist nicht bekannt, und der Fernseher braucht länger als vier Nachfragen. „ARD“ kann noch der alte sein: Er wird
@@ -680,16 +702,18 @@ final class SenderwechselTests: XCTestCase {
         XCTAssertEqual(s.zapLate, 6)
         for sender in ["ARD", "ZDF"] {
             g.sender = [sender]
+            let bisher = g.gefragt
             s.press(.channelUp)
-            try await Task.sleep(nanoseconds: 700_000_000)
+            try await warte { g.gefragt >= bisher + runde }
+            try await Task.sleep(nanoseconds: 300_000_000)
             XCTAssertNil(s.station)
-            XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)), "nie „ARD → ZDF“, es läuft schon 3sat")
+            nurGesendet(s, "nie „ARD → ZDF“, es läuft schon 3sat")
         }
         s.zapLate = 0.3
         g.sender = ["ZDF", "ZDF", "ZDF", "ZDF", "ZDF", "3sat"]
         s.press(.channelUp)
         try await warte { await s.station == "3sat" }
-        XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)), "nur gemerkt")
+        nurGesendet(s, "nur gemerkt")
         g.sender = ["3sat", "KiKA"]
         s.press(.channelUp)
         try await warte { await s.echo == .station(from: "3sat", to: "KiKA", up: true) }
@@ -702,9 +726,9 @@ final class SenderwechselTests: XCTestCase {
         XCTAssertNil(s.station)
         s.zapLate = 5
         g.programm = ["ARD", "ZDF", "3sat", "KiKA"]
-        for _ in 0..<2 {
+        for name in ["ZDF", "3sat"] {
             s.press(.channelUp)
-            try await Task.sleep(nanoseconds: 700_000_000)
+            try await warte { await s.station == name }
         }
         s.press(.channelUp)
         try await warte { await s.echo == .station(from: "3sat", to: "KiKA", up: true) }
@@ -831,7 +855,9 @@ final class SenderwechselTests: XCTestCase {
     /// Y1: Antwortet er nicht gleich, wartet die Taste höchstens 0,3 s. Dann gilt wieder die strenge Regel.
     func testTasteWartetNichtAufDenNamen() async throws {
         let (s, g) = await pult(.philips, ["ARD"])
-        XCTAssertEqual(s.zapAsk, 0.3)
+        let frist = TVStore(defaults: eigene()).zapAsk
+        XCTAssertEqual(frist, 0.3)
+        s.zapAsk = frist
         g.bedenkzeit = 5
         let start = ContinuousClock.now
         s.press(.channelUp)
@@ -848,19 +874,22 @@ final class SenderwechselTests: XCTestCase {
     func testSchnellesZappenMerktKeinenZwischensender() async throws {
         let (s, g) = await pult(.philips, ["ARD"])
         s.zapRush = 2.5
-        s.zapLate = 1.5
+        s.zapLate = 3
         let start = Date()
         s.press(.channelUp, now: start)
         try await warte { await s.echo != nil }
         g.sender = ["ZDF"]
+        let bisher = g.gefragt
         s.press(.channelUp, now: start.addingTimeInterval(0.6))
-        for _ in 0..<16 {
-            try await Task.sleep(nanoseconds: 50_000_000)
-            XCTAssertNil(s.station, "ZDF kann der Sender dazwischen sein")
+        // Schnell gedrückt fragt es nur danach, viermal.
+        try await warte {
+            let leer = await s.station == nil
+            XCTAssertTrue(leer, "ZDF kann der Sender dazwischen sein")
+            return g.gefragt >= bisher + 4
         }
         g.sender = ["3sat"]
         try await warte { await s.station == "3sat" }
-        XCTAssertEqual(s.echo ?? .text(TVBrand.philips.word(.channelUp)), .text(TVBrand.philips.word(.channelUp)), "nur gemerkt")
+        nurGesendet(s, "nur gemerkt")
     }
 
     /// Y2 b: ARD ist gemerkt, mit der alten Fernbedienung läuft RTL, und der Fernseher braucht für den neuen Namen länger als alle Nachfragen.
@@ -872,7 +901,7 @@ final class SenderwechselTests: XCTestCase {
         s.press(.channelUp)
         try await warte { await s.echo != nil }
         try await Task.sleep(nanoseconds: 700_000_000)
-        XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)))
+        nurGesendet(s)
         XCTAssertNil(s.station)
     }
 
@@ -883,8 +912,7 @@ final class SenderwechselTests: XCTestCase {
         g.sender = ["RTL", "RTL", "RTL", "RTL", "RTL", "SAT.1"]
         s.press(.channelUp)
         try await warte { await s.station == "SAT.1" }
-        XCTAssertEqual(s.echo, .text(TVBrand.philips.word(.channelUp)))
-        XCTAssertNotEqual(s.said, "RTL")
+        nurGesendet(s)
     }
 
     /// Eine andere Taste geht vor: Die späte Meldung überdeckt ihre Antwort nicht.
