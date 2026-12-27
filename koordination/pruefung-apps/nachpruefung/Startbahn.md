@@ -1054,3 +1054,55 @@ Abnahme: Rot ist nach der Überschrift das Zweite, was man liest; Hauptknopf ble
 Stört: Die zwei fehlenden Uhrzeiten liegen zwischen fünf fertigen Zeilen, alles rechts ist grün. Feinschliff, kein Notengrund.
 Lösung: Offene Pflichtzeilen zuerst, unter der Zwischenzeile "Noch nötig" (17 pt halbfett): "Abflug in Wien", "Ankunft in Frankfurt", je mit Feld "Eintragen" 36 pt hoch, Radius 10, Fläche #ECF5E8, Schrift #2A7D12. Darunter "Von der Bordkarte" mit gelesenen Werten in #14213A statt Grün. Satz über dem Speichern-Knopf bleibt.
 Abnahme: Genau zwei grün hinterlegte Felder, beide oben, gelesene Werte dunkel.
+
+# Startbahn – Lauf 13, 27.12., Funktion
+Avinota, Zweigkopf `dad480e2e` gegen `936bd3151` (Lauf 12) · Pfade ab `Apps/Startbahn/`, S = `Sources/`, V = `Sources/Views/`. Die **echten** Regeldateien der App (alter und neuer Stand) liefen unter Linux (Swift 6.0.3; SwiftData-Markierung entfernt, eine Zeile der Flughafensuche umgeschrieben), verglichen mit einer neu geschriebenen eigenen Rechtsrechnung. Oberfläche am Quelltext und auf acht Fotos geprüft, nichts bedient.
+
+**Urteil: NICHT BESTANDEN, wegen eines mittleren Punkts (U1, alt).** T1 bis T7, die Erdumrundung und die leere Rechte-Seite sind in den gemeldeten Abläufen behoben. Unter „Rechte“ stimmt „Nicht mitgenommen“ jetzt; auf dem Start, bei den Gratis-Plätzen und beim Umstieg wird es weiter wie ein normaler Flug behandelt.
+
+## Alte Punkte
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| T1 überbucht mit Umstieg und Ersatzflug | bestanden | S`Models.swift:156`, S`Faelle.swift:233-248`, S`Reise.swift:27`; `testDeniedFeederCountsForTheWholeTrip` (300, getrennt 125), `testDeniedFeederWithLostConnectionAndShortTrip` (600, 125), `testDeniedOutsideTheEUIsAsked` (200); Foto 99 |
+| T2 Logbuch zählt doppelt | bestanden für den gemeldeten Fall, Nebenfall U2 | S`Reise.swift:163`; alle drei Antworten zum Ersatz nachgerechnet; `testDeniedFlightIsNotFlown` |
+| T3 Grund bei Flug 1, beide Anschlüsse weg | bestanden: „kein Anspruch“; ohne Grund 600 € mit Bedingung | S`Faelle.swift:574` |
+| T4 Ersatz über 3 h zu spät, Anschluss weg | bestanden: „Wann kamen Sie an?“, auch ohne Antwort zum Ersatz | S`Faelle.swift:513-517` |
+| T5 Ersatz nicht eingetragen | bestanden, Satz steht da; Lücke U5 | S`Faelle.swift:719`, S`RightsCase.swift:60`; Foto p92 |
+| T6 Uhrzeit über Mitternacht | bestanden, auch in der Nacht der Zeitumstellung; Nebenfall U6 | V`FlightDetailView.swift`, `nearPlan`; `testClockAcrossMidnight` |
+| T7 „Uhrzeit“ löscht Verspätung | bestanden (Quelltext): zweiter Tipp ändert nichts, „Wieder wie geplant“ ist eigener Knopf | V`FlightDetailView.swift`, `onTime: { picksTime = true }`; Foto 95; kein Test für den Tipp |
+| Eine Erdumrundung im Logbuch | bestanden: 621 → noch 39.454; 27.275 → 12.800; 152.278 → Runde 4, noch 8.022 km | S`Views/Bahn.swift`, `EarthLap`; `testLogbookShowsOneLapAroundTheEarth`; Fotos 96–98 |
+| Leere Rechte-Seite | bestanden (Quelltext): „Früheren Flug prüfen“ öffnet „Neu“ mit dem Vortag; derselbe Weg wie im Logbuch | V`RightsView.swift:73`, V`AddFlightView.swift:71`; Foto 39 |
+
+## Vergleich mit Zufallsreisen
+96.832 Reisen, ein bis drei Flüge, eine Buchung oder getrennt, verspätet, annulliert oder überbucht. Ersatz auf gleicher Strecke, über einen Umweg, direkt weiter oder keiner; Flüge und Angaben in zufälliger Reihenfolge; zum Teil knappe Umstiege und zweite Störungen. Geprüft nach jeder Antwort, darum kann eine Reise mehrere Meldungen geben. Alt und neu mit denselben Reisen:
+| | Lauf 12 | Lauf 13 |
+|---|---|---|
+| Ende genau richtig (Reisen) | 87.676 | 95.272 |
+| Zu hoch, überbucht (Meldungen) | 3.421 | 10 |
+| Zu hoch, annulliert / verspätet (Meldungen) | 515 / 61 | 9 / 0 |
+| Überbucht, eine Buchung: „prüfen lassen“ trotz Anspruch (Reisen) | 3.232 | 0 |
+- Fünf der Reisen mit zu hohem Betrag angesehen: vier sind U3, bei einer war meine Antwort falsch (Umweg als getrennt gebucht angegeben).
+- „Falsch verneint“ und „zu niedrig“: Die angesehenen Fälle sind U4, U5 oder Fehler meiner Rechnung (etwa eine zweite Störung an einem Flug, in dem man gar nicht saß). Nicht jede Meldung einzeln gelesen. War der Ersatz selbst zu spät und nicht eingetragen, stand der Satz aus T5 311-mal da.
+- „Prüfen lassen“ bleibt bei zwei Störungen (rund 1.100 Reisen) und früher Umbuchung, wie in der Grundregel angekündigt.
+- **Reihenfolge der Flüge:** nie ein anderes Ergebnis. **Falsch gesetzt und zurückgenommen:** nie ein falscher Betrag. In 67 Reisen stand danach ein anderes Bild da; drei angesehen, dort nur zusätzliche Fragen, Ergebnis gleich.
+
+## Mittel
+- **U1 (alt, neu gefunden): „Nicht mitgenommen“ gilt am Reisetag weiter als eigener Flug.** Ablauf: OS 111 um 6:50 überbucht und so eingetragen, Ersatz OS 113 um 7:50 eingetragen. Der Start zeigt bis 8:15 OS 111, nach 6:51 als „Ankunft in …“, und nicht OS 113, der um 7:50 abfliegt. Die Flugseite sagt zugleich in Rot „Nicht mitgenommen“. Ohne Plus und mit drei kommenden Flügen lässt sich der Ersatz bis dahin **nicht speichern**, weil OS 111 seinen Gratis-Platz behält. Für LH 400 meldet die App keinen gefährdeten Anschluss, und wird vor dem Abflug eingetragen, bleiben die Erinnerungen an OS 111. Bei „Annulliert“ ist alles richtig (mit den echten Regeln nebeneinander gerechnet).
+  **Ursache:** S`Models.swift:171`, S`FlightData.swift:125-141`, S`Startseite.swift` (`cancellations`, `lastLanded`, `feeder`), S`StartbahnApp.swift:128` und der Start in V`FlightsView.swift` fragen noch `isCancelled`. **Lösung:** dort `isGrounded`, auf dem Start mit dem Wort „Nicht mitgenommen“ statt „annulliert“. **Test:** OS 111 überbucht, OS 113 und LH 400 eingetragen, 7:00 Uhr: `StartPage.of` ist OS 113; `Plan.used` zählt OS 111 nicht; `Plan.canSave` erlaubt den Ersatz; ohne Ersatz ist `Plan.risk(for: LH 400)` OS 111; `plans` enthält nichts zu OS 111.
+
+## Klein
+| ID | Ablauf und Beleg | Lösung | Test |
+|---|---|---|---|
+| U2 (alt) | Logbuch: OS 111 annulliert oder überbucht, Ersatz kommt nach dem Abflug von LH 400 an, LH 402 eingetragen: LH 400 zählt mit (12.998 statt 6.810 km). Ebenso ganz ohne Ersatz („Nein“): 6.188 km, obwohl man nie flog. Unter „Rechte“ weiß die App es richtig (S`Reise.swift:163-171`) | Flüge, für die in `Instead.ways` ein anderer steht oder deren Zubringer ohne Ersatz ausfiel, nicht zählen, solange keine Ankunft und kein „geflogen“ dasteht | `Plan.flown` = OS 115, LH 402; ohne Ersatz leer |
+| U3 (alt) | Getrennt gebucht, Ersatz landet nur 30 bis 64 min vor dem nächsten Flug, dieser verpasst: Die App fragt nicht „mitgeflogen?“, sondern nach der Ankunft und nennt dann auch für ihn einen Betrag (Barcelona–Madrid–München: 2 × 250 statt 250 €). Selten. Ursache: Der knappe Umstieg gilt als so geplant (S`FlightData.swift:112`, S`Faelle.swift:319`) | Beim Ersatz den Plan des ausgefallenen Flugs zugrunde legen | OS 2 an 23:34, OS 3 ab 0:07: Frage „mitgeflogen?“ |
+| U4 | Unwetter-Annullierung, Ersatz als Umweg mit weiterem Anschluss eingetragen, dessen zweiter Flug über 3 h zu spät: zweimal „kein Anspruch“, die Frage nach dem Ersatz fehlt (S`Faelle.swift:685`). Zwei Reisen dieser Art angesehen; ob dort Geld zusteht, ist rechtlich nicht sicher | Vor dem frühen „kein Anspruch“ `undecided` prüfen, wenn ein möglicher Ersatz mindestens 3 h zu spät war | VIE–ARN–DXB über Madrid: Frage nach dem Ersatz |
+| U5 | Der Satz aus T5 fehlt, wenn der annullierte Flug allein außerhalb der EU liegt (Frankfurt–Istanbul–Dubai, zweiter Flug, Unwetter): Dort steht „Verordnung gilt nicht“, ohne nach der Buchung zu fragen. Sehr selten | Satz auch zeigen, wenn die ganze Reise unter die Verordnung fiele | FRA–IST–DXB: Satz in `note` |
+| U6 (neu) | 23:50 geplant, erst 00:20 gewählt, dann auf 23:40 berichtigt: bleibt beim nächsten Tag, „23 h 50 min später“. Steht sofort da (`nearPlan`, Grenze 24 h) | Rückweg ab 12 h statt 24 h, wenn die App den Tag selbst gesetzt hat | 00:20 → 23:40 ergibt den geplanten Tag |
+| U7 (neu) | Eine Ankunft vor dem Abflug des Anschlusses (neu erlaubt) geht verloren, sobald man „Strecke und Zeiten“ speichert, auch wenn sich dort nur der Sitz ändert. Der Hinweis dazu erscheint (V`FlightDetailView.swift:508`, S`FlightDraft.swift`, `arrival`) | `earliest` auch in `replan` und `apply` durchreichen | Ankunft 9:00, Sitz ändern: Ankunft bleibt |
+
+## Funktionen, Tests, Lauf
+- Keine Funktion verloren. „Umstieg zu kurz“ und „Anschluss weg“ stehen auf dem Start nur noch beim Umstieg statt zusätzlich in der Unterzeile; „Doch nicht gefordert“ ist ans Seitenende gerückt, unter derselben Bedingung.
+- 154 → 167 Tests. `testLogArcsFitWithAnyNumberOfFlights` ist mit den Bögen ersetzt, die übrigen Änderungen folgen der Oberfläche; keine Abschwächung. Kein Test prüft Start, Gratis-Platz oder Erinnerung bei „Nicht mitgenommen“ (U1).
+- CI 52022098701 selbst gelesen: grün, 167 Tests, 0 Fehler, `TEST SUCCEEDED`. Gebaut wurde `8ab8f1de3`; App-Ordner (`9e48cd73a`) und `Packages` (`c7631cc2e`) gleichen dem Zweigkopf, abweichend sind nur Lauf-Dateien (`.github`, `scripts`). Kern-Tests übersprungen, Kern unverändert. `check_strings.py`: OK.
+- Fotolauf 52022262913 grün, kein leeres Bild, aber nur sechs Bilder. Die übrigen neuen stammen aus dem Lauf zu `dd1fc2859`; seither änderte sich nur `RightsView.swift` (Fristzeile, Hilfe für Fotos). **Achtung beim Einsammeln:** Am Kopf von `claude/pruef-startbahn` liegen alte Bilder (39, 95–98 noch aus Lauf 12; 99, p92, p93, p95 und p96 fehlen). Die richtigen sind in `02861847f`.
+- **Nicht prüfbar:** Bedienung, VoiceOver, Kauf, Kamera und Mitteilungen am iPhone. **Braucht den Inhaber:** Rechte-Texte juristisch prüfen lassen (Urteile auch hier aus dem Gedächtnis).

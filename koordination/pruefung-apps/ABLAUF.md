@@ -53,7 +53,9 @@ Stand bei der Übernahme (Läufe und Zweige nachgesehen):
 - Tests rot, zuerst beheben: Preiswacht Lauf 13 (CI 52015633225), Boerse Lauf 13 (CI 52029986060, `testAmountsMoveBelowTheNamesOnlyWhenNeeded`; Arbeit liegt nur auf `pruef-boerse`), Schaltpult Lauf 14 (CI 52029872463, `testUnlesbaresSchildKostetNichts`; Fotos auch rot), Hausrunde Lauf 11 (CI 52006930410, `testAbstandAnJedemPunktImAufzeichner`; Arbeit liegt nur auf `pruef-hausrunde11`).
 - **Wiederwert Lauf 8, Funktion am 27.12. nachgeprüft: bestanden** (Q1–Q3 behoben, CI 52001134917 mit 1249 Tests grün; drei kleine Punkte R1–R3 für die nächste Runde, `nachpruefung/Wiederwert.md`). **Design-Noten offen:** Die Fotos sind verschlüsselt (`qa/privat`), der Leser-Schlüssel liegt nur im Projektordner von Zugang 1. Design-Prüfung daher durch Zugang 1 ab 30.12.
 - **Heimtunnel Lauf 10, Funktion am 27.12. nachgeprüft: bestanden** (K1–K5; CI 52010650182 mit 215 Tests grün). Vier kleine Punkte L1–L4 (`nachpruefung/Heimtunnel.md`); L1 ist auf den Fotos sichtbar, darum erst Lauf 11 bauen (L1–L4, offene D-Aufgaben), dann drei blinde Design-Prüfer.
-- Startbahn Lauf 13, Notenpult Lauf 7: Funktions-Nachprüfung läuft; Schaltpult, Preiswacht: Bau-Helfer beheben die roten Tests (27.12.).
+- **Startbahn Lauf 13, Funktion am 27.12. nachgeprüft: NICHT bestanden**, nur wegen U1 (mittel, alt: „Nicht mitgenommen“ gilt am Reisetag weiter als eigener Flug). T1–T7 bestanden, CI 52022098701 mit 167 Tests grün. Lauf 14: U1–U7 (`nachpruefung/Startbahn.md`), dort auch, aus welchen Commits die richtigen Fotos kommen.
+- Warteschlange der Bau-Helfer: Startbahn Lauf 14, Heimtunnel Lauf 11, Boerse, Hausrunde.
+- Notenpult Lauf 7: Funktions-Nachprüfung läuft; Schaltpult, Preiswacht: Bau-Helfer beheben die roten Tests (27.12.).
 - Reihenfolge: Nachprüfungen und rote Tests dieser acht, dann die 37 Apps mit ungeprüftem Design-Umbau vom 25./26.12. Restlos und Spurenfrei bearbeitet ein eigener Chat.
 
 ## Reihenfolge und Verteilung (Inhaber 22.12.: Zugang 2 bekommt mehr, er hat zu wenig zu tun)
