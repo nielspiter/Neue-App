@@ -76,3 +76,8 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Setfolio: 2,99 € im Monat, 21,99 € im Jahr, 7 Tage gratis. Technik-Prüfung per Foto erst mit Version 1.1.
 - Listinta: Aufbau wie Yuka, aber ohne Punktzahl (Kamera zuerst, Urteil groß oben, Verlauf als zweiter Reiter).
 - Margino: „Frag nach“ für gespeicherte Arbeiten bleibt vorerst ausgeschaltet.
+
+## Auftrag vom 27.12.2026, spätabends (gilt für beide Zugänge)
+- „Baue jetzt alle Apps zu Ende, verbessere das Design auf eine 9, teste die Funktionalität und beseitige Fehler. Mach alles ohne Rückfragen bis zum Ende.“
+- Heißt: alle Apps der Reihe nach durch den Ablauf in `pruefung-apps/ABLAUF.md`, bis Funktion bestanden, Tests grün und alle fünf Design-Noten mindestens 9 sind. Keine Zwischenfragen; offene Entscheidungen mit der ehrlichen, sparsamen Voreinstellung lösen und festhalten.
+- Nicht enthalten, weiter nur mit ausdrücklichem Ja: Geld ausgeben, Verträge, Schlüssel, Einreichung bei Apple, rechtliche Angaben (Name, Anschrift). Solche Punkte sammeln in `FUER_NIELS_AM_ENDE.md` und ohne sie weiterarbeiten.

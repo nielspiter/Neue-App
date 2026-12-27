@@ -8,7 +8,7 @@ Dieses Repo ist öffentlich: nichts Privates hier, das gehört in Google Drive �
 
 | Zugang | Zuletzt | Belegt | Nächster Schritt |
 |---|---|---|---|
-| Zugang 2 | 27.12.2026, abends | Apps Nr. 2, 4–13, 15, 35, 37 sowie 57 und 58 (eigener Chat) | Boerse 15 und Hausakte im Bau, danach Wortlaut (N1 schwer); Mac-Läufe auswerten. Genauer Stand: ABLAUF.md, Zeile „In Arbeit“ |
+| Zugang 2 | 27.12.2026, abends | Apps Nr. 2, 4–13, 15, 16, 22, 35, 37 sowie 57 und 58 (eigener Chat) | Boerse 15 und Hausakte im Bau, danach Wortlaut (N1 schwer); Mac-Läufe auswerten. Genauer Stand: ABLAUF.md, Zeile „In Arbeit“ |
 | Zugang 1 | bis 27.12.2026 vormittags | nichts (keine Tokens bis 30.12., 11:00 Wien) | siehe unten |
 
 ## Start von Zugang 1 am 30.12.2026
@@ -17,7 +17,7 @@ Dieses Repo ist öffentlich: nichts Privates hier, das gehört in Google Drive �
 2. **Alles nachtragen, was nur in Zugang 1 liegt:** Leitstand samt Antworten von Niels, Projektseite, Aufgaben und Projekte seit dem 14.12., Projekt-Dateien und Konto-Gedächtnis. Technisches hierher, Privates in die Drive-„Zentrale“.
 3. Prüfen, ob dort dasselbe Google Drive verbunden ist. Wenn nicht, das Niels in einem Satz sagen.
 4. Wiederwert (Etikami): Design-Fotos entschlüsseln und die Design-Prüfung abschließen. Der Schlüssel liegt nur in Zugang 1.
-5. Danach weitere Apps ab Nr. 16 übernehmen. Apps, die oben als belegt stehen, nicht anfassen. Vor Beginn die eigene Zeile oben eintragen.
+5. Danach weitere freie Apps übernehmen, von hinten her (ab Nr. 43 abwärts), damit sich die Zugänge nicht treffen. Apps, die oben als belegt stehen, nicht anfassen. Vor Beginn die eigene Zeile oben eintragen.
 
 ## Regeln gegen Doppelarbeit
 
