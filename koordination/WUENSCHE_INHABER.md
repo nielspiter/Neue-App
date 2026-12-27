@@ -61,3 +61,13 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Einzelheiten: koordination/ENTSCHEIDUNGSWEG.md
 - Ziel ist Claudes bevorzugte, beste Fassung. Am Ende je Seite Begründung (warum so) und vorbereitete Alternativen (Varianten, Untervarianten, mit Bildern; die nächstbesten schon gebaut), damit Niels schnell umentscheiden kann (ENTSCHEIDUNGSWEG.md 8–11).
 - Antworten von Niels zwischendurch: gehen der Empfehlung vor, werden ohne Anhalten umgesetzt und gelten nur für das eine Projekt, nicht für andere – außer er sagt „für alle“ (ENTSCHEIDUNGSWEG.md 12–13).
+
+## Antworten aus dem Leitstand (27.12.2026, je nur für das genannte Projekt)
+- OpenAI-Guthaben: ist aufgeladen. Gemini-Guthaben: geprüft, liegt beim richtigen Google-Projekt.
+- Avinota: günstigsten passenden Flugdaten-Anbieter mit Preisen vorschlagen (nur Vorschlag, noch kein Vertrag). Bei den gewählten Entwürfen bleiben.
+- VentoMap: Amtliche Gesetzesseiten für Jagdzeiten dürfen gelesen werden.
+- Pakuno: vorerst ohne automatische DHL-Abfrage.
+- Tintono: keine Schlafmessung über das Mikrofon, nur Tagebuch und Wecker.
+- Setfolio: 2,99 € im Monat, 21,99 € im Jahr, 7 Tage gratis. Technik-Prüfung per Foto erst mit Version 1.1.
+- Listinta: Aufbau wie Yuka, aber ohne Punktzahl (Kamera zuerst, Urteil groß oben, Verlauf als zweiter Reiter).
+- Margino: „Frag nach“ für gespeicherte Arbeiten bleibt vorerst ausgeschaltet.
