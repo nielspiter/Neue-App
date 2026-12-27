@@ -1,3 +1,1 @@
-# Eigener Zweig claude/zutatenklar-leitbild: die CI baut nur Zutatenklar (BAUHANDBUCH: „aktive_apps.txt auf dem eigenen Zweig
-# nennt nur die eigene App“; Startauftrag 14.12.2026: alle 20 Apps parallel). Beim Einmischen in den Sammelzweig nicht übernehmen.
 Zutatenklar
