@@ -68,6 +68,8 @@ struct DeadlinesView: View {
                     .accessibilityIdentifier("nextDone")
                     .padding(.top, 14)
             }
+            // Je Papier ein eigener Knopf: Der nächste übernimmt keinen angefangenen Tipp.
+            .id(doc.id)
         }
     }
 
@@ -348,10 +350,15 @@ extension Deadline {
 
 extension DocStore {
     /// Frist abhaken: verschwindet aus Start und Fristen, die Erinnerung auch. Zurückholen geht auf dem Papier und unter „Erledigt“.
-    func finish(_ doc: Doc) {
+    /// Danach rückt sofort die nächste Frist an dieselbe Stelle: Der zweite Tipp eines Doppeltipps (`pause` Sekunden) zählt nicht.
+    func finish(_ doc: Doc, at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        if let lastFinish, time - lastFinish < Self.pause { return }
+        lastFinish = time
         Haptics.success()
         withAnimation(.easeOut(duration: 0.25)) { setDone(doc, true) }
     }
+
+    static let pause: TimeInterval = 0.8
 }
 
 /// Das Fristen-Blatt für ein abgelegtes Papier: speichert und plant die Erinnerung.

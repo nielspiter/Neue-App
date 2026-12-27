@@ -687,7 +687,7 @@ final class SafetyTests: XCTestCase {
         XCTAssertTrue(store.docs.isEmpty)
         XCTAssertTrue(store.people.isEmpty)
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.path))
-        XCTAssertNil(ScanInbox.load(from: inbox))
+        XCTAssertTrue(ScanInbox.pending(in: inbox).isEmpty)
         XCTAssertNil(defaults.object(forKey: Prefs.lockKey))
         let tmp = FileManager.default.temporaryDirectory
         for url in [binder, zip, old] { XCTAssertFalse(FileManager.default.fileExists(atPath: url.path), url.lastPathComponent) }
@@ -775,13 +775,15 @@ final class SafetyTests: XCTestCase {
 
     func testInboxKeepsPDFAndImages() throws {
         let data = linePDF(["Wohnraummietvertrag"])
-        ScanInbox.save(.pdf(data), in: root)
-        guard case .pdf(let back)? = ScanInbox.load(from: root) else { return XCTFail("PDF fehlt") }
+        let id = UUID()
+        XCTAssertTrue(ScanInbox.save(.pdf(data), id: id, in: root))
+        guard case .pdf(let back)? = ScanInbox.pending(in: root).first?.source else { return XCTFail("PDF fehlt") }
         XCTAssertEqual(back, data)
-        ScanInbox.save(.images([scanImage(["a"]), scanImage(["b"])]), in: root)
-        XCTAssertEqual(ScanInbox.load(from: root)?.pageCount, 2)
+        ScanInbox.clear(id, in: root)
+        XCTAssertTrue(ScanInbox.save(.images([scanImage(["a"]), scanImage(["b"])]), in: root))
+        XCTAssertEqual(ScanInbox.pending(in: root).map(\.source.pageCount), [2])
         ScanInbox.clear(in: root)
-        XCTAssertNil(ScanInbox.load(from: root))
+        XCTAssertTrue(ScanInbox.pending(in: root).isEmpty)
     }
 
     /// Hausakte-P8: Die ZIP enthält jede PDF im Ordner ihrer Mappe und das Verzeichnis.
@@ -2197,5 +2199,390 @@ final class AfterRebuildTests: XCTestCase {
         store.finish(try XCTUnwrap(store.docs.first))
         XCTAssertTrue(store.upcoming().isEmpty)
         XCTAssertEqual(store.doneDeadlines.count, 1, "zurückholen geht weiter unten")
+    }
+}
+
+/// Nachprüfung 27.12.2026 (N5–N10): unterbrochenes Sichern und Ablegen, Doppeltipp, Dateiname beim Teilen, Reihenfolge, Schreibweisen des Datums.
+@MainActor
+final class InterruptionTests: XCTestCase {
+    private var root: URL!
+    private var inbox: URL!
+    private let fm = FileManager.default
+
+    override func setUp() async throws {
+        root = fm.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
+        inbox = fm.temporaryDirectory.appendingPathComponent("inbox-" + UUID().uuidString)
+    }
+
+    override func tearDown() async throws {
+        try? fm.removeItem(at: root)
+        try? fm.removeItem(at: inbox)
+    }
+
+    private struct Full: Error {}
+
+    private func pages(_ n: Int) -> [UIImage] { (1...n).map { scanImage(["SEITE \($0)"]) } }
+
+    private func pending() -> [ScanInbox.Pending] { ScanInbox.pending(in: inbox) }
+
+    /// Sichert, bis nach `count` Seiten nichts mehr geht. Auf der Platte liegt danach dasselbe wie nach dem Ende der App an dieser Stelle.
+    private func save(_ images: [UIImage], id: UUID = UUID(), stopAfter count: Int) -> Bool {
+        var written = 0
+        return ScanInbox.save(.images(images), id: id, in: inbox) { data, url in
+            guard written < count else { throw Full() }
+            try ScanInbox.write(data, to: url)
+            written += 1
+        }
+    }
+
+    // MARK: N5
+
+    /// Abbruch nach jeder einzelnen Seite: nie weniger Seiten ohne Hinweis, und keine gesicherte Seite geht verloren.
+    func testStopAfterEveryPageIsReported() throws {
+        let images = pages(5)
+        for count in 0..<5 {
+            ScanInbox.clear(in: inbox)
+            let id = UUID()
+            XCTAssertFalse(save(images, id: id, stopAfter: count))
+            let found = pending()
+            guard count > 0 else {
+                XCTAssertTrue(found.isEmpty, "ohne Seite kein Papier")
+                continue
+            }
+            XCTAssertEqual(found.map(\.id), [id])
+            XCTAssertEqual(found.first?.source.pageCount, count)
+            XCTAssertEqual(found.first?.gap, ScanInbox.Gap(saved: count, total: 5), "nach \(count) Seiten")
+            // Nächster Start: dieselben Seiten, derselbe Hinweis, auch beim zweiten Mal.
+            let offered = Recovery.next(in: DocStore(root: root), inbox: pending())
+            XCTAssertEqual(offered?.id, id)
+            XCTAssertEqual(offered?.gap, ScanInbox.Gap(saved: count, total: 5))
+            XCTAssertEqual(offered?.source.pageCount, count)
+        }
+        ScanInbox.clear(in: inbox)
+        XCTAssertTrue(save(images, stopAfter: 5))
+        XCTAssertEqual(pending().first?.source.pageCount, 5)
+        XCTAssertNil(pending().first?.gap, "vollständig: kein Hinweis")
+    }
+
+    /// Alle Seiten geschrieben, App vor dem letzten Schritt beendet: vollständig, kein Hinweis.
+    func testStopBeforeTheLastStepIsComplete() throws {
+        let id = UUID()
+        XCTAssertTrue(save(pages(3), id: id, stopAfter: 3))
+        try fm.moveItem(at: inbox.appendingPathComponent(id.uuidString), to: inbox.appendingPathComponent(id.uuidString + ".teil"))
+        XCTAssertEqual(pending().first?.source.pageCount, 3)
+        XCTAssertNil(pending().first?.gap)
+    }
+
+    /// Speicher bei einer Seite in der Mitte voll: Die übrigen werden trotzdem gesichert, und die Lücke wird gesagt.
+    func testFullStorageKeepsTheOtherPages() throws {
+        var n = 0
+        let whole = ScanInbox.save(.images(pages(4)), in: inbox) { data, url in
+            n += 1
+            if n == 2 { throw Full() }
+            try ScanInbox.write(data, to: url)
+        }
+        XCTAssertFalse(whole)
+        XCTAssertEqual(pending().first?.gap, ScanInbox.Gap(saved: 3, total: 4))
+    }
+
+    /// Seite fehlt, ist kaputt oder abgeschnitten: 2 von 3, die Dateien bleiben liegen.
+    func testMissingOrBrokenPageIsReported() throws {
+        let id = UUID()
+        let folder = inbox.appendingPathComponent(id.uuidString)
+        let last = folder.appendingPathComponent("page-003-of-003.jpg")
+        let damages: [(String, (URL) throws -> Void)] = [
+            ("fehlt", { try FileManager.default.removeItem(at: $0) }),
+            ("kaputt", { try Data("kein Bild".utf8).write(to: $0) }),
+            ("leer", { try Data().write(to: $0) }),
+            ("abgeschnitten", { url in
+                let data = try Data(contentsOf: url)
+                try data.prefix(data.count / 2).write(to: url)
+            })
+        ]
+        for (name, damage) in damages {
+            ScanInbox.clear(in: inbox)
+            XCTAssertTrue(save(pages(3), id: id, stopAfter: 3))
+            try damage(last)
+            XCTAssertEqual(pending().first?.gap, ScanInbox.Gap(saved: 2, total: 3), name)
+            XCTAssertEqual(try fm.contentsOfDirectory(atPath: folder.path).count, name == "fehlt" ? 2 : 3, name)
+        }
+    }
+
+    /// Seiten aus früheren Fassungen (ohne Gesamtzahl): bleiben erhalten, mit Hinweis.
+    func testOldPagesAreKept() throws {
+        try fm.createDirectory(at: inbox, withIntermediateDirectories: true)
+        for n in 1...2 {
+            let data = try XCTUnwrap(scanImage(["ALT \(n)"]).jpegData(compressionQuality: 0.9))
+            try data.write(to: inbox.appendingPathComponent("page-00\(n).jpg"))
+        }
+        let first = try XCTUnwrap(pending().first)
+        XCTAssertEqual(first.source.pageCount, 2)
+        XCTAssertEqual(first.gap, ScanInbox.Gap(saved: 2, total: nil))
+        XCTAssertEqual(pending().map(\.id), [first.id], "beim nächsten Start dasselbe Papier")
+    }
+
+    /// Ein neues Papier verdrängt ein unterbrochenes nicht; geräumt wird nur das abgelegte.
+    func testSeveralWaitingPapers() async throws {
+        let one = UUID(), two = UUID()
+        XCTAssertFalse(save(pages(3), id: one, stopAfter: 1))
+        XCTAssertTrue(save(pages(2), id: two, stopAfter: 2))
+        XCTAssertEqual(Set(pending().map(\.id)), [one, two])
+        let left = await ScanInbox.waiting(filed: [two], in: inbox)
+        XCTAssertEqual(left.map(\.id), [one])
+        XCTAssertEqual(left.first?.gap, ScanInbox.Gap(saved: 1, total: 3))
+    }
+
+    /// App gleich nach dem Ablegen beendet: Das Papier erscheint nicht noch einmal.
+    func testFiledPaperIsNotOfferedAgain() throws {
+        let store = DocStore(root: root), id = UUID()
+        XCTAssertTrue(save(pages(1), id: id, stopAfter: 1))
+        try store.add(Doc(id: id, title: "Pass", kind: .passport, folder: .ids, pageCount: 1, pageTexts: ["x"]), pdf: linePDF(["x"]))
+        XCTAssertNil(Recovery.next(in: DocStore(root: root), inbox: pending()))
+    }
+
+    /// Der Hinweis nennt in jeder Sprache beide Zahlen.
+    func testGapTextNamesBothNumbers() {
+        inEveryLanguage { code in
+            let text = ScanInbox.Gap(saved: 7, total: 20).text
+            XCTAssertTrue(text.contains("7") && text.contains("20"), code + ": " + text)
+            for key in ["inbox.gap.unknown", "inbox.gap.body", "inbox.rescan", "inbox.keep", "order.title", "order.body"] {
+                XCTAssertNotEqual(T(key), key, code)
+            }
+        }
+    }
+
+    // MARK: N10
+
+    private func doc(_ title: String, id: UUID = UUID()) -> Doc {
+        Doc(id: id, title: title, kind: .passport, folder: .ids, pageCount: 1, pageTexts: ["x"])
+    }
+
+    /// PDF geschrieben, App vor dem Verzeichnis beendet: Beim Start erscheint sie zum Ablegen und bleibt liegen, bis der Nutzer entscheidet.
+    func testOrphanIsOfferedAndFiled() throws {
+        let first = DocStore(root: root), id = UUID()
+        try first.add(doc("Pass"), pdf: linePDF(["PASS"]))
+        let pdf = linePDF(["VERGESSEN"])
+        try pdf.write(to: first.pdfURL(id))
+        // Dasselbe Papier liegt auch noch unvollständig in der Zwischenablage; die ganze PDF geht vor.
+        XCTAssertFalse(save(pages(3), id: id, stopAfter: 1))
+
+        let store = DocStore(root: root)
+        XCTAssertFalse(store.isUnreadable)
+        XCTAssertEqual(store.docs.count, 1)
+        XCTAssertEqual(store.orphans, [id])
+        let offered = try XCTUnwrap(Recovery.next(in: store, inbox: pending()))
+        XCTAssertEqual(offered.id, id)
+        XCTAssertNil(offered.gap)
+        guard case .pdf(let data) = offered.source else { return XCTFail("PDF fehlt") }
+        XCTAssertEqual(data, pdf)
+        XCTAssertTrue(fm.fileExists(atPath: store.pdfURL(id).path))
+
+        try store.add(doc("Vergessen", id: id), pdf: data)
+        XCTAssertEqual(store.docs.count, 2)
+        XCTAssertTrue(store.orphans.isEmpty)
+        XCTAssertNil(Recovery.next(in: store, inbox: pending()))
+        store.dropOrphan(id)
+        XCTAssertTrue(fm.fileExists(atPath: store.pdfURL(id).path), "abgelegt: nicht mehr zu verwerfen")
+    }
+
+    /// Schon beim allerersten Papier: Die Akte gilt nicht als unlesbar, und scheitert das Ablegen noch einmal, bleibt die PDF.
+    func testOrphanOfTheFirstPaper() throws {
+        let first = DocStore(root: root), id = UUID()
+        try first.add(doc("Pass"), pdf: linePDF(["PASS"]))
+        let saved = try XCTUnwrap(first.docs.first)
+        first.delete(saved)
+        try linePDF(["ERSTES"]).write(to: first.pdfURL(id))
+        let store = DocStore(root: root)
+        XCTAssertFalse(store.isUnreadable)
+        XCTAssertEqual(store.orphans, [id])
+        // Verzeichnis nicht zu schreiben.
+        try fm.removeItem(at: store.indexURL)
+        try fm.createDirectory(at: store.indexURL, withIntermediateDirectories: true)
+        XCTAssertThrowsError(try store.add(doc("Erstes", id: id), pdf: linePDF(["ERSTES"])))
+        XCTAssertTrue(fm.fileExists(atPath: store.pdfURL(id).path), "das einzige Exemplar")
+    }
+
+    /// Das Verzeichnis entsteht vor der ersten PDF.
+    func testIndexComesBeforeTheFirstPDF() throws {
+        let store = DocStore(root: root), id = UUID()
+        // Statt der PDF ein Ordner: Ihr Schreiben scheitert, so weit kommt die App auch, wenn sie hier endet.
+        try fm.createDirectory(at: store.pdfURL(id).appendingPathComponent("x"), withIntermediateDirectories: true)
+        XCTAssertThrowsError(try store.add(doc("Erstes", id: id), pdf: linePDF(["ERSTES"])))
+        XCTAssertTrue(fm.fileExists(atPath: store.indexURL.path))
+        XCTAssertFalse(DocStore(root: root).isUnreadable)
+    }
+
+    /// Verworfen: weg. Gelöscht, aber die PDF blieb liegen: Sie erscheint nicht wieder, sondern verschwindet beim nächsten Lesen.
+    func testDiscardedAndDeletedDoNotComeBack() throws {
+        let store = DocStore(root: root), id = UUID()
+        let saved = try store.add(doc("Pass"), pdf: linePDF(["PASS"]))
+        try linePDF(["X"]).write(to: store.pdfURL(id))
+        store.dropOrphan(id)
+        XCTAssertFalse(fm.fileExists(atPath: store.pdfURL(id).path))
+
+        store.delete(saved)
+        // Stand auf der Platte, wenn das Entfernen der Datei gescheitert wäre.
+        try linePDF(["PASS"]).write(to: store.pdfURL(for: saved))
+        XCTAssertTrue(store.orphans.isEmpty)
+        let next = DocStore(root: root)
+        XCTAssertFalse(fm.fileExists(atPath: next.pdfURL(for: saved).path))
+        XCTAssertNil(Recovery.next(in: next, inbox: []))
+        next.setHousehold("Berger")
+        XCTAssertNil(next.index.trashed, "gemerkt nur, solange es nötig ist")
+    }
+
+    /// „Neu aufbauen“ nennt PDFs, die sich nicht öffnen lassen, und löscht sie nicht.
+    func testRebuildReportsUnreadablePDFs() throws {
+        let first = DocStore(root: root), id = UUID()
+        try first.add(doc("Pass"), pdf: linePDF(["PASS"]))
+        try Data("kaputt".utf8).write(to: first.pdfURL(id))
+        try Data("{ kaputt".utf8).write(to: first.indexURL)
+        let store = DocStore(root: root)
+        try store.rebuild()
+        XCTAssertEqual(store.docs.count, 1)
+        XCTAssertEqual(store.unopened, 1)
+        XCTAssertTrue(fm.fileExists(atPath: store.pdfURL(id).path))
+    }
+
+    // MARK: N6
+
+    /// Doppeltipp auf „Erledigt“: Unter dem zweiten Tipp steht schon die nächste Frist. Nur die erste ist erledigt.
+    func testDoubleTapFinishesOnlyOne() throws {
+        let store = DocStore(root: root)
+        for (title, days) in [("Eins", 10), ("Zwei", 20), ("Drei", 30)] {
+            var paper = doc(title)
+            paper.deadline = Deadline(kind: .expires, date: Calendar.current.date(byAdding: .day, value: days, to: .now)!, certainty: .sure)
+            try store.add(paper, pdf: linePDF([title]))
+        }
+        store.finish(try XCTUnwrap(store.upcoming(from: .now).first), at: 100)
+        store.finish(try XCTUnwrap(store.upcoming(from: .now).first), at: 100.2)
+        XCTAssertEqual(store.doneDeadlines.map(\.title), ["Eins"])
+        // Ein eigener, späterer Tipp zählt.
+        store.finish(try XCTUnwrap(store.upcoming(from: .now).first), at: 101.5)
+        XCTAssertEqual(Set(store.doneDeadlines.map(\.title)), ["Eins", "Zwei"])
+    }
+
+    // MARK: N7
+
+    /// Geteilt wird eine Kopie mit dem Namen des Papiers, derselbe Inhalt; danach ist sie weg.
+    func testSharedFileIsNamedLikeThePaper() throws {
+        let store = DocStore(root: root), pdf = linePDF(["REISEPASS"])
+        let saved = try store.add(doc("Reisepass, Jana: 2026/27"), pdf: pdf)
+        let copy = try PaperShare.copy(saved, from: store.pdfURL(for: saved))
+        XCTAssertEqual(copy.lastPathComponent, "Reisepass, Jana- 2026-27.pdf")
+        XCTAssertEqual(try Data(contentsOf: copy), pdf)
+        PaperShare.clear()
+        XCTAssertFalse(fm.fileExists(atPath: copy.path))
+        XCTAssertTrue(fm.fileExists(atPath: store.pdfURL(for: saved).path))
+
+        XCTAssertEqual(PaperShare.fileName("Vertrag.pdf"), "Vertrag.pdf")
+        XCTAssertEqual(PaperShare.fileName(" .. "), "PDF.pdf")
+        XCTAssertEqual(PaperShare.fileName("Umowa najmu Łódź"), "Umowa najmu Łódź.pdf")
+        let long = try store.add(doc(String(repeating: "👨‍👩‍👧‍👦", count: 90)), pdf: pdf)
+        let longCopy = try PaperShare.copy(long, from: store.pdfURL(for: long))
+        XCTAssertTrue(fm.fileExists(atPath: longCopy.path))
+        Cleanup.sharedCopies()
+        XCTAssertFalse(fm.fileExists(atPath: longCopy.path))
+        XCTAssertThrowsError(try PaperShare.copy(doc("Fehlt"), from: store.pdfURL(UUID())))
+    }
+
+    // MARK: N8 und die Seiten der PDF
+
+    /// Umstellen ändert die Reihenfolge der Seiten, sonst nichts.
+    func testReorderedPagesStayComplete() {
+        let images = pages(3)
+        var list = PageOrderView.numbered(images)
+        list.move(fromOffsets: IndexSet(integer: 2), toOffset: 0)
+        XCTAssertEqual(list.map(\.id), [2, 0, 1])
+        XCTAssertTrue(zip(list.map(\.image), [images[2], images[0], images[1]]).allSatisfy { $0 === $1 })
+    }
+
+    /// Die Seite zeigt die gewählten Fotos nummeriert (am gezeichneten Bild gelesen).
+    func testOrderPageShowsNumbers() async throws {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        defer {
+            if let before { UserDefaults.standard.set(before, forKey: AppLang.key) } else { UserDefaults.standard.removeObject(forKey: AppLang.key) }
+        }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.windowLevel = .alert + 2
+        window.overrideUserInterfaceStyle = .light
+        window.rootViewController = UIHostingController(rootView: PageOrderView(images: pages(3), onDone: { _ in }, onClose: {}))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        try await Task.sleep(for: .seconds(1))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+        let text = await TextRecognizer.recognize(image)
+        for word in [T("order.title"), T("order.page", 1), T("order.page", 2), T("order.page", 3)] { XCTAssertTrue(text.contains(word), word + " fehlt in: " + text) }
+    }
+
+    /// Drei Seiten, die zweite als gedrehtes Foto: In der PDF stehen sie in derselben Reihenfolge und aufrecht, auch nach dem Sichern.
+    func testPDFKeepsOrderAndOrientation() async throws {
+        let names = ["ALPHA", "BRAVO", "CHARLIE"]
+        var images = names.map { scanImage([$0 + " SEITE"]) }
+        images[1] = turned(images[1])
+        XCTAssertEqual(images[1].imageOrientation, .right)
+        XCTAssertTrue(ScanInbox.save(.images(images), in: inbox))
+        let source = try XCTUnwrap(pending().first).source
+        let pdf = try XCTUnwrap(PDFDocument(data: source.pdfData()))
+        XCTAssertEqual(pdf.pageCount, 3)
+        for (i, name) in names.enumerated() {
+            let page = try XCTUnwrap(pdf.page(at: i))
+            let lines = await TextRecognizer.lines(in: PDFMaker.image(of: page, width: 1240))
+            let line = try XCTUnwrap(lines.first { $0.text.uppercased().contains(name) }, "Seite \(i + 1): \(lines.map(\.text))")
+            XCTAssertLessThan(line.box.maxY, 0.2, "steht oben")
+            XCTAssertLessThan(line.box.minX, 0.2, "beginnt links")
+            XCTAssertGreaterThan(line.box.width * PDFMaker.a4.width, line.box.height * PDFMaker.a4.height, "läuft waagrecht")
+        }
+    }
+
+    /// Dasselbe Bild, wie es eine gedreht gehaltene Kamera liefert: Bildpunkte liegen quer, die Ausrichtung steht daneben.
+    private func turned(_ image: UIImage) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let size = CGSize(width: image.size.height, height: image.size.width)
+        let raw = UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+            ctx.cgContext.translateBy(x: 0, y: size.height)
+            ctx.cgContext.rotate(by: -.pi / 2)
+            image.draw(at: .zero)
+        }
+        return raw.cgImage.map { UIImage(cgImage: $0, scale: 1, orientation: .right) } ?? image
+    }
+
+    // MARK: N9
+
+    private func date(_ line: String) -> Date? { DeadlineFinder.find(pages: [line], now: day(2026, 12, 14))?.date }
+
+    func testDatesWithDayEndings() {
+        let lines = ["Gültig bis 1. März 2039", "Valable jusqu'au 1er mars 2039", "Valid until 1st March 2039", "Valid until March 1st, 2039",
+                     "Valid until 1st of March 2039", "Valido fino al 1° marzo 2039", "Valido fino al 1º marzo 2039", "Válido hasta 1.º de marzo de 2039",
+                     "Válido até 1º de março de 2039", "Geldig tot 1e maart 2039", "Ważny do 1 marca 2039"]
+        for line in lines { XCTAssertEqual(date(line), day(2039, 3, 1), line) }
+        XCTAssertEqual(date("Valid until 2nd March 2039"), day(2039, 3, 2))
+        XCTAssertEqual(date("Valid until 3rd March 2039"), day(2039, 3, 3))
+        XCTAssertEqual(date("Valid until 24th March 2039"), day(2039, 3, 24))
+    }
+
+    /// Zweisprachige Ausweise: beide Monate nennen denselben.
+    func testDatesWithTwoMonthNames() {
+        let months = [("MAR/MARS", 3), ("MÄR/MAR", 3), ("ENE/JAN", 1), ("GEN/JAN", 1), ("FEV/FEB", 2), ("MAA/MAR", 3), ("PAŹ/OCT", 10), ("JUIL/JUL", 7),
+                      ("AUG / AUG", 8)]
+        for (month, number) in months {
+            let line = "Date of expiry 03 " + month + " 2039"
+            XCTAssertEqual(date(line), day(2039, number, 3), line)
+        }
+    }
+
+    /// Lieber kein Datum als ein falsches: verschiedene Monate, Tage, die es nicht gibt, und Kürzel, die Wörter sind.
+    func testUnclearDatesAreNotGuessed() {
+        for line in ["Date of expiry 03 MAR/APR 2039", "Valid until 31st February 2039", "Gültig bis 31. Februar 2039", "Valable jusqu'au 32 mars 2039",
+                     "Gültig bis sie 2039"] {
+            XCTAssertNil(date(line), line)
+        }
     }
 }

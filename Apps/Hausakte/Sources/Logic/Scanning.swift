@@ -237,11 +237,28 @@ enum PageSource {
     }
 }
 
-/// Seiten sofort sichern, bevor die Erkennung läuft: Bricht die App ab, öffnet der Laufzettel beim
-/// nächsten Start wieder mit denselben Seiten (nur auf dem Gerät, `Application Support/Inbox`).
+/// Seiten sofort sichern, bevor die Erkennung läuft: Endet die App, öffnet sich „Ablegen“ beim nächsten Start wieder mit denselben Seiten
+/// (nur auf dem Gerät, `Application Support/Inbox`). Je Papier ein Ordner, benannt nach der Kennung, die das Papier auch in der Akte bekommt.
+/// Erst wenn alle Seiten geschrieben sind, wird aus `<Kennung>.teil` der Ordner `<Kennung>`. Jede Datei nennt die Gesamtzahl der Seiten: Fehlt
+/// nach einem Abbruch eine, ist das beim Laden zu sehen und wird gesagt (`Gap`). Vorhandene Seiten löscht nur der Nutzer.
 enum ScanInbox {
     /// Sichern und Löschen nacheinander und nicht im Hauptfaden: Viele Seiten sollen die App nicht anhalten.
     static let queue = DispatchQueue(label: "akte.inbox", qos: .userInitiated)
+
+    /// Von einem Papier sind nicht alle Seiten da. `total` ist `nil` bei Seiten aus früheren Fassungen, die keine Gesamtzahl kannten.
+    struct Gap: Equatable {
+        let saved: Int
+        let total: Int?
+
+        var text: String { total.map { T("inbox.gap", saved, $0) } ?? T("inbox.gap.unknown") }
+    }
+
+    /// Ein gesichertes Papier, das noch nicht abgelegt ist.
+    struct Pending: Identifiable {
+        let id: UUID
+        let source: PageSource
+        var gap: Gap?
+    }
 
     static var directory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
@@ -249,34 +266,121 @@ enum ScanInbox {
         return base.appendingPathComponent("Inbox", isDirectory: true)
     }
 
-    static func save(_ source: PageSource, in dir: URL = directory) {
-        clear(in: dir)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    private static let partial = "teil"
+
+    private static func folder(_ id: UUID, in dir: URL) -> URL { dir.appendingPathComponent(id.uuidString, isDirectory: true) }
+    private static func partialFolder(_ id: UUID, in dir: URL) -> URL { folder(id, in: dir).appendingPathExtension(partial) }
+
+    /// Sichert alle Seiten. `false`, wenn eine fehlt (Speicher voll): Dann bleibt, was geschrieben ist, als unvollständig liegen.
+    @discardableResult
+    static func save(_ source: PageSource, id: UUID = UUID(), in dir: URL = directory,
+                     writer: (Data, URL) throws -> Void = ScanInbox.write) -> Bool {
+        let part = partialFolder(id, in: dir)
+        do { try FileManager.default.createDirectory(at: part, withIntermediateDirectories: true) } catch { return false }
+        var isWhole = true
         switch source {
         case .images(let images):
             for (i, image) in images.enumerated() {
-                guard let data = image.jpegData(compressionQuality: 0.9) else { continue }
-                write(data, dir.appendingPathComponent(String(format: "page-%03d.jpg", i + 1)))
+                autoreleasepool {
+                    let name = String(format: "page-%03d-of-%03d.jpg", i + 1, images.count)
+                    do {
+                        guard let data = image.jpegData(compressionQuality: 0.9) else { throw CocoaError(.fileWriteUnknown) }
+                        try writer(data, part.appendingPathComponent(name))
+                    } catch {
+                        isWhole = false
+                    }
+                }
             }
         case .pdf(let data):
-            write(data, dir.appendingPathComponent("source.pdf"))
+            do { try writer(data, part.appendingPathComponent("source.pdf")) } catch { isWhole = false }
+        }
+        guard isWhole else { return false }
+        do { try FileManager.default.moveItem(at: part, to: folder(id, in: dir)) } catch { return false }
+        return true
+    }
+
+    static func write(_ data: Data, to url: URL) throws {
+        try data.write(to: url, options: [.atomic, .completeFileProtection])
+    }
+
+    /// Alle gesicherten Papiere, das älteste zuerst.
+    static func pending(in dir: URL = directory) -> [Pending] {
+        adoptOldPages(in: dir)
+        let folders = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.creationDateKey])) ?? []
+        func created(_ url: URL) -> Date { (try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? .distantPast }
+        return folders.map { (url: $0, date: created($0)) }.sorted { $0.date < $1.date }.compactMap { read($0.url) }
+    }
+
+    private static func read(_ folder: URL) -> Pending? {
+        guard let id = UUID(uuidString: folder.deletingPathExtension().lastPathComponent) else { return nil }
+        if let data = try? Data(contentsOf: folder.appendingPathComponent("source.pdf")) { return Pending(id: id, source: .pdf(data)) }
+        guard let all = try? FileManager.default.contentsOfDirectory(atPath: folder.path) else { return nil }
+        // Abbruch vor der ersten Seite: Es gibt nichts zu retten.
+        if all.isEmpty { try? FileManager.default.removeItem(at: folder) }
+        let files = all.filter { $0.hasSuffix(".jpg") }.sorted()
+        let images = files.compactMap { image(at: folder.appendingPathComponent($0)) }
+        guard !images.isEmpty else { return nil }
+        let total = files.compactMap { Self.total(in: $0) }.max()
+        let gap = images.count == total ? nil : Gap(saved: images.count, total: total)
+        return Pending(id: id, source: .images(images), gap: gap)
+    }
+
+    /// Nur ganze Bilder: Ein abgeschnittenes JPEG ließe sich öffnen, wäre aber unten grau.
+    private static func image(at url: URL) -> UIImage? {
+        guard let data = try? Data(contentsOf: url), data.suffix(2).elementsEqual([0xFF, 0xD9]) else { return nil }
+        return UIImage(data: data)
+    }
+
+    /// „page-003-of-020.jpg“ → 20.
+    private static func total(in name: String) -> Int? {
+        let parts = name.replacingOccurrences(of: ".jpg", with: "").components(separatedBy: "-of-")
+        return parts.count == 2 ? Int(parts[1]) : nil
+    }
+
+    /// Frühere Fassungen legten die Seiten ohne eigenen Ordner und ohne Gesamtzahl ab.
+    private static func adoptOldPages(in dir: URL) {
+        let fm = FileManager.default
+        let old = ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).filter { $0.hasSuffix(".jpg") || $0 == "source.pdf" }
+        guard !old.isEmpty else { return }
+        let target = partialFolder(UUID(), in: dir)
+        guard (try? fm.createDirectory(at: target, withIntermediateDirectories: true)) != nil else { return }
+        for name in old { try? fm.moveItem(at: dir.appendingPathComponent(name), to: target.appendingPathComponent(name)) }
+    }
+
+    /// Was noch abzulegen ist. Papiere, die schon in der Akte stehen (App gleich nach dem Ablegen beendet), räumt das weg.
+    static func waiting(filed: Set<UUID>, in dir: URL = directory) async -> [Pending] {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                filed.forEach { clear($0, in: dir) }
+                continuation.resume(returning: pending(in: dir))
+            }
         }
     }
 
-    private static func write(_ data: Data, _ url: URL) {
-        try? data.write(to: url, options: [.atomic, .completeFileProtection])
+    /// Ein Papier: abgelegt, verworfen oder neu gescannt.
+    static func clear(_ id: UUID, in dir: URL = directory) {
+        try? FileManager.default.removeItem(at: folder(id, in: dir))
+        try? FileManager.default.removeItem(at: partialFolder(id, in: dir))
     }
 
-    static func load(from dir: URL = directory) -> PageSource? {
-        if let data = try? Data(contentsOf: dir.appendingPathComponent("source.pdf")) { return .pdf(data) }
-        let files = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
-        let images = files.filter { $0.hasSuffix(".jpg") }.sorted()
-            .compactMap { UIImage(contentsOfFile: dir.appendingPathComponent($0).path) }
-        return images.isEmpty ? nil : .images(images)
-    }
-
+    /// Alles („Alle Daten löschen“).
     static func clear(in dir: URL = directory) {
         try? FileManager.default.removeItem(at: dir)
+    }
+}
+
+/// Was nach einem Abbruch wieder zum Ablegen erscheint.
+@MainActor
+enum Recovery {
+    /// Zuerst eine fertige PDF ohne Eintrag in der Akte, dann gesicherte Seiten. Beide können dasselbe Papier sein (gleiche Kennung); die PDF
+    /// ist dann immer vollständig.
+    static func next(in store: DocStore, inbox: [ScanInbox.Pending]) -> ScannedPages? {
+        guard !store.isUnreadable else { return nil }
+        for id in store.orphans {
+            if let data = try? Data(contentsOf: store.pdfURL(id)), PDFMaker.pageCount(data) > 0 { return ScannedPages(id: id, source: .pdf(data)) }
+        }
+        let filed = Set(store.docs.map(\.id))
+        return inbox.first { !filed.contains($0.id) }.map { ScannedPages(id: $0.id, source: $0.source, gap: $0.gap) }
     }
 }
 

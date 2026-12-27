@@ -390,3 +390,14 @@
 "years.almost.few" = "faltam quase %d anos";
 "access.with.title" = "Com Completo:";
 "access.free.title" = "Continua grátis:";
+"inbox.gap" = "%d de %d páginas recuperadas";
+"inbox.gap.unknown" = "Podem faltar páginas";
+"inbox.gap.body" = "A gravação foi interrompida e o resto perdeu-se. O melhor é digitalizar o documento de novo. As páginas recuperadas ficam até as novas estarem guardadas.";
+"inbox.rescan" = "Digitalizar de novo";
+"inbox.keep" = "Continuar com estas páginas";
+"order.title" = "Verificar a ordem";
+"order.body" = "Arraste uma página para o seu lugar pela pega à direita.";
+"order.page" = "Página %d";
+"store.unopened" = "Não foi possível abrir %d PDF. Os ficheiros continuam no iPhone.";
+"store.unopened.one" = "Não foi possível abrir %d PDF. O ficheiro continua no iPhone.";
+"store.unopened.few" = "Não foi possível abrir %d PDF. Os ficheiros continuam no iPhone.";

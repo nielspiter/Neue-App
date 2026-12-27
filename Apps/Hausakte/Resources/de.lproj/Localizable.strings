@@ -390,3 +390,14 @@
 "years.almost.few" = "noch fast %d Jahre";
 "access.with.title" = "Mit Voll:";
 "access.free.title" = "Gratis bleibt:";
+"inbox.gap" = "%d von %d Seiten gerettet";
+"inbox.gap.unknown" = "Vielleicht fehlen Seiten";
+"inbox.gap.body" = "Das Sichern wurde unterbrochen, der Rest ist verloren. Scannen Sie das Papier am besten neu. Die vorhandenen Seiten bleiben, bis die neuen gesichert sind.";
+"inbox.rescan" = "Neu scannen";
+"inbox.keep" = "Mit diesen Seiten weiter";
+"order.title" = "Reihenfolge prüfen";
+"order.body" = "Ziehen Sie eine Seite am Griff rechts an ihren Platz.";
+"order.page" = "Seite %d";
+"store.unopened" = "%d PDFs ließen sich nicht öffnen. Die Dateien bleiben auf dem iPhone.";
+"store.unopened.one" = "%d PDF ließ sich nicht öffnen. Die Datei bleibt auf dem iPhone.";
+"store.unopened.few" = "%d PDFs ließen sich nicht öffnen. Die Dateien bleiben auf dem iPhone.";

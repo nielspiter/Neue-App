@@ -392,4 +392,6 @@ struct ArchiveIndex: Codable, Sendable {
     var dismissedKinds: [DocKind] = []
     /// Notfall-Kontakte (freier Text, eine Zeile je Kontakt) für das Kontaktblatt der Notfallmappe.
     var contacts: [String] = []
+    /// Gelöschte Papiere, deren PDF noch entfernt werden muss.
+    var trashed: [UUID]?
 }

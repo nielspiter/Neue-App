@@ -19,6 +19,8 @@ struct DocumentView: View {
     @State private var newTitle = ""
     @State private var reading = false
     @State private var showPDF = false
+    @State private var shared: SharedFile?
+    @State private var shareFailed = false
     /// Gemessen: der sichtbare Raum über dem Hauptknopf, der Titel und der Block mit der Frist.
     @State private var room: CGFloat = 0
     @State private var headHeight: CGFloat = 0
@@ -45,6 +47,8 @@ struct DocumentView: View {
         .sheet(isPresented: $showPDF) {
             if let doc { OriginalView(title: doc.title, url: store.pdfURL(for: doc)).dynamicTypeSize(...Typo.largest) }
         }
+        .sheet(item: $shared, onDismiss: PaperShare.clear) { file in ActivitySheet(items: [file.url]).ignoresSafeArea() }
+        .alert(T("me.export.failed"), isPresented: $shareFailed) { Button(T("common.close"), role: .cancel) {} }
         .alert(T("doc.deleteConfirm"), isPresented: $confirmDelete) {
             Button(T("doc.delete"), role: .destructive) {
                 if let doc { store.delete(doc) }
@@ -79,13 +83,21 @@ struct DocumentView: View {
             if !isLarge { textToggle }
             // Ohne offene Frist ist Teilen der Hauptknopf unten, hier oben stünde es doppelt.
             if isOpen(doc) {
-                ShareLink(item: store.pdfURL(for: doc), preview: SharePreview(doc.title)) { RoundLabel(glyph: .share) }
+                Button { share(doc) } label: { RoundLabel(glyph: .share) }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("doc.share"))
             }
         }
         .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 6)
         .background(Palette.paper)
+    }
+
+    private func share(_ doc: Doc) {
+        do {
+            shared = SharedFile(url: try PaperShare.copy(doc, from: store.pdfURL(for: doc)))
+        } catch {
+            shareFailed = true
+        }
     }
 
     private var textToggle: some View {
@@ -163,7 +175,7 @@ struct DocumentView: View {
                 .buttonStyle(.slab)
                 .accessibilityIdentifier("markDone")
         } else {
-            ShareLink(item: store.pdfURL(for: doc), preview: SharePreview(doc.title)) {
+            Button { share(doc) } label: {
                 HStack(spacing: 9) {
                     GlyphView(glyph: .share, size: 20, weight: 2)
                     Text(T("doc.share"))

@@ -53,11 +53,17 @@ extension FilingDraft {
 /// dann drei Zeilen zum Ändern (Papier, Mappe und Person, Erinnerung). Danach steht hier `FiledView`. Ist der Name des Absenders unsicher gelesen, steht zuerst nur diese eine Frage da. „Ablegen“
 /// bestätigt alles (Tipp 4 von 4, SOLL.md P2).
 struct FilingView: View {
+    /// Kennung, die das Papier in der Akte bekommt; unter ihr liegen auch die gesicherten Seiten.
+    let id: UUID
     let source: PageSource
+    /// Nach einem Abbruch fehlen Seiten.
+    var gap: ScanInbox.Gap?
     var expected: DocKind?
     var folderHint: Folder?
     /// „Nächstes Papier scannen“ nach dem Ablegen.
     let onNext: () -> Void
+    /// „Neu scannen“ bei fehlenden Seiten.
+    let onRescan: () -> Void
     let onClose: () -> Void
 
     @Environment(DocStore.self) private var store
@@ -81,6 +87,7 @@ struct FilingView: View {
     @State private var editTitle = false
     @State private var saveFailed = false
     @State private var confirmDiscard = false
+    @State private var showGap = false
     /// Schon abgelegt: Ein zweiter Tipp, während sich die Seite schließt, legt das Papier nicht doppelt ab.
     @State private var isFiled = false
     /// Das abgelegte Papier; dann zeigt die Seite das Ergebnis.
@@ -128,6 +135,13 @@ struct FilingView: View {
         .background(Palette.paper.ignoresSafeArea())
         .task { await process() }
         .task { await nav.refreshReminders() }
+        .onAppear { showGap = gap != nil && UserDefaults.standard.string(forKey: "shotScreen") != "luecketext" }
+        .alert(gap?.text ?? "", isPresented: $showGap) {
+            Button(T("inbox.rescan"), action: onRescan)
+            Button(T("inbox.keep"), role: .cancel) {}
+        } message: {
+            Text(T("inbox.gap.body"))
+        }
         .sheet(isPresented: $editTitle) {
             if let draft {
                 TitleSheet(title: draft.title, kind: draft.kind, onSave: setTitle).dynamicTypeSize(...Typo.largest)
@@ -172,12 +186,23 @@ struct FilingView: View {
     // MARK: Vorschlag
 
     @ViewBuilder private func form(_ d: FilingDraft) -> some View {
+        if let gap { gapNote(gap).padding(.bottom, 14) }
         paper(d)
         deadlineBlock(d).padding(.top, 14)
         rows(d).padding(.top, 14)
         if [.idCard, .passport, .driverLicense].contains(d.kind) { note(T("filing.idNote")) }
         // Einmal beim ersten Papier: wo es liegt.
         if store.docs.isEmpty { note(T("filing.storedHere")) }
+    }
+
+    /// Bleibt stehen, solange Seiten fehlen, auch nach „Mit diesen Seiten weiter“.
+    private func gapNote(_ gap: ScanInbox.Gap) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(gap.text).font(Typo.text(17, .medium)).foregroundStyle(Palette.warn)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("inbox.rescan"), action: onRescan).buttonStyle(.pill).accessibilityIdentifier("rescan")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func note(_ text: String) -> some View {
@@ -448,7 +473,7 @@ struct FilingView: View {
         guard let d = draft, !isFiled, question == nil else { return }
         // Was der Nutzer nicht selbst gesetzt hat, darf die Erkennung nach dem Ablegen noch füllen.
         let open = Doc.OpenField.allCases.filter { !touched.contains($0.rawValue) }
-        var doc = Doc(title: d.title.isEmpty ? d.kind.title : d.title, kind: d.kind, folder: d.folder, personID: d.personID,
+        var doc = Doc(id: id, title: d.title.isEmpty ? d.kind.title : d.title, kind: d.kind, folder: d.folder, personID: d.personID,
                       created: AppClock.now, pageCount: d.pageCount, pageTexts: d.pageTexts, deadline: d.deadline,
                       openFields: recognizing ? open : nil)
         // Frist selbst entfernt oder „Hat keine Frist“: später nicht danach fragen.
@@ -478,7 +503,7 @@ struct FilingView: View {
             Task { [store, nav] in await nav.askForReminders(store: store) }
         }
         // Es liegt in der Akte: Nach einem Absturz soll es nicht noch einmal zum Ablegen erscheinen.
-        ScanInbox.queue.async { ScanInbox.clear() }
+        ScanInbox.queue.async { [id] in ScanInbox.clear(id) }
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { filedID = saved.id }
     }
 }

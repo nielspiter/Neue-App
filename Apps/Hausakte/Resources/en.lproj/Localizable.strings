@@ -390,3 +390,14 @@
 "years.almost.few" = "almost %d years left";
 "access.with.title" = "With Full:";
 "access.free.title" = "Still free:";
+"inbox.gap" = "%d of %d pages recovered";
+"inbox.gap.unknown" = "Pages may be missing";
+"inbox.gap.body" = "Saving was interrupted and the rest is lost. It’s best to scan the paper again. The recovered pages stay until the new ones are saved.";
+"inbox.rescan" = "Scan again";
+"inbox.keep" = "Continue with these pages";
+"order.title" = "Check the order";
+"order.body" = "Drag a page into place by the handle on the right.";
+"order.page" = "Page %d";
+"store.unopened" = "%d PDFs could not be opened. The files stay on your iPhone.";
+"store.unopened.one" = "%d PDF could not be opened. The file stays on your iPhone.";
+"store.unopened.few" = "%d PDFs could not be opened. The files stay on your iPhone.";

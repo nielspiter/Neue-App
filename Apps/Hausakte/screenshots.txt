@@ -45,6 +45,10 @@ light
 42-pl-ablegen -shotStage 2 -seedDemo YES -shotScreen ablegen -shotReminders YES -app.language pl
 43-pl-einstieg -shotStage 0 -app.language pl
 44-en-akte -shotStage 2 -seedDemo YES -startTab archive -shotReminders YES -app.language en
+54-reihenfolge -shotStage 2 -seedDemo YES -shotScreen reihenfolge
+55-seiten-fehlen -shotStage 2 -seedDemo YES -shotScreen luecke
+56-seiten-fehlen-hinweis -shotStage 2 -seedDemo YES -shotScreen luecketext -shotReminders YES
+57-reihenfolge-groesste-schrift -shotStage 2 -seedDemo YES -shotScreen reihenfolge -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 45-akte-dunkel -shotStage 2 -seedDemo YES -startTab archive -shotReminders YES
 46-ablegen-dunkel -shotStage 2 -seedDemo YES -shotScreen ablegen -shotReminders YES

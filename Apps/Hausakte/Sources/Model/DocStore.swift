@@ -15,6 +15,10 @@ final class DocStore {
     private(set) var isUnreadable = false
     /// Eine Änderung konnte nicht gesichert werden (Hinweis, wird nach dem Anzeigen zurückgesetzt).
     var saveFailed = false
+    /// So viele PDFs ließen sich beim Neuaufbau nicht öffnen (Hinweis, wird nach dem Anzeigen zurückgesetzt).
+    var unopened = 0
+    /// Zeitpunkt des letzten Abhakens, siehe `finish`.
+    @ObservationIgnored var lastFinish: TimeInterval?
     let root: URL
 
     /// - Parameter root: Ordner der Ablage; `nil` = `Application Support/Archive` der App. Tests geben einen eigenen Ordner.
@@ -46,6 +50,7 @@ final class DocStore {
     private func backupURL(_ n: Int) -> URL { root.appendingPathComponent(n == 1 ? "index.bak" : "index.\(n).bak") }
 
     func pdfURL(for doc: Doc) -> URL { root.appendingPathComponent(doc.fileName) }
+    func pdfURL(_ id: UUID) -> URL { root.appendingPathComponent(id.uuidString + ".pdf") }
 
     func docs(in folder: Folder) -> [Doc] {
         index.docs.filter { $0.folder == folder }.sorted { $0.created > $1.created }
@@ -194,14 +199,18 @@ final class DocStore {
         var doc = doc
         doc.serial = nextSerial(in: doc.folder)
         try ensureRoot()
+        // Vor der ersten PDF ein leeres Verzeichnis: Endet die App dazwischen, gilt die Akte sonst als unlesbar.
+        if !FileManager.default.fileExists(atPath: indexURL.path) { try write(index) }
         let url = pdfURL(for: doc)
+        // Lag die PDF schon da (Ablegen war unterbrochen), ist sie vielleicht das einzige Exemplar.
+        let wasThere = FileManager.default.fileExists(atPath: url.path)
         try pdf.write(to: url, options: [.atomic, .completeFileProtection])
-        var next = index
+        var next = pruned(index)
         next.docs.append(doc)
         do {
             try write(next)
         } catch {
-            try? FileManager.default.removeItem(at: url)
+            if !wasThere { try? FileManager.default.removeItem(at: url) }
             throw error
         }
         index = next
@@ -227,10 +236,34 @@ final class DocStore {
     }
 
     func delete(_ doc: Doc) {
-        // Erst das Verzeichnis: Scheitert es, bleibt auch die PDF.
-        if change({ $0.docs.removeAll { $0.id == doc.id } }) {
-            try? FileManager.default.removeItem(at: pdfURL(for: doc))
+        // Erst das Verzeichnis: Scheitert es, bleibt auch die PDF. Scheitert danach die PDF, holt das nächste Lesen es nach.
+        let isGone = change { next in
+            next.docs.removeAll { $0.id == doc.id }
+            next.trashed = (next.trashed ?? []) + [doc.id]
         }
+        if isGone { try? FileManager.default.removeItem(at: pdfURL(for: doc)) }
+    }
+
+    /// PDFs ohne Eintrag: Die App endete zwischen dem Schreiben der PDF und dem Verzeichnis. Sie erscheinen wieder zum Ablegen (`Recovery`).
+    /// Gelöschte Papiere zählen nicht dazu.
+    var orphans: [UUID] {
+        guard !isUnreadable else { return [] }
+        let known = Set(index.docs.map(\.id)).union(index.trashed ?? [])
+        return storedPDFs.filter { !known.contains($0) }.sorted { $0.uuidString < $1.uuidString }
+    }
+
+    /// Der Nutzer hat ein solches Papier verworfen. Abgelegte Papiere rührt das nicht an.
+    func dropOrphan(_ id: UUID) {
+        guard orphans.contains(id) else { return }
+        try? FileManager.default.removeItem(at: pdfURL(id))
+    }
+
+    /// Gelöschte, deren PDF wirklich weg ist, muss sich das Verzeichnis nicht mehr merken.
+    private func pruned(_ index: ArchiveIndex) -> ArchiveIndex {
+        var out = index
+        let left = (index.trashed ?? []).filter { FileManager.default.fileExists(atPath: pdfURL($0).path) }
+        out.trashed = left.isEmpty ? nil : left
+        return out
     }
 
     func setHousehold(_ name: String) { change { $0.household = name } }
@@ -283,7 +316,7 @@ final class DocStore {
     /// Ändert das Verzeichnis: erst sichern, dann übernehmen. Scheitert das Sichern, bleibt alles, wie es war.
     @discardableResult
     private func change(_ edit: (inout ArchiveIndex) -> Void) -> Bool {
-        var next = index
+        var next = pruned(index)
         edit(&next)
         do {
             try write(next)
@@ -308,6 +341,8 @@ final class DocStore {
         do {
             index = try JSONDecoder().decode(ArchiveIndex.self, from: try Data(contentsOf: indexURL))
             isUnreadable = false
+            // Gelöscht, aber die PDF blieb liegen.
+            for id in index.trashed ?? [] { try? FileManager.default.removeItem(at: pdfURL(id)) }
         } catch {
             isUnreadable = true
             try? backUpIndex()
@@ -329,14 +364,18 @@ final class DocStore {
 
     /// Verzeichnis aus den vorhandenen PDFs neu anlegen (nur auf Wunsch, wenn es unlesbar bleibt). Text, Art, Mappe
     /// und Frist liest danach `recognizePending()` neu. Das alte Verzeichnis bleibt als Kopie liegen; lässt es sich nicht
-    /// sichern, wird auch nichts überschrieben.
+    /// sichern, wird auch nichts überschrieben. PDFs, die sich nicht öffnen lassen, bleiben liegen und werden gemeldet (`unopened`).
     func rebuild() throws {
         guard isUnreadable else { return }
         if FileManager.default.fileExists(atPath: indexURL.path) { try backUpIndex() }
         var next = ArchiveIndex()
+        var skipped = 0
         for id in storedPDFs {
-            let url = root.appendingPathComponent(id.uuidString + ".pdf")
-            guard let pdf = PDFDocument(url: url), pdf.pageCount > 0 else { continue }
+            let url = pdfURL(id)
+            guard let pdf = PDFDocument(url: url), pdf.pageCount > 0 else {
+                skipped += 1
+                continue
+            }
             let created = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.creationDate] as? Date
             next.docs.append(Doc(id: id, title: DocKind.other.title, kind: .other, folder: .home, created: created ?? .now,
                                  pageCount: pdf.pageCount, pageTexts: [], serial: next.docs.count + 1,
@@ -347,6 +386,7 @@ final class DocStore {
         do {
             try write(next)
             index = next
+            unopened = skipped
         } catch {
             isUnreadable = true
             throw error

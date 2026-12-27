@@ -8,6 +8,11 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 - Verzeichnis nachladen immer mit `store.reload()`, nicht mit `load()`: Nur so läuft unterbrochene Texterkennung weiter.
 - „Nur auf diesem iPhone“ steht in keinem Text mehr, weil das iPhone-Backup die Akte mitsichert. Die Hilfeseite nennt Knöpfe wörtlich, ein Test vergleicht sie.
 
+- N5–N10: Seiten liegen je Papier in `Inbox/<Kennung>[.teil]`, jeder Dateiname nennt die Gesamtzahl; fehlt eine, sagt „Ablegen“ das (`ScanInbox.Gap`) und
+  bietet „Neu scannen“. Die alten Seiten gehen erst, wenn die neuen gesichert sind. Die Kennung ist auch die des Papiers in der Akte.
+- PDFs ohne Eintrag (`store.orphans`) erscheinen beim Start wieder zum Ablegen (`Recovery.next`); gelöschte Papiere merkt sich `index.trashed`, bis die PDF weg ist.
+- Mehrere Fotos zeigen zuerst `PageOrderView`. Geteilt wird eine Kopie mit dem Namen des Papiers (`PaperShare`). `store.finish` übergeht den zweiten Tipp eines Doppeltipps.
+
 ## Stand 24.12.2026, vierter Durchgang (Papier und Mappen)
 - Bildwelt in `Views/Paper.swift`: `FolderStage` (Mappe aus Karton), `PageSheet`/`PaperPeek` (echte Seiten), `bracketed()` (Klammer). Keine weißen Karten mehr;
   Zeilen stehen mit `openRows()` direkt auf dem Grund. Die Bezahlseite ist selbst ein Papier, die Bedingung des Kaufs steht in der Klammer.

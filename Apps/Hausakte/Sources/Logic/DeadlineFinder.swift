@@ -593,12 +593,24 @@ enum DateScan {
 
     private static let monthAlternation: String = months.keys.sorted { $0.count > $1.count }.joined(separator: "|")
 
+    /// Dazu Kürzel, die nur neben einem zweiten Monat eindeutig sind („sie“ und „set“ sind auch gewöhnliche Wörter).
+    private static let pairMonths: [String: Int] = {
+        let more = ["janv": 1, "ene": 1, "gen": 1, "sty": 1, "fevr": 2, "lut": 2, "maa": 3, "kwi": 4, "mag": 5, "cze": 6, "giu": 6,
+                    "juil": 7, "lug": 7, "lip": 7, "aou": 8, "sie": 8, "wrz": 9, "paz": 10, "ott": 10, "lis": 11, "gru": 12]
+        return months.merging(more) { known, _ in known }
+    }()
+    private static let pairAlternation: String = pairMonths.keys.sorted { $0.count > $1.count }.joined(separator: "|")
+
     private static func regex(_ p: String) -> NSRegularExpression? { try? NSRegularExpression(pattern: p) }
 
     private static let numericDMY = regex("(?<!\\d)(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4}|\\d{2})(?!\\d)")
     private static let iso = regex("(?<!\\d)(\\d{4})-(\\d{2})-(\\d{2})(?!\\d)")
-    private static let writtenDMY = regex("(?<!\\d)(\\d{1,2})\\.?\\s+(?:de\\s+)?(" + monthAlternation + ")\\.?\\s+(?:de\\s+)?(\\d{4})(?!\\d)")
-    private static let writtenMDY = regex("(?<![\\p{L}])(" + monthAlternation + ")\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})(?!\\d)")
+    /// Tag mit oder ohne Endung: „1er“, „1st“, „1°“, „1.º“, „1o“, „1e“, „1.“.
+    private static let dayPart = "(?<!\\d)(\\d{1,2})(?:\\s?(?:er|st|nd|rd|th)|(?:ste|de|ro|e|o)|\\.?\\s?[°º]|\\.o|\\.)?\\s+(?:(?:de|of)\\s+)?"
+    /// „03 MAR/MARS 2039“ auf zweisprachigen Ausweisen.
+    private static let pairedDMY = regex(dayPart + "(" + pairAlternation + ")\\.?\\s*/\\s*(" + pairAlternation + ")\\.?\\s+(\\d{4})(?!\\d)")
+    private static let writtenDMY = regex(dayPart + "(" + monthAlternation + ")\\.?\\s+(?:de\\s+)?(\\d{4})(?!\\d)")
+    private static let writtenMDY = regex("(?<![\\p{L}])(" + monthAlternation + ")\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})(?!\\d)")
     private static let writtenMY = regex("(?<![\\p{L}])(" + monthAlternation + ")\\.?\\s+(?:de\\s+)?(\\d{4})(?!\\d)")
     private static let numericMY = regex("(?<![\\d./])(\\d{1,2})[./](\\d{4})(?!\\d)")
     private static let shortMY = regex("(?<![\\d./])(\\d{1,2})/(\\d{2})(?![\\d/])")
@@ -636,7 +648,16 @@ enum DateScan {
             let unclear = d <= 12 && mo <= 12 && d != mo && str(m, 0).contains("/") && isEnglish
             add(m, make(d, mo, y, calendar), ambiguous: unclear)
         }
-        each(writtenDMY) { m in add(m, make(int(m, 1), months[str(m, 2)], int(m, 3), calendar)) }
+        // Nennen beide Sprachen verschiedene Monate oder gibt es den Tag nicht, ist es kein Datum; auch der Rest („April 2039“) zählt dann nicht.
+        func addOrBlock(_ m: NSTextCheckingResult, _ date: Date?) {
+            add(m, date)
+            if date == nil { taken.append(m.range) }
+        }
+        each(pairedDMY) { m in
+            let one = pairMonths[str(m, 2)], two = pairMonths[str(m, 3)]
+            addOrBlock(m, one == two ? make(int(m, 1), one, int(m, 4), calendar) : nil)
+        }
+        each(writtenDMY) { m in addOrBlock(m, make(int(m, 1), months[str(m, 2)], int(m, 3), calendar)) }
         each(writtenMDY) { m in add(m, make(int(m, 2), months[str(m, 1)], int(m, 3), calendar)) }
         each(writtenMY) { m in add(m, endOfMonth(months[str(m, 1)], int(m, 2), calendar)) }
         each(numericMY) { m in add(m, endOfMonth(int(m, 1), int(m, 2), calendar)) }

@@ -390,3 +390,14 @@
 "years.almost.few" = "jeszcze prawie %d lata";
 "access.with.title" = "W wersji Pełna:";
 "access.free.title" = "Nadal bezpłatnie:";
+"inbox.gap" = "Odzyskane strony: %d z %d";
+"inbox.gap.unknown" = "Może brakować stron";
+"inbox.gap.body" = "Zapisywanie zostało przerwane, reszta przepadła. Najlepiej zeskanować dokument ponownie. Odzyskane strony pozostaną, dopóki nowe nie zostaną zapisane.";
+"inbox.rescan" = "Skanuj ponownie";
+"inbox.keep" = "Dalej z tymi stronami";
+"order.title" = "Sprawdź kolejność";
+"order.body" = "Przeciągnij stronę na właściwe miejsce za uchwyt po prawej.";
+"order.page" = "Strona %d";
+"store.unopened" = "Nie udało się otworzyć %d plików PDF. Pliki pozostają na iPhonie.";
+"store.unopened.one" = "Nie udało się otworzyć %d pliku PDF. Plik pozostaje na iPhonie.";
+"store.unopened.few" = "Nie udało się otworzyć %d plików PDF. Pliki pozostają na iPhonie.";

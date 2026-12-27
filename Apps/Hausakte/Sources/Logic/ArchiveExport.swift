@@ -32,7 +32,11 @@ enum ArchiveExport {
     static func clean(_ name: String) -> String {
         let bad = CharacterSet(charactersIn: "/\\:*?\"<>|").union(.controlCharacters).union(.newlines)
         let joined = name.components(separatedBy: bad).joined(separator: "-").trimmingCharacters(in: CharacterSet(charactersIn: " ."))
-        return joined.isEmpty ? "PDF" : String(joined.prefix(80))
+        var out = String(joined.prefix(80))
+        // Dateinamen dürfen 255 Bytes lang sein; Zeichen wie Emojis brauchen mehrere.
+        while out.utf8.count > 200 { out.removeLast() }
+        out = out.trimmingCharacters(in: CharacterSet(charactersIn: " ."))
+        return out.isEmpty ? "PDF" : out
     }
 
     /// Verzeichnis als CSV mit Semikolon und BOM, damit Excel Umlaute und Spalten richtig zeigt.
@@ -87,13 +91,37 @@ enum ArchiveExport {
     static func clear() { try? FileManager.default.removeItem(at: workDirectory) }
 }
 
+/// Ein Papier zum Teilen: eine Kopie mit lesbarem Namen („Reisepass Jana.pdf“). In der Akte heißt die Datei nach ihrer Kennung.
+enum PaperShare {
+    static var workDirectory: URL { FileManager.default.temporaryDirectory.appendingPathComponent("Teilen", isDirectory: true) }
+
+    static func fileName(_ title: String) -> String {
+        let bare = title.lowercased().hasSuffix(".pdf") ? String(title.dropLast(4)) : title
+        return ArchiveExport.clean(bare) + ".pdf"
+    }
+
+    static func copy(_ doc: Doc, from pdf: URL) throws -> URL {
+        clear()
+        let fm = FileManager.default
+        try fm.createDirectory(at: workDirectory, withIntermediateDirectories: true)
+        let target = workDirectory.appendingPathComponent(fileName(doc.title))
+        try fm.copyItem(at: pdf, to: target)
+        try? fm.setAttributes([.protectionKey: FileProtectionType.completeUnlessOpen], ofItemAtPath: target.path)
+        return target
+    }
+
+    /// Nach dem Teilen aufräumen.
+    static func clear() { try? FileManager.default.removeItem(at: workDirectory) }
+}
+
 /// Alles, was Folenda neben der Akte auf dem iPhone anlegt: Dateien zum Teilen, eingelesene Seiten, Vorschaubilder.
 @MainActor
 enum Cleanup {
-    /// Kopien zum Teilen (Export, Notfallmappe) aus dem Zwischenspeicher entfernen, auch solche aus älteren Fassungen.
+    /// Kopien zum Teilen (Export, Notfallmappe, einzelne Papiere) aus dem Zwischenspeicher entfernen, auch solche aus älteren Fassungen.
     static func sharedCopies(in directory: URL = FileManager.default.temporaryDirectory) {
         ArchiveExport.clear()
         EmergencyBinder.clear()
+        PaperShare.clear()
         let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
         for file in files where ["pdf", "zip"].contains(file.pathExtension.lowercased()) { try? FileManager.default.removeItem(at: file) }
     }
