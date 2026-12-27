@@ -217,12 +217,60 @@ struct WLANAnsicht: View {
         return text.replacingOccurrences(of: T("start.button.on"), with: T(wort))
     }
 
+    /// Was der Tunnel gerade tut, wenn er weder steht noch einfach aus ist. Rot nur, was belegt nicht geht.
+    static func status(_ zustand: TunnelZustand, unterbrochen: Bool = false, fehlerKey: String? = nil, hatZuhause: Bool = true) -> (key: String, rot: Bool)? {
+        guard hatZuhause else { return nil }
+        switch zustand {
+        case .verbunden, .trennt: return nil
+        case .verbindet: return (key: unterbrochen ? "start.title.lost" : "check.state.building", rot: unterbrochen)
+        case .aus, .nichtEingerichtet:
+            // Ohne Netz ist nichts gescheitert; das sagt schon das Urteil.
+            guard let fehlerKey, fehlerKey != "error.net.none" else { return nil }
+            return (key: fehlerKey == "error.auth" ? "setup.done.auth" : StartAnsicht.fehlerTexte(fehlerKey).titel, rot: true)
+        }
+    }
+
+    /// Die Statuszeile steht auf dem Platz des Rats, wenn der nur vom Warten auf den Tunnel spricht; nennt er einen Weg, steht er darunter.
+    static func ersetztRat(_ rat: String) -> Bool { rat == T("check.advice.bank") || rat == T("check.advice.building") }
+
+    @ViewBuilder
     private func urteil(_ befund: WLANBefund) -> some View {
-        Text(Self.rat(befund, zustand: tunnel.zustand, unterbrochen: tunnel.unterbrochen, fehler: tunnel.fehlerKey != nil,
-                      hatZuhause: daten.aktivesZuhause != nil, startetVonSelbst: startetVonSelbst).fest)
+        let rat = Self.rat(befund, zustand: tunnel.zustand, unterbrochen: tunnel.unterbrochen, fehler: tunnel.fehlerKey != nil,
+                           hatZuhause: daten.aktivesZuhause != nil, startetVonSelbst: startetVonSelbst)
+        if let status = Self.status(tunnel.zustand, unterbrochen: tunnel.unterbrochen, fehlerKey: tunnel.fehlerKey, hatZuhause: daten.aktivesZuhause != nil) {
+            if Self.ersetztRat(rat) {
+                ZStack(alignment: .topLeading) {
+                    // Hält den Platz, damit die Liste darunter beim Wechsel nicht springt.
+                    ratZeile(T("check.advice.bank")).hidden()
+                    statusZeile(status.key, rot: status.rot)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    statusZeile(status.key, rot: status.rot)
+                    ratZeile(rat)
+                }
+            }
+        } else {
+            ratZeile(rat)
+        }
+    }
+
+    private func ratZeile(_ text: String) -> some View {
+        Text(text.fest)
             .ht(.satz, HTStyle.Farbe.text)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func statusZeile(_ key: String, rot: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            if rot { ZustandsPunkt(farbe: HTStyle.Farbe.schlecht, groesse: 8, zu: .zeileStark) }
+            Text(T(key).fest)
+                .ht(.zeileStark, rot ? HTStyle.Farbe.schlecht : HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Anmeldeseite: drei Schritte

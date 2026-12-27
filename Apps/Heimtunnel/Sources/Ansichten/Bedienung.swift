@@ -13,11 +13,14 @@ enum TunnelBedienung {
     static func verbinden(_ home: HomeTunnel, autoSchutz auto: AutoSchutzEinstellungen?, tunnel: TunnelController) async {
         vonHandGestartet = true
         // Auch nach einer Anmeldung alles neu schreiben: Dann gelten Notbremse und alle Regeln wieder, bevor der Tunnel startet.
-        if tunnel.eingerichteteID != home.id || tunnel.anmeldung != nil {
+        let zugangNeu = tunnel.zugangOffen == home.id
+        if tunnel.eingerichteteID != home.id || tunnel.anmeldung != nil || zugangNeu {
             guard await tunnel.uebernehmen(home, autoSchutz: auto) else {
                 vonHandGestartet = false
                 return
             }
+            // Steht noch der Tunnel mit dem alten Zugang, täte ein Start nichts.
+            if zugangNeu { await tunnel.laufendenBeenden() }
         }
         await tunnel.verbinden(autoSchutz: auto)
         if tunnel.fehlerKey != nil { vonHandGestartet = false }
@@ -29,14 +32,14 @@ enum TunnelBedienung {
         case probiert
         /// Der Auto-Schutz ist pausiert: angenommen, aber nicht von selbst verbunden.
         case pausiert
-        /// Ein Tunnel läuft: nur gespeichert. Er bleibt, wie er ist, und sein Zuhause bleibt gewählt.
+        /// Ein Tunnel steht: nur gespeichert. Er bleibt, wie er ist, und sein Zuhause bleibt gewählt.
         case gespeichert
         case abgelehnt
     }
 
     /// Neues Zuhause: speichern, an iOS geben (fragt beim ersten Mal „VPN-Konfiguration hinzufügen?“) und gleich einmal verbinden, damit sich ein
     /// Tippfehler jetzt zeigt und nicht erst im Café. Lehnt der Nutzer ab, bleibt es gespeichert; „Nach Hause tunneln“ fragt beim nächsten Mal
-    /// erneut. Läuft ein Tunnel, bekommt iOS es erst beim ersten „Nach Hause tunneln“ dorthin.
+    /// erneut. Steht ein Tunnel, bekommt iOS es erst beim ersten „Nach Hause tunneln“ dorthin.
     static func neuesZuhause(daten: AppDaten, tunnel: TunnelController, autoSchutz e: AutoSchutzEinstellungen?,
                              anlegen: () throws -> HomeTunnel) async rethrows -> (home: HomeTunnel, art: Angelegt, versuch: Task<Void, Never>?) {
         let vorher = daten.aktivesZuhause?.id
@@ -56,17 +59,36 @@ enum TunnelBedienung {
 
     /// Zuhause geändert. Mit neuem Zugang führte der laufende Tunnel noch zum alten Router: Er beginnt neu. Ein neuer Name stört ihn nicht.
     static func geaendert(_ home: HomeTunnel, zugangNeu: Bool, autoSchutz e: AutoSchutzEinstellungen?, tunnel: TunnelController) async {
-        await aenderungSchreiben(home, autoSchutz: e, tunnel: tunnel)
-        guard zugangNeu, tunnel.fehlerKey == nil, tunnel.laufendeID == home.id, tunnel.eingerichteteID == home.id else { return }
+        let angenommen = await aenderungSchreiben(home, autoSchutz: e, tunnel: tunnel)
+        // Bei iOS steht noch der alte Zugang: Vor dem nächsten Verbinden schreibt die App den neuen noch einmal.
+        if zugangNeu, !angenommen { tunnel.zugangMerken(home.id) }
+        guard zugangNeu, angenommen, tunnel.fehlerKey == nil, tunnel.laufendeID == home.id, tunnel.eingerichteteID == home.id else { return }
         vonHandGestartet = true
         await tunnel.neuVerbinden(autoSchutz: e, pauseBleibt: true)
         if tunnel.fehlerKey != nil { vonHandGestartet = false }
     }
 
+    /// Nach „Zugang prüfen“ beim Einrichten: den verbesserten Zugang an iOS geben und gleich noch einmal probieren.
+    static func nachgebessert(_ home: HomeTunnel, autoSchutz e: AutoSchutzEinstellungen?, tunnel: TunnelController) async -> (art: Angelegt, versuch: Task<Void, Never>?) {
+        guard await aenderungSchreiben(home, autoSchutz: e, tunnel: tunnel) else {
+            tunnel.zugangMerken(home.id)
+            return (.abgelehnt, nil)
+        }
+        return (.probiert, Task {
+            // Ein Versuch des Auto-Schutzes liefe noch mit dem alten Zugang.
+            if tunnel.laufendeID == home.id { await tunnel.laufendenBeenden() }
+            await verbinden(home, autoSchutz: e, tunnel: tunnel)
+        })
+    }
+
     /// „Jetzt neu verbinden“: den hängenden Tunnel beenden und gleich neu starten.
     static func neuVerbinden(daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
+        let auto = plus.hatPlus ? daten.autoSchutz : nil
+        if let home = daten.zuhause.first(where: { $0.id == tunnel.zugangOffen }), tunnel.eingerichteteID == home.id {
+            guard await tunnel.uebernehmenPauseBleibt(home, autoSchutz: auto) else { return }
+        }
         vonHandGestartet = true
-        await tunnel.neuVerbinden(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
+        await tunnel.neuVerbinden(autoSchutz: auto)
         if tunnel.fehlerKey != nil { vonHandGestartet = false }
     }
 
@@ -89,15 +111,22 @@ enum TunnelBedienung {
                          ausnahme: tunnel.anmeldung, schreibt: tunnel.schreibt)
     }
 
-    /// War es das eingerichtete, übernimmt das nächste Zuhause den Auto-Schutz: Sonst stünde „an“ da, und iOS täte nichts.
     static func loeschen(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
-        let warEingerichtet = tunnel.eingerichteteID == home.id
+        await loeschen(home, daten: daten, tunnel: tunnel, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
+    }
+
+    /// War es das eingerichtete, übernimmt das nächste Zuhause den Auto-Schutz samt einer Pause: Sonst stünde „an“ da, und iOS täte nichts.
+    static func loeschen(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController, autoSchutz e: AutoSchutzEinstellungen?) async {
+        let warEingerichtet = tunnel.eingerichteteID == home.id, warGewaehlt = daten.aktivesZuhause?.id == home.id
         if !warEingerichtet, tunnel.laufendeID == home.id { await tunnel.laufendenBeenden() }
         daten.entfernen(home)
+        // Ein falsches Kennwort dort sagt nichts über das nächste Zuhause.
+        if warEingerichtet || warGewaehlt { tunnel.fehlerVergessen() }
         if warEingerichtet {
-            await tunnel.entfernen()
-            if plus.hatPlus, daten.autoSchutz.aktiv, let naechstes = daten.aktivesZuhause {
-                await tunnel.uebernehmen(naechstes, autoSchutz: daten.autoSchutz)
+            if let e, e.aktiv, let naechstes = daten.aktivesZuhause {
+                await tunnel.ersetzen(durch: naechstes, autoSchutz: e)
+            } else {
+                await tunnel.entfernen()
             }
         } else if home.art == .wireGuard {
             await tunnel.wireGuardAufraeumen(home.id)
@@ -107,10 +136,11 @@ enum TunnelBedienung {
 
     /// Neues Ziel gewählt: Auch der Auto-Schutz soll dorthin führen. Eine laufende Verbindung wird dafür nicht gekappt.
     static func zielWaehlen(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
+        if daten.aktivesZuhause?.id != home.id { tunnel.fehlerVergessen() }
         daten.aktiveID = home.id
         guard autoSchutzZeigtAufAnderes(ziel: home.id, eingerichtet: tunnel.eingerichteteID, autoAn: plus.hatPlus && daten.autoSchutz.aktiv),
               tunnel.zustand == .aus, !tunnel.autoPausiert else { return }
-        // Beginnt inzwischen doch ein Tunnel, bleibt er: iOS bekommt das neue Ziel dann beim nächsten Verbinden.
+        // Steht inzwischen doch ein Tunnel, bleibt er: iOS bekommt das neue Ziel dann beim nächsten Verbinden.
         _ = await tunnel.uebernehmenWennFrei(home, autoSchutz: daten.autoSchutz)
     }
 
@@ -135,9 +165,10 @@ enum TunnelBedienung {
 
     /// Geändertes Zuhause (Name, Zugang) an iOS geben, wenn iOS es kennt. Eine laufende Pause bleibt eine Pause: Wer nur den Namen
     /// ändert, schaltet den Auto-Schutz nicht wieder ein.
-    static func aenderungSchreiben(_ home: HomeTunnel, autoSchutz e: AutoSchutzEinstellungen?, tunnel: any RegelSchreiber) async {
-        guard tunnel.eingerichteteID == home.id else { return }
-        await tunnel.uebernehmenPauseBleibt(home, autoSchutz: e)
+    @discardableResult
+    static func aenderungSchreiben(_ home: HomeTunnel, autoSchutz e: AutoSchutzEinstellungen?, tunnel: any RegelSchreiber) async -> Bool {
+        guard tunnel.eingerichteteID == home.id else { return true }
+        return await tunnel.uebernehmenPauseBleibt(home, autoSchutz: e)
     }
 
     /// Wovon alle Seiten sprechen: läuft ein Tunnel, von dem Zuhause, zu dem er führt, sonst vom gewählten. nil: keines da, oder die App weiß

@@ -75,6 +75,11 @@ final class TunnelController: ObservableObject {
     private var wartetAufVersuch = false
     /// Der laufende Tunnel wird beendet: Was danach beginnt, führt zum eingerichteten Zuhause.
     private var zielAblegen = false
+    /// Zählt, wie oft ein Fehler vergessen wurde: Eine Antwort von iOS auf einen Versuch davor zählt dann nicht mehr.
+    private var fehlerStand = 0
+    /// Dieses Zuhause hat in der App einen neuen Zugang, bei iOS steht noch der alte: vor dem nächsten Verbinden schreiben. Überlebt den Neustart.
+    private(set) var zugangOffen: UUID? = UserDefaults.standard.string(forKey: TunnelController.zugangSchluessel).flatMap(UUID.init(uuidString:))
+    static let zugangSchluessel = "heimtunnel.zugangOffen"
 
     /// Nur für Bildschirmfotos (`-demoVerbunden YES`): zeigt den verbundenen Zustand, ohne zu verbinden.
     private let demoVerbunden = UserDefaults.standard.bool(forKey: "demoVerbunden")
@@ -200,7 +205,7 @@ final class TunnelController: ObservableObject {
     private func abgleichenJetzt(_ home: HomeTunnel, _ e: AutoSchutzEinstellungen) async {
         guard e.aktiv, geladen, !veraltet, anmeldung == nil, eingerichteteID == home.id, manager.isEnabled else { return }
         let soll = RegelStand(e, nurHeimnetz: home.nurHeimnetz == true)
-        guard beiIOS != soll, vergeblich != soll else { return }
+        guard zugangOffen == home.id || (beiIOS != soll && vergeblich != soll) else { return }
         let vorher = fehlerKey
         guard await uebernehmenJetzt(home, autoSchutz: e, pausiert: autoPausiert) else { return }
         if fehlerKey == nil { fehlerKey = vorher }
@@ -233,16 +238,20 @@ final class TunnelController: ObservableObject {
 
     enum Uebernahme: Equatable, Sendable {
         case angenommen(pausiert: Bool), abgelehnt
-        /// Ein Tunnel läuft: iOS bekam nichts.
+        /// Ein Tunnel steht: iOS bekam nichts.
         case belegt
     }
 
-    /// Ein anderes Zuhause an iOS geben, aber nur, wenn kein Tunnel läuft: iOS hat für alle nur einen Platz, und den braucht der laufende.
-    /// Das entscheidet sich erst, wenn der Vorgang an der Reihe ist. Eine Pause bleibt eine Pause.
+    /// Steht ein Tunnel, oder stellt iOS einen gerade wieder her? Ein bloßer Versuch, auch der des Auto-Schutzes alle paar Sekunden, zählt nicht:
+    /// Da ist noch nichts, das bleiben könnte.
+    var stehtEiner: Bool { zustand == .verbunden || (zustand == .verbindet && unterbrochen) || [.connected, .reasserting].contains(manager.iosZustand) }
+
+    /// Ein anderes Zuhause an iOS geben, aber nur, wenn kein Tunnel steht: iOS hat für alle nur einen Platz, und den braucht der stehende.
+    /// Ein Versuch zum vorigen Zuhause endet dabei. Das entscheidet sich erst, wenn der Vorgang an der Reihe ist. Eine Pause bleibt eine Pause.
     func uebernehmenWennFrei(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?) async -> Uebernahme {
         await nacheinander { () -> Uebernahme in
             try? await self.auffrischen()
-            guard !self.manager.laeuft, self.zustand != .verbunden, self.zustand != .verbindet else { return Uebernahme.belegt }
+            guard !self.stehtEiner else { return Uebernahme.belegt }
             let pausiert = self.autoPausiert && autoSchutz?.aktiv == true
             let angenommen = await self.uebernehmenJetzt(home, autoSchutz: autoSchutz, pausiert: pausiert)
             return angenommen ? Uebernahme.angenommen(pausiert: pausiert) : Uebernahme.abgelehnt
@@ -276,6 +285,7 @@ final class TunnelController: ObservableObject {
             geladen = true
             veraltet = false
             eingerichteteID = home.id
+            zugangMerken(nil)
             // Ein Tunnel zum vorigen Zuhause endet hier: Sonst liefe er weiter, während bei iOS schon das neue steht.
             if vorigeID != nil, vorigeID != home.id { await aufgeben(voriger) }
             anmeldungSetzen(nil)
@@ -290,6 +300,12 @@ final class TunnelController: ObservableObject {
             await nachFehler(error)
             return false
         }
+    }
+
+    /// iOS hat den neuen Zugang dieses Zuhauses nicht angenommen (`nil`: Es steht wieder alles so bei iOS wie in der App).
+    func zugangMerken(_ id: UUID?) {
+        zugangOffen = id
+        if let id { UserDefaults.standard.set(id.uuidString, forKey: Self.zugangSchluessel) } else { UserDefaults.standard.removeObject(forKey: Self.zugangSchluessel) }
     }
 
     /// Protokoll des iOS-eigenen VPN (nil bei WireGuard – das schreibt `WireGuardVerwaltung`).
@@ -329,6 +345,21 @@ final class TunnelController: ObservableObject {
     /// Entfernt die Konfiguration aus den iOS-Einstellungen (z. B. wenn das eingerichtete Zuhause gelöscht wird).
     func entfernen() async { await nacheinander { await self.entfernenJetzt() } }
 
+    /// Das eingerichtete Zuhause ist gelöscht, `naechstes` übernimmt den Auto-Schutz. Eine Pause bleibt eine Pause, mit demselben Ende und der
+    /// Mitteilung dazu: Sonst verbände iOS sofort, oder die Notbremse hielte das Internet an, ohne dass es jemand wollte.
+    func ersetzen(durch naechstes: HomeTunnel, autoSchutz e: AutoSchutzEinstellungen) async {
+        await nacheinander { () -> Void in
+            let pausiert = self.autoPausiert && e.aktiv, ende = self.pauseBis
+            await self.entfernenJetzt()
+            // iOS hat das Löschen nicht angenommen: Alles steht noch wie vorher da, und der Fehler sagt es.
+            guard self.eingerichteteID == nil else { return }
+            guard await self.uebernehmenJetzt(naechstes, autoSchutz: e, pausiert: pausiert) else { return }
+            guard self.autoPausiert, let ende else { return }
+            self.pauseSetzen(ende)
+            if ende > Date() { await self.pauseMelden() }
+        }
+    }
+
     private func entfernenJetzt() async {
         do {
             try await ladenRoh()
@@ -345,7 +376,10 @@ final class TunnelController: ObservableObject {
             bremseMerken(vorher: bremseVorher)
             pauseAbgleichen(regelnVorhanden: false, eingeschaltet: false)
             manager = eigenesVPN
+            zugangMerken(nil)
             statusUebernehmen()
+            // Auch was iOS zum beendeten Versuch noch nachreicht, gehört zu dem gelöschten Zuhause.
+            fehlerVergessen()
         } catch {
             await nachFehler(error)
         }
@@ -781,7 +815,7 @@ final class TunnelController: ObservableObject {
         // Aufbau und Abriss gehören zum selben Tunnel, auch wenn bei iOS inzwischen etwas anderes steht.
         let derselbe = (vorher == .verbunden || vorher == .verbindet) && !zielAblegen
         if neu == .verbindet {
-            if !derselbe || laufendeID == nil { laufendeID = (unterbrochen ? uhr.offen?.zuhauseID : nil) ?? eingerichteteID }
+            if !derselbe || laufendeID == nil { laufendeID = unterbrochen ? zielDesStehenden(iosSeit) : eingerichteteID }
             zielAblegen = false
         } else if neu == .aus || neu == .nichtEingerichtet {
             laufendeID = nil
@@ -817,6 +851,14 @@ final class TunnelController: ObservableObject {
         }
     }
 
+    /// Die App sieht einen Tunnel zum ersten Mal, während iOS ihn wiederherstellt. Die Uhr weiß nur dann, wohin er führt, wenn sie denselben
+    /// Beginn kennt; sonst gehörte ihr Eintrag zu einem früheren. Nennt iOS keinen Beginn und beide sind sich uneins, nennt die App keinen Namen.
+    private func zielDesStehenden(_ iosSeit: Date?) -> UUID? {
+        guard let offen = uhr.offen, let gemerkt = offen.zuhauseID else { return eingerichteteID }
+        guard let iosSeit else { return gemerkt == eingerichteteID ? gemerkt : nil }
+        return offen.begann(iosSeit) ? gemerkt : eingerichteteID
+    }
+
     func beginnErgaenzen(wlan: String?, vonHand: Bool?) {
         uhr.ergaenzen(wlan: wlan, vonHand: vonHand)
         uhr.sichern()
@@ -848,11 +890,15 @@ final class TunnelController: ObservableObject {
     /// Warum die Verbindung zuletzt endete (iOS 16+), als einfacher Satz.
     private func letztenFehlerHolen() {
         let eigene = manager is NETunnelProviderManager
+        let stand = fehlerStand
         manager.connection.fetchLastDisconnectError { [weak self] error in
             guard let error else { return }
             let key: String?
             if eigene, let gemerkt = TunnelStartFehler.gemerkt() { key = gemerkt.textKey } else { key = Fehlertexte.schluessel(fuer: error) }
-            Task { @MainActor in self?.fehlerMelden(key) }
+            Task { @MainActor [weak self] in
+                guard let self, self.fehlerStand == stand else { return }
+                self.fehlerMelden(key)
+            }
         }
     }
 
@@ -862,11 +908,19 @@ final class TunnelController: ObservableObject {
         fehlerKey = key
     }
 
+    /// Der Fehler gehörte zu einem Zuhause, das nicht mehr gewählt oder gelöscht ist.
+    func fehlerVergessen() {
+        fehlerStand += 1
+        fehlerKey = nil
+    }
+
     /// Falsche Zugangsdaten werden in keinem Netz richtig.
     static let bleibendeFehler: Set<String> = ["error.auth", "error.negotiation"]
 
     /// Anderes Netz: Der Fehler gehörte zum vorigen. Läuft gerade ein Versuch, sagt der selbst, wie er ausgeht.
     func netzGewechselt() {
+        // Belegbilder zeigen, was ihr Schalter sagt: Der Simulator wechselt beim Start manchmal selbst das Netz.
+        guard !beispiel else { return }
         if let fehlerKey, Self.bleibendeFehler.contains(fehlerKey) { return }
         guard zustand == .aus || zustand == .nichtEingerichtet else { return }
         fehlerKey = nil

@@ -43,6 +43,9 @@ light
 4i3-noch-nicht -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand fehler
 4i4-falsches-kennwort -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand kennwort
 4i5-nur-gespeichert -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gespeichert -demoVerbunden YES
+4i6-pausiert -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt pausiert -demoZustand pause -plus YES
+4i7-wieder-getrennt -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt getrennt
+4i8-grund-notbremse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand hotel -plus YES
 5-tagebuch -seedDemo YES -plus YES -startTab diary
 5b-tagebuch-ende -seedDemo YES -plus YES -startTab diary -demoEnde YES
 5c-tagebuch-leer -seedDemo YES -plus YES -startTab diary -demoLeer YES
@@ -77,6 +80,7 @@ light
 10t-lange-namen-groesste-schrift -seedDemo YES -plus YES -demoLang YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10u-zuhause-verbunden-groesste-schrift -seedDemo YES -plus YES -demoVerbunden YES -startTab homes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10v-erstes-licht-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10w-falsches-kennwort-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand kennwort -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-pl-start -seedDemo YES -plus YES -appLanguage pl
 11b-pl-pruefung -seedDemo YES -plus YES -startTab check -appLanguage pl
 11c-pl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage pl
@@ -108,3 +112,5 @@ dark
 8p-erstes-licht-dunkel -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES
 8q-ich-pause-dunkel -seedDemo YES -plus YES -startTab profile -demoZustand pause
 8r-notbremse-ausgesetzt-dunkel -seedDemo YES -plus YES -demoZustand ausgesetzt
+8s-falsches-kennwort-dunkel -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand kennwort
+8t-pruefung-gescheitert-dunkel -seedDemo YES -plus YES -startTab check -demoZustand fehler

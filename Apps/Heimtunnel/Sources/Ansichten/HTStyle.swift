@@ -367,6 +367,35 @@ struct HTTextKnopf: ButtonStyle {
     }
 }
 
+/// Helle Taste für eine Antwort („Ja, gern“, „Nein“) oder einen kleinen Weg hinaus („Pause beenden“), wie die Zeitwahl der Pause. `breit`: füllt
+/// ihre Spalte, sonst so breit wie ihr Wort.
+struct HTAntwortKnopf: ButtonStyle {
+    var breit = true
+
+    func makeBody(configuration: Configuration) -> some View {
+        AntwortBild(breit: breit) { configuration.label }
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+
+    private struct AntwortBild<Inhalt: View>: View {
+        let breit: Bool
+        @ViewBuilder let inhalt: Inhalt
+        @Environment(\.dynamicTypeSize) private var schrift
+
+        var body: some View {
+            inhalt
+                .ht(.antwort, HTStyle.Farbe.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, breit ? HTStyle.Mass.eng : HTStyle.Mass.abstand)
+                .frame(maxWidth: breit ? .infinity : nil, minHeight: schrift.isAccessibilitySize ? 52 : HTStyle.Mass.minZiel)
+                .background(HTStyle.Farbe.antwort)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .contentShape(Rectangle())
+        }
+    }
+}
+
 /// Kleiner Rahmenknopf rechts in einer Zeile („Verbinden“, „Prüfen“).
 struct HTZeilenKnopf: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {

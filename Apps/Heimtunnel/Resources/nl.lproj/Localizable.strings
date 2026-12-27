@@ -495,8 +495,7 @@
 "check.advice.building" = "De tunnel wordt nu opgebouwd.";
 "common.done" = "Klaar";
 "setup.done.on" = "Je thuis is verbonden.";
-"setup.done.ready" = "Je thuis is ingesteld.";
-"setup.done.trying" = "Homevia maakt nu voor het eerst verbinding …";
+"setup.done.trying" = "Voor het eerst, dat duurt even.";
 "setup.done.notyet" = "De eerste verbinding is nog niet gelukt. Op je eigen wifi staan sommige routers dat niet toe. Probeer het nog eens via mobiel internet.";
 "setup.remind" = "Herinner me er thuis aan";
 "setup.remind.on" = "Herinnering: %@";
@@ -509,3 +508,9 @@
 "setup.done.nonet" = "Er is nu geen netwerk. Probeer het opnieuw zodra je online bent.";
 "setup.done.brake" = "De noodstop houdt het internet tegen tot de tunnel er is.";
 "setup.done.ended" = "De verbinding is gelukt. De tunnel is nu weer verbroken.";
+"setup.done.auth" = "Aanmelding geweigerd";
+"setup.done.stored" = "Bewaard, nog niet verbonden";
+"setup.done.over" = "Weer verbroken";
+"setup.done.later" = "Later";
+"setup.done.background" = "Op de achtergrond verder";
+"check.state.building" = "Tunnel wordt opgebouwd …";

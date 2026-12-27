@@ -495,8 +495,7 @@
 "check.advice.building" = "The tunnel is being set up right now.";
 "common.done" = "Done";
 "setup.done.on" = "Your home is connected.";
-"setup.done.ready" = "Your home is set up.";
-"setup.done.trying" = "Homevia is connecting for the first time …";
+"setup.done.trying" = "For the first time, this takes a moment.";
 "setup.done.notyet" = "The first connection didn’t go through yet. On your own Wi-Fi, some routers don’t allow it. Try again on mobile data.";
 "setup.remind" = "Remind me at home";
 "setup.remind.on" = "Reminder: %@";
@@ -509,3 +508,9 @@
 "setup.done.nonet" = "There’s no network right now. Try again once you’re online.";
 "setup.done.brake" = "The kill switch blocks the internet until the tunnel is up.";
 "setup.done.ended" = "The connection worked. The tunnel is now disconnected again.";
+"setup.done.auth" = "Sign-in rejected";
+"setup.done.stored" = "Saved, not connected yet";
+"setup.done.over" = "Disconnected again";
+"setup.done.later" = "Later";
+"setup.done.background" = "Continue in the background";
+"check.state.building" = "Setting up the tunnel …";

@@ -99,7 +99,7 @@ struct TagebuchAnsicht: View {
                 }
             }
             if !alleTage && gruppen.count > ersteTage {
-                Button { alleTage = true } label: { HTZeile(titel: T("diary.older"), pfeil: false, hoehe: 62, rolle: .textknopf) }
+                Button { alleTage = true } label: { HTZeile(titel: T("diary.older"), hoehe: 62, rolle: .textknopf) }
                     .buttonStyle(.plain)
             }
         }
@@ -327,7 +327,7 @@ struct TagebuchAnsicht: View {
                         .accessibilityLabel(Text(T("diary.share")))
                     if !gross { Spacer(minLength: 0) }
                 }
-                WortKnopf(text: T("diary.gaps")) { zeigeLuecken = true }
+                WortKnopf(text: T("diary.gaps"), pfeil: true) { zeigeLuecken = true }
                 if !tb.eintraege.isEmpty {
                     if !gross { Spacer(minLength: 0) }
                     WortKnopf(text: T("diary.clear.short"), farbe: HTStyle.Farbe.schlecht) { leerenFragen = true }
