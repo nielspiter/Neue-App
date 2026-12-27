@@ -7,7 +7,8 @@ import UIKit
 /// Automatische Fahrterkennung (Abo, Standard aus). Ablauf:
 /// 1. Ruhe: nur „wesentliche Ortswechsel“ und Besuche (stromsparend, weckt die App auch nach dem Beenden).
 /// 2. Aufgeweckt: für kurze Zeit genauer Standort plus Bewegungssensor. Fährt das Auto (im Auto und über 15 km/h), beginnt die Fahrt.
-/// 3. Fahrt: genauer Standort im Hintergrund, bis drei Minuten Stillstand oder „nicht im Auto“. Danach zurück in die Ruhe.
+/// 3. Fahrt: genauer Standort im Hintergrund, bis drei Minuten Stillstand oder „nicht im Auto“ (im Stau und Tunnel bis zu 15 Minuten).
+///    Danach zurück in die Ruhe. Fällt der Zugang unterwegs weg, wird die Fahrt bis dahin abgeschlossen und gespeichert.
 /// Gespeichert wird nur die fertige Fahrt (Start, Ziel, Zeiten, km) als offene Fahrt im Eingang; die Standortpunkte nicht.
 /// Für die Adresse von Start und Ziel fragt das iPhone Apples Kartendienst (CLGeocoder) mit genau diesen zwei Punkten.
 @MainActor
@@ -64,33 +65,61 @@ final class AutoTracker {
     /// Erkannte Fahrten, die noch nicht im Buch stehen (Adresse wird gesucht oder das iPhone war gesperrt).
     @ObservationIgnored private var unsaved: [DetectedDrive] = []
     @ObservationIgnored private var isSaving = false
+    /// `false`, solange das iPhone seit dem Einschalten noch nie entsperrt war: Dann sind Einstellungen und Buch nicht lesbar.
+    @ObservationIgnored private var settingsRead = false
     @ObservationIgnored private var background: UIBackgroundTaskIdentifier = .invalid
 
     init(store: LogbookStore, defaults: UserDefaults = .standard) {
         self.store = store
         self.defaults = defaults
-        self.enabled = defaults.bool(forKey: Keys.enabled)
-        self.hasAccess = defaults.bool(forKey: Keys.access)
-        if let data = defaults.data(forKey: Keys.detector),
-           let saved = try? JSONDecoder().decode(DriveDetector.self, from: data) {
-            detector = saved
-        }
-        if let data = defaults.data(forKey: Keys.unsaved),
-           let waiting = try? JSONDecoder().decode([DetectedDrive].self, from: data) {
-            unsaved = waiting
-        }
+        self.enabled = false
+        self.hasAccess = false
+        readSettings()
         relay.onLocations = { [weak self] points in self?.receive(points) }
         relay.onAuthorization = { [weak self] status in self?.authorizationChanged(status) }
         relay.onWake = { [weak self] in self?.wake() }
         manager.delegate = relay
         permission = Self.mapPermission(manager.authorizationStatus)
         refresh()
+        // Gestartet vor dem ersten Entsperren: Sobald die Daten lesbar sind, geht die Erkennung weiter.
+        NotificationCenter.default.addObserver(forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil,
+                                               queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.saveWaiting() }
+        }
         // Erst nach dem Start: `UIApplication.shared` gibt es im Aufbau der App noch nicht.
         Task { [weak self] in self?.saveWaiting() }
     }
 
+    /// Holt das Lesen der Einstellungen nach, sobald das iPhone entsperrt wurde.
+    private func catchUp() {
+        guard !settingsRead else { return }
+        store.refresh()
+        readSettings()
+        refresh()
+    }
+
+    /// Liest Schalter und Zwischenstand. Vor dem ersten Entsperren sähe alles leer aus; dann bleibt es beim Warten,
+    /// und nichts wird überschrieben oder gelöscht.
+    private func readSettings() {
+        guard !settingsRead, store.fileState != .locked else { return }
+        settingsRead = true
+        enabled = defaults.bool(forKey: Keys.enabled)
+        // Der Abo-Zugang kann schon gemeldet sein, bevor das Gemerkte lesbar war.
+        hasAccess = hasAccess || defaults.bool(forKey: Keys.access)
+        if let data = defaults.data(forKey: Keys.detector),
+           let saved = try? JSONDecoder().decode(DriveDetector.self, from: data) {
+            detector = saved
+        }
+        if let data = defaults.data(forKey: Keys.unsaved),
+           let waiting = try? JSONDecoder().decode([DetectedDrive].self, from: data) {
+            unsaved = waiting + unsaved
+        }
+    }
+
     /// „Alle Daten löschen“: Erkennung aus, nichts Gemerktes behalten.
     func reset() {
+        settingsRead = true
+        detector = DriveDetector()
         unsaved = []
         defaults.removeObject(forKey: Keys.unsaved)
         lastDetected = nil
@@ -100,7 +129,10 @@ final class AutoTracker {
 
     // MARK: Steuerung aus der Oberfläche
 
-    func setEnabled(_ on: Bool) {
+    /// `keepsDrive`: Eine laufende Fahrt wird beim Ausschalten bis hierher gespeichert; `false` nur auf ausdrücklichen Wunsch.
+    func setEnabled(_ on: Bool, keepsDrive: Bool = true) {
+        catchUp()
+        if !on && !keepsDrive { detector = DriveDetector() }
         enabled = on
         defaults.set(on, forKey: Keys.enabled)
         if !on { wantsEnable = false }
@@ -108,6 +140,7 @@ final class AutoTracker {
     }
 
     func setAccess(_ access: Bool) {
+        catchUp()
         guard access != hasAccess else { return }
         hasAccess = access
         defaults.set(access, forKey: Keys.access)
@@ -153,7 +186,8 @@ final class AutoTracker {
 
     /// Bringt Standort und Bewegung in den passenden Zustand.
     private func refresh() {
-        detector.settings.motionAvailable = Self.motionUsable
+        guard settingsRead else { return }
+        prepareDetector()
         guard isOn else {
             stopAll()
             return
@@ -177,10 +211,24 @@ final class AutoTracker {
         stopMotion()
         mode = .off
         isDriving = false
-        // Ausgeschaltet: eine halbe Fahrt wird verworfen, mit ihr alle Punkte.
+        // Schalter aus, Standort entzogen oder Abo zu Ende: Was bis hierher gefahren und gemessen ist, bleibt erhalten.
+        let drive: DetectedDrive? = detector.finish()
         detector = DriveDetector()
-        detector.settings.motionAvailable = Self.motionUsable
+        prepareDetector()
+        guard let drive else {
+            defaults.removeObject(forKey: Keys.detector)
+            return
+        }
+        // Erst die Fahrt merken, dann den Zwischenstand löschen.
+        unsaved.append(drive)
+        rememberUnsaved()
         defaults.removeObject(forKey: Keys.detector)
+        Task { [weak self] in self?.saveWaiting() }
+    }
+
+    private func prepareDetector() {
+        detector.settings.motionAvailable = Self.motionUsable
+        detector.settings.waitInCar = DriveDetector.waitInCar
     }
 
     /// Aufgeweckt (Ortswechsel, Besuch): kurz genau messen.
@@ -292,12 +340,14 @@ final class AutoTracker {
     }
 
     private func finished(_ drive: DetectedDrive?) {
+        // Erst merken, dann speichern: Schläft die App vor der Adresse ein, geht die Fahrt nicht verloren.
+        if let drive {
+            unsaved.append(drive)
+            rememberUnsaved()
+        }
         defaults.removeObject(forKey: Keys.detector)
         if !detector.isDriving { backToWatching() }
-        guard let drive else { return }
-        // Erst merken, dann speichern: Schläft die App vor der Adresse ein, geht die Fahrt nicht verloren.
-        unsaved.append(drive)
-        rememberUnsaved()
+        guard drive != nil else { return }
         saveWaiting()
     }
 
@@ -311,6 +361,7 @@ final class AutoTracker {
 
     /// Schreibt gemerkte Fahrten ins Buch (sofort, beim Start und bei jedem Öffnen der App).
     func saveWaiting() {
+        catchUp()
         guard !isSaving, !unsaved.isEmpty else { return }
         isSaving = true
         background = UIApplication.shared.beginBackgroundTask(withName: "wegbuch.save") { [weak self] in
@@ -334,19 +385,20 @@ final class AutoTracker {
         background = .invalid
     }
 
-    /// Erkannte Fahrt als offene Fahrt in den Eingang, danach die Mitteilung. `true`, wenn sie erledigt ist: gespeichert,
-    /// schon eingetragen oder gerade von Hand aufgezeichnet. `false`: später noch einmal versuchen.
+    /// Erkannte Fahrt als offene Fahrt in den Eingang, danach die Mitteilung. `true`, wenn sie im Buch steht.
+    /// `false`: später noch einmal versuchen.
     private func save(_ drive: DetectedDrive) async -> Bool {
         let from = await address(drive.start)
         let to = await address(drive.end)
         guard unsaved.contains(drive) else { return true }
         store.refresh()
         guard store.fileState != .locked else { return false }
-        let vehicleID = store.drivingVehicleID
-        if let running = store.running, running.startTime < drive.endTime { return true }
-        if AutoTripRules.overlaps(drive, trips: store.trips, vehicleID: vehicleID) { return true }
-        let trip = AutoTripRules.trip(for: drive, vehicleID: vehicleID, from: from, to: to)
-        guard store.add(trip) else { return false }
+        let trip: Trip
+        switch store.addDetected(drive, from: from, to: to, now: Date()) {
+        case .failed: return false
+        case .known: return true
+        case .added(let added): trip = added
+        }
         lastDetected = trip.end
         // Mitteilung „Fahrt erkannt“ mit Knöpfen Geschäftlich / Privat (abschaltbar unter Mehr).
         let suggested: Purpose = store.suggestion(for: trip).purpose

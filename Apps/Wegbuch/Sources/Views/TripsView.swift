@@ -16,27 +16,37 @@ struct TripsView: View {
         let _ = store.dayStamp
         let vehicleID = store.activeVehicleID
         let all = store.trips.filter { $0.vehicleID == vehicleID }
-        let months = monthStarts(all)
+        let readings = store.readings
+        let everyGap = Rules.gaps(all, readings: readings, vehicleID: vehicleID)
+        let months = monthStarts(all, gaps: everyGap)
         let selected = month.flatMap { m in months.first { $0 == m } } ?? months.last ?? Self.startOfMonth(WegClock.now)
-        let list = sorted(all.filter { Self.startOfMonth($0.start) == selected })
-        let gaps = Rules.gaps(all, vehicleID: vehicleID).filter { gap in list.contains { $0.id == gap.beforeTripID } }
-        let conflicts = Rules.odoConflicts(all, vehicleID: vehicleID)
+        let list = sorted(all.filter { Self.startOfMonth($0.localStart) == selected })
+        let interval = Calendar.current.dateInterval(of: .month, for: selected) ?? DateInterval(start: selected, duration: 0)
+        let gaps = Rules.gaps(all, readings: readings, vehicleID: vehicleID, in: interval)
+        let conflicts = Rules.odoConflicts(all, readings: readings, vehicleID: vehicleID)
+        let overlaps = Rules.overlapping(all, vehicleID: vehicleID)
+        let misread = Rules.readingConflicts(all, readings: readings, vehicleID: vehicleID)
+            .filter { interval.holds(Date(timeIntervalSince1970: $0.time)) }
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 monthHead(months, selected: selected)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         vehicleSwitch
-                        if !list.isEmpty { sums(RoadSum(list, gaps: gaps)).padding(.top, 16) }
+                        if !list.isEmpty || !gaps.isEmpty { sums(RoadSum(list, gaps: gaps)).padding(.top, 16) }
+                        ForEach(misread, id: \.time) { reading in
+                            WegWarning(T("report.conflict.reading", reading.value.odo, Date(timeIntervalSince1970: reading.time).dayYear))
+                                .padding(.top, 12)
+                        }
                         if let problem = store.chainProblem {
                             Text(chainText(problem)).weg(.bodyStrong).foregroundStyle(W.danger)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.top, 14)
                         }
-                        if list.isEmpty {
+                        if list.isEmpty && gaps.isEmpty {
                             empty.padding(.top, 20)
                         } else {
-                            column(Rules.chain(Rules.column(list, gaps: gaps)), conflicts: conflicts,
+                            column(Rules.chain(Rules.column(list, gaps: gaps)), conflicts: conflicts, overlaps: overlaps,
                                    scale: Self.scale(longest: list.map(\.distance).max() ?? 0)).padding(.top, 14)
                         }
                     }
@@ -156,14 +166,15 @@ struct TripsView: View {
     /// Breite des Bands; so breit, dass ein sechsstelliger Stand darüber passt.
     private var trackWidth: CGFloat { large ? 14 : 52 }
 
-    private func column(_ items: [ChainItem], conflicts: Set<UUID>, scale: CGFloat) -> some View {
+    private func column(_ items: [ChainItem], conflicts: Set<UUID>, overlaps: Set<UUID>, scale: CGFloat) -> some View {
         let days: [Int: DayHead] = Rules.dayHeads(items)
         return VStack(alignment: .leading, spacing: 3) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 switch item {
                 case .stand(let value):
                     if let day = days[index] { dayRow(day, stand: value, isFirst: index == 0) } else { standRow(value) }
-                case .step(.trip(let trip)): tripRow(trip, conflict: conflicts.contains(trip.id), scale: scale)
+                case .step(.trip(let trip)): 
+                    tripRow(trip, conflict: conflicts.contains(trip.id), overlap: overlaps.contains(trip.id), scale: scale)
                 case .step(.gap(let gap)): gapRow(gap, scale: scale)
                 }
             }
@@ -236,7 +247,7 @@ struct TripsView: View {
         .contentShape(Rectangle())
     }
 
-    private func tripRow(_ trip: Trip, conflict: Bool, scale: CGFloat) -> some View {
+    private func tripRow(_ trip: Trip, conflict: Bool, overlap: Bool, scale: CGFloat) -> some View {
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         let ink: Color = trip.deleted ? W.mute : W.fg
         let isOpen: Bool = !trip.deleted && RoadKind(trip) == .open
@@ -253,7 +264,7 @@ struct TripsView: View {
                         Text(TripText.route(trip)).weg(isOpen ? .bodyStrong : .body).foregroundStyle(ink)
                             .strikethrough(trip.deleted)
                         Text(what(trip)).weg(.note).foregroundStyle(W.mute)
-                        TripFlags(trip: trip, conflict: conflict)
+                        TripFlags(trip: trip, conflict: conflict, overlap: overlap)
                         if let change = lastChange(trip) {
                             Text(ChangeText.when(change.date, trip: trip)).weg(.note).foregroundStyle(W.mute)
                         }
@@ -267,7 +278,7 @@ struct TripsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(trip.start.dayWord + (trip.deleted ? "" : ", " + spoken(trip)))
+        .accessibilityValue(trip.localStart.dayWord + (trip.deleted ? "" : ", " + spoken(trip)))
         .accessibilityHint(T("trips.row.hint"))
     }
 
@@ -339,8 +350,10 @@ struct TripsView: View {
         }
     }
 
-    private func monthStarts(_ trips: [Trip]) -> [Date] {
-        var set = Set(trips.map { Self.startOfMonth($0.start) })
+    /// Monate mit Fahrten oder mit einer Lücke bis zu einem abgelesenen Stand.
+    private func monthStarts(_ trips: [Trip], gaps: [OdometerGap]) -> [Date] {
+        var set = Set(trips.map { Self.startOfMonth($0.localStart) })
+        for gap in gaps where gap.beforeTripID == nil { set.insert(Self.startOfMonth(Date(timeIntervalSince1970: gap.toTime))) }
         set.insert(Self.startOfMonth(WegClock.now))
         return set.sorted()
     }
@@ -388,7 +401,7 @@ struct TripDetailView: View {
             }
             .wegMargin()
             .padding(.top, 4)
-            RoadStrip(trip, in: store.trips)
+            RoadStrip(trip, in: store.trips, readings: store.readings)
                 .opacity(trip.deleted ? 0.4 : 1)
                 .padding(.top, 16)
             VStack(alignment: .leading, spacing: 0) {
@@ -402,7 +415,8 @@ struct TripDetailView: View {
 
     @ViewBuilder
     private func facts(_ trip: Trip) -> some View {
-        let conflict: Bool = Rules.odoConflicts(store.trips, vehicleID: trip.vehicleID).contains(trip.id)
+        let conflict: Bool = Rules.odoConflicts(store.trips, readings: store.readings, vehicleID: trip.vehicleID)
+            .contains(trip.id)
         let missing: [MissingField] = trip.purpose == nil ? [] : Rules.missing(trip)
         let byLocation: Bool = trip.origin == .automatic && (trip.odoStart == nil || trip.odoEnd == nil)
         VStack(alignment: .leading, spacing: 0) {
@@ -412,6 +426,7 @@ struct TripDetailView: View {
             }
             if !trip.deleted && conflict { WegWarning(T("trip.conflict")).padding(.vertical, 8) }
             if !trip.deleted && Rules.classifiedLate(trip) { Text(T("trip.late")).wegNote().padding(.vertical, 6) }
+            TripDoubts(trip: trip)
             if byLocation { WegLine(T("field.km.gps"), TripText.km(trip)) }
             WegLine(T("field.purpose"), trip.deleted ? T("trip.deleted") : trip.purpose.map { T($0.titleKey) } ?? T("report.open"))
             Group {
@@ -420,6 +435,7 @@ struct TripDetailView: View {
                 if !trip.detour.isEmpty { WegLine(T("field.detour"), trip.detour) }
                 if !trip.note.isEmpty { WegLine(T("field.note"), trip.note) }
             }
+            if let zone = trip.timeZone, zone != TimeZone.current.identifier { WegLine(T("report.zone"), zone) }
             if store.vehicles.count > 1 { WegLine(T("trips.vehicle"), store.vehicle(trip.vehicleID)?.name ?? "–") }
             if trip.origin == .automatic { WegLine(T("field.origin"), T("trip.origin.auto")) }
         }

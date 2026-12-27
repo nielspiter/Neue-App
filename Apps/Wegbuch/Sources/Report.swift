@@ -31,26 +31,32 @@ enum ReportBuilder {
 
     /// Fahrten im Zeitraum für ein Fahrzeug, älteste zuerst (gelöschte bleiben als Zeile sichtbar).
     static func trips(_ all: [Trip], vehicleID: String, period: Period) -> [Trip] {
-        all.filter { $0.vehicleID == vehicleID && period.interval.holds($0.start) }
+        all.filter { $0.vehicleID == vehicleID && period.interval.holds($0.localStart) }
             .sorted { $0.startTime < $1.startTime }
     }
 
     /// Lücken, die im Zeitraum enden: auch die zwischen der letzten Fahrt des Vormonats und der ersten dieses Monats.
-    static func gaps(_ all: [Trip], vehicleID: String, period: Period) -> [OdometerGap] {
-        let ids = Set(trips(all, vehicleID: vehicleID, period: period).map(\.id))
-        return Rules.gaps(all, vehicleID: vehicleID).filter { ids.contains($0.beforeTripID) }
+    static func gaps(_ all: [Trip], readings: [OdometerReading] = [], vehicleID: String, period: Period) -> [OdometerGap] {
+        Rules.gaps(all, readings: readings, vehicleID: vehicleID, in: period.interval)
     }
 
     /// Zeilen des Änderungsprotokolls für ein Fahrzeug und einen Zeitraum: geändert am · Fahrt vom · was · Grund.
+    /// Änderungen an Name und Kennzeichen und eingelesene Sicherungen stehen in jedem Bericht, weil sie jeden betreffen.
     /// Enthält auch Einträge, die früher zu Fahrzeug oder Zeitraum gehörten und durch eine Änderung herausfielen.
     static func changeRows(chain: SealedChain, vehicles: [Vehicle], vehicleID: String, period: Period) -> [[String]] {
         func name(_ id: String) -> String { vehicles.first { $0.id == id }?.name ?? "–" }
         func belongs(_ item: BookItem) -> Bool {
-            if let trip = item.trip { return trip.vehicleID == vehicleID && period.interval.holds(trip.start) }
+            if let trip = item.trip { return trip.vehicleID == vehicleID && period.interval.holds(trip.localStart) }
+            if let vehicle = item.vehicle { return vehicle.id == vehicleID }
             guard let reading = item.reading else { return false }
             return reading.vehicleID == vehicleID && period.interval.holds(Date(timeIntervalSince1970: reading.time))
         }
         var found: [(number: Int, row: [String])] = []
+        for entry in chain.entries where entry.corrects == nil {
+            guard let event = ChangeLog.item(entry)?.event else { continue }
+            found.append((entry.index, [entry.date.dayYear + " " + entry.date.timeShort, T("change.book"), ChangeLog.text(event),
+                                        T("backup.title")]))
+        }
         // Die App korrigiert immer den ursprünglichen Eintrag; deshalb reicht einmal gruppieren.
         let corrections = Dictionary(grouping: chain.entries.filter { $0.corrects != nil }, by: { $0.corrects ?? 0 })
         for (index, changed) in corrections where chain.entries.indices.contains(index) {
@@ -59,9 +65,11 @@ enum ReportBuilder {
             guard versions.contains(where: belongs), let current = versions.last else { continue }
             let subject: String
             if let trip = current.trip {
-                subject = trip.start.dayYear + " " + trip.start.timeShort
+                subject = trip.localStart.dayYear + " " + trip.localStart.timeShort
             } else if let reading = current.reading {
                 subject = T("odo.value") + " " + Date(timeIntervalSince1970: reading.time).dayYear
+            } else if let vehicle = current.vehicle {
+                subject = T("report.vehicle") + " " + vehicle.name
             } else {
                 subject = "–"
             }
@@ -82,21 +90,65 @@ enum ReportBuilder {
         return text
     }
 
+    /// Alles, was an einer Fahrt nicht stimmt oder nicht abgelesen ist. Steht gleich in PDF und Tabelle.
+    static func remarks(_ trip: Trip, facts: ReportFacts) -> [String] {
+        guard !trip.deleted else { return [] }
+        var result: [String] = []
+        let missing: [MissingField] = trip.purpose == nil ? [] : Rules.missing(trip)
+        if !missing.isEmpty { result.append(T("trip.missing", missing.map { T($0.titleKey) }.joined(separator: ", "))) }
+        if facts.conflicts.contains(trip.id) { result.append(T("trip.conflict")) }
+        if facts.overlaps.contains(trip.id) { result.append(T("trip.overlap")) }
+        if facts.deviations.contains(trip.id) { result.append(T("trip.deviation")) }
+        if trip.hasEstimatedOdo { result.append(T("trip.estimated")) }
+        if let km = trip.bridgedKm { result.append(T("trip.bridged", km.kmShort)) }
+        return result
+    }
+
+    /// Beginn und Ende, wie die Uhr vor Ort sie gezeigt hat; das Enddatum nur, wenn es ein anderer Tag ist.
+    static func timeText(_ trip: Trip, calendar: Calendar = .current) -> String {
+        let start: Date = trip.localStart
+        let end: Date = trip.localEnd
+        let head: String = start.dayYear + " " + start.timeShort + "–"
+        return calendar.isDate(start, inSameDayAs: end) ? head + end.timeShort : head + end.dayYear + " " + end.timeShort
+    }
+
+    /// Zeitzonen der Fahrten eines Berichts, z. B. „Europe/Berlin“.
+    static func zones(_ list: [Trip]) -> [String] {
+        let names: [String] = list.map { $0.zone.identifier }
+        return names.isEmpty ? [TimeZone.current.identifier] : Set(names).sorted()
+    }
+
+    /// Kopf des Berichts: Fahrzeug, Zeitraum, Stände und Kilometer, mit denselben Zahlen wie in der App.
+    static func summary(_ facts: ReportFacts, vehicle: Vehicle, period: Period, range: (start: Double?, end: Double?)) -> [(String, String)] {
+        let sum: RoadSum = facts.sum
+        let check: TaxCheck = facts.check
+        func counted(_ km: Double, _ count: Int) -> String { count == 0 ? "–" : km.km + " km (\(count))" }
+        let plate: String = vehicle.plate.trimmed.isEmpty ? T("report.plate.missing") : vehicle.plate.trimmed
+        return [
+            (T("report.vehicle"), [vehicle.name, plate].filter { !$0.isEmpty }.joined(separator: " · ")),
+            (T("report.period"), period.title),
+            (T("report.zone"), zones(facts.trips).joined(separator: ", ")),
+            (T("report.odoFirst"), range.start.map { $0.odo + " km" } ?? "–"),
+            (T("report.odoLast"), range.end.map { $0.odo + " km" } ?? "–"),
+            (T("purpose.business"), sum.booked[.business, default: 0].km + " km"),
+            (T("purpose.commute"), sum.booked[.commute, default: 0].km + " km"),
+            (T("purpose.privat"), sum.booked[.privat, default: 0].km + " km"),
+            (T("report.total"), sum.inBook.km + " km"),
+            (T("report.incomplete"), counted(check.incompleteKm, check.incomplete)),
+            (T("report.open"), counted(check.unsortedKm, check.unsorted)),
+            (T("report.missingKm"), counted(check.gapKm, check.gaps)),
+            (T("report.drivenAll"), sum.driven.km + " km")
+        ]
+    }
+
     @MainActor
     static func pdf(store: LogbookStore, vehicle: Vehicle, period: Period) -> Data {
-        let list = trips(store.trips, vehicleID: vehicle.id, period: period)
-        let totals = Rules.totals(list, in: period.interval)
-        let sum = totals.values.reduce(0, +)
-        let conflicts = Rules.odoConflicts(store.trips, vehicleID: vehicle.id)
-        let rows = list.map { trip -> [String] in
-            var details: [String] = [purposeText(trip), trip.reason, trip.partner, trip.detour]
-            if !trip.deleted {
-                let missing = trip.purpose == nil ? [] : Rules.missing(trip)
-                if !missing.isEmpty { details.append(T("trip.missing", missing.map { T($0.titleKey) }.joined(separator: ", "))) }
-                if conflicts.contains(trip.id) { details.append(T("trip.conflict")) }
-            }
+        let facts = ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval)
+        let severalZones: Bool = zones(facts.trips).count > 1
+        let rows = facts.trips.map { trip -> [String] in
+            let details: [String] = [purposeText(trip), trip.reason, trip.partner, trip.detour] + remarks(trip, facts: facts)
             return [
-                trip.start.dayYear + " " + trip.start.timeShort + "–" + trip.end.timeShort,
+                timeText(trip) + (severalZones ? " (" + trip.zone.identifier + ")" : ""),
                 [trip.from, trip.to].filter { !$0.isEmpty }.joined(separator: " → "),
                 trip.odoStart?.odo ?? "–",
                 trip.odoEnd?.odo ?? "–",
@@ -105,25 +157,8 @@ enum ReportBuilder {
             ]
         }
         let range = Rules.odoRange(store.trips, readings: store.readings, vehicleID: vehicle.id, in: period.interval)
-        let openTrips = list.filter(\.isOpen)
-        let openKm = openTrips.reduce(0.0) { $0 + $1.distance }
-        let vehicleText: String = [vehicle.name, vehicle.plate].filter { !$0.isEmpty }.joined(separator: " · ")
-        let openText: String = openTrips.isEmpty ? "–" : openKm.km + " km (\(openTrips.count))"
-        let firstStand: String = range.start.map { $0.odo + " km" } ?? "–"
-        let lastStand: String = range.end.map { $0.odo + " km" } ?? "–"
-        let facts: [(String, String)] = [
-            (T("report.vehicle"), vehicleText),
-            (T("report.period"), period.title),
-            (T("report.odoFirst"), firstStand),
-            (T("report.odoLast"), lastStand),
-            (T("purpose.business"), totals[.business, default: 0].km + " km"),
-            (T("purpose.commute"), totals[.commute, default: 0].km + " km"),
-            (T("purpose.privat"), totals[.privat, default: 0].km + " km"),
-            (T("report.total"), sum.km + " km"),
-            (T("report.open"), openText)
-        ]
         var blocks: [ReportBlock] = [
-            .keyValues(facts),
+            .keyValues(summary(facts, vehicle: vehicle, period: period, range: range)),
             .spacer(8),
             .table(ReportTable(columns: [
                 .init(T("report.col.date"), share: 1.3),
@@ -134,13 +169,18 @@ enum ReportBuilder {
                 .init(T("report.col.purpose"), share: 2.6)
             ], rows: rows))
         ]
-        let gaps = Self.gaps(store.trips, vehicleID: vehicle.id, period: period)
-        if !gaps.isEmpty {
+        if !facts.gaps.isEmpty {
             blocks.append(.heading(T("report.gaps")))
             blocks.append(.table(ReportTable(columns: [
                 .init(T("report.col.odoStart"), alignment: .right), .init(T("report.col.odoEnd"), alignment: .right),
                 .init(T("report.col.km"), alignment: .right)
-            ], rows: gaps.map { [$0.fromKm.odo, $0.toKm.odo, $0.km.km] })))
+            ], rows: facts.gaps.map { [$0.fromKm.odo, $0.toKm.odo, $0.km.km] })))
+        }
+        if !facts.readingConflicts.isEmpty {
+            blocks.append(.heading(T("report.conflicts")))
+            for reading in facts.readingConflicts {
+                blocks.append(.paragraph(T("report.conflict.reading", reading.value.odo, Date(timeIntervalSince1970: reading.time).dayYear)))
+            }
         }
         blocks.append(.spacer(12))
         blocks.append(.heading(T("report.changes")))
@@ -158,6 +198,7 @@ enum ReportBuilder {
         } else {
             blocks.append(.paragraph(T("report.chain.broken")))
         }
+        blocks.append(.note(T("rules.report", RuleSource.checked)))
         blocks.append(.note(T("report.disclaimer")))
         let report = ReportPDF(
             title: T("report.title", period.title),
@@ -169,31 +210,90 @@ enum ReportBuilder {
         return report.data()
     }
 
-    /// CSV (Semikolon), nur als Zusatz; maßgeblich ist das PDF (A5).
-    static func csv(trips list: [Trip], timeZone: TimeZone = .current) -> String {
-        let header = ["date", "start", "end", "from", "to", "odo_start", "odo_end", "km", "purpose", "reason", "partner", "detour", "note", "deleted"]
+    /// Schreibweise der Tabelle: Excel erwartet Trennzeichen, Komma und Datum so, wie sie in der jeweiligen Sprache üblich sind.
+    struct TableStyle: Equatable {
+        let separator: String
+        let decimal: String
+        /// Datumsmuster, unabhängig von den Einstellungen des iPhones.
+        let date: String
+
+        static func style(for language: String) -> TableStyle {
+            switch String(language.prefix(2)) {
+            case "de", "pl": return TableStyle(separator: ";", decimal: ",", date: "dd.MM.yyyy")
+            case "fr", "es", "it", "pt": return TableStyle(separator: ";", decimal: ",", date: "dd/MM/yyyy")
+            case "nl": return TableStyle(separator: ";", decimal: ",", date: "dd-MM-yyyy")
+            default: return TableStyle(separator: ",", decimal: ".", date: "yyyy-MM-dd")
+            }
+        }
+
+        /// Sprache, in der die App gerade ihre Texte zeigt (nicht nur die des iPhones).
+        static var current: TableStyle {
+            let shown: String = WegLanguage.current.isEmpty ? (Bundle.main.preferredLocalizations.first ?? "en") : WegLanguage.current
+            return style(for: shown)
+        }
+
+        func number(_ value: Double) -> String { String(format: "%.1f", value).replacingOccurrences(of: ".", with: decimal) }
+    }
+
+    /// Kopfzeile der Tabelle (Textschlüssel).
+    static let tableColumns: [String] = ["report.col.date", "field.start", "csv.endDate", "field.end", "report.zone", "report.vehicle",
+                                         "field.from", "field.to", "report.col.odoStart", "report.col.odoEnd", "report.col.km",
+                                         "field.purpose", "field.reason", "field.partner", "field.detour", "field.note", "csv.remark"]
+
+    /// Tabelle (CSV) mit Fahrten und Lücken in Fahrtenfolge, nur als Zusatz; maßgeblich ist das PDF (A5).
+    static func csv(facts: ReportFacts, vehicle: Vehicle, style: TableStyle = .current, timeZone: TimeZone = .current) -> String {
         func field(_ s: String) -> String {
             let clean = s.replacingOccurrences(of: "\"", with: "\"\"")
-            let quoted = clean.contains(";") || clean.contains("\n") || clean.contains("\r") || clean.contains("\"")
-            return quoted ? "\"\(clean)\"" : clean
+            let special = CharacterSet(charactersIn: ";,\n\r\t\"")
+            return clean.rangeOfCharacter(from: special) == nil ? clean : "\"\(clean)\""
         }
-        // Ortszeit mit Abstand zu UTC: Eine Fahrt kurz nach Mitternacht behält ihren Tag.
-        let iso = ISO8601DateFormatter()
-        iso.timeZone = timeZone
-        let lines = list.map { t -> String in
-            let cols: [String] = [
-                String(iso.string(from: t.start).prefix(10)), iso.string(from: t.start), iso.string(from: t.end), t.from, t.to,
-                t.odoStart.map { String(format: "%.0f", $0) } ?? "", t.odoEnd.map { String(format: "%.0f", $0) } ?? "",
-                String(format: "%.1f", t.distance), t.purpose?.rawValue ?? "", t.reason, t.partner, t.detour, t.note,
-                t.deleted ? "1" : "0"
-            ]
-            return cols.map(field).joined(separator: ";")
+        func formatter(_ pattern: String) -> DateFormatter {
+            let result = DateFormatter()
+            result.locale = Locale(identifier: "en_US_POSIX")
+            result.timeZone = timeZone
+            result.dateFormat = pattern
+            return result
         }
-        return ([header.joined(separator: ";")] + lines).joined(separator: "\n")
+        let day = formatter(style.date)
+        let clock = formatter("HH:mm")
+        let car: String = [vehicle.name, vehicle.plate].map(\.trimmed).filter { !$0.isEmpty }.joined(separator: " · ")
+        func stand(_ value: Double?) -> String { value.map { String(format: "%.0f", $0) } ?? "" }
+        // Zahlen stehen ohne Anführungszeichen, damit Excel sie als Zahlen liest.
+        func line(_ cells: [(text: String, isNumber: Bool)]) -> String {
+            cells.map { $0.isNumber ? $0.text : field($0.text) }.joined(separator: style.separator)
+        }
+        let lines: [String] = Rules.placed(facts.trips, gaps: facts.gaps).map { step in
+            switch step {
+            case .trip(let t):
+                // Ortszeit der Fahrt: Eine Fahrt kurz nach Mitternacht behält ihren Tag.
+                let start: Date = t.localStart(in: timeZone)
+                let end: Date = t.localEnd(in: timeZone)
+                let zone: String = t.timeZone ?? timeZone.identifier
+                let notes: [String] = (t.deleted ? [T("report.deleted")] : [])
+                    + (!t.deleted && Rules.classifiedLate(t) ? [T("report.late")] : []) + remarks(t, facts: facts)
+                // Gelöschte Fahrten ohne Kilometer, damit eine Summe über die Spalte stimmt.
+                return line([(day.string(from: start), false), (clock.string(from: start), false), (day.string(from: end), false),
+                             (clock.string(from: end), false), (zone, false), (car, false), (t.from, false), (t.to, false),
+                             (stand(t.odoStart), true), (stand(t.odoEnd), true), (t.deleted ? "" : style.number(t.distance), true),
+                             (T(t.purpose?.titleKey ?? "report.open"), false), (t.reason, false), (t.partner, false),
+                             (t.detour, false), (t.note, false), (notes.joined(separator: " · "), false)])
+            case .gap(let gap):
+                let date = Date(timeIntervalSince1970: gap.toTime)
+                let next: Trip? = facts.trips.first { $0.id == gap.beforeTripID }
+                return line([(day.string(from: next?.localStart(in: timeZone) ?? date), false), ("", false), ("", false), ("", false),
+                             ("", false), (car, false), ("", false), ("", false), (stand(gap.fromKm), true), (stand(gap.toKm), true),
+                             (style.number(gap.km), true), (T("csv.gap"), false), ("", false), ("", false), ("", false), ("", false),
+                             (T("csv.gap.remark"), false)])
+            }
+        }
+        let header: String = tableColumns.map { field(T($0)) }.joined(separator: style.separator)
+        return ([header] + lines).joined(separator: "\n")
     }
 
     /// CSV-Datei mit Kennzeichen für UTF-8 am Anfang, damit Excel Umlaute richtig zeigt.
-    static func csvFile(trips list: [Trip]) -> Data { Data([0xEF, 0xBB, 0xBF]) + Data(csv(trips: list).utf8) }
+    static func csvFile(facts: ReportFacts, vehicle: Vehicle) -> Data {
+        Data([0xEF, 0xBB, 0xBF]) + Data(csv(facts: facts, vehicle: vehicle).utf8)
+    }
 
     // MARK: Datensicherung
 

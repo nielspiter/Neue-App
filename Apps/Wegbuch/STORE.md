@@ -11,6 +11,7 @@ Funktionen laut `UEBERGABE.md` (Stand 15.12.: gebaut, noch nicht kompiliert), An
   gehen Start und Ziel an Apples Kartendienst.
 - Kein Konkurrent, keine fremde Marke, auch nicht in Stichwörtern (Richtlinie 2.3.7).
 - Preise nur, wie in App Store Connect angelegt (Vorschlag in `APP.md`, Geld entscheidet der Inhaber); in der Beschreibung keine Euro-Beträge.
+- 1-%-Regel: Die App rechnet keinen Vergleich, deshalb kein Stichwort und kein Satz dazu (27.12.2026).
 - Österreich/Schweiz: keine Aussage zur Anerkennung dort (Hürde „Werbetexte/Österreich“).
 - Längen: Name und Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter ≤ 100 Zeichen (in der Tabelle nachgezählt).
 
@@ -29,7 +30,7 @@ Name überall: **Kilovia – Fahrtenbuch** (DE, 21 Zeichen) bzw. **Kilovia – M
 | NL | Kilovia – Rittenregistratie | Elke rit. Eén logboek. | Herken ritten, sorteer ze met één veeg en deel een pdf voor de belasting. Wijzigingen blijven zichtbaar, je ritten blijven op je iPhone. |
 | PL | Kilovia – Ewidencja przebiegu | Każda trasa. Jedna ewidencja. | Wykrywaj przejazdy, sortuj je jednym ruchem i udostępniaj PDF do rozliczeń. Zmiany pozostają widoczne, przejazdy zostają na iPhonie. |
 
-Stichwörter DE (≤ 100): `kilometer,dienstwagen,firmenwagen,fahrten,steuer,1%-regel,pendler,km,reisekosten,fahrtkosten,gps,pdf`
+Stichwörter DE (≤ 100): `kilometer,dienstwagen,firmenwagen,fahrten,steuer,pendler,km,reisekosten,fahrtkosten,gps,pdf`
 Stichwörter EN (≤ 100): `tracker,logbook,trips,business,car,tax,deduction,odometer,drive,report,pdf,expense,gps,commute`
 
 ## Beschreibung DE
@@ -46,7 +47,7 @@ Geschäftspartner tippen Sie an, statt sie zu schreiben.
 **Ein Buch, das zusammenhält** – Fahrten reihen sich wie Tachostände aneinander; Lücken fallen sofort auf. Jede Änderung bleibt
 mit Grund und Datum sichtbar. Fahrten aufteilen, zusammenführen oder die Rückfahrt mit einem Tipp anlegen.
 
-**Bericht fürs Finanzamt** – Monat oder Jahr als PDF und CSV, mit Änderungsprotokoll und Prüfsumme, direkt an Steuerberater oder
+**Bericht fürs Finanzamt** – Monat oder Jahr als PDF mit Änderungsprotokoll und Prüfsumme, dazu eine Tabelle (CSV), direkt an Steuerberater oder
 Buchhaltung teilen. Am ersten Werktag jedes Monats erinnert Kilovia an den Bericht.
 
 **Ihre Fahrten bleiben bei Ihnen** – Kein Konto. Fahrten, Tachostände und Orte liegen auf Ihrem iPhone. Für Adressen und
@@ -68,7 +69,7 @@ suggests the purpose from your places, earlier trips and working hours and tells
 **A log that holds together** – Trips line up like odometer readings, so gaps stand out at once. Every change stays visible with
 reason and date. Split trips, merge them, or add the return trip with one tap.
 
-**Reports for your taxes** – A month or a year as PDF and CSV, with change log and checksum, ready to share with your accountant. On the first workday of each month, Kilovia reminds you to create the report.
+**Reports for your taxes** – A month or a year as a PDF with change log and checksum, plus a table (CSV), ready to share with your accountant. On the first workday of each month, Kilovia reminds you to create the report.
 
 **Your trips stay with you** – No account. Trips, odometer readings and places live on your iPhone. For addresses and route distance,
 only start and destination go to Apple's map service. No ads, no analytics.
@@ -86,7 +87,7 @@ Kilovia tient votre carnet de bord sans que vous ayez à y penser.
 
 **Un carnet qui se tient** – Les trajets s'enchaînent comme les relevés du compteur ; les écarts sautent aux yeux. Chaque modification reste visible, avec sa raison et sa date. Divisez ou fusionnez des trajets, ou créez le trajet retour d'un toucher.
 
-**Un rapport pour le fisc** – Le mois ou l'année en PDF et CSV, avec historique des modifications et somme de contrôle, à partager directement avec votre conseiller fiscal ou votre comptable. Le premier jour ouvré du mois, Kilovia vous rappelle le rapport.
+**Un rapport pour le fisc** – Le mois ou l'année en PDF avec historique des modifications et somme de contrôle, plus un tableau (CSV), à partager directement avec votre conseiller fiscal ou votre comptable. Le premier jour ouvré du mois, Kilovia vous rappelle le rapport.
 
 **Vos trajets restent chez vous** – Aucun compte. Trajets, relevés du compteur et lieux sont enregistrés sur votre iPhone. Pour les adresses et les kilomètres de l'itinéraire, seuls le départ et l'arrivée sont envoyés au service de cartes d'Apple. Pas de publicité, pas d'outils d'analyse.
 
@@ -105,7 +106,7 @@ Kilovia lleva tu libro de viajes sin que tengas que pensar en ello.
 
 **Un libro coherente** – Los viajes se encadenan como las lecturas del cuentakilómetros, así que los huecos saltan a la vista. Cada cambio queda visible con su motivo y su fecha. Divide viajes, únelos o crea el viaje de vuelta con un toque.
 
-**Informe para Hacienda** – Un mes o un año en PDF y CSV, con registro de cambios y suma de control, para compartir directamente con tu asesor fiscal o tu gestoría. El primer día laborable de cada mes, Kilovia te recuerda el informe.
+**Informe para Hacienda** – Un mes o un año en PDF con registro de cambios y suma de control, más una tabla (CSV), para compartir directamente con tu asesor fiscal o tu gestoría. El primer día laborable de cada mes, Kilovia te recuerda el informe.
 
 **Tus viajes se quedan contigo** – Sin cuenta. Los viajes, las lecturas del cuentakilómetros y los lugares se guardan en tu iPhone. Para direcciones y kilómetros de la ruta, solo el origen y el destino se envían al servicio de mapas de Apple. Sin anuncios ni análisis de uso.
 
@@ -124,7 +125,7 @@ Kilovia tiene il tuo registro chilometrico senza che tu debba pensarci.
 
 **Un registro coerente** – I viaggi si susseguono come le letture del contachilometri, così le lacune saltano subito all'occhio. Ogni modifica resta visibile con motivo e data. Dividi o unisci i viaggi, oppure crea il viaggio di ritorno con un tocco.
 
-**Report per il fisco** – Un mese o un anno in PDF e CSV, con registro delle modifiche e checksum, da condividere direttamente con il commercialista o con l'ufficio contabilità. Il primo giorno lavorativo del mese, Kilovia ti ricorda il report.
+**Report per il fisco** – Un mese o un anno in PDF con registro delle modifiche e checksum, più una tabella (CSV), da condividere direttamente con il commercialista o con l'ufficio contabilità. Il primo giorno lavorativo del mese, Kilovia ti ricorda il report.
 
 **I tuoi viaggi restano con te** – Nessun account. Viaggi, letture del contachilometri e luoghi restano sul tuo iPhone. Per indirizzi e chilometri del percorso, solo partenza e destinazione vengono inviate al servizio mappe di Apple. Niente pubblicità, niente analisi dell'utilizzo.
 
@@ -143,7 +144,7 @@ O Kilovia mantém o seu livro de viagens sem que tenha de pensar nisso.
 
 **Um livro coerente** – As viagens encadeiam-se como as leituras do conta-quilómetros, por isso as lacunas saltam logo à vista. Cada alteração fica visível com motivo e data. Divida ou junte viagens, ou crie a viagem de regresso com um toque.
 
-**Relatório para as Finanças** – Um mês ou um ano em PDF e CSV, com registo de alterações e soma de controlo, para partilhar diretamente com o seu contabilista ou com a contabilidade. No primeiro dia útil de cada mês, o Kilovia lembra-o do relatório.
+**Relatório para as Finanças** – Um mês ou um ano em PDF com registo de alterações e soma de controlo, mais uma tabela (CSV), para partilhar diretamente com o seu contabilista ou com a contabilidade. No primeiro dia útil de cada mês, o Kilovia lembra-o do relatório.
 
 **As suas viagens ficam consigo** – Sem conta. Viagens, leituras do conta-quilómetros e locais ficam guardados no seu iPhone. Para moradas e quilómetros do percurso, apenas a origem e o destino são enviados ao serviço de mapas da Apple. Sem anúncios, sem análises de utilização.
 
@@ -162,7 +163,7 @@ Kilovia houdt je rittenregistratie bij zonder dat je eraan hoeft te denken.
 
 **Eén doorlopend logboek** – Ritten sluiten op elkaar aan zoals kilometerstanden, zodat gaten meteen opvallen. Elke wijziging blijft zichtbaar met reden en datum. Ritten splitsen, samenvoegen of de terugrit met één tik aanmaken.
 
-**Rapport voor de belasting** – Een maand of een jaar als pdf en csv, met wijzigingslog en controlesom, direct te delen met je belastingadviseur of boekhouding. Op de eerste werkdag van de maand herinnert Kilovia je aan het rapport.
+**Rapport voor de belasting** – Een maand of een jaar als pdf met wijzigingslog en controlesom, plus een tabel (csv), direct te delen met je belastingadviseur of boekhouding. Op de eerste werkdag van de maand herinnert Kilovia je aan het rapport.
 
 **Je ritten blijven bij jou** – Geen account. Ritten, kilometerstanden en plaatsen staan op je iPhone. Voor adressen en routekilometers gaan alleen het begin- en eindpunt naar de kaartendienst van Apple. Geen advertenties, geen analyse.
 
@@ -181,7 +182,7 @@ Kilovia prowadzi Twoją ewidencję przebiegu, a Ty nie musisz o tym pamiętać.
 
 **Spójna ewidencja** – Przejazdy łączą się ze sobą jak kolejne stany licznika, więc luki od razu rzucają się w oczy. Każda zmiana pozostaje widoczna wraz z powodem i datą. Dziel przejazdy, łącz je lub dodaj przejazd powrotny jednym dotknięciem.
 
-**Raport dla urzędu skarbowego** – Miesiąc lub rok jako PDF i CSV, z historią zmian i sumą kontrolną, do udostępnienia bezpośrednio doradcy podatkowemu lub księgowości. W pierwszy dzień roboczy miesiąca Kilovia przypomina o raporcie.
+**Raport dla urzędu skarbowego** – Miesiąc lub rok jako PDF z historią zmian i sumą kontrolną oraz tabela (CSV), do udostępnienia bezpośrednio doradcy podatkowemu lub księgowości. W pierwszy dzień roboczy miesiąca Kilovia przypomina o raporcie.
 
 **Twoje przejazdy zostają u Ciebie** – Bez konta. Przejazdy, stany licznika i miejsca są zapisane na Twoim iPhonie. Do ustalenia adresów i kilometrów trasy do usługi map Apple trafia tylko punkt początkowy i docelowy. Bez reklam, bez analityki.
 

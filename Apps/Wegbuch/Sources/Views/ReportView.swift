@@ -73,9 +73,8 @@ struct ReportView: View {
         let _ = store.dayStamp
         let period = self.period
         let vehicle = store.activeVehicle ?? Vehicle(name: T("vehicle.default"), plate: "")
-        let list = ReportBuilder.trips(store.trips, vehicleID: vehicle.id, period: period)
-        let gaps = ReportBuilder.gaps(store.trips, vehicleID: vehicle.id, period: period)
-        let check = TaxCheck(list, gaps: gaps)
+        let facts = ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval)
+        let gaps = facts.gaps
         let readingDone = store.readings.contains { $0.vehicleID == vehicle.id && period.interval.holds(Date(timeIntervalSince1970: $0.time)) }
         NavigationStack {
             VStack(spacing: 0) {
@@ -87,12 +86,12 @@ struct ReportView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         periodPills
-                        summary(period: period, list: list, gaps: gaps).padding(.top, 8)
-                        checkList(check, gaps: gaps).padding(.top, 18)
+                        summary(period: period, facts: facts).padding(.top, 8)
+                        checkList(facts.check, gaps: gaps).padding(.top, 18)
                         shareButtons.padding(.top, 14)
                         // Größte Schrift: Summe, was fehlt und „PDF teilen“ zuerst, das Bild danach.
                         if typeSize.isAccessibilitySize {
-                            band(period: period, list: list, gaps: gaps).padding(.top, 14)
+                            band(period: period, facts: facts).padding(.top, 14)
                         }
                         if !readingDone {
                             // Guter Rat, keine fehlende Pflichtangabe: deshalb nicht in der Liste.
@@ -100,6 +99,7 @@ struct ReportView: View {
                         }
                         seal.padding(.top, 28)
                         Text(T("report.pdf.detail", vehicle.name)).wegNote().padding(.top, 20)
+                        Text(T("rules.report", RuleSource.checked)).wegNote().padding(.top, 12)
                         Text(T("report.disclaimer")).wegNote().padding(.top, 12)
                     }
                     .wegMargin()
@@ -139,9 +139,9 @@ struct ReportView: View {
     private func prepareFiles() {
         let period = self.period
         let vehicle = store.activeVehicle ?? Vehicle(name: T("vehicle.default"), plate: "")
-        let list = ReportBuilder.trips(store.trips, vehicleID: vehicle.id, period: period)
+        let facts = ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval)
         pdfURL = ReportBuilder.file(ReportBuilder.pdf(store: store, vehicle: vehicle, period: period), name: fileName(period, "pdf"))
-        csvURL = ReportBuilder.file(ReportBuilder.csvFile(trips: list), name: fileName(period, "csv"))
+        csvURL = ReportBuilder.file(ReportBuilder.csvFile(facts: facts, vehicle: vehicle), name: fileName(period, "csv"))
     }
 
     // MARK: Zeitraum
@@ -173,9 +173,9 @@ struct ReportView: View {
 
     // MARK: Kilometer
 
-    private func summary(period: ReportBuilder.Period, list: [Trip], gaps: [OdometerGap]) -> some View {
-        let sum = RoadSum(list, gaps: gaps)
-        let active = list.filter { !$0.deleted }
+    private func summary(period: ReportBuilder.Period, facts: ReportFacts) -> some View {
+        let sum: RoadSum = facts.sum
+        let active = facts.trips.filter { !$0.deleted }
         return VStack(alignment: .leading, spacing: 0) {
             if current == .custom { Text(period.title.capitalizedFirst).wegSection() }
             Text(T("report.km", sum.inBook.kmShort)).weg(.display).foregroundStyle(W.fg)
@@ -183,17 +183,17 @@ struct ReportView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             Text(sumLine(sum, active: active)).wegNote()
-            if !typeSize.isAccessibilitySize { band(period: period, list: list, gaps: gaps) }
+            if !typeSize.isAccessibilitySize { band(period: period, facts: facts) }
         }
     }
 
     /// Woche für Woche als Band und die Kilometer je Fahrtart.
-    private func band(period: ReportBuilder.Period, list: [Trip], gaps: [OdometerGap]) -> some View {
+    private func band(period: ReportBuilder.Period, facts: ReportFacts) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            RoadRows(rows: Rules.roadRows(list.filter { !$0.deleted }, gaps: gaps, in: period.interval))
+            RoadRows(rows: Rules.roadRows(facts.trips.filter { !$0.deleted }, gaps: facts.gaps, in: period.interval))
                 .padding(.top, 12)
                 .padding(.bottom, 12)
-            figures(RoadSum(list, gaps: gaps))
+            figures(facts.sum)
         }
     }
 
@@ -257,6 +257,15 @@ struct ReportView: View {
                     if gaps.count == 1, let gap = gaps.first { sheet = .fillGap(gap.fromKm, gap.toKm) } else { openTab("trips") }
                 }
             }
+            if check.conflicts > 0 {
+                WegRow(TN("report.needs.conflicts", check.conflicts), mark: .open) { openTab("trips") }
+            }
+            if check.overlaps > 0 {
+                WegRow(TN("report.needs.overlaps", check.overlaps), mark: .open) { openTab("trips") }
+            }
+            if check.plateMissing {
+                WegRow(T("report.needs.plate"), mark: .open) { openTab("more") }
+            }
         }
     }
 
@@ -285,7 +294,7 @@ struct ReportView: View {
     /// Versiegelung: So viele Einträge, keiner nachträglich verändert, dazu die Prüfsumme zum Vergleichen mit dem PDF.
     private var seal: some View {
         let entries = store.chain.entries
-        let changes = entries.filter { $0.corrects != nil && ($0.reason ?? "") != T("reason.classified") }.count
+        let changes = entries.filter { $0.corrects != nil && ($0.reason ?? "") != T("reason.classified") }.count + store.restoredCount
         let hash = String(store.headHash.prefix(8)).uppercased()
         let grouped = hash.count == 8 ? "\(hash.prefix(4)) \(hash.suffix(4))" : hash
         let intact: Bool = store.chainProblem == nil
@@ -310,35 +319,6 @@ struct ReportView: View {
         let safe = period.title.replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: "/", with: "-")
         return "\(T("report.file"))-\(safe).\(ext)"
     }
-}
-
-/// Was im Zeitraum fürs Finanzamt noch fehlt.
-struct TaxCheck: Equatable, Sendable {
-    /// Fahrten ohne Fahrtart.
-    let unsorted: Int
-    /// Eingeordnet, aber Pflichtangaben fehlen.
-    let incomplete: Int
-    let gaps: Int
-    let unsortedKm: Double
-    let incompleteKm: Double
-    let gapKm: Double
-
-    init(_ trips: [Trip], gaps: [OdometerGap]) {
-        let active = trips.filter { !$0.deleted }
-        let open = active.filter(\.isOpen)
-        let partial = active.filter { $0.purpose != nil && !Rules.missing($0).isEmpty }
-        unsorted = open.count
-        incomplete = partial.count
-        self.gaps = gaps.count
-        unsortedKm = open.reduce(0) { $0 + $1.distance }
-        incompleteKm = partial.reduce(0) { $0 + $1.distance }
-        gapKm = gaps.reduce(0) { $0 + $1.km }
-    }
-
-    /// Alle offenen Punkte zusammen.
-    var count: Int { unsorted + incomplete + gaps }
-
-    var isEmpty: Bool { unsorted == 0 && incomplete == 0 && gaps == 0 }
 }
 
 /// Freier Berichtszeitraum: Vorjahr mit einem Tipp oder „von – bis“ (z. B. abweichendes Wirtschaftsjahr).

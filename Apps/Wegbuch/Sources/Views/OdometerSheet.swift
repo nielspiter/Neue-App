@@ -105,6 +105,9 @@ struct RecordSheet: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var odo: Double?
+    /// Stand beim Losfahren; übernommen vom letzten bekannten Stand und hier zu berichtigen.
+    @State private var odoStart: Double?
+    @State private var confirmCancel = false
     @State private var destination = ""
     @State private var failed = false
     /// Laufende Fahrt beim Öffnen; hält die Seite ruhig, während sie sich nach dem Beenden schließt.
@@ -112,37 +115,53 @@ struct RecordSheet: View {
 
     /// Tacho Ende unter dem Beginn: so nicht speichern.
     private var backwards: Bool {
-        guard let start = (shown ?? store.running)?.odoStart, let odo else { return false }
-        return odo < start
+        guard let odoStart, let odo else { return false }
+        return odo < odoStart
     }
 
     var body: some View {
         Group {
             if let running = shown ?? store.running { stopPage(running) } else { startPage }
         }
-        .onAppear { shown = store.running }
+        .onAppear {
+            shown = store.running
+            odoStart = store.running?.odoStart
+        }
+        .alert(T("record.cancel.title"), isPresented: $confirmCancel) {
+            Button(T("record.cancel"), role: .destructive) {
+                store.cancelRecording()
+                dismiss()
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("record.cancel.message"))
+        }
     }
 
     private func stopPage(_ running: Trip) -> some View {
         var sofar = running
+        sofar.odoStart = odoStart
         sofar.odoEnd = backwards ? nil : odo
         sofar.endTime = WegClock.now.timeIntervalSince1970
         return WegPage(T("plus.record.stop"), note: T("inbox.head.running", running.start.timeShort), onLeave: { dismiss() }) {
-            RoadStrip(sofar, in: store.roadTrips, kind: .running).padding(.top, 16)
+            RoadStrip(sofar, in: store.roadTrips, readings: store.readings, kind: .running).padding(.top, 16)
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("odo.ask")).wegSection().padding(.top, 18)
                 DigitCells(value: $odo, caption: T("field.odoEnd")).padding(.top, 10)
                 if backwards { WegWarning(T("odo.inconsistent")).padding(.top, 12) }
-                OdoScanRow(value: $odo, hint: running.odoStart ?? store.suggestedOdoStart(vehicleID: running.vehicleID))
+                OdoScanRow(value: $odo, hint: odoStart ?? store.suggestedOdoStart(vehicleID: running.vehicleID))
                     .padding(.top, 12)
+                OdometerField(title: T("field.odoStart"), value: $odoStart, missing: odoStart == nil)
+                    .padding(.top, 6)
+                Text(T("record.start.check")).wegNote()
+                TripDoubts(trip: sofar)
                 WegField(T("field.to")) { WegTextInput(title: T("field.to"), text: $destination) }
                     .padding(.top, 6)
                 SuggestionChips(items: store.places.map(\.name).filter { $0 != destination }) { destination = $0 }
                     .padding(.top, 12)
                 if failed { Text(store.lastError ?? T("error.save")).wegNote(W.danger).padding(.top, 10) }
                 WegTextButton(title: T("record.cancel"), ink: W.danger) {
-                    store.cancelRecording()
-                    dismiss()
+                    confirmCancel = true
                 }
                 .padding(.top, 14)
             }
@@ -177,7 +196,7 @@ struct RecordSheet: View {
     }
 
     private func stop() {
-        if store.stopRecording(odoEnd: odo, to: destination.trimmed) {
+        if store.stopRecording(odoStart: odoStart, odoEnd: odo, to: destination.trimmed) {
             Haptics.success()
             dismiss()
         } else {
@@ -203,20 +222,23 @@ struct SplitTripView: View {
         self.trip = trip
         self.onDone = onDone
         _km = State(initialValue: (trip.distance / 2).rounded())
-        _time = State(initialValue: Date(timeIntervalSince1970: (trip.startTime + trip.endTime) / 2))
+        _time = State(initialValue: trip.localStart.addingTimeInterval((trip.endTime - trip.startTime) / 2))
     }
 
+    /// Der gewählte Zeitpunkt; ausgewählt wird in der Ortszeit der Fahrt.
+    private var moment: Date { time.addingTimeInterval(trip.start.timeIntervalSince(trip.localStart)) }
+
     private var valid: Bool {
-        Rules.split(trip, afterKm: km ?? 0, at: time, stop: stop) != nil && !stop.trimmed.isEmpty
+        Rules.split(trip, afterKm: km ?? 0, at: moment, stop: stop) != nil && !stop.trimmed.isEmpty
     }
 
     var body: some View {
-        WegPage(T("editor.split"), note: TripText.route(trip) + ", " + TripText.when(trip.start, trip.end, inside: true), onLeave: { dismiss() }) {
-            RoadStrip(trip, in: store.roadTrips).padding(.top, 16)
+        WegPage(T("editor.split"), note: TripText.route(trip) + ", " + TripText.when(trip.localStart, trip.localEnd, inside: true), onLeave: { dismiss() }) {
+            RoadStrip(trip, in: store.roadTrips, readings: store.readings).padding(.top, 16)
             VStack(alignment: .leading, spacing: 0) {
                 OdometerField(title: T("split.km"), value: $km, missing: km == nil)
                 WegField(T("split.time")) {
-                    DatePicker("", selection: $time, in: trip.start...max(trip.start, trip.end))
+                    DatePicker("", selection: $time, in: trip.localStart...max(trip.localStart, trip.localEnd))
                         .labelsHidden()
                         .tint(W.ac)
                         .environment(\.locale, WegLanguage.locale)
@@ -239,7 +261,7 @@ struct SplitTripView: View {
     }
 
     private func save() {
-        guard store.split(trip, afterKm: km ?? 0, at: time, stop: stop) else {
+        guard store.split(trip, afterKm: km ?? 0, at: moment, stop: stop) else {
             failed = true
             return
         }

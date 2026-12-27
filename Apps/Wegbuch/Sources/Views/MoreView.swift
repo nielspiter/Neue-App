@@ -19,10 +19,11 @@ struct MoreView: View {
     @State private var page: Page?
     @State private var checkResult: String?
     @State private var explainAuto = false
+    @State private var askDrive = false
 
     /// Unterseiten von „Mehr“.
     enum Page: String, Identifiable, Hashable {
-        case vehicles, places, hours, readings, reminders, backup
+        case vehicles, places, hours, readings, reminders, backup, rules
         var id: String { rawValue }
     }
 
@@ -50,7 +51,17 @@ struct MoreView: View {
             }
         }
         .sheet(isPresented: $explainAuto) { AutoExplainView() }
+        .confirmationDialog(T("auto.off.title"), isPresented: $askDrive, titleVisibility: .visible) {
+            Button(T("auto.off.keep")) { tracker.setEnabled(false) }
+            Button(T("auto.off.discard"), role: .destructive) { tracker.setEnabled(false, keepsDrive: false) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("auto.off.message"))
+        }
         .task(id: scenePhase) { await readPermission() }
+        #if DEBUG
+        .onAppear { if UserDefaults.standard.string(forKey: "shotOpen") == "rules" { page = .rules } }
+        #endif
     }
 
     private var settings: some View {
@@ -80,6 +91,7 @@ struct MoreView: View {
         case .readings: ReadingsView()
         case .reminders: RemindersView()
         case .backup: BackupView()
+        case .rules: RulesView()
         }
     }
 
@@ -166,6 +178,7 @@ struct MoreView: View {
             group("more.group.book")
             WegRow(T("more.group.remind"), value: reminders == 0 ? T("toggle.off") : T("more.remind.value", reminders)) { page = .reminders }
             WegRow(T("backup.title"), value: store.lastBackup?.dayMonthName ?? T("backup.never")) { page = .backup }
+            WegRow(T("rules.title"), value: T("rules.country")) { page = .rules }
             WegRow(T("more.check"), sub: checkResult ?? T("more.check.sub"), arrow: false,
                    subInk: checkResult == nil ? W.mute : (intact ? W.acText : W.danger)) {
                 checkResult = intact ? TN("more.check.ok", store.chain.entries.count) : T("error.chain")
@@ -219,7 +232,8 @@ struct MoreView: View {
     /// Einschalten nur mit Abo (sonst ehrlich die Bezahlseite) und nach dem Erklärschritt vor der Standort-Abfrage.
     private func switchAuto(_ on: Bool) {
         guard on else {
-            tracker.setEnabled(false)
+            // Mitten in einer erkannten Fahrt: fragen, was mit der Strecke bis hierher geschieht.
+            if tracker.isDriving { askDrive = true } else { tracker.setEnabled(false) }
             return
         }
         guard core.purchases.hasAccess else {
@@ -382,7 +396,7 @@ struct BackupView: View {
             backupMessage = TN("backup.restore.done", store.trips.count)
             Haptics.success()
         } else {
-            backupMessage = T("backup.restore.bad")
+            backupMessage = store.lastError ?? T("backup.restore.bad")
             store.clearError()
             Haptics.warning()
         }
@@ -441,6 +455,7 @@ struct VehicleForm: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State var vehicle: Vehicle
+    @State private var failed = false
 
     private var known: Vehicle? { store.vehicle(vehicle.id) }
 
@@ -469,13 +484,16 @@ struct VehicleForm: View {
                     .padding(.top, 14)
                     Text(T("vehicle.footer")).wegNote()
                 }
+                if known != nil && store.hasEntries(vehicleID: vehicle.id) {
+                    Text(T("vehicle.logged")).wegNote().padding(.top, 10)
+                }
+                if failed { Text(store.lastError ?? T("error.save")).wegNote(W.danger).padding(.top, 10) }
             }
             .wegMargin()
             .padding(.top, 10)
         } foot: {
             Button(nameless ? T("wait.missing", T("vehicle.name")) : T("common.save")) {
-                store.saveVehicle(vehicle)
-                dismiss()
+                if store.saveVehicle(vehicle) { dismiss() } else { failed = true }
             }
             .buttonStyle(WegButtonStyle(kind: nameless ? .waiting : .main))
             .disabled(nameless)

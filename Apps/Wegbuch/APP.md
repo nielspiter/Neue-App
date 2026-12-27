@@ -21,14 +21,16 @@ abläuft; Änderungen bleiben sichtbar (Prüfsummen-Kette), Monatsbericht als PD
 | --- | --- |
 | Fahrten, Kilometerstände, Fahrzeuge, Orte, Arbeitszeiten | nein |
 | PDF/CSV | nur, wenn der Nutzer selbst teilt |
-| Standort, Bewegung (nur mit Schalter „Fahrten automatisch erkennen“, Abo, Standard aus) | Standortpunkte bleiben auf dem iPhone und werden nach der Fahrt gelöscht; gespeichert werden Start, Ziel, Zeiten, km. Für die Adresse gehen Start- und Zielpunkt an Apples Kartendienst (CLGeocoder) |
+| Standort, Bewegung (nur mit Schalter „Fahrten automatisch erkennen“, Abo, Standard aus) | Standortpunkte bleiben auf dem iPhone und werden nach der Fahrt gelöscht; gespeichert werden Start, Ziel, Zeiten, Zeitzone, km und Vermerke (Kilometer ohne Empfang, möglicherweise fehlende Strecke). Für die Adresse gehen Start- und Zielpunkt an Apples Kartendienst (CLGeocoder) |
 | Tacho-Foto (Kamera) | nein: Texterkennung auf dem iPhone, das Foto wird nicht gespeichert |
 | „Kilometer aus Route“ (nur auf Knopfdruck) | Start- und Zieladresse gehen an Apples Kartendienst |
 | Sicherungsdatei | nur, wenn der Nutzer sie selbst teilt (ohne Passwort, enthält alle Fahrten) |
 | KI | nicht genutzt |
 
 ## Offen
-- 1-%-Vergleich (Entwurf Bericht A2), Österreich.
+- 1-%-Vergleich: bewusst nicht gebaut (27.12.2026), auch nicht beworben.
+- Österreich, Schweiz: keine geprüfte Liste der Pflichtangaben. Die App sagt das unter Mehr → „Pflichtangaben“ und im Bericht.
+- Name und Anschrift im Bericht: Entscheidung des Inhabers offen.
 - Zeile in `docs/VARIANTEN.md` durch die Steuerung. In `scripts/aktive_apps.txt` seit 24.12.2026 eingetragen.
 - Steuerberater-Prüfung der Annahmen (`ANNAHMEN.md`) vor der Veröffentlichung.
 

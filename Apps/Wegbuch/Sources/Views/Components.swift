@@ -61,12 +61,37 @@ struct TripFlags: View {
     let trip: Trip
     /// Anfangsstand liegt unter dem Ende einer früheren Fahrt (`Rules.odoConflicts`).
     var conflict = false
+    /// Überschneidet sich zeitlich mit einer anderen Fahrt (`Rules.overlapping`).
+    var overlap = false
 
     var body: some View {
         if !trip.deleted {
             if Rules.classifiedLate(trip) { Text(T("trip.late")).wegNote() }
             if conflict { WegWarning(T("trip.conflict")) }
+            if overlap { WegWarning(T("trip.overlap")) }
             if trip.purpose != nil && !Rules.missing(trip).isEmpty { WegWarning(T("trip.incomplete")) }
+        }
+    }
+}
+
+/// Was an den Kilometern einer Fahrt zweifelhaft ist, mit Zahlen: überschneidet sich, Tacho passt nicht zur gemessenen Strecke,
+/// davor fehlt vermutlich etwas, ohne Empfang, gerechneter Stand. Nur Hinweise; geändert wird nichts von selbst.
+struct TripDoubts: View {
+    @Environment(LogbookStore.self) private var store
+    /// Auch ein Entwurf, der noch nicht im Buch steht.
+    let trip: Trip
+
+    var body: some View {
+        let others: [Trip] = store.trips.filter { $0.id != trip.id }
+        let overlaps: Bool = Rules.overlapping(others + [trip], vehicleID: trip.vehicleID).contains(trip.id)
+        if !trip.deleted {
+            if overlaps { WegWarning(T("trip.overlap.detail")).padding(.vertical, 8) }
+            if let found = Rules.kmDeviation(trip, trips: others) {
+                WegWarning(T("trip.deviation.detail", found.odo.kmShort, found.measured.kmShort)).padding(.vertical, 8)
+            }
+            if let km = trip.unseenKm { WegWarning(T("trip.unseen", km.kmShort)).padding(.vertical, 8) }
+            if let km = trip.bridgedKm { Text(T("trip.bridged", km.kmShort)).wegNote().padding(.vertical, 6) }
+            if trip.hasEstimatedOdo { Text(T("trip.estimated")).wegNote().padding(.vertical, 6) }
         }
     }
 }
@@ -80,7 +105,7 @@ enum TripText {
     }
 
     /// „Mi., 16. Dez., 9:12 bis 9:41“, heute „Heute, 9:05 bis 9:20“.
-    static func when(_ trip: Trip) -> String { when(trip.start, trip.end) }
+    static func when(_ trip: Trip) -> String { when(trip.localStart, trip.localEnd) }
 
     /// `inside`: steht mitten in einer Zeile, dann „heute“ statt „Heute“.
     static func when(_ start: Date, _ end: Date, inside: Bool = false) -> String {

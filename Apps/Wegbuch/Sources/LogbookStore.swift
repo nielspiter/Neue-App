@@ -173,6 +173,9 @@ final class LogbookStore {
     var chain: SealedChain { book.chain }
     var headHash: String { book.headHash }
 
+    /// So oft wurde in dieses Buch eine Sicherung eingelesen (jede steht als Zeile im Protokoll).
+    var restoredCount: Int { items.values.filter { $0.event != nil }.count }
+
     /// Nummer der ursprünglichen Zeile einer Fahrt.
     func index(of tripID: UUID) -> Int? {
         items.first { $0.value.trip?.id == tripID }?.key
@@ -235,15 +238,32 @@ final class LogbookStore {
 
     /// Setzt eine Datensicherung ein. Nur mit unveränderter Kette; ersetzt Fahrten, Fahrzeuge, Orte und Arbeitszeiten.
     @discardableResult
-    func restore(_ backup: BookBackup) -> Bool {
+    func restore(_ backup: BookBackup, now: Date = WegClock.now) -> Bool {
+        // Eine laufende Aufzeichnung gehört zum jetzigen Buch: erst beenden, sonst ginge sie still verloren.
+        guard running == nil else {
+            lastError = T("backup.restore.running")
+            return false
+        }
         guard !backup.vehicles.isEmpty else {
             lastError = T("backup.restore.bad")
             return false
         }
+        let replaced: SealedChain = book.chain
+        let event = BookEvent(backupTime: backup.created, replacedEntries: replaced.entries.count, replacedHash: book.headHash)
         do {
             try book.restore(backup.chain)
         } catch {
             lastError = T("backup.restore.bad")
+            return false
+        }
+        do {
+            // Das Einlesen selbst steht als Zeile im Buch. Gelingt das nicht, bleibt das bisherige Buch.
+            _ = try book.append(BookItem.event(event), at: now)
+        } catch {
+            try? book.restore(replaced)
+            lastError = T("error.save")
+            fileState = book.fileState
+            reload()
             return false
         }
         pendingTask?.cancel()
@@ -270,7 +290,23 @@ final class LogbookStore {
     func add(_ trip: Trip, now: Date = WegClock.now) -> Bool {
         var trip = trip
         if trip.purpose != nil && trip.classifiedTime == nil { trip.classifiedTime = now.timeIntervalSince1970 }
+        if trip.timeZone == nil { trip.timeZone = TimeZone.current.identifier }
         return write { try book.append(BookItem.trip(trip), at: now) }
+    }
+
+    /// Automatisch erkannte Fahrt offen in den Eingang. Nichts wird verworfen, auch nicht bei laufender Aufzeichnung oder wenn sie
+    /// sich mit einer anderen Fahrt überschneidet: Das zeigt die App an (`Rules.overlapping`), entscheiden muss ein Mensch.
+    /// `.known`: steht schon im Buch. `.failed`: später noch einmal versuchen.
+    func addDetected(_ drive: DetectedDrive, from: String, to: String, now: Date = WegClock.now) -> DetectedResult {
+        if AutoTripRules.isSaved(drive, trips: trips) { return .known }
+        let trip = AutoTripRules.trip(for: drive, vehicleID: drivingVehicleID, from: from, to: to)
+        return add(trip, now: now) ? .added(trip) : .failed
+    }
+
+    enum DetectedResult: Equatable {
+        case added(Trip)
+        case known
+        case failed
     }
 
     @discardableResult
@@ -401,6 +437,7 @@ final class LogbookStore {
     /// „Zusammengeführt“), die zweite gilt als gelöscht mit demselben Vermerk – beides bleibt im Protokoll sichtbar.
     @discardableResult
     func merge(_ first: Trip, with second: Trip, now: Date = WegClock.now) -> Bool {
+        guard Rules.canMerge(first, with: second) else { return false }
         let merged = Rules.merge(first, with: second)
         guard update(merged, reason: T("reason.merged"), now: now) else { return false }
         return delete(second, reason: T("reason.merged"), now: now)
@@ -421,16 +458,24 @@ final class LogbookStore {
         let vehicleID = drivingVehicleID
         // Start ist das letzte bekannte Ziel dieses Fahrzeugs; im Einordnen änderbar.
         let from = trips.first { !$0.deleted && $0.vehicleID == vehicleID }?.to ?? ""
-        let trip = Trip(vehicleID: vehicleID, startTime: now.timeIntervalSince1970, endTime: now.timeIntervalSince1970,
+        var trip = Trip(vehicleID: vehicleID, startTime: now.timeIntervalSince1970, endTime: now.timeIntervalSince1970,
                         from: from, odoStart: odoStart, origin: .recorded)
+        trip.timeZone = TimeZone.current.identifier
         running = trip
         save(trip, Keys.running)
     }
 
-    /// Beendet die Aufzeichnung; die Fahrt landet offen im Eingang.
+    /// Beendet die Aufzeichnung mit dem Stand vom Start; die Fahrt landet offen im Eingang.
     @discardableResult
     func stopRecording(odoEnd: Double?, to: String, now: Date = WegClock.now) -> Bool {
+        stopRecording(odoStart: running?.odoStart, odoEnd: odoEnd, to: to, now: now)
+    }
+
+    /// Wie oben, mit berichtigtem Startstand: Wurde vorher eine Fahrt nicht eingetragen, bleibt die Lücke davor sichtbar.
+    @discardableResult
+    func stopRecording(odoStart: Double?, odoEnd: Double?, to: String, now: Date = WegClock.now) -> Bool {
         guard var trip = running else { return false }
+        trip.odoStart = odoStart
         trip.endTime = now.timeIntervalSince1970
         trip.odoEnd = odoEnd
         trip.to = to
@@ -447,24 +492,56 @@ final class LogbookStore {
 
     // MARK: Einstellungen
 
-    func saveVehicle(_ vehicle: Vehicle) {
-        if let i = vehicles.firstIndex(where: { $0.id == vehicle.id }) { vehicles[i] = vehicle } else { vehicles.append(vehicle) }
+    /// Speichert Fahrzeugdaten. Hat das Fahrzeug schon Einträge, steht jede Änderung an Name, Kennzeichen oder Stilllegung auch im
+    /// Buch; lässt sie sich dort nicht festhalten, bleibt das Fahrzeug, wie es war (`false`).
+    @discardableResult
+    func saveVehicle(_ vehicle: Vehicle, now: Date = WegClock.now) -> Bool {
+        if let i = vehicles.firstIndex(where: { $0.id == vehicle.id }) {
+            guard record(vehicle, insteadOf: vehicles[i], now: now) else { return false }
+            vehicles[i] = vehicle
+        } else {
+            vehicles.append(vehicle)
+        }
         save(vehicles, Keys.vehicles)
+        return true
+    }
+
+    /// Hält eine Änderung an den Fahrzeugdaten im Buch fest: beim ersten Mal den alten Stand als Zeile, dann die Korrektur.
+    private func record(_ vehicle: Vehicle, insteadOf old: Vehicle, now: Date) -> Bool {
+        let before = VehicleRecord(old)
+        let after = VehicleRecord(vehicle)
+        guard before != after, hasEntries(vehicleID: vehicle.id) else { return true }
+        func line() -> Int? { items.first { $0.value.vehicle?.id == vehicle.id }?.key }
+        if line() == nil {
+            guard write({ try book.append(BookItem.vehicle(before), at: now) }) else { return false }
+        }
+        guard let index = line() else { return false }
+        return write { try book.correct(index, with: BookItem.vehicle(after), reason: T("reason.vehicle"), at: now) }
     }
 
     /// Entfernt ein Fahrzeug. Hat es schon Einträge, wird es nur stillgelegt: Seine Fahrten und Berichte bleiben erreichbar.
-    func removeVehicle(_ id: String) {
+    func removeVehicle(_ id: String, now: Date = WegClock.now) {
         guard let i = vehicles.firstIndex(where: { $0.id == id }) else { return }
         guard vehicles.contains(where: { $0.id != id && !$0.isRetired }) else { return }
-        if hasEntries(vehicleID: id) { vehicles[i].retired = true } else { vehicles.remove(at: i) }
+        if hasEntries(vehicleID: id) {
+            var next = vehicles[i]
+            next.retired = true
+            guard record(next, insteadOf: vehicles[i], now: now) else { return }
+            vehicles[i] = next
+        } else {
+            vehicles.remove(at: i)
+        }
         if activeVehicleID == id { selectVehicle((vehicles.first { !$0.isRetired } ?? vehicles[0]).id) }
         save(vehicles, Keys.vehicles)
     }
 
     /// Stillgelegtes Fahrzeug wieder nutzen.
-    func reviveVehicle(_ id: String) {
+    func reviveVehicle(_ id: String, now: Date = WegClock.now) {
         guard let i = vehicles.firstIndex(where: { $0.id == id }) else { return }
-        vehicles[i].retired = nil
+        var next = vehicles[i]
+        next.retired = nil
+        guard record(next, insteadOf: vehicles[i], now: now) else { return }
+        vehicles[i] = next
         save(vehicles, Keys.vehicles)
         selectVehicle(id)
     }

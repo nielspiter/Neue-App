@@ -30,8 +30,8 @@ enum ChangeLog {
         }
         add("trips.vehicle", vehicleName(old.vehicleID), vehicleName(new.vehicleID))
         add("field.purpose", purpose(old), purpose(new))
-        add("field.start", moment(old.start), moment(new.start))
-        add("field.end", moment(old.end), moment(new.end))
+        add("field.start", moment(old.localStart), moment(new.localStart))
+        add("field.end", moment(old.localEnd), moment(new.localEnd))
         add("field.from", old.from.trimmed, new.from.trimmed)
         add("field.to", old.to.trimmed, new.to.trimmed)
         add("field.odoStart", old.odoStart?.kmShort ?? "", new.odoStart?.kmShort ?? "")
@@ -61,11 +61,36 @@ enum ChangeLog {
                 list = changes(from: a, to: b, vehicleName: vehicleName)
             } else if let a = before?.reading, let b = after?.reading {
                 list = changes(from: a, to: b)
+            } else if let a = before?.vehicle, let b = after?.vehicle {
+                list = changes(from: a, to: b)
             }
             result.append(ChangeLine(entry: entry, changes: list))
             if after != nil { before = after }
         }
         return result
+    }
+
+    /// Fahrzeugdaten: Name, Kennzeichen, stillgelegt oder in Nutzung.
+    static func changes(from old: VehicleRecord, to new: VehicleRecord) -> [FieldChange] {
+        var result: [FieldChange] = []
+        func add(_ key: String, _ a: String, _ b: String) {
+            guard a != b else { return }
+            result.append(FieldChange(titleKey: key, old: a.isEmpty ? "–" : a, new: b.isEmpty ? "–" : b))
+        }
+        add("vehicle.name", old.name, new.name)
+        add("vehicle.plate", old.plate, new.plate)
+        if old.retired != new.retired {
+            add("report.state", T(old.retired ? "vehicle.state.retired" : "vehicle.state.used"),
+                T(new.retired ? "vehicle.state.retired" : "vehicle.state.used"))
+        }
+        return result
+    }
+
+    /// Eingelesene Sicherung: von wann sie war und welches Buch sie ersetzt hat.
+    static func text(_ event: BookEvent) -> String {
+        let made = Date(timeIntervalSince1970: event.backupTime)
+        return T("change.restored", moment(made)) + " "
+            + TN("change.replaced", event.replacedEntries, String(event.replacedHash.prefix(12)))
     }
 
     static func changes(from old: OdometerReading, to new: OdometerReading) -> [FieldChange] {

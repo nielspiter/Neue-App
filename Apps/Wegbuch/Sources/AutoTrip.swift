@@ -45,6 +45,11 @@ struct DetectedDrive: Codable, Equatable, Sendable {
     var start: GeoPoint
     var end: GeoPoint
     var meters: Double
+    // Später dazugekommen, dürfen in gespeicherten Zuständen fehlen.
+    /// Davon ohne Empfang: Luftlinie zwischen den Punkten vor und nach der Lücke (z. B. Tunnel), schon in `meters` enthalten.
+    var bridgedMeters: Double?
+    /// Luftlinie vom Ende der Fahrt davor bis zum Beginn dieser; nicht in `meters` enthalten.
+    var unseenMeters: Double?
 
     var km: Double { meters / 1000 }
     var startTime: Double { start.time }
@@ -69,7 +74,18 @@ struct DriveDetector: Codable, Equatable, Sendable {
         var minMeters: Double = 500
         /// Ohne Bewegungssensor (verweigert oder nicht vorhanden) reicht die Geschwindigkeit.
         var motionAvailable = true
+        /// So lange wartet eine laufende Fahrt, solange das Auto nicht verlassen wurde (Stau) oder mitten in schneller Fahrt
+        /// der Empfang abreißt (Tunnel). `nil` = nur `stopAfter` (Zustände von vor dieser Regel).
+        var waitInCar: Double?
     }
+
+    /// Wartezeit im Auto, mit der die App arbeitet (15 Minuten).
+    static let waitInCar: Double = 15 * 60
+    /// Ab dieser Geschwindigkeit gilt „kein Punkt mehr“ als fehlender Empfang und nicht als Parken (30 km/h).
+    static let fastSpeed: Double = 30 / 3.6
+    /// Ab hier gilt ein Stück zwischen zwei Punkten als „ohne Empfang“ (Sekunden, Meter).
+    static let bridgeSeconds: Double = 60
+    static let bridgeMeters: Double = 1_000
 
     var settings = Settings()
 
@@ -85,6 +101,8 @@ struct DriveDetector: Codable, Equatable, Sendable {
     private(set) var lastMoving: GeoPoint?
     /// Strecke bis zu diesem Punkt (was danach kommt, zählt nicht zur Fahrt).
     private(set) var movingMeters: Double = 0
+    /// Ende der letzten Fahrt, nur im Arbeitsspeicher der laufenden App (für `DetectedDrive.unseenMeters`).
+    private(set) var lastEnd: GeoPoint?
 
     init(settings: Settings = Settings()) {
         self.settings = settings
@@ -110,9 +128,17 @@ struct DriveDetector: Codable, Equatable, Sendable {
     mutating func check(now: Double) -> DetectedDrive? {
         guard let moving = lastMoving else { return nil }
         // Stillstand oder „nicht im Auto“: in beiden Fällen gibt es keinen neuen Bewegungspunkt mehr
-        // (Bewegung zählt nur „im Auto“), also endet die Fahrt drei Minuten nach dem letzten.
-        guard current != nil, now - moving.time >= settings.stopAfter else { return nil }
+        // (Bewegung zählt nur „im Auto“), also endet die Fahrt drei Minuten nach dem letzten; im Stau und im Tunnel später.
+        guard let drive = current, now - moving.time >= patience(moving, latest: drive.end) else { return nil }
         return finish()
+    }
+
+    /// Wie lange nach dem letzten Bewegungspunkt die Fahrt noch weitergehen darf.
+    private func patience(_ moving: GeoPoint, latest: GeoPoint) -> Double {
+        guard let wait = settings.waitInCar, wait > settings.stopAfter else { return settings.stopAfter }
+        if settings.motionAvailable { return automotive == true ? wait : settings.stopAfter }
+        // Ohne Sensor: Riss der Empfang in schneller Fahrt ab, ist das ein Tunnel und kein Parkplatz.
+        return latest.time <= moving.time && moving.speed >= Self.fastSpeed ? wait : settings.stopAfter
     }
 
     /// Fahrt sofort beenden (z. B. Erkennung ausgeschaltet). Zu kurze Fahrten ergeben `nil`.
@@ -126,7 +152,9 @@ struct DriveDetector: Codable, Equatable, Sendable {
         lastMoving = nil
         movingMeters = 0
         idlePoint = nil
-        return drive.meters >= settings.minMeters ? drive : nil
+        guard drive.meters >= settings.minMeters else { return nil }
+        lastEnd = drive.end
+        return drive
     }
 
     /// Gilt die Bewegungsart als „im Auto“ (mit Nachlauf, weil der Sensor kurz aussetzen kann)?
@@ -150,6 +178,8 @@ struct DriveDetector: Codable, Equatable, Sendable {
             // Im Stand springt der Punkt im Rahmen der Genauigkeit hin und her: das sind keine Kilometer.
             if speed < settings.movingSpeed && step < max(point.accuracy, 10) { return }
             drive.meters += step
+            // Tunnel oder Funkloch: Die Luftlinie ist das Wenigste, was gefahren wurde. Sie zählt mit und wird vermerkt.
+            if dt > Self.bridgeSeconds && step >= Self.bridgeMeters { drive.bridgedMeters = (drive.bridgedMeters ?? 0) + step }
             drive.end = point
             current = drive
             if speed >= settings.movingSpeed && inCar(at: point.time) {
@@ -174,7 +204,13 @@ struct DriveDetector: Codable, Equatable, Sendable {
                     meters = step
                 }
             }
-            current = DetectedDrive(start: start, end: point, meters: meters)
+            var drive = DetectedDrive(start: start, end: point, meters: meters)
+            if let last = lastEnd {
+                let apart = last.meters(to: start)
+                if apart >= Self.bridgeMeters { drive.unseenMeters = apart }
+            }
+            lastEnd = nil
+            current = drive
             lastMoving = point
             movingMeters = meters
             idlePoint = nil
@@ -186,6 +222,11 @@ struct DriveDetector: Codable, Equatable, Sendable {
 
 /// Regeln rund um erkannte Fahrten (Eingang, Orte, Doppelte).
 enum AutoTripRules {
+    /// Steht diese erkannte Fahrt schon im Buch (App nach dem Schreiben beendet)? Auch gelöschte zählen, sonst käme sie wieder.
+    static func isSaved(_ drive: DetectedDrive, trips: [Trip]) -> Bool {
+        trips.contains { $0.origin == .automatic && abs($0.startTime - drive.startTime) <= 1 }
+    }
+
     /// Überschneidet sich die erkannte Fahrt mit einer schon eingetragenen Fahrt desselben Fahrzeugs?
     static func overlaps(_ drive: DetectedDrive, trips: [Trip], vehicleID: String) -> Bool {
         trips.contains { trip in
@@ -242,6 +283,8 @@ enum AutoTripRules {
         var trip = Trip(vehicleID: vehicleID, startTime: drive.startTime, endTime: drive.endTime, from: from, to: to)
         trip.origin = .automatic
         trip.gpsKm = (drive.km * 10).rounded() / 10
+        trip.bridgedKm = drive.bridgedMeters.map { ($0 / 100).rounded() / 10 }
+        trip.unseenKm = drive.unseenMeters.map { ($0 / 100).rounded() / 10 }
         return trip
     }
 }

@@ -126,26 +126,36 @@ struct RoadSum: Equatable, Sendable {
 }
 
 extension Rules {
-    /// Fahrten und Lücken eines Fahrzeugs in Fahrtenfolge; eine Lücke steht vor der Fahrt, die nach ihr beginnt.
-    static func road(_ trips: [Trip], vehicleID: String) -> [RoadStep] {
-        let mine = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.sorted { $0.startTime < $1.startTime }
-        let gaps = Rules.gaps(mine, vehicleID: vehicleID)
+    /// Reiht Lücken zwischen Fahrten ein (`trips` älteste zuerst). Eine Lücke steht vor der Fahrt, die nach ihr beginnt; endet sie
+    /// an einem abgelesenen Stand, steht sie vor der ersten Fahrt mit höherem Stand, sonst am Ende. Keine geht verloren.
+    static func placed(_ trips: [Trip], gaps: [OdometerGap]) -> [RoadStep] {
+        let ids = Set(trips.map(\.id))
+        var loose: [OdometerGap] = gaps
+            .filter { gap in !(gap.beforeTripID.map { ids.contains($0) } ?? false) }
+            .sorted { $0.fromKm < $1.fromKm }
         var result: [RoadStep] = []
-        for trip in mine {
+        for trip in trips {
+            if !trip.deleted, let start = trip.odoStart {
+                while let gap = loose.first, gap.toKm <= start + gapTolerance {
+                    result.append(.gap(gap))
+                    loose.removeFirst()
+                }
+            }
             if let gap = gaps.first(where: { $0.beforeTripID == trip.id }) { result.append(.gap(gap)) }
             result.append(.trip(trip))
         }
-        return result
+        return result + loose.map { RoadStep.gap($0) }
+    }
+
+    /// Fahrten und Lücken eines Fahrzeugs in Fahrtenfolge; eine Lücke steht vor der Fahrt, die nach ihr beginnt.
+    static func road(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String) -> [RoadStep] {
+        let mine = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.sorted { $0.startTime < $1.startTime }
+        return placed(mine, gaps: Rules.gaps(mine, readings: readings, vehicleID: vehicleID))
     }
 
     /// Liste „Fahrten“: neueste oben, eine Lücke steht unter der Fahrt, die nach ihr beginnt. Gelöschte Fahrten bleiben sichtbar.
     static func column(_ trips: [Trip], gaps: [OdometerGap]) -> [RoadStep] {
-        var result: [RoadStep] = []
-        for trip in trips {
-            result.append(.trip(trip))
-            if let gap = gaps.first(where: { $0.beforeTripID == trip.id }) { result.append(.gap(gap)) }
-        }
-        return result
+        placed(trips.reversed(), gaps: gaps).reversed()
     }
 
     /// Kette der Kilometerstände, neueste oben: Zwischen zwei anschließenden Fahrten steht ihr gemeinsamer Stand nur einmal.
@@ -182,11 +192,11 @@ extension Rules {
         for (index, item) in items.enumerated() {
             guard case .step(.trip(let trip)) = item else { continue }
             let known: Date? = current.flatMap { result[$0]?.date }
-            let sameDay: Bool = known.map { calendar.isDate($0, inSameDayAs: trip.start) } ?? false
+            let sameDay: Bool = known.map { calendar.isDate($0, inSameDayAs: trip.localStart(in: calendar.timeZone)) } ?? false
             if !sameDay {
                 // Vor jeder Fahrt steht in der Kette eine Marke.
                 current = max(index - 1, 0)
-                result[max(index - 1, 0)] = DayHead(date: trip.start)
+                result[max(index - 1, 0)] = DayHead(date: trip.localStart(in: calendar.timeZone))
             }
             if let current, !trip.deleted {
                 result[current]?.km += trip.distance
@@ -197,9 +207,9 @@ extension Rules {
     }
 
     /// Die Fahrt direkt davor im Band; `nil`, wenn dort eine Lücke ist oder das Band beginnt.
-    static func tripBefore(_ trip: Trip, in trips: [Trip]) -> Trip? {
+    static func tripBefore(_ trip: Trip, in trips: [Trip], readings: [OdometerReading] = []) -> Trip? {
         var last: Trip?
-        for step in road(trips, vehicleID: trip.vehicleID) {
+        for step in road(trips, readings: readings, vehicleID: trip.vehicleID) {
             switch step {
             case .trip(let other):
                 if other.id == trip.id { return last }
@@ -212,8 +222,8 @@ extension Rules {
     }
 
     /// Nachbarn einer Fahrt im Band. Der Entwurf ersetzt die gespeicherte Fassung; nach der letzten Fahrt ist die Straße frei.
-    static func roadAround(_ trip: Trip, in trips: [Trip]) -> RoadAround {
-        let steps = road(trips.filter { $0.id != trip.id } + [trip], vehicleID: trip.vehicleID)
+    static func roadAround(_ trip: Trip, in trips: [Trip], readings: [OdometerReading] = []) -> RoadAround {
+        let steps = road(trips.filter { $0.id != trip.id } + [trip], readings: readings, vehicleID: trip.vehicleID)
         let index = steps.firstIndex { step in
             if case .trip(let other) = step { return other.id == trip.id }
             return false
@@ -222,8 +232,9 @@ extension Rules {
     }
 
     /// Fahrt oder Lücke direkt vor und nach einer Fahrt, um sie aus dem Band heraus zu öffnen.
-    static func roadNeighbours(_ trip: Trip, in trips: [Trip]) -> (before: RoadStep?, after: RoadStep?) {
-        let steps = road(trips, vehicleID: trip.vehicleID)
+    static func roadNeighbours(_ trip: Trip, in trips: [Trip],
+                               readings: [OdometerReading] = []) -> (before: RoadStep?, after: RoadStep?) {
+        let steps = road(trips, readings: readings, vehicleID: trip.vehicleID)
         let found: Int? = steps.firstIndex { step in
             if case .trip(let other) = step { return other.id == trip.id }
             return false
@@ -236,8 +247,9 @@ extension Rules {
 
     /// Nachbarn einer Lücke zwischen zwei Ständen. Steht dort noch keine Fahrt danach (nur ein abgelesener Stand),
     /// liegt sie am Ende des Bands.
-    static func roadAround(gapFrom: Double, to: Double, in trips: [Trip], vehicleID: String) -> RoadAround {
-        let steps = road(trips, vehicleID: vehicleID)
+    static func roadAround(gapFrom: Double, to: Double, in trips: [Trip], readings: [OdometerReading] = [],
+                           vehicleID: String) -> RoadAround {
+        let steps = road(trips, readings: readings, vehicleID: vehicleID)
         let index = steps.firstIndex { step in
             if case .gap(let gap) = step { return gap.fromKm == gapFrom && gap.toKm == to }
             return false
@@ -260,14 +272,19 @@ extension Rules {
     }
 
     /// Der Monat mit der letzten Fahrt eines Fahrzeugs; `nil`, solange es keine gibt.
-    static func bookMonth(_ trips: [Trip], vehicleID: String, now: Date, calendar: Calendar = .current) -> BookMonth? {
+    static func bookMonth(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String, now: Date,
+                          calendar: Calendar = .current) -> BookMonth? {
         let mine = trips.filter { !$0.deleted && $0.vehicleID == vehicleID && $0.start <= now }
-        guard let last = mine.map(\.start).max(), let month = calendar.dateInterval(of: .month, for: last),
+        guard let last = mine.map({ $0.localStart(in: calendar.timeZone) }).max(), let month = calendar.dateInterval(of: .month, for: last),
               let current = calendar.dateInterval(of: .month, for: now) else { return nil }
-        let list = mine.filter { $0.start >= month.start && $0.start < month.end }
+        let list = mine.filter { month.holds($0.localStart(in: calendar.timeZone)) }
         let ids = Set(list.map(\.id))
-        let open = gaps(mine, vehicleID: vehicleID).filter { ids.contains($0.beforeTripID) }
-        let complete: Bool = list.allSatisfy { RoadKind($0) != .open }
+        let open = gaps(mine, readings: readings, vehicleID: vehicleID, in: month)
+        let doubtful: Set<UUID> = odoConflicts(mine, readings: readings, vehicleID: vehicleID).union(overlapping(mine, vehicleID: vehicleID))
+        let misread: Bool = readingConflicts(mine, readings: readings, vehicleID: vehicleID).contains {
+            month.holds(Date(timeIntervalSince1970: $0.time))
+        }
+        let complete: Bool = list.allSatisfy { RoadKind($0) != .open } && doubtful.isDisjoint(with: ids) && !misread
         return BookMonth(date: month.start, back: calendar.dateComponents([.month], from: month.start, to: current.start).month ?? 0,
                          km: list.reduce(0) { $0 + $1.distance }, parts: band(list, gaps: open),
                          isSeamless: open.isEmpty && complete)
@@ -307,13 +324,29 @@ extension Rules {
 
     private static func dated(_ trips: [Trip], gaps: [OdometerGap]) -> [(date: Date, part: RoadPart)] {
         let driven = trips.filter { !$0.deleted && $0.distance > 0 }.sorted { $0.startTime < $1.startTime }
-        let limit: Double = driven.reduce(0) { $0 + $1.distance } * 2 / 3
+        let total: Double = driven.reduce(0) { $0 + $1.distance }
+        // Ohne Fahrt gibt es nichts, woran sich eine lange Lücke messen ließe.
+        let limit: Double = total > 0 ? total * 2 / 3 : .infinity
         var result: [(date: Date, part: RoadPart)] = []
-        for trip in driven {
-            if let gap = gaps.first(where: { $0.beforeTripID == trip.id }) {
-                result.append((trip.start, RoadPart(kind: .hole, km: min(gap.km, limit))))
+        var waiting: [OdometerGap] = []
+        for step in placed(driven, gaps: gaps) {
+            switch step {
+            case .gap(let gap):
+                waiting.append(gap)
+            case .trip(let trip):
+                let day: Date = trip.localStart
+                for gap in waiting {
+                    // Endet die Lücke an einem abgelesenen Stand, zählt dessen Tag, aber nie nach der Fahrt dahinter.
+                    let own: Date = gap.beforeTripID == trip.id ? day : min(day, Date(timeIntervalSince1970: gap.toTime))
+                    result.append((max(own, result.last?.date ?? own), RoadPart(kind: .hole, km: min(gap.km, limit))))
+                }
+                waiting = []
+                result.append((day, RoadPart(kind: RoadKind(trip), km: trip.distance)))
             }
-            result.append((trip.start, RoadPart(kind: RoadKind(trip), km: trip.distance)))
+        }
+        for gap in waiting {
+            let own = Date(timeIntervalSince1970: gap.toTime)
+            result.append((max(own, result.last?.date ?? own), RoadPart(kind: .hole, km: min(gap.km, limit))))
         }
         return result
     }
@@ -386,18 +419,16 @@ struct GapHint: Equatable, Sendable {
 
 extension Rules {
     /// Sucht die Lücke zwischen zwei Ständen beim gezeigten, sonst beim fahrenden Fahrzeug.
-    static func gapHint(from: Double, to: Double, trips: [Trip], vehicleID: String, activeID: String) -> GapHint {
+    static func gapHint(from: Double, to: Double, trips: [Trip], readings: [OdometerReading] = [], vehicleID: String,
+                        activeID: String) -> GapHint {
         for id in [activeID, vehicleID] {
-            guard let gap = gaps(trips, vehicleID: id).first(where: { $0.fromKm == from && $0.toKm == to }) else { continue }
+            guard let gap = gaps(trips, readings: readings, vehicleID: id).first(where: { $0.fromKm == from && $0.toKm == to }) else { continue }
             var hint = GapHint(vehicleID: id)
-            if let last = trips.first(where: { $0.id == gap.afterTripID }) {
-                hint.start = last.to.trimmed
-                hint.after = last.end
-            }
-            if let next = trips.first(where: { $0.id == gap.beforeTripID }) {
-                hint.end = next.from.trimmed
-                hint.before = next.start
-            }
+            // Steht an einem Ende nur ein abgelesener Stand, begrenzt sein Zeitpunkt den Zeitraum.
+            hint.after = Date(timeIntervalSince1970: gap.fromTime)
+            hint.before = Date(timeIntervalSince1970: gap.toTime)
+            if let last = trips.first(where: { $0.id == gap.afterTripID }) { hint.start = last.to.trimmed }
+            if let next = trips.first(where: { $0.id == gap.beforeTripID }) { hint.end = next.from.trimmed }
             return hint
         }
         // Kilometer nach der letzten Fahrt, von denen nur der abgelesene Stand bekannt ist.
@@ -408,5 +439,75 @@ extension Rules {
             hint.after = last.end
         }
         return hint
+    }
+}
+
+/// Was im Zeitraum fürs Finanzamt noch fehlt.
+struct TaxCheck: Equatable, Sendable {
+    /// Fahrten ohne Fahrtart.
+    let unsorted: Int
+    /// Eingeordnet, aber Pflichtangaben fehlen.
+    let incomplete: Int
+    let gaps: Int
+    /// Stände, die nicht zu früheren Ständen passen (Fahrten und abgelesene Stände).
+    let conflicts: Int
+    /// Fahrten, die sich zeitlich überschneiden.
+    let overlaps: Int
+    let plateMissing: Bool
+    let unsortedKm: Double
+    let incompleteKm: Double
+    let gapKm: Double
+
+    init(_ trips: [Trip], gaps: [OdometerGap], conflicts: Int = 0, overlaps: Int = 0, plateMissing: Bool = false) {
+        let active = trips.filter { !$0.deleted }
+        let open = active.filter(\.isOpen)
+        let partial = active.filter { $0.purpose != nil && !Rules.missing($0).isEmpty }
+        unsorted = open.count
+        incomplete = partial.count
+        self.gaps = gaps.count
+        self.conflicts = conflicts
+        self.overlaps = overlaps
+        self.plateMissing = plateMissing
+        unsortedKm = open.reduce(0) { $0 + $1.distance }
+        incompleteKm = partial.reduce(0) { $0 + $1.distance }
+        gapKm = gaps.reduce(0) { $0 + $1.km }
+    }
+
+    /// Alle offenen Punkte zusammen.
+    var count: Int { unsorted + incomplete + gaps + conflicts + overlaps + (plateMissing ? 1 : 0) }
+
+    var isEmpty: Bool { count == 0 }
+}
+
+/// Alles, was ein Bericht über Kilometer sagt. App, PDF und Tabelle rechnen nur hiermit, damit sie nie verschiedene Zahlen nennen.
+struct ReportFacts: Equatable, Sendable {
+    /// Fahrten des Zeitraums, älteste zuerst, gelöschte eingeschlossen.
+    let trips: [Trip]
+    let gaps: [OdometerGap]
+    /// Fahrten, deren Tachostand nicht zu früheren Ständen passt.
+    let conflicts: Set<UUID>
+    /// Abgelesene Stände des Zeitraums, die kleiner sind als ein früherer Stand.
+    let readingConflicts: [OdometerReading]
+    let overlaps: Set<UUID>
+    /// Fahrten, deren Tacho deutlich von den gemessenen Kilometern abweicht.
+    let deviations: Set<UUID>
+    let sum: RoadSum
+    let check: TaxCheck
+
+    init(_ all: [Trip], readings: [OdometerReading], vehicle: Vehicle, in interval: DateInterval) {
+        let id: String = vehicle.id
+        let list = all.filter { $0.vehicleID == id && interval.holds($0.localStart) }.sorted { $0.startTime < $1.startTime }
+        let ids = Set(list.map(\.id))
+        trips = list
+        gaps = Rules.gaps(all, readings: readings, vehicleID: id, in: interval)
+        conflicts = Rules.odoConflicts(all, readings: readings, vehicleID: id).intersection(ids)
+        readingConflicts = Rules.readingConflicts(all, readings: readings, vehicleID: id).filter {
+            interval.holds(Date(timeIntervalSince1970: $0.time))
+        }
+        overlaps = Rules.overlapping(all, vehicleID: id).intersection(ids)
+        deviations = Set(list.filter { !$0.deleted && Rules.kmDeviation($0, trips: all) != nil }.map(\.id))
+        sum = RoadSum(list, gaps: gaps)
+        check = TaxCheck(list, gaps: gaps, conflicts: conflicts.count + readingConflicts.count, overlaps: overlaps.count,
+                         plateMissing: vehicle.plate.trimmed.isEmpty)
     }
 }

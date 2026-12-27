@@ -90,12 +90,13 @@ struct TripEditorView: View {
         self.hasPresetOdo = known
         self.needed = needed
         _trip = State(initialValue: initial)
-        _start = State(initialValue: initial.start)
-        _end = State(initialValue: initial.end)
+        // Gezeigt und gewählt wird die Ortszeit der Fahrt (`draft` rechnet zurück).
+        _start = State(initialValue: initial.localStart)
+        _end = State(initialValue: initial.localEnd)
         _timeSet = State(initialValue: !isGap)
         _showAll = State(initialValue: !isComplete)
         let first = Date(timeIntervalSince1970: 0)
-        _limits = State(initialValue: first...max(now, initial.end))
+        _limits = State(initialValue: first...max(now, initial.localEnd))
     }
 
     private var isNew: Bool {
@@ -116,8 +117,11 @@ struct TripEditorView: View {
     /// Der Entwurf mit den gewählten Zeiten.
     private var draft: Trip {
         var next = trip
-        next.startTime = start.timeIntervalSince1970
-        next.endTime = max(end, start).timeIntervalSince1970
+        let from: Date = start
+        let to: Date = max(end, start)
+        // Unberührte Zeiten bleiben genau, wie sie sind; geänderte verschieben sich um den Abstand zur Ortszeit der Fahrt.
+        if from != trip.localStart { next.startTime = from.addingTimeInterval(trip.start.timeIntervalSince(trip.localStart)).timeIntervalSince1970 }
+        if to != trip.localEnd { next.endTime = to.addingTimeInterval(trip.end.timeIntervalSince(trip.localEnd)).timeIntervalSince1970 }
         return next
     }
 
@@ -157,7 +161,7 @@ struct TripEditorView: View {
                 }
                 Button(T("common.cancel"), role: .cancel) { mergeTarget = nil }
             } message: { next in
-                Text(T("merge.message", next.start.timeShort, next.end.timeShort))
+                Text(mergeText(next))
             }
             .alert(T("editor.delete.confirm"), isPresented: $confirmDelete) {
                 Button(T("editor.delete"), role: .destructive) {
@@ -166,7 +170,7 @@ struct TripEditorView: View {
                 }
                 Button(T("common.cancel"), role: .cancel) {}
             } message: {
-                Text(TripText.route(trip) + ", " + trip.start.dayMid + ". " + T("editor.delete.message"))
+                Text(TripText.route(trip) + ", " + trip.localStart.dayMid + ". " + T("editor.delete.message"))
             }
             .alert(T("error.save.title"), isPresented: $saveFailed) {
                 Button(T("common.close"), role: .cancel) { store.clearError() }
@@ -177,13 +181,24 @@ struct TripEditorView: View {
                 prefill()
                 if lacksPrefilled { showRest = true }
             }
-            .onChange(of: trip.vehicleID) { _, _ in followOdo() }
+            .onChange(of: trip.vehicleID) { old, _ in
+                if isNew { followOdo() } else { trip = Rules.movedVehicle(draft, from: old, trips: store.trips, readings: store.readings) }
+            }
             .onChange(of: trip.from + "|" + trip.to) { _, _ in
                 routeOptions = []
                 routeState = .idle
                 // Nur beim Entwurf: Eine gespeicherte Fahrt behält ihre Kilometer, wenn nur die Schreibweise korrigiert wird.
                 if isNew { trip.routeKm = nil }
             }
+    }
+
+    /// Was beim Zusammenführen herauskommt: Zeiten, Kilometer beider Fahrten und die Fahrtart für die ganze Strecke.
+    private func mergeText(_ next: Trip) -> String {
+        let text: String = T("merge.message", next.localStart.timeShort, next.localEnd.timeShort)
+        guard let stored else { return text }
+        let whole = Rules.merge(stored, with: next)
+        let kind: String = whole.purpose.map { T($0.titleKey) } ?? T("report.open")
+        return T("merge.total", whole.distance.kmShort, kind) + " " + text
     }
 
     // MARK: Seite
@@ -200,6 +215,7 @@ struct TripEditorView: View {
                     restOfBusiness
                     WegRow(T("editor.showAll")) { withAnimation { showAll = true } }
                 }
+                if timeSet { TripDoubts(trip: draft) }
                 moreActions
                 if firstMissing != nil && canSaveIncomplete {
                     WegTextButton(title: T("editor.saveIncomplete")) { save() }.padding(.top, 8)
@@ -234,12 +250,13 @@ struct TripEditorView: View {
     @ViewBuilder
     private var strip: some View {
         if case .gap(let a, let b) = mode {
-            let around = neighbours ?? Rules.roadAround(gapFrom: a, to: b, in: store.roadTrips, vehicleID: trip.vehicleID)
+            let around = neighbours ?? Rules.roadAround(gapFrom: a, to: b, in: store.roadTrips, readings: store.readings,
+                                                           vehicleID: trip.vehicleID)
             RoadStrip(before: around.before, main: .hole, after: around.after, label: TripText.km(b - a), km: b - a,
                       start: a, end: b, target: trip.purpose, filled: filled || picked, beforeKm: around.beforeKm,
                       afterKm: around.afterKm)
         } else {
-            RoadStrip(draft, in: store.roadTrips, target: trip.purpose, filled: picked, lacking: !Rules.missing(trip).isEmpty,
+            RoadStrip(draft, in: store.roadTrips, readings: store.readings, target: trip.purpose, filled: picked, lacking: !Rules.missing(trip).isEmpty,
                       height: needed.isEmpty ? 60 : 104)
         }
     }
@@ -493,6 +510,7 @@ struct TripEditorView: View {
                 WegTextButton(title: T("classify.gps.take")) {
                     if trip.odoStart == nil { trip.odoStart = gps.start }
                     trip.odoEnd = gps.end
+                    trip.markEstimated(gps.end)
                     Haptics.tick()
                 }
             }
@@ -663,9 +681,10 @@ struct TripEditorView: View {
     /// Start und Ziel aus den Nachbarfahrten als Vorschlag; die Zeit muss zwischen beiden liegen und bleibt leer.
     private func prefillGap(_ a: Double, _ b: Double) {
         guard gapDays == nil else { return }
-        let hint = Rules.gapHint(from: a, to: b, trips: store.trips, vehicleID: store.drivingVehicleID, activeID: store.activeVehicleID)
+        let hint = Rules.gapHint(from: a, to: b, trips: store.trips, readings: store.readings, vehicleID: store.drivingVehicleID,
+                                 activeID: store.activeVehicleID)
         trip.vehicleID = hint.vehicleID
-        neighbours = Rules.roadAround(gapFrom: a, to: b, in: store.roadTrips, vehicleID: hint.vehicleID)
+        neighbours = Rules.roadAround(gapFrom: a, to: b, in: store.roadTrips, readings: store.readings, vehicleID: hint.vehicleID)
         gapFrom = hint.start
         gapTo = hint.end
         if trip.from.isEmpty { trip.from = hint.start }

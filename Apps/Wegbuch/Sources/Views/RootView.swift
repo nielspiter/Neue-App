@@ -221,7 +221,7 @@ struct RootView: View {
         case "classify": sheet = store.openTrips.first.map { .edit($0) }
         case "gap":
             let id = store.drivingVehicleID
-            sheet = Rules.gaps(store.trips, vehicleID: id).first.map { .fillGap($0.fromKm, $0.toKm) }
+            sheet = Rules.gaps(store.trips, readings: store.readings, vehicleID: id).first.map { .fillGap($0.fromKm, $0.toKm) }
         case "new": sheet = .draft(DemoData.errand(store, purpose: .business))
         case "edit": sheet = store.trips.last { $0.purpose == .business }.map { .edit($0) }
         case "odometer", "complete":
@@ -232,6 +232,9 @@ struct RootView: View {
                 sheet = .complete(trip)
             }
         case "running": store.startRecording(odoStart: 84_333, now: WegClock.now.addingTimeInterval(-36 * 60))
+        case "stop":
+            store.startRecording(odoStart: 84_333, now: WegClock.now.addingTimeInterval(-36 * 60))
+            sheet = .record
         case "booked":
             if let first = store.openTrips.first { store.stageClassify(first, as: .business) }
         default: break

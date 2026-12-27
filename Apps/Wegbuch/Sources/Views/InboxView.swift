@@ -258,9 +258,9 @@ struct InboxView: View {
         let picked: Bool = choice?.0 == trip.id
         let isBooking: Bool = booking == trip.id
         let lacks: Bool = !Rules.missing(Rules.applying(purpose, suggestion: proposal(trip), to: trip)).isEmpty
-        let around = Rules.roadNeighbours(trip, in: road)
+        let around = Rules.roadNeighbours(trip, in: road, readings: store.readings)
         let taps = RoadTaps(main: { sheet = .edit(trip) }, before: opening(around.before), after: opening(around.after))
-        return RoadStrip(trip, in: road, target: purpose, filled: picked || (filled && isBooking), lacking: lacks,
+        return RoadStrip(trip, in: road, readings: store.readings, target: purpose, filled: picked || (filled && isBooking), lacking: lacks,
                          names: true, slides: slid && isBooking, taps: booking == nil ? taps : nil, height: 92)
     }
 
@@ -347,7 +347,7 @@ struct InboxView: View {
     private func earlierText(_ trip: Trip) -> String? {
         guard case .earlierTrip = store.suggestionBasis(for: trip),
               let last = Rules.earlierTrip(for: trip, history: store.trips) else { return nil }
-        return T("basis.earlier.date", last.start.dayMonthName)
+        return T("basis.earlier.date", last.localStart.dayMonthName)
     }
 
     /// „wie am 3. Dezember“, sonst der kurze Grund des Vorschlags.
@@ -367,7 +367,7 @@ struct InboxView: View {
         let odometer: String? = Rules.odometerProblem(next) ? T("wait.odo") : nil
         let notes: [String] = [lacks, odometer, urgent].compactMap { $0 }
         return Button { sheet = .edit(trip) } label: {
-            TripRow(trip: trip, detail: trip.start.dayWord + ", " + T("inbox.ask", T(purpose.titleKey)),
+            TripRow(trip: trip, detail: trip.localStart.dayWord + ", " + T("inbox.ask", T(purpose.titleKey)),
                     extra: words.isEmpty ? nil : words.joined(separator: ", "),
                     note: notes.isEmpty ? nil : notes.joined(separator: ", "))
                 .wegMargin()
@@ -416,7 +416,7 @@ struct InboxView: View {
     @ViewBuilder
     private func runningPart(_ open: [Trip]) -> some View {
         if let running = store.running {
-            let around = Rules.roadAround(running, in: store.roadTrips)
+            let around = Rules.roadAround(running, in: store.roadTrips, readings: store.readings)
             TimelineView(.everyMinute) { _ in
                 let minutes: Int = max(Int(WegClock.now.timeIntervalSince(running.start) / 60), 0)
                 RoadRunning(before: around.before, beforeKm: around.beforeKm, from: running.from.trimmed,
@@ -451,7 +451,7 @@ struct InboxView: View {
     private var incompletePart: some View {
         let list = store.incompleteTrips
         if let first = list.first {
-            RoadStrip(first, in: store.roadTrips)
+            RoadStrip(first, in: store.roadTrips, readings: store.readings)
             VStack(alignment: .leading, spacing: 2) {
                 Text(TripText.route(first)).weg(.tripName).foregroundStyle(W.fg)
                     .fixedSize(horizontal: false, vertical: true)
@@ -486,7 +486,7 @@ struct InboxView: View {
     /// Eingeordnet, aber noch nicht vollständig: Tippen öffnet die fehlenden Angaben.
     private func incompleteRow(_ trip: Trip) -> some View {
         Button { sheet = .complete(trip) } label: {
-            TripRow(trip: trip, detail: trip.start.dayWord + ", " + (trip.purpose.map { T($0.titleKey) } ?? ""),
+            TripRow(trip: trip, detail: trip.localStart.dayWord + ", " + (trip.purpose.map { T($0.titleKey) } ?? ""),
                     note: T("trip.missing", missingWords(trip)))
                 .wegMargin()
         }
@@ -500,7 +500,8 @@ struct InboxView: View {
     @ViewBuilder
     private func gapPart(_ gap: OdometerGap?) -> some View {
         if let gap {
-            let around = Rules.roadAround(gapFrom: gap.fromKm, to: gap.toKm, in: store.roadTrips, vehicleID: store.drivingVehicleID)
+            let around = Rules.roadAround(gapFrom: gap.fromKm, to: gap.toKm, in: store.roadTrips, readings: store.readings,
+                                          vehicleID: store.drivingVehicleID)
             RoadStrip(before: around.before, main: .hole, after: around.after, label: TripText.km(gap.km), km: gap.km,
                       start: gap.fromKm, end: gap.toKm, beforeKm: around.beforeKm, afterKm: around.afterKm)
             Button(T("gap.fill")) { sheet = .fillGap(gap.fromKm, gap.toKm) }
@@ -515,7 +516,8 @@ struct InboxView: View {
     /// Monat noch keine Fahrt, steht hier der letzte; dann ist sein PDF die Hauptsache.
     @ViewBuilder
     private var donePart: some View {
-        let month: BookMonth? = Rules.bookMonth(store.roadTrips, vehicleID: store.drivingVehicleID, now: WegClock.now)
+        let month: BookMonth? = Rules.bookMonth(store.roadTrips, readings: store.readings, vehicleID: store.drivingVehicleID,
+                                                now: WegClock.now)
         let isOver: Bool = (month?.back ?? 0) > 0
         VStack(alignment: .leading, spacing: 0) {
             if let month {
@@ -743,7 +745,7 @@ struct InboxState {
         stand = store.suggestedOdoStart(vehicleID: vehicleID)
         let incomplete = store.incompleteTrips.count
         let mine = store.trips.filter { !$0.deleted && $0.vehicleID == vehicleID }
-        let gaps = Rules.gaps(mine, vehicleID: vehicleID, startingInMonthOf: now)
+        let gaps = Rules.gaps(mine, readings: store.readings, vehicleID: vehicleID, startingInMonthOf: now)
         var first: OdometerGap?
         isPressing = open.first.map { Rules.daysLeft($0, now: now) <= 1 } ?? false
         if let running = store.running {
@@ -777,11 +779,12 @@ struct InboxState {
 }
 
 extension Rules {
-    /// Lücken, nach denen im Monat von `date` weitergefahren wurde (ältere mahnt die Startseite nicht mehr an).
-    static func gaps(_ trips: [Trip], vehicleID: String, startingInMonthOf date: Date,
+    /// Lücken, nach denen im Monat von `date` weitergefahren oder der Stand abgelesen wurde (ältere mahnt die Startseite nicht
+    /// mehr an).
+    static func gaps(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String, startingInMonthOf date: Date,
                      calendar: Calendar = .current) -> [OdometerGap] {
-        let current = Set(trips.filter { calendar.isDate($0.start, equalTo: date, toGranularity: .month) }.map(\.id))
-        return gaps(trips, vehicleID: vehicleID).filter { current.contains($0.beforeTripID) }
+        guard let month = calendar.dateInterval(of: .month, for: date) else { return [] }
+        return gaps(trips, readings: readings, vehicleID: vehicleID, in: month)
     }
 }
 

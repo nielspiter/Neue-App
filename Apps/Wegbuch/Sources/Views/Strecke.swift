@@ -295,9 +295,9 @@ struct RoadTaps {
 
 extension RoadStrip {
     /// Das Band für eine Fahrt, mit ihren wirklichen Nachbarn. `kind`: nur für die laufende Fahrt.
-    init(_ trip: Trip, in trips: [Trip], kind: RoadKind? = nil, target: Purpose? = nil, filled: Bool = false, lacking: Bool = false,
+    init(_ trip: Trip, in trips: [Trip], readings: [OdometerReading] = [], kind: RoadKind? = nil, target: Purpose? = nil, filled: Bool = false, lacking: Bool = false,
          names: Bool = false, slides: Bool = false, taps: RoadTaps? = nil, height: CGFloat = 104, showsStands: Bool = true) {
-        let around = Rules.roadAround(trip, in: trips)
+        let around = Rules.roadAround(trip, in: trips, readings: readings)
         self.init(before: around.before, main: kind ?? RoadKind(trip), after: around.after, label: TripText.km(trip),
                   km: trip.distance > 0 ? trip.distance : nil, start: trip.odoStart, end: trip.odoEnd, showsStands: showsStands,
                   target: target, filled: filled, lacking: lacking, names: names, slides: slides, taps: taps, height: height,

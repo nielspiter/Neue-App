@@ -81,7 +81,7 @@ struct ClassifyView: View {
                 Text(TripText.when(draft)).wegNote()
             }
             .wegMargin()
-            RoadStrip(draft, in: store.roadTrips, target: chosen, filled: chosen != nil,
+            RoadStrip(draft, in: store.roadTrips, readings: store.readings, target: chosen, filled: chosen != nil,
                       lacking: chosen.map { !Rules.missing(draft, as: $0).isEmpty } ?? false)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -134,6 +134,7 @@ struct ClassifyView: View {
                 WegWarning(T("editor.odoProblem")).padding(.top, 12)
             }
             if let gps = odoProposal { gpsRow(gps) }
+            TripDoubts(trip: draft)
             WegRow(T("classify.allDetails"), line: false) { showEditor = true }
         }
         .padding(.top, purpose == .business ? 18 : 8)
@@ -156,6 +157,7 @@ struct ClassifyView: View {
             WegTextButton(title: T("classify.gps.take")) {
                 if draft.odoStart == nil { draft.odoStart = gps.start }
                 draft.odoEnd = gps.end
+                draft.markEstimated(gps.end)
                 Haptics.tick()
             }
         }
@@ -230,8 +232,8 @@ struct ClassifyView: View {
 
     /// Vorschlag übernehmen, solange die Fahrt noch keine Fahrtart hat (wie im ganzen Formular).
     private func prefill() {
-        asksFrom = draft.from.trimmed.isEmpty
-        asksTo = draft.to.trimmed.isEmpty
+        asksFrom = draft.from.trimmed.isEmpty || Rules.isCoordinates(draft.from)
+        asksTo = draft.to.trimmed.isEmpty || Rules.isCoordinates(draft.to)
         defer { asksReason = draft.reason.trimmed.isEmpty }
         guard draft.purpose == nil else { return }
         let suggestion = store.suggestion(for: draft)
