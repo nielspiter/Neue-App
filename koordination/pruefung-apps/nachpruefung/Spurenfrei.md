@@ -188,3 +188,18 @@ R8 Fehlalarme neuer Wörter: gibier/fond de gibier → Gluten („bier“ :59); 
 R9 Eigene Einträge fremdsprachig über Wortanfang (:1190, :1154): Fehlalarme it Mela|melanzane, es Ajo|ajonjolí, fr Ail|ailes de poulet, it Pesca|es pescado; verpasst it Uva|uve (Endungstausch erst ab 4 Buchstaben :1028); nur „möglich“ statt enthält: Druif|druiven, Arancia|arance, Jabłko|jabłek, Marchew|marchwi.
 R10 Zusicherung + Zweifel im Satz heben alle Verneinungen auf (:810-812): „Guaranteed gluten free and not from concentrate“ → kein Gluten-Treffer; pl „nie“ (:788) testen.
 K3-Rest2 report.noProfile bei anderer Person „Du hast noch keine Allergene gewählt“ (Parts.swift:147) → Name der Person.
+
+# Spurenfrei Nachprüfung Lauf 8 · Funktion (frischer Prüfer, Stand 38a27058a, CI 52080583377: 141 Tests grün)
+Bestanden: P1, P2, P5–P7, Q4, R2, R3, R4 (Abnahme), R5 (Abnahme), R6–R10. Teilweise: R1, K3-Rest2. Inhaber: P3, P4 (Proxy veröffentlichen), P8 (Name).
+Bewertung Prüfer: mit KI-Feldern für die 14 Hauptallergene falsche Entwarnung bei üblichen Etiketten praktisch ausgeschlossen (eigene Einträge ausgenommen); ohne KI-Felder fremdsprachig nie „nichts gefunden“, bei de/en seltene Lücken (T1, T4, T2).
+Nachbau py14/det.py: 611 Test-Prüfungen ohne echte Abweichung.
+T1 Zweifel vor Komma (Detector.swift:910-921): „Wir können nicht garantieren, dass das Produkt glutenfrei ist“ (auch nussfrei, laktosefrei, milchfrei), pl „Nie możemy zagwarantować, że produkt jest bezglutenowy“, en „We cannot guarantee, that … nut free“ → Treffer (Zweifel/Zusicherung je Satz vor dem Komma-Teilen).
+T2 Ergänzungsstrich äußeres Grundwort (:778-808): „Erd- und Himbeerstücke/-püree/-fruchtzubereitung/-saftkonzentrat/-konfitüre“ → Erdbeere enthält, kein Erdnuss-Fehlalarm; „Him- und Brombeermark“ → Himbeere; „Sauer- und Süßkirschsaft“ → Sauerkirsche; „Hasel- und Erdnussgranulat/-stückchen“, „Wal- und Erdnusshälften“ → Schalenfrüchte; „Weich- und Krebstierextrakt“ → Weichtiere (Rest des letzten Worts auf beere/beer/kirsch/nuss/tier übernehmen; Hasel/Wal/Para ohne bekanntes Grundwort + „nuss“).
+T3 Eigene Einträge hängen an translation (:1367-1369; Models.swift:81-91): it „fragole | (leer) | strawberries“, Eintrag Erdbeere → nil → bei eigenen Einträgen und fremdem Etikett ohne Übersetzung je Zeile „unklar“; auch match_en gegen englische Form der eigenen Einträge?
+T4 en Ein-Wort-Formen (:66, :80): wholewheat flour, oatmilk, oatcakes → Gluten.
+T5 Zweitliste: it formaggi; nl paneermeel (:367 falsch „paniermeel“), schalenvruchten, mayonaise, moutextract; pl soi (śladowe ilości soi, lecytyna z soi; :442); pt pão ralado, anidrido sulfuroso, chocos, berbigão; fr encornets, pétoncles, coques; es abadejo, quisquillas.
+T6 Eigene Einträge ohne Synonyme: Karotte|Möhren, Huhn|Hähnchenbrust, Palmöl|Palmfett/Palmkernöl, Rosinen|Sultaninen, corn|maize starch → Synonymliste oder Hinweis im Profil (de :180) „Schreib Varianten einzeln dazu“.
+T7 Eigener Eintrag „Alkohol“ | „alkoholfreies Bier“ → mindestens „möglich“ (≤ 0,5 %; :845).
+T8 en: Stilton, Wensleydale, Red Leicester, Double Gloucester, Edam (Milch); lager, ale, stout, pretzel, Laugengebäck (Gluten); basa, kipper (Fisch), SO2 (Sulfite), winkles (Weichtiere), benne seeds (Sesam).
+R1-Rest siehe T2. K3-Rest2 Hauptschritt „Wähle im Profil deine Allergene …“ bei anderer Person (Models.swift:505, CheckReport.swift:163) → mit Namen.
+R9-Rest Uva|uvetta.
