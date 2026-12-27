@@ -194,7 +194,7 @@ struct PracticeView: View {
     private func restingNotes(_ width: CGFloat, limit: CGFloat) -> some View {
         if isSure {
             // Im Rollenden der größten Schrift ist wenig Platz; dort blättert man lieber, als dass die Noten winzig werden.
-            let text = shownText, room: CGFloat = text == nil || large ? limit : limit - noteHeight(width, text)
+            let text = shownText, below: CGFloat = large ? 0 : text.map { noteHeight(width, $0) } ?? 0, room: CGFloat = limit - below
             VStack(spacing: 0) {
                 NoteRowsView(pictures: pictures, pages: notePages(width, limit: room, keepsBars: !large), width: width, limit: room, position: nil, place: $shown,
                              onTap: { Drehung.turn(landscape: true) })
