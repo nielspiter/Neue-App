@@ -13,13 +13,16 @@ enum StartPage {
     case next(Flight)
 
     static func of(_ flights: [Flight], now: Date) -> StartPage {
-        let coming = upcoming(flights, now: now)
-        let leaves: Date = coming.first?.departure ?? .distantFuture
-        if let c = grounded(flights, now: now).first(where: { !Plan.isArranged($0, in: flights, now: now) }), c.scheduledDeparture <= leaves { return .cancelled(c) }
-        let flights = Plan.taken(flights)
-        if let next = coming.first, let first = Plan.lost(next, in: flights), first.arrival <= now { return .stranded(first, next: next) }
+        let journey = Journey(flights)
+        let all = journey.taken.filter { $0.isUpcoming(now: now) }.sorted { $0.departure < $1.departure }
+        // Ein Anschluss, der schon weg ist, wird nie das Thema, in dem man sitzt.
+        let coming = all.filter { journey.tooLate[$0.uuid] == nil }, sure = coming.first { journey.seat($0) == .yes }, leaves: Date = sure?.departure ?? .distantFuture
+        // Wer gerade fliegt, sucht keinen Ersatz.
+        let flies = leaves <= now
+        if !flies, let c = grounded(flights, now: now).first(where: { !journey.isArranged($0, now: now) }), c.scheduledDeparture <= leaves { return .cancelled(c) }
+        if let next = all.first, let first = journey.tooLate[next.uuid], first.arrival <= now, first.destination == next.origin { return .stranded(first, next: next) }
         let soon = now.addingTimeInterval(86_400)
-        if !coming.contains(where: { $0.departure < soon }), let l = lastLanded(flights, now: now) { return .landed(l) }
+        if !coming.contains(where: { $0.departure < soon }), let l = lastLanded(journey, now: now) { return .landed(l) }
         guard let first = coming.first else { return .empty }
         return .next(delayedFeeder(of: first, in: coming) ?? first)
     }
@@ -38,9 +41,9 @@ enum StartPage {
         flights.filter { !$0.isSample && $0.isGrounded && max($0.scheduledArrival, $0.estimatedArrival ?? $0.scheduledArrival) > now }.sorted { $0.scheduledDeparture < $1.scheduledDeparture }
     }
 
-    private static func lastLanded(_ flights: [Flight], now: Date) -> Flight? {
-        flights.filter { f in
-            guard !f.isSample, !f.isGrounded, !f.isMissed, f.actualArrival == nil, f.arrival <= now, Plan.lost(f, in: flights) == nil else { return false }
+    private static func lastLanded(_ journey: Journey, now: Date) -> Flight? {
+        journey.taken.filter { f in
+            guard !f.isSample, !f.isGrounded, !f.isMissed, f.actualArrival == nil, f.arrival <= now, journey.tooLate[f.uuid] == nil else { return false }
             return now.timeIntervalSince(f.arrival) <= 12 * 3600
         }
         .max { $0.arrival < $1.arrival }
@@ -91,6 +94,8 @@ struct HeadLine: Equatable {
     static func of(_ f: Flight, link: Plan.Connection?, flights: [Flight], now: Date) -> HeadLine {
         let zone = f.originAirport?.timeZone, city = f.originAirport?.city ?? f.origin
         let days = f.departure.daysAhead(of: now, in: zone), late = f.departureDelayMinutes
+        // Der Zubringer ging ohne einen: Ob man in diesem sitzt, weiß die App nicht.
+        if TravelDay(f).inAir(now), !flights.isEmpty, Plan.risk(for: f, in: flights) != nil { return HeadLine(text: T("hero.to", f.destinationAirport?.city ?? f.destination), flag: T("state.risk"), tone: .bad) }
         if TravelDay(f).inAir(now) { return HeadLine(text: T("hero.to", f.destinationAirport?.city ?? f.destination) + " · " + T("flights.underway")) }
         let title = f.departure.departureTitle(from: now, city: city, in: zone)
         if let state = connection(f, link) {

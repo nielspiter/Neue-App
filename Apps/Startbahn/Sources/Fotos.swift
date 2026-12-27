@@ -174,6 +174,27 @@ extension DemoData {
             let second = make("BA117", "LHR", "JFK", at(1, 15, 30), 480, seat: "24K", gate: "B 36", terminal: "5", boarding: 45)
             off.disruption = .deniedBoarding
             return [off, first, second]
+        case "tolate":
+            // OS 111 annulliert, der Ersatz landet erst nach dem Abflug von LH 400.
+            let off = make("OS111", "VIE", "FRA", at(1, 6, 50), 85), new = make("OS115", "VIE", "FRA", at(1, 9, 20), 85, seat: "21C"), next = make("LH400", "FRA", "JFK", at(1, 10, 5), 530)
+            off.disruption = .cancellation
+            return [off, new, next]
+        case "secondoff":
+            // Über London, und dort fällt auch der zweite Flug aus.
+            let all = shotTrip("detour")
+            all[2].disruption = .cancellation
+            return all
+        case "train":
+            // OS 87 annulliert, mit der Bahn nach München und von dort weiter.
+            let off = make("OS87", "VIE", "JFK", at(1, 9, 30), 600), new = make("LH410", "MUC", "JFK", at(1, 15, 0), 545, seat: "31A", gate: "L 12", terminal: "2")
+            off.disruption = .cancellation
+            return [off, new]
+        case "unsure":
+            // OS 111 annulliert, kein Ersatz eingetragen: Ob es mit LH 400 weiterging, weiß die App nicht.
+            let off = make("OS111", "VIE", "FRA", at(-2, 6, 50), 85), next = make("LH400", "FRA", "JFK", at(-2, 10, 5), 530), before = make("OS391", "VIE", "BCN", at(-20, 9, 0), 145)
+            off.disruption = .cancellation
+            before.setArrival(before.scheduledArrival)
+            return [off, next, before]
         case "denied":
             // OS 111 überbucht, Ersatz eine Stunde später, LH 400 erreicht und pünktlich: 300 € für die ganze Reise.
             let off = make("OS111", "VIE", "FRA", at(-2, 6, 50), 85), new = make("OS113", "VIE", "FRA", at(-2, 7, 50), 85), next = make("LH400", "FRA", "JFK", at(-2, 10, 5), 530)

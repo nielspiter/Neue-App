@@ -38,95 +38,37 @@ extension Plan {
     /// geplanten Flüge danach, die er mit abdeckt. `nil` auch, wenn mehrere Wege in Frage kommen: Dann weiß die App nicht, welcher es war.
     static func detour(for c: Flight, in flights: [Flight]) -> (way: [Flight], skipped: [Flight])? {
         guard c.isGrounded, !c.isSample else { return nil }
-        let own = flights.filter { !$0.isSample && $0.uuid != c.uuid }, free = own.filter { !$0.isGrounded && !$0.isMissed }
-        func next(_ f: Flight, _ all: [Flight]) -> Flight? { all.filter { belongs(f, before: $0) }.min { $0.scheduledDeparture < $1.scheduledDeparture } }
-        var later: [Flight] = [], seen: Set<String> = [c.origin, c.destination]
-        while let n = next(later.last ?? c, own), n.stayed != true, n.bookedTogether != false, seen.insert(n.destination).inserted { later.append(n) }
-        var found: [(way: [Flight], skipped: [Flight])] = []
-        for start in free where start.origin == c.origin && start.destination != c.destination && abs(start.departure.timeIntervalSince(c.scheduledDeparture)) < 2 * 86_400 {
-            var way = [start]
-            while way.count < 4 {
-                let at = way[way.count - 1].destination
-                if at == c.destination { found.append((way, [])); break }
-                if let i = later.firstIndex(where: { $0.destination == at }) { found.append((way, Array(later[...i]))); break }
-                guard let n = next(way[way.count - 1], free), n.destination != c.origin else { break }
-                way.append(n)
-            }
-        }
+        let own = flights.filter { !$0.isSample && $0.uuid != c.uuid }, later = planned(after: c, in: own) { $0.stayed != true && $0.bookedTogether != false }
+        let starts = own.filter { $0.origin == c.origin && $0.destination != c.destination && abs($0.departure.timeIntervalSince(c.scheduledDeparture)) < 2 * 86_400 }
+        let found = ways(from: starts, to: c.destination, not: c.origin, later: later, in: own.filter { !$0.isGrounded && !$0.isMissed })
         guard found.count == 1, !found[0].skipped.contains(where: { $0.flew == true }) else { return nil }
         return found[0]
     }
 
-    // MARK: Worin man sitzt
+    /// Der Flug, der nach Plan auf `f` folgt.
+    private static func next(_ f: Flight, _ all: [Flight]) -> Flight? { all.filter { belongs(f, before: $0) }.min { $0.scheduledDeparture < $1.scheduledDeparture } }
 
-    /// Womit es statt des ausgefallenen Flugs `c` weiterging, auf derselben Strecke oder über einen anderen Ort. Was am Vortag flog, zählt nur, wenn
-    /// sonst nichts in Frage kommt oder es zu einem Flug desselben Tages führt; nie, wenn man danach wieder am Abflugort war. Anders als bei den
-    /// Rechten (`Instead`) genügt hier, was nach Ort und Zeit passt: Es geht nicht um Geld, sondern darum, wo man sitzt.
-    static func onward(from c: Flight, in flights: [Flight]) -> (way: [Flight], skipped: [Flight])? {
-        let own = flights.filter { !$0.isSample && $0.uuid != c.uuid }
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = c.originAirport?.timeZone ?? .current
-        let day = cal.startOfDay(for: c.scheduledDeparture)
-        let back = own.filter { $0.destination == c.origin && !$0.isGrounded && !$0.isMissed && $0.arrival <= c.scheduledDeparture }.map(\.arrival).max()
-        let able = own.filter { f in f.isGrounded || back.map { f.arrival >= $0 } ?? true }
-        var near = able.filter { $0.isGrounded || $0.departure >= day }
-        if let new = replacement(for: c, in: near) { return ([new], []) }
-        for _ in 0..<3 { near += able.filter { f in !near.contains { $0.uuid == f.uuid } && near.contains { !$0.isGrounded && belongs(f, before: $0) } } }
-        return detour(for: c, in: near) ?? replacement(for: c, in: able).map { ([$0], []) } ?? detour(for: c, in: able)
+    /// Was nach `c` in derselben Reise geplant war, bis sie an einen Ort zurückkommt.
+    fileprivate static func planned(after c: Flight, in own: [Flight], while goesOn: (Flight) -> Bool) -> [Flight] {
+        var later: [Flight] = [], seen: Set<String> = [c.origin, c.destination]
+        while let n = next(later.last ?? c, own), goesOn(n), seen.insert(n.destination).inserted { later.append(n) }
+        return later
     }
 
-    /// Steht schon da, womit es statt `c` weitergeht oder an diesem Tag weiterging? Was am Vortag landete, zählt nur mit dem Ja zum Ersatz.
-    static func isArranged(_ c: Flight, in flights: [Flight], now: Date) -> Bool {
-        guard let way = onward(from: c, in: Timeline(flights).around(c))?.way, let last = way.last else { return false }
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = c.originAirport?.timeZone ?? .current
-        return last.arrival > now || c.rerouted == true || last.arrival >= cal.startOfDay(for: c.scheduledDeparture)
-    }
-
-    /// Die Flüge ohne die, an deren Stelle ein anderer eingetragen ist: Der Ersatz für einen ausgefallenen Flug fliegt gleich bis an ihr Ziel, oder
-    /// er landet zu spät für sie, und ein späterer auf derselben Strecke trägt weiter. Diese eine Regel gilt für Start, Gratis-Plätze, Erinnerungen
-    /// und Logbuch.
-    static func taken(_ flights: [Flight]) -> [Flight] {
-        let own = flights.filter { !$0.isSample }, lost = own.filter { $0.isGrounded || $0.replacedBy != nil }.sorted { $0.scheduledDeparture < $1.scheduledDeparture }
-        guard !lost.isEmpty else { return flights }
-        let days = Timeline(own)
-        // Mit welchem Flug man statt dieses ankam; `used`: alle, die für einen anderen einsprangen.
-        var last: [UUID: Flight] = [:], used: Set<UUID> = []
-        for c in lost {
-            let near = days.around(c)
-            guard let new = c.isGrounded ? onward(from: c, in: near) : (way: route(of: c, in: near), skipped: []), let end = new.way.last else { continue }
-            used.formUnion(new.way.map(\.uuid))
-            var open = [c] + new.skipped
-            for f in open { last[f.uuid] = end }
-            // Von Umstieg zu Umstieg: Auch der neue Anschluss kann den nächsten verpassen.
-            while let a = open.popLast() {
-                guard let came = last[a.uuid] else { continue }
-                let near = days.around(a), free = near.filter { !$0.isGrounded && !$0.isMissed }
-                let next = free.filter { isOpen($0) && $0.stayed != true && belongs(a, before: $0) && $0.origin == came.destination }
-                for b in next where last[b.uuid] == nil && !used.contains(b.uuid) {
-                    // Von dort schon wieder weggeflogen: Dieser Flug brachte ihn nicht zu `b`.
-                    func leftAgain(_ f: Flight) -> Bool {
-                        free.contains { $0.origin == b.origin && $0.uuid != b.uuid && $0.departure >= f.arrival && $0.departure < b.departure }
-                    }
-                    let feeders = near.filter { !$0.isMissed && belongs($0, before: b) && !used.contains($0.uuid) && !leftAgain($0) }
-                    guard feeders.allSatisfy({ last[$0.uuid] != nil }), !reaches(b, at: came.arrival, after: a) else { continue }
-                    let later = free.filter { $0.origin == b.origin && $0.destination == b.destination && $0.departure > b.departure && $0.departure >= came.arrival }
-                    guard let new = later.min(by: { $0.departure < $1.departure }) else { continue }
-                    last[b.uuid] = new
-                    used.insert(new.uuid)
-                    open.append(b)
-                }
+    /// Alle Wege, die mit einem dieser Flüge beginnen und nach höchstens vier an `goal` oder einem späteren Ziel ankommen.
+    fileprivate static func ways(from starts: [Flight], to goal: String, not origin: String, later: [Flight], in free: [Flight]) -> [(way: [Flight], skipped: [Flight])] {
+        var found: [(way: [Flight], skipped: [Flight])] = []
+        for start in starts where free.contains(where: { $0.uuid == start.uuid }) {
+            var way = [start]
+            while way.count < 4 {
+                let at = way[way.count - 1].destination
+                if at == goal { found.append((way, [])); break }
+                if let i = later.firstIndex(where: { $0.destination == at }) { found.append((way, Array(later[...i]))); break }
+                guard let n = next(way[way.count - 1], free), n.destination != origin else { break }
+                way.append(n)
             }
         }
-        return flights.filter { last[$0.uuid] == nil || !isOpen($0) }
-    }
-
-    /// Weder ausgefallen noch verpasst, und niemand hat gesagt, darin gesessen zu haben.
-    private static func isOpen(_ f: Flight) -> Bool { !f.isGrounded && !f.isMissed && f.actualArrival == nil && f.flew != true }
-
-    /// Kam man zu `b` nur mit `a`? Nicht nach einem Aufenthalt und nicht nach einer so langen Pause, dass es einer gewesen sein kann (`Trips.stay`).
-    static func leads(_ a: Flight, to b: Flight) -> Bool {
-        belongs(a, before: b) && b.stayed != true && (b.stayed == false || b.scheduledDeparture.timeIntervalSince(a.scheduledArrival) < Trips.stay)
+        return found
     }
 
     /// Fiel ein Flug davor aus, kann der Ersatz gleich bis ans Ziel gegangen und vor dem Abflug des letzten Flugs gelandet sein.
@@ -230,34 +172,290 @@ extension Plan {
         return feeders.filter { connection(from: $0, to: b)?.buffer == .short }.max { $0.arrival < $1.arrival }
     }
 
-    /// Was im Logbuch zählt: wirklich geflogen. Ein Flug, der ohne einen ging, stünde mit eingetragenem Ersatz sonst doppelt da, und wer den Anschluss
-    /// verlor oder gar nicht zu ihm kam, saß nicht darin. Eine eingetragene Ankunft oder „geflogen“ gilt immer.
+    // MARK: Worin man sitzt (`Journey`)
+
+    /// Die Flüge ohne die, an deren Stelle ein anderer eingetragen ist. Diese eine Regel gilt für Start, Gratis-Plätze, Erinnerungen und Logbuch.
+    static func taken(_ flights: [Flight]) -> [Flight] { Journey(flights).taken }
+
+    /// Setzt sich der Nutzer in diesen Flug? Nicht, wenn ein anderer an seiner Stelle eingetragen ist oder er weg ist, bevor man dort ankommt.
+    static func isTaken(_ f: Flight, in flights: [Flight]) -> Bool {
+        let j = Journey(flights)
+        return !f.isGrounded && !f.isMissed && (f.actualArrival != nil || j.tooLate[f.uuid] == nil && j.taken.contains { $0.uuid == f.uuid })
+    }
+
+    /// Der Flug, mit dem man erst nach dem Abflug von `b` ankommt: ein verspäteter oder der Ersatz für einen ausgefallenen.
+    static func gone(_ b: Flight, in flights: [Flight]) -> Flight? { Journey(flights).tooLate[b.uuid] }
+
+    /// Was im Logbuch zählt: wirklich geflogen. Eine eingetragene Ankunft oder „geflogen“ gilt immer.
     static func flown(_ flights: [Flight], now: Date) -> [Flight] {
-        let days = Timeline(flights), instead = Instead(flights.filter { !$0.isSample }.map(Trips.Leg.init)), seats = Set(taken(flights).map(\.uuid))
-        return flights.filter { f in
-            guard !f.isSample, f.isFlown(now: now) else { return false }
-            if f.isGrounded { return instead.ways[f.uuid] == nil && replacement(for: f, in: days.around(f)) == nil && detour(for: f, in: days.around(f)) == nil }
-            return sat(f)
-        }
-        func sat(_ f: Flight, _ depth: Int = 0) -> Bool {
-            if f.actualArrival != nil || f.flew == true { return true }
-            guard depth < 8, seats.contains(f.uuid) else { return depth >= 8 }
-            let near = days.around(f)
-            guard lost(f, in: near) == nil else { return false }
-            // Zum Abflugort kam man nur mit einem dieser Flüge. Früh annullierte zählen nicht: Danach war etwas anderes geplant.
-            let feeders = near.filter { !$0.isSample && !$0.cancelledEarly && leads($0, to: f) }
-            return feeders.isEmpty || feeders.contains { brought($0, to: f, depth + 1) }
-        }
-        /// Kam man mit `a` oder seinem Ersatz rechtzeitig zu `f`? Gab es einen Ersatz und weiß niemand, wann er ankam, gilt: ja.
-        func brought(_ a: Flight, to f: Flight, _ depth: Int) -> Bool {
-            guard a.isGrounded || a.isMissed else { return sat(a, depth) }
-            let other = instead.ways[a.uuid]?.last ?? replacement(for: a, in: days.around(a))
-            if let other, other.destination != a.destination { return true }
-            guard let at = other?.arrival ?? a.actualArrival else { return a.rerouted == true }
-            return at < f.departure
-        }
+        let j = Journey(flights)
+        // Einer ohne den Nutzer zählt nur, solange niemand eingetragen hat, womit es stattdessen weiterging.
+        return flights.filter { !$0.isSample && $0.isFlown(now: now) && ($0.isGrounded ? j.ways[$0.uuid] == nil : j.seat($0) == .yes) }
+    }
+
+    /// Gelandet, und aus den Angaben geht nicht hervor, ob man darin saß: Das fragt die App, statt es zu behaupten.
+    static func unsure(_ flights: [Flight], now: Date) -> [Flight] {
+        let j = Journey(flights)
+        return flights.filter { !$0.isSample && !$0.isGrounded && $0.isFlown(now: now) && j.seat($0) == .open }
     }
 
     /// Alle Flüge, die nach Plan mit `f` zusammenhängen (siehe `Trips`).
     static func trip(with f: Flight, in flights: [Flight]) -> [Flight] { Trips(flights).linked(with: f) }
+}
+
+/// In welchen Flügen man sitzt (`REISEREGEL.md`). Die Flüge werden einmal in der Reihenfolge ihres Plans durchgegangen; danach steht für jeden fest,
+/// womit man an seinem Abflugort ankam und was ihn ersetzt. Von Zug und Bus weiß die App nichts: Wo es darauf ankommt, heißt die Antwort „offen“.
+/// Für Geld genügt das nicht, dafür gilt `Instead`.
+struct Journey {
+    enum Seat { case yes, no, open }
+
+    /// Womit es statt eines Flugs weiterging. `complete`: bis an sein Ziel oder weiter. Der letzte kann selbst ausgefallen sein, dann geht es um ihn.
+    struct Way {
+        let flights: [Flight]
+        var skipped: [Flight] = []
+        var complete = true
+        var end: Flight { flights[flights.count - 1] }
+    }
+
+    private(set) var ways: [UUID: Way] = [:]
+    /// Flüge, die man nicht mehr erreicht, und womit man dafür zu spät ankommt.
+    private(set) var tooLate: [UUID: Flight] = [:]
+    private let all: [Flight]
+    private let days: Timeline
+    /// Alle, die für einen anderen einsprangen.
+    private var used: Set<UUID> = []
+
+    /// Bis hierhin zählt ein früherer Flug noch als Ersatz.
+    static let earlier: TimeInterval = 12 * 3600
+
+    /// Nichts fiel aus, nichts wurde verpasst, nichts ersetzt: Dann sitzt man in jedem Flug.
+    private var isOrdinary: Bool { !hasGap && ways.isEmpty && tooLate.isEmpty }
+    private let hasGap: Bool
+
+    init(_ flights: [Flight]) {
+        all = flights
+        hasGap = flights.contains { !$0.isSample && ($0.isGrounded || $0.isMissed) }
+        let own = flights.filter { !$0.isSample }
+        days = Timeline(own)
+        for f in own.sorted(by: { $0.scheduledDeparture < $1.scheduledDeparture }) { solve(f) }
+        // Beispiele: Ein verlorener Anschluss sieht dort aus wie ein echter.
+        for f in flights where f.isSample { tooLate[f.uuid] = Plan.lost(f, in: flights) }
+    }
+
+    private mutating func solve(_ f: Flight) {
+        guard ways[f.uuid] == nil else { return }
+        let near = days.around(f)
+        if f.isGrounded {
+            if let w = instead(of: f, from: f.scheduledDeparture.addingTimeInterval(-Self.earlier), in: near) { put(w, for: f) }
+        } else if f.replacedBy != nil {
+            let way = Plan.route(of: f, in: near)
+            if !way.isEmpty { put(Way(flights: way), for: f) }
+        } else if Self.isOpen(f) {
+            let came = arrivals(at: f, in: near)
+            if let late = Plan.lost(f, in: near) ?? (came.contains { $0.arrival < f.departure } ? nil : came.min { $0.arrival < $1.arrival }) {
+                tooLate[f.uuid] = late
+                if let w = instead(of: f, from: late.arrival, in: near) { put(w, for: f) }
+            } else if let last = came.max(by: { $0.arrival < $1.arrival }), !came.contains(where: { Plan.reaches(f, at: $0.arrival, after: planned(f, near)) }) {
+                // Nur knapp: Erst ein eingetragener neuer Flug auf derselben Strecke sagt, dass es nicht reichte.
+                let day = near.filter { $0.departure.timeIntervalSince(last.arrival) < 86_400 }
+                if let new = same(f, from: Swift.max(last.arrival, f.departure.addingTimeInterval(1)), in: day) { put(Way(flights: [new]), for: f) }
+            } else if let w = near.compactMap({ Plan.belongs($0, before: f) ? ways[$0.uuid] : nil }).first(where: { $0.end.isGrounded }),
+                      let on = w.flights.dropLast().last, on.arrival >= f.departure {
+                // Der Weg dorthin riss unterwegs, und schon sein erster Teil landet erst nach dem Abflug.
+                put(Way(flights: w.flights), for: f)
+            }
+        }
+    }
+
+    /// Weder ausgefallen noch verpasst, und niemand hat gesagt, darin gesessen zu haben.
+    private static func isOpen(_ f: Flight) -> Bool { !f.isGrounded && !f.isMissed && f.actualArrival == nil && f.flew != true }
+
+    private mutating func put(_ w: Way, for f: Flight) {
+        var w = w
+        used.formUnion(w.flights.map(\.uuid))
+        // Fiel auch der letzte Teil aus, geht es mit dessen Ersatz weiter.
+        if w.end.isGrounded {
+            solve(w.end)
+            if let more = ways[w.end.uuid] { w = Way(flights: w.flights + more.flights, skipped: w.skipped + more.skipped, complete: more.complete) }
+        }
+        for x in [f] + w.skipped where ways[x.uuid] == nil { ways[x.uuid] = w }
+    }
+
+    private func isUsed(_ f: Flight) -> Bool { used.contains(f.uuid) }
+
+    // MARK: Ankunft am Abflugort
+
+    /// Der ausgefallene Flug, der nach Plan zu `f` führte: Knapp wurde der Umstieg erst durch seinen Ersatz.
+    private func planned(_ f: Flight, _ near: [Flight]) -> Flight {
+        let before = near.filter { Plan.belongs($0, before: f) }
+        return before.filter { ways[$0.uuid] != nil }.max { $0.scheduledArrival < $1.scheduledArrival } ?? before.max { $0.scheduledArrival < $1.scheduledArrival } ?? f
+    }
+
+    /// Womit man statt der ausgefallenen Flüge an den Abflugort von `f` kam. Leer, wenn ihn ein gewöhnlicher Flug hinbringt oder es niemand weiß.
+    private func arrivals(at f: Flight, in near: [Flight]) -> [Flight] {
+        let before = near.filter { Plan.belongs($0, before: f) }
+        guard before.contains(where: { ways[$0.uuid] != nil || tooLate[$0.uuid] != nil }) else { return [] }
+        var out: [Flight] = []
+        for a in before where !left(f, after: a, in: near) {
+            if let end = ways[a.uuid]?.end {
+                if end.isGrounded { return [] }
+                if end.destination == f.origin { out.append(end) } else if Self.close(end.destination, f.origin), end.arrival >= f.departure { out.append(end) } else { return [] }
+            } else if let late = tooLate[a.uuid] {
+                // Schon der davor ging ohne einen: Sicher weg ist auch dieser nur, wenn man bis dahin nicht einmal am Ort davor war.
+                guard late.arrival >= f.departure else { return [] }
+                out.append(late)
+            } else if !a.isGrounded, !a.isMissed, !isUsed(a) { out.append(a) }
+        }
+        return out
+    }
+
+    /// Flog man nach der Ankunft mit `a` von dort schon wieder weg? Dann brachte dieser Flug einen nicht zu `f`.
+    private func left(_ f: Flight, after a: Flight, in near: [Flight]) -> Bool {
+        let landed = ways[a.uuid]?.end.arrival ?? a.arrival
+        return near.contains { $0.uuid != f.uuid && $0.origin == f.origin && !$0.isGrounded && ways[$0.uuid] == nil && tooLate[$0.uuid] == nil && !$0.isMissed && $0.departure >= landed && $0.departure < f.departure }
+    }
+
+    // MARK: Ersatz
+
+    /// Womit es statt `c` weiterging, frühestens ab `start`: dieselbe Strecke, ein Weg über andere Orte, zuletzt einer mit Zug oder Bus dazwischen.
+    private func instead(of c: Flight, from start: Date, in near: [Flight]) -> Way? {
+        guard c.rerouted != false else { return nil }
+        // Am Vorabend los: Der Weg zählt, wenn er erst danach ankommt.
+        let able = near.filter { f in f.uuid != c.uuid && (f.isGrounded || !returned(to: c.origin, between: c, and: f, in: near)) }
+        let later = Plan.planned(after: c, in: near) { $0.stayed != true }, free = able.filter { f in !f.isMissed && (f.isGrounded || ways[f.uuid] == nil) && !later.contains { $0.uuid == f.uuid } }
+        func fits(_ w: (way: [Flight], skipped: [Flight])) -> Bool { w.way[w.way.count - 1].arrival >= start && w.way[0].departure >= start.addingTimeInterval(-Self.earlier) && !w.skipped.contains { $0.flew == true } }
+        let starts = free.filter { $0.origin == c.origin && $0.destination != c.destination && $0.departure.timeIntervalSince(c.scheduledDeparture) < 2 * 86_400 }
+        let flying = free.filter { !$0.isGrounded }, some = overland(c, from: start, later: later, in: flying)
+        // Wer zuerst losfliegt, ist unterwegs: Der früheste Weg gilt, bei gleichem Beginn der, der ankam.
+        var found = same(c, from: start, in: near).map { [Way(flights: [$0])] } ?? []
+        found += Plan.ways(from: starts, to: c.destination, not: c.origin, later: later, in: flying).filter(fits).map { Way(flights: $0.way, skipped: $0.skipped) }
+        found += Plan.ways(from: starts, to: c.destination, not: c.origin, later: later, in: free).filter(fits).compactMap { w in
+            w.way.firstIndex { $0.isGrounded }.map { Way(flights: Array(w.way[...$0])) }
+        }
+        if let some, some.complete { found.append(some) }
+        // Ist die Ankunft mit dem Ersatz eingetragen, muss er auch ungefähr dann gelandet sein.
+        let fitting = found.filter { w in c.actualArrival.map { !w.skipped.isEmpty || w.end.isGrounded || abs(w.end.arrival.timeIntervalSince($0)) <= 6 * 3600 } ?? true }
+        return fitting.min { $0.flights[0].departure < $1.flights[0].departure } ?? (some?.complete == false ? some : nil)
+    }
+
+    /// Dieselbe Strecke, höchstens zwei Tage entfernt.
+    private func same(_ c: Flight, from start: Date, in near: [Flight]) -> Flight? {
+        let some = near.filter { $0.arrival >= start && (c.isGrounded || $0.departure >= start) && !returned(to: c.origin, between: c, and: $0, in: near) }
+        if c.isGrounded { return Plan.replacement(for: c, in: some) }
+        return some.filter { f in
+            f.uuid != c.uuid && f.origin == c.origin && f.destination == c.destination && !f.isGrounded && !f.isMissed && f.departure.timeIntervalSince(c.scheduledDeparture) < 2 * 86_400
+        }
+        .min { $0.departure < $1.departure }
+    }
+
+    /// War man zwischen `c` und `f` nach Plan wieder am Abflugort? Dann gehört `f` zu einer anderen Reise. Was für einen anderen einsprang, und ein
+    /// weiterer Versuch, der auch ausfiel, zählen nicht.
+    private func returned(to place: String, between c: Flight, and f: Flight, in near: [Flight]) -> Bool {
+        near.contains { x in
+            guard x.uuid != c.uuid, x.uuid != f.uuid, x.destination == place, !isUsed(x), ways[x.uuid] == nil else { return false }
+            if x.isGrounded, near.contains(where: { isUsed($0) && $0.origin == x.origin && $0.destination == place }) { return false }
+            if f.scheduledDeparture < c.scheduledDeparture { return !x.isGrounded && !x.isMissed && x.arrival <= c.scheduledDeparture && x.arrival > f.arrival }
+            return x.scheduledDeparture >= c.scheduledDeparture.addingTimeInterval(-86_400) && x.scheduledArrival > c.scheduledDeparture && x.scheduledArrival <= f.scheduledDeparture
+        }
+    }
+
+    /// Ab oder zu einem anderen Flughafen in der Nähe. Jeder Flug führt näher ans Ziel; beginnt oder endet der Weg nicht dort, wo der Plan es
+    /// vorsah, hilft nur die Nähe. Wie man dazwischen fuhr, weiß die App nicht, darum gilt das nie für Geld.
+    private func overland(_ c: Flight, from start: Date, later: [Flight], in free: [Flight]) -> Way? {
+        // Flüge mit eigenem Zubringer, und sei es Tage vorher, gehören zu einer anderen Reise.
+        let near = days.around(c), loose = free.filter { f in
+            f.stayed != true && !near.contains { x in
+                x.uuid != c.uuid && x.destination == f.origin && x.scheduledArrival <= f.scheduledDeparture
+                    && (Plan.belongs(x, before: f) || x.scheduledArrival > c.scheduledDeparture.addingTimeInterval(-86_400)) && !Plan.belongs(x, before: c)
+            }
+        }
+        let there = near.filter { $0.destination == c.origin && !$0.isGrounded && !$0.isMissed && $0.arrival <= c.scheduledDeparture }.map(\.arrival).max()
+        let start = Swift.max(start, there ?? start)
+        var part: Way?
+        for (i, goal) in ([c.destination] + later.map(\.destination)).enumerated() {
+            guard let whole = Self.km(c.origin, goal), whole > 0 else { continue }
+            var way: [Flight] = [], place = c.origin, at = start
+            while way.count < 4, let last = Self.km(place, goal), last > 0 {
+                let on = (way.isEmpty ? loose : free).filter { f in
+                    guard let from = Self.km(f.origin, goal), let to = Self.km(f.destination, goal), let ride = Self.km(place, f.origin) else { return false }
+                    return f.departure >= at && f.departure.timeIntervalSince(way.last?.arrival ?? c.scheduledDeparture) < 86_400 && ride <= Self.ride && to < 0.9 * from && to < last
+                }
+                guard let f = on.min(by: { $0.departure < $1.departure }) else { break }
+                way.append(f)
+                (place, at) = (f.destination, f.arrival)
+            }
+            guard let first = way.first, let left = Self.km(place, goal), Self.close(c.origin, first.origin) || Self.close(place, goal) else { continue }
+            if left <= Swift.min(300, whole / 2) { return Way(flights: way, skipped: later.prefix(i).filter { $0.departure < at && $0.flew != true }) }
+            if Self.close(c.origin, first.origin) { part = Way(flights: way, complete: false) }
+        }
+        return part
+    }
+
+    /// So viele Kilometer fährt man höchstens, statt zu fliegen.
+    private static let ride = 800.0
+    private static func km(_ a: String, _ b: String) -> Double? { a == b ? 0 : Airports.distanceKm(a, b) }
+    /// Zwei Flughäfen derselben Gegend, etwa Heathrow und Gatwick.
+    private static func close(_ a: String, _ b: String) -> Bool { km(a, b).map { $0 <= 100 } ?? false }
+
+    // MARK: Antworten
+
+    var taken: [Flight] { ways.isEmpty ? all : all.filter { ways[$0.uuid] == nil || !Self.isOpen($0) } }
+
+    /// Muss der Nutzer sich um den ausgefallenen Flug `c` nicht mehr kümmern? Ja, wenn der Ersatz bis ans Ziel eingetragen ist oder es jetzt um dessen
+    /// ausgefallenen Teil geht. Führt er nur ein Stück weit, bis zu dessen Landung.
+    func isArranged(_ c: Flight, now: Date) -> Bool {
+        guard let w = ways[c.uuid] else { return false }
+        if w.complete || w.end.isGrounded { return true }
+        return w.end.arrival > now && (c.rerouted == true || w.flights[0].departure <= now)
+    }
+
+    func seat(_ f: Flight, _ depth: Int = 0) -> Seat {
+        if f.isGrounded || f.isMissed { return .no }
+        if f.actualArrival != nil || f.flew == true { return .yes }
+        if ways[f.uuid] != nil || tooLate[f.uuid] != nil { return .no }
+        if isOrdinary { return .yes }
+        guard depth < 8, f.stayed != true else { return .yes }
+        // Zum Abflugort kam man nur mit einem dieser Flüge. Früh annullierte zählen nicht: Danach war etwas anderes geplant.
+        let some = feeders(f)
+        return some.isEmpty || some.contains { brought($0, to: f, depth + 1) } ? .yes : .open
+    }
+
+    private func feeders(_ f: Flight) -> [Flight] {
+        let near = days.around(f)
+        return near.filter { a in
+            // Danach ging es nach Plan von dort schon wieder weg: Dieser Flug brachte einen nicht zu `f`.
+            !a.cancelledEarly && Plan.belongs(a, before: f) && !near.contains {
+                $0.uuid != f.uuid && $0.origin == f.origin && !$0.isGrounded && !$0.isMissed && ways[$0.uuid] == nil && $0.scheduledDeparture >= a.scheduledArrival && $0.scheduledDeparture < f.scheduledDeparture
+            }
+        }
+    }
+
+    /// Stand man nach `a`, seinem Ersatz oder ohne ihn rechtzeitig am Abflugort von `f`?
+    private func brought(_ a: Flight, to f: Flight, _ depth: Int) -> Bool {
+        let missed = a.isGrounded || a.isMissed
+        if !missed, seat(a, depth) == .yes { return a.arrival < f.departure }
+        if let w = ways[a.uuid], w.complete, !w.end.isGrounded { return w.end.destination != f.origin || w.end.arrival < f.departure }
+        if missed, let at = a.actualArrival { return at < f.departure }
+        if missed, a.rerouted == true, ways[a.uuid] == nil { return true }
+        // Dort, wo man hängen blieb, ist man ohnehin.
+        if Self.close(stuck(a, depth), f.origin) { return true }
+        // Ab vier Stunden Pause kann es ein Aufenthalt sein, wenn man auch ohne Flug dorthin kam.
+        let pause = f.scheduledDeparture.timeIntervalSince(a.scheduledArrival), last = ways[a.uuid]?.end ?? a
+        guard missed, !isUsed(a), f.stayed == nil, pause >= Trips.stay, seatBefore(a, depth) else { return false }
+        return (Self.km(last.origin, f.origin) ?? 0) <= Swift.min(Self.ride, 100 * f.scheduledDeparture.timeIntervalSince(last.scheduledDeparture) / 3600)
+    }
+
+    /// Kam man wenigstens zum Abflugort von `a`?
+    private func seatBefore(_ a: Flight, _ depth: Int) -> Bool {
+        let some = feeders(a)
+        return depth >= 8 || some.isEmpty || a.stayed == true || some.contains { brought($0, to: a, depth + 1) }
+    }
+
+    /// Wo die Kette riss, die zu `a` führte.
+    private func stuck(_ a: Flight, _ depth: Int) -> String {
+        if let w = ways[a.uuid], w.end.isGrounded { return w.end.origin }
+        if let late = tooLate[a.uuid] { return late.destination }
+        guard depth < 8, !seatBefore(a, depth), let before = feeders(a).max(by: { $0.scheduledArrival < $1.scheduledArrival }) else { return a.origin }
+        return stuck(before, depth + 1)
+    }
 }

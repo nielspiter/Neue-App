@@ -123,10 +123,11 @@ enum ReminderPlanner {
     }
 
     /// Welche Erinnerungen gelten (ohne Seiteneffekte, testbar). Nur eigene, kommende Flüge, in denen man sitzen wird: nicht annulliert, nicht ohne einen abgeflogen,
-    /// nicht verpasst, nicht vom Ersatz mit abgedeckt; nichts in der Vergangenheit.
+    /// nicht verpasst, nicht vom Ersatz mit abgedeckt, nicht schon weg, bevor man dort ankommt; nichts in der Vergangenheit.
     static func plans(flights: [Flight], now: Date = .now) -> [Item] {
         var out: [Item] = []
-        for f in Plan.taken(flights) where !f.isSample && !f.isGrounded && !f.isMissed && f.departure > now {
+        let journey = Journey(flights)
+        for f in journey.taken where !f.isSample && !f.isGrounded && !f.isMissed && journey.tooLate[f.uuid] == nil && f.departure > now {
             let key = f.uuid.uuidString
             let tz = f.originAirport?.timeZone
             let title = "\(f.displayNumber) · \(f.origin) → \(f.destination)"

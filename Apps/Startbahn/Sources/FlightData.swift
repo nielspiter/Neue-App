@@ -109,6 +109,12 @@ enum Plan {
         return Connection(airport: a.destination, gapMinutes: gap, plannedMinutes: Int(planned / 60), walkMinutes: defaultConnectionMinutes)
     }
 
+    /// Derselbe Umstieg, wenn `b` schon weg ist, wie spät `a` auch kommt.
+    static func lostConnection(from a: Flight, to b: Flight) -> Connection {
+        connection(from: a, to: b) ?? Connection(airport: a.destination, gapMinutes: Int(b.departure.timeIntervalSince(a.arrival) / 60),
+                                                 plannedMinutes: Int(b.scheduledDeparture.timeIntervalSince(a.scheduledArrival) / 60), walkMinutes: defaultConnectionMinutes)
+    }
+
     /// Reichte die Zeit von der Ankunft `at` bis zu `b`? Ja mit dem Richtwert, oder wenn schon der Plan nicht mehr vorsah; nie unter 30 Minuten.
     static func reaches(_ b: Flight, at: Date, after a: Flight) -> Bool {
         let planned = b.scheduledDeparture.timeIntervalSince(a.scheduledArrival) / 60, need = Double(defaultConnectionMinutes + gateCloseMinutes)

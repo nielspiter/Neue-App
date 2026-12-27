@@ -122,7 +122,7 @@ struct FlightsView: View {
         let rest = others(after: f, without: link == nil ? nil : second)
         list(rest, first: {
             if let feeder = StartPage.feeder(of: f, in: flights, now: now) { landedRow(feeder) }
-            if let feeder = StartPage.perhapsMissed(f, in: flights, now: now) { missedRow(feeder, f) }
+            if let feeder = StartPage.perhapsMissed(f, in: flights, now: now) ?? (inAir ? Plan.risk(for: f, in: flights) : nil) { missedRow(feeder, f) }
         }, alone: f)
             .padding(.top, link == nil || link?.buffer.isAlarm == true ? 16 : 24)
         foot
@@ -337,7 +337,7 @@ struct FlightsView: View {
         }
         .accessibilityElement(children: .combine)
         DepartureRunway(flight: f, now: now, ends: Self.ends(f, now: now)).padding(.top, 12)
-        if let link = Plan.connection(from: f, to: next) { strip(link, f, next).padding(.top, 24) }
+        strip(Plan.lostConnection(from: f, to: next), f, next).padding(.top, 24)
         if f.actualArrival == nil, !f.isSample {
             Button(T("rights.addArrival")) { editing = Edit(flight: f, start: .arrival) }.buttonStyle(BlockButtonStyle(outlined: true)).padding(.top, 4)
                 .accessibilityIdentifier("addArrival")
@@ -366,7 +366,7 @@ struct FlightsView: View {
 
     /// Zu wenig Zeit am Umsteigeort: Ob der Anschluss weg ist, sagt der Nutzer; dahinter stehen die nächsten Schritte.
     private func missedRow(_ first: Flight, _ next: Flight) -> some View {
-        Button { steps = Steps(reason: .short, first: first, next: next) } label: {
+        Button { steps = Steps(reason: first.isGrounded ? .cancelled : .short, first: first, next: next) } label: {
             Row { NameText(name: T("conn.missedAsk"), parts: [next.displayNumber.unbroken, T("steps.new")]) } value: { Arrow() }
                 .accessibilityElement(children: .combine)
         }

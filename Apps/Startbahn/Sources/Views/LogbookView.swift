@@ -19,22 +19,30 @@ struct LogbookView: View {
             .filter { allYears || Calendar.current.component(.year, from: $0.scheduledDeparture) == year }
     }
 
+    /// Niemand weiß, ob man darin saß: Sie stehen dabei, zählen aber erst mit der Antwort.
+    private var unsure: Set<UUID> { Set(Plan.unsure(flights, now: now).map(\.uuid)) }
+    private func listed(_ open: Set<UUID>) -> [Flight] {
+        let known = Set(flown.map(\.uuid))
+        return flights.filter { known.contains($0.uuid) || open.contains($0.uuid) && (allYears || Calendar.current.component(.year, from: $0.scheduledDeparture) == year) }
+    }
+
     var body: some View {
-        NavigationStack {
+        let open = unsure, listed = self.listed(open)
+        return NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     head
                     counters
-                    if flown.isEmpty {
+                    if listed.isEmpty {
                         Text(T("log.empty")).schrift(.t17).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 24)
                         Button(T("log.addPast")) { nav.past = true; nav.tab = .add }
                             .buttonStyle(BlockButtonStyle()).padding(.top, 24).accessibilityIdentifier("addPast")
                     } else {
                         places.padding(.top, 24)
-                        let shown = Array(flown.prefix(30))
+                        let shown = Array(listed.prefix(30))
                         let trips = Trips(flights)
                         VStack(spacing: 0) {
-                            ForEach(shown, id: \.uuid) { entry($0, claim: trips.claim(of: $0)) }
+                            ForEach(shown, id: \.uuid) { entry($0, claim: trips.claim(of: $0), isOpen: open.contains($0.uuid)) }
                             Line()
                         }
                         .padding(.top, 24)
@@ -54,7 +62,7 @@ struct LogbookView: View {
     }
 
     /// Ohne einen einzigen geflogenen Flug gibt es kein Jahr zu wählen.
-    private var hasFlown: Bool { !Plan.flown(flights, now: now).isEmpty }
+    private var hasFlown: Bool { !Plan.flown(flights, now: now).isEmpty || !unsure.isEmpty }
 
     private var years: [Int] {
         let ys = Set(flights.filter { !$0.isSample }.map { Calendar.current.component(.year, from: $0.scheduledDeparture) })
@@ -123,8 +131,8 @@ struct LogbookView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Ein Flug: Strecke und Kilometer, darunter Tag und Nummer.
-    private func entry(_ f: Flight, claim: Claim) -> some View {
+    /// Ein Flug: Strecke und Kilometer, darunter Tag und Nummer. Offen, ob man darin saß: statt der Kilometer der Weg zur Frage.
+    private func entry(_ f: Flight, claim: Claim, isOpen: Bool) -> some View {
         let stack = typeSize.isAccessibilitySize
         let ends = stack ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         let day = f.scheduledDeparture.day(.dateTime.day().month(.abbreviated), in: f.originAirport?.timeZone) + " · " + f.displayNumber.unbroken
@@ -138,18 +146,21 @@ struct LogbookView: View {
                             Arrow()
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(f.distanceKm.map { $0.whole + "\u{00A0}km" } ?? "–").schrift(.t15b).lineLimit(1).fixedSize()
+                        Text(isOpen ? "–" : f.distanceKm.map { $0.whole + "\u{00A0}km" } ?? "–").schrift(.t15b).lineLimit(1).fixedSize()
                     }
                     .foregroundStyle(Palette.ink)
                     .contentShape(Rectangle())
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel([f.route, f.distanceKm.map { $0.whole + " km" } ?? "", day].filter { !$0.isEmpty }.joined(separator: ", "))
+                    .accessibilityLabel([f.route, isOpen ? "" : f.distanceKm.map { $0.whole + " km" } ?? "", day].filter { !$0.isEmpty }.joined(separator: ", "))
                 }
                 .buttonStyle(.plain)
                 ends {
                     Text(day).schrift(.t15).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
                     // Bei mehreren Flügen nur an dem, mit dem man ankam.
-                    if claim.rights.amount > 0, claim.claimedAt == nil, claim.arriving.uuid == f.uuid {
+                    if isOpen {
+                        NavigationLink(value: f.uuid) { Text(T("rights.flewAsk")) }
+                            .buttonStyle(LinkStyle(schrift: .t15b, reach: true)).fixedSize().accessibilityIdentifier("askFlew")
+                    } else if claim.rights.amount > 0, claim.claimedAt == nil, claim.arriving.uuid == f.uuid {
                         // Dieselbe Handlung und dasselbe Wort wie unter „Rechte“; die Fläche ragt über die Zeile hinaus und dehnt nichts.
                         Button(claim.awaitsArrival ? T("rights.addArrival") : T("rights.demand", Double(claim.rights.amount).money())) {
                             nav.rightsFlight = f.uuid

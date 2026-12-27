@@ -108,6 +108,11 @@
 101-nicht-mitgenommen-schritte -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:00 -shotSteps YES
 102-nicht-mitgenommen-ersatz -shotStage 2 -seedDemo YES -startTab flights -shotLeft OS113 -shotDay 1 -shotClock 7:00
 103-umweg-zweiter-flug -shotStage 2 -startTab flights -shotTrip detour -shotDay 1 -shotClock 14:00
+104-anschluss-weg-trotz-ersatz -shotStage 2 -startTab flights -shotTrip tolate -shotDay 1 -shotClock 11:00
+105-umweg-zweiter-flug-annulliert -shotStage 2 -startTab flights -shotTrip secondoff -shotDay 1 -shotClock 14:00
+106-ersatz-ab-muenchen -shotStage 2 -startTab flights -shotTrip train -shotDay 1 -shotClock 8:00
+107-logbuch-mitflug-offen -shotStage 2 -startTab logbook -shotTrip unsure
+108-flug-mitflug-offen -shotStage 2 -startTab flights -shotTrip unsure -shotFlight LH400
 p92-nicht-mitgenommen-halbiert -shotStage 2 -startTab rights -shotTrip halved -shotCase VY8711
 # Proben: lange Namen, Mitternacht, Datumsgrenze, Französisch, Polnisch
 p26-lange-namen-start -shotStage 2 -startTab flights -shotTrip long -shotDay 1 -shotClock 10:20

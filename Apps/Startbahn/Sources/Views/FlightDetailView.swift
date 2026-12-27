@@ -46,11 +46,12 @@ struct FlightDetailView: View {
             WidePass(flight: flight).padding(.top, 16)
             way
             if flight.crossesDateLine { Note(text: T("detail.localTime"), top: 24) }
-            if !facts.isEmpty || FlightRightsRow.entry(flight, flights: flights, now: now) != nil {
+            if !facts.isEmpty || asksFlew || FlightRightsRow.entry(flight, flights: flights, now: now) != nil {
                 VStack(spacing: 0) {
                     ForEach(facts, id: \.0) { fact in
                         Row(fact.0, muted: true, stacks: true) { RowText(text: fact.1) }.accessibilityElement(children: .combine)
                     }
+                    if asksFlew { FlewRow(flight: flight, flights: flights) }
                     FlightRightsRow(flight: flight)
                     Line()
                 }
@@ -82,7 +83,7 @@ struct FlightDetailView: View {
         if f.isCancelled { return (T("state.cancelled"), .bad) }
         if f.isMissed { return (T("state.missed"), .bad) }
         if f.isGrounded { return (T("disruption.deniedBoarding"), .bad) }
-        if f.actualArrival == nil, Plan.lost(f, in: flights) != nil { return (T("state.gone"), .bad) }
+        if f.actualArrival == nil, Plan.gone(f, in: flights) != nil { return (T("state.gone"), .bad) }
         if f.arrival <= now {
             guard let arrived = f.actualArrival else { return (T("detail.landed"), .plain) }
             return (T("edit.arrived") + " " + arrived.clock(in: f.destinationAirport?.timeZone), .plain)
@@ -99,7 +100,7 @@ struct FlightDetailView: View {
         let day = TravelDay(flight)
         if flight.isCancelled {
             ClosedRunway().padding(.top, 24)
-        } else if !flight.isMissed, !flight.isGrounded, flight.actualArrival != nil || Plan.lost(flight, in: flights) == nil {
+        } else if Plan.isTaken(flight, in: flights) {
             // Im verpassten Flug oder in einem ohne einen sitzt niemand: keine Bahn, kein „unterwegs“.
             if flight.arrival > now {
                 let next = day.next(now)
@@ -108,6 +109,11 @@ struct FlightDetailView: View {
             }
             DepartureRunway(flight: flight, now: now, ends: nil).padding(.top, flight.arrival > now ? 8 : 24)
         }
+    }
+
+    /// Der Flug davor fiel aus, und niemand weiß, ob man diesen erreichte: Danach fragt die Seite, und die Antwort bleibt änderbar.
+    private var asksFlew: Bool {
+        !flight.isSample && !flight.isGrounded && flight.arrival <= now && (flight.flew != nil || flight.link == .answer || Plan.unsure(flights, now: now).contains { $0.uuid == flight.uuid })
     }
 
     /// Nur was eingetragen ist.
@@ -314,14 +320,15 @@ struct FlightEditView: View {
     }
 
     /// Über Mitternacht: 23:50 geplant und 00:20 gewählt ist der nächste Tag, nicht über 23 Stunden früher. Dreht man von dort wieder auf 23:55,
-    /// ist es wieder der geplante Tag. `byApp`: Den nächsten Tag hat die App gesetzt, dann genügen dafür zwölf Stunden, und auch 23:40 führt zurück.
+    /// ist es wieder der geplante Tag. `byApp`: Den nächsten Tag hat die App gesetzt, dann führt auch 23:40 zurück. Aber nie mehr als eine Stunde vor
+    /// den Plan: Von einem Flug, der auf morgen früh rückte, führt eine spätere Uhrzeit nicht auf heute zu einer Vorverlegung.
     static func nearPlan(_ new: Date, was: Date, plan: Date, in zone: TimeZone?, byApp: Bool = false) -> Date {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = zone ?? .current
         func moved(_ days: Int) -> Date { cal.date(byAdding: .day, value: days, to: new) ?? new }
         if new.timeIntervalSince(plan) < -12 * 3600 { return moved(1) }
         let isRolled = cal.isDate(new, inSameDayAs: was) && !cal.isDate(was, inSameDayAs: plan) && was.timeIntervalSince(plan) < 12 * 3600
-        return isRolled && new.timeIntervalSince(plan) >= (byApp ? 12 * 3600 : 86_400) ? moved(-1) : new
+        return isRolled && moved(-1).timeIntervalSince(plan) >= (byApp ? -3600 : 0) ? moved(-1) : new
     }
 
     /// Eine der festen Verspätungen, falls genau sie eingetragen ist.
