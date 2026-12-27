@@ -175,3 +175,21 @@ P1-Rest Grundwort am Ende: Toastbrot/Brot, Olivenöl/Öl, Kidneybohnen/Bohnen, R
 E6-Rest Einkaufs-Vorschläge nur aus geöffneten/gespeicherten Rezepten, nicht aus allen gezeigten (PantryView.swift:179-189).
 E12-Rest „3 gerettet“ = abgebuchte Vorräte statt Zutatenzahl (RecipeDetailView.swift:542, OtherViews.swift:253, RestlosApp.swift:105).
 Q9-Rest echtes Antippen ungetestet (kein UI-Test-Ziel).
+
+# Restlos Design-Nachprüfung Lauf 7 (frischer Prüfer, Bilder 5aa61a58b aus Stand d7e432d3b)
+Noten vorher (Lauf 6): 7,5 · 7,5 · 7 · 8 · 6,5 → nachher: leicht/modern 7,5 · menschlich 8 · eigenständig 7,5 · Klarheit 8 · Handwerk 6,5.
+G1 Ergebnis: Knopf oben links zeigt nur „✨ …“ (abgeschnitten) → volle Pill „Neu fotografieren“ oder nur Symbol.
+G2 Fragebogen, Auswahl, Zustimmung, Bezahlseite reines Weiß/SF (Kern; App-Mittel prüfen).
+G3 Fragebogen-Auswahl ohne Karten, „Vegan“ allein, 53 % leer (Kern/VARIANTEN).
+G4 Bezahlseite: „Beispielpreise, nur für Bildschirmfotos“ sichtbar (Kern-Schlüssel paywall.fine.sample; Spurenfrei blendet ihn über AppRecipe.coreTexts mit U+2060 aus – übernehmen); Links gestapelt, Abzeichen ohne Zahl (Kern).
+G5 Gerettet: Abzeichen „3 Tage in …“ abgeschnitten/unter Menüleiste, „Insgesamt 4 gerettet“ halb unter Leiste → zweizeilig, Inhaltsabstand unten ≥ Leistenhöhe + 16.
+G6 Start hell/dunkel: Inhalte scheinen unter Knopf/Leiste durch (Kante y≈738, „Beispieldaten“ y≈884); dritte „Hat Zeit“-Kapsel auf halbes Symbol „H…/no…“ → Verlauf ≥ 24 px hinter Knopf+Leiste, ≥ 40 % der dritten Kapsel oder „Alle 3 ›“.
+G7 Vorrat bearbeiten: „Reis vom Vortag“ doppelt (Kopf + erste Zeile), Liste versetzt und ohne Abstand, „Fertig“-Pill ragt über Blattkante, Datum heute nicht dringend → Kopf/Namensfeld zusammen, 16 px, „Fertig“ als Text, Datum rot „heute“.
+G8 Rezept: „5 Schritte“ vom Knopf „Jetzt kochen“ überdeckt → Verlauf, Inhaltsabstand ≥ Knopfhöhe + 24, Schritte als Liste mit großen Nummern.
+G9 Einkaufsliste: Titel x≈37 statt 21, Abschnitt 33, Feld 16, „Beispieldaten“ springt, Plus 1,6:1, unten leer → 20 px überall, Plus Akzent ≥ 3:1, Leerzustand mit Illustration/Vorschlägen.
+G10 Ergebnis: „Fehlt: Sojasauce“ blau passt nicht (Prüfer will Bernstein – Entscheidung: Blau bleibt Bedeutung „fehlt“, aber gedämpfter warmer Ton prüfen), Silbentrennung „Cherry-/tomaten“, dritte Karte unten abgeschnitten, kein Hauptknopf, Häkchen ungleich hoch → keine Trennung, Hauptknopf „<erstes Rezept> kochen“, Häkchen einheitlich.
+G11 Rezepte: gekochte auf 50 % gedimmt (≈3:1), nur ein offenes, 200 px leer → volle Lesbarkeit + Häkchen-Abzeichen, „Neue Rezepte“-Feld.
+G12 Bezahlseite größte Schrift (Kern).
+G13 Fragebogen Seite 1: Fortschrittsbalken links 76/rechts 21 (Kern?), Datenschutz 3-zeilig (App-Text kürzen).
+G14 Profil: Einzüge 33/75, Symbole teils, „Fertig“-Pill (Kern; App-Teil).
+G15 Wochenbalken alle gleich hoch, leere Tage 4-px-Striche, Fußzeile bricht „2 / Tage in Folge“ → Höhe nach Menge, leere Tage als Punkt, zwei Kennzahlen.
