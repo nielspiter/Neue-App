@@ -1361,7 +1361,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(IdeaCard.difficultyText("anything"), T("recipe.medium"))
         // Lauf 5 „Küchentisch“ verlangt es: Karte Radius 20 mit Schatten, Gericht 84 pt mit Radius 16 (vorher 24/64/14).
         XCTAssertEqual(IdeaCard.cornerRadius, 20)
-        XCTAssertEqual(IdeaCard.thumbnailSize, 84)
+        // Lauf 7 (E8) verlangt es: Bild der Ergebnis-Karten schmaler (72 statt 84 pt), damit Titel nicht hässlich brechen.
+        XCTAssertEqual(IdeaCard.thumbnailSize, 72)
         XCTAssertEqual(IdeaCard.thumbnailRadius, 16)
     }
 
@@ -2225,6 +2226,298 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(try context.fetch(FetchDescriptor<SavedRecipe>()).count, 1)
         window.isHidden = true
         window.rootViewController = nil
+    }
+
+    // MARK: Prüfrunde 27.12., Lauf 7
+
+    /// Lauf 7 (S1): „Buchweizen“ ist nur als ganzes Wort (und -mehl, -grütze, -korn) harmlos. Buchweizenbrot, -brötchen,
+    /// -kekse und Mischbrote mit Weizen oder Dinkel enthalten Gluten (vorher falsche Entwarnung).
+    func testLauf7S1BuckwheatOnlyAsWholeWord() {
+        let gluten: [(String, String)] = [
+            ("boekweitbrood", "nl"), ("boekweitpannenkoeken", "nl"), ("Boekweit-tarwebrood", "nl"),
+            ("Buchweizen-Weizen-Mischbrot", "de"), ("Buchweizen-Dinkel-Brot", "de"), ("Buchweizenbrot", "de"),
+            ("Buchweizenbrötchen", "de"), ("Buchweizenkekse", "de"), ("Buchweizennudeln", "de"), ("buckwheat bread", "en")
+        ]
+        for (name, language) in gluten {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: language), ["gluten"], name)
+        }
+        let free: [(String, String)] = [
+            ("Buchweizen", "de"), ("Buchweizenmehl", "de"), ("Buchweizengrütze", "de"), ("Buchweizenkorn", "de"),
+            ("Buchweizen-Mehl", "de"), ("boekweit", "nl"), ("boekweitmeel", "nl"), ("buckwheat", "en"), ("buckwheat flour", "en")
+        ]
+        for (name, language) in free {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: language).isEmpty, name)
+        }
+    }
+
+    /// Lauf 7 (S2): Fische und Meeresfrüchte ohne Suchwort in allen acht Sprachen; kurze Wörter nur ganz, Fehlfreunde
+    /// („Sole“, „tong“ als Zunge, „dorada“ als goldbraun, „a rombi“, „solą“, „Carpaccio“, „pikelets“) bleiben harmlos.
+    func testLauf7S2FishWordGaps() {
+        let words: [(String, String)] = [
+            ("de", "Seezunge Karpfen Dorade Aal Hecht Steinbutt Saibling Seehecht Gambas Sepia Langostinos Sprotten Bückling Rogen Wels Räucheraal Welsfilet"),
+            ("fr", "sole turbot anguille brochet carpe caviar coquilles"),
+            ("es", "lenguado rodaballo anguila dorada rape"),
+            ("it", "sogliola nasello rombo anguilla luccio"),
+            ("pt", "linguado pregado enguia dourada"),
+            ("nl", "tong tarbot paling snoek karper schelvis tilapia calamaris tongfilets"),
+            ("pl", "halibut flądra morszczuk węgorz szczupak okoń sola"),
+            ("en", "hake turbot eel pike carp bream roe langoustines")
+        ]
+        for (language, list) in words {
+            for name in list.split(separator: " ").map({ String($0) }) {
+                XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["fish"], language: language), ["fish"], "\(name) [\(language)]")
+            }
+        }
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["coquilles Saint-Jacques"]), allergies: ["fish"], language: "fr"), ["fish"])
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["2 filetes de dorada"]), allergies: ["fish"], language: "es"), ["fish"])
+        let harmless: [(String, String)] = [
+            ("Carpaccio", "de"), ("carpaccio", "en"), ("Welsh rarebit", "en"), ("pikelets", "en"), ("runder tong", "nl"),
+            ("batatas douradas", "pt"), ("cebola dourada", "pt"), ("cebolla dorada", "es"), ("solanka", "pl"), ("Sole", "de"),
+            ("coquilles d'œufs", "fr"), ("pâtes coquilles", "fr"), ("coquillettes", "fr"), ("tomates séchées au soleil", "fr"),
+            ("caviar d'aubergine", "fr"), ("Rapsöl", "de"), ("Roggenbrot", "de"), ("Saal", "de")
+        ]
+        for (name, language) in harmless {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["fish"], language: language).isEmpty, name)
+        }
+        let steps: [(String, String)] = [
+            ("Nach Belieben Haken.", "de"), ("Freír hasta que esté dorada.", "es"), ("Frite até ficar dourada.", "pt"),
+            ("Tagliare a rombi.", "it"), ("Doprawić solą i pieprzem.", "pl")
+        ]
+        for (step, language) in steps {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: ["Reis"], steps: [step]), allergies: ["fish"], language: language).isEmpty, step)
+        }
+        // Tong als Zunge ist Fleisch: vegetarisch weiter ein Konflikt.
+        XCTAssertFalse(DietCheck.conflicts(in: idea(uses: ["runder tong"]), diet: "vegetarian", language: "nl").isEmpty)
+    }
+
+    /// Lauf 7 (S3): Pflanzliches mit Fleisch-Wörtern ist vegetarisch; Formwörter in Schritten („Klopse formen“) zählen
+    /// nicht; „Frankfurter“ nur als Wurst; „celery, 2 ribs“ sind Selleriestangen. Gegenproben bleiben Konflikte.
+    func testLauf7S3VegetarianFalseAlarms() {
+        let fine: [(String, String)] = [
+            ("Frankfurter Grüne Soße", "de"), ("Frankfurter Kranz", "de"), ("Gemüse-Maultaschen", "de"), ("Spinatmaultaschen", "de"),
+            ("Spinatroulade", "de"), ("Gemüsebuletten", "de"), ("Kichererbsen-Buletten", "de"), ("Linsenklopse", "de"),
+            ("Selleriekotelett", "de"), ("Gemüsesülze", "de"), ("kaasballetjes", "nl"), ("groenteballetjes", "nl"),
+            ("falafelballetjes", "nl"), ("cotoletta di melanzane", "it"), ("costeleta de couve-flor", "pt"),
+            ("rillettes de légumes", "fr"), ("vegetable suet", "en"), ("hot dog buns", "en"), ("celery, 2 ribs", "en"),
+            ("kostka bulionowa warzywna", "pl")
+        ]
+        for (name, language) in fine {
+            XCTAssertTrue(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegetarian", language: language).isEmpty, name)
+        }
+        let shaping: [(String, String)] = [("Kleine Klopse formen.", "de"), ("Buletten formen.", "de"), ("Draai er balletjes van.", "nl")]
+        for (step, language) in shaping {
+            XCTAssertTrue(DietCheck.conflicts(in: idea(uses: ["Linsen"], steps: [step]), diet: "vegetarian", language: language).isEmpty, step)
+        }
+        let meat: [(String, String)] = [
+            ("Frankfurter Würstchen", "de"), ("Frankfurter", "de"), ("Maultaschen", "de"), ("Buletten", "de"), ("Kotelett", "de"),
+            ("Rindfleisch-Maultaschen", "de"), ("Fleischbuletten", "de"), ("balletjes", "nl"), ("cotoletta", "it"), ("rillettes", "fr"),
+            ("suet", "en"), ("beef suet", "en"), ("hot dogs", "en"), ("ribs", "en"), ("ribs, celery", "en"), ("pork, 2 ribs", "en"),
+            ("kostka rosołowa", "pl"), ("bulion", "pl")
+        ]
+        for (name, language) in meat {
+            XCTAssertFalse(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegetarian", language: language).isEmpty, name)
+        }
+        let meatSteps: [(String, String)] = [
+            ("Königsberger Klopse servieren.", "de"), ("Rinderfrikadellen braten.", "de"), ("Fleischbuletten braten.", "de"),
+            ("Bak de kipballetjes.", "nl")
+        ]
+        for (step, language) in meatSteps {
+            XCTAssertFalse(DietCheck.conflicts(in: idea(uses: ["Linsen"], steps: [step]), diet: "vegetarian", language: language).isEmpty, step)
+        }
+    }
+
+    /// Lauf 7 (S4): Werkzeug („pastry brush/bag“), Teig aus glutenfreiem Mehl, Chiapudding, Sojaeiweiß, Pudding mit
+    /// Pflanzenmilch, Maistortillas und gestoßenes Eis sind keine Treffer. Gegenproben bleiben.
+    func testLauf7S4AllergyFalseAlarms() {
+        let none: [(String, String, String)] = [
+            ("pastry brush", "gluten", "en"), ("rice flour batter", "gluten", "en"), ("chickpea flour batter", "gluten", "en"),
+            ("Chiapudding", "lactose", "de"), ("Chia-Pudding", "lactose", "de"), ("białko sojowe", "eggs", "pl"),
+            ("budyń na mleku roślinnym", "lactose", "pl"), ("tortilhas de milho", "gluten", "pt"), ("Crushed Eis", "lactose", "de"),
+            ("gestoßenes Eis", "lactose", "de"), ("Eiswürfel", "lactose", "de")
+        ]
+        for (name, allergy, language) in none {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: [allergy], language: language).isEmpty, name)
+        }
+        let steps: [(String, String, String)] = [
+            ("Brush with a pastry brush.", "gluten", "en"), ("Use a piping bag or pastry bag.", "gluten", "en"),
+            ("Whisk into a smooth batter.", "gluten", "en"), ("Mit Eis servieren.", "lactose", "de")
+        ]
+        for (step, allergy, language) in steps {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: ["chickpea flour"], steps: [step]), allergies: [allergy], language: language).isEmpty, step)
+        }
+        let vegan: [(String, String)] = [("Chiapudding", "de"), ("Chia-Pudding", "de"), ("białko sojowe", "pl"), ("budyń na mleku roślinnym", "pl")]
+        for (name, language) in vegan {
+            XCTAssertTrue(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegan", language: language).isEmpty, name)
+        }
+        let hits: [(String, String, String)] = [
+            ("batter", "gluten", "en"), ("pastry", "gluten", "en"), ("puff pastry", "gluten", "en"), ("Pudding", "lactose", "de"),
+            ("Vanillepudding", "lactose", "de"), ("białko", "eggs", "pl"), ("budyń", "lactose", "pl"), ("tortilhas", "gluten", "pt"),
+            ("tortilhas de trigo", "gluten", "pt"), ("Eis", "lactose", "de"), ("Vanilleeis", "lactose", "de")
+        ]
+        for (name, allergy, language) in hits {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: [allergy], language: language), [allergy], name)
+        }
+        // Teig mit Weizenmehl in den Zutaten bleibt ein Treffer, auch wenn der Schritt nur „batter“ sagt.
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["flour"], steps: ["Whisk into a batter."]), allergies: ["gluten"], language: "en"), ["gluten"])
+    }
+
+    /// Lauf 7 (S5): Ohne Zustand passt zu Dose, geräuchert, gemahlen, wenn nichts Gleiches offen ist. Getrocknet bleibt
+    /// getrennt; [Tomaten, Tomaten (Dose)] und „Tomaten“ bucht nur die frischen; „dry white wine“ ist Weißwein.
+    func testLauf7S5StatelessSideTakesStatefulItem() {
+        let pairs: [(String, String, String)] = [
+            ("Kichererbsen", "Kichererbsen (Dose)", "de"), ("Thunfisch", "Thunfisch (Dose)", "de"), ("Mais", "Mais (Dose)", "de"),
+            ("Kidneybohnen", "Kidneybohnen (Dose)", "de"), ("chickpeas", "chickpeas (can)", "en"), ("garbanzos", "garbanzos en lata", "es"),
+            ("ceci", "ceci in scatola", "it"), ("ciecierzyca", "ciecierzyca z puszki", "pl"), ("1 Dose Kichererbsen", "Kichererbsen", "de"),
+            ("1 can chickpeas", "chickpeas", "en"), ("1 Glas Kichererbsen", "Kichererbsen", "de"), ("bacon", "smoked bacon", "en"),
+            ("Speck", "geräucherter Speck", "de"), ("Speck", "Räucherspeck", "de"), ("Zimt", "gemahlener Zimt", "de"),
+            ("Kreuzkümmel", "gemahlener Kreuzkümmel", "de"), ("dry white wine", "white wine", "en"), ("vino blanco seco", "vino blanco", "es")
+        ]
+        for (use, name, language) in pairs {
+            let item = PantryItem(name: name, amount: "", category: "other", useBy: .now, estValue: 1)
+            XCTAssertEqual(Pantry.usedBy(idea(uses: [use]), in: [item], language: language).map(\.name), [name], "\(use) / \(name)")
+        }
+        let apart: [(String, String, String)] = [
+            ("dried basil", "basil", "en"), ("Basilikum", "getrocknetes Basilikum", "de"), ("Tomaten", "getrocknete Tomaten", "de"),
+            ("pepper", "red peppers", "en")
+        ]
+        for (use, name, language) in apart {
+            let item = PantryItem(name: name, amount: "", category: "other", useBy: .now, estValue: 1)
+            XCTAssertTrue(Pantry.usedBy(idea(uses: [use]), in: [item], language: language).isEmpty, "\(use) / \(name)")
+        }
+        let fresh = PantryItem(name: "Tomaten", amount: "", category: "produce", useBy: .now, estValue: 1)
+        let canned = PantryItem(name: "Tomaten (Dose)", amount: "", category: "other", useBy: .now, estValue: 1)
+        XCTAssertEqual(Pantry.usedBy(idea(uses: ["Tomaten"]), in: [fresh, canned], language: "de").map(\.name), ["Tomaten"])
+        XCTAssertEqual(Pantry.usedBy(idea(uses: ["1 Dose Tomaten"]), in: [fresh, canned], language: "de").map(\.name), ["Tomaten (Dose)"])
+        XCTAssertEqual(Pantry.usedBy(idea(uses: ["Tomaten"]), in: [canned], language: "de").map(\.name), ["Tomaten (Dose)"])
+        // Der Abgleich Paar für Paar bleibt streng (Hinweise, Prüfungen).
+        XCTAssertFalse(Pantry.matches("Kichererbsen", "Kichererbsen (Dose)", language: "de"))
+        XCTAssertTrue(Pantry.matches("Kichererbsen", "Kichererbsen (Dose)", language: "de", looseState: true))
+        XCTAssertFalse(Pantry.matches("Basilikum", "getrocknetes Basilikum", language: "de", looseState: true))
+    }
+
+    /// Lauf 7 (S6): Grundvorrat „pepper“, „Pfeffer“, „Zimt“ deckt schwarzen und gemahlenen Pfeffer und gemahlenen Zimt.
+    func testLauf7S6StaplesCoverSpiceWithState() {
+        XCTAssertEqual(Staples.toBuy(["black pepper", "ground black pepper", "red pepper"], staples: ["pepper"], language: "en"), ["red pepper"])
+        XCTAssertEqual(Staples.toBuy(["gemahlener Pfeffer", "schwarzer Pfeffer"], staples: ["Pfeffer"], language: "de"), [])
+        XCTAssertEqual(Staples.toBuy(["gemahlener Zimt"], staples: ["Zimt"], language: "de"), [])
+        XCTAssertEqual(Staples.toBuy(["getrocknete Tomaten"], staples: ["Tomaten"], language: "de"), ["getrocknete Tomaten"])
+        XCTAssertTrue(Pantry.isSpiceName("ground black pepper"))
+        XCTAssertFalse(Pantry.isSpiceName("red pepper"))
+        XCTAssertFalse(Pantry.isSpiceName("bell pepper"))
+    }
+
+    /// Lauf 7 (S8): Zwischenzeilen der Ergebnis-Seite.
+    func testLauf7S8ResultGroupTitles() {
+        let both = ResultGroups.titles(complete: 1, shopping: 2)
+        XCTAssertEqual(both.complete, T("result.group.complete"))
+        XCTAssertEqual(both.shopping, T("result.group.shopping"))
+        let onlyShopping = ResultGroups.titles(complete: 0, shopping: 3)
+        XCTAssertNil(onlyShopping.complete)
+        XCTAssertEqual(onlyShopping.shopping, T("result.group.shopping"))
+        let onlyComplete = ResultGroups.titles(complete: 3, shopping: 0)
+        XCTAssertNil(onlyComplete.complete)
+        XCTAssertNil(onlyComplete.shopping)
+    }
+
+    /// Lauf 7 (Reste): Kurzzeitwecker „fertig“ nicht in Rot; Zwischenzeile „Hinweis zu den Tagen“ hinter dem ⓘ.
+    @MainActor
+    func testLauf7RestTimerAndInfo() {
+        XCTAssertEqual(TimerLook.tint(secondsLeft: 0), Kitchen.ink)
+        XCTAssertNotEqual(TimerLook.tint(secondsLeft: 0), Kitchen.today)
+        XCTAssertTrue(HomeInfo.text.contains(T("pantry.hint")))
+        XCTAssertTrue(HomeInfo.text.contains(T("pantry.dates.body")))
+    }
+
+    /// Lauf 7 (E5): Jedes Gerettete als Figur im Glas, sechs Reihen bis zum Ziel; (E13) Balken im Verhältnis.
+    func testLauf7E5E13GlassAndWeekBars() {
+        let four = RescueGoal.glassLayout(count: 4, goal: 30)
+        XCTAssertEqual(four.perRow, 5)
+        XCTAssertEqual(four.rows, [4])
+        XCTAssertEqual(RescueGoal.glassLayout(count: 23, goal: 30).rows, [5, 5, 5, 5, 3])
+        XCTAssertEqual(RescueGoal.glassLayout(count: 40, goal: 30).rows.reduce(0, +), 30)
+        XCTAssertEqual(RescueGoal.glassLayout(count: 0, goal: 30).rows, [])
+        XCTAssertEqual(RescueGoal.glassLayout(count: 5, goal: 20).perRow, 4)
+        XCTAssertEqual(RescueGoal.barHeight(count: 0, top: 0, full: 56), 4)
+        XCTAssertEqual(RescueGoal.barHeight(count: 1, top: 1, full: 60), 20, accuracy: 0.01)
+        XCTAssertEqual(RescueGoal.barHeight(count: 3, top: 3, full: 56), 56, accuracy: 0.01)
+        XCTAssertEqual(RescueGoal.barHeight(count: 2, top: 4, full: 56), 28, accuracy: 0.01)
+        XCTAssertEqual(RescueGoal.weekSpoken([0, 1, 2], letters: ["M", "D", "M"]), "M 0, D 1, M 2")
+    }
+
+    /// Lauf 7 (E8): kräftigeres Blau für „fehlt“, lesbar auf Fläche und Karte; Ergebnis-Bild schmaler.
+    @MainActor
+    func testLauf7E8StrongerMissingBlue() {
+        for style in [UIUserInterfaceStyle.light, UIUserInterfaceStyle.dark] {
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.missing, Kitchen.missingFill, style: style), 5.5, "fehlt \(style.rawValue)")
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.missing, Kitchen.surface, style: style), 4.5)
+        }
+        XCTAssertLessThan(IdeaCard.thumbnailSize, 84)
+    }
+
+    /// Lauf 7 (E6): Vorschläge unter der Einkaufsliste: ohne Grundvorrat, ohne Doppeltes, höchstens `limit`.
+    func testLauf7E6ShoppingSuggestions() {
+        let sources: [ShoppingSuggestions.Source] = [
+            ShoppingSuggestions.Source(title: "Gebratener Reis", missing: ["Sojasauce", "Salz"], language: "de"),
+            ShoppingSuggestions.Source(title: "Ofentomaten", missing: ["Basilikum", "sojasauce", "Nudeln"], language: "de")
+        ]
+        let out = ShoppingSuggestions.make(sources, onList: ["Nudeln"], staples: ["Salz"], limit: 4)
+        XCTAssertEqual(out, [ShoppingSuggestions.Suggestion(name: "Sojasauce", recipe: "Gebratener Reis"),
+                             ShoppingSuggestions.Suggestion(name: "Basilikum", recipe: "Ofentomaten")])
+        XCTAssertEqual(ShoppingSuggestions.make(sources, onList: [], staples: [], limit: 1).count, 1)
+    }
+
+    /// Lauf 7 (E9): drei gezeichnete Schritte unter dem leeren Kühlschrank; Kamera-Symbol über der Regallinie.
+    @MainActor
+    func testLauf7E9PlanStepsAndCamera() {
+        XCTAssertEqual(PlanSteps.all.count, 3)
+        for step in PlanSteps.all {
+            XCTAssertNotNil(UIImage(named: step.picture), step.picture)
+            XCTAssertFalse(step.text.hasPrefix("plan.how"), step.text)
+        }
+        XCTAssertLessThan(EmptyFridgeView.cameraLift, -10)
+    }
+
+    /// Lauf 7 (E10, E11): Serifen-Titel in der Navigationsleiste; weicher Auslauf schmal genug.
+    @MainActor
+    func testLauf7E10E11SerifTitlesAndFade() {
+        let serif = KitchenNavBar.serif(.largeTitle, weight: .bold)
+        XCTAssertNotEqual(serif.familyName, UIFont.systemFont(ofSize: 34, weight: .bold).familyName)
+        XCTAssertGreaterThanOrEqual(KitchenFade.width, 20)
+        XCTAssertLessThanOrEqual(KitchenFade.width, 48)
+    }
+
+    /// Lauf 7 (E12): Gekochtes in eigenem, gedimmtem Abschnitt, mit grüner Kapsel „3 gerettet“.
+    @MainActor
+    func testLauf7E12CookedSectionAndRescuedChip() {
+        let open = SavedRecipe(idea: idea("Omelett", uses: ["Eier"]), photo: nil)
+        let cooked = SavedRecipe(idea: idea("Reis", uses: ["Reis", "Ei", "Zucchini"]), photo: nil)
+        cooked.cookedAt = .now
+        let parts = SavedRecipeSections.split([cooked, open])
+        XCTAssertEqual(parts.open.map(\.title), ["Omelett"])
+        XCTAssertEqual(parts.cooked.map(\.title), ["Reis"])
+        XCTAssertLessThan(SavedRecipeSections.cookedOpacity, 1)
+        let pills = RecipeCard.pills(cooked: true, rescues: 0, missing: [], rescued: 3)
+        XCTAssertEqual(pills.map { $0.1 }, [.neutral, .saved])
+        XCTAssertEqual(pills.last?.0, T("recipe.rescuedDone", 3))
+    }
+
+    /// Lauf 7 (E14): Datum in Worten und +1/+3 Tage im Blatt „Bearbeiten“.
+    func testLauf7E14UseByInWords() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
+        let now: Date = calendar.date(from: DateComponents(year: 2026, month: 12, day: 27, hour: 10)) ?? .now
+        let today: String = UseByLabel.text(for: now, now: now, calendar: calendar)
+        XCTAssertEqual(today, T("pantry.edit.today", now.formatted(.dateTime.day().month(.twoDigits))))
+        let tomorrow: Date = calendar.date(byAdding: .day, value: 1, to: now) ?? now
+        XCTAssertEqual(UseByLabel.text(for: tomorrow, now: now, calendar: calendar),
+                       T("pantry.edit.tomorrow", tomorrow.formatted(.dateTime.day().month(.twoDigits))))
+        let past: Date = calendar.date(byAdding: .day, value: -2, to: now) ?? now
+        XCTAssertEqual(UseByLabel.text(for: past, now: now, calendar: calendar),
+                       T("pantry.edit.over", 2, past.formatted(.dateTime.day().month(.twoDigits))))
+        // +3 Tage von einem abgelaufenen Datum zählt ab heute.
+        let plus: Date = UseByLabel.adding(3, to: past, now: now, calendar: calendar)
+        XCTAssertEqual(calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: plus).day, 3)
+        XCTAssertEqual(UseByLabel.quickDays, [1, 3])
     }
 }
 

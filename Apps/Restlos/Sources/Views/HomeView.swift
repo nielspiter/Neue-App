@@ -27,6 +27,13 @@ enum HomeRecommendation {
     }
 }
 
+/// Lauf 7 (E4): Text hinter dem ⓘ am Fach „Hat Zeit“: Schätzung, Tippen, „Mindestens haltbar“ oder „zu verbrauchen“.
+enum HomeInfo {
+    static var text: String {
+        [T("pantry.hint"), T("pantry.dates.title"), T("pantry.dates.body")].joined(separator: "\n\n")
+    }
+}
+
 /// Start und Vorrat in einem, Lauf 5 „Küchentisch“: Datum als Oberzeile, rechts der grüne Hinweis „23 gerettet“ mit
 /// Glas und das Profil (D28: in der Titelzeile statt schwebend), Titel in New York („Heute: Spinat und Reis“), darunter
 /// der Kühlschrank in drei Fächern und der Knopf „Daraus etwas kochen“ schwebend über der Menüleiste.
@@ -72,7 +79,8 @@ struct HomeView: View {
                                    onSelect: { selected = $0 },
                                    onUsed: { mark($0, used: true) },
                                    onWasted: { mark($0, used: false) },
-                                   onExtend: extend)
+                                   onExtend: extend,
+                                   info: HomeInfo.text)
                     }
                     if let openRecipe {
                         NavigationLink { RecipeDetailView(saved: openRecipe) } label: { savedRow(openRecipe) }
@@ -82,7 +90,8 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, 8)
-                .padding(.bottom, 16)
+                // Lauf 7 (E4): Inhalt endet mit Abstand über der schwebenden Haupttaste.
+                .padding(.bottom, 28)
                 .id(day)
             }
             .background(Kitchen.background.ignoresSafeArea())
@@ -188,16 +197,8 @@ struct HomeView: View {
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Kitchen.ink)
-            if !items.isEmpty {
-                Text(T("pantry.hint")).font(.footnote).foregroundStyle(Kitchen.secondary)
-                DisclosureGroup(T("pantry.dates.title")) {
-                    Text(T("pantry.dates.body")).font(.footnote).foregroundStyle(Kitchen.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Kitchen.ink)
-                .tint(Kitchen.ink)
-            }
+            // Lauf 7 (E4): Hinweis zu den Tagen und „Mindestens haltbar“ steht hinter dem ⓘ am Fach „Hat Zeit“
+            // (`HomeInfo`), nicht mehr als Text, der unter der Menüleiste verschwand.
             SampleDataNote()
         }
     }
@@ -248,15 +249,23 @@ struct RecipeCard: View {
     var rescues: Int = 0
     /// Passt nicht mehr zu Ernährung oder Allergien (neu geprüft, `RecipeSafety.warnings`).
     var warning: String? = nil
+    /// Lauf 7 (E12): Wie viel ein gekochtes Rezept gerettet hat (seine Zutaten aus dem Vorrat), sonst 0.
+    var rescued: Int = 0
 
     static let thumbnailSize: CGFloat = 84
     static let thumbnailRadius: CGFloat = 16
 
     /// Kapseln einer Karte: gekocht (neutral), rettet (grün), fehlt (blau) oder alles da (neutral). Getestet.
     static func pills(cooked: Bool, rescues: Int, missing: [String]) -> [(String, KitchenPill.Kind)] {
+        pills(cooked: cooked, rescues: rescues, missing: missing, rescued: 0)
+    }
+
+    /// Lauf 7 (E12): Auf jeder Karte die grüne Kapsel: offen „Rettet 3“, gekocht „3 gerettet“.
+    static func pills(cooked: Bool, rescues: Int, missing: [String], rescued: Int) -> [(String, KitchenPill.Kind)] {
         var out: [(String, KitchenPill.Kind)] = []
         if cooked {
             out.append((T("recipe.cooked"), .neutral))
+            if rescued > 0 { out.append((T("recipe.rescuedDone", rescued), .saved)) }
             return out
         }
         if rescues > 0 { out.append((T("recipe.rescuesShort", rescues), .saved)) }
@@ -285,7 +294,7 @@ struct RecipeCard: View {
                 }
                 FlowLayout(spacing: 6) {
                     ForEach(Array(Self.pills(cooked: recipe.cookedAt != nil, rescues: rescues,
-                                             missing: recipe.idea?.missing ?? []).enumerated()), id: \.offset) { _, pill in
+                                             missing: recipe.idea?.missing ?? [], rescued: rescued).enumerated()), id: \.offset) { _, pill in
                         KitchenPill(text: pill.0, systemImage: pillSymbol(pill.1), kind: pill.1)
                     }
                 }

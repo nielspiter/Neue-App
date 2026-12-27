@@ -39,7 +39,8 @@ struct ProgressScreen: View {
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, 8)
-                .padding(.bottom, 24)
+                // Lauf 7 (E11): Inhalt endet mit Abstand über der Menüleiste.
+                .padding(.bottom, 40)
             }
             .background(Kitchen.background.ignoresSafeArea())
             .navigationTitle(T("tab.progress"))
@@ -69,15 +70,16 @@ struct ProgressScreen: View {
                         .foregroundStyle(Kitchen.savedInk)
                         .fixedSize(horizontal: false, vertical: true)
                     if value > 0 {
+                        // Lauf 7 (E5): bis zu zwei Zeilen statt „· Schätzu…“ abgeschnitten.
                         Text(T("progress.month.value", LocalMoney.local(value)))
                             .font(.footnote)
                             .foregroundStyle(Kitchen.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                RescueGlass(fraction: fraction, names: names)
+                RescueGlass(fraction: fraction, names: names, goal: goal)
                     .frame(width: 130, height: 162)
             }
             HStack(spacing: 10) {
@@ -101,11 +103,13 @@ struct ProgressScreen: View {
 
     // MARK: Woche
 
+    /// Lauf 7 (E13): Zahl über jedem Balken, Höhe im Verhältnis (mindestens zu einer Skala bis 3, damit eine Sache nicht
+    /// den ganzen Balken füllt, `RescueGoal.barHeight`), heute als dunkle Kapsel unter dem Balken hervorgehoben.
     private var weekCard: some View {
         let counts: [Int] = RescueGoal.weekCounts(pantry)
         let letters: [String] = RescueGoal.weekdayLetters()
         let today = RescueGoal.todayIndex()
-        let top = max(counts.max() ?? 0, 1)
+        let top = counts.max() ?? 0
         let total = counts.reduce(0, +)
         return KitchenBox {
             VStack(alignment: .leading, spacing: 12) {
@@ -116,19 +120,12 @@ struct ProgressScreen: View {
                 }
                 HStack(alignment: .bottom, spacing: 12) {
                     ForEach(0..<7, id: \.self) { index in
-                        VStack(spacing: 6) {
-                            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                .fill(index == today ? Kitchen.saved : Kitchen.saved.opacity(0.3))
-                                .frame(height: max(6, 62 * CGFloat(counts[index]) / CGFloat(top)))
-                            Text(letters[index])
-                                .font(.caption2.weight(index == today ? .semibold : .regular))
-                                .foregroundStyle(index == today ? Kitchen.ink : Kitchen.secondary)
-                        }
-                        .frame(maxWidth: .infinity)
+                        weekBar(count: counts[index], top: top, letter: letters[index], isToday: index == today)
                     }
                 }
-                .frame(height: 84, alignment: .bottom)
-                .accessibilityHidden(true)
+                .frame(height: 100, alignment: .bottom)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(RescueGoal.weekSpoken(counts, letters: letters))
                 Rectangle().fill(Kitchen.line).frame(height: 1)
                 // Verbesserung 1: Serien-Flamme dunkelbraun, kein zweites Grün.
                 Label {
@@ -138,6 +135,28 @@ struct ProgressScreen: View {
                 }
             }
         }
+    }
+
+    /// Ein Tag: Zahl, Balken (leer ein flacher Strich), Buchstabe; heute in einer dunklen Kapsel.
+    private func weekBar(count: Int, top: Int, letter: String, isToday: Bool) -> some View {
+        let fill: Color = count > 0 ? Kitchen.saved.opacity(isToday ? 1 : 0.7) : Kitchen.saved.opacity(0.15)
+        let number: String = count > 0 ? String(count) : " "
+        let height: CGFloat = RescueGoal.barHeight(count: count, top: top, full: 56)
+        return VStack(spacing: 4) {
+            Text(number)
+                .font(.caption2.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(Kitchen.savedText)
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(fill)
+                .frame(height: height)
+            Text(letter)
+                .font(.caption2.weight(isToday ? .bold : .regular))
+                .foregroundStyle(isToday ? Kitchen.buttonText : Kitchen.secondary)
+                .frame(width: 22, height: 18)
+                .background(isToday ? Kitchen.buttonFill : Color.clear, in: Capsule())
+        }
+        .frame(maxWidth: .infinity)
     }
 
     /// „Diese Woche 2 von 3 Reste-Gerichten · 2 Tage in Folge“ (laufende Serie, nicht die beste).
@@ -170,6 +189,7 @@ struct ProgressScreen: View {
                 .padding(.vertical, 4)
             }
             .padding(.horizontal, -Kitchen.edge)
+            .trailingFade()
         }
     }
 
@@ -413,6 +433,22 @@ struct ProfileScreen: View {
     }
 }
 
+/// Lauf 7 (E9): Drei Schritte auf der Seite nach dem Fragebogen, je mit warmer Zeichnung aus dem Katalog (getestet).
+enum PlanSteps {
+    struct Step {
+        let picture: String
+        let text: String
+    }
+
+    static var all: [Step] {
+        [
+            Step(picture: "warm_tomato", text: T("plan.how.1")),
+            Step(picture: "warm_greens", text: T("plan.how.2")),
+            Step(picture: "dish_pan", text: T("plan.how.3"))
+        ]
+    }
+}
+
 /// Nach dem Fragebogen (Design D5, Lauf 5 D19): Titel New York, leerer Kühlschrank als Zeichnung 220 pt
 /// „Mach ein Foto, wir sortieren ein“, eine Zeile mit den Antworten, ein Knopf zur Kamera.
 struct KitchenProfileView: View {
@@ -435,8 +471,11 @@ struct KitchenProfileView: View {
                     .font(.subheadline)
                     .foregroundStyle(Kitchen.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                howItWorks
+                    .padding(.top, 6)
             }
             .padding(.horizontal, Kitchen.edge)
+            .padding(.bottom, 16)
         }
         .background(Kitchen.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
@@ -456,6 +495,36 @@ struct KitchenProfileView: View {
             .padding(.vertical, 10)
             .background(Kitchen.background)
         }
+    }
+
+    /// Lauf 7 (E9): Die leere Fläche unter dem Kühlschrank zeigt in drei gezeichneten Schritten, was nach dem Foto
+    /// passiert (Zutaten erkennen, nach Haltbarkeit einsortieren, drei Rezepte), statt leer zu bleiben.
+    private var howItWorks: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(T("plan.how.title"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Kitchen.ink)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(PlanSteps.all.enumerated()), id: \.offset) { _, step in
+                HStack(spacing: 12) {
+                    Image(step.picture)
+                        .resizable()
+                        .scaledToFit()
+                        .padding(6)
+                        .frame(width: 48, height: 48)
+                        .background(Kitchen.pictureGround, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .accessibilityHidden(true)
+                    Text(step.text)
+                        .font(.subheadline)
+                        .foregroundStyle(Kitchen.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .kitchenCard()
     }
 
     /// „2 Personen · 30 Min. · alles · ohne Laktose“

@@ -107,6 +107,11 @@ struct FoodWordData: Decodable {
         var markers: [String]?
         var allergyMarkers: [String]?
         var falseFriends: [String]?
+        /// Lauf 7 (S1): Fehlfreunde nur als ganzes Wort („Buchweizen“, „Buchweizenmehl“), nicht als Wortanfang: sonst
+        /// blendete „buchweizen“ auch „Buchweizenbrot“ und „Buchweizen-Weizen-Mischbrot“ aus (Brot, Weizen = Gluten).
+        var falseFriendWords: [String]?
+        /// Lauf 7 (S3): Wendungen, die auch über ein Komma oder eine Klammer gelten („celery, 2 ribs“ = „celery ribs“).
+        var falseFriendsAcross: [String]?
     }
 
     struct Language: Decodable {
@@ -145,6 +150,8 @@ struct FoodLexicon {
         var markers: [String] = []
         var allergyMarkers: [String] = []
         var falseFriends: [String] = []
+        var falseFriendWords: Set<String> = []
+        var falseFriendsAcross: [String] = []
     }
 
     struct Hit: Equatable {
@@ -208,6 +215,8 @@ struct FoodLexicon {
                 group.markers += (source.markers ?? []).map(FoodWords.key)
                 group.allergyMarkers += (source.allergyMarkers ?? []).map(FoodWords.key)
                 group.falseFriends += (source.falseFriends ?? []).map(FoodWords.key)
+                group.falseFriendWords.formUnion((source.falseFriendWords ?? []).map(FoodWords.key))
+                group.falseFriendsAcross += (source.falseFriendsAcross ?? []).map(FoodWords.key)
                 merged[name] = group
             }
         }
@@ -245,11 +254,13 @@ struct FoodLexicon {
 
     /// Fehlfreund an dieser Stelle? Wendungen zählen für jedes ihrer Wörter („fijn gehakt“ schützt auch „gehakt“),
     /// Bindestriche zählen nicht („Rinderherz-Tomaten“ wie „Rinderherztomaten“).
-    func isFalseFriend(_ segment: [String], _ index: Int, extra: [String]) -> Bool {
+    func isFalseFriend(_ segment: [String], _ index: Int, extra: [String], words: Set<String>) -> Bool {
         let token = segment[index]
         let forms = Set([token, token.replacingOccurrences(of: "-", with: "")])
         // Lauf 6 (Q7): Ausnahmen zuerst. Sonst blendete das Wort „panetto“ (Hefewürfel) als Wortanfang „panettone“ aus.
         for exception: String in notFalseFriends where forms.contains(where: { $0.hasPrefix(exception) }) { return false }
+        // Lauf 7 (S1): nur ganze Wörter („buchweizen“, „buchweizenmehl“). „Buchweizen-Weizen-Mischbrot“ bleibt ein Treffer.
+        if forms.contains(where: { words.contains($0) }) { return true }
         for friend in falseFriends + extra {
             if friend.contains(" ") {
                 let count = friend.split(separator: " ").count
@@ -259,6 +270,18 @@ struct FoodLexicon {
             } else if forms.contains(where: { $0 == friend || $0.hasSuffix(friend) || (friend.count >= 6 && $0.hasPrefix(friend)) }) {
                 return true
             }
+        }
+        return false
+    }
+
+    /// Lauf 7 (S3): Wendung über ein Komma oder eine Klammer hinweg, wie Zutaten oft geschrieben werden: „celery, 2 ribs“
+    /// ist „celery ribs“ (Selleriestangen). Nur Wendungen aus `falseFriendsAcross`, die mit dem letzten Wort des vorigen
+    /// Abschnitts beginnen, und nur für die Wörter danach: „ribs, celery“ bleibt ein Treffer für „ribs“.
+    func isFalseFriendAcross(previous: String, _ segment: [String], _ index: Int, friends: [String]) -> Bool {
+        let joined: [String] = [previous] + segment
+        for friend in friends where friend.contains(" ") {
+            let count = friend.split(separator: " ").count
+            if index <= count - 2 && phrase(friend, at: 0, in: joined) { return true }
         }
         return false
     }
@@ -331,6 +354,12 @@ struct FoodLexicon {
 
     /// Alle Treffer einer Gruppe („gluten“, „meat“ …) in einem Text.
     func scan(_ text: String, group name: String, allergy: Bool) -> [Hit] {
+        scan(text, group: name, allergy: allergy, skipping: [])
+    }
+
+    /// Lauf 7 (S3): `skipping` lässt Suchwörter aus und sucht im selben Wort weiter. In Titel und Schritten fällt so nur
+    /// „Buletten formen“ weg (`ingredientOnly`), „Rinderfrikadellen braten“ bleibt über „rind“ ein Treffer.
+    func scan(_ text: String, group name: String, allergy: Bool, skipping: Set<String>) -> [Hit] {
         guard let group = groups[name] else { return [] }
         var hits: [Hit] = []
         let markers: [String] = group.markers + (allergy ? group.allergyMarkers : [])
@@ -339,10 +368,13 @@ struct FoodLexicon {
             let segment: [String] = piece.words
             let opensNote: Bool = piece.end == Character("(")
             let noted: Bool = opensNote && number + 1 < pieces.count && isMarkerNote(pieces[number + 1].words, markers: markers)
+            let previousEnd: Character? = number > 0 ? pieces[number - 1].end : nil
+            let previousWord: String? = (previousEnd == Character(",") || previousEnd == Character("(")) ? pieces[number - 1].words.last : nil
             for index in segment.indices {
-                if isFalseFriend(segment, index, extra: group.falseFriends) { continue }
+                if isFalseFriend(segment, index, extra: group.falseFriends, words: group.falseFriendWords) { continue }
+                if let previousWord, isFalseFriendAcross(previous: previousWord, segment, index, friends: group.falseFriendsAcross) { continue }
                 let token = segment[index]
-                for key in group.keys {
+                for key in group.keys where !skipping.contains(key) {
                     if key.contains(" ") {
                         guard phrase(key, at: index, in: segment) else { continue }
                     } else {
@@ -382,9 +414,9 @@ struct FoodLexicon {
         var words: [String] = []
         for text in texts {
             for name in names {
-                for match in scan(text, group: name, allergy: allergy) where !match.exempted {
-                    // Lauf 6 (Q5): „Eis“, „Topfen“, „ijs“, „gelado“ nur in den Zutaten (`ingredientOnly`).
-                    if ingredientOnly.contains(match.key) { continue }
+                // Lauf 6 (Q5): „Eis“, „Topfen“, „ijs“, „gelado“ nur in den Zutaten (`ingredientOnly`); Lauf 7: auch
+                // Formwörter („Buletten formen“, „balletjes draaien“), „batter“, „dorada“ („hasta que esté dorada“).
+                for match in scan(text, group: name, allergy: allergy, skipping: ingredientOnly) where !match.exempted {
                     if match.bare && exemptedKeys.contains(match.key) && !realKeys.contains(match.key) { continue }
                     words.append(match.word.isEmpty ? match.key : match.word)
                 }

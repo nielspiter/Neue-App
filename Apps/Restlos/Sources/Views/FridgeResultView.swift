@@ -22,6 +22,16 @@ struct ResultPlan {
     }
 }
 
+/// Lauf 7 (S8): Zwischenzeilen der Ergebnis-Seite. „Es fehlt noch etwas“ steht vor der ersten Karte mit Fehlendem;
+/// „Alles da“ nur, wenn es beide Gruppen gibt (sonst sagen es schon die Kapseln).
+enum ResultGroups {
+    static func titles(complete: Int, shopping: Int) -> (complete: String?, shopping: String?) {
+        let first: String? = complete > 0 && shopping > 0 ? T("result.group.complete") : nil
+        let second: String? = shopping > 0 ? T("result.group.shopping") : nil
+        return (first, second)
+    }
+}
+
 /// Ein Vorschlag auf der Ergebnis-Seite. Die Stelle macht ihn eindeutig, auch bei zwei Rezepten mit gleichem Titel (L6).
 struct ResultLink: Hashable {
     let position: Int
@@ -136,20 +146,26 @@ struct FridgeResultView: View {
             }
             .toolbarBackground(Kitchen.background, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) {
+                // Lauf 7 (Rest D21): Schließen als × oben rechts (wie Blätter in iOS), mit Namen für VoiceOver.
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
                         let opened = !saved.isEmpty
                         keepShown()
                         onDone(opened ? "recipes" : nil)
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Kitchen.ink)
                     }
-                    .foregroundStyle(Kitchen.ink)
+                    .accessibilityLabel(T("common.close"))
                 }
-                // „KI-Schätzung aus dem Foto“ rechts oben in lesbarem Warmgrau (über 4,5:1).
-                ToolbarItem(placement: .topBarTrailing) {
+                // „KI-Schätzung aus dem Foto“ links oben (rechts steht das ×).
+                ToolbarItem(placement: .topBarLeading) {
                     Label(SourceNote(.estimated).text, systemImage: "sparkles")
                         .labelStyle(.titleAndIcon)
-                        .font(.caption)
-                        .foregroundStyle(Kitchen.secondary)
+                        // Lauf 7 (E8): 13 pt in Espresso statt 12 pt Warmgrau (auf dem Glas der Leiste nur ~3:1).
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(Kitchen.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
@@ -198,7 +214,11 @@ struct FridgeResultView: View {
                     if let note = plan.limitedNote {
                         KitchenNotice(text: note, systemImage: "exclamationmark.triangle")
                     }
+                    // Lauf 7 (S8): kleine Zwischenzeilen „Alles da“ / „Es fehlt noch etwas“ (`ResultGroups`, getestet).
+                    let titles = ResultGroups.titles(complete: groups.complete.count, shopping: groups.needsShopping.count)
+                    if let title = titles.complete { groupTitle(title) }
                     ideaCards(groups.complete, offset: 0)
+                    if let title = titles.shopping { groupTitle(title).padding(.top, groups.complete.isEmpty ? 0 : 6) }
                     ideaCards(groups.needsShopping, offset: groups.complete.count)
 
                     ingredientChecklist
@@ -221,6 +241,14 @@ struct FridgeResultView: View {
             }
         }
         .onAppear { appeared = true }
+    }
+
+    /// Zwischenzeile vor einer Gruppe von Rezeptkarten: klein, halbfett, Warmgrau (keine fünfte Farbe).
+    private func groupTitle(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Kitchen.secondary)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// „8 Zutaten erkannt“ (was gerade angehakt ist).
@@ -479,7 +507,9 @@ struct IdeaCard: View {
 
     /// Lauf 5 „Küchentisch“: weiße Karte Radius 20 mit weichem Schatten, links das gezeichnete Gericht 84 pt auf Creme.
     static let cornerRadius: CGFloat = Kitchen.cardRadius
-    static let thumbnailSize: CGFloat = 84
+    /// Lauf 7 (E8): Bild 72 statt 84 pt und Titel eine Stufe kleiner (`Kitchen.serifCard`), damit „Zucchini-Feta-Omelett“
+    /// und „Ofentomaten mit Feta“ in eine Zeile passen statt hässlich zu brechen.
+    static let thumbnailSize: CGFloat = 72
     static let thumbnailRadius: CGFloat = 16
 
     /// Kapseln: grün „Rettet 3“, dann neutral „Alles da“, „3 von 4 Zutaten da“ (abgewählt) oder blau „Fehlt: Sojasauce“.
@@ -516,9 +546,10 @@ struct IdeaCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .top, spacing: 8) {
                     Text(idea.title)
-                        .font(Kitchen.serifRecipe)
+                        .font(Kitchen.serifCard)
                         .foregroundStyle(Kitchen.ink)
                         .multilineTextAlignment(.leading)
+                        .minimumScaleFactor(0.9)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     Image(systemName: isSaved ? "bookmark.fill" : "chevron.right")

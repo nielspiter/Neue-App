@@ -44,6 +44,32 @@ struct AddPantryItemSheet: View {
     }
 }
 
+/// Lauf 7 (E14): Datum in Worten („Heute (27.12.)“, „Morgen (28.12.)“, „in 3 Tagen (30.12.)“, „seit 2 Tagen drüber“)
+/// und die schnellen Knöpfe des Blatts „Bearbeiten“ (getestet).
+enum UseByLabel {
+    static let quickDays: [Int] = [1, 3]
+    /// Bild und Name, Name, Menge, Datum, Knöpfe, Hinweis: so hoch wie der Inhalt.
+    static let sheetHeight: CGFloat = 470
+
+    static func text(for date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+        let days: Int = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
+        let short: String = date.formatted(.dateTime.day().month(.twoDigits))
+        switch days {
+        case 0: return T("pantry.edit.today", short)
+        case 1: return T("pantry.edit.tomorrow", short)
+        case let n where n > 1: return T("pantry.edit.inDays", n, short)
+        case -1: return T("pantry.edit.overOne", short)
+        default: return T("pantry.edit.over", -days, short)
+        }
+    }
+
+    /// Tage dazu, vom späteren der beiden Daten aus (Abgelaufenes: ab heute).
+    static func adding(_ days: Int, to date: Date, now: Date = .now, calendar: Calendar = .current) -> Date {
+        let base: Date = max(calendar.startOfDay(for: date), calendar.startOfDay(for: now))
+        return calendar.date(byAdding: .day, value: days, to: base) ?? date
+    }
+}
+
 /// Haltbarkeit und Menge frei ändern (die Schätzung aus dem Foto ist nur ein Vorschlag).
 struct EditPantryItemSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -53,6 +79,18 @@ struct EditPantryItemSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Lauf 7 (E14): oben Bild und Name, wie im Kühlschrank.
+                HStack(spacing: 12) {
+                    FoodPicture(name: item.name, category: item.category, size: 40)
+                        .frame(width: 52, height: 52)
+                        .background(Kitchen.pictureGround, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    Text(item.name.isEmpty ? T("pantry.add.name") : item.name)
+                        .font(.headline)
+                        .foregroundStyle(Kitchen.ink)
+                        .lineLimit(2)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
                 // D26: Felder als änderbar erkennbar (Stift), Platzhalter kräftiger (D27).
                 HStack {
                     TextField(T("pantry.add.name"), text: $item.name, prompt: Text(T("pantry.add.name")).foregroundColor(Kitchen.placeholder))
@@ -63,6 +101,28 @@ struct EditPantryItemSheet: View {
                     Image(systemName: "pencil").foregroundStyle(Kitchen.secondary).accessibilityHidden(true)
                 }
                 DatePicker(T("pantry.edit.date"), selection: $item.useBy, displayedComponents: .date)
+                // Lauf 7 (E14): „Heute (27.12.)“ in Worten und schnelle Knöpfe +1 / +3 Tage.
+                HStack(spacing: 8) {
+                    Text(UseByLabel.text(for: item.useBy))
+                        .font(.subheadline)
+                        .foregroundStyle(Kitchen.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Spacer(minLength: 4)
+                    ForEach(UseByLabel.quickDays, id: \.self) { days in
+                        Button(days == 1 ? T("pantry.edit.plus.one") : T("pantry.edit.plus", days)) {
+                            item.useBy = UseByLabel.adding(days, to: item.useBy)
+                            Haptics.tick()
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Kitchen.ink)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 32)
+                        .background(Kitchen.neutralFill, in: Capsule())
+                        // In einer Zeile des Formulars: jeder Knopf einzeln antippbar, nicht die ganze Zeile.
+                        .buttonStyle(.borderless)
+                    }
+                }
                 if item.category == "meat_fish" {
                     // Lauf 5: Hinweis mit Warnsymbol statt Rot (Rot bleibt „heute“).
                     Label(T("pantry.meatWarn.long"), systemImage: "exclamationmark.triangle.fill")
@@ -71,7 +131,8 @@ struct EditPantryItemSheet: View {
                     Text(T("pantry.edit.note")).font(.footnote).foregroundStyle(Kitchen.secondary)
                 }
             }
-            .kitchenSheet(height: 420)
+            // Lauf 7 (E14): Höhe passt zum Inhalt (vorher 120 pt leer unter dem Blatt bei weniger Zeilen).
+            .kitchenSheet(height: UseByLabel.sheetHeight)
             .navigationTitle(T("pantry.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -89,15 +150,45 @@ struct EditPantryItemSheet: View {
 
 // MARK: Einkaufsliste
 
-/// Eigener Reiter „Einkauf“.
+/// Eigener Reiter „Einkauf“. Lauf 7 (E6): eigene Titelzeile wie auf den anderen Seiten (Serifen, Teilen in derselben
+/// Zeile statt schwebend darüber), die Leiste von iOS ausgeblendet.
 struct ShoppingScreen: View {
     var body: some View {
         NavigationStack {
             ShoppingList()
                 .background(Kitchen.background.ignoresSafeArea())
                 .navigationTitle(T("shopping.title"))
-                .toolbarBackground(Kitchen.background, for: .navigationBar)
+                .toolbar(.hidden, for: .navigationBar)
         }
+    }
+}
+
+/// Lauf 7 (E6): Vorschläge unter der Einkaufsliste: was gemerkten, noch nicht gekochten Rezepten fehlt, ohne den
+/// Grundvorrat und ohne das, was schon auf der Liste steht (getestet).
+enum ShoppingSuggestions {
+    struct Source {
+        let title: String
+        let missing: [String]
+        let language: String
+    }
+
+    struct Suggestion: Equatable {
+        let name: String
+        let recipe: String
+    }
+
+    static func make(_ sources: [Source], onList: [String], staples: [String], limit: Int) -> [Suggestion] {
+        let listed: Set<String> = Set(onList.map { Pantry.normalized($0) })
+        var out: [Suggestion] = []
+        for source: Source in sources {
+            for name: String in Staples.toBuy(source.missing, staples: staples, language: source.language) {
+                let key: String = Pantry.normalized(name)
+                if listed.contains(key) || out.contains(where: { Pantry.normalized($0.name) == key }) { continue }
+                out.append(Suggestion(name: name, recipe: source.title))
+                if out.count >= limit { return out }
+            }
+        }
+        return out
     }
 }
 
@@ -117,14 +208,48 @@ struct ShoppingList: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Query(sort: \ShoppingItem.addedAt) private var items: [ShoppingItem]
+    @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
     @State private var newItem = ""
     @FocusState private var focused: Bool
 
     private var open: [ShoppingItem] { items.filter { !$0.done } }
     private var done: [ShoppingItem] { items.filter(\.done) }
 
+    /// Höchstens vier Vorschläge aus gemerkten, nicht gekochten Rezepten (`ShoppingSuggestions`).
+    private var suggestions: [ShoppingSuggestions.Suggestion] {
+        var sources: [ShoppingSuggestions.Source] = []
+        for recipe in recipes where recipe.cookedAt == nil {
+            guard let idea = recipe.idea, !idea.missing.isEmpty else { continue }
+            sources.append(ShoppingSuggestions.Source(title: recipe.title, missing: idea.missing, language: recipe.recipeLanguage))
+        }
+        return ShoppingSuggestions.make(sources, onList: open.map(\.name), staples: Staples.load(), limit: 4)
+    }
+
+    /// Titelzeile: „Einkaufsliste“ in New York, rechts Teilen; darunter klein „Beispieldaten“ (nur Bildschirmfotos).
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            KitchenHeader(title: T("shopping.title")) {
+                if !open.isEmpty {
+                    ShareLink(item: open.map { "• \($0.name)" }.joined(separator: "\n"), subject: Text(T("shopping.title"))) {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.system(size: 19, weight: .regular))
+                            .foregroundStyle(Kitchen.ink)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(T("shopping.share"))
+                }
+            }
+            SampleDataNote()
+        }
+    }
+
     var body: some View {
         List {
+            header
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 8, leading: Kitchen.edge, bottom: 4, trailing: Kitchen.edge))
+                .listRowSeparator(.hidden)
             SwiftUI.Section {
                 HStack {
                     TextField(T("shopping.add"), text: $newItem, prompt: Text(T("shopping.add")).foregroundColor(Kitchen.placeholder))
@@ -168,23 +293,43 @@ struct ShoppingList: View {
                     }
                 }
             }
-            if UserDefaults.standard.bool(forKey: "seedDemo") {
-                SwiftUI.Section { SampleDataNote() }.listRowBackground(Color.clear)
+            let ideas = suggestions
+            if !ideas.isEmpty {
+                SwiftUI.Section(T("shopping.suggest.title")) {
+                    ForEach(Array(ideas.enumerated()), id: \.offset) { _, suggestion in
+                        suggestionRow(suggestion)
+                    }
+                }
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .tint(Kitchen.ink)
-        .toolbar {
-            if !open.isEmpty {
-                ToolbarItem(placement: .primaryAction) {
-                    ShareLink(item: open.map { "• \($0.name)" }.joined(separator: "\n"), subject: Text(T("shopping.title"))) {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                    .accessibilityLabel(T("shopping.share"))
+    }
+
+    /// Vorschlag: Name und „für Rezept“, rechts „+“ in Blau (Blau heißt „fehlt“).
+    private func suggestionRow(_ suggestion: ShoppingSuggestions.Suggestion) -> some View {
+        Button {
+            context.insert(ShoppingItem(name: suggestion.name, fromRecipe: suggestion.recipe))
+            try? context.save()
+            Haptics.tap()
+        } label: {
+            HStack(spacing: 12) {
+                FoodPicture(name: suggestion.name, size: 26)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(suggestion.name).foregroundStyle(Kitchen.ink)
+                    Text(T("shopping.for", suggestion.recipe)).font(.caption).foregroundStyle(Kitchen.secondary)
                 }
+                Spacer(minLength: 8)
+                Image(systemName: "plus")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Kitchen.missing)
+                    .frame(width: 32, height: 32)
+                    .background(Kitchen.missingFill, in: Circle())
             }
         }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("shopping.addButton"))
     }
 
     private func row(_ item: ShoppingItem) -> some View {
@@ -194,9 +339,10 @@ struct ShoppingList: View {
             Haptics.tap()
         } label: {
             HStack(spacing: 12) {
+                // Lauf 7 (E6): Abhak-Kreise in Espresso statt Blau (wirkte wie System-Blau, Blau bleibt „fehlt“).
                 Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(item.done ? Kitchen.ink : Kitchen.missing)
+                    .foregroundStyle(item.done ? Kitchen.secondary : Kitchen.ink)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.name).strikethrough(item.done).foregroundStyle(item.done ? Kitchen.secondary : Color.primary)
                     if let recipe = item.fromRecipe {

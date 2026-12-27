@@ -1,5 +1,84 @@
 # Restlos: Übergabe
 
+## Prüfrunde 27.12., Lauf 7
+
+Grundlage: Nachprüfung Lauf 6 Funktion (S1–S8, Reste) und Design (E1–E15), Stand 5d4149930. Kern unverändert, Swift
+nur in der CI prüfbar, kein Lauf angestoßen. Python-Nachbau (Scratchpad `py13/`, alt gegen neu, 1438 Texte aus Tests,
+Prüfbericht und Proben × 8 Sprachen × 7 Prüfungen als Zutat und als Schritt): 184 Zellen verloren (45 Texte, alle
+gewollt: S3/S4-Fehlalarme und Formwörter in Schritten wie „Buletten formen“, „batter“), 223 neu (46 Texte: S1, S2,
+„runder tong“ vegetarisch). Prüfbeispiele: S1 8/8 Treffer, S2 65/65, S3 22/22 und S4 14/14 ohne Fehlalarm, 42
+Gegenproben behalten. Vorrats-Paare der Tests streng 361/361 unverändert; Abgleich-Prüfungen der Swift-Tests 245/245,
+neue Lauf-7-Tests im Nachbau 0 falsch.
+
+### Geändert (Funktion)
+- **S1** Neues Feld `falseFriendWords` (je Gruppe): Fehlfreund nur als ganzes Wort, Bindestrich-Teile einzeln. Gluten:
+  de „buchweizen, -mehl, -grütze, -korn, -körner“, nl „boekweit, -meel, -grutten, -korrels“ statt Wortanfang.
+  Buchweizenbrot/-brötchen/-kekse, „Buchweizen-Weizen-Mischbrot“, „boekweitpannenkoeken“ → Gluten (auch
+  „Buchweizenpfannkuchen“; der Test dort prüft nur Ei). Test `testLauf7S1BuckwheatOnlyAsWholeWord`.
+- **S2** Fisch-Suchwörter in 8 Sprachen (Liste des Berichts + Räucheraal, Welsfilet, Goldbrasse, angula, tongfilet,
+  calamari). Kurze/mehrdeutige Wörter: `exact` wels (de), hake/pike/carp (en, hake streng), sole (fr), rombo (it),
+  tong (nl); `exactStrict` + `ingredientOnly` dorada (es), dourada (pt), sola (pl, „solą“). Fehlfreunde: „runder/
+  varkens/kalfs tong“ (dafür nl Fleisch „tong“), „cebola/batata/crosta dourada“, „cebolla/patata/costra dorada“,
+  „caviar d'aubergine/de lentilles…“, „coquille d'œuf“, „pâtes coquilles“, en „eggplant/aubergine caviar“.
+  Test `testLauf7S2FishWordGaps`.
+- **S3** Fleisch-Fehlfreunde: de `falseFriendWords` Gemüse-/Spinatmaultaschen, Spinatroulade, Gemüse-/Kichererbsen-/
+  Linsenbuletten, Linsen-/Gemüseklopse, -frikadellen, Selleriekotelett, Sellerieschnitzel, Gemüsesülze; „Frankfurter
+  grün/Kranz/Kränzchen/Art/Brenten/Bethmännchen“ (Frankfurter allein und vor Würstchen bleibt Fleisch); nl kaas-/
+  groente-/falafel-/linzenballetjes; it „cotoletta di melanzane/zucchine/…“, pt „costeleta de couve-flor/…“, fr
+  „rillettes de légumes“, en „vegetable suet“, „hot dog bun/roll“. Formwörter `ingredientOnly`: klops, bulette,
+  frikadelle (de), balletje (nl). Neu: `scan(…, skipping:)` sucht im selben Wort weiter, damit „Rinderfrikadellen
+  braten“, „Fleischbuletten“ in Schritten Treffer bleiben; neue Schlüssel „königsberger klopse“, „rippchen“,
+  kipballetje, vleesballetje. Neues Feld `falseFriendsAcross`: „celery, 2 ribs“ (nur diese Wendung, nur nach Komma/
+  Klammer; „ribs, celery“ und „pork, 2 ribs“ bleiben Fleisch). Test `testLauf7S3VegetarianFalseAlarms`.
+- **S4** en „pastry brush/bag/cutter/…“, „rice/chickpea/gram/corn flour batter“, „rice/chickpea batter“; en „batter“
+  `ingredientOnly` (Schritt „Whisk into a batter“ zählt nur mit Mehl in den Zutaten); de „Chiapudding/Chia-Pudding“,
+  „crushed/gestoßenes/zerstoßenes Eis“; pl Ei-Beiwörter sojow, grochow, serwatkow („białko sojowe“), „budyń na mleku
+  roślinnym/sojowym/…“; pt „tortilha“ in `exemptKeys` („tortilhas de milho“, „de trigo“ bleibt). Test
+  `testLauf7S4AllergyFalseAlarms`.
+- **S5** `Pantry.matches(…, looseState:)`, `statesFit`, `bridgeableStates` (Dose, geräuchert, gemahlen; getrocknet
+  bleibt getrennt). `usedBy`: je Zutat erst gleicher Zustand, nur ohne Treffer locker. „dry/seco/sec/secco“ bei Wein,
+  Sherry, Cider zählt nicht als getrocknet (`dryDrinkWords`). „en“ vor Zustandswort ist kein „und“ (`isConjunction`),
+  Füllwörter + in, en, em, uit. Test `testLauf7S5StatelessSideTakesStatefulItem`.
+- **S6** `Staples.toBuy` locker; `isSpiceName` ohne Sortenwörter (black, white, cracked, freshly, coarsely, whole) und
+  Zustände; „pepper“ = „black pepper“. Test `testLauf7S6StaplesCoverSpiceWithState`.
+- **S8** `ResultGroups.titles`: „Es fehlt noch etwas“ vor der ersten Karte mit Fehlendem, „Alles da“ nur bei beiden
+  Gruppen (vorhandene Texte `result.group.*`). Test `testLauf7S8ResultGroupTitles`.
+- **Reste** Timer „fertig“ in Espresso (`TimerLook`), „Hat Zeit“-Kapsel ohne Abschneiden (`fixedSize`), Ergebnis
+  schließen als × oben rechts („KI-Schätzung“ links). Test `testLauf7RestTimerAndInfo`.
+
+### Geändert (Aussehen)
+- **E4** Hinweis „Die Tage sind Schätzungen …“ und „Mindestens haltbar …“ hinter ⓘ am Fach „Hat Zeit“ (`InfoButton`,
+  Sprechblase, `HomeInfo`); Start endet 28 pt über der Taste.
+- **E5** Wert zweizeilig; Glas mit je einer Figur pro Gerettetem, 6 Reihen bis zum Ziel (`RescueGoal.glassLayout`).
+- **E6** Einkaufsliste: eigene Serifen-Titelzeile mit Teilen, Kreise Espresso, „Beispieldaten“ unter dem Titel,
+  Vorschläge „Fehlt für deine Rezepte“ aus gemerkten Rezepten (`ShoppingSuggestions`, ohne Grundvorrat/Doppeltes).
+- **E7** Rezept-Unterseite ohne Menüleiste (`.toolbar(.hidden, for: .tabBar)`), Inhalt 40 pt über „Jetzt kochen“.
+- **E8** Ergebnis-Karten: Bild 72 pt, Titel `Kitchen.serifCard` (17 pt); Blau „fehlt“ #1F4F9A auf #D3E0F5 (5,96:1),
+  dunkel #9DBDF5 auf #203457 (6,5:1); „KI-Schätzung“ 13 pt Espresso. `testDesign…` IdeaCard 84 → 72 mit Kommentar.
+- **E9** Kamera-Symbol 17 pt über der Regallinie (`cameraLift`); Plan-Seite mit drei gezeichneten Schritten (`PlanSteps`).
+- **E10** Navigationsleisten-Titel in New York/Espresso app-weit (`KitchenNavBar`, UIKit-Erscheinung), auch Profil.
+- **E11** Weicher Auslauf am rechten Rand für „Hat Zeit“ und Abzeichen (`trailingFade`), Gerettet endet 40 pt höher.
+- **E12** Rezepte: Abschnitt „Schon gekocht“ gedimmt (`SavedRecipeSections`), grüne Kapsel „3 gerettet“ auf gekochten
+  Karten (`RecipeCard.pills(…, rescued:)`; alte Form unverändert), „Beispieldaten“ unten.
+- **E13** Wochenbalken mit Zahl, Skala mindestens 3 (`RescueGoal.barHeight`), heute als dunkle Kapsel, VoiceOver-Text.
+- **E14** Blatt „Bearbeiten“: Bild + Name oben, „Heute (27.12.)“ in Worten, +1/+3 Tage (`UseByLabel`), Höhe 470.
+- **E1** (App-Teil) Bezahlseite: Titel/Untertitel in 8 Sprachen gekürzt („Weniger wegwerfen“ / „Unbegrenzt Fotos und
+  Rezepte.“).
+- Tests `testLauf7E5E13…`, `…E8…`, `…E6…`, `…E9…`, `…E10E11…`, `…E12…`, `…E14…`; neue Texte in 8 Sprachen.
+
+### Offen / nur im Kern
+- Mac-Bau, Tests, Bildschirmfotos (kein Lauf angestoßen).
+- **S7** (TabView statt TabShell, VARIANTEN „classic“): Steuerung.
+- **E1/E15** Bezahlseite bei größter Schrift (Tarife unsichtbar, × ohne Kreis, Monatstarif ohne Rahmen, Links 55 px) und
+  persönlicher Untertitel: Kern `PaywallView`; `PaywallContent` wird beim Start einmal gebaut.
+- **E2** Weiß statt Creme auf Fragebogen, Zustimmung, Bezahlseite, Profil: `Theme.backdrop` kennt nur grouped/tinted/
+  plain; Serifen nur für Leisten-Titel möglich (`theme.fontDesign = .serif` würde jeden Text im Kern umstellen). Kern.
+- **E3** Fragebogen-Kacheln (nackte Symbole, verwaistes „Vegan“, Weiter/Auswahlzustand): Kern `OnboardingFlow`/VARIANTEN.
+- **E10** Symbole/Trennlinien im Profil: Kern `CoreSettingsView`.
+- **Q9** echtes Antippen des NavigationLink: braucht ein UI-Test-Ziel (keins im Projekt); geprüft bleibt `OpenedRecipeView`.
+- pl „kostka bulionowa“ ohne „warzywna“ bleibt Konflikt (Brühwürfel kann Rind sein; nie falsche Entwarnung).
+  „Spinatmaultaschen“ gilt jetzt als vegetarisch (Prüfer); klassische schwäbische enthalten Brät – Steuerung prüfen.
+
 ## Prüfrunde 27.12., Lauf 6 (Funktion)
 
 Grundlage: Nachprüfung Lauf 5 Funktion (Stand 9237e1c13, Q1–Q9). Aussehen unverändert, Kern unverändert, Swift nur in

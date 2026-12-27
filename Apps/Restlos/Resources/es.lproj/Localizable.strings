@@ -46,8 +46,8 @@
 "profile.reminder" = "Recordatorios";
 "rem.evening" = "¿Qué queda en la nevera? Una foto y sabrás qué cocinar.";
 
-"paywall.headline" = "Tira menos comida, cada semana";
-"paywall.sub" = "Fotos de la nevera ilimitadas y recetas a medida.";
+"paywall.headline" = "Tira menos";
+"paywall.sub" = "Fotos y recetas ilimitadas.";
 "paywall.b.scans" = "Análisis de fotos de la nevera";
 "paywall.b.steps" = "Modo cocina paso a paso";
 "paywall.b.rescue" = "Mira cuánto salvas";
@@ -308,3 +308,18 @@
 "result.cook.title" = "Hoy cocinas esto";
 "result.found.count" = "%d ingredientes reconocidos";
 "result.found.count.one" = "1 ingrediente reconocido";
+"pantry.info" = "Sobre los días";
+"shopping.suggest.title" = "Falta para tus recetas";
+"saved.cooked.title" = "Ya cocinado";
+"recipe.rescuedDone" = "%d salvados";
+"plan.how.title" = "Qué pasa ahora";
+"plan.how.1" = "Una foto de la nevera: Restlos reconoce lo que hay.";
+"plan.how.2" = "Todo va a tres estantes: hoy, mañana y pasado, aguanta.";
+"plan.how.3" = "Y tres recetas que gastan primero lo que tiene que irse.";
+"pantry.edit.today" = "Hoy (%@)";
+"pantry.edit.tomorrow" = "Mañana (%@)";
+"pantry.edit.inDays" = "En %d días (%@)";
+"pantry.edit.overOne" = "Pasado desde ayer (%@)";
+"pantry.edit.over" = "Pasado hace %d días (%@)";
+"pantry.edit.plus.one" = "+1 día";
+"pantry.edit.plus" = "+%d días";

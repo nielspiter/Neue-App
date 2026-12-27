@@ -46,8 +46,8 @@
 "profile.reminder" = "Herinneringen";
 "rem.evening" = "Wat ligt er nog in de koelkast? Eén foto en je weet wat je kunt koken.";
 
-"paywall.headline" = "Elke week minder eten weggooien";
-"paywall.sub" = "Onbeperkt koelkastfoto's en passende recepten.";
+"paywall.headline" = "Minder weggooien";
+"paywall.sub" = "Onbeperkt foto's en recepten.";
 "paywall.b.scans" = "Koelkastfoto's analyseren";
 "paywall.b.steps" = "Kookmodus stap voor stap";
 "paywall.b.rescue" = "Zie hoeveel je redt";
@@ -308,3 +308,18 @@
 "result.cook.title" = "Dit kook je vandaag";
 "result.found.count" = "%d ingrediënten herkend";
 "result.found.count.one" = "1 ingrediënt herkend";
+"pantry.info" = "Over de dagen";
+"shopping.suggest.title" = "Ontbreekt voor je recepten";
+"saved.cooked.title" = "Al gekookt";
+"recipe.rescuedDone" = "%d gered";
+"plan.how.title" = "Zo gaat het verder";
+"plan.how.1" = "Eén foto van de koelkast: Restlos herkent wat erin zit.";
+"plan.how.2" = "Alles komt in drie vakken: vandaag, morgen en overmorgen, kan nog even.";
+"plan.how.3" = "Plus drie recepten die eerst opmaken wat weg moet.";
+"pantry.edit.today" = "Vandaag (%@)";
+"pantry.edit.tomorrow" = "Morgen (%@)";
+"pantry.edit.inDays" = "Over %d dagen (%@)";
+"pantry.edit.overOne" = "Sinds gisteren over (%@)";
+"pantry.edit.over" = "Al %d dagen over (%@)";
+"pantry.edit.plus.one" = "+1 dag";
+"pantry.edit.plus" = "+%d dagen";

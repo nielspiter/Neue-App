@@ -1,5 +1,5 @@
 {
-  "_comment": "Suchwörter für die Prüfung auf Ernährung und Allergie (Models.swift, FoodLexicon). Ganze Wörter; in den Sprachen unter compound auch Anfang und Ende zusammengesetzter Wörter (Sojajoghurt, Thunfisch). exempt: Wortanfänge oder Nachbarwörter, die einen Treffer harmlos machen (Hafermilch, oat milk, lait de coco). markers: Beiwörter davor oder danach (vegan, pflanzlich). falseFriends: Wörter, die nie zählen (Honigmelone, al dente; je Gruppe z. B. Fleischtomate nur für Fleisch). vegetarianOk: Tierisches, das vegetarisch erlaubt ist (Honig, Ghee), neben Milch und Ei. notFalseFriends: Wortanfänge, für die kein Fehlfreund gilt (panettone trotz panetto, Buchweizennudeln). ingredientOnly: Suchwörter nur in den Zutaten, nicht in den Schritten (Eis, Topfen, ijs, gelado). Geprüft mit Tests in Tests/RestlosTests.swift.",
+  "_comment": "Suchwörter für die Prüfung auf Ernährung und Allergie (Models.swift, FoodLexicon). Ganze Wörter; in den Sprachen unter compound auch Anfang und Ende zusammengesetzter Wörter (Sojajoghurt, Thunfisch). exempt: Wortanfänge oder Nachbarwörter, die einen Treffer harmlos machen (Hafermilch, oat milk, lait de coco). markers: Beiwörter davor oder danach (vegan, pflanzlich). falseFriends: Wörter, die nie zählen (Honigmelone, al dente; je Gruppe z. B. Fleischtomate nur für Fleisch). vegetarianOk: Tierisches, das vegetarisch erlaubt ist (Honig, Ghee), neben Milch und Ei. notFalseFriends: Wortanfänge, für die kein Fehlfreund gilt (panettone trotz panetto, Buchweizennudeln). ingredientOnly: Suchwörter nur in den Zutaten, nicht in den Schritten (Eis, Topfen, ijs, gelado). falseFriendWords: Fehlfreunde nur als ganzes Wort (buchweizen, buchweizenmehl; Buchweizenbrot bleibt Gluten). falseFriendsAcross: Wendungen auch über Komma/Klammer (celery, 2 ribs). Geprüft mit Tests in Tests/RestlosTests.swift.",
   "compound": [
     "de",
     "nl",
@@ -72,7 +72,10 @@
       ],
       "ingredientOnly": [
         "eis",
-        "topfen"
+        "topfen",
+        "klops",
+        "bulette",
+        "frikadelle"
       ],
       "startOnly": [
         "ente"
@@ -83,7 +86,8 @@
         "eigelb",
         "eiklar",
         "wild",
-        "obers"
+        "obers",
+        "wels"
       ],
       "exactStrict": [
         "hack",
@@ -169,8 +173,14 @@
           "falseFriends": [
             "ingwerbier",
             "bierschinken",
-            "salatwrap",
-            "buchweizen"
+            "salatwrap"
+          ],
+          "falseFriendWords": [
+            "buchweizen",
+            "buchweizenmehl",
+            "buchweizengrütze",
+            "buchweizenkorn",
+            "buchweizenkörner"
           ]
         },
         "lactose": {
@@ -248,7 +258,14 @@
             "milchdistel",
             "butterbrotpapier",
             "butterzart",
-            "kakaobutter"
+            "kakaobutter",
+            "chiapudding",
+            "chia pudding",
+            "crushed eis",
+            "gestoßen eis",
+            "zerstoßen eis",
+            "eis gestoßen",
+            "eis zerstoßen"
           ]
         },
         "nuts": {
@@ -352,7 +369,24 @@
             "heilbutt",
             "barsch",
             "seeteufel",
-            "flusskrebs"
+            "flusskrebs",
+            "seezunge",
+            "karpfen",
+            "dorade",
+            "goldbrasse",
+            "aal",
+            "räucheraal",
+            "hecht",
+            "steinbutt",
+            "saibling",
+            "gamba",
+            "sepia",
+            "langostino",
+            "sprotte",
+            "bückling",
+            "rogen",
+            "wels",
+            "welsfilet"
           ],
           "exempt": [
             "vegan"
@@ -460,7 +494,9 @@
             "saumagen",
             "sülze",
             "kutteln",
-            "krakauer"
+            "krakauer",
+            "rippchen",
+            "königsberger klopse"
           ],
           "exempt": [
             "soja",
@@ -509,7 +545,41 @@
             "dönergewürz",
             "dönerbrot",
             "dönersoße",
-            "dönersauce"
+            "dönersauce",
+            "frankfurter grün",
+            "frankfurter kranz",
+            "frankfurter kränzchen",
+            "frankfurter art",
+            "frankfurter brenten",
+            "frankfurter bethmännchen"
+          ],
+          "falseFriendWords": [
+            "gemüsemaultasche",
+            "gemüsemaultaschen",
+            "spinatmaultasche",
+            "spinatmaultaschen",
+            "spinatroulade",
+            "spinatrouladen",
+            "gemüsebulette",
+            "gemüsebuletten",
+            "kichererbsenbulette",
+            "kichererbsenbuletten",
+            "linsenbulette",
+            "linsenbuletten",
+            "linsenklops",
+            "linsenklopse",
+            "gemüseklops",
+            "gemüseklopse",
+            "linsenfrikadelle",
+            "linsenfrikadellen",
+            "gemüsefrikadelle",
+            "gemüsefrikadellen",
+            "selleriekotelett",
+            "selleriekoteletts",
+            "sellerieschnitzel",
+            "gemüsesülze",
+            "gemüsesülzen",
+            "hotdogbrötchen"
           ]
         },
         "otherAnimal": {
@@ -562,7 +632,16 @@
         "lager",
         "brie",
         "sole",
-        "clam"
+        "clam",
+        "hake",
+        "pike",
+        "carp"
+      ],
+      "exactStrict": [
+        "hake"
+      ],
+      "ingredientOnly": [
+        "batter"
       ],
       "groups": {
         "gluten": {
@@ -686,7 +765,21 @@
             "buckwheat groats",
             "buckwheat flakes",
             "rice cake",
-            "rice cakes"
+            "rice cakes",
+            "pastry brush",
+            "pastry bag",
+            "pastry cutter",
+            "pastry blender",
+            "pastry board",
+            "pastry mat",
+            "pastry wheel",
+            "rice flour batter",
+            "chickpea flour batter",
+            "gram flour batter",
+            "corn flour batter",
+            "cornflour batter",
+            "rice batter",
+            "chickpea batter"
           ]
         },
         "lactose": {
@@ -872,7 +965,15 @@
             "snapper",
             "kipper",
             "crawfish",
-            "crayfish"
+            "crayfish",
+            "hake",
+            "turbot",
+            "eel",
+            "pike",
+            "carp",
+            "bream",
+            "roe",
+            "langoustine"
           ],
           "exempt": [
             "vegan"
@@ -882,7 +983,9 @@
             "plant-based"
           ],
           "falseFriends": [
-            "oyster mushroom"
+            "oyster mushroom",
+            "eggplant caviar",
+            "aubergine caviar"
           ]
         },
         "meat": {
@@ -959,7 +1062,16 @@
             "collard",
             "celery ribs",
             "ribs celery",
-            "ribs of celery"
+            "ribs of celery",
+            "vegetable suet",
+            "hot dog bun",
+            "hot dog roll",
+            "hotdog bun",
+            "hotdog roll",
+            "hot dog brötchen"
+          ],
+          "falseFriendsAcross": [
+            "celery rib"
           ]
         },
         "otherAnimal": {
@@ -995,7 +1107,8 @@
         "lard",
         "thon",
         "miel",
-        "noix"
+        "noix",
+        "sole"
       ],
       "groups": {
         "gluten": {
@@ -1218,11 +1331,29 @@
             "poulpe",
             "seiche",
             "dorade",
-            "langoustine"
+            "langoustine",
+            "sole",
+            "turbot",
+            "anguille",
+            "brochet",
+            "carpe",
+            "caviar",
+            "coquille"
           ],
           "markers": [
             "vegan",
             "végétal"
+          ],
+          "falseFriends": [
+            "caviar d aubergine",
+            "caviar de lentille",
+            "caviar de courgette",
+            "caviar de légume",
+            "coquille d oeuf",
+            "coquille d œuf",
+            "coquille de pâte",
+            "pâte coquille",
+            "pâtes coquille"
           ]
         },
         "meat": {
@@ -1282,7 +1413,9 @@
             "végétarien"
           ],
           "falseFriends": [
-            "cœur de bœuf"
+            "cœur de bœuf",
+            "rillette de légume",
+            "rillettes de légume"
           ]
         },
         "otherAnimal": {
@@ -1319,7 +1452,14 @@
         "res",
         "atun",
         "atún",
-        "miel"
+        "miel",
+        "dorada"
+      ],
+      "exactStrict": [
+        "dorada"
+      ],
+      "ingredientOnly": [
+        "dorada"
       ],
       "groups": {
         "gluten": {
@@ -1529,7 +1669,13 @@
             "surimi",
             "almeja",
             "sepia",
-            "lubina"
+            "lubina",
+            "lenguado",
+            "rodaballo",
+            "anguila",
+            "angula",
+            "dorada",
+            "rape"
           ],
           "markers": [
             "vegano",
@@ -1538,7 +1684,10 @@
           ],
           "falseFriends": [
             "seta de ostra",
-            "setas ostra"
+            "setas ostra",
+            "cebolla dorada",
+            "patata dorada",
+            "costra dorada"
           ]
         },
         "meat": {
@@ -1628,7 +1777,8 @@
         "orzo",
         "coppa",
         "gelato",
-        "gelati"
+        "gelati",
+        "rombo"
       ],
       "groups": {
         "gluten": {
@@ -1860,7 +2010,12 @@
             "seppia",
             "seppie",
             "spigola",
-            "scampi"
+            "scampi",
+            "sogliola",
+            "nasello",
+            "rombo",
+            "anguilla",
+            "luccio"
           ],
           "markers": [
             "vegano",
@@ -1937,7 +2092,12 @@
             "una coppa",
             "in coppa",
             "nella coppa",
-            "coppa da"
+            "coppa da",
+            "cotolett di melanzan",
+            "cotolett di zucchin",
+            "cotolett di cavolfior",
+            "cotolett di sedan",
+            "cotolett di verdur"
           ]
         },
         "otherAnimal": {
@@ -1981,10 +2141,15 @@
         "nata",
         "natas",
         "banha",
-        "bolo"
+        "bolo",
+        "dourada"
+      ],
+      "exactStrict": [
+        "dourada"
       ],
       "ingredientOnly": [
-        "gelado"
+        "gelado",
+        "dourada"
       ],
       "groups": {
         "gluten": {
@@ -2048,7 +2213,8 @@
             "macarrao",
             "macarrão",
             "esparguete",
-            "espaguete"
+            "espaguete",
+            "tortilha"
           ],
           "markers": [
             "sem-gluten",
@@ -2194,7 +2360,11 @@
             "vieira",
             "surimi",
             "amêijoa",
-            "robalo"
+            "robalo",
+            "linguado",
+            "pregado",
+            "enguia",
+            "dourada"
           ],
           "markers": [
             "vegano",
@@ -2203,7 +2373,10 @@
           ],
           "falseFriends": [
             "cogumelo ostra",
-            "cogumelo de ostra"
+            "cogumelo de ostra",
+            "cebola dourada",
+            "batata dourada",
+            "crosta dourada"
           ]
         },
         "meat": {
@@ -2262,6 +2435,14 @@
             "vegana",
             "vegetariano",
             "vegetariana"
+          ],
+          "falseFriends": [
+            "costeleta de couve-flor",
+            "costeleta de couve",
+            "costeleta de beringela",
+            "costeleta de abóbora",
+            "costeleta de cogumelo",
+            "costeleta de legume"
           ]
         },
         "otherAnimal": {
@@ -2297,13 +2478,15 @@
         "lam",
         "rund",
         "eiwit",
-        "noga"
+        "noga",
+        "tong"
       ],
       "notFalseFriends": [
         "boekweitnoedel"
       ],
       "ingredientOnly": [
-        "ijs"
+        "ijs",
+        "balletje"
       ],
       "groups": {
         "gluten": {
@@ -2387,8 +2570,13 @@
           "falseFriends": [
             "gemberbier",
             "pastasaus",
-            "boekweit",
             "rijstcake"
+          ],
+          "falseFriendWords": [
+            "boekweit",
+            "boekweitmeel",
+            "boekweitgrutten",
+            "boekweitkorrels"
           ]
         },
         "lactose": {
@@ -2534,7 +2722,16 @@
             "kibbeling",
             "koolvis",
             "visstick",
-            "lekkerbekje"
+            "lekkerbekje",
+            "tong",
+            "tongfilet",
+            "tarbot",
+            "paling",
+            "snoek",
+            "karper",
+            "schelvis",
+            "tilapia",
+            "calamari"
           ],
           "markers": [
             "vegan",
@@ -2543,7 +2740,12 @@
           ],
           "falseFriends": [
             "oesterzwam",
-            "coquillette"
+            "coquillette",
+            "runder tong",
+            "varkens tong",
+            "kalfs tong",
+            "ossen tong",
+            "lams tong"
           ]
         },
         "meat": {
@@ -2588,7 +2790,10 @@
             "balletje",
             "konijn",
             "ossenhaas",
-            "hamburger"
+            "hamburger",
+            "tong",
+            "kipballetje",
+            "vleesballetje"
           ],
           "exempt": [
             "soja",
@@ -2615,6 +2820,18 @@
             "kaaskroket",
             "groentekroket",
             "hamburgerbrood"
+          ],
+          "falseFriendWords": [
+            "kaasballetje",
+            "kaasballetjes",
+            "groenteballetje",
+            "groenteballetjes",
+            "falafelballetje",
+            "falafelballetjes",
+            "linzenballetje",
+            "linzenballetjes",
+            "tongfilet",
+            "tongfilets"
           ]
         },
         "otherAnimal": {
@@ -2675,7 +2892,14 @@
         "mięsna",
         "mięsne",
         "mięsnym",
-        "lody"
+        "lody",
+        "sola"
+      ],
+      "exactStrict": [
+        "sola"
+      ],
+      "ingredientOnly": [
+        "sola"
       ],
       "groups": {
         "gluten": {
@@ -2838,6 +3062,15 @@
           "allergyMarkers": [
             "bez-laktozy",
             "bezlaktozow"
+          ],
+          "falseFriends": [
+            "budyń na mleku roślin",
+            "budyń na mleku sojow",
+            "budyń na mleku owsian",
+            "budyń na mleku kokosow",
+            "budyń na mleku migdałow",
+            "budyń na mleku ryżow",
+            "budyń na napoju roślin"
           ]
         },
         "nuts": {
@@ -2890,7 +3123,10 @@
           "markers": [
             "wegan",
             "roślin",
-            "roslin"
+            "roslin",
+            "sojow",
+            "grochow",
+            "serwatkow"
           ]
         },
         "fish": {
@@ -2933,7 +3169,14 @@
             "karp",
             "sandacz",
             "szprot",
-            "tilapia"
+            "tilapia",
+            "halibut",
+            "flądr",
+            "morszczuk",
+            "węgorz",
+            "szczupak",
+            "okoń",
+            "sola"
           ],
           "markers": [
             "wegan",

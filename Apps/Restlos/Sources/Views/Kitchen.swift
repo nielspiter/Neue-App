@@ -48,10 +48,11 @@ enum Kitchen {
     static let today = dynamic(0xC8412B, 0xFF7A5F)
     /// Bildfläche der Heute-Karten: Rot 8 % auf Weiß.
     static let todayGround = dynamic(0xFBF0EE, 0x3D211A)
-    /// Nur „fehlt“ (Einkauf): Blau #2F5FA8 (dunkel #7FA8F0).
-    static let missing = dynamic(0x2F5FA8, 0x7FA8F0)
-    /// Blau 12 % auf Weiß.
-    static let missingFill = dynamic(0xE6ECF5, 0x1D2A40)
+    /// Nur „fehlt“ (Einkauf). Lauf 7 (E8): kräftigeres Blau #1F4F9A statt #2F5FA8 auf satterer Fläche #D3E0F5
+    /// (wirkte hellblau wie eine vierte Farbe), 5,96:1; dunkel #9DBDF5 auf #203457, 6,5:1.
+    static let missing = dynamic(0x1F4F9A, 0x9DBDF5)
+    /// Blau-Fläche der Kapseln und Knöpfe „fehlt“.
+    static let missingFill = dynamic(0xD3E0F5, 0x203457)
     /// Nur „gerettet“: Grün #2E7D4F (dunkel #5CC98A), für große Zahl, Balken, Symbole.
     static let saved = dynamic(0x2E7D4F, 0x5CC98A)
     /// Kleine grüne Schrift auf grüner Fläche (dasselbe Grün, dunkler, damit es 4,5:1 erreicht).
@@ -79,6 +80,8 @@ enum Kitchen {
     static let serifLarge = Font.system(.largeTitle, design: .serif, weight: .bold)
     static let serifTitle = Font.system(.title, design: .serif, weight: .bold)
     static let serifRecipe = Font.system(.title3, design: .serif, weight: .bold)
+    /// Lauf 7 (E8): Rezepttitel auf den Karten der Ergebnis-Seite, eine Stufe kleiner (17 statt 20 pt).
+    static let serifCard = Font.system(.headline, design: .serif, weight: .bold)
 }
 
 /// Hauptknopf 56 pt, Radius 28, Espresso, voll deckend; leichter warmer Schatten.
@@ -183,6 +186,9 @@ struct FridgeView: View {
     var onUsed: (PantryItem) -> Void = { _ in }
     var onWasted: (PantryItem) -> Void = { _ in }
     var onExtend: (PantryItem) -> Void = { _ in }
+    /// Lauf 7 (E4): Hinweis „Die Tage sind Schätzungen …“ hinter einem ⓘ am Fach „Hat Zeit“ statt als Text unter der
+    /// Menüleiste.
+    var info: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -206,6 +212,10 @@ struct FridgeView: View {
                 if !shelf.items.isEmpty {
                     Text(FridgeNote.count(shelf.items.count)).font(.footnote).foregroundStyle(Kitchen.secondary)
                 }
+                if shelf.columns == 0, let info {
+                    InfoButton(text: info)
+                        .padding(.vertical, -6)
+                }
             }
             if shelf.items.isEmpty {
                 Text(T("fridge.shelf.empty"))
@@ -222,6 +232,7 @@ struct FridgeView: View {
                     .padding(.horizontal, Kitchen.edge)
                 }
                 .padding(.horizontal, -Kitchen.edge)
+                .trailingFade()
                 .padding(.vertical, -8)
             } else {
                 let spacing: CGFloat = shelf.isToday ? 12 : 10
@@ -258,6 +269,39 @@ struct FridgeView: View {
                 Button(role: .destructive) { onWasted(item) } label: { SwiftUI.Label(T("pantry.wasted"), systemImage: "trash") }
             }
             .transition(.opacity.combined(with: .move(edge: .top)))
+    }
+}
+
+/// Lauf 7 (E4): ⓘ mit kleinem Fenster (auf dem iPhone als Sprechblase, nicht als Blatt).
+struct InfoButton: View {
+    let text: String
+    @State private var shown = false
+
+    init(text: String) {
+        self.text = text
+    }
+
+    var body: some View {
+        Button { shown = true } label: {
+            Image(systemName: "info.circle")
+                .font(.footnote)
+                .foregroundStyle(Kitchen.secondary)
+                .frame(width: 32, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("pantry.info"))
+        .popover(isPresented: $shown) {
+            ScrollView {
+                Text(text)
+                    .font(.footnote)
+                    .foregroundStyle(Kitchen.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(16)
+            }
+            .frame(idealWidth: 320, maxHeight: 360)
+            .presentationCompactAdaptation(.popover)
+        }
     }
 }
 
@@ -329,8 +373,11 @@ struct LaterCapsule: View {
         HStack(spacing: 8) {
             FoodPicture(name: item.name, category: item.category, size: 26)
             VStack(alignment: .leading, spacing: 0) {
+                // Lauf 7 (Rest): Name nie abgeschnitten („Naturjoghu…“); die Kapsel wird breiter, die Reihe lässt sich wischen.
                 Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(Kitchen.ink).lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                 Text(FridgeNote.days(item.daysLeft())).font(.footnote).foregroundStyle(Kitchen.secondary).lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
             }
         }
         .padding(.leading, 10)
@@ -355,6 +402,8 @@ struct EmptyFridgeView: View {
     static let cardHeight: CGFloat = 220
     /// Höhe der Zeichnung in der Karte (Rest: Satz und Rand).
     static let sceneHeight: CGFloat = 118
+    /// Lauf 7 (E9): Kamera-Symbol (gut 22 pt hoch) um 17 pt nach oben, damit es auf der Regallinie in der Mitte steht.
+    static let cameraLift: CGFloat = -17
 
     var body: some View {
         VStack(spacing: 14) {
@@ -365,9 +414,12 @@ struct EmptyFridgeView: View {
                 .frame(maxWidth: .infinity)
                 .clipShape(RoundedRectangle(cornerRadius: Kitchen.pictureRadius, style: .continuous))
                 .overlay {
+                    // Lauf 7 (E9): Das Symbol steht auf dem Regalboden, die Linie läuft darunter statt hindurch
+                    // (sah durchgestrichen aus).
                     Image(systemName: "camera")
                         .font(.system(size: 26, weight: .regular))
                         .foregroundStyle(Kitchen.secondary)
+                        .offset(y: EmptyFridgeView.cameraLift)
                 }
                 .accessibilityHidden(true)
             Text(message)

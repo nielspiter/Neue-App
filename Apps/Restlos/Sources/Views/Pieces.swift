@@ -215,6 +215,11 @@ struct KitchenNotice: View {
     }
 }
 
+/// Breite des weichen Auslaufs am rechten Rand (Lauf 7, E11; getestet: schmaler als der Rand plus eine halbe Kapsel).
+enum KitchenFade {
+    static let width: CGFloat = 36
+}
+
 /// Karte mit 16 pt Innenrand in voller Breite (statt `Card` des Kerns, der den Kern-Grund und keinen Schatten hat).
 struct KitchenBox<Content: View>: View {
     let content: Content
@@ -232,6 +237,18 @@ struct KitchenBox<Content: View>: View {
 }
 
 extension View {
+    /// Lauf 7 (E11): Waagerechte Reihen („Hat Zeit“, Abzeichen) laufen am rechten Rand weich aus, statt ein Wort hart
+    /// abzuschneiden; so ist trotzdem zu sehen, dass es weitergeht.
+    func trailingFade(width: CGFloat = KitchenFade.width) -> some View {
+        mask {
+            HStack(spacing: 0) {
+                Rectangle().fill(Color.black)
+                LinearGradient(colors: [Color.black, Color.black.opacity(0)], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: width)
+            }
+        }
+    }
+
     /// Weiße Karte, Radius 20 continuous, Schatten schwarz 6 % weich nach unten (Verbesserung 8).
     func kitchenCard(radius: CGFloat = Kitchen.cardRadius) -> some View {
         background {
@@ -326,6 +343,39 @@ enum RescueGoal {
         return min(limit, Int((clamped * Double(limit)).rounded(.up)))
     }
 
+    /// Lauf 7 (E5): Das Glas zeigt jedes Gerettete als eigene Figur, in sechs Reihen bis zum Monatsziel (30 → 5 je
+    /// Reihe). Ergebnis: Figuren je Reihe von unten nach oben. Mehr als das Ziel passt nicht hinein.
+    static let glassRows = 6
+
+    static func glassLayout(count: Int, goal: Int) -> (perRow: Int, rows: [Int]) {
+        let perRow: Int = max(1, Int((Double(max(goal, 1)) / Double(glassRows)).rounded(.up)))
+        var left: Int = min(max(count, 0), perRow * glassRows)
+        var rows: [Int] = []
+        while left > 0 {
+            let take: Int = min(perRow, left)
+            rows.append(take)
+            left -= take
+        }
+        return (perRow, rows)
+    }
+
+    /// Lauf 7 (E13): Höhe eines Wochenbalkens. Leer ein flacher Strich (4), sonst im Verhältnis zu einer Skala von
+    /// mindestens 3 (eine Sache ist ein Drittel, nicht der ganze Balken), mindestens 10 pt.
+    static func barHeight(count: Int, top: Int, full: CGFloat) -> CGFloat {
+        guard count > 0 else { return 4 }
+        let scale: CGFloat = CGFloat(max(top, 3))
+        return max(10, full * CGFloat(count) / scale)
+    }
+
+    /// Für VoiceOver: „M 0, D 1, M 1 …“.
+    static func weekSpoken(_ counts: [Int], letters: [String]) -> String {
+        var parts: [String] = []
+        for index in 0..<min(counts.count, letters.count) {
+            parts.append(letters[index] + " " + String(counts[index]))
+        }
+        return parts.joined(separator: ", ")
+    }
+
     /// Gerettetes je Tag der laufenden Woche, beginnend mit dem ersten Wochentag des Kalenders.
     static func weekCounts(_ items: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [Int] {
         guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return Array(repeating: 0, count: 7) }
@@ -357,19 +407,29 @@ enum RescueGoal {
 struct RescueGlass: View {
     let fraction: Double
     let names: [String]
+    /// Lauf 7 (E5): Monatsziel; mit Ziel liegt jedes Gerettete als eigene Figur im Glas (`RescueGoal.glassLayout`).
+    var goal: Int = 0
 
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
             let inner = CGRect(x: w * 16 / 120, y: h * 30 / 150, width: w * 88 / 120, height: h * 116 / 150)
-            let level = inner.height * CGFloat(min(max(fraction, 0), 1))
+            let layout: (perRow: Int, rows: [Int]) = RescueGoal.glassLayout(count: names.count, goal: goal)
+            let rowHeight: CGFloat = inner.height / CGFloat(RescueGoal.glassRows)
+            let byFraction: CGFloat = inner.height * CGFloat(min(max(fraction, 0), 1))
+            let byRows: CGFloat = goal > 0 ? rowHeight * CGFloat(layout.rows.count) : 0
+            let level: CGFloat = max(byFraction, byRows)
             let shown = Array(names.prefix(RescueGoal.visiblePictures(fraction: fraction)))
             ZStack {
                 ZStack(alignment: .bottom) {
                     Color.clear
                     Kitchen.saved.opacity(0.22).frame(height: level)
-                    pictures(shown, width: inner.width, level: level)
+                    if goal > 0 {
+                        figures(layout, width: inner.width, rowHeight: rowHeight)
+                    } else {
+                        pictures(shown, width: inner.width, level: level)
+                    }
                 }
                 .frame(width: inner.width, height: inner.height)
                 .clipShape(RoundedRectangle(cornerRadius: inner.width * 0.2, style: .continuous))
@@ -382,6 +442,30 @@ struct RescueGlass: View {
         }
         .aspectRatio(120.0 / 150.0, contentMode: .fit)
         .accessibilityHidden(true)
+    }
+
+    /// Lauf 7 (E5): je Gerettetem eine Figur, Reihe für Reihe von unten; die Namen bestimmen die Zeichnung.
+    private func figures(_ layout: (perRow: Int, rows: [Int]), width: CGFloat, rowHeight: CGFloat) -> some View {
+        let size: CGFloat = min(width / CGFloat(layout.perRow), rowHeight) * 0.92
+        var starts: [Int] = []
+        var running = 0
+        for count in layout.rows {
+            starts.append(running)
+            running += count
+        }
+        let rowStarts: [Int] = starts
+        let rows: [Int] = layout.rows
+        let all: [String] = names
+        return VStack(spacing: 0) {
+            ForEach(Array(rows.indices.reversed()), id: \.self) { row in
+                HStack(spacing: 0) {
+                    ForEach(0..<rows[row], id: \.self) { column in
+                        FoodPicture(name: all[rowStarts[row] + column], size: size)
+                    }
+                }
+                .frame(height: rowHeight)
+            }
+        }
     }
 
     /// Bis zu vier Bildchen, unten zwei, darüber zwei, nur so weit die Füllung reicht.
@@ -400,6 +484,36 @@ struct RescueGlass: View {
         .padding(.bottom, 4)
         .frame(maxHeight: max(level, 0), alignment: .bottom)
         .clipped()
+    }
+}
+
+/// Lauf 7 (E10, E2 soweit App-Mittel): Titel der Navigationsleiste in New York (Serifen) und Espresso, auch im Profil
+/// (`CoreSettingsView` des Kerns) und in Blättern. Grund und Glas der Leiste bleiben die von iOS.
+enum KitchenNavBar {
+    /// Serifen-Schrift in der Größe des Textstils (beim Start, mit Dynamic Type skaliert).
+    @MainActor
+    static func serif(_ style: UIFont.TextStyle, weight: UIFont.Weight) -> UIFont {
+        let size: CGFloat = UIFont.preferredFont(forTextStyle: style).pointSize
+        let system: UIFont = UIFont.systemFont(ofSize: size, weight: weight)
+        guard let descriptor = system.fontDescriptor.withDesign(.serif) else { return system }
+        return UIFont(descriptor: descriptor, size: size)
+    }
+
+    @MainActor
+    static func apply() {
+        let large: [NSAttributedString.Key: Any] = [.font: serif(.largeTitle, weight: .bold), .foregroundColor: Kitchen.uiInk]
+        let inline: [NSAttributedString.Key: Any] = [.font: serif(.headline, weight: .semibold), .foregroundColor: Kitchen.uiInk]
+        let standard = UINavigationBarAppearance()
+        standard.configureWithDefaultBackground()
+        standard.largeTitleTextAttributes = large
+        standard.titleTextAttributes = inline
+        let edge = UINavigationBarAppearance()
+        edge.configureWithTransparentBackground()
+        edge.largeTitleTextAttributes = large
+        edge.titleTextAttributes = inline
+        UINavigationBar.appearance().standardAppearance = standard
+        UINavigationBar.appearance().compactAppearance = standard
+        UINavigationBar.appearance().scrollEdgeAppearance = edge
     }
 }
 

@@ -262,7 +262,9 @@ enum Pantry {
         // Lauf 5: Größe und Maße („Eier, Größe M“, „200 ml Milch“).
         "größe", "ml", "kg", "cl", "dl", "oz", "lb", "lbs", "tbsp", "tsp",
         // Verbindungswörter (fr, es, it, pt): „choux de Bruxelles“ → choux, bruxelles; was danach steht, prüft `matches`.
-        "de", "di", "da", "do", "du", "del", "della"
+        "de", "di", "da", "do", "du", "del", "della",
+        // Lauf 7 (S5): „ceci in scatola“, „garbanzos en lata“, „grão em lata“, „kikkererwten uit blik“.
+        "in", "en", "em", "uit"
     ].map(FoodWords.normalized))
 
     /// Alle Wörter eines Namens; Bindestrich-Teile einzeln („Bio-Eier“ → bio, eier; „Feta-Käse“ → feta, kase).
@@ -317,7 +319,15 @@ enum Pantry {
     }()
 
     static func hasConjunction(_ name: String) -> Bool {
-        name.contains("&") || name.contains("+") || words(name).contains { conjunctions.contains($0) }
+        let all: [String] = words(name)
+        return name.contains("&") || name.contains("+") || all.indices.contains { isConjunction(all, at: $0) }
+    }
+
+    /// Lauf 7 (S5): „en“ vor einem Zustandswort ist kein „und“ (nl), sondern „in“ (es, fr): „garbanzos en lata“.
+    static func isConjunction(_ list: [String], at index: Int) -> Bool {
+        guard conjunctions.contains(list[index]) else { return false }
+        if index + 1 < list.count && stateWord(list[index + 1]) != nil { return false }
+        return true
     }
 
     /// „Salz und Pfeffer“ → ["salz", "pfeffer"]: die einzelnen Dinge eines Namens (nur an „und“, „&“, „+“ getrennt).
@@ -326,8 +336,8 @@ enum Pantry {
         for piece in name.split(whereSeparator: { $0 == "&" || $0 == "+" }) {
             var current: [String] = []
             let pieceWords: [String] = FoodWords.segments(String(piece)).reduce(into: []) { $0.append(contentsOf: $1) }
-            for word in pieceWords {
-                if conjunctions.contains(word) {
+            for (index, word) in pieceWords.enumerated() {
+                if isConjunction(pieceWords, at: index) {
                     if !current.isEmpty { result.append(current.joined(separator: " ")) }
                     current = []
                 } else {
@@ -445,7 +455,28 @@ enum Pantry {
             }
             if meat { result.remove("ground") }
         }
+        // Lauf 7 (S5): „dry white wine“, „vino blanco seco“, „vin blanc sec“ sind trockener Wein, nicht getrocknet.
+        if result.contains("dried") && words(name).contains(where: { dryDrinkWords.contains($0) }) { result.remove("dried") }
         return result
+    }
+
+    /// Lauf 7 (S5): Getränke, bei denen „trocken“ (dry, seco, sec, secco) den Geschmack meint.
+    static let dryDrinkWords: Set<String> = ["wine", "wein", "weisswein", "rotwein", "vin", "vino", "vinho", "wijn", "wino",
+                                             "sherry", "vermouth", "wermut", "cider", "cidre", "sidra", "sekt"]
+
+    /// Lauf 7 (S5, S6): Zustände, die eine Seite ohne Zustand nicht trennen, wenn nichts Gleiches da ist: „Kichererbsen“ und
+    /// „Kichererbsen (Dose)“, „Speck“ und „Räucherspeck“, „Zimt“ und „gemahlener Zimt“. „Getrocknet“ trennt weiter
+    /// („dried basil“ ist kein frisches Basilikum).
+    static let bridgeableStates: Set<String> = ["canned", "smoked", "ground"]
+
+    /// Passen die Zustände zweier Namen? Streng: gleich. Locker (`loose`): auch eine Seite ohne Zustand und die andere nur
+    /// mit Zuständen aus `bridgeableStates`.
+    static func statesFit(_ first: Set<String>, _ second: Set<String>, loose: Bool) -> Bool {
+        if first == second { return true }
+        guard loose else { return false }
+        if first.isEmpty { return second.isSubset(of: bridgeableStates) }
+        if second.isEmpty { return first.isSubset(of: bridgeableStates) }
+        return false
     }
 
     /// Sprachen, in denen Zusätze meist angehängt werden („Vollmilch“, „volle melk“ steht selten getrennt). In den
@@ -533,9 +564,14 @@ enum Pantry {
     /// Mengenwörter, die bei `isSpiceName` nicht zählen („1 tsp pepper“, „a pinch of pepper“).
     static let amountWords: Set<String> = ["tsp", "tbsp", "pinch", "of", "a", "some", "to", "taste"]
 
+    /// Lauf 7 (S6): Wörter, die beim Gewürz nur die Sorte nennen („black pepper“, „ground white pepper“, „freshly cracked
+    /// pepper“): weiterhin das Gewürz, nicht Paprika. „red“, „green“, „bell“ zählen nicht dazu.
+    static let spiceWords: Set<String> = ["black", "white", "cracked", "freshly", "coarsely", "whole"]
+
     /// Ist der Name nur das Gewürz („pepper“)? Farb- und andere Füllwörter zählen mit: „red pepper“ ist kein Gewürz-Name.
+    /// Lauf 7 (S6): Gewürzsorten (`spiceWords`) und Zustände („ground“) zählen nicht: „ground black pepper“ ist das Gewürz.
     static func isSpiceName(_ name: String) -> Bool {
-        let all: [String] = words(name).filter { !amountWords.contains($0) }
+        let all: [String] = words(name).filter { !amountWords.contains($0) && !spiceWords.contains($0) && stateWord($0) == nil }
         return all.count == 1 && spiceOnlyNames.contains(all[0])
     }
 
@@ -642,11 +678,20 @@ enum Pantry {
     /// ein anderes Ding daraus machen: kein pflanzliches Beiwort („peanut butter“, „Hafer Sahne“, „lait de coco“), kein
     /// zweites Lebensmittel („rice noodles“), kein „und“ („Salz und Pfeffer“ ist nicht „Salz“).
     static func matches(_ use: String, _ item: String, language: String = AppLanguage.current) -> Bool {
+        matches(use, item, language: language, looseState: false)
+    }
+
+    /// Lauf 7 (S5): `looseState` lässt eine Seite ohne Zustand zu einer mit Dose, geräuchert oder gemahlen passen
+    /// (`statesFit`). Nur für das Abbuchen, wenn nichts Gleiches da ist (`usedBy`), und für den Grundvorrat.
+    static func matches(_ use: String, _ item: String, language: String, looseState: Bool) -> Bool {
         // Lauf 6 (Q2): Nur gleicher Zustand („dried basil“ ≠ „basil“, „Dosentomaten“ = „Tomaten (Dose)“). Die Zustandswörter
         // selbst zählen danach nicht mehr als Zusatzwort.
-        guard states(use, language: language) == states(item, language: language) else { return false }
+        guard statesFit(states(use, language: language), states(item, language: language), loose: looseState) else { return false }
         // Lauf 6 (Q4): „pepper“ (Gewürz) nur zu „pepper“, nie zu „red peppers“.
-        guard isSpiceName(use) == isSpiceName(item) else { return false }
+        let useIsSpice: Bool = isSpiceName(use)
+        guard useIsSpice == isSpiceName(item) else { return false }
+        // Lauf 7 (S6): „pepper“ und „black pepper“ sind dasselbe Gewürz.
+        if useIsSpice { return true }
         let a: [String] = keyWords(use).filter { stateWord($0) == nil }
         let b: [String] = keyWords(item).filter { stateWord($0) == nil }
         guard !a.isEmpty, !b.isEmpty else { return false }
@@ -694,15 +739,31 @@ enum Pantry {
 
     /// Was ein gekochtes Rezept aus dem Vorrat verbraucht: offene Dinge, die zu einer Zutat des Rezepts passen.
     /// Eine Rezept-Zutat mit „und“ nennt mehrere Dinge: „Erbsen und Möhren“ bucht beide ab, „Salz & Pfeffer“ das Salz.
+    /// Lauf 7 (S5): Je Zutat zuerst gleicher Zustand; nur wenn nichts Gleiches offen ist, auch Dose, geräuchert, gemahlen
+    /// gegen ohne Zustand („Kichererbsen“ bucht „Kichererbsen (Dose)“, „1 Dose Kichererbsen“ bucht „Kichererbsen“).
+    /// [Tomaten, Tomaten (Dose)] und „Tomaten“: nur die frischen. „dried basil“ bucht nie frisches Basilikum.
     static func usedBy(_ idea: RecipeIdea, in open: [PantryItem], language: String = AppLanguage.current) -> [PantryItem] {
-        open.filter { item in item.isOpen && idea.uses.contains { use in usesItem(use, item.name, language: language) } }
+        let candidates: [PantryItem] = open.filter { $0.isOpen }
+        var used: [PantryItem] = []
+        for use: String in idea.uses {
+            var found: [PantryItem] = candidates.filter { usesItem(use, $0.name, language: language, looseState: false) }
+            if found.isEmpty {
+                found = candidates.filter { usesItem(use, $0.name, language: language, looseState: true) }
+            }
+            for item: PantryItem in found where !used.contains(where: { $0 === item }) { used.append(item) }
+        }
+        return candidates.filter { item in used.contains { $0 === item } }
     }
 
     /// Passt eine Rezept-Zutat, auch eines ihrer Teile bei „und“, zu einem Namen im Vorrat?
     static func usesItem(_ use: String, _ item: String, language: String = AppLanguage.current) -> Bool {
-        if matches(use, item, language: language) { return true }
+        usesItem(use, item, language: language, looseState: false)
+    }
+
+    static func usesItem(_ use: String, _ item: String, language: String, looseState: Bool) -> Bool {
+        if matches(use, item, language: language, looseState: looseState) { return true }
         guard hasConjunction(use) else { return false }
-        return parts(use).contains { part in matches(part, item, language: language) }
+        return parts(use).contains { part in matches(part, item, language: language, looseState: looseState) }
     }
 
     /// Gruppe für von Hand ergänzte Dinge, damit z. B. Hähnchen die Warnung „zu verbrauchen bis“ bekommt.
@@ -861,9 +922,12 @@ enum LocalMoney {
 extension Staples {
     /// Fehlende Zutaten ohne den Grundvorrat: Was man immer da hat, kommt nie auf die Einkaufsliste.
     /// „Salz und Pfeffer“ fällt nur weg, wenn beides zum Grundvorrat gehört.
+    /// Lauf 7 (S6): Grundvorrat ohne Zustand deckt auch „gemahlener Pfeffer“, „ground black pepper“, „gemahlener Zimt“.
     static func toBuy(_ missing: [String], staples: [String], language: String = AppLanguage.current) -> [String] {
         missing.filter { name in
-            !Pantry.parts(name).allSatisfy { part in staples.contains { Pantry.matches(part, $0, language: language) } }
+            !Pantry.parts(name).allSatisfy { part in
+                staples.contains { Pantry.matches(part, $0, language: language, looseState: true) }
+            }
         }
     }
 }

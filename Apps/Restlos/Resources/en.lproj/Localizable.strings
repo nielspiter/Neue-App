@@ -46,8 +46,8 @@
 "profile.reminder" = "Reminders";
 "rem.evening" = "What's left in the fridge? One photo and you'll know what to cook.";
 
-"paywall.headline" = "Throw away less food, week by week";
-"paywall.sub" = "Unlimited fridge photos and matching recipes.";
+"paywall.headline" = "Throw away less";
+"paywall.sub" = "Unlimited photos and recipes.";
 "paywall.b.scans" = "Fridge photos analysed";
 "paywall.b.steps" = "Step-by-step cooking mode";
 "paywall.b.rescue" = "See how much you rescue";
@@ -308,3 +308,18 @@
 "result.cook.title" = "Cook this today";
 "result.found.count" = "%d ingredients found";
 "result.found.count.one" = "1 ingredient found";
+"pantry.info" = "About the days";
+"shopping.suggest.title" = "Missing for your recipes";
+"saved.cooked.title" = "Already cooked";
+"recipe.rescuedDone" = "%d saved";
+"plan.how.title" = "What happens next";
+"plan.how.1" = "One photo of your fridge: Restlos sees what is inside.";
+"plan.how.2" = "Everything goes on three shelves: today, next two days, keeps a while.";
+"plan.how.3" = "Plus three recipes that use up first what has to go.";
+"pantry.edit.today" = "Today (%@)";
+"pantry.edit.tomorrow" = "Tomorrow (%@)";
+"pantry.edit.inDays" = "In %d days (%@)";
+"pantry.edit.overOne" = "1 day past (%@)";
+"pantry.edit.over" = "%d days past (%@)";
+"pantry.edit.plus.one" = "+1 day";
+"pantry.edit.plus" = "+%d days";

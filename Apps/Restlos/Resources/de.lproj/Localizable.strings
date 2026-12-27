@@ -46,8 +46,8 @@
 "profile.reminder" = "Erinnerungen";
 "rem.evening" = "Was ist noch im Kühlschrank? Ein Foto und du weißt, was du kochen kannst.";
 
-"paywall.headline" = "Weniger Reste wegwerfen, jede Woche";
-"paywall.sub" = "Unbegrenzt Kühlschrank-Fotos und passende Rezepte.";
+"paywall.headline" = "Weniger wegwerfen";
+"paywall.sub" = "Unbegrenzt Fotos und Rezepte.";
 "paywall.b.scans" = "Kühlschrank-Fotos auswerten";
 "paywall.b.steps" = "Schritt-für-Schritt-Kochmodus";
 "paywall.b.rescue" = "Sieh, wie viel du rettest";
@@ -308,3 +308,18 @@
 "result.cook.title" = "Daraus kochst du heute";
 "result.found.count" = "%d Zutaten erkannt";
 "result.found.count.one" = "1 Zutat erkannt";
+"pantry.info" = "Hinweis zu den Tagen";
+"shopping.suggest.title" = "Fehlt für deine Rezepte";
+"saved.cooked.title" = "Schon gekocht";
+"recipe.rescuedDone" = "%d gerettet";
+"plan.how.title" = "So geht es weiter";
+"plan.how.1" = "Ein Foto vom Kühlschrank: Restlos erkennt, was drin ist.";
+"plan.how.2" = "Alles kommt in drei Fächer: heute, morgen und übermorgen, hat Zeit.";
+"plan.how.3" = "Dazu drei Rezepte, die zuerst verbrauchen, was weg muss.";
+"pantry.edit.today" = "Heute (%@)";
+"pantry.edit.tomorrow" = "Morgen (%@)";
+"pantry.edit.inDays" = "In %d Tagen (%@)";
+"pantry.edit.overOne" = "Seit gestern drüber (%@)";
+"pantry.edit.over" = "Seit %d Tagen drüber (%@)";
+"pantry.edit.plus.one" = "+1 Tag";
+"pantry.edit.plus" = "+%d Tage";

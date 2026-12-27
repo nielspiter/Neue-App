@@ -46,8 +46,8 @@
 "profile.reminder" = "Przypomnienia";
 "rem.evening" = "Co jeszcze jest w lodówce? Jedno zdjęcie i wiesz, co ugotować.";
 
-"paywall.headline" = "Wyrzucaj mniej jedzenia, co tydzień";
-"paywall.sub" = "Nieograniczone zdjęcia lodówki i pasujące przepisy.";
+"paywall.headline" = "Wyrzucaj mniej";
+"paywall.sub" = "Bez limitu zdjęć i przepisów.";
 "paywall.b.scans" = "Analiza zdjęć lodówki";
 "paywall.b.steps" = "Tryb gotowania krok po kroku";
 "paywall.b.rescue" = "Zobacz, ile ratujesz";
@@ -308,3 +308,18 @@
 "result.cook.title" = "To ugotujesz dziś";
 "result.found.count" = "Rozpoznane składniki: %d";
 "result.found.count.one" = "Rozpoznany 1 składnik";
+"pantry.info" = "O dniach";
+"shopping.suggest.title" = "Brakuje do twoich przepisów";
+"saved.cooked.title" = "Już ugotowane";
+"recipe.rescuedDone" = "Uratowane: %d";
+"plan.how.title" = "Co dalej";
+"plan.how.1" = "Jedno zdjęcie lodówki: Restlos rozpozna, co w niej jest.";
+"plan.how.2" = "Wszystko trafia na trzy półki: dziś, jutro i pojutrze, poczeka.";
+"plan.how.3" = "Do tego trzy przepisy, które najpierw zużyją to, co musi zniknąć.";
+"pantry.edit.today" = "Dziś (%@)";
+"pantry.edit.tomorrow" = "Jutro (%@)";
+"pantry.edit.inDays" = "Za %d dni (%@)";
+"pantry.edit.overOne" = "Po terminie od wczoraj (%@)";
+"pantry.edit.over" = "Po terminie od %d dni (%@)";
+"pantry.edit.plus.one" = "+1 dzień";
+"pantry.edit.plus" = "+%d dni";

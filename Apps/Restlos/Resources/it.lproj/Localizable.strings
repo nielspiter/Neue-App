@@ -46,8 +46,8 @@
 "profile.reminder" = "Promemoria";
 "rem.evening" = "Cosa c'è ancora nel frigo? Una foto e sai cosa cucinare.";
 
-"paywall.headline" = "Butta meno cibo, ogni settimana";
-"paywall.sub" = "Foto del frigo illimitate e ricette adatte.";
+"paywall.headline" = "Butta meno";
+"paywall.sub" = "Foto e ricette illimitate.";
 "paywall.b.scans" = "Analisi delle foto del frigo";
 "paywall.b.steps" = "Modalità cucina passo per passo";
 "paywall.b.rescue" = "Guarda quanto salvi";
@@ -308,3 +308,18 @@
 "result.cook.title" = "Oggi cucini questo";
 "result.found.count" = "%d ingredienti riconosciuti";
 "result.found.count.one" = "1 ingrediente riconosciuto";
+"pantry.info" = "Informazioni sui giorni";
+"shopping.suggest.title" = "Manca per le tue ricette";
+"saved.cooked.title" = "Già cucinato";
+"recipe.rescuedDone" = "%d salvati";
+"plan.how.title" = "Cosa succede ora";
+"plan.how.1" = "Una foto del frigo: Restlos riconosce cosa c'è dentro.";
+"plan.how.2" = "Tutto va su tre ripiani: oggi, domani e dopodomani, si conserva.";
+"plan.how.3" = "E tre ricette che usano prima ciò che deve andare.";
+"pantry.edit.today" = "Oggi (%@)";
+"pantry.edit.tomorrow" = "Domani (%@)";
+"pantry.edit.inDays" = "Tra %d giorni (%@)";
+"pantry.edit.overOne" = "Scaduto da ieri (%@)";
+"pantry.edit.over" = "Scaduto da %d giorni (%@)";
+"pantry.edit.plus.one" = "+1 giorno";
+"pantry.edit.plus" = "+%d giorni";

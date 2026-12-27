@@ -46,8 +46,8 @@
 "profile.reminder" = "Rappels";
 "rem.evening" = "Que reste-t-il dans le frigo ? Une photo et tu sais quoi cuisiner.";
 
-"paywall.headline" = "Jeter moins, chaque semaine";
-"paywall.sub" = "Photos du frigo illimitées et recettes adaptées.";
+"paywall.headline" = "Jeter moins";
+"paywall.sub" = "Photos et recettes illimitées.";
 "paywall.b.scans" = "Analyse des photos du frigo";
 "paywall.b.steps" = "Mode cuisine pas à pas";
 "paywall.b.rescue" = "Vois tout ce que tu sauves";
@@ -308,3 +308,18 @@
 "result.cook.title" = "À cuisiner aujourd'hui";
 "result.found.count" = "%d ingrédients reconnus";
 "result.found.count.one" = "1 ingrédient reconnu";
+"pantry.info" = "À propos des jours";
+"shopping.suggest.title" = "Il manque pour tes recettes";
+"saved.cooked.title" = "Déjà cuisiné";
+"recipe.rescuedDone" = "%d sauvés";
+"plan.how.title" = "Et ensuite";
+"plan.how.1" = "Une photo du frigo : Restlos reconnaît ce qu'il contient.";
+"plan.how.2" = "Tout va sur trois étagères : aujourd'hui, demain et après-demain, ça se garde.";
+"plan.how.3" = "Et trois recettes qui utilisent d'abord ce qui doit partir.";
+"pantry.edit.today" = "Aujourd'hui (%@)";
+"pantry.edit.tomorrow" = "Demain (%@)";
+"pantry.edit.inDays" = "Dans %d jours (%@)";
+"pantry.edit.overOne" = "Dépassé d'un jour (%@)";
+"pantry.edit.over" = "Dépassé de %d jours (%@)";
+"pantry.edit.plus.one" = "+1 jour";
+"pantry.edit.plus" = "+%d jours";

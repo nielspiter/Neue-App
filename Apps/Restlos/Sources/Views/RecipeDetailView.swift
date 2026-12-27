@@ -44,7 +44,8 @@ struct RecipeDetailView: View {
                         }
                         .padding(.horizontal, Kitchen.edge)
                         .padding(.top, 24)
-                        .padding(.bottom, 24)
+                        // Lauf 7 (E7): Inhalt endet mit Abstand über „Jetzt kochen“ (Karte „5 Schritte“ nicht halb verdeckt).
+                        .padding(.bottom, 40)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Kitchen.background,
                                     in: UnevenRoundedRectangle(topLeadingRadius: Self.sheetRadius, topTrailingRadius: Self.sheetRadius,
@@ -64,6 +65,8 @@ struct RecipeDetailView: View {
         .navigationTitle(saved.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
+        // Lauf 7 (E7): Auf der Unterseite keine Menüleiste unter „Jetzt kochen“ (vorher drei Ebenen übereinander).
+        .toolbar(.hidden, for: .tabBar)
         .toolbar {
             // Der Titel steht groß auf dem Blatt; oben über dem Bild bleibt nur der Zurück-Knopf.
             ToolbarItem(placement: .principal) { Text("").accessibilityHidden(true) }
@@ -351,9 +354,10 @@ struct RecipeDetailView: View {
             TimelineView(.periodic(from: .now, by: 1)) { timeline in
                 let left = max(0, Int(timerEnd.timeIntervalSince(timeline.date)))
                 HStack(spacing: 12) {
+                    // Lauf 7 (Rest): fertig nicht in Rot (Rot heißt nur „heute verbrauchen“), sondern Espresso mit Glocke.
                     Image(systemName: left == 0 ? "bell.fill" : "timer")
                         .font(.title3)
-                        .foregroundStyle(left == 0 ? Kitchen.today : Kitchen.ink)
+                        .foregroundStyle(TimerLook.tint(secondsLeft: left))
                     Text(left == 0 ? T("recipe.timer.done") : String(format: "%d:%02d", left / 60, left % 60))
                         .font(.system(.title3, design: .rounded).weight(.bold))
                         .monospacedDigit()
@@ -437,6 +441,22 @@ struct RecipeDetailView: View {
     }
 }
 
+/// Lauf 7 (Rest): Farbe des Kurzzeitweckers. Auch „fertig“ in Espresso: Rot bleibt „heute verbrauchen“ (getestet).
+enum TimerLook {
+    static func tint(secondsLeft: Int) -> Color {
+        Kitchen.ink
+    }
+}
+
+/// Lauf 7 (E12): Rezepte in zwei Abschnitten, offene zuerst, Gekochtes gedimmt darunter (getestet).
+enum SavedRecipeSections {
+    static let cookedOpacity: Double = 0.72
+
+    static func split(_ recipes: [SavedRecipe]) -> (open: [SavedRecipe], cooked: [SavedRecipe]) {
+        (recipes.filter { $0.cookedAt == nil }, recipes.filter { $0.cookedAt != nil })
+    }
+}
+
 /// Alle gespeicherten Rezepte (Design D3, Lauf 5): Überschrift in New York, Karten mit gezeichnetem Gericht, oben das
 /// Rezept, das am meisten bald Fälliges verbraucht.
 struct SavedRecipesView: View {
@@ -477,21 +497,25 @@ struct SavedRecipesView: View {
                         LazyVStack(alignment: .leading, spacing: 12) {
                             KitchenHeader(title: T("tab.recipes"))
                                 .padding(.bottom, 6)
-                            SampleDataNote()
                             let profile = RecipeSafety.profile()
-                            ForEach(ordered) { recipe in
-                                NavigationLink { RecipeDetailView(saved: recipe) } label: {
-                                    RecipeCard(recipe: recipe, rescues: rescues(recipe),
-                                               warning: warning(recipe, diet: profile.diet, allergies: profile.allergies))
-                                }
-                                .buttonStyle(.plain)
-                                .contextMenu {
-                                    Button(role: .destructive) { delete(recipe) } label: {
-                                        Label(T("saved.delete"), systemImage: "trash")
-                                    }
-                                }
-                                .accessibilityAction(named: T("saved.delete")) { delete(recipe) }
+                            let parts = SavedRecipeSections.split(ordered)
+                            ForEach(parts.open) { recipe in
+                                card(recipe, diet: profile.diet, allergies: profile.allergies)
                             }
+                            // Lauf 7 (E12): Gekochtes in einem eigenen, gedimmten Abschnitt „Schon gekocht“.
+                            if !parts.cooked.isEmpty {
+                                Text(T("saved.cooked.title"))
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Kitchen.secondary)
+                                    .accessibilityAddTraits(.isHeader)
+                                    .padding(.top, parts.open.isEmpty ? 0 : 12)
+                                ForEach(parts.cooked) { recipe in
+                                    card(recipe, diet: profile.diet, allergies: profile.allergies)
+                                        .opacity(SavedRecipeSections.cookedOpacity)
+                                }
+                            }
+                            SampleDataNote()
+                                .padding(.top, 4)
                         }
                         .padding(.horizontal, Kitchen.edge)
                         .padding(.top, 8)
@@ -509,6 +533,21 @@ struct SavedRecipesView: View {
                 shotRecipe = ordered.first
             }
         }
+    }
+
+    private func card(_ recipe: SavedRecipe, diet: String?, allergies: [String]) -> some View {
+        NavigationLink { RecipeDetailView(saved: recipe) } label: {
+            RecipeCard(recipe: recipe, rescues: rescues(recipe),
+                       warning: warning(recipe, diet: diet, allergies: allergies),
+                       rescued: recipe.cookedAt != nil ? (recipe.idea?.uses.count ?? 0) : 0)
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button(role: .destructive) { delete(recipe) } label: {
+                Label(T("saved.delete"), systemImage: "trash")
+            }
+        }
+        .accessibilityAction(named: T("saved.delete")) { delete(recipe) }
     }
 
     /// J11: Passt ein gespeichertes Rezept nicht mehr zu Ernährung oder Allergien, steht es auf der Karte.
