@@ -95,3 +95,13 @@ K5 Fehlalarme: „Butternusskürbis“ → Milch + Schalenfrüchte (nur „butte
 K6 N12 Rest: „Rezeptur geändert“ (Models.swift:579-585), Erinnerungen (Models.swift:612-615, RecheckReminder.swift:44), „Alle löschen“ im Detail (ShelfView.swift:318-322) über denselben Schlüssel wie ShelfGroup.make (Marke+Name+Sorte). Abnahme Test Müsli Beere/Schoko.
 K7 Household.combined (Household.swift:48-54) toter Code mit falschem Kommentar → entfernen.
 Tests fehlen: Verneinung in ganzen Sätzen, Mitteilungs-Erlaubnis/Planung mit iOS (soweit testbar).
+
+# Spurenfrei Design-Nachprüfung Lauf 4 (frischer Prüfer, Bilder e21d74328 aus Stand 9baf0b660)
+Noten vorher (Lauf 3): 8 · 7 · 8 · 8 · 7 → nachher: leicht/modern 8 · menschlich 7 · eigenständig 7 · Klarheit 7 · Handwerk 7. (Stillstand um 7–8; laut ABLAUF nach zwei Läufen ohne Fortschritt Entwürfe statt Flicken.)
+D24 Prüfbericht Fußleiste: CheckResultView.swift:123 .background(.bar) → Color(.systemBackground) + 0,5-pt-Linie Palette.line oben; Innenabstand 12/8; :92 .padding(.bottom, 24→40). Abnahme: kein grauer Streifen, keine angeschnittene Zeile y 700–790.
+D25 Begründungen nur, wenn Deckname („Haselnüsse zählt zu …“), Klammer-Zutat oder KI-Vermutung (!hit.fromText); Spuren-Zeilen weg (gestrichelte Kästen zeigen sie). CheckReport.swift:181-195. Abnahme: 3-ergebnis ≤ 2 Zeilen, -mia ≤ 1; „Gelesenen Text berichtigen“ über der Knopfleiste.
+D26 Prüfen: Sucher-Symbol text.viewfinder (ShieldView.swift:155-158) → gefüllter Auslöser Kreis 64 pt #5B2BB5 (dunkel #9E83EC) mit camera.fill 24 pt weiß/#15151B; Untertitel home.scan.sub (:162-166) weg. Abnahme: eine gefüllte violette Fläche im Sucher, ≤ 4 Elemente, Höhe ≤ 220 pt.
+D27 Produkte: ShelfView.swift:52 .inline → .large; Marke vor Unterzeile, wenn zwei Gruppen gleichen productName; prüfen, warum zwei „Knusper-Müsli Beere“ nicht zusammenfallen (Matching.key :196 / Sorten-Schlüssel). Abnahme: großer Titel wie „Karte“, keine zwei gleichen Zeilen.
+D28 Profil/Karte: ProfileScreen.swift:33 person.fill für jede Person; Fußtexte profile.people.footer, reminder.footer, lookup.link.footer je ≤ 60 Zeichen, 8 Sprachen; AllergyCardView.swift:54 .padding(.bottom, 24→40). Kern: violetter Abo-Block, graues Formular.
+D29 Fragebogen-Stärke Hinweis auf eine Zeile kürzen (App-Text, falls von der App gesetzt). Kern: Farbe 3,8:1, Rand 24 vs 20 pt, Zustimmung (Kreise, zwei Kapseln).
+Weitere Beobachtung des Prüfers: Violett #5B2BB5 wirkt wie KI-Standardfarbton; SF Default-Schrift; ohne Anstreichungen kaum wiedererkennbar.
