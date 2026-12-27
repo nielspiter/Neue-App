@@ -172,8 +172,8 @@ struct ZuhauseAnsicht: View {
             Text(T("homes.more").fest)
                 .ht(.zeileStark, HTStyle.Farbe.text)
                 .accessibilityAddTraits(.isHeader)
-            // Der Satz steht, wo er gebraucht wird: über der Liste.
-            if plus.hatPlus {
+            // Der Satz steht, wo er gebraucht wird: über der Liste. 320 breit schöbe er das nächste Zuhause ganz unter den Knopf.
+            if plus.hatPlus, !platz.schmal {
                 Text(T("homes.footer.plus").fest)
                     .ht(.zusatz, HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
