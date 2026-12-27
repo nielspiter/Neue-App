@@ -733,31 +733,54 @@ final class SenderwechselTests: XCTestCase {
         c.disconnect()
     }
 
-    /// Z4: Die Regel für sich, mit festen Zeiten: Ein Fernseher, der jeden Wechsel erst `verzug` Sekunden später nennt.
-    private func zappen(_ drucke: [Double], verzug: Double, antwort: Double = 0.05) -> (paare: Int, falsch: [String]) {
-        var regel = StationTrail(), paare = 0, falsch: [String] = [], gesendet: [Double] = [], zuletzt = -100.0
+    /// Was im Ablauf der Regel nacheinander geschieht.
+    private enum Schritt { case vor, liebling, ok, pause }
+
+    /// Z4, A2: Die Regel für sich, mit festen Zeiten: Ein Fernseher, der jeden Wechsel erst `verzug` Sekunden später nennt.
+    private func zappen(_ ablauf: [(Double, Schritt)], verzug: Double, antwort: Double = 0.05) -> (paare: Int, falsch: [String]) {
+        var regel = StationTrail(), paare = 0, falsch: [String] = [], zuletzt = -100.0
+        // Was wirklich läuft, und seit wann.
+        var sender: [(seit: Double, name: String)] = [(-1000, "S0")]
         let null = Date(timeIntervalSince1970: 1_000_000)
-        func name(_ t: Double) -> String { "S\(gesendet.filter { $0 + verzug <= t }.count)" }
-        func frage(_ t: Double) -> StationTrail.Answer { .init(name: name(t + antwort / 2), asked: null + t, came: null + t + antwort) }
-        regel.opened("S0", at: null)
-        for (i, t) in drucke.enumerated() {
-            let schnell = t - zuletzt < 2.5, bis = i + 1 < drucke.count ? drucke[i + 1] : .infinity
-            zuletzt = t
-            let vorher = schnell ? nil : frage(t), los = schnell ? t : t + antwort
-            gesendet.append(los)
-            regel.pressed(at: null + los, isQuick: schnell, answer: vorher, rest: 6, life: 30)
-            let soll = "S\(gesendet.count)", davor = "S\(gesendet.count - 1)"
-            var uhr = los
-            for n in 0..<5 {
-                uhr += n < 4 ? 0.45 : 6
-                guard uhr + antwort < bis else { break }
-                let a = frage(uhr)
-                uhr += antwort
-                if n == 4 { regel.rested(a) } else if let p = regel.heard(a, isLast: n == 3) {
-                    paare += 1
-                    if p.from != davor || p.to != soll { falsch.append("\(drucke) \(verzug): \(p.from) → \(p.to), es läuft \(soll)") }
+        func frage(_ t: Double) -> StationTrail.Answer {
+            let name = sender.last { $0.seit + verzug <= t + antwort / 2 }?.name ?? "S0"
+            return StationTrail.Answer(name: name, asked: null + t, came: null + t + antwort)
+        }
+        func pruefe(_ soll: String) {
+            if let m = regel.named, m.name != soll { falsch.append("\(ablauf) \(verzug): gemerkt \(m.name), es läuft \(soll)") }
+        }
+        regel.opened("S0", at: null, rest: 6)
+        for (i, (t, schritt)) in ablauf.enumerated() {
+            let bis: Double = i + 1 < ablauf.count ? ablauf[i + 1].0 : .infinity
+            let davor = sender.last?.name ?? ""
+            switch schritt {
+            case .liebling:
+                for ziffer in [0, 0.25, 0.5] { regel.disturbed(at: null + t + ziffer, life: 30) }
+                sender.append((t + 0.5, "L\(i)"))
+            case .ok: regel.disturbed(at: null + t, life: 30)
+            case .pause:
+                regel.paused()
+                let a = frage(t + 0.2)
+                regel.opened(a.name, at: a.came, rest: 6)
+                pruefe(davor)
+            case .vor:
+                let schnell = t - zuletzt < 2.5, soll = "S\(i + 1)"
+                zuletzt = t
+                let vorher = schnell ? nil : frage(t), los = schnell ? t : t + antwort
+                sender.append((los, soll))
+                regel.pressed(at: null + los, isQuick: schnell, answer: vorher, rest: 6, life: 30)
+                var uhr = los
+                for n in 0..<5 {
+                    uhr += n < 4 ? 0.45 : 6
+                    guard uhr + antwort < bis else { break }
+                    let a = frage(uhr)
+                    uhr += antwort
+                    if n == 4 { regel.rested(a) } else if let p = regel.heard(a, isLast: n == 3) {
+                        paare += 1
+                        if p.from != davor || p.to != soll { falsch.append("\(ablauf) \(verzug): \(p.from) → \(p.to), es läuft \(soll)") }
+                    }
+                    pruefe(soll)
                 }
-                if let m = regel.named, m.name != soll { falsch.append("\(drucke) \(verzug): gemerkt \(m.name), es läuft \(soll)") }
             }
         }
         return (paare, falsch)
@@ -766,26 +789,42 @@ final class SenderwechselTests: XCTestCase {
     func testLangsamerFernseherHinktNieEinenSenderNach() {
         // 3 s Verzug, alle 3 s gedrückt: Lauf 15 zeigte ab dem dritten Druck den falschen Sender.
         for (abstand, verzug) in [(3.0, 3.0), (2.6, 2.7), (3.0, 2.9), (2.55, 4.0), (4.0, 4.5)] {
-            let folge = zappen((0..<6).map { 1 + Double($0) * abstand }, verzug: verzug)
-            XCTAssertEqual(folge.falsch, [])
+            XCTAssertEqual(zappen((0..<6).map { (1 + Double($0) * abstand, .vor) }, verzug: verzug).falsch, [])
         }
         // Ein flotter Fernseher nennt bei jedem Druck beide Namen.
         for verzug in [0.1, 0.5, 1.0] {
-            let folge = zappen([1, 6, 11, 16], verzug: verzug)
+            let folge = zappen([(1, .vor), (6, .vor), (11, .vor), (16, .vor)], verzug: verzug)
             XCTAssertEqual(folge.falsch, [])
             XCTAssertEqual(folge.paare, 4, "\(verzug)")
         }
-        // Zufällige Folgen, immer dieselben: Nie steht ein falsches Paar da, nie wird ein falscher Sender gemerkt.
-        var zufall: UInt64 = 20_261_227, paare = 0
-        func wahl(_ n: Int) -> Int { zufall = zufall &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407; return Int((zufall >> 33) % UInt64(n)) }
-        for _ in 0..<3000 {
-            var t = 1.0
-            let drucke: [Double] = (0..<8).map { _ in t += [0.4, 0.6, 1, 1.5, 2, 2.6, 3, 4, 5, 8, 12][wahl(11)]; return t }
-            let folge = zappen(drucke, verzug: 0.1 + Double(wahl(49)) / 10, antwort: [0.05, 0.2][wahl(2)])
-            paare += folge.paare
-            if let erster = folge.falsch.first { XCTFail(erster); return }
+        // A2: Lieblingssender und 1 s später „Sender vor“; „Sender vor“, OK, „Sender vor“; dasselbe mit einer Pause.
+        for verzug in [1.1, 1.5, 2.0, 2.5, 3.0, 3.5] {
+            for ablauf in [[(1, .liebling), (2.5, .vor)], [(1, .vor), (3, .ok), (4, .vor)], [(1, .vor), (2, .pause), (3.6, .vor)]] as [[(Double, Schritt)]] {
+                XCTAssertEqual(zappen(ablauf, verzug: verzug).falsch, [], "\(verzug)")
+            }
         }
-        XCTAssertGreaterThan(paare, 1000)
+        // In Ruhe gedrückt stehen die Namen auch nach einem Lieblingssender wieder da.
+        XCTAssertEqual(zappen([(1, .liebling), (9, .vor)], verzug: 0.8).paare, 1)
+        // Zufällige Folgen, immer dieselben: Nie steht ein falsches Paar da, nie wird ein falscher Sender gemerkt.
+        var zufall: UInt64 = 20_261_227
+        func wahl(_ n: Int) -> Int { zufall = zufall &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407; return Int((zufall >> 33) % UInt64(n)) }
+        let abstaende: [Double] = [0.4, 0.6, 1, 1.5, 2, 2.6, 3, 4, 5, 8, 12]
+        for (arten, mindestens) in [([.vor], 1000), ([.vor, .vor, .liebling, .ok, .pause], 200)] as [([Schritt], Int)] {
+            var paare = 0
+            for _ in 0..<3000 {
+                var t = 1.0, ablauf: [(Double, Schritt)] = []
+                for _ in 0..<8 {
+                    let schritt = arten[wahl(arten.count)]
+                    ablauf.append((t, schritt))
+                    t += abstaende[wahl(abstaende.count)] + (schritt == .vor || schritt == .ok ? 0 : 0.5)
+                }
+                let verzug = 0.1 + Double(wahl(49)) / 10, antwort = wahl(2) == 0 ? 0.05 : 0.2
+                let folge = zappen(ablauf, verzug: verzug, antwort: antwort)
+                paare += folge.paare
+                if let erster = folge.falsch.first { XCTFail(erster); return }
+            }
+            XCTAssertGreaterThan(paare, mindestens)
+        }
     }
 
     /// Y1: Antwortet er nicht gleich, wartet die Taste höchstens 0,3 s. Dann gilt wieder die strenge Regel.

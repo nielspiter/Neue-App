@@ -58,22 +58,30 @@ enum Guide {
         /// Philips mit Saphi ab 2016 verlangt eine Kopplung, die Zapuno noch nicht kann; ältere steuert es. Ein geratenes Jahr belegt nichts.
         private var isNewSaphi: Bool { platform == "saphi" && year >= 2016 && ["model_code", "printed_date"].contains(year_basis) }
 
+        /// Steht der Fernseher selbst fest? Die alte Fernbedienung gibt es zu mehreren Reihen, und ohne Modell ist es nur eine Marke.
+        private var isKnown: Bool { ["tv_label", "tv_screen"].contains(found) && !model.trimmingCharacters(in: .whitespaces).isEmpty }
+
+        /// Die Auskunft widerspricht sich: ohne System und doch steuerbar, oder ein System, das Zapuno steuert, und doch nicht.
+        private var isAtOdds: Bool {
+            (platform == "none" && wifi_control == "likely") || (Self.fitting.contains(platform) && wifi_control == "unlikely")
+        }
+
         /// Passt er zu Zapuno? „Passt“ und „Passt nicht“ stehen nur da, wenn es belegt ist; sonst heißt es „Noch nicht sicher“.
         var verdict: Verdict {
             guard isRead else { return .unread }
-            guard confidence >= 0.6 else { return .unsure }
+            guard confidence >= 0.6, isKnown, !isAtOdds else { return .unsure }
             if Self.foreign.contains(platform) || isNewSaphi { return .no }
             if Self.guessed.contains(platform) { return .unsure }
             if wifi_control == "unlikely" { return .no }
-            // Auf der alten Fernbedienung oder ohne Modell steht nicht, welcher Fernseher es ist.
-            let isKnown = ["tv_label", "tv_screen"].contains(found) && !model.trimmingCharacters(in: .whitespaces).isEmpty
-            let isProven = isKnown && Self.fitting.contains(platform) && wifi_control == "likely" && tvBrand?.supported == true
+            // Samsung bis 2015 spricht ein anderes Verfahren als das, das Zapuno kann.
+            if platform == "tizen" && (1..<2016).contains(year) { return .unsure }
+            let isProven = Self.fitting.contains(platform) && wifi_control == "likely" && tvBrand?.supported == true
             return isProven ? .yes : .unsure
         }
 
         /// Marke, nach der zu suchen sich lohnt.
         var searchBrand: TVBrand? {
-            guard verdict == .yes || verdict == .unsure, !Self.foreign.contains(platform), let b = tvBrand, b.supported else { return nil }
+            guard verdict == .yes || verdict == .unsure, let b = tvBrand, b.supported else { return nil }
             return b
         }
 

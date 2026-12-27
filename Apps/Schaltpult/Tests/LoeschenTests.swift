@@ -267,12 +267,37 @@ final class SchildAblaufTests: XCTestCase {
             XCTAssertEqual(r.searchBrand, .lg, "suchen lohnt sich trotzdem")
         }
         for system in ["netcast", "fire_tv", "none"] {
-            XCTAssertEqual(mit { $0.platform = system }.verdict, .no, system)
+            let fremd = mit { $0.platform = system; $0.wifi_control = "maybe" }
+            XCTAssertEqual(fremd.verdict, .no, system)
+            XCTAssertNil(fremd.searchBrand, system)
+            XCTAssertEqual(mit { $0.platform = system; $0.wifi_control = "unlikely" }.verdict, .no, system)
             let offen = mit { $0.platform = system; $0.confidence = 0.5 }
             XCTAssertEqual(offen.verdict, .unsure, system)
-            XCTAssertNil(offen.searchBrand, system)
+            XCTAssertEqual(offen.searchBrand, .lg, "wer es nicht weiß, sucht nach der gelesenen Marke")
         }
-        XCTAssertEqual(mit { $0.wifi_control = "unlikely" }.verdict, .no)
+        XCTAssertEqual(mit { $0.platform = "netcast" }.verdict, .no, "LG vor webOS, am Schild gelesen")
+        XCTAssertEqual(mit { $0.platform = "unknown"; $0.wifi_control = "unlikely" }.verdict, .no)
+        // A1: „Passt nicht“ nur mit Modell vom Schild oder aus dem Menü und ohne Widerspruch. Sonst: suchen.
+        for (system, wlan) in [("none", "unlikely"), ("none", "maybe"), ("netcast", "likely"), ("netcast", "unlikely"), ("fire_tv", "maybe"), ("unknown", "unlikely")] {
+            for r in [mit { $0.found = "remote"; $0.platform = system; $0.wifi_control = wlan }, mit { $0.model = ""; $0.platform = system; $0.wifi_control = wlan }] {
+                XCTAssertEqual(r.verdict, .unsure, "\(system) \(wlan)")
+                XCTAssertEqual(r.searchBrand, .lg, "\(system) \(wlan)")
+            }
+        }
+        for (system, wlan) in [("tizen", "unlikely"), ("webos", "unlikely"), ("roku_os", "unlikely"), ("none", "likely")] {
+            let r = mit { $0.platform = system; $0.wifi_control = wlan }
+            XCTAssertEqual(r.verdict, .unsure, "\(system) \(wlan)")
+            XCTAssertNotNil(r.searchBrand, "\(system) \(wlan)")
+        }
+        let fremdeMarke = mit { $0.found = "remote"; $0.brand = "panasonic"; $0.platform = "none"; $0.wifi_control = "unlikely" }
+        XCTAssertEqual(fremdeMarke.verdict, .unsure)
+        XCTAssertTrue(fremdeMarke.searchesAll)
+        // A3: Samsung bis 2015 spricht ein anderes Verfahren.
+        for (jahr, urteil) in [(2015, .unsure), (2014, .unsure), (2016, .yes), (2023, .yes), (0, .yes)] as [(Int, Guide.Verdict)] {
+            let r = mit { $0.brand = "samsung"; $0.model = "UE48J6250"; $0.platform = "tizen"; $0.year = jahr }
+            XCTAssertEqual(r.verdict, urteil, "\(jahr)")
+            XCTAssertEqual(r.searchBrand, .samsung)
+        }
         // Z1: „saphi“ und „vidaa“ schließt der Dienst nur aus der Marke. Ältere Philips steuert Zapuno, manche Hisense haben Google TV.
         func philips(_ jahr: Int, _ woher: String) -> Guide.LabelResult {
             mit { $0.brand = "philips"; $0.model = "42PFL6008S"; $0.platform = "saphi"; $0.confidence = 0.9; $0.year = jahr; $0.year_basis = woher }
@@ -298,7 +323,7 @@ final class SchildAblaufTests: XCTestCase {
             XCTAssertFalse(r.searchesAll)
             XCTAssertEqual(LabelResultView.unsureKey(r), "label.fit.unsure.pick")
         }
-        for (seite, urteil) in [("fits", .yes), ("unsure", .unsure), ("nofit", .no), ("unread", .unread)] as [(String, Guide.Verdict)] {
+        for (seite, urteil) in [("fits", .yes), ("unsure", .unsure), ("nofit", .no), ("unread", .unread), ("search", .unsure)] as [(String, Guide.Verdict)] {
             XCTAssertEqual(ShotLabelPage.result(seite).verdict, urteil, seite)
         }
         for r in [unsicher, nurModell, nurMarke] { XCTAssertTrue(r.isRead) }
@@ -318,6 +343,16 @@ final class SchildAblaufTests: XCTestCase {
             XCTAssertTrue(t("label.year").contains("%@"), code)
         }
         XCTAssertNotEqual(CoreText.current("failure.notCounted"), "failure.notCounted")
+    }
+
+    /// Der Kern liest das Alter gemerkter Ergebnisse aus dem Zeitstempel der Datei: Apple verlangt dafür einen Grund im Datenblatt.
+    func testDatenblattNenntDateiZeitstempel() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let blatt = try XCTUnwrap(try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        let arten = try XCTUnwrap(blatt["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        func gruende(_ art: String) -> [String]? { arten.first { $0["NSPrivacyAccessedAPIType"] as? String == art }?["NSPrivacyAccessedAPITypeReasons"] as? [String] }
+        XCTAssertEqual(gruende("NSPrivacyAccessedAPICategoryFileTimestamp"), ["C617.1"])
+        XCTAssertEqual(gruende("NSPrivacyAccessedAPICategoryUserDefaults"), ["CA92.1"])
     }
 
     /// Y3: Nichts erkannt, aber der Dienst nennt einen Grund: Der heißt nicht „Woran erkannt“. Dafür steht da, warum es nicht ging.

@@ -17,7 +17,7 @@ struct StationTrail {
     private var start: String?
     /// Unmittelbar vor dem Druck genannt, nicht nur gemerkt.
     private var isFresh = false
-    /// Erster und letzter Druck, von dem noch nicht feststeht, ob er angekommen ist.
+    /// Erste und letzte Taste, von der noch nicht feststeht, ob sie angekommen ist.
     private var open: (first: Date, last: Date)?
     /// Was er zuletzt nannte, seit wann, und ob er davor einen anderen nannte.
     private var run: (name: String, since: Date, changed: Bool)?
@@ -32,22 +32,45 @@ struct StationTrail {
     private var before: String?
 
     /// Beim Öffnen genannt. Solange ein Druck offen ist, kann es ein Sender dazwischen sein.
-    mutating func opened(_ name: String?, at: Date) {
-        if open == nil { named = name.map { ($0, at) } }
+    mutating func opened(_ name: String?, at: Date, rest: Double) {
+        if let last = open?.last, at.timeIntervalSince(last) < rest { return }
+        open = nil; once = nil
+        named = name.map { ($0, at) }
     }
+
+    /// Eine andere Taste, die den Sender vielleicht wechselt (Ziffern, OK, eine App). Was noch unterwegs ist, bleibt offen: Vergäße die
+    /// Regel es, gälte der Sender dazwischen als der laufende.
+    mutating func disturbed(at: Date, life: Double) {
+        if let first = open?.first { open = (first, at) } else { begin(remembered(at, life), isFresh: false, at: at) }
+        clear()
+    }
+
+    /// Zapuno lag im Hintergrund: Der gemerkte Name gilt nicht mehr, ein offener Druck bleibt offen.
+    mutating func paused() { named = nil; once = nil }
+
+    private func remembered(_ now: Date, _ life: Double) -> String? {
+        named.flatMap { now.timeIntervalSince($0.at) < life ? $0.name : nil }
+    }
+
+    private mutating func begin(_ name: String?, isFresh: Bool, at: Date) {
+        start = name
+        self.isFresh = isFresh
+        open = (at, at)
+        run = nil
+    }
+
+    private mutating func clear() { named = nil; once = nil; round = []; before = nil }
 
     /// Umgeschaltet. `answer`: was er unmittelbar davor nannte. `rest`: So lange nach dem letzten Druck ist auch ein sehr langsamer
     /// Fernseher fertig. `life`: So lange gilt ein gemerkter Name.
     mutating func pressed(at: Date, isQuick: Bool, answer: Answer?, rest: Double, life: Double) {
         if let once, open != nil { confirm(once) }
-        if let answer, let last = open?.last, hears(answer) || at.timeIntervalSince(last) >= rest { confirm(answer) }
-        if let first = open?.first { open = (first, at) } else {
-            start = answer?.name ?? named.flatMap { at.timeIntervalSince($0.at) < life ? $0.name : nil }
-            isFresh = answer != nil
-            open = (at, at)
-            run = nil
+        if let last = open?.last {
+            let isDone = at.timeIntervalSince(last) >= rest
+            if let answer, hears(answer) || isDone { confirm(answer) } else if isDone { open = nil }
         }
-        named = nil; once = nil; round = []; before = nil
+        if let first = open?.first { open = (first, at) } else { begin(answer?.name ?? remembered(at, life), isFresh: answer != nil, at: at) }
+        clear()
         self.isQuick = isQuick
         isSingle = open?.first == at
     }

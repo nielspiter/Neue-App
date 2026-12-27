@@ -71,6 +71,7 @@
 30n-schild-nicht-erkannt -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState unread
 30o-schild-passt -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState fits
 30p-schild-nicht-sicher -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState unsure
+30u-schild-marke-gelesen -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState search
 30q-schild-passt-nicht -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState nofit
 30r-marke-waehlen -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState unread,pick
 30s-schild-nicht-erkannt-320-gross -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState unread -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

@@ -286,6 +286,9 @@ Quelle: developer.apple.com/app-store/app-privacy-details. „Erfasst“ heißt 
 - Nicht angegeben: Sprache und Land. Die Sprache steuert nur die Sprache der Antwort, das Land wird für Zapuno nicht weitergegeben; beides ist
   kein Standort im Sinne von Apple. Zustimmung und Datenschutzseite nennen beides trotzdem.
 - Die Ausnahme „freiwillige Angabe“ gilt nicht: Apple verlangt dafür alle Bedingungen zugleich, auch einen sichtbaren Namen des Nutzers.
+- Gründe für geschützte Systemfunktionen („Required Reason API“) in derselben Datei: Einstellungen in der App (UserDefaults, CA92.1) und
+  Datei-Zeitstempel (FileTimestamp, C617.1). Der Kern liest in `AI/ResultCache.swift` das Alter gemerkter Ergebnisse aus der Datei im
+  eigenen Ordner der App; nichts davon verlässt das iPhone.
 - Käufe wickelt Apple ab. Fernseher, Tasten und Getipptes bleiben im eigenen WLAN.
 
 ## Bildschirmfotos (Reihenfolge)

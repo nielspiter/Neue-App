@@ -278,6 +278,7 @@ struct ShotLabelPage: View {
         guard page != "unread", var r = Guide.LabelResult.example else { return .blank }
         switch page {
         case "unsure": r.model = ""; r.year = 0; r.confidence = 0.5; r.retake = "closer"; r.reasons = [T("label.ex.1")]
+        case "search": r.brand = "panasonic"; r.model = "TX-55JXW834"; r.year = 2021; r.platform = "unknown"; r.wifi_control = "maybe"; r.reasons = []
         case "nofit": r.model = "42LM660S"; r.year = 2012; r.platform = "netcast"; r.wifi_control = "unlikely"; r.reasons = [T("label.ex.1")]
         default: r.reasons = Guide.LabelResult.exampleReasons.map { T($0) }
         }
@@ -288,7 +289,7 @@ struct ShotLabelPage: View {
         let image = Self.photo
         switch page {
         case "reading": LabelReadingView(image: image, onCancel: close)
-        case "fits", "unsure", "nofit", "unread":
+        case "fits", "unsure", "search", "nofit", "unread":
             // Unscharf wie ein wirklich unlesbares Schild; auch wo das Muster nicht zum mitgelieferten Foto passt.
             let blurred = image.preparingThumbnail(of: CGSize(width: 30, height: 20)) ?? image
             LabelResultView(image: page == "fits" ? image : blurred, result: Self.result(page), isDemo: false, onRetake: close, onSearch: { _ in close() }, onDone: close)

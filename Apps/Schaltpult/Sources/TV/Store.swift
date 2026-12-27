@@ -127,7 +127,7 @@ final class TVStore {
 
     /// Was nur für den bisher gewählten Fernseher galt.
     private func forget() {
-        volume = nil; lastError = nil; note = nil; echo = nil; reachable = nil; unpaired = false; owed = 0; sentMute = false; loseStation(); runs(nil)
+        volume = nil; lastError = nil; note = nil; echo = nil; reachable = nil; unpaired = false; owed = 0; sentMute = false; zap?.cancel(); trail = StationTrail(); runs(nil)
         offWatch?.cancel(); offWatch = nil
     }
 
@@ -403,7 +403,7 @@ final class TVStore {
                 return
             }
             guard d.id == current?.id else { return }
-            if ![.volumeUp, .volumeDown, .mute, .channelUp, .channelDown].contains(key) { loseStation() }
+            if ![.volumeUp, .volumeDown, .mute, .channelUp, .channelDown].contains(key) { loseStation(at: sent) }
             switch key {
             case .mute: sentMute.toggle()
             // Fast jeder Fernseher schaltet damit auch den Ton wieder ein: „Ton einschalten“ wäre dann falsch.
@@ -461,7 +461,8 @@ final class TVStore {
     /// So lange wartet „Sender vor“ höchstens auf den Namen des laufenden Senders.
     @ObservationIgnored var zapAsk: Double = 0.3
 
-    private func loseStation() { zap?.cancel(); trail = StationTrail() }
+    /// Eine Taste oder App, nach der ein anderer Sender laufen kann.
+    private func loseStation(at sent: Date = Date()) { zap?.cancel(); trail.disturbed(at: sent, life: stationLife) }
 
     /// Fragt vor dem Umschalten nach dem laufenden Sender. Antwortet er nicht gleich, geht die Taste ohne Namen hinaus.
     private func askLeaving(_ d: TVDevice) async -> StationTrail.Answer? {
@@ -590,7 +591,7 @@ final class TVStore {
         owed = 0
         // Bis zur Rückkehr kann ihn jemand mit der alten Fernbedienung wieder laut gestellt oder umgeschaltet haben.
         sentMute = false
-        loseStation()
+        zap?.cancel(); trail.paused()
     }
 
     /// Wieder vorn: Nichts von vorhin wird nachgeholt; ob er noch aus ist, sagt er selbst (`probe`).
@@ -757,7 +758,7 @@ final class TVStore {
             await refreshVolume()
             guard now.brand.tellsStation, now.id == current?.id, isLit, !ShotArgs.isActive else { return }
             let name = try? await client(for: now).station()
-            if now.id == current?.id && !isPaused { trail.opened(name, at: Date()) }
+            if now.id == current?.id && !isPaused { trail.opened(name, at: Date(), rest: zapLate) }
         }
         queue = task
         await task.value
