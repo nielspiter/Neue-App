@@ -48,7 +48,9 @@ Eine offene Strecke gilt im Modell außerdem nie als „Aufenthalt“, denn mit 
 Der erste Lauf (52149561187) hing im Zufallstest über eine Stunde, unter Linux brauchte derselbe Test eine halbe Minute. Grund: Jede Angabe eines gespeicherten Flugs nachzuschlagen ist auf Apple-Geräten teuer, und die neue Regel fragte sehr oft. Ich habe ihn abgebrochen. Jetzt schreibt `Journey` jeden Flug einmal ab (`Leg`) und rechnet damit. Gezählte Zugriffe bei 40 Flügen: Start 2.001 → 1.799, Logbuch 28.272 → 1.560 (alter Stand → jetzt).
 
 ## Läufe
-@@LAEUFE@@
+- Lauf 52149561187: abgebrochen, der Zufallstest hing (siehe oben).
+- Lauf 52163255593 (Wegwerf-Zweig, Programmstand `3d287cbf9`): grün, 204 Tests, 0 Fehler.
+- Fotolauf 52169958691 (derselbe Stand): @@FOTOLAUF@@
 
 ## Offen
 - **Nahe Flughäfen sind eine Schätzung** nach Entfernung (Bahn oder Bus bis 800 km, Flughäfen einer Stadt bis 100 km). Sie wirkt nur auf Start, Plätze, Erinnerungen und Logbuch, nie auf Beträge.

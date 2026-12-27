@@ -1,13 +1,14 @@
 # Zyklus (Calendula), Lauf 1: Bericht des Bauers
 
-Stand: `claude/zyklus-leitbild`, Commit `a4a53b37c6ca8dbcacd5824893ce20d47ce0d7d2` (Basis 95b4ee1aa), [skip ci]. Auftrag: nachpruefung/Zyklus.md, N1–N4 und K1–K10.
+Stand: `claude/zyklus-leitbild`, Commit `da338a843a9ac2d997de86d9030786ed9d078474` (Basis 95b4ee1aa), [skip ci]. Gegenüber `a4a53b37c` kommen nur Beispielfälle für die Fotos und ein Test dazu. Auftrag: nachpruefung/Zyklus.md, N1–N4 und K1–K10.
 
 ## Prüflauf
 - **Mit Xcode steht noch kein Ergebnis fest.** Auf Anweisung des Hauptstrangs läuft dieser Stand über GitHub statt über den Mac: Prüfzweig `claude/pruef-zyklus1`, Commit `467549ff76e78f9c4458dc626fdf4d4099c5fe20` (App-Stand a4a53b37c, nur Intel-Mac, 150 Minuten und Liste „Zyklus“ geändert).
   - Bau und Tests: Lauf **52190067927** (CI). Übersetzungen und Proxy erfolgreich, „App bauen (Zyklus)“ wartet auf einen Mac.
-  - Voller Fotosatz: Lauf **52190226694** (Bildschirmfotos), angestoßen, noch ohne Fotos.
+  - Dieser Lauf prüft `a4a53b37c`. Die später ergänzten Beispielfälle und ihr Test `testDemoCasesOfTheNewPages` sind darin nicht enthalten.
+  - Voller Fotosatz: Lauf **52190558616** (Bildschirmfotos) auf `cfdf7233e50de73694f1a9aad1845be86e6bff0b` (App-Stand da338a843), noch ohne Fotos. Abgebrochen: 52190226694 (alter Stand) und 52190460071 (eigener Fehlstart, noch auf dem alten Stand).
 - Vor dem Start den Diff der Oberfläche und der Sperre noch einmal auf Übersetzungsfehler gelesen (Importe, async/MainActor, Typen in Ansichten): nichts gefunden, nichts geändert. Das ersetzt keinen Bau.
-- Hier unter Linux: alle Swift-Dateien ohne Syntaxfehler gelesen. Rechen- und Tagebuchteil übersetzt (Datenbank durch einfachen Ersatz vertreten): 107 Tests, 0 Fehler, davon 25 neue. Nicht dabei: 14 vorhandene Tests und der neue `testOpeningTheAppLogsNothing`; sie brauchen SwiftUI, den Kern oder die echte Datenbank.
+- Hier unter Linux: alle Swift-Dateien ohne Syntaxfehler gelesen. Rechen- und Tagebuchteil übersetzt (Datenbank durch einfachen Ersatz vertreten): 109 Tests, 0 Fehler, davon 26 neue. Nicht dabei: 13 vorhandene Tests und der neue `testOpeningTheAppLogsNothing`; sie brauchen SwiftUI, den Kern oder die echte Datenbank.
 - **Die Oberfläche (SwiftUI) und die Sperre wurden hier nicht auf Typfehler geprüft.** Dort sind Baufehler am ehesten möglich.
 - Gegenprobe: 18-mal je eine Änderung zurückgenommen, jedes Mal scheiterte der passende Test. Es waren gezielte Rücknahmen; gegen den kompletten alten Stand lassen sich die neuen Tests nicht übersetzen.
 - Die Excel-Kodierung (Windows-1252) kennt Linux hier nicht; im Linux-Lauf vertrat Latin-1 sie.
@@ -46,6 +47,6 @@ Texte in 8 Sprachen, Hilfe- und Datenschutzseite (Sperre, Nachfrage), Store-Text
 
 ## Offen
 - Ergebnis der beiden Läufe, danach alle Fotos ansehen.
-- Der Fotosatz zeigt mehrere neue Ansichten **nicht**, weil es dafür keine Beispieldaten gibt: Frage nach offenen Tagen, breites fruchtbares Fenster, Verlauf mit Lücke, Seite nach einer Schwangerschaft, Berichtsvorschau, Sperre.
+- Neue Motive im Fotosatz (30 bis 39 und vier in größter Schrift): offene Tage, breite fruchtbare Tage samt Kalender und Erklärung, Verlauf mit Lücke samt Erklärung, nach einer Schwangerschaft, Berichtsvorschau. Die Beispieldaten gibt es nur im Fotomodus der Debug-Fassung. Die Sperre bleibt eine Prüfung am Gerät.
 - Nur am Gerät prüfbar: Sperre, Abdeckung, Dateischutz (auch wenn das iPhone bei offener App gesperrt wird), Mitteilungen.
 - Beim Inhaber: Ja zu den fruchtbaren Tagen, Marke, Anschrift.

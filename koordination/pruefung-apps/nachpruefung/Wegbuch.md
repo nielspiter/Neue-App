@@ -97,3 +97,71 @@ Zu M11, kurze Netzsuche am 27.12., nur Zweitquellen, nicht an der amtlichen Seit
 - Kauf, Gratis-Test, Erinnerung und Wiederherstellen in der Testumgebung von Apple.
 - PDF und Tabelle ansehen, Tabelle in Excel und Numbers öffnen.
 - Fotos aller Seiten: nicht Teil dieser Prüfung.
+
+# 28.12., Funktion nach Lauf 1
+
+Frischer Prüfer, nichts gebaut. Geprüft: `5767547bc` gegen `e32e6d5af`; der App-Code gleicht dem auf dem Mac getesteten `721bbc35a` (Unterschied nur Prüflauf-Dateien). Nur Funktion, keine Design-Noten.
+
+- **Tests:** 145, dazugekommen 30, keiner entfernt. Laut Hauptstrang auf dem Mac ohne Fehler. Bei GitHub wartet Lauf 52180954237 noch auf den Bau, der Fotolauf 52189942372 ebenso (kein Mangel).
+- **Selbst unter Linux:** 129 der 145 Tests und neun eigene Rechenbeispiele, in Berliner Zeit; dieselben Tests auch in New Yorker und indischer Zeit. Rot nur `testPdfContainsData`, weil der Linux-Ersatz kein PDF erzeugt. In neuseeländischer Zeit fällt zusätzlich der alte Test `testDueLineNamesOnlyTripsOfTheNextDeadline`; er rechnet fest mit Berliner Tagen, kein App-Fehler.
+- **Gegenprobe:** Neun Änderungen einzeln zurückgenommen (M1, M2, M4, M5, M6, M7, M9, K1, K2). Jedes Mal schlug ein Test an oder brach ab.
+
+**Urteil: noch nicht bestanden, knapp.** Ein mittlerer Mangel (N1), fünf kleine. M1 bis M5 und M7 bis M11 sind behoben. M6 ist behoben, was gleiche Zahlen in App und PDF angeht; die gemeinsame Summe ist aber bei Fahrten ohne Tachostand falsch.
+
+## 1. Die gemeldeten Mängel
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| M1 Erkannte Fahrten bei vergessener Aufzeichnung | bestanden | LogbookStore `addDetected`; Vermerk „überschneidet sich“ in Liste, Prüfliste, PDF und Tabelle; kein Doppel nach Absturz |
+| M2 Startstand beim Beenden, Rückfrage vor Verwerfen | bestanden | OdometerSheet `stopPage`, `testStartReadingCanBeCorrectedWhenEnding` |
+| M3 Zugang fällt unterwegs weg | bestanden | AutoTracker `stopAll`; erst gemerkt, dann Zwischenstand gelöscht |
+| M4 Tunnel und Stau | bestanden | nachgerechnet, 100 km/h: Stau 10 Minuten eine Fahrt, Stau 16 Minuten oder Sensor „steht“ zwei Fahrten, immer 33,3 von 33,3 km |
+| M5 Lücken am Rand | bestanden | `Rules.gaps` mit Ständen; Beispiel 50 und 120 km |
+| M6 App und PDF gleich | teils | gleiche Quelle `ReportFacts`, Widersprüche in der Prüfliste; Summe: N1 |
+| M7 Tabelle für deutsches Excel | bestanden | Komma, Semikolon, Datum, Fahrtart und Lücken; Datei selbst nicht in Excel geöffnet |
+| M8 Zusammenführen | bestanden mit Rest | verschiedene Fahrtart oder Lücke im Tacho gesperrt, Ergebnis wird vorher genannt; Rest k2 |
+| M9 Kennzeichen im Protokoll | bestanden | auch nach Sicherung und Wiederherstellen stimmig (– → A, dann A → C, dazwischen die Zeile zum Einlesen) |
+| M10 Einlesen mit Spur | bestanden | Zeile mit Prüfsumme des ersetzten Buchs; zweimal nacheinander eingelesen: zwei Zeilen, Kette in Ordnung |
+| M11 Österreich, Schweiz | bestanden | RulesView und Bericht: „keine geprüfte Liste“, in 8 Sprachen |
+| K1 Enddatum, K2 Silvester, K3 Zeitzone | bestanden | auch über Zeitumstellung in Berlin und New York und in vier Anzeigezonen nachgerechnet |
+| K4 gerechnete Stände | bestanden mit Rest | gerundet und vermerkt; Rest k3 |
+| K5 erstes Entsperren | bestanden im Quelltext | AutoTracker `readSettings`, `catchUp`; nur am iPhone prüfbar |
+| K6 Aufteilen über Gratis-Grenze, K7, K8, K9 | bestanden | je Test; Stichwort „1%-regel“ weg; C617.1 in PrivacyInfo.xcprivacy |
+| Alte Bücher | bestanden | `testOldBookAndDetectorStateStayReadable`: alte Zeilen unverändert, alter Zwischenstand lesbar |
+| Kein Versprechen zum Finanzamt | bestanden | keine Zusage in den 8 Sprachen oder in STORE.md |
+| 8 Sprachen, Datenblatt | bestanden | `check_strings.py`: „Übersetzungen OK“; Zeitzone und Vermerke stehen in APP.md, neu verlässt nichts das Gerät |
+
+## 2. Mittlerer Mangel
+
+**N1: Fahrten ohne Tachostand zählen doppelt, ohne Hinweis.**
+
+- **Häufigkeit:** Alltag bei eingeschalteter Fahrterkennung. Jede erkannte Fahrt kommt ohne Tachostände ins Buch; über die Mitteilung als „Privat“ eingeordnet bleibt sie so. Es reicht, dass danach ein Stand abgelesen wird (daran erinnert die App jeden Monat) oder eine Fahrt mit Tachostand folgt.
+- **Ablauf, nachgerechnet:** abgelesen 1.000 am 1.12., zwei erkannte Fahrten mit 12 und 20 km, abgelesen 1.032 am 31.12. Der Bericht nennt „Noch nicht eingeordnet 12 km“, „Pflichtangaben fehlen 20 km“, „Lücken 32 km“ und „Gefahren insgesamt 64 km“. Der Tacho sagt 32 km. Zweites Beispiel, ohne Ablesen: Fahrt 1.000 bis 1.020, dieselben zwei Fahrten, Fahrt 1.052 bis 1.060: 92 statt 60 km.
+- **Wo:** App („von 64 km gefahren“), PDF und Tabelle, deren Kilometerspalte ebenfalls 64 ergibt. In der Tabelle steht an der Lücke „Für diese Kilometer gibt es keine Fahrt im Buch“, obwohl beide Fahrten eine Zeile darüber stehen.
+- **Folge:** falsche Gesamtzahl im Bericht fürs Finanzamt. Die Prüfliste schickt mit „Lücke schließen“ außerdem dazu, dieselben Kilometer noch einmal einzutragen.
+- **Ursache:** `RoadSum` (Road.swift) addiert offene Fahrten und Lücken; `Rules.gaps` (Logbook.swift) übergeht Fahrten ohne beide Stände. Die Summe in der App gab es schon vorher; mit den abgelesenen Ständen (M5) tritt der Fehler jetzt öfter auf und steht neu in PDF und Tabelle.
+- **Lösung:** Fahrten ohne Tachostand, die zeitlich zwischen den beiden Ständen einer Lücke liegen, von den fehlenden Kilometern abziehen (nie unter null) und an der Lücke nennen: „davon 32 km in Fahrten ohne Tachostand“. Bleibt nichts Nennenswertes übrig, keine Lücke zählen, nur „Tachostände ergänzen“. In App, PDF und Tabelle über `ReportFacts`.
+- **Test:** beide Beispiele; „Gefahren insgesamt“ gleich Endstand minus Anfangsstand (32 und 60), die Kilometerspalte der Tabelle ergibt dasselbe. Dazu: echte Lücke von 50 km mit einer erkannten Fahrt von 12 km ergibt 38 fehlende km.
+
+## 3. Kleine Mängel
+
+| Nr. | Was | Lösung und Test |
+|---|---|---|
+| k1 | Beginnt der Zeitraum mit einer Lücke, passt der Kopf nicht zur Summe: letzte Fahrt im November endet bei 1.000, erste im Dezember läuft von 1.050 bis 1.080. Bericht: Anfang 1.050, Ende 1.080, gefahren 80 km | Als Anfangsstand den Stand vor der Lücke nehmen (`Rules.odoRange`). Test: Ende minus Anfang gleich gefahren |
+| k2 | Zusammenführen nach langer Funkstille verliert den Hinweis „dazwischen liegen etwa 33 km“ (`Rules.merge` übernimmt `unseenKm` der zweiten Fahrt nicht). Das Ergebnis mit 32 km wird gezeigt, die fehlende Strecke nicht | Hinweis übernehmen und in der Rückfrage nennen. Test: zweite Fahrt mit 33 km Hinweis |
+| k3 | Ein übernommener Tachostand bleibt „gerechnet, nicht abgelesen“, auch wenn man nachsieht und genau dieser Wert stimmt; bestätigen geht nicht. Umgekehrt trägt die nächste Fahrt mit demselben Startstand keinen Vermerk | Knopf „So abgelesen“, Vermerk auf den Folgestand übertragen. Test: beide Fälle |
+| k4 | „Tacho weicht von der gemessenen Strecke ab“ steht in PDF und Tabelle, zählt aber nicht in der Prüfliste. Die App kann „Keine Angaben offen“ zeigen | Als Punkt aufnehmen (`TaxCheck`). Test: Tacho 70 km, gemessen 20 km |
+| k5 | Meldet der Sensor in voller Fahrt einige Minuten „nicht im Auto“, fehlen Kilometer: nachgerechnet 38,3 von 44,4 km. Der Hinweis an der nächsten Fahrt nennt die 6,1 km, also nicht still | Bei Tempo über 30 km/h weiterzählen. Test: 6,5 Minuten falsche Meldung bei 100 km/h |
+
+## 4. Geänderte alte Tests
+
+Vier Stellen, keine abgeschwächt. Tabelle: neuer Aufbau, gleiche Aussage. Route: 1.018 statt 1.017,5 ist richtig, ein Tacho zeigt ganze Kilometer. Sicherung: jetzt strenger, altes Buch Zeile für Zeile plus genau eine Zeile. Es fehlt ein Test mit Fahrten ohne Tachostand zwischen zwei Ständen; `testReportFactsAddUpToTheOdometer` prüft nur Fahrten mit Ständen.
+
+**Verlorene Funktionen:** keine. Zusammenführen bei verschiedener Fahrtart oder Lücke ist bewusst gesperrt.
+
+## 5. Wartet auf Fotos, Mac oder iPhone
+
+- GitHub-Lauf und Fotos: Beenden-Seite mit Startstand, Prüfliste, Pflichtangaben, Zusammenführen.
+- Echte Fahrt mit Tunnel und Stau, Neustart mit gesperrtem iPhone, Standort während der Fahrt entziehen.
+- PDF ansehen, Tabelle in Excel und Numbers öffnen.
+- Kauf, Gratis-Test und Wiederherstellen.
