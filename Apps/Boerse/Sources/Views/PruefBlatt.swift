@@ -275,7 +275,9 @@ struct EntwurfFormular: View {
     private func warum(_ feld: PruefFeld, gelesen: Bool) -> String {
         if gelesen {
             if feld == .art { return entwurf.storno ? T("check.storno") : T("check.named", entwurf.titel(feld)) }
-            return feld == .datum ? T("check.date.hint", entwurf.titel(.datum)) : T("open.compare")
+            // Auf zwei von drei Käufen und Verkäufen, die so fragen, ist der gelesene Tag nicht der Handelstag: Das muss vor der Antwort dastehen.
+            if feld == .datum { return entwurf.tagIstNebentag ? T("check.date.side") : T("check.date.hint", entwurf.titel(.datum)) }
+            return T("open.compare")
         }
         if feld == .steuern, entwurf.vorSteuern { return T(entwurf.nenntSteuermitteilung ? "open.taxletter" : "open.beforetax") }
         if entwurf.ohneKurs(feld) { return T("open.norate") }

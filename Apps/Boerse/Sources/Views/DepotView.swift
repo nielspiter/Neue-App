@@ -226,7 +226,7 @@ struct DepotView: View {
 
     private var bandlage: Bandlage? {
         guard streifen?.imDepotwert == true else { return nil }
-        return schriftgroesse.isAccessibilitySize || Geraet.breite < 350 ? .schmal : .weit
+        return schriftgroesse.isAccessibilitySize || Geraet.breite < 350 ? Bandlage.schmal : Bandlage.weit
     }
 
     private var jetzigerStand: Stand {

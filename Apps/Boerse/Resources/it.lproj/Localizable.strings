@@ -404,6 +404,7 @@
 "open.beforetax" = "Il totale su questo documento è prima delle imposte.";
 "open.left" = "Ancora da completare: %@.";
 "check.date.hint" = "È sul documento, ma non chiaramente come «%@».";
+"check.date.side" = "Può essere la data valuta. L’operazione è di solito precedente.";
 "check.sum.two" = "Con commissioni e imposte risultano %1$@. I due accrediti sul documento danno insieme %2$@. Verifichi.";
 "capture.foreign.rate" = "Documento in %1$@. Cambio indicato sul documento: %2$@.";
 "capture.foreign.unsure" = "Documento in %1$@. Il cambio non è stato letto con certezza. Inserisca gli importi in %2$@.";

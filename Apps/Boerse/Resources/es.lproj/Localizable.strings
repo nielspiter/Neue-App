@@ -404,6 +404,7 @@
 "open.beforetax" = "El total de este justificante es antes de impuestos.";
 "open.left" = "Falta por completar: %@.";
 "check.date.hint" = "Figura en el justificante, pero no claramente como «%@».";
+"check.date.side" = "Puede ser la fecha valor. La operación suele ser anterior.";
 "check.sum.two" = "Con comisiones e impuestos resultan %1$@. Los dos abonos del justificante suman %2$@. Revíselo.";
 "capture.foreign.rate" = "Documento en %1$@. Cambio según el documento: %2$@.";
 "capture.foreign.unsure" = "Documento en %1$@. El tipo de cambio no se ha leído con seguridad. Introduzca los importes en %2$@.";

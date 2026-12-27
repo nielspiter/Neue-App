@@ -82,6 +82,7 @@ final class RundeDreizehnTests: XCTestCase {
     func testReadValueIsShownAndMissingIsMissing() {
         let e = lies(nachfrage), valuta = tag(2026, 11, 20).local(date: .numeric, time: .omitted)
         XCTAssertEqual(e.fraglich(.datum), valuta)
+        XCTAssertTrue(e.tagIstNebentag, "die Frage sagt, dass es die Valuta sein kann")
         XCTAssertNil(e.fraglich(.gebuehren), "verwischt")
         XCTAssertNil(e.fraglich(.kurs), "bewiesen")
         // Der Satz über „Speichern“ sagt nicht, dass der Tag fehlt.

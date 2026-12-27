@@ -404,6 +404,7 @@
 "open.beforetax" = "Het totaal op dit afschrift is vóór belasting.";
 "open.left" = "Nog open: %@.";
 "check.date.hint" = "Staat op het afschrift, maar niet duidelijk als „%@”.";
+"check.date.side" = "Dit kan de valutadatum zijn. De handelsdag ligt meestal eerder.";
 "check.sum.two" = "Met kosten en belastingen is dat %1$@. De twee bijschrijvingen op het afschrift zijn samen %2$@. Controleer dit.";
 "capture.foreign.rate" = "Document in %1$@. Koers volgens het document: %2$@.";
 "capture.foreign.unsure" = "Document in %1$@. De wisselkoers is niet zeker gelezen. Vul de bedragen in %2$@ in.";

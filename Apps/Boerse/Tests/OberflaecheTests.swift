@@ -157,7 +157,8 @@ final class OberflaecheTests: XCTestCase {
     /// Das Band vom Streifen läuft neben den schmaleren Blättern an Summe und Positionen vorbei und endet in der Zeile der geänderten Position.
     /// Bis zum Rand des Bildschirms bleiben mindestens 16. `voll`: Breite des Inhalts, der Bildschirm ist auf beiden Seiten 20 breiter.
     func testStripBandCoversNoNumber() {
-        for (voll, lage) in [(CGFloat(362), DepotView.Bandlage.weit), (280, .schmal)] {
+        let faelle: [(CGFloat, DepotView.Bandlage)] = [(362, .weit), (280, .schmal)]
+        for (voll, lage) in faelle {
             let blatt = voll - lage.platz
             let zeile = CGRect(x: 17, y: 14, width: blatt - 34, height: 18), zahl = CGRect(x: 17, y: 98, width: blatt - 40, height: 55.44)
             let position = CGRect(x: 17, y: 230, width: blatt - 34, height: 38)
