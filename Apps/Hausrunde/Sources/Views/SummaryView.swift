@@ -509,6 +509,8 @@ struct SummaryView: View {
             .contentShape(Rectangle())
             .onTapGesture { ringed = false }
             Text(name).font(ring.isBest ? S.text(17, weight: .medium) : S.head(22)).foregroundStyle(S.ink).fixedSize(horizontal: false, vertical: true)
+                // Größte Schrift: nicht größer als der Satz darüber.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([name, TodayView.spokenRing(ring.last)].compactMap { $0 }.joined(separator: ". "))

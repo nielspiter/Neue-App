@@ -123,14 +123,17 @@ final class Runde12Tests: XCTestCase {
                 recorder.now = { clock }
                 XCTAssertTrue(recorder.start(sport: .run, target: target, candidates: []))
                 var shown = 0
+                let whole = RouteMath.length(run)
                 for p in run {
                     clock = start + p.time
                     recorder.handle([Recorder.Fix(lat: p.lat, lon: p.lon, alt: nil, accuracy: 5, speed: 3.3, time: clock)])
                     guard let gap = recorder.gap else { continue }
                     shown += 1
                     XCTAssertEqual(gap, wanted, accuracy: 1, "\(label), nach \(Int(recorder.distance)) m")
-                    // Das Bestzeit-Ich steht um denselben Abstand weiter vorn oder hinten.
-                    if recorder.distance > 200, recorder.distance < 4000 { XCTAssertEqual(recorder.bestDistance - recorder.distance, wanted / 0.3, accuracy: 6, label) }
+                    // Das Bestzeit-Ich steht um denselben Abstand weiter vorn oder hinten, bis ins Ziel. Endet der Weg dort, wartet es am Ziel: Weiter als der Rest
+                    // des Wegs ist es nie voraus. Auf dem Rundweg läuft es über den Startpunkt weiter.
+                    let ahead = way.name == "Rundweg" ? wanted / 0.3 : min(wanted / 0.3, whole - recorder.distance)
+                    if recorder.distance > 200 { XCTAssertEqual(recorder.bestDistance - recorder.distance, ahead, accuracy: 4, "\(label), nach \(Int(recorder.distance)) m") }
                 }
                 XCTAssertGreaterThan(shown, run.count - 15, label)
                 let last = try XCTUnwrap(recorder.gap, label), done = try XCTUnwrap(recorder.finish(), label)

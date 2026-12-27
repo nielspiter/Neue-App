@@ -26,13 +26,14 @@ struct HistoryView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     PageTitle(T("history.title"))
                     if let first = activities.last {
-                        Text(T("history.summary", activities.count,
-                               first.start.formatted(.dateTime.month(.wide).year().locale(LanguageChoice.locale))))
+                        // Größte Schrift: nur die Zahl, sonst stünde vom Inhalt nichts mehr auf der ersten Seite.
+                        Text(typeSize.isAccessibilitySize ? Self.units(activities.count)
+                             : T("history.summary", activities.count, first.start.formatted(.dateTime.month(.wide).year().locale(LanguageChoice.locale))))
                             .font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 SegmentRow(items: [("week", T("history.week")), ("month", T("history.month")), ("year", T("history.year"))],
-                           selection: $scope)
+                           selection: $scope, menu: true)
                 if activities.isEmpty {
                     Text(T("history.empty")).font(S.text(17)).foregroundStyle(S.ink).fixedSize(horizontal: false, vertical: true).padding(.vertical, 6)
                 } else if scope == "week" {
@@ -114,7 +115,7 @@ struct HistoryView: View {
             ForEach(weekStarts, id: \.self) { start in
                 let items = activities.filter { cal.isDate($0.start, equalTo: start, toGranularity: .weekOfYear) }
                 VStack(alignment: .leading, spacing: 0) {
-                    SectionLabel(text: weekTitle(start), trailing: items.count == 1 ? T("history.units.one") : T("history.units", items.count), isStrong: true)
+                    SectionLabel(text: weekTitle(start), trailing: Self.units(items.count), isStrong: true)
                         .padding(.bottom, 6)
                     ForEach(items) { a in
                         Hairline()
@@ -200,8 +201,9 @@ struct HistoryView: View {
     private func periods(_ unit: Calendar.Component) -> some View {
         let groups = Dictionary(grouping: activities) { cal.dateInterval(of: unit, for: $0.start)?.start ?? $0.start }
         let keys = groups.keys.sorted(by: >)
+        let all = RoutesView.entries(routes, activities)
         let maxKm = keys.map { k in groups[k]!.reduce(0) { $0 + $1.distance } }.max() ?? 1
-        return VStack(spacing: 0) {
+        return LazyVStack(spacing: 0) {
             ForEach(keys, id: \.self) { k in
                 let items = groups[k] ?? []
                 let total = items.reduce(0) { $0 + $1.distance }
@@ -215,14 +217,54 @@ struct HistoryView: View {
                         Text("\(Units.distance(total)) \(Units.distanceUnit)").font(S.num(20, bold: false)).foregroundStyle(S.ink).monospacedDigit()
                     }
                     GeometryReader { geo in
-                        Capsule().fill(S.ink).frame(width: max(8, geo.size.width * total / max(maxKm, 1)), height: 8)
+                        Capsule().fill(S.ink).frame(width: max(8, geo.size.width * total / max(maxKm, 1)), height: 5)
                     }
-                    .frame(height: 8)
+                    .frame(height: 5)
                     Text(T(items.count == 1 ? "history.periodLine.one" : "history.periodLine", items.count, RouteMath.durationText(items.reduce(0) { $0 + $1.moving }),
                            items.filter { $0.routeID != nil }.count))
                         .font(S.text(14)).foregroundStyle(S.sub)
+                    rings(Self.rounds(all, in: items)).padding(.top, 8)
                 }
                 .padding(.top, k == keys.first ? 4 : 16).padding(.bottom, 18)
+            }
+        }
+    }
+
+    private static func units(_ count: Int) -> String { count == 1 ? T("history.units.one") : T("history.units", count) }
+
+    /// Die Hausrunden dieser Zeit mit genau ihren Läufen, die häufigste zuerst. Grün ist ein Ring nur, wenn die Bestzeit in diese Zeit fiel.
+    static func rounds(_ all: [RoutesView.Entry], in items: [Activity]) -> [RoutesView.Entry] {
+        let ids = Set(items.map(\.id))
+        return all.compactMap { one in
+            let runs = one.runs.filter { ids.contains($0.id) }
+            guard !runs.isEmpty else { return nil }
+            return RoutesView.Entry(route: one.route, runs: runs, best: one.best.flatMap { ids.contains($0.id) ? $0 : nil })
+        }
+        .sorted { $0.runs.count > $1.runs.count }
+    }
+
+    /// Je Runde ihre Form mit so vielen Ringen wie Läufen (höchstens sechs, daneben steht die Zahl). Drei nebeneinander, dann „+2“.
+    @ViewBuilder private func rings(_ rounds: [RoutesView.Entry]) -> some View {
+        let large = typeSize.isAccessibilitySize, shown = rounds.prefix(3), rest = rounds.count - shown.count
+        if !shown.isEmpty {
+            let row = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 20)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            row {
+                ForEach(shown) { one in
+                    VStack(alignment: .leading, spacing: 4) {
+                        RingThumb(route: one.route, runs: one.runs, best: one.best, size: CGSize(width: 84, height: 72), style: .period)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(verbatim: Hyphens.soft(one.route.name)).foregroundStyle(S.ink).lineLimit(large ? nil : 2)
+                            Text(verbatim: "\(one.runs.count)×").foregroundStyle(S.sub).monospacedDigit()
+                        }
+                        .font(S.text(13)).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(one.route.name), \(TodayView.times(one.route.sport, one.runs.count))")
+                }
+                // Wenige Runden bleiben so breit wie drei, damit sie Monat für Monat untereinander stehen.
+                if !large { ForEach(shown.count..<3, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) } }
+                if rest > 0 { Text(verbatim: "+\(rest)").font(S.text(15)).foregroundStyle(S.sub).frame(minHeight: large ? 0 : 72) }
             }
         }
     }

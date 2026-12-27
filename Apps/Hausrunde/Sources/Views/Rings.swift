@@ -102,7 +102,7 @@ struct RingWord: Equatable {
     var title: String
     var value: String
     var isSlower = false
-    /// Gehört zum grünen Ring, sonst zum äußersten.
+    /// Gehört zum grünen Ring, sonst zum äußersten oder zum gewählten.
     var isBest: Bool
 
     @MainActor static func words(best: Activity?, last: Activity?, on route: HomeRoute, bestOnly: Bool = false) -> [RingWord] {
@@ -118,6 +118,18 @@ struct RingWord: Equatable {
             out.append(RingWord(title: title, value: note, isBest: false))
         }
         return out
+    }
+
+    /// Statt „zuletzt“ der gewählte Lauf: „4. Dez.“ über „+1:20“. War er nicht die ganze Runde, steht da, warum, und passt das nicht, seine Zeit.
+    @MainActor static func chosen(_ run: Activity, best: Activity?, on route: HomeRoute, width: CGFloat, size: CGFloat) -> RingWord {
+        let title = run.start.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)), time = RouteMath.durationText(run.moving)
+        let fit = Library.fit(run, on: route)
+        if fit == .whole, let best {
+            let gap = RouteMath.shownGap(run.moving, best.moving)
+            return RingWord(title: title, value: run.id == best.id ? time : Units.gap(gap), isSlower: gap > 0, isBest: run.id == best.id)
+        }
+        let word = Self.note(fit) ?? time
+        return RingWord(title: title, value: TextWidth.of(word, "Jost-SemiBold", size * 0.75) <= width ? word : time, isBest: false)
     }
 
     /// „zuletzt kürzer“ ohne das erste Wort, das schon darüber steht.
@@ -154,10 +166,14 @@ struct RingDrawing: View, Animatable {
     var words: [RingWord] = []
     /// Linke Kante der Wörter und ihre Schriftgrößen.
     var wordsAt: CGFloat = 0
+    /// Breite ihrer Spalte; 0 = so breit wie nötig.
+    var wordsWidth: CGFloat = 0
     var titleSize: CGFloat = 14
     var valueSizes: [CGFloat] = []
     /// Name des Kilometers, den der Satz nennt („km 6“), außen neben seinem Stück.
     var mark: String?
+    /// Der gewählte Lauf (0 = ältester): Sein Ring steht kräftig in Tinte, die anderen treten zurück; Grün bleibt.
+    var chosen: Int?
 
     var animatableData: Double {
         get { grow }
@@ -189,15 +205,21 @@ struct RingDrawing: View, Animatable {
         let style = picture.style
         for (i, old) in picture.core.enumerated() {
             let isTen = i < picture.tens
+            var ctx = ctx
+            if chosen != nil { ctx.opacity = 0.45 }
             ctx.stroke(closed(old), with: .color(isTen ? S.tens : S.ring), style: Self.round(isTen ? 1.6 : style.ring))
         }
         for ring in picture.rings {
             // Der neueste Ring läuft einmal um die Runde.
             let path = ring.isNewest && grow < 1 ? grown(ring) : closed(ring.points)
             if ring.isBest {
-                let width = ring.isNewest ? style.newestBest : style.best
+                let width = (ring.isNewest ? style.newestBest : style.best) + (ring.place == chosen ? 1.5 : 0)
                 if style.hasEdge, light { ctx.stroke(path, with: .color(S.flagEdge), style: Self.round(width + 1)) }
                 ctx.stroke(path, with: .color(S.flag), style: Self.round(width))
+            } else if let chosen {
+                var ctx = ctx
+                if ring.place != chosen { ctx.opacity = 0.45 }
+                ctx.stroke(path, with: .color(ring.place == chosen ? S.ink : S.ring), style: Self.round(ring.place == chosen ? 3.5 : style.ring))
             } else if ring.isNewest, picture.isOnLine {
                 // Die Farben liegen auf der Strecke: Der Ring zeigt nur, dass es dieser Lauf ist.
                 ctx.stroke(path, with: .color(S.sub), style: Self.round(1.5))
@@ -254,15 +276,20 @@ struct RingDrawing: View, Animatable {
             // Das Wort zum letzten Lauf kommt, wenn sein Ring herum ist.
             if !word.isBest, grow < 1 { continue }
             let y = heights[i]
-            let ring = word.isBest ? (picture.rings.first { $0.isBest } ?? outer) : outer
-            if let x = RingPicture.rightmost(of: ring.points, at: y) {
+            // Ein älterer Lauf ohne eigenen Ring (nur mit VoiceOver zu wählen) bekommt keinen Strich zu einem fremden.
+            let other = chosen == nil ? outer : picture.rings.first { $0.place == chosen }
+            let ring = word.isBest ? (picture.rings.first { $0.isBest } ?? outer) : other
+            if let ring, let x = RingPicture.rightmost(of: ring.points, at: y) {
                 var stem = Path()
                 stem.move(to: CGPoint(x: x, y: y))
                 stem.addLine(to: CGPoint(x: wordsAt - 6, y: y))
                 ctx.stroke(stem, with: .color(S.ink), style: Self.round(1.5))
                 ctx.fill(Path(ellipseIn: CGRect(x: x - 3, y: y - 3, width: 6, height: 6)), with: .color(S.ink))
             }
-            let title = Text(verbatim: word.title).font(.custom("Jost-Medium", fixedSize: titleSize)).foregroundStyle(S.sub)
+            // Ein langes Datum schrumpft in seine Spalte: Die Ringe bleiben beim Wählen gleich groß.
+            let wide = TextWidth.of(word.title, "Jost-Medium", titleSize)
+            let small: CGFloat = wordsWidth > 0 && wide > wordsWidth ? titleSize * wordsWidth / wide : titleSize
+            let title = Text(verbatim: word.title).font(.custom("Jost-Medium", fixedSize: small)).foregroundStyle(S.sub)
             let value = Text(verbatim: word.value).font(.custom("Jost-SemiBold", fixedSize: valueSizes[i])).foregroundStyle(word.isSlower ? S.behind : S.ink)
             ctx.draw(title, at: CGPoint(x: wordsAt, y: y - (large ? 26 : 20.5)), anchor: .leading)
             ctx.draw(value, at: CGPoint(x: wordsAt, y: y), anchor: .leading)
@@ -310,6 +337,8 @@ struct RouteRings: View {
     /// Neueste zuerst.
     let runs: [Activity]
     let best: Activity?
+    /// „Eine Runde“: Antippen oder waagrecht Ziehen wählt den Lauf eines Rings. nil auf „Heute“, dort ist nichts zu wählen.
+    var chosen: Binding<UUID?>?
     @State private var grow = 1.0
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -318,19 +347,24 @@ struct RouteRings: View {
 
     var body: some View {
         // Sehr große Schrift: Das Wort zum letzten Lauf steht unter dem Namen.
-        let words = RingWord.words(best: best, last: runs.first, on: route, bestOnly: typeSize.isAccessibilitySize)
+        let usual = RingWord.words(best: best, last: runs.first, on: route, bestOnly: typeSize.isAccessibilitySize)
         let title = min(CGFloat(titleSize), 20), value = min(CGFloat(valueSize), 22)
         // Lange Wörter („por otro camino“) schrumpfen, sonst bliebe für die Ringe zu wenig.
-        let sizes = words.map { word in min(value, max(13, value * 124 / max(TextWidth.of(word.value, "Jost-SemiBold", value), 1))) }
-        let wide = zip(words, sizes).map { word, size in
-            max(TextWidth.of(word.title, "Jost-Medium", title), TextWidth.of(word.value, "Jost-SemiBold", size))
+        // Die Spalte richtet sich nach den Wörtern ohne Auswahl: Beim Wählen springt nichts.
+        let wide = usual.map { word in
+            let size = Self.size(of: word, value, room: 124, least: 13)
+            return max(TextWidth.of(word.title, "Jost-Medium", title), TextWidth.of(word.value, "Jost-SemiBold", size))
         }
-        let column = (wide.max() ?? 0).rounded(.up)
+        let column = (wide.max() ?? 0).rounded(.up), picked = runs.first { $0.id == chosen?.wrappedValue }
+        let words = picked.map { Self.words(usual, chosen: $0, best: best, on: route, width: column, size: value) } ?? usual
+        let sizes = words.map { Self.size(of: $0, value, room: picked == nil ? 124 : min(column, 124), least: picked == nil ? 13 : 11) }
         GeometryReader { geo in
-            let room = words.isEmpty ? geo.size.width : geo.size.width - column - 34
+            let room = usual.isEmpty ? geo.size.width : geo.size.width - column - 34
             let size = CGSize(width: min(room, 300), height: geo.size.height)
             RingLoader(plan: RingPlan(route: route, runs: runs, best: best, style: .today), size: size, shape: { route.shape }) { picture in
-                RingDrawing(picture: picture, grow: grow, words: words, wordsAt: geo.size.width - column, titleSize: title, valueSizes: sizes)
+                RingDrawing(picture: picture, grow: grow, words: words, wordsAt: geo.size.width - column, wordsWidth: picked == nil ? 0 : column, titleSize: title,
+                            valueSizes: sizes, chosen: picked.flatMap { Self.place(of: $0, in: runs) })
+                    .modifier(RingChoice(isOn: chosen != nil) { choose(picture.run(at: $0), drags: $1) })
             }
         }
         .onChange(of: runs.count) { old, new in
@@ -341,6 +375,52 @@ struct RouteRings: View {
                 try? await Task.sleep(for: .seconds(0.5))
                 withAnimation(.easeInOut(duration: RingDrawing.lap)) { grow = 1 }
             }
+        }
+    }
+}
+
+extension RouteRings {
+    /// Schriftgröße eines Werts: `size`, kleiner, wenn er sonst breiter als `room` wäre, nie unter `least`.
+    static func size(of word: RingWord, _ size: CGFloat, room: CGFloat, least: CGFloat) -> CGFloat {
+        min(size, max(least, size * room / max(TextWidth.of(word.value, "Jost-SemiBold", size), 1)))
+    }
+
+    /// Platz eines Laufs auf den Ringen, 0 = ältester; `runs`: neueste zuerst.
+    static func place(of run: Activity, in runs: [Activity]) -> Int? { runs.firstIndex { $0.id == run.id }.map { runs.count - 1 - $0 } }
+
+    /// Der gewählte Lauf ersetzt „zuletzt“, ist er die Bestzeit, bleibt nur sie mit ihrem Tag.
+    static func words(_ usual: [RingWord], chosen run: Activity, best: Activity?, on route: HomeRoute, width: CGFloat, size: CGFloat) -> [RingWord] {
+        let word = RingWord.chosen(run, best: best, on: route, width: width, size: size)
+        return word.isBest ? [word] : usual.filter(\.isBest) + [word]
+    }
+
+    /// Ein Tipp auf den gewählten Ring oder daneben nimmt die Wahl zurück; beim Ziehen bleibt der letzte stehen.
+    private func choose(_ place: Int?, drags: Bool) {
+        guard let chosen else { return }
+        let id = place.flatMap { runs.indices.contains(runs.count - 1 - $0) ? runs[runs.count - 1 - $0].id : nil }
+        if drags, id == nil || id == chosen.wrappedValue { return }
+        let next = id == chosen.wrappedValue ? nil : id
+        guard next != chosen.wrappedValue else { return }
+        chosen.wrappedValue = next
+        Haptics.tick()
+    }
+}
+
+/// Tippen oder waagrecht ziehen; senkrecht rollt die Seite weiter.
+private struct RingChoice: ViewModifier {
+    let isOn: Bool
+    let at: (CGPoint, Bool) -> Void
+
+    func body(content: Content) -> some View {
+        if isOn {
+            content.contentShape(Rectangle())
+                .onTapGesture { at($0, false) }
+                .gesture(DragGesture(minimumDistance: 12).onChanged { drag in
+                    guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
+                    at(drag.location, true)
+                })
+        } else {
+            content
         }
     }
 }

@@ -515,7 +515,8 @@ struct RouteResult: View {
 
     /// Lauf und ganze Runde liegen in derselben Einpassung.
     static func place(_ points: [GeoPoint], whole: [GeoPoint], in size: CGSize) -> ((GeoPoint) -> CGPoint)? {
-        RouteGlyph.projector(whole + points, in: size, inset: whole.isEmpty ? inset : 14)
+        // In der niedrigen Zeichnung (Fehlerhinweis auf dem kleinen iPhone) reicht ein Rand, in den die Zahlen gerade passen: Sonst bliebe von der Runde kaum etwas.
+        RouteGlyph.projector(whole + points, in: size, inset: whole.isEmpty ? (hasRoomForLens(size.height) ? inset : 30) : 14)
     }
 
     /// Ein Stück der Linie in einer Farbe und Stärke.

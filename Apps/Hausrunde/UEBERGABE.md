@@ -97,3 +97,8 @@ Wecker: „Wecker › Laufen & Rad (Teil 4) (stündlich)“ trig_017NqR96bhiUmNa
 - TestFlight-Ablauf trägt die Health-Berechtigung ins Archiv ein (`Config/archiv_berechtigungen.txt`). Am Gerät noch nicht geprüft.
 - Design: Rennen auf der Form der Runde mit Lupe, Wortlaut statt Vorzeichen, eine Hauptkarte auf Heute, Wochensäulen, Menüleiste „classic“ (Startknopf fehlt auf Heute).
 - Offen: Feldtest (30 Min. gesperrt, Ampel, zweimal dieselbe Runde), einfache Trainingspläne (SOLL 2).
+
+## 27.12.2026: Runde 11 und 12
+- Abstand unterwegs rechnet `Track/Rival.swift`: am selben Ort, ohne Sprünge. Von A nach B wartet das Bestzeit-Ich am Ziel, auf dem Rundweg läuft es über den Start weiter.
+- „Eine Runde“: Antippen oder waagrecht Ziehen auf den Ringen wählt einen Lauf (`RouteRings.chosen`); nur die letzten acht Läufe und die Bestzeit haben einen eigenen Ring. Die Zeile öffnet weiter den Lauf.
+- „Verlauf“, Monat und Jahr: je Hausrunde ein Bild nur mit den Läufen dieser Zeit (`HistoryView.rounds`, `RingStyle.period`).

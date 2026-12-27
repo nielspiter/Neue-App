@@ -26,6 +26,7 @@ light
 6l-bestzeit-mit-luecke -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -shotShort YES
 7-runden -shotStage 2 -seedDemo YES -startTab routes
 7b-eine-runde -shotStage 2 -seedDemo YES -startTab routes -shotOpen route
+7g-ein-ring-gewaehlt -shotStage 2 -seedDemo YES -startTab routes -shotOpen route -shotRing 3
 7c-runden-lange-namen -shotStage 2 -seedDemo YES -startTab routes -shotNames YES -shotMany YES
 8-verlauf -shotStage 2 -seedDemo YES -startTab history
 8c-verlauf-unten -shotStage 2 -seedDemo YES -startTab history -shotBottom YES

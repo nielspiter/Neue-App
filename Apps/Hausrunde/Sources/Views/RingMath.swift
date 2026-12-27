@@ -34,6 +34,9 @@ struct RingStyle: Equatable, Sendable {
     /// Kleines Bild: Mehr als sechs Ringe liefen zu einer grauen Fläche zusammen.
     static let list = RingStyle(gap: 2.6, least: 1, extra: 3.9, round: 16, margin: 1.1, line: 2.5, ring: 0.9, best: 2.2, newest: 1.5, newestBest: 2.2,
                                 hasEdge: false, hasStart: false, single: 6, hasOld: false, points: 120, cell: 3)
+    /// „Verlauf“, Monat und Jahr: dasselbe Zeichen, nur mit den Läufen dieser Zeit.
+    static let period = RingStyle(gap: 2.6, least: 1, extra: 3.9, round: 16, margin: 1.2, line: 2.5, ring: 0.9, best: 2.2, newest: 1.5, newestBest: 2.2,
+                                  hasEdge: false, hasStart: false, leads: true, single: 6, hasOld: false, points: 120, cell: 3)
     /// Dasselbe Zeichen in der kurzen Liste auf „Heute“: höchstens vier Ringe.
     static let mini = RingStyle(gap: 2.3, least: 1, extra: 3.5, round: 12, margin: 1.1, line: 2, ring: 0.75, best: 2, newest: 1.5, newestBest: 2,
                                 hasEdge: false, hasStart: false, single: 4, hasOld: false, points: 120, cell: 3)
@@ -46,6 +49,8 @@ struct RingLayout: Equatable {
         var radius: CGFloat
         var isBest = false
         var isNewest = false
+        /// Der wievielte Lauf das ist, 0 = ältester.
+        var place = 0
     }
 
     var rings: [Ring] = []
@@ -72,13 +77,13 @@ struct RingLayout: Equatable {
             r = from + wide
             let count = max(1, Int(wide / (0.75 * gap))), step = wide / CGFloat(count)
             lines = (0..<count).map { from + (CGFloat($0) + 0.5) * step }
-            if let best, best < old { rings.append(Ring(radius: lines.remove(at: count / 2), isBest: true)) }
+            if let best, best < old { rings.append(Ring(radius: lines.remove(at: count / 2), isBest: true, place: best)) }
             tens = min(lines.count, old / 10)
         }
         for i in shown {
             let newest = i == count - 1
             r += newest && count > 1 ? (style.extra ?? gap) : gap
-            rings.append(Ring(radius: r, isBest: i == best, isNewest: newest))
+            rings.append(Ring(radius: r, isBest: i == best, isNewest: newest, place: i))
         }
         outer = r
     }
@@ -96,6 +101,8 @@ struct RingPicture: Sendable, Equatable {
         var isBest: Bool
         var isNewest: Bool
         var radius: CGFloat
+        /// Der wievielte Lauf das ist, 0 = ältester.
+        var place: Int
     }
 
     /// Ein Stück des letzten Rings in einer Farbe.
@@ -169,7 +176,8 @@ struct RingPicture: Sendable, Equatable {
         out.tens = layout.tens
         out.rings = layout.rings.map { one in
             let points = ring(one.radius)
-            return Ring(points: one.isNewest ? started(points, on: line, reversed: reversed) : points, isBest: one.isBest, isNewest: one.isNewest, radius: one.radius)
+            return Ring(points: one.isNewest ? started(points, on: line, reversed: reversed) : points, isBest: one.isBest, isNewest: one.isNewest, radius: one.radius,
+                        place: one.place)
         }
         guard verdicts.count == shape.count, let newest = out.rings.last, !newest.isBest else { return out }
         let own = kept.map { Mark(verdict: verdicts[$0], isMost: most.count == shape.count && most[$0]) }
@@ -404,6 +412,16 @@ struct RingPicture: Sendable, Equatable {
             passed += long
         }
         return out
+    }
+
+    /// Der Lauf, dessen Ring dem Finger am nächsten liegt; nil, wenn dort keiner ist. Ältere Läufe ohne eigenen Ring lassen sich so nicht wählen.
+    func run(at p: CGPoint, within reach: CGFloat = 24) -> Int? {
+        var best: (away: CGFloat, place: Int)?
+        for ring in rings {
+            let away = RouteRace.gap(CGRect(origin: p, size: .zero), ring.points + ring.points.prefix(1))
+            if away <= reach, away < best?.away ?? .infinity { best = (away: away, place: ring.place) }
+        }
+        return best?.place
     }
 
     // MARK: Hilfen für die Wörter

@@ -210,15 +210,17 @@ struct RouteDetailView: View {
                     if gone != isScrolled { isScrolled = gone }
                 }
                 RouteFacts(route: route, count: runs.count, best: best).font(S.text(16)).foregroundStyle(S.sub)
-                RouteRings(route: route, runs: runs, best: best).id(route.id)
+                RouteRings(route: route, runs: runs, best: best, chosen: $chosen).id(route.id)
                     .frame(height: 206)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(TodayView.spoken(route.sport, route, runs: runs, best: best))
+                    .accessibilityValue(runs.first { $0.id == chosen }.map { Self.spoken($0, best: best, on: route) } ?? "")
+                    .accessibilityAdjustableAction { chosen = Self.next(chosen, in: runs, older: $0 == .decrement) }
                     .padding(.top, 10).padding(.bottom, 14)
                 Button { onStart(route.sport, route) } label: { Text(T("today.start.\(route.sport.rawValue)")) }
                     .buttonStyle(StartButtonStyle())
                     .padding(.bottom, 12)
-                list(Self.years(runs), best: best?.id, large: large)
+                list(Self.years(runs), best: best, large: large)
                 Button { confirmRemove = true } label: {
                     Text(T("route.remove")).font(S.text(17, weight: .medium)).foregroundStyle(S.warn)
                         .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading).contentShape(Rectangle())
@@ -230,6 +232,14 @@ struct RouteDetailView: View {
             .padding(.horizontal, 16).padding(.bottom, 24)
         }
         .hrPage()
+        #if DEBUG
+        .task {
+            // Belegbild „Ein Ring gewählt“: der wievielte Lauf, 0 = neuester.
+            guard let at = DemoData.shot("shotRing").flatMap({ Int($0) }) else { return }
+            try? await Task.sleep(for: .seconds(0.4))
+            if runs.indices.contains(at) { chosen = runs[at].id }
+        }
+        #endif
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top = $0 }
         .overlay(alignment: .top) { if isScrolled { Hairline() } }
         .navigationTitle("")
@@ -263,6 +273,27 @@ struct RouteDetailView: View {
         }
     }
 
+    /// Der Lauf, dessen Ring gewählt ist.
+    @State private var chosen: UUID?
+
+    /// VoiceOver: von Ring zu Ring, nach unten zu den älteren; `runs`: neueste zuerst.
+    static func next(_ chosen: UUID?, in runs: [Activity], older: Bool) -> UUID? {
+        guard let at = runs.firstIndex(where: { $0.id == chosen }) else { return older ? runs.first?.id : nil }
+        let to = older ? min(at + 1, runs.count - 1) : at - 1
+        return to < 0 ? nil : runs[to].id
+    }
+
+    static func spoken(_ run: Activity, best: Activity?, on route: HomeRoute) -> String {
+        [run.start.formatted(.dateTime.day().month(.wide).year().locale(LanguageChoice.locale)), RouteMath.durationText(run.moving),
+         delta(run, best: best, on: route) ?? Library.fit(run, on: route).word].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    /// „+1:20“ neben der Zeit; nil bei der Bestzeit selbst und wenn es nicht die ganze Runde war.
+    static func delta(_ run: Activity, best: Activity?, on route: HomeRoute) -> String? {
+        guard let best, best.id != run.id, Library.fit(run, on: route) == .whole else { return nil }
+        return Units.gap(RouteMath.shownGap(run.moving, best.moving))
+    }
+
     /// Obere Kante des Inhalts unter der Leiste, und ob der große Titel schon darüber hinausgerollt ist.
     @State private var top: CGFloat = 0
     @State private var isScrolled = false
@@ -277,13 +308,13 @@ struct RouteDetailView: View {
         return out
     }
 
-    private func list(_ years: [(year: Int, runs: [Activity])], best: UUID?, large: Bool) -> some View {
+    private func list(_ years: [(year: Int, runs: [Activity])], best: Activity?, large: Bool) -> some View {
         LazyVStack(alignment: .leading, spacing: 0) {
             ForEach(years, id: \.year) { one in
                 yearLine(one, isOnly: years.count == 1).padding(.top, one.year == years.first?.year ? 4 : 24).padding(.bottom, 4)
                 ForEach(one.runs) { a in
                     Hairline()
-                    row(a, isBest: a.id == best, large: large)
+                    row(a, best: best, large: large)
                 }
                 Hairline()
             }
@@ -301,18 +332,26 @@ struct RouteDetailView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    private func row(_ a: Activity, isBest: Bool, large: Bool) -> some View {
+    private func row(_ a: Activity, best: Activity?, large: Bool) -> some View {
+        let isBest = a.id == best?.id, isChosen = a.id == chosen
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 14))
         return Button { open = a } label: {
             layout {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(a.start.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)))
-                        .font(S.text(17)).foregroundStyle(S.ink)
+                        .font(S.text(17, weight: isChosen ? .semibold : .regular)).foregroundStyle(S.ink)
                         .accessibilityLabel(a.start.formatted(.dateTime.day().month(.wide).year().locale(LanguageChoice.locale)))
                     // Warum eine schnelle Zeit nicht die Bestzeit ist, steht dabei.
                     if let why = a.ownWhole == true ? T("sum.own") : Library.fit(a, on: route).word { Text(why).font(S.text(13)).foregroundStyle(S.sub) }
                 }
                 if !large { Spacer(minLength: 0) }
+                if let delta = Self.delta(a, best: best, on: route) {
+                    HStack(spacing: 7) {
+                        // Derselbe Punkt wie bei der Bestzeit, in Tinte: Das ist der gewählte Ring.
+                        if isChosen { Circle().fill(S.ink).frame(width: 9, height: 9) }
+                        Text(delta).font(S.text(15)).foregroundStyle(isChosen ? S.ink : S.sub).monospacedDigit()
+                    }
+                }
                 if isBest {
                     HStack(spacing: 7) {
                         Circle().fill(S.flag).frame(width: 9, height: 9).background { Circle().fill(S.flagEdge).padding(-1) }
