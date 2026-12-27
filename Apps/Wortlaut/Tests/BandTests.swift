@@ -535,7 +535,7 @@ final class PlacesTests: XCTestCase {
             let lines = SummaryLine.parse(T("demo.1.summary"))
             XCTAssertEqual(lines.count, 6, code)
             for line in lines { XCTAssertNotNil(SummaryLine.time(of: line.text, in: segments), "\(code): \(line.text)") }
-            XCTAssertEqual(lines.filter { !$0.isBullet }.map { SummaryLine.time(of: $0.text, in: segments) }, [366, 126], code)
+            XCTAssertEqual(lines.filter(\.isTask).map { SummaryLine.time(of: $0.text, in: segments) }, [366, 126], code)
             XCTAssertFalse(DemoData.openingLine?.text.isEmpty ?? true, code)
         }
     }

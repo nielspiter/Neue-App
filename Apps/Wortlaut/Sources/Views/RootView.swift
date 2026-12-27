@@ -117,9 +117,8 @@ struct RootView: View {
         if questions.isEmpty { askConsent() } else { showQuestions = true }
     }
 
-    /// Unter „Ich“ abschaltbar, aber vor der allerersten Aufnahme kommt die Frage immer.
     private func askConsent() {
-        if ConsentNote.isOn || (conversations.isEmpty && Allowance.logged().isEmpty) {
+        if ConsentNote.asks(isOn: ConsentNote.isOn, conversations: conversations.count, recorded: Allowance.logged().count) {
             showConsent = true
         } else {
             openRecorder(confirmed: false)
@@ -268,4 +267,7 @@ enum ConsentNote {
     static var isOn: Bool {
         UserDefaults.standard.object(forKey: key) == nil ? true : UserDefaults.standard.bool(forKey: key)
     }
+
+    /// Unter „Profil“ abschaltbar, aber vor der allerersten Aufnahme kommt die Frage immer.
+    static func asks(isOn: Bool, conversations: Int, recorded: Int) -> Bool { isOn || (conversations == 0 && recorded == 0) }
 }

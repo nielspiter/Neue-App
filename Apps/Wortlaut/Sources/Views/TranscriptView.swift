@@ -32,12 +32,14 @@ struct TranscriptView: View {
     @State private var confirmDelete = false
     @State private var shareItem: ShareFile?
     @State private var problem: String?
-    @State private var summary = Work()
+    /// Was erst zu lesen ist, wenn das offene Blatt zu ist (zwei Fenster gleichzeitig zeigt iOS nicht).
+    @State private var problemAfterSheet: String?
     @State private var confirmRedo = false
     @State private var paragraphToDelete: Segment?
     @State private var now = AppClock.now
-    /// Abschreiben läuft weiter, wenn man diese Seite verlässt.
+    /// Abschreiben und Zusammenfassen laufen weiter, wenn man diese Seite verlässt.
     private let work = TranscriptWork.shared
+    private let summary = SummaryWork.shared
     @State private var scroll = ScrollMemory()
     /// Sprungziel aus der Zusammenfassung oder aus „Markiert“.
     @State private var summaryJump: Double?
@@ -55,13 +57,6 @@ struct TranscriptView: View {
     private typealias P = AppRecipe.Palette
     private static let space = "transcript"
     private static let titleID = "transcript.title"
-
-    /// Läuft gerade etwas Längeres? `share` = Fortschritt 0…1.
-    struct Work {
-        var task: Task<Void, Never>?
-        var share: Double = 0
-        var isRunning: Bool { task != nil }
-    }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -116,6 +111,7 @@ struct TranscriptView: View {
                 }
             }
             .task(id: work.isRecording ? nil : work.messages[conversation.id]) { showWorkMessage() }
+            .task(id: work.isRecording ? nil : summary.messages[conversation.id]) { showSummaryMessage() }
             .onChange(of: summaryJump) { _, target in
                 guard let target else { return }
                 summaryJump = nil
@@ -132,10 +128,7 @@ struct TranscriptView: View {
         .toolbar { toolbarItems }
         .toolbarRole(.editor)
         .keepsToday($now)
-        .onDisappear {
-            player.stop()
-            summary.task?.cancel()
-        }
+        .onDisappear { player.stop() }
         .onReceive(NotificationCenter.default.publisher(for: Player.stopAll)) { _ in player.pause() }
         .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
             Button(T("common.ok")) {}
@@ -144,10 +137,14 @@ struct TranscriptView: View {
             RedoSheet(current: conversation.languageCode) { language in transcribeAgain(language) }
                 .presentationDetents([.large])
         }
-        .sheet(item: $speakerFor) { segment in
-            SpeakerPicker(segments: segments, start: segment, band: BandCache.band(for: conversation), player: player) { save($0) }
+        .sheet(item: $speakerFor, onDismiss: showWaitingProblem) { segment in
+            SpeakerPicker(segments: segments, start: segment, band: BandCache.band(for: conversation), player: player) { names in
+                change { $0.rename(names) }
+            } onOutdated: {
+                tell(T("speaker.outdated"))
+            }
         }
-        .sheet(item: $editing) { segment in
+        .sheet(item: $editing, onDismiss: showWaitingProblem) { segment in
             EditSegmentView(text: segment.text) { text in correct(segment, text: text) } onDelete: { remove(segment) }
         }
         .sheet(item: $shareItem) { item in ShareSheet(url: item.url) }
@@ -334,8 +331,7 @@ struct TranscriptView: View {
     /// In der Zusammenfassung zeigt der Punkt auf die nächste Aufgabe: Dort beginnt auch das Abspielen, solange nichts gehört wurde.
     private func cueToTask(_ proxy: ScrollViewProxy) {
         if !player.isPlaying, player.currentTime < 1, let text = conversation.summary {
-            let lines = SummaryLine.parse(text)
-            let open = lines.first { !$0.isBullet && !$0.text.hasSuffix(":") && !conversation.doneTasks.contains($0.text) }
+            let open = SummaryLine.parse(text).first { $0.isTask && !conversation.doneTasks.contains($0.text) }
             if let time = open.flatMap({ SummaryLine.time(of: $0.text, in: segments) }) { player.cue(to: time) }
         }
         isFollowing = true
@@ -657,12 +653,12 @@ struct TranscriptView: View {
                     makeSummary()
                 } label: {
                     HStack {
-                        if summary.isRunning { ProgressView().tint(P.paper) }
-                        Text(summary.isRunning ? summaryProgress : T("summary.make"))
+                        if isSummarizing { ProgressView().tint(P.paper) }
+                        Text(isSummarizing ? summaryProgress : T("summary.make"))
                     }
                 }
                 .buttonStyle(PillButtonStyle())
-                .disabled(summary.isRunning || segments.isEmpty)
+                .disabled(isSummarizing || segments.isEmpty)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .paperCard()
@@ -686,9 +682,8 @@ struct TranscriptView: View {
     /// Oben derselbe Kopf wie in der Abschrift; sein Faden endet im Kästchen der nächsten offenen Aufgabe. Dann die übrigen
     /// Aufgaben und worüber gesprochen wurde, jeweils mit der Stelle im Gespräch, wenn sie eindeutig ist.
     private func summaryText(_ lines: [SummaryLine]) -> some View {
-        // Zwischenüberschriften des Modells („Aufgaben:“) sind keine Aufgabe.
-        let tasks = lines.filter { !$0.isBullet && !$0.text.hasSuffix(":") }.map(\.text)
-        let points = lines.filter(\.isBullet).map(\.text)
+        let tasks = lines.filter(\.isTask).map(\.text)
+        let points = lines.filter { !$0.isTask }.map(\.text)
         let done = conversation.doneTasks
         let open = tasks.filter { !done.contains($0) }
         // Ohne Aufgaben steht der erste Punkt am Faden.
@@ -711,6 +706,12 @@ struct TranscriptView: View {
                     pointRow(text)
                 }
             }
+            if gaps.contains(where: \.isLoss) {
+                Text(T("summary.gaps")).font(.footnote).foregroundStyle(P.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .pageText()
+                    .padding(.top, 14)
+            }
             Label(T("summary.onDevice"), systemImage: "lock").font(.footnote).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .pageText()
@@ -726,14 +727,14 @@ struct TranscriptView: View {
             Text(T("summary.outdated")).font(.subheadline).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
-            if OnDeviceSummary.isAvailable, !summary.isRunning {
+            if OnDeviceSummary.isAvailable, !isSummarizing {
                 Button(T("summary.again")) { makeSummary() }
                     .buttonStyle(.plain)
                     .font(.subheadline.weight(.semibold)).foregroundStyle(P.ink).underline()
                     .frame(minHeight: 44)
             }
         }
-        if summary.isRunning {
+        if isSummarizing {
             HStack(spacing: 8) {
                 ProgressView()
                 Text(summaryProgress).font(.subheadline).foregroundStyle(P.muted)
@@ -882,7 +883,7 @@ struct TranscriptView: View {
                     Button(T("transcript.redo"), systemImage: "arrow.clockwise") { confirmRedo = true }
                 }
                 // Auf der Seite steht der Knopf nur, wenn die Zusammenfassung veraltet ist.
-                if conversation.summary?.isEmpty == false, OnDeviceSummary.isAvailable, !summary.isRunning {
+                if conversation.summary?.isEmpty == false, OnDeviceSummary.isAvailable, !isSummarizing {
                     Button(T("summary.again"), systemImage: "list.bullet") { tab = .summary; makeSummary() }
                 }
                 if !versions.isEmpty, !isBusy {
@@ -914,34 +915,45 @@ struct TranscriptView: View {
 
     // MARK: Handlungen
 
-    private func update(_ segment: Segment, change: (inout Segment) -> Void) {
-        var changed = segments
-        guard let index = changed.firstIndex(where: { $0.id == segment.id }) else { return }
-        change(&changed[index])
-        save(changed)
+    /// Ändert den jetzigen Stand, nicht die Kopie dieser Seite (`Edits`). `false`: Den Absatz gibt es nicht mehr.
+    @discardableResult
+    private func change(_ edit: (Conversation) -> Bool) -> Bool {
+        let found = edit(conversation)
+        segments = conversation.segments
+        persist()
+        return found
     }
 
     /// An diesem Gespräch wird gerade geschrieben. (Läuft ein anderes, sagt das erst der Tipp.)
     private var isBusy: Bool { work.job.map { $0.id == conversation.id } ?? false }
     private var isRewriting: Bool { work.isRewriting(conversation.id) }
 
-    /// Von Hand Korrigiertes lässt sich nicht neu erzeugen; der Vermerk schützt diese Fassung beim Neuschreiben.
-    private func correct(_ segment: Segment, text: String) {
+    private func correct(_ segment: Segment, text: String) -> Bool {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard clean != segment.text else { return }
-        conversation.isHandEdited = true
-        update(segment) { $0.text = clean }
+        return clean == segment.text || change { $0.correct(segment.id, text: clean) }
     }
 
     private func remove(_ segment: Segment) {
-        conversation.isHandEdited = true
-        save(segments.filter { $0.id != segment.id })
+        if !change({ $0.removeParagraph(segment.id) }) { tell(T("transcript.outdated")) }
     }
 
     private func toggleMark(_ segment: Segment) {
-        let changed = Marks.toggle(segment.id, in: segments, times: conversation.markTimes)
-        conversation.markTimes = changed.times
-        save(changed.segments)
+        if !change({ $0.toggleMark(segment.id) }) { tell(T("transcript.outdated")) }
+    }
+
+    /// Ist ein Blatt offen, wartet die Meldung, bis es zu ist.
+    private func tell(_ message: String) {
+        if speakerFor != nil || editing != nil {
+            problemAfterSheet = [problemAfterSheet, message].compactMap { $0 }.joined(separator: "\n\n")
+        } else {
+            problem = message
+        }
+    }
+
+    private func showWaitingProblem() {
+        guard let message = problemAfterSheet else { return }
+        problemAfterSheet = nil
+        problem = message
     }
 
     /// „Heute, 14:05“ oder „22. Dez., 14:05, von Hand korrigiert“.
@@ -951,16 +963,10 @@ struct TranscriptView: View {
         return version.isHandEdited == true ? T("transcript.version.byHand", when) : when
     }
 
-    private func save(_ changed: [Segment]) {
-        segments = changed
-        conversation.segments = changed
-        persist()
-    }
-
     /// Speichert und sagt es, wenn das nicht geht.
     @discardableResult
     private func persist() -> Bool {
-        do { try context.save(); return true } catch { problem = T("save.failed"); return false }
+        do { try context.save(); return true } catch { tell(T("save.failed")); return false }
     }
 
     private func reload() {
@@ -1011,10 +1017,7 @@ struct TranscriptView: View {
 
     private func share(_ format: ExportFormat) {
         // Text und Ton immer gratis; PDF und Untertitel gehören zum Abo.
-        if format == .pdf || format == .srt, !core.purchases.hasAccess {
-            openPlus()
-            return
-        }
+        guard FreePlan.allows(format, hasAccess: core.purchases.hasAccess) else { openPlus(); return }
         if let url = Exporter.file(format, conversation: conversation, options: .saved) {
             shareItem = ShareFile(url: url)
         } else {
@@ -1023,32 +1026,16 @@ struct TranscriptView: View {
     }
 
     private func makeSummary() {
-        guard core.purchases.hasAccess else { openPlus(); return }
-        guard !summary.isRunning else { return }
-        let source = segments.map(\.text)
-        let paragraphs = segments.map { ($0.speaker.map { Speaker.display($0) + ": " } ?? "") + $0.text }
-        let language = conversation.languageCode
-        summary.share = 0
-        summary.task = Task { @MainActor in
-            do {
-                let text = try await OnDeviceSummary.summarize(paragraphs, languageCode: language) { step, steps in
-                    summary.share = Double(step - 1) / Double(max(steps, 1))
-                }
-                conversation.summary = text
-                conversation.doneTasks = []
-                // Wurde der Text währenddessen geändert, stimmt sie schon jetzt nicht mehr ganz.
-                conversation.isSummaryOutdated = conversation.segments.map(\.text) != source
-                persist()
-            } catch is CancellationError {
-            } catch {
-                problem = OnDeviceSummary.message(for: error)
-            }
-            summary.task = nil
-        }
+        guard FreePlan.allowsSummary(hasAccess: core.purchases.hasAccess) else { openPlus(); return }
+        guard summary.job == nil else { problem = T("summary.other"); return }
+        summary.start(conversation, context: context)
     }
 
+    private var isSummarizing: Bool { summary.job?.id == conversation.id }
+
     private var summaryProgress: String {
-        summary.share > 0 ? T("summary.working.share", Int((summary.share * 100).rounded())) : T("summary.working")
+        let share = isSummarizing ? summary.job?.share ?? 0 : 0
+        return share > 0 ? T("summary.working.share", Int((share * 100).rounded())) : T("summary.working")
     }
 
     private func transcribeAgain(_ language: String) {
@@ -1068,7 +1055,12 @@ struct TranscriptView: View {
     private func showWorkMessage() {
         guard !work.isRecording, let message = work.takeMessage(for: conversation.id) else { return }
         reload()
-        problem = message
+        tell(message)
+    }
+
+    private func showSummaryMessage() {
+        guard !work.isRecording, let message = summary.takeMessage(for: conversation.id) else { return }
+        tell(message)
     }
 
     /// Erst die Ansicht schließen, dann löschen: SwiftData stürzt ab, wenn eine sichtbare Ansicht ein gelöschtes Objekt liest.
@@ -1282,10 +1274,12 @@ struct GapRow: View {
 /// Text eines Absatzes korrigieren.
 struct EditSegmentView: View {
     @State var text: String
-    let onSave: (String) -> Void
+    /// `false`: Den Absatz gibt es nicht mehr (die Abschrift wurde inzwischen neu erstellt). Das Blatt bleibt dann mit dem Text offen.
+    let onSave: (String) -> Bool
     /// Alles gelöscht und gesichert: Der leere Absatz soll nicht stehen bleiben.
     let onDelete: () -> Void
     @State private var confirmDelete = false
+    @State private var isOutdated = false
     @Environment(\.dismiss) private var dismiss
     private typealias P = AppRecipe.Palette
 
@@ -1304,6 +1298,12 @@ struct EditSegmentView: View {
                 } message: {
                     Text(T("transcript.paragraph.body"))
                 }
+                .alert(T("transcript.edit.outdated.title"), isPresented: $isOutdated) {
+                    Button(T("transcript.edit.outdated.copy")) { UIPasteboard.general.string = text; dismiss() }
+                    Button(T("transcript.edit.outdated.back"), role: .cancel) {}
+                } message: {
+                    Text(T("transcript.edit.outdated.body"))
+                }
                 .navigationTitle(T("transcript.edit"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -1312,9 +1312,10 @@ struct EditSegmentView: View {
                         Button(T("common.save")) {
                             if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                 confirmDelete = true
-                            } else {
-                                onSave(text)
+                            } else if onSave(text) {
                                 dismiss()
+                            } else {
+                                isOutdated = true
                             }
                         }
                     }

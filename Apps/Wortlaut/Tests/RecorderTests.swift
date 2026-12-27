@@ -246,6 +246,41 @@ final class RecorderTests: XCTestCase {
         XCTAssertEqual(text(recorder.segments), "Der letzte Satz ist vollständig")
     }
 
+    /// Nach Stille wartet die Erkennung kurz auf ihren Neustart. Kommt in dieser Zeit ein Wort, dann eine Pause oder ein Anruf und dann
+    /// „Stopp“, ist der Ton nur aufgehoben: Er wird noch abgeschrieben.
+    func testWordsBeforeAPauseAreNotLostAtStop() async {
+        for isCall in [false, true] {
+            input = FakeInput()
+            speech = FakeSpeech()
+            let recorder = recorder { $0.quietBase = 5; $0.quietMax = 5; $0.resumeDelays = [60] }
+            await recorder.start()
+            input.play(1)
+            speech.sessions[0].send(RecognitionUpdate(words: [], kind: .noSpeech))
+            try? await Task.sleep(for: .milliseconds(50))
+            input.play(1)
+            speech.onEnd = { session in session.say("Auf Wiedersehen", kind: .final) }
+            if isCall { interrupt(.began) } else { recorder.pause() }
+            await wait("angehalten") { recorder.phase == (isCall ? .interrupted : .paused) }
+            await recorder.stop()
+            XCTAssertEqual(text(recorder.segments), "Auf Wiedersehen", isCall ? "Anruf" : "Pause")
+            XCTAssertEqual(speech.sessions.count, 2)
+            XCTAssertEqual(speech.sessions.last?.seconds ?? 0, 1, accuracy: 0.05)
+        }
+    }
+
+    /// Wechselt die Erkennung gerade, als „Stopp“ kommt, fehlt der Ton seit dem Wechsel nicht.
+    func testWordsDuringAHandoverAreNotLostAtStop() async {
+        let recorder = recorder { $0.rotateAfter = 0.5; $0.rotateLatest = 1; $0.final = 0.3 }
+        await recorder.start()
+        input.play(2)
+        speech.sessions[0].say("Guten Morgen")
+        await wait("Wechsel") { recorder.elapsed >= 2 }
+        input.play(1)
+        speech.onEnd = { session in session.say("Auf Wiedersehen", kind: .final) }
+        await recorder.stop()
+        XCTAssertEqual(text(recorder.segments), "Guten Morgen Auf Wiedersehen")
+    }
+
     // P3: Verspätete Meldungen einer alten Erkennung zählen nicht doppelt.
     func testLateUpdatesOfOldRecognitionAreIgnored() async {
         let recorder = recorder()

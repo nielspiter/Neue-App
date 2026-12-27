@@ -123,7 +123,7 @@
 "me.footer" = "Versie %@ · Geen account nodig";
 "data.stored" = "Opgeslagen op deze iPhone";
 "data.stored.audio" = "Geluidsopnamen (m4a) in de opslag van de app";
-"data.stored.text" = "Teksten (na herschrijven ook maximaal drie eerdere versies), titels, namen, markeringen, mappen";
+"data.stored.text" = "Teksten (na herschrijven ook maximaal drie eerdere versies), titels, namen, markeringen, mappen, samenvattingen en afgevinkte taken";
 "data.stored.settings" = "Instellingen (taal, delen, melding) en de laatste 5 zoektermen";
 "data.sent" = "Verstuurd";
 "data.sent.nothing" = "Niets. Fonotinta heeft geen server en geen account.";
@@ -140,7 +140,7 @@
 "q.finish" = "Eerste opname starten";
 "demo.1.title" = "Afspraak bij dr. Brandt";
 "demo.1.lines" = "Dr. Brandt#Goedemorgen. Uw bloedwaarden zijn verder in orde, alleen het ijzer is wat laag.|Ik#Moet ik daar iets voor innemen?|Dr. Brandt#Dat hangt ervan af hoe u zich voelt. Bent u de laatste tijd vaak moe?|Ik#Ja, vooral ’s middags. Sinds de zomer ongeveer.|Dr. Brandt#Hebt u meer gesport of anders gegeten?|Ik#Ik loop weer hard, twee keer per week.|Dr. Brandt#Dan klopt het plaatje. Ik zou eerst drie maanden ijzertabletten aanraden.|Ik#Is andere voeding niet genoeg?|Dr. Brandt#Op zichzelf meestal niet. Linzen en havermout helpen, maar langzaam.|Ik#Goed, dan probeer ik het.|Dr. Brandt#Neem de tabletten ’s ochtends in, een half uur voor het ontbijt.|Ik#Ook in het weekend, als ik later opsta?|Dr. Brandt#Ja, het precieze tijdstip maakt niet uit. Als uw maag maar leeg is.|Ik#En als ik er een keer een vergeet?|Dr. Brandt#Sla hem dan over. Nooit twee tegelijk.|Ik#Moet ik iets vermijden?|Dr. Brandt#Koffie en zwarte thee remmen de opname. Wacht daarmee een uur na de tablet.|Ik#Dus eerst de tablet, dan ontbijt en later pas koffie.|Dr. Brandt#Precies. Een glas sinaasappelsap helpt het lichaam om het ijzer op te nemen.|Ik#En wanneer merk ik er iets van?|Dr. Brandt#Meestal na twee tot drie weken. Bloed heeft tijd nodig.|Ik#Goed, dat noteer ik.|Dr. Brandt#Sommige mensen verdragen ze slecht. Dan kiezen we iets anders.|Ik#En als ik duizelig word?|Dr. Brandt#Bij duizeligheid belt u me direct, wacht niet tot de volgende keer.|Ik#Dat doe ik.|Dr. Brandt#Maak aan de balie een afspraak over drie maanden. Dan meten we het ijzer opnieuw.|Ik#Moet ik dan nuchter zijn?|Dr. Brandt#Ja, graag. Drink alleen een glas water.|Ik#En sporten? Kan ik blijven hardlopen?|Dr. Brandt#Zeker, maar rustig aan. Raakt u snel buiten adem, neem dan pauze.|Ik#Dat klinkt haalbaar. Dank u wel.|Dr. Brandt#Graag gedaan. Tot in maart. Beterschap.";
-"demo.1.summary" = "• Bloedwaarden in orde, alleen het ijzer is wat laag\n• Eerst drie maanden ijzertabletten\n• Koffie en zwarte thee pas een uur na de tablet\n• Bij duizeligheid direct bellen\nAfspraak over drie maanden maken\nTabletten ’s ochtends innemen";
+"demo.1.summary" = "• Bloedwaarden in orde, alleen het ijzer is wat laag\n• Eerst drie maanden ijzertabletten\n• Koffie en zwarte thee pas een uur na de tablet\n• Bij duizeligheid direct bellen\nTODO: Afspraak over drie maanden maken\nTODO: Tabletten ’s ochtends innemen";
 "demo.2.title" = "Teamoverleg";
 "demo.2.lines" = "Mevr. Köhler#De offertes voor de nieuwe klant gaan vóór vrijdag de deur uit.|Ik#Doe jij de prijzen, dan schrijf ik de tekst?|Mevr. Köhler#Ja, de prijzen heb ik morgen klaar. En de levering plannen we voor week drie.|M. Yilmaz#Week drie wordt krap. Het magazijn heeft tien dagen nodig.|Mevr. Köhler#Is het genoeg als je de goederen vandaag nog reserveert?|M. Yilmaz#Ja, als ik het aantal vóór twaalf uur krijg.|Ik#Het zijn veertig apparaten, plus tien als reserve.|M. Yilmaz#Goed, dan reserveer ik er vijftig.|Mevr. Köhler#Wie belt de vervoerder?|M. Yilmaz#Dat doe ik. Ik vraag ook om een tijd in de ochtend.|Ik#De klant wil vóór de installatie nog een training.|Mevr. Köhler#Hoeveel mensen komen er?|Ik#Zes, zei hij aan de telefoon. Een halve dag moet genoeg zijn.|M. Yilmaz#Dan nemen we het best de dag na de levering.|Mevr. Köhler#Akkoord. Zet dat alsjeblieft in de offerte.|Ik#Doe ik. Rekenen we de training apart?|Mevr. Köhler#Nee, bij de eerste opdracht zit die erbij.|M. Yilmaz#Hebben we daar een ruimte voor nodig?|Ik#Nee, we gaan naar de klant toe.|Mevr. Köhler#Goed, dan hebben we alles.|Ik#Ik stuur je de tekst vrijdagochtend vroeg.";
 "demo.3.title" = "College arbeidsrecht";
@@ -247,7 +247,7 @@
 "q.next" = "Verder";
 "q.step" = "%d van %d";
 "q.use.sub" = "Daarna maken we twee passende mappen.";
-"q.consent.phrase" = "Mag ik dit laten uitschrijven?";
+"q.consent.phrase" = "Mag ik dit gesprek opnemen en laten uitschrijven?";
 "q.price" = "Gratis: %1$d gesprekken per week. Fonotinta Plus: %2$@, op elk moment opzegbaar.";
 "q.price.trial" = "Gratis: %1$d gesprekken per week. Fonotinta Plus: %2$d dagen gratis proberen, daarna %3$@, op elk moment opzegbaar.";
 "q.price.unknown" = "Gratis: %d gesprekken per week. De prijs van Fonotinta Plus ziet u voordat er iets wordt afgeschreven.";
@@ -374,3 +374,13 @@
 "speaker.guess" = "Voorstel tot het einde, controleer het";
 "speaker.oneByOne" = "Eén voor één verder";
 "speaker.swap" = "Ook daarna omwisselen";
+"speaker.outdated" = "Het transcript is net opnieuw gemaakt, daarom is “Wie spreekt er?” gesloten. Open het nog een keer; namen die u al had gegeven zijn opgeslagen.";
+"transcript.outdated" = "Deze alinea bestaat niet meer, omdat het transcript intussen opnieuw is gemaakt. Er is niets gewijzigd.";
+"transcript.edit.outdated.title" = "Transcript is opnieuw gemaakt";
+"transcript.edit.outdated.body" = "De alinea die u corrigeert, is intussen vervangen. Uw tekst is nog niet opgeslagen. Kopieer die en plak hem in het nieuwe transcript.";
+"transcript.edit.outdated.copy" = "Tekst kopiëren en sluiten";
+"transcript.edit.outdated.back" = "Terug naar de tekst";
+"transcript.redo.edited" = "U hebt de tekst gewijzigd terwijl die opnieuw werd gemaakt. De versie met uw wijziging vindt u via “…” onder “Vorige tekst terughalen”.";
+"summary.other" = "Er wordt net een ander gesprek samengevat. Wacht tot het klaar is.";
+"summary.error.declined" = "Het taalmodel van Apple vat de inhoud van dit gesprek niet samen. Uw transcript blijft ongewijzigd.";
+"summary.gaps" = "Een deel van het gesprek ontbreekt in het transcript en dus ook hier.";

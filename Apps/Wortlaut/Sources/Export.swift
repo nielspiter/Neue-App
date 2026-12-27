@@ -152,7 +152,11 @@ enum Exporter {
         var blocks: [ReportBlock] = []
         if let summary, !summary.isEmpty {
             blocks.append(.heading(T("transcript.tab.summary")))
-            blocks.append(.paragraph(summary))
+            let lines = SummaryLine.parse(summary)
+            let points = lines.filter { !$0.isTask }, tasks = lines.filter(\.isTask)
+            if !points.isEmpty { blocks.append(.paragraph(points.map { "• " + $0.text }.joined(separator: "\n"))) }
+            if !tasks.isEmpty { blocks.append(.paragraph(([T("summary.todo") + ":"] + tasks.map { "• " + $0.text }).joined(separator: "\n"))) }
+            if gaps.contains(where: \.isLoss) { blocks.append(.note(T("summary.gaps"))) }
             if isSummaryOutdated { blocks.append(.note(T("summary.outdated"))) }
             blocks.append(.spacer(8))
             blocks.append(.heading(T("transcript.tab.text")))

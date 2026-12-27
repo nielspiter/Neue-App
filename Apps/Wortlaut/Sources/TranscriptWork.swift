@@ -60,13 +60,20 @@ final class TranscriptWork {
     @discardableResult
     func rewrite(_ conversation: Conversation, languageCode: String, context: ModelContext) -> Bool {
         guard let url = conversation.audioURL else { return false }
+        let before = conversation.segments.map(\.text)
         return start(conversation, gap: nil, url: url, languageCode: languageCode, range: nil) { result in
             guard result.hasText else { return T("transcript.redo.nothing") }
             var merged = result.merge(into: conversation.segments, gaps: conversation.gaps)
             merged.segments = Marks.apply(conversation.markTimes, to: merged.segments)
-            conversation.replaceTranscript(with: TranscriptVersion(segments: merged.segments, gaps: merged.gaps, languageCode: languageCode))
+            // Bleibt ein Absatz stehen, kann er von Hand korrigiert sein: Dann behält auch die neue Fassung den Vermerk und damit ihren Schutz.
+            let keepsCorrection = merged.kept > 0 && conversation.isHandEdited == true
+            // Während des Abschreibens korrigiert: Die Korrektur steckt in der früheren Fassung, und das wird gesagt.
+            let wasEdited = conversation.segments.map(\.text) != before
+            conversation.replaceTranscript(with: TranscriptVersion(segments: merged.segments, gaps: merged.gaps, languageCode: languageCode,
+                                                                   isHandEdited: keepsCorrection ? true : nil))
             guard Self.save(context) else { return T("save.failed") }
-            return result.isComplete ? nil : T("transcript.redo.partly")
+            let notes = [result.isComplete ? nil : T("transcript.redo.partly"), wasEdited ? T("transcript.redo.edited") : nil].compactMap { $0 }
+            return notes.isEmpty ? nil : notes.joined(separator: "\n\n")
         }
     }
 

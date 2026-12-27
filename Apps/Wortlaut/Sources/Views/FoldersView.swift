@@ -22,7 +22,7 @@ struct FoldersView: View {
     private typealias P = AppRecipe.Palette
 
     /// So viele Ordner sind gratis.
-    static let freeFolders = 2
+    static let freeFolders = FreePlan.folders
 
     private var folders: [Folder] { Self.latestFirst(stored) { $0.conversations.map(\.createdAt).max() } }
 
@@ -135,7 +135,7 @@ struct FoldersView: View {
 
     /// Gratis bis zwei Ordner, sonst die Bezahlseite.
     private func newFolder() {
-        guard core.purchases.hasAccess || stored.count < Self.freeFolders else { openPlus(); return }
+        guard FreePlan.allowsFolder(existing: stored.count, hasAccess: core.purchases.hasAccess) else { openPlus(); return }
         newName = ""
         naming = true
     }

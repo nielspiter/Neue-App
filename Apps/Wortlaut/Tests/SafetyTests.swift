@@ -539,9 +539,37 @@ final class LanguageAndPlusTests: XCTestCase {
     }
 
     func testSummaryErrorsAreExplained() {
-        let texts = [OnDeviceSummary.Failure.language, .unavailable, .failed].map { OnDeviceSummary.message(for: $0) }
-        XCTAssertEqual(Set(texts).count, 3)
-        XCTAssertFalse(texts.contains { $0.hasPrefix("summary.") })
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            // Lehnt das Modell den Inhalt ab, hilft ein neuer Versuch nicht: Dafür gibt es einen eigenen Satz.
+            let texts = [OnDeviceSummary.Failure.language, .unavailable, .declined, .failed].map { OnDeviceSummary.message(for: $0) }
+            XCTAssertEqual(Set(texts).count, 4, code)
+            XCTAssertFalse(texts.contains { $0.hasPrefix("summary.") }, code)
+        }
+    }
+
+    /// Der Satz zum Vorlesen fragt nach beidem: aufnehmen und mitschreiben.
+    func testConsentPhraseAsksForRecordingAndTranscript() {
+        let words = ["de": ("aufnehmen", "mitschreiben"), "en": ("record", "transcribed"), "fr": ("enregistrer", "transcrire"), "es": ("grabo", "transcribo"),
+                     "it": ("registro", "trascrivere"), "pt": ("grave", "transcreva"), "nl": ("opnemen", "uitschrijven"), "pl": ("nagrać", "na tekst")]
+        XCTAssertEqual(Set(words.keys), Set(AppLanguageChoice.codes))
+        for (code, (record, write)) in words {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            let phrase = T("q.consent.phrase")
+            XCTAssertTrue(phrase.contains(record) && phrase.contains(write), "\(code): \(phrase)")
+            XCTAssertTrue(phrase.hasSuffix("?"), code)
+        }
+    }
+
+    /// Das Datenblatt nennt auch die gespeicherte Zusammenfassung und die abgehakten Aufgaben.
+    func testDataSheetNamesTheSummary() {
+        let words = ["de": ("Zusammenfassungen", "Aufgaben"), "en": ("summaries", "tasks"), "fr": ("résumés", "tâches"), "es": ("resúmenes", "tareas"),
+                     "it": ("riepiloghi", "attività"), "pt": ("resumos", "tarefas"), "nl": ("samenvattingen", "taken"), "pl": ("podsumowania", "zadania")]
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            let text = T("data.stored.text")
+            XCTAssertTrue(words[code].map { text.contains($0.0) && text.contains($0.1) } ?? false, "\(code): \(text)")
+        }
     }
 
     /// Fehler 8: Löschen gibt das Gratis-Kontingent nicht zurück.

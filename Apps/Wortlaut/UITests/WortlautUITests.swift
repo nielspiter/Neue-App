@@ -78,6 +78,50 @@ final class WortlautUITests: XCTestCase {
         XCTAssertTrue(many.waitForExistence(timeout: 5))
     }
 
+    /// Vor der allerersten Aufnahme kommt die Frage nach dem Einverständnis auch dann, wenn der Hinweis abgeschaltet ist.
+    func testConsentComesBeforeTheFirstRecording() {
+        launch(["-seedEmpty", "YES", "-qaMic", "tone", "-qaSpeech", "denied", "-wortlaut.consentEachTime", "NO", "-wortlaut.recordedAt", "()"])
+        let record = app.buttons["tab.record"]
+        XCTAssertTrue(record.waitForExistence(timeout: 20))
+        record.tap()
+        let go = app.buttons["consent.go"]
+        XCTAssertTrue(go.waitForExistence(timeout: 10), "Die Frage kommt vor der Aufnahme")
+        XCTAssertTrue(text(containing: "aufnehmen und mitschreiben").exists)
+        XCTAssertFalse(app.descendants(matching: .any)["Nimmt auf"].firstMatch.exists)
+        go.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["Nimmt auf"].firstMatch.waitForExistence(timeout: 20), "Danach läuft die Aufnahme")
+    }
+
+    /// Abgeschaltet und nicht die erste: Die Aufnahme beginnt sofort.
+    func testSwitchedOffConsentIsNotAskedAgain() {
+        launch(["-seedDemo", "YES", "-demoCount", "1", "-qaMic", "tone", "-qaSpeech", "denied", "-wortlaut.consentEachTime", "NO", "-wortlaut.recordedAt", "()"])
+        let record = app.buttons["tab.record"]
+        XCTAssertTrue(record.waitForExistence(timeout: 20))
+        record.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["Nimmt auf"].firstMatch.waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["consent.go"].exists)
+    }
+
+    /// Ohne Abo führen PDF und ein dritter Ordner zur Bezahlseite.
+    func testPDFNeedsPlus() {
+        launch(["-seedDemo", "YES", "-openFirst", "YES", "-core.devUnlock", "NO"])
+        let share = app.buttons["Teilen"].firstMatch
+        XCTAssertTrue(share.waitForExistence(timeout: 20))
+        share.tap()
+        let pdf = app.buttons["PDF"].firstMatch
+        XCTAssertTrue(pdf.waitForExistence(timeout: 10))
+        pdf.tap()
+        XCTAssertTrue(app.buttons["plus.close"].waitForExistence(timeout: 10))
+    }
+
+    func testThirdFolderNeedsPlus() {
+        launch(["-seedDemo", "YES", "-startTab", "folders", "-core.devUnlock", "NO"])
+        let new = app.buttons["Neuer Ordner"].firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout: 20))
+        new.tap()
+        XCTAssertTrue(app.buttons["plus.close"].waitForExistence(timeout: 10))
+    }
+
     func testDeleteAllAsksAndDeletes() {
         launch(["-seedDemo", "YES", "-startTab", "me", "-shotSheet", "deleteAll"])
         XCTAssertTrue(text(containing: "die letzten Suchbegriffe").waitForExistence(timeout: 20), "Die Rückfrage nennt, was gelöscht wird")

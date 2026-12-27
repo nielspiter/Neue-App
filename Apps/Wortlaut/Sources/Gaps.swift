@@ -35,6 +35,9 @@ struct Gap: Codable, Hashable, Identifiable, Sendable {
         self.missing = max(0, missing ?? (self.end - start))
     }
 
+    /// Hier fehlt etwas, das gesagt worden sein kann. Eine eigene Pause ist Absicht.
+    var isLoss: Bool { kind != .pause }
+
     /// Fügt eine Lücke an und fasst sie mit der vorigen zusammen, wenn sie direkt daran anschließt.
     static func add(_ new: Gap, to gaps: inout [Gap]) {
         if let index = gaps.lastIndex(where: { $0.kind == new.kind }), new.start - gaps[index].end < 3, new.start >= gaps[index].start {

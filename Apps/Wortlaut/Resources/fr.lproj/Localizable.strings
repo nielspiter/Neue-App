@@ -123,7 +123,7 @@
 "me.footer" = "Version %@ · Aucun compte requis";
 "data.stored" = "Enregistré sur cet iPhone";
 "data.stored.audio" = "Enregistrements audio (m4a) dans le stockage de l’app";
-"data.stored.text" = "Transcriptions (après réécriture, aussi jusqu’à trois versions précédentes), titres, noms, marques, dossiers";
+"data.stored.text" = "Transcriptions (après réécriture, aussi jusqu’à trois versions précédentes), titres, noms, marques, dossiers, résumés et tâches cochées";
 "data.stored.settings" = "Réglages (langue, partage, rappel) et les 5 dernières recherches";
 "data.sent" = "Transmis";
 "data.sent.nothing" = "Rien. Fonotinta n’a ni serveur ni compte.";
@@ -140,7 +140,7 @@
 "q.finish" = "Démarrer le premier enregistrement";
 "demo.1.title" = "Rendez-vous avec le Dr Brandt";
 "demo.1.lines" = "Dr Brandt#Bonjour. Vos analyses de sang sont plutôt normales, seul le fer est un peu bas.|Moi#Dois-je prendre quelque chose ?|Dr Brandt#Cela dépend de votre état. Êtes-vous souvent fatigué ces derniers temps ?|Moi#Oui, surtout l’après-midi. Depuis l’été à peu près.|Dr Brandt#Avez-vous fait plus de sport ou mangé autrement ?|Moi#Je recommence à courir, deux fois par semaine.|Dr Brandt#Alors tout s’explique. Je vous conseille d’abord trois mois de comprimés de fer.|Moi#L’alimentation ne suffit-elle pas ?|Dr Brandt#Rarement à elle seule. Les lentilles et l’avoine aident, mais lentement.|Moi#Bien, je vais essayer.|Dr Brandt#Prenez les comprimés le matin, une demi-heure avant le petit-déjeuner.|Moi#Le week-end aussi, quand je me lève plus tard ?|Dr Brandt#Oui, l’heure exacte importe peu. Il faut juste avoir l’estomac vide.|Moi#Et si j’en oublie un ?|Dr Brandt#Alors sautez-le. Jamais deux à la fois.|Moi#Dois-je éviter quelque chose ?|Dr Brandt#Le café et le thé noir freinent l’absorption. Attendez environ une heure après le comprimé.|Moi#Donc le comprimé, ensuite le petit-déjeuner, et le café plus tard.|Dr Brandt#Exactement. Un verre de jus d’orange aide le corps à absorber le fer.|Moi#Et quand est-ce que je sentirai une différence ?|Dr Brandt#En général après deux à trois semaines. Le sang prend son temps.|Moi#Bien, je le note.|Dr Brandt#Certains les supportent mal. Dans ce cas, nous changeons de produit.|Moi#Et si j’ai des vertiges ?|Dr Brandt#Alors appelez-moi tout de suite, n’attendez pas la prochaine visite.|Moi#D’accord.|Dr Brandt#Prenez rendez-vous à l’accueil dans trois mois. Nous mesurerons à nouveau le fer.|Moi#Dois-je venir à jeun ?|Dr Brandt#Oui, s’il vous plaît. Buvez seulement un verre d’eau.|Moi#Et le sport ? Je peux continuer à courir ?|Dr Brandt#Bien sûr, mais doucement. Si vous êtes vite essoufflé, faites une pause.|Moi#Cela me paraît faisable. Merci beaucoup.|Dr Brandt#Je vous en prie. À bientôt, en mars. Bon rétablissement.";
-"demo.1.summary" = "• Analyses de sang normales, seul le fer est un peu bas\n• D’abord trois mois de comprimés de fer\n• Café et thé noir une heure après le comprimé\n• En cas de vertiges, appeler tout de suite\nPrendre rendez-vous dans trois mois\nPrendre les comprimés le matin";
+"demo.1.summary" = "• Analyses de sang normales, seul le fer est un peu bas\n• D’abord trois mois de comprimés de fer\n• Café et thé noir une heure après le comprimé\n• En cas de vertiges, appeler tout de suite\nTODO: Prendre rendez-vous dans trois mois\nTODO: Prendre les comprimés le matin";
 "demo.2.title" = "Réunion d’équipe";
 "demo.2.lines" = "Mme Köhler#Les devis pour le nouveau client partent d’ici vendredi.|Moi#Tu t’occupes des prix et moi du texte ?|Mme Köhler#Oui, les prix seront prêts demain. Et nous prévoyons la livraison pour la semaine trois.|M. Yilmaz#La semaine trois, c’est juste. L’entrepôt a besoin de dix jours de délai.|Mme Köhler#Est-ce que ça suffit si tu réserves la marchandise aujourd’hui ?|M. Yilmaz#Oui, si j’ai la quantité avant midi.|Moi#Il y a quarante appareils, plus dix en réserve.|M. Yilmaz#Bien, alors j’en réserve cinquante.|Mme Köhler#Qui parle au transporteur ?|M. Yilmaz#Je m’en charge. Je demanderai aussi un créneau le matin.|Moi#Le client souhaite une formation avant l’installation.|Mme Köhler#Combien de personnes y participent ?|Moi#Six, m’a-t-il dit au téléphone. Une demi-journée devrait suffire.|M. Yilmaz#Alors le mieux est le lendemain de la livraison.|Mme Köhler#D’accord. Ajoute-le au devis, s’il te plaît.|Moi#Je le fais. La formation est-elle facturée en plus ?|Mme Köhler#Non, elle est comprise dans la première commande.|M. Yilmaz#Faut-il une salle pour cela ?|Moi#Non, nous allons chez le client.|Mme Köhler#Bien, alors nous avons tout.|Moi#Je t’envoie le texte vendredi matin.";
 "demo.3.title" = "Cours de droit du travail";
@@ -247,7 +247,7 @@
 "q.next" = "Continuer";
 "q.step" = "%d sur %d";
 "q.use.sub" = "Nous créerons ensuite deux dossiers adaptés.";
-"q.consent.phrase" = "Je peux enregistrer pour prendre des notes ?";
+"q.consent.phrase" = "Je peux enregistrer la conversation et la faire transcrire ?";
 "q.price" = "Gratuit : %1$d conversations par semaine. Fonotinta Plus : %2$@, résiliable à tout moment.";
 "q.price.trial" = "Gratuit : %1$d conversations par semaine. Fonotinta Plus : %2$d jours d’essai gratuit, puis %3$@, résiliable à tout moment.";
 "q.price.unknown" = "Gratuit : %d conversations par semaine. Vous verrez le prix de Fonotinta Plus avant tout prélèvement.";
@@ -374,3 +374,13 @@
 "speaker.guess" = "Suggestion jusqu’à la fin, à vérifier";
 "speaker.oneByOne" = "Continuer un par un";
 "speaker.swap" = "Inverser aussi la suite";
+"speaker.outdated" = "La transcription vient d’être recréée, « Qui parle ? » s’est donc fermé. Veuillez l’ouvrir à nouveau ; les noms déjà donnés sont enregistrés.";
+"transcript.outdated" = "Ce paragraphe n’existe plus, car la transcription a été recréée entre-temps. Rien n’a été modifié.";
+"transcript.edit.outdated.title" = "La transcription a été recréée";
+"transcript.edit.outdated.body" = "Le paragraphe que vous corrigez a été remplacé entre-temps. Votre texte n’est pas encore enregistré. Copiez-le et collez-le dans la nouvelle transcription.";
+"transcript.edit.outdated.copy" = "Copier le texte et fermer";
+"transcript.edit.outdated.back" = "Revenir au texte";
+"transcript.redo.edited" = "Vous avez modifié le texte pendant qu’il était recréé. La version avec votre modification se trouve dans « … », « Rétablir la transcription précédente ».";
+"summary.other" = "Une autre conversation est en cours de résumé. Merci d’attendre la fin.";
+"summary.error.declined" = "Le modèle de langage d’Apple refuse de résumer le contenu de cette conversation. Votre transcription reste inchangée.";
+"summary.gaps" = "Une partie de la conversation manque dans la transcription, et donc ici aussi.";

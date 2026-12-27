@@ -123,7 +123,7 @@
 "me.footer" = "Version %@ · Kein Konto nötig";
 "data.stored" = "Gespeichert auf diesem iPhone";
 "data.stored.audio" = "Tonaufnahmen (m4a) im Speicher der App";
-"data.stored.text" = "Abschriften (nach dem Neuschreiben auch bis zu drei frühere Fassungen), Titel, Sprecher-Namen, Markierungen, Ordner";
+"data.stored.text" = "Abschriften (nach dem Neuschreiben auch bis zu drei frühere Fassungen), Titel, Sprecher-Namen, Markierungen, Ordner, Zusammenfassungen und abgehakte Aufgaben";
 "data.stored.settings" = "Einstellungen (Sprache, Teilen, Hinweis) und die letzten 5 Suchbegriffe";
 "data.sent" = "Übertragen";
 "data.sent.nothing" = "Nichts. Fonotinta hat keinen Server und kein Konto.";
@@ -140,7 +140,7 @@
 "q.finish" = "Erste Aufnahme starten";
 "demo.1.title" = "Arzttermin Dr. Brandt";
 "demo.1.lines" = "Dr. Brandt#Guten Morgen. Ihre Blutwerte sind so weit unauffällig, nur das Eisen ist etwas niedrig.|Ich#Muss ich da etwas einnehmen?|Dr. Brandt#Das hängt davon ab, wie Sie sich fühlen. Sind Sie in letzter Zeit oft müde?|Ich#Ja, vor allem nachmittags. Seit dem Sommer ungefähr.|Dr. Brandt#Haben Sie mehr Sport gemacht oder anders gegessen?|Ich#Ich laufe wieder, zweimal in der Woche.|Dr. Brandt#Dann passt das zusammen. Ich würde zunächst drei Monate Eisentabletten empfehlen.|Ich#Reicht nicht auch die Ernährung?|Dr. Brandt#Allein meist nicht. Linsen und Haferflocken helfen, aber langsam.|Ich#Gut, dann probiere ich es.|Dr. Brandt#Nehmen Sie die Tabletten morgens, eine halbe Stunde vor dem Frühstück.|Ich#Auch am Wochenende, wenn ich später aufstehe?|Dr. Brandt#Ja, die Uhrzeit ist nicht entscheidend. Nur der Magen sollte leer sein.|Ich#Und wenn ich einmal eine vergesse?|Dr. Brandt#Dann lassen Sie sie aus. Nie zwei auf einmal.|Ich#Sollte ich auf etwas verzichten?|Dr. Brandt#Kaffee und schwarzer Tee hemmen die Aufnahme. Warten Sie damit nach der Tablette etwa eine Stunde.|Ich#Also erst die Tablette, dann Frühstück und der Kaffee am Vormittag.|Dr. Brandt#Genau. Ein Glas Orangensaft dazu hilft dem Körper, das Eisen aufzunehmen.|Ich#Und wann merke ich etwas davon?|Dr. Brandt#Meist nach zwei bis drei Wochen. Das Blut braucht seine Zeit.|Ich#Gut, das notiere ich mir.|Dr. Brandt#Manche vertragen die Tabletten schlecht. Dann wechseln wir das Mittel.|Ich#Und wenn mir schwindelig wird?|Dr. Brandt#Dann rufen Sie mich bitte gleich an, nicht erst zum nächsten Termin.|Ich#Mache ich.|Dr. Brandt#Machen Sie vorn bitte einen Termin in drei Monaten. Dann messen wir das Eisen noch einmal.|Ich#Muss ich dafür nüchtern sein?|Dr. Brandt#Ja, bitte. Trinken Sie nur ein Glas Wasser.|Ich#Und der Sport? Kann ich weiter laufen?|Dr. Brandt#Unbedingt, aber ruhig. Wenn Sie schnell außer Atem kommen, machen Sie eine Pause.|Ich#Das klingt machbar. Vielen Dank.|Dr. Brandt#Gern. Dann sehen wir uns im März. Gute Besserung.";
-"demo.1.summary" = "• Blutwerte unauffällig, nur das Eisen ist etwas niedrig\n• Drei Monate Eisentabletten\n• Kaffee und Tee erst eine Stunde nach der Tablette\n• Wenn mir schwindelig wird: gleich anrufen\nTermin in drei Monaten vereinbaren\nTabletten morgens einplanen";
+"demo.1.summary" = "• Blutwerte unauffällig, nur das Eisen ist etwas niedrig\n• Drei Monate Eisentabletten\n• Kaffee und Tee erst eine Stunde nach der Tablette\n• Wenn mir schwindelig wird: gleich anrufen\nTODO: Termin in drei Monaten vereinbaren\nTODO: Tabletten morgens einplanen";
 "demo.2.title" = "Team-Besprechung";
 "demo.2.lines" = "Frau Köhler#Die Angebote für den Neukunden gehen bis Freitag raus.|Ich#Übernimmst du die Preise, ich mache den Text?|Frau Köhler#Ja, die Preise habe ich morgen fertig. Und die Lieferung planen wir für Kalenderwoche drei.|M. Yilmaz#Woche drei wird knapp. Das Lager braucht zehn Tage Vorlauf.|Frau Köhler#Reicht es, wenn du die Ware heute noch reservierst?|M. Yilmaz#Ja, wenn ich die Stückzahl bis heute Mittag bekomme.|Ich#Es sind vierzig Geräte, dazu zehn als Reserve.|M. Yilmaz#Gut, dann reserviere ich fünfzig.|Frau Köhler#Wer spricht mit der Spedition?|M. Yilmaz#Das mache ich. Ich frage auch nach einem Termin am Vormittag.|Ich#Der Kunde möchte vor dem Einbau noch eine Schulung.|Frau Köhler#Wie viele Personen kommen dazu?|Ich#Sechs, hat er am Telefon gesagt. Ein halber Tag sollte genügen.|M. Yilmaz#Dann nehmen wir am besten den Tag nach der Lieferung.|Frau Köhler#Einverstanden. Schreib das bitte mit ins Angebot.|Ich#Mache ich. Soll die Schulung extra berechnet werden?|Frau Köhler#Nein, beim ersten Auftrag ist sie dabei.|M. Yilmaz#Brauchen wir dafür einen eigenen Raum?|Ich#Nein, wir fahren zum Kunden.|Frau Köhler#Gut, dann haben wir alles.|Ich#Ich schicke dir den Text am Freitag früh.";
 "demo.3.title" = "Vorlesung Arbeitsrecht";
@@ -247,7 +247,7 @@
 "q.next" = "Weiter";
 "q.step" = "%d von %d";
 "q.use.sub" = "Danach legen wir zwei passende Ordner an.";
-"q.consent.phrase" = "Darf ich mitschreiben lassen?";
+"q.consent.phrase" = "Darf ich das Gespräch aufnehmen und mitschreiben lassen?";
 "q.price" = "Gratis: %1$d Gespräche je Woche. Fonotinta Plus: %2$@, jederzeit kündbar.";
 "q.price.trial" = "Gratis: %1$d Gespräche je Woche. Fonotinta Plus: %2$d Tage gratis testen, danach %3$@, jederzeit kündbar.";
 "q.price.unknown" = "Gratis: %d Gespräche je Woche. Den Preis für Fonotinta Plus sehen Sie, bevor etwas abgebucht wird.";
@@ -374,3 +374,13 @@
 "speaker.guess" = "Vorschlag bis zum Ende, bitte prüfen";
 "speaker.oneByOne" = "Einzeln weiter";
 "speaker.swap" = "Auch danach tauschen";
+"speaker.outdated" = "Die Abschrift wurde gerade neu erstellt, deshalb hat sich „Wer spricht?“ geschlossen. Bitte öffnen Sie es noch einmal; vorher vergebene Namen sind gesichert.";
+"transcript.outdated" = "Diesen Absatz gibt es nicht mehr, weil die Abschrift inzwischen neu erstellt wurde. Es wurde nichts geändert.";
+"transcript.edit.outdated.title" = "Abschrift wurde neu erstellt";
+"transcript.edit.outdated.body" = "Der Absatz, den Sie korrigieren, wurde inzwischen ersetzt. Ihr Text ist noch nicht gesichert. Kopieren Sie ihn und setzen Sie ihn in der neuen Abschrift ein.";
+"transcript.edit.outdated.copy" = "Text kopieren und schließen";
+"transcript.edit.outdated.back" = "Zurück zum Text";
+"transcript.redo.edited" = "Sie haben den Text geändert, während er neu erstellt wurde. Die Fassung mit Ihrer Änderung holen Sie über „…“ mit „Vorherige Abschrift zurückholen“ zurück.";
+"summary.other" = "Gerade wird ein anderes Gespräch zusammengefasst. Bitte warten Sie, bis es fertig ist.";
+"summary.error.declined" = "Apples Sprachmodell fasst den Inhalt dieses Gesprächs nicht zusammen. Ihre Abschrift bleibt unverändert.";
+"summary.gaps" = "Ein Teil des Gesprächs fehlt in der Abschrift und damit auch hier.";

@@ -73,7 +73,7 @@ struct TranscriptAssembler {
             if isLateTotal(raw) {
                 // Spätes Gesamt-Ergebnis: Die schon gesicherten Wörter nicht doppelt übernehmen.
                 words = Array(raw.dropFirst(savedInTask))
-            } else if Self.isReset(from: old, to: raw, silence: isLive ? max(0, now - (lastUpdate ?? now)) : nil) {
+            } else if startsAnew(old: old, raw: raw, now: now, isLive: isLive) {
                 if headOfTask.isEmpty { headOfTask = pending.prefix(4).map { Self.normalized($0.text) } }
                 savedInTask += pending.count
                 commitPending()
@@ -131,6 +131,16 @@ struct TranscriptAssembler {
         return Self.normalized(raw[savedInTask].text) == Self.normalized(next.text)
     }
 
+    /// Beginnt die Meldung einen neuen Satz? Am sichersten sagen es ihre Zeiten: Liegt sie ganz vor der letzten Meldung, ist es derselbe
+    /// Satz in besserer Fassung; beginnt sie erst danach, ein neuer. Ohne Zeiten entscheidet der Text (`isReset`).
+    private func startsAnew(old: [Word], raw: [Word], now: Double, isLive: Bool) -> Bool {
+        if isLive, isPendingEstimated, let lastUpdate, let first = raw.first, let last = raw.last, last.end > first.start {
+            if last.end <= lastUpdate + 0.3 { return false }
+            if first.start > lastUpdate { return !old.isEmpty }
+        }
+        return Self.isReset(from: old, to: raw, silence: isLive ? max(0, now - (lastUpdate ?? now)) : nil)
+    }
+
     /// `true`, wenn die neue Meldung den bisherigen Text nicht fortsetzt, sondern neu beginnt.
     /// `silence`: aufgenommene Sekunden seit der letzten Meldung, `nil` = unbekannt. Im Zweifel bleibt der alte Text
     /// stehen: Ein Wort zu viel lässt sich streichen, ein fehlender Satz fällt niemandem auf.
@@ -138,18 +148,24 @@ struct TranscriptAssembler {
         guard let oldFirst = old.first, let oldLast = old.last, let newFirst = new.first, let newLast = new.last else { return false }
         // Mit Zeiten: Das erste neue Wort liegt hinter dem letzten alten.
         if newLast.end > newFirst.start, oldLast.end > oldFirst.start, newFirst.start >= oldLast.end - 0.05 { return true }
-        // Ohne Zeiten: höchstens halb so viele Wörter und kein Anfang des alten Textes (das wäre eine Korrektur).
+        let before = old.map { normalized($0.text) }.filter { !$0.isEmpty }, after = new.map { normalized($0.text) }.filter { !$0.isEmpty }
+        // Nach einer Sprechpause ist es nur dann derselbe Satz, wenn (fast) alle alten Wörter in ihrer Reihenfolge wiederkehren. In langen
+        // Sätzen berichtigt die Erkennung auch nach einer Pause noch einzelne Wörter; unter einem Viertel zählt das als Korrektur.
+        if (silence ?? 0) >= newSentencePause { return !before.isEmpty && !after.isEmpty && lostWords(before, in: after) * 4 >= max(before.count, 1) }
+        // Ohne Zeiten: höchstens halb so viele Wörter und kein Anfang des alten Textes (das wäre eine Korrektur). Beim Lesen einer Datei
+        // beginnt so auch ein Satz, der mit demselben Wort anfängt.
         if old.count >= 3, new.count * 2 <= old.count {
-            return !zip(new, old).allSatisfy { normalized($0.text) == normalized($1.text) }
+            return silence == nil || !zip(new, old).allSatisfy { normalized($0.text) == normalized($1.text) }
+        }
+        guard !before.isEmpty, !after.isEmpty else { return false }
+        // Beim Lesen einer Datei ist die Pause nicht zu sehen. Berichtigt wird dort meist ein Wort; fehlen mehrere und mindestens ein
+        // Viertel des Satzes, ist es ein neuer.
+        if silence == nil, before.count >= 2 {
+            let lost = lostWords(before, in: after)
+            if lost >= 2, lost < before.count, lost * 4 >= before.count { return true }
         }
         // Kurze Sätze („Nein danke“): Wie viel vom alten Text steht noch da?
-        let before = old.map { normalized($0.text) }.filter { !$0.isEmpty }, after = new.map { normalized($0.text) }.filter { !$0.isEmpty }
-        guard !before.isEmpty, !after.isEmpty else { return false }
         let kept = before.filter { word in after.contains { isSame(word, $0) } }.count
-        if (silence ?? 0) >= newSentencePause {
-            // Nach einer Sprechpause zählt es nur als Korrektur, wenn mindestens die Hälfte wiederkehrt.
-            return before.count == 1 ? kept == 0 && !isMisheard(before[0], after[0]) : kept * 2 < min(before.count, after.count)
-        }
         // Ohne Pause oder ohne Uhr: nur, wenn vom alten Text gar nichts übrig ist. Ein einzelnes Wort wird beim Mitlaufen
         // ständig berichtigt; beim Lesen einer Datei ist die Pause nicht zu sehen, dort bleibt es stehen.
         guard kept == 0, before.count >= 2 || silence == nil else { return false }
@@ -164,10 +180,40 @@ struct TranscriptAssembler {
         a == b || (min(a.count, b.count) >= 3 && (a.hasPrefix(b) || b.hasPrefix(a)))
     }
 
+    /// So viele Wörter des alten Satzes kommen im neuen nicht in derselben Reihenfolge wieder. Getrennt oder zusammen geschrieben
+    /// („Blut werte“, „Blutwerte“) ist dasselbe.
+    static func lostWords(_ old: [String], in new: [String]) -> Int {
+        if new.joined().hasPrefix(old.joined()) { return 0 }
+        if old.count == 1 { return new.contains { isSame(old[0], $0) } || isMisheard(old[0], new[0]) ? 0 : 1 }
+        // Der gemeinsame Anfang ist meist fast alles; verglichen wird nur der Rest.
+        let shared = zip(old, new).prefix { $0 == $1 }.count
+        let old = old.dropFirst(shared), new = Array(new.dropFirst(shared))
+        var row = Array(repeating: 0, count: new.count + 1)
+        for word in old {
+            var diagonal = 0
+            for index in new.indices {
+                let above = row[index + 1]
+                row[index + 1] = isSame(word, new[index]) || isSlip(word, new[index]) ? diagonal + 1 : max(above, row[index])
+                diagonal = above
+            }
+        }
+        return old.count - row[new.count]
+    }
+
+    /// Ein Schreibfehler innerhalb eines längeren Wortes („Meier“, „Meyer“). „möglich“ und „unmöglich“ oder zwei Zahlen sind verschiedene Aussagen.
+    private static func isSlip(_ a: String, _ b: String) -> Bool {
+        guard min(a.count, b.count) >= 5, !a.hasSuffix(b), !b.hasSuffix(a), !(a + b).contains(where: \.isNumber) else { return false }
+        return distance(Array(a), Array(b)) * 3 <= max(a.count, b.count)
+    }
+
     /// Ähnlich genug für ein verhörtes und dann berichtigtes Wort („und“, „Hund“): höchstens die Hälfte der Zeichen ist anders.
     static func isMisheard(_ a: String, _ b: String) -> Bool {
         let a = Array(a), b = Array(b)
         guard !a.isEmpty, !b.isEmpty else { return false }
+        return distance(a, b) * 2 <= max(a.count, b.count)
+    }
+
+    private static func distance(_ a: [Character], _ b: [Character]) -> Int {
         var row = Array(0...b.count)
         for i in 1...a.count {
             var diagonal = row[0]
@@ -178,7 +224,7 @@ struct TranscriptAssembler {
                 row[j] = min(change, row[j] + 1, row[j - 1] + 1)
             }
         }
-        return row[b.count] * 2 <= max(a.count, b.count)
+        return row[b.count]
     }
 
     /// Ergänzt fehlende Zeiten: bekannte Wörter behalten ihre, neue bekommen den Zeitpunkt des Eintreffens (`isLive`)

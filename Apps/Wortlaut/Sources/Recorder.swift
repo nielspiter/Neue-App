@@ -212,16 +212,10 @@ final class Recorder {
     func stop(waitsForWords: Bool = true) async -> [Segment] {
         guard isActive || phase == .preparing else { return segments }
         guard phase != .preparing, !isDemo else { phase = .finished; return segments }
-        // Wartet gerade keine Erkennung (nach Stille), den aufgehobenen Ton noch abschreiben lassen.
-        if waitsForWords { startSession() }
         phase = .finishing
         input.stop()
         restartTask?.cancel()
-        if waitsForWords, session != nil {
-            endSession()
-            let limit = Date.now.addingTimeInterval(timing.final + 0.2)
-            while session != nil, Date.now < limit { try? await Task.sleep(for: .milliseconds(30)) }
-        }
+        if waitsForWords { await transcribeRest() }
         closeSession()
         tearDown()
         assembler.commitPending()
@@ -235,6 +229,22 @@ final class Recorder {
         saveDraft()
         phase = .finished
         return segments
+    }
+
+    /// Lässt am Ende auch den Ton abschreiben, der gerade nur aufgehoben ist: nach Stille, beim Wechsel der Erkennung, oder wenn vor
+    /// ihrem Neustart eine Pause oder ein Anruf kam. Höchstens zwei Runden: die laufende Erkennung und eine für den Rest.
+    private func transcribeRest() async {
+        for _ in 0..<2 {
+            if session == nil {
+                guard tap?.hasBacklog == true else { return }
+                startSession(isLast: true)
+            }
+            guard session != nil else { return }
+            endSession()
+            let limit = Date.now.addingTimeInterval(timing.final + 0.2)
+            while session != nil, Date.now < limit { try? await Task.sleep(for: .milliseconds(30)) }
+            closeSession()
+        }
     }
 
     /// Aufnahme verwerfen (Ton und Zwischenstand löschen).
@@ -437,8 +447,9 @@ final class Recorder {
 
     // MARK: Erkennung
 
-    private func startSession() {
-        guard transcription == .on || transcription == .stalled, phase == .recording, session == nil, let tap else { return }
+    /// `isLast`: Die Aufnahme ist zu Ende, nur der aufgehobene Ton fehlt noch.
+    private func startSession(isLast: Bool = false) {
+        guard transcription == .on || transcription == .stalled, phase == .recording || isLast, session == nil, let tap else { return }
         restartTask?.cancel()
         generation += 1
         let mine = generation

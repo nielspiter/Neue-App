@@ -264,7 +264,7 @@ struct PlusView: View {
     /// das Wort allein am unteren Rand stehen.
     @ViewBuilder
     private func example(size: CGFloat, lane: CGFloat = 14) -> some View {
-        let task = canSummarize ? SummaryLine.parse(T("demo.1.summary")).first(where: { !$0.isBullet })?.text : nil
+        let task = canSummarize ? SummaryLine.parse(T("demo.1.summary")).first(where: \.isTask)?.text : nil
         let highlight = canSummarize ? nil : Highlight.make(from: sample)
         if let task {
             labelled { taskExample(task, size: size, lane: lane) }

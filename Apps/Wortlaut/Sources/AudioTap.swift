@@ -177,6 +177,12 @@ final class AudioTap: @unchecked Sendable {
         holdsBacklog = false
     }
 
+    /// Es ist Ton aufgehoben, den noch keine Erkennung bekommen hat.
+    var hasBacklog: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return backlogFrames > 0
+    }
+
     /// Bis zu dieser Sekunde hat eine Erkennung den Ton bekommen.
     var deliveredSeconds: Double {
         lock.lock(); defer { lock.unlock() }

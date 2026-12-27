@@ -338,7 +338,7 @@ enum Removal {
         items.forEach { BandCache.forget($0.id); context.delete($0) }
         guard (try? context.save()) != nil else { context.rollback(); return false }
         log += recordings.compactMap(\.id)
-        ids.forEach { TranscriptWork.shared.forget($0) }
+        ids.forEach { TranscriptWork.shared.forget($0); SummaryWork.shared.forget($0) }
         copies.forEach { try? FileManager.default.removeItem(at: $0) }
         for recording in recordings {
             try? FileManager.default.removeItem(at: recording.file)
@@ -362,6 +362,7 @@ enum Removal {
         BandCache.forgetAll()
         log.append(nil)
         TranscriptWork.shared.forget(nil)
+        SummaryWork.shared.forget(nil)
         store.clearAll()
         for folder in [store.recordings, temporary] {
             for url in contents(of: folder) { try? FileManager.default.removeItem(at: url) }

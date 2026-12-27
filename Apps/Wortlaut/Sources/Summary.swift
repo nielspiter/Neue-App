@@ -3,20 +3,66 @@ import Foundation
 import FoundationModels
 #endif
 
-/// Eine Zeile der Zusammenfassung: Stichpunkt oder eigene Zeile (z. B. eine Aufgabe).
+/// Eine Zeile der Zusammenfassung: Stichpunkt oder Aufgabe.
+///
+/// Eine Aufgabe entsteht nur aus dem Kennzeichen `TODO: `, das die Anweisung vom Modell verlangt, nie aus der Form einer Zeile: Ein Satz
+/// ohne Punkt davor, eine Überschrift oder eine Nummer ist keine Aufgabe. Fehlt das Kennzeichen, steht die Aufgabe als Stichpunkt da.
 struct SummaryLine: Equatable {
     var text: String
-    var isBullet: Bool
+    var isTask: Bool
+
+    /// In allen Sprachen gleich und nur in Großbuchstaben: „Todo:“ heißt auf Spanisch und Portugiesisch „alles“.
+    static let taskSign = "TODO:"
 
     static func parse(_ summary: String) -> [SummaryLine] {
-        summary.split(whereSeparator: \.isNewline).compactMap { raw in
-            let line = raw.trimmingCharacters(in: .whitespaces)
-            for sign in ["• ", "- ", "* ", "– "] where line.hasPrefix(sign) {
-                return SummaryLine(text: line.dropFirst(sign.count).trimmingCharacters(in: .whitespaces), isBullet: true)
+        var number = 0
+        return summary.split(whereSeparator: \.isNewline).compactMap { raw in
+            var line = raw.trimmingCharacters(in: .whitespaces)
+            let isHeading = line.hasPrefix("#")
+            if isHeading { line = line.drop { $0 == "#" }.trimmingCharacters(in: .whitespaces) }
+            let body = withoutBullet(line)
+            // Nur fortlaufende Nummern sind eine Liste; „3. Mai“ behält seine Zahl.
+            if body == line, let rest = withoutNumber(number + 1, line) {
+                number += 1
+                line = withoutBullet(rest)
+            } else {
+                line = body
             }
-            return line.isEmpty ? nil : SummaryLine(text: line, isBullet: false)
+            if line.hasPrefix(taskSign) {
+                let task = line.dropFirst(taskSign.count).trimmingCharacters(in: .whitespaces)
+                return isNothing(task) ? nil : SummaryLine(text: task, isTask: true)
+            }
+            return line.isEmpty || isHeading || line.hasSuffix(":") ? nil : SummaryLine(text: line, isTask: false)
         }
     }
+
+    private static func withoutBullet(_ line: String) -> String {
+        guard let first = line.first else { return line }
+        let rest = line.dropFirst()
+        // „-5 Grad“ bleibt stehen: Strich und Stern zählen nur mit Abstand.
+        guard "•·●▪◦‣".contains(first) || ("-–—*".contains(first) && rest.first?.isWhitespace == true) else { return line }
+        return rest.trimmingCharacters(in: .whitespaces)
+    }
+
+    private static func withoutNumber(_ number: Int, _ line: String) -> String? {
+        for sign in [". ", ") "] where line.hasPrefix("\(number)" + sign) {
+            return line.dropFirst("\(number)".count + sign.count).trimmingCharacters(in: .whitespaces)
+        }
+        return nil
+    }
+
+    /// „TODO: keine“: Das Modell meldet, dass nichts vereinbart wurde.
+    private static func isNothing(_ task: String) -> Bool {
+        let words = task.lowercased().trimmingCharacters(in: .punctuationCharacters.union(.whitespaces))
+        return words.isEmpty || nothing.contains(words)
+    }
+
+    private static let nothing: Set<String> = [
+        "none", "nothing", "no tasks", "no agreed tasks", "n/a", "keine", "nichts", "keine aufgaben", "keine aufgaben vereinbart",
+        "aucune", "aucune tâche", "aucune tâche convenue", "ninguna", "ninguna tarea", "ninguna tarea acordada", "nessuna", "nessuna attività",
+        "nessun compito", "nenhuma", "nenhuma tarefa", "nenhuma tarefa combinada", "geen", "geen taken", "geen taken afgesproken",
+        "brak", "brak zadań", "brak ustalonych zadań"
+    ]
 
     /// Beginn des Absatzes, in dem es darum ging: mindestens zwei gemeinsame Wörter ab 4 Buchstaben, und kein anderer Absatz
     /// passt ebenso gut. Sonst lieber keine Stelle als eine falsche.
@@ -46,6 +92,8 @@ enum OnDeviceSummary {
         case language
         /// Der Abschnitt war zu lang für das Modell.
         case tooLong
+        /// Das Modell will sich zu diesem Inhalt nicht äußern. Noch einmal versuchen hilft nicht.
+        case declined
         case failed
     }
 
@@ -78,6 +126,7 @@ enum OnDeviceSummary {
         switch error as? Failure {
         case .language: return T("summary.error.language")
         case .unavailable: return T("summary.error.unavailable")
+        case .declined: return T("summary.error.declined")
         default: return T("summary.error.failed")
         }
     }
@@ -85,7 +134,7 @@ enum OnDeviceSummary {
     /// Zeichen je Abschnitt; mit Anweisung und Antwort passt das sicher in das kleine Modell.
     static let sectionLength = 5_000
 
-    static func summarize(_ paragraphs: [String], languageCode: String, ask: Ask = OnDeviceSummary.askModel,
+    static func summarize(_ paragraphs: [String], languageCode: String, hasGaps: Bool = false, ask: Ask = OnDeviceSummary.askModel,
                           progress: @MainActor @Sendable (Int, Int) -> Void = { _, _ in }) async throws -> String {
         let sections = split(paragraphs, limit: sectionLength)
         guard !sections.isEmpty else { throw Failure.failed }
@@ -93,7 +142,7 @@ enum OnDeviceSummary {
         let steps = sections.count + (sections.count > 1 ? 1 : 0)
         if sections.count == 1 {
             await progress(1, 1)
-            return try cleaned(await askSplitting(finalInstructions(language), sections[0], ask: ask))
+            return try cleaned(await askSplitting(finalInstructions(language, hasGaps: hasGaps), sections[0], ask: ask))
         }
         var notes: [String] = []
         for (index, section) in sections.enumerated() {
@@ -113,7 +162,7 @@ enum OnDeviceSummary {
             notes = shorter
             rounds += 1
         }
-        return try cleaned(await askSplitting(finalInstructions(language), notes.joined(separator: "\n"), ask: ask))
+        return try cleaned(await askSplitting(finalInstructions(language, hasGaps: hasGaps), notes.joined(separator: "\n"), ask: ask))
     }
 
     /// Teilt an Absatzgrenzen; ein einzelner zu langer Absatz wird an Wortgrenzen geteilt.
@@ -140,7 +189,10 @@ enum OnDeviceSummary {
     /// Passt ein Abschnitt doch nicht, wird er halbiert.
     private static func askSplitting(_ instructions: String, _ text: String, ask: Ask, depth: Int = 0) async throws -> String {
         do {
-            return try await ask(instructions, text)
+            let answer = try await ask(instructions, text)
+            // Kam die Antwort erst nach dem Abbruch, wird sie nicht mehr gebraucht.
+            try Task.checkCancellation()
+            return answer
         } catch Failure.tooLong where depth < 3 {
             var answers: [String] = []
             for half in split([text], limit: max(200, text.count / 2 + 1)) {
@@ -151,9 +203,17 @@ enum OnDeviceSummary {
     }
 
     private static func cleaned(_ answer: String) throws -> String {
-        let text = answer.replacingOccurrences(of: "**", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let lines = answer.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+        let text = lines.filter { !isBoldHeading($0) }.joined(separator: "\n").replacingOccurrences(of: "**", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { throw Failure.failed }
         return text
+    }
+
+    /// „**Aufgaben**“ allein in einer Zeile ist eine Zwischenüberschrift.
+    private static func isBoldHeading(_ line: String) -> Bool {
+        line.count > 4 && line.hasPrefix("**") && line.hasSuffix("**") && !line.contains(SummaryLine.taskSign)
+            && line.split(separator: " ").count <= 3
     }
 
     static func languageName(_ code: String) -> String {
@@ -161,12 +221,16 @@ enum OnDeviceSummary {
     }
 
     private static func sectionInstructions(_ language: String) -> String {
-        "You read one part of a longer conversation transcript. Write the key facts, decisions, dates and agreed tasks as at most 5 short bullet points starting with \"• \". Use only facts from the text. Answer in \(language)."
+        "You read one part of a longer conversation transcript. Write the key facts, decisions and dates as at most 5 short bullet points starting with \"• \", fewer if little was said. \(taskRule) Use only facts from the text. Answer in \(language)."
     }
 
-    private static func finalInstructions(_ language: String) -> String {
-        "Summarize the conversation in 3 to 8 short bullet points starting with \"• \". After that, list agreed tasks, one per line, if there are any. Use only facts from the text, no introduction. Answer in \(language)."
+    private static func finalInstructions(_ language: String, hasGaps: Bool) -> String {
+        "Summarize the conversation in short bullet points starting with \"• \": at most 8, fewer if little was said. \(taskRule) Use only facts from the text, no introduction, no headings, no numbering. "
+            + (hasGaps ? "Parts of the conversation are missing from the text; do not guess what was said there. " : "") + "Answer in \(language)."
     }
+
+    /// Nur dieses Kennzeichen macht eine Zeile zur Aufgabe (`SummaryLine`).
+    private static let taskRule = "After that, write each task somebody agreed to do on its own line starting with exactly \"TODO: \"; keep the word TODO in every language. If nobody agreed to do anything, write no TODO line."
 
     static let askModel: Ask = { instructions, text in
         #if canImport(FoundationModels)
@@ -180,6 +244,7 @@ enum OnDeviceSummary {
                 case .exceededContextWindowSize: throw Failure.tooLong
                 case .unsupportedLanguageOrLocale: throw Failure.language
                 case .assetsUnavailable: throw Failure.unavailable
+                case .guardrailViolation, .refusal: throw Failure.declined
                 default: throw Failure.failed
                 }
             }

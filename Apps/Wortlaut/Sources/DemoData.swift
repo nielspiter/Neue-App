@@ -57,7 +57,7 @@ enum DemoData {
         let defaults = UserDefaults.standard
         if defaults.bool(forKey: "demoBreak") { first.gaps = [Gap(kind: .interruption, start: 298, missing: 120)] }
         first.summary = T("demo.1.summary")
-        first.doneTasks = SummaryLine.parse(first.summary ?? "").last.map { [$0.text] } ?? []
+        first.doneTasks = SummaryLine.parse(first.summary ?? "").last(where: \.isTask).map { [$0.text] } ?? []
         if defaults.bool(forKey: "demoFresh") {
             first.segments = first.segments.map { var plain = $0; plain.speaker = nil; return plain }
             first.folder = nil

@@ -218,9 +218,56 @@ final class SummaryTests: XCTestCase {
     }
 
     func testSummaryLines() {
-        XCTAssertEqual(SummaryLine.parse("• Eisen niedrig\n- Bei Schwindel anrufen\n\nAufgabe: Termin"), [
-            SummaryLine(text: "Eisen niedrig", isBullet: true), SummaryLine(text: "Bei Schwindel anrufen", isBullet: true),
-            SummaryLine(text: "Aufgabe: Termin", isBullet: false)])
+        XCTAssertEqual(SummaryLine.parse("• Eisen niedrig\n- Bei Schwindel anrufen\n\nTODO: Termin"), [
+            SummaryLine(text: "Eisen niedrig", isTask: false), SummaryLine(text: "Bei Schwindel anrufen", isTask: false),
+            SummaryLine(text: "Termin", isTask: true)])
+        // Aufzählung, Nummer und Überschrift werden abgestreift, eine Zahl im Text nicht.
+        XCTAssertEqual(SummaryLine.parse("1. Eisen niedrig\n2) Termin im März\n•Kaffee später\n-5 Grad").map(\.text),
+                       ["Eisen niedrig", "Termin im März", "Kaffee später", "-5 Grad"])
+        XCTAssertEqual(SummaryLine.parse("• 3. Mai Kontrolle\n12. Juni Urlaub").map(\.text), ["3. Mai Kontrolle", "12. Juni Urlaub"])
+        XCTAssertEqual(SummaryLine.parse("## Aufgaben\nAufgaben:\n• Aufgaben:\n#").count, 0)
+    }
+
+    /// Nur „TODO:“ macht eine Aufgabe, in jeder Sprache; nie die Form einer Zeile.
+    func testOnlyTheSignMakesATask() {
+        let noTasks: [String: [String]] = [
+            "de": ["1. Eisen niedrig", "•Eisen niedrig", "Das Gespräch drehte sich um Blutwerte.", "## Aufgaben", "Keine Aufgaben vereinbart.", "Aufgabe: Termin", "TODO: keine"],
+            "en": ["1. Iron is low", "•Iron is low", "The conversation was about blood results.", "## Tasks", "No tasks were agreed.", "To do: call", "TODO: none"],
+            "fr": ["1. Fer bas", "•Fer bas", "La conversation portait sur le sang.", "## Tâches", "Aucune tâche convenue.", "À faire : appeler", "TODO: aucune"],
+            "es": ["1. Hierro bajo", "•Hierro bajo", "La conversación trató de la sangre.", "## Tareas", "Ninguna tarea acordada.", "Todo: está bien", "TODO: ninguna"],
+            "it": ["1. Ferro basso", "•Ferro basso", "Si è parlato degli esami.", "## Attività", "Nessuna attività concordata.", "Da fare: chiamare", "TODO: nessuna"],
+            "pt": ["1. Ferro baixo", "•Ferro baixo", "A conversa foi sobre análises.", "## Tarefas", "Nenhuma tarefa combinada.", "Todo: o resultado é bom", "TODO: nenhuma"],
+            "nl": ["1. IJzer laag", "•IJzer laag", "Het gesprek ging over bloedwaarden.", "## Taken", "Geen taken afgesproken.", "Te doen: bellen", "TODO: geen"],
+            "pl": ["1. Niskie żelazo", "•Niskie żelazo", "Rozmowa dotyczyła wyników krwi.", "## Zadania", "Brak ustalonych zadań.", "Do zrobienia: zadzwonić", "TODO: brak"]
+        ]
+        XCTAssertEqual(Set(noTasks.keys), Set(AppLanguageChoice.codes))
+        for (code, lines) in noTasks {
+            for line in lines { XCTAssertFalse(SummaryLine.parse(line).contains(where: \.isTask), "\(code): \(line)") }
+            XCTAssertFalse(SummaryLine.parse(lines.joined(separator: "\n")).contains(where: \.isTask), code)
+        }
+        let tasks = ["de": "Termin im März machen", "en": "Book an appointment", "fr": "Prendre rendez-vous", "es": "Pedir una cita",
+                     "it": "Fissare una visita", "pt": "Marcar uma consulta", "nl": "Afspraak maken", "pl": "Umówić wizytę"]
+        for (code, task) in tasks {
+            for form in ["TODO: ", "• TODO: ", "- TODO: ", "1. TODO: ", "TODO:"] {
+                XCTAssertEqual(SummaryLine.parse(form + task), [SummaryLine(text: task, isTask: true)], "\(code): \(form)")
+            }
+        }
+    }
+
+    /// Die Anweisung verlangt das Kennzeichen und keine Mindestzahl an Punkten; fehlt ein Teil des Gesprächs, erfährt es das Modell.
+    func testInstructionsMatchTheReading() async throws {
+        for gaps in [false, true] {
+            let log = Log()
+            let result = try await OnDeviceSummary.summarize(["Eisen ist niedrig."], languageCode: "pl-PL", hasGaps: gaps, ask: { instructions, text in
+                log.add(instructions, text)
+                return "**Zadania**\n• **Żelazo** niskie\n**TODO:** Zadzwonić"
+            })
+            XCTAssertEqual(SummaryLine.parse(result), [SummaryLine(text: "Żelazo niskie", isTask: false), SummaryLine(text: "Zadzwonić", isTask: true)])
+            let instructions = log.all.map(\.instructions).joined()
+            XCTAssertTrue(instructions.contains("\"" + SummaryLine.taskSign + " \""), instructions)
+            XCTAssertTrue(instructions.contains("fewer") && !instructions.contains("3 to 8"), instructions)
+            XCTAssertEqual(instructions.contains("missing"), gaps)
+        }
     }
 
     func testFailureIsReported() async {

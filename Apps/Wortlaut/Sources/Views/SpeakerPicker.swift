@@ -17,7 +17,12 @@ import PhotoCore
 struct SpeakerPicker: View {
     let band: Band
     let player: Player
-    let onSave: ([Segment]) -> Void
+    /// Die Abschrift, wie sie jetzt ist. Während das Blatt offen ist, kann im Hintergrund eine Lücke nachgeholt werden.
+    let latest: [Segment]
+    /// Gibt nur die geänderten Namen weiter, nie den Text. `false`: Diese Absätze gibt es nicht mehr.
+    let onSave: (Edits.Names) -> Bool
+    /// Die Abschrift wurde neu erstellt; das Blatt schließt, und die Seite dahinter sagt es.
+    let onOutdated: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -48,7 +53,8 @@ struct SpeakerPicker: View {
     @State private var newName = ""
 
     private struct Step {
-        let segments: [Segment]
+        /// Alle Namen vor diesem Schritt. Der Text gehört nicht dazu: „Rückgängig“ nimmt nur Namen zurück.
+        let names: Edits.Names
         let id: UUID
         let suggested: Set<UUID>
     }
@@ -56,8 +62,8 @@ struct SpeakerPicker: View {
     private struct Offer {
         let name: String
         let text: String
-        /// Alle Absätze, wenn man es annimmt.
-        let segments: [Segment]
+        /// Die Namen, die dazukämen, wenn man es annimmt.
+        let names: Edits.Names
         /// Alle Absätze eines schon benannten Sprechers bekommen den neuen Namen.
         var isRenaming = false
         /// Ein Vorschlag im Wechsel lag daneben: alle folgenden vertauschen.
@@ -68,16 +74,18 @@ struct SpeakerPicker: View {
         /// Wer beginnt.
         let first: String
         let second: String
-        /// Alle Absätze, wenn man es annimmt.
-        let segments: [Segment]
+        /// Die Namen, die dazukämen, wenn man es annimmt.
+        let names: Edits.Names
     }
 
     private typealias P = AppRecipe.Palette
 
-    init(segments: [Segment], start: Segment, band: Band, player: Player, onSave: @escaping ([Segment]) -> Void) {
+    init(segments: [Segment], start: Segment, band: Band, player: Player, onSave: @escaping (Edits.Names) -> Bool, onOutdated: @escaping () -> Void) {
         self.band = band
         self.player = player
+        self.latest = segments
         self.onSave = onSave
+        self.onOutdated = onOutdated
         _segments = State(initialValue: segments)
         _currentID = State(initialValue: start.id)
         #if DEBUG
@@ -89,11 +97,11 @@ struct SpeakerPicker: View {
             _selection = State(initialValue: shown.map { first + $0 }.filter { $0 < segments.count }.map { segments[$0].id })
         }
         // `-shotOffer YES`: Eben wurde ein Name vergeben, der Wechsel wird angeboten.
-        if defaults.bool(forKey: "shotOffer") { _history = State(initialValue: [Step(segments: [], id: start.id, suggested: [])]) }
+        if defaults.bool(forKey: "shotOffer") { _history = State(initialValue: [Step(names: [start.id: "…"], id: start.id, suggested: [])]) }
         // `-shotCheck YES`: Der Wechsel ist übernommen und noch ungeprüft.
         if defaults.bool(forKey: "shotCheck"), let changed = SpeakerScope.alternating(from: start.id, in: segments) {
             _segments = State(initialValue: changed)
-            _suggested = State(initialValue: Self.changedIDs(from: segments, to: changed))
+            _suggested = State(initialValue: Set(Edits.names(from: segments, to: changed).keys))
             _bulk = State(initialValue: true)
         }
         #endif
@@ -137,6 +145,7 @@ struct SpeakerPicker: View {
         .presentationDragIndicator(.visible)
         .presentationBackground(P.sheet)
         .onDisappear { player.pause() }
+        .onChange(of: latest) { _, latest in refresh(latest) }
         .alert(T("speaker.new"), isPresented: $asksName) {
             TextField(T("speaker.new"), text: $newName).textInputAutocapitalization(.words)
             Button(T("common.add")) {
@@ -359,7 +368,7 @@ struct SpeakerPicker: View {
                          id: offer.isSwap ? "speaker.swap" : "speaker.offer", decline: { self.offer = nil }) { accept(offer) }
             } else if let alternation = offeredAlternation {
                 question(T("speaker.alternate"), detail: guessText, hint: T("speaker.alternate.how", order(alternation)), id: "speaker.alternate",
-                         decline: { asksEach = true }) { nameMany(alternation.segments, isGuess: true) }
+                         decline: { asksEach = true }) { nameMany(alternation.names, isGuess: true) }
             } else {
                 if isMany { more }
                 names
@@ -404,7 +413,7 @@ struct SpeakerPicker: View {
             suggestion(T("speaker.between"), id: "speaker.between") { Haptics.tick(); withAnimation(quick) { selection = between } }
         } else if selection == [currentID], let alternation {
             suggestion(T("speaker.alternate"), detail: T("speaker.alternate.how", order(alternation)), id: "speaker.alternate.many") {
-                nameMany(alternation.segments, isGuess: true)
+                nameMany(alternation.names, isGuess: true)
                 isMany = false
             }
         }
@@ -417,7 +426,7 @@ struct SpeakerPicker: View {
     }
 
     /// In diesem Blatt wurde schon etwas zugeordnet (und nicht zurückgenommen).
-    private var hasAssigned: Bool { history.contains { $0.segments != segments } }
+    private var hasAssigned: Bool { history.contains { Edits.apply($0.names, to: segments) != segments } }
 
     /// Bei großer Schrift zwei ganze Zeilen, sonst stünde „prüfen“ allein.
     private var guessText: String {
@@ -451,8 +460,8 @@ struct SpeakerPicker: View {
     /// So sähe es aus, wenn man den Vorschlag des Hauptknopfs annimmt; `nil` = es gibt keinen.
     private var preview: [Segment]? {
         guard !isMany, !bulk else { return nil }
-        if let offer { return offer.isSwap && chosen == nil ? offer.segments : nil }
-        return offeredAlternation?.segments
+        if let offer { return offer.isSwap && chosen == nil ? Edits.apply(offer.names, to: segments) : nil }
+        return offeredAlternation.map { Edits.apply($0.names, to: segments) }
     }
 
     /// Die Namen, die der Vorschlag vergäbe.
@@ -721,10 +730,10 @@ struct SpeakerPicker: View {
     private var alternation: Alternation? {
         // „Ab hier“ gibt es nur an einem Absatz ohne Namen.
         guard !isNamed, let start = current?.id,
-              let changed = SpeakerScope.alternating(from: start, in: segments), changedCount(changed) > 1,
+              let changed = SpeakerScope.alternating(from: start, in: segments), Edits.names(from: segments, to: changed).count > 1,
               let first = changed.first(where: { $0.id == start })?.speaker,
               let second = SpeakerScope.names(in: changed).first(where: { $0 != first }) else { return nil }
-        return Alternation(first: first, second: second, segments: changed)
+        return Alternation(first: first, second: second, names: Edits.names(from: segments, to: changed))
     }
 
     // MARK: Weiter und zurück
@@ -741,7 +750,7 @@ struct SpeakerPicker: View {
         let next = swap ?? makeOffer(name, for: current, wasNamed: wasNamed)
         hadOffer = hadOffer || (next != nil && swap == nil)
         chosen = name
-        apply(changed)
+        guard apply(Edits.names(from: segments, to: changed)) else { chosen = nil; return }
         suggested.remove(current.id)
         // Beim Prüfen bleibt man am korrigierten Absatz.
         let isChecking = wasGuess || !suggested.isEmpty
@@ -758,7 +767,7 @@ struct SpeakerPicker: View {
     /// Derselbe Name noch einmal: Der Vorschlag stimmt, weiter zum nächsten ungeprüften.
     private func confirm(_ segment: Segment) {
         guard suggested.contains(segment.id) else { return }
-        history.append(Step(segments: segments, id: currentID, suggested: suggested))
+        history.append(Step(names: Edits.names(of: segments), id: currentID, suggested: suggested))
         Haptics.tick()
         suggested.remove(segment.id)
         offer = nil
@@ -770,17 +779,18 @@ struct SpeakerPicker: View {
     /// Nach der Korrektur eines Vorschlags: alle folgenden, noch ungeprüften Namen vertauschen.
     private func makeSwap(_ name: String, after segment: Segment, in changed: [Segment]) -> Offer? {
         guard let swapped = SpeakerScope.swapped(after: segment.id, among: suggested, in: changed) else { return nil }
-        return Offer(name: name, text: T("speaker.swap"), segments: swapped, isSwap: true)
+        return Offer(name: name, text: T("speaker.swap"), names: Edits.names(from: changed, to: swapped), isSwap: true)
     }
 
     /// Vergibt den Namen für alle Absätze mit Haken.
     private func nameSelection(_ name: String) {
         guard chosen == nil else { return }
         let changed = SpeakerScope.assign(name, to: selection, in: segments)
-        guard changedCount(changed) > 0 else { return }
+        let new = Edits.names(from: segments, to: changed)
+        guard !new.isEmpty else { return }
         let named = Set(selection)
         chosen = name
-        nameMany(changed)
+        nameMany(new)
         suggested.subtract(named)
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(0.35))
@@ -791,24 +801,16 @@ struct SpeakerPicker: View {
     /// Ein Schritt für viele Absätze. Das Blatt bleibt offen, damit „Rückgängig“ zu sehen ist, auch wenn alles benannt ist. Sind noch
     /// Absätze offen, geht die Mehrfachauswahl weiter, ohne Haken.
     /// `isGuess`: Die Namen sind nur vorgeschlagen.
-    private func nameMany(_ changed: [Segment], isGuess: Bool = false) {
-        let ids = Self.changedIDs(from: segments, to: changed)
+    private func nameMany(_ new: Edits.Names, isGuess: Bool = false) {
         offer = nil
-        apply(changed)
-        if isGuess { suggested.formUnion(ids) }
+        let changed = Edits.apply(new, to: segments)
+        guard apply(new) else { return }
+        if isGuess { suggested.formUnion(new.keys) }
         bulk = true
         let next = nextUnnamed(after: index, in: changed)
         if let next { show(next) }
         selection = []
         if next == nil { isMany = false }
-    }
-
-    private func changedCount(_ changed: [Segment]) -> Int {
-        Self.changedIDs(from: segments, to: changed).count
-    }
-
-    private static func changedIDs(from old: [Segment], to new: [Segment]) -> Set<UUID> {
-        Set(zip(old, new).filter { $0.speaker != $1.speaker }.map(\.0.id))
     }
 
     /// Das Angebot nach dem ersten Namen: alle Absätze dieses Sprechers (Umbenennung) oder alle danach ohne Namen.
@@ -824,41 +826,52 @@ struct SpeakerPicker: View {
         let count = SpeakerScope.others(of: segment.id, scope: wasNamed ? .sameName : .unnamedAfter, in: segments)
         guard count > 0 else { return nil }
         let text = wasNamed ? T("speaker.everywhere") : count == 1 ? T("speaker.rest.one") : T("speaker.rest", count)
-        return Offer(name: name, text: text,
-                     segments: SpeakerScope.assign(name, to: segment.id, scope: wasNamed ? .sameName : .unnamedAfter, in: segments),
-                     isRenaming: wasNamed)
+        let named = SpeakerScope.assign(name, to: segment.id, scope: wasNamed ? .sameName : .unnamedAfter, in: segments)
+        return Offer(name: name, text: text, names: Edits.names(from: segments, to: named), isRenaming: wasNamed)
     }
 
     private func accept(_ accepted: Offer) {
         offer = nil
         // Eine Umbenennung für alle Absätze des Sprechers ist fertig; sonst geht es mit „Rückgängig“ weiter.
         if accepted.isRenaming, !isBrowsing {
-            apply(accepted.segments)
-            dismiss()
+            if apply(accepted.names) { dismiss() }
         } else {
-            nameMany(accepted.segments, isGuess: accepted.isSwap)
+            nameMany(accepted.names, isGuess: accepted.isSwap)
         }
     }
 
     private func removeName() {
         guard let current else { return }
-        apply(SpeakerScope.assign(nil, to: current.id, scope: .one, in: segments))
-        suggested.remove(current.id)
+        if apply([current.id: nil]) { suggested.remove(current.id) }
     }
 
-    private func apply(_ changed: [Segment]) {
-        history.append(Step(segments: segments, id: currentID, suggested: suggested))
+    /// Erst sichern, dann zeigen. `false`: Die Absätze gibt es nicht mehr, das Blatt schließt.
+    private func apply(_ names: Edits.Names) -> Bool {
+        guard onSave(names) else { close(); return false }
+        history.append(Step(names: Edits.names(of: segments), id: currentID, suggested: suggested))
         bulk = false
         Haptics.tick()
         player.pause()
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { segments = changed }
-        onSave(changed)
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { segments = Edits.apply(names, to: segments) }
+        return true
+    }
+
+    /// Hinter dem Blatt hat sich die Abschrift geändert: Nachgeholte Absätze kommen dazu. Wurde sie neu erstellt, passt das Blatt nicht mehr.
+    private func refresh(_ latest: [Segment]) {
+        guard latest != segments else { return }
+        guard let current = Edits.refreshed(segments, with: latest) else { close(); return }
+        segments = current
+    }
+
+    private func close() {
+        onOutdated()
+        dismiss()
     }
 
     /// „Überspringen“: Der Absatz bleibt ohne Namen. War es der letzte offene, ist nichts mehr zu fragen.
     private func skip() {
         guard let next = nextUnnamed(after: index, in: segments) else { dismiss(); return }
-        history.append(Step(segments: segments, id: currentID, suggested: suggested))
+        history.append(Step(names: Edits.names(of: segments), id: currentID, suggested: suggested))
         isBrowsing = true
         offer = nil
         bulk = false
@@ -885,20 +898,20 @@ struct SpeakerPicker: View {
 
     private func undo() {
         guard let step = history.popLast() else { return }
+        let before = Edits.apply(step.names, to: segments)
+        guard before == segments || onSave(Edits.names(from: segments, to: before)) else { close(); return }
         // Ein zurückgenommener Name darf noch einmal angeboten werden.
         offer = nil
         bulk = false
         selection = []
         hadOffer = false
-        let hasChanged = step.segments != segments
         player.pause()
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
-            segments = step.segments
+            segments = before
             suggested = step.suggested
             currentID = step.id
         }
         scrollTarget = step.id
-        if hasChanged { onSave(step.segments) }
     }
 
     /// Der nächste Absatz ohne Namen; hinter dem letzten geht es vorn weiter.

@@ -92,11 +92,50 @@ final class ReviewTests: XCTestCase {
         XCTAssertEqual(transcript([("Zehn Milligramm morgens nüchtern", 3), ("Bitte nicht mit Milch", 3.4)]),
                        "Zehn Milligramm morgens nüchtern Bitte nicht mit Milch")
         XCTAssertEqual(transcript([("Ja", 1), ("Die Werte sind gut", 4)]), "Ja Die Werte sind gut")
+        // Zwei ähnliche Sätze nacheinander, beim Aufnehmen und beim Lesen einer Datei: Keiner ersetzt den anderen.
+        for (first, second) in [("Am Montag um zehn", "Am Dienstag um elf"), ("Ich nehme die Tabletten", "Ich nehme sie abends")] {
+            XCTAssertEqual(transcript([(first, 2), (second, 5)]), first + " " + second)
+            XCTAssertEqual(transcript([(first, 50), (second, 50)], isLive: false), first + " " + second)
+        }
+        for (first, second) in [("Am Montag um zehn", "Am Montag um elf"), ("Das ist möglich", "Das ist unmöglich"), ("Das ist kein Problem", "Das ist ein Problem"),
+                                ("Raum 12", "Raum 13"), ("Nein danke", "Nein"), ("Am Montag um zehn", "Am")] {
+            XCTAssertEqual(transcript([(first, 2), (second, 5)]), first + " " + second)
+        }
+        // Der zweite Satz wächst Wort für Wort.
+        for isLive in [true, false] {
+            XCTAssertEqual(transcript([("Am Montag um zehn", 2), ("Am", 5), ("Am Dienstag", 5.3), ("Am Dienstag um", 5.6), ("Am Dienstag um elf", 5.9)], isLive: isLive),
+                           "Am Montag um zehn Am Dienstag um elf")
+        }
     }
 
     func testCorrectionsAreStillReplaced() {
         XCTAssertEqual(transcript([("und", 1), ("Hund", 1.2), ("Hunde bellen", 1.6)]), "Hunde bellen")
         XCTAssertEqual(transcript([("Die Blut", 2), ("Die Blutwerte sind", 3.5)]), "Die Blutwerte sind")
+        // Dieselben Sätze nach einer Pause in besserer Fassung: länger, zusammengeschrieben, mit Satzzeichen, ein Schreibfehler weniger.
+        XCTAssertEqual(transcript([("Am Montag um zehn", 2), ("Am Montag um zehn Uhr.", 5)]), "Am Montag um zehn Uhr.")
+        XCTAssertEqual(transcript([("Die Blut werte", 2), ("Die Blutwerte sind gut", 5)]), "Die Blutwerte sind gut")
+        XCTAssertEqual(transcript([("Guten Tag Frau Meier", 2), ("Guten Tag, Frau Meyer.", 5)]), "Guten Tag, Frau Meyer.")
+        XCTAssertEqual(transcript([("und dann nehmen Sie bitte morgens eine Tablette mit viel Wasser an", 4), ("und dann nehmen Sie bitte morgens eine Tablette mit viel Wasser ein", 6)]),
+                       "und dann nehmen Sie bitte morgens eine Tablette mit viel Wasser ein")
+        // Mitten im Satz oder beim Lesen einer Datei wird ein Wort berichtigt.
+        XCTAssertEqual(transcript([("Wir sehen ein", 2), ("Wir sehen uns", 2.3), ("Wir sehen uns im Mai", 2.6)]), "Wir sehen uns im Mai")
+        XCTAssertEqual(transcript([("Wir sehen ein", 50), ("Wir sehen uns", 50), ("Wir sehen uns im Mai", 50)], isLive: false), "Wir sehen uns im Mai")
+    }
+
+    /// Das Endergebnis nennt Zeiten. Lag es ganz vor der letzten Meldung, ist es derselbe Satz, auch wenn ein Wort anders ist; beginnt es danach,
+    /// ist es ein neuer, auch wenn er fast gleich klingt.
+    func testTimesOfTheFinalResultDecide() {
+        func result(_ text: String, from start: Double) -> String {
+            var assembler = TranscriptAssembler()
+            assembler.beginTask()
+            assembler.update(untimed("Wir sehen ein"), now: 2)
+            let words = text.split(separator: " ").enumerated().map { Word(text: String($1), start: start + Double($0) * 0.3, end: start + Double($0) * 0.3 + 0.25) }
+            assembler.update(words, now: 5)
+            assembler.commitPending()
+            return assembler.segments.map(\.text).joined(separator: " ")
+        }
+        XCTAssertEqual(result("Wir sehen uns", from: 1), "Wir sehen uns")
+        XCTAssertEqual(result("Wir sehen ein Problem", from: 3.5), "Wir sehen ein Wir sehen ein Problem")
     }
 
     /// Beim Lesen einer Datei kommt das ganze Ergebnis am Ende noch einmal: Es darf nicht doppelt dastehen.
@@ -396,6 +435,15 @@ final class ReviewTests: XCTestCase {
         let data = Exporter.pdf(title: "T", date: "", summary: nil, segments: [Segment(start: 0, end: 1, text: "Bonjour")], options: ExportOptions())
         let text = try XCTUnwrap(PDFDocument(data: data)?.string)
         XCTAssertTrue(text.contains("Page 1 sur 1"), text)
+    }
+
+    /// Das Kennzeichen der Aufgaben ist nur für die App da; im PDF steht die Überschrift.
+    func testSharedSummaryShowsNoSign() throws {
+        let data = Exporter.pdf(title: "T", date: "", summary: "• Eisen niedrig\nTODO: Termin machen", segments: [Segment(start: 0, end: 1, text: "Hallo")],
+                                gaps: [Gap(kind: .text, start: 2, end: 9)], options: ExportOptions())
+        let text = try XCTUnwrap(PDFDocument(data: data)?.string)
+        XCTAssertFalse(text.contains("TODO"), text)
+        for part in ["Eisen niedrig", T("summary.todo"), "Termin machen", "Ein Teil des Gesprächs fehlt"] { XCTAssertTrue(text.contains(part), "\(part): \(text)") }
     }
 
     func testSubtitlesNameGapsWithoutOverlapping() {
