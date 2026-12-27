@@ -958,7 +958,7 @@ final class PruefstandTests: XCTestCase {
         let start = 93.9.money("EUR") + " · " + tag.tag
         XCTAssertEqual(w.anfangText, start)
         await lies(89, 4.9, a)
-        XCTAssertEqual(gezeigt(), [93.9.money("EUR")], "gleicher Preis, gleicher Versand: keine Stufe")
+        XCTAssertEqual(gezeigt(), [93.9].map { $0.money("EUR") }, "gleicher Preis, gleicher Versand: keine Stufe")
         await lies(80, nil, b)
         XCTAssertEqual(w.anfangText, start, "der Shop ohne Versand ändert den Anfang nicht")
         XCTAssertEqual(gezeigt(), [93.9, 80].map { $0.money("EUR") })
@@ -1094,7 +1094,8 @@ final class PruefstandTests: XCTestCase {
         f.shop = "Laden um die Ecke"
         f.setzeWunsch("70")
         f.link = "b.example/q"
-        XCTAssertEqual([f.sicht().price, f.sicht().shop, f.sicht().target], [99.0.editable, "Laden um die Ecke", "70"])
+        let eigener = 99.0.editable
+        XCTAssertEqual([f.sicht().price, f.sicht().shop, f.sicht().target], [eigener, "Laden um die Ecke", "70"])
         // „Kein Preis lesbar“ galt der alten Seite.
         var ohne = formular(.keinPreis)
         XCTAssertTrue(ohne.giltNurDort)
