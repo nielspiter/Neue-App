@@ -40,3 +40,9 @@ Regelwerke liegen auf `claude/project-thread-cznay1`; nur lesen (`git show origi
 
 ## Gedächtnis des Inhabers (zuerst lesen)
 Alle festen Wünsche des Inhabers in Kurzform: `koordination/WUENSCHE_INHABER.md` auf `claude/project-thread-cznay1` (`git fetch origin claude/project-thread-cznay1 && git show FETCH_HEAD:koordination/WUENSCHE_INHABER.md`). Neue Wünsche dort sofort ergänzen.
+
+## Gemeinsames Projektwissen beider Zugänge (Inhaber, 27.12.2026, Pflicht)
+Beide Zugänge führen dieselben Projekte weiter. Jeder kann jederzeit ausfallen, deshalb gilt in jeder Runde:
+1. **Beginn:** `koordination/UEBERGABE_ZUGAENGE.md` lesen (Repo nielspiter/Neue-App, Zweig `claude/project-thread-cznay1`), dazu in Google Drive „Claude Google/Zentrale“ die Datei „00 START HIER“, falls Drive verbunden ist.
+2. **Während der Arbeit:** Jede Entscheidung, neue Aufgabe, Rückmeldung und jeden Fortschritt noch in derselben Runde ablegen: Technisches auf GitHub, Privates und Geschäftliches nur in Drive. Nichts nur im Chat, im Leitstand oder in einem Konto-Gedächtnis lassen.
+3. **Ende:** in der Übergabe-Datei die eigene Zeile nachziehen (Datum und Uhrzeit, woran zuletzt gearbeitet, was offen ist, nächster Schritt, belegt ja/nein).
