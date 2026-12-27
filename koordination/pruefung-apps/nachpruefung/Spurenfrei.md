@@ -251,3 +251,22 @@ V7 Stelle im Foto beim fremdsprachigen Spuren-Satz sucht übersetztes Wort (Labe
 F1-Rest Legende bricht in fr/pl um (≈311/313 pt) → kürzer oder zweizeilig sauber.
 Notfall: 112 nur bei schwerer Allergie sichtbar; Karte ohne 112 (CardTexts) → Notfallzeile „Notfall in der EU: 112“ auch auf der Allergiekarte für alle (Entscheidung Chat: sicherere Wahl, kein Inhaber-Punkt).
 Aufräumen: ungenutzt lastReceipt/receiptStub (ShieldView.swift:565-600), home.emergency.body.
+
+# Spurenfrei Design-Nachprüfung Lauf 9 „Küchenbeleg“ (frischer Prüfer, Bilder 484cd2784 aus Stand 645fd37b1 – also VOR Lauf 10)
+Noten vorher (Lauf 8): 7,5 · 6,5 · 7,5 · 7,5 · 7 → nachher: leicht/modern 7,5 · menschlich 7,5 · eigenständig 8 · Klarheit 7,5 · Handwerk 7.
+H1 Kein Treffer: „Durchatmen.“ (in Lauf 10 schon entfernt) + runder Stempel „FÜR MIA GELESEN“ wirkt wie Prüfsiegel/Freigabe → Stempel weg oder neutraler Datumsvermerk ohne Siegelform; Garantie-Hinweis ohne Scrollen ganz sichtbar (Fertig-Knopf schneidet bei y≈780).
+H2 Änderungskarte „Anders als bei deiner Prüfung am …“ (190 px) steht ÜBER dem Urteil; Pfeile nach unten lesen sich als Entwarnung; Datum = heute, „deiner“ obwohl Mia → Urteil zuerst, Änderung darunter als Bernstein-Warnung „Rezeptur geändert – Etikett selbst prüfen“, ohne Pfeil nach unten, Datum/Person richtig.
+H3 Grammatik „Nichts von Milch, Eier und Erdnüsse gefunden“ → „Gesucht und nicht gefunden: Milch, Eier, Erdnüsse“ (8 Sprachen ohne Beugung).
+H4 Produkte: enthalten/möglich/Spuren gleiche rote Schrift, Abzeichen 16 px → Farblogik wie im Bericht (Rot meiden, Bernstein Vorsicht/unklar, Grau kein Treffer), Abzeichen ≥ 20 px.
+H5 Start: Notfall-Kachel abgeschnitten (in Lauf 10 eigene Zeile – prüfen); Start zu dicht → Personenwahl, Kamera, höchstens ein Nebenelement; „Produkt erneut prüfen“ und „Zuletzt“ nach Produkte.
+H6 Hintergründe uneinheitlich (Kern-Bausteine grau 243,242,247 vs App-Creme) – Kern.
+H7 Menüleiste hell reinweiß auf Creme, dunkel reinschwarz auf Dunkelbraun (TabShell = Kern; App-Teil prüfen: toolbarBackground/UITabBarAppearance).
+H8 Legende „steht drin“ grau statt rote Fläche + Linie; Legende verschwindet unter dem Verlauf über Fertig → Legendenfelder exakt wie Markierungen, ganz sichtbar.
+H9 Profil (Kern): generische Personen-Symbole statt Gesichter, Abo vor Personen, Titel-Abstand (App-Teil prüfen).
+H10 Bezahlseite größte Schrift (Kern).
+H11 Bezahlseite: Hinweis doppelt, Abzeichen ohne Zahl, Links gestapelt (Kern).
+H12 Fragebogen Stärke: gleiche Tacho-Symbole, kein Weiter, Preiszeile (Symbole App: gauge.33/67/100 offenbar zu ähnlich → 1/2/3 Punkte o. ä.; Rest Kern).
+H13 Fragebogen Allergene: kein Scroll-Hinweis, eckige Häkchen (Kern).
+H14 Karte: „Teilen“ von Menüleiste halb verdeckt, „Español“ ohne Verlauf, „Nüsse“ vs „Schalenfrüchte (Nüsse)“ → Abstand über der Leiste, Verlauf, einheitliche Namen.
+H15 Karte Vollbild: Hinweis von Sprachleiste abgeschnitten, Karte reinweiß statt Papier, Ordnungszahlen 01–04 → Hinweis sichtbar, Papier wie Vorschau, Zahlen weg.
+Kern-Liste für Steuerung: H6, H7 (TabShell), H9–H13.
