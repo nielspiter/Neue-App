@@ -3,7 +3,7 @@
 **Stand:** Zweig `claude/fahrtenbuch-leitbild`, 5767547bc (Ausgang e32e6d5af). Prüfzweig `claude/pruef-wegbuch1`, CI-Lauf 52180954237.
 **Lokal (Swift für Linux):** Regeln, Buch und Tabelle mit 129 der 145 Tests, in Berliner und New Yorker Zeit gelaufen. Rot war nur der
 PDF-Test, weil der Linux-Ersatz kein PDF erzeugt. 16 Tests brauchen das iPhone-System und laufen nur auf dem Mac.
-**Mac-Lauf und Fotos:** siehe unten.
+**Mac-Lauf und Fotos:** siehe unten. Der CI-Lauf ist nicht zu Ende gelaufen.
 
 ## Was geändert wurde
 | Punkt | Änderung | Test |
@@ -25,6 +25,8 @@ PDF-Test, weil der Linux-Ersatz kein PDF erzeugt. 16 Tests brauchen das iPhone-S
 Gegenprobe: Für M1, M4, M8 und M10 wurde die Änderung probeweise zurückgenommen; die zugehörigen Tests wurden rot. Für die übrigen
 Punkte ist das nicht einzeln nachgestellt.
 
+K5 (Neustart vor dem ersten Entsperren): Die Einstellungen werden nach dem Entsperren neu gelesen. Dafür gibt es keinen Test, nur am iPhone prüfbar.
+
 ## Angepasste alte Tests
 - `testCsvEscapesSeparators`, `testCsvUsesLocalDayAndMarksEncoding`: neuer Aufbau der Tabelle.
 - `testBackupCanBeRestored…`: verlangt jetzt das alte Buch Zeile für Zeile plus genau eine Protokollzeile.
@@ -42,4 +44,9 @@ Punkte ist das nicht einzeln nachgestellt.
 - Überschneidende Fahrten zählen doppelt, bis eine gelöscht ist; die App weist darauf hin.
 
 ## Mac-Lauf und Fotos
-(folgt)
+- **Mac (Angabe des Hauptstrangs, von mir nicht selbst gesehen):** Stand 721bbc35a, 145 Tests, 0 Fehler, Kauf-Test ausgelassen.
+  721bbc35a hat denselben App-Code wie 5767547bc; anders sind nur Mac-Art, App-Liste und zwei zusätzliche Fotos.
+- **CI-Lauf 52180954237:** wartete noch auf einen Mac und wurde laut Hauptstrang abgebrochen; kein Ergebnis. Bei meiner letzten Abfrage stand er noch auf „queued“.
+- **Fotos:** voller Satz angefordert, Lauf 52189942372 auf `claude/pruef-wegbuch1` (26 Motive, dazu `27-fahrt-beenden` und
+  `28-pflichtangaben` nur auf dem Prüfzweig). Noch nicht fertig, nicht auf den App-Zweig eingesammelt und nicht angesehen.
+  Das Aussehen der neuen Stellen ist damit ungeprüft: Startstand beim Beenden, Hinweise, Seite „Pflichtangaben“, neue Prüfzeilen im Bericht.
