@@ -199,7 +199,6 @@
 "legal.terms" = "Gebruiksvoorwaarden";
 "legal.support" = "Hulp en contact";
 "pay.trial" = "%ld dagen gratis";
-"pay.freeValue" = "gratis: %@";
 "pay.cta.trial" = "%ld dagen gratis proberen";
 "pay.cta.start" = "Nu starten";
 "pay.year" = "Jaarlijks";
@@ -208,8 +207,8 @@
 "pay.period.year" = "jaar";
 "pay.period.month" = "maand";
 "pay.perMonthValue" = "%@ per maand";
-"pay.reminder" = "We herinneren je op dag %ld, twee dagen voordat de gratis proefperiode afloopt.";
-"pay.reminder.ask" = "Als je meldingen toestaat, herinneren we je op dag %ld, twee dagen voordat de gratis proefperiode afloopt.";
+"pay.reminder" = "We herinneren je op dag %ld met een melding.";
+"pay.reminder.ask" = "Als je wilt, herinneren we je op dag %ld.";
 "pay.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";
 "pay.retry" = "Opnieuw proberen";
 "pay.dev" = "Testtoegang ontgrendelen (alleen TestFlight)";
@@ -381,3 +380,5 @@
 "click.on" = "aan";
 "click.off" = "uit";
 "sheet.shows" = "Te zien: %@";
+"sheet.more" = "Meer regels";
+"practice.until" = "Speel tot en met maat %d";

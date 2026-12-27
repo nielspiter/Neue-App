@@ -175,7 +175,7 @@ final class NoteKeepsClearTests: XCTestCase {
 
     /// Taktlinie: Auch am höchsten Punkt des Sprungs bleibt die Note unter dem, was darüber steht.
     func testHoppingNoteStaysInsideItsLine() {
-        for (digits, tallest, air) in [(CGFloat(15), CGFloat(96), CGFloat(28)), (24, 96, 40), (20, 150, 34), (20, 104, 46), (26, 84, 46), (15, 160, 28)] {
+        for (digits, tallest, air) in [(CGFloat(15), CGFloat(96), CGFloat(28)), (24, 96, 40), (20, 150, 34), (20, 104, 46), (20, 180, 46), (24, 180, 46), (26, 84, 46), (15, 160, 28)] {
             for height in stride(from: CGFloat(80), through: 420, by: 10) {
                 for count in [1, 2, 3, 4, 6, 9, 12, 16] {
                     for width in [CGFloat(129), 190, 345] {

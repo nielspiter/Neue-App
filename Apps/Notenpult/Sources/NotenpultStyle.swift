@@ -270,6 +270,7 @@ struct PultPillStyle: ButtonStyle {
             .font(Stil.text(.subheadline, weight: .medium))
             .foregroundStyle(Stil.accent)
             .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .padding(.horizontal, Self.inset)
             .frame(minHeight: 44)
             .background(Stil.tint, in: Capsule())

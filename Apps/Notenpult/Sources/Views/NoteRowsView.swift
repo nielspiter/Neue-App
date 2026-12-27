@@ -29,6 +29,8 @@ struct NoteRowsView: View {
     let position: PlayPosition?
     /// Es wird gespielt, ohne dass die Noten mitlaufen: Das steht dann darunter.
     var isByHand = false
+    /// Beim Spielen verteilen sich die Reihen auf die ganze Höhe.
+    var isPlaying = false
     @Binding var place: NotePlace
     /// Was ein Tipp auf die Noten tut; `nil` = weiter zur nächsten Seite.
     var onTap: (() -> Void)?
@@ -43,16 +45,15 @@ struct NoteRowsView: View {
         if windows.indices.contains(index) {
             let shown = windows[index]
             let used: CGFloat = pages.rows[shown].map(\.height).reduce(0, +) + (windows.count > 1 ? NotePages.footer : 0)
-            // Bleibt Platz, stehen die Reihen lockerer.
-            let free: CGFloat = (limit - used) / CGFloat(max(1, shown.count))
-            let gap: CGFloat = min(24, max(NoteRows.gap, free))
+            let air = Self.spread(limit - used, rows: shown.count, isPlaying: isPlaying, isWhole: windows.count == 1)
             let name: String = windows.count > 1 ? T("a11y.photo") + ", " + T("a11y.page", index + 1, windows.count) : T("a11y.photo")
             VStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: gap) {
+                VStack(alignment: .leading, spacing: air.gap) {
                     ForEach(shown, id: \.self) { row in
                         NoteRowView(picture: pictures[pages.rows[row].picture], row: pages.rows[row], width: width, position: position)
                     }
                 }
+                .padding(.top, air.above)
                 .id(index)
                 .transition(.opacity)
                 if windows.count > 1 {
@@ -74,6 +75,13 @@ struct NoteRowsView: View {
             .accessibilityAdjustableAction { direction in turn(direction == .increment ? 1 : -1, index) }
             .accessibilityIdentifier("notes")
         }
+    }
+
+    /// Bleibt Platz, stehen die Reihen lockerer, beim Spielen bis 56 auseinander. Sind es dafür zu wenige, rücken sie
+    /// in die Mitte; bei mehreren Seiten (`isWhole` = `false`) nicht, sonst begänne jede auf einer anderen Höhe.
+    static func spread(_ free: CGFloat, rows: Int, isPlaying: Bool, isWhole: Bool) -> (gap: CGFloat, above: CGFloat) {
+        let count = CGFloat(max(1, rows)), gap: CGFloat = min(isPlaying ? 56 : 24, max(NoteRows.gap, free / count))
+        return (gap, isPlaying && isWhole ? max(0, (free - gap * (count - 1)) / 2 - gap / 2) : 0)
     }
 
     private func turn(_ step: Int, _ index: Int) {

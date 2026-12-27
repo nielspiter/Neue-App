@@ -15,6 +15,10 @@ struct PracticeLandscape: View {
         let verdict: VerdictText
         /// Rückmeldung, Fehler oder „nicht sicher erkannt“ anstelle der Taktlinie.
         let message: String?
+        /// Zeilen nicht erkannt: Das steht auch beim Spielen da; sonst `nil`.
+        let until: String?
+        /// Läuft, solange ohne Metronom gespielt wird.
+        let playClock: PracticeClock?
     }
 
     @Environment(TakeRecorder.self) private var recorder
@@ -41,7 +45,7 @@ struct PracticeLandscape: View {
     let onClose: () -> Void
 
     private var small: Bool { Stil.isSmall }
-    private var measures: LandscapeMeasures { LandscapeMeasures(size: size, insets: insets, isSmall: small) }
+    private var measures: LandscapeMeasures { LandscapeMeasures(size: size, insets: insets, isSmall: small, overhang: roll == nil ? LandscapeMeasures.overhang(pictures.map(\.staves)) : 0) }
 
     var body: some View {
         let m = measures
@@ -62,7 +66,8 @@ struct PracticeLandscape: View {
                 if bar.asksVerdict { verdict } else { play(stretches, index) }
             }
             .frame(height: bottom)
-            .padding(.horizontal, m.margin)
+            .padding(.leading, m.lead)
+            .padding(.trailing, m.margin)
             .padding(.bottom, m.bottom)
         }
     }
@@ -92,9 +97,9 @@ struct PracticeLandscape: View {
     @ViewBuilder
     private func sheet(_ item: SheetStretch, _ m: LandscapeMeasures) -> some View {
         if place == nil, m.rolls(item, pictures[item.page]) {
-            ScrollView(showsIndicators: false) { SheetStrip(picture: pictures[item.page], range: item.range, width: size.width, margin: m.margin) }
+            ScrollView(showsIndicators: false) { SheetStrip(picture: pictures[item.page], range: item.range, width: size.width, margin: m.margin, lead: m.lead) }
         } else {
-            SheetStrip(picture: pictures[item.page], range: item.range, width: size.width, margin: m.margin, limit: m.limit)
+            SheetStrip(picture: pictures[item.page], range: item.range, width: size.width, margin: m.margin, lead: m.lead, limit: m.limit)
                 .overlay(alignment: .topLeading) { mark(item, m) }
         }
     }
@@ -154,12 +159,17 @@ struct PracticeLandscape: View {
 
     private var tempo: some View {
         VStack(spacing: 0) {
-            Text(verbatim: "\(bar.bpm)").font(Stil.figure(small ? 60 : 72)).tracking(-1.4).foregroundStyle(Stil.ink)
-                .lineLimit(1)
-                .fixedSize()
-                .frame(height: small ? 60 : 68)
-                .contentTransition(reduceMotion ? .identity : .numericText())
-                .accessibilityLabel(T("a11y.bpm", bar.bpm))
+            if bar.isSilent, let clock = bar.playClock {
+                // Schmaler als das Tempo, damit auch „12:34“ in die Leiste passt.
+                PlayTime(clock: clock, size: small ? 38 : 46).frame(height: small ? 60 : 68)
+            } else {
+                Text(verbatim: "\(bar.bpm)").font(Stil.figure(small ? 60 : 72)).tracking(-1.4).foregroundStyle(Stil.ink)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(height: small ? 60 : 68)
+                    .contentTransition(reduceMotion ? .identity : .numericText())
+                    .accessibilityLabel(T("a11y.bpm", bar.bpm))
+            }
             if let started = recorder.recordingStarted {
                 TimelineView(.periodic(from: started, by: 1)) { context in
                     let seconds = recorder.length(at: context.date)
@@ -171,7 +181,7 @@ struct PracticeLandscape: View {
                     .accessibilityLabel(T("takes.running", Int(seconds)))
                 }
             } else {
-                Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted).lineLimit(1)
+                Text(T(bar.isSilent ? "practice.noClick" : "metronome.unit")).stil(.subheadline, .regular, Stil.muted).lineLimit(1).minimumScaleFactor(0.7)
             }
         }
         .frame(width: small ? 104 : 128)
@@ -196,6 +206,9 @@ struct PracticeLandscape: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if runs, let until = bar.until {
+                Text(until).stil(.subheadline, .medium).lineLimit(1).minimumScaleFactor(0.8).accessibilityIdentifier("unsure")
+            }
             if runs, place == nil, stretches.count > 1 {
                 Text(T("practice.byHand")).stil(.subheadline, .regular, Stil.muted).lineLimit(1).accessibilityIdentifier("byHand")
             }
@@ -205,6 +218,7 @@ struct PracticeLandscape: View {
             Button(action: onPlay) { IconText(title: T(runs ? "metronome.stop" : "metronome.start"), symbol: runs ? "stop.fill" : "play.fill") }
                 .buttonStyle(PultButtonStyle(isTall: !small))
                 .accessibilityIdentifier("metronome")
+            if let roll { MoreLines(place: roll.place).padding(.bottom, -8) }
             if stretches.count > 1 {
                 Button { go(1, index, stretches) } label: {
                     HStack(spacing: 2) {
@@ -251,9 +265,24 @@ struct LandscapeMeasures {
     let size: CGSize
     let insets: EdgeInsets
     let isSmall: Bool
+    /// Wie weit Taktzahlen und Klammern links vor die Notenlinien ragen, als Anteil der Länge der Linien.
+    var overhang: Double = 0
 
     /// Die Notenlinien füllen die sichere Breite; ohne Aussparung bleiben 16 Rand.
     var margin: CGFloat { max(0, 16 - min(insets.leading, insets.trailing)) }
+    /// Die sichere Fläche beginnt rund 11 hinter der Kamera-Insel. Mit diesen 5 steht jedes Zeichen mindestens 16 daneben.
+    static let clear: CGFloat = 5
+    /// iPhones mit Insel haben links und rechts mindestens 59, die mit Aussparung höchstens 50.
+    private var hasIsland: Bool { insets.leading > 54 }
+    /// Linker Rand der Notenlinien. Er rückt neben der Insel ein, gleich in beiden Drehrichtungen; die rechte Kante bleibt.
+    var lead: CGFloat { hasIsland ? max(16, margin, Self.clear + CGFloat(overhang) * size.width) : margin }
+
+    static func overhang(_ pages: [SheetStaves]) -> Double {
+        pages.flatMap { page -> [Double] in
+            let span = max(0.1, page.right - page.left)
+            return page.lines.map { (page.left - min($0.left - $0.overhang, $0.number?.left ?? 1)) / span }
+        }.reduce(0, max)
+    }
     var top: CGFloat { isSmall ? 8 : 12 }
     /// 24 über der unteren Bildkante, auf dem kleinen iPhone 8.
     var bottom: CGFloat { max(0, (isSmall ? 8 : 24) - insets.bottom) }
@@ -264,7 +293,7 @@ struct LandscapeMeasures {
 
     /// Der Strich unter dem laufenden Takt, gemessen in der gezeigten Stelle.
     func mark(_ place: BarPlace, _ item: SheetStretch, _ picture: SheetPicture) -> CGRect {
-        let layout = StripLayout(image: picture.size, staves: picture.staves, range: item.range, width: size.width, margin: margin, limit: limit)
+        let layout = StripLayout(image: picture.size, staves: picture.staves, range: item.range, width: size.width, margin: margin, lead: lead, limit: limit)
         return place.mark(image: layout.image, origin: layout.origin)
     }
 
@@ -272,7 +301,7 @@ struct LandscapeMeasures {
     var limit: CGFloat { max(80, size.height - top - gap - Self.leastBar - bottom) }
 
     func height(_ picture: SheetPicture) -> CGFloat {
-        StripLayout(image: picture.size, staves: picture.staves, range: 0...1, width: size.width, margin: margin).height
+        StripLayout(image: picture.size, staves: picture.staves, range: 0...1, width: size.width, margin: margin, lead: lead).height
     }
 
     /// Müsste es unter vier Fünftel der Breite schrumpfen, rollt es lieber.

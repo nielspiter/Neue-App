@@ -15,6 +15,12 @@ enum Reiter: String, CaseIterable {
         }
     }
 
+    /// Das Zeichen in der Leiste; das Metronom ist selbst gezeichnet, dasselbe wie beim Üben.
+    @MainActor @ViewBuilder
+    func icon(_ size: CGFloat, isOn: Bool) -> some View {
+        if self == .tools { MetronomeIcon(size: size + 3, line: isOn ? 2 : 1.6) } else { Image(systemName: symbol).font(.system(size: size, weight: isOn ? .medium : .regular)) }
+    }
+
     var title: String {
         switch self {
         case .pult: return T("tab.pult")
@@ -310,7 +316,7 @@ struct TabLeiste: View {
                     selection = tab
                 } label: {
                     VStack(spacing: 4) {
-                        Image(systemName: tab.symbol).font(.system(size: large ? 24 : 20, weight: on ? .medium : .regular)).frame(height: large ? 28 : 24)
+                        tab.icon(large ? 24 : 20, isOn: on).frame(height: large ? 28 : 24)
                         if !large {
                             Text(tab.title).font(Stil.text(.caption2, weight: on ? .medium : .regular)).lineLimit(1).fixedSize()
                                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -324,7 +330,7 @@ struct TabLeiste: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.title)
                 .accessibilityAddTraits(on ? .isSelected : [])
-                .accessibilityShowsLargeContentViewer { Label(tab.title, systemImage: tab.symbol) }
+                .accessibilityShowsLargeContentViewer { Label { Text(tab.title) } icon: { tab.icon(24, isOn: on) } }
                 .accessibilityIdentifier("tab-" + tab.rawValue)
             }
         }

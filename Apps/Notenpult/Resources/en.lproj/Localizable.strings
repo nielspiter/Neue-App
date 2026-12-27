@@ -199,7 +199,6 @@
 "legal.terms" = "Terms of use";
 "legal.support" = "Help and contact";
 "pay.trial" = "%ld days free";
-"pay.freeValue" = "free: %@";
 "pay.cta.trial" = "Try free for %ld days";
 "pay.cta.start" = "Start now";
 "pay.year" = "Yearly";
@@ -208,8 +207,8 @@
 "pay.period.year" = "year";
 "pay.period.month" = "month";
 "pay.perMonthValue" = "%@ a month";
-"pay.reminder" = "We'll remind you on day %ld, two days before the free trial ends.";
-"pay.reminder.ask" = "If you allow notifications, we'll remind you on day %ld, two days before the free trial ends.";
+"pay.reminder" = "We'll remind you on day %ld with a notification.";
+"pay.reminder.ask" = "If you like, we'll remind you on day %ld.";
 "pay.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
 "pay.retry" = "Try again";
 "pay.dev" = "Unlock test access (TestFlight only)";
@@ -381,3 +380,5 @@
 "click.on" = "on";
 "click.off" = "off";
 "sheet.shows" = "Shown: %@";
+"sheet.more" = "More lines";
+"practice.until" = "Play to bar %d";

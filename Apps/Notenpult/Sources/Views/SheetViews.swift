@@ -55,8 +55,10 @@ struct StripLayout: Equatable {
     /// Höhe des sichtbaren Streifens.
     let height: CGFloat
 
-    init(image size: CGSize, staves: SheetStaves, range: ClosedRange<Double>, width: CGFloat, margin: CGFloat, limit: CGFloat = .infinity) {
-        let span = CGFloat(max(0.1, staves.right - staves.left)), room = max(1, width - 2 * margin)
+    init(image size: CGSize, staves: SheetStaves, range: ClosedRange<Double>, width: CGFloat, margin: CGFloat, lead: CGFloat? = nil, limit: CGFloat = .infinity) {
+        // `lead`: linker Rand, wenn er breiter ist als der rechte.
+        let from: CGFloat = lead ?? margin
+        let span = CGFloat(max(0.1, staves.right - staves.left)), room = max(1, width - from - margin)
         let part = CGFloat(range.upperBound - range.lowerBound)
         var w = room / span
         var h = w * size.height / max(size.width, 1)
@@ -64,7 +66,7 @@ struct StripLayout: Equatable {
         w *= scale
         h *= scale
         image = CGSize(width: w, height: h)
-        origin = CGPoint(x: margin + (room - w * span) / 2 - CGFloat(staves.left) * w, y: -CGFloat(range.lowerBound) * h)
+        origin = CGPoint(x: from + (room - w * span) / 2 - CGFloat(staves.left) * w, y: -CGFloat(range.lowerBound) * h)
         height = h * part
     }
 }
@@ -80,10 +82,11 @@ struct SheetStrip: View {
     let range: ClosedRange<Double>
     let width: CGFloat
     var margin: CGFloat = Stil.margin
+    var lead: CGFloat?
     var limit: CGFloat = .infinity
 
     var body: some View {
-        let layout = StripLayout(image: picture.size, staves: picture.staves, range: range, width: width, margin: margin, limit: limit)
+        let layout = StripLayout(image: picture.size, staves: picture.staves, range: range, width: width, margin: margin, lead: lead, limit: limit)
         Color.clear
             .frame(width: width, height: layout.height)
             .overlay(alignment: .topLeading) {
@@ -424,13 +427,40 @@ extension PhotoArea {
 }
 
 /// Welcher Ausschnitt eines rollenden Blatts zu sehen ist, als Anteil seiner Größe. Bleibt beim Start, beim Stopp und beim Drehen derselbe.
+@Observable
 final class RollPlace {
+    /// Unten geht es noch weiter; nur das beobachtet eine Ansicht.
+    fileprivate(set) var hasMore = false
     /// Der Spieler hat selbst gerollt oder vergrößert.
-    var isMoved = false
+    @ObservationIgnored var isMoved = false
     /// `nil` = noch nicht gezeigt: Es beginnt beim Abschnitt.
-    var top: CGFloat?
-    var left: CGFloat = 0
-    var zoom: CGFloat = 1
+    @ObservationIgnored var top: CGFloat?
+    @ObservationIgnored var left: CGFloat = 0
+    @ObservationIgnored var zoom: CGFloat = 1
+    /// Die Fläche, die gerade zu sehen ist.
+    @ObservationIgnored fileprivate(set) weak var view: PhotoRollView?
+}
+
+/// „Mehr Zeilen“ unter den ganzen Blättern: rollt ein Stück weiter. Am Ende ist der Knopf weg, sein Platz bleibt.
+struct MoreLines: View {
+    let place: RollPlace
+
+    var body: some View {
+        Button { place.view?.page() } label: {
+            HStack(spacing: 4) {
+                Text(T("sheet.more")).font(Stil.text(.subheadline)).lineLimit(1).minimumScaleFactor(0.7)
+                Pfeil(art: .menu, color: Stil.accent)
+            }
+            .foregroundStyle(Stil.accent)
+            .frame(minHeight: 36)
+            .contentShape(Rectangle().inset(by: -4))
+        }
+        .buttonStyle(.plain)
+        .opacity(place.hasMore ? 1 : 0)
+        .disabled(!place.hasMore)
+        .accessibilityHidden(!place.hasMore)
+        .accessibilityIdentifier("moreLines")
+    }
 }
 
 /// Die Blätter eines Stücks, dessen Zeilen nicht sicher erkannt sind: untereinander, rollend, ohne Rahmen. Eine Druckseite hält den Rand
@@ -529,6 +559,7 @@ final class PhotoRollView: UIScrollView, UIScrollViewDelegate {
 
     /// Dieselbe Stelle `place` noch einmal: Es bleibt, wohin der Spieler gerollt und wie weit er vergrößert hat.
     func show(_ photos: [UIImage], start: Double, place: RollPlace, resting: CGFloat? = nil) {
+        place.view = self
         let isSame = photos.count == pictures.count && zip(photos, pictures).allSatisfy { $0 === $1.image }
         guard !isSame || place !== self.place else { return }
         self.start = start
@@ -576,6 +607,33 @@ final class PhotoRollView: UIScrollView, UIScrollViewDelegate {
         // Wird die Fläche höher, etwa beim Start, bleibt oben derselbe Takt stehen; notfalls ist unten etwas frei.
         contentInset.bottom = max(0, top + bounds.height - contentSize.height)
         contentOffset = CGPoint(x: place.left * contentSize.width, y: top)
+        tellMore(top)
+    }
+
+    /// Unten fehlt mehr als nur weißer Rand.
+    static func hasMore(_ top: CGFloat, height: CGFloat, total: CGFloat) -> Bool { top + height < total - 24 }
+
+    private func tellMore(_ top: CGFloat) {
+        let more = Self.hasMore(top, height: bounds.height, total: contentSize.height), place = self.place
+        guard more != place.hasMore else { return }
+        // Nicht mitten im Aufbau der Seite.
+        DispatchQueue.main.async { place.hasMore = more }
+    }
+
+    /// Eine Fläche weiter, höchstens bis zum Ende. Endet sie nicht in einer Lücke, bleibt die angeschnittene Zeile noch einmal zu sehen.
+    func page() {
+        guard contentSize.height > 0, contentSize.width > 0 else { return }
+        let step: CGFloat = max(44, bounds.height - (endsInGap && !place.isMoved ? 8 : 64))
+        // Wer schnell zweimal tippt, kommt zwei Flächen weiter: Es zählt, wohin schon gerollt wird.
+        let now: CGFloat = place.top.map { $0 * contentSize.height } ?? contentOffset.y
+        let top: CGFloat = min(now + step, max(0, contentSize.height - bounds.height))
+        place.isMoved = true
+        place.zoom = zoomScale
+        place.top = top / contentSize.height
+        place.left = max(0, contentOffset.x) / contentSize.width
+        contentInset.bottom = 0
+        setContentOffset(CGPoint(x: contentOffset.x, y: top), animated: !UIAccessibility.isReduceMotionEnabled)
+        tellMore(top)
     }
 
     /// Wo es beginnt: etwas Luft über dem Abschnitt, und nie so tief, dass unten Platz leer bliebe.
@@ -607,6 +665,7 @@ final class PhotoRollView: UIScrollView, UIScrollViewDelegate {
         place.zoom = zoomScale
         place.top = max(0, contentOffset.y) / contentSize.height
         place.left = max(0, contentOffset.x) / contentSize.width
+        tellMore(contentOffset.y)
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) { if isDragging || isDecelerating || isZooming { keep() } }

@@ -39,17 +39,20 @@
 25d-durchspielen-quer-klickt -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice wholeLater -shotLandscape YES
 26-quer-vor-dem-spielen -shotStage 2 -seedDemo YES -shotOpen practice -shotLandscape YES
 27-quer-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3 -shotLandscape YES
+27c-quer-ohne-metronom -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice silent -shotLandscape YES
 27b-quer-selbst-blaettern -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo hand -shotPractice click3 -shotLandscape YES
 28-quer-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -shotLandscape YES
 29-quer-urteil-nach-nochmal -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice againStopped -shotLandscape YES
 30-ueben-mit-aufnahme -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice record
 31-ueben-ohne-notenfoto -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo bare
 31b-ueben-ohne-notenfoto-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo bare -shotPractice click3
+31j-ueben-ohne-notenfoto-ohne-metronom -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo bare -shotPractice silent
 31c-ueben-foto-mit-schatten -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo shadow -shotPractice click3
 31d-ueben-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted
 31f-ueben-noten-nicht-erkannt-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted -shotPractice click3
+31i-quer-noten-nicht-erkannt-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted -shotPractice click3 -shotLandscape YES
 31e-quer-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted -shotLandscape YES
-31f-quer-nicht-erkannt-metronom-aus -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted -shotPractice clickOff -shotLandscape YES
+31h-quer-nicht-erkannt-metronom-aus -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted -shotPractice clickOff -shotLandscape YES
 31g-ueben-andere-takte -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice shows
 32-aufnahmen -shotStage 2 -seedDemo YES -shotOpen practice -shotTool takes -core.devUnlock YES
 33-aufnahmen-ohne-plus -shotStage 2 -seedDemo YES -shotOpen practice -shotTool takes

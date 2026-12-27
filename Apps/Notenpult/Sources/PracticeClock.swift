@@ -24,6 +24,9 @@ struct PracticeClock: Equatable {
         resume(at: time)
     }
 
+    /// Wann es ohne Pausen angefangen hätte; `nil` = die Uhr steht.
+    var began: Date? { runningSince?.addingTimeInterval(-counted) }
+
     func seconds(at time: Date) -> TimeInterval {
         counted + (runningSince.map { max(0, time.timeIntervalSince($0)) } ?? 0)
     }

@@ -188,7 +188,7 @@ final class WholeBarTests: XCTestCase {
                 for bar in 0..<bars {
                     let place = try XCTUnwrap(SheetStaves.place(ofBar: bar, in: [picture.staves]))
                     let item = try XCTUnwrap(stretches.first { $0.lines.contains(place.line) })
-                    let layout = StripLayout(image: picture.size, staves: picture.staves, range: item.range, width: m.size.width, margin: m.margin, limit: m.limit)
+                    let layout = StripLayout(image: picture.size, staves: picture.staves, range: item.range, width: m.size.width, margin: m.margin, lead: m.lead, limit: m.limit)
                     XCTAssertLessThanOrEqual(layout.height, m.limit + 0.01)
                     let mark = m.mark(place, item, picture)
                     XCTAssertGreaterThanOrEqual(mark.minY, layout.origin.y + CGFloat(place.bottom) * layout.image.height, "unter dem Druck des Takts")

@@ -149,8 +149,8 @@ final class SheetReadingTests: XCTestCase {
     private func checkSize(_ picture: SheetPicture, _ name: String) {
         for m in quer {
             for stretch in m.stretches([picture]) where !m.rolls(stretch, picture) {
-                let layout = StripLayout(image: picture.size, staves: picture.staves, range: stretch.range, width: m.size.width, margin: m.margin, limit: m.limit)
-                let span = CGFloat(picture.staves.right - picture.staves.left), room: CGFloat = m.size.width - 2 * m.margin
+                let layout = StripLayout(image: picture.size, staves: picture.staves, range: stretch.range, width: m.size.width, margin: m.margin, lead: m.lead, limit: m.limit)
+                let span = CGFloat(picture.staves.right - picture.staves.left), room: CGFloat = m.size.width - m.lead - m.margin
                 let share: CGFloat = layout.image.width * span / room
                 XCTAssertGreaterThanOrEqual(share, 0.8, name)
             }

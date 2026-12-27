@@ -199,7 +199,6 @@
 "legal.terms" = "Termos de utilização";
 "legal.support" = "Ajuda e contacto";
 "pay.trial" = "%ld dias grátis";
-"pay.freeValue" = "grátis: %@";
 "pay.cta.trial" = "Experimentar %ld dias grátis";
 "pay.cta.start" = "Começar agora";
 "pay.year" = "Anual";
@@ -208,8 +207,8 @@
 "pay.period.year" = "ano";
 "pay.period.month" = "mês";
 "pay.perMonthValue" = "%@ por mês";
-"pay.reminder" = "Avisamos no dia %ld, dois dias antes de o teste grátis terminar.";
-"pay.reminder.ask" = "Se permitir notificações, avisamos no dia %ld, dois dias antes de o teste grátis terminar.";
+"pay.reminder" = "Avisamos no dia %ld com uma notificação.";
+"pay.reminder.ask" = "Se quiser, avisamos no dia %ld.";
 "pay.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifique a ligação à internet.";
 "pay.retry" = "Tentar novamente";
 "pay.dev" = "Desbloquear acesso de teste (apenas TestFlight)";
@@ -381,3 +380,5 @@
 "click.on" = "ligado";
 "click.off" = "desligado";
 "sheet.shows" = "À vista: %@";
+"sheet.more" = "Mais linhas";
+"practice.until" = "Toque até ao compasso %d";

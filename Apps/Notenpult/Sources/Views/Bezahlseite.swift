@@ -139,22 +139,22 @@ struct Bezahlseite: View {
             PultTitle(core.paywall.headline)
             LadderSketch(noteHeight: isSmall ? 34 : 46).frame(height: isSmall ? 58 : 104).padding(.top, Self.air)
             benefits.padding(.top, isSmall ? 8 : 20)
+            free.padding(.top, isSmall ? 8 : 12)
             tariffs(list, choice: choice).padding(.top, isSmall ? 16 : 24)
             reminder(choice).padding(.top, isSmall ? 12 : 16)
-            if let free = core.paywall.freeNote { small(free).padding(.top, 8) }
             links
         }
     }
 
-    /// Größte Schrift: Preise zuerst, der Abbuchungssatz gleich darunter; fest bleibt nur der Knopf.
+    /// Größte Schrift: erst was Plus bringt, dann die Preise und gleich darunter der Abbuchungssatz; fest bleibt nur der Knopf.
     private func largeContent(_ list: [Tarif], _ choice: Tarif?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             PultTitle(core.paywall.headline)
-            tariffs(list, choice: choice).padding(.top, 14)
+            benefits.padding(.top, 8)
+            tariffs(list, choice: choice).padding(.top, 16)
             if let choice { Text(choice.terms()).stil(.footnote).padding(.top, 16) }
             reminder(choice).padding(.top, 14)
-            benefits.padding(.top, 24)
-            if let free = core.paywall.freeNote { small(free).padding(.top, 14) }
+            free.padding(.top, 14)
             links
         }
     }
@@ -162,16 +162,15 @@ struct Bezahlseite: View {
     private var benefits: some View {
         VStack(alignment: .leading, spacing: isSmall ? 1 : 8) {
             ForEach(core.paywall.benefits) { benefit in
-                benefitText(benefit).lineSpacing(0.75).fixedSize(horizontal: false, vertical: true)
+                Text(benefit.text).font(Stil.text(.body)).foregroundStyle(Stil.ink).lineSpacing(0.75).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    /// „Beliebig viele Stücke · gratis: 1“ in einer Zeile.
-    private func benefitText(_ benefit: PaywallBenefit) -> Text {
-        let text = Text(benefit.text).font(Stil.text(.body)).foregroundColor(Stil.ink)
-        guard let free = benefit.freeValue else { return text }
-        return text + Text(" · " + T("pay.freeValue", free)).font(Stil.text(.body)).foregroundColor(Stil.muted)
+    /// Was ohne Plus bleibt, gleich unter den Vorteilen und so gut zu lesen wie sie; es nennt auch das eine eigene Stück.
+    @ViewBuilder
+    private var free: some View {
+        if let note = core.paywall.freeNote { Text(note).stil(.subheadline) }
     }
 
     @ViewBuilder
@@ -235,7 +234,7 @@ struct Bezahlseite: View {
             .disabled(tarif == nil || isBuying)
             .accessibilityIdentifier("buy")
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            if let tarif, !large { small(tarif.terms()).multilineTextAlignment(.center) }
+            if let tarif, !large { Text(tarif.terms()).stil(.footnote).multilineTextAlignment(.center) }
         }
         .pultMargins()
         .padding(.top, 12)
@@ -285,15 +284,38 @@ private struct TarifRow: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Stil.corner, style: .continuous)
-        PultRow(padding: 9) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(tarif.title).stil(.body, .medium)
-                if tarif.trialDays > 0 { Text(T("pay.trial", tarif.trialDays)).stil(.footnote, .regular, Stil.accent) }
-            }
-        } value: {
-            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
-                Text(tarif.price).stil(.title3).lineLimit(1)
-                Text(tarif.perMonth.map { T("pay.perMonthValue", $0) } ?? T("pay.per", tarif.period)).stil(.footnote, .regular, Stil.muted)
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) {
+                    // Der Preis steht neben dem Namen, wo beides in eine Zeile passt.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text(tarif.title).stil(.body, .medium).lineLimit(1)
+                            Spacer(minLength: 0)
+                            Text(tarif.price).stil(.body).lineLimit(1)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(tarif.title).stil(.body, .medium)
+                            Text(tarif.price).stil(.title3).lineLimit(1)
+                        }
+                    }
+                    if tarif.trialDays > 0 { trial }
+                    per
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 14)
+            } else {
+                PultRow(padding: 9) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(tarif.title).stil(.body, .medium)
+                        if tarif.trialDays > 0 { trial }
+                    }
+                } value: {
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(tarif.price).stil(.title3).lineLimit(1)
+                        per
+                    }
+                }
             }
         }
         .frame(minHeight: 64)
@@ -304,4 +326,7 @@ private struct TarifRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
+
+    private var trial: some View { Text(T("pay.trial", tarif.trialDays)).stil(.footnote, .regular, Stil.accent) }
+    private var per: some View { Text(tarif.perMonth.map { T("pay.perMonthValue", $0) } ?? T("pay.per", tarif.period)).stil(.footnote, .regular, Stil.muted) }
 }
