@@ -35,6 +35,6 @@ Stand: 26.12.2026: „Alle löschen“ am Ende der Serienliste, die Striche dort
 4b. `PremiumMetrics.buttonHeight` ist 50, die App nutzt 54: Der Knopf im Fragebogen ist 4 Punkt niedriger. Wunsch: Höhe im Theme wählbar.
 4c. `CoreSettingsView`: Zeilen „Sprache ändern“, „Premium freischalten“ und die Zeile zur KI-Zustimmung abschaltbar machen, wenn die App sie selbst hat.
 5. Bezahlseite: Der Erinnerungstext unter den Tarifen wird vom unteren Bereich verdeckt; bei größter Schrift ist das Abzeichen „Günstiger …“
-   abgeschnitten (Blindprüfung 18.12.2026, `docs/screenshots/Lichtung-9c-bezahlseite.jpg`, `…-bezahlseite-groesste-schrift.jpg`).
+   abgeschnitten (Blindprüfung 18.12.2026, heute `docs/screenshots/Lichtung-13-bezahlseite.jpg`, `Lichtung-19-bezahlseite-groesste-schrift.jpg`).
 6. `TabShell`: Der Abstand für die Leiste (`safeAreaInset`) kommt in `NavigationStack`-Seiten nicht an; feste Fußleisten lagen hinter der Leiste.
    FotoSaldo misst ihn selbst (`Sources/Views/DockInset.swift`); besser wäre eine Lösung im Kern für alle Apps.

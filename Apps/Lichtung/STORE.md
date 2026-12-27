@@ -91,7 +91,8 @@ in your Apple account settings.
 
 ## Bildschirmfotos (Reihenfolge im Store)
 02-start · 04-serie · 06-abgelaufen · 09-durchgang · 05-geloescht · 08-grosse-videos · 12-ich (Namen aus `screenshots.txt`). Die Bilder unter
-`docs/screenshots/Lichtung-*.jpg` zeigen noch die frühere Gestaltung und dürfen nicht in den Store.
+`docs/screenshots/Lichtung-*.jpg` sind vom 27.12.2026 (Lauf 52171077317) und zeigen die heutige Gestaltung. Acht Aufnahmen kamen zu früh und
+fehlen dort bis zum nächsten Foto-Lauf: 05-geloescht, 05b-geloescht-hilfe, 07-duplikate-franzoesisch, 10-durchgang-fertig, 10b-durchgang-kein-bild-bliebe, 21-alte-screenshots-groesste-schrift, 23b-gratis-grenze-teil, klein-23-gratis-grenze.
 
 ## Datenblatt (App-Datenschutz bei Apple)
 „Keine Daten erfasst“. Fotozugriff nur auf dem Gerät; keine Analyse, kein Tracking, kein Konto. Kauf läuft über Apple.

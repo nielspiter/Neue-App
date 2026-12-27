@@ -91,7 +91,7 @@ abgelaufener Screenshots (Bordkarten, Tickets, Paketcodes, Einmal-Codes) hat kei
 ## Teil B: Bildschirm für Bildschirm
 
 ### B1. Fragebogen (Einstieg)
-![Fragebogen](../../docs/screenshots/Lichtung-1-fragebogen.jpg)
+![Fragebogen](../../docs/screenshots/Lichtung-01b-begruessung-ziel.jpg)
 **Ziel:** In drei kurzen Fragen klären, was am meisten stört (Speicher voll / Chaos / Screenshots), ohne Konto.
 **Warum so:** Kern-Fragebogen mit Zähler und Zeilen (`LayoutVariants`: `.counter`, `.rows`); Marktführer zeigt vor dem Start mehrere
 Werbeseiten und das Bezahlblatt – das wird hier bewusst weggelassen (Bewertungen: Probezeit-Falle).
@@ -99,13 +99,13 @@ Werbeseiten und das Bezahlblatt – das wird hier bewusst weggelassen (Bewertung
 **Vorbereitet:** Umschalten über `LayoutVariants` in `Recipe.swift` (eine Zeile).
 
 ### B2. Fotozugriff
-![Fotozugriff](../../docs/screenshots/Lichtung-2-fotozugriff.jpg)
+![Fotozugriff](../../docs/screenshots/Lichtung-01c-fotozugriff.jpg)
 **Ziel:** Erklären, warum FotoSaldo die Fotos lesen muss, und dass nichts hochgeladen wird; voller oder begrenzter Zugriff beides möglich.
 **Warum so:** Apple verlangt einen ehrlichen Grund vor der Systemfrage; begrenzter Zugriff funktioniert (nur ausgewählte Fotos).
 **Alternativen:** Systemfrage sofort (schneller, aber mehr Ablehnungen); Erklärung mit Beispielbild der Bilanz (überzeugender, länger).
 
 ### B3. Start („Saldo“)
-![Start](../../docs/screenshots/Lichtung-3-start.jpg)
+![Start](../../docs/screenshots/Lichtung-02-start.jpg)
 **Ziel:** Auf einen Blick: wie viel sicher weg kann, was kurz geprüft werden sollte, was groß ist – und der nächste Schritt.
 **Gewählt:** Entwurf c2 „Kontoauszug“: große Zahl (Summe, jedes Bild nur einmal gezählt), Saldo-Balken, drei Gruppen „Sicher weg“ /
 „Kurz prüfen“ / „Groß“ mit Buchungszeilen „−MB“, Vorschaubilder bei Abgelaufen, Satz „Dateigröße ist nicht gleich freier Speicher“, schwarzer Hauptknopf.
@@ -115,7 +115,7 @@ Werbeseiten und das Bezahlblatt – das wird hier bewusst weggelassen (Bewertung
 `entwuerfe/v2/astra/1a-start.jpg` (Prüfliste – besser, wenn noch mehr Erklärung nötig ist), `1b-start.jpg`.
 
 ### B4. Abgelaufen
-![Abgelaufen](../../docs/screenshots/Lichtung-4-abgelaufen.jpg)
+![Abgelaufen](../../docs/screenshots/Lichtung-06-abgelaufen.jpg)
 **Ziel:** Abgelaufene Screenshots (Bordkarten, Tickets, Paketcodes, Codes) mit Grund zeigen und gesammelt löschen.
 **Gewählt:** c1: Karten je Art, Grund-Chip „Flug vorbei · 3.11.“, „Datum im Bild erkannt · MB“, Auswahlkreis rechts, „Alle wählen“;
 über dem großen Knopf „N löschen · MB“ der Hinweis: iOS fragt noch einmal, 30 Tage in „Zuletzt gelöscht“, iCloud löscht mit.
@@ -123,7 +123,7 @@ Werbeseiten und das Bezahlblatt – das wird hier bewusst weggelassen (Bewertung
 **Alternativen:** `v2/claude/2c2-abgelaufen.jpg` (2er-Kachelraster mit Reitern Reisen/Pakete/Tickets – besser, wenn man die Belege eher am Bild erkennt), `v2/astra/2a-abgelaufen.jpg`, `2b-abgelaufen.jpg`.
 
 ### B5. Serie („Welches bleibt?“)
-![Serie](../../docs/screenshots/Lichtung-5-serie.jpg)
+![Serie](../../docs/screenshots/Lichtung-04-serie.jpg)
 **Ziel:** Bei ähnlichen Fotos das beste behalten, den Rest löschen – mit sichtbarem Grund.
 **Gewählt:** c2: 3er-Raster, bestes Bild markiert „Bleibt“ mit Grund (am schärfsten, Augen offen), Messwerte als Karte darunter, „Alle behalten“
 (merkt sich die Serie dauerhaft).
@@ -131,14 +131,14 @@ Werbeseiten und das Bezahlblatt – das wird hier bewusst weggelassen (Bewertung
 **Alternativen:** `v2/claude/3c1-serie.jpg` (ein großes „Behalten“-Bild + Reihe der anderen – besser für Porträts und Gruppenfotos), `v2/astra/3a-serie.jpg`, `3b-serie.jpg`.
 
 ### B6. Durchgang (Wischen)
-![Durchgang](../../docs/screenshots/Lichtung-6-durchgang.jpg)
+![Durchgang](../../docs/screenshots/Lichtung-09-durchgang.jpg)
 **Ziel:** Einen Monat Foto für Foto durchgehen: ← Weg, Behalten →.
 **Gewählt:** c1: Monat oben, „noch N von M · K gesehen“, großes Bild mit Chips, Pillen „← Weg“ / „Behalten →“, Weg-Stapel „vorgemerkt – noch nichts gelöscht“.
 **Warum:** Blind **8/10**; Swipewipe (Nr. 2) lebt von diesem Ablauf. „Vormerken statt sofort löschen“ (Astra) nimmt die Angst vor Fehlwischern.
 **Alternativen:** `v2/claude/4c2-durchgang.jpg` (Kartenstapel mit Monats-Reitern, „nach links: weg“ – verspielter, besser für jüngere Nutzer), `v2/astra/4a-durchgang.jpg`, `4b-durchgang.jpg`.
 
 ### B7. Bilanz (Auszug nach dem Löschen)
-![Bilanz](../../docs/screenshots/Lichtung-7-bilanz.jpg)
+![Bilanz](../../docs/screenshots/Lichtung-klein-05-geloescht.jpg)
 **Ziel:** Zeigen, was gelöscht wurde, ehrlich und nachvollziehbar.
 **Gewählt:** c1: Kopf „Gelöscht“, Posten −MB je Bereich, „Kann noch weg“, Karte „Noch 30 Tage zurückholbar“ + Weg dorthin, 6-Monats-Säulen,
 „tatsächlich frei: nicht gemessen“.
@@ -146,22 +146,22 @@ Werbeseiten und das Bezahlblatt – das wird hier bewusst weggelassen (Bewertung
 **Alternativen:** `v2/claude/5c2-bilanz.jpg` (Monatsauszug: Dazugekommen +MB gegen Aufgeräumt −MB, Säulen neu/weg – besser, wenn die Monats-Erinnerung im Vordergrund steht), `v2/astra/5a-bilanz.jpg`, `5b-bilanz.jpg`.
 
 ### B8. Videos
-![Videos](../../docs/screenshots/Lichtung-8-videos.jpg)
+![Videos](../../docs/screenshots/Lichtung-08-grosse-videos.jpg)
 **Ziel:** Große Videos finden (ab 100 MB), größte zuerst.
 **Gewählt:** c1, **nichts vorgewählt** (Astra), große Vorschau mit Länge und MB.
 **Warum:** Blind **8/10**. Videos sind oft wertvoll; Vorauswahl wäre unehrlich.
 **Alternativen:** `v2/claude/6c2-videos.jpg` (ein Video groß mit Behalten/Löschen, darunter „Weitere“ – besser zum Einzeln-Entscheiden), `v2/astra/6a-videos.jpg`, `6b-videos.jpg`. Verkleinern statt Löschen: für Fassung 2 vorgemerkt.
 
 ### B9. Ich (Profil) und Gratis-Grenze
-![Ich](../../docs/screenshots/Lichtung-9-ich.jpg)
-![Grenze](../../docs/screenshots/Lichtung-9b-grenze.jpg)
+![Ich](../../docs/screenshots/Lichtung-12-ich.jpg)
+![Grenze](../../docs/screenshots/Lichtung-23-gratis-grenze.jpg)
 **Ziel:** Gratis-Stand sehen („114 von 150 frei“), Sprache (8 + „Wie das iPhone“), Monats-Erinnerung, Abo verwalten, Datenschutz.
 **Gewählt:** c1: Gratis-Karte, FotoSaldo Voll mit Jahr/Monat-Kacheln, Verlängerungstext, „Abo verwalten“; Grenze erreicht → ruhiges Blatt.
 **Warum:** Blind **8/10**; ehrliche Bezahlseite (Messlatte), Verlängerungstext steht vor dem Kauf.
 **Alternativen:** `v2/claude/7c2-ich.jpg` (Gratis-Ring „36 von 150 gelöscht“ + blauer Kaufknopf oben – verkauft stärker, wirkt aber drängender), `v2/astra/7a-ich.jpg`, `7b-ich.jpg`.
 
 ### B10. Bezahlseite
-![Bezahlseite](../../docs/screenshots/Lichtung-9c-bezahlseite.jpg)
+![Bezahlseite](../../docs/screenshots/Lichtung-13-bezahlseite.jpg)
 **Gewählt:** Kern-Bezahlseite „ruhig“ (`.calm`) mit Vergleich gratis/Voll (Löschen 150 → ∞; Begründungen, Durchgang, Bilanz immer ✓).
 **Warum:** Zeigt ehrlich, dass das Wichtigste gratis bleibt. **Alternative:** Kern-Bezahlseite mit großem Bild (`.hero`) – umschaltbar in `Recipe.swift`.
 

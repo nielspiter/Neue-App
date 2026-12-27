@@ -6,7 +6,7 @@ Alle Entscheidungen mit Begründung und Alternativen: **[BEGRUENDUNG.md](BEGRUEN
 
 Die Bilder zeigen noch die Gestaltung vom 18.12.2026; neue kommen vom nächsten Bau.
 
-![Start](../../docs/screenshots/Lichtung-3-start.jpg) ![Abgelaufen](../../docs/screenshots/Lichtung-4-abgelaufen.jpg) ![Serie](../../docs/screenshots/Lichtung-5-serie.jpg)
+![Start](../../docs/screenshots/Lichtung-02-start.jpg) ![Abgelaufen](../../docs/screenshots/Lichtung-06-abgelaufen.jpg) ![Serie](../../docs/screenshots/Lichtung-04-serie.jpg)
 
 ## Was FotoSaldo macht (in 5 Sätzen)
 1. FotoSaldo räumt die Fotos auf dem iPhone auf, für alle, deren Speicher voll ist oder die ihre Mediathek leid sind.
