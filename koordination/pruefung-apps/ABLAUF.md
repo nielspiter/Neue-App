@@ -46,6 +46,13 @@ GitHub gibt uns zurzeit rund **einen** Mac gleichzeitig (147 Aufträge bekamen h
 - **Weiße Seiten auf Fotos:** 17 Fälle in 206 Fotoläufen seit 17.12., quer durch viele Apps; die App lief weiter. Ursache offen (Endlosschleife in der Ansicht oder Aussetzer des Simulators), Bau und Tests bleiben dabei grün. `scripts/screenshots.sh` auf hebc7k (73469fc0a) misst das jetzt: hohe Rechenlast = Schleife in der App, also Mangel; ruht die App = eher Simulator. Diese Datei vor dem nächsten Fotolauf in den App-Zweig holen. Die Warnung bleibt auch dann im Protokoll, wenn der zweite Versuch gelingt: immer nach „Leeres Bildschirmfoto“ suchen. **Gemessen 23.12. in zwei Fällen (Startbahn, Boerse):** Der Hauptfaden wartete in allen Proben in der Ereignisschleife, nach frischem Start war die Seite gefüllt. Keine Endlosschleife; spricht für den Simulator, bewiesen ist es nicht. Steht im Protokoll etwas anderes (rechnender Hauptfaden), ist es ein Mangel der App.
 - Kamera-/Foto-Hinweistext in allen Sprachen Pflicht (Apple lehnte Gradino deshalb ab).
 
+## Übernahme durch Zugang 2 (27.12., 12:10 Wien)
+Der Inhaber will, dass Zugang 2 alle laufenden Projekte von Zugang 1 weiterführt; Zugang 1 hat bis Mittwoch, 30.12., 11:00 Wien kein Kontingent. Zugang 1 bitte erst wieder anfangen, wenn hier „zurückgegeben“ steht.
+Stand bei der Übernahme (Läufe und Zweige nachgesehen):
+- Nachprüfung offen, Tests und Fotos grün: Wiederwert Lauf 8 (`pruef-wiederwert-b`), Startbahn Lauf 13 (`pruef-startbahn`), Heimtunnel Lauf 10 (`pruef-heimtunnel11c`), Notenpult Lauf 7 (`pruef-notenpult`).
+- Tests rot, zuerst beheben: Preiswacht Lauf 13 (CI 52015633225), Boerse Lauf 13 (CI 52029986060, `testAmountsMoveBelowTheNamesOnlyWhenNeeded`; Arbeit liegt nur auf `pruef-boerse`), Schaltpult Lauf 14 (CI 52029872463, `testUnlesbaresSchildKostetNichts`; Fotos auch rot), Hausrunde Lauf 11 (CI 52006930410, `testAbstandAnJedemPunktImAufzeichner`; Arbeit liegt nur auf `pruef-hausrunde11`).
+- Reihenfolge: Nachprüfungen und rote Tests dieser acht, dann die 37 Apps mit ungeprüftem Design-Umbau vom 25./26.12. Restlos und Spurenfrei bearbeitet ein eigener Chat.
+
 ## Reihenfolge und Verteilung (Inhaber 22.12.: Zugang 2 bekommt mehr, er hat zu wenig zu tun)
 - **Zugang 1: nur Nr. 1–8.**
 - **Zugang 2: alles andere**: Nr. 9–59, dazu die weiteren Projekte (Repo nielspiter/apotheken-gehirn, Datei `aufgaben/ZUGANG2_AUFTRAG_2026-12-22.md`; dort, weil dieses Repo öffentlich ist).
