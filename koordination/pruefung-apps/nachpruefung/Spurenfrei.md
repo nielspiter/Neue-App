@@ -270,3 +270,21 @@ H13 Fragebogen Allergene: kein Scroll-Hinweis, eckige Häkchen (Kern).
 H14 Karte: „Teilen“ von Menüleiste halb verdeckt, „Español“ ohne Verlauf, „Nüsse“ vs „Schalenfrüchte (Nüsse)“ → Abstand über der Leiste, Verlauf, einheitliche Namen.
 H15 Karte Vollbild: Hinweis von Sprachleiste abgeschnitten, Karte reinweiß statt Papier, Ordnungszahlen 01–04 → Hinweis sichtbar, Papier wie Vorschau, Zahlen weg.
 Kern-Liste für Steuerung: H6, H7 (TabShell), H9–H13.
+
+# Spurenfrei Design-Nachprüfung Lauf 11 (frischer Prüfer, Bilder e0b99d783 aus Stand ec83dc7b1)
+Noten gesamt (vorher L9 7,5 · 7,5 · 8 · 7,5 · 7): leicht/modern 7,5 · menschlich 7,5 · eigenständig 8 · Klarheit 8 · Handwerk 7.
+Noten nur App-eigene Bildschirme (ohne Fragebogen, Zustimmung, Bezahlseite, Profil): 8 · 8 · 8,5 · 8,5 · 7,5. Sicherheitsgrundsatz erfüllt; Restrisiko L2, L3.
+L1 Farbwelt-Bruch: Kern-Seiten iOS-Grau vs App-Beige (Kern: Theme.Backdrop).
+L2 „Kein Treffer für Mia“: Zeile „Für dich: Nicht für dich · 2 Treffer“ (y≈785) unter dem Verlauf über Fertig → roter Hinweis in der Kopfkarte direkt unter der Überschrift oder roter Punkt am Ich-Schalter.
+L3 „Kein Treffer für Mia“ 30 pt fett wie „Nicht für dich“, Garantie 15 pt → Überschrift eine Stufe kleiner/halbfett mit Lupe; „Keine Garantie“ als erste Zeile gleich gewichtet.
+L4 Fragebogen Stärke ohne Weiter-Knopf (Kern).
+L5 Karte Vollbild: „Vielen Dank!“ bei y≈755 durchgeschnitten → vollständig (Schrift kleiner) oder Verlauf + Scroll-Hinweis, Fuß einklappen.
+L6 Sprachauswahl: „Español“ hart abgeschnitten → Ausblendung rechts sichtbar machen, „Alle 10“-Knopf oder Gerätesprache vorschlagen.
+L7 Fragebogen Allergene (Kern).
+L8 Menüleiste: „Produkte“ 2–3 px tiefer, Stapel-Symbol größer, reinweiß auf Beige (Kern TabShell; App: Symbolwahl angleichen).
+L9 Treffer-Chips untereinander (4 Zeilen, 150 px), Zutatenliste rutscht unter den Knopf; Unterstreichung am Chip wirkt wie Fehler → Chips fließend nebeneinander, Unterstreichung nur im Fließtext.
+L10 Stelle im Foto: Zeilen überlagern, Schrift 9 px nicht vergrößert, 20 px graue Fläche → 2–3-fach Zoom auf Fundstelle, sauberer Rahmen, Pinch-Zoom, gelesene Zeile als Text darunter.
+L11/L12 Bezahlseite (Kern).
+L13 Profil (Kern; Titelhöhe, Personen zuerst).
+L14 Produkte: drei Symbole oben rechts → Stern+Filter in Menü; Vorschau unlesbar → Packungsfarbe/Markenbuchstabe; Abzeichen ~18 px mit hellem Ring; Trennlinien ab Text.
+L15 Schutzplan: 110 px leer, Schritte ohne Nummern/Erklärung, Fortschritt blass → nummeriert mit Unterzeile, Vorschau des ersten Prüfberichts.
