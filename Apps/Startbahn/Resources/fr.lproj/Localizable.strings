@@ -299,7 +299,9 @@
 "state.tight" = "correspondance juste";
 "state.risk" = "Correspondance menacée";
 "steps.riskNote" = "%@ est annulé. Avinota ne sait pas si les deux vols font partie d’une même réservation. Demandez à la compagnie.";
+"steps.riskNoteDenied" = "%@ est parti sans vous. Avinota ne sait pas si les deux vols font partie d’une même réservation. Demandez à la compagnie.";
 "steps.letterCancelled" = "Mon vol %1$@ du %2$@ a été annulé et je vais donc probablement manquer ma correspondance %3$@. Merci de m’indiquer la prochaine possibilité de poursuivre mon voyage. Code de réservation : %4$@";
+"steps.letterDenied" = "L’embarquement m’a été refusé sur mon vol %1$@ du %2$@ et je vais donc probablement manquer ma correspondance %3$@. Merci de m’indiquer la prochaine possibilité de poursuivre mon voyage. Code de réservation : %4$@";
 "flights.landed.title" = "Atterri selon l’horaire";
 "flights.landed.in" = "À %@";
 "flights.landed.ask" = "Quand êtes-vous vraiment arrivé ? C’est nécessaire pour vérifier un retard.";
@@ -308,6 +310,7 @@
 "action.enter" = "Saisir";
 "flights.connecting" = "Correspondance %@ · arrivée prévue";
 "flights.cancelled.text" = "Selon la cause et le vol de remplacement, une indemnité est possible.";
+"flights.denied.text" = "Selon le trajet et le vol de remplacement, une indemnité est possible.";
 "flights.cancelled.new" = "Ajouter le vol de remplacement";
 "flights.nextUp" = "Toujours prévu";
 "flights.closed.a11y" = "Piste fermée, vol annulé";

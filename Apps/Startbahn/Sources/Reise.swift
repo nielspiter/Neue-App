@@ -159,14 +159,30 @@ extension Plan {
     }
 
     /// Was im Logbuch zählt: wirklich geflogen. Ein Flug, der ohne einen ging, stünde mit eingetragenem Ersatz sonst doppelt da, und wer den Anschluss
-    /// verlor, saß nicht darin.
+    /// verlor oder gar nicht zu ihm kam, saß nicht darin. Eine eingetragene Ankunft oder „geflogen“ gilt immer.
     static func flown(_ flights: [Flight], now: Date) -> [Flight] {
         let days = Timeline(flights), instead = Instead(flights.filter { !$0.isSample }.map(Trips.Leg.init))
         return flights.filter { f in
             guard !f.isSample, f.isFlown(now: now) else { return false }
-            if f.isGrounded { return instead.ways[f.uuid] == nil && replacement(for: f, in: days.around(f)) == nil }
-            if f.actualArrival == nil, instead.skipped.contains(f.uuid) { return false }
-            return f.actualArrival != nil || lost(f, in: days.around(f)) == nil
+            if f.isGrounded { return instead.ways[f.uuid] == nil && replacement(for: f, in: days.around(f)) == nil && detour(for: f, in: days.around(f)) == nil }
+            return sat(f)
+        }
+        func sat(_ f: Flight, _ depth: Int = 0) -> Bool {
+            if f.actualArrival != nil || f.flew == true { return true }
+            guard depth < 8, instead.ways[f.uuid] == nil, !instead.skipped.contains(f.uuid) else { return depth >= 8 }
+            let near = days.around(f)
+            guard lost(f, in: near) == nil else { return false }
+            // Zum Abflugort kam man nur mit einem dieser Flüge. Früh annullierte zählen nicht: Danach war etwas anderes geplant.
+            let feeders = near.filter { !$0.isSample && !$0.cancelledEarly && belongs($0, before: f) }
+            return feeders.isEmpty || feeders.contains { brought($0, to: f, depth + 1) }
+        }
+        /// Kam man mit `a` oder seinem Ersatz rechtzeitig zu `f`? Gab es einen Ersatz und weiß niemand, wann er ankam, gilt: ja.
+        func brought(_ a: Flight, to f: Flight, _ depth: Int) -> Bool {
+            guard a.isGrounded || a.isMissed else { return sat(a, depth) }
+            let other = instead.ways[a.uuid]?.last ?? replacement(for: a, in: days.around(a))
+            if let other, other.destination != a.destination { return true }
+            guard let at = other?.arrival ?? a.actualArrival else { return a.rerouted == true }
+            return at < f.departure
         }
     }
 

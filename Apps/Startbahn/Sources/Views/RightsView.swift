@@ -493,7 +493,7 @@ struct RightsDetailView: View {
         .sheet(isPresented: $writing) { LetterView(claim: claim, amount: c.amount) }
         .sheet(item: $fixing) { x in
             ManualFlightView(draft: x.draft, step: nil, showsNumber: true) {
-                $0.apply(to: x.flight)
+                $0.apply(to: x.flight, among: flights)
                 Plan.relink(after: x.flight, in: flights)
             }
         }

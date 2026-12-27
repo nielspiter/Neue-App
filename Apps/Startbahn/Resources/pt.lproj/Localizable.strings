@@ -299,7 +299,9 @@
 "state.tight" = "ligação apertada";
 "state.risk" = "Ligação em risco";
 "steps.riskNote" = "%@ foi cancelado. O Avinota não sabe se os dois voos são da mesma reserva. Pergunte à companhia.";
+"steps.riskNoteDenied" = "%@ partiu sem si. O Avinota não sabe se os dois voos são da mesma reserva. Pergunte à companhia.";
 "steps.letterCancelled" = "O meu voo %1$@ de %2$@ foi cancelado, por isso provavelmente vou perder a ligação %3$@. Indiquem-me, por favor, a próxima possibilidade de continuar a viagem. Código de reserva: %4$@";
+"steps.letterDenied" = "Foi-me recusado o embarque no meu voo %1$@ de %2$@, por isso provavelmente vou perder a ligação %3$@. Indiquem-me, por favor, a próxima possibilidade de continuar a viagem. Código de reserva: %4$@";
 "flights.landed.title" = "Aterrou segundo o horário";
 "flights.landed.in" = "Em %@";
 "flights.landed.ask" = "Quando chegou realmente? Só assim se pode verificar um atraso.";
@@ -308,6 +310,7 @@
 "action.enter" = "Indicar";
 "flights.connecting" = "Ligação %@ · chegada prevista";
 "flights.cancelled.text" = "Consoante o motivo e o voo alternativo, pode ter direito a dinheiro.";
+"flights.denied.text" = "Consoante o trajeto e o voo alternativo, pode ter direito a dinheiro.";
 "flights.cancelled.new" = "Adicionar voo alternativo";
 "flights.nextUp" = "Continua previsto";
 "flights.closed.a11y" = "Pista fechada, voo cancelado";

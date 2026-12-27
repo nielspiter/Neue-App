@@ -299,7 +299,9 @@
 "state.tight" = "krappe overstap";
 "state.risk" = "Aansluiting in gevaar";
 "steps.riskNote" = "%@ is geannuleerd. Avinota weet niet of beide vluchten bij één boeking horen. Vraag het de airline.";
+"steps.riskNoteDenied" = "%@ is zonder u vertrokken. Avinota weet niet of beide vluchten bij één boeking horen. Vraag het de airline.";
 "steps.letterCancelled" = "Mijn vlucht %1$@ op %2$@ is geannuleerd, daardoor haal ik de aansluiting %3$@ waarschijnlijk niet. Laat mij weten wat de eerstvolgende mogelijkheid is om verder te reizen. Boekingscode: %4$@";
+"steps.letterDenied" = "Voor mijn vlucht %1$@ op %2$@ is mij het instappen geweigerd, daardoor haal ik de aansluiting %3$@ waarschijnlijk niet. Laat mij weten wat de eerstvolgende mogelijkheid is om verder te reizen. Boekingscode: %4$@";
 "flights.landed.title" = "Volgens schema geland";
 "flights.landed.in" = "In %@";
 "flights.landed.ask" = "Wanneer kwam u echt aan? Pas dan is een vertraging te controleren.";
@@ -308,6 +310,7 @@
 "action.enter" = "Invullen";
 "flights.connecting" = "Overstap %@ · volgens schema geland";
 "flights.cancelled.text" = "Afhankelijk van de reden en de vervangende vlucht kunt u recht hebben op geld.";
+"flights.denied.text" = "Afhankelijk van de route en de vervangende vlucht kunt u recht hebben op geld.";
 "flights.cancelled.new" = "Vervangende vlucht toevoegen";
 "flights.nextUp" = "Nog gepland";
 "flights.closed.a11y" = "Baan gesloten, vlucht geannuleerd";

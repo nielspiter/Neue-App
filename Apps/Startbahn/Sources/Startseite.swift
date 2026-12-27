@@ -4,7 +4,7 @@ import SwiftData
 /// Was der Start zeigt: die Regeln, ohne Aussehen. Eine Seite hat genau ein Thema.
 enum StartPage {
     case empty
-    /// Der nächste Flug ist annulliert, seine geplante Ankunft noch nicht vorbei.
+    /// Der nächste Flug ging ohne den Nutzer (annulliert oder nicht mitgenommen), seine geplante Ankunft ist noch nicht vorbei.
     case cancelled(Flight)
     /// Am Ziel, laut Plan gelandet, und niemand hat gesagt, wann wirklich. Höchstens zwölf Stunden lang.
     case landed(Flight)
@@ -15,7 +15,7 @@ enum StartPage {
     static func of(_ flights: [Flight], now: Date) -> StartPage {
         let coming = upcoming(flights, now: now)
         let leaves: Date = coming.first?.departure ?? .distantFuture
-        if let c = cancellations(flights, now: now).first, c.scheduledDeparture <= leaves, Plan.replacement(for: c, in: coming) == nil { return .cancelled(c) }
+        if let c = grounded(flights, now: now).first, c.scheduledDeparture <= leaves, Plan.replacement(for: c, in: coming) == nil, Plan.detour(for: c, in: coming) == nil { return .cancelled(c) }
         if let next = coming.first, let first = Plan.lost(next, in: flights), first.arrival <= now { return .stranded(first, next: next) }
         let soon = now.addingTimeInterval(86_400)
         if !coming.contains(where: { $0.departure < soon }), let l = lastLanded(flights, now: now) { return .landed(l) }
@@ -32,14 +32,14 @@ enum StartPage {
         flights.filter { $0.isUpcoming(now: now) }.sorted { $0.departure < $1.departure }
     }
 
-    /// Eigene annullierte Flüge, deren geplanter Tag noch läuft.
-    static func cancellations(_ flights: [Flight], now: Date) -> [Flight] {
-        flights.filter { !$0.isSample && $0.isCancelled && $0.scheduledArrival > now }.sorted { $0.scheduledDeparture < $1.scheduledDeparture }
+    /// Eigene Flüge, die ohne den Nutzer gingen, bis zu ihrer geplanten Ankunft.
+    static func grounded(_ flights: [Flight], now: Date) -> [Flight] {
+        flights.filter { !$0.isSample && $0.isGrounded && $0.scheduledArrival > now }.sorted { $0.scheduledDeparture < $1.scheduledDeparture }
     }
 
     private static func lastLanded(_ flights: [Flight], now: Date) -> Flight? {
         flights.filter { f in
-            guard !f.isSample, !f.isCancelled, !f.isMissed, f.actualArrival == nil, f.arrival <= now, Plan.lost(f, in: flights) == nil else { return false }
+            guard !f.isSample, !f.isGrounded, !f.isMissed, f.actualArrival == nil, f.arrival <= now, Plan.lost(f, in: flights) == nil else { return false }
             return now.timeIntervalSince(f.arrival) <= 12 * 3600
         }
         .max { $0.arrival < $1.arrival }
@@ -56,7 +56,7 @@ enum StartPage {
     static func feeder(of flight: Flight, in flights: [Flight], now: Date) -> Flight? {
         guard now < flight.departure else { return nil }
         return flights.filter { f in
-            guard !f.isCancelled, !f.isMissed, f.uuid != flight.uuid, f.arrival <= now, let link = Plan.connection(from: f, to: flight) else { return false }
+            guard !f.isGrounded, !f.isMissed, f.uuid != flight.uuid, f.arrival <= now, let link = Plan.connection(from: f, to: flight) else { return false }
             return link.gapMinutes > 0
         }
         .max { $0.arrival < $1.arrival }
@@ -106,6 +106,7 @@ struct HeadLine: Equatable {
 
 /// Texte für das Blatt „Nächste Schritte“.
 enum NextSteps {
+    /// `cancelled`: Der Zubringer ging ohne den Nutzer. Ob annulliert oder nicht mitgenommen, sagen die Texte.
     enum Reason: Equatable { case gone, short, cancelled }
 
     static func title(_ reason: Reason) -> String {
@@ -129,7 +130,7 @@ enum NextSteps {
         switch reason {
         case .gone: return T("steps.unknown", next.displayNumber)
         case .short: return T("steps.maybe")
-        case .cancelled: return T("steps.riskNote", first.displayNumber)
+        case .cancelled: return T(first.disruption == .deniedBoarding ? "steps.riskNoteDenied" : "steps.riskNote", first.displayNumber)
         }
     }
 
@@ -146,7 +147,8 @@ enum NextSteps {
     /// Bitte an die Airline zum Kopieren. Ohne Buchungscode entfällt der letzte Satz.
     static func letter(_ reason: Reason, first: Flight, next: Flight) -> String {
         let code = first.bookingCode.isEmpty ? next.bookingCode : first.bookingCode, gap = "\u{1}"
-        let text = T(reason == .cancelled ? "steps.letterCancelled" : "steps.letter", first.displayNumber,
+        let key = reason != .cancelled ? "steps.letter" : first.disruption == .deniedBoarding ? "steps.letterDenied" : "steps.letterCancelled"
+        let text = T(key, first.displayNumber,
                      first.scheduledDeparture.fullDay(in: first.originAirport?.timeZone), next.displayNumber, code.isEmpty ? gap : code)
         guard let hole = text.range(of: gap), let stop = text.range(of: ". ", options: .backwards, range: text.startIndex..<hole.lowerBound) else { return text }
         return String(text[..<stop.lowerBound]) + "."

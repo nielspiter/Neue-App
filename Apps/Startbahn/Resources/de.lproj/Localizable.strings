@@ -299,7 +299,9 @@
 "state.tight" = "Umstieg knapp";
 "state.risk" = "Anschluss gefährdet";
 "steps.riskNote" = "%@ ist annulliert. Avinota weiß nicht, ob beide Flüge zu einer Buchung gehören. Fragen Sie die Airline.";
+"steps.riskNoteDenied" = "%@ flog ohne Sie ab. Avinota weiß nicht, ob beide Flüge zu einer Buchung gehören. Fragen Sie die Airline.";
 "steps.letterCancelled" = "Mein Flug %1$@ am %2$@ wurde annulliert, den Anschluss %3$@ erreiche ich deshalb voraussichtlich nicht. Bitte nennen Sie mir die nächste Möglichkeit zur Weiterreise. Buchungscode: %4$@";
+"steps.letterDenied" = "Auf meinem Flug %1$@ am %2$@ wurde ich nicht mitgenommen, den Anschluss %3$@ erreiche ich deshalb voraussichtlich nicht. Bitte nennen Sie mir die nächste Möglichkeit zur Weiterreise. Buchungscode: %4$@";
 "flights.landed.title" = "Laut Plan gelandet";
 "flights.landed.in" = "In %@";
 "flights.landed.ask" = "Wann kamen Sie wirklich an? Erst damit lässt sich eine Verspätung prüfen.";
@@ -308,6 +310,7 @@
 "action.enter" = "Eintragen";
 "flights.connecting" = "Umstieg %@ · laut Plan gelandet";
 "flights.cancelled.text" = "Je nach Grund und Ersatzflug kann Ihnen Geld zustehen.";
+"flights.denied.text" = "Je nach Strecke und Ersatzflug kann Ihnen Geld zustehen.";
 "flights.cancelled.new" = "Ersatzflug eintragen";
 "flights.nextUp" = "Weiter geplant";
 "flights.closed.a11y" = "Bahn gesperrt, Flug annulliert";

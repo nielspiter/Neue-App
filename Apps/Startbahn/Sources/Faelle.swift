@@ -200,7 +200,11 @@ struct Trips {
         if part.ask == nil, !part.isTorn, legs.dropFirst().allSatisfy({ $0.bookedTogether == true }) {
             return [Claim(legs, instead: instead, booking: .together, linked: linked, stays: stays)]
         }
-        guard matters(legs, instead, nearby) else { return single }
+        guard matters(legs, instead, nearby) else {
+            // Gefragt wird nicht, aber als eine Buchung könnte die Verordnung für jeden dieser Flüge gelten.
+            let counts = Claim(legs, instead: instead, booking: .together).rule != .outside
+            return single.map { $0.within(counting: counts) }
+        }
         if part.isTorn { return [Claim(legs, instead: instead, booking: .together, linked: linked, stays: stays, isTorn: true)] }
         if let ask = part.ask { return [Claim(legs, instead: instead, booking: .open, stayAt: legs[ask], linked: linked, stays: stays)] }
         return [Claim(legs, instead: instead, booking: .open, askLeg: some ? legs.dropFirst().first { $0.bookedTogether == nil } : nil, linked: linked, stays: stays)]
@@ -294,9 +298,11 @@ struct Instead {
 struct Nearby {
     private let days: Timeline
     private let instead: Instead
+    private let known: [UUID: Flight]
 
     init(_ own: [Flight], _ instead: Instead) {
         days = Timeline(own)
+        known = Dictionary(own.map { ($0.uuid, $0) }, uniquingKeysWith: { a, _ in a })
         self.instead = instead
     }
 
@@ -313,7 +319,13 @@ struct Nearby {
         return x.flew != true && isHeld(x, depth: depth + 1) ? nil : x.arrival
     }
 
-    private func catches(_ x: Flight, _ b: Flight, _ depth: Int = 0) -> Bool { landing(x, depth).map { Plan.reaches(b, at: $0, after: x) } ?? false }
+    private func catches(_ x: Flight, _ b: Flight, _ depth: Int = 0) -> Bool { landing(x, depth).map { Plan.reaches(b, at: $0, after: planned(x, before: b)) } ?? false }
+
+    /// Mit welchem Flug der Umstieg zu `b` geplant war: Knapp wurde er erst durch den Ersatz für einen ausgefallenen. In einer Buchung hat die Airline auch den so geplant.
+    private func planned(_ x: Flight, before b: Flight) -> Flight {
+        guard b.bookedTogether != true, let old = instead.owner[x.uuid].flatMap({ known[$0] }), old.isGrounded, Plan.belongs(old, before: b) else { return x }
+        return old
+    }
 
     /// Kam man nach den eingetragenen Zeiten nicht rechtzeitig zu `b`? `gone`: erst, wenn `b` laut Plan schon weg war.
     func isHeld(_ b: Flight, gone: Bool = false, depth: Int = 0) -> Bool {
@@ -437,6 +449,8 @@ struct Claim {
     private(set) var flewLeg: Flight?
     /// Der Ersatzflug war selbst mindestens drei Stunden zu spät: Dafür kann eine zweite Zahlung möglich sein (EuGH, 12.3.2020, C-832/18).
     private(set) var mayPayTwice = false
+    /// Der Flug allein liegt vielleicht außerhalb der Verordnung, die ganze Reise in einer Buchung nicht, und nach der Buchung fragt niemand.
+    private var tripCounts = false
 
     /// Jede Störung für sich gerechnet.
     private let outcomes: [Outcome]
@@ -682,6 +696,8 @@ struct Claim {
             return c
         }
         if rights.amount > 0 || isNone, flights.contains(where: \.isDisturbed), nearby.isRebuilt(self) { return advising }
+        // Kam ein möglicher Ersatz selbst drei Stunden zu spät, hängt auch das „kein Anspruch“ an der Frage, ob er einer war.
+        if isNone, rule != .outside, aboard.contains(where: { $0.arrivalDelayMinutes >= 180 && $0.cause != .extraordinary }), let c = nearby.undecided(flights) { return asking(replacementOf: c) }
         if isNone, outcomes.allSatisfy({ $0.rights.verdict == .none }), !outcomes.contains(where: \.isExcused) { return self }
 
         // Saß man überhaupt darin?
@@ -717,8 +733,14 @@ struct Claim {
     /// Ein ausgefallener Flug, von dessen Ersatz nur die Ankunft dasteht, und es gibt nichts oder nur die Hälfte: Ob der Ersatz selbst zu spät kam,
     /// kann die App dann nicht wissen (EuGH, 12.3.2020, C-832/18).
     var hidesReplacement: Bool {
-        guard rule != .outside, rights.verdict == .none || rights.reduced else { return false }
+        guard rule != .outside || tripCounts, rights.verdict == .none || rights.reduced else { return false }
         return legs.contains { $0.isGrounded && $0.rerouted != false && ways[$0.uuid] == nil }
+    }
+
+    fileprivate func within(counting trip: Bool) -> Claim {
+        var c = self
+        c.tripCounts = trip
+        return c
     }
 
     private var advising: Claim {

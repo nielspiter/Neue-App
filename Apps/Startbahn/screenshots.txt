@@ -104,6 +104,9 @@
 98-logbuch-sechzig-fluege -shotStage 2 -startTab logbook -shotTrip log60
 # Runde 13: überbucht mit Umstieg, nur die Ankunft mit dem Ersatz bekannt
 99-nicht-mitgenommen-ganze-reise -shotStage 2 -startTab rights -shotTrip denied -shotCase OS111
+100-nicht-mitgenommen -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:00
+101-nicht-mitgenommen-schritte -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:00 -shotSteps YES
+102-nicht-mitgenommen-ersatz -shotStage 2 -seedDemo YES -startTab flights -shotLeft OS113 -shotDay 1 -shotClock 7:00
 p92-nicht-mitgenommen-halbiert -shotStage 2 -startTab rights -shotTrip halved -shotCase VY8711
 # Proben: lange Namen, Mitternacht, Datumsgrenze, Französisch, Polnisch
 p26-lange-namen-start -shotStage 2 -startTab flights -shotTrip long -shotDay 1 -shotClock 10:20
@@ -158,6 +161,7 @@ p87-groesste-schrift-pruefen-lassen -shotStage 2 -startTab rights -shotTrip uncl
 p88-groesste-schrift-logbuch -shotStage 2 -startTab logbook -shotTrip log12 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p93-groesste-schrift-rechte-leer -shotStage 2 -startTab rights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p94-groesste-schrift-gefordert -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotClaimed letter -shotBottom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p98-groesste-schrift-nicht-mitgenommen -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:00 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p95-groesste-schrift-andere-uhrzeit -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 45 -shotDay 1 -shotClock 6:20 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 p89-dunkel-logbuch -shotStage 2 -startTab logbook -shotTrip log12
@@ -185,6 +189,7 @@ p90-klein-logbuch -shotStage 2 -startTab logbook -shotTrip log60
 p91-klein-mitgeflogen -shotStage 2 -startTab rights -shotTrip missed -shotBooked NO -shotCase LH400
 p96-klein-rechte-leer -shotStage 2 -startTab rights
 p97-klein-gefordert -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotClaimed letter
+p99-klein-polnisch-nicht-mitgenommen -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:00 -app.language pl
 p13-klein-begruessung -shotStage 0
 p14-klein-leer -shotStage 2 -startTab flights
 p15-klein-los-in-30-min -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 3:50

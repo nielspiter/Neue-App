@@ -180,7 +180,7 @@ struct FlightRightsRow: View {
         if c.legs.count == 1, f.isMissed, r.verdict == .none { return RightsEntry(text: T("state.missed")) }
         switch r.verdict {
         case .needsBooking, .needsStay:
-            let firm = c.legs.contains { $0.isCancelled || $0.isMissed || $0.disruption == .deniedBoarding }
+            let firm = c.legs.contains { $0.isGrounded || $0.isMissed }
             if firm || !coming { return RightsEntry(text: T(c.stayAt == nil ? "rights.bookingQuestion" : "rights.stayAsk")) }
         case .needsFlew:
             if !coming, let leg = c.flewLeg, c.hasLanded(now) { return RightsEntry(text: T("rights.flewQuestion", leg.displayNumber.unbroken)) }
@@ -220,6 +220,7 @@ struct FlightEditView: View {
     @State private var arrival = ArrivalEntry()
     /// „Uhrzeit“ gewählt: Tag und Zeit stehen als eigene Zeile da.
     @State private var picksTime = false
+    @State private var clock = ClockChoice()
     @State private var base: Flight.DayBase?
     @State private var draft: FlightDraft?
     @Environment(\.dismiss) private var dismiss
@@ -245,7 +246,7 @@ struct FlightEditView: View {
         .sheetLook()
         .sheet(item: $draft) { d in
             ManualFlightView(draft: d, step: nil, showsNumber: true) { new in
-                arrival.replan(flight, with: new, now: now)
+                arrival.replan(flight, with: new, among: flights, now: now)
                 base = flight.dayBase(now: .now)
             }
         }
@@ -286,12 +287,14 @@ struct FlightEditView: View {
             SectionTitle(text: T("edit.delay"))
             DelayChoice(chosen: showsTime ? nil : Self.preset(flight), picksTime: showsTime) { minutes in
                 picksTime = false
-                setDeparture(minutes.map { flight.scheduledDeparture.addingTimeInterval(TimeInterval($0 * 60)) })
+                let new = minutes.map { flight.scheduledDeparture.addingTimeInterval(TimeInterval($0 * 60)) }
+                clock.set(new ?? flight.scheduledDeparture, plan: flight.scheduledDeparture, in: zone)
+                setDeparture(new)
             } onTime: { picksTime = true }
             if showsTime {
                 Row(T("edit.newTime"), stacks: true, line: false) {
                     MomentField(label: T("edit.newTime"), date: Binding(get: { flight.departure }, set: { new in
-                        setDeparture(Self.nearPlan(new, was: flight.departure, plan: flight.scheduledDeparture, in: zone))
+                        setDeparture(clock.pick(new, was: flight.departure, plan: flight.scheduledDeparture, in: zone))
                     }), zone: zone)
                 }
                 .padding(.top, 4)
@@ -301,6 +304,7 @@ struct FlightEditView: View {
             if showsTime {
                 Button(T("edit.asPlanned")) {
                     picksTime = false
+                    clock = ClockChoice()
                     setDeparture(nil)
                 }
                 .buttonStyle(LinkStyle(schrift: .t15b)).accessibilityIdentifier("delay.none")
@@ -309,14 +313,14 @@ struct FlightEditView: View {
     }
 
     /// Über Mitternacht: 23:50 geplant und 00:20 gewählt ist der nächste Tag, nicht über 23 Stunden früher. Dreht man von dort wieder auf 23:55,
-    /// ist es wieder der geplante Tag.
-    static func nearPlan(_ new: Date, was: Date, plan: Date, in zone: TimeZone?) -> Date {
+    /// ist es wieder der geplante Tag. `byApp`: Den nächsten Tag hat die App gesetzt, dann genügen dafür zwölf Stunden, und auch 23:40 führt zurück.
+    static func nearPlan(_ new: Date, was: Date, plan: Date, in zone: TimeZone?, byApp: Bool = false) -> Date {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = zone ?? .current
         func moved(_ days: Int) -> Date { cal.date(byAdding: .day, value: days, to: new) ?? new }
         if new.timeIntervalSince(plan) < -12 * 3600 { return moved(1) }
         let isRolled = cal.isDate(new, inSameDayAs: was) && !cal.isDate(was, inSameDayAs: plan) && was.timeIntervalSince(plan) < 12 * 3600
-        return isRolled && new.timeIntervalSince(plan) >= 86_400 ? moved(-1) : new
+        return isRolled && new.timeIntervalSince(plan) >= (byApp ? 12 * 3600 : 86_400) ? moved(-1) : new
     }
 
     /// Eine der festen Verspätungen, falls genau sie eingetragen ist.
@@ -478,6 +482,27 @@ struct FlightEditView: View {
 
 }
 
+/// Die Uhrzeit im Blatt „Ändern“ und wer den Tag dazu gewählt hat: Nur einen Tag, den die App selbst gesetzt hat, nimmt sie auch zurück.
+struct ClockChoice {
+    private(set) var dayByApp = false
+
+    /// Eine der festen Verspätungen, oder wieder wie geplant.
+    mutating func set(_ new: Date, plan: Date, in zone: TimeZone?) { dayByApp = !Self.sameDay(new, plan, zone) }
+
+    /// Tag oder Uhrzeit gedreht: was der neue Abflug wird.
+    mutating func pick(_ new: Date, was: Date, plan: Date, in zone: TimeZone?) -> Date {
+        let at = FlightEditView.nearPlan(new, was: was, plan: plan, in: zone, byApp: dayByApp)
+        if at != new { dayByApp = at > new } else if !Self.sameDay(new, was, zone) { dayByApp = false }
+        return at
+    }
+
+    private static func sameDay(_ a: Date, _ b: Date, _ zone: TimeZone?) -> Bool {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = zone ?? .current
+        return cal.isDate(a, inSameDayAs: b)
+    }
+}
+
 /// Die Ankunft im Blatt „Ändern“, bis sie gespeichert ist.
 struct ArrivalEntry {
     var at = Date()
@@ -505,10 +530,10 @@ struct ArrivalEntry {
 
     /// „Strecke und Zeiten“ geändert: zuerst sichern, was hier schon steht, damit es denselben Weg geht wie eine gespeicherte Ankunft. Danach
     /// zeigt das Feld, was der Flug jetzt sagt.
-    mutating func replan(_ flight: Flight, with draft: FlightDraft, now: Date) {
-        keep(in: flight, now: now)
+    mutating func replan(_ flight: Flight, with draft: FlightDraft, among flights: [Flight] = [], now: Date) {
+        keep(in: flight, now: now, earliest: Plan.earliestArrival(of: flight, in: flights))
         let had = flight.actualArrival != nil
-        draft.apply(to: flight)
+        draft.apply(to: flight, among: flights)
         if had {
             isKnown = flight.actualArrival != nil
             wasDropped = !isKnown

@@ -62,6 +62,7 @@ extension View {
 extension DemoData {
     /// `-seedDemo YES` die Reise und drei vergangene Flüge, `-shotTrip <Name>` eine andere Reise, `-shotSample YES` als Beispiele,
     /// `-shotCase <Nummer>` ein Rechte-Fall, `-shotDelay 60` verspäteter erster Flug, `-shotArrived 195` so viel später gelandet, `-shotCancel YES` annulliert,
+    /// `-shotLeft YES` nicht mitgenommen, `-shotLeft OS113` dazu der eingetragene Ersatz,
     /// `-shotClaimed letter|plain` gefordert, mit `-shotClaimedFlight OS111` dieser Flug.
     /// `-shotRebooked YES` neuer Anschluss LH 402 statt LH 400, `-shotBooked YES|NO` die Antwort auf „Alle Flüge in einer Buchung?“,
     /// `-shotParts first|all` bei `-shotTrip mixed` die Antwort je Umstieg.
@@ -79,6 +80,10 @@ extension DemoData {
             if delay > 0 { first.setNewDeparture(first.scheduledDeparture.addingTimeInterval(TimeInterval(delay * 60))) }
             if d.object(forKey: "shotArrived") != nil { first.setArrival(first.scheduledArrival.addingTimeInterval(TimeInterval(d.integer(forKey: "shotArrived") * 60))) }
             if d.bool(forKey: "shotCancel") { first.disruption = .cancellation }
+            if let left = d.string(forKey: "shotLeft") {
+                first.disruption = .deniedBoarding
+                if left != "YES" { context.insert(make(left, first.origin, first.destination, first.scheduledDeparture.addingTimeInterval(3600), 85, seat: "21C")) }
+            }
         }
         if d.bool(forKey: "shotRebooked"), let missed = all.first(where: { $0.number == "LH400" }) {
             let new = make("LH402", "FRA", "JFK", missed.scheduledDeparture.addingTimeInterval(415 * 60), 530)

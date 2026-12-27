@@ -299,7 +299,9 @@
 "state.tight" = "coincidenza giusta";
 "state.risk" = "Coincidenza a rischio";
 "steps.riskNote" = "%@ è cancellato. Avinota non sa se i due voli fanno parte della stessa prenotazione. Chieda alla compagnia.";
+"steps.riskNoteDenied" = "%@ è partito senza di lei. Avinota non sa se i due voli fanno parte della stessa prenotazione. Chieda alla compagnia.";
 "steps.letterCancelled" = "Il mio volo %1$@ del %2$@ è stato cancellato e quindi probabilmente perderò la coincidenza %3$@. Vi prego di indicarmi la prossima possibilità di proseguire il viaggio. Codice di prenotazione: %4$@";
+"steps.letterDenied" = "Mi è stato negato l’imbarco sul mio volo %1$@ del %2$@ e quindi probabilmente perderò la coincidenza %3$@. Vi prego di indicarmi la prossima possibilità di proseguire il viaggio. Codice di prenotazione: %4$@";
 "flights.landed.title" = "Atterrato secondo orario";
 "flights.landed.in" = "A %@";
 "flights.landed.ask" = "Quando è arrivato davvero? Solo così si può verificare un ritardo.";
@@ -308,6 +310,7 @@
 "action.enter" = "Inserisci";
 "flights.connecting" = "Coincidenza %@ · arrivo previsto";
 "flights.cancelled.text" = "A seconda del motivo e del volo alternativo, può spettarle un indennizzo.";
+"flights.denied.text" = "A seconda della tratta e del volo alternativo, può spettarle un indennizzo.";
 "flights.cancelled.new" = "Aggiungi volo alternativo";
 "flights.nextUp" = "Ancora previsto";
 "flights.closed.a11y" = "Pista chiusa, volo cancellato";

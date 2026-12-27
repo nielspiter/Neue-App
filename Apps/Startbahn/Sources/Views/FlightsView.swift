@@ -274,16 +274,18 @@ struct FlightsView: View {
         return parts.filter { !$0.isEmpty }
     }
 
-    // MARK: Annulliert
+    // MARK: Annulliert, nicht mitgenommen
 
-    /// Der nächste Flug fällt aus: was ist, was zusteht, wie es weitergeht.
+    /// Der nächste Flug fällt aus oder ging ohne einen: was ist, was zusteht, wie es weitergeht.
     @ViewBuilder private func cancelled(_ f: Flight) -> some View {
         let zone = f.originAirport?.timeZone, city = f.originAirport?.city ?? f.origin
         let near = f.scheduledDeparture.daysAhead(of: now, in: zone) <= 1
         let day = near ? f.scheduledDeparture.departureTitle(from: now, city: city, in: zone) : f.scheduledDeparture.departureLine(from: now, city: city, in: zone)
-        TitleBlock(title: T("flights.cancelled", f.displayNumber), sub: day + " · " + T("detail.planned", f.scheduledDeparture.clock(in: zone)))
-        ClosedRunway().padding(.top, 24)
-        Text(T("flights.cancelled.text")).schrift(.t17).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 24)
+        let off = f.isCancelled, sub = day + " · " + T("detail.planned", f.scheduledDeparture.clock(in: zone))
+        TitleBlock(title: off ? T("flights.cancelled", f.displayNumber) : T("disruption.deniedBoarding"), sub: off ? sub : f.displayNumber.unbroken + " · " + sub)
+        // Gesperrt ist die Bahn nur, wenn der Flug ausfällt; ohne einen flog er trotzdem.
+        if off { ClosedRunway().padding(.top, 24) }
+        Text(T(off ? "flights.cancelled.text" : "flights.denied.text")).schrift(.t17).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 24)
         Button(T("flights.claim")) { openRights(f) }.buttonStyle(BlockButtonStyle()).padding(.top, 16).accessibilityIdentifier("checkRights")
         Button(T("flights.cancelled.new")) { nav.tab = .add }.buttonStyle(BlockButtonStyle(outlined: true)).accessibilityIdentifier("replacement")
         let rest = others(after: f, without: nil)
@@ -374,10 +376,10 @@ struct FlightsView: View {
 
     // MARK: Weitere Flüge
 
-    /// Alle übrigen, auch annullierte, in der Reihenfolge ihres Tages.
+    /// Alle übrigen, auch die ohne einen gingen, in der Reihenfolge ihres Tages.
     private func others(after f: Flight, without connection: Flight?) -> [Flight] {
         let known = [f.uuid, connection?.uuid]
-        return (upcoming + StartPage.cancellations(flights, now: now)).filter { !known.contains($0.uuid) }.sorted { $0.departure < $1.departure }
+        return (upcoming + StartPage.grounded(flights, now: now)).filter { !known.contains($0.uuid) }.sorted { $0.departure < $1.departure }
     }
 
     /// Weitere Flüge; gibt es keinen und auch keinen Umstieg, steht hier der Weg zu den Rechten dieses Flugs.
@@ -390,16 +392,16 @@ struct FlightsView: View {
         }
     }
 
-    /// Weiterer Flug: Strecke, darunter Tag, Zeit und Nummer. Ist der Zubringer annulliert, steht das hier mit dem Weg zu den nächsten Schritten.
+    /// Weiterer Flug: Strecke, darunter Tag, Zeit und Nummer. Ging der Zubringer ohne einen, steht das hier mit dem Weg zu den nächsten Schritten.
     @ViewBuilder private func row(_ f: Flight) -> some View {
         let zone = f.originAirport?.timeZone
         let parts = [f.departure.shortDay(in: zone), f.departure.clock(in: zone), f.displayNumber.unbroken, Self.planned(f) ?? "", f.sampleMark]
-        if f.isCancelled {
+        if f.isGrounded {
             Button { openRights(f) } label: {
                 Row {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(f.route).schrift(.t17b).foregroundStyle(Palette.ink)
-                        cancelledLine(parts.prefix(3).joined(separator: " · "))
+                        groundedLine(parts.prefix(3).joined(separator: " · "), f)
                     }
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 } value: { Arrow() }
@@ -436,8 +438,8 @@ struct FlightsView: View {
         }
     }
 
-    private func cancelledLine(_ text: String) -> some View {
-        let bad: Text = Text(T("state.cancelled")).font(Schrift.t15b.font(at: typeSize)).foregroundColor(Palette.danger)
+    private func groundedLine(_ text: String, _ f: Flight) -> some View {
+        let bad: Text = Text(FlightDetailView.mark(f, flights: flights, now: now).text).font(Schrift.t15b.font(at: typeSize)).foregroundColor(Palette.danger)
         return (Text(text + " · ") + bad).schrift(.t15).foregroundStyle(Palette.muted)
     }
 
@@ -491,7 +493,7 @@ struct FlightsView: View {
 
     private func openShotSteps() {
         guard let next = flights.first(where: { $0.number == "LH400" }), let first = flights.first(where: { $0.number == "OS111" }) else { return }
-        let reason: NextSteps.Reason = first.isCancelled ? .cancelled : Plan.connection(from: first, to: next)?.buffer == .gone ? .gone : .short
+        let reason: NextSteps.Reason = first.isGrounded ? .cancelled : Plan.connection(from: first, to: next)?.buffer == .gone ? .gone : .short
         steps = Steps(reason: reason, first: first, next: next)
     }
     #endif

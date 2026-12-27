@@ -299,7 +299,9 @@
 "state.tight" = "krótka przesiadka";
 "state.risk" = "Przesiadka zagrożona";
 "steps.riskNote" = "%@ jest odwołany. Avinota nie wie, czy oba loty są w jednej rezerwacji. Zapytaj linię.";
+"steps.riskNoteDenied" = "%@ odleciał bez Ciebie. Avinota nie wie, czy oba loty są w jednej rezerwacji. Zapytaj linię.";
 "steps.letterCancelled" = "Mój lot %1$@ (%2$@) został odwołany, dlatego prawdopodobnie nie zdążę na przesiadkę %3$@. Proszę o informację o najbliższej możliwości kontynuowania podróży. Kod rezerwacji: %4$@";
+"steps.letterDenied" = "Odmówiono mi przyjęcia na pokład mojego lotu %1$@ (%2$@), dlatego prawdopodobnie nie zdążę na przesiadkę %3$@. Proszę o informację o najbliższej możliwości kontynuowania podróży. Kod rezerwacji: %4$@";
 "flights.landed.title" = "Przylot według planu";
 "flights.landed.in" = "Miejsce: %@";
 "flights.landed.ask" = "O której naprawdę był przylot? Dopiero wtedy można sprawdzić opóźnienie.";
@@ -308,6 +310,7 @@
 "action.enter" = "Wpisz";
 "flights.connecting" = "Przesiadka: %@ · przylot według planu";
 "flights.cancelled.text" = "Zależnie od przyczyny i lotu zastępczego mogą przysługiwać Ci pieniądze.";
+"flights.denied.text" = "Zależnie od trasy i lotu zastępczego mogą przysługiwać Ci pieniądze.";
 "flights.cancelled.new" = "Dodaj lot zastępczy";
 "flights.nextUp" = "Nadal zaplanowane";
 "flights.closed.a11y" = "Pas zamknięty, lot odwołany";

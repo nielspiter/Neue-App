@@ -120,25 +120,25 @@ enum Plan {
         return a.uuid != b.uuid && a.destination == b.origin && gap >= 0 && gap < 86_400
     }
 
-    /// Der annullierte Zubringer, der `flight` gefährdet. `nil`, sobald ein anderer eigener Flug rechtzeitig dort landet oder die Ankunft mit
-    /// dem Ersatzflug vor dem Abflug eingetragen ist.
+    /// Der Zubringer, der ohne den Nutzer ging (annulliert oder nicht mitgenommen) und darum `flight` gefährdet. `nil`, sobald ein anderer
+    /// eigener Flug rechtzeitig dort landet oder die Ankunft mit dem Ersatzflug vor dem Abflug eingetragen ist.
     static func risk(for flight: Flight, in flights: [Flight]) -> Flight? {
-        guard !flight.isSample, !flight.isCancelled, !flight.isMissed else { return nil }
+        guard !flight.isSample, !flight.isGrounded, !flight.isMissed else { return nil }
         let feeders = flights.filter { !$0.isSample && !$0.isMissed && belongs($0, before: flight) }
-        guard !feeders.contains(where: { !$0.isCancelled }) else { return nil }
+        guard !feeders.contains(where: { !$0.isGrounded }) else { return nil }
         return feeders.first { c -> Bool in
             if let arrived = c.actualArrival, arrived < flight.departure { return false }
-            let later = flights.filter { !$0.isSample && !$0.isCancelled && !$0.isMissed && belongs(c, before: $0) }
+            let later = flights.filter { !$0.isSample && !$0.isGrounded && !$0.isMissed && belongs(c, before: $0) }
             return later.min { $0.scheduledDeparture < $1.scheduledDeparture }?.uuid == flight.uuid
         }
     }
 
     /// Der Anschluss, für den `flight` durch seine Verspätung zu spät kam (oder kommt).
     static func missed(after flight: Flight, in flights: [Flight]) -> Flight? {
-        flights.filter { !$0.isSample && !$0.isCancelled && belongs(flight, before: $0) }
+        flights.filter { !$0.isSample && !$0.isGrounded && belongs(flight, before: $0) }
             .min { $0.scheduledDeparture < $1.scheduledDeparture }
             .flatMap { next -> Flight? in
-                guard !flight.isCancelled, let c = connection(from: flight, to: next), c.isDelayed, [.short, .gone].contains(c.buffer) else { return nil }
+                guard !flight.isGrounded, let c = connection(from: flight, to: next), c.isDelayed, [.short, .gone].contains(c.buffer) else { return nil }
                 return next
             }
     }
@@ -186,7 +186,7 @@ struct LogbookStats: Equatable {
         for f in flights.filter({ !$0.isSample }).sorted(by: { $0.scheduledDeparture < $1.scheduledDeparture }) {
             lines.append([localDay(f), f.number, f.origin, f.destination, iso.string(from: f.departure), iso.string(from: f.arrival),
                           f.distanceKm.map { String(Int($0.rounded())) } ?? "", String(f.durationMinutes), q(f.aircraft),
-                          q(f.seat), f.isCancelled ? FlightStatus.cancelled.rawValue : f.isMissed ? "missed" : f.statusRaw].joined(separator: ","))
+                          q(f.seat), f.isCancelled ? FlightStatus.cancelled.rawValue : f.isGrounded ? "denied" : f.isMissed ? "missed" : f.statusRaw].joined(separator: ","))
         }
         return lines.joined(separator: "\n") + "\n"
     }

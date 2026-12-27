@@ -187,11 +187,13 @@ struct FlightDraft: Identifiable, Equatable {
     /// Die eingetragene Ankunft nach der Berichtigung. Rückt der Reisetag, war entweder sie schon richtig und bleibt, oder sie hatte denselben
     /// falschen Tag und rückt mit: Es gilt, was zum neuen Plan passt (über drei Stunden davor bis unter zwölf danach). `nil`: Sie passt so oder so
     /// nicht mehr, und die App fragt neu; ebenso, wenn sie vor dem Abflug läge, wenn sich die geplante Flugzeit um zwölf Stunden ändert, oder wenn
-    /// erst eine Berichtigung um mindestens drei Stunden aus einer kleinen Verspätung eine große macht. Nach einer Annullierung ist es die Ankunft
-    /// mit dem Ersatzflug, die zu keinem Plan passen muss: Rückt dann der Tag, fragt die App immer neu.
-    static func arrival(_ arrived: Date, by days: Int, old: Flight, new: Flight) -> Date? {
-        let hour: TimeInterval = 3600
-        if old.isCancelled { return days == 0 && arrived > new.scheduledDeparture.addingTimeInterval(-24 * hour) ? arrived : nil }
+    /// erst eine Berichtigung um mindestens drei Stunden aus einer kleinen Verspätung eine große macht. Ging der Flug ohne
+    /// einen, ist es die Ankunft mit dem Ersatzflug, die zu keinem Plan passen muss: Rückt dann der Tag, fragt die App immer neu. Dasselbe gilt
+    /// für eine Ankunft vor dem Abflug, wenn ein Flug davor ausfiel; `earliest` ist die früheste mögliche (`Plan.earliestArrival`).
+    static func arrival(_ arrived: Date, by days: Int, old: Flight, new: Flight, earliest: Date? = nil) -> Date? {
+        let hour: TimeInterval = 3600, first = earliest ?? new.scheduledDeparture
+        if old.isGrounded { return days == 0 && arrived > min(first, new.scheduledDeparture.addingTimeInterval(-24 * hour)) ? arrived : nil }
+        if arrived <= new.scheduledDeparture, first < new.scheduledDeparture { return days == 0 && arrived > first ? arrived : nil }
         func late(_ at: Date) -> TimeInterval { at.timeIntervalSince(new.scheduledArrival) }
         let choices = days == 0 ? [arrived] : [arrived, moved(arrived, by: days, at: new.destinationAirport?.timeZone)].filter { late($0) < 12 * hour }
         guard let at = choices.first(where: { $0 > new.scheduledDeparture && late($0) >= -3 * hour }) else { return nil }
@@ -208,9 +210,13 @@ struct FlightDraft: Identifiable, Equatable {
         return late >= 0 ? late < 86_400 : before < 0 && abs(late - before) < 3 * 3600
     }
 
-    /// Änderungen in einen gespeicherten Flug übernehmen.
-    func apply(to flight: Flight) {
+    /// Änderungen in einen gespeicherten Flug übernehmen. `flights`: die übrigen Flüge, denn mit einem Ersatz für einen davor kann man vor dem
+    /// Abflug angekommen sein.
+    func apply(to flight: Flight, among flights: [Flight] = []) {
         guard let new = self.flight() else { return }
+        new.sourceRaw = flight.sourceRaw
+        new.stayed = flight.stayed
+        let earliest = Plan.earliestArrival(of: new, in: flights.filter { $0.uuid != flight.uuid })
         // Andere Airline: Eine frühere Antwort zu ihrem Sitz gilt nicht mehr.
         if new.airlineCode != flight.airlineCode { flight.airlineInEU = nil }
         // Andere Nummer oder Strecke, anderer Flug: Wer ihn durchführt, ist wieder offen.
@@ -218,7 +224,7 @@ struct FlightDraft: Identifiable, Equatable {
         // Anderer Reisetag: Der neue Abflug zieht um ebenso viele Tage mit, die Ankunft nur, wenn auch ihr Tag falsch war (siehe `arrival`).
         // Eine nur berichtigte Uhrzeit verschiebt sie nicht: Wann jemand ankam, ändert sich dadurch nicht.
         let days = Self.days(from: flight, to: new)
-        flight.actualArrival = flight.actualArrival.flatMap { Self.arrival($0, by: days, old: flight, new: new) }
+        flight.actualArrival = flight.actualArrival.flatMap { Self.arrival($0, by: days, old: flight, new: new, earliest: earliest) }
         let newDeparture = flight.estimatedDeparture.map { Self.moved($0, by: days, at: new.originAirport?.timeZone) }
             .flatMap { Self.fitsDeparture($0, old: flight, new: new) ? $0 : nil }
         flight.number = new.number

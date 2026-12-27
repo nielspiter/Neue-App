@@ -148,11 +148,12 @@ final class Flight {
     var durationMinutes: Int { max(0, Int(scheduledArrival.timeIntervalSince(scheduledDeparture) / 60)) }
     var distanceKm: Double? { Airports.distanceKm(origin, destination) }
 
-    /// Annulliert laut Nutzer („Was ist passiert?“) oder laut Stand. Überall diese eine Regel: Start, Erinnerungen, Rechte, Logbuch.
+    /// Annulliert laut Nutzer („Was ist passiert?“) oder laut Stand. Nur für das Wort und für das, was allein bei einer Annullierung gilt (Vorlauf,
+    /// früherer Ersatz, gesperrte Bahn). Ob man selbst fliegt, sagt `isGrounded`.
     var isCancelled: Bool { disruption == .cancellation || (disruption == .none && status == .cancelled) }
 
     /// Der Flug ging ohne den Nutzer: annulliert oder nicht mitgenommen. Er behält seinen Platz in der Reise, und was für ihn einsprang, gehört
-    /// zu ihm.
+    /// zu ihm. Diese eine Regel gilt für Start, Gratis-Plätze, Umstieg, Erinnerungen, Rechte und Logbuch.
     var isGrounded: Bool { isCancelled || disruption == .deniedBoarding }
 
     /// Woher die Verknüpfung mit dem neuen Flug kommt: `app` löst sich, wenn der Umstieg nach einer Berichtigung wieder passt, `answer` mit der
@@ -168,7 +169,7 @@ final class Flight {
     /// Logbuch, keine Erinnerung.
     var isMissed: Bool { replacedBy != nil || flew == false }
 
-    func isUpcoming(now: Date = .now) -> Bool { arrival > now && !isCancelled && !isMissed }
+    func isUpcoming(now: Date = .now) -> Bool { arrival > now && !isGrounded && !isMissed }
 
     /// Zählt im Logbuch: gelandet, annulliert oder nicht mitgenommen nur mit Ersatzflug. Was andere Flüge daran ändern, weiß `Plan.flown`.
     func isFlown(now: Date = .now) -> Bool { arrival <= now && !isMissed && (!isGrounded || rerouted == true) }
@@ -269,7 +270,8 @@ final class Flight {
         if base.movesBoarding { boardingAt = base.boardingAt?.addingTimeInterval(shift) }
     }
 
-    /// Früher kann niemand angekommen sein. Nach einer Annullierung darf der Ersatzflug vor dem geplanten Abflug gelandet sein.
+    /// Früher kann niemand angekommen sein. Nach einer Annullierung darf der Ersatzflug vor dem geplanten Abflug gelandet sein; wer nicht
+    /// mitgenommen wurde, stand beim Abflug noch da.
     var earliestArrival: Date { isCancelled ? scheduledDeparture.addingTimeInterval(-86_400) : departure }
 
     /// Tatsächliche Ankunft vom Nutzer. Eine vor dem Abflug wird nicht angenommen; `earliest` kennt auch die Flüge davor (`Plan.earliestArrival`).

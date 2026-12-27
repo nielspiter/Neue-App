@@ -299,7 +299,9 @@
 "state.tight" = "tight connection";
 "state.risk" = "Connection at risk";
 "steps.riskNote" = "%@ is cancelled. Avinota does not know whether both flights are on one booking. Ask the airline.";
+"steps.riskNoteDenied" = "%@ left without you. Avinota does not know whether both flights are on one booking. Ask the airline.";
 "steps.letterCancelled" = "My flight %1$@ on %2$@ was cancelled, so I will probably miss my connection %3$@. Please tell me the next way to continue my journey. Booking code: %4$@";
+"steps.letterDenied" = "I was denied boarding on my flight %1$@ on %2$@, so I will probably miss my connection %3$@. Please tell me the next way to continue my journey. Booking code: %4$@";
 "flights.landed.title" = "Scheduled to have landed";
 "flights.landed.in" = "In %@";
 "flights.landed.ask" = "When did you really arrive? Only then can a delay be checked.";
@@ -308,6 +310,7 @@
 "action.enter" = "Enter";
 "flights.connecting" = "Connection %@ · due to have landed";
 "flights.cancelled.text" = "Depending on the reason and the replacement flight, you may be due money.";
+"flights.denied.text" = "Depending on the route and the replacement flight, you may be due money.";
 "flights.cancelled.new" = "Add replacement flight";
 "flights.nextUp" = "Still planned";
 "flights.closed.a11y" = "Runway closed, flight cancelled";
