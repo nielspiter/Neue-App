@@ -165,11 +165,12 @@ struct RecipeDetailView: View {
     /// Was dieses Rezept von dem verbraucht, was im Kühlschrank bald weg muss (wie `Pantry.rescueCount`).
     private func rescuedNames(_ idea: RecipeIdea) -> [String] {
         let urgent: [String] = Pantry.urgentNames(pantry)
-        return idea.uses.filter { use in urgent.contains { Pantry.usesItem(use, $0) } }
+        return idea.uses.filter { use in urgent.contains { Pantry.usesItem(use, $0, language: saved.recipeLanguage) } }
     }
 
+    /// Lauf 6 (Q8): Abgleich in der Sprache des Rezepts, wie die Warnungen.
     private func pantryItem(for use: String) -> PantryItem? {
-        pantry.first { Pantry.usesItem(use, $0.name) }
+        pantry.first { Pantry.usesItem(use, $0.name, language: saved.recipeLanguage) }
     }
 
     private func isOnList(_ name: String) -> Bool {
@@ -178,7 +179,7 @@ struct RecipeDetailView: View {
     }
 
     private func ingredients(_ idea: RecipeIdea) -> some View {
-        let toBuy: [String] = Staples.toBuy(idea.missing, staples: Staples.load())
+        let toBuy: [String] = saved.toBuy(idea.missing, staples: Staples.load())
         let have = idea.uses.count + idea.missing.count - toBuy.count
         let total = idea.uses.count + idea.missing.count
         return VStack(alignment: .leading, spacing: 0) {
@@ -221,7 +222,7 @@ struct RecipeDetailView: View {
     }
 
     private func picture(_ name: String, ground: Color) -> some View {
-        FoodPicture(name: name, category: Pantry.guessCategory(name), size: 30)
+        FoodPicture(name: name, category: Pantry.guessCategory(name, language: saved.recipeLanguage), size: 30)
             .frame(width: 38, height: 38)
             .background(ground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
@@ -401,10 +402,11 @@ struct RecipeDetailView: View {
         Haptics.success()
     }
 
-    /// Nach dem Kochen: passende Dinge im Vorrat als verbraucht markieren (nur ganze Wörter, `Pantry.usedBy`).
+    /// Nach dem Kochen: passende Dinge im Vorrat als verbraucht markieren (nur ganze Wörter, `Pantry.usedBy`), in der
+    /// Sprache des Rezepts (Lauf 6, Q8: `SavedRecipe.usedPantry`).
     private func markPantryUsed(_ idea: RecipeIdea) -> [PantryItem] {
         let open = ((try? context.fetch(FetchDescriptor<PantryItem>())) ?? []).filter(\.isOpen)
-        let used = Pantry.usedBy(idea, in: open)
+        let used = Pantry.usedBy(idea, in: open, language: saved.recipeLanguage)
         for item in used { item.usedAt = .now }
         return used
     }
@@ -450,7 +452,7 @@ struct SavedRecipesView: View {
     private var urgent: [String] { Pantry.urgentNames(pantry) }
 
     private func rescues(_ recipe: SavedRecipe) -> Int {
-        recipe.idea.map { Pantry.rescueCount($0, urgent: urgent) } ?? 0
+        recipe.idea.map { Pantry.rescueCount($0, urgent: urgent, language: recipe.recipeLanguage) } ?? 0
     }
 
     /// Offene zuerst (meiste Rettung oben, dann neueste), danach die gekochten.

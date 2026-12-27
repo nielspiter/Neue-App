@@ -172,6 +172,18 @@ final class SavedRecipe {
         guard let idea else { return [] }
         return RecipeSafety.warnings(for: idea, diet: diet, allergies: allergies, language: recipeLanguage)
     }
+
+    /// Lauf 6 (Q8): Nach dem Kochen abbuchen, in der Sprache des Rezepts (`Pantry.usedBy`): „Pierś z kurczaka“ bucht den
+    /// Vorrat „kurczak“ ab, auch wenn das iPhone inzwischen auf Englisch steht.
+    func usedPantry(in open: [PantryItem]) -> [PantryItem] {
+        guard let idea else { return [] }
+        return Pantry.usedBy(idea, in: open, language: recipeLanguage)
+    }
+
+    /// Lauf 6 (Q8): Einkaufsliste ohne Grundvorrat, in der Sprache des Rezepts (`Staples.toBuy`).
+    func toBuy(_ missing: [String], staples: [String]) -> [String] {
+        Staples.toBuy(missing, staples: staples, language: recipeLanguage)
+    }
 }
 
 /// Etwas, das gerade im Kühlschrank oder Vorrat liegt. Kommt aus einem Foto oder wird von Hand ergänzt.
@@ -330,14 +342,19 @@ enum Pantry {
 
     /// Zusatzwörter, die aus einer Zutat ein anderes Ding machen: „sweet potatoes“ sind keine „potatoes“, „tomato paste“
     /// keine „tomatoes“, „chicken stock“ kein „chicken“, „pommes de terre“ keine „pommes“. Acht Sprachen.
+    /// Lauf 6 (Q3): „green“, „doux“ und „semi“ stehen nicht mehr hier: „green apples“ sind Äpfel, „beurre doux“ ist Butter,
+    /// „semi-skimmed milk“ ist Milch. Wo sie doch ein anderes Ding machen: `otherThingPairs` („green beans“, „piment doux“)
+    /// und `otherThingByLanguage` (it „semi di zucca“). Lauf 6 (Q2): „Milch Schokolade“, „Paprika edelsüß“, „Knoblauch
+    /// granuliert“, „passierte Tomaten“ sind etwas anderes.
     static let otherThingWords: Set<String> = Set([
-        "sweet", "spring", "bell", "ice", "sour", "paste", "sauce", "stock", "broth", "powder", "vinegar", "paper", "green",
+        "sweet", "spring", "bell", "ice", "sour", "paste", "sauce", "stock", "broth", "powder", "vinegar", "paper",
         "juice", "seed", "seeds", "puree", "extract",
         "süß", "süße", "süßer", "süßes", "sauer", "saure", "saurer", "saures", "brühe", "fond", "pulver", "essig", "soße",
-        "mark", "eis", "saft", "kerne", "püree",
-        "terre", "concentré", "bouillon", "poudre", "vinaigre", "glace", "douce", "doux", "jus", "graines", "purée", "coulis",
+        "mark", "eis", "saft", "kerne", "püree", "schokolade", "edelsüß", "rosenscharf", "granuliert", "granulierter",
+        "passiert", "passierte", "passierter", "passiertes", "chocolade",
+        "terre", "concentré", "bouillon", "poudre", "vinaigre", "glace", "douce", "jus", "graines", "purée", "coulis",
         "caldo", "salsa", "polvo", "vinagre", "dulce", "dulces", "helado", "concentrado", "zumo", "jugo", "semillas", "puré",
-        "brodo", "concentrato", "dado", "polvere", "aceto", "dolce", "dolci", "gelato", "sugo", "passata", "succo", "semi",
+        "brodo", "concentrato", "dado", "polvere", "aceto", "dolce", "dolci", "gelato", "sugo", "passata", "succo",
         "estratto",
         "molho", "pó", "doce", "doces", "sorvete", "extrato", "polpa", "suco", "sumo", "sementes",
         "saus", "poeder", "azijn", "zoete", "zoet", "ijs", "lente", "sap", "pitten", "zaden", "concentraat",
@@ -359,7 +376,77 @@ enum Pantry {
     /// „queso rallado“ bleibt Käse. Form „kurzes Wort|Zusatzwort“, normalisiert. Lauf 5: „pane grattugiato“ ist
     /// Paniermehl, „parmigiano grattugiato“ bleibt Parmesan; „fruits de mer“ sind keine Früchte, „sel de mer“ bleibt Salz.
     static let otherThingPairs: Set<String> = ["pan|rallado", "pao|ralado", "pain|rape", "pane|grattugiato", "fruit|mer",
-                                               "fruits|mer", "frutti|mare", "frutto|mare", "frutos|mar", "fruto|mar"]
+                                               "fruits|mer", "frutti|mare", "frutto|mare", "frutos|mar", "fruto|mar",
+                                               // Lauf 6 (Q3): „green“ und „doux“ nur noch hier.
+                                               "onion|green", "onions|green", "pepper|green", "peppers|green", "bean|green",
+                                               "beans|green", "tea|green", "piment|doux"]
+
+    /// Lauf 6 (Q3): Zusatzwörter, die nur bei einem bestimmten Wort beschreiben, obwohl sie sonst ein eigenes Lebensmittel
+    /// sind: Getreide beim Mehl („whole wheat flour“, „bread flour“, „harina de trigo“, „farine de blé“, „mąka pszenna“).
+    /// Form „kurzes Wort|Zusatzwort“, normalisiert. „rice flour“ bleibt etwas anderes (Reis ist kein Weizen).
+    static let describingPairs: Set<String> = ["flour|wheat", "flour|bread", "harina|trigo", "farinha|trigo", "farine|ble",
+                                               "maka|pszenna", "maka|pszenny", "farina|grano", "farina|frumento"]
+
+    /// Lauf 6 (Q3): Zusatzwörter, die nur in einer Sprache ein anderes Ding machen: it „semi“ sind Samen („semi di zucca“),
+    /// en „semi-skimmed milk“ bleibt Milch.
+    static let otherThingByLanguage: [String: Set<String>] = ["it": ["semi"]]
+
+    /// Lauf 6 (Q2): Zustand einer Zutat. Getrocknet, aus der Dose, geräuchert und gemahlen ist etwas anderes als frisch:
+    /// „dried basil“ bucht kein frisches Basilikum ab, „canned tomatoes“ keine Tomaten, „Ingwer gemahlen“ keinen Ingwer.
+    /// Gleich nur bei gleichem Zustand („Dosentomaten“ und „Tomaten (Dose)“). Wörter normalisiert (ohne Akzente, ß als ss).
+    /// Gemahlen zählt nicht bei Fleisch und Fisch („ground beef“ ist Hackfleisch vom Rind, `states`).
+    static let stateGroups: [(String, [String])] = [
+        ("dried", ["dried", "dry", "dehydrated", "trocken", "getrocknet", "getrocknete", "getrockneter", "getrocknetes",
+                   "getrockneten", "seche", "sechee", "seches", "sechees", "sec", "secs", "seco", "seca", "secos", "secas",
+                   "deshidratado", "deshidratada", "secco", "secca", "secchi", "secche", "essiccato", "essiccata", "essiccati",
+                   "essiccate", "desidratado", "desidratada", "gedroogd", "gedroogde", "suszony", "suszona", "suszone",
+                   "suszonych"]),
+        ("canned", ["canned", "tinned", "can", "cans", "tin", "tins", "dose", "dosen", "konserve", "konserven", "conserve",
+                    "conserva", "conservas", "lata", "latas", "enlatado", "enlatada", "enlatados", "enlatadas", "scatola",
+                    "blik", "ingeblikt", "ingeblikte", "puszka", "puszki", "puszce", "puszek", "konserwowe", "konserwowy",
+                    "konserwowa"]),
+        ("smoked", ["smoked", "gerauchert", "geraucherte", "geraucherter", "gerauchertes", "geraucherten",
+                    "fume", "fumee", "fumes", "fumees", "ahumado", "ahumada", "ahumados", "ahumadas", "affumicato",
+                    "affumicata", "affumicati", "affumicate", "defumado", "defumada", "fumado", "fumada", "gerookt", "gerookte",
+                    "wedzony", "wedzona", "wedzone", "wedzonych"]),
+        ("ground", ["ground", "gemahlen", "gemahlene", "gemahlener", "gemahlenes", "moulu", "moulue", "moulus", "moulues",
+                    "molido", "molida", "molidos", "molidas", "macinato", "macinata", "macinati", "macinate", "moido", "moida",
+                    "gemalen", "mielony", "mielona", "mielone", "mielonych"])
+    ]
+
+    /// Lauf 6 (Q2): Vorsilben mit Zustand in deutschen und niederländischen Zusammensetzungen („Dosentomaten“,
+    /// „Trockenhefe“, „Räucherlachs“). Sie stehen auch in `descriptivePrefixes`: „Dosentomaten“ = „Tomaten (Dose)“.
+    static let statePrefixes: [(String, String)] = [("dosen", "canned"), ("trocken", "dried"), ("raucher", "smoked")]
+
+    /// Zustand eines einzelnen Worts aus `stateGroups` (nur ganze Wörter, keine Vorsilben).
+    static func stateWord(_ word: String) -> String? {
+        for (state, list) in stateGroups where list.contains(word) { return state }
+        return nil
+    }
+
+    /// Alle Zustände eines Namens („getrocknete Tomaten“ → dried; „Dosentomaten“ → canned). „Gemahlen“ bei Fleisch und
+    /// Fisch fällt weg („ground beef“, „carne molida“, „mięso mielone“ sind Hackfleisch, kein Pulver).
+    static func states(_ name: String, language: String) -> Set<String> {
+        var result = Set<String>()
+        for word: String in words(name) {
+            if let state = stateWord(word) {
+                result.insert(state)
+                continue
+            }
+            guard joinedLanguages.contains(language) else { continue }
+            for (prefix, state) in statePrefixes where word.hasPrefix(prefix) && word.count - prefix.count >= 3 {
+                result.insert(state)
+            }
+        }
+        if result.contains("ground") {
+            let lexicon = FoodLexicon.forLanguage(language)
+            let meat: Bool = ["meat", "fish"].contains { group in
+                lexicon.scan(name, group: group, allergy: false).contains { !$0.exempted }
+            }
+            if meat { result.remove("ground") }
+        }
+        return result
+    }
 
     /// Sprachen, in denen Zusätze meist angehängt werden („Vollmilch“, „volle melk“ steht selten getrennt). In den
     /// übrigen Sprachen stehen Zusätze als eigenes Wort („egg salad“, „pasta sfoglia“): Dort zählt ein unbekanntes
@@ -369,16 +456,21 @@ enum Pantry {
     /// Beschreibende Zusatzwörter (Farbe, Sorte, Herkunft, Zuschnitt, Zubereitung) in den Sprachen mit getrennten
     /// Wörtern: „olive oil“ ist Öl, „sea salt“ Salz, „chicken breast“ Hähnchen, „pechuga de pollo“ pollo, „lait entier“
     /// Milch, „pierś z kurczaka“ kurczak. Mehrzahl zählt mit („breasts“, `sameBaseWord`). Nicht dabei: „black“
-    /// („black pepper“ ist nicht die Paprika „pepper“).
+    /// („black pepper“ ist nicht die Paprika „pepper“). Lauf 6 (Q2): Zustandswörter (getrocknet, Dose, gemahlen) stehen
+    /// nicht mehr hier, sondern in `stateGroups`. Lauf 6 (Q3): „vegetable oil“, „caster sugar“, „mashed potatoes“,
+    /// „beaten egg“, „roast chicken“, „day-old rice“, „stale bread“, „arroz blanco“, „ryż ugotowany“ und Ähnliches.
     static let descriptiveWords: [String] = [
         "whole", "baby", "cherry", "grape", "plum", "roma", "vine", "ripe", "medium", "extra", "virgin", "olive", "sea",
-        "kosher", "ground", "minced", "sliced", "shredded", "crushed", "peeled", "boneless", "skinless", "breast", "thigh",
+        "kosher", "minced", "sliced", "shredded", "crushed", "peeled", "boneless", "skinless", "breast", "thigh",
         "drumstick", "wing", "fillet", "filet", "loin", "clove", "sprig", "stalk", "leaf", "leaves", "floret", "head", "button",
         "free", "range", "organic", "unsalted", "salted", "plain", "natural", "greek", "firm", "silken", "mature", "aged",
         "light", "low", "fat", "skim", "skimmed", "semi", "full", "heavy", "double", "single", "brown", "long", "grain",
-        "basmati", "jasmine", "arborio", "canned", "tinned", "dried", "dry", "lean", "jumbo", "king", "tiger", "mini", "new",
+        "basmati", "jasmine", "arborio", "lean", "jumbo", "king", "tiger", "mini", "new",
         "young", "farm", "fried", "scrambled", "boiled", "hard", "poached", "chop", "chops", "belly", "shoulder", "leg", "all",
         "purpose", "dark",
+        "vegetable", "sunflower", "rapeseed", "canola", "caster", "granulated", "mashed", "beaten", "whites", "whipping",
+        "roast", "roasted", "day", "old", "stale", "sharp", "iceberg", "streaky", "green", "doux", "russet", "rotisserie",
+        "buffalo", "self", "raising", "rising", "rasher", "rashers",
         // Verneinung und Allergen: „leche sin lactosa“ ist Milch, „pasta senza glutine“ Nudeln.
         "sin", "sans", "senza", "sem", "bez", "without", "lactosa", "lactose", "lattosio", "laktozy", "gluten", "glutine",
         "glutenu",
@@ -390,26 +482,26 @@ enum Pantry {
         "frais", "fraîche", "entier", "entière", "demi", "écrémé", "rouge", "jaune", "vert", "verte", "blanc", "cerise",
         "paris", "râpé", "râpée", "haché", "hachée", "émincé", "cuit", "cuite", "fermier", "fermière", "plein", "air", "gros",
         "grosse", "petit", "petite", "moyen", "moyenne", "vierge", "mer", "fin", "fine", "nouvelle", "cuisse", "gousse",
-        "feuille", "branche", "brin", "tranche", "morceau", "morceaux", "surgelé", "sec", "sèche", "moulu", "pelée", "nature",
+        "feuille", "branche", "brin", "tranche", "morceau", "morceaux", "surgelé", "pelée", "nature",
         "grec", "grecque",
         "entera", "desnatada", "semidesnatada", "fresco", "fresca", "rojo", "roja", "verde", "amarillo", "amarilla",
         "rallado", "rallada", "picado", "picada", "troceado", "cocido", "cocida", "pechuga", "muslo", "contramuslo", "filete",
         "diente", "hoja", "rama", "loncha", "rodaja", "trozo", "grande", "pequeño", "pequeña", "mediano", "mediana", "virgen",
-        "oliva", "marina", "ecológico", "ecológica", "pera", "maduro", "madura", "griego", "seco", "seca", "molido", "molida",
-        "pelado",
+        "oliva", "marina", "ecológico", "ecológica", "pera", "maduro", "madura", "griego",
+        "pelado", "blanco", "blanca", "morado", "morada", "triturado", "triturada",
         "intero", "intera", "scremato", "parzialmente", "freschi", "fresche", "rosso", "rossa", "rossi", "rosse", "verdi",
-        "giallo", "gialla", "gialli", "gialle", "grattugiato", "grattugiata", "tritato", "tritata", "macinato", "macinata",
+        "giallo", "gialla", "gialli", "gialle", "grattugiato", "grattugiata", "tritato", "tritata",
         "cotto", "petto", "coscia", "cosce", "filetto", "filetti", "spicchio", "spicchi", "foglia", "foglie", "rametto", "fetta",
         "fette", "pezzo", "pezzi", "ciliegino", "ciliegini", "pachino", "grandi", "piccolo", "piccola", "medio", "media",
-        "vergine", "marino", "biologico", "biologica", "naturale", "greco", "secco", "secchi", "pelati", "maturo", "matura",
+        "vergine", "marino", "biologico", "biologica", "naturale", "greco", "pelati", "maturo", "matura",
         "inteiro", "inteira", "integral", "desnatado", "magro", "vermelho", "vermelha", "amarelo", "amarela", "ralado",
-        "ralada", "moído", "moída", "peito", "coxa", "sobrecoxa", "filé", "dente", "folha", "ramo", "fatia", "pedaço",
+        "ralada", "peito", "coxa", "sobrecoxa", "filé", "dente", "folha", "ramo", "fatia", "pedaço",
         "cereja", "pequeno", "médio", "média", "virgem", "marinho", "cozido", "cozida", "orgânico", "orgânica", "caipira",
         "grego", "forma",
         "pierś", "piersi", "filety", "fileta", "udko", "udka", "udziec", "skrzydełka", "ząbki", "ząbek", "plastry", "kostka",
         "świeży", "świeże", "świeża", "czerwona", "czerwony", "czerwone", "zielona", "zielony", "zielone", "żółta", "żółty",
-        "żółte", "tarty", "mielone", "mielony", "mielona", "gotowane", "gotowany", "gotowana", "duże", "duży", "duża", "małe",
-        "mały", "mała", "ekologiczne", "wiejskie", "wiejski", "naturalny", "naturalne", "grecki"
+        "żółte", "tarty", "gotowane", "gotowany", "gotowana", "ugotowany", "ugotowana", "ugotowane", "duże", "duży", "duża",
+        "małe", "mały", "mała", "ekologiczne", "wiejskie", "wiejski", "naturalny", "naturalne", "grecki"
     ].map(FoodWords.normalized)
 
     /// Beschreibt das Zusatzwort nur (`descriptiveWords`, auch in der Mehrzahl)?
@@ -420,13 +512,32 @@ enum Pantry {
     /// Beschreibende Vor- und Nachsilben in deutschen und niederländischen Zusammensetzungen: „Vollmilch“ ist Milch,
     /// „Knoblauchzehen“ sind Knoblauch, „Babyspinat“ ist Spinat. Nur diese; „Hafermilch“ bleibt etwas anderes.
     /// Lauf 4: „Salatgurke“ ist Gurke, „Hähnchenbrust“ Hähnchen, „Lauchstange“ Lauch, „Paprikaschoten“ Paprika.
-    static let descriptivePrefixes = ["voll", "schlag", "baby", "blatt", "natur", "cherry", "salat"]
+    /// Lauf 6 (Q3): „Weizenmehl“ ist Mehl, „Rühreier“ Eier, „Basmatireis“ Reis, „Rinderhackfleisch“ Hackfleisch,
+    /// „Pellkartoffeln“ Kartoffeln, „Gemüsezwiebel“ Zwiebel; „Dosentomaten“, „Trockenhefe“, „Räucherlachs“ nur bei gleichem
+    /// Zustand (`statePrefixes`). Bewusst eine feste Liste statt „Grundwort am Ende“: „Süßkartoffeln“, „Milchreis“,
+    /// „Frühlingszwiebeln“ bleiben etwas anderes. Normalisiert (ohne Umlaute).
+    static let descriptivePrefixes = ["voll", "schlag", "baby", "blatt", "natur", "cherry", "salat", "weizen", "ruhr", "basmati",
+                                      "jasmin", "rinder", "schweine", "pell", "gemuse", "dosen", "trocken", "raucher"]
     static let descriptiveSuffixes = ["zehen", "zehe", "teentjes", "teentje", "teen", "brust", "filet", "stangen", "stange",
-                                      "schoten", "schote"]
+                                      "schoten", "schote", "schenkel", "keule", "koteletts", "kotelett"]
 
     /// Paare, die nach den Mehrzahl-Regeln gleich aussähen, aber verschiedene Dinge sind (it „pesca“ Pfirsich, „pesce“ Fisch).
     /// pl „mak“ (Mohn) ist nicht „mąka“ (Mehl, ohne Akzent „maka“), obwohl „-a“ sonst der Wesfall ist („sera“).
     static let notSame: Set<String> = ["pesca|pesce", "pasta|paste", "pasta|pasto", "polpa|polpo", "mak|maka"]
+
+    /// Lauf 6 (Q4): en „pepper“ allein ist das Gewürz („salt and pepper“, „1 tsp pepper“), „red peppers“ und „bell pepper“
+    /// sind Paprika. Ein Name nur aus diesem Wort passt deshalb nur zu einem Namen, der ebenfalls nur so heißt.
+    /// „red pepper“/„red peppers“ bleiben gleich (beide keine Gewürz-Namen).
+    static let spiceOnlyNames: Set<String> = ["pepper"]
+
+    /// Mengenwörter, die bei `isSpiceName` nicht zählen („1 tsp pepper“, „a pinch of pepper“).
+    static let amountWords: Set<String> = ["tsp", "tbsp", "pinch", "of", "a", "some", "to", "taste"]
+
+    /// Ist der Name nur das Gewürz („pepper“)? Farb- und andere Füllwörter zählen mit: „red pepper“ ist kein Gewürz-Name.
+    static func isSpiceName(_ name: String) -> Bool {
+        let all: [String] = words(name).filter { !amountWords.contains($0) }
+        return all.count == 1 && spiceOnlyNames.contains(all[0])
+    }
 
     /// Unregelmäßige Mehrzahl, die keine Endungsregel trifft (pl „jajko“/„jaja“). Alphabetisch sortiert, mit „|“.
     static let irregularSame: Set<String> = ["jaja|jajko", "jaja|jajka", "jajek|jajko", "jaj|jajko", "jaj|jajka",
@@ -531,7 +642,13 @@ enum Pantry {
     /// ein anderes Ding daraus machen: kein pflanzliches Beiwort („peanut butter“, „Hafer Sahne“, „lait de coco“), kein
     /// zweites Lebensmittel („rice noodles“), kein „und“ („Salz und Pfeffer“ ist nicht „Salz“).
     static func matches(_ use: String, _ item: String, language: String = AppLanguage.current) -> Bool {
-        let a = keyWords(use), b = keyWords(item)
+        // Lauf 6 (Q2): Nur gleicher Zustand („dried basil“ ≠ „basil“, „Dosentomaten“ = „Tomaten (Dose)“). Die Zustandswörter
+        // selbst zählen danach nicht mehr als Zusatzwort.
+        guard states(use, language: language) == states(item, language: language) else { return false }
+        // Lauf 6 (Q4): „pepper“ (Gewürz) nur zu „pepper“, nie zu „red peppers“.
+        guard isSpiceName(use) == isSpiceName(item) else { return false }
+        let a: [String] = keyWords(use).filter { stateWord($0) == nil }
+        let b: [String] = keyWords(item).filter { stateWord($0) == nil }
         guard !a.isEmpty, !b.isEmpty else { return false }
         let (short, long) = a.count <= b.count ? (a, b) : (b, a)
         guard short.allSatisfy({ word in long.contains { sameWord(word, $0, language: language) } }) else { return false }
@@ -545,7 +662,9 @@ enum Pantry {
         let separate: Bool = !joinedLanguages.contains(language)
         for word in extra {
             if otherThingWords.contains(word) || otherThingWords.contains(where: { sameBaseWord($0, word) }) { return false }
+            if otherThingByLanguage[language]?.contains(word) == true { return false }
             if short.contains(where: { otherThingPairs.contains("\($0)|\(word)") }) { return false }
+            if short.contains(where: { describingPairs.contains("\($0)|\(word)") }) { continue }
             if otherKindWords.contains(where: { word.hasPrefix($0) }) { return false }
             // „Käse“ hinter einer Käsesorte beschreibt nur („Feta-Käse“); hinter etwas anderem macht es ein anderes Ding
             // („cream cheese“ ist Frischkäse, keine Sahne).
@@ -948,14 +1067,19 @@ enum UseByPlan {
 
     /// Tage mit Abendfrage: nie an einem Tag, an dem schon „bald verbrauchen“ kommt (früher 17:00 und 17:30, zwei
     /// Mitteilungen in einer halben Stunde). Höchstens eine Mitteilung von Restlos am Tag.
-    static func eveningDates(after batches: [Batch], now: Date = .now, calendar: Calendar = .current, days: Int = eveningDays) -> [Date] {
+    /// - Parameter lastSent: letzte zugestellte Mitteilung (`noteDelivered`). Lauf 6 (Q1): Kam heute schon eine (17:00
+    ///   „bald verbrauchen“), entfällt die Abendfrage heute, auch wenn danach neu geplant wird (App-Start um 17:10).
+    static func eveningDates(after batches: [Batch], now: Date = .now, calendar: Calendar = .current, days: Int = eveningDays,
+                             lastSent: Date? = nil) -> [Date] {
         var result: [Date] = []
         let start: Date = calendar.startOfDay(for: now)
+        let sentDay: Date? = lastSent.flatMap { $0 <= now ? $0 : nil }
         for offset in 0..<max(days, 0) {
             guard let day = calendar.date(byAdding: .day, value: offset, to: start),
                   let slot = calendar.date(bySettingHour: eveningHour, minute: eveningMinute, second: 0, of: day),
                   slot > now else { continue }
             if batches.contains(where: { calendar.isDate($0.date, inSameDayAs: day) }) { continue }
+            if let sentDay, calendar.isDate(sentDay, inSameDayAs: day) { continue }
             result.append(slot)
         }
         return result

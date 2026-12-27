@@ -14,8 +14,9 @@ enum HomeRecommendation {
             fitting.append(recipe)
         }
         return fitting.max { a, b in
-            let ra = a.idea.map { Pantry.rescueCount($0, urgent: urgent) } ?? 0
-            let rb = b.idea.map { Pantry.rescueCount($0, urgent: urgent) } ?? 0
+            // Lauf 6 (Q8): Abgleich in der Sprache des Rezepts.
+            let ra = a.idea.map { Pantry.rescueCount($0, urgent: urgent, language: a.recipeLanguage) } ?? 0
+            let rb = b.idea.map { Pantry.rescueCount($0, urgent: urgent, language: b.recipeLanguage) } ?? 0
             return ra != rb ? ra < rb : a.savedAt < b.savedAt
         }
     }

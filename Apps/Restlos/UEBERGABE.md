@@ -1,5 +1,72 @@
 # Restlos: Übergabe
 
+## Prüfrunde 27.12., Lauf 6 (Funktion)
+
+Grundlage: Nachprüfung Lauf 5 Funktion (Stand 9237e1c13, Q1–Q9). Aussehen unverändert, Kern unverändert, Swift nur in
+der CI prüfbar, kein Lauf angestoßen. Python-Nachbau (Scratchpad `py9/`, alt gegen neu): Allergie-Fälle der Prüfung
+verpasst 161 → 8 von 1050 (übrig bewusst: bar, dorada, dourada, rape, tong, choco, Krebse, Kakao – Fehlfreunde oder
+keine Allergie). Vegetarisch verpasst 113 → 13 von 384 (übrig u. a. Nieren, lever, łopatka, mielone, pâté allein –
+Fehlfreunde). Alle Test- und Prüfwörter × 8 Sprachen: 424 Änderungen, nur neue Treffer, kein verlorener; neue
+Treffer bei Alltagswörtern der eigenen Sprache nur „Batterie“ (batter), „sole purpose“, „lager storage“, „spammed“
+in Schritten. 778 Vorrats-Paare: 56 von „verschieden“ zu „gleich“, 52 umgekehrt (alle Zustand, „pepper“, Sperrwörter).
+Abgleich-Prüfungen der Swift-Tests 172/172 gleich.
+
+### Geändert
+- **Q5** Neue Suchwörter (Laktose, Gluten, Ei, Fisch, Nüsse) in 8 Sprachen, siehe `FoodWords.json` und Test
+  `testLauf6Q5AllergyWordGaps`. Fehlfreunde: kurze Wörter nur ganz (ale, ijs, vla, eis), `exact` für lager, brie,
+  sole, clam (en, gilt auch de), coppa, gelato, gelati (it, sonst „gelatina“ = Laktose), bolo (pt), noga (nl), lody (pl,
+  sonst „łodyga“). Neu `ingredientOnly`: „Eis“, „Topfen“ (de), „ijs“ (nl), „gelado“ (pt) zählen nur in den Zutaten,
+  nicht in Schritten („Mit Eis servieren“, „in zwei Töpfen“, „sirva gelado“). de Fehlfreund „sole“ (Sole, Solei),
+  en „ginger ale“, nl „rijstcake“. Test `testLauf6Q5NoNewFalseAlarms`.
+- **Q6** Fleisch ohne Suchwort (Beefsteak, Döner, Gyros … bulion) als Fleisch-Suchwörter. Fehlfreund „beefsteak“ ersetzt
+  durch „beefsteak tomato“/„Beefsteaktomate“; Biskuit-/Schoko-/Gemüseroulade, Gyros-/Dönergewürz, Dönerbrot, „celery
+  ribs“, nl Aardappel-/Kaas-/Groentekroket, it „una coppa“; pl „bulion warzywny/grzybowy“ und pt „almôndegas de
+  lentilhas“ bleiben vegetarisch. Test `testLauf6Q6MeatWithoutKeyword`.
+- **Q7** Neu `notFalseFriends` (Sprachebene): „panettone“ trotz Fehlfreund „panetto“ (Gluten, Ei, Laktose),
+  „Buchweizennudeln“, nl „boekweitnoedels“ (Gluten). „buchweizen“ (de) und „boekweit“ (nl) nur noch Fehlfreund für
+  Gluten, nicht mehr für alle Gruppen (Buchweizenpfannkuchen trifft Ei). soba in en/it/fr/nl/pt. Test
+  `testLauf6Q7FalseFriendPrefixes`.
+- **Q2** `Pantry.stateGroups`/`statePrefixes`/`states`: getrocknet, Dose, geräuchert, gemahlen (8 Sprachen, auch
+  „Dosen-“, „Trocken-“, „Räucher-“) nur zu gleichem Zustand; „gemahlen“ zählt nicht bei Fleisch/Fisch („ground beef“).
+  Zustandswörter aus `descriptiveWords` entfernt. Sperrwörter Schokolade, chocolade, edelsüß, rosenscharf, granuliert,
+  passiert. Test `testLauf6Q2StateWordsKeepFreshApart`.
+- **Q3** `descriptiveWords` + vegetable, sunflower, caster, granulated, mashed, beaten, whites, whipping, roast, day,
+  old, stale, sharp, iceberg, streaky, green, doux, blanco, morado, triturado, ugotowany u. a.; `describingPairs`
+  (flour|wheat, flour|bread, harina|trigo, farinha|trigo, farine|ble, maka|pszenna …); „semi“ nur it Sperrwort
+  (`otherThingByLanguage`), „green“/„doux“ nur bei bestimmten Wörtern (green beans, green onions, piment doux);
+  de Vorsilben weizen, rühr, basmati, jasmin, rinder, schweine, pell, gemüse (+ dosen, trocken, räucher mit Zustand),
+  Nachsilben schenkel, keule, kotelett(s). Feste Liste statt „Grundwort am Ende“. Test `testLauf6Q3RealPairsAreBooked`;
+  `testStaplesNeverGoOnTheShoppingList` und `testCookingAndShoppingUseWholeNames` fachlich angepasst (Weizenmehl ist
+  Mehl, Gegenprobe Reismehl).
+- **Q4** `Pantry.isSpiceName`: „pepper“ allein (auch „1 tsp pepper“) ist das Gewürz und passt nur zu „pepper“, nie zu
+  „red peppers“. Test `testLauf6Q4SaltAndPepperKeepsPeppers`.
+- **Q1** `UseByPlan.eveningDates(lastSent:)`; `PantryReminder.refresh` reicht das Ergebnis von `noteDelivered` weiter:
+  17:00 zugestellt, 17:10 neu geplant → heute keine Abendfrage. Tests `testLauf6Q1NoEveningQuestionAfterDeliveredReminder`,
+  `testLauf6Q1RefreshSkipsTodayAfterDelivery`.
+- **Q8** `SavedRecipe.usedPantry(in:)`, `SavedRecipe.toBuy(_:staples:)`; im Rezept Abbuchung, Einkaufsliste, Vorrats-
+  Treffer, „rettet“ und Bildgruppe in `recipeLanguage`, ebenso „rettet“ unter „Rezepte“ und auf der Startseite. Test
+  `testLauf6Q8CookingAndShoppingUseRecipeLanguage`.
+- **Q9** `testResultPageSavesNothingWhenShown` leert das Profil (danach zurück) und prüft `ResultPlan(…).shown.count == 2`.
+  Neu `testLauf6Q9TapOpensAndSavesExactlyOnce` (`OpenedRecipeView` im Fenster: einmal geöffnet, ein Eintrag, nach neuem
+  Zeichnen weiter einer); dafür expliziter `init(idea:open:)`.
+
+### Offen
+- Mac-Bau und Tests (kein Lauf angestoßen).
+- Konserven: „Kichererbsen (Dose)“ oder „1 can coconut milk“ im Vorrat wird von „Kichererbsen“/„coconut milk“ im Rezept
+  nicht mehr abgebucht (Dose = anderer Zustand, Prüfer-Regel „lieber zu vorsichtig“). „pomidory z puszki“/„pomidory“
+  (Q3-Liste) und „canned tomatoes“/„tomatoes“ (Q2) widersprechen sich; umgesetzt wie Q2 und der Hinweis bei
+  „Dosentomaten“: gleich nur, wenn beide Konserve.
+- „pâté“ allein ist ohne Akzent gleich „pâte“ (Teig): nur „pâté de campagne/de foie“ und „foie“ zählen. „Vanille-Eis“ mit
+  Bindestrich trifft nicht (nur „Vanilleeis“, „Eis“).
+- Proxy mit `allergens` weiter unveröffentlicht.
+
+### Kompilier-Risiken (kein Mac)
+- `Pantry.stateGroups: [(String, [String])]` (lange Literal-Liste, typisiert), `otherThingByLanguage: [String: Set<String>]`.
+- `FoodWordData.Language` mit zwei neuen optionalen Feldern (`notFalseFriends`, `ingredientOnly`).
+- Test `testLauf6Q9TapOpensAndSavesExactlyOnce`: `@MainActor`, `var calls` in der `open`-Closure verändert, Fenster wie
+  im Test aus Lauf 5. Test `testLauf6Q1RefreshSkipsTodayAfterDelivery`: `async`, `@MainActor`, `Calendar.current`.
+- `OnboardingAnswers()` / `OnboardingStore.save` aus PhotoCore im Test (öffentlich).
+
 ## Prüfrunde 27.12., Lauf 5 Design Küchentisch
 
 Grundlage: Entwurfswahl 27.12. (blind, Sieger A „Küchentisch“ 42 Punkte vor C 40,5 und B 37,5), Übernahmen 1–3 aus

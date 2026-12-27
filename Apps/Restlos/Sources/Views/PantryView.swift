@@ -271,7 +271,8 @@ enum PantryReminder {
         let planned: [String] = await center.pendingIDs()
         center.remove([legacyID, eveningID] + planned.filter { $0.hasPrefix(prefix) })
         // Lauf 5, L8: Was vorher geplant war und vorbei ist, kam an. Kam heute schon eine Mitteilung, wird nicht nachgeholt.
-        UseByPlan.noteDelivered(now: now, defaults: defaults)
+        // Lauf 6 (Q1): Dasselbe gilt für die Abendfrage (17:00 zugestellt, um 17:10 neu geplant: heute keine um 17:30).
+        let lastSent: Date? = UseByPlan.noteDelivered(now: now, defaults: defaults)
         guard defaults.bool(forKey: RestlosKeys.reminder), await center.isAuthorized() else {
             UseByPlan.remember(planned: [], defaults: defaults)
             return
@@ -286,7 +287,7 @@ enum PantryReminder {
             await center.add(request(id: batch.id, title: T("rem.useby.title"), body: body, at: batch.date))
             dates.append(batch.date)
         }
-        for date in UseByPlan.eveningDates(after: batches, now: now) {
+        for date in UseByPlan.eveningDates(after: batches, now: now, lastSent: lastSent) {
             await center.add(request(id: UseByPlan.eveningID(date), title: "Restlos", body: T("rem.evening"), at: date))
             dates.append(date)
         }

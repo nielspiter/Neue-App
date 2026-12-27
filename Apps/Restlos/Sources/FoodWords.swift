@@ -112,6 +112,12 @@ struct FoodWordData: Decodable {
     struct Language: Decodable {
         var also: [String]?
         var falseFriends: [String]?
+        /// Lauf 6 (Q7): Wortanfänge, für die kein Fehlfreund gilt („panettone“ trotz „panetto“, „Buchweizennudeln“ trotz
+        /// „Buchweizen“: Soba-Nudeln enthalten oft Weizen).
+        var notFalseFriends: [String]?
+        /// Lauf 6 (Q5): Suchwörter, die nur in den Zutaten zählen, nicht in Titel und Schritten („Eis“ ist dort meist
+        /// Eiswürfel, „Töpfen“ ohne Umlaut „topfen“, pt „sirva gelado“ heißt „kalt servieren“).
+        var ingredientOnly: [String]?
         var startOnly: [String]?
         var exact: [String]?
         var exactStrict: [String]?
@@ -156,6 +162,8 @@ struct FoodLexicon {
     let prepositions: Set<String>
     let noneWords: Set<String>
     private(set) var falseFriends: [String] = []
+    private(set) var notFalseFriends: [String] = []
+    private(set) var ingredientOnly: Set<String> = []
     private(set) var startOnly: Set<String> = []
     private(set) var exact: Set<String> = []
     private(set) var exactStrict: Set<String> = []
@@ -187,6 +195,8 @@ struct FoodLexicon {
         for code in [language] + (entry.also ?? []) {
             guard let item = data.lang[code] else { continue }
             falseFriends += (item.falseFriends ?? []).map(FoodWords.key)
+            notFalseFriends += (item.notFalseFriends ?? []).map(FoodWords.key)
+            ingredientOnly.formUnion((item.ingredientOnly ?? []).map(FoodWords.key))
             startOnly.formUnion((item.startOnly ?? []).map(FoodWords.key))
             exact.formUnion((item.exact ?? []).map(FoodWords.key))
             exactStrict.formUnion((item.exactStrict ?? []).map(FoodWords.key))
@@ -238,6 +248,8 @@ struct FoodLexicon {
     func isFalseFriend(_ segment: [String], _ index: Int, extra: [String]) -> Bool {
         let token = segment[index]
         let forms = Set([token, token.replacingOccurrences(of: "-", with: "")])
+        // Lauf 6 (Q7): Ausnahmen zuerst. Sonst blendete das Wort „panetto“ (Hefewürfel) als Wortanfang „panettone“ aus.
+        for exception: String in notFalseFriends where forms.contains(where: { $0.hasPrefix(exception) }) { return false }
         for friend in falseFriends + extra {
             if friend.contains(" ") {
                 let count = friend.split(separator: " ").count
@@ -371,6 +383,8 @@ struct FoodLexicon {
         for text in texts {
             for name in names {
                 for match in scan(text, group: name, allergy: allergy) where !match.exempted {
+                    // Lauf 6 (Q5): „Eis“, „Topfen“, „ijs“, „gelado“ nur in den Zutaten (`ingredientOnly`).
+                    if ingredientOnly.contains(match.key) { continue }
                     if match.bare && exemptedKeys.contains(match.key) && !realKeys.contains(match.key) { continue }
                     words.append(match.word.isEmpty ? match.key : match.word)
                 }

@@ -35,6 +35,13 @@ struct OpenedRecipeView: View {
     let open: (RecipeIdea) -> SavedRecipe
     @State private var recipe: SavedRecipe?
 
+    /// Ausdrücklich, damit die Tests die Seite bauen können (Lauf 6, Q9): Mit `private` @State wäre der automatische
+    /// Initialisierer nicht überall sichtbar.
+    init(idea: RecipeIdea, open: @escaping (RecipeIdea) -> SavedRecipe) {
+        self.idea = idea
+        self.open = open
+    }
+
     var body: some View {
         Group {
             if let recipe {
