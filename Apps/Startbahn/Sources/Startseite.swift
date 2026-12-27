@@ -20,6 +20,8 @@ enum StartPage {
         // Wer gerade fliegt, sucht keinen Ersatz.
         let flies = leaves <= now
         if !flies, let c = grounded(flights, now: now).first(where: { !journey.isArranged($0, now: now) }), c.scheduledDeparture <= leaves { return .cancelled(c) }
+        // Ein Flug, in dem man nach den Einträgen gerade sitzt, geht vor einem, bei dem es niemand weiß.
+        if flies, let sure, let first = coming.first, journey.seat(first) == .open, !Plan.belongs(first, before: sure) { return .next(sure) }
         if let next = all.first, let first = journey.tooLate[next.uuid], first.arrival <= now, first.destination == next.origin { return .stranded(first.flight, next: next) }
         let soon = now.addingTimeInterval(86_400)
         if !coming.contains(where: { $0.departure < soon }), let l = lastLanded(journey, now: now) { return .landed(l) }

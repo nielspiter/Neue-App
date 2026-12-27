@@ -270,13 +270,13 @@ struct Instead {
     /// zwei Flüge in Frage, weiß die App nicht, welcher es war.
     private static func standIn(for c: Flight, in flights: [Flight]) -> Flight? {
         guard c.rerouted != false, !c.cancelledEarly, let r = Plan.replacement(for: c, in: flights) else { return nil }
-        guard !flights.contains(where: { $0.uuid != r.uuid && Plan.replacement(for: c, in: [$0]) != nil }) else { return nil }
+        guard !Plan.startsAnew(r, after: c, in: flights), !flights.contains(where: { $0.uuid != r.uuid && Plan.replacement(for: c, in: [$0]) != nil }) else { return nil }
         return c.rerouted == true || c.actualArrival != nil || fits([r], for: c, in: flights) ? r : nil
     }
 
     /// Dasselbe für einen Ersatz auf anderer Strecke.
     private static func detour(for c: Flight, in flights: [Flight]) -> (way: [Flight], skipped: [Flight])? {
-        guard c.rerouted != false, !c.cancelledEarly, let d = Plan.detour(for: c, in: flights) else { return nil }
+        guard c.rerouted != false, !c.cancelledEarly, let d = Plan.detour(for: c, in: flights), !Plan.startsAnew(d.way[0], after: c, in: flights) else { return nil }
         return c.rerouted == true || fits(d.way, for: c, in: flights) ? d : nil
     }
 
@@ -812,6 +812,7 @@ struct Claim {
             let earlier = flights.filter { m in
                 let gap = f.scheduledDeparture.timeIntervalSince(m.scheduledDeparture)
                 return !m.isSample && m.flew == false && m.replacedBy == nil && m.origin == f.origin && m.destination == f.destination && gap > 0 && gap < 2 * 86_400
+                    && !Plan.startsAnew(f, after: m, in: flights)
             }
             if !flights.contains(where: { $0.replacedBy == f.uuid }), let old = earlier.max(by: { $0.scheduledDeparture < $1.scheduledDeparture }) {
                 Plan.replace(old, with: f, in: flights, by: .answer)
@@ -821,7 +822,7 @@ struct Claim {
         let later = flights.filter { n in
             guard n.uuid != f.uuid, !n.isSample, !n.isGrounded, !n.isMissed, n.origin == f.origin, n.destination == f.destination else { return false }
             let gap = n.scheduledDeparture.timeIntervalSince(f.scheduledDeparture)
-            return gap > 0 && gap < 2 * 86_400 && !flights.contains { $0.replacedBy == n.uuid }
+            return gap > 0 && gap < 2 * 86_400 && !flights.contains { $0.replacedBy == n.uuid } && !Plan.startsAnew(n, after: f, in: flights)
         }
         if let new = later.min(by: { $0.scheduledDeparture < $1.scheduledDeparture }) { Plan.replace(f, with: new, in: flights, by: .answer) }
     }

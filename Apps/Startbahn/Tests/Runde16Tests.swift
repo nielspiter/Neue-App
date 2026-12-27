@@ -44,7 +44,7 @@ final class Runde16Tests: XCTestCase {
                     let heute = pendler(14, 1), an = wien(14, 10, 0).addingTimeInterval(Double(-minuten) * 60), neu = flug("OS9", "VIE", "FRA", an.addingTimeInterval(-4800), an)
                     let all = heute + [neu] + pendler(14 + tage, 2)
                     heute[0].disruption = art
-                    XCTAssertEqual(thema(all, wien(14, 9, 31)), "\(minuten)" == "30" ? "LH12" : thema(all, an))
+                    XCTAssertEqual(thema(all, wien(14, 9, 31)), "LH12", "\(tage) Tage, \(minuten) Minuten")
                     XCTAssertEqual(thema(all, an), "LH12", "\(tage) Tage, \(minuten) Minuten")
                     XCTAssertEqual(Plan.used(all, now: wien(14, 5, 0)), 8)
                     XCTAssertEqual(Plan.flown(all, now: wien(14, 23, 0)).map(\.number), ["LH12", "LH13", "OS14", "OS9"])

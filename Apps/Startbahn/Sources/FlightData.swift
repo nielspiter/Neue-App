@@ -130,10 +130,10 @@ enum Plan {
     /// Der Zubringer, der ohne den Nutzer ging (annulliert oder nicht mitgenommen) und darum `flight` gefährdet. `nil`, sobald ein anderer
     /// eigener Flug rechtzeitig dort landet oder die Ankunft mit dem Ersatzflug vor dem Abflug eingetragen ist.
     static func risk(for flight: Flight, in flights: [Flight]) -> Flight? {
-        guard !flight.isSample, !flight.isGrounded, !flight.isMissed else { return nil }
+        guard !flight.isSample, !flight.isGrounded, !flight.isMissed, flight.flew != true else { return nil }
         // Fliegt der Ersatz gleich bis ans Ziel, braucht man ihn nicht mehr.
         guard taken(flights).contains(where: { $0.uuid == flight.uuid }) else { return nil }
-        let feeders = flights.filter { !$0.isSample && !$0.isMissed && belongs($0, before: flight) }
+        let feeders = flights.filter { !$0.isSample && !$0.isMissed && feeds($0, flight, in: flights) }
         guard !feeders.contains(where: { !$0.isGrounded }) else { return nil }
         return feeders.first { c -> Bool in
             if let arrived = c.actualArrival, arrived < flight.departure { return false }

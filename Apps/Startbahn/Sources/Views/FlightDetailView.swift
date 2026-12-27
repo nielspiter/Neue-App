@@ -111,9 +111,9 @@ struct FlightDetailView: View {
         }
     }
 
-    /// Der Flug davor fiel aus, und niemand weiß, ob man diesen erreichte: Danach fragt die Seite, und die Antwort bleibt änderbar.
+    /// Der Flug davor fiel aus, und niemand weiß, ob man diesen erreichte: Danach fragt die Seite ab dem Abflug, und die Antwort bleibt änderbar.
     private var asksFlew: Bool {
-        !flight.isSample && !flight.isGrounded && flight.arrival <= now && (flight.flew != nil || flight.link == .answer || Plan.unsure(flights, now: now).contains { $0.uuid == flight.uuid })
+        !flight.isSample && !flight.isGrounded && flight.departure <= now && (flight.flew != nil || flight.link == .answer || Journey(flights).seat(flight) == .open)
     }
 
     /// Nur was eingetragen ist.
