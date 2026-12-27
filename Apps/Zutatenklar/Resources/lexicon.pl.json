@@ -483,5 +483,615 @@
     "name": "Glicyna",
     "why": "Wzmacniacz smaku, dziś najczęściej wytwarzany chemicznie, dawniej z żelatyny.",
     "ask": ""
+  },
+  "e102": {
+    "name": "Tartrazyna",
+    "why": "Barwnik wytwarzany chemicznie.",
+    "ask": ""
+  },
+  "e104": {
+    "name": "Żółcień chinolinowa",
+    "why": "Barwnik wytwarzany chemicznie.",
+    "ask": ""
+  },
+  "e110": {
+    "name": "Żółcień pomarańczowa",
+    "why": "Barwnik wytwarzany chemicznie.",
+    "ask": ""
+  },
+  "e122": {
+    "name": "Azorubina",
+    "why": "Barwnik wytwarzany chemicznie.",
+    "ask": ""
+  },
+  "e124": {
+    "name": "Czerwień koszenilowa A",
+    "why": "Barwnik wytwarzany chemicznie.",
+    "ask": ""
+  },
+  "e129": {
+    "name": "Czerwień allura AC",
+    "why": "Barwnik wytwarzany chemicznie.",
+    "ask": ""
+  },
+  "e132": {
+    "name": "Indygotyna",
+    "why": "Barwnik wytwarzany chemicznie.",
+    "ask": ""
+  },
+  "e133": {
+    "name": "Błękit brylantowy FCF",
+    "why": "Barwnik wytwarzany chemicznie.",
+    "ask": ""
+  },
+  "e151": {
+    "name": "Czerń brylantowa BN",
+    "why": "Barwnik wytwarzany chemicznie.",
+    "ask": ""
+  },
+  "e140": {
+    "name": "Chlorofile",
+    "why": "Otrzymywany z roślin.",
+    "ask": ""
+  },
+  "e141": {
+    "name": "Kompleksy miedziowe chlorofili",
+    "why": "Otrzymywany z roślin.",
+    "ask": ""
+  },
+  "e150b": {
+    "name": "Karmel siarczynowy",
+    "why": "Brązowy barwnik z podgrzanego cukru.",
+    "ask": ""
+  },
+  "e150c": {
+    "name": "Karmel amoniakalny",
+    "why": "Brązowy barwnik z podgrzanego cukru.",
+    "ask": ""
+  },
+  "e153": {
+    "name": "Węgiel roślinny",
+    "why": "Otrzymywany z roślin.",
+    "ask": ""
+  },
+  "e160d": {
+    "name": "Likopen",
+    "why": "Otrzymywany z roślin.",
+    "ask": ""
+  },
+  "e161b": {
+    "name": "Luteina",
+    "why": "Otrzymywany z roślin.",
+    "ask": ""
+  },
+  "e171": {
+    "name": "Dwutlenek tytanu",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e203": {
+    "name": "Sorbinian wapnia",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e210": {
+    "name": "Kwas benzoesowy",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e212": {
+    "name": "Benzoesan potasu",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e220": {
+    "name": "Dwutlenek siarki",
+    "why": "Konserwant wytwarzany chemicznie, często w suszonych owocach i winie.",
+    "ask": ""
+  },
+  "e221": {
+    "name": "Siarczyn sodu",
+    "why": "Konserwant wytwarzany chemicznie, często w suszonych owocach i winie.",
+    "ask": ""
+  },
+  "e223": {
+    "name": "Pirosiarczyn sodu",
+    "why": "Konserwant wytwarzany chemicznie, często w suszonych owocach i winie.",
+    "ask": ""
+  },
+  "e224": {
+    "name": "Pirosiarczyn potasu",
+    "why": "Konserwant wytwarzany chemicznie, często w suszonych owocach i winie.",
+    "ask": ""
+  },
+  "e251": {
+    "name": "Azotan sodu",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e252": {
+    "name": "Azotan potasu",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e260": {
+    "name": "Kwas octowy",
+    "why": "Otrzymywany przez fermentację cukru z udziałem bakterii lub drożdży.",
+    "ask": ""
+  },
+  "e261": {
+    "name": "Octany potasu",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e262": {
+    "name": "Octany sodu",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e263": {
+    "name": "Octan wapnia",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e280": {
+    "name": "Kwas propionowy",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e281": {
+    "name": "Propionian sodu",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e282": {
+    "name": "Propionian wapnia",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e296": {
+    "name": "Kwas jabłkowy",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e297": {
+    "name": "Kwas fumarowy",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e301": {
+    "name": "Askorbinian sodu",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e302": {
+    "name": "Askorbinian wapnia",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e307": {
+    "name": "Alfa-tokoferol",
+    "why": "Otrzymywany z roślin.",
+    "ask": ""
+  },
+  "e316": {
+    "name": "Izoaskorbinian sodu",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e320": {
+    "name": "Butylohydroksyanizol",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e321": {
+    "name": "Butylohydroksytoluen",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e325": {
+    "name": "Mleczan sodu",
+    "why": "Sól kwasu mlekowego. Nazwa dotyczy kwasu, nie mleka.",
+    "ask": ""
+  },
+  "e326": {
+    "name": "Mleczan potasu",
+    "why": "Sól kwasu mlekowego. Nazwa dotyczy kwasu, nie mleka.",
+    "ask": ""
+  },
+  "e327": {
+    "name": "Mleczan wapnia",
+    "why": "Sól kwasu mlekowego. Nazwa dotyczy kwasu, nie mleka.",
+    "ask": ""
+  },
+  "e332": {
+    "name": "Cytryniany potasu",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e333": {
+    "name": "Cytryniany wapnia",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e338": {
+    "name": "Kwas fosforowy",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e339": {
+    "name": "Fosforany sodu",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e340": {
+    "name": "Fosforany potasu",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e385": {
+    "name": "Sól wapniowo-disodowa EDTA",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e392": {
+    "name": "Ekstrakt z rozmarynu",
+    "why": "Otrzymywany z roślin.",
+    "ask": ""
+  },
+  "e400": {
+    "name": "Kwas alginowy",
+    "why": "Substancja zagęszczająca z brunatnic.",
+    "ask": ""
+  },
+  "e401": {
+    "name": "Alginian sodu",
+    "why": "Substancja zagęszczająca z brunatnic.",
+    "ask": ""
+  },
+  "e404": {
+    "name": "Alginian wapnia",
+    "why": "Substancja zagęszczająca z brunatnic.",
+    "ask": ""
+  },
+  "e413": {
+    "name": "Guma tragakantowa",
+    "why": "Otrzymywany z roślin.",
+    "ask": ""
+  },
+  "e417": {
+    "name": "Guma tara",
+    "why": "Otrzymywany z roślin.",
+    "ask": ""
+  },
+  "e418": {
+    "name": "Guma gellan",
+    "why": "Otrzymywany przez fermentację cukru z udziałem bakterii lub drożdży.",
+    "ask": ""
+  },
+  "e420": {
+    "name": "Sorbitol",
+    "why": "Zamiennik cukru ze skrobi lub cukru.",
+    "ask": ""
+  },
+  "e421": {
+    "name": "Mannitol",
+    "why": "Zamiennik cukru ze skrobi lub cukru.",
+    "ask": ""
+  },
+  "e425": {
+    "name": "Konjak",
+    "why": "Otrzymywany z roślin.",
+    "ask": ""
+  },
+  "e451": {
+    "name": "Trifosforany",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e452": {
+    "name": "Polifosforany",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e460": {
+    "name": "Celuloza",
+    "why": "Wytwarzany z celulozy, włókna roślin.",
+    "ask": ""
+  },
+  "e461": {
+    "name": "Metyloceluloza",
+    "why": "Wytwarzany z celulozy, włókna roślin.",
+    "ask": ""
+  },
+  "e464": {
+    "name": "Hydroksypropylometyloceluloza",
+    "why": "Wytwarzany z celulozy, włókna roślin.",
+    "ask": ""
+  },
+  "e466": {
+    "name": "Karboksymetyloceluloza",
+    "why": "Wytwarzany z celulozy, włókna roślin.",
+    "ask": ""
+  },
+  "e501": {
+    "name": "Węglany potasu",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e503": {
+    "name": "Węglany amonu",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e504": {
+    "name": "Węglany magnezu",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e507": {
+    "name": "Kwas solny",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e508": {
+    "name": "Chlorek potasu",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e509": {
+    "name": "Chlorek wapnia",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e511": {
+    "name": "Chlorek magnezu",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e516": {
+    "name": "Siarczan wapnia",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e524": {
+    "name": "Wodorotlenek sodu",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e535": {
+    "name": "Żelazocyjanek sodu",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e551": {
+    "name": "Dwutlenek krzemu",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e553b": {
+    "name": "Talk",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e575": {
+    "name": "Glukono-delta-lakton",
+    "why": "Otrzymywany przez fermentację cukru z udziałem bakterii lub drożdży.",
+    "ask": ""
+  },
+  "e620": {
+    "name": "Kwas glutaminowy",
+    "why": "Otrzymywany przez fermentację cukru z udziałem bakterii lub drożdży.",
+    "ask": ""
+  },
+  "e902": {
+    "name": "Wosk candelilla",
+    "why": "Otrzymywany z roślin.",
+    "ask": ""
+  },
+  "e905": {
+    "name": "Wosk mikrokrystaliczny",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e941": {
+    "name": "Azot",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e942": {
+    "name": "Podtlenek azotu",
+    "why": "Sól mineralna lub minerał.",
+    "ask": ""
+  },
+  "e952": {
+    "name": "Cyklaminian",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e953": {
+    "name": "Izomalt",
+    "why": "Zamiennik cukru ze skrobi lub cukru.",
+    "ask": ""
+  },
+  "e954": {
+    "name": "Sacharyna",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e959": {
+    "name": "Neohesperydyna DC",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e961": {
+    "name": "Neotam",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e962": {
+    "name": "Sól aspartamu i acesulfamu",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "e967": {
+    "name": "Ksylitol",
+    "why": "Zamiennik cukru ze skrobi lub cukru.",
+    "ask": ""
+  },
+  "e968": {
+    "name": "Erytrytol",
+    "why": "Otrzymywany przez fermentację cukru z udziałem bakterii lub drożdży.",
+    "ask": ""
+  },
+  "e1200": {
+    "name": "Polidekstroza",
+    "why": "Zamiennik cukru ze skrobi lub cukru.",
+    "ask": ""
+  },
+  "e1404": {
+    "name": "Skrobia utleniona",
+    "why": "Wytwarzany ze skrobi, np. kukurydzianej lub ziemniaczanej.",
+    "ask": ""
+  },
+  "e1412": {
+    "name": "Fosforan diskrobiowy",
+    "why": "Wytwarzany ze skrobi, np. kukurydzianej lub ziemniaczanej.",
+    "ask": ""
+  },
+  "e1414": {
+    "name": "Acetylowany fosforan diskrobiowy",
+    "why": "Wytwarzany ze skrobi, np. kukurydzianej lub ziemniaczanej.",
+    "ask": ""
+  },
+  "e1420": {
+    "name": "Skrobia acetylowana",
+    "why": "Wytwarzany ze skrobi, np. kukurydzianej lub ziemniaczanej.",
+    "ask": ""
+  },
+  "e1422": {
+    "name": "Acetylowany adypinian diskrobiowy",
+    "why": "Wytwarzany ze skrobi, np. kukurydzianej lub ziemniaczanej.",
+    "ask": ""
+  },
+  "e1450": {
+    "name": "Sól sodowa oktenylobursztynianu skrobi",
+    "why": "Wytwarzany ze skrobi, np. kukurydzianej lub ziemniaczanej.",
+    "ask": ""
+  },
+  "caffeine": {
+    "name": "Kofeina",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "vitb6": {
+    "name": "Witamina B6",
+    "why": "Wytwarzany chemicznie, nie ze zwierząt.",
+    "ask": ""
+  },
+  "vitb12": {
+    "name": "Witamina B12",
+    "why": "Otrzymywany przez fermentację cukru z udziałem bakterii lub drożdży.",
+    "ask": ""
+  },
+  "e304": {
+    "name": "Palmitynian askorbylu",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Palmitynian askorbylu” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "e341": {
+    "name": "Fosforany wapnia",
+    "why": "Zwykle z minerałów, ale może też pochodzić z kości zwierząt. Opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Fosforany wapnia” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "e432": {
+    "name": "Polisorbat 20",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Polisorbat 20” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "e433": {
+    "name": "Polisorbat 80",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Polisorbat 80” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "e435": {
+    "name": "Polisorbat 60",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Polisorbat 60” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "e436": {
+    "name": "Polisorbat 65",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Polisorbat 65” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "e474": {
+    "name": "Sacharoglicerydy",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Sacharoglicerydy” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "e483": {
+    "name": "Winian stearylu",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Winian stearylu” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "e493": {
+    "name": "Monolaurynian sorbitanu",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Monolaurynian sorbitanu” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "e494": {
+    "name": "Monooleinian sorbitanu",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Monooleinian sorbitanu” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "e495": {
+    "name": "Monopalmitynian sorbitanu",
+    "why": "Wytwarzany z kwasów tłuszczowych. Mogą one pochodzić z tłuszczu roślinnego lub zwierzęcego, także wieprzowego. Opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Monopalmitynian sorbitanu” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "e234": {
+    "name": "Nizyna",
+    "why": "Wytwarzana przez bakterie, często na pożywce z mlekiem.",
+    "ask": "Z czego otrzymywany jest składnik „Nizyna” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "pepsin": {
+    "name": "Pepsyna",
+    "why": "Enzym. Może pochodzić z żołądka lub trzustki świni albo bydła lub z mikroorganizmów. Opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Pepsyna” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "lipase": {
+    "name": "Lipaza",
+    "why": "Enzym. Może pochodzić z żołądka lub trzustki świni albo bydła lub z mikroorganizmów. Opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Lipaza” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "hydrolysate": {
+    "name": "Hydrolizat białkowy",
+    "why": "Rozłożone białko. Może pochodzić z soi, pszenicy, mleka lub mięsa.",
+    "ask": "Z czego otrzymywany jest składnik „Hydrolizat białkowy” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "blood": {
+    "name": "Krew i osocze krwi",
+    "why": "Krew zwierzęca lub jej składniki. Gatunek i ubój zwykle nie są podane.",
+    "ask": "Z czego otrzymywany jest składnik „Krew i osocze krwi” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "offal": {
+    "name": "Podroby",
+    "why": "Narządy zwierząt, np. wątroba. Gatunek i ubój nie zawsze są podane.",
+    "ask": "Z czego otrzymywany jest składnik „Podroby” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "rumaroma": {
+    "name": "Aromat rumowy",
+    "why": "Aromat o smaku rumu. Może zawierać rum lub alkohol albo tylko tak smakować; opakowanie zwykle tego nie podaje.",
+    "ask": "Z czego otrzymywany jest składnik „Aromat rumowy” w Państwa produkcie, a jeśli ze zwierzęcia, to z jakiego?"
+  },
+  "vinegar": {
+    "name": "Ocet",
+    "why": "Ocet nie jest już alkoholem. Nie podano, z czego powstał; dla koszerności ocet winny wymaga nadzoru.",
+    "ask": ""
+  },
+  "bakingpowder": {
+    "name": "Proszek do pieczenia",
+    "why": "Mieszanka sody, kwasu i skrobi. Kwasem bywa kamień winny, co może mieć znaczenie dla koszerności.",
+    "ask": ""
   }
 }

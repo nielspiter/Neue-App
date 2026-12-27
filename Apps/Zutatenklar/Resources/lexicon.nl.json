@@ -483,5 +483,615 @@
     "name": "Glycine",
     "why": "Smaakversterker, tegenwoordig meestal chemisch gemaakt, vroeger uit gelatine.",
     "ask": ""
+  },
+  "e102": {
+    "name": "Tartrazine",
+    "why": "Kleurstof, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e104": {
+    "name": "Chinolinegeel",
+    "why": "Kleurstof, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e110": {
+    "name": "Zonnegeel FCF",
+    "why": "Kleurstof, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e122": {
+    "name": "Azorubine",
+    "why": "Kleurstof, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e124": {
+    "name": "Ponceau 4R",
+    "why": "Kleurstof, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e129": {
+    "name": "Allurarood AC",
+    "why": "Kleurstof, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e132": {
+    "name": "Indigotine",
+    "why": "Kleurstof, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e133": {
+    "name": "Briljantblauw FCF",
+    "why": "Kleurstof, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e151": {
+    "name": "Briljantzwart BN",
+    "why": "Kleurstof, chemisch gemaakt.",
+    "ask": ""
+  },
+  "e140": {
+    "name": "Chlorofylen",
+    "why": "Wordt uit planten gewonnen.",
+    "ask": ""
+  },
+  "e141": {
+    "name": "Kopercomplexen van chlorofylen",
+    "why": "Wordt uit planten gewonnen.",
+    "ask": ""
+  },
+  "e150b": {
+    "name": "Sulfietkaramel",
+    "why": "Bruine kleurstof uit verhitte suiker.",
+    "ask": ""
+  },
+  "e150c": {
+    "name": "Ammoniakkaramel",
+    "why": "Bruine kleurstof uit verhitte suiker.",
+    "ask": ""
+  },
+  "e153": {
+    "name": "Plantaardige koolstof",
+    "why": "Wordt uit planten gewonnen.",
+    "ask": ""
+  },
+  "e160d": {
+    "name": "Lycopeen",
+    "why": "Wordt uit planten gewonnen.",
+    "ask": ""
+  },
+  "e161b": {
+    "name": "Luteïne",
+    "why": "Wordt uit planten gewonnen.",
+    "ask": ""
+  },
+  "e171": {
+    "name": "Titaandioxide",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e203": {
+    "name": "Calciumsorbaat",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e210": {
+    "name": "Benzoëzuur",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e212": {
+    "name": "Kaliumbenzoaat",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e220": {
+    "name": "Zwaveldioxide",
+    "why": "Conserveermiddel, chemisch gemaakt, vaak in gedroogd fruit en wijn.",
+    "ask": ""
+  },
+  "e221": {
+    "name": "Natriumsulfiet",
+    "why": "Conserveermiddel, chemisch gemaakt, vaak in gedroogd fruit en wijn.",
+    "ask": ""
+  },
+  "e223": {
+    "name": "Natriummetabisulfiet",
+    "why": "Conserveermiddel, chemisch gemaakt, vaak in gedroogd fruit en wijn.",
+    "ask": ""
+  },
+  "e224": {
+    "name": "Kaliummetabisulfiet",
+    "why": "Conserveermiddel, chemisch gemaakt, vaak in gedroogd fruit en wijn.",
+    "ask": ""
+  },
+  "e251": {
+    "name": "Natriumnitraat",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e252": {
+    "name": "Kaliumnitraat",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e260": {
+    "name": "Azijnzuur",
+    "why": "Gemaakt door suiker te vergisten met bacteriën of gisten.",
+    "ask": ""
+  },
+  "e261": {
+    "name": "Kaliumacetaten",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e262": {
+    "name": "Natriumacetaten",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e263": {
+    "name": "Calciumacetaat",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e280": {
+    "name": "Propionzuur",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e281": {
+    "name": "Natriumpropionaat",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e282": {
+    "name": "Calciumpropionaat",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e296": {
+    "name": "Appelzuur",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e297": {
+    "name": "Fumaarzuur",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e301": {
+    "name": "Natriumascorbaat",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e302": {
+    "name": "Calciumascorbaat",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e307": {
+    "name": "Alfa-tocoferol",
+    "why": "Wordt uit planten gewonnen.",
+    "ask": ""
+  },
+  "e316": {
+    "name": "Natriumerythorbaat",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e320": {
+    "name": "Butylhydroxyanisol",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e321": {
+    "name": "Butylhydroxytolueen",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e325": {
+    "name": "Natriumlactaat",
+    "why": "Zout van melkzuur. De naam slaat op het zuur, niet op melk.",
+    "ask": ""
+  },
+  "e326": {
+    "name": "Kaliumlactaat",
+    "why": "Zout van melkzuur. De naam slaat op het zuur, niet op melk.",
+    "ask": ""
+  },
+  "e327": {
+    "name": "Calciumlactaat",
+    "why": "Zout van melkzuur. De naam slaat op het zuur, niet op melk.",
+    "ask": ""
+  },
+  "e332": {
+    "name": "Kaliumcitraten",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e333": {
+    "name": "Calciumcitraten",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e338": {
+    "name": "Fosforzuur",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e339": {
+    "name": "Natriumfosfaten",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e340": {
+    "name": "Kaliumfosfaten",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e385": {
+    "name": "Calciumdinatrium-EDTA",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e392": {
+    "name": "Rozemarijnextracten",
+    "why": "Wordt uit planten gewonnen.",
+    "ask": ""
+  },
+  "e400": {
+    "name": "Alginezuur",
+    "why": "Verdikkingsmiddel uit bruinwieren.",
+    "ask": ""
+  },
+  "e401": {
+    "name": "Natriumalginaat",
+    "why": "Verdikkingsmiddel uit bruinwieren.",
+    "ask": ""
+  },
+  "e404": {
+    "name": "Calciumalginaat",
+    "why": "Verdikkingsmiddel uit bruinwieren.",
+    "ask": ""
+  },
+  "e413": {
+    "name": "Tragacanth",
+    "why": "Wordt uit planten gewonnen.",
+    "ask": ""
+  },
+  "e417": {
+    "name": "Taragom",
+    "why": "Wordt uit planten gewonnen.",
+    "ask": ""
+  },
+  "e418": {
+    "name": "Gellangom",
+    "why": "Gemaakt door suiker te vergisten met bacteriën of gisten.",
+    "ask": ""
+  },
+  "e420": {
+    "name": "Sorbitol",
+    "why": "Suikervervanger uit zetmeel of suiker.",
+    "ask": ""
+  },
+  "e421": {
+    "name": "Mannitol",
+    "why": "Suikervervanger uit zetmeel of suiker.",
+    "ask": ""
+  },
+  "e425": {
+    "name": "Konjac",
+    "why": "Wordt uit planten gewonnen.",
+    "ask": ""
+  },
+  "e451": {
+    "name": "Trifosfaten",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e452": {
+    "name": "Polyfosfaten",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e460": {
+    "name": "Cellulose",
+    "why": "Gemaakt van cellulose, de vezel van planten.",
+    "ask": ""
+  },
+  "e461": {
+    "name": "Methylcellulose",
+    "why": "Gemaakt van cellulose, de vezel van planten.",
+    "ask": ""
+  },
+  "e464": {
+    "name": "Hydroxypropylmethylcellulose",
+    "why": "Gemaakt van cellulose, de vezel van planten.",
+    "ask": ""
+  },
+  "e466": {
+    "name": "Carboxymethylcellulose",
+    "why": "Gemaakt van cellulose, de vezel van planten.",
+    "ask": ""
+  },
+  "e501": {
+    "name": "Kaliumcarbonaten",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e503": {
+    "name": "Ammoniumcarbonaten",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e504": {
+    "name": "Magnesiumcarbonaten",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e507": {
+    "name": "Zoutzuur",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e508": {
+    "name": "Kaliumchloride",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e509": {
+    "name": "Calciumchloride",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e511": {
+    "name": "Magnesiumchloride",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e516": {
+    "name": "Calciumsulfaat",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e524": {
+    "name": "Natriumhydroxide",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e535": {
+    "name": "Natriumferrocyanide",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e551": {
+    "name": "Siliciumdioxide",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e553b": {
+    "name": "Talk",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e575": {
+    "name": "Glucono-delta-lacton",
+    "why": "Gemaakt door suiker te vergisten met bacteriën of gisten.",
+    "ask": ""
+  },
+  "e620": {
+    "name": "Glutaminezuur",
+    "why": "Gemaakt door suiker te vergisten met bacteriën of gisten.",
+    "ask": ""
+  },
+  "e902": {
+    "name": "Candelillawas",
+    "why": "Wordt uit planten gewonnen.",
+    "ask": ""
+  },
+  "e905": {
+    "name": "Microkristallijne was",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e941": {
+    "name": "Stikstof",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e942": {
+    "name": "Distikstofmonoxide",
+    "why": "Mineraal zout of mineraal.",
+    "ask": ""
+  },
+  "e952": {
+    "name": "Cyclamaat",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e953": {
+    "name": "Isomalt",
+    "why": "Suikervervanger uit zetmeel of suiker.",
+    "ask": ""
+  },
+  "e954": {
+    "name": "Sacharine",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e959": {
+    "name": "Neohesperidine DC",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e961": {
+    "name": "Neotaam",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e962": {
+    "name": "Aspartaam-acesulfaamzout",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "e967": {
+    "name": "Xylitol",
+    "why": "Suikervervanger uit zetmeel of suiker.",
+    "ask": ""
+  },
+  "e968": {
+    "name": "Erythritol",
+    "why": "Gemaakt door suiker te vergisten met bacteriën of gisten.",
+    "ask": ""
+  },
+  "e1200": {
+    "name": "Polydextrose",
+    "why": "Suikervervanger uit zetmeel of suiker.",
+    "ask": ""
+  },
+  "e1404": {
+    "name": "Geoxideerd zetmeel",
+    "why": "Gemaakt van zetmeel, bijv. van mais of aardappel.",
+    "ask": ""
+  },
+  "e1412": {
+    "name": "Dizetmeelfosfaat",
+    "why": "Gemaakt van zetmeel, bijv. van mais of aardappel.",
+    "ask": ""
+  },
+  "e1414": {
+    "name": "Geacetyleerd dizetmeelfosfaat",
+    "why": "Gemaakt van zetmeel, bijv. van mais of aardappel.",
+    "ask": ""
+  },
+  "e1420": {
+    "name": "Geacetyleerd zetmeel",
+    "why": "Gemaakt van zetmeel, bijv. van mais of aardappel.",
+    "ask": ""
+  },
+  "e1422": {
+    "name": "Geacetyleerd dizetmeeladipaat",
+    "why": "Gemaakt van zetmeel, bijv. van mais of aardappel.",
+    "ask": ""
+  },
+  "e1450": {
+    "name": "Zetmeelnatriumoctenylsuccinaat",
+    "why": "Gemaakt van zetmeel, bijv. van mais of aardappel.",
+    "ask": ""
+  },
+  "caffeine": {
+    "name": "Cafeïne",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "vitb6": {
+    "name": "Vitamine B6",
+    "why": "Chemisch gemaakt, niet uit dieren.",
+    "ask": ""
+  },
+  "vitb12": {
+    "name": "Vitamine B12",
+    "why": "Gemaakt door suiker te vergisten met bacteriën of gisten.",
+    "ask": ""
+  },
+  "e304": {
+    "name": "Ascorbylpalmitaat",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Ascorbylpalmitaat’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "e341": {
+    "name": "Calciumfosfaten",
+    "why": "Meestal uit mineralen, maar kan ook uit dierlijke botten komen. De verpakking zegt het meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Calciumfosfaten’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "e432": {
+    "name": "Polysorbaat 20",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Polysorbaat 20’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "e433": {
+    "name": "Polysorbaat 80",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Polysorbaat 80’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "e435": {
+    "name": "Polysorbaat 60",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Polysorbaat 60’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "e436": {
+    "name": "Polysorbaat 65",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Polysorbaat 65’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "e474": {
+    "name": "Sucroglyceriden",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Sucroglyceriden’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "e483": {
+    "name": "Stearyltartraat",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Stearyltartraat’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "e493": {
+    "name": "Sorbitaanmonolauraat",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Sorbitaanmonolauraat’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "e494": {
+    "name": "Sorbitaanmonooleaat",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Sorbitaanmonooleaat’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "e495": {
+    "name": "Sorbitaanmonopalmitaat",
+    "why": "Gemaakt van vetzuren. Die kunnen afkomstig zijn van plantaardig of dierlijk vet, ook van varkens. De verpakking vermeldt dit meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Sorbitaanmonopalmitaat’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "e234": {
+    "name": "Nisine",
+    "why": "Wordt door bacteriën gevormd, vaak op een voedingsbodem met melk.",
+    "ask": "Waarvan is het ingrediënt ‘Nisine’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "pepsin": {
+    "name": "Pepsine",
+    "why": "Enzym. Kan uit de maag of alvleesklier van varken of rund komen, of van micro-organismen. De verpakking zegt het meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Pepsine’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "lipase": {
+    "name": "Lipase",
+    "why": "Enzym. Kan uit de maag of alvleesklier van varken of rund komen, of van micro-organismen. De verpakking zegt het meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Lipase’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "hydrolysate": {
+    "name": "Eiwithydrolysaat",
+    "why": "Afgebroken eiwit. Het kan uit soja, tarwe, melk of vlees komen.",
+    "ask": "Waarvan is het ingrediënt ‘Eiwithydrolysaat’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "blood": {
+    "name": "Bloed en bloedplasma",
+    "why": "Dierlijk bloed of delen ervan. Diersoort en slacht staan er meestal niet bij.",
+    "ask": "Waarvan is het ingrediënt ‘Bloed en bloedplasma’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "offal": {
+    "name": "Orgaanvlees",
+    "why": "Organen van dieren, bijv. lever. Diersoort en slacht staan er niet altijd bij.",
+    "ask": "Waarvan is het ingrediënt ‘Orgaanvlees’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "rumaroma": {
+    "name": "Rumaroma",
+    "why": "Aroma met rumsmaak. Het kan rum of alcohol bevatten of er alleen naar smaken; de verpakking zegt het meestal niet.",
+    "ask": "Waarvan is het ingrediënt ‘Rumaroma’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+  },
+  "vinegar": {
+    "name": "Azijn",
+    "why": "Azijn is geen alcohol meer. Waarvan hij is gemaakt, staat hier niet; voor koosjer heeft wijnazijn toezicht nodig.",
+    "ask": ""
+  },
+  "bakingpowder": {
+    "name": "Bakpoeder",
+    "why": "Mengsel van zuiveringszout, een zuur en zetmeel. Het zuur is soms wijnsteen, dat kan voor koosjer tellen.",
+    "ask": ""
   }
 }

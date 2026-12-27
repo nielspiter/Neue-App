@@ -115,7 +115,7 @@ struct EditTextSheet: View {
                 } footer: {
                     Text(T("edit.hint"))
                 }
-                if reading.readable != .full {
+                if !Rules.isComplete(reading) {
                     Section {
                         Toggle(T("edit.complete"), isOn: $complete).tint(ZKStyle.ink)
                     } footer: {
@@ -132,7 +132,7 @@ struct EditTextSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("edit.recheck")) {
                         let updated = TextEdit.apply(text, to: reading)
-                        onSave(complete ? updated.confirmedComplete : updated,
+                        onSave(complete ? updated.confirmedComplete.ignoring(Rules.missing(in: updated)) : updated,
                                newName.trimmingCharacters(in: .whitespacesAndNewlines),
                                newBrand.trimmingCharacters(in: .whitespacesAndNewlines))
                         dismiss()

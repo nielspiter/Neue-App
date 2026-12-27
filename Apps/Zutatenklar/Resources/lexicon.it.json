@@ -483,5 +483,615 @@
     "name": "Glicina",
     "why": "Esaltatore di sapidità, oggi ottenuto per lo più per sintesi chimica, un tempo dalla gelatina.",
     "ask": ""
+  },
+  "e102": {
+    "name": "Tartrazina",
+    "why": "Colorante, prodotto chimicamente.",
+    "ask": ""
+  },
+  "e104": {
+    "name": "Giallo di chinolina",
+    "why": "Colorante, prodotto chimicamente.",
+    "ask": ""
+  },
+  "e110": {
+    "name": "Giallo tramonto FCF",
+    "why": "Colorante, prodotto chimicamente.",
+    "ask": ""
+  },
+  "e122": {
+    "name": "Azorubina",
+    "why": "Colorante, prodotto chimicamente.",
+    "ask": ""
+  },
+  "e124": {
+    "name": "Rosso cocciniglia A",
+    "why": "Colorante, prodotto chimicamente.",
+    "ask": ""
+  },
+  "e129": {
+    "name": "Rosso allura AC",
+    "why": "Colorante, prodotto chimicamente.",
+    "ask": ""
+  },
+  "e132": {
+    "name": "Indigotina",
+    "why": "Colorante, prodotto chimicamente.",
+    "ask": ""
+  },
+  "e133": {
+    "name": "Blu brillante FCF",
+    "why": "Colorante, prodotto chimicamente.",
+    "ask": ""
+  },
+  "e151": {
+    "name": "Nero brillante BN",
+    "why": "Colorante, prodotto chimicamente.",
+    "ask": ""
+  },
+  "e140": {
+    "name": "Clorofille",
+    "why": "Si ricava da piante.",
+    "ask": ""
+  },
+  "e141": {
+    "name": "Complessi rameici delle clorofille",
+    "why": "Si ricava da piante.",
+    "ask": ""
+  },
+  "e150b": {
+    "name": "Caramello solfito-caustico",
+    "why": "Colorante bruno da zucchero riscaldato.",
+    "ask": ""
+  },
+  "e150c": {
+    "name": "Caramello ammoniacale",
+    "why": "Colorante bruno da zucchero riscaldato.",
+    "ask": ""
+  },
+  "e153": {
+    "name": "Carbone vegetale",
+    "why": "Si ricava da piante.",
+    "ask": ""
+  },
+  "e160d": {
+    "name": "Licopene",
+    "why": "Si ricava da piante.",
+    "ask": ""
+  },
+  "e161b": {
+    "name": "Luteina",
+    "why": "Si ricava da piante.",
+    "ask": ""
+  },
+  "e171": {
+    "name": "Biossido di titanio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e203": {
+    "name": "Sorbato di calcio",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e210": {
+    "name": "Acido benzoico",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e212": {
+    "name": "Benzoato di potassio",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e220": {
+    "name": "Anidride solforosa",
+    "why": "Conservante prodotto chimicamente, spesso in frutta secca e vino.",
+    "ask": ""
+  },
+  "e221": {
+    "name": "Solfito di sodio",
+    "why": "Conservante prodotto chimicamente, spesso in frutta secca e vino.",
+    "ask": ""
+  },
+  "e223": {
+    "name": "Metabisolfito di sodio",
+    "why": "Conservante prodotto chimicamente, spesso in frutta secca e vino.",
+    "ask": ""
+  },
+  "e224": {
+    "name": "Metabisolfito di potassio",
+    "why": "Conservante prodotto chimicamente, spesso in frutta secca e vino.",
+    "ask": ""
+  },
+  "e251": {
+    "name": "Nitrato di sodio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e252": {
+    "name": "Nitrato di potassio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e260": {
+    "name": "Acido acetico",
+    "why": "Si ottiene per fermentazione dello zucchero con batteri o lieviti.",
+    "ask": ""
+  },
+  "e261": {
+    "name": "Acetati di potassio",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e262": {
+    "name": "Acetati di sodio",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e263": {
+    "name": "Acetato di calcio",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e280": {
+    "name": "Acido propionico",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e281": {
+    "name": "Propionato di sodio",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e282": {
+    "name": "Propionato di calcio",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e296": {
+    "name": "Acido malico",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e297": {
+    "name": "Acido fumarico",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e301": {
+    "name": "Ascorbato di sodio",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e302": {
+    "name": "Ascorbato di calcio",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e307": {
+    "name": "Alfa-tocoferolo",
+    "why": "Si ricava da piante.",
+    "ask": ""
+  },
+  "e316": {
+    "name": "Eritorbato di sodio",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e320": {
+    "name": "Butilidrossianisolo",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e321": {
+    "name": "Butilidrossitoluolo",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e325": {
+    "name": "Lattato di sodio",
+    "why": "Sale dell'acido lattico. Il nome indica l'acido, non il latte.",
+    "ask": ""
+  },
+  "e326": {
+    "name": "Lattato di potassio",
+    "why": "Sale dell'acido lattico. Il nome indica l'acido, non il latte.",
+    "ask": ""
+  },
+  "e327": {
+    "name": "Lattato di calcio",
+    "why": "Sale dell'acido lattico. Il nome indica l'acido, non il latte.",
+    "ask": ""
+  },
+  "e332": {
+    "name": "Citrati di potassio",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e333": {
+    "name": "Citrati di calcio",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e338": {
+    "name": "Acido fosforico",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e339": {
+    "name": "Fosfati di sodio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e340": {
+    "name": "Fosfati di potassio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e385": {
+    "name": "EDTA calcio disodico",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e392": {
+    "name": "Estratti di rosmarino",
+    "why": "Si ricava da piante.",
+    "ask": ""
+  },
+  "e400": {
+    "name": "Acido alginico",
+    "why": "Addensante da alghe brune.",
+    "ask": ""
+  },
+  "e401": {
+    "name": "Alginato di sodio",
+    "why": "Addensante da alghe brune.",
+    "ask": ""
+  },
+  "e404": {
+    "name": "Alginato di calcio",
+    "why": "Addensante da alghe brune.",
+    "ask": ""
+  },
+  "e413": {
+    "name": "Gomma adragante",
+    "why": "Si ricava da piante.",
+    "ask": ""
+  },
+  "e417": {
+    "name": "Gomma di tara",
+    "why": "Si ricava da piante.",
+    "ask": ""
+  },
+  "e418": {
+    "name": "Gomma di gellano",
+    "why": "Si ottiene per fermentazione dello zucchero con batteri o lieviti.",
+    "ask": ""
+  },
+  "e420": {
+    "name": "Sorbitolo",
+    "why": "Sostituto dello zucchero da amido o zucchero.",
+    "ask": ""
+  },
+  "e421": {
+    "name": "Mannitolo",
+    "why": "Sostituto dello zucchero da amido o zucchero.",
+    "ask": ""
+  },
+  "e425": {
+    "name": "Konjac",
+    "why": "Si ricava da piante.",
+    "ask": ""
+  },
+  "e451": {
+    "name": "Trifosfati",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e452": {
+    "name": "Polifosfati",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e460": {
+    "name": "Cellulosa",
+    "why": "Prodotto dalla cellulosa, la fibra delle piante.",
+    "ask": ""
+  },
+  "e461": {
+    "name": "Metilcellulosa",
+    "why": "Prodotto dalla cellulosa, la fibra delle piante.",
+    "ask": ""
+  },
+  "e464": {
+    "name": "Idrossipropilmetilcellulosa",
+    "why": "Prodotto dalla cellulosa, la fibra delle piante.",
+    "ask": ""
+  },
+  "e466": {
+    "name": "Carbossimetilcellulosa",
+    "why": "Prodotto dalla cellulosa, la fibra delle piante.",
+    "ask": ""
+  },
+  "e501": {
+    "name": "Carbonati di potassio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e503": {
+    "name": "Carbonati di ammonio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e504": {
+    "name": "Carbonati di magnesio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e507": {
+    "name": "Acido cloridrico",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e508": {
+    "name": "Cloruro di potassio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e509": {
+    "name": "Cloruro di calcio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e511": {
+    "name": "Cloruro di magnesio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e516": {
+    "name": "Solfato di calcio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e524": {
+    "name": "Idrossido di sodio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e535": {
+    "name": "Ferrocianuro di sodio",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e551": {
+    "name": "Biossido di silicio",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e553b": {
+    "name": "Talco",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e575": {
+    "name": "Glucono-delta-lattone",
+    "why": "Si ottiene per fermentazione dello zucchero con batteri o lieviti.",
+    "ask": ""
+  },
+  "e620": {
+    "name": "Acido glutammico",
+    "why": "Si ottiene per fermentazione dello zucchero con batteri o lieviti.",
+    "ask": ""
+  },
+  "e902": {
+    "name": "Cera di candelilla",
+    "why": "Si ricava da piante.",
+    "ask": ""
+  },
+  "e905": {
+    "name": "Cera microcristallina",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e941": {
+    "name": "Azoto",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e942": {
+    "name": "Protossido di azoto",
+    "why": "Sale minerale o minerale.",
+    "ask": ""
+  },
+  "e952": {
+    "name": "Ciclamati",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e953": {
+    "name": "Isomalto",
+    "why": "Sostituto dello zucchero da amido o zucchero.",
+    "ask": ""
+  },
+  "e954": {
+    "name": "Saccarina",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e959": {
+    "name": "Neoesperidina DC",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e961": {
+    "name": "Neotame",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e962": {
+    "name": "Sale di aspartame-acesulfame",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "e967": {
+    "name": "Xilitolo",
+    "why": "Sostituto dello zucchero da amido o zucchero.",
+    "ask": ""
+  },
+  "e968": {
+    "name": "Eritritolo",
+    "why": "Si ottiene per fermentazione dello zucchero con batteri o lieviti.",
+    "ask": ""
+  },
+  "e1200": {
+    "name": "Polidestrosio",
+    "why": "Sostituto dello zucchero da amido o zucchero.",
+    "ask": ""
+  },
+  "e1404": {
+    "name": "Amido ossidato",
+    "why": "Prodotto dall'amido, ad es. di mais o patata.",
+    "ask": ""
+  },
+  "e1412": {
+    "name": "Fosfato di diamido",
+    "why": "Prodotto dall'amido, ad es. di mais o patata.",
+    "ask": ""
+  },
+  "e1414": {
+    "name": "Fosfato di diamido acetilato",
+    "why": "Prodotto dall'amido, ad es. di mais o patata.",
+    "ask": ""
+  },
+  "e1420": {
+    "name": "Amido acetilato",
+    "why": "Prodotto dall'amido, ad es. di mais o patata.",
+    "ask": ""
+  },
+  "e1422": {
+    "name": "Adipato di diamido acetilato",
+    "why": "Prodotto dall'amido, ad es. di mais o patata.",
+    "ask": ""
+  },
+  "e1450": {
+    "name": "Ottenilsuccinato di amido e sodio",
+    "why": "Prodotto dall'amido, ad es. di mais o patata.",
+    "ask": ""
+  },
+  "caffeine": {
+    "name": "Caffeina",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "vitb6": {
+    "name": "Vitamina B6",
+    "why": "Prodotto chimicamente, non da animali.",
+    "ask": ""
+  },
+  "vitb12": {
+    "name": "Vitamina B12",
+    "why": "Si ottiene per fermentazione dello zucchero con batteri o lieviti.",
+    "ask": ""
+  },
+  "e304": {
+    "name": "Palmitato di ascorbile",
+    "why": "Prodotto a partire da acidi grassi, che possono derivare da grassi vegetali o animali, anche di maiale. La confezione di solito non lo indica.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Palmitato di ascorbile» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "e341": {
+    "name": "Fosfati di calcio",
+    "why": "Per lo più da minerali, ma può venire anche da ossa di animali. La confezione di solito non lo dice.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Fosfati di calcio» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "e432": {
+    "name": "Polisorbato 20",
+    "why": "Prodotto a partire da acidi grassi, che possono derivare da grassi vegetali o animali, anche di maiale. La confezione di solito non lo indica.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Polisorbato 20» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "e433": {
+    "name": "Polisorbato 80",
+    "why": "Prodotto a partire da acidi grassi, che possono derivare da grassi vegetali o animali, anche di maiale. La confezione di solito non lo indica.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Polisorbato 80» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "e435": {
+    "name": "Polisorbato 60",
+    "why": "Prodotto a partire da acidi grassi, che possono derivare da grassi vegetali o animali, anche di maiale. La confezione di solito non lo indica.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Polisorbato 60» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "e436": {
+    "name": "Polisorbato 65",
+    "why": "Prodotto a partire da acidi grassi, che possono derivare da grassi vegetali o animali, anche di maiale. La confezione di solito non lo indica.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Polisorbato 65» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "e474": {
+    "name": "Sucrogliceridi",
+    "why": "Prodotto a partire da acidi grassi, che possono derivare da grassi vegetali o animali, anche di maiale. La confezione di solito non lo indica.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Sucrogliceridi» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "e483": {
+    "name": "Tartrato di stearile",
+    "why": "Prodotto a partire da acidi grassi, che possono derivare da grassi vegetali o animali, anche di maiale. La confezione di solito non lo indica.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Tartrato di stearile» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "e493": {
+    "name": "Monolaurato di sorbitano",
+    "why": "Prodotto a partire da acidi grassi, che possono derivare da grassi vegetali o animali, anche di maiale. La confezione di solito non lo indica.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Monolaurato di sorbitano» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "e494": {
+    "name": "Monooleato di sorbitano",
+    "why": "Prodotto a partire da acidi grassi, che possono derivare da grassi vegetali o animali, anche di maiale. La confezione di solito non lo indica.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Monooleato di sorbitano» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "e495": {
+    "name": "Monopalmitato di sorbitano",
+    "why": "Prodotto a partire da acidi grassi, che possono derivare da grassi vegetali o animali, anche di maiale. La confezione di solito non lo indica.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Monopalmitato di sorbitano» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "e234": {
+    "name": "Nisina",
+    "why": "Prodotta da batteri, spesso su un terreno con latte.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Nisina» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "pepsin": {
+    "name": "Pepsina",
+    "why": "Enzima. Può venire dallo stomaco o dal pancreas di maiale o bovino, oppure da microrganismi. La confezione di solito non lo dice.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Pepsina» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "lipase": {
+    "name": "Lipasi",
+    "why": "Enzima. Può venire dallo stomaco o dal pancreas di maiale o bovino, oppure da microrganismi. La confezione di solito non lo dice.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Lipasi» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "hydrolysate": {
+    "name": "Idrolizzato proteico",
+    "why": "Proteina scomposta. Può venire da soia, frumento, latte o carne.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Idrolizzato proteico» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "blood": {
+    "name": "Sangue e plasma sanguigno",
+    "why": "Sangue animale o sue parti. La specie e la macellazione di solito non sono indicate.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Sangue e plasma sanguigno» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "offal": {
+    "name": "Frattaglie",
+    "why": "Organi di animali, ad es. fegato. La specie e la macellazione non sono sempre indicate.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Frattaglie» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "rumaroma": {
+    "name": "Aroma di rum",
+    "why": "Aroma al gusto di rum. Può contenere rum o alcol, oppure averne solo il gusto; la confezione di solito non lo dice.",
+    "ask": "Da che cosa si ottiene l'ingrediente «Aroma di rum» nel vostro prodotto e, se di origine animale, da quale animale?"
+  },
+  "vinegar": {
+    "name": "Aceto",
+    "why": "L'aceto non è più alcol. Qui non è scritto da cosa è fatto; per kosher, l'aceto di vino richiede una supervisione.",
+    "ask": ""
+  },
+  "bakingpowder": {
+    "name": "Lievito chimico",
+    "why": "Miscela di bicarbonato, un acido e amido. L'acido è a volte cremor tartaro, che può contare per kosher.",
+    "ask": ""
   }
 }

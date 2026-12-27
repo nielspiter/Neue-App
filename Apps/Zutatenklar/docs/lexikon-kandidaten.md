@@ -2,6 +2,10 @@
 
 Paket DA-0024. Stand der Liste: 6.12.2026. Nur Doku: `Resources/Lexicon.json` und `tools/make_lexicon.py` sind nicht geändert.
 
+> **Nachtrag 27.12.2026:** Die häufigen Kandidaten sind seit der Tabellen-Fassung 2026-12 aufgenommen (`tools/zusatzstoffe.py`). Eindeutige Stoffe
+> (Salze, Mineralien, Algen, Zellulose, Stärke, Süßstoffe) stehen als unbedenklich darin, was je nach Herkunft verschieden ist, als offen mit Grund.
+> Die Quellen sind weiter nicht live geprüft, das fachkundige Gegenlesen steht aus. Die Zahlen unten beschreiben den Stand vom 6.12.
+
 ## 1 Was diese Liste ist
 
 - 142 Kandidaten, die im Lexikon heute fehlen (97 Einträge, Version 2026-11). Sie sind **kein** Lexikon-Inhalt, sondern eine Arbeitsliste für ZK-7 nach Niels' Ja und fachkundigem Gegenlesen.

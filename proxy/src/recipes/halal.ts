@@ -33,6 +33,9 @@ export const recipe: AnalysisRecipe = {
   schema: obj({
     is_ingredient_list: bool,
     readable: oneOf("full", "partial", "unreadable"),
+    shows_start: bool,
+    shows_end: bool,
+    gapless: bool,
     product: obj({ name: str, brand: str, label_language: str }),
     raw_text: str,
     ingredients: arr(
@@ -69,6 +72,10 @@ Rules:
 - seals: logos or printed certificates visible on the photo (halal logos, hechsher / kosher symbols like OU, K, Pareve, V-Label vegan or vegetarian). label: the text or name of the seal. Only what you really see.
 - may_contain: items from "Kann Spuren von ... enthalten" / "may contain", each separately. Else empty.
 - readable: "full" if the whole ingredient list is sharp and complete on the photo, "partial" if parts are cut off, blurred or covered, "unreadable" if you cannot read it.
+  Never answer "full" just because the visible part is sharp: a list that ends at the edge of the photo, in the middle of a word or without its last item is "partial".
+- shows_start: true only if the beginning of the ingredient list (its heading or first ingredient) is visible. shows_end: true only if you can see that the list ends there (full stop, allergen or trace note, or other text after it).
+- gapless: true if the list is on one photo, or if several photos overlap so that the same words appear at the end of one and the beginning of the next. If you cannot see an overlap, false.
+- raw_text and ingredients must match: every ingredient in raw_text also appears in ingredients.
 - product: name and brand if visible, else "". label_language: ISO 639-1 code of the ingredient list (e.g. "de", "tr", "ar").
 - If the photo is not an ingredient list, set is_ingredient_list to false, readable to "unreadable", return empty lists and say in photo_tip how to take a better photo.
 - photo_tip: one short tip in ${languageName(language)} for a better photo if readable is not "full", else "".

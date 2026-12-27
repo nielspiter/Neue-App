@@ -1,4 +1,7 @@
-import json, sys
+"""Baut Resources/Lexicon.json. Aufruf in Apps/Zutatenklar: python3 tools/make_lexicon.py Resources
+Schreibt auch die übersetzten Namen der zweiten Runde (tools/zusatzstoffe.py) in Resources/lexicon.<sprache>.json."""
+import json, os, sys
+from zusatzstoffe import entries as second_round
 # Regeln je Ernährung: ok, unclear, no, ok_strict_unclear (normal passt, streng fraglich), unclear_strict_no
 OK, UN, NO, OS, US = "ok", "unclear", "no", "ok_strict_unclear", "unclear_strict_no"
 E = []
@@ -83,7 +86,7 @@ add("e160a", "E160a", ["beta-carotin", "carotin", "beta-carotene"], "Beta-Caroti
 add("vitd3", "", ["vitamin d3", "cholecalciferol", "cholecalciferol (vitamin d3)"], "Vitamin D3", "Vitamin D3", ["animal_unspecified", "plant"], OK, OS, OK, UN,
     "Meist aus Schafwolle (Lanolin) gewonnen, selten aus Flechten.", "Mostly made from sheep's wool (lanolin), rarely from lichen.",
     "Woraus wird das Vitamin D3 in Ihrem Produkt gewonnen?", "What is the vitamin D3 in your product made from?")
-add("aroma", "", ["aroma", "aromen", "natürliches aroma", "natürliche aromen", "aromaextrakt", "flavouring", "flavourings", "flavoring", "natural flavouring", "natural flavour", "butteraroma", "aromi", "aromes", "aromas", "aromaty"],
+add("aroma", "", ["aroma", "aromen", "natürliches aroma", "natürliche aromen", "aromaextrakt", "flavouring", "flavourings", "flavoring", "natural flavouring", "natural flavour", "aromi", "aromes", "aromas", "aromaty"],
     "Aroma", "Flavouring", ["plant", "animal_unspecified", "alcohol", "microbial"], OS, OS, OS, OS,
     "Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt.",
     "Flavourings are often dissolved in alcohol, and the source is not stated. Usually plant-based or produced.",
@@ -220,22 +223,58 @@ add("e640", "E640", ["glycin", "glycine"], "Glycin", "Glycine", ["synthetic_or_m
 MORE = {
  "aroma": ["flavouring", "arome naturel", "aroma natural", "aroma naturale", "aromat naturalny"],
  "e1510": ["alcool", "alcol", "spirytus", "etanol", "éthanol"],
- "cheese": ["frischkäse", "schmelzkäse", "käsepulver", "weichkäse", "schnittkäse", "bergkäse", "edamer", "camembert", "brie", "gorgonzola", "roquefort", "gruyère", "fromages", "quesos", "formaggi", "queijos", "kaaspoeder", "geitenkaas", "roomkaas", "smeltkaas", "ser", "sery", "queso de vaca", "queijo de vaca"],
- "dairy": ["butterfett", "süßrahmbutter", "schlagsahne", "ricotta", "mascarpone", "milk powder", "buttermilk", "cream", "yogurt", "lait", "lait de vache", "beurre", "babeurre", "yaourt", "lactosérum", "leche", "leche de vaca", "mantequilla", "nata", "yogur", "suero de leche", "caseína", "caseinato", "lactosa", "latte", "burro", "panna", "siero di latte", "lattosio", "leite", "leite de vaca", "manteiga", "iogurte", "soro de leite", "melk", "melkpoeder", "melkeiwit", "melksuiker", "boter", "room", "wei", "weipoeder", "mleko", "mleka", "mleko w proszku", "mlecz", "masło", "śmietan", "jogurt", "serwatk", "laktoza", "kaseinat", "caseinate", "caséinate"],
- "plantmilk": ["reismilch", "cashewmilch", "dinkelmilch", "erbsenmilch", "haselnussmilch", "mandelbutter", "cashewbutter", "kokosbutter", "kokoscreme", "almond milk", "oat milk", "soy milk", "soya milk", "rice milk", "coconut cream", "oat cream", "almond butter", "shea butter", "lait de coco", "lait d'amande", "lait d'avoine", "lait de soja", "beurre de cacao", "beurre de karité", "beurre de cacahuète", "leche de coco", "leche de almendra", "leche de avena", "leche de soja", "manteca de cacao", "manteca de karité", "latte di cocco", "latte di mandorla", "latte di avena", "latte di soia", "burro di cacao", "burro di karité", "burro di arachidi", "leite de coco", "leite de amêndoa", "leite de aveia", "leite de soja", "manteiga de cacau", "manteiga de karité", "manteiga de amendoim", "kokosmelk", "amandelmelk", "havermelk", "sojamelk", "cacaoboter", "sheaboter", "mleko kokosowe", "mleczko kokosowe", "mleko migdałowe", "mleko sojowe", "mleko owsiane", "masło kakaowe", "masło shea", "masło orzechowe"],
- "egg": ["eipulver", "eiweißpulver", "trockenei", "trockeneiweiß", "frischei", "flüssigei", "freilandei", "œuf", "œufs", "oeuf", "oeufs", "huevo", "huevos", "uovo", "uova", "tuorlo", "albume", "ovo", "ovos", "clara de ovo", "gema de ovo", "eieren", "eipoeder", "eigeel", "jajo", "jaja", "jajka", "jajeczn", "żółtko", "białko jaja"],
- "honey": ["miel", "miele", "mel", "honing", "miód", "miodu"],
- "pork": ["porc", "jambon", "saindoux", "lardons", "cerdo", "jamón", "tocino", "panceta", "manteca de cerdo", "maiale", "suino", "prosciutto", "pancetta", "strutto", "guanciale", "porco", "presunto", "toucinho", "varken", "varkensvlees", "spek", "reuzel", "wieprz", "szynk", "boczek", "słonina", "smalec"],
+ "cheese": ["fromage", "queso", "formaggio", "queijo", "emmental", "frischkäse", "schmelzkäse", "käsepulver", "weichkäse", "schnittkäse", "bergkäse", "edamer", "camembert", "brie", "gorgonzola", "roquefort", "gruyère", "fromages", "quesos", "formaggi", "queijos", "kaaspoeder", "geitenkaas", "roomkaas", "smeltkaas", "ser", "sery", "queso de vaca", "queijo de vaca"],
+ "dairy": ["butterschmalz", "ghee", "skyr", "slagroom", "crème", "natas", "caséine", "caseina", "caseïne", "caseïnaat", "karnemelk", "melkvet", "maślanka", "twaróg", "butterfett", "süßrahmbutter", "schlagsahne", "ricotta", "mascarpone", "milk powder", "buttermilk", "cream", "yogurt", "lait", "lait de vache", "beurre", "babeurre", "yaourt", "lactosérum", "leche", "leche de vaca", "mantequilla", "nata", "yogur", "suero de leche", "caseína", "caseinato", "lactosa", "latte", "burro", "panna", "siero di latte", "lattosio", "leite", "leite de vaca", "manteiga", "iogurte", "soro de leite", "melk", "melkpoeder", "melkeiwit", "melksuiker", "boter", "room", "wei", "weipoeder", "mleko", "mleka", "mleko w proszku", "mleczn", "mleczk", "masło", "śmietan", "jogurt", "serwatk", "laktoza", "kaseinat", "caseinate", "caséinate"],
+ "plantmilk": ["tofu", "sojaschnetzel", "sojagranulat", "sojafleisch", "reismilch", "cashewmilch", "dinkelmilch", "erbsenmilch", "haselnussmilch", "mandelbutter", "cashewbutter", "kokosbutter", "kokoscreme", "almond milk", "oat milk", "soy milk", "soya milk", "rice milk", "coconut cream", "oat cream", "almond butter", "shea butter", "lait de coco", "lait d'amande", "lait d'avoine", "lait de soja", "beurre de cacao", "beurre de karité", "beurre de cacahuète", "leche de coco", "leche de almendra", "leche de avena", "leche de soja", "manteca de cacao", "manteca de karité", "latte di cocco", "latte di mandorla", "latte di avena", "latte di soia", "burro di cacao", "burro di karité", "burro di arachidi", "leite de coco", "leite de amêndoa", "leite de aveia", "leite de soja", "manteiga de cacau", "manteiga de karité", "manteiga de amendoim", "kokosmelk", "amandelmelk", "havermelk", "sojamelk", "cacaoboter", "sheaboter", "mleko kokosowe", "mleczko kokosowe", "mleko migdałowe", "mleko sojowe", "mleko owsiane", "masło kakaowe", "masło shea", "masło orzechowe"],
+ "egg": ["hühnereiklar", "hühnereiklarpulver", "hühnereigelb", "hühnereigelbpulver", "hühnervollei", "hühnereiweißpulver", "eipulver", "eiweißpulver", "trockenei", "trockeneiweiß", "frischei", "flüssigei", "freilandei", "eiernudeln", "eierteigwaren", "eierlikör", "eierlikor", "eiersalat", "œuf", "œufs", "oeuf", "oeufs", "huevo", "huevos", "uovo", "uova", "tuorlo", "albume", "ovo", "ovos", "clara de ovo", "gema de ovo", "eieren", "eipoeder", "eigeel", "jajo", "jaja", "jajka", "jajeczn", "żółtko", "białko jaja"],
+ "honey": ["honigwein", "bloemenhoning", "miel", "miele", "mel", "honing", "miód", "miodu"],
+ "pork": ["porc", "jambon", "saindoux", "lardons", "cerdo", "jamón", "tocino", "panceta", "manteca de cerdo", "maiale", "suino", "prosciutto", "pancetta", "strutto", "guanciale", "porco", "presunto", "toucinho", "varken", "varkensvlees", "spek", "reuzel", "wieprz", "szynk", "boczek", "słonina", "smalec", "wildschwein", "griebenschmalz", "grieben", "hams"],
  "beef": ["rinder", "rindfett", "rindertalg", "rinderbrühe", "boeuf", "bœuf", "ternera", "vacuno", "buey", "manzo", "vitello", "carne de vaca", "vitela", "novilho", "rund", "rundvlees", "kalfsvlees", "wołow", "cielęcin"],
- "poultry": ["hühner", "gans", "gänsefett", "gänseschmalz", "entenfett", "poulet", "volaille", "dinde", "jambon de dinde", "jambon de poulet", "pollo", "pavo", "jamón de pavo", "tacchino", "frango", "kip", "kippenvlees", "kalkoen", "kurczak", "kurcząt", "drób", "drobiow", "indyk", "indycz"],
- "meat": ["wurst", "salami", "mortadella", "chorizo", "salchicha", "saucisse", "saucisson", "salame", "salsiccia", "linguiça", "kiełbas", "viande", "carne", "vlees", "vleesextract", "mięso", "mięsn", "agneau", "cordero", "agnello", "borrego", "graisse animale", "grasa animal", "grasso animale", "gordura animal", "dierlijk vet", "tłuszcz zwierzęcy", "manteca", "hirsch", "wildschwein"],
- "fish": ["fische", "seelachs", "forelle", "sardine", "kaviar", "surimi", "fish sauce", "poisson", "pescado", "pesce", "peixe", "vis", "visolie", "ryba", "ryby", "ryb", "saumon", "salmón", "salmone", "salmão", "zalm", "łosoś", "thon", "atún", "tonno", "atum", "tonijn", "tuńczyk", "anchois", "anchoa", "acciugh", "anchova", "ansjovis", "bacalao", "merluza"],
+ "poultry": ["hühner", "gans", "gänsefett", "gänseschmalz", "entenschmalz", "hühnerschmalz", "entenfett", "poulet", "volaille", "dinde", "jambon de dinde", "jambon de poulet", "pollo", "pavo", "jamón de pavo", "tacchino", "frango", "kip", "kippenvlees", "kalkoen", "kurcza", "kurczą", "turkey ham", "chicken ham", "turkey bacon", "chicken bacon", "drób", "drobiow", "indyk", "indycz"],
+ "meat": ["wurst", "salami", "mortadella", "chorizo", "salchicha", "saucisse", "saucisson", "salame", "salsiccia", "linguiça", "kiełbas", "viande", "carne", "vlees", "vleesextract", "mięso", "mięsn", "agneau", "cordero", "agnello", "borrego", "graisse animale", "grasa animal", "grasso animale", "gordura animal", "dierlijk vet", "tłuszcz zwierzęcy", "manteca", "hirsch", "leberkäse"],
+ "fish": ["poissons", "pesci", "fische", "seelachs", "forelle", "sardine", "kaviar", "surimi", "fish sauce", "poisson", "pescado", "pesce", "peixe", "vis", "visolie", "ryba", "ryby", "ryb", "saumon", "salmón", "salmone", "salmão", "zalm", "łosoś", "thon", "atún", "tonno", "atum", "tonijn", "tuńczyk", "anchois", "anchoa", "acciugh", "anchova", "ansjovis", "bacalao", "merluza"],
  "shellfish": ["krustentier", "krill", "crevette", "gambas", "camarones", "camarón", "gamberi", "gamberetti", "camarão", "garnaal", "garnalen", "krewetk", "moules", "mejillones", "cozze", "mosselen", "crustac", "calamar", "langosta"],
- "wine": ["vin", "vin blanc", "vin rouge", "vino", "vinho", "wijn", "wino"],
- "spirits": ["rhum", "bière", "cerveza", "birra", "cerveja", "piwo", "licor", "liquore", "likier"],
+ "wine": ["honigwein", "glühwein", "champagner", "champagne", "prosecco", "wermut", "vin", "vin blanc", "vin rouge", "vino", "vinho", "wijn", "wino"],
+ "spirits": ["rhum", "ron", "bière", "cerveza", "birra", "cerveja", "piwo", "licor", "liquore", "likier"],
  "winevinegar": ["vinaigre d'alcool", "vinagre de alcohol", "vinagre de álcool", "aceto di alcol", "aceto d'alcol", "alcoholazijn", "ocet spirytusowy", "spirit vinegar", "alcohol vinegar"],
  "e441": ["gélatine", "gelatina", "żelatyna", "colágeno", "collagene", "collagène", "collageen", "kolagen"],
 }
+# Wörter aus MORE, die auf Deutsch oder Niederländisch auch in Zusammensetzungen stehen. Alles andere aus MORE ist Französisch, Spanisch,
+# Italienisch, Portugiesisch, Polnisch oder Englisch und gilt nur als ganzes Wort („latte“ steckt sonst in „Blätterteig“).
+COMPOUND = set("""frischkäse schmelzkäse käsepulver weichkäse schnittkäse bergkäse edamer camembert gorgonzola emmental kaaspoeder geitenkaas roomkaas smeltkaas
+ slagroom bloemenhoning hühnereiklar hühnereiklarpulver hühnereigelb hühnereigelbpulver hühnervollei hühnereiweißpulver butterschmalz butterfett süßrahmbutter schlagsahne mascarpone ricotta melkpoeder melkeiwit melksuiker melkvet
+ karnemelk boter weipoeder kaseinat caseïnaat reismilch cashewmilch dinkelmilch erbsenmilch haselnussmilch mandelbutter cashewbutter kokosbutter kokoscreme kokosmelk
+ amandelmelk havermelk sojamelk cacaoboter sheaboter sojaschnetzel sojagranulat sojafleisch eipulver eiweißpulver trockenei trockeneiweiß frischei flüssigei
+ freilandei eiernudeln eierteigwaren eierlikör eiersalat eipoeder honigwein varken varkensvlees reuzel wildschwein griebenschmalz rinder rindfett rindertalg
+ rinderbrühe rundvlees kalfsvlees hühner gänsefett gänseschmalz entenschmalz hühnerschmalz entenfett kippenvlees kalkoen wurst salami mortadella vlees
+ vleesextract hirsch leberkäse fische seelachs forelle sardine kaviar surimi zalm tonijn ansjovis krustentier garnaal garnalen mosselen glühwein champagner
+ prosecco wermut alcoholazijn gélatine collageen kolagen karmijn""".split())
+# Wortstämme (Polnisch und einige lateinische): Sie gelten am Wortanfang („wieprz“ → „wieprzowina“).
+STEMS = """mleczn mleczk indyk kurcza kurczą śmietan serwatk jajeczn wieprz szynk wołow cielęcin drobiow indycz kiełbas mięsn krewetk crustac acciugh calamar""".split()
+# Schmalz allein ist vom Schwein; „Zwiebelschmalz“ und „Apfelschmalz“ gibt es auch aus Pflanzenfett.
+OPEN_INSIDE = ["schmalz"]
+# „Crème“ ist auf Französisch Sahne, sonst oft nur eine Creme.
+OPEN_ALWAYS = ["crème"]
+# Englische und feste Wörter der ersten Listen, ebenfalls nur ganz.
+WHOLE = set("""carmine cochineal|carminic acid|cochonilha|cocciniglia|cochinilla|acide carminique|ácido carmínico|acido carminico|natural red 4|gelatin|beeswax|shellac
+ alcohol|flavouring|flavourings|flavoring|natural flavouring|natural flavour|aromi|aromes|aromas|aromaty|rennet|animal rennet|microbial rennet|vegetarian rennet
+ cheese|cheddar|crème fraîche|whole milk powder|skimmed milk powder|cream|whey|yoghurt|milk protein|coconut milk|cocoa butter|peanut butter|lactic acid|egg yolk
+ egg white|honey|propolis|gelée royale|bacon|pork gelatine|pork gelatin|tallow|beef gelatine|chicken|turkey|poultry|mutton|meat extract|animal fat|fish oil|salmon
+ anchovy|anchovies|shrimp|shrimps|scampi|prawn|prawns|mussels|squid|lobster|oyster|sherry|marsala|cognac|brandy|red wine|white wine|whisky|whiskey|liqueur|vodka
+ amaretto|grape juice|grape juice concentrate|wine vinegar|balsamic vinegar|insect flour|cricket flour|cricket powder|vanilla extract|soy sauce|rice wine|shoyu|mirin
+ vitamin c|vitamin e|natron|agar|glycine|stearic acid|pgpr|datem|essig""".replace("\n", "|").split("|"))
+WHOLE = {w.strip() for w in WHOLE if w.strip()} | {"carmine", "cochineal"}
+WHOLE.discard("carmine cochineal")
+WHOLE |= {k for keys in MORE.values() for k in keys if k not in COMPOUND and k not in STEMS}
+
+RESOURCES = sys.argv[1]
+LANGUAGES = ["fr", "es", "it", "pt", "nl", "pl"]
+translations = {lang: json.load(open(os.path.join(RESOURCES, f"lexicon.{lang}.json"))) for lang in LANGUAGES}
+fat_why = {"de": FAT_DE, "en": FAT_EN, **{lang: translations[lang]["e471"]["why"] for lang in LANGUAGES}}
+SECOND, second_names, second_whole = second_round(fat_why)
+E += SECOND
+WHOLE |= second_whole
+
 for entry in E:
     entry["keys"] += [k for k in MORE.pop(entry["id"], []) if k not in entry["keys"]]
 assert not MORE, MORE.keys()
@@ -300,12 +339,80 @@ y con del el los las al extracto aceite grasa pasta magro polvo concentrado zumo
 o a do dos das com extrato óleo gordura pó sumo en van met het een gemalen gedroogd gedroogde geroosterd geroosterde gehakt biologisch biologische extract olie massa poeder sap puree concentraat
 i z ze w ekstrakt olej tłuszcz miazga proszek koncentrat przecier sok suszony suszone suszona mielony mielona czarny gałka terre mer bay grão nuez noce
 """.split()
+# Bezeichnungen, die eine Zutat nur beschreiben: Klassen der Zusatzstoffe („Säuerungsmittel“) und Verarbeitung („entrahmt“).
+# Sie beweisen allein nichts, machen eine bekannte Zutat aber auch nicht fraglich.
+LABELS = """
+agente agentes agenti agent rivestimento
+säuerungsmittel säureregulator säureregulatoren emulgator emulgatoren stabilisator stabilisatoren verdickungsmittel geliermittel farbstoff farbstoffe konservierungsstoff
+konservierungsstoffe antioxidationsmittel süßungsmittel backtriebmittel trennmittel überzugsmittel feuchthaltemittel festigungsmittel geschmacksverstärker füllstoff schmelzsalz schmelzsalze
+mehlbehandlungsmittel rieselhilfe trägerstoff schaumverhüter schaummittel treibgas packgas süßstoff süßstoffe zuckeraustauschstoff entrahmt entrahmte teilentrahmt pasteurisiert pasteurisierte
+frisch frische frischer frisches fein feine feiner grob mild milde milder konzentriert konzentriertes gezuckert ungesüßt gesalzen gesalzene ungesalzen halb erzeugnis zubereitung mischung misch
+fettarm fettarme fettarmer löslich lösliches geräuchert geräucherte geräucherter gekocht gekochte gekochter gegart gegarte gebraten gebratene filet filets hack mager magere
+pflanzlich pflanzliche pflanzliches pflanzlicher vegan vegane veganer veganes echt echtes echte einfach einfache raps enthält aufgeschlagen modifiziert modifizierte kulturen kultur bakterien säure
+rauch grill haut bestandteil bestandteile bestandteilen anteil gesamt aufguss reifung type typ stark entölt entölter entöltes leicht reduziert angereichert dehydriert gepökelt paniert
+acidity acid regulator regulators acidulant emulsifier emulsifiers stabiliser stabilisers stabilizer stabilizers thickener thickeners thickening gelling agent agents colour colours color colors preservative
+preservatives antioxidant antioxidants sweetener sweeteners raising leavening anti caking anticaking glazing humectant firming enhancer bulking carrier skimmed semi pasteurised pasteurized fresh fine
+concentrated condensed dehydrated salted unsalted smoked cooked roast minced contains from low free full reduced soluble cultured cultures culture solids plain natural pure clarified evaporated sweetened
+acidifiant acidifiants correcteur correcteurs acidité d'acidité émulsifiant émulsifiants stabilisant stabilisants épaississant épaississants gélifiant gélifiants colorant colorants conservateur conservateurs
+antioxydant antioxydants édulcorant édulcorants poudres lever levante enrobage d'enrobage humectant affermissant exhausteur antiagglomérant écrémé écrémée demi entier entière frais fraîche pasteurisé
+pasteurisée concentrée réhydraté fumé fumée cuit cuite salé doux douce contient naturel naturelle naturels naturelles solides ferments fermenté végétale
+acidulante acidulantes corrector correctores acidez emulgente emulgentes estabilizante estabilizantes espesante espesantes gelificante gelificantes colorante colorantes conservador conservadores conservante
+conservantes antioxidante antioxidantes edulcorante edulcorantes gasificante gasificantes antiaglomerante recubrimiento humectante potenciador potenciadores desnatada desnatado semidesnatada entera entero
+fresco fresca pasteurizada pasteurizado concentrada ahumado cocido cocida contiene naturales sólidos fermentos
+acidificante correttore correttori acidità emulsionante emulsionanti stabilizzante stabilizzanti addensante addensanti gelificanti coloranti conservanti antiossidante antiossidanti edulcoranti lievitante lievitanti
+lievitazione antiagglomerante rivestimento esaltatore scremato intero intera pastorizzato pastorizzata affumicato cotto cruda crudo contiene naturale naturali fermenti freschi
+regulador reguladores emulsionantes estabilizador estabilizadores espessante espessantes corante corantes levedante levedantes revestimento intensificador magro meio gordo inteiro pasteurizado fumado cozido
+contém natural naturais fermentos
+voedingszuur voedingszuren zuurteregelaar zuurteregelaars emulgatoren stabilisatoren verdikkingsmiddel verdikkingsmiddelen geleermiddel kleurstof kleurstoffen conserveermiddel conserveermiddelen
+antioxidanten zoetstof zoetstoffen rijsmiddel rijsmiddelen antiklontermiddel glansmiddel glansmiddelen smaakversterker smaakversterkers halfvolle volle vol magere mager gepasteuriseerd gepasteuriseerde verse vers
+gerookt gerookte gekookt gekookte bevat natuurlijk natuurlijke gezouten ongezouten ingedikt
+regulator regulatory kwasowości emulgatory stabilizator stabilizatory substancja substancje zagęszczająca zagęszczające żelująca barwnik barwniki konserwująca konserwujące konserwant przeciwutleniacz przeciwutleniacze
+słodząca słodzące spulchniająca spulchniające przeciwzbrylająca glazurująca glazurujące wzmacniacz odtłuszczone odtłuszczony pełne pełny pełnotłuste pasteryzowane pasteryzowana świeże świeży świeża
+wędzony wędzona gotowany gotowana zawiera naturalny naturalna naturalne zagęszczony zagęszczone częściowo roślinna roślinne roślinnego
+""".split()
+WORDS += LABELS
+WEAK += LABELS
+WEAK += """flakes isolate reduced plantbased vegan flocons purée protéines protéine râpée râpé gomme vegan végane végétal proteína proteínas rallado granos negra vegano vegana veganos proteine
+ grattugiato vegani fiocchi crema ralado preta vegetais eiwit blaadjes geraspte zwarte veganistische plantaardig proszku białko białka wegańska wegańskie wegański wiórki rind""".split()
+PARTS += [w for w in """erzeugnis zubereitung mischung misch frisch säure bakterien kulturen kultur filet rauch halb gersten grütze stoff rahm haltige haltig brot sojaöl rapsöl olivenöl
+ sonnenblumenöl maiskeim traubenkern weizenkeim hart""".split() if w != "rahm"]
+WEAK += "erzeugnis zubereitung mischung misch frisch säure bakterien kulturen kultur filet rauch halb stoff haltige haltig brot hart".split()
+# Häufige schlichte Zutaten, die bisher als unbekannt galten (Nachprüfung N8).
+PARTS += """koch jodsalz gelbwurz kreuz piment chicorée pastinaken steckrüben wirsing radieschen kresse estragon wacholder kokosraspel haferdrink reisdrink kochsalz traubenzucker blatt blätter seitan tempeh
+ shiitake kidney kidneybohnen austernpilz austernpilze steinpilze pfifferlinge butternuss butternut kohlrabi fettarmes flachs schrot mehle""".split()
+WEAK += "blatt blätter schrot mehle fettarmes".split()
+WORDS += """kochsalz siedesalz speisesalz steinsalz jodsalz traubenzucker milchfrei weintrauben traubenkerne
+ table rock grape grapes fibres chicory parsnip beetroot corn cornflour cornstarch sweetcorn
+ table gemme bicarbonate betterave raisin raisins amidons chicorée avoine cacahuètes cacahuète
+ común bicarbonato fresas remolacha achicoria maicena anís uva uvas copos jarabes frutos
+ fiocchi iodato bicarbonato barbabietola cicoria uva uve pomodorini
+ flocos mesa iodado bicarbonato beterraba chicória uva uvas frutos
+ keukenzout tafelzout biet bieten cichorei druiven havervlokken tarwezetmeel maïszetmeel aardappelzetmeel zonnebloemolie raapolie palmolie kokosolie olijfolie pinda's pindas walnoten cashewnoten palmvet
+ kuchenna spożywcza jodowana burak buraki cykoria winogrona płatki skrobi pszenne pszenny kukurydziane ryżowy włoskie nerkowce palmowa kokosowe
+ rolled flakes squash kidney seitan isolate desiccated eggplant aubergine shiitake rind orange lemon reduced plantbased vegan
+ flocons maltodextrine purée épinards laitue haricots rouges protéines protéine râpée râpé noix origan dattes gomme guar pleurotes champignon champignons vegan végane végétal d'orge d'olive
+ espinacas lechuga proteína proteínas guisante rallado setas champiñones granos negra frambuesas pasas dátiles vegano vegana veganos
+ sale spinaci lattuga proteine pisello glutine grattugiato funghi noce lamponi uvetta datteri vegano vegana vegani cocco d'orzo d'avena fiocchi crema
+ azeite cacau cajus espinafres alface proteína proteínas ervilha ralado cogumelos preta noz noz-moscada passas tâmaras framboesas vegetais vegano vegana alho-francês francês
+ tarwemeel volkoren maltodextrine spinazie blaadjes sla kikkererwten kidneybonen eiwit erwteneiwit soja-eiwit haverdrank geraspte oesterzwammen mosterdzaad zwarte peper nootmuskaat rozijnen dadels vegan
+ veganistische plantaardig
+ pełnoziarnista semolina pszenicy durum słodu jęczmiennego proszku szpinak sałata białko białka grochu sojowe wegańska wegańskie wegański wiórki pieczarki boczniaki drożdżowy cytryny jabłkowy daktyle
+""".split()
 PLAIN = {"parts": sorted(set(PARTS) - {"wein"}), "words": sorted(set(WORDS) - {"salsa"}), "weak": sorted(set(WEAK) - {"agave"})}
 
 # Prüfung
 for x in E:
     for kk in x["keys"]:
         assert kk == kk.lower(), kk
-ids = [x["id"] for x in E]; assert len(ids) == len(set(ids))
-json.dump({"version": "2026-11", "valid_until": "2027-11", "entries": E, "plain": PLAIN}, open(sys.argv[1], "w"), ensure_ascii=False, indent=1)
+ids = [x["id"] for x in E]; assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
+numbers = [x["e"] for x in E if x["e"]]; assert len(numbers) == len(set(numbers))
+MATCHING = {"whole": sorted(WHOLE), "stems": STEMS, "open_inside": OPEN_INSIDE, "open_always": OPEN_ALWAYS}
+json.dump({"version": "2026-12", "valid_until": "2027-11", "entries": E, "plain": PLAIN, "matching": MATCHING},
+          open(os.path.join(RESOURCES, "Lexicon.json"), "w"), ensure_ascii=False, indent=1)
+for lang in LANGUAGES:
+    merged = {**translations[lang], **second_names[lang]}
+    missing = [i for i in ids if i not in merged]
+    assert not missing, (lang, missing)
+    with open(os.path.join(RESOURCES, f"lexicon.{lang}.json"), "w") as out:
+        out.write(json.dumps(merged, ensure_ascii=False, indent=2) + "\n")
 print(len(E), "Einträge")

@@ -159,6 +159,7 @@ struct HomeView: View {
         let waiting = checks.filter(\.waitsForAnswer).count
         return VStack(alignment: .leading, spacing: 0) {
             titleRow(check, profile)
+            TracesText(reading: check.reading, size: 15)
             MarkerHero(title: item.ingredient.printed, field: item.field, verdict: item.worst).padding(.top, 10)
             if let asked = check.askedMakerAt {
                 Text(HomeWording.asked(asked)).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
@@ -209,6 +210,7 @@ struct HomeView: View {
                     .multilineTextAlignment(.leading)
                 StatusMark(status: status, size: 17)
                 if !results.isEmpty { MarkedText(short: results, incomplete: status == .incomplete, size: 23, line: 39, tint: ZKStyle.ink) }
+                TracesText(reading: check.reading, size: 15)
             }
             .padding(.top, 10)
             .frame(maxWidth: .infinity, alignment: .leading)

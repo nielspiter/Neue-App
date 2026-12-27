@@ -49,6 +49,7 @@ EHRLICH GESAGT
 - Ist die Liste nicht ganz lesbar, bleibt das Ergebnis offen und du fotografierst den Rest.
 - Kennt die Tabelle eine Zutat nicht, schätzt die KI sie ein. Eine solche Vermutung gilt höchstens als fraglich, nie als unbedenklich.
 - Entscheidend sind immer die Angaben des Herstellers, das Siegel oder deine religiöse Stelle.
+- Nicht für Allergien: Lies dafür immer die Packung.
 - Die Zutaten-Tabelle ist von Listinta nach allgemeinem Fachwissen zusammengestellt, ohne Gewähr. Namen und E-Nummern folgen der EU-Zusatzstoffliste.
 
 DATENSCHUTZ
@@ -85,6 +86,7 @@ HONESTLY SPEAKING
 - If the list is not fully readable, the result stays open and you photograph the rest.
 - If the table does not know an ingredient, the AI estimates it. Such a guess counts as unclear at best, never as an all-clear.
 - What counts is always the manufacturer's information, the seal, or your religious authority.
+- Not for allergies: always read the pack for those.
 - The ingredient table was compiled by Listinta from general knowledge; accuracy is not guaranteed. Names and E-numbers follow the EU list of food additives.
 
 PRIVACY
@@ -121,7 +123,7 @@ Pfade relativ zu `Apps/Zutatenklar/`, außer wo `Packages/` oder `proxy/` steht.
 | 7 | Grund je Zutat („Weil …“) | `Sources/Rules.swift:134` `evaluate` (`reason`); `why.*`-Texte in `Localizable.strings` |
 | 8 | Quelle der Einstufung (Tabelle, Packung, eigene Angabe, KI-Vermutung) | `Sources/Rules.swift:28` `Basis`; `evaluate` setzt `.table/.label/.user/.ai` |
 | 9 | Urteil rechnet das iPhone, gleicher Text + Profil = gleiches Ergebnis | `Sources/Rules.swift:133` (Kommentar A9), `:225` `results`; KI liest nur: `proxy/src/recipes/halal.ts` Systemtext („READ and CLASSIFY, never to judge“) |
-| 10 | Eingebaute Zutaten-Tabelle, ohne Netz | `Resources/Lexicon.json` (97 Einträge, Version 2026-11, gültig bis 2027-11); `Sources/Lexicon.swift:113` `load(bundle:)` |
+| 10 | Eingebaute Zutaten-Tabelle, ohne Netz | `Resources/Lexicon.json` (219 Einträge, Version 2026-12, gültig bis 2027-11); `Sources/Lexicon.swift:113` `load(bundle:)` |
 | 11 | Strittige Punkte selbst entscheiden (Alkohol im Aroma, Karmin, Meeresfrüchte) | `Sources/Models.swift:144` `Topic` (alcohol, insect, shellfish), `:158` `TopicChoice`; `Sources/Rules.swift:134` `evaluate` (Abschnitt „Strittiger Punkt“) |
 | 12 | Fertige Herstellerfrage zum Kopieren oder Teilen | `Sources/Rules.swift:300` `MakerQuestion`; `Sources/Views/Sheets.swift:122` `AskMakerSheet` (`ShareLink` `:157`) |
 | 13 | Erinnerung nach einer Woche (bei erlaubten Mitteilungen) | `Sources/ZutatenklarApp.swift:56` `AnswerReminder` (`afterDays: 7`, `requestPermission`); Aufruf `Sources/Views/Sheets.swift:180` |
@@ -149,7 +151,7 @@ Pfade relativ zu `Apps/Zutatenklar/`, außer wo `Packages/` oder `proxy/` steht.
 ## Bewusst nicht im Store-Text
 
 - Keine Preise (stehen in App Store Connect), keine Bewertungen, kein „Nr. 1“, keine Vergleiche mit Wettbewerbern.
-- Keine Wörter „geprüft halal“, „garantiert“, „sicher“, „zertifiziert“; nichts zu Gesundheit, Allergien, Verträglichkeit oder Heilung. Zutatenklar ist keine Allergen-App (Allergene sind nicht Teil des Funktionsumfangs).
+- Keine Wörter „geprüft halal“, „garantiert“, „sicher“, „zertifiziert“; nichts zu Gesundheit, Verträglichkeit oder Heilung. Zu Allergien nur die eine Absage „Nicht für Allergien“ (wie im Ergebnis der App). Zutatenklar ist keine Allergen-App (Allergene sind nicht Teil des Funktionsumfangs).
 - Kein „ohne Ortsangaben“ (nicht bestätigt) und kein „nicht zum Training verwendet“ im Store-Text (Zusage des KI-Dienstes).
 - Keine Aussage zur Familienfreigabe, bevor Niels sie in App Store Connect einschaltet (`APP.md`).
 

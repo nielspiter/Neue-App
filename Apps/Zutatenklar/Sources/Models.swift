@@ -18,10 +18,19 @@ struct LabelReading: Codable, Equatable {
     var joined: Bool? = nil
     /// Der Nutzer hat mit der Packung verglichen und die Liste für vollständig erklärt.
     var confirmed: Bool? = nil
+    /// Sagt die Auswertung, ob Anfang und Ende der Liste zu sehen sind und ob mehrere Fotos lückenlos aneinander anschließen;
+    /// `nil` bei älteren Prüfungen.
+    var showsStart: Bool? = nil
+    var showsEnd: Bool? = nil
+    var gapless: Bool? = nil
+    /// Textstellen aus dem Volltext, von denen die Person gesagt hat, dass sie keine Zutaten sind (gefaltet).
+    var notIngredients: [String]? = nil
 
     enum CodingKeys: String, CodingKey {
         case isIngredientList = "is_ingredient_list", readable, product, rawText = "raw_text", ingredients, seals
         case mayContain = "may_contain", photoTip = "photo_tip", joined, confirmed
+        case showsStart = "shows_start", showsEnd = "shows_end", gapless
+        case notIngredients = "not_ingredients"
     }
 
     /// Wie gut die Liste gelesen ist, in Worten.
@@ -37,6 +46,8 @@ struct LabelReading: Codable, Equatable {
 
     /// Hängt den Rest der Liste an. Was schon da ist, kommt nicht doppelt; gestrichen wird nie etwas (ein abgeschnittenes
     /// Wort bleibt stehen und gilt als fraglich, bis der Nutzer es berichtigt).
+    /// Ob zwischen zwei Fotos etwas fehlt, sieht die App nicht. Die Liste bleibt darum immer „nicht vollständig“, auch wenn das
+    /// zweite Foto für sich scharf ist, bis die Person mit der Packung verglichen und bestätigt hat (Nachprüfung N1).
     func appending(_ rest: LabelReading) -> LabelReading {
         var copy = self
         var known = Set(ingredients.map { Lexicon.fold($0.printed) })
@@ -44,7 +55,11 @@ struct LabelReading: Codable, Equatable {
         for seal in rest.seals where !copy.seals.contains(seal) { copy.seals.append(seal) }
         for trace in rest.mayContain where !copy.mayContain.contains(trace) { copy.mayContain.append(trace) }
         copy.rawText = [rawText, rest.rawText].filter { !$0.isEmpty }.joined(separator: "\n")
-        copy.readable = rest.readable == .full ? .full : .partial
+        copy.readable = .partial
+        copy.confirmed = nil
+        copy.showsStart = nil
+        copy.showsEnd = nil
+        copy.gapless = nil
         copy.photoTip = rest.photoTip
         copy.joined = true
         if copy.product.name.isEmpty { copy.product = rest.product }
@@ -53,6 +68,31 @@ struct LabelReading: Codable, Equatable {
 
     /// Brauchbar = eine Zutatenliste, die wenigstens teilweise lesbar ist. Sonst kostet das Foto keine Gratis-Prüfung.
     var isUsable: Bool { isIngredientList && readable != .unreadable && !ingredients.isEmpty }
+
+    /// Frisch von der Kamera: vollständig nur, wenn Anfang und Ende der Liste belegt sind, bei mehreren Fotos („Rest der Liste“) auch die
+    /// Überlappung. Sonst fragt die App, ob alles da ist.
+    func fromPhotos(_ count: Int) -> LabelReading {
+        guard readable == .full, confirmed != true else { return self }
+        if showsStart == true, showsEnd == true, count < 2 || gapless == true { return self }
+        var copy = self
+        copy.readable = .partial
+        copy.joined = true
+        return copy
+    }
+
+    /// Übernimmt Zutaten, die nur im Volltext stehen, in die Aufzählung.
+    func adding(_ missing: [ReadIngredient]) -> LabelReading {
+        var copy = self
+        copy.ingredients += missing
+        return copy
+    }
+
+    /// „Gehört nicht zu den Zutaten“: Diese Textstellen melden sich nicht wieder.
+    func ignoring(_ missing: [ReadIngredient]) -> LabelReading {
+        var copy = self
+        copy.notIngredients = (notIngredients ?? []) + missing.map { Lexicon.fold($0.printed) }
+        return copy
+    }
 
     /// Aufgeräumt: leere Einträge weg, E-Nummern einheitlich ("e 471" → "E471").
     var cleaned: LabelReading {
@@ -68,6 +108,8 @@ struct LabelReading: Codable, Equatable {
             return item
         }
         copy.seals = seals.filter { !$0.label.trimmingCharacters(in: .whitespaces).isEmpty }
+        // „Vollständig“ gilt nur, wenn Anfang und Ende der Liste zu sehen sind.
+        if copy.readable == .full, confirmed != true, showsStart == false || showsEnd == false { copy.readable = .partial }
         copy.mayContain = mayContain.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         return copy
     }

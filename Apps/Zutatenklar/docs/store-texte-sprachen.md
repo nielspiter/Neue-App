@@ -49,6 +49,7 @@ POUR ÊTRE HONNÊTE
 - L'app affiche les labels présents sur l'emballage, mais ne les vérifie pas et ne change donc pas le niveau à cause d'eux.
 - Si la liste n'est pas entièrement lisible, le résultat est au mieux « Douteux », avec une demande de nouvelle photo.
 - Ce qui compte, ce sont toujours les indications du fabricant, le label ou ton autorité religieuse.
+- Pas pour les allergies : pour cela, lis toujours l’emballage.
 - Le tableau d'ingrédients a été établi par Listinta à partir de connaissances spécialisées générales, à titre indicatif. Les noms et les codes E suivent la liste des additifs alimentaires de l'UE.
 
 CONFIDENTIALITÉ
@@ -105,6 +106,7 @@ CON SINCERIDAD
 - La app muestra los sellos del envase, pero no los comprueba y por eso no cambian el nivel.
 - Si la lista no se lee del todo, el resultado es como mucho «Dudoso», con la petición de una foto nueva.
 - Lo decisivo son siempre los datos del fabricante, el sello o tu autoridad religiosa.
+- No sirve para alergias: para eso, lee siempre el envase.
 - Listinta ha elaborado la tabla de ingredientes a partir de conocimientos técnicos generales, a título orientativo. Los nombres y números E siguen la lista de aditivos alimentarios de la UE.
 
 PRIVACIDAD
@@ -161,6 +163,7 @@ IN TUTTA ONESTÀ
 - L'app mostra i bollini sulla confezione, ma non li verifica e quindi non cambiano il livello.
 - Se l'elenco non è del tutto leggibile, il risultato è al massimo «Dubbio», con la richiesta di una nuova foto.
 - Contano sempre le indicazioni del produttore, il bollino o la tua autorità religiosa.
+- Non per le allergie: per quelle leggi sempre la confezione.
 - La tabella degli ingredienti è stata compilata da Listinta in base a conoscenze tecniche generali, a titolo indicativo. Nomi e numeri E seguono l'elenco UE degli additivi alimentari.
 
 PRIVACY
@@ -217,6 +220,7 @@ COM HONESTIDADE
 - A app mostra os selos da embalagem, mas não os verifica e, por isso, não alteram o nível.
 - Se a lista não estiver totalmente legível, o resultado é no máximo «Duvidoso», com o pedido de uma nova foto.
 - O que conta são sempre as indicações do fabricante, o selo ou a tua autoridade religiosa.
+- Não serve para alergias: para isso, lê sempre a embalagem.
 - A tabela de ingredientes foi elaborada pelo Listinta com base em conhecimentos técnicos gerais, a título indicativo. Os nomes e números E seguem a lista de aditivos alimentares da UE.
 
 PRIVACIDADE
@@ -273,6 +277,7 @@ EERLIJK GEZEGD
 - Keurmerken op de verpakking toont de app wel, maar controleert ze niet en verandert daarom het niveau niet.
 - Is de lijst niet helemaal leesbaar, dan is het resultaat hooguit 'Twijfelachtig', met het verzoek om een nieuwe foto.
 - Doorslaggevend zijn altijd de gegevens van de fabrikant, het keurmerk of je religieuze instantie.
+- Niet voor allergieën: lees daarvoor altijd de verpakking.
 - De ingrediëntentabel is door Listinta samengesteld op basis van algemene vakkennis, onder voorbehoud. Namen en E-nummers volgen de EU-lijst van levensmiddelenadditieven.
 
 PRIVACY
@@ -329,6 +334,7 @@ SZCZERZE MÓWIĄC
 - Znaki na opakowaniu aplikacja wyświetla, ale ich nie sprawdza, więc nie zmieniają one poziomu.
 - Jeśli lista nie jest w pełni czytelna, wynik to najwyżej „Wątpliwe”, z prośbą o nowe zdjęcie.
 - Rozstrzygające są zawsze informacje producenta, znak na opakowaniu lub twoja instytucja religijna.
+- Nie przy alergiach: w takim przypadku zawsze czytaj opakowanie.
 - Tabelę składników Listinta opracowała na podstawie ogólnej wiedzy fachowej; ma ona charakter orientacyjny. Nazwy i numery E są zgodne z unijnym wykazem dodatków do żywności.
 
 PRYWATNOŚĆ

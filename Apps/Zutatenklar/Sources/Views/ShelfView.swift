@@ -247,12 +247,13 @@ enum ShelfExport {
             lines.append(T("mark.pair", diet.title, product.headline))
             for note in product.notes { lines.append("   \(note)") }
         }
+        if let traces = TraceLine.short(reading) { lines.append(traces) }
         let flagged = results.filter { $0.worst != .fits }.sorted { $0.worst > $1.worst }
         if !flagged.isEmpty {
             lines.append("")
             for item in flagged { lines.append("• \(item.listLabel)") }
         }
-        lines += ["", T("shelf.export.foot")]
+        lines += ["", T("shelf.export.foot"), T("result.allergy")]
         return lines.joined(separator: "\n")
     }
 
@@ -263,8 +264,9 @@ enum ShelfExport {
             let status = Rules.status(check, profile: profile)
             let brand = check.brand.isEmpty ? "" : " (\(check.brand))"
             lines.append("\(check.listDone ? "☑" : "☐") \(check.displayName)\(brand) · \(status.word)")
+            if let traces = TraceLine.short(check.reading) { lines.append("   \(traces)") }
         }
-        lines += ["", T("shelf.export.foot")]
+        lines += ["", T("shelf.export.foot"), T("result.allergy")]
         return lines.joined(separator: "\n")
     }
 
@@ -286,9 +288,10 @@ enum ShelfExport {
                 }
             }
             if !notes.isEmpty { line += "\n   " + notes.joined(separator: " ") }
+            if let traces = TraceLine.short(reading) { line += "\n   " + traces }
             lines.append(line)
         }
-        lines += ["", T("shelf.export.foot")]
+        lines += ["", T("shelf.export.foot"), T("result.allergy")]
         return lines.joined(separator: "\n")
     }
 }
@@ -437,6 +440,7 @@ struct ShoppingLine: View {
                     MarkedText(words: MarkedWord.split(Array(flagged.prefix(3)), closing: ""), size: 15, line: 24, tint: ZKStyle.mute,
                                rest: max(0, flagged.count - 3))
                 }
+                if !check.listDone { TracesText(reading: check.reading) }
             }
             .padding(.top, 2)
         }
@@ -444,7 +448,7 @@ struct ShoppingLine: View {
         .padding(.vertical, 12)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(([check.displayName, status.word] + flagged.map(\.listLabel)).joined(separator: ", "))
+        .accessibilityLabel(([check.displayName, status.word] + flagged.map(\.listLabel) + [TraceLine.short(check.reading)].compactMap { $0 }).joined(separator: ", "))
         .accessibilityAddTraits(check.listDone ? [.isButton, .isSelected] : .isButton)
     }
 

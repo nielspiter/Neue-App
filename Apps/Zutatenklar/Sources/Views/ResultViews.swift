@@ -22,6 +22,7 @@ struct ScanResultScreen: View {
     @State private var check: Check?
     /// Dasselbe Produkt wurde schon einmal geprüft (am Namen erkannt).
     @State private var previous: Check?
+    @State private var saveFailed = false
 
     var body: some View {
         NavigationStack {
@@ -31,7 +32,7 @@ struct ScanResultScreen: View {
                                    message: reading.photoTip.isEmpty ? T("result.none.body") : reading.photoTip,
                                    actionTitle: T("result.none.retake"), action: onRetake)
                 } else if let check {
-                    CheckResultContent(check: check, isDemo: isDemo, onNext: onRetake, onRest: { onRest(check) }, previous: previous)
+                    CheckResultContent(check: check, isDemo: isDemo, onNext: onRetake, onRest: isDemo ? nil : { onRest(check) }, previous: previous)
                 } else {
                     ProgressView()
                 }
@@ -47,23 +48,37 @@ struct ScanResultScreen: View {
             .toolbarBackground(ZKStyle.page, for: .navigationBar)
         }
         .onAppear(perform: save)
+        .alert(T("save.failed"), isPresented: $saveFailed) {
+            Button(T("common.done"), role: .cancel) {}
+        } message: {
+            Text(T("save.failed.d"))
+        }
+    }
+
+    private func persist() {
+        do { try context.save() } catch { saveFailed = true }
     }
 
     private func save() {
         guard check == nil, reading.isUsable else { return }
+        // Beispiel statt Auswertung: nur zeigen. Es ist nicht das Produkt der Person und gehört nicht in den Verlauf.
+        if isDemo {
+            check = Check(reading: reading, photo: nil)
+            return
+        }
         if let continuing {
             // Der Rest gehört zur angefangenen Prüfung: anhängen statt eine zweite anzulegen.
             continuing.reading = (continuing.reading ?? LabelReading.empty).appending(reading)
             if continuing.productName.isEmpty { continuing.productName = reading.product.name }
             if continuing.brand.isEmpty { continuing.brand = reading.product.brand }
-            try? context.save()
+            persist()
             check = continuing
             return
         }
         let new = Check(reading: reading, photo: ImagePrep.thumbnailJPEG(image) ?? image.jpegData(compressionQuality: 0.6))
         previous = Self.earlier(than: new, in: context)
         context.insert(new)
-        try? context.save()
+        persist()
         check = new
         Achievements.evaluate(context: context, badges: badges)
         core.notePositiveMoment()
@@ -136,6 +151,8 @@ struct CheckResultContent: View {
     @State private var lexiconEntry: LexiconEntry?
     @State private var showProfile = false
     @State private var saveFailed = false
+    /// Zutaten, deren eigene Angabe nach einer Berichtigung nicht mehr gilt.
+    @State private var lostOverrides: [String] = []
     @State private var card: Image?
     @State private var answered = false
 
@@ -156,11 +173,13 @@ struct CheckResultContent: View {
         let products = profile.diets.map { Rules.product($0, results: results, reading: reading) }
         let status = Rules.status(reading, overrides: check.overrides, profile: profile)
         let bar = ResultBar(status: status, canAsk: !isDemo && !MakerQuestion.uniqueQuestions(results).isEmpty,
-                            onAsk: { asking = true }, onNext: onNext, onRest: onRest)
+                            onAsk: { asking = true }, onNext: onNext, onRest: reading.readable == .full ? nil : onRest)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                if isDemo { demoNote.padding(.bottom, 16) }
                 ResultVerdict(check: check, reading: reading, results: results, products: products, status: status, profile: profile,
-                              showsTapHint: !tapSeen && !big, onConfirm: confirmComplete)
+                              showsTapHint: !tapSeen && !big, onConfirm: confirmComplete,
+                              onAdd: { change(reading.adding($0)) }, onIgnore: { change(reading.ignoring($0)) })
                 // Größte Schrift: Die Knöpfe laufen mit, statt den halben Bildschirm zu verdecken.
                 if big {
                     bar.padding(.top, 20)
@@ -183,7 +202,6 @@ struct CheckResultContent: View {
                 }
                 remarks(reading: reading, products: products).padding(.top, 20)
                 footer(reading: reading).padding(.top, 24)
-                if isDemo { DemoPill().padding(.top, 16) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, ZKStyle.margin)
@@ -200,7 +218,7 @@ struct CheckResultContent: View {
             ZKBarItem(placement: .topBarTrailing) {
                 HStack(spacing: 8) {
                     shareMenu
-                    keepButton
+                    if !isDemo { keepButton }
                 }
             }
         }
@@ -230,6 +248,9 @@ struct CheckResultContent: View {
         .sheet(isPresented: $editText) {
             EditTextSheet(reading: reading, name: check.productName, brand: check.brand) { updated, name, brand in
                 selected = nil
+                let carried = OverrideCarry.apply(check.overrides, from: reading, to: updated)
+                if carried.overrides != check.overrides { check.overrides = carried.overrides }
+                lostOverrides = carried.lost
                 check.reading = updated
                 check.productName = name
                 check.brand = brand
@@ -266,6 +287,25 @@ struct CheckResultContent: View {
         } message: {
             Text(T("save.failed.d"))
         }
+        .alert(T("edit.lost"), isPresented: Binding(get: { !lostOverrides.isEmpty && !editText }, set: { if !$0 { lostOverrides = [] } })) {
+            Button(T("common.done"), role: .cancel) {}
+        } message: {
+            Text(T("edit.lost.d", lostOverrides.joined(separator: ", ")))
+        }
+    }
+
+    /// Ohne Verbindung zur Auswertung: Das Beispiel ist oben als Beispiel benannt.
+    private var demoNote: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("demo.title")).font(ZKStyle.text(17, weight: .semibold))
+            Text(T("demo.d")).font(ZKStyle.text(15))
+        }
+        .foregroundStyle(ZKStyle.ink)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ZKStyle.soft, in: RoundedRectangle(cornerRadius: ZKStyle.smallCorner, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Handlungen
@@ -293,7 +333,9 @@ struct CheckResultContent: View {
         var all = check.overrides
         all[Rules.key(item.ingredient)] = override
         check.overrides = all
-        if override != nil, check.askedMakerAt != nil {
+        // Die Erinnerung bleibt, bis zu jeder gestellten Frage eine Angabe da ist.
+        let results = Rules.results(for: reading, overrides: [:], profile: profile)
+        if override != nil, check.askedMakerAt != nil, MakerQuestion.allAnswered(results, overrides: all) {
             check.makerAnswered = true
             AnswerReminder.cancel(for: check)
         }
@@ -302,7 +344,12 @@ struct CheckResultContent: View {
     }
 
     private func confirmComplete() {
-        check.reading = reading.confirmedComplete
+        change(reading.confirmedComplete)
+    }
+
+    private func change(_ updated: LabelReading) {
+        selected = nil
+        check.reading = updated
         persist()
     }
 
@@ -373,7 +420,6 @@ struct CheckResultContent: View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(reading.seals, id: \.self) { SealRow(seal: $0) }
             if products.contains(where: { $0.diet == .kosher }) { Text(T("note.kosher")) }
-            if !reading.mayContain.isEmpty { Text(T("result.traces", reading.mayContain.joined(separator: ", "))) }
             if impact {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("topic.applied.line"))
@@ -508,8 +554,12 @@ struct ResultVerdict: View {
     let profile: DietProfile
     let showsTapHint: Bool
     let onConfirm: () -> Void
+    /// Nur im Volltext gefundene Zutaten übernehmen oder als „keine Zutat“ abhaken.
+    let onAdd: ([ReadIngredient]) -> Void
+    let onIgnore: ([ReadIngredient]) -> Void
 
     var body: some View {
+        let missing = Rules.missing(in: reading)
         VStack(alignment: .leading, spacing: 0) {
             if status == .incomplete {
                 incomplete
@@ -518,7 +568,14 @@ struct ResultVerdict: View {
                 causes.padding(.top, 12)
                 product.padding(.top, 8)
             }
+            if !missing.isEmpty { gap(missing) }
             if products.count > 1 { perDiet.padding(.top, 14) }
+            // Beides gehört zum Urteil: was als Spur darin sein kann, und wofür das Ergebnis nicht gedacht ist.
+            VStack(alignment: .leading, spacing: 6) {
+                if let traces = TraceLine.full(reading) { Text(traces) }
+                Text(T("result.allergy"))
+            }
+            .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink).padding(.top, 12)
             ForEach(extraNotes(status), id: \.self) { note in
                 Text(note).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).padding(.top, 8)
             }
@@ -527,6 +584,20 @@ struct ResultVerdict: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Eine Zutat steht im gelesenen Text, aber nicht in der Aufzählung.
+    private func gap(_ missing: [ReadIngredient]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if status != .incomplete || reading.readable != .full {
+                Text(T("result.gap.title")).font(ZKStyle.text(17, weight: .semibold)).accessibilityAddTraits(.isHeader)
+            }
+            Text(T("result.gap.d", Rules.missingNames(missing))).font(ZKStyle.text(17))
+            Button(T("result.gap.add")) { onAdd(missing) }.buttonStyle(ZKBlockButtonStyle(kind: .soft, wide: false, height: 44))
+            Button(T("result.gap.ignore")) { onIgnore(missing) }.buttonStyle(ZKLinkButtonStyle())
+        }
+        .foregroundStyle(ZKStyle.ink)
+        .padding(.top, 14)
     }
 
     // MARK: Urteil und Foto
@@ -632,7 +703,8 @@ struct ResultVerdict: View {
     @ViewBuilder private var incomplete: some View {
         // Ein zweites Foto ist schon angehängt: Ob die Liste jetzt ganz da ist, sieht nur, wer die Packung in der Hand hat.
         let joined = reading.joined == true
-        let title = Text(joined ? T("result.joined.title") : T("result.missing.title"))
+        let open = reading.readable != .full
+        let title = Text(!open ? T("result.gap.title") : joined ? T("result.joined.title") : T("result.missing.title"))
             .font(ZKStyle.head(34)).foregroundStyle(ZKStyle.ink)
         if check.photo == nil {
             title.accessibilityAddTraits(.isHeader)
@@ -648,9 +720,15 @@ struct ResultVerdict: View {
             }
         }
         product.padding(.top, 10)
-        Text(joined ? T("result.joined.d") : T("result.missing.d")).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
+        if open {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(joined ? T("result.joined.d") : T("result.missing.d")).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
+                if joined { Text(T("result.joined.why")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute) }
+                Text(T("scan.rest.free")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+            }
             .padding(.top, 8)
-        if joined {
+        }
+        if open, joined {
             Button(T("result.joined.yes"), action: onConfirm).buttonStyle(ZKBlockButtonStyle()).padding(.top, 14)
         }
     }
@@ -676,8 +754,10 @@ struct ResultVerdict: View {
     private func extraNotes(_ status: CheckStatus) -> [String] {
         var seen = Set<String>()
         let shown = ResultWording.reason(results: results, products: products, status: status)
+        // Der Abgleich mit dem Volltext hat oben einen eigenen Absatz mit Knöpfen.
+        let gap = T("note.missing", Rules.missingNames(Rules.missing(in: reading)))
         return products.flatMap(\.notes).filter { note in
-            if note == shown || (status == .incomplete && note == T("note.partial")) { return false }
+            if note == shown || note == gap || (status == .incomplete && note == T("note.partial")) { return false }
             return seen.insert(note).inserted
         }
     }
@@ -938,10 +1018,12 @@ struct ShareCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(ZKStyle.paper, in: RoundedRectangle(cornerRadius: ZKStyle.smallCorner, style: .continuous))
             }
+            TracesText(reading: reading, size: 14)
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("share.card.meta", check.date.fullDay, Lexicon.shared.version))
                     .font(ZKStyle.text(12, weight: .semibold)).foregroundStyle(ZKStyle.mute)
                 Text(T("shelf.export.foot")).font(ZKStyle.text(11)).foregroundStyle(ZKStyle.mute)
+                Text(T("result.allergy")).font(ZKStyle.text(11)).foregroundStyle(ZKStyle.mute)
             }
         }
         .padding(20)

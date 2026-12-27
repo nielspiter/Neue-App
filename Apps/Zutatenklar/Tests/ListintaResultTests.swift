@@ -229,7 +229,10 @@ final class ListintaResultTests: XCTestCase {
         XCTAssertEqual(joined.readable, .partial, "nur ein Teil auf dem zweiten Foto: noch keine Entwarnung")
         XCTAssertEqual(joined.joined, true)
         XCTAssertEqual(Rules.status(joined, overrides: [:], profile: vegan), .conflicts)
-        XCTAssertEqual(first.appending(reading([item("Salz")])).readable, .full)
+        // Auch ein für sich vollständiges zweites Foto beweist nicht, dass dazwischen nichts fehlt (Nachprüfung N1; vorher stand hier `.full`).
+        let complete = first.appending(reading([item("Salz")]))
+        XCTAssertEqual(complete.readable, .partial)
+        XCTAssertEqual(complete.confirmedComplete.readable, .full)
     }
 
     func testOnlyTheUserCanConfirmAnIncompleteList() throws {
@@ -417,7 +420,18 @@ final class ListintaResultTests: XCTestCase {
         XCTAssertTrue(AppRecipe.scanConfig().sendsFineDetail)
     }
 
-    /// Keine Zusage zu Allergien und kein Hinweis, der so gelesen werden kann (Vorgabe des Inhabers).
+    /// Die einzige Stelle mit dem Wort „Allergie“ ist eine klare Absage, in jeder Sprache (Nachprüfung N10).
+    func testAllergyNoticeIsAClearDenial() throws {
+        let denial = ["de": "nicht fur", "en": "not for", "fr": "pas pour", "es": "no sirve para", "it": "non per", "pt": "nao serve para", "nl": "niet voor", "pl": "nie przy"]
+        for lang in AppLanguageChoice.supported {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang))
+            let table = try XCTUnwrap(try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: String])
+            let text = Lexicon.fold(try XCTUnwrap(table["result.allergy"], lang))
+            XCTAssertTrue(text.hasPrefix(try XCTUnwrap(denial[lang])), "\(lang): \(text)")
+        }
+    }
+
+    /// Sonst keine Zusage zu Allergien und kein Hinweis, der so gelesen werden kann (Vorgabe des Inhabers).
     func testNoAllergyWordInAnyLanguage() throws {
         for lang in AppLanguageChoice.supported {
             let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang))
@@ -425,6 +439,7 @@ final class ListintaResultTests: XCTestCase {
             let table = try XCTUnwrap(plist as? [String: String])
             for (key, value) in table {
                 let text = Lexicon.fold(value)
+                if key == "result.allergy" { continue } // die eine klare Absage, siehe unten
                 for word in ["allerg", "alerg", "intoleran", "unvertraglich", "zoliakie", "coeliac", "celiac"] {
                     XCTAssertFalse(text.contains(word), "\(lang) \(key): \(value)")
                 }

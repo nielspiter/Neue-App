@@ -483,5 +483,615 @@
     "name": "Glycine",
     "why": "Exhausteur de goût, aujourd'hui le plus souvent obtenu par synthèse chimique, autrefois à partir de gélatine.",
     "ask": ""
+  },
+  "e102": {
+    "name": "Tartrazine",
+    "why": "Colorant, fabriqué chimiquement.",
+    "ask": ""
+  },
+  "e104": {
+    "name": "Jaune de quinoléine",
+    "why": "Colorant, fabriqué chimiquement.",
+    "ask": ""
+  },
+  "e110": {
+    "name": "Jaune orangé S",
+    "why": "Colorant, fabriqué chimiquement.",
+    "ask": ""
+  },
+  "e122": {
+    "name": "Azorubine",
+    "why": "Colorant, fabriqué chimiquement.",
+    "ask": ""
+  },
+  "e124": {
+    "name": "Ponceau 4R",
+    "why": "Colorant, fabriqué chimiquement.",
+    "ask": ""
+  },
+  "e129": {
+    "name": "Rouge allura AC",
+    "why": "Colorant, fabriqué chimiquement.",
+    "ask": ""
+  },
+  "e132": {
+    "name": "Indigotine",
+    "why": "Colorant, fabriqué chimiquement.",
+    "ask": ""
+  },
+  "e133": {
+    "name": "Bleu brillant FCF",
+    "why": "Colorant, fabriqué chimiquement.",
+    "ask": ""
+  },
+  "e151": {
+    "name": "Noir brillant BN",
+    "why": "Colorant, fabriqué chimiquement.",
+    "ask": ""
+  },
+  "e140": {
+    "name": "Chlorophylles",
+    "why": "Obtenu à partir de plantes.",
+    "ask": ""
+  },
+  "e141": {
+    "name": "Complexes cuivriques de chlorophylles",
+    "why": "Obtenu à partir de plantes.",
+    "ask": ""
+  },
+  "e150b": {
+    "name": "Caramel de sulfite caustique",
+    "why": "Colorant brun obtenu en chauffant du sucre.",
+    "ask": ""
+  },
+  "e150c": {
+    "name": "Caramel ammoniacal",
+    "why": "Colorant brun obtenu en chauffant du sucre.",
+    "ask": ""
+  },
+  "e153": {
+    "name": "Charbon végétal",
+    "why": "Obtenu à partir de plantes.",
+    "ask": ""
+  },
+  "e160d": {
+    "name": "Lycopène",
+    "why": "Obtenu à partir de plantes.",
+    "ask": ""
+  },
+  "e161b": {
+    "name": "Lutéine",
+    "why": "Obtenu à partir de plantes.",
+    "ask": ""
+  },
+  "e171": {
+    "name": "Dioxyde de titane",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e203": {
+    "name": "Sorbate de calcium",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e210": {
+    "name": "Acide benzoïque",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e212": {
+    "name": "Benzoate de potassium",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e220": {
+    "name": "Anhydride sulfureux",
+    "why": "Conservateur fabriqué chimiquement, souvent dans les fruits secs et le vin.",
+    "ask": ""
+  },
+  "e221": {
+    "name": "Sulfite de sodium",
+    "why": "Conservateur fabriqué chimiquement, souvent dans les fruits secs et le vin.",
+    "ask": ""
+  },
+  "e223": {
+    "name": "Métabisulfite de sodium",
+    "why": "Conservateur fabriqué chimiquement, souvent dans les fruits secs et le vin.",
+    "ask": ""
+  },
+  "e224": {
+    "name": "Métabisulfite de potassium",
+    "why": "Conservateur fabriqué chimiquement, souvent dans les fruits secs et le vin.",
+    "ask": ""
+  },
+  "e251": {
+    "name": "Nitrate de sodium",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e252": {
+    "name": "Nitrate de potassium",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e260": {
+    "name": "Acide acétique",
+    "why": "Obtenu par fermentation du sucre avec des bactéries ou des levures.",
+    "ask": ""
+  },
+  "e261": {
+    "name": "Acétates de potassium",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e262": {
+    "name": "Acétates de sodium",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e263": {
+    "name": "Acétate de calcium",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e280": {
+    "name": "Acide propionique",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e281": {
+    "name": "Propionate de sodium",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e282": {
+    "name": "Propionate de calcium",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e296": {
+    "name": "Acide malique",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e297": {
+    "name": "Acide fumarique",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e301": {
+    "name": "Ascorbate de sodium",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e302": {
+    "name": "Ascorbate de calcium",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e307": {
+    "name": "Alpha-tocophérol",
+    "why": "Obtenu à partir de plantes.",
+    "ask": ""
+  },
+  "e316": {
+    "name": "Érythorbate de sodium",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e320": {
+    "name": "Butylhydroxyanisol",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e321": {
+    "name": "Butylhydroxytoluène",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e325": {
+    "name": "Lactate de sodium",
+    "why": "Sel de l'acide lactique. Le nom désigne l'acide, pas le lait.",
+    "ask": ""
+  },
+  "e326": {
+    "name": "Lactate de potassium",
+    "why": "Sel de l'acide lactique. Le nom désigne l'acide, pas le lait.",
+    "ask": ""
+  },
+  "e327": {
+    "name": "Lactate de calcium",
+    "why": "Sel de l'acide lactique. Le nom désigne l'acide, pas le lait.",
+    "ask": ""
+  },
+  "e332": {
+    "name": "Citrates de potassium",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e333": {
+    "name": "Citrates de calcium",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e338": {
+    "name": "Acide phosphorique",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e339": {
+    "name": "Phosphates de sodium",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e340": {
+    "name": "Phosphates de potassium",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e385": {
+    "name": "EDTA calcio-disodique",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e392": {
+    "name": "Extraits de romarin",
+    "why": "Obtenu à partir de plantes.",
+    "ask": ""
+  },
+  "e400": {
+    "name": "Acide alginique",
+    "why": "Épaississant tiré d'algues brunes.",
+    "ask": ""
+  },
+  "e401": {
+    "name": "Alginate de sodium",
+    "why": "Épaississant tiré d'algues brunes.",
+    "ask": ""
+  },
+  "e404": {
+    "name": "Alginate de calcium",
+    "why": "Épaississant tiré d'algues brunes.",
+    "ask": ""
+  },
+  "e413": {
+    "name": "Gomme adragante",
+    "why": "Obtenu à partir de plantes.",
+    "ask": ""
+  },
+  "e417": {
+    "name": "Gomme tara",
+    "why": "Obtenu à partir de plantes.",
+    "ask": ""
+  },
+  "e418": {
+    "name": "Gomme gellane",
+    "why": "Obtenu par fermentation du sucre avec des bactéries ou des levures.",
+    "ask": ""
+  },
+  "e420": {
+    "name": "Sorbitol",
+    "why": "Substitut du sucre fabriqué à partir d'amidon ou de sucre.",
+    "ask": ""
+  },
+  "e421": {
+    "name": "Mannitol",
+    "why": "Substitut du sucre fabriqué à partir d'amidon ou de sucre.",
+    "ask": ""
+  },
+  "e425": {
+    "name": "Konjac",
+    "why": "Obtenu à partir de plantes.",
+    "ask": ""
+  },
+  "e451": {
+    "name": "Triphosphates",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e452": {
+    "name": "Polyphosphates",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e460": {
+    "name": "Cellulose",
+    "why": "Fabriqué à partir de cellulose, la fibre des plantes.",
+    "ask": ""
+  },
+  "e461": {
+    "name": "Méthylcellulose",
+    "why": "Fabriqué à partir de cellulose, la fibre des plantes.",
+    "ask": ""
+  },
+  "e464": {
+    "name": "Hydroxypropylméthylcellulose",
+    "why": "Fabriqué à partir de cellulose, la fibre des plantes.",
+    "ask": ""
+  },
+  "e466": {
+    "name": "Carboxyméthylcellulose",
+    "why": "Fabriqué à partir de cellulose, la fibre des plantes.",
+    "ask": ""
+  },
+  "e501": {
+    "name": "Carbonates de potassium",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e503": {
+    "name": "Carbonates d'ammonium",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e504": {
+    "name": "Carbonates de magnésium",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e507": {
+    "name": "Acide chlorhydrique",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e508": {
+    "name": "Chlorure de potassium",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e509": {
+    "name": "Chlorure de calcium",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e511": {
+    "name": "Chlorure de magnésium",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e516": {
+    "name": "Sulfate de calcium",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e524": {
+    "name": "Hydroxyde de sodium",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e535": {
+    "name": "Ferrocyanure de sodium",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e551": {
+    "name": "Dioxyde de silicium",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e553b": {
+    "name": "Talc",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e575": {
+    "name": "Glucono-delta-lactone",
+    "why": "Obtenu par fermentation du sucre avec des bactéries ou des levures.",
+    "ask": ""
+  },
+  "e620": {
+    "name": "Acide glutamique",
+    "why": "Obtenu par fermentation du sucre avec des bactéries ou des levures.",
+    "ask": ""
+  },
+  "e902": {
+    "name": "Cire de candelilla",
+    "why": "Obtenu à partir de plantes.",
+    "ask": ""
+  },
+  "e905": {
+    "name": "Cire microcristalline",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e941": {
+    "name": "Azote",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e942": {
+    "name": "Protoxyde d'azote",
+    "why": "Sel minéral ou minéral.",
+    "ask": ""
+  },
+  "e952": {
+    "name": "Cyclamates",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e953": {
+    "name": "Isomalt",
+    "why": "Substitut du sucre fabriqué à partir d'amidon ou de sucre.",
+    "ask": ""
+  },
+  "e954": {
+    "name": "Saccharine",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e959": {
+    "name": "Néohespéridine DC",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e961": {
+    "name": "Néotame",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e962": {
+    "name": "Sel d'aspartame-acésulfame",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "e967": {
+    "name": "Xylitol",
+    "why": "Substitut du sucre fabriqué à partir d'amidon ou de sucre.",
+    "ask": ""
+  },
+  "e968": {
+    "name": "Érythritol",
+    "why": "Obtenu par fermentation du sucre avec des bactéries ou des levures.",
+    "ask": ""
+  },
+  "e1200": {
+    "name": "Polydextrose",
+    "why": "Substitut du sucre fabriqué à partir d'amidon ou de sucre.",
+    "ask": ""
+  },
+  "e1404": {
+    "name": "Amidon oxydé",
+    "why": "Fabriqué à partir d'amidon, par ex. de maïs ou de pomme de terre.",
+    "ask": ""
+  },
+  "e1412": {
+    "name": "Phosphate de diamidon",
+    "why": "Fabriqué à partir d'amidon, par ex. de maïs ou de pomme de terre.",
+    "ask": ""
+  },
+  "e1414": {
+    "name": "Phosphate de diamidon acétylé",
+    "why": "Fabriqué à partir d'amidon, par ex. de maïs ou de pomme de terre.",
+    "ask": ""
+  },
+  "e1420": {
+    "name": "Amidon acétylé",
+    "why": "Fabriqué à partir d'amidon, par ex. de maïs ou de pomme de terre.",
+    "ask": ""
+  },
+  "e1422": {
+    "name": "Adipate de diamidon acétylé",
+    "why": "Fabriqué à partir d'amidon, par ex. de maïs ou de pomme de terre.",
+    "ask": ""
+  },
+  "e1450": {
+    "name": "Octénylsuccinate d'amidon sodique",
+    "why": "Fabriqué à partir d'amidon, par ex. de maïs ou de pomme de terre.",
+    "ask": ""
+  },
+  "caffeine": {
+    "name": "Caféine",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "vitb6": {
+    "name": "Vitamine B6",
+    "why": "Fabriqué chimiquement, pas à partir d'animaux.",
+    "ask": ""
+  },
+  "vitb12": {
+    "name": "Vitamine B12",
+    "why": "Obtenu par fermentation du sucre avec des bactéries ou des levures.",
+    "ask": ""
+  },
+  "e304": {
+    "name": "Palmitate d'ascorbyle",
+    "why": "Fabriqué à partir d'acides gras, qui peuvent provenir de graisses végétales ou animales, y compris de porc. L'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Palmitate d'ascorbyle » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "e341": {
+    "name": "Phosphates de calcium",
+    "why": "Le plus souvent d'origine minérale, mais peut aussi provenir d'os d'animaux. L'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Phosphates de calcium » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "e432": {
+    "name": "Polysorbate 20",
+    "why": "Fabriqué à partir d'acides gras, qui peuvent provenir de graisses végétales ou animales, y compris de porc. L'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Polysorbate 20 » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "e433": {
+    "name": "Polysorbate 80",
+    "why": "Fabriqué à partir d'acides gras, qui peuvent provenir de graisses végétales ou animales, y compris de porc. L'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Polysorbate 80 » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "e435": {
+    "name": "Polysorbate 60",
+    "why": "Fabriqué à partir d'acides gras, qui peuvent provenir de graisses végétales ou animales, y compris de porc. L'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Polysorbate 60 » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "e436": {
+    "name": "Polysorbate 65",
+    "why": "Fabriqué à partir d'acides gras, qui peuvent provenir de graisses végétales ou animales, y compris de porc. L'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Polysorbate 65 » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "e474": {
+    "name": "Sucroglycérides",
+    "why": "Fabriqué à partir d'acides gras, qui peuvent provenir de graisses végétales ou animales, y compris de porc. L'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Sucroglycérides » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "e483": {
+    "name": "Tartrate de stéaryle",
+    "why": "Fabriqué à partir d'acides gras, qui peuvent provenir de graisses végétales ou animales, y compris de porc. L'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Tartrate de stéaryle » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "e493": {
+    "name": "Monolaurate de sorbitane",
+    "why": "Fabriqué à partir d'acides gras, qui peuvent provenir de graisses végétales ou animales, y compris de porc. L'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Monolaurate de sorbitane » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "e494": {
+    "name": "Monooléate de sorbitane",
+    "why": "Fabriqué à partir d'acides gras, qui peuvent provenir de graisses végétales ou animales, y compris de porc. L'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Monooléate de sorbitane » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "e495": {
+    "name": "Monopalmitate de sorbitane",
+    "why": "Fabriqué à partir d'acides gras, qui peuvent provenir de graisses végétales ou animales, y compris de porc. L'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Monopalmitate de sorbitane » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "e234": {
+    "name": "Nisine",
+    "why": "Produite par des bactéries, souvent sur un milieu contenant du lait.",
+    "ask": "À partir de quoi l'ingrédient « Nisine » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "pepsin": {
+    "name": "Pepsine",
+    "why": "Enzyme. Peut provenir de l'estomac ou du pancréas de porc ou de bœuf, ou de micro-organismes. L'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Pepsine » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "lipase": {
+    "name": "Lipase",
+    "why": "Enzyme. Peut provenir de l'estomac ou du pancréas de porc ou de bœuf, ou de micro-organismes. L'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Lipase » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "hydrolysate": {
+    "name": "Hydrolysat de protéines",
+    "why": "Protéine décomposée. Elle peut provenir de soja, de blé, de lait ou de viande.",
+    "ask": "À partir de quoi l'ingrédient « Hydrolysat de protéines » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "blood": {
+    "name": "Sang et plasma sanguin",
+    "why": "Sang animal ou ses composants. L'espèce et l'abattage ne sont généralement pas indiqués.",
+    "ask": "À partir de quoi l'ingrédient « Sang et plasma sanguin » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "offal": {
+    "name": "Abats",
+    "why": "Organes d'animaux, par ex. le foie. L'espèce et l'abattage ne sont pas toujours indiqués.",
+    "ask": "À partir de quoi l'ingrédient « Abats » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "rumaroma": {
+    "name": "Arôme rhum",
+    "why": "Arôme au goût de rhum. Il peut contenir du rhum ou de l'alcool, ou seulement en avoir le goût ; l'emballage ne le précise généralement pas.",
+    "ask": "À partir de quoi l'ingrédient « Arôme rhum » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+  },
+  "vinegar": {
+    "name": "Vinaigre",
+    "why": "Le vinaigre n'est plus de l'alcool. Son origine n'est pas indiquée ici ; pour le casher, un vinaigre de vin exige une surveillance.",
+    "ask": ""
+  },
+  "bakingpowder": {
+    "name": "Poudre à lever",
+    "why": "Mélange de bicarbonate, d'un acide et d'amidon. L'acide est parfois de la crème de tartre, ce qui peut compter pour le casher.",
+    "ask": ""
   }
 }

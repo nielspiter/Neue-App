@@ -84,10 +84,11 @@ enum AppRecipe {
         freeNote: T("plan.price.line", freeScans)
     ) }
 
-    static func scanConfig() -> ScanFlowConfig {
+    /// `rest`: Rest einer angefangenen Prüfung. Er gehört zur selben Packung und kostet deshalb keine weitere Gratis-Prüfung.
+    static func scanConfig(rest: Bool = false) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
-            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            tips: [T(rest ? "scan.rest.free" : "scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: nil,
             extraShots: [
@@ -95,6 +96,7 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.seal"), hint: T("scan.extra.seal.hint"))
             ],
             consentNote: T("scan.consent.note"),
+            isFreeOfCharge: rest,
             // Zutatenlisten sind oft unter 2 mm klein gedruckt.
             sendsFineDetail: true,
             // Nur das Land geht mit (kommt vom Kern). Das Profil verrät die Religion und bleibt auf dem iPhone.

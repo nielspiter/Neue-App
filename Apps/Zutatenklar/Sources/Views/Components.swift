@@ -103,6 +103,7 @@ struct CheckLine: View {
                 name.lineLimit(2).multilineTextAlignment(.leading)
                 StatusMark(status: status, extra: extra(status))
                 if !results.isEmpty { MarkedText(short: results, incomplete: status == .incomplete, budget: 44) }
+                TracesText(reading: reading)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -127,7 +128,20 @@ struct CheckLine: View {
         if check.waitsForAnswer { parts.append(T("shelf.asked")) }
         if check.makerAnswered { parts.append(T("shelf.answered")) }
         if check.onShelf { parts.append(T("shelf.kept")) }
-        return (parts + results.filter { $0.worst != .fits }.map(\.listLabel)).joined(separator: ", ")
+        return (parts + results.filter { $0.worst != .fits }.map(\.listLabel) + [TraceLine.short(check.reading)].compactMap { $0 }).joined(separator: ", ")
+    }
+}
+
+/// „Kann Spuren enthalten: Milch“, klein unter dem Urteil. Leer, wenn nichts dergleichen auf der Packung steht.
+struct TracesText: View {
+    let reading: LabelReading?
+    var size: CGFloat = 13
+
+    var body: some View {
+        if let line = TraceLine.short(reading) {
+            Text(line).font(ZKStyle.text(size)).foregroundStyle(ZKStyle.mute).multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 

@@ -197,7 +197,10 @@ enum Rules {
             candidates = [judge(sourceRule(own, diet), T("why.\(own.rawValue)"), .user, entry: nil, source: own, open: false)]
         } else {
             for entry in entries where !(stated && entry.isAmbiguous && !asksAboutAlcohol(entry, diet)) {
-                candidates.append(judge(entry.rule(diet), entry.why, .table, entry: entry, source: .unknown, open: entry.isAmbiguous))
+                // „Käsearoma“, „Zwiebelschmalz“: Der Name beweist nicht, dass es darin ist. Offen statt „passt nicht“.
+                let vague = lexicon.isOpen(entry, in: ingredient) && entry.rule(diet) == .no
+                candidates.append(judge(vague ? .unclear : entry.rule(diet), vague ? entry.why + " " + T("why.wording") : entry.why,
+                                        .table, entry: entry, source: .unknown, open: vague || entry.isAmbiguous))
             }
             if stated {
                 // Die Packung sagt, woher es kommt: Das ersetzt die „kann tierisch sein“-Einträge, nie einen eindeutigen.
@@ -219,6 +222,14 @@ enum Rules {
         for next in candidates.dropFirst()
         where next.verdict > result.verdict || (next.verdict == result.verdict && next.disputed && !result.disputed) {
             result = next
+        }
+
+        // Das Bekannte ist in Ordnung, daneben steht aber noch etwas, das die Tabelle nicht kennt: keine Entwarnung.
+        if result.verdict == .fits, own == .unknown, !stated, !entries.isEmpty, lexicon.hasUnknownPart(ingredient) {
+            let reason = T("why.partly")
+            result = DietVerdict(verdict: strictness == .strict ? .conflicts : .unclear,
+                                 reason: strictness == .strict ? reason + " " + T("why.precaution") : reason,
+                                 basis: .table, disputed: false, entryID: result.entryID)
         }
 
         // Alkohol als Trägerstoff (z. B. im Aroma): nur für halal von Bedeutung, Auslegungen unterscheiden sich.
@@ -251,11 +262,12 @@ enum Rules {
     }
 
     /// Herkünfte, die feststehen: eigene Angabe, Aufdruck oder eindeutiger Tabelleneintrag.
-    static func knownOrigins(_ ingredient: ReadIngredient, override: Override?, entries: [LexiconEntry]) -> Set<Source> {
+    static func knownOrigins(_ ingredient: ReadIngredient, override: Override?, entries: [LexiconEntry],
+                             lexicon: Lexicon = .shared) -> Set<Source> {
         if let own = override?.source, own != .unknown { return [own] }
         var known = Set<Source>()
         if ingredient.sourceStated, ingredient.source != .unknown { known.insert(ingredient.source) }
-        for entry in entries {
+        for entry in entries where !lexicon.isOpen(entry, in: ingredient) {
             if !entry.isAmbiguous {
                 known.formUnion(entry.origins)
             } else if entry.origins.contains(where: \.isMeat), entry.origins.allSatisfy({ $0.isMeat || $0 == .animalUnspecified }) {
@@ -330,7 +342,7 @@ enum Rules {
             return IngredientResult(index: index, ingredient: ingredient,
                                     entry: entries.first { $0.id == deciding } ?? entries.first,
                                     perDiet: perDiet, overridden: override != nil,
-                                    knownOrigins: knownOrigins(ingredient, override: override, entries: entries),
+                                    knownOrigins: knownOrigins(ingredient, override: override, entries: entries, lexicon: lexicon),
                                     ownSource: override?.source,
                                     flagged: worst == .fits ? nil : flaggedSegments(ingredient, profile: profile, lexicon: lexicon))
         }
@@ -366,6 +378,12 @@ enum Rules {
             verdict = max(verdict, .unclear)
             notes.append(T("note.partial"))
         }
+        // Der Volltext nennt etwas, das in der Aufzählung fehlt: keine Entwarnung, bis jemand mit der Packung verglichen hat.
+        let missing = missing(in: reading, lexicon: lexicon)
+        if !missing.isEmpty {
+            verdict = max(verdict, .unclear)
+            notes.append(T("note.missing", missingNames(missing)))
+        }
         // Tabelle abgelaufen: keine Entwarnung mehr, bis eine neue Fassung geprüft ist.
         if lexicon.isExpired(now: now) {
             verdict = max(verdict, .unclear)
@@ -385,8 +403,24 @@ enum Rules {
             unclearCount: results.filter { $0.perDiet[diet]?.verdict == .unclear }.count,
             conflictCount: max(results.filter { $0.perDiet[diet]?.verdict == .conflicts }.count, verdict == .conflicts ? 1 : 0),
             notes: notes,
-            incomplete: reading.readable != .full || results.isEmpty
+            incomplete: reading.readable != .full || results.isEmpty || !missing.isEmpty
         )
+    }
+
+    /// Bekannte Zutaten, die nur im gelesenen Volltext stehen, nicht in der Aufzählung.
+    static func missing(in reading: LabelReading, lexicon: Lexicon = .shared) -> [ReadIngredient] {
+        LabelText.missing(reading, lexicon: lexicon)
+    }
+
+    static func missingNames(_ missing: [ReadIngredient]) -> String {
+        let names = missing.prefix(3).map(\.printed).joined(separator: ", ")
+        return missing.count > 3 ? "\(names) \(T("names.more"))" : names
+    }
+
+    /// Nur eine nachweislich ganze Liste darf „nichts Fragliches“ ergeben: ein Foto mit Anfang und Ende oder die Bestätigung der Person,
+    /// und nichts, was nur im Volltext steht.
+    static func isComplete(_ reading: LabelReading, lexicon: Lexicon = .shared) -> Bool {
+        reading.readable == .full && !reading.ingredients.isEmpty && missing(in: reading, lexicon: lexicon).isEmpty
     }
 
     /// Zutaten ohne Beanstandung, bei denen die Auslegungen aber auseinandergehen (z. B. Aroma). Sie werden im Ergebnis genannt.
@@ -409,7 +443,7 @@ enum Rules {
     static func status(_ reading: LabelReading, overrides: [String: Override], profile: DietProfile) -> CheckStatus {
         let verdict = overall(reading, overrides: overrides, profile: profile)
         if verdict == .conflicts { return .conflicts }
-        if reading.readable != .full || reading.ingredients.isEmpty { return .incomplete }
+        if !isComplete(reading) { return .incomplete }
         return verdict == .fits ? .fits : .unclear
     }
 

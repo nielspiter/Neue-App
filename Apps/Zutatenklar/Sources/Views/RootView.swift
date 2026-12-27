@@ -73,18 +73,19 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<LabelReading, ScanResultScreen>(
-                config: AppRecipe.scanConfig(),
+                config: AppRecipe.scanConfig(rest: restOf != nil),
                 countsAsScan: { $0.cleaned.isUsable },
                 onClose: {
                     showScan = false
                     restOf = nil
                 }
             ) { scan in
+                let reading = scan.isDemo ? scan.output.cleaned : scan.output.cleaned.fromPhotos(scan.images.count)
                 ScanResultScreen(
-                    image: scan.image, reading: scan.output.cleaned, isDemo: scan.isDemo,
+                    image: scan.image, reading: reading, isDemo: scan.isDemo,
                     continuing: restOf,
                     onRetake: {
-                        restOf = nil
+                        restOf = RestPhoto.pending(restOf, after: reading)
                         scan.retake()
                     },
                     onRest: { check in

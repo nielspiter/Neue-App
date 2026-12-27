@@ -20,8 +20,8 @@ Hersteller, wenn die Herkunft unklar ist.
 ## So funktioniert es
 - Die KI **liest nur**: Text der Zutatenliste, jede Zutat einzeln, E-Nummer, Herkunft (wenn sie draufsteht), Alkohol,
   Siegel, „kann Spuren enthalten“, Lesbarkeit.
-- Das **Urteil rechnet die App selbst** auf dem iPhone mit ihrer Zutaten-Tabelle (`Resources/Lexicon.json`, 97
-  Einträge, erzeugt mit `tools/make_lexicon.py`) und dem Profil. Gleicher Text ergibt immer dasselbe Ergebnis.
+- Das **Urteil rechnet die App selbst** auf dem iPhone mit ihrer Zutaten-Tabelle (`Resources/Lexicon.json`, 219
+  Einträge, erzeugt mit `python3 tools/make_lexicon.py Resources`; Zusatzstoffe der zweiten Runde in `tools/zusatzstoffe.py`) und dem Profil. Gleicher Text ergibt immer dasselbe Ergebnis.
 - Das **Profil wird nie verschickt** (die Ernährungsweise verrät die Religion). Der Proxy bekommt nur das Foto, die
   Sprache und das Land.
 
@@ -36,8 +36,13 @@ Hersteller, wenn die Herkunft unklar ist.
 - Der Leuchtstift: die gelesene Zutatenliste als Fließtext, Auffälliges mit einem Strich je Zeile, überall gleich: Gelb = offen, Rot = passt nicht.
   Hinter dem Strich steht im immer gleichen grauen Feld, was offen ist: „woher?“ (Herkunft steht nirgends) oder „strittig“ (Auslegungen gehen auseinander). Bei „Salami
   (Schweinefleisch, Speck, Salz)“ bleibt das Salz frei. Tippen klappt den Grund unter der Zeile auf. Text, Name und Marke lassen sich berichtigen.
-- Fehlt das Ende der Liste, wird nur der Rest fotografiert und angehängt. Ob dann alles da ist, bestätigt der Nutzer nach dem
-  Vergleich mit der Packung; bis dahin bleibt das Ergebnis offen.
+- Fehlt das Ende der Liste, wird nur der Rest fotografiert und angehängt (ohne weitere Gratis-Prüfung). Ob dann alles da ist, bestätigt der
+  Nutzer nach dem Vergleich mit der Packung; bis dahin bleibt das Ergebnis offen. Ohne Bestätigung gilt eine Liste nur als vollständig, wenn
+  die Auswertung Anfang und Ende gesehen hat, bei mehreren Fotos auch die Überlappung.
+- Volltext und Aufzählung werden verglichen: Steht eine Zutat nur im Volltext, bleibt das Ergebnis offen; sie lässt sich mit einem Tipp übernehmen.
+- Zutaten werden nach ganzen Wörtern und Zusammensetzungen gesucht, nicht nach Teilstücken („latte“ trifft „Blätterteig“ nicht). Was der Name
+  offen lässt („Käsearoma“, „Zwiebelschmalz“) oder die Tabelle nur halb kennt, bleibt offen.
+- **Nicht für Allergien:** steht auf jedem Ergebnis und in jedem geteilten Text. „Kann Spuren enthalten“ steht überall beim Urteil.
 - Antworten von Herstellern aus einer früheren Prüfung desselben Produkts werden zum Übernehmen angeboten, nie still übernommen.
 - E-Nummern- und Zutaten-Lexikon ohne Netz und ohne Abo, mit Stand und Quelle.
 - Verlauf: alle Prüfungen mit ihrer Liste, Auswahl Alle, Offen, Passt nicht, Gemerkt. Offene Herstellerfragen stehen groß auf „Start“.
