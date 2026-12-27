@@ -2,7 +2,7 @@
 
 **Stand:** `fff81acbb` auf `claude/sammelklagen-leitbild`, Auftrag aus `nachpruefung/Restitu.md`, „Funktion nach Lauf 1“.
 
-**Prüflauf:** Mac-Test steht aus; SwiftUI-Teile sind bisher nicht übersetzt. Unter Linux (nur Rechenlogik): 28 von 33 Tests der Datei `NachpruefungTests` gelaufen, 0 Fehler. Die übrigen Testdateien liefen dort nicht. `check_strings.py` und `pruefe_verfahren.py` in Ordnung. Kein GitHub-Testlauf gestartet. Für den Fotolauf 52183256215 (Stand Lauf 1) ist der Abbruch angefordert.
+**Prüflauf:** Mac (Meldung des Koordinators, nicht selbst gesehen): `fff81acbb`, 182 Tests, 0 Fehler, Kauf-Test ausgelassen, `testTripSheetOpensFilledTheFirstTime` ohne Fehler. Vorab unter Linux (nur Rechenlogik): 28 von 33 Tests der Datei `NachpruefungTests` gelaufen, 0 Fehler. Die übrigen Testdateien liefen dort nicht. `check_strings.py` und `pruefe_verfahren.py` in Ordnung. Kein GitHub-Testlauf gestartet. Der Fotolauf 52183256215 (Stand Lauf 1) abgebrochen. Neuer voller Fotolauf: 52185254499 auf `claude/pruef-restitu2` (`f46b0e74e`, App-Stand gleich `fff81acbb`), läuft.
 
 | Punkt | Änderung | Test |
 |---|---|---|
@@ -23,7 +23,7 @@
 - Datumsfeld: Ein künftiger Tag wird auch bei „Verspätung“ so angezeigt, wie er gespeichert ist; „Prüfen“ verlangt weiter eine Korrektur.
 
 ## Offen
-- Mac-Test, danach Fotolauf und Ansehen aller Fotos.
+- Fotos aus Lauf 52185254499 auf den App-Zweig einsammeln und alle ansehen, besonders `12e-akte-bahn-aendern`. Kein Foto dieses Stands ist bisher angesehen.
 - S7: Zeitkarten-Akten ohne Betrag (unter 60 Minuten) lassen die Kartenart nicht erkennen.
 - Kürzel aus drei Buchstaben, die nicht der hinterlegte Name sind (etwa „TAP“), werden weiter nicht umgesetzt.
 - Verordnung 2026/2202 weiter unbestätigt, Name und Anschrift des Anbieters offen (Inhaber).
