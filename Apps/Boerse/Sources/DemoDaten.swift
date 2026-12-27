@@ -38,7 +38,7 @@ final class FotoZiel {
 
     /// Ziele, die im Erfassen liegen.
     nonisolated static let erfassen = ["erfassen", "erfassen-liest", "erfassen-unlesbar", "pruefen", "pruefen-zwei-gebuehren", "pruefen-steuer", "pruefen-gebuehr-fehlt", "pruefen-unsicher", "pruefen-summe", "pruefen-nachfrage", "pruefen-ganz", "pruefen-keine",
-                                               "pruefen-zwei-summen", "pruefen-vor-steuern", "pruefen-dollar", "gutschrift",
+                                               "pruefen-zwei-summen", "pruefen-vor-steuern", "pruefen-dollar", "pruefen-dollar-offen", "gutschrift",
                                                "hand", "hand-voll", "hand-frage"]
 
     var wartet = Foto.an && (["auswertung", "kosten", "position", "positionswert", "angaben", "verkaufte", "steuer", "belege", "belegzeile", "summe"] + FotoZiel.erfassen)
@@ -334,6 +334,20 @@ enum DemoDaten {
     GESAMT 19.97 EUR
     VERRECHNUNGSKONTO DATUM DER ZAHLUNG BETRAG
     XX 25.11.2026 19.97 EUR
+    """
+
+    /// Nur für Bildschirmfotos und Tests: Ausschüttung, die auch die Summe nur in Dollar nennt.
+    static let dollarOffenText = """
+    Dividendengutschrift
+    Wertpapier Apple Inc.
+    ISIN US0378331005
+    Stück 12
+    Dividende pro Stück 2,50 USD
+    Bruttobetrag 30,00 USD
+    Quellensteuer 4,50 USD
+    Devisenkurs EUR/USD 1,1348
+    Valuta 25.11.2026
+    Endbetrag 25,50 USD
     """
 
     /// Nur für Bildschirmfotos und Tests: Ausschüttung, deren Steuer nicht zu lesen ist.

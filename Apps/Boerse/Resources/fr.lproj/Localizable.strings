@@ -447,3 +447,6 @@
 "common.example" = "Exemple";
 "payouts.figures.same" = "Rien n’a été retenu au cours des 12 derniers mois.";
 "payouts.figures.differ" = "Le montant net est ce qui est arrivé après impôts et frais.";
+"open.converted" = "Converti : %1$@. Veuillez comparer %2$@ et le taux %3$@ avec le relevé.";
+"capture.foreign.converted" = "Document en %1$@. Converti en %3$@ au taux %2$@ indiqué sur le document.";
+"capture.foreign.wrong" = "%1$@ : %2$@ est le montant en %3$@. Veuillez saisir le montant en %4$@.";

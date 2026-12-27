@@ -447,3 +447,6 @@
 "common.example" = "Voorbeeld";
 "payouts.figures.same" = "In de afgelopen 12 maanden is niets ingehouden.";
 "payouts.figures.differ" = "Netto is wat er na belasting en kosten binnenkwam.";
+"open.converted" = "Omgerekend: %1$@. Vergelijk %2$@ en de koers %3$@ met het afschrift.";
+"capture.foreign.converted" = "Document in %1$@. Omgerekend naar %3$@ met de koers %2$@ van het document.";
+"capture.foreign.wrong" = "%1$@: %2$@ is het bedrag in %3$@. Vul het bedrag in %4$@ in.";

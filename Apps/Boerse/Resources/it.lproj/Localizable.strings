@@ -447,3 +447,6 @@
 "common.example" = "Esempio";
 "payouts.figures.same" = "Negli ultimi 12 mesi non è stato trattenuto nulla.";
 "payouts.figures.differ" = "Il netto è quanto è arrivato dopo imposte e commissioni.";
+"open.converted" = "Convertito: %1$@. Confronti %2$@ e il cambio %3$@ con il documento.";
+"capture.foreign.converted" = "Documento in %1$@. Convertito in %3$@ al cambio %2$@ del documento.";
+"capture.foreign.wrong" = "%1$@: %2$@ è l’importo in %3$@. Inserisca l’importo in %4$@.";

@@ -132,6 +132,7 @@ struct ErfassenView: View {
             let seite = Beispielbeleg.seite(verwischt: ["ISIN", "Schlusstag", "Stück", "Kurs", "Kurswert", "Ordergebühr", "Ausmachender Betrag"])
             unlesbares = seite.seiten.first.map { Unlesbar(blick: Leseblick.ganz($0), istFoto: true) }
         case "pruefen-vor-steuern": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.vorSteuernText))
+        case "pruefen-dollar-offen": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.dollarOffenText))
         case "pruefen-dollar": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.dollarText))
         case "pruefen-steuer": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.steuerOffenText))
         case "pruefen-zwei-gebuehren":
@@ -875,6 +876,69 @@ struct Entwurf {
                                       quellensteuer: zahl(.quellensteuer) ?? 0)
     }
 
+    /// Welcher Satz sagt, dass es nicht aufgeht: Zählt die Steuer nicht mit, darf er sie nicht nennen, auch wenn „vor Steuern“ nicht zu lesen war.
+    var abgleichSatz: String { ausZweiGutschriften ? "check.sum.two" : erkannt?.steuerDanach == true ? "check.sum.before" : "check.sum.off" }
+
+    /// Gehen die gelesenen Abzüge, nach denen noch gefragt wird, zusammen nicht auf, steht das schon in der Rückfrage. `nil`, solange einer davon fehlt.
+    func widerspruch(_ feld: PruefFeld) -> DokumentLeser.Abgleich? {
+        guard feld.istAbzug, fraglich(feld) != nil else { return nil }
+        var alle = self
+        for offen in offenePruefung where offen.istGeld && offen != .kurs && istLeer(offen) {
+            guard offen.istAbzug, let wert = fraglicheWerte[offen] else { return nil }
+            alle.setzeFraglich(offen, wert)
+        }
+        return alle.abgleich.flatMap { $0.passt ? nil : $0 }
+    }
+
+    /// Woher ein umgerechneter Wert kommt, der noch so dasteht, wie die App ihn gerechnet hat: die Rechnung und die Zahlen, die auf dem Beleg stehen.
+    /// „25,50 USD ÷ 1,1348 = 22,47 €“ zeigt, wie gerechnet wurde, ohne zu behaupten, dass der Beleg den Kurs so meint.
+    func herleitung(_ feld: PruefFeld) -> (rechnung: String, original: String, kurs: String)? {
+        guard let e = erkannt, let kurs = e.gerechneterKurs, wieGelesen(feld), let wert = zahl(feld), wert != 0 else { return nil }
+        let fremd = { (b: DokumentLeser.Betrag) in b.waehrung == kurs.fremd }, original: String
+        var links: String, ergibt: Double
+        func text(_ b: DokumentLeser.Betrag) -> String { b.wert.feld(2...(feld == .kurs ? 6 : 2)) + " " + (b.waehrung ?? kurs.heim) }
+        if let teile = e.originale[feld], teile.contains(where: fremd) {
+            let fremde = teile.filter(fremd), eigene = teile.filter { !fremd($0) }
+            links = fremde.map(text).joined(separator: " + ")
+            if fremde.count > 1 { links = "(" + links + ")" }
+            links += kurs.rechenweg + eigene.map { " + " + text($0) }.joined()
+            original = teile.map(text).joined(separator: ", ")
+            ergibt = fremde.reduce(0) { $0 + $1.wert } * kurs.wert + eigene.reduce(0) { $0 + $1.wert }
+        } else if feld == .betrag, e.gelesenerBetrag == nil || e.fundstelle(.betrag).isEmpty, let satz = e.originale[.kurs]?.first, let st = e.stueck {
+            // Der Betrag steht nirgends einzeln: Stück × Betrag je Stück.
+            original = st.eingabe + " × " + satz.wert.feld(2...6) + " " + kurs.fremd
+            links = original + kurs.rechenweg
+            ergibt = st * satz.wert * kurs.wert
+        } else { return nil }
+        // Auf den Cent angeglichen oder anders gerechnet: dann ohne Ergebnis, nie eine Gleichung, die nicht stimmt.
+        let passt = abs(abs(ergibt) - wert) <= (feld == .kurs ? 0.0051 * max(wert, 0.01) : 0.0051)
+        guard passt || e.umgerechnet.contains(feld) else { return nil }
+        if passt { links += (feld == .kurs ? " ≈ " + wert.kursGenau : " = " + (ergibt < 0 ? "− " : "") + wert.geldImmer) }
+        return (links, original, kurs.zahl.feld(2...8))
+    }
+
+    /// Steht auf der Seite ein umgerechneter Wert?
+    var zeigtUmgerechnetes: Bool { PruefFeld.allCases.contains { herleitung($0) != nil } }
+
+    /// Eine eingetragene Zahl, die der Beleg für dieses Feld in der fremden Währung nennt: 25,50 USD sind nicht 25,50 €.
+    var inFremderWaehrung: (feld: PruefFeld, wert: String, waehrung: String)? {
+        guard let e = erkannt, let fremd = e.fremdwaehrung else { return nil }
+        for feld in PruefFeld.allCases where feld.istGeld && moeglich.contains(feld) && !wieGelesen(feld) {
+            guard let z = zahl(feld), z > 0 else { continue }
+            let teile = (e.originale[feld] ?? []).filter { $0.waehrung == fremd }
+            var fremde = teile.map { abs($0.wert) } + [abs(teile.reduce(0) { $0 + $1.wert })]
+            if feld == .betrag {
+                fremde += e.fremdeBetraege
+                if let satz = e.originale[.kurs]?.first?.wert, let st = e.stueck { fremde.append(Rechner.runde(st * satz)) }
+            }
+            let grenze = feld == .kurs ? 0.00005 : 0.005
+            // Ergibt die Umrechnung dieselbe Zahl, ist nichts verwechselt.
+            guard fremde.contains(where: { f in abs(f - z) < grenze && (e.umrechnung.map { abs(f * $0 - z) >= grenze } ?? true) }) else { continue }
+            return (feld, z.feld(2...(feld == .kurs ? 6 : 2)), fremd)
+        }
+        return nil
+    }
+
     private var eingetrageneSteuer: Double { (zahl(.steuern) ?? 0) * (steuerGutgeschrieben && kannGutschriftSein ? -1 : 1) }
 
     /// Was mit der eingetragenen Steuer ankam, wenn der Beleg selbst nur die Summe davor nennt.
@@ -943,7 +1007,8 @@ struct Entwurf {
     func fraglich(_ feld: PruefFeld) -> String? {
         guard istLeer(feld), offenePruefung.contains(feld) else { return nil }
         if feld == .datum { return andererTag?.local(date: .numeric, time: .omitted) }
-        guard let wert = fraglicheWerte[feld] else { return nil }
+        // Ergibt sich der Wert aus der Rechnung, zählt der: Zwei verschiedene Zahlen zu einer Frage widersprechen sich.
+        guard let wert = fraglicheWerte[feld], vorschlag(feld) == nil else { return nil }
         let text = feld == .stueck ? wert.eingabe : feld == .kurs ? wert.kursGenau : abs(wert).geldImmer
         return wert < 0 ? "− " + text : text
     }
@@ -1012,7 +1077,8 @@ struct Entwurf {
 
     mutating func keine(_ feld: PruefFeld) {
         guard kannEntfallen(feld) else { return }
-        setze(feld, 0.0.feld())
+        // Steht die Null schon da, ist es ihre Bestätigung.
+        if text(feld) == 0.0.feld() { bestaetige(feld) } else { setze(feld, 0.0.feld()) }
     }
 
     mutating func waehle(datum neu: Date) {
@@ -1387,6 +1453,7 @@ enum PruefFeld: String, CaseIterable, Hashable {
 
     var istZahl: Bool { self == .stueck || istGeld }
     /// Trägt im Blatt ein Währungszeichen.
+    var istAbzug: Bool { [.gebuehren, .steuern, .quellensteuer].contains(self) }
     var istGeld: Bool { [.kurs, .betrag, .gebuehren, .steuern, .quellensteuer].contains(self) }
     /// Nachkommastellen, die hier vorkommen: Geldbeträge haben zwei, Stück und Kurs bis zu acht.
     var stellen: Int { istGeld && self != .kurs ? 2 : 8 }

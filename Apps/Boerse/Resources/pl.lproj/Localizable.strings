@@ -447,3 +447,6 @@
 "common.example" = "Przykład";
 "payouts.figures.same" = "W ostatnich 12 miesiącach nic nie potrącono.";
 "payouts.figures.differ" = "Netto to kwota po odjęciu podatków i opłat.";
+"open.converted" = "Przeliczono: %1$@. Proszę porównać %2$@ i kurs %3$@ z dokumentem.";
+"capture.foreign.converted" = "Dokument w %1$@. Przeliczono na %3$@ po kursie %2$@ z dokumentu.";
+"capture.foreign.wrong" = "%1$@: %2$@ to kwota w %3$@. Wpisz kwotę w %4$@.";

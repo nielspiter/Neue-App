@@ -60,6 +60,7 @@
 4c-pruefen-nachfrage-gebuehr -shotStage 2 -shotOpen pruefen-nachfrage -shotFeld gebuehren
 4c-pruefen-vor-steuern -shotStage 2 -shotOpen pruefen-vor-steuern
 4c-pruefen-dollar -shotStage 2 -shotOpen pruefen-dollar
+4c-pruefen-dollar-offen -shotStage 2 -shotOpen pruefen-dollar-offen
 5-ausschuettungen-gerollt -shotStage 2 -seedDemo YES -startTab ausschuettungen -shotRollen 0.1
 4c-pruefen-keine -shotStage 2 -shotOpen pruefen-keine
 4c-pruefen-zwei-summen -shotStage 2 -shotOpen pruefen-zwei-summen -shotFeld gebuehren

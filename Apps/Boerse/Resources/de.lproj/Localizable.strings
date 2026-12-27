@@ -447,3 +447,6 @@
 "common.example" = "Beispiel";
 "payouts.figures.same" = "In den letzten 12 Monaten wurde nichts abgezogen.";
 "payouts.figures.differ" = "„Netto erhalten“ ist, was nach Abzug von Steuern und Gebühren ankam.";
+"open.converted" = "Umgerechnet: %1$@. Bitte %2$@ und den Kurs %3$@ mit dem Beleg vergleichen.";
+"capture.foreign.converted" = "Beleg in %1$@. Umgerechnet in %3$@ mit dem Kurs %2$@ vom Beleg.";
+"capture.foreign.wrong" = "%1$@: %2$@ ist der Betrag in %3$@. Bitte den Betrag in %4$@ eintragen.";

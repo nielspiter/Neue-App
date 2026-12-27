@@ -277,6 +277,8 @@ struct EntwurfFormular: View {
             if feld == .art { return entwurf.storno ? T("check.storno") : T("check.named", entwurf.titel(feld)) }
             // Auf zwei von drei Käufen und Verkäufen, die so fragen, ist der gelesene Tag nicht der Handelstag: Das muss vor der Antwort dastehen.
             if feld == .datum { return entwurf.tagIstNebentag ? T("check.date.side") : T("check.date.hint", entwurf.titel(.datum)) }
+            if let h = entwurf.herleitung(feld) { return T("open.converted", h.rechnung, h.original, h.kurs) }
+            if let a = entwurf.widerspruch(feld) { return T(entwurf.abgleichSatz, a.gerechnet.geldImmer, a.beleg.geldImmer) }
             return T("open.compare")
         }
         if feld == .steuern, entwurf.vorSteuern { return T(entwurf.nenntSteuermitteilung ? "open.taxletter" : "open.beforetax") }
@@ -662,16 +664,22 @@ struct EntwurfFormular: View {
         }
         // Fehlt noch ein Betrag, kann die Rechnung nicht aufgehen.
         if let a = entwurf.abgleich, !a.passt, !betragFehlt {
-            hinweis(T(entwurf.ausZweiGutschriften ? "check.sum.two" : entwurf.vorSteuern ? "check.sum.before" : "check.sum.off", a.gerechnet.geldImmer, a.beleg.geldImmer), pruefen: true)
+            hinweis(T(entwurf.abgleichSatz, a.gerechnet.geldImmer, a.beleg.geldImmer), pruefen: true)
         }
         if let netto = entwurf.nachSteuern { hinweis(T("check.aftertax", netto.geldImmer)) }
         if entwurf.art == .kapitalmassnahme { hinweis(T("capture.corporate.footer")) }
+        if let falsch = entwurf.inFremderWaehrung {
+            hinweis(T("capture.foreign.wrong", entwurf.titel(falsch.feld), falsch.wert, falsch.waehrung, Steuerland.aktuell.waehrung), pruefen: true)
+        }
         if let fremd = entwurf.fremdwaehrung {
             if let kurs = entwurf.gedruckterKurs {
                 hinweis(T("capture.foreign.rate", fremd, kurs.text))
                 if entwurf.umrechnungUnsicher { hinweis(T("capture.foreign.doubt"), pruefen: true) }
             } else if entwurf.brauchtUmrechnung {
                 hinweis(T(entwurf.nenntKurs ? "capture.foreign.unsure" : "capture.foreign.missing", fremd, Steuerland.aktuell.waehrung), pruefen: true)
+            } else if entwurf.nenntKurs, entwurf.zeigtUmgerechnetes {
+                // Die Richtung des Kurses ist nicht bewiesen: Die App sagt nur, dass sie mit ihm umgerechnet hat.
+                hinweis(T("capture.foreign.converted", fremd, entwurf.gelesenes?.gerechneterKurs?.zahl.feld(2...8) ?? "", Steuerland.aktuell.waehrung))
             }
         }
     }

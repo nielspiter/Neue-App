@@ -17,6 +17,8 @@ struct Devisenkurs: Equatable {
 
     /// Heimatwährung je Einheit der fremden.
     var wert: Double { heimJeFremd ? zahl : 1 / zahl }
+    /// So kommt man vom fremden Betrag zur Heimatwährung: „ ÷ 1,1348“.
+    var rechenweg: String { (heimJeFremd ? " × " : " ÷ ") + zahl.feld(2...8) }
     var andersherum: Devisenkurs { Devisenkurs(zahl: zahl, fremd: fremd, heim: heim, heimJeFremd: !heimJeFremd) }
 }
 

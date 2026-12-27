@@ -447,3 +447,6 @@
 "common.example" = "Ejemplo";
 "payouts.figures.same" = "En los últimos 12 meses no se ha descontado nada.";
 "payouts.figures.differ" = "El neto es lo que llegó tras impuestos y gastos.";
+"open.converted" = "Convertido: %1$@. Compare %2$@ y el cambio %3$@ con el justificante.";
+"capture.foreign.converted" = "Documento en %1$@. Convertido a %3$@ con el cambio %2$@ del documento.";
+"capture.foreign.wrong" = "%1$@: %2$@ es el importe en %3$@. Introduzca el importe en %4$@.";

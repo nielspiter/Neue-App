@@ -447,3 +447,6 @@
 "common.example" = "Exemplo";
 "payouts.figures.same" = "Nos últimos 12 meses nada foi descontado.";
 "payouts.figures.differ" = "O valor líquido é o que chegou após impostos e comissões.";
+"open.converted" = "Convertido: %1$@. Compare %2$@ e o câmbio %3$@ com o documento.";
+"capture.foreign.converted" = "Documento em %1$@. Convertido para %3$@ ao câmbio %2$@ do documento.";
+"capture.foreign.wrong" = "%1$@: %2$@ é o valor em %3$@. Introduza o valor em %4$@.";

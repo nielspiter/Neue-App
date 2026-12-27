@@ -733,7 +733,10 @@ struct PositionsZeile: View {
 
     /// Auf sehr schmalen iPhones rückt der Pfeil näher, damit der Name in zwei Zeilen passt. `breite`: die des Blatts.
     static func pfeilAbstand(_ breite: CGFloat) -> CGFloat { breite < 275 ? 2 : breite < 330 ? 4 : 8 }
-    /// Zwischen Name und Betrag. Neben dem Band (Blatt 268 breit) braucht „Vanguard FTSE“ 109,6 und „10.914,00 €“ 92,8: Es bleiben 3.
+    static let rand: CGFloat = 17
+    /// Neben dem Band ist das Blatt 12 schmaler. Hier und an Lücke und Pfeil holt die Zeile das wieder herein: Name und Betrag haben dort nie
+    /// weniger Platz als ohne Band, was daneben steht, bleibt also daneben, auch bei langen Beträgen und anderer Schriftglättung.
+    static func rechterRand(_ breite: CGFloat) -> CGFloat { breite < 275 ? 11 : rand }
     static func luecke(_ breite: CGFloat) -> CGFloat { breite < 275 ? 3 : 8 }
 
     /// `true`, sobald in einer Zeile ein einzelnes Wort des Namens nicht neben den Betrag passt oder der Name dort mehr als zwei Zeilen
@@ -742,7 +745,7 @@ struct PositionsZeile: View {
         let text = Stil.uiSchrift(.figtree, .regular, 16 * massstab), stark = Stil.gleicheZiffern(Stil.uiSchrift(.figtree, .semibold, 16 * massstab))
         func weite(_ t: String, _ s: UIFont) -> CGFloat { (t as NSString).size(withAttributes: [.font: s]).width }
         // Ränder, Strich, Lücke, Abstand zum Pfeil und Pfeil.
-        let fest: CGFloat = 34 + (mitStrich ? 14 : 0) + luecke(breite) + pfeilAbstand(breite) + 12
+        let fest: CGFloat = rand + rechterRand(breite) + (mitStrich ? 14 : 0) + luecke(breite) + pfeilAbstand(breite) + 12
         return zeilen.contains { zeile in
             // Gemessen mit denselben gleich breiten Ziffern, die in der Zeile stehen; die normale 0 ist breiter als sie.
             let frei = breite - fest - weite(zeile.betrag, stark)
@@ -778,7 +781,8 @@ struct PositionsZeile: View {
             Pfeil()
         }
         .anchorPreference(key: Depotanker.self, value: .bounds) { geaendert ? [.position: $0] : [:] }
-        .padding(.horizontal, 17)
+        .padding(.leading, Self.rand)
+        .padding(.trailing, Self.rechterRand(breite))
         .padding(.vertical, gross ? 8 : 4)
         .frame(minHeight: 46)
         .contentShape(Rectangle())

@@ -37,6 +37,12 @@ struct ErkannteAbrechnung: Equatable {
     var ausZweiGutschriften = false
     /// Felder, deren Wert umgerechnet ist, statt so dazustehen.
     var umgerechnet: Set<PruefFeld> = []
+    /// Die Beträge der Felder, die ganz oder teils in fremder Währung dastehen, wie gedruckt; Gutschriften unter null. Auch ohne Umrechnungskurs.
+    var originale: [PruefFeld: [DokumentLeser.Betrag]] = [:]
+    /// Was der Beleg in fremder Währung als Betrag oder Summe nennt und nicht auch in Heimatwährung: Steht so eine Zahl im Betragsfeld, ist sie falsch.
+    var fremdeBetraege: Set<Double> = []
+    /// Der gedruckte Kurs in der Richtung, in der gerechnet wurde. Ob sie bewiesen ist, sagt `gedruckterKurs`.
+    var gerechneterKurs: Devisenkurs?
     /// Stück, Kurs und Betrag widersprechen der Umrechnung nicht. Das heißt nicht, dass sie die Richtung beweisen.
     var umrechnungStimmig = false
     /// Der Kurs passt nicht zum ausmachenden Betrag in Heimatwährung (oder erst umgekehrt gelesen): alle umgerechneten Felder prüfen.
@@ -513,14 +519,24 @@ enum DokumentLeser {
         let beweis = beweise(posten, umrechnen), lesart = beweis?.lesart ?? ersteLesart(posten, heim)
         let steuer = art == .kauf && beweis != nil ? [[], [], []] : lesart.steuern
         var ohneKurs: Set<PruefFeld> = []
-        func summe(_ liste: [Betrag], _ feld: PruefFeld) -> Double? {
+        func merkeOriginal(_ liste: [Betrag], _ feld: PruefFeld, gutschrift: Bool = false) {
+            let gedruckte = liste.filter { $0.wert != 0 }
+            guard gedruckte.contains(where: umrechnen.istFremd) || ergebnis.originale[feld] != nil else { return }
+            ergebnis.originale[feld, default: []] += gedruckte.map { Betrag(wert: gutschrift ? -$0.wert : $0.wert, waehrung: $0.waehrung ?? heim) }
+        }
+        func summe(_ liste: [Betrag], _ feld: PruefFeld, gutschrift: Bool = false) -> Double? {
             guard !liste.isEmpty else { return nil }
             let wert = umrechnen.summe(liste)
+            merkeOriginal(liste, feld, gutschrift: gutschrift)
             if wert == nil { ohneKurs.insert(feld) } else if liste.contains(where: umrechnen.istFremd) { ergebnis.umgerechnet.insert(feld) }
             return wert
         }
         let betrag = lesart.wert.flatMap { umrechnen.summe([$0]) }
         if betrag != nil, let wert = lesart.wert, umrechnen.istFremd(wert) { ergebnis.umgerechnet.insert(.betrag) }
+        if let wert = lesart.wert { merkeOriginal([wert], .betrag) }
+        if let satz = handel.kurs { merkeOriginal([satz], .kurs) }
+        let genannte = genannt + alleSummen + (lesart.wert.map { [$0] } ?? [])
+        ergebnis.fremdeBetraege = Set(genannte.filter(umrechnen.istFremd).map(\.wert)).subtracting(genannte.filter { !umrechnen.istFremd($0) }.map(\.wert))
         if ausschuettung { ergebnis.bruttobetrag = betrag } else { ergebnis.kurswert = betrag }
         let betragZeile = betrag == nil ? nil : lesart.wert?.zeile.map { nummern[$0] }
         if ausschuettung { ergebnis.zeileBrutto = betragZeile } else { ergebnis.zeileKurswert = betragZeile }
@@ -529,7 +545,7 @@ enum DokumentLeser {
             ergebnis.zeileBrutto = ergebnis.bruttobetrag == nil ? nil : auchBrutto.zeile.map { nummern[$0] }
         }
         ergebnis.gebuehren = summe(lesart.gebuehren, .gebuehren)
-        ergebnis.steuergutschrift = summe(lesart.gutschriften, .steuern)
+        ergebnis.steuergutschrift = summe(lesart.gutschriften, .steuern, gutschrift: true)
         ergebnis.kapitalertragsteuer = summe(steuer[0], .steuern)
         ergebnis.solidaritaetszuschlag = summe(steuer[1], .steuern)
         ergebnis.kirchensteuer = summe(steuer[2], .steuern)
@@ -612,6 +628,7 @@ enum DokumentLeser {
         ergebnis.fremdwaehrung = (lesart.alle + [handel.kurs, ende].compactMap { $0 }).first(where: umrechnen.istFremd)?.waehrung
         ergebnis.umrechnung = ergebnis.fremdwaehrung == nil ? nil : kursDevise
         ergebnis.nenntKurs = gedruckt != nil
+        ergebnis.gerechneterKurs = gedruckt
         var kursrichtung = ergebnis.fremdwaehrung == nil ? nil : gedruckt
         // Kurs in fremder Währung, Betrag aber in Heimatwährung: Kurs je Stück aus dem Betrag, auch wenn der Umrechnungskurs verkehrt herum dasteht.
         if ergebnis.fremdwaehrung != nil, ergebnis.kursBelegt, let st = ergebnis.stueck, st > 0, let b = ergebnis.gelesenerBetrag {
@@ -1215,7 +1232,7 @@ enum DokumentLeser {
         "abwicklungsentgelt", "fremdkostenzuschlag", "fremdkosten", "spesen", "courtage", "umsatzabgabe", "handelsentgelt", "transaktionsgebühr",
         "grundgebühr", "liefergebühr", "abwicklungsgebühr", "xetra-kosten", "finanztransaktionssteuer", "finanztransaktionsteuer", "börsenplatzabhäng",
         "handelsplatzkosten", "transaktionsservice", "gebühren extern", "inkassogebühr", "auslagen", "ausgabegebühr", "abwickl.entgelt",
-        "abwicklungspauschale"
+        "abwicklungspauschale", "abwicklungskosten"
     ]
 
     /// Gebühren je Zeile, jede mit ihrer Währung. Steht die Zahl erst in der nächsten Zeile, gilt sie, wenn sie dort allein steht. `ohneZahl`:
