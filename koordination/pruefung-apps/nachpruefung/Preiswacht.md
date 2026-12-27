@@ -1032,3 +1032,24 @@ Kein Mangel, aber gut zu wissen: Wer sich bei V4 vertippt („49,900“), bekomm
 
 **Wartet auf Fotos (Lauf 52103536795):** Blatt „Wunschpreis“ normal, klein, dunkel, größte Schrift und mit langem Namen (15, 58, 59, probe-70, 71, 74, 75, 78, 79) · Ausführungen auf der Seite, viele, gewählt (60, 61, probe-64, 76, 80) · Kauf wartet auf die Ausführung (62, probe-73) · Produktname (63) · Kopfzeile auf „Ich“ (probe-72, 77) · Trennstrich in „Nutzungsbedingungen“ · keine leeren Seiten.
 **Nur am iPhone:** Tastatur und Schreibmarke im neuen Blatt, Blatt über Blatt (auch wenn während des Holens Ausführungen eintreffen und das Wunschpreis-Blatt offen ist), zweites Fenster nach falschem Link, iCloud-Bild, VoiceOver, echte Shops, Mitteilungen, Kauf.
+
+## Lauf 13, 27.12., Design (drei blinde Prüfer, mittlerer Wert)
+
+| | leicht | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|---|
+| A | 9 | 9 | 9 | 8 | 8 |
+| B | 9 | 8 | 9 | 8 | 8 |
+| C | 9 | 9 | 9 | 8 | 8 |
+| **Mittel** | **9** | **9** | **9** | **8** | **8** |
+
+Ziel (überall 9) nicht erreicht. Einzelberichte mit Maßen: `ergebnis/Preiswacht-13-design.md`.
+
+**Auftrag Lauf 14: gebaut wird, was mindestens zwei Prüfer unabhängig nennen, dazu W1–W5:**
+- E1 (A-D2, B-D1, C-D4): Treppe auf der Startseite beschriften: Startpreis mit Datum am Anfang, „Ihr Preis 75 €“ an der gelben Linie; die Versandzeile entfällt dort und bleibt auf der Einzelseite.
+- E2 (A-D4, B-D3, C-D5): Bezahlseite entlasten: drei Haken-Zeilen statt Tabelle, Gratis-Test nur einmal genannt, höchstens drei Kleintext-Stellen, Pflichtangaben bleiben, auf kleinem iPhone ohne Rollen.
+- E3 (A-D1, B-D4): Einstieg nennt zuerst den Nutzen (die App meldet sich, wenn der Preis da ist), Bedingungen kurz und nur einmal. Nichts versprechen, was die Gratis-Fassung nicht tut.
+- E4 (B-D2, C-D1): Unveränderter Preis nach dem Kauf: leeres Diagramm weglassen, nur Fristbalken.
+- E5 (A-D6, B-D5, C-D6): Wunschpreis-Blatt überall gleich, schließt mit „Abbrechen“; „0 = frei“ durch „Freiwillig“ ersetzen; Hinweis nicht hinter der Tastatur (probe-55); Knopf grau, solange kein Preis steht.
+- Dazu klein: Zustimmungszeile in „Ich“ mit mehr Abstand (A, C).
+
+**Nicht gebaut:** Produktbilder je Zeile (nur B; Bildrechte und Datenblatt ungeklärt), Rand-Knopf beim ersten Preis (nur C), „+“ im Reiter Gekauft (nur A).
