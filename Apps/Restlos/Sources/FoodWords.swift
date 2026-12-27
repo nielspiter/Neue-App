@@ -576,6 +576,9 @@ struct FoodLexicon {
     {
         var realParts: [String] = []
         var exemptedKeys = Set<String>()
+        /// Harmlos gemachte Zutaten, die selbst das bloße Suchwort sind („Nudeln (glutenfrei)“): Der Schritt
+        /// „Nudeln kochen.“ meint genau sie, auch ohne Artikel. „Erdnussbutter“ zählt nicht dazu (U6).
+        var exemptedBareKeys = Set<String>()
         var realKeys = Set<String>()
         for part in parts {
             var hit = false
@@ -583,6 +586,7 @@ struct FoodLexicon {
                 for match in scan(part, group: name, allergy: allergy) {
                     if match.exempted {
                         exemptedKeys.insert(match.key)
+                        if match.bare { exemptedBareKeys.insert(match.key) }
                     } else {
                         realKeys.insert(match.key)
                         hit = true
@@ -606,7 +610,8 @@ struct FoodLexicon {
                 for match: Hit in matches where match.exempted { harmless.insert(match.key) }
                 for match: Hit in matches where !match.exempted {
                     let onlyHarmless: Bool = match.bare && harmless.contains(match.key) && !realKeys.contains(match.key)
-                    if onlyHarmless && (entry.isTitle || match.afterArticle || match.referable) { continue }
+                    if onlyHarmless && (entry.isTitle || match.afterArticle || match.referable
+                                        || exemptedBareKeys.contains(match.key)) { continue }
                     words.append(match.word.isEmpty ? match.key : match.word)
                 }
             }

@@ -778,7 +778,8 @@ final class RestlosTests: XCTestCase {
         for (a, b, language) in same {
             XCTAssertTrue(Pantry.matches(a, b, language: language), "\(a) / \(b) [\(language)]")
         }
-        for (a, b) in [("Milch", "Hafermilch"), ("Mehl", "Vollkornmehl"), ("Butter", "Erdnussbutter"), ("Saft", "Kirschsaft")] {
+        // Lauf 8 (P1-Rest): Grundwort am Ende zählt jetzt – Vollkornmehl ist Mehl; deshalb aus den Gegenproben genommen.
+        for (a, b) in [("Milch", "Hafermilch"), ("Butter", "Erdnussbutter"), ("Saft", "Kirschsaft")] {
             XCTAssertFalse(Pantry.matches(a, b, language: "de"), "\(a) / \(b)")
         }
         let garlic = PantryItem(name: "Knoblauch", amount: "", category: "produce", useBy: .now, estValue: 0.5)
