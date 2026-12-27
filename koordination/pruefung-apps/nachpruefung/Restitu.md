@@ -338,3 +338,53 @@ Frischer Prüfer, nichts gebaut. Geprüft: `2f452dda5` gegen `08c9223ce`. Quellt
 ## 5. Quellen (Suche am 27.12.2026, Seiten selbst nicht geöffnet)
 - Neues Flugrecht: https://www.efta.int/eea-lex/32026R2202 · https://www.eversheds-sutherland.com/en/spain/insights/pl-legal-alert-reforma-praw-pasazerow-lotniczych · https://oeil.europarl.europa.eu/oeil/en/procedure-document-summary/pdf?id=1908627 · Volltext zum Nachsehen: https://www.boe.es/doue/2026/2202/L00001-00045.pdf
 - Fernbus, Artikel 19: https://gesetze.legal/eu/vo_eu_2011_181/19
+
+---
+
+# 27.12., Funktion nach Lauf 2
+
+Frischer Prüfer, nichts gebaut. Geprüft: `fff81acbb` gegen `2f452dda5`, Bericht des Bauers `ergebnis/Restitu-2.md`. Alle Änderungen gelesen; Regeln, Akten, Brief und Mitteilungsplan unverändert unter Linux übersetzt und mit eigenen Fällen gerechnet. Kein iPhone gesehen. Pfade ohne Ordner: `Apps/Restitu/Sources/` oder `Sources/Views/`.
+
+**Urteil: Funktion bestanden.** P1, P2 und S1 bis S7 sind behoben. Kein schwerer und kein mittlerer Mangel, vier kleine Reste. Keine Funktion verloren.
+
+**Prüflauf:** Laut Hauptstrang 182 Tests ohne Fehler auf dem Mac des Inhabers (im Quelltext 182 gezählt, Lauf nicht selbst gesehen). Hier unter Linux: 28 von 33 Tests aus `NachpruefungTests`, 0 Fehler. Die übrigen laufen nur auf dem Mac. Bei GitHub gibt es zu diesem Stand keinen Lauf (Absprache, kein Mangel).
+
+## 1. Gemeldete Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| P1 Reise ändern | bestanden (Quelltext und Rechnung; Ansicht nur durch den Mac-Test belegt) | `.sheet(item: $trip)` bringt die Eingabe mit; jedes Öffnen erzeugt ein neues `TripEdit` mit neuer Kennung, also auch beim zweiten Mal und nach einem Wechsel der Akte (CaseDetailView:758-763, 830). Gerechnet: Flug, Bahn, Bus im Wechsel A-B-A, auch ohne gespeicherte Antworten, 90 Prüfungen ohne Abweichung. `testTripSheetOpensFilledTheFirstTime` öffnet das echte Blatt, aber nur beim ersten Mal und nur mit einer Bahn-Akte |
+| P1 kein Flug in Bahn oder Bus | bestanden | alle 6 Kreuzungen abgelehnt, Akte unverändert. Das Blatt hat keinen Umschalter für das Verkehrsmittel; `update` ist der einzige Weg, der eine bestehende Akte neu rechnet |
+| P2 derselbe Schritt | bestanden | 150 Fälle (3 Verkehrsmittel, 1. und 2. Frist, unverändert, Zeit, Buchungscode, ohne Anspruch, hin und zurück geändert, 0 bis 90 Tage nach Fälligkeit): Mitteilung und Hauptschritt immer gleich. Akte und „Fristen“ lesen dieselbe Stelle `CaseFlow.main` |
+| P2 schon geplante Mitteilungen | bestanden | RootView:55 beobachtet jetzt auch „überholt“ und „kein Anspruch“; `refresh` entfernt alle geplanten und trägt sie neu ein. Rest: R2 |
+| S1 kein Anspruch | bestanden | keine Mitteilung, keine Erinnerung, keine Schlichtung, nie oben auf „Fristen“ |
+| S2 Tag 366 | bestanden | Test gelaufen |
+| S3 Datum im ersten Schritt | bestanden | CheckView:590, 939; im letzten Schritt steht es dann nicht doppelt |
+| S4 Kürzel | bestanden für hinterlegte Namen | SAS, LOT, KLM, Rest R3 |
+| S5 gelesener Tag | bestanden | Test gelaufen |
+| S6 geteilter Wortlaut | bestanden | auch nach zweimal Zurücknehmen; bei danach geänderten Angaben bleibt der alte Wortlaut der Beleg und gilt richtig als überholt |
+| S7 Zeitkarte | bestanden | alle Kartenarten |
+
+**Tests:** nur neue dazu, keine alte Zeile geändert oder entfernt. 8 Sprachen ohne Fehler, C617.1 vorhanden, Klagenliste nicht geändert (Prüfskript nicht noch einmal gelaufen). Kern, Dienst und Datenblatt unverändert; nichts Neues verlässt das Gerät. Neue Felder haben Vorgaben, alte Akten und Sicherungen bleiben lesbar.
+
+## 2. Zusatzfrage: Überholter Brief vor der Schlichtung
+
+- **Sinnvoll, wenn sich der Anspruch ändert** (Betrag, Strecke, Verspätung): Das Unternehmen kennt die neue Forderung noch nicht, und Brief und Schlichtungsantrag würden sich widersprechen.
+- **Nicht nötig bei Beiwerk:** siehe R1.
+- **Keine Schlichtung versperrt:** Vor dem neuen Brief stehen nach einer Absage und nach der zweiten Frist „Antrag gestellt“ und die Schlichtungsstelle weiter direkt darunter. Eine eigene Ausschlussfrist für den Antrag kennt die App nicht; maßgeblich ist die Verjährung.
+- **Verjährung nicht übersehen:** Sie hängt am Reisetag, nicht am Brief. Gerechnet: Die Mitteilung dazu (Flug nach deutschem Recht 60 Tage vorher) bleibt nach Absage, Änderung und neuem Brief unverändert, die Zeile „Bis wann?“ ebenso. Bei Bahn und Bus wahrt der erste Antrag die Frist.
+- Bei laufender Schlichtung war der neue Brief schon vor Lauf 2 der Hauptknopf; daran hat sich nichts geändert.
+
+## 3. Mängel (alle klein)
+
+| Nr. | Mangel | Häufigkeit | Lösung und Test |
+|---|---|---|---|
+| R1 | Nach einer Absage nur Buchungscode oder Namen ergänzt: Hauptknopf wird „Neuen Brief ansehen“. Wer ihn schickt, verliert den Stand „abgelehnt“. Gerechnet: Brief 6.11., Absage 15.1., neuer Brief 20.1.: Die Schlichtung war sofort möglich, danach nennt die App erst den 21.3. Für denselben Anspruch ist das falsch und kostet bis zu zwei Monate. Klein, weil es selten ist, die Schlichtung vorher sichtbar bleibt und „Zurücknehmen“ alles wiederherstellt. Als erster Rest zu beheben | selten | Nach Erinnerung, Absage und in der Schlichtung geht der neue Brief nur vor, wenn sich Betrag, Strecke, Tag, Vorfall oder Reisende geändert haben. Bei gleichem Anspruch zählen erster Brief und Absage für die Schlichtung weiter. Test: Absage, Buchungscode ergänzt → Hauptschritt bleibt die Schlichtung |
+| R2 | Eine schon **gezeigte** Mitteilung „Zeit für eine Erinnerung“ bleibt nach einer Änderung in der Mitteilungszentrale stehen (`settled` vergleicht nur die Kennung). Ebenso kann „Restitu erinnert Sie am …“ auf „Fristen“ den alten Tag zeigen, bis man den Reiter wechselt (nur 2. Frist, DeadlinesView:270). Die App selbst zeigt den richtigen Schritt | selten | gezeigte Mitteilung bei geändertem Text entfernen; „überholt“ in die Kennung der Zeile aufnehmen |
+| R3 | Kürzel ohne hinterlegten Namen: „TAP“ + „TP1234“ → „TAP TP1234“ (ebenso SWR, TUI, ITA); „SAS“ + „SAS1172“ → „SK SAS1172“. Die richtige Flugnummer bleibt im ersten Fall lesbar, der Betrag stimmt. Ab Orten außerhalb der EU fragt die App bei „TAP“ zusätzlich nach dem Sitz, statt ihn zu kennen | gelegentlich, ohne Schaden | kleine Liste von Zweitnamen in `Carriers.code`; Test |
+| R4 | Zeitkarten-Akte ohne Betrag: Kartenart nicht erkennbar | praktisch nie: Ohne Betrag lässt sich keine Akte anlegen, und Akten seit Lauf 1 speichern die Kartenart mit (gerechnet: nach Änderung auf 30 Minuten bleibt sie erhalten) | keine Arbeit nötig |
+
+## 4. Nicht prüfbar
+- „Reise und Vorfall“ mit eigenen Augen, besonders das zweite Öffnen und der Wechsel zwischen zwei Akten; echte Zustellung von Mitteilungen; Kamera; Kauf.
+- **Wartet auf Fotos:** alle Bildschirme dieses Standes, besonders `12e-akte-bahn-aendern`, „überholt“, „Kein Betrag zu fordern“ und das Datum im ersten Schritt nach dem Scan.
+- Unverändert offen: Verordnungstext 2026/2202, Name und Anschrift des Anbieters.

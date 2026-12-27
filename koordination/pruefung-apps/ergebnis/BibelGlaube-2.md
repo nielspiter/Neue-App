@@ -1,0 +1,40 @@
+# BibelGlaube (Lucevia), Lauf 2: V1 bis V7
+
+| Was | Stand |
+|---|---|
+| Zweig / Commit | `claude/bibel-leitbild`, 49dd036ddecfb5081232d1c9ab68a1e951eb7570 |
+| Mac-Lauf zu diesem Stand | **offen**, wartet auf den Hauptstrang |
+| GitHub-Lauf zu diesem Stand | keiner gestartet (Vorgabe). Letzter: 52178479275, rot wegen V2 |
+| Tests | 105 → 113, keiner entfernt oder abgeschwächt |
+| Linux-Probe | Eingabe-, Speicher-, Entwurf- und Vorlese-Regeln: 0 Fehler. Speicher nachgebaut, **ohne Oberfläche**. Die Bildschirm-Dateien sind nur auf Schreibfehler geprüft, nicht übersetzt |
+| Texte | `check_strings.py`: „Übersetzungen OK“, 3 neue Texte in 8 Sprachen |
+
+## Punkte
+
+| Nr. | Änderung | Test |
+|---|---|---|
+| V1 | Alles nach dem ersten Vers wird angenommen („-18“, „–18“, „f“, „ff“, „.18“, „, 19“, „16a“), auch „Joh 3-4“; es geht zum ersten Vers. Bücher mit einem Kapitel: Zahl über 1 ist der Vers. „Diese Stelle gibt es nicht“ nur bei erkanntem Buch, sonst „Das habe ich nicht verstanden. Beispiel: …“ | `testVerseRangesOpenTheFirstVerse`, `testSingleChapterBooks`, `testFailureTellsMissingFromUnclear`, je in 8 Sprachen |
+| V2 | Sortiert nach Zeitpunkt, dann alter Stelle, dann Anlagedatum. Der rote Test ist inhaltlich unverändert und nennt im Fehlerfall jetzt die gespeicherten Zeitpunkte | `testUpgradeJoinsNotesInFixedOrder` (beide Einfüge-Reihenfolgen, drei Zeitlagen) |
+| V3 | „Hc“ (es) und „Js“ (nl) ergänzt. Kürzel nur aus einer anderen Sprache: „Welche Stelle meinst du?“ statt Sprung. Ganze deutsche und englische Namen („John 3:16“) öffnen weiter direkt | `testForeignShortFormsAreAskedNotOpened` |
+| V4 | Alle genannten Namen, Ordnungszahlen (1st, First, 1ère, 2e, Eerste, 1ª …) und ae/oe/ue | `testLongNamesOrdinalsAndUmlauts` |
+| V5 | Entwurf bei jeder Änderung gemerkt, nicht erst im Hintergrund; auch für den Gedanken auf „Tag geschafft“ (kommt zur Notiz dazu). Nächster Start fragt „Angefangene Notiz zu … fortsetzen?“ | `testEveryFieldKeepsItsDraft` |
+| V6 | Gesperrt nur, solange vorgelesen wird | `testReadingOnWhilePausedCounts` |
+| V7 | Angefangenes Gebet steht wieder im Feld | in `testEveryFieldKeepsItsDraft` |
+
+Gegenprobe unter Linux: Mit der alten Sortierung und der alten Sperre scheitern die Tests zu V2 und V6. Für die übrigen neuen Tests ist sie nicht gelaufen; sie prüfen Eingaben, die der Prüfer als abgelehnt belegt hat, oder neue Funktionen.
+Rundlauf unter Linux: 31.872 von der App gedruckte Stellen (alle Ausgaben, 8 Sprachen, Stichprobe) wieder eingetippt. 8 weichen ab, alle dieselbe Stelle: Jesaja 63,19 der Segond-Bibel ist doppelt gedruckt (auch 64,1).
+
+## Entscheidungen
+
+- Mehrere Notizen auf einem Vers: ältere zuerst, wie vorgegeben.
+- Nachfrage beim Start hat zwei Knöpfe (Fortsetzen, Änderungen verwerfen), kein „Später“.
+- „1 M 2“ und „Sg 3“ (französisch) meinen Bücher, die in der App fehlen (Makkabäer, Weisheit). Die App bietet Genesis und Hoheslied zur Wahl an, statt sie zu öffnen; einen Hinweis „nicht enthalten“ gibt es nicht.
+
+## Offen
+
+- **V2:** Ursache des GitHub-Fehlers nicht gefunden. Die neue Reihenfolge hilft, wenn beide Einträge dort denselben Zeitpunkt hatten; das ist eine Vermutung. Belegt ist es erst mit einem grünen GitHub-Lauf, der Mac war schon vorher grün.
+- Oberfläche der neuen Nachfrage, des Gedanken-Felds und der Meldung: nur am Quelltext geprüft, kein Test tippt sie an, kein Foto.
+- Fotolauf 52183204055 (Stand aus Lauf 1) wartet noch und wurde nicht angehalten. Kein Bild der Liste zeigt eine geänderte Stelle, die neuen Meldungen hat er aber nicht. Fotos sind weder eingesammelt noch angesehen.
+- Kürzel und Texte in FR, ES, IT, PT, NL, PL: kein Muttersprachler hat sie gelesen, Nachschlagequellen waren im Netz gesperrt.
+- Am iPhone zu prüfen: App während des Tippens beenden, neu starten, Notiz fortsetzen.
+- K2 (Name, Anschrift, E-Mail auf den Hilfeseiten) wartet auf den Inhaber.
