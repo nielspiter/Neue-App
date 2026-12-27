@@ -52,6 +52,19 @@ struct ShelfView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if !checks.isEmpty {
+                    // D21 (Lauf 4): Filter als Menü in der Leiste statt als eigene Zeile über der Liste.
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            Picker(T("shelf.filter"), selection: $filter) {
+                                ForEach(ShelfFilter.allCases) { Text($0.title).tag($0) }
+                            }
+                            .pickerStyle(.inline)
+                        } label: {
+                            Image(systemName: ShelfView.filterSymbol(filter))
+                        }
+                        .accessibilityLabel(T("shelf.filter"))
+                        .accessibilityValue(filter.title)
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             Haptics.tick()
@@ -97,13 +110,10 @@ struct ShelfView: View {
     private var list: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                PersonPicker(people: people, activeID: $activeID)
-                    .padding(.bottom, 10)
-                Picker(T("shelf.filter"), selection: $filter) {
-                    ForEach(ShelfFilter.allCases) { Text($0.title).tag($0) }
+                if people.count > 1 {
+                    PersonPicker(people: people, activeID: $activeID)
+                        .padding(.bottom, ShelfView.chipSpacing)
                 }
-                .pickerStyle(.segmented)
-                .padding(.bottom, 6)
                 if shown.isEmpty {
                     Text(savedOnly ? T("shelf.noSaved") : T("shelf.noMatch"))
                         .font(theme.font(.subheadline))
@@ -122,7 +132,7 @@ struct ShelfView: View {
                     Divider().padding(.leading, 58)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, AppLayout.edge)
         }
         .searchable(text: $search, prompt: T("shelf.search"))
         .confirmationDialog(T("shelf.delete.title"),
@@ -132,6 +142,14 @@ struct ShelfView: View {
         } message: { group in
             Text(ShelfGroup.deleteMessage(count: group.count))
         }
+    }
+
+    /// Abstand unter den Personen-Chips (D21).
+    static let chipSpacing: CGFloat = 8
+
+    /// Symbol des Filter-Menüs: gefüllt, solange ein anderer Filter als "Alle" gilt (D21).
+    static func filterSymbol(_ filter: ShelfFilter) -> String {
+        filter == .all ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill"
     }
 
     /// Löscht alle Prüfungen dieses Produkts (die Zeile steht für alle).
@@ -257,7 +275,7 @@ struct CheckDetailView: View {
                             .foregroundStyle(person.profile.severity.tracesMatter ? Palette.redInk : Palette.amberInk)
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, AppLayout.edge)
                 .padding(.bottom, 24)
             }
         }

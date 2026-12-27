@@ -41,6 +41,13 @@ enum Palette {
         : UIColor(red: 0xEC / 255, green: 0xED / 255, blue: 0xF0 / 255, alpha: 1) })
 }
 
+/// Gemeinsame Linkskante aller app-eigenen Seiten (Lauf 4): Titel und Inhalt beginnen 20 pt vom Rand. Seiten mit
+/// eigenem Titel (Prüfen, Schutzplan, Karte) setzen ihn selbst in den Inhalt statt in die Systemleiste, damit er auf
+/// derselben Kante steht wie der Text darunter.
+enum AppLayout {
+    static let edge: CGFloat = 20
+}
+
 /// Farbe, Symbol und Worte je Urteil. Bewusst ohne grünes Häkchen: "nichts gefunden" ist kein "sicher".
 struct VerdictStyle {
     /// Farbe der Überschrift (Schrift auf Weiß).
@@ -221,6 +228,10 @@ struct MarkFill: View {
 
     /// D12: Ecke 3 pt.
     static let cornerRadius: CGFloat = 3
+    /// D18 (Lauf 4): Strich bei knapperem Balken deutlicher (1,25 pt, Strich 4, Lücke 3, 2 pt eingerückt).
+    static let dashLineWidth: CGFloat = 1.25
+    static let dashPattern: [CGFloat] = [4, 3]
+    static let dashInset: CGFloat = 2
 
     var body: some View {
         RoundedRectangle(cornerRadius: MarkFill.cornerRadius, style: .continuous)
@@ -228,8 +239,8 @@ struct MarkFill: View {
             .overlay {
                 if tone.dashed {
                     RoundedRectangle(cornerRadius: MarkFill.cornerRadius, style: .continuous)
-                        .inset(by: 1.5)
-                        .stroke(Color.white, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                        .inset(by: MarkFill.dashInset)
+                        .stroke(Color.white, style: StrokeStyle(lineWidth: MarkFill.dashLineWidth, dash: MarkFill.dashPattern))
                 }
             }
     }

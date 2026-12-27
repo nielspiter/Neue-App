@@ -23,7 +23,14 @@ struct AllergyCardScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    Text(T("card.intro")).font(theme.font(.subheadline)).foregroundStyle(Color.readableSecondary)
+                    // Lauf 4: Titel im Inhalt statt in der Systemleiste, auf derselben Linkskante wie Prüfen.
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(T("tab.card"))
+                            .font(theme.font(.largeTitle, weight: .bold))
+                            .foregroundStyle(Palette.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(T("card.intro")).font(theme.font(.subheadline)).foregroundStyle(Color.readableSecondary)
+                    }
                     PersonPicker(people: people, activeID: $activeID)
                     if profile.isEmpty {
                         EmptyStateView(systemImage: "person.text.rectangle", title: T("card.empty.title"), message: T("card.empty.body"))
@@ -42,11 +49,13 @@ struct AllergyCardScreen: View {
                     }
                     MedicalDisclaimer(text: T("card.disclaimer"))
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, AppLayout.edge)
+                .padding(.top, 16)
                 .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle(T("tab.card"))
+            .toolbar(.hidden, for: .navigationBar)
         }
         .fullScreenCover(isPresented: $fullScreen) {
             FullCardView(profile: profile, name: person.isMe ? nil : person.name, languageCode: $languageCode) { fullScreen = false }
@@ -59,23 +68,55 @@ struct AllergyCardScreen: View {
         }
     }
 
-    /// Was auf der Karte steht, in der Sprache der App (damit man weiß, was man zeigt).
+    /// D20 (Lauf 4): Die Vorschau ist ein echtes Kärtchen, immer weiß (auch dunkel), leicht schräg mit Schatten.
+    /// Inhalt in der Sprache der App (damit man weiß, was man zeigt), oben "Allergie-Karte · Deutsch".
+    enum PreviewStyle {
+        static let background = Color(hex: 0xFFFFFF)
+        static let border = Color(hex: 0xECEDF0)
+        static let label = Color(hex: 0x5E6370)
+        static let ink = Color(hex: 0x15151B)
+        static let red = Color(hex: 0xC81E2C)
+        static let cornerRadius: CGFloat = 20
+        static let padding: CGFloat = 20
+        static let rotation: Double = -1.5
+    }
+    @ScaledMetric(relativeTo: .footnote) private var previewLabelSize: CGFloat = 13
+    @ScaledMetric(relativeTo: .title2) private var previewAllergenSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .subheadline) private var previewSevereSize: CGFloat = 15
+
     private var preview: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("card.preview", language.name)).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(Color.readableSecondary)
+        let shape = RoundedRectangle(cornerRadius: PreviewStyle.cornerRadius, style: .continuous)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(T("card.preview", language.name))
+                .font(.system(size: previewLabelSize, weight: .semibold))
+                .foregroundStyle(PreviewStyle.label)
             ForEach(profile.allergens) { allergen in
-                Text(allergen.title).font(theme.font(.title3, weight: .semibold)).foregroundStyle(Palette.ink)
+                Text(allergen.title)
+                    .font(.system(size: previewAllergenSize, weight: .bold))
+                    .foregroundStyle(PreviewStyle.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             ForEach(profile.customTitles, id: \.self) { entry in
-                Text(entry).font(theme.font(.title3, weight: .semibold)).foregroundStyle(Palette.ink)
+                Text(entry)
+                    .font(.system(size: previewAllergenSize, weight: .bold))
+                    .foregroundStyle(PreviewStyle.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if profile.severity.tracesMatter {
-                Text(T("card.preview.severe")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(Palette.redInk)
+                Text(T("card.preview.severe"))
+                    .font(.system(size: previewSevereSize, weight: .semibold))
+                    .foregroundStyle(PreviewStyle.red)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(16)
+        .padding(PreviewStyle.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(PreviewStyle.background, in: shape)
+        .overlay(shape.strokeBorder(PreviewStyle.border, lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.08), radius: 16, x: 0, y: 6)
+        .rotationEffect(.degrees(PreviewStyle.rotation))
+        .padding(.vertical, 6)
+        .environment(\.colorScheme, .light)
         .accessibilityElement(children: .combine)
     }
 

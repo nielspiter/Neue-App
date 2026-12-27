@@ -98,7 +98,7 @@ struct ShieldPlanView: View {
                 }
                 .buttonStyle(.primary)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, AppLayout.edge)
             .padding(.bottom, 32)
         }
         .screenBackground()

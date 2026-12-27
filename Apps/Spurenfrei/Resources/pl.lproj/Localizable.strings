@@ -48,7 +48,7 @@
 "card.empty.title" = "Brak alergenów";
 "card.intro" = "Pokaż kartę w restauracji lub przy ladzie. Działa też bez internetu.";
 "card.language" = "Język karty";
-"card.preview" = "Na karcie (%@):";
+"card.preview" = "Karta alergii · %@";
 "card.preview.severe" = "Dodatkowo: nawet śladowe ilości są groźne, proszę używać czystych naczyń.";
 "card.show" = "Pokaż obsłudze";
 

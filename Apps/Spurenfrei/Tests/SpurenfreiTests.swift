@@ -1582,4 +1582,52 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertFalse(ShelfGroup.sameRecipe(["a", "b", "c"], ["d", "e", "f"]))
         XCTAssertTrue(ShelfGroup.sameRecipe([], ["d"]))
     }
+
+    /// Lauf 4, D18: gedrängter Prüfbericht (Zeilenabstand 2, Wortabstand oben/unten 1), deutlicherer Strich.
+    @MainActor
+    func testReportIsDenser() {
+        XCTAssertEqual(CheckReport.lineSpacing, 2)
+        XCTAssertEqual(CheckReport.wordVerticalPadding, 1)
+        XCTAssertEqual(MarkFill.dashLineWidth, 1.25)
+        XCTAssertEqual(MarkFill.dashPattern, [4, 3])
+        XCTAssertEqual(MarkFill.dashInset, 2)
+    }
+
+    /// Lauf 4, D19: eine Textspalte unter dem Sucher; Symbolspalte so breit wie das Packungsfoto der Prüfungszeile.
+    @MainActor
+    func testStartLinesShareOneColumn() {
+        // 56 pt = Standardgröße des Packungsfotos in `CheckRow`, so stehen alle Zeilentitel auf derselben Kante.
+        XCTAssertEqual(ShieldView.symbolColumn, 56)
+        XCTAssertEqual(ShieldView.modeLinkSize, 15)
+    }
+
+    /// Lauf 4, D20: Die Vorschau der Karte ist ein weißes Kärtchen mit Rand, auch im dunklen Modus.
+    @MainActor
+    func testCardPreviewIsWhiteCard() {
+        XCTAssertEqual(AllergyCardScreen.PreviewStyle.background, Color(hex: 0xFFFFFF))
+        XCTAssertEqual(AllergyCardScreen.PreviewStyle.border, Color(hex: 0xECEDF0))
+        XCTAssertEqual(AllergyCardScreen.PreviewStyle.cornerRadius, 20)
+        XCTAssertEqual(AllergyCardScreen.PreviewStyle.padding, 20)
+        XCTAssertEqual(AllergyCardScreen.PreviewStyle.rotation, -1.5)
+        let label = T("card.preview", "Deutsch")
+        XCTAssertTrue(label.hasSuffix("· Deutsch"), label)
+        XCTAssertFalse(label.contains(":"), label)
+    }
+
+    /// Lauf 4, D21: Filter als Menü in der Leiste; Symbol gefüllt, sobald ein Filter gilt.
+    @MainActor
+    func testShelfFilterMenuSymbol() {
+        XCTAssertEqual(ShelfView.filterSymbol(.all), "line.3.horizontal.decrease")
+        for filter in ShelfFilter.allCases where filter != .all {
+            XCTAssertEqual(ShelfView.filterSymbol(filter), "line.3.horizontal.decrease.circle.fill")
+        }
+        XCTAssertEqual(ShelfView.chipSpacing, 8)
+    }
+
+    /// Lauf 4, D22 und gemeinsame Linkskante: keine Abzeichen im Profil, alle app-eigenen Seiten auf 20 pt.
+    @MainActor
+    func testProfileWithoutBadgesAndCommonEdge() {
+        XCTAssertFalse(ProfileScreen.showsBadges)
+        XCTAssertEqual(AppLayout.edge, 20)
+    }
 }

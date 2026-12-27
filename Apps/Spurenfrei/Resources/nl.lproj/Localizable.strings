@@ -48,7 +48,7 @@
 "card.empty.title" = "Nog geen allergenen";
 "card.intro" = "Laat de kaart zien in een restaurant of aan de balie. Hij werkt ook zonder internet.";
 "card.language" = "Taal van de kaart";
-"card.preview" = "Dit staat op de kaart (%@):";
+"card.preview" = "Allergiekaart · %@";
 "card.preview.severe" = "Plus: zelfs sporen zijn gevaarlijk, gebruik alstublieft schoon keukengerei.";
 "card.show" = "Laten zien";
 

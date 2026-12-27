@@ -292,3 +292,35 @@ Fehlalarme als „enthält“, 17 neue „möglich“, alle geprüft).
 ### Offen
 - pt „polvo“, it „besciamella“ (siehe N4); weitere fremde Lücken laut Nachbau: kwark, helado, mout, choco, raki, sola.
 - Kompiliert nur in der CI: `NSRegularExpression` mit Lookahead (ICU), `CheckResultView.savesResult` (View-Static, Test @MainActor).
+
+## Prüfrunde 27.12., Lauf 4 (Design)
+
+Grundlage: Design-Nachprüfung Lauf 3 (Bilder 3719b4968, Noten 8 · 7 · 8 · 8 · 7). Umgesetzt D18–D22 und die gemeinsame
+Linkskante; D23 liegt im Kern.
+
+- **D18 Prüfbericht gedrängter:** `CheckReport.lineSpacing` 2 (vorher 6), `CheckReport.wordVerticalPadding` 1 (vorher 3) für markierte
+  und unmarkierte Wörter; gestrichelte Innenlinie `MarkFill.dashLineWidth` 1,25, `dashPattern` [4, 3], `dashInset` 2. Test
+  `testReportIsDenser`.
+- **D19 Prüfen-Start eine Textspalte:** „Speisekarte · Gericht erfragen“ steht im Sucher unter dem Gratis-Zähler (15 pt halbfett,
+  Violett, mittig, `ShieldView.modeLinkSize`); eigener Bereich darunter weg. Der Sucher ist jetzt ein `ZStack`: Fläche per
+  `onTapGesture` und der Inhalt als Knopf starten die Zutatenliste, die beiden Verweise sind eigene Knöpfe (`.borderless`).
+  Notfall-Zeile hat dieselbe Form wie die Erneut-Zeile (`lineRow` ohne Pfeil, Tinte) und steht mit ihr in einer Spalte
+  (`lines`); Symbolspalte `ShieldView.symbolColumn` 56 pt = Packungsfoto der `CheckRow`. Test `testStartLinesShareOneColumn`.
+- **D20 Karte-Vorschau:** `AllergyCardScreen.PreviewStyle`: weiß #FFFFFF auch dunkel (`.environment(\.colorScheme, .light)`),
+  Rand 1 pt #ECEDF0, Ecke 20, Innen 20, oben 13 pt halbfett #5E6370 „Allergie-Karte · Deutsch“ (`card.preview` in 8 Sprachen neu,
+  „Das steht auf der Karte“ weg), Allergene 24 pt fett #15151B, roter Satz 15 pt halbfett #C81E2C, −1,5°, Schatten y 6 r 16 8 %.
+  Größen per `@ScaledMetric`. Test `testCardPreviewIsWhiteCard`.
+- **D21 Produkte eine Steuerzeile:** Segment-Filter weg, `Menu` mit `line.3.horizontal.decrease` in der Leiste (gefüllt
+  `…circle.fill`, solange ein Filter gilt; `ShelfView.filterSymbol`). Personen-Chips nur bei mehreren Personen, Abstand 8
+  (`ShelfView.chipSpacing`). Test `testShelfFilterMenuSymbol`.
+- **D22 Profil:** Abzeichen-Abschnitt entfernt (`ProfileScreen.showsBadges = false`). `BadgeStore`, `Achievements`, die Feier
+  beim Freischalten und das Zurücksetzen beim Löschen bleiben. `profile.section.badges` ist jetzt unbenutzt (nur Hinweis).
+- **Linkskante:** `AppLayout.edge` = 20 für Prüfen, Schutzplan, Ergebnis, Produkte, Produkt-Verlauf und Karte. Die Karte setzt ihren
+  Titel selbst in den Inhalt (Systemleiste ausgeblendet, oben 16 pt) wie Prüfen. Test `testProfileWithoutBadgesAndCommonEdge`.
+
+### Offen
+- D23 (Kern): Zustimmung, Fragebogen-Untertitel-Kontrast, Preis-Fuß, ✕ bei größter Schrift, Bezahlseite Mitteilungszeile.
+- Profil-Titel (19 px) und Fragebogen (26–27 px) kommen aus dem Kern (`CoreSettingsView`, `OnboardingFlow`): nicht angeglichen.
+- Bezahlseite „7 Tage gratis“ 4× (Kern).
+- In neuen Bildern ungeprüft: Zeilenabstand ≤ 31 px, letzte Begründung oberhalb y 790, Produkte erstes Produkt y ≤ 250 px,
+  Titel-Kanten gleich (±1 px), Tippfläche des Suchers neben den Verweisen.

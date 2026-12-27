@@ -48,7 +48,7 @@
 "card.empty.title" = "Noch keine Allergene";
 "card.intro" = "Zeige die Karte im Restaurant oder an der Theke. Sie funktioniert auch ohne Internet.";
 "card.language" = "Sprache der Karte";
-"card.preview" = "Das steht auf der Karte (%@):";
+"card.preview" = "Allergie-Karte · %@";
 "card.preview.severe" = "Dazu: Schon Spuren sind gefährlich, bitte saubere Geräte verwenden.";
 "card.show" = "Vorzeigen";
 

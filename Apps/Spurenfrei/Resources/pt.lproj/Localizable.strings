@@ -48,7 +48,7 @@
 "card.empty.title" = "Ainda sem alergénios";
 "card.intro" = "Mostra o cartão no restaurante ou ao balcão. Também funciona sem internet.";
 "card.language" = "Língua do cartão";
-"card.preview" = "No cartão (%@):";
+"card.preview" = "Cartão de alergias · %@";
 "card.preview.severe" = "Além disso: até vestígios são perigosos, usem utensílios limpos, por favor.";
 "card.show" = "Mostrar ao pessoal";
 

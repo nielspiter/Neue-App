@@ -48,7 +48,7 @@
 "card.empty.title" = "No allergens yet";
 "card.intro" = "Show the card at a restaurant or counter. It works offline too.";
 "card.language" = "Card language";
-"card.preview" = "This is on the card (%@):";
+"card.preview" = "Allergy card · %@";
 "card.preview.severe" = "Plus: even traces are dangerous, please use clean utensils.";
 "card.show" = "Show to staff";
 

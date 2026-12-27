@@ -27,16 +27,14 @@ struct ShieldView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                // Design-Prüfung D15: höchstens sechs Gruppen (Satz, Sucher mit Gratis-Zähler, Arten, Notfall,
-                // erneut prüfen oder "Alle Prüfungen", letzte Prüfung); Notfall vor den ruhigen Zeilen.
+                // Design-Prüfung D15: höchstens sechs Gruppen; Lauf 4 D19: die Arten stehen im Sucher, darunter nur
+                // noch eine Textspalte (Notfall und ruhige Zeilen in derselben Form).
                 VStack(alignment: .leading, spacing: 24) {
                     sentence
                     viewfinder
-                    modeLinks
-                    if profile.severity == .severe { emergencyLine }
-                    if !due.isEmpty || checks.first != nil { quietLines }
+                    if profile.severity == .severe || !due.isEmpty || checks.first != nil { lines }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, AppLayout.edge)
                 .padding(.top, 16)
                 .padding(.bottom, 24)
             }
@@ -123,61 +121,90 @@ struct ShieldView: View {
 
     // MARK: Sucher
 
+    /// D19 (Lauf 4): Sucher mit den beiden anderen Arten als Textzeile unten ("Speisekarte · Gericht erfragen").
+    /// Die Fläche selbst startet die Zutatenliste; die Verweise sind eigene Knöpfe darüber.
     private var viewfinder: some View {
-        Button {
-            Haptics.tap()
-            onScan(.label)
-        } label: {
-            ZStack {
-                RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.surface)
-                ViewfinderCorners(length: 30, radius: 16)
-                    .stroke(Palette.ink, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    .padding(14)
-                VStack(spacing: 12) {
-                    Image(systemName: "text.viewfinder")
-                        .font(.system(size: 34, weight: .regular))
-                        .foregroundStyle(theme.accent)
-                    Text(T("home.scan.label"))
-                        .font(theme.font(.title3, weight: .semibold))
-                        .foregroundStyle(Palette.ink)
-                    Text(T("home.scan.sub"))
-                        .font(theme.font(.footnote))
-                        .foregroundStyle(Color.readableSecondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 28)
-                    if !core.purchases.hasAccess {
-                        // Gratis-Zähler im Sucher unter dem Untertitel (D15), statt als eigene Zeile.
-                        Text(T("home.free", core.gate.freeScansLeft))
-                            .font(theme.font(.footnote))
-                            .foregroundStyle(Color.readableSecondary)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 28)
-                    }
-                }
-                .padding(.vertical, 28)
+        ZStack {
+            RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.surface)
+                .contentShape(Rectangle())
+                .onTapGesture { scanLabel() }
+                .accessibilityHidden(true)
+            ViewfinderCorners(length: 30, radius: 16)
+                .stroke(Palette.ink, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                .padding(14)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            VStack(spacing: 14) {
+                Button(action: scanLabel) { viewfinderLabel }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                modeLinks
             }
-            .frame(minHeight: 220)
-            .contentShape(Rectangle())
+            .padding(.vertical, 28)
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
+        .frame(minHeight: 220)
     }
+
+    private func scanLabel() {
+        Haptics.tap()
+        onScan(.label)
+    }
+
+    private var viewfinderLabel: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "text.viewfinder")
+                .font(.system(size: 34, weight: .regular))
+                .foregroundStyle(theme.accent)
+            Text(T("home.scan.label"))
+                .font(theme.font(.title3, weight: .semibold))
+                .foregroundStyle(Palette.ink)
+            Text(T("home.scan.sub"))
+                .font(theme.font(.footnote))
+                .foregroundStyle(Color.readableSecondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 28)
+            if !core.purchases.hasAccess {
+                // Gratis-Zähler im Sucher unter dem Untertitel (D15), statt als eigene Zeile.
+                Text(T("home.free", core.gate.freeScansLeft))
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(Color.readableSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 28)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+    }
+
+    /// Schriftgröße der Arten-Zeile im Sucher (D19: 15 pt halbfett, Violett).
+    static let modeLinkSize: CGFloat = 15
 
     private var modeLinks: some View {
-        HStack(spacing: 22) {
+        HStack(spacing: 8) {
             Button(T("home.mode.menu")) { onScan(.menu) }
+            Text(verbatim: "·").foregroundStyle(Color.readableSecondary).accessibilityHidden(true)
             Button(T("home.mode.dish")) { onScan(.dish) }
-            Spacer(minLength: 0)
         }
-        .font(theme.font(.body, weight: .semibold))
+        .font(.system(size: ShieldView.modeLinkSize, weight: .semibold))
         .tint(theme.accent)
+        .buttonStyle(.borderless)
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 20)
     }
 
-    // MARK: Ruhige Zeilen
+    // MARK: Zeilen unter dem Sucher
 
-    private var quietLines: some View {
+    /// Breite der Symbolspalte (D19): gleich dem Packungsfoto der Prüfungszeile, so stehen alle Zeilentitel auf
+    /// derselben Kante.
+    static let symbolColumn: CGFloat = 56
+
+    private var lines: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if profile.severity == .severe {
+                emergencyLine
+                if !due.isEmpty || checks.first != nil { Divider() }
+            }
             if !due.isEmpty {
                 Button(action: onShowShelf) {
                     lineRow(symbol: "arrow.triangle.2.circlepath",
@@ -216,18 +243,21 @@ struct ShieldView: View {
     /// Symbol der Erneut-prüfen-Zeile auf dem Start: Tinte, denn Farbe heißt in Spurenfrei nur Urteil (D15).
     static let recheckSymbolColor: Color = Palette.ink
 
-    private func lineRow(symbol: String, title: String, detail: String) -> some View {
+    private func lineRow(symbol: String, title: String, detail: String, chevron: Bool = true) -> some View {
         HStack(spacing: 14) {
             Image(systemName: symbol)
                 .font(.title3)
                 .foregroundStyle(ShieldView.recheckSymbolColor)
-                .frame(width: 32)
+                .frame(width: ShieldView.symbolColumn)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(theme.font(.body, weight: .semibold)).foregroundStyle(Palette.ink)
                 Text(detail).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer()
-            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Color.readableSecondary)
+            Spacer(minLength: 0)
+            if chevron {
+                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Color.readableSecondary)
+            }
         }
         .padding(.vertical, 12)
         .contentShape(Rectangle())
@@ -235,15 +265,10 @@ struct ShieldView: View {
 
     // MARK: Notfall
 
+    /// D19: gleiche Form wie die anderen Zeilen (Symbolspalte, Titel in Tinte), ohne Pfeil.
     private var emergencyLine: some View {
-        Label {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("home.emergency.title")).font(theme.font(.subheadline, weight: .semibold))
-                Text(T("home.emergency.body")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
-            }
-        } icon: {
-            Image(systemName: "cross.case").foregroundStyle(Palette.ink)
-        }
+        lineRow(symbol: "cross.case", title: T("home.emergency.title"), detail: T("home.emergency.body"), chevron: false)
+            .accessibilityElement(children: .combine)
     }
 }
 

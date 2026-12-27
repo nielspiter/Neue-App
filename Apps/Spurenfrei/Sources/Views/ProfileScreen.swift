@@ -2,8 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil: Personen (ich, Kind, Partner) mit ihren Allergenen, dazu Abzeichen und die gemeinsamen Einstellungen.
+/// Profil: Personen (ich, Kind, Partner) mit ihren Allergenen und die gemeinsamen Einstellungen.
 struct ProfileScreen: View {
+    /// D22 (Lauf 4): Abzeichen werden im Profil nicht gezeigt.
+    static let showsBadges = false
+
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
@@ -62,9 +65,8 @@ struct ProfileScreen: View {
                 } footer: {
                     Text(T("lookup.link.footer"))
                 }
-                Section(T("profile.section.badges")) {
-                    BadgeGrid(store: badges)
-                }
+                // D22 (Lauf 4): kein Abzeichen-Abschnitt im Profil (violetter Fleck unter "Decknamen nachschlagen").
+                // Die Abzeichen selbst bleiben (Feier beim Freischalten, Zurücksetzen beim Löschen).
             }
             .navigationTitle(T("tab.profile"))
         }

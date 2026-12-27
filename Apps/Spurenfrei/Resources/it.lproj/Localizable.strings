@@ -48,7 +48,7 @@
 "card.empty.title" = "Ancora nessun allergene";
 "card.intro" = "Mostra la scheda al ristorante o al banco. Funziona anche senza internet.";
 "card.language" = "Lingua della scheda";
-"card.preview" = "Sulla scheda (%@):";
+"card.preview" = "Scheda allergie · %@";
 "card.preview.severe" = "Inoltre: anche le tracce sono pericolose, usate utensili puliti.";
 "card.show" = "Mostra al personale";
 

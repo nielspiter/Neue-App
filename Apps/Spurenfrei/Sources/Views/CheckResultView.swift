@@ -88,7 +88,7 @@ struct CheckResultView: View {
                 )
                 if isDemo { DemoPill() }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, AppLayout.edge)
             .padding(.bottom, 24)
         }
         .onAppear {
@@ -118,7 +118,7 @@ struct CheckResultView: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, AppLayout.edge)
         .padding(.vertical, 10)
         .background(.bar)
     }

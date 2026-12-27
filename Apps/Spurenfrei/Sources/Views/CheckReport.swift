@@ -27,6 +27,9 @@ struct CheckReport: View {
     private var verdict: Verdict { AllergenCheck.verdict(for: analysis, profile: profile) }
 
     static let ingredientsID = "ingredients"
+    /// D18 (Lauf 4): gedrängterer Prüfbericht. Zeilenabstand im Fließtext 2 pt, Wörter oben/unten 1 pt.
+    static let lineSpacing: CGFloat = 2
+    static let wordVerticalPadding: CGFloat = 1
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -92,13 +95,13 @@ struct CheckReport: View {
                     .font(theme.font(.body))
                     .foregroundStyle(Palette.ink)
             } else {
-                WordFlow(lineSpacing: 6) {
+                WordFlow(lineSpacing: CheckReport.lineSpacing) {
                     ForEach(marking.ingredients) { word in wordView(word) }
                     if analysis.listReadable != .full { gapView }
                 }
             }
             if !marking.traces.isEmpty {
-                WordFlow(lineSpacing: 6) {
+                WordFlow(lineSpacing: CheckReport.lineSpacing) {
                     ForEach(marking.traces) { word in wordView(word) }
                 }
             }
@@ -136,7 +139,7 @@ struct CheckReport: View {
                     Text(word.text)
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(tone.onFill)
-                        .padding(.vertical, 3)
+                        .padding(.vertical, CheckReport.wordVerticalPadding)
                         .padding(.horizontal, 3)
                         .background(MarkFill(tone: tone))
                 }
@@ -156,7 +159,7 @@ struct CheckReport: View {
         Text(text)
             .font(.title3)
             .foregroundStyle(Palette.rest)
-            .padding(.vertical, 3)
+            .padding(.vertical, CheckReport.wordVerticalPadding)
     }
 
     /// Nicht gelesene Stelle als schraffierte Lücke im Text.
