@@ -79,3 +79,21 @@ L8 Zwei Mitteilungen am selben Tag (17:30 Abendfrage zugestellt, dann 18:10 Neue
 L9 Prüfung gespeicherter Rezepte mit der Sprache des Rezepts (beim Speichern Sprache merken) statt aktueller App-Sprache (FoodWords.swift:155; RecipeDetailView.swift:101-104).
 J11-Rest: Startseite empfiehlt gespeichertes Rezept ohne neue Prüfung (HomeView.swift:27-33, 63-66, 140-157) → Konflikt-Rezepte überspringen oder Warnzeile.
 Tests fehlen: Ergebnis-Seite (Ausblenden, Hinweis, Speichern beim Anzeigen), Startseiten-Empfehlung.
+
+# Restlos Design-Nachprüfung Lauf 4 (frischer Prüfer, Bilder ac3be64e0 aus Stand c671fcd54)
+Noten vorher (Lauf 3): 7 · 6 · 7 · 7 · 6 → nachher: leicht/modern 6,5 · menschlich 5,5 · eigenständig 5 · Klarheit 7,5 · Handwerk 6. Stillstand (Mittel 6,6 → 6,1) → drei neue Entwürfe als Bilder, Blindwahl.
+D18 Kein Essensbild in der ganzen App; Rezeptkarten nur 3 Strichsymbole à ~24 px; nur Navy + Warn-Orange → Bild/einheitliche Illustration je Rezept (Kartenkopf 140–180 px), warme Zweitfarbe (Salbei/Creme).
+D19 Leer-Karte (2-plan, 3c-start-leer) 330 px mit zwei grauen Linien wirkt wie kaputter Platzhalter, darunter 210 px leer → echte Leer-Illustration oder graues Beispiel, Karte ~220 px.
+D20 Silbentrennung „Cherrytoma-ten“, „Reis vom Vortag“ 3 Zeilen, ungleiche Rasterzeilen (3-start, 4-rezepte, 8-dunkel) → höchstens 2 Zeilen, festes Raster, keine Trennung, kürzere Namen.
+D21 Ergebnis-Kopf: schwebender Pill „Schließen“, 64er-Kachel, dünne „5“ und Text auf drei Grundlinien, vier Textstufen auf 120 px → ein Kopfblock, X oben rechts, Doppelpunkt-Zeile weg.
+D22 Orange doppelt (bald ablaufen / fehlt), „Rettet …“ orange in 4-rezepte, navy in 9-ergebnis → eine Farbe je Bedeutung (Orange dringend, Grau fehlt, Grün gerettet).
+D23 Dunkel: Hauptknopf #A8C8EC mit dunkler Schrift wirkt deaktiviert; Menüleiste #000 vs Hintergrund #12161C → kräftiges Blau ~#3D6FB0 mit Weiß, Leiste gleicher Ton.
+D24 Bezahlseite größte Schrift: X ragt über Kreis, Untertitel abgeschnitten, Tarifwahl außer Sicht (Kern? prüfen, ob App-Einstellung reicht).
+D25 Fragebogen-Auswahl: „Vegan“ allein im 2er-Raster, Kacheln ohne Fläche/Rahmen, 480 px leer → drei Zeilen-Karten mit Fläche, Symbol links, Radiopunkt rechts (Kern-Layout? Variante prüfen).
+D26 Vorrat bearbeiten: Glas-Blatt zeigt Navy-Knopf durch, graue Gruppe kontrastarm, Felder nicht als editierbar erkennbar, 100 px leeres Glas → Detent an Inhalt, fester Formulargrund, Stift/Feldrahmen.
+D27 Linke Kanten springen (17/33/22/21 px), Platzhalter ~#C7C7C7 (1,7:1), „Beispieldaten“ schwebt → ein Randmaß 20 px, Platzhalter ≥ #8E8E93.
+D28 Schwebender Rundknopf oben rechts über 70 px Leerraum (3-start, 3c, einkaufsliste) → in Titelzeile, Leerraum ~16 px.
+D29 Gerettet (5-fortschritt): dünne „4“ einziger Akzent, „1 weggeworfen“ gleichrangig, Abzeichen ohne Medaillen-Optik → Zahlen-Kopf mit Grün-Fläche/Wochenbalken, Negatives klein unten.
+D30 Fragebogen Seite 1: kleines Kühlschrank-Symbol in viel Weiß, Häkchen-Liste, 3-zeiliger Datenschutzpunkt → eigenes Titelbild ~40 %, Datenschutz eine Zeile.
+D31 Profil: Trennlinien-Einrückung uneinheitlich, Symbole nur teils, kein Griff/Fertig, Platzhalter hell (Kern CoreSettingsView? prüfen).
+D32 Bezahlseite: „Günstiger pro Monat“ ohne Zahl (1,25 €/Monat · 58 %), Tarifzeilen ungleich gerahmt, Links 55 px auseinander (Kern? prüfen).
