@@ -1074,3 +1074,51 @@ Lauf 52125711435 selbst gelesen: Prüfstand 71fc9d5d7, 171 Tests, 0 Fehler, „T
 ## Nur am Gerät
 - Senkrecht blättern, wenn der Finger auf den Ringen von „Eine Runde“ beginnt (`Rings.swift:418`, gleiche Bauart wie die Zeichnung in der Auswertung; kein Test deckt es ab).
 - Genauigkeit des ersten Orts und Häufigkeit von Ausreißern (Y1, Y2), Sperrbildschirm, 30 Minuten gesperrt.
+
+# 28.12., Funktion nach Lauf 12
+**Urteil: bestanden.** Y1 und Y2 sind behoben, bei Y1 bleibt ein kleiner Rest. Kein schwerer oder mittlerer Mangel, keine Funktion verloren. Zwei neue kleine Punkte (Z1, Z2), beide selten.
+**Stand:** 5bd2596e3 gegen d63ea7afb, Pfade ab `Apps/Hausrunde/Sources/`. `Packages`, Widget und `project.yml` sind unverändert. Gerechnet mit dem echten Swift unter Linux, alter und neuer Stand mit denselben Fällen wie im letzten Bericht. GPS-Fehler sind nachgestellt, nichts am Gerät gesehen.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Y1 ungenauer erster Ort | bestanden, kleiner Rest | `Track/Rival.swift:116-137`; Zahlen unten |
+| Y2 Ausreißer | bestanden | `Track/Rival.swift:105-107`; Zahlen unten |
+| „Bestzeit“ am Ring | bestanden | `Views/RingMath.swift:385-401`, `Views/Rings.swift:278`; 7.620 eigene Zufallsbilder (vier Formen, drei Größen, 2, 6 und 30 Läufe): Wort immer da, Strich immer am grünen Ring, nie über „km 6“, nie außerhalb. Bei neuer Bestzeit nennt sie die Überschrift |
+| Eigene Menüleiste | bestanden (Quelltext und Test) | `Views/PageTabs.swift`: vier Reiter, je mindestens 50 pt hoch, Name und „ausgewählt“ für VoiceOver, langes Drücken zeigt den Reiter groß. Wörter jetzt auch bei größter Schrift (10,5 bis 13 pt), acht Sprachen ab 320 pt im Test. Das Ende jeder Seite bleibt über der Leiste |
+| Erster Tag | bestanden (Quelltext) | `Views/TodayView.swift:22,82,86,135`: „Deine erste Runde“, Erklärung, Startknopf und andere Sportarten da. Die Woche fehlt nur, solange es keine Einheit gibt |
+| Verlauf | bestanden | `Views/HistoryView.swift:171-198`: Name ganz, Herkunft nur noch, wenn die Einheit nicht vom iPhone stammt |
+
+## Nachgerechnet
+- **Y1, Fälle aus dem Bericht:** erster Ort 25 oder 35 m vor oder hinter der Haustür, GPS sofort, nach 3 oder 7 s: Abstand 0 (vorher 6 bis 7 s), nie „Ohne Abstand“.
+- **Y1, je 300 Läufe,** ab 5 s falsch: Genauigkeit 20 m 4 bis 5 % (vorher 10 bis 11 %), 30 m 11 % (vorher 18 bis 20 %). „Ohne Abstand“ bei GPS nach 7 s: 0, 7 und 17 % (vorher 3, 18 und 30 %). Besser als der eigene Lösungsvorschlag im letzten Bericht.
+- **Y2:** ein Ort 20, 30 oder 40 m quer: höchstens 2,5 s falsch, Sprung 1,5 s (vorher bis 23 s, Sprung 12 s). 55 m für 4 s: 4,5 s (vorher 32 s). 35 m für 20 s auf offener Strecke: 7 s, 21 s lang (vorher 19 s, 84 s lang). Alle 60 s ein Ausreißer: höchstens 2,5 s.
+- **Unverändert richtig:** versetzter Start, andersherum, Ampel und Berg in einem der beiden Läufe, kurzer Spurt in dreifachem Tempo, doppelt so schnell. Anhalten mit Auto-Pause: höchstens 4,6 s, wie vorher.
+- **Langsames Wandern** des GPS ist wie vorher (Streuung 5 m: im Mittel größter Fehler 6 s). Das war nicht Teil von Y2.
+
+## Neue Mängel
+**Z1 (klein) Etwas vor der Haustür gestartet und rund 8 s gestanden: falsches Vorzeichen** · `Track/Rival.swift:128-135`. Die Rückrechnung nimmt an, dass man von der ersten Sekunde an lief.
+- **Ablauf:** Rundweg, Start 18 m weiter vorn, 8 s stehen, dann gleich schnell. Angezeigt werden 3 s „vor“ bis kurz vor dem Ziel, richtig sind 8 s „hinter“ (vorher richtig). Ebenso 24 m und 12 s Stehen. Ende und Auswertung stimmen.
+- **Wie oft:** selten, Weg und Stehzeit müssen zusammenpassen: Mit 0, 4 oder 20 s Stehen und beim Start an der Haustür stimmt alles.
+- **Lösung (nicht gerechnet):** nur zurückrechnen, wenn in den ersten 8 s wirklich gelaufen wurde.
+- **Test:** Start 12, 18 und 24 m weiter vorn, 0 bis 20 s Stehen: überall die Stehzeit, auf 3 s genau.
+
+**Z2 (klein) Mehr als 2,5-mal so schnell wie die Bestzeit: Vorsprung viel zu klein** · `Track/Rival.swift:107`. Je Ort zählt höchstens das doppelte Tempo; der Vergleich verliert dann die Stelle.
+- **Ablauf:** Bestzeit gegangen (12:00 je km, als Lauf gespeichert), heute 4:00 je km: im Ziel 23 statt 43 Minuten „vor“. Bei 2,4-fachem Tempo nur 6 s daneben.
+- **Wie oft:** sehr selten und höchstens einmal je Runde, danach gilt die neue Bestzeit. „Vor“ stimmt, die Auswertung auch.
+- **Lösung (nicht gerechnet):** Grenze am schnelleren von beiden messen, Bestzeit oder eigener Schnitt bisher.
+- **Test:** `testDoppeltSoSchnellBleibtRichtig` auch mit drei- und vierfachem Tempo.
+
+## Verlorene Funktionen
+Keine. Der entfernte Startknopf der alten Leiste war auf allen vier Reitern ausgeblendet; gestartet wird wie bisher auf „Heute“ und in jeder Runde. Aus der Farberklärung sind „gleich“, „Bestzeit“ und „ohne Vergleich“ weg: „Bestzeit“ steht am Ring, „ohne Vergleich“ als Satz darunter (`Views/SummaryView.swift:334`) und weiter im Bild zum Teilen. „Gleich“ (dünn grau) wird nicht mehr erklärt.
+
+## Tests
+171 → 179, 8 neu (`Runde14Tests`), kein alter Test geändert oder entfernt. Lauf 52161242583 selbst gelesen: Prüfstand c246f56be, 179 Tests, 0 Fehler, „TEST SUCCEEDED“; die neuen Tests sind im Protokoll nicht einzeln genannt, die Zahl stimmt aber mit dem Quelltext überein. App-Ordner gleich 5bd2596e3 bis auf `screenshots.txt`; sonst weichen nur Bau- und Fotoskripte ab. `check_strings.py`: Übersetzungen OK. C617.1 vorhanden. Es verlässt nichts Neues das Gerät.
+
+## Wartet auf Fotos (Lauf 52174304256, in der Warteschlange)
+- Menüleiste auf kleinem iPhone, mit Home-Taste, bei größter Schrift und auf Polnisch.
+- `6c`, `6h`, `17b`, `22b`: „Bestzeit“ am Ring lesbar, auch neben „km 6“.
+- `14`, `14b`, `14c`: erster Tag, „Start“ in der Zeichnung.
+- `8d`: lange Namen im Verlauf.
+
+## Nur am Gerät
+VoiceOver und langes Drücken auf der Menüleiste, wahre Genauigkeit des ersten Orts, Häufigkeit von Ausreißern.
