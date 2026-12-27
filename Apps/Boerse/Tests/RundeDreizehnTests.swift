@@ -137,6 +137,27 @@ final class RundeDreizehnTests: XCTestCase {
         XCTAssertEqual(nach.abgleich?.gerechnet ?? 0, nach.istLeer(.gebuehren) ? 4320.50 : 4310.60, accuracy: 0.001)
     }
 
+    // MARK: Rechnung bis zum Betrag auf dem Konto
+
+    /// Unter „Stück × Kurs“ führt eine zweite Zeile bis zu der Summe, die der Beleg nennt, aber erst, wenn nichts mehr offen ist und alles stimmt.
+    func testSumLineEndsWithTheAmountOnTheSlip() {
+        var kauf = lies(nachfrage)
+        XCTAssertNil(kauf.summenzeile)
+        kauf.bestaetige(.datum)
+        XCTAssertNil(kauf.summenzeile, "die Gebühr fehlt noch")
+        kauf.setze(.gebuehren, 1.5.feld())
+        XCTAssertEqual(kauf.summenzeile, 630.5.geldImmer + " + " + 1.5.geldImmer + " = " + 632.0.geldImmer)
+        kauf.setze(.gebuehren, "3")
+        XCTAssertNil(kauf.summenzeile, "geht nicht auf: Dann steht da der Hinweis")
+        XCTAssertEqual(lies(neobroker("Abwicklungspauschale")).summenzeile,
+                       484.8.geldImmer + " − " + 1.0.geldImmer + " − " + 10.55.geldImmer + " = " + 473.25.geldImmer)
+        // Der Beleg nennt nur die Summe vor Steuern: Bis dahin geht die Zeile, die Steuer steht im Satz darunter.
+        var verkauf = lies(vorSteuern)
+        verkauf.setze(.steuern, 105.5.feld())
+        XCTAssertEqual(verkauf.summenzeile, 4426.0.geldImmer + " − " + 9.9.geldImmer + " = " + 4416.1.geldImmer)
+        XCTAssertNil(lies(DemoDaten.dollarText).summenzeile, "umgerechnet steht sie so nicht auf dem Beleg")
+    }
+
     // MARK: H2
 
     /// „Erstattung eintragen“ ohne Eingabe hinterlässt nichts, und an derselben Stelle geht es zurück.

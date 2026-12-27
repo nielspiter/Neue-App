@@ -222,6 +222,12 @@ struct Stil {
         return UIFont(name: "\(familie.rawValue)-\(schnitt.rawValue)", size: groesse) ?? .systemFont(ofSize: groesse)
     }
 
+    /// Dieselbe Schrift mit gleich breiten Ziffern, wie `.monospacedDigit()` in SwiftUI.
+    static func gleicheZiffern(_ schrift: UIFont) -> UIFont {
+        let merkmal: [UIFontDescriptor.FeatureKey: Int] = [.type: kNumberSpacingType, .selector: kMonospacedNumbersSelector]
+        return UIFont(descriptor: schrift.fontDescriptor.addingAttributes([.featureSettings: [merkmal]]), size: schrift.pointSize)
+    }
+
     /// Meldet die mitgelieferten Schriftdateien einmal bei iOS an (unabhängig vom Ordner im Bundle).
     static let registriereSchriften: Void = {
         let dateien = Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? []

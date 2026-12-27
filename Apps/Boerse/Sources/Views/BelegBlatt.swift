@@ -66,10 +66,16 @@ struct Herkunft: Identifiable {
         case .ausschuettung: abzuege = [b.steuern, b.quellensteuer, b.gebuehren]
         case .gebuehr, .steuer, .kapitalmassnahme: return []
         }
-        let posten = ([b.betrag] + abzuege.map { -$0 }).filter { abs($0) >= 0.000_1 }
-        guard posten.count > 1, posten.allSatisfy({ abs($0 - Rechner.runde($0)) < 0.000_1 }), abs(posten.reduce(0, +) - wert) < 0.000_1 else { return [] }
-        let kette = posten.dropFirst().map { ($0 < 0 ? " − " : " + ") + abs($0).geld }.joined()
-        return zeilen + [posten[0].geld + kette + " = " + wert.geld]
+        guard let summe = kette(b.betrag, abzuege, wert: wert, { $0.geld }) else { return [] }
+        return zeilen + [summe]
+    }
+
+    /// „630,50 € + 1,50 € = 632,00 €“: der Betrag und seine Abzüge bis zu `wert`, nur wenn es auf den Cent stimmt und wirklich etwas dazukommt.
+    static func kette(_ betrag: Double, _ abzuege: [Double], wert: Double, _ geld: (Double) -> String) -> String? {
+        let posten = ([betrag] + abzuege.map { -$0 }).filter { abs($0) >= 0.000_1 }
+        guard posten.count > 1, posten.allSatisfy({ abs($0 - Rechner.runde($0)) < 0.000_1 }), abs(posten.reduce(0, +) - wert) < 0.000_1 else { return nil }
+        let rest = posten.dropFirst().map { ($0 < 0 ? " − " : " + ") + geld(abs($0)) }.joined()
+        return geld(posten[0]) + rest + " = " + geld(wert)
     }
 
     /// „5 × 126,10 € = 630,50 €“, nur wenn es ohne Runden stimmt und der Kurs ganz dasteht.

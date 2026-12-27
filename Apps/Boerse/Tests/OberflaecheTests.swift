@@ -213,6 +213,15 @@ final class OberflaecheTests: XCTestCase {
         let franken = euro + [(name: "Schweizerische Rückversicherung", betrag: "221.300,00 CHF")]
         XCTAssertFalse(PositionsZeile.untereinander(franken, breite: 353, mitStrich: true))
         XCTAssertTrue(PositionsZeile.untereinander(franken, breite: 280, mitStrich: true))
+        // Gemessen wird mit den gleich breiten Ziffern der Zeile, sonst rutschen Beträge ohne Not nach unten.
+        let ziffern = Stil.gleicheZiffern(Stil.uiSchrift(.figtree, .semibold, 16))
+        func weite(_ t: String) -> CGFloat { (t as NSString).size(withAttributes: [.font: ziffern]).width }
+        XCTAssertEqual(weite("1111"), weite("0000"), accuracy: 0.01)
+        // Neben dem Band bricht der Name wie sonst: „Vanguard FTSE“, „All-World“.
+        let blatt = 280 - DepotView.Bandlage.schmal.platz
+        let name = ("Vanguard FTSE" as NSString).size(withAttributes: [.font: Stil.uiSchrift(.figtree, .regular, 16)]).width
+        let fest = 34 + 14 + PositionsZeile.luecke(blatt) + PositionsZeile.pfeilAbstand(blatt) + 12
+        XCTAssertLessThanOrEqual(name + weite("10.914,00 €") + fest, blatt)
         // Mehr als zwei Zeilen Name neben dem Betrag: dann lieber darunter.
         let dreizeilig = [(name: "Vanguard FTSE All-World", betrag: "1.109.914,00 CHF")]
         XCTAssertTrue(PositionsZeile.untereinander(dreizeilig, breite: 280, mitStrich: true))

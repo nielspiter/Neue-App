@@ -653,6 +653,13 @@ struct EntwurfFormular: View {
                 .padding(.top, eng ? 10 : 15)
                 .accessibilityLabel(T("check.math.title") + ": " + probe.text)
         }
+        if let summe = entwurf.summenzeile, entwurf.rechenprobe?.passt != false {
+            Text(summe)
+                .font(stil.abschnitt)
+                .foregroundStyle(stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, entwurf.rechenprobe == nil ? (eng ? 10 : 15) : 4)
+        }
         // Fehlt noch ein Betrag, kann die Rechnung nicht aufgehen.
         if let a = entwurf.abgleich, !a.passt, !betragFehlt {
             hinweis(T(entwurf.ausZweiGutschriften ? "check.sum.two" : entwurf.vorSteuern ? "check.sum.before" : "check.sum.off", a.gerechnet.geldImmer, a.beleg.geldImmer), pruefen: true)

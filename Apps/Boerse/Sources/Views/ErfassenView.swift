@@ -1196,6 +1196,24 @@ struct Entwurf {
         return (passt, passt ? rechnung : T(gedruckt ? "check.math.off" : "check.math.entered", kurswert.geldImmer, b.geldImmer))
     }
 
+    /// „630,50 € + 1,50 € = 632,00 €“: vom Kurswert bis zu der Summe, die der Beleg selbst nennt und die man vom Konto kennt. Erst wenn nichts mehr
+    /// offen ist und es auf den Cent stimmt; nicht bei umgerechneten Beträgen und nicht, wenn der Beleg diese Summe gar nicht druckt.
+    var summenzeile: String? {
+        guard quelle == .dokument, fremdwaehrung == nil, !ausZweiGutschriften, offenePruefung.isEmpty, fehlend.isEmpty,
+              let e = erkannt, let a = abgleich, a.passt else { return nil }
+        let b = buchung
+        // Nennt der Beleg nur die Summe vor Steuern, gehört die eingetragene Steuer nicht in diese Zeile.
+        let steuern = e.steuerDanach ? e.steuern : b.steuern
+        let abzuege: [Double]
+        switch art {
+        case .kauf: abzuege = [-b.gebuehren]
+        case .verkauf: abzuege = [b.gebuehren, steuern, b.quellensteuer]
+        case .ausschuettung: abzuege = [steuern, b.quellensteuer, b.gebuehren]
+        case .gebuehr, .steuer, .kapitalmassnahme: return nil
+        }
+        return Herkunft.kette(b.betrag, abzuege, wert: a.beleg) { $0.geldImmer }
+    }
+
     /// Nicht zu lesen oder nicht eindeutig: Beides sperrt das Speichern.
     func unlesbar(_ feld: PruefFeld) -> Bool { feld.istZahl && !istLeer(feld) && (zahl(feld) == nil || !deutungen(feld).isEmpty) }
 

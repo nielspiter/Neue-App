@@ -732,21 +732,20 @@ struct PositionsZeile: View {
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     /// Auf sehr schmalen iPhones rückt der Pfeil näher, damit der Name in zwei Zeilen passt. `breite`: die des Blatts.
-    static func pfeilAbstand(_ breite: CGFloat) -> CGFloat { breite < 330 ? 4 : 8 }
-    /// Zwischen Name und Betrag. Neben dem Band ist auf dem schmalsten iPhone sonst kein Platz für „Vanguard FTSE“.
-    static func luecke(_ breite: CGFloat) -> CGFloat { breite < 275 ? 4 : 8 }
+    static func pfeilAbstand(_ breite: CGFloat) -> CGFloat { breite < 275 ? 2 : breite < 330 ? 4 : 8 }
+    /// Zwischen Name und Betrag. Neben dem Band (Blatt 268 breit) braucht „Vanguard FTSE“ 109,6 und „10.914,00 €“ 92,8: Es bleiben 3.
+    static func luecke(_ breite: CGFloat) -> CGFloat { breite < 275 ? 3 : 8 }
 
     /// `true`, sobald in einer Zeile ein einzelnes Wort des Namens nicht neben den Betrag passt oder der Name dort mehr als zwei Zeilen
     /// bräuchte. `massstab`: Vergrößerung der Schrift.
     static func untereinander(_ zeilen: [(name: String, betrag: String)], breite: CGFloat, mitStrich: Bool, massstab: CGFloat = 1) -> Bool {
-        let text = Stil.uiSchrift(.figtree, .regular, 16 * massstab), stark = Stil.uiSchrift(.figtree, .semibold, 16 * massstab)
+        let text = Stil.uiSchrift(.figtree, .regular, 16 * massstab), stark = Stil.gleicheZiffern(Stil.uiSchrift(.figtree, .semibold, 16 * massstab))
         func weite(_ t: String, _ s: UIFont) -> CGFloat { (t as NSString).size(withAttributes: [.font: s]).width }
         // Ränder, Strich, Lücke, Abstand zum Pfeil und Pfeil.
         let fest: CGFloat = 34 + (mitStrich ? 14 : 0) + luecke(breite) + pfeilAbstand(breite) + 12
         return zeilen.contains { zeile in
-            // In der Zeile sind alle Ziffern gleich breit.
-            let ziffern = String(zeile.betrag.map { $0.isNumber ? "0" : $0 })
-            let frei = breite - fest - weite(ziffern, stark)
+            // Gemessen mit denselben gleich breiten Ziffern, die in der Zeile stehen; die normale 0 ist breiter als sie.
+            let frei = breite - fest - weite(zeile.betrag, stark)
             let luecke = weite(" ", text)
             var reihen = 1
             var belegt: CGFloat = 0
