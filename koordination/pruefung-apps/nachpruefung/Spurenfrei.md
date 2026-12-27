@@ -302,3 +302,16 @@ Y7 Zahl im Hinweisfeld ignoriert Suche/Filter (ShelfView.swift:166) → passend 
 Y8 „Gelesen für Mia“ im Detail einer alten Prüfung nennt aktive statt damalige Person (ReadNote(personName:)) → damalige Person speichern/zeigen.
 Aufräumen L11: home.last.short/all (8 Sprachen), ShieldView.onShowShelf (ungenutzt, ggf. für Y1 nutzen), ProfileScreen.personSymbol, ShieldView.stubWords, symbolColumn, detailLineLimit (nur Tests).
 Randfälle: Ramen → Gluten; Gemüsebrühe → Sellerie „möglich“; Dijon → Senf; Pesto → Schalenfrüchte „möglich“ (Cashew/Pinie).
+
+# Spurenfrei Nachprüfung Lauf 12 · Funktion (frischer Prüfer, Stand fa6a5160f, CI 52113281757: 192 Tests grün)
+Bestanden: P1, P2, P5–P7, Y1–Y5, Y7, Y8, Aufräumen L11, Randfälle; Code: L2, L3, L5, L6, L9, L15. Teilweise: Y6, L10, L14. Inhaber/Steuerung: P3 (Support-Adresse), P4 (Proxy), P8 (Name), Fach-Gegenlesen Decknamen, Messlauf KI-Lesequalität, Freigabe nach Messlatte 3.1 Nr. 11. Kern: L1, L4/L7, L8/H7, L11/L12/H10/H11, L13/H9, H6, F8–F12.
+Sicherheit bestanden; Chips ohne „schwer“ ausreichend (Überschrift, Form, VoiceOver). App-seitig kein freigabe-blockierender Mangel; empfohlen Z1, Z2.
+Nachbau py25: 7084 Proben, 0 verloren.
+Z1 Veraltetes „Kein Treffer“ bleibt als „Sorte mit …“ stehen, wenn neue Prüfung gleicher Marke+Name < 50 % gleiche Zutaten hat (ShelfView.swift:366-372, :213-216; Models.swift:735-740) → mit Marke eine Zeile pro Marke+Name, oder alte Zeile „Ältere Rezeptur – am … neu geprüft“ (Bernstein), kein ruhiges Urteil.
+Z2 Fotostelle: PhotoSpot.normalized(image) + crop bei jedem Neuzeichnen/Pinch, 12-MP-Kamerafoto auf Hauptthread (PhotoSpotView.swift:141; Camera.swift:246) → einmal in .task berechnen, als @State, vorher ≤ 2048 px.
+Z3 Produkte-Vorschau: UIImage(data:) + 1×1-Zeichnen pro Zeile bei jedem Neuzeichnen (ShieldView.swift:593-594, :626-639) → Farbe beim Sichern berechnen und speichern oder Zwischenspeicher.
+Z4 Buchweizennudeln, buckwheat noodles, Soba → Gluten „möglich“ (Detector.swift:96).
+Z5 Suppengemüse, Hühnerbrühe, Fleischbrühe, Mirepoix → Sellerie „möglich“ (Detector.swift:335).
+Z6 readFor wird bei Personenwechsel überschrieben (CheckResultView.swift:112-117) → nur beim Sichern setzen.
+Z7 Zwei Sorten mit gleichem KI-Namen: nur neueste erinnert (Models.swift:726-741) → Erinnerung je Zeile, wenn Zutaten < 50 % gleich.
+Daten: readForID/readForName lieber String? (Umstellung alter Datenbank sicherer, wie formatVersion: Int?).
