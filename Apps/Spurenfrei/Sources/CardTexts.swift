@@ -217,4 +217,21 @@ struct CardLanguage: Identifiable, Equatable {
         groups: ["lactose": "Λακτόζη", "fructose": "Φρουκτόζη", "sorbitol": "Σορβιτόλη", "histamine": "Ισταμίνη",
                  "glutamate": "Γλουταμινικό νάτριο"]
     )
+
+    /// Lauf 7 (D34-Rest): Haftungshinweis der Vollbild-Karte in der Kartensprache (wer die Karte liest, versteht die
+    /// Sprache der App oft nicht). Fehlt eine Sprache, gilt der Text der App (`card.disclaimer`).
+    static let disclaimers: [String: String] = [
+        "de": "Diese Karte ersetzt kein Gespräch über die Zubereitung des Essens.",
+        "en": "This card does not replace a conversation about how the food is prepared.",
+        "fr": "Cette carte ne remplace pas une discussion sur la préparation du plat.",
+        "es": "Esta tarjeta no sustituye una conversación sobre cómo se prepara la comida.",
+        "it": "Questa scheda non sostituisce una conversazione su come viene preparato il cibo.",
+        "pt": "Este cartão não substitui uma conversa sobre a forma como a comida é preparada.",
+        "nl": "Deze kaart vervangt geen gesprek over hoe het eten wordt bereid.",
+        "pl": "Ta karta nie zastępuje rozmowy o sposobie przygotowania jedzenia.",
+        "tr": "Bu kart, yemeğin nasıl hazırlandığına dair bir konuşmanın yerini tutmaz.",
+        "el": "Αυτή η κάρτα δεν αντικαθιστά μια συζήτηση για τον τρόπο παρασκευής του φαγητού."
+    ]
+
+    var disclaimer: String { CardLanguage.disclaimers[code] ?? T("card.disclaimer") }
 }

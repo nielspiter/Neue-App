@@ -162,6 +162,18 @@ struct VerdictStyle {
         return parts.joined(separator: " · ")
     }
 
+    /// Lauf 7 (K3-Rest): Unterzeile mit dem Namen der Person ("Etwas könnte Allergene von Mia enthalten" statt
+    /// "… deine Allergene …"). Ohne Namen oder bei anderen Unterzeilen wie `subtitle`.
+    static func subtitle(_ verdict: Verdict, personName: String?, theme: Theme) -> String {
+        let plain = VerdictStyle(verdict, theme: theme).subtitle
+        guard let name = personName, !name.isEmpty else { return plain }
+        let named: [(String, String)] = [("verdict.unclear.sub", "verdict.unclear.sub.for"),
+                                         ("verdict.contains.sub", "verdict.contains.sub.for"),
+                                         ("verdict.traces.sub", "verdict.traces.sub.for")]
+        for (key, personKey) in named where plain == T(key) { return T(personKey, name) }
+        return plain
+    }
+
     /// Überschrift mit Person: "Nicht für dich" / "Nicht für Mia". Andere Urteile wie in Listen.
     static func headline(_ verdict: Verdict, personName: String?, theme: Theme) -> String {
         personHeadline(verdict, personName: personName) ?? VerdictStyle(verdict, theme: theme).title
@@ -223,7 +235,7 @@ struct VerdictHeader: View {
                     .accessibilityAddTraits(.isHeader)
             }
             if showsSummary {
-                Text(summary.isEmpty ? style.subtitle : summary)
+                Text(summary.isEmpty ? VerdictStyle.subtitle(verdict, personName: personName, theme: theme) : summary)
                     .font(theme.font(.body, weight: summary.isEmpty ? .regular : .semibold))
                     .foregroundStyle(summary.isEmpty ? Palette.secondaryInk : Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -483,21 +495,7 @@ struct ReceiptLine: View {
     }
 }
 
-/// Kleines Zeichen in der Farbe des Urteils (Listen).
-struct VerdictDot: View {
-    @Environment(\.theme) private var theme
-    let verdict: Verdict
-    /// Lauf 6 (K3-Rest): Name der Person, wenn nicht "ich" (für die Ansage "Nicht für Mia").
-    var personName: String? = nil
-
-    var body: some View {
-        let style = VerdictStyle(verdict, theme: theme)
-        Image(systemName: style.symbol)
-            .font(.title3)
-            .foregroundStyle(style.color)
-            .accessibilityLabel(VerdictStyle.headline(verdict, personName: personName, theme: theme))
-    }
-}
+// Lauf 7 (K3-Rest): `VerdictDot` entfernt, er wurde nirgends benutzt (Listen zeigen das Urteil in `CheckRow`).
 
 /// Auswahl, für wen gerade geprüft wird. Erscheint nur, wenn es mehr als eine Person gibt.
 struct PersonPicker: View {

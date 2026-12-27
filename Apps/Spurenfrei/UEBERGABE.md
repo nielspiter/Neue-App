@@ -461,4 +461,58 @@ CI nicht angestoßen). Neue Tests heißen `testLauf6…`.
 
 ### Offen
 - Kern (D35): gesperrter Weiter-Knopf, Zustimmung, `CoreSettingsView`, Paywall größte Schrift, Ränder.
-- Der Haftungshinweis der Vollbild-Karte steht in der Sprache der App, nicht in der Kartensprache.
+- Der Haftungshinweis der Vollbild-Karte steht in der Sprache der App, nicht in der Kartensprache (erledigt in Lauf 7).
+
+## Prüfrunde 27.12., Lauf 7
+
+Grundlage: Nachprüfung Lauf 6 (Stand 4c620e545, CI grün mit 108 Tests): M2-Rest, Q1–Q12, K1-Rest, P2-Rest, D31-Rest, D33-Rest,
+K3-Rest, D34-Rest, fehlende Tests. Nicht kompiliert (kein Mac, CI nicht angestoßen). Neue Tests heißen `testLauf7…` (14).
+
+- **M2-Rest (falsche Entwarnung):** Zweifel auch hinter der Verneinung: Steht im Satz ein Zweifel (auch „unable“, „impossible“,
+  „unmöglich“) und ein Wort fürs Zusichern (guarantee…, garantiert, gewährleistet, assured, ausgeschlossen …), zählt jede
+  Verneinung des Satzes nicht („Nut free cannot be guaranteed“, „Glutenfrei kann nicht garantiert werden“).
+  „Garantiert glutenfrei“ bleibt Entwarnung. `Detector.guarantee`, `undoingNegations`. `testLauf7DoubtAfterNegationIsAHit`.
+- **Q1 (eigene Einträge):** `Detector.customForms`: Endvokal it/es/pt (pomodori/pomodoro, cipolla/cipolle, mele/mela),
+  -che/-ca, -ghi/-go (pesche/pesca, funghi/fungo), es „-es“ (melocotones), pt „-ões“ → „-ão“, nl „-en“ mit Doppelvokal
+  (tomaten/tomaat, bananen/banaan, uien/ui, tomaat → tomat…), pl „-ki/-ka“ → „-ek“ und Stamm (truskawki/truskawek/truskawkowy,
+  jabłka/jabłek). Ab fünf Buchstaben auch in Zusammensetzungen, kürzer nur als ganzes Wort; Mehrzahl-Formen aus der Einzahl nur
+  ganz („Wein“ + „es“ nicht in „Rotweinessig“). Hilfsweise `sharesBase` (gleiche Grundform ≥ 4, je ≤ 3 andere Endbuchstaben,
+  Wort ≥ 5) → „möglich“. Neue Fehlfreunde in `customClashes` (pesce/pesca de…, lima beans, aus Chile, Schweizer, chickpeas,
+  chicory, Zwieback, zucchero, Kaffir, cocoa/coconut). `testLauf7CustomEntriesForeignForms`.
+- **Q2:** „Peas“, „Figs“, „Yams“ → „pea“, „fig“, „yam“ als ganzes Wort (nicht „Reis“, „Mais“, „-ss“, „-us“).
+  `testLauf7CustomShortEnglishStem`.
+- **Q3:** `AllergenTable.seafood` (Meeresfrüchte in 8 Sprachen) = Krebs- und Weichtiere „möglich“; Schalentiere/shellfish
+  zusätzlich Weichtiere „möglich“. Ein offenes Wort im Spuren-Satz ergibt jetzt „Spuren“ statt nichts (`Detector.match`).
+  `testLauf7SeafoodIsPossible`.
+- **Q4:** Ergänzungsstrich vor allem anderen (`Detector.expandingSuspendedHyphens`, Grundwörter `compoundHeads`): „Erd- und
+  Haselnüssen“ → „Erdnüssen und Haselnüssen“; „Erd-“ vor anderem Wortteil wird „Erdnüsse“ („Erd- und Schalenfrüchten“).
+  `testLauf7SuspendedHyphen`.
+- **Q5/Q6:** Krustentier, Langust(ine); Freilandei, Bodenhaltungsei, Wachtelei, Gänseei, Entenei, Eibestandteil, Eimasse einzeln.
+  `testLauf7CrustaceansAndEggWords`.
+- **Q7:** Teige und Gebäck (Blätter-, Mürbe-, Hefe-, Pizza-, Strudel-, Sauerteig, Biskuit, Spekulatius, Baguette, Croissant,
+  Semmel, Ciabatta, Makkaroni, Tortellini, Ravioli, Lasagne), en biscuit, cracker, cookie, pastry, pie crust, dough, spaghetti,
+  bagel, sponge cake, crispbread; ganz: pasta, pita, rusk. „pasta di/de/z/van …“, „pasta sauce“, Reis-/Mais-/Linsen-Pasta,
+  rice crackers ausgenommen (Getreide dahinter prüft weiter). `testLauf7GlutenBaseWords`.
+- **Q8:** weiße Schokolade in 8 Sprachen, Stracciatella, Labneh; Ayran, Lassi am Wortanfang. `testLauf7WhiteChocolateIsMilk`.
+- **Q9:** Fische de/en/fr/es/it/pt/nl wie verlangt; kurze Wörter nur ganz (eel, perch, pike, skate, mullet, roe, lieu, orata,
+  dorada, dourada, tong, raie, raya); „sole/sola/bar/lieu“ in Verbindungen; ausgenommen „cebolla dorada“, „au lieu“,
+  „lieu de fabrication …“, „Pike Place“, Kombu-Dashi. `testLauf7MoreFish`.
+- **Q10/Q11:** bean curd, TVP, Okara, Bohnenquark; Frangipane, Amaretti, Florentiner, pralinato, maçapão, torrão (nicht „torrão
+  de açúcar“), paranoten; Za'atar, Dukkah, Furikake, ajonjolí; Weich- und Krebstiere fremdsprachig, „rak/raki“ nur ganz.
+  Zusätzlich Hollandaise, Béarnaise, yolk (Ei), tarama (Fisch). `testLauf7MoreHiddenNames`.
+- **Q12:** `Matching.key` macht „ß“/„ẞ“ ausdrücklich zu „ss“. `testLauf7SharpSIsDoubleS`.
+- **K1-Rest:** „free school (caught)“ ist keine Verneinung (`freeContinuations`). **P2-Rest:** Austernseitlinge, butterhead,
+  Buttersalat, Butterkopfsalat ausgenommen. `testLauf7FreeSchoolAndLookalikes`.
+- **D31-Rest:** `home.emergency.short` in allen 8 Sprachen mit „in der EU“ („Emergency in the EU: call 112“).
+  `testLauf7EmergencyNumberSaysEU`.
+- **D33-Rest:** Suche als eigenes Feld unter dem Titel (`ShelfSearchField`, `shelf.search.clear`), kein `.searchable` mehr.
+- **K3-Rest:** `VerdictDot` entfernt (unbenutzt); Unterzeile mit Namen (`VerdictStyle.subtitle`, `verdict.unclear/contains/
+  traces.sub.for`, 8 Sprachen). **D34-Rest:** Haftungshinweis der Vollbild-Karte in der Kartensprache
+  (`CardLanguage.disclaimers`, 10 Sprachen). `testLauf7PersonSubtitleSearchAndCardDisclaimer`.
+- **Nachbau** (`py7b/det.py`): 187/187 einzeln lesbare Swift-Prüfungen gleich, 265/265 Lauf-7-Proben; Vergleich alt/neu über
+  1668 Texte: 12 geändert (4 Fehlalarme weg, 8 neue gewollte Treffer), kein echter Treffer verloren; eigene Einträge 135 × 1668:
+  73 Änderungen, alle gewollt oder „möglich“.
+
+### Offen
+- Kern (D35) unverändert.
+- Bildschirmfoto „Produkte“ mit neuem Suchfeld prüfen.

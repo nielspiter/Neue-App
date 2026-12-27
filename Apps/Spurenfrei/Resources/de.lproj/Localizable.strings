@@ -375,4 +375,8 @@
 "shelf.row.variant" = "Sorte mit %@";
 "reason.traces.ai" = "Im Text nur als Spur, die KI hat %1$@ aber als Zutat gelesen: %2$@. Etikett selbst prüfen.";
 "report.incomplete" = "Liste nicht vollständig geprüft: Im ungeprüften Teil kann das Allergen auch als Zutat stehen.";
-"home.emergency.short" = "Notfall: Rettungsdienst 112";
+"home.emergency.short" = "Notfall in der EU: 112";
+"verdict.contains.sub.for" = "Laut Zutatenliste nicht für %@ geeignet.";
+"verdict.traces.sub.for" = "Der Hersteller warnt vor Spuren. Entscheide nach der Verträglichkeit von %@.";
+"verdict.unclear.sub.for" = "Etwas könnte Allergene von %@ enthalten. Lies die Packung genau.";
+"shelf.search.clear" = "Suche leeren";

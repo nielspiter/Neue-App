@@ -114,6 +114,9 @@ struct ShelfView: View {
     /// Titelkante (D33): dieselbe wie auf "Karte" (`AllergyCardScreen`, `AppLayout.edge`).
     static let titleEdge: CGFloat = AppLayout.edge
 
+    /// Lauf 7 (D33-Rest): Die Suche steht im Inhalt unter dem Titel, nicht als Systemsuche in der Leiste darüber.
+    static let searchInContent = true
+
     private var pageTitle: some View {
         Text(T("tab.shelf"))
             .font(theme.font(.largeTitle, weight: .bold))
@@ -133,6 +136,10 @@ struct ShelfView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 pageTitle
+                // Lauf 7 (D33-Rest): Suche als eigenes Feld unter dem Titel. `.searchable` stellte das Feld in der
+                // Leiste über den eigenen großen Titel.
+                ShelfSearchField(text: $search)
+                    .padding(.bottom, ShelfView.chipSpacing)
                 if people.count > 1 {
                     PersonPicker(people: people, activeID: $activeID)
                         .padding(.bottom, ShelfView.chipSpacing)
@@ -159,7 +166,7 @@ struct ShelfView: View {
             }
             .padding(.horizontal, AppLayout.edge)
         }
-        .searchable(text: $search, prompt: T("shelf.search"))
+        .scrollDismissesKeyboard(.immediately)
         .confirmationDialog(T("shelf.delete.title"),
                             isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
                             titleVisibility: .visible, presenting: pendingDelete) { group in
@@ -397,6 +404,38 @@ struct CheckDetailView: View {
         for item in list { context.delete(item) }
         try? context.save()
         dismiss()
+    }
+}
+
+/// Suchfeld der Produktliste unter dem Titel (Lauf 7, D33-Rest), statt `.searchable` in der Leiste.
+struct ShelfSearchField: View {
+    @Environment(\.theme) private var theme
+    @Binding var text: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(Palette.secondaryInk)
+                .accessibilityHidden(true)
+            TextField(T("shelf.search"), text: $text)
+                .font(theme.font(.body))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(Palette.secondaryInk)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("shelf.search.clear"))
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 9)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 

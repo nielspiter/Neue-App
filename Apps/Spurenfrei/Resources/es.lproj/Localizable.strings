@@ -375,4 +375,8 @@
 "shelf.row.variant" = "Variedad con %@";
 "reason.traces.ai" = "En el texto solo como traza, pero la IA leyó %1$@ como ingrediente: %2$@. Revisa tú la etiqueta.";
 "report.incomplete" = "Lista no revisada por completo: en la parte sin revisar el alérgeno puede figurar también como ingrediente.";
-"home.emergency.short" = "Emergencias: 112";
+"home.emergency.short" = "Emergencias en la UE: 112";
+"verdict.contains.sub.for" = "Según la lista de ingredientes, no es adecuado para %@.";
+"verdict.traces.sub.for" = "El fabricante avisa de trazas. Decide según cómo reaccione %@.";
+"verdict.unclear.sub.for" = "Algo podría contener alérgenos de %@. Lee el envase con atención.";
+"shelf.search.clear" = "Borrar búsqueda";

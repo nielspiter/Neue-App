@@ -267,7 +267,8 @@ struct FullCardView: View {
                     }
                     Text(content.ask).font(.system(.title3))
                     // Lauf 6 (D34): Haftungshinweis auf der Vollbild-Karte statt unter der Vorschau.
-                    MedicalDisclaimer(text: T("card.disclaimer"))
+                    // Lauf 7 (D34-Rest): in der Kartensprache.
+                    MedicalDisclaimer(text: language.disclaimer)
                         .padding(.top, 8)
                 }
                 .foregroundStyle(Color(hex: 0x15151B))

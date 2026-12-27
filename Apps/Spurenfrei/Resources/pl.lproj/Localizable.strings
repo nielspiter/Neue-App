@@ -375,4 +375,8 @@
 "shelf.row.variant" = "Odmiana z: %@";
 "reason.traces.ai" = "W tekście tylko jako śladowe ilości, ale AI odczytała %1$@ jako składnik: %2$@. Sprawdź etykietę samodzielnie.";
 "report.incomplete" = "Lista nie została sprawdzona w całości: w niesprawdzonej części alergen może być też składnikiem.";
-"home.emergency.short" = "Nagły wypadek: numer alarmowy 112";
+"home.emergency.short" = "Nagły wypadek w UE: 112";
+"verdict.contains.sub.for" = "Według składu nieodpowiednie dla: %@.";
+"verdict.traces.sub.for" = "Producent ostrzega przed śladami. Zdecyduj według reakcji osoby: %@.";
+"verdict.unclear.sub.for" = "Coś może zawierać alergeny osoby: %@. Przeczytaj uważnie opakowanie.";
+"shelf.search.clear" = "Wyczyść wyszukiwanie";

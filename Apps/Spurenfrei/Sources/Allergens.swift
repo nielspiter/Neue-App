@@ -202,9 +202,11 @@ struct AllergyProfile: Equatable, Codable {
 }
 
 /// Vergleich von Namen unabhängig von Groß-/Kleinschreibung, Akzenten und Satzzeichen.
+/// Lauf 7 (Q12): "ß" wird ausdrücklich zu "ss" ("Haselnuß" = "Haselnuss"), unabhängig davon, was `folding` damit macht.
 enum Matching {
     static func key(_ text: String) -> String {
-        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        text.replacingOccurrences(of: "ß", with: "ss").replacingOccurrences(of: "ẞ", with: "ss")
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
             .components(separatedBy: CharacterSet.alphanumerics.inverted)
             .filter { !$0.isEmpty }
             .joined(separator: " ")

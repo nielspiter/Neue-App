@@ -375,4 +375,8 @@
 "shelf.row.variant" = "Variety with %@";
 "reason.traces.ai" = "Only a trace in the text, but the AI read %1$@ as an ingredient: %2$@. Check the label yourself.";
 "report.incomplete" = "List not fully checked: the allergen may also be an ingredient in the unchecked part.";
-"home.emergency.short" = "Emergency: call 112";
+"home.emergency.short" = "Emergency in the EU: call 112";
+"verdict.contains.sub.for" = "According to the ingredient list, not suitable for %@.";
+"verdict.traces.sub.for" = "The maker warns about traces. Decide based on how %@ reacts.";
+"verdict.unclear.sub.for" = "Something might contain an allergen of %@. Read the pack carefully.";
+"shelf.search.clear" = "Clear search";
