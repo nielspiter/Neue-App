@@ -36,15 +36,17 @@ struct HistoryView: View {
 
     var body: some View {
         let values = self.values
-        let spans = Diary.periodSpans(logs)
-        let rows = CycleReport.rows(logs: values, limit: Self.shownCycles + 1)
+        let facts = store.facts
+        let spans = store.spans(logs)
+        let allRows = CycleReport.rows(logs: values, limit: nil, facts: facts)
+        let rows = Array(allRows.prefix(Self.shownCycles + 1))
         let bars = Array(CycleBar.make(rows: rows, today: store.today).reversed())
         let hasCycle = bars.contains { !$0.isRunning }
         return NavigationStack(path: $path) {
             FootPage {
                 if hasCycle {
                     summary(rows)
-                    bed(bars, average: CycleBar.mean(CycleMath.counted(rows.compactMap(\.cycleLength))))
+                    bed(bars, average: CycleBar.mean(CycleReport.countedLengths(rows)))
                 } else {
                     example(running: bars.first)
                 }
@@ -62,10 +64,10 @@ struct HistoryView: View {
                 switch page {
                 case .patterns: PatternPage(values: values, spans: spans)
                 case .during: DuringPage(values: values, spans: spans)
-                case .table: TablePage(rows: rows, today: store.today)
+                case .table: TablePage(rows: allRows, today: store.today)
                 }
             }
-            .sheet(isPresented: $showReport) { ReportSheet(values: values) }
+            .sheet(isPresented: $showReport) { ReportSheet(values: values, facts: facts) }
             .sheet(isPresented: $pickFirst) { FirstPeriodPicker() }
         }
         .tint(Palette.ink)
@@ -77,20 +79,26 @@ struct HistoryView: View {
     // MARK: Kopf
 
     @ViewBuilder private func summary(_ rows: [CycleReport.Row]) -> some View {
-        if let s = CycleSummary.make(completed: CycleMath.counted(rows.compactMap(\.cycleLength))) {
+        let lengths = CycleReport.countedLengths(rows)
+        let advice = HistoryText.advice(lengths: lengths, periods: rows.filter { !$0.isOnlyStart }.map(\.periodLength))
+        if let s = CycleSummary.make(completed: lengths) {
             VStack(alignment: .leading, spacing: 0) {
                 NoteText(s.count == 1 ? T("hist.head.label.one") : T("hist.head.label"), font: Typo.body)
                 BigNumber(TodayHead.range(s.shortest, s.longest), unit: T("unit.days"), size: 60)
                     .accessibilityLabel(s.shortest == s.longest ? T("hist.days", s.longest) : T("report.rangeDays", s.shortest, s.longest))
                 NoteText(HistoryText.detail(s, running: runningDays(rows)), font: Typo.body)
                 if let note = HistoryText.note(s) { NoteText(note).padding(.top, 8) }
+                ForEach(advice, id: \.self) { NoteText($0).padding(.top, 8) }
             }
             .padding(.horizontal, Metrics.gutter)
             .padding(.top, 8)
         } else {
-            AppTitle(T("tab.history"))
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.top, 8)
+            VStack(alignment: .leading, spacing: 8) {
+                AppTitle(T("tab.history"))
+                ForEach(advice, id: \.self) { NoteText($0) }
+            }
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.top, 8)
         }
     }
 
@@ -108,16 +116,32 @@ struct HistoryView: View {
             if let bar = bars.first(where: { $0.start == chosen }) {
                 Text(HistoryText.bar(bar)).font(Typo.note).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                if bar.isConfirmed, let next = bar.next {
+                    LinkButton(title: T("hist.gap.undo")) { store.confirmCycle(from: bar.start, to: next, false) }
+                }
             } else {
                 NoteText(T("hist.caption"), font: Typo.note)
-                ForEach(bars.filter(\.isGap)) { bar in
-                    NoteText(NoBreak.all(bar.start.dayMonth) + ": " + T("hist.gap"), font: Typo.note)
-                }
             }
+            ForEach(bars.filter { $0.isGap && (chosen == nil || chosen == $0.start) }) { bar in gap(bar) }
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 6)
         .padding(.bottom, 14)
+    }
+
+    /// Vermutlich fehlt hier eine Periode: sagen, dass der Abstand nicht zählt, und beide Auswege anbieten.
+    @ViewBuilder private func gap(_ bar: CycleBar) -> some View {
+        if chosen == nil { NoteText(NoBreak.all(bar.start.dayMonth) + ": " + T("hist.gap"), font: Typo.note).padding(.top, 6) }
+        LinkButton(title: T("hist.gap.add")) {
+            store.calendarMonth = CycleMath.add(bar.length / 2, to: bar.start)
+            store.tab = "calendar"
+        }
+        if let next = bar.next {
+            LinkButton(title: T("hist.gap.right")) {
+                store.confirmCycle(from: bar.start, to: next)
+                Haptics.success()
+            }
+        }
     }
 
     /// Vor dem ersten ganzen Zyklus: drei graue Stiele als Beispiel, daneben der eigene laufende.
@@ -177,10 +201,28 @@ enum HistoryText {
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
+    /// Rat zur Ärztin, unabhängig vom Schwanken: zwei Zyklen unter 21 oder über 35 Tagen, oder eine der letzten drei
+    /// Blutungen über 7 Tagen. `periods`: neueste zuerst.
+    static func advice(lengths: [Int], periods: [Int]) -> [String] {
+        var result: [String] = []
+        let varies = (lengths.max() ?? 0) - (lengths.min() ?? 0) > 7
+        if !varies, lengths.filter({ $0 < 21 || $0 > 35 }).count >= 2 { result.append(T("hist.length.note")) }
+        if periods.prefix(3).contains(where: { $0 > 7 }) { result.append(T("hist.bleeding.note")) }
+        return result
+    }
+
     static func bar(_ bar: CycleBar) -> String {
-        if bar.isRunning { return T("hist.bar.a11y.running", bar.start.dayMonth, bar.length, bar.periodLength) }
-        let text = T("hist.bar.a11y", bar.start.dayMonth, bar.length, bar.periodLength)
-        return bar.isGap ? text + ". " + T("hist.gap") : text
+        if bar.isRunning {
+            return bar.isOnlyStart ? T("hist.bar.start.running", bar.start.dayMonth, bar.length)
+                                   : T("hist.bar.a11y.running", bar.start.dayMonth, bar.length, bar.periodLength)
+        }
+        let text = bar.isOnlyStart ? T("hist.bar.start", bar.start.dayMonth, bar.length)
+                                   : T("hist.bar.a11y", bar.start.dayMonth, bar.length, bar.periodLength)
+        switch bar.verdict {
+        case .looksMissing: return text + ". " + T("hist.gap")
+        case .tooShort, .positiveTest: return text + ". " + T("hist.notCounted")
+        case .counts: return bar.isConfirmed ? text + ". " + T("hist.gap.confirmed") : text
+        }
     }
 }
 
@@ -512,11 +554,15 @@ struct HistoryLedger: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .overlay(alignment: .bottom) { if index < rows.count - 1 || sumLine != nil { Hairline() } }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("hist.row.a11y", row.start.dayMonth, cycleText(row), row.periodLength, noteText(row)))
+                .accessibilityLabel(row.isOnlyStart
+                    ? T("hist.row.a11y.start", row.start.dayMonth, cycleText(row), noteText(row))
+                    : T("hist.row.a11y", row.start.dayMonth, cycleText(row), row.periodLength, noteText(row)))
             }
             if let sum = sumLine {
                 sumRow(sum)
             }
+            if rows.contains(where: { $0.cycleLength != nil && !$0.isCounted }) { NoteText(T("report.skipped")).padding(.top, 14) }
+            if rows.contains(where: \.isOnlyStart) { NoteText(T("report.onlyStart")).padding(.top, 14) }
         }
     }
 
@@ -550,7 +596,7 @@ struct HistoryLedger: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(width: cycleColumn, alignment: .leading)
-            Text("\(row.periodLength)")
+            Text(periodText(row))
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .monospacedDigit()
@@ -569,7 +615,7 @@ struct HistoryLedger: View {
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("report.col.period") + " " + "\(row.periodLength)" + NoBreak.dot + noteText(row))
+            Text(T("report.col.period") + " " + periodText(row) + NoBreak.dot + noteText(row))
                 .font(Typo.body)
                 .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -578,10 +624,9 @@ struct HistoryLedger: View {
 
     /// Ø Zyklus und Ø Periode der abgeschlossenen Zyklen.
     private var sumLine: (cycle: Int, period: Int)? {
-        let done = rows.filter { $0.cycleLength != nil }
-        guard let summary = CycleSummary.make(completed: CycleMath.counted(done.compactMap(\.cycleLength))) else { return nil }
-        let periods = done.map(\.periodLength)
-        let avgPeriod = periods.isEmpty ? 0 : Int((Double(periods.reduce(0, +)) / Double(periods.count)).rounded())
+        let figures = CycleReport.figures(rows)
+        guard let summary = CycleSummary.make(completed: figures.cycles), !figures.periods.isEmpty else { return nil }
+        let avgPeriod = Int((Double(figures.periods.reduce(0, +)) / Double(figures.periods.count)).rounded())
         return (summary.average, avgPeriod)
     }
 
@@ -608,9 +653,11 @@ struct HistoryLedger: View {
         .accessibilityLabel(T("hist.sum.a11y", sum.cycle, sum.period))
     }
 
-    /// „28“ oder „läuft · 24“.
+    private func periodText(_ row: CycleReport.Row) -> String { row.isOnlyStart ? "–" : "\(row.periodLength)" }
+
+    /// „28“, „56 *“ (zählt nicht im Durchschnitt) oder „läuft · 24“.
     private func cycleText(_ row: CycleReport.Row) -> String {
-        if let l = row.cycleLength { return "\(l)" }
+        if let l = row.cycleLength { return row.isCounted ? "\(l)" : "\(l) *" }
         return T("hist.running.days", CycleMath.days(from: row.start, to: today) + 1)
     }
 
@@ -631,6 +678,7 @@ struct ReportSheet: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     let values: [DayValue]
+    let facts: CycleFacts
     @State private var all = false
     @State private var csv = false
     @State private var shared: SharedFile?
@@ -638,7 +686,8 @@ struct ReportSheet: View {
 
     /// Gratis: drei abgeschlossene Zyklen und der laufende.
     private var limit: Int? { all ? nil : CycleReport.freeRows }
-    private var rows: [CycleReport.Row] { CycleReport.rows(logs: values, limit: limit) }
+    /// Dieselben Angaben, aus denen das PDF entsteht.
+    private var content: CycleReport.Content { CycleReport.content(logs: values, limit: limit, facts: facts) }
 
     /// Tage im gewählten Zeitraum (für die Tabelle).
     private var rangeValues: [DayValue] { CycleReport.values(values, limit: limit) }
@@ -707,19 +756,41 @@ struct ReportSheet: View {
     // MARK: Vorschau
 
     private var preview: some View {
-        let shown = rows
+        let content = self.content
+        let running = content.lines.isEmpty ? 0 : 1
         return VStack(alignment: .leading, spacing: 0) {
             SectionTitle(T("report.preview"))
-            NoteText(previewSummary(csv: csv, days: rangeValues.count, cycles: shown.filter { $0.cycleLength != nil }.count))
+            NoteText(previewSummary(csv: csv, days: rangeValues.count, cycles: content.lines.count - running))
                 .padding(.vertical, 10)
-            ForEach(Array(shown.prefix(12).enumerated()), id: \.offset) { _, row in
-                RuledRow(yearDay(row.start)) { Text(rowText(row)) }
+            if !csv {
+                ForEach(content.figures, id: \.label) { pair in
+                    RuledRow(pair.label) { Text(pair.value) }
+                }
+                ForEach(Array(content.lines.prefix(Self.previewLines).enumerated()), id: \.offset) { _, line in
+                    RuledRow(line.start) { Text(lineText(line)) }
+                }
+                more(content.lines.count, "report.preview.more", "report.preview.more.one")
+                ForEach(content.notes, id: \.self) { NoteText($0, font: Typo.note).padding(.vertical, 8).ruled() }
+                if !content.temperatures.isEmpty {
+                    SectionTitle(T("report.temps")).padding(.top, 18).padding(.bottom, 10)
+                    ForEach(content.temperatures.prefix(Self.previewLines), id: \.label) { pair in
+                        RuledRow(pair.label) { Text(pair.value) }
+                    }
+                    more(content.temperatures.count, "report.preview.moreDays", "report.preview.moreDays.one")
+                }
             }
-            if shown.count > 12 {
-                NoteText(shown.count - 12 == 1 ? T("report.preview.more.one") : T("report.preview.more", shown.count - 12), font: Typo.note)
-                    .padding(.vertical, 8)
-                    .ruled()
-            }
+        }
+    }
+
+    private static let previewLines = 12
+
+    /// „… und 5 weitere Zyklen“.
+    @ViewBuilder private func more(_ count: Int, _ many: String, _ one: String) -> some View {
+        let rest = count - Self.previewLines
+        if rest > 0 {
+            NoteText(rest == 1 ? T(one) : T(many, rest), font: Typo.note)
+                .padding(.vertical, 8)
+                .ruled()
         }
     }
 
@@ -730,13 +801,10 @@ struct ReportSheet: View {
         return cycles == 1 ? T("report.preview.pdf.one") : T("report.preview.pdf", cycles)
     }
 
-    private func yearDay(_ d: Date) -> String {
-        CycleReport.fullDate(d)
-    }
-
-    private func rowText(_ row: CycleReport.Row) -> String {
-        let cycle = row.cycleLength.map { T("hist.days", $0) } ?? T("report.running")
-        return T("report.preview.row", cycle, row.periodLength)
+    /// „Zyklus 28 · Periode 5 · Krämpfe, müde“, in den Worten der Tabelle.
+    private func lineText(_ line: CycleReport.Content.Line) -> String {
+        let text = T("report.col.cycle") + " " + line.cycle + NoBreak.dot + T("report.col.period") + " " + line.period
+        return line.symptoms.isEmpty ? text : text + NoBreak.dot + line.symptoms
     }
 
     // MARK: Teilen
@@ -747,7 +815,7 @@ struct ReportSheet: View {
             if csv {
                 shared = SharedFile.make(Data(CycleReport.csv(logs: rangeValues).utf8), name: T("report.file.csv"))
             } else {
-                shared = SharedFile.make(CycleReport.pdf(logs: values, limit: limit), name: T("report.file.pdf"))
+                shared = SharedFile.make(CycleReport.pdf(content), name: T("report.file.pdf"))
             }
         } label: {
             Text(csv ? T("report.share.csv") : T("report.share.pdf"))

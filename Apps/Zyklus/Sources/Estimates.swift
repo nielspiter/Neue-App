@@ -9,12 +9,16 @@ struct CycleBar: Equatable, Identifiable, Sendable {
     var length: Int
     var periodLength: Int
     var isRunning: Bool
+    var verdict = CycleVerdict.counts
+    var isConfirmed = false
+    /// Dauer der Periode nicht bekannt.
+    var isOnlyStart = false
+    /// Beginn der nächsten Periode.
+    var next: Date?
     var id: Date { start }
 
-    /// Länger als üblich möglich: vermutlich fehlt eine eingetragene Periode (Lücke).
-    var isGap: Bool { !isRunning && length > CycleBar.gapThreshold }
-
-    static let gapThreshold = 45
+    /// Vermutlich fehlt eine eingetragene Periode (Lücke). Zählt nicht im Durchschnitt.
+    var isGap: Bool { !isRunning && verdict == .looksMissing }
 
     /// Genauer Durchschnitt der abgeschlossenen Zyklen (z. B. 28,8), nil ohne Zyklus.
     static func mean(_ lengths: [Int]) -> Double? {
@@ -27,7 +31,8 @@ struct CycleBar: Equatable, Identifiable, Sendable {
         rows.map { row in
             let running = row.cycleLength == nil
             let length = row.cycleLength ?? max(1, CycleMath.days(from: row.start, to: today) + 1)
-            return CycleBar(start: row.start, length: length, periodLength: min(row.periodLength, length), isRunning: running)
+            return CycleBar(start: row.start, length: length, periodLength: min(row.periodLength, length), isRunning: running,
+                            verdict: row.judged, isConfirmed: row.isConfirmed, isOnlyStart: row.isOnlyStart, next: row.next)
         }
     }
 }
@@ -66,16 +71,15 @@ enum PeriodStartEmphasis {
 
 extension CycleMath {
     /// Geschätztes fruchtbares Fenster, das heute läuft oder als nächstes kommt (nie ein vergangenes: kein „vorbei“).
-    static func upcomingFertile(_ f: Forecast, today: Date) -> (window: ClosedRange<Date>, ovulation: Date)? {
-        guard f.lateDays == 0, let fertile = f.fertile, let ovulation = f.ovulation else { return nil }
+    static func upcomingFertile(_ f: Forecast, today: Date) -> (window: ClosedRange<Date>, ovulation: Date?)? {
+        guard f.lateDays == 0, let next = f.nextStart, let fertile = f.fertile else { return nil }
         let t = day(today)
-        guard fertile.upperBound < t else { return (fertile, ovulation) }
-        let shift = max(1, f.cycleLength)
-        var lo = fertile.lowerBound, hi = fertile.upperBound, ov = ovulation
-        while hi < t {
-            lo = add(shift, to: lo); hi = add(shift, to: hi); ov = add(shift, to: ov)
+        if fertile.upperBound >= t { return (fertile, f.ovulation) }
+        for k in 1...PossibleStarts.cycles {
+            guard let window = fertileWindow(next: next, cycle: f.cycleLength, recent: f.recentCycles, ahead: k) else { return nil }
+            if window.upperBound >= t { return (window, f.ovulation.map { add(k * f.cycleLength, to: $0) }) }
         }
-        return (lo...hi, ov)
+        return nil
     }
 }
 
@@ -158,7 +162,7 @@ struct PatternModel: Equatable, Sendable {
             let onset = cycle.1.start, from = CycleMath.add(-days, to: onset)
             for v in values where v.day >= from && v.day < onset {
                 let before = CycleMath.days(from: v.day, to: onset)
-                for s in v.symptoms where s != .dischargeNone {
+                for s in v.symptoms where s.isPattern {
                     var list = found[s] ?? Array(repeating: nil, count: cycles.count)
                     list[index] = min(before, list[index] ?? before)
                     found[s] = list
@@ -177,7 +181,7 @@ struct RepeatSuggestion: Equatable, Sendable {
     var day: Date
     var symptoms: [Symptom]
 
-    static let groups: Set<SymptomGroup> = [.mood, .body, .sleep, .digestion]
+    static let groups = SymptomGroup.complaints
 
     /// Letzter Eintrag vor `day` mit solchen Angaben, höchstens `maxAge` Tage alt.
     static func make(values: [DayValue], before day: Date, maxAge: Int = 14) -> RepeatSuggestion? {

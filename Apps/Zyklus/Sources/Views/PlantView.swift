@@ -233,8 +233,8 @@ private struct PlantDrawing {
         c.fertileBand(x: x, from: band.top, to: band.bottom,
                       width: model.isFertileFocus ? PlantLayout.focusBandWidth : PlantLayout.bandWidth)
         guard model.isFertileFocus else { return }
-        for day in model.fertilePassed { number(day, layout.y(day), Palette.ink, c) }
-        for day in model.fertileAhead { number(day, layout.aheadY(day), Palette.ink, c) }
+        for day in model.fertilePassed where layout.hasNumber(day) { number(day, layout.y(day), Palette.ink, c) }
+        for day in model.fertileAhead where layout.hasNumber(day) { number(day, layout.aheadY(day), Palette.ink, c) }
     }
 
     /// Kalendertag als Ziffer in der Fläche.
@@ -413,7 +413,7 @@ private struct PlantLabels: View {
         return (max(highest, min(middle - 6, periodY - 50)), false)
     }
 
-    /// Kinderwunsch: Die Worte stehen neben der Mitte der sieben Tage und weichen dem Punkt für heute aus.
+    /// Kinderwunsch: Die Worte stehen neben der Mitte der fruchtbaren Tage und weichen dem Punkt für heute aus.
     private var focusY: CGFloat? {
         guard model.isFertileFocus, let days = model.fertile else { return nil }
         let top = layout.aheadY(days.upperBound), bottom = layout.aheadY(days.lowerBound), middle = (top + bottom) / 2

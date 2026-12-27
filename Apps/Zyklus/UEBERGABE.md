@@ -6,6 +6,7 @@ Grenze (fest): Gesundheitsdaten nur auf dem iPhone, keine Diagnose, nicht zur Ve
 Commits nur `[skip ci]`; nichts unter `scripts/` ändern; Kern nicht ändern; Regeln nur lesen (`git show origin/claude/project-thread-cznay1:<Pfad>`).
 
 ## Stand
+- 28.12.: Mängel N1–N4 und K1–K10 der Nachprüfung bearbeitet (Regeln in `APP.md`, Abschnitt „Regeln seit der Nachprüfung“). Offen: Bau und Tests mit Xcode, Fotos, Prüfung am Gerät (Sperre, Abdeckung, Dateischutz), Ja des Inhabers zu den fruchtbaren Tagen, Marke, Anschrift.
 - 14.12.: `LEITBILD.md` (Flo, Abgleich Clue; Funktionsliste F1–F19 mit jetzt/später/nie), `SOLL.md` (Menü Heute · Kalender ·
   [+ Eintragen] · Verlauf · Ich; Variante; Preis 35,99/6,99 vorläufig). Video-Auftrag (10 Links) in `docs/leitbild/videos/auftraege.md`;
   Auswertung landet in `docs/leitbild/videos/Zyklus/`.

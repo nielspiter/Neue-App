@@ -17,7 +17,7 @@ Log your period in one tap, see the next one as an honest estimate and take a PD
 
 ## Beschreibung
 
-Calendula is a diary for your period and for trying to conceive, and more than a simple cycle display: almost 40 things to log, a report for your gynaecologist, every cycle as a stem in your history and a dedicated trying-to-conceive mode with basal temperature and LH tests. No account, no cloud, no AI, no server.
+Calendula is a diary for your period and for trying to conceive, and more than a simple cycle display: almost 40 things to log, a report for your gynaecologist, your recent cycles as stems in your history and a dedicated trying-to-conceive mode with basal temperature and LH tests. No account, no cloud, no AI, no server.
 
 QUICK TO LOG
 • "My period started today": one tap on the home screen.
@@ -26,7 +26,7 @@ QUICK TO LOG
 • Add or correct past periods in the calendar.
 
 YOUR CYCLE AS A PLANT
-Your cycle grows and your period is the flower. Outlined flowers mark the earliest, likeliest and latest day. You see a range instead of a fixed day. In your history, every cycle sits on the same scale.
+Your cycle grows and your period is the flower. Outlined flowers mark the earliest, likeliest and latest day. You see a range instead of a fixed day. In your history, your recent cycles sit on the same scale.
 
 HONEST FORECAST
 • Your next period as a range, e.g. “in 5–7 days” and “24–26 Dec, estimated”, never as a fixed day.
@@ -45,7 +45,7 @@ A REPORT FOR YOUR GYNAECOLOGIST
 • The report only leaves your iPhone if you share it yourself.
 
 REMINDERS
-Period in two days, start of fertile days, daily pill at a time you choose. Reminders run only on this iPhone. No promotional notifications, ever.
+Period possible in two days, start of fertile days, daily pill at a time you choose. Reminders run only on this iPhone. No promotional notifications, ever.
 
 EIGHT LANGUAGES
 English, German, French, Spanish, Italian, Portuguese, Dutch and Polish. Switch language at any time in the app under Me → Language.
@@ -102,6 +102,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
 | Werbetext | 165 | 170 | ja |
-| Beschreibung | 3728 | 4000 | ja |
+| Beschreibung | 3749 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
 | Neu in dieser Version | 204 | 4000 | ja |

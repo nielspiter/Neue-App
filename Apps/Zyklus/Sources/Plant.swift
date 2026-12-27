@@ -111,7 +111,9 @@ struct TodayHead: Equatable, Sendable {
         }
         let days = CycleMath.days(from: today, to: window.lowerBound)
         guard days > 0 else { return nil }
-        return TodayHead(figure: "\(days)", title: days == 1 ? T("unit.day") : T("unit.days"), detail: T("today.untilFertile"))
+        let isWide = CycleMath.isWide(window)
+        return TodayHead(figure: "\(days)", title: days == 1 ? T("unit.day") : T("unit.days"),
+                         detail: isWide ? T("today.untilFertile.early") : T("today.untilFertile"))
     }
 
     /// „5–7“ mit feiner Luft um den Strich; gleiche Werte nur einmal.
@@ -150,7 +152,8 @@ struct PlantModel: Equatable, Sendable {
         var fertile: ClosedRange<Int>?
         // Überfällig zählt nur noch, dass jeden Tag etwas möglich ist, während der Periode nur die Periode.
         if showFertile, stage == .waiting, let window = f.fertile {
-            let a = max(1, CycleMath.days(from: last.start, to: window.lowerBound) + 1)
+            // Bei schwankenden Zyklen reicht das Fenster bis in die Periode; deren Tage gehören der Blüte.
+            let a = max(last.length + 1, CycleMath.days(from: last.start, to: window.lowerBound) + 1)
             let b = CycleMath.days(from: last.start, to: window.upperBound) + 1
             if a <= b { fertile = a...b }
         }
@@ -221,15 +224,20 @@ struct PlantLayout: Equatable, Sendable {
     static let focusBandWidth: CGFloat = 32
     /// Kinderwunsch: Lage des ersten fruchtbaren Tages.
     private let focusBase: CGFloat
+    /// Abstand der fruchtbaren Tage. Bei einem breiten Fenster rücken sie zusammen, damit die Pflanze ins Bild passt.
+    let focusSpacing: CGFloat
+    let dotSpacing: CGFloat
 
     init(_ model: PlantModel, width: CGFloat = 393) {
         self.model = model
         x = (width / 2).rounded(.down) - 10
         let today = model.today
+        focusSpacing = min(Self.focusStep, 6 * Self.focusStep / CGFloat(max(1, (model.fertile?.count ?? 1) - 1)))
+        dotSpacing = min(Self.dotStep, 54 / CGFloat(max(1, model.fertileAhead.count - 1)))
         let bloomed = min(model.periodDays, max(0, today - 1))
         var anchors: [Anchor] = []
         if model.isFertileFocus, let fertile = model.fertile {
-            let base = 88 + CGFloat(fertile.count - 1) * Self.focusStep
+            let base = 88 + CGFloat(fertile.count - 1) * focusSpacing
             focusBase = base
             fork = 64
             tops = [Top(day: model.span.expected, center: CGPoint(x: x, y: 34), radius: 18, isLikely: true)]
@@ -239,7 +247,7 @@ struct PlantLayout: Equatable, Sendable {
             // Tiefster Punkt über dem Stück bis zur Periode: heute oder der erste fruchtbare Tag.
             let low = isBefore ? base + 34 : base
             let lowDay = isBefore ? today : fertile.lowerBound
-            let now = isBefore ? low : base - CGFloat(today - fertile.lowerBound) * Self.focusStep
+            let now = isBefore ? low : base - CGFloat(today - fertile.lowerBound) * focusSpacing
             todayY = now
             anchors = [Anchor(day: today, y: now)]
             if today > lowDay { anchors.append(Anchor(day: lowDay, y: low)) }
@@ -318,10 +326,10 @@ struct PlantLayout: Equatable, Sendable {
     /// Punkt eines fruchtbaren Tages, der noch kommt: zwischen heute und der Teilung, der nächste unten.
     func aheadY(_ day: Int) -> CGFloat {
         if model.isFertileFocus, let first = model.fertile?.lowerBound {
-            return focusBase - CGFloat(day - first) * Self.focusStep
+            return focusBase - CGFloat(day - first) * focusSpacing
         }
         guard let first = model.fertileAhead.first else { return fork }
-        return todayY - 30 - CGFloat(day - first) * Self.dotStep
+        return todayY - 30 - CGFloat(day - first) * dotSpacing
     }
 
     /// Oberes und unteres Ende der hellblauen Fläche: alle fruchtbaren Tage in einem Stück, auch wenn heute dazwischen liegt.
@@ -330,6 +338,14 @@ struct PlantLayout: Equatable, Sendable {
         guard let top = ys.min(), let bottom = ys.max() else { return nil }
         let end: CGFloat = model.isFertileFocus ? 15 : 6
         return (top - end, bottom + end)
+    }
+
+    /// Kinderwunsch: Nur so viele Tage bekommen eine Ziffer, wie nebeneinander lesbar sind; erster und letzter immer.
+    func hasNumber(_ day: Int) -> Bool {
+        guard let days = model.fertile else { return false }
+        let every = max(1, Int((20 / focusSpacing).rounded(.up)))
+        if day == days.lowerBound || day == days.upperBound { return true }
+        return (day - days.lowerBound).isMultiple(of: every) && days.upperBound - day >= every
     }
 
     /// Tag, der dem Finger am nächsten liegt.

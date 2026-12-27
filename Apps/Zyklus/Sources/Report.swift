@@ -11,7 +11,21 @@ enum CycleReport {
         var topSymptoms: [Symptom]
         /// Erste Notiz im Zyklus (leer, wenn keine).
         var note: String = ""
+        /// Beginn der nächsten Periode, nil beim laufenden Zyklus.
+        var next: Date?
+        /// Zählt der Zyklus im Durchschnitt? nil = nur nach der Länge.
+        var verdict: CycleVerdict?
+        var isConfirmed = false
+        /// Dauer der Periode nicht bekannt.
+        var isOnlyStart = false
+
+        var judged: CycleVerdict { verdict ?? cycleLength.flatMap { CycleMath.verdicts([$0]).first } ?? .counts }
+        /// Abgeschlossen und im Durchschnitt.
+        var isCounted: Bool { cycleLength != nil && judged == .counts }
     }
+
+    /// Längen der Zyklen, die im Durchschnitt zählen.
+    static func countedLengths(_ rows: [Row]) -> [Int] { rows.filter(\.isCounted).compactMap(\.cycleLength) }
 
     /// Gratis enthalten: drei abgeschlossene Zyklen und der laufende.
     static let freeRows = 4
@@ -23,8 +37,9 @@ enum CycleReport {
     }
 
     /// Zyklen, neueste zuerst. `limit` = Zahl der Zyklen (nil = alle).
-    static func rows(logs: [DayValue], limit: Int?) -> [Row] {
-        let spans = CycleMath.spans(fromDays: Set(logs.filter(\.isPeriod).map(\.day)))
+    static func rows(logs: [DayValue], limit: Int?, facts: CycleFacts = CycleFacts()) -> [Row] {
+        let spans = CycleMath.spans(of: logs, facts: facts)
+        let judged = CycleMath.judge(spans, usualCycle: facts.usualCycle)
         var rows: [Row] = []
         for (i, s) in spans.enumerated() {
             let next = i + 1 < spans.count ? spans[i + 1].start : nil
@@ -33,11 +48,13 @@ enum CycleReport {
             var count: [Symptom: Int] = [:]
             var note = ""
             for l in logs.sorted(by: { $0.day < $1.day }) where l.day >= s.start && l.day < end {
-                for sym in l.symptoms where sym != .dischargeNone { count[sym, default: 0] += 1 }
+                for sym in l.symptoms where sym.isPattern { count[sym, default: 0] += 1 }
                 if note.isEmpty { note = l.note.trimmingCharacters(in: .whitespacesAndNewlines) }
             }
             let top = count.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key.rawValue < $1.key.rawValue }.prefix(3).map(\.key)
-            rows.append(Row(start: s.start, cycleLength: length, periodLength: s.length, topSymptoms: top, note: note))
+            rows.append(Row(start: s.start, cycleLength: length, periodLength: s.length, topSymptoms: top, note: note,
+                            next: next, verdict: i < judged.count ? judged[i].verdict : nil, isConfirmed: s.isConfirmed,
+                            isOnlyStart: s.isOnlyStart))
         }
         let newestFirst = Array(rows.reversed())
         return limit.map { Array(newestFirst.prefix($0)) } ?? newestFirst
@@ -45,22 +62,21 @@ enum CycleReport {
 
     /// Kennzahlen des Berichts, nur aus den gezeigten Zyklen.
     struct Figures: Equatable {
-        /// Längen, die in den Durchschnitt gehen (15 bis 60 Tage).
+        /// Längen, die in den Durchschnitt gehen.
         var cycles: [Int]
         var periods: [Int]
         /// Abgeschlossene Zyklen im Bericht.
         var completed: Int
-        /// Ein Zyklus ist zu lang oder zu kurz für den Durchschnitt.
+        /// Mindestens ein Zyklus zählt nicht im Durchschnitt.
         var skipsSome: Bool
     }
 
     static func figures(_ rows: [Row]) -> Figures {
         let done = rows.filter { $0.cycleLength != nil }
-        let lengths = done.compactMap(\.cycleLength)
-        let counted = CycleMath.counted(lengths)
+        let counted = countedLengths(done)
         // Die laufende Periode zählt nur, wenn es noch keine andere gibt.
-        let periods = (done.isEmpty ? rows : done).map(\.periodLength)
-        return Figures(cycles: counted, periods: periods, completed: done.count, skipsSome: counted.count < lengths.count)
+        let periods = (done.isEmpty ? rows : done).filter { !$0.isOnlyStart }.map(\.periodLength)
+        return Figures(cycles: counted, periods: periods, completed: done.count, skipsSome: counted.count < done.count)
     }
 
     /// Zahl mit einer Nachkommastelle, „–“ ohne Werte.
@@ -74,41 +90,77 @@ enum CycleReport {
         FrenchDate.first(d.formatted(.dateTime.day().month(.abbreviated).year().locale(AppLanguageChoice.locale)))
     }
 
-    static func pdf(logs: [DayValue], limit: Int?, today: Date = .now) -> Data {
-        let r = rows(logs: logs, limit: limit)
-        let shown = Self.values(logs, limit: limit)
+    /// Alles, was im Bericht steht. Vorschau und PDF zeigen genau das, nichts darüber hinaus.
+    struct Content: Equatable {
+        struct Line: Equatable {
+            var start: String
+            /// „28“, „56 *“ oder „läuft“.
+            var cycle: String
+            /// „5“ oder „–“, wenn nur der Beginn eingetragen ist.
+            var period: String
+            var symptoms: String
+        }
+
+        struct Pair: Equatable {
+            var label: String
+            var value: String
+        }
+
+        var figures: [Pair]
+        var lines: [Line]
+        /// Erklärungen unter der Tabelle.
+        var notes: [String]
+        var temperatures: [Pair]
+    }
+
+    static func content(logs: [DayValue], limit: Int?, facts: CycleFacts = CycleFacts()) -> Content {
+        let r = rows(logs: logs, limit: limit, facts: facts)
         let figures = Self.figures(r)
-        let avgCycle: String = averageText(figures.cycles)
-        let avgPeriod: String = averageText(figures.periods)
         var spreadText = "–"
         if let lo = figures.cycles.min(), let hi = figures.cycles.max() {
             spreadText = lo == hi ? T("report.daysInt", lo) : T("report.rangeDays", lo, hi)
         }
+        let lines = r.map { row -> Content.Line in
+            let cycle: String = row.cycleLength.map { "\($0)" + (row.isCounted ? "" : " *") } ?? T("report.running")
+            return Content.Line(start: fullDate(row.start), cycle: cycle, period: row.isOnlyStart ? "–" : "\(row.periodLength)",
+                                symptoms: row.topSymptoms.map(\.standaloneTitle).joined(separator: ", "))
+        }
+        var notes: [String] = []
+        if figures.skipsSome { notes.append(T("report.skipped")) }
+        if r.contains(where: \.isOnlyStart) { notes.append(T("report.onlyStart")) }
+        let shown = values(logs, limit: limit).sorted { $0.day < $1.day }
+        return Content(figures: [Content.Pair(label: T("report.avgCycle"), value: averageText(figures.cycles)),
+                                 Content.Pair(label: T("report.avgPeriod"), value: averageText(figures.periods)),
+                                 Content.Pair(label: T("report.spread"), value: spreadText),
+                                 Content.Pair(label: T("report.count"), value: "\(figures.completed)")],
+                       lines: lines, notes: notes,
+                       temperatures: shown.compactMap { v in
+                           v.temperature.map { Content.Pair(label: fullDate(v.day), value: $0.twoDecimals + " °C") }
+                       })
+    }
+
+    static func pdf(logs: [DayValue], limit: Int?, facts: CycleFacts = CycleFacts(), today: Date = .now) -> Data {
+        pdf(content(logs: logs, limit: limit, facts: facts), today: today)
+    }
+
+    static func pdf(_ content: Content, today: Date = .now) -> Data {
         let columns: [ReportTable.Column] = [
             ReportTable.Column(T("report.col.start"), share: 1.2),
             ReportTable.Column(T("report.col.cycle"), share: 0.8, alignment: .right),
             ReportTable.Column(T("report.col.period"), share: 0.8, alignment: .right),
             ReportTable.Column(T("report.col.symptoms"), share: 2.4)
         ]
-        let tableRows: [[String]] = r.map { row -> [String] in
-            let start: String = fullDate(row.start)
-            let cycle: String = row.cycleLength.map { "\($0)" } ?? T("report.running")
-            return [start, cycle, "\(row.periodLength)", row.topSymptoms.map(\.standaloneTitle).joined(separator: ", ")]
-        }
         var blocks: [ReportBlock] = [
-            .keyValues([(T("report.avgCycle"), avgCycle), (T("report.avgPeriod"), avgPeriod),
-                        (T("report.spread"), spreadText), (T("report.count"), "\(figures.completed)")]),
+            .keyValues(content.figures.map { ($0.label, $0.value) }),
             .spacer(8),
             .heading(T("report.cycles")),
-            .table(ReportTable(columns: columns, rows: tableRows))
+            .table(ReportTable(columns: columns, rows: content.lines.map { [$0.start, $0.cycle, $0.period, $0.symptoms] }))
         ]
-        if figures.skipsSome { blocks.append(.note(T("report.skipped"))) }
-        let sorted = shown.sorted { $0.day < $1.day }
-        let temps: [(Date, Double)] = sorted.compactMap { l in l.temperature.map { (l.day, $0) } }
-        if !temps.isEmpty {
+        for note in content.notes { blocks.append(.note(note)) }
+        if !content.temperatures.isEmpty {
             blocks += [.spacer(8), .heading(T("report.temps")),
                        .table(ReportTable(columns: [.init(T("report.col.day")), .init(T("report.col.temp"), alignment: .right)],
-                                          rows: temps.map { [fullDate($0.0), $0.1.twoDecimals + " °C"] }))]
+                                          rows: content.temperatures.map { [$0.label, $0.value] }))]
         }
         let doc = ReportPDF(title: T("report.title"), subtitle: T("report.subtitle", fullDate(today)),
                             blocks: blocks, footerNote: T("report.footer"),
@@ -199,14 +251,40 @@ enum CycleReport {
 
     /// Liest eine Datei aus „Sichern“ wieder ein. nil, wenn es keine Datei von Calendula ist. Tage in der Zukunft
     /// fallen weg.
-    static func values(csv text: String, today: Date) -> [DayValue]? {
+    static func values(csv text: String, today: Date) -> [DayValue]? { read(csv: text, today: today)?.values }
+
+    /// Datei als Text: UTF-8 wie von der App geschrieben, sonst so, wie Excel unter Windows sie speichert.
+    static func text(_ data: Data) -> String {
+        String(data: data, encoding: .utf8) ?? String(data: data, encoding: .windowsCP1252) ?? String(decoding: data, as: UTF8.self)
+    }
+
+    /// „2026-12-31“ wie von der App geschrieben oder „31.12.2026“ und „31-12-2026“, wie eine Tabellen-App es daraus macht.
+    /// Schrägstriche bleiben ungelesen: 03/04 ist je nach Land ein anderer Tag.
+    static func dayKey(_ text: String) -> Int? {
+        let text = text.trimmingCharacters(in: .whitespaces)
+        for separator in ["-", "."] {
+            let parts = text.components(separatedBy: separator)
+            let numbers = parts.compactMap { Int($0) }
+            guard parts.count == 3, numbers.count == 3, numbers.allSatisfy({ $0 > 0 }) else { continue }
+            if parts[0].count == 4, separator == "-" { return numbers[0] * 10_000 + numbers[1] * 100 + numbers[2] }
+            if parts[2].count == 4, numbers[0] <= 31, numbers[1] <= 12 { return numbers[2] * 10_000 + numbers[1] * 100 + numbers[0] }
+        }
+        return nil
+    }
+
+    /// `unread`: Zeilen, die sich nicht lesen ließen, meist wegen eines geänderten Datums.
+    static func read(csv text: String, today: Date) -> (values: [DayValue], unread: Int)? {
         let table = parse(text)
         guard let head = table.first, head.count == 7, head[6] == "Calendula" else { return nil }
         var result: [DayValue] = []
-        for row in table.dropFirst() where row.count == 7 {
-            guard let key = Int(row[0].replacingOccurrences(of: "-", with: "")), let day = CycleMath.date(key: key), day <= CycleMath.day(today) else { continue }
-            let codes = row[6].components(separatedBy: "|")
-            guard codes.count == 3 else { continue }
+        var unread = 0
+        for row in table.dropFirst() where row.contains(where: { !$0.isEmpty }) {
+            let codes = row.last?.components(separatedBy: "|") ?? []
+            guard row.count == 7, codes.count == 3, let key = dayKey(row[0]), let day = CycleMath.date(key: key) else {
+                unread += 1
+                continue
+            }
+            guard day <= CycleMath.day(today) else { continue }
             var value = DayValue(day: day, isPeriod: row[1] == "1")
             value.flow = Flow(rawValue: codes[0])
             value.symptoms = Symptom.decode(codes[1])
@@ -215,6 +293,6 @@ enum CycleReport {
             value.note = row[5]
             result.append(value)
         }
-        return result
+        return (result, unread)
     }
 }

@@ -32,6 +32,7 @@ targets:
         CFBundleDisplayName: Calendula
         # Apple verlangt den Text, weil der gemeinsame Kern Kamera-Code enthält (Fehler 90683).
         NSCameraUsageDescription: "Die Kamera wird nur für Fotos verwendet, die in der App aufgenommen werden."
+        NSFaceIDUsageDescription: "Damit öffnest du Calendula, wenn du die Sperre einschaltest."
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de

@@ -16,7 +16,7 @@ Note tes règles en un geste, vois les prochaines sous forme d'estimation honnê
 
 ## Beschreibung
 
-Calendula est un journal pour tes règles et ton projet bébé, plus qu'un simple affichage du cycle : près de 40 symptômes à noter, un rapport pour ta gynécologue, chaque cycle en tige dans l'historique et un mode désir d'enfant avec température basale et tests LH. Sans compte, sans cloud, sans IA, sans serveur.
+Calendula est un journal pour tes règles et ton projet bébé, plus qu'un simple affichage du cycle : près de 40 symptômes à noter, un rapport pour ta gynécologue, tes derniers cycles en tiges dans l'historique et un mode désir d'enfant avec température basale et tests LH. Sans compte, sans cloud, sans IA, sans serveur.
 
 NOTER EN QUELQUES SECONDES
 • « Mes règles ont commencé aujourd'hui » : un seul geste sur l'écran d'accueil.
@@ -25,7 +25,7 @@ NOTER EN QUELQUES SECONDES
 • Ajoute ou corrige tes règles passées dans le calendrier.
 
 TON CYCLE EN PLANTE
-Ton cycle pousse, les règles sont la fleur. Des fleurs vides montrent le jour le plus tôt, le plus probable et le plus tard. Tu vois une période, pas un jour fixe. L'historique montre chaque cycle sur la même échelle.
+Ton cycle pousse, les règles sont la fleur. Des fleurs vides montrent le jour le plus tôt, le plus probable et le plus tard. Tu vois une période, pas un jour fixe. L'historique montre tes derniers cycles à la même échelle.
 
 UNE PRÉVISION HONNÊTE
 • Les prochaines règles sous forme de période, p. ex. « dans 5–7 jours » et « 24–26 déc., estimation », jamais un jour fixe.
@@ -44,7 +44,7 @@ UN RAPPORT POUR TA GYNÉCOLOGUE
 • Le rapport ne quitte ton iPhone que si tu le partages toi-même.
 
 RAPPELS
-Règles dans deux jours, début des jours fertiles, pilule chaque jour à l'heure de ton choix. Les rappels fonctionnent uniquement sur cet iPhone. Aucune notification publicitaire.
+Règles possibles dans deux jours, début des jours fertiles, pilule chaque jour à l'heure de ton choix. Les rappels fonctionnent uniquement sur cet iPhone. Aucune notification publicitaire.
 
 HUIT LANGUES
 Français, allemand, anglais, espagnol, italien, portugais, néerlandais et polonais. Change de langue à tout moment dans l'app, sous Moi → Langue.
@@ -101,6 +101,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
 | Werbetext | 156 | 170 | ja |
-| Beschreibung | 3958 | 4000 | ja |
+| Beschreibung | 3981 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
 | Neu in dieser Version | 196 | 4000 | ja |

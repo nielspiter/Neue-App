@@ -7,6 +7,8 @@ struct ZyklusApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
     @State private var store: CycleStore
+    @State private var lock = AppLock()
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppLanguageChoice.storageKey) private var language = AppLanguageChoice.system.rawValue
 
     init() {
@@ -15,6 +17,8 @@ struct ZyklusApp: App {
         if let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         }
+        // Wurde die App beim Teilen beendet, läge der Bericht sonst weiter im Zwischenspeicher.
+        SharedFile.removeAll()
         let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
         let store = CycleStore()
         // Bildschirmfotos (`-showPaywall YES`): die eigene Bezahlseite zeigen, nicht die des Kerns.
@@ -34,6 +38,8 @@ struct ZyklusApp: App {
                 .environment(core)
                 .environment(badges)
                 .environment(store)
+                .environment(lock)
+                .onChange(of: scenePhase, initial: true) { _, phase in lock.phaseChanged(phase) }
                 .environment(\.theme, AppRecipe.theme)
                 .environment(\.locale, AppLanguageChoice.locale)
                 .tint(Palette.coralText)

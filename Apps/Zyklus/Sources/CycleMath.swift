@@ -4,6 +4,13 @@ import Foundation
 struct PeriodSpan: Equatable, Sendable {
     var start: Date
     var length: Int
+    /// Nur der Beginn ist eingetragen, und die Person hat das Ende nicht genannt: Die Dauer ist nicht bekannt und zählt
+    /// nirgends mit.
+    var isOnlyStart = false
+    /// In dem Zyklus, der mit dieser Periode beginnt, steht ein positiver Schwangerschaftstest.
+    var hasPositiveTest = false
+    /// Die Person hat gesagt, dass der Abstand bis zur nächsten Periode stimmt.
+    var isConfirmed = false
 
     var end: Date { CycleMath.add(length - 1, to: start) }
 
@@ -11,6 +18,34 @@ struct PeriodSpan: Equatable, Sendable {
         let d = CycleMath.day(day)
         return d >= start && d <= end
     }
+}
+
+/// Zählt ein Abstand zwischen zwei Perioden im Durchschnitt? Wenn nicht, warum.
+enum CycleVerdict: Equatable, Sendable {
+    case counts
+    /// Kürzer, als ein Zyklus sein kann.
+    case tooShort
+    /// So lang, dass dazwischen vermutlich ein Eintrag fehlt. Die Person kann sagen, dass er stimmt.
+    case looksMissing
+    case positiveTest
+}
+
+/// Ein abgeschlossener Zyklus mit dem Urteil, ob er zählt.
+struct JudgedCycle: Equatable, Sendable {
+    var start: Date
+    /// Beginn der nächsten Periode.
+    var next: Date
+    var length: Int
+    var verdict: CycleVerdict
+}
+
+/// Was die Person außerhalb der Tageseinträge gesagt hat und die Rechnung braucht.
+struct CycleFacts: Equatable, Sendable {
+    /// Erste Tage der Perioden, deren Ende genannt ist (`CycleMath.key`).
+    var ended: Set<Int> = []
+    /// Bestätigte Abstände (`CycleMath.pairKey`).
+    var confirmed: Set<String> = []
+    var usualCycle = 28
 }
 
 /// Phase im Zyklus (eigene Namen, kurze eigene Texte in `Localizable.strings`).
@@ -33,7 +68,9 @@ struct Forecast: Equatable, Sendable {
     /// Wahrscheinlicher Beginn der nächsten Periode: kürzester bis längster der letzten Zyklen (ein Tag, wenn es noch
     /// keine Spanne gibt). Getrennt von der Blutungsdauer (`periodLength`).
     var startWindow: ClosedRange<Date>?
+    /// Wahrscheinlichster Eisprung; nil, wenn die Zyklen zu stark schwanken, um einen Tag zu nennen.
     var ovulation: Date?
+    /// Je stärker die eigenen Zyklen schwanken, desto breiter.
     var fertile: ClosedRange<Date>?
     var phase: CyclePhase?
     /// Tage, die die Periode über dem erwarteten Beginn liegt (0 = nicht verspätet).
@@ -45,6 +82,21 @@ struct Forecast: Equatable, Sendable {
     var basedOnHistory: Bool
     /// Längen der letzten abgeschlossenen Zyklen, auf denen die Vorausschau beruht (älteste zuerst, höchstens sechs).
     var recentCycles: [Int] = []
+    /// Ende des jüngsten gerechneten Zyklus, nil ohne einen.
+    var basisEnd: Date?
+    /// Der letzte abgeschlossene Zyklus sieht nach einem vergessenen Eintrag aus und zählt deshalb nicht.
+    var missing: JudgedCycle?
+    /// Nach einem positiven Test fehlt noch die erste Periode danach: Es gibt nichts zu schätzen.
+    var awaitsPeriod = false
+
+    /// So alt dürfen die gerechneten Zyklen sein, ohne dass die App es dazusagt.
+    static let oldBasisDays = 60
+    /// Zwischen dem jüngsten gerechneten Zyklus und dem laufenden liegt eine lange Lücke.
+    var hasOldBasis: Bool {
+        guard let basisEnd, let cycleDay, let nextStart else { return false }
+        let start = CycleMath.add(-cycleLength, to: nextStart)
+        return cycleDay > 0 && CycleMath.days(from: basisEnd, to: start) > Forecast.oldBasisDays
+    }
 
     /// Ab hier fehlt eher ein Eintrag, als dass der Zyklus so lang ist.
     static let missingEntryAfterLateDays = 14
@@ -102,7 +154,7 @@ struct SymptomTally: Equatable, Sendable {
     var base: Int
 
     /// `before`: die `days` Tage vor Periodenbeginn (nur Perioden, vor denen schon etwas eingetragen war – sonst gibt es
-    /// dort nichts zu zählen); sonst die Periodentage selbst. „Kein Ausfluss“ zählt nicht als Beschwerde.
+    /// dort nichts zu zählen); sonst die Periodentage selbst. Gezählt werden nur Beschwerden (`Symptom.isPattern`).
     static func make(values: [DayValue], periods: [PeriodSpan], before: Bool, days: Int, top: Int = 4) -> SymptomTally {
         let firstEntry = values.map(\.day).min()
         let counted = periods.filter { p in
@@ -116,8 +168,7 @@ struct SymptomTally: Equatable, Sendable {
             let to = before ? CycleMath.add(-1, to: span.start) : span.end
             var seen = Set<Symptom>()
             for v in values where v.day >= from && v.day <= to { seen.formUnion(v.symptoms) }
-            seen.remove(.dischargeNone)
-            for sym in seen { counts[sym, default: 0] += 1 }
+            for sym in seen where sym.isPattern { counts[sym, default: 0] += 1 }
         }
         let sorted = counts.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key.rawValue < $1.key.rawValue }
         return SymptomTally(items: sorted.prefix(top).map { Item(symptom: $0.key, count: $0.value) }, base: counted.count)
@@ -131,6 +182,13 @@ enum CycleMath {
     static let lutealDays = 14
     static let fertileBefore = 5
     static let fertileAfter = 1
+    /// Bis zu so vielen Tagen Unterschied zwischen kürzestem und längstem Zyklus genügen die üblichen sieben Tage.
+    static let fertileTolerance = 2
+    /// Weitere Zyklen voraus nennt die App nur, solange die Spanne noch etwas aussagt.
+    static let maxFertileAhead = 21
+    /// Ab hier kann ein Abstand nach einem vergessenen Eintrag aussehen.
+    static let gapThreshold = 45
+    static let gapFactor = 1.5
 
     static var calendar: Calendar = makeCalendar()
 
@@ -161,8 +219,21 @@ enum CycleMath {
     }
 
     static func day(_ date: Date) -> Date { calendar.startOfDay(for: date) }
-    static func add(_ days: Int, to date: Date) -> Date { calendar.date(byAdding: .day, value: days, to: day(date)) ?? date }
-    static func days(from a: Date, to b: Date) -> Int { calendar.dateComponents([.day], from: day(a), to: day(b)).day ?? 0 }
+    /// Immer der Beginn des Tages: Wo die Uhr um Mitternacht umgestellt wird, beginnt ein Tag im Jahr erst um 1 Uhr.
+    static func add(_ days: Int, to date: Date) -> Date {
+        calendar.date(byAdding: .day, value: days, to: day(date)).map { day($0) } ?? date
+    }
+
+    /// Kalendertage zwischen zwei Tagen, unabhängig davon, wie viele Stunden sie haben.
+    static func days(from a: Date, to b: Date) -> Int { number(b) - number(a) }
+
+    /// Fortlaufende Nummer eines Kalendertags (julianische Tageszahl).
+    private static func number(_ date: Date) -> Int {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        let month = c.month ?? 1, shift = (14 - month) / 12
+        let y = (c.year ?? 0) + 4800 - shift, m = month + 12 * shift - 3
+        return (c.day ?? 1) + (153 * m + 2) / 5 + 365 * y + y / 4 - y / 100 + y / 400
+    }
 
     static func monthStart(_ date: Date) -> Date {
         calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? day(date)
@@ -199,44 +270,109 @@ enum CycleMath {
         return result
     }
 
-    /// Längen der abgeschlossenen Zyklen (Beginn bis nächster Beginn), älteste zuerst, ohne Ausreißer.
-    static func cycleLengths(_ periods: [PeriodSpan]) -> [Int] {
-        let starts = periods.map(\.start).sorted()
-        guard starts.count > 1 else { return [] }
-        return zip(starts, starts.dropFirst()).map { days(from: $0, to: $1) }.filter { validCycle.contains($0) }
+    /// Perioden mit allem, was die Rechnung über sie wissen muss.
+    static func spans(periodDays: Set<Date>, positiveTests: [Date], facts: CycleFacts) -> [PeriodSpan] {
+        var result = spans(fromDays: periodDays)
+        for i in result.indices {
+            let start = result[i].start
+            let next = i + 1 < result.count ? result[i + 1].start : nil
+            result[i].isOnlyStart = result[i].length == 1 && !facts.ended.contains(key(start))
+            result[i].hasPositiveTest = positiveTests.contains { day in day >= start && next.map { day < $0 } ?? true }
+            if let next { result[i].isConfirmed = facts.confirmed.contains(pairKey(start, next)) }
+        }
+        return result
     }
 
-    /// Nur Längen, die in den Durchschnitt gehen (15 bis 60 Tage). Darüber fehlt vermutlich eine eingetragene Periode.
-    static func counted(_ lengths: [Int]) -> [Int] { lengths.filter { validCycle.contains($0) } }
+    static func spans(of values: [DayValue], facts: CycleFacts = CycleFacts()) -> [PeriodSpan] {
+        spans(periodDays: Set(values.filter(\.isPeriod).map(\.day)),
+              positiveTests: values.filter { $0.symptoms.contains(.testPositive) }.map(\.day), facts: facts)
+    }
 
-    /// Dauer der Perioden für den Durchschnitt. Eine laufende Periode zählt erst mit, wenn sie vorbei ist: Sonst zöge
-    /// ihr erster Tag den Durchschnitt nach unten.
+    /// Kennung eines Abstands. Ändert sich einer der beiden Tage, gilt eine Bestätigung nicht mehr.
+    static func pairKey(_ start: Date, _ next: Date) -> String { "\(key(start))-\(key(next))" }
+
+    /// Alle abgeschlossenen Zyklen, älteste zuerst, je mit dem Urteil, ob sie im Durchschnitt zählen.
+    static func judge(_ periods: [PeriodSpan], usualCycle: Int = 28) -> [JudgedCycle] {
+        let sorted = periods.sorted { $0.start < $1.start }
+        let lengths = zip(sorted, sorted.dropFirst()).map { days(from: $0.start, to: $1.start) }
+        let excluded = Set(lengths.indices.filter { sorted[$0].hasPositiveTest })
+        let confirmed = Set(lengths.indices.filter { sorted[$0].isConfirmed })
+        let verdicts = verdicts(lengths, usualCycle: usualCycle, excluded: excluded, confirmed: confirmed)
+        return lengths.indices.map {
+            JudgedCycle(start: sorted[$0].start, next: sorted[$0 + 1].start, length: lengths[$0], verdict: verdicts[$0])
+        }
+    }
+
+    /// Ein Abstand sieht nach einem vergessenen Eintrag aus, wenn er über 45 Tage und mindestens anderthalbmal so lang ist
+    /// wie der mittlere der übrigen Zyklen (ohne andere: wie die Angabe aus dem Fragebogen), jedenfalls über 60 Tagen.
+    /// Wer wirklich lange Zyklen hat, behält sie so.
+    static func verdicts(_ lengths: [Int], usualCycle: Int = 28, excluded: Set<Int> = [], confirmed: Set<Int> = []) -> [CycleVerdict] {
+        lengths.indices.map { i in
+            if excluded.contains(i) { return .positiveTest }
+            if confirmed.contains(i) { return .counts }
+            let length = lengths[i]
+            if length < validCycle.lowerBound { return .tooShort }
+            if length > validCycle.upperBound { return .looksMissing }
+            guard length > gapThreshold else { return .counts }
+            let others = lengths.indices
+                .filter { $0 != i && !excluded.contains($0) && (validCycle.contains(lengths[$0]) || confirmed.contains($0)) }
+                .map { lengths[$0] }.sorted()
+            let usual = others.isEmpty ? usualCycle : others[(others.count - 1) / 2]
+            return Double(length) >= gapFactor * Double(usual) ? .looksMissing : .counts
+        }
+    }
+
+    /// Längen der abgeschlossenen Zyklen, die im Durchschnitt zählen, älteste zuerst.
+    static func cycleLengths(_ periods: [PeriodSpan], usualCycle: Int = 28) -> [Int] {
+        judge(periods, usualCycle: usualCycle).filter { $0.verdict == .counts }.map(\.length)
+    }
+
+    /// Dasselbe für bloße Längen.
+    static func counted(_ lengths: [Int]) -> [Int] {
+        zip(lengths, verdicts(lengths)).filter { $0.1 == .counts }.map(\.0)
+    }
+
+    /// Die letzte Periode reicht bis heute oder gestern: Sie kann noch andauern.
+    private static func mayContinue(_ last: PeriodSpan?, today: Date) -> Bool {
+        last.map { add(1, to: $0.end) >= day(today) } ?? false
+    }
+
+    /// Dauer der Perioden für den Durchschnitt, nur eingetragene Tage. Eine laufende Periode zählt erst mit, wenn sie vorbei
+    /// ist: Sonst zöge ihr erster Tag den Durchschnitt nach unten. Ist nur ein Beginn eingetragen, ist die Dauer unbekannt.
     static func periodLengths(_ periods: [PeriodSpan], today: Date) -> [Int] {
         let sorted = periods.sorted { $0.start < $1.start }
-        guard let last = sorted.last, last.contains(today), sorted.count > 1 else { return sorted.map(\.length) }
-        return sorted.dropLast().map(\.length)
+        let isOpen = sorted.count > 1 && mayContinue(sorted.last, today: today)
+        return (isOpen ? sorted.dropLast() : sorted[...]).filter { !$0.isOnlyStart }.map(\.length)
     }
 
     static func stats(_ periods: [PeriodSpan], last count: Int = 12) -> CycleStats {
         let sorted = periods.sorted { $0.start < $1.start }
         return CycleStats(cycleLengths: Array(cycleLengths(sorted).suffix(count)),
-                          periodLengths: Array(sorted.map(\.length).suffix(count)))
+                          periodLengths: Array(sorted.filter { !$0.isOnlyStart }.map(\.length).suffix(count)))
     }
 
     /// Vorausschau für `today`. `usualCycle`/`usualPeriod` aus dem Fragebogen gelten, solange es keine echten Zyklen gibt.
     static func forecast(periods: [PeriodSpan], today: Date, usualCycle: Int = 28, usualPeriod: Int = 5) -> Forecast {
         let today = day(today)
         let sorted = periods.filter { $0.start <= today }.sorted { $0.start < $1.start }
-        let recent = Array(cycleLengths(sorted).suffix(maxCyclesForAverage))
+        let judged = judge(sorted, usualCycle: usualCycle)
+        let counting = judged.filter { $0.verdict == .counts }
+        let recent = counting.suffix(maxCyclesForAverage).map(\.length)
         let cycle = recent.isEmpty ? usualCycle : Int((Double(recent.reduce(0, +)) / Double(recent.count)).rounded())
         let lengths = Array(periodLengths(sorted, today: today).suffix(maxCyclesForAverage))
         var periodLength = lengths.isEmpty ? usualPeriod
             : Int((Double(lengths.reduce(0, +)) / Double(lengths.count)).rounded())
         // Nur eine Periode, und sie läuft noch: mindestens so lang wie im Fragebogen angegeben.
-        if sorted.count == 1, sorted[0].contains(today) { periodLength = max(periodLength, usualPeriod) }
+        if sorted.count == 1, mayContinue(sorted[0], today: today) { periodLength = max(periodLength, usualPeriod) }
         var f = Forecast(cycleLength: cycle, periodLength: periodLength, basedOnHistory: !recent.isEmpty,
-                         recentCycles: recent)
+                         recentCycles: recent, basisEnd: counting.last?.next)
         guard let last = sorted.last else { return f }
+        if let newest = judged.last, newest.verdict == .looksMissing { f.missing = newest }
+        // Nach einem positiven Test die Tage seit der alten Periode weiterzuzählen, hieße nichts.
+        if last.hasPositiveTest, add(cycle, to: last.start) < today {
+            f.awaitsPeriod = true
+            return f
+        }
 
         let cycleDay = days(from: last.start, to: today) + 1
         f.cycleDay = cycleDay
@@ -257,11 +393,34 @@ enum CycleMath {
         let ovulation = add(-lutealDays, to: next)
         // Ist die Periode überfällig, stimmt die Annahme für diesen Zyklus nicht mehr: keine fruchtbaren Tage nennen.
         if f.lateDays == 0 {
-            f.ovulation = ovulation
-            f.fertile = add(-fertileBefore, to: ovulation)...add(fertileAfter, to: ovulation)
+            let spread = recent.count >= 2 ? (recent.max() ?? 0) - (recent.min() ?? 0) : 0
+            f.ovulation = spread > 7 ? nil : ovulation
+            if let window = fertileWindow(next: next, cycle: cycle, recent: recent) {
+                f.fertile = max(window.lowerBound, last.start)...window.upperBound
+            }
         }
         f.phase = phase(today: today, period: f.periodDay != nil, fertile: f.fertile, ovulation: ovulation, late: f.lateDays > 0)
         return f
+    }
+
+    /// Fruchtbare Tage vor der Periode, die `ahead` Zyklen nach der nächsten erwartet wird: fünf Tage vor bis einen Tag nach
+    /// dem Eisprung. Schwanken die eigenen Zyklen, gilt das vom kürzesten bis zum längsten, mit jedem Zyklus voraus breiter.
+    /// nil, wenn die Spanne für einen späteren Zyklus nichts mehr aussagt.
+    static func fertileWindow(next: Date, cycle: Int, recent: [Int], ahead: Int = 0) -> ClosedRange<Date>? {
+        var early = 0, late = 0
+        if recent.count >= 2, let lo = recent.min(), let hi = recent.max(), hi - lo > fertileTolerance {
+            early = max(0, cycle - lo) * (ahead + 1)
+            late = max(0, hi - cycle) * (ahead + 1)
+        }
+        let width = early + late + fertileBefore + fertileAfter + 1
+        guard ahead == 0 || width <= maxFertileAhead else { return nil }
+        let ovulation = add(ahead * cycle - lutealDays, to: next)
+        return add(-fertileBefore - early, to: ovulation)...add(fertileAfter + late, to: ovulation)
+    }
+
+    /// Breiter als die üblichen sieben Tage, weil die eigenen Zyklen schwanken.
+    static func isWide(_ window: ClosedRange<Date>) -> Bool {
+        days(from: window.lowerBound, to: window.upperBound) > fertileBefore + fertileAfter
     }
 
     static func phase(today: Date, period: Bool, fertile: ClosedRange<Date>?, ovulation: Date, late: Bool) -> CyclePhase {
@@ -275,12 +434,12 @@ enum CycleMath {
     static func projected(periods: [PeriodSpan], today: Date, usualCycle: Int, usualPeriod: Int, cycles: Int = 3)
         -> (fertile: Set<Date>, ovulation: Set<Date>) {
         let f = forecast(periods: periods, today: today, usualCycle: usualCycle, usualPeriod: usualPeriod)
-        guard let next = f.nextStart, f.lateDays == 0 else { return ([], []) }
+        guard let next = f.nextStart, let current = f.fertile, f.lateDays == 0 else { return ([], []) }
         var fe = Set<Date>(), ov = Set<Date>()
         for k in 0..<cycles {
-            let o = add(k * f.cycleLength - lutealDays, to: next)
-            ov.insert(o)
-            for i in -fertileBefore...fertileAfter { fe.insert(add(i, to: o)) }
+            guard let window = k == 0 ? current : fertileWindow(next: next, cycle: f.cycleLength, recent: f.recentCycles, ahead: k) else { break }
+            if f.ovulation != nil { ov.insert(add(k * f.cycleLength - lutealDays, to: next)) }
+            for i in 0...max(0, days(from: window.lowerBound, to: window.upperBound)) { fe.insert(add(i, to: window.lowerBound)) }
         }
         return (fe, ov)
     }

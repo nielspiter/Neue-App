@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Calendula";
 "NSCameraUsageDescription" = "La cámara solo se usa para las fotos hechas en la app.";
+"NSFaceIDUsageDescription" = "Abre Calendula si activas el bloqueo.";

@@ -16,7 +16,7 @@ Zapisz okres jednym dotknięciem, zobacz kolejny jako uczciwą prognozę i zabie
 
 ## Beschreibung
 
-Calendula to dziennik okresu i starań o dziecko, a nie tylko prosty podgląd cyklu: prawie 40 objawów do zapisania, raport dla Twojej ginekolożki, każdy cykl jako pasek w historii i osobny tryb starań o dziecko z temperaturą podstawową i testami LH. Bez konta, bez chmury, bez AI, bez serwera.
+Calendula to dziennik okresu i starań o dziecko, a nie tylko prosty podgląd cyklu: prawie 40 objawów do zapisania, raport dla Twojej ginekolożki, ostatnie cykle jako łodygi w historii i osobny tryb starań o dziecko z temperaturą podstawową i testami LH. Bez konta, bez chmury, bez AI, bez serwera.
 
 ZAPIS W KILKA SEKUND
 • „Okres zaczął się dziś”: jedno dotknięcie na ekranie głównym.
@@ -25,7 +25,7 @@ ZAPIS W KILKA SEKUND
 • Wcześniejsze okresy dodasz lub poprawisz w kalendarzu.
 
 TWÓJ CYKL JAKO ROŚLINA
-Cykl rośnie, a okres to kwiat. Puste kwiaty pokazują najwcześniejszy, najbardziej prawdopodobny i najpóźniejszy dzień. Widzisz zakres zamiast jednego dnia. W historii każdy cykl jest na tej samej skali.
+Cykl rośnie, a okres to kwiat. Puste kwiaty pokazują najwcześniejszy, najbardziej prawdopodobny i najpóźniejszy dzień. Widzisz zakres zamiast jednego dnia. W historii ostatnie cykle są na tej samej skali.
 
 UCZCIWA PROGNOZA
 • Następny okres jako zakres, np. „za 5–7 dni” i „24–26 gru, szacunek”, nigdy jako jeden dzień.
@@ -44,7 +44,7 @@ RAPORT DLA GINEKOLOŻKI
 • Raport opuszcza Twojego iPhone’a tylko wtedy, gdy sama go udostępnisz.
 
 PRZYPOMNIENIA
-Okres za dwa dni, początek dni płodnych, codzienna tabletka o wybranej godzinie. Przypomnienia działają tylko na tym iPhonie. Nigdy żadnych powiadomień reklamowych.
+Okres możliwy za dwa dni, początek dni płodnych, codzienna tabletka o wybranej godzinie. Przypomnienia działają tylko na tym iPhonie. Nigdy żadnych powiadomień reklamowych.
 
 OSIEM JĘZYKÓW
 Polski, niemiecki, angielski, francuski, hiszpański, włoski, portugalski i niderlandzki. Język zmienisz w każdej chwili w aplikacji: Ja → Język.
@@ -101,6 +101,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
 | Werbetext | 137 | 170 | ja |
-| Beschreibung | 3823 | 4000 | ja |
+| Beschreibung | 3838 | 4000 | ja |
 | Schlüsselwörter | 99 Bytes | 100 | ja |
 | Neu in dieser Version | 186 | 4000 | ja |

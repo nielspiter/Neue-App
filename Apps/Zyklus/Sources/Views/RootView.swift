@@ -22,7 +22,7 @@ struct RootView: View {
 
     /// Ändert sich etwas davon, werden die Mitteilungen neu geplant.
     private var reminders: ReminderPlan.Request {
-        ReminderPlan.Request(plan: store.plan, settings: store.settings, forecast: store.forecast(Diary.periodSpans(logs)),
+        ReminderPlan.Request(plan: store.plan, settings: store.settings, forecast: store.forecast(store.spans(logs)),
                              showsFertile: store.showsFertile(logs), language: AppLanguageChoice.resolvedCode,
                              allowed: store.notificationsAllowed, today: store.today)
     }
@@ -49,6 +49,7 @@ struct RootView: View {
         .fullScreenCover(isPresented: $store.showsPaywall) {
             CyclePaywall { store.showsPaywall = false }
         }
+        .saveErrorAlert($store.showsSaveError)
         .onAppear {
             if let start = UserDefaults.standard.string(forKey: "startTab") { store.tab = start }
             DemoData.seedIfRequested(context: context, store: store)

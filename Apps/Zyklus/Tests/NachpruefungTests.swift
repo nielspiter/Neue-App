@@ -1,0 +1,417 @@
+import SwiftData
+import XCTest
+@testable import Zyklus
+
+/// Mängel der Nachprüfung vom 28.12., soweit sie das Tagebuch betreffen. Datenbank nur im Speicher.
+@MainActor
+final class NachpruefungTagebuchTests: XCTestCase {
+    private var container: ModelContainer?
+    private var endedBefore: [String]?
+
+    override func setUp() async throws {
+        endedBefore = UserDefaults.standard.stringArray(forKey: "endedPeriods")
+        UserDefaults.standard.removeObject(forKey: "endedPeriods")
+        container = try ModelContainer(for: DayLog.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    override func tearDown() async throws {
+        Diary.saver = { try $0.save() }
+        container = nil
+        if let endedBefore {
+            UserDefaults.standard.set(endedBefore, forKey: "endedPeriods")
+        } else {
+            UserDefaults.standard.removeObject(forKey: "endedPeriods")
+        }
+    }
+
+    private func makeContext() throws -> ModelContext {
+        ModelContext(try XCTUnwrap(container))
+    }
+
+    private func d(_ m: Int, _ day: Int) -> Date {
+        CycleMath.calendar.date(from: DateComponents(year: 2026, month: m, day: day))!
+    }
+
+    private func periodDays(_ context: ModelContext) -> [Date] {
+        Diary.all(context).filter(\.isPeriod).map(\.day)
+    }
+
+    private func enter(_ flow: Flow?, on day: Date, today: Date, no: Bool = false, _ context: ModelContext) {
+        var draft = EntryDraft.from(Diary.log(for: day, in: context), day: day)
+        draft.flow = flow
+        draft.declined = no ? [.flow] : []
+        Diary.save(draft, on: day, today: today, in: context)
+    }
+
+    private func suggested(_ context: ModelContext, today: Date, usual: Int = 5) -> [Date] {
+        Diary.suggestedDays(Diary.all(context), today: today, usualPeriod: usual)
+    }
+
+    // MARK: N1
+
+    /// Das Öffnen der App trägt nichts ein, auch nicht bei einer laufenden Periode.
+    func testOpeningTheAppLogsNothing() throws {
+        let context = try makeContext()
+        let store = CycleStore()
+        let start = CycleMath.add(-3, to: .now)
+        Diary.startPeriod(on: start, in: context)
+        store.refreshDay(in: context)
+        XCTAssertEqual(periodDays(context), [start])
+    }
+
+    /// Ablauf A: drei Tage nachgetragen, die Periode war kürzer als üblich.
+    func testBackfilledPeriodStaysAsEntered() throws {
+        let context = try makeContext()
+        enter(.medium, on: d(12, 10), today: d(12, 20), context)
+        enter(.medium, on: d(12, 11), today: d(12, 20), context)
+        enter(.light, on: d(12, 12), today: d(12, 20), context)
+        Diary.continueOpenPeriod(today: d(12, 20), usualPeriod: 5, in: context)
+        XCTAssertEqual(periodDays(context), [d(12, 10), d(12, 11), d(12, 12)])
+        XCTAssertEqual(suggested(context, today: d(12, 20)), [])
+    }
+
+    /// Ablauf B: Aus einer Zwischenblutung werden keine fünf Tage Periode.
+    func testSingleBleedingStaysOneDay() throws {
+        let context = try makeContext()
+        enter(.light, on: d(12, 13), today: d(12, 17), context)
+        Diary.continueOpenPeriod(today: d(12, 17), usualPeriod: 5, in: context)
+        XCTAssertEqual(periodDays(context), [d(12, 13)])
+    }
+
+    /// Ablauf C: Der Ende-Vermerk zieht mit, wenn sich der erste Tag verschiebt, nach vorn und nach hinten.
+    func testEndMovesWithTheFirstDay() throws {
+        let context = try makeContext()
+        Diary.logFirstPeriod(start: d(12, 1), usualPeriod: 5, today: d(12, 20), in: context)
+        enter(nil, on: d(12, 1), today: d(12, 20), no: true, context)
+        Diary.continueOpenPeriod(today: d(12, 20), usualPeriod: 5, in: context)
+        XCTAssertEqual(periodDays(context), (2...5).map { d(12, $0) })
+        XCTAssertTrue(Diary.endedFlag(d(12, 2)))
+        XCTAssertFalse(Diary.endedFlag(d(12, 1)))
+        enter(.light, on: d(12, 1), today: d(12, 20), context)
+        enter(.light, on: d(11, 30), today: d(12, 20), context)
+        Diary.continueOpenPeriod(today: d(12, 20), usualPeriod: 9, in: context)
+        XCTAssertEqual(periodDays(context), [d(11, 30)] + (1...5).map { d(12, $0) })
+    }
+
+    /// Die App fragt nur. Erst die Bestätigung trägt ein, „Nein“ beendet die Frage.
+    func testOpenPeriodIsOnlySuggested() throws {
+        let context = try makeContext()
+        Diary.startPeriod(on: d(12, 10), in: context)
+        XCTAssertEqual(suggested(context, today: d(12, 10)), [])
+        XCTAssertEqual(suggested(context, today: d(12, 12)), [d(12, 11), d(12, 12)])
+        XCTAssertEqual(periodDays(context), [d(12, 10)], "fragen trägt nichts ein")
+        Diary.confirm([d(12, 11), d(12, 12)], in: context)
+        XCTAssertEqual(periodDays(context), [d(12, 10), d(12, 11), d(12, 12)])
+        XCTAssertEqual(suggested(context, today: d(12, 13)), [d(12, 13)])
+        Diary.endPeriod(startedOn: d(12, 10))
+        XCTAssertEqual(suggested(context, today: d(12, 13)), [])
+    }
+
+    /// Eigene Perioden zählen mehr als die Angabe aus dem Fragebogen.
+    func testSuggestionUsesTheOwnLength() throws {
+        let context = try makeContext()
+        for day in 1...3 { enter(.medium, on: d(11, day), today: d(11, 20), context) }
+        Diary.startPeriod(on: d(12, 1), in: context)
+        XCTAssertEqual(suggested(context, today: d(12, 6)), [d(12, 2), d(12, 3)])
+    }
+
+    /// Ist nur der Beginn eingetragen, erfindet auch der Bericht keine Dauer.
+    func testOnlyTheStartIsNoLength() throws {
+        let context = try makeContext()
+        for m in [10, 11, 12] { Diary.startPeriod(on: d(m, 1), in: context) }
+        let facts = CycleFacts(ended: Diary.endedStarts)
+        let content = CycleReport.content(logs: Diary.all(context).map(\.value), limit: nil, facts: facts)
+        XCTAssertEqual(content.lines.map(\.period), ["–", "–", "–"])
+        XCTAssertTrue(content.notes.contains(T("report.onlyStart")))
+        let f = CycleMath.forecast(periods: Diary.periodSpans(Diary.all(context)), today: d(12, 9), usualPeriod: 5)
+        XCTAssertEqual(f.periodLength, 5, "der Durchschnitt fällt nicht auf einen Tag")
+    }
+
+    /// „Rückgängig“ nach „Periode beendet“ bringt genau die Tage zurück, samt Stärke.
+    func testUndoOfTheEndRestoresExactlyWhatWasRemoved() throws {
+        let context = try makeContext()
+        for day in 1...3 { enter(day == 3 ? .heavy : .light, on: d(12, day), today: d(12, 3), context) }
+        let undo = Diary.finishPeriod(PeriodSpan(start: d(12, 1), length: 3), lastDay: d(12, 2), in: context)
+        XCTAssertEqual(periodDays(context), [d(12, 1), d(12, 2)])
+        Diary.undoFinish(undo, in: context)
+        XCTAssertEqual(periodDays(context), [d(12, 1), d(12, 2), d(12, 3)])
+        XCTAssertEqual(Diary.log(for: d(12, 3), in: context)?.flow, .heavy)
+        XCTAssertFalse(Diary.endedFlag(d(12, 1)))
+    }
+
+    // MARK: K3
+
+    /// Wird der auslösende Test gelöscht, endet die Pause.
+    func testDeletingThePositiveTestResumes() throws {
+        let context = try makeContext()
+        for day in 1...3 { enter(.medium, on: d(11, day), today: d(12, 1), context) }
+        var draft = EntryDraft.from(nil, day: d(12, 1))
+        draft.toggle(Symptom.testPositive)
+        XCTAssertEqual(Diary.write(draft, on: d(12, 1), today: d(12, 1), in: context), .pauses)
+        XCTAssertEqual(Diary.write(draft, on: d(12, 2), today: d(12, 2), in: context), .pauses)
+        draft.toggle(Symptom.testPositive)
+        XCTAssertEqual(Diary.write(draft, on: d(12, 2), today: d(12, 2), in: context), .saved, "der erste Test steht noch")
+        XCTAssertEqual(Diary.write(draft, on: d(12, 1), today: d(12, 2), in: context), .resumes)
+    }
+
+    // MARK: K4
+
+    func testCalendarDayReplacesSpotting() throws {
+        let context = try makeContext()
+        context.insert(DayLog(day: d(12, 1), flow: .spotting))
+        Diary.setPeriodDays([d(12, 1)], inMonthsOf: Date.distantPast...d(12, 5), in: context)
+        let log = try XCTUnwrap(Diary.log(for: d(12, 1), in: context))
+        XCTAssertTrue(log.isPeriod)
+        XCTAssertNil(log.flow)
+    }
+
+    // MARK: K9
+
+    /// Voller Speicher: Der Fehler kommt an, und nichts steht halb da.
+    func testFailedSaveIsReportedAndRolledBack() throws {
+        struct Full: Error {}
+        let context = try makeContext()
+        enter(.light, on: d(12, 1), today: d(12, 1), context)
+        Diary.saver = { _ in throw Full() }
+        var draft = EntryDraft.from(nil, day: d(12, 2))
+        draft.toggle(Symptom.cramps)
+        XCTAssertEqual(Diary.write(draft, on: d(12, 2), today: d(12, 2), in: context), .failed)
+        XCTAssertTrue(Diary.didFail)
+        XCTAssertNil(Diary.log(for: d(12, 2), in: context))
+        Diary.deleteAll(in: context)
+        Diary.saver = { try $0.save() }
+        XCTAssertEqual(periodDays(context), [d(12, 1)], "auch ein misslungenes Löschen lässt alles stehen")
+        XCTAssertEqual(Diary.write(draft, on: d(12, 2), today: d(12, 2), in: context), .saved)
+        XCTAssertFalse(Diary.didFail)
+    }
+}
+
+/// Mängel der Nachprüfung vom 28.12., reine Rechnungen.
+final class NachpruefungRechnenTests: XCTestCase {
+    private func d(_ m: Int, _ day: Int) -> Date {
+        CycleMath.calendar.date(from: DateComponents(year: 2026, month: m, day: day))!
+    }
+
+    /// Zyklen mit diesen Längen, die letzte Periode beginnt an `last`.
+    private func spans(_ lengths: [Int], last: Date) -> [PeriodSpan] {
+        var start = last
+        var result = [PeriodSpan(start: start, length: 5)]
+        for length in lengths.reversed() {
+            start = CycleMath.add(-length, to: start)
+            result.insert(PeriodSpan(start: start, length: 5), at: 0)
+        }
+        return result
+    }
+
+    private func values(_ spans: [PeriodSpan]) -> [DayValue] {
+        spans.flatMap { span in (0..<span.length).map { DayValue(day: CycleMath.add($0, to: span.start), isPeriod: true) } }
+    }
+
+    // MARK: N2
+
+    func testForgottenPeriodDoesNotCount() {
+        XCTAssertEqual(CycleMath.counted([28, 28, 28, 28, 56]), [28, 28, 28, 28])
+        XCTAssertEqual(CycleMath.counted([50, 52, 56]), [50, 52, 56], "wirklich lange Zyklen bleiben")
+        XCTAssertEqual(CycleMath.verdicts([56], usualCycle: 28), [.looksMissing], "nur ein Zyklus: gemessen an der eigenen Angabe")
+        XCTAssertEqual(CycleMath.verdicts([56], usualCycle: 45), [.counts])
+        let f = CycleMath.forecast(periods: spans([28, 28, 28, 28, 56], last: d(12, 1)), today: d(12, 5))
+        XCTAssertEqual(f.cycleLength, 28)
+        XCTAssertEqual(f.missing?.length, 56)
+        XCTAssertEqual(f.fertile, d(12, 10)...d(12, 16))
+        XCTAssertEqual(CycleMath.forecast(periods: spans([50, 52, 56], last: d(12, 1)), today: d(12, 5)).cycleLength, 53)
+    }
+
+    func testConfirmedGapCounts() {
+        var p = spans([28, 28, 28, 28, 56], last: d(12, 1))
+        p[4].isConfirmed = true
+        XCTAssertEqual(CycleMath.cycleLengths(p), [28, 28, 28, 28, 56])
+        XCTAssertNil(CycleMath.forecast(periods: p, today: d(12, 5)).missing)
+        // Aus den Einträgen: gilt für genau diesen Abstand.
+        let v = values(p)
+        let right = CycleFacts(confirmed: [CycleMath.pairKey(p[4].start, p[5].start)])
+        XCTAssertEqual(CycleReport.figures(CycleReport.rows(logs: v, limit: nil, facts: right)).cycles.count, 5)
+        let other = CycleFacts(confirmed: [CycleMath.pairKey(p[4].start, d(12, 2))])
+        XCTAssertEqual(CycleReport.figures(CycleReport.rows(logs: v, limit: nil, facts: other)).cycles.count, 4)
+    }
+
+    func testCycleWithPositiveTestDoesNotCount() {
+        var v = values(spans([28, 28, 40], last: d(12, 1)))
+        v.append(DayValue(day: d(11, 20), symptoms: [.testPositive]))
+        XCTAssertEqual(CycleMath.cycleLengths(CycleMath.spans(of: v)), [28, 28])
+    }
+
+    /// Verlauf, Bericht und Vorausschau rechnen mit denselben Zyklen; der Bericht kennzeichnet den anderen.
+    func testReportMarksTheGap() {
+        let content = CycleReport.content(logs: values(spans([28, 28, 28, 28, 56], last: d(12, 1))), limit: nil)
+        XCTAssertEqual(content.lines.map(\.cycle), [T("report.running"), "56 *", "28", "28", "28", "28"])
+        XCTAssertTrue(content.notes.contains(T("report.skipped")))
+    }
+
+    /// Einstellungen einer älteren Fassung bleiben erhalten.
+    func testOldSettingsStillLoad() throws {
+        let old = Data(#"{"goal":"conceive","usualCycle":31,"usualPeriod":4,"showFertile":false,"paused":true}"#.utf8)
+        let s = try JSONDecoder().decode(CycleSettings.self, from: old)
+        XCTAssertEqual(s.usualCycle, 31)
+        XCTAssertEqual(s.goal, .conceive)
+        XCTAssertNil(s.confirmedCycles)
+    }
+
+    // MARK: N3
+
+    func testFertileDaysWidenWithTheCycles() throws {
+        let lengths = [24, 35, 28, 40, 26, 31], p = spans(lengths, last: d(12, 1))
+        let f = CycleMath.forecast(periods: p, today: d(12, 5))
+        let window = try XCTUnwrap(f.fertile)
+        XCTAssertEqual(window, d(12, 6)...d(12, 28))
+        for length in lengths { XCTAssertTrue(window.contains(CycleMath.add(length - 14, to: d(12, 1))), "\(length)") }
+        XCTAssertNil(f.ovulation, "kein einzelner Tag")
+        // Kalender, „Heute“ und Erinnerung nennen dieselben Tage.
+        let r = CycleMath.projected(periods: p, today: d(12, 5), usualCycle: 28, usualPeriod: 5)
+        XCTAssertEqual(r.fertile.min(), window.lowerBound)
+        XCTAssertEqual(r.fertile.max(), window.upperBound)
+        XCTAssertTrue(r.ovulation.isEmpty)
+        XCTAssertEqual(CycleMath.upcomingFertile(f, today: d(12, 5))?.window, window)
+        let reminder = ReminderPlan(fertile: true).dates(for: f, settings: CycleSettings(), now: d(12, 5)).fertile
+        XCTAssertEqual(reminder.map(CycleMath.day), window.lowerBound)
+        let steady = CycleMath.forecast(periods: spans([28, 29, 28, 30, 29], last: d(12, 1)), today: d(12, 5))
+        XCTAssertEqual(steady.fertile.map { CycleMath.days(from: $0.lowerBound, to: $0.upperBound) + 1 }, 7)
+    }
+
+    /// Auch ein breites Fenster passt ins Bild der Pflanze, in beiden Zielen.
+    func testWideWindowFitsThePlant() throws {
+        let p = spans([24, 35, 28, 40, 26, 31], last: d(12, 1))
+        for day in [d(12, 5), d(12, 6), d(12, 7), d(12, 12), d(12, 20)] {
+            for focus in [false, true] {
+                let f = CycleMath.forecast(periods: p, today: day)
+                guard f.periodDay == nil else { continue }
+                let m = try XCTUnwrap(PlantModel.make(spans: p, flows: [:], forecast: f, showFertile: true, focusFertile: focus))
+                let layout = PlantLayout(m)
+                XCTAssertLessThanOrEqual(layout.height, 430)
+                XCTAssertEqual(m.isFertileFocus, focus)
+                for d in m.fertileAhead { XCTAssertGreaterThan(layout.aheadY(d), layout.fork) }
+                let ys = m.fertileAhead.filter(layout.hasNumber).map(layout.aheadY)
+                if focus { for (a, b) in zip(ys, ys.dropFirst()) { XCTAssertGreaterThanOrEqual(a - b, 19) } }
+            }
+        }
+    }
+
+    // MARK: N4
+
+    /// 28 Tage Pille und zweimal Heißhunger in fünf Zyklen: Heißhunger steht oben, die Pille gar nicht.
+    func testPillAndSexAreNoSymptoms() {
+        let p = spans([28, 28, 28, 28, 28], last: d(12, 1))
+        var v = values(p)
+        for (i, day) in v.indices.map({ ($0, v[$0].day) }) where day < d(12, 1) { v[i].symptoms = [.pillTaken, .sexUnprotected] }
+        for span in p.dropFirst().prefix(5) {
+            for before in 1...4 {
+                var s: Set<Symptom> = [.pillTaken, .lhNegative, .sexProtected, .sleptWell]
+                if before == 2, span.start >= d(11, 1) { s.insert(.cravings) }
+                v.append(DayValue(day: CycleMath.add(-before, to: span.start), symptoms: s))
+            }
+        }
+        XCTAssertEqual(PatternModel.make(values: v, periods: p, days: 5, limit: 5).rows.map(\.symptom), [.cravings])
+        XCTAssertEqual(SymptomTally.make(values: v, periods: p, before: true, days: 5).items.map(\.symptom), [.cravings])
+        XCTAssertTrue(SymptomTally.make(values: v, periods: p, before: false, days: 5).items.isEmpty)
+        let content = CycleReport.content(logs: v, limit: nil)
+        for line in content.lines { XCTAssertTrue(line.symptoms.isEmpty || line.symptoms == Symptom.cravings.standaloneTitle, line.symptoms) }
+        XCTAssertTrue(content.lines.contains { !$0.symptoms.isEmpty })
+    }
+
+    /// Vorschau und PDF entstehen aus demselben Inhalt; er enthält auch die Temperaturen.
+    func testReportContentIsComplete() {
+        var v = values(spans([28], last: d(12, 1)))
+        v.append(DayValue(day: d(12, 9), temperature: 36.5, note: "privat"))
+        let content = CycleReport.content(logs: v, limit: nil)
+        XCTAssertEqual(content.figures.count, 4)
+        XCTAssertEqual(content.temperatures.map(\.value), [36.5.twoDecimals + " °C"])
+        XCTAssertFalse("\(content)".contains("privat"), "keine Notizen")
+        XCTAssertFalse(CycleReport.pdf(content, today: d(12, 20)).isEmpty)
+    }
+
+    // MARK: Kleine Mängel
+
+    /// K1: verdeckt beim Wechseln, gesperrt erst im Hintergrund, und nach einem Abbruch keine Schleife aus Abfragen.
+    func testLockRule() {
+        var off = LockRule(isEnabled: false)
+        off.resign()
+        XCTAssertTrue(off.isCovered)
+        XCTAssertFalse(off.activate())
+        XCTAssertFalse(off.isCovered)
+        var on = LockRule(isEnabled: true)
+        XCTAssertTrue(on.isLocked, "nach dem Start gesperrt")
+        XCTAssertTrue(on.activate())
+        on.resign()
+        XCTAssertFalse(on.activate(), "die Abfrage selbst fragt nicht noch einmal")
+        XCTAssertTrue(on.isCovered)
+        on.unlock()
+        XCTAssertFalse(on.isCovered)
+        on.resign()
+        XCTAssertFalse(on.activate())
+        XCTAssertFalse(on.isLocked, "nur kurz weg, etwa für die Mitteilungen")
+        on.enterBackground()
+        XCTAssertTrue(on.activate())
+        XCTAssertTrue(on.isLocked)
+    }
+
+    /// K2: Rat auch bei gleichmäßig kurzen oder langen Zyklen und bei langer Blutung, sonst nicht.
+    func testDoctorAdvice() {
+        XCTAssertEqual(HistoryText.advice(lengths: [18, 18, 18], periods: [5]), [T("hist.length.note")])
+        XCTAssertEqual(HistoryText.advice(lengths: [45, 45, 45], periods: [5]), [T("hist.length.note")])
+        XCTAssertEqual(HistoryText.advice(lengths: [28, 29, 30], periods: [5, 4]), [])
+        XCTAssertEqual(HistoryText.advice(lengths: [20, 28], periods: [5]), [], "der Satz zum Schwanken sagt es schon")
+        XCTAssertEqual(HistoryText.advice(lengths: [28, 28], periods: [5, 9]), [T("hist.bleeding.note")])
+        XCTAssertEqual(HistoryText.advice(lengths: [28, 28], periods: [5, 5, 5, 9]), [], "lange her")
+    }
+
+    /// K3: Nach einer Schwangerschaft zählt die App nicht „273 Tage später“, nach langer Lücke sagt sie es dazu.
+    func testAfterPregnancyAndLongGap() {
+        var v = values(spans([28, 28], last: d(1, 5)))
+        v.append(DayValue(day: d(2, 5), symptoms: [.testPositive]))
+        let f = CycleMath.forecast(periods: CycleMath.spans(of: v), today: d(11, 1))
+        XCTAssertTrue(f.awaitsPeriod)
+        XCTAssertEqual(f.lateDays, 0)
+        XCTAssertNil(f.nextStart)
+        v += values([PeriodSpan(start: d(11, 1), length: 1)])
+        let again = CycleMath.forecast(periods: CycleMath.spans(of: v), today: d(11, 1))
+        XCTAssertFalse(again.awaitsPeriod)
+        XCTAssertTrue(again.hasOldBasis)
+        XCTAssertFalse(CycleMath.forecast(periods: spans([28, 28], last: d(11, 1)), today: d(11, 1)).hasOldBasis)
+    }
+
+    /// K5: In Chile beginnt der 6. September 2026 erst um 1 Uhr. Trotzdem ist es ein ganzer Tag.
+    func testDaysWithoutMidnight() throws {
+        let before = CycleMath.calendar
+        defer { CycleMath.calendar = before }
+        var santiago = Calendar(identifier: .gregorian)
+        santiago.timeZone = try XCTUnwrap(TimeZone(identifier: "America/Santiago"))
+        CycleMath.calendar = santiago
+        let first = try XCTUnwrap(CycleMath.date(key: 20_260_906))
+        XCTAssertEqual((0..<5).map { CycleMath.key(CycleMath.add($0, to: first)) }, [20_260_906, 20_260_907, 20_260_908, 20_260_909, 20_260_910])
+        XCTAssertEqual(CycleMath.days(from: first, to: CycleMath.add(4, to: first)), 4)
+        XCTAssertEqual(CycleMath.days(from: CycleMath.add(-1, to: first), to: CycleMath.add(1, to: first)), 2)
+        let days = Set((0..<5).map { CycleMath.add($0, to: first) })
+        XCTAssertEqual(CycleMath.spans(fromDays: days), [PeriodSpan(start: first, length: 5)])
+    }
+
+    /// K6: zwei Tage vor dem frühesten Beginn, nicht vor dem mittleren.
+    func testReminderComesBeforeTheEarliestDay() {
+        let f = CycleMath.forecast(periods: spans([24, 35, 28, 40, 26, 31], last: d(12, 1)), today: d(12, 5))
+        let date = ReminderPlan(periodSoon: true).dates(for: f, settings: CycleSettings(), now: d(12, 5)).period
+        XCTAssertEqual(date.map(CycleMath.day), d(12, 23), "möglich ab dem 25. Dezember")
+    }
+
+    /// K8: Eine Tabellen-App schreibt „01.12.2026“. Mehrdeutiges bleibt ungelesen und wird gezählt.
+    func testBackupWithChangedDates() throws {
+        let v = [DayValue(day: d(12, 1), isPeriod: true, flow: .light), DayValue(day: d(12, 2), note: "müde")]
+        let text = CycleReport.csv(logs: v)
+        let german = text.replacingOccurrences(of: "2026-12-01", with: "01.12.2026").replacingOccurrences(of: "2026-12-02", with: "2.12.2026")
+        let file = try XCTUnwrap(CycleReport.read(csv: german, today: d(12, 24)))
+        XCTAssertEqual(file.values, v)
+        XCTAssertEqual(file.unread, 0)
+        let slashes = try XCTUnwrap(CycleReport.read(csv: text.replacingOccurrences(of: "2026-12-01", with: "12/01/2026"), today: d(12, 24)))
+        XCTAssertEqual(slashes.values, [v[1]])
+        XCTAssertEqual(slashes.unread, 1)
+        XCTAssertEqual(CycleReport.text(Data([0x6D, 0xFC, 0x64, 0x65])), "müde", "wie Excel unter Windows speichert")
+        XCTAssertNil(CycleReport.dayKey("31.02"))
+    }
+}

@@ -28,6 +28,13 @@ Vier Zeichen, überall gleich: volle Blüte (im Kalender Fläche hinter der Zahl
 - Ich: Werte, Ziel, Erinnerungen mit Vorschau (anfangs aus, neutraler Text), sichern und einlesen, alles löschen, Quellen. Der Bericht steht nur im Verlauf.
 - Mit Pille und bei überfälliger Periode keine fruchtbaren Tage.
 
+## Regeln seit der Nachprüfung (28.12.2026)
+- Die App trägt keine Periodentage von selbst ein. Auf „Heute“ steht eine Frage; erst die Bestätigung trägt ein. Ist nur der Beginn eingetragen, gilt die Dauer als unbekannt („–“).
+- Ein Abstand von über 45 Tagen, der mindestens das 1,5-Fache der übrigen Zyklen misst, zählt nicht im Durchschnitt, bis die Person „Der Abstand stimmt“ antippt (`CycleMath.judge`).
+- Fruchtbare Tage: sieben Tage bei Zyklen, die um höchstens 2 Tage schwanken; sonst vom kürzesten bis zum längsten Zyklus. Immer „geschätzt“, nie „sichere Tage“.
+- Pille, Sex, Tests und Ausfluss sind keine Beschwerden und stehen nicht im PDF. Vorschau und PDF entstehen aus demselben Inhalt (`CycleReport.Content`). Die Sicherung (CSV) enthält alles und sagt das.
+- Sperre mit Face ID oder Code (`Lock.swift`, anfangs aus), Abdeckung beim Wechseln der Apps, voller Dateischutz der Datenbank.
+
 ## Eigener Nutzen (Apple 4.3)
 Nichts verlässt das iPhone (kein Konto, keine Cloud, keine Gemeinschaft), Bericht für die Frauenärztin (letzte 3 Zyklen gratis, alle mit Premium),
 Periode in 1 Tipp, keine Kaufaufforderung vor dem ersten Eintrag. Klar getrennt von „Schwangerschaft“ (andere Lebensphase).

@@ -16,7 +16,7 @@ Voer je menstruatie in met één tik, zie de volgende als eerlijke schatting en 
 
 ## Beschreibung
 
-Calendula is een dagboek voor je menstruatie en je kinderwens, en meer dan een eenvoudige cyclusweergave: bijna 40 kenmerken om in te voeren, een rapport voor je gynaecoloog, elke cyclus als balk in je overzicht en een eigen kinderwensmodus met basale temperatuur en LH-tests. Geen account, geen cloud, geen AI, geen server.
+Calendula is een dagboek voor je menstruatie en je kinderwens, en meer dan een eenvoudige cyclusweergave: bijna 40 kenmerken om in te voeren, een rapport voor je gynaecoloog, je laatste cycli als stengels in je overzicht en een eigen kinderwensmodus met basale temperatuur en LH-tests. Geen account, geen cloud, geen AI, geen server.
 
 SNEL INGEVOERD
 • 'Mijn menstruatie is vandaag begonnen': één tik op het startscherm.
@@ -25,7 +25,7 @@ SNEL INGEVOERD
 • Eerdere menstruaties in de kalender toevoegen of corrigeren.
 
 JE CYCLUS ALS PLANT
-Je cyclus groeit, je menstruatie is de bloem. Open bloemen tonen de vroegste, waarschijnlijkste en laatste dag. Je ziet een periode in plaats van één vaste dag. In het overzicht staat elke cyclus op dezelfde schaal.
+Je cyclus groeit, je menstruatie is de bloem. Open bloemen tonen de vroegste, waarschijnlijkste en laatste dag. Je ziet een periode in plaats van één vaste dag. In het overzicht staan je laatste cycli op dezelfde schaal.
 
 EERLIJKE VOORSPELLING
 • Je volgende menstruatie als periode, bijv. ‘over 5–7 dagen’ en ‘24–26 dec, geschat’, nooit als vaste dag.
@@ -39,12 +39,12 @@ KINDERWENS
 • Na een positieve zwangerschapstest pauzeert Calendula de voorspelling.
 
 EEN RAPPORT VOOR JE GYNAECOLOOG
-• Een pdf met cycluslengtes, menstruatieduur en veelvoorkomende kenmerken. De laatste drie cycli zijn gratis.
+• Een pdf met cycluslengtes, menstruatieduur en veelvoorkomende klachten. De laatste drie cycli zijn gratis.
 • Bewaar al je invoer als tabel (CSV) en lees die op een nieuwe iPhone weer in, ook gratis.
 • Het rapport verlaat je iPhone alleen als je het zelf deelt.
 
 HERINNERINGEN
-Menstruatie over twee dagen, begin van de vruchtbare dagen, dagelijks de pil op een tijd die jij kiest. De herinneringen werken alleen op deze iPhone. Nooit reclamemeldingen.
+Menstruatie mogelijk over twee dagen, begin van de vruchtbare dagen, dagelijks de pil op een tijd die jij kiest. De herinneringen werken alleen op deze iPhone. Nooit reclamemeldingen.
 
 ACHT TALEN
 Nederlands, Duits, Engels, Frans, Spaans, Italiaans, Portugees en Pools. Wissel op elk moment van taal in de app onder Ik → Taal.
@@ -101,6 +101,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
 | Werbetext | 158 | 170 | ja |
-| Beschreibung | 3857 | 4000 | ja |
+| Beschreibung | 3879 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
 | Neu in dieser Version | 200 | 4000 | ja |

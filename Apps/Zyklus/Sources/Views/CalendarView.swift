@@ -67,6 +67,12 @@ struct CalendarView: View {
             selected = now
             month = CycleMath.monthStart(now)
         }
+        .onChange(of: store.calendarMonth, initial: true) { _, wanted in
+            guard let wanted else { return }
+            month = CycleMath.monthStart(wanted)
+            startEdit()
+            store.calendarMonth = nil
+        }
         .onAppear {
             #if DEBUG
             if UserDefaults.standard.string(forKey: "shotOpen") == "legend" { showLegend = true }
@@ -151,7 +157,7 @@ struct CalendarView: View {
                 marks.entries.insert(log.day)
             }
         }
-        let spans = Diary.periodSpans(logs)
+        let spans = store.spans(logs)
         guard !spans.isEmpty, !settings.paused else { return marks }
         marks.starts = PossibleStarts.make(store.forecast(spans), today: today)
         if store.showsFertile(logs) {
@@ -337,7 +343,7 @@ struct CalendarView: View {
     }
 
     private var upcomingItems: [Upcoming] {
-        let spans = Diary.periodSpans(logs)
+        let spans = store.spans(logs)
         guard !spans.isEmpty, !settings.paused else { return [] }
         let f = store.forecast(spans)
         // Dieselbe Spanne wie auf „Heute“; ab ihrem ersten Tag kann die Periode jeden Tag beginnen.
@@ -348,9 +354,9 @@ struct CalendarView: View {
         if store.showsFertile(logs), let next = CycleMath.upcomingFertile(f, today: today) {
             items.append(Upcoming(id: "fertile", sign: .fertile, title: T("legend.fertile.short").sentenceStart,
                                   when: NoBreak.all(DayRange.text(next.window)), date: next.window.lowerBound))
-            if settings.goal == .conceive {
+            if settings.goal == .conceive, let ovulation = next.ovulation {
                 items.append(Upcoming(id: "ovulation", sign: .ovulation, title: T("legend.ovulation.plain"),
-                                      when: NoBreak.all(next.ovulation.dayMonth), date: next.ovulation))
+                                      when: NoBreak.all(ovulation.dayMonth), date: ovulation))
             }
         }
         return items.sorted { $0.date < $1.date }
@@ -424,10 +430,12 @@ struct CalendarView: View {
 
     private func saveEdit() {
         Diary.setPeriodDays(editDays, inMonthsOf: Date.distantPast...today, in: context)
+        guard store.noteChange() else { return }
         // Nachgetragene Perioden gelten als beendet (keine automatische Fortführung).
         for s in CycleMath.spans(fromDays: editDays) where s.end < today { Diary.endPeriod(startedOn: s.start) }
         // Reicht die bearbeitete Periode bis heute, läuft sie wieder.
         if let last = CycleMath.spans(fromDays: editDays).last, last.end == today { Diary.reopenPeriod(startedOn: last.start) }
+        store.noteChange()
         editing = false
         Haptics.success()
     }

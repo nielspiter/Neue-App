@@ -17,7 +17,7 @@ Regista a menstruação com um toque, vê a próxima como uma estimativa honesta
 
 ## Beschreibung
 
-A Calendula é um diário para a tua menstruação e para quando queres engravidar, e mais do que uma simples vista do ciclo: quase 40 sintomas para registar, um relatório para a tua ginecologista, cada ciclo como barra no histórico e um modo próprio para engravidar, com temperatura basal e testes de LH. Sem conta, sem nuvem, sem IA, sem servidor.
+A Calendula é um diário para a tua menstruação e para quando queres engravidar, e mais do que uma simples vista do ciclo: quase 40 sintomas para registar, um relatório para a tua ginecologista, os teus últimos ciclos como caules no histórico e um modo próprio para engravidar, com temperatura basal e testes de LH. Sem conta, sem nuvem, sem IA, sem servidor.
 
 REGISTAR EM SEGUNDOS
 • «A menstruação começou hoje»: um só toque no ecrã inicial.
@@ -26,7 +26,7 @@ REGISTAR EM SEGUNDOS
 • Acrescenta ou corrige menstruações anteriores no calendário.
 
 O TEU CICLO COMO PLANTA
-O ciclo cresce e a menstruação é a flor. As flores vazias marcam o dia mais cedo, o mais provável e o mais tarde. Vês um intervalo em vez de um dia certo. No histórico, cada ciclo está na mesma escala.
+O ciclo cresce e a menstruação é a flor. As flores vazias marcam o dia mais cedo, o mais provável e o mais tarde. Vês um intervalo em vez de um dia certo. No histórico, os teus últimos ciclos estão na mesma escala.
 
 PREVISÃO HONESTA
 • A próxima menstruação como intervalo, p. ex. “em 5–7 dias” e “24–26 dez., estimativa”, nunca como dia certo.
@@ -45,7 +45,7 @@ UM RELATÓRIO PARA A TUA GINECOLOGISTA
 • O relatório só sai do teu iPhone se tu o partilhares.
 
 LEMBRETES
-Menstruação daqui a dois dias, início dos dias férteis, pílula todos os dias à hora que escolheres. Os lembretes funcionam apenas neste iPhone. Nunca há notificações publicitárias.
+Menstruação possível daqui a dois dias, início dos dias férteis, pílula todos os dias à hora que escolheres. Os lembretes funcionam apenas neste iPhone. Nunca há notificações publicitárias.
 
 OITO IDIOMAS
 Português, alemão, inglês, francês, espanhol, italiano, neerlandês e polaco. Mudas de idioma quando quiseres na app, em Eu → Idioma.
@@ -102,6 +102,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 28 | 30 | ja |
 | Werbetext | 154 | 170 | ja |
-| Beschreibung | 3879 | 4000 | ja |
+| Beschreibung | 3914 | 4000 | ja |
 | Schlüsselwörter | 94 Bytes | 100 | ja |
 | Neu in dieser Version | 211 | 4000 | ja |

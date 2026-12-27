@@ -16,7 +16,7 @@ Registra le mestruazioni con un tocco, vedi le prossime come stima onesta e port
 
 ## Beschreibung
 
-Calendula è un diario per il tuo ciclo e per la ricerca di una gravidanza, più di una semplice vista del ciclo: quasi 40 sintomi da registrare, un report per la tua ginecologa, ogni ciclo come barra nello storico e una modalità dedicata a chi vuole un figlio, con temperatura basale e test LH. Senza account, senza cloud, senza IA, senza server.
+Calendula è un diario per il tuo ciclo e per la ricerca di una gravidanza, più di una semplice vista del ciclo: quasi 40 sintomi da registrare, un report per la tua ginecologa, i tuoi ultimi cicli come steli nello storico e una modalità dedicata a chi vuole un figlio, con temperatura basale e test LH. Senza account, senza cloud, senza IA, senza server.
 
 REGISTRARE IN POCHI SECONDI
 • «Le mestruazioni sono iniziate oggi»: un solo tocco nella schermata principale.
@@ -25,7 +25,7 @@ REGISTRARE IN POCHI SECONDI
 • Aggiungi o correggi le mestruazioni passate nel calendario.
 
 IL TUO CICLO COME PIANTA
-Il ciclo cresce, le mestruazioni sono il fiore. I fiori vuoti: giorno più vicino, più probabile, più lontano. Vedi un intervallo invece di un giorno fisso. Nello storico ogni ciclo è sulla stessa scala.
+Il ciclo cresce, le mestruazioni sono il fiore. I fiori vuoti: giorno più vicino, più probabile, più lontano. Vedi un intervallo invece di un giorno fisso. Nello storico gli ultimi cicli sono sulla stessa scala.
 
 PREVISIONE ONESTA
 • Le prossime mestruazioni come intervallo, ad es. “tra 5–7 giorni” e “24–26 dic, stima”, mai come giorno fisso.
@@ -44,7 +44,7 @@ UN REPORT PER LA TUA GINECOLOGA
 • Il report lascia il tuo iPhone solo se sei tu a condividerlo.
 
 PROMEMORIA
-Mestruazioni tra due giorni, inizio dei giorni fertili, pillola ogni giorno all'ora che scegli tu. I promemoria funzionano solo su questo iPhone. Nessuna notifica pubblicitaria.
+Mestruazioni possibili tra due giorni, inizio dei giorni fertili, pillola ogni giorno all'ora che scegli tu. I promemoria funzionano solo su questo iPhone. Nessuna notifica pubblicitaria.
 
 OTTO LINGUE
 Italiano, tedesco, inglese, francese, spagnolo, portoghese, olandese e polacco. Cambi lingua quando vuoi nell'app, in Io → Lingua.
@@ -101,6 +101,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 29 | 30 | ja |
 | Werbetext | 154 | 170 | ja |
-| Beschreibung | 3940 | 4000 | ja |
+| Beschreibung | 3968 | 4000 | ja |
 | Schlüsselwörter | 97 Bytes | 100 | ja |
 | Neu in dieser Version | 203 | 4000 | ja |

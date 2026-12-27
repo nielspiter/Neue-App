@@ -91,6 +91,7 @@ struct EntryView: View {
     @State private var pickedDay: Date?
     @State private var confirmDiscard = false
     @State private var confirmSwitch = false
+    @State private var failed = false
 
     private var settings: CycleSettings { store.settings }
     private var today: Date { store.today }
@@ -152,6 +153,7 @@ struct EntryView: View {
             Button(T("entry.discard"), role: .destructive) { discard() }
             Button(T("entry.keepEditing"), role: .cancel) {}
         }
+        .saveErrorAlert($failed)
         .interactiveDismissDisabled(hasChanges)
         .limitsLargestType()
         .onAppear {
@@ -426,7 +428,10 @@ struct EntryView: View {
 
     private func switchDay(saving: Bool) {
         guard let picked = pickedDay else { return }
-        if saving { write() }
+        if saving, !write() {
+            pickedDay = nil
+            return
+        }
         load(picked)
     }
 
@@ -447,17 +452,30 @@ struct EntryView: View {
         pickedDay = nil
     }
 
-    /// Entwurf in das Tagebuch schreiben. Ein neuer positiver Schwangerschaftstest hält die Vorausschau an.
-    private func write() {
-        if Diary.save(draft, on: selectedDay, today: today, in: context) { store.settings.paused = true }
+    /// Entwurf in das Tagebuch schreiben. Ein neuer positiver Schwangerschaftstest hält die Vorausschau an, sein
+    /// Löschen setzt sie fort. Rückgabe: gespeichert? Sonst bleibt das Blatt offen und nichts geht verloren.
+    private func write() -> Bool {
+        switch Diary.write(draft, on: selectedDay, today: today, in: context) {
+        case .failed:
+            failed = true
+            return false
+        case .pauses: store.settings.paused = true
+        case .resumes: store.settings.paused = false
+        case .saved: break
+        }
+        store.noteChange()
         Haptics.success()
         Achievements.evaluate(periods: Diary.periodSpans(Diary.all(context)), hasEntries: !Diary.all(context).isEmpty, badges: badges)
+        return true
     }
 
     private func save() {
         guard !saving, canSave else { return }
         saving = true
-        write()
+        guard write() else {
+            saving = false
+            return
+        }
         core.notePositiveMoment()
         onDone()
     }

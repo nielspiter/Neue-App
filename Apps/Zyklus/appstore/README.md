@@ -1,6 +1,6 @@
 # Calendula: App-Store-Texte (Entwurf)
 
-Stand 15.12.2026, abgeglichen mit den gegengelesenen App-Texten am 17.12.2026; Vorausschau-Beispiel, Abgrenzung und Grenzen nachgezählt am 19.12.2026 (Prüfung Zugang 2); Sichern und Einlesen, Pille am 24.12.2026; Pflanze statt Linie am 25.12.2026. Nichts davon ist eingereicht. Eingereicht wird nur nach der Freigaberegel der Messlatte und mit dem Ja des Inhabers.
+Stand 15.12.2026, abgeglichen mit den gegengelesenen App-Texten am 17.12.2026; Vorausschau-Beispiel, Abgrenzung und Grenzen nachgezählt am 19.12.2026 (Prüfung Zugang 2); Sichern und Einlesen, Pille am 24.12.2026; Pflanze statt Linie am 25.12.2026; letzte Zyklen, Beschwerden im PDF und Erinnerung am 28.12.2026. Nichts davon ist eingereicht. Eingereicht wird nur nach der Freigaberegel der Messlatte und mit dem Ja des Inhabers.
 Eine Datei je Sprache mit Name, Untertitel, Werbetext, Beschreibung, Stichwörtern, „Neu in dieser Version“, Datenschutz-Etiketten,
 Alterseinstufung und Zeichenzählung. Aufbau angelehnt an `Apps/Fundwert/STORE.md` (eine Datei je Sprache, weil es acht Sprachen sind).
 
@@ -10,14 +10,14 @@ Gezählt mit Python (`len(text)`; Stichwörter als UTF-8-Bytes, ohne Leerzeichen
 
 | Sprache | Name (≤ 30) | Untertitel (≤ 30) | Werbetext (≤ 170) | Beschreibung (≤ 4000) | Stichwörter (≤ 100 Bytes) | Neu in dieser Version (≤ 4000) |
 |---|---|---|---|---|---|---|
-| [Deutsch (de-DE)](de.md) | 9 | 30 | 148 | 3944 | 99 | 203 |
-| [Englisch (en-GB/en-US)](en.md) | 9 | 26 | 165 | 3728 | 100 | 204 |
-| [Französisch (fr-FR)](fr.md) | 9 | 30 | 156 | 3958 | 100 | 196 |
-| [Spanisch (es-ES)](es.md) | 9 | 30 | 148 | 3839 | 98 | 203 |
-| [Italienisch (it-IT)](it.md) | 9 | 29 | 154 | 3940 | 97 | 203 |
-| [Portugiesisch (pt-PT)](pt.md) | 9 | 28 | 154 | 3879 | 94 | 211 |
-| [Niederländisch (nl-NL)](nl.md) | 9 | 26 | 158 | 3857 | 100 | 200 |
-| [Polnisch (pl-PL)](pl.md) | 9 | 26 | 137 | 3823 | 99 | 186 |
+| [Deutsch (de-DE)](de.md) | 9 | 30 | 148 | 3972 | 99 | 203 |
+| [Englisch (en-GB/en-US)](en.md) | 9 | 26 | 165 | 3749 | 100 | 204 |
+| [Französisch (fr-FR)](fr.md) | 9 | 30 | 156 | 3981 | 100 | 196 |
+| [Spanisch (es-ES)](es.md) | 9 | 30 | 148 | 3865 | 98 | 203 |
+| [Italienisch (it-IT)](it.md) | 9 | 29 | 154 | 3968 | 97 | 203 |
+| [Portugiesisch (pt-PT)](pt.md) | 9 | 28 | 154 | 3914 | 94 | 211 |
+| [Niederländisch (nl-NL)](nl.md) | 9 | 26 | 158 | 3879 | 100 | 200 |
+| [Polnisch (pl-PL)](pl.md) | 9 | 26 | 137 | 3838 | 99 | 186 |
 
 ## Regeln, nach denen die Texte geschrieben sind
 - Name überall „Calendula“; Untertitel je Sprache eigen formuliert, nicht wörtlich übersetzt.
@@ -53,6 +53,6 @@ Produktnamen („mehr als eine einfache Zyklus-Anzeige“), weil die Texte keine
 
 > Calendula is a private cycle diary, not a copy of the cycle tracking built into Apple Health. What it adds: a diary with almost
 > 40 symptoms in groups plus notes; a PDF report for the user's gynaecologist (last 3 cycles free, all cycles with Premium) and a
-> CSV export; every cycle as a stem on one scale in the history; a trying-to-conceive mode with basal temperature, LH tests and
+> CSV export; recent cycles as stems on one scale in the history; a trying-to-conceive mode with basal temperature, LH tests and
 > pregnancy tests (the forecast pauses after a positive test). All data stays on the device (SwiftData), no account, no server,
 > no AI. Forecasts are calendar-based estimates, marked as such, not for contraception, no diagnosis. Age 16+.

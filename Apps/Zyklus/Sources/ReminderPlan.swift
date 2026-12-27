@@ -2,7 +2,7 @@ import Foundation
 import UserNotifications
 import PhotoCore
 
-/// Lokale Erinnerungen (nur auf dem iPhone): zwei Tage vor der Periode, Beginn der fruchtbaren Tage, Pille täglich.
+/// Lokale Erinnerungen (nur auf dem iPhone): zwei Tage vor dem frühesten Beginn der Periode, Beginn der fruchtbaren Tage, Pille täglich.
 /// Alle sind anfangs aus; erst beim Einschalten fragt die App nach der Erlaubnis für Mitteilungen.
 struct ReminderPlan: Codable, Equatable, Sendable {
     var periodSoon = false
@@ -74,8 +74,9 @@ struct ReminderPlan: Codable, Equatable, Sendable {
         guard !settings.paused else { return (nil, nil) }
         func at9(_ d: Date) -> Date { CycleMath.calendar.date(bySettingHour: 9, minute: 0, second: 0, of: d) ?? d }
         var periodDate: Date?
-        if periodSoon, let next = forecast.nextStart {
-            let date = at9(CycleMath.add(-2, to: next))
+        // Vor dem frühesten Tag, nicht vor dem mittleren: Sonst käme sie bei schwankenden Zyklen zu spät.
+        if periodSoon, let first = forecast.startWindow?.lowerBound ?? forecast.nextStart {
+            let date = at9(CycleMath.add(-2, to: first))
             if date > now { periodDate = date }
         }
         var fertileDate: Date?
@@ -98,10 +99,10 @@ struct ReminderPlan: Codable, Equatable, Sendable {
         var today: Date
     }
 
-    /// Bestehende Mitteilungen ersetzen. Fragt nie nach der Erlaubnis (das macht der Schalter unter „Ich“).
+    /// Bestehende Mitteilungen ersetzen, auch schon angezeigte: Nach einem Eintrag stimmen sie nicht mehr. Fragt nie nach der Erlaubnis (das macht der Schalter unter „Ich“).
     @MainActor
     static func schedule(_ request: Request) async {
-        Reminders.cancel(ids)
+        removeAll()
         let plan = request.plan
         guard request.allowed, plan.isAnyOn, !request.settings.paused else { return }
         let d = plan.dates(for: request.forecast, settings: request.settings, showsFertile: request.showsFertile)
@@ -119,7 +120,7 @@ struct ReminderPlan: Codable, Equatable, Sendable {
         }
     }
 
-    /// Geplante und schon angezeigte Mitteilungen entfernen (beim Löschen aller Daten).
+    /// Geplante und schon angezeigte Mitteilungen entfernen.
     static func removeAll() {
         Reminders.cancel(ids)
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids)

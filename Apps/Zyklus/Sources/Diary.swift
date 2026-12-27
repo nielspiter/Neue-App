@@ -24,8 +24,32 @@ enum Diary {
         return new
     }
 
-    static func periodSpans(_ logs: [DayLog]) -> [PeriodSpan] {
-        CycleMath.spans(fromDays: Set(logs.filter(\.isPeriod).map(\.day)))
+    /// Perioden mit den Angaben der Person dazu; ohne `facts` nur mit den Ende-Vermerken (für Rechnungen: `CycleStore.spans`).
+    static func periodSpans(_ logs: [DayLog], facts: CycleFacts? = nil) -> [PeriodSpan] {
+        CycleMath.spans(periodDays: Set(logs.filter(\.isPeriod).map(\.day)),
+                        positiveTests: logs.filter { $0.symptoms.contains(.testPositive) }.map(\.day),
+                        facts: facts ?? CycleFacts(ended: endedStarts))
+    }
+
+    // MARK: Speichern
+
+    /// Schreibt auf das iPhone. Austauschbar, damit sich ein voller Speicher prüfen lässt.
+    static var saver: (ModelContext) throws -> Void = { try $0.save() }
+    /// Das letzte Speichern ist fehlgeschlagen; die Einträge stehen wieder wie davor.
+    private(set) static var didFail = false
+
+    /// Speichern. Schlägt es fehl, ist nichts geändert: So zeigt die App nie etwas als eingetragen, das beim nächsten
+    /// Öffnen fehlt.
+    @discardableResult
+    private static func commit(_ context: ModelContext) -> Bool {
+        do {
+            try saver(context)
+            didFail = false
+        } catch {
+            context.rollback()
+            didFail = true
+        }
+        return !didFail
     }
 
     /// Einträge nach einem Wechsel der Zeitzone wieder auf Mitternacht ihres Kalendertags stellen (und alten Einträgen
@@ -42,7 +66,7 @@ enum Diary {
                 changed = true
             }
         }
-        if changed { try? context.save() }
+        if changed { commit(context) }
     }
 
     /// Letzter Tag mit „Pille genommen“ oder „Pille vergessen“.
@@ -63,7 +87,7 @@ enum Diary {
         var declined = entry.declined
         declined.remove(.flow)
         entry.declined = declined
-        try? context.save()
+        guard commit(context) else { return undo }
         // Schließt der Tag an eine beendete Periode an, läuft sie wieder.
         if let span = periodSpans(all(context)).last(where: { $0.contains(day) }), endedFlag(span.start) {
             reopenPeriod(startedOn: span.start)
@@ -109,15 +133,14 @@ enum Diary {
         entry.flowRaw = undo.flowRaw
         if EntryQuestion.decode(undo.declinedRaw ?? "").contains(.flow) { entry.declined.insert(.flow) }
         if entry.isEmpty { context.delete(entry) }
-        try? context.save()
-        if let start = undo.reopened { endPeriod(startedOn: start) }
+        if commit(context), let start = undo.reopened { endPeriod(startedOn: start) }
     }
 
     /// Stärke eines laufenden Periodentags setzen („Wie stark ist sie heute?“); derselbe Tipp noch einmal nimmt sie weg.
     static func setFlow(_ flow: Flow, on day: Date, in context: ModelContext) {
         guard flow.countsAsPeriod, let entry = log(for: day, in: context), entry.isPeriod else { return }
         entry.flow = entry.flow == flow ? nil : flow
-        try? context.save()
+        commit(context)
     }
 
     /// Tage, die eine offene Periode bis heute ergänzt: ab dem Tag nach dem letzten eingetragenen bis zur üblichen
@@ -133,16 +156,34 @@ enum Diary {
         return result
     }
 
-    /// Laufende Periode fortführen, auch wenn die App ein paar Tage zu war. Wird beim Öffnen und beim Tageswechsel
-    /// aufgerufen; „Heute“ sagt dazu, dass die Tage mitzählen.
+    /// Tage, an denen die letzte Periode noch angedauert haben könnte. Nur ein Vorschlag auf „Heute“: Eingetragen wird erst,
+    /// was die Person bestätigt (`continueOpenPeriod`). Leer, wenn ihr Ende genannt ist.
+    static func suggestedDays(_ logs: [DayLog], today: Date, usualPeriod: Int) -> [Date] {
+        let spans = periodSpans(logs)
+        guard let last = spans.last, last.start <= CycleMath.day(today), !endedFlag(last.start) else { return [] }
+        // Sobald es eigene Perioden gibt, zählt ihre Dauer statt der Angabe aus dem Fragebogen.
+        let own = spans.dropLast().filter { !$0.isOnlyStart }.suffix(CycleMath.maxCyclesForAverage).map(\.length)
+        let usual = own.isEmpty ? usualPeriod : Int((Double(own.reduce(0, +)) / Double(own.count)).rounded())
+        return openDays(last: last, today: today, usualPeriod: usual, stops: noBleeding(logs))
+    }
+
+    /// Tage mit „keine Blutung“ oder Schmierblutung.
+    private static func noBleeding(_ logs: [DayLog]) -> Set<Date> {
+        Set(logs.filter { $0.declined.contains(.flow) || $0.flow == .spotting }.map(\.day))
+    }
+
+    /// Den Vorschlag eintragen. Nur aufrufen, wenn die Person ihn bestätigt hat.
+    static func confirm(_ days: [Date], in context: ModelContext) {
+        guard !days.isEmpty else { return }
+        for d in days { ensureLog(for: d, in: context).isPeriod = true }
+        commit(context)
+    }
+
+    /// Offene Periode bis zur üblichen Dauer eintragen, höchstens bis heute. Nie von selbst.
     static func continueOpenPeriod(today: Date, usualPeriod: Int, in context: ModelContext) {
         let logs = all(context)
         guard let last = periodSpans(logs).last, last.start <= CycleMath.day(today), !endedFlag(last.start) else { return }
-        let stops = Set(logs.filter { $0.declined.contains(.flow) || $0.flow == .spotting }.map(\.day))
-        let days = openDays(last: last, today: today, usualPeriod: usualPeriod, stops: stops)
-        guard !days.isEmpty else { return }
-        for d in days { ensureLog(for: d, in: context).isPeriod = true }
-        try? context.save()
+        confirm(openDays(last: last, today: today, usualPeriod: usualPeriod, stops: noBleeding(logs)), in: context)
     }
 
     /// Letzte Periode nachtragen: Beginn und die üblichen Folgetage bis heute. Beendet ist sie nur, wenn die üblichen
@@ -154,21 +195,40 @@ enum Diary {
             ensureLog(for: d, in: context).isPeriod = true
             d = CycleMath.add(1, to: d)
         }
-        try? context.save()
+        guard commit(context) else { return }
         if last < CycleMath.day(today), let span = periodSpans(all(context)).last(where: { $0.contains(start) }) {
             endPeriod(startedOn: span.start)
         }
     }
 
     /// Periode beenden. `lastDay` ist der letzte Tag mit Blutung (heute oder gestern); spätere Tage zählen nicht mehr.
-    static func finishPeriod(_ span: PeriodSpan, lastDay: Date, in context: ModelContext) {
+    @discardableResult
+    static func finishPeriod(_ span: PeriodSpan, lastDay: Date, in context: ModelContext) -> EndUndo {
+        var undo = EndUndo(start: span.start, removed: [:])
         for log in all(context) where log.day > CycleMath.day(lastDay) && log.day <= span.end && log.isPeriod {
+            undo.removed[log.day] = log.flowRaw
             log.isPeriod = false
             if log.flow?.countsAsPeriod == true { log.flow = nil }
             if log.isEmpty { context.delete(log) }
         }
-        try? context.save()
-        endPeriod(startedOn: span.start)
+        if commit(context) { endPeriod(startedOn: span.start) }
+        return undo
+    }
+
+    /// Was „Periode beendet“ weggenommen hat: Tage und ihre Stärke.
+    struct EndUndo: Equatable {
+        var start: Date
+        var removed: [Date: String]
+    }
+
+    /// „Rückgängig“ nach „Periode beendet“: genau die weggenommenen Tage, keine weiteren.
+    static func undoFinish(_ undo: EndUndo, in context: ModelContext) {
+        for (day, flowRaw) in undo.removed {
+            let log = ensureLog(for: day, in: context)
+            log.isPeriod = true
+            log.flowRaw = flowRaw
+        }
+        if commit(context) { reopenPeriod(startedOn: undo.start) }
     }
 
     static func endPeriod(startedOn start: Date) {
@@ -181,6 +241,14 @@ enum Diary {
         var ended = Set(UserDefaults.standard.stringArray(forKey: endedKey) ?? [])
         guard ended.remove(key(start)) != nil else { return }
         UserDefaults.standard.set(ended.sorted(), forKey: endedKey)
+    }
+
+    /// Erste Tage aller Perioden mit Ende-Vermerk (`CycleMath.key`).
+    static var endedStarts: Set<Int> {
+        Set((UserDefaults.standard.stringArray(forKey: endedKey) ?? []).compactMap { text in
+            let parts = text.split(separator: "-").compactMap { Int($0) }
+            return parts.count == 3 ? parts[0] * 10_000 + parts[1] * 100 + parts[2] : nil
+        })
     }
 
     private static let endedKey = "endedPeriods"
@@ -205,7 +273,21 @@ enum Diary {
     /// Eintrag eines Tages speichern. Leere Einträge werden gelöscht. Rückgabe: soll die Vorausschau pausieren?
     @discardableResult
     static func save(_ draft: EntryDraft, on day: Date, today: Date, in context: ModelContext) -> Bool {
-        let before = periodSpans(all(context)).last(where: { $0.contains(day) })
+        write(draft, on: day, today: today, in: context) == .pauses
+    }
+
+    enum Outcome: Equatable {
+        case saved
+        /// Neuer positiver Test: Die Vorausschau pausiert.
+        case pauses
+        /// Der einzige positive Test seit der letzten Periode ist gelöscht: Der Grund für die Pause ist weg.
+        case resumes
+        /// Nicht gespeichert, alles steht wie davor.
+        case failed
+    }
+
+    static func write(_ draft: EntryDraft, on day: Date, today: Date, in context: ModelContext) -> Outcome {
+        let before = periodSpans(all(context))
         let log = ensureLog(for: day, in: context)
         let wasPeriod = log.isPeriod
         let hadTest = log.symptoms.contains(.testPositive)
@@ -217,11 +299,38 @@ enum Diary {
         log.declined = draft.declined
         let isPeriod = log.isPeriod
         if log.isEmpty { context.delete(log) }
-        try? context.save()
-        // Ein abgewählter Periodentag beendet die Periode, sonst trüge die App ihn beim nächsten Öffnen wieder ein.
-        if wasPeriod, !isPeriod, let before { endPeriod(startedOn: before.start) }
-        let added = draft.symptoms.contains(.testPositive) && !hadTest
-        return pausesForecast(added: added, day: day, today: today, lastPeriodStart: periodSpans(all(context)).last?.start)
+        guard commit(context) else { return .failed }
+        let logs = all(context)
+        let after = periodSpans(logs)
+        if wasPeriod != isPeriod { moveEnds(from: before, to: after, day: CycleMath.day(day), isPeriod: isPeriod, today: today) }
+        let hasTest = draft.symptoms.contains(.testPositive)
+        if pausesForecast(added: hasTest && !hadTest, day: day, today: today, lastPeriodStart: after.last?.start) { return .pauses }
+        let stillTested = after.last?.hasPositiveTest ?? logs.contains { $0.symptoms.contains(.testPositive) }
+        if hadTest, !hasTest, !stillTested { return .resumes }
+        return .saved
+    }
+
+    /// Ende-Vermerke nach einem geänderten Periodentag. Der Vermerk hängt am ersten Tag; verschiebt der sich, zieht er mit.
+    /// Eine nachgetragene Periode, die nicht bis gestern reicht, ist vorbei.
+    private static func moveEnds(from before: [PeriodSpan], to after: [PeriodSpan], day: Date, isPeriod: Bool, today: Date) {
+        let today = CycleMath.day(today), yesterday = CycleMath.add(-1, to: today)
+        let ended = before.filter { endedFlag($0.start) }
+        for span in ended where !after.contains(where: { $0.start == span.start }) { reopenPeriod(startedOn: span.start) }
+        for span in after {
+            let wasEnded = ended.contains { $0.start <= span.end && $0.end >= span.start }
+            if isPeriod, span.contains(day) {
+                if span.end >= today {
+                    reopenPeriod(startedOn: span.start)
+                } else if wasEnded || span.end < yesterday {
+                    endPeriod(startedOn: span.start)
+                }
+            } else if wasEnded {
+                endPeriod(startedOn: span.start)
+            } else if !isPeriod, span.end < day, before.contains(where: { $0.contains(day) && $0.contains(span.end) }) {
+                // Ab dem abgewählten Tag war keine Blutung mehr.
+                endPeriod(startedOn: span.start)
+            }
+        }
     }
 
     static func endedFlag(_ start: Date) -> Bool {
@@ -238,6 +347,7 @@ enum Diary {
         let wanted = Set(days.map(CycleMath.day))
         for log in all(context) where range.contains(log.day) {
             log.isPeriod = wanted.contains(log.day)
+            if log.isPeriod, log.flow == .spotting { log.flow = nil }
             if !log.isPeriod, log.flow?.countsAsPeriod == true { log.flow = nil }
             if log.isPeriod, log.declined.contains(.flow) {
                 var declined = log.declined
@@ -249,7 +359,7 @@ enum Diary {
         for d in wanted where log(for: d, in: context) == nil {
             context.insert(DayLog(day: d, isPeriod: true))
         }
-        try? context.save()
+        commit(context)
     }
 
     /// Eingelesene Tage übernehmen. Tage, die es hier schon gibt, bleiben unverändert. Rückgabe: Zahl der neuen Tage.
@@ -265,7 +375,7 @@ enum Diary {
             known.insert(v.day)
             added += 1
         }
-        try? context.save()
+        guard commit(context) else { return 0 }
         // Eingelesene Perioden sind vorbei, außer sie reichen bis heute.
         for span in periodSpans(all(context)) where span.end < CycleMath.day(today) { endPeriod(startedOn: span.start) }
         return added
@@ -273,7 +383,7 @@ enum Diary {
 
     static func deleteAll(in context: ModelContext) {
         for log in all(context) { context.delete(log) }
-        try? context.save()
+        guard commit(context) else { return }
         UserDefaults.standard.removeObject(forKey: endedKey)
         remember(nil)
     }

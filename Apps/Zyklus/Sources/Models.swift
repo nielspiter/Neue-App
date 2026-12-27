@@ -161,6 +161,8 @@ enum SymptomGroup: String, CaseIterable, Identifiable, Sendable {
     static let bodyCommonFirst: [Symptom] = [.cramps, .bloating, .headache, .backPain, .tenderBreasts, .cravings, .acne, .nausea]
     /// Nur ein Merkmal je Gruppe (z. B. eine Art Ausfluss, ein LH-Ergebnis).
     var isExclusive: Bool { self == .discharge }
+    /// Beschwerden und Befinden. Ausfluss, Sex, Tests und Pille sind keine.
+    static let complaints: Set<SymptomGroup> = [.mood, .body, .sleep, .digestion]
     /// Eigenes „nein“-Merkmal der Gruppe (Ausfluss: „kein Ausfluss“); sonst gibt es den Knopf „nichts davon“.
     var noneSymptom: Symptom? { self == .discharge ? .dischargeNone : nil }
 }
@@ -205,6 +207,9 @@ enum Symptom: String, CaseIterable, Identifiable, Sendable {
         case .pillTaken, .pillMissed: return .pill
         }
     }
+
+    /// Zählt in Mustern, im Verlauf und im Bericht. Pille, Sex, Tests und Ausfluss nie; „gut geschlafen“ ist keine Beschwerde.
+    var isPattern: Bool { SymptomGroup.complaints.contains(group) && self != .sleptWell }
 
     /// Paare, die sich ausschließen (nur eines davon gilt).
     var opposite: Symptom? {
@@ -258,6 +263,9 @@ struct CycleSettings: Equatable, Codable, Sendable {
     var showFertile: Bool = true
     /// Vorausschau pausiert (nach positivem Schwangerschaftstest).
     var paused: Bool = false
+    /// Abstände, von denen die Person gesagt hat, dass sie stimmen (`CycleMath.pairKey`). Optional, damit Einstellungen aus
+    /// älteren Fassungen weiter gelesen werden.
+    var confirmedCycles: [String]?
 
     static let key = "cycleSettings"
 

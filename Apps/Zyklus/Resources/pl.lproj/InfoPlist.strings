@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Calendula";
 "NSCameraUsageDescription" = "Aparat służy tylko do zdjęć robionych w aplikacji.";
+"NSFaceIDUsageDescription" = "Otwiera Calendulę, gdy włączysz blokadę.";

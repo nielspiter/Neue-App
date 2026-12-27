@@ -20,14 +20,14 @@ struct TodayView: View {
     /// Die Periode wurde gerade erst eingetragen: Die Blüte öffnet sich.
     @State private var opens = false
     /// Gerade beendete Periode, solange sich das zurücknehmen lässt.
-    @State private var ended: PeriodSpan?
+    @State private var ended: Diary.EndUndo?
     let onAdd: (Date) -> Void
 
     private var today: Date { store.today }
     private var settings: CycleSettings { store.settings }
 
     var body: some View {
-        let spans = Diary.periodSpans(logs)
+        let spans = store.spans(logs)
         let forecast = store.forecast(spans)
         // Bei sehr großer Schrift stehen die Knöpfe gleich unter der Hauptsache (`largeFoot`), nicht erst nach der Liste.
         FootPage(footAtEnd: false) {
@@ -35,6 +35,8 @@ struct TodayView: View {
                 paused(forecast, spans)
             } else if spans.isEmpty {
                 empty(forecast, spans)
+            } else if forecast.awaitsPeriod {
+                awaiting(forecast, spans)
             } else if forecast.periodDay == 1 {
                 firstDay(forecast, spans)
             } else {
@@ -51,7 +53,7 @@ struct TodayView: View {
         }
         .sheet(isPresented: $pickFirst) { FirstPeriodPicker() }
         .sheet(isPresented: $showReason) {
-            ReasonSheet(lines: reasonLines(forecast))
+            ReasonSheet(lines: reasonLines(forecast), missing: forecast.missing)
         }
         .confirmationDialog(T("today.end.ask"), isPresented: $askLastDay, titleVisibility: .visible) {
             if let last = spans.last {
@@ -117,6 +119,7 @@ struct TodayView: View {
                     .padding(.horizontal, Metrics.gutter)
                     .padding(.top, 10)
             }
+            openQuestion(spans)
             let entry = plantEntry(model)
             if typeSize.isAccessibilitySize {
                 PlantList(model: model, entry: entry ?? lastEntry, openEntry: openLast)
@@ -137,11 +140,45 @@ struct TodayView: View {
         }
     }
 
-    /// Während der Periode: dass die Tage von selbst mitzählen oder dass heute der letzte ist.
+    /// Tage seit dem letzten Eintrag, an denen die Periode noch angedauert haben könnte.
+    private func openDays(_ spans: [PeriodSpan]) -> [Date] {
+        settings.paused || spans.isEmpty ? [] : Diary.suggestedDays(logs, today: today, usualPeriod: settings.usualPeriod)
+    }
+
+    /// Frage statt Annahme: Eingetragen wird nur, was die Person bestätigt.
+    @ViewBuilder private func openQuestion(_ spans: [PeriodSpan]) -> some View {
+        let days = openDays(spans)
+        if let first = days.first, let last = days.last, let span = spans.last {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                                                      : AnyLayout(HStackLayout(spacing: 16))
+            VStack(alignment: .leading, spacing: 0) {
+                Text(days == [today] ? T("today.ask.today") : T("today.ask.days", NoBreak.all(DayRange.text(first...last))))
+                    .font(Typo.bodyStrong)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                layout {
+                    LinkButton(title: T("today.ask.yes")) {
+                        Diary.confirm(days, in: context)
+                        if store.noteChange() { Haptics.success() }
+                    }
+                    LinkButton(title: T("today.ask.no")) {
+                        Diary.endPeriod(startedOn: span.start)
+                        store.noteChange()
+                        Haptics.tap()
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.top, 14)
+        }
+    }
+
+    /// Während der Periode: dass die App morgen fragt oder dass heute der letzte Tag ist.
     private func periodNote(_ f: Forecast, _ spans: [PeriodSpan]) -> String? {
         guard let day = f.periodDay, let last = spans.last else { return nil }
         if Diary.endedFlag(last.start) { return ended == nil ? T("today.end.lastDay") : nil }
-        return day < settings.usualPeriod ? T("today.counts", settings.usualPeriod) : nil
+        return day < f.periodLength ? T("today.asks") : nil
     }
 
     private var flows: [Date: Flow] {
@@ -180,11 +217,12 @@ struct TodayView: View {
             self.head(head, detail: head.detail, isChosen: false, info: true)
         }
         largeFoot(f, spans)
-        openFlower(lastCycle: CycleMath.cycleLengths(spans).last)
+        openFlower(lastCycle: CycleMath.judge(spans, usualCycle: settings.usualCycle).last.flatMap { $0.verdict == .counts ? $0.length : nil })
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle(T("today.strength"))
             FlowTiles(levels: Flow.allCases.filter(\.countsAsPeriod), selected: logs.first { $0.day == today }?.flow) { flow in
                 Diary.setFlow(flow, on: today, in: context)
+                store.noteChange()
             }
         }
         .padding(.horizontal, Metrics.gutter)
@@ -254,6 +292,21 @@ struct TodayView: View {
         .accessibilityHidden(true)
     }
 
+    /// Nach einem positiven Test fortgesetzt, aber seither ohne Periode: erst danach fragen, statt von der alten weiterzuzählen.
+    @ViewBuilder private func awaiting(_ f: Forecast, _ spans: [PeriodSpan]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            dateLine
+            AppTitle(T("await.title"))
+            NoteText(T("await.body"), font: Typo.body)
+        }
+        .padding(.horizontal, Metrics.gutter)
+        .padding(.top, 8)
+        largeFoot(f, spans)
+        bud
+            .frame(maxWidth: .infinity)
+            .padding(.top, 22)
+    }
+
     @ViewBuilder private func paused(_ f: Forecast, _ spans: [PeriodSpan]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             dateLine
@@ -279,7 +332,7 @@ struct TodayView: View {
     /// Ein breiter Knopf, darunter als Schrift die zweite Handlung. Meist ist der Knopf „Eintragen“; ist die Periode fällig
     /// oder überfällig, ist es „Periode hat heute begonnen“, vor der ersten Periode ihr erster Tag.
     @ViewBuilder private func foot(_ f: Forecast, _ spans: [PeriodSpan]) -> some View {
-        if !settings.paused, spans.isEmpty {
+        if !settings.paused, spans.isEmpty || f.awaitsPeriod {
             Button { pickFirst = true } label: { Text(T("today.first.choose")) }
                 .buttonStyle(PillStyle())
             second(T("today.start"), action: startTapped)
@@ -297,6 +350,9 @@ struct TodayView: View {
                 if day > 1, !Diary.endedFlag(last.start) {
                     second(T("today.end")) { endTapped(last) }
                 }
+            } else if openDays(spans).contains(today) {
+                // Die Frage danach steht schon auf der Seite.
+                EmptyView()
             } else if let last = spans.last, CycleMath.days(from: last.end, to: today) <= 2 {
                 second(T("today.start.again"), action: startTapped)
             } else {
@@ -319,6 +375,7 @@ struct TodayView: View {
 
     private func startTapped() {
         let undo = Diary.startPeriod(on: today, in: context)
+        guard store.noteChange() else { return }
         Diary.remember(undo)
         chosenDay = nil
         ended = nil
@@ -335,9 +392,10 @@ struct TodayView: View {
     }
 
     private func finish(_ span: PeriodSpan, on day: Date) {
-        Diary.finishPeriod(span, lastDay: day, in: context)
+        let undo = Diary.finishPeriod(span, lastDay: day, in: context)
+        guard store.noteChange() else { return }
         Diary.remember(nil)
-        ended = span
+        ended = undo
         Haptics.success()
     }
 
@@ -346,12 +404,14 @@ struct TodayView: View {
     @ViewBuilder private var undoRow: some View {
         if let ended {
             undoLine(T("today.end.done")) {
-                Diary.reopenPeriod(startedOn: ended.start)
-                Diary.continueOpenPeriod(today: today, usualPeriod: max(settings.usualPeriod, ended.length), in: context)
-                self.ended = nil
+                Diary.undoFinish(ended, in: context)
+                if store.noteChange() { self.ended = nil }
             }
         } else if let step = Diary.rememberedUndo(today: today, logs: logs) {
-            undoLine(T("today.start.done")) { Diary.undoStart(step, in: context) }
+            undoLine(T("today.start.done")) {
+                Diary.undoStart(step, in: context)
+                store.noteChange()
+            }
         }
     }
 
@@ -377,6 +437,8 @@ struct TodayView: View {
 
     private func reasonLines(_ f: Forecast) -> [String] {
         var lines = [reasonLine(f)]
+        if let missing = f.missing { lines.append(T("today.reason.missing", NoBreak.all(missing.start.dayMonth), missing.length)) }
+        if f.hasOldBasis, let end = f.basisEnd { lines.append(T("today.reason.old", NoBreak.all(end.monthYear))) }
         lines.append(f.recentCycles.count >= 2 ? T("branch.hint") : T("branch.margin"))
         lines.append(NoBreak.numbers(T("today.duration", f.periodLength)))
         let byPill = store.hidesFertileForPill(logs)
@@ -384,6 +446,7 @@ struct TodayView: View {
             lines.append(phase == .fertile && !store.showsFertile(logs) ? CyclePhase.follicular.detail : phase.detail)
         }
         if byPill { lines.append(T("fertile.pill")) }
+        if store.showsFertile(logs), let window = f.fertile, CycleMath.isWide(window) { lines.append(T("fertile.wide")) }
         return lines
     }
 
@@ -404,7 +467,10 @@ struct TodayView: View {
 /// „Wie berechnet?“: worauf die Schätzung beruht, was gerade im Zyklus passiert und wozu sie nicht taugt.
 struct ReasonSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(CycleStore.self) private var store
     let lines: [String]
+    /// Der letzte Abstand sieht nach einem vergessenen Eintrag aus: nachtragen oder sagen, dass er stimmt.
+    var missing: JudgedCycle?
 
     var body: some View {
         NavigationStack {
@@ -415,6 +481,20 @@ struct ReasonSheet: View {
                             .font(Typo.body)
                             .foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let missing {
+                        VStack(alignment: .leading, spacing: 0) {
+                            LinkButton(title: T("hist.gap.add")) {
+                                store.calendarMonth = CycleMath.add(missing.length / 2, to: missing.start)
+                                store.tab = "calendar"
+                                dismiss()
+                            }
+                            LinkButton(title: T("hist.gap.right")) {
+                                store.confirmCycle(from: missing.start, to: missing.next)
+                                Haptics.success()
+                                dismiss()
+                            }
+                        }
                     }
                     NoteText(T("note.estimate"))
                         .padding(.top, 12)
@@ -441,6 +521,7 @@ struct FirstPeriodPicker: View {
     @Environment(\.modelContext) private var context
     @Environment(CycleStore.self) private var store
     @State private var start: Date?
+    @State private var failed = false
 
     var body: some View {
         NavigationStack {
@@ -455,6 +536,12 @@ struct FirstPeriodPicker: View {
                 Button {
                     guard let start else { return }
                     Diary.logFirstPeriod(start: start, usualPeriod: store.settings.usualPeriod, today: store.today, in: context)
+                    // Nicht gespeichert: Das Blatt bleibt offen.
+                    if Diary.didFail {
+                        failed = true
+                        return
+                    }
+                    store.noteChange()
                     Haptics.success()
                     dismiss()
                 } label: { Text(T("common.save")) }
@@ -467,6 +554,7 @@ struct FirstPeriodPicker: View {
                 ToolbarItem(placement: .principal) { SheetTitle(text: T("today.first.button")) }
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
             }
+            .saveErrorAlert($failed)
         }
         .limitsLargestType()
     }

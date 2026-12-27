@@ -16,6 +16,7 @@ struct MeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(CycleStore.self) private var store
+    @Environment(AppLock.self) private var lock
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -32,7 +33,7 @@ struct MeView: View {
     @State private var path: [MePage] = MePage(rawValue: UserDefaults.standard.string(forKey: "shotPage") ?? "").map { [$0] } ?? []
 
     private var settings: CycleSettings { store.settings }
-    private var spans: [PeriodSpan] { Diary.periodSpans(logs) }
+    private var spans: [PeriodSpan] { store.spans(logs) }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -120,8 +121,15 @@ struct MeView: View {
                 }
             }
             link(.reminders, T("me.reminders"), value: reminderState)
+            lockRow
             languageRow
         }
+    }
+
+    @ViewBuilder private var lockRow: some View {
+        ToggleRow(title: T("me.lock"), detail: T("me.lock.d"),
+                  isOn: Binding(get: { lock.rule.isEnabled }, set: { isOn in Task { await lock.setEnabled(isOn) } }))
+        if lock.hasNoPasscode { NoteText(T("me.lock.none")).padding(.vertical, 12).ruled() }
     }
 
     private var moreRows: some View {
@@ -183,6 +191,7 @@ struct MeView: View {
                 Button(T("me.delete"), role: .destructive) {
                     path = []
                     store.eraseEverything(in: context, core: core, badges: badges)
+                    if !Diary.didFail { lock.reset() }
                 }
                 Button(T("common.cancel"), role: .cancel) {}
             }
@@ -215,7 +224,7 @@ struct MeView: View {
     private var valuesGroup: some View {
         @Bindable var store = store
         let f = store.forecast(spans)
-        let cycles = min(CycleMath.cycleLengths(spans).count, CycleMath.maxCyclesForAverage)
+        let cycles = f.recentCycles.count
         let periods = min(CycleMath.periodLengths(spans, today: store.today).count, CycleMath.maxCyclesForAverage)
         return VStack(alignment: .leading, spacing: 0) {
             lengthRow(T("me.cycle"), days: f.cycleLength,
@@ -347,16 +356,15 @@ struct MeView: View {
         let isScoped = url.startAccessingSecurityScopedResource()
         defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url),
-              let days = CycleReport.values(csv: String(decoding: data, as: UTF8.self), today: store.today) else {
+              let file = CycleReport.read(csv: CycleReport.text(data), today: store.today) else {
             return T("me.import.failed")
         }
-        let added = Diary.importDays(days, today: store.today, in: context)
+        let added = Diary.importDays(file.values, today: store.today, in: context)
+        guard store.noteChange() else { return nil }
         Haptics.success()
-        switch added {
-        case 0: return T("me.import.none")
-        case 1: return T("me.import.one")
-        default: return T("me.import.done", added)
-        }
+        let done = added == 0 ? T("me.import.none") : added == 1 ? T("me.import.one") : T("me.import.done", added)
+        guard file.unread > 0 else { return done }
+        return done + " " + (file.unread == 1 ? T("me.import.unread.one") : T("me.import.unread", file.unread))
     }
 
     private var deleteGroup: some View {

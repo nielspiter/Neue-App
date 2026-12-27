@@ -9,6 +9,7 @@ struct PlanView: View {
     @Environment(\.scenePhase) private var scenePhase
     let onContinue: () -> Void
     @State private var start: Date?
+    @State private var failed = false
 
     /// So weit zurück lässt sich der Beginn wählen.
     static let daysBack = 120
@@ -33,6 +34,7 @@ struct PlanView: View {
         }
         .coversStatusBar()
         .limitsLargestType()
+        .saveErrorAlert($failed)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.refreshDay(in: context) }
         }
@@ -45,6 +47,11 @@ struct PlanView: View {
     private func save() {
         guard let start else { return }
         Diary.logFirstPeriod(start: start, usualPeriod: store.settings.usualPeriod, today: store.today, in: context)
+        guard !Diary.didFail else {
+            failed = true
+            return
+        }
+        store.noteChange()
         Haptics.success()
         onContinue()
     }

@@ -16,7 +16,7 @@ Periode mit einem Tipp eintragen, die nächste als ehrliche Schätzung sehen, Be
 
 ## Beschreibung
 
-Calendula ist ein Tagebuch für deine Periode und deinen Kinderwunsch, mehr als eine einfache Zyklus-Anzeige: fast 40 Merkmale zum Eintragen, ein Bericht für deine Frauenärztin, jeder Zyklus als Stiel im Verlauf und ein eigener Kinderwunsch-Modus mit Basaltemperatur und LH-Tests. Ohne Konto, ohne Cloud, ohne KI, ohne Server.
+Calendula ist ein Tagebuch für deine Periode und deinen Kinderwunsch, mehr als eine einfache Zyklus-Anzeige: fast 40 Merkmale zum Eintragen, ein Bericht für deine Frauenärztin, deine letzten Zyklen als Stiele im Verlauf und ein eigener Kinderwunsch-Modus mit Basaltemperatur und LH-Tests. Ohne Konto, ohne Cloud, ohne KI, ohne Server.
 
 SCHNELL EINGETRAGEN
 • „Periode hat heute begonnen“: ein Tipp auf der Startseite.
@@ -25,7 +25,7 @@ SCHNELL EINGETRAGEN
 • Frühere Perioden im Kalender nachtragen oder korrigieren.
 
 DEIN ZYKLUS ALS PFLANZE
-Dein Zyklus wächst, die Periode ist die Blüte. Umrissblüten zeigen frühesten, wahrscheinlichsten und spätesten Tag. Du siehst eine Spanne statt eines festen Tages. Im Verlauf liegt jeder Zyklus auf derselben Skala.
+Dein Zyklus wächst, die Periode ist die Blüte. Umrissblüten zeigen frühesten, wahrscheinlichsten und spätesten Tag. Du siehst eine Spanne statt eines festen Tages. Im Verlauf liegen deine letzten Zyklen auf derselben Skala.
 
 EHRLICHE VORAUSSCHAU
 • Die nächste Periode als Spanne, z. B. „in 5–7 Tagen“ und „24.–26. Dez., geschätzt“, nie als fester Tag.
@@ -39,12 +39,12 @@ KINDERWUNSCH
 • Bei einem positiven Schwangerschaftstest pausiert Calendula die Vorausschau.
 
 BERICHT FÜR DIE FRAUENÄRZTIN
-• PDF mit Zykluslängen, Periodendauer und häufigen Merkmalen. Die letzten drei Zyklen sind gratis.
+• PDF mit Zykluslängen, Periodendauer und häufigen Beschwerden. Die letzten drei Zyklen sind gratis.
 • Alle Einträge jederzeit als Tabelle (CSV) sichern und auf einem neuen iPhone wieder einlesen, ebenfalls gratis.
 • Der Bericht verlässt dein iPhone nur, wenn du ihn selbst teilst.
 
 ERINNERUNGEN
-Periode in zwei Tagen, Beginn der fruchtbaren Tage, Pille täglich zu deiner Uhrzeit. Die Erinnerungen laufen nur auf diesem iPhone. Werbe-Mitteilungen gibt es nicht.
+Periode in zwei Tagen möglich, Beginn der fruchtbaren Tage, Pille täglich zu deiner Uhrzeit. Die Erinnerungen laufen nur auf diesem iPhone. Werbe-Mitteilungen gibt es nicht.
 
 ACHT SPRACHEN
 Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch und Polnisch. Die Sprache wechselst du jederzeit in der App unter „Ich“ → „Sprache“.
@@ -101,6 +101,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
 | Werbetext | 148 | 170 | ja |
-| Beschreibung | 3944 | 4000 | ja |
+| Beschreibung | 3972 | 4000 | ja |
 | Schlüsselwörter | 99 Bytes | 100 | ja |
 | Neu in dieser Version | 203 | 4000 | ja |

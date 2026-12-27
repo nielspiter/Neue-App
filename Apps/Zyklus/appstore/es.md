@@ -16,7 +16,7 @@ Registra tu regla con un toque, mira la próxima como una estimación honesta y 
 
 ## Beschreibung
 
-Calendula es un diario para tu regla y para cuando buscas embarazo, y más que una simple vista del ciclo: casi 40 síntomas para registrar, un informe para tu ginecóloga, cada ciclo como barra en el historial y un modo propio para buscar embarazo con temperatura basal y tests de LH. Sin cuenta, sin nube, sin IA, sin servidor.
+Calendula es un diario para tu regla y para cuando buscas embarazo, y más que una simple vista del ciclo: casi 40 síntomas para registrar, un informe para tu ginecóloga, tus últimos ciclos como tallos en el historial y un modo propio para buscar embarazo con temperatura basal y tests de LH. Sin cuenta, sin nube, sin IA, sin servidor.
 
 REGISTRAR EN SEGUNDOS
 • «Mi regla ha empezado hoy»: un solo toque en la pantalla de inicio.
@@ -25,7 +25,7 @@ REGISTRAR EN SEGUNDOS
 • Añade o corrige reglas anteriores en el calendario.
 
 TU CICLO COMO PLANTA
-Tu ciclo crece y la regla es la flor. Las flores vacías marcan el día más temprano, el más probable y el más tardío. Ves un margen en vez de un día fijo. En el historial, cada ciclo está en la misma escala.
+Tu ciclo crece y la regla es la flor. Las flores vacías marcan el día más temprano, el más probable y el más tardío. Ves un margen en vez de un día fijo. En el historial, tus últimos ciclos están en la misma escala.
 
 PREVISIÓN HONESTA
 • La próxima regla como margen, p. ej. «en 5–7 días» y «24–26 dic, estimación», nunca como día fijo.
@@ -44,7 +44,7 @@ UN INFORME PARA TU GINECÓLOGA
 • El informe solo sale de tu iPhone si tú misma lo compartes.
 
 RECORDATORIOS
-Regla en dos días, inicio de los días fértiles, píldora diaria a la hora que elijas. Los recordatorios funcionan solo en este iPhone. Nunca hay notificaciones publicitarias.
+Regla posible en dos días, inicio de los días fértiles, píldora diaria a la hora que elijas. Los recordatorios funcionan solo en este iPhone. Nunca hay notificaciones publicitarias.
 
 OCHO IDIOMAS
 Español, alemán, inglés, francés, italiano, portugués, neerlandés y polaco. Cambia el idioma cuando quieras en la app, en Yo → Idioma.
@@ -101,6 +101,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
 | Werbetext | 148 | 170 | ja |
-| Beschreibung | 3839 | 4000 | ja |
+| Beschreibung | 3865 | 4000 | ja |
 | Schlüsselwörter | 98 Bytes | 100 | ja |
 | Neu in dieser Version | 203 | 4000 | ja |

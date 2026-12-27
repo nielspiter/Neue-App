@@ -81,6 +81,15 @@ extension View {
         #endif
     }
 
+    /// „Nicht gespeichert“, wenn das iPhone nichts mehr annimmt.
+    func saveErrorAlert(_ isShown: Binding<Bool>) -> some View {
+        alert(T("save.failed.title"), isPresented: isShown) {
+            Button(T("core.common.ok"), role: .cancel) {}
+        } message: {
+            Text(T("save.failed.body"))
+        }
+    }
+
     /// Haarlinie über einer Zeile.
     func ruled() -> some View {
         overlay(alignment: .top) { Hairline() }

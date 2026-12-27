@@ -18,6 +18,12 @@ final class CycleStore {
     private(set) var today: Date
     /// Sind Mitteilungen in den iPhone-Einstellungen erlaubt?
     private(set) var notificationsAllowed = false
+    /// Etwas ließ sich nicht speichern (Speicher voll): `RootView` sagt es.
+    var showsSaveError = false
+    /// Der Kalender soll diesen Monat zeigen (Weg zum Nachtragen), danach wieder nil.
+    var calendarMonth: Date?
+    /// Ende-Vermerke liegen außerhalb der Datenbank; dieser Zähler zeichnet die Seiten nach einer Änderung neu.
+    private(set) var endChanges = 0
 
     init() {
         settings = CycleSettings.load()
@@ -25,15 +31,39 @@ final class CycleStore {
         today = CycleMath.day(.now)
     }
 
-    /// Tag und Zeitzone übernehmen, Einträge geraderücken, offene Periode fortführen.
+    /// Tag und Zeitzone übernehmen, Einträge geraderücken. Trägt nichts ein: Ob eine Periode andauert, sagt die Person.
     func refreshDay(in context: ModelContext) {
         CycleMath.refreshCalendar()
         Diary.realign(in: context)
         let now = CycleMath.day(.now)
         if now != today { today = now }
-        if !settings.paused {
-            Diary.continueOpenPeriod(today: now, usualPeriod: settings.usualPeriod, in: context)
-        }
+        StoreProtection.apply()
+    }
+
+    /// Nach einer Änderung im Tagebuch: Seiten neu zeichnen und sagen, wenn sie nicht gespeichert werden konnte.
+    /// Rückgabe: gespeichert?
+    @discardableResult
+    func noteChange() -> Bool {
+        endChanges += 1
+        if Diary.didFail { showsSaveError = true }
+        return !Diary.didFail
+    }
+
+    /// Was die Person zu ihren Perioden gesagt hat (Ende, bestätigte Abstände).
+    var facts: CycleFacts {
+        _ = endChanges
+        return CycleFacts(ended: Diary.endedStarts, confirmed: Set(settings.confirmedCycles ?? []), usualCycle: settings.usualCycle)
+    }
+
+    func spans(_ logs: [DayLog]) -> [PeriodSpan] { Diary.periodSpans(logs, facts: facts) }
+
+    /// „Der Abstand stimmt“ oder doch nicht.
+    func confirmCycle(from start: Date, to next: Date, _ isRight: Bool = true) {
+        var keys = settings.confirmedCycles ?? []
+        let key = CycleMath.pairKey(start, next)
+        keys.removeAll { $0 == key }
+        if isRight { keys.append(key) }
+        settings.confirmedCycles = keys.isEmpty ? nil : keys
     }
 
     func refreshPermission() async {
@@ -75,6 +105,7 @@ final class CycleStore {
     /// Abzeichen, Sprachwahl und Zwischendateien. Danach beginnt die App wieder bei der Begrüßung.
     func eraseEverything(in context: ModelContext, core: CoreServices, badges: BadgeStore) {
         Diary.deleteAll(in: context)
+        guard noteChange() else { return }
         ReminderPlan.removeAll()
         SharedFile.removeAll()
         badges.reset()
@@ -85,6 +116,21 @@ final class CycleStore {
         let defaults = UserDefaults.standard
         for key in [CycleSettings.key, ReminderPlan.key, AppLanguageChoice.storageKey] { defaults.removeObject(forKey: key) }
         core.resetOnboarding()
+    }
+}
+
+/// Voller Dateischutz für das Tagebuch: Ist das iPhone gesperrt, lässt sich die Datei nicht lesen.
+enum StoreProtection {
+    /// Die Datei von SwiftData und ihre beiden Begleiter.
+    static let names = ["default.store", "default.store-wal", "default.store-shm"]
+
+    static func apply(in folder: URL? = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first) {
+        guard let folder else { return }
+        for name in names {
+            let path = folder.appendingPathComponent(name).path
+            guard FileManager.default.fileExists(atPath: path) else { continue }
+            try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: path)
+        }
     }
 }
 
