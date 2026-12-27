@@ -281,3 +281,49 @@ Echte Börsen-Seiten, Kauf und Wiederherstellen, VoiceOver, Schließen und Öffn
 
 ## Design Runde 7 (Mittel 9/9/9/8/8)
 
+
+# Lauf 8, 27.12., Funktion
+Stand 45013bb4c, verglichen mit f8fd39be4 (Lauf 7), Kern unverändert. Pfade ab `Apps/Wiederwert/`. Geprüft am Quelltext, mit Nachbau in Python und am Testprotokoll, nicht am Gerät und ohne Fotos (Abschnitt 4).
+
+## Urteil: BESTANDEN, mit drei kleinen Punkten
+Q1 bis Q3 ließen sich nicht widerlegen, keine Funktion ist verloren gegangen. Kein schwerer und kein mittlerer Punkt offen. R1 ist neu durch die Lösung von Q1 entstanden und sollte in der nächsten Runde mit.
+
+## 1 Punkte der letzten Runde
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Q1 Text auf alle Börsen | bestanden: Die Preiszeile wird vor dem Verteilen einmal zum Platzhalter, danach am Muster erkannt, gleich welcher Betrag | `Sources/BoerseDrafts.swift:86-104`, `Sources/PriceLine.swift:52-61, 103-131`, `Sources/Views/PreviewFlowViews.swift:312-317`; Test `testTextForAllMarketsNeverCarriesAForeignPrice` (`Tests/WWRound8Tests.swift:70`) |
+| Q2 alte eigene Texte | bestanden: Eine alte feste Zeile zieht mit, in 8 Sprachen und mit Cent. Hinweis bei abweichendem Preis steht vor dem Formular; Lücken in der Worterkennung siehe R2 | `Sources/PriceLine.swift:162-204`, `Sources/Views/Video12OfferViews.swift:613, 761-773`; Tests `Tests/WWRound8Tests.swift:93, 134` |
+| Q3 Hinweis „noch prüfen“ | bestanden: steht auch neben offenen Fragen, auf beiden Seiten des Teils; der geschätzte Zustand zählt zu den Angaben, die ihn auslösen | `Sources/Showcase/ShowcaseDraft.swift:50-53`, `Sources/Views/ItemResultView.swift:709`, `Sources/Views/StackView.swift:1393`, `Sources/Selling.swift:302, 314-316`; Test `Tests/WWRound8Tests.swift:154` |
+
+**Nachbau Q1/Q2:** 94.080 Inserate (8 Sprachen, 7 Ausgangsbörsen, je alle 7 Ziele, ohne Art/Festpreis/VB, 4 eigene Preise, 4 Ausgangspreise, danach zweimal gesenkt, danach eigener Preis je Börse, danach andere Preisart): 0 Abweichungen, kein Platzhalter sichtbar, keine falsche Warnung. Dazu 29.040 Preiszeilen in allen Regionen der 8 Sprachen und 5 Währungen: Euro, Franken und Zloty immer erkannt. Nicht erkannt nur Pfund in fünf kleinen englischen Regionen („GB£“) und US-Dollar in Kanada auf Französisch; ohne Bedeutung für die sieben Börsen.
+
+## 2 Offene Punkte
+**R1 KLEIN, neu: Eine selbst geschriebene Preiszeile wird ohne Hinweis gelöscht oder geändert.** Jede Zeile genau nach dem Muster („Preis: 25 €“, auch mit VB oder Festpreis, und „Zu verschenken“) gilt jetzt als Zeile von Etikami (`Sources/PriceLine.swift:80-90, 124-129`). In Lauf 7 blieb sie stehen, weil nur die gerade gezeigte Zeile ersetzt wurde. Mit Nachbau bestätigt:
+- Ablauf A: Teil „ohne Preis“. Bei Vinted unter „Angaben“ in die Beschreibung „Preis: 25 €“ schreiben, speichern. Die Zeile ist weg, weil es keinen Preis zum Einsetzen gibt (`PriceLine.swift:113, 134`). Ebenso „Zu verschenken“ bei einem verschenkten Teil auf willhaben.
+- Ablauf B: Teil 30 €. Im Text „Preis: 30 €“ in „Preis: 25 €“ ändern, speichern. Es steht wieder 30 € da, ohne ein Wort dazu.
+- Ablauf C: Die Zeile von Etikami löschen und für ein zweites Teil „Preis: 20 €“ schreiben. Daraus wird „Preis: 30 €“.
+- Klein, weil Text und Preisfeld sich nie widersprechen, der Preis auf der Veröffentlichen-Seite neben dem Titel steht und es genau dieses Muster braucht. Ärgerlich, weil der Text öffentlich wird und die Liste ihn nach vier Zeilen abschneidet.
+- **Lösung:** Beim Speichern nur dann einen Platzhalter setzen, wenn der Betrag einer der gerade geltenden ist (eigener, gemeinsamer, der der Ausgangsbörse). Bei anderem Betrag die Zeile behalten und fragen: „Preis auf 25 € ändern?“; der Hinweis vor dem Formular greift dann auch hier. Ohne Preis am Teil nichts ersetzen. Alte gespeicherte Texte (Q2) weiter beim Lesen erkennen, dort aber ohne Preis die Zeile stehen lassen. **Test:** Abläufe A bis C; der geschriebene Satz steht danach noch da oder es gibt einen Hinweis; die Tests zu Q1 und Q2 bleiben grün.
+
+**R2 KLEIN: Der neue Hinweis kennt gängige Wörter nicht.** Preisfeld 30 €, im Text „25 € VHB“, „VHB 25 €“, „Preis: VHB 25 €“, „25 € verhandelbar“ oder „25,- VB“: kein Hinweis. „VHB“ ist üblich, „Verhandelbar“ ist sogar das Wort der App selbst (`show.price.negotiable`); die Liste nimmt nur `price.kind.*`, „Verhandlungsbasis“ und „FP“ (`Sources/PriceLine.swift:189-191`), und „,-“ gilt nur nach „Preis“ (`:197, 200`). Umgekehrt meldet „Neupreis 80 € VB“ einen Widerspruch, das ist selten und nur ein Hinweis. · **Lösung:** „VHB“ und `show.price.negotiable` aller Sprachen dazunehmen, „,-“ auch vor und nach der Preisart. **Test:** die fünf Zeilen in `testMismatchIsSaidOnlyWhereThereIsOne`.
+
+**R3 KLEIN, schon vorher so, gilt für alle Apps: Beispiel statt Auswertung.** Fehlt im Bau die Adresse des Dienstes, bekommt ein eigenes Foto das Beispielergebnis (`Sources/WiederwertApp.swift:21-22`, Kern `AI/AnalysisClient.swift:110-116`). Es trägt „Beispiel-Ergebnis (Demo)“ und zählt nicht als Gratis-Teil (`Sources/Selling.swift:1684`), die Vorgabe in ABLAUF.md verlangt aber „Zurzeit nicht möglich, es wurde nichts verschickt“. Betrifft nur einen Bau ohne Adresse. · **Lösung:** `demoResult` nur im Testbau und für Belegbilder mitgeben. **Test:** ohne Adresse und ohne Bild-Schalter kommt der Fehler, kein Ergebnis.
+
+## 3 Geprüft und in Ordnung
+- **Eine Zählung:** Start, Teil, Inserate und „Fehlendes ergänzen“ rechnen mit derselben Regel (`Sources/MissingFlow.swift:81-101`). Die gemerkte Zahl hängt an allem, was sie ändern kann (Angaben, Preis, Paket, Inserate, Börsenwahl, Voreinstellungen; `:280-292`). Test `Tests/WWRound8Tests.swift:167`.
+- **Kategorie:** Nur die offene Hälfte wird gefragt, „Ändern“ öffnet beide, „Für alle“ ist eine Antwort. Für Börsen ohne eigenen Pfad steht die bekannte Kategorie jetzt in Worten da; gewählt wird sie weiter vom Nutzer im Formular (`Sources/MarketWindow.swift:484`).
+- **„Noch nicht“** an der Zeile eines begonnenen Inserats ist weggefallen, aber erreichbar: Tipp auf die Zeile, dann „Noch nicht“ auf der Veröffentlichen-Seite, weiter ohne Warnung (`Sources/Showcase/ShowcaseOffers.swift:102-116`, `Sources/Views/Video12OfferViews.swift:836-890`). Ein Tipp mehr. „Online“ setzt weiter nur der Nutzer.
+- **Verkauf eintragen:** Zuerst die eigenen Börsen, „Andere“ zeigt alle; die gewählte steht immer da. „Wo ist es noch online?“ entfällt nur, wenn es keine weitere Börse gibt.
+- **Der Hinweis zum Preis** erscheint auf jedem neuen Weg zum Formular, auch über die Tafel, weil alle dieselbe Seite benutzen. „Ändern“ führt zu den Angaben dieser Börse.
+- **Erinnerung vor Testende:** zwei Tage vorher, mit Weg zum Kündigen (`Sources/Showcase/Bezahlseite.swift:103, 402-404`, Kern `Shell/Reminders.swift:90`).
+- **Bezahlseite, sehr große Schrift:** Abbuchung, Verlängerung und Links stehen jetzt im rollenden Teil statt fest unten, nichts fehlt.
+- **`released = false`** unverändert (`Sources/NewSurface.swift:9`). Kern (34d4f25b5) und Proxy (2fd9ff13e) gleich wie in Lauf 7.
+- **Tests:** 1237 → 1249, 12 neue. Einer umbenannt und an das neue Foto-Verhalten angepasst (`testFurnitureIsShownWhole`), keiner ersatzlos entfernt. Kein Test schreibt eine Musterzeile bei einem Teil ohne Preis, darum fiel R1 nicht auf.
+- **CI 52001134917** selbst gelesen: grün, App 1249 Tests, 0 Fehler, 1 übersprungen; Kern 113, 0 Fehler. **Der geprüfte App-Ordner gleicht dem Zweigkopf** (b8eb24a2c in 9c43c3cf1 und 45013bb4c); Unterschiede nur in Ablauf- und Hilfsdateien. `check_strings.py` selbst ausgeführt: Übersetzungen OK.
+- **Fotolauf 52001133824:** grün, im Protokoll keine Meldung „Leeres Bildschirmfoto“ und kein fehlendes Ergebnisfoto.
+
+## 4 Nicht prüfbar
+- Die Bildschirmfotos liegen nur verschlüsselt im Repo (`qa/privat/`), der Schlüssel fehlt hier. Hochformat-Fotos, Preisschild und Preisskala sind darum nur am Quelltext und an den Rechen-Tests geprüft.
+- Die Formular-Programme im Browser liefen hier nicht (Baustein fehlt); in `qa/` und am Ausfüllen hat sich seit Lauf 7 nichts geändert.
+- Unsicher: ob „Seit heute im Verkauf“ neu zeichnet, wenn die App über Mitternacht offen bleibt (`Sources/Views/SellPlanView.swift:333, 361`); eine Regel dafür gibt es im Quelltext nicht. War schon vorher so.
+- Nur am Gerät: echte Börsen-Seiten, Kauf und Wiederherstellen, VoiceOver. Oberflächen-Tests liefen nicht.
