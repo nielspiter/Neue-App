@@ -3,7 +3,7 @@ import Foundation
 /// Das Bestzeit-Ich unterwegs: Wann war die Bestzeit an der Stelle, an der ich gerade bin?
 ///
 /// Verglichen wird am selben Ort. Der eigene Weg läuft auf der Spur der Bestzeit mit und wird unterwegs sanft auf sie gezogen: Misst das GPS zu lang oder zu kurz,
-/// oder kam es bei einem der beiden erst nach dem Start, wächst daraus kein Vorsprung, und die Zahl springt nie. Am Ziel steht genau der Abstand der Gesamtzeiten.
+/// oder kam es bei einem der beiden erst nach dem Start, wächst daraus kein Vorsprung, und die Zahl läuft in kleinen Schritten. Am Ziel steht genau der Abstand der Gesamtzeiten.
 /// Auf einem Rundweg darf jemand woanders starten: Dann beginnt auch das Bestzeit-Ich dort und läuft über den Startpunkt hinweg weiter.
 struct Rival {
     /// Ein Ort der Spur: Meter nach Osten und Norden, Weg vom ersten Ort der Bestzeit an (davor negativ) und wann sie hier war.
@@ -18,6 +18,8 @@ struct Rival {
     static let settling = 50.0
     /// So weit reicht die Spur über Start und Ziel hinaus.
     private static let beyond = 200.0
+    /// So lange (s) kann der erste Ort noch ungenau sein: Danach wird der Startort ein zweites Mal gerechnet.
+    private static let calming = 8.0
 
     private let origin: GeoPoint?
     private let stops: [Stop]
@@ -37,6 +39,8 @@ struct Rival {
     /// Uhr des eigenen Laufs am ersten Ort.
     private var started = 0.0
     private var heading = Step(x: 0, y: 0)
+    /// Uhr und gemessener Weg am ersten Ort nach `calming`.
+    private var calm: (time: Double, meters: Double)?
     /// So viel später (s) ging das Bestzeit-Ich los, weil der eigene Lauf woanders auf dem Ring begann; nil, bis das feststeht.
     private var shift: Double?
     /// Woanders auf dem Ring gestartet, und das GPS kam spät: Niemand weiß, wie viel Weg davor lag.
@@ -98,7 +102,9 @@ struct Rival {
         }
         last = here
         guard p.gap != true else { return }
-        let way = Step(x: here.x - before.x, y: here.y - before.y), long = way.length, keep = max(0, 1 - long / 15)
+        let way = Step(x: here.x - before.x, y: here.y - before.y), far = way.length, keep = max(0, 1 - far / 15)
+        // Ein Ort weit daneben ist kein Weg: Es zählt höchstens, was die Bestzeit hier in doppeltem Tempo geschafft hätte.
+        let long = min(far, 2 * max(0, here.time - before.time) / min(pace, paceHere))
         heading = Step(x: heading.x * keep + way.x, y: heading.y * keep + way.y)
         meters += long
         along += long
@@ -107,15 +113,27 @@ struct Rival {
             let pull = (place - along) * min(1, long / 40)
             along += max(-long / 4, min(long / 4, pull))
         }
-        if shift == nil, !isUnsure, meters >= Self.settling { settle() }
+        if calm == nil, p.time >= started + Self.calming { calm = (time: p.time, meters: meters) }
+        if shift == nil, !isUnsure, meters >= Self.settling { settle(at: here) }
     }
 
     /// Wo begann der eigene Lauf? Am selben Ort wie die Bestzeit, so weit das GPS und die Sekunden davor es zulassen; sonst zählt auf dem Ring der eigene Startort.
-    private mutating func settle() {
+    private mutating func settle(at here: Stop) {
         let start = along - meters, unseen = started / pace
-        guard isRing, start < door - 10 || start > door + 1.25 * unseen + 10 else {
+        func isDoor(_ start: Double) -> Bool { start >= door - 10 && start <= door + 1.25 * unseen + 10 }
+        if !isRing || isDoor(start) {
             shift = 0
             return
+        }
+        // Der erste Ort ist oft der ungenaueste. Passt er nicht zur Haustür, zählt, woher der Weg danach kommt: dasselbe Tempo, zurück bis zum ersten Ort.
+        if let calm, here.time > calm.time, let place = foot(here, near: along, reach: 100, onlyAhead: true) {
+            let since = meters - calm.meters, before = since / (here.time - calm.time) * (calm.time - started)
+            if isDoor(place - since - before) {
+                shift = 0
+                // Noch steht keine Zahl da: Der Fehler des ersten Orts muss nicht erst herauswandern.
+                along = place
+                return
+            }
         }
         guard started <= RouteBook.lateStart else {
             isUnsure = true
@@ -168,6 +186,12 @@ struct Rival {
             if stops[mid].along < along { low = mid + 1 } else { high = mid }
         }
         return low
+    }
+
+    /// Tempo der Bestzeit (s je m) an dieser Stelle.
+    private var paceHere: Double {
+        let i = index(along), a = stops[i - 1], b = stops[i]
+        return b.along > a.along && b.time > a.time ? (b.time - a.time) / (b.along - a.along) : pace
     }
 
     private func time(at along: Double) -> Double {

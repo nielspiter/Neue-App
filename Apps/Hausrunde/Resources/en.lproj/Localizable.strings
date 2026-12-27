@@ -1,10 +1,8 @@
 /* Hausrunde – Texte (en). Erzeugt aus einer gemeinsamen Tabelle, alle Sprachen gleiche Schlüssel. */
 "tab.today" = "Today";
 "tab.routes" = "Loops";
-"tab.start" = "Start";
 "tab.history" = "History";
 "tab.me" = "Me";
-"start.label" = "Start recording";
 "sport.run" = "Run";
 "sport.ride" = "Ride";
 "sport.walk" = "Walk";
@@ -240,8 +238,9 @@
 "sum.short" = "shorter loop";
 "sum.faster" = "faster";
 "sum.slower" = "slower";
-"sum.same" = "same";
 "routes.last.short" = "last was shorter";
+"today.first.title" = "Your first loop";
+"today.first.start" = "Start";
 "today.first.run" = "Run a route twice and it becomes your home loop.";
 "today.first.ride" = "Ride a route twice and it becomes your home loop.";
 "core.trial.notification" = "Your free trial ends soon. If you do not want to continue, cancel at least 24 hours before it ends: iPhone Settings, your name, Subscriptions.";
@@ -314,4 +313,5 @@
 "sum.skip" = "Don’t count as best time";
 "sum.unsure" = "No comparison: %@. GPS came too late to pin down the start.";
 "sum.none" = "not compared";
+"sum.dotted" = "Dotted: no comparison.";
 "rec.unsure" = "No gap: GPS came too late.";

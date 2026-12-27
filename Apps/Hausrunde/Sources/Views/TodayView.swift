@@ -18,9 +18,10 @@ struct TodayView: View {
                 PageTitle(T("today.title"))
                 main
                 offer
-                week.padding(.top, large ? (isLow ? 28 : 44) : (isLow ? 20 : 22))
-                // Kleines iPhone oder offene Frage: Die Woche steht ganz über der Leiste, die weiteren Runden kommen beim Rollen, statt halb hervorzuschauen.
-                others.padding(.top, large ? 28 : (isLow ? 74 : (asks ? 56 : 12)))
+                // Vor der ersten Einheit gibt es keine Woche zu zeigen.
+                if !activities.isEmpty { week.padding(.top, large ? (isLow ? 28 : 44) : (isLow ? 20 : 22)) }
+                // Überall derselbe Abstand (mit der Luft der Zeilen rund 24 pt): Auf dem kleinen iPhone ist der Anfang ohne Rollen zu sehen.
+                others.padding(.top, large ? 28 : 12)
             }
             .padding(.horizontal, 16)
             .padding(.top, 2).padding(.bottom, 12)
@@ -42,7 +43,7 @@ struct TodayView: View {
     }
 
     @State private var page = CGSize.zero
-    /// Kleines iPhone: Die Zeichnung wird niedriger, damit darunter nichts halb hinter der Menüleiste steht.
+    /// Kleines iPhone: Die Zeichnung wird niedriger, damit darunter „Weitere Runden“ beginnt.
     private var isLow: Bool { page.height > 0 && page.height < 660 }
     private var isNarrow: Bool { page.width > 0 && page.width < 350 }
     private var asks: Bool { offeredRoute != nil }
@@ -51,7 +52,7 @@ struct TodayView: View {
     private var drawing: CGFloat {
         if large { return isLow ? 150 : 226 }
         if asks { return isLow ? 132 : 186 }
-        return isLow ? (isNarrow ? 188 : 208) : 214
+        return isLow ? (isNarrow ? 164 : 184) : 214
     }
 
     // MARK: Start
@@ -78,11 +79,11 @@ struct TodayView: View {
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(Self.spoken(sport, route, runs: runs, best: best))
                 } else {
-                    OpenLoop().frame(maxWidth: .infinity).frame(height: large ? 150 : (isLow ? 190 : 214))
+                    OpenLoop().frame(maxWidth: .infinity).frame(height: large ? 150 : ((isLow ? 190 : 214) + (activities.isEmpty ? 40 : 0)))
                 }
             }
             .padding(.top, isLow ? 6 : (large ? 20 : 14)).padding(.bottom, isLow ? (asks ? 6 : 10) : (large ? 24 : 10))
-            Text(route?.name ?? sport.title).font(S.head(28)).foregroundStyle(S.ink).hrLine(28, 34).lineLimit(3)
+            Text(route?.name ?? T("today.first.title")).font(S.head(28)).foregroundStyle(S.ink).hrLine(28, 34).lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
             // Schmales iPhone: eine Stufe kleiner, damit „7,4 km · 6 Läufe“ in einer Zeile bleibt.
             Group {
@@ -128,7 +129,11 @@ struct TodayView: View {
     /// Eine graue Zeile: „7,4 km · 6 Läufe“. Ohne Runde steht hier, wie man eine bekommt.
     @ViewBuilder private func facts(_ sport: Sport, _ route: HomeRoute?, count: Int, best: Activity?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let route { RouteFacts(route: route, count: count, best: best) } else { Text(T(sport == .ride ? "today.first.ride" : "today.first.run")) }
+            if let route {
+                RouteFacts(route: route, count: count, best: best)
+            } else {
+                Text(T(sport == .ride ? "today.first.ride" : "today.first.run")).font(S.text(18)).foregroundStyle(S.ink)
+            }
         }
         .font(S.text(16)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
     }

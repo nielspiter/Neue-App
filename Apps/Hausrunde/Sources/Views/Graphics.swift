@@ -122,6 +122,8 @@ struct LastRing: Equatable {
 
 /// Eine Runde, die es noch nicht gibt: offen und gestrichelt, mit dem Startpunkt der echten Runden.
 struct OpenLoop: View {
+    @ScaledMetric(relativeTo: .subheadline) private var wordSize = 15.0
+
     var body: some View {
         Canvas { ctx, size in
             let loop = RouteGlyph.sample
@@ -129,7 +131,11 @@ struct OpenLoop: View {
             var path = Path()
             path.addLines(loop.prefix(loop.count * 5 / 6).map(place))
             ctx.stroke(path, with: .color(S.dash), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round, dash: [9, 9]))
-            ctx.dot(place(loop[0]), radius: 6, color: S.ink)
+            // Der Startpunkt liegt am rechten Rand: Sein Name steht innen daneben, wo die Runde leer ist.
+            let start = place(loop[0])
+            ctx.dot(start, radius: 6, color: S.ink)
+            ctx.draw(Text(T("today.first.start")).font(.custom("Jost-Medium", fixedSize: min(wordSize, 20))).foregroundStyle(S.ink),
+                     at: CGPoint(x: start.x - 14, y: start.y), anchor: .trailing)
         }
         .accessibilityHidden(true)
     }
@@ -345,11 +351,11 @@ struct RouteRace: View {
 }
 
 /// Markenzeichen „Die Runde ist die Auswertung“: je Kilometer Farbe und Form nach dem Abstand zur Bestzeit.
-/// Bis 3 s Abstand gleich (dünn schwarz), langsamer dick und rot, schneller zwei dünne grüne Linien: Das geht auch ohne Farbe.
+/// Bis 3 s Abstand gleich (dünn und grau, Schwarz bleibt der Strecke), langsamer rot, schneller grün mit einem hohlen Punkt wie in der Tafel: Das geht auch ohne Farbe.
 /// Was die Linien heißen, steht darunter (`RouteLegend`), die Lupe nennt den Abstand als Zahl.
 enum RouteVerdict: Equatable, Hashable, Sendable {
     case faster, even, slower
-    /// Nicht verglichen, obwohl andere Abschnitte es sind: grau gepunktet, nie schwarz, denn Schwarz heißt „gleich“.
+    /// Nicht verglichen, obwohl andere Abschnitte es sind: grau gepunktet, nicht durchgezogen wie „gleich“.
     case unknown
 
     /// Die Wertung jedes Abschnitts. Gibt es gar keinen Vergleich, ist auch nichts zu unterscheiden, und die Linie bleibt schwarz.
@@ -364,15 +370,17 @@ enum RouteVerdict: Equatable, Hashable, Sendable {
         return gap < 0 ? .faster : .slower
     }
 
-    /// Nur der eine Abschnitt, den der Satz nennt (`isMost`), ist dick. „Schneller“ ist hohl und braucht deshalb etwas mehr Breite.
+    /// Nur der eine Abschnitt, den der Satz nennt (`isMost`), ist dick.
     func width(isMost: Bool) -> CGFloat {
         switch self {
         case .even: return 3
         case .unknown: return 2.4
-        case .faster: return isMost ? 8 : 5
-        case .slower: return isMost ? 8 : 4
+        case .faster, .slower: return isMost ? 8 : 4
         }
     }
+
+    /// Farbe der Linie: „gleich“ tritt zurück.
+    var line: Color { self == .even ? S.ring : color }
 
     /// Reflexgrün gehört allein der Bestzeit; „schneller“ ist das dunkle Grün der Schrift.
     var color: Color {
@@ -387,23 +395,13 @@ enum RouteVerdict: Equatable, Hashable, Sendable {
 
 /// Erklärt die Linien: Strich und Wort. In einer Zeile; passt das nicht, erst enger, dann in zwei gleichmäßigen Zeilen, nie ein Wort allein.
 struct RouteLegend: View {
-    /// Nach dem Speichern steht auch der grüne Ring dabei.
-    var showsBest = false
-    /// Sonst nur die Bestzeit (erster Lauf einer Runde).
-    var showsVerdicts = true
-    /// Nur wenn im Bild ein Abschnitt ohne Vergleich ist.
+    /// Nur im Bild zum Teilen, wenn dort ein Abschnitt ohne Vergleich ist; in der App sagt es ein Satz.
     var showsUnknown = false
     @Environment(\.dynamicTypeSize) private var size
 
-    private enum Entry: Hashable { case best, faster, slower, even, unknown }
+    private enum Entry: Hashable { case faster, slower, unknown }
 
-    private var entries: [Entry] {
-        var out: [Entry] = []
-        if showsBest { out.append(.best) }
-        if showsVerdicts { out += [.faster, .slower, .even] }
-        if showsUnknown { out.append(.unknown) }
-        return out
-    }
+    private var entries: [Entry] { showsUnknown ? [.faster, .slower, .unknown] : [.faster, .slower] }
 
     var body: some View {
         Group {
@@ -411,7 +409,7 @@ struct RouteLegend: View {
                 VStack(alignment: .leading, spacing: 4) { ForEach(entries, id: \.self) { item($0, 22) } }
             } else {
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: showsBest ? 13 : 16) { ForEach(entries, id: \.self) { item($0, 22) } }
+                    HStack(spacing: 16) { ForEach(entries, id: \.self) { item($0, 22) } }
                     HStack(spacing: 10) { ForEach(entries, id: \.self) { item($0, 14) } }
                     rows
                 }
@@ -439,24 +437,18 @@ struct RouteLegend: View {
 
     private func word(_ entry: Entry) -> String {
         switch entry {
-        case .best: return T("routes.best")
         case .faster: return T("sum.faster")
         case .slower: return T("sum.slower")
-        case .even: return T("sum.same")
         case .unknown: return T("sum.none")
         }
     }
 
     @ViewBuilder private func line(_ entry: Entry) -> some View {
         switch entry {
-        case .best: Capsule().fill(S.flag).frame(height: 4).background { Capsule().fill(S.flagEdge).padding(-0.5) }
         case .faster:
-            VStack(spacing: 3.6) {
-                Rectangle().fill(S.ahead).frame(height: 1.7)
-                Rectangle().fill(S.ahead).frame(height: 1.7)
-            }
-        case .slower: Rectangle().fill(S.behind).frame(height: 5)
-        case .even: Rectangle().fill(S.ink).frame(height: 3)
+            Rectangle().fill(S.ahead).frame(height: 4)
+                .overlay { Circle().fill(S.bg).frame(width: 9, height: 9).overlay { Circle().strokeBorder(S.ahead, lineWidth: 2.2) } }
+        case .slower: Rectangle().fill(S.behind).frame(height: 4)
         case .unknown: HStack(spacing: 2.8) { ForEach(0..<(size.isAccessibilitySize ? 4 : 3), id: \.self) { _ in Circle().fill(S.unknown).frame(width: 2.8, height: 2.8) } }
         }
     }
@@ -525,6 +517,8 @@ struct RouteResult: View {
         var verdict: RouteVerdict
         var width: CGFloat
         var isQuiet: Bool
+        /// Mitte des ersten Kilometers darin: Dort sitzt bei „schneller“ der hohle Punkt.
+        var middle: CGPoint?
     }
 
     var body: some View {
@@ -556,7 +550,10 @@ struct RouteResult: View {
     }
 
     private func draw(_ piece: Piece, _ ctx: GraphicsContext) {
-        ctx.stroke(piece.path, verdict: piece.verdict, width: piece.width, opacity: piece.isQuiet ? 0.35 : 1)
+        // Ohne Vergleich gibt es nichts zu unterscheiden, und was der Finger wählt, tritt nicht zurück: Beides ist schwarz.
+        let isInk = piece.verdict == .even && (!gaps.contains { $0 != nil } || (selected != nil && !piece.isQuiet))
+        ctx.stroke(piece.path, verdict: piece.verdict, width: piece.width, opacity: piece.isQuiet ? 0.35 : 1, color: isInk ? S.ink : nil)
+        if piece.verdict == .faster, !piece.isQuiet, let middle = piece.middle { ctx.ring(middle) }
     }
 
     /// Gleiche Nachbarn werden ein Strich, sonst stünde zwischen zwei schnellen Kilometern eine Naht; ein gewählter Kilometer bleibt für sich.
@@ -576,7 +573,8 @@ struct RouteResult: View {
             for i in (from + 1)...to {
                 if points[i].gap == true { path.move(to: mapped[i]) } else { path.addLine(to: mapped[i]) }
             }
-            out.append(Piece(path: path, verdict: verdicts[from], width: widths[from], isQuiet: selected != nil && selected != index[from]))
+            out.append(Piece(path: path, verdict: verdicts[from], width: widths[from], isQuiet: selected != nil && selected != index[from],
+                             middle: Self.middle(of: index[from], index: index, line: mapped).map { mapped[$0] }))
             from = to
         }
         return out

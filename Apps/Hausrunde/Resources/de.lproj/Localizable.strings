@@ -1,10 +1,8 @@
 /* Hausrunde – Texte (de). Erzeugt aus einer gemeinsamen Tabelle, alle Sprachen gleiche Schlüssel. */
 "tab.today" = "Heute";
 "tab.routes" = "Runden";
-"tab.start" = "Start";
 "tab.history" = "Verlauf";
 "tab.me" = "Ich";
-"start.label" = "Aufzeichnung starten";
 "sport.run" = "Lauf";
 "sport.ride" = "Rad";
 "sport.walk" = "Gehen";
@@ -240,10 +238,11 @@
 "sum.short" = "kürzere Runde";
 "sum.faster" = "schneller";
 "sum.slower" = "langsamer";
-"sum.same" = "gleich";
 "routes.last.short" = "zuletzt kürzer";
-"today.first.run" = "Lauf eine Strecke zweimal, dann wird sie deine Hausrunde.";
-"today.first.ride" = "Fahr eine Strecke zweimal, dann wird sie deine Hausrunde.";
+"today.first.title" = "Deine erste Runde";
+"today.first.start" = "Start";
+"today.first.run" = "Zweimal dieselbe Strecke, dann ist sie deine Hausrunde.";
+"today.first.ride" = "Zweimal dieselbe Strecke, dann ist sie deine Hausrunde.";
 "core.trial.notification" = "Dein Gratis-Test endet bald. Wenn du nicht weitermachen willst, kündige spätestens 24 Stunden vor dem Ende: iPhone-Einstellungen, dein Name, Abonnements.";
 "routes.footer" = "Eine Strecke wird zur Hausrunde, sobald du sie zweimal gleich gelaufen oder gefahren bist. Der Live-Abstand zur Bestzeit gehört zu Plus. Als Bestzeit zählt nur die ganze Runde, keine Abkürzung.";
 "routes.last.long" = "zuletzt mit Umweg";
@@ -314,4 +313,5 @@
 "sum.skip" = "Nicht als Bestzeit werten";
 "sum.unsure" = "Ohne Vergleich: %@. Das GPS kam zu spät für einen genauen Startort.";
 "sum.none" = "ohne Vergleich";
+"sum.dotted" = "Gepunktet: ohne Vergleich.";
 "rec.unsure" = "Ohne Abstand: Das GPS kam zu spät.";

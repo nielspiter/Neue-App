@@ -1,10 +1,8 @@
 /* Hausrunde – Texte (pl). Erzeugt aus einer gemeinsamen Tabelle, alle Sprachen gleiche Schlüssel. */
 "tab.today" = "Dziś";
 "tab.routes" = "Pętle";
-"tab.start" = "Start";
 "tab.history" = "Historia";
 "tab.me" = "Ja";
-"start.label" = "Rozpocznij zapis";
 "sport.run" = "Bieg";
 "sport.ride" = "Rower";
 "sport.walk" = "Spacer";
@@ -240,8 +238,9 @@
 "sum.short" = "krótsza pętla";
 "sum.faster" = "szybciej";
 "sum.slower" = "wolniej";
-"sum.same" = "tak samo";
 "routes.last.short" = "ostatnio krócej";
+"today.first.title" = "Twoja pierwsza pętla";
+"today.first.start" = "Start";
 "today.first.run" = "Przebiegnij trasę dwa razy, a stanie się Twoją pętlą.";
 "today.first.ride" = "Przejedź trasę dwa razy, a stanie się Twoją pętlą.";
 "core.trial.notification" = "Twój bezpłatny okres próbny wkrótce się kończy. Jeśli nie chcesz kontynuować, anuluj najpóźniej 24 godziny przed końcem: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje.";
@@ -314,4 +313,5 @@
 "sum.skip" = "Nie licz jako rekord";
 "sum.unsure" = "Bez porównania: %@. GPS złapał sygnał za późno, by ustalić start.";
 "sum.none" = "bez porównania";
+"sum.dotted" = "Kropkowane: bez porównania.";
 "rec.unsure" = "Bez różnicy: GPS złapał sygnał za późno.";

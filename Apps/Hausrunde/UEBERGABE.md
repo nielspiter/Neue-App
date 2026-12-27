@@ -102,3 +102,8 @@ Wecker: „Wecker › Laufen & Rad (Teil 4) (stündlich)“ trig_017NqR96bhiUmNa
 - Abstand unterwegs rechnet `Track/Rival.swift`: am selben Ort, ohne Sprünge. Von A nach B wartet das Bestzeit-Ich am Ziel, auf dem Rundweg läuft es über den Start weiter.
 - „Eine Runde“: Antippen oder waagrecht Ziehen auf den Ringen wählt einen Lauf (`RouteRings.chosen`); nur die letzten acht Läufe und die Bestzeit haben einen eigenen Ring. Die Zeile öffnet weiter den Lauf.
 - „Verlauf“, Monat und Jahr: je Hausrunde ein Bild nur mit den Läufen dieser Zeit (`HistoryView.rounds`, `RingStyle.period`).
+
+## 27.12.2026: Runde 14 (Lauf 12 der Prüfung)
+- Menüleiste: eigene Ansicht `Views/PageTabs.swift` statt `TabShell` des Kerns (gleiche Zeichenfelder, Wörter auch bei größter Schrift, 6 pt Luft auf iPhones mit Home-Taste).
+- Ring nach dem Speichern: „Bestzeit“ steht am grünen Ring (`RingPicture.bestPlace`), „gleich“ ist grau (`RouteVerdict.line`), „schneller“ eine volle Linie mit hohlem Punkt, Legende nur schneller und langsamer.
+- `Rival`: Passt der erste Ort nicht zur Haustür, wird der Start aus dem Weg nach 8 s zurückgerechnet; je Ort zählt höchstens der Weg in doppeltem Bestzeit-Tempo. Tests: `Tests/Runde14Tests.swift`.

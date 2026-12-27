@@ -1,10 +1,8 @@
 /* Hausrunde – Texte (pt). Erzeugt aus einer gemeinsamen Tabelle, alle Sprachen gleiche Schlüssel. */
 "tab.today" = "Hoje";
 "tab.routes" = "Voltas";
-"tab.start" = "Iniciar";
 "tab.history" = "Histórico";
 "tab.me" = "Eu";
-"start.label" = "Iniciar gravação";
 "sport.run" = "Corrida";
 "sport.ride" = "Bicicleta";
 "sport.walk" = "Caminhada";
@@ -240,8 +238,9 @@
 "sum.short" = "volta mais curta";
 "sum.faster" = "mais rápido";
 "sum.slower" = "mais lento";
-"sum.same" = "igual";
 "routes.last.short" = "última mais curta";
+"today.first.title" = "Sua primeira volta";
+"today.first.start" = "Partida";
 "today.first.run" = "Corra um percurso duas vezes e ele vira sua volta de casa.";
 "today.first.ride" = "Pedale um percurso duas vezes e ele vira sua volta de casa.";
 "core.trial.notification" = "O seu teste grátis termina em breve. Se não quiser continuar, cancele pelo menos 24 horas antes do fim: Ajustes do iPhone, o seu nome, Assinaturas.";
@@ -314,4 +313,5 @@
 "sum.skip" = "Não contar como melhor tempo";
 "sum.unsure" = "Sem comparação: %@. O GPS demorou demais para marcar a partida.";
 "sum.none" = "sem comparação";
+"sum.dotted" = "Pontilhado: sem comparação.";
 "rec.unsure" = "Sem diferença: o GPS chegou tarde.";

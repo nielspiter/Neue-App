@@ -1,10 +1,8 @@
 /* Hausrunde – Texte (fr). Erzeugt aus einer gemeinsamen Tabelle, alle Sprachen gleiche Schlüssel. */
 "tab.today" = "Aujourd’hui";
 "tab.routes" = "Boucles";
-"tab.start" = "Départ";
 "tab.history" = "Historique";
 "tab.me" = "Moi";
-"start.label" = "Démarrer l’enregistrement";
 "sport.run" = "Course";
 "sport.ride" = "Vélo";
 "sport.walk" = "Marche";
@@ -240,8 +238,9 @@
 "sum.short" = "boucle plus courte";
 "sum.faster" = "plus vite";
 "sum.slower" = "plus lent";
-"sum.same" = "pareil";
 "routes.last.short" = "dernière plus courte";
+"today.first.title" = "Votre première boucle";
+"today.first.start" = "Départ";
 "today.first.run" = "Courez un parcours deux fois : il devient votre boucle.";
 "today.first.ride" = "Roulez deux fois sur un parcours : il devient votre boucle.";
 "core.trial.notification" = "Votre essai gratuit se termine bientôt. Si vous ne souhaitez pas continuer, annulez au moins 24 heures avant la fin : Réglages de l'iPhone, votre nom, Abonnements.";
@@ -314,4 +313,5 @@
 "sum.skip" = "Ne pas compter comme record";
 "sum.unsure" = "Sans comparaison : %@. Le GPS est arrivé trop tard pour situer le départ.";
 "sum.none" = "sans comparaison";
+"sum.dotted" = "En pointillés : sans comparaison.";
 "rec.unsure" = "Pas d’écart : le GPS est arrivé trop tard.";

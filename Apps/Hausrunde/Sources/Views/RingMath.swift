@@ -20,6 +20,8 @@ struct RingStyle: Equatable, Sendable {
     var hasStart = true
     /// Links bündig statt mittig.
     var leads = false
+    /// Nach dem Speichern steht „Bestzeit“ außen neben ihrem Ring.
+    var namesBest = false
     /// So viele Läufe haben je einen Ring.
     var single = 8
     /// Ältere Läufe als dichte feine Linien innen; sonst fehlen sie, und die Runde bleibt immer gleich groß.
@@ -30,7 +32,7 @@ struct RingStyle: Equatable, Sendable {
 
     static let today = RingStyle(gap: 4, least: 0.8, extra: 9, round: 44, margin: 3, newest: 3, leads: true)
     static let welcome = RingStyle(gap: 4, least: 0.8, extra: nil, round: 44, margin: 3.5, newest: nil)
-    static let saved = RingStyle(gap: 4.4, least: 0.8, extra: 10, round: 52, margin: 11.5, best: 3, newest: 3.5, newestBest: 4)
+    static let saved = RingStyle(gap: 4.4, least: 0.8, extra: 10, round: 52, margin: 11.5, best: 3, newest: 3.5, newestBest: 4, namesBest: true)
     /// Kleines Bild: Mehr als sechs Ringe liefen zu einer grauen Fläche zusammen.
     static let list = RingStyle(gap: 2.6, least: 1, extra: 3.9, round: 16, margin: 1.1, line: 2.5, ring: 0.9, best: 2.2, newest: 1.5, newestBest: 2.2,
                                 hasEdge: false, hasStart: false, single: 6, hasOld: false, points: 120, cell: 3)
@@ -145,7 +147,13 @@ struct RingPicture: Sendable, Equatable {
         // Neben dem genannten Kilometer steht sein Name. Fehlt dafür der Platz, wird die Runde etwas kleiner, aber nie niedriger als 60 pt.
         let spare = min(size.width, size.height) / 2 - RingLayout.inset(count: count, style: style) - 30
         var out = drawn(shape: shape, size: size, count: count, best: best, style: style, verdicts: verdicts, most: most, reversed: reversed, ringsToo: ringsToo, free: 0)
-        for free in [8, 16, 24, 32] as [CGFloat] where free <= spare && out.parts.contains(where: \.isMost) && out.markBox(nameSize) == nil {
+        // Dasselbe gilt für das Wort „Bestzeit“ nach dem Speichern.
+        func lacksRoom() -> Bool {
+            let mark = out.markBox(nameSize)
+            if out.parts.contains(where: \.isMost), mark == nil { return true }
+            return style.namesBest && out.hasOtherBest && out.bestPlace(bestSize, beside: mark) == nil
+        }
+        for free in [8, 16, 24, 32] as [CGFloat] where free <= spare && lacksRoom() {
             out = drawn(shape: shape, size: size, count: count, best: best, style: style, verdicts: verdicts, most: most, reversed: reversed, ringsToo: ringsToo, free: free)
         }
         return out
@@ -153,6 +161,11 @@ struct RingPicture: Sendable, Equatable {
 
     /// Platz für „km 12“ oder „0,4 km“ in 17 pt.
     static let nameSize = CGSize(width: 52, height: 25)
+    /// Platz für „Melhor tempo“ in 13 pt.
+    static let bestSize = CGSize(width: 84, height: 19)
+
+    /// Der grüne Ring ist nicht der neueste: Dann braucht er seinen Namen, sonst nennt ihn die Überschrift.
+    var hasOtherBest: Bool { rings.contains { $0.isBest && !$0.isNewest } }
 
     private static func drawn(shape: [GeoPoint], size: CGSize, count: Int, best: Int?, style: RingStyle, verdicts: [RouteVerdict], most: [Bool],
                               reversed: Bool, ringsToo: Bool, free: CGFloat) -> RingPicture {
@@ -366,6 +379,25 @@ struct RingPicture: Sendable, Equatable {
             }
         }
         return nil
+    }
+
+    /// Wo „Bestzeit“ steht: außen neben der Runde, mit dem kürzesten Strich zum grünen Ring, lieber oben als unten, frei von `mark` („km 6“). `edge`: Ende des Strichs.
+    func bestPlace(_ text: CGSize, beside mark: CGRect?) -> (box: CGRect, foot: CGPoint, edge: CGPoint)? {
+        guard let best = rings.first(where: { $0.isBest && !$0.isNewest }), let outer = rings.last?.points, outer.count > 8, line.count > 1 else { return nil }
+        let thick = parts.filter(\.isMost).flatMap(\.points), frame = CGRect(origin: .zero, size: size)
+        var found: (cost: CGFloat, box: CGRect, foot: CGPoint, edge: CGPoint)?
+        for k in 0..<36 {
+            guard let box = place(text, at: k * outer.count / 36, of: outer, ring: outer), frame.contains(box) else { continue }
+            if let mark, box.intersects(mark.insetBy(dx: -8, dy: -4)) { continue }
+            let foot = best.points[Self.closest(to: CGPoint(x: box.midX, y: box.midY), on: best.points)]
+            let near = box.insetBy(dx: -4, dy: 0), edge = CGPoint(x: min(near.maxX, max(near.minX, foot.x)), y: min(near.maxY, max(near.minY, foot.y)))
+            // Der Strich kreuzt nur den Ring dieses Laufs, nie den dicken Kilometer oder „km 6“.
+            let stem = (0...12).map { CGPoint(x: foot.x + (edge.x - foot.x) * CGFloat($0) / 12, y: foot.y + (edge.y - foot.y) * CGFloat($0) / 12) }
+            if stem.contains(where: { p in thick.contains { hypot($0.x - p.x, $0.y - p.y) < 8 } || mark?.insetBy(dx: -4, dy: 0).contains(p) == true }) { continue }
+            let cost = hypot(edge.x - foot.x, edge.y - foot.y) + (box.midY > size.height / 2 ? 10 : 0)
+            if cost < found?.cost ?? .infinity { found = (cost: cost, box: box, foot: foot, edge: edge) }
+        }
+        return found.map { (box: $0.box, foot: $0.foot, edge: $0.edge) }
     }
 
     /// Der nächste Streckenpunkt, ohne Rücksicht auf hin und zurück: Eine offene Strecke hat nur einen Weg.

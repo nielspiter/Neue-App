@@ -1,10 +1,8 @@
 /* Hausrunde – Texte (it). Erzeugt aus einer gemeinsamen Tabelle, alle Sprachen gleiche Schlüssel. */
 "tab.today" = "Oggi";
 "tab.routes" = "Giri";
-"tab.start" = "Via";
 "tab.history" = "Storico";
 "tab.me" = "Io";
-"start.label" = "Avvia registrazione";
 "sport.run" = "Corsa";
 "sport.ride" = "Bici";
 "sport.walk" = "Camminata";
@@ -240,8 +238,9 @@
 "sum.short" = "giro più corto";
 "sum.faster" = "più veloce";
 "sum.slower" = "più lento";
-"sum.same" = "uguale";
 "routes.last.short" = "ultima più corta";
+"today.first.title" = "Il tuo primo giro";
+"today.first.start" = "Partenza";
 "today.first.run" = "Corri un percorso due volte e diventa il tuo giro di casa.";
 "today.first.ride" = "Fai un percorso in bici due volte e diventa il tuo giro di casa.";
 "core.trial.notification" = "La tua prova gratuita termina presto. Se non vuoi continuare, annulla almeno 24 ore prima della fine: Impostazioni iPhone, il tuo nome, Abbonamenti.";
@@ -314,4 +313,5 @@
 "sum.skip" = "Non contare come record";
 "sum.unsure" = "Senza confronto: %@. Il GPS è arrivato tardi per fissare la partenza.";
 "sum.none" = "senza confronto";
+"sum.dotted" = "Punteggiato: senza confronto.";
 "rec.unsure" = "Nessun distacco: il GPS è arrivato tardi.";

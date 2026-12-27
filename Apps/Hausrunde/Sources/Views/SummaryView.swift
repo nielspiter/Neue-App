@@ -297,6 +297,7 @@ struct SummaryView: View {
 
     /// Anzeige „Größerer Text“ (320 pt).
     @State private var wide: CGFloat = 0
+    @ScaledMetric(relativeTo: .subheadline) private var bestSize: CGFloat = 13
     private var isNarrow: Bool { wide > 0 && wide < 320 }
 
     /// Was zur Zahl zu sagen ist: neue Bestzeit, warum ein Lauf nicht zählt, und der eine Satz zur Lupe.
@@ -330,6 +331,7 @@ struct SummaryView: View {
         }
         if let meters = look.bestShort { remark(T("best.short", meters)).padding(.top, 4) }
         if look.isStartUnsure { remark(T("sum.unsure", T(Prefs.miles ? "split.mi" : "split.km", 1))).padding(.top, 4) }
+        else if look.whole.isEmpty, RouteVerdict.each(look.gaps).contains(.unknown) { remark(T("sum.dotted")).padding(.top, 4) }
         if let pause = unknownPause { remark(T("sum.unknownpause", Units.pause(pause))).padding(.top, 4) }
     }
 
@@ -370,18 +372,14 @@ struct SummaryView: View {
     /// Nur ganze Läufe legen sich als Ring in Farben um die Runde.
     private var isWhole: Bool { look.fit == .whole }
 
-    /// Die Farberklärung nennt genau die Linien, die im Bild sind. Bei neuer Bestzeit gibt es nur einen farbigen Ring, und der Titel nennt ihn.
+    /// Zwei Farben: schneller und langsamer. Den grünen Ring nennt sein Wort am Bild, bei neuer Bestzeit der Titel.
     @ViewBuilder private func legend(_ look: Look) -> some View {
         if showsRing, let ring = look.ring {
-            if ring.last.isCompared {
-                RouteLegend(showsBest: true, showsUnknown: ring.last.hasUnknown)
-            } else if !ring.isBest, ring.rings.contains(true) {
-                RouteLegend(showsBest: true, showsVerdicts: false)
-            }
+            if ring.last.isCompared { RouteLegend() }
         } else if hasColors(look) {
             // Nicht die ganze Runde: Farben gibt es erst beim Berühren. Der Platz bleibt frei, damit die Linie dabei nicht unter dem Finger springt.
             let hidden = !look.whole.isEmpty && selected == nil
-            RouteLegend(showsUnknown: RouteVerdict.each(look.gaps).contains(.unknown)).opacity(hidden ? 0 : 1).accessibilityHidden(hidden)
+            RouteLegend().opacity(hidden ? 0 : 1).accessibilityHidden(hidden)
         }
     }
 
@@ -500,7 +498,9 @@ struct SummaryView: View {
                             .scaleEffect(1 - 0.22 * away).opacity(1 - away)
                     }
                     GeometryReader { geo in
-                        RingLoader(plan: ring.plan, size: geo.size, shape: { ring.shape }) { RingDrawing(picture: $0, grow: grow, mark: mark) }
+                        RingLoader(plan: ring.plan, size: geo.size, shape: { ring.shape }) {
+                            RingDrawing(picture: $0, grow: grow, mark: mark, bestName: ring.isBest ? nil : T("routes.best"), bestSize: min(bestSize, 20))
+                        }
                     }
                     .opacity(away)
                 }

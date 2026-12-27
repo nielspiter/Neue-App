@@ -1,10 +1,8 @@
 /* Hausrunde – Texte (nl). Erzeugt aus einer gemeinsamen Tabelle, alle Sprachen gleiche Schlüssel. */
 "tab.today" = "Vandaag";
 "tab.routes" = "Rondes";
-"tab.start" = "Start";
 "tab.history" = "Geschiedenis";
 "tab.me" = "Ik";
-"start.label" = "Opname starten";
 "sport.run" = "Hardlopen";
 "sport.ride" = "Fiets";
 "sport.walk" = "Wandelen";
@@ -240,8 +238,9 @@
 "sum.short" = "kortere ronde";
 "sum.faster" = "sneller";
 "sum.slower" = "langzamer";
-"sum.same" = "gelijk";
 "routes.last.short" = "laatst korter";
+"today.first.title" = "Je eerste ronde";
+"today.first.start" = "Start";
 "today.first.run" = "Loop een route twee keer en hij wordt je thuisronde.";
 "today.first.ride" = "Fiets een route twee keer en hij wordt je thuisronde.";
 "core.trial.notification" = "Je gratis proefperiode loopt binnenkort af. Wil je niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: iPhone-instellingen, je naam, Abonnementen.";
@@ -314,4 +313,5 @@
 "sum.skip" = "Niet als beste tijd tellen";
 "sum.unsure" = "Geen vergelijking: %@. De gps kwam te laat om de start te bepalen.";
 "sum.none" = "niet vergeleken";
+"sum.dotted" = "Gestippeld: geen vergelijking.";
 "rec.unsure" = "Geen verschil: de gps kwam te laat.";

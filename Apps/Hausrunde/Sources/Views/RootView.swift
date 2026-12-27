@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menüleiste: Heute · Runden · [Start] · Verlauf · Ich.
+/// Menüleiste: Heute · Runden · Verlauf · Ich. Gestartet wird auf „Heute“ und in jeder Runde.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.scenePhase) private var scenePhase
@@ -20,7 +20,7 @@ struct RootView: View {
     @State private var interrupted: Recording?
 
     var body: some View {
-        TabShell(
+        PageTabs(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "flag.checkered") {
                     TodayView(onStart: start, today: day.today)
@@ -35,12 +35,7 @@ struct RootView: View {
                     MeView()
                 }
             ],
-            selection: $tab,
-            scanLabel: T("start.label"),
-            scanTitle: T("tab.start"),
-            // Gestartet wird auf „Heute“ und in jeder Runde; ein schwebender Knopf verdeckte nur Zeilen.
-            hidesScanButtonOn: ["today", "routes", "history", "me"],
-            onScan: { start(AppRecipe.mainSport, nil) }
+            selection: $tab
         )
         .fullScreenCover(isPresented: $showRecord) {
             RecordView { result in

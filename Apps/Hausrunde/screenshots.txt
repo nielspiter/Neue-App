@@ -30,6 +30,7 @@ light
 7c-runden-lange-namen -shotStage 2 -seedDemo YES -startTab routes -shotNames YES -shotMany YES
 8-verlauf -shotStage 2 -seedDemo YES -startTab history
 8c-verlauf-unten -shotStage 2 -seedDemo YES -startTab history -shotBottom YES
+8d-verlauf-lange-namen -shotStage 2 -seedDemo YES -startTab history -shotNames YES -shotBottom YES
 8b-verlauf-monat -shotStage 2 -seedDemo YES -startTab history -shotScope month
 9-ich -shotStage 2 -seedDemo YES -startTab me
 9b-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotBottom YES
@@ -39,6 +40,8 @@ light
 29-neue-runde -shotStage 2 -seedDemo YES -shotOffer YES
 30-heute-60-laeufe -shotStage 2 -seedDemo YES -shotMany YES
 14-erster-tag -shotStage 2 -shotEmpty YES
+14b-erster-tag-es -shotStage 2 -shotEmpty YES -AppleLanguages (es) -AppleLocale es_ES
+14c-erster-tag-groesste-schrift -shotStage 2 -shotEmpty YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 15-heute-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 16-aufzeichnen-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 16b-pausiert-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -shotRecord pause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

@@ -13,6 +13,9 @@ struct HistoryView: View {
     @State private var open: Activity?
     @State private var showsPlus = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var width: CGFloat = 0
+    /// Schmales iPhone: Die Länge steht unter dem Namen, damit er genug Platz hat.
+    private var isNarrow: Bool { width > 0 && width < 350 }
 
     private var cal: Calendar {
         var c = Calendar(identifier: .iso8601)
@@ -47,6 +50,7 @@ struct HistoryView: View {
             .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 24)
         }
         .hrPage()
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .fullScreenCover(isPresented: $showsPlus) { PlusView() }
         #if DEBUG
         .task {
@@ -163,8 +167,13 @@ struct HistoryView: View {
         return T("history.kwRange", cal.component(.weekOfYear, from: start), start.formatted(f), end.formatted(f))
     }
 
+    /// „Lauf“, „Lauf · Apple Health“: Woher die Einheit kommt, steht nur da, wenn sie nicht auf diesem iPhone aufgezeichnet wurde. `way`: Länge auf dem schmalen iPhone.
+    static func kind(_ a: Activity, way: String? = nil) -> String {
+        [a.sport.title, way, a.source == .iphone ? nil : a.source.title].compactMap { $0 }.joined(separator: " · ")
+    }
+
     private func row(_ a: Activity) -> some View {
-        let large = typeSize.isAccessibilitySize
+        let large = typeSize.isAccessibilitySize, way = "\(Units.distance(a.distance)) \(Units.distanceUnit)", isBelow = isNarrow && !large
         // Bei sehr großer Schrift untereinander, bündig links.
         let line = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
         return Button { open = a } label: {
@@ -177,16 +186,16 @@ struct HistoryView: View {
                 }
                 .frame(width: large ? nil : 34)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(routes.first { $0.id == a.routeID }?.name ?? T("history.free"))
-                        .font(S.text(16, weight: .semibold)).foregroundStyle(S.ink).lineLimit(large ? 2 : 1)
-                    Text("\(a.sport.title) · \(a.source.title)").font(S.text(13)).foregroundStyle(S.sub)
+                    // Der Name bricht um, nie wird er gekürzt.
+                    Text(verbatim: Hyphens.soft(routes.first { $0.id == a.routeID }?.name ?? T("history.free")))
+                        .font(S.text(16, weight: .semibold)).foregroundStyle(S.ink)
+                    Text(verbatim: Self.kind(a, way: isBelow ? way : nil)).font(S.text(13)).foregroundStyle(S.sub)
                 }
-                if !large { Spacer() }
-                HStack(alignment: .firstTextBaseline, spacing: 2) {
-                    Text("\(Units.distance(a.distance)) \(Units.distanceUnit)").font(S.num(17)).foregroundStyle(S.ink)
-                }
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                if !large { Spacer(minLength: 0) }
+                if !isBelow { Text(way).font(S.num(17)).foregroundStyle(S.ink).lineLimit(1).fixedSize() }
                 Text(RouteMath.durationText(a.moving)).font(S.num(17, bold: false)).foregroundStyle(S.ink)
-                    .frame(minWidth: large ? nil : 48, alignment: large ? .leading : .trailing)
+                    .lineLimit(1).fixedSize().frame(minWidth: large ? nil : 48, alignment: large ? .leading : .trailing)
             }
             .monospacedDigit()
             .padding(.vertical, 6)

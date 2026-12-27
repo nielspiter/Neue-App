@@ -172,6 +172,9 @@ struct RingDrawing: View, Animatable {
     var valueSizes: [CGFloat] = []
     /// Name des Kilometers, den der Satz nennt („km 6“), außen neben seinem Stück.
     var mark: String?
+    /// „Bestzeit“ mit einem Strich zu ihrem Ring, außen neben der Runde.
+    var bestName: String?
+    var bestSize: CGFloat = 13
     /// Der gewählte Lauf (0 = ältester): Sein Ring steht kräftig in Tinte, die anderen treten zurück; Grün bleibt.
     var chosen: Int?
 
@@ -188,7 +191,8 @@ struct RingDrawing: View, Animatable {
             rings(ctx, light: light)
             track(ctx)
             stems(ctx)
-            name(ctx)
+            let named = name(ctx)
+            best(ctx, beside: named)
             runner(ctx)
         }
         .accessibilityHidden(true)
@@ -227,6 +231,7 @@ struct RingDrawing: View, Animatable {
                 var own = ctx
                 if grow < 1 { own.clip(to: path.strokedPath(StrokeStyle(lineWidth: 12, lineCap: .butt, lineJoin: .round))) }
                 for part in picture.parts { own.stroke(part, even: style.newest ?? 1) }
+                for part in picture.parts { own.mark(part) }
             } else if ring.isNewest, let width = style.newest {
                 ctx.stroke(path, with: .color(S.ink), style: Self.round(width))
             } else {
@@ -254,17 +259,36 @@ struct RingDrawing: View, Animatable {
             for part in picture.parts where part.verdict == .even { ctx.stroke(part, even: picture.style.line) }
             for part in picture.parts where part.verdict != .even && !part.isMost { ctx.stroke(part, even: picture.style.line) }
             for part in picture.parts where part.isMost { ctx.stroke(part, even: picture.style.line) }
+            for part in picture.parts { ctx.mark(part) }
         } else {
             ctx.stroke(path, with: .color(S.ink), style: Self.round(picture.style.line))
         }
         if picture.style.hasStart, let start = picture.line.first { ctx.dot(start, radius: 6, color: S.ink) }
     }
 
-    private func name(_ ctx: GraphicsContext) {
-        guard let mark, grow >= 1, let part = picture.parts.first(where: \.isMost) else { return }
+    /// Schreibt „km 6“ und gibt zurück, wo es steht.
+    private func name(_ ctx: GraphicsContext) -> CGRect? {
+        guard let mark, grow >= 1, let part = picture.parts.first(where: \.isMost) else { return nil }
         let text = ctx.resolve(Text(verbatim: mark).font(.custom("Jost-SemiBold", fixedSize: 17)).foregroundStyle(part.verdict.color))
-        guard let box = picture.markBox(text.measure(in: picture.size)) ?? picture.markBox(RingPicture.nameSize) else { return }
+        guard let box = picture.markBox(text.measure(in: picture.size)) ?? picture.markBox(RingPicture.nameSize) else { return nil }
         ctx.draw(text, at: CGPoint(x: box.midX, y: box.midY))
+        return box
+    }
+
+    private func best(_ ctx: GraphicsContext, beside mark: CGRect?) {
+        guard let bestName, grow >= 1 else { return }
+        // Passt das Wort in der größeren Schrift nirgends hin, steht es in 13 pt da.
+        for size in bestSize > 13 ? [bestSize, 13] : [13] {
+            let text = ctx.resolve(Text(verbatim: bestName).font(.custom("Jost-Medium", fixedSize: size)).foregroundStyle(S.ink))
+            guard let place = picture.bestPlace(text.measure(in: picture.size), beside: mark) else { continue }
+            var stem = Path()
+            stem.move(to: place.foot)
+            stem.addLine(to: place.edge)
+            ctx.stroke(stem, with: .color(S.ink), style: Self.round(1))
+            ctx.fill(Path(ellipseIn: CGRect(x: place.foot.x - 3, y: place.foot.y - 3, width: 6, height: 6)), with: .color(S.ink))
+            ctx.draw(text, at: CGPoint(x: place.box.midX, y: place.box.midY))
+            return
+        }
     }
 
     private func stems(_ ctx: GraphicsContext) {
@@ -307,25 +331,30 @@ extension GraphicsContext {
         fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)), with: .color(color))
     }
 
-    /// Die Form sagt dasselbe wie die Farbe: gleich = dünn schwarz, langsamer = dick und voll, schneller = zwei dünne Linien.
-    /// Ohne Vergleich = graue Punkte.
-    func stroke(_ path: Path, verdict: RouteVerdict, width: CGFloat, opacity: Double = 1, cap: CGLineCap = .butt) {
+    /// Hohler Punkt auf einem schnelleren Stück, wie vor seiner Zahl in der Tafel.
+    func ring(_ p: CGPoint) {
+        fill(Path(ellipseIn: CGRect(x: p.x - 5.5, y: p.y - 5.5, width: 11, height: 11)), with: .color(S.bg))
+        stroke(Path(ellipseIn: CGRect(x: p.x - 4.4, y: p.y - 4.4, width: 8.8, height: 8.8)), with: .color(S.ahead), lineWidth: 2.2)
+    }
+
+    func mark(_ part: RingPicture.Part) {
+        if part.verdict == .faster, !part.isBack, !part.points.isEmpty { ring(part.points[part.points.count / 2]) }
+    }
+
+    /// Die Form sagt dasselbe wie die Farbe: gleich = dünn und grau, langsamer = voll, schneller = voll mit hohlem Punkt (`ring`), ohne Vergleich = graue Punkte.
+    func stroke(_ path: Path, verdict: RouteVerdict, width: CGFloat, opacity: Double = 1, color: Color? = nil) {
         if verdict == .unknown {
             stroke(path, with: .color(verdict.color.opacity(opacity)), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round, dash: [0.01, 5.6]))
             return
         }
-        let style = StrokeStyle(lineWidth: width, lineCap: cap, lineJoin: .round)
-        stroke(path, with: .color(verdict.color.opacity(opacity)), style: style)
-        if verdict == .faster {
-            stroke(path, with: .color(S.bg), style: StrokeStyle(lineWidth: max(0, width - 3.4), lineCap: cap, lineJoin: .round))
-        }
+        stroke(path, with: .color((color ?? verdict.line).opacity(opacity)), style: StrokeStyle(lineWidth: width, lineCap: .butt, lineJoin: .round))
     }
 
     func stroke(_ part: RingPicture.Part, even: CGFloat) {
         var path = Path()
         path.addLines(part.points)
         if part.isLoop { path.closeSubpath() }
-        // Die Rückseite einer offenen Strecke misst nichts: fein und grau wie die Ringe davor, denn Schwarz heißt „gleich“.
+        // Die Rückseite einer offenen Strecke misst nichts: fein wie die Ringe davor, „gleich“ ist dreimal so dick.
         if part.isBack { return stroke(path, with: .color(S.ring), style: RingDrawing.round(1)) }
         stroke(path, verdict: part.verdict, width: part.verdict == .even ? even : part.verdict.width(isMost: part.isMost))
     }
