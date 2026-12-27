@@ -37,6 +37,7 @@ enum BefundArt: String, CaseIterable, Codable, Sendable {
 
     /// Farbstich ist Geschmack: wird nie ungefragt gerichtet.
     var istFarbe: Bool { self == .zuBlau || self == .zuWarm }
+    var istLicht: Bool { self == .dunkel || self == .hell || self == .gesichtImSchatten }
 }
 
 /// Ein Befund: was nicht stimmt, wie stark, und ob die App es reparieren kann.
@@ -83,6 +84,31 @@ enum BefundRegeln {
         }
     }
 
+    /// Was sich von Hand einstellen lässt: Helligkeit und Horizont immer, auch ohne Befund, dazu die gefundene Farbe.
+    /// Ein schiefer Horizont wird oft nicht erkannt (docs/messung.md); dann dreht der Nutzer selbst.
+    static func einstellbar(_ befunde: [Befund]) -> [BefundArt] {
+        var liste = befunde.filter(\.reparierbar).map(\.art)
+        if !liste.contains(where: \.istLicht) { liste.append(.dunkel) }
+        if !liste.contains(.horizont) { liste.append(.horizont) }
+        return liste.sorted { reihe($0) < reihe($1) }
+    }
+
+    /// Womit das Einstellen beginnt: mit der gefundenen Sache, sonst mit der Helligkeit.
+    static func zuerst(_ befunde: [Befund]) -> BefundArt {
+        befunde.filter(\.reparierbar).map(\.art).min { reihe($0) < reihe($1) } ?? .dunkel
+    }
+
+    /// Licht zuerst, Farbe zuletzt.
+    private static func reihe(_ art: BefundArt) -> Int {
+        switch art {
+        case .dunkel, .hell: return 0
+        case .gesichtImSchatten: return 1
+        case .horizont: return 2
+        case .zuBlau, .zuWarm: return 3
+        case .unscharf: return 4
+        }
+    }
+
     enum Pruefpunkt: String, CaseIterable { case horizont, licht, farbe, schaerfe }
 
     /// Was sich an diesem Foto nicht beurteilen ließ. Darüber sagt die App nichts, statt „in Ordnung“ zu behaupten.
@@ -126,6 +152,20 @@ struct Korrektur: Equatable, Codable, Sendable {
         return k
     }
 
+    /// Die einzige Sache, die der Hauptknopf richtet: Ihre fünf Stufen stehen gleich unter dem Befund. Farbe zählt nicht, sie ist Geschmack.
+    static func einzige(_ befunde: [Befund]) -> Befund? {
+        let liste = befunde.filter { $0.reparierbar && !$0.art.istFarbe }
+        return liste.count == 1 ? liste[0] : nil
+    }
+
+    /// Was unter dem Befund gerade gewählt ist: der Vorschlag, bei nur einer Sache deren angetippte Stufe (0 bis 4, 2 = Vorschlag).
+    static func gewaehlt(_ befunde: [Befund], stufe: Int) -> Korrektur {
+        let k = vorschlag(fuer: befunde, mitFarbe: false)
+        guard let art = einzige(befunde)?.art else { return k }
+        let werte = stufenWerte(art, vorschlag: k.wert(art))
+        return werte.indices.contains(stufe) ? k.mit(art, werte[stufe]) : k
+    }
+
     /// Fünf Stufen für die Streifen einer Sache. Streifen 1 = Original, 3 = Vorschlag, 5 = doppelt so viel.
     /// Ohne Vorschlag (0) liegt das Original in der Mitte, daneben je eine halbe und eine ganze Stufe.
     static func stufenWerte(_ art: BefundArt, vorschlag v: Double) -> [Double] {
@@ -138,8 +178,23 @@ struct Korrektur: Equatable, Codable, Sendable {
         stufenWerte(art, vorschlag: v).map { Korrektur().mit(art, $0) }
     }
 
-    /// Ein ganzer Schritt: 1 Blende, 1 Grad, 12 Prozent Blau/Rot.
-    static func einheit(_ art: BefundArt) -> Double { art.istFarbe ? 12 : 1 }
+    /// Ein ganzer Schritt: 1 Blende, 4 Grad, 12 Prozent Blau/Rot. Beim Drehen steht links, was nach links dreht (Plus).
+    static func einheit(_ art: BefundArt) -> Double {
+        if art == .horizont { return -4 }
+        return art.istFarbe ? 12 : 1
+    }
+
+    /// So weit reicht der Schieber: immer vom Original aus in beide Richtungen, damit sich auch ein falscher Vorschlag umkehren lässt.
+    /// Nur Schatten lassen sich allein aufhellen.
+    static func reichweite(_ art: BefundArt, vorschlag v: Double) -> ClosedRange<Double> {
+        let ende: Double
+        switch art {
+        case .horizont: ende = max(BefundRegeln.horizontBisGrad, 2 * abs(v))
+        case .zuBlau, .zuWarm: ende = max(24, 2 * abs(v)).rounded(.up)
+        case .dunkel, .hell, .gesichtImSchatten, .unscharf: ende = max(2, 2 * abs(v))
+        }
+        return begrenzt(art, -ende)...begrenzt(art, ende)
+    }
 
     static func begrenzt(_ art: BefundArt, _ wert: Double) -> Double {
         switch art {

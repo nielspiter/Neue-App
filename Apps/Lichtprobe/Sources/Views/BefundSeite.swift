@@ -33,8 +33,10 @@ struct BefundSeite: View {
     var body: some View {
         Group {
             if let art = streifen, let vorschau = pruefung.vorschau {
-                StreifenSeite(vorschau: vorschau, befunde: pruefung.befunde, punkte: punkte, mitGesicht: pruefung.messung?.gesicht != nil,
-                              korrektur: pruefung.korrektur, art: art, abbrechen: { streifen = nil }) { k in
+                StreifenSeite(vorschau: vorschau, befunde: pruefung.befunde, punkte: BefundRegeln.einstellbar(pruefung.befunde),
+                              mitGesicht: pruefung.messung?.gesicht != nil,
+                              korrektur: fertig ? pruefung.korrektur : Korrektur.gewaehlt(pruefung.befunde, stufe: stufe),
+                              art: art, abbrechen: { streifen = nil }) { k in
                     streifen = nil
                     stufe = 2
                     richten(k)
@@ -43,7 +45,9 @@ struct BefundSeite: View {
                 seite
             }
         }
-        .sheet(item: $teilen) { TeilenBlatt(datei: $0.datei).presentationDetents([.medium, .large]) }
+        .sheet(item: $teilen) { ziel in
+            TeilenBlatt(datei: ziel.datei) { insArchiv() }.presentationDetents([.medium, .large])
+        }
         .onAppear {
             if fertig { still = true; kante = 0 } else { kante = startKante }
         }
@@ -60,10 +64,7 @@ struct BefundSeite: View {
     // MARK: Stufen unter dem Befund
 
     /// Die einzige Sache, die der Hauptknopf richtet: Ihre fünf Stufen stehen gleich unter dem Befund.
-    private var einzige: Befund? {
-        let liste = BefundText.richtbar(pruefung.befunde)
-        return liste.count == 1 ? liste[0] : nil
-    }
+    private var einzige: Befund? { Korrektur.einzige(pruefung.befunde) }
 
     private func vorschlag(_ art: BefundArt) -> Double { StreifenSeite.vorschlag(art, pruefung.befunde) }
 
@@ -214,22 +215,18 @@ struct BefundSeite: View {
         } else {
             VStack(spacing: 6) {
                 NebenKnopf(titel: T("befund.anderes"), farbe: Farbe.akzent, aktion: onWaehlen)
-                if pruefung.befunde.isEmpty { Verweis(titel: T("befund.selbst")) { streifen = .dunkel } }
+                Verweis(titel: T("befund.selbst")) { streifen = BefundRegeln.zuerst(pruefung.befunde) }
             }
         }
     }
 
     /// Der Hauptknopf nimmt den Vorschlag oder die angetippte Stufe. Farbe bleibt, wie sie ist, nie ungefragt.
-    private func allesRichten() {
-        guard let art = einzige?.art else { return richten(Korrektur.vorschlag(fuer: pruefung.befunde, mitFarbe: false)) }
-        richten(Korrektur().mit(art, Korrektur.stufenWerte(art, vorschlag: vorschlag(art))[stufe]))
-    }
+    private func allesRichten() { richten(Korrektur.gewaehlt(pruefung.befunde, stufe: stufe)) }
 
-    /// Richtet das Foto und legt einen Archiv-Eintrag an. Die Linie läuft dabei nach links hinaus.
+    /// Richtet das Foto. Die Linie läuft dabei nach links hinaus. Ins Archiv kommt es erst, wenn es gesichert oder geteilt ist.
     private func richten(_ k: Korrektur) {
         guard !rechnet else { return }
-        pruefung.korrektur = k
-        pruefung.gesichert = false
+        pruefung.uebernehmen(k)
         rechnet = true
         meldung = nil
         Task { @MainActor in
@@ -241,19 +238,16 @@ struct BefundSeite: View {
                 kante = 0
                 still = true
             }
-            await archivieren(zeit)
+            // Nur für Bildschirmfotos (`-shotGesichert YES`): die Seite nach dem Sichern, ohne wirklich zu sichern.
+            if UserDefaults.standard.bool(forKey: "shotGesichert") { pruefung.gesichert = true }
             Bildwerk.fotoBereit()
         }
     }
 
-    /// Eine nachgestellte Fassung ersetzt den Eintrag desselben Fotos. Unverändertes kommt nicht ins Archiv.
-    private func archivieren(_ zeit: Date?) async {
-        guard !pruefung.istBeispiel else { return }
-        let neu = pruefung.korrektur == Korrektur() ? nil : await pruefung.abzug()
-        guard pruefung.zeit == zeit else { return }
-        if let alt = pruefung.eintrag, alt.modelContext != nil { context.delete(alt) }
-        if let neu { context.insert(neu) }
-        pruefung.eintrag = neu
+    /// Nach dem Teilen. Gesichert wird in `sichern()` eingetragen.
+    private func insArchiv() {
+        let zeit = pruefung.zeit
+        Task { @MainActor in pruefung.eintragen(await pruefung.archivEintrag(), zeit: zeit, in: context) }
     }
 
     // MARK: Ergebnis
@@ -261,8 +255,11 @@ struct BefundSeite: View {
     @ViewBuilder
     private var ergebnis: some View {
         Satz(pruefung.gesichert ? T("ergebnis.gesichert") : BefundText.ergebnisSatz(pruefung.befunde, korrektur: pruefung.korrektur))
-        Beitext(meldung ?? hinweis).padding(.top, 8)
+        if let text = meldung ?? (unveraendert ? nil : hinweis) { Beitext(text).padding(.top, 8) }
     }
+
+    /// Alles auf Original gestellt: Eine Kopie davon wäre nur ein doppeltes Foto.
+    private var unveraendert: Bool { pruefung.korrektur == Korrektur() }
 
     /// Vor dem Sichern: Es wird eine Kopie, und was diese Kopie nicht mehr kann.
     private var hinweis: String {
@@ -274,33 +271,14 @@ struct BefundSeite: View {
             HStack(spacing: 12) {
                 if pruefung.gesichert {
                     HauptKnopf(titel: T("ergebnis.naechstes")) { onWaehlen() }
+                } else if unveraendert {
+                    HauptKnopf(titel: T("befund.anderes")) { onWaehlen() }
                 } else {
                     HauptKnopf(titel: T("ergebnis.sichern"), aktiv: !rechnet) { sichern() }
                 }
                 teilenKnopf
             }
-            Verweis(titel: T(arten.contains(.horizont) && arten.contains(pruefung.lichtArt) ? "ergebnis.aendern.beides" : "ergebnis.aendern")) {
-                streifen = punkte.first ?? .dunkel
-            }
-        }
-    }
-
-    /// Umschalter der Streifen: die gefundenen Punkte. Nach dem Richten lässt sich die Helligkeit auch ohne Befund ändern.
-    private var punkte: [BefundArt] {
-        var liste = pruefung.befunde.filter(\.reparierbar).map(\.art)
-        // Licht zuerst, Farbe zuletzt.
-        liste.sort { Self.reihe($0) < Self.reihe($1) }
-        if fertig || liste.isEmpty, !liste.contains(pruefung.lichtArt) { liste.insert(.dunkel, at: 0) }
-        return liste
-    }
-
-    private static func reihe(_ art: BefundArt) -> Int {
-        switch art {
-        case .dunkel, .hell: return 0
-        case .gesichtImSchatten: return 1
-        case .horizont: return 2
-        case .zuBlau, .zuWarm: return 3
-        case .unscharf: return 4
+            Verweis(titel: T("befund.selbst")) { streifen = BefundRegeln.zuerst(pruefung.befunde) }
         }
     }
 
@@ -308,8 +286,9 @@ struct BefundSeite: View {
     private var teilenKnopf: some View {
         Button {
             bereitetVor = true
+            meldung = nil
             Task { @MainActor in
-                if let url = await pruefung.teilDatei() { teilen = TeilenZiel(datei: url) } else { meldung = T("ergebnis.fehler") }
+                if let url = await pruefung.teilDatei() { teilen = TeilenZiel(datei: url) } else { meldung = T("teilen.fehler") }
                 bereitetVor = false
             }
         } label: {
@@ -339,8 +318,10 @@ struct BefundSeite: View {
         Task { @MainActor in
             defer { rechnet = false }
             let zeit = pruefung.zeit
+            let eintrag = await pruefung.archivEintrag()
             guard let datei = await pruefung.datei() else { meldung = T("ergebnis.fehler"); return }
             let ausgang = await Bildwerk.inFotosSichern(datei)
+            if ausgang == .gesichert { pruefung.eintragen(eintrag, zeit: zeit, in: context) }
             guard pruefung.zeit == zeit else { return }
             switch ausgang {
             case .gesichert:
@@ -358,7 +339,7 @@ struct BefundSeite: View {
         let d = UserDefaults.standard
         guard d.bool(forKey: "seedDemo"), !fertig else { return }
         if d.bool(forKey: "openStreifen") {
-            streifen = punkte.first
+            streifen = BefundRegeln.zuerst(pruefung.befunde)
         } else if let art = d.string(forKey: "openStreifenArt").flatMap(BefundArt.init(rawValue:)) {
             streifen = art
         } else if d.bool(forKey: "shotRichten") {
@@ -367,11 +348,6 @@ struct BefundSeite: View {
             Bildwerk.fotoBereit()
         }
     }
-}
-
-extension Pruefung {
-    /// Der Licht-Befund (auch „Person im Schatten“), sonst die Helligkeit.
-    var lichtArt: BefundArt { befunde.first { [.dunkel, .hell, .gesichtImSchatten].contains($0.art) }?.art ?? .dunkel }
 }
 
 /// Eine Zeile: was Gradino tut und um wie viel. Tipp öffnet die Streifen dieser Sache.

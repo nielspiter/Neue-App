@@ -6,8 +6,8 @@
 
 "archiv.beispiel" = "Przykład";
 "archiv.klein" = "Archiwum przechowuje małą wersję (1200 pikseli).";
-"archiv.leer" = "Jeszcze bez poprawionych zdjęć";
-"archiv.leer.text" = "Tu zobaczysz później każde zdjęcie przed i po. Zostaną na twoim iPhonie.";
+"archiv.leer" = "W archiwum nic jeszcze nie ma";
+"archiv.leer.text" = "Gdy zapiszesz lub udostępnisz poprawione zdjęcie, zobaczysz je tutaj przed i po. Serie nie trafiają do archiwum.";
 "archiv.loeschen" = "Usuń";
 "archiv.loeschen.frage" = "Usunąć ten wpis?";
 "archiv.loeschen.text" = "Tylko „przed/po” w archiwum. Zdjęcia w aplikacji Zdjęcia pozostaną.";
@@ -40,8 +40,6 @@
 "beispiele.hinweis" = "Przykładowe zdjęcie, celowo przyciemnione";
 "beispiele.mehrere" = "Przykładowe zdjęcia, celowo przyciemnione";
 
-"ergebnis.aendern" = "Zmień jasność";
-"ergebnis.aendern.beides" = "Zmień jasność lub horyzont";
 "ergebnis.bild" = "Poprawione zdjęcie";
 "ergebnis.fehler" = "Zapis się nie udał. Spróbuj ponownie.";
 "ergebnis.gesichert" = "Zapisano";
@@ -159,6 +157,9 @@
 
 "serie.ansehen" = "Obejrzyj";
 "serie.arbeitet" = "Sprawdzam %1$d z %2$d …";
+"serie.sichert" = "Zapisuję %1$d z %2$d …";
+"serie.abgebrochen" = "Anulowano. Sprawdzone: %1$d z %2$d.";
+"serie.sichern.abgebrochen" = "Anulowano. Zapisane w Zdjęciach: %d.";
 "serie.bild" = "Zdjęcie %1$d, %2$@";
 "serie.farbe" = "Popraw też kolor";
 "serie.farbe.text" = "Wyłączone: Gradino nie zmienia kolorów.";
@@ -168,6 +169,9 @@
 "serie.g.ansehen.eins" = "%d do obejrzenia";
 "serie.g.ansehen.viele" = "%d do obejrzenia";
 "serie.g.ansehen.wenige" = "%d do obejrzenia";
+"serie.g.belassen.eins" = "%d bez zmian";
+"serie.g.belassen.viele" = "%d bez zmian";
+"serie.g.belassen.wenige" = "%d bez zmian";
 "serie.g.gerichtet.eins" = "%d poprawione";
 "serie.g.gerichtet.viele" = "%d poprawionych";
 "serie.g.gerichtet.wenige" = "%d poprawione";
@@ -192,6 +196,7 @@
 "serie.kurz.schief" = "krzywe";
 "serie.kurz.unscharf" = "nieostre";
 "serie.lage.ansehen" = "do obejrzenia";
+"serie.lage.belassen" = "bez zmian";
 "serie.lage.gerichtet" = "poprawione";
 "serie.lage.gesichert" = "zapisane";
 "serie.lage.gut" = "było już dobre";
@@ -202,6 +207,8 @@
 "serie.mehr" = "Więcej";
 "serie.mitnehmen" = "Zachowaj";
 "serie.neu" = "Nowa seria";
+"serie.neu.titel" = "Jeszcze niezapisane: %d";
+"serie.neu.frage" = "Nowa seria zastąpi tę. Oryginały pozostaną bez zmian.";
 "serie.nichtGeladen" = "Nie wczytano: %d. Jeśli zdjęcia są w iCloud, potrzebujesz na chwilę internetu.";
 "serie.sichern.eins" = "Zapisz %d zdjęcie";
 "serie.sichern.wenige" = "Zapisz %d zdjęcia";
@@ -225,6 +232,8 @@
 "start.satz" = "Gradino znajdzie, co jest nie tak ze zdjęciem.";
 
 "streifen.eigene" = "Własne ustawienie";
+"streifen.links" = "w lewo";
+"streifen.rechts" = "w prawo";
 "streifen.etwas.heller" = "trochę jaśniej";
 "streifen.etwas.dunkler" = "trochę ciemniej";
 "streifen.etwas.waermer" = "trochę cieplej";
@@ -245,6 +254,7 @@
 "streifen.tippen" = "Dotknij paska, aby zobaczyć całe zdjęcie.";
 "streifen.uebernehmen" = "Zastosuj";
 "streifen.zurueck" = "Dotknij zdjęcia, aby znów zobaczyć wszystkie pięć.";
+"teilen.fehler" = "Nie udało się udostępnić. Spróbuj ponownie.";
 
 "tab.archiv" = "Archiwum";
 "tab.licht" = "Sprawdź";

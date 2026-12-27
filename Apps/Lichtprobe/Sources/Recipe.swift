@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import PhotoCore
 
 /// Das „Rezept“ dieser App: alles, was sie vom Kern unterscheidet. Lichtprobe prüft Fotos auf dem Gerät
@@ -109,6 +110,18 @@ enum AppRecipe {
         case .unreachable: return T("profil.offline")
         case .cancelled: return nil
         }
+    }
+
+    /// „Abo verwalten“ nur, wenn es eines geben kann: Nach dem Einmalkauf ohne laufendes Abo führt es ins Leere.
+    static func zeigtAboVerwalten(einmalkauf: Bool, aboLaeuft: Bool) -> Bool { !einmalkauf || aboLaeuft }
+
+    /// Läuft gerade ein Monats- oder Jahresabo? (Der Kern unterscheidet nur „frei“ und „Einmalkauf“.)
+    static func aboLaeuft() async -> Bool {
+        let abos = config.subscriptions.subscriptionIDs
+        for await kauf in StoreKit.Transaction.currentEntitlements {
+            if case .verified(let t) = kauf, t.revocationDate == nil, abos.contains(t.productID) { return true }
+        }
+        return false
     }
 
     /// Befunde pro Woche ohne Voll (SOLL.md Abschnitt 3).

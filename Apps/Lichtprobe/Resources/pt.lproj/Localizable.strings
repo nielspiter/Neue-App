@@ -6,8 +6,8 @@
 
 "archiv.beispiel" = "Exemplo";
 "archiv.klein" = "O arquivo guarda uma versão pequena (1200 píxeis).";
-"archiv.leer" = "Ainda sem fotos corrigidas";
-"archiv.leer.text" = "Aqui vais ver cada foto, antes e depois. Ficam no teu iPhone.";
+"archiv.leer" = "Ainda nada no arquivo";
+"archiv.leer.text" = "Quando guardares ou partilhares uma foto corrigida, vês aqui o antes e o depois. As séries não vão para o arquivo.";
 "archiv.loeschen" = "Apagar";
 "archiv.loeschen.frage" = "Apagar esta entrada?";
 "archiv.loeschen.text" = "Só o antes/depois deste arquivo. As fotos na app Fotografias ficam.";
@@ -40,8 +40,6 @@
 "beispiele.hinweis" = "Foto de exemplo, escurecida de propósito";
 "beispiele.mehrere" = "Fotos de exemplo, escurecidas de propósito";
 
-"ergebnis.aendern" = "Mudar o brilho";
-"ergebnis.aendern.beides" = "Mudar brilho ou horizonte";
 "ergebnis.bild" = "Foto corrigida";
 "ergebnis.fehler" = "Não foi possível guardar. Tenta de novo.";
 "ergebnis.gesichert" = "Guardada";
@@ -159,6 +157,9 @@
 
 "serie.ansehen" = "Rever";
 "serie.arbeitet" = "A verificar %1$d de %2$d …";
+"serie.sichert" = "A guardar %1$d de %2$d …";
+"serie.abgebrochen" = "Cancelado. Verificadas: %1$d de %2$d.";
+"serie.sichern.abgebrochen" = "Cancelado. Guardadas em Fotografias: %d.";
 "serie.bild" = "Foto %1$d, %2$@";
 "serie.farbe" = "Corrigir também a cor";
 "serie.farbe.text" = "Desligado: a Gradino deixa as cores como estão.";
@@ -168,6 +169,9 @@
 "serie.g.ansehen.eins" = "%d para rever";
 "serie.g.ansehen.viele" = "%d para rever";
 "serie.g.ansehen.wenige" = "%d para rever";
+"serie.g.belassen.eins" = "%d fica sem alterações";
+"serie.g.belassen.viele" = "%d ficam sem alterações";
+"serie.g.belassen.wenige" = "%d ficam sem alterações";
 "serie.g.gerichtet.eins" = "%d corrigida";
 "serie.g.gerichtet.viele" = "%d corrigidas";
 "serie.g.gerichtet.wenige" = "%d corrigidas";
@@ -192,6 +196,7 @@
 "serie.kurz.schief" = "torta";
 "serie.kurz.unscharf" = "desfocada";
 "serie.lage.ansehen" = "a rever";
+"serie.lage.belassen" = "fica como está";
 "serie.lage.gerichtet" = "corrigida";
 "serie.lage.gesichert" = "guardada";
 "serie.lage.gut" = "já estava boa";
@@ -202,6 +207,8 @@
 "serie.mehr" = "Mais";
 "serie.mitnehmen" = "Manter";
 "serie.neu" = "Nova série";
+"serie.neu.titel" = "Por guardar: %d";
+"serie.neu.frage" = "Uma nova série substitui esta. Os teus originais ficam como estão.";
 "serie.nichtGeladen" = "Não carregadas: %d. Se houver fotos no iCloud, precisas de internet por um momento.";
 "serie.sichern.eins" = "Guardar %d foto";
 "serie.sichern.wenige" = "Guardar %d fotos";
@@ -225,6 +232,8 @@
 "start.satz" = "A Gradino descobre o que falha na foto.";
 
 "streifen.eigene" = "Ajuste teu";
+"streifen.links" = "esquerda";
+"streifen.rechts" = "direita";
 "streifen.etwas.heller" = "um pouco mais clara";
 "streifen.etwas.dunkler" = "um pouco mais escura";
 "streifen.etwas.waermer" = "um pouco mais quente";
@@ -245,6 +254,7 @@
 "streifen.tippen" = "Toca numa tira para veres a foto inteira.";
 "streifen.uebernehmen" = "Aplicar";
 "streifen.zurueck" = "Toca na foto para voltares a ver as cinco.";
+"teilen.fehler" = "Não foi possível partilhar. Tenta de novo.";
 
 "tab.archiv" = "Arquivo";
 "tab.licht" = "Verificar";

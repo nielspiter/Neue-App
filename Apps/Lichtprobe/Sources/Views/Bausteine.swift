@@ -157,10 +157,15 @@ struct HorizontZeichen: View {
 /// Das Teilen-Blatt von iOS. Danach ist die Datei wieder weg, egal ob geteilt oder abgebrochen wurde.
 struct TeilenBlatt: UIViewControllerRepresentable {
     let datei: URL
+    /// Wirklich geteilt, nicht abgebrochen.
+    var geteilt: () -> Void = {}
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let blatt = UIActivityViewController(activityItems: [datei], applicationActivities: nil)
-        blatt.completionWithItemsHandler = { _, _, _, _ in Bildwerk.teilenAufraeumen() }
+        blatt.completionWithItemsHandler = { _, fertig, _, _ in
+            Bildwerk.teilenAufraeumen()
+            if fertig { geteilt() }
+        }
         return blatt
     }
 

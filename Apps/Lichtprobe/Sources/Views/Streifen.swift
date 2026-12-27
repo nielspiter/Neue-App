@@ -245,7 +245,10 @@ struct StreifenWorte: View {
             ForEach(0..<5, id: \.self) { i in
                 VStack(spacing: 0) {
                     if art == .horizont {
-                        Text(BefundText.streifen(i, art: art, vorschlag: vorschlag)).schrift(i == gewaehlt ? .nebenStark : .neben)
+                        // Von Hand gedreht steht unter dem Winkel die Richtung.
+                        ForEach(Array(zeilen(i).enumerated()), id: \.offset) { nr, zeile in
+                            Text(zeile).schrift(nr == 0 ? (i == gewaehlt ? .nebenStark : .neben) : (i == gewaehlt ? .feinStark : .fein))
+                        }
                         if i == 2 && vorschlag != 0 { Text(T("streifen.mitte")).schrift(i == gewaehlt ? .feinStark : .fein) }
                     } else {
                         // Zwei Zeilen, getrennt am letzten Leerzeichen: So bricht kein Wort mittendrin.
@@ -267,7 +270,8 @@ struct StreifenWorte: View {
 
     private func zeilen(_ i: Int) -> [String] {
         let text = BefundText.streifen(i, art: art, vorschlag: vorschlag)
-        guard let luecke = text.lastIndex(of: " ") else { return [text] }
+        // Beim Winkel steht die Zahl oben, darunter die Richtung („2,0°“, „links“).
+        guard let luecke = art == .horizont ? text.firstIndex(of: " ") : text.lastIndex(of: " ") else { return [text] }
         return [String(text[..<luecke]), String(text[text.index(after: luecke)...])]
     }
 }

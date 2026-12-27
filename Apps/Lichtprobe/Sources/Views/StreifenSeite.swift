@@ -134,7 +134,7 @@ struct StreifenSeite: View {
                 Slider(value: Binding(get: { feinWert * richtung }, set: { schieben($0 * richtung) }), in: grenzen, step: schritt)
                     .tint(Farbe.akzent)
                     .accessibilityLabel(T("streifen.feiner"))
-                    .accessibilityValue(BefundText.zahl(feinWert, art))
+                    .accessibilityValue(art == .horizont ? BefundText.gedreht(feinWert) : BefundText.zahl(feinWert, art))
                 Text(zahlImSchieber)
                     .schrift(.wert)
                     .monospacedDigit()
@@ -150,12 +150,13 @@ struct StreifenSeite: View {
         }
     }
 
-    /// Wie bei den Streifen liegt links das Original, auch wenn der Vorschlag ein Minus-Wert ist (dunkler, linksherum).
-    private var richtung: Double { vorschlag < 0 ? -1 : 1 }
+    /// Beim Drehen liegt links, was nach links dreht (Plus); sonst links dunkler und kühler, rechts heller und wärmer.
+    private var richtung: Double { art == .horizont ? -1 : 1 }
 
+    /// Das Original liegt in der Mitte, damit es in beide Richtungen geht (nur Schatten beginnen links).
     private var grenzen: ClosedRange<Double> {
-        let ende = max(0.5, abs(werte.last ?? 1))
-        return vorschlag == 0 ? -ende...ende : 0...ende
+        let r = Korrektur.reichweite(art, vorschlag: vorschlag)
+        return richtung < 0 ? -r.upperBound ... -r.lowerBound : r
     }
 
     /// Licht in Zehntel-Stufen, Drehen in Zehntelgrad, Farbe in ganzen Prozent.
@@ -166,7 +167,9 @@ struct StreifenSeite: View {
         return (feinWert < 0 ? "−" : "+") + abs(feinWert).oneDecimal
     }
 
-    private func schieben(_ wert: Double) {
+    private func schieben(_ neu: Double) {
+        // Der Schieber zählt in Zehnteln vom Rand aus: Die Mitte soll genau 0 sein, sonst gälte das Original als geändert.
+        let wert = (neu * 10).rounded() / 10
         feinWert = wert
         korrektur = korrektur.mit(art, wert)
         gewaehlt = Self.stelle(wert, art, vorschlag)
@@ -185,6 +188,12 @@ struct StreifenSeite: View {
         if let nr = UserDefaults.standard.string(forKey: "shotStufe").flatMap(Int.init), (0..<5).contains(nr) {
             gewaehlt = nr
             gefuellt = true
+        }
+        // `-shotFein 3` oder `-shotFein m3` (minus): Schieber offen, auf diesem Wert.
+        if let wert = UserDefaults.standard.string(forKey: "shotFein").flatMap({ Double($0.replacingOccurrences(of: "m", with: "-")) }) {
+            fein = true
+            schieben(wert)
+            try? await Task.sleep(for: .seconds(1.5))
         }
         Bildwerk.fotoBereit()
     }

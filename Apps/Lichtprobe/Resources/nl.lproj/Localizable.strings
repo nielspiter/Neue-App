@@ -6,8 +6,8 @@
 
 "archiv.beispiel" = "Voorbeeld";
 "archiv.klein" = "Het archief bewaart een kleine versie (1200 pixels).";
-"archiv.leer" = "Nog geen foto gecorrigeerd";
-"archiv.leer.text" = "Hier zie je later elke foto, voor en na. Ze blijven op je iPhone.";
+"archiv.leer" = "Nog niets in het archief";
+"archiv.leer.text" = "Bewaar of deel je een verbeterde foto, dan zie je hem hier voor en na. Reeksen komen niet in het archief.";
 "archiv.loeschen" = "Wissen";
 "archiv.loeschen.frage" = "Item wissen?";
 "archiv.loeschen.text" = "Alleen de voor/na in het archief. Foto’s in de Foto’s-app blijven.";
@@ -40,8 +40,6 @@
 "beispiele.hinweis" = "Voorbeeldfoto, met opzet donkerder gemaakt";
 "beispiele.mehrere" = "Voorbeeldfoto’s, met opzet donkerder gemaakt";
 
-"ergebnis.aendern" = "Helderheid aanpassen";
-"ergebnis.aendern.beides" = "Helderheid of horizon aanpassen";
 "ergebnis.bild" = "Gecorrigeerde foto";
 "ergebnis.fehler" = "Bewaren is niet gelukt. Probeer het opnieuw.";
 "ergebnis.gesichert" = "Bewaard";
@@ -159,6 +157,9 @@
 
 "serie.ansehen" = "Bekijken";
 "serie.arbeitet" = "Controle %1$d van %2$d …";
+"serie.sichert" = "Bewaren %1$d van %2$d …";
+"serie.abgebrochen" = "Geannuleerd. Gecontroleerd: %1$d van %2$d.";
+"serie.sichern.abgebrochen" = "Geannuleerd. Bewaard in Foto’s: %d.";
 "serie.bild" = "Foto %1$d, %2$@";
 "serie.farbe" = "Kleur ook corrigeren";
 "serie.farbe.text" = "Uit: Gradino laat de kleuren zoals ze zijn.";
@@ -168,6 +169,9 @@
 "serie.g.ansehen.eins" = "%d even bekijken";
 "serie.g.ansehen.viele" = "%d even bekijken";
 "serie.g.ansehen.wenige" = "%d even bekijken";
+"serie.g.belassen.eins" = "%d blijft ongewijzigd";
+"serie.g.belassen.viele" = "%d blijven ongewijzigd";
+"serie.g.belassen.wenige" = "%d blijven ongewijzigd";
 "serie.g.gerichtet.eins" = "%d gecorrigeerd";
 "serie.g.gerichtet.viele" = "%d gecorrigeerd";
 "serie.g.gerichtet.wenige" = "%d gecorrigeerd";
@@ -192,6 +196,7 @@
 "serie.kurz.schief" = "scheef";
 "serie.kurz.unscharf" = "onscherp";
 "serie.lage.ansehen" = "even bekijken";
+"serie.lage.belassen" = "blijft zoals hij is";
 "serie.lage.gerichtet" = "gecorrigeerd";
 "serie.lage.gesichert" = "bewaard";
 "serie.lage.gut" = "was al goed";
@@ -202,6 +207,8 @@
 "serie.mehr" = "Meer";
 "serie.mitnehmen" = "Behouden";
 "serie.neu" = "Nieuwe reeks";
+"serie.neu.titel" = "Nog niet bewaard: %d";
+"serie.neu.frage" = "Een nieuwe reeks vervangt deze. Je originelen blijven zoals ze zijn.";
 "serie.nichtGeladen" = "Niet geladen: %d. Staan foto's in iCloud, dan heb je even internet nodig.";
 "serie.sichern.eins" = "%d foto bewaren";
 "serie.sichern.wenige" = "%d foto’s bewaren";
@@ -225,6 +232,8 @@
 "start.satz" = "Gradino vindt wat er niet klopt aan je foto.";
 
 "streifen.eigene" = "Eigen instelling";
+"streifen.links" = "links";
+"streifen.rechts" = "rechts";
 "streifen.etwas.heller" = "iets lichter";
 "streifen.etwas.dunkler" = "iets donkerder";
 "streifen.etwas.waermer" = "iets warmer";
@@ -245,6 +254,7 @@
 "streifen.tippen" = "Tik op een strook voor de hele foto.";
 "streifen.uebernehmen" = "Toepassen";
 "streifen.zurueck" = "Tik op de foto om alle vijf weer te zien.";
+"teilen.fehler" = "Delen is niet gelukt. Probeer het opnieuw.";
 
 "tab.archiv" = "Archief";
 "tab.licht" = "Controle";

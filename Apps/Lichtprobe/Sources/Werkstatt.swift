@@ -566,6 +566,13 @@ final class Pruefung {
         return true
     }
 
+    /// Laden oder Prüfen abbrechen. Was danach noch eintrifft, wird verworfen und zählt nicht; ein Foto von vorher bleibt offen.
+    func abbrechen() {
+        lauf += 1
+        arbeitet = false
+        inArbeit = nil
+    }
+
     /// Zurück zum Start.
     func schliessen() {
         lauf += 1
@@ -618,6 +625,29 @@ final class Pruefung {
         let neu = await Task.detached(priority: .userInitiated) { Bildwerk.datei(k, original: original, quelle: quelle) }.value
         if let neu, korrektur == k, self.original === original { fertigeDatei = (korrektur: k, datei: neu) }
         return neu
+    }
+
+    /// Übernimmt eine neue Einstellung. Dieselbe noch einmal macht ein gesichertes Foto nicht wieder ungesichert.
+    func uebernehmen(_ k: Korrektur) {
+        if k != korrektur { gesichert = false }
+        korrektur = k
+    }
+
+    /// Kommt ins Archiv, sobald das Foto wirklich gesichert oder geteilt ist. Eine nachgestellte Fassung ersetzt den Eintrag desselben Fotos.
+    /// `zeit` = `zeit` des Fotos, aus dem `neu` stammt: Ist inzwischen ein anderes offen, bleibt dessen Eintrag unberührt.
+    func eintragen(_ neu: Abzug?, zeit: Date?, in context: ModelContext) {
+        guard let neu else { return }
+        if self.zeit == zeit {
+            if let alt = eintrag, alt.modelContext != nil { context.delete(alt) }
+            eintrag = neu
+        }
+        context.insert(neu)
+    }
+
+    /// Eintrag für das Archiv. Das Beispiel und Unverändertes bekommen keinen.
+    func archivEintrag() async -> Abzug? {
+        guard !istBeispiel, korrektur != Korrektur() else { return nil }
+        return await abzug()
     }
 
     /// Kleiner Archiv-Eintrag (1200 px, zum Ansehen und Vergleichen).

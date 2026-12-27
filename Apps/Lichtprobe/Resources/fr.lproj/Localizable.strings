@@ -6,8 +6,8 @@
 
 "archiv.beispiel" = "Exemple";
 "archiv.klein" = "Les archives gardent une petite version (1200 pixels).";
-"archiv.leer" = "Pas encore de photo corrigée";
-"archiv.leer.text" = "Tu verras ici chaque photo avant et après. Elles restent sur ton iPhone.";
+"archiv.leer" = "Rien dans les archives";
+"archiv.leer.text" = "Quand tu enregistres ou partages une photo corrigée, tu la vois ici avant et après. Les séries n’y figurent pas.";
 "archiv.loeschen" = "Supprimer";
 "archiv.loeschen.frage" = "Supprimer cette entrée ?";
 "archiv.loeschen.text" = "Seulement l’avant/après des archives. Les photos de l’app Photos restent.";
@@ -40,8 +40,6 @@
 "beispiele.hinweis" = "Photo d’exemple, assombrie exprès";
 "beispiele.mehrere" = "Photos d’exemple, assombries exprès";
 
-"ergebnis.aendern" = "Modifier la luminosité";
-"ergebnis.aendern.beides" = "Modifier luminosité ou horizon";
 "ergebnis.bild" = "Photo corrigée";
 "ergebnis.fehler" = "L'enregistrement a échoué. Réessaie.";
 "ergebnis.gesichert" = "Enregistrée";
@@ -159,6 +157,9 @@
 
 "serie.ansehen" = "Revoir";
 "serie.arbeitet" = "Vérification %1$d sur %2$d …";
+"serie.sichert" = "Enregistrement %1$d sur %2$d …";
+"serie.abgebrochen" = "Annulé. Photos vérifiées : %1$d sur %2$d.";
+"serie.sichern.abgebrochen" = "Annulé. Copies enregistrées dans Photos : %d.";
 "serie.bild" = "Photo %1$d, %2$@";
 "serie.farbe" = "Corriger aussi la couleur";
 "serie.farbe.text" = "Désactivé : Gradino ne touche pas aux couleurs.";
@@ -168,6 +169,9 @@
 "serie.g.ansehen.eins" = "%d à revoir";
 "serie.g.ansehen.viele" = "%d à revoir";
 "serie.g.ansehen.wenige" = "%d à revoir";
+"serie.g.belassen.eins" = "%d reste inchangée";
+"serie.g.belassen.viele" = "%d restent inchangées";
+"serie.g.belassen.wenige" = "%d restent inchangées";
 "serie.g.gerichtet.eins" = "%d corrigée";
 "serie.g.gerichtet.viele" = "%d corrigées";
 "serie.g.gerichtet.wenige" = "%d corrigées";
@@ -192,6 +196,7 @@
 "serie.kurz.schief" = "penchée";
 "serie.kurz.unscharf" = "floue";
 "serie.lage.ansehen" = "à revoir";
+"serie.lage.belassen" = "reste telle quelle";
 "serie.lage.gerichtet" = "corrigée";
 "serie.lage.gesichert" = "enregistrée";
 "serie.lage.gut" = "déjà bonne";
@@ -202,6 +207,8 @@
 "serie.mehr" = "Plus";
 "serie.mitnehmen" = "Garder";
 "serie.neu" = "Nouvelle série";
+"serie.neu.titel" = "Pas encore enregistrées : %d";
+"serie.neu.frage" = "Une nouvelle série remplace celle-ci. Tes originaux restent tels quels.";
 "serie.nichtGeladen" = "Non chargées : %d. Si des photos sont dans iCloud, il faut Internet un instant.";
 "serie.sichern.eins" = "Enregistrer %d photo";
 "serie.sichern.wenige" = "Enregistrer %d photos";
@@ -225,6 +232,8 @@
 "start.satz" = "Gradino trouve ce qui cloche sur ta photo.";
 
 "streifen.eigene" = "Ton réglage";
+"streifen.links" = "gauche";
+"streifen.rechts" = "droite";
 "streifen.etwas.heller" = "un peu plus claire";
 "streifen.etwas.dunkler" = "un peu plus sombre";
 "streifen.etwas.waermer" = "un peu plus chaude";
@@ -245,6 +254,7 @@
 "streifen.tippen" = "Touche une bande pour voir toute la photo.";
 "streifen.uebernehmen" = "Appliquer";
 "streifen.zurueck" = "Touche la photo pour revoir les cinq.";
+"teilen.fehler" = "Le partage a échoué. Réessaie.";
 
 "tab.archiv" = "Archives";
 "tab.licht" = "Vérifier";

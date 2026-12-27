@@ -32,7 +32,7 @@ struct LichtView: View {
 
     /// Das Foto steht schon an seinem Platz, während gemessen wird. Zurück bricht ab.
     private func prueft(_ foto: UIImage) -> some View {
-        FotoSeite(bild: foto.size, oberRand: FotoMass.oberRand([foto]), zurueck: { pruefung.schliessen() }) { platz in
+        FotoSeite(bild: foto.size, oberRand: FotoMass.oberRand([foto]), zurueck: { pruefung.abbrechen() }) { platz in
             FotoGanz(bild: foto, groesse: platz.flaeche)
                 .overlay { StreifenLauf(linienAb: platz.randlos ? 58 : 0) }
                 .accessibilityHidden(true)
@@ -43,15 +43,18 @@ struct LichtView: View {
         }
     }
 
-    /// Bis das Foto da ist (zum Beispiel aus iCloud).
+    /// Bis das Foto da ist. Aus iCloud kann das dauern, darum lässt es sich abbrechen.
     private var laedt: some View {
         VStack(spacing: 22) {
             BalkenLauf()
             Text(T("lade.text")).schrift(.text).foregroundStyle(Farbe.leise).multilineTextAlignment(.center)
         }
+        .accessibilityElement(children: .combine)
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityElement(children: .combine)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Verweis(titel: T("allgemein.abbrechen")) { pruefung.abbrechen() }.padding(.bottom, 16)
+        }
         .grund()
     }
 }

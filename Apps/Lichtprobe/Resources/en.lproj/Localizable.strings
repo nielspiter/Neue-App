@@ -6,8 +6,8 @@
 
 "archiv.beispiel" = "Sample";
 "archiv.klein" = "The archive keeps a small version (1200 pixels).";
-"archiv.leer" = "No photo fixed yet";
-"archiv.leer.text" = "Later you’ll see each one here, before and after. They stay on your iPhone.";
+"archiv.leer" = "Nothing in the archive yet";
+"archiv.leer.text" = "When you save or share a fixed photo, you’ll see it here, before and after. Series don’t go into the archive.";
 "archiv.loeschen" = "Delete";
 "archiv.loeschen.frage" = "Delete this entry?";
 "archiv.loeschen.text" = "Only the before/after here in the archive. Photos in the Photos app remain.";
@@ -40,8 +40,6 @@
 "beispiele.hinweis" = "Sample photo, darkened on purpose";
 "beispiele.mehrere" = "Sample photos, darkened on purpose";
 
-"ergebnis.aendern" = "Change brightness";
-"ergebnis.aendern.beides" = "Change brightness or horizon";
 "ergebnis.bild" = "Fixed photo";
 "ergebnis.fehler" = "Saving didn't work. Please try again.";
 "ergebnis.gesichert" = "Saved";
@@ -159,6 +157,9 @@
 
 "serie.ansehen" = "Review";
 "serie.arbeitet" = "Checking %1$d of %2$d …";
+"serie.sichert" = "Saving %1$d of %2$d …";
+"serie.abgebrochen" = "Cancelled. Checked: %1$d of %2$d.";
+"serie.sichern.abgebrochen" = "Cancelled. Saved to Photos: %d.";
 "serie.bild" = "Photo %1$d, %2$@";
 "serie.farbe" = "Fix colour too";
 "serie.farbe.text" = "Off: Gradino leaves the colours as they are.";
@@ -168,6 +169,9 @@
 "serie.g.ansehen.eins" = "%d needs a look";
 "serie.g.ansehen.viele" = "%d need a look";
 "serie.g.ansehen.wenige" = "%d need a look";
+"serie.g.belassen.eins" = "%d stays unchanged";
+"serie.g.belassen.viele" = "%d stay unchanged";
+"serie.g.belassen.wenige" = "%d stay unchanged";
 "serie.g.gerichtet.eins" = "%d fixed";
 "serie.g.gerichtet.viele" = "%d fixed";
 "serie.g.gerichtet.wenige" = "%d fixed";
@@ -192,6 +196,7 @@
 "serie.kurz.schief" = "tilted";
 "serie.kurz.unscharf" = "blurry";
 "serie.lage.ansehen" = "please review";
+"serie.lage.belassen" = "stays as it is";
 "serie.lage.gerichtet" = "fixed";
 "serie.lage.gesichert" = "saved";
 "serie.lage.gut" = "was already fine";
@@ -202,6 +207,8 @@
 "serie.mehr" = "More";
 "serie.mitnehmen" = "Keep";
 "serie.neu" = "New series";
+"serie.neu.titel" = "Not saved yet: %d";
+"serie.neu.frage" = "A new series replaces this one. Your originals stay as they are.";
 "serie.nichtGeladen" = "Not loaded: %d. If photos are in iCloud, you need internet for a moment.";
 "serie.sichern.eins" = "Save %d photo";
 "serie.sichern.wenige" = "Save %d photos";
@@ -225,6 +232,8 @@
 "start.satz" = "Gradino finds what’s wrong with a photo.";
 
 "streifen.eigene" = "Your own setting";
+"streifen.links" = "left";
+"streifen.rechts" = "right";
 "streifen.etwas.heller" = "a bit brighter";
 "streifen.etwas.dunkler" = "a bit darker";
 "streifen.etwas.waermer" = "a bit warmer";
@@ -245,6 +254,7 @@
 "streifen.tippen" = "Tap a strip to see the whole photo.";
 "streifen.uebernehmen" = "Apply";
 "streifen.zurueck" = "Tap the photo to see all five again.";
+"teilen.fehler" = "Sharing didn't work. Please try again.";
 
 "tab.archiv" = "Archive";
 "tab.licht" = "Check";

@@ -109,7 +109,7 @@ enum BefundText {
     static func streifen(_ i: Int, art: BefundArt, vorschlag v: Double) -> String {
         if i == (v == 0 ? 2 : 0) { return T("streifen.original") }
         let wert = Korrektur.stufenWerte(art, vorschlag: v)[i]
-        if art == .horizont { return zahl(wert, art) }
+        if art == .horizont { return v == 0 ? gedreht(wert) : zahl(wert, art) }
         if i == 2 { return T("streifen.mitte") }
         let mehr = wert > 0
         let richtung = art.istFarbe ? (mehr ? "waermer" : "kuehler") : (mehr ? "heller" : "dunkler")
@@ -128,6 +128,12 @@ enum BefundText {
         if art == .horizont { return T("wert.grad", betrag.oneDecimal) }
         if art.istFarbe { return zeichen + betrag.whole + "\u{00A0}%" }
         return zeichen + betrag.stufe
+    }
+
+    /// „2,0° links“: von Hand gedreht, da muss die Richtung dabeistehen. Plus dreht gegen den Uhrzeigersinn, also nach links.
+    static func gedreht(_ grad: Double) -> String {
+        let winkel = zahl(grad, .horizont)
+        return abs(grad) < 0.05 ? winkel : winkel + " " + T(grad > 0 ? "streifen.links" : "streifen.rechts")
     }
 
     /// Dasselbe zum Vorlesen; beim Winkel steht beim Vorschlag dieses Wort davor.
@@ -154,6 +160,11 @@ enum BefundText {
     }
 
     // MARK: Tage
+
+    /// „Heute, 14:05“: im Archiv, wo mehrere Fotos am selben Tag liegen.
+    static func tagUndUhrzeit(_ datum: Date, heute: Date = .now) -> String {
+        tag(datum, heute: heute) + ", " + datum.local(date: .omitted, time: .shortened)
+    }
 
     /// „Heute“, „Gestern“, „Montag“, sonst „11. Dezember“ (mit Jahr, wenn es nicht das laufende ist).
     static func tag(_ datum: Date, heute: Date = .now) -> String {

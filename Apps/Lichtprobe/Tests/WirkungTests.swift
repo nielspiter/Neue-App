@@ -461,6 +461,8 @@ final class WirkungTests: XCTestCase {
         bild.entscheidung = .weglassen
         XCTAssertEqual(bild.lage, .weggelassen)
         bild.entscheidung = .sichern
+        XCTAssertEqual(bild.lage, .belassen, "ohne Änderung entsteht keine zweite, gleiche Kopie in Fotos")
+        bild.neueKorrektur(Korrektur(belichtung: 1))
         XCTAssertEqual(bild.lage, .gerichtet, "zählt jetzt zu „N sichern“")
         XCTAssertNotNil(Bildwerk.datei(bild.korrektur, original: Bildwerk.beispiel(), quelle: nil))
         bild.gesichert = true

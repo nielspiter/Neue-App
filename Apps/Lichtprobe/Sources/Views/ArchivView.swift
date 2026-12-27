@@ -182,7 +182,7 @@ struct ArchivZeile: View {
     }
 
     private var tag: some View {
-        Text(BefundText.tag(abzug.datum)).schrift(.neben).foregroundStyle(Farbe.leise).lineLimit(1).minimumScaleFactor(0.7)
+        Text(BefundText.tagUndUhrzeit(abzug.datum)).schrift(.neben).foregroundStyle(Farbe.leise).lineLimit(1).minimumScaleFactor(0.7)
     }
 
     /// In voller Breite, so hoch, wie das Foto es verlangt.
@@ -207,6 +207,7 @@ struct ArchivAnsicht: View {
     @State private var kante: CGFloat = 0.5
     @State private var fragt = false
     @State private var teilen: TeilenZiel?
+    @State private var fehler = false
     @State private var vorher: UIImage?
     @State private var nachher: UIImage?
     @Environment(\.dynamicTypeSize) private var schrift
@@ -229,11 +230,14 @@ struct ArchivAnsicht: View {
                 if let mass = abzug.korrektur.flatMap(BefundText.mass) { Beitext(mass).padding(.top, 6) }
                 Text(abzug.datum.local(date: .long, time: .shortened) + "\n" + T("archiv.klein")).schrift(.neben).foregroundStyle(Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                if fehler { Beitext(T("teilen.fehler")).padding(.top, 10) }
             }
         } fuss: {
             VStack(spacing: 6) {
                 HauptKnopf(titel: T("ergebnis.teilen")) {
-                    if let url = Bildwerk.teilDatei(abzug.nachher, endung: "jpg") { teilen = TeilenZiel(datei: url) }
+                    let url = Bildwerk.teilDatei(abzug.nachher, endung: "jpg")
+                    teilen = url.map { TeilenZiel(datei: $0) }
+                    fehler = url == nil
                 }
                 Button { fragt = true } label: {
                     Text(T("archiv.loeschen")).schrift(.text).foregroundStyle(Farbe.loeschen)

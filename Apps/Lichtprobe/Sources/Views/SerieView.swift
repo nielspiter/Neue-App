@@ -6,7 +6,8 @@ import UniformTypeIdentifiers
 
 /// Ein Foto der Serie mit eigenem Befund.
 struct SerienBild: Identifiable {
-    enum Lage { case gerichtet, gut, ansehen, weggelassen, gesichert }
+    /// `belassen`: Der Nutzer behält das Foto, wie es ist. Eine Kopie davon wäre nur ein doppeltes Foto, darum wird keine gesichert.
+    enum Lage { case gerichtet, gut, ansehen, weggelassen, gesichert, belassen }
     /// Was der Nutzer zu diesem Foto entschieden hat.
     enum Entscheidung { case offen, sichern, weglassen }
 
@@ -46,7 +47,9 @@ struct SerienBild: Identifiable {
         if gesichert { return .gesichert }
         switch entscheidung {
         case .weglassen: return .weggelassen
-        case .sichern: return .gerichtet
+        case .sichern:
+            if korrektur != Korrektur() { return .gerichtet }
+            return brauchtBlick || selbstGewaehlt ? .belassen : .gut
         case .offen:
             if brauchtBlick { return .ansehen }
             return korrektur == Korrektur() ? .gut : .gerichtet
@@ -66,8 +69,9 @@ struct SerienBild: Identifiable {
     }
 
     mutating func neueKorrektur(_ k: Korrektur) {
+        // Dieselbe Einstellung noch einmal übernommen: Die Kopie in Fotos stimmt weiter.
+        if k != korrektur { gesichert = false }
         korrektur = k
-        gesichert = false
         if let bild = Bildwerk.ui(Bildwerk.labor.anwenden(k, auf: vorschau)) { nachher = bild }
     }
 }
@@ -80,19 +84,34 @@ final class Serie {
     var fortschritt = 0
     var gesamt = 0
     var arbeitet = false
+    /// Während `arbeitet`: Wird gesichert (sonst geprüft)?
+    var sichert = false
     var mitFarbe = false
     var meldung: String?
+    /// Zählt Prüf- und Sicherläufe; ein abgebrochener erkennt daran, dass er nicht mehr dran ist.
+    @ObservationIgnored private var lauf = 0
+    /// Eine Kopie wird gerade in Fotos geschrieben. Das lässt sich nicht zurückholen, darum endet ein Abbruch erst danach.
+    @ObservationIgnored private var schreibt = false
+    /// Woher die Fotodaten kommen und wohin die Kopie geht. Nur in Tests anders.
+    @ObservationIgnored var holen: @MainActor (PhotosPickerItem) async throws -> Data? = { try await $0.loadTransferable(type: Data.self) }
+    @ObservationIgnored var ablegen: @MainActor (Bildwerk.Datei) async -> Bildwerk.Sicherung = { await Bildwerk.inFotosSichern($0) }
     /// Wann die Serie geprüft wurde.
     var datum = Date.now
 
     var zuSichern: [SerienBild] { bilder.filter { $0.lage == .gerichtet } }
+
+    /// Eine neue Serie würde gerichtete, noch nicht gesicherte Fotos verwerfen: vorher fragen.
+    var neueSerieFragt: Bool { !zuSichern.isEmpty }
+
+    /// „Prüfe 3 von 12 …“ oder „Sichere 3 von 12 …“
+    var arbeitsZeile: String { T(sichert ? "serie.sichert" : "serie.arbeitet", fortschritt, gesamt) }
 
     /// „Heute, 12 Fotos“
     var kopfZeile: String { T("serie.kopf", BefundText.tag(datum), TZahl("serie.fotos", bilder.count)) }
 
     /// Jedes Foto steht in genau einer Gruppe, die Zahlen ergeben zusammen alle Fotos.
     static func gruppen(_ bilder: [SerienBild]) -> [(lage: SerienBild.Lage, zahl: Int)] {
-        let reihe: [SerienBild.Lage] = [.ansehen, .gerichtet, .gesichert, .gut, .weggelassen]
+        let reihe: [SerienBild.Lage] = [.ansehen, .gerichtet, .gesichert, .gut, .belassen, .weggelassen]
         return reihe.map { lage in (lage: lage, zahl: bilder.filter { $0.lage == lage }.count) }.filter { $0.zahl > 0 }
     }
 
@@ -116,7 +135,10 @@ final class Serie {
     /// Jedes Foto bekommt seinen eigenen Befund und Vorschlag. Ladefehler werden gezählt und gemeldet.
     @discardableResult
     func verarbeiten(_ items: [PhotosPickerItem]) async -> Bool {
+        lauf += 1
+        let dieser = lauf
         arbeitet = true
+        sichert = false
         bilder = []
         datum = .now
         gesamt = items.count
@@ -126,10 +148,13 @@ final class Serie {
         let farbe = mitFarbe
         for item in items {
             fortschritt += 1
-            guard let daten = try? await item.loadTransferable(type: Data.self) else { nichtGeladen += 1; continue }
+            let geholt = try? await holen(item)
+            guard dieser == lauf else { return false }
+            guard let daten = geholt else { nichtGeladen += 1; continue }
             let neu = await Task.detached(priority: .userInitiated) {
                 Bildwerk.bild(aus: daten).flatMap { SerienBild.pruefen($0, item: item, mitFarbe: farbe, quelle: daten) }
             }.value
+            guard dieser == lauf else { return false }
             if let neu { bilder.append(neu) } else { nichtGeladen += 1 }
         }
         arbeitet = false
@@ -141,14 +166,29 @@ final class Serie {
         return !bilder.isEmpty
     }
 
-    /// „Farbe mitrichten“ umgelegt: Vorschläge neu rechnen, selbst gewählte Stufen bleiben.
+    /// Hört nach dem Foto auf, das gerade dran ist. Schon Geprüftes und schon Gesichertes bleibt; was noch lädt, wird verworfen.
+    func abbrechen() {
+        guard arbeitet, lauf > 0 else { return }
+        lauf += 1
+        if !schreibt { abgebrochen() }
+    }
+
+    private func abgebrochen() {
+        arbeitet = false
+        let fertig = sichert ? bilder.filter { $0.lage == .gesichert }.count : bilder.count
+        meldung = sichert ? T("serie.sichern.abgebrochen", fertig) : T("serie.abgebrochen", fertig, gesamt)
+        sichert = false
+    }
+
+    /// „Farbe mitrichten“ umgelegt: Vorschläge neu rechnen, selbst gewählte Stufen bleiben. Gesicherte Fotos auch,
+    /// sonst entstünde beim nächsten Sichern eine zweite Kopie.
     func farbeUmstellen() async {
         guard !bilder.isEmpty, !arbeitet else { return }
         let alt = bilder, farbe = mitFarbe
         let neu = await Task.detached(priority: .userInitiated) {
             alt.map { bild in
                 let k = Korrektur.vorschlag(fuer: bild.befunde, mitFarbe: farbe)
-                guard !bild.selbstGewaehlt, k != bild.korrektur else { return bild }
+                guard !bild.selbstGewaehlt, !bild.gesichert, k != bild.korrektur else { return bild }
                 var kopie = bild
                 kopie.neueKorrektur(k)
                 return kopie
@@ -156,31 +196,40 @@ final class Serie {
         }.value
         // Einzeln eintragen, damit eine Entscheidung, die inzwischen fiel, erhalten bleibt.
         for kopie in neu {
-            guard let i = bilder.firstIndex(where: { $0.id == kopie.id }), !bilder[i].selbstGewaehlt,
+            guard let i = bilder.firstIndex(where: { $0.id == kopie.id }), !bilder[i].selbstGewaehlt, !bilder[i].gesichert,
                   bilder[i].korrektur != kopie.korrektur else { continue }
             bilder[i].korrektur = kopie.korrektur
             bilder[i].nachher = kopie.nachher
-            bilder[i].gesichert = false
         }
     }
 
     /// Volle Auflösung je Foto neu laden, richten, als Kopie in Fotos sichern. Sagt genau, was nicht geklappt hat.
     func sichern() async {
         let liste = zuSichern
+        lauf += 1
+        let dieser = lauf
         arbeitet = true
+        sichert = true
         meldung = nil
         gesamt = liste.count
         fortschritt = 0
         var gut = 0, schlecht = 0
         for bild in liste {
             fortschritt += 1
-            guard let item = bild.item, let daten = try? await item.loadTransferable(type: Data.self) else { schlecht += 1; continue }
+            guard let item = bild.item else { schlecht += 1; continue }
+            let geholt = try? await holen(item)
+            guard dieser == lauf else { return }
+            guard let daten = geholt else { schlecht += 1; continue }
             let k = bild.korrektur
             let datei = await Task.detached(priority: .userInitiated) {
                 Bildwerk.bild(aus: daten).flatMap { Bildwerk.datei(k, original: $0, quelle: daten) }
             }.value
+            guard dieser == lauf else { return }
             guard let datei else { schlecht += 1; continue }
-            switch await Bildwerk.inFotosSichern(datei) {
+            schreibt = true
+            let ausgang = await ablegen(datei)
+            schreibt = false
+            switch ausgang {
             case .gesichert:
                 gut += 1
                 if let i = bilder.firstIndex(where: { $0.id == bild.id }) { bilder[i].gesichert = true }
@@ -188,11 +237,15 @@ final class Serie {
                 schlecht += 1
             case .keinRecht:
                 arbeitet = false
+                sichert = false
                 meldung = T("ergebnis.keinRecht")
                 return
             }
+            // Abbruch während des Schreibens: Diese Kopie ist schon da und zählt noch.
+            guard dieser == lauf else { return abgebrochen() }
         }
         arbeitet = false
+        sichert = false
         meldung = schlecht == 0 ? TZahl("serie.gesichert", gut) : T("serie.teilsGesichert", gut, schlecht)
         if gut > 0 { Haptics.success() }
     }
@@ -207,6 +260,7 @@ struct SerieView: View {
     @State private var auswahl: [PhotosPickerItem] = []
     @State private var zeigeAuswahl = false
     @State private var ansicht: SerienZiel?
+    @State private var fragt = false
     @State private var ende: CGFloat = 0
 
     private var gross: Bool { schrift.isAccessibilitySize }
@@ -225,6 +279,12 @@ struct SerieView: View {
         .toolbar(ansicht == nil ? .visible : .hidden, for: .tabBar)
         .photosPicker(isPresented: $zeigeAuswahl, selection: $auswahl, maxSelectionCount: AppRecipe.serieMax,
                       matching: .images, preferredItemEncoding: .current)
+        .alert(T("serie.neu.titel", serie.zuSichern.count), isPresented: $fragt) {
+            Button(T("serie.neu"), role: .destructive) { zeigeAuswahl = true }
+            Button(T("allgemein.abbrechen"), role: .cancel) {}
+        } message: {
+            Text(T("serie.neu.frage"))
+        }
         .onChange(of: auswahl) { _, neu in
             guard !neu.isEmpty else { return }
             auswahl = []
@@ -241,6 +301,17 @@ struct SerieView: View {
         await serie.beispiele()
         if d.bool(forKey: "shotSerieGross") {
             oeffnen(gruppe(.ansehen))
+            try? await Task.sleep(for: .seconds(1))
+        }
+        // `-shotSerieLaeuft pruefen` oder `sichern`: mitten in der Arbeit. `-shotSerieFrage YES`: Rückfrage vor einer neuen Serie.
+        if let art = d.string(forKey: "shotSerieLaeuft") {
+            serie.sichert = art == "sichern"
+            serie.gesamt = serie.sichert ? serie.zuSichern.count : serie.bilder.count
+            serie.fortschritt = 3
+            serie.arbeitet = true
+        }
+        if d.bool(forKey: "shotSerieFrage") {
+            fragt = true
             try? await Task.sleep(for: .seconds(1))
         }
         Bildwerk.fotoBereit()
@@ -284,14 +355,16 @@ struct SerieView: View {
 
     private var kopfZeile: String? {
         guard voll else { return nil }
-        if serie.arbeitet { return T("serie.arbeitet", serie.fortschritt, serie.gesamt) }
+        if serie.arbeitet { return serie.arbeitsZeile }
         return serie.bilder.isEmpty ? nil : serie.kopfZeile
     }
 
     private var menue: some View {
         Menu {
             Toggle(T("serie.farbe"), isOn: $serie.mitFarbe)
-            Button(T("serie.neu"), systemImage: "photo.on.rectangle") { zeigeAuswahl = true }
+            Button(T("serie.neu"), systemImage: "photo.on.rectangle") {
+                if serie.neueSerieFragt { fragt = true } else { zeigeAuswahl = true }
+            }
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 18, weight: .semibold))
@@ -308,7 +381,10 @@ struct SerieView: View {
         if !voll {
             HauptKnopf(titel: T("serie.vollAnsehen")) { core.isPaywallPresented = true }
         } else if serie.arbeitet {
-            ProgressView(value: Double(serie.fortschritt), total: Double(max(1, serie.gesamt))).tint(Farbe.akzent).frame(height: 54)
+            VStack(spacing: 6) {
+                ProgressView(value: Double(serie.fortschritt), total: Double(max(1, serie.gesamt))).tint(Farbe.akzent).frame(height: 24)
+                Verweis(titel: T("allgemein.abbrechen")) { serie.abbrechen() }
+            }
         } else if !serie.zuSichern.isEmpty {
             HauptKnopf(titel: TZahl("serie.sichern", serie.zuSichern.count)) { Task { await serie.sichern() } }
         } else if !gruppe(.ansehen).isEmpty {
@@ -380,7 +456,7 @@ struct SerieView: View {
                 kopf(TZahl("serie.g.gerichtet", gerichtet.count)) { EmptyView() }.padding(.top, abstand)
                 kacheln(gerichtet)
             }
-            ForEach([SerienBild.Lage.gesichert, .gut, .weggelassen], id: \.self) { lage in
+            ForEach([SerienBild.Lage.gesichert, .gut, .belassen, .weggelassen], id: \.self) { lage in
                 let fotos = gruppe(lage)
                 if !fotos.isEmpty {
                     kopf(TZahl("serie.g.\(String(describing: lage))", fotos.count)) { EmptyView() }.padding(.top, abstand)
@@ -549,7 +625,7 @@ struct SerienBildAnsicht: View {
         if let stelle {
             let foto = bilder[stelle]
             if let art = streifen {
-                StreifenSeite(vorschau: foto.vorschau, befunde: foto.befunde, punkte: punkte(foto), mitGesicht: foto.gesicht,
+                StreifenSeite(vorschau: foto.vorschau, befunde: foto.befunde, punkte: BefundRegeln.einstellbar(foto.befunde), mitGesicht: foto.gesicht,
                               korrektur: foto.korrektur, art: art, abbrechen: { streifen = nil }) { k in
                     streifen = nil
                     bilder[stelle].neueKorrektur(k)
@@ -577,9 +653,7 @@ struct SerienBildAnsicht: View {
                 }
                 Satz(titel(foto))
                 if let satz = beitext(foto) { Beitext(satz).padding(.top, 8) }
-                if foto.grund != .unscharf || !punkte(foto).isEmpty {
-                    Verweis(titel: T("befund.selbst")) { streifen = punkte(foto).first ?? .dunkel }.padding(.top, 4)
-                }
+                Verweis(titel: T("befund.selbst")) { streifen = BefundRegeln.zuerst(foto.befunde) }.padding(.top, 4)
             }
         } fuss: {
             knoepfe(foto, stelle)
@@ -589,11 +663,6 @@ struct SerienBildAnsicht: View {
     private var zaehler: String? {
         guard reihe.count > 1, let i = reihe.firstIndex(of: id) else { return nil }
         return T("serie.zaehler", i + 1, reihe.count)
-    }
-
-    private func punkte(_ foto: SerienBild) -> [BefundArt] {
-        let liste = foto.befunde.filter(\.reparierbar).map(\.art)
-        return liste.isEmpty && foto.grund != .unscharf ? [.dunkel] : liste
     }
 
     private func titel(_ foto: SerienBild) -> String {
@@ -612,10 +681,12 @@ struct SerienBildAnsicht: View {
     /// Unscharfes ist nicht zu retten: Da ist „Weglassen“ der kräftige Knopf. Sonst „Sichern“.
     private func knoepfe(_ foto: SerienBild, _ stelle: Int) -> some View {
         let weg = foto.grund == .unscharf
+        // Ohne Änderung wird nichts gesichert, also sagt es auch der Knopf nicht.
+        let trotzdem = foto.korrektur == Korrektur() ? "serie.mitnehmen" : "serie.trotzdem"
         let anordnung = schrift.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
         return anordnung {
             if weg {
-                NebenKnopf(titel: T("serie.trotzdem")) { entscheiden(.sichern, stelle) }
+                NebenKnopf(titel: T(trotzdem)) { entscheiden(.sichern, stelle) }
                 HauptKnopf(titel: T("serie.weglassen")) { entscheiden(.weglassen, stelle) }
             } else {
                 NebenKnopf(titel: T("serie.weglassen")) { entscheiden(.weglassen, stelle) }

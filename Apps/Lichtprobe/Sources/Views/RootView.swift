@@ -88,6 +88,16 @@ struct RootView: View {
             Task { await pruefung.laden { throw URLError(.notConnectedToInternet) } }
             return
         }
+        if defaults.bool(forKey: "shotLaedt") {
+            // Ein Foto, das nicht ankommt.
+            Task {
+                await pruefung.laden {
+                    try await Task.sleep(for: .seconds(600))
+                    return nil
+                }
+            }
+            return
+        }
         if core.wantsImmediateScan {
             core.wantsImmediateScan = false
             // Bildschirmfotos (`-shotStage`) öffnen nie von selbst die Fotoauswahl von iOS, auch nicht nach einem Sprachwechsel.
@@ -101,14 +111,16 @@ struct RootView: View {
     private func beispielStand(_ d: UserDefaults) {
         guard d.object(forKey: "shotStage") != nil else { return }
         Abzug.alleLoeschen(in: context)
-        kontingent.setze(verbraucht: 0)
+        kontingent.setze(verbraucht: d.integer(forKey: "shotVerbraucht"))
         guard d.bool(forKey: "seedArchiv") else { return }
         kontingent.setze(verbraucht: 3)
         Task { @MainActor in
             let eintraege = await Task.detached(priority: .userInitiated) { BeispielArchiv.rechnen() }.value
             for e in eintraege {
+                // Feste Uhrzeiten, passend zu 9:41 in der Statusleiste.
                 let tag = Calendar.current.date(byAdding: .day, value: -e.tage, to: .now) ?? .now
-                context.insert(Abzug(datum: tag, vorher: e.vorher, nachher: e.nachher, punkte: e.punkte, korrektur: e.korrektur))
+                let datum = Calendar.current.date(bySettingHour: 9, minute: 12 + e.tage, second: 0, of: tag) ?? tag
+                context.insert(Abzug(datum: datum, vorher: e.vorher, nachher: e.nachher, punkte: e.punkte, korrektur: e.korrektur))
             }
             try? await Task.sleep(for: .seconds(2))
             Bildwerk.fotoBereit()

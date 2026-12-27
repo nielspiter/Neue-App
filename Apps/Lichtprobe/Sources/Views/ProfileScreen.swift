@@ -15,6 +15,8 @@ struct ProfileScreen: View {
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var restoreMessage: String?
+    /// Läuft ein Abo? Erst bekannt, wenn Apple geantwortet hat; zählt nur nach einem Einmalkauf.
+    @State private var aboLaeuft = false
     /// Das zuletzt gerichtete eigene Foto; ohne eines steht das Beispiel da.
     @State private var eigenes: UIImage?
     private static let beispiel = Bildwerk.fertigesPaar("hund")?.nachher
@@ -48,6 +50,7 @@ struct ProfileScreen: View {
             }
         }
         .task(id: neuestes?.datum) { eigenes = neuestes.flatMap { UIImage(data: $0.nachher) } }
+        .task(id: core.purchases.hasLifetime) { aboLaeuft = await AppRecipe.aboLaeuft() }
         .grund()
         .manageSubscriptionsSheet(isPresented: $showManage)
         .alert(T("profil.archivLoeschen.titel"), isPresented: $confirmDelete) {
@@ -61,13 +64,18 @@ struct ProfileScreen: View {
         }
     }
 
+    /// `-shotEinmalkauf YES` nur für Bildschirmfotos.
+    private var einmalkauf: Bool { core.purchases.hasLifetime || UserDefaults.standard.bool(forKey: "shotEinmalkauf") }
+
     // MARK: Abschnitte
 
     private var voll: some View {
         VStack(alignment: .leading, spacing: 0) {
             if core.purchases.hasAccess {
                 stand(AppRecipe.gratisProWoche, T("profil.voll.aktiv"), T("profil.voll.text"))
-                zeile("profil.abo.verwalten") { showManage = true }
+                if AppRecipe.zeigtAboVerwalten(einmalkauf: einmalkauf, aboLaeuft: aboLaeuft) {
+                    zeile("profil.abo.verwalten") { showManage = true }
+                }
             } else {
                 let rest = WochenKontingent(defaults: .standard).uebrig()
                 stand(rest, TZahl("profil.rest", rest), T(rest == AppRecipe.gratisProWoche ? "profil.woche.neu" : "profil.montag", AppRecipe.gratisProWoche))
