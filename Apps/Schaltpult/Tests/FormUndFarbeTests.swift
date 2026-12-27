@@ -12,9 +12,15 @@ private final class Mitschrift: TVClient, @unchecked Sendable {
     var an: Bool?
     /// So lange braucht jede Taste.
     var bremse: Double = 0
+    /// Statt einer festen Zeit: Die Taste hängt, bis der Test das Tor öffnet.
+    var tor: Schalter?
+    /// So viele Tasten sind bei ihm unterwegs oder angekommen.
+    var begonnen = 0
     init(_ device: TVDevice) { self.device = device }
     func connect(anew: Bool) async throws { if let fehler { throw fehler } }
     func send(_ key: TVKey) async throws {
+        begonnen += 1
+        while let tor, !tor.an { try await Task.sleep(nanoseconds: 10_000_000) }
         if bremse > 0 { try await Task.sleep(nanoseconds: UInt64(bremse * 1_000_000_000)) }
         if let fehler { throw fehler }
         keys.append(key)
@@ -788,9 +794,11 @@ final class EhrlichTests: XCTestCase {
             let (s, c) = pult(b), t = Date()
             s.press(.power, now: t)
             s.press(.power, now: t.addingTimeInterval(1))
+            try await warte { !c.keys.isEmpty }
             try await Task.sleep(nanoseconds: 300_000_000)
             XCTAssertEqual(c.keys, [.power], b.rawValue)
-            s.press(.power, now: t.addingTimeInterval(4))
+            // Die 3 s zählen ab dem Senden, nicht ab dem Druck.
+            s.press(.power, now: Date().addingTimeInterval(4))
             try await warte { c.keys == [.power, .power] }
             XCTAssertNil(s.sheet)
             // „Ein / Aus“: Zapuno weiß nicht, ob er an- oder ausging.
@@ -798,10 +806,11 @@ final class EhrlichTests: XCTestCase {
             XCTAssertTrue(s.isLit)
             // Kam sie nicht an, zählt der nächste Druck sofort.
             c.fehler = .timeout
-            s.press(.power, now: t.addingTimeInterval(8))
+            let spaeter = Date().addingTimeInterval(8)
+            s.press(.power, now: spaeter)
             try await warte { await s.sheet == .error(.powerOff) }
             c.fehler = nil
-            s.press(.power, now: t.addingTimeInterval(8.5))
+            s.press(.power, now: spaeter.addingTimeInterval(0.5))
             try await warte { c.keys.count == 3 }
         }
     }
@@ -905,15 +914,16 @@ final class EhrlichTests: XCTestCase {
     /// Im Hintergrund endet alles: Wartendes, Festgehaltenes und Schieben kommen nach der Rückkehr nicht mehr an.
     func testNachDemHintergrundKommtNichtsNach() async throws {
         let (s, c) = pult(.roku)
-        c.bremse = 0.4
+        c.tor = Schalter()
         s.press(.ok)
         s.press(.home)
         s.slide(6)
-        try await Task.sleep(nanoseconds: 100_000_000)
+        try await warte { c.begonnen == 1 }
         s.pause()
         s.press(.volumeUp, again: true)
         XCTAssertEqual(s.owed, 0)
         await s.resume()
+        c.tor = nil
         try await Task.sleep(nanoseconds: 1_500_000_000)
         XCTAssertFalse(c.keys.contains(.home))
         XCTAssertFalse(c.keys.contains(.volumeUp))
@@ -1077,14 +1087,20 @@ final class SucheTests: XCTestCase {
         c.patience = 1
         c.onWifi = { true }
         c.scan = { _, _ in [] }
+        // Gemessen wird, dass es nie zu früh endet: Ein stockender Mac macht es nur später.
+        let erste = ContinuousClock.now
         c.search()
-        try await Task.sleep(nanoseconds: 400_000_000)
-        XCTAssertEqual(c.phase, .searching)
-        // „Nochmal suchen“: Die Suche beginnt sofort neu und die Zeit auch.
-        c.search()
-        try await Task.sleep(nanoseconds: 700_000_000)
         XCTAssertEqual(c.phase, .searching)
         try await warte { await c.phase == .nothing }
+        XCTAssertGreaterThanOrEqual(ContinuousClock.now - erste, .seconds(1))
+        // „Nochmal suchen“ mitten in der Suche: Sie beginnt sofort neu und die Zeit auch.
+        c.search()
+        try await Task.sleep(nanoseconds: 400_000_000)
+        let zweite = ContinuousClock.now
+        c.search()
+        XCTAssertEqual(c.phase, .searching)
+        try await warte { await c.phase == .nothing }
+        XCTAssertGreaterThanOrEqual(ContinuousClock.now - zweite, .seconds(1))
         XCTAssertFalse(c.wasStopped, "„Nichts gefunden“, nicht „beendet“")
         XCTAssertFalse(c.isSearching)
     }
@@ -1189,15 +1205,17 @@ final class SucheTests: XCTestCase {
     func testErsterTrefferWartetNichtAufDasEnde() async throws {
         let (_, _, c) = aufbau()
         let a = FoundTV(host: "192.0.2.9", brand: .roku, name: "A", model: ""), b = FoundTV(host: "192.0.2.3", brand: .philips, name: "B", model: "")
+        let weiter = Schalter()
         c.scan = { _, melde in
             await melde(a)
-            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            while !weiter.an { try? await Task.sleep(nanoseconds: 10_000_000); await Task.yield() }
             return [b, a]
         }
         c.search()
         try await warte(2) { await c.phase == .found }
         XCTAssertEqual(c.found, [a])
         XCTAssertTrue(c.isSearching)
+        weiter.an = true
         try await warte { await !c.isSearching }
         XCTAssertEqual(c.found, [a, b], "was dasteht, rückt nicht weg")
         c.stopSearch()
@@ -1258,15 +1276,17 @@ final class SucheTests: XCTestCase {
     /// P8: Steht ein Treffer da und die Suche läuft noch, sagt „Geräte“ das.
     func testWeitersuchenIstZuSehen() async throws {
         let (_, _, c) = aufbau()
+        let weiter = Schalter()
         c.scan = { _, melde in
             await melde(FoundTV(host: "192.0.2.9", brand: .roku, name: "A", model: ""))
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            while !weiter.an { try? await Task.sleep(nanoseconds: 10_000_000); await Task.yield() }
             return []
         }
         c.search()
         XCTAssertFalse(c.keepsLooking, "noch kein Treffer: Das sagt die Suchseite selbst")
         try await warte(3) { await c.phase == .found }
         XCTAssertTrue(c.keepsLooking)
+        weiter.an = true
         try await warte { await !c.keepsLooking }
         XCTAssertEqual(c.phase, .found)
     }
@@ -1491,13 +1511,13 @@ final class EinAusAblaufTests: XCTestCase {
     /// Mitten im Senden in den Hintergrund: Vielleicht kam es an. Ein Umschalter wartet darum kurz, sperrt aber nicht.
     func testAbbruchBeimSenden() async throws {
         let (s, c) = pult(.roku)
-        c.bremse = 5
+        c.tor = Schalter()
         s.press(.power)
-        try await pause(0.2)
+        try await warte { c.begonnen == 1 }
         s.pause()
         await s.resume()
         try await pause(0.2)
-        c.bremse = 0
+        c.tor = nil
         s.press(.power)
         try await pause(0.2)
         XCTAssertEqual(c.keys, [])
@@ -1826,17 +1846,24 @@ final class EinAusAblaufTests: XCTestCase {
         _ = await s.check()
         XCTAssertEqual(suchen.n, 3, "auf Druck jedes Mal")
         // Läuft schon eine Suche, wartet „Prüfen“ auf sie, statt eine zweite zu beginnen.
+        let weiter = Schalter(), fertig = Zaehlwerk()
         s.search = { _ in
             suchen.n += 1
-            try? await Task.sleep(nanoseconds: 600_000_000)
+            while !weiter.an { try? await Task.sleep(nanoseconds: 10_000_000); await Task.yield() }
             return []
         }
         let d = try XCTUnwrap(s.current)
         async let eins = s.lookAgain(d, asked: true)
-        try await pause(0.2)
-        let start = Date()
-        let zwei = await s.lookAgain(d, asked: true)
-        XCTAssertGreaterThan(Date().timeIntervalSince(start), 0.2)
+        try await warte { suchen.n == 4 }
+        let zweite = Task { () -> Bool in
+            let gefunden = await s.lookAgain(d, asked: true)
+            fertig.n += 1
+            return gefunden
+        }
+        try await pause(0.3)
+        XCTAssertEqual(fertig.n, 0, "sie wartet, solange die erste läuft")
+        weiter.an = true
+        let zwei = await zweite.value
         XCTAssertFalse(zwei)
         _ = await eins
         XCTAssertEqual(suchen.n, 4)
