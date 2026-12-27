@@ -16,6 +16,8 @@ struct RecipeDetailView: View {
     @State private var addedToList = false
     /// Nach dem Kochen aus dem Vorrat abgebucht (sichtbar, mit „Rückgängig“).
     @State private var usedNow: [PantryItem] = []
+    /// Timer ohne Mitteilungs-Erlaubnis: Hinweis statt stiller Erwartung.
+    @State private var timerNote: String?
 
     var body: some View {
         ZStack {
@@ -57,15 +59,27 @@ struct RecipeDetailView: View {
                 InfoPill(T("recipe.cooked"), systemImage: "checkmark.seal.fill", tint: theme.accent)
             }
             if !usedNow.isEmpty {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                VStack(alignment: .leading, spacing: 6) {
                     Label(T("recipe.usedNow", NameList.joined(usedNow.map(\.name), limit: 4)), systemImage: "checkmark.circle")
                         .font(theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(Kitchen.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Button(T("recipe.usedNow.undo"), action: undoUsed)
+                    // Einzeln zurücklegen: Falsch Abgebuchtes kommt zurück, der Rest bleibt verbraucht.
+                    ForEach(usedNow) { item in
+                        Button {
+                            undoUsed(item)
+                        } label: {
+                            Label(T("recipe.usedNow.back", item.name), systemImage: "arrow.uturn.backward")
+                        }
                         .font(.subheadline.weight(.semibold))
+                    }
                 }
+            }
+            if let timerNote {
+                Label(timerNote, systemImage: "bell.slash")
+                    .font(.caption)
+                    .foregroundStyle(Color.readableSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if cooking && saved.cookedAt == nil {
                 Label(T("recipe.screenOn"), systemImage: "sun.max.fill")
@@ -188,7 +202,10 @@ struct RecipeDetailView: View {
         let end = Date.now.addingTimeInterval(Double(minutes) * 60)
         withAnimation(.spring) { timerEnd = end }
         Task {
-            if await Reminders.requestPermission() {
+            let allowed = await Reminders.requestPermission()
+            // Ohne Erlaubnis kein stilles Nichtstun: sagen, dass der Timer nur bei offener App klingelt.
+            timerNote = TimerNote.text(notificationsAllowed: allowed)
+            if allowed {
                 await Reminders.scheduleOnce(id: "restlos.timer", at: end, title: saved.title, body: T("recipe.timer.notify", minutes))
             }
         }
@@ -218,11 +235,11 @@ struct RecipeDetailView: View {
         return used
     }
 
-    /// Falsch abgebucht? Zurück in den Kühlschrank.
-    private func undoUsed() {
-        for item in usedNow { item.usedAt = nil }
+    /// Falsch abgebucht? Dieses eine Ding zurück in den Kühlschrank (`Pantry.putBack`, getestet).
+    private func undoUsed(_ item: PantryItem) {
+        let rest = Pantry.putBack(item, from: usedNow)
         try? context.save()
-        withAnimation { usedNow = [] }
+        withAnimation { usedNow = rest }
         Task { await PantryReminder.refresh(context: context) }
     }
 

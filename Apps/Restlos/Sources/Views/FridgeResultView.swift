@@ -49,6 +49,8 @@ struct FridgeResultView: View {
             }
             .background(Kitchen.background.ignoresSafeArea())
             .task { remindersOn = await PantryReminder.isActive() }
+            // Auch beim Wegwischen: gezeigte Rezepte bleiben erhalten.
+            .onDisappear { keepShown() }
             .onChange(of: analysis) { _, _ in
                 // Neue Vorschläge mit der geänderten Auswahl: Liste neu beginnen.
                 excluded = []
@@ -56,7 +58,11 @@ struct FridgeResultView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { onDone(saved.isEmpty ? nil : "recipes") }
+                    Button(T("common.close")) {
+                        let opened = !saved.isEmpty
+                        keepShown()
+                        onDone(opened ? "recipes" : nil)
+                    }
                 }
             }
         }
@@ -321,6 +327,17 @@ struct FridgeResultView: View {
         Haptics.success()
         withAnimation(.spring) { pantryAdded = result.new.count + result.refreshed }
         Task { await PantryReminder.refresh(context: context) }
+    }
+
+    /// Beim Schließen: Die gezeigten Rezepte bleiben unter „Rezepte“, auch wenn keines geöffnet wurde. Sonst wären sie
+    /// weg, die Gratis-Auswertung aber verbraucht (`RecipeStore.keep`, getestet). Ausgeblendete Rezepte nicht.
+    private func keepShown() {
+        guard analysis.isFoodScene, !isDemo else { return }
+        let shown: [RecipeIdea] = analysis.recipes.filter { isSafe($0) && saved[$0.title] == nil }
+        guard !shown.isEmpty else { return }
+        let kept: [String: SavedRecipe] = RecipeStore.keep(shown, photo: ImagePrep.thumbnailJPEG(image), in: context)
+        for (title, recipe) in kept { saved[title] = recipe }
+        Achievements.evaluate(context: context, badges: badges)
     }
 
     /// Öffnen = speichern, damit nichts verloren geht.

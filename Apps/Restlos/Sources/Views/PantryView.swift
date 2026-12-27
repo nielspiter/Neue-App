@@ -209,10 +209,8 @@ enum PantryReminder {
         guard UserDefaults.standard.bool(forKey: RestlosKeys.reminder), await Reminders.isAuthorized() else { return }
         let open = ((try? context.fetch(FetchDescriptor<PantryItem>(sortBy: [SortDescriptor(\.useBy)]))) ?? []).filter(\.isOpen)
         let center = UNUserNotificationCenter.current()
-        let defaults = UserDefaults.standard
-        let batches = UseByPlan.plan(open, lastCatchUp: defaults.object(forKey: UseByPlan.catchUpKey) as? Date)
         // Nachholen höchstens einmal: Der Zeitpunkt wird gemerkt, danach zählt nur noch, was später dazukommt.
-        if let catchUp = batches.first(where: \.isCatchUp) { defaults.set(catchUp.date, forKey: UseByPlan.catchUpKey) }
+        let batches = UseByPlan.planAndRemember(open)
         for batch in batches {
             let body = UseByPlan.body(for: batch)
             guard !body.isEmpty else { continue }

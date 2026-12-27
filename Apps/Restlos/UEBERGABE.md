@@ -1,5 +1,64 @@
 # Restlos: Übergabe
 
+## Prüfrunde 27.12., Lauf 3 (Funktion)
+
+Grundlage: Nachprüfung Lauf 2 (Stand 274fa99c9, H1–H10). Swift nur in der CI prüfbar, kein Lauf angestoßen.
+Python-Nachbau (Scratchpad, nicht im Repo): 253 Fälle aus Lauf 2, 128 Abgleich-Fälle (46 aus den Tests, 82 neu),
+126 Suchwort-Fälle neu, alle grün; Kollisionssuche der neuen Mehrzahl-Regeln über alle Suchwörter (it „polpa“/„polpo“
+gefunden und gesperrt). Der Nachbau bildet keine Swift-Typ-Eigenheiten ab.
+
+### Geändert
+- **H1 Wegwechsel Allergene:** Die KI meldet je Rezept `allergens` (Proxy `fridge.ts`, streng: nur `gluten`, `lactose`,
+  `nuts`, `eggs`, `fish`; Regel „ehrlich ausfüllen, auch ohne Allergie; im Zweifel eintragen“). Die Liste kommt aus der App
+  (`AllergyCheck.selectable`, FoodWords.swift); der Fragebogen baut seine Kacheln daraus (`AppRecipe.allergyOptions`), der
+  Proxy-Test liest die Zeile und vergleicht. `AllergyCheck.hits` zählt jede gewählte Allergie aus `allergens` in jeder
+  Sprache (auch Schwedisch, „vetemjöl“). Lesen tolerant (Liste oder Text, „milk“ → lactose, Unbekanntes fällt weg),
+  alte Rezepte ohne Feld laden weiter. Tests `testAllergensFromTheAICountInEveryLanguage`, `testAllergensAreReadTolerantly`,
+  `testAllergyChoicesComeFromOneList`, `testOtherPhoneLanguageFallsBackToEnglish`; Proxy `fridge.test.ts` (3 neue).
+- **H2 Vorrats-Abgleich** (`Pantry.matches`/`sameWord`, Models.swift): Sperrwörter in 8 Sprachen (`otherThingWords`: sweet,
+  spring, bell, ice, sour, paste, sauce, stock, terre, bouillon, caldo, brodo, molho, koncentrat …; „green“ ist kein
+  Füllwort mehr). Mehrzahl je Sprache (it o/i a/e e/i o/a, pl Endungstausch und -y/-i/-e, nl -en/-eren/Doppellaut, pt
+  ão/ões/ães, en y/ies f/ves, es z/ces, fr -x) mit Sperrpaaren (pesca/pesce, pasta/paste, polpa/polpo). de/nl:
+  beschreibende Vor-/Nachsilben (voll, schlag, baby, blatt, natur, cherry; -zehe(n), -teen). Tests
+  `testExtraWordThatMakesAnotherThingNeverMatches`, `testPluralsInMoreLanguages`, `testDescriptiveCompoundsAreTheSame`.
+- **H3 Suchwörter** (`FoodWords.json`): de Eier-Fehlfreund „eis“; Fleisch-Ausnahmen lenticchie, cavolfiore, ceci,
+  cauliflower, chou-fleur, kalafior, soczewic, ciecierzyc (dazu Verhältniswort „z“/„ze“); fr „cœur de bœuf“;
+  Buchweizen als Wendung („buckwheat flour“, „harina de trigo sarraceno“, „farina di grano saraceno“; „buckwheat
+  noodles“ bleibt Gluten, Soba enthält oft Weizen); Laktose „apple butter“, „buttercup“, „mantequilla de maní“. Dazu
+  gefundene Fehlalarme: Schweineohren, Rindertomaten, Ochsenherz, Fleischersatz, butterzart, Butterbrotpapier; neu
+  Ochse. Neue Suchwörter laut Liste (Pinienkerne/pignons/piñones/pinoli/pinhões/pijnboompitten, Amaretto/-i/-ini,
+  Panko, Naan, Baguette, Ciabatta, Brezel, Ravioli, Ramen, Grünkern, semolina/sémola/semola, cuscus, orzo, farro,
+  croissant, cookie, cake, pretzel, puff pastry, crêpe, crouton, macaroni/macarrones, ketjap, pl spaghetti, kasza manna,
+  Bier nl/es/it/pt/pl/fr, Remoulade, Hollandaise, Carbonara, aioli/alioli, quiche, custard, claras, białka, eitje, Dashi,
+  Bonito, moules). Tests `testNoFalseAlarmsRound3`, `testNewWordsAreFoundRound3`.
+- **H4** `RecipeSafety.retryRules`: „nicht verwenden“ nur für sichere Konflikte (`isConfirmed`: Suchwort für sich oder von
+  der KI in `animal_products` genannt). Treffer nur in einem zusammengesetzten Wort blenden weiter aus, verbieten aber
+  nicht genau dieses Gericht; die Ernährungsregel geht immer mit. Test `testRetryPassesOnlyConfirmedConflicts`.
+- **H5** Startseite: „Heute“ nur für heute Fälliges, Abgelaufenes eigens („Abgelaufen: Reis“, beides: „Heute: Spinat ·
+  abgelaufen: Reis“), `Pantry.homeTitle`/`expiredNames`. `testTitleNamesWhatMustGoToday` fachlich angepasst (Reis lief
+  gestern ab, ist nicht „heute“). Test `testHomeTitleNamesExpiredSeparately`.
+- **H6** Ergebnis schließen oder wegwischen ohne Öffnen: gezeigte (passende) Rezepte werden gespeichert
+  (`RecipeStore.keep`, ohne Doppel; Beispieldaten nicht). Test `testShownRecipesAreKeptWithoutOpening`.
+- **H7** Nach dem Kochen je Ding „… zurück in den Kühlschrank“ (`Pantry.putBack`). Test
+  `testUndoAfterCookingPutsBackOneItemAtATime`. Text „Rückgängig“ entfällt.
+- **H8** `FoodWords.normalized` faltet œ→oe, æ→ae. Test `testLigaturesFoldLikeAccents`.
+- **H9** Profil: bei abgelehnten Mitteilungen Knopf „iPhone-Einstellungen öffnen“ (auch beim Öffnen erkannt,
+  `NotificationHint`); Timer ohne Erlaubnis sagt es (`TimerNote`). Test `testDeniedNotificationsShowTheWayToSettings`.
+- **H10** Tests mit Wirkung: `testDeleteAllWipesEveryOwnKey` (jetzt mit SwiftData-Daten und Mitteilungen, gleiche Schritte
+  wie „Alle Daten löschen“ über `RestlosData.deleteModels`), `testPantrySurvivesRestart` (Modelle aus `RestlosStore`,
+  die auch die App nutzt), `testReminderSwitchFollowsPermission` (syncWithSystem/refresh), `testCatchUpTimeIsRememberedAcrossOpens`
+  (`UseByPlan.planAndRemember`, von `PantryReminder.refresh` genutzt).
+- Neue Texte in 8 Sprachen: `home.title.expired`, `home.title.todayExpired`, `recipe.usedNow.back`,
+  `recipe.timer.noPermission`; `scripts/check_strings.py` OK. Proxy `npm test` 170/170, `tsc` OK.
+
+### Offen
+- **Proxy neu veröffentlichen** (`proxy.yml`), sonst kommt `allergens` nicht an (die App liest dann `[]`, die Suchwörter
+  prüfen wie bisher).
+- `allergens` in echten KI-Antworten ungeprüft. Neue Suchwörter fr/es/it/pt/nl/pl nicht von Muttersprachlern geprüft.
+- H6: Bei „Neue Rezepte zu meiner Auswahl“ bleiben die vorigen passenden Rezepte gespeichert (bewusst, nichts geht
+  verloren; kann die Liste füllen).
+- Test `testReminderSwitchFollowsPermission` prüft je nach Erlaubnis im Simulator einen der beiden Zweige.
+
 ## Prüfrunde 26.12., Lauf 2 (Funktion)
 
 Grundlage: Nachprüfung Lauf 1 (Stand 661b3affa). Swift weiter nur in der CI prüfbar, kein Lauf angestoßen.

@@ -1,12 +1,44 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recipe } from "../src/recipes/fridge.ts";
+import { readFileSync } from "node:fs";
+import { ALLERGENS, recipe } from "../src/recipes/fridge.ts";
 import { recipes } from "../src/recipes/registry.generated.ts";
 
 test("fridge: im Verzeichnis, Rezepte melden tierische Zutaten", () => {
   assert.equal(recipes["fridge"], recipe);
   const props = (recipe.schema as { properties: Record<string, { items?: { properties: Record<string, unknown> } }> }).properties;
   assert.ok(props.recipes.items?.properties.animal_products);
+});
+
+// Prüfrunde 27.12., Lauf 3 (H1): Die KI meldet je Rezept die Allergene, streng aus der Liste der App.
+type ItemSchema = { type: string; enum?: string[] };
+type RecipeSchema = { properties: Record<string, { items?: ItemSchema }>; required: string[]; additionalProperties: boolean };
+const recipeSchema = (): RecipeSchema =>
+  (recipe.schema as { properties: { recipes: { items: RecipeSchema } } }).properties.recipes.items;
+
+test("fridge: allergens ist Pflichtfeld je Rezept, nur Werte aus der Liste", () => {
+  const schema = recipeSchema();
+  assert.ok(schema.required.includes("allergens"));
+  assert.equal(schema.additionalProperties, false);
+  assert.deepEqual(schema.properties.allergens.items, { type: "string", enum: ALLERGENS });
+});
+
+test("fridge: Allergene im Schema = wählbare Allergien der App (AllergyCheck.selectable)", () => {
+  const swift = readFileSync(new URL("../../Apps/Restlos/Sources/FoodWords.swift", import.meta.url), "utf8");
+  const line = swift.match(/static let selectable: \[String\] = \[([^\]]*)\]/);
+  assert.ok(line, "AllergyCheck.selectable nicht gefunden");
+  const fromApp = [...line[1].matchAll(/"([a-z]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(fromApp, ALLERGENS);
+  // Der Fragebogen baut seine Auswahl aus derselben Liste.
+  const questions = readFileSync(new URL("../../Apps/Restlos/Sources/Recipe.swift", import.meta.url), "utf8");
+  assert.match(questions, /for id: String in AllergyCheck\.selectable/);
+});
+
+test("fridge: Anweisung verlangt ehrliches Ausfüllen von allergens", () => {
+  const text = recipe.system("de");
+  assert.match(text, /allergens: for every recipe list each of these/);
+  assert.match(text, /Fill it honestly for every recipe, even when the user has no allergy/);
+  for (const value of ALLERGENS) assert.match(text, new RegExp(`"${value}"`));
 });
 
 test("fridge: Freitext „Noch etwas da?“ kommt im Nutzertext an", () => {

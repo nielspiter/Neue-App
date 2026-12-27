@@ -144,6 +144,7 @@
 "recipe.timer.done" = "Zeit ist um";
 "recipe.timer.stop" = "Beenden";
 "recipe.timer.notify" = "Die %d Minuten sind um.";
+"recipe.timer.noPermission" = "Mitteilungen sind aus: Der Timer klingelt nur, solange Restlos offen ist.";
 "paywall.b.pantry" = "Vorrat mit Haltbarkeit und Erinnerung";
 "demo.pantry" = "Spinat|Naturjoghurt|Haferflocken";
 "demo.used" = "Paprika|Kartoffeln|Möhren|Brokkoli";
@@ -227,6 +228,8 @@
 "home.title.today" = "Heute: %@";
 "home.title.soon" = "Bald: %@";
 "home.title.fine" = "Alles hält noch";
+"home.title.expired" = "Abgelaufen: %@";
+"home.title.todayExpired" = "Heute: %@ · abgelaufen: %@";
 "home.sub.empty" = "Ein Foto genügt: Restlos erkennt, was da ist, und schlägt drei Rezepte vor.";
 "home.sub.cook" = "Ein Foto, dann drei Rezepte, die %@ zuerst verbrauchen.";
 "home.sub.fine" = "Nichts muss heute weg. Ein Foto bringt trotzdem drei Ideen.";
@@ -237,7 +240,7 @@
 "recipe.meta.uses" = "%1$d Min. · verbraucht %2$@";
 "recipe.staple" = "%@ (hast du immer da)";
 "recipe.usedNow" = "Aus dem Vorrat verbraucht: %@";
-"recipe.usedNow.undo" = "Rückgängig";
+"recipe.usedNow.back" = "%@ zurück in den Kühlschrank";
 "rem.useby.today" = "Heute verbrauchen: %@";
 "rem.useby.tomorrow" = "Morgen fällig: %@";
 "result.hidden.retry" = "Andere Rezepte vorschlagen";

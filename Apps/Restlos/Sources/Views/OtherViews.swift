@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 /// Gerettet (Design D4): eine große Zahl, darunter die geretteten Dinge als kleine Zeichnungen, eine Zeile Geld
@@ -90,6 +91,7 @@ struct ProfileScreen: View {
     @Query private var savedRecipes: [SavedRecipe]
     @Query private var shoppingItems: [ShoppingItem]
     @State private var reminderDenied = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationStack {
@@ -115,6 +117,14 @@ struct ProfileScreen: View {
                             }
                         }
                     }))
+                    // Abgelehnt: iOS fragt nicht noch einmal. Weg in die iPhone-Einstellungen zeigen.
+                    if reminderDenied {
+                        Button {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                        } label: {
+                            Label(T("result.pantry.remind.settings"), systemImage: "gear")
+                        }
+                    }
                 } header: {
                     Text(T("profile.kitchen"))
                 } footer: {
@@ -137,17 +147,16 @@ struct ProfileScreen: View {
                 // Erlaubnis in iOS entzogen? Dann zeigt der Schalter „aus“.
                 await PantryReminder.syncWithSystem(context: context)
                 reminder = UserDefaults.standard.bool(forKey: RestlosKeys.reminder)
+                let settings = await UNUserNotificationCenter.current().notificationSettings()
+                reminderDenied = NotificationHint.needsSettings(settings.authorizationStatus)
             }
         }
     }
 
     /// Alles, was die App speichert: Rezepte (mit Fotos), Vorrat, Einkaufsliste, Abzeichen, Grundvorrat, Erinnerungen.
-    /// Einzeln löschen: `delete(model:)` kann bei extern gespeicherten Fotos abstürzen (Lehre aus Lichtprobe).
+    /// Gespeichertes über `RestlosData.deleteModels` (getestet in `testDeleteAllWipesEveryOwnKey`).
     private func deleteAll() {
-        for recipe in (try? context.fetch(FetchDescriptor<SavedRecipe>())) ?? [] { context.delete(recipe) }
-        for item in (try? context.fetch(FetchDescriptor<PantryItem>())) ?? [] { context.delete(item) }
-        for item in (try? context.fetch(FetchDescriptor<ShoppingItem>())) ?? [] { context.delete(item) }
-        try? context.save()
+        RestlosData.deleteModels(in: context)
         badges.reset()
         reminder = false
         staples = ""

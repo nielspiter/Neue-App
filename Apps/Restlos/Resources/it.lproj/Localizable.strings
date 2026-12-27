@@ -144,6 +144,7 @@
 "recipe.timer.done" = "Tempo scaduto";
 "recipe.timer.stop" = "Ferma";
 "recipe.timer.notify" = "I %d minuti sono passati.";
+"recipe.timer.noPermission" = "Notifiche disattivate: il timer suona solo con Restlos aperto.";
 "paywall.b.pantry" = "Dispensa con scadenze e promemoria";
 "demo.pantry" = "Spinaci|Yogurt bianco|Fiocchi d'avena";
 "demo.used" = "Peperone|Patate|Carote|Broccoli";
@@ -227,6 +228,8 @@
 "home.title.today" = "Oggi: %@";
 "home.title.soon" = "Presto: %@";
 "home.title.fine" = "Tutto si conserva ancora";
+"home.title.expired" = "Scaduto: %@";
+"home.title.todayExpired" = "Oggi: %@ · scaduto: %@";
 "home.sub.empty" = "Basta una foto: Restlos vede cosa c'è e propone tre ricette.";
 "home.sub.cook" = "Una foto, poi tre ricette che usano prima %@.";
 "home.sub.fine" = "Oggi non c'è niente da consumare per forza. Una foto porta comunque tre idee.";
@@ -237,7 +240,7 @@
 "recipe.meta.uses" = "%1$d min · usa %2$@";
 "recipe.staple" = "%@ (sempre in casa)";
 "recipe.usedNow" = "Tolto dalla dispensa: %@";
-"recipe.usedNow.undo" = "Annulla";
+"recipe.usedNow.back" = "Rimetti %@ in frigo";
 "rem.useby.today" = "Da consumare oggi: %@";
 "rem.useby.tomorrow" = "Scade domani: %@";
 "result.hidden.retry" = "Proponi altre ricette";

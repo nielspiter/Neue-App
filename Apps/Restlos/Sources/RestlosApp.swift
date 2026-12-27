@@ -26,7 +26,8 @@ struct RestlosApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: [SavedRecipe.self, PantryItem.self, ShoppingItem.self])
+        // Dieselben Modelle wie im Test `testPantrySurvivesRestart` (RestlosStore).
+        .modelContainer(for: RestlosStore.models)
     }
 }
 

@@ -144,6 +144,7 @@
 "recipe.timer.done" = "C'est l'heure";
 "recipe.timer.stop" = "Arrêter";
 "recipe.timer.notify" = "Les %d minutes sont écoulées.";
+"recipe.timer.noPermission" = "Notifications désactivées : le minuteur ne sonne que si Restlos est ouvert.";
 "paywall.b.pantry" = "Réserves avec durée de conservation et rappels";
 "demo.pantry" = "Épinards|Yaourt nature|Flocons d'avoine";
 "demo.used" = "Poivron|Pommes de terre|Carottes|Brocoli";
@@ -227,6 +228,8 @@
 "home.title.today" = "Aujourd'hui : %@";
 "home.title.soon" = "Bientôt : %@";
 "home.title.fine" = "Tout se garde encore";
+"home.title.expired" = "Date dépassée : %@";
+"home.title.todayExpired" = "Aujourd'hui : %@ · date dépassée : %@";
 "home.sub.empty" = "Une photo suffit : Restlos voit ce qu'il y a et propose trois recettes.";
 "home.sub.cook" = "Une photo, puis trois recettes qui utilisent d'abord %@.";
 "home.sub.fine" = "Rien ne doit partir aujourd'hui. Une photo donne quand même trois idées.";
@@ -237,7 +240,7 @@
 "recipe.meta.uses" = "%1$d min · utilise %2$@";
 "recipe.staple" = "%@ (toujours à la maison)";
 "recipe.usedNow" = "Retiré des réserves : %@";
-"recipe.usedNow.undo" = "Annuler";
+"recipe.usedNow.back" = "Remettre %@ au frigo";
 "rem.useby.today" = "À consommer aujourd'hui : %@";
 "rem.useby.tomorrow" = "À consommer demain : %@";
 "result.hidden.retry" = "Proposer d'autres recettes";

@@ -117,6 +117,27 @@ enum AppRecipe {
         Badge(id: "streak_3", title: T("badge.streak_3"), detail: T("badge.streak_3.d"), systemImage: "flame.fill")
     ]
 
+    /// „Keine“ und je wählbare Allergie eine Kachel (Texte „q.allergies.gluten“ usw.).
+    static var allergyOptions: [OnboardingOption] {
+        var options: [OnboardingOption] = [OnboardingOption("none", title: T("q.allergies.none"))]
+        for id: String in AllergyCheck.selectable {
+            options.append(OnboardingOption(id, title: allergyTitle(id)))
+        }
+        return options
+    }
+
+    /// Feste Schlüssel, damit `scripts/check_strings.py` jede Übersetzung findet.
+    static func allergyTitle(_ id: String) -> String {
+        switch id {
+        case "gluten": return T("q.allergies.gluten")
+        case "lactose": return T("q.allergies.lactose")
+        case "nuts": return T("q.allergies.nuts")
+        case "eggs": return T("q.allergies.eggs")
+        case "fish": return T("q.allergies.fish")
+        default: return id
+        }
+    }
+
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
@@ -133,14 +154,8 @@ enum AppRecipe {
             ),
             OnboardingQuestion(
                 id: "allergies", title: T("q.allergies.title"), subtitle: T("q.allergies.sub"),
-                kind: .multiChoice([
-                    OnboardingOption("none", title: T("q.allergies.none")),
-                    OnboardingOption("gluten", title: T("q.allergies.gluten")),
-                    OnboardingOption("lactose", title: T("q.allergies.lactose")),
-                    OnboardingOption("nuts", title: T("q.allergies.nuts")),
-                    OnboardingOption("eggs", title: T("q.allergies.eggs")),
-                    OnboardingOption("fish", title: T("q.allergies.fish"))
-                ])
+                // Auswahl aus `AllergyCheck.selectable`: dieselbe Liste prüft die App und erlaubt der Proxy als `allergens`.
+                kind: .multiChoice(allergyOptions)
             ),
             OnboardingQuestion(
                 id: "servings", title: T("q.servings.title"),

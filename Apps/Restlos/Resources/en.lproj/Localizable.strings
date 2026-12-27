@@ -144,6 +144,7 @@
 "recipe.timer.done" = "Time's up";
 "recipe.timer.stop" = "Stop";
 "recipe.timer.notify" = "Your %d minutes are up.";
+"recipe.timer.noPermission" = "Notifications are off: the timer only rings while Restlos is open.";
 "paywall.b.pantry" = "Pantry with shelf life and reminders";
 "demo.pantry" = "Spinach|Plain yogurt|Oats";
 "demo.used" = "Peppers|Potatoes|Carrots|Broccoli";
@@ -227,6 +228,8 @@
 "home.title.today" = "Today: %@";
 "home.title.soon" = "Soon: %@";
 "home.title.fine" = "Everything keeps for now";
+"home.title.expired" = "Past its date: %@";
+"home.title.todayExpired" = "Today: %@ · past its date: %@";
 "home.sub.empty" = "One photo is enough: Restlos sees what's there and suggests three recipes.";
 "home.sub.cook" = "One photo, then three recipes that use up %@ first.";
 "home.sub.fine" = "Nothing has to go today. A photo still brings three ideas.";
@@ -237,7 +240,7 @@
 "recipe.meta.uses" = "%1$d min · uses %2$@";
 "recipe.staple" = "%@ (always at home)";
 "recipe.usedNow" = "Used from your fridge: %@";
-"recipe.usedNow.undo" = "Undo";
+"recipe.usedNow.back" = "Put %@ back in the fridge";
 "rem.useby.today" = "Use today: %@";
 "rem.useby.tomorrow" = "Due tomorrow: %@";
 "result.hidden.retry" = "Suggest other recipes";

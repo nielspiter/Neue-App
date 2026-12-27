@@ -7,10 +7,15 @@ import PhotoCore
 /// Pflanzliches und Fehlfreunde. Die Suchwörter liegen in `Resources/FoodWords.json`.
 /// Die Regeln sind in Python nachgebaut und an über 100 Alltagsbeispielen geprüft; die Tests stehen in RestlosTests.
 enum FoodWords {
-    /// Kleinbuchstaben ohne Akzente, ß als ss.
+    /// Kleinbuchstaben ohne Akzente, ß als ss, œ als oe und æ als ae („œufs“ = „oeufs“, „cœur de bœuf“ = „coeur de boeuf“).
+    /// Die Ligaturen sind keine Akzente: `folding` lässt sie stehen, deshalb eigens ersetzt.
     static func normalized(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
             .replacingOccurrences(of: "ß", with: "ss")
+            .replacingOccurrences(of: "œ", with: "oe")
+            .replacingOccurrences(of: "Œ", with: "oe")
+            .replacingOccurrences(of: "æ", with: "ae")
+            .replacingOccurrences(of: "Æ", with: "ae")
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -330,12 +335,36 @@ struct FoodLexicon {
 /// Prüfung auf dem Gerät: Enthält ein Rezept etwas, das der Nutzer nicht verträgt?
 /// Ergänzt die Anweisung an die KI, ersetzt aber nicht das eigene Prüfen der Packung.
 enum AllergyCheck {
+    /// Die Allergien, die man im Fragebogen wählen kann (Recipe.swift baut die Auswahl daraus). Dieselbe Liste steht im
+    /// Proxy als erlaubte Werte von `allergens` (proxy/src/recipes/fridge.ts); der Proxy-Test liest diese Zeile.
+    static let selectable: [String] = ["gluten", "lactose", "nuts", "eggs", "fish"]
+
     static let groups: [String: [String]] = ["gluten": ["gluten"], "lactose": ["lactose"], "nuts": ["nuts"], "eggs": ["eggs"], "fish": ["fish"]]
 
-    /// Welche der Allergien (Schlüssel wie "gluten") könnten im Rezept stecken?
+    /// Andere Schreibweisen, falls ein KI-Dienst das Schema nicht streng einhält („milk“ statt „lactose“).
+    static let aliases: [String: String] = [
+        "milk": "lactose", "dairy": "lactose", "egg": "eggs", "nut": "nuts", "peanut": "nuts", "peanuts": "nuts",
+        "tree nuts": "nuts", "wheat": "gluten", "seafood": "fish", "shellfish": "fish", "crustaceans": "fish"
+    ]
+
+    /// Angaben der KI (`allergens`) als Schlüssel aus `selectable`; Unbekanntes fällt weg, nichts doppelt.
+    static func allergenKeys(_ values: [String]) -> [String] {
+        var result: [String] = []
+        for value: String in values {
+            let word: String = FoodWords.normalized(value)
+            let key: String = aliases[word] ?? word
+            if selectable.contains(key) && !result.contains(key) { result.append(key) }
+        }
+        return result
+    }
+
+    /// Welche der Allergien (Schlüssel wie "gluten") könnten im Rezept stecken? Zwei Netze: die eigene Angabe der KI
+    /// je Rezept (`allergens`, gilt in jeder Sprache, auch Schwedisch) und die Suchwörter der Sprache.
     static func hits(in idea: RecipeIdea, allergies: [String], language: String = AppLanguage.current) -> [String] {
         let lexicon = FoodLexicon.forLanguage(language)
+        let reported: [String] = allergenKeys(idea.allergens)
         return allergies.filter { allergy in
+            if reported.contains(allergy) { return true }
             let result = lexicon.found(parts: idea.uses + idea.missing, texts: [idea.title] + idea.steps,
                                        groups: groups[allergy] ?? [], allergy: true)
             return !result.parts.isEmpty || !result.words.isEmpty
@@ -422,11 +451,36 @@ enum RecipeSafety {
         var found: [String] = []
         for recipe in recipes {
             for word in DietCheck.conflicts(in: recipe, diet: diet, language: language) {
+                guard isConfirmed(word, in: recipe, diet: diet, language: language) else { continue }
                 if !found.contains(where: { $0.lowercased() == word.lowercased() }) { found.append(word) }
             }
         }
         if !found.isEmpty { parts.append(T("result.refresh.avoid", found.sorted().prefix(6).joined(separator: ", "))) }
         return parts.joined(separator: "; ")
+    }
+
+    /// Nur echte Konflikte gehen als „nicht verwenden“ an die KI: ein Suchwort für sich („Joghurt“, „Speck“) oder etwas,
+    /// das die KI selbst als tierisch nennt (`animal_products`). Ein Treffer nur in einem zusammengesetzten Wort ohne
+    /// Bestätigung der KI („Putenbrust“, aber auch ein Fehlalarm wie früher „Schweineohren“, ein Gebäck) kann falsch sein:
+    /// Er blendet das Rezept weiter aus, verbietet der KI aber nicht genau dieses Gericht. Die Ernährungsregel geht immer mit.
+    static func isConfirmed(_ word: String, in idea: RecipeIdea, diet: String?, language: String = AppLanguage.current) -> Bool {
+        let lexicon = FoodLexicon.forLanguage(language)
+        let names: [String] = DietCheck.groups(for: diet)
+        var keys = Set<String>()
+        for name in names {
+            for hit in lexicon.scan(word, group: name, allergy: false) where !hit.exempted {
+                if hit.bare { return true }
+                keys.insert(hit.key)
+            }
+        }
+        let target = FoodWords.normalized(word)
+        for entry in idea.animalProducts {
+            if FoodWords.normalized(entry) == target || Pantry.matches(entry, word, language: language) { return true }
+            for name in names {
+                if lexicon.scan(entry, group: name, allergy: false).contains(where: { !$0.exempted && keys.contains($0.key) }) { return true }
+            }
+        }
+        return false
     }
 
     /// Antworten aus dem Fragebogen.

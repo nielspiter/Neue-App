@@ -144,6 +144,7 @@
 "recipe.timer.done" = "Czas minął";
 "recipe.timer.stop" = "Zakończ";
 "recipe.timer.notify" = "Minęło %d min.";
+"recipe.timer.noPermission" = "Powiadomienia są wyłączone: minutnik zadzwoni tylko, gdy Restlos jest otwarty.";
 "paywall.b.pantry" = "Zapasy z terminem i przypomnieniem";
 "demo.pantry" = "Szpinak|Jogurt naturalny|Płatki owsiane";
 "demo.used" = "Papryka|Ziemniaki|Marchew|Brokuł";
@@ -227,6 +228,8 @@
 "home.title.today" = "Dziś: %@";
 "home.title.soon" = "Wkrótce: %@";
 "home.title.fine" = "Wszystko jeszcze wytrzyma";
+"home.title.expired" = "Po terminie: %@";
+"home.title.todayExpired" = "Dziś: %@ · po terminie: %@";
 "home.sub.empty" = "Wystarczy jedno zdjęcie: Restlos widzi, co jest, i proponuje trzy przepisy.";
 "home.sub.cook" = "Jedno zdjęcie, potem trzy przepisy, które najpierw zużyją: %@.";
 "home.sub.fine" = "Dziś nic nie musi zniknąć. Zdjęcie i tak da trzy pomysły.";
@@ -237,7 +240,7 @@
 "recipe.meta.uses" = "%1$d min · wykorzystuje: %2$@";
 "recipe.staple" = "%@ (zawsze w domu)";
 "recipe.usedNow" = "Zużyte z zapasów: %@";
-"recipe.usedNow.undo" = "Cofnij";
+"recipe.usedNow.back" = "Odłóż %@ do lodówki";
 "rem.useby.today" = "Zużyj dziś: %@";
 "rem.useby.tomorrow" = "Termin jutro: %@";
 "result.hidden.retry" = "Zaproponuj inne przepisy";

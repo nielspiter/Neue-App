@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 /// Antwort der KI (Format im Proxy unter recipes/fridge.ts).
@@ -66,10 +67,14 @@ struct RecipeIdea: Codable, Equatable, Hashable, Identifiable {
     var kcalPerServing: Int
     /// Tierische Zutaten laut KI (Proxy `animal_products`): zweite Prüfung neben den Suchwörtern (DietCheck).
     var animalProducts: [String] = []
+    /// Allergene laut KI (Proxy `allergens`, Werte wie in `AllergyCheck.selectable`): zweites Netz neben den
+    /// Suchwörtern, das in jeder Sprache gilt (AllergyCheck).
+    var allergens: [String] = []
 
     enum CodingKeys: String, CodingKey {
         case title, minutes, difficulty, servings, uses, missing, steps, kcalPerServing = "kcal_per_serving"
         case animalProducts = "animal_products"
+        case allergens
     }
 
     /// Kalorien je Portion als Spanne: Ein Rezept-Vorschlag kennt weder genaue Mengen noch das Öl in der Pfanne
@@ -89,7 +94,8 @@ struct RecipeIdea: Codable, Equatable, Hashable, Identifiable {
 
 extension RecipeIdea {
     /// Eigene Lese-Regel in einer Erweiterung, damit der einfache Aufbau `RecipeIdea(title:…)` erhalten bleibt.
-    /// Ältere gespeicherte Rezepte ohne `animal_products` bleiben lesbar.
+    /// Ältere gespeicherte Rezepte ohne `animal_products` oder `allergens` bleiben lesbar. `allergens` wird tolerant
+    /// gelesen: Liste oder ein Text mit Kommas, andere Schreibweisen („milk“) umgedeutet, Unbekanntes weggelassen.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         title = try c.decode(String.self, forKey: .title)
@@ -101,6 +107,13 @@ extension RecipeIdea {
         steps = (try? c.decode([String].self, forKey: .steps)) ?? []
         kcalPerServing = (try? c.decode(Int.self, forKey: .kcalPerServing)) ?? 0
         animalProducts = (try? c.decode([String].self, forKey: .animalProducts)) ?? []
+        var reported: [String] = []
+        if let list = try? c.decode([String].self, forKey: .allergens) {
+            reported = list
+        } else if let text = try? c.decode(String.self, forKey: .allergens) {
+            for piece: Substring in text.split(separator: Character(",")) { reported.append(String(piece)) }
+        }
+        allergens = AllergyCheck.allergenKeys(reported)
     }
 }
 
@@ -193,7 +206,8 @@ enum Pantry {
         "gelbe", "gelber", "weiß", "weiße", "weißer", "bio", "packung", "stück", "dose", "glas", "bund", "handvoll", "scheibe",
         "scheiben", "becher", "flasche", "beutel", "schale", "prise", "el", "tl", "gramm", "liter", "geöffnet", "offen",
         "angebrochen", "tk", "tiefgekühlt", "gerieben", "geriebener", "gehackt", "gehackte", "gewürfelt", "fein", "grob",
-        "of", "the", "and", "with", "fresh", "cooked", "leftover", "leftovers", "red", "green", "yellow", "white", "small",
+        // „green“ fehlt bewusst: „green onions“ sind Frühlingszwiebeln, „green pepper“ ist kein Pfeffer (otherThingWords).
+        "of", "the", "and", "with", "fresh", "cooked", "leftover", "leftovers", "red", "yellow", "white", "small",
         "large", "big", "half", "pack", "can", "jar", "bunch", "slice", "slices", "cup", "cups", "opened", "chopped", "grated",
         "diced", "frozen", "raw", "some"
     ].map(FoodWords.normalized))
@@ -267,14 +281,115 @@ enum Pantry {
         return useful.isEmpty ? [name] : useful
     }
 
-    /// Gleiches Wort, auch in der Mehrzahl („Ei“/„Eier“, „Tomate“/„Tomaten“), aber nie ein anderes Wort („Ei“/„Eis“).
-    static func sameWord(_ a: String, _ b: String) -> Bool {
+    /// Zusatzwörter, die aus einer Zutat ein anderes Ding machen: „sweet potatoes“ sind keine „potatoes“, „tomato paste“
+    /// keine „tomatoes“, „chicken stock“ kein „chicken“, „pommes de terre“ keine „pommes“. Acht Sprachen.
+    static let otherThingWords: Set<String> = Set([
+        "sweet", "spring", "bell", "ice", "sour", "paste", "sauce", "stock", "broth", "powder", "vinegar", "paper", "green",
+        "juice", "seed", "seeds", "puree", "extract",
+        "süß", "süße", "süßer", "süßes", "sauer", "saure", "saurer", "saures", "brühe", "fond", "pulver", "essig", "soße",
+        "mark", "eis", "saft", "kerne", "püree",
+        "terre", "concentré", "bouillon", "poudre", "vinaigre", "glace", "douce", "doux", "jus", "graines", "purée", "coulis",
+        "caldo", "salsa", "polvo", "vinagre", "dulce", "dulces", "helado", "concentrado", "zumo", "jugo", "semillas", "puré",
+        "brodo", "concentrato", "dado", "polvere", "aceto", "dolce", "dolci", "gelato", "sugo", "passata", "succo", "semi",
+        "estratto",
+        "molho", "pó", "doce", "doces", "sorvete", "extrato", "polpa", "suco", "sumo", "sementes",
+        "saus", "poeder", "azijn", "zoete", "zoet", "ijs", "lente", "sap", "pitten", "zaden", "concentraat",
+        "koncentrat", "bulion", "sos", "proszek", "ocet", "słodkie", "słodki", "słodka", "lody", "przecier", "sok", "pestki",
+        "nasiona", "rosół"
+    ].map(FoodWords.normalized))
+
+    /// Beschreibende Vor- und Nachsilben in deutschen und niederländischen Zusammensetzungen: „Vollmilch“ ist Milch,
+    /// „Knoblauchzehen“ sind Knoblauch, „Babyspinat“ ist Spinat. Nur diese; „Hafermilch“ bleibt etwas anderes.
+    static let descriptivePrefixes = ["voll", "schlag", "baby", "blatt", "natur", "cherry"]
+    static let descriptiveSuffixes = ["zehen", "zehe", "teentjes", "teentje", "teen"]
+
+    /// Paare, die nach den Mehrzahl-Regeln gleich aussähen, aber verschiedene Dinge sind (it „pesca“ Pfirsich, „pesce“ Fisch).
+    static let notSame: Set<String> = ["pesca|pesce", "pasta|paste", "pasta|pasto", "polpa|polpo"]
+
+    /// Mehrzahl, die nur die Endung tauscht: (Endung Einzahl, Endung Mehrzahl, kürzester Wortstamm). Je Sprache, damit
+    /// z. B. „pasta“/„paste“ nur im Italienischen gleich sein kann (englisch ist „paste“ etwas anderes).
+    static func endingPairs(_ language: String) -> [(String, String, Int)] {
+        switch language {
+        case "it": return [("o", "i", 3), ("a", "e", 3), ("e", "i", 3), ("o", "a", 3)]
+        case "es": return [("z", "ces", 2)]
+        case "pt": return [("ao", "oes", 1), ("ao", "aes", 1), ("ao", "aos", 1), ("l", "is", 3), ("m", "ns", 2)]
+        case "en": return [("y", "ies", 2), ("f", "ves", 2), ("fe", "ves", 2)]
+        case "fr": return [("al", "aux", 2)]
+        case "pl":
+            var pairs: [(String, String, Int)] = [("ek", "ki", 3)]
+            let vowels: [String] = ["a", "o", "e", "y", "i"]
+            for single: String in vowels {
+                for plural: String in vowels where plural != single { pairs.append((single, plural, 3)) }
+            }
+            return pairs
+        default: return []
+        }
+    }
+
+    /// Mehrzahl-Endungen, die zusätzlich angehängt werden dürfen (nl „ui“/„uien“, „ei“/„eieren“; fr „chou“/„choux“;
+    /// pl „pomidor“/„pomidory“).
+    static func extraEndings(_ language: String, shortCount: Int) -> [String] {
+        switch language {
+        case "nl": return shortCount <= 2 ? ["en", "eren"] : ["eren"]
+        case "fr": return ["x"]
+        case "pl": return shortCount >= 4 ? ["y", "i", "e"] : []
+        default: return []
+        }
+    }
+
+    /// Gleiches Wort nach den Regeln für alle Sprachen: angehängte deutsche oder englische Endung.
+    static func sameBaseWord(_ a: String, _ b: String) -> Bool {
         if a == b { return true }
         let (short, long) = a.count <= b.count ? (a, b) : (b, a)
         guard long.hasPrefix(short) else { return false }
         let rest = String(long.dropFirst(short.count))
         let endings = short.count <= 2 ? ["er", "ern"] : ["n", "en", "e", "s", "es", "er", "ern", "nen"]
         return endings.contains(rest)
+    }
+
+    static func sharesStem(_ a: String, _ b: String, language: String) -> Bool {
+        for (single, plural, minimum) in endingPairs(language) {
+            for (p, q) in [(a, b), (b, a)] where p.hasSuffix(single) && q.hasSuffix(plural) {
+                let stemP = String(p.dropLast(single.count))
+                let stemQ = String(q.dropLast(plural.count))
+                if stemP == stemQ && stemP.count >= minimum { return true }
+            }
+        }
+        return false
+    }
+
+    /// nl Mehrzahl mit verkürztem Doppellaut: „tomaat“/„tomaten“, „peer“/„peren“, „boon“/„bonen“.
+    static func doubledVowelPlural(_ short: String, _ long: String) -> Bool {
+        let letters: [Character] = Array(short)
+        guard letters.count >= 4 else { return false }
+        let last: Character = letters[letters.count - 1]
+        let vowel: Character = letters[letters.count - 2]
+        let vowels = "aeiouy"
+        guard !vowels.contains(last), vowel == letters[letters.count - 3], vowels.contains(vowel) else { return false }
+        return long == String(letters.dropLast(2)) + String(last) + "en"
+    }
+
+    /// Gleiches Wort, auch in der Mehrzahl („Ei“/„Eier“, „Tomate“/„Tomaten“, it „pomodoro“/„pomodori“, pt „pão“/„pães“),
+    /// aber nie ein anderes Wort („Ei“/„Eis“). In de und nl auch mit beschreibender Vor- oder Nachsilbe („Vollmilch“).
+    static func sameWord(_ a: String, _ b: String, language: String = "") -> Bool {
+        if a == b { return true }
+        if notSame.contains(a < b ? "\(a)|\(b)" : "\(b)|\(a)") { return false }
+        if sameBaseWord(a, b) { return true }
+        let (short, long) = a.count <= b.count ? (a, b) : (b, a)
+        if long.hasPrefix(short), extraEndings(language, shortCount: short.count).contains(String(long.dropFirst(short.count))) {
+            return true
+        }
+        if sharesStem(a, b, language: language) { return true }
+        if language == "nl" && doubledVowelPlural(short, long) { return true }
+        if language == "de" || language == "nl" {
+            for prefix in descriptivePrefixes where long.hasPrefix(prefix) && long.count - prefix.count >= 3 {
+                if sameBaseWord(short, String(long.dropFirst(prefix.count))) { return true }
+            }
+            for suffix in descriptiveSuffixes where long.hasSuffix(suffix) && long.count - suffix.count >= 3 {
+                if sameBaseWord(short, String(long.dropLast(suffix.count))) { return true }
+            }
+        }
+        return false
     }
 
     /// Passt ein Rezept-Eintrag ("Eier") zu einem Vorrat ("Eier, Größe M")? Nur ganze Wörter: „Ei“ trifft weder
@@ -286,19 +401,26 @@ enum Pantry {
         let a = keyWords(use), b = keyWords(item)
         guard !a.isEmpty, !b.isEmpty else { return false }
         let (short, long) = a.count <= b.count ? (a, b) : (b, a)
-        guard short.allSatisfy({ word in long.contains { sameWord(word, $0) } }) else { return false }
+        guard short.allSatisfy({ word in long.contains { sameWord(word, $0, language: language) } }) else { return false }
         if hasConjunction(use) || hasConjunction(item) {
-            return long.allSatisfy { word in short.contains { sameWord(word, $0) } }
+            return long.allSatisfy { word in short.contains { sameWord(word, $0, language: language) } }
         }
-        let extra = long.filter { word in !short.contains { sameWord($0, word) } }
+        let extra = long.filter { word in !short.contains { sameWord($0, word, language: language) } }
         guard !extra.isEmpty else { return true }
         let lexicon = FoodLexicon.forLanguage(language)
         let onlyGeneric = short.allSatisfy { genericWords.contains($0) }
         for word in extra {
+            if otherThingWords.contains(word) || otherThingWords.contains(where: { sameBaseWord($0, word) }) { return false }
             if otherKindWords.contains(where: { word.hasPrefix($0) }) { return false }
             if !genericWords.contains(word) && !onlyGeneric && lexicon.isFoodWord(word) { return false }
         }
         return true
+    }
+
+    /// „Rückgängig“ nach dem Kochen, einzeln: nur dieses Ding ist wieder offen. Zurück kommt, was weiter verbraucht bleibt.
+    static func putBack(_ item: PantryItem, from used: [PantryItem]) -> [PantryItem] {
+        item.usedAt = nil
+        return used.filter { $0 !== item }
     }
 
     /// Was ein gekochtes Rezept aus dem Vorrat verbraucht: offene Dinge, die zu einer Zutat des Rezepts passen.
@@ -389,11 +511,34 @@ enum Pantry {
         idea.uses.filter { use in urgent.contains { matches(use, $0, language: language) } }.count
     }
 
-    /// Titel der Startseite: die Dinge, die heute weg müssen („Heute: Reis und Spinat“).
+    /// Was genau heute fällig ist („Heute: Spinat“). Abgelaufenes zählt nicht dazu, es steht eigens da (`expiredNames`).
     static func todayNames(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [String] {
-        open.filter { $0.isOpen && $0.daysLeft(now: now, calendar: calendar) <= 0 }
+        open.filter { $0.isOpen && $0.daysLeft(now: now, calendar: calendar) == 0 }
             .sorted { $0.useBy < $1.useBy }
             .map(\.name)
+    }
+
+    /// Was schon über dem Datum ist („abgelaufen: Reis“): erst ansehen, bevor man es isst.
+    static func expiredNames(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [String] {
+        open.filter { $0.isOpen && $0.daysLeft(now: now, calendar: calendar) < 0 }
+            .sorted { $0.useBy < $1.useBy }
+            .map(\.name)
+    }
+
+    /// Titel der Startseite: zuerst, was heute weg muss, Abgelaufenes eigens benannt, sonst was bald fällig ist.
+    static func homeTitle(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> String {
+        let items = open.filter(\.isOpen)
+        if items.isEmpty { return T("home.title.empty") }
+        let today = todayNames(items, now: now, calendar: calendar)
+        let expired = expiredNames(items, now: now, calendar: calendar)
+        if !today.isEmpty && !expired.isEmpty {
+            return T("home.title.todayExpired", NameList.joined(today), NameList.joined(expired))
+        }
+        if !today.isEmpty { return T("home.title.today", NameList.joined(today)) }
+        if !expired.isEmpty { return T("home.title.expired", NameList.joined(expired)) }
+        let soon = urgentNames(items, now: now, calendar: calendar)
+        if !soon.isEmpty { return T("home.title.soon", NameList.joined(soon)) }
+        return T("home.title.fine")
     }
 
     /// Was in den nächsten zwei Tagen weg muss: geht als Hinweis an die KI.
@@ -441,12 +586,59 @@ enum RestlosKeys {
     static let reminder = "restlos.reminder"
 }
 
+/// Der Speicher der App: dieselben Modelle in der App (`RestlosApp`) und in den Tests.
+enum RestlosStore {
+    static var models: [any PersistentModel.Type] { [SavedRecipe.self, PantryItem.self, ShoppingItem.self] }
+}
+
+/// Rezepte einer Auswertung behalten, ohne sie doppelt anzulegen.
+enum RecipeStore {
+    /// Legt die Rezepte an, die noch nicht offen (ungekocht) gespeichert sind. Gibt jedes Rezept mit seinem Eintrag zurück.
+    @discardableResult
+    static func keep(_ ideas: [RecipeIdea], photo: Data?, in context: ModelContext) -> [String: SavedRecipe] {
+        var result: [String: SavedRecipe] = [:]
+        let open: [SavedRecipe] = ((try? context.fetch(FetchDescriptor<SavedRecipe>())) ?? []).filter { $0.cookedAt == nil }
+        for idea in ideas where result[idea.title] == nil {
+            if let stored = open.first(where: { $0.title == idea.title }) {
+                result[idea.title] = stored
+                continue
+            }
+            let recipe = SavedRecipe(idea: idea, photo: photo)
+            context.insert(recipe)
+            result[idea.title] = recipe
+        }
+        try? context.save()
+        return result
+    }
+}
+
 /// „Alle Daten löschen“: alles, was die App selbst in den Einstellungen ablegt.
 enum RestlosData {
     static let defaultsKeys = [Staples.key, RestlosKeys.reminder, UseByPlan.catchUpKey]
 
     static func wipeDefaults(_ defaults: UserDefaults = .standard) {
         for key in defaultsKeys { defaults.removeObject(forKey: key) }
+    }
+
+    /// Rezepte (mit Fotos), Vorrat und Einkaufsliste. Einzeln löschen: `delete(model:)` kann bei extern gespeicherten
+    /// Fotos abstürzen (Lehre aus Lichtprobe).
+    static func deleteModels(in context: ModelContext) {
+        for recipe in (try? context.fetch(FetchDescriptor<SavedRecipe>())) ?? [] { context.delete(recipe) }
+        for item in (try? context.fetch(FetchDescriptor<PantryItem>())) ?? [] { context.delete(item) }
+        for item in (try? context.fetch(FetchDescriptor<ShoppingItem>())) ?? [] { context.delete(item) }
+        try? context.save()
+    }
+}
+
+/// Mitteilungen in iOS abgelehnt? Dann fragt iOS nie wieder: nur der Weg in die iPhone-Einstellungen hilft.
+enum NotificationHint {
+    static func needsSettings(_ status: UNAuthorizationStatus) -> Bool { status == .denied }
+}
+
+/// Timer ohne Mitteilungs-Erlaubnis: Er klingelt nur, solange Restlos offen ist. Das wird gesagt.
+enum TimerNote {
+    static func text(notificationsAllowed: Bool) -> String? {
+        notificationsAllowed ? nil : T("recipe.timer.noPermission")
     }
 }
 
@@ -506,6 +698,15 @@ enum UseByPlan {
             batches.append(Batch(id: batchID(nextHour), date: nextHour, items: catchUp, isCatchUp: true))
         }
         return Array(batches.sorted { $0.date < $1.date }.prefix(DueReminders.maxBatches))
+    }
+
+    /// Wie `plan`, liest und merkt dazu den Nachhol-Zeitpunkt in den Einstellungen: So wird höchstens einmal nachgeholt,
+    /// auch wenn die App danach oft geöffnet wird (PantryReminder.refresh).
+    static func planAndRemember(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current,
+                                defaults: UserDefaults = .standard) -> [Batch] {
+        let batches = plan(open, now: now, calendar: calendar, lastCatchUp: defaults.object(forKey: catchUpKey) as? Date)
+        if let catchUp = batches.first(where: { $0.isCatchUp }) { defaults.set(catchUp.date, forKey: catchUpKey) }
+        return batches
     }
 
     private static func batchID(_ date: Date) -> String {

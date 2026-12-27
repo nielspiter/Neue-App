@@ -144,6 +144,7 @@
 "recipe.timer.done" = "Tijd is om";
 "recipe.timer.stop" = "Stoppen";
 "recipe.timer.notify" = "De %d minuten zijn om.";
+"recipe.timer.noPermission" = "Meldingen staan uit: de timer gaat alleen af zolang Restlos open is.";
 "paywall.b.pantry" = "Voorraad met houdbaarheid en herinnering";
 "demo.pantry" = "Spinazie|Yoghurt naturel|Havervlokken";
 "demo.used" = "Paprika|Aardappelen|Wortels|Broccoli";
@@ -227,6 +228,8 @@
 "home.title.today" = "Vandaag: %@";
 "home.title.soon" = "Binnenkort: %@";
 "home.title.fine" = "Alles is nog goed";
+"home.title.expired" = "Over de datum: %@";
+"home.title.todayExpired" = "Vandaag: %@ · over de datum: %@";
 "home.sub.empty" = "Eén foto is genoeg: Restlos ziet wat er is en stelt drie recepten voor.";
 "home.sub.cook" = "Eén foto, dan drie recepten die eerst %@ opmaken.";
 "home.sub.fine" = "Vandaag hoeft niets op. Een foto geeft toch drie ideeën.";
@@ -237,7 +240,7 @@
 "recipe.meta.uses" = "%1$d min. · gebruikt %2$@";
 "recipe.staple" = "%@ (altijd in huis)";
 "recipe.usedNow" = "Uit de voorraad gebruikt: %@";
-"recipe.usedNow.undo" = "Ongedaan maken";
+"recipe.usedNow.back" = "%@ terug in de koelkast";
 "rem.useby.today" = "Vandaag opmaken: %@";
 "rem.useby.tomorrow" = "Morgen op: %@";
 "result.hidden.retry" = "Andere recepten voorstellen";

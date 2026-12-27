@@ -1,13 +1,21 @@
 import XCTest
 import SwiftData
+import UserNotifications
 import PhotoCore
 @testable import Restlos
 
 final class RestlosTests: XCTestCase {
     private func idea(_ title: String = "Rezept", uses: [String] = [], missing: [String] = [], steps: [String] = [],
-                      animal: [String] = []) -> RecipeIdea {
+                      animal: [String] = [], allergens: [String] = []) -> RecipeIdea {
         RecipeIdea(title: title, minutes: 15, difficulty: "easy", servings: 2, uses: uses, missing: missing, steps: steps,
-                   kcalPerServing: 300, animalProducts: animal)
+                   kcalPerServing: 300, animalProducts: animal, allergens: allergens)
+    }
+
+    /// Speicher wie in der App (`RestlosStore.models`), als Datei, damit extern gespeicherte Fotos mitgehen.
+    private func makeContainer() throws -> ModelContainer {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("restlos-\(UUID().uuidString).store")
+        let schema = Schema(RestlosStore.models)
+        return try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, url: url))
     }
 
     func testDemoDecodes() throws {
@@ -275,7 +283,10 @@ final class RestlosTests: XCTestCase {
         let rice = PantryItem(name: "Reis", amount: "", category: "grains", useBy: now.addingTimeInterval(-day), estValue: 1)
         let feta = PantryItem(name: "Feta", amount: "", category: "dairy", useBy: now.addingTimeInterval(2 * day), estValue: 1)
         let oats = PantryItem(name: "Hafer", amount: "", category: "grains", useBy: now.addingTimeInterval(20 * day), estValue: 1)
-        XCTAssertEqual(Pantry.todayNames([spinach, rice, feta, oats], now: now), ["Reis", "Spinat"])
+        // Lauf 3 (H5), fachlich angepasst: Der Reis lief gestern ab. Früher hieß es „Heute: Reis“, als sei er heute noch
+        // gut; jetzt steht Abgelaufenes eigens da.
+        XCTAssertEqual(Pantry.todayNames([spinach, rice, feta, oats], now: now), ["Spinat"])
+        XCTAssertEqual(Pantry.expiredNames([spinach, rice, feta, oats], now: now), ["Reis"])
         XCTAssertEqual(Pantry.urgentNames([spinach, rice, feta, oats], now: now), ["Reis", "Spinat", "Feta"])
         let shelves = FridgeShelf.shelves([oats, feta, spinach, rice], now: now)
         XCTAssertEqual(shelves.map { $0.items.map(\.name) }, [["Reis", "Spinat"], ["Feta"], ["Hafer"]])
@@ -312,8 +323,10 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(Staples.toBuy(["Basilikum"], staples: []), ["Basilikum"])
     }
 
-    /// Abnahme P6: „Alle Daten löschen“ entfernt jeden eigenen Schlüssel, auch den Grundvorrat.
-    func testDeleteAllWipesEveryOwnKey() throws {
+    /// Abnahme P6: „Alle Daten löschen“ entfernt jeden eigenen Schlüssel, auch den Grundvorrat, dazu alles Gespeicherte
+    /// (Rezepte mit Foto, Vorrat, Einkaufsliste) und die eigenen Mitteilungen. Dieselben Schritte wie `ProfileScreen.deleteAll`.
+    @MainActor
+    func testDeleteAllWipesEveryOwnKey() async throws {
         let suite = "restlos.tests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -324,6 +337,29 @@ final class RestlosTests: XCTestCase {
         let left = (defaults.persistentDomain(forName: suite) ?? [:]).keys.filter { $0.hasPrefix("restlos.") }
         XCTAssertTrue(left.isEmpty, "übrig: \(left)")
         XCTAssertTrue(Staples.load(defaults).isEmpty)
+
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        context.insert(SavedRecipe(idea: idea("Omelett", uses: ["Eier"]), photo: Data(repeating: 7, count: 200_000)))
+        context.insert(PantryItem(name: "Feta", amount: "", category: "dairy", useBy: .now, estValue: 1))
+        context.insert(ShoppingItem(name: "Basilikum"))
+        try context.save()
+        RestlosData.deleteModels(in: context)
+        let reopened = ModelContext(container)
+        XCTAssertTrue(try reopened.fetch(FetchDescriptor<SavedRecipe>()).isEmpty)
+        XCTAssertTrue(try reopened.fetch(FetchDescriptor<PantryItem>()).isEmpty)
+        XCTAssertTrue(try reopened.fetch(FetchDescriptor<ShoppingItem>()).isEmpty)
+
+        let center = UNUserNotificationCenter.current()
+        let content = UNMutableNotificationContent()
+        content.title = "Restlos"
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3_600, repeats: false)
+        for id in ["\(UseByPlan.group).due.1", PantryReminder.eveningID, "restlos.timer"] {
+            try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        }
+        await PantryReminder.removeAll()
+        let pending = await center.pendingNotificationRequests()
+        XCTAssertFalse(pending.contains { $0.identifier.hasPrefix("restlos.") }, "\(pending.map(\.identifier))")
     }
 
     func testExportContainsShoppingList() {
@@ -492,6 +528,14 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["milk"]), allergies: ["lactose"], language: "sv"), ["lactose"])
         XCTAssertEqual(DietCheck.conflicts(in: idea(uses: ["chicken"]), diet: "vegetarian", language: "sv"), ["chicken"])
         XCTAssertTrue(AllergyCheck.hits(in: idea(uses: ["havremjölk"]), allergies: ["lactose"], language: "sv").isEmpty)
+        // Lauf 3 (H10/H1): Schwedische Wörter kennt keine Suchwortliste („vetemjöl“ = Weizenmehl). Erst die Angabe der KI
+        // (`allergens`) blendet das Rezept aus; ohne sie bliebe es sichtbar.
+        let bread = idea(uses: ["vetemjöl", "smör"], steps: ["Blanda vetemjöl och smör."])
+        XCTAssertTrue(AllergyCheck.hits(in: bread, allergies: ["gluten"], language: "sv").isEmpty)
+        let reported = idea(uses: ["vetemjöl", "smör"], steps: ["Blanda vetemjöl och smör."], allergens: ["gluten", "lactose"])
+        XCTAssertEqual(AllergyCheck.hits(in: reported, allergies: ["gluten"], language: "sv"), ["gluten"])
+        XCTAssertEqual(AllergyCheck.hits(in: reported, allergies: ["lactose", "nuts"], language: "sv"), ["lactose"])
+        XCTAssertFalse(RecipeSafety.isSafe(reported, diet: nil, allergies: ["gluten"], language: "sv"))
     }
 
     /// F3: Konflikte aus den Schritten stehen in Originalschreibweise da, auch im Auftrag „Andere Rezepte vorschlagen“.
@@ -581,7 +625,8 @@ final class RestlosTests: XCTestCase {
         defer {
             for suffix in ["", "-shm", "-wal"] { try? FileManager.default.removeItem(atPath: url.path + suffix) }
         }
-        let schema = Schema([SavedRecipe.self, PantryItem.self, ShoppingItem.self])
+        // Dieselben Modelle wie die App (`RestlosApp`: `.modelContainer(for: RestlosStore.models)`).
+        let schema = Schema(RestlosStore.models)
         let useBy = Date(timeIntervalSince1970: 1_800_000_000)
         do {
             let container = try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, url: url))
@@ -592,7 +637,7 @@ final class RestlosTests: XCTestCase {
             context.insert(feta)
             context.insert(rice)
             context.insert(ShoppingItem(name: "Basilikum", fromRecipe: "Pasta"))
-            context.insert(SavedRecipe(idea: idea("Omelett", uses: ["Eier"], animal: ["Eier"]), photo: nil))
+            context.insert(SavedRecipe(idea: idea("Omelett", uses: ["Eier"], animal: ["Eier"], allergens: ["eggs"]), photo: nil))
             try context.save()
         }
         let reopened = try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, url: url))
@@ -606,5 +651,308 @@ final class RestlosTests: XCTestCase {
         let recipes = try context.fetch(FetchDescriptor<SavedRecipe>())
         XCTAssertEqual(recipes.map(\.title), ["Omelett"])
         XCTAssertEqual(recipes.first?.idea?.animalProducts, ["Eier"])
+        XCTAssertEqual(recipes.first?.idea?.allergens, ["eggs"])
+    }
+
+    // MARK: Prüfrunde 27.12., Lauf 3
+
+    /// H1: Die KI meldet je Rezept die Allergene (Proxy `allergens`). Das zählt in jeder Sprache, auch ohne Suchwort.
+    func testAllergensFromTheAICountInEveryLanguage() {
+        for code in FoodLexicon.supported + ["sv", "tr"] {
+            let dish = idea("Rezept", uses: ["X"], allergens: ["fish"])
+            XCTAssertEqual(AllergyCheck.hits(in: dish, allergies: ["fish", "nuts"], language: code), ["fish"], code)
+        }
+        // Gegenprobe: gemeldet, aber nicht gewählt, zählt nicht; nichts gemeldet, nichts gefunden.
+        XCTAssertTrue(AllergyCheck.hits(in: idea(uses: ["X"], allergens: ["fish"]), allergies: ["nuts"], language: "de").isEmpty)
+        XCTAssertTrue(AllergyCheck.hits(in: idea(uses: ["Gurke"]), allergies: ["gluten", "lactose", "nuts", "eggs", "fish"], language: "de").isEmpty)
+        // Wirkung: ausgeblendet, zählt nicht als Gratis-Auswertung.
+        let pesto = idea("Pasta", uses: ["Nudeln (glutenfrei)", "grüne Soße"], allergens: ["nuts"])
+        XCTAssertFalse(RecipeSafety.isSafe(pesto, diet: nil, allergies: ["nuts"], language: "de"))
+        let output = FridgeAnalysis(isFoodScene: true, ingredients: [], recipes: [pesto], tip: "")
+        XCTAssertFalse(RecipeSafety.countsAsScan(output, diet: nil, allergies: ["nuts"], language: "de"))
+    }
+
+    /// H1: `allergens` wird tolerant gelesen; alte gespeicherte Rezepte ohne das Feld laden weiter.
+    func testAllergensAreReadTolerantly() throws {
+        func decode(_ json: String) throws -> RecipeIdea { try JSONDecoder().decode(RecipeIdea.self, from: Data(json.utf8)) }
+        XCTAssertEqual(try decode(#"{"title":"Suppe","uses":["Lauch"],"animal_products":[]}"#).allergens, [])
+        XCTAssertEqual(try decode(#"{"title":"A","allergens":["gluten","Milk","unbekannt","gluten"]}"#).allergens, ["gluten", "lactose"])
+        XCTAssertEqual(try decode(#"{"title":"A","allergens":"eggs, fish"}"#).allergens, ["eggs", "fish"])
+        XCTAssertEqual(try decode(#"{"title":"A","allergens":null}"#).allergens, [])
+        XCTAssertEqual(try decode(#"{"title":"A","allergens":5}"#).allergens, [])
+        let legacy = SavedRecipe(idea: idea("Suppe"), photo: nil)
+        legacy.ideaData = Data(#"{"title":"Suppe","minutes":20,"difficulty":"easy","servings":2,"uses":["Lauch"],"missing":[],"steps":["Kochen"],"kcal_per_serving":200}"#.utf8)
+        XCTAssertEqual(legacy.idea?.uses, ["Lauch"])
+        XCTAssertEqual(legacy.idea?.allergens, [])
+        XCTAssertEqual(SavedRecipe(idea: idea(uses: ["Mehl"], allergens: ["gluten"]), photo: nil).idea?.allergens, ["gluten"])
+    }
+
+    /// H1: Eine Liste für Fragebogen, Prüfung und Proxy (der Proxy-Test liest `AllergyCheck.selectable`).
+    @MainActor
+    func testAllergyChoicesComeFromOneList() {
+        XCTAssertEqual(Set(AllergyCheck.groups.keys), Set(AllergyCheck.selectable))
+        XCTAssertEqual(AppRecipe.allergyOptions.map(\.id), ["none"] + AllergyCheck.selectable)
+        for id in AllergyCheck.selectable { XCTAssertNotEqual(AppRecipe.allergyTitle(id), id, id) }
+        XCTAssertEqual(AllergyCheck.allergenKeys(["Eggs", "dairy", "shellfish", "soy"]), ["eggs", "lactose", "fish"])
+    }
+
+    /// H2: Ein Zusatzwort, das ein anderes Ding macht, verbietet den Treffer (8 Sprachen).
+    func testExtraWordThatMakesAnotherThingNeverMatches() {
+        let different: [(String, String, String)] = [
+            ("potatoes", "sweet potatoes", "en"), ("onions", "spring onions", "en"), ("tomatoes", "tomato paste", "en"),
+            ("chicken", "chicken stock", "en"), ("cream", "ice cream", "en"), ("pommes", "pommes de terre", "fr"),
+            ("peppers", "bell peppers", "en"), ("onions", "green onions", "en"), ("cream", "sour cream", "en"),
+            ("rice", "rice paper", "en"), ("oranges", "orange juice", "en"), ("pumpkin", "pumpkin seeds", "en"),
+            ("Sahne", "saure Sahne", "de"), ("Kartoffeln", "süße Kartoffeln", "de"), ("Hähnchen", "Hähnchen Brühe", "de"),
+            ("tomate", "concentré de tomate", "fr"), ("poulet", "bouillon de poulet", "fr"), ("pollo", "caldo de pollo", "es"),
+            ("tomate", "salsa de tomate", "es"), ("pomodoro", "passata di pomodoro", "it"), ("pollo", "brodo di pollo", "it"),
+            ("tomate", "molho de tomate", "pt"), ("ui", "lente-ui", "nl"), ("pomidor", "koncentrat pomidorowy", "pl"),
+            ("kurczak", "bulion z kurczaka", "pl")
+        ]
+        for (use, item, language) in different {
+            XCTAssertFalse(Pantry.matches(use, item, language: language), "\(use) / \(item) [\(language)]")
+        }
+        // Gegenproben: beschreibende Zusatzwörter bleiben erlaubt.
+        let same: [(String, String, String)] = [
+            ("tomatoes", "cherry tomatoes", "en"), ("chicken", "chicken breast", "en"), ("onions", "red onions", "en"),
+            ("Reis", "Reis vom Vortag", "de"), ("Zwiebeln", "rote Zwiebel", "de"), ("menthe", "menthe fraîche", "fr"),
+            ("queso", "queso rallado", "es"), ("lait", "lait entier", "fr"), ("Feta", "Feta-Käse", "de")
+        ]
+        for (use, item, language) in same {
+            XCTAssertTrue(Pantry.matches(use, item, language: language), "\(use) / \(item) [\(language)]")
+        }
+        // Wirkung beim Kochen: „tomato paste“ bucht die Tomaten nicht ab.
+        let tomatoes = PantryItem(name: "tomatoes", amount: "", category: "produce", useBy: .now, estValue: 2)
+        let basil = PantryItem(name: "basil", amount: "", category: "produce", useBy: .now, estValue: 1)
+        let pasta = idea("Pasta", uses: ["tomato paste", "basil"])
+        XCTAssertEqual(Pantry.usedBy(pasta, in: [tomatoes, basil], language: "en").map(\.name), ["basil"])
+        XCTAssertEqual(Staples.toBuy(["tomato paste"], staples: ["tomatoes"], language: "en"), ["tomato paste"])
+    }
+
+    /// H2: Mehrzahl in it, pl, nl, pt, en, es, fr; nie zwei verschiedene Dinge („pesca“ Pfirsich, „pesce“ Fisch).
+    func testPluralsInMoreLanguages() {
+        let same: [(String, String, String)] = [
+            ("pomodoro", "pomodori", "it"), ("ui", "uien", "nl"), ("jajko", "jajka", "pl"), ("pão", "pães", "pt"),
+            ("cherry", "cherries", "en"), ("leaf", "leaves", "en"), ("mela", "mele", "it"), ("limone", "limoni", "it"),
+            ("uovo", "uova", "it"), ("limão", "limões", "pt"), ("ei", "eieren", "nl"), ("tomaat", "tomaten", "nl"),
+            ("pomidor", "pomidory", "pl"), ("ogórek", "ogórki", "pl"), ("nuez", "nueces", "es"), ("poireau", "poireaux", "fr")
+        ]
+        for (a, b, language) in same {
+            XCTAssertTrue(Pantry.matches(a, b, language: language), "\(a) / \(b) [\(language)]")
+        }
+        let different: [(String, String, String)] = [
+            ("pesca", "pesce", "it"), ("pasta", "paste", "it"), ("pasta", "paste", "en"), ("mak", "mąka", "pl"),
+            ("mak", "mąki", "pl"), ("Ei", "Eis", "de"), ("ei", "eis", "nl"), ("Tomaten", "Tomatenmark", "de")
+        ]
+        for (a, b, language) in different {
+            XCTAssertFalse(Pantry.matches(a, b, language: language), "\(a) / \(b) [\(language)]")
+        }
+        // Wirkung: Gekochte „pomodori“ buchen den Vorrat „pomodoro“ ab.
+        let tomato = PantryItem(name: "pomodoro", amount: "", category: "produce", useBy: .now, estValue: 1)
+        XCTAssertEqual(Pantry.usedBy(idea(uses: ["pomodori"]), in: [tomato], language: "it").map(\.name), ["pomodoro"])
+    }
+
+    /// H2: de/nl Zusammensetzungen mit beschreibender Vor- oder Nachsilbe sind dasselbe; andere nicht.
+    func testDescriptiveCompoundsAreTheSame() {
+        let same: [(String, String, String)] = [
+            ("Knoblauch", "Knoblauchzehen", "de"), ("Milch", "Vollmilch", "de"), ("Sahne", "Schlagsahne", "de"),
+            ("Spinat", "Babyspinat", "de"), ("Spinat", "Blattspinat", "de"), ("Joghurt", "Naturjoghurt", "de"),
+            ("Tomaten", "Cherrytomaten", "de"), ("knoflook", "knoflookteentjes", "nl"), ("spinazie", "babyspinazie", "nl")
+        ]
+        for (a, b, language) in same {
+            XCTAssertTrue(Pantry.matches(a, b, language: language), "\(a) / \(b) [\(language)]")
+        }
+        for (a, b) in [("Milch", "Hafermilch"), ("Mehl", "Vollkornmehl"), ("Butter", "Erdnussbutter"), ("Saft", "Kirschsaft")] {
+            XCTAssertFalse(Pantry.matches(a, b, language: "de"), "\(a) / \(b)")
+        }
+        let garlic = PantryItem(name: "Knoblauch", amount: "", category: "produce", useBy: .now, estValue: 0.5)
+        XCTAssertEqual(Pantry.usedBy(idea(uses: ["2 Knoblauchzehen"]), in: [garlic], language: "de").map(\.name), ["Knoblauch"])
+    }
+
+    /// H3: Fehlalarme aus der Nachprüfung bleiben sichtbar.
+    func testNoFalseAlarmsRound3() {
+        XCTAssertTrue(AllergyCheck.hits(in: idea("Limonade", uses: ["Zitrone"], steps: ["Mit Eis servieren."]), allergies: ["eggs"],
+                                        language: "de").isEmpty, "Eis ist kein Ei")
+        let vegetarian: [(String, String)] = [
+            ("polpette di lenticchie", "it"), ("cauliflower steak", "en"), ("tomates cœur de bœuf", "fr"),
+            ("tomates coeur de boeuf", "fr"), ("kotlet z kalafiora", "pl"), ("kotlet z soczewicy", "pl"),
+            ("Schweineohren", "de"), ("Rindertomaten", "de"), ("Ochsenherz-Tomaten", "de"), ("Fleischersatz", "de")
+        ]
+        for (name, language) in vegetarian {
+            XCTAssertTrue(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegetarian", language: language).isEmpty, name)
+        }
+        let gluten: [(String, String)] = [
+            ("buckwheat flour", "en"), ("harina de trigo sarraceno", "es"), ("farina di grano saraceno", "it"),
+            ("rice cakes", "en"), ("gemberbier", "nl"), ("farine de maïs", "fr")
+        ]
+        for (name, language) in gluten {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: language).isEmpty, name)
+        }
+        for (name, language) in [("mantequilla de maní", "es"), ("apple butter", "en"), ("buttercup squash", "en")] {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["lactose"], language: language).isEmpty, name)
+        }
+        XCTAssertTrue(DietCheck.conflicts(in: idea(uses: ["Gurke"], steps: ["Butterzart garen.", "Mit Butterbrotpapier abdecken."]),
+                                          diet: "vegan", language: "de").isEmpty)
+        // Gegenproben: echte Treffer neben den neuen Ausnahmen bleiben.
+        for (name, language) in [("kurczak z warzywami", "pl"), ("polpette di carne", "it"), ("steak with cauliflower", "en"),
+                                 ("Ochsenschwanzsuppe", "de"), ("Schweinebauch", "de")] {
+            XCTAssertFalse(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegetarian", language: language).isEmpty, name)
+        }
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["buckwheat noodles"]), allergies: ["gluten"], language: "en"), ["gluten"],
+                       "Soba enthält oft Weizen")
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["Eier"], steps: ["Eier mit Eis kühlen."]), allergies: ["eggs"], language: "de"), ["eggs"])
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["fish cakes"]), allergies: ["gluten"], language: "en"), ["gluten"])
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["Butterbrot"]), allergies: ["lactose"], language: "de"), ["lactose"])
+    }
+
+    /// H3: Neue Suchwörter werden gefunden.
+    func testNewWordsAreFoundRound3() {
+        let hits: [(String, String, String)] = [
+            ("Pinienkerne", "nuts", "de"), ("pinoli", "nuts", "it"), ("Panko", "gluten", "de"), ("cerveza", "gluten", "es"),
+            ("piwo", "gluten", "pl"), ("Hollandaise", "eggs", "de"), ("aioli", "eggs", "en"), ("pignons de pin", "nuts", "fr"),
+            ("piñones", "nuts", "es"), ("pinhões", "nuts", "pt"), ("pijnboompitten", "nuts", "nl"), ("Amarettini", "nuts", "de"),
+            ("amaretti", "nuts", "it"), ("Naan", "gluten", "de"), ("Ciabatta", "gluten", "de"), ("Brezel", "gluten", "de"),
+            ("Ravioli", "gluten", "de"), ("Ramen", "gluten", "de"), ("Grünkern", "gluten", "de"), ("semolina", "gluten", "en"),
+            ("sémola", "gluten", "es"), ("cuscus", "gluten", "it"), ("orzo", "gluten", "en"), ("croissant", "gluten", "fr"),
+            ("cookies", "gluten", "en"), ("pretzels", "gluten", "en"), ("puff pastry", "gluten", "en"), ("crêpes", "gluten", "fr"),
+            ("croûtons", "gluten", "fr"), ("macarrones", "gluten", "es"), ("ketjap", "gluten", "nl"), ("spaghetti", "gluten", "pl"),
+            ("kasza manna", "gluten", "pl"), ("bier", "gluten", "nl"), ("birra", "gluten", "it"), ("cerveja", "gluten", "pt"),
+            ("Remoulade", "eggs", "de"), ("Carbonara", "eggs", "de"), ("alioli", "eggs", "es"), ("quiche", "eggs", "fr"),
+            ("custard", "eggs", "en"), ("claras", "eggs", "es"), ("białka", "eggs", "pl"), ("eitjes", "eggs", "nl"),
+            ("Dashi", "fish", "de"), ("Bonito", "fish", "de"), ("moules", "fish", "fr")
+        ]
+        for (name, allergy, language) in hits {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: [allergy], language: language), [allergy], "\(name) [\(language)]")
+        }
+        XCTAssertFalse(DietCheck.conflicts(in: idea(uses: ["Ochsenschwanz"]), diet: "vegetarian", language: "de").isEmpty)
+    }
+
+    /// H4: „Andere Rezepte vorschlagen“ verbietet nur, was sicher nicht passt. Ein unsicherer Treffer (nur in einem
+    /// zusammengesetzten Wort, von der KI nicht als tierisch genannt) blendet aus, verbietet das Gericht aber nicht.
+    func testRetryPassesOnlyConfirmedConflicts() {
+        let unsure = idea("Bowl", uses: ["Putenbrust", "Reis"])
+        XCTAssertFalse(RecipeSafety.isSafe(unsure, diet: "vegetarian", allergies: [], language: "de"))
+        let rules = RecipeSafety.retryRules([unsure], diet: "vegetarian", allergies: [], language: "de")
+        XCTAssertTrue(rules.contains(T("q.diet.vegetarian")), rules)
+        XCTAssertFalse(rules.contains("Putenbrust"), rules)
+        let confirmed = idea("Bowl", uses: ["Putenbrust", "Reis"], animal: ["Pute"])
+        XCTAssertTrue(RecipeSafety.retryRules([confirmed], diet: "vegetarian", allergies: [], language: "de").contains("Putenbrust"))
+        XCTAssertTrue(RecipeSafety.retryRules([idea(uses: ["Gurke", "Joghurt"])], diet: "vegan", allergies: [], language: "de")
+                        .contains(T("result.refresh.avoid", "Joghurt")))
+        XCTAssertTrue(RecipeSafety.isConfirmed("Kaviar", in: idea(uses: ["Linsen"], animal: ["Kaviar"]), diet: "vegan", language: "de"))
+    }
+
+    /// H5: Startseite nennt Abgelaufenes eigens, nicht als „Heute“.
+    func testHomeTitleNamesExpiredSeparately() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let rice = PantryItem(name: "Reis", amount: "", category: "grains", useBy: now.addingTimeInterval(-86_400), estValue: 1)
+        let spinach = PantryItem(name: "Spinat", amount: "", category: "produce", useBy: now, estValue: 1)
+        let oats = PantryItem(name: "Hafer", amount: "", category: "grains", useBy: now.addingTimeInterval(20 * 86_400), estValue: 1)
+        XCTAssertEqual(Pantry.homeTitle([rice, oats], now: now), T("home.title.expired", NameList.joined(["Reis"])))
+        XCTAssertEqual(Pantry.homeTitle([rice, spinach, oats], now: now),
+                       T("home.title.todayExpired", NameList.joined(["Spinat"]), NameList.joined(["Reis"])))
+        XCTAssertEqual(Pantry.homeTitle([spinach], now: now), T("home.title.today", NameList.joined(["Spinat"])))
+        XCTAssertNotEqual(Pantry.homeTitle([rice], now: now), T("home.title.today", NameList.joined(["Reis"])))
+        XCTAssertEqual(Pantry.homeTitle([oats], now: now), T("home.title.fine"))
+        XCTAssertEqual(Pantry.homeTitle([], now: now), T("home.title.empty"))
+    }
+
+    /// H6: Ergebnis geschlossen, ohne ein Rezept zu öffnen: Die gezeigten Rezepte bleiben gespeichert, ohne Doppel.
+    func testShownRecipesAreKeptWithoutOpening() throws {
+        let context = ModelContext(try makeContainer())
+        let pasta = idea("Pasta", uses: ["Nudeln"])
+        let soup = idea("Suppe", uses: ["Lauch"])
+        let kept = RecipeStore.keep([pasta, soup], photo: nil, in: context)
+        XCTAssertEqual(Set(kept.keys), ["Pasta", "Suppe"])
+        XCTAssertEqual(try context.fetch(FetchDescriptor<SavedRecipe>()).count, 2)
+        // Erneut (geöffnet und dann geschlossen): nichts doppelt.
+        RecipeStore.keep([pasta, soup], photo: nil, in: context)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<SavedRecipe>()).count, 2)
+        // Schon gekocht: das neue Vorkommen wird wieder gemerkt.
+        let cooked = try XCTUnwrap(kept["Pasta"])
+        cooked.cookedAt = .now
+        RecipeStore.keep([pasta], photo: nil, in: context)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<SavedRecipe>()).count, 3)
+    }
+
+    /// H7: Nach dem Kochen einzeln zurücklegen; der Rest bleibt verbraucht.
+    func testUndoAfterCookingPutsBackOneItemAtATime() {
+        let rice = PantryItem(name: "Reis", amount: "", category: "grains", useBy: .now, estValue: 1)
+        let egg = PantryItem(name: "Ei", amount: "", category: "other", useBy: .now, estValue: 0.3)
+        let used = Pantry.usedBy(idea("Gebratener Reis", uses: ["Reis", "Ei"]), in: [rice, egg], language: "de")
+        for item in used { item.usedAt = .now }
+        XCTAssertEqual(used.map(\.name), ["Reis", "Ei"])
+        let rest = Pantry.putBack(egg, from: used)
+        XCTAssertEqual(rest.map(\.name), ["Reis"])
+        XCTAssertTrue(egg.isOpen)
+        XCTAssertFalse(rice.isOpen, "nur das eine Ding zurück")
+        XCTAssertTrue(Pantry.putBack(rice, from: rest).isEmpty)
+        XCTAssertTrue(rice.isOpen)
+    }
+
+    /// H8: œ und æ wie Akzente: „œufs“ = „oeufs“.
+    func testLigaturesFoldLikeAccents() {
+        XCTAssertEqual(FoodWords.normalized("Œufs"), "oeufs")
+        XCTAssertEqual(FoodWords.normalized("cœur de bœuf"), "coeur de boeuf")
+        XCTAssertTrue(Pantry.matches("œufs", "oeufs", language: "fr"))
+        XCTAssertTrue(Pantry.matches("Œufs", "oeuf", language: "fr"))
+        let eggs = PantryItem(name: "Oeufs", amount: "", category: "other", useBy: .now, estValue: 2)
+        XCTAssertEqual(Pantry.usedBy(idea(uses: ["œufs"]), in: [eggs], language: "fr").map(\.name), ["Oeufs"])
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["œufs"]), allergies: ["eggs"], language: "fr"), ["eggs"])
+        XCTAssertEqual(DietCheck.conflicts(in: idea(uses: ["bœuf haché"]), diet: "vegetarian", language: "fr"), ["bœuf haché"])
+    }
+
+    /// H9: Abgelehnte Mitteilungen: Weg in die Einstellungen; Timer sagt, dass er nur bei offener App klingelt.
+    func testDeniedNotificationsShowTheWayToSettings() {
+        XCTAssertTrue(NotificationHint.needsSettings(.denied))
+        XCTAssertFalse(NotificationHint.needsSettings(.notDetermined))
+        XCTAssertFalse(NotificationHint.needsSettings(.authorized))
+        XCTAssertEqual(TimerNote.text(notificationsAllowed: false), T("recipe.timer.noPermission"))
+        XCTAssertNil(TimerNote.text(notificationsAllowed: true))
+    }
+
+    /// H10: Nachhol-Zeitpunkt wird gemerkt (wie in `PantryReminder.refresh`): nach der Zustellung kein zweites Mal.
+    func testCatchUpTimeIsRememberedAcrossOpens() throws {
+        let suite = "restlos.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let feta = item("Feta", useBy: date(26, 12), added: date(26, 18, 10))
+        XCTAssertEqual(UseByPlan.planAndRemember([feta], now: date(26, 18, 10), calendar: berlin, defaults: defaults).map(\.date), [date(26, 19)])
+        XCTAssertEqual(defaults.object(forKey: UseByPlan.catchUpKey) as? Date, date(26, 19))
+        XCTAssertEqual(UseByPlan.planAndRemember([feta], now: date(26, 18, 40), calendar: berlin, defaults: defaults).map(\.date), [date(26, 19)])
+        XCTAssertTrue(UseByPlan.planAndRemember([feta], now: date(26, 19, 30), calendar: berlin, defaults: defaults).isEmpty)
+        XCTAssertEqual(defaults.object(forKey: UseByPlan.catchUpKey) as? Date, date(26, 19))
+        // Gegenprobe ohne gemerkten Zeitpunkt: käme bei jedem Öffnen wieder.
+        XCTAssertEqual(UseByPlan.plan([feta], now: date(26, 19, 30), calendar: berlin).map(\.date), [date(26, 20)])
+    }
+
+    /// H10: Schalter folgt der Erlaubnis (`syncWithSystem`), ausgeschaltet plant `refresh` nichts.
+    @MainActor
+    func testReminderSwitchFollowsPermission() async throws {
+        let defaults = UserDefaults.standard
+        let before = defaults.object(forKey: RestlosKeys.reminder)
+        defer {
+            if let before { defaults.set(before, forKey: RestlosKeys.reminder) } else { defaults.removeObject(forKey: RestlosKeys.reminder) }
+        }
+        let context = ModelContext(try makeContainer())
+        context.insert(PantryItem(name: "Spinat", amount: "", category: "produce", useBy: Date().addingTimeInterval(3 * 86_400), estValue: 1))
+        try context.save()
+        let center = UNUserNotificationCenter.current()
+        let prefix = "\(UseByPlan.group).due."
+        defaults.set(true, forKey: RestlosKeys.reminder)
+        let authorized = await Reminders.isAuthorized()
+        await PantryReminder.syncWithSystem(context: context)
+        let planned = await center.pendingNotificationRequests().filter { $0.identifier.hasPrefix(prefix) }
+        if authorized {
+            XCTAssertTrue(defaults.bool(forKey: RestlosKeys.reminder))
+            XCTAssertFalse(planned.isEmpty, "Spinat in drei Tagen: Erinnerung am Vortag")
+        } else {
+            XCTAssertFalse(defaults.bool(forKey: RestlosKeys.reminder), "ohne Erlaubnis aus")
+            XCTAssertTrue(planned.isEmpty)
+        }
+        defaults.set(false, forKey: RestlosKeys.reminder)
+        await PantryReminder.refresh(context: context)
+        let after = await center.pendingNotificationRequests()
+        XCTAssertFalse(after.contains { $0.identifier.hasPrefix(prefix) })
     }
 }

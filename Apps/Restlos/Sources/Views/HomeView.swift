@@ -22,7 +22,6 @@ struct HomeView: View {
     @State private var day = Calendar.current.startOfDay(for: .now)
     @Environment(\.scenePhase) private var scenePhase
 
-    private var todayNames: [String] { Pantry.todayNames(items) }
     private var soonNames: [String] { Pantry.urgentNames(items) }
     /// Gemerktes, noch nicht gekochtes Rezept, das am meisten bald Fälliges nutzt.
     private var openRecipe: SavedRecipe? {
@@ -107,12 +106,8 @@ struct HomeView: View {
         }
     }
 
-    private var title: String {
-        if items.isEmpty { return T("home.title.empty") }
-        if !todayNames.isEmpty { return T("home.title.today", NameList.joined(todayNames)) }
-        if !soonNames.isEmpty { return T("home.title.soon", NameList.joined(soonNames)) }
-        return T("home.title.fine")
-    }
+    /// „Heute: Spinat“, „Abgelaufen: Reis“ oder beides (`Pantry.homeTitle`, getestet).
+    private var title: String { Pantry.homeTitle(items) }
 
     private var subtitle: String {
         if items.isEmpty { return T("home.sub.empty") }
