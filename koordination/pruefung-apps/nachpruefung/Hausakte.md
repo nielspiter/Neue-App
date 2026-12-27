@@ -257,3 +257,98 @@ Pfade wie oben: V, L, M, T; dazu `docs/hausakte`.
 - Kamera, echte Scans, Face ID, Käufe mit echten Preisen, Tempo und Speicher bei vielen Seiten.
 - Ob iOS zugestellte Mitteilungen wirklich vom Sperrbildschirm nimmt: Alle Tests zu N1 laufen mit einer Attrappe.
 - Ob Datenschutz- und Hilfeseite im Netz schon diesen Stand zeigen (von hier nicht erreichbar).
+
+## 27.12., Funktion nach N5–N10
+
+Code 3030cfbff (claude/scanner-leitbild). Nur Funktion, keine Noten. Verglichen mit 8e3f61054 (letzter Abschnitt).
+Pfade wie oben: V, L, M, T.
+
+**Urteil: bestanden unter Vorbehalt eines grünen Laufs.** N5 bis N10 sind behoben. Sieben neue kleine Mängel (N11 bis N17), kein schwerer, kein mittlerer. N11 und N12 zuerst: Dort fehlt noch ein Hinweis auf verlorene Seiten.
+
+**Beleglage:** Für 3030cfbff gibt es keinen Mac-Lauf; ob die App baut und die Tests dort grün sind, ist offen. Ein Bericht des Bauers lag nicht vor. Geprüft am Quelltext und mit Swift unter Linux: `ScanInbox`, `Recovery`, `DocStore`, `PaperShare` und `DeadlineFinder` im Original übersetzt; Bild, PDF und Dateischutz sind Attrappen. Alle Swift-Dateien der App lassen sich fehlerfrei einlesen (nur Schreibweise, nicht die Typen).
+
+### 1. Offene Punkte
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N5 Unterbrochenes Sichern | **bestanden**, Rest siehe N11, N12 | L/Scanning:276–326, V/FilingView:138–145, 189. Nachgestellt: Abbruch nach jeder von 20 Seiten. Von 1 bis 19 stimmen Seiten, Reihenfolge und Hinweis, auch beim zweiten Start; bei 20 kein Hinweis. T:2241–2336 |
+| N6 Doppeltipp | **bestanden** | V/DeadlinesView:72, 355–361; T:2450. Der zweite Tipp innerhalb von 0,8 Sekunden zählt nicht |
+| N7 Dateiname | **bestanden** | L/ArchiveExport:32–40, 98, V/DocumentView:97; T:2468. 15 Titel nachgerechnet (leer, nur Punkte, Schrägstriche, Zeilenumbruch, 300 Umlaute, 90 Emojis, Umkehrzeichen): immer ein gültiger Name unter 255 Bytes. Gleiche Namen: einzeln geteilt wird immer nur eine Datei, in der ZIP wird nummeriert |
+| N8 Reihenfolge der Fotos | **bestanden**, Bedienungshilfen siehe N15 | V/RootView:104, 342, V/PageOrderView; T:2492, T:2501, T:2525 |
+| N9 Datumsformen | **bestanden** | L/DeadlineFinder:596–662; T:2561–2582. 13.212 Zeilen in 8 Sprachen gerechnet, alte gegen neue Fassung: kein falsches Datum, nichts Erkanntes ging verloren, alle vier gemeldeten Zeilen erkannt. Rest siehe N17 |
+| N10 PDF ohne Eintrag | **bestanden**, Absicherung siehe N14 | M/DocStore:203–214, 240–267, 345, L/Scanning:377; T:2361–2435 |
+
+### 2. Schwerpunkte
+| Frage | Ergebnis | Beleg |
+|---|---|---|
+| Abbruch vor und nach dem Gültigmachen | bestanden | alle Seiten geschrieben, noch nicht umbenannt: vollständig, kein Hinweis (T:2268, nachgestellt) |
+| Speicher voll | bestanden, außer N11 | Die übrigen Seiten werden weiter gesichert, die Lücke wird gesagt (T:2277) |
+| Neustart mit gesperrtem Gerät | bestanden | Ist das Verzeichnis nicht lesbar, wird nichts angeboten und nichts gelöscht; nach dem Entsperren erscheint das Papier (V/RootView:82, 161, nachgestellt). Am Gerät nicht belegt |
+| Zwei Scans nacheinander | bestanden | je Papier ein eigener Ordner, geräumt wird nur das abgelegte (T:2325, nachgestellt) |
+| Abbruch während der Übernahme alter Seiten | keine Seite verloren | siehe N16 |
+| Nichts zeigen, was noch gesichert wird | bestanden | Sichern, Räumen und Lesen laufen nacheinander in einer Reihe (L/Scanning:246, 353) |
+| Gelöschtes kommt nicht zurück | bestanden | `trashed` (M/DocStore:242, 251, 345); theoretische Lücke N14 |
+| Daten früherer Fassungen | bestanden | Verzeichnis ohne `trashed` lesbar (nachgestellt), alte Seiten und alte PDF werden übernommen (T:2312) |
+| Verlorene Funktionen | keine gefunden | Teilen jetzt über das gewohnte Teilen-Blatt mit einer Kopie; sie wird danach und beim Start entfernt |
+| 8 Sprachen | bestanden | je 387 Schlüssel, `check_strings.py` meldet „Übersetzungen OK“ |
+| Tests abgeschwächt oder entfernt | nein | alle 130 alten sind da, 21 neue. Zwei alte an die neue Zwischenablage angepasst (T:687, T:776), gleich streng |
+| Scheitern die neuen Tests ohne die Änderung? | ja, soweit prüfbar | 17 der 21 unter Linux mit Attrappen ausgeführt: alle grün. Elf Änderungen einzeln zurückgenommen: Jedes Mal wurde mindestens ein passender Test rot |
+
+Ohne Test bleibt der Ablauf in `RootView`: „Neu scannen“, alte Seiten räumen, wartende Papiere nacheinander zeigen. Auch die geordnete Auswahl der Fotos selbst prüft kein Test; T:2492 prüft nur das Umstellen einer Liste.
+
+### 3. Neue Mängel
+**N11 · klein · Ist keine einzige Seite gesichert, sagt die App nichts.**
+- Ablauf: iPhone voll, 20 Seiten scannen, „Ablegen“ offen lassen oder Platz schaffen gehen; iOS beendet die App. Beim nächsten Start kommt weder das Papier noch ein Hinweis. Klein, weil das Papier nie als abgelegt galt. Dasselbe bei einem Abbruch vor der ersten Seite und wenn die einzige Seite kaputt ist.
+- Ursache: `secure` übergeht das Ergebnis von `save` (V/RootView:368); leere Ordner werden still entfernt, Ordner ohne lesbares Bild bleiben unsichtbar liegen (L/Scanning:319, 322).
+- Lösung: Scheitert das Sichern, sofort auf „Ablegen“ sagen („Noch nicht gesichert, bitte jetzt ablegen“). Beim Start auch „0 von 20 Seiten gerettet“ melden; dafür die Seitenzahl vor der ersten Seite schreiben.
+- Test: Sichern scheitert ab Seite 1, neu laden: ein Hinweis mit 0 von 20. T:2241 hält heute das Gegenteil fest („ohne Seite kein Papier“).
+
+**N12 · klein · Nach „Mit diesen Seiten weiter“ kann der Hinweis auf fehlende Seiten verschwinden.**
+- Ablauf: 7 von 20 Seiten gerettet, „Mit diesen Seiten weiter“, „Ablegen“. Endet die App zwischen PDF und Verzeichnis, erscheint das Papier beim nächsten Start ohne Hinweis. Nachgestellt.
+- Ursache: Die PDF geht vor und gilt „immer als vollständig“ (L/Scanning:375–381); hier hat sie nur 7 Seiten.
+- Lösung: Liegt unter derselben Kennung eine Lücke und hat die PDF gleich viele Seiten wie der gerettete Rest, den Hinweis mitgeben.
+- Test: 7 von 20 sichern, PDF mit 7 Seiten ohne Eintrag; `Recovery.next` nennt 7 von 20. Gegenprobe mit 20 Seiten: kein Hinweis.
+
+**N13 · klein · Wartende Seiten erscheinen doppelt oder erst später.**
+- Doppelt: „Neu scannen“ bei vollem Speicher. Das Sichern der neuen Seiten scheitert, abgelegt wird trotzdem; danach erscheint der alte Rest (7 von 20) wieder zum Ablegen. Nachgestellt.
+- Später: „Neu scannen“ führt zur Bezahlseite (Gratis-Grenze) oder über „Fotos auswählen“ in eine abgebrochene Auswahl. Danach ist das wartende Papier nicht zu sehen, meist bis zum nächsten Start. Es geht nichts verloren. Aus dem Quelltext geschlossen.
+- Ursache: `replacing` wird schon beim Sichern vergessen (V/RootView:364–370). `offerPending` läuft nicht nach dem Schließen von Bezahlseite, Fotoauswahl und Dateiauswahl.
+- Lösung: die alte Kennung bis zum Ablegen merken und dann räumen; `offerPending` auch nach diesen drei Fenstern aufrufen.
+- Test: Lücke, neues Sichern scheitert, neues Papier ablegen: Es wartet nichts mehr.
+
+**N14 · klein · Absicherung fehlt: Kommt ein gelöschtes Papier aus der Zwischenablage zurück, löscht der nächste Start seine PDF.**
+- Ablauf: App endet direkt nach dem Ablegen, bevor die Zwischenablage geräumt ist; das Papier wird gelöscht, bevor das Räumen nachgeholt wurde. Es erscheint wieder zum Ablegen. Wer es ablegt, verliert beim nächsten Start die PDF, der Eintrag bleibt. In der Dateilogik nachgestellt. In der App kaum erreichbar, weil der Start sonst sofort räumt; die Folge wäre aber schwer.
+- Ursache: `Recovery.next` fragt nur nach vorhandenen Papieren (L/Scanning:383). `add` nimmt die Kennung nicht aus `trashed`, `load` löscht ohne Blick auf die Einträge (M/DocStore:208, 345).
+- Lösung: beim Löschen auch die Zwischenablage dieser Kennung räumen; in `add` die Kennung aus `trashed` nehmen; in `load` nie die PDF eines vorhandenen Eintrags löschen.
+- Test: ablegen, löschen, mit derselben Kennung wieder ablegen, neu laden: Die PDF ist da.
+
+**N15 · klein · Reihenfolge der Fotos nur durch Ziehen, für VoiceOver sind die Seiten nicht zu unterscheiden.**
+- Ursache: Vorgelesen wird nur „Seite 1“, „Seite 2“, das Bild ist ausgeblendet (V/PageOrderView:86, 104). Eigene Aktionen „Nach oben“ und „Nach unten“ gibt es nicht. Ob der Griff von iOS mit VoiceOver, Sprach- und Schaltersteuerung reicht, ist nur am Gerät zu sehen.
+- Dazu: Mehrere Fotos werden erst nach „Weiter“ gesichert (V/RootView:343). Endet die App vorher, ist die Auswahl weg; die Fotos selbst bleiben in der Mediathek.
+- Lösung: zwei Aktionen je Zeile, erste erkannte Textzeile als Beschreibung; Fotos schon vor dieser Seite sichern.
+- Test: Aktion „Nach oben“ auf Seite 3 ergibt 1, 3, 2.
+
+**N16 · klein · Übernahme alter Seiten: Text und Abbruch.**
+- Der Hinweis zu Seiten aus der vorigen Fassung heißt „Vielleicht fehlen Seiten“, darunter steht aber „der Rest ist verloren“ (`inbox.gap.body`). Das ist oft falsch: Auch vollständige alte Seiten bekommen diesen Text. Betrifft nur die erste Öffnung nach der Aktualisierung.
+- Bricht die Übernahme mittendrin ab, wird aus einem Papier zwei (nachgestellt nach 1 und 2 von 3 Seiten). Keine Seite fehlt, beide tragen den Hinweis.
+- Ebenso sagt der Text „verloren“, wenn eine Seite nur gerade nicht lesbar ist, etwa weil das iPhone beim Laden sperrt (L/Scanning:329–332 trennt das nicht). Beim Ablegen würde sie dann gelöscht.
+- Lösung: eigener Text ohne „verloren“ für unbekannte Gesamtzahl; einen angefangenen Übernahme-Ordner weiterbenutzen; bei Lesefehlern später noch einmal laden.
+- Test: Übernahme nach einer Seite abbrechen, laden: ein Papier mit allen Seiten.
+
+**N17 · klein · Weitere übliche Datumsformen bleiben unerkannt.**
+- Jeweils „keine Frist“, nie ein falsches Datum: „1 March, 2039“ und „1st March, 2039“, „March the 1st, 2039“, „1 de marzo del 2039“, „1.März 2039“ ohne Leerzeichen, drei Monatsnamen („03 MAR/MARS/MRZ 2039“) und zweistellige Jahre auf zweisprachigen Ausweisen („03 MAR/MARS 39“). Alle waren schon vorher unerkannt.
+- Lösung: Komma, „del“ und fehlendes Leerzeichen zulassen; zweistelliges Jahr nur bei zwei gleichen Monatsnamen. Test: diese Zeilen.
+
+### 4. Am Gerät ansehen (nicht belegt)
+- „Neu scannen“ aus dem Hinweis heraus: Schließt sich „Ablegen“ und öffnet sich danach die Kamera?
+- Nach „Neu aufbauen“ mit defekten PDFs: Der Hinweis und ein wartendes Papier könnten gleichzeitig aufgehen (V/RootView:82, 450).
+- Weiter offen aus dem letzten Abschnitt: Tipp auf eine Erinnerung bei offener Ablegen-Seite; Hinweis „Speicher voll“ über dem offenen Papier.
+
+### 5. Wartet auf Fotos (für diesen Stand gibt es noch keine)
+- 54 und 57 Reihenfolge, normal und größte Schrift: Griff, Nummern, Knopf „Weiter“.
+- 55 und 56 fehlende Seiten: Hinweisfenster und stehender Hinweis über dem Papier.
+- Neue Texte in langen Sprachen: Für diese Seiten sind nur deutsche Fotos bestellt.
+
+### 6. Nicht prüfbar
+- Bau und Tests auf dem Mac (kein Lauf), Teilen-Blatt, Kamera, echter Dateischutz bei gesperrtem Gerät, Speicher und Tempo bei zehn großen Fotos.
+- Vier der 21 neuen Tests (Hinweistext in allen Sprachen, Umstellen, gezeichnete Reihenfolge, Drehung in der PDF): brauchen iOS.
+- Name, Anschrift, E-Mail auf den Hilfeseiten: weiter offen, braucht den Inhaber.
