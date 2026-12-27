@@ -15,23 +15,24 @@ struct SitView: View {
     @Query(sort: \Facility.name) private var facilities: [Facility]
     @Query private var harvests: [Harvest]
     @AppStorage("map.revier") private var revierRaw = ""
-    @State private var date = ScreenshotSupport.now
-    /// Heute gewählt: die Uhr läuft mit (Restzeit zählt herunter, nach Mitternacht der neue Tag).
-    @State private var followNow = true
+    /// Ein anderer Tag; `nil` = heute: Dann läuft die Uhr mit (Restzeit zählt herunter, nach Mitternacht der neue Tag).
+    @State private var otherDay: Date?
     @State private var showWind = false
     @State private var pickDay = false
     @State private var showAbout = false
     @State private var editingSitting: Sitting?
-    @Environment(\.scenePhase) private var scenePhase
 
     private var big: Bool { typeSize.isAccessibilitySize }
     private var revier: Revier? { reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first }
     /// Ort für Licht und Mond: gewähltes Revier, sonst eigener Standort. Ohne Ort kein erfundener Ort.
     private var place: Coord? { revier?.center ?? location.last }
     private var day: Astro.Day? { place.map { Astro.day(date, lat: $0.lat, lon: $0.lon) } }
-    private var isToday: Bool { Calendar.current.isDate(date, inSameDayAs: ScreenshotSupport.now) }
+    /// Dieselbe Uhr wie auf der Karte.
+    private var now: Date { focus.clock.now }
+    private var isToday: Bool { otherDay.map { Calendar.current.isDate($0, inSameDayAs: now) } ?? true }
+    private var date: Date { isToday ? now : otherDay ?? now }
 
-    private var timeline: WindTimeline { wind.timeline(on: date, now: isToday ? date : ScreenshotSupport.now, place: place) }
+    private var timeline: WindTimeline { wind.timeline(on: date, now: now, place: place) }
 
     /// Nur Sitze des gewählten Reviers: Wind und Licht oben gelten für dieses.
     private var seats: [Facility] {
@@ -78,18 +79,8 @@ struct SitView: View {
             }
             .tint(AppRecipe.ink)
         }
-        .task {
-            while !Task.isCancelled {
-                // Ein vorab gewählter Tag, der inzwischen heute ist, läuft ebenfalls mit.
-                if followNow || Calendar.current.isDate(date, inSameDayAs: ScreenshotSupport.now) {
-                    followNow = true
-                    date = ScreenshotSupport.now
-                }
-                try? await Task.sleep(for: .seconds(60))
-            }
-        }
-        .onChange(of: date) { _, d in followNow = Calendar.current.isDate(d, inSameDayAs: ScreenshotSupport.now) }
-        .onChange(of: scenePhase) { _, phase in if phase == .active, followNow { date = ScreenshotSupport.now } }
+        // Ein vorab gewählter Tag, der inzwischen heute ist, läuft ab da mit.
+        .onChange(of: now) { _, _ in if isToday { otherDay = nil } }
     }
 
     /// Zum Sitz auf der Karte. Wurde er inzwischen gelöscht, lässt sich der Ansitz hier beenden.
@@ -129,7 +120,7 @@ struct SitView: View {
     private var dayPicker: some View {
         NavigationStack {
             ScrollView {
-                DatePicker(T("sit.day.pick"), selection: $date, displayedComponents: .date)
+                DatePicker(T("sit.day.pick"), selection: Binding(get: { date }, set: { otherDay = Calendar.current.isDate($0, inSameDayAs: now) ? nil : $0 }), displayedComponents: .date)
                     .datePickerStyle(.graphical)
                     .labelsHidden()
                     .padding()
@@ -138,7 +129,7 @@ struct SitView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if !isToday {
-                    ToolbarItem(placement: .cancellationAction) { Button(T("sit.day.today")) { date = ScreenshotSupport.now; pickDay = false } }
+                    ToolbarItem(placement: .cancellationAction) { Button(T("sit.day.today")) { otherDay = nil; pickDay = false } }
                 }
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { pickDay = false } }
             }
@@ -204,6 +195,9 @@ struct SitView: View {
             if timeline.hasForecast {
                 PlanLegend(fits: Set(seats.flatMap { timeline.spans(good: $0.goodWinds).map(\.fit) }).sorted()).padding(.top, 6)
                 // Apples Hinweis steht bei den Windwerten, nicht erst am Ende der Seite.
+                if let source = timeline.now.flatMap({ SeatText.source($0) }) {
+                    Text(SeatText.capital(source)).jk(13).foregroundStyle(AppRecipe.muted).padding(.top, 10)
+                }
                 if showsAppleWind { WeatherCredit().padding(.top, 10) }
                 JKLine().padding(.top, 14)
             }
@@ -253,10 +247,15 @@ struct SitView: View {
 
     private func windText(_ timeline: WindTimeline) -> String {
         guard let slot = timeline.now else { return "" }
-        let value = SeatText.wind(slot.direction, slot.strength)
-        if !isToday { return T("sit.windAtDusk") + " " + value }
-        if let turn = timeline.turn { return T("sit.windTurns", value, SeatText.hour(turn.date), SeatText.wind(turn.direction, turn.strength)) }
-        return T("map.wind", value)
+        let value = SeatText.wind(slot.direction, slot.strength), text: String
+        if !isToday {
+            text = T("sit.windAtDusk") + " " + value
+        } else if let turn = timeline.turn {
+            text = T("sit.windTurns", value, SeatText.hour(turn.date), SeatText.wind(turn.direction, turn.strength))
+        } else {
+            text = T("map.wind", value)
+        }
+        return [text, SeatText.source(slot)].compactMap { $0 }.joined(separator: ", ")
     }
 
     /// Noch kein Sitz: der nächste Schritt.
@@ -431,13 +430,12 @@ struct SitView: View {
     }
 
     /// Steht hier gerade ein Wert von Apple Wetter? Dann gehört der Hinweis dazu.
-    private var showsAppleWind: Bool { timeline.now != nil && (!isToday || wind.fromForecast) }
+    private var showsAppleWind: Bool { timeline.now?.isApple == true }
 
     /// Herkunft und Uhrzeit des Windes.
     private var windSource: String {
         guard let slot = timeline.now else { return isToday ? T("sit.wind.why") : T("sit.wind.unknownDay.note") }
-        if !isToday { return T("wind.forecastHour", slot.date.clock) }
-        return T(wind.fromForecast ? "wind.asOf.apple" : "wind.asOf.hand", (wind.updatedAt ?? date).clock)
+        return SeatText.origin(slot, measured: wind.updatedAt)
     }
 }
 

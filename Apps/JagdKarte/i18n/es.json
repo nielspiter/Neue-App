@@ -472,5 +472,21 @@
  "draw.redrawn": "Nuevo límite guardado",
  "about.scent.t": "Olor y viento",
  "about.scent": "La estela del puesto muestra hacia dónde lleva el viento tu olor. Su longitud es una imagen, no una medición: la app no sabe a qué distancia te huele la caza. «Justo» significa que el viento viene de una dirección contigua a tus vientos buenos. La app no conoce el relieve, el bosque ni los remolinos.",
- "about.offline.t": "Sin conexión"
+ "about.offline.t": "Sin conexión",
+ "wind.asOf": "dato de las %@",
+ "wind.forecast.asOf": "previsión, dato de las %@",
+ "seat.wind.forecast": "Previsión",
+ "net.off.forecast": "Sin red, previsión de las %@",
+ "map.fit.old.none": "Con el viento de las %@ no va bien ningún puesto",
+ "me.import.none": "No se ha restaurado nada nuevo.",
+ "me.import.resumed": "La espera «%1$@» sigue aquí, inicio %2$@.",
+ "me.import.left": "No restaurada: la espera en curso «%1$@», inicio %2$@, porque aquí ya hay una en curso. Termínala y vuelve a restaurar el archivo.",
+ "me.import.bad": "Ilegibles y omitidas: %d.",
+ "form.wind": "Viento",
+ "form.wind.none": "sin viento anotado",
+ "form.wind.offer": "¿Usar el viento %1$@ de las %2$@?",
+ "form.whereWhenWind": "Lugar, hora, viento",
+ "wind.asOf.day": "dato del %@",
+ "wind.forecast.asOf.day": "previsión, dato del %@",
+ "net.off.forecast.day": "Sin red, previsión del %@"
 }

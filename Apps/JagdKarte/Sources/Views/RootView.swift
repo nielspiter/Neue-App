@@ -33,6 +33,7 @@ struct RootView: View {
     @Environment(SittingLog.self) private var sittings
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var reviere: [Revier]
     @Query private var facilities: [Facility]
     @State private var showMenu = false
@@ -77,6 +78,14 @@ struct RootView: View {
             EntryForm(request: req)
         }
         .environment(focus)
+        .task {
+            while !Task.isCancelled {
+                focus.clock.tick()
+                try? await Task.sleep(for: .seconds(30))
+            }
+        }
+        // Schon beim Auftauchen aus dem Hintergrund, bevor die App aktiv ist.
+        .onChange(of: scenePhase) { _, phase in if phase != .background { focus.clock.tick() } }
         .preference(key: DarkPage.self, value: focus.tab == "map" && MapKind(rawValue: mapKind).map { $0 != .standard } ?? false)
         .onAppear {
             DemoData.seedIfNeeded(context)

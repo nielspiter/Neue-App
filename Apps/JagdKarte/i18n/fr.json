@@ -472,5 +472,21 @@
  "draw.redrawn": "Nouvelle limite enregistrée",
  "about.scent.t": "Odeur et vent",
  "about.scent": "Le panache au poste montre où le vent emporte ton odeur. Sa longueur est une image, pas une mesure : l’app ne sait pas à quelle distance le gibier te sent. « Limite » veut dire que le vent vient d’une direction voisine de tes bons vents. L’app ne connaît ni le relief, ni la forêt, ni les tourbillons.",
- "about.offline.t": "Sans réseau"
+ "about.offline.t": "Sans réseau",
+ "wind.asOf": "état à %@",
+ "wind.forecast.asOf": "prévision, état à %@",
+ "seat.wind.forecast": "Prévision",
+ "net.off.forecast": "Pas de réseau, prévision de %@",
+ "map.fit.old.none": "Aucun poste n’est bon avec le vent de %@",
+ "me.import.none": "Rien de nouveau n’a été restauré.",
+ "me.import.resumed": "L’affût « %1$@ » continue ici, début %2$@.",
+ "me.import.left": "Non repris : l’affût en cours « %1$@ », début %2$@, car un autre est déjà en cours ici. Termine-le, puis restaure à nouveau le fichier.",
+ "me.import.bad": "Illisibles et ignorées : %d.",
+ "form.wind": "Vent",
+ "form.wind.none": "sans vent noté",
+ "form.wind.offer": "Reprendre le vent %1$@ de %2$@ ?",
+ "form.whereWhenWind": "Lieu, heure, vent",
+ "wind.asOf.day": "état du %@",
+ "wind.forecast.asOf.day": "prévision, état du %@",
+ "net.off.forecast.day": "Pas de réseau, prévision du %@"
 }

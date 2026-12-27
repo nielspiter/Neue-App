@@ -490,16 +490,12 @@ private struct DataView: View {
         guard case .success(let url) = result else { return }
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url), let added = try? Backup.restore(data, into: context, log: sittings) else {
+        guard let data = try? Data(contentsOf: url), let report = try? Backup.restore(data, into: context, log: sittings) else {
             context.rollback()
             importNote = T("me.import.fail")
             return
         }
-        switch added {
-        case 0: importNote = T("me.import.nothing")
-        case 1: importNote = T("me.import.one")
-        default: importNote = T("me.import.ok", added)
-        }
+        importNote = report.text
     }
 
     private func deleteAll() {

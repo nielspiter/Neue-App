@@ -10,10 +10,17 @@ enum LogPart: CaseIterable { case harvests, sightings, sittings }
 @MainActor
 @Observable
 final class MapFocus {
-    var tab = ScreenshotSupport.startTab
+    /// Stellt vor jeder neuen Seite die Uhr: Sie rechnet dann vom ersten Bild an mit jetzt.
+    var tab = ScreenshotSupport.startTab { didSet { clock.tick() } }
+    let clock: AppClock
     var center: Coord?
     /// Offenes Sitzblatt auf der Karte. Ein anderer Sitz zeigt zuerst immer heute.
-    var seatID: UUID? { didSet { if seatID != oldValue { seatDay = nil } } }
+    var seatID: UUID? {
+        didSet {
+            if seatID != oldValue { seatDay = nil }
+            clock.tick()
+        }
+    }
     /// Tag, für den das Sitzblatt gilt (im Ansitz gewählt); `nil` = heute.
     private(set) var seatDay: Date?
     /// Was die Strecke zeigt.
@@ -22,6 +29,8 @@ final class MapFocus {
     var isEditingMap = false
     /// Öffnet die eigene Bezahlseite `PremiumView` (nicht die des Kerns). `-showPaywall YES` öffnet sie für Bildschirmfotos sofort.
     var showsPremium = UserDefaults.standard.bool(forKey: "showPaywall")
+
+    init(clock: AppClock? = nil) { self.clock = clock ?? AppClock() }
 
     /// Sitzblatt, Zeichnen und Verschieben haben ihren eigenen Hauptknopf: die ganze Leiste tritt zurück.
     var hidesBar: Bool { tab == "map" && (seatID != nil || isEditingMap) }

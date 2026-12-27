@@ -472,5 +472,21 @@
  "draw.redrawn": "Novo limite guardado",
  "about.scent.t": "Cheiro e vento",
  "about.scent": "O rasto no posto mostra para onde o vento leva o teu cheiro. O comprimento é uma imagem, não uma medição: a app não sabe a que distância a caça te cheira. «À justa» quer dizer que o vento vem de uma direção ao lado dos teus ventos bons. A app não conhece o relevo, a mata nem os redemoinhos.",
- "about.offline.t": "Sem rede"
+ "about.offline.t": "Sem rede",
+ "wind.asOf": "dados das %@",
+ "wind.forecast.asOf": "previsão, dados das %@",
+ "seat.wind.forecast": "Previsão",
+ "net.off.forecast": "Sem rede, previsão das %@",
+ "map.fit.old.none": "Com o vento das %@ nenhum posto serve",
+ "me.import.none": "Nada de novo foi restaurado.",
+ "me.import.resumed": "A espera «%1$@» continua aqui, início %2$@.",
+ "me.import.left": "Não restaurada: a espera em curso «%1$@», início %2$@, porque já há uma em curso aqui. Termina-a e restaura o ficheiro outra vez.",
+ "me.import.bad": "Ilegíveis e ignoradas: %d.",
+ "form.wind": "Vento",
+ "form.wind.none": "sem vento registado",
+ "form.wind.offer": "Usar o vento %1$@ das %2$@?",
+ "form.whereWhenWind": "Local, hora, vento",
+ "wind.asOf.day": "dados de %@",
+ "wind.forecast.asOf.day": "previsão, dados de %@",
+ "net.off.forecast.day": "Sem rede, previsão de %@"
 }

@@ -935,7 +935,11 @@ struct LightBand: View {
         }
     }
 
-    static func title(_ s: WindSlot) -> String { s.isNow ? T("sit.nowTitle") : SeatText.hour(s.date) }
+    /// „Jetzt“, bei einem älteren Wert „Stand 6:00“, sonst die Stunde.
+    static func title(_ s: WindSlot) -> String {
+        if let old = s.old { return SeatText.capital(T("wind.asOf", old.clock)) }
+        return s.isNow ? T("sit.nowTitle") : SeatText.hour(s.date)
+    }
 
     private func pick(_ slot: WindSlot?) {
         guard let slot, slot.id != chosen?.id else { return }

@@ -6,6 +6,14 @@ struct WindSlot: Equatable, Identifiable {
     var isNow: Bool
     var direction: WindDir
     var strength: Int?
+    /// Der Wert kommt von Apple Wetter (sonst von Hand): Dann gehört Apples Hinweis dazu.
+    var isApple = false
+    /// Uhrzeit eines Werts, der nicht mehr von jetzt ist (älter als eine Stunde). Dann steht sie überall dabei und nirgends „jetzt“.
+    var old: Date?
+    /// Für jetzt gilt die geladene Vorhersage dieser Stunde, keine Messung.
+    var forecastHour: Date?
+    /// Wann die Vorhersage geladen wurde; bei Stunden nach jetzt und anderen Tagen nur, wenn das lange her ist.
+    var loaded: Date?
     var id: Date { date }
 }
 
@@ -20,17 +28,19 @@ struct WindTimeline: Equatable {
     var hasForecast: Bool { lightEnd != nil }
 
     static func make(now: Date, current: WindStore.HourWind?, isForecast: Bool, hourly: [WindStore.HourWind], dusk: Date?,
-                     calendar: Calendar = .current) -> WindTimeline {
+                     calendar: Calendar = .current, loaded: Date? = nil) -> WindTimeline {
         guard let current else { return WindTimeline() }
         let first = WindSlot(date: now, isNow: true, direction: current.direction, strength: current.strength)
         let onlyNow = WindTimeline(slots: [first], lightEnd: nil)
-        guard isForecast, let dusk, now < dusk, let thisHour = calendar.dateInterval(of: .hour, for: now)?.start else { return onlyNow }
+        guard isForecast, let dusk, now < dusk else { return onlyNow }
         var slots = [first]
-        var hour = thisHour.addingTimeInterval(3600)
+        // Die nächste volle Stunde aus den Minuten gerechnet: So stimmt sie auch in der doppelten Stunde der Zeitumstellung.
+        let past = Double(calendar.component(.minute, from: now) * 60 + calendar.component(.second, from: now))
+        var hour = Date(timeIntervalSinceReferenceDate: now.timeIntervalSinceReferenceDate.rounded(.down) - past + 3600)
         while hour < dusk {
             // Der Stundenwert muss zu dieser Stunde gehören; ein Nachbarwert wäre geraten.
             guard let value = hourly.first(where: { abs($0.date.timeIntervalSince(hour)) < 60 }) else { return onlyNow }
-            slots.append(WindSlot(date: hour, isNow: false, direction: value.direction, strength: value.strength))
+            slots.append(WindSlot(date: hour, isNow: false, direction: value.direction, strength: value.strength, isApple: true, loaded: loaded))
             hour = hour.addingTimeInterval(3600)
         }
         return WindTimeline(slots: slots, lightEnd: dusk)
@@ -230,6 +240,8 @@ enum SeatText {
         let title: String
         if let slot = timeline.now, !slot.isNow {
             title = T("sit.best.at", hour(slot.date))
+        } else if let old = timeline.now?.old {
+            title = T("sit.best.at", T("wind.asOf", old.clock))
         } else {
             title = T(timeline.hasForecast ? "sit.best.today" : "sit.best.now")
         }
@@ -258,6 +270,7 @@ enum SeatText {
     /// Darunter das Urteil für jetzt: „Jetzt knapp“; zu einer gewählten Stunde „14 Uhr: knapp“.
     static func atPresent(_ fit: WindFit, slot: WindSlot?) -> String {
         if let slot, !slot.isNow { return hour(slot.date) + ": " + fit.title }
+        if let old = slot?.old { return capital(T("wind.asOf", old.clock)) + ": " + fit.title }
         return T(fit == .borderline ? "seat.now.tight" : "seat.now.bad")
     }
 
@@ -265,7 +278,41 @@ enum SeatText {
     static func windLine(_ slot: WindSlot?, day: Date?) -> String {
         guard let slot else { return day.map { $0.shortDay + ": " + T("sit.wind.unknownDay") } ?? T("sit.reason.noWind") }
         let value = T("map.wind", wind(slot.direction, slot.strength))
-        return [day?.shortDay, slot.isNow ? nil : hour(slot.date), value].compactMap { $0 }.joined(separator: ", ")
+        return [day?.shortDay, slot.isNow ? nil : hour(slot.date), value, source(slot)].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    /// Setzt den Abruf der Vorhersage ein: „14:05“, an einem anderen Tag „20. Dez., 14:05“. Dafür gibt es je Satz einen zweiten Text („.day“), sonst
+    /// hieße es auf Spanisch „de las 20 dic“. Ein älterer Wind selbst ist nie von gestern oder höchstens 3 Stunden alt: Dort genügt die Uhrzeit.
+    static func loaded(_ key: String, _ date: Date, now: Date = ScreenshotSupport.now, calendar: Calendar = .current) -> String {
+        calendar.isDate(date, inSameDayAs: now) ? T(key, date.clock) : T(key + ".day", date.shortDay + ", " + date.clock)
+    }
+
+    /// Woher ein Wert stammt, der nicht von jetzt ist: „Stand 14:05“ oder „Vorhersage, Stand 14:05“. `nil` = von jetzt oder frisch geladen.
+    static func source(_ slot: WindSlot, now: Date = ScreenshotSupport.now) -> String? {
+        if let old = slot.old { return T("wind.asOf", old.clock) }
+        guard slot.forecastHour != nil else { return slot.loaded.map { loaded("wind.asOf", $0, now: now) } }
+        return slot.loaded.map { loaded("wind.forecast.asOf", $0, now: now) } ?? T("seat.wind.forecast")
+    }
+
+    /// Am Zeiger der Rose: „Wind jetzt“ nur bei einem Wert von jetzt, sonst „Wind um 14:05“, „Vorhersage“ oder „Wind 16 Uhr“.
+    static func pointer(_ slot: WindSlot) -> String {
+        if !slot.isNow { return T("seat.wind.at", hour(slot.date)) }
+        if let old = slot.old { return T("wind.at", old.clock) }
+        return T(slot.forecastHour == nil ? "seat.wind.now" : "seat.wind.forecast")
+    }
+
+    /// An der Fahne des laufenden Ansitzes, kürzer: „jetzt“, „14:05“, „Vorhersage“ oder „16 Uhr“.
+    static func tip(_ slot: WindSlot) -> String {
+        if !slot.isNow { return hour(slot.date) }
+        return slot.old.map(\.clock) ?? T(slot.forecastHour == nil ? "sit.now" : "seat.wind.forecast")
+    }
+
+    /// Fußzeile: „Apple Wetter · Stand 14:05“, „Apple Wetter · Vorhersage für 16:00, Stand 14:05“ oder „von Hand · Stand 6:00“.
+    static func origin(_ slot: WindSlot, measured: Date?, now: Date = ScreenshotSupport.now) -> String {
+        if let hour = slot.forecastHour ?? (slot.isNow ? nil : slot.date) {
+            return [T("wind.forecastHour", hour.clock), slot.loaded.map { loaded("wind.asOf", $0, now: now) }].compactMap { $0 }.joined(separator: ", ")
+        }
+        return T(slot.isApple ? "wind.asOf.apple" : "wind.asOf.hand", (slot.old ?? measured ?? slot.date).clock)
     }
 
     /// Der eine Satz im Sitzblatt. `turn`: erste Stunde mit einer anderen Windrichtung; passt sie auch, steht das dabei.

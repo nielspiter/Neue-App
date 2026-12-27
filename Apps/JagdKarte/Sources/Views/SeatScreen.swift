@@ -19,7 +19,6 @@ struct SeatScreen: View {
     let onEdit: () -> Void
 
     @Environment(MapFocus.self) private var focus
-    @Environment(WindStore.self) private var wind
     @Environment(SittingLog.self) private var sittings
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var scheme
@@ -183,7 +182,7 @@ struct SeatScreen: View {
     private var spokenPicture: String {
         guard let slot else { return seat.kind.title }
         if otherDay != nil { return windLine + ", " + outlook.fit.title }
-        let now = WindText.spoken(slot.direction, slot.strength) + ", " + outlook.fit.title
+        let now = [WindText.spoken(slot.direction, slot.strength), SeatText.source(slot), outlook.fit.title].compactMap { $0 }.joined(separator: ", ")
         guard isRunningHere, let turn else { return now }
         return now + ", " + SeatText.hour(turn.date) + ": " + WindText.spoken(turn.direction, turn.strength) + ", " + seat.fit(turn.direction).title
     }
@@ -239,7 +238,7 @@ struct SeatScreen: View {
     }
 
     @ViewBuilder private var weatherCredit: some View {
-        if isSeat, otherDay != nil || wind.fromForecast, slot != nil { WeatherCredit() }
+        if isSeat, slot?.isApple == true { WeatherCredit() }
     }
 
     /// Rose, Entfernungen und Zeichen, alle um denselben Mittelpunkt.
@@ -307,10 +306,10 @@ struct SeatScreen: View {
         return SeatFrame.labelInArc(good: seat.goodWinds, wind: slot?.direction, later: turn?.direction)
     }
 
-    /// „Wind jetzt“ und „Wind 16 Uhr“ an den Zeigern der Rose.
+    /// „Wind jetzt“ und „Wind 16 Uhr“ an den Zeigern der Rose; ein älterer Wert nennt seine Uhrzeit.
     private var ringNotes: [WindDir: String] {
         guard let slot else { return [:] }
-        var result = [slot.direction: slot.isNow ? T("seat.wind.now") : T("seat.wind.at", SeatText.hour(slot.date))]
+        var result = [slot.direction: SeatText.pointer(slot)]
         if let turn { result[turn.direction] = T("seat.wind.at", SeatText.hour(turn.date)) }
         return result
     }
@@ -318,7 +317,7 @@ struct SeatScreen: View {
     /// „jetzt“ und „16 Uhr“ an den beiden Fahnen des laufenden Ansitzes. Dreht der Wind nicht, gibt es nur eine und nichts zu erklären.
     private var notes: [WindDir: String] {
         guard let slot, let turn else { return [:] }
-        return [slot.direction: slot.isNow ? T("sit.now") : SeatText.hour(slot.date), turn.direction: SeatText.hour(turn.date)]
+        return [slot.direction: SeatText.tip(slot), turn.direction: SeatText.tip(turn)]
     }
 
     private var head: some View {
@@ -419,7 +418,7 @@ struct SeatScreen: View {
     /// „16:59, noch 2 Std. 53 Min.“, nur wenn der Sitz bis dahin passt.
     private var lightLine: Text? {
         guard isSeat, outlook.fitsToTheEnd, let end = outlook.goodUntil else { return nil }
-        let left = T("sit.remaining", end.timeIntervalSince(ScreenshotSupport.now).hoursMinutes)
+        let left = T("sit.remaining", end.timeIntervalSince(focus.clock.now).hoursMinutes)
         return Text(end.clock).fontWeight(.semibold).foregroundStyle(AppRecipe.ink) + Text(", " + left).foregroundStyle(AppRecipe.muted)
     }
 
