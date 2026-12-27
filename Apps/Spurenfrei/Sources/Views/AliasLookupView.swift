@@ -21,7 +21,7 @@ struct AliasLookupView: View {
 
     /// Lauf 13 (Z4): „möglich“ samt `unsureDespite` („Buchweizennudel“).
     static func unsureNames(_ entry: AllergenTable.Entry) -> [String] {
-        pretty(entry.unsure + entry.unsureDespite)
+        pretty(entry.unsure + entry.unsureDespite + entry.unsureExact)
     }
 
     /// Lauf 13 (Z4): „zählt nicht“ ohne die Wörter, die „möglich trotz Ausnahme“ sind („Buchweizennudel“ steht unter
