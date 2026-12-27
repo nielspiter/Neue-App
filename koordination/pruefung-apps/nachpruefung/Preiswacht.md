@@ -1096,3 +1096,17 @@ Gut zu wissen: Der Tag am Bild steht ohne Jahr, wie überall in der App. Nach me
 
 **Wartet auf Fotos (Lauf 52124570013, noch in der Warteschlange):** beschriftete Treppe normal, klein, dunkel, größte Schrift und teurer geworden (66) · Bezahlseite auf dem kleinen iPhone ohne Rollen, Verweise in einer Zeile, größte Schrift · Fristbalken allein · Hinweis über der Tastatur (probe-55) · Wunschpreis-Blatt mit Name und Preis auf dem kleinen iPhone · Abstand der Zustimmungszeile · Kauf wartet auf Ausführung (64), fremde Währung (65) · keine leeren Seiten.
 **Nur am iPhone:** zweites Fenster nach unlesbarem Versand, echtes Foto mit und ohne Dienst, Tastatur, VoiceOver, echte Shops, Mitteilungen, Kauf und Wiederherstellen.
+
+## Lauf 14, 27.12., Design (drei blinde Prüfer, mittlerer Wert)
+
+Leicht 9, menschlich 9 (9/9/8), eigenständig 9, **Klarheit 8, Handwerk 8** (je alle drei). Ziel (überall 9) nicht erreicht. Einzelberichte mit Maßen: `ergebnis/Preiswacht-14-design.md`. Bilder 25, 47 und 59 waren zu früh ausgelöst und lagen den Prüfern nicht vor.
+
+**Auftrag Lauf 15: gebaut wird, was mindestens zwei Prüfer unabhängig nennen, dazu X1–X3:**
+- E1 (A-D1, B-D1, C-D1), Bilder 62, 64, probe-73: Ohne gewählte Ausführung klar sagen, dass nicht geprüft wird; „Ausführung wählen“ ist der Hauptknopf.
+- E2 (A-D5, B-D6, C-D2), Bild 42, probe-06, probe-45: Bezahlseite bekommt die Treppe mit nachgebender gelber Linie (110 pt, kleines iPhone 64 pt). Alle Pflichtangaben bleiben, Leistungen auch in größter Schrift erreichbar.
+- E3 (A-D4, C-D4), Bilder 08, 09, 14: Shop-Knopf vor dem Wunschpreis nur Umriss, gefüllt erst beim Treffer.
+- E4 (B-D3, C-D3), Bild 27: Nach einem Linkwechsel stehen alter Preis und alter Laden nicht mehr als gültig da.
+- E5 (A-D2 und Bauer), Bild 66: Beschriftung des Startpreises steht an der richtigen Stufe, auch bei steigender Linie. Sachlich falsch, deshalb trotz nur eines Prüfers.
+- Fotos 25, 47, 59 neu und zum richtigen Zeitpunkt.
+
+**Nicht gebaut (je nur ein Prüfer):** blasser Knopf ohne Preis (A-D3), Fristbalken (A-D6), Zeile zu CHF (B-D2; X2 trotzdem beheben), Fuß der Bezahlseite in größter Schrift (B-D4, nur soweit für E2 nötig), Bildtexte in größter Schrift (B-D5), Treppe bei „Noch nicht billiger“ (C-D5), Datentext auf „Ich“ (C-D6).
