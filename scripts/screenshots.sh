@@ -83,7 +83,7 @@ shot() {
   xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null
   # Warten, bis die Ansicht steht (statt fest 7 s, höchstens 8 s). Analyse-Fotos behalten die feste Zeit (11 s),
   # weil der Analyse-Moment selbst kurz stillstehen kann.
-  case " $* " in *" -shotScan "*) sleep 11 ;; *) ruhig 8 ;; esac
+  case " $* " in *" -shotScan "*) sleep 11 ;; *) ruhig 20 ;; esac
   # Fotos mit Analyse (-shotScan): nicht auf Zeit vertrauen, sondern auf das Kennzeichen der App warten
   # (Datei `shot-result-ready`, legt der Kern an, sobald das Ergebnis zu sehen ist). Fotos, die absichtlich
   # vor dem Ergebnis anhalten (Zustimmung, Bestätigen, Schwärzen), warten nur die übliche Zeit.
@@ -95,7 +95,7 @@ shot() {
   local fertig=""
   if [ -n "$wartet_auf_ergebnis" ]; then
     local box; box=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data 2>/dev/null || true)
-    for _ in $(seq 1 20); do
+    for _ in $(seq 1 240); do
       if [ -n "$box" ] && [ -f "$box/tmp/shot-result-ready" ]; then fertig=1; break; fi
       sleep 1
     done
