@@ -193,3 +193,20 @@ G12 Bezahlseite größte Schrift (Kern).
 G13 Fragebogen Seite 1: Fortschrittsbalken links 76/rechts 21 (Kern?), Datenschutz 3-zeilig (App-Text kürzen).
 G14 Profil: Einzüge 33/75, Symbole teils, „Fertig“-Pill (Kern; App-Teil).
 G15 Wochenbalken alle gleich hoch, leere Tage 4-px-Striche, Fußzeile bricht „2 / Tage in Folge“ → Höhe nach Menge, leere Tage als Punkt, zwei Kennzahlen.
+
+# Restlos Nachprüfung Lauf 8 · Funktion (frischer Prüfer, Stand 8bbbfb255 – CI wegen Mac-Mangel noch nicht gelaufen; 5c1a9bba0 kompilierte, 149/151)
+Bestanden: P1, P4–P6, P8, U1, U4, U5, U8, U9, U10, E6-Rest, E12-Rest; Code: G1, G4 (App-Teil), G5–G11, G15. Teilweise: P2, U2, U3, U7, G13. Nicht bestanden: U6 (Folge der Schnellkorrektur 8bbbfb255). Inhaber/Steuerung: P3 (Proxy), P7 (Preis). Kern: Q9-Rest (kein UI-Test-Ziel), G13-Balken.
+Prüfer-Urteil: falsche Entwarnung noch nicht ausgeschlossen (ohne allergens: W1, W3; mit allergens weitgehend, aber KI-Auftrag ohne Hafer, W4).
+Nachbau py19/port.py: 260/260 gleich.
+W1 (falsche Entwarnung + roter Test RestlosTests.swift:2642) exemptedBareKeys (FoodWords.swift:581/589/614) gilt auch für zweiwortige/Bindestrich-Zutaten: en peanut butter + „Melt butter.“, coconut milk + „Add a splash of milk.“, almond flour/rice flour + „Dust with flour.“; fr lait de coco + „Ajouter un peu de lait.“, beurre de cacahuète + „Faire fondre du beurre.“; es leche de coco + „… de leche“; it latte di cocco + „… di latte“; de Kokos-Milch + „Einen Schuss Milch dazugeben.“, Soja-Joghurt + „Mit Joghurt servieren.“ → Treffer. Nur übernehmen, wenn die Zutat das bloße Suchwort mit Merkmal ist („Nudeln (glutenfrei)“, „Sahne (vegan)“), nicht bei pflanzlichem Nachbarwort. „Nudeln (glutenfrei)“ + „Nudeln kochen.“ bleibt ohne Treffer.
+W2 Datenschutz-Satz Fragebogen Seite 1 (8 Sprachen, de.lproj:10) falsch: „nur das Foto wird kurz übertragen“ – laut APP.md:46-56 auch Ernährung, Allergien, Grundvorrat, bald fällige Vorräte, Freitext, Region → „… nur Foto und deine Angaben zum Kochen werden kurz übertragen“.
+W3 Fertigprodukte ohne Suchwort: Laktose Sauce Hollandaise, Kartoffelpüree, Kartoffelgratin, Tsatsiki, Tiramisu, Panna cotta, Brioche, Croissant, en hollandaise, mashed potatoes; Ei Waffeln, Semmelknödel, Sauce Béarnaise; Gluten Kroketten, Fischstäbchen, Wan-Tan-Blätter; vegetarisch Gehacktes, Bolognese.
+W4 KI-Auftrag (proxy/src/recipes/fridge.ts:54): Gluten-Liste ohne Hafer, „oat milk“ als harmlos, Garnelenpaste in Currypaste fehlt → auf dem Proxy-Zweig claude/proxy-spurenfrei-restlos anpassen (nicht hebc7k).
+W5 Zuckerschoten = Zucker (Models.swift:587-588) → „schoten“ nicht beschreibend; Zuckerschoten ≠ Zucker.
+W6 Fehlalarm „toasten“ in Schritten (FoodWords.json:119-120, 156): „Pinienkerne ohne Fett toasten“, „Mandeln goldbraun toasten“ → toast auf Deutsch nur in Zutaten oder „toasten“ als Fehlfreund.
+W7 pl „mielon“ am Zeilenanfang immer Hauptwort (FoodWords.json:3654): mielony kardamon, mielona gałka muszkatołowa, mielone goździki, mielona słodka papryka, „Dodaj mielonej kurkumy.“ → kein Fleisch (Gewürz danach).
+W8 de erbt en „stock“ als Wortende: Kartoffelstock, Grundstock → kein Konflikt.
+W9 Grundvorrat zu streng: „Zimt gemahlen“ deckt „Zimt“ nicht; Paprikapulver/Paprika → Gewürz-Namen beidseitig gleich (Gewürzliste), Frisches (Paprika-Schote) bleibt getrennt.
+U2-Rest Tsatsiki (FoodWords.json:277). U7-Rest korma/massaman/gelbe Currypaste als Fisch (vorsichtig, ok).
+Einkaufsliste: Wischen zum Löschen weg (ScrollView) – leichter Rückschritt → sichtbares × je Zeile oder zurück zu List mit swipeActions.
+SwiftData-Umstellung openedAt/rescuedCount sicher (optional).

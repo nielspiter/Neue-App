@@ -638,3 +638,6 @@ proxy/src/recipes/correction.ts auf claude/hausaufgaben-leitbild (Commit b003fb1
 
 ## 2026-12-27 · Z2 (Chat Hausaufgaben Teil 2) · Restlos: VARIANTEN-Zeile weicht ab
 Restlos hat nach blinder Entwurfswahl (Sieger „Küchentisch“, nachpruefung/Restlos.md) eigenes Aussehen: iOS-TabView statt TabShell, backdrop .plain, Schattenkarten, Knöpfe capsule, Serifen-Titel, Creme-Grund. VARIANTEN.md Zeile 58 (floating · tinted · outlined · rounded) bitte nachziehen. Fragebogen-Auswahl bleibt „tiles“ (VARIANTEN); Prüfer wünscht Zeilen-Karten (D25) – Entscheidung Steuerung. Kern-Wünsche aus beiden Apps (Bezahlseite größte Schrift, X-Feld, Fragebogen-Weiter-Knopf/Vorauswahl, Info-Seite nur SF-Symbol, Creme-Grund auf Kern-Bildschirmen) stehen in Apps/Restlos/UEBERGABE.md und Apps/Spurenfrei/UEBERGABE.md (Zweige claude/pruefung-restlos, claude/pruefung-spurenfrei).
+
+## 2026-12-27 · Z2 · Lehre: Schnellkorrektur ohne Nachbau
+Ich habe in Restlos zwei rote Tests selbst „schnell“ behoben (8bbbfb255), ohne den Python-Nachbau laufen zu lassen. Der frische Prüfer fand danach eine neue falsche Entwarnung (en „peanut butter“ + „Melt butter.“) und einen weiteren roten Test. Lehre: Auch eine Ein-Zeilen-Korrektur an Erkennungsregeln nur mit Nachbau-Abgleich gegen alle Test-Erwartungen.
